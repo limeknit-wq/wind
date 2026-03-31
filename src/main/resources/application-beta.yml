@@ -1,6 +1,6 @@
 spring:
   datasource:
-    url: jdbc:mysql://beta-rds-public.c74aeios2tah.ap-northeast-2.rds.amazonaws.com:3306/megalife_root?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Seoul&characterEncoding=UTF-8
+    url: jdbc:mysql://beta-rds-public.c74aeios2tah.ap-northeast-2.rds.amazonaws.com:3306/megalife?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Seoul&characterEncoding=UTF-8
     username: admin
     password: 11111111
     driver-class-name: com.mysql.cj.jdbc.Driver
