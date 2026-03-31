@@ -1,0 +1,181 @@
+import { useState, useCallback, useMemo } from 'react';
+import { Outlet, useNavigate, useLocation } from 'react-router-dom';
+import Header from './Header';
+import Sidebar from './Sidebar';
+import TabBar from './TabBar';
+import Breadcrumb from './Breadcrumb';
+import { topMenuItems, sideMenuData } from '../../store/menuData';
+import type { TabItem } from '../../types';
+
+/** Build a breadcrumb path array for a given route path, e.g.
+ *  ["My메가", "마이페이지", "내정보"]
+ */
+function buildBreadcrumb(topMenuId: string, path: string): string[] {
+  const topItem = topMenuItems.find((m) => m.id === topMenuId);
+  const topLabel = topItem?.label ?? '';
+
+  const groups = sideMenuData[topMenuId] || [];
+  for (const group of groups) {
+    if (group.children) {
+      for (const child of group.children) {
+        if (child.path === path) {
+          return [topLabel, group.label, child.label];
+        }
+      }
+    }
+  }
+
+  return topLabel ? [topLabel] : [];
+}
+
+/** Detect which top-menu a given path belongs to. */
+function detectTopMenu(path: string): string | undefined {
+  for (const [topId, groups] of Object.entries(sideMenuData)) {
+    for (const group of groups) {
+      if (group.children) {
+        for (const child of group.children) {
+          if (child.path === path) return topId;
+        }
+      }
+    }
+  }
+  return undefined;
+}
+
+const HOME_TAB: TabItem = {
+  id: 'home',
+  label: '🏠',
+  path: '/',
+  closable: false,
+};
+
+export default function MainLayout() {
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  const [activeTopMenu, setActiveTopMenu] = useState<string>(
+    () => detectTopMenu(location.pathname) || topMenuItems[0].id,
+  );
+  const [tabs, setTabs] = useState<TabItem[]>([HOME_TAB]);
+  const [activeTabId, setActiveTabId] = useState<string>('home');
+
+  const activePath = location.pathname;
+
+  // --- Top menu click ---
+  const handleTopMenuClick = useCallback((menuId: string) => {
+    setActiveTopMenu(menuId);
+  }, []);
+
+  // --- Sidebar item click: open a tab and navigate ---
+  const handleSidebarMenuClick = useCallback(
+    (path: string, label: string) => {
+      // Determine the top menu this path belongs to (it should be the current one)
+      const topId = detectTopMenu(path) || activeTopMenu;
+
+      // Build a stable tab id from the path
+      const tabId = path;
+
+      setTabs((prev) => {
+        const exists = prev.find((t) => t.id === tabId);
+        if (exists) return prev;
+        return [...prev, { id: tabId, label, path, closable: true }];
+      });
+      setActiveTabId(tabId);
+      setActiveTopMenu(topId);
+      navigate(path);
+    },
+    [navigate, activeTopMenu],
+  );
+
+  // --- Tab click ---
+  const handleTabClick = useCallback(
+    (tab: TabItem) => {
+      setActiveTabId(tab.id);
+      const topId = detectTopMenu(tab.path);
+      if (topId) setActiveTopMenu(topId);
+      navigate(tab.path);
+    },
+    [navigate],
+  );
+
+  // --- Tab close ---
+  const handleTabClose = useCallback(
+    (tabId: string) => {
+      setTabs((prev) => {
+        const newTabs = prev.filter((t) => t.id !== tabId);
+
+        // If the closed tab was active, activate the previous tab or home
+        if (activeTabId === tabId) {
+          const closedIndex = prev.findIndex((t) => t.id === tabId);
+          const nextTab =
+            newTabs[Math.min(closedIndex, newTabs.length - 1)] || HOME_TAB;
+          setActiveTabId(nextTab.id);
+          const topId = detectTopMenu(nextTab.path);
+          if (topId) setActiveTopMenu(topId);
+          navigate(nextTab.path);
+        }
+
+        return newTabs;
+      });
+    },
+    [activeTabId, navigate],
+  );
+
+  // --- Go back: navigate to previous tab ---
+  const handleGoBack = useCallback(() => {
+    const currentIndex = tabs.findIndex((t) => t.id === activeTabId);
+    if (currentIndex > 0) {
+      const prevTab = tabs[currentIndex - 1];
+      setActiveTabId(prevTab.id);
+      const topId = detectTopMenu(prevTab.path);
+      if (topId) setActiveTopMenu(topId);
+      navigate(prevTab.path);
+    }
+  }, [tabs, activeTabId, navigate]);
+
+  // --- Go home ---
+  const handleGoHome = useCallback(() => {
+    setActiveTabId('home');
+    navigate('/');
+  }, [navigate]);
+
+  // --- Breadcrumb ---
+  const breadcrumbPaths = useMemo(
+    () => buildBreadcrumb(activeTopMenu, activePath),
+    [activeTopMenu, activePath],
+  );
+
+  return (
+    <div className="app-container">
+      <Header
+        activeTopMenu={activeTopMenu}
+        onTopMenuClick={handleTopMenuClick}
+      />
+
+      <div className="app-body">
+        <Sidebar
+          activeTopMenu={activeTopMenu}
+          activePath={activePath}
+          onMenuClick={handleSidebarMenuClick}
+        />
+
+        <div className="main-content-area">
+          <TabBar
+            tabs={tabs}
+            activeTabId={activeTabId}
+            onTabClick={handleTabClick}
+            onTabClose={handleTabClose}
+            onGoBack={handleGoBack}
+            onGoHome={handleGoHome}
+          />
+
+          <Breadcrumb paths={breadcrumbPaths} />
+
+          <div className="page-content">
+            <Outlet />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

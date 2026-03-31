@@ -1,0 +1,30 @@
+
+import FilterArea from '../../../components/shared/FilterArea';
+import FilterRow from '../../../components/shared/FilterRow';
+import DataTable from '../../../components/shared/DataTable';
+import { OrgFilter, DateRangeFilter, SelectFilter } from '../../../components/shared/FilterField';
+
+const columns = [
+  { key: 'actionDate', label: '조치일' },
+  { key: 'actionType', label: '조치유형' },
+  { key: 'targetPerson', label: '대상자' },
+  { key: 'actionContent', label: '조치내용' },
+  { key: 'remark', label: '비고' },
+];
+
+export default function SelfActionResult() {
+  const handleSearch = () => {};
+
+  return (
+    <div className="page-content">
+      <FilterArea onSearch={handleSearch} showExcel>
+        <FilterRow>
+          <OrgFilter />
+          <DateRangeFilter label="조치기간" />
+          <SelectFilter label="조치유형" options={[]} />
+        </FilterRow>
+      </FilterArea>
+      <DataTable columns={columns} data={[]} title="자체조치실적" totalCount={0} />
+    </div>
+  );
+}
