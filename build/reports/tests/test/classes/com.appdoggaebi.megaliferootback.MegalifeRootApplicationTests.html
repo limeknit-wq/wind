@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+<meta http-equiv="x-ua-compatible" content="IE=edge"/>
+<title>Test results - MegalifeRootApplicationTests</title>
+<link href="../css/base-style.css" rel="stylesheet" type="text/css"/>
+<link href="../css/style.css" rel="stylesheet" type="text/css"/>
+<script src="../js/report.js" type="text/javascript"></script>
+</head>
+<body>
+<div id="content">
+<h1>MegalifeRootApplicationTests</h1>
+<div class="breadcrumbs">
+<a href="../index.html">all</a> &gt; 
+<a href="../packages/com.appdoggaebi.megaliferootback.html">com.appdoggaebi.megaliferootback</a> &gt; MegalifeRootApplicationTests</div>
+<div id="summary">
+<table>
+<tr>
+<td>
+<div class="summaryGroup">
+<table>
+<tr>
+<td>
+<div class="infoBox" id="tests">
+<div class="counter">1</div>
+<p>tests</p>
+</div>
+</td>
+<td>
+<div class="infoBox" id="failures">
+<div class="counter">0</div>
+<p>failures</p>
+</div>
+</td>
+<td>
+<div class="infoBox" id="ignored">
+<div class="counter">0</div>
+<p>ignored</p>
+</div>
+</td>
+<td>
+<div class="infoBox" id="duration">
+<div class="counter">0.276s</div>
+<p>duration</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</td>
+<td>
+<div class="infoBox success" id="successRate">
+<div class="percent">100%</div>
+<p>successful</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="tab-container">
+<ul class="tabLinks">
+<li>
+<a href="#">Tests</a>
+</li>
+<li>
+<a href="#">Standard output</a>
+</li>
+<li>
+<a href="#">Standard error</a>
+</li>
+</ul>
+<div class="tab">
+<h2>Tests</h2>
+<table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Duration</th>
+<th>Result</th>
+</tr>
+</thead>
+<tr>
+<td class="success">contextLoads()</td>
+<td class="success">0.276s</td>
+<td class="success">passed</td>
+</tr>
+</table>
+</div>
+<div class="tab">
+<h2>Standard output</h2>
+<span class="code">
+<pre>17:49:33.299 [Test worker] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.appdoggaebi.megaliferootback.MegalifeRootApplicationTests]: MegalifeRootApplicationTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+17:49:33.336 [Test worker] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.appdoggaebi.megaliferootback.MegalifeRootApplication for test class com.appdoggaebi.megaliferootback.MegalifeRootApplicationTests
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.4.3)
+
+2026-03-24T17:49:33.489+09:00  INFO 61669 --- [    Test worker] c.a.m.MegalifeRootApplicationTests       : Starting MegalifeRootApplicationTests using Java 21 with PID 61669 (started by kimkinam in /Users/kimkinam/Desktop/spring/megalife_root_back)
+2026-03-24T17:49:33.490+09:00  INFO 61669 --- [    Test worker] c.a.m.MegalifeRootApplicationTests       : The following 1 profile is active: &quot;h2&quot;
+2026-03-24T17:49:33.836+09:00  INFO 61669 --- [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-03-24T17:49:33.847+09:00  INFO 61669 --- [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 7 ms. Found 0 JPA repository interfaces.
+2026-03-24T17:49:34.106+09:00  INFO 61669 --- [    Test worker] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-03-24T17:49:34.121+09:00  INFO 61669 --- [    Test worker] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.6.8.Final
+2026-03-24T17:49:34.132+09:00  INFO 61669 --- [    Test worker] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-03-24T17:49:34.221+09:00  INFO 61669 --- [    Test worker] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-03-24T17:49:34.230+09:00  INFO 61669 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-03-24T17:49:34.296+09:00  INFO 61669 --- [    Test worker] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection conn0: url=jdbc:h2:mem:megalife_root user=SA
+2026-03-24T17:49:34.297+09:00  INFO 61669 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-03-24T17:49:34.306+09:00  WARN 61669 --- [    Test worker] org.hibernate.orm.deprecation            : HHH90000025: H2Dialect does not need to be specified explicitly using 'hibernate.dialect' (remove the property setting and it will be selected by default)
+2026-03-24T17:49:34.313+09:00  INFO 61669 --- [    Test worker] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [Connecting through datasource 'HikariDataSource (HikariPool-1)']
+	Database driver: undefined/unknown
+	Database version: 2.3.232
+	Autocommit mode: undefined/unknown
+	Isolation level: undefined/unknown
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-03-24T17:49:34.969+09:00  INFO 61669 --- [    Test worker] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+Hibernate: 
+    drop table if exists attendance cascade 
+Hibernate: 
+    drop table if exists authority cascade 
+Hibernate: 
+    drop table if exists certificate_application cascade 
+Hibernate: 
+    drop table if exists collection_contract cascade 
+Hibernate: 
+    drop table if exists collection_transfer cascade 
+Hibernate: 
+    drop table if exists commission_history cascade 
+Hibernate: 
+    drop table if exists common_code cascade 
+Hibernate: 
+    drop table if exists company cascade 
+Hibernate: 
+    drop table if exists contract cascade 
+Hibernate: 
+    drop table if exists contract_data_upload_status cascade 
+Hibernate: 
+    drop table if exists contract_share cascade 
+Hibernate: 
+    drop table if exists employee cascade 
+Hibernate: 
+    drop table if exists employee_account_history cascade 
+Hibernate: 
+    drop table if exists employee_complaint cascade 
+Hibernate: 
+    drop table if exists employee_continuing_education cascade 
+Hibernate: 
+    drop table if exists employee_detail cascade 
+Hibernate: 
+    drop table if exists employee_family cascade 
+Hibernate: 
+    drop table if exists employee_fp_code cascade 
+Hibernate: 
+    drop table if exists employee_guarantee_insurance cascade 
+Hibernate: 
+    drop table if exists employee_incident cascade 
+Hibernate: 
+    drop table if exists employee_organization_history cascade 
+Hibernate: 
+    drop table if exists employee_position_history cascade 
+Hibernate: 
+    drop table if exists fc_income_report cascade 
+Hibernate: 
+    drop table if exists insurance_company cascade 
+Hibernate: 
+    drop table if exists insurance_product_confirmation cascade 
+Hibernate: 
+    drop table if exists overdue_contract cascade 
+Hibernate: 
+    drop table if exists retention_rate cascade 
+Hibernate: 
+    drop table if exists salary_history cascade 
+Hibernate: 
+    drop table if exists schedule cascade 
+Hibernate: 
+    drop table if exists vacation_application cascade 
+Hibernate: 
+    create table attendance (
+        attendance_date varchar(8) not null,
+        created_date timestamp(6),
+        employee_id bigint not null,
+        id bigint generated by default as identity,
+        modified_date timestamp(6),
+        primary key (id)
+    )
+Hibernate: 
+    create table authority (
+        board_authority_flag varchar(1),
+        org_authority_level integer,
+        sort_order numeric(20,0),
+        use_flag varchar(1),
+        authority_code varchar(5) not null unique,
+        created_date timestamp(6),
+        id bigint generated by default as identity,
+        modified_date timestamp(6),
+        authority_category varchar(10),
+        company_type varchar(30),
+        org_authority varchar(40),
+        authority_name varchar(50) not null,
+        primary key (id)
+    )
+Hibernate: 
+    create table certificate_application (
+        approval_status_name varchar(4),
+        deleted varchar(1),
+        issued varchar(1),
+        withholding_income_flag varchar(1),
+        attribution_end_month varchar(6),
+        attribution_start_month varchar(6),
+        applicant_id bigint,
+        application_date varchar(8),
+        approval_date varchar(8),
+        approver_id bigint,
+        created_date timestamp(6),
+        id bigint generated by default as identity,
+        modified_date timestamp(6),
+        serial_number bigint,
+        target_hire_date varchar(8),
+        target_id bigint,
+        target_resign_date varchar(8),
+        approval_status varchar(10),
+        deleter_code varchar(10),
+        issue_date varchar(10),
+        reprint_count varchar(10),
+        reprint_date varchar(10),
+        target_employee_type varchar(10),
+        target_position varchar(10),
+        target_resident_number varchar(13),
+        certificate_type varchar(20),
+        document_number varchar(20),
+        certificate_name varchar(40),
+        deleter_name varchar(40),
+        issuance_purpose varchar(50),
+        issuance_recipient varchar(50),
+        note varchar(50),
+        target_address varchar(100),
+        target_organization varchar(405),
+        primary key (id)
+    )
+Hibernate: 
+    create table collection_contract (
+        deposit_premium numeric(20,0),
+        due_count integer,
+        payment_count numeric(20,0),
+        premium numeric(20,0),
+        total_converted_p integer,
+        collection_employee_id bigint,
+        collection_reflect_date varchar(8),
+        created_date timestamp(6),
+        id bigint generated by default as identity,
+        insurance_company_id bigint,
+        modified_date timestamp(6),
+        modify_date varchar(8),
+        performance_month varchar(8),
+        recruitment_employee_id bigint,
+        contract_date varchar(10),
+        last_deposit_date varchar(10),
+        last_payment_month varchar(10),
+        transfer_date varchar(10),
+        collection_agent_code varchar(20),
+        recruitment_agent_code varchar(20),
+        contractor_phone varchar(30),
+        collection_status varchar(40),
+        collection_method varchar(50),
+        contract_status varchar(50),
+        original_contract_status varchar(50),
+        policy_number varchar(50) not null,
+        collection_store_name varchar(80),
+        collection_team_name varchar(80),
+        recruitment_store_name varchar(80),
+        recruitment_team_name varchar(80),
+        contractor_name varchar(200),
+        insured_name varchar(200),
+        product_name varchar(300),
+        primary key (id)
+    )
+Hibernate: 
+    create table collection_transfer (
+        converted_premium numeric(20,0),
+        premium numeric(20,0),
+        collection_employee_id bigint,
+        contract_date varchar(8),
+        created_date timestamp(6),
+        id bigint generated by default as identity,
+        last_payment_date varchar(8),
+        last_payment_month varchar(8),
+        maturity_date varchar(8),
+        modified_date timestamp(6),
+        previous_employee_id bigint,
+        payment_cycle varchar(20),
+        product_type_code varchar(20),
+        collection_agent_code varchar(30),
+        previous_agent_code varchar(30),
+        collection_status varchar(40),
+        contract_status_name varchar(40),
+        insurance_company_name varchar(40),
+        recruitment_employee_name varchar(40),
+        policy_number varchar(50),
+        collection_branch_name varchar(80),
+        collection_headquarters_name varchar(80),
+        previous_branch_name varchar(80),
+        previous_headquarters_name varchar(80),
+        contractor_name varchar(200),
+        insured_name varchar(200),
+        product_name varchar(300),
+        primary key (id)
+    )
+Hibernate: 
+    create table commission_history (
+        after_tax_deduction numeric(20,4),
+        cancellation_count numeric(20,4),
+        monthly_recovery numeric(20,4),
+        monthly_unrecovered_balance numeric(20,4),
+        net_payment numeric(20,4),
+        new_contract_count numeric(20,4),
+        new_contract_premium numeric(20,4),
+        other_deduction_cumulative numeric(20,4),
+        paid_commission numeric(20,4),
+        pre_tax_payment numeric(20,4),
+        renewal_contract_count numeric(20,4),
+        renewal_contract_premium numeric(20,4),
+        tax numeric(20,4),
+        created_date timestamp(6),
+        employee_id bigint not null,
+        id bigint generated by default as identity,
+        modified_date timestamp(6),
+        business_unit_code varchar(10),
+        employment_status varchar(10),
+        payment_base_date varchar(10),
+        payment_date varchar(10),
+        performance_month varchar(10),
+        position_name varchar(153),
+        primary key (id)
+    )
+Hibernate: 
+    create table common_code (
+        num_relation1 numeric(20,4),
+        num_relation2 numeric(20,4),
+        sort_order integer,
+        created_date timestamp(6),
+        id bigint generated by default as identity,
+        modified_date timestamp(6),
+        cd_code varchar(10) not null,
+        cl_code varchar(10) not null,
+        nm_code varchar(40),
+        str_relation1 varchar(60),
+        str_relation2 varchar(60),
+        str_relation3 varchar(60),
+        str_relation4 varchar(60),
+        str_relation5 varchar(60),
+        nm_remark varchar(200),
+        primary key (id)
+    )
+Hibernate: 
+    create table company (
+        created_date timestamp(6),
+        id bigint generated by default as identity,
+        modified_date timestamp(6),
+        code varchar(10) not null unique,
+        name varchar(80) not null,
+        primary key (id)
+    )
+Hibernate: 
+    create table contract (
+        adjusted_converted_amount numeric(22,0),
+        converted_premium numeric(20,0),
+        converted_premium_2nd numeric(20,0),
+        converted_premium_3rd numeric(20,0),
+        db_contract_flag varchar(1),
+        elapsed_count integer,
+        life_non_life_type varchar(4),
+        monthly_premium numeric(20,0),
+        payment_count numeric(20,0),
+        premium numeric(20,0),
+        share_check varchar(1),
+        tax_qualified varchar(1),
+        total_converted_p integer,
+        collection_employee_id bigint,
+        contract_registration_type varchar(8),
+        created_date timestamp(6),
+        id bigint generated by default as identity,
+        insurance_company_id bigint,
+        modified_date timestamp(6),
+        recruitment_employee_id bigint,
+        transfer_in_date varchar(8),
+        transfer_out_date varchar(8),
+        association_branch_number varchar(10),
+        contract_date varchar(10),
+        contract_transfer_type varchar(10),
+        last_payment_date varchar(10),
+        last_payment_month varchar(10),
+        status_change_date varchar(10),
+        transfer_date varchar(10),
+        contractor_resident_number varchar(15),
+        collection_agent_code varchar(20),
+        collection_method varchar(20),
+        current_collection_agent_code varchar(20),
+        insurance_maturity varchar(20),
+        payment_method varchar(20),
+        payment_period varchar(20),
+        product_code varchar(20),
+        product_detail varchar(20),
+        recruitment_agent_code varchar(20),
+        contractor_type varchar(30),
+        insurance_product_code varchar(30),
+        insured_type varchar(30),
+        collection_status varchar(40),
+        contract_detail_status varchar(40),
+        contract_status varchar(40),
+        first_upload_employee_name varchar(40),
+        first_upload_agent_code varchar(50),
+        first_upload_employee_code varchar(50),
+        policy_number varchar(50) not null,
+        contract_type varchar(60),
+        product_mid_category varchar(60),
+        product_type varchar(60),
+        branch_name varchar(80),
+        business_unit_name varchar(80),
+        center_name varchar(80),
+        headquarters_name varchar(80),
+        team_name varchar(80),
+        contract_transfer_type_name varchar(100),
+        association_report_name varchar(200),
+        contractor_name varchar(200),
+        insured_name varchar(200),
+        note varchar(200),
+        product_name varchar(300),
+        ga_organization_name varchar(412),
+        organization_name varchar(412),
+        primary key (id)
+    )
+Hibernate: 
+    create table contract_data_upload_status (
+        color varchar(7),
+        created_date timestamp(6),
+        id bigint generated by default as identity,
+        insurance_company_id bigint,
+        modified_date timestamp(6),
+        collection_reflect_date varchar(10),
+        holding_reflect_base_month varchar(10),
+        holding_upload_date varchar(10),
+        last_work_date varchar(10),
+        collection_upload_date varchar(20),
+        new_contract_upload_date varchar(20),
+        note varchar(200),
+        primary key (id)
+    )
+Hibernate: 
+    create table contract_share (
+        share_rate numeric(7,2),
+        closing_month varchar(8),
+        created_date timestamp(6),
+        employee_id bigint,
+        id bigint generated by default as identity,
+        insurance_company_id bigint,
+        modified_date timestamp(6),
+        registrant_code varchar(10),
+        share_type varchar(20),
+        policy_number varchar(50),
+        business_unit_name varchar(80),
+        headquarters_name varchar(80),
+        note varchar(100),
+        primary key (id)
+    )
+Hibernate: 
+    create table employee (
+        age integer,
+        appointment_months integer,
+        employment_status varchar(4),
+        income_type_business varchar(1),
+        income_type_employment varchar(1),
+        income_type_other varchar(1),
+        legacy_employee_id integer,
+        org_authority_level integer,
+        appointment_date varchar(8),
+        authority_id bigint,
+        company_id bigint,
+        created_date timestamp(6),
+        dismiss_date varchar(8),
+        hire_date varchar(8),
+        id bigint generated by default as identity,
+        modified_date timestamp(6),
+        resign_date varchar(8),
+        variable_date varchar(8),
+        bank_code varchar(10),
+        branch_code varchar(10),
+        business_unit_code varchar(10),
+        center_code varchar(10),
+        direct_store_code varchar(10),
+        employee_code varchar(10) not null unique,
+        employee_type varchar(10),
+        employment_detail varchar(10),
+        employment_type varchar(10),
+        gender varchar(10),
+        grade_code varchar(10),
+        headquarters_code varchar(10),
+        hire_type varchar(10),
+        life_insurance_company varchar(10),
+        life_insurance_qualification varchar(10),
+        non_life_insurance_company varchar(10),
+        non_life_insurance_qualification varchar(10),
+        org_authority_code varchar(10),
+        recruiter_code varchar(10),
+        store_code varchar(10),
+        team_code varchar(10),
+        variable_qualification varchar(10),
+        user_id varchar(15),
+        association_unique_number varchar(20),
+        phone varchar(20),
+        unique_number varchar(20),
+        account_number varchar(30),
+        resident_number varchar(30),
+        variable_number varchar(30),
+        name varchar(40) not null,
+        name_hanja varchar(40),
+        org_authority_name varchar(40),
+        account_holder varchar(50),
+        name_english varchar(60),
+        branch_name varchar(80),
+        business_unit_name varchar(80),
+        center_name varchar(80),
+        headquarters_name varchar(80),
+        short_headquarters_name varchar(80),
+        store_name varchar(80),
+        team_name varchar(80),
+        mobile varchar(90),
+        email varchar(100),
+        employment_status_name varchar(100),
+        photo varchar(100),
+        position varchar(100),
+        current_address1 varchar(200),
+        current_address2 varchar(200),
+        registered_address1 varchar(200),
+        registered_address2 varchar(200),
+        organization_name varchar(405),
+        note varchar(10000),
+        primary key (id)
+    )
+Hibernate: 
+    create table employee_account_history (
+        created_date timestamp(6),
+        employee_id bigint not null,
+        end_date varchar(8),
+        id bigint generated by default as identity,
+        modified_date timestamp(6),
+        relation varchar(8),
+        serial_number bigint,
+        start_date varchar(8),
+        account_type varchar(10),
+        bank_code varchar(10),
+        account_number varchar(30),
+        account_holder varchar(50),
+        note varchar(500),
+        primary key (id)
+    )
+Hibernate: 
+    create table employee_complaint (
+        close_date varchar(8),
+        created_date timestamp(6),
+        employee_id bigint not null,
+        id bigint generated by default as identity,
+        modified_date timestamp(6),
+        receipt_date varchar(8),
+        complaint_category_major varchar(10),
+        complaint_category_minor varchar(10),
+        complaint_type varchar(10),
+        result varchar(10),
+        detail_reason varchar(100),
+        request_content varchar(100),
+        primary key (id)
+    )
+Hibernate: 
+    create table employee_continuing_education (
+        completion_end_date varchar(8),
+        completion_start_date varchar(8),
+        created_date timestamp(6),
+        employee_id bigint not null,
+        id bigint generated by default as identity,
+        last_upload_date timestamp(6),
+        life_edu_completed varchar(8),
+        life_edu_completion_date varchar(8),
+        modified_date timestamp(6),
+        non_life_edu_completed varchar(8),
+        non_life_edu_completion_date varchar(8),
+        third_insurance_edu_completed varchar(8),
+        third_insurance_edu_completion_date varchar(8),
+        completion_period varchar(30),
+        association_unique_number varchar(50),
+        branch_name varchar(80),
+        business_unit_name varchar(80),
+        headquarters_name varchar(80),
+        primary key (id)
+    )
+Hibernate: 
+    create table employee_detail (
+        annual_leave_days numeric(22,1),
+        disability varchar(3),
+        family_female_count integer,
+        family_male_count integer,
+        family_order integer,
+        height numeric(5,1),
+        leap_month varchar(1),
+        left_vision numeric(4,1),
+        life_edu_completed varchar(1),
+        login_enabled varchar(2),
+        lunar_solar varchar(1),
+        married varchar(1),
+        non_life_edu_completed varchar(1),
+        right_vision numeric(4,1),
+        weight numeric(5,1),
+        birth_date varchar(8),
+        created_date timestamp(6),
+        employee_id bigint not null unique,
+        id bigint generated by default as identity,
+        life_assoc_cancel_date varchar(8),
+        life_assoc_register_date varchar(8),
+        life_edu_end_date varchar(8),
+        life_edu_start_date varchar(8),
+        modified_date timestamp(6),
+        non_life_assoc_cancel_date varchar(8),
+        non_life_assoc_register_date varchar(8),
+        non_life_edu_end_date varchar(8),
+        non_life_edu_start_date varchar(8),
+        wedding_date varchar(8),
+        disability_grade varchar(10),
+        housing_type varchar(10),
+        insurance_career varchar(10),
+        life_assoc_insurance_code varchar(10),
+        life_assoc_qualification varchar(10),
+        non_life_assoc_insurance_code varchar(10),
+        non_life_assoc_qualification varchar(10),
+        religion varchar(10),
+        direct_phone varchar(20),
+        emergency_phone varchar(20),
+        home_phone varchar(20),
+        origin_address varchar(80),
+        disability_content varchar(100),
+        hobby varchar(100),
+        specialty varchar(100),
+        primary key (id)
+    )
+Hibernate: 
+    create table employee_family (
+        cohabitation varchar(3),
+        gender varchar(1),
+        birth_date varchar(8),
+        created_date timestamp(6),
+        employee_id bigint not null,
+        id bigint generated by default as identity,
+        modified_date timestamp(6),
+        education varchar(10),
+        family_relation varchar(10),
+        family_name varchar(30),
+        occupation varchar(100),
+        primary key (id)
+    )
+Hibernate: 
+    create table employee_fp_code (
+        new_old_type varchar(1),
+        representative_code_flag integer,
+        appointment_date varchar(8),
+        created_date timestamp(6),
+        dismiss_date varchar(8),
+        employee_id bigint not null,
+        id bigint generated by default as identity,
+        modified_date timestamp(6),
+        serial_number bigint,
+        insurance_company_code varchar(10),
+        fp_code varchar(30),
+        note varchar(200),
+        primary key (id)
+    )
+Hibernate: 
+    create table employee_guarantee_insurance (
+        claim_amount numeric(20,0),
+        claim_flag varchar(1),
+        enrollment_amount numeric(20,0),
+        limit_amount numeric(20,0),
+        premium numeric(20,0),
+        unrecovered_amount numeric(20,0),
+        application_date varchar(8),
+        claim_date varchar(8),
+        contract_end_date varchar(8),
+        contract_start_date varchar(8),
+        created_date timestamp(6),
+        employee_id bigint not null,
+        id bigint generated by default as identity,
+        insurance_end_date varchar(8),
+        insurance_start_date varchar(8),
+        modified_date timestamp(6),
+        serial_number bigint,
+        contract_status varchar(10),
+        enrollment_method varchar(10),
+        enrollment_type varchar(10),
+        review_status varchar(10),
+        certificate_number varchar(30),
+        policy_number varchar(30),
+        primary key (id)
+    )
+Hibernate: 
+    create table employee_incident (
+        serial_number integer,
+        created_date timestamp(6),
+        employee_id bigint not null,
+        id bigint generated by default as identity,
+        incident_end_date varchar(8),
+        incident_start_date varchar(8),
+        modified_date timestamp(6),
+        sanction_date varchar(8),
+        sanction varchar(10),
+        incident_name varchar(80),
+        note varchar(200),
+        primary key (id)
+    )
+Hibernate: 
+    create table employee_organization_history (
+        position_delegation_month varchar(6),
+        change_date varchar(8),
+        created_date timestamp(6),
+        employee_id bigint not null,
+        end_month varchar(8),
+        id bigint generated by default as identity,
+        modified_date timestamp(6),
+        serial_number bigint,
+        start_month varchar(8),
+        branch_code varchar(10),
+        business_unit_code varchar(10),
+        center_code varchar(10),
+        company_code varchar(10),
+        direct_store_code varchar(10),
+        grade_code varchar(10),
+        headquarters_code varchar(10),
+        mentor_code varchar(10),
+        position_code varchar(10),
+        store_code varchar(10),
+        team_code varchar(10),
+        change_type varchar(20),
+        position_name varchar(50),
+        mentor_name varchar(51),
+        branch_name varchar(80),
+        business_unit_name varchar(80),
+        center_name varchar(80),
+        company_name varchar(80),
+        headquarters_name varchar(80),
+        store_name varchar(80),
+        team_name varchar(80),
+        grade_name varchar(100),
+        change_reason varchar(200),
+        primary key (id)
+    )
+Hibernate: 
+    create table employee_position_history (
+        grade_code varchar(5),
+        created_date timestamp(6),
+        employee_id bigint not null,
+        id bigint generated by default as identity,
+        modified_date timestamp(6),
+        serial_number bigint,
+        authority_code varchar(10),
+        employment_status varchar(10),
+        end_date varchar(10),
+        start_date varchar(10),
+        authority_name varchar(50),
+        change_type varchar(50),
+        employment_status_name varchar(100),
+        grade_name varchar(100),
+        note varchar(100),
+        primary key (id)
+    )
+Hibernate: 
+    create table fc_income_report (
+        foreigner_flag varchar(1),
+        income_tax numeric(15,0),
+        resident_tax numeric(15,0),
+        tax_base numeric(15,0),
+        tax_rate varchar(3),
+        total_tax numeric(15,0),
+        created_date timestamp(6),
+        employee_id bigint not null,
+        id bigint generated by default as identity,
+        income_attribution_month varchar(8),
+        modified_date timestamp(6),
+        payment_month varchar(8),
+        branch_name varchar(80),
+        business_unit_name varchar(80),
+        center_name varchar(80),
+        headquarters_name varchar(80),
+        team_name varchar(80),
+        address varchar(200),
+        primary key (id)
+    )
+Hibernate: 
+    create table insurance_company (
+        insurance_type varchar(4),
+        created_date timestamp(6),
+        id bigint generated by default as identity,
+        modified_date timestamp(6),
+        insurance_company_code varchar(10) not null unique,
+        insurance_company_name varchar(40) not null,
+        primary key (id)
+    )
+Hibernate: 
+    create table insurance_product_confirmation (
+        application_sequence integer,
+        application_month varchar(6),
+        application_date varchar(8),
+        contract_date varchar(8),
+        contractor_birth_date varchar(8),
+        created_date timestamp(6),
+        design_employee_id bigint,
+        id bigint generated by default as identity,
+        insurance_company_id bigint,
+        modified_date timestamp(6),
+        print_status varchar(8),
+        register_employee_code varchar(10),
+        document_number varchar(13),
+        business_number varchar(15),
+        register_employee_name varchar(40),
+        contractor_name varchar(50),
+        policy_number varchar(50),
+        branch_name varchar(80),
+        business_unit_name varchar(80),
+        center_name varchar(80),
+        headquarters_name varchar(80),
+        team_name varchar(80),
+        insurance_product varchar(100),
+        primary key (id)
+    )
+Hibernate: 
+    create table overdue_contract (
+        last_payment_count numeric(20,0),
+        original_premium numeric(20,0),
+        collection_employee_id bigint,
+        contract_date varchar(8),
+        created_date timestamp(6),
+        id bigint generated by default as identity,
+        insurance_company_id bigint,
+        last_payment_month varchar(8),
+        modified_date timestamp(6),
+        collection_direct_store varchar(10),
+        insurance_period varchar(20),
+        payment_cycle varchar(20),
+        payment_period varchar(20),
+        collection_status varchar(40),
+        contract_status_name varchar(40),
+        branch_name varchar(50),
+        center_name varchar(50),
+        contract_status varchar(50),
+        headquarters_name varchar(50),
+        policy_number varchar(50) not null,
+        team_name varchar(50),
+        business_unit_name varchar(80),
+        contractor_name varchar(200),
+        insured_name varchar(200),
+        product_name varchar(300),
+        primary key (id)
+    )
+Hibernate: 
+    create table retention_rate (
+        drop_13_14 numeric(20,4),
+        drop_18_19 numeric(20,4),
+        drop_24_25 numeric(20,4),
+        maintained_02 numeric(22,4),
+        maintained_04 numeric(22,4),
+        maintained_07 numeric(22,4),
+        maintained_13 numeric(22,4),
+        maintained_14 numeric(22,4),
+        maintained_18 numeric(22,4),
+        maintained_19 numeric(22,4),
+        maintained_24 numeric(22,4),
+        maintained_25 numeric(22,4),
+        rate_02 numeric(22,4),
+        rate_04 numeric(22,4),
+        rate_07 numeric(22,4),
+        rate_13 numeric(22,4),
+        rate_14 numeric(22,4),
+        rate_18 numeric(22,4),
+        rate_19 numeric(22,4),
+        rate_24 numeric(22,4),
+        rate_25 numeric(22,4),
+        recruitment_02 numeric(22,4),
+        recruitment_04 numeric(22,4),
+        recruitment_07 numeric(22,4),
+        recruitment_13 numeric(22,4),
+        recruitment_14 numeric(22,4),
+        recruitment_18 numeric(22,4),
+        recruitment_19 numeric(22,4),
+        recruitment_24 numeric(22,4),
+        recruitment_25 numeric(22,4),
+        calculation_month varchar(6),
+        created_date timestamp(6),
+        employee_id bigint,
+        hire_date varchar(8),
+        id bigint generated by default as identity,
+        insurance_company_id bigint,
+        modified_date timestamp(6),
+        resign_date varchar(8),
+        branch_code varchar(10),
+        business_unit_code varchar(10),
+        direct_store_code varchar(10),
+        headquarters_code varchar(10),
+        retention_type varchar(10),
+        branch_name varchar(50),
+        business_unit_name varchar(50),
+        headquarters_name varchar(50),
+        position_name varchar(50),
+        primary key (id)
+    )
+Hibernate: 
+    create table salary_history (
+        base_pay_total numeric(40,0),
+        deduction_total numeric(40,0),
+        net_pay numeric(40,0),
+        payment_month varchar(6) not null,
+        created_date timestamp(6),
+        employee_id bigint not null,
+        id bigint generated by default as identity,
+        modified_date timestamp(6),
+        primary key (id)
+    )
+Hibernate: 
+    create table schedule (
+        all_day integer,
+        end_time varchar(4),
+        order_flag integer,
+        register_type integer,
+        schedule_order integer,
+        schedule_period integer,
+        start_time varchar(4),
+        created_date timestamp(6),
+        employee_id bigint not null,
+        end_date varchar(8) not null,
+        id bigint generated by default as identity,
+        modified_date timestamp(6),
+        position_order bigint,
+        serial_number bigint,
+        start_date varchar(8) not null,
+        view_date varchar(8),
+        color varchar(10),
+        location varchar(80),
+        title varchar(80) not null,
+        brief_schedule varchar(91),
+        content varchar(10000),
+        primary key (id)
+    )
+Hibernate: 
+    create table vacation_application (
+        approval_status varchar(3),
+        vacation_days numeric(4,1),
+        vacation_serial_number integer,
+        vacation_type varchar(1),
+        application_date varchar(8),
+        approver_id bigint,
+        created_date timestamp(6),
+        employee_id bigint not null,
+        id bigint generated by default as identity,
+        modified_date timestamp(6),
+        vacation_end_date varchar(8),
+        vacation_start_date varchar(8),
+        approval_date varchar(10),
+        note varchar(100),
+        primary key (id)
+    )
+Hibernate: 
+    alter table if exists attendance 
+       add constraint FKr7q0h8jfngkyybll6o9r3h9ua 
+       foreign key (employee_id) 
+       references employee
+Hibernate: 
+    alter table if exists certificate_application 
+       add constraint FKtrl2m09utviggsu05q8agao69 
+       foreign key (applicant_id) 
+       references employee
+Hibernate: 
+    alter table if exists certificate_application 
+       add constraint FK5ogbmrvug3wl37vb88914hhkf 
+       foreign key (approver_id) 
+       references employee
+Hibernate: 
+    alter table if exists certificate_application 
+       add constraint FKa0e0p8uw4p9ll4np60b8c4lj6 
+       foreign key (target_id) 
+       references employee
+Hibernate: 
+    alter table if exists collection_contract 
+       add constraint FKj5mn7g55qoga0l62qo6u9s2qd 
+       foreign key (collection_employee_id) 
+       references employee
+Hibernate: 
+    alter table if exists collection_contract 
+       add constraint FK8kh4nnksaji50749tl3tkn8nw 
+       foreign key (insurance_company_id) 
+       references insurance_company
+Hibernate: 
+    alter table if exists collection_contract 
+       add constraint FKcj450apduvfn8h0x7bcrveu1s 
+       foreign key (recruitment_employee_id) 
+       references employee
+Hibernate: 
+    alter table if exists collection_transfer 
+       add constraint FKq5lym3j62f1ert6he3d2q97b0 
+       foreign key (collection_employee_id) 
+       references employee
+Hibernate: 
+    alter table if exists collection_transfer 
+       add constraint FK4tsb2x0hhhi2b37e6b8dsxr2m 
+       foreign key (previous_employee_id) 
+       references employee
+Hibernate: 
+    alter table if exists commission_history 
+       add constraint FKrvbxkwuh6cysc2gfvvqriycll 
+       foreign key (employee_id) 
+       references employee
+Hibernate: 
+    alter table if exists contract 
+       add constraint FKi3etpq6gxxtktgnullhdueo64 
+       foreign key (collection_employee_id) 
+       references employee
+Hibernate: 
+    alter table if exists contract 
+       add constraint FKfwg6ohu9qdwsnkxebxwyjw03u 
+       foreign key (insurance_company_id) 
+       references insurance_company
+Hibernate: 
+    alter table if exists contract 
+       add constraint FKfpre4132pqm3d0l17xq4igir7 
+       foreign key (recruitment_employee_id) 
+       references employee
+Hibernate: 
+    alter table if exists contract_data_upload_status 
+       add constraint FKeww7sbhaa48h33djahr12nkvx 
+       foreign key (insurance_company_id) 
+       references insurance_company
+Hibernate: 
+    alter table if exists contract_share 
+       add constraint FK6r2gi9x13ura7bavh9niasos8 
+       foreign key (employee_id) 
+       references employee
+Hibernate: 
+    alter table if exists contract_share 
+       add constraint FKp3mowvev9tuvcw9qad757x8km 
+       foreign key (insurance_company_id) 
+       references insurance_company
+Hibernate: 
+    alter table if exists employee 
+       add constraint FKj06f6n6cdj9ydjv8ygmtjt0a7 
+       foreign key (authority_id) 
+       references authority
+Hibernate: 
+    alter table if exists employee 
+       add constraint FK5v50ed2bjh60n1gc7ifuxmgf4 
+       foreign key (company_id) 
+       references company
+Hibernate: 
+    alter table if exists employee_account_history 
+       add constraint FK6w32y79f47tugpa21enktk3j6 
+       foreign key (employee_id) 
+       references employee
+Hibernate: 
+    alter table if exists employee_complaint 
+       add constraint FKaaq8cy64p6b8p7o6sau7euje 
+       foreign key (employee_id) 
+       references employee
+Hibernate: 
+    alter table if exists employee_continuing_education 
+       add constraint FK4r8nf59voatnl02m288xn0mnc 
+       foreign key (employee_id) 
+       references employee
+Hibernate: 
+    alter table if exists employee_detail 
+       add constraint FKanj3f4wiu0vnrq9tssv3qcfqj 
+       foreign key (employee_id) 
+       references employee
+Hibernate: 
+    alter table if exists employee_family 
+       add constraint FK1i6oruohgies4yfebvjurbsxr 
+       foreign key (employee_id) 
+       references employee
+Hibernate: 
+    alter table if exists employee_fp_code 
+       add constraint FK1okgdl3mvd87f0rn2ovcoyc18 
+       foreign key (employee_id) 
+       references employee
+Hibernate: 
+    alter table if exists employee_guarantee_insurance 
+       add constraint FKddy8v3ds0yur7s3dxokoxdnnl 
+       foreign key (employee_id) 
+       references employee
+Hibernate: 
+    alter table if exists employee_incident 
+       add constraint FKhel73wak1758nwm6xip5c852a 
+       foreign key (employee_id) 
+       references employee
+Hibernate: 
+    alter table if exists employee_organization_history 
+       add constraint FKbmu4y5tgk9qruck1jcrm8lr1 
+       foreign key (employee_id) 
+       references employee
+Hibernate: 
+    alter table if exists employee_position_history 
+       add constraint FKokcx5lituiaausxqvtalkyo4r 
+       foreign key (employee_id) 
+       references employee
+Hibernate: 
+    alter table if exists fc_income_report 
+       add constraint FKaib0c7lqmn2t94xv2q4xq8pbt 
+       foreign key (employee_id) 
+       references employee
+Hibernate: 
+    alter table if exists insurance_product_confirmation 
+       add constraint FKl4686mrpfyckh7dikcsp6mm50 
+       foreign key (design_employee_id) 
+       references employee
+Hibernate: 
+    alter table if exists insurance_product_confirmation 
+       add constraint FKbuyj107wfasiis1m1s4e5u3o3 
+       foreign key (insurance_company_id) 
+       references insurance_company
+Hibernate: 
+    alter table if exists overdue_contract 
+       add constraint FKd5xtfrguyaye6skxrcy7a5tc1 
+       foreign key (collection_employee_id) 
+       references employee
+Hibernate: 
+    alter table if exists overdue_contract 
+       add constraint FK5hlugge79jex9ohyg9hgga4et 
+       foreign key (insurance_company_id) 
+       references insurance_company
+Hibernate: 
+    alter table if exists retention_rate 
+       add constraint FKc9phw3kxpb4ffd9hwaymabs1b 
+       foreign key (employee_id) 
+       references employee
+Hibernate: 
+    alter table if exists retention_rate 
+       add constraint FKl9nce3q0qlq5ftb372v2ihm4x 
+       foreign key (insurance_company_id) 
+       references insurance_company
+Hibernate: 
+    alter table if exists salary_history 
+       add constraint FKh8i8scfs62f1ke7xb28xcrsk1 
+       foreign key (employee_id) 
+       references employee
+Hibernate: 
+    alter table if exists schedule 
+       add constraint FKsodsj8c282vagj766ll9g8tdc 
+       foreign key (employee_id) 
+       references employee
+Hibernate: 
+    alter table if exists vacation_application 
+       add constraint FKppavdm9k63ommixicld825suy 
+       foreign key (approver_id) 
+       references employee
+Hibernate: 
+    alter table if exists vacation_application 
+       add constraint FKn45gh2n3mujk05knil9j14rx5 
+       foreign key (employee_id) 
+       references employee
+2026-03-24T17:49:35.049+09:00  INFO 61669 --- [    Test worker] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-03-24T17:49:35.091+09:00  WARN 61669 --- [    Test worker] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-03-24T17:49:35.112+09:00  WARN 61669 --- [    Test worker] .s.s.UserDetailsServiceAutoConfiguration : 
+
+Using generated security password: be61a298-07a3-446b-8582-c994a148d944
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+2026-03-24T17:49:35.116+09:00  INFO 61669 --- [    Test worker] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with UserDetailsService bean with name inMemoryUserDetailsManager
+2026-03-24T17:49:35.379+09:00  INFO 61669 --- [    Test worker] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-03-24T17:49:35.615+09:00  INFO 61669 --- [    Test worker] o.s.b.a.h2.H2ConsoleAutoConfiguration    : H2 console available at '/h2-console'. Database available at 'jdbc:h2:mem:megalife_root'
+2026-03-24T17:49:35.657+09:00  INFO 61669 --- [    Test worker] c.a.m.MegalifeRootApplicationTests       : Started MegalifeRootApplicationTests in 2.277 seconds (process running for 2.7)
+</pre>
+</span>
+</div>
+<div class="tab">
+<h2>Standard error</h2>
+<span class="code">
+<pre>Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build what is described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org/mockito/Mockito.html#0.3
+WARNING: A Java agent has been loaded dynamically (/Users/kimkinam/.gradle/caches/modules-2/files-2.1/net.bytebuddy/byte-buddy-agent/1.15.11/a38b16385e867f59a641330f0362ebe742788ed8/byte-buddy-agent-1.15.11.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+</pre>
+</span>
+</div>
+</div>
+<div id="footer">
+<p>
+<div>
+<label class="hidden" id="label-for-line-wrapping-toggle" for="line-wrapping-toggle">Wrap lines
+<input id="line-wrapping-toggle" type="checkbox" autocomplete="off"/>
+</label>
+</div>Generated by 
+<a href="https://www.gradle.org">Gradle 8.13</a> at 2026. 3. 24. 오후 5:49:36</p>
+</div>
+</div>
+</body>
+</html>

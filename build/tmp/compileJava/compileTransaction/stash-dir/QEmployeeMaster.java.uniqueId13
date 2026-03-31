@@ -1,0 +1,155 @@
+package com.appdoggaebi.megaliferootback.domain.entityErd;
+
+import static com.querydsl.core.types.PathMetadataFactory.*;
+
+import com.querydsl.core.types.dsl.*;
+
+import com.querydsl.core.types.PathMetadata;
+import javax.annotation.processing.Generated;
+import com.querydsl.core.types.Path;
+
+
+/**
+ * QEmployeeMaster is a Querydsl query type for EmployeeMaster
+ */
+@Generated("com.querydsl.codegen.DefaultEntitySerializer")
+public class QEmployeeMaster extends EntityPathBase<EmployeeMaster> {
+
+    private static final long serialVersionUID = 1624779617L;
+
+    public static final QEmployeeMaster employeeMaster = new QEmployeeMaster("employeeMaster");
+
+    public final StringPath accountNumber = createString("accountNumber");
+
+    public final NumberPath<Integer> accumulationGrade = createNumber("accumulationGrade", Integer.class);
+
+    public final NumberPath<Integer> accumulationRate = createNumber("accumulationRate", Integer.class);
+
+    public final StringPath appointmentDate = createString("appointmentDate");
+
+    public final StringPath authorityChanger = createString("authorityChanger");
+
+    public final NumberPath<Integer> autoGrade = createNumber("autoGrade", Integer.class);
+
+    public final StringPath bankCode = createString("bankCode");
+
+    public final StringPath birthday = createString("birthday");
+
+    public final StringPath birthdayType = createString("birthdayType");
+
+    public final StringPath careerType = createString("careerType");
+
+    public final StringPath commissionAuthority = createString("commissionAuthority");
+
+    public final NumberPath<Integer> commissionGrade = createNumber("commissionGrade", Integer.class);
+
+    public final NumberPath<Integer> commissionPositionCode = createNumber("commissionPositionCode", Integer.class);
+
+    public final StringPath dismissalDate = createString("dismissalDate");
+
+    public final StringPath email = createString("email");
+
+    public final StringPath employeeCode = createString("employeeCode");
+
+    public final StringPath employeeName = createString("employeeName");
+
+    public final StringPath employeeType = createString("employeeType");
+
+    public final StringPath employmentStatus = createString("employmentStatus");
+
+    public final StringPath englishName = createString("englishName");
+
+    public final StringPath financialGuarantee = createString("financialGuarantee");
+
+    public final NumberPath<Integer> generalGrade = createNumber("generalGrade", Integer.class);
+
+    public final StringPath homeAddress = createString("homeAddress");
+
+    public final StringPath homeDetailAddress = createString("homeDetailAddress");
+
+    public final StringPath homePhone = createString("homePhone");
+
+    public final StringPath homeZipCode = createString("homeZipCode");
+
+    public final StringPath individualAuthority = createString("individualAuthority");
+
+    public final StringPath joinDate = createString("joinDate");
+
+    public final StringPath lifeInsuranceCancellationDate = createString("lifeInsuranceCancellationDate");
+
+    public final StringPath lifeInsuranceCompany = createString("lifeInsuranceCompany");
+
+    public final StringPath lifeInsuranceQualification = createString("lifeInsuranceQualification");
+
+    public final StringPath lifeInsuranceRegistrationDate = createString("lifeInsuranceRegistrationDate");
+
+    public final StringPath linkedEmployeeCode = createString("linkedEmployeeCode");
+
+    public final StringPath loginStatus = createString("loginStatus");
+
+    public final NumberPath<Integer> maintenanceGrade = createNumber("maintenanceGrade", Integer.class);
+
+    public final StringPath mobile = createString("mobile");
+
+    public final StringPath modifier = createString("modifier");
+
+    public final NumberPath<Integer> nonLifeGrade = createNumber("nonLifeGrade", Integer.class);
+
+    public final StringPath nonLifeInsuranceCancellationDate = createString("nonLifeInsuranceCancellationDate");
+
+    public final StringPath nonLifeInsuranceCompany = createString("nonLifeInsuranceCompany");
+
+    public final StringPath nonLifeInsuranceQualification = createString("nonLifeInsuranceQualification");
+
+    public final StringPath nonLifeInsuranceRegistrationDate = createString("nonLifeInsuranceRegistrationDate");
+
+    public final NumberPath<Integer> nonLifeMaintenanceGrade = createNumber("nonLifeMaintenanceGrade", Integer.class);
+
+    public final StringPath officeAddress = createString("officeAddress");
+
+    public final StringPath officeDetailAddress = createString("officeDetailAddress");
+
+    public final StringPath officeFax = createString("officeFax");
+
+    public final StringPath officeName = createString("officeName");
+
+    public final StringPath officePhone = createString("officePhone");
+
+    public final StringPath officeZipCode = createString("officeZipCode");
+
+    public final StringPath ovPaymentType = createString("ovPaymentType");
+
+    public final StringPath password = createString("password");
+
+    public final StringPath paymentMethod = createString("paymentMethod");
+
+    public final StringPath photoFileName = createString("photoFileName");
+
+    public final StringPath positionCode = createString("positionCode");
+
+    public final StringPath recruiterCode = createString("recruiterCode");
+
+    public final StringPath registrant = createString("registrant");
+
+    public final StringPath remark = createString("remark");
+
+    public final StringPath residentNumber = createString("residentNumber");
+
+    public final StringPath resignationDate = createString("resignationDate");
+
+    public final DateTimePath<java.time.LocalDateTime> systemDate = createDateTime("systemDate", java.time.LocalDateTime.class);
+
+    public QEmployeeMaster(String variable) {
+        super(EmployeeMaster.class, forVariable(variable));
+    }
+
+    public QEmployeeMaster(Path<? extends EmployeeMaster> path) {
+        super(path.getType(), path.getMetadata());
+    }
+
+    public QEmployeeMaster(PathMetadata metadata) {
+        super(EmployeeMaster.class, metadata);
+    }
+
+}
+

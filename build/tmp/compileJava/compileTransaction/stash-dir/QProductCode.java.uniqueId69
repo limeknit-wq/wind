@@ -1,0 +1,65 @@
+package com.appdoggaebi.megaliferootback.domain.entityErd;
+
+import static com.querydsl.core.types.PathMetadataFactory.*;
+
+import com.querydsl.core.types.dsl.*;
+
+import com.querydsl.core.types.PathMetadata;
+import javax.annotation.processing.Generated;
+import com.querydsl.core.types.Path;
+
+
+/**
+ * QProductCode is a Querydsl query type for ProductCode
+ */
+@Generated("com.querydsl.codegen.DefaultEntitySerializer")
+public class QProductCode extends EntityPathBase<ProductCode> {
+
+    private static final long serialVersionUID = -2130207637L;
+
+    public static final QProductCode productCode1 = new QProductCode("productCode1");
+
+    public final NumberPath<Integer> installment = createNumber("installment", Integer.class);
+
+    public final StringPath insuranceCompanyCode = createString("insuranceCompanyCode");
+
+    public final StringPath majorCategory = createString("majorCategory");
+
+    public final StringPath middleCategory = createString("middleCategory");
+
+    public final StringPath minorCategory = createString("minorCategory");
+
+    public final StringPath modifier = createString("modifier");
+
+    public final NumberPath<Integer> productAmount = createNumber("productAmount", Integer.class);
+
+    public final StringPath productCode = createString("productCode");
+
+    public final StringPath productName = createString("productName");
+
+    public final StringPath registrant = createString("registrant");
+
+    public final StringPath remark = createString("remark");
+
+    public final StringPath saleEndDate = createString("saleEndDate");
+
+    public final StringPath saleStartDate = createString("saleStartDate");
+
+    public final NumberPath<Integer> serialNumber = createNumber("serialNumber", Integer.class);
+
+    public final DateTimePath<java.time.LocalDateTime> systemDate = createDateTime("systemDate", java.time.LocalDateTime.class);
+
+    public QProductCode(String variable) {
+        super(ProductCode.class, forVariable(variable));
+    }
+
+    public QProductCode(Path<? extends ProductCode> path) {
+        super(path.getType(), path.getMetadata());
+    }
+
+    public QProductCode(PathMetadata metadata) {
+        super(ProductCode.class, metadata);
+    }
+
+}
+

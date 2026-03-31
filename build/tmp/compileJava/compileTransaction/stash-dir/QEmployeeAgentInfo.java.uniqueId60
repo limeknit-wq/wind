@@ -1,0 +1,57 @@
+package com.appdoggaebi.megaliferootback.domain.entityErd;
+
+import static com.querydsl.core.types.PathMetadataFactory.*;
+
+import com.querydsl.core.types.dsl.*;
+
+import com.querydsl.core.types.PathMetadata;
+import javax.annotation.processing.Generated;
+import com.querydsl.core.types.Path;
+
+
+/**
+ * QEmployeeAgentInfo is a Querydsl query type for EmployeeAgentInfo
+ */
+@Generated("com.querydsl.codegen.DefaultEntitySerializer")
+public class QEmployeeAgentInfo extends EntityPathBase<EmployeeAgentInfo> {
+
+    private static final long serialVersionUID = 1910504436L;
+
+    public static final QEmployeeAgentInfo employeeAgentInfo = new QEmployeeAgentInfo("employeeAgentInfo");
+
+    public final StringPath cancellationDate = createString("cancellationDate");
+
+    public final StringPath employeeCode = createString("employeeCode");
+
+    public final StringPath endDate = createString("endDate");
+
+    public final StringPath insuranceCompanyCode = createString("insuranceCompanyCode");
+
+    public final StringPath registrant = createString("registrant");
+
+    public final StringPath registrationCode = createString("registrationCode");
+
+    public final StringPath registrationDate = createString("registrationDate");
+
+    public final StringPath remark = createString("remark");
+
+    public final NumberPath<java.math.BigDecimal> serialNumber = createNumber("serialNumber", java.math.BigDecimal.class);
+
+    public final StringPath startDate = createString("startDate");
+
+    public final DateTimePath<java.time.LocalDateTime> systemDate = createDateTime("systemDate", java.time.LocalDateTime.class);
+
+    public QEmployeeAgentInfo(String variable) {
+        super(EmployeeAgentInfo.class, forVariable(variable));
+    }
+
+    public QEmployeeAgentInfo(Path<? extends EmployeeAgentInfo> path) {
+        super(path.getType(), path.getMetadata());
+    }
+
+    public QEmployeeAgentInfo(PathMetadata metadata) {
+        super(EmployeeAgentInfo.class, metadata);
+    }
+
+}
+

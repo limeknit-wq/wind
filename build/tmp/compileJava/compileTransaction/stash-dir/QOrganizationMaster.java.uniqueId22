@@ -1,0 +1,57 @@
+package com.appdoggaebi.megaliferootback.domain.entityErd;
+
+import static com.querydsl.core.types.PathMetadataFactory.*;
+
+import com.querydsl.core.types.dsl.*;
+
+import com.querydsl.core.types.PathMetadata;
+import javax.annotation.processing.Generated;
+import com.querydsl.core.types.Path;
+
+
+/**
+ * QOrganizationMaster is a Querydsl query type for OrganizationMaster
+ */
+@Generated("com.querydsl.codegen.DefaultEntitySerializer")
+public class QOrganizationMaster extends EntityPathBase<OrganizationMaster> {
+
+    private static final long serialVersionUID = 1699002790L;
+
+    public static final QOrganizationMaster organizationMaster = new QOrganizationMaster("organizationMaster");
+
+    public final StringPath branchCode = createString("branchCode");
+
+    public final StringPath endDate = createString("endDate");
+
+    public final StringPath headquartersCode = createString("headquartersCode");
+
+    public final StringPath organizationName = createString("organizationName");
+
+    public final StringPath registrant = createString("registrant");
+
+    public final StringPath remark = createString("remark");
+
+    public final NumberPath<java.math.BigDecimal> serialNumber = createNumber("serialNumber", java.math.BigDecimal.class);
+
+    public final StringPath startDate = createString("startDate");
+
+    public final StringPath subBranchCode = createString("subBranchCode");
+
+    public final DateTimePath<java.time.LocalDateTime> systemDate = createDateTime("systemDate", java.time.LocalDateTime.class);
+
+    public final StringPath teamCode = createString("teamCode");
+
+    public QOrganizationMaster(String variable) {
+        super(OrganizationMaster.class, forVariable(variable));
+    }
+
+    public QOrganizationMaster(Path<? extends OrganizationMaster> path) {
+        super(path.getType(), path.getMetadata());
+    }
+
+    public QOrganizationMaster(PathMetadata metadata) {
+        super(OrganizationMaster.class, metadata);
+    }
+
+}
+

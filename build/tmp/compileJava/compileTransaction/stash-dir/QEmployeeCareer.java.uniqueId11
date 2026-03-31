@@ -1,0 +1,55 @@
+package com.appdoggaebi.megaliferootback.domain.entityErd;
+
+import static com.querydsl.core.types.PathMetadataFactory.*;
+
+import com.querydsl.core.types.dsl.*;
+
+import com.querydsl.core.types.PathMetadata;
+import javax.annotation.processing.Generated;
+import com.querydsl.core.types.Path;
+
+
+/**
+ * QEmployeeCareer is a Querydsl query type for EmployeeCareer
+ */
+@Generated("com.querydsl.codegen.DefaultEntitySerializer")
+public class QEmployeeCareer extends EntityPathBase<EmployeeCareer> {
+
+    private static final long serialVersionUID = 1338443901L;
+
+    public static final QEmployeeCareer employeeCareer = new QEmployeeCareer("employeeCareer");
+
+    public final StringPath companyName = createString("companyName");
+
+    public final StringPath department = createString("department");
+
+    public final StringPath duties = createString("duties");
+
+    public final StringPath employeeCode = createString("employeeCode");
+
+    public final StringPath position = createString("position");
+
+    public final StringPath registrant = createString("registrant");
+
+    public final StringPath remark = createString("remark");
+
+    public final DateTimePath<java.time.LocalDateTime> systemDate = createDateTime("systemDate", java.time.LocalDateTime.class);
+
+    public final StringPath workEndDate = createString("workEndDate");
+
+    public final StringPath workStartDate = createString("workStartDate");
+
+    public QEmployeeCareer(String variable) {
+        super(EmployeeCareer.class, forVariable(variable));
+    }
+
+    public QEmployeeCareer(Path<? extends EmployeeCareer> path) {
+        super(path.getType(), path.getMetadata());
+    }
+
+    public QEmployeeCareer(PathMetadata metadata) {
+        super(EmployeeCareer.class, metadata);
+    }
+
+}
+
