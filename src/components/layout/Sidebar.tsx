@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { sideMenuData } from '../../store/menuData';
 import type { MenuItem } from '../../store/menuData';
 
@@ -8,11 +8,17 @@ interface SidebarProps {
   onMenuClick: (path: string, label: string) => void;
 }
 
+const MIN_WIDTH = 100;
+const MAX_WIDTH = 400;
+const DEFAULT_WIDTH = 158;
+
 export default function Sidebar({ activeTopMenu, activePath, onMenuClick }: SidebarProps) {
   const menuGroups: MenuItem[] = sideMenuData[activeTopMenu] || [];
 
   // Track which groups are open/closed. Default: all open.
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
+  const [width, setWidth] = useState(DEFAULT_WIDTH);
+  const isResizing = useRef(false);
 
   // When the top menu changes, open all groups by default
   useEffect(() => {
@@ -30,8 +36,32 @@ export default function Sidebar({ activeTopMenu, activePath, onMenuClick }: Side
     }));
   };
 
+  const handleMouseDown = useCallback((e: React.MouseEvent) => {
+    e.preventDefault();
+    isResizing.current = true;
+    document.body.style.cursor = 'col-resize';
+    document.body.style.userSelect = 'none';
+
+    const handleMouseMove = (e: MouseEvent) => {
+      if (!isResizing.current) return;
+      const newWidth = Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, e.clientX));
+      setWidth(newWidth);
+    };
+
+    const handleMouseUp = () => {
+      isResizing.current = false;
+      document.body.style.cursor = '';
+      document.body.style.userSelect = '';
+      document.removeEventListener('mousemove', handleMouseMove);
+      document.removeEventListener('mouseup', handleMouseUp);
+    };
+
+    document.addEventListener('mousemove', handleMouseMove);
+    document.addEventListener('mouseup', handleMouseUp);
+  }, []);
+
   return (
-    <aside className="sidebar">
+    <aside className="sidebar" style={{ width }}>
       {menuGroups.map((group) => (
         <div className="sidebar-group" key={group.id}>
           <div
@@ -65,6 +95,8 @@ export default function Sidebar({ activeTopMenu, activePath, onMenuClick }: Side
           메뉴가 없습니다.
         </div>
       )}
+
+      <div className="sidebar-resize-handle" onMouseDown={handleMouseDown} />
     </aside>
   );
 }

@@ -161,6 +161,21 @@ a {
   border-right: 1px solid #ddd;
   overflow-y: auto;
   flex-shrink: 0;
+  position: relative;
+}
+
+.sidebar-resize-handle {
+  position: absolute;
+  top: 0;
+  right: -3px;
+  width: 6px;
+  height: 100%;
+  cursor: col-resize;
+  z-index: 10;
+}
+
+.sidebar-resize-handle:hover {
+  background: rgba(58, 108, 176, 0.3);
 }
 
 .sidebar-group { margin-bottom: 2px; }
