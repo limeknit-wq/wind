@@ -3,6 +3,7 @@ import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
 import { OrgFilter, DateRangeFilter, SelectFilter, SearchInput } from '../../../components/shared/FilterField';
+import { HR_CAUTION_STATUS_OPTIONS } from '../../../constants/options';
 
 const columns = [
   { key: 'buName', label: '사업단' },
@@ -24,7 +25,7 @@ export default function HrCautionPerson() {
         <FilterRow>
           <OrgFilter />
           <DateRangeFilter label="등록기간" />
-          <SelectFilter label="상태" options={[]} />
+          <SelectFilter label="상태" options={HR_CAUTION_STATUS_OPTIONS} />
         </FilterRow>
         <FilterRow>
           <SearchInput placeholder="사원명" />

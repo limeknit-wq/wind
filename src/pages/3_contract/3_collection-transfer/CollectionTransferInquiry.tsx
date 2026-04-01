@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
@@ -9,6 +9,8 @@ import {
   SelectFilter,
   SearchInput,
 } from '../../../components/shared/FilterField';
+import { contractApi } from '../../../api/3_contract';
+import { TRANSFER_REASON_OPTIONS } from '../../../constants/options';
 
 const columns = [
   { key: 'no', label: 'No', width: 50 },
@@ -16,60 +18,58 @@ const columns = [
     key: 'currentCollector',
     label: '(현)수금자',
     children: [
-      { key: 'curHeadquarters', label: '본부', width: 80 },
-      { key: 'curBranch', label: '지점', width: 80 },
-      { key: 'curEmployeeNo', label: '사변', width: 60 },
-      { key: 'curName', label: '이름', width: 80 },
-      { key: 'curLinkedCode', label: '사용연코드', width: 100 },
+      { key: 'collectionEmployeeCode', label: '본부', width: 80 },
+      { key: 'category', label: '지점', width: 80 },
+      { key: 'employeeCode', label: '사변', width: 60 },
+      { key: 'agentName', label: '이름', width: 80 },
+      { key: 'agentCode', label: '사용연코드', width: 100 },
     ],
   },
   {
     key: 'previousCollector',
     label: '(이전)수금자',
     children: [
-      { key: 'prevHeadquarters', label: '본부', width: 80 },
-      { key: 'prevBranch', label: '지점', width: 80 },
-      { key: 'prevEmployeeNo', label: '사변', width: 60 },
-      { key: 'prevName', label: '이름', width: 80 },
-      { key: 'prevLinkedCode', label: '사용연코드', width: 100 },
+      { key: 'recruitEmployeeCode', label: '본부', width: 80 },
+      { key: 'contractTransferYn', label: '지점', width: 80 },
+      { key: 'collectionNumber', label: '사변', width: 60 },
+      { key: 'worker', label: '이름', width: 80 },
+      { key: 'manualRegistration', label: '사용연코드', width: 100 },
     ],
   },
   { key: 'policyNumber', label: '증권번호', width: 120 },
-  { key: 'recruitEmployeeName', label: '모집사원명', width: 90 },
-  { key: 'collectionEmployeeName', label: '수금사원명', width: 90 },
-  { key: 'insuranceCompanyName', label: '보험사명', width: 100 },
+  { key: 'recruitEmployeeCode', label: '모집사원명', width: 90 },
+  { key: 'collectionEmployeeCode', label: '수금사원명', width: 90 },
+  { key: 'insuranceCompany', label: '보험사명', width: 100 },
   { key: 'productName', label: '상품명', width: 140 },
-  { key: 'type', label: '종류', width: 60 },
-  { key: 'paymentPremium', label: '납입보험료', width: 100 },
-  { key: 'convertedPremium', label: '환산보험료', width: 100 },
-  { key: 'paymentMethod', label: '납입방법', width: 80 },
+  { key: 'paymentCycle', label: '종류', width: 60 },
+  { key: 'premium', label: '납입보험료', width: 100 },
+  { key: 'elapsedInstallment', label: '환산보험료', width: 100 },
+  { key: 'transferDate', label: '납입방법', width: 80 },
   { key: 'contractDate', label: '계약일자', width: 100 },
-  { key: 'maturityDate', label: '만기일자', width: 100 },
+  { key: 'collectionDate', label: '만기일자', width: 100 },
 ];
 
 const footerData: Record<string, any> = {
   no: '합계',
-  curHeadquarters: '',
-  curBranch: '',
-  curEmployeeNo: '',
-  curName: '',
-  curLinkedCode: '',
-  prevHeadquarters: '',
-  prevBranch: '',
-  prevEmployeeNo: '',
-  prevName: '',
-  prevLinkedCode: '',
+  collectionEmployeeCode: '',
+  category: '',
+  employeeCode: '',
+  agentName: '',
+  agentCode: '',
+  recruitEmployeeCode: '',
+  contractTransferYn: '',
+  collectionNumber: '',
+  worker: '',
+  manualRegistration: '',
   policyNumber: '',
-  recruitEmployeeName: '',
-  collectionEmployeeName: '',
-  insuranceCompanyName: '',
+  insuranceCompany: '',
   productName: '',
-  type: '',
-  paymentPremium: '0',
-  convertedPremium: '0',
-  paymentMethod: '',
+  paymentCycle: '',
+  premium: '0',
+  elapsedInstallment: '0',
+  transferDate: '',
   contractDate: '',
-  maturityDate: '',
+  collectionDate: '',
 };
 
 export default function CollectionTransferInquiry() {
@@ -80,9 +80,29 @@ export default function CollectionTransferInquiry() {
   const [sentEmployee, setSentEmployee] = useState('');
   const [transferType, setTransferType] = useState('hq');
   const [transferReason, setTransferReason] = useState('');
+  const [data, setData] = useState<any[]>([]);
+  const [totalCount, setTotalCount] = useState(0);
+
+  const fetchData = () => {
+    contractApi.getCollections({
+      collectionDateFrom: startDate || undefined,
+      collectionDateTo: endDate || undefined,
+      collectionEmployeeCode: receivedEmployee || undefined,
+      recruitEmployeeCode: sentEmployee || undefined,
+      collectionStatus: transferReason || undefined,
+    }).then((res) => {
+      const content = res.data.content || res.data;
+      setData(content.map((item: any, idx: number) => ({ ...item, no: idx + 1 })));
+      setTotalCount(res.data.totalElements ?? content.length);
+    });
+  };
+
+  useEffect(() => {
+    fetchData();
+  }, []);
 
   const handleSearch = () => {
-    // Search logic
+    fetchData();
   };
 
   return (
@@ -135,16 +155,16 @@ export default function CollectionTransferInquiry() {
             label="이관사유"
             value={transferReason}
             onChange={setTransferReason}
-            options={[{ label: '-전체-', value: '' }]}
+            options={TRANSFER_REASON_OPTIONS}
           />
         </FilterRow>
       </FilterArea>
 
       <DataTable
         columns={columns}
-        data={[]}
+        data={data}
         footerData={footerData}
-        totalCount={0}
+        totalCount={totalCount}
         title="이관 수금사원 조회"
       />
     </div>

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
@@ -10,65 +10,67 @@ import {
   SearchInput,
   CheckboxFilter,
 } from '../../../components/shared/FilterField';
+import { contractApi } from '../../../api/3_contract';
+import { ALL_INSURANCE_OPTIONS } from '../../../constants/options';
 
 const columns = [
   {
     key: 'relatedEmployee',
     label: '관련사원',
     children: [
-      { key: 'divisionName', label: '사업단명', width: 100 },
-      { key: 'headquartersName', label: '본부명', width: 100 },
-      { key: 'branchName', label: '지점명', width: 100 },
-      { key: 'employeeCode', label: '사원코드', width: 90 },
-      { key: 'employeeName', label: '사원명', width: 80 },
-      { key: 'joinDate', label: '입사일자', width: 100 },
-      { key: 'resignDate', label: '퇴사일자', width: 100 },
+      { key: 'contractTransferType', label: '사업단명', width: 100 },
+      { key: 'endorsementType', label: '본부명', width: 100 },
+      { key: 'receiptStatus', label: '지점명', width: 100 },
+      { key: 'recruitEmployeeCode', label: '사원코드', width: 90 },
+      { key: 'contractorName', label: '사원명', width: 80 },
+      { key: 'contractDate', label: '입사일자', width: 100 },
+      { key: 'maturityDate', label: '퇴사일자', width: 100 },
     ],
   },
   {
     key: 'retentionRate',
     label: '유지율',
     children: [
-      { key: 'r2RecruitCount', label: '2회 모집고', width: 80 },
-      { key: 'r2RetainCount', label: '2회 유지고', width: 80 },
-      { key: 'r2Rate', label: '2회 유지율', width: 80 },
-      { key: 'r4RecruitCount', label: '4회 모집고', width: 80 },
-      { key: 'r4RetainCount', label: '4회 유지고', width: 80 },
-      { key: 'r4Rate', label: '4회 유지율', width: 80 },
-      { key: 'r7RecruitCount', label: '7회 모집고', width: 80 },
-      { key: 'r7RetainCount', label: '7회 유지고', width: 80 },
-      { key: 'r7Rate', label: '7회 유지율', width: 80 },
-      { key: 'r13RecruitCount', label: '13회 모집고', width: 80 },
-      { key: 'r13RetainCount', label: '13회 유지고', width: 80 },
-      { key: 'r13Rate', label: '13회 유지율', width: 80 },
-      { key: 'r14RecruitCount', label: '14회 모집고', width: 80 },
-      { key: 'r14RetainCount', label: '14회 유지고', width: 80 },
+      { key: 'convertedP1stYear', label: '2회 모집고', width: 80 },
+      { key: 'convertedP2ndYear', label: '2회 유지고', width: 80 },
+      { key: 'convertedP3rdYear', label: '2회 유지율', width: 80 },
+      { key: 'mc1stYear', label: '4회 모집고', width: 80 },
+      { key: 'mc2ndYear', label: '4회 유지고', width: 80 },
+      { key: 'mc3rdYear', label: '4회 유지율', width: 80 },
+      { key: 'monthlyPremium', label: '7회 모집고', width: 80 },
+      { key: 'monthlyConvertedPremium', label: '7회 유지고', width: 80 },
+      { key: 'actualPremium', label: '7회 유지율', width: 80 },
+      { key: 'originalPremium', label: '13회 모집고', width: 80 },
+      { key: 'firstPremium', label: '13회 유지고', width: 80 },
+      { key: 'insuranceAmount', label: '13회 유지율', width: 80 },
+      { key: 'totalConvertedPremium', label: '14회 모집고', width: 80 },
+      { key: 'insurerConvertedP1stYear', label: '14회 유지고', width: 80 },
     ],
   },
 ];
 
 const footerData: Record<string, any> = {
-  divisionName: '합계',
-  headquartersName: '',
-  branchName: '',
-  employeeCode: '',
-  employeeName: '',
-  joinDate: '',
-  resignDate: '',
-  r2RecruitCount: '0',
-  r2RetainCount: '0',
-  r2Rate: '0.00%',
-  r4RecruitCount: '0',
-  r4RetainCount: '0',
-  r4Rate: '0.00%',
-  r7RecruitCount: '0',
-  r7RetainCount: '0',
-  r7Rate: '0.00%',
-  r13RecruitCount: '0',
-  r13RetainCount: '0',
-  r13Rate: '0.00%',
-  r14RecruitCount: '0',
-  r14RetainCount: '0',
+  contractTransferType: '합계',
+  endorsementType: '',
+  receiptStatus: '',
+  recruitEmployeeCode: '',
+  contractorName: '',
+  contractDate: '',
+  maturityDate: '',
+  convertedP1stYear: '0',
+  convertedP2ndYear: '0',
+  convertedP3rdYear: '0.00%',
+  mc1stYear: '0',
+  mc2ndYear: '0',
+  mc3rdYear: '0.00%',
+  monthlyPremium: '0',
+  monthlyConvertedPremium: '0',
+  actualPremium: '0.00%',
+  originalPremium: '0',
+  firstPremium: '0',
+  insuranceAmount: '0.00%',
+  totalConvertedPremium: '0',
+  insurerConvertedP1stYear: '0',
 };
 
 export default function RetentionConfirmed() {
@@ -78,9 +80,27 @@ export default function RetentionConfirmed() {
   const [insuranceCompany, setInsuranceCompany] = useState('');
   const [searchCriteria, setSearchCriteria] = useState('division');
   const [includeOrgName, setIncludeOrgName] = useState(false);
+  const [data, setData] = useState<any[]>([]);
+  const [totalCount, setTotalCount] = useState(0);
+
+  const fetchData = () => {
+    contractApi.getContracts({
+      insuranceCompanyCode: insuranceCompany || undefined,
+      insuranceTypeCode: insuranceType !== 'all' ? insuranceType : undefined,
+      recruitEmployeeCode: employee || undefined,
+    }).then((res) => {
+      const content = res.data.content || res.data;
+      setData(content);
+      setTotalCount(res.data.totalElements ?? content.length);
+    });
+  };
+
+  useEffect(() => {
+    fetchData();
+  }, []);
 
   const handleSearch = () => {
-    // Search logic
+    fetchData();
   };
 
   return (
@@ -118,7 +138,7 @@ export default function RetentionConfirmed() {
             label="보험사"
             value={insuranceCompany}
             onChange={setInsuranceCompany}
-            options={[{ label: '-전체-', value: '' }]}
+            options={ALL_INSURANCE_OPTIONS}
           />
           <RadioFilter
             label="조회기준"
@@ -153,9 +173,9 @@ export default function RetentionConfirmed() {
 
       <DataTable
         columns={columns}
-        data={[]}
+        data={data}
         footerData={footerData}
-        totalCount={0}
+        totalCount={totalCount}
         title="유지율(확정)"
       />
     </div>

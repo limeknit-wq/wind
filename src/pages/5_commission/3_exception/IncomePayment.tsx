@@ -1,8 +1,10 @@
 
+import { useState } from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
 import { OrgFilter, SelectFilter } from '../../../components/shared/FilterField';
+import { generateYearMonthOptions } from '../../../constants/options';
 
 const columns = [
   { key: 'category', label: '구분' },
@@ -16,6 +18,9 @@ const columns = [
 ];
 
 export default function IncomePayment() {
+  const [performanceMonth, setPerformanceMonth] = useState('');
+  const yearMonthOptions = generateYearMonthOptions();
+
   const handleSearch = () => {};
 
   return (
@@ -23,7 +28,7 @@ export default function IncomePayment() {
       <FilterArea onSearch={handleSearch} showExcel showCsv>
         <FilterRow>
           <OrgFilter />
-          <SelectFilter label="업적년월" />
+          <SelectFilter label="업적년월" value={performanceMonth} onChange={setPerformanceMonth} options={yearMonthOptions} />
         </FilterRow>
       </FilterArea>
       <DataTable columns={columns} data={[]} title="예외처리[수입_지급]" totalCount={0} />

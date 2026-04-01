@@ -1,4 +1,6 @@
 
+import { useState, useEffect } from 'react';
+import { statsApi } from '../../../api/4_stats';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
@@ -14,7 +16,26 @@ const columns = [
 ];
 
 export default function PerformanceSummary() {
-  const handleSearch = () => {};
+  const [data, setData] = useState<any[]>([]);
+  const [totalCount, setTotalCount] = useState(0);
+
+  const fetchData = async () => {
+    try {
+      const res = await statsApi.getPerformanceSummary();
+      setData(res.data);
+      setTotalCount(res.data.length);
+    } catch (error) {
+      console.error('Failed to fetch performance summary:', error);
+    }
+  };
+
+  useEffect(() => {
+    fetchData();
+  }, []);
+
+  const handleSearch = () => {
+    fetchData();
+  };
 
   return (
     <div className="page-content">
@@ -24,7 +45,7 @@ export default function PerformanceSummary() {
           <DateRangeFilter label="계약일자" />
         </FilterRow>
       </FilterArea>
-      <DataTable columns={columns} data={[]} title="업적총괄" totalCount={0} />
+      <DataTable columns={columns} data={data} title="업적총괄" totalCount={totalCount} />
     </div>
   );
 }

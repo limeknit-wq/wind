@@ -1,13 +1,15 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
 import { SelectFilter, DateRangeFilter, TextFilter } from '../../../components/shared/FilterField';
+import { systemApi } from '../../../api/9_system';
+import { BUSINESS_UNIT_OPTIONS, POPUP_TYPE_OPTIONS, POPUP_CLOSE_TYPE_OPTIONS } from '../../../constants/options';
 
 const listColumns = [
-  { key: 'no', label: 'NO' },
+  { key: 'nseqno', label: 'NO' },
   { key: 'title', label: '제목' },
-  { key: 'product', label: '상품' },
+  { key: 'popupType', label: '상품' },
 ];
 
 const buOptions = [
@@ -16,10 +18,45 @@ const buOptions = [
   '메가인슈', '메가에프', '메가엔에스아이', '미래라이프',
 ];
 
+const COMMUNITY_OPTIONS = [
+  { label: '선택', value: '' },
+  { label: '공지사항', value: '공지사항' },
+  { label: '업무게시판', value: '업무게시판' },
+  { label: '자유게시판', value: '자유게시판' },
+  { label: '자료실', value: '자료실' },
+  { label: '갤러리', value: '갤러리' },
+];
+
 export default function PopupMgmt() {
   const [selectedBu, setSelectedBu] = useState<string[]>([]);
+  const [data, setData] = useState<any[]>([]);
+  const [totalCount, setTotalCount] = useState(0);
+  const [filterBu, setFilterBu] = useState('');
+  const [filterTitle, setFilterTitle] = useState('');
+  const [filterUseYn, setFilterUseYn] = useState('');
+  const [filterDateFrom, setFilterDateFrom] = useState('');
+  const [filterDateTo, setFilterDateTo] = useState('');
 
-  const handleSearch = () => {};
+  const fetchData = () => {
+    systemApi.getPopups({
+      businessUnit: filterBu,
+      title: filterTitle,
+      useYn: filterUseYn,
+      dateFrom: filterDateFrom,
+      dateTo: filterDateTo,
+    }).then((res) => {
+      setData(res.data);
+      setTotalCount(res.data.length);
+    });
+  };
+
+  useEffect(() => {
+    fetchData();
+  }, []);
+
+  const handleSearch = () => {
+    fetchData();
+  };
   const handleSave = () => {};
   const handleDelete = () => {};
   const handleNew = () => {};
@@ -37,10 +74,10 @@ export default function PopupMgmt() {
       {/* 상단 필터 */}
       <FilterArea onSearch={handleSearch}>
         <FilterRow>
-          <SelectFilter label="사업단" options={[]} />
-          <DateRangeFilter label="게시기간" />
-          <TextFilter label="제목" />
-          <SelectFilter label="사용유무" options={[{ label: '사용', value: 'Y' }, { label: '미사용', value: 'N' }]} />
+          <SelectFilter label="사업단" value={filterBu} onChange={setFilterBu} options={BUSINESS_UNIT_OPTIONS} />
+          <DateRangeFilter label="게시기간" onStartDateChange={(v) => setFilterDateFrom(v)} onEndDateChange={(v) => setFilterDateTo(v)} />
+          <TextFilter label="제목" value={filterTitle} onChange={setFilterTitle} />
+          <SelectFilter label="사용유무" value={filterUseYn} onChange={setFilterUseYn} options={[{ label: '-전체-', value: '' }, { label: '사용', value: 'Y' }, { label: '미사용', value: 'N' }]} />
         </FilterRow>
       </FilterArea>
 
@@ -48,7 +85,7 @@ export default function PopupMgmt() {
       <div style={{ display: 'flex', gap: '16px', marginTop: '8px' }}>
         {/* 왼쪽: 목록 테이블 */}
         <div style={{ flex: '0 0 400px' }}>
-          <DataTable columns={listColumns} data={[]} title="팝업 목록" totalCount={0} />
+          <DataTable columns={listColumns} data={data} title="팝업 목록" totalCount={totalCount} />
         </div>
 
         {/* 오른쪽: 상세정보 */}
@@ -88,7 +125,11 @@ export default function PopupMgmt() {
                 </div>
 
                 <label className="form-label mb-0" style={{ fontSize: '13px' }}>팝업종류</label>
-                <select className="form-select form-select-sm"><option value="">선택</option></select>
+                <select className="form-select form-select-sm">
+                  {POPUP_TYPE_OPTIONS.map((opt) => (
+                    <option key={opt.value} value={opt.value}>{opt.label}</option>
+                  ))}
+                </select>
 
                 <label className="form-label mb-0" style={{ fontSize: '13px' }}>크기(가로,세로)</label>
                 <div style={{ display: 'flex', gap: '4px', alignItems: 'center' }}>
@@ -101,7 +142,11 @@ export default function PopupMgmt() {
                 <input type="number" className="form-control form-control-sm" />
 
                 <label className="form-label mb-0" style={{ fontSize: '13px' }}>닫기종류</label>
-                <select className="form-select form-select-sm"><option value="">선택</option></select>
+                <select className="form-select form-select-sm">
+                  {POPUP_CLOSE_TYPE_OPTIONS.map((opt) => (
+                    <option key={opt.value} value={opt.value}>{opt.label}</option>
+                  ))}
+                </select>
 
                 <label className="form-label mb-0" style={{ fontSize: '13px' }}>사용유무</label>
                 <select className="form-select form-select-sm">
@@ -111,7 +156,11 @@ export default function PopupMgmt() {
                 </select>
 
                 <label className="form-label mb-0" style={{ fontSize: '13px' }}>연결커뮤니티</label>
-                <select className="form-select form-select-sm"><option value="">선택</option></select>
+                <select className="form-select form-select-sm">
+                  {COMMUNITY_OPTIONS.map((opt) => (
+                    <option key={opt.value} value={opt.value}>{opt.label}</option>
+                  ))}
+                </select>
 
                 <label className="form-label mb-0" style={{ fontSize: '13px' }}>연결게시물번호</label>
                 <input type="text" className="form-control form-control-sm" />

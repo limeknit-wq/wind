@@ -3,6 +3,7 @@ import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
 import { OrgFilter, DateRangeFilter, SelectFilter, SearchInput } from '../../../components/shared/FilterField';
+import { EDUCATION_TYPE_OPTIONS, COMPLETION_STATUS_OPTIONS } from '../../../constants/options';
 
 const columns = [
   { key: 'empCode', label: '사원코드' },
@@ -22,8 +23,8 @@ export default function AgentMandatoryEdu() {
         <FilterRow>
           <OrgFilter />
           <DateRangeFilter label="조회기간" />
-          <SelectFilter label="교육종류" options={[]} />
-          <SelectFilter label="이수여부" options={[]} />
+          <SelectFilter label="교육종류" options={EDUCATION_TYPE_OPTIONS} />
+          <SelectFilter label="이수여부" options={COMPLETION_STATUS_OPTIONS} />
         </FilterRow>
         <FilterRow>
           <SearchInput placeholder="사원명" />

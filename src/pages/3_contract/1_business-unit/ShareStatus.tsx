@@ -1,36 +1,53 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
 import { SelectFilter } from '../../../components/shared/FilterField';
+import { contractApi } from '../../../api/3_contract';
 
 const columns = [
-  { key: 'divisionName', label: '사업단명', width: 100 },
-  { key: 'insuranceCompanyName', label: '보험사명', width: 120 },
+  { key: 'category', label: '사업단명', width: 100 },
+  { key: 'partnerCompany', label: '보험사명', width: 120 },
   { key: 'policyNumber', label: '증권번호', width: 130 },
-  { key: 'shareEmployeeCode', label: '공유사원코드', width: 110 },
-  { key: 'shareEmployeeName', label: '공유사원명', width: 100 },
-  { key: 'shareType', label: '공유구분', width: 80 },
-  { key: 'shareRate', label: '공유율', width: 70 },
-  { key: 'remark', label: '비고', width: 200 },
+  { key: 'recruitEmployeeCode', label: '공유사원코드', width: 110 },
+  { key: 'contractor', label: '공유사원명', width: 100 },
+  { key: 'contractType', label: '공유구분', width: 80 },
+  { key: 'Rate', label: '공유율', width: 70 },
+  { key: 'remarks', label: '비고', width: 200 },
 ];
 
 const footerData: Record<string, any> = {
-  divisionName: '합계',
-  insuranceCompanyName: '',
+  category: '합계',
+  partnerCompany: '',
   policyNumber: '',
-  shareEmployeeCode: '',
-  shareEmployeeName: '',
-  shareType: '',
-  shareRate: '',
-  remark: '',
+  recruitEmployeeCode: '',
+  contractor: '',
+  contractType: '',
+  Rate: '',
+  remarks: '',
 };
 
 export default function ShareStatus() {
   const [organization, setOrganization] = useState('');
+  const [data, setData] = useState<any[]>([]);
+  const [totalCount, setTotalCount] = useState(0);
+
+  const fetchData = () => {
+    contractApi.getContractsGa({
+      productCategory: organization || undefined,
+    }).then((res) => {
+      const content = res.data.content || res.data;
+      setData(content);
+      setTotalCount(res.data.totalElements ?? content.length);
+    });
+  };
+
+  useEffect(() => {
+    fetchData();
+  }, []);
 
   const handleSearch = () => {
-    // Search logic
+    fetchData();
   };
 
   return (
@@ -48,9 +65,9 @@ export default function ShareStatus() {
 
       <DataTable
         columns={columns}
-        data={[]}
+        data={data}
         footerData={footerData}
-        totalCount={0}
+        totalCount={totalCount}
         title="쉐어(공유)현황"
       />
     </div>

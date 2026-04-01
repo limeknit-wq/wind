@@ -1,21 +1,39 @@
 
+import { useState, useEffect } from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
 import { OrgFilter } from '../../../components/shared/FilterField';
+import { hrApi } from '../../../api/2_hr';
 
 const columns = [
   { key: 'employeeCode', label: '사원코드', width: 100 },
   { key: 'employeeName', label: '사원명', width: 80 },
-  { key: 'department', label: '소속', width: 120 },
-  { key: 'position', label: '직급', width: 80 },
+  { key: 'storeCode', label: '소속', width: 120 },
+  { key: 'rankCode', label: '직급', width: 80 },
   { key: 'joinDate', label: '입사일', width: 100 },
-  { key: 'enrollmentType', label: '재적구분', width: 80 },
-  { key: 'contact', label: '연락처', width: 120 },
+  { key: 'employmentType', label: '재적구분', width: 80 },
+  { key: 'mobile', label: '연락처', width: 120 },
 ];
 
 export default function EmployeeInfo() {
-  const handleSearch = () => {};
+  const [data, setData] = useState<any[]>([]);
+  const [totalCount, setTotalCount] = useState(0);
+
+  const fetchData = () => {
+    hrApi.getEmployees().then((res) => {
+      setData(res.data);
+      setTotalCount(res.data.length);
+    });
+  };
+
+  useEffect(() => {
+    fetchData();
+  }, []);
+
+  const handleSearch = () => {
+    fetchData();
+  };
 
   return (
     <div className="page-content">
@@ -24,7 +42,7 @@ export default function EmployeeInfo() {
           <OrgFilter />
         </FilterRow>
       </FilterArea>
-      <DataTable columns={columns} data={[]} title="사원정보" totalCount={0} />
+      <DataTable columns={columns} data={data} title="사원정보" totalCount={totalCount} />
     </div>
   );
 }

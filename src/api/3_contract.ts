@@ -1,0 +1,141 @@
+import apiClient from './client';
+
+export const contractApi = {
+  // ── Contract endpoints (/api/v1/contract/contracts) ──
+
+  /** 계약마스터 목록 조회 (다중 필터) - 계약현황(본사/조직/사업단) */
+  getContracts: (params?: {
+    insuranceCompanyCode?: string;
+    policyNumber?: string;
+    contractDateFrom?: string;
+    contractDateTo?: string;
+    contractStatus?: string;
+    contractorName?: string;
+    insuredName?: string;
+    recruitEmployeeCode?: string;
+    collectionEmployeeCode?: string;
+    contractType?: string;
+    insuranceTypeCode?: string;
+    productGroup?: string;
+    page?: number;
+    size?: number;
+  }) => apiClient.get('/v1/contract/contracts', { params }),
+
+  /** 계약마스터_GA 목록 조회 (다중 필터) */
+  getContractsGa: (params?: {
+    partnerCompany?: string;
+    policyNumber?: string;
+    contractDateFrom?: string;
+    contractDateTo?: string;
+    contractStatus?: string;
+    contractor?: string;
+    insured?: string;
+    recruitEmployeeCode?: string;
+    collectionEmployeeCode?: string;
+    contractType?: string;
+    insuranceTypeCode?: string;
+    productCategory?: string;
+    page?: number;
+    size?: number;
+  }) => apiClient.get('/v1/contract/contracts/ga', { params }),
+
+  /** 계약마스터 단건 조회 (보험사코드 + 증권번호) */
+  getContract: (insuranceCompanyCode: string, policyNumber: string) =>
+    apiClient.get(`/v1/contract/contracts/${insuranceCompanyCode}/${policyNumber}`),
+
+  /** 계약마스터_GA 단건 조회 (계약코드) */
+  getContractGa: (contractCode: number) =>
+    apiClient.get(`/v1/contract/contracts/ga/${contractCode}`),
+
+  /** 계약 등록 */
+  registerContract: (data: any) =>
+    apiClient.post('/v1/contract/contracts', data),
+
+  /** 계약_GA 등록 */
+  registerContractGa: (data: any) =>
+    apiClient.post('/v1/contract/contracts/ga', data),
+
+  /** 계약상태이력 조회 */
+  getStatusHistories: (insuranceCompanyCode: string, policyNumber: string) =>
+    apiClient.get(`/v1/contract/contracts/${insuranceCompanyCode}/${policyNumber}/status-history`),
+
+  /** 계약마스터_배서 조회 (보험사코드 + 증권번호) */
+  getEndorsements: (insuranceCompanyCode: string, policyNumber: string) =>
+    apiClient.get(`/v1/contract/contracts/${insuranceCompanyCode}/${policyNumber}/endorsements`),
+
+  /** 계약마스터_배서_GA 조회 (계약코드 기준) */
+  getEndorsementsByContractCode: (contractCode: number) =>
+    apiClient.get(`/v1/contract/contracts/ga/${contractCode}/endorsements`),
+
+  // ── Collection endpoints (/api/v1/contract/collections) ──
+
+  /** 수금계약조회 - 수납정보 목록 조회 */
+  getCollections: (params?: {
+    insuranceCompany?: string;
+    policyNumber?: string;
+    employeeCode?: string;
+    collectionDateFrom?: string;
+    collectionDateTo?: string;
+    recruitEmployeeCode?: string;
+    collectionEmployeeCode?: string;
+    collectionStatus?: string;
+    contractor?: string;
+    page?: number;
+    size?: number;
+  }) => apiClient.get('/v1/contract/collections', { params }),
+
+  /** 수금마스터 조회 */
+  getCollectionMasters: (params?: {
+    insuranceCompanyCode?: string;
+    policyNumber?: string;
+    contractorName?: string;
+    contractStatus?: string;
+    dateFrom?: string;
+    dateTo?: string;
+    page?: number;
+    size?: number;
+  }) => apiClient.get('/v1/contract/collections/masters', { params }),
+
+  /** 수금마스터 단건 조회 (보험사코드 + 증권번호) */
+  getCollectionMasterByPolicy: (insuranceCompanyCode: string, policyNumber: string) =>
+    apiClient.get(`/v1/contract/collections/masters/${insuranceCompanyCode}/${policyNumber}`),
+
+  /** 증번관리 목록 조회 */
+  getCollectionNumbers: (params?: {
+    performanceMonth?: string;
+  }) => apiClient.get('/v1/contract/collections/number-management', { params }),
+
+  // ── Contract Closing endpoints (/api/v1/contract/closing) ──
+
+  /** 신계약마감 조회 - 계약마스터 기준 */
+  getNewContractClosing: (params?: {
+    insuranceCompanyCode?: string;
+    contractDateFrom?: string;
+    contractDateTo?: string;
+    contractStatus?: string;
+    recruitEmployeeCode?: string;
+    contractType?: string;
+    insuranceTypeCode?: string;
+    page?: number;
+    size?: number;
+  }) => apiClient.get('/v1/contract/closing/new-contract', { params }),
+
+  /** 신계약마감 조회 - 계약마스터_GA 기준 */
+  getNewContractClosingGa: (params?: {
+    partnerCompany?: string;
+    contractDateFrom?: string;
+    contractDateTo?: string;
+    contractStatus?: string;
+    recruitEmployeeCode?: string;
+    contractType?: string;
+    insuranceTypeCode?: string;
+    page?: number;
+    size?: number;
+  }) => apiClient.get('/v1/contract/closing/new-contract/ga', { params }),
+
+  // ── Data Upload endpoints (/api/v1/contract/data-upload) ──
+
+  /** 메가넷 업로드 현황 조회 */
+  getUploadStatus: () =>
+    apiClient.get('/v1/contract/data-upload/status'),
+};

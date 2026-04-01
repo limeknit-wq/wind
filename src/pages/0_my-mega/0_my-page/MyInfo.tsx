@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { mypageApi } from '../../../api/0_mypage';
 import FormTable from '../../../components/shared/FormTable';
 import DataTable from '../../../components/shared/DataTable';
 
@@ -41,11 +42,25 @@ const insuranceData = INSURANCE_COMPANIES.map((name) => ({
 
 export default function MyInfo() {
   const [activeSubTab, setActiveSubTab] = useState<string>(SUB_TABS[5]);
+  const [myInfoData, setMyInfoData] = useState<any>(null);
+
+  const fetchData = async () => {
+    try {
+      const res = await mypageApi.getInfo({ employeeCode: '' });
+      setMyInfoData(res.data);
+    } catch (error) {
+      console.error('Failed to fetch my info:', error);
+    }
+  };
+
+  useEffect(() => {
+    fetchData();
+  }, []);
 
   const basicFields = [
     [
-      { label: '소속', value: <span>메가본사</span>, required: true },
-      { label: '사원코드', value: <span>COCEO</span> },
+      { label: '소속', value: <span>{myInfoData?.organization || '메가본사'}</span>, required: true },
+      { label: '사원코드', value: <span>{myInfoData?.empCode || 'COCEO'}</span> },
       {
         label: '유치사원',
         value: (
@@ -57,19 +72,19 @@ export default function MyInfo() {
       },
     ],
     [
-      { label: '사원명', value: <input type="text" className="filter-input" defaultValue="공동대표" style={{ width: 140 }} />, required: true },
-      { label: '영문', value: <input type="text" className="filter-input" style={{ width: 140 }} /> },
-      { label: '휴대폰', value: <input type="text" className="filter-input" defaultValue="010-0000-0000" style={{ width: 140 }} />, required: true },
+      { label: '사원명', value: <input type="text" className="filter-input" defaultValue={myInfoData?.empName || '공동대표'} style={{ width: 140 }} />, required: true },
+      { label: '영문', value: <input type="text" className="filter-input" defaultValue={myInfoData?.empNameEn || ''} style={{ width: 140 }} /> },
+      { label: '휴대폰', value: <input type="text" className="filter-input" defaultValue={myInfoData?.phone || '010-0000-0000'} style={{ width: 140 }} />, required: true },
     ],
     [
-      { label: '주민번호', value: <input type="text" className="filter-input" defaultValue="000000-0000000" style={{ width: 140 }} /> },
-      { label: '고유번호', value: <input type="text" className="filter-input" style={{ width: 140 }} /> },
-      { label: '직통전화', value: <input type="text" className="filter-input" style={{ width: 140 }} /> },
+      { label: '주민번호', value: <input type="text" className="filter-input" defaultValue={myInfoData?.ssn || '000000-0000000'} style={{ width: 140 }} /> },
+      { label: '고유번호', value: <input type="text" className="filter-input" defaultValue={myInfoData?.uniqueNo || ''} style={{ width: 140 }} /> },
+      { label: '직통전화', value: <input type="text" className="filter-input" defaultValue={myInfoData?.directPhone || ''} style={{ width: 140 }} /> },
     ],
     [
-      { label: '이메일', value: <input type="text" className="filter-input" style={{ width: 200 }} /> },
-      { label: '입사일', value: <input type="date" className="filter-date" defaultValue="2014-09-01" /> },
-      { label: '퇴사일자', value: <input type="date" className="filter-date" /> },
+      { label: '이메일', value: <input type="text" className="filter-input" defaultValue={myInfoData?.email || ''} style={{ width: 200 }} /> },
+      { label: '입사일', value: <input type="date" className="filter-date" defaultValue={myInfoData?.joinDate || '2014-09-01'} /> },
+      { label: '퇴사일자', value: <input type="date" className="filter-date" defaultValue={myInfoData?.leaveDate || ''} /> },
     ],
     [
       {

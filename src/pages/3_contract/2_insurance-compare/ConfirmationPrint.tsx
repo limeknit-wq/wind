@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
@@ -9,6 +9,8 @@ import {
   TextFilter,
   SearchInput,
 } from '../../../components/shared/FilterField';
+import { contractApi } from '../../../api/3_contract';
+import { ALL_INSURANCE_OPTIONS } from '../../../constants/options';
 
 const SUB_TABS = [
   '# 상품비교공시 생보',
@@ -17,47 +19,47 @@ const SUB_TABS = [
 ] as const;
 
 const columns = [
-  { key: 'requestNumber', label: '신청번호', width: 90 },
-  { key: 'selectionDate', label: '선정일자', width: 100 },
-  { key: 'contractor', label: '계약자', width: 80 },
-  { key: 'contractorBirthDate', label: '계약자생년월일', width: 110 },
-  { key: 'businessNumber', label: '사업자번호', width: 110 },
-  { key: 'insuranceCompanyName', label: '보험사명', width: 100 },
-  { key: 'insuranceProduct', label: '보험상품', width: 140 },
-  { key: 'designEmployeeCode', label: '설계사원코드', width: 100 },
-  { key: 'employeeName', label: '사원명', width: 80 },
-  { key: 'divisionName', label: '사업단명', width: 100 },
-  { key: 'headquarters', label: '본부', width: 80 },
-  { key: 'branch', label: '지점', width: 80 },
-  { key: 'center', label: '센터(팀)', width: 80 },
-  { key: 'team', label: '팀', width: 60 },
-  { key: 'printStatus', label: '출력여부', width: 70 },
+  { key: 'contractCode', label: '신청번호', width: 90 },
+  { key: 'insuranceStartDate', label: '선정일자', width: 100 },
+  { key: 'contractorName', label: '계약자', width: 80 },
+  { key: 'contractorResidentNumber', label: '계약자생년월일', width: 110 },
+  { key: 'contractorPhone', label: '사업자번호', width: 110 },
+  { key: 'insuranceCompanyCode', label: '보험사명', width: 100 },
+  { key: 'productName', label: '보험상품', width: 140 },
+  { key: 'recruitEmployeeCode', label: '설계사원코드', width: 100 },
+  { key: 'recruitAgentCode', label: '사원명', width: 80 },
+  { key: 'contractTransferType', label: '사업단명', width: 100 },
+  { key: 'endorsementType', label: '본부', width: 80 },
+  { key: 'receiptStatus', label: '지점', width: 80 },
+  { key: 'collectionMethod', label: '센터(팀)', width: 80 },
+  { key: 'collectionAgentCode', label: '팀', width: 60 },
+  { key: 'prepaymentYn', label: '출력여부', width: 70 },
   { key: 'policyNumber', label: '증권번호', width: 120 },
   { key: 'contractDate', label: '계약일자', width: 100 },
   { key: 'registerEmployeeCode', label: '등록사원코드', width: 100 },
-  { key: 'registerEmployeeName', label: '등록사원명', width: 90 },
+  { key: 'modifyEmployeeCode', label: '등록사원명', width: 90 },
 ];
 
 const footerData: Record<string, any> = {
-  requestNumber: '건수',
-  selectionDate: '0',
-  contractor: '',
-  contractorBirthDate: '',
-  businessNumber: '',
-  insuranceCompanyName: '',
-  insuranceProduct: '',
-  designEmployeeCode: '',
-  employeeName: '',
-  divisionName: '',
-  headquarters: '',
-  branch: '',
-  center: '',
-  team: '',
-  printStatus: '',
+  contractCode: '건수',
+  insuranceStartDate: '0',
+  contractorName: '',
+  contractorResidentNumber: '',
+  contractorPhone: '',
+  insuranceCompanyCode: '',
+  productName: '',
+  recruitEmployeeCode: '',
+  recruitAgentCode: '',
+  contractTransferType: '',
+  endorsementType: '',
+  receiptStatus: '',
+  collectionMethod: '',
+  collectionAgentCode: '',
+  prepaymentYn: '',
   policyNumber: '',
   contractDate: '',
   registerEmployeeCode: '',
-  registerEmployeeName: '',
+  modifyEmployeeCode: '',
 };
 
 export default function ConfirmationPrint() {
@@ -68,9 +70,29 @@ export default function ConfirmationPrint() {
   const [insuranceCompany, setInsuranceCompany] = useState('');
   const [contractorName, setContractorName] = useState('');
   const [productName, setProductName] = useState('');
+  const [data, setData] = useState<any[]>([]);
+  const [totalCount, setTotalCount] = useState(0);
+
+  const fetchData = () => {
+    contractApi.getContracts({
+      insuranceCompanyCode: insuranceCompany || undefined,
+      contractDateFrom: startDate || undefined,
+      contractDateTo: endDate || undefined,
+      contractorName: contractorName || undefined,
+      recruitEmployeeCode: employee || undefined,
+    }).then((res) => {
+      const content = res.data.content || res.data;
+      setData(content);
+      setTotalCount(res.data.totalElements ?? content.length);
+    });
+  };
+
+  useEffect(() => {
+    fetchData();
+  }, []);
 
   const handleSearch = () => {
-    // Search logic
+    fetchData();
   };
 
   return (
@@ -97,7 +119,7 @@ export default function ConfirmationPrint() {
             label="보험사"
             value={insuranceCompany}
             onChange={setInsuranceCompany}
-            options={[{ label: '-전체-', value: '' }]}
+            options={ALL_INSURANCE_OPTIONS}
           />
           <TextFilter
             label="계약자명"
@@ -130,9 +152,9 @@ export default function ConfirmationPrint() {
 
       <DataTable
         columns={columns}
-        data={[]}
+        data={data}
         footerData={footerData}
-        totalCount={0}
+        totalCount={totalCount}
         title="확인서출력"
       />
     </div>

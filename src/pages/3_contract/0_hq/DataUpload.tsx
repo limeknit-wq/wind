@@ -1,47 +1,60 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
+import { contractApi } from '../../../api/3_contract';
 
 const columns = [
-  { key: 'category', label: '구분', width: 60 },
-  { key: 'insuranceCompanyName', label: '보험사명', width: 120 },
-  { key: 'newContractUploadDate', label: '신계약업로드작업일자', width: 160 },
+  { key: 'insuranceCompanyCode', label: '구분', width: 60 },
+  { key: 'insuranceCompanyCode', label: '보험사명', width: 120 },
+  { key: 'registerDate', label: '신계약업로드작업일자', width: 160 },
   {
     key: 'collection',
     label: '수금',
     children: [
-      { key: 'collectionReflectDate', label: '수금반영일자', width: 120 },
-      { key: 'collectionUploadDate', label: '업로드작업일자', width: 120 },
+      { key: 'DateValue', label: '수금반영일자', width: 120 },
+      { key: 'modifyDate', label: '업로드작업일자', width: 120 },
     ],
   },
   {
     key: 'retention',
     label: '보유',
     children: [
-      { key: 'retentionReflectDate', label: '반영기준일', width: 120 },
-      { key: 'retentionUploadDate', label: '업로드작업일자', width: 120 },
+      { key: 'retentionStandard', label: '반영기준일', width: 120 },
+      { key: 'retentionUploadDateValue', label: '업로드작업일자', width: 120 },
     ],
   },
-  { key: 'remark', label: '비고', width: 200 },
+  { key: 'remarks', label: '비고', width: 200 },
 ];
 
 const footerData: Record<string, any> = {
-  category: '합계',
-  insuranceCompanyName: '',
-  newContractUploadDate: '',
-  collectionReflectDate: '',
-  collectionUploadDate: '',
-  retentionReflectDate: '',
-  retentionUploadDate: '',
-  remark: '',
+  insuranceCompanyCode: '합계',
+  registerDate: '',
+  DateValue: '',
+  modifyDate: '',
+  retentionStandard: '',
+  retentionUploadDateValue: '',
+  remarks: '',
 };
 
 export default function DataUpload() {
   const [writeDate, setWriteDate] = useState('');
+  const [data, setData] = useState<any[]>([]);
+  const [totalCount, setTotalCount] = useState(0);
+
+  const fetchData = () => {
+    contractApi.getUploadStatus().then((res) => {
+      setData(res.data);
+      setTotalCount(res.data.length);
+    });
+  };
+
+  useEffect(() => {
+    fetchData();
+  }, []);
 
   const handleSearch = () => {
-    // Search logic
+    fetchData();
   };
 
   return (
@@ -91,9 +104,9 @@ export default function DataUpload() {
 
       <DataTable
         columns={columns}
-        data={[]}
+        data={data}
         footerData={footerData}
-        totalCount={0}
+        totalCount={totalCount}
         title="메가넷업로드현황"
       />
     </div>

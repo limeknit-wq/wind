@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { mypageApi } from '../../../api/0_mypage';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import { OrgFilter, DateRangeFilter, SearchInput } from '../../../components/shared/FilterField';
@@ -24,9 +25,25 @@ export default function FcIncome() {
   const [startDate, setStartDate] = useState('2026-02-01');
   const [endDate, setEndDate] = useState('2026-02-28');
   const [empSearch, setEmpSearch] = useState('');
+  const [data, setData] = useState<any[]>([]);
+  const [totalCount, setTotalCount] = useState(0);
+
+  const fetchData = async () => {
+    try {
+      const res = await mypageApi.getCommission();
+      setData(res.data);
+      setTotalCount(res.data.length);
+    } catch (error) {
+      console.error('Failed to fetch FC income:', error);
+    }
+  };
+
+  useEffect(() => {
+    fetchData();
+  }, []);
 
   const handleSearch = () => {
-    // Mock search
+    fetchData();
   };
 
   return (
@@ -66,9 +83,9 @@ export default function FcIncome() {
 
       <DataTable
         columns={columns}
-        data={[]}
+        data={data}
         title="사업소득신고"
-        totalCount={0}
+        totalCount={totalCount}
       />
     </div>
   );

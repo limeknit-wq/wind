@@ -1,0 +1,91 @@
+import apiClient from './client';
+
+export const accountingApi = {
+  // ── Transfer endpoints (/api/v1/accounting/transfer) ──
+
+  /** FC계좌이체 목록 조회 */
+  getTransfers: (params?: {
+    accyymm?: string;
+    cdDept?: string;
+    noEmp?: string;
+    nmKorname?: string;
+    ynSend?: string;
+  }) => apiClient.get('/v1/accounting/transfer', { params }),
+
+  /** FC계좌 상세 조회 (사원코드 기준) */
+  getAccount: (noEmp: string) =>
+    apiClient.get(`/v1/accounting/transfer/account/${noEmp}`),
+
+  /** 이체마감 조회 (업적년월) */
+  getTransferClose: (params: {
+    accyymm: string;
+  }) => apiClient.get('/v1/accounting/transfer/close', { params }),
+
+  // ── Hold Person endpoints (/api/v1/accounting/hold-persons) ──
+
+  /** 보류자 목록 조회 */
+  getHoldPersons: (params?: {
+    baseMonth?: string;
+    employeeCode?: string;
+    seizureStatus?: string;
+    seizureType?: string;
+  }) => apiClient.get('/v1/accounting/hold-persons', { params }),
+
+  /** 보류 설정 (압류상태를 '압류'로 변경) */
+  holdPerson: (employeeCode: string, params: {
+    baseMonth: string;
+    caseNumber: string;
+    seizureSerialNumber: number;
+  }) => apiClient.post(`/v1/accounting/hold-persons/${employeeCode}/hold`, null, { params }),
+
+  /** 보류 해제 (압류상태를 '해제'로 변경) */
+  releasePerson: (employeeCode: string, params: {
+    baseMonth: string;
+    caseNumber: string;
+    seizureSerialNumber: number;
+  }) => apiClient.post(`/v1/accounting/hold-persons/${employeeCode}/release`, null, { params }),
+
+  // ── Profit Loss endpoints (/api/v1/accounting/profit-loss) ──
+
+  /** 사업단 손익 조회 */
+  getProfitLoss: (params: {
+    performanceMonth: string;
+    branchCode?: string;
+  }) => apiClient.get('/v1/accounting/profit-loss', { params }),
+
+  /** 사업단 손익 수수료 조회 */
+  getProfitLossCommission: (params: {
+    performanceMonth: string;
+    branchCode?: string;
+  }) => apiClient.get('/v1/accounting/profit-loss/commission', { params }),
+
+  /** 사업단 손익 시책 조회 */
+  getProfitLossPolicy: (params: {
+    performanceMonth: string;
+    branchCode?: string;
+  }) => apiClient.get('/v1/accounting/profit-loss/policy', { params }),
+
+  /** 지사공제 조회 */
+  getBranchDeduct: (params: {
+    accyymm: string;
+    cdDept?: string;
+  }) => apiClient.get('/v1/accounting/profit-loss/branch-deduct', { params }),
+
+  /** 지사 연간 사업실적 조회 */
+  getYearBizResult: (params: {
+    accyyyy: string;
+    cdBranch?: string;
+  }) => apiClient.get('/v1/accounting/profit-loss/year-biz-result', { params }),
+
+  /** 사업단 보험료정산 조회 */
+  getDivisionPremiumAccount: (params: {
+    accyymm: string;
+    cdDivision?: string;
+  }) => apiClient.get('/v1/accounting/profit-loss/division-premium', { params }),
+
+  /** 사업단 공제정산 조회 */
+  getDivisionDeductAccount: (params: {
+    accyymm: string;
+    cdDivision?: string;
+  }) => apiClient.get('/v1/accounting/profit-loss/division-deduct', { params }),
+};

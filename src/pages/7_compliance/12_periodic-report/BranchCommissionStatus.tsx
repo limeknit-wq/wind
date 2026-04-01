@@ -3,6 +3,7 @@ import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
 import { OrgFilter, DateRangeFilter, SelectFilter } from '../../../components/shared/FilterField';
+import { ALL_INSURANCE_OPTIONS } from '../../../constants/options';
 
 const columns = [
   { key: 'branchName', label: '지점' },
@@ -21,7 +22,7 @@ export default function BranchCommissionStatus() {
         <FilterRow>
           <OrgFilter />
           <DateRangeFilter label="조회기간" />
-          <SelectFilter label="보험사" options={[]} />
+          <SelectFilter label="보험사" options={ALL_INSURANCE_OPTIONS} />
         </FilterRow>
       </FilterArea>
       <DataTable columns={columns} data={[]} title="지점 보험사별수수료현황" totalCount={0} />

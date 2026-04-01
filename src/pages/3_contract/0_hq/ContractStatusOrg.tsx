@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
@@ -11,53 +11,60 @@ import {
   SearchInput,
   CheckboxFilter,
 } from '../../../components/shared/FilterField';
+import { contractApi } from '../../../api/3_contract';
+import {
+  ALL_INSURANCE_OPTIONS,
+  CONTRACT_STATUS_OPTIONS,
+  COLLECTION_STATUS_OPTIONS,
+  EMPLOYEE_STATUS_OPTIONS,
+} from '../../../constants/options';
 
 const SUB_TABS = ['보유계약'] as const;
 
 const columns = [
   { key: 'no', label: 'NO', width: 50 },
   { key: 'collectionEmployeeCode', label: '수금사원코드', width: 100 },
-  { key: 'collectionEmployeeName', label: '수금사원명', width: 90 },
+  { key: 'collectionAgentCode', label: '수금사원명', width: 90 },
   { key: 'recruitEmployeeCode', label: '모집사원코드', width: 100 },
-  { key: 'recruitEmployeeName', label: '모집사원명', width: 90 },
-  { key: 'insuranceCompany', label: '보험사명', width: 100 },
-  { key: 'lifeNonLifeType', label: '생손보구분', width: 80 },
+  { key: 'recruitAgentCode', label: '모집사원명', width: 90 },
+  { key: 'insuranceCompanyCode', label: '보험사명', width: 100 },
+  { key: 'contractType', label: '생손보구분', width: 80 },
   { key: 'policyNumber', label: '증권번호', width: 120 },
-  { key: 'contractor', label: '계약자', width: 80 },
-  { key: 'contractorIdNumber', label: '계약자주민번호', width: 120 },
-  { key: 'insured', label: '피보험자', width: 80 },
+  { key: 'contractorName', label: '계약자', width: 80 },
+  { key: 'contractorResidentNumber', label: '계약자주민번호', width: 120 },
+  { key: 'insuredName', label: '피보험자', width: 80 },
   { key: 'monthlyPremium', label: '월납화보험료', width: 100 },
-  { key: 'premium', label: '보험료', width: 100 },
-  { key: 'convertedPremium', label: '환산보험료', width: 100 },
-  { key: 'secondYearConverted', label: '2차년환산', width: 90 },
-  { key: 'thirdYearConverted', label: '3차년환산', width: 90 },
-  { key: 'adjustedConvertedAmount', label: '조정환산액', width: 100 },
+  { key: 'actualPremium', label: '보험료', width: 100 },
+  { key: 'convertedP1stYear', label: '환산보험료', width: 100 },
+  { key: 'convertedP2ndYear', label: '2차년환산', width: 90 },
+  { key: 'convertedP3rdYear', label: '3차년환산', width: 90 },
+  { key: 'totalConvertedPremium', label: '조정환산액', width: 100 },
   { key: 'contractStatus', label: '계약상태', width: 80 },
-  { key: 'contractDetail', label: '계약상세', width: 80 },
-  { key: 'collectionStatus', label: '수납상태', width: 80 },
+  { key: 'contractDetailStatus', label: '계약상세', width: 80 },
+  { key: 'receiptStatus', label: '수납상태', width: 80 },
 ];
 
 const footerData: Record<string, any> = {
   no: '합계',
   collectionEmployeeCode: '',
-  collectionEmployeeName: '',
+  collectionAgentCode: '',
   recruitEmployeeCode: '',
-  recruitEmployeeName: '',
-  insuranceCompany: '',
-  lifeNonLifeType: '',
+  recruitAgentCode: '',
+  insuranceCompanyCode: '',
+  contractType: '',
   policyNumber: '',
-  contractor: '',
-  contractorIdNumber: '',
-  insured: '',
+  contractorName: '',
+  contractorResidentNumber: '',
+  insuredName: '',
   monthlyPremium: '0',
-  premium: '0',
-  convertedPremium: '0',
-  secondYearConverted: '0',
-  thirdYearConverted: '0',
-  adjustedConvertedAmount: '0',
+  actualPremium: '0',
+  convertedP1stYear: '0',
+  convertedP2ndYear: '0',
+  convertedP3rdYear: '0',
+  totalConvertedPremium: '0',
   contractStatus: '',
-  contractDetail: '',
-  collectionStatus: '',
+  contractDetailStatus: '',
+  receiptStatus: '',
 };
 
 // Simple placeholder tree node
@@ -144,9 +151,35 @@ export default function ContractStatusOrg() {
   const [collectionEmployee, setCollectionEmployee] = useState('');
   const [includeClosedDismissed, setIncludeClosedDismissed] = useState(false);
   const [selectedOrgId, setSelectedOrgId] = useState('root');
+  const [data, setData] = useState<any[]>([]);
+  const [totalCount, setTotalCount] = useState(0);
+
+  const fetchData = () => {
+    contractApi.getContracts({
+      insuranceTypeCode: insuranceType === 'all' ? undefined : insuranceType,
+      insuranceCompanyCode: insuranceCompany || undefined,
+      contractType: contractType === 'all' ? undefined : contractType,
+      contractStatus: contractStatus || undefined,
+      contractDateFrom: startDate || undefined,
+      contractDateTo: endDate || undefined,
+      policyNumber: policyNumber || undefined,
+      contractorName: contractorName || undefined,
+      insuredName: insuredName || undefined,
+      recruitEmployeeCode: recruitEmployee || undefined,
+      collectionEmployeeCode: collectionEmployee || undefined,
+    }).then((res) => {
+      const content = res.data.content || res.data;
+      setData(content.map((item: any, idx: number) => ({ ...item, no: idx + 1 })));
+      setTotalCount(res.data.totalElements ?? content.length);
+    });
+  };
+
+  useEffect(() => {
+    fetchData();
+  }, []);
 
   const handleSearch = () => {
-    // Search logic
+    fetchData();
   };
 
   return (
@@ -193,7 +226,7 @@ export default function ContractStatusOrg() {
             label="보험사"
             value={insuranceCompany}
             onChange={setInsuranceCompany}
-            options={[{ label: '-전체-', value: '' }]}
+            options={ALL_INSURANCE_OPTIONS}
           />
           <DateRangeFilter
             label="계약일자"
@@ -220,19 +253,19 @@ export default function ContractStatusOrg() {
             label="계약상태"
             value={contractStatus}
             onChange={setContractStatus}
-            options={[{ label: '-전체-', value: '' }]}
+            options={CONTRACT_STATUS_OPTIONS}
           />
           <SelectFilter
             label="수금상태"
             value={collectionStatus}
             onChange={setCollectionStatus}
-            options={[{ label: '-전체-', value: '' }]}
+            options={COLLECTION_STATUS_OPTIONS}
           />
           <SelectFilter
             label="수금사원 재적구분"
             value={employeeStatus}
             onChange={setEmployeeStatus}
-            options={[{ label: '-전체-', value: '' }]}
+            options={EMPLOYEE_STATUS_OPTIONS}
           />
         </FilterRow>
         <FilterRow>
@@ -314,9 +347,9 @@ export default function ContractStatusOrg() {
 
           <DataTable
             columns={columns}
-            data={[]}
+            data={data}
             footerData={footerData}
-            totalCount={0}
+            totalCount={totalCount}
             title="계약현황 본사(조직)"
           />
         </div>

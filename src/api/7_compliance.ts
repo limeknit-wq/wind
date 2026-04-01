@@ -1,0 +1,141 @@
+import apiClient from './client';
+
+export const complianceApi = {
+  // ── Complaint Management endpoints (/api/v1/compliance/complaints) ──
+
+  /** 민원 목록 조회 (필터 조건 적용) */
+  getComplaints: (params?: {
+    status?: string;
+    complaintCategory?: string;
+    employeeCode?: string;
+  }) => apiClient.get('/v1/compliance/complaints', { params }),
+
+  /** 민원 상세 조회 */
+  getComplaint: (id: number) =>
+    apiClient.get(`/v1/compliance/complaints/${id}`),
+
+  /** 민원 등록 */
+  registerComplaint: (data: any) =>
+    apiClient.post('/v1/compliance/complaints', data),
+
+  /** 민원 상태 변경 */
+  updateComplaintStatus: (id: number, status: string) =>
+    apiClient.put(`/v1/compliance/complaints/${id}/status`, null, { params: { status } }),
+
+  // ── Insurance Company Complaint endpoints (/api/v1/compliance/complaints/insurance-company) ──
+
+  /** 보험사 민원(VOC) 목록 조회 */
+  getInsuranceCompanyComplaints: (params?: {
+    employeeCode?: string;
+    insuranceCompanyCode?: string;
+    complaintCategory?: string;
+    startDate?: string;
+    endDate?: string;
+  }) => apiClient.get('/v1/compliance/complaints/insurance-company', { params }),
+
+  /** 보험사 민원 등록 */
+  registerInsuranceComplaint: (data: any) =>
+    apiClient.post('/v1/compliance/complaints/insurance-company', data),
+
+  // ── Imperfect Sales endpoints (/api/v1/compliance/complaints/imperfect-sales) ──
+
+  /** 불완전판매 목록 조회 */
+  getImperfectSales: (params?: {
+    employeeCode?: string;
+    insuranceCompanyCode?: string;
+    startDate?: string;
+    endDate?: string;
+  }) => apiClient.get('/v1/compliance/complaints/imperfect-sales', { params }),
+
+  /** 불완전판매 통계 조회 */
+  getImperfectSalesStats: (params?: {
+    accyymm?: string;
+    cdBranch?: string;
+  }) => apiClient.get('/v1/compliance/complaints/imperfect-sales/stats', { params }),
+
+  // ── Education endpoints (/api/v1/compliance/education) ──
+
+  /** 교육과정 목록 조회 */
+  getCourses: (params?: {
+    educationType?: string;
+    educationCourseName?: string;
+  }) => apiClient.get('/v1/compliance/education/courses', { params }),
+
+  /** 교육과정 상세 조회 */
+  getCourse: (serialNumber: number) =>
+    apiClient.get(`/v1/compliance/education/courses/${serialNumber}`),
+
+  /** 교육과정 이수현황 조회 */
+  getCompletionStatus: (params?: {
+    educationCourseSerialNumber?: number;
+    employeeCode?: string;
+    trainingCompletedYn?: string;
+  }) => apiClient.get('/v1/compliance/education/completion', { params }),
+
+  // ── Monitoring endpoints (/api/v1/compliance/monitoring) ──
+
+  /** 고액계약미유지 조회 */
+  getHighAmountLapse: (params?: {
+    baseMonth?: string;
+    progressStatus?: string;
+    employeeCode?: string;
+  }) => apiClient.get('/v1/compliance/monitoring/high-amount-lapse', { params }),
+
+  /** 동일계약분산계약 조회 */
+  getDuplicateContracts: (params?: {
+    baseMonth?: string;
+    employeeCode?: string;
+  }) => apiClient.get('/v1/compliance/monitoring/duplicate-contracts', { params }),
+
+  /** 자기계약 조회 */
+  getSelfContracts: (params?: {
+    baseMonth?: string;
+    employeeCode?: string;
+  }) => apiClient.get('/v1/compliance/monitoring/self-contracts', { params }),
+
+  /** 비가동자 조회 */
+  getInactiveAgents: (params?: {
+    baseMonth?: string;
+    progressStatus?: string;
+    employeeCode?: string;
+  }) => apiClient.get('/v1/compliance/monitoring/inactive-agents', { params }),
+
+  /** 월말월초집중계약 조회 */
+  getMonthEndConcentrated: (params?: {
+    performanceMonth?: string;
+    category?: string;
+    employeeCode?: string;
+  }) => apiClient.get('/v1/compliance/monitoring/month-end-concentrated', { params }),
+
+  // ── Sanction endpoints (/api/v1/compliance/sanctions) ──
+
+  /** 제재 목록 조회 */
+  getSanctions: (params?: {
+    employeeCode?: string;
+    sanctionCategory?: string;
+    startDate?: string;
+    endDate?: string;
+  }) => apiClient.get('/v1/compliance/sanctions', { params }),
+
+  /** 제재 상세 조회 */
+  getSanction: (serialNumber: number) =>
+    apiClient.get(`/v1/compliance/sanctions/${serialNumber}`),
+
+  /** 제재 등록 */
+  registerSanction: (data: any) =>
+    apiClient.post('/v1/compliance/sanctions', data),
+
+  // ── RMS endpoints (/api/v1/compliance/rms) ──
+
+  /** RMS 결과 조회 */
+  getRmsResults: (params?: {
+    accyymm?: string;
+    cdBranch?: string;
+  }) => apiClient.get('/v1/compliance/rms/results', { params }),
+
+  /** RMS 가중치 조회 */
+  getRmsWeights: (params?: {
+    accyymm?: string;
+    cdBranch?: string;
+  }) => apiClient.get('/v1/compliance/rms/weights', { params }),
+};

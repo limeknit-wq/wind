@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { mypageApi } from '../../../api/0_mypage';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import { OrgFilter, DateRangeFilter, SearchInput, CheckboxFilter } from '../../../components/shared/FilterField';
@@ -60,9 +61,25 @@ export default function CommissionUnit() {
   const [endDate, setEndDate] = useState('2026-02-28');
   const [empSearch, setEmpSearch] = useState('');
   const [excludeRetired, setExcludeRetired] = useState(false);
+  const [data, setData] = useState<any[]>([]);
+  const [totalCount, setTotalCount] = useState(0);
+
+  const fetchData = async () => {
+    try {
+      const res = await mypageApi.getCommissionUnit();
+      setData(res.data);
+      setTotalCount(res.data.length);
+    } catch (error) {
+      console.error('Failed to fetch commission unit:', error);
+    }
+  };
+
+  useEffect(() => {
+    fetchData();
+  }, []);
 
   const handleSearch = () => {
-    // Mock search
+    fetchData();
   };
 
   return (
@@ -98,10 +115,10 @@ export default function CommissionUnit() {
 
       <DataTable
         columns={columns}
-        data={[]}
+        data={data}
         footerData={footerData}
         title="수수료내역조회(사업단)"
-        totalCount={0}
+        totalCount={totalCount}
       />
     </div>
   );

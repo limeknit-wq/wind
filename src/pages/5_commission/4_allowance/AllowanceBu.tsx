@@ -1,8 +1,10 @@
 
+import { useState } from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
 import { OrgFilter, SelectFilter } from '../../../components/shared/FilterField';
+import { generateYearMonthOptions } from '../../../constants/options';
 
 const columns = [
   { key: 'division', label: '사업단' },
@@ -13,6 +15,9 @@ const columns = [
 ];
 
 export default function AllowanceBu() {
+  const [performanceMonth, setPerformanceMonth] = useState('');
+  const yearMonthOptions = generateYearMonthOptions();
+
   const handleSearch = () => {};
 
   return (
@@ -20,7 +25,7 @@ export default function AllowanceBu() {
       <FilterArea onSearch={handleSearch} showExcel showCsv>
         <FilterRow>
           <OrgFilter />
-          <SelectFilter label="업적년월" />
+          <SelectFilter label="업적년월" value={performanceMonth} onChange={setPerformanceMonth} options={yearMonthOptions} />
         </FilterRow>
       </FilterArea>
       <DataTable columns={columns} data={[]} title="수당명세서(사업단)" totalCount={0} />

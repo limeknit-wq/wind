@@ -1,4 +1,6 @@
 
+import { useState, useEffect } from 'react';
+import { statsApi } from '../../../api/4_stats';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
@@ -50,7 +52,31 @@ const lowerColumns = [
 ];
 
 export default function DailyReport() {
-  const handleSearch = () => {};
+  const [upperData, setUpperData] = useState<any[]>([]);
+  const [upperTotalCount, setUpperTotalCount] = useState(0);
+  const [lowerData, setLowerData] = useState<any[]>([]);
+  const [lowerTotalCount, setLowerTotalCount] = useState(0);
+
+  const fetchData = async () => {
+    try {
+      const res = await statsApi.getDailyReport();
+      const list = res.data || [];
+      setUpperData(list);
+      setUpperTotalCount(list.length);
+      setLowerData(list);
+      setLowerTotalCount(list.length);
+    } catch (error) {
+      console.error('Failed to fetch daily report:', error);
+    }
+  };
+
+  useEffect(() => {
+    fetchData();
+  }, []);
+
+  const handleSearch = () => {
+    fetchData();
+  };
 
   return (
     <div className="page-content">
@@ -70,8 +96,8 @@ export default function DailyReport() {
           <SearchInput placeholder="사원" />
         </FilterRow>
       </FilterArea>
-      <DataTable columns={upperColumns} data={[]} title="영업일보(인별,조직) - 요약" totalCount={0} />
-      <DataTable columns={lowerColumns} data={[]} title="영업일보(인별,조직) - 상세" totalCount={0} />
+      <DataTable columns={upperColumns} data={upperData} title="영업일보(인별,조직) - 요약" totalCount={upperTotalCount} />
+      <DataTable columns={lowerColumns} data={lowerData} title="영업일보(인별,조직) - 상세" totalCount={lowerTotalCount} />
     </div>
   );
 }

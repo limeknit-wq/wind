@@ -1,0 +1,22 @@
+import apiClient from './client';
+
+export const commonApi = {
+  // ── Common Code endpoints (/api/v1/common/codes) ──
+
+  /** 공통코드 목록 조회 */
+  getCodes: (params?: {
+    representativeCode?: string;
+  }) => apiClient.get('/v1/common/codes', { params }),
+
+  /** 공통코드 상세 조회 (대표코드별) */
+  getDetailCodes: (representativeCode: string) =>
+    apiClient.get(`/v1/common/codes/${representativeCode}`),
+
+  // ── Product Code endpoints (/api/v1/common/products) ──
+
+  /** 상품코드 목록 조회 */
+  getProducts: (params?: {
+    partnerCompanyCode?: string;
+    productName?: string;
+  }) => apiClient.get('/v1/common/products', { params }),
+};

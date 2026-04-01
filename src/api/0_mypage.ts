@@ -1,0 +1,28 @@
+import apiClient from './client';
+
+export const mypageApi = {
+  // ── 내 정보 (My Info) ──
+
+  /** 내 정보 조회 */
+  getInfo: (params: {
+    employeeCode: string;
+  }) => apiClient.get('/v1/mypage/info', { params }),
+
+  // ── 수수료내역조회 - 본인 (Personal Commission) ──
+
+  /** 수수료내역조회 (본인) */
+  getCommission: (params?: {
+    employeeCode?: string;
+    performanceMonthFrom?: string;
+    performanceMonthTo?: string;
+  }) => apiClient.get('/v1/mypage/commission', { params }),
+
+  // ── 수수료내역조회 - 사업단 (Unit Commission) ──
+
+  /** 수수료내역조회 (사업단) */
+  getCommissionUnit: (params?: {
+    employeeCode?: string;
+    performanceMonthFrom?: string;
+    performanceMonthTo?: string;
+  }) => apiClient.get('/v1/mypage/commission/unit', { params }),
+};

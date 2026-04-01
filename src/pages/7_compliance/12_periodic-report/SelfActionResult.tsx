@@ -3,6 +3,7 @@ import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
 import { OrgFilter, DateRangeFilter, SelectFilter } from '../../../components/shared/FilterField';
+import { ACTION_TYPE_OPTIONS } from '../../../constants/options';
 
 const columns = [
   { key: 'actionDate', label: '조치일' },
@@ -21,7 +22,7 @@ export default function SelfActionResult() {
         <FilterRow>
           <OrgFilter />
           <DateRangeFilter label="조치기간" />
-          <SelectFilter label="조치유형" options={[]} />
+          <SelectFilter label="조치유형" options={ACTION_TYPE_OPTIONS} />
         </FilterRow>
       </FilterArea>
       <DataTable columns={columns} data={[]} title="자체조치실적" totalCount={0} />

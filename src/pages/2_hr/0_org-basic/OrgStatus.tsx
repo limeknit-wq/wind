@@ -1,24 +1,42 @@
 
+import { useState, useEffect } from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
 import { OrgFilter } from '../../../components/shared/FilterField';
+import { hrApi } from '../../../api/2_hr';
 
 const columns = [
-  { key: 'businessUnit', label: '사업단', width: 100 },
-  { key: 'headquarters', label: '본부', width: 100 },
-  { key: 'branch', label: '지점', width: 100 },
-  { key: 'centerTeam', label: '센터(팀)', width: 100 },
-  { key: 'team', label: '팀', width: 80 },
-  { key: 'employeeName', label: '사원명', width: 80 },
-  { key: 'position', label: '직급', width: 80 },
-  { key: 'enrollmentType', label: '재적구분', width: 80 },
-  { key: 'joinDate', label: '입사일', width: 100 },
-  { key: 'appointmentDate', label: '위촉일', width: 100 },
+  { key: 'businessUnitCode', label: '사업단', width: 100 },
+  { key: 'headquartersCode', label: '본부', width: 100 },
+  { key: 'subBranchCode', label: '지점', width: 100 },
+  { key: 'storeCode', label: '센터(팀)', width: 100 },
+  { key: 'teamCode', label: '팀', width: 80 },
+  { key: 'storeName', label: '사원명', width: 80 },
+  { key: 'storeClassification', label: '직급', width: 80 },
+  { key: 'useYn', label: '재적구분', width: 80 },
+  { key: 'openDate', label: '입사일', width: 100 },
+  { key: 'channel', label: '위촉일', width: 100 },
 ];
 
 export default function OrgStatus() {
-  const handleSearch = () => {};
+  const [data, setData] = useState<any[]>([]);
+  const [totalCount, setTotalCount] = useState(0);
+
+  const fetchData = () => {
+    hrApi.getStores().then((res) => {
+      setData(res.data);
+      setTotalCount(res.data.length);
+    });
+  };
+
+  useEffect(() => {
+    fetchData();
+  }, []);
+
+  const handleSearch = () => {
+    fetchData();
+  };
 
   return (
     <div className="page-content">
@@ -27,7 +45,7 @@ export default function OrgStatus() {
           <OrgFilter />
         </FilterRow>
       </FilterArea>
-      <DataTable columns={columns} data={[]} title="조직현황" totalCount={0} />
+      <DataTable columns={columns} data={data} title="조직현황" totalCount={totalCount} />
     </div>
   );
 }

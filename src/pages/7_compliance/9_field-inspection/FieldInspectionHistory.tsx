@@ -3,6 +3,7 @@ import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
 import { OrgFilter, DateRangeFilter, SelectFilter, SearchInput } from '../../../components/shared/FilterField';
+import { INSPECTION_TYPE_OPTIONS } from '../../../constants/options';
 
 const columns = [
   { key: 'inspectionDate', label: '점검일' },
@@ -23,7 +24,7 @@ export default function FieldInspectionHistory() {
         <FilterRow>
           <OrgFilter />
           <DateRangeFilter label="점검기간" />
-          <SelectFilter label="점검유형" options={[]} />
+          <SelectFilter label="점검유형" options={INSPECTION_TYPE_OPTIONS} />
         </FilterRow>
         <FilterRow>
           <SearchInput placeholder="점검자" />

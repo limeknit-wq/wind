@@ -1,0 +1,51 @@
+import apiClient from './client';
+
+export const autoApi = {
+  // ── Contract endpoints (/api/v1/auto/contracts) ──
+
+  /** 자동차 계약현황 목록 조회 */
+  getContracts: (params?: {
+    org?: string;
+    contractDateFrom?: string;
+    contractDateTo?: string;
+    insuranceCompanyCode?: string;
+    status?: string;
+    contractor?: string;
+    insured?: string;
+  }) => apiClient.get('/v1/auto/contracts', { params }),
+
+  /** 자동차 계약 상세 조회 */
+  getContract: (id: number) => apiClient.get(`/v1/auto/contracts/${id}`),
+
+  /** 자동차 계약 등록 */
+  registerContract: (data: any) => apiClient.post('/v1/auto/contracts', data),
+
+  /** 만기 목록 조회 */
+  getExpiryContracts: (params: {
+    endDateFrom: string;
+    endDateTo: string;
+    insuranceCompanyCode?: string;
+    status?: string;
+    contractor?: string;
+  }) => apiClient.get('/v1/auto/contracts/expiry', { params }),
+
+  /** 배서 목록 조회 (계약ID별) */
+  getEndorsements: (contractId: number) =>
+    apiClient.get(`/v1/auto/contracts/${contractId}/endorsements`),
+
+  /** 배서 등록 */
+  registerEndorsement: (contractId: number, data: any) =>
+    apiClient.post(`/v1/auto/contracts/${contractId}/endorsements`, data),
+
+  // ── Compare endpoints (/api/v1/auto/compare) ──
+
+  /** 비교견적 목록 조회 */
+  getCompareList: (params?: {
+    vehicleNumber?: string;
+    insuredName?: string;
+    collectionEmployeeCode?: string;
+  }) => apiClient.get('/v1/auto/compare', { params }),
+
+  /** 비교견적 등록 */
+  registerCompare: (data: any) => apiClient.post('/v1/auto/compare', data),
+};

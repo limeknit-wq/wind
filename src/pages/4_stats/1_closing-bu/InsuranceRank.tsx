@@ -1,4 +1,6 @@
 
+import { useState, useEffect } from 'react';
+import { statsApi } from '../../../api/4_stats';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
@@ -15,7 +17,26 @@ const columns = [
 ];
 
 export default function InsuranceRank() {
-  const handleSearch = () => {};
+  const [data, setData] = useState<any[]>([]);
+  const [totalCount, setTotalCount] = useState(0);
+
+  const fetchData = async () => {
+    try {
+      const res = await statsApi.getInsuranceRanking();
+      setData(res.data);
+      setTotalCount(res.data.length);
+    } catch (error) {
+      console.error('Failed to fetch insurance ranking:', error);
+    }
+  };
+
+  useEffect(() => {
+    fetchData();
+  }, []);
+
+  const handleSearch = () => {
+    fetchData();
+  };
 
   return (
     <div className="page-content">
@@ -25,7 +46,7 @@ export default function InsuranceRank() {
           <DateRangeFilter label="계약일자" />
         </FilterRow>
       </FilterArea>
-      <DataTable columns={columns} data={[]} title="보험사별 실적순위" totalCount={0} />
+      <DataTable columns={columns} data={data} title="보험사별 실적순위" totalCount={totalCount} />
     </div>
   );
 }

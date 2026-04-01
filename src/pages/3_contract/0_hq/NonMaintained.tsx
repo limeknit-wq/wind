@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
@@ -10,6 +10,8 @@ import {
   TextFilter,
   SearchInput,
 } from '../../../components/shared/FilterField';
+import { contractApi } from '../../../api/3_contract';
+import { ALL_INSURANCE_OPTIONS } from '../../../constants/options';
 
 const columns = [
   { key: 'no', label: 'No', width: 50 },
@@ -17,57 +19,57 @@ const columns = [
     key: 'collectionEmployeeInfo',
     label: '수금원정보',
     children: [
-      { key: 'division', label: '사업단', width: 80 },
-      { key: 'headquarters', label: '본부', width: 80 },
-      { key: 'branch', label: '지점', width: 80 },
-      { key: 'center', label: '센터(팀)', width: 80 },
-      { key: 'team', label: '팀', width: 60 },
-      { key: 'member', label: '실원', width: 60 },
-      { key: 'employeeName', label: '사원명', width: 80 },
+      { key: 'contractTransferType', label: '사업단', width: 80 },
+      { key: 'endorsementType', label: '본부', width: 80 },
+      { key: 'receiptStatus', label: '지점', width: 80 },
+      { key: 'collectionMethod', label: '센터(팀)', width: 80 },
+      { key: 'collectionAgentCode', label: '팀', width: 60 },
+      { key: 'collectionEmployeeCode', label: '실원', width: 60 },
+      { key: 'recruitEmployeeCode', label: '사원명', width: 80 },
     ],
   },
   { key: 'contractStatus', label: '계약상태', width: 80 },
-  { key: 'collectionStatus', label: '수납상태', width: 80 },
-  { key: 'insuranceCompany', label: '보험사', width: 100 },
+  { key: 'contractDetailStatus', label: '수납상태', width: 80 },
+  { key: 'insuranceCompanyCode', label: '보험사', width: 100 },
   { key: 'policyNumber', label: '증권번호', width: 120 },
   { key: 'contractDate', label: '계약일자', width: 100 },
   { key: 'productName', label: '상품명', width: 140 },
   { key: 'paymentCycle', label: '납입주기', width: 70 },
-  { key: 'contractor', label: '계약자', width: 80 },
-  { key: 'contractorPremium', label: '보험료', width: 100 },
-  { key: 'insured', label: '피보험자', width: 80 },
-  { key: 'insuredPremium', label: '보험료', width: 100 },
+  { key: 'contractorName', label: '계약자', width: 80 },
+  { key: 'actualPremium', label: '보험료', width: 100 },
+  { key: 'insuredName', label: '피보험자', width: 80 },
+  { key: 'monthlyPremium', label: '보험료', width: 100 },
   { key: 'lastPaymentDate', label: '최종납입일', width: 100 },
-  { key: 'paymentMethod', label: '납입방법', width: 80 },
-  { key: 'lapseDateResult', label: '환종결과일', width: 100 },
-  { key: 'paymentPeriod', label: '납일기간', width: 80 },
+  { key: 'paymentDueName', label: '납입방법', width: 80 },
+  { key: 'statusChangeDate', label: '환종결과일', width: 100 },
+  { key: 'paymentDueCode', label: '납일기간', width: 80 },
   { key: 'insurancePeriod', label: '보험기간', width: 80 },
 ];
 
 const footerData: Record<string, any> = {
   no: '합계',
-  division: '',
-  headquarters: '',
-  branch: '',
-  center: '',
-  team: '',
-  member: '',
-  employeeName: '',
+  contractTransferType: '',
+  endorsementType: '',
+  receiptStatus: '',
+  collectionMethod: '',
+  collectionAgentCode: '',
+  collectionEmployeeCode: '',
+  recruitEmployeeCode: '',
   contractStatus: '',
-  collectionStatus: '',
-  insuranceCompany: '',
+  contractDetailStatus: '',
+  insuranceCompanyCode: '',
   policyNumber: '',
   contractDate: '',
   productName: '',
   paymentCycle: '',
-  contractor: '',
-  contractorPremium: '0',
-  insured: '',
-  insuredPremium: '0',
+  contractorName: '',
+  actualPremium: '0',
+  insuredName: '',
+  monthlyPremium: '0',
   lastPaymentDate: '',
-  paymentMethod: '',
-  lapseDateResult: '',
-  paymentPeriod: '',
+  paymentDueName: '',
+  statusChangeDate: '',
+  paymentDueCode: '',
   insurancePeriod: '',
 };
 
@@ -81,9 +83,32 @@ export default function NonMaintained() {
   const [contractor, setContractor] = useState('');
   const [insured, setInsured] = useState('');
   const [policyNumber, setPolicyNumber] = useState('');
+  const [data, setData] = useState<any[]>([]);
+  const [totalCount, setTotalCount] = useState(0);
+
+  const fetchData = () => {
+    contractApi.getContracts({
+      insuranceCompanyCode: insuranceCompany || undefined,
+      insuranceTypeCode: insuranceType !== 'all' ? insuranceType : undefined,
+      contractDateFrom: startDate || undefined,
+      contractDateTo: endDate || undefined,
+      collectionEmployeeCode: collectionEmployeeCode || undefined,
+      contractorName: contractor || undefined,
+      insuredName: insured || undefined,
+      policyNumber: policyNumber || undefined,
+    }).then((res) => {
+      const content = res.data.content || res.data;
+      setData(content.map((item: any, idx: number) => ({ ...item, no: idx + 1 })));
+      setTotalCount(res.data.totalElements ?? content.length);
+    });
+  };
+
+  useEffect(() => {
+    fetchData();
+  }, []);
 
   const handleSearch = () => {
-    // Search logic
+    fetchData();
   };
 
   return (
@@ -106,7 +131,7 @@ export default function NonMaintained() {
             label="보험사"
             value={insuranceCompany}
             onChange={setInsuranceCompany}
-            options={[{ label: '-전체-', value: '' }]}
+            options={ALL_INSURANCE_OPTIONS}
           />
           <SelectFilter
             label="수납상태"
@@ -167,9 +192,9 @@ export default function NonMaintained() {
 
       <DataTable
         columns={columns}
-        data={[]}
+        data={data}
         footerData={footerData}
-        totalCount={0}
+        totalCount={totalCount}
         title="미유지(연체,실효)"
       />
     </div>

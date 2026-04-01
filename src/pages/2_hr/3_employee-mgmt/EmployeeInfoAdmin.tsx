@@ -1,19 +1,37 @@
 
+import { useState, useEffect } from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
 import { OrgFilter } from '../../../components/shared/FilterField';
+import { hrApi } from '../../../api/2_hr';
 
 const columns = [
-  { key: 'insuranceCompany', label: '보험사', width: 100 },
-  { key: 'agentCode', label: '사용연코드', width: 100 },
-  { key: 'appointmentDate', label: '위촉일자', width: 100 },
+  { key: 'lifeInsuranceCompany', label: '보험사', width: 100 },
+  { key: 'associationUniqueNumber', label: '사용연코드', width: 100 },
+  { key: 'commissionDate', label: '위촉일자', width: 100 },
   { key: 'dismissalDate', label: '해촉일자', width: 100 },
   { key: 'remarks', label: '비고', width: 150 },
 ];
 
 export default function EmployeeInfoAdmin() {
-  const handleSearch = () => {};
+  const [data, setData] = useState<any[]>([]);
+  const [totalCount, setTotalCount] = useState(0);
+
+  const fetchData = () => {
+    hrApi.getEmployees().then((res) => {
+      setData(res.data);
+      setTotalCount(res.data.length);
+    });
+  };
+
+  useEffect(() => {
+    fetchData();
+  }, []);
+
+  const handleSearch = () => {
+    fetchData();
+  };
 
   return (
     <div className="page-content">
@@ -22,7 +40,7 @@ export default function EmployeeInfoAdmin() {
           <OrgFilter />
         </FilterRow>
       </FilterArea>
-      <DataTable columns={columns} data={[]} title="사원정보(관리자)" totalCount={0} />
+      <DataTable columns={columns} data={data} title="사원정보(관리자)" totalCount={totalCount} />
     </div>
   );
 }

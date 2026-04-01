@@ -8,4 +8,17 @@ const apiClient = axios.create({
   },
 });
 
+// 백엔드 Response 래핑 자동 언래핑
+// { result, message, content, totalElements, ... } → content 배열 반환
+apiClient.interceptors.response.use((response) => {
+  const data = response.data;
+  if (data && typeof data === 'object' && 'result' in data && 'content' in data) {
+    if (!data.result) {
+      return Promise.reject(new Error(data.message || '요청 실패'));
+    }
+    response.data = data.content;
+  }
+  return response;
+});
+
 export default apiClient;

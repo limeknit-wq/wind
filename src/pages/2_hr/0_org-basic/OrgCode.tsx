@@ -1,31 +1,48 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import FormTable from '../../../components/shared/FormTable';
 import DataTable from '../../../components/shared/DataTable';
 import { OrgFilter, TextFilter, CheckboxFilter } from '../../../components/shared/FilterField';
+import { hrApi } from '../../../api/2_hr';
 
 const SUB_TABS = ['지점코드', '정보변경이력', '조직변경이력', '조직대표이력'] as const;
 
 const branchCodeColumns = [
-  { key: 'insuranceCompany', label: '보험사', width: 100 },
-  { key: 'branchCode', label: '지점코드', width: 80 },
-  { key: 'mgmtBranchName', label: '관리지점명', width: 120 },
-  { key: 'insuranceBranchName', label: '보험사지점명', width: 120 },
-  { key: 'branchHead', label: '지점장', width: 80 },
-  { key: 'branchHeadContact', label: '지점장연락처', width: 110 },
-  { key: 'generalAffairs', label: '총무', width: 80 },
-  { key: 'branchPhone', label: '지점전화', width: 110 },
-  { key: 'fax', label: 'FAX', width: 110 },
-  { key: 'userId', label: '아이디', width: 100 },
-  { key: 'password', label: '패스워드', width: 100 },
-  { key: 'annualCertNo', label: '연증번호', width: 100 },
-  { key: 'designManager', label: '설계매니저', width: 100 },
+  { key: 'companyCode', label: '보험사', width: 100 },
+  { key: 'subBranchCode', label: '지점코드', width: 80 },
+  { key: 'storeName', label: '관리지점명', width: 120 },
+  { key: 'storeName2', label: '보험사지점명', width: 120 },
+  { key: 'RegistrationSubBranchCodeName', label: '지점장', width: 80 },
+  { key: 'phoneNumber', label: '지점장연락처', width: 110 },
+  { key: 'management', label: '총무', width: 80 },
+  { key: 'faxNumber', label: '지점전화', width: 110 },
+  { key: 'mobile', label: 'FAX', width: 110 },
+  { key: 'agentNumber', label: '아이디', width: 100 },
+  { key: 'SubBranchCodeNumber', label: '패스워드', width: 100 },
+  { key: 'DeclarationName', label: '연증번호', width: 100 },
+  { key: 'om', label: '설계매니저', width: 100 },
 ];
 
 export default function OrgCode() {
   const [activeSubTab, setActiveSubTab] = useState<string>(SUB_TABS[0]);
-  const handleSearch = () => {};
+  const [data, setData] = useState<any[]>([]);
+  const [totalCount, setTotalCount] = useState(0);
+
+  const fetchData = () => {
+    hrApi.getOrganizations().then((res) => {
+      setData(res.data);
+      setTotalCount(res.data.length);
+    });
+  };
+
+  useEffect(() => {
+    fetchData();
+  }, []);
+
+  const handleSearch = () => {
+    fetchData();
+  };
 
   const orgInfoFields = [
     [
@@ -79,7 +96,7 @@ export default function OrgCode() {
           <button type="button" className="btn">행추가</button>
           <button type="button" className="btn">행삭제</button>
         </div>
-        <DataTable columns={branchCodeColumns} data={[]} totalCount={0} />
+        <DataTable columns={branchCodeColumns} data={data} totalCount={totalCount} />
       </div>
     </div>
   );

@@ -3,6 +3,7 @@ import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
 import { OrgFilter, DateRangeFilter, SelectFilter } from '../../../components/shared/FilterField';
+import { RMS_GRADE_OPTIONS } from '../../../constants/options';
 
 const columns = [
   { key: 'buName', label: '사업단' },
@@ -21,7 +22,7 @@ export default function OrgResidualRisk() {
         <FilterRow>
           <OrgFilter />
           <DateRangeFilter label="기준기간" />
-          <SelectFilter label="등급" options={[]} />
+          <SelectFilter label="등급" options={RMS_GRADE_OPTIONS} />
         </FilterRow>
       </FilterArea>
       <DataTable columns={columns} data={[]} title="조직별잔존리스크" totalCount={0} />

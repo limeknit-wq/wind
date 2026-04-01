@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
@@ -11,21 +11,23 @@ import {
   TextFilter,
   SearchInput,
 } from '../../../components/shared/FilterField';
+import { contractApi } from '../../../api/3_contract';
+import { ALL_INSURANCE_OPTIONS } from '../../../constants/options';
 
 const SUB_TABS = ['생보,장기', '일 반'] as const;
 
 const topColumns = [
   { key: 'contractDate', label: '계약일자', width: 100 },
-  { key: 'insuranceCompany', label: '보험사', width: 100 },
+  { key: 'partnerCompany', label: '보험사', width: 100 },
   { key: 'policyNumber', label: '증권번호', width: 120 },
-  { key: 'contractorName', label: '계약자명', width: 80 },
-  { key: 'paymentPremium', label: '납입보험료', width: 100 },
-  { key: 'originalConvertedP', label: '원수사환산P', width: 100 },
-  { key: 'convertedP', label: '환산P', width: 80 },
+  { key: 'contractor', label: '계약자명', width: 80 },
+  { key: 'paidPremium', label: '납입보험료', width: 100 },
+  { key: 'Rate', label: '원수사환산P', width: 100 },
+  { key: 'convertedPremium', label: '환산P', width: 80 },
   { key: 'contractStatus', label: '계약상태', width: 80 },
   { key: 'productName', label: '상품명', width: 140 },
-  { key: 'recruitEmployeeName', label: '모집사원명', width: 90 },
-  { key: 'collectionEmployeeName', label: '수금사원명', width: 90 },
+  { key: 'recruitEmployeeCode', label: '모집사원명', width: 90 },
+  { key: 'collectionEmployeeCode', label: '수금사원명', width: 90 },
 ];
 
 const shareColumns = [
@@ -62,9 +64,29 @@ export default function ContractRegister() {
   // Detail form states
   const [recruitEmployee, setRecruitEmployee] = useState('');
   const [collectionEmployee, setCollectionEmployee] = useState('');
+  const [data, setData] = useState<any[]>([]);
+  const [totalCount, setTotalCount] = useState(0);
+
+  const fetchData = () => {
+    contractApi.getContractsGa({
+      partnerCompany: insuranceCompany || undefined,
+      contractDateFrom: startDate || undefined,
+      contractDateTo: endDate || undefined,
+      contractStatus: contractStatus || undefined,
+      contractType: contractType !== 'all' ? contractType : undefined,
+    }).then((res) => {
+      const content = res.data.content || res.data;
+      setData(content);
+      setTotalCount(res.data.totalElements ?? content.length);
+    });
+  };
+
+  useEffect(() => {
+    fetchData();
+  }, []);
 
   const handleSearch = () => {
-    // Search logic
+    fetchData();
   };
 
   const handleSave = () => {
@@ -225,7 +247,7 @@ export default function ContractRegister() {
             label="보험사"
             value={insuranceCompany}
             onChange={setInsuranceCompany}
-            options={[{ label: '-전체-', value: '' }]}
+            options={ALL_INSURANCE_OPTIONS}
           />
           <SelectFilter
             label="계약상태"
@@ -277,8 +299,8 @@ export default function ContractRegister() {
       {/* Top DataTable: contract list */}
       <DataTable
         columns={topColumns}
-        data={[]}
-        totalCount={0}
+        data={data}
+        totalCount={totalCount}
         title="계약목록"
         onRowClick={(_, index) => setSelectedRowIndex(index)}
         selectedIndex={selectedRowIndex}

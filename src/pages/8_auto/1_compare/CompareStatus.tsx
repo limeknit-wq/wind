@@ -1,23 +1,41 @@
+import { useState, useEffect } from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
 import { OrgFilter, DateRangeFilter, SearchInput } from '../../../components/shared/FilterField';
+import { autoApi } from '../../../api/8_auto';
 
 const columns = [
-  { key: 'quoteNo', label: '견적번호' },
-  { key: 'writeDate', label: '작성일' },
-  { key: 'contractor', label: '계약자' },
-  { key: 'vehicleNo', label: '차량번호' },
-  { key: 'insuranceCompany1', label: '보험사1' },
-  { key: 'premium1', label: '보험료1' },
-  { key: 'insuranceCompany2', label: '보험사2' },
-  { key: 'premium2', label: '보험료2' },
-  { key: 'insuranceCompany3', label: '보험사3' },
-  { key: 'premium3', label: '보험료3' },
+  { key: 'Number', label: '견적번호' },
+  { key: 'DateValue', label: '작성일' },
+  { key: 'insuredName', label: '계약자' },
+  { key: 'vehicleNumber', label: '차량번호' },
+  { key: 'InsuranceCompany', label: '보험사1' },
+  { key: 'vehicleValue', label: '보험료1' },
+  { key: 'consent', label: '보험사2' },
+  { key: 'Total', label: '보험료2' },
+  { key: 'Status', label: '보험사3' },
+  { key: 'etc', label: '보험료3' },
 ];
 
 export default function CompareStatus() {
-  const handleSearch = () => {};
+  const [data, setData] = useState<any[]>([]);
+  const [totalCount, setTotalCount] = useState(0);
+
+  const fetchData = () => {
+    autoApi.getCompareList().then((res) => {
+      setData(res.data);
+      setTotalCount(res.data.length);
+    });
+  };
+
+  useEffect(() => {
+    fetchData();
+  }, []);
+
+  const handleSearch = () => {
+    fetchData();
+  };
 
   return (
     <div className="page-content">
@@ -31,7 +49,7 @@ export default function CompareStatus() {
           <SearchInput placeholder="차량번호" />
         </FilterRow>
       </FilterArea>
-      <DataTable columns={columns} data={[]} title="비교견적 현황" totalCount={0} />
+      <DataTable columns={columns} data={data} title="비교견적 현황" totalCount={totalCount} />
     </div>
   );
 }

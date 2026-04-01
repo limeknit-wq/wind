@@ -1,0 +1,435 @@
+/**
+ * 프론트엔드 드롭다운 공통 옵션 정의
+ * 백엔드 Entity 기반으로 생성
+ */
+
+// ────────────────────────────────────────
+// 보험사 목록 (InsuranceCompanyCode 엔티티 기반)
+// ────────────────────────────────────────
+export const LIFE_INSURANCE_OPTIONS = [
+  { label: '한화생명', value: 'H01' },
+  { label: '삼성생명', value: 'S01' },
+  { label: '교보생명', value: 'K01' },
+  { label: '미래에셋생명', value: 'M01' },
+  { label: '신한생명', value: 'SH1' },
+  { label: '흥국생명', value: 'HK1' },
+  { label: 'DB생명', value: 'DB1' },
+  { label: 'KDB생명', value: 'KD1' },
+  { label: 'ABL생명', value: 'AB1' },
+  { label: '동양생명', value: 'DY1' },
+  { label: '메트라이프', value: 'MT1' },
+  { label: 'AIA생명', value: 'AI1' },
+  { label: '푸본현대생명', value: 'PH1' },
+  { label: '라이나생명', value: 'LN1' },
+  { label: 'KB라이프생명', value: 'KB1' },
+  { label: '하나생명', value: 'HN1' },
+  { label: 'iM라이프', value: 'IM1' },
+];
+
+export const NON_LIFE_INSURANCE_OPTIONS = [
+  { label: '삼성화재', value: 'S02' },
+  { label: 'DB손해보험', value: 'DB2' },
+  { label: '현대해상', value: 'HD2' },
+  { label: 'KB손해보험', value: 'KB2' },
+  { label: '메리츠화재', value: 'MR2' },
+  { label: '한화손해보험', value: 'H02' },
+  { label: '롯데손해보험', value: 'LT2' },
+  { label: '흥국화재', value: 'HK2' },
+  { label: 'MG손해보험', value: 'MG2' },
+  { label: '하나손해보험', value: 'HN2' },
+  { label: 'AIG손해보험', value: 'AG2' },
+  { label: '더케이손해보험', value: 'TK2' },
+];
+
+export const ALL_INSURANCE_OPTIONS = [
+  { label: '-전체-', value: '' },
+  ...LIFE_INSURANCE_OPTIONS,
+  ...NON_LIFE_INSURANCE_OPTIONS,
+];
+
+// ────────────────────────────────────────
+// 계약상태 (ContractMaster.contractStatus 기반)
+// ────────────────────────────────────────
+export const CONTRACT_STATUS_OPTIONS = [
+  { label: '-전체-', value: '' },
+  { label: '유지', value: '유지' },
+  { label: '실효', value: '실효' },
+  { label: '해지', value: '해지' },
+  { label: '만기', value: '만기' },
+  { label: '부활', value: '부활' },
+  { label: '청약', value: '청약' },
+  { label: '승낙', value: '승낙' },
+  { label: '반송', value: '반송' },
+  { label: '철회', value: '철회' },
+];
+
+// ────────────────────────────────────────
+// 수금상태 (CollectionInfo.collectionStatus 기반)
+// ────────────────────────────────────────
+export const COLLECTION_STATUS_OPTIONS = [
+  { label: '-전체-', value: '' },
+  { label: '정상', value: '정상' },
+  { label: '연체', value: '연체' },
+  { label: '실효', value: '실효' },
+  { label: '완납', value: '완납' },
+  { label: '미납', value: '미납' },
+];
+
+// ────────────────────────────────────────
+// 마관구분 (관리이관 관련)
+// ────────────────────────────────────────
+export const MANAGEMENT_TRANSFER_OPTIONS = [
+  { label: '-선택-', value: '' },
+  { label: '수금전환', value: '수금전환' },
+  { label: '이관', value: '이관' },
+  { label: '자동배정', value: '자동배정' },
+];
+
+// ────────────────────────────────────────
+// 재적구분 (Employee.employmentType 기반)
+// ────────────────────────────────────────
+export const EMPLOYEE_STATUS_OPTIONS = [
+  { label: '-전체-', value: '' },
+  { label: '재직', value: '재직' },
+  { label: '퇴직', value: '퇴직' },
+  { label: '휴직', value: '휴직' },
+];
+
+// ────────────────────────────────────────
+// 납입방법 (ContractMaster.paymentCycle 기반)
+// ────────────────────────────────────────
+export const PAYMENT_CYCLE_OPTIONS = [
+  { label: '-전체-', value: '' },
+  { label: '월납', value: '월납' },
+  { label: '2월납', value: '2월납' },
+  { label: '3월납', value: '3월납' },
+  { label: '6월납', value: '6월납' },
+  { label: '연납', value: '연납' },
+  { label: '일시납', value: '일시납' },
+];
+
+// ────────────────────────────────────────
+// 이관사유 (CollectionTransfer 관련)
+// ────────────────────────────────────────
+export const TRANSFER_REASON_OPTIONS = [
+  { label: '-전체-', value: '' },
+  { label: '퇴직', value: '퇴직' },
+  { label: '조직변경', value: '조직변경' },
+  { label: '수금인변경', value: '수금인변경' },
+  { label: '기타', value: '기타' },
+];
+
+// ────────────────────────────────────────
+// 민원유형 (RiskComplaintManagement.complaintCategory 기반)
+// ────────────────────────────────────────
+export const COMPLAINT_TYPE_OPTIONS = [
+  { label: '-전체-', value: '' },
+  { label: '불완전판매', value: '불완전판매' },
+  { label: '보험금지급', value: '보험금지급' },
+  { label: '계약유지관리', value: '계약유지관리' },
+  { label: '보험모집', value: '보험모집' },
+  { label: '보험료', value: '보험료' },
+  { label: '기타', value: '기타' },
+];
+
+// ────────────────────────────────────────
+// 처리상태 (RiskComplaintManagement.progressStatus 기반)
+// ────────────────────────────────────────
+export const PROCESSING_STATUS_OPTIONS = [
+  { label: '-전체-', value: '' },
+  { label: '접수', value: '접수' },
+  { label: '처리중', value: '처리중' },
+  { label: '완료', value: '완료' },
+  { label: '반려', value: '반려' },
+];
+
+// ────────────────────────────────────────
+// 자동차 계약 상태
+// ────────────────────────────────────────
+export const AUTO_CONTRACT_STATUS_OPTIONS = [
+  { label: '-전체-', value: '' },
+  { label: '유지', value: '유지' },
+  { label: '만기', value: '만기' },
+  { label: '해지', value: '해지' },
+  { label: '갱신대기', value: '갱신대기' },
+];
+
+// ────────────────────────────────────────
+// 자동차 구분
+// ────────────────────────────────────────
+export const AUTO_CATEGORY_OPTIONS = [
+  { label: '-전체-', value: '' },
+  { label: '입금', value: '입금' },
+  { label: '출금', value: '출금' },
+  { label: '배서', value: '배서' },
+];
+
+// ────────────────────────────────────────
+// 자료종류 (Auto 기초자료)
+// ────────────────────────────────────────
+export const AUTO_DATA_TYPE_OPTIONS = [
+  { label: '-전체-', value: '' },
+  { label: '차량정보', value: '차량정보' },
+  { label: '요율정보', value: '요율정보' },
+  { label: '특약정보', value: '특약정보' },
+  { label: '할인할증', value: '할인할증' },
+];
+
+// ────────────────────────────────────────
+// 교육 관련 (Compliance 교육)
+// ────────────────────────────────────────
+export const EDUCATION_TYPE_OPTIONS = [
+  { label: '-전체-', value: '' },
+  { label: '법정의무교육', value: '법정의무교육' },
+  { label: '직무교육', value: '직무교육' },
+  { label: '윤리교육', value: '윤리교육' },
+  { label: '상품교육', value: '상품교육' },
+  { label: '보수교육', value: '보수교육' },
+  { label: '기타', value: '기타' },
+];
+
+export const COMPLETION_STATUS_OPTIONS = [
+  { label: '-전체-', value: '' },
+  { label: '이수', value: '이수' },
+  { label: '미이수', value: '미이수' },
+];
+
+export const COURSE_STATUS_OPTIONS = [
+  { label: '-전체-', value: '' },
+  { label: '진행중', value: '진행중' },
+  { label: '완료', value: '완료' },
+  { label: '예정', value: '예정' },
+  { label: '취소', value: '취소' },
+];
+
+// ────────────────────────────────────────
+// 불완전판매 유형
+// ────────────────────────────────────────
+export const INCOMPLETE_SALES_TYPE_OPTIONS = [
+  { label: '-전체-', value: '' },
+  { label: '자필서명 누락', value: '자필서명누락' },
+  { label: '설명의무 미이행', value: '설명의무미이행' },
+  { label: '적합성원칙 위반', value: '적합성원칙위반' },
+  { label: '적정성원칙 위반', value: '적정성원칙위반' },
+  { label: '기타', value: '기타' },
+];
+
+export const INCOMPLETE_SALES_STATUS_OPTIONS = [
+  { label: '-전체-', value: '' },
+  { label: '발생', value: '발생' },
+  { label: '조치완료', value: '조치완료' },
+  { label: '조치중', value: '조치중' },
+];
+
+// ────────────────────────────────────────
+// 감시항목/모니터링 관련
+// ────────────────────────────────────────
+export const MONITORING_ITEM_OPTIONS = [
+  { label: '-전체-', value: '' },
+  { label: '대량해지', value: '대량해지' },
+  { label: '대량실효', value: '대량실효' },
+  { label: '자기계약', value: '자기계약' },
+  { label: '중복계약', value: '중복계약' },
+  { label: '고액실효', value: '고액실효' },
+  { label: '월말집중', value: '월말집중' },
+];
+
+export const MONITORING_STATUS_OPTIONS = [
+  { label: '-전체-', value: '' },
+  { label: '정상', value: '정상' },
+  { label: '주의', value: '주의' },
+  { label: '경고', value: '경고' },
+  { label: '위험', value: '위험' },
+];
+
+// ────────────────────────────────────────
+// 집중관리 (HighAmountLapse 등)
+// ────────────────────────────────────────
+export const PROGRESS_STATUS_OPTIONS = [
+  { label: '-전체-', value: '' },
+  { label: '미처리', value: '미처리' },
+  { label: '처리중', value: '처리중' },
+  { label: '처리완료', value: '처리완료' },
+];
+
+export const YES_NO_OPTIONS = [
+  { label: '-전체-', value: '' },
+  { label: '예', value: 'Y' },
+  { label: '아니오', value: 'N' },
+];
+
+export const PENALTY_OPTIONS = [
+  { label: '-전체-', value: '' },
+  { label: '해당', value: '해당' },
+  { label: '비해당', value: '비해당' },
+];
+
+// ────────────────────────────────────────
+// 인사유의자 상태
+// ────────────────────────────────────────
+export const HR_CAUTION_STATUS_OPTIONS = [
+  { label: '-전체-', value: '' },
+  { label: '등록', value: '등록' },
+  { label: '해제', value: '해제' },
+  { label: '관찰중', value: '관찰중' },
+];
+
+// ────────────────────────────────────────
+// 점검 관련
+// ────────────────────────────────────────
+export const INSPECTION_ITEM_OPTIONS = [
+  { label: '-전체-', value: '' },
+  { label: '설명의무', value: '설명의무' },
+  { label: '청약서류', value: '청약서류' },
+  { label: '적합성진단', value: '적합성진단' },
+  { label: '자필서명', value: '자필서명' },
+  { label: '기타', value: '기타' },
+];
+
+export const INSPECTION_TYPE_OPTIONS = [
+  { label: '-전체-', value: '' },
+  { label: '정기점검', value: '정기점검' },
+  { label: '수시점검', value: '수시점검' },
+  { label: '특별점검', value: '특별점검' },
+];
+
+export const INSPECTION_RESULT_OPTIONS = [
+  { label: '-전체-', value: '' },
+  { label: '양호', value: '양호' },
+  { label: '보통', value: '보통' },
+  { label: '미흡', value: '미흡' },
+  { label: '심각', value: '심각' },
+];
+
+// ────────────────────────────────────────
+// 제재 관련
+// ────────────────────────────────────────
+export const SANCTION_INSTITUTION_OPTIONS = [
+  { label: '-전체-', value: '' },
+  { label: '금융감독원', value: '금융감독원' },
+  { label: '금융위원회', value: '금융위원회' },
+  { label: '보험협회', value: '보험협회' },
+  { label: '기타', value: '기타' },
+];
+
+export const SANCTION_TYPE_OPTIONS = [
+  { label: '-전체-', value: '' },
+  { label: '과태료', value: '과태료' },
+  { label: '과징금', value: '과징금' },
+  { label: '영업정지', value: '영업정지' },
+  { label: '등록취소', value: '등록취소' },
+  { label: '경고', value: '경고' },
+  { label: '주의', value: '주의' },
+  { label: '기타', value: '기타' },
+];
+
+export const SANCTION_STATUS_OPTIONS = [
+  { label: '-전체-', value: '' },
+  { label: '진행중', value: '진행중' },
+  { label: '완료', value: '완료' },
+  { label: '해제', value: '해제' },
+];
+
+// ────────────────────────────────────────
+// 조치유형 (자체조치결과)
+// ────────────────────────────────────────
+export const ACTION_TYPE_OPTIONS = [
+  { label: '-전체-', value: '' },
+  { label: '시정조치', value: '시정조치' },
+  { label: '주의', value: '주의' },
+  { label: '경고', value: '경고' },
+  { label: '감봉', value: '감봉' },
+  { label: '해촉', value: '해촉' },
+  { label: '기타', value: '기타' },
+];
+
+// ────────────────────────────────────────
+// RMS 관련
+// ────────────────────────────────────────
+export const RMS_STATUS_OPTIONS = [
+  { label: '-전체-', value: '' },
+  { label: '평가완료', value: '평가완료' },
+  { label: '평가중', value: '평가중' },
+  { label: '미평가', value: '미평가' },
+];
+
+export const RMS_GRADE_OPTIONS = [
+  { label: '-전체-', value: '' },
+  { label: 'A', value: 'A' },
+  { label: 'B', value: 'B' },
+  { label: 'C', value: 'C' },
+  { label: 'D', value: 'D' },
+  { label: 'E', value: 'E' },
+];
+
+export const INDICATOR_GROUP_OPTIONS = [
+  { label: '-전체-', value: '' },
+  { label: '영업관리', value: '영업관리' },
+  { label: '불완전판매', value: '불완전판매' },
+  { label: '민원관리', value: '민원관리' },
+  { label: '계약유지', value: '계약유지' },
+  { label: '준법감시', value: '준법감시' },
+];
+
+// ────────────────────────────────────────
+// 보류여부 (Accounting)
+// ────────────────────────────────────────
+export const HOLD_STATUS_OPTIONS = [
+  { label: '-전체-', value: '' },
+  { label: '보류', value: 'Y' },
+  { label: '정상', value: 'N' },
+];
+
+// ────────────────────────────────────────
+// 사용유무
+// ────────────────────────────────────────
+export const USE_YN_OPTIONS = [
+  { label: '-전체-', value: '' },
+  { label: '사용', value: 'Y' },
+  { label: '미사용', value: 'N' },
+];
+
+// ────────────────────────────────────────
+// 팝업 관련
+// ────────────────────────────────────────
+export const POPUP_TYPE_OPTIONS = [
+  { label: '선택', value: '' },
+  { label: '레이어팝업', value: 'layer' },
+  { label: '윈도우팝업', value: 'window' },
+];
+
+export const POPUP_CLOSE_TYPE_OPTIONS = [
+  { label: '선택', value: '' },
+  { label: '오늘하루닫기', value: 'today' },
+  { label: '일주일닫기', value: 'week' },
+  { label: '닫기만', value: 'close' },
+];
+
+// ────────────────────────────────────────
+// 사업단 목록 (Organization 기반)
+// ────────────────────────────────────────
+export const BUSINESS_UNIT_OPTIONS = [
+  { label: '-전체-', value: '' },
+  { label: '1사업단', value: 'BU01' },
+  { label: '2사업단', value: 'BU02' },
+  { label: '3사업단', value: 'BU03' },
+  { label: '4사업단', value: 'BU04' },
+  { label: '5사업단', value: 'BU05' },
+];
+
+// ────────────────────────────────────────
+// 연월 생성 유틸리티
+// ────────────────────────────────────────
+export function generateYearMonthOptions(monthsBack: number = 24): { label: string; value: string }[] {
+  const options: { label: string; value: string }[] = [];
+  const now = new Date();
+  for (let i = 0; i < monthsBack; i++) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    const yyyy = d.getFullYear();
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const value = `${yyyy}${mm}`;
+    const label = `${yyyy}년 ${mm}월`;
+    options.push({ label, value });
+  }
+  return options;
+}

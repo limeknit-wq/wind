@@ -3,6 +3,7 @@ import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
 import { OrgFilter, DateRangeFilter, SelectFilter } from '../../../components/shared/FilterField';
+import { MONITORING_STATUS_OPTIONS } from '../../../constants/options';
 
 const columns = [
   { key: 'indicatorName', label: '지표명' },
@@ -21,7 +22,7 @@ export default function RealtimeIndicator() {
         <FilterRow>
           <OrgFilter />
           <DateRangeFilter label="조회기간" />
-          <SelectFilter label="상태" options={[]} />
+          <SelectFilter label="상태" options={MONITORING_STATUS_OPTIONS} />
         </FilterRow>
       </FilterArea>
       <DataTable columns={columns} data={[]} title="상시감시지표" totalCount={0} />
