@@ -28,7 +28,8 @@ export default function DataTable({
   onRowClick,
   selectedIndex,
 }: DataTableProps) {
-  const count = totalCount !== undefined ? totalCount : data.length;
+  const safeData: any[] = Array.isArray(data) ? data : (data as any)?.content ?? [];
+  const count = totalCount !== undefined ? totalCount : safeData.length;
 
   // Flatten columns to get all leaf columns (for tbody/tfoot rendering)
   const leafColumns: { key: string; width?: number; align?: 'left' | 'center' | 'right' }[] = [];
@@ -123,21 +124,21 @@ export default function DataTable({
       {(title || count !== undefined) && (
         <div className="section-title">
           {title && <span>{title}</span>}
-          <span className="record-count">[총 {count.toLocaleString()} 건]</span>
+          <span className="record-count">[총 {(count ?? 0).toLocaleString()} 건]</span>
         </div>
       )}
       <div className="data-table-wrapper">
         <table className="data-table">
           <thead>{renderHeaderRows()}</thead>
           <tbody>
-            {data.length === 0 ? (
+            {safeData.length === 0 ? (
               <tr>
                 <td colSpan={leafColumns.length}>
                   <div className="no-data">{noDataText}</div>
                 </td>
               </tr>
             ) : (
-              data.map((row, rowIndex) => (
+              safeData.map((row, rowIndex) => (
                 <tr
                   key={rowIndex}
                   className={selectedIndex === rowIndex ? 'selected' : undefined}
@@ -161,7 +162,7 @@ export default function DataTable({
               ))
             )}
           </tbody>
-          {footerData && data.length > 0 && (
+          {footerData && safeData.length > 0 && (
             <tfoot>
               <tr>
                 {leafColumns.map((col) => (
