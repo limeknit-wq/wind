@@ -3,15 +3,15 @@ plugins {
 }
 
 dependencies {
-    implementation project(':module-common')
-    implementation project(':module-hr')
-    implementation project(':module-contract')
-    implementation project(':module-commission')
-    implementation project(':module-compliance')
-    implementation project(':module-accounting')
-    implementation project(':module-auto')
-    implementation project(':module-board')
-    implementation project(':module-system')
+    implementation project(':module-0-common')
+    implementation project(':module-2-hr')
+    implementation project(':module-3-contract')
+    implementation project(':module-5-commission')
+    implementation project(':module-7-compliance')
+    implementation project(':module-6-accounting')
+    implementation project(':module-8-auto')
+    implementation project(':module-1-board')
+    implementation project(':module-9-system')
 
     // Web + Security
     implementation 'org.springframework.boot:spring-boot-starter-web'

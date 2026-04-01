@@ -3,8 +3,7 @@ plugins {
 }
 
 dependencies {
-    api project(':module-common')
-    api project(':module-hr')
+    api project(':module-0-common')
 
     // Spring Web
     implementation 'org.springframework.boot:spring-boot-starter-web'
