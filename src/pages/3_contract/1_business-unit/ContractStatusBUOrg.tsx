@@ -157,8 +157,8 @@ export default function ContractStatusBUOrg() {
       contractor: contractorName || undefined,
       insured: insuredName || undefined,
     }).then((res) => {
-      setData(res.data.content.map((item: any, idx: number) => ({ ...item, no: idx + 1 })));
-      setTotalCount(res.data.totalElements);
+      setData((res.data?.content ?? []).map((item: any, idx: number) => ({ ...item, no: idx + 1 })));
+      setTotalCount(res.data?.totalElements ?? 0);
     });
   };
 

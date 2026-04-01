@@ -81,8 +81,8 @@ export default function ConfirmationPrint() {
       contractorName: contractorName || undefined,
       recruitEmployeeCode: employee || undefined,
     }).then((res) => {
-      setData(res.data.content);
-      setTotalCount(res.data.totalElements);
+      setData(res.data?.content ?? []);
+      setTotalCount(res.data?.totalElements ?? 0);
     });
   };
 

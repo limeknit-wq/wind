@@ -17,9 +17,9 @@ apiClient.interceptors.response.use((response) => {
       return Promise.reject(new Error(data.message || '요청 실패'));
     }
     if ('totalElements' in data) {
-      response.data = { content: data.content, totalElements: data.totalElements };
+      response.data = { content: data.content ?? [], totalElements: data.totalElements ?? 0 };
     } else {
-      response.data = data.content;
+      response.data = data.content ?? [];
     }
   }
   return response;
