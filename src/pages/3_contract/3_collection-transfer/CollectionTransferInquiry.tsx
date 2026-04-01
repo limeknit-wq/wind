@@ -91,9 +91,8 @@ export default function CollectionTransferInquiry() {
       recruitEmployeeCode: sentEmployee || undefined,
       collectionStatus: transferReason || undefined,
     }).then((res) => {
-      const content = res.data.content || res.data;
-      setData(content.map((item: any, idx: number) => ({ ...item, no: idx + 1 })));
-      setTotalCount(res.data.totalElements ?? content.length);
+      setData(res.data.content.map((item: any, idx: number) => ({ ...item, no: idx + 1 })));
+      setTotalCount(res.data.totalElements);
     });
   };
 

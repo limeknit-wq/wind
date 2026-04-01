@@ -22,8 +22,8 @@ export default function PerformanceSummary() {
   const fetchData = async () => {
     try {
       const res = await statsApi.getPerformanceSummary();
-      setData(res.data);
-      setTotalCount(res.data.length);
+      setData([res.data]);
+      setTotalCount(1);
     } catch (error) {
       console.error('Failed to fetch performance summary:', error);
     }

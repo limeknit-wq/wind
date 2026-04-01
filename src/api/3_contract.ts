@@ -8,6 +8,7 @@ import type {
   ContractSGMaster,
   CollectionNumberManagement,
   ContractDOTUploadStatus2,
+  PageResponse,
 } from '../types';
 
 export const contractApi = {
@@ -29,7 +30,7 @@ export const contractApi = {
     productGroup?: string;
     page?: number;
     size?: number;
-  }) => apiClient.get<ContractMaster[]>('/v1/contract/contracts', { params }),
+  }) => apiClient.get<PageResponse<ContractMaster>>('/v1/contract/contracts', { params }),
 
   /** 계약마스터_GA 목록 조회 (다중 필터) */
   getContractsGa: (params?: {
@@ -47,7 +48,7 @@ export const contractApi = {
     productCategory?: string;
     page?: number;
     size?: number;
-  }) => apiClient.get<ContractMasterGa[]>('/v1/contract/contracts/ga', { params }),
+  }) => apiClient.get<PageResponse<ContractMasterGa>>('/v1/contract/contracts/ga', { params }),
 
   /** 계약마스터 단건 조회 (보험사코드 + 증권번호) */
   getContract: (insuranceCompanyCode: string, policyNumber: string) =>
@@ -92,7 +93,7 @@ export const contractApi = {
     contractor?: string;
     page?: number;
     size?: number;
-  }) => apiClient.get<CollectionInfo[]>('/v1/contract/collections', { params }),
+  }) => apiClient.get<PageResponse<CollectionInfo>>('/v1/contract/collections', { params }),
 
   /** 수금마스터 조회 */
   getCollectionMasters: (params?: {
@@ -104,7 +105,7 @@ export const contractApi = {
     dateTo?: string;
     page?: number;
     size?: number;
-  }) => apiClient.get<ContractSGMaster[]>('/v1/contract/collections/masters', { params }),
+  }) => apiClient.get<PageResponse<ContractSGMaster>>('/v1/contract/collections/masters', { params }),
 
   /** 수금마스터 단건 조회 (보험사코드 + 증권번호) */
   getCollectionMasterByPolicy: (insuranceCompanyCode: string, policyNumber: string) =>
@@ -128,7 +129,7 @@ export const contractApi = {
     insuranceTypeCode?: string;
     page?: number;
     size?: number;
-  }) => apiClient.get<ContractMaster[]>('/v1/contract/closing/new-contract', { params }),
+  }) => apiClient.get<PageResponse<ContractMaster>>('/v1/contract/closing/new-contract', { params }),
 
   /** 신계약마감 조회 - 계약마스터_GA 기준 */
   getNewContractClosingGa: (params?: {
@@ -141,7 +142,7 @@ export const contractApi = {
     insuranceTypeCode?: string;
     page?: number;
     size?: number;
-  }) => apiClient.get<ContractMasterGa[]>('/v1/contract/closing/new-contract/ga', { params }),
+  }) => apiClient.get<PageResponse<ContractMasterGa>>('/v1/contract/closing/new-contract/ga', { params }),
 
   // ── Data Upload endpoints (/api/v1/contract/data-upload) ──
 

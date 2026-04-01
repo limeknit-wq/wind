@@ -1,3 +1,4 @@
+export * from './ui';
 export * from './common';
 export * from './hr';
 export * from './contract';
@@ -9,3 +10,9 @@ export * from './board';
 export * from './system';
 export * from './mypage';
 export * from './stats';
+
+/** 페이지네이션 응답 래퍼 */
+export interface PageResponse<T> {
+  content: T[];
+  totalElements: number;
+}

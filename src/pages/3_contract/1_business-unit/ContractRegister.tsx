@@ -75,9 +75,8 @@ export default function ContractRegister() {
       contractStatus: contractStatus || undefined,
       contractType: contractType !== 'all' ? contractType : undefined,
     }).then((res) => {
-      const content = res.data.content || res.data;
-      setData(content);
-      setTotalCount(res.data.totalElements ?? content.length);
+      setData(res.data.content);
+      setTotalCount(res.data.totalElements);
     });
   };
 

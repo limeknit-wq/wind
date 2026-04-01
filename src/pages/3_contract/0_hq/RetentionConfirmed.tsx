@@ -89,9 +89,8 @@ export default function RetentionConfirmed() {
       insuranceTypeCode: insuranceType !== 'all' ? insuranceType : undefined,
       recruitEmployeeCode: employee || undefined,
     }).then((res) => {
-      const content = res.data.content || res.data;
-      setData(content);
-      setTotalCount(res.data.totalElements ?? content.length);
+      setData(res.data.content);
+      setTotalCount(res.data.totalElements);
     });
   };
 

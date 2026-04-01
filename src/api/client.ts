@@ -9,14 +9,18 @@ const apiClient = axios.create({
 });
 
 // 백엔드 Response 래핑 자동 언래핑
-// { result, message, content, totalElements, ... } → content 배열 반환
+// { result, message, content, totalElements, ... } → 페이지네이션이면 { content, totalElements }, 아니면 content 반환
 apiClient.interceptors.response.use((response) => {
   const data = response.data;
   if (data && typeof data === 'object' && 'result' in data && 'content' in data) {
     if (!data.result) {
       return Promise.reject(new Error(data.message || '요청 실패'));
     }
-    response.data = data.content;
+    if ('totalElements' in data) {
+      response.data = { content: data.content, totalElements: data.totalElements };
+    } else {
+      response.data = data.content;
+    }
   }
   return response;
 });
