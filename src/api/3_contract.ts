@@ -1,4 +1,14 @@
 import apiClient from './client';
+import type {
+  ContractMaster,
+  ContractMasterGa,
+  ContractStatusHistory,
+  ContractMasterEndorsement,
+  CollectionInfo,
+  ContractSGMaster,
+  CollectionNumberManagement,
+  ContractDOTUploadStatus2,
+} from '../types';
 
 export const contractApi = {
   // ── Contract endpoints (/api/v1/contract/contracts) ──
@@ -19,7 +29,7 @@ export const contractApi = {
     productGroup?: string;
     page?: number;
     size?: number;
-  }) => apiClient.get('/v1/contract/contracts', { params }),
+  }) => apiClient.get<ContractMaster[]>('/v1/contract/contracts', { params }),
 
   /** 계약마스터_GA 목록 조회 (다중 필터) */
   getContractsGa: (params?: {
@@ -37,35 +47,35 @@ export const contractApi = {
     productCategory?: string;
     page?: number;
     size?: number;
-  }) => apiClient.get('/v1/contract/contracts/ga', { params }),
+  }) => apiClient.get<ContractMasterGa[]>('/v1/contract/contracts/ga', { params }),
 
   /** 계약마스터 단건 조회 (보험사코드 + 증권번호) */
   getContract: (insuranceCompanyCode: string, policyNumber: string) =>
-    apiClient.get(`/v1/contract/contracts/${insuranceCompanyCode}/${policyNumber}`),
+    apiClient.get<ContractMaster>(`/v1/contract/contracts/${insuranceCompanyCode}/${policyNumber}`),
 
   /** 계약마스터_GA 단건 조회 (계약코드) */
   getContractGa: (contractCode: number) =>
-    apiClient.get(`/v1/contract/contracts/ga/${contractCode}`),
+    apiClient.get<ContractMasterGa>(`/v1/contract/contracts/ga/${contractCode}`),
 
   /** 계약 등록 */
-  registerContract: (data: any) =>
-    apiClient.post('/v1/contract/contracts', data),
+  registerContract: (data: Partial<ContractMaster>) =>
+    apiClient.post<ContractMaster>('/v1/contract/contracts', data),
 
   /** 계약_GA 등록 */
-  registerContractGa: (data: any) =>
-    apiClient.post('/v1/contract/contracts/ga', data),
+  registerContractGa: (data: Partial<ContractMasterGa>) =>
+    apiClient.post<ContractMasterGa>('/v1/contract/contracts/ga', data),
 
   /** 계약상태이력 조회 */
   getStatusHistories: (insuranceCompanyCode: string, policyNumber: string) =>
-    apiClient.get(`/v1/contract/contracts/${insuranceCompanyCode}/${policyNumber}/status-history`),
+    apiClient.get<ContractStatusHistory[]>(`/v1/contract/contracts/${insuranceCompanyCode}/${policyNumber}/status-history`),
 
   /** 계약마스터_배서 조회 (보험사코드 + 증권번호) */
   getEndorsements: (insuranceCompanyCode: string, policyNumber: string) =>
-    apiClient.get(`/v1/contract/contracts/${insuranceCompanyCode}/${policyNumber}/endorsements`),
+    apiClient.get<ContractMasterEndorsement[]>(`/v1/contract/contracts/${insuranceCompanyCode}/${policyNumber}/endorsements`),
 
   /** 계약마스터_배서_GA 조회 (계약코드 기준) */
   getEndorsementsByContractCode: (contractCode: number) =>
-    apiClient.get(`/v1/contract/contracts/ga/${contractCode}/endorsements`),
+    apiClient.get<ContractMasterEndorsement[]>(`/v1/contract/contracts/ga/${contractCode}/endorsements`),
 
   // ── Collection endpoints (/api/v1/contract/collections) ──
 
@@ -82,7 +92,7 @@ export const contractApi = {
     contractor?: string;
     page?: number;
     size?: number;
-  }) => apiClient.get('/v1/contract/collections', { params }),
+  }) => apiClient.get<CollectionInfo[]>('/v1/contract/collections', { params }),
 
   /** 수금마스터 조회 */
   getCollectionMasters: (params?: {
@@ -94,16 +104,16 @@ export const contractApi = {
     dateTo?: string;
     page?: number;
     size?: number;
-  }) => apiClient.get('/v1/contract/collections/masters', { params }),
+  }) => apiClient.get<ContractSGMaster[]>('/v1/contract/collections/masters', { params }),
 
   /** 수금마스터 단건 조회 (보험사코드 + 증권번호) */
   getCollectionMasterByPolicy: (insuranceCompanyCode: string, policyNumber: string) =>
-    apiClient.get(`/v1/contract/collections/masters/${insuranceCompanyCode}/${policyNumber}`),
+    apiClient.get<ContractSGMaster>(`/v1/contract/collections/masters/${insuranceCompanyCode}/${policyNumber}`),
 
   /** 증번관리 목록 조회 */
   getCollectionNumbers: (params?: {
     performanceMonth?: string;
-  }) => apiClient.get('/v1/contract/collections/number-management', { params }),
+  }) => apiClient.get<CollectionNumberManagement[]>('/v1/contract/collections/number-management', { params }),
 
   // ── Contract Closing endpoints (/api/v1/contract/closing) ──
 
@@ -118,7 +128,7 @@ export const contractApi = {
     insuranceTypeCode?: string;
     page?: number;
     size?: number;
-  }) => apiClient.get('/v1/contract/closing/new-contract', { params }),
+  }) => apiClient.get<ContractMaster[]>('/v1/contract/closing/new-contract', { params }),
 
   /** 신계약마감 조회 - 계약마스터_GA 기준 */
   getNewContractClosingGa: (params?: {
@@ -131,11 +141,11 @@ export const contractApi = {
     insuranceTypeCode?: string;
     page?: number;
     size?: number;
-  }) => apiClient.get('/v1/contract/closing/new-contract/ga', { params }),
+  }) => apiClient.get<ContractMasterGa[]>('/v1/contract/closing/new-contract/ga', { params }),
 
   // ── Data Upload endpoints (/api/v1/contract/data-upload) ──
 
   /** 메가넷 업로드 현황 조회 */
   getUploadStatus: () =>
-    apiClient.get('/v1/contract/data-upload/status'),
+    apiClient.get<ContractDOTUploadStatus2[]>('/v1/contract/data-upload/status'),
 };

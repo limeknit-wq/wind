@@ -1,4 +1,17 @@
 import apiClient from './client';
+import type {
+  Transfer,
+  TransferAccount,
+  TransferClose,
+  SeizureManagement,
+  ProfitLoss,
+  ProfitLossCommission,
+  ProfitLossSCh,
+  BranchDeduct,
+  YearBizResult,
+  DivisionPremium,
+  DivisionDeduct,
+} from '../types';
 
 export const accountingApi = {
   // ── Transfer endpoints (/api/v1/accounting/transfer) ──
@@ -10,16 +23,16 @@ export const accountingApi = {
     noEmp?: string;
     nmKorname?: string;
     ynSend?: string;
-  }) => apiClient.get('/v1/accounting/transfer', { params }),
+  }) => apiClient.get<Transfer[]>('/v1/accounting/transfer', { params }),
 
   /** FC계좌 상세 조회 (사원코드 기준) */
   getAccount: (noEmp: string) =>
-    apiClient.get(`/v1/accounting/transfer/account/${noEmp}`),
+    apiClient.get<TransferAccount>(`/v1/accounting/transfer/account/${noEmp}`),
 
   /** 이체마감 조회 (업적년월) */
   getTransferClose: (params: {
     accyymm: string;
-  }) => apiClient.get('/v1/accounting/transfer/close', { params }),
+  }) => apiClient.get<TransferClose[]>('/v1/accounting/transfer/close', { params }),
 
   // ── Hold Person endpoints (/api/v1/accounting/hold-persons) ──
 
@@ -29,21 +42,21 @@ export const accountingApi = {
     employeeCode?: string;
     seizureStatus?: string;
     seizureType?: string;
-  }) => apiClient.get('/v1/accounting/hold-persons', { params }),
+  }) => apiClient.get<SeizureManagement[]>('/v1/accounting/hold-persons', { params }),
 
   /** 보류 설정 (압류상태를 '압류'로 변경) */
   holdPerson: (employeeCode: string, params: {
     baseMonth: string;
     caseNumber: string;
     seizureSerialNumber: number;
-  }) => apiClient.post(`/v1/accounting/hold-persons/${employeeCode}/hold`, null, { params }),
+  }) => apiClient.post<void>(`/v1/accounting/hold-persons/${employeeCode}/hold`, null, { params }),
 
   /** 보류 해제 (압류상태를 '해제'로 변경) */
   releasePerson: (employeeCode: string, params: {
     baseMonth: string;
     caseNumber: string;
     seizureSerialNumber: number;
-  }) => apiClient.post(`/v1/accounting/hold-persons/${employeeCode}/release`, null, { params }),
+  }) => apiClient.post<void>(`/v1/accounting/hold-persons/${employeeCode}/release`, null, { params }),
 
   // ── Profit Loss endpoints (/api/v1/accounting/profit-loss) ──
 
@@ -51,41 +64,41 @@ export const accountingApi = {
   getProfitLoss: (params: {
     performanceMonth: string;
     branchCode?: string;
-  }) => apiClient.get('/v1/accounting/profit-loss', { params }),
+  }) => apiClient.get<ProfitLoss[]>('/v1/accounting/profit-loss', { params }),
 
   /** 사업단 손익 수수료 조회 */
   getProfitLossCommission: (params: {
     performanceMonth: string;
     branchCode?: string;
-  }) => apiClient.get('/v1/accounting/profit-loss/commission', { params }),
+  }) => apiClient.get<ProfitLossCommission[]>('/v1/accounting/profit-loss/commission', { params }),
 
   /** 사업단 손익 시책 조회 */
   getProfitLossPolicy: (params: {
     performanceMonth: string;
     branchCode?: string;
-  }) => apiClient.get('/v1/accounting/profit-loss/policy', { params }),
+  }) => apiClient.get<ProfitLossSCh[]>('/v1/accounting/profit-loss/policy', { params }),
 
   /** 지사공제 조회 */
   getBranchDeduct: (params: {
     accyymm: string;
     cdDept?: string;
-  }) => apiClient.get('/v1/accounting/profit-loss/branch-deduct', { params }),
+  }) => apiClient.get<BranchDeduct[]>('/v1/accounting/profit-loss/branch-deduct', { params }),
 
   /** 지사 연간 사업실적 조회 */
   getYearBizResult: (params: {
     accyyyy: string;
     cdBranch?: string;
-  }) => apiClient.get('/v1/accounting/profit-loss/year-biz-result', { params }),
+  }) => apiClient.get<YearBizResult[]>('/v1/accounting/profit-loss/year-biz-result', { params }),
 
   /** 사업단 보험료정산 조회 */
   getDivisionPremiumAccount: (params: {
     accyymm: string;
     cdDivision?: string;
-  }) => apiClient.get('/v1/accounting/profit-loss/division-premium', { params }),
+  }) => apiClient.get<DivisionPremium[]>('/v1/accounting/profit-loss/division-premium', { params }),
 
   /** 사업단 공제정산 조회 */
   getDivisionDeductAccount: (params: {
     accyymm: string;
     cdDivision?: string;
-  }) => apiClient.get('/v1/accounting/profit-loss/division-deduct', { params }),
+  }) => apiClient.get<DivisionDeduct[]>('/v1/accounting/profit-loss/division-deduct', { params }),
 };

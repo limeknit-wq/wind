@@ -22,7 +22,7 @@ export default function ReserveMgmt() {
   const yearMonthOptions = generateYearMonthOptions();
 
   const fetchData = () => {
-    commissionApi.getReserve({ paymentMonth: performanceMonth }).then((res) => {
+    commissionApi.getReserve({ accumulationDate: performanceMonth }).then((res) => {
       setData(res.data);
       setTotalCount(res.data.length);
     });

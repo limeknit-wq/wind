@@ -31,7 +31,7 @@ export default function ListCollection() {
   const yearMonthOptions = generateYearMonthOptions();
 
   const fetchData = () => {
-    commissionApi.getPaymentList({ paymentMonth: performanceMonth }).then((res) => {
+    commissionApi.getPaymentList({ performanceMonth }).then((res) => {
       setData(res.data);
       setTotalCount(res.data.length);
     });

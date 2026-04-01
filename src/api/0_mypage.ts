@@ -1,4 +1,5 @@
 import apiClient from './client';
+import type { MyInfo, MyCommission } from '../types';
 
 export const mypageApi = {
   // ── 내 정보 (My Info) ──
@@ -6,7 +7,7 @@ export const mypageApi = {
   /** 내 정보 조회 */
   getInfo: (params: {
     employeeCode: string;
-  }) => apiClient.get('/v1/mypage/info', { params }),
+  }) => apiClient.get<MyInfo>('/v1/mypage/info', { params }),
 
   // ── 수수료내역조회 - 본인 (Personal Commission) ──
 
@@ -15,7 +16,7 @@ export const mypageApi = {
     employeeCode?: string;
     performanceMonthFrom?: string;
     performanceMonthTo?: string;
-  }) => apiClient.get('/v1/mypage/commission', { params }),
+  }) => apiClient.get<MyCommission[]>('/v1/mypage/commission', { params }),
 
   // ── 수수료내역조회 - 사업단 (Unit Commission) ──
 
@@ -24,5 +25,5 @@ export const mypageApi = {
     employeeCode?: string;
     performanceMonthFrom?: string;
     performanceMonthTo?: string;
-  }) => apiClient.get('/v1/mypage/commission/unit', { params }),
+  }) => apiClient.get<MyCommission[]>('/v1/mypage/commission/unit', { params }),
 };

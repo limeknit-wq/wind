@@ -32,7 +32,7 @@ export default function AgentStatus() {
   const yearMonthOptions = generateYearMonthOptions();
 
   const fetchData = () => {
-    commissionApi.getSummary({ paymentMonth: performanceMonth }).then((res) => {
+    commissionApi.getSummary({ performanceMonth }).then((res) => {
       setData(res.data);
       setTotalCount(res.data.length);
     });

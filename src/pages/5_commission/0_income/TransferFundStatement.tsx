@@ -32,7 +32,7 @@ export default function TransferFundStatement() {
   const yearMonthOptions = generateYearMonthOptions();
 
   const fetchData = () => {
-    accountingApi.getTransfers({ paymentMonth: performanceMonth }).then((res) => {
+    accountingApi.getTransfers({ accyymm: performanceMonth }).then((res) => {
       setData(res.data);
       setTotalCount(res.data.length);
     });

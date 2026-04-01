@@ -24,7 +24,7 @@ export default function Unreturned() {
   const yearMonthOptions = generateYearMonthOptions();
 
   const fetchData = () => {
-    commissionApi.getUnreturned({ paymentMonth: performanceMonth }).then((res) => {
+    commissionApi.getUnreturned({ unrecoveredDate: performanceMonth }).then((res) => {
       setData(res.data);
       setTotalCount(res.data.length);
     });

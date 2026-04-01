@@ -32,7 +32,7 @@ export default function DetailStd() {
   const yearMonthOptions = generateYearMonthOptions();
 
   const fetchData = () => {
-    commissionApi.getPaymentDetail({ paymentMonth: performanceMonth }).then((res) => {
+    commissionApi.getPaymentDetail({ performanceMonth }).then((res) => {
       setData(res.data);
       setTotalCount(res.data.length);
     });

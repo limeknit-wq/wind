@@ -1,4 +1,19 @@
 import apiClient from './client';
+import type {
+  Complaint,
+  InsuranceCompanyComplaint,
+  ImperfectSales,
+  ImperfectSalesStats,
+  EducationCourse,
+  EducationCompletion,
+  RiskHighAmountLapse,
+  RiskDuplicateContract,
+  RiskSelfContract,
+  RiskInactiveAgent,
+  RiskMonthEndConcentrated,
+  Sanction,
+  RmsResult,
+} from '../types';
 
 export const complianceApi = {
   // ── Complaint Management endpoints (/api/v1/compliance/complaints) ──
@@ -8,19 +23,19 @@ export const complianceApi = {
     status?: string;
     complaintCategory?: string;
     employeeCode?: string;
-  }) => apiClient.get('/v1/compliance/complaints', { params }),
+  }) => apiClient.get<Complaint[]>('/v1/compliance/complaints', { params }),
 
   /** 민원 상세 조회 */
   getComplaint: (id: number) =>
-    apiClient.get(`/v1/compliance/complaints/${id}`),
+    apiClient.get<Complaint>(`/v1/compliance/complaints/${id}`),
 
   /** 민원 등록 */
-  registerComplaint: (data: any) =>
-    apiClient.post('/v1/compliance/complaints', data),
+  registerComplaint: (data: Partial<Complaint>) =>
+    apiClient.post<Complaint>('/v1/compliance/complaints', data),
 
   /** 민원 상태 변경 */
   updateComplaintStatus: (id: number, status: string) =>
-    apiClient.put(`/v1/compliance/complaints/${id}/status`, null, { params: { status } }),
+    apiClient.put<void>(`/v1/compliance/complaints/${id}/status`, null, { params: { status } }),
 
   // ── Insurance Company Complaint endpoints (/api/v1/compliance/complaints/insurance-company) ──
 
@@ -31,11 +46,11 @@ export const complianceApi = {
     complaintCategory?: string;
     startDate?: string;
     endDate?: string;
-  }) => apiClient.get('/v1/compliance/complaints/insurance-company', { params }),
+  }) => apiClient.get<InsuranceCompanyComplaint[]>('/v1/compliance/complaints/insurance-company', { params }),
 
   /** 보험사 민원 등록 */
-  registerInsuranceComplaint: (data: any) =>
-    apiClient.post('/v1/compliance/complaints/insurance-company', data),
+  registerInsuranceComplaint: (data: Partial<InsuranceCompanyComplaint>) =>
+    apiClient.post<InsuranceCompanyComplaint>('/v1/compliance/complaints/insurance-company', data),
 
   // ── Imperfect Sales endpoints (/api/v1/compliance/complaints/imperfect-sales) ──
 
@@ -45,13 +60,13 @@ export const complianceApi = {
     insuranceCompanyCode?: string;
     startDate?: string;
     endDate?: string;
-  }) => apiClient.get('/v1/compliance/complaints/imperfect-sales', { params }),
+  }) => apiClient.get<ImperfectSales[]>('/v1/compliance/complaints/imperfect-sales', { params }),
 
   /** 불완전판매 통계 조회 */
   getImperfectSalesStats: (params?: {
     accyymm?: string;
     cdBranch?: string;
-  }) => apiClient.get('/v1/compliance/complaints/imperfect-sales/stats', { params }),
+  }) => apiClient.get<ImperfectSalesStats[]>('/v1/compliance/complaints/imperfect-sales/stats', { params }),
 
   // ── Education endpoints (/api/v1/compliance/education) ──
 
@@ -59,18 +74,18 @@ export const complianceApi = {
   getCourses: (params?: {
     educationType?: string;
     educationCourseName?: string;
-  }) => apiClient.get('/v1/compliance/education/courses', { params }),
+  }) => apiClient.get<EducationCourse[]>('/v1/compliance/education/courses', { params }),
 
   /** 교육과정 상세 조회 */
   getCourse: (serialNumber: number) =>
-    apiClient.get(`/v1/compliance/education/courses/${serialNumber}`),
+    apiClient.get<EducationCourse>(`/v1/compliance/education/courses/${serialNumber}`),
 
   /** 교육과정 이수현황 조회 */
   getCompletionStatus: (params?: {
     educationCourseSerialNumber?: number;
     employeeCode?: string;
     trainingCompletedYn?: string;
-  }) => apiClient.get('/v1/compliance/education/completion', { params }),
+  }) => apiClient.get<EducationCompletion[]>('/v1/compliance/education/completion', { params }),
 
   // ── Monitoring endpoints (/api/v1/compliance/monitoring) ──
 
@@ -79,33 +94,33 @@ export const complianceApi = {
     baseMonth?: string;
     progressStatus?: string;
     employeeCode?: string;
-  }) => apiClient.get('/v1/compliance/monitoring/high-amount-lapse', { params }),
+  }) => apiClient.get<RiskHighAmountLapse[]>('/v1/compliance/monitoring/high-amount-lapse', { params }),
 
   /** 동일계약분산계약 조회 */
   getDuplicateContracts: (params?: {
     baseMonth?: string;
     employeeCode?: string;
-  }) => apiClient.get('/v1/compliance/monitoring/duplicate-contracts', { params }),
+  }) => apiClient.get<RiskDuplicateContract[]>('/v1/compliance/monitoring/duplicate-contracts', { params }),
 
   /** 자기계약 조회 */
   getSelfContracts: (params?: {
     baseMonth?: string;
     employeeCode?: string;
-  }) => apiClient.get('/v1/compliance/monitoring/self-contracts', { params }),
+  }) => apiClient.get<RiskSelfContract[]>('/v1/compliance/monitoring/self-contracts', { params }),
 
   /** 비가동자 조회 */
   getInactiveAgents: (params?: {
     baseMonth?: string;
     progressStatus?: string;
     employeeCode?: string;
-  }) => apiClient.get('/v1/compliance/monitoring/inactive-agents', { params }),
+  }) => apiClient.get<RiskInactiveAgent[]>('/v1/compliance/monitoring/inactive-agents', { params }),
 
   /** 월말월초집중계약 조회 */
   getMonthEndConcentrated: (params?: {
     performanceMonth?: string;
     category?: string;
     employeeCode?: string;
-  }) => apiClient.get('/v1/compliance/monitoring/month-end-concentrated', { params }),
+  }) => apiClient.get<RiskMonthEndConcentrated[]>('/v1/compliance/monitoring/month-end-concentrated', { params }),
 
   // ── Sanction endpoints (/api/v1/compliance/sanctions) ──
 
@@ -115,15 +130,15 @@ export const complianceApi = {
     sanctionCategory?: string;
     startDate?: string;
     endDate?: string;
-  }) => apiClient.get('/v1/compliance/sanctions', { params }),
+  }) => apiClient.get<Sanction[]>('/v1/compliance/sanctions', { params }),
 
   /** 제재 상세 조회 */
   getSanction: (serialNumber: number) =>
-    apiClient.get(`/v1/compliance/sanctions/${serialNumber}`),
+    apiClient.get<Sanction>(`/v1/compliance/sanctions/${serialNumber}`),
 
   /** 제재 등록 */
-  registerSanction: (data: any) =>
-    apiClient.post('/v1/compliance/sanctions', data),
+  registerSanction: (data: Partial<Sanction>) =>
+    apiClient.post<Sanction>('/v1/compliance/sanctions', data),
 
   // ── RMS endpoints (/api/v1/compliance/rms) ──
 
@@ -131,11 +146,11 @@ export const complianceApi = {
   getRmsResults: (params?: {
     accyymm?: string;
     cdBranch?: string;
-  }) => apiClient.get('/v1/compliance/rms/results', { params }),
+  }) => apiClient.get<RmsResult[]>('/v1/compliance/rms/results', { params }),
 
   /** RMS 가중치 조회 */
   getRmsWeights: (params?: {
     accyymm?: string;
     cdBranch?: string;
-  }) => apiClient.get('/v1/compliance/rms/weights', { params }),
+  }) => apiClient.get<RmsResult[]>('/v1/compliance/rms/weights', { params }),
 };

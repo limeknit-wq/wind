@@ -1,4 +1,5 @@
 import apiClient from './client';
+import type { AutoContractMaster, AutoEndorsement, AutoBGGJ } from '../types';
 
 export const autoApi = {
   // ── Contract endpoints (/api/v1/auto/contracts) ──
@@ -12,13 +13,13 @@ export const autoApi = {
     status?: string;
     contractor?: string;
     insured?: string;
-  }) => apiClient.get('/v1/auto/contracts', { params }),
+  }) => apiClient.get<AutoContractMaster[]>('/v1/auto/contracts', { params }),
 
   /** 자동차 계약 상세 조회 */
-  getContract: (id: number) => apiClient.get(`/v1/auto/contracts/${id}`),
+  getContract: (id: number) => apiClient.get<AutoContractMaster>(`/v1/auto/contracts/${id}`),
 
   /** 자동차 계약 등록 */
-  registerContract: (data: any) => apiClient.post('/v1/auto/contracts', data),
+  registerContract: (data: Partial<AutoContractMaster>) => apiClient.post<AutoContractMaster>('/v1/auto/contracts', data),
 
   /** 만기 목록 조회 */
   getExpiryContracts: (params: {
@@ -27,15 +28,15 @@ export const autoApi = {
     insuranceCompanyCode?: string;
     status?: string;
     contractor?: string;
-  }) => apiClient.get('/v1/auto/contracts/expiry', { params }),
+  }) => apiClient.get<AutoContractMaster[]>('/v1/auto/contracts/expiry', { params }),
 
   /** 배서 목록 조회 (계약ID별) */
   getEndorsements: (contractId: number) =>
-    apiClient.get(`/v1/auto/contracts/${contractId}/endorsements`),
+    apiClient.get<AutoEndorsement[]>(`/v1/auto/contracts/${contractId}/endorsements`),
 
   /** 배서 등록 */
-  registerEndorsement: (contractId: number, data: any) =>
-    apiClient.post(`/v1/auto/contracts/${contractId}/endorsements`, data),
+  registerEndorsement: (contractId: number, data: Partial<AutoEndorsement>) =>
+    apiClient.post<AutoEndorsement>(`/v1/auto/contracts/${contractId}/endorsements`, data),
 
   // ── Compare endpoints (/api/v1/auto/compare) ──
 
@@ -44,8 +45,8 @@ export const autoApi = {
     vehicleNumber?: string;
     insuredName?: string;
     collectionEmployeeCode?: string;
-  }) => apiClient.get('/v1/auto/compare', { params }),
+  }) => apiClient.get<AutoBGGJ[]>('/v1/auto/compare', { params }),
 
   /** 비교견적 등록 */
-  registerCompare: (data: any) => apiClient.post('/v1/auto/compare', data),
+  registerCompare: (data: Partial<AutoBGGJ>) => apiClient.post<AutoBGGJ>('/v1/auto/compare', data),
 };
