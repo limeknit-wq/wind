@@ -1,0 +1,72 @@
+package com.appdoggaebi.megaliferootback.contract.domain.entity;
+
+import jakarta.persistence.*;
+import lombok.*;
+
+import java.io.Serializable;
+
+@Entity
+@Table(name = "RAW2_KB생명_유지율")
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@AllArgsConstructor
+@Builder
+@IdClass(Raw2KbLifeMaintenanceRate.Id.class)
+public class Raw2KbLifeMaintenanceRate {
+
+    @jakarta.persistence.Id
+    @Column(name = "업적년월", length = 10)
+    private String performanceMonth;
+
+    @jakarta.persistence.Id
+    @Column(name = "증권번호", length = 50)
+    private String policyNumber;
+
+    @jakarta.persistence.Id
+    @Column(name = "모집설계사코드", length = 50)
+    private String Code;
+
+    @jakarta.persistence.Id
+    @Column(name = "모집설계사명", length = 50)
+    private String Name;
+
+    @jakarta.persistence.Id
+    @Column(name = "계약상태", length = 50)
+    private String contractStatus;
+
+    @jakarta.persistence.Id
+    @Column(name = "모집성적FC")
+    private Long FC;
+
+    @jakarta.persistence.Id
+    @Column(name = "유지성적FC")
+    private Long maintenanceFC;
+
+    @jakarta.persistence.Id
+    @Column(name = "사업단", length = 50)
+    private String businessUnitCode;
+
+    @jakarta.persistence.Id
+    @Column(name = "계약일자", length = 10)
+    private String contractDate;
+
+    @jakarta.persistence.Id
+    @Column(name = "보험료")
+    private Long premium;
+
+    @Data
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class Id implements Serializable {
+        private String performanceMonth;
+        private String policyNumber;
+        private String Code;
+        private String Name;
+        private String contractStatus;
+        private Long FC;
+        private Long maintenanceFC;
+        private String businessUnitCode;
+        private String contractDate;
+        private Long premium;
+    }
+}

@@ -20,3 +20,20 @@ output "rds_endpoint" {
   description = "RDS 엔드포인트"
   value       = aws_db_instance.mysql.endpoint
 }
+
+# Route 53
+output "route53_nameservers" {
+  description = "가비아에 설정할 네임서버 목록"
+  value       = aws_route53_zone.main.name_servers
+}
+
+# CloudFront
+output "cloudfront_distribution_id" {
+  description = "CloudFront 배포 ID (GitHub Actions에서 사용)"
+  value       = aws_cloudfront_distribution.front.id
+}
+
+output "cloudfront_domain_name" {
+  description = "CloudFront 도메인"
+  value       = aws_cloudfront_distribution.front.domain_name
+}

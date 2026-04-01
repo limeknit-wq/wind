@@ -1,0 +1,69 @@
+package com.appdoggaebi.megaliferootback.commission.controller;
+
+import com.appdoggaebi.megaliferootback.commission.domain.response.ResponseCommissionDetailEmployeePage;
+import com.appdoggaebi.megaliferootback.commission.domain.response.ResponsePayPaymentByItemPage;
+import com.appdoggaebi.megaliferootback.commission.domain.response.ResponsePayPaymentByPolicyPage;
+import com.appdoggaebi.megaliferootback.commission.service.CommissionPaymentService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequiredArgsConstructor
+@RequestMapping("/api/v1/commission/payment")
+public class CommissionPaymentController {
+
+    private final CommissionPaymentService commissionPaymentService;
+
+    /**
+     * 지급수수료(설계사별) - 인명별항목 조회
+     * GET /api/v1/commission/payment/by-agent?paymentMonth=202603&employeeCode=...&commissionCode=...
+     */
+    @GetMapping("/by-agent")
+    public ResponsePayPaymentByItemPage getPaymentByAgent(
+            @RequestParam(required = false) String paymentMonth,
+            @RequestParam(required = false) String employeeCode,
+            @RequestParam(required = false) String commissionCode) {
+
+        return commissionPaymentService.searchPaymentByAgentResponse(
+                paymentMonth, employeeCode, commissionCode);
+    }
+
+    /**
+     * 지급수수료(증번별) - 증권번호별항목 조회
+     * GET /api/v1/commission/payment/by-policy?paymentMonth=202603&employeeCode=...&policyNumber=...
+     */
+    @GetMapping("/by-policy")
+    public ResponsePayPaymentByPolicyPage getPaymentByPolicy(
+            @RequestParam(required = false) String paymentMonth,
+            @RequestParam(required = false) String employeeCode,
+            @RequestParam(required = false) String policyNumber,
+            @RequestParam(required = false) String commissionCode) {
+
+        return commissionPaymentService.searchPaymentByPolicyResponse(
+                paymentMonth, employeeCode, policyNumber, commissionCode);
+    }
+
+    /**
+     * 지급상세내역 - 사원별 수수료상세 조회
+     * GET /api/v1/commission/payment/detail?performanceMonth=202603&employeeCode=...
+     */
+    @GetMapping("/detail")
+    public ResponseCommissionDetailEmployeePage getPaymentDetail(
+            @RequestParam String performanceMonth,
+            @RequestParam String employeeCode) {
+
+        return commissionPaymentService.findPaymentDetailResponse(performanceMonth, employeeCode);
+    }
+
+    /**
+     * 수수료건별리스트 - 업적년월 기준 수수료 목록
+     * GET /api/v1/commission/payment/list?performanceMonth=202603&headquartersCode=...
+     */
+    @GetMapping("/list")
+    public ResponseCommissionDetailEmployeePage getCommissionList(
+            @RequestParam String performanceMonth,
+            @RequestParam(required = false) String headquartersCode) {
+
+        return commissionPaymentService.findCommissionListResponse(performanceMonth, headquartersCode);
+    }
+}

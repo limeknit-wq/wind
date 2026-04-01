@@ -1,0 +1,97 @@
+package com.appdoggaebi.megaliferootback.contract.domain.entity;
+
+import jakarta.persistence.*;
+import lombok.*;
+
+import java.io.Serializable;
+
+@Entity
+@Table(name = "RAW2_현대라이프_계약관리")
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@AllArgsConstructor
+@Builder
+@IdClass(Raw2HyundaiLifeContractManagement.Id.class)
+public class Raw2HyundaiLifeContractManagement {
+
+    @jakarta.persistence.Id
+    @Column(name = "업적년월", length = 10)
+    private String performanceMonth;
+
+    @jakarta.persistence.Id
+    @Column(name = "증권번호", length = 50)
+    private String policyNumber;
+
+    @jakarta.persistence.Id
+    @Column(name = "모집설계사", length = 50)
+    private String colUnnamed;
+
+    @jakarta.persistence.Id
+    @Column(name = "수금설계사", length = 50)
+    private String colUnnamed2;
+
+    @jakarta.persistence.Id
+    @Column(name = "계약자명", length = 50)
+    private String contractorName;
+
+    @jakarta.persistence.Id
+    @Column(name = "합계보험료")
+    private Long totalPremium;
+
+    @jakarta.persistence.Id
+    @Column(name = "최초환산성적")
+    private Long Conversion;
+
+    @jakarta.persistence.Id
+    @Column(name = "납입회차")
+    private Long paymentInstallment;
+
+    @jakarta.persistence.Id
+    @Column(name = "상품명", length = 200)
+    private String productName;
+
+    @jakarta.persistence.Id
+    @Column(name = "계약일자", length = 50)
+    private String contractDate;
+
+    @jakarta.persistence.Id
+    @Column(name = "최종납입년월", length = 50)
+    private String colUnnamed3;
+
+    @jakarta.persistence.Id
+    @Column(name = "계약상태", length = 50)
+    private String contractStatus;
+
+    @jakarta.persistence.Id
+    @Column(name = "계약관리커미션")
+    private Long contractManagement;
+
+    @jakarta.persistence.Id
+    @Column(name = "납입주기", length = 10)
+    private String paymentCycle;
+
+    @jakarta.persistence.Id
+    @Column(name = "보종", length = 50)
+    private String insuranceType;
+
+    @Data
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class Id implements Serializable {
+        private String performanceMonth;
+        private String policyNumber;
+        private String colUnnamed;
+        private String colUnnamed2;
+        private String contractorName;
+        private Long totalPremium;
+        private Long Conversion;
+        private Long paymentInstallment;
+        private String productName;
+        private String contractDate;
+        private String colUnnamed3;
+        private String contractStatus;
+        private Long contractManagement;
+        private String paymentCycle;
+        private String insuranceType;
+    }
+}

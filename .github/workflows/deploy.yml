@@ -22,16 +22,19 @@ jobs:
         run: chmod +x gradlew
 
       - name: Build with Gradle
-        run: ./gradlew bootJar -x test
+        run: ./gradlew :app:bootJar -x test
 
       - name: Prepare deploy package
         run: |
           mkdir -p deploy
-          cp build/libs/*.jar deploy/app.jar
+          cp app/build/libs/*.jar deploy/app.jar
           cp appspec.yml deploy/
           cp -r scripts deploy/
           cd deploy && zip -r ../deploy.zip .
 
+      # GitHub Secrets 설정값:
+      #   AWS_ACCESS_KEY_ID: AKIATNSJ4A5K2EFA2L6P
+      #   AWS_SECRET_ACCESS_KEY: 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
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:

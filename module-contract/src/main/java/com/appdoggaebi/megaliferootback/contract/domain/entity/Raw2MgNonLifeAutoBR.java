@@ -1,0 +1,87 @@
+package com.appdoggaebi.megaliferootback.contract.domain.entity;
+
+import jakarta.persistence.*;
+import lombok.*;
+
+import java.io.Serializable;
+
+@Entity
+@Table(name = "RAW2_MG손보_자동차비례")
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@AllArgsConstructor
+@Builder
+@IdClass(Raw2MgNonLifeAutoBR.Id.class)
+public class Raw2MgNonLifeAutoBR {
+
+    @jakarta.persistence.Id
+    @Column(name = "업적년월", length = 10)
+    private String performanceMonth;
+
+    @jakarta.persistence.Id
+    @Column(name = "증권번호", length = 50)
+    private String policyNumber;
+
+    @jakarta.persistence.Id
+    @Column(name = "사용인", length = 50)
+    private String agent;
+
+    @jakarta.persistence.Id
+    @Column(name = "총수당수수료")
+    private Long Commission;
+
+    @jakarta.persistence.Id
+    @Column(name = "보험시기", length = 50)
+    private String insurance;
+
+    @jakarta.persistence.Id
+    @Column(name = "계약자명", length = 50)
+    private String contractorName;
+
+    @jakarta.persistence.Id
+    @Column(name = "차량번호", length = 50)
+    private String vehicleNumber;
+
+    @jakarta.persistence.Id
+    @Column(name = "영수보험료")
+    private Long Premium;
+
+    @jakarta.persistence.Id
+    @Column(name = "임시1", length = 50)
+    private String temp1;
+
+    @jakarta.persistence.Id
+    @Column(name = "임시2", length = 50)
+    private String temp2;
+
+    @jakarta.persistence.Id
+    @Column(name = "임시3", length = 50)
+    private String temp3;
+
+    @jakarta.persistence.Id
+    @Column(name = "임시4", length = 50)
+    private String temp4;
+
+    @jakarta.persistence.Id
+    @Column(name = "임시5", length = 50)
+    private String temp5;
+
+    @Data
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class Id implements Serializable {
+        private String performanceMonth;
+        private String policyNumber;
+        private String agent;
+        private Long Commission;
+        private String insurance;
+        private String contractorName;
+        private String vehicleNumber;
+        private Long Premium;
+        private String temp1;
+        private String temp2;
+        private String temp3;
+        private String temp4;
+        private String temp5;
+    }
+}

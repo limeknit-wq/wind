@@ -1,0 +1,86 @@
+package com.appdoggaebi.megaliferootback.commission.domain.entity;
+
+import jakarta.persistence.*;
+import lombok.*;
+
+import java.io.Serializable;
+import java.time.LocalDateTime;
+
+@Entity
+@Table(name = "Pay_지급수수료_환수_구수당")
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@AllArgsConstructor
+@Builder
+@IdClass(PayPaymentCommissionRefundGSD.Id.class)
+public class PayPaymentCommissionRefundGSD {
+
+    @jakarta.persistence.Id
+    @Column(name = "지급년월", length = 6)
+    private String payment;
+
+    @jakarta.persistence.Id
+    @Column(name = "사원코드", length = 10)
+    private String employeeCode;
+
+    @jakarta.persistence.Id
+    @Column(name = "구코드", length = 10)
+    private String Code;
+
+    @Column(name = "증권번호", length = 50)
+    private String policyNumber;
+
+    @Column(name = "계약년월", length = 10)
+    private String contract;
+
+    @Column(name = "수당구분", length = 100)
+    private String Category;
+
+    @Column(name = "상품명", length = 200)
+    private String productName;
+
+    @Column(name = "계약자", length = 50)
+    private String contractor;
+
+    @Column(name = "납입방법", length = 10)
+    private String paymentMethod;
+
+    @Column(name = "납입회차")
+    private Integer paymentInstallment;
+
+    @Column(name = "계약상태", length = 20)
+    private String contractStatus;
+
+    @Column(name = "SC")
+    private Long sc;
+
+    @Column(name = "환수금액")
+    private Long refundAmount;
+
+    @Column(name = "대체여부", length = 20)
+    private String Yn;
+
+    @Column(name = "비고", length = 100)
+    private String remarks;
+
+    @Column(name = "수정자", length = 20)
+    private String modifier;
+
+    @Column(name = "수정일자")
+    private LocalDateTime modifyDate;
+
+    @Column(name = "등록자", length = 20)
+    private String registrar;
+
+    @Column(name = "등록일자")
+    private LocalDateTime registerDate;
+
+    @Data
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class Id implements Serializable {
+        private String payment;
+        private String employeeCode;
+        private String Code;
+    }
+}

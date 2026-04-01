@@ -1,0 +1,63 @@
+package com.appdoggaebi.megaliferootback.system.domain.entity;
+
+import jakarta.persistence.*;
+import lombok.*;
+
+import java.io.Serializable;
+import java.time.LocalDateTime;
+
+@Entity
+@Table(name = "IS_INCOMEDETAIL")
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@AllArgsConstructor
+@Builder
+@IdClass(IsINCOMEDETAIL.Id.class)
+public class IsINCOMEDETAIL {
+
+    @jakarta.persistence.Id
+    @Column(name = "ACCYYMM", length = 6)
+    private String accyymm;
+
+    @jakarta.persistence.Id
+    @Column(name = "CD_COMPANY", length = 10)
+    private String cdCompany;
+
+    @jakarta.persistence.Id
+    @Column(name = "ISRCORPCD", length = 10)
+    private String isrcorpcd;
+
+    @jakarta.persistence.Id
+    @Column(name = "INITEMGBCD", length = 10)
+    private String initemgbcd;
+
+    @jakarta.persistence.Id
+    @Column(name = "INITEMCD", length = 10)
+    private String initemcd;
+
+    @Column(name = "INCOMEAMT")
+    private Long incomeamt;
+
+    @Column(name = "NO_REGIST", length = 10)
+    private String noRegist;
+
+    @Column(name = "DT_REGIST")
+    private LocalDateTime dtRegist;
+
+    @Column(name = "NO_MODIFY", length = 10)
+    private String noModify;
+
+    @Column(name = "DT_MODIFY")
+    private LocalDateTime dtModify;
+
+    @Data
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class Id implements Serializable {
+        private String accyymm;
+        private String cdCompany;
+        private String isrcorpcd;
+        private String initemgbcd;
+        private String initemcd;
+    }
+}

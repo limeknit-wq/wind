@@ -1,0 +1,6 @@
+spring:
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:beta}
+  jackson:
+    mapper:
+      accept-case-insensitive-enums: true

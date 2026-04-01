@@ -19,3 +19,9 @@ terraform {
 provider "aws" {
   region = var.aws_region
 }
+
+# CloudFront용 ACM 인증서는 us-east-1에 있어야 함
+provider "aws" {
+  alias  = "us_east_1"
+  region = "us-east-1"
+}

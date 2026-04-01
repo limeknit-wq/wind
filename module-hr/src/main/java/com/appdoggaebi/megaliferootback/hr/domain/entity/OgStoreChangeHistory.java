@@ -1,0 +1,125 @@
+package com.appdoggaebi.megaliferootback.hr.domain.entity;
+
+import jakarta.persistence.*;
+import lombok.*;
+
+import java.io.Serializable;
+import java.time.LocalDateTime;
+
+@Entity
+@Table(name = "OG_점포변경이력")
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@AllArgsConstructor
+@Builder
+@IdClass(OgStoreChangeHistory.Id.class)
+public class OgStoreChangeHistory {
+
+    @jakarta.persistence.Id
+    @Column(name = "점포코드", length = 10)
+    private String storeCode;
+
+    @jakarta.persistence.Id
+    @Column(name = "회사코드", length = 10)
+    private String companyCode;
+
+    @jakarta.persistence.Id
+    @Column(name = "채널", length = 10)
+    private String channel;
+
+    @jakarta.persistence.Id
+    @Column(name = "본부", length = 10)
+    private String headquartersCode;
+
+    @jakarta.persistence.Id
+    @Column(name = "사업단", length = 10)
+    private String businessUnitCode;
+
+    @jakarta.persistence.Id
+    @Column(name = "지사", length = 10)
+    private String branchCode;
+
+    @jakarta.persistence.Id
+    @Column(name = "지점", length = 10)
+    private String subBranchCode;
+
+    @jakarta.persistence.Id
+    @Column(name = "팀", length = 10)
+    private String teamCode;
+
+    @jakarta.persistence.Id
+    @Column(name = "점포코드01", length = 10)
+    private String storeCode01;
+
+    @jakarta.persistence.Id
+    @Column(name = "점포코드02", length = 10)
+    private String storeCode02;
+
+    @jakarta.persistence.Id
+    @Column(name = "점포코드03", length = 10)
+    private String storeCode03;
+
+    @jakarta.persistence.Id
+    @Column(name = "점포코드04", length = 10)
+    private String storeCode04;
+
+    @jakarta.persistence.Id
+    @Column(name = "시작년월", length = 6)
+    private String colUnnamed;
+
+    @jakarta.persistence.Id
+    @Column(name = "종료년월", length = 6)
+    private String colUnnamed2;
+
+    @jakarta.persistence.Id
+    @Column(name = "일련번호")
+    private Integer serialNumber;
+
+    @Column(name = "점포구분", length = 10)
+    private String storeType;
+
+    @Column(name = "점포레벨", length = 10)
+    private String store;
+
+    @Column(name = "개편일자", length = 8)
+    private String DateValue;
+
+    @Column(name = "개편구분", length = 20)
+    private String Category;
+
+    @Column(name = "개편사유", length = 200)
+    private String colUnnamed3;
+
+    @Column(name = "등록사원코드", length = 10)
+    private String registerEmployeeCode;
+
+    @Column(name = "등록일자")
+    private LocalDateTime registerDate;
+
+    @Column(name = "수정사원코드", length = 10)
+    private String modifyEmployeeCode;
+
+    @Column(name = "수정일자")
+    private LocalDateTime modifyDate;
+
+    @Data
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class Id implements Serializable {
+        private String storeCode;
+        private String companyCode;
+        private String channel;
+        private String headquartersCode;
+        private String businessUnitCode;
+        private String branchCode;
+        private String subBranchCode;
+        private String teamCode;
+        private String storeCode01;
+        private String storeCode02;
+        private String storeCode03;
+        private String storeCode04;
+        private String colUnnamed;
+        private String colUnnamed2;
+        private Integer serialNumber;
+    }
+}

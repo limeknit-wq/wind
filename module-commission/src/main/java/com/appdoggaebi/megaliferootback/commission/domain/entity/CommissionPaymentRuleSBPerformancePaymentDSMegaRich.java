@@ -1,0 +1,58 @@
+package com.appdoggaebi.megaliferootback.commission.domain.entity;
+
+import jakarta.persistence.*;
+import lombok.*;
+
+import java.io.Serializable;
+import java.time.LocalDateTime;
+
+@Entity
+@Table(name = "수수료지급규정_생보성과_지급대상_메가리치")
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@AllArgsConstructor
+@Builder
+@IdClass(CommissionPaymentRuleSBPerformancePaymentDSMegaRich.Id.class)
+public class CommissionPaymentRuleSBPerformancePaymentDSMegaRich {
+
+    @jakarta.persistence.Id
+    @Column(name = "업적년월", length = 8)
+    private String performanceMonth;
+
+    @jakarta.persistence.Id
+    @Column(name = "사업단코드", length = 15)
+    private String businessUnitCode2;
+
+    @jakarta.persistence.Id
+    @Column(name = "지급대상사원코드", length = 15)
+    private String paymentEmployeeCode;
+
+    @jakarta.persistence.Id
+    @Column(name = "계약대상사원코드", length = 15)
+    private String contractEmployeeCode;
+
+    @Column(name = "비고", length = 500)
+    private String remarks;
+
+    @Column(name = "등록사원코드", length = 15)
+    private String registerEmployeeCode;
+
+    @Column(name = "등록일자")
+    private LocalDateTime registerDate;
+
+    @Column(name = "수정사원코드", length = 15)
+    private String modifyEmployeeCode;
+
+    @Column(name = "수정일자")
+    private LocalDateTime modifyDate;
+
+    @Data
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class Id implements Serializable {
+        private String performanceMonth;
+        private String businessUnitCode2;
+        private String paymentEmployeeCode;
+        private String contractEmployeeCode;
+    }
+}

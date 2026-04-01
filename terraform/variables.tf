@@ -35,7 +35,7 @@ variable "ec2_ami" {
 variable "ec2_instance_type" {
   description = "EC2 인스턴스 타입"
   type        = string
-  default     = "t3.micro"
+  default     = "t3.small"
 }
 
 variable "ec2_key_name" {
@@ -72,4 +72,11 @@ variable "rds_allocated_storage" {
   description = "RDS 할당 스토리지 (GB)"
   type        = number
   default     = 20
+}
+
+# Domain
+variable "domain_name" {
+  description = "도메인 이름"
+  type        = string
+  default     = "megalife.kr"
 }

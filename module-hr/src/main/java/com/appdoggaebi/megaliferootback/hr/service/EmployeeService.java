@@ -1,0 +1,200 @@
+package com.appdoggaebi.megaliferootback.hr.service;
+
+import com.appdoggaebi.megaliferootback.hr.domain.dto.DtoEmployee;
+import com.appdoggaebi.megaliferootback.hr.domain.entity.Employee;
+import com.appdoggaebi.megaliferootback.hr.domain.response.ResponseEmployee;
+import com.appdoggaebi.megaliferootback.hr.domain.response.ResponseEmployeePage;
+import com.appdoggaebi.megaliferootback.hr.repository.EmployeeRepository;
+import jakarta.persistence.criteria.Predicate;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+@Service
+@Slf4j
+@RequiredArgsConstructor
+@Transactional(readOnly = true)
+public class EmployeeService {
+
+    private final EmployeeRepository employeeRepository;
+
+    /**
+     * 사원 목록 조회 (필터 조건 적용)
+     */
+    public List<Employee> findAll(String storeCode, String employeeName, String employeeCode,
+                                  String employmentType, String joinType, String headquartersCode,
+                                  String businessUnitCode, String branchCode, String channel) {
+
+        Specification<Employee> spec = (root, query, cb) -> {
+            List<Predicate> predicates = new ArrayList<>();
+
+            if (storeCode != null && !storeCode.isEmpty()) {
+                predicates.add(cb.equal(root.get("storeCode"), storeCode));
+            }
+            if (employeeName != null && !employeeName.isEmpty()) {
+                predicates.add(cb.like(root.get("employeeName"), "%" + employeeName + "%"));
+            }
+            if (employeeCode != null && !employeeCode.isEmpty()) {
+                predicates.add(cb.equal(root.get("employeeCode"), employeeCode));
+            }
+            if (employmentType != null && !employmentType.isEmpty()) {
+                predicates.add(cb.equal(root.get("employmentType"), employmentType));
+            }
+            if (joinType != null && !joinType.isEmpty()) {
+                predicates.add(cb.equal(root.get("joinType"), joinType));
+            }
+            if (headquartersCode != null && !headquartersCode.isEmpty()) {
+                predicates.add(cb.equal(root.get("headquartersCode"), headquartersCode));
+            }
+            if (businessUnitCode != null && !businessUnitCode.isEmpty()) {
+                predicates.add(cb.equal(root.get("businessUnitCode"), businessUnitCode));
+            }
+            if (branchCode != null && !branchCode.isEmpty()) {
+                predicates.add(cb.equal(root.get("branchCode"), branchCode));
+            }
+            if (channel != null && !channel.isEmpty()) {
+                predicates.add(cb.equal(root.get("channel"), channel));
+            }
+
+            return cb.and(predicates.toArray(new Predicate[0]));
+        };
+
+        return employeeRepository.findAll(spec);
+    }
+
+    /**
+     * 사원코드로 사원 상세 조회
+     */
+    public Optional<Employee> findByEmployeeCode(String employeeCode) {
+        return employeeRepository.findById(employeeCode);
+    }
+
+    /**
+     * 사원명으로 검색
+     */
+    public List<Employee> searchByName(String employeeName) {
+        return employeeRepository.findByEmployeeNameContaining(employeeName);
+    }
+
+    /**
+     * 사원현황 조회 (조직별 + 재직구분)
+     */
+    public List<Employee> findEmployeeStatus(String storeCode, String headquartersCode,
+                                              String businessUnitCode, String branchCode,
+                                              String employmentType, String resignedYn) {
+
+        Specification<Employee> spec = (root, query, cb) -> {
+            List<Predicate> predicates = new ArrayList<>();
+
+            if (storeCode != null && !storeCode.isEmpty()) {
+                predicates.add(cb.equal(root.get("storeCode"), storeCode));
+            }
+            if (headquartersCode != null && !headquartersCode.isEmpty()) {
+                predicates.add(cb.equal(root.get("headquartersCode"), headquartersCode));
+            }
+            if (businessUnitCode != null && !businessUnitCode.isEmpty()) {
+                predicates.add(cb.equal(root.get("businessUnitCode"), businessUnitCode));
+            }
+            if (branchCode != null && !branchCode.isEmpty()) {
+                predicates.add(cb.equal(root.get("branchCode"), branchCode));
+            }
+            if (employmentType != null && !employmentType.isEmpty()) {
+                predicates.add(cb.equal(root.get("employmentType"), employmentType));
+            }
+            if (resignedYn != null && !resignedYn.isEmpty()) {
+                predicates.add(cb.equal(root.get("resignedYn"), resignedYn));
+            }
+
+            return cb.and(predicates.toArray(new Predicate[0]));
+        };
+
+        return employeeRepository.findAll(spec);
+    }
+
+    /**
+     * 전체 사원 목록 조회
+     */
+    public List<Employee> findAll() {
+        return employeeRepository.findAll();
+    }
+
+    /**
+     * 사원 목록 조회 (Response)
+     */
+    public ResponseEmployeePage findAllResponse(String storeCode, String employeeName, String employeeCode,
+                                                 String employmentType, String joinType, String headquartersCode,
+                                                 String businessUnitCode, String branchCode, String channel) {
+        ResponseEmployeePage response = new ResponseEmployeePage();
+        try {
+            List<DtoEmployee> dtos = findAll(storeCode, employeeName, employeeCode, employmentType,
+                    joinType, headquartersCode, businessUnitCode, branchCode, channel)
+                    .stream().map(DtoEmployee::new).toList();
+            response.setResult(true);
+            response.setMessage("조회 성공");
+            response.setContent(dtos);
+            response.setTotalElements(dtos.size());
+            response.setTotalPages(1);
+            response.setSize(dtos.size());
+            response.setCurrentPage(0);
+        } catch (Exception e) {
+            log.error("사원 목록 조회 실패", e);
+            response.setResult(false);
+            response.setMessage(e.getMessage());
+        }
+        return response;
+    }
+
+    /**
+     * 사원 상세 조회 (Response)
+     */
+    public ResponseEmployee findByEmployeeCodeResponse(String employeeCode) {
+        ResponseEmployee response = new ResponseEmployee();
+        try {
+            Employee entity = findByEmployeeCode(employeeCode).orElse(null);
+            if (entity != null) {
+                response.setResult(true);
+                response.setMessage("조회 성공");
+                response.setContent(new DtoEmployee(entity));
+            } else {
+                response.setResult(false);
+                response.setMessage("사원을 찾을 수 없습니다.");
+            }
+        } catch (Exception e) {
+            log.error("사원 상세 조회 실패", e);
+            response.setResult(false);
+            response.setMessage(e.getMessage());
+        }
+        return response;
+    }
+
+    /**
+     * 사원현황 조회 (Response)
+     */
+    public ResponseEmployeePage findEmployeeStatusResponse(String storeCode, String headquartersCode,
+                                                            String businessUnitCode, String branchCode,
+                                                            String employmentType, String resignedYn) {
+        ResponseEmployeePage response = new ResponseEmployeePage();
+        try {
+            List<DtoEmployee> dtos = findEmployeeStatus(storeCode, headquartersCode, businessUnitCode, branchCode, employmentType, resignedYn)
+                    .stream().map(DtoEmployee::new).toList();
+            response.setResult(true);
+            response.setMessage("조회 성공");
+            response.setContent(dtos);
+            response.setTotalElements(dtos.size());
+            response.setTotalPages(1);
+            response.setSize(dtos.size());
+            response.setCurrentPage(0);
+        } catch (Exception e) {
+            log.error("사원현황 조회 실패", e);
+            response.setResult(false);
+            response.setMessage(e.getMessage());
+        }
+        return response;
+    }
+}

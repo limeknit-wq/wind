@@ -1,0 +1,45 @@
+package com.appdoggaebi.megaliferootback.commission.controller;
+
+import com.appdoggaebi.megaliferootback.commission.domain.response.ResponseCommissionSummaryEmployeePage;
+import com.appdoggaebi.megaliferootback.commission.service.CommissionSummaryService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequiredArgsConstructor
+@RequestMapping("/api/v1/commission/summary")
+public class CommissionSummaryController {
+
+    private final CommissionSummaryService commissionSummaryService;
+
+    /**
+     * 설계사별현황 - 수수료집계 조회 (업적년월 + 조직 필터)
+     * GET /api/v1/commission/summary?performanceMonth=202603&headquartersCode=...&employeeCode=...
+     */
+    @GetMapping
+    public ResponseCommissionSummaryEmployeePage getCommissionSummary(
+            @RequestParam String performanceMonth,
+            @RequestParam(required = false) String headquartersCode,
+            @RequestParam(required = false) String branchCode,
+            @RequestParam(required = false) String subBranchCode,
+            @RequestParam(required = false) String centerCode,
+            @RequestParam(required = false) String teamCode,
+            @RequestParam(required = false) String employeeCode) {
+
+        return commissionSummaryService.findByPerformanceMonthResponse(
+                performanceMonth, headquartersCode, branchCode, subBranchCode, centerCode, teamCode, employeeCode);
+    }
+
+    /**
+     * 수수료내역조회(본인) - 사원코드 기준 개인 수수료 이력 조회
+     * GET /api/v1/commission/summary/personal?employeeCode=...&startMonth=...&endMonth=...
+     */
+    @GetMapping("/personal")
+    public ResponseCommissionSummaryEmployeePage getPersonalCommissionHistory(
+            @RequestParam String employeeCode,
+            @RequestParam(required = false) String startMonth,
+            @RequestParam(required = false) String endMonth) {
+
+        return commissionSummaryService.findPersonalHistoryResponse(employeeCode, startMonth, endMonth);
+    }
+}

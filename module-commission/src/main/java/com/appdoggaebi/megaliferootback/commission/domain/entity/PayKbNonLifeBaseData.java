@@ -1,0 +1,35 @@
+package com.appdoggaebi.megaliferootback.commission.domain.entity;
+
+import jakarta.persistence.*;
+import lombok.*;
+
+import java.io.Serializable;
+
+@Entity
+@Table(name = "Pay_KB손보_기초자료")
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@AllArgsConstructor
+@Builder
+@IdClass(PayKbNonLifeBaseData.Id.class)
+public class PayKbNonLifeBaseData {
+
+    @jakarta.persistence.Id
+    @Column(name = "업적년월", length = 10)
+    private String performanceMonth;
+
+    @jakarta.persistence.Id
+    @Column(name = "구분", length = 20)
+    private String category;
+
+    @Column(name = "일반성과금액")
+    private Long PerformanceAmount;
+
+    @Data
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class Id implements Serializable {
+        private String performanceMonth;
+        private String category;
+    }
+}

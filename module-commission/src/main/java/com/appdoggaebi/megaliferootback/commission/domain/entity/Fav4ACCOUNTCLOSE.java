@@ -1,0 +1,68 @@
+package com.appdoggaebi.megaliferootback.commission.domain.entity;
+
+import jakarta.persistence.*;
+import lombok.*;
+
+import java.io.Serializable;
+import java.time.LocalDateTime;
+
+@Entity
+@Table(name = "FAV4_ACCOUNT_CLOSE")
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@AllArgsConstructor
+@Builder
+@IdClass(Fav4ACCOUNTCLOSE.Id.class)
+public class Fav4ACCOUNTCLOSE {
+
+    @jakarta.persistence.Id
+    @Column(name = "ACCYYMM", length = 6)
+    private String accyymm;
+
+    @jakarta.persistence.Id
+    @Column(name = "CD_BRANCH", length = 10)
+    private String cdBranch;
+
+    @jakarta.persistence.Id
+    @Column(name = "YN_DISPLAY", length = 1)
+    private String ynDisplay;
+
+    @jakarta.persistence.Id
+    @Column(name = "YN_ROWDATA", length = 1)
+    private String ynRowdata;
+
+    @jakarta.persistence.Id
+    @Column(name = "YN_CLOSE", length = 1)
+    private String ynClose;
+
+    @jakarta.persistence.Id
+    @Column(name = "NO_REGIST", length = 10)
+    private String noRegist;
+
+    @jakarta.persistence.Id
+    @Column(name = "DT_REGIST")
+    private LocalDateTime dtRegist;
+
+    @jakarta.persistence.Id
+    @Column(name = "NO_MODIFY", length = 10)
+    private String noModify;
+
+    @jakarta.persistence.Id
+    @Column(name = "DT_MODIFY")
+    private LocalDateTime dtModify;
+
+    @Data
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class Id implements Serializable {
+        private String accyymm;
+        private String cdBranch;
+        private String ynDisplay;
+        private String ynRowdata;
+        private String ynClose;
+        private String noRegist;
+        private LocalDateTime dtRegist;
+        private String noModify;
+        private LocalDateTime dtModify;
+    }
+}

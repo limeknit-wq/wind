@@ -1,0 +1,99 @@
+package com.appdoggaebi.megaliferootback.contract.domain.entity;
+
+import jakarta.persistence.*;
+import lombok.*;
+
+import java.io.Serializable;
+import java.time.LocalDateTime;
+
+@Entity
+@Table(name = "계약_자동차수수료_흥국화재")
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@AllArgsConstructor
+@Builder
+@IdClass(ContractAutoCommissionHeungkukFire.Id.class)
+public class ContractAutoCommissionHeungkukFire {
+
+    @jakarta.persistence.Id
+    @Column(name = "업적년월", length = 6)
+    private String performanceMonth;
+
+    @jakarta.persistence.Id
+    @Column(name = "보험사코드", length = 10)
+    private String insuranceCompanyCode;
+
+    @jakarta.persistence.Id
+    @Column(name = "증권번호", length = 50)
+    private String policyNumber;
+
+    @jakarta.persistence.Id
+    @Column(name = "영수일자", length = 8)
+    private String DateValue;
+
+    @jakarta.persistence.Id
+    @Column(name = "일련번호")
+    private Long serialNumber;
+
+    @Column(name = "상품코드", length = 20)
+    private String productCode;
+
+    @Column(name = "상품명", length = 100)
+    private String productName;
+
+    @Column(name = "회차")
+    private Integer installment;
+
+    @Column(name = "계약상태", length = 10)
+    private String contractStatus;
+
+    @Column(name = "납방", length = 20)
+    private String colUnnamed;
+
+    @Column(name = "계약자명", length = 80)
+    private String contractorName;
+
+    @Column(name = "보험료")
+    private Long premium;
+
+    @Column(name = "모집수수료")
+    private Long Commission;
+
+    @Column(name = "성과수수료")
+    private Long performanceCommission;
+
+    @Column(name = "차량번호", length = 30)
+    private String vehicleNumber;
+
+    @Column(name = "성과여부", length = 20)
+    private String performanceYn;
+
+    @Column(name = "사용인코드", length = 20)
+    private String agentCode;
+
+    @Column(name = "만기일자", length = 50)
+    private String maturityDate;
+
+    @Column(name = "등록사원코드", length = 10)
+    private String registerEmployeeCode;
+
+    @Column(name = "등록일자")
+    private LocalDateTime registerDate;
+
+    @Column(name = "수정사원코드", length = 10)
+    private String modifyEmployeeCode;
+
+    @Column(name = "수정일자")
+    private LocalDateTime modifyDate;
+
+    @Data
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class Id implements Serializable {
+        private String performanceMonth;
+        private String insuranceCompanyCode;
+        private String policyNumber;
+        private String DateValue;
+        private Long serialNumber;
+    }
+}
