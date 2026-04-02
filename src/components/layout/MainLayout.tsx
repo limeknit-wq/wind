@@ -1,10 +1,11 @@
-import { useState, useCallback, useMemo } from 'react';
+import { useState, useCallback, useMemo, useEffect } from 'react';
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
 import Header from './Header';
 import Sidebar from './Sidebar';
 import TabBar from './TabBar';
 import Breadcrumb from './Breadcrumb';
 import { topMenuItems, sideMenuData } from '../../store/menuData';
+import { orgStore } from '../../store/orgStore';
 import type { TabItem } from '../../types';
 
 /** Build a breadcrumb path array for a given route path, e.g.
@@ -60,6 +61,11 @@ export default function MainLayout() {
   const [activeTabId, setActiveTabId] = useState<string>('home');
 
   const activePath = location.pathname;
+
+  // 앱 로드 시 조직 데이터 가져오기
+  useEffect(() => {
+    orgStore.fetch();
+  }, []);
 
   // --- Top menu click ---
   const handleTopMenuClick = useCallback((menuId: string) => {
