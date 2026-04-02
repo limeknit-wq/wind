@@ -10,7 +10,6 @@ import com.appdoggaebi.megaliferootback.contract.domain.entity.ContractMaster;
 import com.appdoggaebi.megaliferootback.contract.domain.entity.ContractStatusHistory;
 import com.appdoggaebi.megaliferootback.hr.domain.entity.Employee;
 import com.appdoggaebi.megaliferootback.hr.domain.entity.EmployeeUserInfo;
-import com.appdoggaebi.megaliferootback.hr.domain.entity.OgDeptMst;
 import com.appdoggaebi.megaliferootback.hr.domain.entity.StoreMaster;
 import com.appdoggaebi.megaliferootback.system.domain.entity.SyAUTHGROUPPGM;
 import com.appdoggaebi.megaliferootback.system.domain.entity.SyMenuMst;
@@ -35,8 +34,7 @@ import java.time.LocalDateTime;
  * Phase 1: 기초 데이터 (시스템관리 + 인사조직 + 로그인)
  *   Step 1. 공용코드 (CommonCode)           → 의존 없음
  *   Step 2. 상품코드 (ProductCode)           → 의존 없음
- *   Step 3. 조직마스터 (OG_DEPT_MST)         → 상위 조직 먼저
- *   Step 4. 점포마스터 (점포마스터)            → 상위 점포 먼저
+ *   Step 3. 점포마스터 (점포마스터)            → 상위 점포 먼저
  *   Step 5. 사원 (사원마스터$$)               → 조직/점포 필요
  *   Step 6. 사원_사용인코드                    → 사원 필요
  *   Step 7. 메뉴마스터 (SY_MENU_MST)         → 상위 메뉴 먼저
@@ -155,17 +153,8 @@ class AllPhaseDataInsertTest {
     @Order(2)
     @Transactional
     @Commit
-    @DisplayName("Phase1 Step3~4: 조직 + 점포")
+    @DisplayName("Phase1 Step3: 점포")
     void step2_OrgAndStore() {
-        // === 조직 (회사>채널>본부>사업단>지사>지점>팀) ===
-        org("0000000001", "메가라이프", "00", "0", 0, "01", null, null, "0000000001", null, null, null, null, null, null);
-        org("0000000010", "GA채널", "01", "1", 1, "01", "0000000010", null, "0000000001", "0000000010", null, null, null, null, null);
-        org("1000000000", "제1본부", "02", "2", 2, "01", "0000000010", "1000000000", "0000000001", "0000000010", "1000000000", null, null, null, null);
-        org("1100000000", "강남사업단", "03", "3", 3, "01", "0000000010", "1000000000", "0000000001", "0000000010", "1000000000", "1100000000", null, null, null);
-        org("1110000000", "강남1지사", "04", "4", 4, "01", "0000000010", "1000000000", "0000000001", "0000000010", "1000000000", "1100000000", "1110000000", null, null);
-        org("1111000000", "역삼지점", "05", "5", 5, "01", "0000000010", "1000000000", "0000000001", "0000000010", "1000000000", "1100000000", "1110000000", "1111000000", null);
-        org("1111100000", "역삼1팀", "06", "6", 6, "01", "0000000010", "1000000000", "0000000001", "0000000010", "1000000000", "1100000000", "1110000000", "1111000000", "1111100000");
-
         // === 점포 (본부~팀) ===
         em.persist(StoreMaster.builder().storeCode("S100000000").storeName("제1본부").storeClassification("02")
                 .useYn("Y").companyCode("01").channel("01").headquartersCode("S100000000")
@@ -195,7 +184,7 @@ class AllPhaseDataInsertTest {
                 .openDate("20200101").registerEmployeeCode("SYSTEM").registerDate(NOW).build());
 
         em.flush();
-        System.out.println("[Phase1 Step3~4 완료] 조직 7건 + 점포 5건");
+        System.out.println("[Phase1 Step3 완료] 점포 5건");
     }
 
     @Test
@@ -514,15 +503,6 @@ class AllPhaseDataInsertTest {
         em.persist(CommonCode.builder().representativeCode(rep).detailCode(det)
                 .representativeName(repName).detailName(detName).category1(cat1)
                 .gaUsageType("Y").registrar("SYSTEM").systemDate(NOW).build());
-    }
-
-    private void org(String cd, String nm, String gbn, String level, int treeLvl, String company,
-                     String division, String region, String d0, String d1, String d2, String d3, String d4, String d5, String d6) {
-        em.persist(OgDeptMst.builder().cdDept(cd).nmDept(nm).gbnDept(gbn).noLevel(level).noTreelvl(treeLvl)
-                .cdCompany(company).cdDivision(division).cdRegion(region).dtFrom("20200101")
-                .ynUse("Y").ynView("Y")
-                .cdDept00(d0).cdDept01(d1).cdDept02(d2).cdDept03(d3).cdDept04(d4).cdDept05(d5).cdDept06(d6)
-                .noRegist("SYSTEM").dtRegist(NOW).build());
     }
 
     private void emp(String code, String name, String gender, String birth, String joinDate,
