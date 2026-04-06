@@ -69,7 +69,7 @@ export const orgStore = {
     if (loaded) return;
     try {
       const res = await hrApi.getOrganizations();
-      const data = res.data;
+      const data: any = res.data;
       orgList = Array.isArray(data) ? data : (data?.content ?? []);
       orgTree = buildTree(orgList);
       loaded = true;
