@@ -260,6 +260,9 @@ import HqWorkGeneral from './pages/9_hq-work/0_main/0_General';
 import PopupMgmt from './pages/9_hq-work/1_system/0_PopupMgmt';
 import TestMenu from './pages/9_hq-work/1_system/1_TestMenu';
 
+// ── 10. 약관조회 ──
+import InsuranceQAPage from './pages/10_rag/2_insurance-qa-page/0_InsuranceQAPage';
+
 function HomePage() {
   return (
     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', color: '#999' }}>
@@ -535,6 +538,9 @@ export default function App() {
           <Route path="/hq-work/main/general" element={<HqWorkGeneral />} />
           <Route path="/hq-work/system/popup-mgmt" element={<PopupMgmt />} />
           <Route path="/hq-work/system/test-menu" element={<TestMenu />} />
+
+          {/* ── 10. 약관조회 ── */}
+          <Route path="/rag/insurance-qa/chat" element={<InsuranceQAPage />} />
 
           {/* 미구현 메뉴 fallback */}
           <Route path="*" element={<Navigate to="/" replace />} />

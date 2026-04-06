@@ -16,6 +16,7 @@ export const topMenuItems = [
   { id: 'compliance', label: '준법감시' },
   { id: 'auto', label: '자동차' },
   { id: 'hq-work', label: '본사업무' },
+  { id: 'rag', label: '약관조회' },
 ];
 
 export const sideMenuData: Record<string, MenuItem[]> = {
@@ -546,6 +547,16 @@ export const sideMenuData: Record<string, MenuItem[]> = {
       children: [
         { id: 'popup-mgmt', label: '팝업관리', path: '/hq-work/system/popup-mgmt' },
         { id: 'test-menu', label: '테스트메뉴', path: '/hq-work/system/test-menu' },
+      ],
+    },
+  ],
+
+  rag: [
+    {
+      id: 'insurance-qa',
+      label: '약관조회',
+      children: [
+        { id: 'insurance-qa-chat', label: '약관 Q&A', path: '/rag/insurance-qa/chat' },
       ],
     },
   ],
