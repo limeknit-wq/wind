@@ -6,7 +6,7 @@ export interface MenuItem {
 }
 
 export const topMenuItems = [
-  { id: 'my-mega', label: 'My메가' },
+  { id: 'my-root', label: 'My루트' },
   { id: 'community', label: '커뮤니티' },
   { id: 'hr', label: '인사조직' },
   { id: 'contract', label: '계약관리' },
@@ -20,26 +20,26 @@ export const topMenuItems = [
 ];
 
 export const sideMenuData: Record<string, MenuItem[]> = {
-  'my-mega': [
+  'my-root': [
     {
       id: 'my-page',
       label: '마이페이지',
       children: [
-        { id: 'my-info', label: '내정보', path: '/my-mega/my-page/my-info' },
-        { id: 'schedule', label: '일정관리', path: '/my-mega/my-page/schedule' },
-        { id: 'attendance', label: '출근관리', path: '/my-mega/my-page/attendance' },
-        { id: 'commission-personal', label: '수수료내역조회(본인)', path: '/my-mega/my-page/commission-personal' },
-        { id: 'commission-unit', label: '수수료내역조회(사업단)', path: '/my-mega/my-page/commission-unit' },
-        { id: 'certificate', label: '증명서신청발급', path: '/my-mega/my-page/certificate' },
-        { id: 'fc-income', label: 'FC소득신고출력', path: '/my-mega/my-page/fc-income' },
+        { id: 'my-info', label: '내정보', path: '/my-root/my-page/my-info' },
+        { id: 'schedule', label: '일정관리', path: '/my-root/my-page/schedule' },
+        { id: 'attendance', label: '출근관리', path: '/my-root/my-page/attendance' },
+        { id: 'commission-personal', label: '수수료내역조회(본인)', path: '/my-root/my-page/commission-personal' },
+        { id: 'commission-unit', label: '수수료내역조회(사업단)', path: '/my-root/my-page/commission-unit' },
+        { id: 'certificate', label: '증명서신청발급', path: '/my-root/my-page/certificate' },
+        { id: 'fc-income', label: 'FC소득신고출력', path: '/my-root/my-page/fc-income' },
       ],
     },
     {
       id: 'office-staff',
       label: '내근사원',
       children: [
-        { id: 'leave-request', label: '휴가신청', path: '/my-mega/office-staff/leave-request' },
-        { id: 'salary', label: '급여조회', path: '/my-mega/office-staff/salary' },
+        { id: 'leave-request', label: '휴가신청', path: '/my-root/office-staff/leave-request' },
+        { id: 'salary', label: '급여조회', path: '/my-root/office-staff/salary' },
       ],
     },
   ],
@@ -104,21 +104,21 @@ export const sideMenuData: Record<string, MenuItem[]> = {
       label: '사업단게시판',
       children: [
         { id: 'meta-rich', label: '메타리치', path: '/community/bu-board/meta-rich' },
-        { id: 'mega-value', label: '메가밸류', path: '/community/bu-board/mega-value' },
-        { id: 'mega-finance', label: '메가금융서비스', path: '/community/bu-board/mega-finance' },
-        { id: 'mega-inshu', label: '메가인슈', path: '/community/bu-board/mega-inshu' },
+        { id: 'root-value', label: '루트밸류', path: '/community/bu-board/root-value' },
+        { id: 'root-finance', label: '루트금융서비스', path: '/community/bu-board/root-finance' },
+        { id: 'root-inshu', label: '루트인슈', path: '/community/bu-board/root-inshu' },
         { id: 'mirae-life', label: '미래라이프', path: '/community/bu-board/mirae-life' },
-        { id: 'mega-life', label: '메가라이프', path: '/community/bu-board/mega-life' },
-        { id: 'mega-direct', label: '메가다이렉트', path: '/community/bu-board/mega-direct' },
-        { id: 'mega-wealth', label: '메가웰스', path: '/community/bu-board/mega-wealth' },
+        { id: 'root-life', label: '루트라이프', path: '/community/bu-board/root-life' },
+        { id: 'root-direct', label: '루트다이렉트', path: '/community/bu-board/root-direct' },
+        { id: 'root-wealth', label: '루트웰스', path: '/community/bu-board/root-wealth' },
         { id: 'woorinara', label: '우리나라', path: '/community/bu-board/woorinara' },
         { id: 'inshu-asset', label: '인슈에셋', path: '/community/bu-board/inshu-asset' },
         { id: 'finance-plaza', label: '금융프라자', path: '/community/bu-board/finance-plaza' },
         { id: 'green-asset', label: '푸른에셋', path: '/community/bu-board/green-asset' },
-        { id: 'mega-solomon', label: '메가솔로몬', path: '/community/bu-board/mega-solomon' },
-        { id: 'mega-gwangju', label: '메가광주', path: '/community/bu-board/mega-gwangju' },
-        { id: 'mega-f', label: '메가에프', path: '/community/bu-board/mega-f' },
-        { id: 'mega-nsi', label: '메가엔에스아이', path: '/community/bu-board/mega-nsi' },
+        { id: 'root-solomon', label: '루트솔로몬', path: '/community/bu-board/root-solomon' },
+        { id: 'root-gwangju', label: '루트광주', path: '/community/bu-board/root-gwangju' },
+        { id: 'root-f', label: '루트에프', path: '/community/bu-board/root-f' },
+        { id: 'root-nsi', label: '루트엔에스아이', path: '/community/bu-board/root-nsi' },
       ],
     },
     {
@@ -457,7 +457,7 @@ export const sideMenuData: Record<string, MenuItem[]> = {
       id: 'sanction',
       label: '제재현황',
       children: [
-        { id: 'mega-sanction', label: '메가 제재등록관리', path: '/compliance/sanction/mega' },
+        { id: 'root-sanction', label: '루트 제재등록관리', path: '/compliance/sanction/root' },
         { id: 'institution-sanction', label: '기관제재등록관리', path: '/compliance/sanction/institution' },
       ],
     },
@@ -556,7 +556,8 @@ export const sideMenuData: Record<string, MenuItem[]> = {
       id: 'insurance-qa',
       label: '약관조회',
       children: [
-        { id: 'insurance-qa-chat', label: '약관 Q&A', path: '/rag/insurance-qa/chat' },
+        { id: 'insurance-qa-chat', label: '약관 Q&A (BM25)', path: '/rag/insurance-qa/chat' },
+        { id: 'insurance-qa-wildcard', label: '약관 Q&A (Wildcard)', path: '/rag/insurance-qa/wildcard' },
       ],
     },
   ],

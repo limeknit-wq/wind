@@ -57,7 +57,7 @@ export default function DataTable({
               {col.subLabel && (
                 <>
                   <br />
-                  <span style={{ fontWeight: 400, fontSize: '10.5px', color: '#666' }}>
+                  <span style={{ fontWeight: 400, fontSize: '10.5px', color: 'var(--text-secondary)' }}>
                     {col.subLabel}
                   </span>
                 </>
@@ -80,7 +80,7 @@ export default function DataTable({
                   {col.subLabel && (
                     <>
                       <br />
-                      <span style={{ fontWeight: 400, fontSize: '10.5px', color: '#666' }}>
+                      <span style={{ fontWeight: 400, fontSize: '10.5px', color: 'var(--text-secondary)' }}>
                         {col.subLabel}
                       </span>
                     </>
@@ -94,7 +94,7 @@ export default function DataTable({
                 {col.subLabel && (
                   <>
                     <br />
-                    <span style={{ fontWeight: 400, fontSize: '10.5px', color: '#666' }}>
+                    <span style={{ fontWeight: 400, fontSize: '10.5px', color: 'var(--text-secondary)' }}>
                       {col.subLabel}
                     </span>
                   </>

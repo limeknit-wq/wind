@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="_레이어_1" data-name="레이어_1" xmlns="http://www.w3.org/2000/svg" version="1.1" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1024 1024">
+  <!-- Generator: Adobe Illustrator 30.3.0, SVG Export Plug-In . SVG Version: 2.1.3 Build 182)  -->
+  <defs>
+    <style>
+      .st0 {
+        fill: url(#_무제_그라디언트_2);
+      }
+
+      .st1 {
+        fill: #093d88;
+      }
+
+      .st2 {
+        fill: url(#_무제_그라디언트_3);
+      }
+    </style>
+    <linearGradient id="_무제_그라디언트_3" data-name="무제 그라디언트 3" x1="528" y1="653.2" x2="853" y2="653.2" gradientTransform="translate(0 1026) scale(1 -1)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#00b7ff"/>
+      <stop offset="1" stop-color="#0061aa"/>
+    </linearGradient>
+    <linearGradient id="_무제_그라디언트_2" data-name="무제 그라디언트 2" x1="327.21" y1="338.21" x2="526.7" y2="338.21" gradientTransform="translate(0 1026) scale(1 -1)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0058c1"/>
+      <stop offset="1" stop-color="#003082"/>
+      <stop offset="1" stop-color="#002e7f"/>
+    </linearGradient>
+  </defs>
+  <path class="st1" d="M530.99,397.63l-203.73,120.74v231.26l-143.36-82.46c-7.94-4.55-12.85-13.03-12.85-22.18v-241.25c0-9.91,5.13-19.1,13.52-24.32l346.42-215.2v233.4h0Z"/>
+  <polygon class="st2" points="853 581.41 528 397.63 528 164.18 852.91 362.2 853 581.41"/>
+  <polygon class="st0" points="526.7 859.21 327.21 749.81 327.21 516.36 526.61 640 526.7 859.21"/>
+</svg>

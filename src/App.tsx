@@ -1,18 +1,21 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { ThemeProvider } from './contexts/ThemeContext';
+import { AuthProvider, useAuth } from './contexts/AuthContext';
 import MainLayout from './components/layout/MainLayout';
+import LoginPage from './pages/LoginPage';
 
-// ── 0. My메가 > 마이페이지 ──
-import MyInfo from './pages/0_my-mega/0_my-page/0_MyInfo';
-import Schedule from './pages/0_my-mega/0_my-page/1_Schedule';
-import Attendance from './pages/0_my-mega/0_my-page/2_Attendance';
-import CommissionPersonal from './pages/0_my-mega/0_my-page/3_CommissionPersonal';
-import CommissionUnit from './pages/0_my-mega/0_my-page/4_CommissionUnit';
-import Certificate from './pages/0_my-mega/0_my-page/5_Certificate';
-import FcIncome from './pages/0_my-mega/0_my-page/6_FcIncome';
+// ── 0. My루트 > 마이페이지 ──
+import MyInfo from './pages/0_my-root/0_my-page/0_MyInfo';
+import Schedule from './pages/0_my-root/0_my-page/1_Schedule';
+import Attendance from './pages/0_my-root/0_my-page/2_Attendance';
+import CommissionPersonal from './pages/0_my-root/0_my-page/3_CommissionPersonal';
+import CommissionUnit from './pages/0_my-root/0_my-page/4_CommissionUnit';
+import Certificate from './pages/0_my-root/0_my-page/5_Certificate';
+import FcIncome from './pages/0_my-root/0_my-page/6_FcIncome';
 
-// My메가 > 내근사원
-import LeaveRequest from './pages/0_my-mega/1_office-staff/0_LeaveRequest';
-import Salary from './pages/0_my-mega/1_office-staff/1_Salary';
+// My루트 > 내근사원
+import LeaveRequest from './pages/0_my-root/1_office-staff/0_LeaveRequest';
+import Salary from './pages/0_my-root/1_office-staff/1_Salary';
 
 // ── 1. 커뮤니티 ──
 // 사업단장
@@ -46,21 +49,21 @@ import WorkContactForms from './pages/1_community/4_work-contact/2_Forms';
 import OfficeShare from './pages/1_community/4_work-contact/3_OfficeShare';
 // 사업단게시판
 import MetaRich from './pages/1_community/5_bu-board/0_MetaRich';
-import MegaValue from './pages/1_community/5_bu-board/1_MegaValue';
-import MegaFinance from './pages/1_community/5_bu-board/2_MegaFinance';
-import MegaInshu from './pages/1_community/5_bu-board/3_MegaInshu';
+import RootValue from './pages/1_community/5_bu-board/1_RootValue';
+import RootFinance from './pages/1_community/5_bu-board/2_RootFinance';
+import RootInshu from './pages/1_community/5_bu-board/3_RootInshu';
 import MiraeLife from './pages/1_community/5_bu-board/4_MiraeLife';
-import MegaLife from './pages/1_community/5_bu-board/5_MegaLife';
-import MegaDirect from './pages/1_community/5_bu-board/6_MegaDirect';
-import MegaWealth from './pages/1_community/5_bu-board/7_MegaWealth';
+import RootLife from './pages/1_community/5_bu-board/5_RootLife';
+import RootDirect from './pages/1_community/5_bu-board/6_RootDirect';
+import RootWealth from './pages/1_community/5_bu-board/7_RootWealth';
 import Woorinara from './pages/1_community/5_bu-board/8_Woorinara';
 import InshuAsset from './pages/1_community/5_bu-board/9_InshuAsset';
 import FinancePlaza from './pages/1_community/5_bu-board/10_FinancePlaza';
 import GreenAsset from './pages/1_community/5_bu-board/11_GreenAsset';
-import MegaSolomon from './pages/1_community/5_bu-board/12_MegaSolomon';
-import MegaGwangju from './pages/1_community/5_bu-board/13_MegaGwangju';
-import MegaF from './pages/1_community/5_bu-board/14_MegaF';
-import MegaNsi from './pages/1_community/5_bu-board/15_MegaNsi';
+import RootSolomon from './pages/1_community/5_bu-board/12_RootSolomon';
+import RootGwangju from './pages/1_community/5_bu-board/13_RootGwangju';
+import RootF from './pages/1_community/5_bu-board/14_RootF';
+import RootNsi from './pages/1_community/5_bu-board/15_RootNsi';
 // 본사게시판
 import WorkBoard from './pages/1_community/6_hq-board/0_WorkBoard';
 import HqRegulation from './pages/1_community/6_hq-board/1_HqRegulation';
@@ -218,7 +221,7 @@ import WrittenStats from './pages/7_compliance/8_self-inspection/0_WrittenStats'
 import FieldInspectionHistory from './pages/7_compliance/9_field-inspection/0_FieldInspectionHistory';
 import FieldInspectionStats from './pages/7_compliance/9_field-inspection/1_FieldInspectionStats';
 // 제재현황
-import MegaSanction from './pages/7_compliance/10_sanction/0_MegaSanction';
+import RootSanction from './pages/7_compliance/10_sanction/0_RootSanction';
 import InstitutionSanction from './pages/7_compliance/10_sanction/1_InstitutionSanction';
 // Risk Report
 import RealtimeIndicator from './pages/7_compliance/11_risk-report/0_RealtimeIndicator';
@@ -262,37 +265,37 @@ import TestMenu from './pages/9_hq-work/1_system/1_TestMenu';
 
 // ── 10. 약관조회 ──
 import InsuranceQAPage from './pages/10_rag/2_insurance-qa-page/0_InsuranceQAPage';
+import InsuranceQAWildcardPage from './pages/10_rag/2_insurance-qa-page/1_InsuranceQAWildcardPage';
 
 function HomePage() {
   return (
-    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', color: '#999' }}>
+    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%' }}>
       <div style={{ textAlign: 'center' }}>
-        <div style={{ fontSize: '48px', marginBottom: '16px', fontWeight: 700, color: '#2c3e6b', letterSpacing: '4px' }}>MEGA</div>
-        <div style={{ fontSize: '14px', color: '#888' }}>Member of Excellent General Agency</div>
-        <div style={{ fontSize: '12px', color: '#aaa', marginTop: '8px' }}>좌측 메뉴에서 원하는 항목을 선택하세요.</div>
+        <div style={{ fontSize: '48px', marginBottom: '16px', fontWeight: 700, color: 'var(--text-primary)', letterSpacing: '4px' }}>ROOT</div>
+        <div style={{ fontSize: '14px', color: 'var(--text-muted)' }}>System beyond Technology</div>
+        <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '8px' }}>좌측 메뉴에서 원하는 항목을 선택하세요.</div>
       </div>
     </div>
   );
 }
 
-export default function App() {
+function AuthenticatedRoutes() {
   return (
-    <BrowserRouter>
       <Routes>
         <Route element={<MainLayout />}>
           <Route path="/" element={<HomePage />} />
 
-          {/* ── 0. My메가 > 마이페이지 ── */}
-          <Route path="/my-mega/my-page/my-info" element={<MyInfo />} />
-          <Route path="/my-mega/my-page/schedule" element={<Schedule />} />
-          <Route path="/my-mega/my-page/attendance" element={<Attendance />} />
-          <Route path="/my-mega/my-page/commission-personal" element={<CommissionPersonal />} />
-          <Route path="/my-mega/my-page/commission-unit" element={<CommissionUnit />} />
-          <Route path="/my-mega/my-page/certificate" element={<Certificate />} />
-          <Route path="/my-mega/my-page/fc-income" element={<FcIncome />} />
-          {/* My메가 > 내근사원 */}
-          <Route path="/my-mega/office-staff/leave-request" element={<LeaveRequest />} />
-          <Route path="/my-mega/office-staff/salary" element={<Salary />} />
+          {/* ── 0. My루트 > 마이페이지 ── */}
+          <Route path="/my-root/my-page/my-info" element={<MyInfo />} />
+          <Route path="/my-root/my-page/schedule" element={<Schedule />} />
+          <Route path="/my-root/my-page/attendance" element={<Attendance />} />
+          <Route path="/my-root/my-page/commission-personal" element={<CommissionPersonal />} />
+          <Route path="/my-root/my-page/commission-unit" element={<CommissionUnit />} />
+          <Route path="/my-root/my-page/certificate" element={<Certificate />} />
+          <Route path="/my-root/my-page/fc-income" element={<FcIncome />} />
+          {/* My루트 > 내근사원 */}
+          <Route path="/my-root/office-staff/leave-request" element={<LeaveRequest />} />
+          <Route path="/my-root/office-staff/salary" element={<Salary />} />
 
           {/* ── 1. 커뮤니티 ── */}
           {/* 사업단장 */}
@@ -326,21 +329,21 @@ export default function App() {
           <Route path="/community/work-contact/office-share" element={<OfficeShare />} />
           {/* 사업단게시판 */}
           <Route path="/community/bu-board/meta-rich" element={<MetaRich />} />
-          <Route path="/community/bu-board/mega-value" element={<MegaValue />} />
-          <Route path="/community/bu-board/mega-finance" element={<MegaFinance />} />
-          <Route path="/community/bu-board/mega-inshu" element={<MegaInshu />} />
+          <Route path="/community/bu-board/root-value" element={<RootValue />} />
+          <Route path="/community/bu-board/root-finance" element={<RootFinance />} />
+          <Route path="/community/bu-board/root-inshu" element={<RootInshu />} />
           <Route path="/community/bu-board/mirae-life" element={<MiraeLife />} />
-          <Route path="/community/bu-board/mega-life" element={<MegaLife />} />
-          <Route path="/community/bu-board/mega-direct" element={<MegaDirect />} />
-          <Route path="/community/bu-board/mega-wealth" element={<MegaWealth />} />
+          <Route path="/community/bu-board/root-life" element={<RootLife />} />
+          <Route path="/community/bu-board/root-direct" element={<RootDirect />} />
+          <Route path="/community/bu-board/root-wealth" element={<RootWealth />} />
           <Route path="/community/bu-board/woorinara" element={<Woorinara />} />
           <Route path="/community/bu-board/inshu-asset" element={<InshuAsset />} />
           <Route path="/community/bu-board/finance-plaza" element={<FinancePlaza />} />
           <Route path="/community/bu-board/green-asset" element={<GreenAsset />} />
-          <Route path="/community/bu-board/mega-solomon" element={<MegaSolomon />} />
-          <Route path="/community/bu-board/mega-gwangju" element={<MegaGwangju />} />
-          <Route path="/community/bu-board/mega-f" element={<MegaF />} />
-          <Route path="/community/bu-board/mega-nsi" element={<MegaNsi />} />
+          <Route path="/community/bu-board/root-solomon" element={<RootSolomon />} />
+          <Route path="/community/bu-board/root-gwangju" element={<RootGwangju />} />
+          <Route path="/community/bu-board/root-f" element={<RootF />} />
+          <Route path="/community/bu-board/root-nsi" element={<RootNsi />} />
           {/* 본사게시판 */}
           <Route path="/community/hq-board/work-board" element={<WorkBoard />} />
           <Route path="/community/hq-board/hq-regulation" element={<HqRegulation />} />
@@ -498,7 +501,7 @@ export default function App() {
           <Route path="/compliance/field-inspection/history" element={<FieldInspectionHistory />} />
           <Route path="/compliance/field-inspection/stats" element={<FieldInspectionStats />} />
           {/* 제재현황 */}
-          <Route path="/compliance/sanction/mega" element={<MegaSanction />} />
+          <Route path="/compliance/sanction/root" element={<RootSanction />} />
           <Route path="/compliance/sanction/institution" element={<InstitutionSanction />} />
           {/* Risk Report */}
           <Route path="/compliance/risk-report/realtime-indicator" element={<RealtimeIndicator />} />
@@ -541,11 +544,37 @@ export default function App() {
 
           {/* ── 10. 약관조회 ── */}
           <Route path="/rag/insurance-qa/chat" element={<InsuranceQAPage />} />
+          <Route path="/rag/insurance-qa/wildcard" element={<InsuranceQAWildcardPage />} />
 
           {/* 미구현 메뉴 fallback */}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>
-    </BrowserRouter>
   );
+}
+
+export default function App() {
+  return (
+    <ThemeProvider>
+      <AuthProvider>
+        <BrowserRouter>
+          <AppRouter />
+        </BrowserRouter>
+      </AuthProvider>
+    </ThemeProvider>
+  );
+}
+
+function AppRouter() {
+  const { isLoggedIn } = useAuth();
+
+  if (!isLoggedIn) {
+    return (
+      <Routes>
+        <Route path="*" element={<LoginPage />} />
+      </Routes>
+    );
+  }
+
+  return <AuthenticatedRoutes />;
 }

@@ -64,12 +64,12 @@ export default function Attendance() {
           </div>
           <div
             style={{
-              border: '1px solid #ddd',
+              border: '1px solid var(--border-primary)',
               borderRadius: 4,
               minHeight: 400,
               padding: 8,
               fontSize: 13,
-              color: '#888',
+              color: 'var(--text-muted)',
             }}
           >
             조직 트리가 여기에 표시됩니다.
@@ -87,7 +87,7 @@ export default function Attendance() {
           <div
             style={{
               display: 'flex',
-              border: '1px solid #ddd',
+              border: '1px solid var(--border-primary)',
               borderRadius: 4,
               overflow: 'hidden',
               marginBottom: 12,
@@ -106,9 +106,9 @@ export default function Attendance() {
                     textAlign: 'center',
                     padding: '6px 0',
                     fontSize: 11,
-                    borderRight: d < daysInMonth ? '1px solid #eee' : 'none',
-                    background: isSun || isSat ? '#f8f9fa' : '#fff',
-                    color: isSun ? '#e74c3c' : isSat ? '#3498db' : '#333',
+                    borderRight: d < daysInMonth ? '1px solid var(--border-secondary)' : 'none',
+                    background: isSun || isSat ? 'var(--bg-secondary)' : '#fff',
+                    color: isSun ? 'var(--color-danger)' : isSat ? 'var(--text-secondary)' : 'var(--text-primary)',
                     fontWeight: 500,
                   }}
                 >
@@ -122,7 +122,7 @@ export default function Attendance() {
           <div
             style={{
               display: 'flex',
-              border: '1px solid #ddd',
+              border: '1px solid var(--border-primary)',
               borderRadius: 4,
               overflow: 'hidden',
               marginBottom: 16,
@@ -137,8 +137,8 @@ export default function Attendance() {
                   textAlign: 'center',
                   padding: '4px 0',
                   fontSize: 11,
-                  borderRight: d < daysInMonth ? '1px solid #eee' : 'none',
-                  color: '#999',
+                  borderRight: d < daysInMonth ? '1px solid var(--border-secondary)' : 'none',
+                  color: 'var(--text-muted)',
                 }}
               >
                 0
@@ -151,7 +151,7 @@ export default function Attendance() {
             style={{
               display: 'grid',
               gridTemplateColumns: 'repeat(7, 1fr)',
-              border: '1px solid #ddd',
+              border: '1px solid var(--border-primary)',
               borderRadius: 4,
             }}
           >
@@ -164,9 +164,9 @@ export default function Attendance() {
                   padding: '8px 4px',
                   fontWeight: 600,
                   fontSize: 12,
-                  background: '#f5f5f5',
-                  borderBottom: '1px solid #ddd',
-                  color: i === 0 ? '#e74c3c' : i === 6 ? '#3498db' : '#333',
+                  background: 'var(--bg-secondary)',
+                  borderBottom: '1px solid var(--border-primary)',
+                  color: i === 0 ? 'var(--color-danger)' : i === 6 ? 'var(--text-secondary)' : 'var(--text-primary)',
                 }}
               >
                 {day}
@@ -183,24 +183,24 @@ export default function Attendance() {
                   style={{
                     minHeight: 60,
                     padding: 4,
-                    borderBottom: '1px solid #eee',
-                    borderRight: (idx % 7 !== 6) ? '1px solid #eee' : 'none',
+                    borderBottom: '1px solid var(--border-secondary)',
+                    borderRight: (idx % 7 !== 6) ? '1px solid var(--border-secondary)' : 'none',
                     opacity: cell.currentMonth ? 1 : 0.35,
-                    background: '#fff',
+                    background: 'var(--bg-primary)',
                   }}
                 >
                   <div
                     style={{
                       fontSize: 12,
                       fontWeight: 500,
-                      color: dow === 0 ? '#e74c3c' : dow === 6 ? '#3498db' : '#333',
+                      color: dow === 0 ? 'var(--color-danger)' : dow === 6 ? 'var(--text-secondary)' : 'var(--text-primary)',
                       marginBottom: 2,
                     }}
                   >
                     {cell.day}
                   </div>
                   {cell.currentMonth && (
-                    <div style={{ fontSize: 11, color: '#999' }}>0명</div>
+                    <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>0명</div>
                   )}
                 </div>
               );

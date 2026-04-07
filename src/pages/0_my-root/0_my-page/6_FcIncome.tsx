@@ -71,7 +71,7 @@ export default function FcIncome() {
         </FilterRow>
         <FilterRow>
           <span className="filter-label">사원</span>
-          <span style={{ fontSize: 13, color: '#333', marginRight: 8 }}>COCEO, 공동대표</span>
+          <span style={{ fontSize: 13, color: 'var(--text-primary)', marginRight: 8 }}>COCEO, 공동대표</span>
           <SearchInput
             value={empSearch}
             onChange={setEmpSearch}

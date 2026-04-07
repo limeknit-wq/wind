@@ -134,7 +134,7 @@ export default function CollectionContract() {
             onChange={setInsuranceCompany}
             options={ALL_INSURANCE_OPTIONS}
           />
-          <span style={{ fontSize: 12, color: '#e74c3c', marginLeft: 8 }}>
+          <span style={{ fontSize: 12, color: 'var(--color-danger)', marginLeft: 8 }}>
             * 수금 조회시 보험사를 필수로 선택하세요
           </span>
         </FilterRow>

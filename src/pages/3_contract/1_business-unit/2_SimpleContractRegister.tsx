@@ -113,7 +113,7 @@ export default function SimpleContractRegister() {
       </FilterArea>
 
       {/* Warning info text */}
-      <div style={{ margin: '8px 0', fontSize: 12, color: '#e74c3c', fontWeight: 600 }}>
+      <div style={{ margin: '8px 0', fontSize: 12, color: 'var(--color-danger)', fontWeight: 600 }}>
         ※ 계약간편등록은 사업단에서 간편하게 계약을 등록하는 기능입니다. 등록 후 본사에서 확인/승인 절차가 필요합니다.
       </div>
 

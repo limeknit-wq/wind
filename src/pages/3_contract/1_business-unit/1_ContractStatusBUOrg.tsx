@@ -69,7 +69,7 @@ interface OrgTreeNode {
 const orgTreeData: OrgTreeNode[] = [
   {
     id: 'root',
-    name: '메가',
+    name: '루트',
     children: [
       { id: 'bu1', name: '사업단1' },
       { id: 'bu2', name: '사업단2' },

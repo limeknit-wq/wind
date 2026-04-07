@@ -73,7 +73,7 @@ export default function Certificate() {
         </FilterRow>
         <FilterRow>
           <span className="filter-label">발급원</span>
-          <span style={{ fontSize: 13, color: '#333' }}>COCEO, 공동대표</span>
+          <span style={{ fontSize: 13, color: 'var(--text-primary)' }}>COCEO, 공동대표</span>
         </FilterRow>
         <FilterRow>
           <DateRangeFilter
@@ -125,11 +125,11 @@ export default function Certificate() {
       <div
         style={{
           padding: '8px 12px',
-          background: '#fffbe6',
-          border: '1px solid #ffe58f',
+          background: 'var(--bg-secondary)',
+          border: '1px solid var(--border-primary)',
           borderRadius: 4,
           fontSize: 13,
-          color: '#ad6800',
+          color: 'var(--color-warning)',
           marginBottom: 12,
         }}
       >

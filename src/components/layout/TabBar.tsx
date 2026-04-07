@@ -15,7 +15,6 @@ export default function TabBar({
   onTabClick,
   onTabClose,
   onGoBack,
-  onGoHome,
 }: TabBarProps) {
   return (
     <div className="toolbar">
@@ -25,10 +24,6 @@ export default function TabBar({
       <button className="toolbar-btn back" title="뒤로" onClick={onGoBack}>
         ◀
       </button>
-      <button className="toolbar-btn" title="홈" onClick={onGoHome}>
-        🏠
-      </button>
-
       <div className="tab-bar">
         {tabs.map((tab) => (
           <div

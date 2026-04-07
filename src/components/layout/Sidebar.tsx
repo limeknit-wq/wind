@@ -91,7 +91,7 @@ export default function Sidebar({ activeTopMenu, activePath, onMenuClick }: Side
       ))}
 
       {menuGroups.length === 0 && (
-        <div style={{ padding: '20px 10px', color: '#999', fontSize: '11px', textAlign: 'center' }}>
+        <div style={{ padding: '20px 10px', color: 'var(--text-muted)', fontSize: '11px', textAlign: 'center' }}>
           메뉴가 없습니다.
         </div>
       )}

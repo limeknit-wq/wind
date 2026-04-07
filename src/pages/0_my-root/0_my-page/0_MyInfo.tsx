@@ -59,7 +59,7 @@ export default function MyInfo() {
 
   const basicFields = [
     [
-      { label: '소속', value: <span>{myInfoData?.organization || '메가본사'}</span>, required: true },
+      { label: '소속', value: <span>{myInfoData?.organization || '루트본사'}</span>, required: true },
       { label: '사원코드', value: <span>{myInfoData?.empCode || 'COCEO'}</span> },
       {
         label: '유치사원',

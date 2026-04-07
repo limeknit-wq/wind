@@ -1,5 +1,5 @@
-import { useState, useRef, useEffect } from 'react';
-import { ragApi, type ChatHistoryMessage, type DocPageResult, type QASourcePage, type QAPageDebug, type SearchMeta } from '../../../api/rag';
+import { useState, useRef, useEffect, useCallback } from 'react';
+import { ragApi, type ChatHistoryMessage, type DocPageResult, type QASourcePage, type QAPageDebug, type SearchMeta, type QAStreamMeta } from '../../../api/rag';
 
 type MessageRole = 'user' | 'assistant' | 'system';
 
@@ -10,6 +10,8 @@ interface ChatMessage {
   sources?: QASourcePage[];
   hitPages?: number[];
   expandedPages?: number[];
+  filteredOutPages?: number[];
+  pageSimilarities?: Record<string, number>;
   searchMeta?: SearchMeta;
   debug?: QAPageDebug;
 }
@@ -28,9 +30,19 @@ export default function InsuranceQAPage() {
   const [sourceInfo, setSourceInfo] = useState<{ source: string; index: string } | null>(null);
   const [qaHistory, setQaHistory] = useState<ChatHistoryMessage[]>([]);
   const bottomRef = useRef<HTMLDivElement>(null);
+  const chatContainerRef = useRef<HTMLDivElement>(null);
+  const isNearBottomRef = useRef(true);
+
+  const handleScroll = useCallback(() => {
+    const el = chatContainerRef.current;
+    if (!el) return;
+    isNearBottomRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 100;
+  }, []);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+    if (isNearBottomRef.current) {
+      bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+    }
   }, [messages]);
 
   const addMessage = (msg: ChatMessage) => setMessages(prev => [...prev, msg]);
@@ -82,26 +94,54 @@ export default function InsuranceQAPage() {
     if (!selectedDoc) return;
     addMessage({ role: 'user', content: question });
     setLoading(true);
+
+    // 스트리밍 메시지의 인덱스를 추적
+    let streamMsgIdx: number | null = null;
+    let fullAnswer = '';
+
     try {
       const isDev = import.meta.env.DEV;
-      const { data } = await ragApi.qaPage(selectedDoc.filename, question, qaHistory, isDev);
-      setSourceInfo({ source: data.source, index: data.index });
-      addMessage({
-        role: 'assistant',
-        content: data.answer,
-        sources: data.sources,
-        hitPages: data.hit_pages,
-        expandedPages: data.expanded_pages,
-        searchMeta: data.search_meta,
-        debug: data.debug,
-      });
+      for await (const event of ragApi.qaPageStream(selectedDoc.filename, question, qaHistory, isDev)) {
+        if (event.type === 'meta') {
+          const meta = event as QAStreamMeta;
+          // meta 이벤트 도착 시 빈 답변으로 메시지 추가 (파이프라인 정보 표시)
+          setMessages(prev => {
+            streamMsgIdx = prev.length;
+            return [...prev, {
+              role: 'assistant' as MessageRole,
+              content: '',
+              sources: meta.sources,
+              hitPages: meta.hit_pages,
+              expandedPages: meta.expanded_pages,
+              filteredOutPages: meta.filtered_out_pages,
+              pageSimilarities: meta.page_similarities,
+              searchMeta: meta.search_meta,
+              debug: meta.debug,
+            }];
+          });
+        } else if (event.type === 'token' && streamMsgIdx !== null) {
+          fullAnswer += event.token;
+          const currentAnswer = fullAnswer;
+          const idx = streamMsgIdx;
+          setMessages(prev => prev.map((m, i) =>
+            i === idx ? { ...m, content: currentAnswer } : m
+          ));
+        }
+      }
+
       setQaHistory(prev => [
         ...prev,
         { role: 'user', content: question },
-        { role: 'assistant', content: data.answer },
+        { role: 'assistant', content: fullAnswer },
       ]);
     } catch {
-      addMessage({ role: 'assistant', content: '답변 생성 중 오류가 발생했습니다.' });
+      if (streamMsgIdx !== null) {
+        setMessages(prev => prev.map((m, i) =>
+          i === streamMsgIdx ? { ...m, content: fullAnswer + '\n\n[스트리밍 오류 발생]' } : m
+        ));
+      } else {
+        addMessage({ role: 'assistant', content: '답변 생성 중 오류가 발생했습니다.' });
+      }
     }
     setLoading(false);
   };
@@ -139,22 +179,22 @@ export default function InsuranceQAPage() {
       {toast && (
         <div style={{
           position: 'absolute', top: 12, left: '50%', transform: 'translateX(-50%)',
-          padding: '6px 16px', background: '#333', color: '#fff', borderRadius: 6,
+          padding: '6px 16px', background: 'var(--accent)', color: 'var(--text-on-accent)', borderRadius: 6,
           fontSize: 12, zIndex: 100, whiteSpace: 'nowrap',
         }}>
           복사됨: {toast}
         </div>
       )}
       {/* 헤더 */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 12px', borderBottom: '1px solid #e0e0e0', background: '#fafafa' }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 12px', borderBottom: '1px solid var(--border-primary)', background: 'var(--bg-secondary)' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
           <span style={{ fontWeight: 600, fontSize: 13 }}>약관 Q&A</span>
           <span style={{
             fontSize: 11,
             padding: '2px 8px',
             borderRadius: 10,
-            background: stage === 'search' ? '#e8f0fe' : '#e6f4ea',
-            color: stage === 'search' ? '#1a73e8' : '#137333',
+            background: stage === 'search' ? 'var(--accent-light)' : 'var(--accent-light)',
+            color: stage === 'search' ? 'var(--accent)' : 'var(--color-success)',
           }}>
             {stage === 'search' ? '1단계: 약관 검색' : `2단계: Q&A - ${selectedDoc?.doc_title}`}
           </span>
@@ -165,9 +205,9 @@ export default function InsuranceQAPage() {
                 fontSize: 10,
                 padding: '2px 8px',
                 borderRadius: 10,
-                background: '#f3e8ff',
-                color: '#6b21a8',
-                border: '1px solid #e9d5ff',
+                background: 'var(--accent-light)',
+                color: 'var(--accent)',
+                border: '1px solid var(--border-primary)',
                 fontFamily: 'monospace',
               }}
             >
@@ -175,13 +215,13 @@ export default function InsuranceQAPage() {
             </span>
           )}
         </div>
-        <button onClick={handleReset} style={{ fontSize: 11, padding: '3px 10px', border: '1px solid #ccc', borderRadius: 3, background: '#fff', cursor: 'pointer' }}>
+        <button onClick={handleReset} style={{ fontSize: 11, padding: '3px 10px', border: '1px solid var(--border-input)', borderRadius: 3, background: 'var(--bg-primary)', cursor: 'pointer' }}>
           새 검색
         </button>
       </div>
 
       {/* 채팅 영역 */}
-      <div style={{ flex: 1, overflow: 'auto', padding: '12px 16px' }}>
+      <div ref={chatContainerRef} onScroll={handleScroll} style={{ flex: 1, overflow: 'auto', padding: '12px 16px' }}>
         {messages.map((msg, i) => (
           <div key={i} style={{ marginBottom: 12 }}>
             {/* 메시지 */}
@@ -197,10 +237,10 @@ export default function InsuranceQAPage() {
                 lineHeight: 1.6,
                 whiteSpace: 'pre-wrap',
                 ...(msg.role === 'user'
-                  ? { background: '#2c3e6b', color: '#fff' }
+                  ? { background: 'var(--accent)', color: 'var(--text-on-accent)' }
                   : msg.role === 'system'
-                    ? { background: '#f0f0f0', color: '#666', fontSize: 11 }
-                    : { background: '#f8f9fa', border: '1px solid #e0e0e0', color: '#333' }
+                    ? { background: 'var(--bg-secondary)', color: 'var(--text-secondary)', fontSize: 11 }
+                    : { background: 'var(--bg-secondary)', border: '1px solid var(--border-primary)', color: 'var(--text-primary)' }
                 ),
               }}>
                 {msg.content}
@@ -217,18 +257,18 @@ export default function InsuranceQAPage() {
                     style={{
                       padding: '8px 12px',
                       marginBottom: 4,
-                      border: '1px solid #ddd',
+                      border: '1px solid var(--border-primary)',
                       borderRadius: 6,
                       cursor: 'pointer',
                       fontSize: 12,
                       display: 'flex',
                       justifyContent: 'space-between',
                       alignItems: 'center',
-                      background: '#fff',
+                      background: 'var(--bg-primary)',
                       transition: 'background 0.15s',
                     }}
-                    onMouseEnter={e => (e.currentTarget.style.background = '#f0f4ff')}
-                    onMouseLeave={e => (e.currentTarget.style.background = '#fff')}
+                    onMouseEnter={e => (e.currentTarget.style.background = 'var(--bg-hover)')}
+                    onMouseLeave={e => (e.currentTarget.style.background = 'var(--bg-primary)')}
                   >
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
@@ -240,21 +280,21 @@ export default function InsuranceQAPage() {
                               fontSize: 10,
                               padding: '1px 6px',
                               borderRadius: 8,
-                              background: '#f3e8ff',
-                              color: '#6b21a8',
-                              border: '1px solid #e9d5ff',
+                              background: 'var(--accent-light)',
+                              color: 'var(--accent)',
+                              border: '1px solid var(--border-primary)',
                               fontFamily: 'monospace',
                               fontWeight: 600,
                             }}
                           >
                             KNN {doc.vector_score.toFixed(3)}
                             {typeof doc.vector_hits === 'number' && doc.vector_hits > 0 && (
-                              <span style={{ color: '#9333ea', fontWeight: 400 }}> · {doc.vector_hits}건</span>
+                              <span style={{ color: 'var(--accent)', fontWeight: 400 }}> · {doc.vector_hits}건</span>
                             )}
                           </span>
                         )}
                       </div>
-                      <div style={{ color: '#888', fontSize: 11, marginTop: 2 }}>
+                      <div style={{ color: 'var(--text-muted)', fontSize: 11, marginTop: 2 }}>
                         {doc.company} / {doc.chunk_count}개 청크 / {doc.filename}
                       </div>
                       {doc.matched_keywords && doc.matched_keywords.length > 0 && (
@@ -264,12 +304,12 @@ export default function InsuranceQAPage() {
                               fontSize: 10,
                               padding: '1px 6px',
                               borderRadius: 8,
-                              background: mk.is_phrase ? '#fff4e5' : '#e8f0fe',
-                              color: mk.is_phrase ? '#b45309' : '#1a73e8',
-                              border: mk.is_phrase ? '1px solid #fcd9a1' : 'none',
+                              background: mk.is_phrase ? 'var(--accent-light)' : 'var(--accent-light)',
+                              color: mk.is_phrase ? 'var(--color-warning)' : 'var(--accent)',
+                              border: mk.is_phrase ? '1px solid var(--border-primary)' : 'none',
                               fontWeight: mk.is_phrase ? 600 : 400,
                             }}>
-                              {mk.keyword} <span style={{ color: mk.is_phrase ? '#d97706' : '#6b8fd6' }}>×{mk.count}</span>
+                              {mk.keyword} <span style={{ color: mk.is_phrase ? 'var(--color-warning)' : 'var(--text-muted)' }}>×{mk.count}</span>
                             </span>
                           ))}
                         </div>
@@ -283,9 +323,9 @@ export default function InsuranceQAPage() {
                                 fontSize: 10,
                                 padding: '3px 8px',
                                 borderRadius: 6,
-                                background: '#f3e8ff',
-                                border: '1px solid #e9d5ff',
-                                color: '#555',
+                                background: 'var(--accent-light)',
+                                border: '1px solid var(--border-primary)',
+                                color: 'var(--text-secondary)',
                                 lineHeight: 1.5,
                                 display: 'flex',
                                 gap: 6,
@@ -294,13 +334,13 @@ export default function InsuranceQAPage() {
                             >
                               <span
                                 title="약관 PDF 하단에 인쇄된 실제 쪽수"
-                                style={{ color: '#6b21a8', fontWeight: 600, flexShrink: 0 }}
+                                style={{ color: 'var(--accent)', fontWeight: 600, flexShrink: 0 }}
                               >
                                 p.{vm.page}
                               </span>
                               <span
                                 style={{
-                                  color: '#9333ea',
+                                  color: 'var(--accent)',
                                   fontFamily: 'monospace',
                                   flexShrink: 0,
                                 }}
@@ -318,11 +358,11 @@ export default function InsuranceQAPage() {
                     <div style={{ display: 'flex', gap: 6, whiteSpace: 'nowrap', marginLeft: 8 }}>
                       <div
                         onClick={(e) => { e.stopPropagation(); navigator.clipboard.writeText(doc.filename); setToast(doc.filename); setTimeout(() => setToast(''), 2000); }}
-                        style={{ color: '#888', fontSize: 11, cursor: 'pointer' }}
-                        onMouseEnter={e => (e.currentTarget.style.color = '#333')}
-                        onMouseLeave={e => (e.currentTarget.style.color = '#888')}
+                        style={{ color: 'var(--text-muted)', fontSize: 11, cursor: 'pointer' }}
+                        onMouseEnter={e => (e.currentTarget.style.color = 'var(--text-primary)')}
+                        onMouseLeave={e => (e.currentTarget.style.color = 'var(--text-muted)')}
                       >복사</div>
-                      <div style={{ color: '#1a73e8', fontSize: 11 }}>선택</div>
+                      <div style={{ color: 'var(--accent)', fontSize: 11 }}>선택</div>
                     </div>
                   </div>
                 ))}
@@ -331,50 +371,119 @@ export default function InsuranceQAPage() {
 
             {/* 파이프라인 흐름 + 근거 페이지 (2단계 QA 결과) */}
             {msg.sources && msg.sources.length > 0 && (
-              <div style={{ marginTop: 6, marginLeft: 4, padding: '8px 12px', background: '#f5f7fa', borderRadius: 6, border: '1px solid #e0e4ea', fontSize: 11, color: '#555', lineHeight: 1.8 }}>
+              <div style={{ marginTop: 6, marginLeft: 4, padding: '8px 12px', background: 'var(--bg-secondary)', borderRadius: 6, border: '1px solid var(--border-primary)', fontSize: 11, color: 'var(--text-secondary)', lineHeight: 1.8 }}>
+                {/* Step 1: 하이브리드 검색 */}
                 <div>
-                  <span style={{ color: '#0d47a1', fontWeight: 600 }}>Step1.</span>{' '}
+                  <span style={{ color: 'var(--accent)', fontWeight: 600 }}>Step1.</span>{' '}
                   하이브리드 검색
-                  {msg.searchMeta && (
-                    <span style={{ color: '#888' }}>
-                      {' '}(KNN k={msg.searchMeta.knn_k} · {msg.searchMeta.knn_hit_count}건 + 키워드 top-{msg.searchMeta.keyword_k} · {msg.searchMeta.keyword_hit_count}건)
-                    </span>
+                </div>
+                {msg.searchMeta && (
+                  <div style={{ paddingLeft: 12, color: 'var(--text-secondary)' }}>
+                    <div>
+                      <span style={{ color: 'var(--accent)', fontWeight: 500 }}>KNN</span>
+                      <span style={{ color: 'var(--text-muted)' }}> k={msg.searchMeta.knn_k}</span>
+                      {' → '}
+                      {msg.searchMeta.knn_pages && msg.searchMeta.knn_pages.length > 0
+                        ? msg.searchMeta.knn_pages.map((kp, ki) => (
+                            <span key={ki}>
+                              {ki > 0 && ', '}
+                              <span style={{ color: 'var(--text-primary)', fontWeight: 500 }}>p{kp.page}</span>
+                              <span style={{ color: 'var(--accent)', fontFamily: 'monospace', fontSize: 10 }}> ({kp.score.toFixed(4)})</span>
+                            </span>
+                          ))
+                        : <span style={{ color: 'var(--text-muted)' }}>-</span>
+                      }
+                    </div>
+                    <div>
+                      <span style={{ color: 'var(--color-warning)', fontWeight: 500 }}>키워드</span>
+                      <span style={{ color: 'var(--text-muted)' }}> top-{msg.searchMeta.keyword_k}</span>
+                      {' → '}
+                      {msg.searchMeta.keyword_pages && msg.searchMeta.keyword_pages.length > 0
+                        ? <span style={{ color: 'var(--text-primary)', fontWeight: 500 }}>{msg.searchMeta.keyword_pages.map(p => `p${p}`).join(', ')}</span>
+                        : <span style={{ color: 'var(--text-muted)' }}>-</span>
+                      }
+                    </div>
+                  </div>
+                )}
+                <div style={{ color: 'var(--text-muted)', paddingLeft: 2 }}>↓</div>
+
+                {/* Step 2: 페이지 확장 */}
+                <div>
+                  <span style={{ color: 'var(--accent)', fontWeight: 600 }}>Step2.</span>{' '}
+                  ±{msg.searchMeta?.page_expand ?? 2} 페이지 확장
+                </div>
+                {msg.pageSimilarities && Object.keys(msg.pageSimilarities).length > 0 && (
+                  <div style={{ paddingLeft: 12, display: 'flex', flexWrap: 'wrap', gap: 3, marginTop: 2, marginBottom: 2 }}>
+                    {[...new Set([...(msg.expandedPages || []), ...(msg.filteredOutPages || [])])]
+                      .sort((a, b) => a - b)
+                      .map(p => {
+                        const sim = msg.pageSimilarities?.[String(p)];
+                        const isFiltered = msg.filteredOutPages?.includes(p);
+                        const isKnnHit = msg.searchMeta?.knn_pages?.some(kp => kp.page === p);
+                        return (
+                          <span
+                            key={p}
+                            style={{
+                              fontSize: 10,
+                              padding: '1px 6px',
+                              borderRadius: 8,
+                              background: isFiltered ? 'var(--bg-secondary)' : isKnnHit ? 'var(--accent-light)' : 'var(--bg-secondary)',
+                              color: isFiltered ? 'var(--color-danger)' : 'var(--text-primary)',
+                              border: isFiltered ? '1px solid var(--color-danger)' : isKnnHit ? '1px solid var(--accent)' : '1px solid var(--border-primary)',
+                              textDecoration: isFiltered ? 'line-through' : 'none',
+                              fontFamily: 'monospace',
+                            }}
+                          >
+                            p{p}
+                            {sim != null && (
+                              <span style={{ color: isFiltered ? 'var(--color-danger)' : 'var(--accent)', marginLeft: 2 }}>
+                                {sim.toFixed(2)}
+                              </span>
+                            )}
+                            {isKnnHit && <span style={{ color: 'var(--accent)', marginLeft: 2 }}>★</span>}
+                          </span>
+                        );
+                      })}
+                  </div>
+                )}
+                <div style={{ color: 'var(--text-muted)', paddingLeft: 2 }}>↓</div>
+
+                {/* Step 3: 유사도 필터링 */}
+                <div>
+                  <span style={{ color: 'var(--accent)', fontWeight: 600 }}>Step3.</span>{' '}
+                  유사도 필터링
+                  {msg.searchMeta?.similarity_threshold != null && (
+                    <span style={{ color: 'var(--text-muted)' }}> (threshold={msg.searchMeta.similarity_threshold})</span>
                   )}
                   {' → '}
-                  <span
-                    title="약관 PDF 하단에 인쇄된 실제 쪽수 기준"
-                    style={{ color: '#333', fontWeight: 500 }}
-                  >
-                    히트 페이지: {msg.hitPages?.map(p => `p${p}`).join(', ') || '-'}
+                  <span style={{ color: 'var(--text-primary)', fontWeight: 500 }}>
+                    {(msg.expandedPages || []).length}페이지 유지
                   </span>
-                </div>
-                <div style={{ color: '#bbb', paddingLeft: 2 }}>↓</div>
-                <div>
-                  <span style={{ color: '#0d47a1', fontWeight: 600 }}>Step2.</span>{' '}
-                  ±{msg.searchMeta?.page_expand ?? 4} 페이지 확장 →{' '}
-                  <span
-                    title="약관 PDF 하단에 인쇄된 실제 쪽수 기준"
-                    style={{ color: '#333', fontWeight: 500 }}
-                  >
-                    {formatPageRanges(msg.expandedPages || [])}
-                  </span>
+                  {msg.filteredOutPages && msg.filteredOutPages.length > 0 && (
+                    <span style={{ color: 'var(--color-danger)', marginLeft: 6 }}>
+                      {msg.filteredOutPages.length}페이지 제외 ({msg.filteredOutPages.map(p => `p${p}`).join(', ')})
+                    </span>
+                  )}
+                  {(!msg.filteredOutPages || msg.filteredOutPages.length === 0) && (
+                    <span style={{ color: 'var(--text-muted)', marginLeft: 6 }}>제외 없음</span>
+                  )}
                 </div>
                 <details style={{ marginLeft: 2, marginTop: 2, marginBottom: 2 }}>
-                  <summary style={{ cursor: 'pointer', color: '#888', padding: '2px 0' }}>
-                    확장된 페이지 청크 ({msg.sources.length}건)
+                  <summary style={{ cursor: 'pointer', color: 'var(--text-muted)', padding: '2px 0' }}>
+                    히트 청크 ({msg.sources.length}건)
                   </summary>
                   <div style={{ marginTop: 4 }}>
                     {msg.sources.map((src, j) => {
                       const badge = src.matched_by === 'both'
-                        ? { label: 'KNN+키워드', bg: '#e6f4ea', fg: '#137333' }
+                        ? { label: 'KNN+키워드', bg: 'var(--accent-light)', fg: 'var(--color-success)' }
                         : src.matched_by === 'keyword'
-                          ? { label: '키워드', bg: '#fef3c7', fg: '#92400e' }
-                          : { label: 'KNN', bg: '#e8f0fe', fg: '#1a73e8' };
+                          ? { label: '키워드', bg: 'var(--accent-light)', fg: 'var(--color-warning)' }
+                          : { label: 'KNN', bg: 'var(--accent-light)', fg: 'var(--accent)' };
                       return (
-                        <div key={j} style={{ padding: '6px 10px', marginBottom: 4, background: '#fff', borderRadius: 4, border: '1px solid #eee' }}>
-                          <div style={{ fontWeight: 500, marginBottom: 2, color: '#444', display: 'flex', alignItems: 'center', gap: 6 }}>
+                        <div key={j} style={{ padding: '6px 10px', marginBottom: 4, background: 'var(--bg-primary)', borderRadius: 4, border: '1px solid var(--border-secondary)' }}>
+                          <div style={{ fontWeight: 500, marginBottom: 2, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: 6 }}>
                             <span title="약관 PDF 하단에 인쇄된 실제 쪽수">p.{src.page}</span>
-                            <span style={{ color: '#aaa', fontWeight: 400 }}>score: {src.score.toFixed(3)}</span>
+                            <span style={{ color: 'var(--text-muted)', fontWeight: 400 }}>score: {src.score.toFixed(3)}</span>
                             <span style={{
                               fontSize: 10,
                               padding: '1px 6px',
@@ -386,27 +495,29 @@ export default function InsuranceQAPage() {
                               {badge.label}
                             </span>
                           </div>
-                          <div style={{ color: '#555', lineHeight: 1.5, whiteSpace: 'pre-wrap' }}>{src.text}</div>
+                          <div style={{ color: 'var(--text-secondary)', lineHeight: 1.5, whiteSpace: 'pre-wrap' }}>{src.text}</div>
                         </div>
                       );
                     })}
                   </div>
                 </details>
-                <div style={{ color: '#bbb', paddingLeft: 2 }}>↓</div>
-                <div><span style={{ color: '#0d47a1', fontWeight: 600 }}>Step3.</span> LLM 답변 생성{msg.debug?.model ? ` (${msg.debug.model})` : ''}{msg.debug?.context_chars ? ` · ${msg.debug.context_chars.toLocaleString()}자` : ''}</div>
+                <div style={{ color: 'var(--text-muted)', paddingLeft: 2 }}>↓</div>
+
+                {/* Step 4: LLM 답변 */}
+                <div><span style={{ color: 'var(--accent)', fontWeight: 600 }}>Step4.</span> LLM 답변 생성{msg.debug?.model ? ` (${msg.debug.model})` : ''}{msg.debug?.context_chars ? ` · ${msg.debug.context_chars.toLocaleString()}자` : ''}</div>
                 {msg.debug && (
                   <details style={{ marginLeft: 2, marginTop: 2 }}>
-                    <summary style={{ cursor: 'pointer', color: '#888', padding: '2px 0' }}>
+                    <summary style={{ cursor: 'pointer', color: 'var(--text-muted)', padding: '2px 0' }}>
                       LLM 프롬프트 보기
                     </summary>
                     <div style={{ marginTop: 4 }}>
-                      <div style={{ padding: '6px 10px', marginBottom: 4, background: '#fff', borderRadius: 4, border: '1px solid #e0e4ea' }}>
-                        <div style={{ fontWeight: 600, marginBottom: 4, color: '#0d47a1' }}>System</div>
-                        <div style={{ color: '#555', lineHeight: 1.5, whiteSpace: 'pre-wrap' }}>{msg.debug.system_prompt}</div>
+                      <div style={{ padding: '6px 10px', marginBottom: 4, background: 'var(--bg-primary)', borderRadius: 4, border: '1px solid var(--border-primary)' }}>
+                        <div style={{ fontWeight: 600, marginBottom: 4, color: 'var(--accent)' }}>System</div>
+                        <div style={{ color: 'var(--text-secondary)', lineHeight: 1.5, whiteSpace: 'pre-wrap' }}>{msg.debug.system_prompt}</div>
                       </div>
-                      <div style={{ padding: '6px 10px', background: '#fff', borderRadius: 4, border: '1px solid #e0e4ea' }}>
-                        <div style={{ fontWeight: 600, marginBottom: 4, color: '#0d47a1' }}>User</div>
-                        <div style={{ color: '#555', lineHeight: 1.5, whiteSpace: 'pre-wrap' }}>{msg.debug.user_prompt}</div>
+                      <div style={{ padding: '6px 10px', background: 'var(--bg-primary)', borderRadius: 4, border: '1px solid var(--border-primary)' }}>
+                        <div style={{ fontWeight: 600, marginBottom: 4, color: 'var(--accent)' }}>User</div>
+                        <div style={{ color: 'var(--text-secondary)', lineHeight: 1.5, whiteSpace: 'pre-wrap' }}>{msg.debug.user_prompt}</div>
                       </div>
                     </div>
                   </details>
@@ -417,7 +528,7 @@ export default function InsuranceQAPage() {
         ))}
         {loading && (
           <div style={{ display: 'flex', justifyContent: 'flex-start', marginBottom: 12 }}>
-            <div style={{ padding: '8px 12px', background: '#f8f9fa', border: '1px solid #e0e0e0', borderRadius: 8, fontSize: 12, color: '#888' }}>
+            <div style={{ padding: '8px 12px', background: 'var(--bg-secondary)', border: '1px solid var(--border-primary)', borderRadius: 8, fontSize: 12, color: 'var(--text-muted)' }}>
               응답 생성 중...
             </div>
           </div>
@@ -426,14 +537,14 @@ export default function InsuranceQAPage() {
       </div>
 
       {/* 입력 영역 */}
-      <div style={{ display: 'flex', gap: 6, padding: '8px 12px', borderTop: '1px solid #e0e0e0', background: '#fafafa' }}>
+      <div style={{ display: 'flex', gap: 6, padding: '8px 12px', borderTop: '1px solid var(--border-primary)', background: 'var(--bg-secondary)' }}>
         <input
           value={input}
           onChange={e => setInput(e.target.value)}
           onKeyDown={e => e.key === 'Enter' && handleSend()}
           placeholder={stage === 'search' ? '약관 검색어 입력 (비워두면 전체)...' : '질문 입력...'}
           disabled={loading}
-          style={{ flex: 1, padding: '6px 10px', border: '1px solid #ccc', borderRadius: 4, fontSize: 12, outline: 'none' }}
+          style={{ flex: 1, padding: '6px 10px', border: '1px solid var(--border-input)', borderRadius: 4, fontSize: 12, outline: 'none' }}
         />
         <button
           onClick={handleSend}
@@ -443,8 +554,8 @@ export default function InsuranceQAPage() {
             border: 'none',
             borderRadius: 4,
             fontSize: 12,
-            background: loading || (stage === 'qa' && !input.trim()) ? '#ccc' : '#2c3e6b',
-            color: '#fff',
+            background: loading || (stage === 'qa' && !input.trim()) ? 'var(--border-input)' : 'var(--accent)',
+            color: 'var(--text-on-accent)',
             cursor: loading || (stage === 'qa' && !input.trim()) ? 'default' : 'pointer',
           }}
         >

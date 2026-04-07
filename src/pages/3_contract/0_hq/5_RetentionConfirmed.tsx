@@ -166,7 +166,7 @@ export default function RetentionConfirmed() {
         <span className="record-count">[총 0 건]</span>
       </div>
 
-      <div style={{ margin: '4px 0 8px', fontSize: 12, color: '#666' }}>
+      <div style={{ margin: '4px 0 8px', fontSize: 12, color: 'var(--text-secondary)' }}>
         ※ 유지율은 확정 데이터 기준으로 산출됩니다.
       </div>
 

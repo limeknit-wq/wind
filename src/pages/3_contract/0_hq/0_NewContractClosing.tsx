@@ -232,7 +232,7 @@ export default function NewContractClosing() {
       </div>
 
       {/* Info text */}
-      <div className="info-text" style={{ margin: '8px 0', fontSize: 12, color: '#e74c3c' }}>
+      <div className="info-text" style={{ margin: '8px 0', fontSize: 12, color: 'var(--color-danger)' }}>
         ※ '환납화보험료'란, 보험료 납입방법 (월납, 2개월납...) 보험료를 월단위로 환산한 보험료를 의미합니다.
       </div>
 

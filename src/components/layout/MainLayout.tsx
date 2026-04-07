@@ -9,7 +9,7 @@ import { orgStore } from '../../store/orgStore';
 import type { TabItem } from '../../types';
 
 /** Build a breadcrumb path array for a given route path, e.g.
- *  ["My메가", "마이페이지", "내정보"]
+ *  ["My루트", "마이페이지", "내정보"]
  */
 function buildBreadcrumb(topMenuId: string, path: string): string[] {
   const topItem = topMenuItems.find((m) => m.id === topMenuId);
@@ -45,7 +45,7 @@ function detectTopMenu(path: string): string | undefined {
 
 const HOME_TAB: TabItem = {
   id: 'home',
-  label: '🏠',
+  label: '홈',
   path: '/',
   closable: false,
 };

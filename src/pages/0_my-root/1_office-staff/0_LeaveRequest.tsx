@@ -43,7 +43,7 @@ export default function LeaveRequest() {
         style={{
           padding: '8px 12px',
           fontSize: 13,
-          color: '#e74c3c',
+          color: 'var(--color-danger)',
           fontWeight: 500,
           marginBottom: 8,
         }}
@@ -57,28 +57,28 @@ export default function LeaveRequest() {
           display: 'flex',
           gap: 24,
           padding: '10px 16px',
-          background: '#f8f9fa',
-          border: '1px solid #ddd',
+          background: 'var(--bg-secondary)',
+          border: '1px solid var(--border-primary)',
           borderRadius: 4,
           marginBottom: 12,
           fontSize: 13,
         }}
       >
         <div>
-          <span style={{ color: '#666', marginRight: 8 }}>연차일수</span>
-          <span style={{ fontWeight: 600, color: '#333' }}>&nbsp;&nbsp;</span>
+          <span style={{ color: 'var(--text-secondary)', marginRight: 8 }}>연차일수</span>
+          <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>&nbsp;&nbsp;</span>
         </div>
         <div>
-          <span style={{ color: '#666', marginRight: 8 }}>사용가능 연차</span>
-          <span style={{ fontWeight: 600, color: '#333' }}>&nbsp;&nbsp;</span>
+          <span style={{ color: 'var(--text-secondary)', marginRight: 8 }}>사용가능 연차</span>
+          <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>&nbsp;&nbsp;</span>
         </div>
         <div>
-          <span style={{ color: '#666', marginRight: 8 }}>정기일수</span>
-          <span style={{ fontWeight: 600, color: '#333' }}>&nbsp;&nbsp;</span>
+          <span style={{ color: 'var(--text-secondary)', marginRight: 8 }}>정기일수</span>
+          <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>&nbsp;&nbsp;</span>
         </div>
         <div>
-          <span style={{ color: '#666', marginRight: 8 }}>사용가능 정기일수</span>
-          <span style={{ fontWeight: 600, color: '#333' }}>&nbsp;&nbsp;</span>
+          <span style={{ color: 'var(--text-secondary)', marginRight: 8 }}>사용가능 정기일수</span>
+          <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>&nbsp;&nbsp;</span>
         </div>
       </div>
 

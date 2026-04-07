@@ -18,7 +18,7 @@ const columns = [
   { key: 'remarks', label: '상태' },
 ];
 
-export default function MegaSanction() {
+export default function RootSanction() {
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
   const [sanctionType, setSanctionType] = useState('');
@@ -54,7 +54,7 @@ export default function MegaSanction() {
           <SearchInput placeholder="사원명" />
         </FilterRow>
       </FilterArea>
-      <DataTable columns={columns} data={data} title="메가 제재등록관리" totalCount={totalCount} />
+      <DataTable columns={columns} data={data} title="루트 제재등록관리" totalCount={totalCount} />
     </div>
   );
 }
