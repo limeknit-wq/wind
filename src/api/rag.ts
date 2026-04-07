@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 const ragClient = axios.create({
-  baseURL: 'http://localhost:8000',
+  baseURL: import.meta.env.VITE_RAG_BASE_URL || 'http://localhost:8000',
   // 대용량 컨텍스트(80k+ 자) + gpt-4.1-mini fallback 시 30s 를 넘기는 경우가
   // 있어 여유 있게 2분으로 상향. 서버는 정상 응답하더라도 여기서 끊기면
   // UI 에 "답변 생성 중 오류" 로 표시되므로 실제 에러와 구분이 어려움.
