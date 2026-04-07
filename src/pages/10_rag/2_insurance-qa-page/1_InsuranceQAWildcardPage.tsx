@@ -155,25 +155,6 @@ export default function InsuranceQAWildcardPage() {
     setQaHistory([]);
   };
 
-  const formatPageRanges = (pages: number[]): string => {
-    if (!pages || pages.length === 0) return '-';
-    const sorted = [...pages].sort((a, b) => a - b);
-    const ranges: string[] = [];
-    let start = sorted[0];
-    let prev = sorted[0];
-    for (let i = 1; i < sorted.length; i++) {
-      if (sorted[i] === prev + 1) {
-        prev = sorted[i];
-      } else {
-        ranges.push(start === prev ? `p${start}` : `p${start}-${prev}`);
-        start = sorted[i];
-        prev = sorted[i];
-      }
-    }
-    ranges.push(start === prev ? `p${start}` : `p${start}-${prev}`);
-    return ranges.join(', ');
-  };
-
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%', position: 'relative' }}>
       {toast && (
