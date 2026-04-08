@@ -12,7 +12,11 @@ interface ChatMessage {
   expandedPages?: number[];
   filteredOutPages?: number[];
   pageSimilarities?: Record<string, number>;
+  anchorSimilarities?: Record<string, number>;
+  anchorPageMap?: Record<string, number>;
   searchMeta?: SearchMeta;
+  contextChars?: number;
+  model?: string;
   debug?: QAPageDebug;
 }
 
@@ -115,7 +119,11 @@ export default function InsuranceQAPage() {
               expandedPages: meta.expanded_pages,
               filteredOutPages: meta.filtered_out_pages,
               pageSimilarities: meta.page_similarities,
+              anchorSimilarities: meta.anchor_similarities,
+              anchorPageMap: meta.anchor_page_map,
               searchMeta: meta.search_meta,
+              contextChars: meta.context_chars,
+              model: meta.model,
               debug: meta.debug,
             }];
           });
@@ -314,7 +322,7 @@ export default function InsuranceQAPage() {
                               }}
                             >
                               <span
-                                title="약관 PDF 하단에 인쇄된 실제 쪽수"
+                                title="PDF 물리 페이지 번호"
                                 style={{ color: 'var(--accent)', fontWeight: 600, flexShrink: 0 }}
                               >
                                 p.{vm.page}
@@ -399,29 +407,53 @@ export default function InsuranceQAPage() {
                       .sort((a, b) => a - b)
                       .map(p => {
                         const sim = msg.pageSimilarities?.[String(p)];
+                        const anchorSim = msg.anchorSimilarities?.[String(p)];
+                        const anchorPage = msg.anchorPageMap?.[String(p)];
                         const isFiltered = msg.filteredOutPages?.includes(p);
                         const isKnnHit = msg.searchMeta?.knn_pages?.some(kp => kp.page === p);
+                        const isAnchor = isKnnHit || anchorSim === 1.0;
                         return (
                           <span
                             key={p}
+                            title={isAnchor
+                              ? `앵커 페이지 (검색 히트)`
+                              : anchorPage != null
+                                ? `기준: p${anchorPage} / 앵커유사도: ${anchorSim?.toFixed(3) ?? '-'}`
+                                : undefined
+                            }
                             style={{
                               fontSize: 10,
-                              padding: '1px 6px',
+                              padding: '2px 6px',
                               borderRadius: 8,
                               background: isFiltered ? 'var(--bg-secondary)' : isKnnHit ? 'var(--accent-light)' : 'var(--bg-secondary)',
                               color: isFiltered ? 'var(--color-danger)' : 'var(--text-primary)',
                               border: isFiltered ? '1px solid var(--color-danger)' : isKnnHit ? '1px solid var(--accent)' : '1px solid var(--border-primary)',
                               textDecoration: isFiltered ? 'line-through' : 'none',
                               fontFamily: 'monospace',
+                              display: 'inline-flex',
+                              flexDirection: 'column',
+                              alignItems: 'center',
+                              lineHeight: 1.3,
                             }}
                           >
-                            p{p}
-                            {sim != null && (
-                              <span style={{ color: isFiltered ? 'var(--color-danger)' : 'var(--accent)', marginLeft: 2 }}>
-                                {sim.toFixed(2)}
+                            <span>
+                              p{p}
+                              {sim != null && (
+                                <span style={{ color: isFiltered ? 'var(--color-danger)' : 'var(--accent)', marginLeft: 2 }}>
+                                  {sim.toFixed(2)}
+                                </span>
+                              )}
+                              {isKnnHit && <span style={{ color: 'var(--accent)', marginLeft: 2 }}>★</span>}
+                            </span>
+                            {!isAnchor && anchorSim != null && (
+                              <span style={{
+                                fontSize: 9,
+                                color: isFiltered ? 'var(--color-danger)' : 'var(--text-muted)',
+                                opacity: isFiltered ? 0.6 : 0.8,
+                              }}>
+                                ←p{anchorPage} {anchorSim.toFixed(2)}
                               </span>
                             )}
-                            {isKnnHit && <span style={{ color: 'var(--accent)', marginLeft: 2 }}>★</span>}
                           </span>
                         );
                       })}
@@ -463,7 +495,7 @@ export default function InsuranceQAPage() {
                       return (
                         <div key={j} style={{ padding: '6px 10px', marginBottom: 4, background: 'var(--bg-primary)', borderRadius: 4, border: '1px solid var(--border-secondary)' }}>
                           <div style={{ fontWeight: 500, marginBottom: 2, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: 6 }}>
-                            <span title="약관 PDF 하단에 인쇄된 실제 쪽수">p.{src.page}</span>
+                            <span title="PDF 물리 페이지 번호">p.{src.page}</span>
                             <span style={{ color: 'var(--text-muted)', fontWeight: 400 }}>score: {src.score.toFixed(3)}</span>
                             <span style={{
                               fontSize: 10,
@@ -485,7 +517,24 @@ export default function InsuranceQAPage() {
                 <div style={{ color: 'var(--text-muted)', paddingLeft: 2 }}>↓</div>
 
                 {/* Step 4: LLM 답변 */}
-                <div><span style={{ color: 'var(--accent)', fontWeight: 600 }}>Step4.</span> LLM 답변 생성{msg.debug?.model ? ` (${msg.debug.model})` : ''}{msg.debug?.context_chars ? ` · ${msg.debug.context_chars.toLocaleString()}자` : ''}</div>
+                <div>
+                  <span style={{ color: 'var(--accent)', fontWeight: 600 }}>Step4.</span> LLM 답변 생성
+                  {(msg.model || msg.debug?.model) && ` (${msg.model || msg.debug?.model})`}
+                  {(msg.contextChars ?? msg.debug?.context_chars) != null && (
+                    <span style={{
+                      marginLeft: 6,
+                      fontSize: 11,
+                      padding: '1px 8px',
+                      borderRadius: 8,
+                      background: 'var(--accent-light)',
+                      color: 'var(--accent)',
+                      fontWeight: 600,
+                      fontFamily: 'monospace',
+                    }}>
+                      {(msg.contextChars ?? msg.debug?.context_chars)!.toLocaleString()}자 전달
+                    </span>
+                  )}
+                </div>
                 {msg.debug && (
                   <details style={{ marginLeft: 2, marginTop: 2 }}>
                     <summary style={{ cursor: 'pointer', color: 'var(--text-muted)', padding: '2px 0' }}>

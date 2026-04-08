@@ -14,10 +14,8 @@ const ragClient = axios.create({
 // 페이지 번호 의미 — 매우 중요
 // ---------------------------------------------------------------
 // 이 API 가 반환하는 모든 `page` / `hit_pages` / `expanded_pages` 값은
-// 약관 PDF 하단에 인쇄된 실제 쪽수(printed_page)이다. 즉, 사용자가 PDF
-// 뷰어에서 보는 페이지 번호와 정확히 일치한다. (인쇄 쪽수 추출이 불가능한
-// 표지/목차 등 예외 페이지에 한해 pdfplumber 물리 인덱스가 fallback 으로
-// 내려올 수 있다.) 프론트에서 "페이지" 로 안내하는 모든 표기는 이 값만
+// PDF 물리 페이지 번호(pdfplumber 기준 page_number)이다.
+// 프론트에서 "페이지" 로 안내하는 모든 표기는 이 값만
 // 사용해야 한다 — 다른 페이지 개념을 섞지 말 것.
 
 export interface MatchedKeyword {
@@ -27,7 +25,7 @@ export interface MatchedKeyword {
 }
 
 export interface VectorMatch {
-  /** 약관 하단에 인쇄된 실제 쪽수 (PDF 뷰어 기준). */
+  /** PDF 물리 페이지 번호. */
   page: number;
   text: string;
   score: number;
@@ -54,7 +52,7 @@ export interface SearchDocsPageResponse {
 
 export interface QASourcePage {
   score: number;
-  /** 약관 하단에 인쇄된 실제 쪽수 (PDF 뷰어 기준). */
+  /** PDF 물리 페이지 번호. */
   page: number;
   text: string;
   matched_by?: 'knn' | 'keyword' | 'both';
@@ -89,14 +87,18 @@ export interface QAPageResponse {
   question: string;
   source: string;
   index: string;
-  /** 약관 하단 인쇄 쪽수 기준 (PDF 뷰어의 페이지와 동일). */
+  /** PDF 물리 페이지 번호 기준. */
   hit_pages: number[];
-  /** 약관 하단 인쇄 쪽수 기준 — 히트 페이지를 ±page_expand 만큼 확장한 범위. */
+  /** PDF 물리 페이지 번호 기준 — 히트 페이지를 ±page_expand 만큼 확장한 범위. */
   expanded_pages: number[];
   /** 유사도 필터링으로 제거된 페이지 목록. */
   filtered_out_pages?: number[];
   /** 페이지별 max cosine similarity (display_page → score). */
   page_similarities?: Record<string, number>;
+  /** 각 페이지와 가장 가까운 앵커 페이지 간 max cosine similarity. */
+  anchor_similarities?: Record<string, number>;
+  /** 각 페이지의 기준 앵커 페이지 (display_page → anchor display_page). */
+  anchor_page_map?: Record<string, number>;
   answer: string;
   sources: QASourcePage[];
   search_meta?: SearchMeta;
@@ -118,8 +120,12 @@ export interface QAStreamMeta {
   expanded_pages: number[];
   filtered_out_pages: number[];
   page_similarities: Record<string, number>;
+  anchor_similarities: Record<string, number>;
+  anchor_page_map: Record<string, number>;
   sources: QASourcePage[];
   search_meta: SearchMeta;
+  model?: string;
+  context_chars?: number;
   debug?: QAPageDebug;
 }
 
