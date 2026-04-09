@@ -224,22 +224,18 @@ export default function ContractStatusHQ() {
         </FilterRow>
       </FilterArea>
 
-      {/* Info texts */}
-      <div style={{ margin: '8px 0', fontSize: 12 }}>
-        <div style={{ color: 'var(--color-danger)' }}>
-          ※ '가상계좌/방문수금'은 수납상태에서 확인 가능합니다.
-        </div>
-        <div style={{ color: 'var(--color-danger)' }}>
-          ※ 계약상태 : 유지, 실효, 해지, 만기 등 보험사에서 제공하는 상태입니다.
-        </div>
-        <div style={{ color: 'var(--color-danger)' }}>
-          ※ '환납화보험료'란, 보험료 납입방법 (월납, 2개월납...) 보험료를 월단위로 환산한 보험료를 의미합니다.
-        </div>
+      <div className="warning-text">
+        ※ '가상계좌/방문수금'은 수납상태에서 확인 가능합니다.
+      </div>
+      <div className="warning-text">
+        ※ 계약상태 : 유지, 실효, 해지, 만기 등 보험사에서 제공하는 상태입니다.
+      </div>
+      <div className="warning-text">
+        ※ '환납화보험료'란, 보험료 납입방법 (월납, 2개월납...) 보험료를 월단위로 환산한 보험료를 의미합니다.
       </div>
 
-      {/* Sub-tabs */}
-      <div style={{ marginTop: 8 }}>
-        <div className="sub-tab-bar">
+      <div>
+        <div className="sub-tabs">
           {SUB_TABS.map((tab) => (
             <button
               key={tab}

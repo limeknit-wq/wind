@@ -182,7 +182,7 @@ export default function CollectionContract() {
         </FilterRow>
       </FilterArea>
 
-      <div className="section-title" style={{ marginTop: 16 }}>
+      <div className="section-title mt-3">
         <span>조회건수</span>
         <span className="record-count">[총 0 건]</span>
       </div>

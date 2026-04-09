@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
+import { TextFilter } from '../../../components/shared/FilterField';
 import DataTable from '../../../components/shared/DataTable';
 
 const columns = [
@@ -25,69 +26,38 @@ export default function LeaveRequest() {
     <div className="page-content">
       <FilterArea onSearch={handleSearch}>
         <FilterRow>
-          <span className="filter-label">휴가년월</span>
-          <input
-            type="number"
-            className="filter-input"
-            value={leaveYear}
-            onChange={(e) => setLeaveYear(e.target.value)}
-            min={2000}
-            max={2100}
-            style={{ width: 80 }}
-          />
+          <TextFilter label="휴가년월" value={leaveYear} onChange={setLeaveYear} type="number" width={80} min={2000} max={2100} />
         </FilterRow>
       </FilterArea>
 
-      {/* Warning text */}
-      <div
-        style={{
-          padding: '8px 12px',
-          fontSize: 13,
-          color: 'var(--color-danger)',
-          fontWeight: 500,
-          marginBottom: 8,
-        }}
-      >
+      <div className="info-box danger">
         현재년 기준으로 과거데이터는 삭제불가능.
       </div>
 
-      {/* Leave stats */}
-      <div
-        style={{
-          display: 'flex',
-          gap: 24,
-          padding: '10px 16px',
-          background: 'var(--bg-secondary)',
-          border: '1px solid var(--border-primary)',
-          borderRadius: 4,
-          marginBottom: 12,
-          fontSize: 13,
-        }}
-      >
+      <div className="stat-bar">
         <div>
-          <span style={{ color: 'var(--text-secondary)', marginRight: 8 }}>연차일수</span>
-          <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>&nbsp;&nbsp;</span>
+          <span className="stat-label">연차일수</span>
+          <span className="stat-value">&nbsp;&nbsp;</span>
         </div>
         <div>
-          <span style={{ color: 'var(--text-secondary)', marginRight: 8 }}>사용가능 연차</span>
-          <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>&nbsp;&nbsp;</span>
+          <span className="stat-label">사용가능 연차</span>
+          <span className="stat-value">&nbsp;&nbsp;</span>
         </div>
         <div>
-          <span style={{ color: 'var(--text-secondary)', marginRight: 8 }}>정기일수</span>
-          <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>&nbsp;&nbsp;</span>
+          <span className="stat-label">정기일수</span>
+          <span className="stat-value">&nbsp;&nbsp;</span>
         </div>
         <div>
-          <span style={{ color: 'var(--text-secondary)', marginRight: 8 }}>사용가능 정기일수</span>
-          <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>&nbsp;&nbsp;</span>
+          <span className="stat-label">사용가능 정기일수</span>
+          <span className="stat-value">&nbsp;&nbsp;</span>
         </div>
       </div>
 
-      {/* Row actions */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+      <div className="page-top-bar">
         <div className="section-title" style={{ marginBottom: 0 }}>
           <span className="record-count">[총 0 건]</span>
         </div>
-        <div style={{ display: 'flex', gap: 4 }}>
+        <div className="page-actions" style={{ marginBottom: 0 }}>
           <button type="button" className="btn btn-sm">행추가</button>
           <button type="button" className="btn btn-sm">행삭제</button>
         </div>

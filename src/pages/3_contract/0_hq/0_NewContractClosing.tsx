@@ -215,9 +215,8 @@ export default function NewContractClosing() {
         </FilterRow>
       </FilterArea>
 
-      {/* Sub-tabs */}
-      <div style={{ marginTop: 16 }}>
-        <div className="sub-tab-bar">
+      <div className="mt-3">
+        <div className="sub-tabs">
           {SUB_TABS.map((tab) => (
             <button
               key={tab}
@@ -231,8 +230,7 @@ export default function NewContractClosing() {
         </div>
       </div>
 
-      {/* Info text */}
-      <div className="info-text" style={{ margin: '8px 0', fontSize: 12, color: 'var(--color-danger)' }}>
+      <div className="warning-text">
         ※ '환납화보험료'란, 보험료 납입방법 (월납, 2개월납...) 보험료를 월단위로 환산한 보험료를 의미합니다.
       </div>
 

@@ -179,14 +179,11 @@ export default function NonMaintained() {
         </FilterRow>
       </FilterArea>
 
-      {/* Info texts */}
-      <div style={{ margin: '8px 0', fontSize: 12 }}>
-        <div style={{ color: 'var(--color-danger)' }}>
-          ※ 루트넷 본사DATA 기준으로 조회됩니다.
-        </div>
-        <div style={{ color: 'var(--color-danger)' }}>
-          ※ 보험사에서 제공하는 데이터 기준이며, 실제와 다를 수 있습니다.
-        </div>
+      <div className="warning-text">
+        ※ 루트넷 본사DATA 기준으로 조회됩니다.
+      </div>
+      <div className="warning-text">
+        ※ 보험사에서 제공하는 데이터 기준이며, 실제와 다를 수 있습니다.
       </div>
 
       <DataTable

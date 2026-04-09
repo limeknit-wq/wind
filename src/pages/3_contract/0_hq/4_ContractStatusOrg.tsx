@@ -331,7 +331,7 @@ export default function ContractStatusOrg() {
 
         {/* Right: Table area */}
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div className="sub-tab-bar">
+          <div className="sub-tabs">
             {SUB_TABS.map((tab) => (
               <button
                 key={tab}

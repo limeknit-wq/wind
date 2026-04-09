@@ -133,9 +133,8 @@ export default function ConfirmationPrint() {
         </FilterRow>
       </FilterArea>
 
-      {/* Sub-tabs */}
-      <div style={{ marginTop: 16 }}>
-        <div className="sub-tab-bar">
+      <div className="mt-3">
+        <div className="sub-tabs">
           {SUB_TABS.map((tab) => (
             <button
               key={tab}

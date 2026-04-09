@@ -74,7 +74,7 @@ export default function OrgCode() {
       { label: '면적 ㎡', value: <input type="text" className="filter-input" style={{ width: 120 }} /> },
     ],
     [
-      { label: '주소', value: <><input type="text" className="filter-input" style={{ width: 80 }} /><button type="button" className="btn" style={{ marginLeft: 4 }}>🔍</button><input type="text" className="filter-input" style={{ width: 300, marginLeft: 4 }} /></>, span: 3 },
+      { label: '주소', value: <div className="flex-row"><input type="text" className="filter-input" style={{ width: 80 }} /><button type="button" className="btn">🔍</button><input type="text" className="filter-input" style={{ width: 300 }} /></div>, span: 3 },
     ],
     [
       { label: '비고', value: <input type="text" className="filter-input" style={{ width: '100%' }} />, span: 3 },
@@ -90,7 +90,7 @@ export default function OrgCode() {
         value: (
           <>
             <input type="text" className="filter-input" style={{ width: 120 }} defaultValue={raw?.storeName || ''} readOnly />
-            <span style={{ marginLeft: 8 }}>{raw?.storeCode || ''}</span>
+            <span className="ml-1">{raw?.storeCode || ''}</span>
           </>
         ),
       },
@@ -138,8 +138,8 @@ export default function OrgCode() {
           <FormTable title="조직 기본정보" fields={orgInfoFields} />
           <FormTable title="협회등록정보" fields={assocInfoFields} />
 
-          <div style={{ marginTop: 16 }}>
-            <div className="sub-tab-bar">
+          <div className="mt-2">
+            <div className="sub-tabs">
               {SUB_TABS.map((tab) => (
                 <button
                   key={tab}
@@ -151,7 +151,7 @@ export default function OrgCode() {
                 </button>
               ))}
             </div>
-            <div className="page-actions" style={{ marginTop: 8 }}>
+            <div className="page-actions mt-1">
               <button type="button" className="btn btn-primary">저장</button>
               <button type="button" className="btn btn-excel">엑셀</button>
               <button type="button" className="btn">행추가</button>

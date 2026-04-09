@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
-import { OrgFilter } from '../../../components/shared/FilterField';
+import { OrgFilter, MonthFilter } from '../../../components/shared/FilterField';
 
 export default function Attendance() {
   const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
@@ -45,19 +45,13 @@ export default function Attendance() {
           <OrgFilter values={orgValues} onChange={setOrgValues} />
         </FilterRow>
         <FilterRow>
-          <span className="filter-label">출석년월</span>
-          <input
-            type="month"
-            className="filter-date"
-            value={attendMonth}
-            onChange={(e) => setAttendMonth(e.target.value)}
-          />
+          <MonthFilter label="출석년월" value={attendMonth} onChange={setAttendMonth} />
         </FilterRow>
       </FilterArea>
 
-      <div style={{ display: 'flex', gap: 12, marginTop: 12 }}>
+      <div className="split-layout mt-1 gap-12">
         {/* Left: Organization tree */}
-        <div style={{ width: 240, flexShrink: 0 }}>
+        <div className="split-left" style={{ width: 240 }}>
           <div className="section-title">
             <span>조직</span>
             <span className="record-count">[총 0 건]</span>
@@ -77,7 +71,7 @@ export default function Attendance() {
         </div>
 
         {/* Right: Attendance area */}
-        <div style={{ flex: 1, minWidth: 0 }}>
+        <div className="split-right">
           {/* Overall attendance rate */}
           <div className="section-title">
             <span>전체 직원 출석률</span>

@@ -99,7 +99,7 @@ export default function AutoContractRegister() {
       <DataTable columns={upperColumns} data={data} title="자동차 계약등록" totalCount={totalCount} />
 
       <div className="card mt-3">
-        <div className="card-header" style={{ display: 'flex', gap: '4px', padding: '8px 16px' }}>
+        <div className="card-header">
           <button
             type="button"
             className={`btn btn-sm ${activeTab === '일반사항' ? 'btn-primary' : 'btn-outline-secondary'}`}
@@ -117,7 +117,7 @@ export default function AutoContractRegister() {
         </div>
         <div className="card-body">
           {activeTab === '일반사항' && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+            <div className="form-stack">
               <FormTable title="계약사항" fields={contractFields} />
               <FormTable title="계약자사항" fields={contractorFields} />
               <FormTable title="차량관련사항" fields={vehicleFields} />
@@ -128,7 +128,7 @@ export default function AutoContractRegister() {
             <div className="text-center text-muted py-5">수납/배서 내용</div>
           )}
 
-          <div style={{ display: 'flex', justifyContent: 'center', gap: '8px', marginTop: '16px' }}>
+          <div className="page-actions-center">
             <button type="button" className="btn btn-sm btn-primary" onClick={handleNew}>신규</button>
             <button type="button" className="btn btn-sm btn-primary" onClick={handleSave}>저장</button>
             <button type="button" className="btn btn-sm btn-danger" onClick={handleDelete}>삭제</button>

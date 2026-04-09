@@ -160,13 +160,12 @@ export default function RetentionHigh() {
         </FilterRow>
       </FilterArea>
 
-      {/* Section header */}
-      <div className="section-title" style={{ marginTop: 16 }}>
+      <div className="section-title mt-3">
         <span>조회건수</span>
         <span className="record-count">[총 0 건]</span>
       </div>
 
-      <div style={{ margin: '4px 0 8px', fontSize: 12, color: 'var(--text-secondary)' }}>
+      <div className="info-text">
         ※ 해당월도 산출 고액계약유지율 데이터 기준으로 산출됩니다.
       </div>
 

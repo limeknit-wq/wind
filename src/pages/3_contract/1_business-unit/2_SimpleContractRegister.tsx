@@ -112,18 +112,16 @@ export default function SimpleContractRegister() {
         </FilterRow>
       </FilterArea>
 
-      {/* Warning info text */}
-      <div style={{ margin: '8px 0', fontSize: 12, color: 'var(--color-danger)', fontWeight: 600 }}>
+      <div className="warning-text" style={{ fontWeight: 600 }}>
         ※ 계약간편등록은 사업단에서 간편하게 계약을 등록하는 기능입니다. 등록 후 본사에서 확인/승인 절차가 필요합니다.
       </div>
 
-      {/* Record count and row buttons */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 8 }}>
+      <div className="page-top-bar">
         <div className="section-title">
           <span>조회건수</span>
           <span className="record-count">[총 {data.length} 건]</span>
         </div>
-        <div style={{ display: 'flex', gap: 4 }}>
+        <div className="page-actions" style={{ marginBottom: 0 }}>
           <button type="button" className="btn" onClick={handleAddRow}>
             행추가
           </button>

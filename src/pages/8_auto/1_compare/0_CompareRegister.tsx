@@ -27,12 +27,12 @@ export default function CompareRegister() {
         <div className="card-header">
           <h6 className="mb-0">비교견적 등록</h6>
         </div>
-        <div className="card-body" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+        <div className="card-body form-stack">
           <FormTable title="차량정보" fields={vehicleFields} />
           <FormTable title="계약자정보" fields={contractorFields} />
           <FormTable title="보험사별 비교견적" fields={compareFields} />
 
-          <div style={{ display: 'flex', justifyContent: 'center', gap: '8px' }}>
+          <div className="page-actions-center">
             <button type="button" className="btn btn-sm btn-primary" onClick={handleSave}>저장</button>
             <button type="button" className="btn btn-sm btn-outline-secondary" onClick={handleReset}>초기화</button>
           </div>

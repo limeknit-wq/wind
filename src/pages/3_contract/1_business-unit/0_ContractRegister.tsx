@@ -97,7 +97,7 @@ export default function ContractRegister() {
       {
         label: '모집사원',
         value: (
-          <div style={{ display: 'flex', gap: 4, alignItems: 'center' }}>
+          <div className="flex-row">
             <input type="text" className="filter-input" style={{ width: 120 }} readOnly />
             <SearchInput
               value={recruitEmployee}
@@ -111,7 +111,7 @@ export default function ContractRegister() {
       {
         label: '수금사원',
         value: (
-          <div style={{ display: 'flex', gap: 4, alignItems: 'center' }}>
+          <div className="flex-row">
             <input type="text" className="filter-input" style={{ width: 120 }} readOnly />
             <SearchInput
               value={collectionEmployee}
@@ -305,9 +305,8 @@ export default function ContractRegister() {
         selectedIndex={selectedRowIndex}
       />
 
-      {/* Sub-tabs */}
-      <div style={{ marginTop: 16 }}>
-        <div className="sub-tab-bar">
+      <div className="mt-3">
+        <div className="sub-tabs">
           {SUB_TABS.map((tab) => (
             <button
               key={tab}
@@ -321,30 +320,23 @@ export default function ContractRegister() {
         </div>
       </div>
 
-      {/* Detail form for selected contract */}
-      <div style={{ marginTop: 8 }}>
+      <div className="form-stack" style={{ marginTop: 8 }}>
         <FormTable title="계약자 / 피보험자 정보" fields={detailContractorFields} />
         <FormTable title="계약 정보" fields={detailContractFields} />
 
-        {/* Share employees section */}
-        <div style={{ marginTop: 16 }}>
-          <DataTable
-            columns={shareColumns}
-            data={[]}
-            totalCount={0}
-            title="공유사원"
-          />
-        </div>
+        <DataTable
+          columns={shareColumns}
+          data={[]}
+          totalCount={0}
+          title="공유사원"
+        />
 
-        {/* Payment history section */}
-        <div style={{ marginTop: 16 }}>
-          <DataTable
-            columns={paymentHistoryColumns}
-            data={[]}
-            totalCount={0}
-            title="수납이력(본사관리)"
-          />
-        </div>
+        <DataTable
+          columns={paymentHistoryColumns}
+          data={[]}
+          totalCount={0}
+          title="수납이력(본사관리)"
+        />
       </div>
     </div>
   );

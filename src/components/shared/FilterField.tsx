@@ -186,19 +186,66 @@ interface TextFilterProps {
   onChange?: (value: string) => void;
   placeholder?: string;
   width?: number;
+  type?: string;
+  min?: number;
+  max?: number;
 }
 
-export function TextFilter({ label, value = '', onChange, placeholder, width }: TextFilterProps) {
+export function TextFilter({ label, value = '', onChange, placeholder, width, type = 'text', min, max }: TextFilterProps) {
   return (
     <>
       <span className="filter-label">{label}</span>
       <input
-        type="text"
+        type={type}
         className="filter-input"
         value={value}
         onChange={(e) => onChange?.(e.target.value)}
         placeholder={placeholder}
         style={width ? { width } : undefined}
+        min={min}
+        max={max}
+      />
+    </>
+  );
+}
+
+/* ========== DateFilter (single date) ========== */
+interface DateFilterProps {
+  label: string;
+  value?: string;
+  onChange?: (value: string) => void;
+}
+
+export function DateFilter({ label, value = '', onChange }: DateFilterProps) {
+  return (
+    <>
+      <span className="filter-label">{label}</span>
+      <input
+        type="date"
+        className="filter-date"
+        value={value}
+        onChange={(e) => onChange?.(e.target.value)}
+      />
+    </>
+  );
+}
+
+/* ========== MonthFilter ========== */
+interface MonthFilterProps {
+  label: string;
+  value?: string;
+  onChange?: (value: string) => void;
+}
+
+export function MonthFilter({ label, value = '', onChange }: MonthFilterProps) {
+  return (
+    <>
+      <span className="filter-label">{label}</span>
+      <input
+        type="month"
+        className="filter-date"
+        value={value}
+        onChange={(e) => onChange?.(e.target.value)}
       />
     </>
   );

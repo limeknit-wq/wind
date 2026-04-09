@@ -64,7 +64,7 @@ export default function MyInfo() {
       {
         label: '유치사원',
         value: (
-          <div style={{ display: 'flex', gap: 4, alignItems: 'center' }}>
+          <div className="flex-row">
             <input type="text" className="filter-input" style={{ width: 120 }} readOnly />
             <button type="button" className="btn btn-sm">검색</button>
           </div>
@@ -90,7 +90,7 @@ export default function MyInfo() {
       {
         label: '재적구분',
         value: (
-          <div style={{ display: 'flex', gap: 4 }}>
+          <div className="flex-row">
             <select className="filter-select" defaultValue="임직원">
               <option value="임직원">임직원</option>
               <option value="위촉직">위촉직</option>
@@ -127,8 +127,8 @@ export default function MyInfo() {
       {
         label: '주소',
         value: (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-            <div style={{ display: 'flex', gap: 4, alignItems: 'center' }}>
+          <div className="flex-col">
+            <div className="flex-row">
               <input type="text" className="filter-input" placeholder="우편번호" style={{ width: 100 }} readOnly />
               <button type="button" className="btn btn-sm">검색</button>
             </div>
@@ -159,15 +159,15 @@ export default function MyInfo() {
       {
         label: '생보협회',
         value: (
-          <div style={{ display: 'flex', gap: 4, alignItems: 'center' }}>
+          <div className="flex-row">
             <select className="filter-select">
               <option value="">-선택-</option>
               <option value="등록">등록</option>
               <option value="말소">말소</option>
             </select>
-            <span className="filter-label" style={{ marginLeft: 8 }}>협회등록일</span>
+            <span className="filter-label ml-1">협회등록일</span>
             <input type="date" className="filter-date" />
-            <span className="filter-label" style={{ marginLeft: 8 }}>협회말소일</span>
+            <span className="filter-label ml-1">협회말소일</span>
             <input type="date" className="filter-date" />
           </div>
         ),
@@ -178,15 +178,15 @@ export default function MyInfo() {
       {
         label: '손보협회',
         value: (
-          <div style={{ display: 'flex', gap: 4, alignItems: 'center' }}>
+          <div className="flex-row">
             <select className="filter-select">
               <option value="">-선택-</option>
               <option value="등록">등록</option>
               <option value="말소">말소</option>
             </select>
-            <span className="filter-label" style={{ marginLeft: 8 }}>협회등록일</span>
+            <span className="filter-label ml-1">협회등록일</span>
             <input type="date" className="filter-date" />
-            <span className="filter-label" style={{ marginLeft: 8 }}>협회말소일</span>
+            <span className="filter-label ml-1">협회말소일</span>
             <input type="date" className="filter-date" />
           </div>
         ),
@@ -268,7 +268,7 @@ export default function MyInfo() {
       {
         label: '소득구분',
         value: (
-          <div style={{ display: 'flex', gap: 12 }}>
+          <div className="flex-row gap-12">
             <label className="filter-radio">
               <input type="checkbox" /> 근로소득
             </label>
@@ -287,7 +287,7 @@ export default function MyInfo() {
 
   return (
     <div className="page-content">
-      <div className="page-actions" style={{ marginBottom: 8 }}>
+      <div className="page-actions mb-1">
         <button type="button" className="btn btn-primary">저장</button>
       </div>
 
@@ -298,9 +298,8 @@ export default function MyInfo() {
       <FormTable fields={licenseFields} />
       <FormTable fields={incomeFields} />
 
-      {/* Sub-tabs area */}
-      <div style={{ marginTop: 16 }}>
-        <div className="sub-tab-bar">
+      <div className="mt-3">
+        <div className="sub-tabs">
           {SUB_TABS.map((tab) => (
             <button
               key={tab}
@@ -313,7 +312,7 @@ export default function MyInfo() {
           ))}
         </div>
 
-        <div style={{ marginTop: 8 }}>
+        <div className="mt-1">
           {activeSubTab === '사용연코드(사업단)' && (
             <DataTable
               columns={insuranceColumns}

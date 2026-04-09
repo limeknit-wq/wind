@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
+import FormTable from '../../../components/shared/FormTable';
 import { SelectFilter, DateRangeFilter, TextFilter } from '../../../components/shared/FilterField';
 import { systemApi } from '../../../api/9_system';
 import { BUSINESS_UNIT_OPTIONS, POPUP_TYPE_OPTIONS, POPUP_CLOSE_TYPE_OPTIONS } from '../../../constants/options';
@@ -81,98 +82,101 @@ export default function PopupMgmt() {
         </FilterRow>
       </FilterArea>
 
-      {/* 좌우 분할 레이아웃 */}
-      <div style={{ display: 'flex', gap: '16px', marginTop: '8px' }}>
-        {/* 왼쪽: 목록 테이블 */}
-        <div style={{ flex: '0 0 400px' }}>
+      <div className="split-layout" style={{ marginTop: 8 }}>
+        <div className="split-left" style={{ width: 400 }}>
           <DataTable columns={listColumns} data={data} title="팝업 목록" totalCount={totalCount} />
         </div>
 
-        {/* 오른쪽: 상세정보 */}
-        <div style={{ flex: 1 }}>
-          <div className="card">
-            <div className="card-header">
-              <h6 className="mb-0">상세정보</h6>
-            </div>
-            <div className="card-body">
-              {/* 사업단 체크박스 그리드 */}
-              <div className="mb-3">
-                <label className="form-label fw-bold" style={{ fontSize: '13px' }}>사업단</label>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '4px' }}>
-                  {buOptions.map(bu => (
-                    <label key={bu} style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '12px' }}>
-                      <input
-                        type="checkbox"
-                        checked={bu === '전체' ? selectedBu.length === buOptions.length - 1 : selectedBu.includes(bu)}
-                        onChange={() => handleBuToggle(bu)}
-                      />
-                      {bu}
-                    </label>
-                  ))}
-                </div>
-              </div>
+        <div className="split-right">
+          <FormTable
+            title="상세정보"
+            fields={[
+              [{
+                label: '사업단',
+                value: (
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 4 }}>
+                    {buOptions.map(bu => (
+                      <label key={bu} className="filter-radio">
+                        <input
+                          type="checkbox"
+                          checked={bu === '전체' ? selectedBu.length === buOptions.length - 1 : selectedBu.includes(bu)}
+                          onChange={() => handleBuToggle(bu)}
+                        />
+                        {bu}
+                      </label>
+                    ))}
+                  </div>
+                ),
+                span: 3,
+              }],
+              [
+                { label: '제목', value: <input type="text" className="filter-input" style={{ width: '100%' }} /> },
+                { label: '게시순서', value: <input type="number" className="filter-input" style={{ width: 80 }} /> },
+              ],
+              [
+                {
+                  label: '게시기간',
+                  value: (
+                    <>
+                      <input type="date" className="filter-date" />
+                      <span className="filter-separator">~</span>
+                      <input type="date" className="filter-date" />
+                    </>
+                  ),
+                },
+                { label: '사용유무', value: (
+                  <select className="filter-select">
+                    <option value="">선택</option>
+                    <option value="Y">사용</option>
+                    <option value="N">미사용</option>
+                  </select>
+                )},
+              ],
+              [
+                { label: '팝업종류', value: (
+                  <select className="filter-select">
+                    {POPUP_TYPE_OPTIONS.map((opt) => (
+                      <option key={opt.value} value={opt.value}>{opt.label}</option>
+                    ))}
+                  </select>
+                )},
+                { label: '닫기종류', value: (
+                  <select className="filter-select">
+                    {POPUP_CLOSE_TYPE_OPTIONS.map((opt) => (
+                      <option key={opt.value} value={opt.value}>{opt.label}</option>
+                    ))}
+                  </select>
+                )},
+              ],
+              [
+                {
+                  label: '크기(가로,세로)',
+                  value: (
+                    <>
+                      <input type="text" className="filter-input" placeholder="가로" style={{ width: 80 }} />
+                      <span>x</span>
+                      <input type="text" className="filter-input" placeholder="세로" style={{ width: 80 }} />
+                    </>
+                  ),
+                },
+                { label: '연결게시물번호', value: <input type="text" className="filter-input" style={{ width: 120 }} /> },
+              ],
+              [
+                { label: '연결커뮤니티', value: (
+                  <select className="filter-select">
+                    {COMMUNITY_OPTIONS.map((opt) => (
+                      <option key={opt.value} value={opt.value}>{opt.label}</option>
+                    ))}
+                  </select>
+                )},
+              ],
+            ]}
+          />
 
-              {/* 상세 필드 */}
-              <div style={{ display: 'grid', gridTemplateColumns: '120px 1fr', gap: '8px', alignItems: 'center' }}>
-                <label className="form-label mb-0" style={{ fontSize: '13px' }}>제목</label>
-                <input type="text" className="form-control form-control-sm" />
-
-                <label className="form-label mb-0" style={{ fontSize: '13px' }}>게시기간</label>
-                <div style={{ display: 'flex', gap: '4px', alignItems: 'center' }}>
-                  <input type="date" className="form-control form-control-sm" />
-                  <span>~</span>
-                  <input type="date" className="form-control form-control-sm" />
-                </div>
-
-                <label className="form-label mb-0" style={{ fontSize: '13px' }}>팝업종류</label>
-                <select className="form-select form-select-sm">
-                  {POPUP_TYPE_OPTIONS.map((opt) => (
-                    <option key={opt.value} value={opt.value}>{opt.label}</option>
-                  ))}
-                </select>
-
-                <label className="form-label mb-0" style={{ fontSize: '13px' }}>크기(가로,세로)</label>
-                <div style={{ display: 'flex', gap: '4px', alignItems: 'center' }}>
-                  <input type="text" className="form-control form-control-sm" placeholder="가로" />
-                  <span>x</span>
-                  <input type="text" className="form-control form-control-sm" placeholder="세로" />
-                </div>
-
-                <label className="form-label mb-0" style={{ fontSize: '13px' }}>게시순서</label>
-                <input type="number" className="form-control form-control-sm" />
-
-                <label className="form-label mb-0" style={{ fontSize: '13px' }}>닫기종류</label>
-                <select className="form-select form-select-sm">
-                  {POPUP_CLOSE_TYPE_OPTIONS.map((opt) => (
-                    <option key={opt.value} value={opt.value}>{opt.label}</option>
-                  ))}
-                </select>
-
-                <label className="form-label mb-0" style={{ fontSize: '13px' }}>사용유무</label>
-                <select className="form-select form-select-sm">
-                  <option value="">선택</option>
-                  <option value="Y">사용</option>
-                  <option value="N">미사용</option>
-                </select>
-
-                <label className="form-label mb-0" style={{ fontSize: '13px' }}>연결커뮤니티</label>
-                <select className="form-select form-select-sm">
-                  {COMMUNITY_OPTIONS.map((opt) => (
-                    <option key={opt.value} value={opt.value}>{opt.label}</option>
-                  ))}
-                </select>
-
-                <label className="form-label mb-0" style={{ fontSize: '13px' }}>연결게시물번호</label>
-                <input type="text" className="form-control form-control-sm" />
-              </div>
-
-              {/* 버튼 영역 */}
-              <div style={{ display: 'flex', justifyContent: 'center', gap: '8px', marginTop: '16px' }}>
-                <button type="button" className="btn btn-sm btn-primary" onClick={handleNew}>신규</button>
-                <button type="button" className="btn btn-sm btn-primary" onClick={handleSave}>저장</button>
-                <button type="button" className="btn btn-sm btn-danger" onClick={handleDelete}>삭제</button>
-              </div>
-            </div>
+          <div className="page-actions-center">
+            <button type="button" className="btn btn-sm btn-primary" onClick={handleNew}>신규</button>
+            <button type="button" className="btn btn-sm btn-primary" onClick={handleSave}>저장</button>
+            <button type="button" className="btn btn-sm btn-danger" onClick={handleDelete}>삭제</button>
           </div>
         </div>
       </div>

@@ -84,7 +84,7 @@ export default function HighAmountLapse() {
         </FilterRow>
       </FilterArea>
 
-      <div className="tab-buttons" style={{ display: 'flex', gap: '4px', marginBottom: '8px' }}>
+      <div className="toggle-tabs">
         <button
           type="button"
           className={`btn btn-sm ${activeTab === '고액계약' ? 'btn-primary' : 'btn-outline-secondary'}`}
@@ -105,11 +105,13 @@ export default function HighAmountLapse() {
         <DataTable columns={columns} data={data} title="고액계약미유지" totalCount={totalCount} />
       )}
       {activeTab === '사유서 업로드 다운로드' && (
-        <div className="card p-4">
-          <h6>사유서 업로드 다운로드</h6>
-          <div style={{ display: 'flex', gap: '8px', marginTop: '12px' }}>
-            <button type="button" className="btn btn-sm btn-outline-primary">사유서 업로드</button>
-            <button type="button" className="btn btn-sm btn-outline-primary">사유서 다운로드</button>
+        <div className="card">
+          <div className="card-body">
+            <h6>사유서 업로드 다운로드</h6>
+            <div className="page-actions" style={{ justifyContent: 'flex-start', marginTop: 12, marginBottom: 0 }}>
+              <button type="button" className="btn btn-sm btn-outline-primary">사유서 업로드</button>
+              <button type="button" className="btn btn-sm btn-outline-primary">사유서 다운로드</button>
+            </div>
           </div>
         </div>
       )}

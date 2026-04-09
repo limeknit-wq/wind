@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
+import { DateFilter } from '../../../components/shared/FilterField';
 import { contractApi } from '../../../api/3_contract';
 
 const columns = [
@@ -76,30 +77,21 @@ export default function DataUpload() {
         }
       >
         <FilterRow>
-          <span className="filter-label">작성일자</span>
-          <input
-            type="date"
-            className="filter-date"
-            value={writeDate}
-            onChange={(e) => setWriteDate(e.target.value)}
-          />
+          <DateFilter label="작성일자" value={writeDate} onChange={setWriteDate} />
         </FilterRow>
       </FilterArea>
 
-      {/* Info texts */}
-      <div style={{ margin: '8px 0', fontSize: 12 }}>
-        <div style={{ color: 'var(--color-danger)' }}>
-          ※ 신계약 업로드는 매월 1일 ~ 말일까지의 계약을 익월 초에 업로드합니다.
-        </div>
-        <div style={{ color: 'var(--color-danger)' }}>
-          ※ 수금 업로드는 매월 수금반영일자 기준으로 업로드합니다.
-        </div>
-        <div style={{ color: 'var(--color-danger)' }}>
-          ※ 보유 업로드는 반영기준일 기준으로 업로드합니다.
-        </div>
-        <div style={{ color: 'var(--color-danger)' }}>
-          ※ 업로드 스케줄은 보험사별로 상이할 수 있습니다.
-        </div>
+      <div className="warning-text">
+        ※ 신계약 업로드는 매월 1일 ~ 말일까지의 계약을 익월 초에 업로드합니다.
+      </div>
+      <div className="warning-text">
+        ※ 수금 업로드는 매월 수금반영일자 기준으로 업로드합니다.
+      </div>
+      <div className="warning-text">
+        ※ 보유 업로드는 반영기준일 기준으로 업로드합니다.
+      </div>
+      <div className="warning-text">
+        ※ 업로드 스케줄은 보험사별로 상이할 수 있습니다.
       </div>
 
       <DataTable

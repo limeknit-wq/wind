@@ -41,7 +41,7 @@ export default function Weight() {
           <SelectFilter label="지표그룹" options={INDICATOR_GROUP_OPTIONS} value={indicatorGroup} onChange={setIndicatorGroup} />
         </FilterRow>
       </FilterArea>
-      <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '8px' }}>
+      <div className="page-actions">
         <button type="button" className="btn btn-sm btn-primary" onClick={handleSave}>저장</button>
       </div>
       <DataTable columns={columns} data={data} title="가중치설정" totalCount={totalCount} />

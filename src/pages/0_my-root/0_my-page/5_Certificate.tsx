@@ -122,25 +122,15 @@ export default function Certificate() {
         </FilterRow>
       </FilterArea>
 
-      <div
-        style={{
-          padding: '8px 12px',
-          background: 'var(--bg-secondary)',
-          border: '1px solid var(--border-primary)',
-          borderRadius: 4,
-          fontSize: 13,
-          color: 'var(--color-warning)',
-          marginBottom: 12,
-        }}
-      >
+      <div className="info-box warning">
         증명서 신청 및 발행 내역을 관리합니다. 행추가 후 정보를 입력하고 저장하세요.
       </div>
 
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+      <div className="page-top-bar">
         <div className="section-title" style={{ marginBottom: 0 }}>
           <span className="record-count">[총 0 건]</span>
         </div>
-        <div style={{ display: 'flex', gap: 4 }}>
+        <div className="page-actions" style={{ marginBottom: 0 }}>
           <button type="button" className="btn btn-sm">행추가</button>
           <button type="button" className="btn btn-sm">행삭제</button>
         </div>
