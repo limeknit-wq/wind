@@ -57,6 +57,24 @@ ROOT 보험 종합 업무 관리 시스템 프론트엔드. 작업 시 아래 �
 
 raw HTML 대신 `src/components/shared/`의 컴포넌트를 사용하세요.
 
+### 공통 컴포넌트 인벤토리
+
+> ⚠️ **이 표는 `src/components/shared/`에 새 컴포넌트를 추가하거나 기존 컴포넌트를 제거할 때마다 반드시 함께 갱신할 것.** 표가 실제 코드와 어긋나면 신뢰성이 떨어져서 아예 안 보게 됩니다.
+
+| 컴포넌트 | 파일 | 용도 |
+|---------|------|------|
+| `FilterArea` | `FilterArea.tsx` | 페이지 상단 필터 박스 (조회/CSV/엑셀/extraButtons 자동 배치) |
+| `FilterRow` | `FilterRow.tsx` | FilterArea 안의 한 줄 (label + 입력 그룹) |
+| `FilterField` (named exports) | `FilterField.tsx` | `OrgFilter` / `SelectFilter` / `TextFilter` / `DateFilter` / `MonthFilter` / `DateRangeFilter` / `RadioFilter` / `SearchInput` / `CheckboxFilter` |
+| `DataTable` | `DataTable.tsx` | 그리드 테이블 (그룹 헤더, footer 합계, 행 클릭 지원) |
+| `FormTable` | `FormTable.tsx` | 라벨-값 배치의 폼 그리드 |
+| `FormField` (named exports) | `FormField.tsx` | `FormInput` / `FormSelect` / `FormDate` / `FormMonth` / `FormTextarea` / `FormCheckbox` / `FormRadio` / `FormSearchField` |
+| `OrgTree` | `OrgTree.tsx` | **점포 데이터 전용** 트리 (storeCode/storeName, 점포/접기/열기 라디오 헤더 포함) |
+| `Tree` | `Tree.tsx` | **단순 id/name 트리** (도메인 무관, 헤더 없음). 새 트리는 기본적으로 이걸 사용 |
+| `Calendar` | `Calendar.tsx` | 달력 위젯 |
+| `BoardPage` | `BoardPage.tsx` | 게시판 페이지 공통 골격 |
+| `icons` (named exports) | `icons.tsx` | 공용 SVG 아이콘 (`SearchIcon` 등). 신규 아이콘은 모두 여기에 추가 |
+
 ### 필터 영역
 
 ```tsx
@@ -143,6 +161,43 @@ import {
 표준 폭(60/80/100/120/140/160/180/200/240/300/400)이면 자동으로 `w-*` 유틸 클래스가 적용되고,
 비표준 값이면 inline `style`로 fallback 됩니다. 따라서 사용자는 `width={120}`만 쓰면 됩니다.
 
+### 트리
+
+```tsx
+import Tree, { type TreeNode } from '../../../components/shared/Tree';
+
+const orgTreeData: TreeNode[] = [
+  { id: 'root', name: '루트', children: [
+    { id: 'bu1', name: '사업단1' },
+    { id: 'bu2', name: '사업단2' },
+  ]},
+];
+
+<Tree nodes={orgTreeData} selectedId={selectedId} onSelect={setSelectedId} />
+```
+
+- **`Tree`** : 단순 `id`/`name`/`children?` 모델. 도메인 무관. 새 트리가 필요하면 이걸 먼저 검토.
+- **`OrgTree`** : 점포 트리 전용 (`storeCode`/`storeName` + 점포/접기/열기 라디오 헤더). `useOrgTree()` 스토어와 연동되는 케이스에서만 사용.
+
+**금지**: 페이지 안에서 자체 `OrgTreeItem` / `TreeNode` 함수를 새로 정의하지 말 것. 두 트리 컴포넌트로 커버 안 되는 케이스라면 `Tree.tsx`에 prop을 추가해 확장.
+
+### 공용 SVG 아이콘
+
+이모지(🔍, 📅 등) 대신 `src/components/shared/icons.tsx`의 SVG 아이콘 컴포넌트를 사용합니다.
+
+```tsx
+import { SearchIcon } from '../../../components/shared/icons';
+
+<button className="btn btn-sm" onClick={openPopup}>
+  <SearchIcon />
+</button>
+```
+
+- **Lucide**(https://lucide.dev) 스타일 inline SVG. `currentColor` stroke로 부모의 `color`를 그대로 따름 → 다크모드 자동 대응.
+- 기본 size는 14px. 필요시 `<SearchIcon size={16} />`로 조정.
+- **새 아이콘이 필요하면 반드시 `icons.tsx`에 추가**하고 export 한 뒤 사용. 페이지에서 인라인 SVG를 직접 박지 말 것.
+- 예외: `Header.tsx`의 SunIcon/MailIcon 등은 layout 전용이라 그 파일 안에 정의돼 있음. 페이지/공용 아이콘은 모두 `icons.tsx`로.
+
 ## 3. 버튼 규칙
 
 | 클래스 | 용도 | 예시 |
@@ -156,8 +211,10 @@ import {
 | `btn btn-sm btn-primary` | 인라인 강조 액션 | (탭 활성 등) |
 
 **핵심 기준**:
-- 페이지 전체에 영향: `btn` (기본 사이즈)
-- 테이블/폼 내부 작은 액션: `btn btn-sm`
+- 페이지 전체에 영향: 기본 사이즈 `btn` + 색상 변형
+- 테이블/폼 내부 작은 액션: `btn btn-sm` + (필요 시) 색상 변형
+
+⚠️ **단독 `className="btn"`은 사용 금지.** 반드시 색상/스타일 변형(`btn-primary`, `btn-danger`, `btn-outline-primary`, `btn-outline-secondary`, `btn-excel`, `btn-sm` 등)이 함께 와야 합니다. 그냥 `btn`만 쓰면 의도(주요/보조/위험/인라인)가 코드에서 드러나지 않아 일관성이 깨집니다.
 
 ## 4. 레이아웃 / 간격 클래스
 
@@ -215,7 +272,26 @@ import {
 | `w-140` | 140px | `w-400` | 400px |
 | `w-160` | 160px | `w-full` | 100% |
 
-`FormInput` / `FormSelect` 등의 `width` prop이 표준 값이면 이 클래스가 자동 적용됩니다.
+### ⚠️ 유틸리티 클래스는 항상 파일 맨 끝에
+
+`index.css`의 utility 섹션은 **파일 최하단**에 위치합니다. 새 유틸 클래스(`mt-*`, `mb-*`, `gap-*`, `w-*`, `flex-*` 등)를 추가할 때는 **반드시 파일 끝의 `Utility classes` 섹션 안**에 추가하세요.
+
+> 참고: 위의 "간격 유틸리티" / "Width 유틸리티" 표는 **CLAUDE.md용 가이드 문서**일 뿐, 실제 CSS 정의는 `index.css` 맨 끝의 한 곳에서 관리됩니다. 새 유틸을 추가하면 양쪽(코드 + 이 문서) 모두 갱신하세요.
+
+**왜?** CSS는 같은 specificity일 때 **나중에 정의된 규칙이 이깁니다**. 만약 `.mb-0`을 파일 중간에 두면, 그 뒤에 정의된 `.page-actions { margin-bottom: 8px }` 같은 semantic 클래스가 `.mb-0`을 덮어버려서 `<div className="page-actions mb-0">`이 의도대로 동작하지 않습니다. (실제로 이 사고가 한 번 났었음)
+
+```css
+/* ❌ 잘못 — 파일 중간 */
+.mb-0 { margin-bottom: 0; }
+...
+.page-actions { margin-bottom: 8px; }  /* mb-0을 덮어버림 */
+
+/* ✅ 올바름 — 파일 맨 끝 */
+.page-actions { margin-bottom: 8px; }
+...
+/* 파일 맨 끝 Utility classes 섹션 */
+.mb-0 { margin-bottom: 0; }  /* 항상 이김 */
+```
 
 ## 5. 인라인 스타일 사용 기준
 
@@ -285,8 +361,9 @@ const fetchData = () => {
 
 - [ ] 모든 색상이 CSS 변수(`var(--*)`)인가?
 - [ ] FilterArea/DataTable/FormTable 같은 공통 컴포넌트를 사용했는가?
-- [ ] FilterArea 내부에 raw `<input>`/`<select>`가 없는가? (→ FilterField 사용)
-- [ ] FormTable의 `value`에 raw `<input>`/`<select>`가 없는가? (→ FormField 사용)
+- [ ] FilterArea 내부에 raw `<input>`/`<select>`/`<textarea>`가 없는가? (→ FilterField 사용)
+- [ ] FormTable의 `value`에 raw `<input>`/`<select>`/`<textarea>`가 없는가? (→ FormField 사용)
+- [ ] 단독 `className="btn"`이 없는가? (→ 색상/스타일 변형 필수)
 - [ ] 버튼 클래스 규칙(`btn` vs `btn btn-sm`)을 따랐는가?
 - [ ] 인라인 스타일이 동적 값에만 사용되고 있는가? (정적 width는 `w-*` 클래스)
 - [ ] 다크모드에서도 정상 표시되는가? (헤더 우측 🌙/☀️ 토글로 확인)
