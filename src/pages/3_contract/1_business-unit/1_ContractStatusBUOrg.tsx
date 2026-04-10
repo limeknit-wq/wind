@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
+import Tree, { type TreeNode } from '../../../components/shared/Tree';
 import {
   OrgFilter,
   DateRangeFilter,
@@ -60,13 +61,7 @@ const footerData: Record<string, any> = {
   collectionApplyDate: '',
 };
 
-interface OrgTreeNode {
-  id: string;
-  name: string;
-  children?: OrgTreeNode[];
-}
-
-const orgTreeData: OrgTreeNode[] = [
+const orgTreeData: TreeNode[] = [
   {
     id: 'root',
     name: '루트',
@@ -77,53 +72,6 @@ const orgTreeData: OrgTreeNode[] = [
     ],
   },
 ];
-
-function OrgTreeItem({
-  node,
-  level,
-  selectedId,
-  onSelect,
-}: {
-  node: OrgTreeNode;
-  level: number;
-  selectedId: string;
-  onSelect: (id: string) => void;
-}) {
-  const [expanded, setExpanded] = useState(level === 0);
-
-  return (
-    <div>
-      <div
-        style={{
-          paddingLeft: level * 16 + 8,
-          padding: '4px 8px 4px ' + (level * 16 + 8) + 'px',
-          cursor: 'pointer',
-          backgroundColor: selectedId === node.id ? '#e8f0fe' : 'transparent',
-          fontSize: 13,
-        }}
-        onClick={() => {
-          onSelect(node.id);
-          if (node.children) setExpanded(!expanded);
-        }}
-      >
-        {node.children && (
-          <span style={{ marginRight: 4 }}>{expanded ? '▼' : '▶'}</span>
-        )}
-        {node.name}
-      </div>
-      {expanded &&
-        node.children?.map((child) => (
-          <OrgTreeItem
-            key={child.id}
-            node={child}
-            level={level + 1}
-            selectedId={selectedId}
-            onSelect={onSelect}
-          />
-        ))}
-    </div>
-  );
-}
 
 export default function ContractStatusBUOrg() {
   const [insuranceType, setInsuranceType] = useState('all');
@@ -272,7 +220,7 @@ export default function ContractStatusBUOrg() {
           style={{
             width: 220,
             minWidth: 220,
-            border: '1px solid #ddd',
+            border: '1px solid var(--border-primary)',
             borderRadius: 4,
             overflow: 'auto',
             maxHeight: 500,
@@ -281,8 +229,8 @@ export default function ContractStatusBUOrg() {
           <div
             style={{
               padding: '8px 12px',
-              backgroundColor: '#f5f5f5',
-              borderBottom: '1px solid #ddd',
+              backgroundColor: 'var(--bg-secondary)',
+              borderBottom: '1px solid var(--border-primary)',
               fontWeight: 600,
               fontSize: 13,
             }}
@@ -290,15 +238,11 @@ export default function ContractStatusBUOrg() {
             조직
           </div>
           <div style={{ padding: '4px 0' }}>
-            {orgTreeData.map((node) => (
-              <OrgTreeItem
-                key={node.id}
-                node={node}
-                level={0}
-                selectedId={selectedOrgId}
-                onSelect={setSelectedOrgId}
-              />
-            ))}
+            <Tree
+              nodes={orgTreeData}
+              selectedId={selectedOrgId}
+              onSelect={setSelectedOrgId}
+            />
           </div>
         </div>
 

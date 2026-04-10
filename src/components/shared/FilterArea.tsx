@@ -30,7 +30,7 @@ export default function FilterArea({
       <div className="filter-area">
         {children}
         {showSearch && (
-          <div className="page-actions" style={{ marginTop: 8, marginBottom: 0 }}>
+          <div className="page-actions mt-1 mb-0">
             {showReset && (
               <button className="btn" type="button" onClick={onReset}>
                 초기화
@@ -44,7 +44,7 @@ export default function FilterArea({
         )}
       </div>
       {(showCsv || showExcel) && (
-        <div className="page-actions" style={{ marginBottom: 0 }}>
+        <div className="page-actions mb-0">
           {showCsv && (
             <button className="btn" type="button" onClick={onCsvDownload}>
               CSV

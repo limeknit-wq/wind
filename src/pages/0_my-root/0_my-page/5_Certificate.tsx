@@ -63,7 +63,7 @@ export default function Certificate() {
       <FilterArea
         onSearch={handleSearch}
         extraButtons={
-          <button type="button" className="btn" onClick={handleSave}>
+          <button type="button" className="btn btn-primary" onClick={handleSave}>
             저장
           </button>
         }

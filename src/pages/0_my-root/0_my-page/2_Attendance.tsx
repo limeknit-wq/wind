@@ -101,7 +101,7 @@ export default function Attendance() {
                     padding: '6px 0',
                     fontSize: 11,
                     borderRight: d < daysInMonth ? '1px solid var(--border-secondary)' : 'none',
-                    background: isSun || isSat ? 'var(--bg-secondary)' : '#fff',
+                    background: isSun || isSat ? 'var(--bg-secondary)' : 'var(--bg-primary)',
                     color: isSun ? 'var(--color-danger)' : isSat ? 'var(--text-secondary)' : 'var(--text-primary)',
                     fontWeight: 500,
                   }}

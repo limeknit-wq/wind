@@ -74,7 +74,7 @@ export default function OrgCode() {
       { label: '면적 ㎡', value: <input type="text" className="filter-input" style={{ width: 120 }} /> },
     ],
     [
-      { label: '주소', value: <div className="flex-row"><input type="text" className="filter-input" style={{ width: 80 }} /><button type="button" className="btn">🔍</button><input type="text" className="filter-input" style={{ width: 300 }} /></div>, span: 3 },
+      { label: '주소', value: <div className="flex-row"><input type="text" className="filter-input" style={{ width: 80 }} /><button type="button" className="btn btn-sm">🔍</button><input type="text" className="filter-input" style={{ width: 300 }} /></div>, span: 3 },
     ],
     [
       { label: '비고', value: <input type="text" className="filter-input" style={{ width: '100%' }} />, span: 3 },

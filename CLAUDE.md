@@ -100,20 +100,48 @@ import DataTable from '../../../components/shared/DataTable';
 
 ```tsx
 import FormTable from '../../../components/shared/FormTable';
+import {
+  FormInput, FormSelect, FormDate, FormMonth, FormTextarea,
+  FormCheckbox, FormRadio, FormSearchField,
+} from '../../../components/shared/FormField';
 
 <FormTable
   title="기본정보"
   fields={[
     [
-      { label: '이름', value: <input className="filter-input" />, required: true },
-      { label: '코드', value: <input className="filter-input" /> },
+      { label: '이름', value: <FormInput value={name} onChange={setName} width={140} />, required: true },
+      { label: '구분', value: <FormSelect value={type} onChange={setType} options={['전체','A','B']} width={120} /> },
     ],
     [
-      { label: '주소', value: <input className="filter-input" />, span: 3 },
+      { label: '입사일', value: <FormDate value={hireDate} onChange={setHireDate} /> },
+      { label: '코드', value: <FormSearchField codeValue={code} onCodeChange={setCode} nameValue={name} onSearch={openPopup} codeWidth={80} nameWidth={140} /> },
+    ],
+    [
+      { label: '주소', value: <FormInput value={addr} onChange={setAddr} width={300} />, span: 3 },
     ],
   ]}
 />
 ```
+
+**금지**: `<input>` / `<select>` / `<textarea>`를 FormTable의 `value` prop에 직접 넣지 말 것.
+반드시 `FormField`의 컴포넌트(`FormInput`, `FormSelect`, `FormDate`, `FormMonth`, `FormTextarea`, `FormCheckbox`, `FormRadio`, `FormSearchField`)를 사용.
+
+**제공 컴포넌트**:
+
+| 컴포넌트 | 용도 |
+|---------|------|
+| `FormInput` | 텍스트/숫자/이메일/전화번호/비밀번호 (`type` prop) |
+| `FormSelect` | 드롭다운. `options`는 `string[]` 또는 `{label, value}[]` |
+| `FormDate` | 날짜 입력 (`<input type="date">`) |
+| `FormMonth` | 월 입력 (`<input type="month">`) |
+| `FormTextarea` | 여러 줄 텍스트 (`rows` prop) |
+| `FormCheckbox` | 단일 체크박스 (`text` prop으로 라벨) |
+| `FormRadio` | 라디오 그룹 (`name`, `options` 필수) |
+| `FormSearchField` | 코드입력 + 🔍버튼 + 결과명 표시 (사원/조직/상품 검색 팝업 패턴) |
+
+**`width` prop의 동작**:
+표준 폭(60/80/100/120/140/160/180/200/240/300/400)이면 자동으로 `w-*` 유틸 클래스가 적용되고,
+비표준 값이면 inline `style`로 fallback 됩니다. 따라서 사용자는 `width={120}`만 쓰면 됩니다.
 
 ## 3. 버튼 규칙
 
@@ -168,17 +196,32 @@ import FormTable from '../../../components/shared/FormTable';
 | `mt-2` | 16px |
 | `mt-3`, `mb-3` | 10px |
 | `mb-0` | 0 |
-| `gap-4`, `gap-8`, `gap-12` | 4/8/12px |
+| `gap-4`, `gap-8`, `gap-12`, `gap-16` | 4/8/12/16px |
 | `flex-row` | `display:flex; gap:4; align-items:center` |
 | `flex-col` | `display:flex; flex-direction:column; gap:4` |
 | `flex-center` | 중앙 정렬 flex |
 | `flex-between` | 양쪽 정렬 flex |
 
+### Width 유틸리티
+
+폼 입력 / 버튼 등의 정적 너비는 inline `style={{ width: 120 }}` 대신 클래스를 사용합니다.
+
+| 클래스 | 값 | 클래스 | 값 |
+|--------|-----|--------|-----|
+| `w-60` | 60px | `w-180` | 180px |
+| `w-80` | 80px | `w-200` | 200px |
+| `w-100` | 100px | `w-240` | 240px |
+| `w-120` | 120px | `w-300` | 300px |
+| `w-140` | 140px | `w-400` | 400px |
+| `w-160` | 160px | `w-full` | 100% |
+
+`FormInput` / `FormSelect` 등의 `width` prop이 표준 값이면 이 클래스가 자동 적용됩니다.
+
 ## 5. 인라인 스타일 사용 기준
 
 ```tsx
-// ✅ 허용 — 필드마다 다른 동적 값
-<input className="filter-input" style={{ width: 140 }} />
+// ✅ 허용 — 진짜 동적 값 (계산식, 조건부)
+<div style={{ paddingLeft: level * 16 + 8 }} />
 
 // ✅ 허용 — 컴포넌트 고유의 동적 색상 (요일별 색)
 <div style={{ color: dow === 0 ? 'var(--color-danger)' : 'var(--text-primary)' }} />
@@ -194,6 +237,10 @@ import FormTable from '../../../components/shared/FormTable';
 // ❌ 금지 — 정적 margin/padding
 <div style={{ marginTop: 16 }} />
 // → 대신 className="mt-2" 사용
+
+// ❌ 금지 — 표준 width 픽셀 값
+<input className="filter-input" style={{ width: 120 }} />
+// → 대신 FormInput의 width prop 또는 className="w-120" 사용
 ```
 
 ## 6. 폴더 구조
@@ -238,8 +285,10 @@ const fetchData = () => {
 
 - [ ] 모든 색상이 CSS 변수(`var(--*)`)인가?
 - [ ] FilterArea/DataTable/FormTable 같은 공통 컴포넌트를 사용했는가?
+- [ ] FilterArea 내부에 raw `<input>`/`<select>`가 없는가? (→ FilterField 사용)
+- [ ] FormTable의 `value`에 raw `<input>`/`<select>`가 없는가? (→ FormField 사용)
 - [ ] 버튼 클래스 규칙(`btn` vs `btn btn-sm`)을 따랐는가?
-- [ ] 인라인 스타일이 동적 값에만 사용되고 있는가?
+- [ ] 인라인 스타일이 동적 값에만 사용되고 있는가? (정적 width는 `w-*` 클래스)
 - [ ] 다크모드에서도 정상 표시되는가? (헤더 우측 🌙/☀️ 토글로 확인)
 - [ ] `tsc -b`, `vite build` 모두 통과하는가?
 

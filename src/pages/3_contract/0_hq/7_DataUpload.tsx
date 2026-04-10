@@ -64,13 +64,13 @@ export default function DataUpload() {
         onSearch={handleSearch}
         extraButtons={
           <>
-            <button type="button" className="btn">
+            <button type="button" className="btn btn-outline-primary">
               수금반영일자 일괄 적용
             </button>
-            <button type="button" className="btn">
+            <button type="button" className="btn btn-outline-primary">
               반영기준일 일괄 적용
             </button>
-            <button type="button" className="btn">
+            <button type="button" className="btn btn-outline-primary">
               보유 업로드 작업일자 일괄 적용
             </button>
           </>

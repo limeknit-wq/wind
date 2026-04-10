@@ -629,6 +629,21 @@ a {
 .gap-4 { gap: 4px; }
 .gap-8 { gap: 8px; }
 .gap-12 { gap: 12px; }
+.gap-16 { gap: 16px; }
+
+/* Width utilities — 폼 필드/버튼 등 정적 너비 표준화 */
+.w-60 { width: 60px; }
+.w-80 { width: 80px; }
+.w-100 { width: 100px; }
+.w-120 { width: 120px; }
+.w-140 { width: 140px; }
+.w-160 { width: 160px; }
+.w-180 { width: 180px; }
+.w-200 { width: 200px; }
+.w-240 { width: 240px; }
+.w-300 { width: 300px; }
+.w-400 { width: 400px; }
+.w-full { width: 100%; }
 
 /* Bootstrap compat */
 .form-label {
@@ -804,6 +819,30 @@ a {
 
 .data-table thead th.highlight {
   background: var(--accent-light);
+}
+
+.data-table .table-sublabel {
+  font-weight: 400;
+  font-size: 10.5px;
+  color: var(--text-secondary);
+}
+
+/* === Simple Tree (shared/Tree.tsx) === */
+.tree-node {
+  padding: 4px 8px;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--text-primary);
+  user-select: none;
+}
+.tree-node:hover {
+  background: var(--bg-hover);
+}
+.tree-node.selected {
+  background: var(--bg-selected);
+}
+.tree-toggle {
+  margin-right: 4px;
 }
 
 .data-table tbody td {

@@ -114,7 +114,7 @@ export default function NewContractClosing() {
         showExcel
         showCsv
         extraButtons={
-          <button type="button" className="btn">
+          <button type="button" className="btn btn-outline-primary">
             정산업로드현황
           </button>
         }

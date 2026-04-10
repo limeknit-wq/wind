@@ -51,7 +51,7 @@ export default function FcIncome() {
       <FilterArea
         onSearch={handleSearch}
         extraButtons={
-          <button type="button" className="btn">
+          <button type="button" className="btn btn-outline-primary">
             사업소득원천징수영수증 출력
           </button>
         }
