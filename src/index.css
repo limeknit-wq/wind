@@ -267,7 +267,15 @@ a {
   color: var(--text-header);
 }
 
-/* Theme Toggle */
+/* Header Icon Buttons */
+.header-icon-group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 12px;
+}
+
+.header-icon-btn,
 .theme-toggle {
   width: 28px;
   height: 28px;
@@ -278,15 +286,20 @@ a {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 14px;
   color: var(--text-header);
-  transition: all 0.2s;
+  transition: all 0.15s;
   padding: 0;
   line-height: 1;
 }
 
+.header-icon-btn:hover,
 .theme-toggle:hover {
   background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+.header-icon-btn svg {
+  display: block;
 }
 
 /* === Sidebar === */
