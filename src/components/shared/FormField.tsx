@@ -1,4 +1,5 @@
 import React from 'react';
+import { SearchIcon } from './icons';
 
 /**
  * FormTable 내부에서 사용하는 입력 필드 컴포넌트 모음.
@@ -228,7 +229,7 @@ export function FormRadio({ name, value, onChange, options }: FormRadioProps) {
 
 /* ========== FormSearchField ========== */
 /**
- * 코드 입력 + 🔍 검색 버튼 + (선택) 결과 표시 input 패턴.
+ * 코드 입력 + 검색 버튼 + (선택) 결과 표시 input 패턴.
  * 예: 사원코드 입력 → 팝업 검색 → 사원명 자동 채움
  */
 interface FormSearchFieldProps {
@@ -267,7 +268,7 @@ export function FormSearchField({
         placeholder={placeholder}
       />
       <button type="button" className="btn btn-sm" onClick={onSearch}>
-        🔍
+        <SearchIcon />
       </button>
       {showName && (
         <input

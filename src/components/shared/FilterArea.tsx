@@ -44,7 +44,7 @@ export default function FilterArea({
         )}
       </div>
       {(showCsv || showExcel) && (
-        <div className="page-actions mb-0">
+        <div className="page-actions mt-1 mb-0">
           {showCsv && (
             <button className="btn" type="button" onClick={onCsvDownload}>
               CSV

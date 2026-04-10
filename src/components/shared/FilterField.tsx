@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { SearchIcon } from './icons';
 
 type OptionInput = string | { label: string; value: string };
 
@@ -310,7 +311,7 @@ export function SearchInput({ value = '', onChange, onSearch, placeholder, width
         style={width ? { width } : undefined}
       />
       <button type="button" className="filter-search-btn" onClick={onSearch}>
-        🔍
+        <SearchIcon />
       </button>
     </>
   );

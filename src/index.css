@@ -609,42 +609,6 @@ a {
   padding: 12px;
 }
 
-/* === Utility === */
-.mt-1 { margin-top: 8px; }
-.mt-2 { margin-top: 16px; }
-.mt-3 { margin-top: 10px; }
-.mb-0 { margin-bottom: 0; }
-.mb-1 { margin-bottom: 8px; }
-.mb-3 { margin-bottom: 10px; }
-.ml-1 { margin-left: 8px; }
-.p-4 { padding: 12px; }
-.py-5 { padding-top: 20px; padding-bottom: 20px; }
-.text-center { text-align: center; }
-.text-muted { color: var(--text-muted); }
-.fw-bold { font-weight: 600; }
-.flex-row { display: flex; align-items: center; gap: 4px; }
-.flex-col { display: flex; flex-direction: column; gap: 4px; }
-.flex-center { display: flex; justify-content: center; align-items: center; gap: 8px; }
-.flex-between { display: flex; justify-content: space-between; align-items: center; }
-.gap-4 { gap: 4px; }
-.gap-8 { gap: 8px; }
-.gap-12 { gap: 12px; }
-.gap-16 { gap: 16px; }
-
-/* Width utilities — 폼 필드/버튼 등 정적 너비 표준화 */
-.w-60 { width: 60px; }
-.w-80 { width: 80px; }
-.w-100 { width: 100px; }
-.w-120 { width: 120px; }
-.w-140 { width: 140px; }
-.w-160 { width: 160px; }
-.w-180 { width: 180px; }
-.w-200 { width: 200px; }
-.w-240 { width: 240px; }
-.w-300 { width: 300px; }
-.w-400 { width: 400px; }
-.w-full { width: 100%; }
-
 /* Bootstrap compat */
 .form-label {
   font-size: 11.5px;
@@ -679,7 +643,7 @@ a {
   background: var(--bg-primary);
   border: 1px solid var(--border-primary);
   border-radius: 2px;
-  padding: 10px 12px;
+  padding: 8px 12px;
   margin-bottom: 0;
   transition: var(--transition-theme);
 }
@@ -773,17 +737,17 @@ a {
 }
 
 .filter-search-btn {
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   border: 1px solid var(--border-input);
-  background: var(--bg-primary);
+  background: var(--bg-input);
   border-radius: 2px;
   cursor: pointer;
-  font-size: 11px;
   display: flex;
   align-items: center;
   justify-content: center;
   color: var(--text-primary);
+  flex-shrink: 0;
 }
 
 /* === Data Table === */
@@ -1452,3 +1416,43 @@ input.has-value {
 .login-copyright.show {
   opacity: 1;
 }
+
+/* ============================================================
+ * Utility classes
+ * 모든 semantic 클래스보다 늦게 정의되어 항상 캐스케이드에서 이김.
+ * 새 유틸 클래스는 반드시 이 섹션에 추가할 것.
+ * ============================================================ */
+.mt-1 { margin-top: 8px; }
+.mt-2 { margin-top: 16px; }
+.mt-3 { margin-top: 10px; }
+.mb-0 { margin-bottom: 0; }
+.mb-1 { margin-bottom: 8px; }
+.mb-3 { margin-bottom: 10px; }
+.ml-1 { margin-left: 8px; }
+.p-4 { padding: 12px; }
+.py-5 { padding-top: 20px; padding-bottom: 20px; }
+.text-center { text-align: center; }
+.text-muted { color: var(--text-muted); }
+.fw-bold { font-weight: 600; }
+.flex-row { display: flex; align-items: center; gap: 4px; }
+.flex-col { display: flex; flex-direction: column; gap: 4px; }
+.flex-center { display: flex; justify-content: center; align-items: center; gap: 8px; }
+.flex-between { display: flex; justify-content: space-between; align-items: center; }
+.gap-4 { gap: 4px; }
+.gap-8 { gap: 8px; }
+.gap-12 { gap: 12px; }
+.gap-16 { gap: 16px; }
+
+/* Width utilities — 폼 필드/버튼 등 정적 너비 표준화 */
+.w-60 { width: 60px; }
+.w-80 { width: 80px; }
+.w-100 { width: 100px; }
+.w-120 { width: 120px; }
+.w-140 { width: 140px; }
+.w-160 { width: 160px; }
+.w-180 { width: 180px; }
+.w-200 { width: 200px; }
+.w-240 { width: 240px; }
+.w-300 { width: 300px; }
+.w-400 { width: 400px; }
+.w-full { width: 100%; }
