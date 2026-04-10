@@ -120,7 +120,7 @@ export default function DataTable({
   };
 
   return (
-    <div>
+    <div className="data-table-section">
       {(title || count !== undefined) && (
         <div className="section-title">
           {title && <span>{title}</span>}

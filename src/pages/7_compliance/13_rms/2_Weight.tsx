@@ -42,7 +42,7 @@ export default function Weight() {
         </FilterRow>
       </FilterArea>
       <div className="page-actions">
-        <button type="button" className="btn btn-sm btn-primary" onClick={handleSave}>저장</button>
+        <button type="button" className="btn btn-primary" onClick={handleSave}>저장</button>
       </div>
       <DataTable columns={columns} data={data} title="가중치설정" totalCount={totalCount} />
     </div>

@@ -122,10 +122,10 @@ export default function SimpleContractRegister() {
           <span className="record-count">[총 {data.length} 건]</span>
         </div>
         <div className="page-actions" style={{ marginBottom: 0 }}>
-          <button type="button" className="btn" onClick={handleAddRow}>
+          <button type="button" className="btn btn-sm" onClick={handleAddRow}>
             행추가
           </button>
-          <button type="button" className="btn" onClick={handleDeleteRow}>
+          <button type="button" className="btn btn-sm" onClick={handleDeleteRow}>
             행삭제
           </button>
         </div>

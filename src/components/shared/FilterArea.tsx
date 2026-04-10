@@ -26,14 +26,14 @@ export default function FilterArea({
   extraButtons,
 }: FilterAreaProps) {
   return (
-    <>
+    <div className="filter-area-wrap">
       <div className="filter-area">
         {children}
         {showSearch && (
           <div className="page-actions" style={{ marginTop: 8, marginBottom: 0 }}>
             {showReset && (
               <button className="btn" type="button" onClick={onReset}>
-                Reset
+                초기화
               </button>
             )}
             {extraButtons}
@@ -44,7 +44,7 @@ export default function FilterArea({
         )}
       </div>
       {(showCsv || showExcel) && (
-        <div className="page-actions">
+        <div className="page-actions" style={{ marginBottom: 0 }}>
           {showCsv && (
             <button className="btn" type="button" onClick={onCsvDownload}>
               CSV
@@ -57,6 +57,6 @@ export default function FilterArea({
           )}
         </div>
       )}
-    </>
+    </div>
   );
 }

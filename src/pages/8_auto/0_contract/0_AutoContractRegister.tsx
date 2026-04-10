@@ -129,9 +129,9 @@ export default function AutoContractRegister() {
           )}
 
           <div className="page-actions-center">
-            <button type="button" className="btn btn-sm btn-primary" onClick={handleNew}>신규</button>
-            <button type="button" className="btn btn-sm btn-primary" onClick={handleSave}>저장</button>
-            <button type="button" className="btn btn-sm btn-danger" onClick={handleDelete}>삭제</button>
+            <button type="button" className="btn btn-primary" onClick={handleNew}>신규</button>
+            <button type="button" className="btn btn-primary" onClick={handleSave}>저장</button>
+            <button type="button" className="btn btn-danger" onClick={handleDelete}>삭제</button>
           </div>
         </div>
       </div>

@@ -33,8 +33,8 @@ export default function CompareRegister() {
           <FormTable title="보험사별 비교견적" fields={compareFields} />
 
           <div className="page-actions-center">
-            <button type="button" className="btn btn-sm btn-primary" onClick={handleSave}>저장</button>
-            <button type="button" className="btn btn-sm btn-outline-secondary" onClick={handleReset}>초기화</button>
+            <button type="button" className="btn btn-primary" onClick={handleSave}>저장</button>
+            <button type="button" className="btn btn-outline-secondary" onClick={handleReset}>초기화</button>
           </div>
         </div>
       </div>

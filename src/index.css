@@ -621,12 +621,16 @@ a {
 }
 
 /* === Filter Area === */
+.filter-area-wrap {
+  margin-bottom: 10px;
+}
+
 .filter-area {
   background: var(--bg-primary);
   border: 1px solid var(--border-primary);
   border-radius: 2px;
   padding: 10px 12px;
-  margin-bottom: 10px;
+  margin-bottom: 0;
   transition: var(--transition-theme);
 }
 
@@ -733,6 +737,12 @@ a {
 }
 
 /* === Data Table === */
+.data-table-section + .data-table-section,
+.form-area + .data-table-section,
+.data-table-section + .form-area {
+  margin-top: 16px;
+}
+
 .data-table-wrapper {
   border: 1px solid var(--border-primary);
   overflow: auto;

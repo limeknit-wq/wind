@@ -154,8 +154,8 @@ export default function OrgCode() {
             <div className="page-actions mt-1">
               <button type="button" className="btn btn-primary">저장</button>
               <button type="button" className="btn btn-excel">엑셀</button>
-              <button type="button" className="btn">행추가</button>
-              <button type="button" className="btn">행삭제</button>
+              <button type="button" className="btn btn-sm">행추가</button>
+              <button type="button" className="btn btn-sm">행삭제</button>
             </div>
             <DataTable columns={branchCodeColumns} data={data} totalCount={totalCount} />
           </div>
