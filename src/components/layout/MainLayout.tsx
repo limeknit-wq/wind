@@ -139,12 +139,6 @@ export default function MainLayout() {
     }
   }, [tabs, activeTabId, navigate]);
 
-  // --- Go home ---
-  const handleGoHome = useCallback(() => {
-    setActiveTabId('home');
-    navigate('/');
-  }, [navigate]);
-
   // --- Breadcrumb ---
   const breadcrumbPaths = useMemo(
     () => buildBreadcrumb(activeTopMenu, activePath),
@@ -172,7 +166,6 @@ export default function MainLayout() {
             onTabClick={handleTabClick}
             onTabClose={handleTabClose}
             onGoBack={handleGoBack}
-            onGoHome={handleGoHome}
           />
 
           <Breadcrumb paths={breadcrumbPaths} />
