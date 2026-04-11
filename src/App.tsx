@@ -265,7 +265,8 @@ import TestMenu from './pages/9_hq-work/1_system/1_TestMenu';
 
 // ── 10. 약관조회 ──
 import InsuranceQAPage from './pages/10_rag/2_insurance-qa-page/0_InsuranceQAPage';
-import InsuranceQAWildcardPage from './pages/10_rag/2_insurance-qa-page/1_InsuranceQAWildcardPage';
+import InsuranceQACoveragePage from './pages/10_rag/2_insurance-qa-page/1_InsuranceQACoveragePage';
+import InsuranceQARecommendPage from './pages/10_rag/2_insurance-qa-page/2_InsuranceQARecommendPage';
 
 function HomePage() {
   return (
@@ -543,8 +544,9 @@ function AuthenticatedRoutes() {
           <Route path="/hq-work/system/test-menu" element={<TestMenu />} />
 
           {/* ── 10. 약관조회 ── */}
-          <Route path="/rag/insurance-qa/chat" element={<InsuranceQAPage />} />
-          <Route path="/rag/insurance-qa/wildcard" element={<InsuranceQAWildcardPage />} />
+          <Route path="/rag/insurance-qa/recommend" element={<InsuranceQARecommendPage />} />
+          <Route path="/rag/insurance-qa/coverage" element={<InsuranceQACoveragePage />} />
+          <Route path="/rag/insurance-qa/single" element={<InsuranceQAPage />} />
 
           {/* 미구현 메뉴 fallback */}
           <Route path="*" element={<Navigate to="/" replace />} />

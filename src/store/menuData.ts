@@ -556,8 +556,9 @@ export const sideMenuData: Record<string, MenuItem[]> = {
       id: 'insurance-qa',
       label: '약관조회',
       children: [
-        { id: 'insurance-qa-chat', label: '약관 Q&A (BM25)', path: '/rag/insurance-qa/chat' },
-        { id: 'insurance-qa-wildcard', label: '약관 Q&A (Wildcard)', path: '/rag/insurance-qa/wildcard' },
+        { id: 'insurance-qa-recommend', label: '비교추천', path: '/rag/insurance-qa/recommend' },
+        { id: 'insurance-qa-coverage', label: '보장분석', path: '/rag/insurance-qa/coverage' },
+        { id: 'insurance-qa-single', label: '단건조회', path: '/rag/insurance-qa/single' },
       ],
     },
   ],

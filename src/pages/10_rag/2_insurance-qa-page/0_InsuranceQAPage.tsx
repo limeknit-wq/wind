@@ -69,7 +69,7 @@ export default function InsuranceQAPage() {
     setLoading(true);
     try {
       const isDev = import.meta.env.DEV;
-      const { data } = await ragApi.searchDocsPage(query, isDev);
+      const { data } = await ragApi.singleDocs(query, isDev);
       setSourceInfo({ source: data.source, index: data.index });
       if (data.total === 0) {
         addMessage({ role: 'assistant', content: '일치하는 약관이 없습니다. 다른 키워드로 검색해 주세요.' });
@@ -105,7 +105,7 @@ export default function InsuranceQAPage() {
 
     try {
       const isDev = import.meta.env.DEV;
-      for await (const event of ragApi.qaPageStream(selectedDoc.filename, question, qaHistory, isDev)) {
+      for await (const event of ragApi.singleQaStream(selectedDoc.filename, question, qaHistory, isDev)) {
         if (event.type === 'meta') {
           const meta = event as QAStreamMeta;
           // meta 이벤트 도착 시 빈 답변으로 메시지 추가 (파이프라인 정보 표시)

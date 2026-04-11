@@ -140,30 +140,144 @@ export interface QAStreamDone {
 
 export type QAStreamEvent = QAStreamMeta | QAStreamToken | QAStreamDone;
 
+// ===== 비교추천 타입 =====
+
+export interface RecommendSnippet {
+  /** PDF 물리 페이지 번호. */
+  page: number;
+  score: number;
+  text: string;
+  /** 어느 retrieval 경로에서 잡힌 스니펫인지 표시. */
+  matched_by?: 'knn' | 'keyword' | 'both';
+}
+
+export interface RecommendDoc {
+  filename: string;
+  doc_title: string;
+  /** 해당 문서 내 BM25 매칭 청크 수. KNN-only 문서는 0. */
+  chunk_count: number;
+  /** 토큰별 매칭 청크 수 (단건조회와 동일 포맷). KNN-only 문서는 빈 배열. */
+  matched_keywords: MatchedKeyword[];
+  coverage_snippets: RecommendSnippet[];
+}
+
+export interface RecommendCompany {
+  company: string;
+  doc_count: number;
+  docs: RecommendDoc[];
+}
+
+// ===== 비교추천 Step1 디버그 메타 =====
+
+export interface RecommendKnnHit {
+  filename: string;
+  doc_title: string;
+  page: number;
+  score: number;
+}
+
+export interface RecommendKeywordTopDoc {
+  filename: string;
+  doc_title: string;
+  chunk_count: number;
+  top_pages: number[];
+}
+
+export interface RecommendSearchMeta {
+  knn_k: number;
+  knn_hit_count: number;
+  knn_hits: RecommendKnnHit[];
+  keyword_doc_count: number;
+  keyword_total_chunks: number;
+  keyword_top_docs: RecommendKeywordTopDoc[];
+}
+
+export interface RecommendResponse {
+  query: string;
+  source: string;
+  index: string;
+  unigrams: string[];
+  phrases: string[];
+  total_docs: number;
+  total_companies: number;
+  companies: RecommendCompany[];
+  search_meta?: RecommendSearchMeta;
+}
+
+// ===== 비교추천 LLM 분석 스트리밍 =====
+
+export interface RecommendIncludedDoc {
+  company: string;
+  doc_title: string;
+  filename: string;
+  /** LLM 컨텍스트에 포함된 페이지 번호 리스트 (스니펫 순서). */
+  pages: number[];
+  snippet_count: number;
+}
+
+export interface RecommendAnalysisMeta {
+  model: string;
+  context_chars: number;
+  included_docs: number;
+  /** 검색 단계에서 나온 총 약관 수. `included_docs` 가 이 중 얼마나 전달됐는지 비교. */
+  total_retrieved_docs: number;
+  /** `total_retrieved_docs - included_docs`. UI 에 "51개 필터링" 으로 표시. */
+  filtered_out_docs: number;
+  max_docs: number;
+  snippets_per_doc: number;
+  /** LLM 에 실제 전달된 약관 + 페이지 상세. Step3 UI 렌더링용. */
+  included_docs_detail: RecommendIncludedDoc[];
+  system_prompt?: string;
+  user_prompt?: string;
+}
+
+export interface RecommendAnalyzeStreamMeta {
+  type: 'meta';
+  query: string;
+  source: string;
+  index: string;
+  unigrams: string[];
+  phrases: string[];
+  total_docs: number;
+  total_companies: number;
+  companies: RecommendCompany[];
+  search_meta?: RecommendSearchMeta;
+  analysis_meta: RecommendAnalysisMeta;
+}
+
+export interface RecommendAnalyzeStreamToken {
+  type: 'token';
+  token: string;
+}
+
+export interface RecommendAnalyzeStreamDone {
+  type: 'done';
+}
+
+export type RecommendAnalyzeStreamEvent =
+  | RecommendAnalyzeStreamMeta
+  | RecommendAnalyzeStreamToken
+  | RecommendAnalyzeStreamDone;
+
 const RAG_BASE_URL = import.meta.env.VITE_RAG_BASE_URL || 'http://localhost:8000';
 
 export const ragApi = {
-  searchDocsPage: (query: string = '', debug: boolean = false) =>
-    ragClient.post<SearchDocsPageResponse>('/api/search/docs', { query, debug }),
-  qaPage: (
-    filename: string,
-    question: string,
-    history: ChatHistoryMessage[] = [],
-    debug: boolean = false,
-  ) =>
-    ragClient.post<QAPageResponse>('/api/search/qa', { filename, question, history, debug }),
+  recommendSearch: (query: string, snippetsPerDoc: number = 3) =>
+    ragClient.post<RecommendResponse>('/api/recommend/search', {
+      query,
+      snippets_per_doc: snippetsPerDoc,
+    }),
 
-  /** SSE 스트리밍 QA (BM25) — meta 이벤트 후 token 이벤트 순서로 수신. */
-  qaPageStream: async function* (
-    filename: string,
-    question: string,
-    history: ChatHistoryMessage[] = [],
+  /** SSE 스트리밍 비교추천 분석 — meta(보험사 카드) → token(LLM 분석). */
+  recommendAnalyzeStream: async function* (
+    query: string,
+    snippetsPerDoc: number = 3,
     debug: boolean = false,
-  ): AsyncGenerator<QAStreamEvent> {
-    const response = await fetch(`${RAG_BASE_URL}/api/search/qa/stream`, {
+  ): AsyncGenerator<RecommendAnalyzeStreamEvent> {
+    const response = await fetch(`${RAG_BASE_URL}/api/recommend/analyze/stream`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ filename, question, history, debug }),
+      body: JSON.stringify({ query, snippets_per_doc: snippetsPerDoc, debug }),
     });
 
     if (!response.ok || !response.body) {
@@ -188,7 +302,7 @@ export const ragApi = {
         const json = trimmed.slice(6);
         if (!json) continue;
         try {
-          yield JSON.parse(json) as QAStreamEvent;
+          yield JSON.parse(json) as RecommendAnalyzeStreamEvent;
         } catch {
           // skip malformed JSON
         }
@@ -196,14 +310,24 @@ export const ragApi = {
     }
   },
 
-  /** SSE 스트리밍 QA (Wildcard) — wildcard 키워드 검색 방식. */
-  qaPageStreamWildcard: async function* (
+  singleDocs: (query: string = '', debug: boolean = false) =>
+    ragClient.post<SearchDocsPageResponse>('/api/single/docs', { query, debug }),
+  singleQa: (
+    filename: string,
+    question: string,
+    history: ChatHistoryMessage[] = [],
+    debug: boolean = false,
+  ) =>
+    ragClient.post<QAPageResponse>('/api/single/qa', { filename, question, history, debug }),
+
+  /** SSE 스트리밍 QA — meta 이벤트 후 token 이벤트 순서로 수신. */
+  singleQaStream: async function* (
     filename: string,
     question: string,
     history: ChatHistoryMessage[] = [],
     debug: boolean = false,
   ): AsyncGenerator<QAStreamEvent> {
-    const response = await fetch(`${RAG_BASE_URL}/api/search/qa/stream/wildcard`, {
+    const response = await fetch(`${RAG_BASE_URL}/api/single/qa/stream`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ filename, question, history, debug }),
