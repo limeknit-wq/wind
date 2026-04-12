@@ -228,7 +228,7 @@ a {
   display: flex;
   align-items: center;
   padding: 0 16px;
-  font-size: 13px;
+  font-size: calc(13px * var(--font-scale, 1));
   font-weight: 500;
   color: var(--text-header-muted);
   cursor: pointer;
@@ -255,7 +255,7 @@ a {
 
 .nav-arrow {
   margin-right: 4px;
-  font-size: 9px;
+  font-size: calc(9px * var(--font-scale, 1));
   color: var(--text-header-muted);
 }
 
@@ -309,6 +309,73 @@ a {
   display: block;
 }
 
+/* === Font Size Control === */
+.font-size-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--border-input);
+  border-radius: 4px;
+  background: var(--bg-primary);
+  font-size: 11px;
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.font-size-control-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  padding: 2px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  border-radius: 2px;
+  line-height: 1.2;
+}
+
+.font-size-control-btn:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.font-size-control-value {
+  min-width: 34px;
+  text-align: center;
+  font-size: 10.5px;
+  color: var(--text-secondary);
+  font-family: monospace;
+  cursor: pointer;
+  padding: 0 2px;
+}
+
+.font-size-control-value:hover {
+  color: var(--text-primary);
+}
+
+/* 헤더 내부에 배치되는 경우 색상 반전 */
+.header .font-size-control {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.header .font-size-control-btn {
+  color: var(--text-header);
+}
+
+.header .font-size-control-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.header .font-size-control-value {
+  color: var(--text-header-muted);
+}
+
+.header .font-size-control-value:hover {
+  color: var(--text-header);
+}
+
 /* === Sidebar === */
 .sidebar {
   width: 158px;
@@ -338,11 +405,18 @@ a {
   background: rgba(255, 255, 255, 0.15);
 }
 
+.sidebar-font-control {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--border-primary);
+  display: flex;
+  justify-content: center;
+}
+
 .sidebar-group { margin-bottom: 2px; }
 
 .sidebar-group-label {
   padding: 8px 10px 4px;
-  font-size: 12px;
+  font-size: calc(12px * var(--font-scale, 1));
   font-weight: 600;
   color: var(--text-primary);
   display: flex;
@@ -352,13 +426,13 @@ a {
 }
 
 .sidebar-group-icon {
-  font-size: 12px;
+  font-size: calc(12px * var(--font-scale, 1));
   color: var(--text-muted);
 }
 
 .sidebar-item {
   padding: 6px 10px 6px 26px;
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--font-scale, 1));
   color: var(--text-secondary);
   cursor: pointer;
   transition: all 0.12s;

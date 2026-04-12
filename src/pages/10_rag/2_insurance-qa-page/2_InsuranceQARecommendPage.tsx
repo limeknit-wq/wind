@@ -5,6 +5,8 @@ import {
   type RecommendAnalysisMeta,
   type RecommendSearchMeta,
 } from '../../../api/rag';
+import { useFontScale } from '../../../hooks/useFontScale';
+import FontSizeControl from '../../../components/shared/FontSizeControl';
 
 interface AnalyzeResult {
   query: string;
@@ -25,6 +27,14 @@ export default function InsuranceQARecommendPage() {
   const [streaming, setStreaming] = useState(false);
   const [error, setError] = useState('');
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
+
+  // 본문 글자 크기 (localStorage 영속화)
+  const {
+    scale: fontScale,
+    increase: increaseFont,
+    decrease: decreaseFont,
+    reset: resetFont,
+  } = useFontScale('fontScale:insuranceQARecommend', 1);
 
   const handleSearch = async () => {
     const q = query.trim();
@@ -82,6 +92,7 @@ export default function InsuranceQARecommendPage() {
           padding: '10px 12px',
           borderBottom: '1px solid var(--border-primary)',
           background: 'var(--bg-secondary)',
+          alignItems: 'center',
         }}
       >
         <input
@@ -118,10 +129,24 @@ export default function InsuranceQARecommendPage() {
         >
           검색
         </button>
+        <FontSizeControl
+          scale={fontScale}
+          onIncrease={increaseFont}
+          onDecrease={decreaseFont}
+          onReset={resetFont}
+          title="본문 글자 크기"
+        />
       </div>
 
-      {/* 결과 영역 */}
-      <div style={{ flex: 1, overflow: 'auto', padding: '12px 16px' }}>
+      {/* 결과 영역 (본문 글자 크기 적용) */}
+      <div
+        style={{
+          flex: 1,
+          overflow: 'auto',
+          padding: '12px 16px',
+          zoom: fontScale,
+        } as React.CSSProperties}
+      >
         {loading && (
           <div style={{ color: 'var(--text-muted)', fontSize: 12 }}>검색 중...</div>
         )}

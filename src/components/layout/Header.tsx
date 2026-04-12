@@ -1,6 +1,8 @@
 import { topMenuItems } from '../../store/menuData';
 import { useThemeContext } from '../../contexts/ThemeContext';
 import { useAuth } from '../../contexts/AuthContext';
+import { useFontScale } from '../../hooks/useFontScale';
+import FontSizeControl from '../shared/FontSizeControl';
 
 interface HeaderProps {
   activeTopMenu: string;
@@ -46,6 +48,7 @@ const LogoutIcon = () => (
 export default function Header({ activeTopMenu, onTopMenuClick }: HeaderProps) {
   const { theme, toggleTheme } = useThemeContext();
   const { logout } = useAuth();
+  const { scale, increase, decrease, reset } = useFontScale('fontScale:headerNav', 1);
 
   return (
     <header className="header">
@@ -54,7 +57,10 @@ export default function Header({ activeTopMenu, onTopMenuClick }: HeaderProps) {
         <span className="header-logo-sub">System beyond Technology</span>
       </div>
 
-      <nav className="header-nav">
+      <nav
+        className="header-nav"
+        style={{ ['--font-scale' as string]: scale } as React.CSSProperties}
+      >
         {topMenuItems.map((item) => (
           <div
             key={item.id}
@@ -68,6 +74,13 @@ export default function Header({ activeTopMenu, onTopMenuClick }: HeaderProps) {
       </nav>
 
       <div className="header-right">
+        <FontSizeControl
+          scale={scale}
+          onIncrease={increase}
+          onDecrease={decrease}
+          onReset={reset}
+          title="상단 메뉴 글자 크기"
+        />
         <span className="header-right-user">공동대표 (COCEO)</span>
         <span>관리자(본사)</span>
         <div className="header-icon-group">
