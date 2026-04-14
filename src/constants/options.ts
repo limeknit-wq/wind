@@ -418,6 +418,142 @@ export const BUSINESS_UNIT_OPTIONS = [
 ];
 
 // ────────────────────────────────────────
+// Admin: 설계사 상태
+// ────────────────────────────────────────
+export const PLANNER_STATUS_OPTIONS = [
+  { label: '-전체-', value: '' },
+  { label: '활동', value: '활동' },
+  { label: '휴면', value: '휴면' },
+  { label: '해촉', value: '해촉' },
+  { label: '대기', value: '대기' },
+];
+
+// ────────────────────────────────────────
+// Admin: 승인 상태
+// ────────────────────────────────────────
+export const APPROVAL_STATUS_OPTIONS = [
+  { label: '-전체-', value: '' },
+  { label: '대기', value: '대기' },
+  { label: '승인', value: '승인' },
+  { label: '반려', value: '반려' },
+];
+
+// ────────────────────────────────────────
+// Admin: 요청 유형
+// ────────────────────────────────────────
+export const REQUEST_TYPE_OPTIONS = [
+  { label: '-전체-', value: '' },
+  { label: '신규등록', value: '신규등록' },
+  { label: '정보변경', value: '정보변경' },
+  { label: '재등록', value: '재등록' },
+];
+
+// ────────────────────────────────────────
+// Admin: 상품 카테고리
+// ────────────────────────────────────────
+export const PRODUCT_CATEGORY_OPTIONS = [
+  { label: '-전체-', value: '' },
+  { label: '종신보험', value: '종신보험' },
+  { label: '건강보험', value: '건강보험' },
+  { label: '연금보험', value: '연금보험' },
+  { label: '저축보험', value: '저축보험' },
+  { label: '변액보험', value: '변액보험' },
+];
+
+// ────────────────────────────────────────
+// Admin: 서비스 유형 (컨시어지)
+// ────────────────────────────────────────
+export const SERVICE_TYPE_OPTIONS = [
+  { label: '-전체-', value: '' },
+  { label: '세무상담', value: '세무상담' },
+  { label: '법률상담', value: '법률상담' },
+  { label: '부동산상담', value: '부동산상담' },
+  { label: '건강검진', value: '건강검진' },
+  { label: '기타', value: '기타' },
+];
+
+// ────────────────────────────────────────
+// Admin: 강의 카테고리
+// ────────────────────────────────────────
+export const LECTURE_CATEGORY_OPTIONS = [
+  { label: '-전체-', value: '' },
+  { label: '상품교육', value: '상품교육' },
+  { label: '영업스킬', value: '영업스킬' },
+  { label: '법정교육', value: '법정교육' },
+  { label: '리더십', value: '리더십' },
+  { label: '온라인', value: '온라인' },
+];
+
+// ────────────────────────────────────────
+// Admin: 포인트 유형
+// ────────────────────────────────────────
+export const POINT_TYPE_OPTIONS = [
+  { label: '-전체-', value: '' },
+  { label: '실적포인트', value: '실적포인트' },
+  { label: '교육포인트', value: '교육포인트' },
+  { label: '이벤트포인트', value: '이벤트포인트' },
+  { label: '차감', value: '차감' },
+];
+
+// ────────────────────────────────────────
+// Admin: 지급 유형
+// ────────────────────────────────────────
+export const PAYMENT_TYPE_OPTIONS = [
+  { label: '-전체-', value: '' },
+  { label: 'DB수수료', value: 'DB수수료' },
+  { label: '성과급', value: '성과급' },
+  { label: '포인트환급', value: '포인트환급' },
+  { label: '기타', value: '기타' },
+];
+
+// ────────────────────────────────────────
+// Admin: 게시판 카테고리
+// ────────────────────────────────────────
+export const BOARD_CATEGORY_OPTIONS = [
+  { label: '-전체-', value: '' },
+  { label: '일반', value: '일반' },
+  { label: '중요', value: '중요' },
+  { label: '이벤트', value: '이벤트' },
+  { label: '시스템', value: '시스템' },
+];
+
+// ────────────────────────────────────────
+// Admin: FAQ 카테고리
+// ────────────────────────────────────────
+export const FAQ_CATEGORY_OPTIONS = [
+  { label: '-전체-', value: '' },
+  { label: '가입/탈퇴', value: '가입/탈퇴' },
+  { label: '수수료', value: '수수료' },
+  { label: '상품', value: '상품' },
+  { label: '시스템', value: '시스템' },
+  { label: '기타', value: '기타' },
+];
+
+// ────────────────────────────────────────
+// Admin: 관리자 역할
+// ────────────────────────────────────────
+export const ADMIN_ROLE_OPTIONS = [
+  { label: '-전체-', value: '' },
+  { label: '슈퍼관리자', value: '슈퍼관리자' },
+  { label: '일반관리자', value: '일반관리자' },
+  { label: '운영자', value: '운영자' },
+  { label: '뷰어', value: '뷰어' },
+];
+
+// ────────────────────────────────────────
+// Admin: 로그 액션
+// ────────────────────────────────────────
+export const LOG_ACTION_OPTIONS = [
+  { label: '-전체-', value: '' },
+  { label: '로그인', value: '로그인' },
+  { label: '조회', value: '조회' },
+  { label: '등록', value: '등록' },
+  { label: '수정', value: '수정' },
+  { label: '삭제', value: '삭제' },
+  { label: '다운로드', value: '다운로드' },
+];
+
+// ────────────────────────────────────────
 // 연월 생성 유틸리티
 // ────────────────────────────────────────
 export function generateYearMonthOptions(monthsBack: number = 24): { label: string; value: string }[] {

@@ -10,6 +10,7 @@ export * from './board';
 export * from './system';
 export * from './mypage';
 export * from './stats';
+export * from './admin';
 
 /** 페이지네이션 응답 래퍼 */
 export interface PageResponse<T> {

@@ -6,6 +6,7 @@ import TabBar from './TabBar';
 import Breadcrumb from './Breadcrumb';
 import { topMenuItems, sideMenuData } from '../../store/menuData';
 import { orgStore } from '../../store/orgStore';
+import { useFontScale } from '../../hooks/useFontScale';
 import type { TabItem } from '../../types';
 
 /** Build a breadcrumb path array for a given route path, e.g.
@@ -61,6 +62,9 @@ export default function MainLayout() {
   const [activeTabId, setActiveTabId] = useState<string>('home');
 
   const activePath = location.pathname;
+
+  // 글자 크기 배율 (사이드바 + 본문 공통)
+  const { scale, increase, decrease, reset } = useFontScale('fontScale:global', 1);
 
   // 앱 로드 시 조직 데이터 가져오기
   useEffect(() => {
@@ -157,6 +161,10 @@ export default function MainLayout() {
           activeTopMenu={activeTopMenu}
           activePath={activePath}
           onMenuClick={handleSidebarMenuClick}
+          fontScale={scale}
+          onFontIncrease={increase}
+          onFontDecrease={decrease}
+          onFontReset={reset}
         />
 
         <div className="main-content-area">
@@ -170,7 +178,7 @@ export default function MainLayout() {
 
           <Breadcrumb paths={breadcrumbPaths} />
 
-          <div className="page-content">
+          <div className="page-content" style={{ ['--font-scale' as string]: scale } as React.CSSProperties}>
             <Outlet />
           </div>
         </div>

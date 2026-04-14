@@ -180,6 +180,7 @@ a {
   flex: 1;
   overflow: auto;
   padding: 10px 15px;
+  zoom: var(--font-scale, 1);
 }
 
 /* === Header === */
@@ -385,6 +386,8 @@ a {
   flex-shrink: 0;
   position: relative;
   transition: var(--transition-theme);
+  display: flex;
+  flex-direction: column;
 }
 
 .sidebar-resize-handle {
@@ -407,9 +410,10 @@ a {
 
 .sidebar-font-control {
   padding: 6px 8px;
-  border-bottom: 1px solid var(--border-primary);
+  border-top: 1px solid var(--border-primary);
   display: flex;
   justify-content: center;
+  margin-top: auto;
 }
 
 .sidebar-group { margin-bottom: 2px; }

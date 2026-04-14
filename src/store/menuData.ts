@@ -17,6 +17,7 @@ export const topMenuItems = [
   { id: 'auto', label: '자동차' },
   { id: 'hq-work', label: '본사업무' },
   { id: 'rag', label: '약관조회' },
+  { id: 'admin', label: '관리자' },
 ];
 
 export const sideMenuData: Record<string, MenuItem[]> = {
@@ -559,6 +560,79 @@ export const sideMenuData: Record<string, MenuItem[]> = {
         { id: 'insurance-qa-recommend', label: '비교추천', path: '/rag/insurance-qa/recommend' },
         { id: 'insurance-qa-coverage', label: '보장분석', path: '/rag/insurance-qa/coverage' },
         { id: 'insurance-qa-single', label: '단건조회', path: '/rag/insurance-qa/single' },
+      ],
+    },
+  ],
+
+  admin: [
+    {
+      id: 'admin-dashboard',
+      label: '대시보드',
+      children: [
+        { id: 'dashboard', label: '대시보드', path: '/admin/dashboard' },
+      ],
+    },
+    {
+      id: 'admin-planner',
+      label: '설계사관리',
+      children: [
+        { id: 'planner-list', label: '설계사목록', path: '/admin/planner/list' },
+        { id: 'planner-approval', label: '설계사승인', path: '/admin/planner/approval' },
+      ],
+    },
+    {
+      id: 'admin-db-product',
+      label: 'DB상품관리',
+      children: [
+        { id: 'product-mgmt', label: 'DB상품관리', path: '/admin/db-product/mgmt' },
+      ],
+    },
+    {
+      id: 'admin-support',
+      label: '지원관리',
+      children: [
+        { id: 'design-request', label: '설계지원요청', path: '/admin/support/design-request' },
+        { id: 'concierge-request', label: '컨시어지요청', path: '/admin/support/concierge-request' },
+      ],
+    },
+    {
+      id: 'admin-education',
+      label: '교육관리',
+      children: [
+        { id: 'lecture-list', label: '강의목록', path: '/admin/education/lecture-list' },
+        { id: 'lecture-register', label: '강의등록', path: '/admin/education/lecture-register' },
+        { id: 'student-mgmt', label: '수강생관리', path: '/admin/education/student-mgmt' },
+      ],
+    },
+    {
+      id: 'admin-settlement',
+      label: '정산관리',
+      children: [
+        { id: 'db-sales', label: 'DB매출이력', path: '/admin/settlement/db-sales' },
+        { id: 'point-payment', label: '포인트지급', path: '/admin/settlement/point-payment' },
+        { id: 'performance', label: '실적현황', path: '/admin/settlement/performance' },
+        { id: 'payment', label: '정산지급', path: '/admin/settlement/payment' },
+        { id: 'statistics', label: '정산통계', path: '/admin/settlement/statistics' },
+      ],
+    },
+    {
+      id: 'admin-board-mgmt',
+      label: '게시판관리',
+      children: [
+        { id: 'notice-mgmt', label: '공지사항관리', path: '/admin/board/notice' },
+        { id: 'popup-banner', label: '팝업/배너관리', path: '/admin/board/popup-banner' },
+        { id: 'terms-policy', label: '약관/정책관리', path: '/admin/board/terms-policy' },
+        { id: 'faq-mgmt', label: 'FAQ관리', path: '/admin/board/faq' },
+        { id: 'inquiry-mgmt', label: '1:1문의관리', path: '/admin/board/inquiry' },
+      ],
+    },
+    {
+      id: 'admin-system',
+      label: '시스템설정',
+      children: [
+        { id: 'admin-account', label: '관리자계정', path: '/admin/system/account' },
+        { id: 'security', label: '보안설정', path: '/admin/system/security' },
+        { id: 'system-log', label: '시스템로그', path: '/admin/system/log' },
       ],
     },
   ],

@@ -268,6 +268,38 @@ import InsuranceQAPage from './pages/10_rag/2_insurance-qa-page/0_InsuranceQAPag
 import InsuranceQACoveragePage from './pages/10_rag/2_insurance-qa-page/1_InsuranceQACoveragePage';
 import InsuranceQARecommendPage from './pages/10_rag/2_insurance-qa-page/2_InsuranceQARecommendPage';
 
+// ── 11. 관리자 ──
+// 대시보드
+import AdminDashboard from './pages/11_admin/0_dashboard/0_Dashboard';
+// 설계사관리
+import PlannerList from './pages/11_admin/1_planner-mgmt/0_PlannerList';
+import PlannerApproval from './pages/11_admin/1_planner-mgmt/1_PlannerApproval';
+// DB상품관리
+import ProductMgmt from './pages/11_admin/2_db-product/0_ProductMgmt';
+// 지원관리
+import DesignRequest from './pages/11_admin/3_support/0_DesignRequest';
+import ConciergeRequest from './pages/11_admin/3_support/1_ConciergeRequest';
+// 교육관리
+import AdminLectureList from './pages/11_admin/4_education/0_LectureList';
+import LectureRegister from './pages/11_admin/4_education/1_LectureRegister';
+import StudentMgmt from './pages/11_admin/4_education/2_StudentMgmt';
+// 정산관리
+import DbSalesHistory from './pages/11_admin/5_settlement/0_DbSalesHistory';
+import AdminPointPayment from './pages/11_admin/5_settlement/1_PointPayment';
+import AdminPerformancePage from './pages/11_admin/5_settlement/2_Performance';
+import AdminPaymentPage from './pages/11_admin/5_settlement/3_Payment';
+import AdminStatistics from './pages/11_admin/5_settlement/4_Statistics';
+// 게시판관리
+import AdminNoticeMgmt from './pages/11_admin/6_board-mgmt/0_NoticeMgmt';
+import AdminPopupBanner from './pages/11_admin/6_board-mgmt/1_PopupBanner';
+import TermsPolicy from './pages/11_admin/6_board-mgmt/2_TermsPolicy';
+import FaqMgmt from './pages/11_admin/6_board-mgmt/3_FaqMgmt';
+import InquiryMgmt from './pages/11_admin/6_board-mgmt/4_InquiryMgmt';
+// 시스템설정
+import AdminAccountPage from './pages/11_admin/7_system/0_AdminAccount';
+import SecuritySettings from './pages/11_admin/7_system/1_SecuritySettings';
+import SystemLogPage from './pages/11_admin/7_system/2_SystemLog';
+
 function HomePage() {
   return (
     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%' }}>
@@ -547,6 +579,38 @@ function AuthenticatedRoutes() {
           <Route path="/rag/insurance-qa/recommend" element={<InsuranceQARecommendPage />} />
           <Route path="/rag/insurance-qa/coverage" element={<InsuranceQACoveragePage />} />
           <Route path="/rag/insurance-qa/single" element={<InsuranceQAPage />} />
+
+          {/* ── 11. 관리자 ── */}
+          {/* 대시보드 */}
+          <Route path="/admin/dashboard" element={<AdminDashboard />} />
+          {/* 설계사관리 */}
+          <Route path="/admin/planner/list" element={<PlannerList />} />
+          <Route path="/admin/planner/approval" element={<PlannerApproval />} />
+          {/* DB상품관리 */}
+          <Route path="/admin/db-product/mgmt" element={<ProductMgmt />} />
+          {/* 지원관리 */}
+          <Route path="/admin/support/design-request" element={<DesignRequest />} />
+          <Route path="/admin/support/concierge-request" element={<ConciergeRequest />} />
+          {/* 교육관리 */}
+          <Route path="/admin/education/lecture-list" element={<AdminLectureList />} />
+          <Route path="/admin/education/lecture-register" element={<LectureRegister />} />
+          <Route path="/admin/education/student-mgmt" element={<StudentMgmt />} />
+          {/* 정산관리 */}
+          <Route path="/admin/settlement/db-sales" element={<DbSalesHistory />} />
+          <Route path="/admin/settlement/point-payment" element={<AdminPointPayment />} />
+          <Route path="/admin/settlement/performance" element={<AdminPerformancePage />} />
+          <Route path="/admin/settlement/payment" element={<AdminPaymentPage />} />
+          <Route path="/admin/settlement/statistics" element={<AdminStatistics />} />
+          {/* 게시판관리 */}
+          <Route path="/admin/board/notice" element={<AdminNoticeMgmt />} />
+          <Route path="/admin/board/popup-banner" element={<AdminPopupBanner />} />
+          <Route path="/admin/board/terms-policy" element={<TermsPolicy />} />
+          <Route path="/admin/board/faq" element={<FaqMgmt />} />
+          <Route path="/admin/board/inquiry" element={<InquiryMgmt />} />
+          {/* 시스템설정 */}
+          <Route path="/admin/system/account" element={<AdminAccountPage />} />
+          <Route path="/admin/system/security" element={<SecuritySettings />} />
+          <Route path="/admin/system/log" element={<SystemLogPage />} />
 
           {/* 미구현 메뉴 fallback */}
           <Route path="*" element={<Navigate to="/" replace />} />

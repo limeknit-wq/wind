@@ -1,29 +1,29 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { sideMenuData } from '../../store/menuData';
 import type { MenuItem } from '../../store/menuData';
-import { useFontScale } from '../../hooks/useFontScale';
 import FontSizeControl from '../shared/FontSizeControl';
 
 interface SidebarProps {
   activeTopMenu: string;
   activePath: string;
   onMenuClick: (path: string, label: string) => void;
+  fontScale: number;
+  onFontIncrease: () => void;
+  onFontDecrease: () => void;
+  onFontReset: () => void;
 }
 
 const MIN_WIDTH = 100;
 const MAX_WIDTH = 400;
 const DEFAULT_WIDTH = 158;
 
-export default function Sidebar({ activeTopMenu, activePath, onMenuClick }: SidebarProps) {
+export default function Sidebar({ activeTopMenu, activePath, onMenuClick, fontScale, onFontIncrease, onFontDecrease, onFontReset }: SidebarProps) {
   const menuGroups: MenuItem[] = sideMenuData[activeTopMenu] || [];
 
   // Track which groups are open/closed. Default: all open.
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
   const [width, setWidth] = useState(DEFAULT_WIDTH);
   const isResizing = useRef(false);
-
-  // 글자 크기 배율 (localStorage 영속화)
-  const { scale, increase, decrease, reset } = useFontScale('fontScale:sidebar', 1);
 
   // When the top menu changes, open all groups by default
   useEffect(() => {
@@ -68,17 +68,8 @@ export default function Sidebar({ activeTopMenu, activePath, onMenuClick }: Side
   return (
     <aside
       className="sidebar"
-      style={{ width, ['--font-scale' as string]: scale } as React.CSSProperties}
+      style={{ width, ['--font-scale' as string]: fontScale } as React.CSSProperties}
     >
-      <div className="sidebar-font-control">
-        <FontSizeControl
-          scale={scale}
-          onIncrease={increase}
-          onDecrease={decrease}
-          onReset={reset}
-          title="사이드바 글자 크기"
-        />
-      </div>
       {menuGroups.map((group) => (
         <div className="sidebar-group" key={group.id}>
           <div
@@ -112,6 +103,16 @@ export default function Sidebar({ activeTopMenu, activePath, onMenuClick }: Side
           메뉴가 없습니다.
         </div>
       )}
+
+      <div className="sidebar-font-control">
+        <FontSizeControl
+          scale={fontScale}
+          onIncrease={onFontIncrease}
+          onDecrease={onFontDecrease}
+          onReset={onFontReset}
+          title="글자 크기"
+        />
+      </div>
 
       <div className="sidebar-resize-handle" onMouseDown={handleMouseDown} />
     </aside>
