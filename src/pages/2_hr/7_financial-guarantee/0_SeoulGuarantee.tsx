@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { useState} from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
-import { OrgFilter, DateRangeFilter, SelectFilter } from '../../../components/shared/FilterField';
+import { OrgFilter, DateRangeFilter, SelectFilter , getStoreCode } from '../../../components/shared/FilterField';
 import { GUARANTEE_STATUS_OPTIONS } from '../../../constants/options';
 import { hrApi } from '../../../api/2_hr';
 
@@ -27,7 +27,8 @@ export default function SeoulGuarantee() {
   const [status, setStatus] = useState('');
 
   const fetchData = (page = 0) => {
-    hrApi.getGuarantees({ page, size: 20 }).then((res) => {
+    hrApi.getGuarantees({
+      storeCode: getStoreCode(orgValues), page, size: 20 }).then((res) => {
       const result = res.data as any;
       setData(result.content ?? result);
       setTotalCount(result.totalElements ?? (result.content ?? result).length);

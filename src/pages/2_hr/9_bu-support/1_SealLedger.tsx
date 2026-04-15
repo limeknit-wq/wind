@@ -1,9 +1,9 @@
 
-import { useState } from 'react';
+import { useState} from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
-import { OrgFilter } from '../../../components/shared/FilterField';
+import { OrgFilter , getStoreCode } from '../../../components/shared/FilterField';
 import { hrApi } from '../../../api/2_hr';
 
 const columns = [
@@ -23,7 +23,8 @@ export default function SealLedger() {
 
   const fetchData = async (page: number) => {
     try {
-      const res = await hrApi.getSealLedger({ page, size: 20 });
+      const res = await hrApi.getSealLedger({
+      storeCode: getStoreCode(orgValues), page, size: 20 });
       setData(res.data.content || []);
       setTotalCount(res.data.totalElements || 0);
       setTotalPages(res.data.totalPages || 0);

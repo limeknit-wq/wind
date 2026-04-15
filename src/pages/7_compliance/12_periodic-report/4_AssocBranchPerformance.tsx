@@ -3,7 +3,7 @@ import { useState } from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
-import { OrgFilter, DateRangeFilter } from '../../../components/shared/FilterField';
+import { OrgFilter, DateRangeFilter , getStoreCode } from '../../../components/shared/FilterField';
 import { complianceApi } from '../../../api/7_compliance';
 
 const columns = [
@@ -22,7 +22,7 @@ export default function AssocBranchPerformance() {
   const [totalPages, setTotalPages] = useState(0);
 
   const fetchData = (page = 0) => {
-    complianceApi.getPeriodicReport(5, { page, size: 20 }).then((res) => {
+    complianceApi.getPeriodicReport(5, { storeCode: getStoreCode(orgValues), page, size: 20 }).then((res) => {
       const result = res.data as any;
       setData(result.content ?? result);
       setTotalCount(result.totalElements ?? (result.content ?? result).length);

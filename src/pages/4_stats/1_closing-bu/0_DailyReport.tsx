@@ -1,10 +1,10 @@
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect} from 'react';
 import { statsApi } from '../../../api/4_stats';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
-import { OrgFilter, DateRangeFilter, SelectFilter, TextFilter, CheckboxFilter } from '../../../components/shared/FilterField';
+import { OrgFilter, DateRangeFilter, SelectFilter, TextFilter, CheckboxFilter , getStoreCode } from '../../../components/shared/FilterField';
 
 const CATEGORY_OPTIONS = [
   { label: '전체', value: '' },
@@ -116,6 +116,7 @@ export default function DailyReport() {
   const [prevOrgOnly, setPrevOrgOnly] = useState(false);
 
   const buildParams = () => ({
+    storeCode: getStoreCode(orgValues),
     employeeNo: employeeNo || undefined,
     org: orgValues.filter(Boolean).join(',') || undefined,
     contractDateFrom: startDate || undefined,

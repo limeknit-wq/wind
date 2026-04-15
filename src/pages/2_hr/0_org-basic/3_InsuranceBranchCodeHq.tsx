@@ -1,9 +1,9 @@
-import { useState } from 'react';
+import { useState} from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
 import OrgTree from '../../../components/shared/OrgTree';
-import { OrgFilter, SelectFilter } from '../../../components/shared/FilterField';
+import { OrgFilter, SelectFilter , getStoreCode } from '../../../components/shared/FilterField';
 import { hrApi } from '../../../api/2_hr';
 import { useOrgTree } from '../../../store/orgStore';
 import type { OrgTreeNode } from '../../../store/orgStore';
@@ -32,7 +32,8 @@ export default function InsuranceBranchCodeHq() {
   const orgTree = useOrgTree();
 
   const fetchData = (page = 0) => {
-    hrApi.getInsuranceBranchCodeHq({ page, size: 20 }).then((res) => {
+    hrApi.getInsuranceBranchCodeHq({
+      storeCode: getStoreCode(orgValues), page, size: 20 }).then((res) => {
       const result = res.data as any;
       setData(result.content ?? result);
       setTotalCount(result.totalElements ?? (result.content ?? result).length);

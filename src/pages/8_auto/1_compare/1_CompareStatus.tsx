@@ -1,8 +1,8 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect} from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
-import { OrgFilter, DateRangeFilter, SearchInput } from '../../../components/shared/FilterField';
+import { OrgFilter, DateRangeFilter, SearchInput , getStoreCode } from '../../../components/shared/FilterField';
 import { autoApi } from '../../../api/8_auto';
 
 const columns = [
@@ -24,7 +24,7 @@ export default function CompareStatus() {
   const [totalCount, setTotalCount] = useState(0);
 
   const fetchData = () => {
-    autoApi.getCompareList().then((res) => {
+    autoApi.getCompareList({ storeCode: getStoreCode(orgValues) }).then((res) => {
       setData(res.data);
       setTotalCount(res.data.length);
     });

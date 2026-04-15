@@ -1,10 +1,10 @@
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect} from 'react';
 import { statsApi } from '../../../api/4_stats';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
-import { OrgFilter, MonthFilter } from '../../../components/shared/FilterField';
+import { OrgFilter, MonthFilter , getStoreCode } from '../../../components/shared/FilterField';
 
 const columns = [
   { key: 'month', label: '월' },
@@ -25,6 +25,7 @@ export default function MonthlyPerformance() {
   const fetchData = async () => {
     try {
       const res = await statsApi.getMonthlyPerformance({
+      storeCode: getStoreCode(orgValues),
         org: orgValues.filter(Boolean).join(',') || undefined,
         performanceMonthFrom: monthFrom || undefined,
         performanceMonthTo: monthTo || undefined,

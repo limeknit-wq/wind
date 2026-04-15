@@ -1,8 +1,8 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect} from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
-import { OrgFilter, SelectFilter, SearchInput, CheckboxFilter } from '../../../components/shared/FilterField';
+import { OrgFilter, SelectFilter, SearchInput, CheckboxFilter , getStoreCode } from '../../../components/shared/FilterField';
 import { accountingApi } from '../../../api/6_accounting';
 import { generateYearMonthOptions, EMPLOYEE_STATUS_OPTIONS } from '../../../constants/options';
 
@@ -45,6 +45,7 @@ export default function FcAccountTransfer() {
 
   const fetchData = () => {
     accountingApi.getTransfers({
+      storeCode: getStoreCode(orgValues),
       accyymm: paymentMonth || undefined,
       cdDept: orgValues[0] || undefined,
       headquartersCode: orgValues[1] || undefined,

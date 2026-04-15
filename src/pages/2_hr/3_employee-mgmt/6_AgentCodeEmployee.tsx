@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { useState} from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
-import { OrgFilter, SelectFilter, TextFilter, RadioFilter } from '../../../components/shared/FilterField';
+import { OrgFilter, SelectFilter, TextFilter, RadioFilter , getStoreCode } from '../../../components/shared/FilterField';
 import { hrApi } from '../../../api/2_hr';
 
 const columns = [
@@ -29,6 +29,7 @@ export default function AgentCodeEmployee() {
 
   const fetchData = (page = 0) => {
     hrApi.getAgentCodes({
+      storeCode: getStoreCode(orgValues),
       employeeCode: searchType === '사원코드' ? searchValue : undefined,
       page,
       size: 20,

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect} from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
@@ -12,6 +12,7 @@ import {
 } from '../../../components/shared/FilterField';
 import { contractApi } from '../../../api/3_contract';
 import { ALL_INSURANCE_OPTIONS } from '../../../constants/options';
+import { getStoreCode } from '../../../components/shared/FilterField';
 
 const columns = [
   { key: 'no', label: 'NO', width: 50 },
@@ -82,6 +83,7 @@ export default function CollectionContract() {
 
   const fetchData = () => {
     contractApi.getCollections({
+      storeCode: getStoreCode(orgValues),
       insuranceCompany: insuranceCompany || undefined,
       policyNumber: policyNumber || undefined,
       collectionDateFrom: lastPaymentStartDate || undefined,

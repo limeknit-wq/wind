@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { useState} from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
-import { OrgFilter, DateRangeFilter, SelectFilter, RadioFilter } from '../../../components/shared/FilterField';
+import { OrgFilter, DateRangeFilter, SelectFilter, RadioFilter , getStoreCode } from '../../../components/shared/FilterField';
 import { hrApi } from '../../../api/2_hr';
 
 const columns = [
@@ -34,6 +34,7 @@ export default function Transfer() {
 
   const fetchData = (page = 0) => {
     hrApi.getTransfers({
+      storeCode: getStoreCode(orgValues),
       page,
       size: 20,
       progressStatus: statusFilter !== '전체' ? statusFilter : undefined,

@@ -1,8 +1,8 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback} from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
-import { OrgFilter, DateRangeFilter, SelectFilter } from '../../../components/shared/FilterField';
+import { OrgFilter, DateRangeFilter, SelectFilter , getStoreCode } from '../../../components/shared/FilterField';
 import { complianceApi } from '../../../api/7_compliance';
 import { COMPLAINT_TYPE_OPTIONS, PROCESSING_STATUS_OPTIONS } from '../../../constants/options';
 
@@ -36,6 +36,7 @@ export default function InsuranceVoc() {
     async (fetchPage?: number) => {
       try {
         const res = await complianceApi.getComplaints({
+      storeCode: getStoreCode(orgValues),
           complaintCategory: complaintType || undefined,
           status: processingStatus || undefined,
           startDate: startDate || undefined,

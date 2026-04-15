@@ -1,10 +1,10 @@
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect} from 'react';
 import { statsApi } from '../../../api/4_stats';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
-import { OrgFilter, DateRangeFilter } from '../../../components/shared/FilterField';
+import { OrgFilter, DateRangeFilter , getStoreCode } from '../../../components/shared/FilterField';
 
 const columns = [
   { key: 'insurerName', label: '보험사' },
@@ -25,6 +25,7 @@ export default function InsuranceStatus() {
   const fetchData = async () => {
     try {
       const res = await statsApi.getInsuranceStatus({
+      storeCode: getStoreCode(orgValues),
         org: orgValues.filter(Boolean).join(',') || undefined,
         contractDateFrom: startDate || undefined,
         contractDateTo: endDate || undefined,

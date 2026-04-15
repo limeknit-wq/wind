@@ -3,7 +3,7 @@ import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
 import OrgTree from '../../../components/shared/OrgTree';
-import { OrgFilter, CheckboxFilter } from '../../../components/shared/FilterField';
+import { OrgFilter, CheckboxFilter , getStoreCode } from '../../../components/shared/FilterField';
 import { hrApi } from '../../../api/2_hr';
 import { useOrgTree } from '../../../store/orgStore';
 import type { OrgTreeNode } from '../../../store/orgStore';
@@ -33,7 +33,7 @@ export default function OrgStatus() {
 
   const fetchData = (page = 0) => {
     hrApi.getStores({
-      storeCode: selectedOrg?.storeCode,
+      storeCode: getStoreCode(orgValues),
       useYn: includeClosed ? undefined : 'Y',
       page,
       size: 20,

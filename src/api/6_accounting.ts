@@ -19,6 +19,7 @@ export const accountingApi = {
 
   /** FC계좌이체 목록 조회 */
   getTransfers: (params?: {
+    storeCode?: string;
     accyymm?: string;
     cdDept?: string;
     headquartersCode?: string;
@@ -39,6 +40,7 @@ export const accountingApi = {
 
   /** 이체마감 조회 (업적년월) */
   getTransferClose: (params: {
+    storeCode?: string;
     accyymm: string;
   }) => apiClient.get<TransferClose[]>('/v1/accounting/transfer/close', { params }),
 
@@ -46,6 +48,7 @@ export const accountingApi = {
 
   /** 보류자 목록 조회 */
   getHoldPersons: (params?: {
+    storeCode?: string;
     baseMonth?: string;
     employeeCode?: string;
     seizureStatus?: string;
@@ -70,42 +73,49 @@ export const accountingApi = {
 
   /** 사업단 손익 조회 */
   getProfitLoss: (params: {
+    storeCode?: string;
     performanceMonth: string;
     branchCode?: string;
   }) => apiClient.get<ProfitLoss[]>('/v1/accounting/profit-loss', { params }),
 
   /** 사업단 손익 수수료 조회 */
   getProfitLossCommission: (params: {
+    storeCode?: string;
     performanceMonth: string;
     branchCode?: string;
   }) => apiClient.get<ProfitLossCommission[]>('/v1/accounting/profit-loss/commission', { params }),
 
   /** 사업단 손익 시책 조회 */
   getProfitLossPolicy: (params: {
+    storeCode?: string;
     performanceMonth: string;
     branchCode?: string;
   }) => apiClient.get<ProfitLossSCh[]>('/v1/accounting/profit-loss/policy', { params }),
 
   /** 지사공제 조회 */
   getBranchDeduct: (params: {
+    storeCode?: string;
     accyymm: string;
     cdDept?: string;
   }) => apiClient.get<BranchDeduct[]>('/v1/accounting/profit-loss/branch-deduct', { params }),
 
   /** 지사 연간 사업실적 조회 */
   getYearBizResult: (params: {
+    storeCode?: string;
     accyyyy: string;
     cdBranch?: string;
   }) => apiClient.get<YearBizResult[]>('/v1/accounting/profit-loss/year-biz-result', { params }),
 
   /** 사업단 보험료정산 조회 */
   getDivisionPremiumAccount: (params: {
+    storeCode?: string;
     accyymm: string;
     cdDivision?: string;
   }) => apiClient.get<DivisionPremium[]>('/v1/accounting/profit-loss/division-premium', { params }),
 
   /** 사업단 공제정산 조회 */
   getDivisionDeductAccount: (params: {
+    storeCode?: string;
     accyymm: string;
     cdDivision?: string;
   }) => apiClient.get<DivisionDeduct[]>('/v1/accounting/profit-loss/division-deduct', { params }),
@@ -133,6 +143,7 @@ export const accountingApi = {
 
   /** 현금출납부 일일 조회 */
   getCashDaily: (params?: {
+    storeCode?: string;
     startDate?: string;
     endDate?: string;
     transactionType?: string;
@@ -157,6 +168,7 @@ export const accountingApi = {
 
   /** FC소득내역 (급여) 조회 */
   getSalaryPay: (params?: {
+    storeCode?: string;
     payYymm?: string;
     cdDept?: string;
     headquartersCode?: string;

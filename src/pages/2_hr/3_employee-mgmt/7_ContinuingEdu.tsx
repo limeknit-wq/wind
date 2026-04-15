@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { useState} from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
-import { OrgFilter, SelectFilter, DateRangeFilter, RadioFilter } from '../../../components/shared/FilterField';
+import { OrgFilter, SelectFilter, DateRangeFilter, RadioFilter , getStoreCode } from '../../../components/shared/FilterField';
 import { hrApi } from '../../../api/2_hr';
 
 const columns = [
@@ -32,6 +32,7 @@ export default function ContinuingEdu() {
 
   const fetchData = (page = 0) => {
     hrApi.getContinuingEducation({
+      storeCode: getStoreCode(orgValues),
       page,
       size: 20,
       startDate: startDate || undefined,

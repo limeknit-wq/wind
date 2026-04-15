@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { useState} from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
-import { OrgFilter, TextFilter, DateRangeFilter } from '../../../components/shared/FilterField';
+import { OrgFilter, TextFilter, DateRangeFilter , getStoreCode } from '../../../components/shared/FilterField';
 import { complianceApi } from '../../../api/7_compliance';
 
 const columns = [
@@ -27,7 +27,8 @@ export default function GuaranteeHistory() {
 
   const fetchData = async (page: number) => {
     try {
-      const res = await complianceApi.getGuaranteeHistory({ page, size: 20 });
+      const res = await complianceApi.getGuaranteeHistory({
+      storeCode: getStoreCode(orgValues), page, size: 20 });
       setData(res.data.content || []);
       setTotalCount(res.data.totalElements || 0);
       setTotalPages(res.data.totalPages || 0);

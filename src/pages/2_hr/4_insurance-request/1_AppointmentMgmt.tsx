@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { useState} from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
-import { OrgFilter, DateRangeFilter, SelectFilter, RadioFilter, CheckboxFilter } from '../../../components/shared/FilterField';
+import { OrgFilter, DateRangeFilter, SelectFilter, RadioFilter, CheckboxFilter , getStoreCode } from '../../../components/shared/FilterField';
 import { hrApi } from '../../../api/2_hr';
 
 const SUB_TABS = ['보험사위촉현황관리', '의결처리결과'] as const;
@@ -42,6 +42,7 @@ export default function AppointmentMgmt() {
 
   const fetchData = (page = 0) => {
     hrApi.getAppointments({
+      storeCode: getStoreCode(orgValues),
       page,
       size: 20,
       insuranceCompanyCode: insuranceCompany && insuranceCompany !== '- 전체 -' ? insuranceCompany : undefined,

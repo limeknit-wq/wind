@@ -1,8 +1,8 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo} from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
-import { OrgFilter, SelectFilter, CheckboxFilter } from '../../../components/shared/FilterField';
+import { OrgFilter, SelectFilter, CheckboxFilter , getStoreCode } from '../../../components/shared/FilterField';
 import { hrApi } from '../../../api/2_hr';
 import {
   INSURANCE_TYPE_OPTIONS,
@@ -54,7 +54,8 @@ export default function InsuranceBranchCode() {
   };
 
   const fetchData = (page = 0) => {
-    hrApi.getInsuranceBranchCodes({ page, size: 20 }).then((res) => {
+    hrApi.getInsuranceBranchCodes({
+      storeCode: getStoreCode(orgValues), page, size: 20 }).then((res) => {
       const result = res.data as any;
       setData(result.content ?? result);
       setTotalCount(result.totalElements ?? (result.content ?? result).length);

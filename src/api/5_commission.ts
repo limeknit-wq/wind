@@ -15,6 +15,7 @@ export const commissionApi = {
 
   /** 설계사별현황 - 수수료집계 조회 (업적년월 + 조직 필터) */
   getSummary: (params?: {
+    storeCode?: string;
     performanceMonth?: string;
     headquartersCode?: string;
     branchCode?: string;
@@ -28,6 +29,7 @@ export const commissionApi = {
 
   /** 수수료내역조회(본인) - 사원코드 기준 개인 수수료 이력 조회 */
   getPersonalSummary: (params?: {
+    storeCode?: string;
     employeeCode?: string;
     startMonth?: string;
     endMonth?: string;
@@ -39,6 +41,7 @@ export const commissionApi = {
 
   /** 지급수수료(설계사별) - 인명별항목 조회 */
   getPaymentByAgent: (params?: {
+    storeCode?: string;
     paymentMonth?: string;
     employeeCode?: string;
     commissionCode?: string;
@@ -48,6 +51,7 @@ export const commissionApi = {
 
   /** 지급수수료(증번별) - 증권번호별항목 조회 */
   getPaymentByPolicy: (params?: {
+    storeCode?: string;
     paymentMonth?: string;
     employeeCode?: string;
     policyNumber?: string;
@@ -58,6 +62,7 @@ export const commissionApi = {
 
   /** 지급상세내역 - 사원별 수수료상세 조회 */
   getPaymentDetail: (params?: {
+    storeCode?: string;
     performanceMonth?: string;
     employeeCode?: string;
     page?: number;
@@ -66,6 +71,7 @@ export const commissionApi = {
 
   /** 수수료건별리스트 - 업적년월 기준 수수료 목록 */
   getPaymentList: (params?: {
+    storeCode?: string;
     performanceMonth?: string;
     headquartersCode?: string;
     page?: number;
@@ -76,6 +82,7 @@ export const commissionApi = {
 
   /** 배치명세 조회 (수수료지급_지사상세 + Employee 조인) */
   getTransferFundBatch: (params: {
+    storeCode?: string;
     performanceMonth: string;
     headquartersCode?: string;
     branchCode?: string;
@@ -88,6 +95,7 @@ export const commissionApi = {
 
   /** 월별 정산 명세서 조회 (수수료집계_사원 + Employee 조인) */
   getTransferFundMonthly: (params: {
+    storeCode?: string;
     performanceMonth: string;
     headquartersCode?: string;
     branchCode?: string;
@@ -103,6 +111,7 @@ export const commissionApi = {
 
   /** 적립금관리 - 적립금 목록 조회 (필터 지원) */
   getReserve: (params?: {
+    storeCode?: string;
     accumulationDate?: string;
     employeeCode?: string;
     accumulationType?: string;
@@ -115,6 +124,7 @@ export const commissionApi = {
 
   /** 미환수관리 - 미환수 목록 조회 (필터 지원) */
   getUnreturned: (params?: {
+    storeCode?: string;
     unrecoveredDate?: string;
     employeeCode?: string;
     headquartersCode?: string;
@@ -126,6 +136,7 @@ export const commissionApi = {
 
   /** FC수당내역 (지사별 상세) 조회 */
   getPaymentBranchDetail: (params?: {
+    storeCode?: string;
     performanceMonth?: string;
     headquartersCode?: string;
     branchCode?: string;
@@ -135,6 +146,7 @@ export const commissionApi = {
 
   /** 수수료지급현황 (지사별 요약) 조회 */
   getPaymentBranchSummary: (params?: {
+    storeCode?: string;
     performanceMonth?: string;
     employeeCode?: string;
   }) => apiClient.get('/v1/commission/payment/branch-summary', { params }),
@@ -151,6 +163,7 @@ export const commissionApi = {
 
   /** 사업소득 지급명세서제출 조회 */
   getBusinessIncomeDeclaration: (params?: {
+    storeCode?: string;
     payment?: string;
   }) => apiClient.get('/v1/commission/business-income/declaration', { params }),
 };

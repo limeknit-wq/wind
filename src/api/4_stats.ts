@@ -16,6 +16,7 @@ export const statsApi = {
 
   /** 영업일보 (본사/사업단) - legacy */
   getDailyReport: (params?: {
+    storeCode?: string;
     org?: string;
     contractDateFrom?: string;
     contractDateTo?: string;
@@ -26,6 +27,7 @@ export const statsApi = {
 
   /** 마감현황 - 영업일보(인별) */
   getDailyReportByPerson: (params?: {
+    storeCode?: string;
     employeeNo?: string;
     org?: string;
     contractDateFrom?: string;
@@ -37,6 +39,7 @@ export const statsApi = {
 
   /** 마감현황 - 영업일보(조직) */
   getDailyReportByOrg: (params?: {
+    storeCode?: string;
     employeeNo?: string;
     org?: string;
     contractDateFrom?: string;
@@ -48,6 +51,7 @@ export const statsApi = {
 
   /** 마감현황 - 영업일보 상세(하단 테이블) */
   getDailyReportDetail: (params?: {
+    storeCode?: string;
     employeeNo?: string;
     org?: string;
     contractDateFrom?: string;
@@ -60,6 +64,7 @@ export const statsApi = {
 
   /** 보험사별 현황 */
   getInsuranceStatus: (params?: {
+    storeCode?: string;
     org?: string;
     contractDateFrom?: string;
     contractDateTo?: string;
@@ -69,6 +74,7 @@ export const statsApi = {
 
   /** 부서별 순위 */
   getDeptRanking: (params?: {
+    storeCode?: string;
     performanceMonth?: string;
     orgLevel?: string;
   }) => apiClient.get<DeptRanking[]>('/v1/stats/dept-ranking', { params }),
@@ -77,6 +83,7 @@ export const statsApi = {
 
   /** 보험사별 순위 */
   getInsuranceRanking: (params?: {
+    storeCode?: string;
     performanceMonth?: string;
   }) => apiClient.get<InsuranceRanking[]>('/v1/stats/insurance-ranking', { params }),
 
@@ -84,6 +91,7 @@ export const statsApi = {
 
   /** 월별 실적 */
   getMonthlyPerformance: (params?: {
+    storeCode?: string;
     org?: string;
     performanceMonthFrom?: string;
     performanceMonthTo?: string;
@@ -93,6 +101,7 @@ export const statsApi = {
 
   /** 실적 요약 */
   getPerformanceSummary: (params?: {
+    storeCode?: string;
     org?: string;
     performanceMonth?: string;
   }) => apiClient.get<PerformanceSummary>('/v1/stats/performance-summary', { params }),

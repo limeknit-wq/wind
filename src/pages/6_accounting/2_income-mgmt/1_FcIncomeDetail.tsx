@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { useState} from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
-import { OrgFilter, SelectFilter } from '../../../components/shared/FilterField';
+import { OrgFilter, SelectFilter , getStoreCode } from '../../../components/shared/FilterField';
 import { accountingApi } from '../../../api/6_accounting';
 import { generateYearMonthOptions } from '../../../constants/options';
 
@@ -35,6 +35,7 @@ export default function FcIncomeDetail() {
 
   const fetchData = () => {
     accountingApi.getSalaryPay({
+      storeCode: getStoreCode(orgValues),
       payYymm: payYymm || undefined,
       cdDept: orgValues[0] || undefined,
       headquartersCode: orgValues[1] || undefined,

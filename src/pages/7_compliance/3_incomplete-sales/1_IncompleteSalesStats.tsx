@@ -1,9 +1,9 @@
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback} from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
-import { OrgFilter, MonthFilter } from '../../../components/shared/FilterField';
+import { OrgFilter, MonthFilter , getStoreCode } from '../../../components/shared/FilterField';
 import { complianceApi } from '../../../api/7_compliance';
 
 const columns = [
@@ -32,6 +32,7 @@ export default function IncompleteSalesStats() {
     try {
       const cdBranch = orgValues[0] || orgValues[1] || orgValues[2] || orgValues[3] || undefined;
       const res = await complianceApi.getImperfectSalesStats({
+      storeCode: getStoreCode(orgValues),
         accyymm: accyymm ? accyymm.replace('-', '') : undefined,
         cdBranch,
         page: fetchPage ?? page,

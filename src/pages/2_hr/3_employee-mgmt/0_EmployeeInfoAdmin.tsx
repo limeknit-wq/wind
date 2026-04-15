@@ -4,7 +4,7 @@ import FilterRow from '../../../components/shared/FilterRow';
 import FormTable from '../../../components/shared/FormTable';
 import DataTable from '../../../components/shared/DataTable';
 import OrgTree from '../../../components/shared/OrgTree';
-import { OrgFilter, SelectFilter, TextFilter, RadioFilter } from '../../../components/shared/FilterField';
+import { OrgFilter, SelectFilter, TextFilter, RadioFilter , getStoreCode } from '../../../components/shared/FilterField';
 import { FormInput, FormSelect, FormDate } from '../../../components/shared/FormField';
 import { hrApi } from '../../../api/2_hr';
 import { useOrgTree } from '../../../store/orgStore';
@@ -33,9 +33,8 @@ export default function EmployeeInfoAdmin() {
   const orgTree = useOrgTree();
 
   const handleSearch = () => {
-    const storeCode = orgValues[3] || orgValues[2] || orgValues[1] || orgValues[0] || undefined;
     hrApi.getEmployees({
-      storeCode,
+      storeCode: getStoreCode(orgValues),
       rankCode: rankCode || undefined,
       employmentType: employmentType === '전체' ? undefined : employmentType,
       employeeName: searchType === '사원명' ? searchValue : undefined,

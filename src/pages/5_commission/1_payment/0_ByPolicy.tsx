@@ -1,9 +1,9 @@
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect} from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
-import { OrgFilter, SelectFilter } from '../../../components/shared/FilterField';
+import { OrgFilter, SelectFilter , getStoreCode } from '../../../components/shared/FilterField';
 import { commissionApi } from '../../../api/5_commission';
 import { generateYearMonthOptions } from '../../../constants/options';
 
@@ -30,7 +30,8 @@ export default function ByPolicy() {
   const yearMonthOptions = generateYearMonthOptions();
 
   const fetchData = (page = 0) => {
-    commissionApi.getPaymentByPolicy({ paymentMonth: performanceMonth, page, size: 20 }).then((res) => {
+    commissionApi.getPaymentByPolicy({
+      storeCode: getStoreCode(orgValues), paymentMonth: performanceMonth, page, size: 20 }).then((res) => {
       const result = res.data?.content ?? res.data ?? [];
       setData(Array.isArray(result) ? result : []);
       setTotalCount(res.data?.totalElements ?? (Array.isArray(result) ? result.length : 0));

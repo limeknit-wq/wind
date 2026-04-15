@@ -6,6 +6,7 @@ export const mypageApi = {
 
   /** 내 정보 조회 */
   getInfo: (params: {
+    storeCode?: string;
     employeeCode: string;
   }) => apiClient.get<MyInfo>('/v1/mypage/info', { params }),
 
@@ -13,6 +14,7 @@ export const mypageApi = {
 
   /** 수수료내역조회 (본인) */
   getCommission: (params?: {
+    storeCode?: string;
     employeeCode?: string;
     performanceMonthFrom?: string;
     performanceMonthTo?: string;
@@ -24,6 +26,7 @@ export const mypageApi = {
 
   /** 수수료내역조회 (사업단) */
   getCommissionUnit: (params?: {
+    storeCode?: string;
     employeeCode?: string;
     performanceMonthFrom?: string;
     performanceMonthTo?: string;

@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { useState} from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
-import { OrgFilter, DateRangeFilter, SelectFilter } from '../../../components/shared/FilterField';
+import { OrgFilter, DateRangeFilter, SelectFilter , getStoreCode } from '../../../components/shared/FilterField';
 import { PROCESSING_STATUS_OPTIONS } from '../../../constants/options';
 import { hrApi } from '../../../api/2_hr';
 
@@ -28,7 +28,8 @@ export default function CourtDocs() {
 
   const fetchData = async (page: number) => {
     try {
-      const res = await hrApi.getCorpDocs({ page, size: 20 });
+      const res = await hrApi.getCorpDocs({
+      storeCode: getStoreCode(orgValues), page, size: 20 });
       setData(res.data.content || []);
       setTotalCount(res.data.totalElements || 0);
       setTotalPages(res.data.totalPages || 0);

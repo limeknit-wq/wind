@@ -1,8 +1,8 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect} from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
-import { OrgFilter, SelectFilter, SearchInput, DateRangeFilter } from '../../../components/shared/FilterField';
+import { OrgFilter, SelectFilter, SearchInput, DateRangeFilter , getStoreCode } from '../../../components/shared/FilterField';
 import { accountingApi } from '../../../api/6_accounting';
 import { generateYearMonthOptions } from '../../../constants/options';
 
@@ -49,6 +49,7 @@ export default function HoldPerson() {
 
   const fetchData = () => {
     accountingApi.getHoldPersons({
+      storeCode: getStoreCode(orgValues),
       baseMonth: performanceMonth || undefined,
       employeeCode: employeeSearch || undefined,
       seizureStatus: seizureStatus || undefined,

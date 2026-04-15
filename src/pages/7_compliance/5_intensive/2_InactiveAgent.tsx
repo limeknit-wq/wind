@@ -1,9 +1,9 @@
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback} from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
-import { OrgFilter, DateRangeFilter, SearchInput } from '../../../components/shared/FilterField';
+import { OrgFilter, DateRangeFilter, SearchInput , getStoreCode } from '../../../components/shared/FilterField';
 import { complianceApi } from '../../../api/7_compliance';
 
 const columns = [
@@ -26,6 +26,7 @@ export default function InactiveAgent() {
   const fetchData = useCallback(async (fetchPage?: number) => {
     try {
       const res = await complianceApi.getInactiveAgents({
+      storeCode: getStoreCode(orgValues),
         page: fetchPage ?? page,
         size: 20,
       });

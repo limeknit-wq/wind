@@ -84,6 +84,7 @@ export const contractApi = {
 
   /** 수금계약조회 - 수납정보 목록 조회 */
   getCollections: (params?: {
+    storeCode?: string;
     insuranceCompany?: string;
     policyNumber?: string;
     employeeCode?: string;
@@ -99,6 +100,7 @@ export const contractApi = {
 
   /** 수금마스터 조회 */
   getCollectionMasters: (params?: {
+    storeCode?: string;
     insuranceCompanyCode?: string;
     policyNumber?: string;
     contractorName?: string;
@@ -115,6 +117,7 @@ export const contractApi = {
 
   /** 증번관리 목록 조회 */
   getCollectionNumbers: (params?: {
+    storeCode?: string;
     performanceMonth?: string;
   }) => apiClient.get<CollectionNumberManagement[]>('/v1/contract/collections/number-management', { params }),
 

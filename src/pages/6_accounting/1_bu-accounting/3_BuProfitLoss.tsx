@@ -1,9 +1,9 @@
 
-import { useState } from 'react';
+import { useState} from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
-import { OrgFilter, SelectFilter, DateRangeFilter } from '../../../components/shared/FilterField';
+import { OrgFilter, SelectFilter, DateRangeFilter , getStoreCode } from '../../../components/shared/FilterField';
 import { accountingApi } from '../../../api/6_accounting';
 import { generateYearMonthOptions } from '../../../constants/options';
 
@@ -45,6 +45,7 @@ export default function BuProfitLoss() {
     if (!baseMonth) return;
     if (activeTab === 'profitLoss') {
       accountingApi.getProfitLoss({
+      storeCode: getStoreCode(orgValues),
         performanceMonth: baseMonth,
         branchCode: orgValues[0] || undefined,
       }).then((res) => {
@@ -55,6 +56,7 @@ export default function BuProfitLoss() {
       });
     } else {
       accountingApi.getProfitLossCommission({
+      storeCode: getStoreCode(orgValues),
         performanceMonth: baseMonth,
         branchCode: orgValues[0] || undefined,
       }).then((res) => {

@@ -1,8 +1,8 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect} from 'react';
 import { mypageApi } from '../../../api/0_mypage';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
-import { OrgFilter, DateRangeFilter, SearchInput, CheckboxFilter } from '../../../components/shared/FilterField';
+import { OrgFilter, DateRangeFilter, SearchInput, CheckboxFilter , getStoreCode } from '../../../components/shared/FilterField';
 import DataTable from '../../../components/shared/DataTable';
 
 const columns = [
@@ -68,7 +68,8 @@ export default function CommissionUnit() {
 
   const fetchData = async (page = 0) => {
     try {
-      const res = await mypageApi.getCommissionUnit({ page, size: 20 });
+      const res = await mypageApi.getCommissionUnit({
+      storeCode: getStoreCode(orgValues), page, size: 20 });
       const result = res.data?.content ?? res.data ?? [];
       setData(Array.isArray(result) ? result : []);
       setTotalCount(res.data?.totalElements ?? (Array.isArray(result) ? result.length : 0));

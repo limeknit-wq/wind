@@ -6,6 +6,7 @@ export const autoApi = {
 
   /** 자동차 계약현황 목록 조회 (기존) */
   getContracts: (params?: {
+    storeCode?: string;
     org?: string;
     contractDateFrom?: string;
     contractDateTo?: string;
@@ -17,6 +18,7 @@ export const autoApi = {
 
   /** 자동차 계약 목록 조회 (JOIN 포함 - 사원명, 점포명) */
   getContractViews: (params?: {
+    storeCode?: string;
     org?: string;
     contractDateFrom?: string;
     contractDateTo?: string;
@@ -38,6 +40,7 @@ export const autoApi = {
 
   /** 만기 목록 조회 */
   getExpiryContracts: (params: {
+    storeCode?: string;
     endDateFrom: string;
     endDateTo: string;
     insuranceCompanyCode?: string;
@@ -57,6 +60,7 @@ export const autoApi = {
 
   /** 비교견적 목록 조회 */
   getCompareList: (params?: {
+    storeCode?: string;
     vehicleNumber?: string;
     insuredName?: string;
     collectionEmployeeCode?: string;

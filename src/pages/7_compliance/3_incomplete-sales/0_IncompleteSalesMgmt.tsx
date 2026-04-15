@@ -1,8 +1,8 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback} from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
-import { OrgFilter, DateRangeFilter, SelectFilter, TextFilter } from '../../../components/shared/FilterField';
+import { OrgFilter, DateRangeFilter, SelectFilter, TextFilter , getStoreCode } from '../../../components/shared/FilterField';
 import { complianceApi } from '../../../api/7_compliance';
 import { ALL_INSURANCE_OPTIONS, INCOMPLETE_SALES_TYPE_OPTIONS, INCOMPLETE_SALES_STATUS_OPTIONS } from '../../../constants/options';
 
@@ -37,6 +37,7 @@ export default function IncompleteSalesMgmt() {
     async (fetchPage?: number) => {
       try {
         const res = await complianceApi.getImperfectSales({
+      storeCode: getStoreCode(orgValues),
           insuranceCompanyCode: insuranceCompany || undefined,
           imperfectType: salesType || undefined,
           imperfectStatus: salesStatus || undefined,

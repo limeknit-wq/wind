@@ -1,10 +1,10 @@
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect} from 'react';
 import { statsApi } from '../../../api/4_stats';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
-import { OrgFilter, MonthFilter, SelectFilter } from '../../../components/shared/FilterField';
+import { OrgFilter, MonthFilter, SelectFilter , getStoreCode } from '../../../components/shared/FilterField';
 
 const ORG_LEVEL_OPTIONS = [
   { label: '본부', value: '' },
@@ -32,6 +32,7 @@ export default function DeptRank() {
   const fetchData = async () => {
     try {
       const res = await statsApi.getDeptRanking({
+      storeCode: getStoreCode(orgValues),
         performanceMonth: performanceMonth || undefined,
         orgLevel: orgLevel || undefined,
       });

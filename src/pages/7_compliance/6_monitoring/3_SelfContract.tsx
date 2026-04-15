@@ -1,9 +1,9 @@
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback} from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
-import { OrgFilter, DateRangeFilter, SelectFilter, SearchInput } from '../../../components/shared/FilterField';
+import { OrgFilter, DateRangeFilter, SelectFilter, SearchInput , getStoreCode } from '../../../components/shared/FilterField';
 import { complianceApi } from '../../../api/7_compliance';
 import { ALL_INSURANCE_OPTIONS } from '../../../constants/options';
 
@@ -29,6 +29,7 @@ export default function SelfContract() {
   const fetchData = useCallback(async (fetchPage?: number) => {
     try {
       const res = await complianceApi.getSelfContracts({
+      storeCode: getStoreCode(orgValues),
         page: fetchPage ?? page,
         size: 20,
       });

@@ -1,11 +1,11 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect} from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import FormTable from '../../../components/shared/FormTable';
 import DataTable from '../../../components/shared/DataTable';
 import OrgTree from '../../../components/shared/OrgTree';
 import { SearchIcon } from '../../../components/shared/icons';
-import { OrgFilter, TextFilter, CheckboxFilter } from '../../../components/shared/FilterField';
+import { OrgFilter, TextFilter, CheckboxFilter , getStoreCode } from '../../../components/shared/FilterField';
 import { hrApi } from '../../../api/2_hr';
 import { useOrgTree } from '../../../store/orgStore';
 import type { OrgTreeNode } from '../../../store/orgStore';
@@ -37,7 +37,7 @@ export default function OrgCode() {
   const orgTree = useOrgTree();
 
   const fetchData = () => {
-    hrApi.getOrganizations().then((res) => {
+    hrApi.getOrganizations({ storeCode: getStoreCode(orgValues) }).then((res) => {
       setData(res.data);
       setTotalCount(res.data.length);
     });

@@ -1,10 +1,11 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect} from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
 import FormTable from '../../../components/shared/FormTable';
 import {
   OrgFilter,
+  getStoreCode,
   DateRangeFilter,
   SelectFilter,
   TextFilter,
@@ -93,6 +94,7 @@ export default function AutoContractRegister() {
   const fetchData = () => {
     autoApi
       .getContractViews({
+        storeCode: getStoreCode(orgValues),
         org: orgValues[3] || orgValues[2] || orgValues[1] || orgValues[0] || undefined,
         contractDateFrom: contractDateFrom || undefined,
         contractDateTo: contractDateTo || undefined,

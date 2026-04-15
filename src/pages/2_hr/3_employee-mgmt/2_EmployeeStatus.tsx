@@ -2,7 +2,7 @@ import { useState } from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
-import { OrgFilter, SelectFilter, RadioFilter, DateFilter, CheckboxFilter } from '../../../components/shared/FilterField';
+import { OrgFilter, SelectFilter, RadioFilter, DateFilter, CheckboxFilter , getStoreCode } from '../../../components/shared/FilterField';
 import { hrApi } from '../../../api/2_hr';
 
 const columns = [
@@ -31,10 +31,10 @@ export default function EmployeeStatus() {
 
   const fetchData = (page = 0) => {
     hrApi.getEmployeeStatus({
+      storeCode: getStoreCode(orgValues),
       businessUnitCode: orgValues[0] || undefined,
       headquartersCode: orgValues[1] || undefined,
       branchCode: orgValues[2] || undefined,
-      storeCode: orgValues[3] || undefined,
       employmentType: employmentType === '전체' ? undefined : employmentType,
       page,
       size: 20,

@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { useState} from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
-import { OrgFilter, SelectFilter } from '../../../components/shared/FilterField';
+import { OrgFilter, SelectFilter , getStoreCode } from '../../../components/shared/FilterField';
 import { commissionApi } from '../../../api/5_commission';
 import { generateYearMonthOptions, EMPLOYEE_STATUS_OPTIONS } from '../../../constants/options';
 
@@ -37,6 +37,7 @@ export default function FcAllowanceDetail() {
 
   const fetchData = () => {
     commissionApi.getPaymentBranchDetail({
+      storeCode: getStoreCode(orgValues),
       performanceMonth: performanceMonth || undefined,
       headquartersCode: orgValues[1] || undefined,
       branchCode: orgValues[2] || undefined,

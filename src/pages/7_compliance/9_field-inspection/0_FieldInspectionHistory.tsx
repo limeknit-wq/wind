@@ -3,7 +3,7 @@ import { useState } from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
-import { OrgFilter, DateRangeFilter, SelectFilter, SearchInput } from '../../../components/shared/FilterField';
+import { OrgFilter, DateRangeFilter, SelectFilter, SearchInput , getStoreCode } from '../../../components/shared/FilterField';
 import { INSPECTION_TYPE_OPTIONS } from '../../../constants/options';
 import { complianceApi } from '../../../api/7_compliance';
 
@@ -26,7 +26,7 @@ export default function FieldInspectionHistory() {
 
   const fetchData = async (page: number) => {
     try {
-      const res = await complianceApi.getFieldInspectionHistory({ page, size: 20 });
+      const res = await complianceApi.getFieldInspectionHistory({ storeCode: getStoreCode(orgValues), page, size: 20 });
       setData(res.data.content || []);
       setTotalCount(res.data.totalElements || 0);
       setTotalPages(res.data.totalPages || 0);

@@ -1,10 +1,10 @@
-import { useState } from 'react';
+import { useState} from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import FormTable from '../../../components/shared/FormTable';
 import DataTable from '../../../components/shared/DataTable';
 import OrgTree from '../../../components/shared/OrgTree';
-import { OrgFilter, DateRangeFilter, RadioFilter, CheckboxFilter } from '../../../components/shared/FilterField';
+import { OrgFilter, DateRangeFilter, RadioFilter, CheckboxFilter , getStoreCode } from '../../../components/shared/FilterField';
 import { FormInput, FormDate } from '../../../components/shared/FormField';
 import { hrApi } from '../../../api/2_hr';
 import { useOrgTree } from '../../../store/orgStore';
@@ -46,6 +46,7 @@ export default function AppointmentBranch() {
 
   const fetchData = (page = 0) => {
     hrApi.getAppointments({
+      storeCode: getStoreCode(orgValues),
       page,
       size: 20,
       startDate: startDate || undefined,

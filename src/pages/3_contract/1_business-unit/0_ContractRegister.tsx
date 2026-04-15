@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect} from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
@@ -13,6 +13,7 @@ import {
 } from '../../../components/shared/FilterField';
 import { contractApi } from '../../../api/3_contract';
 import { ALL_INSURANCE_OPTIONS } from '../../../constants/options';
+import { getStoreCode } from '../../../components/shared/FilterField';
 
 const SUB_TABS = ['생보,장기', '일 반'] as const;
 
@@ -70,6 +71,7 @@ export default function ContractRegister() {
 
   const fetchData = () => {
     contractApi.getContractsGa({
+      storeCode: getStoreCode(orgValues),
       partnerCompany: insuranceCompany || undefined,
       contractDateFrom: startDate || undefined,
       contractDateTo: endDate || undefined,

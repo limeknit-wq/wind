@@ -3,7 +3,7 @@ import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
 import OrgTree from '../../../components/shared/OrgTree';
-import { OrgFilter, SelectFilter, TextFilter, RadioFilter } from '../../../components/shared/FilterField';
+import { OrgFilter, SelectFilter, TextFilter, RadioFilter , getStoreCode } from '../../../components/shared/FilterField';
 import { hrApi } from '../../../api/2_hr';
 import { useOrgTree } from '../../../store/orgStore';
 import type { OrgTreeNode } from '../../../store/orgStore';
@@ -35,9 +35,8 @@ export default function EmployeeInfo() {
   const orgTree = useOrgTree();
 
   const fetchData = (page = 0) => {
-    const storeCode = orgValues[3] || orgValues[2] || orgValues[1] || orgValues[0] || selectedOrg?.storeCode;
     hrApi.getEmployees({
-      storeCode,
+      storeCode: getStoreCode(orgValues),
       employmentType: employmentType === '전체' ? undefined : employmentType,
       rankCode: rankCode || undefined,
       employeeName: searchType === '사원명' ? searchValue : undefined,

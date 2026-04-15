@@ -40,6 +40,7 @@ export const hrApi = {
 
   /** 조직 목록/트리 조회 */
   getOrganizations: (params?: {
+    storeCode?: string;
     directStoreCode?: string;
   }) => apiClient.get<StoreMaster[]>('/v1/hr/organizations', { params }),
 
@@ -77,6 +78,7 @@ export const hrApi = {
 
   /** 해촉관리 조회 */
   getDismissals: (params?: {
+    storeCode?: string;
     page?: number;
     size?: number;
     employeeCode?: string;
@@ -87,6 +89,7 @@ export const hrApi = {
 
   /** 위촉관리 조회 */
   getAppointments: (params?: {
+    storeCode?: string;
     page?: number;
     size?: number;
     insuranceCompanyCode?: string;
@@ -95,11 +98,12 @@ export const hrApi = {
   }) => apiClient.get('/v1/hr/generic/appointments', { params }),
 
   /** 지점임대차 조회 */
-  getRents: (params?: { page?: number; size?: number }) =>
+  getRents: (params?: { storeCode?: string; page?: number; size?: number }) =>
     apiClient.get('/v1/hr/generic/rents', { params }),
 
   /** 보수교육 조회 */
   getContinuingEducation: (params?: {
+    storeCode?: string;
     page?: number;
     size?: number;
     employeeCode?: string;
@@ -108,11 +112,11 @@ export const hrApi = {
   }) => apiClient.get('/v1/hr/generic/continuing-education', { params }),
 
   /** 재정보증(서울보증) 조회 */
-  getGuarantees: (params?: { page?: number; size?: number }) =>
+  getGuarantees: (params?: { storeCode?: string; page?: number; size?: number }) =>
     apiClient.get('/v1/hr/generic/guarantees', { params }),
 
   /** 증명서발급 조회 */
-  getCertificates: (params?: { page?: number; size?: number }) =>
+  getCertificates: (params?: { storeCode?: string; page?: number; size?: number }) =>
     apiClient.get('/v1/hr/generic/certificates', { params }),
 
   /** 보험사지점코드관리(본사) 조회 */
@@ -134,6 +138,7 @@ export const hrApi = {
 
   /** 사용인코드 목록 조회 (필터 조건 적용 + 페이지네이션) */
   getAgentCodes: (params?: {
+    storeCode?: string;
     employeeCode?: string;
     insuranceCompanyCode?: string;
     agentCode?: string;
@@ -143,21 +148,22 @@ export const hrApi = {
   }) => apiClient.get<EmployeeUserInfo[]>('/v1/hr/agent-codes', { params }),
 
   /** 의무교육관리 조회 */
-  getMandatoryEducation: (params?: { page?: number; size?: number }) =>
+  getMandatoryEducation: (params?: { storeCode?: string; page?: number; size?: number }) =>
     apiClient.get('/v1/hr/generic/mandatory-education', { params }),
 
   /** 사용인감대장 조회 */
-  getSealLedger: (params?: { page?: number; size?: number }) =>
+  getSealLedger: (params?: { storeCode?: string; page?: number; size?: number }) =>
     apiClient.get('/v1/hr/generic/seal-ledger', { params }),
 
   /** 법인서류신청 조회 */
-  getCorpDocs: (params?: { page?: number; size?: number }) =>
+  getCorpDocs: (params?: { storeCode?: string; page?: number; size?: number }) =>
     apiClient.get('/v1/hr/generic/corp-docs', { params }),
 
   // ── Insurance Management endpoints (/api/v1/hr/insurance-management) ──
 
   /** 4대보험관리 조회 */
   getInsuranceManagement: (params?: {
+    storeCode?: string;
     employeeCode?: string;
     category?: string;
     progressStatus?: string;

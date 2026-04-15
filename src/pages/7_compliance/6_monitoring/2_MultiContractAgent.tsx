@@ -1,9 +1,9 @@
 
-import { useState } from 'react';
+import { useState} from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
-import { OrgFilter, DateRangeFilter, SelectFilter, SearchInput } from '../../../components/shared/FilterField';
+import { OrgFilter, DateRangeFilter, SelectFilter, SearchInput , getStoreCode } from '../../../components/shared/FilterField';
 import { ALL_INSURANCE_OPTIONS } from '../../../constants/options';
 import { complianceApi } from '../../../api/7_compliance';
 
@@ -25,7 +25,8 @@ export default function MultiContractAgent() {
   const [totalPages, setTotalPages] = useState(0);
 
   const fetchData = (page = 0) => {
-    complianceApi.getDuplicateContracts({ page, size: 20 }).then((res) => {
+    complianceApi.getDuplicateContracts({
+      storeCode: getStoreCode(orgValues), page, size: 20 }).then((res) => {
       const result = res.data as any;
       setData(result.content ?? result);
       setTotalCount(result.totalElements ?? (result.content ?? result).length);

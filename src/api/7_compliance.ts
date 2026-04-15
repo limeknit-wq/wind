@@ -20,6 +20,7 @@ export const complianceApi = {
 
   /** 민원 목록 조회 (필터 조건 적용) */
   getComplaints: (params?: {
+    storeCode?: string;
     status?: string;
     complaintCategory?: string;
     employeeCode?: string;
@@ -46,6 +47,7 @@ export const complianceApi = {
 
   /** 보험사 민원(VOC) 목록 조회 */
   getInsuranceCompanyComplaints: (params?: {
+    storeCode?: string;
     employeeCode?: string;
     insuranceCompanyCode?: string;
     complaintCategory?: string;
@@ -65,6 +67,7 @@ export const complianceApi = {
 
   /** 불완전판매 목록 조회 */
   getImperfectSales: (params?: {
+    storeCode?: string;
     employeeCode?: string;
     insuranceCompanyCode?: string;
     imperfectType?: string;
@@ -78,6 +81,7 @@ export const complianceApi = {
 
   /** 불완전판매 통계 조회 */
   getImperfectSalesStats: (params?: {
+    storeCode?: string;
     accyymm?: string;
     cdBranch?: string;
     page?: number;
@@ -88,6 +92,7 @@ export const complianceApi = {
 
   /** 교육과정 목록 조회 */
   getCourses: (params?: {
+    storeCode?: string;
     educationType?: string;
     educationCourseName?: string;
     startDate?: string;
@@ -103,6 +108,7 @@ export const complianceApi = {
 
   /** 교육과정 이수현황 조회 */
   getCompletionStatus: (params?: {
+    storeCode?: string;
     educationCourseSerialNumber?: number;
     employeeCode?: string;
     trainingCompletedYn?: string;
@@ -115,6 +121,7 @@ export const complianceApi = {
 
   /** 고액계약미유지 조회 */
   getHighAmountLapse: (params?: {
+    storeCode?: string;
     baseMonth?: string;
     progressStatus?: string;
     employeeCode?: string;
@@ -124,6 +131,7 @@ export const complianceApi = {
 
   /** 동일계약분산계약 조회 */
   getDuplicateContracts: (params?: {
+    storeCode?: string;
     baseMonth?: string;
     employeeCode?: string;
     page?: number;
@@ -132,6 +140,7 @@ export const complianceApi = {
 
   /** 자기계약 조회 */
   getSelfContracts: (params?: {
+    storeCode?: string;
     baseMonth?: string;
     employeeCode?: string;
     page?: number;
@@ -140,6 +149,7 @@ export const complianceApi = {
 
   /** 비가동자 조회 */
   getInactiveAgents: (params?: {
+    storeCode?: string;
     baseMonth?: string;
     progressStatus?: string;
     employeeCode?: string;
@@ -149,6 +159,7 @@ export const complianceApi = {
 
   /** 월말월초집중계약 조회 */
   getMonthEndConcentrated: (params?: {
+    storeCode?: string;
     performanceMonth?: string;
     category?: string;
     employeeCode?: string;
@@ -160,6 +171,7 @@ export const complianceApi = {
 
   /** 제재 목록 조회 */
   getSanctions: (params?: {
+    storeCode?: string;
     employeeCode?: string;
     sanctionCategory?: string;
     startDate?: string;
@@ -180,6 +192,7 @@ export const complianceApi = {
 
   /** RMS 결과 조회 */
   getRmsResults: (params?: {
+    storeCode?: string;
     accyymm?: string;
     cdBranch?: string;
     page?: number;
@@ -188,6 +201,7 @@ export const complianceApi = {
 
   /** RMS 가중치 조회 */
   getRmsWeights: (params?: {
+    storeCode?: string;
     accyymm?: string;
     cdBranch?: string;
     page?: number;
@@ -198,6 +212,7 @@ export const complianceApi = {
 
   /** 정기보고서 조회 (reportNumber: 1~7) */
   getPeriodicReport: (reportNumber: number, params?: {
+    storeCode?: string;
     page?: number;
     size?: number;
   }) => apiClient.get(`/v1/compliance/periodic-reports/${reportNumber}`, { params }),
@@ -205,26 +220,26 @@ export const complianceApi = {
   // ── Generic Compliance endpoints (/api/v1/compliance/generic) ──
 
   /** 현장점검이력 조회 */
-  getFieldInspectionHistory: (params?: { page?: number; size?: number }) =>
+  getFieldInspectionHistory: (params?: { storeCode?: string; page?: number; size?: number }) =>
     apiClient.get('/v1/compliance/generic/field-inspection-history', { params }),
 
   /** 종신계약다건설계사 조회 */
-  getWholeLifeMulti: (params?: { page?: number; size?: number }) =>
+  getWholeLifeMulti: (params?: { storeCode?: string; page?: number; size?: number }) =>
     apiClient.get('/v1/compliance/generic/whole-life-multi', { params }),
 
   /** 유지율상세 조회 */
-  getRetentionDetail: (params?: { page?: number; size?: number }) =>
+  getRetentionDetail: (params?: { storeCode?: string; page?: number; size?: number }) =>
     apiClient.get('/v1/compliance/generic/retention-detail', { params }),
 
   /** 연체율 조회 */
-  getOverdueRate: (params?: { page?: number; size?: number }) =>
+  getOverdueRate: (params?: { storeCode?: string; page?: number; size?: number }) =>
     apiClient.get('/v1/compliance/generic/overdue-rate', { params }),
 
   /** 재정보증이력 조회 */
-  getGuaranteeHistory: (params?: { page?: number; size?: number }) =>
+  getGuaranteeHistory: (params?: { storeCode?: string; page?: number; size?: number }) =>
     apiClient.get('/v1/compliance/generic/guarantee-history', { params }),
 
   /** 이해관계계약 조회 */
-  getInterestContract: (params?: { page?: number; size?: number }) =>
+  getInterestContract: (params?: { storeCode?: string; page?: number; size?: number }) =>
     apiClient.get('/v1/compliance/generic/interest-contract', { params }),
 };

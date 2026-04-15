@@ -2,7 +2,7 @@
 import { useState, useEffect } from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
-import { OrgFilter, SelectFilter, RadioFilter, CheckboxFilter } from '../../../components/shared/FilterField';
+import { OrgFilter, SelectFilter, RadioFilter, CheckboxFilter , getStoreCode } from '../../../components/shared/FilterField';
 import { commissionApi } from '../../../api/5_commission';
 import { generateYearMonthOptions, COMMISSION_RATE_TYPE_OPTIONS } from '../../../constants/options';
 import type { CommissionPaymentBranchDetail, CommissionSummaryEmployee } from '../../../types';
@@ -97,6 +97,7 @@ export default function TransferFundStatement() {
 
   const fetchData = () => {
     const baseParams: Record<string, any> = {
+      storeCode: getStoreCode(orgValues),
       performanceMonth,
       displayType,
     };

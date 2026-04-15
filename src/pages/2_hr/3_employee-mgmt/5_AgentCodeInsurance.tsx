@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { useState} from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
-import { OrgFilter, SelectFilter, TextFilter, RadioFilter } from '../../../components/shared/FilterField';
+import { OrgFilter, SelectFilter, TextFilter, RadioFilter , getStoreCode } from '../../../components/shared/FilterField';
 import { INSURANCE_TYPE_OPTIONS } from '../../../constants/options';
 import { hrApi } from '../../../api/2_hr';
 
@@ -32,6 +32,7 @@ export default function AgentCodeInsurance() {
 
   const fetchData = (page = 0) => {
     hrApi.getAgentCodes({
+      storeCode: getStoreCode(orgValues),
       insuranceCompanyCode: insuranceCompany || undefined,
       page,
       size: 20,
