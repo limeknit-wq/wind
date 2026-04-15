@@ -19,6 +19,8 @@ public interface EmployeeRepository extends JpaRepository<Employee, String>, Jpa
 
     List<Employee> findByStoreCode(String storeCode);
 
+    List<Employee> findByStoreCodeIn(Collection<String> storeCodes);
+
     List<Employee> findByEmploymentType(String employmentType);
 
     List<Employee> findByStoreCodeAndEmploymentType(String storeCode, String employmentType);

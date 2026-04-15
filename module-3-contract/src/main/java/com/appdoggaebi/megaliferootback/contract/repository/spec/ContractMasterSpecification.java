@@ -4,9 +4,31 @@ import com.appdoggaebi.megaliferootback.contract.domain.entity.ContractMaster;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.util.StringUtils;
 
+import java.util.Collection;
+
 public class ContractMasterSpecification {
 
     private ContractMasterSpecification() {
+    }
+
+    /**
+     * 조직 필터: 모집사원코드가 주어진 사원코드 목록에 포함되는 계약 조회
+     */
+    public static Specification<ContractMaster> recruitEmployeeCodeIn(Collection<String> employeeCodes) {
+        return (root, query, cb) ->
+                employeeCodes != null && !employeeCodes.isEmpty()
+                        ? root.get("recruitEmployeeCode").in(employeeCodes)
+                        : null;
+    }
+
+    /**
+     * 조직 필터: 수금사원코드가 주어진 사원코드 목록에 포함되는 계약 조회
+     */
+    public static Specification<ContractMaster> collectionEmployeeCodeIn(Collection<String> employeeCodes) {
+        return (root, query, cb) ->
+                employeeCodes != null && !employeeCodes.isEmpty()
+                        ? root.get("collectionEmployeeCode").in(employeeCodes)
+                        : null;
     }
 
     public static Specification<ContractMaster> insuranceCompanyCodeEquals(String insuranceCompanyCode) {

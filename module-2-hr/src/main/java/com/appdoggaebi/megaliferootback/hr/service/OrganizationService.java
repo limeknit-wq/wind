@@ -1,12 +1,15 @@
 package com.appdoggaebi.megaliferootback.hr.service;
 
+import com.appdoggaebi.megaliferootback.common.service.OrgFilterService;
 import com.appdoggaebi.megaliferootback.hr.domain.dto.DtoInsuranceBranchCode;
 import com.appdoggaebi.megaliferootback.hr.domain.dto.DtoStoreMaster;
+import com.appdoggaebi.megaliferootback.hr.domain.entity.Employee;
 import com.appdoggaebi.megaliferootback.hr.domain.entity.StoreOSSRegistrationBranchCode;
 import com.appdoggaebi.megaliferootback.hr.domain.entity.StoreMaster;
 import com.appdoggaebi.megaliferootback.hr.domain.response.ResponseInsuranceBranchCodePage;
 import com.appdoggaebi.megaliferootback.hr.domain.response.ResponseStoreMaster;
 import com.appdoggaebi.megaliferootback.hr.domain.response.ResponseStoreMasterPage;
+import com.appdoggaebi.megaliferootback.hr.repository.EmployeeRepository;
 import com.appdoggaebi.megaliferootback.hr.repository.StoreOSSRegistrationBranchCodeRepository;
 import com.appdoggaebi.megaliferootback.hr.repository.StoreMasterRepository;
 import jakarta.persistence.criteria.Predicate;
@@ -17,6 +20,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 
 import java.util.*;
 import java.util.function.Function;
@@ -26,16 +30,59 @@ import java.util.stream.Collectors;
 @Slf4j
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
-public class OrganizationService {
+public class OrganizationService implements OrgFilterService {
 
     private final StoreMasterRepository storeMasterRepository;
+    private final EmployeeRepository employeeRepository;
     private final StoreOSSRegistrationBranchCodeRepository insuranceBranchCodeRepository;
+
+    /** {@inheritDoc} */
+    @Override
+    public Set<String> findDescendantStoreCodes(String storeCode) {
+        if (!StringUtils.hasText(storeCode)) return Collections.emptySet();
+
+        List<StoreMaster> allStores = storeMasterRepository.findAll();
+        Map<String, List<String>> childrenMap = new HashMap<>();
+        for (StoreMaster store : allStores) {
+            String parentCode = store.getDirectStoreCode();
+            if (parentCode != null && !parentCode.equals(store.getStoreCode())) {
+                childrenMap.computeIfAbsent(parentCode, k -> new ArrayList<>()).add(store.getStoreCode());
+            }
+        }
+
+        Set<String> result = new HashSet<>();
+        result.add(storeCode);
+        Queue<String> queue = new LinkedList<>();
+        queue.add(storeCode);
+        while (!queue.isEmpty()) {
+            String current = queue.poll();
+            List<String> children = childrenMap.getOrDefault(current, Collections.emptyList());
+            for (String child : children) {
+                if (result.add(child)) {
+                    queue.add(child);
+                }
+            }
+        }
+        return result;
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public Set<String> resolveEmployeeCodesByStoreCode(String storeCode) {
+        if (!StringUtils.hasText(storeCode)) return null;
+
+        Set<String> descendantCodes = findDescendantStoreCodes(storeCode);
+        List<Employee> employees = employeeRepository.findByStoreCodeIn(descendantCodes);
+        return employees.stream()
+                .map(Employee::getEmployeeCode)
+                .collect(Collectors.toSet());
+    }
 
     /**
      * 조직 트리 조회 (전체 점포 목록)
      */
     public List<StoreMaster> getOrgTree() {
-        return storeMasterRepository.findByUseYn("Y");
+        return storeMasterRepository.findByUseYn("T");
     }
 
     /**

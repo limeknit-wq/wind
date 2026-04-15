@@ -16,6 +16,7 @@ import com.appdoggaebi.megaliferootback.contract.repository.ContractStatusHistor
 import com.appdoggaebi.megaliferootback.contract.repository.spec.ContractMasterGaSpecification;
 import com.appdoggaebi.megaliferootback.contract.repository.spec.ContractMasterSpecification;
 import com.appdoggaebi.megaliferootback.hr.repository.EmployeeRepository;
+import com.appdoggaebi.megaliferootback.common.service.OrgFilterService;
 import com.appdoggaebi.megaliferootback.common.repository.CommonCodeRepository;
 import com.appdoggaebi.megaliferootback.hr.domain.entity.Employee;
 import com.appdoggaebi.megaliferootback.common.domain.entity.CommonCode;
@@ -26,6 +27,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -41,6 +43,8 @@ public class ContractService {
     private final ContractStatusHistoryRepository contractStatusHistoryRepository;
     private final ContractMasterEndorsementRepository contractMasterEndorsementRepository;
     private final EmployeeRepository employeeRepository;
+    /** 조직 필터 공통 서비스 — 사용법은 OrgFilterService 인터페이스 Javadoc 참고 */
+    private final OrgFilterService orgFilterService;
     private final CommonCodeRepository commonCodeRepository;
 
     /**
@@ -59,7 +63,10 @@ public class ContractService {
             String contractType,
             String insuranceTypeCode,
             String productGroup,
+            String storeCode,
             Pageable pageable) {
+
+        Set<String> orgEmployeeCodes = orgFilterService.resolveEmployeeCodesByStoreCode(storeCode);
 
         Specification<ContractMaster> spec = Specification
                 .where(ContractMasterSpecification.insuranceCompanyCodeEquals(insuranceCompanyCode))
@@ -72,7 +79,8 @@ public class ContractService {
                 .and(ContractMasterSpecification.collectionEmployeeCodeEquals(collectionEmployeeCode))
                 .and(ContractMasterSpecification.contractTypeEquals(contractType))
                 .and(ContractMasterSpecification.insuranceTypeCodeEquals(insuranceTypeCode))
-                .and(ContractMasterSpecification.productGroupEquals(productGroup));
+                .and(ContractMasterSpecification.productGroupEquals(productGroup))
+                .and(ContractMasterSpecification.recruitEmployeeCodeIn(orgEmployeeCodes));
 
         return contractMasterRepository.findAll(spec, pageable);
     }
@@ -93,7 +101,10 @@ public class ContractService {
             String contractType,
             String insuranceTypeCode,
             String productCategory,
+            String storeCode,
             Pageable pageable) {
+
+        Set<String> orgEmployeeCodes = orgFilterService.resolveEmployeeCodesByStoreCode(storeCode);
 
         Specification<ContractMasterGa> spec = Specification
                 .where(ContractMasterGaSpecification.partnerCompanyEquals(partnerCompany))
@@ -106,7 +117,8 @@ public class ContractService {
                 .and(ContractMasterGaSpecification.collectionEmployeeCodeEquals(collectionEmployeeCode))
                 .and(ContractMasterGaSpecification.contractTypeEquals(contractType))
                 .and(ContractMasterGaSpecification.insuranceTypeCodeEquals(insuranceTypeCode))
-                .and(ContractMasterGaSpecification.productCategoryEquals(productCategory));
+                .and(ContractMasterGaSpecification.productCategoryEquals(productCategory))
+                .and(ContractMasterGaSpecification.recruitEmployeeCodeIn(orgEmployeeCodes));
 
         return contractMasterGaRepository.findAll(spec, pageable);
     }
@@ -184,6 +196,7 @@ public class ContractService {
             String contractType,
             String insuranceTypeCode,
             String productGroup,
+            String storeCode,
             Pageable pageable) {
 
         ResponseContractMasterPage response = new ResponseContractMasterPage();
@@ -194,6 +207,7 @@ public class ContractService {
                     contractStatus, contractorName, insuredName,
                     recruitEmployeeCode, collectionEmployeeCode,
                     contractType, insuranceTypeCode, productGroup,
+                    storeCode,
                     pageable);
 
             List<DtoContractMaster> dtoList = page.getContent().stream()
@@ -233,6 +247,7 @@ public class ContractService {
             String contractType,
             String insuranceTypeCode,
             String productCategory,
+            String storeCode,
             Pageable pageable) {
 
         ResponseContractMasterGaPage response = new ResponseContractMasterGaPage();
@@ -243,6 +258,7 @@ public class ContractService {
                     contractStatus, contractor, insured,
                     recruitEmployeeCode, collectionEmployeeCode,
                     contractType, insuranceTypeCode, productCategory,
+                    storeCode,
                     pageable);
 
             List<DtoContractMasterGa> dtoList = page.getContent().stream()
