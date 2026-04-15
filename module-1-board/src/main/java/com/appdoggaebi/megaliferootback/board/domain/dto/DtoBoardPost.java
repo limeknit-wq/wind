@@ -42,7 +42,7 @@ public class DtoBoardPost {
 
     /**
      * Native query 결과에서 DtoBoardPost 생성
-     * SELECT IDX, CATEGORY, TITLE, READCOUNT, NO_EMP, REGDATE, EDITDATE, EDIT_NO_EMP 순서
+     * SELECT IDX, CATEGORY, TITLE, READCOUNT, NO_EMP, REGDATE, EDITDATE, EDIT_NO_EMP, FILECOUNT, REPLYCOUNT 순서
      */
     public static DtoBoardPost fromNativeQuery(Object[] row) {
         DtoBoardPost dto = new DtoBoardPost();
@@ -62,6 +62,8 @@ public class DtoBoardPost {
             }
         }
         dto.editNoEmp = row.length > 7 && row[7] != null ? row[7].toString() : null;
+        dto.filecount = row.length > 8 && row[8] != null ? ((Number) row[8]).intValue() : 0;
+        dto.replycount = row.length > 9 && row[9] != null ? ((Number) row[9]).intValue() : 0;
         return dto;
     }
 

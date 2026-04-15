@@ -49,15 +49,21 @@ public class BoardService {
      * boardId에 따라 BO_BOARD_00001 ~ BO_BOARD_00056 테이블을 조회
      */
     @SuppressWarnings("unchecked")
-    public Page<Object[]> getPosts(String boardId, int page, int size, String searchKeyword) {
+    public Page<Object[]> getPosts(String boardId, int page, int size, String searchField, String searchKeyword) {
         String tableName = "BO_BOARD_" + boardId;
         Pageable pageable = PageRequest.of(page, size);
 
         String countSql = "SELECT COUNT(*) FROM [" + tableName + "] WHERE DELYN = 0";
-        String dataSql = "SELECT IDX, CATEGORY, TITLE, READCOUNT, NO_EMP, REGDATE, EDITDATE, EDIT_NO_EMP FROM [" + tableName + "] WHERE DELYN = 0";
+        String dataSql = "SELECT IDX, CATEGORY, TITLE, READCOUNT, NO_EMP, REGDATE, EDITDATE, EDIT_NO_EMP, FILECOUNT, REPLYCOUNT FROM [" + tableName + "] WHERE DELYN = 0";
 
         if (searchKeyword != null && !searchKeyword.isEmpty()) {
-            String searchCondition = " AND (TITLE LIKE :keyword)";
+            String column = "TITLE";
+            if ("content".equals(searchField)) {
+                column = "CONTENTS";
+            } else if ("registrant".equals(searchField)) {
+                column = "NO_EMP";
+            }
+            String searchCondition = " AND (" + column + " LIKE :keyword)";
             countSql += searchCondition;
             dataSql += searchCondition;
         }
@@ -273,10 +279,10 @@ public class BoardService {
     /**
      * 게시판 글 목록 조회 - Response
      */
-    public ResponseBoardPostPage getPostsResponse(String boardId, int page, int size, String searchKeyword) {
+    public ResponseBoardPostPage getPostsResponse(String boardId, int page, int size, String searchField, String searchKeyword) {
         ResponseBoardPostPage response = new ResponseBoardPostPage();
         try {
-            Page<Object[]> posts = getPosts(boardId, page, size, searchKeyword);
+            Page<Object[]> posts = getPosts(boardId, page, size, searchField, searchKeyword);
             List<DtoBoardPost> dtoList = posts.getContent().stream()
                     .map(DtoBoardPost::fromNativeQuery)
                     .collect(Collectors.toList());

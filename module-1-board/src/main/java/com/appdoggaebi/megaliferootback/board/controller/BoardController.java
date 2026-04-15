@@ -30,9 +30,10 @@ public class BoardController {
             @PathVariable String boardId,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size,
+            @RequestParam(required = false) String searchField,
             @RequestParam(required = false) String searchKeyword) {
 
-        return boardService.getPostsResponse(boardId, page, size, searchKeyword);
+        return boardService.getPostsResponse(boardId, page, size, searchField, searchKeyword);
     }
 
     /**
