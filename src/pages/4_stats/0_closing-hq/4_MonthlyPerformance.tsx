@@ -4,7 +4,7 @@ import { statsApi } from '../../../api/4_stats';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
-import { OrgFilter, DateRangeFilter } from '../../../components/shared/FilterField';
+import { OrgFilter, MonthFilter } from '../../../components/shared/FilterField';
 
 const columns = [
   { key: 'month', label: '월' },
@@ -18,12 +18,20 @@ const columns = [
 export default function MonthlyPerformance() {
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
+  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
+  const [monthFrom, setMonthFrom] = useState('');
+  const [monthTo, setMonthTo] = useState('');
 
   const fetchData = async () => {
     try {
-      const res = await statsApi.getMonthlyPerformance();
-      setData(res.data);
-      setTotalCount(res.data.length);
+      const res = await statsApi.getMonthlyPerformance({
+        org: orgValues.filter(Boolean).join(',') || undefined,
+        performanceMonthFrom: monthFrom || undefined,
+        performanceMonthTo: monthTo || undefined,
+      });
+      const list = res.data || [];
+      setData(list);
+      setTotalCount(list.length);
     } catch (error) {
       console.error('Failed to fetch monthly performance:', error);
     }
@@ -41,8 +49,9 @@ export default function MonthlyPerformance() {
     <div className="page-content">
       <FilterArea onSearch={handleSearch} showExcel showCsv>
         <FilterRow>
-          <OrgFilter />
-          <DateRangeFilter label="계약일자" />
+          <OrgFilter values={orgValues} onChange={setOrgValues} />
+          <MonthFilter label="시작월" value={monthFrom} onChange={setMonthFrom} />
+          <MonthFilter label="종료월" value={monthTo} onChange={setMonthTo} />
         </FilterRow>
       </FilterArea>
       <DataTable columns={columns} data={data} title="월별업적현황" totalCount={totalCount} />

@@ -16,6 +16,7 @@ const columns = [
 ];
 
 export default function ReserveMgmt() {
+  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
@@ -49,7 +50,7 @@ export default function ReserveMgmt() {
     <div className="page-content">
       <FilterArea onSearch={handleSearch} showExcel showCsv>
         <FilterRow>
-          <OrgFilter />
+          <OrgFilter values={orgValues} onChange={setOrgValues} />
           <SelectFilter label="업적년월" value={performanceMonth} onChange={setPerformanceMonth} options={yearMonthOptions} />
         </FilterRow>
       </FilterArea>

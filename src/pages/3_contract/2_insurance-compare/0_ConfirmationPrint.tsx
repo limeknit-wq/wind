@@ -63,6 +63,7 @@ const footerData: Record<string, any> = {
 };
 
 export default function ConfirmationPrint() {
+  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
   const [activeSubTab, setActiveSubTab] = useState<string>(SUB_TABS[0]);
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
@@ -98,7 +99,7 @@ export default function ConfirmationPrint() {
     <div className="page-content">
       <FilterArea onSearch={handleSearch} showExcel showCsv>
         <FilterRow>
-          <OrgFilter />
+          <OrgFilter values={orgValues} onChange={setOrgValues} />
           <DateRangeFilter
             label="선정기간"
             startDate={startDate}

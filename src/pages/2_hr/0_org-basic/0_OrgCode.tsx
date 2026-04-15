@@ -33,6 +33,7 @@ export default function OrgCode() {
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
   const [selectedOrg, setSelectedOrg] = useState<OrgTreeNode | null>(null);
+  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
   const orgTree = useOrgTree();
 
   const fetchData = () => {
@@ -117,7 +118,7 @@ export default function OrgCode() {
     <div className="page-content">
       <FilterArea onSearch={handleSearch}>
         <FilterRow>
-          <OrgFilter />
+          <OrgFilter values={orgValues} onChange={setOrgValues} />
         </FilterRow>
         <FilterRow>
           <TextFilter label="조직명" value="" onChange={() => {}} />

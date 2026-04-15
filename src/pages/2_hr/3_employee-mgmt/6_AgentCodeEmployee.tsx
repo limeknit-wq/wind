@@ -18,6 +18,7 @@ const columns = [
 ];
 
 export default function AgentCodeEmployee() {
+  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
   const [currentPage, setCurrentPage] = useState(0);
@@ -53,7 +54,7 @@ export default function AgentCodeEmployee() {
     <div className="page-content">
       <FilterArea onSearch={handleSearch} showExcel>
         <FilterRow>
-          <OrgFilter />
+          <OrgFilter values={orgValues} onChange={setOrgValues} />
         </FilterRow>
         <FilterRow>
           <RadioFilter label="재적" value={employmentType} onChange={setEmploymentType} options={['전체', '재직', '퇴직']} />

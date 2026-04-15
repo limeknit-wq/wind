@@ -28,6 +28,7 @@ export const contractApi = {
     contractType?: string;
     insuranceTypeCode?: string;
     productGroup?: string;
+    storeCode?: string;
     page?: number;
     size?: number;
   }) => apiClient.get<PageResponse<ContractMaster>>('/v1/contract/contracts', { params }),
@@ -46,6 +47,7 @@ export const contractApi = {
     contractType?: string;
     insuranceTypeCode?: string;
     productCategory?: string;
+    storeCode?: string;
     page?: number;
     size?: number;
   }) => apiClient.get<PageResponse<ContractMasterGa>>('/v1/contract/contracts/ga', { params }),
@@ -130,6 +132,7 @@ export const contractApi = {
     policyNumber?: string;
     contractorName?: string;
     insuredName?: string;
+    storeCode?: string;
     page?: number;
     size?: number;
   }) => apiClient.get<PageResponse<ContractMaster>>('/v1/contract/closing/new-contract', { params }),
@@ -143,6 +146,7 @@ export const contractApi = {
     recruitEmployeeCode?: string;
     contractType?: string;
     insuranceTypeCode?: string;
+    storeCode?: string;
     page?: number;
     size?: number;
   }) => apiClient.get<PageResponse<ContractMasterGa>>('/v1/contract/closing/new-contract/ga', { params }),

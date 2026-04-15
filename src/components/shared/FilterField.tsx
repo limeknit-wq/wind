@@ -10,6 +10,19 @@ function normalizeOptions(options: OptionInput[]): { label: string; value: strin
   );
 }
 
+/**
+ * OrgFilter 4단계 조직 드롭다운에서 선택된 값 중 가장 하위(구체적인) 점포코드를 추출합니다.
+ * API 호출 시 storeCode 파라미터로 사용합니다.
+ *
+ * @example
+ * const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
+ * // API 호출 시:
+ * contractApi.getContracts({ storeCode: getStoreCode(orgValues), ... });
+ */
+export function getStoreCode(values: [string, string, string, string]): string | undefined {
+  return [...values].reverse().find((v) => v) || undefined;
+}
+
 /* ========== OrgFilter ========== */
 interface OrgFilterProps {
   values?: [string, string, string, string];
@@ -36,11 +49,14 @@ export function OrgFilter({ values, onChange }: OrgFilterProps) {
     orgStore.fetch();
   }, []);
 
+  // 단일 루트(메가(주))가 있으면 건너뛰고 그 자식부터 시작
+  const roots = (tree.length === 1 && tree[0].children.length > 0) ? tree[0].children : tree;
+
   // 각 레벨의 옵션 계산 (계단식)
-  const level0Nodes = tree; // 루트 노드들
-  const level1Nodes = current[0] ? (findNode(tree, current[0])?.children || []) : [];
-  const level2Nodes = current[1] ? (findNode(tree, current[1])?.children || []) : [];
-  const level3Nodes = current[2] ? (findNode(tree, current[2])?.children || []) : [];
+  const level0Nodes = roots;
+  const level1Nodes = current[0] ? (findNode(roots, current[0])?.children || []) : [];
+  const level2Nodes = current[1] ? (findNode(roots, current[1])?.children || []) : [];
+  const level3Nodes = current[2] ? (findNode(roots, current[2])?.children || []) : [];
 
   const levels: OrgTreeNode[][] = [level0Nodes, level1Nodes, level2Nodes, level3Nodes];
 

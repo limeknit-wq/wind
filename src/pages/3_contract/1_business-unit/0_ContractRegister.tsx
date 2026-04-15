@@ -50,6 +50,7 @@ const paymentHistoryColumns = [
 ];
 
 export default function ContractRegister() {
+  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
   const [activeSubTab, setActiveSubTab] = useState<string>(SUB_TABS[0]);
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
@@ -221,7 +222,7 @@ export default function ContractRegister() {
         }
       >
         <FilterRow>
-          <OrgFilter />
+          <OrgFilter values={orgValues} onChange={setOrgValues} />
           <DateRangeFilter
             label="조회기간"
             startDate={startDate}

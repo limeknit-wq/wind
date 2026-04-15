@@ -1,8 +1,9 @@
-
+import { useState } from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
-import { OrgFilter } from '../../../components/shared/FilterField';
+import { OrgFilter, SelectFilter } from '../../../components/shared/FilterField';
+import { generateYearOptions } from '../../../constants/options';
 
 const columns = [
   { key: 'employeeCode', label: '사원코드', width: 100 },
@@ -14,13 +15,17 @@ const columns = [
 ];
 
 export default function FcIncomeList() {
+  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
+  const [year, setYear] = useState('');
+
   const handleSearch = () => {};
 
   return (
     <div className="page-content">
       <FilterArea onSearch={handleSearch} showExcel>
         <FilterRow>
-          <OrgFilter />
+          <OrgFilter values={orgValues} onChange={setOrgValues} />
+          <SelectFilter label="신고연도" value={year} onChange={setYear} options={generateYearOptions()} />
         </FilterRow>
       </FilterArea>
       <DataTable columns={columns} data={[]} title="FC소득신고리스트" totalCount={0} />

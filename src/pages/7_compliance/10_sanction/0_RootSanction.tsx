@@ -19,6 +19,7 @@ const columns = [
 ];
 
 export default function RootSanction() {
+  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
   const [page, setPage] = useState(0);
@@ -58,7 +59,7 @@ export default function RootSanction() {
     <div className="page-content">
       <FilterArea onSearch={handleSearch} showExcel>
         <FilterRow>
-          <OrgFilter />
+          <OrgFilter values={orgValues} onChange={setOrgValues} />
           <DateRangeFilter label="제재기간" />
           <SelectFilter label="제재종류" options={SANCTION_TYPE_OPTIONS} value={sanctionType} onChange={setSanctionType} />
           <SelectFilter label="상태" options={SANCTION_STATUS_OPTIONS} value={sanctionStatus} onChange={setSanctionStatus} />

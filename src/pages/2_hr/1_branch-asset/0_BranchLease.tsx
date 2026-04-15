@@ -20,6 +20,7 @@ export default function BranchLease() {
   const [totalCount, setTotalCount] = useState(0);
   const [currentPage, setCurrentPage] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
+  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
 
   const fetchData = (page = 0) => {
     hrApi.getRents({ page, size: 20 }).then((res) => {
@@ -43,7 +44,7 @@ export default function BranchLease() {
     <div className="page-content">
       <FilterArea onSearch={handleSearch} showExcel>
         <FilterRow>
-          <OrgFilter />
+          <OrgFilter values={orgValues} onChange={setOrgValues} />
         </FilterRow>
       </FilterArea>
       <DataTable columns={columns} data={data} title="지점임차관리" totalCount={totalCount} currentPage={currentPage} totalPages={totalPages} onPageChange={handlePageChange} />

@@ -17,6 +17,7 @@ const columns = [
 ];
 
 export default function AgentMandatoryEdu() {
+  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
   const [currentPage, setCurrentPage] = useState(0);
@@ -41,7 +42,7 @@ export default function AgentMandatoryEdu() {
     <div className="page-content">
       <FilterArea onSearch={handleSearch} showExcel>
         <FilterRow>
-          <OrgFilter />
+          <OrgFilter values={orgValues} onChange={setOrgValues} />
           <DateRangeFilter label="조회기간" />
           <SelectFilter label="교육종류" options={EDUCATION_TYPE_OPTIONS} />
           <SelectFilter label="이수여부" options={COMPLETION_STATUS_OPTIONS} />

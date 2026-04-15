@@ -2,7 +2,7 @@ import { useState } from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
-import { OrgFilter, SelectFilter, RadioFilter, DateFilter } from '../../../components/shared/FilterField';
+import { OrgFilter, SelectFilter, RadioFilter, DateFilter, CheckboxFilter } from '../../../components/shared/FilterField';
 import { hrApi } from '../../../api/2_hr';
 
 const columns = [
@@ -23,12 +23,18 @@ export default function EmployeeStatus() {
   const [totalCount, setTotalCount] = useState(0);
   const [currentPage, setCurrentPage] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
-  const [employmentType, setEmploymentType] = useState('재직');
+  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
+  const [closedIncluded, setClosedIncluded] = useState(false);
+  const [employmentType, setEmploymentType] = useState('전체');
   const [baseDate, setBaseDate] = useState('');
   const [channel, setChannel] = useState('');
 
   const fetchData = (page = 0) => {
     hrApi.getEmployeeStatus({
+      businessUnitCode: orgValues[0] || undefined,
+      headquartersCode: orgValues[1] || undefined,
+      branchCode: orgValues[2] || undefined,
+      storeCode: orgValues[3] || undefined,
       employmentType: employmentType === '전체' ? undefined : employmentType,
       page,
       size: 20,
@@ -54,10 +60,11 @@ export default function EmployeeStatus() {
     <div className="page-content">
       <FilterArea onSearch={handleSearch} showExcel>
         <FilterRow>
-          <OrgFilter />
-          <RadioFilter label="재적" value={employmentType} onChange={setEmploymentType} options={['전체', '재직', '퇴직']} />
+          <OrgFilter values={orgValues} onChange={setOrgValues} />
+          <CheckboxFilter label="폐쇄조직포함" checked={closedIncluded} onChange={setClosedIncluded} />
         </FilterRow>
         <FilterRow>
+          <RadioFilter label="재적구분" value={employmentType} onChange={setEmploymentType} options={['전체', '재직', '퇴직']} />
           <DateFilter label="기준일자" value={baseDate} onChange={setBaseDate} />
           <SelectFilter label="채널" value={channel} onChange={setChannel} options={['- 전체 -']} width={80} />
         </FilterRow>

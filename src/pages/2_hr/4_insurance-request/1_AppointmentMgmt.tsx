@@ -33,6 +33,7 @@ export default function AppointmentMgmt() {
   const [currentPage, setCurrentPage] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
   const [activeSubTab, setActiveSubTab] = useState<string>(SUB_TABS[0]);
+  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [statusFilter, setStatusFilter] = useState('전체');
@@ -70,11 +71,11 @@ export default function AppointmentMgmt() {
     <div className="page-content">
       <FilterArea onSearch={handleSearch}>
         <FilterRow>
-          <OrgFilter />
-          <SelectFilter label="보험사" value={insuranceCompany} onChange={setInsuranceCompany} options={['- 전체 -']} width={120} />
-          <RadioFilter label="상태" value={statusFilter} onChange={setStatusFilter} options={['전체', '진행중', '완료', '반려']} />
+          <OrgFilter values={orgValues} onChange={setOrgValues} />
         </FilterRow>
         <FilterRow>
+          <SelectFilter label="보험사" value={insuranceCompany} onChange={setInsuranceCompany} options={['- 전체 -']} width={120} />
+          <RadioFilter label="상태" value={statusFilter} onChange={setStatusFilter} options={['전체', '진행중', '완료', '반려']} />
           <DateRangeFilter label="신청기간" startDate={startDate} endDate={endDate} onStartDateChange={setStartDate} onEndDateChange={setEndDate} />
           <CheckboxFilter label="" checked={onlyPending} onChange={setOnlyPending} text="미처리건만" />
         </FilterRow>

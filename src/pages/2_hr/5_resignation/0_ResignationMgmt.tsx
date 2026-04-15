@@ -1,8 +1,10 @@
 
+import { useState } from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
-import { OrgFilter } from '../../../components/shared/FilterField';
+import { OrgFilter, DateRangeFilter, SelectFilter } from '../../../components/shared/FilterField';
+import { RESIGNATION_STATUS_OPTIONS } from '../../../constants/options';
 
 const columns = [
   { key: 'employeeCode', label: '사원코드', width: 100 },
@@ -15,13 +17,22 @@ const columns = [
 ];
 
 export default function ResignationMgmt() {
+  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
+  const [startDate, setStartDate] = useState('');
+  const [endDate, setEndDate] = useState('');
+  const [status, setStatus] = useState('');
+
   const handleSearch = () => {};
 
   return (
     <div className="page-content">
       <FilterArea onSearch={handleSearch} showExcel>
         <FilterRow>
-          <OrgFilter />
+          <OrgFilter values={orgValues} onChange={setOrgValues} />
+        </FilterRow>
+        <FilterRow>
+          <DateRangeFilter label="퇴사신청일" startDate={startDate} endDate={endDate} onStartDateChange={setStartDate} onEndDateChange={setEndDate} />
+          <SelectFilter label="상태" options={RESIGNATION_STATUS_OPTIONS} value={status} onChange={setStatus} />
         </FilterRow>
       </FilterArea>
       <DataTable columns={columns} data={[]} title="퇴사신청관리" totalCount={0} />

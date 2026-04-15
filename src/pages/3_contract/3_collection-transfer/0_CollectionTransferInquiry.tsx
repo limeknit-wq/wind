@@ -73,6 +73,7 @@ const footerData: Record<string, any> = {
 };
 
 export default function CollectionTransferInquiry() {
+  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [orgCriteria, setOrgCriteria] = useState('received');
@@ -108,7 +109,7 @@ export default function CollectionTransferInquiry() {
     <div className="page-content">
       <FilterArea onSearch={handleSearch} showExcel showCsv>
         <FilterRow>
-          <OrgFilter />
+          <OrgFilter values={orgValues} onChange={setOrgValues} />
           <DateRangeFilter
             label="이관일자"
             startDate={startDate}

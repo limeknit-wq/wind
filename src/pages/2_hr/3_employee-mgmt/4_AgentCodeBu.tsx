@@ -3,6 +3,7 @@ import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
 import { OrgFilter, SelectFilter, TextFilter, RadioFilter } from '../../../components/shared/FilterField';
+import { INSURANCE_TYPE_OPTIONS } from '../../../constants/options';
 import { hrApi } from '../../../api/2_hr';
 
 const columns = [
@@ -20,12 +21,14 @@ const columns = [
 ];
 
 export default function AgentCodeBu() {
+  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
   const [currentPage, setCurrentPage] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
+  const [insuranceType, setInsuranceType] = useState('');
   const [insuranceCompany, setInsuranceCompany] = useState('');
-  const [employmentType, setEmploymentType] = useState('재직');
+  const [employmentType, setEmploymentType] = useState('전체');
   const [searchType, setSearchType] = useState('사원명');
   const [searchValue, setSearchValue] = useState('');
 
@@ -56,11 +59,12 @@ export default function AgentCodeBu() {
     <div className="page-content">
       <FilterArea onSearch={handleSearch} showExcel>
         <FilterRow>
-          <OrgFilter />
+          <OrgFilter values={orgValues} onChange={setOrgValues} />
+          <SelectFilter label="보험사종류" value={insuranceType} onChange={setInsuranceType} options={INSURANCE_TYPE_OPTIONS} width={80} />
           <SelectFilter label="보험사" value={insuranceCompany} onChange={setInsuranceCompany} options={['- 전체 -']} width={120} />
         </FilterRow>
         <FilterRow>
-          <RadioFilter label="재적" value={employmentType} onChange={setEmploymentType} options={['전체', '재직', '퇴직']} />
+          <RadioFilter label="재적구분" value={employmentType} onChange={setEmploymentType} options={['전체', '재직', '퇴직']} />
           <SelectFilter label="검색구분" value={searchType} onChange={setSearchType} options={['사원명', '사원코드', '사용인코드']} width={90} />
           <TextFilter label="" value={searchValue} onChange={setSearchValue} width={120} />
         </FilterRow>

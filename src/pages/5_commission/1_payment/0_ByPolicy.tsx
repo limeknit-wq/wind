@@ -25,6 +25,7 @@ export default function ByPolicy() {
   const [totalCount, setTotalCount] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
   const [currentPage, setCurrentPage] = useState(0);
+  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
   const [performanceMonth, setPerformanceMonth] = useState('');
   const yearMonthOptions = generateYearMonthOptions();
 
@@ -54,7 +55,7 @@ export default function ByPolicy() {
     <div className="page-content">
       <FilterArea onSearch={handleSearch} showExcel showCsv>
         <FilterRow>
-          <OrgFilter />
+          <OrgFilter values={orgValues} onChange={setOrgValues} />
           <SelectFilter label="업적년월" value={performanceMonth} onChange={setPerformanceMonth} options={yearMonthOptions} />
         </FilterRow>
       </FilterArea>

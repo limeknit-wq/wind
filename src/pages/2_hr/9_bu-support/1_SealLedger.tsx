@@ -19,6 +19,7 @@ export default function SealLedger() {
   const [totalCount, setTotalCount] = useState(0);
   const [currentPage, setCurrentPage] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
+  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
 
   const fetchData = async (page: number) => {
     try {
@@ -39,7 +40,7 @@ export default function SealLedger() {
     <div className="page-content">
       <FilterArea onSearch={handleSearch} showExcel>
         <FilterRow>
-          <OrgFilter />
+          <OrgFilter values={orgValues} onChange={setOrgValues} />
         </FilterRow>
       </FilterArea>
       <DataTable

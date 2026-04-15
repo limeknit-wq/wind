@@ -4,6 +4,7 @@ import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
 import OrgTree from '../../../components/shared/OrgTree';
 import { OrgFilter, SelectFilter, CheckboxFilter } from '../../../components/shared/FilterField';
+import { ASSOC_BRANCH_STATUS_OPTIONS } from '../../../constants/options';
 import { useOrgTree } from '../../../store/orgStore';
 import type { OrgTreeNode } from '../../../store/orgStore';
 
@@ -21,7 +22,8 @@ const columns = [
 
 export default function AssocBranchStatus() {
   const [data] = useState<any[]>([]);
-  const [closedYn, setClosedYn] = useState('유지지점');
+  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
+  const [closedYn, setClosedYn] = useState('');
   const [includeClosed, setIncludeClosed] = useState(false);
   const [selectedOrg, setSelectedOrg] = useState<OrgTreeNode | null>(null);
   const orgTree = useOrgTree();
@@ -36,8 +38,8 @@ export default function AssocBranchStatus() {
     <div className="page-content">
       <FilterArea onSearch={handleSearch} showExcel>
         <FilterRow>
-          <OrgFilter />
-          <SelectFilter label="지점상태" value={closedYn} onChange={setClosedYn} options={['유지지점', '폐쇄지점', '전체']} width={90} />
+          <OrgFilter values={orgValues} onChange={setOrgValues} />
+          <SelectFilter label="지점상태" value={closedYn} onChange={setClosedYn} options={ASSOC_BRANCH_STATUS_OPTIONS} width={90} />
           <CheckboxFilter label="" checked={includeClosed} onChange={setIncludeClosed} text="폐쇄지점포함" />
         </FilterRow>
       </FilterArea>

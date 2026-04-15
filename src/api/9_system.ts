@@ -25,4 +25,12 @@ export const systemApi = {
 
   /** 팝업 삭제 */
   deletePopup: (id: number) => apiClient.delete<void>(`/v1/system/popups/${id}`),
+
+  // ── Income Close endpoints ──
+
+  /** 소득정산대장 (소득마감) 조회 */
+  getIncomeClose: (params?: {
+    accyymm?: string;
+    cdCompany?: string;
+  }) => apiClient.get('/v1/system/income-close', { params }),
 };

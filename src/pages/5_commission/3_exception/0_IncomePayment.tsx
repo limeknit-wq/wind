@@ -18,6 +18,7 @@ const columns = [
 ];
 
 export default function IncomePayment() {
+  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
   const [performanceMonth, setPerformanceMonth] = useState('');
   const yearMonthOptions = generateYearMonthOptions();
 
@@ -27,7 +28,7 @@ export default function IncomePayment() {
     <div className="page-content">
       <FilterArea onSearch={handleSearch} showExcel showCsv>
         <FilterRow>
-          <OrgFilter />
+          <OrgFilter values={orgValues} onChange={setOrgValues} />
           <SelectFilter label="업적년월" value={performanceMonth} onChange={setPerformanceMonth} options={yearMonthOptions} />
         </FilterRow>
       </FilterArea>

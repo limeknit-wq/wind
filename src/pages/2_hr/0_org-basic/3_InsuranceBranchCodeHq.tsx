@@ -25,6 +25,7 @@ export default function InsuranceBranchCodeHq() {
   const [totalCount, setTotalCount] = useState(0);
   const [currentPage, setCurrentPage] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
+  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
   const [insuranceType, setInsuranceType] = useState('');
   const [insuranceCompany, setInsuranceCompany] = useState('');
   const [selectedOrg, setSelectedOrg] = useState<OrgTreeNode | null>(null);
@@ -56,10 +57,10 @@ export default function InsuranceBranchCodeHq() {
     <div className="page-content">
       <FilterArea onSearch={handleSearch} showExcel>
         <FilterRow>
-          <OrgFilter />
-          <SelectFilter label="보험사종류" value={insuranceType} onChange={setInsuranceType} options={['- 전체 -', '생명보험사', '손해보험사']} width={100} />
+          <OrgFilter values={orgValues} onChange={setOrgValues} />
         </FilterRow>
         <FilterRow>
+          <SelectFilter label="보험사종류" value={insuranceType} onChange={setInsuranceType} options={['- 전체 -', '생명보험사', '손해보험사']} width={100} />
           <SelectFilter label="보험사" value={insuranceCompany} onChange={setInsuranceCompany} options={['- 전체 -']} width={120} />
         </FilterRow>
       </FilterArea>

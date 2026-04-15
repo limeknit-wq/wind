@@ -66,6 +66,7 @@ const footerData: Record<string, any> = {
 };
 
 export default function CollectionContract() {
+  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
   const [lastPaymentStartDate, setLastPaymentStartDate] = useState('');
   const [lastPaymentEndDate, setLastPaymentEndDate] = useState('');
   const [insuranceType, setInsuranceType] = useState('all');
@@ -107,7 +108,7 @@ export default function CollectionContract() {
     <div className="page-content">
       <FilterArea onSearch={handleSearch} showExcel showCsv>
         <FilterRow>
-          <OrgFilter />
+          <OrgFilter values={orgValues} onChange={setOrgValues} />
           <DateRangeFilter
             label="최종납입월분"
             startDate={lastPaymentStartDate}

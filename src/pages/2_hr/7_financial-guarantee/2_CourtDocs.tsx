@@ -1,9 +1,9 @@
-
 import { useState } from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
-import { OrgFilter } from '../../../components/shared/FilterField';
+import { OrgFilter, DateRangeFilter, SelectFilter } from '../../../components/shared/FilterField';
+import { PROCESSING_STATUS_OPTIONS } from '../../../constants/options';
 import { hrApi } from '../../../api/2_hr';
 
 const columns = [
@@ -21,6 +21,10 @@ export default function CourtDocs() {
   const [totalCount, setTotalCount] = useState(0);
   const [currentPage, setCurrentPage] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
+  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
+  const [startDate, setStartDate] = useState('');
+  const [endDate, setEndDate] = useState('');
+  const [status, setStatus] = useState('');
 
   const fetchData = async (page: number) => {
     try {
@@ -41,7 +45,11 @@ export default function CourtDocs() {
     <div className="page-content">
       <FilterArea onSearch={handleSearch} showExcel>
         <FilterRow>
-          <OrgFilter />
+          <OrgFilter values={orgValues} onChange={setOrgValues} />
+        </FilterRow>
+        <FilterRow>
+          <DateRangeFilter label="기간" startDate={startDate} endDate={endDate} onStartDateChange={setStartDate} onEndDateChange={setEndDate} />
+          <SelectFilter label="상태" value={status} onChange={setStatus} options={PROCESSING_STATUS_OPTIONS} />
         </FilterRow>
       </FilterArea>
       <DataTable

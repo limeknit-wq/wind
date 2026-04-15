@@ -19,6 +19,7 @@ const columns = [
 ];
 
 export default function CompareStatus() {
+  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
 
@@ -41,7 +42,7 @@ export default function CompareStatus() {
     <div className="page-content">
       <FilterArea onSearch={handleSearch} showExcel>
         <FilterRow>
-          <OrgFilter />
+          <OrgFilter values={orgValues} onChange={setOrgValues} />
           <DateRangeFilter label="작성기간" />
         </FilterRow>
         <FilterRow>

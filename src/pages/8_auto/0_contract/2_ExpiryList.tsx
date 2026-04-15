@@ -18,6 +18,7 @@ const columns = [
 ];
 
 export default function ExpiryList() {
+  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
   const [insuranceCompanyCode, setInsuranceCompanyCode] = useState('');
@@ -51,7 +52,7 @@ export default function ExpiryList() {
     <div className="page-content">
       <FilterArea onSearch={handleSearch} showExcel>
         <FilterRow>
-          <OrgFilter />
+          <OrgFilter values={orgValues} onChange={setOrgValues} />
           <DateRangeFilter label="만기기간" onStartDateChange={(v) => setEndDateFrom(v)} onEndDateChange={(v) => setEndDateTo(v)} />
           <SelectFilter label="보험사" value={insuranceCompanyCode} onChange={setInsuranceCompanyCode} options={ALL_INSURANCE_OPTIONS} />
           <SelectFilter label="상태" value={status} onChange={setStatus} options={AUTO_CONTRACT_STATUS_OPTIONS} />

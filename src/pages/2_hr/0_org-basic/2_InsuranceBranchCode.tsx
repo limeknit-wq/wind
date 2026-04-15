@@ -1,9 +1,16 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
-import { OrgFilter, SelectFilter, TextFilter } from '../../../components/shared/FilterField';
+import { OrgFilter, SelectFilter, CheckboxFilter } from '../../../components/shared/FilterField';
 import { hrApi } from '../../../api/2_hr';
+import {
+  INSURANCE_TYPE_OPTIONS,
+  BRANCH_TYPE_OPTIONS,
+  LIFE_INSURANCE_OPTIONS,
+  NON_LIFE_INSURANCE_OPTIONS,
+  ALL_INSURANCE_OPTIONS,
+} from '../../../constants/options';
 
 const columns = [
   { key: 'businessUnitCode', label: '사업단', width: 100 },
@@ -29,10 +36,22 @@ export default function InsuranceBranchCode() {
   const [totalCount, setTotalCount] = useState(0);
   const [currentPage, setCurrentPage] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
-  const [branchType, setBranchType] = useState('지점명');
-  const [branchSearch, setBranchSearch] = useState('');
+  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
+  const [branchType, setBranchType] = useState('');
+  const [closedIncluded, setClosedIncluded] = useState(false);
+  const [insuranceType, setInsuranceType] = useState('');
   const [insuranceCompany, setInsuranceCompany] = useState('');
-  const [closedYn, setClosedYn] = useState('유지지점');
+
+  const insuranceCompanyOptions = useMemo(() => {
+    if (insuranceType === '생보') return [{ label: '-전체-', value: '' }, ...LIFE_INSURANCE_OPTIONS];
+    if (insuranceType === '손보') return [{ label: '-전체-', value: '' }, ...NON_LIFE_INSURANCE_OPTIONS];
+    return ALL_INSURANCE_OPTIONS;
+  }, [insuranceType]);
+
+  const handleInsuranceTypeChange = (value: string) => {
+    setInsuranceType(value);
+    setInsuranceCompany('');
+  };
 
   const fetchData = (page = 0) => {
     hrApi.getInsuranceBranchCodes({ page, size: 20 }).then((res) => {
@@ -56,13 +75,13 @@ export default function InsuranceBranchCode() {
     <div className="page-content">
       <FilterArea onSearch={handleSearch} showExcel>
         <FilterRow>
-          <OrgFilter />
-          <SelectFilter label="보험사" value={insuranceCompany} onChange={setInsuranceCompany} options={['- 전체 -']} width={100} />
+          <OrgFilter values={orgValues} onChange={setOrgValues} />
+          <SelectFilter label="지점구분" value={branchType} onChange={setBranchType} options={BRANCH_TYPE_OPTIONS} width={100} />
+          <CheckboxFilter label="폐쇄조직포함" checked={closedIncluded} onChange={setClosedIncluded} />
         </FilterRow>
         <FilterRow>
-          <SelectFilter label="지점구분" value={branchType} onChange={setBranchType} options={['지점명']} width={80} />
-          <TextFilter value={branchSearch} onChange={setBranchSearch} label="" />
-          <SelectFilter label="폐쇄여부" value={closedYn} onChange={setClosedYn} options={['유지지점', '폐쇄지점', '전체']} width={90} />
+          <SelectFilter label="보험사종류" value={insuranceType} onChange={handleInsuranceTypeChange} options={INSURANCE_TYPE_OPTIONS} width={100} />
+          <SelectFilter label="보험사" value={insuranceCompany} onChange={setInsuranceCompany} options={insuranceCompanyOptions} width={140} />
         </FilterRow>
       </FilterArea>
       <DataTable

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
@@ -13,13 +14,14 @@ const columns = [
 ];
 
 export default function InternalControlCheck() {
+  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
   const handleSearch = () => {};
 
   return (
     <div className="page-content">
       <FilterArea onSearch={handleSearch} showExcel>
         <FilterRow>
-          <OrgFilter />
+          <OrgFilter values={orgValues} onChange={setOrgValues} />
           <DateRangeFilter label="점검기간" />
           <SelectFilter label="점검결과" options={INSPECTION_RESULT_OPTIONS} />
         </FilterRow>

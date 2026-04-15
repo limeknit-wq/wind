@@ -10,6 +10,7 @@ export const hrApi = {
     employeeName?: string;
     employeeCode?: string;
     employmentType?: string;
+    rankCode?: string;
     joinType?: string;
     headquartersCode?: string;
     businessUnitCode?: string;
@@ -152,4 +153,13 @@ export const hrApi = {
   /** 법인서류신청 조회 */
   getCorpDocs: (params?: { page?: number; size?: number }) =>
     apiClient.get('/v1/hr/generic/corp-docs', { params }),
+
+  // ── Insurance Management endpoints (/api/v1/hr/insurance-management) ──
+
+  /** 4대보험관리 조회 */
+  getInsuranceManagement: (params?: {
+    employeeCode?: string;
+    category?: string;
+    progressStatus?: string;
+  }) => apiClient.get('/v1/hr/insurance-management', { params }),
 };

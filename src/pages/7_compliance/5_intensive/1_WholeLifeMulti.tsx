@@ -18,6 +18,7 @@ const columns = [
 ];
 
 export default function WholeLifeMulti() {
+  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
   const [currentPage, setCurrentPage] = useState(0);
@@ -42,7 +43,7 @@ export default function WholeLifeMulti() {
     <div className="page-content">
       <FilterArea onSearch={handleSearch} showExcel>
         <FilterRow>
-          <OrgFilter />
+          <OrgFilter values={orgValues} onChange={setOrgValues} />
           <DateRangeFilter label="조회기간" />
           <SelectFilter label="보험사" options={ALL_INSURANCE_OPTIONS} />
         </FilterRow>

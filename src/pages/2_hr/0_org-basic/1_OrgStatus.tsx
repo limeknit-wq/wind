@@ -27,6 +27,7 @@ export default function OrgStatus() {
   const [currentPage, setCurrentPage] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
   const [includeClosed, setIncludeClosed] = useState(false);
+  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
   const [selectedOrg, setSelectedOrg] = useState<OrgTreeNode | null>(null);
   const orgTree = useOrgTree();
 
@@ -61,7 +62,7 @@ export default function OrgStatus() {
     <div className="page-content">
       <FilterArea onSearch={handleSearch} showExcel>
         <FilterRow>
-          <OrgFilter />
+          <OrgFilter values={orgValues} onChange={setOrgValues} />
           <CheckboxFilter label="" checked={includeClosed} onChange={setIncludeClosed} text="폐쇄조직포함" />
         </FilterRow>
       </FilterArea>

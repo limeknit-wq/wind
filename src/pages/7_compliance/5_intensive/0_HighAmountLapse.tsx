@@ -28,6 +28,7 @@ const columns = [
 ];
 
 export default function HighAmountLapse() {
+  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
   const [activeTab, setActiveTab] = useState<'고액계약' | '사유서 업로드 다운로드'>('고액계약');
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
@@ -74,7 +75,7 @@ export default function HighAmountLapse() {
     <div className="page-content">
       <FilterArea onSearch={handleSearch} showExcel>
         <FilterRow>
-          <OrgFilter />
+          <OrgFilter values={orgValues} onChange={setOrgValues} />
           <DateRangeFilter label="기준년월" />
           <button type="button" className="btn btn-sm btn-outline-primary" onClick={handleExtract}>
             고액미유지건 추출

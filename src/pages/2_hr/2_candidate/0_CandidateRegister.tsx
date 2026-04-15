@@ -6,6 +6,7 @@ import OrgTree from '../../../components/shared/OrgTree';
 import { OrgFilter, SelectFilter, DateRangeFilter, TextFilter, RadioFilter } from '../../../components/shared/FilterField';
 import { useOrgTree } from '../../../store/orgStore';
 import type { OrgTreeNode } from '../../../store/orgStore';
+import { INSURANCE_TYPE_OPTIONS } from '../../../constants/options';
 
 const columns = [
   { key: 'no', label: 'NO', width: 40 },
@@ -26,6 +27,7 @@ const columns = [
 export default function CandidateRegister() {
   const [data] = useState<any[]>([]);
   const [totalCount] = useState(0);
+  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [insuranceType, setInsuranceType] = useState('');
@@ -45,15 +47,13 @@ export default function CandidateRegister() {
     <div className="page-content">
       <FilterArea onSearch={handleSearch} showExcel>
         <FilterRow>
-          <OrgFilter />
-          <SelectFilter label="보험사종류" value={insuranceType} onChange={setInsuranceType} options={['- 전체 -', '생명보험사', '손해보험사']} width={100} />
-          <SelectFilter label="보험사" value={insuranceCompany} onChange={setInsuranceCompany} options={['- 전체 -']} width={120} />
+          <OrgFilter values={orgValues} onChange={setOrgValues} />
         </FilterRow>
         <FilterRow>
+          <SelectFilter label="보험사종류" value={insuranceType} onChange={setInsuranceType} options={INSURANCE_TYPE_OPTIONS} width={100} />
+          <SelectFilter label="보험사" value={insuranceCompany} onChange={setInsuranceCompany} options={['- 전체 -']} width={120} />
           <DateRangeFilter label="신청기간" startDate={startDate} endDate={endDate} onStartDateChange={setStartDate} onEndDateChange={setEndDate} />
           <RadioFilter label="상태" value={statusType} onChange={setStatusType} options={['전체', '진행중', '완료', '반려']} />
-        </FilterRow>
-        <FilterRow>
           <TextFilter label="후보자명" value={searchName} onChange={setSearchName} width={120} />
         </FilterRow>
       </FilterArea>

@@ -74,6 +74,7 @@ const footerData: Record<string, any> = {
 };
 
 export default function RetentionHigh() {
+  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
   const [targetMonth, setTargetMonth] = useState('');
   const [employee, setEmployee] = useState('');
   const [insuranceType, setInsuranceType] = useState('all');
@@ -106,7 +107,7 @@ export default function RetentionHigh() {
     <div className="page-content">
       <FilterArea onSearch={handleSearch} showExcel showCsv>
         <FilterRow>
-          <OrgFilter />
+          <OrgFilter values={orgValues} onChange={setOrgValues} />
           <DateRangeFilter
             label="해당월"
             startDate={targetMonth}

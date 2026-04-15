@@ -2,7 +2,7 @@ import { useState } from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
-import { OrgFilter, DateFilter, SelectFilter } from '../../../components/shared/FilterField';
+import { OrgFilter, DateFilter, SelectFilter, CheckboxFilter } from '../../../components/shared/FilterField';
 
 const columns = [
   { key: 'businessUnit', label: '사업단', width: 80 },
@@ -20,6 +20,8 @@ const columns = [
 
 export default function BranchHeadcount() {
   const [data] = useState<any[]>([]);
+  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
+  const [closedIncluded, setClosedIncluded] = useState(false);
   const [baseDate, setBaseDate] = useState('');
   const [channel, setChannel] = useState('');
 
@@ -29,7 +31,10 @@ export default function BranchHeadcount() {
     <div className="page-content">
       <FilterArea onSearch={handleSearch} showExcel>
         <FilterRow>
-          <OrgFilter />
+          <OrgFilter values={orgValues} onChange={setOrgValues} />
+          <CheckboxFilter label="폐쇄조직포함" checked={closedIncluded} onChange={setClosedIncluded} />
+        </FilterRow>
+        <FilterRow>
           <DateFilter label="기준일자" value={baseDate} onChange={setBaseDate} />
           <SelectFilter label="채널" value={channel} onChange={setChannel} options={['- 전체 -']} width={80} />
         </FilterRow>

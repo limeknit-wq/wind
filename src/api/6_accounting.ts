@@ -152,4 +152,15 @@ export const accountingApi = {
     storeCode?: string;
     category?: string;
   }) => apiClient.get('/v1/accounting/tax-invoice/tax-declaration', { params }),
+
+  // ── Salary endpoints (/api/v1/accounting/salary) ──
+
+  /** FC소득내역 (급여) 조회 */
+  getSalaryPay: (params?: {
+    payYymm?: string;
+    cdDept?: string;
+    headquartersCode?: string;
+    branchCode?: string;
+    subBranchCode?: string;
+  }) => apiClient.get('/v1/accounting/salary/pay', { params }),
 };

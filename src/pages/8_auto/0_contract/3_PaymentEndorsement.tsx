@@ -17,6 +17,7 @@ const columns = [
 ];
 
 export default function PaymentEndorsement() {
+  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
   const [insuranceCompanyCode, setInsuranceCompanyCode] = useState('');
@@ -50,7 +51,7 @@ export default function PaymentEndorsement() {
     <div className="page-content">
       <FilterArea onSearch={handleSearch} showExcel>
         <FilterRow>
-          <OrgFilter />
+          <OrgFilter values={orgValues} onChange={setOrgValues} />
           <DateRangeFilter label="처리기간" onStartDateChange={(v) => setContractDateFrom(v)} onEndDateChange={(v) => setContractDateTo(v)} />
           <SelectFilter label="보험사" value={insuranceCompanyCode} onChange={setInsuranceCompanyCode} options={ALL_INSURANCE_OPTIONS} />
           <SelectFilter label="구분" value={category} onChange={setCategory} options={AUTO_CATEGORY_OPTIONS} />

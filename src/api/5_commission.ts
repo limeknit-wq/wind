@@ -121,4 +121,36 @@ export const commissionApi = {
     page?: number;
     size?: number;
   }) => apiClient.get<PageResponse<UnrecoveredMaster>>('/v1/commission/unreturned', { params }),
+
+  // ── Branch Detail / Summary endpoints ──
+
+  /** FC수당내역 (지사별 상세) 조회 */
+  getPaymentBranchDetail: (params?: {
+    performanceMonth?: string;
+    headquartersCode?: string;
+    branchCode?: string;
+    subBranchCode?: string;
+    teamCode?: string;
+  }) => apiClient.get('/v1/commission/payment/branch-detail', { params }),
+
+  /** 수수료지급현황 (지사별 요약) 조회 */
+  getPaymentBranchSummary: (params?: {
+    performanceMonth?: string;
+    employeeCode?: string;
+  }) => apiClient.get('/v1/commission/payment/branch-summary', { params }),
+
+  // ── Settlement endpoints ──
+
+  /** 소득정산 조회 */
+  getSettlement: (params?: {
+    performanceMonth?: string;
+    storeCode?: string;
+  }) => apiClient.get('/v1/commission/settlement', { params }),
+
+  // ── Business Income endpoints ──
+
+  /** 사업소득 지급명세서제출 조회 */
+  getBusinessIncomeDeclaration: (params?: {
+    payment?: string;
+  }) => apiClient.get('/v1/commission/business-income/declaration', { params }),
 };

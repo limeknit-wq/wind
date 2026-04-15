@@ -96,6 +96,131 @@ export const EMPLOYEE_STATUS_OPTIONS = [
 ];
 
 // ────────────────────────────────────────
+// 사원등급 (Employee.rankCode 기반)
+// ────────────────────────────────────────
+export const EMPLOYEE_RANK_OPTIONS = [
+  { label: '-전체-', value: '' },
+  { label: 'FC', value: 'FC' },
+  { label: 'OM', value: 'OM' },
+  { label: 'SM', value: 'SM' },
+  { label: 'FM', value: 'FM' },
+  { label: 'TM', value: 'TM' },
+  { label: 'BM', value: 'BM' },
+];
+
+// ────────────────────────────────────────
+// 보험사종류 (생보/손보 분류)
+// ────────────────────────────────────────
+export const INSURANCE_TYPE_OPTIONS = [
+  { label: '-전체-', value: '' },
+  { label: '생보', value: '생보' },
+  { label: '손보', value: '손보' },
+];
+
+// ────────────────────────────────────────
+// 지점구분
+// ────────────────────────────────────────
+export const BRANCH_TYPE_OPTIONS = [
+  { label: '-전체-', value: '' },
+  { label: '일반', value: '일반' },
+  { label: '직할', value: '직할' },
+  { label: '위탁', value: '위탁' },
+];
+
+// ────────────────────────────────────────
+// 위촉상태 (보험사신청 관련)
+// ────────────────────────────────────────
+export const APPOINTMENT_STATUS_OPTIONS = [
+  { label: '-전체-', value: '' },
+  { label: '신청', value: '신청' },
+  { label: '승인', value: '승인' },
+  { label: '반려', value: '반려' },
+  { label: '처리완료', value: '처리완료' },
+];
+
+// ────────────────────────────────────────
+// 퇴사상태
+// ────────────────────────────────────────
+export const RESIGNATION_STATUS_OPTIONS = [
+  { label: '-전체-', value: '' },
+  { label: '신청', value: '신청' },
+  { label: '승인', value: '승인' },
+  { label: '처리완료', value: '처리완료' },
+  { label: '반려', value: '반려' },
+];
+
+// ────────────────────────────────────────
+// 증명서종류
+// ────────────────────────────────────────
+export const CERTIFICATE_TYPE_OPTIONS = [
+  { label: '-전체-', value: '' },
+  { label: '재직증명서', value: '재직증명서' },
+  { label: '경력증명서', value: '경력증명서' },
+  { label: '소득금액증명', value: '소득금액증명' },
+  { label: '위촉증명서', value: '위촉증명서' },
+];
+
+// ────────────────────────────────────────
+// FC인사양식 구분
+// ────────────────────────────────────────
+export const FC_HR_FORM_TYPE_OPTIONS = [
+  { label: '-전체-', value: '' },
+  { label: '위촉', value: '위촉' },
+  { label: '해촉', value: '해촉' },
+  { label: '이동', value: '이동' },
+  { label: '기타', value: '기타' },
+];
+
+// ────────────────────────────────────────
+// 보증상태
+// ────────────────────────────────────────
+export const GUARANTEE_STATUS_OPTIONS = [
+  { label: '-전체-', value: '' },
+  { label: '정상', value: '정상' },
+  { label: '만기', value: '만기' },
+  { label: '해지', value: '해지' },
+];
+
+// ────────────────────────────────────────
+// 신청종류 (협회)
+// ────────────────────────────────────────
+export const ASSOC_REQUEST_TYPE_OPTIONS = [
+  { label: '-전체-', value: '' },
+  { label: '개설', value: '개설' },
+  { label: '변경', value: '변경' },
+  { label: '폐점', value: '폐점' },
+];
+
+// ────────────────────────────────────────
+// 지점상태 (협회)
+// ────────────────────────────────────────
+export const ASSOC_BRANCH_STATUS_OPTIONS = [
+  { label: '-전체-', value: '' },
+  { label: '정상', value: '정상' },
+  { label: '폐쇄', value: '폐쇄' },
+];
+
+// ────────────────────────────────────────
+// 직무구분 (직무담당 연락망)
+// ────────────────────────────────────────
+export const DUTY_TYPE_OPTIONS = [
+  { label: '-전체-', value: '' },
+  { label: '총무', value: '총무' },
+  { label: '지점장', value: '지점장' },
+  { label: '설계매니저', value: '설계매니저' },
+];
+
+// ────────────────────────────────────────
+// 재입사/전출입 신청종류
+// ────────────────────────────────────────
+export const REJOIN_TYPE_OPTIONS = [
+  { label: '-전체-', value: '' },
+  { label: '재입사', value: '재입사' },
+  { label: '전출', value: '전출' },
+  { label: '전입', value: '전입' },
+];
+
+// ────────────────────────────────────────
 // 납입방법 (ContractMaster.paymentCycle 기반)
 // ────────────────────────────────────────
 export const PAYMENT_CYCLE_OPTIONS = [
@@ -184,6 +309,15 @@ export const AUTO_INSURANCE_TYPE_OPTIONS = [
   { label: '종합보험', value: '종합보험' },
   { label: '책임보험', value: '책임보험' },
   { label: '의무보험', value: '의무보험' },
+];
+
+// ────────────────────────────────────────
+// 자동차 접수유형
+// ────────────────────────────────────────
+export const AUTO_RECEPTION_TYPE_OPTIONS = [
+  { label: '-전체-', value: '' },
+  { label: '신규', value: '신규' },
+  { label: '갱신', value: '갱신' },
 ];
 
 // ────────────────────────────────────────

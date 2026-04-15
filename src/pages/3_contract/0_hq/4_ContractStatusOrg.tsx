@@ -5,6 +5,7 @@ import DataTable from '../../../components/shared/DataTable';
 import Tree, { type TreeNode } from '../../../components/shared/Tree';
 import {
   OrgFilter,
+  getStoreCode,
   DateRangeFilter,
   RadioFilter,
   SelectFilter,
@@ -82,6 +83,7 @@ const orgTreeData: TreeNode[] = [
 
 export default function ContractStatusOrg() {
   const [activeSubTab, setActiveSubTab] = useState<string>(SUB_TABS[0]);
+  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
   const [managementType, setManagementType] = useState('recruit');
   const [insuranceType, setInsuranceType] = useState('all');
   const [insuranceCompany, setInsuranceCompany] = useState('');
@@ -114,6 +116,7 @@ export default function ContractStatusOrg() {
       insuredName: insuredName || undefined,
       recruitEmployeeCode: recruitEmployee || undefined,
       collectionEmployeeCode: collectionEmployee || undefined,
+      storeCode: getStoreCode(orgValues),
     }).then((res) => {
       setData((res.data?.content ?? []).map((item: any, idx: number) => ({ ...item, no: idx + 1 })));
       setTotalCount(res.data?.totalElements ?? 0);
@@ -132,7 +135,7 @@ export default function ContractStatusOrg() {
     <div className="page-content">
       <FilterArea onSearch={handleSearch} showExcel showCsv>
         <FilterRow>
-          <OrgFilter />
+          <OrgFilter values={orgValues} onChange={setOrgValues} />
           <RadioFilter
             label="관리구분"
             name="managementType"

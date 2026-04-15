@@ -1,4 +1,4 @@
-
+import { useState } from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
@@ -15,13 +15,14 @@ const columns = [
 ];
 
 export default function HqItEquipment() {
+  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
   const handleSearch = () => {};
 
   return (
     <div className="page-content">
       <FilterArea onSearch={handleSearch} showExcel>
         <FilterRow>
-          <OrgFilter />
+          <OrgFilter values={orgValues} onChange={setOrgValues} />
         </FilterRow>
       </FilterArea>
       <DataTable columns={columns} data={[]} title="본사(전산,비품)관리" totalCount={0} />

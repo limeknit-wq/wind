@@ -22,7 +22,6 @@ function notify() {
 
 function buildTree(list: StoreMaster[]): OrgTreeNode[] {
   const map = new Map<string, OrgTreeNode>();
-  const roots: OrgTreeNode[] = [];
 
   for (const item of list) {
     if (!item.storeCode) continue;
@@ -36,20 +35,40 @@ function buildTree(list: StoreMaster[]): OrgTreeNode[] {
     });
   }
 
+  // 진짜 루트 찾기: directStoreCode가 자기 자신이거나 map에 없는 값을 가리키는 노드
+  let trueRoot: OrgTreeNode | undefined;
   for (const node of map.values()) {
-    // 자기 자신을 가리키는 경우(루트) 또는 부모가 없는 경우 루트로 처리
-    if (!node.directStoreCode || node.directStoreCode === node.storeCode) {
-      roots.push(node);
-      continue;
-    }
-    const parent = map.get(node.directStoreCode);
-    if (parent) {
-      parent.children.push(node);
-    } else {
-      roots.push(node);
+    if (
+      node.directStoreCode === node.storeCode ||
+      (node.directStoreCode && !map.has(node.directStoreCode))
+    ) {
+      trueRoot = node;
+      break;
     }
   }
 
+  // 부모-자식 관계 구축
+  for (const node of map.values()) {
+    if (node === trueRoot) continue;
+    if (!node.directStoreCode) continue;
+    const parent = map.get(node.directStoreCode);
+    if (parent) {
+      parent.children.push(node);
+    }
+  }
+
+  // 루트(메가(주))의 직계 자식을 1단계로 반환
+  if (trueRoot && trueRoot.children.length > 0) {
+    return trueRoot.children;
+  }
+
+  // fallback: directStoreCode가 자기 자신인 루트가 없는 경우
+  const roots: OrgTreeNode[] = [];
+  for (const node of map.values()) {
+    if (!node.directStoreCode || !map.has(node.directStoreCode)) {
+      roots.push(node);
+    }
+  }
   return roots;
 }
 

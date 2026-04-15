@@ -4,7 +4,7 @@ import { statsApi } from '../../../api/4_stats';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
-import { OrgFilter, DateRangeFilter } from '../../../components/shared/FilterField';
+import { OrgFilter, MonthFilter } from '../../../components/shared/FilterField';
 
 const columns = [
   { key: 'division', label: '사업단' },
@@ -18,12 +18,18 @@ const columns = [
 export default function PerformanceSummary() {
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
+  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
+  const [performanceMonth, setPerformanceMonth] = useState('');
 
   const fetchData = async () => {
     try {
-      const res = await statsApi.getPerformanceSummary();
-      setData([res.data]);
-      setTotalCount(1);
+      const res = await statsApi.getPerformanceSummary({
+        org: orgValues.filter(Boolean).join(',') || undefined,
+        performanceMonth: performanceMonth || undefined,
+      });
+      const item = res.data;
+      setData(item ? [item] : []);
+      setTotalCount(item ? 1 : 0);
     } catch (error) {
       console.error('Failed to fetch performance summary:', error);
     }
@@ -41,8 +47,8 @@ export default function PerformanceSummary() {
     <div className="page-content">
       <FilterArea onSearch={handleSearch} showExcel showCsv>
         <FilterRow>
-          <OrgFilter />
-          <DateRangeFilter label="계약일자" />
+          <OrgFilter values={orgValues} onChange={setOrgValues} />
+          <MonthFilter label="업적월" value={performanceMonth} onChange={setPerformanceMonth} />
         </FilterRow>
       </FilterArea>
       <DataTable columns={columns} data={data} title="업적총괄" totalCount={totalCount} />

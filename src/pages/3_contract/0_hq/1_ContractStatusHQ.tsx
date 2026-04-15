@@ -4,6 +4,7 @@ import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
 import {
   OrgFilter,
+  getStoreCode,
   DateRangeFilter,
   RadioFilter,
   SelectFilter,
@@ -96,6 +97,7 @@ export default function ContractStatusHQ() {
       insuredName: insuredName || undefined,
       recruitEmployeeCode: recruitEmployee || undefined,
       collectionEmployeeCode: collectionEmployee || undefined,
+      storeCode: getStoreCode(orgValues),
       page,
     }).then((res) => {
       setData((res.data?.content ?? []).map((item: any, idx: number) => ({ ...item, no: idx + 1 })));

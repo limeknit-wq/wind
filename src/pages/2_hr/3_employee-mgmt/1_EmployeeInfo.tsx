@@ -7,6 +7,7 @@ import { OrgFilter, SelectFilter, TextFilter, RadioFilter } from '../../../compo
 import { hrApi } from '../../../api/2_hr';
 import { useOrgTree } from '../../../store/orgStore';
 import type { OrgTreeNode } from '../../../store/orgStore';
+import { EMPLOYEE_RANK_OPTIONS } from '../../../constants/options';
 
 const columns = [
   { key: 'employeeCode', label: '사원코드', width: 80 },
@@ -26,15 +27,19 @@ export default function EmployeeInfo() {
   const [currentPage, setCurrentPage] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
   const [employmentType, setEmploymentType] = useState('재직');
+  const [rankCode, setRankCode] = useState('');
   const [searchType, setSearchType] = useState('사원명');
   const [searchValue, setSearchValue] = useState('');
+  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
   const [selectedOrg, setSelectedOrg] = useState<OrgTreeNode | null>(null);
   const orgTree = useOrgTree();
 
   const fetchData = (page = 0) => {
+    const storeCode = orgValues[3] || orgValues[2] || orgValues[1] || orgValues[0] || selectedOrg?.storeCode;
     hrApi.getEmployees({
-      storeCode: selectedOrg?.storeCode,
+      storeCode,
       employmentType: employmentType === '전체' ? undefined : employmentType,
+      rankCode: rankCode || undefined,
       employeeName: searchType === '사원명' ? searchValue : undefined,
       employeeCode: searchType === '사원코드' ? searchValue : undefined,
       page,
@@ -65,10 +70,11 @@ export default function EmployeeInfo() {
     <div className="page-content">
       <FilterArea onSearch={handleSearch} showExcel>
         <FilterRow>
-          <OrgFilter />
-          <RadioFilter label="재적" value={employmentType} onChange={setEmploymentType} options={['전체', '재직', '퇴직']} />
+          <OrgFilter values={orgValues} onChange={setOrgValues} />
         </FilterRow>
         <FilterRow>
+          <SelectFilter label="사원등급" value={rankCode} onChange={setRankCode} options={EMPLOYEE_RANK_OPTIONS} width={80} />
+          <RadioFilter label="재적구분" value={employmentType} onChange={setEmploymentType} options={['전체', '재직', '퇴직']} />
           <SelectFilter label="검색구분" value={searchType} onChange={setSearchType} options={['사원명', '사원코드']} width={80} />
           <TextFilter label="" value={searchValue} onChange={setSearchValue} width={120} />
         </FilterRow>

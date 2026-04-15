@@ -74,6 +74,7 @@ const footerData: Record<string, any> = {
 };
 
 export default function NonMaintained() {
+  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
   const [insuranceType, setInsuranceType] = useState('all');
   const [insuranceCompany, setInsuranceCompany] = useState('');
   const [collectionStatusVal, setCollectionStatusVal] = useState('overdue');
@@ -114,7 +115,7 @@ export default function NonMaintained() {
     <div className="page-content">
       <FilterArea onSearch={handleSearch} showExcel showCsv>
         <FilterRow>
-          <OrgFilter />
+          <OrgFilter values={orgValues} onChange={setOrgValues} />
           <RadioFilter
             label="보험사"
             name="insuranceType"

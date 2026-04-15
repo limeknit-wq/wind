@@ -4,6 +4,7 @@ import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
 import OrgTree from '../../../components/shared/OrgTree';
 import { OrgFilter, DateRangeFilter, SelectFilter } from '../../../components/shared/FilterField';
+import { ASSOC_REQUEST_TYPE_OPTIONS } from '../../../constants/options';
 import { useOrgTree } from '../../../store/orgStore';
 import type { OrgTreeNode } from '../../../store/orgStore';
 
@@ -22,6 +23,7 @@ const columns = [
 
 export default function AssocBranchRequest() {
   const [data] = useState<any[]>([]);
+  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [requestType, setRequestType] = useState('');
@@ -38,11 +40,11 @@ export default function AssocBranchRequest() {
     <div className="page-content">
       <FilterArea onSearch={handleSearch} showExcel>
         <FilterRow>
-          <OrgFilter />
-          <SelectFilter label="신청종류" value={requestType} onChange={setRequestType} options={['- 전체 -', '개설', '변경', '폐점']} width={80} />
+          <OrgFilter values={orgValues} onChange={setOrgValues} />
         </FilterRow>
         <FilterRow>
-          <DateRangeFilter startDate={startDate} endDate={endDate} onStartDateChange={setStartDate} onEndDateChange={setEndDate} />
+          <SelectFilter label="신청종류" value={requestType} onChange={setRequestType} options={ASSOC_REQUEST_TYPE_OPTIONS} width={80} />
+          <DateRangeFilter label="신청기간" startDate={startDate} endDate={endDate} onStartDateChange={setStartDate} onEndDateChange={setEndDate} />
         </FilterRow>
       </FilterArea>
       <div className="split-layout">

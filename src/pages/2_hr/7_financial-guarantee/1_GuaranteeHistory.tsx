@@ -1,9 +1,8 @@
-
 import { useState } from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
-import { OrgFilter } from '../../../components/shared/FilterField';
+import { OrgFilter, TextFilter, DateRangeFilter } from '../../../components/shared/FilterField';
 import { complianceApi } from '../../../api/7_compliance';
 
 const columns = [
@@ -21,6 +20,10 @@ export default function GuaranteeHistory() {
   const [totalCount, setTotalCount] = useState(0);
   const [currentPage, setCurrentPage] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
+  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
+  const [employeeName, setEmployeeName] = useState('');
+  const [startDate, setStartDate] = useState('');
+  const [endDate, setEndDate] = useState('');
 
   const fetchData = async (page: number) => {
     try {
@@ -41,7 +44,11 @@ export default function GuaranteeHistory() {
     <div className="page-content">
       <FilterArea onSearch={handleSearch} showExcel>
         <FilterRow>
-          <OrgFilter />
+          <OrgFilter values={orgValues} onChange={setOrgValues} />
+          <TextFilter label="사원명" value={employeeName} onChange={setEmployeeName} />
+        </FilterRow>
+        <FilterRow>
+          <DateRangeFilter label="기간" startDate={startDate} endDate={endDate} onStartDateChange={setStartDate} onEndDateChange={setEndDate} />
         </FilterRow>
       </FilterArea>
       <DataTable

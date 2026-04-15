@@ -3,6 +3,7 @@ import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
 import { SelectFilter, TextFilter } from '../../../components/shared/FilterField';
+import { FC_HR_FORM_TYPE_OPTIONS } from '../../../constants/options';
 
 const columns = [
   { key: 'no', label: 'NO', width: 40 },
@@ -25,7 +26,7 @@ export default function FcHrForm() {
     <div className="page-content">
       <FilterArea onSearch={handleSearch}>
         <FilterRow>
-          <SelectFilter label="구분" value={category} onChange={setCategory} options={['- 전체 -', '위촉', '해촉', '이동', '기타']} width={80} />
+          <SelectFilter label="구분" value={category} onChange={setCategory} options={FC_HR_FORM_TYPE_OPTIONS} width={80} />
           <TextFilter label="양식명" value={searchValue} onChange={setSearchValue} width={200} />
         </FilterRow>
       </FilterArea>

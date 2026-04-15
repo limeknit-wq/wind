@@ -4,6 +4,7 @@ import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
 import {
   OrgFilter,
+  getStoreCode,
   DateRangeFilter,
   RadioFilter,
   SelectFilter,
@@ -98,6 +99,7 @@ export default function NewContractClosing() {
       contractDateFrom: dateFrom || undefined,
       contractDateTo: dateTo || undefined,
       contractStatus: cancellationType || undefined,
+      storeCode: getStoreCode(orgValues),
       page,
     }).then((res) => {
       setData((res.data?.content ?? []).map((item: any, idx: number) => ({ ...item, no: idx + 1 })));

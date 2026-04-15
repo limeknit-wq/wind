@@ -6,6 +6,7 @@ import OrgTree from '../../../components/shared/OrgTree';
 import { OrgFilter, SelectFilter, DateRangeFilter, TextFilter } from '../../../components/shared/FilterField';
 import { useOrgTree } from '../../../store/orgStore';
 import type { OrgTreeNode } from '../../../store/orgStore';
+import { REJOIN_TYPE_OPTIONS } from '../../../constants/options';
 
 const columns = [
   { key: 'no', label: 'NO', width: 40 },
@@ -23,6 +24,7 @@ const columns = [
 export default function RejoinTransfer() {
   const [data] = useState<any[]>([]);
   const [totalCount] = useState(0);
+  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [requestType, setRequestType] = useState('');
@@ -40,10 +42,10 @@ export default function RejoinTransfer() {
     <div className="page-content">
       <FilterArea onSearch={handleSearch} showExcel>
         <FilterRow>
-          <OrgFilter />
-          <SelectFilter label="신청종류" value={requestType} onChange={setRequestType} options={['- 전체 -', '재입사', '전출', '전입']} width={80} />
+          <OrgFilter values={orgValues} onChange={setOrgValues} />
         </FilterRow>
         <FilterRow>
+          <SelectFilter label="신청종류" value={requestType} onChange={setRequestType} options={REJOIN_TYPE_OPTIONS} width={80} />
           <DateRangeFilter label="신청기간" startDate={startDate} endDate={endDate} onStartDateChange={setStartDate} onEndDateChange={setEndDate} />
           <TextFilter label="사원명" value={searchName} onChange={setSearchName} width={120} />
         </FilterRow>

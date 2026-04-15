@@ -24,6 +24,7 @@ export default function ContinuingEdu() {
   const [totalCount, setTotalCount] = useState(0);
   const [currentPage, setCurrentPage] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
+  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [eduType, setEduType] = useState('');
@@ -57,7 +58,7 @@ export default function ContinuingEdu() {
     <div className="page-content">
       <FilterArea onSearch={handleSearch} showExcel>
         <FilterRow>
-          <OrgFilter />
+          <OrgFilter values={orgValues} onChange={setOrgValues} />
           <SelectFilter label="교육종류" value={eduType} onChange={setEduType} options={['- 전체 -', '보수교육', '의무교육']} width={100} />
         </FilterRow>
         <FilterRow>

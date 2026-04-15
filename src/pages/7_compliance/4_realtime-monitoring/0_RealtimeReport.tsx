@@ -1,3 +1,4 @@
+import { useState } from 'react';
 
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
@@ -15,13 +16,14 @@ const columns = [
 ];
 
 export default function RealtimeReport() {
+  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
   const handleSearch = () => {};
 
   return (
     <div className="page-content">
       <FilterArea onSearch={handleSearch} showExcel>
         <FilterRow>
-          <OrgFilter />
+          <OrgFilter values={orgValues} onChange={setOrgValues} />
           <DateRangeFilter label="보고기간" />
           <SelectFilter label="감시항목" options={MONITORING_ITEM_OPTIONS} />
           <SelectFilter label="상태" options={MONITORING_STATUS_OPTIONS} />

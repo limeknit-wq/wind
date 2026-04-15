@@ -15,6 +15,7 @@ const columns = [
 ];
 
 export default function AllowanceBu() {
+  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
   const [performanceMonth, setPerformanceMonth] = useState('');
   const yearMonthOptions = generateYearMonthOptions();
 
@@ -24,7 +25,7 @@ export default function AllowanceBu() {
     <div className="page-content">
       <FilterArea onSearch={handleSearch} showExcel showCsv>
         <FilterRow>
-          <OrgFilter />
+          <OrgFilter values={orgValues} onChange={setOrgValues} />
           <SelectFilter label="업적년월" value={performanceMonth} onChange={setPerformanceMonth} options={yearMonthOptions} />
         </FilterRow>
       </FilterArea>

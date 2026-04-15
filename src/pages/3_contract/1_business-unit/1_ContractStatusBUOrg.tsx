@@ -5,6 +5,7 @@ import DataTable from '../../../components/shared/DataTable';
 import Tree, { type TreeNode } from '../../../components/shared/Tree';
 import {
   OrgFilter,
+  getStoreCode,
   DateRangeFilter,
   RadioFilter,
   SelectFilter,
@@ -74,6 +75,7 @@ const orgTreeData: TreeNode[] = [
 ];
 
 export default function ContractStatusBUOrg() {
+  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
   const [insuranceType, setInsuranceType] = useState('all');
   const [insuranceCompany, setInsuranceCompany] = useState('');
   const [startDate, setStartDate] = useState('');
@@ -104,6 +106,7 @@ export default function ContractStatusBUOrg() {
       policyNumber: policyNumber || undefined,
       contractor: contractorName || undefined,
       insured: insuredName || undefined,
+      storeCode: getStoreCode(orgValues),
     }).then((res) => {
       setData((res.data?.content ?? []).map((item: any, idx: number) => ({ ...item, no: idx + 1 })));
       setTotalCount(res.data?.totalElements ?? 0);
@@ -122,7 +125,7 @@ export default function ContractStatusBUOrg() {
     <div className="page-content">
       <FilterArea onSearch={handleSearch} showExcel showCsv>
         <FilterRow>
-          <OrgFilter />
+          <OrgFilter values={orgValues} onChange={setOrgValues} />
           <span className="filter-label">수금사원</span>
           <SearchInput
             value={collectionEmployee}

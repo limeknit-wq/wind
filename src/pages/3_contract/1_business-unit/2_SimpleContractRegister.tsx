@@ -59,6 +59,7 @@ const columns = [
 ];
 
 export default function SimpleContractRegister() {
+  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [data, setData] = useState<any[]>([]);
@@ -101,7 +102,7 @@ export default function SimpleContractRegister() {
     <div className="page-content">
       <FilterArea onSearch={handleSearch} showExcel showCsv>
         <FilterRow>
-          <OrgFilter />
+          <OrgFilter values={orgValues} onChange={setOrgValues} />
           <DateRangeFilter
             label="계약일자"
             startDate={startDate}

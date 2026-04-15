@@ -4,6 +4,7 @@ import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
 import OrgTree from '../../../components/shared/OrgTree';
 import { OrgFilter, SelectFilter } from '../../../components/shared/FilterField';
+import { DUTY_TYPE_OPTIONS } from '../../../constants/options';
 import { useOrgTree } from '../../../store/orgStore';
 import type { OrgTreeNode } from '../../../store/orgStore';
 
@@ -21,6 +22,7 @@ const columns = [
 
 export default function DutyContact() {
   const [data] = useState<any[]>([]);
+  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
   const [dutyType, setDutyType] = useState('');
   const [selectedOrg, setSelectedOrg] = useState<OrgTreeNode | null>(null);
   const orgTree = useOrgTree();
@@ -35,8 +37,8 @@ export default function DutyContact() {
     <div className="page-content">
       <FilterArea onSearch={handleSearch} showExcel>
         <FilterRow>
-          <OrgFilter />
-          <SelectFilter label="직무구분" value={dutyType} onChange={setDutyType} options={['- 전체 -', '총무', '지점장', '설계매니저']} width={100} />
+          <OrgFilter values={orgValues} onChange={setOrgValues} />
+          <SelectFilter label="직무구분" value={dutyType} onChange={setDutyType} options={DUTY_TYPE_OPTIONS} width={100} />
         </FilterRow>
       </FilterArea>
       <div className="split-layout">

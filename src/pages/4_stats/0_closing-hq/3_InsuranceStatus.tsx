@@ -18,12 +18,20 @@ const columns = [
 export default function InsuranceStatus() {
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
+  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
+  const [startDate, setStartDate] = useState('');
+  const [endDate, setEndDate] = useState('');
 
   const fetchData = async () => {
     try {
-      const res = await statsApi.getInsuranceStatus();
-      setData(res.data);
-      setTotalCount(res.data.length);
+      const res = await statsApi.getInsuranceStatus({
+        org: orgValues.filter(Boolean).join(',') || undefined,
+        contractDateFrom: startDate || undefined,
+        contractDateTo: endDate || undefined,
+      });
+      const list = res.data || [];
+      setData(list);
+      setTotalCount(list.length);
     } catch (error) {
       console.error('Failed to fetch insurance status:', error);
     }
@@ -41,8 +49,14 @@ export default function InsuranceStatus() {
     <div className="page-content">
       <FilterArea onSearch={handleSearch} showExcel showCsv>
         <FilterRow>
-          <OrgFilter />
-          <DateRangeFilter label="계약일자" />
+          <OrgFilter values={orgValues} onChange={setOrgValues} />
+          <DateRangeFilter
+            label="계약일자"
+            startDate={startDate}
+            endDate={endDate}
+            onStartDateChange={setStartDate}
+            onEndDateChange={setEndDate}
+          />
         </FilterRow>
       </FilterArea>
       <DataTable columns={columns} data={data} title="보험사별현황" totalCount={totalCount} />

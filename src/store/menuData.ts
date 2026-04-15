@@ -366,6 +366,43 @@ export const sideMenuData: Record<string, MenuItem[]> = {
         { id: 'bu-profit-loss', label: '사업단손익관리', path: '/accounting/bu-accounting/bu-profit-loss' },
       ],
     },
+    {
+      id: 'income-mgmt',
+      label: '소득관리',
+      children: [
+        { id: 'fc-allowance-detail', label: 'FC수당내역', path: '/accounting/income-mgmt/fc-allowance-detail' },
+        { id: 'fc-income-detail', label: 'FC소득내역', path: '/accounting/income-mgmt/fc-income-detail' },
+      ],
+    },
+    {
+      id: 'income-settlement',
+      label: '소득정산',
+      children: [
+        { id: 'income-settlement', label: '소득정산', path: '/accounting/income-settlement/income-settlement' },
+        { id: 'income-settlement-ledger', label: '소득정산대장', path: '/accounting/income-settlement/income-settlement-ledger' },
+      ],
+    },
+    {
+      id: 'commission-payment-status',
+      label: '수수료지급',
+      children: [
+        { id: 'commission-payment-status', label: '수수료지급현황', path: '/accounting/commission-payment/commission-payment-status' },
+      ],
+    },
+    {
+      id: 'business-income',
+      label: '사업소득',
+      children: [
+        { id: 'business-income-declaration', label: '사업소득 지급명세서제출', path: '/accounting/business-income/business-income-declaration' },
+      ],
+    },
+    {
+      id: 'insurance-mgmt',
+      label: '4대보험관리',
+      children: [
+        { id: 'insurance-management', label: '4대보험관리', path: '/accounting/insurance/insurance-management' },
+      ],
+    },
   ],
 
   compliance: [
@@ -373,7 +410,7 @@ export const sideMenuData: Record<string, MenuItem[]> = {
       id: 'compliance-board',
       label: '준법게시판',
       children: [
-        { id: 'compliance-mgmt-board', label: '준법경영게시판', path: '/compliance/board/mgmt-board' },
+        { id: 'compliance-mgmt-board', label: '준법감시공지사항', path: '/compliance/board/mgmt-board' },
         { id: 'regulation-mgmt', label: '규정관리', path: '/compliance/board/regulation-mgmt' },
         { id: 'compliance-forms', label: '준법양식', path: '/compliance/board/forms' },
       ],
@@ -382,23 +419,23 @@ export const sideMenuData: Record<string, MenuItem[]> = {
       id: 'edu-operation',
       label: '교육운영관리',
       children: [
-        { id: 'course-completion', label: '교육과정이수현황', path: '/compliance/edu/course-completion' },
-        { id: 'complete-sales-target', label: '완전판매교육대상자', path: '/compliance/edu/complete-sales-target' },
+        { id: 'course-completion', label: '교육현황(GA교육이수현황)', path: '/compliance/edu/course-completion' },
+        { id: 'complete-sales-target', label: '교육관리(GA교육이수)', path: '/compliance/edu/complete-sales-target' },
       ],
     },
     {
       id: 'complaint-mgmt',
       label: '민원관리',
       children: [
-        { id: 'complaint', label: '민원관리', path: '/compliance/complaint/mgmt' },
-        { id: 'insurance-voc', label: '보험사 민원(VOC)', path: '/compliance/complaint/insurance-voc' },
+        { id: 'complaint', label: '고충접수', path: '/compliance/complaint/mgmt' },
+        { id: 'insurance-voc', label: '고충접수현황', path: '/compliance/complaint/insurance-voc' },
       ],
     },
     {
       id: 'incomplete-sales',
       label: '불완전판매관리',
       children: [
-        { id: 'incomplete-sales-mgmt', label: '불완전판매관리', path: '/compliance/incomplete-sales/mgmt' },
+        { id: 'incomplete-sales-mgmt', label: '불완전판매현황(설계사별)', path: '/compliance/incomplete-sales/mgmt' },
         { id: 'incomplete-sales-stats', label: '불완전판매통계', path: '/compliance/incomplete-sales/stats' },
       ],
     },
