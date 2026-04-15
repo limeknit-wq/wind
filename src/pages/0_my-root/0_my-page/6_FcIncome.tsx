@@ -31,8 +31,9 @@ export default function FcIncome() {
   const fetchData = async () => {
     try {
       const res = await mypageApi.getCommission();
-      setData(res.data);
-      setTotalCount(res.data.length);
+      const result = res.data?.content ?? res.data ?? [];
+      setData(Array.isArray(result) ? result : []);
+      setTotalCount(res.data?.totalElements ?? (Array.isArray(result) ? result.length : 0));
     } catch (error) {
       console.error('Failed to fetch FC income:', error);
     }

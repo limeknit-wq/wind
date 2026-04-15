@@ -6,6 +6,7 @@ import type {
   PayPaymentByPolicy,
   CommissionAccumulation,
   UnrecoveredMaster,
+  PageResponse,
 } from '../types';
 
 export const commissionApi = {
@@ -22,7 +23,7 @@ export const commissionApi = {
     employeeCode?: string;
     page?: number;
     size?: number;
-  }) => apiClient.get<CommissionSummaryEmployee[]>('/v1/commission/summary', { params }),
+  }) => apiClient.get<PageResponse<CommissionSummaryEmployee>>('/v1/commission/summary', { params }),
 
   /** 수수료내역조회(본인) - 사원코드 기준 개인 수수료 이력 조회 */
   getPersonalSummary: (params?: {
@@ -31,7 +32,7 @@ export const commissionApi = {
     endMonth?: string;
     page?: number;
     size?: number;
-  }) => apiClient.get<CommissionSummaryEmployee[]>('/v1/commission/summary/personal', { params }),
+  }) => apiClient.get<PageResponse<CommissionSummaryEmployee>>('/v1/commission/summary/personal', { params }),
 
   // ── Payment endpoints (/api/v1/commission/payment) ──
 
@@ -42,7 +43,7 @@ export const commissionApi = {
     commissionCode?: string;
     page?: number;
     size?: number;
-  }) => apiClient.get<PayPaymentByItem[]>('/v1/commission/payment/by-agent', { params }),
+  }) => apiClient.get<PageResponse<PayPaymentByItem>>('/v1/commission/payment/by-agent', { params }),
 
   /** 지급수수료(증번별) - 증권번호별항목 조회 */
   getPaymentByPolicy: (params?: {
@@ -52,7 +53,7 @@ export const commissionApi = {
     commissionCode?: string;
     page?: number;
     size?: number;
-  }) => apiClient.get<PayPaymentByPolicy[]>('/v1/commission/payment/by-policy', { params }),
+  }) => apiClient.get<PageResponse<PayPaymentByPolicy>>('/v1/commission/payment/by-policy', { params }),
 
   /** 지급상세내역 - 사원별 수수료상세 조회 */
   getPaymentDetail: (params?: {
@@ -60,7 +61,7 @@ export const commissionApi = {
     employeeCode?: string;
     page?: number;
     size?: number;
-  }) => apiClient.get<CommissionDetailEmployee[]>('/v1/commission/payment/detail', { params }),
+  }) => apiClient.get<PageResponse<CommissionDetailEmployee>>('/v1/commission/payment/detail', { params }),
 
   /** 수수료건별리스트 - 업적년월 기준 수수료 목록 */
   getPaymentList: (params?: {
@@ -68,7 +69,7 @@ export const commissionApi = {
     headquartersCode?: string;
     page?: number;
     size?: number;
-  }) => apiClient.get<CommissionDetailEmployee[]>('/v1/commission/payment/list', { params }),
+  }) => apiClient.get<PageResponse<CommissionDetailEmployee>>('/v1/commission/payment/list', { params }),
 
   // ── Reserve endpoints (/api/v1/commission/reserve) ──
 
@@ -80,7 +81,7 @@ export const commissionApi = {
     headquartersCode?: string;
     page?: number;
     size?: number;
-  }) => apiClient.get<CommissionAccumulation[]>('/v1/commission/reserve', { params }),
+  }) => apiClient.get<PageResponse<CommissionAccumulation>>('/v1/commission/reserve', { params }),
 
   // ── Unreturned endpoints (/api/v1/commission/unreturned) ──
 
@@ -91,5 +92,5 @@ export const commissionApi = {
     headquartersCode?: string;
     page?: number;
     size?: number;
-  }) => apiClient.get<UnrecoveredMaster[]>('/v1/commission/unreturned', { params }),
+  }) => apiClient.get<PageResponse<UnrecoveredMaster>>('/v1/commission/unreturned', { params }),
 };

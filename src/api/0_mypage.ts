@@ -1,5 +1,5 @@
 import apiClient from './client';
-import type { MyInfo, MyCommission } from '../types';
+import type { MyInfo, MyCommission, PageResponse } from '../types';
 
 export const mypageApi = {
   // ── 내 정보 (My Info) ──
@@ -18,7 +18,7 @@ export const mypageApi = {
     performanceMonthTo?: string;
     page?: number;
     size?: number;
-  }) => apiClient.get<MyCommission[]>('/v1/mypage/commission', { params }),
+  }) => apiClient.get<PageResponse<MyCommission>>('/v1/mypage/commission', { params }),
 
   // ── 수수료내역조회 - 사업단 (Unit Commission) ──
 
@@ -29,5 +29,5 @@ export const mypageApi = {
     performanceMonthTo?: string;
     page?: number;
     size?: number;
-  }) => apiClient.get<MyCommission[]>('/v1/mypage/commission/unit', { params }),
+  }) => apiClient.get<PageResponse<MyCommission>>('/v1/mypage/commission/unit', { params }),
 };

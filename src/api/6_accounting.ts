@@ -11,6 +11,7 @@ import type {
   YearBizResult,
   DivisionPremium,
   DivisionDeduct,
+  PageResponse,
 } from '../types';
 
 export const accountingApi = {
@@ -25,7 +26,7 @@ export const accountingApi = {
     ynSend?: string;
     page?: number;
     size?: number;
-  }) => apiClient.get<Transfer[]>('/v1/accounting/transfer', { params }),
+  }) => apiClient.get<PageResponse<Transfer>>('/v1/accounting/transfer', { params }),
 
   /** FC계좌 상세 조회 (사원코드 기준) */
   getAccount: (noEmp: string) =>
