@@ -1,10 +1,13 @@
 package com.appdoggaebi.megaliferootback.hr.controller;
 
+import com.appdoggaebi.megaliferootback.hr.domain.response.ResponseInsuranceBranchCodePage;
 import com.appdoggaebi.megaliferootback.hr.domain.response.ResponseStoreMaster;
 import com.appdoggaebi.megaliferootback.hr.domain.response.ResponseStoreMasterPage;
 import com.appdoggaebi.megaliferootback.hr.service.OrganizationService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -44,11 +47,12 @@ public class OrganizationController {
             @RequestParam(required = false) String headquartersCode,
             @RequestParam(required = false) String businessUnitCode,
             @RequestParam(required = false) String branchCode,
-            @RequestParam(required = false) String useYn) {
+            @RequestParam(required = false) String useYn,
+            @PageableDefault(size = 20) Pageable pageable) {
 
         return organizationService.findStoresResponse(
                 storeCode, storeName, storeClassification, companyCode,
-                channel, headquartersCode, businessUnitCode, branchCode, useYn);
+                channel, headquartersCode, businessUnitCode, branchCode, useYn, pageable);
     }
 
     /**
@@ -57,5 +61,17 @@ public class OrganizationController {
     @GetMapping("/stores/{storeCode}")
     public ResponseStoreMaster getStore(@PathVariable String storeCode) {
         return organizationService.findByStoreCodeResponse(storeCode);
+    }
+
+    /**
+     * 보험사지점코드 조회
+     */
+    @GetMapping("/insurance-branch-codes")
+    public ResponseInsuranceBranchCodePage getInsuranceBranchCodes(
+            @RequestParam(required = false) String storeCode,
+            @RequestParam(required = false) String insuranceCompanyCode,
+            @PageableDefault(size = 20) Pageable pageable) {
+
+        return organizationService.findInsuranceBranchCodesResponse(storeCode, insuranceCompanyCode, pageable);
     }
 }

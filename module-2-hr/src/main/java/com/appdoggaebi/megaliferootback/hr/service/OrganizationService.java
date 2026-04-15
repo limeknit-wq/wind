@@ -1,20 +1,26 @@
 package com.appdoggaebi.megaliferootback.hr.service;
 
+import com.appdoggaebi.megaliferootback.hr.domain.dto.DtoInsuranceBranchCode;
 import com.appdoggaebi.megaliferootback.hr.domain.dto.DtoStoreMaster;
+import com.appdoggaebi.megaliferootback.hr.domain.entity.StoreOSSRegistrationBranchCode;
 import com.appdoggaebi.megaliferootback.hr.domain.entity.StoreMaster;
+import com.appdoggaebi.megaliferootback.hr.domain.response.ResponseInsuranceBranchCodePage;
 import com.appdoggaebi.megaliferootback.hr.domain.response.ResponseStoreMaster;
 import com.appdoggaebi.megaliferootback.hr.domain.response.ResponseStoreMasterPage;
+import com.appdoggaebi.megaliferootback.hr.repository.StoreOSSRegistrationBranchCodeRepository;
 import com.appdoggaebi.megaliferootback.hr.repository.StoreMasterRepository;
 import jakarta.persistence.criteria.Predicate;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 @Slf4j
@@ -23,6 +29,7 @@ import java.util.Optional;
 public class OrganizationService {
 
     private final StoreMasterRepository storeMasterRepository;
+    private final StoreOSSRegistrationBranchCodeRepository insuranceBranchCodeRepository;
 
     /**
      * 조직 트리 조회 (전체 점포 목록)
@@ -52,7 +59,14 @@ public class OrganizationService {
                                         String companyCode, String channel, String headquartersCode,
                                         String businessUnitCode, String branchCode, String useYn) {
 
-        Specification<StoreMaster> spec = (root, query, cb) -> {
+        return storeMasterRepository.findAll(buildStoreSpec(storeCode, storeName, storeClassification,
+                companyCode, channel, headquartersCode, businessUnitCode, branchCode, useYn));
+    }
+
+    private Specification<StoreMaster> buildStoreSpec(String storeCode, String storeName, String storeClassification,
+                                                       String companyCode, String channel, String headquartersCode,
+                                                       String businessUnitCode, String branchCode, String useYn) {
+        return (root, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
 
             if (storeCode != null && !storeCode.isEmpty()) {
@@ -85,8 +99,6 @@ public class OrganizationService {
 
             return cb.and(predicates.toArray(new Predicate[0]));
         };
-
-        return storeMasterRepository.findAll(spec);
     }
 
     /**
@@ -173,23 +185,78 @@ public class OrganizationService {
     }
 
     /**
-     * 점포 목록 조회 (Response)
+     * 보험사지점코드 조회 (Response + 페이지네이션)
      */
-    public ResponseStoreMasterPage findStoresResponse(String storeCode, String storeName, String storeClassification,
-                                                       String companyCode, String channel, String headquartersCode,
-                                                       String businessUnitCode, String branchCode, String useYn) {
-        ResponseStoreMasterPage response = new ResponseStoreMasterPage();
+    public ResponseInsuranceBranchCodePage findInsuranceBranchCodesResponse(
+            String storeCode, String insuranceCompanyCode, Pageable pageable) {
+        ResponseInsuranceBranchCodePage response = new ResponseInsuranceBranchCodePage();
         try {
-            List<DtoStoreMaster> dtos = findStores(storeCode, storeName, storeClassification, companyCode,
-                    channel, headquartersCode, businessUnitCode, branchCode, useYn)
-                    .stream().map(DtoStoreMaster::new).toList();
+            Specification<StoreOSSRegistrationBranchCode> spec = buildInsuranceBranchCodeSpec(storeCode, insuranceCompanyCode);
+            Page<StoreOSSRegistrationBranchCode> page = insuranceBranchCodeRepository.findAll(spec, pageable);
+
+            // StoreMaster 조직 정보를 일괄 조회
+            Set<String> storeCodes = page.getContent().stream()
+                    .map(StoreOSSRegistrationBranchCode::getStoreCode)
+                    .collect(Collectors.toSet());
+            Map<String, DtoStoreMaster> storeMap = storeMasterRepository.findAllById(storeCodes).stream()
+                    .map(DtoStoreMaster::new)
+                    .collect(Collectors.toMap(DtoStoreMaster::getStoreCode, Function.identity(), (a, b) -> a));
+
+            List<DtoInsuranceBranchCode> dtos = page.getContent().stream().map(entity -> {
+                DtoInsuranceBranchCode dto = new DtoInsuranceBranchCode(entity);
+                dto.applyStoreMaster(storeMap.get(entity.getStoreCode()));
+                return dto;
+            }).toList();
+
             response.setResult(true);
             response.setMessage("조회 성공");
             response.setContent(dtos);
-            response.setTotalElements(dtos.size());
-            response.setTotalPages(1);
-            response.setSize(dtos.size());
-            response.setCurrentPage(0);
+            response.setTotalElements(page.getTotalElements());
+            response.setTotalPages(page.getTotalPages());
+            response.setSize(page.getSize());
+            response.setCurrentPage(page.getNumber());
+        } catch (Exception e) {
+            log.error("보험사지점코드 조회 실패", e);
+            response.setResult(false);
+            response.setMessage(e.getMessage());
+        }
+        return response;
+    }
+
+    private Specification<StoreOSSRegistrationBranchCode> buildInsuranceBranchCodeSpec(
+            String storeCode, String insuranceCompanyCode) {
+        return (root, query, cb) -> {
+            List<Predicate> predicates = new ArrayList<>();
+            if (storeCode != null && !storeCode.isEmpty()) {
+                predicates.add(cb.equal(root.get("storeCode"), storeCode));
+            }
+            if (insuranceCompanyCode != null && !insuranceCompanyCode.isEmpty()) {
+                predicates.add(cb.equal(root.get("insuranceCompanyCode"), insuranceCompanyCode));
+            }
+            return cb.and(predicates.toArray(new Predicate[0]));
+        };
+    }
+
+    /**
+     * 점포 목록 조회 (Response + 페이지네이션)
+     */
+    public ResponseStoreMasterPage findStoresResponse(String storeCode, String storeName, String storeClassification,
+                                                       String companyCode, String channel, String headquartersCode,
+                                                       String businessUnitCode, String branchCode, String useYn,
+                                                       Pageable pageable) {
+        ResponseStoreMasterPage response = new ResponseStoreMasterPage();
+        try {
+            Specification<StoreMaster> spec = buildStoreSpec(storeCode, storeName, storeClassification,
+                    companyCode, channel, headquartersCode, businessUnitCode, branchCode, useYn);
+            Page<StoreMaster> page = storeMasterRepository.findAll(spec, pageable);
+            List<DtoStoreMaster> dtos = page.getContent().stream().map(DtoStoreMaster::new).toList();
+            response.setResult(true);
+            response.setMessage("조회 성공");
+            response.setContent(dtos);
+            response.setTotalElements(page.getTotalElements());
+            response.setTotalPages(page.getTotalPages());
+            response.setSize(page.getSize());
+            response.setCurrentPage(page.getNumber());
         } catch (Exception e) {
             log.error("점포 목록 조회 실패", e);
             response.setResult(false);

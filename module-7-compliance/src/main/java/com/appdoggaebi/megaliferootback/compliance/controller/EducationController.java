@@ -17,8 +17,10 @@ public class EducationController {
     @GetMapping("/courses")
     public ResponseEducationCoursePage getCourses(
             @RequestParam(required = false) String educationType,
-            @RequestParam(required = false) String educationCourseName) {
-        return educationService.searchCoursesResponse(educationType, educationCourseName);
+            @RequestParam(required = false) String educationCourseName,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        return educationService.searchCoursesResponse(educationType, educationCourseName, page, size);
     }
 
     @GetMapping("/courses/{serialNumber}")
@@ -31,8 +33,10 @@ public class EducationController {
     public ResponseEducationCompletionPage getCompletionStatus(
             @RequestParam(required = false) Long educationCourseSerialNumber,
             @RequestParam(required = false) String employeeCode,
-            @RequestParam(required = false) String trainingCompletedYn) {
+            @RequestParam(required = false) String trainingCompletedYn,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
         return educationService.searchCompletionsResponse(
-                educationCourseSerialNumber, employeeCode, trainingCompletedYn);
+                educationCourseSerialNumber, employeeCode, trainingCompletedYn, page, size);
     }
 }

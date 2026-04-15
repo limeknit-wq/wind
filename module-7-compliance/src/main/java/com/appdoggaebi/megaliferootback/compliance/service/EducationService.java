@@ -45,20 +45,24 @@ public class EducationService {
         return courseManagementRepository.findAll();
     }
 
-    public ResponseEducationCoursePage searchCoursesResponse(String educationType, String educationCourseName) {
+    public ResponseEducationCoursePage searchCoursesResponse(String educationType, String educationCourseName, int page, int size) {
         ResponseEducationCoursePage response = new ResponseEducationCoursePage();
         try {
             List<ComplianceEducationCourseManagement> entities = searchCourses(educationType, educationCourseName);
             List<DtoEducationCourse> dtoList = entities.stream()
                     .map(DtoEducationCourse::new)
                     .collect(Collectors.toList());
+            int totalElements = dtoList.size();
+            int totalPages = (int) Math.ceil((double) totalElements / size);
+            int fromIndex = Math.min(page * size, totalElements);
+            int toIndex = Math.min(fromIndex + size, totalElements);
             response.setMessage("success");
             response.setResult(true);
-            response.setContent(dtoList);
-            response.setTotalElements(dtoList.size());
-            response.setTotalPages(1);
-            response.setSize(dtoList.size());
-            response.setCurrentPage(0);
+            response.setContent(dtoList.subList(fromIndex, toIndex));
+            response.setTotalElements(totalElements);
+            response.setTotalPages(totalPages);
+            response.setSize(size);
+            response.setCurrentPage(page);
         } catch (Exception e) {
             response.setMessage("error: " + e.getMessage());
             response.setResult(false);
@@ -110,7 +114,7 @@ public class EducationService {
     }
 
     public ResponseEducationCompletionPage searchCompletionsResponse(
-            Long educationCourseSerialNumber, String employeeCode, String trainingCompletedYn) {
+            Long educationCourseSerialNumber, String employeeCode, String trainingCompletedYn, int page, int size) {
         ResponseEducationCompletionPage response = new ResponseEducationCompletionPage();
         try {
             List<ComplianceEducationCourseCompletionJ> entities = searchCompletions(
@@ -118,13 +122,17 @@ public class EducationService {
             List<DtoEducationCompletion> dtoList = entities.stream()
                     .map(DtoEducationCompletion::new)
                     .collect(Collectors.toList());
+            int totalElements = dtoList.size();
+            int totalPages = (int) Math.ceil((double) totalElements / size);
+            int fromIndex = Math.min(page * size, totalElements);
+            int toIndex = Math.min(fromIndex + size, totalElements);
             response.setMessage("success");
             response.setResult(true);
-            response.setContent(dtoList);
-            response.setTotalElements(dtoList.size());
-            response.setTotalPages(1);
-            response.setSize(dtoList.size());
-            response.setCurrentPage(0);
+            response.setContent(dtoList.subList(fromIndex, toIndex));
+            response.setTotalElements(totalElements);
+            response.setTotalPages(totalPages);
+            response.setSize(size);
+            response.setCurrentPage(page);
         } catch (Exception e) {
             response.setMessage("error: " + e.getMessage());
             response.setResult(false);

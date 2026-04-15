@@ -20,9 +20,11 @@ public class UnrecoveredController {
     public ResponseUnrecoveredMasterPage getUnrecoveredList(
             @RequestParam(required = false) String unrecoveredDate,
             @RequestParam(required = false) String employeeCode,
-            @RequestParam(required = false) String headquartersCode) {
+            @RequestParam(required = false) String headquartersCode,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
 
         return unrecoveredService.searchResponse(
-                unrecoveredDate, employeeCode, headquartersCode);
+                unrecoveredDate, employeeCode, headquartersCode, page, size);
     }
 }

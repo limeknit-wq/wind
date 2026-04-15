@@ -11,7 +11,6 @@ import java.time.LocalDateTime;
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor
-@Builder
 @IdClass(OgStoreChangeHistory.Id.class)
 public class OgStoreChangeHistory {
 

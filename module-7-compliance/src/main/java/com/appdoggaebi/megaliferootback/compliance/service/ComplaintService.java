@@ -107,20 +107,24 @@ public class ComplaintService {
         return riskComplaintManagementRepository.save(updated);
     }
 
-    public ResponseComplaintPage searchComplaintsResponse(String status, String complaintCategory, String employeeCode) {
+    public ResponseComplaintPage searchComplaintsResponse(String status, String complaintCategory, String employeeCode, int page, int size) {
         ResponseComplaintPage response = new ResponseComplaintPage();
         try {
             List<RiskComplaintManagement> entities = searchComplaints(status, complaintCategory, employeeCode);
             List<DtoComplaint> dtoList = entities.stream()
                     .map(DtoComplaint::new)
                     .collect(Collectors.toList());
+            int totalElements = dtoList.size();
+            int totalPages = (int) Math.ceil((double) totalElements / size);
+            int fromIndex = Math.min(page * size, totalElements);
+            int toIndex = Math.min(fromIndex + size, totalElements);
             response.setMessage("success");
             response.setResult(true);
-            response.setContent(dtoList);
-            response.setTotalElements(dtoList.size());
-            response.setTotalPages(1);
-            response.setSize(dtoList.size());
-            response.setCurrentPage(0);
+            response.setContent(dtoList.subList(fromIndex, toIndex));
+            response.setTotalElements(totalElements);
+            response.setTotalPages(totalPages);
+            response.setSize(size);
+            response.setCurrentPage(page);
         } catch (Exception e) {
             response.setMessage("error: " + e.getMessage());
             response.setResult(false);
@@ -205,7 +209,7 @@ public class ComplaintService {
 
     public ResponseInsuranceCompanyComplaintPage searchInsuranceComplaintsResponse(
             String employeeCode, String insuranceCompanyCode, String complaintCategory,
-            String startDate, String endDate) {
+            String startDate, String endDate, int page, int size) {
         ResponseInsuranceCompanyComplaintPage response = new ResponseInsuranceCompanyComplaintPage();
         try {
             List<RiskInsuranceCompanyComplaint> entities = searchInsuranceComplaints(
@@ -213,13 +217,17 @@ public class ComplaintService {
             List<DtoInsuranceCompanyComplaint> dtoList = entities.stream()
                     .map(DtoInsuranceCompanyComplaint::new)
                     .collect(Collectors.toList());
+            int totalElements = dtoList.size();
+            int totalPages = (int) Math.ceil((double) totalElements / size);
+            int fromIndex = Math.min(page * size, totalElements);
+            int toIndex = Math.min(fromIndex + size, totalElements);
             response.setMessage("success");
             response.setResult(true);
-            response.setContent(dtoList);
-            response.setTotalElements(dtoList.size());
-            response.setTotalPages(1);
-            response.setSize(dtoList.size());
-            response.setCurrentPage(0);
+            response.setContent(dtoList.subList(fromIndex, toIndex));
+            response.setTotalElements(totalElements);
+            response.setTotalPages(totalPages);
+            response.setSize(size);
+            response.setCurrentPage(page);
         } catch (Exception e) {
             response.setMessage("error: " + e.getMessage());
             response.setResult(false);
@@ -263,20 +271,24 @@ public class ComplaintService {
     }
 
     public ResponseImperfectSalesPage searchImperfectSalesResponse(String employeeCode, String insuranceCompanyCode,
-                                                                     String startDate, String endDate) {
+                                                                     String startDate, String endDate, int page, int size) {
         ResponseImperfectSalesPage response = new ResponseImperfectSalesPage();
         try {
             List<RiskImperfectSales> entities = searchImperfectSales(employeeCode, insuranceCompanyCode, startDate, endDate);
             List<DtoImperfectSales> dtoList = entities.stream()
                     .map(DtoImperfectSales::new)
                     .collect(Collectors.toList());
+            int totalElements = dtoList.size();
+            int totalPages = (int) Math.ceil((double) totalElements / size);
+            int fromIndex = Math.min(page * size, totalElements);
+            int toIndex = Math.min(fromIndex + size, totalElements);
             response.setMessage("success");
             response.setResult(true);
-            response.setContent(dtoList);
-            response.setTotalElements(dtoList.size());
-            response.setTotalPages(1);
-            response.setSize(dtoList.size());
-            response.setCurrentPage(0);
+            response.setContent(dtoList.subList(fromIndex, toIndex));
+            response.setTotalElements(totalElements);
+            response.setTotalPages(totalPages);
+            response.setSize(size);
+            response.setCurrentPage(page);
         } catch (Exception e) {
             response.setMessage("error: " + e.getMessage());
             response.setResult(false);
@@ -299,20 +311,24 @@ public class ComplaintService {
         return fsImperfectSalesRepository.findAll();
     }
 
-    public ResponseImperfectSalesStatsPage findImperfectSalesStatsResponse(String accyymm, String cdBranch) {
+    public ResponseImperfectSalesStatsPage findImperfectSalesStatsResponse(String accyymm, String cdBranch, int page, int size) {
         ResponseImperfectSalesStatsPage response = new ResponseImperfectSalesStatsPage();
         try {
             List<FsIMPERFECTSALES> entities = findImperfectSalesStats(accyymm, cdBranch);
             List<DtoImperfectSalesStats> dtoList = entities.stream()
                     .map(DtoImperfectSalesStats::new)
                     .collect(Collectors.toList());
+            int totalElements = dtoList.size();
+            int totalPages = (int) Math.ceil((double) totalElements / size);
+            int fromIndex = Math.min(page * size, totalElements);
+            int toIndex = Math.min(fromIndex + size, totalElements);
             response.setMessage("success");
             response.setResult(true);
-            response.setContent(dtoList);
-            response.setTotalElements(dtoList.size());
-            response.setTotalPages(1);
-            response.setSize(dtoList.size());
-            response.setCurrentPage(0);
+            response.setContent(dtoList.subList(fromIndex, toIndex));
+            response.setTotalElements(totalElements);
+            response.setTotalPages(totalPages);
+            response.setSize(size);
+            response.setCurrentPage(page);
         } catch (Exception e) {
             response.setMessage("error: " + e.getMessage());
             response.setResult(false);

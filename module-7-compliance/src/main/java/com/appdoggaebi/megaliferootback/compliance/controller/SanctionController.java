@@ -19,9 +19,11 @@ public class SanctionController {
             @RequestParam(required = false) String employeeCode,
             @RequestParam(required = false) String sanctionCategory,
             @RequestParam(required = false) String startDate,
-            @RequestParam(required = false) String endDate) {
+            @RequestParam(required = false) String endDate,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
         return sanctionService.searchSanctionsResponse(
-                employeeCode, sanctionCategory, startDate, endDate);
+                employeeCode, sanctionCategory, startDate, endDate, page, size);
     }
 
     @GetMapping("/{serialNumber}")

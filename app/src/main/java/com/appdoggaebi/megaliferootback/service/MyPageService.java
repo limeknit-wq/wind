@@ -119,7 +119,9 @@ public class MyPageService {
      */
     public ResponseMyCommissionPage getMyCommissionResponse(String employeeCode,
                                                             String performanceMonthFrom,
-                                                            String performanceMonthTo) {
+                                                            String performanceMonthTo,
+                                                            int page,
+                                                            int size) {
         ResponseMyCommissionPage response = new ResponseMyCommissionPage();
         try {
             List<Map<String, Object>> commissions = getMyCommission(employeeCode, performanceMonthFrom, performanceMonthTo);
@@ -133,13 +135,17 @@ public class MyPageService {
                         return dto;
                     })
                     .toList();
+            int totalElements = dtoList.size();
+            int totalPages = (int) Math.ceil((double) totalElements / size);
+            int fromIndex = Math.min(page * size, totalElements);
+            int toIndex = Math.min(fromIndex + size, totalElements);
             response.setResult(true);
             response.setMessage("본인 수수료 내역 조회 성공");
-            response.setContent(dtoList);
-            response.setTotalElements(dtoList.size());
-            response.setTotalPages(1);
-            response.setSize(dtoList.size());
-            response.setCurrentPage(0);
+            response.setContent(dtoList.subList(fromIndex, toIndex));
+            response.setTotalElements(totalElements);
+            response.setTotalPages(totalPages);
+            response.setSize(size);
+            response.setCurrentPage(page);
         } catch (Exception e) {
             log.error("본인 수수료 내역 조회 실패", e);
             response.setResult(false);
@@ -154,7 +160,9 @@ public class MyPageService {
      */
     public ResponseMyCommissionPage getUnitCommissionResponse(String employeeCode,
                                                               String performanceMonthFrom,
-                                                              String performanceMonthTo) {
+                                                              String performanceMonthTo,
+                                                              int page,
+                                                              int size) {
         ResponseMyCommissionPage response = new ResponseMyCommissionPage();
         try {
             List<Map<String, Object>> commissions = getUnitCommission(employeeCode, performanceMonthFrom, performanceMonthTo);
@@ -168,13 +176,17 @@ public class MyPageService {
                         return dto;
                     })
                     .toList();
+            int totalElements = dtoList.size();
+            int totalPages = (int) Math.ceil((double) totalElements / size);
+            int fromIndex = Math.min(page * size, totalElements);
+            int toIndex = Math.min(fromIndex + size, totalElements);
             response.setResult(true);
             response.setMessage("사업단 수수료 내역 조회 성공");
-            response.setContent(dtoList);
-            response.setTotalElements(dtoList.size());
-            response.setTotalPages(1);
-            response.setSize(dtoList.size());
-            response.setCurrentPage(0);
+            response.setContent(dtoList.subList(fromIndex, toIndex));
+            response.setTotalElements(totalElements);
+            response.setTotalPages(totalPages);
+            response.setSize(size);
+            response.setCurrentPage(page);
         } catch (Exception e) {
             log.error("사업단 수수료 내역 조회 실패", e);
             response.setResult(false);

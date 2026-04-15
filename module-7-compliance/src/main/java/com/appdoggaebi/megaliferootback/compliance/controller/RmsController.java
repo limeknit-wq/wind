@@ -15,14 +15,18 @@ public class RmsController {
     @GetMapping("/results")
     public ResponseRmsResultPage getRmsResults(
             @RequestParam(required = false) String accyymm,
-            @RequestParam(required = false) String cdBranch) {
-        return rmsService.findRmsResultsResponse(accyymm, cdBranch);
+            @RequestParam(required = false) String cdBranch,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        return rmsService.findRmsResultsResponse(accyymm, cdBranch, page, size);
     }
 
     @GetMapping("/weights")
     public ResponseRmsResultPage getRmsWeights(
             @RequestParam(required = false) String accyymm,
-            @RequestParam(required = false) String cdBranch) {
-        return rmsService.findRmsWeightsResponse(accyymm, cdBranch);
+            @RequestParam(required = false) String cdBranch,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        return rmsService.findRmsWeightsResponse(accyymm, cdBranch, page, size);
     }
 }

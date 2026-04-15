@@ -167,19 +167,25 @@ public class CommissionPaymentService {
     public ResponsePayPaymentByItemPage searchPaymentByAgentResponse(
             String paymentMonth,
             String employeeCode,
-            String commissionCode) {
+            String commissionCode,
+            int page,
+            int size) {
 
         ResponsePayPaymentByItemPage response = new ResponsePayPaymentByItemPage();
         try {
             List<DtoPayPaymentByItem> dtos = searchPaymentByAgent(paymentMonth, employeeCode, commissionCode)
                     .stream().map(DtoPayPaymentByItem::new).toList();
+            int totalElements = dtos.size();
+            int totalPages = (int) Math.ceil((double) totalElements / size);
+            int fromIndex = Math.min(page * size, totalElements);
+            int toIndex = Math.min(fromIndex + size, totalElements);
             response.setResult(true);
             response.setMessage("조회 성공");
-            response.setContent(dtos);
-            response.setTotalElements(dtos.size());
-            response.setTotalPages(1);
-            response.setSize(dtos.size());
-            response.setCurrentPage(0);
+            response.setContent(dtos.subList(fromIndex, toIndex));
+            response.setTotalElements(totalElements);
+            response.setTotalPages(totalPages);
+            response.setSize(size);
+            response.setCurrentPage(page);
         } catch (Exception e) {
             log.error("설계사별 지급수수료 조회 실패", e);
             response.setResult(false);
@@ -195,19 +201,25 @@ public class CommissionPaymentService {
             String paymentMonth,
             String employeeCode,
             String policyNumber,
-            String commissionCode) {
+            String commissionCode,
+            int page,
+            int size) {
 
         ResponsePayPaymentByPolicyPage response = new ResponsePayPaymentByPolicyPage();
         try {
             List<DtoPayPaymentByPolicy> dtos = searchPaymentByPolicy(paymentMonth, employeeCode, policyNumber, commissionCode)
                     .stream().map(DtoPayPaymentByPolicy::new).toList();
+            int totalElements = dtos.size();
+            int totalPages = (int) Math.ceil((double) totalElements / size);
+            int fromIndex = Math.min(page * size, totalElements);
+            int toIndex = Math.min(fromIndex + size, totalElements);
             response.setResult(true);
             response.setMessage("조회 성공");
-            response.setContent(dtos);
-            response.setTotalElements(dtos.size());
-            response.setTotalPages(1);
-            response.setSize(dtos.size());
-            response.setCurrentPage(0);
+            response.setContent(dtos.subList(fromIndex, toIndex));
+            response.setTotalElements(totalElements);
+            response.setTotalPages(totalPages);
+            response.setSize(size);
+            response.setCurrentPage(page);
         } catch (Exception e) {
             log.error("증권번호별 지급수수료 조회 실패", e);
             response.setResult(false);
@@ -219,18 +231,22 @@ public class CommissionPaymentService {
     /**
      * 지급상세내역 - Response 래핑
      */
-    public ResponseCommissionDetailEmployeePage findPaymentDetailResponse(String performanceMonth, String employeeCode) {
+    public ResponseCommissionDetailEmployeePage findPaymentDetailResponse(String performanceMonth, String employeeCode, int page, int size) {
         ResponseCommissionDetailEmployeePage response = new ResponseCommissionDetailEmployeePage();
         try {
             List<DtoCommissionDetailEmployee> dtos = findPaymentDetail(performanceMonth, employeeCode)
                     .stream().map(DtoCommissionDetailEmployee::new).toList();
+            int totalElements = dtos.size();
+            int totalPages = (int) Math.ceil((double) totalElements / size);
+            int fromIndex = Math.min(page * size, totalElements);
+            int toIndex = Math.min(fromIndex + size, totalElements);
             response.setResult(true);
             response.setMessage("조회 성공");
-            response.setContent(dtos);
-            response.setTotalElements(dtos.size());
-            response.setTotalPages(1);
-            response.setSize(dtos.size());
-            response.setCurrentPage(0);
+            response.setContent(dtos.subList(fromIndex, toIndex));
+            response.setTotalElements(totalElements);
+            response.setTotalPages(totalPages);
+            response.setSize(size);
+            response.setCurrentPage(page);
         } catch (Exception e) {
             log.error("지급상세내역 조회 실패", e);
             response.setResult(false);
@@ -242,18 +258,22 @@ public class CommissionPaymentService {
     /**
      * 수수료건별리스트 - Response 래핑
      */
-    public ResponseCommissionDetailEmployeePage findCommissionListResponse(String performanceMonth, String headquartersCode) {
+    public ResponseCommissionDetailEmployeePage findCommissionListResponse(String performanceMonth, String headquartersCode, int page, int size) {
         ResponseCommissionDetailEmployeePage response = new ResponseCommissionDetailEmployeePage();
         try {
             List<DtoCommissionDetailEmployee> dtos = findCommissionList(performanceMonth, headquartersCode)
                     .stream().map(DtoCommissionDetailEmployee::new).toList();
+            int totalElements = dtos.size();
+            int totalPages = (int) Math.ceil((double) totalElements / size);
+            int fromIndex = Math.min(page * size, totalElements);
+            int toIndex = Math.min(fromIndex + size, totalElements);
             response.setResult(true);
             response.setMessage("조회 성공");
-            response.setContent(dtos);
-            response.setTotalElements(dtos.size());
-            response.setTotalPages(1);
-            response.setSize(dtos.size());
-            response.setCurrentPage(0);
+            response.setContent(dtos.subList(fromIndex, toIndex));
+            response.setTotalElements(totalElements);
+            response.setTotalPages(totalPages);
+            response.setSize(size);
+            response.setCurrentPage(page);
         } catch (Exception e) {
             log.error("수수료건별리스트 조회 실패", e);
             response.setResult(false);

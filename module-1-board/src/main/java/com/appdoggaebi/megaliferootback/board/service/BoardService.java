@@ -2,6 +2,7 @@ package com.appdoggaebi.megaliferootback.board.service;
 
 import com.appdoggaebi.megaliferootback.board.domain.dto.DtoBoardComment;
 import com.appdoggaebi.megaliferootback.board.domain.dto.DtoBoardMenu;
+import com.appdoggaebi.megaliferootback.board.domain.dto.DtoBoardPost;
 import com.appdoggaebi.megaliferootback.board.domain.dto.DtoReplyComment;
 import com.appdoggaebi.megaliferootback.board.domain.entity.*;
 import com.appdoggaebi.megaliferootback.board.domain.response.*;
@@ -53,10 +54,10 @@ public class BoardService {
         Pageable pageable = PageRequest.of(page, size);
 
         String countSql = "SELECT COUNT(*) FROM [" + tableName + "] WHERE DELYN = 0";
-        String dataSql = "SELECT * FROM [" + tableName + "] WHERE DELYN = 0";
+        String dataSql = "SELECT IDX, CATEGORY, TITLE, READCOUNT, NO_EMP, REGDATE, EDITDATE, EDIT_NO_EMP FROM [" + tableName + "] WHERE DELYN = 0";
 
         if (searchKeyword != null && !searchKeyword.isEmpty()) {
-            String searchCondition = " AND (TITLE LIKE :keyword OR CONTENTS LIKE :keyword)";
+            String searchCondition = " AND (TITLE LIKE :keyword)";
             countSql += searchCondition;
             dataSql += searchCondition;
         }
@@ -276,9 +277,12 @@ public class BoardService {
         ResponseBoardPostPage response = new ResponseBoardPostPage();
         try {
             Page<Object[]> posts = getPosts(boardId, page, size, searchKeyword);
+            List<DtoBoardPost> dtoList = posts.getContent().stream()
+                    .map(DtoBoardPost::fromNativeQuery)
+                    .collect(Collectors.toList());
             response.setResult(true);
             response.setMessage("게시글 목록 조회 성공");
-            response.setContent(List.of());
+            response.setContent(dtoList);
             response.setTotalElements(posts.getTotalElements());
             response.setTotalPages(posts.getTotalPages());
             response.setSize(posts.getSize());

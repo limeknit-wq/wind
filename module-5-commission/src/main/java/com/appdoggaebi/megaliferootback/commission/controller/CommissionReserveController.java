@@ -21,9 +21,11 @@ public class CommissionReserveController {
             @RequestParam(required = false) String accumulationDate,
             @RequestParam(required = false) String employeeCode,
             @RequestParam(required = false) String accumulationType,
-            @RequestParam(required = false) String headquartersCode) {
+            @RequestParam(required = false) String headquartersCode,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
 
         return commissionReserveService.searchResponse(
-                accumulationDate, employeeCode, accumulationType, headquartersCode);
+                accumulationDate, employeeCode, accumulationType, headquartersCode, page, size);
     }
 }

@@ -8,6 +8,8 @@ import com.appdoggaebi.megaliferootback.hr.repository.EmployeeRepository;
 import jakarta.persistence.criteria.Predicate;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,7 +33,14 @@ public class EmployeeService {
                                   String employmentType, String joinType, String headquartersCode,
                                   String businessUnitCode, String branchCode, String channel) {
 
-        Specification<Employee> spec = (root, query, cb) -> {
+        return employeeRepository.findAll(buildEmployeeSpec(storeCode, employeeName, employeeCode,
+                employmentType, joinType, headquartersCode, businessUnitCode, branchCode, channel));
+    }
+
+    private Specification<Employee> buildEmployeeSpec(String storeCode, String employeeName, String employeeCode,
+                                                       String employmentType, String joinType, String headquartersCode,
+                                                       String businessUnitCode, String branchCode, String channel) {
+        return (root, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
 
             if (storeCode != null && !storeCode.isEmpty()) {
@@ -64,8 +73,6 @@ public class EmployeeService {
 
             return cb.and(predicates.toArray(new Predicate[0]));
         };
-
-        return employeeRepository.findAll(spec);
     }
 
     /**
@@ -89,7 +96,14 @@ public class EmployeeService {
                                               String businessUnitCode, String branchCode,
                                               String employmentType, String resignedYn) {
 
-        Specification<Employee> spec = (root, query, cb) -> {
+        return employeeRepository.findAll(buildEmployeeStatusSpec(storeCode, headquartersCode,
+                businessUnitCode, branchCode, employmentType, resignedYn));
+    }
+
+    private Specification<Employee> buildEmployeeStatusSpec(String storeCode, String headquartersCode,
+                                                             String businessUnitCode, String branchCode,
+                                                             String employmentType, String resignedYn) {
+        return (root, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
 
             if (storeCode != null && !storeCode.isEmpty()) {
@@ -113,8 +127,6 @@ public class EmployeeService {
 
             return cb.and(predicates.toArray(new Predicate[0]));
         };
-
-        return employeeRepository.findAll(spec);
     }
 
     /**
@@ -125,23 +137,25 @@ public class EmployeeService {
     }
 
     /**
-     * 사원 목록 조회 (Response)
+     * 사원 목록 조회 (Response + 페이지네이션)
      */
     public ResponseEmployeePage findAllResponse(String storeCode, String employeeName, String employeeCode,
                                                  String employmentType, String joinType, String headquartersCode,
-                                                 String businessUnitCode, String branchCode, String channel) {
+                                                 String businessUnitCode, String branchCode, String channel,
+                                                 Pageable pageable) {
         ResponseEmployeePage response = new ResponseEmployeePage();
         try {
-            List<DtoEmployee> dtos = findAll(storeCode, employeeName, employeeCode, employmentType,
-                    joinType, headquartersCode, businessUnitCode, branchCode, channel)
-                    .stream().map(DtoEmployee::new).toList();
+            Specification<Employee> spec = buildEmployeeSpec(storeCode, employeeName, employeeCode,
+                    employmentType, joinType, headquartersCode, businessUnitCode, branchCode, channel);
+            Page<Employee> page = employeeRepository.findAll(spec, pageable);
+            List<DtoEmployee> dtos = page.getContent().stream().map(DtoEmployee::new).toList();
             response.setResult(true);
             response.setMessage("조회 성공");
             response.setContent(dtos);
-            response.setTotalElements(dtos.size());
-            response.setTotalPages(1);
-            response.setSize(dtos.size());
-            response.setCurrentPage(0);
+            response.setTotalElements(page.getTotalElements());
+            response.setTotalPages(page.getTotalPages());
+            response.setSize(page.getSize());
+            response.setCurrentPage(page.getNumber());
         } catch (Exception e) {
             log.error("사원 목록 조회 실패", e);
             response.setResult(false);
@@ -174,22 +188,25 @@ public class EmployeeService {
     }
 
     /**
-     * 사원현황 조회 (Response)
+     * 사원현황 조회 (Response + 페이지네이션)
      */
     public ResponseEmployeePage findEmployeeStatusResponse(String storeCode, String headquartersCode,
                                                             String businessUnitCode, String branchCode,
-                                                            String employmentType, String resignedYn) {
+                                                            String employmentType, String resignedYn,
+                                                            Pageable pageable) {
         ResponseEmployeePage response = new ResponseEmployeePage();
         try {
-            List<DtoEmployee> dtos = findEmployeeStatus(storeCode, headquartersCode, businessUnitCode, branchCode, employmentType, resignedYn)
-                    .stream().map(DtoEmployee::new).toList();
+            Specification<Employee> spec = buildEmployeeStatusSpec(storeCode, headquartersCode, businessUnitCode,
+                    branchCode, employmentType, resignedYn);
+            Page<Employee> page = employeeRepository.findAll(spec, pageable);
+            List<DtoEmployee> dtos = page.getContent().stream().map(DtoEmployee::new).toList();
             response.setResult(true);
             response.setMessage("조회 성공");
             response.setContent(dtos);
-            response.setTotalElements(dtos.size());
-            response.setTotalPages(1);
-            response.setSize(dtos.size());
-            response.setCurrentPage(0);
+            response.setTotalElements(page.getTotalElements());
+            response.setTotalPages(page.getTotalPages());
+            response.setSize(page.getSize());
+            response.setCurrentPage(page.getNumber());
         } catch (Exception e) {
             log.error("사원현황 조회 실패", e);
             response.setResult(false);

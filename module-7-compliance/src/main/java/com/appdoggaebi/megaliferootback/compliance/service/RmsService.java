@@ -33,20 +33,24 @@ public class RmsService {
         return synthesizeAnalysisRepository.findAll();
     }
 
-    public ResponseRmsResultPage findRmsResultsResponse(String accyymm, String cdBranch) {
+    public ResponseRmsResultPage findRmsResultsResponse(String accyymm, String cdBranch, int page, int size) {
         ResponseRmsResultPage response = new ResponseRmsResultPage();
         try {
             List<FsSYNTHESIZEANALYSISV2> entities = findRmsResults(accyymm, cdBranch);
             List<DtoRmsResult> dtoList = entities.stream()
                     .map(DtoRmsResult::new)
                     .collect(Collectors.toList());
+            int totalElements = dtoList.size();
+            int totalPages = (int) Math.ceil((double) totalElements / size);
+            int fromIndex = Math.min(page * size, totalElements);
+            int toIndex = Math.min(fromIndex + size, totalElements);
             response.setMessage("success");
             response.setResult(true);
-            response.setContent(dtoList);
-            response.setTotalElements(dtoList.size());
-            response.setTotalPages(1);
-            response.setSize(dtoList.size());
-            response.setCurrentPage(0);
+            response.setContent(dtoList.subList(fromIndex, toIndex));
+            response.setTotalElements(totalElements);
+            response.setTotalPages(totalPages);
+            response.setSize(size);
+            response.setCurrentPage(page);
         } catch (Exception e) {
             response.setMessage("error: " + e.getMessage());
             response.setResult(false);
@@ -69,20 +73,24 @@ public class RmsService {
         return synthesizeAnalysisRepository.findAll();
     }
 
-    public ResponseRmsResultPage findRmsWeightsResponse(String accyymm, String cdBranch) {
+    public ResponseRmsResultPage findRmsWeightsResponse(String accyymm, String cdBranch, int page, int size) {
         ResponseRmsResultPage response = new ResponseRmsResultPage();
         try {
             List<FsSYNTHESIZEANALYSISV2> entities = findRmsWeights(accyymm, cdBranch);
             List<DtoRmsResult> dtoList = entities.stream()
                     .map(DtoRmsResult::new)
                     .collect(Collectors.toList());
+            int totalElements = dtoList.size();
+            int totalPages = (int) Math.ceil((double) totalElements / size);
+            int fromIndex = Math.min(page * size, totalElements);
+            int toIndex = Math.min(fromIndex + size, totalElements);
             response.setMessage("success");
             response.setResult(true);
-            response.setContent(dtoList);
-            response.setTotalElements(dtoList.size());
-            response.setTotalPages(1);
-            response.setSize(dtoList.size());
-            response.setCurrentPage(0);
+            response.setContent(dtoList.subList(fromIndex, toIndex));
+            response.setTotalElements(totalElements);
+            response.setTotalPages(totalPages);
+            response.setSize(size);
+            response.setCurrentPage(page);
         } catch (Exception e) {
             response.setMessage("error: " + e.getMessage());
             response.setResult(false);

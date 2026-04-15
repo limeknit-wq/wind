@@ -25,8 +25,10 @@ public class ComplaintController {
     public ResponseComplaintPage getComplaints(
             @RequestParam(required = false) String status,
             @RequestParam(required = false) String complaintCategory,
-            @RequestParam(required = false) String employeeCode) {
-        return complaintService.searchComplaintsResponse(status, complaintCategory, employeeCode);
+            @RequestParam(required = false) String employeeCode,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        return complaintService.searchComplaintsResponse(status, complaintCategory, employeeCode, page, size);
     }
 
     @GetMapping("/{id}")
@@ -55,9 +57,11 @@ public class ComplaintController {
             @RequestParam(required = false) String insuranceCompanyCode,
             @RequestParam(required = false) String complaintCategory,
             @RequestParam(required = false) String startDate,
-            @RequestParam(required = false) String endDate) {
+            @RequestParam(required = false) String endDate,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
         return complaintService.searchInsuranceComplaintsResponse(
-                employeeCode, insuranceCompanyCode, complaintCategory, startDate, endDate);
+                employeeCode, insuranceCompanyCode, complaintCategory, startDate, endDate, page, size);
     }
 
     @PostMapping("/insurance-company")
@@ -73,9 +77,11 @@ public class ComplaintController {
             @RequestParam(required = false) String employeeCode,
             @RequestParam(required = false) String insuranceCompanyCode,
             @RequestParam(required = false) String startDate,
-            @RequestParam(required = false) String endDate) {
+            @RequestParam(required = false) String endDate,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
         return complaintService.searchImperfectSalesResponse(
-                employeeCode, insuranceCompanyCode, startDate, endDate);
+                employeeCode, insuranceCompanyCode, startDate, endDate, page, size);
     }
 
     // --- Imperfect Sales Statistics (불완전판매 통계) ---
@@ -83,7 +89,9 @@ public class ComplaintController {
     @GetMapping("/imperfect-sales/stats")
     public ResponseImperfectSalesStatsPage getImperfectSalesStats(
             @RequestParam(required = false) String accyymm,
-            @RequestParam(required = false) String cdBranch) {
-        return complaintService.findImperfectSalesStatsResponse(accyymm, cdBranch);
+            @RequestParam(required = false) String cdBranch,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        return complaintService.findImperfectSalesStatsResponse(accyymm, cdBranch, page, size);
     }
 }

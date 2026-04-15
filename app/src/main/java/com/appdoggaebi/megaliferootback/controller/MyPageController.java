@@ -37,10 +37,12 @@ public class MyPageController {
     public ResponseMyCommissionPage getMyCommission(
             @RequestParam String employeeCode,
             @RequestParam(required = false) String performanceMonthFrom,
-            @RequestParam(required = false) String performanceMonthTo) {
+            @RequestParam(required = false) String performanceMonthTo,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
 
         return myPageService.getMyCommissionResponse(
-                employeeCode, performanceMonthFrom, performanceMonthTo);
+                employeeCode, performanceMonthFrom, performanceMonthTo, page, size);
     }
 
     /**
@@ -51,9 +53,11 @@ public class MyPageController {
     public ResponseMyCommissionPage getUnitCommission(
             @RequestParam String employeeCode,
             @RequestParam(required = false) String performanceMonthFrom,
-            @RequestParam(required = false) String performanceMonthTo) {
+            @RequestParam(required = false) String performanceMonthTo,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
 
         return myPageService.getUnitCommissionResponse(
-                employeeCode, performanceMonthFrom, performanceMonthTo);
+                employeeCode, performanceMonthFrom, performanceMonthTo, page, size);
     }
 }

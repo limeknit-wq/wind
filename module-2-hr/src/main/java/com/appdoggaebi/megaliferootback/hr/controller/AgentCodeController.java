@@ -4,6 +4,8 @@ import com.appdoggaebi.megaliferootback.hr.domain.response.ResponseEmployeeUserI
 import com.appdoggaebi.megaliferootback.hr.service.AgentCodeService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -26,8 +28,9 @@ public class AgentCodeController {
             @RequestParam(required = false) String employeeCode,
             @RequestParam(required = false) String insuranceCompanyCode,
             @RequestParam(required = false) String agentCode,
-            @RequestParam(required = false) String settlementStoreCode) {
+            @RequestParam(required = false) String settlementStoreCode,
+            @PageableDefault(size = 20) Pageable pageable) {
 
-        return agentCodeService.findAgentCodesResponse(employeeCode, insuranceCompanyCode, agentCode, settlementStoreCode);
+        return agentCodeService.findAgentCodesResponse(employeeCode, insuranceCompanyCode, agentCode, settlementStoreCode, pageable);
     }
 }

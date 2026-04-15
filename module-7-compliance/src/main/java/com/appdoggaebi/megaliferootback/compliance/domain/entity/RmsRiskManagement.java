@@ -12,7 +12,6 @@ import java.time.LocalDateTime;
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor
-@Builder
 @IdClass(RmsRiskManagement.Id.class)
 public class RmsRiskManagement {
 

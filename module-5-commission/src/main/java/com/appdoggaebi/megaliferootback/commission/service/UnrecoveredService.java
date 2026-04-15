@@ -90,19 +90,25 @@ public class UnrecoveredService {
     public ResponseUnrecoveredMasterPage searchResponse(
             String unrecoveredDate,
             String employeeCode,
-            String headquartersCode) {
+            String headquartersCode,
+            int page,
+            int size) {
 
         ResponseUnrecoveredMasterPage response = new ResponseUnrecoveredMasterPage();
         try {
             List<DtoUnrecoveredMaster> dtos = search(unrecoveredDate, employeeCode, headquartersCode)
                     .stream().map(DtoUnrecoveredMaster::new).toList();
+            int totalElements = dtos.size();
+            int totalPages = (int) Math.ceil((double) totalElements / size);
+            int fromIndex = Math.min(page * size, totalElements);
+            int toIndex = Math.min(fromIndex + size, totalElements);
             response.setResult(true);
             response.setMessage("조회 성공");
-            response.setContent(dtos);
-            response.setTotalElements(dtos.size());
-            response.setTotalPages(1);
-            response.setSize(dtos.size());
-            response.setCurrentPage(0);
+            response.setContent(dtos.subList(fromIndex, toIndex));
+            response.setTotalElements(totalElements);
+            response.setTotalPages(totalPages);
+            response.setSize(size);
+            response.setCurrentPage(page);
         } catch (Exception e) {
             log.error("미환수 조회 실패", e);
             response.setResult(false);

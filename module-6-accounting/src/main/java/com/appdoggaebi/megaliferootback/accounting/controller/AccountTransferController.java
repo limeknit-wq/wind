@@ -26,10 +26,12 @@ public class AccountTransferController {
             @RequestParam(required = false) String cdDept,
             @RequestParam(required = false) String noEmp,
             @RequestParam(required = false) String nmKorname,
-            @RequestParam(required = false) String ynSend) {
+            @RequestParam(required = false) String ynSend,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
 
         return accountTransferService.findTransfersResponse(
-                accyymm, cdDept, noEmp, nmKorname, ynSend);
+                accyymm, cdDept, noEmp, nmKorname, ynSend, page, size);
     }
 
     /**

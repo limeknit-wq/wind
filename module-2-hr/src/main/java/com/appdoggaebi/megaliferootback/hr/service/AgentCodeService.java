@@ -4,11 +4,16 @@ import com.appdoggaebi.megaliferootback.hr.domain.dto.DtoEmployeeUserInfo;
 import com.appdoggaebi.megaliferootback.hr.domain.entity.EmployeeUserInfo;
 import com.appdoggaebi.megaliferootback.hr.domain.response.ResponseEmployeeUserInfoPage;
 import com.appdoggaebi.megaliferootback.hr.repository.EmployeeUserInfoRepository;
+import jakarta.persistence.criteria.Predicate;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -61,38 +66,47 @@ public class AgentCodeService {
         return employeeUserInfoRepository.findAll();
     }
 
-    /**
-     * 사용인코드 목록 조회 (Response)
-     */
-    public ResponseEmployeeUserInfoPage findAgentCodesResponse(String employeeCode, String insuranceCompanyCode,
+    private Specification<EmployeeUserInfo> buildAgentCodeSpec(String employeeCode, String insuranceCompanyCode,
                                                                 String agentCode, String settlementStoreCode) {
-        ResponseEmployeeUserInfoPage response = new ResponseEmployeeUserInfoPage();
-        try {
-            List<EmployeeUserInfo> entities;
+        return (root, query, cb) -> {
+            List<Predicate> predicates = new ArrayList<>();
 
-            if (employeeCode != null && !employeeCode.isEmpty()
-                    && insuranceCompanyCode != null && !insuranceCompanyCode.isEmpty()) {
-                entities = findByEmployeeAndInsuranceCompany(employeeCode, insuranceCompanyCode);
-            } else if (employeeCode != null && !employeeCode.isEmpty()) {
-                entities = findByEmployeeCode(employeeCode);
-            } else if (insuranceCompanyCode != null && !insuranceCompanyCode.isEmpty()) {
-                entities = findByInsuranceCompanyCode(insuranceCompanyCode);
-            } else if (agentCode != null && !agentCode.isEmpty()) {
-                entities = findByAgentCode(agentCode);
-            } else if (settlementStoreCode != null && !settlementStoreCode.isEmpty()) {
-                entities = findBySettlementStoreCode(settlementStoreCode);
-            } else {
-                entities = findAll();
+            if (employeeCode != null && !employeeCode.isEmpty()) {
+                predicates.add(cb.equal(root.get("employeeCode"), employeeCode));
+            }
+            if (insuranceCompanyCode != null && !insuranceCompanyCode.isEmpty()) {
+                predicates.add(cb.equal(root.get("insuranceCompanyCode"), insuranceCompanyCode));
+            }
+            if (agentCode != null && !agentCode.isEmpty()) {
+                predicates.add(cb.equal(root.get("agentCode"), agentCode));
+            }
+            if (settlementStoreCode != null && !settlementStoreCode.isEmpty()) {
+                predicates.add(cb.equal(root.get("settlementStoreCode"), settlementStoreCode));
             }
 
-            List<DtoEmployeeUserInfo> dtos = entities.stream().map(DtoEmployeeUserInfo::new).toList();
+            return cb.and(predicates.toArray(new Predicate[0]));
+        };
+    }
+
+    /**
+     * 사용인코드 목록 조회 (Response + 페이지네이션)
+     */
+    public ResponseEmployeeUserInfoPage findAgentCodesResponse(String employeeCode, String insuranceCompanyCode,
+                                                                String agentCode, String settlementStoreCode,
+                                                                Pageable pageable) {
+        ResponseEmployeeUserInfoPage response = new ResponseEmployeeUserInfoPage();
+        try {
+            Specification<EmployeeUserInfo> spec = buildAgentCodeSpec(employeeCode, insuranceCompanyCode,
+                    agentCode, settlementStoreCode);
+            Page<EmployeeUserInfo> page = employeeUserInfoRepository.findAll(spec, pageable);
+            List<DtoEmployeeUserInfo> dtos = page.getContent().stream().map(DtoEmployeeUserInfo::new).toList();
             response.setResult(true);
             response.setMessage("조회 성공");
             response.setContent(dtos);
-            response.setTotalElements(dtos.size());
-            response.setTotalPages(1);
-            response.setSize(dtos.size());
-            response.setCurrentPage(0);
+            response.setTotalElements(page.getTotalElements());
+            response.setTotalPages(page.getTotalPages());
+            response.setSize(page.getSize());
+            response.setCurrentPage(page.getNumber());
         } catch (Exception e) {
             log.error("사용인코드 목록 조회 실패", e);
             response.setResult(false);

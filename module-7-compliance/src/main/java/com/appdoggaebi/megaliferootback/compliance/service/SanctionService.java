@@ -48,20 +48,24 @@ public class SanctionService {
     }
 
     public ResponseSanctionPage searchSanctionsResponse(
-            String employeeCode, String sanctionCategory, String startDate, String endDate) {
+            String employeeCode, String sanctionCategory, String startDate, String endDate, int page, int size) {
         ResponseSanctionPage response = new ResponseSanctionPage();
         try {
             List<RiskGGSanctionRegistrationManagement> entities = searchSanctions(employeeCode, sanctionCategory, startDate, endDate);
             List<DtoSanction> dtoList = entities.stream()
                     .map(DtoSanction::new)
                     .collect(Collectors.toList());
+            int totalElements = dtoList.size();
+            int totalPages = (int) Math.ceil((double) totalElements / size);
+            int fromIndex = Math.min(page * size, totalElements);
+            int toIndex = Math.min(fromIndex + size, totalElements);
             response.setMessage("success");
             response.setResult(true);
-            response.setContent(dtoList);
-            response.setTotalElements(dtoList.size());
-            response.setTotalPages(1);
-            response.setSize(dtoList.size());
-            response.setCurrentPage(0);
+            response.setContent(dtoList.subList(fromIndex, toIndex));
+            response.setTotalElements(totalElements);
+            response.setTotalPages(totalPages);
+            response.setSize(size);
+            response.setCurrentPage(page);
         } catch (Exception e) {
             response.setMessage("error: " + e.getMessage());
             response.setResult(false);

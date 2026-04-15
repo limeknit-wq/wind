@@ -22,10 +22,12 @@ public class CommissionPaymentController {
     public ResponsePayPaymentByItemPage getPaymentByAgent(
             @RequestParam(required = false) String paymentMonth,
             @RequestParam(required = false) String employeeCode,
-            @RequestParam(required = false) String commissionCode) {
+            @RequestParam(required = false) String commissionCode,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
 
         return commissionPaymentService.searchPaymentByAgentResponse(
-                paymentMonth, employeeCode, commissionCode);
+                paymentMonth, employeeCode, commissionCode, page, size);
     }
 
     /**
@@ -37,10 +39,12 @@ public class CommissionPaymentController {
             @RequestParam(required = false) String paymentMonth,
             @RequestParam(required = false) String employeeCode,
             @RequestParam(required = false) String policyNumber,
-            @RequestParam(required = false) String commissionCode) {
+            @RequestParam(required = false) String commissionCode,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
 
         return commissionPaymentService.searchPaymentByPolicyResponse(
-                paymentMonth, employeeCode, policyNumber, commissionCode);
+                paymentMonth, employeeCode, policyNumber, commissionCode, page, size);
     }
 
     /**
@@ -50,9 +54,11 @@ public class CommissionPaymentController {
     @GetMapping("/detail")
     public ResponseCommissionDetailEmployeePage getPaymentDetail(
             @RequestParam String performanceMonth,
-            @RequestParam String employeeCode) {
+            @RequestParam String employeeCode,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
 
-        return commissionPaymentService.findPaymentDetailResponse(performanceMonth, employeeCode);
+        return commissionPaymentService.findPaymentDetailResponse(performanceMonth, employeeCode, page, size);
     }
 
     /**
@@ -62,8 +68,10 @@ public class CommissionPaymentController {
     @GetMapping("/list")
     public ResponseCommissionDetailEmployeePage getCommissionList(
             @RequestParam String performanceMonth,
-            @RequestParam(required = false) String headquartersCode) {
+            @RequestParam(required = false) String headquartersCode,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
 
-        return commissionPaymentService.findCommissionListResponse(performanceMonth, headquartersCode);
+        return commissionPaymentService.findCommissionListResponse(performanceMonth, headquartersCode, page, size);
     }
 }

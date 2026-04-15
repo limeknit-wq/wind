@@ -24,10 +24,12 @@ public class CommissionSummaryController {
             @RequestParam(required = false) String subBranchCode,
             @RequestParam(required = false) String centerCode,
             @RequestParam(required = false) String teamCode,
-            @RequestParam(required = false) String employeeCode) {
+            @RequestParam(required = false) String employeeCode,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
 
         return commissionSummaryService.findByPerformanceMonthResponse(
-                performanceMonth, headquartersCode, branchCode, subBranchCode, centerCode, teamCode, employeeCode);
+                performanceMonth, headquartersCode, branchCode, subBranchCode, centerCode, teamCode, employeeCode, page, size);
     }
 
     /**
@@ -38,8 +40,10 @@ public class CommissionSummaryController {
     public ResponseCommissionSummaryEmployeePage getPersonalCommissionHistory(
             @RequestParam String employeeCode,
             @RequestParam(required = false) String startMonth,
-            @RequestParam(required = false) String endMonth) {
+            @RequestParam(required = false) String endMonth,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
 
-        return commissionSummaryService.findPersonalHistoryResponse(employeeCode, startMonth, endMonth);
+        return commissionSummaryService.findPersonalHistoryResponse(employeeCode, startMonth, endMonth, page, size);
     }
 }

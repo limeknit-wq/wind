@@ -23,9 +23,6 @@ public class ContractMaster {
     @Column(name = "증권번호", length = 50)
     private String policyNumber;
 
-    @Column(name = "계약코드")
-    private Integer contractCode;
-
     @Column(name = "단체증권번호", length = 100)
     private String groupPolicyNumber;
 

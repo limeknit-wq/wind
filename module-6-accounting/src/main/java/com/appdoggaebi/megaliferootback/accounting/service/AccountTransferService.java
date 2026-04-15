@@ -105,18 +105,22 @@ public class AccountTransferService {
      */
     public ResponseTransferPage findTransfersResponse(String accyymm, String cdDept,
                                                        String noEmp, String nmKorname,
-                                                       String ynSend) {
+                                                       String ynSend, int page, int size) {
         ResponseTransferPage response = new ResponseTransferPage();
         try {
             List<DtoTransfer> dtos = findTransfers(accyymm, cdDept, noEmp, nmKorname, ynSend)
                     .stream().map(DtoTransfer::new).toList();
+            int totalElements = dtos.size();
+            int totalPages = (int) Math.ceil((double) totalElements / size);
+            int fromIndex = Math.min(page * size, totalElements);
+            int toIndex = Math.min(fromIndex + size, totalElements);
             response.setResult(true);
             response.setMessage("조회 성공");
-            response.setContent(dtos);
-            response.setTotalElements(dtos.size());
-            response.setTotalPages(1);
-            response.setSize(dtos.size());
-            response.setCurrentPage(0);
+            response.setContent(dtos.subList(fromIndex, toIndex));
+            response.setTotalElements(totalElements);
+            response.setTotalPages(totalPages);
+            response.setSize(size);
+            response.setCurrentPage(page);
         } catch (Exception e) {
             log.error("FC계좌이체 목록 조회 실패", e);
             response.setResult(false);

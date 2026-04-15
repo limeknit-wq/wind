@@ -56,20 +56,24 @@ public class MonitoringService {
         return riskGOContractMMaintenanceRepository.findAll();
     }
 
-    public ResponseRiskHighAmountLapsePage findHighAmountLapseResponse(String baseMonth, String progressStatus, String employeeCode) {
+    public ResponseRiskHighAmountLapsePage findHighAmountLapseResponse(String baseMonth, String progressStatus, String employeeCode, int page, int size) {
         ResponseRiskHighAmountLapsePage response = new ResponseRiskHighAmountLapsePage();
         try {
             List<RiskGOContractMMaintenance> entities = findHighAmountLapse(baseMonth, progressStatus, employeeCode);
             List<DtoRiskHighAmountLapse> dtoList = entities.stream()
                     .map(DtoRiskHighAmountLapse::new)
                     .collect(Collectors.toList());
+            int totalElements = dtoList.size();
+            int totalPages = (int) Math.ceil((double) totalElements / size);
+            int fromIndex = Math.min(page * size, totalElements);
+            int toIndex = Math.min(fromIndex + size, totalElements);
             response.setMessage("success");
             response.setResult(true);
-            response.setContent(dtoList);
-            response.setTotalElements(dtoList.size());
-            response.setTotalPages(1);
-            response.setSize(dtoList.size());
-            response.setCurrentPage(0);
+            response.setContent(dtoList.subList(fromIndex, toIndex));
+            response.setTotalElements(totalElements);
+            response.setTotalPages(totalPages);
+            response.setSize(size);
+            response.setCurrentPage(page);
         } catch (Exception e) {
             response.setMessage("error: " + e.getMessage());
             response.setResult(false);
@@ -92,20 +96,24 @@ public class MonitoringService {
         return riskContractDGSGSCurrentMonthRepository.findAll();
     }
 
-    public ResponseRiskDuplicateContractPage findDuplicateContractsResponse(String baseMonth, String employeeCode) {
+    public ResponseRiskDuplicateContractPage findDuplicateContractsResponse(String baseMonth, String employeeCode, int page, int size) {
         ResponseRiskDuplicateContractPage response = new ResponseRiskDuplicateContractPage();
         try {
             List<RiskContractDGSGSCurrentMonth> entities = findDuplicateContracts(baseMonth, employeeCode);
             List<DtoRiskDuplicateContract> dtoList = entities.stream()
                     .map(DtoRiskDuplicateContract::new)
                     .collect(Collectors.toList());
+            int totalElements = dtoList.size();
+            int totalPages = (int) Math.ceil((double) totalElements / size);
+            int fromIndex = Math.min(page * size, totalElements);
+            int toIndex = Math.min(fromIndex + size, totalElements);
             response.setMessage("success");
             response.setResult(true);
-            response.setContent(dtoList);
-            response.setTotalElements(dtoList.size());
-            response.setTotalPages(1);
-            response.setSize(dtoList.size());
-            response.setCurrentPage(0);
+            response.setContent(dtoList.subList(fromIndex, toIndex));
+            response.setTotalElements(totalElements);
+            response.setTotalPages(totalPages);
+            response.setSize(size);
+            response.setCurrentPage(page);
         } catch (Exception e) {
             response.setMessage("error: " + e.getMessage());
             response.setResult(false);
@@ -128,20 +136,24 @@ public class MonitoringService {
         return riskGSContractRepository.findAll();
     }
 
-    public ResponseRiskSelfContractPage findSelfContractsResponse(String baseMonth, String employeeCode) {
+    public ResponseRiskSelfContractPage findSelfContractsResponse(String baseMonth, String employeeCode, int page, int size) {
         ResponseRiskSelfContractPage response = new ResponseRiskSelfContractPage();
         try {
             List<RiskGSContract> entities = findSelfContracts(baseMonth, employeeCode);
             List<DtoRiskSelfContract> dtoList = entities.stream()
                     .map(DtoRiskSelfContract::new)
                     .collect(Collectors.toList());
+            int totalElements = dtoList.size();
+            int totalPages = (int) Math.ceil((double) totalElements / size);
+            int fromIndex = Math.min(page * size, totalElements);
+            int toIndex = Math.min(fromIndex + size, totalElements);
             response.setMessage("success");
             response.setResult(true);
-            response.setContent(dtoList);
-            response.setTotalElements(dtoList.size());
-            response.setTotalPages(1);
-            response.setSize(dtoList.size());
-            response.setCurrentPage(0);
+            response.setContent(dtoList.subList(fromIndex, toIndex));
+            response.setTotalElements(totalElements);
+            response.setTotalPages(totalPages);
+            response.setSize(size);
+            response.setCurrentPage(page);
         } catch (Exception e) {
             response.setMessage("error: " + e.getMessage());
             response.setResult(false);
@@ -164,20 +176,24 @@ public class MonitoringService {
         return riskBGDRepository.findAll();
     }
 
-    public ResponseRiskInactiveAgentPage findInactiveAgentsResponse(String baseMonth, String progressStatus, String employeeCode) {
+    public ResponseRiskInactiveAgentPage findInactiveAgentsResponse(String baseMonth, String progressStatus, String employeeCode, int page, int size) {
         ResponseRiskInactiveAgentPage response = new ResponseRiskInactiveAgentPage();
         try {
             List<RiskBGD> entities = findInactiveAgents(baseMonth, progressStatus, employeeCode);
             List<DtoRiskInactiveAgent> dtoList = entities.stream()
                     .map(DtoRiskInactiveAgent::new)
                     .collect(Collectors.toList());
+            int totalElements = dtoList.size();
+            int totalPages = (int) Math.ceil((double) totalElements / size);
+            int fromIndex = Math.min(page * size, totalElements);
+            int toIndex = Math.min(fromIndex + size, totalElements);
             response.setMessage("success");
             response.setResult(true);
-            response.setContent(dtoList);
-            response.setTotalElements(dtoList.size());
-            response.setTotalPages(1);
-            response.setSize(dtoList.size());
-            response.setCurrentPage(0);
+            response.setContent(dtoList.subList(fromIndex, toIndex));
+            response.setTotalElements(totalElements);
+            response.setTotalPages(totalPages);
+            response.setSize(size);
+            response.setCurrentPage(page);
         } catch (Exception e) {
             response.setMessage("error: " + e.getMessage());
             response.setResult(false);
@@ -200,20 +216,24 @@ public class MonitoringService {
         return riskOMOChJJContractRepository.findAll();
     }
 
-    public ResponseRiskMonthEndConcentratedPage findMonthEndConcentratedResponse(String performanceMonth, String category, String employeeCode) {
+    public ResponseRiskMonthEndConcentratedPage findMonthEndConcentratedResponse(String performanceMonth, String category, String employeeCode, int page, int size) {
         ResponseRiskMonthEndConcentratedPage response = new ResponseRiskMonthEndConcentratedPage();
         try {
             List<RiskOMOChJJContract> entities = findMonthEndConcentrated(performanceMonth, category, employeeCode);
             List<DtoRiskMonthEndConcentrated> dtoList = entities.stream()
                     .map(DtoRiskMonthEndConcentrated::new)
                     .collect(Collectors.toList());
+            int totalElements = dtoList.size();
+            int totalPages = (int) Math.ceil((double) totalElements / size);
+            int fromIndex = Math.min(page * size, totalElements);
+            int toIndex = Math.min(fromIndex + size, totalElements);
             response.setMessage("success");
             response.setResult(true);
-            response.setContent(dtoList);
-            response.setTotalElements(dtoList.size());
-            response.setTotalPages(1);
-            response.setSize(dtoList.size());
-            response.setCurrentPage(0);
+            response.setContent(dtoList.subList(fromIndex, toIndex));
+            response.setTotalElements(totalElements);
+            response.setTotalPages(totalPages);
+            response.setSize(size);
+            response.setCurrentPage(page);
         } catch (Exception e) {
             response.setMessage("error: " + e.getMessage());
             response.setResult(false);

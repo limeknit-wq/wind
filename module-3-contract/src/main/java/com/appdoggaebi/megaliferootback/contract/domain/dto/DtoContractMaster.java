@@ -133,7 +133,6 @@ public class DtoContractMaster {
     public DtoContractMaster(ContractMaster entity) {
         this.insuranceCompanyCode = entity.getInsuranceCompanyCode();
         this.policyNumber = entity.getPolicyNumber();
-        this.contractCode = entity.getContractCode();
         this.groupPolicyNumber = entity.getGroupPolicyNumber();
         this.vehicleNumber = entity.getVehicleNumber();
         this.contractDate = entity.getContractDate();

@@ -38,6 +38,34 @@ public class DtoBoardPost {
     private Integer filedownyn;
     private LocalDateTime regdate;
     private LocalDateTime editdate;
+    private String editNoEmp;
+
+    /**
+     * Native query 결과에서 DtoBoardPost 생성
+     * SELECT IDX, CATEGORY, TITLE, READCOUNT, NO_EMP, REGDATE, EDITDATE, EDIT_NO_EMP 순서
+     */
+    public static DtoBoardPost fromNativeQuery(Object[] row) {
+        DtoBoardPost dto = new DtoBoardPost();
+        dto.idx = row[0] != null ? ((Number) row[0]).longValue() : null;
+        dto.category = row[1] != null ? row[1].toString() : null;
+        dto.title = row[2] != null ? row[2].toString() : null;
+        dto.readcount = row[3] != null ? ((Number) row[3]).intValue() : 0;
+        dto.noEmp = row[4] != null ? row[4].toString() : null;
+        if (row[5] != null) {
+            if (row[5] instanceof java.sql.Timestamp) {
+                dto.regdate = ((java.sql.Timestamp) row[5]).toLocalDateTime();
+            }
+        }
+        if (row[6] != null) {
+            if (row[6] instanceof java.sql.Timestamp) {
+                dto.editdate = ((java.sql.Timestamp) row[6]).toLocalDateTime();
+            }
+        }
+        dto.editNoEmp = row.length > 7 && row[7] != null ? row[7].toString() : null;
+        return dto;
+    }
+
+    public DtoBoardPost() {}
 
     public DtoBoardPost(BoBOARDMenu entity) {
         this.idx = entity.getIdx();

@@ -5,6 +5,8 @@ import com.appdoggaebi.megaliferootback.hr.domain.response.ResponseEmployeePage;
 import com.appdoggaebi.megaliferootback.hr.service.EmployeeService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -29,11 +31,12 @@ public class EmployeeController {
             @RequestParam(required = false) String headquartersCode,
             @RequestParam(required = false) String businessUnitCode,
             @RequestParam(required = false) String branchCode,
-            @RequestParam(required = false) String channel) {
+            @RequestParam(required = false) String channel,
+            @PageableDefault(size = 20) Pageable pageable) {
 
         return employeeService.findAllResponse(
                 storeCode, employeeName, employeeCode, employmentType,
-                joinType, headquartersCode, businessUnitCode, branchCode, channel);
+                joinType, headquartersCode, businessUnitCode, branchCode, channel, pageable);
     }
 
     /**
@@ -54,10 +57,11 @@ public class EmployeeController {
             @RequestParam(required = false) String businessUnitCode,
             @RequestParam(required = false) String branchCode,
             @RequestParam(required = false) String employmentType,
-            @RequestParam(required = false) String resignedYn) {
+            @RequestParam(required = false) String resignedYn,
+            @PageableDefault(size = 20) Pageable pageable) {
 
         return employeeService.findEmployeeStatusResponse(
                 storeCode, headquartersCode, businessUnitCode, branchCode,
-                employmentType, resignedYn);
+                employmentType, resignedYn, pageable);
     }
 }
