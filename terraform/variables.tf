@@ -74,6 +74,44 @@ variable "rds_allocated_storage" {
   default     = 20
 }
 
+# MSSQL RDS
+variable "mssql_rds_identifier" {
+  description = "MSSQL RDS 인스턴스 식별자"
+  type        = string
+  default     = "beta-mssql-rds-public"
+}
+
+variable "mssql_rds_instance_class" {
+  description = "MSSQL RDS 인스턴스 클래스"
+  type        = string
+  default     = "db.r5.xlarge"
+}
+
+variable "mssql_rds_username" {
+  description = "MSSQL RDS 마스터 사용자 이름"
+  type        = string
+  sensitive   = true
+}
+
+variable "mssql_rds_password" {
+  description = "MSSQL RDS 마스터 비밀번호"
+  type        = string
+  sensitive   = true
+}
+
+variable "mssql_rds_allocated_storage" {
+  description = "MSSQL RDS 할당 스토리지 (GB)"
+  type        = number
+  default     = 2000
+}
+
+# Vector DB (Python FastAPI)
+variable "vector_db_instance_type" {
+  description = "Vector DB EC2 인스턴스 타입"
+  type        = string
+  default     = "t3.small"
+}
+
 # Domain
 variable "domain_name" {
   description = "도메인 이름"

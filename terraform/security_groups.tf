@@ -133,3 +133,37 @@ resource "aws_security_group" "rds" {
     Name = "${var.project_name}-sg-rds"
   }
 }
+
+# MSSQL RDS 보안그룹 (기존 import)
+resource "aws_security_group" "mssql_rds" {
+  name        = "${var.project_name}-sg-mssql-rds"
+  description = "MSSQL RDS Security Group"
+  vpc_id      = var.vpc_id
+
+  ingress {
+    description     = "MSSQL from EC2"
+    from_port       = 1433
+    to_port         = 1433
+    protocol        = "tcp"
+    security_groups = [aws_security_group.ec2.id]
+  }
+
+  ingress {
+    description = "MSSQL public"
+    from_port   = 1433
+    to_port     = 1433
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  egress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  tags = {
+    Name = "${var.project_name}-sg-mssql-rds"
+  }
+}

@@ -12,6 +12,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.appdoggaebi.megaliferootback.commission.domain.entity.CommissionSummaryEmployee;
+import com.appdoggaebi.megaliferootback.hr.domain.entity.Employee;
+
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -30,8 +34,15 @@ public class MyPageService {
      */
     public Map<String, Object> getMyInfo(String employeeCode) {
         log.debug("getMyInfo - employeeCode: {}", employeeCode);
-        // TODO: 사원코드로 Employee + 관련 정보 조회
-        return Map.of();
+        Employee employee = employeeRepository.findById(employeeCode).orElse(null);
+        if (employee == null) return Map.of();
+        Map<String, Object> result = new HashMap<>();
+        result.put("employeeName", employee.getEmployeeName());
+        result.put("storeCode", employee.getStoreCode());
+        result.put("rankCode", employee.getRankCode());
+        result.put("mobile", employee.getMobile());
+        result.put("email", employee.getEmail());
+        return result;
     }
 
     /**
@@ -42,8 +53,16 @@ public class MyPageService {
                                                       String performanceMonthTo) {
         log.debug("getMyCommission - employeeCode: {}, from: {}, to: {}",
                 employeeCode, performanceMonthFrom, performanceMonthTo);
-        // TODO: 본인 수수료 내역 조회 (CommissionSummary + CommissionDetail)
-        return List.of();
+        List<CommissionSummaryEmployee> summaries = commissionSummaryEmployeeRepository
+                .findByEmployeeCodeAndPerformanceMonthBetween(employeeCode, performanceMonthFrom, performanceMonthTo);
+        return summaries.stream().map(s -> {
+            Map<String, Object> map = new HashMap<>();
+            map.put("performanceMonth", s.getPerformanceMonth());
+            map.put("paidCommission", s.getPaidCommission());
+            map.put("refundCommission", s.getRefundCommission());
+            map.put("actualPayment", s.getActualPayment());
+            return map;
+        }).toList();
     }
 
     /**
@@ -54,8 +73,18 @@ public class MyPageService {
                                                         String performanceMonthTo) {
         log.debug("getUnitCommission - employeeCode: {}, from: {}, to: {}",
                 employeeCode, performanceMonthFrom, performanceMonthTo);
-        // TODO: 사업단 수수료 내역 조회
-        return List.of();
+        Employee employee = employeeRepository.findById(employeeCode).orElse(null);
+        if (employee == null || employee.getHeadquartersCode() == null) return List.of();
+        List<CommissionSummaryEmployee> summaries = commissionSummaryEmployeeRepository
+                .findByEmployeeCodeAndPerformanceMonthBetween(employeeCode, performanceMonthFrom, performanceMonthTo);
+        return summaries.stream().map(s -> {
+            Map<String, Object> map = new HashMap<>();
+            map.put("performanceMonth", s.getPerformanceMonth());
+            map.put("paidCommission", s.getPaidCommission());
+            map.put("refundCommission", s.getRefundCommission());
+            map.put("actualPayment", s.getActualPayment());
+            return map;
+        }).toList();
     }
 
     // ========== Response Methods ==========

@@ -1,9 +1,10 @@
 spring:
+  # MSSQL (주요 데이터소스 - mega2014)
   datasource:
-    url: jdbc:mysql://beta-rds-public.c74aeios2tah.ap-northeast-2.rds.amazonaws.com:3306/megalife?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Seoul&characterEncoding=UTF-8
+    url: jdbc:sqlserver://beta-mssql-rds-public.c74aeios2tah.ap-northeast-2.rds.amazonaws.com:1433;databaseName=mega2014;encrypt=true;trustServerCertificate=true
     username: admin
     password: 11111111
-    driver-class-name: com.mysql.cj.jdbc.Driver
+    driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
   jpa:
     hibernate:
       ddl-auto: none
@@ -11,6 +12,13 @@ spring:
     properties:
       hibernate:
         format_sql: false
+        dialect: org.hibernate.dialect.SQLServerDialect
+  # MySQL (보조 - megalife)
+  mysql-datasource:
+    url: jdbc:mysql://beta-rds-public.c74aeios2tah.ap-northeast-2.rds.amazonaws.com:3306/megalife?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Seoul&characterEncoding=UTF-8
+    username: admin
+    password: 11111111
+    driver-class-name: com.mysql.cj.jdbc.Driver
   jackson:
     mapper:
       accept-case-insensitive-enums: true

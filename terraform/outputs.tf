@@ -15,6 +15,12 @@ output "ec2_public_ip" {
   value       = aws_instance.app.public_ip
 }
 
+# Vector DB
+output "vector_db_spot_instance_id" {
+  description = "Vector DB 스팟 인스턴스 ID"
+  value       = aws_spot_instance_request.vector_db.spot_instance_id
+}
+
 # RDS
 output "rds_endpoint" {
   description = "RDS 엔드포인트"
