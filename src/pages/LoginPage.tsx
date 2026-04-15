@@ -23,9 +23,20 @@ export default function LoginPage() {
     return () => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); clearTimeout(t4); };
   }, []);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const [loading, setLoading] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    login(id, password);
+    if (!id || !password) {
+      setError('아이디와 비밀번호를 입력해주세요.');
+      return;
+    }
+    setLoading(true);
+    const errorMsg = await login(id, password);
+    setLoading(false);
+    if (errorMsg) {
+      setError(errorMsg);
+    }
   };
 
   const letters = ['R', 'O', 'O', 'T'];
@@ -99,7 +110,9 @@ export default function LoginPage() {
 
         {error && <div className="login-error">{error}</div>}
 
-        <button className="login-btn" type="submit">로그인</button>
+        <button className="login-btn" type="submit" disabled={loading}>
+          {loading ? '로그인 중...' : '로그인'}
+        </button>
 
         <div className="login-footer">
           <span>비밀번호 찾기</span>

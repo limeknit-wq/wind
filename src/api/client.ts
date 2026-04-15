@@ -8,6 +8,15 @@ const apiClient = axios.create({
   },
 });
 
+// 요청 인터셉터: JWT 토큰 자동 주입
+apiClient.interceptors.request.use((config) => {
+  const token = sessionStorage.getItem('token');
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
+
 // 백엔드 Response 래핑 자동 언래핑
 // { result, message, content, totalElements, ... } → 페이지네이션이면 { content, totalElements }, 아니면 content 반환
 apiClient.interceptors.response.use((response) => {

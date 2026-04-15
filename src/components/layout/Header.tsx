@@ -47,7 +47,7 @@ const LogoutIcon = () => (
 
 export default function Header({ activeTopMenu, onTopMenuClick }: HeaderProps) {
   const { theme, toggleTheme } = useThemeContext();
-  const { logout } = useAuth();
+  const { logout, user } = useAuth();
   const { scale, increase, decrease, reset } = useFontScale('fontScale:headerNav', 1);
 
   return (
@@ -81,8 +81,10 @@ export default function Header({ activeTopMenu, onTopMenuClick }: HeaderProps) {
           onReset={reset}
           title="상단 메뉴 글자 크기"
         />
-        <span className="header-right-user">공동대표 (COCEO)</span>
-        <span>관리자(본사)</span>
+        <span className="header-right-user">
+          {user ? `${user.name} (${user.idUser.toUpperCase()})` : ''}
+        </span>
+        <span>{user?.admin ? '관리자(본사)' : (user?.authority || '')}</span>
         <div className="header-icon-group">
           <button
             type="button"
