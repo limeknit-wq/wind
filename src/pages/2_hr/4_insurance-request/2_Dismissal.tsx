@@ -2,16 +2,22 @@ import { useState } from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
-import { OrgFilter } from '../../../components/shared/FilterField';
+import { OrgFilter, DateRangeFilter, SelectFilter, RadioFilter } from '../../../components/shared/FilterField';
 import { hrApi } from '../../../api/2_hr';
 
 const columns = [
-  { key: 'insuranceCompany', label: '보험사', width: 100 },
-  { key: 'employeeName', label: '사원명', width: 80 },
-  { key: 'employeeCode', label: '사원코드', width: 100 },
-  { key: 'dismissalReason', label: '해촉사유', width: 150 },
-  { key: 'requestDate', label: '신청일', width: 100 },
-  { key: 'status', label: '상태', width: 80 },
+  { key: 'no', label: 'NO', width: 40 },
+  { key: 'employeeCode', label: '사원코드', width: 80 },
+  { key: 'employeeName', label: '사원명', width: 70 },
+  { key: 'rankCode', label: '직급', width: 60 },
+  { key: 'storeName', label: '소속', width: 120 },
+  { key: 'category', label: '해촉구분', width: 80 },
+  { key: 'dismissalReason', label: '해촉사유', width: 120 },
+  { key: 'requestDate', label: '신청일', width: 90 },
+  { key: 'dismissalDate', label: '해촉일', width: 90 },
+  { key: 'processingStatus', label: '상태', width: 60 },
+  { key: 'headOfficeApprovalDate', label: '처리일', width: 90 },
+  { key: 'remarks', label: '비고', width: 150 },
 ];
 
 export default function Dismissal() {
@@ -19,13 +25,24 @@ export default function Dismissal() {
   const [totalCount, setTotalCount] = useState(0);
   const [currentPage, setCurrentPage] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
+  const [startDate, setStartDate] = useState('');
+  const [endDate, setEndDate] = useState('');
+  const [insuranceCompany, setInsuranceCompany] = useState('');
+  const [statusFilter, setStatusFilter] = useState('전체');
 
   const fetchData = (page = 0) => {
-    hrApi.getDismissals({ page, size: 20 }).then((res) => {
+    hrApi.getDismissals({
+      page,
+      size: 20,
+      processingStatus: statusFilter !== '전체' ? statusFilter : undefined,
+      startDate: startDate || undefined,
+      endDate: endDate || undefined,
+    }).then((res) => {
       const result = res.data as any;
-      setData(result.content ?? result);
-      setTotalCount(result.totalElements ?? (result.content ?? result).length);
-      setTotalPages(Math.ceil((result.totalElements ?? (result.content ?? result).length) / 20));
+      const items = result.content ?? result;
+      setData(items);
+      setTotalCount(result.totalElements ?? items.length);
+      setTotalPages(Math.ceil((result.totalElements ?? items.length) / 20));
       setCurrentPage(page);
     });
   };
@@ -43,9 +60,26 @@ export default function Dismissal() {
       <FilterArea onSearch={handleSearch} showExcel>
         <FilterRow>
           <OrgFilter />
+          <SelectFilter label="보험사" value={insuranceCompany} onChange={setInsuranceCompany} options={['- 전체 -']} width={120} />
+        </FilterRow>
+        <FilterRow>
+          <DateRangeFilter label="신청기간" startDate={startDate} endDate={endDate} onStartDateChange={setStartDate} onEndDateChange={setEndDate} />
+          <RadioFilter label="상태" value={statusFilter} onChange={setStatusFilter} options={['전체', '진행중', '완료']} />
         </FilterRow>
       </FilterArea>
-      <DataTable columns={columns} data={data} title="보험사해촉신청" totalCount={totalCount} currentPage={currentPage} totalPages={totalPages} onPageChange={handlePageChange} />
+      <div className="page-actions">
+        <button type="button" className="btn btn-primary">해촉신청</button>
+        <button type="button" className="btn btn-outline-primary">해촉처리</button>
+      </div>
+      <DataTable
+        columns={columns}
+        data={data}
+        title="보험사해촉신청"
+        totalCount={totalCount}
+        currentPage={currentPage}
+        totalPages={totalPages}
+        onPageChange={handlePageChange}
+      />
     </div>
   );
 }

@@ -64,24 +64,47 @@ export const hrApi = {
   // ── Generic HR endpoints (/api/v1/hr/generic) ──
 
   /** 전보/복직 조회 */
-  getTransfers: (params?: { page?: number; size?: number }) =>
-    apiClient.get('/v1/hr/generic/transfers', { params }),
+  getTransfers: (params?: {
+    page?: number;
+    size?: number;
+    employeeCode?: string;
+    progressStatus?: string;
+    startDate?: string;
+    endDate?: string;
+    storeCode?: string;
+  }) => apiClient.get('/v1/hr/generic/transfers', { params }),
 
   /** 해촉관리 조회 */
-  getDismissals: (params?: { page?: number; size?: number }) =>
-    apiClient.get('/v1/hr/generic/dismissals', { params }),
+  getDismissals: (params?: {
+    page?: number;
+    size?: number;
+    employeeCode?: string;
+    processingStatus?: string;
+    startDate?: string;
+    endDate?: string;
+  }) => apiClient.get('/v1/hr/generic/dismissals', { params }),
 
   /** 위촉관리 조회 */
-  getAppointments: (params?: { page?: number; size?: number }) =>
-    apiClient.get('/v1/hr/generic/appointments', { params }),
+  getAppointments: (params?: {
+    page?: number;
+    size?: number;
+    insuranceCompanyCode?: string;
+    startDate?: string;
+    endDate?: string;
+  }) => apiClient.get('/v1/hr/generic/appointments', { params }),
 
   /** 지점임대차 조회 */
   getRents: (params?: { page?: number; size?: number }) =>
     apiClient.get('/v1/hr/generic/rents', { params }),
 
   /** 보수교육 조회 */
-  getContinuingEducation: (params?: { page?: number; size?: number }) =>
-    apiClient.get('/v1/hr/generic/continuing-education', { params }),
+  getContinuingEducation: (params?: {
+    page?: number;
+    size?: number;
+    employeeCode?: string;
+    startDate?: string;
+    endDate?: string;
+  }) => apiClient.get('/v1/hr/generic/continuing-education', { params }),
 
   /** 재정보증(서울보증) 조회 */
   getGuarantees: (params?: { page?: number; size?: number }) =>
@@ -92,8 +115,11 @@ export const hrApi = {
     apiClient.get('/v1/hr/generic/certificates', { params }),
 
   /** 보험사지점코드관리(본사) 조회 */
-  getInsuranceBranchCodeHq: (params?: { page?: number; size?: number }) =>
-    apiClient.get('/v1/hr/generic/insurance-branch-code-hq', { params }),
+  getInsuranceBranchCodeHq: (params?: {
+    page?: number;
+    size?: number;
+    storeCode?: string;
+  }) => apiClient.get('/v1/hr/generic/insurance-branch-code-hq', { params }),
 
   /** 보험사지점코드 조회 (페이지네이션) */
   getInsuranceBranchCodes: (params?: {

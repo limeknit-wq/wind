@@ -165,6 +165,28 @@ export const AUTO_CATEGORY_OPTIONS = [
 ];
 
 // ────────────────────────────────────────
+// 자동차 차종구분
+// ────────────────────────────────────────
+export const AUTO_VEHICLE_CATEGORY_OPTIONS = [
+  { label: '-전체-', value: '' },
+  { label: '승용', value: '승용' },
+  { label: '승합', value: '승합' },
+  { label: '화물', value: '화물' },
+  { label: '특수', value: '특수' },
+  { label: '이륜', value: '이륜' },
+];
+
+// ────────────────────────────────────────
+// 자동차 보험구분 (보종)
+// ────────────────────────────────────────
+export const AUTO_INSURANCE_TYPE_OPTIONS = [
+  { label: '-전체-', value: '' },
+  { label: '종합보험', value: '종합보험' },
+  { label: '책임보험', value: '책임보험' },
+  { label: '의무보험', value: '의무보험' },
+];
+
+// ────────────────────────────────────────
 // 자료종류 (Auto 기초자료)
 // ────────────────────────────────────────
 export const AUTO_DATA_TYPE_OPTIONS = [
@@ -551,6 +573,53 @@ export const LOG_ACTION_OPTIONS = [
   { label: '수정', value: '수정' },
   { label: '삭제', value: '삭제' },
   { label: '다운로드', value: '다운로드' },
+];
+
+// ────────────────────────────────────────
+// 연월 생성 유틸리티
+// ────────────────────────────────────────
+// ────────────────────────────────────────
+// 연도 옵션 생성
+// ────────────────────────────────────────
+export function generateYearOptions(yearsBack: number = 6): { label: string; value: string }[] {
+  const now = new Date();
+  const options: { label: string; value: string }[] = [];
+  for (let i = 0; i < yearsBack; i++) {
+    const year = now.getFullYear() - i;
+    options.push({ label: `${year}년`, value: String(year) });
+  }
+  return options;
+}
+
+// ────────────────────────────────────────
+// 월 옵션 (전체 포함)
+// ────────────────────────────────────────
+export const MONTH_OPTIONS = [
+  { label: '-전체-', value: '' },
+  ...Array.from({ length: 12 }, (_, i) => ({
+    label: `${i + 1}월`,
+    value: String(i + 1).padStart(2, '0'),
+  })),
+];
+
+// ────────────────────────────────────────
+// 봉사료 구분
+// ────────────────────────────────────────
+export const COMMISSION_RATE_TYPE_OPTIONS = [
+  { label: '전체', value: 'all' },
+  { label: '봉', value: 'commission' },
+  { label: '급3', value: 'grade3' },
+  { label: '급5', value: 'grade5' },
+];
+
+// ────────────────────────────────────────
+// 해약구분
+// ────────────────────────────────────────
+export const CANCELLATION_TYPE_OPTIONS = [
+  { label: '-전체-', value: '' },
+  { label: '해약', value: '해지' },
+  { label: '실효', value: '실효' },
+  { label: '철회', value: '철회' },
 ];
 
 // ────────────────────────────────────────

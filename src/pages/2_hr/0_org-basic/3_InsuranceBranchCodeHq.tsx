@@ -2,15 +2,22 @@ import { useState } from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
-import { OrgFilter } from '../../../components/shared/FilterField';
+import OrgTree from '../../../components/shared/OrgTree';
+import { OrgFilter, SelectFilter } from '../../../components/shared/FilterField';
 import { hrApi } from '../../../api/2_hr';
+import { useOrgTree } from '../../../store/orgStore';
+import type { OrgTreeNode } from '../../../store/orgStore';
 
 const columns = [
-  { key: 'insuranceCompany', label: '보험사', width: 120 },
-  { key: 'branchCode', label: '지점코드', width: 100 },
-  { key: 'mgmtBranchName', label: '관리지점명', width: 150 },
-  { key: 'insuranceBranchName', label: '보험사지점명', width: 150 },
-  { key: 'branchHead', label: '지점장', width: 100 },
+  { key: 'insuranceCompany', label: '보험사', width: 100 },
+  { key: 'branchCode', label: '지점코드', width: 80 },
+  { key: 'mgmtBranchName', label: '관리지점명', width: 120 },
+  { key: 'insuranceBranchName', label: '보험사지점명', width: 120 },
+  { key: 'branchHead', label: '지점장', width: 80 },
+  { key: 'phoneNumber', label: '지점장연락처', width: 110 },
+  { key: 'management', label: '총무', width: 80 },
+  { key: 'faxNumber', label: '지점전화', width: 110 },
+  { key: 'fax', label: 'FAX', width: 100 },
 ];
 
 export default function InsuranceBranchCodeHq() {
@@ -18,6 +25,10 @@ export default function InsuranceBranchCodeHq() {
   const [totalCount, setTotalCount] = useState(0);
   const [currentPage, setCurrentPage] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
+  const [insuranceType, setInsuranceType] = useState('');
+  const [insuranceCompany, setInsuranceCompany] = useState('');
+  const [selectedOrg, setSelectedOrg] = useState<OrgTreeNode | null>(null);
+  const orgTree = useOrgTree();
 
   const fetchData = (page = 0) => {
     hrApi.getInsuranceBranchCodeHq({ page, size: 20 }).then((res) => {
@@ -37,14 +48,41 @@ export default function InsuranceBranchCodeHq() {
     fetchData(page);
   };
 
+  const handleOrgSelect = (node: OrgTreeNode) => {
+    setSelectedOrg(node);
+  };
+
   return (
     <div className="page-content">
       <FilterArea onSearch={handleSearch} showExcel>
         <FilterRow>
           <OrgFilter />
+          <SelectFilter label="보험사종류" value={insuranceType} onChange={setInsuranceType} options={['- 전체 -', '생명보험사', '손해보험사']} width={100} />
+        </FilterRow>
+        <FilterRow>
+          <SelectFilter label="보험사" value={insuranceCompany} onChange={setInsuranceCompany} options={['- 전체 -']} width={120} />
         </FilterRow>
       </FilterArea>
-      <DataTable columns={columns} data={data} title="보험사지점코드관리(본사)" totalCount={totalCount} currentPage={currentPage} totalPages={totalPages} onPageChange={handlePageChange} />
+      <div className="split-layout">
+        <div className="split-left">
+          <OrgTree
+            nodes={orgTree}
+            selectedCode={selectedOrg?.storeCode}
+            onSelect={handleOrgSelect}
+          />
+        </div>
+        <div className="split-right">
+          <DataTable
+            columns={columns}
+            data={data}
+            title="보험사지점코드관리(본사)"
+            totalCount={totalCount}
+            currentPage={currentPage}
+            totalPages={totalPages}
+            onPageChange={handlePageChange}
+          />
+        </div>
+      </div>
     </div>
   );
 }

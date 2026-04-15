@@ -59,6 +59,9 @@ export interface ContractMaster {
   managerEmployeeCode?: string;
   collectionAgentCode?: string;
   collectionEmployeeCode?: string;
+  recruitEmployeeName?: string;
+  collectionEmployeeName?: string;
+  insuranceCompanyName?: string;
   contractorCustomerNumber?: number;
   contractorType?: string;
   contractorName?: string;

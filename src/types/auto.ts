@@ -174,6 +174,49 @@ export interface AutoContractMaster {
   Category4?: string;
 }
 
+export interface AutoContractView {
+  contractNumber?: number;
+  contractDate?: string;
+  vehicleNumber?: string;
+  insuranceCompanyCode?: string;
+  policyNumber?: string;
+  insurance?: string;
+  insuranceStartDate?: string;
+  insuranceEndDate?: string;
+  insuredNumber?: string;
+  insuredName?: string;
+  collectionEmployeeCode?: string;
+  designEmployeeCode?: string;
+  contractStatus?: string;
+  previousInsuranceCompany?: string;
+  premium?: number;
+  firstPremium?: number;
+  finalPremium?: number;
+  paymentMethod?: string;
+  paymentInstallment?: number;
+  objectCategory?: string;
+  acquisitionCategory?: string;
+  insuranceType?: string;
+  productName?: string;
+  vehicleCategory?: string;
+  vehicleName?: string;
+  modelYear?: string;
+  cc?: string;
+  tonPassengerCount?: string;
+  transferCategory?: string;
+  contractorName?: string;
+  etcMatter?: string;
+  grade?: string;
+  vehicleValue?: number;
+  // JOIN 필드
+  collectionEmployeeName?: string;
+  collectionStoreCode?: string;
+  collectionStoreName?: string;
+  designEmployeeName?: string;
+  designStoreCode?: string;
+  designStoreName?: string;
+}
+
 export interface AutoEndorsement {
   contractNumber?: number;
   seq?: number;

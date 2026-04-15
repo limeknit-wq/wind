@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { SearchIcon } from './icons';
+import { orgStore, useOrgTree, type OrgTreeNode } from '../../store/orgStore';
 
 type OptionInput = string | { label: string; value: string };
 
@@ -13,32 +14,61 @@ function normalizeOptions(options: OptionInput[]): { label: string; value: strin
 interface OrgFilterProps {
   values?: [string, string, string, string];
   onChange?: (values: [string, string, string, string]) => void;
-  options?: [string[], string[], string[], string[]];
 }
 
-export function OrgFilter({ values, onChange, options }: OrgFilterProps) {
-  const defaults: [string, string, string, string] = values || ['', '', '', ''];
-  const defaultOptions = options || [['전체'], ['전체'], ['전체'], ['전체']];
+/** 트리에서 storeCode로 노드 찾기 */
+function findNode(nodes: OrgTreeNode[], code: string): OrgTreeNode | undefined {
+  for (const n of nodes) {
+    if (n.storeCode === code) return n;
+    const found = findNode(n.children, code);
+    if (found) return found;
+  }
+  return undefined;
+}
+
+export function OrgFilter({ values, onChange }: OrgFilterProps) {
+  const tree = useOrgTree();
+  const [internal, setInternal] = useState<[string, string, string, string]>(['', '', '', '']);
+  const controlled = values !== undefined;
+  const current = controlled ? values : internal;
+
+  useEffect(() => {
+    orgStore.fetch();
+  }, []);
+
+  // 각 레벨의 옵션 계산 (계단식)
+  const level0Nodes = tree; // 루트 노드들
+  const level1Nodes = current[0] ? (findNode(tree, current[0])?.children || []) : [];
+  const level2Nodes = current[1] ? (findNode(tree, current[1])?.children || []) : [];
+  const level3Nodes = current[2] ? (findNode(tree, current[2])?.children || []) : [];
+
+  const levels: OrgTreeNode[][] = [level0Nodes, level1Nodes, level2Nodes, level3Nodes];
 
   const handleChange = (index: number, value: string) => {
-    const next = [...defaults] as [string, string, string, string];
+    const next = [...current] as [string, string, string, string];
     next[index] = value;
+    // 하위 레벨 초기화
+    for (let i = index + 1; i < 4; i++) {
+      next[i] = '';
+    }
+    if (!controlled) setInternal(next);
     onChange?.(next);
   };
 
   return (
     <>
       <span className="filter-label">조직</span>
-      {defaultOptions.map((opts, i) => (
+      {levels.map((nodes, i) => (
         <select
           key={i}
           className="filter-select"
-          value={defaults[i]}
+          value={current[i]}
           onChange={(e) => handleChange(i, e.target.value)}
         >
-          {opts.map((opt) => (
-            <option key={opt} value={opt}>
-              {opt || '전체'}
+          <option value="">전체</option>
+          {nodes.map((node) => (
+            <option key={node.storeCode} value={node.storeCode}>
+              {node.storeName}
             </option>
           ))}
         </select>

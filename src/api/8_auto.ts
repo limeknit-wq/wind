@@ -1,10 +1,10 @@
 import apiClient from './client';
-import type { AutoContractMaster, AutoEndorsement, AutoBGGJ } from '../types';
+import type { AutoContractMaster, AutoContractView, AutoEndorsement, AutoBGGJ } from '../types';
 
 export const autoApi = {
   // ── Contract endpoints (/api/v1/auto/contracts) ──
 
-  /** 자동차 계약현황 목록 조회 */
+  /** 자동차 계약현황 목록 조회 (기존) */
   getContracts: (params?: {
     org?: string;
     contractDateFrom?: string;
@@ -14,6 +14,21 @@ export const autoApi = {
     contractor?: string;
     insured?: string;
   }) => apiClient.get<AutoContractMaster[]>('/v1/auto/contracts', { params }),
+
+  /** 자동차 계약 목록 조회 (JOIN 포함 - 사원명, 점포명) */
+  getContractViews: (params?: {
+    org?: string;
+    contractDateFrom?: string;
+    contractDateTo?: string;
+    insuranceCompanyCode?: string;
+    status?: string;
+    contractor?: string;
+    insured?: string;
+    vehicleNumber?: string;
+    vehicleCategory?: string;
+    insuranceType?: string;
+    contractNumber?: number;
+  }) => apiClient.get<AutoContractView[]>('/v1/auto/contracts/view', { params }),
 
   /** 자동차 계약 상세 조회 */
   getContract: (id: number) => apiClient.get<AutoContractMaster>(`/v1/auto/contracts/${id}`),

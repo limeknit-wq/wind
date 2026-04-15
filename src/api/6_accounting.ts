@@ -21,9 +21,14 @@ export const accountingApi = {
   getTransfers: (params?: {
     accyymm?: string;
     cdDept?: string;
+    headquartersCode?: string;
+    branchCode?: string;
+    subBranchCode?: string;
+    teamCode?: string;
     noEmp?: string;
     nmKorname?: string;
     ynSend?: string;
+    excludePayment?: string;
     page?: number;
     size?: number;
   }) => apiClient.get<PageResponse<Transfer>>('/v1/accounting/transfer', { params }),
@@ -104,4 +109,47 @@ export const accountingApi = {
     accyymm: string;
     cdDivision?: string;
   }) => apiClient.get<DivisionDeduct[]>('/v1/accounting/profit-loss/division-deduct', { params }),
+
+  // ── Cash Statement endpoints (/api/v1/accounting/cash) ──
+
+  /** 시재표 은행거래내역 조회 */
+  getCashStatements: (params?: {
+    accyymm?: string;
+    storeCode?: string;
+    transactionCategory?: string;
+  }) => apiClient.get('/v1/accounting/cash/statement', { params }),
+
+  /** 시재표 기타거래내역 조회 */
+  getCashStatementEtc: (params?: {
+    accyymm?: string;
+    storeCode?: string;
+  }) => apiClient.get('/v1/accounting/cash/statement-etc', { params }),
+
+  /** 시재표 당기순이익 (결산의견서) 조회 */
+  getCashStatementDGSOO: (params?: {
+    performanceMonth?: string;
+    storeCode?: string;
+  }) => apiClient.get('/v1/accounting/cash/dgsoo', { params }),
+
+  /** 현금출납부 일일 조회 */
+  getCashDaily: (params?: {
+    startDate?: string;
+    endDate?: string;
+    transactionType?: string;
+  }) => apiClient.get('/v1/accounting/cash/daily', { params }),
+
+  // ── Tax Invoice endpoints (/api/v1/accounting/tax-invoice) ──
+
+  /** 발행의뢰서 (확정신고 계산서) 조회 */
+  getDeclarationGSS: (params?: {
+    confirmedMonth?: string;
+    storeCode?: string;
+  }) => apiClient.get('/v1/accounting/tax-invoice/declaration', { params }),
+
+  /** 세금계산서 (대금청구서) 조회 */
+  getDeclarationTaxGSS: (params?: {
+    confirmedMonth?: string;
+    storeCode?: string;
+    category?: string;
+  }) => apiClient.get('/v1/accounting/tax-invoice/tax-declaration', { params }),
 };

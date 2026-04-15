@@ -1,59 +1,123 @@
-
 import { useState } from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
+import FormTable from '../../../components/shared/FormTable';
 import DataTable from '../../../components/shared/DataTable';
-import { OrgFilter } from '../../../components/shared/FilterField';
+import OrgTree from '../../../components/shared/OrgTree';
+import { OrgFilter, SelectFilter, TextFilter, RadioFilter } from '../../../components/shared/FilterField';
+import { FormInput, FormSelect, FormDate } from '../../../components/shared/FormField';
 import { hrApi } from '../../../api/2_hr';
+import { useOrgTree } from '../../../store/orgStore';
+import type { OrgTreeNode } from '../../../store/orgStore';
 
-const columns = [
-  { key: 'lifeInsuranceCompany', label: '보험사', width: 100 },
-  { key: 'associationUniqueNumber', label: '사용연코드', width: 100 },
+const SUB_TABS = ['사용인코드', '보험사위촉이력', '경력사항', '자격사항'] as const;
+
+const agentCodeColumns = [
+  { key: 'insuranceCompanyCode', label: '보험사', width: 100 },
+  { key: 'agentCode', label: '사용인코드', width: 100 },
   { key: 'commissionDate', label: '위촉일자', width: 100 },
   { key: 'dismissalDate', label: '해촉일자', width: 100 },
   { key: 'remarks', label: '비고', width: 150 },
 ];
 
 export default function EmployeeInfoAdmin() {
-  const [data, setData] = useState<any[]>([]);
-  const [totalCount, setTotalCount] = useState(0);
-  const [currentPage, setCurrentPage] = useState(0);
-  const [totalPages, setTotalPages] = useState(0);
+  const [activeSubTab, setActiveSubTab] = useState<string>(SUB_TABS[0]);
+  const [employmentType, setEmploymentType] = useState('재직');
+  const [searchType, setSearchType] = useState('사원명');
+  const [searchValue, setSearchValue] = useState('');
+  const [selectedOrg, setSelectedOrg] = useState<OrgTreeNode | null>(null);
+  const [selectedEmployee] = useState<any>(null);
+  const orgTree = useOrgTree();
 
-  const fetchData = (page = 0) => {
-    hrApi.getEmployees({ page, size: 20 }).then((res) => {
-      const result = res.data as any;
-      setData(result.content ?? result);
-      setTotalCount(result.totalElements ?? (result.content ?? result).length);
-      setTotalPages(Math.ceil((result.totalElements ?? (result.content ?? result).length) / 20));
-      setCurrentPage(page);
+  const handleSearch = () => {
+    hrApi.getEmployees({
+      storeCode: selectedOrg?.storeCode,
+      employmentType: employmentType === '전체' ? undefined : employmentType,
+      employeeName: searchType === '사원명' ? searchValue : undefined,
+      employeeCode: searchType === '사원코드' ? searchValue : undefined,
+      page: 0,
+      size: 20,
     });
   };
 
-  const handleSearch = () => {
-    fetchData(0);
+  const handleOrgSelect = (node: OrgTreeNode) => {
+    setSelectedOrg(node);
   };
 
-  const handlePageChange = (page: number) => {
-    fetchData(page);
-  };
+  const emp = selectedEmployee;
+
+  const basicInfoFields = [
+    [
+      { label: '사원코드', value: <FormInput value={emp?.employeeCode ?? ''} readOnly width={120} /> },
+      { label: '사원명', value: <FormInput value={emp?.employeeName ?? ''} readOnly width={120} /> },
+    ],
+    [
+      { label: '주민번호', value: <FormInput value={emp?.residentNo ?? ''} readOnly width={140} /> },
+      { label: '직급', value: <FormSelect value={emp?.rankCode ?? ''} options={['FC', 'OM', 'SM', 'FM', 'TM']} width={80} /> },
+    ],
+    [
+      { label: '입사일', value: <FormDate value={emp?.joinDate ?? ''} /> },
+      { label: '재적구분', value: <FormSelect value={emp?.employmentType ?? '재직'} options={['재직', '퇴직']} width={80} /> },
+    ],
+    [
+      { label: '소속', value: <FormInput value={emp?.storeName ?? ''} readOnly width={200} />, span: 3 },
+    ],
+    [
+      { label: '휴대폰', value: <FormInput value={emp?.mobile ?? ''} width={140} /> },
+      { label: '이메일', value: <FormInput value={emp?.email ?? ''} width={200} /> },
+    ],
+  ];
 
   return (
     <div className="page-content">
-      <FilterArea onSearch={handleSearch} showExcel>
+      <FilterArea onSearch={handleSearch}>
         <FilterRow>
           <OrgFilter />
+          <RadioFilter label="재적" value={employmentType} onChange={setEmploymentType} options={['전체', '재직', '퇴직']} />
+        </FilterRow>
+        <FilterRow>
+          <SelectFilter label="검색구분" value={searchType} onChange={setSearchType} options={['사원명', '사원코드']} width={80} />
+          <TextFilter label="" value={searchValue} onChange={setSearchValue} width={120} />
         </FilterRow>
       </FilterArea>
-      <DataTable
-        columns={columns}
-        data={data}
-        title="사원정보(관리자)"
-        totalCount={totalCount}
-        currentPage={currentPage}
-        totalPages={totalPages}
-        onPageChange={handlePageChange}
-      />
+
+      <div className="split-layout">
+        <div className="split-left">
+          <OrgTree
+            nodes={orgTree}
+            selectedCode={selectedOrg?.storeCode}
+            onSelect={handleOrgSelect}
+          />
+        </div>
+
+        <div className="split-right">
+          <FormTable title="사원 기본정보" fields={basicInfoFields} />
+
+          <div className="mt-2">
+            <div className="sub-tabs">
+              {SUB_TABS.map((tab) => (
+                <button
+                  key={tab}
+                  type="button"
+                  className={`sub-tab${activeSubTab === tab ? ' active' : ''}`}
+                  onClick={() => setActiveSubTab(tab)}
+                >
+                  {tab}
+                </button>
+              ))}
+            </div>
+            <div className="page-actions mt-1">
+              <button type="button" className="btn btn-primary">저장</button>
+              <button type="button" className="btn btn-excel">엑셀</button>
+            </div>
+            <DataTable
+              columns={agentCodeColumns}
+              data={[]}
+              totalCount={0}
+            />
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

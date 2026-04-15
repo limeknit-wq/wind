@@ -18,6 +18,12 @@ export interface Transfer {
   dtRegist?: string;
   noModify?: string;
   dtModify?: string;
+  // HU_PERSON JOIN fields
+  ynRetire?: string;
+  cdDept00?: string;
+  cdDept05?: string;
+  cdDept06?: string;
+  cdDept08?: string;
 }
 
 export interface TransferAccount {
@@ -331,4 +337,105 @@ export interface SeizureManagement {
   registerDate?: string;
   modifyEmployeeCode?: string;
   modifyDate?: string;
+  employeeName?: string;
+}
+
+export interface CashStatement {
+  serialNumber?: number;
+  colUnnamed?: string;
+  storeCode?: string;
+  code?: string;
+  colUnnamed2?: string;
+  transaction?: string;
+  amount?: number;
+  amount2?: number;
+  colUnnamed3?: number;
+  colUnnamed4?: string;
+  accountNumber?: string;
+  bank?: string;
+  transactionCategory?: string;
+  content?: string;
+  colUnnamed5?: string;
+  transactionName?: string;
+}
+
+export interface CashStatementEtc {
+  serialNumber?: number;
+  colUnnamed?: string;
+  storeCode?: string;
+  dateValue?: string;
+  colUnnamed2?: string;
+  transactionName?: string;
+  amount?: number;
+  colUnnamed3?: string;
+  number?: string;
+}
+
+export interface CashStatementDGSOO {
+  performanceMonth?: string;
+  storeCode?: string;
+  colUnnamed?: number;
+  colUnnamed2?: number;
+  colUnnamed3?: number;
+  business?: number;
+  businessRate?: number;
+  colUnnamed4?: number;
+  rate?: number;
+  salesManagement?: number;
+  salesManagementRate?: number;
+  profitLoss2?: number;
+  colUnnamed5?: number;
+}
+
+export interface DeclarationGSS {
+  serialNumber?: number;
+  colUnnamed?: string;
+  storeCode?: string;
+  writeDate?: string;
+  number?: string;
+  issueDateValue?: string;
+  dateValue?: string;
+  businessRegistrationNumber?: string;
+  supplierName?: string;
+  supplierRepresentative?: string;
+  buyerBusinessRegistrationNumber?: string;
+  buyerName?: string;
+  buyerRepresentative?: string;
+  totalAmount?: number;
+  supplyPrice?: number;
+  issueType?: string;
+  remarks?: string;
+  category?: string;
+  itemName?: string;
+  itemQuantity?: number;
+  itemSupplyPrice?: number;
+  itemRemarks?: string;
+}
+
+export interface DeclarationTaxGSS {
+  serialNumber?: number;
+  colUnnamed?: string;
+  storeCode?: string;
+  category?: string;
+  writeDate?: string;
+  number?: string;
+  issueDateValue?: string;
+  dateValue?: string;
+  businessRegistrationNumber?: string;
+  supplierName?: string;
+  supplierRepresentative?: string;
+  buyerBusinessRegistrationNumber?: string;
+  buyerName?: string;
+  buyerRepresentative?: string;
+  totalAmount?: number;
+  supplyPrice?: number;
+  taxAmount?: number;
+  issueType?: string;
+  remarks?: string;
+  category2?: string;
+  itemName?: string;
+  itemQuantity?: number;
+  itemSupplyPrice?: number;
+  itemTaxAmount?: number;
+  itemRemarks?: string;
 }

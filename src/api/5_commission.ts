@@ -2,6 +2,7 @@ import apiClient from './client';
 import type {
   CommissionSummaryEmployee,
   CommissionDetailEmployee,
+  CommissionPaymentBranchDetail,
   PayPaymentByItem,
   PayPaymentByPolicy,
   CommissionAccumulation,
@@ -70,6 +71,33 @@ export const commissionApi = {
     page?: number;
     size?: number;
   }) => apiClient.get<PageResponse<CommissionDetailEmployee>>('/v1/commission/payment/list', { params }),
+
+  // ── Transfer Fund Statement endpoints (/api/v1/commission/transfer-fund) ──
+
+  /** 배치명세 조회 (수수료지급_지사상세 + Employee 조인) */
+  getTransferFundBatch: (params: {
+    performanceMonth: string;
+    headquartersCode?: string;
+    branchCode?: string;
+    subBranchCode?: string;
+    teamCode?: string;
+    commissionGrade?: number;
+    excludePayment?: string;
+    displayType?: string;
+  }) => apiClient.get<CommissionPaymentBranchDetail[]>('/v1/commission/transfer-fund/batch', { params }),
+
+  /** 월별 정산 명세서 조회 (수수료집계_사원 + Employee 조인) */
+  getTransferFundMonthly: (params: {
+    performanceMonth: string;
+    headquartersCode?: string;
+    branchCode?: string;
+    subBranchCode?: string;
+    centerCode?: string;
+    teamCode?: string;
+    commissionGrade?: number;
+    excludePayment?: string;
+    displayType?: string;
+  }) => apiClient.get<CommissionSummaryEmployee[]>('/v1/commission/transfer-fund/monthly', { params }),
 
   // ── Reserve endpoints (/api/v1/commission/reserve) ──
 

@@ -1,6 +1,9 @@
 import apiClient from './client';
 import type {
   DailyReport,
+  DailyReportByPerson,
+  DailyReportByOrg,
+  DailyReportDetail,
   InsuranceStatus,
   DeptRanking,
   InsuranceRanking,
@@ -11,7 +14,7 @@ import type {
 export const statsApi = {
   // ── 영업일보 (Daily Report) ──
 
-  /** 영업일보 (본사/사업단) */
+  /** 영업일보 (본사/사업단) - legacy */
   getDailyReport: (params?: {
     org?: string;
     contractDateFrom?: string;
@@ -20,6 +23,38 @@ export const statsApi = {
     insuranceCompanyCode?: string;
     orgLevel?: string;
   }) => apiClient.get<DailyReport[]>('/v1/stats/daily-report', { params }),
+
+  /** 마감현황 - 영업일보(인별) */
+  getDailyReportByPerson: (params?: {
+    employeeNo?: string;
+    org?: string;
+    contractDateFrom?: string;
+    contractDateTo?: string;
+    category?: string;
+    closingYn?: string;
+    prevOrgOnly?: string;
+  }) => apiClient.get<DailyReportByPerson[]>('/v1/stats/daily-report/by-person', { params }),
+
+  /** 마감현황 - 영업일보(조직) */
+  getDailyReportByOrg: (params?: {
+    employeeNo?: string;
+    org?: string;
+    contractDateFrom?: string;
+    contractDateTo?: string;
+    category?: string;
+    closingYn?: string;
+    prevOrgOnly?: string;
+  }) => apiClient.get<DailyReportByOrg[]>('/v1/stats/daily-report/by-org', { params }),
+
+  /** 마감현황 - 영업일보 상세(하단 테이블) */
+  getDailyReportDetail: (params?: {
+    employeeNo?: string;
+    org?: string;
+    contractDateFrom?: string;
+    contractDateTo?: string;
+    category?: string;
+    closingYn?: string;
+  }) => apiClient.get<DailyReportDetail[]>('/v1/stats/daily-report/detail', { params }),
 
   // ── 보험사별 현황 (Insurance Status) ──
 

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
@@ -27,7 +27,7 @@ const columns = [
   { key: 'collectionEmployeeName', label: '수금사원명', width: 90 },
   { key: 'recruitEmployeeCode', label: '모집사원코드', width: 100 },
   { key: 'recruitEmployeeName', label: '모집사원명', width: 90 },
-  { key: 'insuranceCompanyCode', label: '보험사명', width: 100 },
+  { key: 'insuranceCompanyName', label: '보험사명', width: 100 },
   { key: 'contractType', label: '생손보구분', width: 80 },
   { key: 'policyNumber', label: '증권번호', width: 120 },
   { key: 'contractorName', label: '계약자', width: 80 },
@@ -44,50 +44,46 @@ const columns = [
   { key: 'receiptStatus', label: '수납상태', width: 80 },
 ];
 
-const footerData: Record<string, any> = {
-  no: '합계',
-  collectionEmployeeCode: '',
-  collectionEmployeeName: '',
-  recruitEmployeeCode: '',
-  recruitEmployeeName: '',
-  insuranceCompanyCode: '',
-  contractType: '',
-  policyNumber: '',
-  contractorName: '',
-  contractorResidentNumber: '',
-  insuredName: '',
-  monthlyPremium: '0',
-  actualPremium: '0',
-  convertedP1stYear: '0',
-  convertedP2ndYear: '0',
-  convertedP3rdYear: '0',
-  totalConvertedPremium: '0',
-  contractStatus: '',
-  contractDetailStatus: '',
-  receiptStatus: '',
-};
+const SUM_FIELDS = [
+  'monthlyPremium',
+  'actualPremium',
+  'convertedP1stYear',
+  'convertedP2ndYear',
+  'convertedP3rdYear',
+  'totalConvertedPremium',
+];
 
 export default function ContractStatusHQ() {
   const [activeSubTab, setActiveSubTab] = useState<string>(SUB_TABS[0]);
+
+  // Row 1: 조직, 관리구분, 모집사원, 수금사원
+  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
   const [managementType, setManagementType] = useState('recruit');
+  const [recruitEmployee, setRecruitEmployee] = useState('');
+  const [collectionEmployee, setCollectionEmployee] = useState('');
+
+  // Row 2: 보험사, 보험사 select, 계약일자
   const [insuranceType, setInsuranceType] = useState('all');
   const [insuranceCompany, setInsuranceCompany] = useState('');
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
+
+  // Row 3: 계약구분, 계약상태, 수금상태, 마관구분, 수금사원 재적구분
   const [contractType, setContractType] = useState('all');
   const [contractStatus, setContractStatus] = useState('');
   const [collectionStatus, setCollectionStatus] = useState('');
   const [maGwanType, setMaGwanType] = useState('');
   const [employeeStatus, setEmployeeStatus] = useState('');
-  const [insuredName, setInsuredName] = useState('');
+
+  // Row 4: 증권번호, 계약자, 피보험자
   const [policyNumber, setPolicyNumber] = useState('');
   const [contractorName, setContractorName] = useState('');
-  const [recruitEmployee, setRecruitEmployee] = useState('');
-  const [collectionEmployee, setCollectionEmployee] = useState('');
+  const [insuredName, setInsuredName] = useState('');
+
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
 
-  const fetchData = () => {
+  const fetchData = (page = 0) => {
     contractApi.getContracts({
       insuranceTypeCode: insuranceType === 'all' ? undefined : insuranceType,
       insuranceCompanyCode: insuranceCompany || undefined,
@@ -100,6 +96,7 @@ export default function ContractStatusHQ() {
       insuredName: insuredName || undefined,
       recruitEmployeeCode: recruitEmployee || undefined,
       collectionEmployeeCode: collectionEmployee || undefined,
+      page,
     }).then((res) => {
       setData((res.data?.content ?? []).map((item: any, idx: number) => ({ ...item, no: idx + 1 })));
       setTotalCount(res.data?.totalElements ?? 0);
@@ -111,14 +108,28 @@ export default function ContractStatusHQ() {
   }, []);
 
   const handleSearch = () => {
-    fetchData();
+    fetchData(0);
   };
+
+  const computedFooter = useMemo(() => {
+    const footer: Record<string, any> = { no: '합계' };
+    columns.forEach((col) => {
+      if (SUM_FIELDS.includes(col.key)) {
+        footer[col.key] = data
+          .reduce((sum, row) => sum + (Number(row[col.key]) || 0), 0)
+          .toLocaleString();
+      } else {
+        footer[col.key] = '';
+      }
+    });
+    return footer;
+  }, [data]);
 
   return (
     <div className="page-content">
       <FilterArea onSearch={handleSearch} showExcel showCsv>
         <FilterRow>
-          <OrgFilter />
+          <OrgFilter values={orgValues} onChange={setOrgValues} />
           <RadioFilter
             label="관리구분"
             name="managementType"
@@ -224,13 +235,13 @@ export default function ContractStatusHQ() {
         </FilterRow>
       </FilterArea>
 
-      <div className="warning-text">
+      <div className="info-text">
         ※ '가상계좌/방문수금'은 수납상태에서 확인 가능합니다.
       </div>
-      <div className="warning-text">
+      <div className="info-text">
         ※ 계약상태 : 유지, 실효, 해지, 만기 등 보험사에서 제공하는 상태입니다.
       </div>
-      <div className="warning-text">
+      <div className="info-text">
         ※ '환납화보험료'란, 보험료 납입방법 (월납, 2개월납...) 보험료를 월단위로 환산한 보험료를 의미합니다.
       </div>
 
@@ -252,7 +263,7 @@ export default function ContractStatusHQ() {
       <DataTable
         columns={columns}
         data={data}
-        footerData={footerData}
+        footerData={computedFooter}
         totalCount={totalCount}
         title="계약현황(본사)"
       />

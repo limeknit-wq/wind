@@ -100,6 +100,35 @@ export interface PayPaymentByPolicy {
   remarks?: string;
 }
 
+export interface CommissionPaymentBranchDetail {
+  performanceMonth?: string;
+  employeeCode?: string;
+  commissionAlt?: number;
+  previousMonthUnrecoveredBalance?: number;
+  achievementCommission2?: number;
+  commission3?: number;
+  taxDeduction?: number;
+  taxDeduction2?: number;
+  taxDeduction3?: number;
+  taxDeduction4?: number;
+  etc?: number;
+  etc2?: number;
+  commission?: number;
+  incomeTax?: number;
+  residentTax?: number;
+  paymentAmount?: number;
+  etc3?: number;
+  etc4?: number;
+  accounting?: number;
+  accumulation?: number;
+  commission2?: number;
+  paymentAmount2?: number;
+  actualPayment?: number;
+  branchCodeClosing?: string;
+  closing?: string;
+  remarks?: string;
+}
+
 export interface CommissionAccumulation {
   accumulationDate?: string;
   employeeCode?: string;

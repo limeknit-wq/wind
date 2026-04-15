@@ -23,6 +23,9 @@ export const complianceApi = {
     status?: string;
     complaintCategory?: string;
     employeeCode?: string;
+    startDate?: string;
+    endDate?: string;
+    keyword?: string;
     page?: number;
     size?: number;
   }) => apiClient.get<Complaint[]>('/v1/compliance/complaints', { params }),
@@ -46,8 +49,10 @@ export const complianceApi = {
     employeeCode?: string;
     insuranceCompanyCode?: string;
     complaintCategory?: string;
+    processingCategory?: string;
     startDate?: string;
     endDate?: string;
+    keyword?: string;
     page?: number;
     size?: number;
   }) => apiClient.get<InsuranceCompanyComplaint[]>('/v1/compliance/complaints/insurance-company', { params }),
@@ -62,8 +67,11 @@ export const complianceApi = {
   getImperfectSales: (params?: {
     employeeCode?: string;
     insuranceCompanyCode?: string;
+    imperfectType?: string;
+    imperfectStatus?: string;
     startDate?: string;
     endDate?: string;
+    keyword?: string;
     page?: number;
     size?: number;
   }) => apiClient.get<ImperfectSales[]>('/v1/compliance/complaints/imperfect-sales', { params }),
@@ -82,6 +90,9 @@ export const complianceApi = {
   getCourses: (params?: {
     educationType?: string;
     educationCourseName?: string;
+    startDate?: string;
+    endDate?: string;
+    keyword?: string;
     page?: number;
     size?: number;
   }) => apiClient.get<EducationCourse[]>('/v1/compliance/education/courses', { params }),
@@ -95,6 +106,7 @@ export const complianceApi = {
     educationCourseSerialNumber?: number;
     employeeCode?: string;
     trainingCompletedYn?: string;
+    keyword?: string;
     page?: number;
     size?: number;
   }) => apiClient.get<EducationCompletion[]>('/v1/compliance/education/completion', { params }),

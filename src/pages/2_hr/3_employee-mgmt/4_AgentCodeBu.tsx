@@ -1,18 +1,22 @@
-
 import { useState } from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
-import { OrgFilter } from '../../../components/shared/FilterField';
+import { OrgFilter, SelectFilter, TextFilter, RadioFilter } from '../../../components/shared/FilterField';
 import { hrApi } from '../../../api/2_hr';
 
 const columns = [
-  { key: 'insuranceCompanyCode', label: '보험사', width: 100 },
-  { key: 'settlementStoreCode', label: '사업단', width: 100 },
-  { key: 'agentCode', label: '사용인코드', width: 100 },
-  { key: 'employeeCode', label: '사원명', width: 80 },
-  { key: 'commissionDate', label: '위촉일자', width: 100 },
-  { key: 'dismissalDate', label: '해촉일자', width: 100 },
+  { key: 'employeeCode', label: '사원코드', width: 80 },
+  { key: 'employeeName', label: '사원명', width: 70 },
+  { key: 'rankCode', label: '직급', width: 60 },
+  { key: 'storeName', label: '소속', width: 120 },
+  { key: 'insuranceCompanyCode', label: '보험사', width: 80 },
+  { key: 'agentCode', label: '사용인코드', width: 90 },
+  { key: 'settlementStoreCode', label: '정산사업단', width: 90 },
+  { key: 'commissionDate', label: '위촉일자', width: 90 },
+  { key: 'dismissalDate', label: '해촉일자', width: 90 },
+  { key: 'status', label: '상태', width: 60 },
+  { key: 'remarks', label: '비고', width: 150 },
 ];
 
 export default function AgentCodeBu() {
@@ -20,13 +24,22 @@ export default function AgentCodeBu() {
   const [totalCount, setTotalCount] = useState(0);
   const [currentPage, setCurrentPage] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
+  const [insuranceCompany, setInsuranceCompany] = useState('');
+  const [employmentType, setEmploymentType] = useState('재직');
+  const [searchType, setSearchType] = useState('사원명');
+  const [searchValue, setSearchValue] = useState('');
 
   const fetchData = (page = 0) => {
-    hrApi.getAgentCodes({ page, size: 20 }).then((res) => {
+    hrApi.getAgentCodes({
+      insuranceCompanyCode: insuranceCompany || undefined,
+      page,
+      size: 20,
+    }).then((res) => {
       const result = res.data as any;
-      setData(result.content ?? result);
-      setTotalCount(result.totalElements ?? (result.content ?? result).length);
-      setTotalPages(Math.ceil((result.totalElements ?? (result.content ?? result).length) / 20));
+      const items = result.content ?? result;
+      setData(items);
+      setTotalCount(result.totalElements ?? items.length);
+      setTotalPages(Math.ceil((result.totalElements ?? items.length) / 20));
       setCurrentPage(page);
     });
   };
@@ -44,6 +57,12 @@ export default function AgentCodeBu() {
       <FilterArea onSearch={handleSearch} showExcel>
         <FilterRow>
           <OrgFilter />
+          <SelectFilter label="보험사" value={insuranceCompany} onChange={setInsuranceCompany} options={['- 전체 -']} width={120} />
+        </FilterRow>
+        <FilterRow>
+          <RadioFilter label="재적" value={employmentType} onChange={setEmploymentType} options={['전체', '재직', '퇴직']} />
+          <SelectFilter label="검색구분" value={searchType} onChange={setSearchType} options={['사원명', '사원코드', '사용인코드']} width={90} />
+          <TextFilter label="" value={searchValue} onChange={setSearchValue} width={120} />
         </FilterRow>
       </FilterArea>
       <DataTable

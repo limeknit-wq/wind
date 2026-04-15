@@ -1,21 +1,21 @@
-
 import { useState } from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
-import { OrgFilter } from '../../../components/shared/FilterField';
+import { OrgFilter, SelectFilter, RadioFilter, DateFilter } from '../../../components/shared/FilterField';
 import { hrApi } from '../../../api/2_hr';
 
 const columns = [
-  { key: 'businessUnitCode', label: '사업단', width: 100 },
-  { key: 'headquartersCode', label: '본부', width: 100 },
-  { key: 'subBranchCode', label: '지점', width: 100 },
-  { key: 'teamCode', label: '센터(팀)', width: 100 },
-  { key: 'employeeCode', label: '사원코드', width: 100 },
-  { key: 'employeeName', label: '사원명', width: 80 },
-  { key: 'rankCode', label: '직급', width: 80 },
-  { key: 'joinDate', label: '입사일', width: 100 },
-  { key: 'employmentType', label: '재적구분', width: 80 },
+  { key: 'businessUnitCode', label: '사업단', width: 80 },
+  { key: 'headquartersCode', label: '본부', width: 80 },
+  { key: 'subBranchCode', label: '지점', width: 80 },
+  { key: 'teamCode', label: '센터(팀)', width: 80 },
+  { key: 'employeeCode', label: '사원코드', width: 80 },
+  { key: 'employeeName', label: '사원명', width: 70 },
+  { key: 'rankCode', label: '직급', width: 60 },
+  { key: 'joinDate', label: '입사일', width: 90 },
+  { key: 'employmentType', label: '재적구분', width: 70 },
+  { key: 'resignDate', label: '퇴사일', width: 90 },
 ];
 
 export default function EmployeeStatus() {
@@ -23,13 +23,21 @@ export default function EmployeeStatus() {
   const [totalCount, setTotalCount] = useState(0);
   const [currentPage, setCurrentPage] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
+  const [employmentType, setEmploymentType] = useState('재직');
+  const [baseDate, setBaseDate] = useState('');
+  const [channel, setChannel] = useState('');
 
   const fetchData = (page = 0) => {
-    hrApi.getEmployeeStatus({ page, size: 20 }).then((res) => {
+    hrApi.getEmployeeStatus({
+      employmentType: employmentType === '전체' ? undefined : employmentType,
+      page,
+      size: 20,
+    }).then((res) => {
       const result = res.data as any;
-      setData(result.content ?? result);
-      setTotalCount(result.totalElements ?? (result.content ?? result).length);
-      setTotalPages(Math.ceil((result.totalElements ?? (result.content ?? result).length) / 20));
+      const items = result.content ?? result;
+      setData(items);
+      setTotalCount(result.totalElements ?? items.length);
+      setTotalPages(Math.ceil((result.totalElements ?? items.length) / 20));
       setCurrentPage(page);
     });
   };
@@ -47,6 +55,11 @@ export default function EmployeeStatus() {
       <FilterArea onSearch={handleSearch} showExcel>
         <FilterRow>
           <OrgFilter />
+          <RadioFilter label="재적" value={employmentType} onChange={setEmploymentType} options={['전체', '재직', '퇴직']} />
+        </FilterRow>
+        <FilterRow>
+          <DateFilter label="기준일자" value={baseDate} onChange={setBaseDate} />
+          <SelectFilter label="채널" value={channel} onChange={setChannel} options={['- 전체 -']} width={80} />
         </FilterRow>
       </FilterArea>
       <DataTable
