@@ -14,6 +14,10 @@ import com.appdoggaebi.megaliferootback.contract.repository.ContractMasterGaRepo
 import com.appdoggaebi.megaliferootback.contract.repository.ContractMasterRepository;
 import com.appdoggaebi.megaliferootback.contract.repository.spec.ContractMasterGaSpecification;
 import com.appdoggaebi.megaliferootback.contract.repository.spec.ContractMasterSpecification;
+import com.appdoggaebi.megaliferootback.hr.repository.EmployeeRepository;
+import com.appdoggaebi.megaliferootback.common.repository.CommonCodeRepository;
+import com.appdoggaebi.megaliferootback.hr.domain.entity.Employee;
+import com.appdoggaebi.megaliferootback.common.domain.entity.CommonCode;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -22,7 +26,7 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -34,6 +38,8 @@ public class ContractClosingService {
     private final ContractMasterRepository contractMasterRepository;
     private final ContractMasterGaRepository contractMasterGaRepository;
     private final ContractDOTUploadStatus2Repository contractDOTUploadStatus2Repository;
+    private final EmployeeRepository employeeRepository;
+    private final CommonCodeRepository commonCodeRepository;
 
     /**
      * 신계약마감 조회 - 계약마스터 기준
@@ -47,6 +53,9 @@ public class ContractClosingService {
             String recruitEmployeeCode,
             String contractType,
             String insuranceTypeCode,
+            String policyNumber,
+            String contractorName,
+            String insuredName,
             Pageable pageable) {
 
         Specification<ContractMaster> spec = Specification
@@ -55,7 +64,10 @@ public class ContractClosingService {
                 .and(ContractMasterSpecification.contractStatusEquals(contractStatus))
                 .and(ContractMasterSpecification.recruitEmployeeCodeEquals(recruitEmployeeCode))
                 .and(ContractMasterSpecification.contractTypeEquals(contractType))
-                .and(ContractMasterSpecification.insuranceTypeCodeEquals(insuranceTypeCode));
+                .and(ContractMasterSpecification.insuranceTypeCodeEquals(insuranceTypeCode))
+                .and(ContractMasterSpecification.policyNumberEquals(policyNumber))
+                .and(ContractMasterSpecification.contractorNameContains(contractorName))
+                .and(ContractMasterSpecification.insuredNameContains(insuredName));
 
         return contractMasterRepository.findAll(spec, pageable);
     }
@@ -71,6 +83,9 @@ public class ContractClosingService {
             String recruitEmployeeCode,
             String contractType,
             String insuranceTypeCode,
+            String policyNumber,
+            String contractorName,
+            String insuredName,
             Pageable pageable) {
 
         Specification<ContractMasterGa> spec = Specification
@@ -79,7 +94,10 @@ public class ContractClosingService {
                 .and(ContractMasterGaSpecification.contractStatusEquals(contractStatus))
                 .and(ContractMasterGaSpecification.recruitEmployeeCodeEquals(recruitEmployeeCode))
                 .and(ContractMasterGaSpecification.contractTypeEquals(contractType))
-                .and(ContractMasterGaSpecification.insuranceTypeCodeEquals(insuranceTypeCode));
+                .and(ContractMasterGaSpecification.insuranceTypeCodeEquals(insuranceTypeCode))
+                .and(ContractMasterGaSpecification.policyNumberEquals(policyNumber))
+                .and(ContractMasterGaSpecification.contractorContains(contractorName))
+                .and(ContractMasterGaSpecification.insuredContains(insuredName));
 
         return contractMasterGaRepository.findAll(spec, pageable);
     }
@@ -104,6 +122,9 @@ public class ContractClosingService {
             String recruitEmployeeCode,
             String contractType,
             String insuranceTypeCode,
+            String policyNumber,
+            String contractorName,
+            String insuredName,
             Pageable pageable) {
 
         ResponseContractMasterPage response = new ResponseContractMasterPage();
@@ -112,11 +133,14 @@ public class ContractClosingService {
                     insuranceCompanyCode, contractDateFrom, contractDateTo,
                     contractStatus, recruitEmployeeCode,
                     contractType, insuranceTypeCode,
+                    policyNumber, contractorName, insuredName,
                     pageable);
 
             List<DtoContractMaster> dtoList = page.getContent().stream()
                     .map(DtoContractMaster::new)
                     .collect(Collectors.toList());
+
+            enrichDtoList(dtoList);
 
             response.setResult(true);
             response.setMessage("조회 성공");
@@ -144,6 +168,9 @@ public class ContractClosingService {
             String recruitEmployeeCode,
             String contractType,
             String insuranceTypeCode,
+            String policyNumber,
+            String contractorName,
+            String insuredName,
             Pageable pageable) {
 
         ResponseContractMasterGaPage response = new ResponseContractMasterGaPage();
@@ -152,6 +179,7 @@ public class ContractClosingService {
                     partnerCompany, contractDateFrom, contractDateTo,
                     contractStatus, recruitEmployeeCode,
                     contractType, insuranceTypeCode,
+                    policyNumber, contractorName, insuredName,
                     pageable);
 
             List<DtoContractMasterGa> dtoList = page.getContent().stream()
@@ -197,5 +225,53 @@ public class ContractClosingService {
             response.setMessage("조회 실패: " + e.getMessage());
         }
         return response;
+    }
+
+    /**
+     * DtoContractMaster 리스트에 사원명, 보험사명을 일괄 설정 (JOIN-like enrichment)
+     */
+    private void enrichDtoList(List<DtoContractMaster> dtoList) {
+        if (dtoList == null || dtoList.isEmpty()) return;
+
+        // 사원코드 수집
+        Set<String> employeeCodes = new HashSet<>();
+        for (DtoContractMaster dto : dtoList) {
+            if (dto.getRecruitEmployeeCode() != null) employeeCodes.add(dto.getRecruitEmployeeCode());
+            if (dto.getCollectionEmployeeCode() != null) employeeCodes.add(dto.getCollectionEmployeeCode());
+        }
+
+        // 사원명 일괄 조회
+        Map<String, String> employeeNameMap = new HashMap<>();
+        if (!employeeCodes.isEmpty()) {
+            List<Employee> employees = employeeRepository.findByEmployeeCodeIn(employeeCodes);
+            for (Employee e : employees) {
+                employeeNameMap.put(e.getEmployeeCode(), e.getEmployeeName());
+            }
+        }
+
+        // 보험사명 조회 (대표코드 'I0001')
+        Map<String, String> insuranceNameMap = new HashMap<>();
+        List<CommonCode> insuranceCodes = commonCodeRepository.findByRepresentativeCode("I0001");
+        for (CommonCode cc : insuranceCodes) {
+            insuranceNameMap.put(cc.getDetailCode(), cc.getDetailName());
+        }
+
+        // DTO enrichment
+        for (DtoContractMaster dto : dtoList) {
+            dto.setRecruitEmployeeName(employeeNameMap.getOrDefault(dto.getRecruitEmployeeCode(), ""));
+            dto.setCollectionEmployeeName(employeeNameMap.getOrDefault(dto.getCollectionEmployeeCode(), ""));
+
+            String iccCode = dto.getInsuranceCompanyCode();
+            String companyName = insuranceNameMap.get(iccCode);
+            if (companyName == null && iccCode != null) {
+                for (Map.Entry<String, String> entry : insuranceNameMap.entrySet()) {
+                    if (iccCode.contains(entry.getKey()) || entry.getKey().contains(iccCode)) {
+                        companyName = entry.getValue();
+                        break;
+                    }
+                }
+            }
+            dto.setInsuranceCompanyName(companyName != null ? companyName : iccCode);
+        }
     }
 }

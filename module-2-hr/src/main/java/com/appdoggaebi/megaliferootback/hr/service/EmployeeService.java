@@ -1,10 +1,13 @@
 package com.appdoggaebi.megaliferootback.hr.service;
 
 import com.appdoggaebi.megaliferootback.hr.domain.dto.DtoEmployee;
+import com.appdoggaebi.megaliferootback.hr.domain.dto.DtoStoreMaster;
 import com.appdoggaebi.megaliferootback.hr.domain.entity.Employee;
+import com.appdoggaebi.megaliferootback.hr.domain.entity.StoreMaster;
 import com.appdoggaebi.megaliferootback.hr.domain.response.ResponseEmployee;
 import com.appdoggaebi.megaliferootback.hr.domain.response.ResponseEmployeePage;
 import com.appdoggaebi.megaliferootback.hr.repository.EmployeeRepository;
+import com.appdoggaebi.megaliferootback.hr.repository.StoreMasterRepository;
 import jakarta.persistence.criteria.Predicate;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -14,9 +17,9 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 @Slf4j
@@ -25,6 +28,7 @@ import java.util.Optional;
 public class EmployeeService {
 
     private final EmployeeRepository employeeRepository;
+    private final StoreMasterRepository storeMasterRepository;
 
     /**
      * 사원 목록 조회 (필터 조건 적용)
@@ -148,7 +152,7 @@ public class EmployeeService {
             Specification<Employee> spec = buildEmployeeSpec(storeCode, employeeName, employeeCode,
                     employmentType, joinType, headquartersCode, businessUnitCode, branchCode, channel);
             Page<Employee> page = employeeRepository.findAll(spec, pageable);
-            List<DtoEmployee> dtos = page.getContent().stream().map(DtoEmployee::new).toList();
+            List<DtoEmployee> dtos = enrichWithStoreNames(page.getContent());
             response.setResult(true);
             response.setMessage("조회 성공");
             response.setContent(dtos);
@@ -172,9 +176,14 @@ public class EmployeeService {
         try {
             Employee entity = findByEmployeeCode(employeeCode).orElse(null);
             if (entity != null) {
+                DtoEmployee dto = new DtoEmployee(entity);
+                if (entity.getStoreCode() != null) {
+                    storeMasterRepository.findById(entity.getStoreCode())
+                            .ifPresent(s -> dto.setStoreName(s.getStoreName()));
+                }
                 response.setResult(true);
                 response.setMessage("조회 성공");
-                response.setContent(new DtoEmployee(entity));
+                response.setContent(dto);
             } else {
                 response.setResult(false);
                 response.setMessage("사원을 찾을 수 없습니다.");
@@ -199,7 +208,7 @@ public class EmployeeService {
             Specification<Employee> spec = buildEmployeeStatusSpec(storeCode, headquartersCode, businessUnitCode,
                     branchCode, employmentType, resignedYn);
             Page<Employee> page = employeeRepository.findAll(spec, pageable);
-            List<DtoEmployee> dtos = page.getContent().stream().map(DtoEmployee::new).toList();
+            List<DtoEmployee> dtos = enrichWithStoreNames(page.getContent());
             response.setResult(true);
             response.setMessage("조회 성공");
             response.setContent(dtos);
@@ -213,5 +222,27 @@ public class EmployeeService {
             response.setMessage(e.getMessage());
         }
         return response;
+    }
+
+    /**
+     * Employee 목록에 storeName을 배치 조인으로 채움
+     */
+    private List<DtoEmployee> enrichWithStoreNames(List<Employee> employees) {
+        Set<String> storeCodes = employees.stream()
+                .map(Employee::getStoreCode)
+                .filter(c -> c != null && !c.isBlank())
+                .collect(Collectors.toSet());
+
+        Map<String, String> storeNameMap = storeCodes.isEmpty() ? Map.of() :
+                storeMasterRepository.findAllById(storeCodes).stream()
+                        .collect(Collectors.toMap(StoreMaster::getStoreCode, StoreMaster::getStoreName, (a, b) -> a));
+
+        return employees.stream().map(emp -> {
+            DtoEmployee dto = new DtoEmployee(emp);
+            if (emp.getStoreCode() != null) {
+                dto.setStoreName(storeNameMap.getOrDefault(emp.getStoreCode(), ""));
+            }
+            return dto;
+        }).toList();
     }
 }

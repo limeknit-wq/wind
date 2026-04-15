@@ -1,15 +1,20 @@
 package com.appdoggaebi.megaliferootback.auto.service;
 
 import com.appdoggaebi.megaliferootback.auto.domain.dto.DtoAutoContractMaster;
+import com.appdoggaebi.megaliferootback.auto.domain.dto.DtoAutoContractView;
 import com.appdoggaebi.megaliferootback.auto.domain.dto.DtoAutoEndorsement;
 import com.appdoggaebi.megaliferootback.auto.domain.entity.AutoContractMaster;
 import com.appdoggaebi.megaliferootback.auto.domain.entity.AutoEndorsement;
 import com.appdoggaebi.megaliferootback.auto.domain.response.ResponseAutoContractMaster;
 import com.appdoggaebi.megaliferootback.auto.domain.response.ResponseAutoContractMasterPage;
+import com.appdoggaebi.megaliferootback.auto.domain.response.ResponseAutoContractViewPage;
 import com.appdoggaebi.megaliferootback.auto.domain.response.ResponseAutoEndorsement;
 import com.appdoggaebi.megaliferootback.auto.domain.response.ResponseAutoEndorsementPage;
 import com.appdoggaebi.megaliferootback.auto.repository.AutoContractMasterRepository;
 import com.appdoggaebi.megaliferootback.auto.repository.AutoEndorsementRepository;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
+import jakarta.persistence.Query;
 import jakarta.persistence.criteria.Predicate;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -30,6 +35,9 @@ public class AutoContractService {
 
     private final AutoContractMasterRepository autoContractMasterRepository;
     private final AutoEndorsementRepository autoEndorsementRepository;
+
+    @PersistenceContext
+    private EntityManager entityManager;
 
     /**
      * 자동차 계약 목록 조회 (필터 조건 적용)
@@ -263,6 +271,135 @@ public class AutoContractService {
             response.setResult(false);
             response.setMessage("등록 실패: " + e.getMessage());
             response.setContent(null);
+        }
+        return response;
+    }
+
+    // ══════════════════════════════════════════════════════════
+    // JOIN 기반 조회 (사원마스터$$ + 점포마스터)
+    // ══════════════════════════════════════════════════════════
+
+    private static final String VIEW_SELECT =
+            "SELECT a.[계약번호], a.[계약일자], a.[차량번호], a.[보험사코드], a.[증권번호], " +
+            "a.[보험종목], a.[보험시작일자], a.[보험종료일자], a.[피보험자번호], a.[피보험자명], " +
+            "a.[수금사원코드], a.[설계사원코드], a.[계약상태], a.[이전계약사], " +
+            "a.[보험료], a.[초회보험료], a.[최종보험료], a.[납입방법], a.[납입회차], " +
+            "a.[물건구분], a.[인수구분], a.[보종], a.[상품명], a.[차량구분], " +
+            "a.[차량명], a.[연식], a.[CC], a.[톤탑승자수], a.[이관구분], " +
+            "a.[계약자명], a.[기타사항], a.[등급], a.[차량가액], " +
+            "e1.[사원명] AS 수금사원명, e1.[점포코드] AS 수금점포코드, s1.[점포명] AS 수금점포명, " +
+            "e2.[사원명] AS 설계사원명, e2.[점포코드] AS 설계점포코드, s2.[점포명] AS 설계점포명 ";
+
+    private static final String VIEW_FROM =
+            "FROM [자동차_계약마스터] a " +
+            "LEFT JOIN [사원마스터$$] e1 ON a.[수금사원코드] = e1.[사원코드] " +
+            "LEFT JOIN [점포마스터] s1 ON e1.[점포코드] = s1.[점포코드] " +
+            "LEFT JOIN [사원마스터$$] e2 ON a.[설계사원코드] = e2.[사원코드] " +
+            "LEFT JOIN [점포마스터] s2 ON e2.[점포코드] = s2.[점포코드] ";
+
+    /**
+     * 자동차 계약 목록 조회 (JOIN 포함 - 사원명, 점포명)
+     */
+    @SuppressWarnings("unchecked")
+    public ResponseAutoContractViewPage findContractViewsResponse(
+            String organizationCode,
+            String contractDateFrom, String contractDateTo,
+            String insuranceCompanyCode, String contractStatus,
+            String contractorName, String insuredName,
+            String vehicleNumber, String vehicleCategory,
+            String insuranceType, Long contractNumber) {
+
+        ResponseAutoContractViewPage response = new ResponseAutoContractViewPage();
+        try {
+            StringBuilder sql = new StringBuilder();
+            sql.append(VIEW_SELECT);
+            sql.append(VIEW_FROM);
+            sql.append("WHERE 1=1 ");
+
+            List<Object> params = new ArrayList<>();
+            int paramIdx = 1;
+
+            if (contractNumber != null) {
+                sql.append("AND a.[계약번호] = ?").append(paramIdx).append(" ");
+                params.add(contractNumber);
+                paramIdx++;
+            }
+            if (organizationCode != null && !organizationCode.isEmpty()) {
+                sql.append("AND (e1.[점포코드] = ?").append(paramIdx).append(" OR e2.[점포코드] = ?").append(paramIdx).append(") ");
+                params.add(organizationCode);
+                paramIdx++;
+            }
+            if (contractDateFrom != null && !contractDateFrom.isEmpty()
+                    && contractDateTo != null && !contractDateTo.isEmpty()) {
+                sql.append("AND a.[계약일자] BETWEEN ?").append(paramIdx).append(" AND ?").append(paramIdx + 1).append(" ");
+                params.add(contractDateFrom);
+                params.add(contractDateTo);
+                paramIdx += 2;
+            }
+            if (insuranceCompanyCode != null && !insuranceCompanyCode.isEmpty()) {
+                sql.append("AND a.[보험사코드] = ?").append(paramIdx).append(" ");
+                params.add(insuranceCompanyCode);
+                paramIdx++;
+            }
+            if (contractStatus != null && !contractStatus.isEmpty()) {
+                sql.append("AND a.[계약상태] = ?").append(paramIdx).append(" ");
+                params.add(contractStatus);
+                paramIdx++;
+            }
+            if (contractorName != null && !contractorName.isEmpty()) {
+                sql.append("AND a.[계약자명] LIKE ?").append(paramIdx).append(" ");
+                params.add("%" + contractorName + "%");
+                paramIdx++;
+            }
+            if (insuredName != null && !insuredName.isEmpty()) {
+                sql.append("AND a.[피보험자명] LIKE ?").append(paramIdx).append(" ");
+                params.add("%" + insuredName + "%");
+                paramIdx++;
+            }
+            if (vehicleNumber != null && !vehicleNumber.isEmpty()) {
+                sql.append("AND a.[차량번호] LIKE ?").append(paramIdx).append(" ");
+                params.add("%" + vehicleNumber + "%");
+                paramIdx++;
+            }
+            if (vehicleCategory != null && !vehicleCategory.isEmpty()) {
+                sql.append("AND a.[차량구분] = ?").append(paramIdx).append(" ");
+                params.add(vehicleCategory);
+                paramIdx++;
+            }
+            if (insuranceType != null && !insuranceType.isEmpty()) {
+                sql.append("AND a.[보종] = ?").append(paramIdx).append(" ");
+                params.add(insuranceType);
+                paramIdx++;
+            }
+
+            sql.append("ORDER BY a.[계약일자] DESC, a.[계약번호] DESC");
+
+            Query query = entityManager.createNativeQuery(sql.toString());
+            for (int i = 0; i < params.size(); i++) {
+                query.setParameter(i + 1, params.get(i));
+            }
+
+            List<Object[]> resultList = query.getResultList();
+            List<DtoAutoContractView> dtoList = resultList.stream()
+                    .map(DtoAutoContractView::fromNativeQuery)
+                    .collect(Collectors.toList());
+
+            response.setResult(true);
+            response.setMessage("조회 성공");
+            response.setContent(dtoList);
+            response.setTotalElements(dtoList.size());
+            response.setTotalPages(1);
+            response.setSize(dtoList.size());
+            response.setCurrentPage(0);
+        } catch (Exception e) {
+            log.error("계약 목록 조회(VIEW) 실패: {}", e.getMessage(), e);
+            response.setResult(false);
+            response.setMessage("조회 실패: " + e.getMessage());
+            response.setContent(List.of());
+            response.setTotalElements(0);
+            response.setTotalPages(0);
+            response.setSize(0);
+            response.setCurrentPage(0);
         }
         return response;
     }

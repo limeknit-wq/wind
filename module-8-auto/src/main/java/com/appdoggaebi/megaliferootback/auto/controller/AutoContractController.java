@@ -4,6 +4,7 @@ import com.appdoggaebi.megaliferootback.auto.domain.entity.AutoContractMaster;
 import com.appdoggaebi.megaliferootback.auto.domain.entity.AutoEndorsement;
 import com.appdoggaebi.megaliferootback.auto.domain.response.ResponseAutoContractMaster;
 import com.appdoggaebi.megaliferootback.auto.domain.response.ResponseAutoContractMasterPage;
+import com.appdoggaebi.megaliferootback.auto.domain.response.ResponseAutoContractViewPage;
 import com.appdoggaebi.megaliferootback.auto.domain.response.ResponseAutoEndorsement;
 import com.appdoggaebi.megaliferootback.auto.domain.response.ResponseAutoEndorsementPage;
 import com.appdoggaebi.megaliferootback.auto.service.AutoContractService;
@@ -20,8 +21,7 @@ public class AutoContractController {
     private final AutoContractService autoContractService;
 
     /**
-     * 자동차 계약현황 목록 조회
-     * - 조직, 계약일자(from/to), 보험사코드, 계약상태, 계약자명, 피보험자명
+     * 자동차 계약현황 목록 조회 (기존 - JPA Specification)
      */
     @GetMapping
     public ResponseAutoContractMasterPage getContracts(
@@ -36,6 +36,30 @@ public class AutoContractController {
         return autoContractService.findContractsResponse(
                 org, contractDateFrom, contractDateTo,
                 insuranceCompanyCode, status, contractor, insured);
+    }
+
+    /**
+     * 자동차 계약 목록 조회 (JOIN 포함 - 사원명, 점포명)
+     * 계약등록, 계약현황 페이지에서 사용
+     */
+    @GetMapping("/view")
+    public ResponseAutoContractViewPage getContractViews(
+            @RequestParam(required = false) String org,
+            @RequestParam(required = false) String contractDateFrom,
+            @RequestParam(required = false) String contractDateTo,
+            @RequestParam(required = false) String insuranceCompanyCode,
+            @RequestParam(required = false) String status,
+            @RequestParam(required = false) String contractor,
+            @RequestParam(required = false) String insured,
+            @RequestParam(required = false) String vehicleNumber,
+            @RequestParam(required = false) String vehicleCategory,
+            @RequestParam(required = false) String insuranceType,
+            @RequestParam(required = false) Long contractNumber) {
+
+        return autoContractService.findContractViewsResponse(
+                org, contractDateFrom, contractDateTo,
+                insuranceCompanyCode, status, contractor, insured,
+                vehicleNumber, vehicleCategory, insuranceType, contractNumber);
     }
 
     /**

@@ -28,6 +28,13 @@ public class DtoTransfer {
     private String noModify;
     private LocalDateTime dtModify;
 
+    // HU_PERSON JOIN fields
+    private String ynRetire;
+    private String cdDept00;
+    private String cdDept05;
+    private String cdDept06;
+    private String cdDept08;
+
     public DtoTransfer(FiFPPREMIUMTRANSFER entity) {
         this.seqno = entity.getSeqno();
         this.accyymm = entity.getAccyymm();
@@ -48,5 +55,15 @@ public class DtoTransfer {
         this.dtRegist = entity.getDtRegist();
         this.noModify = entity.getNoModify();
         this.dtModify = entity.getDtModify();
+    }
+
+    public DtoTransfer(FiFPPREMIUMTRANSFER entity, String ynRetire,
+                        String cdDept00, String cdDept05, String cdDept06, String cdDept08) {
+        this(entity);
+        this.ynRetire = ynRetire;
+        this.cdDept00 = cdDept00;
+        this.cdDept05 = cdDept05;
+        this.cdDept06 = cdDept06;
+        this.cdDept08 = cdDept08;
     }
 }

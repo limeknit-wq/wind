@@ -53,22 +53,29 @@ public class BoardService {
         String tableName = "BO_BOARD_" + boardId;
         Pageable pageable = PageRequest.of(page, size);
 
-        String countSql = "SELECT COUNT(*) FROM [" + tableName + "] WHERE DELYN = 0";
-        String dataSql = "SELECT IDX, CATEGORY, TITLE, READCOUNT, NO_EMP, REGDATE, EDITDATE, EDIT_NO_EMP, FILECOUNT, REPLYCOUNT FROM [" + tableName + "] WHERE DELYN = 0";
+        String countSql = "SELECT COUNT(*) FROM [" + tableName + "] b " +
+                "LEFT JOIN [사원마스터$$] e1 ON b.NO_EMP = e1.사원코드 " +
+                "WHERE b.DELYN = 0";
+        String dataSql = "SELECT b.IDX, b.CATEGORY, b.TITLE, b.READCOUNT, b.NO_EMP, b.REGDATE, b.EDITDATE, b.EDIT_NO_EMP, b.FILECOUNT, b.REPLYCOUNT, " +
+                "e1.사원명 AS REG_NAME, e2.사원명 AS EDIT_NAME " +
+                "FROM [" + tableName + "] b " +
+                "LEFT JOIN [사원마스터$$] e1 ON b.NO_EMP = e1.사원코드 " +
+                "LEFT JOIN [사원마스터$$] e2 ON b.EDIT_NO_EMP = e2.사원코드 " +
+                "WHERE b.DELYN = 0";
 
         if (searchKeyword != null && !searchKeyword.isEmpty()) {
-            String column = "TITLE";
+            String column = "b.TITLE";
             if ("content".equals(searchField)) {
-                column = "CONTENTS";
+                column = "b.CONTENTS";
             } else if ("registrant".equals(searchField)) {
-                column = "NO_EMP";
+                column = "e1.사원명";
             }
             String searchCondition = " AND (" + column + " LIKE :keyword)";
             countSql += searchCondition;
             dataSql += searchCondition;
         }
 
-        dataSql += " ORDER BY IDX DESC OFFSET :offset ROWS FETCH NEXT :size ROWS ONLY";
+        dataSql += " ORDER BY b.IDX DESC OFFSET :offset ROWS FETCH NEXT :size ROWS ONLY";
 
         Query countQuery = entityManager.createNativeQuery(countSql);
         Query dataQuery = entityManager.createNativeQuery(dataSql);
@@ -89,12 +96,20 @@ public class BoardService {
     }
 
     /**
-     * 게시판 글 상세 조회 (동적 테이블명 - native query)
+     * 게시판 글 상세 조회 (동적 테이블명 - native query, 사원/점포 JOIN)
      */
     @SuppressWarnings("unchecked")
     public Optional<Object[]> getPost(String boardId, Long postId) {
         String tableName = "BO_BOARD_" + boardId;
-        String sql = "SELECT * FROM [" + tableName + "] WHERE IDX = :postId AND DELYN = 0";
+        String sql = "SELECT b.IDX, b.CATEGORY, b.TITLE, b.CONTENTS, b.READCOUNT, " +
+                "b.NO_EMP, b.REGDATE, b.EDITDATE, b.EDIT_NO_EMP, b.FILECOUNT, b.REPLYCOUNT, b.MOVIEURL, " +
+                "e1.사원명 AS REG_NAME, s1.점포명 AS REG_STORE_NAME, " +
+                "e2.사원명 AS EDIT_NAME " +
+                "FROM [" + tableName + "] b " +
+                "LEFT JOIN [사원마스터$$] e1 ON b.NO_EMP = e1.사원코드 " +
+                "LEFT JOIN [점포마스터] s1 ON e1.점포코드 = s1.점포코드 " +
+                "LEFT JOIN [사원마스터$$] e2 ON b.EDIT_NO_EMP = e2.사원코드 " +
+                "WHERE b.IDX = :postId AND b.DELYN = 0";
 
         Query query = entityManager.createNativeQuery(sql);
         query.setParameter("postId", postId);

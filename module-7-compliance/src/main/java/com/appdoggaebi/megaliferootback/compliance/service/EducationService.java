@@ -25,6 +25,10 @@ public class EducationService {
     private final ComplianceEducationCourseManagementRepository courseManagementRepository;
     private final ComplianceEducationCourseCompletionJRepository courseCompletionRepository;
 
+    private static String normalizeDate(String date) {
+        return date == null ? null : date.replace("-", "");
+    }
+
     // --- Course Management (교육과정관리) ---
 
     public List<ComplianceEducationCourseManagement> findAllCourses() {
@@ -35,20 +39,34 @@ public class EducationService {
         return courseManagementRepository.findById(serialNumber);
     }
 
-    public List<ComplianceEducationCourseManagement> searchCourses(String educationType, String educationCourseName) {
-        if (educationType != null) {
-            return courseManagementRepository.findByEducationType(educationType);
-        }
-        if (educationCourseName != null) {
-            return courseManagementRepository.findByEducationCourseName(educationCourseName);
-        }
-        return courseManagementRepository.findAll();
+    public List<ComplianceEducationCourseManagement> searchCourses(String educationType, String educationCourseName,
+            String startDate, String endDate, String keyword) {
+        String normStart = normalizeDate(startDate);
+        String normEnd = normalizeDate(endDate);
+        return courseManagementRepository.findAll().stream()
+                .filter(e -> educationType == null || educationType.isEmpty()
+                        || educationType.equals(e.getEducationType()))
+                .filter(e -> educationCourseName == null || educationCourseName.isEmpty()
+                        || (e.getEducationCourseName() != null && e.getEducationCourseName().contains(educationCourseName)))
+                .filter(e -> normStart == null || normStart.isEmpty() || e.getEducation2() == null
+                        || e.getEducation2().compareTo(normStart) >= 0)
+                .filter(e -> normEnd == null || normEnd.isEmpty() || e.getEducation3() == null
+                        || e.getEducation3().compareTo(normEnd) <= 0)
+                .filter(e -> {
+                    if (keyword == null || keyword.isEmpty()) return true;
+                    String kw = keyword.toLowerCase();
+                    return (e.getEducationCourseName() != null && e.getEducationCourseName().toLowerCase().contains(kw))
+                            || (e.getEducation5() != null && e.getEducation5().toLowerCase().contains(kw))
+                            || (e.getRemarks() != null && e.getRemarks().toLowerCase().contains(kw));
+                })
+                .collect(Collectors.toList());
     }
 
-    public ResponseEducationCoursePage searchCoursesResponse(String educationType, String educationCourseName, int page, int size) {
+    public ResponseEducationCoursePage searchCoursesResponse(String educationType, String educationCourseName,
+            String startDate, String endDate, String keyword, int page, int size) {
         ResponseEducationCoursePage response = new ResponseEducationCoursePage();
         try {
-            List<ComplianceEducationCourseManagement> entities = searchCourses(educationType, educationCourseName);
+            List<ComplianceEducationCourseManagement> entities = searchCourses(educationType, educationCourseName, startDate, endDate, keyword);
             List<DtoEducationCourse> dtoList = entities.stream()
                     .map(DtoEducationCourse::new)
                     .collect(Collectors.toList());
@@ -96,29 +114,29 @@ public class EducationService {
     }
 
     public List<ComplianceEducationCourseCompletionJ> searchCompletions(
-            Long educationCourseSerialNumber, String employeeCode, String trainingCompletedYn) {
-        if (educationCourseSerialNumber != null && employeeCode != null) {
-            return courseCompletionRepository.findByEducationCourseSerialNumberAndEmployeeCode(
-                    educationCourseSerialNumber, employeeCode);
-        }
-        if (educationCourseSerialNumber != null) {
-            return courseCompletionRepository.findByEducationCourseSerialNumber(educationCourseSerialNumber);
-        }
-        if (employeeCode != null) {
-            return courseCompletionRepository.findByEmployeeCode(employeeCode);
-        }
-        if (trainingCompletedYn != null) {
-            return courseCompletionRepository.findByTrainingCompletedYn(trainingCompletedYn);
-        }
-        return courseCompletionRepository.findAll();
+            Long educationCourseSerialNumber, String employeeCode, String trainingCompletedYn, String keyword) {
+        return courseCompletionRepository.findAll().stream()
+                .filter(e -> educationCourseSerialNumber == null
+                        || educationCourseSerialNumber.equals(e.getEducationCourseSerialNumber()))
+                .filter(e -> employeeCode == null || employeeCode.isEmpty()
+                        || employeeCode.equals(e.getEmployeeCode()))
+                .filter(e -> trainingCompletedYn == null || trainingCompletedYn.isEmpty()
+                        || trainingCompletedYn.equals(e.getTrainingCompletedYn()))
+                .filter(e -> {
+                    if (keyword == null || keyword.isEmpty()) return true;
+                    String kw = keyword.toLowerCase();
+                    return (e.getEmployeeCode() != null && e.getEmployeeCode().toLowerCase().contains(kw));
+                })
+                .collect(Collectors.toList());
     }
 
     public ResponseEducationCompletionPage searchCompletionsResponse(
-            Long educationCourseSerialNumber, String employeeCode, String trainingCompletedYn, int page, int size) {
+            Long educationCourseSerialNumber, String employeeCode, String trainingCompletedYn,
+            String keyword, int page, int size) {
         ResponseEducationCompletionPage response = new ResponseEducationCompletionPage();
         try {
             List<ComplianceEducationCourseCompletionJ> entities = searchCompletions(
-                    educationCourseSerialNumber, employeeCode, trainingCompletedYn);
+                    educationCourseSerialNumber, employeeCode, trainingCompletedYn, keyword);
             List<DtoEducationCompletion> dtoList = entities.stream()
                     .map(DtoEducationCompletion::new)
                     .collect(Collectors.toList());

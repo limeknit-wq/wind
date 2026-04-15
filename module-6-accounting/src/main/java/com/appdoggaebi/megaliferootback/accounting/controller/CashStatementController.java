@@ -1,0 +1,67 @@
+package com.appdoggaebi.megaliferootback.accounting.controller;
+
+import com.appdoggaebi.megaliferootback.accounting.domain.response.ResponseCashDailyPage;
+import com.appdoggaebi.megaliferootback.accounting.domain.response.ResponseCashStatementDGSOOPage;
+import com.appdoggaebi.megaliferootback.accounting.domain.response.ResponseCashStatementEtcPage;
+import com.appdoggaebi.megaliferootback.accounting.domain.response.ResponseCashStatementPage;
+import com.appdoggaebi.megaliferootback.accounting.service.CashStatementService;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequiredArgsConstructor
+@RequestMapping("/api/v1/accounting/cash")
+@Slf4j
+public class CashStatementController {
+
+    private final CashStatementService cashStatementService;
+
+    /**
+     * 시재표 은행거래내역 조회
+     */
+    @GetMapping("/statement")
+    public ResponseCashStatementPage getCashStatements(
+            @RequestParam(required = false) String accyymm,
+            @RequestParam(required = false) String storeCode,
+            @RequestParam(required = false) String transactionCategory) {
+
+        return cashStatementService.findCashStatementsResponse(
+                accyymm, storeCode, transactionCategory);
+    }
+
+    /**
+     * 시재표 기타거래내역 조회
+     */
+    @GetMapping("/statement-etc")
+    public ResponseCashStatementEtcPage getCashStatementEtc(
+            @RequestParam(required = false) String accyymm,
+            @RequestParam(required = false) String storeCode) {
+
+        return cashStatementService.findCashStatementEtcResponse(accyymm, storeCode);
+    }
+
+    /**
+     * 시재표 당기순이익 (결산의견서) 조회
+     */
+    @GetMapping("/dgsoo")
+    public ResponseCashStatementDGSOOPage getCashStatementDGSOO(
+            @RequestParam(required = false) String performanceMonth,
+            @RequestParam(required = false) String storeCode) {
+
+        return cashStatementService.findCashStatementDGSOOResponse(performanceMonth, storeCode);
+    }
+
+    /**
+     * 현금출납부 일일 조회
+     */
+    @GetMapping("/daily")
+    public ResponseCashDailyPage getCashDaily(
+            @RequestParam(required = false) String startDate,
+            @RequestParam(required = false) String endDate,
+            @RequestParam(required = false) String transactionType) {
+
+        return cashStatementService.findCashDailyResponse(
+                startDate, endDate, transactionType);
+    }
+}

@@ -29,12 +29,16 @@ public class ContractClosingController {
             @RequestParam(required = false) String recruitEmployeeCode,
             @RequestParam(required = false) String contractType,
             @RequestParam(required = false) String insuranceTypeCode,
+            @RequestParam(required = false) String policyNumber,
+            @RequestParam(required = false) String contractorName,
+            @RequestParam(required = false) String insuredName,
             @PageableDefault(size = 20) Pageable pageable) {
 
         return contractClosingService.searchNewContractClosingResponse(
                 insuranceCompanyCode, contractDateFrom, contractDateTo,
                 contractStatus, recruitEmployeeCode,
                 contractType, insuranceTypeCode,
+                policyNumber, contractorName, insuredName,
                 pageable);
     }
 
@@ -50,12 +54,16 @@ public class ContractClosingController {
             @RequestParam(required = false) String recruitEmployeeCode,
             @RequestParam(required = false) String contractType,
             @RequestParam(required = false) String insuranceTypeCode,
+            @RequestParam(required = false) String policyNumber,
+            @RequestParam(required = false) String contractorName,
+            @RequestParam(required = false) String insuredName,
             @PageableDefault(size = 20) Pageable pageable) {
 
         return contractClosingService.searchNewContractClosingGaResponse(
                 partnerCompany, contractDateFrom, contractDateTo,
                 contractStatus, recruitEmployeeCode,
                 contractType, insuranceTypeCode,
+                policyNumber, contractorName, insuredName,
                 pageable);
     }
 }

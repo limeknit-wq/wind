@@ -5,6 +5,8 @@ import com.appdoggaebi.megaliferootback.accounting.domain.entity.AccountingExter
 import com.appdoggaebi.megaliferootback.accounting.domain.response.ResponseSeizureManagement;
 import com.appdoggaebi.megaliferootback.accounting.domain.response.ResponseSeizureManagementPage;
 import com.appdoggaebi.megaliferootback.accounting.repository.AccountingExternalBondSeizureManagementRepository;
+import com.appdoggaebi.megaliferootback.hr.domain.entity.Employee;
+import com.appdoggaebi.megaliferootback.hr.repository.EmployeeRepository;
 import jakarta.persistence.criteria.Predicate;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -14,6 +16,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 @Slf4j
@@ -22,6 +26,7 @@ import java.util.List;
 public class HoldPersonService {
 
     private final AccountingExternalBondSeizureManagementRepository seizureRepository;
+    private final EmployeeRepository employeeRepository;
 
     /**
      * 보류자 목록 조회 (필터 조건 적용)
@@ -150,8 +155,26 @@ public class HoldPersonService {
                                                           String seizureStatus, String seizureType) {
         ResponseSeizureManagementPage response = new ResponseSeizureManagementPage();
         try {
-            List<DtoSeizureManagement> dtos = findAll(baseMonth, employeeCode, seizureStatus, seizureType)
-                    .stream().map(DtoSeizureManagement::new).toList();
+            List<AccountingExternalBondSeizureManagement> entities =
+                    findAll(baseMonth, employeeCode, seizureStatus, seizureType);
+
+            // Batch fetch Employee data for employee name
+            List<String> empCodes = entities.stream()
+                    .map(AccountingExternalBondSeizureManagement::getEmployeeCode)
+                    .filter(c -> c != null && !c.isEmpty())
+                    .distinct()
+                    .toList();
+            Map<String, Employee> employeeMap = empCodes.isEmpty() ? Map.of() :
+                    employeeRepository.findByEmployeeCodeIn(empCodes).stream()
+                            .collect(Collectors.toMap(Employee::getEmployeeCode, e -> e, (a, b) -> a));
+
+            List<DtoSeizureManagement> dtos = entities.stream().map(e -> {
+                Employee emp = employeeMap.get(e.getEmployeeCode());
+                if (emp != null) {
+                    return new DtoSeizureManagement(e, emp.getEmployeeName());
+                }
+                return new DtoSeizureManagement(e);
+            }).toList();
             response.setResult(true);
             response.setMessage("조회 성공");
             response.setContent(dtos);

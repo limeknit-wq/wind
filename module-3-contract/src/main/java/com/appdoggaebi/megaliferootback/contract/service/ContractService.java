@@ -15,6 +15,10 @@ import com.appdoggaebi.megaliferootback.contract.repository.ContractMasterReposi
 import com.appdoggaebi.megaliferootback.contract.repository.ContractStatusHistoryRepository;
 import com.appdoggaebi.megaliferootback.contract.repository.spec.ContractMasterGaSpecification;
 import com.appdoggaebi.megaliferootback.contract.repository.spec.ContractMasterSpecification;
+import com.appdoggaebi.megaliferootback.hr.repository.EmployeeRepository;
+import com.appdoggaebi.megaliferootback.common.repository.CommonCodeRepository;
+import com.appdoggaebi.megaliferootback.hr.domain.entity.Employee;
+import com.appdoggaebi.megaliferootback.common.domain.entity.CommonCode;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -23,8 +27,7 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -37,6 +40,8 @@ public class ContractService {
     private final ContractMasterGaRepository contractMasterGaRepository;
     private final ContractStatusHistoryRepository contractStatusHistoryRepository;
     private final ContractMasterEndorsementRepository contractMasterEndorsementRepository;
+    private final EmployeeRepository employeeRepository;
+    private final CommonCodeRepository commonCodeRepository;
 
     /**
      * 계약마스터 목록 조회 (다중 필터)
@@ -194,6 +199,8 @@ public class ContractService {
             List<DtoContractMaster> dtoList = page.getContent().stream()
                     .map(DtoContractMaster::new)
                     .collect(Collectors.toList());
+
+            enrichDtoList(dtoList);
 
             response.setResult(true);
             response.setMessage("조회 성공");
@@ -417,5 +424,53 @@ public class ContractService {
             response.setMessage("조회 실패: " + e.getMessage());
         }
         return response;
+    }
+
+    /**
+     * DtoContractMaster 리스트에 사원명, 보험사명을 일괄 설정 (JOIN-like enrichment)
+     */
+    private void enrichDtoList(List<DtoContractMaster> dtoList) {
+        if (dtoList == null || dtoList.isEmpty()) return;
+
+        // 사원코드 수집
+        Set<String> employeeCodes = new HashSet<>();
+        for (DtoContractMaster dto : dtoList) {
+            if (dto.getRecruitEmployeeCode() != null) employeeCodes.add(dto.getRecruitEmployeeCode());
+            if (dto.getCollectionEmployeeCode() != null) employeeCodes.add(dto.getCollectionEmployeeCode());
+        }
+
+        // 사원명 일괄 조회
+        Map<String, String> employeeNameMap = new HashMap<>();
+        if (!employeeCodes.isEmpty()) {
+            List<Employee> employees = employeeRepository.findByEmployeeCodeIn(employeeCodes);
+            for (Employee e : employees) {
+                employeeNameMap.put(e.getEmployeeCode(), e.getEmployeeName());
+            }
+        }
+
+        // 보험사명 조회 (대표코드 'I0001')
+        Map<String, String> insuranceNameMap = new HashMap<>();
+        List<CommonCode> insuranceCodes = commonCodeRepository.findByRepresentativeCode("I0001");
+        for (CommonCode cc : insuranceCodes) {
+            insuranceNameMap.put(cc.getDetailCode(), cc.getDetailName());
+        }
+
+        // DTO enrichment
+        for (DtoContractMaster dto : dtoList) {
+            dto.setRecruitEmployeeName(employeeNameMap.getOrDefault(dto.getRecruitEmployeeCode(), ""));
+            dto.setCollectionEmployeeName(employeeNameMap.getOrDefault(dto.getCollectionEmployeeCode(), ""));
+
+            String iccCode = dto.getInsuranceCompanyCode();
+            String companyName = insuranceNameMap.get(iccCode);
+            if (companyName == null && iccCode != null) {
+                for (Map.Entry<String, String> entry : insuranceNameMap.entrySet()) {
+                    if (iccCode.contains(entry.getKey()) || entry.getKey().contains(iccCode)) {
+                        companyName = entry.getValue();
+                        break;
+                    }
+                }
+            }
+            dto.setInsuranceCompanyName(companyName != null ? companyName : iccCode);
+        }
     }
 }

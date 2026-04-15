@@ -36,6 +36,10 @@ public class ComplaintService {
     private final RiskImperfectSalesRepository riskImperfectSalesRepository;
     private final FsIMPERFECTSALESRepository fsImperfectSalesRepository;
 
+    private static String normalizeDate(String date) {
+        return date == null ? null : date.replace("-", "");
+    }
+
     // --- Complaint Management (민원관리) ---
 
     public List<RiskComplaintManagement> findAllComplaints() {
@@ -46,20 +50,28 @@ public class ComplaintService {
         return riskComplaintManagementRepository.findById(id);
     }
 
-    public List<RiskComplaintManagement> searchComplaints(String status, String complaintCategory, String employeeCode) {
-        if (status != null && complaintCategory != null) {
-            return riskComplaintManagementRepository.findByProgressStatusAndComplaintCategory(status, complaintCategory);
-        }
-        if (status != null) {
-            return riskComplaintManagementRepository.findByProgressStatus(status);
-        }
-        if (complaintCategory != null) {
-            return riskComplaintManagementRepository.findByComplaintCategory(complaintCategory);
-        }
-        if (employeeCode != null) {
-            return riskComplaintManagementRepository.findByRelatedEmployeeCode(employeeCode);
-        }
-        return riskComplaintManagementRepository.findAll();
+    public List<RiskComplaintManagement> searchComplaints(String status, String complaintCategory,
+            String employeeCode, String startDate, String endDate, String keyword) {
+        String normStart = normalizeDate(startDate);
+        String normEnd = normalizeDate(endDate);
+        return riskComplaintManagementRepository.findAll().stream()
+                .filter(e -> status == null || status.isEmpty() || status.equals(e.getProgressStatus()))
+                .filter(e -> complaintCategory == null || complaintCategory.isEmpty() || complaintCategory.equals(e.getComplaintCategory()))
+                .filter(e -> employeeCode == null || employeeCode.isEmpty() || employeeCode.equals(e.getRelatedEmployeeCode())
+                        || employeeCode.equals(e.getEmployeeCode()))
+                .filter(e -> normStart == null || normStart.isEmpty() || e.getReceptionDate() == null
+                        || e.getReceptionDate().compareTo(normStart) >= 0)
+                .filter(e -> normEnd == null || normEnd.isEmpty() || e.getReceptionDate() == null
+                        || e.getReceptionDate().compareTo(normEnd) <= 0)
+                .filter(e -> {
+                    if (keyword == null || keyword.isEmpty()) return true;
+                    String kw = keyword.toLowerCase();
+                    return (e.getComplaint() != null && e.getComplaint().toLowerCase().contains(kw))
+                            || (e.getContent() != null && e.getContent().toLowerCase().contains(kw))
+                            || (e.getReceptionName() != null && e.getReceptionName().toLowerCase().contains(kw))
+                            || (e.getRelatedEmployeeCode() != null && e.getRelatedEmployeeCode().toLowerCase().contains(kw));
+                })
+                .collect(Collectors.toList());
     }
 
     @Transactional
@@ -107,10 +119,11 @@ public class ComplaintService {
         return riskComplaintManagementRepository.save(updated);
     }
 
-    public ResponseComplaintPage searchComplaintsResponse(String status, String complaintCategory, String employeeCode, int page, int size) {
+    public ResponseComplaintPage searchComplaintsResponse(String status, String complaintCategory,
+            String employeeCode, String startDate, String endDate, String keyword, int page, int size) {
         ResponseComplaintPage response = new ResponseComplaintPage();
         try {
-            List<RiskComplaintManagement> entities = searchComplaints(status, complaintCategory, employeeCode);
+            List<RiskComplaintManagement> entities = searchComplaints(status, complaintCategory, employeeCode, startDate, endDate, keyword);
             List<DtoComplaint> dtoList = entities.stream()
                     .map(DtoComplaint::new)
                     .collect(Collectors.toList());
@@ -189,17 +202,31 @@ public class ComplaintService {
 
     public List<RiskInsuranceCompanyComplaint> searchInsuranceComplaints(
             String employeeCode, String insuranceCompanyCode, String complaintCategory,
-            String startDate, String endDate) {
-        if (startDate != null && endDate != null) {
-            return riskInsuranceCompanyComplaintRepository.findByReceptionDateBetween(startDate, endDate);
-        }
-        if (insuranceCompanyCode != null) {
-            return riskInsuranceCompanyComplaintRepository.findByInsuranceCompanyCode(insuranceCompanyCode);
-        }
-        if (complaintCategory != null) {
-            return riskInsuranceCompanyComplaintRepository.findByComplaintCategory(complaintCategory);
-        }
-        return riskInsuranceCompanyComplaintRepository.findAll();
+            String processingCategory, String startDate, String endDate, String keyword) {
+        String normStart = normalizeDate(startDate);
+        String normEnd = normalizeDate(endDate);
+        return riskInsuranceCompanyComplaintRepository.findAll().stream()
+                .filter(e -> employeeCode == null || employeeCode.isEmpty()
+                        || employeeCode.equals(e.getEmployeeCode()) || employeeCode.equals(e.getEmployeeCode2()))
+                .filter(e -> insuranceCompanyCode == null || insuranceCompanyCode.isEmpty()
+                        || insuranceCompanyCode.equals(e.getInsuranceCompanyCode()))
+                .filter(e -> complaintCategory == null || complaintCategory.isEmpty()
+                        || complaintCategory.equals(e.getComplaintCategory()))
+                .filter(e -> processingCategory == null || processingCategory.isEmpty()
+                        || processingCategory.equals(e.getProcessingCategory()))
+                .filter(e -> normStart == null || normStart.isEmpty() || e.getReceptionDate() == null
+                        || e.getReceptionDate().compareTo(normStart) >= 0)
+                .filter(e -> normEnd == null || normEnd.isEmpty() || e.getReceptionDate() == null
+                        || e.getReceptionDate().compareTo(normEnd) <= 0)
+                .filter(e -> {
+                    if (keyword == null || keyword.isEmpty()) return true;
+                    String kw = keyword.toLowerCase();
+                    return (e.getComplaintName() != null && e.getComplaintName().toLowerCase().contains(kw))
+                            || (e.getEmployeeName() != null && e.getEmployeeName().toLowerCase().contains(kw))
+                            || (e.getEmployeeName2() != null && e.getEmployeeName2().toLowerCase().contains(kw))
+                            || (e.getComplaintContent() != null && e.getComplaintContent().toLowerCase().contains(kw));
+                })
+                .collect(Collectors.toList());
     }
 
     @Transactional
@@ -209,11 +236,11 @@ public class ComplaintService {
 
     public ResponseInsuranceCompanyComplaintPage searchInsuranceComplaintsResponse(
             String employeeCode, String insuranceCompanyCode, String complaintCategory,
-            String startDate, String endDate, int page, int size) {
+            String processingCategory, String startDate, String endDate, String keyword, int page, int size) {
         ResponseInsuranceCompanyComplaintPage response = new ResponseInsuranceCompanyComplaintPage();
         try {
             List<RiskInsuranceCompanyComplaint> entities = searchInsuranceComplaints(
-                    employeeCode, insuranceCompanyCode, complaintCategory, startDate, endDate);
+                    employeeCode, insuranceCompanyCode, complaintCategory, processingCategory, startDate, endDate, keyword);
             List<DtoInsuranceCompanyComplaint> dtoList = entities.stream()
                     .map(DtoInsuranceCompanyComplaint::new)
                     .collect(Collectors.toList());
@@ -257,24 +284,37 @@ public class ComplaintService {
     }
 
     public List<RiskImperfectSales> searchImperfectSales(String employeeCode, String insuranceCompanyCode,
-                                                          String startDate, String endDate) {
-        if (startDate != null && endDate != null) {
-            return riskImperfectSalesRepository.findByProcessDateBetween(startDate, endDate);
-        }
-        if (employeeCode != null) {
-            return riskImperfectSalesRepository.findByRelatedEmployeeCode(employeeCode);
-        }
-        if (insuranceCompanyCode != null) {
-            return riskImperfectSalesRepository.findByInsuranceCompanyCode(insuranceCompanyCode);
-        }
-        return riskImperfectSalesRepository.findAll();
+            String imperfectType, String imperfectStatus, String startDate, String endDate, String keyword) {
+        String normStart = normalizeDate(startDate);
+        String normEnd = normalizeDate(endDate);
+        return riskImperfectSalesRepository.findAll().stream()
+                .filter(e -> employeeCode == null || employeeCode.isEmpty()
+                        || employeeCode.equals(e.getRelatedEmployeeCode()))
+                .filter(e -> insuranceCompanyCode == null || insuranceCompanyCode.isEmpty()
+                        || insuranceCompanyCode.equals(e.getInsuranceCompanyCode()))
+                .filter(e -> imperfectType == null || imperfectType.isEmpty()
+                        || imperfectType.equals(e.getCode()))
+                .filter(e -> imperfectStatus == null || imperfectStatus.isEmpty()
+                        || imperfectStatus.equals(e.getRemarks()))
+                .filter(e -> normStart == null || normStart.isEmpty() || e.getProcessDate() == null
+                        || e.getProcessDate().compareTo(normStart) >= 0)
+                .filter(e -> normEnd == null || normEnd.isEmpty() || e.getProcessDate() == null
+                        || e.getProcessDate().compareTo(normEnd) <= 0)
+                .filter(e -> {
+                    if (keyword == null || keyword.isEmpty()) return true;
+                    String kw = keyword.toLowerCase();
+                    return (e.getRelatedEmployeeCode() != null && e.getRelatedEmployeeCode().toLowerCase().contains(kw))
+                            || (e.getPolicyNumber() != null && e.getPolicyNumber().toLowerCase().contains(kw));
+                })
+                .collect(Collectors.toList());
     }
 
     public ResponseImperfectSalesPage searchImperfectSalesResponse(String employeeCode, String insuranceCompanyCode,
-                                                                     String startDate, String endDate, int page, int size) {
+            String imperfectType, String imperfectStatus, String startDate, String endDate, String keyword, int page, int size) {
         ResponseImperfectSalesPage response = new ResponseImperfectSalesPage();
         try {
-            List<RiskImperfectSales> entities = searchImperfectSales(employeeCode, insuranceCompanyCode, startDate, endDate);
+            List<RiskImperfectSales> entities = searchImperfectSales(employeeCode, insuranceCompanyCode,
+                    imperfectType, imperfectStatus, startDate, endDate, keyword);
             List<DtoImperfectSales> dtoList = entities.stream()
                     .map(DtoImperfectSales::new)
                     .collect(Collectors.toList());

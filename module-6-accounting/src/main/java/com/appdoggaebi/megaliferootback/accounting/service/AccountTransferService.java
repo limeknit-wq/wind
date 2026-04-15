@@ -12,6 +12,8 @@ import com.appdoggaebi.megaliferootback.accounting.domain.response.ResponseTrans
 import com.appdoggaebi.megaliferootback.accounting.repository.FiFPPREMIUMTRANSFERRepository;
 import com.appdoggaebi.megaliferootback.accounting.repository.FiFpACCOUNTRepository;
 import com.appdoggaebi.megaliferootback.accounting.repository.FiTRANSFERCLOSERepository;
+import com.appdoggaebi.megaliferootback.common.domain.entity.HuPERSON;
+import com.appdoggaebi.megaliferootback.common.repository.HuPERSONRepository;
 import jakarta.persistence.criteria.Predicate;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -21,7 +23,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 @Slf4j
@@ -32,13 +36,16 @@ public class AccountTransferService {
     private final FiFPPREMIUMTRANSFERRepository transferRepository;
     private final FiFpACCOUNTRepository accountRepository;
     private final FiTRANSFERCLOSERepository transferCloseRepository;
+    private final HuPERSONRepository huPersonRepository;
 
     /**
      * FC계좌이체 목록 조회 (필터 조건 적용)
      */
     public List<FiFPPREMIUMTRANSFER> findTransfers(String accyymm, String cdDept,
+                                                     String headquartersCode, String branchCode,
+                                                     String subBranchCode, String teamCode,
                                                      String noEmp, String nmKorname,
-                                                     String ynSend) {
+                                                     String ynSend, String excludePayment) {
 
         Specification<FiFPPREMIUMTRANSFER> spec = (root, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
@@ -49,6 +56,19 @@ public class AccountTransferService {
             if (cdDept != null && !cdDept.isEmpty()) {
                 predicates.add(cb.equal(root.get("cdDept"), cdDept));
             }
+            // 조직 계층 필터 (부서코드 like 검색)
+            if (headquartersCode != null && !headquartersCode.isEmpty()) {
+                predicates.add(cb.like(root.get("cdDept"), headquartersCode + "%"));
+            }
+            if (branchCode != null && !branchCode.isEmpty()) {
+                predicates.add(cb.like(root.get("cdDept"), branchCode + "%"));
+            }
+            if (subBranchCode != null && !subBranchCode.isEmpty()) {
+                predicates.add(cb.like(root.get("cdDept"), subBranchCode + "%"));
+            }
+            if (teamCode != null && !teamCode.isEmpty()) {
+                predicates.add(cb.equal(root.get("cdDept"), teamCode));
+            }
             if (noEmp != null && !noEmp.isEmpty()) {
                 predicates.add(cb.equal(root.get("noEmp"), noEmp));
             }
@@ -57,6 +77,13 @@ public class AccountTransferService {
             }
             if (ynSend != null && !ynSend.isEmpty()) {
                 predicates.add(cb.equal(root.get("ynSend"), ynSend));
+            }
+            // 지급제외: payAmount가 0인 항목 제외
+            if ("Y".equals(excludePayment)) {
+                predicates.add(cb.or(
+                        cb.isNull(root.get("payAmount")),
+                        cb.greaterThan(root.get("payAmount"), 0L)
+                ));
             }
 
             return cb.and(predicates.toArray(new Predicate[0]));
@@ -104,12 +131,34 @@ public class AccountTransferService {
      * FC계좌이체 목록 조회 (Response)
      */
     public ResponseTransferPage findTransfersResponse(String accyymm, String cdDept,
+                                                       String headquartersCode, String branchCode,
+                                                       String subBranchCode, String teamCode,
                                                        String noEmp, String nmKorname,
-                                                       String ynSend, int page, int size) {
+                                                       String ynSend, String excludePayment,
+                                                       int page, int size) {
         ResponseTransferPage response = new ResponseTransferPage();
         try {
-            List<DtoTransfer> dtos = findTransfers(accyymm, cdDept, noEmp, nmKorname, ynSend)
-                    .stream().map(DtoTransfer::new).toList();
+            List<FiFPPREMIUMTRANSFER> transfers = findTransfers(accyymm, cdDept, headquartersCode, branchCode,
+                    subBranchCode, teamCode, noEmp, nmKorname, ynSend, excludePayment);
+
+            // Batch fetch HU_PERSON data for org hierarchy
+            List<String> empNos = transfers.stream()
+                    .map(FiFPPREMIUMTRANSFER::getNoEmp)
+                    .filter(e -> e != null && !e.isEmpty())
+                    .distinct()
+                    .toList();
+            Map<String, HuPERSON> personMap = empNos.isEmpty() ? Map.of() :
+                    huPersonRepository.findAllById(empNos).stream()
+                            .collect(Collectors.toMap(HuPERSON::getNoEmp, p -> p, (a, b) -> a));
+
+            List<DtoTransfer> dtos = transfers.stream().map(t -> {
+                HuPERSON p = personMap.get(t.getNoEmp());
+                if (p != null) {
+                    return new DtoTransfer(t, p.getYnRetire(),
+                            p.getCdDept00(), p.getCdDept05(), p.getCdDept06(), p.getCdDept08());
+                }
+                return new DtoTransfer(t);
+            }).toList();
             int totalElements = dtos.size();
             int totalPages = (int) Math.ceil((double) totalElements / size);
             int fromIndex = Math.min(page * size, totalElements);

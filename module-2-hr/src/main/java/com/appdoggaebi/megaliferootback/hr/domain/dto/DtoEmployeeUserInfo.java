@@ -23,6 +23,11 @@ public class DtoEmployeeUserInfo {
     private String remarks;
     private String insurerPassword;
 
+    /** 조인으로 채워지는 필드 */
+    private String employeeName;
+    private String rankCode;
+    private String storeName;
+
     public DtoEmployeeUserInfo(EmployeeUserInfo entity) {
         this.insuranceCompanyCode = entity.getInsuranceCompanyCode();
         this.agentCode = entity.getAgentCode();

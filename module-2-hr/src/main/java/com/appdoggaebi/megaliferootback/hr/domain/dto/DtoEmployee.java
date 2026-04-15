@@ -107,6 +107,9 @@ public class DtoEmployee {
     private Integer nonLifeMaintenanceGrade;
     private String remarks;
 
+    /** 조인으로 채워지는 점포명 */
+    private String storeName;
+
     public DtoEmployee(Employee entity) {
         this.employeeCode = entity.getEmployeeCode();
         this.residentNumber = entity.getResidentNumber();

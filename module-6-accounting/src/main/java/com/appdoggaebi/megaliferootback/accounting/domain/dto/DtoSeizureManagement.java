@@ -28,6 +28,9 @@ public class DtoSeizureManagement {
     private String modifyEmployeeCode;
     private LocalDateTime modifyDate;
 
+    // Employee JOIN field
+    private String employeeName;
+
     public DtoSeizureManagement(AccountingExternalBondSeizureManagement entity) {
         this.baseMonth = entity.getBaseMonth();
         this.employeeCode = entity.getEmployeeCode();
@@ -48,5 +51,10 @@ public class DtoSeizureManagement {
         this.registerDate = entity.getRegisterDate();
         this.modifyEmployeeCode = entity.getModifyEmployeeCode();
         this.modifyDate = entity.getModifyDate();
+    }
+
+    public DtoSeizureManagement(AccountingExternalBondSeizureManagement entity, String employeeName) {
+        this(entity);
+        this.employeeName = employeeName;
     }
 }

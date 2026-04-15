@@ -2,8 +2,10 @@ package com.appdoggaebi.megaliferootback.commission.domain.dto;
 
 import com.appdoggaebi.megaliferootback.commission.domain.entity.CommissionSummaryEmployee;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 @Data
+@NoArgsConstructor
 public class DtoCommissionSummaryEmployee {
 
     private String performanceMonth;

@@ -18,8 +18,7 @@ public class StatsController {
     private final StatsService statsService;
 
     /**
-     * 영업일보 (본사/사업단) - Daily sales report
-     * Frontend page: 4_stats > 영업일보(본사/사업단)
+     * 영업일보 (본사/사업단) - Daily sales report (legacy)
      */
     @GetMapping("/daily-report")
     public ResponseDailyReportPage getDailyReport(
@@ -32,6 +31,56 @@ public class StatsController {
 
         return statsService.getDailyReportResponse(
                 org, contractDateFrom, contractDateTo, insuranceType, insuranceCompanyCode, orgLevel);
+    }
+
+    /**
+     * 마감현황 - 영업일보(인별)
+     */
+    @GetMapping("/daily-report/by-person")
+    public ResponseDailyReportByPersonPage getDailyReportByPerson(
+            @RequestParam(required = false) String employeeNo,
+            @RequestParam(required = false) String org,
+            @RequestParam(required = false) String contractDateFrom,
+            @RequestParam(required = false) String contractDateTo,
+            @RequestParam(required = false) String category,
+            @RequestParam(required = false) String closingYn,
+            @RequestParam(required = false) String prevOrgOnly) {
+
+        return statsService.getDailyReportByPersonResponse(
+                employeeNo, org, contractDateFrom, contractDateTo, category, closingYn, prevOrgOnly);
+    }
+
+    /**
+     * 마감현황 - 영업일보(조직)
+     */
+    @GetMapping("/daily-report/by-org")
+    public ResponseDailyReportByOrgPage getDailyReportByOrg(
+            @RequestParam(required = false) String employeeNo,
+            @RequestParam(required = false) String org,
+            @RequestParam(required = false) String contractDateFrom,
+            @RequestParam(required = false) String contractDateTo,
+            @RequestParam(required = false) String category,
+            @RequestParam(required = false) String closingYn,
+            @RequestParam(required = false) String prevOrgOnly) {
+
+        return statsService.getDailyReportByOrgResponse(
+                employeeNo, org, contractDateFrom, contractDateTo, category, closingYn, prevOrgOnly);
+    }
+
+    /**
+     * 마감현황 - 영업일보 상세(하단 테이블)
+     */
+    @GetMapping("/daily-report/detail")
+    public ResponseDailyReportDetailPage getDailyReportDetail(
+            @RequestParam(required = false) String employeeNo,
+            @RequestParam(required = false) String org,
+            @RequestParam(required = false) String contractDateFrom,
+            @RequestParam(required = false) String contractDateTo,
+            @RequestParam(required = false) String category,
+            @RequestParam(required = false) String closingYn) {
+
+        return statsService.getDailyReportDetailResponse(
+                employeeNo, org, contractDateFrom, contractDateTo, category, closingYn);
     }
 
     /**

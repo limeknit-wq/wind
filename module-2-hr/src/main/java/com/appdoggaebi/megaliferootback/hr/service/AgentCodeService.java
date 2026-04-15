@@ -1,9 +1,13 @@
 package com.appdoggaebi.megaliferootback.hr.service;
 
 import com.appdoggaebi.megaliferootback.hr.domain.dto.DtoEmployeeUserInfo;
+import com.appdoggaebi.megaliferootback.hr.domain.entity.Employee;
 import com.appdoggaebi.megaliferootback.hr.domain.entity.EmployeeUserInfo;
+import com.appdoggaebi.megaliferootback.hr.domain.entity.StoreMaster;
 import com.appdoggaebi.megaliferootback.hr.domain.response.ResponseEmployeeUserInfoPage;
+import com.appdoggaebi.megaliferootback.hr.repository.EmployeeRepository;
 import com.appdoggaebi.megaliferootback.hr.repository.EmployeeUserInfoRepository;
+import com.appdoggaebi.megaliferootback.hr.repository.StoreMasterRepository;
 import jakarta.persistence.criteria.Predicate;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -13,8 +17,8 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 @Slf4j
@@ -23,6 +27,8 @@ import java.util.List;
 public class AgentCodeService {
 
     private final EmployeeUserInfoRepository employeeUserInfoRepository;
+    private final EmployeeRepository employeeRepository;
+    private final StoreMasterRepository storeMasterRepository;
 
     /**
      * 사원코드로 사용인코드 조회
@@ -99,7 +105,7 @@ public class AgentCodeService {
             Specification<EmployeeUserInfo> spec = buildAgentCodeSpec(employeeCode, insuranceCompanyCode,
                     agentCode, settlementStoreCode);
             Page<EmployeeUserInfo> page = employeeUserInfoRepository.findAll(spec, pageable);
-            List<DtoEmployeeUserInfo> dtos = page.getContent().stream().map(DtoEmployeeUserInfo::new).toList();
+            List<DtoEmployeeUserInfo> dtos = enrichWithEmployeeInfo(page.getContent());
             response.setResult(true);
             response.setMessage("조회 성공");
             response.setContent(dtos);
@@ -113,5 +119,41 @@ public class AgentCodeService {
             response.setMessage(e.getMessage());
         }
         return response;
+    }
+
+    /**
+     * EmployeeUserInfo 목록에 employeeName, rankCode, storeName을 배치 조인으로 채움
+     */
+    private List<DtoEmployeeUserInfo> enrichWithEmployeeInfo(List<EmployeeUserInfo> entities) {
+        Set<String> employeeCodes = entities.stream()
+                .map(EmployeeUserInfo::getEmployeeCode)
+                .filter(c -> c != null && !c.isBlank())
+                .collect(Collectors.toSet());
+
+        Map<String, Employee> employeeMap = employeeCodes.isEmpty() ? Map.of() :
+                employeeRepository.findByEmployeeCodeIn(employeeCodes).stream()
+                        .collect(Collectors.toMap(Employee::getEmployeeCode, e -> e, (a, b) -> a));
+
+        Set<String> storeCodes = employeeMap.values().stream()
+                .map(Employee::getStoreCode)
+                .filter(c -> c != null && !c.isBlank())
+                .collect(Collectors.toSet());
+
+        Map<String, String> storeNameMap = storeCodes.isEmpty() ? Map.of() :
+                storeMasterRepository.findAllById(storeCodes).stream()
+                        .collect(Collectors.toMap(StoreMaster::getStoreCode, StoreMaster::getStoreName, (a, b) -> a));
+
+        return entities.stream().map(entity -> {
+            DtoEmployeeUserInfo dto = new DtoEmployeeUserInfo(entity);
+            Employee emp = employeeMap.get(entity.getEmployeeCode());
+            if (emp != null) {
+                dto.setEmployeeName(emp.getEmployeeName());
+                dto.setRankCode(emp.getRankCode());
+                if (emp.getStoreCode() != null) {
+                    dto.setStoreName(storeNameMap.getOrDefault(emp.getStoreCode(), ""));
+                }
+            }
+            return dto;
+        }).toList();
     }
 }

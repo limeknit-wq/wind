@@ -130,6 +130,11 @@ public class DtoContractMaster {
     private String transferOutDate;
     private String transferInDate;
 
+    // 조인 enrichment 필드 (서비스에서 설정)
+    private String recruitEmployeeName;
+    private String collectionEmployeeName;
+    private String insuranceCompanyName;
+
     public DtoContractMaster(ContractMaster entity) {
         this.insuranceCompanyCode = entity.getInsuranceCompanyCode();
         this.policyNumber = entity.getPolicyNumber();
