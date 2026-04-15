@@ -20,6 +20,8 @@ export const commissionApi = {
     centerCode?: string;
     teamCode?: string;
     employeeCode?: string;
+    page?: number;
+    size?: number;
   }) => apiClient.get<CommissionSummaryEmployee[]>('/v1/commission/summary', { params }),
 
   /** 수수료내역조회(본인) - 사원코드 기준 개인 수수료 이력 조회 */
@@ -27,6 +29,8 @@ export const commissionApi = {
     employeeCode?: string;
     startMonth?: string;
     endMonth?: string;
+    page?: number;
+    size?: number;
   }) => apiClient.get<CommissionSummaryEmployee[]>('/v1/commission/summary/personal', { params }),
 
   // ── Payment endpoints (/api/v1/commission/payment) ──
@@ -36,6 +40,8 @@ export const commissionApi = {
     paymentMonth?: string;
     employeeCode?: string;
     commissionCode?: string;
+    page?: number;
+    size?: number;
   }) => apiClient.get<PayPaymentByItem[]>('/v1/commission/payment/by-agent', { params }),
 
   /** 지급수수료(증번별) - 증권번호별항목 조회 */
@@ -44,18 +50,24 @@ export const commissionApi = {
     employeeCode?: string;
     policyNumber?: string;
     commissionCode?: string;
+    page?: number;
+    size?: number;
   }) => apiClient.get<PayPaymentByPolicy[]>('/v1/commission/payment/by-policy', { params }),
 
   /** 지급상세내역 - 사원별 수수료상세 조회 */
   getPaymentDetail: (params?: {
     performanceMonth?: string;
     employeeCode?: string;
+    page?: number;
+    size?: number;
   }) => apiClient.get<CommissionDetailEmployee[]>('/v1/commission/payment/detail', { params }),
 
   /** 수수료건별리스트 - 업적년월 기준 수수료 목록 */
   getPaymentList: (params?: {
     performanceMonth?: string;
     headquartersCode?: string;
+    page?: number;
+    size?: number;
   }) => apiClient.get<CommissionDetailEmployee[]>('/v1/commission/payment/list', { params }),
 
   // ── Reserve endpoints (/api/v1/commission/reserve) ──
@@ -66,6 +78,8 @@ export const commissionApi = {
     employeeCode?: string;
     accumulationType?: string;
     headquartersCode?: string;
+    page?: number;
+    size?: number;
   }) => apiClient.get<CommissionAccumulation[]>('/v1/commission/reserve', { params }),
 
   // ── Unreturned endpoints (/api/v1/commission/unreturned) ──
@@ -75,5 +89,7 @@ export const commissionApi = {
     unrecoveredDate?: string;
     employeeCode?: string;
     headquartersCode?: string;
+    page?: number;
+    size?: number;
   }) => apiClient.get<UnrecoveredMaster[]>('/v1/commission/unreturned', { params }),
 };

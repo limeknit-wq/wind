@@ -23,6 +23,8 @@ export const complianceApi = {
     status?: string;
     complaintCategory?: string;
     employeeCode?: string;
+    page?: number;
+    size?: number;
   }) => apiClient.get<Complaint[]>('/v1/compliance/complaints', { params }),
 
   /** 민원 상세 조회 */
@@ -46,6 +48,8 @@ export const complianceApi = {
     complaintCategory?: string;
     startDate?: string;
     endDate?: string;
+    page?: number;
+    size?: number;
   }) => apiClient.get<InsuranceCompanyComplaint[]>('/v1/compliance/complaints/insurance-company', { params }),
 
   /** 보험사 민원 등록 */
@@ -60,12 +64,16 @@ export const complianceApi = {
     insuranceCompanyCode?: string;
     startDate?: string;
     endDate?: string;
+    page?: number;
+    size?: number;
   }) => apiClient.get<ImperfectSales[]>('/v1/compliance/complaints/imperfect-sales', { params }),
 
   /** 불완전판매 통계 조회 */
   getImperfectSalesStats: (params?: {
     accyymm?: string;
     cdBranch?: string;
+    page?: number;
+    size?: number;
   }) => apiClient.get<ImperfectSalesStats[]>('/v1/compliance/complaints/imperfect-sales/stats', { params }),
 
   // ── Education endpoints (/api/v1/compliance/education) ──
@@ -74,6 +82,8 @@ export const complianceApi = {
   getCourses: (params?: {
     educationType?: string;
     educationCourseName?: string;
+    page?: number;
+    size?: number;
   }) => apiClient.get<EducationCourse[]>('/v1/compliance/education/courses', { params }),
 
   /** 교육과정 상세 조회 */
@@ -85,6 +95,8 @@ export const complianceApi = {
     educationCourseSerialNumber?: number;
     employeeCode?: string;
     trainingCompletedYn?: string;
+    page?: number;
+    size?: number;
   }) => apiClient.get<EducationCompletion[]>('/v1/compliance/education/completion', { params }),
 
   // ── Monitoring endpoints (/api/v1/compliance/monitoring) ──
@@ -94,18 +106,24 @@ export const complianceApi = {
     baseMonth?: string;
     progressStatus?: string;
     employeeCode?: string;
+    page?: number;
+    size?: number;
   }) => apiClient.get<RiskHighAmountLapse[]>('/v1/compliance/monitoring/high-amount-lapse', { params }),
 
   /** 동일계약분산계약 조회 */
   getDuplicateContracts: (params?: {
     baseMonth?: string;
     employeeCode?: string;
+    page?: number;
+    size?: number;
   }) => apiClient.get<RiskDuplicateContract[]>('/v1/compliance/monitoring/duplicate-contracts', { params }),
 
   /** 자기계약 조회 */
   getSelfContracts: (params?: {
     baseMonth?: string;
     employeeCode?: string;
+    page?: number;
+    size?: number;
   }) => apiClient.get<RiskSelfContract[]>('/v1/compliance/monitoring/self-contracts', { params }),
 
   /** 비가동자 조회 */
@@ -113,6 +131,8 @@ export const complianceApi = {
     baseMonth?: string;
     progressStatus?: string;
     employeeCode?: string;
+    page?: number;
+    size?: number;
   }) => apiClient.get<RiskInactiveAgent[]>('/v1/compliance/monitoring/inactive-agents', { params }),
 
   /** 월말월초집중계약 조회 */
@@ -120,6 +140,8 @@ export const complianceApi = {
     performanceMonth?: string;
     category?: string;
     employeeCode?: string;
+    page?: number;
+    size?: number;
   }) => apiClient.get<RiskMonthEndConcentrated[]>('/v1/compliance/monitoring/month-end-concentrated', { params }),
 
   // ── Sanction endpoints (/api/v1/compliance/sanctions) ──
@@ -130,6 +152,8 @@ export const complianceApi = {
     sanctionCategory?: string;
     startDate?: string;
     endDate?: string;
+    page?: number;
+    size?: number;
   }) => apiClient.get<Sanction[]>('/v1/compliance/sanctions', { params }),
 
   /** 제재 상세 조회 */
@@ -146,11 +170,49 @@ export const complianceApi = {
   getRmsResults: (params?: {
     accyymm?: string;
     cdBranch?: string;
+    page?: number;
+    size?: number;
   }) => apiClient.get<RmsResult[]>('/v1/compliance/rms/results', { params }),
 
   /** RMS 가중치 조회 */
   getRmsWeights: (params?: {
     accyymm?: string;
     cdBranch?: string;
+    page?: number;
+    size?: number;
   }) => apiClient.get<RmsResult[]>('/v1/compliance/rms/weights', { params }),
+
+  // ── Periodic Report endpoints (/api/v1/compliance/periodic-reports) ──
+
+  /** 정기보고서 조회 (reportNumber: 1~7) */
+  getPeriodicReport: (reportNumber: number, params?: {
+    page?: number;
+    size?: number;
+  }) => apiClient.get(`/v1/compliance/periodic-reports/${reportNumber}`, { params }),
+
+  // ── Generic Compliance endpoints (/api/v1/compliance/generic) ──
+
+  /** 현장점검이력 조회 */
+  getFieldInspectionHistory: (params?: { page?: number; size?: number }) =>
+    apiClient.get('/v1/compliance/generic/field-inspection-history', { params }),
+
+  /** 종신계약다건설계사 조회 */
+  getWholeLifeMulti: (params?: { page?: number; size?: number }) =>
+    apiClient.get('/v1/compliance/generic/whole-life-multi', { params }),
+
+  /** 유지율상세 조회 */
+  getRetentionDetail: (params?: { page?: number; size?: number }) =>
+    apiClient.get('/v1/compliance/generic/retention-detail', { params }),
+
+  /** 연체율 조회 */
+  getOverdueRate: (params?: { page?: number; size?: number }) =>
+    apiClient.get('/v1/compliance/generic/overdue-rate', { params }),
+
+  /** 재정보증이력 조회 */
+  getGuaranteeHistory: (params?: { page?: number; size?: number }) =>
+    apiClient.get('/v1/compliance/generic/guarantee-history', { params }),
+
+  /** 이해관계계약 조회 */
+  getInterestContract: (params?: { page?: number; size?: number }) =>
+    apiClient.get('/v1/compliance/generic/interest-contract', { params }),
 };

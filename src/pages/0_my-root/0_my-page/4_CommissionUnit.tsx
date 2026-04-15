@@ -63,12 +63,17 @@ export default function CommissionUnit() {
   const [excludeRetired, setExcludeRetired] = useState(false);
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
+  const [totalPages, setTotalPages] = useState(0);
+  const [currentPage, setCurrentPage] = useState(0);
 
-  const fetchData = async () => {
+  const fetchData = async (page = 0) => {
     try {
-      const res = await mypageApi.getCommissionUnit();
-      setData(res.data);
-      setTotalCount(res.data.length);
+      const res = await mypageApi.getCommissionUnit({ page, size: 20 });
+      const result = res.data?.content ?? res.data ?? [];
+      setData(Array.isArray(result) ? result : []);
+      setTotalCount(res.data?.totalElements ?? (Array.isArray(result) ? result.length : 0));
+      setTotalPages(res.data?.totalPages ?? 1);
+      setCurrentPage(res.data?.currentPage ?? page);
     } catch (error) {
       console.error('Failed to fetch commission unit:', error);
     }
@@ -79,7 +84,11 @@ export default function CommissionUnit() {
   }, []);
 
   const handleSearch = () => {
-    fetchData();
+    fetchData(0);
+  };
+
+  const handlePageChange = (page: number) => {
+    fetchData(page);
   };
 
   return (
@@ -119,6 +128,9 @@ export default function CommissionUnit() {
         footerData={footerData}
         title="수수료내역조회(사업단)"
         totalCount={totalCount}
+        currentPage={currentPage}
+        totalPages={totalPages}
+        onPageChange={handlePageChange}
       />
     </div>
   );

@@ -1,5 +1,5 @@
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
@@ -24,15 +24,13 @@ export default function TaxInvoice() {
   const yearMonthOptions = generateYearMonthOptions();
 
   const fetchData = () => {
+    if (!baseMonth) return;
     accountingApi.getYearBizResult({ accyyyy: baseMonth }).then((res) => {
-      setData(res.data);
-      setTotalCount(res.data.length);
+      const result = res.data as any;
+      setData(result.content ?? []);
+      setTotalCount(result.totalElements ?? 0);
     });
   };
-
-  useEffect(() => {
-    fetchData();
-  }, []);
 
   const handleSearch = () => {
     fetchData();

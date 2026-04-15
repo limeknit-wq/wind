@@ -37,9 +37,10 @@ export default function FcAccountTransfer() {
   const yearMonthOptions = generateYearMonthOptions();
 
   const fetchData = () => {
-    accountingApi.getTransfers({ accyymm: paymentMonth }).then((res) => {
-      setData(res.data);
-      setTotalCount(res.data.length);
+    accountingApi.getTransfers({ accyymm: paymentMonth || undefined }).then((res) => {
+      const result = res.data as any;
+      setData(result.content ?? []);
+      setTotalCount(result.totalElements ?? 0);
     });
   };
 

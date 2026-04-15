@@ -24,9 +24,10 @@ export default function HoldPerson() {
   const yearMonthOptions = generateYearMonthOptions();
 
   const fetchData = () => {
-    accountingApi.getHoldPersons({ baseMonth: performanceMonth }).then((res) => {
-      setData(res.data);
-      setTotalCount(res.data.length);
+    accountingApi.getHoldPersons({ baseMonth: performanceMonth || undefined }).then((res) => {
+      const result = res.data as any;
+      setData(result.content ?? []);
+      setTotalCount(result.totalElements ?? 0);
     });
   };
 

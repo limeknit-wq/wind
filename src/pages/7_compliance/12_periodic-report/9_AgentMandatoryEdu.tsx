@@ -1,9 +1,11 @@
 
+import { useState } from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
 import { OrgFilter, DateRangeFilter, SelectFilter, SearchInput } from '../../../components/shared/FilterField';
 import { EDUCATION_TYPE_OPTIONS, COMPLETION_STATUS_OPTIONS } from '../../../constants/options';
+import { hrApi } from '../../../api/2_hr';
 
 const columns = [
   { key: 'empCode', label: '사원코드' },
@@ -15,7 +17,25 @@ const columns = [
 ];
 
 export default function AgentMandatoryEdu() {
-  const handleSearch = () => {};
+  const [data, setData] = useState<any[]>([]);
+  const [totalCount, setTotalCount] = useState(0);
+  const [currentPage, setCurrentPage] = useState(0);
+  const [totalPages, setTotalPages] = useState(0);
+
+  const fetchData = async (page: number) => {
+    try {
+      const res = await hrApi.getMandatoryEducation({ page, size: 20 });
+      setData(res.data.content || []);
+      setTotalCount(res.data.totalElements || 0);
+      setTotalPages(res.data.totalPages || 0);
+      setCurrentPage(page);
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  const handleSearch = () => fetchData(0);
+  const handlePageChange = (page: number) => fetchData(page);
 
   return (
     <div className="page-content">
@@ -30,7 +50,15 @@ export default function AgentMandatoryEdu() {
           <SearchInput placeholder="사원명" />
         </FilterRow>
       </FilterArea>
-      <DataTable columns={columns} data={[]} title="설계사대상의무교육 추가교육" totalCount={0} />
+      <DataTable
+        columns={columns}
+        data={data}
+        title="설계사대상의무교육 추가교육"
+        totalCount={totalCount}
+        currentPage={currentPage}
+        totalPages={totalPages}
+        onPageChange={handlePageChange}
+      />
     </div>
   );
 }

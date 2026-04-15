@@ -1,3 +1,5 @@
+import { useState, useEffect } from 'react';
+
 interface DataTableColumn {
   key: string;
   label: string;
@@ -16,6 +18,11 @@ interface DataTableProps {
   title?: string;
   onRowClick?: (row: any, index: number) => void;
   selectedIndex?: number;
+  pageSize?: number;
+  // Server-side pagination props
+  currentPage?: number;
+  totalPages?: number;
+  onPageChange?: (page: number) => void;
 }
 
 export default function DataTable({
@@ -27,9 +34,40 @@ export default function DataTable({
   title,
   onRowClick,
   selectedIndex,
+  pageSize = 20,
+  currentPage: serverPage,
+  totalPages: serverTotalPages,
+  onPageChange,
 }: DataTableProps) {
   const safeData: any[] = Array.isArray(data) ? data : (data as any)?.content ?? [];
   const count = totalCount !== undefined ? totalCount : safeData.length;
+
+  // Server-side pagination mode when onPageChange is provided
+  const isServerPagination = !!onPageChange;
+
+  // Client-side pagination state
+  const [clientPage, setClientPage] = useState(1);
+  const clientTotalPages = Math.max(1, Math.ceil(safeData.length / pageSize));
+
+  useEffect(() => {
+    setClientPage(1);
+  }, [data]);
+
+  // Determine which pagination to use
+  const displayCurrentPage = isServerPagination ? (serverPage ?? 0) : clientPage - 1;
+  const displayTotalPages = isServerPagination ? (serverTotalPages ?? 1) : clientTotalPages;
+
+  // For client-side, slice the data; for server-side, use data as-is (already paginated)
+  const startIdx = isServerPagination ? 0 : (clientPage - 1) * pageSize;
+  const displayData = isServerPagination ? safeData : safeData.slice(startIdx, startIdx + pageSize);
+
+  const handlePageChange = (page: number) => {
+    if (isServerPagination) {
+      onPageChange!(page);
+    } else {
+      setClientPage(page + 1);
+    }
+  };
 
   // Flatten columns to get all leaf columns (for tbody/tfoot rendering)
   const leafColumns: { key: string; width?: number; align?: 'left' | 'center' | 'right' }[] = [];
@@ -43,12 +81,10 @@ export default function DataTable({
     }
   });
 
-  // Determine if we have any grouped headers
   const hasGroupedHeaders = columns.some((col) => col.children && col.children.length > 0);
 
   const renderHeaderRows = () => {
     if (!hasGroupedHeaders) {
-      // Single header row
       return (
         <tr>
           {columns.map((col) => (
@@ -66,7 +102,6 @@ export default function DataTable({
       );
     }
 
-    // Two header rows for grouped columns
     return (
       <>
         <tr>
@@ -113,6 +148,8 @@ export default function DataTable({
     );
   };
 
+  const showPagination = displayTotalPages > 1;
+
   return (
     <div className="data-table-section">
       {(title || count !== undefined) && (
@@ -125,35 +162,38 @@ export default function DataTable({
         <table className="data-table">
           <thead>{renderHeaderRows()}</thead>
           <tbody>
-            {safeData.length === 0 ? (
+            {displayData.length === 0 ? (
               <tr>
                 <td colSpan={leafColumns.length}>
                   <div className="no-data">{noDataText}</div>
                 </td>
               </tr>
             ) : (
-              safeData.map((row, rowIndex) => (
-                <tr
-                  key={rowIndex}
-                  className={selectedIndex === rowIndex ? 'selected' : undefined}
-                  onClick={() => onRowClick?.(row, rowIndex)}
-                  style={onRowClick ? { cursor: 'pointer' } : undefined}
-                >
-                  {leafColumns.map((col) => (
-                    <td
-                      key={col.key}
-                      style={{
-                        width: col.width || undefined,
-                        textAlign: col.align || 'center',
-                      }}
-                    >
-                      {row[col.key] !== undefined && row[col.key] !== null
-                        ? String(row[col.key])
-                        : ''}
-                    </td>
-                  ))}
-                </tr>
-              ))
+              displayData.map((row, rowIndex) => {
+                const globalIndex = startIdx + rowIndex;
+                return (
+                  <tr
+                    key={globalIndex}
+                    className={selectedIndex === globalIndex ? 'selected' : undefined}
+                    onClick={() => onRowClick?.(row, globalIndex)}
+                    style={onRowClick ? { cursor: 'pointer' } : undefined}
+                  >
+                    {leafColumns.map((col) => (
+                      <td
+                        key={col.key}
+                        style={{
+                          width: col.width || undefined,
+                          textAlign: col.align || 'center',
+                        }}
+                      >
+                        {row[col.key] !== undefined && row[col.key] !== null
+                          ? String(row[col.key])
+                          : ''}
+                      </td>
+                    ))}
+                  </tr>
+                );
+              })
             )}
           </tbody>
           {footerData && safeData.length > 0 && (
@@ -171,6 +211,53 @@ export default function DataTable({
           )}
         </table>
       </div>
+      {showPagination && (
+        <div className="pagination">
+          <button
+            className="pagination-btn"
+            onClick={() => handlePageChange(0)}
+            disabled={displayCurrentPage === 0}
+          >
+            {'<<'}
+          </button>
+          <button
+            className="pagination-btn"
+            onClick={() => handlePageChange(displayCurrentPage - 1)}
+            disabled={displayCurrentPage === 0}
+          >
+            {'<'}
+          </button>
+          {(() => {
+            const pages: number[] = [];
+            const startP = Math.max(0, displayCurrentPage - 4);
+            const endP = Math.min(displayTotalPages - 1, startP + 9);
+            for (let i = startP; i <= endP; i++) pages.push(i);
+            return pages.map((p) => (
+              <button
+                key={p}
+                className={`pagination-btn ${p === displayCurrentPage ? 'active' : ''}`}
+                onClick={() => handlePageChange(p)}
+              >
+                {p + 1}
+              </button>
+            ));
+          })()}
+          <button
+            className="pagination-btn"
+            onClick={() => handlePageChange(displayCurrentPage + 1)}
+            disabled={displayCurrentPage >= displayTotalPages - 1}
+          >
+            {'>'}
+          </button>
+          <button
+            className="pagination-btn"
+            onClick={() => handlePageChange(displayTotalPages - 1)}
+            disabled={displayCurrentPage >= displayTotalPages - 1}
+          >
+            {'>>'}
+          </button>
+        </div>
+      )}
     </div>
   );
 }

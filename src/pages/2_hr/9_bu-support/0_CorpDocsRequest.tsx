@@ -1,8 +1,10 @@
 
+import { useState } from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
 import { OrgFilter } from '../../../components/shared/FilterField';
+import { hrApi } from '../../../api/2_hr';
 
 const columns = [
   { key: 'requestType', label: '신청종류', width: 100 },
@@ -14,7 +16,25 @@ const columns = [
 ];
 
 export default function CorpDocsRequest() {
-  const handleSearch = () => {};
+  const [data, setData] = useState<any[]>([]);
+  const [totalCount, setTotalCount] = useState(0);
+  const [currentPage, setCurrentPage] = useState(0);
+  const [totalPages, setTotalPages] = useState(0);
+
+  const fetchData = async (page: number) => {
+    try {
+      const res = await hrApi.getCorpDocs({ page, size: 20 });
+      setData(res.data.content || []);
+      setTotalCount(res.data.totalElements || 0);
+      setTotalPages(res.data.totalPages || 0);
+      setCurrentPage(page);
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  const handleSearch = () => fetchData(0);
+  const handlePageChange = (page: number) => fetchData(page);
 
   return (
     <div className="page-content">
@@ -23,7 +43,15 @@ export default function CorpDocsRequest() {
           <OrgFilter />
         </FilterRow>
       </FilterArea>
-      <DataTable columns={columns} data={[]} title="법인서류신청" totalCount={0} />
+      <DataTable
+        columns={columns}
+        data={data}
+        title="법인서류신청"
+        totalCount={totalCount}
+        currentPage={currentPage}
+        totalPages={totalPages}
+        onPageChange={handlePageChange}
+      />
     </div>
   );
 }

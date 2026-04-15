@@ -58,12 +58,17 @@ export default function CommissionPersonal() {
   const [endDate, setEndDate] = useState('2026-02-28');
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
+  const [totalPages, setTotalPages] = useState(0);
+  const [currentPage, setCurrentPage] = useState(0);
 
-  const fetchData = async () => {
+  const fetchData = async (page = 0) => {
     try {
-      const res = await mypageApi.getCommission();
-      setData(res.data);
-      setTotalCount(res.data.length);
+      const res = await mypageApi.getCommission({ page, size: 20 });
+      const result = res.data?.content ?? res.data ?? [];
+      setData(Array.isArray(result) ? result : []);
+      setTotalCount(res.data?.totalElements ?? (Array.isArray(result) ? result.length : 0));
+      setTotalPages(res.data?.totalPages ?? 1);
+      setCurrentPage(res.data?.currentPage ?? page);
     } catch (error) {
       console.error('Failed to fetch commission personal:', error);
     }
@@ -74,7 +79,11 @@ export default function CommissionPersonal() {
   }, []);
 
   const handleSearch = () => {
-    fetchData();
+    fetchData(0);
+  };
+
+  const handlePageChange = (page: number) => {
+    fetchData(page);
   };
 
   return (
@@ -98,6 +107,9 @@ export default function CommissionPersonal() {
         footerData={footerData}
         title="수수료내역조회(본인)"
         totalCount={totalCount}
+        currentPage={currentPage}
+        totalPages={totalPages}
+        onPageChange={handlePageChange}
       />
     </div>
   );

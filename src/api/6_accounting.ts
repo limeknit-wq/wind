@@ -23,6 +23,8 @@ export const accountingApi = {
     noEmp?: string;
     nmKorname?: string;
     ynSend?: string;
+    page?: number;
+    size?: number;
   }) => apiClient.get<Transfer[]>('/v1/accounting/transfer', { params }),
 
   /** FC계좌 상세 조회 (사원코드 기준) */

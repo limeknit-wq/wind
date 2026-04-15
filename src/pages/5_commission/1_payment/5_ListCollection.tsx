@@ -27,13 +27,18 @@ const columns = [
 export default function ListCollection() {
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
+  const [totalPages, setTotalPages] = useState(0);
+  const [currentPage, setCurrentPage] = useState(0);
   const [performanceMonth, setPerformanceMonth] = useState('');
   const yearMonthOptions = generateYearMonthOptions();
 
-  const fetchData = () => {
-    commissionApi.getPaymentList({ performanceMonth }).then((res) => {
-      setData(res.data);
-      setTotalCount(res.data.length);
+  const fetchData = (page = 0) => {
+    commissionApi.getPaymentList({ performanceMonth, page, size: 20 }).then((res) => {
+      const result = res.data?.content ?? res.data ?? [];
+      setData(Array.isArray(result) ? result : []);
+      setTotalCount(res.data?.totalElements ?? (Array.isArray(result) ? result.length : 0));
+      setTotalPages(res.data?.totalPages ?? 1);
+      setCurrentPage(res.data?.currentPage ?? page);
     });
   };
 
@@ -42,7 +47,11 @@ export default function ListCollection() {
   }, []);
 
   const handleSearch = () => {
-    fetchData();
+    fetchData(0);
+  };
+
+  const handlePageChange = (page: number) => {
+    fetchData(page);
   };
 
   return (
@@ -53,7 +62,7 @@ export default function ListCollection() {
           <SelectFilter label="업적년월" value={performanceMonth} onChange={setPerformanceMonth} options={yearMonthOptions} />
         </FilterRow>
       </FilterArea>
-      <DataTable columns={columns} data={data} title="수수료건별리스트(표준)_수금조직" totalCount={totalCount} />
+      <DataTable columns={columns} data={data} title="수수료건별리스트(표준)_수금조직" totalCount={totalCount} currentPage={currentPage} totalPages={totalPages} onPageChange={handlePageChange} />
     </div>
   );
 }

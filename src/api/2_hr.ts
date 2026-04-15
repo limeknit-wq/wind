@@ -4,7 +4,7 @@ import type { Employee, StoreMaster, EmployeeUserInfo } from '../types';
 export const hrApi = {
   // ── Employee endpoints (/api/v1/hr/employees) ──
 
-  /** 사원 목록 조회 (필터 조건 적용) */
+  /** 사원 목록 조회 (필터 조건 적용 + 페이지네이션) */
   getEmployees: (params?: {
     storeCode?: string;
     employeeName?: string;
@@ -15,13 +15,15 @@ export const hrApi = {
     businessUnitCode?: string;
     branchCode?: string;
     channel?: string;
+    page?: number;
+    size?: number;
   }) => apiClient.get<Employee[]>('/v1/hr/employees', { params }),
 
   /** 사원 상세 조회 (사원코드) */
   getEmployee: (employeeCode: string) =>
     apiClient.get<Employee>(`/v1/hr/employees/${employeeCode}`),
 
-  /** 사원현황 조회 (조직 계층별 + 재직구분) */
+  /** 사원현황 조회 (조직 계층별 + 재직구분 + 페이지네이션) */
   getEmployeeStatus: (params?: {
     storeCode?: string;
     headquartersCode?: string;
@@ -29,6 +31,8 @@ export const hrApi = {
     branchCode?: string;
     employmentType?: string;
     resignedYn?: string;
+    page?: number;
+    size?: number;
   }) => apiClient.get<Employee[]>('/v1/hr/employees/status', { params }),
 
   // ── Organization endpoints (/api/v1/hr/organizations) ──
@@ -38,7 +42,7 @@ export const hrApi = {
     directStoreCode?: string;
   }) => apiClient.get<StoreMaster[]>('/v1/hr/organizations', { params }),
 
-  /** 점포 목록 조회 (필터 조건 적용) */
+  /** 점포 목록 조회 (필터 조건 적용 + 페이지네이션) */
   getStores: (params?: {
     storeCode?: string;
     storeName?: string;
@@ -49,19 +53,77 @@ export const hrApi = {
     businessUnitCode?: string;
     branchCode?: string;
     useYn?: string;
+    page?: number;
+    size?: number;
   }) => apiClient.get<StoreMaster[]>('/v1/hr/organizations/stores', { params }),
 
   /** 점포 상세 조회 (점포코드) */
   getStore: (storeCode: string) =>
     apiClient.get<StoreMaster>(`/v1/hr/organizations/stores/${storeCode}`),
 
+  // ── Generic HR endpoints (/api/v1/hr/generic) ──
+
+  /** 전보/복직 조회 */
+  getTransfers: (params?: { page?: number; size?: number }) =>
+    apiClient.get('/v1/hr/generic/transfers', { params }),
+
+  /** 해촉관리 조회 */
+  getDismissals: (params?: { page?: number; size?: number }) =>
+    apiClient.get('/v1/hr/generic/dismissals', { params }),
+
+  /** 위촉관리 조회 */
+  getAppointments: (params?: { page?: number; size?: number }) =>
+    apiClient.get('/v1/hr/generic/appointments', { params }),
+
+  /** 지점임대차 조회 */
+  getRents: (params?: { page?: number; size?: number }) =>
+    apiClient.get('/v1/hr/generic/rents', { params }),
+
+  /** 보수교육 조회 */
+  getContinuingEducation: (params?: { page?: number; size?: number }) =>
+    apiClient.get('/v1/hr/generic/continuing-education', { params }),
+
+  /** 재정보증(서울보증) 조회 */
+  getGuarantees: (params?: { page?: number; size?: number }) =>
+    apiClient.get('/v1/hr/generic/guarantees', { params }),
+
+  /** 증명서발급 조회 */
+  getCertificates: (params?: { page?: number; size?: number }) =>
+    apiClient.get('/v1/hr/generic/certificates', { params }),
+
+  /** 보험사지점코드관리(본사) 조회 */
+  getInsuranceBranchCodeHq: (params?: { page?: number; size?: number }) =>
+    apiClient.get('/v1/hr/generic/insurance-branch-code-hq', { params }),
+
+  /** 보험사지점코드 조회 (페이지네이션) */
+  getInsuranceBranchCodes: (params?: {
+    storeCode?: string;
+    insuranceCompanyCode?: string;
+    page?: number;
+    size?: number;
+  }) => apiClient.get('/v1/hr/organizations/insurance-branch-codes', { params }),
+
   // ── Agent Code endpoints (/api/v1/hr/agent-codes) ──
 
-  /** 사용인코드 목록 조회 (필터 조건 적용) */
+  /** 사용인코드 목록 조회 (필터 조건 적용 + 페이지네이션) */
   getAgentCodes: (params?: {
     employeeCode?: string;
     insuranceCompanyCode?: string;
     agentCode?: string;
     settlementStoreCode?: string;
+    page?: number;
+    size?: number;
   }) => apiClient.get<EmployeeUserInfo[]>('/v1/hr/agent-codes', { params }),
+
+  /** 의무교육관리 조회 */
+  getMandatoryEducation: (params?: { page?: number; size?: number }) =>
+    apiClient.get('/v1/hr/generic/mandatory-education', { params }),
+
+  /** 사용인감대장 조회 */
+  getSealLedger: (params?: { page?: number; size?: number }) =>
+    apiClient.get('/v1/hr/generic/seal-ledger', { params }),
+
+  /** 법인서류신청 조회 */
+  getCorpDocs: (params?: { page?: number; size?: number }) =>
+    apiClient.get('/v1/hr/generic/corp-docs', { params }),
 };

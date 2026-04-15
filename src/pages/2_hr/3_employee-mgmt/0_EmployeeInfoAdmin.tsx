@@ -1,5 +1,5 @@
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
@@ -17,20 +17,25 @@ const columns = [
 export default function EmployeeInfoAdmin() {
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
+  const [currentPage, setCurrentPage] = useState(0);
+  const [totalPages, setTotalPages] = useState(0);
 
-  const fetchData = () => {
-    hrApi.getEmployees().then((res) => {
-      setData(res.data);
-      setTotalCount(res.data.length);
+  const fetchData = (page = 0) => {
+    hrApi.getEmployees({ page, size: 20 }).then((res) => {
+      const result = res.data as any;
+      setData(result.content ?? result);
+      setTotalCount(result.totalElements ?? (result.content ?? result).length);
+      setTotalPages(Math.ceil((result.totalElements ?? (result.content ?? result).length) / 20));
+      setCurrentPage(page);
     });
   };
 
-  useEffect(() => {
-    fetchData();
-  }, []);
-
   const handleSearch = () => {
-    fetchData();
+    fetchData(0);
+  };
+
+  const handlePageChange = (page: number) => {
+    fetchData(page);
   };
 
   return (
@@ -40,7 +45,15 @@ export default function EmployeeInfoAdmin() {
           <OrgFilter />
         </FilterRow>
       </FilterArea>
-      <DataTable columns={columns} data={data} title="사원정보(관리자)" totalCount={totalCount} />
+      <DataTable
+        columns={columns}
+        data={data}
+        title="사원정보(관리자)"
+        totalCount={totalCount}
+        currentPage={currentPage}
+        totalPages={totalPages}
+        onPageChange={handlePageChange}
+      />
     </div>
   );
 }

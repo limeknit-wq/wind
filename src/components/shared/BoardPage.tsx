@@ -1,11 +1,13 @@
-import { useState } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import FilterArea from './FilterArea';
 import FilterRow from './FilterRow';
 import { SelectFilter, TextFilter } from './FilterField';
 import DataTable from './DataTable';
+import { boardApi } from '../../api/1_board';
 
 interface BoardPageProps {
   title: string;
+  boardId: string;
 }
 
 const columns = [
@@ -19,18 +21,59 @@ const columns = [
   { key: 'registeredDate', label: '등록일', width: 100 },
 ];
 
-export default function BoardPage({ title }: BoardPageProps) {
+function formatDate(dateStr?: string | null): string {
+  if (!dateStr) return '';
+  return dateStr.substring(0, 10);
+}
+
+export default function BoardPage({ title, boardId }: BoardPageProps) {
   const [searchField, setSearchField] = useState('title');
   const [searchKeyword, setSearchKeyword] = useState('');
+  const [data, setData] = useState<any[]>([]);
+  const [totalCount, setTotalCount] = useState(0);
+  const [page, setPage] = useState(0);
+
+  const fetchPosts = useCallback(async (keyword?: string) => {
+    try {
+      const res = await boardApi.getPosts(boardId, {
+        page,
+        size: 20,
+        searchKeyword: keyword || undefined,
+      });
+      const result = res.data as any;
+      const content = result?.content ?? result ?? [];
+      const total = result?.totalElements ?? content.length ?? 0;
+      const rows = (Array.isArray(content) ? content : []).map((post: any) => ({
+        no: post.idx,
+        category: post.category || '',
+        title: post.title || '',
+        views: post.readcount ?? 0,
+        author: post.editNoEmp || '',
+        modifiedDate: formatDate(post.editdate),
+        registrant: post.noEmp || '',
+        registeredDate: formatDate(post.regdate),
+      }));
+      setData(rows);
+      setTotalCount(total);
+    } catch {
+      setData([]);
+      setTotalCount(0);
+    }
+  }, [boardId, page]);
+
+  useEffect(() => {
+    fetchPosts();
+  }, [fetchPosts]);
 
   const handleSearch = () => {
-    // Search logic
+    setPage(0);
+    fetchPosts(searchKeyword);
   };
 
   return (
     <div className="page-content">
       <div className="page-actions" style={{ marginBottom: 8 }}>
-        <button type="button" className="btn btn-primary">조회</button>
+        <button type="button" className="btn btn-primary" onClick={handleSearch}>조회</button>
         <button type="button" className="btn">신규</button>
       </div>
 
@@ -57,9 +100,9 @@ export default function BoardPage({ title }: BoardPageProps) {
 
       <DataTable
         columns={columns}
-        data={[]}
+        data={data}
         title={title}
-        totalCount={0}
+        totalCount={totalCount}
       />
     </div>
   );

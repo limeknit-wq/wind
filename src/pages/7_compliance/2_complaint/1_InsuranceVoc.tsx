@@ -1,5 +1,5 @@
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
@@ -22,26 +22,39 @@ const columns = [
 export default function InsuranceVoc() {
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
+  const [page, setPage] = useState(0);
+  const [totalPages, setTotalPages] = useState(0);
   const [insuranceCompany, setInsuranceCompany] = useState('');
   const [complaintType, setComplaintType] = useState('');
   const [processingStatus, setProcessingStatus] = useState('');
 
-  const fetchData = () => {
-    complianceApi.getInsuranceCompanyComplaints({
-      insuranceCompanyCode: insuranceCompany || undefined,
-      complaintCategory: complaintType || undefined,
-    }).then((res) => {
-      setData(res.data);
-      setTotalCount(res.data.length);
-    });
-  };
+  const fetchData = useCallback(async (fetchPage?: number) => {
+    try {
+      const res = await complianceApi.getInsuranceCompanyComplaints({
+        insuranceCompanyCode: insuranceCompany || undefined,
+        complaintCategory: complaintType || undefined,
+        page: fetchPage ?? page,
+        size: 20,
+      });
+      const result = res.data as any;
+      const content = result?.content ?? [];
+      setData(content);
+      setTotalCount(result?.totalElements ?? content.length);
+      setTotalPages(result?.totalPages ?? 1);
+    } catch {
+      setData([]);
+      setTotalCount(0);
+      setTotalPages(0);
+    }
+  }, [page, insuranceCompany, complaintType]);
 
   useEffect(() => {
     fetchData();
-  }, []);
+  }, [fetchData]);
 
   const handleSearch = () => {
-    fetchData();
+    setPage(0);
+    fetchData(0);
   };
 
   return (
@@ -59,7 +72,7 @@ export default function InsuranceVoc() {
           <SearchInput placeholder="사원명" />
         </FilterRow>
       </FilterArea>
-      <DataTable columns={columns} data={data} title="보험사 민원(VOC)" totalCount={totalCount} />
+      <DataTable columns={columns} data={data} title="보험사 민원(VOC)" totalCount={totalCount} currentPage={page} totalPages={totalPages} onPageChange={(p: number) => { setPage(p); }} />
     </div>
   );
 }

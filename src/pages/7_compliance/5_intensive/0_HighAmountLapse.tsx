@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
@@ -31,6 +31,8 @@ export default function HighAmountLapse() {
   const [activeTab, setActiveTab] = useState<'고액계약' | '사유서 업로드 다운로드'>('고액계약');
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
+  const [page, setPage] = useState(0);
+  const [totalPages, setTotalPages] = useState(0);
   const [progressStatus, setProgressStatus] = useState('');
   const [interestContractYn, setInterestContractYn] = useState('');
   const [hrCautionYn, setHrCautionYn] = useState('');
@@ -39,21 +41,32 @@ export default function HighAmountLapse() {
   const [selfContractYn, setSelfContractYn] = useState('');
   const [penalty, setPenalty] = useState('');
 
-  const fetchData = () => {
-    complianceApi.getHighAmountLapse({
-      progressStatus: progressStatus || undefined,
-    }).then((res) => {
-      setData(res.data);
-      setTotalCount(res.data.length);
-    });
-  };
+  const fetchData = useCallback(async (fetchPage?: number) => {
+    try {
+      const res = await complianceApi.getHighAmountLapse({
+        progressStatus: progressStatus || undefined,
+        page: fetchPage ?? page,
+        size: 20,
+      });
+      const result = res.data as any;
+      const content = result?.content ?? [];
+      setData(content);
+      setTotalCount(result?.totalElements ?? content.length);
+      setTotalPages(result?.totalPages ?? 1);
+    } catch {
+      setData([]);
+      setTotalCount(0);
+      setTotalPages(0);
+    }
+  }, [page, progressStatus]);
 
   useEffect(() => {
     fetchData();
-  }, []);
+  }, [fetchData]);
 
   const handleSearch = () => {
-    fetchData();
+    setPage(0);
+    fetchData(0);
   };
   const handleExtract = () => {};
 
@@ -102,7 +115,7 @@ export default function HighAmountLapse() {
       </div>
 
       {activeTab === '고액계약' && (
-        <DataTable columns={columns} data={data} title="고액계약미유지" totalCount={totalCount} />
+        <DataTable columns={columns} data={data} title="고액계약미유지" totalCount={totalCount} currentPage={page} totalPages={totalPages} onPageChange={(p: number) => { setPage(p); }} />
       )}
       {activeTab === '사유서 업로드 다운로드' && (
         <div className="card">

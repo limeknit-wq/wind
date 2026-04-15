@@ -1,5 +1,5 @@
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
@@ -20,21 +20,35 @@ const columns = [
 export default function Result() {
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
+  const [page, setPage] = useState(0);
+  const [totalPages, setTotalPages] = useState(0);
   const [rmsGrade, setRmsGrade] = useState('');
 
-  const fetchData = () => {
-    complianceApi.getRmsResults().then((res) => {
-      setData(res.data);
-      setTotalCount(res.data.length);
-    });
-  };
+  const fetchData = useCallback(async (fetchPage?: number) => {
+    try {
+      const res = await complianceApi.getRmsResults({
+        page: fetchPage ?? page,
+        size: 20,
+      });
+      const result = res.data as any;
+      const content = result?.content ?? [];
+      setData(content);
+      setTotalCount(result?.totalElements ?? content.length);
+      setTotalPages(result?.totalPages ?? 1);
+    } catch {
+      setData([]);
+      setTotalCount(0);
+      setTotalPages(0);
+    }
+  }, [page]);
 
   useEffect(() => {
     fetchData();
-  }, []);
+  }, [fetchData]);
 
   const handleSearch = () => {
-    fetchData();
+    setPage(0);
+    fetchData(0);
   };
 
   return (
@@ -49,7 +63,7 @@ export default function Result() {
           <SearchInput placeholder="사원명" />
         </FilterRow>
       </FilterArea>
-      <DataTable columns={columns} data={data} title="결과조회" totalCount={totalCount} />
+      <DataTable columns={columns} data={data} title="결과조회" totalCount={totalCount} currentPage={page} totalPages={totalPages} onPageChange={(p: number) => { setPage(p); }} />
     </div>
   );
 }

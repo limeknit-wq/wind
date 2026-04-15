@@ -23,13 +23,18 @@ const columns = [
 export default function ByPolicy() {
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
+  const [totalPages, setTotalPages] = useState(0);
+  const [currentPage, setCurrentPage] = useState(0);
   const [performanceMonth, setPerformanceMonth] = useState('');
   const yearMonthOptions = generateYearMonthOptions();
 
-  const fetchData = () => {
-    commissionApi.getPaymentByPolicy({ paymentMonth: performanceMonth }).then((res) => {
-      setData(res.data);
-      setTotalCount(res.data.length);
+  const fetchData = (page = 0) => {
+    commissionApi.getPaymentByPolicy({ paymentMonth: performanceMonth, page, size: 20 }).then((res) => {
+      const result = res.data?.content ?? res.data ?? [];
+      setData(Array.isArray(result) ? result : []);
+      setTotalCount(res.data?.totalElements ?? (Array.isArray(result) ? result.length : 0));
+      setTotalPages(res.data?.totalPages ?? 1);
+      setCurrentPage(res.data?.currentPage ?? page);
     });
   };
 
@@ -38,7 +43,11 @@ export default function ByPolicy() {
   }, []);
 
   const handleSearch = () => {
-    fetchData();
+    fetchData(0);
+  };
+
+  const handlePageChange = (page: number) => {
+    fetchData(page);
   };
 
   return (
@@ -49,7 +58,15 @@ export default function ByPolicy() {
           <SelectFilter label="업적년월" value={performanceMonth} onChange={setPerformanceMonth} options={yearMonthOptions} />
         </FilterRow>
       </FilterArea>
-      <DataTable columns={columns} data={data} title="지급수수료증번별현황" totalCount={totalCount} />
+      <DataTable
+        columns={columns}
+        data={data}
+        title="지급수수료증번별현황"
+        totalCount={totalCount}
+        currentPage={currentPage}
+        totalPages={totalPages}
+        onPageChange={handlePageChange}
+      />
     </div>
   );
 }
