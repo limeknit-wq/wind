@@ -289,9 +289,8 @@ public class ContractClosingService {
 
     /**
      * 마감 스냅샷 테이블을 사용한 조직별 사원코드 조회.
-     * 현재 점포 계층(StoreMaster)으로 BFS하고, 사원→점포 매핑은 SY_마감_사원마스터에서 가져옴.
-     * - 점포 계층: 현재 기준 (전출된 점포 제외)
-     * - 사원 매핑: 해당 월도 기준 (전출/퇴직 사원 포함)
+     * - 점포 계층: SY_마감_점포마스터 (해당 월도, 사용여부='Y')로 BFS
+     * - 사원 매핑: SY_마감_사원마스터 (해당 월도, 퇴직여부≠'Y')
      * 스냅샷 데이터가 없거나 storeCode가 미지정이면 null 반환 (호출측에서 현재 사원 기준 폴백).
      */
     private Set<String> resolveEmployeeCodesByClosingSnapshot(String storeCode, String contractDateFrom) {
@@ -302,11 +301,38 @@ public class ContractClosingService {
         if (normDate.length() < 6) return null;
         String performanceMonth = normDate.substring(0, 6);
 
-        // 1. 현재 점포 계층으로 BFS (점포 이동은 현재 기준으로 판단)
-        Set<String> descendants = orgFilterService.findDescendantStoreCodes(storeCode);
-        if (descendants == null || descendants.isEmpty()) return null;
+        // 1. 마감 점포 스냅샷으로 BFS (사용여부='Y'인 점포만)
+        List<SyClosingStoreMaster> closingStores = syClosingStoreMasterRepository.findByPerformanceMonth(performanceMonth);
+        if (closingStores.isEmpty()) {
+            log.debug("마감 점포 스냅샷 없음 (월도={}), 현재 사원 기준 폴백", performanceMonth);
+            return null;
+        }
 
-        // 2. 해당 월도의 마감 사원 스냅샷에서 해당 점포 소속 사원 조회
+        // 사용여부='Y' 인 점포만 맵으로 구성 (storeCode → directStoreCode)
+        Map<String, String> storeToParent = new HashMap<>();
+        for (SyClosingStoreMaster s : closingStores) {
+            if ("Y".equals(s.getUseYn())) {
+                storeToParent.put(s.getStoreCode(), s.getDirectStoreCode());
+            }
+        }
+
+        // BFS로 하위 점포 코드 조회
+        Set<String> descendants = new HashSet<>();
+        Deque<String> queue = new ArrayDeque<>();
+        queue.add(storeCode);
+        while (!queue.isEmpty()) {
+            String cur = queue.poll();
+            if (!descendants.add(cur)) continue;
+            for (Map.Entry<String, String> entry : storeToParent.entrySet()) {
+                if (cur.equals(entry.getValue()) && !descendants.contains(entry.getKey())) {
+                    queue.add(entry.getKey());
+                }
+            }
+        }
+
+        if (descendants.isEmpty()) return null;
+
+        // 2. 해당 월도의 마감 사원 스냅샷에서 해당 점포 소속 사원 조회 (퇴직여부≠'Y')
         List<SyClosingEmployeeMaster> employees =
                 syClosingEmployeeMasterRepository.findByPerformanceMonthAndDirectStoreCodeIn(performanceMonth, descendants);
 
@@ -316,9 +342,10 @@ public class ContractClosingService {
         }
 
         Set<String> result = employees.stream()
+                .filter(e -> !"Y".equals(e.getResignedYn()))
                 .map(SyClosingEmployeeMaster::getEmployeeCode)
                 .collect(Collectors.toSet());
-        log.debug("마감 스냅샷 사원 {} 명 (월도={}, 점포수={})", result.size(), performanceMonth, descendants.size());
+        log.debug("마감 스냅샷 사원 {} 명 (월도={}, 점포수={}, 퇴직제외)", result.size(), performanceMonth, descendants.size());
         return result;
     }
 
