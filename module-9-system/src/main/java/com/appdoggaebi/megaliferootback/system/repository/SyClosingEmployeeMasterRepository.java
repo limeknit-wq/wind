@@ -1,0 +1,17 @@
+package com.appdoggaebi.megaliferootback.system.repository;
+
+import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingEmployeeMaster;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+
+@Repository
+public interface SyClosingEmployeeMasterRepository
+        extends JpaRepository<SyClosingEmployeeMaster, SyClosingEmployeeMaster.Id> {
+
+    List<SyClosingEmployeeMaster> findByPerformanceMonth(String performanceMonth);
+
+    List<SyClosingEmployeeMaster> findByPerformanceMonthAndDirectStoreCodeIn(
+            String performanceMonth, java.util.Collection<String> directStoreCodes);
+}

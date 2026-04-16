@@ -19,6 +19,10 @@ import com.appdoggaebi.megaliferootback.common.service.OrgFilterService;
 import com.appdoggaebi.megaliferootback.common.repository.CommonCodeRepository;
 import com.appdoggaebi.megaliferootback.hr.domain.entity.Employee;
 import com.appdoggaebi.megaliferootback.common.domain.entity.CommonCode;
+import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingEmployeeMaster;
+import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingStoreMaster;
+import com.appdoggaebi.megaliferootback.system.repository.SyClosingEmployeeMasterRepository;
+import com.appdoggaebi.megaliferootback.system.repository.SyClosingStoreMasterRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -26,6 +30,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -43,10 +48,13 @@ public class ContractClosingService {
     /** 조직 필터 공통 서비스 — 사용법은 OrgFilterService 인터페이스 Javadoc 참고 */
     private final OrgFilterService orgFilterService;
     private final CommonCodeRepository commonCodeRepository;
+    private final SyClosingStoreMasterRepository syClosingStoreMasterRepository;
+    private final SyClosingEmployeeMasterRepository syClosingEmployeeMasterRepository;
 
     /**
      * 신계약마감 조회 - 계약마스터 기준
      * 조직 필터는 모집사원코드 OR 수금사원코드로 매칭 (MSSQL IN절 2100 파라미터 제한 회피를 위해 2회 쿼리 후 합침)
+     * 마감 스냅샷(SY_마감_사원마스터)이 존재하면 해당 월도의 사원→점포 매핑을 사용 (전출/퇴직 사원 누락 방지)
      */
     public List<ContractMaster> searchNewContractClosingAll(
             String insuranceCompanyCode,
@@ -62,7 +70,11 @@ public class ContractClosingService {
             String insuredName,
             String storeCode) {
 
-        Set<String> orgEmployeeCodes = orgFilterService.resolveEmployeeCodesByStoreCode(storeCode);
+        // 마감 스냅샷 우선, 없으면 현재 사원 기준 폴백
+        Set<String> orgEmployeeCodes = resolveEmployeeCodesByClosingSnapshot(storeCode, contractDateFrom);
+        if (orgEmployeeCodes == null) {
+            orgEmployeeCodes = orgFilterService.resolveEmployeeCodesByStoreCode(storeCode);
+        }
 
         Specification<ContractMaster> baseSpec = Specification
                 .where(ContractMasterSpecification.insuranceCompanyCodeEquals(insuranceCompanyCode))
@@ -267,6 +279,58 @@ public class ContractClosingService {
             response.setMessage("조회 실패: " + e.getMessage());
         }
         return response;
+    }
+
+    /**
+     * 마감 스냅샷 테이블을 사용한 조직별 사원코드 조회.
+     * SY_마감_점포마스터 + SY_마감_사원마스터를 사용하여 해당 월도의 조직 → 사원 매핑을 수행.
+     * 스냅샷 데이터가 없거나 storeCode가 미지정이면 null 반환 (호출측에서 현재 사원 기준 폴백).
+     */
+    private Set<String> resolveEmployeeCodesByClosingSnapshot(String storeCode, String contractDateFrom) {
+        if (!StringUtils.hasText(storeCode) || !StringUtils.hasText(contractDateFrom)) return null;
+
+        // contractDateFrom (YYYYMMDD) → performanceMonth (YYYYMM)
+        String normDate = contractDateFrom.replace("-", "");
+        if (normDate.length() < 6) return null;
+        String performanceMonth = normDate.substring(0, 6);
+
+        // 1. 해당 월도의 점포 계층 조회
+        List<SyClosingStoreMaster> stores = syClosingStoreMasterRepository.findByPerformanceMonth(performanceMonth);
+        if (stores.isEmpty()) {
+            log.debug("마감 점포 스냅샷 없음 (월도={}), 현재 사원 기준 폴백", performanceMonth);
+            return null;
+        }
+
+        // 2. BFS로 하위 점포 코드 조회
+        Set<String> descendants = new HashSet<>();
+        Queue<String> queue = new LinkedList<>();
+        queue.add(storeCode);
+        while (!queue.isEmpty()) {
+            String current = queue.poll();
+            if (!descendants.add(current)) continue;
+            for (SyClosingStoreMaster store : stores) {
+                String sc = store.getStoreCode();
+                String dc = store.getDirectStoreCode();
+                if (current.equals(dc) && !current.equals(sc) && !descendants.contains(sc)) {
+                    queue.add(sc);
+                }
+            }
+        }
+
+        // 3. 해당 점포 소속 사원 조회
+        List<SyClosingEmployeeMaster> employees =
+                syClosingEmployeeMasterRepository.findByPerformanceMonthAndDirectStoreCodeIn(performanceMonth, descendants);
+
+        if (employees.isEmpty()) {
+            log.debug("마감 사원 스냅샷 없음 (월도={}, 점포수={}), 현재 사원 기준 폴백", performanceMonth, descendants.size());
+            return null;
+        }
+
+        Set<String> result = employees.stream()
+                .map(SyClosingEmployeeMaster::getEmployeeCode)
+                .collect(Collectors.toSet());
+        log.debug("마감 스냅샷 사원 {} 명 (월도={}, 점포수={})", result.size(), performanceMonth, descendants.size());
+        return result;
     }
 
     /**

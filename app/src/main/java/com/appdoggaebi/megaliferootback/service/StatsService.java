@@ -382,7 +382,8 @@ public class StatsService {
 
     /**
      * 영업일보(인별) - By Person
-     * DISTINCT (사원코드, 증권번호) + ContractMaster 기반 — 중복 제거 & 성능 최적화
+     * DISTINCT 증권번호 → ContractMaster.collectionEmployeeCode 기준 사원 귀속
+     * 886K → ~20K 증권 (중복 제거)
      */
     public List<DtoDailyReportByPerson> getDailyReportByPerson(String org,
                                                                 String contractDateFrom, String contractDateTo,
@@ -399,57 +400,55 @@ public class StatsService {
         String perfMonth = toPerformanceMonth(contractDateFrom);
         if (perfMonth == null) return List.of();
 
-        // 2. DISTINCT (사원코드, 증권번호) 조회 → 886K → ~20K
-        List<Object[]> distinctPairs = commissionDetailEmployeeRepository
-                .findDistinctEmployeePolicyByPerformanceMonth(perfMonth);
-        if (distinctPairs.isEmpty()) return List.of();
+        // 2. DISTINCT 증권번호 조회 → ~20K
+        List<String> distinctPolicyNos = commissionDetailEmployeeRepository
+                .findDistinctPolicyNumbersByPerformanceMonth(perfMonth);
+        if (distinctPolicyNos.isEmpty()) return List.of();
+        log.info("DISTINCT policyNumbers for {}: {}", perfMonth, distinctPolicyNos.size());
 
-        // 3. 사원→증권 맵 파싱
+        // 3. 계약마스터 배치 조회
+        Set<String> policyNoSet = new HashSet<>(distinctPolicyNos);
+        Map<String, ContractMaster> contractMap = batchFetchContracts(policyNoSet);
+
+        // 4. ContractMaster.collectionEmployeeCode(수금사원) 기준으로 사원 귀속
+        //    수금사원코드가 없으면 모집사원코드(recruitEmployeeCode) fallback
         Map<String, Set<String>> empToPolicies = new LinkedHashMap<>();
-        Set<String> allPolicyNos = new HashSet<>();
-        for (Object[] row : distinctPairs) {
-            String empCode = row[0] != null ? row[0].toString().trim() : null;
-            String policyNo = row[1] != null ? row[1].toString().trim() : null;
-            if (empCode == null || policyNo == null) continue;
-            empToPolicies.computeIfAbsent(empCode, k -> new HashSet<>()).add(policyNo);
-            allPolicyNos.add(policyNo);
+        for (String policyNo : distinctPolicyNos) {
+            ContractMaster cm = contractMap.get(policyNo != null ? policyNo.trim() : policyNo);
+            String empCode = null;
+            if (cm != null) {
+                empCode = cm.getCollectionEmployeeCode();
+                if (empCode == null || empCode.trim().isEmpty()) {
+                    empCode = cm.getRecruitEmployeeCode();
+                }
+            }
+            if (empCode == null || empCode.trim().isEmpty()) continue;
+            empCode = empCode.trim();
+            empToPolicies.computeIfAbsent(empCode, k -> new HashSet<>()).add(policyNo.trim());
         }
 
-        // 4. 사원마스터 & 계약마스터 배치 조회
+        // 5. 사원마스터 배치 조회
         Map<String, Employee> empMap = batchFetchEmployees(empToPolicies.keySet());
-        Map<String, ContractMaster> contractMap = batchFetchContracts(allPolicyNos);
 
-        // 5. StoreMaster 트리로 조직계층 매핑
+        // 6. StoreMaster 트리로 조직계층 매핑
         Map<String, OrgInfo> storeOrgMap = buildStoreOrgMap();
-
-        // 6. 사원명 필터 (사원 레벨)
-        if (employeeName != null && !employeeName.isEmpty()) {
-            empToPolicies.entrySet().removeIf(entry -> {
-                Employee emp = empMap.get(entry.getKey());
-                return emp == null || emp.getEmployeeName() == null || !emp.getEmployeeName().contains(employeeName);
-            });
-        }
 
         // 7. 증권 레벨 필터 (ContractMaster 기반)
         for (Set<String> policies : empToPolicies.values()) {
             policies.removeIf(policyNo -> {
                 ContractMaster cm = contractMap.get(policyNo);
-                // 납입방법
                 if (paymentMethod != null && !paymentMethod.isEmpty()) {
                     if (cm == null || !paymentMethod.equals(cm.getPaymentCycle())) return true;
                 }
-                // 계약구분
                 if (contractType != null && !contractType.isEmpty()) {
                     if (cm == null || !contractType.equals(cm.getContractType())) return true;
                 }
-                // 보험사 유형
                 if (insurerType != null && !insurerType.isEmpty()) {
                     if (cm == null) return true;
                     String typeCode = cm.getInsuranceTypeCode();
                     if ("생보".equals(insurerType) && (typeCode == null || !typeCode.contains("생"))) return true;
                     if ("손보".equals(insurerType) && (typeCode == null || !typeCode.contains("손"))) return true;
                 }
-                // 보험사 코드
                 if (insurerCode != null && !insurerCode.isEmpty()) {
                     if (cm == null || !insurerCode.equals(cm.getInsuranceCompanyCode())) return true;
                 }
@@ -458,7 +457,15 @@ public class StatsService {
         }
         empToPolicies.entrySet().removeIf(entry -> entry.getValue().isEmpty());
 
-        // 8. 사원별 DTO 빌드
+        // 8. 사원명 필터
+        if (employeeName != null && !employeeName.isEmpty()) {
+            empToPolicies.entrySet().removeIf(entry -> {
+                Employee emp = empMap.get(entry.getKey());
+                return emp == null || emp.getEmployeeName() == null || !emp.getEmployeeName().contains(employeeName);
+            });
+        }
+
+        // 9. 사원별 DTO 빌드
         List<DtoDailyReportByPerson> result = new ArrayList<>();
         for (Map.Entry<String, Set<String>> entry : empToPolicies.entrySet()) {
             String empCode = entry.getKey();
@@ -467,7 +474,6 @@ public class StatsService {
 
             DtoDailyReportByPerson dto = new DtoDailyReportByPerson();
 
-            // 조직 계층: Employee.storeCode → StoreMaster 트리
             String storeCode = emp != null ? emp.getStoreCode() : null;
             OrgInfo orgInfo = storeCode != null ? storeOrgMap.get(storeCode) : null;
             dto.setBusinessUnit(orgInfo != null ? orgInfo.businessUnit : null);
@@ -477,7 +483,6 @@ public class StatsService {
             dto.setTeam(orgInfo != null ? orgInfo.team : null);
             dto.setEmployeeName(emp != null ? emp.getEmployeeName() : null);
 
-            // 카테고리별 집계 (ContractMaster 기반)
             int totalCount = 0, protCount = 0, savCount = 0, ltCount = 0, genCount = 0, etcCount = 0;
             long totalPremium = 0, totalMonthlyP = 0, totalConverted = 0, totalAdjusted = 0;
             long protMonthlyP = 0, protPremium = 0, savMonthlyP = 0, savPremium = 0;

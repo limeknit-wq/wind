@@ -27,7 +27,7 @@ public interface CommissionDetailEmployeeRepository extends JpaRepository<Commis
     List<CommissionDetailEmployee> findByEmployeeCodeAndPerformanceMonthBetween(
             String employeeCode, String startMonth, String endMonth);
 
-    /** DISTINCT (사원코드, 증권번호) — 886K → ~20K rows */
-    @Query("SELECT DISTINCT d.employeeCode, d.policyNumber FROM CommissionDetailEmployee d WHERE d.performanceMonth = :month")
-    List<Object[]> findDistinctEmployeePolicyByPerformanceMonth(@Param("month") String month);
+    /** DISTINCT 증권번호 — 886K → ~20K rows */
+    @Query("SELECT DISTINCT d.policyNumber FROM CommissionDetailEmployee d WHERE d.performanceMonth = :month")
+    List<String> findDistinctPolicyNumbersByPerformanceMonth(@Param("month") String month);
 }
