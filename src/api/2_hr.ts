@@ -126,6 +126,14 @@ export const hrApi = {
     storeCode?: string;
   }) => apiClient.get('/v1/hr/generic/insurance-branch-code-hq', { params }),
 
+  /** 점포변경이력(조직변경이력) 조회 */
+  getStoreChangeHistory: (params: { storeCode: string }) =>
+    apiClient.get('/v1/hr/organizations/change-history', { params }),
+
+  /** 조직대표이력 조회 */
+  getStoreDPHistory: (params: { storeCode: string }) =>
+    apiClient.get('/v1/hr/organizations/dp-history', { params }),
+
   /** 보험사지점코드 조회 (페이지네이션) */
   getInsuranceBranchCodes: (params?: {
     storeCode?: string;

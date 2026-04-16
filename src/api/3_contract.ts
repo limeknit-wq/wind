@@ -130,6 +130,7 @@ export const contractApi = {
     contractDateTo?: string;
     contractStatus?: string;
     recruitEmployeeCode?: string;
+    collectionEmployeeCode?: string;
     contractType?: string;
     insuranceTypeCode?: string;
     policyNumber?: string;

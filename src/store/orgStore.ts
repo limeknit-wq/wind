@@ -14,13 +14,14 @@ export interface OrgTreeNode {
 let listeners: Array<() => void> = [];
 let orgList: StoreMaster[] = [];
 let orgTree: OrgTreeNode[] = [];
+let orgTreeWithRoot: OrgTreeNode[] = [];
 let loaded = false;
 
 function notify() {
   listeners.forEach((l) => l());
 }
 
-function buildTree(list: StoreMaster[]): OrgTreeNode[] {
+function buildTree(list: StoreMaster[]): { roots: OrgTreeNode[]; withRoot: OrgTreeNode[] } {
   const map = new Map<string, OrgTreeNode>();
 
   for (const item of list) {
@@ -57,9 +58,9 @@ function buildTree(list: StoreMaster[]): OrgTreeNode[] {
     }
   }
 
-  // 루트(메가(주))의 직계 자식을 1단계로 반환
+  // 루트(메가(주))의 직계 자식을 1단계로 반환 (OrgFilter 드롭다운용)
   if (trueRoot && trueRoot.children.length > 0) {
-    return trueRoot.children;
+    return { roots: trueRoot.children, withRoot: [trueRoot] };
   }
 
   // fallback: directStoreCode가 자기 자신인 루트가 없는 경우
@@ -69,12 +70,13 @@ function buildTree(list: StoreMaster[]): OrgTreeNode[] {
       roots.push(node);
     }
   }
-  return roots;
+  return { roots, withRoot: roots };
 }
 
 export const orgStore = {
   getOrgList: () => orgList,
   getOrgTree: () => orgTree,
+  getOrgTreeWithRoot: () => orgTreeWithRoot,
   isLoaded: () => loaded,
 
   subscribe: (listener: () => void) => {
@@ -84,19 +86,30 @@ export const orgStore = {
     };
   },
 
-  fetch: async () => {
-    if (loaded) return;
-    try {
-      const res = await hrApi.getOrganizations();
-      const data: any = res.data;
-      orgList = Array.isArray(data) ? data : (data?.content ?? []);
-      orgTree = buildTree(orgList);
-      loaded = true;
-      notify();
-    } catch (e) {
-      console.error('Failed to fetch organizations:', e);
-    }
-  },
+  fetch: (() => {
+    let fetching: Promise<void> | null = null;
+    return () => {
+      if (loaded) return Promise.resolve();
+      if (fetching) return fetching;
+      fetching = (async () => {
+        try {
+          const res = await hrApi.getOrganizations();
+          const data: any = res.data;
+          orgList = Array.isArray(data) ? data : (data?.content ?? []);
+          const built = buildTree(orgList);
+          orgTree = built.roots;
+          orgTreeWithRoot = built.withRoot;
+          loaded = true;
+          notify();
+        } catch (e) {
+          console.error('Failed to fetch organizations:', e);
+        } finally {
+          fetching = null;
+        }
+      })();
+      return fetching;
+    };
+  })(),
 };
 
 export function useOrgTree() {
@@ -105,4 +118,9 @@ export function useOrgTree() {
 
 export function useOrgList() {
   return useSyncExternalStore(orgStore.subscribe, orgStore.getOrgList);
+}
+
+/** 루트 노드(메가(주)) 포함 전체 트리 — OrgTree 컴포넌트용 */
+export function useOrgTreeWithRoot() {
+  return useSyncExternalStore(orgStore.subscribe, orgStore.getOrgTreeWithRoot);
 }

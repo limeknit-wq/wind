@@ -1,116 +1,213 @@
-import { useState, useEffect} from 'react';
+import { useState, useEffect } from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import FormTable from '../../../components/shared/FormTable';
 import DataTable from '../../../components/shared/DataTable';
 import OrgTree from '../../../components/shared/OrgTree';
-import { SearchIcon } from '../../../components/shared/icons';
-import { OrgFilter, TextFilter, CheckboxFilter , getStoreCode } from '../../../components/shared/FilterField';
+import { OrgFilter, TextFilter, CheckboxFilter } from '../../../components/shared/FilterField';
+import { FormInput, FormSelect, FormDate, FormSearchField } from '../../../components/shared/FormField';
 import { hrApi } from '../../../api/2_hr';
-import { useOrgTree } from '../../../store/orgStore';
+import { useOrgTreeWithRoot } from '../../../store/orgStore';
 import type { OrgTreeNode } from '../../../store/orgStore';
 
 const SUB_TABS = ['지점코드', '정보변경이력', '조직변경이력', '조직대표이력'] as const;
 
+/** "YYYYMMDD" → "YYYY-MM-DD" */
+function toDateInput(val?: string): string {
+  if (!val || val.length !== 8) return '';
+  return `${val.slice(0, 4)}-${val.slice(4, 6)}-${val.slice(6, 8)}`;
+}
+
+/** "YYYYMM" → "YYYY-MM" */
+function toYearMonth(val?: string): string {
+  if (!val || val.length !== 6) return val || '';
+  return `${val.slice(0, 4)}-${val.slice(4, 6)}`;
+}
+
+/* ── 탭별 컬럼 정의 ── */
+
 const branchCodeColumns = [
-  { key: 'companyCode', label: '보험사', width: 100 },
-  { key: 'subBranchCode', label: '지점코드', width: 80 },
-  { key: 'storeName', label: '관리지점명', width: 120 },
-  { key: 'storeName2', label: '보험사지점명', width: 120 },
-  { key: 'RegistrationSubBranchCodeName', label: '지점장', width: 80 },
-  { key: 'phoneNumber', label: '지점장연락처', width: 110 },
+  { key: 'insuranceCompanyCode', label: '보험사', width: 100 },
+  { key: 'registrationBranchCode', label: '지점코드', width: 80 },
+  { key: 'managementSubBranchName', label: '관리지점명', width: 120 },
+  { key: 'insuranceCompanySubBranchName', label: '보험사지점명', width: 120 },
+  { key: 'managementSubBranchCode', label: '지점장', width: 80 },
+  { key: 'mobile', label: '지점장연락처', width: 110 },
   { key: 'management', label: '총무', width: 80 },
-  { key: 'faxNumber', label: '지점전화', width: 110 },
-  { key: 'mobile', label: 'FAX', width: 110 },
-  { key: 'agentNumber', label: '아이디', width: 100 },
-  { key: 'SubBranchCodeNumber', label: '패스워드', width: 100 },
-  { key: 'DeclarationName', label: '연증번호', width: 100 },
-  { key: 'om', label: '설계매니저', width: 100 },
+  { key: 'phoneNumber', label: '지점전화', width: 110 },
+  { key: 'fax', label: 'FAX', width: 110 },
+  { key: 'userId', label: '아이디', width: 100 },
+  { key: 'password', label: '패스워드', width: 100 },
 ];
+
+const infoChangeColumns = [
+  { key: 'changeDate', label: '변경일자', width: 100 },
+  {
+    key: 'basicInfo', label: '기본정보',
+    children: [
+      { key: 'storeName', label: '점포명', width: 100 },
+      { key: 'phoneNumber', label: '전화번호', width: 110 },
+      { key: 'zipCode', label: '우편번호', width: 80 },
+      { key: 'address', label: '상세주소', width: 200 },
+      { key: 'branchManager', label: '지점장', width: 80 },
+      { key: 'mobile', label: '휴대폰', width: 110 },
+    ],
+  },
+  {
+    key: 'assocInfo', label: '협회등록정보',
+    children: [
+      { key: 'registrationYn', label: '등록유무', width: 70 },
+      { key: 'assocNumber', label: '협회번호', width: 80 },
+      { key: 'assocBranchName', label: '협회지점명', width: 100 },
+      { key: 'assocRegDate', label: '협회등록일', width: 90 },
+      { key: 'assocCancelDate', label: '협회말소일', width: 90 },
+      { key: 'assocRegStatus', label: '협회등록', width: 70 },
+    ],
+  },
+];
+
+const orgChangeColumns = [
+  { key: 'reorganizationDate', label: '개편일', width: 110 },
+  { key: 'reorganizationReason', label: '개편사유', width: 200 },
+  { key: 'startYearMonth', label: '시작년월', width: 100 },
+  { key: 'endYearMonth', label: '종료년월', width: 100 },
+  { key: 'orgNameHistory', label: '조직명 (변경이력)', width: 200 },
+];
+
+const orgRepColumns = [
+  { key: 'branchManager', label: '조직장(지점)', width: 120 },
+  { key: 'category', label: '구 분', width: 100 },
+  { key: 'startDate', label: '시작년월', width: 120 },
+  { key: 'endDate', label: '종료년월', width: 120 },
+  { key: 'changeReason', label: '변경사유', width: 200 },
+];
+
+/* ── 유틸: API 결과에서 배열 추출 ── */
+function extractList(data: any): any[] {
+  return Array.isArray(data) ? data : (data?.content ?? []);
+}
 
 export default function OrgCode() {
   const [activeSubTab, setActiveSubTab] = useState<string>(SUB_TABS[0]);
-  const [data, setData] = useState<any[]>([]);
-  const [totalCount, setTotalCount] = useState(0);
   const [selectedOrg, setSelectedOrg] = useState<OrgTreeNode | null>(null);
   const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
-  const orgTree = useOrgTree();
 
-  const fetchData = () => {
-    hrApi.getOrganizations({ storeCode: getStoreCode(orgValues) }).then((res) => {
-      setData(res.data);
-      setTotalCount(res.data.length);
-    });
-  };
+  const [branchCodeData, setBranchCodeData] = useState<any[]>([]);
+  const [orgChangeData, setOrgChangeData] = useState<any[]>([]);
+  const [orgRepData, setOrgRepData] = useState<any[]>([]);
 
+  const orgTree = useOrgTreeWithRoot();
+
+  // 트리 로딩 후 루트 노드 자동 선택
   useEffect(() => {
-    fetchData();
-  }, []);
+    if (orgTree.length > 0 && !selectedOrg) {
+      setSelectedOrg(orgTree[0]);
+    }
+  }, [orgTree, selectedOrg]);
+
+  // 선택 조직 변경 시 3개 탭 데이터 조회
+  useEffect(() => {
+    const code = selectedOrg?.storeCode;
+    if (!code) {
+      setBranchCodeData([]);
+      setOrgChangeData([]);
+      setOrgRepData([]);
+      return;
+    }
+
+    // 지점코드
+    hrApi.getInsuranceBranchCodes({ storeCode: code }).then((res) => {
+      setBranchCodeData(extractList(res.data));
+    }).catch(() => setBranchCodeData([]));
+
+    // 조직변경이력
+    hrApi.getStoreChangeHistory({ storeCode: code }).then((res) => {
+      setOrgChangeData(extractList(res.data).map((r: any) => ({
+        ...r,
+        reorganizationDate: toDateInput(r.reorganizationDate),
+        startYearMonth: toYearMonth(r.startYearMonth),
+        endYearMonth: toYearMonth(r.endYearMonth),
+      })));
+    }).catch((e) => {
+      console.error('조직변경이력 조회 실패:', e);
+      setOrgChangeData([]);
+    });
+
+    // 조직대표이력
+    hrApi.getStoreDPHistory({ storeCode: code }).then((res) => {
+      setOrgRepData(extractList(res.data).map((r: any) => ({
+        ...r,
+        startDate: toDateInput(r.startDate),
+        endDate: toDateInput(r.endDate),
+      })));
+    }).catch(() => setOrgRepData([]));
+  }, [selectedOrg?.storeCode]);
 
   const handleSearch = () => {
-    fetchData();
+    // TODO: 필터 조건으로 트리 재조회
   };
 
   const handleOrgSelect = (node: OrgTreeNode) => {
     setSelectedOrg(node);
   };
 
-  const assocInfoFields = [
-    [
-      { label: '협회등록유무', value: <select className="filter-select"><option></option><option>등록</option><option>미등록</option></select> },
-      { label: '협회등록지점장', value: <input type="text" className="filter-input" style={{ width: 120 }} /> },
-      { label: '지점장휴대폰', value: <input type="text" className="filter-input" style={{ width: 120 }} /> },
-    ],
-    [
-      { label: '협회번호', value: <input type="text" className="filter-input" style={{ width: 120 }} /> },
-      { label: '협회지점명', value: <input type="text" className="filter-input" style={{ width: 120 }} /> },
-    ],
-    [
-      { label: '협회등록일', value: <input type="date" className="filter-date" /> },
-      { label: '협회폐점일', value: <input type="date" className="filter-date" /> },
-      { label: '지역', value: <select className="filter-select"><option>- 선택 -</option></select> },
-    ],
-    [
-      { label: '전화번호', value: <input type="text" className="filter-input" style={{ width: 120 }} /> },
-      { label: '팩스번호', value: <input type="text" className="filter-input" style={{ width: 120 }} /> },
-      { label: '면적 ㎡', value: <input type="text" className="filter-input" style={{ width: 120 }} /> },
-    ],
-    [
-      { label: '주소', value: <div className="flex-row"><input type="text" className="filter-input" style={{ width: 80 }} /><button type="button" className="btn btn-sm"><SearchIcon /></button><input type="text" className="filter-input" style={{ width: 300 }} /></div>, span: 3 },
-    ],
-    [
-      { label: '비고', value: <input type="text" className="filter-input" style={{ width: '100%' }} />, span: 3 },
-    ],
-  ];
-
   const raw = selectedOrg?.raw;
+
   const orgInfoFields = [
     [
-      { label: '조직분류', value: <select className="filter-select"><option>전체</option></select> },
+      { label: '조직분류', value: <FormSelect defaultValue="전체" options={['전체']} /> },
       {
         label: '조직명',
         value: (
-          <>
-            <input type="text" className="filter-input" style={{ width: 120 }} defaultValue={raw?.storeName || ''} readOnly />
-            <span className="ml-1">{raw?.storeCode || ''}</span>
-          </>
+          <div className="flex-row">
+            <FormInput value={raw?.storeName || ''} readOnly width={120} />
+            <span>{raw?.storeCode || ''}</span>
+          </div>
         ),
       },
     ],
     [
       {
         label: '상위점포',
-        value: <input type="text" className="filter-input" style={{ width: '100%' }} value={raw?.directStoreCode || ''} readOnly />,
+        value: <FormInput value={raw?.directStoreCode ? `${selectedOrg?.storeName || ''}>>` : ''} readOnly width={300} />,
         span: 3,
       },
     ],
     [
-      { label: '개설일자', value: <input type="date" className="filter-date" defaultValue={raw?.openDate || '2000-01-01'} /> },
-      { label: '폐설일자', value: <input type="date" className="filter-date" defaultValue="9999-12-31" /> },
+      { label: '개설일자', value: <FormDate value={toDateInput(raw?.openDate)} /> },
+      { label: '폐설일자', value: <FormDate value={toDateInput(raw?.closedDate)} /> },
     ],
     [
-      { label: '사용여부', value: <select className="filter-select" defaultValue={raw?.useYn || ''}><option value="Y">예</option><option value="N">아니오</option></select> },
-      { label: '개편사유', value: <input type="text" className="filter-input" style={{ width: 200 }} /> },
+      { label: '사용여부', value: <FormSelect value={raw?.useYn || ''} options={[{ label: '예', value: 'Y' }, { label: '아니오', value: 'N' }, { label: '예', value: 'T' }, { label: '아니오', value: 'F' }]} /> },
+      { label: '개편사유', value: <FormInput value={raw?.lastReorganizationReason || ''} width={200} /> },
+    ],
+  ];
+
+  const assocInfoFields = [
+    [
+      { label: '협회등록유무', value: <FormSelect options={['', '등록', '미등록']} /> },
+      { label: '협회등록지점장', value: <FormInput width={120} /> },
+      { label: '지점장휴대폰', value: <FormInput width={120} /> },
+    ],
+    [
+      { label: '협회번호', value: <FormInput width={120} /> },
+      { label: '협회지점명', value: <FormInput width={120} /> },
+    ],
+    [
+      { label: '협회등록일', value: <FormDate /> },
+      { label: '협회폐점일', value: <FormDate /> },
+      { label: '지역', value: <FormSelect options={['- 선택 -']} /> },
+    ],
+    [
+      { label: '전화번호', value: <FormInput width={120} /> },
+      { label: '팩스번호', value: <FormInput width={120} /> },
+      { label: '면적 ㎡', value: <FormInput width={120} /> },
+    ],
+    [
+      { label: '주소', value: <FormSearchField codeWidth={80} nameWidth={300} />, span: 3 },
+    ],
+    [
+      { label: '비고', value: <FormInput />, span: 3 },
     ],
   ];
 
@@ -153,13 +250,18 @@ export default function OrgCode() {
                 </button>
               ))}
             </div>
-            <div className="page-actions mt-1">
-              <button type="button" className="btn btn-primary">저장</button>
-              <button type="button" className="btn btn-excel">엑셀</button>
-              <button type="button" className="btn btn-sm">행추가</button>
-              <button type="button" className="btn btn-sm">행삭제</button>
-            </div>
-            <DataTable columns={branchCodeColumns} data={data} totalCount={totalCount} />
+            {activeSubTab === '지점코드' && (
+              <DataTable columns={branchCodeColumns} data={branchCodeData} totalCount={branchCodeData.length} />
+            )}
+            {activeSubTab === '정보변경이력' && (
+              <DataTable columns={infoChangeColumns} data={[]} totalCount={0} title="변경 이력" />
+            )}
+            {activeSubTab === '조직변경이력' && (
+              <DataTable columns={orgChangeColumns} data={orgChangeData} totalCount={orgChangeData.length} />
+            )}
+            {activeSubTab === '조직대표이력' && (
+              <DataTable columns={orgRepColumns} data={orgRepData} totalCount={orgRepData.length} title="조직 대표 이력관리 (점포별 1명)" />
+            )}
           </div>
         </div>
       </div>

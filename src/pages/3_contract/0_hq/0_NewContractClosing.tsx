@@ -8,99 +8,120 @@ import {
   DateRangeFilter,
   RadioFilter,
   SelectFilter,
-  MonthFilter,
+  TextFilter,
+  SearchInput,
 } from '../../../components/shared/FilterField';
 import { contractApi } from '../../../api/3_contract';
 import {
-  generateYearOptions,
-  MONTH_OPTIONS,
-  COMMISSION_RATE_TYPE_OPTIONS,
-  CANCELLATION_TYPE_OPTIONS,
+  ALL_INSURANCE_OPTIONS,
+  CONTRACT_STATUS_OPTIONS,
 } from '../../../constants/options';
 
 const SUB_TABS = ['신계약'] as const;
 
-const columns = [
-  { key: 'no', label: 'NO', width: 50 },
-  { key: 'collectionAgentCode', label: '수금코드', width: 80 },
-  { key: 'collectionEmployeeName', label: '사원명', width: 80 },
+/* ── 상세 테이블 컬럼 (메가넷 테이블 순서) ── */
+const detailColumns = [
   { key: 'collectionEmployeeCode', label: '수금사원코드', width: 100 },
-  { key: 'recruitEmployeeName', label: '모집사원명', width: 90 },
-  { key: 'insuranceCompanyName', label: '보험사명', width: 100 },
+  { key: 'collectionEmployeeName', label: '수금사원명', width: 80 },
+  { key: 'recruitEmployeeCode', label: '모집사원코드', width: 100 },
+  { key: 'recruitEmployeeName', label: '모집사원명', width: 80 },
+  { key: 'no', label: 'NO', width: 50 },
   { key: 'contractType', label: '생손보구분', width: 80 },
   { key: 'policyNumber', label: '증권번호', width: 120 },
   { key: 'contractorName', label: '계약자', width: 80 },
   { key: 'insuredName', label: '피보험자', width: 80 },
-  { key: 'productName', label: '상품명', width: 140 },
   { key: 'monthlyPremium', label: '월납화보험료', width: 100 },
   { key: 'actualPremium', label: '보험료', width: 100 },
   { key: 'convertedP1stYear', label: '환산보험료', width: 100 },
   { key: 'totalConvertedPremium', label: '조정환산액', width: 100 },
   { key: 'contractStatus', label: '계약상태', width: 80 },
   { key: 'contractDetailStatus', label: '계약상세', width: 80 },
-  { key: 'contractDate', label: '계약일자', width: 100 },
+  { key: 'contractDate', label: '계약일자', width: 90 },
   { key: 'paymentCycle', label: '납입방법', width: 80 },
-  { key: 'lastPaymentDate', label: '납입일', width: 100 },
-  { key: 'lastPaymentMonth', label: '최종납입', width: 100 },
-  { key: 'lastPaymentInstallment', label: '최종절도', width: 80 },
+  { key: 'lastPaymentInstallment', label: '납입회차', width: 80 },
+  { key: 'lastPaymentDate', label: '최종납일', width: 90 },
+  { key: 'lastPaymentMonth', label: '최종월도', width: 80 },
+  { key: 'productName', label: '상품명', width: 200 },
+  { key: 'productGroup', label: '상품종류', width: 80 },
+  { key: 'maturityDate', label: '보험만기', width: 90 },
+  { key: 'insurancePeriod', label: '납입기간', width: 80 },
+  { key: 'statusChangeDate', label: '상태변경일', width: 90 },
+  { key: 'businessUnitName', label: '사업단', width: 100 },
+  { key: 'headquartersName', label: '본부', width: 100 },
+  { key: 'branchName', label: '지점', width: 100 },
+  { key: 'centerName', label: '센터(팀)', width: 80 },
+  { key: 'teamName', label: '팀', width: 80 },
+  {
+    key: 'currentCollection', label: '현재수금',
+    children: [
+      { key: 'insurerCollectionAgentCode', label: '사용인코드', width: 100 },
+    ],
+  },
+  {
+    key: 'firstUpload', label: '메가넷계약 최초업로드사용인',
+    children: [
+      { key: 'firstUploadAgentCode', label: '사용인코드', width: 100 },
+      { key: 'firstUploadEmployeeCode', label: '사원코드', width: 90 },
+      { key: 'firstUploadEmployeeName', label: '사원명', width: 80 },
+    ],
+  },
+  { key: 'remarks', label: '비고', width: 100 },
+  { key: 'dbContractYn', label: 'DB계약여부', width: 90 },
+  { key: 'collectionMethod', label: '수금방법', width: 80 },
+  { key: 'transferDate', label: '이체일', width: 80 },
+  { key: 'contractorBirthDate', label: '생년월일', width: 90 },
+  { key: 'elapsedInstallment', label: '경과회차', width: 80 },
+  { key: 'associationBranchNumber', label: '협회번호', width: 90 },
+  { key: 'associationReportName', label: '협회지정명', width: 120 },
 ];
 
 const SUM_FIELDS = ['monthlyPremium', 'actualPremium', 'convertedP1stYear', 'totalConvertedPremium'];
 
-function getLastDayOfMonth(year: number, month: number): number {
-  return new Date(year, month, 0).getDate();
-}
-
 export default function NewContractClosing() {
   const [activeSubTab, setActiveSubTab] = useState<string>(SUB_TABS[0]);
 
-  // Row 1: year / month
-  const yearOptions = useMemo(() => generateYearOptions(6), []);
-  const [selectedYear, setSelectedYear] = useState(String(new Date().getFullYear()));
-  const [selectedMonth, setSelectedMonth] = useState('');
-
-  // Row 2: 취급일
-  const [handleStartDate, setHandleStartDate] = useState('');
-  const [handleEndDate, setHandleEndDate] = useState('');
-
-  // Row 3: 봉사료, 봉직기간
-  const [commissionRateType, setCommissionRateType] = useState('all');
-  const [commissionPeriod, setCommissionPeriod] = useState('');
-
-  // Row 4: 해약구분, 해약기간
-  const [cancellationType, setCancellationType] = useState('');
-  const [cancelStartDate, setCancelStartDate] = useState('');
-  const [cancelEndDate, setCancelEndDate] = useState('');
-
-  // Row 5: 조직
+  // Row 1: 조직
   const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
+
+  // Row 2: 관리구분, 모집사원, 수금사원
+  const [managementType, setManagementType] = useState('recruit');
+  const [recruitEmployee, setRecruitEmployee] = useState('');
+  const [collectionEmployee, setCollectionEmployee] = useState('');
+
+  // Row 3: 보험사, 계약일자
+  const [insuranceType, setInsuranceType] = useState('all');
+  const [insuranceCompany, setInsuranceCompany] = useState('');
+  const [startDate, setStartDate] = useState('');
+  const [endDate, setEndDate] = useState('');
+
+  // Row 4: 계약구분, 계약상태, 마감구분
+  const [contractType, setContractType] = useState('all');
+  const [contractStatus, setContractStatus] = useState('');
+  const [closingType, setClosingType] = useState('settlement');
+
+  // Row 5: 증권번호, 계약자, 피보험자
+  const [policyNumber, setPolicyNumber] = useState('');
+  const [contractorName, setContractorName] = useState('');
+  const [insuredName, setInsuredName] = useState('');
 
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
 
-  // Compute date range from year/month selectors
-  const computedDateRange = useMemo(() => {
-    const year = Number(selectedYear);
-    if (selectedMonth) {
-      const month = Number(selectedMonth);
-      const from = `${year}-${selectedMonth}-01`;
-      const to = `${year}-${selectedMonth}-${String(getLastDayOfMonth(year, month)).padStart(2, '0')}`;
-      return { from, to };
-    }
-    return { from: `${year}-01-01`, to: `${year}-12-31` };
-  }, [selectedYear, selectedMonth]);
-
-  const fetchData = (page = 0) => {
-    // 취급일 overrides year/month if both set
-    const dateFrom = handleStartDate || computedDateRange.from;
-    const dateTo = handleEndDate || computedDateRange.to;
-
+  const fetchData = () => {
     contractApi.getNewContractClosing({
-      contractDateFrom: dateFrom || undefined,
-      contractDateTo: dateTo || undefined,
-      contractStatus: cancellationType || undefined,
+      insuranceTypeCode: insuranceType === 'all' ? undefined : insuranceType,
+      insuranceCompanyCode: insuranceCompany || undefined,
+      contractType: contractType === 'all' ? undefined : contractType,
+      contractStatus: contractStatus || undefined,
+      contractDateFrom: startDate || undefined,
+      contractDateTo: endDate || undefined,
+      policyNumber: policyNumber || undefined,
+      contractorName: contractorName || undefined,
+      insuredName: insuredName || undefined,
+      recruitEmployeeCode: recruitEmployee || undefined,
+      collectionEmployeeCode: collectionEmployee || undefined,
       storeCode: getStoreCode(orgValues),
-      page,
+      size: 100000,
     }).then((res) => {
       setData((res.data?.content ?? []).map((item: any, idx: number) => ({ ...item, no: idx + 1 })));
       setTotalCount(res.data?.totalElements ?? 0);
@@ -112,115 +133,145 @@ export default function NewContractClosing() {
   }, []);
 
   const handleSearch = () => {
-    fetchData(0);
+    fetchData();
   };
 
+  // 상세 테이블 footer 합계
   const computedFooter = useMemo(() => {
-    const footer: Record<string, any> = { no: '합계' };
-    columns.forEach((col) => {
-      if (SUM_FIELDS.includes(col.key)) {
-        footer[col.key] = data
-          .reduce((sum, row) => sum + (Number(row[col.key]) || 0), 0)
+    const footer: Record<string, any> = { collectionEmployeeCode: '합계' };
+    // leaf columns from detailColumns
+    const leafKeys: string[] = [];
+    detailColumns.forEach((col) => {
+      if ('children' in col && col.children) {
+        col.children.forEach((c) => leafKeys.push(c.key));
+      } else {
+        leafKeys.push(col.key);
+      }
+    });
+    leafKeys.forEach((key) => {
+      if (SUM_FIELDS.includes(key)) {
+        footer[key] = data
+          .reduce((sum, row) => sum + (Number(row[key]) || 0), 0)
           .toLocaleString();
       } else {
-        footer[col.key] = '';
+        footer[key] = '';
       }
     });
     return footer;
   }, [data]);
 
-  // Computed display for selected date range
-  const dateRangeDisplay = useMemo(() => {
-    if (selectedMonth) {
-      return `${selectedYear}년 ${selectedMonth}월`;
-    }
-    return `${selectedYear}년 전체`;
-  }, [selectedYear, selectedMonth]);
-
   return (
     <div className="page-content">
       <FilterArea
         onSearch={handleSearch}
-        showExcel
-        showCsv
+        showReset
         extraButtons={
           <>
-            <button type="button" className="btn btn-outline-primary">정산</button>
-            <button type="button" className="btn btn-outline-primary">업로드</button>
-            <button type="button" className="btn btn-outline-primary">현황</button>
-            <button type="button" className="btn btn-outline-primary">관리현황</button>
-            <button type="button" className="btn btn-outline-primary">정류</button>
+            <button type="button" className="btn btn-outline-primary">정산업로드현황</button>
+            <button type="button" className="btn btn-outline-secondary">CSV</button>
           </>
         }
       >
         <FilterRow>
-          <SelectFilter
-            label="조회 해당년도"
-            value={selectedYear}
-            onChange={setSelectedYear}
-            options={yearOptions}
-          />
-          <SelectFilter
-            label="~전월"
-            value={selectedMonth}
-            onChange={setSelectedMonth}
-            options={MONTH_OPTIONS}
-          />
-          <span className="filter-label">조회기간</span>
-          <span className="info-text">{dateRangeDisplay}</span>
+          <OrgFilter values={orgValues} onChange={setOrgValues} />
         </FilterRow>
         <FilterRow>
-          <DateRangeFilter
-            label="취급일"
-            startDate={handleStartDate}
-            endDate={handleEndDate}
-            onStartDateChange={setHandleStartDate}
-            onEndDateChange={setHandleEndDate}
-            showQuickButtons
-            quickButtons={['당월', '전월', '전전월', '전체']}
+          <RadioFilter
+            label="관리구분"
+            name="managementType"
+            value={managementType}
+            onChange={setManagementType}
+            options={[
+              { label: '모집사원', value: 'recruit' },
+              { label: '수금사원', value: 'collection' },
+            ]}
+          />
+          <span className="filter-label">모집사원</span>
+          <SearchInput
+            value={recruitEmployee}
+            onChange={setRecruitEmployee}
+            placeholder="모집사원"
+          />
+          <span className="filter-label">수금사원</span>
+          <SearchInput
+            value={collectionEmployee}
+            onChange={setCollectionEmployee}
+            placeholder="수금사원"
           />
         </FilterRow>
         <FilterRow>
           <RadioFilter
-            label="봉사료"
-            name="commissionRateType"
-            value={commissionRateType}
-            onChange={setCommissionRateType}
-            options={COMMISSION_RATE_TYPE_OPTIONS}
+            label="보험사"
+            name="insuranceType"
+            value={insuranceType}
+            onChange={setInsuranceType}
+            options={[
+              { label: '전체', value: 'all' },
+              { label: '생보', value: 'life' },
+              { label: '손보', value: 'nonlife' },
+            ]}
           />
-          <MonthFilter
-            label="봉직기간"
-            value={commissionPeriod}
-            onChange={setCommissionPeriod}
-          />
-        </FilterRow>
-        <FilterRow>
           <SelectFilter
-            label="해약구분"
-            value={cancellationType}
-            onChange={setCancellationType}
-            options={CANCELLATION_TYPE_OPTIONS}
+            label=""
+            value={insuranceCompany}
+            onChange={setInsuranceCompany}
+            options={ALL_INSURANCE_OPTIONS}
           />
           <DateRangeFilter
-            label="해약기간"
-            startDate={cancelStartDate}
-            endDate={cancelEndDate}
-            onStartDateChange={setCancelStartDate}
-            onEndDateChange={setCancelEndDate}
-            showQuickButtons={false}
+            label="계약일자"
+            startDate={startDate}
+            endDate={endDate}
+            onStartDateChange={setStartDate}
+            onEndDateChange={setEndDate}
+            quickButtons={['당일', '당월', '전월', '전전월', '전체']}
           />
         </FilterRow>
         <FilterRow>
-          <OrgFilter values={orgValues} onChange={setOrgValues} />
+          <RadioFilter
+            label="계약구분"
+            name="contractType"
+            value={contractType}
+            onChange={setContractType}
+            options={[
+              { label: '전체', value: 'all' },
+              { label: '장기', value: 'longterm' },
+              { label: '일반', value: 'general' },
+            ]}
+          />
+          <SelectFilter
+            label="계약상태"
+            value={contractStatus}
+            onChange={setContractStatus}
+            options={CONTRACT_STATUS_OPTIONS}
+          />
+          <RadioFilter
+            label="마감구분"
+            name="closingType"
+            value={closingType}
+            onChange={setClosingType}
+            options={[
+              { label: '정산(마감)', value: 'settlement' },
+            ]}
+          />
+        </FilterRow>
+        <FilterRow>
+          <TextFilter
+            label="증권번호"
+            value={policyNumber}
+            onChange={setPolicyNumber}
+          />
+          <TextFilter
+            label="계약자"
+            value={contractorName}
+            onChange={setContractorName}
+          />
+          <TextFilter
+            label="피보험자"
+            value={insuredName}
+            onChange={setInsuredName}
+          />
         </FilterRow>
       </FilterArea>
-
-      <div className="info-text">
-        ※ '환납화보험료'란, 보험료 납입방법 (월납, 2개월납...) 보험료를 월단위로 환산한 보험료를 의미합니다.
-      </div>
-      <div className="info-text">
-        ※ '정산마감(데이터)'란, 보험료 납입방법의 (월납, 2개월납, 사무보험은, 사무보험이) 보험료를 관리하기 위해 만들었습니다.
-      </div>
 
       <div className="mt-3">
         <div className="sub-tabs">
@@ -237,8 +288,9 @@ export default function NewContractClosing() {
         </div>
       </div>
 
+      {/* 상세 계약 리스트 */}
       <DataTable
-        columns={columns}
+        columns={detailColumns}
         data={data}
         footerData={computedFooter}
         totalCount={totalCount}

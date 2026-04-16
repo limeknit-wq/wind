@@ -126,6 +126,22 @@ export interface ContractMaster {
   statusChangeDate?: string;
   transferOutDate?: string;
   transferInDate?: string;
+  // 조직 계층 (enrichment)
+  businessUnitName?: string;
+  headquartersName?: string;
+  branchName?: string;
+  centerName?: string;
+  teamName?: string;
+  // 최초업로드 정보
+  firstUploadAgentCode?: string;
+  firstUploadEmployeeCode?: string;
+  firstUploadEmployeeName?: string;
+  // 추가 필드
+  dbContractYn?: string;
+  contractorBirthDate?: string;
+  elapsedInstallment?: number;
+  associationBranchNumber?: string;
+  associationReportName?: string;
 }
 
 /** DtoContractMasterGa.java */

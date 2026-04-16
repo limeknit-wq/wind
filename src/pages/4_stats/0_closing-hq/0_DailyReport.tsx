@@ -1,83 +1,110 @@
 
-import { useState, useEffect} from 'react';
+import { useState } from 'react';
 import { statsApi } from '../../../api/4_stats';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
-import { OrgFilter, DateRangeFilter, SelectFilter, TextFilter, CheckboxFilter , getStoreCode } from '../../../components/shared/FilterField';
+import {
+  OrgFilter, DateRangeFilter, SelectFilter, TextFilter,
+  CheckboxFilter, RadioFilter, getStoreCode,
+} from '../../../components/shared/FilterField';
 
-const CATEGORY_OPTIONS = [
+const ORG_LEVEL_OPTIONS = [
+  { label: '사업단', value: '사업단' },
+  { label: '본부', value: '본부' },
+  { label: '지점', value: '지점' },
+  { label: '센터(팀)', value: '센터' },
+  { label: '팀', value: '팀' },
+  { label: 'FC', value: 'FC' },
+];
+
+const CONTRACT_TYPE_OPTIONS = [
   { label: '전체', value: '' },
-  { label: '환산', value: '환산' },
-  { label: '조정환산', value: '조정환산' },
-  { label: '환산(보장)', value: '환산(보장)' },
-  { label: '조정환산(보장)', value: '조정환산(보장)' },
-  { label: '환산(저축)', value: '환산(저축)' },
-  { label: '조정환산(저축)', value: '조정환산(저축)' },
+  { label: '장기', value: '장기' },
+  { label: '일반', value: '일반' },
+];
+
+const INSURER_TYPE_OPTIONS = [
+  { label: '전체', value: '' },
+  { label: '생보', value: '생보' },
+  { label: '손보', value: '손보' },
+];
+
+const INSURER_COMPANY_OPTIONS = [
+  { label: '전체', value: '' },
+];
+
+const dataGroups = [
+  {
+    key: 'total', label: '전체',
+    children: [
+      { key: 'totalCount', label: '건수', width: 60, align: 'right' as const },
+      { key: 'totalMonthlyPremium', label: '월납화보험료', width: 100, align: 'right' as const },
+      { key: 'totalPremium', label: '보험료', width: 100, align: 'right' as const },
+      { key: 'totalConverted', label: '환산', width: 90, align: 'right' as const },
+      { key: 'totalAdjusted', label: '조정환산', width: 90, align: 'right' as const },
+    ],
+  },
+  {
+    key: 'protection', label: '보장',
+    children: [
+      { key: 'protectionCount', label: '건수', width: 60, align: 'right' as const },
+      { key: 'protectionMonthlyPremium', label: '월납화보험료', width: 100, align: 'right' as const },
+      { key: 'protectionPremium', label: '보험료', width: 100, align: 'right' as const },
+    ],
+  },
+  {
+    key: 'savings', label: '저축',
+    children: [
+      { key: 'savingsCount', label: '건수', width: 60, align: 'right' as const },
+      { key: 'savingsMonthlyPremium', label: '월납화보험료', width: 100, align: 'right' as const },
+      { key: 'savingsPremium', label: '보험료', width: 100, align: 'right' as const },
+    ],
+  },
+  {
+    key: 'longTerm', label: '장기',
+    children: [
+      { key: 'longTermCount', label: '건수', width: 60, align: 'right' as const },
+      { key: 'longTermMonthlyPremium', label: '월납화보험료', width: 100, align: 'right' as const },
+      { key: 'longTermPremium', label: '보험료', width: 100, align: 'right' as const },
+    ],
+  },
+  {
+    key: 'general', label: '일반',
+    children: [
+      { key: 'generalCount', label: '건수', width: 60, align: 'right' as const },
+      { key: 'generalMonthlyPremium', label: '월납화보험료', width: 100, align: 'right' as const },
+      { key: 'generalPremium', label: '보험료', width: 100, align: 'right' as const },
+    ],
+  },
+  {
+    key: 'etc', label: '기타',
+    children: [
+      { key: 'etcCount', label: '건수', width: 60, align: 'right' as const },
+      { key: 'etcMonthlyPremium', label: '월납화보험료', width: 100, align: 'right' as const },
+      { key: 'etcPremium', label: '보험료', width: 100, align: 'right' as const },
+    ],
+  },
 ];
 
 const personColumns = [
-  { key: 'storeCode', label: '사업소코드', width: 90 },
-  { key: 'orgName', label: '조직', width: 100 },
-  { key: 'salaryType', label: '급여지급형태', width: 100 },
-  { key: 'appointDate', label: '위촉일자', width: 90 },
-  { key: 'convertedMonths', label: '환산월수', width: 70, align: 'right' as const },
-  {
-    key: 'collection', label: '수금',
-    children: [
-      { key: 'collectionCount', label: '건수', width: 60, align: 'right' as const },
-      { key: 'collectionPremium', label: '보험료', width: 100, align: 'right' as const },
-      { key: 'collectionConvertedPremium', label: '환산보험료', width: 100, align: 'right' as const },
-      { key: 'collectionAdjustedConverted', label: '조정환산', width: 90, align: 'right' as const },
-    ],
-  },
-  {
-    key: 'maintenance', label: '유지',
-    children: [
-      { key: 'maintenanceCount', label: '건수', width: 60, align: 'right' as const },
-      { key: 'maintenancePremium', label: '보험료', width: 100, align: 'right' as const },
-      { key: 'maintenanceConvertedPremium', label: '환산보험료', width: 100, align: 'right' as const },
-      { key: 'maintenanceAdjustedConverted', label: '조정환산', width: 90, align: 'right' as const },
-    ],
-  },
-  {
-    key: 'total', label: '합산',
-    children: [
-      { key: 'totalConvertedPremium', label: '환산보험료', width: 100, align: 'right' as const },
-      { key: 'totalAdjustedConverted', label: '조정환산', width: 90, align: 'right' as const },
-    ],
-  },
+  { key: 'businessUnit', label: '사업단', width: 90 },
+  { key: 'headquarters', label: '본부', width: 90 },
+  { key: 'branch', label: '지점', width: 90 },
+  { key: 'center', label: '센터(팀)', width: 80 },
+  { key: 'team', label: '팀', width: 80 },
+  { key: 'employeeName', label: '사원명', width: 80 },
+  ...dataGroups,
 ];
 
 const orgColumns = [
-  { key: 'storeCode', label: '사업소코드', width: 90 },
-  { key: 'orgName', label: '조직', width: 120 },
-  { key: 'headCount', label: '인원수', width: 70, align: 'right' as const },
-  {
-    key: 'collection', label: '수금',
-    children: [
-      { key: 'collectionCount', label: '건수', width: 60, align: 'right' as const },
-      { key: 'collectionPremium', label: '보험료', width: 100, align: 'right' as const },
-      { key: 'collectionConvertedPremium', label: '환산보험료', width: 100, align: 'right' as const },
-      { key: 'collectionAdjustedConverted', label: '조정환산', width: 90, align: 'right' as const },
-    ],
-  },
-  {
-    key: 'maintenance', label: '유지',
-    children: [
-      { key: 'maintenanceCount', label: '건수', width: 60, align: 'right' as const },
-      { key: 'maintenancePremium', label: '보험료', width: 100, align: 'right' as const },
-      { key: 'maintenanceConvertedPremium', label: '환산보험료', width: 100, align: 'right' as const },
-      { key: 'maintenanceAdjustedConverted', label: '조정환산', width: 90, align: 'right' as const },
-    ],
-  },
-  {
-    key: 'total', label: '합산',
-    children: [
-      { key: 'totalConvertedPremium', label: '환산보험료', width: 100, align: 'right' as const },
-      { key: 'totalAdjustedConverted', label: '조정환산', width: 90, align: 'right' as const },
-    ],
-  },
+  { key: 'businessUnit', label: '사업단', width: 90 },
+  { key: 'headquarters', label: '본부', width: 90 },
+  { key: 'branch', label: '지점', width: 90 },
+  { key: 'center', label: '센터(팀)', width: 80 },
+  { key: 'team', label: '팀', width: 80 },
+  { key: 'headCount', label: '인원수', width: 60, align: 'right' as const },
+  ...dataGroups,
 ];
 
 const detailColumns = [
@@ -107,55 +134,61 @@ export default function DailyReport() {
   const [detailTotalCount, setDetailTotalCount] = useState(0);
 
   // Filter states
-  const [employeeNo, setEmployeeNo] = useState('');
   const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
-  const [category, setCategory] = useState('');
-  const [closingYn, setClosingYn] = useState(false);
-  const [prevOrgOnly, setPrevOrgOnly] = useState(false);
+  const [paymentMonthly, setPaymentMonthly] = useState(false);
+  const [orgLevel, setOrgLevel] = useState('사업단');
+  const [contractType, setContractType] = useState('');
+  const [insurerType, setInsurerType] = useState('');
+  const [insurerCode, setInsurerCode] = useState('');
+  const [employeeName, setEmployeeName] = useState('');
+  const [includeSubOrg, setIncludeSubOrg] = useState(false);
 
   const buildParams = () => ({
     storeCode: getStoreCode(orgValues),
-    employeeNo: employeeNo || undefined,
     org: orgValues.filter(Boolean).join(',') || undefined,
     contractDateFrom: startDate || undefined,
     contractDateTo: endDate || undefined,
-    category: category || undefined,
-    closingYn: closingYn ? 'Y' : undefined,
-    prevOrgOnly: prevOrgOnly ? 'Y' : undefined,
+    paymentMethod: paymentMonthly ? '월납' : undefined,
+    orgLevel: orgLevel || undefined,
+    contractType: contractType || undefined,
+    insurerType: insurerType || undefined,
+    insurerCode: insurerCode || undefined,
+    employeeName: employeeName || undefined,
+    includeSubOrg: includeSubOrg ? 'Y' : undefined,
   });
 
-  const fetchData = async () => {
-    try {
-      const params = buildParams();
+  const extractList = (data: any): any[] => {
+    if (Array.isArray(data)) return data;
+    if (data?.content && Array.isArray(data.content)) return data.content;
+    return [];
+  };
 
+  const fetchData = async () => {
+    const params = buildParams();
+    if (!params.contractDateFrom) return;
+
+    try {
       if (activeTab === 'person') {
         const res = await statsApi.getDailyReportByPerson(params);
-        const list = res.data || [];
+        const list = extractList(res.data);
         setUpperData(list);
         setUpperTotalCount(list.length);
       } else {
         const res = await statsApi.getDailyReportByOrg(params);
-        const list = res.data || [];
+        const list = extractList(res.data);
         setUpperData(list);
         setUpperTotalCount(list.length);
       }
-
-      const detailRes = await statsApi.getDailyReportDetail(params);
-      const detailList = detailRes.data || [];
-      setDetailData(detailList);
-      setDetailTotalCount(detailList.length);
     } catch (error) {
       console.error('Failed to fetch daily report:', error);
     }
   };
 
-  useEffect(() => {
-    fetchData();
-  }, [activeTab]);
-
   const handleSearch = () => {
+    setDetailData([]);
+    setDetailTotalCount(0);
     fetchData();
   };
 
@@ -163,23 +196,32 @@ export default function DailyReport() {
     <div className="page-content">
       <FilterArea onSearch={handleSearch} showExcel showCsv>
         <FilterRow>
-          <TextFilter label="사번" value={employeeNo} onChange={setEmployeeNo} placeholder="사번" width={120} />
           <OrgFilter values={orgValues} onChange={setOrgValues} />
         </FilterRow>
         <FilterRow>
           <DateRangeFilter
-            label="기간"
+            label="계약일자"
             startDate={startDate}
             endDate={endDate}
             onStartDateChange={setStartDate}
             onEndDateChange={setEndDate}
             quickButtons={['당월', '전월', '전전월', '전체']}
           />
-          <SelectFilter label="구분" value={category} onChange={setCategory} options={CATEGORY_OPTIONS} width={140} />
-          <CheckboxFilter label="마감" checked={closingYn} onChange={setClosingYn} />
-          <CheckboxFilter label="전월조직원만이전사실적합" checked={prevOrgOnly} onChange={setPrevOrgOnly} text="전월조직원만이전사실적합" />
+          <CheckboxFilter label="납입방법" checked={paymentMonthly} onChange={setPaymentMonthly} text="월납" />
+        </FilterRow>
+        <FilterRow>
+          <RadioFilter label="조직레벨" name="orgLevel" value={orgLevel} onChange={setOrgLevel} options={ORG_LEVEL_OPTIONS} />
+          <RadioFilter label="계약구분" name="contractType" value={contractType} onChange={setContractType} options={CONTRACT_TYPE_OPTIONS} />
+        </FilterRow>
+        <FilterRow>
+          <RadioFilter label="보험사" name="insurerType" value={insurerType} onChange={setInsurerType} options={INSURER_TYPE_OPTIONS} />
+          <SelectFilter label="" value={insurerCode} onChange={setInsurerCode} options={INSURER_COMPANY_OPTIONS} width={140} />
+          <TextFilter label="사원" value={employeeName} onChange={setEmployeeName} width={120} />
+          <CheckboxFilter label="" checked={includeSubOrg} onChange={setIncludeSubOrg} text="조직포함(역슬다운)" />
         </FilterRow>
       </FilterArea>
+
+      <p className="warning-text">※ 통계관리 메뉴 '월납화보험료' 일시납 합산체외 적용</p>
 
       <div className="toggle-tabs">
         <button

@@ -28,36 +28,45 @@ export const statsApi = {
   /** 마감현황 - 영업일보(인별) */
   getDailyReportByPerson: (params?: {
     storeCode?: string;
-    employeeNo?: string;
     org?: string;
     contractDateFrom?: string;
     contractDateTo?: string;
-    category?: string;
-    closingYn?: string;
-    prevOrgOnly?: string;
+    paymentMethod?: string;
+    orgLevel?: string;
+    contractType?: string;
+    insurerType?: string;
+    insurerCode?: string;
+    employeeName?: string;
+    includeSubOrg?: string;
   }) => apiClient.get<DailyReportByPerson[]>('/v1/stats/daily-report/by-person', { params }),
 
   /** 마감현황 - 영업일보(조직) */
   getDailyReportByOrg: (params?: {
     storeCode?: string;
-    employeeNo?: string;
     org?: string;
     contractDateFrom?: string;
     contractDateTo?: string;
-    category?: string;
-    closingYn?: string;
-    prevOrgOnly?: string;
+    paymentMethod?: string;
+    orgLevel?: string;
+    contractType?: string;
+    insurerType?: string;
+    insurerCode?: string;
+    employeeName?: string;
+    includeSubOrg?: string;
   }) => apiClient.get<DailyReportByOrg[]>('/v1/stats/daily-report/by-org', { params }),
 
   /** 마감현황 - 영업일보 상세(하단 테이블) */
   getDailyReportDetail: (params?: {
     storeCode?: string;
-    employeeNo?: string;
     org?: string;
     contractDateFrom?: string;
     contractDateTo?: string;
-    category?: string;
-    closingYn?: string;
+    paymentMethod?: string;
+    contractType?: string;
+    insurerType?: string;
+    insurerCode?: string;
+    employeeName?: string;
+    includeSubOrg?: string;
   }) => apiClient.get<DailyReportDetail[]>('/v1/stats/daily-report/detail', { params }),
 
   // ── 보험사별 현황 (Insurance Status) ──

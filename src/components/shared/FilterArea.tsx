@@ -29,7 +29,7 @@ export default function FilterArea({
     <div className="filter-area-wrap">
       <div className="filter-area">
         {children}
-        {showSearch && (
+        {(showSearch || showCsv || showExcel) && (
           <div className="page-actions mt-1 mb-0">
             {showReset && (
               <button className="btn" type="button" onClick={onReset}>
@@ -40,23 +40,19 @@ export default function FilterArea({
             <button className="btn btn-primary" type="button" onClick={onSearch}>
               조회
             </button>
+            {showCsv && (
+              <button className="btn" type="button" onClick={onCsvDownload}>
+                CSV
+              </button>
+            )}
+            {showExcel && (
+              <button className="btn btn-excel" type="button" onClick={onExcelDownload}>
+                엑셀
+              </button>
+            )}
           </div>
         )}
       </div>
-      {(showCsv || showExcel) && (
-        <div className="page-actions mt-1 mb-0">
-          {showCsv && (
-            <button className="btn" type="button" onClick={onCsvDownload}>
-              CSV
-            </button>
-          )}
-          {showExcel && (
-            <button className="btn btn-excel" type="button" onClick={onExcelDownload}>
-              엑셀
-            </button>
-          )}
-        </div>
-      )}
     </div>
   );
 }

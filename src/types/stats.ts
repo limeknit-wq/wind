@@ -5,39 +5,73 @@ export interface DailyReport {
 }
 
 export interface DailyReportByPerson {
-  employeeNo?: string;
+  businessUnit?: string;
+  headquarters?: string;
+  branch?: string;
+  center?: string;
+  team?: string;
   employeeName?: string;
-  storeCode?: string;
-  orgName?: string;
-  salaryType?: string;
-  appointDate?: string;
-  convertedMonths?: number;
-  collectionCount?: number;
-  collectionPremium?: number;
-  collectionConvertedPremium?: number;
-  collectionAdjustedConverted?: number;
-  maintenanceCount?: number;
-  maintenancePremium?: number;
-  maintenanceConvertedPremium?: number;
-  maintenanceAdjustedConverted?: number;
-  totalConvertedPremium?: number;
-  totalAdjustedConverted?: number;
+  // 전체
+  totalCount?: number;
+  totalMonthlyPremium?: number;
+  totalPremium?: number;
+  totalConverted?: number;
+  totalAdjusted?: number;
+  // 보장
+  protectionCount?: number;
+  protectionMonthlyPremium?: number;
+  protectionPremium?: number;
+  // 저축
+  savingsCount?: number;
+  savingsMonthlyPremium?: number;
+  savingsPremium?: number;
+  // 장기
+  longTermCount?: number;
+  longTermMonthlyPremium?: number;
+  longTermPremium?: number;
+  // 일반
+  generalCount?: number;
+  generalMonthlyPremium?: number;
+  generalPremium?: number;
+  // 기타
+  etcCount?: number;
+  etcMonthlyPremium?: number;
+  etcPremium?: number;
 }
 
 export interface DailyReportByOrg {
-  storeCode?: string;
-  orgName?: string;
+  businessUnit?: string;
+  headquarters?: string;
+  branch?: string;
+  center?: string;
+  team?: string;
   headCount?: number;
-  collectionCount?: number;
-  collectionPremium?: number;
-  collectionConvertedPremium?: number;
-  collectionAdjustedConverted?: number;
-  maintenanceCount?: number;
-  maintenancePremium?: number;
-  maintenanceConvertedPremium?: number;
-  maintenanceAdjustedConverted?: number;
-  totalConvertedPremium?: number;
-  totalAdjustedConverted?: number;
+  // 전체
+  totalCount?: number;
+  totalMonthlyPremium?: number;
+  totalPremium?: number;
+  totalConverted?: number;
+  totalAdjusted?: number;
+  // 보장
+  protectionCount?: number;
+  protectionMonthlyPremium?: number;
+  protectionPremium?: number;
+  // 저축
+  savingsCount?: number;
+  savingsMonthlyPremium?: number;
+  savingsPremium?: number;
+  // 장기
+  longTermCount?: number;
+  longTermMonthlyPremium?: number;
+  longTermPremium?: number;
+  // 일반
+  generalCount?: number;
+  generalMonthlyPremium?: number;
+  generalPremium?: number;
+  // 기타
+  etcCount?: number;
+  etcMonthlyPremium?: number;
+  etcPremium?: number;
 }
 
 export interface DailyReportDetail {

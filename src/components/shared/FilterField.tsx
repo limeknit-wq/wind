@@ -136,6 +136,12 @@ export function DateRangeFilter({
     setActiveQuick(type);
     let range: { start: string; end: string };
     switch (type) {
+      case '당일': {
+        const today = formatDate(new Date());
+        onStartDateChange?.(today);
+        onEndDateChange?.(today);
+        return;
+      }
       case '당월':
         range = getMonthRange(0);
         break;
