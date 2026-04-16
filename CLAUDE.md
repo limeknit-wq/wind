@@ -2,6 +2,7 @@
 프론트 디렉토리 /Users/kimkinam/Desktop/react/megalife-front
 
 조회 필터 위주로 비지니스 로직을 구현해야함
+
 아직 POST 요청은 할 단계가 아님
 
 프론트엔드

@@ -289,7 +289,9 @@ public class ContractClosingService {
 
     /**
      * 마감 스냅샷 테이블을 사용한 조직별 사원코드 조회.
-     * SY_마감_점포마스터 + SY_마감_사원마스터를 사용하여 해당 월도의 조직 → 사원 매핑을 수행.
+     * 현재 점포 계층(StoreMaster)으로 BFS하고, 사원→점포 매핑은 SY_마감_사원마스터에서 가져옴.
+     * - 점포 계층: 현재 기준 (전출된 점포 제외)
+     * - 사원 매핑: 해당 월도 기준 (전출/퇴직 사원 포함)
      * 스냅샷 데이터가 없거나 storeCode가 미지정이면 null 반환 (호출측에서 현재 사원 기준 폴백).
      */
     private Set<String> resolveEmployeeCodesByClosingSnapshot(String storeCode, String contractDateFrom) {
@@ -300,30 +302,11 @@ public class ContractClosingService {
         if (normDate.length() < 6) return null;
         String performanceMonth = normDate.substring(0, 6);
 
-        // 1. 해당 월도의 점포 계층 조회
-        List<SyClosingStoreMaster> stores = syClosingStoreMasterRepository.findByPerformanceMonth(performanceMonth);
-        if (stores.isEmpty()) {
-            log.debug("마감 점포 스냅샷 없음 (월도={}), 현재 사원 기준 폴백", performanceMonth);
-            return null;
-        }
+        // 1. 현재 점포 계층으로 BFS (점포 이동은 현재 기준으로 판단)
+        Set<String> descendants = orgFilterService.findDescendantStoreCodes(storeCode);
+        if (descendants == null || descendants.isEmpty()) return null;
 
-        // 2. BFS로 하위 점포 코드 조회
-        Set<String> descendants = new HashSet<>();
-        Queue<String> queue = new LinkedList<>();
-        queue.add(storeCode);
-        while (!queue.isEmpty()) {
-            String current = queue.poll();
-            if (!descendants.add(current)) continue;
-            for (SyClosingStoreMaster store : stores) {
-                String sc = store.getStoreCode();
-                String dc = store.getDirectStoreCode();
-                if (current.equals(dc) && !current.equals(sc) && !descendants.contains(sc)) {
-                    queue.add(sc);
-                }
-            }
-        }
-
-        // 3. 해당 점포 소속 사원 조회
+        // 2. 해당 월도의 마감 사원 스냅샷에서 해당 점포 소속 사원 조회
         List<SyClosingEmployeeMaster> employees =
                 syClosingEmployeeMasterRepository.findByPerformanceMonthAndDirectStoreCodeIn(performanceMonth, descendants);
 
