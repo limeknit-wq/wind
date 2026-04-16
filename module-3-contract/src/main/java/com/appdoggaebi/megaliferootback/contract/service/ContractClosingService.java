@@ -308,10 +308,10 @@ public class ContractClosingService {
             return null;
         }
 
-        // 사용여부='Y' 인 점포만 맵으로 구성 (storeCode → directStoreCode)
+        // 점포 맵 구성 (storeCode → directStoreCode). 사용여부 값은 'T'/'F'로 저장됨
         Map<String, String> storeToParent = new HashMap<>();
         for (SyClosingStoreMaster s : closingStores) {
-            if ("Y".equals(s.getUseYn())) {
+            if (!"F".equals(s.getUseYn())) {
                 storeToParent.put(s.getStoreCode(), s.getDirectStoreCode());
             }
         }
