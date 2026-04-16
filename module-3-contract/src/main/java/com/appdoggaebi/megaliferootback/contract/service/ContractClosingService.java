@@ -46,9 +46,9 @@ public class ContractClosingService {
 
     /**
      * 신계약마감 조회 - 계약마스터 기준
-     * 계약일자 범위, 보험사코드, 계약상태 등으로 필터링
+     * 조직 필터는 모집사원코드 OR 수금사원코드로 매칭 (MSSQL IN절 2100 파라미터 제한 회피를 위해 2회 쿼리 후 합침)
      */
-    public Page<ContractMaster> searchNewContractClosing(
+    public List<ContractMaster> searchNewContractClosingAll(
             String insuranceCompanyCode,
             String contractDateFrom,
             String contractDateTo,
@@ -60,12 +60,11 @@ public class ContractClosingService {
             String policyNumber,
             String contractorName,
             String insuredName,
-            String storeCode,
-            Pageable pageable) {
+            String storeCode) {
 
         Set<String> orgEmployeeCodes = orgFilterService.resolveEmployeeCodesByStoreCode(storeCode);
 
-        Specification<ContractMaster> spec = Specification
+        Specification<ContractMaster> baseSpec = Specification
                 .where(ContractMasterSpecification.insuranceCompanyCodeEquals(insuranceCompanyCode))
                 .and(ContractMasterSpecification.contractDateBetween(contractDateFrom, contractDateTo))
                 .and(ContractMasterSpecification.contractStatusEquals(contractStatus))
@@ -75,10 +74,36 @@ public class ContractClosingService {
                 .and(ContractMasterSpecification.insuranceTypeCodeEquals(insuranceTypeCode))
                 .and(ContractMasterSpecification.policyNumberEquals(policyNumber))
                 .and(ContractMasterSpecification.contractorNameContains(contractorName))
-                .and(ContractMasterSpecification.insuredNameContains(insuredName))
-                .and(ContractMasterSpecification.orgEmployeeCodeIn(orgEmployeeCodes));
+                .and(ContractMasterSpecification.insuredNameContains(insuredName));
 
-        return contractMasterRepository.findAll(spec, pageable);
+        if (orgEmployeeCodes == null) {
+            // storeCode 미지정 → 조직 필터 없이 전체 조회
+            return contractMasterRepository.findAll(baseSpec);
+        }
+
+        if (orgEmployeeCodes.isEmpty()) {
+            // 해당 조직에 사원 없음 → 빈 결과
+            return Collections.emptyList();
+        }
+
+        // 쿼리 1: 모집사원코드 기준
+        List<ContractMaster> byRecruit = contractMasterRepository.findAll(
+                baseSpec.and(ContractMasterSpecification.recruitEmployeeCodeIn(orgEmployeeCodes)));
+
+        // 쿼리 2: 수금사원코드 기준
+        List<ContractMaster> byCollection = contractMasterRepository.findAll(
+                baseSpec.and(ContractMasterSpecification.collectionEmployeeCodeIn(orgEmployeeCodes)));
+
+        // 합집합 (composite key: 보험사코드 + 증권번호)
+        LinkedHashMap<String, ContractMaster> merged = new LinkedHashMap<>();
+        for (ContractMaster c : byRecruit) {
+            merged.put(c.getInsuranceCompanyCode() + "|" + c.getPolicyNumber(), c);
+        }
+        for (ContractMaster c : byCollection) {
+            merged.putIfAbsent(c.getInsuranceCompanyCode() + "|" + c.getPolicyNumber(), c);
+        }
+
+        return new ArrayList<>(merged.values());
     }
 
     /**
@@ -110,7 +135,7 @@ public class ContractClosingService {
                 .and(ContractMasterGaSpecification.policyNumberEquals(policyNumber))
                 .and(ContractMasterGaSpecification.contractorContains(contractorName))
                 .and(ContractMasterGaSpecification.insuredContains(insuredName))
-                .and(ContractMasterGaSpecification.orgEmployeeCodeIn(orgEmployeeCodes));
+                .and(ContractMasterGaSpecification.recruitEmployeeCodeIn(orgEmployeeCodes));
 
         return contractMasterGaRepository.findAll(spec, pageable);
     }
@@ -144,15 +169,14 @@ public class ContractClosingService {
 
         ResponseContractMasterPage response = new ResponseContractMasterPage();
         try {
-            Page<ContractMaster> page = searchNewContractClosing(
+            List<ContractMaster> allResults = searchNewContractClosingAll(
                     insuranceCompanyCode, contractDateFrom, contractDateTo,
                     contractStatus, recruitEmployeeCode, collectionEmployeeCode,
                     contractType, insuranceTypeCode,
                     policyNumber, contractorName, insuredName,
-                    storeCode,
-                    pageable);
+                    storeCode);
 
-            List<DtoContractMaster> dtoList = page.getContent().stream()
+            List<DtoContractMaster> dtoList = allResults.stream()
                     .map(DtoContractMaster::new)
                     .collect(Collectors.toList());
 
@@ -161,10 +185,10 @@ public class ContractClosingService {
             response.setResult(true);
             response.setMessage("조회 성공");
             response.setContent(dtoList);
-            response.setTotalElements(page.getTotalElements());
-            response.setTotalPages(page.getTotalPages());
-            response.setSize(page.getSize());
-            response.setCurrentPage(page.getNumber());
+            response.setTotalElements(dtoList.size());
+            response.setTotalPages(1);
+            response.setSize(dtoList.size());
+            response.setCurrentPage(0);
         } catch (Exception e) {
             log.error("신계약마감 조회 실패", e);
             response.setResult(false);
