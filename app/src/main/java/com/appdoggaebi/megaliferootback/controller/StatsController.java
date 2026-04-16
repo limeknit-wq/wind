@@ -38,16 +38,21 @@ public class StatsController {
      */
     @GetMapping("/daily-report/by-person")
     public ResponseDailyReportByPersonPage getDailyReportByPerson(
-            @RequestParam(required = false) String employeeNo,
+            @RequestParam(required = false) String storeCode,
             @RequestParam(required = false) String org,
             @RequestParam(required = false) String contractDateFrom,
             @RequestParam(required = false) String contractDateTo,
-            @RequestParam(required = false) String category,
-            @RequestParam(required = false) String closingYn,
-            @RequestParam(required = false) String prevOrgOnly) {
+            @RequestParam(required = false) String paymentMethod,
+            @RequestParam(required = false) String orgLevel,
+            @RequestParam(required = false) String contractType,
+            @RequestParam(required = false) String insurerType,
+            @RequestParam(required = false) String insurerCode,
+            @RequestParam(required = false) String employeeName,
+            @RequestParam(required = false) String includeSubOrg) {
 
         return statsService.getDailyReportByPersonResponse(
-                employeeNo, org, contractDateFrom, contractDateTo, category, closingYn, prevOrgOnly);
+                org, contractDateFrom, contractDateTo, paymentMethod, orgLevel,
+                contractType, insurerType, insurerCode, employeeName, includeSubOrg);
     }
 
     /**
@@ -55,16 +60,21 @@ public class StatsController {
      */
     @GetMapping("/daily-report/by-org")
     public ResponseDailyReportByOrgPage getDailyReportByOrg(
-            @RequestParam(required = false) String employeeNo,
+            @RequestParam(required = false) String storeCode,
             @RequestParam(required = false) String org,
             @RequestParam(required = false) String contractDateFrom,
             @RequestParam(required = false) String contractDateTo,
-            @RequestParam(required = false) String category,
-            @RequestParam(required = false) String closingYn,
-            @RequestParam(required = false) String prevOrgOnly) {
+            @RequestParam(required = false) String paymentMethod,
+            @RequestParam(required = false) String orgLevel,
+            @RequestParam(required = false) String contractType,
+            @RequestParam(required = false) String insurerType,
+            @RequestParam(required = false) String insurerCode,
+            @RequestParam(required = false) String employeeName,
+            @RequestParam(required = false) String includeSubOrg) {
 
         return statsService.getDailyReportByOrgResponse(
-                employeeNo, org, contractDateFrom, contractDateTo, category, closingYn, prevOrgOnly);
+                org, contractDateFrom, contractDateTo, paymentMethod, orgLevel,
+                contractType, insurerType, insurerCode, employeeName, includeSubOrg);
     }
 
     /**
@@ -72,15 +82,19 @@ public class StatsController {
      */
     @GetMapping("/daily-report/detail")
     public ResponseDailyReportDetailPage getDailyReportDetail(
-            @RequestParam(required = false) String employeeNo,
             @RequestParam(required = false) String org,
             @RequestParam(required = false) String contractDateFrom,
             @RequestParam(required = false) String contractDateTo,
-            @RequestParam(required = false) String category,
-            @RequestParam(required = false) String closingYn) {
+            @RequestParam(required = false) String paymentMethod,
+            @RequestParam(required = false) String contractType,
+            @RequestParam(required = false) String insurerType,
+            @RequestParam(required = false) String insurerCode,
+            @RequestParam(required = false) String employeeName,
+            @RequestParam(required = false) String includeSubOrg) {
 
         return statsService.getDailyReportDetailResponse(
-                employeeNo, org, contractDateFrom, contractDateTo, category, closingYn);
+                org, contractDateFrom, contractDateTo, paymentMethod,
+                contractType, insurerType, insurerCode, employeeName, includeSubOrg);
     }
 
     /**

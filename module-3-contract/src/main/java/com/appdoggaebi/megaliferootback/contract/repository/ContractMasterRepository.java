@@ -4,6 +4,7 @@ import com.appdoggaebi.megaliferootback.contract.domain.entity.ContractMaster;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 
+import java.util.Collection;
 import java.util.List;
 
 public interface ContractMasterRepository
@@ -11,6 +12,8 @@ public interface ContractMasterRepository
                 JpaSpecificationExecutor<ContractMaster> {
 
     List<ContractMaster> findByPolicyNumber(String policyNumber);
+
+    List<ContractMaster> findByPolicyNumberIn(Collection<String> policyNumbers);
 
     List<ContractMaster> findByInsuranceCompanyCode(String insuranceCompanyCode);
 

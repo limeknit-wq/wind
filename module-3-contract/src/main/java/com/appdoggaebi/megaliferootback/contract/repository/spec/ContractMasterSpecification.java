@@ -1,6 +1,7 @@
 package com.appdoggaebi.megaliferootback.contract.repository.spec;
 
 import com.appdoggaebi.megaliferootback.contract.domain.entity.ContractMaster;
+import jakarta.persistence.criteria.Expression;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.util.StringUtils;
 
@@ -31,6 +32,19 @@ public class ContractMasterSpecification {
                         : null;
     }
 
+    /**
+     * 조직 필터: 모집사원코드 OR 수금사원코드가 주어진 사원코드 목록에 포함
+     */
+    public static Specification<ContractMaster> orgEmployeeCodeIn(Collection<String> employeeCodes) {
+        return (root, query, cb) -> {
+            if (employeeCodes == null || employeeCodes.isEmpty()) return null;
+            return cb.or(
+                    root.get("recruitEmployeeCode").in(employeeCodes),
+                    root.get("collectionEmployeeCode").in(employeeCodes)
+            );
+        };
+    }
+
     public static Specification<ContractMaster> insuranceCompanyCodeEquals(String insuranceCompanyCode) {
         return (root, query, cb) ->
                 StringUtils.hasText(insuranceCompanyCode)
@@ -47,12 +61,18 @@ public class ContractMasterSpecification {
 
     public static Specification<ContractMaster> contractDateBetween(String contractDateFrom, String contractDateTo) {
         return (root, query, cb) -> {
-            if (StringUtils.hasText(contractDateFrom) && StringUtils.hasText(contractDateTo)) {
-                return cb.between(root.get("contractDate"), contractDateFrom, contractDateTo);
-            } else if (StringUtils.hasText(contractDateFrom)) {
-                return cb.greaterThanOrEqualTo(root.get("contractDate"), contractDateFrom);
-            } else if (StringUtils.hasText(contractDateTo)) {
-                return cb.lessThanOrEqualTo(root.get("contractDate"), contractDateTo);
+            // 날짜 포맷 정규화: YYYY-MM-DD → YYYYMMDD (DB에 YYYYMMDD/YYYY-MM-DD 혼재 대응)
+            String normFrom = contractDateFrom != null ? contractDateFrom.replace("-", "") : null;
+            String normTo = contractDateTo != null ? contractDateTo.replace("-", "") : null;
+            Expression<String> normalizedDate = cb.function("REPLACE", String.class,
+                    root.get("contractDate"), cb.literal("-"), cb.literal(""));
+
+            if (StringUtils.hasText(normFrom) && StringUtils.hasText(normTo)) {
+                return cb.between(normalizedDate, normFrom, normTo);
+            } else if (StringUtils.hasText(normFrom)) {
+                return cb.greaterThanOrEqualTo(normalizedDate, normFrom);
+            } else if (StringUtils.hasText(normTo)) {
+                return cb.lessThanOrEqualTo(normalizedDate, normTo);
             }
             return null;
         };

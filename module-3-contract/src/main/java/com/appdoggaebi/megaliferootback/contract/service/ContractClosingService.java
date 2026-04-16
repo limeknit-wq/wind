@@ -54,6 +54,7 @@ public class ContractClosingService {
             String contractDateTo,
             String contractStatus,
             String recruitEmployeeCode,
+            String collectionEmployeeCode,
             String contractType,
             String insuranceTypeCode,
             String policyNumber,
@@ -69,12 +70,13 @@ public class ContractClosingService {
                 .and(ContractMasterSpecification.contractDateBetween(contractDateFrom, contractDateTo))
                 .and(ContractMasterSpecification.contractStatusEquals(contractStatus))
                 .and(ContractMasterSpecification.recruitEmployeeCodeEquals(recruitEmployeeCode))
+                .and(ContractMasterSpecification.collectionEmployeeCodeEquals(collectionEmployeeCode))
                 .and(ContractMasterSpecification.contractTypeEquals(contractType))
                 .and(ContractMasterSpecification.insuranceTypeCodeEquals(insuranceTypeCode))
                 .and(ContractMasterSpecification.policyNumberEquals(policyNumber))
                 .and(ContractMasterSpecification.contractorNameContains(contractorName))
                 .and(ContractMasterSpecification.insuredNameContains(insuredName))
-                .and(ContractMasterSpecification.recruitEmployeeCodeIn(orgEmployeeCodes));
+                .and(ContractMasterSpecification.orgEmployeeCodeIn(orgEmployeeCodes));
 
         return contractMasterRepository.findAll(spec, pageable);
     }
@@ -108,7 +110,7 @@ public class ContractClosingService {
                 .and(ContractMasterGaSpecification.policyNumberEquals(policyNumber))
                 .and(ContractMasterGaSpecification.contractorContains(contractorName))
                 .and(ContractMasterGaSpecification.insuredContains(insuredName))
-                .and(ContractMasterGaSpecification.recruitEmployeeCodeIn(orgEmployeeCodes));
+                .and(ContractMasterGaSpecification.orgEmployeeCodeIn(orgEmployeeCodes));
 
         return contractMasterGaRepository.findAll(spec, pageable);
     }
@@ -131,6 +133,7 @@ public class ContractClosingService {
             String contractDateTo,
             String contractStatus,
             String recruitEmployeeCode,
+            String collectionEmployeeCode,
             String contractType,
             String insuranceTypeCode,
             String policyNumber,
@@ -143,7 +146,7 @@ public class ContractClosingService {
         try {
             Page<ContractMaster> page = searchNewContractClosing(
                     insuranceCompanyCode, contractDateFrom, contractDateTo,
-                    contractStatus, recruitEmployeeCode,
+                    contractStatus, recruitEmployeeCode, collectionEmployeeCode,
                     contractType, insuranceTypeCode,
                     policyNumber, contractorName, insuredName,
                     storeCode,

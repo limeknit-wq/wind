@@ -1,6 +1,8 @@
 package com.appdoggaebi.megaliferootback.hr.controller;
 
 import com.appdoggaebi.megaliferootback.hr.domain.response.ResponseInsuranceBranchCodePage;
+import com.appdoggaebi.megaliferootback.hr.domain.response.ResponseStoreChangeHistoryPage;
+import com.appdoggaebi.megaliferootback.hr.domain.response.ResponseStoreDPHistoryPage;
 import com.appdoggaebi.megaliferootback.hr.domain.response.ResponseStoreMaster;
 import com.appdoggaebi.megaliferootback.hr.domain.response.ResponseStoreMasterPage;
 import com.appdoggaebi.megaliferootback.hr.service.OrganizationService;
@@ -61,6 +63,24 @@ public class OrganizationController {
     @GetMapping("/stores/{storeCode}")
     public ResponseStoreMaster getStore(@PathVariable String storeCode) {
         return organizationService.findByStoreCodeResponse(storeCode);
+    }
+
+    /**
+     * 점포변경이력(조직변경이력) 조회
+     */
+    @GetMapping("/change-history")
+    public ResponseStoreChangeHistoryPage getStoreChangeHistory(
+            @RequestParam String storeCode) {
+        return organizationService.findStoreChangeHistoryResponse(storeCode);
+    }
+
+    /**
+     * 조직대표이력 조회
+     */
+    @GetMapping("/dp-history")
+    public ResponseStoreDPHistoryPage getStoreDPHistory(
+            @RequestParam String storeCode) {
+        return organizationService.findStoreDPHistoryResponse(storeCode);
     }
 
     /**

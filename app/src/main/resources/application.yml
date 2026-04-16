@@ -4,3 +4,10 @@ spring:
   jackson:
     mapper:
       accept-case-insensitive-enums: true
+  data:
+    web:
+      pageable:
+        max-page-size: 100000
+  devtools:
+    restart:
+      additional-exclude: "build/**,.gradle/**,node_modules/**"

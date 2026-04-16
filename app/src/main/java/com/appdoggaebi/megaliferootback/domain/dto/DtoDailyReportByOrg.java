@@ -5,23 +5,43 @@ import lombok.Data;
 @Data
 public class DtoDailyReportByOrg {
 
-    private String storeCode;
-    private String orgName;
+    // 조직 계층
+    private String businessUnit;
+    private String headquarters;
+    private String branch;
+    private String center;
+    private String team;
     private Integer headCount;
 
-    // 수금 (Collection)
-    private Integer collectionCount;
-    private Long collectionPremium;
-    private Long collectionConvertedPremium;
-    private Long collectionAdjustedConverted;
+    // 전체
+    private Integer totalCount;
+    private Long totalMonthlyPremium;
+    private Long totalPremium;
+    private Long totalConverted;
+    private Long totalAdjusted;
 
-    // 유지 (Maintenance)
-    private Integer maintenanceCount;
-    private Long maintenancePremium;
-    private Long maintenanceConvertedPremium;
-    private Long maintenanceAdjustedConverted;
+    // 보장
+    private Integer protectionCount;
+    private Long protectionMonthlyPremium;
+    private Long protectionPremium;
 
-    // 합산
-    private Long totalConvertedPremium;
-    private Long totalAdjustedConverted;
+    // 저축
+    private Integer savingsCount;
+    private Long savingsMonthlyPremium;
+    private Long savingsPremium;
+
+    // 장기
+    private Integer longTermCount;
+    private Long longTermMonthlyPremium;
+    private Long longTermPremium;
+
+    // 일반
+    private Integer generalCount;
+    private Long generalMonthlyPremium;
+    private Long generalPremium;
+
+    // 기타
+    private Integer etcCount;
+    private Long etcMonthlyPremium;
+    private Long etcPremium;
 }

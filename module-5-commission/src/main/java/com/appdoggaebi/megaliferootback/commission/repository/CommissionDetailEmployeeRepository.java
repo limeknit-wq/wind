@@ -2,6 +2,8 @@ package com.appdoggaebi.megaliferootback.commission.repository;
 
 import com.appdoggaebi.megaliferootback.commission.domain.entity.CommissionDetailEmployee;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -24,4 +26,8 @@ public interface CommissionDetailEmployeeRepository extends JpaRepository<Commis
 
     List<CommissionDetailEmployee> findByEmployeeCodeAndPerformanceMonthBetween(
             String employeeCode, String startMonth, String endMonth);
+
+    /** DISTINCT (사원코드, 증권번호) — 886K → ~20K rows */
+    @Query("SELECT DISTINCT d.employeeCode, d.policyNumber FROM CommissionDetailEmployee d WHERE d.performanceMonth = :month")
+    List<Object[]> findDistinctEmployeePolicyByPerformanceMonth(@Param("month") String month);
 }

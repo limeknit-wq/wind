@@ -2,14 +2,21 @@ package com.appdoggaebi.megaliferootback.hr.service;
 
 import com.appdoggaebi.megaliferootback.common.service.OrgFilterService;
 import com.appdoggaebi.megaliferootback.hr.domain.dto.DtoInsuranceBranchCode;
+import com.appdoggaebi.megaliferootback.hr.domain.dto.DtoStoreChangeHistory;
+import com.appdoggaebi.megaliferootback.hr.domain.dto.DtoStoreDPHistory;
 import com.appdoggaebi.megaliferootback.hr.domain.dto.DtoStoreMaster;
 import com.appdoggaebi.megaliferootback.hr.domain.entity.Employee;
+import com.appdoggaebi.megaliferootback.hr.domain.entity.StoreChangeHistory;
 import com.appdoggaebi.megaliferootback.hr.domain.entity.StoreOSSRegistrationBranchCode;
 import com.appdoggaebi.megaliferootback.hr.domain.entity.StoreMaster;
 import com.appdoggaebi.megaliferootback.hr.domain.response.ResponseInsuranceBranchCodePage;
+import com.appdoggaebi.megaliferootback.hr.domain.response.ResponseStoreChangeHistoryPage;
+import com.appdoggaebi.megaliferootback.hr.domain.response.ResponseStoreDPHistoryPage;
 import com.appdoggaebi.megaliferootback.hr.domain.response.ResponseStoreMaster;
 import com.appdoggaebi.megaliferootback.hr.domain.response.ResponseStoreMasterPage;
 import com.appdoggaebi.megaliferootback.hr.repository.EmployeeRepository;
+import com.appdoggaebi.megaliferootback.hr.repository.StoreChangeHistoryRepository;
+import com.appdoggaebi.megaliferootback.hr.repository.StoreDPHistoryRepository;
 import com.appdoggaebi.megaliferootback.hr.repository.StoreOSSRegistrationBranchCodeRepository;
 import com.appdoggaebi.megaliferootback.hr.repository.StoreMasterRepository;
 import jakarta.persistence.criteria.Predicate;
@@ -35,6 +42,8 @@ public class OrganizationService implements OrgFilterService {
     private final StoreMasterRepository storeMasterRepository;
     private final EmployeeRepository employeeRepository;
     private final StoreOSSRegistrationBranchCodeRepository insuranceBranchCodeRepository;
+    private final StoreChangeHistoryRepository storeChangeHistoryRepository;
+    private final StoreDPHistoryRepository storeDPHistoryRepository;
 
     /** {@inheritDoc} */
     @Override
@@ -282,6 +291,48 @@ public class OrganizationService implements OrgFilterService {
             }
             return cb.and(predicates.toArray(new Predicate[0]));
         };
+    }
+
+    /**
+     * 점포변경이력 조회 (Response)
+     */
+    public ResponseStoreChangeHistoryPage findStoreChangeHistoryResponse(String storeCode) {
+        ResponseStoreChangeHistoryPage response = new ResponseStoreChangeHistoryPage();
+        try {
+            List<DtoStoreChangeHistory> dtos = storeChangeHistoryRepository
+                    .findByStoreCodeOrderByColUnnamedAsc(storeCode)
+                    .stream().map(DtoStoreChangeHistory::new).toList();
+            response.setResult(true);
+            response.setMessage("조회 성공");
+            response.setContent(dtos);
+            response.setTotalElements(dtos.size());
+        } catch (Exception e) {
+            log.error("점포변경이력 조회 실패", e);
+            response.setResult(false);
+            response.setMessage(e.getMessage());
+        }
+        return response;
+    }
+
+    /**
+     * 조직대표이력 조회 (Response)
+     */
+    public ResponseStoreDPHistoryPage findStoreDPHistoryResponse(String storeCode) {
+        ResponseStoreDPHistoryPage response = new ResponseStoreDPHistoryPage();
+        try {
+            List<DtoStoreDPHistory> dtos = storeDPHistoryRepository
+                    .findByStoreCodeOrderBySerialNumberAsc(storeCode)
+                    .stream().map(DtoStoreDPHistory::new).toList();
+            response.setResult(true);
+            response.setMessage("조회 성공");
+            response.setContent(dtos);
+            response.setTotalElements(dtos.size());
+        } catch (Exception e) {
+            log.error("조직대표이력 조회 실패", e);
+            response.setResult(false);
+            response.setMessage(e.getMessage());
+        }
+        return response;
     }
 
     /**

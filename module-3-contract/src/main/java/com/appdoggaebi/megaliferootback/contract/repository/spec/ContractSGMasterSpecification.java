@@ -1,6 +1,7 @@
 package com.appdoggaebi.megaliferootback.contract.repository.spec;
 
 import com.appdoggaebi.megaliferootback.contract.domain.entity.ContractSGMaster;
+import jakarta.persistence.criteria.Expression;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.util.StringUtils;
 
@@ -46,12 +47,17 @@ public class ContractSGMasterSpecification {
 
     public static Specification<ContractSGMaster> dateValueBetween(String dateFrom, String dateTo) {
         return (root, query, cb) -> {
-            if (StringUtils.hasText(dateFrom) && StringUtils.hasText(dateTo)) {
-                return cb.between(root.get("DateValue"), dateFrom, dateTo);
-            } else if (StringUtils.hasText(dateFrom)) {
-                return cb.greaterThanOrEqualTo(root.get("DateValue"), dateFrom);
-            } else if (StringUtils.hasText(dateTo)) {
-                return cb.lessThanOrEqualTo(root.get("DateValue"), dateTo);
+            String normFrom = dateFrom != null ? dateFrom.replace("-", "") : null;
+            String normTo = dateTo != null ? dateTo.replace("-", "") : null;
+            Expression<String> normalizedDate = cb.function("REPLACE", String.class,
+                    root.get("DateValue"), cb.literal("-"), cb.literal(""));
+
+            if (StringUtils.hasText(normFrom) && StringUtils.hasText(normTo)) {
+                return cb.between(normalizedDate, normFrom, normTo);
+            } else if (StringUtils.hasText(normFrom)) {
+                return cb.greaterThanOrEqualTo(normalizedDate, normFrom);
+            } else if (StringUtils.hasText(normTo)) {
+                return cb.lessThanOrEqualTo(normalizedDate, normTo);
             }
             return null;
         };
