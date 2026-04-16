@@ -98,21 +98,27 @@ public class ContractClosingService {
             return Collections.emptyList();
         }
 
-        // 쿼리 1: 모집사원코드 기준
-        List<ContractMaster> byRecruit = contractMasterRepository.findAll(
-                baseSpec.and(ContractMasterSpecification.recruitEmployeeCodeIn(orgEmployeeCodes)));
-
-        // 쿼리 2: 수금사원코드 기준
-        List<ContractMaster> byCollection = contractMasterRepository.findAll(
-                baseSpec.and(ContractMasterSpecification.collectionEmployeeCodeIn(orgEmployeeCodes)));
-
-        // 합집합 (composite key: 보험사코드 + 증권번호)
+        // MSSQL IN절 2100 파라미터 제한 → 2000개씩 청크 분할 쿼리 후 합침
         LinkedHashMap<String, ContractMaster> merged = new LinkedHashMap<>();
-        for (ContractMaster c : byRecruit) {
-            merged.put(c.getInsuranceCompanyCode() + "|" + c.getPolicyNumber(), c);
-        }
-        for (ContractMaster c : byCollection) {
-            merged.putIfAbsent(c.getInsuranceCompanyCode() + "|" + c.getPolicyNumber(), c);
+        List<String> codeList = new ArrayList<>(orgEmployeeCodes);
+        int chunkSize = 2000;
+
+        for (int i = 0; i < codeList.size(); i += chunkSize) {
+            Set<String> chunk = new HashSet<>(codeList.subList(i, Math.min(i + chunkSize, codeList.size())));
+
+            // 모집사원코드 기준
+            List<ContractMaster> byRecruit = contractMasterRepository.findAll(
+                    baseSpec.and(ContractMasterSpecification.recruitEmployeeCodeIn(chunk)));
+            for (ContractMaster c : byRecruit) {
+                merged.put(c.getInsuranceCompanyCode() + "|" + c.getPolicyNumber(), c);
+            }
+
+            // 수금사원코드 기준
+            List<ContractMaster> byCollection = contractMasterRepository.findAll(
+                    baseSpec.and(ContractMasterSpecification.collectionEmployeeCodeIn(chunk)));
+            for (ContractMaster c : byCollection) {
+                merged.putIfAbsent(c.getInsuranceCompanyCode() + "|" + c.getPolicyNumber(), c);
+            }
         }
 
         return new ArrayList<>(merged.values());
