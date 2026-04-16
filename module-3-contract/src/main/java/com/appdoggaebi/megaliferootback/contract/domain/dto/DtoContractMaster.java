@@ -134,6 +134,12 @@ public class DtoContractMaster {
     private String recruitEmployeeName;
     private String collectionEmployeeName;
     private String insuranceCompanyName;
+    // 조직계층 enrichment (마감 사원마스터 기준)
+    private String businessUnitName;
+    private String headquartersName;
+    private String subBranchName;
+    private String centerName;
+    private String teamName;
 
     public DtoContractMaster(ContractMaster entity) {
         this.insuranceCompanyCode = entity.getInsuranceCompanyCode();

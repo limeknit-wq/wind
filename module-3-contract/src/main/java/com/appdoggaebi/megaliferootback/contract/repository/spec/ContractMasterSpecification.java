@@ -133,4 +133,11 @@ public class ContractMasterSpecification {
                         ? cb.equal(root.get("productGroup"), productGroup)
                         : null;
     }
+
+    public static Specification<ContractMaster> collectionStatusEquals(String collectionStatus) {
+        return (root, query, cb) ->
+                StringUtils.hasText(collectionStatus)
+                        ? cb.equal(root.get("Status"), collectionStatus)
+                        : null;
+    }
 }

@@ -26,6 +26,7 @@ public class ContractClosingController {
             @RequestParam(required = false) String contractDateFrom,
             @RequestParam(required = false) String contractDateTo,
             @RequestParam(required = false) String contractStatus,
+            @RequestParam(required = false) String collectionStatus,
             @RequestParam(required = false) String recruitEmployeeCode,
             @RequestParam(required = false) String collectionEmployeeCode,
             @RequestParam(required = false) String contractType,
@@ -38,7 +39,8 @@ public class ContractClosingController {
 
         return contractClosingService.searchNewContractClosingResponse(
                 insuranceCompanyCode, contractDateFrom, contractDateTo,
-                contractStatus, recruitEmployeeCode, collectionEmployeeCode,
+                contractStatus, collectionStatus,
+                recruitEmployeeCode, collectionEmployeeCode,
                 contractType, insuranceTypeCode,
                 policyNumber, contractorName, insuredName,
                 storeCode,

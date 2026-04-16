@@ -16,9 +16,9 @@ import com.appdoggaebi.megaliferootback.contract.repository.spec.ContractMasterG
 import com.appdoggaebi.megaliferootback.contract.repository.spec.ContractMasterSpecification;
 import com.appdoggaebi.megaliferootback.hr.repository.EmployeeRepository;
 import com.appdoggaebi.megaliferootback.common.service.OrgFilterService;
-import com.appdoggaebi.megaliferootback.common.repository.CommonCodeRepository;
+
 import com.appdoggaebi.megaliferootback.hr.domain.entity.Employee;
-import com.appdoggaebi.megaliferootback.common.domain.entity.CommonCode;
+
 import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingEmployeeMaster;
 import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingStoreMaster;
 import com.appdoggaebi.megaliferootback.system.repository.SyClosingEmployeeMasterRepository;
@@ -47,7 +47,6 @@ public class ContractClosingService {
     private final EmployeeRepository employeeRepository;
     /** 조직 필터 공통 서비스 — 사용법은 OrgFilterService 인터페이스 Javadoc 참고 */
     private final OrgFilterService orgFilterService;
-    private final CommonCodeRepository commonCodeRepository;
     private final SyClosingStoreMasterRepository syClosingStoreMasterRepository;
     private final SyClosingEmployeeMasterRepository syClosingEmployeeMasterRepository;
 
@@ -61,6 +60,7 @@ public class ContractClosingService {
             String contractDateFrom,
             String contractDateTo,
             String contractStatus,
+            String collectionStatus,
             String recruitEmployeeCode,
             String collectionEmployeeCode,
             String contractType,
@@ -80,6 +80,7 @@ public class ContractClosingService {
                 .where(ContractMasterSpecification.insuranceCompanyCodeEquals(insuranceCompanyCode))
                 .and(ContractMasterSpecification.contractDateBetween(contractDateFrom, contractDateTo))
                 .and(ContractMasterSpecification.contractStatusEquals(contractStatus))
+                .and(ContractMasterSpecification.collectionStatusEquals(collectionStatus))
                 .and(ContractMasterSpecification.recruitEmployeeCodeEquals(recruitEmployeeCode))
                 .and(ContractMasterSpecification.collectionEmployeeCodeEquals(collectionEmployeeCode))
                 .and(ContractMasterSpecification.contractTypeEquals(contractType))
@@ -175,6 +176,7 @@ public class ContractClosingService {
             String contractDateFrom,
             String contractDateTo,
             String contractStatus,
+            String collectionStatus,
             String recruitEmployeeCode,
             String collectionEmployeeCode,
             String contractType,
@@ -189,7 +191,8 @@ public class ContractClosingService {
         try {
             List<ContractMaster> allResults = searchNewContractClosingAll(
                     insuranceCompanyCode, contractDateFrom, contractDateTo,
-                    contractStatus, recruitEmployeeCode, collectionEmployeeCode,
+                    contractStatus, collectionStatus,
+                    recruitEmployeeCode, collectionEmployeeCode,
                     contractType, insuranceTypeCode,
                     policyNumber, contractorName, insuredName,
                     storeCode);
@@ -198,7 +201,7 @@ public class ContractClosingService {
                     .map(DtoContractMaster::new)
                     .collect(Collectors.toList());
 
-            enrichDtoList(dtoList);
+            enrichDtoList(dtoList, contractDateFrom);
 
             response.setResult(true);
             response.setMessage("조회 성공");
@@ -350,9 +353,9 @@ public class ContractClosingService {
     }
 
     /**
-     * DtoContractMaster 리스트에 사원명, 보험사명을 일괄 설정 (JOIN-like enrichment)
+     * DtoContractMaster 리스트에 사원명, 보험사명, 조직계층을 일괄 설정 (JOIN-like enrichment)
      */
-    private void enrichDtoList(List<DtoContractMaster> dtoList) {
+    private void enrichDtoList(List<DtoContractMaster> dtoList, String contractDateFrom) {
         if (dtoList == null || dtoList.isEmpty()) return;
 
         // 사원코드 수집
@@ -371,11 +374,32 @@ public class ContractClosingService {
             }
         }
 
-        // 보험사명 조회 (대표코드 'I0001')
+        // 보험사명 조회 (증번관리 테이블에서 보험사코드→보험사명 매핑)
         Map<String, String> insuranceNameMap = new HashMap<>();
-        List<CommonCode> insuranceCodes = commonCodeRepository.findByRepresentativeCode("I0001");
-        for (CommonCode cc : insuranceCodes) {
-            insuranceNameMap.put(cc.getDetailCode(), cc.getDetailName());
+        List<Object[]> insuranceNames = contractMasterRepository.findDistinctInsuranceCompanyNames();
+        for (Object[] row : insuranceNames) {
+            if (row[0] != null && row[1] != null) {
+                insuranceNameMap.put(row[0].toString().trim(), row[1].toString().trim());
+            }
+        }
+
+        // 마감 사원마스터에서 조직계층 조회
+        Map<String, SyClosingEmployeeMaster> closingEmployeeMap = new HashMap<>();
+        if (StringUtils.hasText(contractDateFrom) && !employeeCodes.isEmpty()) {
+            String normDate = contractDateFrom.replace("-", "");
+            if (normDate.length() >= 6) {
+                String performanceMonth = normDate.substring(0, 6);
+                List<String> codeList = new ArrayList<>(employeeCodes);
+                int chunkSize = 2000;
+                for (int i = 0; i < codeList.size(); i += chunkSize) {
+                    List<String> chunk = codeList.subList(i, Math.min(i + chunkSize, codeList.size()));
+                    List<SyClosingEmployeeMaster> closingEmployees =
+                            syClosingEmployeeMasterRepository.findByPerformanceMonthAndEmployeeCodeIn(performanceMonth, chunk);
+                    for (SyClosingEmployeeMaster ce : closingEmployees) {
+                        closingEmployeeMap.put(ce.getEmployeeCode(), ce);
+                    }
+                }
+            }
         }
 
         // DTO enrichment
@@ -394,6 +418,16 @@ public class ContractClosingService {
                 }
             }
             dto.setInsuranceCompanyName(companyName != null ? companyName : iccCode);
+
+            // 조직계층 enrichment (모집사원 기준)
+            SyClosingEmployeeMaster ce = closingEmployeeMap.get(dto.getRecruitEmployeeCode());
+            if (ce != null) {
+                dto.setBusinessUnitName(ce.getBusinessUnitName());
+                dto.setHeadquartersName(ce.getHeadquartersName());
+                dto.setSubBranchName(ce.getSubBranchName());
+                dto.setCenterName(ce.getName());
+                dto.setTeamName(ce.getTeamName());
+            }
         }
     }
 }
