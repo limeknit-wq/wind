@@ -1026,15 +1026,10 @@ public class ContractService {
                 orgEmployeeCodes = orgFilterService.resolveEmployeeCodesByStoreCode(storeCode);
             }
 
-            // 수납상태 필터용 기준월도: 계약년월종료 또는 계약년월시작
-            String referenceMonth = null;
-            if (StringUtils.hasText(contractMonthTo)) {
-                referenceMonth = contractMonthTo.replace("-", "");
-                if (referenceMonth.length() > 6) referenceMonth = referenceMonth.substring(0, 6);
-            } else if (StringUtils.hasText(contractMonthFrom)) {
-                referenceMonth = contractMonthFrom.replace("-", "");
-                if (referenceMonth.length() > 6) referenceMonth = referenceMonth.substring(0, 6);
-            }
+            // 수납상태 필터용 기준월도: 현재 월도 (MegaNet은 현시점 기준 연체/실효 판정)
+            // contractMonthFrom/To는 조직 스냅샷 + 계약일자 필터용이며, 연체 판정 기준이 아님
+            java.time.LocalDate now = java.time.LocalDate.now();
+            String referenceMonth = String.format("%d%02d", now.getYear(), now.getMonthValue());
 
             // Specification 구성
             // lastPaymentMonthFrom/To → 계약일자 YYYYMM 범위 필터 (이름과 달리 계약일자 월 필터)
