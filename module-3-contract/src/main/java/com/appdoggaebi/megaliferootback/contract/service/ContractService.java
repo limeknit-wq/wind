@@ -149,7 +149,8 @@ public class ContractService {
             String contractType,
             String insuranceTypeCode,
             String productCategory,
-            String storeCode) {
+            String storeCode,
+            String paymentMethod) {
 
         // 마감 스냅샷 우선 (날짜 범위의 모든 월도 합집합), 없으면 현재 사원 기준 폴백
         Set<String> orgEmployeeCodes = resolveEmployeeCodesByClosingSnapshotRange(storeCode, contractDateFrom, contractDateTo);
@@ -168,7 +169,8 @@ public class ContractService {
                 .and(ContractMasterGaSpecification.collectionEmployeeCodeEquals(collectionEmployeeCode))
                 .and(ContractMasterGaSpecification.contractTypeEquals(contractType))
                 .and(ContractMasterGaSpecification.insuranceTypeCodeEquals(insuranceTypeCode))
-                .and(ContractMasterGaSpecification.productCategoryEquals(productCategory));
+                .and(ContractMasterGaSpecification.productCategoryEquals(productCategory))
+                .and(ContractMasterGaSpecification.paymentMethodEquals(paymentMethod));
 
         if (orgEmployeeCodes == null) {
             return contractMasterGaRepository.findAll(baseSpec);
@@ -300,7 +302,7 @@ public class ContractService {
                     contractStatus, contractorName, insuredName,
                     recruitEmployeeCode, collectionEmployeeCode,
                     contractType, insuranceTypeCode, productGroup,
-                    storeCode);
+                    storeCode, null);
 
             // 3. DTO 변환 + UNION 합침 (ContractMaster 우선, composite key로 중복 제거)
             LinkedHashMap<String, DtoContractMaster> merged = new LinkedHashMap<>();
@@ -347,6 +349,7 @@ public class ContractService {
             String insuranceTypeCode,
             String productCategory,
             String storeCode,
+            String paymentMethod,
             Pageable pageable) {
 
         ResponseContractMasterGaPage response = new ResponseContractMasterGaPage();
@@ -357,7 +360,7 @@ public class ContractService {
                     contractStatus, contractor, insured,
                     recruitEmployeeCode, collectionEmployeeCode,
                     contractType, insuranceTypeCode, productCategory,
-                    storeCode);
+                    storeCode, paymentMethod);
 
             List<DtoContractMasterGa> dtoList = allResults.stream()
                     .map(DtoContractMasterGa::new)

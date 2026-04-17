@@ -1,6 +1,7 @@
 package com.appdoggaebi.megaliferootback.commission.controller;
 
 import com.appdoggaebi.megaliferootback.common.domain.response.GenericPageResponse;
+import com.appdoggaebi.megaliferootback.common.service.OrgFilterService;
 import com.appdoggaebi.megaliferootback.commission.repository.PayExceptionProcessingPaymentRepository;
 import com.appdoggaebi.megaliferootback.commission.repository.PayExceptionProcessingSORepository;
 import lombok.RequiredArgsConstructor;
@@ -18,10 +19,18 @@ public class CommissionExceptionController {
 
     private final PayExceptionProcessingPaymentRepository paymentRepository;
     private final PayExceptionProcessingSORepository incomeRepository;
+    private final OrgFilterService orgFilterService;
 
     @GetMapping
     public GenericPageResponse getExceptionProcessing(
-            @RequestParam(required = false) String performanceMonth) {
+            @RequestParam(required = false) String performanceMonth,
+            @RequestParam(required = false) String storeCode) {
+
+        // 조직 필터: storeCode → 소속 사원코드 Set
+        Set<String> orgEmployeeCodes = null;
+        if (storeCode != null && !storeCode.isEmpty()) {
+            orgEmployeeCodes = orgFilterService.resolveEmployeeCodesByStoreCode(storeCode);
+        }
 
         List<Map<String, Object>> results = new ArrayList<>();
 
@@ -29,7 +38,9 @@ public class CommissionExceptionController {
         var payments = (performanceMonth != null && !performanceMonth.isEmpty())
                 ? paymentRepository.findByPerformanceMonth(performanceMonth)
                 : paymentRepository.findAll();
+        final Set<String> employeeFilter = orgEmployeeCodes;
         for (var p : payments) {
+            if (employeeFilter != null && !employeeFilter.contains(p.getEmployeeCode())) continue;
             Map<String, Object> row = new LinkedHashMap<>();
             row.put("category", "지급");
             row.put("serialNumber", p.getSerialNumber());
@@ -47,6 +58,7 @@ public class CommissionExceptionController {
                 ? incomeRepository.findByPerformanceMonth(performanceMonth)
                 : incomeRepository.findAll();
         for (var i : incomes) {
+            if (employeeFilter != null && !employeeFilter.contains(i.getCollectionEmployee())) continue;
             Map<String, Object> row = new LinkedHashMap<>();
             row.put("category", "수입");
             row.put("serialNumber", i.getSerialNumber());
