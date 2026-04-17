@@ -93,7 +93,8 @@ public class HrGenericController {
             @RequestParam(defaultValue = "20") int size,
             @RequestParam(required = false) String insuranceCompanyCode,
             @RequestParam(required = false) String startDate,
-            @RequestParam(required = false) String endDate) {
+            @RequestParam(required = false) String endDate,
+            @RequestParam(required = false) String storeCode) {
 
         Page<Map<String, Object>> result = hrGenericService.getAppointments(
                 insuranceCompanyCode, startDate, endDate,
@@ -106,7 +107,14 @@ public class HrGenericController {
     @GetMapping("/rents")
     public GenericPageResponse getRents(
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int size) {
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(required = false) String storeCode) {
+        if (storeCode != null && !storeCode.isEmpty()) {
+            Set<String> descendantCodes = organizationService.findDescendantStoreCodes(storeCode);
+            Specification<com.appdoggaebi.megaliferootback.hr.domain.entity.StoreRentMaster> spec = (root, query, cb) ->
+                    root.get("storeCode").in(descendantCodes);
+            return queryPage(rentRepository.findAll(spec, PageRequest.of(page, size)));
+        }
         return queryPage(rentRepository.findAll(PageRequest.of(page, size)));
     }
 
@@ -132,7 +140,16 @@ public class HrGenericController {
     @GetMapping("/guarantees")
     public GenericPageResponse getGuarantees(
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int size) {
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(required = false) String storeCode) {
+        if (storeCode != null && !storeCode.isEmpty()) {
+            Set<String> empCodes = organizationService.resolveEmployeeCodesByStoreCode(storeCode);
+            if (empCodes != null && !empCodes.isEmpty()) {
+                Specification<com.appdoggaebi.megaliferootback.hr.domain.entity.EmployeeJInfoJ> spec = (root, query, cb) ->
+                        root.get("employeeCode").in(empCodes);
+                return queryPage(guaranteeRepository.findAll(spec, PageRequest.of(page, size)));
+            }
+        }
         return queryPage(guaranteeRepository.findAll(PageRequest.of(page, size)));
     }
 
@@ -141,7 +158,16 @@ public class HrGenericController {
     @GetMapping("/certificates")
     public GenericPageResponse getCertificates(
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int size) {
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(required = false) String storeCode) {
+        if (storeCode != null && !storeCode.isEmpty()) {
+            Set<String> empCodes = organizationService.resolveEmployeeCodesByStoreCode(storeCode);
+            if (empCodes != null && !empCodes.isEmpty()) {
+                Specification<com.appdoggaebi.megaliferootback.hr.domain.entity.EmployeeJNameSIssueApplication> spec = (root, query, cb) ->
+                        root.get("employeeCode").in(empCodes);
+                return queryPage(certificateRepository.findAll(spec, PageRequest.of(page, size)));
+            }
+        }
         return queryPage(certificateRepository.findAll(PageRequest.of(page, size)));
     }
 
@@ -169,7 +195,16 @@ public class HrGenericController {
     @GetMapping("/mandatory-education")
     public GenericPageResponse getMandatoryEducation(
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int size) {
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(required = false) String storeCode) {
+        if (storeCode != null && !storeCode.isEmpty()) {
+            Set<String> empCodes = organizationService.resolveEmployeeCodesByStoreCode(storeCode);
+            if (empCodes != null && !empCodes.isEmpty()) {
+                Specification<com.appdoggaebi.megaliferootback.hr.domain.entity.EmployeeOMEducationManagement> spec = (root, query, cb) ->
+                        root.get("employeeCode").in(empCodes);
+                return queryPage(mandatoryEducationRepository.findAll(spec, PageRequest.of(page, size)));
+            }
+        }
         return queryPage(mandatoryEducationRepository.findAll(PageRequest.of(page, size)));
     }
 
@@ -178,7 +213,16 @@ public class HrGenericController {
     @GetMapping("/seal-ledger")
     public GenericPageResponse getSealLedger(
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int size) {
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(required = false) String storeCode) {
+        if (storeCode != null && !storeCode.isEmpty()) {
+            Set<String> empCodes = organizationService.resolveEmployeeCodesByStoreCode(storeCode);
+            if (empCodes != null && !empCodes.isEmpty()) {
+                Specification<com.appdoggaebi.megaliferootback.hr.domain.entity.EmployeeAgentGDJ> spec = (root, query, cb) ->
+                        root.get("employeeCode").in(empCodes);
+                return queryPage(sealLedgerRepository.findAll(spec, PageRequest.of(page, size)));
+            }
+        }
         return queryPage(sealLedgerRepository.findAll(PageRequest.of(page, size)));
     }
 
@@ -203,7 +247,16 @@ public class HrGenericController {
     @GetMapping("/corp-docs")
     public GenericPageResponse getCorpDocs(
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int size) {
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(required = false) String storeCode) {
+        if (storeCode != null && !storeCode.isEmpty()) {
+            Set<String> empCodes = organizationService.resolveEmployeeCodesByStoreCode(storeCode);
+            if (empCodes != null && !empCodes.isEmpty()) {
+                Specification<com.appdoggaebi.megaliferootback.hr.domain.entity.EmployeeBODocumentApplication> spec = (root, query, cb) ->
+                        root.get("employeeCode").in(empCodes);
+                return queryPage(corpDocsRepository.findAll(spec, PageRequest.of(page, size)));
+            }
+        }
         return queryPage(corpDocsRepository.findAll(PageRequest.of(page, size)));
     }
 
