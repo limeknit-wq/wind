@@ -18,49 +18,54 @@ public class MonitoringController {
 
     @GetMapping("/high-amount-lapse")
     public ResponseRiskHighAmountLapsePage getHighAmountLapse(
+            @RequestParam(required = false) String storeCode,
             @RequestParam(required = false) String baseMonth,
             @RequestParam(required = false) String progressStatus,
             @RequestParam(required = false) String employeeCode,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
-        return monitoringService.findHighAmountLapseResponse(baseMonth, progressStatus, employeeCode, page, size);
+        return monitoringService.findHighAmountLapseResponse(storeCode, baseMonth, progressStatus, employeeCode, page, size);
     }
 
     @GetMapping("/duplicate-contracts")
     public ResponseRiskDuplicateContractPage getDuplicateContracts(
+            @RequestParam(required = false) String storeCode,
             @RequestParam(required = false) String baseMonth,
             @RequestParam(required = false) String employeeCode,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
-        return monitoringService.findDuplicateContractsResponse(baseMonth, employeeCode, page, size);
+        return monitoringService.findDuplicateContractsResponse(storeCode, baseMonth, employeeCode, page, size);
     }
 
     @GetMapping("/self-contracts")
     public ResponseRiskSelfContractPage getSelfContracts(
+            @RequestParam(required = false) String storeCode,
             @RequestParam(required = false) String baseMonth,
             @RequestParam(required = false) String employeeCode,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
-        return monitoringService.findSelfContractsResponse(baseMonth, employeeCode, page, size);
+        return monitoringService.findSelfContractsResponse(storeCode, baseMonth, employeeCode, page, size);
     }
 
     @GetMapping("/inactive-agents")
     public ResponseRiskInactiveAgentPage getInactiveAgents(
+            @RequestParam(required = false) String storeCode,
             @RequestParam(required = false) String baseMonth,
             @RequestParam(required = false) String progressStatus,
             @RequestParam(required = false) String employeeCode,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
-        return monitoringService.findInactiveAgentsResponse(baseMonth, progressStatus, employeeCode, page, size);
+        return monitoringService.findInactiveAgentsResponse(storeCode, baseMonth, progressStatus, employeeCode, page, size);
     }
 
     @GetMapping("/month-end-concentrated")
     public ResponseRiskMonthEndConcentratedPage getMonthEndConcentrated(
+            @RequestParam(required = false) String storeCode,
             @RequestParam(required = false) String performanceMonth,
             @RequestParam(required = false) String category,
             @RequestParam(required = false) String employeeCode,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
-        return monitoringService.findMonthEndConcentratedResponse(performanceMonth, category, employeeCode, page, size);
+        return monitoringService.findMonthEndConcentratedResponse(storeCode, performanceMonth, category, employeeCode, page, size);
     }
 }
