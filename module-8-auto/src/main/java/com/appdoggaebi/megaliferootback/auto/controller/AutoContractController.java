@@ -90,6 +90,20 @@ public class AutoContractController {
     }
 
     /**
+     * 배서 전체 목록 조회 (수납,배서현황 페이지)
+     */
+    @GetMapping("/endorsements")
+    public ResponseAutoEndorsementPage getAllEndorsements(
+            @RequestParam(required = false) String insuranceCompanyCode,
+            @RequestParam(required = false) String endorsementType,
+            @RequestParam(required = false) String dateFrom,
+            @RequestParam(required = false) String dateTo,
+            @RequestParam(required = false) String contractor) {
+        return autoContractService.findAllEndorsementsResponse(
+                insuranceCompanyCode, endorsementType, dateFrom, dateTo, contractor);
+    }
+
+    /**
      * 배서 목록 조회 (계약번호별)
      */
     @GetMapping("/{id}/endorsements")
