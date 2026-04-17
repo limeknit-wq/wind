@@ -2,7 +2,7 @@ package com.appdoggaebi.megaliferootback.compliance.controller;
 
 import com.appdoggaebi.megaliferootback.common.domain.response.GenericPageResponse;
 import com.appdoggaebi.megaliferootback.common.service.OrgFilterService;
-import com.appdoggaebi.megaliferootback.compliance.domain.entity.RmsEmployeeGuarantee;
+import com.appdoggaebi.megaliferootback.compliance.domain.entity.*;
 import com.appdoggaebi.megaliferootback.compliance.repository.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -30,29 +30,94 @@ public class ComplianceGenericController {
     @GetMapping("/field-inspection-history")
     public GenericPageResponse getFieldInspectionHistory(
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int size) {
-        return queryPage(fieldInspectionRepository.findAll(PageRequest.of(page, size)));
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(required = false) String storeCode,
+            @RequestParam(required = false) String baseMonth,
+            @RequestParam(required = false) String employeeCode) {
+        Specification<RiskHJJGHistory> spec = Specification.where(null);
+        if (storeCode != null && !storeCode.isEmpty()) {
+            Set<String> empCodes = orgFilterService.resolveEmployeeCodesByStoreCode(storeCode);
+            if (empCodes != null && !empCodes.isEmpty()) {
+                spec = spec.and((root, query, cb) -> root.get("employeeCode").in(empCodes));
+            }
+        }
+        if (employeeCode != null && !employeeCode.isEmpty()) {
+            spec = spec.and((root, query, cb) -> cb.equal(root.get("employeeCode"), employeeCode));
+        }
+        return queryPage(fieldInspectionRepository.findAll(spec, PageRequest.of(page, size)));
     }
 
     @GetMapping("/whole-life-multi")
     public GenericPageResponse getWholeLifeMulti(
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int size) {
-        return queryPage(wholeLifeMultiRepository.findAll(PageRequest.of(page, size)));
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(required = false) String storeCode,
+            @RequestParam(required = false) String baseMonth,
+            @RequestParam(required = false) String employeeCode) {
+        Specification<RiskJSDGSGS> spec = Specification.where(null);
+        if (storeCode != null && !storeCode.isEmpty()) {
+            Set<String> empCodes = orgFilterService.resolveEmployeeCodesByStoreCode(storeCode);
+            if (empCodes != null && !empCodes.isEmpty()) {
+                spec = spec.and((root, query, cb) -> root.get("relatedEmployeeCode").in(empCodes));
+            }
+        }
+        if (baseMonth != null && !baseMonth.isEmpty()) {
+            spec = spec.and((root, query, cb) -> cb.equal(root.get("baseMonth"), baseMonth));
+        }
+        if (employeeCode != null && !employeeCode.isEmpty()) {
+            spec = spec.and((root, query, cb) -> cb.equal(root.get("relatedEmployeeCode"), employeeCode));
+        }
+        return queryPage(wholeLifeMultiRepository.findAll(spec, PageRequest.of(page, size)));
     }
 
     @GetMapping("/retention-detail")
     public GenericPageResponse getRetentionDetail(
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int size) {
-        return queryPage(retentionDetailRepository.findAll(PageRequest.of(page, size)));
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(required = false) String storeCode,
+            @RequestParam(required = false) String baseMonth,
+            @RequestParam(required = false) String employeeCode,
+            @RequestParam(required = false) String insuranceCompanyCode) {
+        Specification<RiskOChRateDetail> spec = Specification.where(null);
+        if (storeCode != null && !storeCode.isEmpty()) {
+            Set<String> empCodes = orgFilterService.resolveEmployeeCodesByStoreCode(storeCode);
+            if (empCodes != null && !empCodes.isEmpty()) {
+                spec = spec.and((root, query, cb) -> root.get("employeeCode").in(empCodes));
+            }
+        }
+        if (baseMonth != null && !baseMonth.isEmpty()) {
+            spec = spec.and((root, query, cb) -> cb.equal(root.get("baseMonth"), baseMonth));
+        }
+        if (employeeCode != null && !employeeCode.isEmpty()) {
+            spec = spec.and((root, query, cb) -> cb.equal(root.get("employeeCode"), employeeCode));
+        }
+        if (insuranceCompanyCode != null && !insuranceCompanyCode.isEmpty()) {
+            spec = spec.and((root, query, cb) -> cb.equal(root.get("insuranceCompanyCode"), insuranceCompanyCode));
+        }
+        return queryPage(retentionDetailRepository.findAll(spec, PageRequest.of(page, size)));
     }
 
     @GetMapping("/overdue-rate")
     public GenericPageResponse getOverdueRate(
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int size) {
-        return queryPage(overdueRateRepository.findAll(PageRequest.of(page, size)));
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(required = false) String storeCode,
+            @RequestParam(required = false) String baseMonth,
+            @RequestParam(required = false) String employeeCode) {
+        Specification<RiskOChRate> spec = Specification.where(null);
+        if (storeCode != null && !storeCode.isEmpty()) {
+            Set<String> empCodes = orgFilterService.resolveEmployeeCodesByStoreCode(storeCode);
+            if (empCodes != null && !empCodes.isEmpty()) {
+                spec = spec.and((root, query, cb) -> root.get("employeeCode").in(empCodes));
+            }
+        }
+        if (baseMonth != null && !baseMonth.isEmpty()) {
+            spec = spec.and((root, query, cb) -> cb.equal(root.get("baseMonth"), baseMonth));
+        }
+        if (employeeCode != null && !employeeCode.isEmpty()) {
+            spec = spec.and((root, query, cb) -> cb.equal(root.get("employeeCode"), employeeCode));
+        }
+        return queryPage(overdueRateRepository.findAll(spec, PageRequest.of(page, size)));
     }
 
     @GetMapping("/guarantee-history")
@@ -86,8 +151,28 @@ public class ComplianceGenericController {
     @GetMapping("/interest-contract")
     public GenericPageResponse getInterestContract(
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int size) {
-        return queryPage(interestContractRepository.findAll(PageRequest.of(page, size)));
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(required = false) String storeCode,
+            @RequestParam(required = false) String baseMonth,
+            @RequestParam(required = false) String employeeCode,
+            @RequestParam(required = false) String insuranceCompanyCode) {
+        Specification<RiskGSContract> spec = Specification.where(null);
+        if (storeCode != null && !storeCode.isEmpty()) {
+            Set<String> empCodes = orgFilterService.resolveEmployeeCodesByStoreCode(storeCode);
+            if (empCodes != null && !empCodes.isEmpty()) {
+                spec = spec.and((root, query, cb) -> root.get("employeeCode").in(empCodes));
+            }
+        }
+        if (baseMonth != null && !baseMonth.isEmpty()) {
+            spec = spec.and((root, query, cb) -> cb.equal(root.get("baseMonth"), baseMonth));
+        }
+        if (employeeCode != null && !employeeCode.isEmpty()) {
+            spec = spec.and((root, query, cb) -> cb.equal(root.get("employeeCode"), employeeCode));
+        }
+        if (insuranceCompanyCode != null && !insuranceCompanyCode.isEmpty()) {
+            spec = spec.and((root, query, cb) -> cb.equal(root.get("insuranceCompanyCode"), insuranceCompanyCode));
+        }
+        return queryPage(interestContractRepository.findAll(spec, PageRequest.of(page, size)));
     }
 
     private GenericPageResponse queryPage(Page<?> result) {
