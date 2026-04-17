@@ -142,16 +142,31 @@ public class HrGenericController {
     public GenericPageResponse getGuarantees(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size,
-            @RequestParam(required = false) String storeCode) {
+            @RequestParam(required = false) String storeCode,
+            @RequestParam(required = false) String startDate,
+            @RequestParam(required = false) String endDate,
+            @RequestParam(required = false) String status) {
+        Specification<com.appdoggaebi.megaliferootback.hr.domain.entity.EmployeeJInfoJ> spec = Specification.where(null);
         if (storeCode != null && !storeCode.isEmpty()) {
             Set<String> empCodes = organizationService.resolveEmployeeCodesByStoreCode(storeCode);
             if (empCodes != null && !empCodes.isEmpty()) {
-                Specification<com.appdoggaebi.megaliferootback.hr.domain.entity.EmployeeJInfoJ> spec = (root, query, cb) ->
-                        root.get("employeeCode").in(empCodes);
-                return queryPage(guaranteeRepository.findAll(spec, PageRequest.of(page, size)));
+                spec = spec.and((root, query, cb) -> root.get("employeeCode").in(empCodes));
             }
         }
-        return queryPage(guaranteeRepository.findAll(PageRequest.of(page, size)));
+        String normFrom = startDate != null ? startDate.replace("-", "") : null;
+        String normTo = endDate != null ? endDate.replace("-", "") : null;
+        if (normFrom != null && !normFrom.isEmpty()) {
+            final String from = normFrom;
+            spec = spec.and((root, query, cb) -> cb.greaterThanOrEqualTo(root.get("requestDate"), from));
+        }
+        if (normTo != null && !normTo.isEmpty()) {
+            final String to = normTo;
+            spec = spec.and((root, query, cb) -> cb.lessThanOrEqualTo(root.get("requestDate"), to));
+        }
+        if (status != null && !status.isEmpty()) {
+            spec = spec.and((root, query, cb) -> cb.equal(root.get("Status"), status));
+        }
+        return queryPage(guaranteeRepository.findAll(spec, PageRequest.of(page, size)));
     }
 
     // ── 증명서발급 ──
@@ -268,16 +283,31 @@ public class HrGenericController {
     public GenericPageResponse getCorpDocs(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size,
-            @RequestParam(required = false) String storeCode) {
+            @RequestParam(required = false) String storeCode,
+            @RequestParam(required = false) String startDate,
+            @RequestParam(required = false) String endDate,
+            @RequestParam(required = false) String status) {
+        Specification<com.appdoggaebi.megaliferootback.hr.domain.entity.EmployeeBODocumentApplication> spec = Specification.where(null);
         if (storeCode != null && !storeCode.isEmpty()) {
             Set<String> empCodes = organizationService.resolveEmployeeCodesByStoreCode(storeCode);
             if (empCodes != null && !empCodes.isEmpty()) {
-                Specification<com.appdoggaebi.megaliferootback.hr.domain.entity.EmployeeBODocumentApplication> spec = (root, query, cb) ->
-                        root.get("employeeCode").in(empCodes);
-                return queryPage(corpDocsRepository.findAll(spec, PageRequest.of(page, size)));
+                spec = spec.and((root, query, cb) -> root.get("applicationEmployeeCode").in(empCodes));
             }
         }
-        return queryPage(corpDocsRepository.findAll(PageRequest.of(page, size)));
+        String normFrom = startDate != null ? startDate.replace("-", "") : null;
+        String normTo = endDate != null ? endDate.replace("-", "") : null;
+        if (normFrom != null && !normFrom.isEmpty()) {
+            final String from = normFrom;
+            spec = spec.and((root, query, cb) -> cb.greaterThanOrEqualTo(root.get("requestDate"), from));
+        }
+        if (normTo != null && !normTo.isEmpty()) {
+            final String to = normTo;
+            spec = spec.and((root, query, cb) -> cb.lessThanOrEqualTo(root.get("requestDate"), to));
+        }
+        if (status != null && !status.isEmpty()) {
+            spec = spec.and((root, query, cb) -> cb.equal(root.get("ProcessingStatus"), status));
+        }
+        return queryPage(corpDocsRepository.findAll(spec, PageRequest.of(page, size)));
     }
 
     // ── 본사(전산,비품)관리 ──

@@ -1,12 +1,17 @@
 package com.appdoggaebi.megaliferootback.compliance.controller;
 
 import com.appdoggaebi.megaliferootback.common.domain.response.GenericPageResponse;
+import com.appdoggaebi.megaliferootback.common.service.OrgFilterService;
+import com.appdoggaebi.megaliferootback.compliance.domain.entity.RmsEmployeeGuarantee;
 import com.appdoggaebi.megaliferootback.compliance.repository.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.Set;
 
 @RestController
 @RequiredArgsConstructor
@@ -14,6 +19,7 @@ import org.springframework.web.bind.annotation.*;
 @Slf4j
 public class ComplianceGenericController {
 
+    private final OrgFilterService orgFilterService;
     private final RiskHJJGHistoryRepository fieldInspectionRepository;
     private final RiskJSDGSGSRepository wholeLifeMultiRepository;
     private final RiskOChRateDetailRepository retentionDetailRepository;
@@ -52,8 +58,29 @@ public class ComplianceGenericController {
     @GetMapping("/guarantee-history")
     public GenericPageResponse getGuaranteeHistory(
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int size) {
-        return queryPage(guaranteeHistoryRepository.findAll(PageRequest.of(page, size)));
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(required = false) String storeCode,
+            @RequestParam(required = false) String employeeName,
+            @RequestParam(required = false) String startDate,
+            @RequestParam(required = false) String endDate) {
+        Specification<RmsEmployeeGuarantee> spec = Specification.where(null);
+        if (storeCode != null && !storeCode.isEmpty()) {
+            Set<String> empCodes = orgFilterService.resolveEmployeeCodesByStoreCode(storeCode);
+            if (empCodes != null && !empCodes.isEmpty()) {
+                spec = spec.and((root, query, cb) -> root.get("employeeCode").in(empCodes));
+            }
+        }
+        String normFrom = startDate != null ? startDate.replace("-", "") : null;
+        String normTo = endDate != null ? endDate.replace("-", "") : null;
+        if (normFrom != null && !normFrom.isEmpty()) {
+            final String from = normFrom;
+            spec = spec.and((root, query, cb) -> cb.greaterThanOrEqualTo(root.get("startDate"), from));
+        }
+        if (normTo != null && !normTo.isEmpty()) {
+            final String to = normTo;
+            spec = spec.and((root, query, cb) -> cb.lessThanOrEqualTo(root.get("startDate"), to));
+        }
+        return queryPage(guaranteeHistoryRepository.findAll(spec, PageRequest.of(page, size)));
     }
 
     @GetMapping("/interest-contract")
