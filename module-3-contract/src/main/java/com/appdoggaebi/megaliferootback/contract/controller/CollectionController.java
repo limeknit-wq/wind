@@ -23,6 +23,7 @@ public class CollectionController {
      */
     @GetMapping
     public ResponseCollectionInfoPage getCollections(
+            @RequestParam(required = false) String storeCode,
             @RequestParam(required = false) String insuranceCompany,
             @RequestParam(required = false) String policyNumber,
             @RequestParam(required = false) String employeeCode,
@@ -35,6 +36,7 @@ public class CollectionController {
             @PageableDefault(size = 20) Pageable pageable) {
 
         return collectionService.searchCollectionsResponse(
+                storeCode,
                 insuranceCompany, policyNumber, employeeCode,
                 collectionDateFrom, collectionDateTo,
                 recruitEmployeeCode, collectionEmployeeCode,
