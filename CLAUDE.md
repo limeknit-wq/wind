@@ -626,17 +626,39 @@ orgStore.ts 트리 빌드 수정
 - **SAZ 파일**: `fiddler/계약관리/계약관리_계약관리(본사)_계약현황(본사)_필터_조직메가라이프_수금사원_보험사전체_계약구분전체_계약일자20220101~20220131.saz`
 - **TX_NAME**: `contract:ContractList_s2`
 - **엔드포인트**: `/api/v1/contract/contracts`
-- **파라미터**: SHOP_CD=0000000010, MNG_GUBUN=1(수금사원), CON_SDATE=20220101, CON_EDATE=20220131, CON_GUBUN=전체
-- **Fiddler(원본)**: 2,116건
-- **상태**: 기존 검증 완료 (계약현황 본사(조직) 20230101-20230131과 동일 엔드포인트), MNG_GUBUN 미구현
+- **XPLATFORM 파라미터 (바이너리 파싱 확정)**: SHOP_CD=0000000010, MNG_GUBUN=1, CON_SDATE=20220101, CON_EDATE=20220131, CON_GUBUN='' (빈값=전체), 나머지 24개 컬럼 NULL 또는 빈값
+- **Fiddler(원본)**: 2,116건 (유효키 2,116건, 빈키 1건), 계약구분: 장기 2,115건 + 빈값 1건
+- **로컬서버 (전체)**: 2,293건 (장기 2,162 + 일반 122 + None 9)
+- **로컬서버 (장기 필터)**: 2,169건
+- **비교 (장기 필터 기준)**: 공통 2,071건 / Fiddler에만 44건 / 로컬에만 98건
+- **CON_GUBUN 분석**: CON_GUBUN='' (전체)와 CON_GUBUN=장기 SAZ의 응답이 완전 동일 (파일 크기, Row 수 모두 일치)
+  - MegaNet은 CON_GUBUN이 빈값이면 장기만 반환하거나, 해당 기간 데이터가 실질적으로 장기만 존재
+  - 로컬 API에서 전체 조회 시 일반(122건) 포함 → MegaNet과 불일치 원인
+- **로컬에만 98건 분석**: closingId=None 96건, closingId=0 2건 (미마감 계약)
+  - 계약등록(사업단) local-only 278건과 동일 패턴 — MegaNet SQL에 추가 WHERE 조건 존재 추정
+- **Fiddler에만 44건**: 로컬 DB에 없는 계약 (스냅샷 기반 사원 소속 차이 또는 데이터 시점 차이)
+- **상태**: 근사 일치 (장기 기준 Fiddler 커버율 97.9%), MNG_GUBUN 미구현
 
 ### 계약관리 > 계약현황 본사(조직) — 메가라이프 수금사원 장기 20220101~20220131
 - **SAZ 파일**: `fiddler/계약관리/계약관리_계약관리(본사)_계약현황 본사(조직)_필터_조직메가라이프_수금사원_보험사전체_계약구분장기_계약일자20220101~20220131.saz`
 - **TX_NAME**: `contract:ContractList_s2`
 - **엔드포인트**: `/api/v1/contract/contracts`
 - **파라미터**: SHOP_CD=0000000010, MNG_GUBUN=1(수금사원), CON_SDATE=20220101, CON_EDATE=20220131, CON_GUBUN=장기
-- **Fiddler(원본)**: 2,116건
-- **상태**: 기존 검증 완료, MNG_GUBUN 미구현
+- **XPLATFORM 바이너리 파싱 확정 (24개 컬럼)**: SHOP_CD=0000000010, RECSAWON_CD=NULL, COLSAWON_CD=NULL, MNGSAWON_CD=NULL, MNG_GUBUN=1, INSURE_CD=(empty), INSURE_NUM=NULL, CON_SDATE=20220101, CON_EDATE=20220131, CON_JUMIN=NULL, CON_NAME=(empty), INSURED_NAME=NULL, HP_NUM=NULL, PAY_KIND=NULL, LPAY_SDATE=NULL, LPAY_EDATE=NULL, CON_STATE=(empty), SU_STATE=(empty), CON_GUBUN=장기, CAR_NUM=NULL, ACC_STATE=NULL, OVERDUE_S=NULL, OVERDUE_E=NULL, JJ_GBN=(empty)
+- **Fiddler(원본)**: 2,116건 (유효키 2,115건, 빈키 1건)
+- **로컬서버**: 2,169건
+- **비교**: 공통 2,071건 / Fiddler에만 44건 / 로컬에만 98건
+- **Fiddler-only 44건 분석**:
+  - 44건 전부 모집사원코드 빈값 + 수금사원코드만 존재 (20명의 수금사원)
+  - 로컬 API에서 해당 44건 조회 불가 (totalElements=0) — 수금사원이 마감 스냅샷에서 누락 추정
+  - MNG_GUBUN=1 모드는 수금사원 기준으로만 조직필터 → 모집사원 없이 수금사원만으로 조회 대상 포함
+  - 현재 로컬 API는 recruit OR collection 양쪽 검색하지만, 이 44건의 수금사원이 스냅샷에 포함되지 않음
+- **Local-only 98건 분석**:
+  - 98건 전부 모집+수금 양쪽 사원코드 존재
+  - closingId: 96건 None, 2건 0 (미마감 건 위주)
+  - 보험사 분포: ISR205(19), ISR201(16), ISR209(13), ISR206(11), ISR210(10) 등
+  - 계약등록(사업단) local-only 278건과 동일 패턴 — MegaNet SQL에 추가 WHERE 조건 존재 추정
+- **상태**: MNG_GUBUN 미구현으로 인한 차이 확인, 근사 일치 (공통 2,071/2,116 = 97.9%)
 
 #### MNG_GUBUN 파라미터 분석 (계약현황 공통)
 - XPLATFORM 바이너리 파싱 확정: MNG_GUBUN = "1" (수금사원 모드)
@@ -673,20 +695,30 @@ orgStore.ts 트리 빌드 수정
 - **SAZ 파일**: `fiddler/계약관리/계약관리_계약관리(본사)_유지율(확정)_필터_조직메가라이프_보험사생보_드롭다운교보생명_조회기준FP별_해당월월202201.saz`
 - **TX_NAME**: `10.metlife/contract:ContractKeepRatePer_s`
 - **엔드포인트**: `/api/v1/contract/retention-rate`
+- **컨트롤러**: `ContractSubController.java` (module-3-contract)
+- **서비스**: `ContractService.searchRetentionRateResponse()`
 - **파라미터**: storeCode=0000000010, calculationMonth=202201, insuranceCompanyCode=ISR101
-- **Fiddler(원본)**: 41건 (ds_output, 교보생명 필터)
+- **Fiddler(원본)**: 41건 (ds_output: FP별 32명 + 요약 9건, ds_output2: 82건 유지구분/계약기간 코드)
+- **로컬서버**: 32건 (FP별 상세행, 요약행 제외)
+- **비교**: 32명 FP 사원코드 **완전 일치**
 - **프론트엔드 수정**: RetentionConfirmed.tsx에서 getRetentionRate() 호출로 변경
-- **상태**: 백엔드 insuranceCompanyCode 필터 구현 확인 완료, 서버 미실행으로 건수 재검증 미완
+- **상태**: 해결 완료 (완전 일치)
 
 ### 계약관리 > 유지율(고액) FP별 — 메가라이프 202201 교보생명
 - **SAZ 파일**: `fiddler/계약관리/계약관리_계약관리(본사)_유지율(고액)_필터_조직메가라이프_보험사생보_드롭다운교보생명_조회기준FP별_해당월월202201.saz`
-- **TX_NAME**: `10.metlife/contract:ContractKeepRatePer_s` (고액계약용)
+- **TX_NAME**: `10.metlife/contract:ContractKeepRatePer_hs` (고액), `10.metlife/contract:ContractKeepRatePer_term_s` (기간구분)
 - **엔드포인트**: `/api/v1/contract/retention-rate-high`
+- **컨트롤러**: `ContractSubController.java` (module-3-contract)
+- **서비스**: `ContractService.searchRetentionRateHighResponse()`
 - **파라미터**: storeCode=0000000010, calculationMonth=202201, insuranceCompanyCode=ISR101
-- **Fiddler(원본)**: 4건 (ds_output, 교보생명 고액계약)
+- **Fiddler(원본)**: ds_output 4건 (요약 3건 + FP 1건), ds_output2 82건 (유지구분 메타데이터)
+  - 요약행: 회사전체(1), 사업단합계(1), 본부합계(1)
+  - FP행: M620082 이준범 1건 (col24=3,240,000, col2_25=15,660,000, 유지율 100%)
+- **로컬서버**: 1건 (FP 데이터만, 요약행 미포함)
+- **비교**: FP 데이터 1건 **완전 일치** (M620082 이준범, 모든 유지율 수치 동일)
 - **프론트엔드 수정**: RetentionHigh.tsx에서 getRetentionRateHigh() 호출로 변경
 - **백엔드 신규 구현**: ContractMaintenanceRate03GOContractRepository, DtoRetentionRate(GOContract 생성자), searchRetentionRateHighResponse()
-- **상태**: 백엔드+프론트엔드 구현 완료, 서버 미실행으로 건수 재검증 미완
+- **상태**: 해결 완료 (FP 데이터 완전 일치, 요약행은 프론트엔드 집계)
 
 ### 계약관리 > 계약등록(사업단) — 메가라이프 전체 (날짜필터 없음)
 - **SAZ 파일**: `fiddler/계약관리/계약관리_계약관리(사업단)_계약등록(사업단)_필터_조직메가라이프.saz`
@@ -703,12 +735,30 @@ orgStore.ts 트리 빌드 수정
 - **Fiddler(원본)**: 6건
 - **상태**: GA 엔드포인트 기존 검증 완료
 
-### 계약관리 > 계약등록(사업단) — 메가라이프 교보생명 전체 (상세뷰)
+### 계약관리 > 계약등록(사업단) — 메가라이프 교보생명 전체 (상세뷰, 증권번호 222010164448)
 - **SAZ 파일**: `fiddler/계약관리/계약관리_계약관리(사업단)_계약등록(사업단)_필터_조직메가라이프_보험사생보_드롭다운교보생명_계약구분전체_납입방법전체_계약상태_전체_조회기간20220101~20220131_조회후자동으로첫번째ROW선택됨(증권번호222010164448).saz`
-- **TX_NAME**: `contract:ContractReg_sa_payListF_s` (선택된 ROW의 수납이력 조회)
-- **특이사항**: 이 SAZ는 목록 조회가 아닌 선택된 계약(증권번호 222010164448)의 상세 데이터 조회
-- **Fiddler(원본)**: 0건 (ds_output 비어있음, 수납이력 없음)
-- **상태**: 상세 조회 기능은 별도 구현 필요
+- **세션 수**: 4개 (초기납입이력 + 목록조회 + 상세+쉐어 + 납입이력)
+- **검증 결과**:
+
+| Session | TX_NAME | Dataset | Fiddler건수 | 로컬 대응 | 상태 |
+|---|---|---|---|---|---|
+| 01 | `ContractReg_sa_payListF_s` | ds_output | 0건 | `GET /ga/payment-history` | 일치 (초기 빈 호출) |
+| 02 | `ContractRegF_sa_conList_s` | ds_output | 6건 | `GET /contracts/ga` | 기존 검증 완료 |
+| 03 | `ContractRegF_sa_de_s` | ds_output | 1건 (136컬럼) | `GET /contracts/{icc}/{pn}` | 대응 있음 |
+| 03 | `ContractRegF_sa_de_shareList_s` | ds_shareList | 0건 (10컬럼) | `GET /ga/{cc}/shares` | 대응 있음 |
+| 04 | `ContractReg_sa_payListF_s` | ds_output | 1건 (8컬럼) | `GET /ga/payment-history` | 대응 있음 |
+
+- **Session 2 (목록조회) 파라미터**: contractDateFrom=20220101, contractDateTo=20220131, insuranceCompanyCode=ISR101, storeCode=0000000010
+- **Session 3 (상세+쉐어) 파라미터**: conNum=2343212, crtNo=222010164448, insuCode=ISR101
+  - 로컬은 `GET /contracts/ISR101/222010164448`로 대응 (계약코드 미사용)
+  - 상세 136컬럼: 기본정보, 계약자/피보험자 연락처, 종피보험자, 자동차보험 상세, 조직계층 등
+  - 쉐어 10컬럼: 계약코드, 제휴사, 증권번호, 사원코드, 공유구분, 공유율, 비고, 사원명, 마감년월, 등록자
+- **Session 4 (납입이력) 파라미터**: insuranceCompanyCode=ISR101, policyNumber=222010164448
+  - 납입이력 8컬럼: 최종월도, 납입회차, 납입보험료, 영수일자, 수금방법, 계약상태, 등록일자, 증권번호
+  - 조회 결과: 202201월, 1회차, 20,000,000원 (일시납)
+- **상세 데이터 확인**: 증권번호 222010164448 = 교보생명 (무)교보바로받는웰스연금보험(거치형), 계약자 김란, 모집사원 M432117(김미화), 일시납 20,000,000원
+- **DtoPaymentHistory 누락 필드**: `수금방법(collectionMethod)` 필드가 DtoPaymentHistory 생성자에서 누락 (CollectionInfo 엔티티에는 존재)
+- **상태**: 엔드포인트 대응 확인 완료 (상세/쉐어/납입이력 모두 구현됨), collectionMethod 필드 추가 필요
 
 ### 계약관리 > 계약등록(사업단) — 메가라이프 계약일자20220101~20220131 (쉐어현황 SAZ)
 - **SAZ 파일**: `fiddler/계약관리/계약관리_계약관리(사업단)_계약등록(사업단)_필터_조직메가라이프_계약일자20220101~20220131.saz`
@@ -733,6 +783,86 @@ orgStore.ts 트리 빌드 수정
 - **Fiddler(원본)**: 0건
 - **프론트엔드 수정**: CollectionTransferInquiry.tsx에서 getCollectionTransfer() 호출로 변경 (이전 getCollections() 호출에서 수정), 컬럼 DtoCollectionTransfer 필드로 변경
 - **상태**: 기존 검증 완료 (0건 vs 0건)
+
+### 계약관리 > 계약현황(본사) — 메가라이프 전체 20220101~20220131
+- **SAZ 파일**: `fiddler/계약관리/계약관리_계약관리(본사)_계약현황(본사)_필터_조직메가라이프_수금사원_보험사전체_계약구분전체_계약일자20220101~20220131.saz`
+- **TX_NAME**: `contract:ContractList_s2`
+- **엔드포인트**: `/api/v1/contract/contracts`
+- **파라미터**: storeCode=0000000010, contractDateFrom=20220101, contractDateTo=20220131, MNG_GUBUN=1(수금사원), CON_GUBUN=빈값(전체)
+- **Fiddler(원본)**: 2,116건 (사실상 장기만 포함)
+- **로컬서버**: 2,293건 (전체), 2,169건 (장기)
+- **키 비교 (장기)**: 공통 2,071 / Fiddler에만 44건 / 로컬에만 98건
+- **Fiddler-only 44건**: 모집사원코드 없고 수금사원코드만 있는 계약 → MNG_GUBUN=1(수금사원 모드) 미구현이 원인
+- **로컬-only 98건**: closingId=None(미마감) 96건 → 계약등록(사업단) local-only 278건과 동일 패턴
+- **CON_GUBUN=전체와 장기가 동일 응답**: MegaNet에서 빈값=전체로 보내도 장기만 반환 (2,116건 동일)
+- **상태**: 근사 일치 (MNG_GUBUN 미구현 + 미마감 필터 미적용)
+
+### 계약관리 > 계약현황 본사(조직) — 메가라이프 장기 20220101~20220131
+- **SAZ 파일**: `fiddler/계약관리/계약관리_계약관리(본사)_계약현황 본사(조직)_필터_조직메가라이프_수금사원_보험사전체_계약구분장기_계약일자20220101~20220131.saz`
+- **TX_NAME**: `contract:ContractList_s2`
+- **엔드포인트**: `/api/v1/contract/contracts`
+- **파라미터**: storeCode=0000000010, contractDateFrom=20220101, contractDateTo=20220131, contractType=장기, MNG_GUBUN=1
+- **Fiddler(원본)**: 2,116건
+- **로컬서버**: 2,169건
+- **키 비교**: 공통 2,071 / Fiddler에만 44건(수금사원only) / 로컬에만 98건(미마감)
+- **상태**: 근사 일치 (계약현황(본사) 전체와 동일 패턴)
+
+### 계약관리 > 유지율(확정) FP별 — 교보생명 202201
+- **SAZ 파일**: `fiddler/계약관리/계약관리_계약관리(본사)_유지율(확정)_필터_조직메가라이프_보험사생보_드롭다운교보생명_조회기준FP별_해당월월202201.saz`
+- **TX_NAME**: `10.metlife/contract:ContractKeepRatePer_s`
+- **엔드포인트**: `/api/v1/contract/retention-rate`
+- **파라미터**: storeCode=0000000010, calculationMonth=202201, insuranceCompanyCode=ISR101
+- **Fiddler(원본)**: 41건 (FP 32명 + 요약 9건)
+- **로컬서버**: 32건 (FP별 상세)
+- **비교**: FP 32명 **완전 일치** (요약행은 프론트엔드 집계)
+- **상태**: 해결 완료
+
+### 계약관리 > 유지율(고액) FP별 — 교보생명 202201
+- **SAZ 파일**: `fiddler/계약관리/계약관리_계약관리(본사)_유지율(고액)_필터_조직메가라이프_보험사생보_드롭다운교보생명_조회기준FP별_해당월월202201.saz`
+- **TX_NAME**: `10.metlife/contract:ContractKeepRatePer_hs`
+- **엔드포인트**: `/api/v1/contract/retention-rate-high`
+- **파라미터**: storeCode=0000000010, calculationMonth=202201, insuranceCompanyCode=ISR101
+- **Fiddler(원본)**: 4건 (FP 1명 + 요약 3건)
+- **로컬서버**: 1건 (M620082 이준범)
+- **비교**: FP 1명 **완전 일치** (모든 수치 일치, 요약행은 프론트엔드 집계)
+- **상태**: 해결 완료
+
+### 계약관리 > 수금이관 관리 — 본사Data 메가라이프 20220101~20220131
+- **SAZ 파일**: `fiddler/계약관리/계약관리_수금이관 관리_수금이관 관리_필터_조직메가라이프_이관일자20220101~20220131_이관구분본사Data_조직기준_이관받은사원조직(현)_이관사유전체.saz`
+- **TX_NAME**: `10.metlife/contract:TranContractFList_01_s`
+- **엔드포인트**: `/api/v1/contract/collection-transfer`
+- **파라미터**: storeCode=0000000010, transferDateFrom=20220101, transferDateTo=20220131, transferType=A, 조직기준=01(이관받은사원조직)
+- **Fiddler(원본)**: 0건
+- **로컬서버**: 0건
+- **신규 파라미터**: 조직기준(01=이관받은사원조직(현)) — 로컬 API 미지원 (향후 구현 검토)
+- **상태**: 일치 (0건 vs 0건)
+
+### 계약관리 > 계약등록(사업단) — 교보생명 장기 20220101~20220131
+- **SAZ 파일**: `fiddler/계약관리/...교보생명_계약구분장기_수납상태전체_계약상태전체_계약일자20220101~20220131.saz`
+- **TX_NAME**: `contract:ContracDataListF_GA_s`
+- **엔드포인트**: `/api/v1/contract/contracts/ga`
+- **파라미터**: storeCode=0000000010, contractDateFrom=20220101, contractDateTo=20220131, partnerCompany=ISR101
+- **Fiddler(원본)**: 6건
+- **로컬서버**: 6건
+- **비교**: 6건 **완전 일치**
+- **상태**: 해결 완료
+
+### 계약관리 > 계약등록(사업단) — 교보생명 상세뷰 (증권번호 222010164448)
+- **SAZ 파일**: `fiddler/계약관리/...교보생명_계약구분전체_..._증권번호222010164448.saz`
+- **세션 구조**:
+  1. `ContractReg_sa_payListF_s` — 초기 빈 납입이력 (0건)
+  2. `ContractRegF_sa_conList_s` — 계약목록 (6건)
+  3. `ContractRegF_sa_de_s` + `ContractRegF_sa_de_shareList_s` — 상세(136컬럼, 1건) + 공유사원(0건)
+  4. `ContractReg_sa_payListF_s` — 납입이력 (1건: 202201, 회차1, 2천만원)
+- **로컬서버**: 계약목록 6건 일치, 상세/공유 엔드포인트 존재, 납입이력 0건 (DB 덤프에 해당 증권 수납정보 없음)
+- **참고**: Session 3은 dual-TX (상세+공유 동시 요청) — 로컬은 별도 API로 처리
+- **상태**: 계약목록 일치, 납입이력은 DB 데이터 부재
+
+## MNG_GUBUN 파라미터 (미구현)
+- MegaNet 계약현황 조회 시 `MNG_GUBUN` 파라미터 전송: 1=수금사원, 2=모집사원(추정)
+- 현재 로컬 API는 모집+수금 양쪽 OR 조건으로 조회
+- MNG_GUBUN=1일 때 수금사원코드만으로 조직필터해야 Fiddler-only 44건 해결 가능
+- 향후 프론트엔드 라디오 버튼("수금사원"/"모집사원") 연동 시 구현 필요
 
 ## 프론트엔드 API 호출 수정 이력 (feature/contract-management 브랜치)
 

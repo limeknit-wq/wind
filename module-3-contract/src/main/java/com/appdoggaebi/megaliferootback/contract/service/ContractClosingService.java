@@ -277,6 +277,21 @@ public class ContractClosingService {
                     .map(DtoContractDOTUploadStatus2::new)
                     .collect(Collectors.toList());
 
+            // 보험사명 enrichment
+            Map<String, String> insuranceNameMap = new HashMap<>();
+            try {
+                List<Object[]> richNames = richInsuranceCompanyRepository.findDistinctInsuranceCodeAndName();
+                for (Object[] row : richNames) {
+                    if (row[0] != null && row[1] != null) {
+                        insuranceNameMap.put(row[0].toString().trim(), row[1].toString().trim());
+                    }
+                }
+            } catch (Exception ignored) {}
+            for (DtoContractDOTUploadStatus2 dto : dtoList) {
+                String name = insuranceNameMap.get(dto.getInsuranceCompanyCode());
+                if (name != null) dto.setInsuranceCompanyName(name);
+            }
+
             response.setResult(true);
             response.setMessage("조회 성공");
             response.setContent(dtoList);
