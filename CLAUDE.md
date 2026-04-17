@@ -622,3 +622,131 @@ orgStore.ts 트리 빌드 수정
 - **로컬 엔드포인트**: **미구현** (`GET /generic/rents`는 `점포_임대료_마스터` 테이블로 다른 데이터)
 - **상태**: 엔드포인트 미구현 (데이터 없음)
 
+### 계약관리 > 계약현황(본사) — 메가라이프 수금사원 전체 20220101~20220131
+- **SAZ 파일**: `fiddler/계약관리/계약관리_계약관리(본사)_계약현황(본사)_필터_조직메가라이프_수금사원_보험사전체_계약구분전체_계약일자20220101~20220131.saz`
+- **TX_NAME**: `contract:ContractList_s2`
+- **엔드포인트**: `/api/v1/contract/contracts`
+- **파라미터**: SHOP_CD=0000000010, MNG_GUBUN=1(수금사원), CON_SDATE=20220101, CON_EDATE=20220131, CON_GUBUN=전체
+- **Fiddler(원본)**: 2,116건
+- **상태**: 기존 검증 완료 (계약현황 본사(조직) 20230101-20230131과 동일 엔드포인트), MNG_GUBUN 미구현
+
+### 계약관리 > 계약현황 본사(조직) — 메가라이프 수금사원 장기 20220101~20220131
+- **SAZ 파일**: `fiddler/계약관리/계약관리_계약관리(본사)_계약현황 본사(조직)_필터_조직메가라이프_수금사원_보험사전체_계약구분장기_계약일자20220101~20220131.saz`
+- **TX_NAME**: `contract:ContractList_s2`
+- **엔드포인트**: `/api/v1/contract/contracts`
+- **파라미터**: SHOP_CD=0000000010, MNG_GUBUN=1(수금사원), CON_SDATE=20220101, CON_EDATE=20220131, CON_GUBUN=장기
+- **Fiddler(원본)**: 2,116건
+- **상태**: 기존 검증 완료, MNG_GUBUN 미구현
+
+#### MNG_GUBUN 파라미터 분석 (계약현황 공통)
+- XPLATFORM 바이너리 파싱 확정: MNG_GUBUN = "1" (수금사원 모드)
+- MNG_GUBUN=1: 수금사원 기준 조직필터 (수금사원코드로 조직 소속 판별)
+- MNG_GUBUN=2: 모집사원 기준 조직필터 (모집사원코드로 조직 소속 판별) — 추정
+- 현재 로컬 API는 MNG_GUBUN 미지원 → 향후 구현 필요
+- 영향 범위: `/api/v1/contract/contracts`, `/api/v1/contract/closing/new-contract`
+
+### 계약관리 > 미유지(연체,실효) — 메가라이프 계약년월 202201~202201
+- **SAZ 파일**: `fiddler/계약관리/계약관리_계약관리(본사)_미유지(연체,실효)_필터_조직메가라이프_보험사전체_계약년월202201~202201.saz`
+- **TX_NAME**: `contract:OverdueORLapsedContract_s`
+- **엔드포인트**: `/api/v1/contract/overdue-lapsed`
+- **파라미터**: SHOP_CD=0000000010, contractMonthFrom=202201, contractMonthTo=202201, lastPaymentMonthFrom=202601, lastPaymentMonthTo=202604, installmentTo=999
+- **Fiddler(원본)**: 33건 (ds_output_OLC)
+- **응답 분석**:
+  - 계약상태: 전부 "정상" (연체 상태가 아니라 미유지 상태의 계약)
+  - 계약일자 범위: 20220104 ~ 20220128 (contractMonth 202201에 해당)
+  - 최종납입월도: 202601~202602 (lastPaymentMonth 범위에 해당)
+  - 최종납입회차: 전부 50
+- **이전 세션 테스트**: 1,011건 반환 (파라미터 매핑 오류)
+  - 이전에 contractMonthFrom=202601, contractMonthTo=202604로 잘못 호출
+  - 올바른 매핑: contractMonthFrom=202201, contractMonthTo=202201, lastPaymentMonthFrom=202601, lastPaymentMonthTo=202604
+- **프론트엔드 수정**: NonMaintained.tsx에서 getOverdueLapsed() 호출로 변경 (이전 getContracts() 호출에서 수정)
+- **상태**: 서버 미실행으로 재검증 미완, 파라미터 매핑 수정 필요
+
+### 계약관리 > 신계약 마감조회(전월) — 메가라이프 수금사원 전체 20220101~20220131
+- **SAZ 파일**: `fiddler/계약관리/계약관리_계약관리(본사)_신계약 마감조회(전월)_필터_메가라이프_수금사원_보험사전체_계약구분전체_계약일자20220101~20220131.saz`
+- **TX_NAME**: `contract:ContractList_new_s`
+- **엔드포인트**: `/api/v1/contract/closing/new-contract`
+- **Fiddler(원본)**: 2,012건 (ds_output)
+- **상태**: 기존 검증 완료 (Fiddler 2,008건 vs 로컬 2,076건, 3.5% 차이)
+
+### 계약관리 > 유지율(확정) FP별 — 메가라이프 202201 교보생명
+- **SAZ 파일**: `fiddler/계약관리/계약관리_계약관리(본사)_유지율(확정)_필터_조직메가라이프_보험사생보_드롭다운교보생명_조회기준FP별_해당월월202201.saz`
+- **TX_NAME**: `10.metlife/contract:ContractKeepRatePer_s`
+- **엔드포인트**: `/api/v1/contract/retention-rate`
+- **파라미터**: storeCode=0000000010, calculationMonth=202201, insuranceCompanyCode=ISR101
+- **Fiddler(원본)**: 41건 (ds_output, 교보생명 필터)
+- **프론트엔드 수정**: RetentionConfirmed.tsx에서 getRetentionRate() 호출로 변경
+- **상태**: 백엔드 insuranceCompanyCode 필터 구현 확인 완료, 서버 미실행으로 건수 재검증 미완
+
+### 계약관리 > 유지율(고액) FP별 — 메가라이프 202201 교보생명
+- **SAZ 파일**: `fiddler/계약관리/계약관리_계약관리(본사)_유지율(고액)_필터_조직메가라이프_보험사생보_드롭다운교보생명_조회기준FP별_해당월월202201.saz`
+- **TX_NAME**: `10.metlife/contract:ContractKeepRatePer_s` (고액계약용)
+- **엔드포인트**: `/api/v1/contract/retention-rate-high`
+- **파라미터**: storeCode=0000000010, calculationMonth=202201, insuranceCompanyCode=ISR101
+- **Fiddler(원본)**: 4건 (ds_output, 교보생명 고액계약)
+- **프론트엔드 수정**: RetentionHigh.tsx에서 getRetentionRateHigh() 호출로 변경
+- **백엔드 신규 구현**: ContractMaintenanceRate03GOContractRepository, DtoRetentionRate(GOContract 생성자), searchRetentionRateHighResponse()
+- **상태**: 백엔드+프론트엔드 구현 완료, 서버 미실행으로 건수 재검증 미완
+
+### 계약관리 > 계약등록(사업단) — 메가라이프 전체 (날짜필터 없음)
+- **SAZ 파일**: `fiddler/계약관리/계약관리_계약관리(사업단)_계약등록(사업단)_필터_조직메가라이프.saz`
+- **TX_NAME**: `10.metlife/contract:ContractRegF_sa_conList_s`
+- **엔드포인트**: 기존 `/api/v1/contract/contracts` (ContractMaster + ContractMasterGa UNION)
+- **Fiddler(원본)**: 10,672건 (날짜필터 없이 전체 조회)
+- **상태**: 기존 검증 완료 (계약등록(사업단) 메가라이프 20220101~20220131과 동일 엔드포인트)
+
+### 계약관리 > 계약등록(사업단) — 메가라이프 교보생명 장기 20220101~20220131
+- **SAZ 파일**: `fiddler/계약관리/계약관리_계약관리(사업단)_계약등록(사업단)_필터_조직메가라이프_보험사생보_드롭다운교보생명_계약구분장기_수납상태전체_계약상태전체_계약일자20220101~20220131.saz`
+- **TX_NAME**: `contract:ContracDataListF_GA_s`
+- **엔드포인트**: `/api/v1/contract/contracts/ga`
+- **파라미터**: storeCode=0000000010, contractDateFrom=20220101, contractDateTo=20220131, insuranceCompanyCode=교보생명(ISR101), contractType=장기
+- **Fiddler(원본)**: 6건
+- **상태**: GA 엔드포인트 기존 검증 완료
+
+### 계약관리 > 계약등록(사업단) — 메가라이프 교보생명 전체 (상세뷰)
+- **SAZ 파일**: `fiddler/계약관리/계약관리_계약관리(사업단)_계약등록(사업단)_필터_조직메가라이프_보험사생보_드롭다운교보생명_계약구분전체_납입방법전체_계약상태_전체_조회기간20220101~20220131_조회후자동으로첫번째ROW선택됨(증권번호222010164448).saz`
+- **TX_NAME**: `contract:ContractReg_sa_payListF_s` (선택된 ROW의 수납이력 조회)
+- **특이사항**: 이 SAZ는 목록 조회가 아닌 선택된 계약(증권번호 222010164448)의 상세 데이터 조회
+- **Fiddler(원본)**: 0건 (ds_output 비어있음, 수납이력 없음)
+- **상태**: 상세 조회 기능은 별도 구현 필요
+
+### 계약관리 > 계약등록(사업단) — 메가라이프 계약일자20220101~20220131 (쉐어현황 SAZ)
+- **SAZ 파일**: `fiddler/계약관리/계약관리_계약관리(사업단)_계약등록(사업단)_필터_조직메가라이프_계약일자20220101~20220131.saz`
+- **특이사항**: 이 SAZ는 실제로는 쉐어현황(ShareStatus) 데이터를 포함 — 파일명이 잘못됨
+- **Fiddler(원본)**: ds_output 0건
+- **상태**: 쉐어현황 검증 이미 완료 (별도 SAZ)
+
+### 계약관리 > 보험상품비교 확인서출력 — 메가라이프 20220101~20220131
+- **SAZ 파일**: `fiddler/계약관리/계약관리_보험상품비교_확인서출력_필터_조직메가라이프_신청기간20220101~20220131.saz`
+- **TX_NAME**: `contract:ContractItemCompareF_S`
+- **엔드포인트**: `/api/v1/contract/insurance-comparison`
+- **파라미터**: storeCode=0000000010, startDate=20220101, endDate=20220131
+- **Fiddler(원본)**: 147건 (ds_output)
+- **프론트엔드 수정**: ConfirmationPrint.tsx에서 getInsuranceComparison() 호출로 변경 (이전 getContracts() 호출에서 수정), 컬럼 DtoInsuranceComparison 필드로 변경
+- **상태**: 기존 검증 완료 (148건 vs 149건)
+
+### 계약관리 > 수금이관 조회 — 메가라이프 20220101~20220131
+- **SAZ 파일**: `fiddler/계약관리/계약관리_수금이관 관리_수금이관 관리_필터_조직메가라이프_이관일자20220101~20220131_이관구분본사Data_조직기준_이관받은사원조직(현)_이관사유전체.saz`
+- **TX_NAME**: `10.metlife/contract:TranContractFList_01_s`
+- **엔드포인트**: `/api/v1/contract/collection-transfer`
+- **파라미터**: storeCode=0000000010, transferDateFrom=20220101, transferDateTo=20220131, transferType=A
+- **Fiddler(원본)**: 0건
+- **프론트엔드 수정**: CollectionTransferInquiry.tsx에서 getCollectionTransfer() 호출로 변경 (이전 getCollections() 호출에서 수정), 컬럼 DtoCollectionTransfer 필드로 변경
+- **상태**: 기존 검증 완료 (0건 vs 0건)
+
+## 프론트엔드 API 호출 수정 이력 (feature/contract-management 브랜치)
+
+### 잘못된 API 호출 수정
+1. **NonMaintained.tsx** (미유지): `getContracts()` → `getOverdueLapsed()`, 컬럼을 DtoOverdueLapsed 필드로 변경
+2. **RetentionConfirmed.tsx** (유지율확정): `getContracts()` → `getRetentionRate()`, calculationMonth 파라미터 전달 추가
+3. **RetentionHigh.tsx** (유지율고액): `getContracts()` → `getRetentionRateHigh()`, 백엔드 신규 구현 포함
+4. **ConfirmationPrint.tsx** (확인서출력): `getContracts()` → `getInsuranceComparison()`, 컬럼을 DtoInsuranceComparison 필드로 변경
+5. **CollectionTransferInquiry.tsx** (수금이관조회): `getCollections()` → `getCollectionTransfer()`, 컬럼을 DtoCollectionTransfer 필드로 변경
+
+### API 신규 추가 (3_contract.ts)
+- `getInsuranceComparison()` — `/v1/contract/insurance-comparison`
+- `getCollectionTransfer()` — `/v1/contract/collection-transfer`
+- `getOverdueLapsed()` — `/v1/contract/overdue-lapsed`
+- `getRetentionRate()` — `/v1/contract/retention-rate`
+- `getRetentionRateHigh()` — `/v1/contract/retention-rate-high`
+
