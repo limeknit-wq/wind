@@ -102,8 +102,22 @@ public class HrGenericService {
 
     public Page<Map<String, Object>> getDismissals(
             String employeeCode, String processingStatus,
-            String startDate, String endDate,
+            String startDate, String endDate, String storeCode,
             Pageable pageable) {
+
+        // storeCode BFS → 사원코드 집합
+        final Set<String> orgEmployeeCodes;
+        if (isNotBlank(storeCode)) {
+            Set<String> descendantCodes = organizationService.findDescendantStoreCodes(storeCode);
+            Set<String> codes = new HashSet<>();
+            for (List<String> chunk : partition(descendantCodes, 2000)) {
+                employeeRepository.findByStoreCodeIn(chunk).forEach(e -> codes.add(e.getEmployeeCode()));
+                employeeRepository.findByDirectStoreIn(chunk).forEach(e -> codes.add(e.getEmployeeCode()));
+            }
+            orgEmployeeCodes = codes;
+        } else {
+            orgEmployeeCodes = null;
+        }
 
         Specification<EmployeeHChJManagement> spec = (root, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
@@ -111,6 +125,9 @@ public class HrGenericService {
             addEqual(predicates, cb, root.get("ProcessingStatus"), processingStatus);
             addGte(predicates, cb, root.get("Application"), startDate);
             addLte(predicates, cb, root.get("Application"), endDate);
+            if (orgEmployeeCodes != null && !orgEmployeeCodes.isEmpty()) {
+                predicates.add(root.get("employeeCode").in(orgEmployeeCodes));
+            }
             return cb.and(predicates.toArray(new Predicate[0]));
         };
 

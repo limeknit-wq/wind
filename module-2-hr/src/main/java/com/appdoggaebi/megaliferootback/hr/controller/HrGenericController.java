@@ -4,6 +4,7 @@ import com.appdoggaebi.megaliferootback.common.domain.response.GenericPageRespon
 import com.appdoggaebi.megaliferootback.hr.domain.entity.StoreInsuranceCompanySubBranchCodeApplicationMaster;
 import com.appdoggaebi.megaliferootback.hr.repository.*;
 import com.appdoggaebi.megaliferootback.hr.service.HrGenericService;
+import com.appdoggaebi.megaliferootback.hr.service.OrganizationService;
 import jakarta.persistence.criteria.Predicate;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -15,6 +16,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 @RestController
 @RequiredArgsConstructor
@@ -31,6 +33,9 @@ public class HrGenericController {
     private final EmployeeAgentGDJRepository sealLedgerRepository;
     private final EmployeeBODocumentApplicationRepository corpDocsRepository;
     private final StoreAssetEquipmentManagementBusinessDRepository equipmentRepository;
+    private final StoreAssetEquipmentManagementRepository hqEquipmentRepository;
+    private final StoreInsuranceCompanyJSApplicationRepository insuranceItRequestRepository;
+    private final OrganizationService organizationService;
 
     // ── 사업단(전산,비품)관리 ──
 
@@ -71,10 +76,11 @@ public class HrGenericController {
             @RequestParam(required = false) String employeeCode,
             @RequestParam(required = false) String processingStatus,
             @RequestParam(required = false) String startDate,
-            @RequestParam(required = false) String endDate) {
+            @RequestParam(required = false) String endDate,
+            @RequestParam(required = false) String storeCode) {
 
         Page<Map<String, Object>> result = hrGenericService.getDismissals(
-                employeeCode, processingStatus, startDate, endDate,
+                employeeCode, processingStatus, startDate, endDate, storeCode,
                 PageRequest.of(page, size));
         return queryPage(result);
     }
@@ -199,6 +205,31 @@ public class HrGenericController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
         return queryPage(corpDocsRepository.findAll(PageRequest.of(page, size)));
+    }
+
+    // ── 본사(전산,비품)관리 ──
+
+    @GetMapping("/hq-equipment")
+    public GenericPageResponse getHqEquipment(
+            @RequestParam(required = false) String storeCode) {
+        var list = hqEquipmentRepository.findAll();
+        return GenericPageResponse.success(list, (long) list.size(), 1, list.size(), 0);
+    }
+
+    // ── 보험사전산신청 ──
+
+    @GetMapping("/insurance-it-request")
+    public GenericPageResponse getInsuranceItRequest(
+            @RequestParam(required = false) String storeCode,
+            @RequestParam(required = false) String startDate,
+            @RequestParam(required = false) String endDate) {
+        if (storeCode != null && !storeCode.isEmpty()) {
+            Set<String> descendantCodes = organizationService.findDescendantStoreCodes(storeCode);
+            List<?> list = insuranceItRequestRepository.findByStoreCodeIn(descendantCodes);
+            return GenericPageResponse.success(list, (long) list.size(), 1, list.size(), 0);
+        }
+        var list = insuranceItRequestRepository.findAll();
+        return GenericPageResponse.success(list, (long) list.size(), 1, list.size(), 0);
     }
 
     private GenericPageResponse queryPage(Page<?> result) {
