@@ -32,4 +32,7 @@ public interface ContractMasterRepository
 
     @Query(value = "SELECT DISTINCT 보험사코드, 보험사명 FROM 증번관리 WHERE 보험사코드 IS NOT NULL AND 보험사명 IS NOT NULL", nativeQuery = true)
     List<Object[]> findDistinctInsuranceCompanyNames();
+
+    @Query(value = "SELECT DISTINCT 보험사코드, 보험사명 FROM 증번관리2 WHERE 보험사코드 IS NOT NULL AND 보험사명 IS NOT NULL", nativeQuery = true)
+    List<Object[]> findDistinctInsuranceCompanyNames2();
 }

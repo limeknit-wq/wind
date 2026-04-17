@@ -75,7 +75,7 @@ public class DiagController {
 
         // 퇴직제외 후 사원수
         long afterFilter = employees.stream()
-                .filter(e -> !"Y".equals(e.getResignedYn()))
+                .filter(e -> !"Y".equals(e.getResignedYn()) && !"T".equals(e.getResignedYn()))
                 .count();
         result.put("employeesAfterResignedFilter", afterFilter);
 

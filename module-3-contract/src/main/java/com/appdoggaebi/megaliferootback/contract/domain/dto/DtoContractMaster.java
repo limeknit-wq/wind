@@ -1,6 +1,7 @@
 package com.appdoggaebi.megaliferootback.contract.domain.dto;
 
 import com.appdoggaebi.megaliferootback.contract.domain.entity.ContractMaster;
+import com.appdoggaebi.megaliferootback.contract.domain.entity.ContractMasterGa;
 import lombok.Data;
 
 @Data
@@ -264,5 +265,63 @@ public class DtoContractMaster {
         this.statusChangeDate = entity.getStatusChangeDate();
         this.transferOutDate = entity.getTransferOutDate();
         this.transferInDate = entity.getTransferInDate();
+    }
+
+    /**
+     * ContractMasterGa(계약마스터_GA)로부터 DtoContractMaster 생성 — UNION 조회용
+     */
+    public DtoContractMaster(ContractMasterGa ga) {
+        this.insuranceCompanyCode = ga.getPartnerCompany();
+        this.policyNumber = ga.getPolicyNumber();
+        this.contractCode = ga.getContractCode();
+        this.vehicleNumber = ga.getVehicleNumber();
+        this.contractDate = ga.getContractDate();
+        this.insuranceStartDate = ga.getDateValue();
+        this.contractType = ga.getContractType();
+        this.insuranceTypeCode = ga.getInsuranceTypeCode();
+        this.insuranceTypeDetail = ga.getInsuranceTypeDetail();
+        this.productGroup = ga.getProductCategory();
+        this.insuranceProductCode = ga.getInsuranceProductCode();
+        this.productCode = ga.getProductCode();
+        this.productName = ga.getProductName();
+        this.paymentCycle = ga.getPaymentMethod();
+        this.collectionMethod = ga.getCollectionMethod();
+        this.paymentPeriodType = ga.getPaymentCategory();
+        this.insurancePeriod = ga.getInsurance();
+        this.insurancePeriodType = ga.getInsuranceCategory();
+        this.maturityDate = ga.getMaturityDate();
+        this.lastPaymentInstallment = ga.getPaymentInstallment() != null ? ga.getPaymentInstallment().longValue() : null;
+        this.lastPaymentDate = ga.getLastPayDate();
+        this.lastPaymentMonth = ga.getLastPaymentMonth();
+        this.contractStatus = ga.getContractStatus();
+        this.contractDetailStatus = ga.getContractDetailStatus();
+        this.originalPremium = ga.getPaidPremium() != null ? ga.getPaidPremium().longValue() : null;
+        this.actualPremium = ga.getAmount();
+        this.convertedP1stYear = ga.getConvertedPremium() != null ? ga.getConvertedPremium().longValue() : null;
+        this.convertedP2ndYear = ga.getConvertedPremium2() != null ? ga.getConvertedPremium2().longValue() : null;
+        this.convertedP3rdYear = ga.getConvertedPremium3() != null ? ga.getConvertedPremium3().longValue() : null;
+        this.recruitEmployeeCode = ga.getRecruitEmployeeCode();
+        this.collectionEmployeeCode = ga.getCollectionEmployeeCode();
+        this.contractorType = ga.getContractorType();
+        this.contractorName = ga.getContractor();
+        this.contractorResidentNumber = ga.getContractorResidentNumber();
+        this.contractorPhone = ga.getContractorPhone();
+        this.contractorMobile = ga.getContractorMobile();
+        this.contractorEmail = ga.getContractorEmail();
+        this.contractorZipCode = ga.getContractorZipCode();
+        this.contractorAddress1 = ga.getContractor2();
+        this.contractorAddress2 = ga.getContractorDetail();
+        this.insuredType = ga.getInsuredCategory();
+        this.insuredName = ga.getInsured();
+        this.insuredResidentNumber = ga.getInsuredResidentNumber();
+        this.insuredPhone = ga.getInsuredPhoneNumber();
+        this.insuredMobile = ga.getInsuredMobile();
+        this.insuredEmail = ga.getInsuredEmail();
+        this.insuredZipCode = ga.getInsuredZipCode();
+        this.insuredAddress = ga.getInsured2();
+        this.insuredDetailAddress = ga.getInsuredDetail();
+        this.transferDate = ga.getTransferDate();
+        this.statusChangeDate = ga.getStatusChangeDate();
+        this.remarks = ga.getRemarks();
     }
 }

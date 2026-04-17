@@ -53,17 +53,20 @@ public class EmployeeTransferManagement {
     @Column(name = "사업단승인사원코드", length = 10)
     private String businessUnitApprovalEmployeeCode;
 
-    @Column(name = "사업단처리일자", length = 8)
+    @Column(name = "사업단승인일자", length = 8)
     private String businessUnitProcessDate;
 
     @Column(name = "본사승인사원코드", length = 10)
     private String headOfficeApprovalEmployeeCode;
 
-    @Column(name = "본사처리일자", length = 8)
+    @Column(name = "본사승인일자", length = 8)
     private String headOfficeProcessDate;
 
-    @Column(name = "보류사유", length = 100)
-    private String holdReason;
+    @Column(name = "신청구분", length = 2)
+    private String applicationCategory;
+
+    @Column(name = "변경사유", length = 2)
+    private String changeReason;
 
     @Column(name = "등록사원코드", length = 10)
     private String registerEmployeeCode;

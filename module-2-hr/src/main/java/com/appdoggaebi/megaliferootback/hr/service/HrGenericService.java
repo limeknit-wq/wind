@@ -31,6 +31,8 @@ public class HrGenericService {
     private final EmployeeHChJManagementRepository dismissalRepository;
     private final EmployeeCommission2ManagementMasterRepository appointmentRepository;
     private final EmployeeBSEducationManagementRepository educationRepository;
+    private final EmployeeHBJOOEmployeeRepository candidateRepository;
+    private final OrganizationService organizationService;
 
     // ── 전보/복직 ──
 
@@ -46,10 +48,13 @@ public class HrGenericService {
             addGte(predicates, cb, root.get("requestDate"), startDate);
             addLte(predicates, cb, root.get("requestDate"), endDate);
             if (isNotBlank(storeCode)) {
-                predicates.add(cb.or(
-                        cb.equal(root.get("directStoreCodeCurrent"), storeCode),
-                        cb.equal(root.get("directStoreCodeMove"), storeCode)
-                ));
+                Set<String> descendantCodes = organizationService.findDescendantStoreCodes(storeCode);
+                if (!descendantCodes.isEmpty()) {
+                    predicates.add(cb.or(
+                            root.get("directStoreCodeCurrent").in(descendantCodes),
+                            root.get("directStoreCodeMove").in(descendantCodes)
+                    ));
+                }
             }
             return cb.and(predicates.toArray(new Predicate[0]));
         };
@@ -82,9 +87,10 @@ public class HrGenericService {
             row.put("requestDate", t.getRequestDate());
             row.put("progressStatus", t.getProgressStatus());
             row.put("moveType", t.getMoveType());
+            row.put("applicationCategory", t.getApplicationCategory());
             row.put("businessUnitProcessDate", t.getBusinessUnitProcessDate());
             row.put("headOfficeProcessDate", t.getHeadOfficeProcessDate());
-            row.put("holdReason", t.getHoldReason());
+            row.put("changeReason", t.getChangeReason());
             row.put("employmentType", t.getEmploymentType());
             return row;
         }).toList();
@@ -181,19 +187,59 @@ public class HrGenericService {
 
     public Page<Map<String, Object>> getContinuingEducation(
             String employeeCode, String startDate, String endDate,
-            Pageable pageable) {
+            String storeCode, Pageable pageable) {
 
-        Specification<EmployeeBSEducationManagement> spec = (root, query, cb) -> {
-            List<Predicate> predicates = new ArrayList<>();
-            addEqual(predicates, cb, root.get("employeeCode"), employeeCode);
-            addGte(predicates, cb, root.get("completion"), startDate);
-            addLte(predicates, cb, root.get("completion2"), endDate);
-            return cb.and(predicates.toArray(new Predicate[0]));
-        };
+        // storeCode BFS → 사원코드 집합 (storeCode + directStore 양쪽 검색, 2000 청크)
+        final Set<String> orgEmployeeCodes;
+        if (isNotBlank(storeCode)) {
+            Set<String> descendantCodes = organizationService.findDescendantStoreCodes(storeCode);
+            Set<String> codes = new HashSet<>();
+            for (List<String> chunk : partition(descendantCodes, 2000)) {
+                employeeRepository.findByStoreCodeIn(chunk).forEach(e -> codes.add(e.getEmployeeCode()));
+                employeeRepository.findByDirectStoreIn(chunk).forEach(e -> codes.add(e.getEmployeeCode()));
+            }
+            orgEmployeeCodes = codes;
+        } else {
+            orgEmployeeCodes = null;
+        }
 
-        Page<EmployeeBSEducationManagement> page = educationRepository.findAll(spec, pageable);
+        // 사원코드가 2000 초과 시 청크 분할 조회 후 수동 페이징
+        List<EmployeeBSEducationManagement> allResults;
+        if (orgEmployeeCodes != null && orgEmployeeCodes.size() > 2000) {
+            allResults = new ArrayList<>();
+            for (List<String> chunk : partition(orgEmployeeCodes, 2000)) {
+                Specification<EmployeeBSEducationManagement> chunkSpec = (root, query, cb) -> {
+                    List<Predicate> predicates = new ArrayList<>();
+                    addEqual(predicates, cb, root.get("employeeCode"), employeeCode);
+                    addGte(predicates, cb, root.get("completion"), startDate);
+                    addLte(predicates, cb, root.get("completion"), endDate);
+                    predicates.add(root.get("employeeCode").in(chunk));
+                    return cb.and(predicates.toArray(new Predicate[0]));
+                };
+                allResults.addAll(educationRepository.findAll(chunkSpec));
+            }
+        } else {
+            Specification<EmployeeBSEducationManagement> spec = (root, query, cb) -> {
+                List<Predicate> predicates = new ArrayList<>();
+                addEqual(predicates, cb, root.get("employeeCode"), employeeCode);
+                addGte(predicates, cb, root.get("completion"), startDate);
+                addLte(predicates, cb, root.get("completion"), endDate);
+                if (orgEmployeeCodes != null && !orgEmployeeCodes.isEmpty()) {
+                    predicates.add(root.get("employeeCode").in(orgEmployeeCodes));
+                }
+                return cb.and(predicates.toArray(new Predicate[0]));
+            };
+            allResults = educationRepository.findAll(spec);
+        }
 
-        Set<String> empCodes = page.getContent().stream()
+        // 수동 페이징
+        long totalElements = allResults.size();
+        int start = (int) pageable.getOffset();
+        int end = Math.min(start + pageable.getPageSize(), allResults.size());
+        List<EmployeeBSEducationManagement> pageContent =
+                (start >= allResults.size()) ? List.of() : allResults.subList(start, end);
+
+        Set<String> empCodes = pageContent.stream()
                 .map(EmployeeBSEducationManagement::getEmployeeCode)
                 .collect(Collectors.toSet());
 
@@ -204,7 +250,7 @@ public class HrGenericService {
                 .collect(Collectors.toSet());
         Map<String, StoreMaster> storeMap = batchStores(storeCodes);
 
-        List<Map<String, Object>> enriched = page.getContent().stream().map(e -> {
+        List<Map<String, Object>> enriched = pageContent.stream().map(e -> {
             Map<String, Object> row = new LinkedHashMap<>();
             Employee emp = empMap.get(e.getEmployeeCode());
             row.put("employeeCode", e.getEmployeeCode());
@@ -220,6 +266,57 @@ public class HrGenericService {
             row.put("thirdEducationDate", e.getCol3_Education());
             row.put("externalEducationDate", e.getExternal_Education());
             row.put("internalEducationDate", e.getEducation3());
+            return row;
+        }).toList();
+
+        return new PageImpl<>(enriched, pageable, totalElements);
+    }
+
+    // ── 후보자등록 ──
+
+    public Page<Map<String, Object>> getCandidates(
+            String startDate, String endDate, String storeCode,
+            Pageable pageable) {
+
+        Specification<EmployeeHBJOOEmployee> spec = (root, query, cb) -> {
+            List<Predicate> predicates = new ArrayList<>();
+            addGte(predicates, cb, root.get("requestDate"), startDate);
+            addLte(predicates, cb, root.get("requestDate"), endDate);
+            if (isNotBlank(storeCode)) {
+                Set<String> descendantCodes = organizationService.findDescendantStoreCodes(storeCode);
+                if (!descendantCodes.isEmpty()) {
+                    predicates.add(root.get("directStore").in(descendantCodes));
+                }
+            }
+            return cb.and(predicates.toArray(new Predicate[0]));
+        };
+
+        Page<EmployeeHBJOOEmployee> page = candidateRepository.findAll(spec, pageable);
+
+        Set<String> storeCodes = new HashSet<>();
+        for (EmployeeHBJOOEmployee c : page.getContent()) {
+            if (isNotBlank(c.getDirectStore())) storeCodes.add(c.getDirectStore());
+        }
+        Map<String, StoreMaster> storeMap = batchStores(storeCodes);
+
+        List<Map<String, Object>> enriched = page.getContent().stream().map(c -> {
+            Map<String, Object> row = new LinkedHashMap<>();
+            row.put("serialNumber", c.getSerialNumber());
+            row.put("requestDate", c.getRequestDate());
+            row.put("name", c.getName());
+            row.put("employeeCode", c.getEmployeeCode());
+            row.put("directStore", c.getDirectStore());
+            row.put("storeName", resolveStoreName(storeMap, c.getDirectStore()));
+            row.put("positionGradeCode", c.getPositionGradeCode());
+            row.put("authorityCode", c.getAuthorityCode());
+            row.put("joinDate", c.getJoinDate());
+            row.put("hqProgressStatus", c.getProgressStatus());
+            row.put("businessUnitProgressStatus", c.getBusinessUnitCode_ProgressStatus());
+            row.put("businessUnitApprovalDate", c.getBusinessUnitCode());
+            row.put("businessUnitApprover", c.getBusinessUnitCode_Approver());
+            row.put("hqApprovalDate", c.getColUnnamed());
+            row.put("hqApprover", c.getApprover());
+            row.put("applicantEmployeeCode", c.getApplication_EmployeeCode());
             return row;
         }).toList();
 
@@ -269,5 +366,14 @@ public class HrGenericService {
         if (isNotBlank(value)) {
             predicates.add(cb.lessThanOrEqualTo(path, value));
         }
+    }
+
+    private <T> List<List<T>> partition(Collection<T> collection, int chunkSize) {
+        List<T> list = new ArrayList<>(collection);
+        List<List<T>> chunks = new ArrayList<>();
+        for (int i = 0; i < list.size(); i += chunkSize) {
+            chunks.add(list.subList(i, Math.min(i + chunkSize, list.size())));
+        }
+        return chunks;
     }
 }

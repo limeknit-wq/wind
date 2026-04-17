@@ -1,5 +1,6 @@
 package com.appdoggaebi.megaliferootback.hr.controller;
 
+import com.appdoggaebi.megaliferootback.common.domain.response.GenericPageResponse;
 import com.appdoggaebi.megaliferootback.hr.domain.response.ResponseEmployeeUserInfoPage;
 import com.appdoggaebi.megaliferootback.hr.service.AgentCodeService;
 import lombok.RequiredArgsConstructor;
@@ -7,6 +8,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequiredArgsConstructor
@@ -29,8 +33,30 @@ public class AgentCodeController {
             @RequestParam(required = false) String insuranceCompanyCode,
             @RequestParam(required = false) String agentCode,
             @RequestParam(required = false) String settlementStoreCode,
+            @RequestParam(required = false) String storeCode,
             @PageableDefault(size = 20) Pageable pageable) {
 
-        return agentCodeService.findAgentCodesResponse(employeeCode, insuranceCompanyCode, agentCode, settlementStoreCode, pageable);
+        return agentCodeService.findAgentCodesResponse(employeeCode, insuranceCompanyCode, agentCode, settlementStoreCode, storeCode, pageable);
+    }
+
+    /**
+     * 사용인코드(사원) — 사원별 피벗 형식 조회
+     * 한 행에 사원정보 + 각 보험사별 사용인코드 (ISRxxx_CODE)
+     */
+    @GetMapping("/by-employee")
+    public GenericPageResponse getAgentCodesByEmployee(
+            @RequestParam(required = false) String storeCode) {
+        List<Map<String, Object>> result = agentCodeService.findAgentCodesByEmployee(storeCode);
+        return GenericPageResponse.success(result, (long) result.size(), 1, result.size(), 0);
+    }
+
+    /**
+     * 사용인코드_사업단(보험사) — 사업단 테이블 기반 보험사별 사용인코드 조회
+     */
+    @GetMapping("/business-unit")
+    public GenericPageResponse getAgentCodesBusinessUnit(
+            @RequestParam(required = false) String storeCode) {
+        List<Map<String, Object>> result = agentCodeService.findAgentCodesBusinessD(storeCode);
+        return GenericPageResponse.success(result, (long) result.size(), 1, result.size(), 0);
     }
 }

@@ -1,0 +1,71 @@
+SET NOCOUNT ON;
+
+PRINT '=== 1. 2022년 1월 계약 건수 비교 (계약마스터 vs 계약마스터_GA) ===';
+SELECT '계약마스터' AS 출처, COUNT(*) AS 건수
+FROM [계약마스터]
+WHERE [계약일자] BETWEEN '20220101' AND '20220131'
+UNION ALL
+SELECT '계약마스터_GA' AS 출처, COUNT(*) AS 건수
+FROM [계약마스터_GA]
+WHERE [계약일자] BETWEEN '20220101' AND '20220131';
+GO
+
+PRINT '';
+PRINT '=== 2. 계약마스터 컬럼 수 vs 계약마스터_GA 컬럼 수 ===';
+SELECT '계약마스터' AS 테이블, COUNT(*) AS 컬럼수
+FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = '계약마스터'
+UNION ALL
+SELECT '계약마스터_GA' AS 테이블, COUNT(*) AS 컬럼수
+FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = '계약마스터_GA';
+GO
+
+PRINT '';
+PRINT '=== 3. 계약마스터_GA에는 있는데 계약마스터에는 없는 컬럼 (GA 고유 필드) ===';
+SELECT COLUMN_NAME AS GA전용컬럼
+FROM INFORMATION_SCHEMA.COLUMNS
+WHERE TABLE_NAME = '계약마스터_GA'
+  AND COLUMN_NAME NOT IN (SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = '계약마스터');
+GO
+
+PRINT '';
+PRINT '=== 4. 계약마스터에는 있는데 GA에는 없는 컬럼 샘플 20개 (본사 전용 필드) ===';
+SELECT TOP 20 COLUMN_NAME AS 본사전용컬럼
+FROM INFORMATION_SCHEMA.COLUMNS
+WHERE TABLE_NAME = '계약마스터'
+  AND COLUMN_NAME NOT IN (SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = '계약마스터_GA')
+ORDER BY ORDINAL_POSITION;
+GO
+
+PRINT '';
+PRINT '=== 5. 계약마스터 샘플 (2022.01 첫 3건, 핵심 컬럼만) ===';
+SELECT TOP 3
+  보험사코드, 증권번호, 계약일자, 상품명,
+  모집사원코드, 수금사원코드, 납입보험료, 계약구분
+FROM [계약마스터]
+WHERE [계약일자] BETWEEN '20220101' AND '20220131'
+ORDER BY 계약일자, 증권번호;
+GO
+
+PRINT '';
+PRINT '=== 6. 계약마스터_GA 샘플 (2022.01 첫 3건, 핵심 컬럼만) ===';
+SELECT TOP 3
+  계약코드, 제휴사, 증권번호, 계약일자, 상품명,
+  모집사원코드, 수금사원코드, 납입보험료, 계약구분
+FROM [계약마스터_GA]
+WHERE [계약일자] BETWEEN '20220101' AND '20220131'
+ORDER BY 계약일자, 계약코드;
+GO
+
+PRINT '';
+PRINT '=== 7. PK 구조 확인 ===';
+SELECT
+  kcu.TABLE_NAME AS 테이블,
+  kcu.COLUMN_NAME AS PK컬럼,
+  kcu.ORDINAL_POSITION AS 순서
+FROM INFORMATION_SCHEMA.TABLE_CONSTRAINTS tc
+JOIN INFORMATION_SCHEMA.KEY_COLUMN_USAGE kcu
+  ON tc.CONSTRAINT_NAME = kcu.CONSTRAINT_NAME
+WHERE tc.CONSTRAINT_TYPE = 'PRIMARY KEY'
+  AND kcu.TABLE_NAME IN ('계약마스터', '계약마스터_GA')
+ORDER BY kcu.TABLE_NAME, kcu.ORDINAL_POSITION;
+GO

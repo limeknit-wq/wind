@@ -1,13 +1,18 @@
 package com.appdoggaebi.megaliferootback.hr.controller;
 
+import com.appdoggaebi.megaliferootback.common.domain.response.GenericPageResponse;
 import com.appdoggaebi.megaliferootback.hr.domain.response.ResponseEmployee;
 import com.appdoggaebi.megaliferootback.hr.domain.response.ResponseEmployeePage;
+import com.appdoggaebi.megaliferootback.hr.service.BranchEnrollmentService;
 import com.appdoggaebi.megaliferootback.hr.service.EmployeeService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequiredArgsConstructor
@@ -16,6 +21,7 @@ import org.springframework.web.bind.annotation.*;
 public class EmployeeController {
 
     private final EmployeeService employeeService;
+    private final BranchEnrollmentService branchEnrollmentService;
 
     /**
      * 사원 목록 조회 (필터 조건 적용)
@@ -49,6 +55,7 @@ public class EmployeeController {
 
     /**
      * 사원현황 조회 (조직 계층별 + 재직구분)
+     * - dateFrom/dateTo: 입사일자 범위 필터
      */
     @GetMapping("/status")
     public ResponseEmployeePage getEmployeeStatus(
@@ -58,10 +65,28 @@ public class EmployeeController {
             @RequestParam(required = false) String branchCode,
             @RequestParam(required = false) String employmentType,
             @RequestParam(required = false) String resignedYn,
+            @RequestParam(required = false) String dateFrom,
+            @RequestParam(required = false) String dateTo,
             @PageableDefault(size = 20) Pageable pageable) {
 
         return employeeService.findEmployeeStatusResponse(
                 storeCode, headquartersCode, businessUnitCode, branchCode,
-                employmentType, resignedYn, pageable);
+                employmentType, resignedYn, dateFrom, dateTo, pageable);
+    }
+
+    /**
+     * 지점별 재적 현황 조회
+     * - 마감 스냅샷 기반 조직별 재적 사원수 (당월/전월/전전월 + 직급별 분류)
+     */
+    @GetMapping("/branch-enrollment")
+    public Object getBranchEnrollmentOrDebug(
+            @RequestParam String baseMonth,
+            @RequestParam String storeCode,
+            @RequestParam(required = false, defaultValue = "false") String debug) {
+        if ("true".equals(debug)) {
+            return branchEnrollmentService.debugFilterCombinations(baseMonth, storeCode);
+        }
+        List<Map<String, Object>> result = branchEnrollmentService.getBranchEnrollment(baseMonth, storeCode);
+        return GenericPageResponse.success(result, (long) result.size(), 1, result.size(), 0);
     }
 }

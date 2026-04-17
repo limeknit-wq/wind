@@ -151,4 +151,40 @@ public class ContractController {
 
         return contractService.findEndorsementsByContractCodeResponse(contractCode);
     }
+
+    /**
+     * 쉐어목록 조회 (계약등록 사업단 - 상세 내 쉐어탭)
+     */
+    @GetMapping("/ga/{contractCode}/shares")
+    public ResponseCommissionShareHolderPage getSharesByContractCode(
+            @PathVariable Integer contractCode) {
+
+        return contractService.searchSharesByContractCodeResponse(contractCode);
+    }
+
+    // ===== 임시 디버그 엔드포인트 (분석 후 삭제) =====
+    @GetMapping("/debug/closing-employee")
+    public java.util.Map<String, Object> debugClosingEmployee(
+            @RequestParam String performanceMonth,
+            @RequestParam String employeeCodes) {
+        String[] codes = employeeCodes.split(",");
+        java.util.List<String> codeList = java.util.Arrays.asList(codes);
+        var employees = contractService.debugGetClosingEmployees(performanceMonth, codeList);
+        java.util.Map<String, Object> result = new java.util.LinkedHashMap<>();
+        result.put("total", employees.size());
+        result.put("notFound", codeList.size() - employees.size());
+        result.put("employees", employees);
+        return result;
+    }
+
+    /**
+     * 납입이력 조회 (계약등록 사업단 - 상세 내 납입탭)
+     */
+    @GetMapping("/ga/payment-history")
+    public ResponsePaymentHistoryPage getPaymentHistory(
+            @RequestParam(required = false) String insuranceCompanyCode,
+            @RequestParam(required = false) String policyNumber) {
+
+        return contractService.searchPaymentHistoryResponse(insuranceCompanyCode, policyNumber);
+    }
 }

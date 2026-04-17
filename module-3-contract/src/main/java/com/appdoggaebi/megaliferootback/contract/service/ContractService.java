@@ -1,20 +1,12 @@
 package com.appdoggaebi.megaliferootback.contract.service;
 
-import com.appdoggaebi.megaliferootback.contract.domain.dto.DtoContractMaster;
-import com.appdoggaebi.megaliferootback.contract.domain.dto.DtoContractMasterEndorsement;
-import com.appdoggaebi.megaliferootback.contract.domain.dto.DtoContractMasterGa;
-import com.appdoggaebi.megaliferootback.contract.domain.dto.DtoContractStatusHistory;
-import com.appdoggaebi.megaliferootback.contract.domain.entity.ContractMaster;
-import com.appdoggaebi.megaliferootback.contract.domain.entity.ContractMasterEndorsement;
-import com.appdoggaebi.megaliferootback.contract.domain.entity.ContractMasterGa;
-import com.appdoggaebi.megaliferootback.contract.domain.entity.ContractStatusHistory;
+import com.appdoggaebi.megaliferootback.contract.domain.dto.*;
+import com.appdoggaebi.megaliferootback.contract.domain.entity.*;
 import com.appdoggaebi.megaliferootback.contract.domain.response.*;
-import com.appdoggaebi.megaliferootback.contract.repository.ContractMasterEndorsementRepository;
-import com.appdoggaebi.megaliferootback.contract.repository.ContractMasterGaRepository;
-import com.appdoggaebi.megaliferootback.contract.repository.ContractMasterRepository;
-import com.appdoggaebi.megaliferootback.contract.repository.ContractStatusHistoryRepository;
-import com.appdoggaebi.megaliferootback.contract.repository.spec.ContractMasterGaSpecification;
-import com.appdoggaebi.megaliferootback.contract.repository.spec.ContractMasterSpecification;
+import com.appdoggaebi.megaliferootback.contract.repository.*;
+import com.appdoggaebi.megaliferootback.contract.repository.spec.*;
+import com.appdoggaebi.megaliferootback.commission.domain.entity.CommissionShareHolder;
+import com.appdoggaebi.megaliferootback.common.domain.entity.InsuranceProductBGSNameHOSMR;
 import com.appdoggaebi.megaliferootback.hr.repository.EmployeeRepository;
 import com.appdoggaebi.megaliferootback.common.service.OrgFilterService;
 import com.appdoggaebi.megaliferootback.common.repository.CommonCodeRepository;
@@ -46,6 +38,12 @@ public class ContractService {
     private final ContractMasterGaRepository contractMasterGaRepository;
     private final ContractStatusHistoryRepository contractStatusHistoryRepository;
     private final ContractMasterEndorsementRepository contractMasterEndorsementRepository;
+    private final CollectionInfoRepository collectionInfoRepository;
+    private final CommissionShareHolderQueryRepository commissionShareHolderQueryRepository;
+    private final ContractMasterCollectionTransferHistoryRepository collectionTransferHistoryRepository;
+    private final ContractMaintenanceRate03Repository maintenanceRate03Repository;
+    private final ContractMaintenanceRateTypeByContractGGRepository maintenanceRateTypeRepository;
+    private final InsuranceProductComparisonRepository insuranceProductComparisonRepository;
     private final EmployeeRepository employeeRepository;
     /** 조직 필터 공통 서비스 — 사용법은 OrgFilterService 인터페이스 Javadoc 참고 */
     private final OrgFilterService orgFilterService;
@@ -128,8 +126,10 @@ public class ContractService {
 
     /**
      * 계약마스터_GA 목록 조회 (다중 필터)
+     * 마감 스냅샷 우선, 없으면 현재 사원 기준 폴백.
+     * 모집사원코드 OR 수금사원코드로 매칭 (MSSQL IN절 2100 파라미터 제한 → 2000개씩 청크 분할)
      */
-    public Page<ContractMasterGa> searchContractsGa(
+    public List<ContractMasterGa> searchContractsGaAll(
             String partnerCompany,
             String policyNumber,
             String contractDateFrom,
@@ -142,12 +142,15 @@ public class ContractService {
             String contractType,
             String insuranceTypeCode,
             String productCategory,
-            String storeCode,
-            Pageable pageable) {
+            String storeCode) {
 
-        Set<String> orgEmployeeCodes = orgFilterService.resolveEmployeeCodesByStoreCode(storeCode);
+        // 마감 스냅샷 우선 (날짜 범위의 모든 월도 합집합), 없으면 현재 사원 기준 폴백
+        Set<String> orgEmployeeCodes = resolveEmployeeCodesByClosingSnapshotRange(storeCode, contractDateFrom, contractDateTo);
+        if (orgEmployeeCodes == null) {
+            orgEmployeeCodes = orgFilterService.resolveEmployeeCodesByStoreCode(storeCode);
+        }
 
-        Specification<ContractMasterGa> spec = Specification
+        Specification<ContractMasterGa> baseSpec = Specification
                 .where(ContractMasterGaSpecification.partnerCompanyEquals(partnerCompany))
                 .and(ContractMasterGaSpecification.policyNumberEquals(policyNumber))
                 .and(ContractMasterGaSpecification.contractDateBetween(contractDateFrom, contractDateTo))
@@ -158,10 +161,40 @@ public class ContractService {
                 .and(ContractMasterGaSpecification.collectionEmployeeCodeEquals(collectionEmployeeCode))
                 .and(ContractMasterGaSpecification.contractTypeEquals(contractType))
                 .and(ContractMasterGaSpecification.insuranceTypeCodeEquals(insuranceTypeCode))
-                .and(ContractMasterGaSpecification.productCategoryEquals(productCategory))
-                .and(ContractMasterGaSpecification.recruitEmployeeCodeIn(orgEmployeeCodes));
+                .and(ContractMasterGaSpecification.productCategoryEquals(productCategory));
 
-        return contractMasterGaRepository.findAll(spec, pageable);
+        if (orgEmployeeCodes == null) {
+            return contractMasterGaRepository.findAll(baseSpec);
+        }
+
+        if (orgEmployeeCodes.isEmpty()) {
+            return Collections.emptyList();
+        }
+
+        // MSSQL IN절 2100 파라미터 제한 → 2000개씩 청크 분할 쿼리 후 합침
+        LinkedHashMap<Integer, ContractMasterGa> merged = new LinkedHashMap<>();
+        List<String> codeList = new ArrayList<>(orgEmployeeCodes);
+        int chunkSize = 2000;
+
+        for (int i = 0; i < codeList.size(); i += chunkSize) {
+            Set<String> chunk = new HashSet<>(codeList.subList(i, Math.min(i + chunkSize, codeList.size())));
+
+            // 모집사원코드 기준
+            List<ContractMasterGa> byRecruit = contractMasterGaRepository.findAll(
+                    baseSpec.and(ContractMasterGaSpecification.recruitEmployeeCodeIn(chunk)));
+            for (ContractMasterGa c : byRecruit) {
+                merged.put(c.getContractCode(), c);
+            }
+
+            // 수금사원코드 기준
+            List<ContractMasterGa> byCollection = contractMasterGaRepository.findAll(
+                    baseSpec.and(ContractMasterGaSpecification.collectionEmployeeCodeIn(chunk)));
+            for (ContractMasterGa c : byCollection) {
+                merged.putIfAbsent(c.getContractCode(), c);
+            }
+        }
+
+        return new ArrayList<>(merged.values());
     }
 
     /**
@@ -242,6 +275,7 @@ public class ContractService {
 
         ResponseContractMasterPage response = new ResponseContractMasterPage();
         try {
+            // 1. ContractMaster 조회
             List<ContractMaster> allResults = searchContractsAll(
                     insuranceCompanyCode, policyNumber,
                     contractDateFrom, contractDateTo,
@@ -250,9 +284,25 @@ public class ContractService {
                     contractType, insuranceTypeCode, productGroup,
                     storeCode);
 
-            List<DtoContractMaster> dtoList = allResults.stream()
-                    .map(DtoContractMaster::new)
-                    .collect(Collectors.toList());
+            // 2. ContractMasterGa UNION 조회 (MegaNet SQL과 동일)
+            List<ContractMasterGa> gaResults = searchContractsGaAll(
+                    insuranceCompanyCode, policyNumber,
+                    contractDateFrom, contractDateTo,
+                    contractStatus, contractorName, insuredName,
+                    recruitEmployeeCode, collectionEmployeeCode,
+                    contractType, insuranceTypeCode, productGroup,
+                    storeCode);
+
+            // 3. DTO 변환 + UNION 합침 (ContractMaster 우선, composite key로 중복 제거)
+            LinkedHashMap<String, DtoContractMaster> merged = new LinkedHashMap<>();
+            for (ContractMaster cm : allResults) {
+                merged.put(cm.getInsuranceCompanyCode() + "|" + cm.getPolicyNumber(), new DtoContractMaster(cm));
+            }
+            for (ContractMasterGa ga : gaResults) {
+                String key = ga.getPartnerCompany() + "|" + ga.getPolicyNumber();
+                merged.putIfAbsent(key, new DtoContractMaster(ga));
+            }
+            List<DtoContractMaster> dtoList = new ArrayList<>(merged.values());
 
             enrichDtoList(dtoList, contractDateFrom);
 
@@ -292,26 +342,25 @@ public class ContractService {
 
         ResponseContractMasterGaPage response = new ResponseContractMasterGaPage();
         try {
-            Page<ContractMasterGa> page = searchContractsGa(
+            List<ContractMasterGa> allResults = searchContractsGaAll(
                     partnerCompany, policyNumber,
                     contractDateFrom, contractDateTo,
                     contractStatus, contractor, insured,
                     recruitEmployeeCode, collectionEmployeeCode,
                     contractType, insuranceTypeCode, productCategory,
-                    storeCode,
-                    pageable);
+                    storeCode);
 
-            List<DtoContractMasterGa> dtoList = page.getContent().stream()
+            List<DtoContractMasterGa> dtoList = allResults.stream()
                     .map(DtoContractMasterGa::new)
                     .collect(Collectors.toList());
 
             response.setResult(true);
             response.setMessage("조회 성공");
             response.setContent(dtoList);
-            response.setTotalElements(page.getTotalElements());
-            response.setTotalPages(page.getTotalPages());
-            response.setSize(page.getSize());
-            response.setCurrentPage(page.getNumber());
+            response.setTotalElements(dtoList.size());
+            response.setTotalPages(1);
+            response.setSize(dtoList.size());
+            response.setCurrentPage(0);
         } catch (Exception e) {
             log.error("계약마스터_GA 목록 조회 실패", e);
             response.setResult(false);
@@ -547,7 +596,7 @@ public class ContractService {
             if (!employees.isEmpty()) {
                 anySnapshotFound = true;
                 employees.stream()
-                        .filter(e -> !"Y".equals(e.getResignedYn()))
+                        .filter(e -> !"Y".equals(e.getResignedYn()) && !"T".equals(e.getResignedYn()))
                         .map(SyClosingEmployeeMaster::getEmployeeCode)
                         .forEach(allEmployeeCodes::add);
                 log.debug("마감 스냅샷 월도={}: 사원 추가, 누적 {} 명", performanceMonth, allEmployeeCodes.size());
@@ -637,5 +686,847 @@ public class ContractService {
                 dto.setTeamName(ce.getTeamName());
             }
         }
+    }
+
+    // ===== 임시 디버그 메서드 (분석 ��� 삭제) =====
+    public List<Map<String, Object>> debugGetClosingEmployees(String performanceMonth, List<String> employeeCodes) {
+        List<Map<String, Object>> result = new ArrayList<>();
+        List<SyClosingEmployeeMaster> employees =
+                syClosingEmployeeMasterRepository.findByPerformanceMonthAndEmployeeCodeIn(performanceMonth, employeeCodes);
+
+        Set<String> foundCodes = new HashSet<>();
+        for (SyClosingEmployeeMaster e : employees) {
+            foundCodes.add(e.getEmployeeCode());
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("employeeCode", e.getEmployeeCode());
+            m.put("directStoreCode", e.getDirectStoreCode());
+            m.put("resignedYn", e.getResignedYn());
+            m.put("businessUnitName", e.getBusinessUnitName());
+            m.put("headquartersName", e.getHeadquartersName());
+            m.put("subBranchName", e.getSubBranchName());
+            result.add(m);
+        }
+
+        // 스냅샷에 없는 사원 표시
+        for (String code : employeeCodes) {
+            if (!foundCodes.contains(code)) {
+                Map<String, Object> m = new LinkedHashMap<>();
+                m.put("employeeCode", code);
+                m.put("status", "NOT_IN_SNAPSHOT");
+                result.add(m);
+            }
+        }
+        return result;
+    }
+
+    // ========== 보험사명 조회 ���통 ==========
+
+    private Map<String, String> loadInsuranceNameMap() {
+        Map<String, String> map = new HashMap<>();
+        // 증번관리 테이블에서 보험사코드→보험사명 매핑 (ISR114→라이나생명 등)
+        try {
+            List<Object[]> insuranceNames = contractMasterRepository.findDistinctInsuranceCompanyNames();
+            for (Object[] row : insuranceNames) {
+                if (row[0] != null && row[1] != null) {
+                    map.put(row[0].toString().trim(), row[1].toString().trim());
+                }
+            }
+        } catch (Exception e) {
+            log.debug("증번관리 보험사명 조회 실패: {}", e.getMessage());
+        }
+        // 증번관리2 테이블 폴백
+        if (map.isEmpty()) {
+            try {
+                List<Object[]> names2 = contractMasterRepository.findDistinctInsuranceCompanyNames2();
+                for (Object[] row : names2) {
+                    if (row[0] != null && row[1] != null) {
+                        map.put(row[0].toString().trim(), row[1].toString().trim());
+                    }
+                }
+            } catch (Exception e) {
+                log.debug("증번관리2 보험사명 조회 실패: {}", e.getMessage());
+            }
+        }
+        return map;
+    }
+
+    private Map<String, String> loadContractStatusNameMap() {
+        Map<String, String> map = new HashMap<>();
+        map.put("C01", "정상");
+        map.put("C02", "납입중지");
+        map.put("C03", "유예");
+        map.put("C04", "면제");
+        map.put("C05", "부활");
+        map.put("C06", "만기");
+        map.put("C07", "소멸");
+        map.put("C08", "해약");
+        map.put("C09", "실효");
+        map.put("C10", "취소");
+        map.put("C11", "철회");
+        return map;
+    }
+
+    private String resolveInsuranceCompanyName(Map<String, String> map, String code) {
+        if (code == null) return "";
+        String name = map.get(code);
+        if (name == null) {
+            for (Map.Entry<String, String> entry : map.entrySet()) {
+                if (code.contains(entry.getKey()) || entry.getKey().contains(code)) {
+                    return entry.getValue();
+                }
+            }
+            return code;
+        }
+        return name;
+    }
+
+    // ========== 1. 쉐어목록 조회 (계약등록 사업단 - 상세 내 쉐어탭) ==========
+
+    public ResponseCommissionShareHolderPage searchSharesByContractCodeResponse(Integer contractCode) {
+        ResponseCommissionShareHolderPage response = new ResponseCommissionShareHolderPage();
+        try {
+            List<CommissionShareHolder> shares = commissionShareHolderQueryRepository.findByContractCode(contractCode);
+            List<DtoCommissionShareHolder> dtoList = shares.stream()
+                    .map(DtoCommissionShareHolder::new)
+                    .collect(Collectors.toList());
+
+            // enrichment: 사원명, 보험사명
+            Map<String, String> insuranceNameMap = loadInsuranceNameMap();
+            Set<String> empCodes = new HashSet<>();
+            for (DtoCommissionShareHolder dto : dtoList) {
+                if (dto.getEmployeeCode() != null) empCodes.add(dto.getEmployeeCode());
+            }
+            Map<String, String> empNameMap = new HashMap<>();
+            if (!empCodes.isEmpty()) {
+                employeeRepository.findByEmployeeCodeIn(empCodes).forEach(e ->
+                        empNameMap.put(e.getEmployeeCode(), e.getEmployeeName()));
+            }
+            for (DtoCommissionShareHolder dto : dtoList) {
+                dto.setEmployeeName(empNameMap.getOrDefault(dto.getEmployeeCode(), ""));
+                dto.setInsuranceCompanyName(resolveInsuranceCompanyName(insuranceNameMap, dto.getInsuranceCompanyCode()));
+            }
+
+            response.setResult(true);
+            response.setMessage("조회 성공");
+            response.setContent(dtoList);
+            response.setTotalElements(dtoList.size());
+            response.setTotalPages(1);
+            response.setSize(dtoList.size());
+            response.setCurrentPage(0);
+        } catch (Exception e) {
+            log.error("쉐어목록 조회 실패", e);
+            response.setResult(false);
+            response.setMessage("조회 실패: " + e.getMessage());
+        }
+        return response;
+    }
+
+    // ========== 2. 납입이력 조회 (계약등록 사업단 - 상세 내 납입탭) ==========
+
+    public ResponsePaymentHistoryPage searchPaymentHistoryResponse(String insuranceCompanyCode, String policyNumber) {
+        ResponsePaymentHistoryPage response = new ResponsePaymentHistoryPage();
+        try {
+            Specification<CollectionInfo> spec = Specification.where(null);
+            if (StringUtils.hasText(insuranceCompanyCode)) {
+                spec = spec.and((root, query, cb) -> cb.equal(root.get("insuranceCompany"), insuranceCompanyCode));
+            }
+            if (StringUtils.hasText(policyNumber)) {
+                spec = spec.and((root, query, cb) -> cb.equal(root.get("policyNumber"), policyNumber));
+            }
+            List<CollectionInfo> list = collectionInfoRepository.findAll(spec);
+
+            List<DtoPaymentHistory> dtoList = list.stream()
+                    .map(DtoPaymentHistory::new)
+                    .collect(Collectors.toList());
+
+            response.setResult(true);
+            response.setMessage("조회 성공");
+            response.setContent(dtoList);
+            response.setTotalElements(dtoList.size());
+            response.setTotalPages(1);
+            response.setSize(dtoList.size());
+            response.setCurrentPage(0);
+        } catch (Exception e) {
+            log.error("납입이력 조회 실패", e);
+            response.setResult(false);
+            response.setMessage("조회 실패: " + e.getMessage());
+        }
+        return response;
+    }
+
+    // ========== 3. 쉐어현황 (사업단 메뉴) ==========
+
+    public ResponseCommissionShareHolderPage searchShareStatusResponse(String storeCode, String employeeCode) {
+        ResponseCommissionShareHolderPage response = new ResponseCommissionShareHolderPage();
+        try {
+            List<CommissionShareHolder> shares;
+            if (StringUtils.hasText(employeeCode)) {
+                shares = commissionShareHolderQueryRepository.findByEmployeeCode(employeeCode);
+            } else if (StringUtils.hasText(storeCode)) {
+                // storeCode + directStore 양쪽으로 사원코드 해석
+                // (storeCode가 빈 문자열이고 directStore만 설정된 사원 포함)
+                Set<String> descendantCodes = orgFilterService.findDescendantStoreCodes(storeCode);
+                Set<String> orgEmployeeCodes = new HashSet<>();
+                List<String> storeCodes = new ArrayList<>(descendantCodes);
+                int chunkSize = 2000;
+                for (int i = 0; i < storeCodes.size(); i += chunkSize) {
+                    List<String> chunk = storeCodes.subList(i, Math.min(i + chunkSize, storeCodes.size()));
+                    Set<String> chunkSet = new HashSet<>(chunk);
+                    employeeRepository.findByStoreCodeIn(chunkSet).forEach(e ->
+                            orgEmployeeCodes.add(e.getEmployeeCode()));
+                    employeeRepository.findByDirectStoreIn(chunkSet).forEach(e ->
+                            orgEmployeeCodes.add(e.getEmployeeCode()));
+                }
+
+                if (!orgEmployeeCodes.isEmpty()) {
+                    shares = new ArrayList<>();
+                    List<String> codeList = new ArrayList<>(orgEmployeeCodes);
+                    for (int i = 0; i < codeList.size(); i += chunkSize) {
+                        List<String> chunk = codeList.subList(i, Math.min(i + chunkSize, codeList.size()));
+                        shares.addAll(commissionShareHolderQueryRepository.findByEmployeeCodeIn(new HashSet<>(chunk)));
+                    }
+                } else {
+                    shares = Collections.emptyList();
+                }
+            } else {
+                shares = Collections.emptyList();
+            }
+
+            List<DtoCommissionShareHolder> dtoList = shares.stream()
+                    .map(DtoCommissionShareHolder::new)
+                    .collect(Collectors.toList());
+
+            // enrichment
+            Map<String, String> insuranceNameMap = loadInsuranceNameMap();
+            Set<String> empCodes = new HashSet<>();
+            for (DtoCommissionShareHolder dto : dtoList) {
+                if (dto.getEmployeeCode() != null) empCodes.add(dto.getEmployeeCode());
+                if (dto.getRegistrar() != null) empCodes.add(dto.getRegistrar());
+            }
+            Map<String, String> empNameMap = new HashMap<>();
+            if (!empCodes.isEmpty()) {
+                List<String> codeList = new ArrayList<>(empCodes);
+                int chunkSize = 2000;
+                for (int i = 0; i < codeList.size(); i += chunkSize) {
+                    List<String> chunk = codeList.subList(i, Math.min(i + chunkSize, codeList.size()));
+                    employeeRepository.findByEmployeeCodeIn(new HashSet<>(chunk)).forEach(e ->
+                            empNameMap.put(e.getEmployeeCode(), e.getEmployeeName()));
+                }
+            }
+            for (DtoCommissionShareHolder dto : dtoList) {
+                dto.setEmployeeName(empNameMap.getOrDefault(dto.getEmployeeCode(), ""));
+                dto.setInsuranceCompanyName(resolveInsuranceCompanyName(insuranceNameMap, dto.getInsuranceCompanyCode()));
+            }
+
+            response.setResult(true);
+            response.setMessage("조회 성공");
+            response.setContent(dtoList);
+            response.setTotalElements(dtoList.size());
+            response.setTotalPages(1);
+            response.setSize(dtoList.size());
+            response.setCurrentPage(0);
+        } catch (Exception e) {
+            log.error("쉐어현황 조회 실패", e);
+            response.setResult(false);
+            response.setMessage("조회 실패: " + e.getMessage());
+        }
+        return response;
+    }
+
+    // ========== 4. 미유지(연체/실효) ==========
+
+    public ResponseOverdueLapsedPage searchOverdueLapsedResponse(
+            String storeCode, String insuranceCompanyCode, String collectionStatus,
+            String employeeCode, String policyNumber,
+            String contractMonthFrom, String contractMonthTo,
+            String lastPaymentMonthFrom, String lastPaymentMonthTo,
+            String contractorName, String insuredName,
+            String productCategory, String installmentFrom, String installmentTo) {
+
+        ResponseOverdueLapsedPage response = new ResponseOverdueLapsedPage();
+        try {
+            // ─── Fiddler 파라미터 매핑 ───
+            // contractMonthFrom/To (계약년월시작/종료) = 스냅샷 기준 월도 (예: 202601~202604)
+            // lastPaymentMonthFrom/To (최종납입월도시작/종료) = 실제로는 계약일자 YYYYMM 필터 (예: 202201~202201)
+            // collectionStatus (수납상태) = 연체/실효 → 계산값 (DB에 저장 안됨)
+
+            // 조직 필터: 마감 스냅샷 기준 (계약년월시작/종료 사용) → 폴백
+            Set<String> orgEmployeeCodes = resolveEmployeeCodesByClosingSnapshotRange(storeCode, contractMonthFrom, contractMonthTo);
+            if (orgEmployeeCodes == null) {
+                orgEmployeeCodes = orgFilterService.resolveEmployeeCodesByStoreCode(storeCode);
+            }
+
+            // 수납상태 필터용 기준월도: 계약년월종료 또는 계약년월시작
+            String referenceMonth = null;
+            if (StringUtils.hasText(contractMonthTo)) {
+                referenceMonth = contractMonthTo.replace("-", "");
+                if (referenceMonth.length() > 6) referenceMonth = referenceMonth.substring(0, 6);
+            } else if (StringUtils.hasText(contractMonthFrom)) {
+                referenceMonth = contractMonthFrom.replace("-", "");
+                if (referenceMonth.length() > 6) referenceMonth = referenceMonth.substring(0, 6);
+            }
+
+            // Specification 구성
+            // lastPaymentMonthFrom/To → 계약일자 YYYYMM 범위 필터 (이름과 달리 계약일자 월 필터)
+            // contractMonthFrom/To → 스냅샷 용도이므로 contractDate 필터에 사용하지 않음
+            // collectionStatus → DB Status 필드가 비어있으므로 spec에서 제외 (후처리)
+            Specification<ContractMaster> baseSpec = Specification
+                    .where(ContractMasterSpecification.insuranceCompanyCodeEquals(insuranceCompanyCode))
+                    .and(ContractMasterSpecification.policyNumberEquals(policyNumber))
+                    .and(ContractMasterSpecification.contractDateMonthBetween(lastPaymentMonthFrom, lastPaymentMonthTo))
+                    .and(ContractMasterSpecification.contractorNameContains(contractorName))
+                    .and(ContractMasterSpecification.insuredNameContains(insuredName))
+                    .and(ContractMasterSpecification.recruitEmployeeCodeEquals(employeeCode))
+                    .and(ContractMasterSpecification.lastPaymentInstallmentBetween(installmentFrom, installmentTo))
+                    .and(ContractMasterSpecification.productGroupContains(productCategory));
+
+            List<ContractMaster> results;
+            if (orgEmployeeCodes == null) {
+                results = contractMasterRepository.findAll(baseSpec);
+            } else if (orgEmployeeCodes.isEmpty()) {
+                results = Collections.emptyList();
+            } else {
+                LinkedHashMap<String, ContractMaster> merged = new LinkedHashMap<>();
+                List<String> codeList = new ArrayList<>(orgEmployeeCodes);
+                int chunkSize = 2000;
+                for (int i = 0; i < codeList.size(); i += chunkSize) {
+                    Set<String> chunk = new HashSet<>(codeList.subList(i, Math.min(i + chunkSize, codeList.size())));
+                    contractMasterRepository.findAll(baseSpec.and(ContractMasterSpecification.recruitEmployeeCodeIn(chunk)))
+                            .forEach(c -> merged.put(c.getInsuranceCompanyCode() + "|" + c.getPolicyNumber(), c));
+                    contractMasterRepository.findAll(baseSpec.and(ContractMasterSpecification.collectionEmployeeCodeIn(chunk)))
+                            .forEach(c -> merged.putIfAbsent(c.getInsuranceCompanyCode() + "|" + c.getPolicyNumber(), c));
+                }
+                results = new ArrayList<>(merged.values());
+            }
+
+            // 수납상태 계산 + 필터
+            final String refMonth = referenceMonth;
+            List<DtoOverdueLapsed> dtoList = results.stream()
+                    .map(c -> {
+                        DtoOverdueLapsed dto = new DtoOverdueLapsed(c);
+                        dto.setCollectionStatus(computeCollectionStatus(c, refMonth));
+                        return dto;
+                    })
+                    .filter(dto -> !StringUtils.hasText(collectionStatus) || collectionStatus.equals(dto.getCollectionStatus()))
+                    .collect(Collectors.toList());
+
+            // enrichment
+            Map<String, String> insuranceNameMap = loadInsuranceNameMap();
+            Set<String> empCodes = new HashSet<>();
+            for (DtoOverdueLapsed dto : dtoList) {
+                if (dto.getCollectionEmployeeCode() != null) empCodes.add(dto.getCollectionEmployeeCode());
+            }
+            Map<String, String> empNameMap = new HashMap<>();
+            if (!empCodes.isEmpty()) {
+                List<String> empCodeList = new ArrayList<>(empCodes);
+                for (int i = 0; i < empCodeList.size(); i += 2000) {
+                    List<String> chunk = empCodeList.subList(i, Math.min(i + 2000, empCodeList.size()));
+                    employeeRepository.findByEmployeeCodeIn(new HashSet<>(chunk)).forEach(e ->
+                            empNameMap.put(e.getEmployeeCode(), e.getEmployeeName()));
+                }
+            }
+
+            // 계약상태명 매핑 (MegaNet 표준 코드)
+            Map<String, String> statusNameMap = loadContractStatusNameMap();
+
+            // 마감 스냅샷 조직계층 — 수금사원코드 기준
+            String snapshotMonth = null;
+            if (StringUtils.hasText(contractMonthFrom)) {
+                String norm = contractMonthFrom.replace("-", "");
+                if (norm.length() >= 6) snapshotMonth = norm.substring(0, 6);
+            }
+            Map<String, SyClosingEmployeeMaster> closingEmpMap = new HashMap<>();
+            if (snapshotMonth != null && !empCodes.isEmpty()) {
+                List<String> codeList2 = new ArrayList<>(empCodes);
+                for (int i = 0; i < codeList2.size(); i += 2000) {
+                    List<String> chunk = codeList2.subList(i, Math.min(i + 2000, codeList2.size()));
+                    syClosingEmployeeMasterRepository.findByPerformanceMonthAndEmployeeCodeIn(snapshotMonth, chunk)
+                            .forEach(ce -> closingEmpMap.put(ce.getEmployeeCode(), ce));
+                }
+            }
+
+            for (DtoOverdueLapsed dto : dtoList) {
+                dto.setCollectionEmployeeName(empNameMap.getOrDefault(dto.getCollectionEmployeeCode(), ""));
+                dto.setInsuranceCompanyName(resolveInsuranceCompanyName(insuranceNameMap, dto.getInsuranceCompanyCode()));
+                dto.setContractStatusName(statusNameMap.getOrDefault(dto.getContractStatus(), dto.getContractStatus()));
+
+                // 수금사원코드 기준으로 조직계층 enrichment
+                SyClosingEmployeeMaster ce = closingEmpMap.get(dto.getCollectionEmployeeCode());
+                if (ce != null) {
+                    dto.setCollectionDirectStoreCode(ce.getDirectStoreCode());
+                    dto.setBusinessUnitName(ce.getBusinessUnitName());
+                    dto.setHeadquartersName(ce.getHeadquartersName());
+                    dto.setSubBranchName(ce.getSubBranchName());
+                    dto.setCenterName(ce.getName());
+                    dto.setTeamName(ce.getTeamName());
+                }
+            }
+
+            response.setResult(true);
+            response.setMessage("조회 성공");
+            response.setContent(dtoList);
+            response.setTotalElements(dtoList.size());
+            response.setTotalPages(1);
+            response.setSize(dtoList.size());
+            response.setCurrentPage(0);
+        } catch (Exception e) {
+            log.error("미유지(연체/실효) 조회 실패", e);
+            response.setResult(false);
+            response.setMessage("조회 실패: " + e.getMessage());
+        }
+        return response;
+    }
+
+    /**
+     * 수납상태 계산 — MegaNet SQL 프로시저가 내부에서 계산하는 로직 재현
+     * 연체: 계약상태=C01(정상) AND 최종납입월도 < 기준월도
+     * 실효: 계약상태가 실효 관련 코드 (C08 등)
+     */
+    private String computeCollectionStatus(ContractMaster c, String referenceMonth) {
+        String contractStatus = c.getContractStatus();
+        // 실효 관련 계약상태 코드
+        if ("C08".equals(contractStatus) || "C06".equals(contractStatus) || "C07".equals(contractStatus)) {
+            return "실효";
+        }
+        // 정상(C01) 계약 중 납입이 뒤처진 경우 → 연체
+        if ("C01".equals(contractStatus) && StringUtils.hasText(referenceMonth) && StringUtils.hasText(c.getLastPaymentMonth())) {
+            String lpm = c.getLastPaymentMonth().replace("-", "");
+            if (lpm.length() >= 6) {
+                lpm = lpm.substring(0, 6);
+            }
+            if (lpm.compareTo(referenceMonth) < 0) {
+                return "연체";
+            }
+        }
+        return "";
+    }
+
+    // ========== 5. 보험상품비교 확인서출력 ==========
+
+    public ResponseInsuranceComparisonPage searchInsuranceComparisonResponse(
+            String startDate, String endDate, String insuranceCompanyCode,
+            String contractorName, String productName,
+            String storeCode, String employeeCode) {
+
+        ResponseInsuranceComparisonPage response = new ResponseInsuranceComparisonPage();
+        try {
+            Specification<InsuranceProductBGSNameHOSMR> spec = Specification
+                    .where(InsuranceProductBGSNameHOSMRSpecification.requestDateBetween(startDate, endDate))
+                    .and(InsuranceProductBGSNameHOSMRSpecification.insuranceCompanyCodeEquals(insuranceCompanyCode))
+                    .and(InsuranceProductBGSNameHOSMRSpecification.contractorContains(contractorName))
+                    .and(InsuranceProductBGSNameHOSMRSpecification.insuranceProductContains(productName))
+                    .and(InsuranceProductBGSNameHOSMRSpecification.employeeCodeEquals(employeeCode));
+
+            // 조직 필터 (마감 스냅샷 우선 + 폴백)
+            Set<String> orgEmployeeCodes = null;
+            if (StringUtils.hasText(storeCode) && !StringUtils.hasText(employeeCode)) {
+                orgEmployeeCodes = resolveEmployeeCodesByClosingSnapshotRange(storeCode, startDate, endDate);
+                if (orgEmployeeCodes == null) {
+                    orgEmployeeCodes = orgFilterService.resolveEmployeeCodesByStoreCode(storeCode);
+                }
+                if (orgEmployeeCodes != null && orgEmployeeCodes.isEmpty()) {
+                    response.setResult(true);
+                    response.setMessage("조회 성공");
+                    response.setContent(Collections.emptyList());
+                    response.setTotalElements(0);
+                    return response;
+                }
+            }
+
+            List<InsuranceProductBGSNameHOSMR> results;
+            if (orgEmployeeCodes != null && !orgEmployeeCodes.isEmpty()) {
+                // MSSQL IN절 2100 파라미터 제한 → 2000개씩 청크 분할 후 합집합
+                LinkedHashMap<String, InsuranceProductBGSNameHOSMR> merged = new LinkedHashMap<>();
+                List<String> codeList = new ArrayList<>(orgEmployeeCodes);
+                for (int i = 0; i < codeList.size(); i += 2000) {
+                    Set<String> chunk = new HashSet<>(codeList.subList(i, Math.min(i + 2000, codeList.size())));
+                    List<InsuranceProductBGSNameHOSMR> chunkResults = insuranceProductComparisonRepository.findAll(
+                            spec.and(InsuranceProductBGSNameHOSMRSpecification.employeeCodeIn(chunk)));
+                    for (InsuranceProductBGSNameHOSMR r : chunkResults) {
+                        merged.put(r.getApplication() + "|" + r.getApplicationSerialNumber(), r);
+                    }
+                }
+                results = new ArrayList<>(merged.values());
+            } else {
+                results = insuranceProductComparisonRepository.findAll(spec);
+            }
+            List<DtoInsuranceComparison> dtoList = results.stream()
+                    .map(DtoInsuranceComparison::new)
+                    .collect(Collectors.toList());
+
+            // enrichment
+            Map<String, String> insuranceNameMap = loadInsuranceNameMap();
+            Set<String> empCodes = new HashSet<>();
+            for (DtoInsuranceComparison dto : dtoList) {
+                if (dto.getEmployeeCode() != null) empCodes.add(dto.getEmployeeCode());
+                if (dto.getRegisterEmployeeCode() != null) empCodes.add(dto.getRegisterEmployeeCode());
+            }
+            Map<String, String> empNameMap = new HashMap<>();
+            if (!empCodes.isEmpty()) {
+                employeeRepository.findByEmployeeCodeIn(empCodes).forEach(e ->
+                        empNameMap.put(e.getEmployeeCode(), e.getEmployeeName()));
+            }
+
+            // 마감 스냅샷 조직계층
+            Map<String, SyClosingEmployeeMaster> closingEmpMap = new HashMap<>();
+            if (StringUtils.hasText(startDate) && !empCodes.isEmpty()) {
+                String normDate = startDate.replace("-", "");
+                if (normDate.length() >= 6) {
+                    String pm = normDate.substring(0, 6);
+                    List<String> codeList = new ArrayList<>(empCodes);
+                    for (int i = 0; i < codeList.size(); i += 2000) {
+                        List<String> chunk = codeList.subList(i, Math.min(i + 2000, codeList.size()));
+                        syClosingEmployeeMasterRepository.findByPerformanceMonthAndEmployeeCodeIn(pm, chunk)
+                                .forEach(ce -> closingEmpMap.put(ce.getEmployeeCode(), ce));
+                    }
+                }
+            }
+
+            for (DtoInsuranceComparison dto : dtoList) {
+                dto.setEmployeeName(empNameMap.getOrDefault(dto.getEmployeeCode(), ""));
+                dto.setRegisterEmployeeName(empNameMap.getOrDefault(dto.getRegisterEmployeeCode(), ""));
+                dto.setInsuranceCompanyName(resolveInsuranceCompanyName(insuranceNameMap, dto.getInsuranceCompanyCode()));
+
+                SyClosingEmployeeMaster ce = closingEmpMap.get(dto.getEmployeeCode());
+                if (ce != null) {
+                    dto.setBusinessUnitName(ce.getBusinessUnitName());
+                    dto.setHeadquartersName(ce.getHeadquartersName());
+                    dto.setSubBranchName(ce.getSubBranchName());
+                    dto.setCenterName(ce.getName());
+                    dto.setTeamName(ce.getTeamName());
+                }
+            }
+
+            response.setResult(true);
+            response.setMessage("조회 성공");
+            response.setContent(dtoList);
+            response.setTotalElements(dtoList.size());
+            response.setTotalPages(1);
+            response.setSize(dtoList.size());
+            response.setCurrentPage(0);
+        } catch (Exception e) {
+            log.error("보험상품비교 확인서 조회 실패", e);
+            response.setResult(false);
+            response.setMessage("조회 실패: " + e.getMessage());
+        }
+        return response;
+    }
+
+    // ========== 6. 수금이관 조회 ==========
+
+    public ResponseCollectionTransferPage searchCollectionTransferResponse(
+            String storeCode, String transferDateFrom, String transferDateTo,
+            String sentEmployeeCode, String receivedEmployeeCode,
+            String transferType, String transferReason) {
+
+        ResponseCollectionTransferPage response = new ResponseCollectionTransferPage();
+        try {
+            Specification<ContractMasterCollectionTransferHistory> spec = Specification
+                    .where(CollectionTransferHistorySpecification.transferDateBetween(transferDateFrom, transferDateTo))
+                    .and(CollectionTransferHistorySpecification.categoryEquals(transferType))
+                    .and(CollectionTransferHistorySpecification.reasonContains(transferReason))
+                    .and(CollectionTransferHistorySpecification.previousCollectionEmployeeCodeEquals(sentEmployeeCode))
+                    .and(CollectionTransferHistorySpecification.currentCollectionEmployeeCodeEquals(receivedEmployeeCode));
+
+            // 조직 필터 (MSSQL 2100 파라미터 제한 대응)
+            Set<String> orgEmployeeCodes = null;
+            if (StringUtils.hasText(storeCode)) {
+                orgEmployeeCodes = orgFilterService.resolveEmployeeCodesByStoreCode(storeCode);
+                if (orgEmployeeCodes != null && orgEmployeeCodes.isEmpty()) {
+                    response.setResult(true);
+                    response.setMessage("조회 성공");
+                    response.setContent(Collections.emptyList());
+                    response.setTotalElements(0);
+                    return response;
+                }
+            }
+
+            List<ContractMasterCollectionTransferHistory> results;
+            if (orgEmployeeCodes != null && !orgEmployeeCodes.isEmpty()) {
+                // 2000개씩 청크 분할하여 이전/최종 수금사원코드 OR 쿼리
+                LinkedHashMap<String, ContractMasterCollectionTransferHistory> merged = new LinkedHashMap<>();
+                List<String> codeList = new ArrayList<>(orgEmployeeCodes);
+                int chunkSize = 2000;
+                for (int i = 0; i < codeList.size(); i += chunkSize) {
+                    Set<String> chunk = new HashSet<>(codeList.subList(i, Math.min(i + chunkSize, codeList.size())));
+                    collectionTransferHistoryRepository.findAll(
+                            spec.and(CollectionTransferHistorySpecification.previousCollectionEmployeeCodeIn(chunk))
+                    ).forEach(h -> merged.put(h.getInsuranceCompanyCode() + "|" + h.getPolicyNumber() + "|" + h.getSerialNumber(), h));
+                    collectionTransferHistoryRepository.findAll(
+                            spec.and(CollectionTransferHistorySpecification.currentCollectionEmployeeCodeIn(chunk))
+                    ).forEach(h -> merged.putIfAbsent(h.getInsuranceCompanyCode() + "|" + h.getPolicyNumber() + "|" + h.getSerialNumber(), h));
+                }
+                results = new ArrayList<>(merged.values());
+            } else {
+                results = collectionTransferHistoryRepository.findAll(spec);
+            }
+            List<DtoCollectionTransfer> dtoList = results.stream()
+                    .map(DtoCollectionTransfer::new)
+                    .collect(Collectors.toList());
+
+            // enrichment: 계약정보 JOIN
+            Map<String, String> insuranceNameMap = loadInsuranceNameMap();
+            Set<String> empCodes = new HashSet<>();
+            Map<String, ContractMaster> contractMap = new HashMap<>();
+
+            for (DtoCollectionTransfer dto : dtoList) {
+                if (dto.getPreviousCollectionEmployeeCode() != null) empCodes.add(dto.getPreviousCollectionEmployeeCode());
+                if (dto.getCurrentCollectionEmployeeCode() != null) empCodes.add(dto.getCurrentCollectionEmployeeCode());
+                String key = dto.getInsuranceCompanyCode() + "|" + dto.getPolicyNumber();
+                if (!contractMap.containsKey(key)) {
+                    contractMasterRepository.findById(new ContractMaster.Id(dto.getInsuranceCompanyCode(), dto.getPolicyNumber()))
+                            .ifPresent(cm -> contractMap.put(key, cm));
+                }
+            }
+
+            // 계약의 사원코드도 수집
+            for (ContractMaster cm : contractMap.values()) {
+                if (cm.getRecruitEmployeeCode() != null) empCodes.add(cm.getRecruitEmployeeCode());
+            }
+
+            Map<String, String> empNameMap = new HashMap<>();
+            if (!empCodes.isEmpty()) {
+                employeeRepository.findByEmployeeCodeIn(empCodes).forEach(e ->
+                        empNameMap.put(e.getEmployeeCode(), e.getEmployeeName()));
+            }
+
+            for (DtoCollectionTransfer dto : dtoList) {
+                dto.setPreviousCollectionEmployeeName(empNameMap.getOrDefault(dto.getPreviousCollectionEmployeeCode(), ""));
+                dto.setCurrentCollectionEmployeeName(empNameMap.getOrDefault(dto.getCurrentCollectionEmployeeCode(), ""));
+                dto.setInsuranceCompanyName(resolveInsuranceCompanyName(insuranceNameMap, dto.getInsuranceCompanyCode()));
+
+                ContractMaster cm = contractMap.get(dto.getInsuranceCompanyCode() + "|" + dto.getPolicyNumber());
+                if (cm != null) {
+                    dto.setProductName(cm.getProductName());
+                    dto.setOriginalPremium(cm.getOriginalPremium());
+                    dto.setMonthlyConvertedPremium(cm.getMonthlyConvertedPremium());
+                    dto.setPaymentCycle(cm.getPaymentCycle());
+                    dto.setContractDate(cm.getContractDate());
+                    dto.setMaturityDate(cm.getMaturityDate());
+                    dto.setContractStatus(cm.getContractStatus());
+                    dto.setStatus(cm.getStatus());
+                    dto.setContractorName(cm.getContractorName());
+                    dto.setInsuredName(cm.getInsuredName());
+                    dto.setLastPaymentDate(cm.getLastPaymentDate());
+                    dto.setLastPaymentMonth(cm.getLastPaymentMonth());
+                    dto.setRecruitEmployeeCode(cm.getRecruitEmployeeCode());
+                    dto.setRecruitEmployeeName(empNameMap.getOrDefault(cm.getRecruitEmployeeCode(), ""));
+                }
+            }
+
+            response.setResult(true);
+            response.setMessage("조회 성공");
+            response.setContent(dtoList);
+            response.setTotalElements(dtoList.size());
+            response.setTotalPages(1);
+            response.setSize(dtoList.size());
+            response.setCurrentPage(0);
+        } catch (Exception e) {
+            log.error("수금이관 조회 실패", e);
+            response.setResult(false);
+            response.setMessage("조회 실패: " + e.getMessage());
+        }
+        return response;
+    }
+
+    // ========== 7. 유지율(확정) FP별 ==========
+
+    public ResponseRetentionRatePage searchRetentionRateResponse(
+            String storeCode, String employeeCode, String employeeName,
+            String calculationMonth, String insuranceCompanyCode,
+            String employmentStatus) {
+
+        ResponseRetentionRatePage response = new ResponseRetentionRatePage();
+        try {
+            if (!StringUtils.hasText(calculationMonth)) {
+                response.setResult(false);
+                response.setMessage("산출년월은 필수입니다.");
+                return response;
+            }
+
+            // 조직 필터: 마감 스냅샷 우선 (calculationMonth = performanceMonth), 폴백은 현재 사원 기준
+            Set<String> orgEmployeeCodes = null;
+            if (StringUtils.hasText(storeCode)) {
+                // 마감 스냅샷에서 해당 월도의 점포 계층 + 사원코드 조회
+                List<SyClosingStoreMaster> closingStores = syClosingStoreMasterRepository.findByPerformanceMonth(calculationMonth);
+                if (!closingStores.isEmpty()) {
+                    // 점포 맵 구성 (useYn="F" 제외)
+                    Map<String, String> storeToParent = new HashMap<>();
+                    for (SyClosingStoreMaster s : closingStores) {
+                        if (!"F".equals(s.getUseYn())) {
+                            storeToParent.put(s.getStoreCode(), s.getDirectStoreCode());
+                        }
+                    }
+                    // BFS로 하위 점포 코드 조회
+                    Set<String> descendants = new HashSet<>();
+                    Deque<String> queue = new ArrayDeque<>();
+                    queue.add(storeCode);
+                    while (!queue.isEmpty()) {
+                        String c = queue.poll();
+                        if (!descendants.add(c)) continue;
+                        for (Map.Entry<String, String> entry : storeToParent.entrySet()) {
+                            if (c.equals(entry.getValue()) && !descendants.contains(entry.getKey())) {
+                                queue.add(entry.getKey());
+                            }
+                        }
+                    }
+                    // 마감 사원마스터에서 해당 점포 소속 사원코드 조회
+                    orgEmployeeCodes = new HashSet<>();
+                    List<SyClosingEmployeeMaster> closingEmployees =
+                            syClosingEmployeeMasterRepository.findByPerformanceMonthAndDirectStoreCodeIn(calculationMonth, descendants);
+                    closingEmployees.stream()
+                            .filter(e -> !"Y".equals(e.getResignedYn()) && !"T".equals(e.getResignedYn()))
+                            .map(SyClosingEmployeeMaster::getEmployeeCode)
+                            .forEach(orgEmployeeCodes::add);
+                    log.debug("유지율 마감 스냅샷 월도={}: 사원 {} 명", calculationMonth, orgEmployeeCodes.size());
+                } else {
+                    // 폴백: 현재 사원 기준 (storeCode + directStore 양쪽)
+                    Set<String> descendantCodes = orgFilterService.findDescendantStoreCodes(storeCode);
+                    Set<String> fallbackCodes = new HashSet<>();
+                    List<String> storeCodesList = new ArrayList<>(descendantCodes);
+                    int orgChunkSize = 2000;
+                    for (int i = 0; i < storeCodesList.size(); i += orgChunkSize) {
+                        List<String> chunk = storeCodesList.subList(i, Math.min(i + orgChunkSize, storeCodesList.size()));
+                        Set<String> chunkSet = new HashSet<>(chunk);
+                        employeeRepository.findByStoreCodeIn(chunkSet).forEach(e ->
+                                fallbackCodes.add(e.getEmployeeCode()));
+                        employeeRepository.findByDirectStoreIn(chunkSet).forEach(e ->
+                                fallbackCodes.add(e.getEmployeeCode()));
+                    }
+                    orgEmployeeCodes = fallbackCodes;
+                }
+            }
+
+            // 유지율 03 조회
+            List<ContractMaintenanceRate03InsuranceCompanyBy> rateList;
+            if (StringUtils.hasText(employeeCode)) {
+                // 사원코드 직접 지정
+                if (StringUtils.hasText(insuranceCompanyCode)) {
+                    rateList = maintenanceRate03Repository.findByColUnnamedAndInsuranceCompanyCode(calculationMonth, insuranceCompanyCode);
+                    rateList = rateList.stream().filter(r -> employeeCode.equals(r.getRecruitEmployeeCode())).collect(Collectors.toList());
+                } else {
+                    rateList = maintenanceRate03Repository.findByColUnnamed(calculationMonth);
+                    rateList = rateList.stream().filter(r -> employeeCode.equals(r.getRecruitEmployeeCode())).collect(Collectors.toList());
+                }
+            } else if (orgEmployeeCodes != null && !orgEmployeeCodes.isEmpty()) {
+                rateList = new ArrayList<>();
+                List<String> codeList = new ArrayList<>(orgEmployeeCodes);
+                for (int i = 0; i < codeList.size(); i += 2000) {
+                    Set<String> chunk = new HashSet<>(codeList.subList(i, Math.min(i + 2000, codeList.size())));
+                    rateList.addAll(maintenanceRate03Repository.findByColUnnamedAndRecruitEmployeeCodeIn(calculationMonth, chunk));
+                }
+                if (StringUtils.hasText(insuranceCompanyCode)) {
+                    rateList = rateList.stream()
+                            .filter(r -> insuranceCompanyCode.equals(r.getInsuranceCompanyCode()))
+                            .collect(Collectors.toList());
+                }
+            } else if (orgEmployeeCodes != null) {
+                rateList = Collections.emptyList();
+            } else {
+                if (StringUtils.hasText(insuranceCompanyCode)) {
+                    rateList = maintenanceRate03Repository.findByColUnnamedAndInsuranceCompanyCode(calculationMonth, insuranceCompanyCode);
+                } else {
+                    rateList = maintenanceRate03Repository.findByColUnnamed(calculationMonth);
+                }
+            }
+
+            List<DtoRetentionRate> dtoList = rateList.stream()
+                    .map(DtoRetentionRate::new)
+                    .collect(Collectors.toList());
+
+            // enrichment: 사원정보 + 보험사명
+            Map<String, String> insuranceNameMap = loadInsuranceNameMap();
+            Set<String> empCodes = dtoList.stream()
+                    .map(DtoRetentionRate::getRecruitEmployeeCode)
+                    .filter(Objects::nonNull)
+                    .collect(Collectors.toSet());
+
+            Map<String, Employee> empMap = new HashMap<>();
+            if (!empCodes.isEmpty()) {
+                List<String> codeList = new ArrayList<>(empCodes);
+                for (int i = 0; i < codeList.size(); i += 2000) {
+                    List<String> chunk = codeList.subList(i, Math.min(i + 2000, codeList.size()));
+                    employeeRepository.findByEmployeeCodeIn(new HashSet<>(chunk)).forEach(e ->
+                            empMap.put(e.getEmployeeCode(), e));
+                }
+            }
+
+            // 마감 스냅샷 조직계층
+            Map<String, SyClosingEmployeeMaster> closingEmpMap = new HashMap<>();
+            if (!empCodes.isEmpty()) {
+                List<String> codeList = new ArrayList<>(empCodes);
+                for (int i = 0; i < codeList.size(); i += 2000) {
+                    List<String> chunk = codeList.subList(i, Math.min(i + 2000, codeList.size()));
+                    syClosingEmployeeMasterRepository.findByPerformanceMonthAndEmployeeCodeIn(calculationMonth, chunk)
+                            .forEach(ce -> closingEmpMap.put(ce.getEmployeeCode(), ce));
+                }
+            }
+
+            // 사원명 필터
+            Iterator<DtoRetentionRate> it = dtoList.iterator();
+            while (it.hasNext()) {
+                DtoRetentionRate dto = it.next();
+                Employee emp = empMap.get(dto.getRecruitEmployeeCode());
+                dto.setInsuranceCompanyName(resolveInsuranceCompanyName(insuranceNameMap, dto.getInsuranceCompanyCode()));
+
+                if (emp != null) {
+                    dto.setRecruitEmployeeName(emp.getEmployeeName());
+                    dto.setHireDate(emp.getJoinDate());
+                    dto.setResignDate(emp.getResignDate());
+
+                    // 퇴직일 필터: 산출년월 이전 또는 산출년월 중 퇴직한 사원 제외
+                    if (StringUtils.hasText(emp.getResignDate())) {
+                        String rd = emp.getResignDate().replace("-", "");
+                        String rdMonth = rd.length() >= 6 ? rd.substring(0, 6) : rd;
+                        if (rdMonth.compareTo(calculationMonth) <= 0) {
+                            it.remove();
+                            continue;
+                        }
+                    }
+
+                    // 재직구분 필터
+                    if (StringUtils.hasText(employmentStatus) && !employmentStatus.equals(emp.getEmploymentType())) {
+                        it.remove();
+                        continue;
+                    }
+
+                    // 사원명 필터
+                    if (StringUtils.hasText(employeeName) && (emp.getEmployeeName() == null || !emp.getEmployeeName().contains(employeeName))) {
+                        it.remove();
+                        continue;
+                    }
+                }
+
+                SyClosingEmployeeMaster ce = closingEmpMap.get(dto.getRecruitEmployeeCode());
+                if (ce != null) {
+                    dto.setPositionName(ce.getColUnnamed());
+                    dto.setBusinessUnitName(ce.getBusinessUnitName());
+                    dto.setHeadquartersName(ce.getHeadquartersName());
+                    dto.setSubBranchName(ce.getSubBranchName());
+                    dto.setCenterName(ce.getName());
+                    dto.setTeamName(ce.getTeamName());
+                }
+            }
+
+            // 유지율 구분별 계약기간 조회
+            List<ContractMaintenanceRateTypeByContractGG> termList = maintenanceRateTypeRepository.findByColUnnamed(calculationMonth);
+            List<DtoRetentionRateTerm> termDtoList = termList.stream()
+                    .map(DtoRetentionRateTerm::new)
+                    .collect(Collectors.toList());
+
+            response.setResult(true);
+            response.setMessage("조회 성공");
+            response.setContent(dtoList);
+            response.setTermContent(termDtoList);
+            response.setTotalElements(dtoList.size());
+            response.setTotalPages(1);
+            response.setSize(dtoList.size());
+            response.setCurrentPage(0);
+        } catch (Exception e) {
+            log.error("유지율(확정) FP별 조회 실패", e);
+            response.setResult(false);
+            response.setMessage("조회 실패: " + e.getMessage());
+        }
+        return response;
     }
 }

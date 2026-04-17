@@ -140,4 +140,73 @@ public class ContractMasterSpecification {
                         ? cb.equal(root.get("Status"), collectionStatus)
                         : null;
     }
+
+    public static Specification<ContractMaster> lastPaymentMonthBetween(String from, String to) {
+        return (root, query, cb) -> {
+            String normFrom = from != null ? from.replace("-", "") : null;
+            String normTo = to != null ? to.replace("-", "") : null;
+            if (StringUtils.hasText(normFrom) && StringUtils.hasText(normTo)) {
+                return cb.between(root.get("lastPaymentMonth"), normFrom, normTo);
+            } else if (StringUtils.hasText(normFrom)) {
+                return cb.greaterThanOrEqualTo(root.get("lastPaymentMonth"), normFrom);
+            } else if (StringUtils.hasText(normTo)) {
+                return cb.lessThanOrEqualTo(root.get("lastPaymentMonth"), normTo);
+            }
+            return null;
+        };
+    }
+
+    public static Specification<ContractMaster> lastPaymentInstallmentBetween(String from, String to) {
+        return (root, query, cb) -> {
+            if (StringUtils.hasText(from) && StringUtils.hasText(to)) {
+                return cb.between(root.get("lastPaymentInstallment"), Long.parseLong(from), Long.parseLong(to));
+            } else if (StringUtils.hasText(from)) {
+                return cb.greaterThanOrEqualTo(root.get("lastPaymentInstallment"), Long.parseLong(from));
+            } else if (StringUtils.hasText(to)) {
+                return cb.lessThanOrEqualTo(root.get("lastPaymentInstallment"), Long.parseLong(to));
+            }
+            return null;
+        };
+    }
+
+    public static Specification<ContractMaster> productNameContains(String productName) {
+        return (root, query, cb) ->
+                StringUtils.hasText(productName)
+                        ? cb.like(root.get("productName"), "%" + productName + "%")
+                        : null;
+    }
+
+    public static Specification<ContractMaster> productGroupContains(String productCategory) {
+        return (root, query, cb) ->
+                StringUtils.hasText(productCategory)
+                        ? cb.like(root.get("productGroup"), "%" + productCategory + "%")
+                        : null;
+    }
+
+    /**
+     * 계약일자의 YYYYMM 부분으로 범위 필터 (미유지 화면용)
+     * 예: monthFrom=202201, monthTo=202201 → 계약일자가 2022년 1월인 계약만 조회
+     */
+    public static Specification<ContractMaster> contractDateMonthBetween(String monthFrom, String monthTo) {
+        return (root, query, cb) -> {
+            String normFrom = monthFrom != null ? monthFrom.replace("-", "") : null;
+            String normTo = monthTo != null ? monthTo.replace("-", "") : null;
+            if (normFrom != null && normFrom.length() > 6) normFrom = normFrom.substring(0, 6);
+            if (normTo != null && normTo.length() > 6) normTo = normTo.substring(0, 6);
+
+            if (!StringUtils.hasText(normFrom) && !StringUtils.hasText(normTo)) return null;
+
+            Expression<String> contractDateMonth = cb.substring(
+                    cb.function("REPLACE", String.class, root.get("contractDate"), cb.literal("-"), cb.literal("")),
+                    1, 6);
+
+            if (StringUtils.hasText(normFrom) && StringUtils.hasText(normTo)) {
+                return cb.between(contractDateMonth, normFrom, normTo);
+            } else if (StringUtils.hasText(normFrom)) {
+                return cb.greaterThanOrEqualTo(contractDateMonth, normFrom);
+            } else {
+                return cb.lessThanOrEqualTo(contractDateMonth, normTo);
+            }
+        };
+    }
 }

@@ -345,7 +345,7 @@ public class ContractClosingService {
         }
 
         Set<String> result = employees.stream()
-                .filter(e -> !"Y".equals(e.getResignedYn()))
+                .filter(e -> !"Y".equals(e.getResignedYn()) && !"T".equals(e.getResignedYn()))
                 .map(SyClosingEmployeeMaster::getEmployeeCode)
                 .collect(Collectors.toSet());
         log.debug("마감 스냅샷 사원 {} 명 (월도={}, 점포수={}, 퇴직제외)", result.size(), performanceMonth, descendants.size());

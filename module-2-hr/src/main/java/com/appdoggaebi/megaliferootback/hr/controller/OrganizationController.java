@@ -1,16 +1,17 @@
 package com.appdoggaebi.megaliferootback.hr.controller;
 
-import com.appdoggaebi.megaliferootback.hr.domain.response.ResponseInsuranceBranchCodePage;
-import com.appdoggaebi.megaliferootback.hr.domain.response.ResponseStoreChangeHistoryPage;
-import com.appdoggaebi.megaliferootback.hr.domain.response.ResponseStoreDPHistoryPage;
-import com.appdoggaebi.megaliferootback.hr.domain.response.ResponseStoreMaster;
-import com.appdoggaebi.megaliferootback.hr.domain.response.ResponseStoreMasterPage;
+import com.appdoggaebi.megaliferootback.hr.domain.dto.DtoAssociationBranchStatus;
+import com.appdoggaebi.megaliferootback.hr.domain.dto.DtoBranchContactNetwork;
+import com.appdoggaebi.megaliferootback.hr.domain.dto.DtoBranchGSApplication;
+import com.appdoggaebi.megaliferootback.hr.domain.dto.DtoBusinessUnitContactNetwork;
+import com.appdoggaebi.megaliferootback.hr.domain.response.*;
 import com.appdoggaebi.megaliferootback.hr.service.OrganizationService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.web.bind.annotation.*;
+
 
 @RestController
 @RequiredArgsConstructor
@@ -38,6 +39,7 @@ public class OrganizationController {
 
     /**
      * 점포 목록 조회 (필터 조건 적용)
+     * - closedYn: 폐쇄조직포함 (T=포함, N/null=폐쇄제외)
      */
     @GetMapping("/stores")
     public ResponseStoreMasterPage getStores(
@@ -50,11 +52,12 @@ public class OrganizationController {
             @RequestParam(required = false) String businessUnitCode,
             @RequestParam(required = false) String branchCode,
             @RequestParam(required = false) String useYn,
+            @RequestParam(required = false) String closedYn,
             @PageableDefault(size = 20) Pageable pageable) {
 
         return organizationService.findStoresResponse(
                 storeCode, storeName, storeClassification, companyCode,
-                channel, headquartersCode, businessUnitCode, branchCode, useYn, pageable);
+                channel, headquartersCode, businessUnitCode, branchCode, useYn, closedYn, pageable);
     }
 
     /**
@@ -84,14 +87,55 @@ public class OrganizationController {
     }
 
     /**
-     * 보험사지점코드 조회
+     * 보험사지점코드관리(본사) 조회
      */
     @GetMapping("/insurance-branch-codes")
     public ResponseInsuranceBranchCodePage getInsuranceBranchCodes(
             @RequestParam(required = false) String storeCode,
             @RequestParam(required = false) String insuranceCompanyCode,
-            @PageableDefault(size = 20) Pageable pageable) {
+            @RequestParam(required = false) String closedYn) {
 
-        return organizationService.findInsuranceBranchCodesResponse(storeCode, insuranceCompanyCode, pageable);
+        return organizationService.findInsuranceBranchCodesResponse(storeCode, insuranceCompanyCode, closedYn);
+    }
+
+    /**
+     * 지점연락망 조회 (insaorg:OrgCmpPgm_s)
+     */
+    @GetMapping("/branch-contacts")
+    public ResponseGenericPage<DtoBranchContactNetwork> getBranchContactNetwork(
+            @RequestParam(required = false) String storeCode) {
+        return organizationService.findBranchContactNetworkResponse(storeCode);
+    }
+
+    /**
+     * 사업단연락망 조회 (insaorg:OrgCmpPgm_s1)
+     */
+    @GetMapping("/business-unit-contacts")
+    public ResponseGenericPage<DtoBusinessUnitContactNetwork> getBusinessUnitContactNetwork(
+            @RequestParam(required = false) String storeCode) {
+        return organizationService.findBusinessUnitContactNetworkResponse(storeCode);
+    }
+
+    /**
+     * 개설/변경/폐점 신청 조회 (insaorg:OrgRequestPgm_s)
+     */
+    @GetMapping("/gs-applications")
+    public ResponseGenericPage<DtoBranchGSApplication> getBranchGSApplications(
+            @RequestParam(required = false) String headquartersCode,
+            @RequestParam(required = false) String branchCode,
+            @RequestParam(required = false) String applicationYear,
+            @RequestParam(required = false) String applicationMonth) {
+        return organizationService.findBranchGSApplicationResponse(
+                headquartersCode, branchCode, applicationYear, applicationMonth);
+    }
+
+    /**
+     * 협회 지점현황 조회 (insaorg:OrgCmpPgm_HYList)
+     */
+    @GetMapping("/association-branches")
+    public ResponseGenericPage<DtoAssociationBranchStatus> getAssociationBranchStatus(
+            @RequestParam(required = false) String storeCode,
+            @RequestParam(required = false) String associationRegisteredYn) {
+        return organizationService.findAssociationBranchStatusResponse(storeCode, associationRegisteredYn);
     }
 }

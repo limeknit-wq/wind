@@ -29,6 +29,7 @@ public class EmployeeService {
 
     private final EmployeeRepository employeeRepository;
     private final StoreMasterRepository storeMasterRepository;
+    private final OrganizationService organizationService;
 
     /**
      * 사원 목록 조회 (필터 조건 적용)
@@ -202,11 +203,50 @@ public class EmployeeService {
     public ResponseEmployeePage findEmployeeStatusResponse(String storeCode, String headquartersCode,
                                                             String businessUnitCode, String branchCode,
                                                             String employmentType, String resignedYn,
+                                                            String dateFrom, String dateTo,
                                                             Pageable pageable) {
         ResponseEmployeePage response = new ResponseEmployeePage();
         try {
-            Specification<Employee> spec = buildEmployeeStatusSpec(storeCode, headquartersCode, businessUnitCode,
-                    branchCode, employmentType, resignedYn);
+            // 조직 필터: BFS로 하위 점포 조회
+            Set<String> descendantCodes = null;
+            if (storeCode != null && !storeCode.isEmpty()) {
+                descendantCodes = organizationService.findDescendantStoreCodes(storeCode);
+            }
+
+            final Set<String> orgCodes = descendantCodes;
+            Specification<Employee> spec = (root, query, cb) -> {
+                List<Predicate> predicates = new ArrayList<>();
+
+                // 조직 필터 (BFS 하위 점포)
+                if (orgCodes != null && !orgCodes.isEmpty()) {
+                    predicates.add(root.get("directStore").in(orgCodes));
+                }
+                if (headquartersCode != null && !headquartersCode.isEmpty()) {
+                    predicates.add(cb.equal(root.get("headquartersCode"), headquartersCode));
+                }
+                if (businessUnitCode != null && !businessUnitCode.isEmpty()) {
+                    predicates.add(cb.equal(root.get("businessUnitCode"), businessUnitCode));
+                }
+                if (branchCode != null && !branchCode.isEmpty()) {
+                    predicates.add(cb.equal(root.get("branchCode"), branchCode));
+                }
+                if (employmentType != null && !employmentType.isEmpty()) {
+                    predicates.add(cb.equal(root.get("employmentType"), employmentType));
+                }
+                if (resignedYn != null && !resignedYn.isEmpty()) {
+                    predicates.add(cb.equal(root.get("resignedYn"), resignedYn));
+                }
+                // 입사일자 범위 필터
+                if (dateFrom != null && !dateFrom.isEmpty()) {
+                    predicates.add(cb.greaterThanOrEqualTo(root.get("joinDate"), dateFrom));
+                }
+                if (dateTo != null && !dateTo.isEmpty()) {
+                    predicates.add(cb.lessThanOrEqualTo(root.get("joinDate"), dateTo));
+                }
+
+                return cb.and(predicates.toArray(new Predicate[0]));
+            };
+
             Page<Employee> page = employeeRepository.findAll(spec, pageable);
             List<DtoEmployee> dtos = enrichWithStoreNames(page.getContent());
             response.setResult(true);

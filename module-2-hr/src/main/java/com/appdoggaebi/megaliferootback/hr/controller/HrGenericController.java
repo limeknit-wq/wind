@@ -30,6 +30,19 @@ public class HrGenericController {
     private final EmployeeOMEducationManagementRepository mandatoryEducationRepository;
     private final EmployeeAgentGDJRepository sealLedgerRepository;
     private final EmployeeBODocumentApplicationRepository corpDocsRepository;
+    private final StoreAssetEquipmentManagementBusinessDRepository equipmentRepository;
+
+    // ── 사업단(전산,비품)관리 ──
+
+    @GetMapping("/equipment")
+    public GenericPageResponse getEquipment(
+            @RequestParam(required = false) String storeCode) {
+        if (storeCode != null && !storeCode.isEmpty()) {
+            var list = equipmentRepository.findByAffiliatedBusinessUnit(storeCode);
+            return GenericPageResponse.success(list, (long) list.size(), 1, list.size(), 0);
+        }
+        return queryPage(equipmentRepository.findAll(PageRequest.of(0, 1000)));
+    }
 
     // ── 전보/복직 (사원+점포 조인) ──
 
@@ -99,10 +112,11 @@ public class HrGenericController {
             @RequestParam(defaultValue = "20") int size,
             @RequestParam(required = false) String employeeCode,
             @RequestParam(required = false) String startDate,
-            @RequestParam(required = false) String endDate) {
+            @RequestParam(required = false) String endDate,
+            @RequestParam(required = false) String storeCode) {
 
         Page<Map<String, Object>> result = hrGenericService.getContinuingEducation(
-                employeeCode, startDate, endDate,
+                employeeCode, startDate, endDate, storeCode,
                 PageRequest.of(page, size));
         return queryPage(result);
     }
@@ -160,6 +174,22 @@ public class HrGenericController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
         return queryPage(sealLedgerRepository.findAll(PageRequest.of(page, size)));
+    }
+
+    // ── 후보자등록 ──
+
+    @GetMapping("/candidates")
+    public GenericPageResponse getCandidates(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "100") int size,
+            @RequestParam(required = false) String startDate,
+            @RequestParam(required = false) String endDate,
+            @RequestParam(required = false) String storeCode) {
+
+        Page<Map<String, Object>> result = hrGenericService.getCandidates(
+                startDate, endDate, storeCode,
+                PageRequest.of(page, size));
+        return queryPage(result);
     }
 
     // ── 법인서류신청 ──
