@@ -92,6 +92,17 @@ public class DtoContractMasterGa {
     private String dBContractYn;
     private String RegisterDate;
 
+    // 조인 enrichment 필드 (서비스에서 설정)
+    private String recruitEmployeeName;
+    private String collectionEmployeeName;
+    private String insuranceCompanyName;
+    // 조직계층 enrichment
+    private String businessUnitName;
+    private String headquartersName;
+    private String subBranchName;
+    private String centerName;
+    private String teamName;
+
     public DtoContractMasterGa(ContractMasterGa entity) {
         this.contractCode = entity.getContractCode();
         this.recruitEmployeeCode = entity.getRecruitEmployeeCode();

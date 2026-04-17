@@ -14,6 +14,7 @@ import com.appdoggaebi.megaliferootback.contract.repository.ContractMasterGaRepo
 import com.appdoggaebi.megaliferootback.contract.repository.ContractMasterRepository;
 import com.appdoggaebi.megaliferootback.contract.repository.spec.ContractMasterGaSpecification;
 import com.appdoggaebi.megaliferootback.contract.repository.spec.ContractMasterSpecification;
+import com.appdoggaebi.megaliferootback.commission.repository.RichInsuranceCompanyByPaymentStandardRepository;
 import com.appdoggaebi.megaliferootback.hr.repository.EmployeeRepository;
 import com.appdoggaebi.megaliferootback.common.service.OrgFilterService;
 
@@ -44,6 +45,7 @@ public class ContractClosingService {
     private final ContractMasterRepository contractMasterRepository;
     private final ContractMasterGaRepository contractMasterGaRepository;
     private final ContractDOTUploadStatus2Repository contractDOTUploadStatus2Repository;
+    private final RichInsuranceCompanyByPaymentStandardRepository richInsuranceCompanyRepository;
     private final EmployeeRepository employeeRepository;
     /** 조직 필터 공통 서비스 — 사용법은 OrgFilterService 인터페이스 Javadoc 참고 */
     private final OrgFilterService orgFilterService;
@@ -374,12 +376,24 @@ public class ContractClosingService {
             }
         }
 
-        // 보험사명 조회 (증번관리 테이블에서 보험사코드→보험사명 매핑)
+        // 보험사명 조회 (리치_보험사별지급기준 우선, 폴백 증번관리)
         Map<String, String> insuranceNameMap = new HashMap<>();
-        List<Object[]> insuranceNames = contractMasterRepository.findDistinctInsuranceCompanyNames();
-        for (Object[] row : insuranceNames) {
-            if (row[0] != null && row[1] != null) {
-                insuranceNameMap.put(row[0].toString().trim(), row[1].toString().trim());
+        try {
+            List<Object[]> richNames = richInsuranceCompanyRepository.findDistinctInsuranceCodeAndName();
+            for (Object[] row : richNames) {
+                if (row[0] != null && row[1] != null) {
+                    insuranceNameMap.put(row[0].toString().trim(), row[1].toString().trim());
+                }
+            }
+        } catch (Exception e) {
+            log.debug("리치_보험사별지급기준 조회 실패: {}", e.getMessage());
+        }
+        if (insuranceNameMap.isEmpty()) {
+            List<Object[]> insuranceNames = contractMasterRepository.findDistinctInsuranceCompanyNames();
+            for (Object[] row : insuranceNames) {
+                if (row[0] != null && row[1] != null) {
+                    insuranceNameMap.put(row[0].toString().trim(), row[1].toString().trim());
+                }
             }
         }
 
