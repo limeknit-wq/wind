@@ -1,6 +1,7 @@
 package com.appdoggaebi.megaliferootback.hr.controller;
 
 import com.appdoggaebi.megaliferootback.common.domain.response.GenericPageResponse;
+import com.appdoggaebi.megaliferootback.hr.domain.entity.StoreInsuranceCompanyJSApplication;
 import com.appdoggaebi.megaliferootback.hr.domain.entity.StoreInsuranceCompanySubBranchCodeApplicationMaster;
 import com.appdoggaebi.megaliferootback.hr.repository.*;
 import com.appdoggaebi.megaliferootback.hr.service.HrGenericService;
@@ -276,12 +277,28 @@ public class HrGenericController {
             @RequestParam(required = false) String storeCode,
             @RequestParam(required = false) String startDate,
             @RequestParam(required = false) String endDate) {
+
+        Specification<StoreInsuranceCompanyJSApplication> spec = Specification.where(null);
+
         if (storeCode != null && !storeCode.isEmpty()) {
             Set<String> descendantCodes = organizationService.findDescendantStoreCodes(storeCode);
-            List<?> list = insuranceItRequestRepository.findByStoreCodeIn(descendantCodes);
-            return GenericPageResponse.success(list, (long) list.size(), 1, list.size(), 0);
+            spec = spec.and((root, query, cb) -> root.get("storeCode").in(descendantCodes));
         }
-        var list = insuranceItRequestRepository.findAll();
+
+        String normFrom = startDate != null ? startDate.replace("-", "") : null;
+        String normTo = endDate != null ? endDate.replace("-", "") : null;
+        if (normFrom != null && !normFrom.isEmpty()) {
+            final String from = normFrom;
+            spec = spec.and((root, query, cb) -> cb.greaterThanOrEqualTo(
+                    cb.function("REPLACE", String.class, root.get("colUnnamed8"), cb.literal("-"), cb.literal("")), from));
+        }
+        if (normTo != null && !normTo.isEmpty()) {
+            final String to = normTo;
+            spec = spec.and((root, query, cb) -> cb.lessThanOrEqualTo(
+                    cb.function("REPLACE", String.class, root.get("colUnnamed8"), cb.literal("-"), cb.literal("")), to));
+        }
+
+        var list = insuranceItRequestRepository.findAll(spec);
         return GenericPageResponse.success(list, (long) list.size(), 1, list.size(), 0);
     }
 

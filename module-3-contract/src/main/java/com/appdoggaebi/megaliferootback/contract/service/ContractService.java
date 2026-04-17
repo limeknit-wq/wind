@@ -72,7 +72,9 @@ public class ContractService {
             String contractType,
             String insuranceTypeCode,
             String productGroup,
-            String storeCode) {
+            String storeCode,
+            String collectionStatus,
+            String contractTransferType) {
 
         // 마감 스냅샷 우선 (날짜 범위의 모든 월도 합집합), 없으면 현재 사원 기준 폴백
         Set<String> orgEmployeeCodes = resolveEmployeeCodesByClosingSnapshotRange(storeCode, contractDateFrom, contractDateTo);
@@ -91,7 +93,9 @@ public class ContractService {
                 .and(ContractMasterSpecification.collectionEmployeeCodeEquals(collectionEmployeeCode))
                 .and(ContractMasterSpecification.contractTypeEquals(contractType))
                 .and(ContractMasterSpecification.insuranceTypeCodeEquals(insuranceTypeCode))
-                .and(ContractMasterSpecification.productGroupEquals(productGroup));
+                .and(ContractMasterSpecification.productGroupEquals(productGroup))
+                .and(ContractMasterSpecification.collectionStatusEquals(collectionStatus))
+                .and(ContractMasterSpecification.contractTransferTypeEquals(contractTransferType));
 
         if (orgEmployeeCodes == null) {
             return contractMasterRepository.findAll(baseSpec);
@@ -274,6 +278,8 @@ public class ContractService {
             String insuranceTypeCode,
             String productGroup,
             String storeCode,
+            String collectionStatus,
+            String contractTransferType,
             Pageable pageable) {
 
         ResponseContractMasterPage response = new ResponseContractMasterPage();
@@ -285,7 +291,7 @@ public class ContractService {
                     contractStatus, contractorName, insuredName,
                     recruitEmployeeCode, collectionEmployeeCode,
                     contractType, insuranceTypeCode, productGroup,
-                    storeCode);
+                    storeCode, collectionStatus, contractTransferType);
 
             // 2. ContractMasterGa UNION 조회 (MegaNet SQL과 동일)
             List<ContractMasterGa> gaResults = searchContractsGaAll(
@@ -1006,7 +1012,7 @@ public class ContractService {
     // ========== 4. 미유지(연체/실효) ==========
 
     public ResponseOverdueLapsedPage searchOverdueLapsedResponse(
-            String storeCode, String insuranceCompanyCode, String collectionStatus,
+            String storeCode, String insuranceTypeCode, String insuranceCompanyCode, String collectionStatus,
             String employeeCode, String policyNumber,
             String contractMonthFrom, String contractMonthTo,
             String lastPaymentMonthFrom, String lastPaymentMonthTo,
@@ -1037,6 +1043,7 @@ public class ContractService {
             // collectionStatus → DB Status 필드가 비어있으므로 spec에서 제외 (후처리)
             Specification<ContractMaster> baseSpec = Specification
                     .where(ContractMasterSpecification.insuranceCompanyCodeEquals(insuranceCompanyCode))
+                    .and(ContractMasterSpecification.insuranceTypeCodeEquals(insuranceTypeCode))
                     .and(ContractMasterSpecification.policyNumberEquals(policyNumber))
                     .and(ContractMasterSpecification.contractDateMonthBetween(lastPaymentMonthFrom, lastPaymentMonthTo))
                     .and(ContractMasterSpecification.contractorNameContains(contractorName))
