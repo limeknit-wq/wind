@@ -36,6 +36,8 @@ export default function LoginPage() {
     setLoading(false);
     if (errorMsg) {
       setError(errorMsg);
+    } else {
+      sessionStorage.setItem('splashType', 'video');
     }
   };
 
