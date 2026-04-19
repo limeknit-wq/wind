@@ -5,6 +5,7 @@ import com.appdoggaebi.megaliferootback.hr.domain.dto.*;
 import com.appdoggaebi.megaliferootback.hr.domain.entity.*;
 import com.appdoggaebi.megaliferootback.hr.domain.response.*;
 import com.appdoggaebi.megaliferootback.hr.repository.*;
+import jakarta.persistence.EntityManager;
 import jakarta.persistence.criteria.Predicate;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -32,8 +33,11 @@ public class OrganizationService implements OrgFilterService {
     private final StoreDPHistoryRepository storeDPHistoryRepository;
     private final StoreJMDDORChRepository storeJMDDORChRepository;
     private final OrganizationSubBranchGSApplicationRepository gsApplicationRepository;
+    private final EntityManager em;
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Set<String> findDescendantStoreCodes(String storeCode) {
         if (!StringUtils.hasText(storeCode)) return Collections.emptySet();
@@ -63,16 +67,16 @@ public class OrganizationService implements OrgFilterService {
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Set<String> resolveEmployeeCodesByStoreCode(String storeCode) {
         if (!StringUtils.hasText(storeCode)) return null;
 
         Set<String> descendantCodes = findDescendantStoreCodes(storeCode);
         List<Employee> employees = employeeRepository.findByStoreCodeIn(descendantCodes);
-        return employees.stream()
-                .map(Employee::getEmployeeCode)
-                .collect(Collectors.toSet());
+        return employees.stream().map(Employee::getEmployeeCode).collect(Collectors.toSet());
     }
 
     /**
@@ -99,17 +103,12 @@ public class OrganizationService implements OrgFilterService {
     /**
      * 점포 목록 조회 (필터 조건 적용)
      */
-    public List<StoreMaster> findStores(String storeCode, String storeName, String storeClassification,
-                                        String companyCode, String channel, String headquartersCode,
-                                        String businessUnitCode, String branchCode, String useYn) {
+    public List<StoreMaster> findStores(String storeCode, String storeName, String storeClassification, String companyCode, String channel, String headquartersCode, String businessUnitCode, String branchCode, String useYn) {
 
-        return storeMasterRepository.findAll(buildStoreSpec(storeCode, storeName, storeClassification,
-                companyCode, channel, headquartersCode, businessUnitCode, branchCode, useYn));
+        return storeMasterRepository.findAll(buildStoreSpec(storeCode, storeName, storeClassification, companyCode, channel, headquartersCode, businessUnitCode, branchCode, useYn));
     }
 
-    private Specification<StoreMaster> buildStoreSpec(String storeCode, String storeName, String storeClassification,
-                                                       String companyCode, String channel, String headquartersCode,
-                                                       String businessUnitCode, String branchCode, String useYn) {
+    private Specification<StoreMaster> buildStoreSpec(String storeCode, String storeName, String storeClassification, String companyCode, String channel, String headquartersCode, String businessUnitCode, String branchCode, String useYn) {
         return (root, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
 
@@ -165,8 +164,7 @@ public class OrganizationService implements OrgFilterService {
     public ResponseStoreMasterPage getOrgTreeResponse() {
         ResponseStoreMasterPage response = new ResponseStoreMasterPage();
         try {
-            List<DtoStoreMaster> dtos = getOrgTree()
-                    .stream().map(DtoStoreMaster::new).toList();
+            List<DtoStoreMaster> dtos = getOrgTree().stream().map(DtoStoreMaster::new).toList();
             response.setResult(true);
             response.setMessage("조회 성공");
             response.setContent(dtos);
@@ -188,8 +186,7 @@ public class OrganizationService implements OrgFilterService {
     public ResponseStoreMasterPage findByParentStoreCodeResponse(String directStoreCode) {
         ResponseStoreMasterPage response = new ResponseStoreMasterPage();
         try {
-            List<DtoStoreMaster> dtos = findByParentStoreCode(directStoreCode)
-                    .stream().map(DtoStoreMaster::new).toList();
+            List<DtoStoreMaster> dtos = findByParentStoreCode(directStoreCode).stream().map(DtoStoreMaster::new).toList();
             response.setResult(true);
             response.setMessage("조회 성공");
             response.setContent(dtos);
@@ -215,7 +212,8 @@ public class OrganizationService implements OrgFilterService {
             if (entity != null) {
                 response.setResult(true);
                 response.setMessage("조회 성공");
-                response.setContent(new DtoStoreMaster(entity));
+                DtoStoreMaster dto = new DtoStoreMaster(entity);
+                response.setContent(dto);
             } else {
                 response.setResult(false);
                 response.setMessage("점포를 찾을 수 없습니다.");
@@ -233,8 +231,7 @@ public class OrganizationService implements OrgFilterService {
      * - storeCode: 조직필터 (하위 점포 BFS 탐색)
      * - closedYn: 폐쇄포함 여부 (T=전체, F/null=사용중만)
      */
-    public ResponseInsuranceBranchCodePage findInsuranceBranchCodesResponse(
-            String storeCode, String insuranceCompanyCode, String closedYn) {
+    public ResponseInsuranceBranchCodePage findInsuranceBranchCodesResponse(String storeCode, String insuranceCompanyCode, String closedYn) {
         ResponseInsuranceBranchCodePage response = new ResponseInsuranceBranchCodePage();
         try {
             // 1. 하위 점포 코드 BFS 탐색
@@ -255,14 +252,9 @@ public class OrganizationService implements OrgFilterService {
             }
 
             // 3. StoreMaster 일괄 조회 (조직 계층 + 폐쇄여부 필터용)
-            Set<String> entityStoreCodes = allResults.stream()
-                    .map(StoreOSSRegistrationBranchCode::getStoreCode)
-                    .collect(Collectors.toSet());
+            Set<String> entityStoreCodes = allResults.stream().map(StoreOSSRegistrationBranchCode::getStoreCode).collect(Collectors.toSet());
             // 사업단/본부 코드도 함께 조회하기 위해 전체 StoreMaster 로드
-            Map<String, DtoStoreMaster> allStoreMap = storeMasterRepository.findAllById(
-                    descendantCodes).stream()
-                    .map(DtoStoreMaster::new)
-                    .collect(Collectors.toMap(DtoStoreMaster::getStoreCode, Function.identity(), (a, b) -> a));
+            Map<String, DtoStoreMaster> allStoreMap = storeMasterRepository.findAllById(descendantCodes).stream().map(DtoStoreMaster::new).collect(Collectors.toMap(DtoStoreMaster::getStoreCode, Function.identity(), (a, b) -> a));
             // 사업단/본부 이름 조회를 위해 추가 코드 수집
             Set<String> parentCodes = new HashSet<>();
             for (DtoStoreMaster s : allStoreMap.values()) {
@@ -271,15 +263,50 @@ public class OrganizationService implements OrgFilterService {
             }
             parentCodes.removeAll(allStoreMap.keySet());
             if (!parentCodes.isEmpty()) {
-                storeMasterRepository.findAllById(parentCodes).stream()
-                        .map(DtoStoreMaster::new)
-                        .forEach(s -> allStoreMap.put(s.getStoreCode(), s));
+                storeMasterRepository.findAllById(parentCodes).stream().map(DtoStoreMaster::new).forEach(s -> allStoreMap.put(s.getStoreCode(), s));
             }
 
             // 4. 점포 필터: useYn='T' (사용중) 점포만 + 폐쇄여부
             boolean includeClosedStores = "T".equals(closedYn);
 
-            // 5. DTO 변환 + enrichment
+            // 5. 보험사코드→보험사명 매핑 (증번관리 테이블)
+            Map<String, String> insuranceNameMap = buildInsuranceCompanyNameMap();
+
+            // 6. 조직 계층 트리워크 준비: storeCode → 본부/사업단 조상 찾기
+            // directStoreCode 체인을 따라 class='02'(본부), class='01'(사업단) 조상 검색
+            Map<String, String> storeToHqName = new HashMap<>();
+            Map<String, String> storeToBuName = new HashMap<>();
+            for (DtoStoreMaster s : allStoreMap.values()) {
+                String code = s.getStoreCode();
+                String hqName = null;
+                String buName = null;
+                // 이미 headquartersCode가 있으면 사용
+                if (StringUtils.hasText(s.getHeadquartersCode())) {
+                    DtoStoreMaster hq = allStoreMap.get(s.getHeadquartersCode());
+                    if (hq != null) hqName = hq.getStoreName();
+                }
+                // 없으면 directStoreCode 체인 워크
+                if (hqName == null || buName == null) {
+                    String cur = code;
+                    Set<String> visited = new HashSet<>();
+                    while (cur != null && visited.add(cur)) {
+                        DtoStoreMaster parent = allStoreMap.get(cur);
+                        if (parent == null) break;
+                        if ("02".equals(parent.getStoreClassification()) && hqName == null) {
+                            hqName = parent.getStoreName();
+                        }
+                        if ("01".equals(parent.getStoreClassification()) && buName == null) {
+                            buName = parent.getStoreName();
+                        }
+                        if (hqName != null && buName != null) break;
+                        cur = parent.getDirectStoreCode();
+                    }
+                }
+                if (hqName != null) storeToHqName.put(code, hqName);
+                if (buName != null) storeToBuName.put(code, buName);
+            }
+
+            // 7. DTO 변환 + enrichment
             List<DtoInsuranceBranchCode> dtos = new ArrayList<>();
             for (StoreOSSRegistrationBranchCode entity : allResults) {
                 DtoStoreMaster store = allStoreMap.get(entity.getStoreCode());
@@ -295,14 +322,16 @@ public class OrganizationService implements OrgFilterService {
                 DtoInsuranceBranchCode dto = new DtoInsuranceBranchCode(entity);
                 dto.applyStoreMaster(store);
 
-                // 조직 계층 이름 enrichment
+                // 조직 계층 이름 enrichment (트리워크 결과 사용)
                 if (store != null) {
-                    DtoStoreMaster buStore = allStoreMap.get(store.getBusinessUnitCode());
-                    if (buStore != null) dto.setBusinessUnitName(buStore.getStoreName());
-                    DtoStoreMaster hqStore = allStoreMap.get(store.getHeadquartersCode());
-                    if (hqStore != null) dto.setHeadquartersName(hqStore.getStoreName());
+                    dto.setBusinessUnitName(storeToBuName.get(store.getStoreCode()));
+                    dto.setHeadquartersName(storeToHqName.get(store.getStoreCode()));
                     dto.setBranchName(store.getStoreName());
                 }
+
+                // 보험사명 enrichment
+                String insName = insuranceNameMap.get(entity.getInsuranceCompanyCode());
+                if (insName != null) dto.setInsuranceCompanyName(insName);
 
                 dtos.add(dto);
             }
@@ -322,15 +351,20 @@ public class OrganizationService implements OrgFilterService {
         return response;
     }
 
+    @SuppressWarnings("unchecked")
+    private static final Map<String, String> INSURANCE_COMPANY_NAME_MAP = Map.ofEntries(Map.entry("ISR101", "교보생명"), Map.entry("ISR102", "DB생명"), Map.entry("ISR103", "동양생명"), Map.entry("ISR104", "흥국생명"), Map.entry("ISR105", "KDB생명"), Map.entry("ISR106", "미래에셋생명"), Map.entry("ISR107", "한화생명"), Map.entry("ISR108", "삼성생명"), Map.entry("ISR109", "AIA생명"), Map.entry("ISR110", "ABL생명"), Map.entry("ISR112", "메트라이프"), Map.entry("ISR113", "iM라이프"), Map.entry("ISR114", "라이나생명"), Map.entry("ISR115", "PCA생명"), Map.entry("ISR116", "NH생명"), Map.entry("ISR117", "푸본현대생명"), Map.entry("ISR118", "신한라이프"), Map.entry("ISR119", "KB라이프"), Map.entry("ISR120", "처브라이프생명"), Map.entry("ISR121", "푸르덴셜생명"), Map.entry("ISR122", "IBK연금"), Map.entry("ISR124", "카디프생명"), Map.entry("ISR126", "하나생명"), Map.entry("ISR201", "KB손보"), Map.entry("ISR202", "DB손보"), Map.entry("ISR203", "MG손보"), Map.entry("ISR204", "AIG손보"), Map.entry("ISR205", "메리츠화재"), Map.entry("ISR206", "한화손보"), Map.entry("ISR207", "현대해상"), Map.entry("ISR208", "흥국화재"), Map.entry("ISR209", "롯데손보"), Map.entry("ISR210", "삼성화재"), Map.entry("ISR211", "하나손보"), Map.entry("ISR212", "농협손보"), Map.entry("ISR213", "라이나손보"));
+
+    private Map<String, String> buildInsuranceCompanyNameMap() {
+        return INSURANCE_COMPANY_NAME_MAP;
+    }
+
     /**
      * 점포변경이력 조회 (Response)
      */
     public ResponseStoreChangeHistoryPage findStoreChangeHistoryResponse(String storeCode) {
         ResponseStoreChangeHistoryPage response = new ResponseStoreChangeHistoryPage();
         try {
-            List<DtoStoreChangeHistory> dtos = storeChangeHistoryRepository
-                    .findByStoreCodeOrderByColUnnamedAsc(storeCode)
-                    .stream().map(DtoStoreChangeHistory::new).toList();
+            List<DtoStoreChangeHistory> dtos = storeChangeHistoryRepository.findByStoreCodeOrderByColUnnamedAsc(storeCode).stream().map(DtoStoreChangeHistory::new).toList();
             response.setResult(true);
             response.setMessage("조회 성공");
             response.setContent(dtos);
@@ -349,9 +383,7 @@ public class OrganizationService implements OrgFilterService {
     public ResponseStoreDPHistoryPage findStoreDPHistoryResponse(String storeCode) {
         ResponseStoreDPHistoryPage response = new ResponseStoreDPHistoryPage();
         try {
-            List<DtoStoreDPHistory> dtos = storeDPHistoryRepository
-                    .findByStoreCodeOrderBySerialNumberAsc(storeCode)
-                    .stream().map(DtoStoreDPHistory::new).toList();
+            List<DtoStoreDPHistory> dtos = storeDPHistoryRepository.findByStoreCodeOrderBySerialNumberAsc(storeCode).stream().map(DtoStoreDPHistory::new).toList();
             response.setResult(true);
             response.setMessage("조회 성공");
             response.setContent(dtos);
@@ -369,10 +401,7 @@ public class OrganizationService implements OrgFilterService {
      * - closedYn: 폐쇄조직포함 여부 (T=전체, N/null=폐쇄제외)
      * - 조직현황 페이지에서는 useYn 필터 없이 closedStoreYn만 적용
      */
-    public ResponseStoreMasterPage findStoresResponse(String storeCode, String storeName, String storeClassification,
-                                                       String companyCode, String channel, String headquartersCode,
-                                                       String businessUnitCode, String branchCode, String useYn,
-                                                       String closedYn, Pageable pageable) {
+    public ResponseStoreMasterPage findStoresResponse(String storeCode, String storeName, String storeClassification, String companyCode, String channel, String headquartersCode, String businessUnitCode, String branchCode, String useYn, String closedYn, Pageable pageable) {
         ResponseStoreMasterPage response = new ResponseStoreMasterPage();
         try {
             // storeCode가 조직 최상위(사업단 등)이면 BFS로 하위 조직 전체 조회
@@ -389,11 +418,26 @@ public class OrganizationService implements OrgFilterService {
             if (descendantCodes != null) {
                 // 조직계층 조회: BFS 결과로 일괄 조회
                 List<StoreMaster> allStores = storeMasterRepository.findAllById(descendantCodes);
+
+                // 조직코드 → 조직명 매핑 (enrichment용)
+                Map<String, String> storeNameMap = new HashMap<>();
+                for (StoreMaster s : allStores) {
+                    storeNameMap.put(s.getStoreCode(), s.getStoreName());
+                }
+
+                // BFS 루트(사업단)의 이름 조회
+                String businessUnitName = storeNameMap.get(storeCode);
+
                 List<DtoStoreMaster> dtos = allStores.stream()
-                        .filter(s -> !StringUtils.hasText(useYn) || useYn.equals(s.getUseYn()))
-                        .filter(s -> includeClosed || !"T".equals(s.getClosedStoreYn()))
-                        .map(DtoStoreMaster::new)
-                        .toList();
+                        // MegaNet 조직현황 필터: displayYn='T', closedDate='99991231', storeClassification!='01'
+                        .filter(s -> "T".equals(s.getDisplayYn())).filter(s -> includeClosed || "99991231".equals(s.getClosedDate())).filter(s -> !"01".equals(s.getStoreClassification())).map(s -> {
+                            DtoStoreMaster dto = new DtoStoreMaster(s);
+                            dto.setBusinessUnitName(businessUnitName);
+                            dto.setHeadquartersName(storeNameMap.get(s.getHeadquartersCode()));
+                            dto.setSubBranchName(storeNameMap.get(s.getSubBranchCode()));
+                            dto.setTeamName(storeNameMap.get(s.getTeamCode()));
+                            return dto;
+                        }).toList();
                 response.setResult(true);
                 response.setMessage("조회 성공");
                 response.setContent(dtos);
@@ -402,8 +446,7 @@ public class OrganizationService implements OrgFilterService {
                 response.setSize(dtos.size());
                 response.setCurrentPage(0);
             } else {
-                Specification<StoreMaster> spec = buildStoreSpec(storeCode, storeName, storeClassification,
-                        companyCode, channel, headquartersCode, businessUnitCode, branchCode, useYn);
+                Specification<StoreMaster> spec = buildStoreSpec(storeCode, storeName, storeClassification, companyCode, channel, headquartersCode, businessUnitCode, branchCode, useYn);
                 Page<StoreMaster> page = storeMasterRepository.findAll(spec, pageable);
                 List<DtoStoreMaster> dtos = page.getContent().stream().map(DtoStoreMaster::new).toList();
                 response.setResult(true);
@@ -498,8 +541,7 @@ public class OrganizationService implements OrgFilterService {
     /**
      * 개설/변경/폐점 신청 조회 (insaorg:OrgRequestPgm_s)
      */
-    public ResponseGenericPage<DtoBranchGSApplication> findBranchGSApplicationResponse(
-            String headquartersCode, String branchCode, String applicationYear, String applicationMonth) {
+    public ResponseGenericPage<DtoBranchGSApplication> findBranchGSApplicationResponse(String headquartersCode, String branchCode, String applicationYear, String applicationMonth) {
         ResponseGenericPage<DtoBranchGSApplication> response = new ResponseGenericPage<>();
         try {
             Specification<OrganizationSubBranchGSApplication> spec = (root, query, cb) -> {
@@ -535,15 +577,12 @@ public class OrganizationService implements OrgFilterService {
             }
             Map<String, String> storeNameMap = new HashMap<>();
             if (!storeCodes.isEmpty()) {
-                storeMasterRepository.findAllById(storeCodes)
-                        .forEach(s -> storeNameMap.put(s.getStoreCode(), s.getStoreName()));
+                storeMasterRepository.findAllById(storeCodes).forEach(s -> storeNameMap.put(s.getStoreCode(), s.getStoreName()));
             }
 
             List<DtoBranchGSApplication> dtos = entities.stream().map(e -> {
                 DtoBranchGSApplication dto = new DtoBranchGSApplication(e);
-                dto.applyStoreNames(
-                        storeNameMap.get(e.getHeadquartersCode()),
-                        storeNameMap.get(e.getBranchCode()));
+                dto.applyStoreNames(storeNameMap.get(e.getHeadquartersCode()), storeNameMap.get(e.getBranchCode()));
                 return dto;
             }).toList();
 
@@ -566,8 +605,7 @@ public class OrganizationService implements OrgFilterService {
      * 협회 지점현황 조회 (insaorg:OrgCmpPgm_HYList)
      * - storeCode: BFS로 하위 점포 탐색, 협회등록 정보 보유 점포 필터
      */
-    public ResponseGenericPage<DtoAssociationBranchStatus> findAssociationBranchStatusResponse(
-            String storeCode, String associationRegisteredYn) {
+    public ResponseGenericPage<DtoAssociationBranchStatus> findAssociationBranchStatusResponse(String storeCode, String associationRegisteredYn) {
         ResponseGenericPage<DtoAssociationBranchStatus> response = new ResponseGenericPage<>();
         try {
             Set<String> descendantCodes = findDescendantStoreCodes(storeCode);
@@ -587,10 +625,7 @@ public class OrganizationService implements OrgFilterService {
             }
 
             // 협회등록지점장 휴대폰 조회
-            Set<String> managerCodes = storeMap.values().stream()
-                    .map(DtoStoreMaster::getAssociationBranchManagerCode)
-                    .filter(StringUtils::hasText)
-                    .collect(Collectors.toSet());
+            Set<String> managerCodes = storeMap.values().stream().map(DtoStoreMaster::getAssociationBranchManagerCode).filter(StringUtils::hasText).collect(Collectors.toSet());
             Map<String, String> managerMobileMap = new HashMap<>();
             if (!managerCodes.isEmpty()) {
                 employeeRepository.findAllById(managerCodes).forEach(e -> {
@@ -622,8 +657,7 @@ public class OrganizationService implements OrgFilterService {
                 dto.setDesignerCount(employeeCountMap.getOrDefault(store.getStoreCode(), 0L).intValue());
                 // manager mobile
                 if (StringUtils.hasText(store.getAssociationBranchManagerCode())) {
-                    dto.setAssociationBranchManagerMobile(
-                            managerMobileMap.get(store.getAssociationBranchManagerCode()));
+                    dto.setAssociationBranchManagerMobile(managerMobileMap.get(store.getAssociationBranchManagerCode()));
                 }
 
                 dtos.add(dto);
@@ -652,9 +686,7 @@ public class OrganizationService implements OrgFilterService {
      */
     private Map<String, DtoStoreMaster> buildStoreMap(Set<String> storeCodes) {
         Map<String, DtoStoreMaster> map = new HashMap<>();
-        storeMasterRepository.findAllById(storeCodes).stream()
-                .map(DtoStoreMaster::new)
-                .forEach(s -> map.put(s.getStoreCode(), s));
+        storeMasterRepository.findAllById(storeCodes).stream().map(DtoStoreMaster::new).forEach(s -> map.put(s.getStoreCode(), s));
         // 부모 코드 추가 조회
         Set<String> parentCodes = new HashSet<>();
         for (DtoStoreMaster s : map.values()) {
@@ -664,9 +696,7 @@ public class OrganizationService implements OrgFilterService {
         }
         parentCodes.removeAll(map.keySet());
         if (!parentCodes.isEmpty()) {
-            storeMasterRepository.findAllById(parentCodes).stream()
-                    .map(DtoStoreMaster::new)
-                    .forEach(s -> map.put(s.getStoreCode(), s));
+            storeMasterRepository.findAllById(parentCodes).stream().map(DtoStoreMaster::new).forEach(s -> map.put(s.getStoreCode(), s));
         }
         return map;
     }

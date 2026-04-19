@@ -56,6 +56,7 @@ public class DtoStoreMaster {
     private String associationBranchNumber;
     private String associationBranchManagerCode;
     private String associationBranchManagerName;
+    private String associationBranchManagerMobile;
     private String agentNumber;
     private String associationDeclarationName;
     private String associationRegistrationYn;
@@ -104,6 +105,18 @@ public class DtoStoreMaster {
     private String om;
     private String businessUnitCodeCode;
     private String remarks;
+
+    // enrichment name fields (조직계층 코드 → 이름 매핑)
+    private String businessUnitName;
+    private String headquartersName;
+    private String subBranchName;  // 지점명
+    private String teamName;       // 팀명
+
+    // 등록/수정 정보
+    private String registerEmployeeCode;
+    private String registerDate;
+    private String modifyEmployeeCode;
+    private String modifyDate;
 
     public DtoStoreMaster(StoreMaster entity) {
         this.storeCode = entity.getStoreCode();
@@ -154,6 +167,7 @@ public class DtoStoreMaster {
         this.associationBranchNumber = entity.getAssociationBranchNumber();
         this.associationBranchManagerCode = entity.getAssociationBranchManagerCode();
         this.associationBranchManagerName = entity.getAssociationBranchManagerName();
+        // associationBranchManagerMobile is populated separately via native query (column may not exist in all DBs)
         this.agentNumber = entity.getAgentNumber();
         this.associationDeclarationName = entity.getAssociationDeclarationName();
         this.associationRegistrationYn = entity.getAssociationRegistrationYn();
@@ -202,5 +216,11 @@ public class DtoStoreMaster {
         this.om = entity.getOm();
         this.businessUnitCodeCode = entity.getBusinessUnitCodeCode();
         this.remarks = entity.getRemarks();
+        this.registerEmployeeCode = entity.getRegisterEmployeeCode();
+        this.registerDate = entity.getRegisterDate() != null
+                ? entity.getRegisterDate().toString().replace("T", " ") : null;
+        this.modifyEmployeeCode = entity.getModifyEmployeeCode();
+        this.modifyDate = entity.getModifyDate() != null
+                ? entity.getModifyDate().toString().replace("T", " ") : null;
     }
 }

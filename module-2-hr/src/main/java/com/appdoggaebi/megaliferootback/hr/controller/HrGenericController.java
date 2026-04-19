@@ -71,10 +71,11 @@ public class HrGenericController {
             @RequestParam(required = false) String employeeCode,
             @RequestParam(required = false) String processingStatus,
             @RequestParam(required = false) String startDate,
-            @RequestParam(required = false) String endDate) {
+            @RequestParam(required = false) String endDate,
+            @RequestParam(required = false) String storeCode) {
 
         Page<Map<String, Object>> result = hrGenericService.getDismissals(
-                employeeCode, processingStatus, startDate, endDate,
+                employeeCode, processingStatus, startDate, endDate, storeCode,
                 PageRequest.of(page, size));
         return queryPage(result);
     }
@@ -87,10 +88,11 @@ public class HrGenericController {
             @RequestParam(defaultValue = "20") int size,
             @RequestParam(required = false) String insuranceCompanyCode,
             @RequestParam(required = false) String startDate,
-            @RequestParam(required = false) String endDate) {
+            @RequestParam(required = false) String endDate,
+            @RequestParam(required = false) String storeCode) {
 
         Page<Map<String, Object>> result = hrGenericService.getAppointments(
-                insuranceCompanyCode, startDate, endDate,
+                insuranceCompanyCode, startDate, endDate, storeCode,
                 PageRequest.of(page, size));
         return queryPage(result);
     }
@@ -100,8 +102,10 @@ public class HrGenericController {
     @GetMapping("/rents")
     public GenericPageResponse getRents(
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int size) {
-        return queryPage(rentRepository.findAll(PageRequest.of(page, size)));
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(required = false) String storeCode) {
+        Page<Map<String, Object>> result = hrGenericService.getRents(storeCode, PageRequest.of(page, size));
+        return queryPage(result);
     }
 
     // ── 보수교육 (사원+점포 조인) ──
@@ -126,8 +130,10 @@ public class HrGenericController {
     @GetMapping("/guarantees")
     public GenericPageResponse getGuarantees(
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int size) {
-        return queryPage(guaranteeRepository.findAll(PageRequest.of(page, size)));
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(required = false) String storeCode) {
+        Page<Map<String, Object>> result = hrGenericService.getGuarantees(storeCode, PageRequest.of(page, size));
+        return queryPage(result);
     }
 
     // ── 증명서발급 ──
@@ -135,8 +141,10 @@ public class HrGenericController {
     @GetMapping("/certificates")
     public GenericPageResponse getCertificates(
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int size) {
-        return queryPage(certificateRepository.findAll(PageRequest.of(page, size)));
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(required = false) String storeCode) {
+        Page<Map<String, Object>> result = hrGenericService.getCertificates(storeCode, PageRequest.of(page, size));
+        return queryPage(result);
     }
 
     // ── 보험사지점코드관리(본사) ──

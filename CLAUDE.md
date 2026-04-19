@@ -299,7 +299,7 @@ orgStore.ts 트리 빌드 수정
 - **상태**: 일치 (해당 기간 수금이관 데이터 없음)
 
 ### 인사조직 > 보험사지점코드관리(본사) — 메가라이프
-- **SAZ 파일**: `fiddler/인사조직_보험사지점코드관리(본사)_필터_메가라이프.saz`
+- **SAZ 파일**: `fiddler/인사조직/인사조직_보험사지점코드관리(본사)_필터_메가라이프.saz`
 - **TX_NAME**: `insaorg:OrgInsureJijum_bonsa_s`
 - **엔드포인트**: `/api/v1/hr/organizations/insurance-branch-codes`
 - **컨트롤러**: `OrganizationController.java` (module-2-hr)
@@ -368,7 +368,7 @@ orgStore.ts 트리 빌드 수정
 - Fiddler 655건은 FP별 집계 행 + 보험사별 요약 행, 로컬 5,578건은 보험사×FP별 상세 행
 
 ### 인사조직 > 보험사지점코드조회 — 메가라이프
-- **SAZ 파일**: `fiddler/인사조직_보험사지점코드조회_필터_메가라이프.saz`
+- **SAZ 파일**: `fiddler/인사조직/인사조직_보험사지점코드조회_필터_메가라이프.saz`
 - **TX_NAME**: `insaorg:OrgInsureJijum_bonsa_s` (보험사지점코드관리(본사)와 동일 TX)
 - **엔드포인트**: `/api/v1/hr/organizations/insurance-branch-codes`
 - **컨트롤러**: `OrganizationController.java` (module-2-hr)
@@ -381,7 +381,7 @@ orgStore.ts 트리 빌드 수정
 - **상태**: 해결 완료 (동일 엔드포인트 재검증)
 
 ### 인사조직 > 조직현황 — 메가라이프 202604
-- **SAZ 파일**: `fiddler/인사조직_조직현황_필터_메가라이프.saz`
+- **SAZ 파일**: `fiddler/인사조직/인사조직_조직현황_필터_메가라이프.saz`
 - **TX_NAME**: `insaorg:OrgCmpList`
 - **엔드포인트**: `/api/v1/hr/organizations/stores`
 - **컨트롤러**: `OrganizationController.java` (module-2-hr)
@@ -416,7 +416,7 @@ orgStore.ts 트리 빌드 수정
 - MegaNet 필터: `displayYn='T'` + `closedDate='99991231'` + `storeClassification!='01'`
 
 ### 인사조직 > 직무담당 연락망 > 지점연락망 — 메가라이프
-- **SAZ 파일**: `fiddler/인사조직_직무담당 연락망_지점연락망_필터_메가라이프.saz`
+- **SAZ 파일**: `fiddler/인사조직/인사조직_직무담당 연락망_지점연락망_필터_메가라이프.saz`
 - **TX_NAME**: `insaorg:OrgCmpPgm_s`
 - **엔드포인트**: `/api/v1/hr/organizations/branch-contacts`
 - **컨트롤러**: `OrganizationController.java` (module-2-hr)
@@ -428,7 +428,7 @@ orgStore.ts 트리 빌드 수정
 - **상태**: 해결 완료
 
 ### 인사조직 > 직무담당 연락망 > 사업단연락망 — 메가에프
-- **SAZ 파일**: `fiddler/인사조직_직무담당 연락망_사업단연락망_필터_메가에프.saz`
+- **SAZ 파일**: `fiddler/인사조직/인사조직_직무담당 연락망_사업단연락망_필터_메가에프.saz`
 - **TX_NAME**: `insaorg:OrgCmpPgm_s1`
 - **엔드포인트**: `/api/v1/hr/organizations/business-unit-contacts`
 - **컨트롤러**: `OrganizationController.java` (module-2-hr)
@@ -450,7 +450,7 @@ orgStore.ts 트리 빌드 수정
 > 2. **혹시 다른 중간 테이블이나 VIEW를 통해 조인하나요?**
 
 ### 인사조직 > 조직(지점코드) 관리 — 메가라이프
-- **SAZ 파일**: `fiddler/인사조직_조직(지점코드) 관리_필터_메가라이프.saz`
+- **SAZ 파일**: `fiddler/인사조직/인사조직_조직(지점코드) 관리_필터_메가라이프.saz`
 - **페이지**: `OrgCmpPgmDept.xfdl` (좌측 트리 + 우측 9개 상세 탭)
 - **세션 수**: 10개 (1 트리 + 9 탭)
 - **검증 결과**:
@@ -474,8 +474,50 @@ orgStore.ts 트리 빌드 수정
   - Session 09 (변경이력): `SY_점포정보변경이력_NEW` 테이블 매핑, Repository 미생성
 - **상태**: 기존 엔드포인트 검증 완료, 미구현 탭 6개는 향후 구현 필요
 
+### 인사조직 > 조직(지점코드) 관리 — 메가라이프 씨제이1본부 메가라이프청주
+- **SAZ 파일**: `인사조직_조직(지점코드)관리_메가라이프_씨제이1본부_메가라이프청주.saz`
+- **세션 수**: 43개 (트리 3단계 탐색: 메가라이프→씨제이1본부→메가라이프청주)
+- **점포코드**: 0000000194 (메가라이프청주)
+- **검증 대상**: 기본정보(01_s) + 지점코드(jisacode_s)
+
+#### 기본정보 (OrgCmpPgm_01_s)
+- **Session**: 35
+- **Fiddler 컬럼 수**: 114개
+- **비교 결과**: 15개 주요 필드 중 **14개 완전 일치**
+  - 점포코드, 점포명, 협회등록유무, 협회지점번호, 협회등록지점장명, 협회신고명, 전화번호, 팩스번호, 지역코드, 주소, 우편번호, 평수, 개설일자, 폐쇄일자
+  - `협회등록지점장휴대폰`: Fiddler=01071846125 vs Local=null (**DB 덤프에 컬럼 미존재**)
+- **DB 컬럼 확인**: `INFORMATION_SCHEMA.COLUMNS` 조회 → `협회등록지점장휴대폰` 컬럼 미존재
+- **상태**: DB 컬럼 미존재 1건 제외 완전 일치
+
+#### 지점코드 (OrgCmpPgm_jisacode_s)
+- **Session**: 36
+- **Fiddler(원본)**: 37건 (1건 중복)
+- **로컬서버**: 36건
+- **코드 비교**: 36개 보험사코드 **완전 일치** (ISR101~ISR213)
+- **필드 비교**: 보험사명, 관리지점장, 담당총무, 연락처, 아이디, 패스워드 — 31건 필드 차이 존재
+  - 차이 원인: DB 덤프 시점(2026.03) vs Fiddler 캡처 시점(2026.04) 데이터 변경
+  - XML `&#32;` entity vs 실제 공백 → 실질 동일
+- **수정 내용**:
+  1. 보험사명 enrichment: `증번관리` 테이블 데이터 부족 → ISR코드→보험사명 정적 매핑 적용
+     - `OrganizationService.INSURANCE_COMPANY_NAME_MAP`: 36개 ISR코드→보험사명
+     - `ContractService.INSURANCE_COMPANY_NAME_STATIC`: 동일 정적 매핑 + DB 데이터 override
+  2. 프론트엔드 OrgCode.tsx: branchCodeColumns 키 수정 (designManager, contactNumber, managementSubBranchManager, userId, password)
+  3. 협회등록정보: `hrApi.getStore(code)` → `storeDetail` state 바인딩
+  4. InsuranceBranchCode.tsx, InsuranceBranchCodeHq.tsx: 컬럼 키 수정 + API 통합
+- **상태**: 해결 완료 (보험사코드 36건 완전 일치, 협회등록정보 14/15필드 일치)
+
+#### 보험사코드→보험사명 매핑 주의사항
+- `증번관리` 테이블에는 2건만 유효 매핑 존재 (ISR203→MG손보, ISR207→현대해상)
+- DB에 보험사명 마스터 테이블 없음 → 정적 매핑 `INSURANCE_COMPANY_NAME_MAP` 사용
+- 새로운 보험사 코드 추가 시 정적 매핑 업데이트 필요
+
+#### DB 미존재 컬럼 주의사항
+- `점포마스터.협회등록지점장휴대폰`: Fiddler 응답에 존재하지만 DB 덤프에 컬럼 없음
+- DtoStoreMaster에 `associationBranchManagerMobile` 필드는 추가했으나 현재 항상 null
+- DB 컬럼 추가 시 StoreMaster 엔티티에 `@Column(name = "협회등록지점장휴대폰")` 추가 필요
+
 ### 인사조직 > 협회 > 개설,변경,폐점 신청 — 메가라이프 2022/01
-- **SAZ 파일**: `fiddler/인사조직_협회_개설,변경,폐점 신정_필터_메가라이프_신청자수_2022_01.saz`
+- **SAZ 파일**: `fiddler/인사조직/인사조직_협회_개설,변경,폐점 신정_필터_메가라이프_신청자수_2022_01.saz`
 - **TX_NAME**: `insaorg:OrgRequestPgm_s`
 - **엔드포인트**: `/api/v1/hr/organizations/gs-applications`
 - **컨트롤러**: `OrganizationController.java` (module-2-hr)
@@ -487,7 +529,7 @@ orgStore.ts 트리 빌드 수정
 - **상태**: 해결 완료
 
 ### 인사조직 > 협회 > 지점현황 — 메가라이프
-- **SAZ 파일**: `fiddler/인사조직_협회_지점현황_필터_메가라이프.saz`
+- **SAZ 파일**: `fiddler/인사조직/인사조직_협회_지점현황_필터_메가라이프.saz`
 - **TX_NAME**: `insaorg:OrgCmpPgm_HYList`
 - **엔드포인트**: `/api/v1/hr/organizations/association-branches`
 - **컨트롤러**: `OrganizationController.java` (module-2-hr)
@@ -501,7 +543,7 @@ orgStore.ts 트리 빌드 수정
 - **상태**: 해결 완료
 
 ### 인사조직 > 신청서(후보자) > 재입사(전출입)신청 — 메가라이프 20220101~20220131
-- **SAZ 파일**: `fiddler/인사조직_신청서(후보자)_재입사(전출입)신청_필터_메가라이프_20220101~20220131.saz`
+- **SAZ 파일**: `fiddler/인사조직/인사조직_신청서(후보자)_재입사(전출입)신청_필터_메가라이프_20220101~20220131.saz`
 - **TX_NAME**: `insaorg:PersonnelChange_s2`
 - **페이지**: `PersonnelChange.xfdl`
 - **테이블**: `사원_전출입관리` (EmployeeTransferManagement)
@@ -522,7 +564,7 @@ orgStore.ts 트리 빌드 수정
 - **상태**: 엔드포인트 구현 완료, P1 필터 매핑 미해결
 
 ### 인사조직 > 신청서(후보자) > 후보자등록 — 메가라이프 20220101~20220131
-- **SAZ 파일**: `fiddler/인사조직_신청서(후보자)_후보자등록_필터_메가라이프_20220101~20220131.saz`
+- **SAZ 파일**: `fiddler/인사조직/인사조직_신청서(후보자)_후보자등록_필터_메가라이프_20220101~20220131.saz`
 - **TX_NAME**: `insaorg:FpNewMember_s`, `insaorg:FpNewMember_static_2`
 - **페이지**: `FpNewMember.xfdl`
 - **테이블**: `사원_후보자_영업사원` (EmployeeHBJOOEmployee) — **`사원_후보자_임직원`이 아님!**
@@ -539,8 +581,8 @@ orgStore.ts 트리 빌드 수정
 - **상태**: 해결 완료 (완전 일치)
 
 ### 인사조직 > 인사관리 > 사원관리 > 사원정보 — 메가라이프, 송병태(M430001)
-- **SAZ 파일**: `fiddler/인사조직_인사관리_사원관리_사원정보_필터_메가라이프_송병태[대표이사]선택시.saz`
-- **SAZ 파일 (관리자)**: `fiddler/인사조직_인사관리_사원관리_사원정보(관리자)_필터_메가라이프_송병태[대표이사]선택시.saz`
+- **SAZ 파일**: `fiddler/인사조직/인사조직_인사관리_사원관리_사원정보_필터_메가라이프_송병태[대표이사]선택시.saz`
+- **SAZ 파일 (관리자)**: `fiddler/인사조직/인사조직_인사관리_사원관리_사원정보(관리자)_필터_메가라이프_송병태[대표이사]선택시.saz`
 - **페이지**: `SawonRegPgm_S.xfdl` / `SawonRegPgm.xfdl` (관리자)
 - **세션 수**: 31개 (일반) / 33개 (관리자)
 - **구조**: 좌측 사원 트리 + 우측 탭 기반 상세 (16개 SQL)
@@ -572,7 +614,7 @@ orgStore.ts 트리 빌드 수정
 - **상태**: 기본정보 조회만 구현, 나머지 14개 탭 API 미구현
 
 ### 인사조직 > 인사관리 > 사원관리 > 사원현황조회 — 메가라이프 20220101~20220131
-- **SAZ 파일**: `fiddler/인사조직_인사관리_사원관리_사원현황조회_필터_메가라이프_20220101~20220131.saz`
+- **SAZ 파일**: `fiddler/인사조직/인사조직_인사관리_사원관리_사원현황조회_필터_메가라이프_20220101~20220131.saz`
 - **TX_NAME**: `insaorg:SawonList`
 - **페이지**: `SawonListF.xfdl`
 - **엔드포인트**: `GET /api/v1/hr/employees/status`
@@ -592,14 +634,14 @@ orgStore.ts 트리 빌드 수정
 
 ### 인사조직 > 지점자산(시설)관리 > 보험사전산신청 — 메가라이프 20220101~20220131
 - **SAZ 파일**: 없음 (스크린샷만 존재)
-- **스크린샷**: `fiddler/인사조직_지점자산(시설)관리_보험사전산신청_필터_메가라이프_20220101~20220131.png`
+- **스크린샷**: `fiddler/인사조직/인사조직_지점자산(시설)관리_보험사전산신청_필터_메가라이프_20220101~20220131.png`
 - **Fiddler(원본)**: 0건 (No Data)
 - **테이블**: `점포_보험사전산신청` (StoreInsuranceCompanyJSApplication)
 - **로컬 엔드포인트**: **미구현** (엔티티만 존재, Repository 없음)
 - **상태**: 엔드포인트 미구현 (데이터 없음)
 
 ### 인사조직 > 지점자산(시설)관리 > 사업단(전산,비품)관리 — 메가라이프
-- **SAZ 파일**: `fiddler/인사조직_지점자산(시설)관리_사업단(전산,비품)관리_필터_메가라이프.saz`
+- **SAZ 파일**: `fiddler/인사조직/인사조직_지점자산(시설)관리_사업단(전산,비품)관리_필터_메가라이프.saz`
 - **TX_NAME**: `insaorg:EquipmentSaupdanPgm_s`
 - **페이지**: `EquipmentSaupdanPgm.xfdl`
 - **테이블**: `점포_자산비품관리_사업단` (StoreAssetEquipmentManagementBusinessD)
@@ -613,7 +655,7 @@ orgStore.ts 트리 빌드 수정
 - **상태**: 해결 완료 (DB 덤프 시점 차이)
 
 ### 인사조직 > 지점자산(시설)관리 > 지점임차관리 — 메가라이프 20220101~20220131
-- **SAZ 파일**: `fiddler/인사조직_지점자산(시설)관리_지점임차관리_필터_메가라이프_20220101~20220131.saz`
+- **SAZ 파일**: `fiddler/인사조직/인사조직_지점자산(시설)관리_지점임차관리_필터_메가라이프_20220101~20220131.saz`
 - **TX_NAME**: `insaorg:StoreLeaseManagement_s`
 - **페이지**: `StoreLeaseManagement.xfdl`
 - **테이블**: `점포_임차정보` (StoreOChInfo)
@@ -621,4 +663,68 @@ orgStore.ts 트리 빌드 수정
 - **Fiddler(원본)**: 0건
 - **로컬 엔드포인트**: **미구현** (`GET /generic/rents`는 `점포_임대료_마스터` 테이블로 다른 데이터)
 - **상태**: 엔드포인트 미구현 (데이터 없음)
+
+### 인사조직 > 인사관리 > 사원관리 > 보수교육관리 — 메가라이프
+- **TX_NAME**: `insaorg:SawonRegPgm_bosuS_s`
+- **엔드포인트**: `GET /api/v1/hr/generic/continuing-education`
+- **컨트롤러**: `HrGenericController.java` (module-2-hr)
+- **서비스**: `HrGenericService.getContinuingEducation()`
+- **파라미터**: storeCode=0000000010
+- **Fiddler(원본)**: 15건
+- **로컬서버**: 15건
+- **비교**: 15건 **완전 일치**
+- **상태**: 해결 완료 (완전 일치)
+
+### 인사조직 > 인사관리 > 사원관리 > 사용인코드(보험사) — 메가라이프
+- **엔드포인트**: `GET /api/v1/hr/agent-codes`
+- **컨트롤러**: `AgentCodeController.java` (module-2-hr)
+- **서비스**: `AgentCodeService.findAgentCodesResponse()`
+- **파라미터**: storeCode=0000000010
+- **Fiddler(원본)**: 5,480건
+- **로컬서버**: 5,429건
+- **비교**: 0.9% 차이
+- **상태**: 근사 일치
+
+### 인사조직 > 인사관리 > 사원관리 > 사용인코드(사원) — 메가라이프
+- **엔드포인트**: `GET /api/v1/hr/agent-codes/by-employee`
+- **컨트롤러**: `AgentCodeController.java` (module-2-hr)
+- **서비스**: `AgentCodeService.findAgentCodesByEmployee()`
+- **파라미터**: storeCode=0000000010
+- **Fiddler(원본)**: 252건
+- **로컬서버**: 250건
+- **비교**: 0.8% 차이
+- **상태**: 근사 일치
+
+### 인사조직 > 인사관리 > 사원관리 > 사용인코드_사업단(보험사) — 메가라이프
+- **엔드포인트**: `GET /api/v1/hr/agent-codes/business-unit`
+- **컨트롤러**: `AgentCodeController.java` (module-2-hr)
+- **서비스**: `AgentCodeService.findAgentCodesBusinessD()`
+- **파라미터**: storeCode=0000000010
+- **Fiddler(원본)**: 5,490건
+- **로컬서버**: 5,437건
+- **비교**: 0.97% 차이
+- **상태**: 근사 일치
+
+### 인사조직 > 인사관리 > 지점별 재적 — 메가라이프 202201
+- **엔드포인트**: `GET /api/v1/hr/employees/branch-enrollment`
+- **컨트롤러**: `EmployeeController.java` (module-2-hr)
+- **서비스**: `BranchEnrollmentService.getBranchEnrollment()`
+- **파라미터**: baseMonth=202201, storeCode=0000000010
+- **Fiddler(원본)**: 177건 (ROW_LEVEL: 0=1, 1=1, 2=17, 3=42, 4=113, 기타=3)
+  - 전체 당월=7,916, 사업단 당월=584
+  - 사업단장=1, 본부장=13, 지점장=27, FC=538, 내근=5
+- **로컬서버**: 180건 (ROW_LEVEL: 0=1, 1=1, 2=16, 3=43, 4=119)
+  - 전체 당월=7,994, 사업단 당월=580
+  - 사업단장=1, 본부장=10, 지점장=30, FC=537, 내근=2
+- **차이 분석**:
+  - 행 수 180 vs 177 (3행 차이): 본부 1개 부족(-1), 지점 1개 초과(+1), 센터 6개 초과(+6)
+  - 당월 580 vs 584: `사원구분='영업사원'` 필터 적용 시 580명 (Fiddler는 일부 임직원 포함 추정)
+  - 분류 미세 차이: 관리직 합계(41 vs 41) 동일, 본부장/지점장 분할만 다름
+  - 전체 당월 7,994 vs 7,916: 회사 전체 카운트도 ~1% 차이 (DB 덤프 시점 차이)
+- **구현 방식**: EntityManager 네이티브 쿼리 (module-2-hr ↔ module-9-system 순환의존 회피)
+  - 사원 중심 그루핑: 사원의 본부/지점/센터 필드로 계층 구성
+  - 필터: `재직여부=N'재직' AND 사원구분=N'영업사원' AND 사업단=?`
+  - 분류: 직급코드 B00→사업단장, C00→본부장, D00→지점장, A*→내근, else→FC
+  - 당월=0 행 스킵 (ROW_LEVEL 2+)
+- **상태**: 근사 일치 (98.3% 행 수, 99.3% 당월 인원)
 

@@ -721,31 +721,42 @@ public class ContractService {
 
     // ========== 보험사명 조회 ���통 ==========
 
+    private static final Map<String, String> INSURANCE_COMPANY_NAME_STATIC = Map.ofEntries(
+            Map.entry("ISR101", "교보생명"), Map.entry("ISR102", "DB생명"),
+            Map.entry("ISR103", "동양생명"), Map.entry("ISR104", "흥국생명"),
+            Map.entry("ISR105", "KDB생명"), Map.entry("ISR106", "미래에셋생명"),
+            Map.entry("ISR107", "한화생명"), Map.entry("ISR108", "삼성생명"),
+            Map.entry("ISR109", "AIA생명"), Map.entry("ISR110", "ABL생명"),
+            Map.entry("ISR112", "메트라이프"), Map.entry("ISR113", "iM라이프"),
+            Map.entry("ISR114", "라이나생명"), Map.entry("ISR115", "PCA생명"),
+            Map.entry("ISR116", "NH생명"), Map.entry("ISR117", "푸본현대생명"),
+            Map.entry("ISR118", "신한라이프"), Map.entry("ISR119", "KB라이프"),
+            Map.entry("ISR120", "처브라이프생명"), Map.entry("ISR121", "푸르덴셜생명"),
+            Map.entry("ISR122", "IBK연금"), Map.entry("ISR124", "카디프생명"),
+            Map.entry("ISR126", "하나생명"), Map.entry("ISR201", "KB손보"),
+            Map.entry("ISR202", "DB손보"), Map.entry("ISR203", "MG손보"),
+            Map.entry("ISR204", "AIG손보"), Map.entry("ISR205", "메리츠화재"),
+            Map.entry("ISR206", "한화손보"), Map.entry("ISR207", "현대해상"),
+            Map.entry("ISR208", "흥국화재"), Map.entry("ISR209", "롯데손보"),
+            Map.entry("ISR210", "삼성화재"), Map.entry("ISR211", "하나손보"),
+            Map.entry("ISR212", "농협손보"), Map.entry("ISR213", "라이나손보")
+    );
+
     private Map<String, String> loadInsuranceNameMap() {
-        Map<String, String> map = new HashMap<>();
-        // 증번관리 테이블에서 보험사코드→보험사명 매핑 (ISR114→라이나생명 등)
+        Map<String, String> map = new HashMap<>(INSURANCE_COMPANY_NAME_STATIC);
+        // 증번관리 테이블에서 보험사코드→보험사명 매핑 (DB 데이터가 있으면 override)
         try {
             List<Object[]> insuranceNames = contractMasterRepository.findDistinctInsuranceCompanyNames();
             for (Object[] row : insuranceNames) {
                 if (row[0] != null && row[1] != null) {
-                    map.put(row[0].toString().trim(), row[1].toString().trim());
+                    String name = row[1].toString().trim();
+                    if (!name.isEmpty()) {
+                        map.put(row[0].toString().trim(), name);
+                    }
                 }
             }
         } catch (Exception e) {
             log.debug("증번관리 보험사명 조회 실패: {}", e.getMessage());
-        }
-        // 증번관리2 테이블 폴백
-        if (map.isEmpty()) {
-            try {
-                List<Object[]> names2 = contractMasterRepository.findDistinctInsuranceCompanyNames2();
-                for (Object[] row : names2) {
-                    if (row[0] != null && row[1] != null) {
-                        map.put(row[0].toString().trim(), row[1].toString().trim());
-                    }
-                }
-            } catch (Exception e) {
-                log.debug("증번관리2 보험사명 조회 실패: {}", e.getMessage());
-            }
         }
         return map;
     }
