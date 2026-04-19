@@ -31,6 +31,7 @@ public class ContractSubController {
     @GetMapping("/overdue-lapsed")
     public ResponseOverdueLapsedPage getOverdueLapsed(
             @RequestParam(required = false) String storeCode,
+            @RequestParam(required = false) String insuranceTypeCode,
             @RequestParam(required = false) String insuranceCompanyCode,
             @RequestParam(required = false) String collectionStatus,
             @RequestParam(required = false) String employeeCode,
@@ -46,7 +47,7 @@ public class ContractSubController {
             @RequestParam(required = false) String installmentTo) {
 
         return contractService.searchOverdueLapsedResponse(
-                storeCode, insuranceCompanyCode, collectionStatus,
+                storeCode, insuranceTypeCode, insuranceCompanyCode, collectionStatus,
                 employeeCode, policyNumber,
                 contractMonthFrom, contractMonthTo,
                 lastPaymentMonthFrom, lastPaymentMonthTo,
@@ -105,6 +106,24 @@ public class ContractSubController {
             @RequestParam(required = false) String employmentStatus) {
 
         return contractService.searchRetentionRateResponse(
+                storeCode, employeeCode, employeeName,
+                calculationMonth, insuranceCompanyCode,
+                employmentStatus);
+    }
+
+    /**
+     * 유지율(고액) FP별
+     */
+    @GetMapping("/retention-rate-high")
+    public ResponseRetentionRatePage getRetentionRateHigh(
+            @RequestParam(required = false) String storeCode,
+            @RequestParam(required = false) String employeeCode,
+            @RequestParam(required = false) String employeeName,
+            @RequestParam(required = false) String calculationMonth,
+            @RequestParam(required = false) String insuranceCompanyCode,
+            @RequestParam(required = false) String employmentStatus) {
+
+        return contractService.searchRetentionRateHighResponse(
                 storeCode, employeeCode, employeeName,
                 calculationMonth, insuranceCompanyCode,
                 employmentStatus);

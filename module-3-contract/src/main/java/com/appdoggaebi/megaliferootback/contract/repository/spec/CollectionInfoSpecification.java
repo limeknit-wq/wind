@@ -5,6 +5,8 @@ import jakarta.persistence.criteria.Expression;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.util.StringUtils;
 
+import java.util.Set;
+
 public class CollectionInfoSpecification {
 
     private CollectionInfoSpecification() {
@@ -74,6 +76,13 @@ public class CollectionInfoSpecification {
         return (root, query, cb) ->
                 StringUtils.hasText(contractor)
                         ? cb.like(root.get("contractor"), "%" + contractor + "%")
+                        : null;
+    }
+
+    public static Specification<CollectionInfo> employeeCodeIn(Set<String> employeeCodes) {
+        return (root, query, cb) ->
+                (employeeCodes != null && !employeeCodes.isEmpty())
+                        ? root.get("employeeCode").in(employeeCodes)
                         : null;
     }
 }

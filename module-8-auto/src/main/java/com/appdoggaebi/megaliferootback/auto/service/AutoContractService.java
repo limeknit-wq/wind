@@ -227,6 +227,53 @@ public class AutoContractService {
     }
 
     /**
+     * 배서 전체 목록 조회 (필터 조건 적용)
+     */
+    public ResponseAutoEndorsementPage findAllEndorsementsResponse(
+            String insuranceCompanyCode, String endorsementType,
+            String dateFrom, String dateTo, String contractor) {
+        ResponseAutoEndorsementPage response = new ResponseAutoEndorsementPage();
+        try {
+            Specification<AutoEndorsement> spec = (root, query, cb) -> {
+                List<Predicate> predicates = new ArrayList<>();
+                if (insuranceCompanyCode != null && !insuranceCompanyCode.isBlank()) {
+                    predicates.add(cb.equal(root.get("insuranceCompanyCode"), insuranceCompanyCode));
+                }
+                if (endorsementType != null && !endorsementType.isBlank()) {
+                    predicates.add(cb.equal(root.get("endorsementType"), endorsementType));
+                }
+                if (dateFrom != null && !dateFrom.isBlank()) {
+                    predicates.add(cb.greaterThanOrEqualTo(root.get("DateValue"), dateFrom));
+                }
+                if (dateTo != null && !dateTo.isBlank()) {
+                    predicates.add(cb.lessThanOrEqualTo(root.get("DateValue"), dateTo));
+                }
+                return cb.and(predicates.toArray(new Predicate[0]));
+            };
+            List<AutoEndorsement> list = autoEndorsementRepository.findAll(spec);
+            List<DtoAutoEndorsement> dtoList = list.stream().map(DtoAutoEndorsement::new).collect(Collectors.toList());
+
+            response.setResult(true);
+            response.setMessage("조회 성공");
+            response.setContent(dtoList);
+            response.setTotalElements(dtoList.size());
+            response.setTotalPages(1);
+            response.setSize(dtoList.size());
+            response.setCurrentPage(0);
+        } catch (Exception e) {
+            log.error("배서 전체 목록 조회 실패: {}", e.getMessage(), e);
+            response.setResult(false);
+            response.setMessage("조회 실패: " + e.getMessage());
+            response.setContent(List.of());
+            response.setTotalElements(0);
+            response.setTotalPages(0);
+            response.setSize(0);
+            response.setCurrentPage(0);
+        }
+        return response;
+    }
+
+    /**
      * 배서 목록 조회 (Response)
      */
     public ResponseAutoEndorsementPage findEndorsementsResponse(Long contractNumber) {

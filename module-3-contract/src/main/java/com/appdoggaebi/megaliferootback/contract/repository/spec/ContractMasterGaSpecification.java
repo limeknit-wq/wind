@@ -133,4 +133,11 @@ public class ContractMasterGaSpecification {
                         ? cb.equal(root.get("productCategory"), productCategory)
                         : null;
     }
+
+    public static Specification<ContractMasterGa> paymentMethodEquals(String paymentMethod) {
+        return (root, query, cb) ->
+                StringUtils.hasText(paymentMethod)
+                        ? cb.equal(root.get("paymentMethod"), paymentMethod)
+                        : null;
+    }
 }

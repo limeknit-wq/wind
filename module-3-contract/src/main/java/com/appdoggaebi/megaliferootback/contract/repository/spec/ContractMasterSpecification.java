@@ -141,6 +141,13 @@ public class ContractMasterSpecification {
                         : null;
     }
 
+    public static Specification<ContractMaster> contractTransferTypeEquals(String contractTransferType) {
+        return (root, query, cb) ->
+                StringUtils.hasText(contractTransferType)
+                        ? cb.equal(root.get("contractTransferType"), contractTransferType)
+                        : null;
+    }
+
     public static Specification<ContractMaster> lastPaymentMonthBetween(String from, String to) {
         return (root, query, cb) -> {
             String normFrom = from != null ? from.replace("-", "") : null;

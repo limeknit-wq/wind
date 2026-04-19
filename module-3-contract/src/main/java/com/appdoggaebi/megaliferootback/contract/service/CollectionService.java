@@ -1,5 +1,6 @@
 package com.appdoggaebi.megaliferootback.contract.service;
 
+import com.appdoggaebi.megaliferootback.common.service.OrgFilterService;
 import com.appdoggaebi.megaliferootback.contract.domain.dto.DtoCollectionInfo;
 import com.appdoggaebi.megaliferootback.contract.domain.dto.DtoCollectionNumberManagement;
 import com.appdoggaebi.megaliferootback.contract.domain.dto.DtoContractSGMaster;
@@ -22,8 +23,10 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
@@ -35,11 +38,13 @@ public class CollectionService {
     private final CollectionInfoRepository collectionInfoRepository;
     private final CollectionNumberManagementRepository collectionNumberManagementRepository;
     private final ContractSGMasterRepository contractSGMasterRepository;
+    private final OrgFilterService orgFilterService;
 
     /**
      * 수납정보 목록 조회 (다중 필터)
      */
     public Page<CollectionInfo> searchCollections(
+            String storeCode,
             String insuranceCompany,
             String policyNumber,
             String employeeCode,
@@ -60,6 +65,14 @@ public class CollectionService {
                 .and(CollectionInfoSpecification.collectionEmployeeCodeEquals(collectionEmployeeCode))
                 .and(CollectionInfoSpecification.collectionStatusEquals(collectionStatus))
                 .and(CollectionInfoSpecification.contractorContains(contractor));
+
+        // storeCode 조직필터: 하위 조직 사원코드 기반 필터링
+        if (StringUtils.hasText(storeCode)) {
+            Set<String> empCodes = orgFilterService.resolveEmployeeCodesByStoreCode(storeCode);
+            if (empCodes != null && !empCodes.isEmpty()) {
+                spec = spec.and(CollectionInfoSpecification.employeeCodeIn(empCodes));
+            }
+        }
 
         return collectionInfoRepository.findAll(spec, pageable);
     }
@@ -115,6 +128,7 @@ public class CollectionService {
      * 수납정보 목록 조회 - Response 반환
      */
     public ResponseCollectionInfoPage searchCollectionsResponse(
+            String storeCode,
             String insuranceCompany,
             String policyNumber,
             String employeeCode,
@@ -129,6 +143,7 @@ public class CollectionService {
         ResponseCollectionInfoPage response = new ResponseCollectionInfoPage();
         try {
             Page<CollectionInfo> page = searchCollections(
+                    storeCode,
                     insuranceCompany, policyNumber, employeeCode,
                     collectionDateFrom, collectionDateTo,
                     recruitEmployeeCode, collectionEmployeeCode,

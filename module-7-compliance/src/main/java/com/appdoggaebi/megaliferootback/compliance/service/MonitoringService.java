@@ -1,5 +1,6 @@
 package com.appdoggaebi.megaliferootback.compliance.service;
 
+import com.appdoggaebi.megaliferootback.common.service.OrgFilterService;
 import com.appdoggaebi.megaliferootback.compliance.domain.entity.RiskGOContractMMaintenance;
 import com.appdoggaebi.megaliferootback.compliance.domain.entity.RiskGSContract;
 import com.appdoggaebi.megaliferootback.compliance.domain.entity.RiskBGD;
@@ -25,6 +26,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
@@ -32,34 +34,41 @@ import java.util.stream.Collectors;
 @Transactional(readOnly = true)
 public class MonitoringService {
 
+    private final OrgFilterService orgFilterService;
     private final RiskGOContractMMaintenanceRepository riskGOContractMMaintenanceRepository;
     private final RiskGSContractRepository riskGSContractRepository;
     private final RiskBGDRepository riskBGDRepository;
     private final RiskContractDGSGSCurrentMonthRepository riskContractDGSGSCurrentMonthRepository;
     private final RiskOMOChJJContractRepository riskOMOChJJContractRepository;
 
-    // --- High Amount Lapse / Non-Maintenance (고액계약미유지) ---
-
-    public List<RiskGOContractMMaintenance> findHighAmountLapse(String baseMonth, String progressStatus, String employeeCode) {
-        if (baseMonth != null && progressStatus != null) {
-            return riskGOContractMMaintenanceRepository.findByBaseMonthAndProgressStatus(baseMonth, progressStatus);
-        }
-        if (baseMonth != null && employeeCode != null) {
-            return riskGOContractMMaintenanceRepository.findByBaseMonthAndRelatedEmployeeCode(baseMonth, employeeCode);
-        }
-        if (baseMonth != null) {
-            return riskGOContractMMaintenanceRepository.findByBaseMonth(baseMonth);
-        }
-        if (employeeCode != null) {
-            return riskGOContractMMaintenanceRepository.findByRelatedEmployeeCode(employeeCode);
-        }
-        return riskGOContractMMaintenanceRepository.findAll();
+    private Set<String> resolveEmpCodes(String storeCode) {
+        if (storeCode == null || storeCode.isEmpty()) return null;
+        return orgFilterService.resolveEmployeeCodesByStoreCode(storeCode);
     }
 
-    public ResponseRiskHighAmountLapsePage findHighAmountLapseResponse(String baseMonth, String progressStatus, String employeeCode, int page, int size) {
+    // --- High Amount Lapse / Non-Maintenance (고액계약미유지) ---
+
+    public List<RiskGOContractMMaintenance> findHighAmountLapse(String storeCode, String baseMonth, String progressStatus, String employeeCode) {
+        Set<String> empCodes = resolveEmpCodes(storeCode);
+        if (baseMonth != null && progressStatus != null) {
+            return filterByRelatedEmpCodes(riskGOContractMMaintenanceRepository.findByBaseMonthAndProgressStatus(baseMonth, progressStatus), empCodes);
+        }
+        if (baseMonth != null && employeeCode != null) {
+            return filterByRelatedEmpCodes(riskGOContractMMaintenanceRepository.findByBaseMonthAndRelatedEmployeeCode(baseMonth, employeeCode), empCodes);
+        }
+        if (baseMonth != null) {
+            return filterByRelatedEmpCodes(riskGOContractMMaintenanceRepository.findByBaseMonth(baseMonth), empCodes);
+        }
+        if (employeeCode != null) {
+            return filterByRelatedEmpCodes(riskGOContractMMaintenanceRepository.findByRelatedEmployeeCode(employeeCode), empCodes);
+        }
+        return filterByRelatedEmpCodes(riskGOContractMMaintenanceRepository.findAll(), empCodes);
+    }
+
+    public ResponseRiskHighAmountLapsePage findHighAmountLapseResponse(String storeCode, String baseMonth, String progressStatus, String employeeCode, int page, int size) {
         ResponseRiskHighAmountLapsePage response = new ResponseRiskHighAmountLapsePage();
         try {
-            List<RiskGOContractMMaintenance> entities = findHighAmountLapse(baseMonth, progressStatus, employeeCode);
+            List<RiskGOContractMMaintenance> entities = findHighAmountLapse(storeCode, baseMonth, progressStatus, employeeCode);
             List<DtoRiskHighAmountLapse> dtoList = entities.stream()
                     .map(DtoRiskHighAmountLapse::new)
                     .collect(Collectors.toList());
@@ -83,23 +92,24 @@ public class MonitoringService {
 
     // --- Duplicate Contracts (중복계약 / 계약다건설계사) ---
 
-    public List<RiskContractDGSGSCurrentMonth> findDuplicateContracts(String baseMonth, String employeeCode) {
+    public List<RiskContractDGSGSCurrentMonth> findDuplicateContracts(String storeCode, String baseMonth, String employeeCode) {
+        Set<String> empCodes = resolveEmpCodes(storeCode);
         if (baseMonth != null && employeeCode != null) {
-            return riskContractDGSGSCurrentMonthRepository.findByBaseMonthAndRelatedEmployeeCode(baseMonth, employeeCode);
+            return filterByRelatedEmpCodesDGSGS(riskContractDGSGSCurrentMonthRepository.findByBaseMonthAndRelatedEmployeeCode(baseMonth, employeeCode), empCodes);
         }
         if (baseMonth != null) {
-            return riskContractDGSGSCurrentMonthRepository.findByBaseMonth(baseMonth);
+            return filterByRelatedEmpCodesDGSGS(riskContractDGSGSCurrentMonthRepository.findByBaseMonth(baseMonth), empCodes);
         }
         if (employeeCode != null) {
-            return riskContractDGSGSCurrentMonthRepository.findByRelatedEmployeeCode(employeeCode);
+            return filterByRelatedEmpCodesDGSGS(riskContractDGSGSCurrentMonthRepository.findByRelatedEmployeeCode(employeeCode), empCodes);
         }
-        return riskContractDGSGSCurrentMonthRepository.findAll();
+        return filterByRelatedEmpCodesDGSGS(riskContractDGSGSCurrentMonthRepository.findAll(), empCodes);
     }
 
-    public ResponseRiskDuplicateContractPage findDuplicateContractsResponse(String baseMonth, String employeeCode, int page, int size) {
+    public ResponseRiskDuplicateContractPage findDuplicateContractsResponse(String storeCode, String baseMonth, String employeeCode, int page, int size) {
         ResponseRiskDuplicateContractPage response = new ResponseRiskDuplicateContractPage();
         try {
-            List<RiskContractDGSGSCurrentMonth> entities = findDuplicateContracts(baseMonth, employeeCode);
+            List<RiskContractDGSGSCurrentMonth> entities = findDuplicateContracts(storeCode, baseMonth, employeeCode);
             List<DtoRiskDuplicateContract> dtoList = entities.stream()
                     .map(DtoRiskDuplicateContract::new)
                     .collect(Collectors.toList());
@@ -123,23 +133,24 @@ public class MonitoringService {
 
     // --- Self Contracts / Interest Contracts (자기계약 / 관심계약) ---
 
-    public List<RiskGSContract> findSelfContracts(String baseMonth, String employeeCode) {
+    public List<RiskGSContract> findSelfContracts(String storeCode, String baseMonth, String employeeCode) {
+        Set<String> empCodes = resolveEmpCodes(storeCode);
         if (baseMonth != null && employeeCode != null) {
-            return riskGSContractRepository.findByBaseMonthAndEmployeeCode(baseMonth, employeeCode);
+            return filterByEmpCodesGS(riskGSContractRepository.findByBaseMonthAndEmployeeCode(baseMonth, employeeCode), empCodes);
         }
         if (baseMonth != null) {
-            return riskGSContractRepository.findByBaseMonth(baseMonth);
+            return filterByEmpCodesGS(riskGSContractRepository.findByBaseMonth(baseMonth), empCodes);
         }
         if (employeeCode != null) {
-            return riskGSContractRepository.findByEmployeeCode(employeeCode);
+            return filterByEmpCodesGS(riskGSContractRepository.findByEmployeeCode(employeeCode), empCodes);
         }
-        return riskGSContractRepository.findAll();
+        return filterByEmpCodesGS(riskGSContractRepository.findAll(), empCodes);
     }
 
-    public ResponseRiskSelfContractPage findSelfContractsResponse(String baseMonth, String employeeCode, int page, int size) {
+    public ResponseRiskSelfContractPage findSelfContractsResponse(String storeCode, String baseMonth, String employeeCode, int page, int size) {
         ResponseRiskSelfContractPage response = new ResponseRiskSelfContractPage();
         try {
-            List<RiskGSContract> entities = findSelfContracts(baseMonth, employeeCode);
+            List<RiskGSContract> entities = findSelfContracts(storeCode, baseMonth, employeeCode);
             List<DtoRiskSelfContract> dtoList = entities.stream()
                     .map(DtoRiskSelfContract::new)
                     .collect(Collectors.toList());
@@ -163,23 +174,24 @@ public class MonitoringService {
 
     // --- Inactive Agents (비활동설계사 / 비가동) ---
 
-    public List<RiskBGD> findInactiveAgents(String baseMonth, String progressStatus, String employeeCode) {
+    public List<RiskBGD> findInactiveAgents(String storeCode, String baseMonth, String progressStatus, String employeeCode) {
+        Set<String> empCodes = resolveEmpCodes(storeCode);
         if (baseMonth != null && progressStatus != null) {
-            return riskBGDRepository.findByBaseMonthAndProgressStatus(baseMonth, progressStatus);
+            return filterByRelatedEmpCodesBGD(riskBGDRepository.findByBaseMonthAndProgressStatus(baseMonth, progressStatus), empCodes);
         }
         if (baseMonth != null) {
-            return riskBGDRepository.findByBaseMonth(baseMonth);
+            return filterByRelatedEmpCodesBGD(riskBGDRepository.findByBaseMonth(baseMonth), empCodes);
         }
         if (employeeCode != null) {
-            return riskBGDRepository.findByRelatedEmployeeCode(employeeCode);
+            return filterByRelatedEmpCodesBGD(riskBGDRepository.findByRelatedEmployeeCode(employeeCode), empCodes);
         }
-        return riskBGDRepository.findAll();
+        return filterByRelatedEmpCodesBGD(riskBGDRepository.findAll(), empCodes);
     }
 
-    public ResponseRiskInactiveAgentPage findInactiveAgentsResponse(String baseMonth, String progressStatus, String employeeCode, int page, int size) {
+    public ResponseRiskInactiveAgentPage findInactiveAgentsResponse(String storeCode, String baseMonth, String progressStatus, String employeeCode, int page, int size) {
         ResponseRiskInactiveAgentPage response = new ResponseRiskInactiveAgentPage();
         try {
-            List<RiskBGD> entities = findInactiveAgents(baseMonth, progressStatus, employeeCode);
+            List<RiskBGD> entities = findInactiveAgents(storeCode, baseMonth, progressStatus, employeeCode);
             List<DtoRiskInactiveAgent> dtoList = entities.stream()
                     .map(DtoRiskInactiveAgent::new)
                     .collect(Collectors.toList());
@@ -203,23 +215,24 @@ public class MonitoringService {
 
     // --- Month-End Concentrated Contracts (월말월초집중계약) ---
 
-    public List<RiskOMOChJJContract> findMonthEndConcentrated(String performanceMonth, String category, String employeeCode) {
+    public List<RiskOMOChJJContract> findMonthEndConcentrated(String storeCode, String performanceMonth, String category, String employeeCode) {
+        Set<String> empCodes = resolveEmpCodes(storeCode);
         if (performanceMonth != null && category != null) {
-            return riskOMOChJJContractRepository.findByPerformanceMonthAndCategory(performanceMonth, category);
+            return filterByEmpCodesOMOCh(riskOMOChJJContractRepository.findByPerformanceMonthAndCategory(performanceMonth, category), empCodes);
         }
         if (performanceMonth != null) {
-            return riskOMOChJJContractRepository.findByPerformanceMonth(performanceMonth);
+            return filterByEmpCodesOMOCh(riskOMOChJJContractRepository.findByPerformanceMonth(performanceMonth), empCodes);
         }
         if (employeeCode != null) {
-            return riskOMOChJJContractRepository.findByEmployeeCode(employeeCode);
+            return filterByEmpCodesOMOCh(riskOMOChJJContractRepository.findByEmployeeCode(employeeCode), empCodes);
         }
-        return riskOMOChJJContractRepository.findAll();
+        return filterByEmpCodesOMOCh(riskOMOChJJContractRepository.findAll(), empCodes);
     }
 
-    public ResponseRiskMonthEndConcentratedPage findMonthEndConcentratedResponse(String performanceMonth, String category, String employeeCode, int page, int size) {
+    public ResponseRiskMonthEndConcentratedPage findMonthEndConcentratedResponse(String storeCode, String performanceMonth, String category, String employeeCode, int page, int size) {
         ResponseRiskMonthEndConcentratedPage response = new ResponseRiskMonthEndConcentratedPage();
         try {
-            List<RiskOMOChJJContract> entities = findMonthEndConcentrated(performanceMonth, category, employeeCode);
+            List<RiskOMOChJJContract> entities = findMonthEndConcentrated(storeCode, performanceMonth, category, employeeCode);
             List<DtoRiskMonthEndConcentrated> dtoList = entities.stream()
                     .map(DtoRiskMonthEndConcentrated::new)
                     .collect(Collectors.toList());
@@ -239,5 +252,32 @@ public class MonitoringService {
             response.setResult(false);
         }
         return response;
+    }
+
+    // --- Helper methods for storeCode filtering ---
+
+    private List<RiskGOContractMMaintenance> filterByRelatedEmpCodes(List<RiskGOContractMMaintenance> list, Set<String> empCodes) {
+        if (empCodes == null || empCodes.isEmpty()) return list;
+        return list.stream().filter(e -> empCodes.contains(e.getRelatedEmployeeCode())).collect(Collectors.toList());
+    }
+
+    private List<RiskContractDGSGSCurrentMonth> filterByRelatedEmpCodesDGSGS(List<RiskContractDGSGSCurrentMonth> list, Set<String> empCodes) {
+        if (empCodes == null || empCodes.isEmpty()) return list;
+        return list.stream().filter(e -> empCodes.contains(e.getRelatedEmployeeCode())).collect(Collectors.toList());
+    }
+
+    private List<RiskBGD> filterByRelatedEmpCodesBGD(List<RiskBGD> list, Set<String> empCodes) {
+        if (empCodes == null || empCodes.isEmpty()) return list;
+        return list.stream().filter(e -> empCodes.contains(e.getRelatedEmployeeCode())).collect(Collectors.toList());
+    }
+
+    private List<RiskGSContract> filterByEmpCodesGS(List<RiskGSContract> list, Set<String> empCodes) {
+        if (empCodes == null || empCodes.isEmpty()) return list;
+        return list.stream().filter(e -> empCodes.contains(e.getEmployeeCode())).collect(Collectors.toList());
+    }
+
+    private List<RiskOMOChJJContract> filterByEmpCodesOMOCh(List<RiskOMOChJJContract> list, Set<String> empCodes) {
+        if (empCodes == null || empCodes.isEmpty()) return list;
+        return list.stream().filter(e -> empCodes.contains(e.getEmployeeCode())).collect(Collectors.toList());
     }
 }
