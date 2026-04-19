@@ -119,6 +119,39 @@ export default function LoginPage() {
           <span>|</span>
           <span>회원가입 문의</span>
         </div>
+
+        {import.meta.env.DEV && (
+          <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
+            <button
+              type="button"
+              className="login-btn"
+              style={{ flex: 1, background: 'var(--color-info)', opacity: 0.8 }}
+              onClick={() => {
+                const devUser = { idUser: 'dev', noEmp: 'DEV001', name: '개발자', authority: 'ADMIN', admin: true };
+                sessionStorage.setItem('token', 'dev-token');
+                sessionStorage.setItem('user', JSON.stringify(devUser));
+                sessionStorage.setItem('splashType', 'video');
+                window.location.href = '/';
+              }}
+            >
+              개발로그인 mp4
+            </button>
+            <button
+              type="button"
+              className="login-btn"
+              style={{ flex: 1, background: 'var(--color-success)', opacity: 0.8 }}
+              onClick={() => {
+                const devUser = { idUser: 'dev', noEmp: 'DEV001', name: '개발자', authority: 'ADMIN', admin: true };
+                sessionStorage.setItem('token', 'dev-token');
+                sessionStorage.setItem('user', JSON.stringify(devUser));
+                sessionStorage.setItem('splashType', 'anim');
+                window.location.href = '/';
+              }}
+            >
+              개발로그인 splash
+            </button>
+          </div>
+        )}
       </form>
 
       <div className={`login-copyright${phase >= 4 ? ' show' : ''}`}>

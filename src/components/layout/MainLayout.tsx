@@ -3,7 +3,6 @@ import { Outlet, useNavigate, useLocation } from 'react-router-dom';
 import Header from './Header';
 import Sidebar from './Sidebar';
 import TabBar from './TabBar';
-import Breadcrumb from './Breadcrumb';
 import { topMenuItems, sideMenuData } from '../../store/menuData';
 import { orgStore } from '../../store/orgStore';
 import { useFontScale } from '../../hooks/useFontScale';
@@ -47,7 +46,7 @@ function detectTopMenu(path: string): string | undefined {
 const HOME_TAB: TabItem = {
   id: 'home',
   label: '홈',
-  path: '/',
+  path: '/admin/dashboard',
   closable: false,
 };
 
@@ -64,7 +63,7 @@ export default function MainLayout() {
   const activePath = location.pathname;
 
   // 글자 크기 배율 (사이드바 + 본문 공통)
-  const { scale, increase, decrease, reset } = useFontScale('fontScale:global', 1);
+  const { scale } = useFontScale('fontScale:global', 1);
 
   // 앱 로드 시 조직 데이터 가져오기
   useEffect(() => {
@@ -75,6 +74,13 @@ export default function MainLayout() {
   const handleTopMenuClick = useCallback((menuId: string) => {
     setActiveTopMenu(menuId);
   }, []);
+
+  // --- Logo click: go to dashboard ---
+  const handleLogoClick = useCallback(() => {
+    setActiveTopMenu('my-root');
+    setActiveTabId('home');
+    navigate('/admin/dashboard');
+  }, [navigate]);
 
   // --- Sidebar item click: open a tab and navigate ---
   const handleSidebarMenuClick = useCallback(
@@ -154,6 +160,7 @@ export default function MainLayout() {
       <Header
         activeTopMenu={activeTopMenu}
         onTopMenuClick={handleTopMenuClick}
+        onLogoClick={handleLogoClick}
       />
 
       <div className="app-body">
@@ -161,22 +168,17 @@ export default function MainLayout() {
           activeTopMenu={activeTopMenu}
           activePath={activePath}
           onMenuClick={handleSidebarMenuClick}
-          fontScale={scale}
-          onFontIncrease={increase}
-          onFontDecrease={decrease}
-          onFontReset={reset}
         />
 
         <div className="main-content-area">
           <TabBar
             tabs={tabs}
             activeTabId={activeTabId}
+            breadcrumbPaths={breadcrumbPaths}
             onTabClick={handleTabClick}
             onTabClose={handleTabClose}
             onGoBack={handleGoBack}
           />
-
-          <Breadcrumb paths={breadcrumbPaths} />
 
           <div className="page-content" style={{ ['--font-scale' as string]: scale } as React.CSSProperties}>
             <Outlet />

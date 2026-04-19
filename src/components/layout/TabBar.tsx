@@ -3,6 +3,7 @@ import type { TabItem } from '../../types';
 interface TabBarProps {
   tabs: TabItem[];
   activeTabId: string;
+  breadcrumbPaths: string[];
   onTabClick: (tab: TabItem) => void;
   onTabClose: (tabId: string) => void;
   onGoBack: () => void;
@@ -31,6 +32,7 @@ const HomeIcon = () => (
 export default function TabBar({
   tabs,
   activeTabId,
+  breadcrumbPaths,
   onTabClick,
   onTabClose,
   onGoBack,
@@ -65,6 +67,25 @@ export default function TabBar({
             )}
           </div>
         ))}
+      </div>
+
+      {breadcrumbPaths.length > 0 && (
+        <div className="toolbar-breadcrumb">
+          {breadcrumbPaths.map((segment, index) => {
+            const isLast = index === breadcrumbPaths.length - 1;
+            return (
+              <span key={index}>
+                {index > 0 && <span className="toolbar-bc-sep"> &gt; </span>}
+                <span className={isLast ? 'toolbar-bc-current' : ''}>{segment}</span>
+              </span>
+            );
+          })}
+        </div>
+      )}
+
+      <div className="toolbar-right-actions">
+        <button className="breadcrumb-btn">★ 즐겨찾기</button>
+        <button className="breadcrumb-btn"># [필독]사용방법</button>
       </div>
     </div>
   );

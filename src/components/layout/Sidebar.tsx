@@ -1,35 +1,32 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { sideMenuData } from '../../store/menuData';
 import type { MenuItem } from '../../store/menuData';
-import FontSizeControl from '../shared/FontSizeControl';
+import { useFontScale } from '../../hooks/useFontScale';
 
 interface SidebarProps {
   activeTopMenu: string;
   activePath: string;
   onMenuClick: (path: string, label: string) => void;
-  fontScale: number;
-  onFontIncrease: () => void;
-  onFontDecrease: () => void;
-  onFontReset: () => void;
 }
 
 const MIN_WIDTH = 100;
 const MAX_WIDTH = 400;
 const DEFAULT_WIDTH = 158;
 
-export default function Sidebar({ activeTopMenu, activePath, onMenuClick, fontScale, onFontIncrease, onFontDecrease, onFontReset }: SidebarProps) {
+export default function Sidebar({ activeTopMenu, activePath, onMenuClick }: SidebarProps) {
   const menuGroups: MenuItem[] = sideMenuData[activeTopMenu] || [];
+  const { scale: fontScale } = useFontScale('fontScale:sidebar', 1);
 
   // Track which groups are open/closed. Default: all open.
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
   const [width, setWidth] = useState(DEFAULT_WIDTH);
   const isResizing = useRef(false);
 
-  // When the top menu changes, open all groups by default
+  // When the top menu changes, collapse all groups by default
   useEffect(() => {
     const initial: Record<string, boolean> = {};
     menuGroups.forEach((group) => {
-      initial[group.id] = true;
+      initial[group.id] = false;
     });
     setOpenGroups(initial);
   }, [activeTopMenu]);
@@ -103,16 +100,6 @@ export default function Sidebar({ activeTopMenu, activePath, onMenuClick, fontSc
           메뉴가 없습니다.
         </div>
       )}
-
-      <div className="sidebar-font-control">
-        <FontSizeControl
-          scale={fontScale}
-          onIncrease={onFontIncrease}
-          onDecrease={onFontDecrease}
-          onReset={onFontReset}
-          title="글자 크기"
-        />
-      </div>
 
       <div className="sidebar-resize-handle" onMouseDown={handleMouseDown} />
     </aside>

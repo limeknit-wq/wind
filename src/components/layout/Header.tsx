@@ -2,11 +2,11 @@ import { topMenuItems } from '../../store/menuData';
 import { useThemeContext } from '../../contexts/ThemeContext';
 import { useAuth } from '../../contexts/AuthContext';
 import { useFontScale } from '../../hooks/useFontScale';
-import FontSizeControl from '../shared/FontSizeControl';
 
 interface HeaderProps {
   activeTopMenu: string;
   onTopMenuClick: (menuId: string) => void;
+  onLogoClick: () => void;
 }
 
 const SunIcon = () => (
@@ -45,22 +45,19 @@ const LogoutIcon = () => (
   </svg>
 );
 
-export default function Header({ activeTopMenu, onTopMenuClick }: HeaderProps) {
+export default function Header({ activeTopMenu, onTopMenuClick, onLogoClick }: HeaderProps) {
   const { theme, toggleTheme } = useThemeContext();
   const { logout, user } = useAuth();
-  const { scale, increase, decrease, reset } = useFontScale('fontScale:headerNav', 1);
+  const { scale } = useFontScale('fontScale:headerNav', 1);
 
   return (
     <header className="header">
-      <div className="header-logo" onClick={() => onTopMenuClick(topMenuItems[0].id)}>
+      <div className="header-logo" onClick={onLogoClick}>
         <span className="header-logo-text">ROOT</span>
         <span className="header-logo-sub">System beyond Technology</span>
       </div>
 
-      <nav
-        className="header-nav"
-        style={{ ['--font-scale' as string]: scale } as React.CSSProperties}
-      >
+      <nav className="header-nav" style={{ ['--font-scale' as string]: scale } as React.CSSProperties}>
         {topMenuItems.map((item) => (
           <div
             key={item.id}
@@ -74,16 +71,6 @@ export default function Header({ activeTopMenu, onTopMenuClick }: HeaderProps) {
       </nav>
 
       <div className="header-right">
-        <FontSizeControl
-          scale={scale}
-          onIncrease={increase}
-          onDecrease={decrease}
-          onReset={reset}
-          title="상단 메뉴 글자 크기"
-        />
-        <span className="header-right-user">
-          {user ? `${user.name} (${user.idUser.toUpperCase()})` : ''}
-        </span>
         <span>{user?.admin ? '관리자(본사)' : (user?.authority || '')}</span>
         <div className="header-icon-group">
           <button

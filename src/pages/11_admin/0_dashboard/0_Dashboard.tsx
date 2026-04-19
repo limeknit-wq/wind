@@ -1,109 +1,307 @@
-import DataTable from '../../../components/shared/DataTable';
-
-// --- Dummy data ---
-
-const performanceColumns = [
-  { key: 'division', label: '사업단', width: 100 },
-  { key: 'contracts', label: '계약건수', width: 100, align: 'right' as const },
-  { key: 'premium', label: '보험료', width: 120, align: 'right' as const },
-  { key: 'commission', label: '수수료', width: 120, align: 'right' as const },
-];
-
-const performanceData = [
-  { division: '1사업단', contracts: '128건', premium: '45,200,000', commission: '3,150,000' },
-  { division: '2사업단', contracts: '95건', premium: '32,800,000', commission: '2,480,000' },
-  { division: '3사업단', contracts: '112건', premium: '38,500,000', commission: '2,890,000' },
-];
-
-const inquiryColumns = [
-  { key: 'inquiryNo', label: '문의번호', width: 90 },
-  { key: 'title', label: '제목', width: 180 },
-  { key: 'writer', label: '작성자', width: 80 },
-  { key: 'status', label: '상태', width: 80, align: 'center' as const },
-];
-
-const inquiryData = [
-  { inquiryNo: 'QA-0041', title: '수수료 정산 오류 문의', writer: '김설계', status: '대기' },
-  { inquiryNo: 'QA-0040', title: '계약서 출력 불가', writer: '이영업', status: '처리중' },
-  { inquiryNo: 'QA-0039', title: '비밀번호 초기화 요청', writer: '박대리', status: '대기' },
-  { inquiryNo: 'QA-0038', title: '설계사 코드 변경 요청', writer: '최주임', status: '완료' },
-];
-
-const approvalColumns = [
-  { key: 'plannerName', label: '설계사명', width: 100 },
-  { key: 'requestType', label: '요청유형', width: 120 },
-  { key: 'requestDate', label: '요청일', width: 100, align: 'center' as const },
-];
-
-const approvalData = [
-  { plannerName: '홍길동', requestType: '신규등록', requestDate: '2026-04-12' },
-  { plannerName: '김철수', requestType: '소속변경', requestDate: '2026-04-11' },
-  { plannerName: '이영희', requestType: '퇴직처리', requestDate: '2026-04-10' },
-];
-
-const noticeColumns = [
-  { key: 'title', label: '제목', width: 220 },
-  { key: 'createdDate', label: '작성일', width: 100, align: 'center' as const },
-  { key: 'views', label: '조회수', width: 80, align: 'right' as const },
-];
-
-const noticeData = [
-  { title: '2026년 4월 수수료 정산 안내', createdDate: '2026-04-10', views: '152' },
-  { title: '시스템 점검 안내 (4/20)', createdDate: '2026-04-08', views: '98' },
-  { title: '신규 상품 출시 안내', createdDate: '2026-04-05', views: '234' },
-  { title: '개인정보 보호교육 필수 이수', createdDate: '2026-04-01', views: '312' },
-];
-
 export default function Dashboard() {
   return (
     <div className="page-content">
-      <div className="stat-bar">
-        <div>
-          <span className="stat-label">활동설계사</span>
-          <span className="stat-value">1,234명</span>
-        </div>
-        <div>
-          <span className="stat-label">이번달신규</span>
-          <span className="stat-value">45명</span>
-        </div>
-        <div>
-          <span className="stat-label">대기중승인</span>
-          <span className="stat-value">12건</span>
-        </div>
-        <div>
-          <span className="stat-label">미답변문의</span>
-          <span className="stat-value">8건</span>
-        </div>
-      </div>
-
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
-        <div className="card">
-          <div className="card-header">이번달 실적</div>
-          <div className="card-body">
-            <DataTable columns={performanceColumns} data={performanceData} />
+      <div className="dashboard">
+        {/* === 오늘의 할 일 === */}
+        <section>
+          <div className="dashboard-section-header">
+            <h2 className="dashboard-section-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M9 11l3 3L22 4" /><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11" />
+              </svg>
+              오늘의 할 일
+            </h2>
+            <span className="dashboard-badge">최종 업데이트: 방금 전</span>
           </div>
-        </div>
 
-        <div className="card">
-          <div className="card-header">최근 문의</div>
-          <div className="card-body">
-            <DataTable columns={inquiryColumns} data={inquiryData} />
-          </div>
-        </div>
+          <div className="dashboard-todo-grid">
+            {/* 승인 대기 회원 */}
+            <div className="todo-card">
+              <div className="todo-card-top">
+                <div className="todo-card-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4-4v2" /><circle cx="9" cy="7" r="4" /><line x1="19" y1="8" x2="19" y2="14" /><line x1="22" y1="11" x2="16" y2="11" />
+                  </svg>
+                </div>
+                <span className="todo-card-badge new">+12 신규</span>
+              </div>
+              <div className="todo-card-label">승인 대기 회원</div>
+              <div className="todo-card-value">
+                <span className="number">18</span>
+                <span className="unit">명</span>
+              </div>
+            </div>
 
-        <div className="card">
-          <div className="card-header">설계사 승인대기</div>
-          <div className="card-body">
-            <DataTable columns={approvalColumns} data={approvalData} />
-          </div>
-        </div>
+            {/* 미처리 1:1 문의 (긴급) */}
+            <div className="todo-card urgent">
+              <div className="todo-card-top">
+                <div className="todo-card-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" />
+                  </svg>
+                </div>
+                <span className="todo-card-badge urgent">긴급</span>
+              </div>
+              <div className="todo-card-label">미처리 1:1 문의</div>
+              <div className="todo-card-value">
+                <span className="number">5</span>
+                <span className="unit">건</span>
+              </div>
+            </div>
 
-        <div className="card">
-          <div className="card-header">공지사항</div>
-          <div className="card-body">
-            <DataTable columns={noticeColumns} data={noticeData} />
+            {/* 미배정 설계 요청 */}
+            <div className="todo-card">
+              <div className="todo-card-top">
+                <div className="todo-card-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" /><polyline points="14 2 14 8 20 8" /><line x1="12" y1="18" x2="12" y2="12" /><line x1="9" y1="15" x2="15" y2="15" />
+                  </svg>
+                </div>
+              </div>
+              <div className="todo-card-label">미배정 설계 요청</div>
+              <div className="todo-card-value">
+                <span className="number">8</span>
+                <span className="unit">건</span>
+              </div>
+              <div className="todo-card-sub">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" />
+                </svg>
+                대기 시간 &gt; 1시간
+              </div>
+            </div>
+
+            {/* 환불 요청 */}
+            <div className="todo-card">
+              <div className="todo-card-top">
+                <div className="todo-card-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <line x1="12" y1="1" x2="12" y2="23" /><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6" />
+                  </svg>
+                </div>
+                <span className="todo-card-badge check">확인 필요</span>
+              </div>
+              <div className="todo-card-label">환불 요청</div>
+              <div className="todo-card-value">
+                <span className="number">3</span>
+                <span className="unit">건</span>
+              </div>
+            </div>
           </div>
-        </div>
+        </section>
+
+        {/* === 실시간 매출 현황 === */}
+        <section>
+          <div className="dashboard-revenue-grid">
+            {/* 차트 */}
+            <div className="revenue-chart-card">
+              <div className="revenue-chart-header">
+                <div>
+                  <h3>실시간 매출 현황</h3>
+                  <p>전체 채널 일일 매출 실적</p>
+                </div>
+                <select>
+                  <option>지난 24시간</option>
+                  <option>지난 7일</option>
+                  <option>이번 달</option>
+                </select>
+              </div>
+
+              <div className="revenue-chart-area">
+                <div className="revenue-chart-grid">
+                  <div className="revenue-chart-grid-line" />
+                  <div className="revenue-chart-grid-line" />
+                  <div className="revenue-chart-grid-line" />
+                  <div className="revenue-chart-grid-line" />
+                  <div className="revenue-chart-grid-line" />
+                </div>
+                <svg className="revenue-chart-svg" preserveAspectRatio="none" viewBox="0 0 1000 250">
+                  <defs>
+                    <linearGradient id="gradRevenue" x1="0" x2="0" y1="0" y2="1">
+                      <stop offset="0%" stopColor="var(--accent)" stopOpacity="0.2" />
+                      <stop offset="100%" stopColor="var(--accent)" stopOpacity="0" />
+                    </linearGradient>
+                  </defs>
+                  <path d="M0 200 C 100 180, 200 150, 300 120 S 500 100, 600 80 S 800 50, 1000 20 L 1000 250 L 0 250 Z" fill="url(#gradRevenue)" />
+                  <path d="M0 200 C 100 180, 200 150, 300 120 S 500 100, 600 80 S 800 50, 1000 20" fill="none" stroke="var(--accent)" strokeWidth="3" strokeLinecap="round" />
+                  <circle cx="300" cy="120" r="4" fill="var(--bg-primary)" stroke="var(--accent)" strokeWidth="2" />
+                  <circle cx="600" cy="80" r="4" fill="var(--bg-primary)" stroke="var(--accent)" strokeWidth="2" />
+                  <circle cx="1000" cy="20" r="6" fill="var(--accent)" />
+                </svg>
+                <div className="revenue-chart-tooltip">
+                  <p>현재 시간대</p>
+                  <p>₩ 1,240,000</p>
+                </div>
+              </div>
+
+              <div className="revenue-chart-labels">
+                <span>00:00</span>
+                <span>04:00</span>
+                <span>08:00</span>
+                <span>12:00</span>
+                <span>16:00</span>
+                <span>20:00</span>
+                <span>23:59</span>
+              </div>
+            </div>
+
+            {/* 사이드 카드 */}
+            <div className="revenue-side-cards">
+              <div className="revenue-side-card">
+                <div className="revenue-side-card-bg">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                    <ellipse cx="12" cy="5" rx="9" ry="3" /><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3" /><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" />
+                  </svg>
+                </div>
+                <span className="label">DB 스토어 포인트 충전</span>
+                <span className="amount">₩ 15,230,000</span>
+                <div className="trend">
+                  <span className="up">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18" /><polyline points="17 6 23 6 23 12" /></svg>
+                    12.5%
+                  </span>
+                  <span className="desc">어제 대비</span>
+                </div>
+              </div>
+
+              <div className="revenue-side-card">
+                <div className="revenue-side-card-bg">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                    <path d="M22 10v6M2 10l10-5 10 5-10 5z" /><path d="M6 12v5c3 3 9 3 12 0v-5" />
+                  </svg>
+                </div>
+                <span className="label">유료 강의 결제 매출</span>
+                <span className="amount">₩ 4,850,000</span>
+                <div className="trend">
+                  <span className="up">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18" /><polyline points="17 6 23 6 23 12" /></svg>
+                    8.2%
+                  </span>
+                  <span className="desc">어제 대비</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* === 회원 현황 + DB 재고 알림 === */}
+        <section>
+          <div className="dashboard-bottom-grid">
+            {/* 회원 현황 */}
+            <div className="dashboard-panel">
+              <h2 className="dashboard-section-title" style={{ marginBottom: 16 }}>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4-4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 00-3-3.87" /><path d="M16 3.13a4 4 0 010 7.75" />
+                </svg>
+                회원 현황
+              </h2>
+
+              <div className="member-stats-grid">
+                <div className="member-stat-item">
+                  <span className="stat-label">신규 가입자</span>
+                  <span className="stat-number">142</span>
+                  <span className="stat-change positive">+24 오늘</span>
+                </div>
+                <div className="member-stat-item">
+                  <span className="stat-label">접속자 수(DAU)</span>
+                  <span className="stat-number">2.4k</span>
+                  <span className="stat-change neutral">안정적</span>
+                </div>
+                <div className="member-stat-item">
+                  <span className="stat-label">탈퇴 회원</span>
+                  <span className="stat-number">3</span>
+                  <span className="stat-change negative">+1 이번 주</span>
+                </div>
+              </div>
+
+              <div className="dau-chart-header">
+                <span>주간 DAU 추이</span>
+                <span className="highlight">평균: 2,305</span>
+              </div>
+              <div className="dau-bar-chart">
+                <div className="dau-bar" style={{ height: '60%' }} />
+                <div className="dau-bar" style={{ height: '70%' }} />
+                <div className="dau-bar" style={{ height: '50%' }} />
+                <div className="dau-bar" style={{ height: '80%' }} />
+                <div className="dau-bar" style={{ height: '75%' }} />
+                <div className="dau-bar today" style={{ height: '90%' }} />
+                <div className="dau-bar future" style={{ height: '65%' }} />
+              </div>
+              <div className="dau-chart-days">
+                <span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span className="today">토</span><span>일</span>
+              </div>
+            </div>
+
+            {/* DB 재고 알림 */}
+            <div className="dashboard-panel">
+              <div className="dashboard-panel-header">
+                <h2 className="dashboard-section-title">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" /><line x1="12" y1="9" x2="12" y2="13" /><line x1="12" y1="17" x2="12.01" y2="17" />
+                  </svg>
+                  DB 재고 알림
+                </h2>
+                <button className="view-all">재고 전체보기</button>
+              </div>
+
+              <div className="db-stock-list">
+                {/* 환급금 DB — 위험 */}
+                <div className="db-stock-item danger">
+                  <div className="db-stock-item-left">
+                    <div className="db-stock-item-icon danger">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <rect x="4" y="2" width="16" height="20" rx="2" /><line x1="8" y1="6" x2="16" y2="6" /><line x1="8" y1="10" x2="16" y2="10" /><line x1="8" y1="14" x2="12" y2="14" />
+                      </svg>
+                    </div>
+                    <div className="db-stock-item-info">
+                      <div className="name">환급금 DB</div>
+                      <div className="status danger">재고 위험: 12개 남음</div>
+                    </div>
+                  </div>
+                  <button className="db-stock-btn primary">재입고</button>
+                </div>
+
+                {/* 의료/건강 DB — 부족 */}
+                <div className="db-stock-item">
+                  <div className="db-stock-item-left">
+                    <div className="db-stock-item-icon warning">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+                      </svg>
+                    </div>
+                    <div className="db-stock-item-info">
+                      <div className="name">의료/건강 DB</div>
+                      <div className="status warning">재고 부족: 45개 남음</div>
+                    </div>
+                  </div>
+                  <span className="db-stock-btn muted">대기중</span>
+                </div>
+
+                {/* 자동차 보험 DB — 부족 */}
+                <div className="db-stock-item">
+                  <div className="db-stock-item-left">
+                    <div className="db-stock-item-icon warning">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M14 16H9m10 0h3v-3.15a1 1 0 00-.84-.99L16 11l-2.7-3.6a1 1 0 00-.8-.4H5.24a2 2 0 00-1.8 1.1l-.8 1.63A6 6 0 002 12.42V16h2" />
+                        <circle cx="6.5" cy="16.5" r="2.5" /><circle cx="16.5" cy="16.5" r="2.5" />
+                      </svg>
+                    </div>
+                    <div className="db-stock-item-info">
+                      <div className="name">자동차 보험 DB</div>
+                      <div className="status warning">재고 부족: 52개 남음</div>
+                    </div>
+                  </div>
+                  <span className="db-stock-btn muted">대기중</span>
+                </div>
+              </div>
+
+              <div className="db-stock-footer">
+                <span>전체 DB 카테고리: 24</span>
+                <span className="danger-dot">1건 위험</span>
+              </div>
+            </div>
+          </div>
+        </section>
       </div>
     </div>
   );

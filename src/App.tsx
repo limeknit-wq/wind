@@ -1,4 +1,5 @@
 // 테스트 주석 - push 확인용
+import { useState, useRef, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { ThemeProvider } from './contexts/ThemeContext';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
@@ -14,6 +15,8 @@ import CommissionUnit from './pages/0_my-root/0_my-page/4_CommissionUnit';
 import Certificate from './pages/0_my-root/0_my-page/5_Certificate';
 import FcIncome from './pages/0_my-root/0_my-page/6_FcIncome';
 
+// My루트 > 테스트
+import SplashTest from './pages/0_my-root/2_test/0_Splash';
 // My루트 > 내근사원
 import LeaveRequest from './pages/0_my-root/1_office-staff/0_LeaveRequest';
 import Salary from './pages/0_my-root/1_office-staff/1_Salary';
@@ -313,24 +316,13 @@ import InquiryMgmt from './pages/11_admin/6_board-mgmt/4_InquiryMgmt';
 import AdminAccountPage from './pages/11_admin/7_system/0_AdminAccount';
 import SecuritySettings from './pages/11_admin/7_system/1_SecuritySettings';
 import SystemLogPage from './pages/11_admin/7_system/2_SystemLog';
-
-function HomePage() {
-  return (
-    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%' }}>
-      <div style={{ textAlign: 'center' }}>
-        <div style={{ fontSize: '48px', marginBottom: '16px', fontWeight: 700, color: 'var(--text-primary)', letterSpacing: '4px' }}>ROOT</div>
-        <div style={{ fontSize: '14px', color: 'var(--text-muted)' }}>System beyond Technology</div>
-        <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '8px' }}>좌측 메뉴에서 원하는 항목을 선택하세요.</div>
-      </div>
-    </div>
-  );
-}
+import DisplaySettings from './pages/11_admin/7_system/3_DisplaySettings';
 
 function AuthenticatedRoutes() {
   return (
       <Routes>
         <Route element={<MainLayout />}>
-          <Route path="/" element={<HomePage />} />
+          <Route path="/" element={<Navigate to="/admin/dashboard" replace />} />
 
           {/* ── 0. My루트 > 마이페이지 ── */}
           <Route path="/my-root/my-page/my-info" element={<MyInfo />} />
@@ -340,6 +332,8 @@ function AuthenticatedRoutes() {
           <Route path="/my-root/my-page/commission-unit" element={<CommissionUnit />} />
           <Route path="/my-root/my-page/certificate" element={<Certificate />} />
           <Route path="/my-root/my-page/fc-income" element={<FcIncome />} />
+          {/* My루트 > 테스트 */}
+          <Route path="/my-root/test/splash" element={<SplashTest />} />
           {/* My루트 > 내근사원 */}
           <Route path="/my-root/office-staff/leave-request" element={<LeaveRequest />} />
           <Route path="/my-root/office-staff/salary" element={<Salary />} />
@@ -638,6 +632,7 @@ function AuthenticatedRoutes() {
           <Route path="/admin/system/account" element={<AdminAccountPage />} />
           <Route path="/admin/system/security" element={<SecuritySettings />} />
           <Route path="/admin/system/log" element={<SystemLogPage />} />
+          <Route path="/admin/system/display" element={<DisplaySettings />} />
 
           {/* 미구현 메뉴 fallback */}
           <Route path="*" element={<Navigate to="/" replace />} />
@@ -658,8 +653,53 @@ export default function App() {
   );
 }
 
+const SPLASH_SLICE_COUNT = 15;
+
+function SplashVideo({ onEnd }: { onEnd: () => void }) {
+  return (
+    <div className="splash-video-overlay">
+      <video autoPlay muted playsInline onEnded={onEnd} className="splash-video">
+        <source src="/root_splash.mp4" type="video/mp4" />
+      </video>
+    </div>
+  );
+}
+
+function SplashAnim({ onEnd }: { onEnd: () => void }) {
+  useEffect(() => {
+    const timer = setTimeout(onEnd, 2500);
+    return () => clearTimeout(timer);
+  }, [onEnd]);
+
+  return (
+    <div className="splash-video-overlay">
+      <div className="splash-screen splash-screen-fullscreen">
+        <div className="splash-stack">
+          <span className="splash-text splash-warp">ROOT</span>
+          {Array.from({ length: SPLASH_SLICE_COUNT }, (_, i) => (
+            <span key={i} className={`splash-text splash-slice splash-s${i + 1}`} aria-hidden="true">
+              ROOT
+            </span>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function AppRouter() {
   const { isLoggedIn } = useAuth();
+  const [splashType, setSplashType] = useState<'video' | 'anim' | null>(null);
+  const prevLoggedIn = useRef(false);
+
+  useEffect(() => {
+    if (isLoggedIn && !prevLoggedIn.current) {
+      const type = sessionStorage.getItem('splashType') as 'video' | 'anim' | null;
+      sessionStorage.removeItem('splashType');
+      setSplashType(type);
+    }
+    prevLoggedIn.current = isLoggedIn;
+  }, [isLoggedIn]);
 
   if (!isLoggedIn) {
     return (
@@ -667,6 +707,13 @@ function AppRouter() {
         <Route path="*" element={<LoginPage />} />
       </Routes>
     );
+  }
+
+  if (splashType === 'video') {
+    return <SplashVideo onEnd={() => setSplashType(null)} />;
+  }
+  if (splashType === 'anim') {
+    return <SplashAnim onEnd={() => setSplashType(null)} />;
   }
 
   return <AuthenticatedRoutes />;
