@@ -80,6 +80,16 @@ export const contractApi = {
   getEndorsementsByContractCode: (contractCode: number) =>
     apiClient.get<ContractMasterEndorsement[]>(`/v1/contract/contracts/ga/${contractCode}/endorsements`),
 
+  /** 쉐어목록 조회 (계약등록 사업단 - 상세 내 쉐어탭) */
+  getSharesByContractCode: (contractCode: number) =>
+    apiClient.get(`/v1/contract/contracts/ga/${contractCode}/shares`),
+
+  /** 납입이력 조회 (계약등록 사업단 - 상세 내 납입탭) */
+  getPaymentHistory: (params?: {
+    insuranceCompanyCode?: string;
+    policyNumber?: string;
+  }) => apiClient.get('/v1/contract/contracts/ga/payment-history', { params }),
+
   // ── Collection endpoints (/api/v1/contract/collections) ──
 
   /** 수금계약조회 - 수납정보 목록 조회 */
@@ -154,6 +164,64 @@ export const contractApi = {
     page?: number;
     size?: number;
   }) => apiClient.get<PageResponse<ContractMasterGa>>('/v1/contract/closing/new-contract/ga', { params }),
+
+  // ── Sub-menu endpoints (/api/v1/contract/) ──
+
+  /** 쉐어현황 (사업단 메뉴) */
+  getShareStatus: (params?: {
+    storeCode?: string;
+    employeeCode?: string;
+  }) => apiClient.get('/v1/contract/share-status', { params }),
+
+  /** 미유지(연체/실효) */
+  getOverdueLapsed: (params?: {
+    storeCode?: string;
+    insuranceCompanyCode?: string;
+    collectionStatus?: string;
+    employeeCode?: string;
+    policyNumber?: string;
+    contractMonthFrom?: string;
+    contractMonthTo?: string;
+    lastPaymentMonthFrom?: string;
+    lastPaymentMonthTo?: string;
+    contractorName?: string;
+    insuredName?: string;
+    productCategory?: string;
+    installmentFrom?: string;
+    installmentTo?: string;
+  }) => apiClient.get('/v1/contract/overdue-lapsed', { params }),
+
+  /** 보험상품비교 확인서출력 */
+  getInsuranceComparison: (params?: {
+    startDate?: string;
+    endDate?: string;
+    insuranceCompanyCode?: string;
+    contractorName?: string;
+    productName?: string;
+    storeCode?: string;
+    employeeCode?: string;
+  }) => apiClient.get('/v1/contract/insurance-comparison', { params }),
+
+  /** 수금이관 조회 */
+  getCollectionTransfer: (params?: {
+    storeCode?: string;
+    transferDateFrom?: string;
+    transferDateTo?: string;
+    sentEmployeeCode?: string;
+    receivedEmployeeCode?: string;
+    transferType?: string;
+    transferReason?: string;
+  }) => apiClient.get('/v1/contract/collection-transfer', { params }),
+
+  /** 유지율(확정) FP별 */
+  getRetentionRate: (params?: {
+    storeCode?: string;
+    employeeCode?: string;
+    employeeName?: string;
+    calculationMonth?: string;
+    insuranceCompanyCode?: string;
+    employmentStatus?: string;
+  }) => apiClient.get('/v1/contract/retention-rate', { params }),
 
   // ── Data Upload endpoints (/api/v1/contract/data-upload) ──
 

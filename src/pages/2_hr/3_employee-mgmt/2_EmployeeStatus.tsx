@@ -2,7 +2,7 @@ import { useState } from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
-import { OrgFilter, SelectFilter, RadioFilter, DateFilter, CheckboxFilter , getStoreCode } from '../../../components/shared/FilterField';
+import { OrgFilter, RadioFilter, DateRangeFilter, CheckboxFilter, getStoreCode } from '../../../components/shared/FilterField';
 import { hrApi } from '../../../api/2_hr';
 
 const columns = [
@@ -26,24 +26,23 @@ export default function EmployeeStatus() {
   const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
   const [closedIncluded, setClosedIncluded] = useState(false);
   const [employmentType, setEmploymentType] = useState('전체');
-  const [baseDate, setBaseDate] = useState('');
-  const [channel, setChannel] = useState('');
+  const [startDate, setStartDate] = useState('');
+  const [endDate, setEndDate] = useState('');
 
   const fetchData = (page = 0) => {
     hrApi.getEmployeeStatus({
       storeCode: getStoreCode(orgValues),
-      businessUnitCode: orgValues[0] || undefined,
-      headquartersCode: orgValues[1] || undefined,
-      branchCode: orgValues[2] || undefined,
-      employmentType: employmentType === '전체' ? undefined : employmentType,
+      resignedYn: employmentType === '재직' ? 'N' : employmentType === '퇴직' ? 'Y' : undefined,
+      dateFrom: startDate ? startDate.replace(/-/g, '') : undefined,
+      dateTo: endDate ? endDate.replace(/-/g, '') : undefined,
       page,
       size: 20,
     }).then((res) => {
       const result = res.data as any;
       const items = result.content ?? result;
-      setData(items);
-      setTotalCount(result.totalElements ?? items.length);
-      setTotalPages(Math.ceil((result.totalElements ?? items.length) / 20));
+      setData(Array.isArray(items) ? items : []);
+      setTotalCount(result.totalElements ?? (Array.isArray(items) ? items.length : 0));
+      setTotalPages(Math.ceil((result.totalElements ?? (Array.isArray(items) ? items.length : 0)) / 20));
       setCurrentPage(page);
     });
   };
@@ -65,8 +64,7 @@ export default function EmployeeStatus() {
         </FilterRow>
         <FilterRow>
           <RadioFilter label="재적구분" value={employmentType} onChange={setEmploymentType} options={['전체', '재직', '퇴직']} />
-          <DateFilter label="기준일자" value={baseDate} onChange={setBaseDate} />
-          <SelectFilter label="채널" value={channel} onChange={setChannel} options={['- 전체 -']} width={80} />
+          <DateRangeFilter label="입사기간" startDate={startDate} endDate={endDate} onStartDateChange={setStartDate} onEndDateChange={setEndDate} />
         </FilterRow>
       </FilterArea>
       <DataTable

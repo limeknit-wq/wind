@@ -27,14 +27,15 @@ function toYearMonth(val?: string): string {
 /* ── 탭별 컬럼 정의 ── */
 
 const branchCodeColumns = [
-  { key: 'insuranceCompanyCode', label: '보험사', width: 100 },
-  { key: 'registrationBranchCode', label: '지점코드', width: 80 },
+  { key: 'insuranceCompanyName', label: '보험사명', width: 100 },
+  { key: 'insuranceCompanyCode', label: '보험사코드', width: 80 },
+  { key: 'registrationBranchCode', label: '등록지사코드', width: 90 },
   { key: 'managementSubBranchName', label: '관리지점명', width: 120 },
   { key: 'insuranceCompanySubBranchName', label: '보험사지점명', width: 120 },
-  { key: 'managementSubBranchCode', label: '지점장', width: 80 },
-  { key: 'mobile', label: '지점장연락처', width: 110 },
-  { key: 'management', label: '총무', width: 80 },
-  { key: 'phoneNumber', label: '지점전화', width: 110 },
+  { key: 'managementSubBranchManager', label: '지점장', width: 80 },
+  { key: 'mobile', label: '휴대폰', width: 110 },
+  { key: 'designManager', label: '담당총무', width: 80 },
+  { key: 'contactNumber', label: '연락처', width: 110 },
   { key: 'fax', label: 'FAX', width: 110 },
   { key: 'userId', label: '아이디', width: 100 },
   { key: 'password', label: '패스워드', width: 100 },
@@ -92,6 +93,7 @@ export default function OrgCode() {
   const [selectedOrg, setSelectedOrg] = useState<OrgTreeNode | null>(null);
   const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
 
+  const [storeDetail, setStoreDetail] = useState<any>(null);
   const [branchCodeData, setBranchCodeData] = useState<any[]>([]);
   const [orgChangeData, setOrgChangeData] = useState<any[]>([]);
   const [orgRepData, setOrgRepData] = useState<any[]>([]);
@@ -109,11 +111,18 @@ export default function OrgCode() {
   useEffect(() => {
     const code = selectedOrg?.storeCode;
     if (!code) {
+      setStoreDetail(null);
       setBranchCodeData([]);
       setOrgChangeData([]);
       setOrgRepData([]);
       return;
     }
+
+    // 점포 상세 조회 (협회등록정보 등)
+    hrApi.getStore(code).then((res) => {
+      const result = res.data as any;
+      setStoreDetail(result.content ?? result);
+    }).catch(() => setStoreDetail(null));
 
     // 지점코드
     hrApi.getInsuranceBranchCodes({ storeCode: code }).then((res) => {
@@ -151,7 +160,7 @@ export default function OrgCode() {
     setSelectedOrg(node);
   };
 
-  const raw = selectedOrg?.raw;
+  const raw = storeDetail ?? selectedOrg?.raw;
 
   const orgInfoFields = [
     [
@@ -185,29 +194,29 @@ export default function OrgCode() {
 
   const assocInfoFields = [
     [
-      { label: '협회등록유무', value: <FormSelect options={['', '등록', '미등록']} /> },
-      { label: '협회등록지점장', value: <FormInput width={120} /> },
-      { label: '지점장휴대폰', value: <FormInput width={120} /> },
+      { label: '협회등록유무', value: <FormSelect value={raw?.associationRegistrationYn === 'T' ? '등록' : raw?.associationRegistrationYn === 'F' ? '미등록' : ''} options={['', '등록', '미등록']} /> },
+      { label: '협회등록지점장', value: <FormInput value={raw?.associationBranchManagerName || ''} readOnly width={120} /> },
+      { label: '지점장휴대폰', value: <FormInput value={raw?.associationBranchManagerMobile || ''} readOnly width={120} /> },
     ],
     [
-      { label: '협회번호', value: <FormInput width={120} /> },
-      { label: '협회지점명', value: <FormInput width={120} /> },
+      { label: '협회번호', value: <FormInput value={raw?.associationBranchNumber || ''} readOnly width={120} /> },
+      { label: '협회지점명', value: <FormInput value={raw?.associationDeclarationName || ''} readOnly width={120} /> },
     ],
     [
-      { label: '협회등록일', value: <FormDate /> },
-      { label: '협회폐점일', value: <FormDate /> },
-      { label: '지역', value: <FormSelect options={['- 선택 -']} /> },
+      { label: '협회등록일', value: <FormDate value={toDateInput(raw?.associationDeclarationDate)} /> },
+      { label: '협회폐점일', value: <FormDate value={toDateInput(raw?.associationCloseDate)} /> },
+      { label: '지역', value: <FormInput value={raw?.regionCode || ''} readOnly width={80} /> },
     ],
     [
-      { label: '전화번호', value: <FormInput width={120} /> },
-      { label: '팩스번호', value: <FormInput width={120} /> },
-      { label: '면적 ㎡', value: <FormInput width={120} /> },
+      { label: '전화번호', value: <FormInput value={raw?.phoneNumber || ''} readOnly width={120} /> },
+      { label: '팩스번호', value: <FormInput value={raw?.faxNumber || ''} readOnly width={120} /> },
+      { label: '면적 ㎡', value: <FormInput value={raw?.floorArea || ''} readOnly width={120} /> },
     ],
     [
-      { label: '주소', value: <FormSearchField codeWidth={80} nameWidth={300} />, span: 3 },
+      { label: '주소', value: <FormInput value={raw?.address || ''} readOnly width={400} />, span: 3 },
     ],
     [
-      { label: '비고', value: <FormInput />, span: 3 },
+      { label: '비고', value: <FormInput value={raw?.remarks || ''} readOnly />, span: 3 },
     ],
   ];
 

@@ -3,26 +3,28 @@ import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
 import OrgTree from '../../../components/shared/OrgTree';
-import { OrgFilter, DateRangeFilter, SelectFilter } from '../../../components/shared/FilterField';
+import { OrgFilter, DateRangeFilter, SelectFilter, getStoreCode } from '../../../components/shared/FilterField';
 import { ASSOC_REQUEST_TYPE_OPTIONS } from '../../../constants/options';
 import { useOrgTree } from '../../../store/orgStore';
 import type { OrgTreeNode } from '../../../store/orgStore';
+import { hrApi } from '../../../api/2_hr';
 
 const columns = [
-  { key: 'requestType', label: '신청종류', width: 80 },
-  { key: 'branchName', label: '지점명', width: 120 },
-  { key: 'assocBranchNo', label: '협회지점번호', width: 100 },
-  { key: 'branchHead', label: '지점장', width: 80 },
+  { key: 'processingCategory', label: '신청종류', width: 80 },
+  { key: 'applicationSubBranchName', label: '지점명', width: 120 },
+  { key: 'associationRegistrationCode', label: '협회지점번호', width: 100 },
+  { key: 'managerName', label: '지점장', width: 80 },
   { key: 'requestDate', label: '신청일', width: 90 },
-  { key: 'status', label: '상태', width: 70 },
-  { key: 'processDate', label: '처리일', width: 90 },
+  { key: 'headOfficeStatus', label: '상태', width: 70 },
+  { key: 'headOfficeStatusDate', label: '처리일', width: 90 },
   { key: 'region', label: '지역', width: 80 },
   { key: 'address', label: '주소', width: 200 },
   { key: 'remarks', label: '비고', width: 150 },
 ];
 
 export default function AssocBranchRequest() {
-  const [data] = useState<any[]>([]);
+  const [data, setData] = useState<any[]>([]);
+  const [totalCount, setTotalCount] = useState(0);
   const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
@@ -30,7 +32,26 @@ export default function AssocBranchRequest() {
   const [selectedOrg, setSelectedOrg] = useState<OrgTreeNode | null>(null);
   const orgTree = useOrgTree();
 
-  const handleSearch = () => {};
+  const fetchData = () => {
+    // Extract year/month from startDate (YYYY-MM-DD → YYYY, MM)
+    const applicationYear = startDate ? startDate.substring(0, 4) : undefined;
+    const applicationMonth = startDate ? startDate.substring(5, 7) : undefined;
+
+    hrApi.getGSApplications({
+      headquartersCode: getStoreCode(orgValues),
+      applicationYear,
+      applicationMonth,
+    }).then((res) => {
+      const result = res.data as any;
+      const items = result.content ?? result;
+      setData(Array.isArray(items) ? items : []);
+      setTotalCount(result.totalElements ?? (Array.isArray(items) ? items.length : 0));
+    });
+  };
+
+  const handleSearch = () => {
+    fetchData();
+  };
 
   const handleOrgSelect = (node: OrgTreeNode) => {
     setSelectedOrg(node);
@@ -56,7 +77,7 @@ export default function AssocBranchRequest() {
           />
         </div>
         <div className="split-right">
-          <DataTable columns={columns} data={data} title="협회_개설,변경,폐점 신청" totalCount={0} />
+          <DataTable columns={columns} data={data} title="협회_개설,변경,폐점 신청" totalCount={totalCount} />
         </div>
       </div>
     </div>

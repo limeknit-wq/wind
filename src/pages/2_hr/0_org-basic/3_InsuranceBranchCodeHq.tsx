@@ -9,14 +9,14 @@ import { useOrgTree } from '../../../store/orgStore';
 import type { OrgTreeNode } from '../../../store/orgStore';
 
 const columns = [
-  { key: 'insuranceCompany', label: '보험사', width: 100 },
-  { key: 'branchCode', label: '지점코드', width: 80 },
-  { key: 'mgmtBranchName', label: '관리지점명', width: 120 },
-  { key: 'insuranceBranchName', label: '보험사지점명', width: 120 },
-  { key: 'branchHead', label: '지점장', width: 80 },
-  { key: 'phoneNumber', label: '지점장연락처', width: 110 },
-  { key: 'management', label: '총무', width: 80 },
-  { key: 'faxNumber', label: '지점전화', width: 110 },
+  { key: 'insuranceCompanyName', label: '보험사명', width: 100 },
+  { key: 'registrationBranchCode', label: '지점코드', width: 80 },
+  { key: 'managementSubBranchName', label: '관리지점명', width: 120 },
+  { key: 'insuranceCompanySubBranchName', label: '보험사지점명', width: 120 },
+  { key: 'managementSubBranchManager', label: '지점장', width: 80 },
+  { key: 'mobile', label: '휴대폰', width: 110 },
+  { key: 'designManager', label: '담당총무', width: 80 },
+  { key: 'contactNumber', label: '연락처', width: 110 },
   { key: 'fax', label: 'FAX', width: 100 },
 ];
 
@@ -32,7 +32,7 @@ export default function InsuranceBranchCodeHq() {
   const orgTree = useOrgTree();
 
   const fetchData = (page = 0) => {
-    hrApi.getInsuranceBranchCodeHq({
+    hrApi.getInsuranceBranchCodes({
       storeCode: getStoreCode(orgValues), page, size: 20 }).then((res) => {
       const result = res.data as any;
       setData(result.content ?? result);

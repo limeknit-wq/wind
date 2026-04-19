@@ -32,9 +32,17 @@ export const hrApi = {
     branchCode?: string;
     employmentType?: string;
     resignedYn?: string;
+    dateFrom?: string;
+    dateTo?: string;
     page?: number;
     size?: number;
   }) => apiClient.get<Employee[]>('/v1/hr/employees/status', { params }),
+
+  /** 지점별 재적 현황 조회 */
+  getBranchEnrollment: (params: {
+    baseMonth: string;
+    storeCode: string;
+  }) => apiClient.get('/v1/hr/employees/branch-enrollment', { params }),
 
   // ── Organization endpoints (/api/v1/hr/organizations) ──
 
@@ -55,6 +63,7 @@ export const hrApi = {
     businessUnitCode?: string;
     branchCode?: string;
     useYn?: string;
+    closedYn?: string;
     page?: number;
     size?: number;
   }) => apiClient.get<StoreMaster[]>('/v1/hr/organizations/stores', { params }),
@@ -138,9 +147,34 @@ export const hrApi = {
   getInsuranceBranchCodes: (params?: {
     storeCode?: string;
     insuranceCompanyCode?: string;
+    closedYn?: string;
     page?: number;
     size?: number;
   }) => apiClient.get('/v1/hr/organizations/insurance-branch-codes', { params }),
+
+  /** 협회 지점현황 조회 */
+  getAssociationBranches: (params?: {
+    storeCode?: string;
+    associationRegisteredYn?: string;
+  }) => apiClient.get('/v1/hr/organizations/association-branches', { params }),
+
+  /** 협회 개설/변경/폐점 신청 조회 */
+  getGSApplications: (params?: {
+    headquartersCode?: string;
+    branchCode?: string;
+    applicationYear?: string;
+    applicationMonth?: string;
+  }) => apiClient.get('/v1/hr/organizations/gs-applications', { params }),
+
+  /** 지점연락망 조회 */
+  getBranchContacts: (params?: {
+    storeCode?: string;
+  }) => apiClient.get('/v1/hr/organizations/branch-contacts', { params }),
+
+  /** 사업단연락망 조회 */
+  getBusinessUnitContacts: (params?: {
+    storeCode?: string;
+  }) => apiClient.get('/v1/hr/organizations/business-unit-contacts', { params }),
 
   // ── Agent Code endpoints (/api/v1/hr/agent-codes) ──
 
@@ -154,6 +188,20 @@ export const hrApi = {
     page?: number;
     size?: number;
   }) => apiClient.get<EmployeeUserInfo[]>('/v1/hr/agent-codes', { params }),
+
+  /** 사업단(전산,비품)관리 조회 */
+  getEquipment: (params?: {
+    storeCode?: string;
+  }) => apiClient.get('/v1/hr/generic/equipment', { params }),
+
+  /** 후보자등록 조회 */
+  getCandidates: (params?: {
+    storeCode?: string;
+    startDate?: string;
+    endDate?: string;
+    page?: number;
+    size?: number;
+  }) => apiClient.get('/v1/hr/generic/candidates', { params }),
 
   /** 의무교육관리 조회 */
   getMandatoryEducation: (params?: { storeCode?: string; page?: number; size?: number }) =>

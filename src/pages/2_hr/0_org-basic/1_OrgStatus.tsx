@@ -2,60 +2,62 @@ import { useState } from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
-import OrgTree from '../../../components/shared/OrgTree';
-import { OrgFilter, CheckboxFilter , getStoreCode } from '../../../components/shared/FilterField';
+import { OrgFilter, CheckboxFilter, getStoreCode } from '../../../components/shared/FilterField';
 import { hrApi } from '../../../api/2_hr';
-import { useOrgTree } from '../../../store/orgStore';
-import type { OrgTreeNode } from '../../../store/orgStore';
 
 const columns = [
-  { key: 'businessUnitCode', label: '사업단', width: 80 },
-  { key: 'headquartersCode', label: '본부', width: 80 },
-  { key: 'branchCode', label: '지점', width: 80 },
-  { key: 'storeCode', label: '센터(팀)', width: 80 },
-  { key: 'teamCode', label: '팀', width: 60 },
-  { key: 'storeName', label: '사원명', width: 80 },
-  { key: 'storeClassification', label: '직급', width: 60 },
-  { key: 'useYn', label: '재적구분', width: 70 },
-  { key: 'openDate', label: '입사일', width: 90 },
-  { key: 'channel', label: '위촉일', width: 90 },
+  { key: 'storeCode', label: '점포코드', width: 100 },
+  { key: 'storeName', label: '조직명', width: 140 },
+  { key: 'storeLevel', label: '점포레벨', width: 70 },
+  { key: 'businessUnitName', label: '사업단명', width: 100 },
+  { key: 'headquartersName', label: '본부명', width: 100 },
+  { key: 'headquartersCode', label: '본부코드', width: 100 },
+  { key: 'subBranchName', label: '지점명', width: 120 },
+  { key: 'subBranchCode', label: '지점코드', width: 100 },
+  { key: 'teamName', label: '팀명', width: 100 },
+  { key: 'teamCode', label: '팀코드', width: 100 },
+  { key: 'zipCode', label: '우편번호', width: 70 },
+  { key: 'address', label: '주소', width: 200 },
+  { key: 'phoneNumber', label: '전화번호', width: 110 },
+  { key: 'faxNumber', label: '팩스번호', width: 110 },
+  { key: 'openDate', label: '개설일자', width: 90 },
+  { key: 'closedDate', label: '폐쇄일자', width: 90 },
+  { key: 'remarks', label: '비고', width: 150 },
+  { key: 'useYn', label: '사용여부', width: 60 },
+  { key: 'associationBranchManagerCode', label: '협회등록지점장코드', width: 130 },
+  { key: 'associationBranchManagerName', label: '협회등록지점장명', width: 110 },
+  { key: 'associationDeclarationCategory', label: '협회신고구분', width: 90 },
+  { key: 'associationDeclarationDate', label: '협회신고일', width: 90 },
+  { key: 'associationBranchNumber', label: '협회지점번호', width: 90 },
+  { key: 'associationCloseDate', label: '협회폐쇄일', width: 90 },
+  { key: 'registerEmployeeCode', label: '등록사원', width: 80 },
+  { key: 'registerDate', label: '등록일자', width: 140 },
+  { key: 'modifyEmployeeCode', label: '수정사원', width: 80 },
+  { key: 'modifyDate', label: '수정일자', width: 140 },
 ];
 
 export default function OrgStatus() {
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
-  const [currentPage, setCurrentPage] = useState(0);
-  const [totalPages, setTotalPages] = useState(0);
   const [includeClosed, setIncludeClosed] = useState(false);
   const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
-  const [selectedOrg, setSelectedOrg] = useState<OrgTreeNode | null>(null);
-  const orgTree = useOrgTree();
 
-  const fetchData = (page = 0) => {
+  const fetchData = () => {
     hrApi.getStores({
       storeCode: getStoreCode(orgValues),
-      useYn: includeClosed ? undefined : 'Y',
-      page,
-      size: 20,
+      closedYn: includeClosed ? 'T' : 'N',
+      page: 0,
+      size: 10000,
     }).then((res) => {
       const result = res.data as any;
-      setData(result.content ?? result);
-      setTotalCount(result.totalElements ?? (result.content ?? result).length);
-      setTotalPages(Math.ceil((result.totalElements ?? (result.content ?? result).length) / 20));
-      setCurrentPage(page);
+      const items = result.content ?? result;
+      setData(Array.isArray(items) ? items : []);
+      setTotalCount(result.totalElements ?? (Array.isArray(items) ? items.length : 0));
     });
   };
 
   const handleSearch = () => {
-    fetchData(0);
-  };
-
-  const handlePageChange = (page: number) => {
-    fetchData(page);
-  };
-
-  const handleOrgSelect = (node: OrgTreeNode) => {
-    setSelectedOrg(node);
+    fetchData();
   };
 
   return (
@@ -66,26 +68,13 @@ export default function OrgStatus() {
           <CheckboxFilter label="" checked={includeClosed} onChange={setIncludeClosed} text="폐쇄조직포함" />
         </FilterRow>
       </FilterArea>
-      <div className="split-layout">
-        <div className="split-left">
-          <OrgTree
-            nodes={orgTree}
-            selectedCode={selectedOrg?.storeCode}
-            onSelect={handleOrgSelect}
-          />
-        </div>
-        <div className="split-right">
-          <DataTable
-            columns={columns}
-            data={data}
-            title="조직현황"
-            totalCount={totalCount}
-            currentPage={currentPage}
-            totalPages={totalPages}
-            onPageChange={handlePageChange}
-          />
-        </div>
-      </div>
+      <DataTable
+        columns={columns}
+        data={data}
+        title="조직현황"
+        totalCount={totalCount}
+        pageSize={10000}
+      />
     </div>
   );
 }
