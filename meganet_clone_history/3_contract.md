@@ -550,3 +550,69 @@ MegaNet과 일치하는 최적 필터 구성 확정
 - `getOverdueLapsed()` — `/v1/contract/overdue-lapsed`
 - `getRetentionRate()` — `/v1/contract/retention-rate`
 - `getRetentionRateHigh()` — `/v1/contract/retention-rate-high`
+
+## 성능 최적화 이력
+
+### 신계약 마감조회 속도 개선 (2026-04-20)
+
+**대상 엔드포인트**: `/api/v1/contract/closing/new-contract` (storeCode=0000000010, 20250101~20250131)
+
+#### 개선 단계 및 결과
+
+| 단계 | 변경 내용 | API 응답 시간 | 메인 쿼리 시간 | 비고 |
+|------|-----------|-------------|-------------|------|
+| 원래 | findAll(baseSpec) 전체 로드 + Java filter + REPLACE | **~27초** | - | 33K건 전체 로드 |
+| 1단계 | IN절 청크 분할 적용 (recruitEmployeeCodeIn) | **~7.5초** | ~7,300ms | 2,025건만 반환 |
+| 2단계 | contractDateBetween REPLACE 제거 | **~1.8초** | ~1,400ms | 복합 인덱스 활용 |
+
+**최종 개선율**: 27초 → 1.8초 (**15배 개선**)
+
+#### 1단계: 전체 로드 → IN절 청크 분할 (27초 → 7.5초)
+- **Before**: `contractMasterRepository.findAll(baseSpec)` → 33,000건 전체 로드 → `stream().filter(c -> empCodes.contains(c.getRecruitEmployeeCode()))` Java 필터링 → 2,025건
+- **After**: 사원코드 2,000개씩 청크 분할 → `baseSpec.and(ContractMasterSpecification.recruitEmployeeCodeIn(chunk))` IN절로 DB 레벨 필터
+- **파일**: `ContractClosingService.searchNewContractClosingAll()`
+- **효과**: 불필요한 31,000건 로드 제거
+
+#### 2단계: SQL REPLACE 함수 제거 (7.5초 → 1.8초)
+- **Before**: `cb.function("REPLACE", String.class, root.get("contractDate"), cb.literal("-"), cb.literal(""))` → WHERE절에서 모든 행에 REPLACE 함수 적용 → 인덱스 사용 불가 (풀 테이블 스캔)
+- **After**: `root.get("contractDate")` 직접 비교 → 기존 복합 인덱스 `idx_계약마스터_계약일자`(모집사원코드, 계약일자) 활용 (인덱스 시크)
+- **파일**: `ContractMasterSpecification.contractDateBetween()`
+- **전제**: DB에 계약일자 컬럼에 `-` 포함 데이터 0건 확인 → REPLACE 불필요
+- **주의**: 벤치마크용으로 REPLACE 복원 후 미제거 상태였음 (주석 "임시: REPLACE 복원 - 인덱스 못 타는 버전 (벤치마크용)")
+
+#### 추가 최적화: 보험사명 캐시
+- **Before**: 매 요청마다 `richInsuranceCompanyRepository.findDistinctInsuranceCodeAndName()` + 폴백 쿼리 (try-catch 내부에서 트랜잭션 rollback-only 마킹 위험)
+- **After**: `@PostConstruct`에서 1회 로드 → `insuranceNameCache` 불변 맵으로 서빙
+- **파일**: `ContractClosingService`, `ContractService`
+- **효과**: enrichDtoList 내 보험사명 쿼리 제거, 트랜잭션 안정성 확보
+
+#### 추가 최적화: enrichDtoList 사원명 청크 분할
+- **Before**: `employeeRepository.findByEmployeeCodeIn(employeeCodes)` 한번에 호출 → MSSQL 2,100 IN절 제한 초과 가능
+- **After**: 2,000개씩 청크 분할 조회
+- **파일**: `ContractClosingService.enrichDtoList()`, `ContractService.enrichDtoList()`
+
+#### PERF 타이밍 로그 (최종)
+```
+[PERF] resolveEmployeeCodes: 260ms, 2082명
+[PERF] contractMasterRepository.findAll (IN절): 1,400ms, 2,025건
+[PERF] enrichDtoList - employeeName: 35ms, 351명
+[PERF] enrichDtoList - closingEmployee: 60ms
+[PERF] enrichDtoList: 99ms
+```
+
+#### 관련 인덱스 (계약마스터 테이블, 28개)
+- PK: `PK_계약마스터` (보험사코드, 증권번호) CLUSTERED
+- **핵심**: `idx_계약마스터_계약일자` (모집사원코드, 계약일자) — IN절 + 날짜범위 쿼리에 활용
+- `idx_계약마스터_모집사원코드` (모집사원코드) 단일
+- `idx_계약마스터_수금사원코드_001` (수금사원코드) 단일
+- 기타 24개 (유지율, 계약상태, 최종납입월도 등)
+
+#### REPLACE 제거 전체 대상 (6곳, 모두 완료)
+| 파일 | 메서드 | 컬럼 |
+|------|--------|------|
+| ContractMasterSpecification.java | contractDateBetween() | 계약일자 |
+| ContractMasterSpecification.java | contractDateMonthBetween() | 계약일자 (SUBSTRING) |
+| ContractMasterGaSpecification.java | contractDateBetween() | 계약일자 |
+| CollectionInfoSpecification.java | collectionDateBetween() | 수금일자 |
+| ContractSGMasterSpecification.java | dateValueBetween() | DateValue |
+| HrGenericController.java | 동적 Spec 2곳 | 신청일 |
