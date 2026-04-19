@@ -33,6 +33,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
+import jakarta.annotation.PostConstruct;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -52,10 +53,35 @@ public class ContractClosingService {
     private final SyClosingStoreMasterRepository syClosingStoreMasterRepository;
     private final SyClosingEmployeeMasterRepository syClosingEmployeeMasterRepository;
 
+    /** 보험사명 캐시 (서버 시작 시 1회 로드) */
+    private volatile Map<String, String> insuranceNameCache;
+
+    @PostConstruct
+    void initInsuranceNameCache() {
+        Map<String, String> map = new HashMap<>();
+        try {
+            richInsuranceCompanyRepository.findDistinctInsuranceCodeAndName()
+                    .forEach(row -> { if (row[0] != null && row[1] != null) map.put(row[0].toString().trim(), row[1].toString().trim()); });
+        } catch (Exception e) {
+            log.warn("보험사명 캐시 초기화 실패: {}", e.getMessage());
+        }
+        if (map.isEmpty()) {
+            try {
+                contractMasterRepository.findDistinctInsuranceCompanyNames()
+                        .forEach(row -> { if (row[0] != null && row[1] != null) map.put(row[0].toString().trim(), row[1].toString().trim()); });
+            } catch (Exception e) {
+                log.warn("보험사명 캐시 폴백 실패: {}", e.getMessage());
+            }
+        }
+        insuranceNameCache = Collections.unmodifiableMap(map);
+        log.info("보험사명 캐시 초기화 완료 (ClosingService): {}건", map.size());
+    }
+
     /**
      * 신계약마감 조회 - 계약마스터 기준
-     * 조직 필터는 모집사원코드 OR 수금사원코드로 매칭 (MSSQL IN절 2100 파라미터 제한 회피를 위해 2회 쿼리 후 합침)
+     * 조직 필터는 모집사원코드만으로 매칭 (MNG_GUBUN 무관하게 모집사원 기준)
      * 마감 스냅샷(SY_마감_사원마스터)이 존재하면 해당 월도의 사원→점포 매핑을 사용 (전출/퇴직 사원 누락 방지)
+     * 계약상세상태='06'(반송) AND 계약상태_원수사='미결' 건은 제외 (실질 무효 건)
      */
     public List<ContractMaster> searchNewContractClosingAll(
             String insuranceCompanyCode,
@@ -72,11 +98,14 @@ public class ContractClosingService {
             String insuredName,
             String storeCode) {
 
+        long s0 = System.currentTimeMillis();
         // 마감 스냅샷 우선, 없으면 현재 사원 기준 폴백
         Set<String> orgEmployeeCodes = resolveEmployeeCodesByClosingSnapshot(storeCode, contractDateFrom);
         if (orgEmployeeCodes == null) {
             orgEmployeeCodes = orgFilterService.resolveEmployeeCodesByStoreCode(storeCode);
         }
+        long s1 = System.currentTimeMillis();
+        log.info("[PERF] resolveEmployeeCodes: {}ms, {}명", s1 - s0, orgEmployeeCodes != null ? orgEmployeeCodes.size() : 0);
 
         Specification<ContractMaster> baseSpec = Specification
                 .where(ContractMasterSpecification.insuranceCompanyCodeEquals(insuranceCompanyCode))
@@ -92,39 +121,24 @@ public class ContractClosingService {
                 .and(ContractMasterSpecification.insuredNameContains(insuredName));
 
         if (orgEmployeeCodes == null) {
-            // storeCode 미지정 → 조직 필터 없이 전체 조회
-            return contractMasterRepository.findAll(baseSpec);
+            List<ContractMaster> allContracts = contractMasterRepository.findAll(baseSpec);
+            long s2 = System.currentTimeMillis();
+            log.info("[PERF] contractMasterRepository.findAll (no org): {}ms, {}건", s2 - s1, allContracts.size());
+            return allContracts;
         }
 
-        if (orgEmployeeCodes.isEmpty()) {
-            // 해당 조직에 사원 없음 → 빈 결과
-            return Collections.emptyList();
-        }
-
-        // MSSQL IN절 2100 파라미터 제한 → 2000개씩 청크 분할 쿼리 후 합침
-        LinkedHashMap<String, ContractMaster> merged = new LinkedHashMap<>();
+        // IN절 청크 분할: 모집사원코드 기준 (신계약 마감조회는 모집사원 기준)
         List<String> codeList = new ArrayList<>(orgEmployeeCodes);
         int chunkSize = 2000;
-
+        Map<String, ContractMaster> resultMap = new LinkedHashMap<>();
         for (int i = 0; i < codeList.size(); i += chunkSize) {
-            Set<String> chunk = new HashSet<>(codeList.subList(i, Math.min(i + chunkSize, codeList.size())));
-
-            // 모집사원코드 기준
-            List<ContractMaster> byRecruit = contractMasterRepository.findAll(
-                    baseSpec.and(ContractMasterSpecification.recruitEmployeeCodeIn(chunk)));
-            for (ContractMaster c : byRecruit) {
-                merged.put(c.getInsuranceCompanyCode() + "|" + c.getPolicyNumber(), c);
-            }
-
-            // 수금사원코드 기준
-            List<ContractMaster> byCollection = contractMasterRepository.findAll(
-                    baseSpec.and(ContractMasterSpecification.collectionEmployeeCodeIn(chunk)));
-            for (ContractMaster c : byCollection) {
-                merged.putIfAbsent(c.getInsuranceCompanyCode() + "|" + c.getPolicyNumber(), c);
-            }
+            List<String> chunk = codeList.subList(i, Math.min(i + chunkSize, codeList.size()));
+            contractMasterRepository.findAll(baseSpec.and(ContractMasterSpecification.recruitEmployeeCodeIn(chunk)))
+                    .forEach(c -> resultMap.putIfAbsent(c.getInsuranceCompanyCode() + "|" + c.getPolicyNumber(), c));
         }
-
-        return new ArrayList<>(merged.values());
+        long s2 = System.currentTimeMillis();
+        log.info("[PERF] contractMasterRepository.findAll (IN절): {}ms, {}건", s2 - s1, resultMap.size());
+        return new ArrayList<>(resultMap.values());
     }
 
     /**
@@ -191,6 +205,7 @@ public class ContractClosingService {
 
         ResponseContractMasterPage response = new ResponseContractMasterPage();
         try {
+            long t0 = System.currentTimeMillis();
             List<ContractMaster> allResults = searchNewContractClosingAll(
                     insuranceCompanyCode, contractDateFrom, contractDateTo,
                     contractStatus, collectionStatus,
@@ -198,12 +213,16 @@ public class ContractClosingService {
                     contractType, insuranceTypeCode,
                     policyNumber, contractorName, insuredName,
                     storeCode);
+            long t1 = System.currentTimeMillis();
+            log.info("[PERF] searchNewContractClosingAll: {}ms, {}건", t1 - t0, allResults.size());
 
             List<DtoContractMaster> dtoList = allResults.stream()
                     .map(DtoContractMaster::new)
                     .collect(Collectors.toList());
 
             enrichDtoList(dtoList, contractDateFrom);
+            long t2 = System.currentTimeMillis();
+            log.info("[PERF] enrichDtoList: {}ms", t2 - t1);
 
             response.setResult(true);
             response.setMessage("조회 성공");
@@ -277,16 +296,8 @@ public class ContractClosingService {
                     .map(DtoContractDOTUploadStatus2::new)
                     .collect(Collectors.toList());
 
-            // 보험사명 enrichment
-            Map<String, String> insuranceNameMap = new HashMap<>();
-            try {
-                List<Object[]> richNames = richInsuranceCompanyRepository.findDistinctInsuranceCodeAndName();
-                for (Object[] row : richNames) {
-                    if (row[0] != null && row[1] != null) {
-                        insuranceNameMap.put(row[0].toString().trim(), row[1].toString().trim());
-                    }
-                }
-            } catch (Exception ignored) {}
+            // 보험사명 enrichment (캐시 사용)
+            Map<String, String> insuranceNameMap = insuranceNameCache;
             for (DtoContractDOTUploadStatus2 dto : dtoList) {
                 String name = insuranceNameMap.get(dto.getInsuranceCompanyCode());
                 if (name != null) dto.setInsuranceCompanyName(name);
@@ -362,10 +373,9 @@ public class ContractClosingService {
         }
 
         Set<String> result = employees.stream()
-                .filter(e -> !"Y".equals(e.getResignedYn()) && !"T".equals(e.getResignedYn()))
                 .map(SyClosingEmployeeMaster::getEmployeeCode)
                 .collect(Collectors.toSet());
-        log.debug("마감 스냅샷 사원 {} 명 (월도={}, 점포수={}, 퇴직제외)", result.size(), performanceMonth, descendants.size());
+        log.debug("마감 스냅샷 사원 {} 명 (월도={}, 점포수={})", result.size(), performanceMonth, descendants.size());
         return result;
     }
 
@@ -374,6 +384,7 @@ public class ContractClosingService {
      */
     private void enrichDtoList(List<DtoContractMaster> dtoList, String contractDateFrom) {
         if (dtoList == null || dtoList.isEmpty()) return;
+        long e0 = System.currentTimeMillis();
 
         // 사원코드 수집
         Set<String> employeeCodes = new HashSet<>();
@@ -382,35 +393,22 @@ public class ContractClosingService {
             if (dto.getCollectionEmployeeCode() != null) employeeCodes.add(dto.getCollectionEmployeeCode());
         }
 
-        // 사원명 일괄 조회
+        // 사원명 일괄 조회 (2100 IN절 제한 대응 - 청크 분할)
         Map<String, String> employeeNameMap = new HashMap<>();
         if (!employeeCodes.isEmpty()) {
-            List<Employee> employees = employeeRepository.findByEmployeeCodeIn(employeeCodes);
-            for (Employee e : employees) {
-                employeeNameMap.put(e.getEmployeeCode(), e.getEmployeeName());
+            List<String> empCodeList = new ArrayList<>(employeeCodes);
+            int empChunkSize = 2000;
+            for (int i = 0; i < empCodeList.size(); i += empChunkSize) {
+                List<String> chunk = empCodeList.subList(i, Math.min(i + empChunkSize, empCodeList.size()));
+                employeeRepository.findByEmployeeCodeIn(new HashSet<>(chunk))
+                        .forEach(e -> employeeNameMap.put(e.getEmployeeCode(), e.getEmployeeName()));
             }
         }
+        long e1 = System.currentTimeMillis();
+        log.info("[PERF] enrichDtoList - employeeName: {}ms, {}명", e1 - e0, employeeCodes.size());
 
-        // 보험사명 조회 (리치_보험사별지급기준 우선, 폴백 증번관리)
-        Map<String, String> insuranceNameMap = new HashMap<>();
-        try {
-            List<Object[]> richNames = richInsuranceCompanyRepository.findDistinctInsuranceCodeAndName();
-            for (Object[] row : richNames) {
-                if (row[0] != null && row[1] != null) {
-                    insuranceNameMap.put(row[0].toString().trim(), row[1].toString().trim());
-                }
-            }
-        } catch (Exception e) {
-            log.debug("리치_보험사별지급기준 조회 실패: {}", e.getMessage());
-        }
-        if (insuranceNameMap.isEmpty()) {
-            List<Object[]> insuranceNames = contractMasterRepository.findDistinctInsuranceCompanyNames();
-            for (Object[] row : insuranceNames) {
-                if (row[0] != null && row[1] != null) {
-                    insuranceNameMap.put(row[0].toString().trim(), row[1].toString().trim());
-                }
-            }
-        }
+        // 보험사명 (캐시 사용)
+        Map<String, String> insuranceNameMap = insuranceNameCache;
 
         // 마감 사원마스터에서 조직계층 조회
         Map<String, SyClosingEmployeeMaster> closingEmployeeMap = new HashMap<>();
@@ -430,6 +428,8 @@ public class ContractClosingService {
                 }
             }
         }
+        long e2 = System.currentTimeMillis();
+        log.info("[PERF] enrichDtoList - closingEmployee: {}ms", e2 - e1);
 
         // DTO enrichment
         for (DtoContractMaster dto : dtoList) {

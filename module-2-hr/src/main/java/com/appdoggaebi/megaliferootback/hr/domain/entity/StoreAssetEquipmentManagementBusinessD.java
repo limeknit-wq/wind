@@ -36,43 +36,43 @@ public class StoreAssetEquipmentManagementBusinessD {
     private String assetNumber;
 
     @Column(name = "구입년월", length = 10)
-    private String colUnnamed;
+    private String purchaseYearMonth;
 
     @Column(name = "사용사원코드", length = 10)
-    private String EmployeeCode;
+    private String useEmployeeCode;
 
     @Column(name = "상태", length = 10)
     private String status;
 
     @Column(name = "담당사원코드", length = 10)
-    private String EmployeeCode2;
+    private String managerEmployeeCode;
 
     @Column(name = "보험사전산신청일자", length = 8)
     private String insuranceCompanyRequestDate;
 
     @Column(name = "요청담당자", length = 50)
-    private String Manager;
+    private String requestManager;
 
     @Column(name = "요청담당자전화번호", length = 50)
-    private String ManagerPhoneNumber;
+    private String requestManagerPhone;
 
     @Column(name = "요청주소_우편번호", length = 6)
-    private String ZipCode;
+    private String requestZipCode;
 
     @Column(name = "요청주소_기본", length = 150)
-    private String colUnnamed2;
+    private String requestAddress;
 
     @Column(name = "요청주소_상세", length = 150)
-    private String Detail;
+    private String requestAddressDetail;
 
     @Column(name = "변경주소_우편번호", length = 6)
-    private String change_ZipCode;
+    private String changedZipCode;
 
     @Column(name = "변경주소_기본", length = 150)
-    private String change;
+    private String changedAddress;
 
     @Column(name = "변경주소_상세", length = 150)
-    private String change_Detail;
+    private String changedAddressDetail;
 
     @Column(name = "비고", length = 200)
     private String remarks;
@@ -89,4 +89,9 @@ public class StoreAssetEquipmentManagementBusinessD {
     @Column(name = "수정일자")
     private LocalDateTime modifyDate;
 
+    @Column(name = "본사승인상태", length = 10)
+    private String headquartersApprovalStatus;
+
+    @Column(name = "본사승인일자", length = 8)
+    private String headquartersApprovalDate;
 }

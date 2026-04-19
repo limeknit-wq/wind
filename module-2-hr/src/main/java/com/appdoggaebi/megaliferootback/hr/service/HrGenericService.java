@@ -2,9 +2,6 @@ package com.appdoggaebi.megaliferootback.hr.service;
 
 import com.appdoggaebi.megaliferootback.hr.domain.entity.*;
 import com.appdoggaebi.megaliferootback.hr.repository.*;
-import com.appdoggaebi.megaliferootback.hr.repository.StoreRentMasterRepository;
-import com.appdoggaebi.megaliferootback.hr.repository.EmployeeJInfoJRepository;
-import com.appdoggaebi.megaliferootback.hr.repository.EmployeeJNameSIssueApplicationRepository;
 import jakarta.persistence.criteria.Predicate;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -36,9 +33,6 @@ public class HrGenericService {
     private final EmployeeBSEducationManagementRepository educationRepository;
     private final EmployeeHBJOOEmployeeRepository candidateRepository;
     private final OrganizationService organizationService;
-    private final StoreRentMasterRepository rentRepository;
-    private final EmployeeJInfoJRepository guaranteeRepository;
-    private final EmployeeJNameSIssueApplicationRepository certificateRepository;
 
     // ── 전보/복직 ──
 
@@ -112,7 +106,18 @@ public class HrGenericService {
             Pageable pageable) {
 
         // storeCode BFS → 사원코드 집합
-        final Set<String> orgEmployeeCodes = resolveOrgEmployeeCodes(storeCode);
+        final Set<String> orgEmployeeCodes;
+        if (isNotBlank(storeCode)) {
+            Set<String> descendantCodes = organizationService.findDescendantStoreCodes(storeCode);
+            Set<String> codes = new HashSet<>();
+            for (List<String> chunk : partition(descendantCodes, 2000)) {
+                employeeRepository.findByStoreCodeIn(chunk).forEach(e -> codes.add(e.getEmployeeCode()));
+                employeeRepository.findByDirectStoreIn(chunk).forEach(e -> codes.add(e.getEmployeeCode()));
+            }
+            orgEmployeeCodes = codes;
+        } else {
+            orgEmployeeCodes = null;
+        }
 
         Specification<EmployeeHChJManagement> spec = (root, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
@@ -166,9 +171,8 @@ public class HrGenericService {
 
     public Page<Map<String, Object>> getAppointments(
             String insuranceCompanyCode, String startDate, String endDate,
-            String storeCode, Pageable pageable) {
+            Pageable pageable) {
 
-        // 위촉관리 마스터는 employeeCode 필드 없음 — storeCode 파라미터는 받지만 미사용
         Specification<EmployeeCommission2ManagementMaster> spec = (root, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
             addEqual(predicates, cb, root.get("insuranceCompanyCode"), insuranceCompanyCode);
@@ -334,69 +338,6 @@ public class HrGenericService {
         }).toList();
 
         return new PageImpl<>(enriched, pageable, page.getTotalElements());
-    }
-
-    // ── 지점임대차 ──
-
-    public Page<Map<String, Object>> getRents(String storeCode, Pageable pageable) {
-        if (isNotBlank(storeCode)) {
-            Set<String> descendantCodes = organizationService.findDescendantStoreCodes(storeCode);
-            Specification<StoreRentMaster> spec = (root, query, cb) ->
-                    root.get("storeCode").in(descendantCodes);
-            return rentRepository.findAll(spec, pageable).map(this::toGenericMap);
-        }
-        return rentRepository.findAll(pageable).map(this::toGenericMap);
-    }
-
-    // ── 재정보증(서울보증) ──
-
-    public Page<Map<String, Object>> getGuarantees(String storeCode, Pageable pageable) {
-        final Set<String> orgEmployeeCodes = resolveOrgEmployeeCodes(storeCode);
-        if (orgEmployeeCodes != null && !orgEmployeeCodes.isEmpty()) {
-            Specification<EmployeeJInfoJ> spec = (root, query, cb) ->
-                    root.get("employeeCode").in(orgEmployeeCodes);
-            return guaranteeRepository.findAll(spec, pageable).map(this::toGenericMap);
-        }
-        return guaranteeRepository.findAll(pageable).map(this::toGenericMap);
-    }
-
-    // ── 증명서발급 ──
-
-    public Page<Map<String, Object>> getCertificates(String storeCode, Pageable pageable) {
-        final Set<String> orgEmployeeCodes = resolveOrgEmployeeCodes(storeCode);
-        if (orgEmployeeCodes != null && !orgEmployeeCodes.isEmpty()) {
-            Specification<EmployeeJNameSIssueApplication> spec = (root, query, cb) ->
-                    root.get("application").in(orgEmployeeCodes);
-            return certificateRepository.findAll(spec, pageable).map(this::toGenericMap);
-        }
-        return certificateRepository.findAll(pageable).map(this::toGenericMap);
-    }
-
-    @SuppressWarnings("unchecked")
-    private Map<String, Object> toGenericMap(Object entity) {
-        Map<String, Object> row = new LinkedHashMap<>();
-        // Jackson ObjectMapper를 통해 엔티티 → Map 변환
-        try {
-            var mapper = new com.fasterxml.jackson.databind.ObjectMapper();
-            mapper.findAndRegisterModules();
-            row = mapper.convertValue(entity, Map.class);
-        } catch (Exception e) {
-            log.warn("Entity to map conversion failed: {}", e.getMessage());
-        }
-        return row;
-    }
-
-    // ── 조직 필터 → 사원코드 집합 (BFS + storeCode/directStore 양쪽) ──
-
-    private Set<String> resolveOrgEmployeeCodes(String storeCode) {
-        if (!isNotBlank(storeCode)) return null;
-        Set<String> descendantCodes = organizationService.findDescendantStoreCodes(storeCode);
-        Set<String> codes = new HashSet<>();
-        for (List<String> chunk : partition(descendantCodes, 2000)) {
-            employeeRepository.findByStoreCodeIn(chunk).forEach(e -> codes.add(e.getEmployeeCode()));
-            employeeRepository.findByDirectStoreIn(chunk).forEach(e -> codes.add(e.getEmployeeCode()));
-        }
-        return codes;
     }
 
     // ── 헬퍼 메서드 ──
