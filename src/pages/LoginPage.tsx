@@ -1,10 +1,10 @@
 import { useState, useEffect } from 'react';
-import { useAuth } from '../contexts/AuthContext';
+// import { useAuth } from '../contexts/AuthContext';
 import { useThemeContext } from '../contexts/ThemeContext';
 
 export default function LoginPage() {
   // TODO: 기존 로직 복원 시 주석 해제
-  // const { login } = useAuth();
+  // const { login } = useAuth();  // import도 함께 복원
   const { theme, toggleTheme } = useThemeContext();
   const [id, setId] = useState('');
   const [password, setPassword] = useState('');
