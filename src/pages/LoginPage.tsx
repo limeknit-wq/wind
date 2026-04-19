@@ -31,14 +31,26 @@ export default function LoginPage() {
       setError('아이디와 비밀번호를 입력해주세요.');
       return;
     }
-    setLoading(true);
-    const errorMsg = await login(id, password);
-    setLoading(false);
-    if (errorMsg) {
-      setError(errorMsg);
-    } else {
+    // TODO: 개발 완료 후 아래 임시 로그인 제거하고 기존 로직 복원
+    // --- 임시 로그인 (admin / Rlarlska1!) ---
+    if (id === 'admin' && password === 'Rlarlska1!') {
+      const devUser = { idUser: 'admin', noEmp: 'ADM001', name: '관리자', authority: 'ADMIN', admin: true };
+      sessionStorage.setItem('token', 'dev-token');
+      sessionStorage.setItem('user', JSON.stringify(devUser));
       sessionStorage.setItem('splashType', 'video');
+      window.location.href = '/';
+      return;
     }
+    setError('아이디 또는 비밀번호가 올바르지 않습니다.');
+    // --- 기존 로그인 로직 (비활성화) ---
+    // setLoading(true);
+    // const errorMsg = await login(id, password);
+    // setLoading(false);
+    // if (errorMsg) {
+    //   setError(errorMsg);
+    // } else {
+    //   sessionStorage.setItem('splashType', 'video');
+    // }
   };
 
   const letters = ['R', 'O', 'O', 'T'];
