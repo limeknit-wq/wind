@@ -3,7 +3,8 @@ import { useAuth } from '../contexts/AuthContext';
 import { useThemeContext } from '../contexts/ThemeContext';
 
 export default function LoginPage() {
-  const { login } = useAuth();
+  // TODO: 기존 로직 복원 시 주석 해제
+  // const { login } = useAuth();
   const { theme, toggleTheme } = useThemeContext();
   const [id, setId] = useState('');
   const [password, setPassword] = useState('');
@@ -23,7 +24,7 @@ export default function LoginPage() {
     return () => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); clearTimeout(t4); };
   }, []);
 
-  const [loading, setLoading] = useState(false);
+  // const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -124,8 +125,8 @@ export default function LoginPage() {
 
         {error && <div className="login-error">{error}</div>}
 
-        <button className="login-btn" type="submit" disabled={loading}>
-          {loading ? '로그인 중...' : '로그인'}
+        <button className="login-btn" type="submit">
+          로그인
         </button>
 
         <div className="login-footer">
