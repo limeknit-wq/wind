@@ -35,6 +35,7 @@ public class ContractClosingController {
             @RequestParam(required = false) String contractorName,
             @RequestParam(required = false) String insuredName,
             @RequestParam(required = false) String storeCode,
+            @RequestParam(required = false) String managementMode,
             @PageableDefault(size = 20) Pageable pageable) {
 
         return contractClosingService.searchNewContractClosingResponse(
@@ -43,7 +44,7 @@ public class ContractClosingController {
                 recruitEmployeeCode, collectionEmployeeCode,
                 contractType, insuranceTypeCode,
                 policyNumber, contractorName, insuredName,
-                storeCode,
+                storeCode, managementMode,
                 pageable);
     }
 

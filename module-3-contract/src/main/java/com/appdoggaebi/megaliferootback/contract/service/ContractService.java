@@ -65,43 +65,34 @@ public class ContractService {
     }
 
     /**
-     * 계약마스터 목록 조회 (다중 필터)
-     * 마감 스냅샷 우선, 없으면 현재 사원 기준 폴백.
-     * 모집사원코드 OR 수금사원코드로 매칭 (MSSQL IN절 2100 파라미터 제한 → 2000개씩 청크 분할)
+     * 계약마스터 목록 조회 (다중 필터) — 사원코드 자체 해석
      */
     public List<ContractMaster> searchContractsAll(
-            String insuranceCompanyCode,
-            String policyNumber,
-            String contractDateFrom,
-            String contractDateTo,
-            String contractStatus,
-            String contractorName,
-            String insuredName,
-            String recruitEmployeeCode,
-            String collectionEmployeeCode,
-            String contractType,
-            String insuranceTypeCode,
-            String productGroup,
-            String storeCode,
-            String collectionStatus,
-            String contractTransferType,
+            String insuranceCompanyCode, String policyNumber,
+            String contractDateFrom, String contractDateTo,
+            String contractStatus, String contractorName, String insuredName,
+            String recruitEmployeeCode, String collectionEmployeeCode,
+            String contractType, String insuranceTypeCode, String productGroup,
+            String storeCode, String collectionStatus, String contractTransferType,
             String managementMode) {
+        Set<String> orgEmployeeCodes = resolveOrgEmpCodes(storeCode, contractDateFrom, contractDateTo, managementMode);
+        return searchContractsAll(insuranceCompanyCode, policyNumber,
+                contractDateFrom, contractDateTo, contractStatus, contractorName, insuredName,
+                recruitEmployeeCode, collectionEmployeeCode, contractType, insuranceTypeCode,
+                productGroup, collectionStatus, contractTransferType, managementMode, orgEmployeeCodes);
+    }
 
-        // 마감 스냅샷 우선 (날짜 범위의 모든 월도 합집합), 없으면 현재 사원 기준 폴백
-        Set<String> orgEmployeeCodes = resolveEmployeeCodesByClosingSnapshotRange(storeCode, contractDateFrom, contractDateTo);
-        if (orgEmployeeCodes == null) {
-            orgEmployeeCodes = orgFilterService.resolveEmployeeCodesByStoreCode(storeCode);
-        }
-
-        // managementMode=1(수금사원): 현재 Employee 테이블에서 추가 사원코드 합집합 (수금이관 대응)
-        if ("1".equals(managementMode) && StringUtils.hasText(storeCode)) {
-            Set<String> currentEmpCodes = resolveCurrentEmployeeCodesByStoreCode(storeCode);
-            if (orgEmployeeCodes != null) {
-                orgEmployeeCodes.addAll(currentEmpCodes);
-            } else {
-                orgEmployeeCodes = currentEmpCodes;
-            }
-        }
+    /**
+     * 계약마스터 목록 조회 (다중 필터) — 사원코드 외부 주입 (중복 해석 방지)
+     */
+    public List<ContractMaster> searchContractsAll(
+            String insuranceCompanyCode, String policyNumber,
+            String contractDateFrom, String contractDateTo,
+            String contractStatus, String contractorName, String insuredName,
+            String recruitEmployeeCode, String collectionEmployeeCode,
+            String contractType, String insuranceTypeCode, String productGroup,
+            String collectionStatus, String contractTransferType,
+            String managementMode, Set<String> orgEmployeeCodes) {
 
         Specification<ContractMaster> baseSpec = Specification
                 .where(ContractMasterSpecification.insuranceCompanyCodeEquals(insuranceCompanyCode))
@@ -166,47 +157,34 @@ public class ContractService {
     }
 
     /**
-     * 계약마스터_GA 목록 조회 (다중 필터)
-     * 마감 스냅샷 우선, 없으면 현재 사원 기준 폴백.
-     * 모집사원코드 OR 수금사원코드로 매칭 (MSSQL IN절 2100 파라미터 제한 → 2000개씩 청크 분할)
+     * 계약마스터_GA 목록 조회 (다중 필터) — 사원코드 자체 해석
      */
     public List<ContractMasterGa> searchContractsGaAll(
-            String partnerCompany,
-            String policyNumber,
-            String contractDateFrom,
-            String contractDateTo,
-            String contractStatus,
-            String contractor,
-            String insured,
-            String recruitEmployeeCode,
-            String collectionEmployeeCode,
-            String contractType,
-            String insuranceTypeCode,
-            String productCategory,
-            String storeCode,
-            String paymentMethod,
-            String managementMode) {
+            String partnerCompany, String policyNumber,
+            String contractDateFrom, String contractDateTo,
+            String contractStatus, String contractor, String insured,
+            String recruitEmployeeCode, String collectionEmployeeCode,
+            String contractType, String insuranceTypeCode, String productCategory,
+            String storeCode, String paymentMethod, String managementMode) {
+        Set<String> orgEmployeeCodes = resolveOrgEmpCodes(storeCode, contractDateFrom, contractDateTo, managementMode);
+        return searchContractsGaAll(partnerCompany, policyNumber,
+                contractDateFrom, contractDateTo, contractStatus, contractor, insured,
+                recruitEmployeeCode, collectionEmployeeCode, contractType, insuranceTypeCode,
+                productCategory, paymentMethod, managementMode, orgEmployeeCodes);
+    }
+
+    /**
+     * 계약마스터_GA 목록 조회 (다중 필터) — 사원코드 외부 주입 (중복 해석 방지)
+     */
+    public List<ContractMasterGa> searchContractsGaAll(
+            String partnerCompany, String policyNumber,
+            String contractDateFrom, String contractDateTo,
+            String contractStatus, String contractor, String insured,
+            String recruitEmployeeCode, String collectionEmployeeCode,
+            String contractType, String insuranceTypeCode, String productCategory,
+            String paymentMethod, String managementMode, Set<String> orgEmployeeCodes) {
 
         long ga0 = System.currentTimeMillis();
-
-        // 마감 스냅샷 우선 (날짜 범위의 모든 월도 합집합), 없으면 현재 사원 기준 폴백
-        Set<String> orgEmployeeCodes = resolveEmployeeCodesByClosingSnapshotRange(storeCode, contractDateFrom, contractDateTo);
-        if (orgEmployeeCodes == null) {
-            orgEmployeeCodes = orgFilterService.resolveEmployeeCodesByStoreCode(storeCode);
-        }
-
-        // managementMode=1(수금사원): 현재 Employee 테이블에서 추가 사원코드 합집합 (수금이관 대응)
-        if ("1".equals(managementMode) && StringUtils.hasText(storeCode)) {
-            Set<String> currentEmpCodes = resolveCurrentEmployeeCodesByStoreCode(storeCode);
-            if (orgEmployeeCodes != null) {
-                orgEmployeeCodes.addAll(currentEmpCodes);
-            } else {
-                orgEmployeeCodes = currentEmpCodes;
-            }
-        }
-
-        long ga1 = System.currentTimeMillis();
-        log.info("[PERF-GA] 사원코드 해석: {}ms, {}명", ga1 - ga0, orgEmployeeCodes != null ? orgEmployeeCodes.size() : 0);
 
         Specification<ContractMasterGa> baseSpec = Specification
                 .where(ContractMasterGaSpecification.partnerCompanyEquals(partnerCompany))
@@ -366,6 +344,9 @@ public class ContractService {
         try {
             long t0 = System.currentTimeMillis();
 
+            // 사원코드 해석 1회 — CM/GA 공용
+            Set<String> orgEmpCodes = resolveOrgEmpCodes(storeCode, contractDateFrom, contractDateTo, managementMode);
+
             // 1. ContractMaster 조회
             List<ContractMaster> allResults = searchContractsAll(
                     insuranceCompanyCode, policyNumber,
@@ -373,8 +354,8 @@ public class ContractService {
                     contractStatus, contractorName, insuredName,
                     recruitEmployeeCode, collectionEmployeeCode,
                     contractType, insuranceTypeCode, productGroup,
-                    storeCode, collectionStatus, contractTransferType,
-                    managementMode);
+                    collectionStatus, contractTransferType,
+                    managementMode, orgEmpCodes);
             long t1 = System.currentTimeMillis();
             log.info("[PERF] searchContractsAll: {}ms, {}건", t1 - t0, allResults.size());
 
@@ -385,7 +366,7 @@ public class ContractService {
                     contractStatus, contractorName, insuredName,
                     recruitEmployeeCode, collectionEmployeeCode,
                     contractType, insuranceTypeCode, productGroup,
-                    storeCode, null, managementMode);
+                    null, managementMode, orgEmpCodes);
             long t2 = System.currentTimeMillis();
             log.info("[PERF] searchContractsGaAll: {}ms, {}건", t2 - t1, gaResults.size());
 
@@ -655,7 +636,7 @@ public class ContractService {
      * 현재 Employee 테이블에서 storeCode + directStore 양쪽으로 사원코드 해석
      * 수금이관 대응: 마감 스냅샷에 없는 현재 담당 사원도 포함
      */
-    private Set<String> resolveCurrentEmployeeCodesByStoreCode(String storeCode) {
+    private Set<String> getCurrentEmpCodes(String storeCode) {
         if (!StringUtils.hasText(storeCode)) return Collections.emptySet();
         Set<String> descendantCodes = orgFilterService.findDescendantStoreCodes(storeCode);
         Set<String> empCodes = new HashSet<>();
@@ -669,7 +650,30 @@ public class ContractService {
         return empCodes;
     }
 
-    private Set<String> resolveEmployeeCodesByClosingSnapshotRange(String storeCode, String contractDateFrom, String contractDateTo) {
+    /**
+     * 조직 필터용 사원코드 해석 (1회 호출용 공통 메서드)
+     * 마감 스냅샷 우선 → 폴백 현재 사원 → managementMode=1이면 현재 Employee 합집합
+     */
+    Set<String> resolveOrgEmpCodes(String storeCode, String contractDateFrom, String contractDateTo, String managementMode) {
+        long t0 = System.currentTimeMillis();
+        Set<String> orgEmployeeCodes = getSnapshotEmpCodes(storeCode, contractDateFrom, contractDateTo);
+        if (orgEmployeeCodes == null) {
+            orgEmployeeCodes = orgFilterService.resolveEmployeeCodesByStoreCode(storeCode);
+        }
+        if ("1".equals(managementMode) && StringUtils.hasText(storeCode)) {
+            Set<String> currentEmpCodes = getCurrentEmpCodes(storeCode);
+            if (orgEmployeeCodes != null) {
+                orgEmployeeCodes.addAll(currentEmpCodes);
+            } else {
+                orgEmployeeCodes = currentEmpCodes;
+            }
+        }
+        log.info("[PERF] resolveOrgEmpCodes: {}ms, {}명", System.currentTimeMillis() - t0,
+                orgEmployeeCodes != null ? orgEmployeeCodes.size() : 0);
+        return orgEmployeeCodes;
+    }
+
+    private Set<String> getSnapshotEmpCodes(String storeCode, String contractDateFrom, String contractDateTo) {
         if (!StringUtils.hasText(storeCode) || !StringUtils.hasText(contractDateFrom)) return null;
 
         String normFrom = contractDateFrom.replace("-", "");
@@ -1160,7 +1164,7 @@ public class ContractService {
             // storeCode + directStore 양쪽 검색
             Set<String> orgEmployeeCodes = null;
             if (StringUtils.hasText(storeCode)) {
-                orgEmployeeCodes = resolveCurrentEmployeeCodesByStoreCode(storeCode);
+                orgEmployeeCodes = getCurrentEmpCodes(storeCode);
             }
 
             // 수납상태 필터용 기준월도: 현재 월도 (MegaNet은 현시점 기준 연체/실효 판정)
@@ -1324,7 +1328,7 @@ public class ContractService {
             // 조직 필터 (마감 스냅샷 우선 + 폴백)
             Set<String> orgEmployeeCodes = null;
             if (StringUtils.hasText(storeCode) && !StringUtils.hasText(employeeCode)) {
-                orgEmployeeCodes = resolveEmployeeCodesByClosingSnapshotRange(storeCode, startDate, endDate);
+                orgEmployeeCodes = getSnapshotEmpCodes(storeCode, startDate, endDate);
                 if (orgEmployeeCodes == null) {
                     orgEmployeeCodes = orgFilterService.resolveEmployeeCodesByStoreCode(storeCode);
                 }

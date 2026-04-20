@@ -79,7 +79,10 @@ public class ContractClosingService {
 
     /**
      * 신계약마감 조회 - 계약마스터 기준
-     * 조직 필터는 모집사원코드만으로 매칭 (MNG_GUBUN 무관하게 모집사원 기준)
+     * managementMode에 따라 조직 필터 사원코드 매칭 필드 결정:
+     *   "1"(수금사원, 기본값) → collectionEmployeeCodeIn
+     *   "2"(모집사원) → recruitEmployeeCodeIn
+     *   그 외 → 양쪽 OR 합집합
      * 마감 스냅샷(SY_마감_사원마스터)이 존재하면 해당 월도의 사원→점포 매핑을 사용 (전출/퇴직 사원 누락 방지)
      * 계약상세상태='06'(반송) AND 계약상태_원수사='미결' 건은 제외 (실질 무효 건)
      */
@@ -96,16 +99,33 @@ public class ContractClosingService {
             String policyNumber,
             String contractorName,
             String insuredName,
-            String storeCode) {
+            String storeCode,
+            String managementMode) {
+
+        // managementMode 기본값 = "1" (수금사원) — MegaNet 기본 초기관리구분
+        if (!StringUtils.hasText(managementMode)) {
+            managementMode = "1";
+        }
 
         long s0 = System.currentTimeMillis();
         // 마감 스냅샷 우선, 없으면 현재 사원 기준 폴백
-        Set<String> orgEmployeeCodes = resolveEmployeeCodesByClosingSnapshot(storeCode, contractDateFrom);
+        Set<String> orgEmployeeCodes = getSnapshotEmpCodes(storeCode, contractDateFrom);
         if (orgEmployeeCodes == null) {
             orgEmployeeCodes = orgFilterService.resolveEmployeeCodesByStoreCode(storeCode);
         }
+
+        // managementMode=1(수금사원): 현재 Employee 테이블에서 추가 사원코드 합집합 (수금이관 대응)
+        if ("1".equals(managementMode) && StringUtils.hasText(storeCode)) {
+            Set<String> currentEmpCodes = getCurrentEmpCodes(storeCode);
+            if (orgEmployeeCodes != null) {
+                orgEmployeeCodes.addAll(currentEmpCodes);
+            } else {
+                orgEmployeeCodes = currentEmpCodes;
+            }
+        }
+
         long s1 = System.currentTimeMillis();
-        log.info("[PERF] resolveEmployeeCodes: {}ms, {}명", s1 - s0, orgEmployeeCodes != null ? orgEmployeeCodes.size() : 0);
+        log.info("[PERF] resolveEmployeeCodes: {}ms, {}명, managementMode={}", s1 - s0, orgEmployeeCodes != null ? orgEmployeeCodes.size() : 0, managementMode);
 
         Specification<ContractMaster> baseSpec = Specification
                 .where(ContractMasterSpecification.insuranceCompanyCodeEquals(insuranceCompanyCode))
@@ -121,24 +141,46 @@ public class ContractClosingService {
                 .and(ContractMasterSpecification.insuredNameContains(insuredName));
 
         if (orgEmployeeCodes == null) {
-            // storeCode 미지정 → 조직 필터 없이 전체 조회
             return contractMasterRepository.findAll(baseSpec);
         }
 
         if (orgEmployeeCodes.isEmpty()) {
-            // 해당 조직에 사원 없음 → 빈 결과
             return Collections.emptyList();
         }
 
-        // IN절 청크 분할: 모집사원코드 기준 (신계약 마감조회는 모집사원 기준)
+        // IN절 청크 분할 (MSSQL 2100 제한 대응) — managementMode에 따라 필드 선택
         List<String> codeList = new ArrayList<>(orgEmployeeCodes);
         int chunkSize = 2000;
         Map<String, ContractMaster> resultMap = new LinkedHashMap<>();
-        for (int i = 0; i < codeList.size(); i += chunkSize) {
-            List<String> chunk = codeList.subList(i, Math.min(i + chunkSize, codeList.size()));
-            contractMasterRepository.findAll(baseSpec.and(ContractMasterSpecification.recruitEmployeeCodeIn(chunk)))
-                    .forEach(c -> resultMap.putIfAbsent(c.getInsuranceCompanyCode() + "|" + c.getPolicyNumber(), c));
+
+        if ("2".equals(managementMode)) {
+            // 모집사원코드만
+            for (int i = 0; i < codeList.size(); i += chunkSize) {
+                List<String> chunk = codeList.subList(i, Math.min(i + chunkSize, codeList.size()));
+                contractMasterRepository.findAll(baseSpec.and(ContractMasterSpecification.recruitEmployeeCodeIn(chunk)))
+                        .forEach(c -> resultMap.putIfAbsent(c.getInsuranceCompanyCode() + "|" + c.getPolicyNumber(), c));
+            }
+        } else if ("1".equals(managementMode)) {
+            // 수금사원코드만
+            for (int i = 0; i < codeList.size(); i += chunkSize) {
+                List<String> chunk = codeList.subList(i, Math.min(i + chunkSize, codeList.size()));
+                contractMasterRepository.findAll(baseSpec.and(ContractMasterSpecification.collectionEmployeeCodeIn(chunk)))
+                        .forEach(c -> resultMap.putIfAbsent(c.getInsuranceCompanyCode() + "|" + c.getPolicyNumber(), c));
+            }
+        } else {
+            // 양쪽 OR: 모집 + 수금 각각 청크 분할 후 합집합
+            for (int i = 0; i < codeList.size(); i += chunkSize) {
+                List<String> chunk = codeList.subList(i, Math.min(i + chunkSize, codeList.size()));
+                contractMasterRepository.findAll(baseSpec.and(ContractMasterSpecification.recruitEmployeeCodeIn(chunk)))
+                        .forEach(c -> resultMap.putIfAbsent(c.getInsuranceCompanyCode() + "|" + c.getPolicyNumber(), c));
+            }
+            for (int i = 0; i < codeList.size(); i += chunkSize) {
+                List<String> chunk = codeList.subList(i, Math.min(i + chunkSize, codeList.size()));
+                contractMasterRepository.findAll(baseSpec.and(ContractMasterSpecification.collectionEmployeeCodeIn(chunk)))
+                        .forEach(c -> resultMap.putIfAbsent(c.getInsuranceCompanyCode() + "|" + c.getPolicyNumber(), c));
+            }
         }
+
         long s2 = System.currentTimeMillis();
         log.info("[PERF] contractMasterRepository.findAll (IN절): {}ms, {}건", s2 - s1, resultMap.size());
         return new ArrayList<>(resultMap.values());
@@ -204,6 +246,7 @@ public class ContractClosingService {
             String contractorName,
             String insuredName,
             String storeCode,
+            String managementMode,
             Pageable pageable) {
 
         ResponseContractMasterPage response = new ResponseContractMasterPage();
@@ -215,7 +258,7 @@ public class ContractClosingService {
                     recruitEmployeeCode, collectionEmployeeCode,
                     contractType, insuranceTypeCode,
                     policyNumber, contractorName, insuredName,
-                    storeCode);
+                    storeCode, managementMode);
             long t1 = System.currentTimeMillis();
             log.info("[PERF] searchNewContractClosingAll: {}ms, {}건", t1 - t0, allResults.size());
 
@@ -335,7 +378,7 @@ public class ContractClosingService {
      * - 사원 매핑: SY_마감_사원마스터 (해당 월도, 퇴직여부≠'Y')
      * 스냅샷 데이터가 없거나 storeCode가 미지정이면 null 반환 (호출측에서 현재 사원 기준 폴백).
      */
-    private Set<String> resolveEmployeeCodesByClosingSnapshot(String storeCode, String contractDateFrom) {
+    private Set<String> getSnapshotEmpCodes(String storeCode, String contractDateFrom) {
         if (!StringUtils.hasText(storeCode) || !StringUtils.hasText(contractDateFrom)) return null;
 
         // contractDateFrom (YYYYMMDD) → performanceMonth (YYYYMM)
@@ -388,6 +431,20 @@ public class ContractClosingService {
                 .collect(Collectors.toSet());
         log.debug("마감 스냅샷 사원 {} 명 (월도={}, 점포수={}, 퇴직포함)", result.size(), performanceMonth, descendants.size());
         return result;
+    }
+
+    private Set<String> getCurrentEmpCodes(String storeCode) {
+        if (!StringUtils.hasText(storeCode)) return Collections.emptySet();
+        Set<String> descendantCodes = orgFilterService.findDescendantStoreCodes(storeCode);
+        Set<String> empCodes = new HashSet<>();
+        List<String> storeCodes = new ArrayList<>(descendantCodes);
+        int storeChunk = 2000;
+        for (int si = 0; si < storeCodes.size(); si += storeChunk) {
+            Set<String> chunk = new HashSet<>(storeCodes.subList(si, Math.min(si + storeChunk, storeCodes.size())));
+            employeeRepository.findByStoreCodeIn(chunk).forEach(e -> empCodes.add(e.getEmployeeCode()));
+            employeeRepository.findByDirectStoreIn(chunk).forEach(e -> empCodes.add(e.getEmployeeCode()));
+        }
+        return empCodes;
     }
 
     /**

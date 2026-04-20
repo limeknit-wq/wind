@@ -954,7 +954,7 @@ MegaNet과 일치하는 최적 필터 구성 확정
 ### 계약관리 > 계약관리(사업단) > 계약등록(사업단) — 날짜 필터만, 조직=메가라이프, 20220101~20220131 (ContractSimpleJisa 화면)
 - **SAZ 파일**: `fiddler/계약관리/계약관리_계약관리(사업단)_계약등록(사업단)_필터_조직메가라이프_계약일자20220101~20220131.saz`
 - **TX_NAME**: `ContractSimpleJisa_s` (ContractSimpleJisa.xfdl 화면)
-- **파라미터**: storeCode=0000000010, contractDateFrom=20220101, contractDateTo=20220131
+- **파라미터**: storeCode=0000000010, contractD``ateFrom=20220101, contractDateTo=20220131
 - **Fiddler(원본)**: 0건 (데이터 행 없음 — 메타데이터 행 1개만)
 - **비고**: ContractSimpleJisa는 별도 화면 (계약현황 간략 뷰), `/api/v1/contract/contracts`와 다른 SQL
 - **상태**: ℹ️ 다른 화면 — 검증 불가 (해당 TX 미구현, 화면 자체가 계약등록(사업단)과 다름)
