@@ -121,10 +121,8 @@ public class ContractClosingService {
                 .and(ContractMasterSpecification.insuredNameContains(insuredName));
 
         if (orgEmployeeCodes == null) {
-            List<ContractMaster> allContracts = contractMasterRepository.findAll(baseSpec);
-            long s2 = System.currentTimeMillis();
-            log.info("[PERF] contractMasterRepository.findAll (no org): {}ms, {}건", s2 - s1, allContracts.size());
-            return allContracts;
+            // storeCode 미지정 → 조직 필터 없이 전체 조회
+            return contractMasterRepository.findAll(baseSpec);
         }
 
         if (orgEmployeeCodes.isEmpty()) {
@@ -223,18 +221,6 @@ public class ContractClosingService {
 
             List<DtoContractMaster> dtoList = allResults.stream()
                     .map(DtoContractMaster::new)
-                    // 계약상세상태=06(반송) AND 계약상태_원수사=미결 → 실질 무효 건 제외
-                    // 원수사 빈값인 경우도 동일하게 제외
-                    .filter(dto -> {
-                        String ds = dto.getContractDetailStatus();
-                        String si = dto.getContractStatusInsurer();
-                        String trimDs = ds != null ? ds.trim() : null;
-                        if ("06".equals(trimDs)) {
-                            boolean emptyOrMikyul = si == null || si.trim().isEmpty() || "미결".equals(si.trim());
-                            if (emptyOrMikyul) return false;
-                        }
-                        return true;
-                    })
                     .collect(Collectors.toList());
 
             enrichDtoList(dtoList, contractDateFrom);
@@ -390,9 +376,10 @@ public class ContractClosingService {
         }
 
         Set<String> result = employees.stream()
+                .filter(e -> !"Y".equals(e.getResignedYn()) && !"T".equals(e.getResignedYn()))
                 .map(SyClosingEmployeeMaster::getEmployeeCode)
                 .collect(Collectors.toSet());
-        log.debug("마감 스냅샷 사원 {} 명 (월도={}, 점포수={})", result.size(), performanceMonth, descendants.size());
+        log.debug("마감 스냅샷 사원 {} 명 (월도={}, 점포수={}, 퇴직제외)", result.size(), performanceMonth, descendants.size());
         return result;
     }
 
@@ -421,10 +408,9 @@ public class ContractClosingService {
                         .forEach(e -> employeeNameMap.put(e.getEmployeeCode(), e.getEmployeeName()));
             }
         }
+
         long e1 = System.currentTimeMillis();
         log.info("[PERF] enrichDtoList - employeeName: {}ms, {}명", e1 - e0, employeeCodes.size());
-
-
 
         // 보험사명 (캐시 사용)
         Map<String, String> insuranceNameMap = insuranceNameCache;

@@ -39,7 +39,6 @@ public class ContractController {
             @RequestParam(required = false) String storeCode,
             @RequestParam(required = false) String collectionStatus,
             @RequestParam(required = false) String contractTransferType,
-            @RequestParam(required = false) String managementMode,
             @PageableDefault(size = 20) Pageable pageable) {
 
         return contractService.searchContractsResponse(
@@ -49,7 +48,7 @@ public class ContractController {
                 recruitEmployeeCode, collectionEmployeeCode,
                 contractType, insuranceTypeCode, productGroup,
                 storeCode, collectionStatus, contractTransferType,
-                managementMode, pageable);
+                pageable);
     }
 
     /**
@@ -71,7 +70,6 @@ public class ContractController {
             @RequestParam(required = false) String productCategory,
             @RequestParam(required = false) String storeCode,
             @RequestParam(required = false) String paymentMethod,
-            @RequestParam(required = false) String managementMode,
             @PageableDefault(size = 20) Pageable pageable) {
 
         return contractService.searchContractsGaResponse(
@@ -80,7 +78,7 @@ public class ContractController {
                 contractStatus, contractor, insured,
                 recruitEmployeeCode, collectionEmployeeCode,
                 contractType, insuranceTypeCode, productCategory,
-                storeCode, paymentMethod, managementMode,
+                storeCode, paymentMethod,
                 pageable);
     }
 

@@ -61,15 +61,18 @@ public class ContractMasterSpecification {
 
     public static Specification<ContractMaster> contractDateBetween(String contractDateFrom, String contractDateTo) {
         return (root, query, cb) -> {
+            // 날짜 포맷 정규화: YYYY-MM-DD → YYYYMMDD (DB에 YYYYMMDD/YYYY-MM-DD 혼재 대응)
             String normFrom = contractDateFrom != null ? contractDateFrom.replace("-", "") : null;
             String normTo = contractDateTo != null ? contractDateTo.replace("-", "") : null;
+            Expression<String> normalizedDate = cb.function("REPLACE", String.class,
+                    root.get("contractDate"), cb.literal("-"), cb.literal(""));
 
             if (StringUtils.hasText(normFrom) && StringUtils.hasText(normTo)) {
-                return cb.between(root.get("contractDate"), normFrom, normTo);
+                return cb.between(normalizedDate, normFrom, normTo);
             } else if (StringUtils.hasText(normFrom)) {
-                return cb.greaterThanOrEqualTo(root.get("contractDate"), normFrom);
+                return cb.greaterThanOrEqualTo(normalizedDate, normFrom);
             } else if (StringUtils.hasText(normTo)) {
-                return cb.lessThanOrEqualTo(root.get("contractDate"), normTo);
+                return cb.lessThanOrEqualTo(normalizedDate, normTo);
             }
             return null;
         };
@@ -113,8 +116,7 @@ public class ContractMasterSpecification {
     public static Specification<ContractMaster> contractTypeEquals(String contractType) {
         return (root, query, cb) ->
                 StringUtils.hasText(contractType)
-                        ? cb.or(cb.equal(root.get("contractType"), contractType),
-                                cb.isNull(root.get("contractType")))
+                        ? cb.equal(root.get("contractType"), contractType)
                         : null;
     }
 
@@ -189,33 +191,6 @@ public class ContractMasterSpecification {
     }
 
     /**
-     * 계약상세상태='06'(반송) AND 계약상태_원수사='미결'인 건 제외
-     * MegaNet 신계약 마감조회에서 실질 무효(반송+미결) 건을 제외하는 필터
-     */
-    public static Specification<ContractMaster> excludeUnresolvedReturn() {
-        return (root, query, cb) ->
-                cb.not(cb.and(
-                        cb.equal(cb.trim(root.get("contractDetailStatus")), "06"),
-                        cb.equal(cb.trim(root.get("contractStatusInsurer")), "미결")
-                ));
-    }
-
-    /**
-     * 계약상태_원수사가 빈값('')이고 계약상세상태='01'(미결)인 건 제외
-     * MegaNet 계약현황(본사) 조회에서 원수사 미응답 미결 건을 제외하는 필터
-     */
-    public static Specification<ContractMaster> excludeUnresolvedPending() {
-        return (root, query, cb) ->
-                cb.not(cb.and(
-                        cb.equal(cb.trim(root.get("contractDetailStatus")), "01"),
-                        cb.or(
-                                cb.isNull(root.get("contractStatusInsurer")),
-                                cb.equal(cb.trim(root.get("contractStatusInsurer")), "")
-                        )
-                ));
-    }
-
-    /**
      * 계약일자의 YYYYMM 부분으로 범위 필터 (미유지 화면용)
      * 예: monthFrom=202201, monthTo=202201 → 계약일자가 2022년 1월인 계약만 조회
      */
@@ -228,7 +203,9 @@ public class ContractMasterSpecification {
 
             if (!StringUtils.hasText(normFrom) && !StringUtils.hasText(normTo)) return null;
 
-            Expression<String> contractDateMonth = cb.substring(root.get("contractDate"), 1, 6);
+            Expression<String> contractDateMonth = cb.substring(
+                    cb.function("REPLACE", String.class, root.get("contractDate"), cb.literal("-"), cb.literal("")),
+                    1, 6);
 
             if (StringUtils.hasText(normFrom) && StringUtils.hasText(normTo)) {
                 return cb.between(contractDateMonth, normFrom, normTo);
