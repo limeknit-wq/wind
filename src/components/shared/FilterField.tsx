@@ -27,6 +27,7 @@ export function getStoreCode(values: [string, string, string, string]): string |
 interface OrgFilterProps {
   values?: [string, string, string, string];
   onChange?: (values: [string, string, string, string]) => void;
+  maxLevel?: number;
 }
 
 /** 트리에서 storeCode로 노드 찾기 */
@@ -39,7 +40,7 @@ function findNode(nodes: OrgTreeNode[], code: string): OrgTreeNode | undefined {
   return undefined;
 }
 
-export function OrgFilter({ values, onChange }: OrgFilterProps) {
+export function OrgFilter({ values, onChange, maxLevel = 4 }: OrgFilterProps) {
   const tree = useOrgTree();
   const [internal, setInternal] = useState<[string, string, string, string]>(['', '', '', '']);
   const controlled = values !== undefined;
@@ -58,7 +59,8 @@ export function OrgFilter({ values, onChange }: OrgFilterProps) {
   const level2Nodes = current[1] ? (findNode(roots, current[1])?.children || []) : [];
   const level3Nodes = current[2] ? (findNode(roots, current[2])?.children || []) : [];
 
-  const levels: OrgTreeNode[][] = [level0Nodes, level1Nodes, level2Nodes, level3Nodes];
+  const allLevels: OrgTreeNode[][] = [level0Nodes, level1Nodes, level2Nodes, level3Nodes];
+  const levels = allLevels.slice(0, maxLevel);
 
   const handleChange = (index: number, value: string) => {
     const next = [...current] as [string, string, string, string];

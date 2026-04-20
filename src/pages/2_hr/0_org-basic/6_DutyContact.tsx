@@ -1,38 +1,40 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
-import OrgTree from '../../../components/shared/OrgTree';
-import { OrgFilter, SelectFilter, getStoreCode } from '../../../components/shared/FilterField';
-import { DUTY_TYPE_OPTIONS } from '../../../constants/options';
-import { useOrgTree } from '../../../store/orgStore';
-import type { OrgTreeNode } from '../../../store/orgStore';
+import { OrgFilter, SelectFilter, TextFilter, getStoreCode } from '../../../components/shared/FilterField';
 import { hrApi } from '../../../api/2_hr';
+
+const SEARCH_FIELD_OPTIONS = [
+  { label: '성명', value: 'name' },
+  { label: '직통전화', value: 'phoneNumber' },
+  { label: '네이트온', value: 'email' },
+  { label: 'FAX', value: 'fax' },
+];
 
 const columns = [
   { key: 'businessUnitName', label: '사업단', width: 80 },
   { key: 'headquartersName', label: '본부', width: 80 },
-  { key: 'branchName', label: '지점', width: 100 },
-  { key: 'name', label: '담당자', width: 80 },
   { key: 'positionDuty', label: '직책/담당업무', width: 120 },
-  { key: 'mobile', label: '휴대폰', width: 110 },
-  { key: 'phoneNumber', label: '전화번호', width: 110 },
-  { key: 'email', label: '이메일', width: 160 },
-  { key: 'fax', label: '팩스', width: 110 },
+  { key: 'name', label: '성명', width: 80 },
+  { key: 'phoneNumber', label: '직통TEL', width: 110 },
+  { key: 'fax', label: 'FAX', width: 110 },
+  { key: 'email', label: '이메일(네이트온연락처)', width: 180 },
   { key: 'remarks', label: '비고', width: 150 },
+  { key: 'modifyDate', label: '최종수정일', width: 90 },
 ];
 
 export default function DutyContact() {
   const [data, setData] = useState<any[]>([]);
-  const [totalCount, setTotalCount] = useState(0);
   const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
-  const [dutyType, setDutyType] = useState('');
-  const [selectedOrg, setSelectedOrg] = useState<OrgTreeNode | null>(null);
-  const orgTree = useOrgTree();
+  const [searchField, setSearchField] = useState('name');
+  const [searchKeyword, setSearchKeyword] = useState('');
+  const [branchNameFilter, setBranchNameFilter] = useState('');
+  const [activeTab, setActiveTab] = useState<'branch' | 'bu'>('branch');
 
   const fetchData = () => {
     const storeCode = getStoreCode(orgValues);
-    const apiCall = dutyType === '사업단'
+    const apiCall = activeTab === 'bu'
       ? hrApi.getBusinessUnitContacts({ storeCode })
       : hrApi.getBranchContacts({ storeCode });
 
@@ -40,38 +42,48 @@ export default function DutyContact() {
       const result = res.data as any;
       const items = result.content ?? result;
       setData(Array.isArray(items) ? items : []);
-      setTotalCount(result.totalElements ?? (Array.isArray(items) ? items.length : 0));
     });
   };
 
-  const handleSearch = () => {
-    fetchData();
-  };
+  const filteredData = useMemo(() => {
+    return data.filter(row => {
+      if (branchNameFilter && !row.branchName?.includes(branchNameFilter)) return false;
+      if (searchKeyword && searchField) {
+        const fieldValue = row[searchField] || '';
+        if (!fieldValue.includes(searchKeyword)) return false;
+      }
+      return true;
+    });
+  }, [data, branchNameFilter, searchField, searchKeyword]);
 
-  const handleOrgSelect = (node: OrgTreeNode) => {
-    setSelectedOrg(node);
+  const handleTabChange = (tab: 'branch' | 'bu') => {
+    setActiveTab(tab);
+    setData([]);
   };
 
   return (
     <div className="page-content">
-      <FilterArea onSearch={handleSearch} showExcel>
+      <FilterArea onSearch={fetchData} showExcel>
         <FilterRow>
-          <OrgFilter values={orgValues} onChange={setOrgValues} />
-          <SelectFilter label="직무구분" value={dutyType} onChange={setDutyType} options={DUTY_TYPE_OPTIONS} width={100} />
+          <OrgFilter values={orgValues} onChange={setOrgValues} maxLevel={3} />
+        </FilterRow>
+        <FilterRow>
+          <SelectFilter label="구분" value={searchField} onChange={setSearchField} options={SEARCH_FIELD_OPTIONS} width={100} />
+          <TextFilter label="" value={searchKeyword} onChange={setSearchKeyword} width={140} />
+          <TextFilter label="지점명" value={branchNameFilter} onChange={setBranchNameFilter} width={120} />
         </FilterRow>
       </FilterArea>
-      <div className="split-layout">
-        <div className="split-left">
-          <OrgTree
-            nodes={orgTree}
-            selectedCode={selectedOrg?.storeCode}
-            onSelect={handleOrgSelect}
-          />
-        </div>
-        <div className="split-right">
-          <DataTable columns={columns} data={data} title="직무담당 연락망" totalCount={totalCount} />
-        </div>
+      <div className="sub-tabs">
+        <button className={`sub-tab ${activeTab === 'branch' ? 'active' : ''}`} onClick={() => handleTabChange('branch')}>지점연락망</button>
+        <button className={`sub-tab ${activeTab === 'bu' ? 'active' : ''}`} onClick={() => handleTabChange('bu')}>사업단연락망</button>
       </div>
+      <DataTable
+        columns={columns}
+        data={filteredData}
+        title="연락망"
+        totalCount={filteredData.length}
+        pageSize={9999}
+      />
     </div>
   );
 }

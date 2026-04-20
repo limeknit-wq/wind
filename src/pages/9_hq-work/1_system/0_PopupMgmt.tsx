@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
@@ -50,10 +50,6 @@ export default function PopupMgmt() {
       setTotalCount(res.data.length);
     });
   };
-
-  useEffect(() => {
-    fetchData();
-  }, []);
 
   const handleSearch = () => {
     fetchData();

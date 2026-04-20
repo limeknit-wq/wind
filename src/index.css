@@ -199,7 +199,9 @@ a {
 
 .page-content {
   flex: 1;
-  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   padding: 6px 8px;
   zoom: var(--font-scale, 1);
 }
@@ -785,6 +787,7 @@ a {
 /* === Filter Area === */
 .filter-area-wrap {
   margin-bottom: 10px;
+  flex-shrink: 0;
 }
 
 .filter-area {
@@ -911,6 +914,13 @@ a {
 }
 
 /* === Data Table === */
+.data-table-section {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
 .data-table-section + .data-table-section,
 .form-area + .data-table-section,
 .data-table-section + .form-area {
@@ -918,9 +928,11 @@ a {
 }
 
 .data-table-wrapper {
+  flex: 1;
+  min-height: 0;
   border: 1px solid var(--border-primary);
   border-radius: 6px;
-  overflow: hidden;
+  overflow: auto;
   box-shadow: var(--card-glow);
 }
 
@@ -1007,6 +1019,7 @@ a {
   font-size: 12px;
   font-weight: 600;
   color: var(--text-primary);
+  flex-shrink: 0;
   margin-bottom: 6px;
   display: flex;
   align-items: center;
@@ -1026,6 +1039,7 @@ a {
   display: flex;
   justify-content: center;
   align-items: center;
+  flex-shrink: 0;
   gap: 2px;
   padding: 10px 0 4px;
 }
@@ -1066,6 +1080,7 @@ a {
   border-radius: 6px;
   overflow: hidden;
   margin-bottom: 10px;
+  flex-shrink: 0;
   transition: var(--transition-theme);
   box-shadow: var(--card-glow);
 }
@@ -1172,9 +1187,9 @@ a {
 .calendar-cell .day-num.sat { color: var(--text-secondary); }
 
 /* === Split Layout === */
-.split-layout { display: flex; gap: 10px; }
-.split-left { width: 280px; flex-shrink: 0; }
-.split-right { flex: 1; overflow: auto; }
+.split-layout { display: flex; gap: 10px; flex: 1; min-height: 0; }
+.split-left { width: 280px; flex-shrink: 0; overflow-y: auto; }
+.split-right { flex: 1; display: flex; flex-direction: column; min-height: 0; overflow-y: auto; }
 
 /* === Org Tree === */
 .org-tree-panel {
@@ -1257,6 +1272,7 @@ a {
   display: flex;
   gap: 0;
   border-bottom: 2px solid var(--text-muted);
+  flex-shrink: 0;
   margin-bottom: 10px;
 }
 
@@ -1284,6 +1300,7 @@ a {
   display: flex;
   justify-content: flex-end;
   gap: 5px;
+  flex-shrink: 0;
   margin-bottom: 8px;
 }
 
@@ -1298,6 +1315,7 @@ a {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-shrink: 0;
   margin-bottom: 8px;
 }
 

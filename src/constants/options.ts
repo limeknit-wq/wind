@@ -202,8 +202,8 @@ export const ASSOC_REQUEST_TYPE_OPTIONS = [
 // ────────────────────────────────────────
 export const ASSOC_BRANCH_STATUS_OPTIONS = [
   { label: '-전체-', value: '' },
-  { label: '정상', value: '정상' },
-  { label: '폐쇄', value: '폐쇄' },
+  { label: '등록', value: 'T' },
+  { label: '폐점', value: 'F' },
 ];
 
 // ────────────────────────────────────────
@@ -713,6 +713,54 @@ export const LOG_ACTION_OPTIONS = [
   { label: '수정', value: '수정' },
   { label: '삭제', value: '삭제' },
   { label: '다운로드', value: '다운로드' },
+];
+
+// ────────────────────────────────────────
+// 협회 개설/변경/폐점 신청 관련
+// ────────────────────────────────────────
+
+// 신청회차
+export const ASSOC_INSTALLMENT_OPTIONS = [
+  { label: '-전체-', value: '' },
+  { label: '1차', value: '1' },
+  { label: '2차', value: '2' },
+];
+
+// 처리상세
+export const ASSOC_PROCESSING_DETAIL_OPTIONS = [
+  { label: '-전체-', value: '' },
+  { label: '개설(등기신청)', value: '개설(등기신청)' },
+  { label: '개설(재신청)', value: '개설(재신청)' },
+  { label: '지점명(등기)', value: '지점명(등기)' },
+  { label: '주소(등기)', value: '주소(등기)' },
+  { label: '지점장', value: '지점장' },
+  { label: '지점전화번호', value: '지점전화번호' },
+  { label: '폐점(등기신청)', value: '폐점(등기신청)' },
+];
+
+// 상태(본사)
+export const ASSOC_HEAD_OFFICE_STATUS_OPTIONS = [
+  { label: '-전체-', value: '' },
+  { label: '신청', value: '신청' },
+  { label: '본사승인', value: '본사승인' },
+  { label: '반려', value: '반려' },
+];
+
+// 상태(등기)
+export const ASSOC_REGISTRATION_STATUS_OPTIONS = [
+  { label: '-전체-', value: '' },
+  { label: '신청', value: '신청' },
+  { label: '미신청', value: '미신청' },
+  { label: '완료', value: '완료' },
+  { label: '반려', value: '반려' },
+];
+
+// 상태(협회)
+export const ASSOC_ASSOCIATION_STATUS_OPTIONS = [
+  { label: '-전체-', value: '' },
+  { label: '신청', value: '신청' },
+  { label: '완료', value: '완료' },
+  { label: '반려', value: '반려' },
 ];
 
 // ────────────────────────────────────────

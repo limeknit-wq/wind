@@ -1,4 +1,4 @@
-import { useState, useEffect} from 'react';
+import { useState } from 'react';
 import { mypageApi } from '../../../api/0_mypage';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
@@ -79,10 +79,6 @@ export default function CommissionUnit() {
       console.error('Failed to fetch commission unit:', error);
     }
   };
-
-  useEffect(() => {
-    fetchData();
-  }, []);
 
   const handleSearch = () => {
     fetchData(0);

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
@@ -40,10 +40,6 @@ export default function ShareStatus() {
       setTotalCount(res.data?.totalElements ?? 0);
     });
   };
-
-  useEffect(() => {
-    fetchData();
-  }, []);
 
   const handleSearch = () => {
     fetchData();

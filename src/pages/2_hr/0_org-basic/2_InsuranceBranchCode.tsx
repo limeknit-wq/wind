@@ -2,7 +2,7 @@ import { useState } from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
-import { OrgFilter, SelectFilter, getStoreCode } from '../../../components/shared/FilterField';
+import { OrgFilter, SelectFilter, TextFilter, getStoreCode } from '../../../components/shared/FilterField';
 import { hrApi } from '../../../api/2_hr';
 import {
   ALL_INSURANCE_OPTIONS,
@@ -30,7 +30,7 @@ const columns = [
   { key: 'insuranceCompanySubBranchName', label: '보험사지점명', width: 120 },
   { key: 'managementSubBranchManager', label: '지점장명', width: 80 },
   { key: 'mobile', label: '지점장연락처', width: 120 },
-  { key: 'designManager', label: '총무', width: 80 },
+  { key: 'personInCharge', label: '총무', width: 100 },
   { key: 'contactNumber', label: '지점전화', width: 120 },
   { key: 'fax', label: 'FAX', width: 120 },
   { key: 'useYn', label: '지점상태', width: 80 },
@@ -52,7 +52,7 @@ export default function InsuranceBranchCode() {
   const fetchData = () => {
     hrApi.getInsuranceBranchCodes({
       storeCode: getStoreCode(orgValues),
-      closedYn: closedYn === 'N' ? 'F' : 'T',
+      closedYn,
       insuranceCompanyCode: insuranceCompany || undefined,
       page: 0,
       size: 10000,
@@ -77,12 +77,7 @@ export default function InsuranceBranchCode() {
         </FilterRow>
         <FilterRow>
           <SelectFilter label="지점구분" value={branchSearchType} onChange={setBranchSearchType} options={BRANCH_SEARCH_OPTIONS} width={100} />
-          <input
-            type="text"
-            value={branchSearchText}
-            onChange={(e) => setBranchSearchText(e.target.value)}
-            style={{ width: 160, height: 24, border: '1px solid #bbb', fontSize: 12, padding: '0 4px' }}
-          />
+          <TextFilter label="" value={branchSearchText} onChange={setBranchSearchText} width={160} />
           <SelectFilter label="폐쇄여부" value={closedYn} onChange={setClosedYn} options={CLOSED_OPTIONS} width={100} />
         </FilterRow>
       </FilterArea>

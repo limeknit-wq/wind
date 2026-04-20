@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
@@ -84,7 +84,7 @@ const orgTreeData: TreeNode[] = [
 export default function ContractStatusOrg() {
   const [activeSubTab, setActiveSubTab] = useState<string>(SUB_TABS[0]);
   const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
-  const [managementType, setManagementType] = useState('recruit');
+  const [managementType, setManagementType] = useState('collection');
   const [insuranceType, setInsuranceType] = useState('all');
   const [insuranceCompany, setInsuranceCompany] = useState('');
   const [startDate, setStartDate] = useState('');
@@ -122,10 +122,6 @@ export default function ContractStatusOrg() {
       setTotalCount(res.data?.totalElements ?? 0);
     });
   };
-
-  useEffect(() => {
-    fetchData();
-  }, []);
 
   const handleSearch = () => {
     fetchData();

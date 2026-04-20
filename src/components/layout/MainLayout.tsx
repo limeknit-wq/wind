@@ -3,6 +3,7 @@ import { Outlet, useNavigate, useLocation } from 'react-router-dom';
 import Header from './Header';
 import Sidebar from './Sidebar';
 import TabBar from './TabBar';
+import GlobalLoadingBar from './GlobalLoadingBar';
 import { topMenuItems, sideMenuData } from '../../store/menuData';
 import { orgStore } from '../../store/orgStore';
 import { useFontScale } from '../../hooks/useFontScale';
@@ -157,6 +158,7 @@ export default function MainLayout() {
 
   return (
     <div className="app-container">
+      <GlobalLoadingBar />
       <Header
         activeTopMenu={activeTopMenu}
         onTopMenuClick={handleTopMenuClick}

@@ -2,84 +2,128 @@ import { useState } from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
-import OrgTree from '../../../components/shared/OrgTree';
-import { OrgFilter, DateRangeFilter, SelectFilter, getStoreCode } from '../../../components/shared/FilterField';
-import { ASSOC_REQUEST_TYPE_OPTIONS } from '../../../constants/options';
-import { useOrgTree } from '../../../store/orgStore';
-import type { OrgTreeNode } from '../../../store/orgStore';
+import { OrgFilter, SelectFilter, TextFilter, getStoreCode } from '../../../components/shared/FilterField';
+import {
+  generateYearOptions,
+  MONTH_OPTIONS,
+  ASSOC_INSTALLMENT_OPTIONS,
+  ASSOC_REQUEST_TYPE_OPTIONS,
+  ASSOC_PROCESSING_DETAIL_OPTIONS,
+  ASSOC_HEAD_OFFICE_STATUS_OPTIONS,
+  ASSOC_REGISTRATION_STATUS_OPTIONS,
+  ASSOC_ASSOCIATION_STATUS_OPTIONS,
+} from '../../../constants/options';
 import { hrApi } from '../../../api/2_hr';
 
 const columns = [
-  { key: 'processingCategory', label: '신청종류', width: 80 },
-  { key: 'applicationSubBranchName', label: '지점명', width: 120 },
-  { key: 'associationRegistrationCode', label: '협회지점번호', width: 100 },
-  { key: 'managerName', label: '지점장', width: 80 },
-  { key: 'requestDate', label: '신청일', width: 90 },
-  { key: 'headOfficeStatus', label: '상태', width: 70 },
-  { key: 'headOfficeStatusDate', label: '처리일', width: 90 },
-  { key: 'region', label: '지역', width: 80 },
-  { key: 'address', label: '주소', width: 200 },
-  { key: 'remarks', label: '비고', width: 150 },
+  { key: 'applicationInstallment', label: '신청차수', children: [
+    { key: 'applicationYear', label: '년도', width: 60 },
+    { key: 'applicationMonth', label: '월', width: 40 },
+    { key: 'applicationInstallment', label: '회차', width: 50 },
+  ]},
+  { key: 'processingGroup', label: '작업구분', children: [
+    { key: 'processingCategory', label: '처리구분', width: 100 },
+    { key: 'processingDetail', label: '처리상세', width: 100 },
+  ]},
+  { key: 'orgGroup', label: '소속', children: [
+    { key: 'headquartersName', label: '본부', width: 80 },
+    { key: 'branchName', label: '지사', width: 80 },
+  ]},
+  { key: 'branchInfo', label: '지점정보', children: [
+    { key: 'applicationSubBranchName', label: '신청지점명', width: 120 },
+    { key: 'managerName', label: '지점장', width: 80 },
+    { key: 'residentNumber', label: '주민번호', width: 100 },
+    { key: 'managerMobile', label: '지점장휴대전화', width: 120 },
+    { key: 'phoneNumber', label: '전화번호', width: 100 },
+    { key: 'fax', label: 'FAX', width: 100 },
+    { key: 'region', label: '지역', width: 60 },
+    { key: 'floorArea', label: '면적', width: 50 },
+    { key: 'zipCode', label: '우편번호', width: 70 },
+    { key: 'address', label: '주소', width: 180 },
+    { key: 'detailAddress', label: '상세주소', width: 150 },
+  ]},
+  { key: 'fileName', label: '첨부파일', width: 100 },
+  { key: 'statusGroup', label: '진행상태', children: [
+    { key: 'requestDate', label: '신청일자', width: 90 },
+    { key: 'headOfficeStatus', label: '본사', width: 70 },
+    { key: 'registrationStatus', label: '등기', width: 70 },
+    { key: 'associationStatus', label: '협회', width: 70 },
+  ]},
+  { key: 'remarks', label: '진행내용', width: 150 },
+  { key: 'assocGroup', label: '협회사항', children: [
+    { key: 'associationRegistrationCode', label: '협회등록코드', width: 100 },
+    { key: 'associationRegistrationDate', label: '협회등록일', width: 90 },
+  ]},
 ];
+
+const currentYear = String(new Date().getFullYear());
+const currentMonth = String(new Date().getMonth() + 1).padStart(2, '0');
+const yearOptions = generateYearOptions();
 
 export default function AssocBranchRequest() {
   const [data, setData] = useState<any[]>([]);
-  const [totalCount, setTotalCount] = useState(0);
   const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
-  const [startDate, setStartDate] = useState('');
-  const [endDate, setEndDate] = useState('');
-  const [requestType, setRequestType] = useState('');
-  const [selectedOrg, setSelectedOrg] = useState<OrgTreeNode | null>(null);
-  const orgTree = useOrgTree();
+
+  // 백엔드 필터
+  const [applicationYear, setApplicationYear] = useState(currentYear);
+  const [applicationMonth, setApplicationMonth] = useState(currentMonth);
+  const [applicationInstallment, setApplicationInstallment] = useState('');
+
+  // 클라이언트 필터
+  const [branchNameFilter, setBranchNameFilter] = useState('');
+  const [managerFilter, setManagerFilter] = useState('');
+  const [processingCategoryFilter, setProcessingCategoryFilter] = useState('');
+  const [processingDetailFilter, setProcessingDetailFilter] = useState('');
+  const [headOfficeStatusFilter, setHeadOfficeStatusFilter] = useState('');
+  const [registrationStatusFilter, setRegistrationStatusFilter] = useState('');
+  const [associationStatusFilter, setAssociationStatusFilter] = useState('');
 
   const fetchData = () => {
-    // Extract year/month from startDate (YYYY-MM-DD → YYYY, MM)
-    const applicationYear = startDate ? startDate.substring(0, 4) : undefined;
-    const applicationMonth = startDate ? startDate.substring(5, 7) : undefined;
-
     hrApi.getGSApplications({
       headquartersCode: getStoreCode(orgValues),
-      applicationYear,
-      applicationMonth,
+      applicationYear: applicationYear || undefined,
+      applicationMonth: applicationMonth || undefined,
+      applicationInstallment: applicationInstallment || undefined,
     }).then((res) => {
       const result = res.data as any;
       const items = result.content ?? result;
       setData(Array.isArray(items) ? items : []);
-      setTotalCount(result.totalElements ?? (Array.isArray(items) ? items.length : 0));
     });
   };
 
-  const handleSearch = () => {
-    fetchData();
-  };
-
-  const handleOrgSelect = (node: OrgTreeNode) => {
-    setSelectedOrg(node);
-  };
+  const filteredData = data.filter(row => {
+    if (branchNameFilter && !row.applicationSubBranchName?.includes(branchNameFilter)) return false;
+    if (managerFilter && !row.managerName?.includes(managerFilter)) return false;
+    if (processingCategoryFilter && row.processingCategory !== processingCategoryFilter) return false;
+    if (processingDetailFilter && row.processingDetail !== processingDetailFilter) return false;
+    if (headOfficeStatusFilter && row.headOfficeStatus !== headOfficeStatusFilter) return false;
+    if (registrationStatusFilter && row.registrationStatus !== registrationStatusFilter) return false;
+    if (associationStatusFilter && row.associationStatus !== associationStatusFilter) return false;
+    return true;
+  });
 
   return (
     <div className="page-content">
-      <FilterArea onSearch={handleSearch} showExcel>
+      <FilterArea onSearch={fetchData} showExcel>
         <FilterRow>
           <OrgFilter values={orgValues} onChange={setOrgValues} />
         </FilterRow>
         <FilterRow>
-          <SelectFilter label="신청종류" value={requestType} onChange={setRequestType} options={ASSOC_REQUEST_TYPE_OPTIONS} width={80} />
-          <DateRangeFilter label="신청기간" startDate={startDate} endDate={endDate} onStartDateChange={setStartDate} onEndDateChange={setEndDate} />
+          <SelectFilter label="신청년도" value={applicationYear} onChange={setApplicationYear} options={yearOptions} width={100} />
+          <SelectFilter label="월" value={applicationMonth} onChange={setApplicationMonth} options={MONTH_OPTIONS} width={80} />
+          <SelectFilter label="차수" value={applicationInstallment} onChange={setApplicationInstallment} options={ASSOC_INSTALLMENT_OPTIONS} width={80} />
+          <TextFilter label="지점명" value={branchNameFilter} onChange={setBranchNameFilter} width={120} />
+          <TextFilter label="지점장" value={managerFilter} onChange={setManagerFilter} width={100} />
+        </FilterRow>
+        <FilterRow>
+          <SelectFilter label="처리구분" value={processingCategoryFilter} onChange={setProcessingCategoryFilter} options={ASSOC_REQUEST_TYPE_OPTIONS} width={100} />
+          <SelectFilter label="처리상세" value={processingDetailFilter} onChange={setProcessingDetailFilter} options={ASSOC_PROCESSING_DETAIL_OPTIONS} width={140} />
+          <SelectFilter label="상태(본사)" value={headOfficeStatusFilter} onChange={setHeadOfficeStatusFilter} options={ASSOC_HEAD_OFFICE_STATUS_OPTIONS} width={100} />
+          <SelectFilter label="상태(등기)" value={registrationStatusFilter} onChange={setRegistrationStatusFilter} options={ASSOC_REGISTRATION_STATUS_OPTIONS} width={100} />
+          <SelectFilter label="상태(협회)" value={associationStatusFilter} onChange={setAssociationStatusFilter} options={ASSOC_ASSOCIATION_STATUS_OPTIONS} width={100} />
         </FilterRow>
       </FilterArea>
-      <div className="split-layout">
-        <div className="split-left">
-          <OrgTree
-            nodes={orgTree}
-            selectedCode={selectedOrg?.storeCode}
-            onSelect={handleOrgSelect}
-          />
-        </div>
-        <div className="split-right">
-          <DataTable columns={columns} data={data} title="협회_개설,변경,폐점 신청" totalCount={totalCount} />
-        </div>
-      </div>
+      <DataTable columns={columns} data={filteredData} title="협회_개설,변경,폐점 신청" totalCount={filteredData.length} />
     </div>
   );
 }

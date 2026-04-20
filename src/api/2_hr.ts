@@ -107,8 +107,12 @@ export const hrApi = {
   }) => apiClient.get('/v1/hr/generic/appointments', { params }),
 
   /** 지점임대차 조회 */
-  getRents: (params?: { storeCode?: string; page?: number; size?: number }) =>
+  getRents: (params?: { storeCode?: string; startDate?: string; endDate?: string }) =>
     apiClient.get('/v1/hr/generic/rents', { params }),
+
+  /** 보험사전산신청 조회 */
+  getInsuranceItRequest: (params?: { storeCode?: string; startDate?: string; endDate?: string }) =>
+    apiClient.get('/v1/hr/generic/insurance-it-request', { params }),
 
   /** 보수교육 조회 */
   getContinuingEducation: (params?: {
@@ -164,6 +168,7 @@ export const hrApi = {
     branchCode?: string;
     applicationYear?: string;
     applicationMonth?: string;
+    applicationInstallment?: string;
   }) => apiClient.get('/v1/hr/organizations/gs-applications', { params }),
 
   /** 지점연락망 조회 */

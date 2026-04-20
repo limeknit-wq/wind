@@ -1,5 +1,5 @@
 
-import { useState, useEffect} from 'react';
+import { useState } from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
@@ -36,10 +36,6 @@ export default function ByAgent() {
       setCurrentPage(res.data?.currentPage ?? page);
     });
   };
-
-  useEffect(() => {
-    fetchData();
-  }, []);
 
   const handleSearch = () => {
     fetchData(0);

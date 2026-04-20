@@ -150,10 +150,6 @@ export default function AutoContractStatus() {
       });
   };
 
-  useEffect(() => {
-    fetchData();
-  }, []);
-
   const handleSearch = () => fetchData();
 
   const handleOrgSelect = (node: OrgTreeNode) => {

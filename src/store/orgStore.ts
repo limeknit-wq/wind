@@ -21,6 +21,29 @@ function notify() {
   listeners.forEach((l) => l());
 }
 
+/** 숫자가 포함된 문자열을 자연 정렬 (씨제이1본부 < 씨제이2본부 < 씨제이11본부) */
+function naturalCompare(a: string, b: string): number {
+  let i = 0, j = 0;
+  while (i < a.length && j < b.length) {
+    const ca = a.charCodeAt(i), cb = b.charCodeAt(j);
+    const aDigit = ca >= 48 && ca <= 57, bDigit = cb >= 48 && cb <= 57;
+    if (aDigit && bDigit) {
+      let numA = 0, numB = 0;
+      while (i < a.length && a.charCodeAt(i) >= 48 && a.charCodeAt(i) <= 57) {
+        numA = numA * 10 + (a.charCodeAt(i) - 48); i++;
+      }
+      while (j < b.length && b.charCodeAt(j) >= 48 && b.charCodeAt(j) <= 57) {
+        numB = numB * 10 + (b.charCodeAt(j) - 48); j++;
+      }
+      if (numA !== numB) return numA - numB;
+    } else {
+      if (ca !== cb) return ca - cb;
+      i++; j++;
+    }
+  }
+  return a.length - b.length;
+}
+
 function buildTree(list: StoreMaster[]): { roots: OrgTreeNode[]; withRoot: OrgTreeNode[] } {
   const map = new Map<string, OrgTreeNode>();
 
@@ -58,6 +81,13 @@ function buildTree(list: StoreMaster[]): { roots: OrgTreeNode[]; withRoot: OrgTr
     }
   }
 
+  // 모든 레벨의 children을 자연 정렬
+  for (const node of map.values()) {
+    if (node.children.length > 1) {
+      node.children.sort((a, b) => naturalCompare(a.storeName, b.storeName));
+    }
+  }
+
   // 루트(메가(주))의 직계 자식을 1단계로 반환 (OrgFilter 드롭다운용)
   if (trueRoot && trueRoot.children.length > 0) {
     return { roots: trueRoot.children, withRoot: [trueRoot] };
@@ -70,6 +100,7 @@ function buildTree(list: StoreMaster[]): { roots: OrgTreeNode[]; withRoot: OrgTr
       roots.push(node);
     }
   }
+  roots.sort((a, b) => naturalCompare(a.storeName, b.storeName));
   return { roots, withRoot: roots };
 }
 

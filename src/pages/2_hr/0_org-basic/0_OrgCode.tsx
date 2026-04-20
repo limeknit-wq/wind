@@ -27,18 +27,18 @@ function toYearMonth(val?: string): string {
 /* ── 탭별 컬럼 정의 ── */
 
 const branchCodeColumns = [
-  { key: 'insuranceCompanyName', label: '보험사명', width: 100 },
-  { key: 'insuranceCompanyCode', label: '보험사코드', width: 80 },
-  { key: 'registrationBranchCode', label: '등록지사코드', width: 90 },
+  { key: 'insuranceCompanyName', label: '보험사', width: 100 },
+  { key: 'registrationBranchCode', label: '지점코드', width: 90 },
   { key: 'managementSubBranchName', label: '관리지점명', width: 120 },
   { key: 'insuranceCompanySubBranchName', label: '보험사지점명', width: 120 },
-  { key: 'managementSubBranchManager', label: '지점장', width: 80 },
-  { key: 'mobile', label: '휴대폰', width: 110 },
-  { key: 'designManager', label: '담당총무', width: 80 },
-  { key: 'contactNumber', label: '연락처', width: 110 },
+  { key: 'managementSubBranchManager', label: '지점장명', width: 100 },
+  { key: 'mobile', label: '지점장연락처', width: 120 },
+  { key: 'personInCharge', label: '총무', width: 100 },
+  { key: 'contactNumber', label: '지점전화', width: 110 },
   { key: 'fax', label: 'FAX', width: 110 },
   { key: 'userId', label: '아이디', width: 100 },
   { key: 'password', label: '패스워드', width: 100 },
+  { key: 'remarks', label: '비고', width: 120 },
 ];
 
 const infoChangeColumns = [

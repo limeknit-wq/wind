@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
@@ -59,7 +59,7 @@ export default function ContractStatusHQ() {
 
   // Row 1: 조직, 관리구분, 모집사원, 수금사원
   const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
-  const [managementType, setManagementType] = useState('recruit');
+  const [managementType, setManagementType] = useState('collection');
   const [recruitEmployee, setRecruitEmployee] = useState('');
   const [collectionEmployee, setCollectionEmployee] = useState('');
 
@@ -104,10 +104,6 @@ export default function ContractStatusHQ() {
       setTotalCount(res.data?.totalElements ?? 0);
     });
   };
-
-  useEffect(() => {
-    fetchData();
-  }, []);
 
   const handleSearch = () => {
     fetchData(0);

@@ -1,5 +1,5 @@
 
-import { useState, useEffect} from 'react';
+import { useState } from 'react';
 import { statsApi } from '../../../api/4_stats';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
@@ -37,10 +37,6 @@ export default function InsuranceStatus() {
       console.error('Failed to fetch insurance status:', error);
     }
   };
-
-  useEffect(() => {
-    fetchData();
-  }, []);
 
   const handleSearch = () => {
     fetchData();

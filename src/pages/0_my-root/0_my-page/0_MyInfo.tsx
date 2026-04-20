@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { mypageApi } from '../../../api/0_mypage';
 import FormTable from '../../../components/shared/FormTable';
 import DataTable from '../../../components/shared/DataTable';
@@ -52,10 +52,6 @@ export default function MyInfo() {
       console.error('Failed to fetch my info:', error);
     }
   };
-
-  useEffect(() => {
-    fetchData();
-  }, []);
 
   const basicFields = [
     [

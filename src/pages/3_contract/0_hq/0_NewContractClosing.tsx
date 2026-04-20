@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import DataTable from '../../../components/shared/DataTable';
@@ -84,7 +84,7 @@ export default function NewContractClosing() {
   const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
 
   // Row 2: 관리구분, 모집사원, 수금사원
-  const [managementType, setManagementType] = useState('recruit');
+  const [managementType, setManagementType] = useState('collection');
   const [recruitEmployee, setRecruitEmployee] = useState('');
   const [collectionEmployee, setCollectionEmployee] = useState('');
 
@@ -127,10 +127,6 @@ export default function NewContractClosing() {
       setTotalCount(res.data?.totalElements ?? 0);
     });
   };
-
-  useEffect(() => {
-    fetchData();
-  }, []);
 
   const handleSearch = () => {
     fetchData();
