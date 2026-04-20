@@ -16,6 +16,26 @@ public class DiagController {
 
     private final SyClosingStoreMasterRepository storeRepo;
     private final SyClosingEmployeeMasterRepository empRepo;
+    private final jakarta.persistence.EntityManager em;
+
+    @GetMapping("/check-column")
+    public Map<String, Object> checkColumn(@RequestParam String table, @RequestParam String column) {
+        Map<String, Object> result = new LinkedHashMap<>();
+        try {
+            @SuppressWarnings("unchecked")
+            List<Object[]> cols = em.createNativeQuery(
+                    "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = ?1 AND COLUMN_NAME = ?2")
+                    .setParameter(1, table)
+                    .setParameter(2, column)
+                    .getResultList();
+            result.put("exists", !cols.isEmpty());
+            result.put("table", table);
+            result.put("column", column);
+        } catch (Exception e) {
+            result.put("error", e.getMessage());
+        }
+        return result;
+    }
 
     @GetMapping("/closing-snapshot")
     public Map<String, Object> diagnoseClosingSnapshot(

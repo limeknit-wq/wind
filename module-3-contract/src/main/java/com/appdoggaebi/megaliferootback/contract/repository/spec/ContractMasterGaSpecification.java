@@ -1,7 +1,6 @@
 package com.appdoggaebi.megaliferootback.contract.repository.spec;
 
 import com.appdoggaebi.megaliferootback.contract.domain.entity.ContractMasterGa;
-import jakarta.persistence.criteria.Expression;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.util.StringUtils;
 
@@ -54,18 +53,15 @@ public class ContractMasterGaSpecification {
 
     public static Specification<ContractMasterGa> contractDateBetween(String contractDateFrom, String contractDateTo) {
         return (root, query, cb) -> {
-            // 날짜 포맷 정규화: YYYY-MM-DD → YYYYMMDD (DB에 YYYYMMDD/YYYY-MM-DD 혼재 대응)
             String normFrom = contractDateFrom != null ? contractDateFrom.replace("-", "") : null;
             String normTo = contractDateTo != null ? contractDateTo.replace("-", "") : null;
-            Expression<String> normalizedDate = cb.function("REPLACE", String.class,
-                    root.get("contractDate"), cb.literal("-"), cb.literal(""));
 
             if (StringUtils.hasText(normFrom) && StringUtils.hasText(normTo)) {
-                return cb.between(normalizedDate, normFrom, normTo);
+                return cb.between(root.get("contractDate"), normFrom, normTo);
             } else if (StringUtils.hasText(normFrom)) {
-                return cb.greaterThanOrEqualTo(normalizedDate, normFrom);
+                return cb.greaterThanOrEqualTo(root.get("contractDate"), normFrom);
             } else if (StringUtils.hasText(normTo)) {
-                return cb.lessThanOrEqualTo(normalizedDate, normTo);
+                return cb.lessThanOrEqualTo(root.get("contractDate"), normTo);
             }
             return null;
         };
@@ -109,7 +105,8 @@ public class ContractMasterGaSpecification {
     public static Specification<ContractMasterGa> contractTypeEquals(String contractType) {
         return (root, query, cb) ->
                 StringUtils.hasText(contractType)
-                        ? cb.equal(root.get("contractType"), contractType)
+                        ? cb.or(cb.equal(root.get("contractType"), contractType),
+                                cb.isNull(root.get("contractType")))
                         : null;
     }
 

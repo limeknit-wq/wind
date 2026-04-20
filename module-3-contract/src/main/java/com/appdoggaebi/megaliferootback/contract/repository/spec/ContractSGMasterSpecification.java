@@ -1,7 +1,6 @@
 package com.appdoggaebi.megaliferootback.contract.repository.spec;
 
 import com.appdoggaebi.megaliferootback.contract.domain.entity.ContractSGMaster;
-import jakarta.persistence.criteria.Expression;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.util.StringUtils;
 
@@ -49,15 +48,13 @@ public class ContractSGMasterSpecification {
         return (root, query, cb) -> {
             String normFrom = dateFrom != null ? dateFrom.replace("-", "") : null;
             String normTo = dateTo != null ? dateTo.replace("-", "") : null;
-            Expression<String> normalizedDate = cb.function("REPLACE", String.class,
-                    root.get("DateValue"), cb.literal("-"), cb.literal(""));
 
             if (StringUtils.hasText(normFrom) && StringUtils.hasText(normTo)) {
-                return cb.between(normalizedDate, normFrom, normTo);
+                return cb.between(root.get("DateValue"), normFrom, normTo);
             } else if (StringUtils.hasText(normFrom)) {
-                return cb.greaterThanOrEqualTo(normalizedDate, normFrom);
+                return cb.greaterThanOrEqualTo(root.get("DateValue"), normFrom);
             } else if (StringUtils.hasText(normTo)) {
-                return cb.lessThanOrEqualTo(normalizedDate, normTo);
+                return cb.lessThanOrEqualTo(root.get("DateValue"), normTo);
             }
             return null;
         };

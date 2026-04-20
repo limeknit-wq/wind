@@ -79,13 +79,9 @@ public class EmployeeController {
      * - 마감 스냅샷 기반 조직별 재적 사원수 (당월/전월/전전월 + 직급별 분류)
      */
     @GetMapping("/branch-enrollment")
-    public Object getBranchEnrollmentOrDebug(
+    public GenericPageResponse getBranchEnrollment(
             @RequestParam String baseMonth,
-            @RequestParam String storeCode,
-            @RequestParam(required = false, defaultValue = "false") String debug) {
-        if ("true".equals(debug)) {
-            return branchEnrollmentService.debugFilterCombinations(baseMonth, storeCode);
-        }
+            @RequestParam String storeCode) {
         List<Map<String, Object>> result = branchEnrollmentService.getBranchEnrollment(baseMonth, storeCode);
         return GenericPageResponse.success(result, (long) result.size(), 1, result.size(), 0);
     }

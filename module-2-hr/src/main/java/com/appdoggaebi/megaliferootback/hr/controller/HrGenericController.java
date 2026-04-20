@@ -1,6 +1,7 @@
 package com.appdoggaebi.megaliferootback.hr.controller;
 
 import com.appdoggaebi.megaliferootback.common.domain.response.GenericPageResponse;
+import com.appdoggaebi.megaliferootback.hr.domain.entity.StoreAssetEquipmentManagementBusinessD;
 import com.appdoggaebi.megaliferootback.hr.domain.entity.StoreInsuranceCompanyJSApplication;
 import com.appdoggaebi.megaliferootback.hr.domain.entity.StoreInsuranceCompanySubBranchCodeApplicationMaster;
 import com.appdoggaebi.megaliferootback.hr.repository.*;
@@ -43,11 +44,23 @@ public class HrGenericController {
     @GetMapping("/equipment")
     public GenericPageResponse getEquipment(
             @RequestParam(required = false) String storeCode) {
+        List<StoreAssetEquipmentManagementBusinessD> list;
         if (storeCode != null && !storeCode.isEmpty()) {
-            var list = equipmentRepository.findByAffiliatedBusinessUnit(storeCode);
-            return GenericPageResponse.success(list, (long) list.size(), 1, list.size(), 0);
+            Set<String> descendantCodes = organizationService.findDescendantStoreCodes(storeCode);
+            Set<String> empCodes = organizationService.resolveEmployeeCodesByStoreCode(storeCode);
+            list = equipmentRepository.findAll((root, query, cb) -> {
+                Predicate byAffiliated = root.get("affiliatedBusinessUnit").in(descendantCodes);
+                if (empCodes != null && !empCodes.isEmpty()) {
+                    Predicate byManager = root.get("managerEmployeeCode").in(empCodes);
+                    return cb.or(byAffiliated, byManager);
+                }
+                return byAffiliated;
+            });
+        } else {
+            list = equipmentRepository.findAll();
         }
-        return queryPage(equipmentRepository.findAll(PageRequest.of(0, 1000)));
+        List<Map<String, Object>> enriched = organizationService.enrichEquipmentList(list);
+        return GenericPageResponse.success(enriched, (long) enriched.size(), 1, enriched.size(), 0);
     }
 
     // ── 전보/복직 (사원+점포 조인) ──
@@ -107,16 +120,27 @@ public class HrGenericController {
 
     @GetMapping("/rents")
     public GenericPageResponse getRents(
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int size,
-            @RequestParam(required = false) String storeCode) {
+            @RequestParam(required = false) String storeCode,
+            @RequestParam(required = false) String startDate,
+            @RequestParam(required = false) String endDate) {
+        Specification<com.appdoggaebi.megaliferootback.hr.domain.entity.StoreRentMaster> spec = Specification.where(null);
         if (storeCode != null && !storeCode.isEmpty()) {
             Set<String> descendantCodes = organizationService.findDescendantStoreCodes(storeCode);
-            Specification<com.appdoggaebi.megaliferootback.hr.domain.entity.StoreRentMaster> spec = (root, query, cb) ->
-                    root.get("storeCode").in(descendantCodes);
-            return queryPage(rentRepository.findAll(spec, PageRequest.of(page, size)));
+            spec = spec.and((root, query, cb) -> root.get("storeCode").in(descendantCodes));
         }
-        return queryPage(rentRepository.findAll(PageRequest.of(page, size)));
+        String normFrom = startDate != null ? startDate.replace("-", "") : null;
+        String normTo = endDate != null ? endDate.replace("-", "") : null;
+        if (normFrom != null && !normFrom.isEmpty()) {
+            final String from = normFrom;
+            spec = spec.and((root, query, cb) -> cb.greaterThanOrEqualTo(root.get("contractStartDate"), from));
+        }
+        if (normTo != null && !normTo.isEmpty()) {
+            final String to = normTo;
+            spec = spec.and((root, query, cb) -> cb.lessThanOrEqualTo(root.get("contractEndDate"), to));
+        }
+        var list = rentRepository.findAll(spec);
+        List<Map<String, Object>> enriched = organizationService.enrichRentList(list);
+        return GenericPageResponse.success(enriched, (long) enriched.size(), 1, enriched.size(), 0);
     }
 
     // ── 보수교육 (사원+점포 조인) ──
@@ -338,13 +362,11 @@ public class HrGenericController {
         String normTo = endDate != null ? endDate.replace("-", "") : null;
         if (normFrom != null && !normFrom.isEmpty()) {
             final String from = normFrom;
-            spec = spec.and((root, query, cb) -> cb.greaterThanOrEqualTo(
-                    cb.function("REPLACE", String.class, root.get("colUnnamed8"), cb.literal("-"), cb.literal("")), from));
+            spec = spec.and((root, query, cb) -> cb.greaterThanOrEqualTo(root.get("requestDate"), from));
         }
         if (normTo != null && !normTo.isEmpty()) {
             final String to = normTo;
-            spec = spec.and((root, query, cb) -> cb.lessThanOrEqualTo(
-                    cb.function("REPLACE", String.class, root.get("colUnnamed8"), cb.literal("-"), cb.literal("")), to));
+            spec = spec.and((root, query, cb) -> cb.lessThanOrEqualTo(root.get("requestDate"), to));
         }
 
         var list = insuranceItRequestRepository.findAll(spec);

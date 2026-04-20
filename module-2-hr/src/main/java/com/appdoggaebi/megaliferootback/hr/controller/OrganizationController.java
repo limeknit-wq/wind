@@ -124,9 +124,10 @@ public class OrganizationController {
             @RequestParam(required = false) String headquartersCode,
             @RequestParam(required = false) String branchCode,
             @RequestParam(required = false) String applicationYear,
-            @RequestParam(required = false) String applicationMonth) {
+            @RequestParam(required = false) String applicationMonth,
+            @RequestParam(required = false) String applicationInstallment) {
         return organizationService.findBranchGSApplicationResponse(
-                headquartersCode, branchCode, applicationYear, applicationMonth);
+                headquartersCode, branchCode, applicationYear, applicationMonth, applicationInstallment);
     }
 
     /**

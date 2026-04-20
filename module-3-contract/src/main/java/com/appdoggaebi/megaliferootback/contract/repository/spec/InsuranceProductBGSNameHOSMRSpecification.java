@@ -52,4 +52,12 @@ public class InsuranceProductBGSNameHOSMRSpecification {
         return (root, query, cb) ->
                 StringUtils.hasText(employeeCode) ? cb.equal(root.get("EmployeeCode"), employeeCode) : null;
     }
+
+    /**
+     * MegaNet은 보험상품이 NULL인 레코드를 조회 결과에서 제외한다.
+     * (보험상품비교설명확인서_목록에 미완성 데이터가 있을 수 있으므로)
+     */
+    public static Specification<InsuranceProductBGSNameHOSMR> insuranceProductNotNull() {
+        return (root, query, cb) -> cb.isNotNull(root.get("insuranceProduct"));
+    }
 }

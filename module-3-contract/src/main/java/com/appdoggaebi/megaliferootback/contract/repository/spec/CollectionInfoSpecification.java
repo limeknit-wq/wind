@@ -1,7 +1,6 @@
 package com.appdoggaebi.megaliferootback.contract.repository.spec;
 
 import com.appdoggaebi.megaliferootback.contract.domain.entity.CollectionInfo;
-import jakarta.persistence.criteria.Expression;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.util.StringUtils;
 
@@ -37,15 +36,13 @@ public class CollectionInfoSpecification {
         return (root, query, cb) -> {
             String normFrom = collectionDateFrom != null ? collectionDateFrom.replace("-", "") : null;
             String normTo = collectionDateTo != null ? collectionDateTo.replace("-", "") : null;
-            Expression<String> normalizedDate = cb.function("REPLACE", String.class,
-                    root.get("collectionDate"), cb.literal("-"), cb.literal(""));
 
             if (StringUtils.hasText(normFrom) && StringUtils.hasText(normTo)) {
-                return cb.between(normalizedDate, normFrom, normTo);
+                return cb.between(root.get("collectionDate"), normFrom, normTo);
             } else if (StringUtils.hasText(normFrom)) {
-                return cb.greaterThanOrEqualTo(normalizedDate, normFrom);
+                return cb.greaterThanOrEqualTo(root.get("collectionDate"), normFrom);
             } else if (StringUtils.hasText(normTo)) {
-                return cb.lessThanOrEqualTo(normalizedDate, normTo);
+                return cb.lessThanOrEqualTo(root.get("collectionDate"), normTo);
             }
             return null;
         };
