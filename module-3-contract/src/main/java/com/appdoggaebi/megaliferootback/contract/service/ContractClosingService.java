@@ -412,9 +412,6 @@ public class ContractClosingService {
         long e1 = System.currentTimeMillis();
         log.info("[PERF] enrichDtoList - employeeName: {}ms, {}명", e1 - e0, employeeCodes.size());
 
-        long e1 = System.currentTimeMillis();
-        log.info("[PERF] enrichDtoList - employeeName: {}ms, {}명", e1 - e0, employeeCodes.size());
-
         // 보험사명 (캐시 사용)
         Map<String, String> insuranceNameMap = insuranceNameCache;
 
