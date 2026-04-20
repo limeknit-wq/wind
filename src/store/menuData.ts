@@ -6,7 +6,6 @@ export interface MenuItem {
 }
 
 export const topMenuItems = [
-  { id: 'my-root', label: 'My루트' },
   { id: 'community', label: '커뮤니티' },
   { id: 'hr', label: '인사조직' },
   { id: 'contract', label: '계약관리' },

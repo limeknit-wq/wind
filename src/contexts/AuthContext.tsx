@@ -69,6 +69,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     sessionStorage.removeItem('token');
     sessionStorage.removeItem('user');
     sessionStorage.removeItem('loggedIn');
+    sessionStorage.removeItem('selectedRole');
     setSession(null);
   }, []);
 

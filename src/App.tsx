@@ -4,7 +4,11 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { ThemeProvider } from './contexts/ThemeContext';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import MainLayout from './components/layout/MainLayout';
+import PlannerLayout from './components/layout/PlannerLayout';
 import LoginPage from './pages/LoginPage';
+import RoleSelectPage from './pages/RoleSelectPage';
+import PlannerDashboard from './pages/12_planner/PlannerDashboard';
+import PlannerPlaceholder from './pages/12_planner/PlannerPlaceholder';
 
 // ── 0. My루트 > 마이페이지 ──
 import MyInfo from './pages/0_my-root/0_my-page/0_MyInfo';
@@ -317,6 +321,27 @@ import AdminAccountPage from './pages/11_admin/7_system/0_AdminAccount';
 import SecuritySettings from './pages/11_admin/7_system/1_SecuritySettings';
 import SystemLogPage from './pages/11_admin/7_system/2_SystemLog';
 import DisplaySettings from './pages/11_admin/7_system/3_DisplaySettings';
+
+function PlannerRoutes() {
+  return (
+    <Routes>
+      <Route element={<PlannerLayout />}>
+        <Route path="/planner/dashboard" element={<PlannerDashboard />} />
+        <Route path="/planner/notice" element={<PlannerPlaceholder title="공지사항" />} />
+        <Route path="/planner/customers" element={<PlannerPlaceholder title="고객관리" />} />
+        <Route path="/planner/db-store" element={<PlannerPlaceholder title="DB스토어" />} />
+        <Route path="/planner/schedule" element={<PlannerPlaceholder title="일정관리" />} />
+        <Route path="/planner/education" element={<PlannerPlaceholder title="교육/특강" />} />
+        <Route path="/planner/design-request" element={<PlannerPlaceholder title="설계요청" />} />
+        <Route path="/planner/claim" element={<PlannerPlaceholder title="보험청구" />} />
+        <Route path="/planner/report" element={<PlannerPlaceholder title="실적리포트" />} />
+        <Route path="/planner/hero" element={<PlannerPlaceholder title="보험히어로" />} />
+        <Route path="/planner/settings" element={<PlannerPlaceholder title="설정" />} />
+        <Route path="*" element={<Navigate to="/planner/dashboard" replace />} />
+      </Route>
+    </Routes>
+  );
+}
 
 function AuthenticatedRoutes() {
   return (
@@ -690,6 +715,9 @@ function SplashAnim({ onEnd }: { onEnd: () => void }) {
 function AppRouter() {
   const { isLoggedIn } = useAuth();
   const [splashType, setSplashType] = useState<'video' | 'anim' | null>(null);
+  const [roleSelected, setRoleSelected] = useState<boolean>(
+    () => sessionStorage.getItem('selectedRole') !== null
+  );
   const prevLoggedIn = useRef(false);
 
   useEffect(() => {
@@ -697,6 +725,9 @@ function AppRouter() {
       const type = sessionStorage.getItem('splashType') as 'video' | 'anim' | null;
       sessionStorage.removeItem('splashType');
       setSplashType(type);
+      // 새 로그인이면 역할 선택 초기화
+      sessionStorage.removeItem('selectedRole');
+      setRoleSelected(false);
     }
     prevLoggedIn.current = isLoggedIn;
   }, [isLoggedIn]);
@@ -714,6 +745,22 @@ function AppRouter() {
   }
   if (splashType === 'anim') {
     return <SplashAnim onEnd={() => setSplashType(null)} />;
+  }
+
+  if (!roleSelected) {
+    return (
+      <RoleSelectPage
+        onSelect={(role) => {
+          sessionStorage.setItem('selectedRole', role);
+          setRoleSelected(true);
+        }}
+      />
+    );
+  }
+
+  const selectedRole = sessionStorage.getItem('selectedRole');
+  if (selectedRole === 'planner') {
+    return <PlannerRoutes />;
   }
 
   return <AuthenticatedRoutes />;

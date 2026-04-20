@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
 import FormTable from '../../../components/shared/FormTable';
@@ -88,6 +88,13 @@ function extractList(data: any): any[] {
   return Array.isArray(data) ? data : (data?.content ?? []);
 }
 
+interface OrgCacheEntry {
+  storeDetail: any;
+  branchCodeData: any[];
+  orgChangeData: any[];
+  orgRepData: any[];
+}
+
 export default function OrgCode() {
   const [activeSubTab, setActiveSubTab] = useState<string>(SUB_TABS[0]);
   const [selectedOrg, setSelectedOrg] = useState<OrgTreeNode | null>(null);
@@ -98,6 +105,8 @@ export default function OrgCode() {
   const [orgChangeData, setOrgChangeData] = useState<any[]>([]);
   const [orgRepData, setOrgRepData] = useState<any[]>([]);
 
+  const cache = useRef<Map<string, OrgCacheEntry>>(new Map());
+
   const orgTree = useOrgTreeWithRoot();
 
   // 트리 로딩 후 루트 노드 자동 선택
@@ -107,7 +116,14 @@ export default function OrgCode() {
     }
   }, [orgTree, selectedOrg]);
 
-  // 선택 조직 변경 시 3개 탭 데이터 조회
+  const applyCache = useCallback((entry: OrgCacheEntry) => {
+    setStoreDetail(entry.storeDetail);
+    setBranchCodeData(entry.branchCodeData);
+    setOrgChangeData(entry.orgChangeData);
+    setOrgRepData(entry.orgRepData);
+  }, []);
+
+  // 선택 조직 변경 시 데이터 조회 (캐시 우선)
   useEffect(() => {
     const code = selectedOrg?.storeCode;
     if (!code) {
@@ -118,39 +134,56 @@ export default function OrgCode() {
       return;
     }
 
-    // 점포 상세 조회 (협회등록정보 등)
+    const cached = cache.current.get(code);
+    if (cached) {
+      applyCache(cached);
+      return;
+    }
+
+    const entry: OrgCacheEntry = { storeDetail: null, branchCodeData: [], orgChangeData: [], orgRepData: [] };
+    let done = 0;
+    const tryFinalize = () => {
+      done++;
+      if (done === 4) cache.current.set(code, entry);
+    };
+
     hrApi.getStore(code).then((res) => {
       const result = res.data as any;
-      setStoreDetail(result.content ?? result);
-    }).catch(() => setStoreDetail(null));
+      const detail = result.content ?? result;
+      entry.storeDetail = detail;
+      setStoreDetail(detail);
+    }).catch(() => setStoreDetail(null)).finally(tryFinalize);
 
-    // 지점코드
     hrApi.getInsuranceBranchCodes({ storeCode: code }).then((res) => {
-      setBranchCodeData(extractList(res.data));
-    }).catch(() => setBranchCodeData([]));
+      const list = extractList(res.data);
+      entry.branchCodeData = list;
+      setBranchCodeData(list);
+    }).catch(() => setBranchCodeData([])).finally(tryFinalize);
 
-    // 조직변경이력
     hrApi.getStoreChangeHistory({ storeCode: code }).then((res) => {
-      setOrgChangeData(extractList(res.data).map((r: any) => ({
+      const list = extractList(res.data).map((r: any) => ({
         ...r,
         reorganizationDate: toDateInput(r.reorganizationDate),
         startYearMonth: toYearMonth(r.startYearMonth),
         endYearMonth: toYearMonth(r.endYearMonth),
-      })));
+      }));
+      entry.orgChangeData = list;
+      setOrgChangeData(list);
     }).catch((e) => {
       console.error('조직변경이력 조회 실패:', e);
       setOrgChangeData([]);
-    });
+    }).finally(tryFinalize);
 
-    // 조직대표이력
     hrApi.getStoreDPHistory({ storeCode: code }).then((res) => {
-      setOrgRepData(extractList(res.data).map((r: any) => ({
+      const list = extractList(res.data).map((r: any) => ({
         ...r,
         startDate: toDateInput(r.startDate),
         endDate: toDateInput(r.endDate),
-      })));
-    }).catch(() => setOrgRepData([]));
-  }, [selectedOrg?.storeCode]);
+      }));
+      entry.orgRepData = list;
+      setOrgRepData(list);
+    }).catch(() => setOrgRepData([])).finally(tryFinalize);
+  }, [selectedOrg?.storeCode, applyCache]);
 
   const handleSearch = () => {
     // TODO: 필터 조건으로 트리 재조회
