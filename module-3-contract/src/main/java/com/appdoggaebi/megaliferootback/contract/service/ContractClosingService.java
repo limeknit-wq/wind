@@ -121,10 +121,8 @@ public class ContractClosingService {
                 .and(ContractMasterSpecification.insuredNameContains(insuredName));
 
         if (orgEmployeeCodes == null) {
-            List<ContractMaster> allContracts = contractMasterRepository.findAll(baseSpec);
-            long s2 = System.currentTimeMillis();
-            log.info("[PERF] contractMasterRepository.findAll (no org): {}ms, {}건", s2 - s1, allContracts.size());
-            return allContracts;
+            // storeCode 미지정 → 조직 필터 없이 전체 조회
+            return contractMasterRepository.findAll(baseSpec);
         }
 
         if (orgEmployeeCodes.isEmpty()) {
@@ -378,9 +376,10 @@ public class ContractClosingService {
         }
 
         Set<String> result = employees.stream()
+                .filter(e -> !"Y".equals(e.getResignedYn()) && !"T".equals(e.getResignedYn()))
                 .map(SyClosingEmployeeMaster::getEmployeeCode)
                 .collect(Collectors.toSet());
-        log.debug("마감 스냅샷 사원 {} 명 (월도={}, 점포수={})", result.size(), performanceMonth, descendants.size());
+        log.debug("마감 스냅샷 사원 {} 명 (월도={}, 점포수={}, 퇴직제외)", result.size(), performanceMonth, descendants.size());
         return result;
     }
 
@@ -409,6 +408,7 @@ public class ContractClosingService {
                         .forEach(e -> employeeNameMap.put(e.getEmployeeCode(), e.getEmployeeName()));
             }
         }
+
         long e1 = System.currentTimeMillis();
         log.info("[PERF] enrichDtoList - employeeName: {}ms, {}명", e1 - e0, employeeCodes.size());
 
