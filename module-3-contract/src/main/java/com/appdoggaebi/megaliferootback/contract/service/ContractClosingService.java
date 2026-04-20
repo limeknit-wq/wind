@@ -127,6 +127,11 @@ public class ContractClosingService {
             return allContracts;
         }
 
+        if (orgEmployeeCodes.isEmpty()) {
+            // 해당 조직에 사원 없음 → 빈 결과
+            return Collections.emptyList();
+        }
+
         // IN절 청크 분할: 모집사원코드 기준 (신계약 마감조회는 모집사원 기준)
         List<String> codeList = new ArrayList<>(orgEmployeeCodes);
         int chunkSize = 2000;
@@ -404,6 +409,9 @@ public class ContractClosingService {
                         .forEach(e -> employeeNameMap.put(e.getEmployeeCode(), e.getEmployeeName()));
             }
         }
+        long e1 = System.currentTimeMillis();
+        log.info("[PERF] enrichDtoList - employeeName: {}ms, {}명", e1 - e0, employeeCodes.size());
+
         long e1 = System.currentTimeMillis();
         log.info("[PERF] enrichDtoList - employeeName: {}ms, {}명", e1 - e0, employeeCodes.size());
 
