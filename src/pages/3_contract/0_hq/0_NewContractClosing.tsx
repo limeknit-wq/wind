@@ -121,6 +121,7 @@ export default function NewContractClosing() {
       recruitEmployeeCode: recruitEmployee || undefined,
       collectionEmployeeCode: collectionEmployee || undefined,
       storeCode: getStoreCode(orgValues),
+      managementMode: managementType === 'collection' ? '1' : managementType === 'recruit' ? '2' : undefined,
       size: 100000,
     }).then((res) => {
       setData((res.data?.content ?? []).map((item: any, idx: number) => ({ ...item, no: idx + 1 })));
