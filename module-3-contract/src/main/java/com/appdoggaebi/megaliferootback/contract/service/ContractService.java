@@ -84,12 +84,23 @@ public class ContractService {
             String productGroup,
             String storeCode,
             String collectionStatus,
-            String contractTransferType) {
+            String contractTransferType,
+            String managementMode) {
 
         // 마감 스냅샷 우선 (날짜 범위의 모든 월도 합집합), 없으면 현재 사원 기준 폴백
         Set<String> orgEmployeeCodes = resolveEmployeeCodesByClosingSnapshotRange(storeCode, contractDateFrom, contractDateTo);
         if (orgEmployeeCodes == null) {
             orgEmployeeCodes = orgFilterService.resolveEmployeeCodesByStoreCode(storeCode);
+        }
+
+        // managementMode=1(수금사원): 현재 Employee 테이블에서 추가 사원코드 합집합 (수금이관 대응)
+        if ("1".equals(managementMode) && StringUtils.hasText(storeCode)) {
+            Set<String> currentEmpCodes = resolveCurrentEmployeeCodesByStoreCode(storeCode);
+            if (orgEmployeeCodes != null) {
+                orgEmployeeCodes.addAll(currentEmpCodes);
+            } else {
+                orgEmployeeCodes = currentEmpCodes;
+            }
         }
 
         Specification<ContractMaster> baseSpec = Specification
@@ -115,26 +126,39 @@ public class ContractService {
             return Collections.emptyList();
         }
 
-        // MSSQL IN절 2100 파라미터 제한 → 2000개씩 청크 분할 쿼리 후 합침
-        LinkedHashMap<String, ContractMaster> merged = new LinkedHashMap<>();
+        // IN절 청크 분할 (MSSQL 2100 제한 대응) — managementMode에 따라 필드 선택
         List<String> codeList = new ArrayList<>(orgEmployeeCodes);
-        int chunkSize = 2000;
+        LinkedHashMap<String, ContractMaster> merged = new LinkedHashMap<>();
 
-        for (int i = 0; i < codeList.size(); i += chunkSize) {
-            Set<String> chunk = new HashSet<>(codeList.subList(i, Math.min(i + chunkSize, codeList.size())));
-
-            // 모집사원코드 기준
-            List<ContractMaster> byRecruit = contractMasterRepository.findAll(
-                    baseSpec.and(ContractMasterSpecification.recruitEmployeeCodeIn(chunk)));
-            for (ContractMaster c : byRecruit) {
-                merged.put(c.getInsuranceCompanyCode() + "|" + c.getPolicyNumber(), c);
+        if ("2".equals(managementMode)) {
+            // 모집사원코드만
+            for (int i = 0; i < codeList.size(); i += 2000) {
+                List<String> chunk = codeList.subList(i, Math.min(i + 2000, codeList.size()));
+                contractMasterRepository.findAll(baseSpec.and(
+                        ContractMasterSpecification.recruitEmployeeCodeIn(chunk)))
+                        .forEach(c -> merged.putIfAbsent(c.getInsuranceCompanyCode() + "|" + c.getPolicyNumber(), c));
             }
-
-            // 수금사원코드 기준
-            List<ContractMaster> byCollection = contractMasterRepository.findAll(
-                    baseSpec.and(ContractMasterSpecification.collectionEmployeeCodeIn(chunk)));
-            for (ContractMaster c : byCollection) {
-                merged.putIfAbsent(c.getInsuranceCompanyCode() + "|" + c.getPolicyNumber(), c);
+        } else if ("1".equals(managementMode)) {
+            // 수금사원코드만
+            for (int i = 0; i < codeList.size(); i += 2000) {
+                List<String> chunk = codeList.subList(i, Math.min(i + 2000, codeList.size()));
+                contractMasterRepository.findAll(baseSpec.and(
+                        ContractMasterSpecification.collectionEmployeeCodeIn(chunk)))
+                        .forEach(c -> merged.putIfAbsent(c.getInsuranceCompanyCode() + "|" + c.getPolicyNumber(), c));
+            }
+        } else {
+            // 양쪽 OR: 모집 + 수금 각각 청크 분할 후 합집합
+            for (int i = 0; i < codeList.size(); i += 2000) {
+                List<String> chunk = codeList.subList(i, Math.min(i + 2000, codeList.size()));
+                contractMasterRepository.findAll(baseSpec.and(
+                        ContractMasterSpecification.recruitEmployeeCodeIn(chunk)))
+                        .forEach(c -> merged.putIfAbsent(c.getInsuranceCompanyCode() + "|" + c.getPolicyNumber(), c));
+            }
+            for (int i = 0; i < codeList.size(); i += 2000) {
+                List<String> chunk = codeList.subList(i, Math.min(i + 2000, codeList.size()));
+                contractMasterRepository.findAll(baseSpec.and(
+                        ContractMasterSpecification.collectionEmployeeCodeIn(chunk)))
+                        .forEach(c -> merged.putIfAbsent(c.getInsuranceCompanyCode() + "|" + c.getPolicyNumber(), c));
             }
         }
 
@@ -160,13 +184,29 @@ public class ContractService {
             String insuranceTypeCode,
             String productCategory,
             String storeCode,
-            String paymentMethod) {
+            String paymentMethod,
+            String managementMode) {
+
+        long ga0 = System.currentTimeMillis();
 
         // 마감 스냅샷 우선 (날짜 범위의 모든 월도 합집합), 없으면 현재 사원 기준 폴백
         Set<String> orgEmployeeCodes = resolveEmployeeCodesByClosingSnapshotRange(storeCode, contractDateFrom, contractDateTo);
         if (orgEmployeeCodes == null) {
             orgEmployeeCodes = orgFilterService.resolveEmployeeCodesByStoreCode(storeCode);
         }
+
+        // managementMode=1(수금사원): 현재 Employee 테이블에서 추가 사원코드 합집합 (수금이관 대응)
+        if ("1".equals(managementMode) && StringUtils.hasText(storeCode)) {
+            Set<String> currentEmpCodes = resolveCurrentEmployeeCodesByStoreCode(storeCode);
+            if (orgEmployeeCodes != null) {
+                orgEmployeeCodes.addAll(currentEmpCodes);
+            } else {
+                orgEmployeeCodes = currentEmpCodes;
+            }
+        }
+
+        long ga1 = System.currentTimeMillis();
+        log.info("[PERF-GA] 사원코드 해석: {}ms, {}명", ga1 - ga0, orgEmployeeCodes != null ? orgEmployeeCodes.size() : 0);
 
         Specification<ContractMasterGa> baseSpec = Specification
                 .where(ContractMasterGaSpecification.partnerCompanyEquals(partnerCompany))
@@ -190,29 +230,56 @@ public class ContractService {
             return Collections.emptyList();
         }
 
-        // MSSQL IN절 2100 파라미터 제한 → 2000개씩 청크 분할 쿼리 후 합침
-        LinkedHashMap<Integer, ContractMasterGa> merged = new LinkedHashMap<>();
+        // IN절 청크 분할 (MSSQL 2100 제한 대응) — managementMode에 따라 필드 선택
         List<String> codeList = new ArrayList<>(orgEmployeeCodes);
-        int chunkSize = 2000;
+        LinkedHashMap<Integer, ContractMasterGa> merged = new LinkedHashMap<>();
+        int chunkCount = 0;
 
-        for (int i = 0; i < codeList.size(); i += chunkSize) {
-            Set<String> chunk = new HashSet<>(codeList.subList(i, Math.min(i + chunkSize, codeList.size())));
-
-            // 모집사원코드 기준
-            List<ContractMasterGa> byRecruit = contractMasterGaRepository.findAll(
-                    baseSpec.and(ContractMasterGaSpecification.recruitEmployeeCodeIn(chunk)));
-            for (ContractMasterGa c : byRecruit) {
-                merged.put(c.getContractCode(), c);
+        if ("2".equals(managementMode)) {
+            // 모집사원코드만
+            for (int i = 0; i < codeList.size(); i += 2000) {
+                List<String> chunk = codeList.subList(i, Math.min(i + 2000, codeList.size()));
+                long ct0 = System.currentTimeMillis();
+                contractMasterGaRepository.findAll(baseSpec.and(
+                        ContractMasterGaSpecification.recruitEmployeeCodeIn(chunk)))
+                        .forEach(c -> merged.putIfAbsent(c.getContractCode(), c));
+                chunkCount++;
+                log.info("[PERF-GA] chunk#{} 모집 {}건 쿼리: {}ms", chunkCount, chunk.size(), System.currentTimeMillis() - ct0);
             }
-
-            // 수금사원코드 기준
-            List<ContractMasterGa> byCollection = contractMasterGaRepository.findAll(
-                    baseSpec.and(ContractMasterGaSpecification.collectionEmployeeCodeIn(chunk)));
-            for (ContractMasterGa c : byCollection) {
-                merged.putIfAbsent(c.getContractCode(), c);
+        } else if ("1".equals(managementMode)) {
+            // 수금사원코드만
+            for (int i = 0; i < codeList.size(); i += 2000) {
+                List<String> chunk = codeList.subList(i, Math.min(i + 2000, codeList.size()));
+                long ct0 = System.currentTimeMillis();
+                contractMasterGaRepository.findAll(baseSpec.and(
+                        ContractMasterGaSpecification.collectionEmployeeCodeIn(chunk)))
+                        .forEach(c -> merged.putIfAbsent(c.getContractCode(), c));
+                chunkCount++;
+                log.info("[PERF-GA] chunk#{} 수금 {}건 쿼리: {}ms", chunkCount, chunk.size(), System.currentTimeMillis() - ct0);
+            }
+        } else {
+            // 양쪽 OR: 모집 + 수금 각각 청크 분할 후 합집합
+            for (int i = 0; i < codeList.size(); i += 2000) {
+                List<String> chunk = codeList.subList(i, Math.min(i + 2000, codeList.size()));
+                long ct0 = System.currentTimeMillis();
+                contractMasterGaRepository.findAll(baseSpec.and(
+                        ContractMasterGaSpecification.recruitEmployeeCodeIn(chunk)))
+                        .forEach(c -> merged.putIfAbsent(c.getContractCode(), c));
+                chunkCount++;
+                log.info("[PERF-GA] chunk#{} 모집 {}건 쿼리: {}ms", chunkCount, chunk.size(), System.currentTimeMillis() - ct0);
+            }
+            for (int i = 0; i < codeList.size(); i += 2000) {
+                List<String> chunk = codeList.subList(i, Math.min(i + 2000, codeList.size()));
+                long ct0 = System.currentTimeMillis();
+                contractMasterGaRepository.findAll(baseSpec.and(
+                        ContractMasterGaSpecification.collectionEmployeeCodeIn(chunk)))
+                        .forEach(c -> merged.putIfAbsent(c.getContractCode(), c));
+                chunkCount++;
+                log.info("[PERF-GA] chunk#{} 수금 {}건 쿼리: {}ms", chunkCount, chunk.size(), System.currentTimeMillis() - ct0);
             }
         }
 
+        log.info("[PERF-GA] 전체: {}ms, {}청크, 결과 {}건", System.currentTimeMillis() - ga0, chunkCount, merged.size());
         return new ArrayList<>(merged.values());
     }
 
@@ -292,10 +359,13 @@ public class ContractService {
             String storeCode,
             String collectionStatus,
             String contractTransferType,
+            String managementMode,
             Pageable pageable) {
 
         ResponseContractMasterPage response = new ResponseContractMasterPage();
         try {
+            long t0 = System.currentTimeMillis();
+
             // 1. ContractMaster 조회
             List<ContractMaster> allResults = searchContractsAll(
                     insuranceCompanyCode, policyNumber,
@@ -303,7 +373,10 @@ public class ContractService {
                     contractStatus, contractorName, insuredName,
                     recruitEmployeeCode, collectionEmployeeCode,
                     contractType, insuranceTypeCode, productGroup,
-                    storeCode, collectionStatus, contractTransferType);
+                    storeCode, collectionStatus, contractTransferType,
+                    managementMode);
+            long t1 = System.currentTimeMillis();
+            log.info("[PERF] searchContractsAll: {}ms, {}건", t1 - t0, allResults.size());
 
             // 2. ContractMasterGa UNION 조회 (MegaNet SQL과 동일)
             List<ContractMasterGa> gaResults = searchContractsGaAll(
@@ -312,7 +385,9 @@ public class ContractService {
                     contractStatus, contractorName, insuredName,
                     recruitEmployeeCode, collectionEmployeeCode,
                     contractType, insuranceTypeCode, productGroup,
-                    storeCode, null);
+                    storeCode, null, managementMode);
+            long t2 = System.currentTimeMillis();
+            log.info("[PERF] searchContractsGaAll: {}ms, {}건", t2 - t1, gaResults.size());
 
             // 3. DTO 변환 + UNION 합침 (ContractMaster 우선, composite key로 중복 제거)
             LinkedHashMap<String, DtoContractMaster> merged = new LinkedHashMap<>();
@@ -323,9 +398,24 @@ public class ContractService {
                 String key = ga.getPartnerCompany() + "|" + ga.getPolicyNumber();
                 merged.putIfAbsent(key, new DtoContractMaster(ga));
             }
-            List<DtoContractMaster> dtoList = new ArrayList<>(merged.values());
+            // 4. DTO 레벨 필터: GA 레코드의 원수사 미응답 건 제외
+            // contractDetailStatus=01(미결) + contractStatusInsurer 빈값/null → 제외
+            // contractDetailStatus=06(반송) + contractStatusInsurer 빈값/null → 제외
+            List<DtoContractMaster> dtoList = merged.values().stream()
+                    .filter(dto -> {
+                        String detail = dto.getContractDetailStatus() != null ? dto.getContractDetailStatus().trim() : "";
+                        String insurer = dto.getContractStatusInsurer() != null ? dto.getContractStatusInsurer().trim() : "";
+                        if (("01".equals(detail) || "06".equals(detail)) && insurer.isEmpty()) {
+                            return false;
+                        }
+                        return true;
+                    })
+                    .collect(Collectors.toList());
 
             enrichDtoList(dtoList, contractDateFrom);
+            long t3 = System.currentTimeMillis();
+            log.info("[PERF] enrichDtoList: {}ms, 총 {}건", t3 - t2, dtoList.size());
+            log.info("[PERF] searchContractsResponse 전체: {}ms", t3 - t0);
 
             response.setResult(true);
             response.setMessage("조회 성공");
@@ -360,6 +450,7 @@ public class ContractService {
             String productCategory,
             String storeCode,
             String paymentMethod,
+            String managementMode,
             Pageable pageable) {
 
         ResponseContractMasterGaPage response = new ResponseContractMasterGaPage();
@@ -370,7 +461,7 @@ public class ContractService {
                     contractStatus, contractor, insured,
                     recruitEmployeeCode, collectionEmployeeCode,
                     contractType, insuranceTypeCode, productCategory,
-                    storeCode, paymentMethod);
+                    storeCode, paymentMethod, managementMode);
 
             List<DtoContractMasterGa> dtoList = allResults.stream()
                     .map(DtoContractMasterGa::new)
@@ -560,6 +651,24 @@ public class ContractService {
      * 예: 20260101~20260331 → 202601, 202602, 202603 각각의 스냅샷에서 사원코드를 모아 합침.
      * 어떤 월도든 하나라도 스냅샷이 있으면 그 결과를 사용하고, 전혀 없으면 null 반환 (폴백).
      */
+    /**
+     * 현재 Employee 테이블에서 storeCode + directStore 양쪽으로 사원코드 해석
+     * 수금이관 대응: 마감 스냅샷에 없는 현재 담당 사원도 포함
+     */
+    private Set<String> resolveCurrentEmployeeCodesByStoreCode(String storeCode) {
+        if (!StringUtils.hasText(storeCode)) return Collections.emptySet();
+        Set<String> descendantCodes = orgFilterService.findDescendantStoreCodes(storeCode);
+        Set<String> empCodes = new HashSet<>();
+        List<String> storeCodes = new ArrayList<>(descendantCodes);
+        int storeChunk = 2000;
+        for (int si = 0; si < storeCodes.size(); si += storeChunk) {
+            Set<String> chunk = new HashSet<>(storeCodes.subList(si, Math.min(si + storeChunk, storeCodes.size())));
+            employeeRepository.findByStoreCodeIn(chunk).forEach(e -> empCodes.add(e.getEmployeeCode()));
+            employeeRepository.findByDirectStoreIn(chunk).forEach(e -> empCodes.add(e.getEmployeeCode()));
+        }
+        return empCodes;
+    }
+
     private Set<String> resolveEmployeeCodesByClosingSnapshotRange(String storeCode, String contractDateFrom, String contractDateTo) {
         if (!StringUtils.hasText(storeCode) || !StringUtils.hasText(contractDateFrom)) return null;
 
@@ -648,12 +757,14 @@ public class ContractService {
             if (dto.getCollectionEmployeeCode() != null) employeeCodes.add(dto.getCollectionEmployeeCode());
         }
 
-        // 사원명 일괄 조회
+        // 사원명 일괄 조회 (2000개씩 청크 분할 — MSSQL IN절 2100 제한 대응)
         Map<String, String> employeeNameMap = new HashMap<>();
         if (!employeeCodes.isEmpty()) {
-            List<Employee> employees = employeeRepository.findByEmployeeCodeIn(employeeCodes);
-            for (Employee e : employees) {
-                employeeNameMap.put(e.getEmployeeCode(), e.getEmployeeName());
+            List<String> empCodeList = new ArrayList<>(employeeCodes);
+            for (int i = 0; i < empCodeList.size(); i += 2000) {
+                List<String> chunk = empCodeList.subList(i, Math.min(i + 2000, empCodeList.size()));
+                employeeRepository.findByEmployeeCodeIn(new HashSet<>(chunk)).forEach(e ->
+                        employeeNameMap.put(e.getEmployeeCode(), e.getEmployeeName()));
             }
         }
 
@@ -712,12 +823,14 @@ public class ContractService {
             if (dto.getCollectionEmployeeCode() != null) employeeCodes.add(dto.getCollectionEmployeeCode());
         }
 
-        // 사원명 일괄 조회
+        // 사원명 일괄 조회 (2000개씩 청크 분할 — MSSQL IN절 2100 제한 대응)
         Map<String, String> employeeNameMap = new HashMap<>();
         if (!employeeCodes.isEmpty()) {
-            List<Employee> employees = employeeRepository.findByEmployeeCodeIn(employeeCodes);
-            for (Employee e : employees) {
-                employeeNameMap.put(e.getEmployeeCode(), e.getEmployeeName());
+            List<String> empCodeList = new ArrayList<>(employeeCodes);
+            for (int i = 0; i < empCodeList.size(); i += 2000) {
+                List<String> chunk = empCodeList.subList(i, Math.min(i + 2000, empCodeList.size()));
+                employeeRepository.findByEmployeeCodeIn(new HashSet<>(chunk)).forEach(e ->
+                        employeeNameMap.put(e.getEmployeeCode(), e.getEmployeeName()));
             }
         }
 
@@ -887,8 +1000,12 @@ public class ContractService {
             }
             Map<String, String> empNameMap = new HashMap<>();
             if (!empCodes.isEmpty()) {
-                employeeRepository.findByEmployeeCodeIn(empCodes).forEach(e ->
-                        empNameMap.put(e.getEmployeeCode(), e.getEmployeeName()));
+                List<String> empCodeList = new ArrayList<>(empCodes);
+                for (int i = 0; i < empCodeList.size(); i += 2000) {
+                    List<String> chunk = empCodeList.subList(i, Math.min(i + 2000, empCodeList.size()));
+                    employeeRepository.findByEmployeeCodeIn(new HashSet<>(chunk)).forEach(e ->
+                            empNameMap.put(e.getEmployeeCode(), e.getEmployeeName()));
+                }
             }
             for (DtoCommissionShareHolder dto : dtoList) {
                 dto.setEmployeeName(empNameMap.getOrDefault(dto.getEmployeeCode(), ""));
@@ -1035,14 +1152,15 @@ public class ContractService {
         ResponseOverdueLapsedPage response = new ResponseOverdueLapsedPage();
         try {
             // ─── Fiddler 파라미터 매핑 ───
-            // contractMonthFrom/To (계약년월시작/종료) = 스냅샷 기준 월도 (예: 202601~202604)
-            // lastPaymentMonthFrom/To (최종납입월도시작/종료) = 실제로는 계약일자 YYYYMM 필터 (예: 202201~202201)
+            // contractMonthFrom/To (계약년월시작/종료) = 계약일자 YYYYMM 필터 (예: 202201~202201)
+            // lastPaymentMonthFrom/To (최종납입월도시작/종료) = 최종납입월도 범위 필터 (예: 202601~202604)
             // collectionStatus (수납상태) = 연체/실효 → 계산값 (DB에 저장 안됨)
 
-            // 조직 필터: 마감 스냅샷 기준 (계약년월시작/종료 사용) → 폴백
-            Set<String> orgEmployeeCodes = resolveEmployeeCodesByClosingSnapshotRange(storeCode, contractMonthFrom, contractMonthTo);
-            if (orgEmployeeCodes == null) {
-                orgEmployeeCodes = orgFilterService.resolveEmployeeCodesByStoreCode(storeCode);
+            // 조직 필터: 현재 Employee 테이블 기준 (미유지는 현재 담당자 기준)
+            // storeCode + directStore 양쪽 검색
+            Set<String> orgEmployeeCodes = null;
+            if (StringUtils.hasText(storeCode)) {
+                orgEmployeeCodes = resolveCurrentEmployeeCodesByStoreCode(storeCode);
             }
 
             // 수납상태 필터용 기준월도: 현재 월도 (MegaNet은 현시점 기준 연체/실효 판정)
@@ -1051,14 +1169,15 @@ public class ContractService {
             String referenceMonth = String.format("%d%02d", now.getYear(), now.getMonthValue());
 
             // Specification 구성
-            // lastPaymentMonthFrom/To → 계약일자 YYYYMM 범위 필터 (이름과 달리 계약일자 월 필터)
-            // contractMonthFrom/To → 스냅샷 용도이므로 contractDate 필터에 사용하지 않음
+            // contractMonthFrom/To → 계약일자 YYYYMM 범위 필터 (계약년월)
+            // lastPaymentMonthFrom/To → 최종납입월도 범위 필터
             // collectionStatus → DB Status 필드가 비어있으므로 spec에서 제외 (후처리)
             Specification<ContractMaster> baseSpec = Specification
                     .where(ContractMasterSpecification.insuranceCompanyCodeEquals(insuranceCompanyCode))
                     .and(ContractMasterSpecification.insuranceTypeCodeEquals(insuranceTypeCode))
                     .and(ContractMasterSpecification.policyNumberEquals(policyNumber))
-                    .and(ContractMasterSpecification.contractDateMonthBetween(lastPaymentMonthFrom, lastPaymentMonthTo))
+                    .and(ContractMasterSpecification.contractDateMonthBetween(contractMonthFrom, contractMonthTo))
+                    .and(ContractMasterSpecification.lastPaymentMonthBetween(lastPaymentMonthFrom, lastPaymentMonthTo))
                     .and(ContractMasterSpecification.contractorNameContains(contractorName))
                     .and(ContractMasterSpecification.insuredNameContains(insuredName))
                     .and(ContractMasterSpecification.recruitEmployeeCodeEquals(employeeCode))
@@ -1071,15 +1190,14 @@ public class ContractService {
             } else if (orgEmployeeCodes.isEmpty()) {
                 results = Collections.emptyList();
             } else {
+                // 미유지: 수금사원코드만 사용 (모집사원코드 미사용)
                 LinkedHashMap<String, ContractMaster> merged = new LinkedHashMap<>();
                 List<String> codeList = new ArrayList<>(orgEmployeeCodes);
                 int chunkSize = 2000;
                 for (int i = 0; i < codeList.size(); i += chunkSize) {
                     Set<String> chunk = new HashSet<>(codeList.subList(i, Math.min(i + chunkSize, codeList.size())));
-                    contractMasterRepository.findAll(baseSpec.and(ContractMasterSpecification.recruitEmployeeCodeIn(chunk)))
-                            .forEach(c -> merged.put(c.getInsuranceCompanyCode() + "|" + c.getPolicyNumber(), c));
                     contractMasterRepository.findAll(baseSpec.and(ContractMasterSpecification.collectionEmployeeCodeIn(chunk)))
-                            .forEach(c -> merged.putIfAbsent(c.getInsuranceCompanyCode() + "|" + c.getPolicyNumber(), c));
+                            .forEach(c -> merged.put(c.getInsuranceCompanyCode() + "|" + c.getPolicyNumber(), c));
                 }
                 results = new ArrayList<>(merged.values());
             }
@@ -1200,7 +1318,8 @@ public class ContractService {
                     .and(InsuranceProductBGSNameHOSMRSpecification.insuranceCompanyCodeEquals(insuranceCompanyCode))
                     .and(InsuranceProductBGSNameHOSMRSpecification.contractorContains(contractorName))
                     .and(InsuranceProductBGSNameHOSMRSpecification.insuranceProductContains(productName))
-                    .and(InsuranceProductBGSNameHOSMRSpecification.employeeCodeEquals(employeeCode));
+                    .and(InsuranceProductBGSNameHOSMRSpecification.employeeCodeEquals(employeeCode))
+                    .and(InsuranceProductBGSNameHOSMRSpecification.insuranceProductNotNull());
 
             // 조직 필터 (마감 스냅샷 우선 + 폴백)
             Set<String> orgEmployeeCodes = null;
@@ -1248,8 +1367,12 @@ public class ContractService {
             }
             Map<String, String> empNameMap = new HashMap<>();
             if (!empCodes.isEmpty()) {
-                employeeRepository.findByEmployeeCodeIn(empCodes).forEach(e ->
-                        empNameMap.put(e.getEmployeeCode(), e.getEmployeeName()));
+                List<String> empCodeList = new ArrayList<>(empCodes);
+                for (int i = 0; i < empCodeList.size(); i += 2000) {
+                    List<String> chunk = empCodeList.subList(i, Math.min(i + 2000, empCodeList.size()));
+                    employeeRepository.findByEmployeeCodeIn(new HashSet<>(chunk)).forEach(e ->
+                            empNameMap.put(e.getEmployeeCode(), e.getEmployeeName()));
+                }
             }
 
             // 마감 스냅샷 조직계층
@@ -1371,8 +1494,12 @@ public class ContractService {
 
             Map<String, String> empNameMap = new HashMap<>();
             if (!empCodes.isEmpty()) {
-                employeeRepository.findByEmployeeCodeIn(empCodes).forEach(e ->
-                        empNameMap.put(e.getEmployeeCode(), e.getEmployeeName()));
+                List<String> empCodeList = new ArrayList<>(empCodes);
+                for (int i = 0; i < empCodeList.size(); i += 2000) {
+                    List<String> chunk = empCodeList.subList(i, Math.min(i + 2000, empCodeList.size()));
+                    employeeRepository.findByEmployeeCodeIn(new HashSet<>(chunk)).forEach(e ->
+                            empNameMap.put(e.getEmployeeCode(), e.getEmployeeName()));
+                }
             }
 
             for (DtoCollectionTransfer dto : dtoList) {

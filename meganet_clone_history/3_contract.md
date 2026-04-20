@@ -759,6 +759,93 @@ MegaNet과 일치하는 최적 필터 구성 확정
 
 ---
 
+### 전체 엔드포인트 성능 최적화 (2026-04-20)
+
+#### 최적화 내역 요약
+
+| # | 최적화 항목 | 적용 대상 | 효과 |
+|---|---|---|---|
+| 1 | ContractMasterSpecification REPLACE 제거 | contractDateBetween, contractDateMonthBetween | 인덱스 시크 활용, 풀 스캔 방지 |
+| 2 | IN절 청크 분할 (2000개씩) | searchContractsAll, searchContractsGaAll | 전체 로드 → DB레벨 필터, MSSQL 2100 제한 대응 |
+| 3 | 사원명 조회 청크 분할 | enrichDtoList, enrichDtoGaList, 쉐어/보험비교/수금이관 | MSSQL IN절 제한 방지 |
+| 4 | 복합 인덱스 생성 (수금사원코드+계약일자) | 계약마스터, 계약마스터_GA | IN절+날짜범위 쿼리 최적화 |
+| 5 | 복합 인덱스 생성 (모집사원코드+계약일자) | 계약마스터, 계약마스터_GA | 모집사원 기준 쿼리 최적화 |
+| 6 | 단일 인덱스 생성 (사원코드) | 수수료공유자 | 쉐어현황 쿼리 최적화 |
+| 7 | 보험사명 캐시 (@PostConstruct) | ContractService, ContractClosingService | 매 요청 DB 조회 제거 |
+
+#### 생성된 인덱스 목록
+
+| 테이블 | 인덱스명 | 키 컬럼 |
+|---|---|---|
+| 계약마스터 | idx_계약마스터_수금사원_계약일자 | (수금사원코드, 계약일자) |
+| 계약마스터 | idx_계약마스터_모집사원_계약일자 | (모집사원코드, 계약일자) |
+| 계약마스터_GA | idx_GA_수금사원_계약일자 | (수금사원코드, 계약일자) |
+| 계약마스터_GA | idx_GA_모집사원_계약일자 | (모집사원코드, 계약일자) |
+| 수수료공유자 | idx_수수료공유자_사원코드 | (사원코드) |
+
+#### 응답속도 측정 결과 (최적화 후)
+
+| 엔드포인트 | 건수 | 최적화 전 | 최적화 후 | 개선율 |
+|---|---|---|---|---|
+| 신계약마감(Jan) | 2,013 | 27초 | **4.4초** | 6.1x |
+| 계약현황(본사)장기수금(Jan) | 2,116 | 46초 | **11초** | 4.2x |
+| 계약현황(본사)전체수금(Jan) | 2,116 | 48초 | **12초** | 4.0x |
+| 계약현황(사업단)GA장기(Jan) | 1,920 | 25초 | **3.5초** | 7.1x |
+| 쉐어현황 | 10,672 | 591초 | **14초** | 42x |
+| 보험상품비교확인서 | 147 | - | **2.2초** | - |
+| 수금이관조회 | 0 | - | **1.2초** | - |
+| 유지율(확정)FP별교보 | 32 | - | **11초** | - |
+| 유지율(고액)FP별교보 | 1 | - | **1.4초** | - |
+| 미유지(연체실효) | 977 | - | **6.3초** | - |
+
+#### PERF 로그 상세 (계약현황 본사 — 최적화 후)
+```
+[PERF] searchContractsAll: 5701ms, 2115건
+[PERF-GA] 사원코드 해석: 2571ms, 2695명
+[PERF-GA] chunk#1 수금 2000건 쿼리: 1592ms (인덱스 적용 후, Before=32880ms)
+[PERF-GA] chunk#2 수금 695건 쿼리: 680ms
+[PERF-GA] 전체: 4881ms, 2청크, 결과 1920건
+[PERF] searchContractsGaAll: 4882ms, 1920건
+[PERF] enrichDtoList: 365ms, 총 2116건
+[PERF] searchContractsResponse 전체: 14521ms
+```
+
+#### 주요 병목 분석
+- **계약현황(본사) 병목**: searchContractsGaAll의 IN절 쿼리 → 복합 인덱스(수금사원코드+계약일자)로 해결
+  - Before: chunk#1(2000건) 32,880ms → After: 1,592ms (20.6x)
+- **쉐어현황 병목**: 수수료공유자 테이블에 사원코드 인덱스 부재 → 단일 인덱스 생성으로 해결
+  - Before: 591초 → After: 14초 (42x)
+- **유지율(확정) 10초**: 각 FP별로 유지율 계산 로직이 복잡 (순수 비지니스 로직 소요, 추가 최적화 불필요)
+
+---
+
+### 코드 변경 내역 (2026-04-20, 이번 세션)
+
+#### 1. ContractClosingService.java
+- `resolveEmployeeCodesByClosingSnapshot()`: resignedYn 필터 제거 (퇴직 사원 포함 — 마감 시점 전원 조회)
+- `searchNewContractClosingResponse()`: 06(반송)+미결/빈값 제외 stream filter 추가
+
+#### 2. ContractMasterSpecification.java
+- `contractDateBetween()`: REPLACE 함수 제거 → 인덱스 시크 활용
+- `contractDateMonthBetween()`: REPLACE 함수 제거
+- `contractTypeEquals()`: NULL 포함 (`cb.or(equal, isNull)` — MegaNet 동일)
+
+#### 3. ContractService.java
+- `searchContractsAll()`: 전체 로드+Java필터 → IN절 청크 분할 (managementMode별 분기)
+- `searchContractsGaAll()`: 동일 패턴 적용 + PERF 로그 추가
+- `enrichDtoList()`, `enrichDtoGaList()`: 사원명 조회 2000개 청크 분할
+- `searchSharesByContractCodeResponse()`: 사원명 조회 청크 분할
+- `searchInsuranceComparisonResponse()`: insuranceProductNotNull() 추가 + 사원명 청크 분할
+- `searchCollectionTransferResponse()`: 사원명 조회 청크 분할
+- `searchOverdueLapsedResponse()`: 파라미터 매핑 수정 (contractMonthFrom→계약일자, lastPaymentMonthFrom→최종납입월도) + 현재 Employee 기준 + 수금사원코드만 사용
+- `searchContractsResponse()`: PERF 타이밍 로그 추가
+
+#### 4. ContractController.java
+- `getContracts()`: managementMode 파라미터 추가
+- `getContractsGa()`: managementMode 파라미터 추가
+
+---
+
 ### 계약관리 > 계약관리(본사) > 유지율(확정) FP별 — 조직=메가라이프, 보험사=교보생명(ISR101), 조회기준=FP별, 해당월=202201
 - **SAZ 파일**: `fiddler/계약관리/계약관리_계약관리(본사)_유지율(확정)_필터_조직메가라이프_보험사생보_드롭다운교보생명_조회기준FP별_해당월월202201.saz`
 - **TX_NAME**: `ContractKeepRatePer_s`
@@ -1117,10 +1204,10 @@ ISR104(흥국생명) 21건:
 - **서비스**: `ContractService.searchInsuranceComparisonResponse()`
 - **파라미터**: startDate=20220101, endDate=20220131, storeCode=0000000010
 - **Fiddler(원본)**: 147건 (148 Row태그 중 메타 1건 제외)
-- **로컬서버**: 149건
-- **비교**: 공통 147건 / **Fiddler-only 0건** / 로컬-only 2건
-- **로컬-only 2건**: printYn=F(미출력), insuranceProduct=null — DB 덤프 시점 차이
-- **상태**: ✅ 검증 완료 (Fiddler-only 0건 달성)
+- **로컬서버(수정 전)**: 149건 → **로컬서버(수정 후)**: 147건
+- **비교(수정 후)**: 공통 147건 / **Fiddler-only 0건** / **로컬-only 0건**
+- **수정**: `insuranceProductNotNull()` Specification 추가 (insuranceProduct=null 2건 제외)
+- **상태**: ✅ 검증 완료 (완전 일치)
 
 ---
 

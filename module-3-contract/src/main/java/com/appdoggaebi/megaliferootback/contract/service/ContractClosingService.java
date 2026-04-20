@@ -221,6 +221,14 @@ public class ContractClosingService {
 
             List<DtoContractMaster> dtoList = allResults.stream()
                     .map(DtoContractMaster::new)
+                    .filter(dto -> {
+                        String detail = dto.getContractDetailStatus() != null ? dto.getContractDetailStatus().trim() : "";
+                        String insurer = dto.getContractStatusInsurer() != null ? dto.getContractStatusInsurer().trim() : "";
+                        if ("06".equals(detail) && (insurer.isEmpty() || "미결".equals(insurer))) {
+                            return false;
+                        }
+                        return true;
+                    })
                     .collect(Collectors.toList());
 
             enrichDtoList(dtoList, contractDateFrom);
@@ -376,10 +384,9 @@ public class ContractClosingService {
         }
 
         Set<String> result = employees.stream()
-                .filter(e -> !"Y".equals(e.getResignedYn()) && !"T".equals(e.getResignedYn()))
                 .map(SyClosingEmployeeMaster::getEmployeeCode)
                 .collect(Collectors.toSet());
-        log.debug("마감 스냅샷 사원 {} 명 (월도={}, 점포수={}, 퇴직제외)", result.size(), performanceMonth, descendants.size());
+        log.debug("마감 스냅샷 사원 {} 명 (월도={}, 점포수={}, 퇴직포함)", result.size(), performanceMonth, descendants.size());
         return result;
     }
 

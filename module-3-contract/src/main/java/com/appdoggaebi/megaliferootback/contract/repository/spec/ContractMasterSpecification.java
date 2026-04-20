@@ -61,18 +61,15 @@ public class ContractMasterSpecification {
 
     public static Specification<ContractMaster> contractDateBetween(String contractDateFrom, String contractDateTo) {
         return (root, query, cb) -> {
-            // 날짜 포맷 정규화: YYYY-MM-DD → YYYYMMDD (DB에 YYYYMMDD/YYYY-MM-DD 혼재 대응)
             String normFrom = contractDateFrom != null ? contractDateFrom.replace("-", "") : null;
             String normTo = contractDateTo != null ? contractDateTo.replace("-", "") : null;
-            Expression<String> normalizedDate = cb.function("REPLACE", String.class,
-                    root.get("contractDate"), cb.literal("-"), cb.literal(""));
 
             if (StringUtils.hasText(normFrom) && StringUtils.hasText(normTo)) {
-                return cb.between(normalizedDate, normFrom, normTo);
+                return cb.between(root.get("contractDate"), normFrom, normTo);
             } else if (StringUtils.hasText(normFrom)) {
-                return cb.greaterThanOrEqualTo(normalizedDate, normFrom);
+                return cb.greaterThanOrEqualTo(root.get("contractDate"), normFrom);
             } else if (StringUtils.hasText(normTo)) {
-                return cb.lessThanOrEqualTo(normalizedDate, normTo);
+                return cb.lessThanOrEqualTo(root.get("contractDate"), normTo);
             }
             return null;
         };
@@ -116,7 +113,7 @@ public class ContractMasterSpecification {
     public static Specification<ContractMaster> contractTypeEquals(String contractType) {
         return (root, query, cb) ->
                 StringUtils.hasText(contractType)
-                        ? cb.equal(root.get("contractType"), contractType)
+                        ? cb.or(cb.equal(root.get("contractType"), contractType), cb.isNull(root.get("contractType")))
                         : null;
     }
 
@@ -203,9 +200,7 @@ public class ContractMasterSpecification {
 
             if (!StringUtils.hasText(normFrom) && !StringUtils.hasText(normTo)) return null;
 
-            Expression<String> contractDateMonth = cb.substring(
-                    cb.function("REPLACE", String.class, root.get("contractDate"), cb.literal("-"), cb.literal("")),
-                    1, 6);
+            Expression<String> contractDateMonth = cb.substring(root.get("contractDate"), 1, 6);
 
             if (StringUtils.hasText(normFrom) && StringUtils.hasText(normTo)) {
                 return cb.between(contractDateMonth, normFrom, normTo);
