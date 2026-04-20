@@ -1204,14 +1204,25 @@ public class ContractService {
         ResponseOverdueLapsedPage response = new ResponseOverdueLapsedPage();
         try {
             // ─── Fiddler 파라미터 매핑 ───
-            // contractMonthFrom/To (계약년월시작/종료) = 스냅샷 기준 월도 (예: 202601~202604)
-            // lastPaymentMonthFrom/To (최종납입월도시작/종료) = 실제로는 계약일자 YYYYMM 필터 (예: 202201~202201)
+            // contractMonthFrom/To (계약년월) = 계약일자 YYYYMM 범위
+            // lastPaymentMonthFrom/To (최종납입월도) = 최종납입월도 범위 필터
             // collectionStatus (수납상태) = 연체/실효 → 계산값 (DB에 저장 안됨)
 
-            // 조직 필터: 마감 스냅샷 기준 (계약년월시작/종료 사용) → 폴백
-            Set<String> orgEmployeeCodes = resolveEmployeeCodesByClosingSnapshotRange(storeCode, contractMonthFrom, contractMonthTo);
-            if (orgEmployeeCodes == null) {
-                orgEmployeeCodes = orgFilterService.resolveEmployeeCodesByStoreCode(storeCode);
+            // 조직 필터: 미유지는 현재 수금사원 기준 (스냅샷이 아닌 현재 Employee 테이블)
+            // MegaNet도 현재 담당 수금사원 기준으로 조직 필터 적용
+            // storeCode + directStore 양쪽으로 사원코드 해석 (storeCode 빈값+directStore만 있는 사원 포함)
+            Set<String> orgEmployeeCodes = null;
+            if (StringUtils.hasText(storeCode)) {
+                Set<String> descendantCodes = orgFilterService.findDescendantStoreCodes(storeCode);
+                Set<String> empCodes = new HashSet<>();
+                List<String> storeCodes = new ArrayList<>(descendantCodes);
+                int storeChunk = 2000;
+                for (int si = 0; si < storeCodes.size(); si += storeChunk) {
+                    Set<String> chunk = new HashSet<>(storeCodes.subList(si, Math.min(si + storeChunk, storeCodes.size())));
+                    employeeRepository.findByStoreCodeIn(chunk).forEach(e -> empCodes.add(e.getEmployeeCode()));
+                    employeeRepository.findByDirectStoreIn(chunk).forEach(e -> empCodes.add(e.getEmployeeCode()));
+                }
+                orgEmployeeCodes = empCodes;
             }
 
             // 수납상태 필터용 기준월도: 현재 월도 (MegaNet은 현시점 기준 연체/실효 판정)
@@ -1220,14 +1231,15 @@ public class ContractService {
             String referenceMonth = String.format("%d%02d", now.getYear(), now.getMonthValue());
 
             // Specification 구성
-            // lastPaymentMonthFrom/To → 계약일자 YYYYMM 범위 필터 (이름과 달리 계약일자 월 필터)
-            // contractMonthFrom/To → 스냅샷 용도이므로 contractDate 필터에 사용하지 않음
+            // contractMonthFrom/To → 계약일자 YYYYMM 범위 필터 (계약년월)
+            // lastPaymentMonthFrom/To → 최종납입월도 범위 필터
             // collectionStatus → DB Status 필드가 비어있으므로 spec에서 제외 (후처리)
             Specification<ContractMaster> baseSpec = Specification
                     .where(ContractMasterSpecification.insuranceCompanyCodeEquals(insuranceCompanyCode))
                     .and(ContractMasterSpecification.insuranceTypeCodeEquals(insuranceTypeCode))
                     .and(ContractMasterSpecification.policyNumberEquals(policyNumber))
-                    .and(ContractMasterSpecification.contractDateMonthBetween(lastPaymentMonthFrom, lastPaymentMonthTo))
+                    .and(ContractMasterSpecification.contractDateMonthBetween(contractMonthFrom, contractMonthTo))
+                    .and(ContractMasterSpecification.lastPaymentMonthBetween(lastPaymentMonthFrom, lastPaymentMonthTo))
                     .and(ContractMasterSpecification.contractorNameContains(contractorName))
                     .and(ContractMasterSpecification.insuredNameContains(insuredName))
                     .and(ContractMasterSpecification.recruitEmployeeCodeEquals(employeeCode))
@@ -1240,15 +1252,14 @@ public class ContractService {
             } else if (orgEmployeeCodes.isEmpty()) {
                 results = Collections.emptyList();
             } else {
+                // 미유지는 수금사원코드 기준만 사용 (MegaNet Fiddler 응답에 모집사원코드 컬럼 없음)
                 LinkedHashMap<String, ContractMaster> merged = new LinkedHashMap<>();
                 List<String> codeList = new ArrayList<>(orgEmployeeCodes);
                 int chunkSize = 2000;
                 for (int i = 0; i < codeList.size(); i += chunkSize) {
                     Set<String> chunk = new HashSet<>(codeList.subList(i, Math.min(i + chunkSize, codeList.size())));
-                    contractMasterRepository.findAll(baseSpec.and(ContractMasterSpecification.recruitEmployeeCodeIn(chunk)))
-                            .forEach(c -> merged.put(c.getInsuranceCompanyCode() + "|" + c.getPolicyNumber(), c));
                     contractMasterRepository.findAll(baseSpec.and(ContractMasterSpecification.collectionEmployeeCodeIn(chunk)))
-                            .forEach(c -> merged.putIfAbsent(c.getInsuranceCompanyCode() + "|" + c.getPolicyNumber(), c));
+                            .forEach(c -> merged.put(c.getInsuranceCompanyCode() + "|" + c.getPolicyNumber(), c));
                 }
                 results = new ArrayList<>(merged.values());
             }
@@ -1369,7 +1380,8 @@ public class ContractService {
                     .and(InsuranceProductBGSNameHOSMRSpecification.insuranceCompanyCodeEquals(insuranceCompanyCode))
                     .and(InsuranceProductBGSNameHOSMRSpecification.contractorContains(contractorName))
                     .and(InsuranceProductBGSNameHOSMRSpecification.insuranceProductContains(productName))
-                    .and(InsuranceProductBGSNameHOSMRSpecification.employeeCodeEquals(employeeCode));
+                    .and(InsuranceProductBGSNameHOSMRSpecification.employeeCodeEquals(employeeCode))
+                    .and(InsuranceProductBGSNameHOSMRSpecification.insuranceProductNotNull()); // MegaNet: 보험상품=NULL 제외
 
             // 조직 필터 (마감 스냅샷 우선 + 폴백)
             Set<String> orgEmployeeCodes = null;

@@ -218,6 +218,18 @@ public class ContractClosingService {
 
             List<DtoContractMaster> dtoList = allResults.stream()
                     .map(DtoContractMaster::new)
+                    // 계약상세상태=06(반송) AND 계약상태_원수사=미결 → 실질 무효 건 제외
+                    // 원수사 빈값인 경우도 동일하게 제외
+                    .filter(dto -> {
+                        String ds = dto.getContractDetailStatus();
+                        String si = dto.getContractStatusInsurer();
+                        String trimDs = ds != null ? ds.trim() : null;
+                        if ("06".equals(trimDs)) {
+                            boolean emptyOrMikyul = si == null || si.trim().isEmpty() || "미결".equals(si.trim());
+                            if (emptyOrMikyul) return false;
+                        }
+                        return true;
+                    })
                     .collect(Collectors.toList());
 
             enrichDtoList(dtoList, contractDateFrom);

@@ -4,9 +4,9 @@ Meganet을 개발한 업체로부터 덤프파일을 받아서 데이터와 테�
 fiddler를 이용해서 request, response 정보를 이용해 복구할것이다.
 아직 POST 요청은 할 단계가 아님
 
-백엔드 디렉토리 /Users/kimkinam/Desktop/spring/megalife_root_back
+백엔드 디렉토리 /Users/kimkinam/Desktop/spring/megalife-back
 프론트 디렉토리 /Users/kimkinam/Desktop/react/megalife-front
-서버 실행: `cd /Users/kimkinam/Desktop/spring/megalife_root_back && ./gradlew :app:bootRun` (포트 8080)
+서버 실행: `cd /Users/kimkinam/Desktop/spring/megalife-back && ./gradlew :app:bootRun` (포트 8080)
 
 ## Fiddler 검증 절차 (SAZ 파일 기반)
 
@@ -126,6 +126,16 @@ orgStore.ts 트리 빌드 수정
 - **계약상세상태=06(반송) + 계약상태_원수사=빈값** → 제외 (2건 감소)
 - GA 테이블에는 계약상태_원수사 컬럼 없음 → Spec 레벨 불가, DTO 레벨 필터 필수
 - 적용 위치: ContractService.searchContractsResponse() 내 merged 후 stream filter
+
+### 미유지(연체,실효) 조직필터 패턴
+- **현재 Employee 테이블 기준** (마감 스냅샷 아님) — 미유지는 현재 수금 담당자 기준 조회
+- **수금사원코드만 사용** (모집사원코드 미사용) — Fiddler 응답에 모집사원코드 컬럼 없음
+- Employee.storeCode + Employee.directStore 양쪽 검색 필수
+- 적용 파일: `ContractService.searchOverdueLapsedResponse()`
+
+### 신계약 마감조회 반송+미결 건 제외
+- `contractDetailStatus='06'(반송)` AND (`contractStatusInsurer`='' 또는 '미결') → 제외
+- 적용 파일: `ContractClosingService.searchNewContractClosingResponse()` — stream filter 추가
 
 ### XPLATFORM SSV 바이너리 파싱 규칙
 - 요청 바디는 `application/octet-stream` (XPLATFORM SSV 포맷)
