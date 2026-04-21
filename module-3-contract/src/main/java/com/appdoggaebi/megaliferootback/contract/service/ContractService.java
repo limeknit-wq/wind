@@ -638,7 +638,7 @@ public class ContractService {
      */
     /**
      * 현재 Employee 테이블에서 storeCode + directStore 양쪽으로 사원코드 해석
-     * 수금이관 대응: 마감 스냅샷에 없는 현재 담당 사원도 포함
+     * 수금이관 대응: 마감 스냅샷에 없는 현재 담당 사원도 포함 //
      */
     private Set<String> getCurrentEmpCodes(String storeCode) {
         if (!StringUtils.hasText(storeCode)) return Collections.emptySet();

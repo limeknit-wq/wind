@@ -188,8 +188,9 @@ public class ContractMasterSpecification {
     }
 
     /**
-     * 계약일자의 YYYYMM 부분으로 범위 필터 (미유지 화면용)
-     * 예: monthFrom=202201, monthTo=202201 → 계약일자가 2022년 1월인 계약만 조회
+     * 계약일자의 YYYYMM 범위 필터 (미유지 화면용)
+     * 예: monthFrom=202201, monthTo=202201 → 계약일자 BETWEEN '20220101' AND '20220131'
+     * SUBSTRING 함수 대신 날짜 범위로 변환하여 계약일자 인덱스 활용 가능
      */
     public static Specification<ContractMaster> contractDateMonthBetween(String monthFrom, String monthTo) {
         return (root, query, cb) -> {
@@ -200,14 +201,16 @@ public class ContractMasterSpecification {
 
             if (!StringUtils.hasText(normFrom) && !StringUtils.hasText(normTo)) return null;
 
-            Expression<String> contractDateMonth = cb.substring(root.get("contractDate"), 1, 6);
+            // YYYYMM → YYYYMM01 (월 시작일), YYYYMM31 (월 말일 이상 — 31로 고정해도 BETWEEN에서 안전)
+            String dateFrom = StringUtils.hasText(normFrom) ? normFrom + "01" : null;
+            String dateTo = StringUtils.hasText(normTo) ? normTo + "31" : null;
 
-            if (StringUtils.hasText(normFrom) && StringUtils.hasText(normTo)) {
-                return cb.between(contractDateMonth, normFrom, normTo);
-            } else if (StringUtils.hasText(normFrom)) {
-                return cb.greaterThanOrEqualTo(contractDateMonth, normFrom);
+            if (dateFrom != null && dateTo != null) {
+                return cb.between(root.get("contractDate"), dateFrom, dateTo);
+            } else if (dateFrom != null) {
+                return cb.greaterThanOrEqualTo(root.get("contractDate"), dateFrom);
             } else {
-                return cb.lessThanOrEqualTo(contractDateMonth, normTo);
+                return cb.lessThanOrEqualTo(root.get("contractDate"), dateTo);
             }
         };
     }

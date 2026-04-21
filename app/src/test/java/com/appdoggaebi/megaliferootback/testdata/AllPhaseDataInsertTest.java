@@ -292,7 +292,6 @@ class AllPhaseDataInsertTest {
         // === 계약마스터 ===
         // 한화생명 종신보험 (정상)
         em.persist(ContractMaster.builder()
-                .contractCode(90001)
                 .insuranceCompanyCode("01").policyNumber("HW-2024-00001")
                 .contractDate("20240115").insuranceStartDate("20240201")
                 .contractType("신규").insuranceTypeCode("LI").productCode("L001")
@@ -311,7 +310,6 @@ class AllPhaseDataInsertTest {
 
         // 한화생명 연금보험 (정상)
         em.persist(ContractMaster.builder()
-                .contractCode(90002)
                 .insuranceCompanyCode("01").policyNumber("HW-2024-00002")
                 .contractDate("20240220").insuranceStartDate("20240301").insuranceEndDate("20540301")
                 .contractType("신규").insuranceTypeCode("LI").productCode("L002")
@@ -331,7 +329,6 @@ class AllPhaseDataInsertTest {
 
         // DB손해보험 자동차보험 (정상)
         em.persist(ContractMaster.builder()
-                .contractCode(90003)
                 .insuranceCompanyCode("05").policyNumber("DB-2024-00001")
                 .contractDate("20240301").insuranceStartDate("20240310").insuranceEndDate("20250310")
                 .contractType("신규").insuranceTypeCode("NL").productCode("N001")
@@ -350,7 +347,6 @@ class AllPhaseDataInsertTest {
 
         // 현대해상 실손보험 (해지)
         em.persist(ContractMaster.builder()
-                .contractCode(90004)
                 .insuranceCompanyCode("07").policyNumber("HD-2023-00001")
                 .contractDate("20230601").insuranceStartDate("20230701").insuranceEndDate("20530701")
                 .contractType("신규").insuranceTypeCode("NL").productCode("N002")
