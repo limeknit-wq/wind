@@ -16,9 +16,9 @@ interface MenuItem {
 }
 
 const menuItems: MenuItem[] = [
-  { icon: 'dashboard', label: '대시보드', path: '/planner/dashboard' },
-  { icon: 'campaign', label: '공지사항', path: '/planner/notice' },
-  { icon: 'people', label: '고객관리', path: '/planner/customers' },
+  { icon: 'dashboard', label: 'HOME', path: '/planner/dashboard' },
+  { icon: 'campaign', label: 'AI공지사항', path: '/planner/notice' },
+  { icon: 'people', label: 'AI영업지원', path: '/planner/customers' },
   {
     icon: 'store',
     label: 'DB 스토어',
@@ -32,10 +32,10 @@ const menuItems: MenuItem[] = [
       { label: '지문적성 DB', key: 'fingerprint' },
     ],
   },
-  { icon: 'calendar_month', label: '일정관리', path: '/planner/schedule', badge: 3 },
-  { icon: 'school', label: '교육/특강', path: '/planner/education' },
+  { icon: 'calendar_month', label: 'AI일정관리', path: '/planner/schedule', badge: 3 },
+  { icon: 'school', label: 'AI추천 교육특강', path: '/planner/education' },
   { icon: 'analytics', label: 'AI설계요청', path: '/planner/design-request' },
-  { icon: 'receipt_long', label: '보험청구', path: '/planner/claim' },
+  { icon: 'receipt_long', label: 'AI보험청구', path: '/planner/claim' },
   { icon: 'bar_chart', label: '실적리포트', path: '/planner/report' },
   { icon: 'settings', label: '설정', path: '/planner/settings' },
 ];
