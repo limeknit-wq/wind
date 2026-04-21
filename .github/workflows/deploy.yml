@@ -1,8 +1,7 @@
 name: Deploy to Beta
 
 on:
-  push:
-    branches: [ main ]
+  workflow_dispatch:  # 수동 실행만 허용 (자동 배포 일시 중지)
 
 jobs:
   deploy:
