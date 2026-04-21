@@ -155,11 +155,11 @@ export default function PlannerDashboard() {
 
       {/* ── 3. Mid 2-column ── */}
       <div className="pd-g2">
-        {/* 주요 소식 & 공지 */}
+        {/* AI공지사항 */}
         <div className="pd-sec">
           <div className="pd-sec-h">
             <span className="material-symbols-rounded">local_fire_department</span>
-            <h2>주요 소식 &amp; 공지</h2>
+            <h2>AI공지사항</h2>
             <button className="pd-sec-link">전체보기</button>
           </div>
           <div className="pd-card pd-news-wrap">

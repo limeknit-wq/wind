@@ -129,7 +129,7 @@ export default function PlannerNotice() {
         <div className="fcn-breadcrumb">
           <span className="fcn-breadcrumb-home">홈</span>
           <span className="fcn-breadcrumb-sep">/</span>
-          <span className="fcn-breadcrumb-current">주요 소식 &amp; 공지</span>
+          <span className="fcn-breadcrumb-current">AI공지사항</span>
         </div>
         <div className="fcn-topheader-right">
           <div className="fcn-search-wrap">
@@ -154,7 +154,7 @@ export default function PlannerNotice() {
         {/* Header section */}
         <div className="fcn-page-header">
           <div className="fcn-page-header-left">
-            <h1 className="fcn-title">주요 소식 &amp; 공지</h1>
+            <h1 className="fcn-title">AI공지사항</h1>
             <p className="fcn-subtitle">
               회사의 주요 정책 변경사항과 업계 뉴스를 실시간으로 확인하세요.
             </p>

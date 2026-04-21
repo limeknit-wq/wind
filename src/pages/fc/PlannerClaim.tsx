@@ -85,9 +85,7 @@ export default function PlannerClaim() {
         <div className="fcclm-breadcrumb">
           <span className="fcclm-breadcrumb-item">홈</span>
           <span className="fcclm-breadcrumb-sep">/</span>
-          <span className="fcclm-breadcrumb-item">보험 청구</span>
-          <span className="fcclm-breadcrumb-sep">/</span>
-          <span className="fcclm-breadcrumb-item active">전체 청구 내역</span>
+          <span className="fcclm-breadcrumb-item active">AI보험청구</span>
         </div>
         <div className="fcclm-topheader-right">
           <div className="fcclm-search-wrap">
@@ -112,7 +110,7 @@ export default function PlannerClaim() {
         {/* Page header */}
         <div className="fcclm-page-header">
           <div>
-            <h1 className="fcclm-title">전체 청구 내역</h1>
+            <h1 className="fcclm-title">AI보험청구</h1>
             <p className="fcclm-subtitle">정확한 서류를 첨부하시면 심사가 빠르게 진행됩니다.</p>
           </div>
           <button className="fcclm-cta" onClick={() => goRequest()}>

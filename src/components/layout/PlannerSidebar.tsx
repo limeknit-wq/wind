@@ -37,6 +37,7 @@ const menuItems: MenuItem[] = [
   { icon: 'analytics', label: 'AI설계요청', path: '/planner/design-request' },
   { icon: 'receipt_long', label: 'AI보험청구', path: '/planner/claim' },
   { icon: 'bar_chart', label: '실적리포트', path: '/planner/report' },
+  { icon: 'shield', label: '보험히어로', path: '/planner/hero' },
   { icon: 'settings', label: '설정', path: '/planner/settings' },
 ];
 

@@ -474,7 +474,7 @@ export default function PlannerCustomers() {
         <div className="fcc-breadcrumb">
           <span className="fcc-breadcrumb-home">홈</span>
           <span className="fcc-breadcrumb-sep">/</span>
-          <span className="fcc-breadcrumb-current">고객 관리</span>
+          <span className="fcc-breadcrumb-current">AI영업지원</span>
         </div>
         <div className="fcc-topheader-right">
           <div className="fcc-search-wrap">
@@ -499,9 +499,9 @@ export default function PlannerCustomers() {
         {/* Page header */}
         <div className="fcc-page-header">
           <div className="fcc-page-header-left">
-            <h1 className="fcc-title">고객 관리</h1>
+            <h1 className="fcc-title">AI영업지원</h1>
             <p className="fcc-subtitle">
-              모든 고객의 계약 현황과 생애주기 이벤트를 한 곳에서 조회하고 관리하세요.
+              고객별 계약 현황과 생애주기 이벤트를 AI 기반으로 한 곳에서 파악하고, 다음 액션을 추천받으세요.
             </p>
           </div>
           <button className="fcc-register-btn">

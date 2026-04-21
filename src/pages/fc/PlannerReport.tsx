@@ -110,7 +110,7 @@ export default function PlannerReport() {
       {/* ── Page header ───────────────────────────────────── */}
       <div className="fc-page-header">
         <div className="fc-page-header__left">
-          <h1 className="fcr-page-title">실적 리포트</h1>
+          <h1 className="fcr-page-title">실적리포트</h1>
           <p className="fcr-page-desc">이번 달 나의 영업 패턴을 분석하고, 더 높은 목표를 향한 전략을 세워보세요.</p>
         </div>
         <div className="fc-page-header__right">

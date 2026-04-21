@@ -276,7 +276,7 @@ export default function PlannerEducation() {
         <div className="fce-page-header">
           <div className="fce-page-header-left">
             <h1 className="fce-title">
-              교육 / 특강 <span className="fce-beta">BETA</span>
+              AI추천 교육특강 <span className="fce-beta">BETA</span>
             </h1>
             <p className="fce-subtitle">보험 전문가를 위한 초격차 프리미엄 강의 콘텐츠</p>
           </div>

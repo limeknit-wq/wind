@@ -160,7 +160,7 @@ export default function PlannerSchedule() {
         <div className="fcs-breadcrumb">
           <span className="fcs-breadcrumb-home">홈</span>
           <span className="fcs-breadcrumb-sep">/</span>
-          <span className="fcs-breadcrumb-current">일정 관리</span>
+          <span className="fcs-breadcrumb-current">AI일정관리</span>
         </div>
         <div className="fcs-topheader-right">
           <div className="fcs-search-wrap">
@@ -185,7 +185,7 @@ export default function PlannerSchedule() {
       {/* ── Page header ── */}
       <div className="fcs-page-header">
         <div className="fcs-page-header-left">
-          <h1 className="fcs-page-title">일정 관리</h1>
+          <h1 className="fcs-page-title">AI일정관리</h1>
           <p className="fcs-page-sub">
             오늘의 주요 일정부터 주간 미팅 스케줄까지 한눈에 파악합니다.
           </p>
