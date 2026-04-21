@@ -65,7 +65,9 @@ export default function PlannerSidebar() {
         </button>
 
         <div className="ps-user">
-          <div className="ps-avatar">{user?.name?.charAt(0) || 'U'}</div>
+          <div className="ps-avatar">
+            <img src="/claim/fccl-user-avatar.png" alt="사용자 프로필" width={40} height={40} style={{ borderRadius: '50%', objectFit: 'cover', display: 'block' }} />
+          </div>
           <div className="ps-user-info">
             <span className="ps-user-name">{user?.name || '김사라'} 팀장</span>
             <span className="ps-user-role">우수 설계사</span>
