@@ -20,3 +20,6 @@ terraform/.terraform/
 terraform/*.tfstate
 terraform/*.tfstate.backup
 terraform/.terraform.lock.hcl
+
+# Fiddler SAZ files (long Korean filenames cause CI/CD Linux checkout failure)
+fiddler/
