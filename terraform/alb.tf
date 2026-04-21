@@ -37,17 +37,10 @@ resource "aws_lb_target_group" "app" {
   }
 }
 
-# EC2 On-Demand (2a)를 타겟그룹에 등록
-resource "aws_lb_target_group_attachment" "app" {
+# EC2 v2 (t3.medium)를 타겟그룹에 등록
+resource "aws_lb_target_group_attachment" "app_v2" {
   target_group_arn = aws_lb_target_group.app.arn
-  target_id        = aws_instance.app.id
-  port             = 8080
-}
-
-# EC2 Spot (2c)를 타겟그룹에 등록
-resource "aws_lb_target_group_attachment" "app_spot" {
-  target_group_arn = aws_lb_target_group.app.arn
-  target_id        = aws_spot_instance_request.app_spot.spot_instance_id
+  target_id        = aws_instance.app_v2.id
   port             = 8080
 }
 

@@ -4,15 +4,26 @@ output "alb_dns_name" {
   value       = aws_lb.app.dns_name
 }
 
-# EC2
+# EC2 (기존 - 타겟그룹 미사용)
 output "ec2_instance_id" {
-  description = "EC2 인스턴스 ID"
+  description = "EC2 인스턴스 ID (기존)"
   value       = aws_instance.app.id
 }
 
 output "ec2_public_ip" {
-  description = "EC2 퍼블릭 IP"
+  description = "EC2 퍼블릭 IP (기존)"
   value       = aws_instance.app.public_ip
+}
+
+# EC2 v2 (t3.medium - 신규, 직접 배포용)
+output "ec2_v2_instance_id" {
+  description = "EC2 v2 인스턴스 ID"
+  value       = aws_instance.app_v2.id
+}
+
+output "ec2_v2_public_ip" {
+  description = "EC2 v2 퍼블릭 IP (SSH 접속 및 직접 배포용)"
+  value       = aws_instance.app_v2.public_ip
 }
 
 # Vector DB
