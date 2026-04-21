@@ -54,3 +54,14 @@ output "cloudfront_domain_name" {
   description = "CloudFront 도메인"
   value       = aws_cloudfront_distribution.front.domain_name
 }
+
+# OpenSearch
+output "opensearch_endpoint" {
+  description = "OpenSearch 엔드포인트 (https://)"
+  value       = "https://${aws_opensearch_domain.main.endpoint}"
+}
+
+output "opensearch_dashboard_url" {
+  description = "OpenSearch Dashboard URL"
+  value       = "https://${aws_opensearch_domain.main.dashboard_endpoint}"
+}
