@@ -51,7 +51,7 @@ const NOTICE_ROWS: NoticeItem[] = [
   { id: 5, category: '일반공지', categoryColor: 'green', title: '고객 감사 이벤트 당첨자 발표 및 경품 발송 일정 공지',         author: '마케팅팀',   date: '2024.05.12', views: 2108 },
 ];
 
-const TABS = ['전체', '긴급공지', '시스템', '일반공지'] as const;
+const TABS = ['전체', '긴급공지', '시스템', '일반공지', '이벤트'] as const;
 type Tab = (typeof TABS)[number];
 
 /* ── Sub-components ── */
@@ -233,7 +233,6 @@ export default function PlannerNotice() {
                   <th className="fcn-th fcn-th--no">NO.</th>
                   <th className="fcn-th fcn-th--cat">카테고리</th>
                   <th className="fcn-th fcn-th--title">제목</th>
-                  <th className="fcn-th fcn-th--author">작성자</th>
                   <th className="fcn-th fcn-th--date">등록일</th>
                   <th className="fcn-th fcn-th--views">조회수</th>
                 </tr>
@@ -248,7 +247,6 @@ export default function PlannerNotice() {
                       </span>
                     </td>
                     <td className="fcn-td fcn-td--title">{row.title}</td>
-                    <td className="fcn-td fcn-td--author">{row.author}</td>
                     <td className="fcn-td fcn-td--date">{row.date}</td>
                     <td className="fcn-td fcn-td--views">
                       <span className="fcn-views-cell">

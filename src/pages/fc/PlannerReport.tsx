@@ -91,7 +91,7 @@ export default function PlannerReport() {
         <div className="fc-page-header__left">
           <h1>실적 리포트</h1>
           <p style={{ color: 'var(--fc-text-muted)', fontSize: 14, marginTop: 6 }}>
-            Financial Overview
+            이번 달 나의 영업 패턴을 분석하고, 더 높은 목표를 향한 전략을 세워보세요.
           </p>
         </div>
         <div className="fc-page-header__right">
@@ -99,7 +99,7 @@ export default function PlannerReport() {
             <SearchIcon />
             <input
               type="text"
-              placeholder="Search..."
+              placeholder="통합 검색 (공지, 상품, 고객)..."
               value={headerSearch}
               onChange={(e) => setHeaderSearch(e.target.value)}
             />
@@ -118,7 +118,7 @@ export default function PlannerReport() {
           <div className="fcr-metric-card__glow" aria-hidden="true" />
           <div className="fcr-metric-card__label">이번 달 예상 수수료</div>
           <div className="fcr-metric-card__value">6,500,000 원</div>
-          <div className="fcr-metric-card__trend">↑ 12.5% vs last month</div>
+          <div className="fcr-metric-card__trend">↑ 12.5% 지난달 대비</div>
         </div>
 
         {/* Card 2 — 이번달 목표 수수료 */}
@@ -145,7 +145,7 @@ export default function PlannerReport() {
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
               <polyline points="20 6 9 17 4 12" />
             </svg>
-            Achievement Rate 68%
+            달성률 68%
           </div>
         </div>
       </div>
@@ -257,7 +257,7 @@ export default function PlannerReport() {
         {/* Pagination */}
         <div className="fc-pagination">
           <span className="fc-pagination__info">
-            Showing 1 to {Math.min(3, filteredRows.length)} of 12 entries
+            전체 12건 중 1 - {Math.min(3, filteredRows.length)}건 표시
           </span>
           <div className="fc-pagination__pages">
             {[1, 2, 3].map((n) => (
@@ -270,6 +270,10 @@ export default function PlannerReport() {
             ))}
           </div>
         </div>
+      </div>
+      {/* ── Chatbot widget ── */}
+      <div className="fcr-chatbot">
+        <img src="/dbstore/robot_1_96_1733.png" alt="chatbot" className="fcr-chatbot-img" />
       </div>
     </div>
   );

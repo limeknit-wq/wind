@@ -15,11 +15,11 @@ interface Customer {
 
 /* ── Static Data ── */
 const CUSTOMERS: Customer[] = [
-  { id: 1, status: 'active', name: '윤지혜', registeredAt: '2025-12-01', phone: '010-6678-2608', address: '경기 의정부시 호암로 256 (호암동, 신도브래뉴 아파트)', dbType: '지문적성', manager: '양예지', consultDate: '2025-12-01' },
-  { id: 2, status: 'active', name: '박준서', registeredAt: '2025-11-28', phone: '010-3421-8897', address: '서울 강남구 테헤란로 152 (역삼동)', dbType: '암보험', manager: '김민재', consultDate: '2025-11-30' },
-  { id: 3, status: 'active', name: '이소연', registeredAt: '2025-11-25', phone: '010-9812-3305', address: '인천 남동구 구월동 1234 (구월아이파크)', dbType: '운전자보험', manager: '양예지', consultDate: '2025-11-27' },
-  { id: 4, status: 'active', name: '최도현', registeredAt: '2025-11-20', phone: '010-5523-7741', address: '부산 해운대구 센텀중앙로 55 (우동)', dbType: '종신보험', manager: '이지훈', consultDate: '2025-11-22' },
-  { id: 5, status: 'active', name: '한수진', registeredAt: '2025-11-18', phone: '010-2234-6690', address: '대전 유성구 대학로 99 (궁동)', dbType: '지문적성', manager: '김민재', consultDate: '2025-11-20' },
+  { id: 1, status: 'active', name: '윤지혜', registeredAt: '2025-12-01 11:43', phone: '010-6678-2608', address: '경기 의정부시 호암로 256 신일유토빌 113동 102호', dbType: '지문적성', manager: '양예지', consultDate: '2025-12-01 11:43' },
+  { id: 2, status: 'active', name: '박준서', registeredAt: '2025-11-28 09:15', phone: '010-3421-8897', address: '서울 강남구 테헤란로 152 (역삼동)', dbType: '암보험', manager: '김민재', consultDate: '2025-11-30 14:00' },
+  { id: 3, status: 'active', name: '이소연', registeredAt: '2025-11-25 16:32', phone: '010-9812-3305', address: '인천 남동구 구월동 1234 (구월아이파크)', dbType: '운전자보험', manager: '양예지', consultDate: '2025-11-27 10:30' },
+  { id: 4, status: 'active', name: '최도현', registeredAt: '2025-11-20 13:22', phone: '010-5523-7741', address: '부산 해운대구 센텀중앙로 55 (우동)', dbType: '종신보험', manager: '이지훈', consultDate: '2025-11-22 15:00' },
+  { id: 5, status: 'active', name: '한수진', registeredAt: '2025-11-18 11:05', phone: '010-2234-6690', address: '대전 유성구 대학로 99 (궁동)', dbType: '지문적성', manager: '김민재', consultDate: '2025-11-20 09:00' },
 ];
 
 const FILTER_CHIPS = ['전체 고객', '정상 계약', '보상 진행 중', '수납 대기'] as const;
@@ -226,10 +226,10 @@ export default function PlannerCustomers() {
               {CUSTOMERS.map((customer) => (
                 <tr key={customer.id} className="fcc-tr">
                   <td className="fcc-td">
-                    <span className="fcc-status-badge">
-                      <span className="fcc-status-dot" />
-                      정상
-                    </span>
+                    <div className="fcc-status-icons">
+                      <span className="material-symbols-rounded fcc-status-star">star</span>
+                      <span className="material-symbols-rounded fcc-status-check">check_circle</span>
+                    </div>
                   </td>
                   <td className="fcc-td fcc-td--name">{customer.name}</td>
                   <td className="fcc-td fcc-td--mono">{customer.registeredAt}</td>
@@ -244,11 +244,10 @@ export default function PlannerCustomers() {
                   <td className="fcc-td fcc-td--center">—</td>
                   <td className="fcc-td">{customer.manager}</td>
                   <td className="fcc-td fcc-td--mono">{customer.consultDate}</td>
-                  <td className="fcc-td">
-                    <div className="fcc-action-btns">
-                      <button className="fcc-action-btn fcc-action-btn--primary">접수</button>
-                      <button className="fcc-action-btn fcc-action-btn--gray">취소</button>
-                    </div>
+                  <td className="fcc-td fcc-td--center">
+                    <button className="fcc-delete-btn" aria-label="삭제">
+                      <span className="material-symbols-rounded">delete</span>
+                    </button>
                   </td>
                 </tr>
               ))}

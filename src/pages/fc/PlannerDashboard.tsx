@@ -58,7 +58,7 @@ export default function PlannerDashboard() {
                   <span className="pd-recent-name">이민수</span>
                   <span className="pd-recent-desc">종신 보험 · 월 150,000원</span>
                 </div>
-                <span className="pd-tag green">가입 별게</span>
+                <span className="pd-tag green">가입 설계</span>
               </div>
               <div className="pd-recent-row">
                 <img className="pd-av-img" src="/planner/av_2.png" alt="박지영" />
@@ -104,7 +104,8 @@ export default function PlannerDashboard() {
                 <div className="pd-db-leg-item"><span className="pd-dot muted" />대기/부재<strong>10</strong></div>
               </div>
             </div>
-            <button className="pd-action-btn">미처리 DB 확인</button>
+              <button className="pd-action-btn">미처리 DB 확인</button>
+              <a className="pd-report-link">전체 리포트 확인하기 →</a>
           </div>
         </div>
 
@@ -138,9 +139,10 @@ export default function PlannerDashboard() {
               <img className="pd-av-img-xs" src="/planner/av_3.png" alt="김철수" />
             </div>
             <div className="pd-sched">
-              <div className="pd-sched-time"><span className="t">14:00</span></div>
+              <div className="pd-sched-time"><span className="t">14:00</span><span className="ap">PM</span></div>
               <div className="pd-sched-cnt">
                 <div className="pd-sched-title">지점 전략 회의</div>
+                <div className="pd-sched-meta">11월 목표 달성 전략 공유</div>
               </div>
               <div className="pd-av-group">
                 <img className="pd-av-img-xs" src="/planner/av_4.png" alt="" />
@@ -209,7 +211,7 @@ export default function PlannerDashboard() {
         <div className="pd-sec">
           <div className="pd-sec-h">
             <span className="material-symbols-rounded">auto_awesome</span>
-            <h2>이달의 추천 보험 상품</h2>
+            <h2>이 달의 추천 보험 상품</h2>
           </div>
           <div className="pd-card">
             <div className="pd-card-b">
@@ -217,7 +219,7 @@ export default function PlannerDashboard() {
                 <button className="pd-ptab active">전체보기</button>
                 <button className="pd-ptab">암/건강</button>
                 <button className="pd-ptab">운전자</button>
-                <button className="pd-ptab">저축/연</button>
+                <button className="pd-ptab">저축/연금</button>
               </div>
               <div className="pd-prod-card">
                 <div className="pd-prod-top">
@@ -228,8 +230,8 @@ export default function PlannerDashboard() {
                   <span className="material-symbols-rounded">shield</span>
                 </div>
                 <h3 className="pd-prod-name">시그니처 암보험<br />(갱신형) Type A</h3>
-                <p className="pd-prod-desc">표적항암약물허가치료비 최대 1억 보장 및 진단비 즉시 지급</p>
-                <button className="pd-prod-cta">상세 별게 확인 →</button>
+                <p className="pd-prod-desc">표적항암 약물허가 치료비 최대 1억 보장 및 진단비 즉시 지급</p>
+                <button className="pd-prod-cta">상세 설계 확인</button>
               </div>
               <div className="pd-dots">
                 <span className="pd-dot-i active" />
@@ -257,7 +259,7 @@ export default function PlannerDashboard() {
             <div className="pd-vid-card">
               <div className="pd-vid-thumb" style={{ backgroundImage: 'linear-gradient(180deg, rgba(0,0,0,0.1) 0%, rgba(0,0,0,0.4) 100%), url(/planner/video_1.png)', backgroundSize: 'cover', backgroundPosition: 'center' }}>
                 <div className="pd-play"><span className="material-symbols-rounded">play_arrow</span></div>
-                <span className="pd-vid-dur">12'34</span>
+                <span className="pd-vid-dur">12:45</span>
               </div>
               <div className="pd-vid-info">
                 <div className="pd-vid-tags">
@@ -265,7 +267,7 @@ export default function PlannerDashboard() {
                   <span className="pd-vid-date">2023.10.20</span>
                 </div>
                 <h4>11월 개정 실손보험 핵심 판매 포인트 정리</h4>
-                <p>변경된 선관 상세 설명 성 고객 응대 시 코의해야 할 필수 체크리스트를 ...</p>
+                <p>변경된 약관 상세 설명 및 고객 응대 시 주의해야 할 필수 체크리스트를 ...</p>
                 <div className="pd-vid-author">
                   <img className="pd-av-img-xs" src="/planner/av_vid_1.png" alt="김태영" />
                   <span>김태영 전문강사</span>
@@ -275,7 +277,7 @@ export default function PlannerDashboard() {
             <div className="pd-vid-card">
               <div className="pd-vid-thumb" style={{ backgroundImage: 'linear-gradient(180deg, rgba(0,0,0,0.1) 0%, rgba(0,0,0,0.4) 100%), url(/planner/video_2.png)', backgroundSize: 'cover', backgroundPosition: 'center' }}>
                 <div className="pd-play"><span className="material-symbols-rounded">play_arrow</span></div>
-                <span className="pd-vid-dur">08'40</span>
+                <span className="pd-vid-dur">08:20</span>
               </div>
               <div className="pd-vid-info">
                 <div className="pd-vid-tags">

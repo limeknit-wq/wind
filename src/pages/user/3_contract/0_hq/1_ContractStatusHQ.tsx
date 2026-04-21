@@ -98,6 +98,7 @@ export default function ContractStatusHQ() {
       recruitEmployeeCode: recruitEmployee || undefined,
       collectionEmployeeCode: collectionEmployee || undefined,
       storeCode: getStoreCode(orgValues),
+      managementMode: managementType === 'recruit' ? '2' : '1',
       page,
     }).then((res) => {
       setData((res.data?.content ?? []).map((item: any, idx: number) => ({ ...item, no: idx + 1 })));

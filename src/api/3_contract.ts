@@ -29,6 +29,7 @@ export const contractApi = {
     insuranceTypeCode?: string;
     productGroup?: string;
     storeCode?: string;
+    managementMode?: string;
     page?: number;
     size?: number;
   }) => apiClient.get<PageResponse<ContractMaster>>('/v1/contract/contracts', { params }),

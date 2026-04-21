@@ -15,7 +15,7 @@ const menuItems: MenuItem[] = [
   { icon: 'store', label: 'DB스토어', path: '/planner/db-store' },
   { icon: 'calendar_month', label: '일정관리', path: '/planner/schedule', badge: 3 },
   { icon: 'school', label: '교육/특강', path: '/planner/education' },
-  { icon: 'draw', label: '설계요청', path: '/planner/design-request' },
+  { icon: 'analytics', label: '보험분석', path: '/planner/design-request' },
   { icon: 'receipt_long', label: '보험청구', path: '/planner/claim' },
   { icon: 'bar_chart', label: '실적리포트', path: '/planner/report' },
   { icon: 'shield_person', label: '보험히어로', path: '/planner/hero' },

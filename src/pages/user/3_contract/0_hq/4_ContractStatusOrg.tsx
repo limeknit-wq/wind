@@ -117,6 +117,7 @@ export default function ContractStatusOrg() {
       recruitEmployeeCode: recruitEmployee || undefined,
       collectionEmployeeCode: collectionEmployee || undefined,
       storeCode: getStoreCode(orgValues),
+      managementMode: managementType === 'recruit' ? '2' : '1',
     }).then((res) => {
       setData((res.data?.content ?? []).map((item: any, idx: number) => ({ ...item, no: idx + 1 })));
       setTotalCount(res.data?.totalElements ?? 0);
