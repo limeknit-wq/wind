@@ -11,10 +11,12 @@ import PlannerDashboard from './pages/fc/PlannerDashboard';
 import PlannerDbStore from './pages/fc/PlannerDbStore';
 import PlannerSchedule from './pages/fc/PlannerSchedule';
 import PlannerClaim from './pages/fc/PlannerClaim';
+import PlannerClaimRequest from './pages/fc/PlannerClaimRequest';
 import PlannerReport from './pages/fc/PlannerReport';
 import PlannerNotice from './pages/fc/PlannerNotice';
 import PlannerCustomers from './pages/fc/PlannerCustomers';
 import PlannerEducation from './pages/fc/PlannerEducation';
+import PlannerEducationMyClassroom from './pages/fc/PlannerEducationMyClassroom';
 import PlannerDesignRequest from './pages/fc/PlannerDesignRequest';
 import PlannerHero from './pages/fc/PlannerHero';
 import PlannerSettings from './pages/fc/PlannerSettings';
@@ -341,8 +343,10 @@ function PlannerRoutes() {
         <Route path="/planner/db-store" element={<PlannerDbStore />} />
         <Route path="/planner/schedule" element={<PlannerSchedule />} />
         <Route path="/planner/education" element={<PlannerEducation />} />
+        <Route path="/planner/education/my-classroom" element={<PlannerEducationMyClassroom />} />
         <Route path="/planner/design-request" element={<PlannerDesignRequest />} />
         <Route path="/planner/claim" element={<PlannerClaim />} />
+        <Route path="/planner/claim/request" element={<PlannerClaimRequest />} />
         <Route path="/planner/report" element={<PlannerReport />} />
         <Route path="/planner/hero" element={<PlannerHero />} />
         <Route path="/planner/settings" element={<PlannerSettings />} />

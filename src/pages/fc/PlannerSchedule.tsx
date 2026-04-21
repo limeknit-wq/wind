@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 /* ─── Types ─── */
-type EventColor = 'blue' | 'green' | 'orange' | 'gray';
+type EventColor = 'blue' | 'green' | 'purple' | 'orange' | 'gray';
 
 interface CalEvent {
   time?: string;
@@ -27,7 +27,7 @@ function getStartDow(year: number, month: number): number {
 /* ─── April 2026 event data (Figma 117:1277) ─── */
 const DAYS_DATA: DayData[] = [
   { day: 4,  events: [{ time: '13:00', title: '친구 결혼식', color: 'gray' }] },
-  { day: 5,  events: [{ title: '가족 모임', color: 'gray' }] },
+  { day: 5,  events: [{ title: '가족 모임', color: 'orange' }] },
   {
     day: 6,
     events: [
@@ -47,7 +47,7 @@ const DAYS_DATA: DayData[] = [
     day: 9,
     events: [
       { time: '11:00', title: '박철수 종신보험 계약', color: 'blue' },
-      { time: '15:00', title: '신상품 교육', color: 'orange' },
+      { time: '15:00', title: '신상품 교육', color: 'purple' },
       { time: '18:00', title: '팀 회식', color: 'gray' },
     ],
   },
@@ -63,7 +63,7 @@ const DAYS_DATA: DayData[] = [
   {
     day: 16,
     events: [
-      { time: '10:00', title: '보상 실무 교육', color: 'orange' },
+      { time: '10:00', title: '보상 실무 교육', color: 'purple' },
       { time: '15:00', title: '김영수 계약 체결', color: 'blue' },
     ],
   },
@@ -72,7 +72,7 @@ const DAYS_DATA: DayData[] = [
   {
     day: 30,
     events: [
-      { time: '10:00', title: '태아보험 세미나', color: 'orange' },
+      { time: '10:00', title: '태아보험 세미나', color: 'purple' },
       { time: '14:00', title: '유진호 고객 미팅', color: 'blue' },
     ],
   },
@@ -82,11 +82,11 @@ const dayMap = new Map<number, DayData>(DAYS_DATA.map((d) => [d.day, d]));
 
 const DOW_LABELS = ['일', '월', '화', '수', '목', '금', '토'];
 
-const FILTER_TABS: { label: string; color: EventColor | 'all'; dot: string }[] = [
-  { label: '전체', color: 'all', dot: 'var(--accent)' },
-  { label: '고객 미팅', color: 'blue', dot: 'var(--color-info)' },
-  { label: '내부 일정', color: 'green', dot: 'var(--color-success)' },
-  { label: '교육', color: 'orange', dot: 'var(--color-warning)' },
+const FILTER_TABS: { label: string; color: EventColor | 'all'; dot?: string }[] = [
+  { label: '전체', color: 'all' },
+  { label: '고객 미팅', color: 'blue', dot: '#3B82F6' },
+  { label: '내부 일정', color: 'green', dot: '#10B981' },
+  { label: '교육', color: 'purple', dot: '#A855F7' },
 ];
 
 /* ─── Build grid cells ─── */
@@ -196,35 +196,37 @@ export default function PlannerSchedule() {
         </button>
       </div>
 
-      {/* ── Toolbar row: month nav + 오늘 + filter tabs ── */}
-      <div className="fcs-toolbar">
-        <div className="fcs-month-nav">
-          <button className="fcs-month-nav-btn" onClick={prevMonth}>&lt;</button>
-          <span className="fcs-month-label">
-            {currentMonth.year}년 {currentMonth.month}월
-          </span>
-          <button className="fcs-month-nav-btn" onClick={nextMonth}>&gt;</button>
-        </div>
-        <button className="fcs-today-btn" onClick={goToday}>오늘</button>
-        <div className="fcs-filter-tabs">
-          {FILTER_TABS.map((tab) => (
-            <button
-              key={tab.label}
-              className={`fcs-filter-tab${activeFilter === tab.color ? ' active' : ''}`}
-              onClick={() => setActiveFilter(tab.color)}
-            >
-              <span
-                className="fcs-filter-tab-dot"
-                style={{ background: tab.dot }}
-              />
-              {tab.label}
-            </button>
-          ))}
-        </div>
-      </div>
-
       {/* ── Calendar panel ── */}
       <div className="fcs-cal-panel">
+        {/* Panel header bar: month nav + 오늘 + filter tabs */}
+        <div className="fcs-cal-toolbar">
+          <div className="fcs-month-nav">
+            <button className="fcs-month-nav-btn" onClick={prevMonth} aria-label="이전 달">&lt;</button>
+            <span className="fcs-month-label">
+              {currentMonth.year}년 {currentMonth.month}월
+            </span>
+            <button className="fcs-month-nav-btn" onClick={nextMonth} aria-label="다음 달">&gt;</button>
+          </div>
+          <button className="fcs-today-btn" onClick={goToday}>오늘</button>
+          <div className="fcs-filter-tabs">
+            {FILTER_TABS.map((tab) => (
+              <button
+                key={tab.label}
+                className={`fcs-filter-tab${activeFilter === tab.color ? ' active' : ''}`}
+                onClick={() => setActiveFilter(tab.color)}
+              >
+                {tab.dot && (
+                  <span
+                    className="fcs-filter-tab-dot"
+                    style={{ background: tab.dot }}
+                  />
+                )}
+                {tab.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
         {/* DOW header */}
         <div className="fcs-cal-dow-header">
           {DOW_LABELS.map((d, i) => (
@@ -271,8 +273,9 @@ export default function PlannerSchedule() {
                       <span className="fcs-event-title">{ev.title}</span>
                     </div>
                   ) : (
-                    <div key={ei} className={`fcs-event-allday fcs-ev-${ev.color}`}>
-                      {ev.title}
+                    <div key={ei} className={`${evClass(ev.color)} fcs-event--allday`}>
+                      <span className="fcs-event-time">종일</span>
+                      <span className="fcs-event-title">{ev.title}</span>
                     </div>
                   )
                 ))}

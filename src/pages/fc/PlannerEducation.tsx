@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 /* ── Types ── */
 type Category = '전체' | '상품 교육' | '세무/법인' | '영업 스킬' | 'DB 활용법';
@@ -150,19 +151,19 @@ function SearchIcon() {
   );
 }
 
-function BellIcon() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
-      <path d="M13.73 21a2 2 0 0 1-3.46 0" />
-    </svg>
-  );
-}
-
 function PlayIcon() {
   return (
     <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
       <polygon points="5 3 19 12 5 21 5 3" />
+    </svg>
+  );
+}
+
+function ShieldCheckIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+      <path d="m9 12 2 2 4-4" />
     </svg>
   );
 }
@@ -253,6 +254,7 @@ function MyLectureCard({ course }: { course: MyLectureCourse }) {
 
 /* ── Main Component ── */
 export default function PlannerEducation() {
+  const navigate = useNavigate();
   const [activeCategory, setActiveCategory] = useState<Category>('전체');
   const [activeMyLevel, setActiveMyLevel] = useState<typeof MY_LEVEL_CHIPS[number]>(MY_LEVEL_CHIPS[0]);
   const [searchQuery, setSearchQuery] = useState('');
@@ -267,34 +269,26 @@ export default function PlannerEducation() {
 
   return (
     <div className="fce-page">
-      {/* ── Top Header ── */}
-      <div className="fce-topheader">
-        <div className="fce-breadcrumb">
-          <span className="fce-breadcrumb-home">홈</span>
-          <span className="fce-breadcrumb-sep">/</span>
-          <span className="fce-breadcrumb-current">교육 / 특강</span>
-        </div>
-        <div className="fce-topheader-right">
-          <div className="fce-search-wrap">
-            <span className="fce-search-icon"><SearchIcon /></span>
-            <input type="text" className="fce-search-input" placeholder="통합 검색 (공지, 상품, 고객)..." />
-          </div>
-          <button className="fce-icon-btn" aria-label="알림"><BellIcon /></button>
-        </div>
-      </div>
-
       {/* ── Content ── */}
       <div className="fce-content">
 
         {/* Page header */}
         <div className="fce-page-header">
           <div className="fce-page-header-left">
-            <h1 className="fce-title">교육 / 특강</h1>
+            <h1 className="fce-title">
+              교육 / 특강 <span className="fce-beta">BETA</span>
+            </h1>
             <p className="fce-subtitle">보험 전문가를 위한 초격차 프리미엄 강의 콘텐츠</p>
           </div>
           <div className="fce-header-btns">
-            <button className="fce-header-btn fce-header-btn--primary">나의 강의실</button>
-            <button className="fce-header-btn">과정 신청</button>
+            <button className="fce-header-btn fce-header-btn--ghost" onClick={() => navigate('/planner/education/my-classroom')}>
+              <span className="material-symbols-rounded fce-header-btn-icon">edit</span>
+              나의 강의실
+            </button>
+            <button className="fce-header-btn fce-header-btn--primary">
+              <span className="material-symbols-rounded fce-header-btn-icon">confirmation_number</span>
+              수강권 등록
+            </button>
           </div>
         </div>
 
@@ -302,32 +296,43 @@ export default function PlannerEducation() {
         <div className="fce-hero">
           <div className="fce-hero-text">
             <span className="fce-hero-badge">HOT TREND</span>
-            <h2 className="fce-hero-title">2024년 하반기 보험 세법<br />완전 정복 마스터 클래스</h2>
+            <h2 className="fce-hero-title">
+              2024년 하반기<br />
+              <span className="fce-hero-title-accent">보험 세법 완전</span> 정복 마스터 클래스
+            </h2>
             <p className="fce-hero-desc">
               복잡한 세법 개정안을 고객에게 쉽게 설명하는 화법부터,<br />
               법인 컨설팅 실전 사례까지 한 번에 정리해드립니다.
             </p>
-            <div className="fce-hero-meta">
-              <span className="fce-hero-meta-item">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                김세무사 직강
-              </span>
-              <span className="fce-hero-meta-item">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                총 12강 (5시간)
-              </span>
+            <div className="fce-hero-bottom">
+              <div className="fce-hero-meta">
+                <div className="fce-hero-meta-item">
+                  <span className="fce-hero-meta-icon">
+                    <ShieldCheckIcon />
+                  </span>
+                  김세무사 직강
+                </div>
+                <div className="fce-hero-meta-item">
+                  <span className="fce-hero-meta-icon">
+                    <ClockIcon />
+                  </span>
+                  총 12강 (5시간)
+                </div>
+              </div>
+              <button className="fce-hero-btn">
+                강의 바로가기
+                <span className="fce-hero-btn-arrow">→</span>
+              </button>
             </div>
-            <button className="fce-hero-btn">
-              <PlayIcon />
-              강의 바로가기
-            </button>
           </div>
           <div className="fce-hero-img-wrap">
-            <img src="/education/edu_hero.png" alt="추천 강의 썸네일" className="fce-hero-img" />
-            <div className="fce-hero-img-overlay" />
-            <div className="fce-hero-play-badge">
-              <PlayIcon />
-              <span>미리보기 재생</span>
+            <div className="fce-hero-media">
+              <img src="/education/edu_hero.png" alt="추천 강의 썸네일" className="fce-hero-img" />
+              <div className="fce-hero-img-overlay" />
+              <div className="fce-hero-play-badge">
+                <PlayIcon />
+                <span>미리보기 재생</span>
+              </div>
             </div>
           </div>
         </div>

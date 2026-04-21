@@ -1,24 +1,43 @@
+import { useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
+
+interface SubItem {
+  label: string;
+  key: string;
+}
 
 interface MenuItem {
   icon: string;
   label: string;
   path: string;
   badge?: number;
+  subItems?: SubItem[];
 }
 
 const menuItems: MenuItem[] = [
   { icon: 'dashboard', label: '대시보드', path: '/planner/dashboard' },
   { icon: 'campaign', label: '공지사항', path: '/planner/notice' },
   { icon: 'people', label: '고객관리', path: '/planner/customers' },
-  { icon: 'store', label: 'DB스토어', path: '/planner/db-store' },
+  {
+    icon: 'store',
+    label: 'DB 스토어',
+    path: '/planner/db-store',
+    subItems: [
+      { label: '프리미엄 마켓 플레이스', key: 'market' },
+      { label: '메가케어', key: 'megacare' },
+      { label: '차금차금', key: 'charge' },
+      { label: '다큐상조', key: 'daiku' },
+      { label: '환급금 DB', key: 'refund' },
+      { label: '지문적성 DB', key: 'fingerprint' },
+    ],
+  },
   { icon: 'calendar_month', label: '일정관리', path: '/planner/schedule', badge: 3 },
   { icon: 'school', label: '교육/특강', path: '/planner/education' },
-  { icon: 'analytics', label: '보험분석', path: '/planner/design-request' },
+  { icon: 'analytics', label: 'AI설계요청', path: '/planner/design-request' },
   { icon: 'receipt_long', label: '보험청구', path: '/planner/claim' },
   { icon: 'bar_chart', label: '실적리포트', path: '/planner/report' },
-  { icon: 'shield_person', label: '보험히어로', path: '/planner/hero' },
+  { icon: 'settings', label: '설정', path: '/planner/settings' },
 ];
 
 export default function PlannerSidebar() {
@@ -26,44 +45,94 @@ export default function PlannerSidebar() {
   const location = useLocation();
   const { user, logout } = useAuth();
 
+  const [openMenus, setOpenMenus] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    const next: Record<string, boolean> = {};
+    for (const m of menuItems) {
+      if (m.subItems && location.pathname.startsWith(m.path)) {
+        next[m.path] = true;
+      }
+    }
+    setOpenMenus((prev) => ({ ...prev, ...next }));
+  }, [location.pathname]);
+
+  const searchParams = new URLSearchParams(location.search);
+  const activeSubKey = searchParams.get('item') ?? 'market';
+
+  function toggleMenu(path: string) {
+    setOpenMenus((prev) => ({ ...prev, [path]: !prev[path] }));
+  }
+
+  function handleItemClick(item: MenuItem) {
+    if (item.subItems) {
+      if (!location.pathname.startsWith(item.path)) {
+        navigate(item.path);
+      }
+      toggleMenu(item.path);
+      return;
+    }
+    navigate(item.path);
+  }
+
+  function handleSubItemClick(item: MenuItem, sub: SubItem) {
+    navigate(`${item.path}?item=${sub.key}`);
+  }
+
   return (
     <aside className="planner-sidebar">
-      {/* Logo */}
       <div className="ps-logo" onClick={() => navigate('/planner/dashboard')}>
-        <div className="ps-logo-mark">
-          <span className="material-symbols-rounded">shield</span>
-        </div>
-        <div className="ps-logo-text-wrap">
-          <span className="ps-logo-text">ROOT</span>
-          <span className="ps-logo-sub">Sales OS</span>
-        </div>
+        <img className="ps-logo-mark" src="/logo_img.svg" alt="ROOT 로고 마크" width={28} height={28} />
+        <img className="ps-logo-word" src="/logo.svg" alt="ROOT" />
       </div>
 
-      {/* Main nav */}
       <nav className="ps-nav">
-        {menuItems.map((item) => (
-          <button
-            key={item.path}
-            className={`ps-item${location.pathname === item.path ? ' active' : ''}`}
-            onClick={() => navigate(item.path)}
-          >
-            <span className="material-symbols-rounded ps-item-icon">{item.icon}</span>
-            <span className="ps-item-label">{item.label}</span>
-            {item.badge != null && <span className="ps-badge">{item.badge}</span>}
-          </button>
-        ))}
+        {menuItems.map((item) => {
+          const hasSub = !!item.subItems;
+          const isOnPath = location.pathname.startsWith(item.path);
+          const isActive = hasSub ? isOnPath : location.pathname === item.path;
+          const isOpen = hasSub && (openMenus[item.path] ?? isOnPath);
+
+          return (
+            <div key={item.path} className="ps-group">
+              <button
+                className={`ps-item${isActive ? ' active' : ''}${hasSub ? ' has-sub' : ''}`}
+                onClick={() => handleItemClick(item)}
+              >
+                <span className="material-symbols-rounded ps-item-icon">{item.icon}</span>
+                <span className="ps-item-label">{item.label}</span>
+                {item.badge != null && <span className="ps-badge">{item.badge}</span>}
+                {hasSub && (
+                  <span className={`material-symbols-rounded ps-item-caret${isOpen ? ' open' : ''}`}>
+                    keyboard_arrow_down
+                  </span>
+                )}
+              </button>
+
+              {hasSub && isOpen && (
+                <div className="ps-submenu">
+                  {item.subItems!.map((sub) => {
+                    const isSubActive = isOnPath && activeSubKey === sub.key;
+                    return (
+                      <button
+                        key={sub.key}
+                        className={`ps-subitem${isSubActive ? ' active' : ''}`}
+                        onClick={() => handleSubItemClick(item, sub)}
+                      >
+                        <span className="ps-subitem-label">{sub.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+
+              {(item.path === '/planner/db-store' || item.path === '/planner/report') && <div className="ps-divider" />}
+            </div>
+          );
+        })}
       </nav>
 
-      {/* Bottom */}
       <div className="ps-bottom">
-        <button
-          className={`ps-item${location.pathname === '/planner/settings' ? ' active' : ''}`}
-          onClick={() => navigate('/planner/settings')}
-        >
-          <span className="material-symbols-rounded ps-item-icon">settings</span>
-          <span className="ps-item-label">설정</span>
-        </button>
-
         <div className="ps-user">
           <div className="ps-avatar">
             <img src="/claim/fccl-user-avatar.png" alt="사용자 프로필" width={40} height={40} style={{ borderRadius: '50%', objectFit: 'cover', display: 'block' }} />
