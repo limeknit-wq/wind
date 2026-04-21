@@ -53,6 +53,6 @@ ssh -i "${PEM_KEY}" -o StrictHostKeyChecking=no "${EC2_USER}@${EC2_IP}" bash << 
 EOF
 
 echo ""
-echo "=== 배포 완료 ==="
-echo "헬스체크: curl http://${EC2_IP}:8080/actuator/health"
-echo "로그 확인: ssh -i ${PEM_KEY} ${EC2_USER}@${EC2_IP} 'tail -f ${REMOTE_DIR}/logs/app.log'"
+echo "=== 배포 완료 — 로그 스트리밍 시작 (Ctrl+C로 종료) ==="
+ssh -i "${PEM_KEY}" -o StrictHostKeyChecking=no "${EC2_USER}@${EC2_IP}" \
+    "tail -f ${REMOTE_DIR}/logs/app.log"

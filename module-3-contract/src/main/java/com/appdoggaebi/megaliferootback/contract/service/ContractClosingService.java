@@ -102,26 +102,14 @@ public class ContractClosingService {
             String storeCode,
             String managementMode) {
 
-        // managementMode 기본값 = "1" (수금사원) — MegaNet 기본 초기관리구분
-        if (!StringUtils.hasText(managementMode)) {
-            managementMode = "1";
-        }
+        // 신계약마감은 모집사원코드만 사용 (MNG_GUBUN 무관) — md 최적 필터 확정
+        managementMode = "2";
 
         long s0 = System.currentTimeMillis();
         // 마감 스냅샷 우선, 없으면 현재 사원 기준 폴백
         Set<String> orgEmployeeCodes = getSnapshotEmpCodes(storeCode, contractDateFrom);
         if (orgEmployeeCodes == null) {
             orgEmployeeCodes = orgFilterService.resolveEmployeeCodesByStoreCode(storeCode);
-        }
-
-        // managementMode=1(수금사원): 현재 Employee 테이블에서 추가 사원코드 합집합 (수금이관 대응)
-        if ("1".equals(managementMode) && StringUtils.hasText(storeCode)) {
-            Set<String> currentEmpCodes = getCurrentEmpCodes(storeCode);
-            if (orgEmployeeCodes != null) {
-                orgEmployeeCodes.addAll(currentEmpCodes);
-            } else {
-                orgEmployeeCodes = currentEmpCodes;
-            }
         }
 
         long s1 = System.currentTimeMillis();

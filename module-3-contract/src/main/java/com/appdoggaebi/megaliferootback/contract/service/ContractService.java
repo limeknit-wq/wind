@@ -75,6 +75,8 @@ public class ContractService {
             String contractType, String insuranceTypeCode, String productGroup,
             String storeCode, String collectionStatus, String contractTransferType,
             String managementMode) {
+        // managementMode 기본값 = "1" (수금사원) — MegaNet 기본 초기관리구분
+        if (!StringUtils.hasText(managementMode)) managementMode = "1";
         Set<String> orgEmployeeCodes = resolveOrgEmpCodes(storeCode, contractDateFrom, contractDateTo, managementMode);
         return searchContractsAll(insuranceCompanyCode, policyNumber,
                 contractDateFrom, contractDateTo, contractStatus, contractorName, insuredName,
@@ -166,6 +168,8 @@ public class ContractService {
             String recruitEmployeeCode, String collectionEmployeeCode,
             String contractType, String insuranceTypeCode, String productCategory,
             String storeCode, String paymentMethod, String managementMode) {
+        // managementMode 기본값 = "1" (수금사원) — MegaNet 기본 초기관리구분
+        if (!StringUtils.hasText(managementMode)) managementMode = "1";
         Set<String> orgEmployeeCodes = resolveOrgEmpCodes(storeCode, contractDateFrom, contractDateTo, managementMode);
         return searchContractsGaAll(partnerCompany, policyNumber,
                 contractDateFrom, contractDateTo, contractStatus, contractor, insured,
