@@ -138,7 +138,7 @@ public class ContractClosingService {
 
         // IN절 청크 분할 (MSSQL 2100 제한 대응) — managementMode에 따라 필드 선택
         List<String> codeList = new ArrayList<>(orgEmployeeCodes);
-        int chunkSize = 2000;
+        int chunkSize = 500;
         Map<String, ContractMaster> resultMap = new LinkedHashMap<>();
 
         if ("2".equals(managementMode)) {
@@ -426,7 +426,7 @@ public class ContractClosingService {
         Set<String> descendantCodes = orgFilterService.findDescendantStoreCodes(storeCode);
         Set<String> empCodes = new HashSet<>();
         List<String> storeCodes = new ArrayList<>(descendantCodes);
-        int storeChunk = 2000;
+        int storeChunk = 500;
         for (int si = 0; si < storeCodes.size(); si += storeChunk) {
             Set<String> chunk = new HashSet<>(storeCodes.subList(si, Math.min(si + storeChunk, storeCodes.size())));
             employeeRepository.findByStoreCodeIn(chunk).forEach(e -> empCodes.add(e.getEmployeeCode()));
@@ -453,7 +453,7 @@ public class ContractClosingService {
         Map<String, String> employeeNameMap = new HashMap<>();
         if (!employeeCodes.isEmpty()) {
             List<String> empCodeList = new ArrayList<>(employeeCodes);
-            int empChunkSize = 2000;
+            int empChunkSize = 500;
             for (int i = 0; i < empCodeList.size(); i += empChunkSize) {
                 List<String> chunk = empCodeList.subList(i, Math.min(i + empChunkSize, empCodeList.size()));
                 employeeRepository.findByEmployeeCodeIn(new HashSet<>(chunk))
@@ -474,7 +474,7 @@ public class ContractClosingService {
             if (normDate.length() >= 6) {
                 String performanceMonth = normDate.substring(0, 6);
                 List<String> codeList = new ArrayList<>(employeeCodes);
-                int chunkSize = 2000;
+                int chunkSize = 500;
                 for (int i = 0; i < codeList.size(); i += chunkSize) {
                     List<String> chunk = codeList.subList(i, Math.min(i + chunkSize, codeList.size()));
                     List<SyClosingEmployeeMaster> closingEmployees =

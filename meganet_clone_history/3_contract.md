@@ -1255,3 +1255,267 @@ ISR205(133), ISR207(130), ISR201(107), ISR206(95), ISR202(94), ISR103(62), ISR21
 - 나머지 3.4%도 DB 덤프/캡처 시점 차이 또는 신규 추가 데이터로 추정
 - **수정 불필요** — 현재 구현이 올바름
 - **상태**: ✅ 검증 완료 (Fiddler-only 0건, 로컬 초과 944건 전량 DB 시점 차이로 설명됨)
+
+---
+
+### 검증 #N: 계약현황 본사(조직) — 계약구분 장기 필터
+
+- **SAZ 파일**: `계약관리_계약관리(본사)_계약현황 본사(조직)_필터_조직메가라이프_수금사원_보험사전체_계약구분장기_계약일자20220101~20220131.saz`
+- **엔드포인트**: `GET /api/v1/contract/contracts`
+- **컨트롤러/서비스**: `ContractController.getContracts()` → `ContractService.searchContractsResponse()`
+- **파라미터**: storeCode=0000000010(메가라이프), managementMode=1(수금사원), contractType=장기, contractDateFrom=20220101, contractDateTo=20220131
+- **Fiddler 건수**: 2116 Row (유효 2115 + 빈 Row 1)
+- **로컬 건수 (수정 전)**: 9건
+- **로컬 건수 (수정 후)**: 2116건
+
+#### 원인: 프론트엔드 contractType 값 불일치
+
+- **문제**: 프론트엔드 RadioFilter에서 계약구분 "장기"를 선택하면 `contractType=longterm`을 API에 전송
+- DB 컬럼 `계약구분`의 실제 값은 한글 `'장기'`, `'일반'`
+- 백엔드 Specification은 `WHERE 계약구분 = 'longterm' OR 계약구분 IS NULL` 조건을 생성
+- `'longterm'`과 일치하는 레코드 없음 → NULL인 9건만 반환
+
+#### 수정 내용
+
+프론트엔드 RadioFilter의 value를 DB 실제 값과 일치시킴 (5개 파일):
+
+| 파일 | 변경 |
+|------|------|
+| `src/pages/user/3_contract/0_hq/0_NewContractClosing.tsx` | `'longterm'`→`'장기'`, `'general'`→`'일반'` |
+| `src/pages/user/3_contract/0_hq/1_ContractStatusHQ.tsx` | 동일 |
+| `src/pages/user/3_contract/0_hq/4_ContractStatusOrg.tsx` | 동일 |
+| `src/pages/user/3_contract/1_business-unit/0_ContractRegister.tsx` | 동일 |
+| `src/pages/user/3_contract/1_business-unit/1_ContractStatusBUOrg.tsx` | 동일 |
+
+참고: `src/pages/user/4_stats/0_closing-hq/0_DailyReport.tsx`는 이미 올바르게 `'장기'`, `'일반'` 사용 중이었음.
+
+#### 수정 후 검증 (건수 비교)
+
+| | Fiddler | 로컬 |
+|---|---|---|
+| 총 건수 | 2116 (유효 2115) | 2116 |
+| 공통 | 2114 | 2114 |
+| Fiddler에만 존재 | 1건 | - |
+| 로컬에만 존재 | - | 2건 |
+
+#### 차이 상세
+
+**Fiddler에만 존재 (1건)** — DB 시점 차이로 설명됨:
+- `ISR205|6AAMZ14312` (메리츠화재, 유순희)
+- Fiddler(4/20 데이터): 계약상세상태=정상, 계약상태_원수사=값 있음 → 포함
+- 로컬 DB(3/31 데이터): contractDetailStatus=01(미결), contractStatusInsurer=null → DTO 필터(원수사 미응답 건 제외)에 의해 제외
+- 3/31→4/20 사이에 원수사가 응답하여 상태가 미결→정상으로 변경된 것
+
+**로컬에만 존재 (2건)** — GA 테이블 레코드, 별도 조치 불필요:
+- `ISR205|6aaki4516` (메리츠화재, 김옥숙) — contractDetailStatus=03, contractCode=2352131
+- `ISR210|52202287280000` (삼성화재, 이다경) — contractDetailStatus=03, contractCode=2348595
+
+#### 결론
+- **근본 원인**: 프론트엔드가 영문 값(`longterm`/`general`)을 보냈으나 DB는 한글(`장기`/`일반`) → 수정 완료
+- 수정 후 1건 차이는 **DB 시점 차이(3/31 vs 4/20)**로 인한 정상 차이 — 로직 문제 아님
+- **상태**: ✅ 검증 완료
+
+### 계약관리 > 미유지(연체,실효) — 메가라이프 연체 조회
+- **SAZ 파일**: `fiddler/` 내 미유지 SAZ (TX_NAME: `contract:OverdueORLapsedContract_s`)
+- **Fiddler 캡처일**: 2026-04-17
+- **엔드포인트**: `/api/v1/contract/overdue-lapsed`
+- **컨트롤러**: `ContractController.java` (module-3-contract)
+- **서비스**: `ContractService.searchOverdueLapsedResponse()`
+- **파라미터**:
+  - storeCode=0000000010, paymentStatus=연체
+  - contractMonthFrom=202201, contractMonthTo=202201 (Fiddler SSV에서는 계약년월시작/종료 컬럼에 매핑)
+  - lastPaymentMonthFrom=202601, lastPaymentMonthTo=202604 (Fiddler SSV에서는 최종납입월도시작/종료 컬럼에 매핑)
+  - startRound=0, endRound=999
+  - 참고: MegaNet SSV 바이너리에서 컬럼명과 실제 값 의미가 바뀌어 있음 (계약년월↔최종납입월도)
+- **Fiddler(원본)**: 33건
+- **로컬서버(수정 전)**: 2,076건
+- **비교(수정 전)**: 로컬이 대폭 초과
+
+#### 수정 내역 (3건)
+
+**수정 1: computeCollectionStatus 연체 판정 기준 변경**
+- 변경 전: 1개월 차이(gap >= 1)로 연체 판정
+- 변경 후: 2개월 차이(gap >= 2)로 연체 판정
+- 이유: MegaNet은 최종납입월도와 기준월 사이 2개월 이상 차이가 있어야 연체 처리
+- 결과: 2,076건 → 969건
+
+**수정 2: contractDetailStatus='01' 필터 추가**
+- stream filter에 `"01".equals(c.getContractDetailStatus())` 조건 추가
+- 미결(01) 상태 계약만 포함 (정상 로직)
+- 결과: 969건 → 58건
+
+**수정 3: enrichment 스냅샷 월도 수정 + Employee.directStore 폴백**
+- 조직계층 enrichment 시 snapshotMonth를 contractMonthFrom이 아닌 referenceMonth-1로 변경
+- Employee.directStore 병행 조회로 storeCode가 빈 사원도 조직 매핑
+- 결과: 58건 → 56건
+
+#### 최종 비교 (수정 후)
+- **로컬서버(수정 후)**: 56건
+- **Fiddler 33건 전수 매칭**: 33건 모두 로컬에 존재 (누락 0건)
+- **로컬에만 존재 (Extra 23건)**: DB 스냅샷 시점 차이로 설명됨
+
+#### Extra 23건 원인 분석 — 미확정
+
+**가설 A: DB 스냅샷 시점 차이 (로컬 3/31 vs Fiddler 4/17)**
+- 로컬 DB는 2026년 3월 31일 기준 덤프 데이터
+- Fiddler는 2026년 4월 17일에 MegaNet 운영서버에서 캡처
+- 3/31→4/17 사이에 보험사들이 3월분 납입 데이터를 보고 → lastPaymentMonth 갱신 가능성
+
+**가설 A 근거**:
+- ISR202|320220157153: 로컬(3/31) lpm=202601/inst=49, Fiddler(4/17) lpm=202602/inst=50 → 납입 갱신 실증
+- Extra 23건 모두 lastPaymentMonth ≤ 202602 (gap≥2 → 연체 해당)
+- 5명의 수금사원이 양쪽 그룹에 동시 존재 → 사원 레벨 필터 차이 아님
+
+**가설 A 약점**:
+- Matched 33건 중 32건은 로컬(3/31)과 Fiddler(4/17)의 lastPaymentMonth가 **완전 동일** — 17일간 거의 변화 없음
+- 보험사별 편향 존재:
+  - ISR206(한화손보): Extra 8건 / Matched 1건 (89% Extra)
+  - ISR207(현대해상): Extra 0건 / Matched 5건 (0% Extra)
+  - ISR201(KB손보): Extra 0건 / Matched 4건 (0% Extra)
+- 단순 납입 시점 차이로는 보험사별 이런 극단적 편향 설명 어려움
+- Extra 4건(lpm=202601)은 17일 내 2회 이상 납입 처리 필요 → 비현실적
+
+**가설 B: MegaNet SQL에 미파악 추가 필터 존재**
+- MegaNet 원본 SQL(`contract:OverdueORLapsedContract_s`)에 우리가 미구현한 WHERE 조건 가능성
+- 보험사별 편향은 해당 필터가 보험사 또는 관련 필드와 상관관계 있을 수 있음
+- 확인 방법: 원본 SQL 소스 확보 또는 다른 조건의 SAZ 교차 검증
+
+**Extra 23건 상세**:
+
+| # | 보험사 | 증권번호 | lpm | inst | 수금사원 |
+|---|--------|----------|-----|------|----------|
+| 1 | ISR103 | 116411738 | 202601 | 49 | 홍세화 |
+| 2 | ISR114 | 121044380001 | 202602 | 50 | 신은경1 |
+| 3 | ISR119 | 12764742 | 202602 | 50 | 신종화 |
+| 4 | ISR202 | 320220020420 | 202602 | 50 | 엄기철 |
+| 5 | ISR202 | 320220154488 | 202602 | 50 | 김정숙 |
+| 6 | ISR202 | 320220191215 | 202602 | 50 | 이근미 |
+| 7 | ISR202 | 320220196939 | 202601 | 49 | 홍세화 |
+| 8 | ISR205 | 6AAKH9338 | 202602 | 50 | 배민경 |
+| 9 | ISR205 | 6AANB34248 | 202601 | 49 | 전정자 |
+| 10 | ISR205 | 6AAOY6482 | 202602 | 50 | 문순금 |
+| 11 | ISR206 | LA20229303992000 | 202601 | 49 | 이현경 |
+| 12 | ISR206 | LA20229304117000 | 202602 | 50 | 이현경 |
+| 13 | ISR206 | LA20229310907000 | 202602 | 50 | 배정미 |
+| 14 | ISR206 | LA20229439840000 | 202602 | 50 | 김보성 |
+| 15 | ISR209 | LA20224226670000 | 202602 | 50 | 이가영 |
+| 16 | ISR210 | 52200212890000 | 202602 | 50 | 조현웅 |
+| 17 | ISR111 | 113110046 | 202602 | 50 | 김미화 |
+| 18 | ISR205 | 6AAMX15864 | 202602 | 50 | 민병희 |
+| 19 | ISR205 | 6AAOL4007 | 202602 | 50 | 최혜주 |
+| 20 | ISR206 | LA20229477696000 | 202602 | 50 | 박인수 |
+| 21 | ISR206 | LA20229508327000 | 202602 | 50 | 박인수 |
+| 22 | ISR206 | LA20229508328000 | 202602 | 50 | 박인수 |
+| 23 | ISR206 | LA20229508606000 | 202602 | 50 | 박인수 |
+
+#### 미유지 조직필터 패턴 (확인됨)
+- 현재 Employee 테이블 기준 (마감 스냅샷 아님)
+- 수금사원코드만 사용 (모집사원코드 미사용)
+- Employee.storeCode + Employee.directStore 양쪽 검색
+
+#### 결론
+- Fiddler 33건 100% 매칭 (누락 0건) — 기본 로직 정확
+- Extra 23건 원인 **미확정**: DB 시점 차이 또는 MegaNet SQL 추가 필터
+- **추가 검증 필요**: 최신 DB 덤프 또는 원본 SQL 확보 시 재검증
+- **상태**: ⚠️ 부분 검증 (Fiddler 매칭 완료, Extra 원인 미확정)
+
+---
+
+### 성능 최적화 2차 (2026-04-27)
+
+#### 측정 대상 및 결과
+
+| 엔드포인트 | 건수 | 최적화 전 | 최적화 후 | 개선율 | 방법 |
+|---|---|---|---|---|---|
+| 쉐어현황 | 10,672 | 7.5초 | **2.1초** | 3.6x | IN절 chunk 2000→500 |
+| 유지율(확정) | 5,557 | 5.1초 | **0.45초** | 11.3x | 월별 캐시 (첫 호출 4.3초) |
+| 유지율(고액) | 1건 | 1.2초 | **0.34초** | 3.5x | 월별 캐시 |
+
+#### 병목 분석
+
+**쉐어현황 (수수료공유자 테이블)**:
+- findByEmployeeCodeIn: 2000건 IN = 5889ms vs 693건 IN = 611ms
+- MSSQL이 2000건 IN에서 비효율적 실행계획(테이블 스캔) 선택
+- chunk 500건으로 분할 → 각 chunk 220~390ms (합계 1500ms)
+
+**유지율(확정) (계약_유지율_03_보험사별 테이블)**:
+- PK: (산출년월, 보험사코드, 모집사원코드) — 보험사코드가 중간 컬럼
+- 산출년월=? AND 모집사원코드 IN (...) 쿼리가 보험사코드 스캔 필요 → chunk 300건당 2.1초
+- 비클러스터 인덱스 (산출년월, 모집사원코드) 생성했으나 bookmark lookup 비용으로 효과 없음
+- 월별 스냅샷 데이터이므로 애플리케이션 캐시로 해결 (120K건 → Map<사원코드, List<Entity>>)
+- 첫 호출: 3.8초(DB전체 로딩), 이후 호출: 0~1ms(캐시 히트)
+
+#### 코드 변경
+
+1. **ContractService.java**
+   - `searchShareStatusResponse()`: IN절 chunk 크기 2000→500 + PERF 로그 추가
+   - `searchRetentionRateResponse()`: IN절 → 월별 캐시(retentionRate03Cache) + PERF 로그
+   - `searchRetentionRateHighResponse()`: IN절 → 월별 캐시(retentionRate03GOCache)
+   - `getRetentionRate03Cache()`: 월도별 전체 로딩 + recruitEmployeeCode 기준 Map 캐시
+   - `getRetentionRate03GOCache()`: 고액계약 동일 캐시
+   - `ensurePerformanceIndexes()`: @PostConstruct에서 유지율 인덱스 자동 생성 (향후 활용)
+
+2. **인덱스 생성** (서버 시작 시 자동)
+   - `idx_유지율03_산출년월_모집사원` ON 계약_유지율_03_보험사별 (산출년월, 모집사원코드)
+   - `idx_유지율03GO_산출년월_모집사원` ON 계약_유지율_03_보험사별_고액계약 (산출년월, 모집사원코드)
+
+---
+
+### 계약등록(사업단) - 계약목록 조회 (2026-04-28)
+
+#### SAZ 파일
+`계약관리_계약관리(사업단)_계약등록(사업단)_필터_조직메가라이프_보험사생보_드롭다운교보생명_계약구분전체_납입방법전체_계약상태_전체_조회기간20220101~20220131_조회후자동으로첫번째ROW선택됨(증권번호222010164448).saz`
+
+#### 세션 구성 (4개 세션)
+
+| 세션 | TX_NAME | 용도 | 응답 건수 |
+|------|---------|------|----------|
+| 1 | ContractReg_sa_payListF_s | 납입이력 (초기 빈 조회) | 0건 |
+| 2 | ContractRegF_sa_conList_s | **계약 목록 조회 (메인)** | 6건 |
+| 3 | ContractRegF_sa_de_s + ContractRegF_sa_de_shareList_s | 계약 상세 + 쉐어목록 (첫번째 행 자동선택) | 상세1건, 쉐어0건 |
+| 4 | ContractReg_sa_payListF_s | 납입이력 (선택된 계약의 납입) | 1건 |
+
+#### 메인 조회 (Session 2) 파라미터
+
+| 파라미터 | 값 | 비고 |
+|---------|-----|------|
+| 시작일자 | 20220101 | |
+| 종료일자 | 20220131 | |
+| 사원코드 | (빈값) | |
+| 보험사코드 | ISR101 | 교보생명 |
+| 조회값 | (빈값) | |
+| 조회구분 | (빈값) | |
+| 계약상태 | (빈값) | 전체 |
+| 보험사구분 | L | 생보 |
+| 납입방법 | (빈값) | 전체 |
+| 계약등록구분 | (빈값) | 전체 |
+| 계약구분 | (빈값) | 전체 |
+| 점포코드 | 0000000010 | 메가라이프 루트 |
+
+#### 건수 비교
+
+| 구분 | 건수 | 비고 |
+|------|------|------|
+| Fiddler (ds_output) | **6건** | 초기 7개 `<Row` 태그 중 fsp_ds_cmd 1건 제외 |
+| 로컬 GA (/contracts/ga) | **6건** | 완전 일치 |
+| 로컬 Master (/contracts) | **6건** | 완전 일치 (동일 증권번호) |
+
+#### 증권번호 비교 (완전 일치)
+- 222010164448 (김란, 20220120)
+- 222010134028 (정영식, 20220113)
+- 222010139819 (윤진섭, 20220113)
+- 222010138375 (김현우, 20220110)
+- 222010130758 (박은경, 20220110)
+- 222010134086 (이경호, 20220107)
+
+#### 엔드포인트/컨트롤러
+- 엔드포인트: `GET /api/v1/contract/contracts/ga`
+- 컨트롤러: `ContractController.getContractsGa()`
+- 서비스: `ContractService.searchContractsGaResponse()`
+
+#### 결과: **일치 (수정 불필요)**
+
+#### 참고
+- 파라미터 매핑: partnerCompany=ISR101(보험사코드), storeCode=0000000010(점포코드)
+- 계약등록(사업단)은 MegaNet에서 ContractMaster + ContractMasterGa UNION 조회이나, 이 SAZ 기준으로는 GA 단독으로도 동일 결과
+- 점포코드 `0000000010`은 조직필터의 메가라이프 루트 코드 (`0000000005`는 사용자 소속 코드)

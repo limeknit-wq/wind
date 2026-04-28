@@ -24,6 +24,10 @@ public class DtoOverdueLapsed {
     private String paymentDueName;
     private String insurancePeriod;
     private String maturityDate;
+    private String contractType; // DEBUG: 계약구분
+    private String insuranceTypeCode; // DEBUG: 보종코드
+    private String contractDetailStatus; // DEBUG: 계약상세상태
+    private String contractStatusInsurer; // DEBUG: 계약상태_원수사
 
     // enrichment
     private String insuranceCompanyName;
@@ -57,5 +61,9 @@ public class DtoOverdueLapsed {
         this.paymentDueName = entity.getPaymentDueName();
         this.insurancePeriod = entity.getInsurancePeriod();
         this.maturityDate = entity.getMaturityDate();
+        this.contractType = entity.getContractType();
+        this.insuranceTypeCode = entity.getInsuranceTypeCode();
+        this.contractDetailStatus = entity.getContractDetailStatus();
+        this.contractStatusInsurer = entity.getContractStatusInsurer();
     }
 }

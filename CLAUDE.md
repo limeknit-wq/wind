@@ -6,6 +6,14 @@ fiddler를 이용해서 request, response 정보를 이용해 복구할것이다
 
 백엔드 디렉토리 /Users/kimkinam/Desktop/spring/megalife-back
 프론트 디렉토리 /Users/kimkinam/Desktop/react/megalife-front
+정리표 https://docs.google.com/spreadsheets/d/16NGnFFJA8-lKPD0CCHaFNbBeeTYlTewtTq5xwRmO37Y/edit?usp=sharing
+- Google Sheets API 수정 가능
+  - GCP 프로젝트 `subway-schedule-476a7`의 서비스 계정 사용
+  - 서비스 계정 이메일: `firebase-adminsdk-fbsvc@subway-schedule-476a7.iam.gserviceaccount.com`
+  - 키 파일: `~/service-account.json`
+  - 해당 서비스 계정이 이 스프레드시트에 편집자로 공유되어 있음
+  - GCP 콘솔에서 Google Sheets API 사용 설정 완료
+  - Python 라이브러리: `gspread` + `google-auth` (--break-system-packages로 설치됨)
 서버 실행: `cd /Users/kimkinam/Desktop/spring/megalife-back && ./gradlew :app:bootRun` (포트 8080)
 
 ## Fiddler 검증 절차 (SAZ 파일 기반)
@@ -136,6 +144,12 @@ orgStore.ts 트리 빌드 수정
 ### 신계약 마감조회 반송+미결 건 제외
 - `contractDetailStatus='06'(반송)` AND (`contractStatusInsurer`='' 또는 '미결') → 제외
 - 적용 파일: `ContractClosingService.searchNewContractClosingResponse()` — stream filter 추가
+
+### 프론트엔드 필터 값은 반드시 DB 실제 값과 일치시킬 것
+- RadioFilter/SelectFilter의 `value`는 DB 컬럼의 실제 저장값을 사용해야 함
+- 예: 계약구분 → `'장기'`, `'일반'` (영문 `'longterm'`/`'general'` 사용 금지)
+- `DailyReport.tsx`는 올바르게 한글 값 사용, `ContractStatusHQ.tsx` 등 5개 파일은 수정 완료
+- 새 필터 추가 시 반드시 DB 값 확인 후 매핑할 것
 
 ### XPLATFORM SSV 바이너리 파싱 규칙
 - 요청 바디는 `application/octet-stream` (XPLATFORM SSV 포맷)
