@@ -4,8 +4,8 @@ Meganet을 개발한 업체로부터 덤프파일을 받아서 데이터와 테�
 fiddler를 이용해서 request, response 정보를 이용해 복구할것이다.
 아직 POST 요청은 할 단계가 아님
 
-백엔드 디렉토리 /Users/kimkinam/Desktop/spring/megalife-back
-프론트 디렉토리 /Users/kimkinam/Desktop/react/megalife-front
+백엔드 디렉토리 /Users/kimkinam/Desktop/megalife/megalife-back
+프론트 디렉토리 /Users/kimkinam/Desktop/megalife/megalife-front
 정리표 https://docs.google.com/spreadsheets/d/16NGnFFJA8-lKPD0CCHaFNbBeeTYlTewtTq5xwRmO37Y/edit?usp=sharing
 - Google Sheets API 수정 가능
   - GCP 프로젝트 `subway-schedule-476a7`의 서비스 계정 사용
