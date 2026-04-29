@@ -217,13 +217,22 @@ export const DUTY_TYPE_OPTIONS = [
 ];
 
 // ────────────────────────────────────────
-// 재입사/전출입 신청종류
+// 재입사/전출입 신청구분
 // ────────────────────────────────────────
 export const REJOIN_TYPE_OPTIONS = [
   { label: '-전체-', value: '' },
-  { label: '재입사', value: '재입사' },
-  { label: '전출', value: '전출' },
-  { label: '전입', value: '전입' },
+  { label: '재입사', value: '03' },
+  { label: '전출', value: '01' },
+  { label: '전입', value: '02' },
+];
+
+// 재입사/전출입 진행상태
+// ────────────────────────────────────────
+export const TRANSFER_PROGRESS_OPTIONS = [
+  { label: '전체', value: '' },
+  { label: '진행', value: '01' },
+  { label: '완료', value: '02' },
+  { label: '반려', value: '03' },
 ];
 
 // ────────────────────────────────────────

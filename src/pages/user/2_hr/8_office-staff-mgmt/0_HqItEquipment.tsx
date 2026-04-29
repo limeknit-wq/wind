@@ -15,7 +15,7 @@ const columns = [
 ];
 
 export default function HqItEquipment() {
-  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
+  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['0000000010', '', '', '']);
   const handleSearch = () => {};
 
   return (

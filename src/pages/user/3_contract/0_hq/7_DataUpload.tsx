@@ -77,17 +77,17 @@ export default function DataUpload() {
         </FilterRow>
       </FilterArea>
 
-      <div className="warning-text">
-        ※ 신계약 업로드는 매월 1일 ~ 말일까지의 계약을 익월 초에 업로드합니다.
+      <div className="info-text">
+        ※ 메가넷 본사DATA 업로드 일정은 [필독]사용방법 버튼을 누르시면 월 업로드 일정이 첨부되어있습니다. 해당 일정 참고 하시기바랍니다
       </div>
-      <div className="warning-text">
-        ※ 수금 업로드는 매월 수금반영일자 기준으로 업로드합니다.
+      <div className="info-text" style={{ color: 'var(--color-danger)' }}>
+        ※ 수금데이터 반영 일정은 원수사 사정에 의하여 일부 변동 및 반영시점이 변경 될 수 있습니다.
       </div>
-      <div className="warning-text">
-        ※ 보유 업로드는 반영기준일 기준으로 업로드합니다.
+      <div className="info-text">
+        ※ 수금데이터 업로드는 15일, 20일, 25일, 말일자 를 기준으로 업로드가 진행됩니다.
       </div>
-      <div className="warning-text">
-        ※ 업로드 스케줄은 보험사별로 상이할 수 있습니다.
+      <div className="info-text">
+        ※ 동양생명, DB생명, 라이나생명, 삼성생명, DB손보,메리츠화재, MG손보 의 경우 원수사 최종 수금 반영 시점이 D+3일 입니다.
       </div>
 
       <DataTable
@@ -95,7 +95,7 @@ export default function DataUpload() {
         data={data}
         footerData={footerData}
         totalCount={totalCount}
-        title="루트넷업로드현황"
+        title="메가넷업로드현황"
       />
     </div>
   );

@@ -6,17 +6,22 @@ import { OrgFilter, SelectFilter, DateRangeFilter, RadioFilter , getStoreCode } 
 import { hrApi } from '../../../../api/2_hr';
 
 const columns = [
+  { key: 'businessUnitName', label: '사업단명', width: 80 },
+  { key: 'headquartersName', label: '본부명', width: 80 },
+  { key: 'branchName', label: '지점명', width: 100 },
   { key: 'employeeCode', label: '사원코드', width: 80 },
   { key: 'employeeName', label: '사원명', width: 70 },
-  { key: 'rankCode', label: '직급', width: 60 },
-  { key: 'storeName', label: '소속', width: 120 },
-  { key: 'associationUniqueNumber', label: '협회고유번호', width: 100 },
+  { key: 'associationUniqueNumber', label: '협회고유번호', width: 120 },
+  { key: 'completionPeriod', label: '이수기간', width: 140 },
   { key: 'completionStart', label: '이수시작일', width: 90 },
   { key: 'completionEnd', label: '이수종료일', width: 90 },
-  { key: 'completionPeriod', label: '이수기간', width: 90 },
   { key: 'lifeEducationDate', label: '생보수료일', width: 90 },
+  { key: 'lifeCompleted', label: '생보수료', width: 60 },
   { key: 'nonLifeEducationDate', label: '손보수료일', width: 90 },
+  { key: 'nonLifeCompleted', label: '손보수료', width: 60 },
   { key: 'thirdEducationDate', label: '제3보수료일', width: 90 },
+  { key: 'thirdCompleted', label: '제3보수료', width: 60 },
+  { key: 'lastUploadDate', label: '최종업로드일', width: 100 },
 ];
 
 export default function ContinuingEdu() {
@@ -24,7 +29,7 @@ export default function ContinuingEdu() {
   const [totalCount, setTotalCount] = useState(0);
   const [currentPage, setCurrentPage] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
-  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
+  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['0000000010', '', '', '']);
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [eduType, setEduType] = useState('');

@@ -80,6 +80,7 @@ export const hrApi = {
     size?: number;
     employeeCode?: string;
     progressStatus?: string;
+    applicationCategory?: string;
     startDate?: string;
     endDate?: string;
     storeCode?: string;

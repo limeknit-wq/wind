@@ -13,7 +13,7 @@ const CATEGORY_OPTIONS = [
 ];
 
 const columns = [
-  { key: 'category', label: '구분', width: 80 },
+  { key: 'insuranceCompany', label: '보험사', width: 80 },
   { key: 'categoryDetail', label: '구분상세', width: 100 },
   { key: 'categoryDetail2', label: '구분상세2', width: 80 },
   { key: 'item', label: '항목', width: 80 },
@@ -53,7 +53,7 @@ const columns = [
 
 export default function BuItEquipment() {
   const [data, setData] = useState<any[]>([]);
-  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
+  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['0000000010', '', '', '']);
   const [assetNumberFilter, setAssetNumberFilter] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('');
 

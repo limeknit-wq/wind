@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
-import Tree, { type TreeNode } from '../../../../components/shared/Tree';
+import OrgTree from '../../../../components/shared/OrgTree';
 import {
   OrgFilter,
   getStoreCode,
@@ -11,10 +11,10 @@ import {
   SelectFilter,
   TextFilter,
   SearchInput,
-  CheckboxFilter,
 } from '../../../../components/shared/FilterField';
 import { contractApi } from '../../../../api/3_contract';
 import { ALL_INSURANCE_OPTIONS, CONTRACT_STATUS_OPTIONS, COLLECTION_STATUS_OPTIONS } from '../../../../constants/options';
+import { useOrgTreeWithRoot, orgStore, type OrgTreeNode } from '../../../../store/orgStore';
 
 const columns = [
   { key: 'no', label: 'NO', width: 50 },
@@ -62,36 +62,28 @@ const footerData: Record<string, any> = {
   collectionApplyDate: '',
 };
 
-const orgTreeData: TreeNode[] = [
-  {
-    id: 'root',
-    name: '루트',
-    children: [
-      { id: 'bu1', name: '사업단1' },
-      { id: 'bu2', name: '사업단2' },
-      { id: 'bu3', name: '사업단3' },
-    ],
-  },
-];
-
 export default function ContractStatusBUOrg() {
-  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
+  const orgTreeWithRoot = useOrgTreeWithRoot();
+  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['0000000010', '', '', '']);
   const [insuranceType, setInsuranceType] = useState('all');
-  const [insuranceCompany, setInsuranceCompany] = useState('');
-  const [startDate, setStartDate] = useState('');
-  const [endDate, setEndDate] = useState('');
-  const [contractType, setContractType] = useState('all');
+  const [insuranceCompany, setInsuranceCompany] = useState('ISR101');
+  const [startDate, setStartDate] = useState('2022-01-01');
+  const [endDate, setEndDate] = useState('2022-01-31');
+  const [contractType, setContractType] = useState('장기');
   const [contractStatus, setContractStatus] = useState('');
   const [collectionStatus, setCollectionStatus] = useState('');
-  const [policyNumber, setPolicyNumber] = useState('');
-  const [contractorName, setContractorName] = useState('');
-  const [insuredName, setInsuredName] = useState('');
+  const [additionalCondition, setAdditionalCondition] = useState('');
+  const [additionalKeyword, setAdditionalKeyword] = useState('');
   const [collectionEmployee, setCollectionEmployee] = useState('');
   const [recruitEmployee, setRecruitEmployee] = useState('');
   const [includeClosedDismissed, setIncludeClosedDismissed] = useState(false);
-  const [selectedOrgId, setSelectedOrgId] = useState('root');
+  const [selectedOrgCode, setSelectedOrgCode] = useState<string | undefined>(undefined);
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
+
+  useEffect(() => {
+    orgStore.fetch();
+  }, []);
 
   const fetchData = () => {
     contractApi.getContractsGa({
@@ -103,9 +95,6 @@ export default function ContractStatusBUOrg() {
       contractStatus: contractStatus || undefined,
       collectionEmployeeCode: collectionEmployee || undefined,
       recruitEmployeeCode: recruitEmployee || undefined,
-      policyNumber: policyNumber || undefined,
-      contractor: contractorName || undefined,
-      insured: insuredName || undefined,
       storeCode: getStoreCode(orgValues),
     }).then((res) => {
       setData((res.data?.content ?? []).map((item: any, idx: number) => ({ ...item, no: idx + 1 })));
@@ -142,7 +131,7 @@ export default function ContractStatusBUOrg() {
             endDate={endDate}
             onStartDateChange={setStartDate}
             onEndDateChange={setEndDate}
-            showQuickButtons={false}
+            quickButtons={['당일', '당월', '전월', '전전월', '전체']}
           />
           <RadioFilter
             label="보험사"
@@ -170,8 +159,8 @@ export default function ContractStatusBUOrg() {
             onChange={setContractType}
             options={[
               { label: '전체', value: 'all' },
-              { label: '장기', value: 'longterm' },
-              { label: '일반', value: 'general' },
+              { label: '장기', value: '장기' },
+              { label: '일반', value: '일반' },
             ]}
           />
           <SelectFilter
@@ -188,29 +177,30 @@ export default function ContractStatusBUOrg() {
           />
         </FilterRow>
         <FilterRow>
-          <TextFilter
-            label="증권번호"
-            value={policyNumber}
-            onChange={setPolicyNumber}
+          <SelectFilter
+            label="추가조건"
+            value={additionalCondition}
+            onChange={setAdditionalCondition}
+            options={[{ label: '전체', value: '' }]}
           />
           <TextFilter
-            label="계약자"
-            value={contractorName}
-            onChange={setContractorName}
-          />
-          <TextFilter
-            label="피보험자"
-            value={insuredName}
-            onChange={setInsuredName}
-          />
-          <CheckboxFilter
             label=""
-            text="폐쇄,해촉자 포함"
-            checked={includeClosedDismissed}
-            onChange={setIncludeClosedDismissed}
+            value={additionalKeyword}
+            onChange={setAdditionalKeyword}
+            placeholder=""
           />
         </FilterRow>
       </FilterArea>
+
+      <div className="info-text">
+        ※ 가상계좌 · 방문수금 · 부활건 등은 원수사 수금반영이 늦기 때문에 메가넷 수금확인시 참고바랍니다.
+      </div>
+      <div className="info-text">
+        ※ 계약상태가 정상이고 수납상태가 실효,실효예정인 경우 수납반영이 되지 않았거나 이관 또는 미성립계약일 수 있습니다.
+      </div>
+      <div className="info-text">
+        ※ "환납화보험료"란, 보험료 납입방법 (월납, 2개월납, 6개월납, 연납, 일시납) 보험료를 월단위로 환산한 보험료를 의미합니다.
+      </div>
 
       {/* Split layout: Org tree + Table */}
       <div style={{ display: 'flex', gap: 16, marginTop: 16 }}>
@@ -236,13 +226,11 @@ export default function ContractStatusBUOrg() {
           >
             조직
           </div>
-          <div style={{ padding: '4px 0' }}>
-            <Tree
-              nodes={orgTreeData}
-              selectedId={selectedOrgId}
-              onSelect={setSelectedOrgId}
-            />
-          </div>
+          <OrgTree
+            nodes={orgTreeWithRoot}
+            selectedCode={selectedOrgCode}
+            onSelect={(node: OrgTreeNode) => setSelectedOrgCode(node.storeCode)}
+          />
         </div>
 
         {/* Right: Table area */}
@@ -255,6 +243,17 @@ export default function ContractStatusBUOrg() {
             title="계약현황 사업단(조직)"
           />
         </div>
+      </div>
+
+      <div style={{ marginTop: 8 }}>
+        <label className="filter-checkbox">
+          <input
+            type="checkbox"
+            checked={includeClosedDismissed}
+            onChange={(e) => setIncludeClosedDismissed(e.target.checked)}
+          />
+          폐쇄,해촉자 포함
+        </label>
       </div>
     </div>
   );

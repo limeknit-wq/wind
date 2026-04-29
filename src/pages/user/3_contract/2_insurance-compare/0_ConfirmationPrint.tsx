@@ -20,54 +20,54 @@ const SUB_TABS = [
 ] as const;
 
 const columns = [
-  { key: 'contractCode', label: '신청번호', width: 90 },
-  { key: 'insuranceStartDate', label: '선정일자', width: 100 },
-  { key: 'contractorName', label: '계약자', width: 80 },
-  { key: 'contractorResidentNumber', label: '계약자생년월일', width: 110 },
-  { key: 'contractorPhone', label: '사업자번호', width: 110 },
-  { key: 'insuranceCompanyCode', label: '보험사명', width: 100 },
-  { key: 'productName', label: '보험상품', width: 140 },
-  { key: 'recruitEmployeeCode', label: '설계사원코드', width: 100 },
-  { key: 'recruitAgentCode', label: '사원명', width: 80 },
-  { key: 'contractTransferType', label: '사업단명', width: 100 },
-  { key: 'endorsementType', label: '본부', width: 80 },
-  { key: 'receiptStatus', label: '지점', width: 80 },
-  { key: 'collectionMethod', label: '센터(팀)', width: 80 },
-  { key: 'collectionAgentCode', label: '팀', width: 60 },
-  { key: 'prepaymentYn', label: '출력여부', width: 70 },
+  { key: 'documentNumber', label: '신청번호', width: 90 },
+  { key: 'requestDate', label: '선정일자', width: 100 },
+  { key: 'contractor', label: '계약자', width: 80 },
+  { key: 'birthDate', label: '계약자생년월일', width: 110 },
+  { key: 'businessNumber', label: '사업자번호', width: 110 },
+  { key: 'insuranceCompanyName', label: '보험사명', width: 100 },
+  { key: 'insuranceProduct', label: '보험상품', width: 140 },
+  { key: 'employeeCode', label: '설계사원코드', width: 100 },
+  { key: 'employeeName', label: '사원명', width: 80 },
+  { key: 'businessUnitName', label: '사업단명', width: 100 },
+  { key: 'headquartersName', label: '본부', width: 80 },
+  { key: 'subBranchName', label: '지점', width: 80 },
+  { key: 'centerName', label: '센터(팀)', width: 80 },
+  { key: 'teamName', label: '팀', width: 60 },
+  { key: 'printYn', label: '출력여부', width: 70 },
   { key: 'policyNumber', label: '증권번호', width: 120 },
   { key: 'contractDate', label: '계약일자', width: 100 },
   { key: 'registerEmployeeCode', label: '등록사원코드', width: 100 },
-  { key: 'modifyEmployeeCode', label: '등록사원명', width: 90 },
+  { key: 'registerEmployeeName', label: '등록사원명', width: 90 },
 ];
 
 const footerData: Record<string, any> = {
-  contractCode: '건수',
-  insuranceStartDate: '0',
-  contractorName: '',
-  contractorResidentNumber: '',
-  contractorPhone: '',
-  insuranceCompanyCode: '',
-  productName: '',
-  recruitEmployeeCode: '',
-  recruitAgentCode: '',
-  contractTransferType: '',
-  endorsementType: '',
-  receiptStatus: '',
-  collectionMethod: '',
-  collectionAgentCode: '',
-  prepaymentYn: '',
+  documentNumber: '건수',
+  requestDate: '0',
+  contractor: '',
+  birthDate: '',
+  businessNumber: '',
+  insuranceCompanyName: '',
+  insuranceProduct: '',
+  employeeCode: '',
+  employeeName: '',
+  businessUnitName: '',
+  headquartersName: '',
+  subBranchName: '',
+  centerName: '',
+  teamName: '',
+  printYn: '',
   policyNumber: '',
   contractDate: '',
   registerEmployeeCode: '',
-  modifyEmployeeCode: '',
+  registerEmployeeName: '',
 };
 
 export default function ConfirmationPrint() {
-  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
+  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['0000000010', '', '', '']);
   const [activeSubTab, setActiveSubTab] = useState<string>(SUB_TABS[0]);
-  const [startDate, setStartDate] = useState('');
-  const [endDate, setEndDate] = useState('');
+  const [startDate, setStartDate] = useState('2022-01-01');
+  const [endDate, setEndDate] = useState('2022-01-31');
   const [employee, setEmployee] = useState('');
   const [insuranceCompany, setInsuranceCompany] = useState('');
   const [contractorName, setContractorName] = useState('');
@@ -76,16 +76,19 @@ export default function ConfirmationPrint() {
   const [totalCount, setTotalCount] = useState(0);
 
   const fetchData = () => {
-    contractApi.getContracts({
+    contractApi.getInsuranceComparison({
       storeCode: getStoreCode(orgValues),
       insuranceCompanyCode: insuranceCompany || undefined,
-      contractDateFrom: startDate || undefined,
-      contractDateTo: endDate || undefined,
+      startDate: startDate?.replace(/-/g, '') || undefined,
+      endDate: endDate?.replace(/-/g, '') || undefined,
       contractorName: contractorName || undefined,
-      recruitEmployeeCode: employee || undefined,
+      productName: productName || undefined,
+      employeeCode: employee || undefined,
     }).then((res) => {
-      setData(res.data?.content ?? []);
-      setTotalCount(res.data?.totalElements ?? 0);
+      const result = res.data as any;
+      const items = result.content ?? result;
+      setData(Array.isArray(items) ? items : []);
+      setTotalCount(result.totalElements ?? (Array.isArray(items) ? items.length : 0));
     });
   };
 
@@ -97,13 +100,14 @@ export default function ConfirmationPrint() {
     <div className="page-content">
       <FilterArea onSearch={handleSearch} showExcel showCsv>
         <FilterRow>
-          <OrgFilter values={orgValues} onChange={setOrgValues} />
+          <OrgFilter values={orgValues} onChange={setOrgValues} label="영업조직" />
           <DateRangeFilter
             label="선정기간"
             startDate={startDate}
             endDate={endDate}
             onStartDateChange={setStartDate}
             onEndDateChange={setEndDate}
+            quickButtons={['당월', '당일', '전월', '전전월', '전체']}
           />
           <span className="filter-label">사원</span>
           <SearchInput

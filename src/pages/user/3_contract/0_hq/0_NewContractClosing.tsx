@@ -81,7 +81,7 @@ export default function NewContractClosing() {
   const [activeSubTab, setActiveSubTab] = useState<string>(SUB_TABS[0]);
 
   // Row 1: 조직
-  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
+  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['0000000010', '', '', '']);
 
   // Row 2: 관리구분, 모집사원, 수금사원
   const [managementType, setManagementType] = useState('collection');
@@ -91,8 +91,8 @@ export default function NewContractClosing() {
   // Row 3: 보험사, 계약일자
   const [insuranceType, setInsuranceType] = useState('all');
   const [insuranceCompany, setInsuranceCompany] = useState('');
-  const [startDate, setStartDate] = useState('');
-  const [endDate, setEndDate] = useState('');
+  const [startDate, setStartDate] = useState('2022-01-01');
+  const [endDate, setEndDate] = useState('2022-01-31');
 
   // Row 4: 계약구분, 계약상태, 마감구분
   const [contractType, setContractType] = useState('all');
@@ -231,8 +231,8 @@ export default function NewContractClosing() {
             onChange={setContractType}
             options={[
               { label: '전체', value: 'all' },
-              { label: '장기', value: 'longterm' },
-              { label: '일반', value: 'general' },
+              { label: '장기', value: '장기' },
+              { label: '일반', value: '일반' },
             ]}
           />
           <SelectFilter
@@ -283,6 +283,10 @@ export default function NewContractClosing() {
             </button>
           ))}
         </div>
+      </div>
+
+      <div className="info-text">
+        ※ "환납화보험료"란, 보험료 납입방법 (월납, 2개월납, 6개월납, 연납, 일시납) 보험료를 월단위로 환산한 보험료를 의미합니다.
       </div>
 
       {/* 상세 계약 리스트 */}

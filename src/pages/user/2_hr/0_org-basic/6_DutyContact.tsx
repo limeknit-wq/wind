@@ -12,9 +12,11 @@ const SEARCH_FIELD_OPTIONS = [
   { label: 'FAX', value: 'fax' },
 ];
 
-const columns = [
-  { key: 'businessUnitName', label: '사업단', width: 80 },
+const branchColumns = [
+  { key: 'businessUnitName', label: '사업단명', width: 80 },
   { key: 'headquartersName', label: '본부', width: 80 },
+  { key: 'branchName', label: '지점명', width: 100 },
+  { key: 'centerTeam', label: '센터팀', width: 80 },
   { key: 'positionDuty', label: '직책/담당업무', width: 120 },
   { key: 'name', label: '성명', width: 80 },
   { key: 'phoneNumber', label: '직통TEL', width: 110 },
@@ -24,9 +26,28 @@ const columns = [
   { key: 'modifyDate', label: '최종수정일', width: 90 },
 ];
 
+const buColumns = [
+  { key: 'businessUnitName', label: '사업단', width: 80 },
+  { key: 'department', label: '부서', width: 80 },
+  { key: 'name', label: '성명', width: 80 },
+  { key: 'positionDuty', label: '직급/직위', width: 100 },
+  { key: 'phoneNumber', label: '직통TEL', width: 110 },
+  { key: 'fax', label: 'FAX', width: 110 },
+  { key: 'email', label: '이메일(네이트온연락처)', width: 180 },
+  { key: 'remarks', label: '비고', width: 100 },
+  { key: 'accounting', label: '회계', width: 40 },
+  { key: 'hr', label: '인사', width: 40 },
+  { key: 'commission', label: '수수료', width: 50 },
+  { key: 'contract', label: '계약', width: 40 },
+  { key: 'complaint', label: '민원', width: 40 },
+  { key: 'compliance', label: '준법', width: 40 },
+  { key: 'guarantee', label: '보증', width: 40 },
+  { key: 'modifyDate', label: '수정일', width: 90 },
+];
+
 export default function DutyContact() {
   const [data, setData] = useState<any[]>([]);
-  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
+  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['0000000010', '', '', '']);
   const [searchField, setSearchField] = useState('name');
   const [searchKeyword, setSearchKeyword] = useState('');
   const [branchNameFilter, setBranchNameFilter] = useState('');
@@ -78,9 +99,9 @@ export default function DutyContact() {
         <button className={`sub-tab ${activeTab === 'bu' ? 'active' : ''}`} onClick={() => handleTabChange('bu')}>사업단연락망</button>
       </div>
       <DataTable
-        columns={columns}
+        columns={activeTab === 'branch' ? branchColumns : buColumns}
         data={filteredData}
-        title="연락망"
+        title={activeTab === 'branch' ? '지점연락망' : '사업단연락망'}
         totalCount={filteredData.length}
         pageSize={9999}
       />

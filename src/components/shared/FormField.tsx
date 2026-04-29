@@ -122,6 +122,7 @@ export function FormDate({ value, onChange, width, disabled }: FormDateProps) {
       className={wp.className}
       style={wp.style}
       value={value}
+      max="9999-12-31"
       onChange={(e) => onChange?.(e.target.value)}
       disabled={disabled}
     />
@@ -143,6 +144,7 @@ export function FormMonth({ value, onChange, width }: FormMonthProps) {
       className={wp.className}
       style={wp.style}
       value={value}
+      max="9999-12"
       onChange={(e) => onChange?.(e.target.value)}
     />
   );

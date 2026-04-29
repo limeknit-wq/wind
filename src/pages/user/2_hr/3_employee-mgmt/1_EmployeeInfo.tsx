@@ -30,7 +30,7 @@ export default function EmployeeInfo() {
   const [rankCode, setRankCode] = useState('');
   const [searchType, setSearchType] = useState('사원명');
   const [searchValue, setSearchValue] = useState('');
-  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
+  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['0000000010', '', '', '']);
   const [selectedOrg, setSelectedOrg] = useState<OrgTreeNode | null>(null);
   const orgTree = useOrgTree();
 

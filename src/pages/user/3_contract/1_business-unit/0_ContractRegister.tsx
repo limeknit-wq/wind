@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
@@ -9,74 +9,116 @@ import {
   RadioFilter,
   SelectFilter,
   TextFilter,
-  SearchInput,
+  getStoreCode,
 } from '../../../../components/shared/FilterField';
+import {
+  FormInput,
+  FormSelect,
+  FormDate,
+  FormSearchField,
+} from '../../../../components/shared/FormField';
 import { contractApi } from '../../../../api/3_contract';
-import { ALL_INSURANCE_OPTIONS } from '../../../../constants/options';
-import { getStoreCode } from '../../../../components/shared/FilterField';
+import {
+  ALL_INSURANCE_OPTIONS,
+  CONTRACT_STATUS_OPTIONS,
+  PAYMENT_CYCLE_OPTIONS,
+} from '../../../../constants/options';
 
 const SUB_TABS = ['생보,장기', '일 반'] as const;
 
 const topColumns = [
   { key: 'contractDate', label: '계약일자', width: 100 },
-  { key: 'partnerCompany', label: '보험사', width: 100 },
+  { key: 'insuranceCompanyName', label: '보험사', width: 100 },
   { key: 'policyNumber', label: '증권번호', width: 120 },
-  { key: 'contractor', label: '계약자명', width: 80 },
-  { key: 'paidPremium', label: '납입보험료', width: 100 },
-  { key: 'Rate', label: '원수사환산P', width: 100 },
-  { key: 'convertedPremium', label: '환산P', width: 80 },
+  { key: 'contractorName', label: '계약자명', width: 80 },
+  { key: 'actualPremium', label: '납입보험료', width: 100 },
+  { key: 'insurerConvertedP1stYear', label: '원수사환산P', width: 100 },
+  { key: 'convertedP1stYear', label: '환산P', width: 80 },
   { key: 'contractStatus', label: '계약상태', width: 80 },
   { key: 'productName', label: '상품명', width: 140 },
-  { key: 'recruitEmployeeCode', label: '모집사원명', width: 90 },
-  { key: 'collectionEmployeeCode', label: '수금사원명', width: 90 },
+  { key: 'recruitEmployeeName', label: '모집사원명', width: 90 },
+  { key: 'collectionEmployeeName', label: '수금사원명', width: 90 },
 ];
 
 const shareColumns = [
-  { key: 'no', label: 'NO', width: 50 },
-  { key: 'shareEmployeeCode', label: '공유사원코드', width: 100 },
-  { key: 'shareEmployeeName', label: '공유사원명', width: 90 },
+  { key: 'policyNumber', label: '증권번호', width: 120 },
+  { key: 'employeeCode', label: '사원코드', width: 100 },
+  { key: 'employeeName', label: '사원명', width: 90 },
   { key: 'shareType', label: '공유구분', width: 80 },
   { key: 'shareRate', label: '공유율', width: 70 },
-  { key: 'remark', label: '비고', width: 150 },
+  { key: 'remarks', label: '비고', width: 150 },
 ];
 
 const paymentHistoryColumns = [
-  { key: 'no', label: 'NO', width: 50 },
-  { key: 'paymentDate', label: '수납일자', width: 100 },
-  { key: 'installment', label: '회차', width: 60 },
-  { key: 'paymentAmount', label: '수납금액', width: 100 },
-  { key: 'paymentMethod', label: '납입방법', width: 80 },
-  { key: 'status', label: '상태', width: 70 },
-  { key: 'remark', label: '비고', width: 150 },
+  { key: 'paymentInstallment', label: '납입회차', width: 70 },
+  { key: 'paymentMonth', label: '최종월도', width: 90 },
+  { key: 'premium', label: '납입보험료', width: 100 },
+  { key: 'paymentDate', label: '영수일자', width: 100 },
+  { key: 'collectionMethod', label: '수금방법', width: 80 },
 ];
 
 export default function ContractRegister() {
-  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
+  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['0000000010', '', '', '']);
   const [activeSubTab, setActiveSubTab] = useState<string>(SUB_TABS[0]);
-  const [startDate, setStartDate] = useState('');
-  const [endDate, setEndDate] = useState('');
+  const [startDate, setStartDate] = useState('2022-01-01');
+  const [endDate, setEndDate] = useState('2022-01-31');
   const [contractType, setContractType] = useState('all');
-  const [insuranceCompany, setInsuranceCompany] = useState('');
+  const [insuranceCompany, setInsuranceCompany] = useState('ISR101');
   const [contractStatus, setContractStatus] = useState('');
-  const [paymentMethod, setPaymentMethod] = useState('');
+  const [paymentCycle, setPaymentCycle] = useState('');
   const [searchCondition, setSearchCondition] = useState('');
   const [searchKeyword, setSearchKeyword] = useState('');
   const [selectedRowIndex, setSelectedRowIndex] = useState<number | undefined>(undefined);
 
   // Detail form states
-  const [recruitEmployee, setRecruitEmployee] = useState('');
-  const [collectionEmployee, setCollectionEmployee] = useState('');
+  const [recruitEmployeeCode, setRecruitEmployeeCode] = useState('');
+  const [collectionEmployeeCode, setCollectionEmployeeCode] = useState('');
+  const [formContractorName, setFormContractorName] = useState('');
+  const [formContractorBirth, setFormContractorBirth] = useState('');
+  const [formContractorPhone, setFormContractorPhone] = useState('');
+  const [formContractorAddress, setFormContractorAddress] = useState('');
+  const [formInsuredName, setFormInsuredName] = useState('');
+  const [formInsuredBirth, setFormInsuredBirth] = useState('');
+  const [formInsuredPhone, setFormInsuredPhone] = useState('');
+  const [formProductName, setFormProductName] = useState('');
+  const [formPolicyNumber, setFormPolicyNumber] = useState('');
+  const [formContractDate, setFormContractDate] = useState('');
+  const [formMonthlyPremium, setFormMonthlyPremium] = useState('');
+  const [formConverted1st, setFormConverted1st] = useState('');
+  const [formConverted2nd, setFormConverted2nd] = useState('');
+  const [formConverted3rd, setFormConverted3rd] = useState('');
+  const [formPaymentCycle, setFormPaymentCycle] = useState('');
+  const [formCollectionMethod, setFormCollectionMethod] = useState('');
+  const [formPaymentPeriod, setFormPaymentPeriod] = useState('');
+  const [formContractStatus, setFormContractStatus] = useState('');
+  const [formLastPaymentDate, setFormLastPaymentDate] = useState('');
+  const [formInstallment, setFormInstallment] = useState('');
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
+  const [shareData, setShareData] = useState<any[]>([]);
+  const [paymentData, setPaymentData] = useState<any[]>([]);
 
   const fetchData = () => {
-    contractApi.getContractsGa({
+    // 검색조건에 따라 파라미터 분기
+    let contractorName: string | undefined;
+    let insuredName: string | undefined;
+    let policyNumber: string | undefined;
+    if (searchKeyword) {
+      if (searchCondition === 'contractor') contractorName = searchKeyword;
+      else if (searchCondition === 'insured') insuredName = searchKeyword;
+      else if (searchCondition === 'policyNumber') policyNumber = searchKeyword;
+    }
+
+    contractApi.getContracts({
       storeCode: getStoreCode(orgValues),
-      partnerCompany: insuranceCompany || undefined,
+      insuranceCompanyCode: insuranceCompany || undefined,
       contractDateFrom: startDate || undefined,
       contractDateTo: endDate || undefined,
       contractStatus: contractStatus || undefined,
       contractType: contractType !== 'all' ? contractType : undefined,
+      contractorName,
+      insuredName,
+      policyNumber,
     }).then((res) => {
       setData(res.data?.content ?? []);
       setTotalCount(res.data?.totalElements ?? 0);
@@ -91,119 +133,221 @@ export default function ContractRegister() {
     // Save logic
   };
 
+  const selectedRow = selectedRowIndex != null ? data[selectedRowIndex] : null;
+
+  useEffect(() => {
+    if (selectedRow) {
+      const contractCode = selectedRow.contractCode;
+      const insuranceCompanyCode = selectedRow.insuranceCompanyCode;
+      const policyNumber = selectedRow.policyNumber;
+
+      if (contractCode) {
+        contractApi.getSharesByContractCode(contractCode).then((res) => {
+          setShareData(res.data?.content ?? []);
+        });
+      } else {
+        setShareData([]);
+      }
+
+      if (insuranceCompanyCode && policyNumber) {
+        contractApi.getPaymentHistory({ insuranceCompanyCode, policyNumber }).then((res) => {
+          setPaymentData(res.data?.content ?? []);
+        });
+      } else {
+        setPaymentData([]);
+      }
+    } else {
+      setShareData([]);
+      setPaymentData([]);
+    }
+  }, [selectedRowIndex]);
+
   const detailContractorFields = [
     [
       {
         label: '모집사원',
         value: (
-          <div className="flex-row">
-            <input type="text" className="filter-input" style={{ width: 120 }} readOnly />
-            <SearchInput
-              value={recruitEmployee}
-              onChange={setRecruitEmployee}
-              placeholder="사원검색"
-              width={120}
-            />
-          </div>
+          <FormSearchField
+            codeValue={selectedRow?.recruitEmployeeCode ?? recruitEmployeeCode}
+            onCodeChange={setRecruitEmployeeCode}
+            nameValue={selectedRow?.recruitEmployeeName ?? ''}
+            onSearch={() => {}}
+            codeWidth={100}
+            nameWidth={120}
+          />
         ),
       },
       {
         label: '수금사원',
         value: (
+          <FormSearchField
+            codeValue={selectedRow?.collectionEmployeeCode ?? collectionEmployeeCode}
+            onCodeChange={setCollectionEmployeeCode}
+            nameValue={selectedRow?.collectionEmployeeName ?? ''}
+            onSearch={() => {}}
+            codeWidth={100}
+            nameWidth={120}
+          />
+        ),
+      },
+    ],
+    [
+      {
+        label: '계약자',
+        value: (
           <div className="flex-row">
-            <input type="text" className="filter-input" style={{ width: 120 }} readOnly />
-            <SearchInput
-              value={collectionEmployee}
-              onChange={setCollectionEmployee}
-              placeholder="사원검색"
-              width={120}
+            <FormSelect
+              value={selectedRow?.contractorType ?? ''}
+              options={[
+                { label: '내국인', value: '내국인' },
+                { label: '외국인', value: '외국인' },
+              ]}
+              width={80}
+              disabled
             />
+            <FormInput value={selectedRow?.contractorName ?? formContractorName} onChange={setFormContractorName} width={120} />
+          </div>
+        ),
+      },
+      {
+        label: '피보험자',
+        value: (
+          <div className="flex-row">
+            <FormSelect
+              value={selectedRow?.insuredType ?? ''}
+              options={[
+                { label: '내국인', value: '내국인' },
+                { label: '외국인', value: '외국인' },
+              ]}
+              width={80}
+              disabled
+            />
+            <FormInput value={selectedRow?.insuredName ?? formInsuredName} onChange={setFormInsuredName} width={120} />
           </div>
         ),
       },
     ],
     [
-      { label: '계약자명', value: <input type="text" className="filter-input" style={{ width: 140 }} /> },
-      { label: '계약자 생년월일', value: <input type="text" className="filter-input" style={{ width: 140 }} placeholder="YYYYMMDD" /> },
+      { label: '계약자 생년월일', value: <FormInput value={selectedRow?.contractorResidentNumber ?? formContractorBirth} onChange={setFormContractorBirth} width={140} placeholder="YYYYMMDD" /> },
+      { label: '피보험자 생년월일', value: <FormInput value={selectedRow?.insuredResidentNumber ?? formInsuredBirth} onChange={setFormInsuredBirth} width={140} placeholder="YYYYMMDD" /> },
     ],
     [
-      { label: '계약자 휴대폰', value: <input type="text" className="filter-input" style={{ width: 140 }} /> },
-      { label: '계약자 주소', value: <input type="text" className="filter-input" style={{ width: 300 }} />, span: 3 },
+      { label: '계약자 휴대폰', value: <FormInput value={selectedRow?.contractorMobile ?? formContractorPhone} onChange={setFormContractorPhone} width={140} /> },
+      { label: '피보험자 휴대폰', value: <FormInput value={selectedRow?.insuredMobile ?? formInsuredPhone} onChange={setFormInsuredPhone} width={140} /> },
     ],
     [
-      { label: '피보험자명', value: <input type="text" className="filter-input" style={{ width: 140 }} /> },
-      { label: '피보험자 생년월일', value: <input type="text" className="filter-input" style={{ width: 140 }} placeholder="YYYYMMDD" /> },
+      { label: '계약자 주소', value: <FormInput value={selectedRow?.contractorAddress1 ?? formContractorAddress} onChange={setFormContractorAddress} width={300} />, span: 3 },
     ],
     [
-      { label: '피보험자 휴대폰', value: <input type="text" className="filter-input" style={{ width: 140 }} /> },
+      { label: '피보험자 주소', value: <FormInput value={selectedRow?.insuredAddress ?? ''} width={300} readOnly />, span: 3 },
+    ],
+    [
+      { label: '계약자 전화번호', value: <FormInput value={selectedRow?.contractorPhone ?? ''} width={140} readOnly /> },
+      { label: '피보험자 전화번호', value: <FormInput value={selectedRow?.insuredPhone ?? ''} width={140} readOnly /> },
     ],
   ];
 
   const detailContractFields = [
     [
-      { label: '상품명', value: <input type="text" className="filter-input" style={{ width: 200 }} /> },
-      { label: '증권번호', value: <input type="text" className="filter-input" style={{ width: 140 }} /> },
-    ],
-    [
-      { label: '계약일자', value: <input type="date" className="filter-date" /> },
-      { label: '보험기간', value: <input type="text" className="filter-input" style={{ width: 140 }} /> },
-    ],
-    [
-      { label: '보험료(월)', value: <input type="text" className="filter-input" style={{ width: 120 }} /> },
       {
-        label: '환산1차',
-        value: <input type="text" className="filter-input" style={{ width: 100 }} />,
+        label: '상품명',
+        value: (
+          <div className="flex-row">
+            <FormInput value={selectedRow?.insuranceTypeCode === '1' ? '생보' : selectedRow?.insuranceTypeCode === '2' ? '손보' : selectedRow?.insuranceTypeCode ?? ''} width={60} readOnly />
+            <FormInput value={selectedRow?.insuranceCompanyName ?? ''} width={100} readOnly />
+            <FormInput value={selectedRow?.productName ?? formProductName} onChange={setFormProductName} width={200} />
+          </div>
+        ),
+        span: 3,
+      },
+      { label: '상품종류', value: <FormInput value={selectedRow?.productGroup ?? ''} width={100} readOnly /> },
+    ],
+    [
+      {
+        label: '계약구분',
+        value: <FormInput value={selectedRow?.contractType ?? ''} width={80} readOnly />,
+      },
+      { label: '상품코드', value: <FormInput value={selectedRow?.productCode ?? ''} width={120} readOnly /> },
+    ],
+    [
+      { label: '증권번호', value: <FormInput value={selectedRow?.policyNumber ?? formPolicyNumber} onChange={setFormPolicyNumber} width={140} /> },
+      { label: '계약일자', value: <FormDate value={selectedRow?.contractDate ?? formContractDate} onChange={setFormContractDate} /> },
+      {
+        label: '보험기간',
+        value: (
+          <div className="flex-row">
+            <FormInput value={selectedRow?.insuranceStartDate ?? ''} width={100} readOnly placeholder="시작일" />
+            <span>~</span>
+            <FormInput value={selectedRow?.expiryDate ?? ''} width={100} readOnly placeholder="만기일" />
+          </div>
+        ),
       },
     ],
     [
-      { label: '환산2차', value: <input type="text" className="filter-input" style={{ width: 100 }} /> },
-      { label: '환산3차', value: <input type="text" className="filter-input" style={{ width: 100 }} /> },
+      { label: '보험료(원)', value: <FormInput value={selectedRow?.actualPremium ?? formMonthlyPremium} onChange={setFormMonthlyPremium} width={120} /> },
+      { label: '환산1차', value: <FormInput value={selectedRow?.convertedP1stYear ?? formConverted1st} onChange={setFormConverted1st} width={100} /> },
+      { label: '환산2차', value: <FormInput value={selectedRow?.convertedP2ndYear ?? formConverted2nd} onChange={setFormConverted2nd} width={100} /> },
+      { label: '환산3차', value: <FormInput value={selectedRow?.convertedP3rdYear ?? formConverted3rd} onChange={setFormConverted3rd} width={100} /> },
     ],
     [
       {
         label: '납입방법',
         value: (
-          <select className="filter-select">
-            <option value="">-선택-</option>
-            <option value="monthly">월납</option>
-            <option value="quarterly">3개월납</option>
-            <option value="semiannual">6개월납</option>
-            <option value="annual">연납</option>
-            <option value="lump">일시납</option>
-          </select>
+          <FormSelect
+            value={selectedRow?.paymentCycle ?? formPaymentCycle}
+            onChange={setFormPaymentCycle}
+            options={['', '월납', '2월납', '3월납', '6월납', '연납', '일시납']}
+            width={120}
+          />
         ),
       },
+      { label: '실납입금액', value: <FormInput value={selectedRow?.originalPremium ?? ''} width={120} readOnly /> },
+      { label: '효율성적', value: <FormInput value={selectedRow?.adjustmentRate ?? ''} width={100} readOnly /> },
+    ],
+    [
       {
         label: '수금방법',
         value: (
-          <select className="filter-select">
-            <option value="">-선택-</option>
-            <option value="auto">자동이체</option>
-            <option value="card">카드</option>
-            <option value="visit">방문수금</option>
-            <option value="virtual">가상계좌</option>
-          </select>
+          <FormSelect
+            value={selectedRow?.collectionMethod ?? formCollectionMethod}
+            onChange={setFormCollectionMethod}
+            options={['', '자동이체', '카드', '방문수금', '가상계좌']}
+            width={120}
+          />
         ),
       },
+      { label: '납입기간', value: <FormInput value={selectedRow?.paymentDueName ?? formPaymentPeriod} onChange={setFormPaymentPeriod} width={100} /> },
+      { label: '납입구분', value: <FormInput value={selectedRow?.paymentPeriodType ?? ''} width={80} readOnly /> },
+      { label: '보험만기구분', value: <FormInput value={selectedRow?.insurancePeriodType ?? ''} width={80} readOnly /> },
     ],
     [
-      { label: '납입기간', value: <input type="text" className="filter-input" style={{ width: 100 }} /> },
+      { label: '초회납일', value: <FormInput value={selectedRow?.insuranceStartDate ?? ''} width={100} readOnly /> },
+    ],
+    [
       {
         label: '계약상태',
         value: (
-          <select className="filter-select">
-            <option value="">-선택-</option>
-            <option value="active">유지</option>
-            <option value="lapsed">실효</option>
-            <option value="cancelled">해지</option>
-            <option value="matured">만기</option>
-          </select>
+          <div className="flex-row">
+            <FormSelect
+              value={selectedRow?.contractStatus ?? formContractStatus}
+              onChange={setFormContractStatus}
+              options={CONTRACT_STATUS_OPTIONS.map(o => o.value ? { label: o.label, value: o.value } : o.label)}
+              width={120}
+            />
+            <FormInput value={selectedRow?.contractDetailStatus ?? ''} width={100} readOnly />
+          </div>
         ),
       },
+      { label: '최종납월', value: <FormInput value={selectedRow?.lastPaymentMonth ?? ''} width={100} readOnly /> },
+      { label: '회차', value: <FormInput value={selectedRow?.lastPaymentInstallment ?? formInstallment} onChange={setFormInstallment} width={80} /> },
+      { label: '최종납일', value: <FormDate value={selectedRow?.lastPaymentDate ?? formLastPaymentDate} onChange={setFormLastPaymentDate} /> },
     ],
     [
-      { label: '최종납일', value: <input type="date" className="filter-date" /> },
-      { label: '회차', value: <input type="text" className="filter-input" style={{ width: 80 }} /> },
+      { label: '상태변경일자', value: <FormInput value={selectedRow?.statusChangeDate ?? ''} width={100} readOnly /> },
+      { label: '이관계약', value: <FormInput value={selectedRow?.contractTransferType ?? ''} width={100} readOnly /> },
+    ],
+    [
+      { label: '비고', value: <FormInput value={selectedRow?.remarks ?? ''} width={400} readOnly />, span: 3 },
     ],
   ];
 
@@ -227,6 +371,7 @@ export default function ContractRegister() {
             endDate={endDate}
             onStartDateChange={setStartDate}
             onEndDateChange={setEndDate}
+            quickButtons={['당일', '당월', '전월', '전전월', '전체']}
           />
         </FilterRow>
         <FilterRow>
@@ -237,8 +382,8 @@ export default function ContractRegister() {
             onChange={setContractType}
             options={[
               { label: '전체', value: 'all' },
-              { label: '장기', value: 'longterm' },
-              { label: '일반', value: 'general' },
+              { label: '장기', value: '장기' },
+              { label: '일반', value: '일반' },
             ]}
           />
           <SelectFilter
@@ -251,26 +396,13 @@ export default function ContractRegister() {
             label="계약상태"
             value={contractStatus}
             onChange={setContractStatus}
-            options={[
-              { label: '-전체-', value: '' },
-              { label: '유지', value: 'active' },
-              { label: '실효', value: 'lapsed' },
-              { label: '해지', value: 'cancelled' },
-              { label: '만기', value: 'matured' },
-            ]}
+            options={CONTRACT_STATUS_OPTIONS}
           />
           <SelectFilter
             label="납입방법"
-            value={paymentMethod}
-            onChange={setPaymentMethod}
-            options={[
-              { label: '-전체-', value: '' },
-              { label: '월납', value: 'monthly' },
-              { label: '3개월납', value: 'quarterly' },
-              { label: '6개월납', value: 'semiannual' },
-              { label: '연납', value: 'annual' },
-              { label: '일시납', value: 'lump' },
-            ]}
+            value={paymentCycle}
+            onChange={setPaymentCycle}
+            options={PAYMENT_CYCLE_OPTIONS}
           />
         </FilterRow>
         <FilterRow>
@@ -294,46 +426,47 @@ export default function ContractRegister() {
         </FilterRow>
       </FilterArea>
 
-      {/* Top DataTable: contract list */}
-      <DataTable
-        columns={topColumns}
-        data={data}
-        totalCount={totalCount}
-        title="계약목록"
-        onRowClick={(_, index) => setSelectedRowIndex(index)}
-        selectedIndex={selectedRowIndex}
-      />
-
-      <div className="mt-3">
-        <div className="sub-tabs">
-          {SUB_TABS.map((tab) => (
-            <button
-              key={tab}
-              type="button"
-              className={`sub-tab${activeSubTab === tab ? ' active' : ''}`}
-              onClick={() => setActiveSubTab(tab)}
-            >
-              {tab}
-            </button>
-          ))}
-        </div>
+      {/* Top DataTable: contract list - flex:none prevents collapse when detail forms below take space */}
+      <div style={{ flex: 'none' }}>
+        <DataTable
+          columns={topColumns}
+          data={data}
+          totalCount={totalCount}
+          title="계약목록"
+          onRowClick={(_, index) => setSelectedRowIndex(index)}
+          selectedIndex={selectedRowIndex}
+        />
       </div>
 
-      <div className="form-stack" style={{ marginTop: 8 }}>
+      {/* Sub-tabs: detail section header */}
+      <div className="sub-tabs mt-2">
+        {SUB_TABS.map((tab) => (
+          <button
+            key={tab}
+            type="button"
+            className={`sub-tab${activeSubTab === tab ? ' active' : ''}`}
+            onClick={() => setActiveSubTab(tab)}
+          >
+            {tab}
+          </button>
+        ))}
+      </div>
+
+      <div className="form-stack">
         <FormTable title="계약자 / 피보험자 정보" fields={detailContractorFields} />
         <FormTable title="계약 정보" fields={detailContractFields} />
 
         <DataTable
           columns={shareColumns}
-          data={[]}
-          totalCount={0}
+          data={shareData}
+          totalCount={shareData.length}
           title="공유사원"
         />
 
         <DataTable
           columns={paymentHistoryColumns}
-          data={[]}
-          totalCount={0}
+          data={paymentData}
+          totalCount={paymentData.length}
           title="수납이력(본사관리)"
         />
       </div>

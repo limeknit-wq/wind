@@ -38,13 +38,13 @@ const columns = [
   { key: 'remarks', label: '비고', width: 150 },
 ];
 
-const SUB_TABS = ['조회', '업로드'] as const;
+const SUB_TABS = ['본사', '금감원'] as const;
 
 export default function InsuranceBranchCodeHq() {
-  const [activeTab, setActiveTab] = useState<string>('조회');
+  const [activeTab, setActiveTab] = useState<string>('본사');
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
-  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
+  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['0000000010', '', '', '']);
   const [insuranceCompany, setInsuranceCompany] = useState('');
   const [branchSearchType, setBranchSearchType] = useState('branchName');
   const [branchSearchText, setBranchSearchText] = useState('');
@@ -94,21 +94,23 @@ export default function InsuranceBranchCodeHq() {
           </button>
         ))}
       </div>
-      {activeTab === '조회' && (
+      {activeTab === '본사' && (
         <DataTable
           columns={columns}
           data={data}
-          title="신청현황"
+          title="관현현황"
           totalCount={totalCount}
           pageSize={10000}
         />
       )}
-      {activeTab === '업로드' && (
-        <div className="card">
-          <div className="card-body">
-            <p style={{ color: 'var(--text-muted)' }}>업로드 기능은 준비 중입니다.</p>
-          </div>
-        </div>
+      {activeTab === '금감원' && (
+        <DataTable
+          columns={columns}
+          data={[]}
+          title="금감원현황"
+          totalCount={0}
+          pageSize={10000}
+        />
       )}
     </div>
   );

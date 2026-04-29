@@ -313,9 +313,9 @@ export const sideMenuData: Record<string, MenuItem[]> = {
       children: [
         { id: 'new-contract-closing', label: '신계약 마감조회(전월)', path: '/contract/hq/new-contract-closing' },
         { id: 'contract-status-hq', label: '계약현황(본사)', path: '/contract/hq/contract-status' },
+        { id: 'contract-status-org', label: '계약현황 본사(조직)', path: '/contract/hq/contract-status-org' },
         { id: 'non-maintained', label: '미유지(연체,실효)', path: '/contract/hq/non-maintained' },
         { id: 'collection-contract', label: '수금계약조회', path: '/contract/hq/collection-contract' },
-        { id: 'contract-status-org', label: '계약현황 본사(조직)', path: '/contract/hq/contract-status-org' },
         { id: 'retention-confirmed', label: '유지율(확정)', path: '/contract/hq/retention-confirmed' },
         { id: 'retention-high', label: '유지율(고액)', path: '/contract/hq/retention-high' },
         { id: 'data-upload', label: '계약데이터업로드현황', path: '/contract/hq/data-upload' },

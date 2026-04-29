@@ -19,64 +19,62 @@ const columns = [
     key: 'currentCollector',
     label: '(현)수금자',
     children: [
-      { key: 'collectionEmployeeCode', label: '본부', width: 80 },
-      { key: 'category', label: '지점', width: 80 },
-      { key: 'employeeCode', label: '사변', width: 60 },
-      { key: 'agentName', label: '이름', width: 80 },
-      { key: 'agentCode', label: '사용연코드', width: 100 },
+      { key: 'collectionHeadquartersName', label: '본부', width: 80 },
+      { key: 'currentCollectionEmployeeCode', label: '사번', width: 80 },
+      { key: 'currentCollectionEmployeeName', label: '이름', width: 80 },
     ],
   },
   {
     key: 'previousCollector',
     label: '(이전)수금자',
     children: [
-      { key: 'recruitEmployeeCode', label: '본부', width: 80 },
-      { key: 'contractTransferYn', label: '지점', width: 80 },
-      { key: 'collectionNumber', label: '사변', width: 60 },
-      { key: 'worker', label: '이름', width: 80 },
-      { key: 'manualRegistration', label: '사용연코드', width: 100 },
+      { key: 'previousHeadquartersName', label: '본부', width: 80 },
+      { key: 'previousCollectionEmployeeCode', label: '사번', width: 80 },
+      { key: 'previousCollectionEmployeeName', label: '이름', width: 80 },
     ],
   },
+  { key: 'transferDate', label: '이관일자', width: 100 },
+  { key: 'transferType', label: '이관구분', width: 80 },
+  { key: 'transferReason', label: '이관사유', width: 100 },
   { key: 'policyNumber', label: '증권번호', width: 120 },
-  { key: 'recruitEmployeeCode', label: '모집사원명', width: 90 },
-  { key: 'collectionEmployeeCode', label: '수금사원명', width: 90 },
-  { key: 'insuranceCompany', label: '보험사명', width: 100 },
+  { key: 'recruitEmployeeName', label: '모집사원명', width: 90 },
+  { key: 'insuranceCompanyName', label: '보험사명', width: 100 },
   { key: 'productName', label: '상품명', width: 140 },
-  { key: 'paymentCycle', label: '종류', width: 60 },
-  { key: 'premium', label: '납입보험료', width: 100 },
-  { key: 'elapsedInstallment', label: '환산보험료', width: 100 },
-  { key: 'transferDate', label: '납입방법', width: 80 },
+  { key: 'paymentCycle', label: '납입주기', width: 60 },
+  { key: 'originalPremium', label: '납입보험료', width: 100 },
+  { key: 'monthlyConvertedPremium', label: '환산보험료', width: 100 },
+  { key: 'contractorName', label: '계약자', width: 80 },
   { key: 'contractDate', label: '계약일자', width: 100 },
-  { key: 'collectionDate', label: '만기일자', width: 100 },
+  { key: 'maturityDate', label: '만기일자', width: 100 },
 ];
 
 const footerData: Record<string, any> = {
   no: '합계',
-  collectionEmployeeCode: '',
-  category: '',
-  employeeCode: '',
-  agentName: '',
-  agentCode: '',
-  recruitEmployeeCode: '',
-  contractTransferYn: '',
-  collectionNumber: '',
-  worker: '',
-  manualRegistration: '',
+  collectionHeadquartersName: '',
+  currentCollectionEmployeeCode: '',
+  currentCollectionEmployeeName: '',
+  previousHeadquartersName: '',
+  previousCollectionEmployeeCode: '',
+  previousCollectionEmployeeName: '',
+  transferDate: '',
+  transferType: '',
+  transferReason: '',
   policyNumber: '',
-  insuranceCompany: '',
+  recruitEmployeeName: '',
+  insuranceCompanyName: '',
   productName: '',
   paymentCycle: '',
-  premium: '0',
-  elapsedInstallment: '0',
-  transferDate: '',
+  originalPremium: '0',
+  monthlyConvertedPremium: '0',
+  contractorName: '',
   contractDate: '',
-  collectionDate: '',
+  maturityDate: '',
 };
 
 export default function CollectionTransferInquiry() {
-  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
-  const [startDate, setStartDate] = useState('');
-  const [endDate, setEndDate] = useState('');
+  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['0000000010', '', '', '']);
+  const [startDate, setStartDate] = useState('2022-01-01');
+  const [endDate, setEndDate] = useState('2022-01-31');
   const [orgCriteria, setOrgCriteria] = useState('received');
   const [receivedEmployee, setReceivedEmployee] = useState('');
   const [sentEmployee, setSentEmployee] = useState('');
@@ -86,16 +84,19 @@ export default function CollectionTransferInquiry() {
   const [totalCount, setTotalCount] = useState(0);
 
   const fetchData = () => {
-    contractApi.getCollections({
+    contractApi.getCollectionTransfer({
       storeCode: getStoreCode(orgValues),
-      collectionDateFrom: startDate || undefined,
-      collectionDateTo: endDate || undefined,
-      collectionEmployeeCode: receivedEmployee || undefined,
-      recruitEmployeeCode: sentEmployee || undefined,
-      collectionStatus: transferReason || undefined,
+      transferDateFrom: startDate?.replace(/-/g, '') || undefined,
+      transferDateTo: endDate?.replace(/-/g, '') || undefined,
+      receivedEmployeeCode: receivedEmployee || undefined,
+      sentEmployeeCode: sentEmployee || undefined,
+      transferType: transferType || undefined,
+      transferReason: transferReason || undefined,
     }).then((res) => {
-      setData((res.data?.content ?? []).map((item: any, idx: number) => ({ ...item, no: idx + 1 })));
-      setTotalCount(res.data?.totalElements ?? 0);
+      const result = res.data as any;
+      const items = result.content ?? result.result ?? result;
+      setData(Array.isArray(items) ? items.map((item: any, idx: number) => ({ ...item, no: idx + 1 })) : []);
+      setTotalCount(result.totalElements ?? (Array.isArray(items) ? items.length : 0));
     });
   };
 
@@ -114,6 +115,7 @@ export default function CollectionTransferInquiry() {
             endDate={endDate}
             onStartDateChange={setStartDate}
             onEndDateChange={setEndDate}
+            quickButtons={['당일', '당월', '전월', '전전월', '전체']}
           />
           <RadioFilter
             label="조직기준"

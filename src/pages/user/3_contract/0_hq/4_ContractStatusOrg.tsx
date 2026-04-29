@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
-import Tree, { type TreeNode } from '../../../../components/shared/Tree';
+import OrgTree from '../../../../components/shared/OrgTree';
 import {
   OrgFilter,
   getStoreCode,
@@ -20,6 +20,7 @@ import {
   COLLECTION_STATUS_OPTIONS,
   EMPLOYEE_STATUS_OPTIONS,
 } from '../../../../constants/options';
+import { useOrgTreeWithRoot, orgStore, type OrgTreeNode } from '../../../../store/orgStore';
 
 const SUB_TABS = ['보유계약'] as const;
 
@@ -69,27 +70,16 @@ const footerData: Record<string, any> = {
   receiptStatus: '',
 };
 
-const orgTreeData: TreeNode[] = [
-  {
-    id: 'root',
-    name: '루트',
-    children: [
-      { id: 'hq1', name: '본사' },
-      { id: 'bu1', name: '사업단1' },
-      { id: 'bu2', name: '사업단2' },
-    ],
-  },
-];
-
 export default function ContractStatusOrg() {
+  const orgTreeWithRoot = useOrgTreeWithRoot();
   const [activeSubTab, setActiveSubTab] = useState<string>(SUB_TABS[0]);
-  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
+  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['0000000010', '', '', '']);
   const [managementType, setManagementType] = useState('collection');
   const [insuranceType, setInsuranceType] = useState('all');
   const [insuranceCompany, setInsuranceCompany] = useState('');
-  const [startDate, setStartDate] = useState('');
-  const [endDate, setEndDate] = useState('');
-  const [contractType, setContractType] = useState('all');
+  const [startDate, setStartDate] = useState('2022-01-01');
+  const [endDate, setEndDate] = useState('2022-01-31');
+  const [contractType, setContractType] = useState('장기');
   const [contractStatus, setContractStatus] = useState('');
   const [collectionStatus, setCollectionStatus] = useState('');
   const [employeeStatus, setEmployeeStatus] = useState('');
@@ -99,9 +89,13 @@ export default function ContractStatusOrg() {
   const [recruitEmployee, setRecruitEmployee] = useState('');
   const [collectionEmployee, setCollectionEmployee] = useState('');
   const [includeClosedDismissed, setIncludeClosedDismissed] = useState(false);
-  const [selectedOrgId, setSelectedOrgId] = useState('root');
+  const [selectedOrgCode, setSelectedOrgCode] = useState<string | undefined>(undefined);
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
+
+  useEffect(() => {
+    orgStore.fetch();
+  }, []);
 
   const fetchData = () => {
     contractApi.getContracts({
@@ -180,7 +174,7 @@ export default function ContractStatusOrg() {
             endDate={endDate}
             onStartDateChange={setStartDate}
             onEndDateChange={setEndDate}
-            showQuickButtons={false}
+            quickButtons={['당일', '당월', '전월', '전전월', '전체']}
           />
         </FilterRow>
         <FilterRow>
@@ -191,8 +185,8 @@ export default function ContractStatusOrg() {
             onChange={setContractType}
             options={[
               { label: '전체', value: 'all' },
-              { label: '장기', value: 'longterm' },
-              { label: '일반', value: 'general' },
+              { label: '장기', value: '장기' },
+              { label: '일반', value: '일반' },
             ]}
           />
           <SelectFilter
@@ -239,6 +233,16 @@ export default function ContractStatusOrg() {
         </FilterRow>
       </FilterArea>
 
+      <div className="info-text">
+        ※ 가상계좌 · 방문수금 · 부활건 등은 원수사 수금반영이 늦기 때문에 메가넷 수금확인시 참고바랍니다.
+      </div>
+      <div className="info-text">
+        ※ 계약상태가 정상이고 수납상태가 실효,실효예정인 경우 수납반영이 되지 않았거나 이관 또는 미성립계약일 수 있습니다.
+      </div>
+      <div className="info-text">
+        ※ "환납화보험료"란, 보험료 납입방법 (월납, 2개월납, 6개월납, 연납, 일시납) 보험료를 월단위로 환산한 보험료를 의미합니다.
+      </div>
+
       {/* Split layout: Org tree + Table */}
       <div style={{ display: 'flex', gap: 16, marginTop: 16 }}>
         {/* Left: Organization Tree */}
@@ -263,13 +267,11 @@ export default function ContractStatusOrg() {
           >
             조직
           </div>
-          <div style={{ padding: '4px 0' }}>
-            <Tree
-              nodes={orgTreeData}
-              selectedId={selectedOrgId}
-              onSelect={setSelectedOrgId}
-            />
-          </div>
+          <OrgTree
+            nodes={orgTreeWithRoot}
+            selectedCode={selectedOrgCode}
+            onSelect={(node: OrgTreeNode) => setSelectedOrgCode(node.storeCode)}
+          />
         </div>
 
         {/* Right: Table area */}

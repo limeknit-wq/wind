@@ -5,45 +5,46 @@ import DataTable from '../../../../components/shared/DataTable';
 import {
   OrgFilter,
   DateRangeFilter,
+  getStoreCode,
 } from '../../../../components/shared/FilterField';
+import { contractApi } from '../../../../api/3_contract';
 
 const columns = [
   {
     key: 'recruitEmployee',
     label: '모집사원',
     children: [
-      { key: 'recruitName', label: '사원명', width: 80 },
-      { key: 'recruitCode', label: '사원코드', width: 90 },
+      { key: 'recruitEmployeeName', label: '사원명', width: 80 },
+      { key: 'recruitEmployeeCode', label: '사원코드', width: 90 },
     ],
   },
   {
     key: 'collectionEmployee',
     label: '수금사원',
     children: [
-      { key: 'collectionName', label: '사원명', width: 80 },
-      { key: 'collectionCode', label: '사원코드', width: 90 },
+      { key: 'collectionEmployeeName', label: '사원명', width: 80 },
+      { key: 'collectionEmployeeCode', label: '사원코드', width: 90 },
     ],
   },
   {
     key: 'contractorInfo',
     label: '계약자',
     children: [
-      { key: 'contractorName', label: '계약자명', width: 80 },
-      { key: 'contractorBirthDate', label: '생년월일', width: 100 },
-      { key: 'contractorPhone', label: '휴대폰', width: 120 },
+      { key: 'contractor', label: '계약자명', width: 80 },
+      { key: 'contractorResidentNumber', label: '생년월일', width: 100 },
+      { key: 'contractorMobile', label: '휴대폰', width: 120 },
     ],
   },
-  { key: 'lifeNonLifeType', label: '생손보구분', width: 80 },
   {
     key: 'insuredInfo',
     label: '피보험자',
     children: [
-      { key: 'insuredName', label: '피보험자명', width: 80 },
-      { key: 'insuredBirthDate', label: '생년월일', width: 100 },
-      { key: 'insuredPhone', label: '휴대폰', width: 120 },
+      { key: 'insured', label: '피보험자명', width: 80 },
+      { key: 'insuredResidentNumber', label: '생년월일', width: 100 },
+      { key: 'insuredMobile', label: '휴대폰', width: 120 },
     ],
   },
-  { key: 'insuranceCompany', label: '보험사', width: 100 },
+  { key: 'partnerCompany', label: '보험사', width: 100 },
   { key: 'productName', label: '상품명', width: 140 },
   { key: 'policyNumber', label: '증권번호', width: 120 },
   { key: 'contractDate', label: '계약일자', width: 100 },
@@ -51,45 +52,68 @@ const columns = [
     key: 'insurancePeriod',
     label: '보험기간',
     children: [
-      { key: 'periodStartDate', label: '시작일자', width: 100 },
-      { key: 'periodEndDate', label: '종료일자', width: 100 },
+      { key: 'DateValue', label: '시작일자', width: 100 },
+      { key: 'maturityDate', label: '종료일자', width: 100 },
     ],
   },
-  { key: 'paymentPremium', label: '납입보험료', width: 100 },
+  { key: 'paidPremium', label: '납입보험료', width: 100 },
+  { key: 'convertedPremium', label: '환산보험료', width: 100 },
+  { key: 'collectionMethod', label: '수금방법', width: 80 },
+  { key: 'transferDate', label: '이체일자', width: 90 },
+  { key: 'paymentMethod', label: '납입방법', width: 80 },
+  { key: 'contractStatus', label: '계약상태', width: 80 },
+  { key: 'remarks', label: '비고', width: 150 },
 ];
 
 export default function SimpleContractRegister() {
-  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
-  const [startDate, setStartDate] = useState('');
-  const [endDate, setEndDate] = useState('');
+  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['0000000010', '', '', '']);
+  const [startDate, setStartDate] = useState('2022-01-01');
+  const [endDate, setEndDate] = useState('2022-01-31');
   const [data, setData] = useState<any[]>([]);
+  const [totalCount, setTotalCount] = useState(0);
 
   const handleSearch = () => {
-    // Search logic
+    contractApi.getContractsGa({
+      storeCode: getStoreCode(orgValues),
+      contractDateFrom: startDate?.replace(/-/g, '') || undefined,
+      contractDateTo: endDate?.replace(/-/g, '') || undefined,
+      page: 0,
+      size: 10000,
+    }).then((res) => {
+      const result = res.data as any;
+      const items = result.content ?? result;
+      setData(Array.isArray(items) ? items : []);
+      setTotalCount(result.totalElements ?? (Array.isArray(items) ? items.length : 0));
+    });
   };
 
   const handleAddRow = () => {
     setData((prev) => [
       ...prev,
       {
-        recruitName: '',
-        recruitCode: '',
-        collectionName: '',
-        collectionCode: '',
-        contractorName: '',
-        contractorBirthDate: '',
-        contractorPhone: '',
-        lifeNonLifeType: '',
-        insuredName: '',
-        insuredBirthDate: '',
-        insuredPhone: '',
-        insuranceCompany: '',
+        recruitEmployeeName: '',
+        recruitEmployeeCode: '',
+        collectionEmployeeName: '',
+        collectionEmployeeCode: '',
+        contractor: '',
+        contractorResidentNumber: '',
+        contractorMobile: '',
+        insured: '',
+        insuredResidentNumber: '',
+        insuredMobile: '',
+        partnerCompany: '',
         productName: '',
         policyNumber: '',
         contractDate: '',
-        periodStartDate: '',
-        periodEndDate: '',
-        paymentPremium: '',
+        DateValue: '',
+        maturityDate: '',
+        paidPremium: '',
+        convertedPremium: '',
+        collectionMethod: '',
+        transferDate: '',
+        paymentMethod: '',
+        contractStatus: '',
+        remarks: '',
       },
     ]);
   };
@@ -109,18 +133,19 @@ export default function SimpleContractRegister() {
             endDate={endDate}
             onStartDateChange={setStartDate}
             onEndDateChange={setEndDate}
+            quickButtons={['당월', '당일', '전월', '전전월', '전체']}
           />
         </FilterRow>
       </FilterArea>
 
-      <div className="warning-text" style={{ fontWeight: 600 }}>
-        ※ 계약간편등록은 사업단에서 간편하게 계약을 등록하는 기능입니다. 등록 후 본사에서 확인/승인 절차가 필요합니다.
+      <div className="info-text" style={{ color: 'var(--color-danger)', fontWeight: 600 }}>
+        ※ 본 메뉴는 ■은 계약입력을 위한 메뉴로 계약 입력 후 저장만 가능합니다. 입력된 계약의 수정, 삭제처리는 [계약등록(사업단)] 메뉴에서 처리 바랍니다.
       </div>
 
       <div className="page-top-bar">
         <div className="section-title">
           <span>조회건수</span>
-          <span className="record-count">[총 {data.length} 건]</span>
+          <span className="record-count">[총 {totalCount} 건]</span>
         </div>
         <div className="page-actions" style={{ marginBottom: 0 }}>
           <button type="button" className="btn btn-sm" onClick={handleAddRow}>
@@ -135,7 +160,8 @@ export default function SimpleContractRegister() {
       <DataTable
         columns={columns}
         data={data}
-        totalCount={data.length}
+        totalCount={totalCount}
+        pageSize={10000}
       />
     </div>
   );

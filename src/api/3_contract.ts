@@ -225,6 +225,16 @@ export const contractApi = {
     employmentStatus?: string;
   }) => apiClient.get('/v1/contract/retention-rate', { params }),
 
+  /** 유지율(고액) FP별 */
+  getRetentionRateHigh: (params?: {
+    storeCode?: string;
+    employeeCode?: string;
+    employeeName?: string;
+    calculationMonth?: string;
+    insuranceCompanyCode?: string;
+    employmentStatus?: string;
+  }) => apiClient.get('/v1/contract/retention-rate-high', { params }),
+
   // ── Data Upload endpoints (/api/v1/contract/data-upload) ──
 
   /** 메가넷 업로드 현황 조회 */

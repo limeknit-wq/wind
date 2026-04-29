@@ -20,67 +20,65 @@ const columns = [
     key: 'collectionEmployeeInfo',
     label: '수금원정보',
     children: [
-      { key: 'contractTransferType', label: '사업단', width: 80 },
-      { key: 'endorsementType', label: '본부', width: 80 },
-      { key: 'receiptStatus', label: '지점', width: 80 },
-      { key: 'collectionMethod', label: '센터(팀)', width: 80 },
-      { key: 'collectionAgentCode', label: '팀', width: 60 },
+      { key: 'businessUnitName', label: '사업단', width: 80 },
+      { key: 'headquartersName', label: '본부', width: 80 },
+      { key: 'subBranchName', label: '지점', width: 80 },
+      { key: 'centerName', label: '센터(팀)', width: 80 },
+      { key: 'teamName', label: '팀', width: 60 },
       { key: 'collectionEmployeeCode', label: '실원', width: 60 },
-      { key: 'recruitEmployeeCode', label: '사원명', width: 80 },
+      { key: 'collectionEmployeeName', label: '사원명', width: 80 },
     ],
   },
-  { key: 'contractStatus', label: '계약상태', width: 80 },
-  { key: 'contractDetailStatus', label: '수납상태', width: 80 },
-  { key: 'insuranceCompanyCode', label: '보험사', width: 100 },
+  { key: 'contractStatusName', label: '계약상태', width: 80 },
+  { key: 'collectionStatus', label: '수납상태', width: 80 },
+  { key: 'insuranceCompanyName', label: '보험사', width: 100 },
   { key: 'policyNumber', label: '증권번호', width: 120 },
   { key: 'contractDate', label: '계약일자', width: 100 },
   { key: 'productName', label: '상품명', width: 140 },
   { key: 'paymentCycle', label: '납입주기', width: 70 },
   { key: 'contractorName', label: '계약자', width: 80 },
-  { key: 'actualPremium', label: '보험료', width: 100 },
+  { key: 'originalPremium', label: '보험료', width: 100 },
   { key: 'insuredName', label: '피보험자', width: 80 },
-  { key: 'monthlyPremium', label: '보험료', width: 100 },
   { key: 'lastPaymentDate', label: '최종납입일', width: 100 },
+  { key: 'lastPaymentMonth', label: '최종납입월', width: 80 },
   { key: 'paymentDueName', label: '납입방법', width: 80 },
-  { key: 'statusChangeDate', label: '환종결과일', width: 100 },
-  { key: 'paymentDueCode', label: '납일기간', width: 80 },
   { key: 'insurancePeriod', label: '보험기간', width: 80 },
+  { key: 'maturityDate', label: '만기일', width: 100 },
 ];
 
 const footerData: Record<string, any> = {
   no: '합계',
-  contractTransferType: '',
-  endorsementType: '',
-  receiptStatus: '',
-  collectionMethod: '',
-  collectionAgentCode: '',
+  businessUnitName: '',
+  headquartersName: '',
+  subBranchName: '',
+  centerName: '',
+  teamName: '',
   collectionEmployeeCode: '',
-  recruitEmployeeCode: '',
-  contractStatus: '',
-  contractDetailStatus: '',
-  insuranceCompanyCode: '',
+  collectionEmployeeName: '',
+  contractStatusName: '',
+  collectionStatus: '',
+  insuranceCompanyName: '',
   policyNumber: '',
   contractDate: '',
   productName: '',
   paymentCycle: '',
   contractorName: '',
-  actualPremium: '0',
+  originalPremium: '0',
   insuredName: '',
-  monthlyPremium: '0',
   lastPaymentDate: '',
+  lastPaymentMonth: '',
   paymentDueName: '',
-  statusChangeDate: '',
-  paymentDueCode: '',
   insurancePeriod: '',
+  maturityDate: '',
 };
 
 export default function NonMaintained() {
-  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
+  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['0000000010', '', '', '']);
   const [insuranceType, setInsuranceType] = useState('all');
   const [insuranceCompany, setInsuranceCompany] = useState('');
-  const [collectionStatusVal, setCollectionStatusVal] = useState('overdue');
-  const [startDate, setStartDate] = useState('');
-  const [endDate, setEndDate] = useState('');
+  const [collectionStatusVal, setCollectionStatusVal] = useState('연체');
+  const [startDate, setStartDate] = useState('2022-01');
+  const [endDate, setEndDate] = useState('2022-01');
   const [collectionEmployeeCode, setCollectionEmployeeCode] = useState('');
   const [contractor, setContractor] = useState('');
   const [insured, setInsured] = useState('');
@@ -89,19 +87,21 @@ export default function NonMaintained() {
   const [totalCount, setTotalCount] = useState(0);
 
   const fetchData = () => {
-    contractApi.getContracts({
+    contractApi.getOverdueLapsed({
       storeCode: getStoreCode(orgValues),
       insuranceCompanyCode: insuranceCompany || undefined,
-      insuranceTypeCode: insuranceType !== 'all' ? insuranceType : undefined,
-      contractDateFrom: startDate || undefined,
-      contractDateTo: endDate || undefined,
-      collectionEmployeeCode: collectionEmployeeCode || undefined,
+      collectionStatus: collectionStatusVal || undefined,
+      contractMonthFrom: startDate?.replace(/-/g, '') || undefined,
+      contractMonthTo: endDate?.replace(/-/g, '') || undefined,
+      employeeCode: collectionEmployeeCode || undefined,
       contractorName: contractor || undefined,
       insuredName: insured || undefined,
       policyNumber: policyNumber || undefined,
     }).then((res) => {
-      setData((res.data?.content ?? []).map((item: any, idx: number) => ({ ...item, no: idx + 1 })));
-      setTotalCount(res.data?.totalElements ?? 0);
+      const result = res.data as any;
+      const items = result.content ?? result.result ?? result;
+      setData(Array.isArray(items) ? items.map((item: any, idx: number) => ({ ...item, no: idx + 1 })) : []);
+      setTotalCount(result.totalElements ?? (Array.isArray(items) ? items.length : 0));
     });
   };
 
@@ -136,8 +136,8 @@ export default function NonMaintained() {
             value={collectionStatusVal}
             onChange={setCollectionStatusVal}
             options={[
-              { label: '연체', value: 'overdue' },
-              { label: '실효', value: 'lapsed' },
+              { label: '연체', value: '연체' },
+              { label: '실효', value: '실효' },
             ]}
           />
         </FilterRow>
@@ -148,6 +148,7 @@ export default function NonMaintained() {
             endDate={endDate}
             onStartDateChange={setStartDate}
             onEndDateChange={setEndDate}
+            quickButtons={['당월', '전월', '전전월', '전체']}
           />
           <span style={{ fontSize: 12, color: 'var(--color-danger)', marginLeft: 4 }}>
             (기간은 가능하면 1개월씩)
@@ -178,11 +179,11 @@ export default function NonMaintained() {
         </FilterRow>
       </FilterArea>
 
-      <div className="warning-text">
-        ※ 루트넷 본사DATA 기준으로 조회됩니다.
+      <div className="info-text">
+        ※ 메가넷 본사DATA 기준(가상계좌 · 방문수금 · 부활건 등은 원수사 수금반영이 늦기 때문에 메가넷 수금확인시 참고바랍니다.)
       </div>
-      <div className="warning-text">
-        ※ 보험사에서 제공하는 데이터 기준이며, 실제와 다를 수 있습니다.
+      <div className="info-text">
+        ※ 계약상태가 정상이고 수납상태가 실효,실효예정인 경우 수납반영이 되지 않았거나 이관 또는 미성립계약일 수 있습니다.
       </div>
 
       <DataTable

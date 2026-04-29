@@ -23,7 +23,7 @@ const agentCodeColumns = [
 
 export default function EmployeeInfoAdmin() {
   const [activeSubTab, setActiveSubTab] = useState<string>(SUB_TABS[0]);
-  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
+  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['0000000010', '', '', '']);
   const [rankCode, setRankCode] = useState('');
   const [employmentType, setEmploymentType] = useState('전체');
   const [searchType, setSearchType] = useState('사원명');

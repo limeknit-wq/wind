@@ -6,11 +6,14 @@ import { OrgFilter, DateRangeFilter, getStoreCode } from '../../../../components
 import { hrApi } from '../../../../api/2_hr';
 
 const columns = [
+  { key: 'businessUnitName', label: '사업단명', width: 80 },
+  { key: 'headquartersName', label: '본부', width: 80 },
+  { key: 'branchName', label: '지점', width: 100 },
   { key: 'requestType', label: '요청형태', width: 80 },
+  { key: 'insuranceCompany', label: '보험사', width: 100 },
   { key: 'requestDate', label: '요청일', width: 100 },
   { key: 'requestManager', label: '요청담당자', width: 100 },
   { key: 'requestManagerPhone', label: '전화번호', width: 120 },
-  { key: 'insuranceCompany', label: '보험사', width: 100 },
   { key: 'pc', label: 'PC', width: 50 },
   { key: 'printer', label: '프린터', width: 60 },
   { key: 'line', label: '회선', width: 60 },
@@ -24,9 +27,9 @@ const columns = [
 
 export default function InsuranceItRequest() {
   const [data, setData] = useState<any[]>([]);
-  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
-  const [startDate, setStartDate] = useState('');
-  const [endDate, setEndDate] = useState('');
+  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['0000000010', '', '', '']);
+  const [startDate, setStartDate] = useState('2022-01-01');
+  const [endDate, setEndDate] = useState('2022-01-31');
 
   const fetchData = () => {
     hrApi.getInsuranceItRequest({

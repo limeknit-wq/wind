@@ -40,7 +40,7 @@ export default function OrgStatus() {
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
   const [includeClosed, setIncludeClosed] = useState(false);
-  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
+  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['0000000010', '', '', '']);
 
   const fetchData = () => {
     hrApi.getStores({

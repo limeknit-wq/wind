@@ -7,15 +7,16 @@ import { complianceApi } from '../../../../api/7_compliance';
 import { COMPLAINT_TYPE_OPTIONS, PROCESSING_STATUS_OPTIONS } from '../../../../constants/options';
 
 const columns = [
-  { key: 'Number', label: '번호', width: 60 },
-  { key: 'colUnnamed', label: '접수일', width: 100 },
+  { key: 'serialNumber', label: '번호', width: 60 },
+  { key: 'receptionDate', label: '접수일', width: 100 },
   { key: 'complaintCategory', label: '민원구분', width: 100 },
-  { key: 'complaint', label: '접수사항', width: 200 },
-  { key: 'relatedEmployeeCode', label: '관련사원', width: 100 },
-  { key: 'progressStatus', label: '처리현황', width: 80 },
-  { key: 'processingResult', label: '처리결과', width: 100 },
-  { key: 'DateValue', label: '처리일', width: 100 },
-  { key: 'remarks', label: '비고', width: 150 },
+  { key: 'complaintContent', label: '접수사항', width: 200 },
+  { key: 'EmployeeCode', label: '관련사원', width: 100 },
+  { key: 'EmployeeName', label: '사원명', width: 80 },
+  { key: 'processingCategory', label: '처리현황', width: 80 },
+  { key: 'complaintProcessing', label: '처리결과', width: 100 },
+  { key: 'complaintProcessing_ProcessDate', label: '처리일', width: 100 },
+  { key: 'etc', label: '비고', width: 150 },
 ];
 
 export default function InsuranceVoc() {
@@ -35,10 +36,10 @@ export default function InsuranceVoc() {
   const fetchData = useCallback(
     async (fetchPage?: number) => {
       try {
-        const res = await complianceApi.getComplaints({
-      storeCode: getStoreCode(orgValues),
+        const res = await complianceApi.getInsuranceCompanyComplaints({
+          storeCode: getStoreCode(orgValues),
           complaintCategory: complaintType || undefined,
-          status: processingStatus || undefined,
+          processingCategory: processingStatus || undefined,
           startDate: startDate || undefined,
           endDate: endDate || undefined,
           page: fetchPage ?? page,

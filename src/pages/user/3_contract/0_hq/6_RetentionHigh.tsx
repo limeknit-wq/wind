@@ -75,22 +75,23 @@ const footerData: Record<string, any> = {
 };
 
 export default function RetentionHigh() {
-  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
-  const [targetMonth, setTargetMonth] = useState('');
+  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['0000000010', '', '', '']);
+  const [targetMonth, setTargetMonth] = useState('202201');
   const [employee, setEmployee] = useState('');
   const [insuranceType, setInsuranceType] = useState('all');
-  const [insuranceCompany, setInsuranceCompany] = useState('');
+  const [insuranceCompany, setInsuranceCompany] = useState('ISR101');
   const [searchCriteria, setSearchCriteria] = useState('division');
   const [includeOrgName, setIncludeOrgName] = useState(false);
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
 
   const fetchData = () => {
-    contractApi.getContracts({
+    const month = targetMonth ? targetMonth.replace(/-/g, '').substring(0, 6) : undefined;
+    contractApi.getRetentionRateHigh({
       storeCode: getStoreCode(orgValues),
+      calculationMonth: month,
       insuranceCompanyCode: insuranceCompany || undefined,
-      insuranceTypeCode: insuranceType !== 'all' ? insuranceType : undefined,
-      recruitEmployeeCode: employee || undefined,
+      employeeCode: employee || undefined,
     }).then((res) => {
       setData(res.data?.content ?? []);
       setTotalCount(res.data?.totalElements ?? 0);
@@ -112,6 +113,7 @@ export default function RetentionHigh() {
             endDate={targetMonth}
             onStartDateChange={setTargetMonth}
             onEndDateChange={setTargetMonth}
+            quickButtons={['당월', '전월', '전전월']}
           />
           <span className="filter-label">사원</span>
           <SearchInput
@@ -165,7 +167,7 @@ export default function RetentionHigh() {
       </div>
 
       <div className="info-text">
-        ※ 해당월도 산출 고액계약유지율 데이터 기준으로 산출됩니다.
+        · 유지율을 클릭하면 상세내역을 볼 수 있습니다.
       </div>
 
       <DataTable

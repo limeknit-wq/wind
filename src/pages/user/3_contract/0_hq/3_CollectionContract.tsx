@@ -67,7 +67,7 @@ const footerData: Record<string, any> = {
 };
 
 export default function CollectionContract() {
-  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
+  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['0000000010', '', '', '']);
   const [lastPaymentStartDate, setLastPaymentStartDate] = useState('');
   const [lastPaymentEndDate, setLastPaymentEndDate] = useState('');
   const [insuranceType, setInsuranceType] = useState('all');
@@ -113,6 +113,7 @@ export default function CollectionContract() {
             endDate={lastPaymentEndDate}
             onStartDateChange={setLastPaymentStartDate}
             onEndDateChange={setLastPaymentEndDate}
+            quickButtons={['당월', '전월', '전전월']}
           />
         </FilterRow>
         <FilterRow>

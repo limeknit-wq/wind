@@ -6,16 +6,20 @@ import { OrgFilter, RadioFilter, DateRangeFilter, CheckboxFilter, getStoreCode }
 import { hrApi } from '../../../../api/2_hr';
 
 const columns = [
-  { key: 'businessUnitCode', label: '사업단', width: 80 },
-  { key: 'headquartersCode', label: '본부', width: 80 },
-  { key: 'subBranchCode', label: '지점', width: 80 },
-  { key: 'teamCode', label: '센터(팀)', width: 80 },
+  { key: 'businessUnitName', label: '사업단명', width: 90 },
+  { key: 'headquartersName', label: '본부명', width: 90 },
+  { key: 'branchName', label: '지점명', width: 100 },
+  { key: 'centerName', label: '센터명', width: 80 },
+  { key: 'teamName', label: '팀명', width: 80 },
   { key: 'employeeCode', label: '사원코드', width: 80 },
   { key: 'employeeName', label: '사원명', width: 70 },
-  { key: 'rankCode', label: '직급', width: 60 },
+  { key: 'rankCode', label: '직급', width: 50 },
+  { key: 'employeeType', label: '사원구분', width: 70 },
+  { key: 'positionName', label: '직책', width: 60 },
   { key: 'joinDate', label: '입사일', width: 90 },
-  { key: 'employmentType', label: '재적구분', width: 70 },
   { key: 'resignDate', label: '퇴사일', width: 90 },
+  { key: 'employmentType', label: '재적구분', width: 70 },
+  { key: 'mobile', label: '휴대폰', width: 120 },
 ];
 
 export default function EmployeeStatus() {
@@ -23,11 +27,11 @@ export default function EmployeeStatus() {
   const [totalCount, setTotalCount] = useState(0);
   const [currentPage, setCurrentPage] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
-  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
+  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['0000000010', '', '', '']);
   const [closedIncluded, setClosedIncluded] = useState(false);
   const [employmentType, setEmploymentType] = useState('전체');
-  const [startDate, setStartDate] = useState('');
-  const [endDate, setEndDate] = useState('');
+  const [startDate, setStartDate] = useState('2022-01-01');
+  const [endDate, setEndDate] = useState('2022-01-31');
 
   const fetchData = (page = 0) => {
     hrApi.getEmployeeStatus({

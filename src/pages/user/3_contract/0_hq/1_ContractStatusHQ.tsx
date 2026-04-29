@@ -58,7 +58,7 @@ export default function ContractStatusHQ() {
   const [activeSubTab, setActiveSubTab] = useState<string>(SUB_TABS[0]);
 
   // Row 1: 조직, 관리구분, 모집사원, 수금사원
-  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
+  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['0000000010', '', '', '']);
   const [managementType, setManagementType] = useState('collection');
   const [recruitEmployee, setRecruitEmployee] = useState('');
   const [collectionEmployee, setCollectionEmployee] = useState('');
@@ -66,8 +66,8 @@ export default function ContractStatusHQ() {
   // Row 2: 보험사, 보험사 select, 계약일자
   const [insuranceType, setInsuranceType] = useState('all');
   const [insuranceCompany, setInsuranceCompany] = useState('');
-  const [startDate, setStartDate] = useState('');
-  const [endDate, setEndDate] = useState('');
+  const [startDate, setStartDate] = useState('2022-01-01');
+  const [endDate, setEndDate] = useState('2022-01-31');
 
   // Row 3: 계약구분, 계약상태, 수금상태, 마관구분, 수금사원 재적구분
   const [contractType, setContractType] = useState('all');
@@ -176,6 +176,7 @@ export default function ContractStatusHQ() {
             endDate={endDate}
             onStartDateChange={setStartDate}
             onEndDateChange={setEndDate}
+            quickButtons={['당일', '당월', '전월', '전전월', '전체']}
           />
         </FilterRow>
         <FilterRow>
@@ -186,8 +187,8 @@ export default function ContractStatusHQ() {
             onChange={setContractType}
             options={[
               { label: '전체', value: 'all' },
-              { label: '장기', value: 'longterm' },
-              { label: '일반', value: 'general' },
+              { label: '장기', value: '장기' },
+              { label: '일반', value: '일반' },
             ]}
           />
           <SelectFilter
@@ -235,13 +236,13 @@ export default function ContractStatusHQ() {
       </FilterArea>
 
       <div className="info-text">
-        ※ '가상계좌/방문수금'은 수납상태에서 확인 가능합니다.
+        ※ 가상계좌 · 방문수금 · 부활건 등은 원수사 수금반영이 늦기 때문에 메가넷 수금확인시 참고바랍니다.
       </div>
       <div className="info-text">
-        ※ 계약상태 : 유지, 실효, 해지, 만기 등 보험사에서 제공하는 상태입니다.
+        ※ 계약상태가 정상이고 수납상태가 실효,실효예정인 경우 수납반영이 되지 않았거나 이관 또는 미성립계약일 수 있습니다.
       </div>
       <div className="info-text">
-        ※ '환납화보험료'란, 보험료 납입방법 (월납, 2개월납...) 보험료를 월단위로 환산한 보험료를 의미합니다.
+        ※ "환납화보험료"란, 보험료 납입방법 (월납, 2개월납, 6개월납, 연납, 일시납) 보험료를 월단위로 환산한 보험료를 의미합니다.
       </div>
 
       <div>

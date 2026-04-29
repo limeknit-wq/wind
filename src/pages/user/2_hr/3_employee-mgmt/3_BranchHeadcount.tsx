@@ -23,9 +23,9 @@ const columns = [
 export default function BranchHeadcount() {
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
-  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
+  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['0000000010', '', '', '']);
   const [closedIncluded, setClosedIncluded] = useState(false);
-  const [baseDate, setBaseDate] = useState('');
+  const [baseDate, setBaseDate] = useState('2022-01');
   const [channel, setChannel] = useState('');
 
   const fetchData = () => {

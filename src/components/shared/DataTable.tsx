@@ -1,5 +1,14 @@
 import { useState, useEffect } from 'react';
 
+/** 숫자 값을 콤마 포맷으로 변환 (number 타입만) */
+function formatCellValue(value: any): string {
+  if (value === undefined || value === null || value === '') return '';
+  if (typeof value === 'number') {
+    return value.toLocaleString();
+  }
+  return String(value);
+}
+
 interface DataTableColumn {
   key: string;
   label: string;
@@ -80,6 +89,23 @@ export default function DataTable({
       leafColumns.push({ key: col.key, width: col.width, align: col.align });
     }
   });
+
+  // Auto-compute footer sums: footerData 값이 '0' 또는 0인 컬럼은 data에서 합산
+  const computedFooter = (() => {
+    if (!footerData || safeData.length === 0) return footerData;
+    const result = { ...footerData };
+    for (const col of leafColumns) {
+      if (result[col.key] === '0' || result[col.key] === 0) {
+        let sum = 0;
+        for (const row of safeData) {
+          const val = row[col.key];
+          sum += typeof val === 'number' ? val : (parseFloat(val) || 0);
+        }
+        result[col.key] = sum;
+      }
+    }
+    return result;
+  })();
 
   const hasGroupedHeaders = columns.some((col) => col.children && col.children.length > 0);
 
@@ -186,9 +212,7 @@ export default function DataTable({
                           textAlign: col.align || 'center',
                         }}
                       >
-                        {row[col.key] !== undefined && row[col.key] !== null
-                          ? String(row[col.key])
-                          : ''}
+                        {formatCellValue(row[col.key])}
                       </td>
                     ))}
                   </tr>
@@ -196,14 +220,12 @@ export default function DataTable({
               })
             )}
           </tbody>
-          {footerData && safeData.length > 0 && (
+          {computedFooter && safeData.length > 0 && (
             <tfoot>
               <tr>
                 {leafColumns.map((col) => (
                   <td key={col.key}>
-                    {footerData[col.key] !== undefined && footerData[col.key] !== null
-                      ? String(footerData[col.key])
-                      : ''}
+                    {formatCellValue(computedFooter[col.key])}
                   </td>
                 ))}
               </tr>

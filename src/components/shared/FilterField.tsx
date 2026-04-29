@@ -28,6 +28,7 @@ interface OrgFilterProps {
   values?: [string, string, string, string];
   onChange?: (values: [string, string, string, string]) => void;
   maxLevel?: number;
+  label?: string;
 }
 
 /** 트리에서 storeCode로 노드 찾기 */
@@ -40,7 +41,7 @@ function findNode(nodes: OrgTreeNode[], code: string): OrgTreeNode | undefined {
   return undefined;
 }
 
-export function OrgFilter({ values, onChange, maxLevel = 4 }: OrgFilterProps) {
+export function OrgFilter({ values, onChange, maxLevel = 4, label = '조직' }: OrgFilterProps) {
   const tree = useOrgTree();
   const [internal, setInternal] = useState<[string, string, string, string]>(['', '', '', '']);
   const controlled = values !== undefined;
@@ -75,7 +76,7 @@ export function OrgFilter({ values, onChange, maxLevel = 4 }: OrgFilterProps) {
 
   return (
     <>
-      <span className="filter-label">조직</span>
+      <span className="filter-label">{label}</span>
       {levels.map((nodes, i) => (
         <select
           key={i}
@@ -171,6 +172,7 @@ export function DateRangeFilter({
         type="date"
         className="filter-date"
         value={startDate}
+        max="9999-12-31"
         onChange={(e) => {
           setActiveQuick('');
           onStartDateChange?.(e.target.value);
@@ -181,6 +183,7 @@ export function DateRangeFilter({
         type="date"
         className="filter-date"
         value={endDate}
+        max="9999-12-31"
         onChange={(e) => {
           setActiveQuick('');
           onEndDateChange?.(e.target.value);
@@ -279,6 +282,7 @@ export function DateFilter({ label, value = '', onChange }: DateFilterProps) {
         type="date"
         className="filter-date"
         value={value}
+        max="9999-12-31"
         onChange={(e) => onChange?.(e.target.value)}
       />
     </>
@@ -300,6 +304,7 @@ export function MonthFilter({ label, value = '', onChange }: MonthFilterProps) {
         type="month"
         className="filter-date"
         value={value}
+        max="9999-12"
         onChange={(e) => onChange?.(e.target.value)}
       />
     </>
