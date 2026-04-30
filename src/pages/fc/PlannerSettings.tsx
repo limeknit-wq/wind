@@ -1,32 +1,38 @@
 import { useState } from 'react';
 
 /* ── Types ── */
-type SettingsTab = '프로필 설정' | '알림 설정' | '보안' | '연동 계정';
+type SettingsTab = '프로필 관리' | '결제 및 자산 관리' | '앱 환경 설정';
+type PaymentFilter = '전체' | '포인트 사용' | 'DB 스토어' | '교육/특강';
+type ThemeMode = 'dark' | 'light';
+type FontSize = 'small' | 'medium' | 'large';
 
 interface ProfileForm {
   name: string;
-  team: string;
-  position: string;
-  email: string;
+  deptPosition: string;
   phone: string;
+  email: string;
+  bio: string;
 }
 
-interface NotificationSetting {
-  id: string;
-  label: string;
-  description: string;
-  enabled: boolean;
+interface PaymentItem {
+  icon: string;
+  iconColor: string;
+  name: string;
+  date: string;
+  status: string;
+  statusType: 'pending' | 'completed';
+  amount: string;
 }
 
-/* ── Static Data ── */
-const SETTINGS_TABS: SettingsTab[] = ['프로필 설정', '알림 설정', '보안', '연동 계정'];
+const SETTINGS_TABS: SettingsTab[] = ['프로필 관리', '결제 및 자산 관리', '앱 환경 설정'];
+const PAYMENT_FILTERS: PaymentFilter[] = ['전체', '포인트 사용', 'DB 스토어', '교육/특강'];
 
-const INITIAL_NOTIFICATIONS: NotificationSetting[] = [
-  { id: 'notice',   label: '공지사항 알림',       description: '새 공지사항 등록 시 알림을 받습니다.',         enabled: true  },
-  { id: 'schedule', label: '일정 알림',            description: '등록된 일정 30분 전에 알림을 받습니다.',       enabled: true  },
-  { id: 'db',       label: 'DB 신규 등록 알림',    description: '새 DB가 배정될 때 알림을 받습니다.',           enabled: true  },
-  { id: 'claim',    label: '청구 상태 변경 알림',  description: '보험 청구 상태가 변경될 때 알림을 받습니다.', enabled: true  },
-  { id: 'marketing',label: '마케팅 알림',           description: '이벤트 및 프로모션 알림을 받습니다.',          enabled: false },
+const PAYMENT_ITEMS: PaymentItem[] = [
+  { icon: '메', iconColor: 'var(--accent)', name: '메가케어 DB', date: '2025.12.06', status: '입금대기', statusType: 'pending', amount: '120,000 원' },
+  { icon: '차', iconColor: 'var(--color-success)', name: '차금차금 DB', date: '2025.12.01', status: '결제완료', statusType: 'completed', amount: '6,300,000 원' },
+  { icon: '다', iconColor: 'var(--color-danger)', name: '다큐상조 DB', date: '2025.11.14', status: '결제완료', statusType: 'completed', amount: '350,000 원' },
+  { icon: '메', iconColor: 'var(--accent)', name: '메가케어 DB', date: '2025.12.06', status: '입금대기', statusType: 'pending', amount: '120,000 원' },
+  { icon: '차', iconColor: 'var(--color-success)', name: '차금차금 DB', date: '2025.12.01', status: '결제완료', statusType: 'completed', amount: '6,300,000 원' },
 ];
 
 /* ── Inline SVG Icons ── */
@@ -48,266 +54,98 @@ function BellIcon() {
   );
 }
 
-function UserIcon() {
+function WalletIcon() {
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-      <circle cx="12" cy="7" r="4" />
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="1" y="4" width="22" height="16" rx="2" ry="2" />
+      <line x1="1" y1="10" x2="23" y2="10" />
     </svg>
   );
 }
 
-function NotifIcon() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
-      <path d="M13.73 21a2 2 0 0 1-3.46 0" />
-    </svg>
-  );
-}
-
-function LockIcon() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-      <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-    </svg>
-  );
-}
-
-function LinkIcon() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
-      <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
-    </svg>
-  );
-}
-
-function CameraIcon() {
+function ChargeIcon() {
   return (
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
-      <circle cx="12" cy="13" r="4" />
+      <line x1="12" y1="1" x2="12" y2="23" />
+      <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
     </svg>
   );
 }
 
-function SaveIcon() {
+function PlusIcon() {
   return (
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
-      <polyline points="17 21 17 13 7 13 7 21" />
-      <polyline points="7 3 7 8 15 8" />
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <line x1="12" y1="5" x2="12" y2="19" />
+      <line x1="5" y1="12" x2="19" y2="12" />
     </svg>
   );
 }
 
-const TAB_ICONS: Record<SettingsTab, React.ReactNode> = {
-  '프로필 설정': <UserIcon />,
-  '알림 설정':   <NotifIcon />,
-  '보안':        <LockIcon />,
-  '연동 계정':   <LinkIcon />,
-};
-
-/* ── Toggle Switch ── */
-function Toggle({ enabled, onChange }: { enabled: boolean; onChange: () => void }) {
+function ArrowRightIcon({ size = 18 }: { size?: number }) {
   return (
-    <button
-      className={`fcst-toggle${enabled ? ' fcst-toggle--on' : ''}`}
-      onClick={onChange}
-      type="button"
-      role="switch"
-      aria-checked={enabled}
-    >
-      <span className="fcst-toggle-knob" />
-    </button>
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <line x1="5" y1="12" x2="19" y2="12" />
+      <polyline points="12 5 19 12 12 19" />
+    </svg>
   );
 }
 
-/* ── Profile Settings Panel ── */
-function ProfilePanel() {
-  const [form, setForm] = useState<ProfileForm>({
+function ChevronRightIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <polyline points="9 18 15 12 9 6" />
+    </svg>
+  );
+}
+
+function MoreVertIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+      <circle cx="12" cy="5" r="1.5" />
+      <circle cx="12" cy="12" r="1.5" />
+      <circle cx="12" cy="19" r="1.5" />
+    </svg>
+  );
+}
+
+/* ── Component ── */
+export default function PlannerSettings() {
+  const [activeTab, setActiveTab] = useState<SettingsTab>('프로필 관리');
+
+  /* 프로필 관리 state */
+  const [profileForm, setProfileForm] = useState<ProfileForm>({
     name: '김사라',
-    team: '영업 1팀',
-    position: '팀장',
-    email: 'sara.kim@root-ins.com',
-    phone: '010-1234-5678',
+    deptPosition: '영업 1팀 / 팀장',
+    phone: '010-1238-7856',
+    email: 'sarakim@megalife.co.kr',
+    bio: '결과로 증명하는 영업 전문가, 김사라입니다.',
   });
-  const [saved, setSaved] = useState(false);
+  const [currentPw, setCurrentPw] = useState('');
+  const [newPw, setNewPw] = useState('');
 
-  const handleSave = () => {
-    setSaved(true);
-    setTimeout(() => setSaved(false), 2000);
+  /* 결제 및 자산 관리 state */
+  const [paymentFilter, setPaymentFilter] = useState<PaymentFilter>('전체');
+
+  /* 앱 환경 설정 state */
+  const [pushNotif, setPushNotif] = useState(true);
+  const [emailNotif, setEmailNotif] = useState(true);
+  const [marketingNotif, setMarketingNotif] = useState(false);
+  const [themeMode, setThemeMode] = useState<ThemeMode>('dark');
+  const [fontSize, setFontSize] = useState<FontSize>('medium');
+
+  const handleProfileChange = (key: keyof ProfileForm, value: string) => {
+    setProfileForm((prev) => ({ ...prev, [key]: value }));
   };
 
-  const FIELDS: { label: string; key: keyof ProfileForm; type?: string; placeholder?: string }[] = [
-    { label: '이름',    key: 'name',     placeholder: '이름을 입력하세요' },
-    { label: '소속',    key: 'team',     placeholder: '소속 팀을 입력하세요' },
-    { label: '직급',    key: 'position', placeholder: '직급을 입력하세요' },
-    { label: '이메일',  key: 'email',    type: 'email', placeholder: '이메일 주소를 입력하세요' },
-    { label: '연락처',  key: 'phone',    type: 'tel',   placeholder: '000-0000-0000' },
+  const PROFILE_FIELDS: { label: string; key: keyof ProfileForm; type?: string; placeholder?: string; multiline?: boolean }[] = [
+    { label: '이름', key: 'name', placeholder: '이름을 입력하세요' },
+    { label: '부서/직급', key: 'deptPosition', placeholder: '부서와 직급을 입력하세요' },
+    { label: '전화번호', key: 'phone', type: 'tel', placeholder: '000-0000-0000' },
+    { label: '이메일', key: 'email', type: 'email', placeholder: '이메일 주소를 입력하세요' },
+    { label: '소개 문구', key: 'bio', multiline: true, placeholder: '자기 소개를 입력하세요' },
   ];
 
-  return (
-    <div className="fcst-panel">
-      <h2 className="fcst-panel-title">프로필 설정</h2>
-      <p className="fcst-panel-desc">개인 정보 및 소속 정보를 관리합니다.</p>
-
-      {/* Avatar section */}
-      <div className="fcst-avatar-section">
-        <div className="fcst-avatar-wrap">
-          <div className="fcst-avatar">
-            <span className="fcst-avatar-initial">{form.name[0]}</span>
-          </div>
-          <button className="fcst-avatar-btn" type="button">
-            <CameraIcon />
-            사진 변경
-          </button>
-        </div>
-        <div className="fcst-avatar-hint">
-          JPG, PNG 파일 · 최대 5MB
-        </div>
-      </div>
-
-      {/* Form fields */}
-      <div className="fcst-form">
-        {FIELDS.map(({ label, key, type = 'text', placeholder }) => (
-          <div key={key} className="fcst-form-row">
-            <label className="fcst-form-label">{label}</label>
-            <input
-              type={type}
-              className="fcst-form-input"
-              value={form[key]}
-              placeholder={placeholder}
-              onChange={(e) => setForm({ ...form, [key]: e.target.value })}
-            />
-          </div>
-        ))}
-      </div>
-
-      {/* Save button */}
-      <div className="fcst-form-actions">
-        <button className={`fcst-save-btn${saved ? ' fcst-save-btn--saved' : ''}`} onClick={handleSave} type="button">
-          <SaveIcon />
-          {saved ? '저장 완료!' : '저장하기'}
-        </button>
-      </div>
-    </div>
-  );
-}
-
-/* ── Notification Settings Panel ── */
-function NotificationPanel() {
-  const [notifications, setNotifications] = useState<NotificationSetting[]>(INITIAL_NOTIFICATIONS);
-
-  const toggle = (id: string) => {
-    setNotifications((prev) =>
-      prev.map((n) => (n.id === id ? { ...n, enabled: !n.enabled } : n))
-    );
-  };
-
-  return (
-    <div className="fcst-panel">
-      <h2 className="fcst-panel-title">알림 설정</h2>
-      <p className="fcst-panel-desc">받고 싶은 알림 유형을 선택하세요.</p>
-
-      <div className="fcst-notif-list">
-        {notifications.map((n) => (
-          <div key={n.id} className="fcst-notif-row">
-            <div className="fcst-notif-info">
-              <div className="fcst-notif-label">{n.label}</div>
-              <div className="fcst-notif-desc">{n.description}</div>
-            </div>
-            <Toggle enabled={n.enabled} onChange={() => toggle(n.id)} />
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-/* ── Security Panel ── */
-function SecurityPanel() {
-  return (
-    <div className="fcst-panel">
-      <h2 className="fcst-panel-title">보안</h2>
-      <p className="fcst-panel-desc">비밀번호 및 로그인 보안을 관리합니다.</p>
-
-      <div className="fcst-security-section">
-        <div className="fcst-security-item">
-          <div className="fcst-security-info">
-            <div className="fcst-security-label">비밀번호 변경</div>
-            <div className="fcst-security-meta">마지막 변경: 2024.03.10</div>
-          </div>
-          <button className="fcst-outline-btn" type="button">변경하기</button>
-        </div>
-        <div className="fcst-security-item">
-          <div className="fcst-security-info">
-            <div className="fcst-security-label">2단계 인증</div>
-            <div className="fcst-security-meta">SMS 인증 설정됨</div>
-          </div>
-          <button className="fcst-outline-btn" type="button">관리</button>
-        </div>
-        <div className="fcst-security-item">
-          <div className="fcst-security-info">
-            <div className="fcst-security-label">로그인 기록</div>
-            <div className="fcst-security-meta">최근 7일 활동 내역</div>
-          </div>
-          <button className="fcst-outline-btn" type="button">보기</button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/* ── Connected Accounts Panel ── */
-function LinkedAccountsPanel() {
-  return (
-    <div className="fcst-panel">
-      <h2 className="fcst-panel-title">연동 계정</h2>
-      <p className="fcst-panel-desc">외부 서비스와의 연동을 관리합니다.</p>
-
-      <div className="fcst-linked-list">
-        {[
-          { name: 'Google', connected: true,  icon: '🔴' },
-          { name: 'Kakao',  connected: false, icon: '🟡' },
-          { name: 'Naver',  connected: false, icon: '🟢' },
-        ].map((acc) => (
-          <div key={acc.name} className="fcst-linked-item">
-            <div className="fcst-linked-icon">{acc.icon}</div>
-            <div className="fcst-linked-info">
-              <div className="fcst-linked-name">{acc.name}</div>
-              <div className={`fcst-linked-status${acc.connected ? ' fcst-linked-status--on' : ''}`}>
-                {acc.connected ? '연동됨' : '미연동'}
-              </div>
-            </div>
-            <button
-              className={acc.connected ? 'fcst-disconnect-btn' : 'fcst-connect-btn'}
-              type="button"
-            >
-              {acc.connected ? '연동 해제' : '연동하기'}
-            </button>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-/* ── Panel Renderer ── */
-function ActivePanel({ tab }: { tab: SettingsTab }) {
-  switch (tab) {
-    case '프로필 설정': return <ProfilePanel />;
-    case '알림 설정':   return <NotificationPanel />;
-    case '보안':        return <SecurityPanel />;
-    case '연동 계정':   return <LinkedAccountsPanel />;
-  }
-}
-
-/* ── Main Component ── */
-export default function PlannerSettings() {
-  const [activeTab, setActiveTab] = useState<SettingsTab>('프로필 설정');
+  const fontSizeValue = fontSize === 'small' ? 0 : fontSize === 'medium' ? 1 : 2;
 
   return (
     <div className="fcst-page">
@@ -316,16 +154,12 @@ export default function PlannerSettings() {
         <div className="fcst-breadcrumb">
           <span className="fcst-breadcrumb-home">홈</span>
           <span className="fcst-breadcrumb-sep">/</span>
-          <span className="fcst-breadcrumb-current">설정</span>
+          <span className="fcst-breadcrumb-current">환경 설정</span>
         </div>
         <div className="fcst-topheader-right">
           <div className="fcst-search-wrap">
             <span className="fcst-search-icon"><SearchIcon /></span>
-            <input
-              type="text"
-              className="fcst-search-input"
-              placeholder="통합 검색 (공지, 상품, 고객)..."
-            />
+            <input type="text" className="fcst-search-input" placeholder="통합 검색 (공지, 상품, 고객)..." />
           </div>
           <button className="fcst-icon-btn" aria-label="알림">
             <BellIcon />
@@ -337,32 +171,324 @@ export default function PlannerSettings() {
       <div className="fcst-content">
         {/* Page Header */}
         <div className="fcst-page-header">
-          <h1 className="fcst-title">설정</h1>
-          <p className="fcst-subtitle">계정 정보, 알림, 보안 설정을 관리하세요.</p>
+          <h1 className="fcst-title">환경 설정</h1>
+          <p className="fcst-subtitle">계정 및 시스템, 개인화 옵션을 관리합니다.</p>
         </div>
 
-        {/* Two-column layout */}
-        <div className="fcst-layout">
-          {/* Left nav */}
-          <nav className="fcst-nav">
-            {SETTINGS_TABS.map((tab) => (
-              <button
-                key={tab}
-                className={`fcst-nav-item${activeTab === tab ? ' fcst-nav-item--active' : ''}`}
-                onClick={() => setActiveTab(tab)}
-                type="button"
-              >
-                <span className="fcst-nav-icon">{TAB_ICONS[tab]}</span>
-                <span className="fcst-nav-label">{tab}</span>
-              </button>
-            ))}
-          </nav>
+        {/* Horizontal Tabs */}
+        <div className="fcst-tabs">
+          {SETTINGS_TABS.map((tab) => (
+            <button
+              key={tab}
+              className={`fcst-tab${activeTab === tab ? ' fcst-tab--active' : ''}`}
+              onClick={() => setActiveTab(tab)}
+              type="button"
+            >
+              {tab}
+            </button>
+          ))}
+        </div>
 
-          {/* Right content */}
-          <div className="fcst-content-area">
-            <ActivePanel tab={activeTab} />
+        {/* ═══ 프로필 관리 Tab ═══ */}
+        {activeTab === '프로필 관리' && (
+          <div className="fcst-cards">
+            {/* Left — 프로필 설정 */}
+            <div className="fcst-card fcst-card--profile">
+              <h2 className="fcst-card-title">프로필 설정</h2>
+
+              <div className="fcst-profile-header">
+                <div className="fcst-avatar-wrap">
+                  <div className="fcst-avatar">
+                    <img src="/claim/fccl-user-avatar.png" alt="프로필 사진" width={72} height={72} style={{ borderRadius: '50%', objectFit: 'cover', display: 'block' }} />
+                  </div>
+                  <button className="fcst-avatar-edit" type="button" aria-label="프로필 사진 변경">
+                    <span className="material-symbols-rounded">photo_camera</span>
+                  </button>
+                </div>
+                <div className="fcst-profile-info">
+                  <h3 className="fcst-profile-name">김사라 팀장</h3>
+                  <p className="fcst-profile-dept">메가라이프 / 영업 1팀</p>
+                  <p className="fcst-profile-bio">결과로 증명하는 영업 전문가, 김사라입니다.</p>
+                </div>
+              </div>
+
+              <div className="fcst-form">
+                {PROFILE_FIELDS.map(({ label, key, type = 'text', placeholder, multiline }) => (
+                  <div key={key} className="fcst-form-row">
+                    <label className="fcst-form-label">{label}</label>
+                    {multiline ? (
+                      <textarea
+                        className="fcst-form-input fcst-form-textarea"
+                        value={profileForm[key]}
+                        placeholder={placeholder}
+                        onChange={(e) => handleProfileChange(key, e.target.value)}
+                        rows={3}
+                      />
+                    ) : (
+                      <input
+                        type={type}
+                        className="fcst-form-input"
+                        value={profileForm[key]}
+                        placeholder={placeholder}
+                        onChange={(e) => handleProfileChange(key, e.target.value)}
+                      />
+                    )}
+                  </div>
+                ))}
+              </div>
+
+              <div className="fcst-form-actions">
+                <button className="fcst-btn-cancel" type="button">취소</button>
+                <button className="fcst-btn-save" type="button">수정사항 저장</button>
+              </div>
+            </div>
+
+            {/* Right — 비밀번호 변경 */}
+            <div className="fcst-card fcst-card--password">
+              <h2 className="fcst-card-title">비밀번호 변경</h2>
+
+              <div className="fcst-form">
+                <div className="fcst-form-row">
+                  <label className="fcst-form-label">현재 비밀번호</label>
+                  <input
+                    type="password"
+                    className="fcst-form-input"
+                    value={currentPw}
+                    onChange={(e) => setCurrentPw(e.target.value)}
+                    placeholder="현재 비밀번호를 입력해주세요."
+                  />
+                </div>
+                <div className="fcst-form-row">
+                  <label className="fcst-form-label">새로운 비밀번호</label>
+                  <input
+                    type="password"
+                    className="fcst-form-input"
+                    value={newPw}
+                    onChange={(e) => setNewPw(e.target.value)}
+                    placeholder="새로운 비밀번호를 입력해주세요."
+                  />
+                </div>
+              </div>
+
+              <div className="fcst-form-actions">
+                <button className="fcst-btn-save" type="button">비밀번호 변경</button>
+              </div>
+            </div>
           </div>
-        </div>
+        )}
+
+        {/* ═══ 결제 및 자산 관리 Tab ═══ */}
+        {activeTab === '결제 및 자산 관리' && (
+          <div className="fcst-cards">
+            {/* Left column — 충전 + 결제수단 */}
+            <div className="fcst-left-col">
+              {/* 현재 충전 금액 */}
+              <div className="fcst-card">
+                <div className="fcst-card-header-row">
+                  <h2 className="fcst-card-title">현재 충전 금액</h2>
+                  <button className="fcst-icon-btn-sm" type="button" aria-label="지갑">
+                    <WalletIcon />
+                  </button>
+                </div>
+                <div className="fcst-balance-amount">250,000 원</div>
+                <div className="fcst-balance-actions">
+                  <button className="fcst-btn-charge" type="button">
+                    <ChargeIcon /> 충전하기
+                  </button>
+                  <button className="fcst-btn-history" type="button">충전 이력 확인하기</button>
+                </div>
+              </div>
+
+              {/* 결제수단 관리 */}
+              <div className="fcst-card">
+                <div className="fcst-card-header-row">
+                  <h2 className="fcst-card-title">결제수단 관리</h2>
+                  <button className="fcst-btn-outline-sm" type="button">
+                    <PlusIcon /> 카드 등록 / 변경
+                  </button>
+                </div>
+                <div className="fcst-creditcard-row">
+                  <div className="fcst-creditcard">
+                    <div className="fcst-creditcard-top">
+                      <span className="fcst-creditcard-badge">기본 결제수단</span>
+                      <div className="fcst-creditcard-logo">
+                        <svg width="32" height="20" viewBox="0 0 32 20">
+                          <circle cx="11" cy="10" r="9" fill="#EB001B" opacity="0.9" />
+                          <circle cx="21" cy="10" r="9" fill="#F79E1B" opacity="0.9" />
+                          <path d="M16 3.2a9 9 0 0 1 0 13.6 9 9 0 0 1 0-13.6z" fill="#FF5F00" opacity="0.9" />
+                        </svg>
+                      </div>
+                    </div>
+                    <div className="fcst-creditcard-bottom">
+                      <span className="fcst-creditcard-exp">03/30</span>
+                      <div className="fcst-creditcard-number-row">
+                        <span className="fcst-creditcard-number">**** **** **** 0886</span>
+                        <button className="fcst-creditcard-menu" type="button" aria-label="더보기">
+                          <MoreVertIcon />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                  <button className="fcst-creditcard-add" type="button" aria-label="카드 추가">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                      <line x1="12" y1="5" x2="12" y2="19" />
+                      <line x1="5" y1="12" x2="19" y2="12" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Right column — 결제 내역 */}
+            <div className="fcst-card">
+              <div className="fcst-card-header-row">
+                <h2 className="fcst-card-title">결제 내역</h2>
+                <button className="fcst-icon-btn-sm" type="button" aria-label="전체보기">
+                  <ArrowRightIcon />
+                </button>
+              </div>
+
+              <div className="fcst-pay-filters">
+                {PAYMENT_FILTERS.map((f) => (
+                  <button
+                    key={f}
+                    className={`fcst-pay-chip${paymentFilter === f ? ' fcst-pay-chip--active' : ''}`}
+                    onClick={() => setPaymentFilter(f)}
+                    type="button"
+                  >
+                    {f}
+                  </button>
+                ))}
+              </div>
+
+              <div className="fcst-pay-list">
+                {PAYMENT_ITEMS.map((item, i) => (
+                  <button key={i} className="fcst-pay-item" type="button">
+                    <span className="fcst-pay-icon" style={{ background: item.iconColor }}>{item.icon}</span>
+                    <span className="fcst-pay-name">{item.name}</span>
+                    <span className="fcst-pay-date">{item.date}</span>
+                    <span className={`fcst-pay-status fcst-pay-status--${item.statusType}`}>{item.status}</span>
+                    <span className="fcst-pay-amount">{item.amount}</span>
+                    <span className="fcst-pay-arrow"><ChevronRightIcon /></span>
+                  </button>
+                ))}
+              </div>
+
+              <div className="fcst-pay-more">
+                <button type="button">내역 전체 보기 <ArrowRightIcon size={14} /></button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ═══ 앱 환경 설정 Tab ═══ */}
+        {activeTab === '앱 환경 설정' && (
+          <div className="fcst-cards">
+            {/* Left — 알림 수신 설정 */}
+            <div className="fcst-card">
+              <h2 className="fcst-card-title">알림 수신 설정</h2>
+
+              <div className="fcst-notif-list">
+                <div className="fcst-notif-item">
+                  <div className="fcst-notif-info">
+                    <span className="fcst-notif-title">푸시 알림</span>
+                    <span className="fcst-notif-desc">중요한 시스템 경고 및 메시지 알림</span>
+                  </div>
+                  <label className="fcst-toggle">
+                    <input type="checkbox" checked={pushNotif} onChange={(e) => setPushNotif(e.target.checked)} />
+                    <span className="fcst-toggle-track" />
+                  </label>
+                </div>
+
+                <div className="fcst-notif-item">
+                  <div className="fcst-notif-info">
+                    <span className="fcst-notif-title">이메일 알림</span>
+                    <span className="fcst-notif-desc">주간 보고서 및 계정 활동 내역 요약</span>
+                  </div>
+                  <label className="fcst-toggle">
+                    <input type="checkbox" checked={emailNotif} onChange={(e) => setEmailNotif(e.target.checked)} />
+                    <span className="fcst-toggle-track" />
+                  </label>
+                </div>
+
+                <div className="fcst-notif-item">
+                  <div className="fcst-notif-info">
+                    <span className="fcst-notif-title">마케팅 수신 동의</span>
+                    <span className="fcst-notif-desc">신규 기능 및 프로모션 안내</span>
+                  </div>
+                  <label className="fcst-toggle">
+                    <input type="checkbox" checked={marketingNotif} onChange={(e) => setMarketingNotif(e.target.checked)} />
+                    <span className="fcst-toggle-track" />
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            {/* Right — 화면 설정 */}
+            <div className="fcst-card">
+              <h2 className="fcst-card-title">화면 설정</h2>
+
+              {/* 화면 표시 모드 */}
+              <div className="fcst-display-section">
+                <h3 className="fcst-display-label">화면 표시 모드</h3>
+                <div className="fcst-theme-options">
+                  <button
+                    className={`fcst-theme-opt${themeMode === 'dark' ? ' fcst-theme-opt--active' : ''}`}
+                    onClick={() => setThemeMode('dark')}
+                    type="button"
+                  >
+                    <div className="fcst-theme-opt-header">
+                      <span className="fcst-theme-opt-name">다크 모드(기본)</span>
+                      <span className={`fcst-theme-radio${themeMode === 'dark' ? ' fcst-theme-radio--checked' : ''}`} />
+                    </div>
+                    <span className="fcst-theme-opt-desc">야간 환경에 최적화된 테마 사용</span>
+                    <div className="fcst-theme-preview fcst-theme-preview--dark" />
+                  </button>
+                  <button
+                    className={`fcst-theme-opt${themeMode === 'light' ? ' fcst-theme-opt--active' : ''}`}
+                    onClick={() => setThemeMode('light')}
+                    type="button"
+                  >
+                    <div className="fcst-theme-opt-header">
+                      <span className="fcst-theme-opt-name">라이트 모드</span>
+                      <span className={`fcst-theme-radio${themeMode === 'light' ? ' fcst-theme-radio--checked' : ''}`} />
+                    </div>
+                    <span className="fcst-theme-opt-desc">밝은 화면의 테마 사용</span>
+                    <div className="fcst-theme-preview fcst-theme-preview--light" />
+                  </button>
+                </div>
+              </div>
+
+              {/* 글자 크기 설정 */}
+              <div className="fcst-display-section">
+                <h3 className="fcst-display-label">글자 크기 설정</h3>
+                <div className="fcst-fontsize-wrap">
+                  <div className="fcst-fontsize-row">
+                    <span className="fcst-fontsize-icon fcst-fontsize-icon--sm">가</span>
+                    <input
+                      type="range"
+                      className="fcst-fontsize-slider"
+                      min={0}
+                      max={2}
+                      step={1}
+                      value={fontSizeValue}
+                      onChange={(e) => {
+                        const v = Number(e.target.value);
+                        setFontSize(v === 0 ? 'small' : v === 1 ? 'medium' : 'large');
+                      }}
+                    />
+                    <span className="fcst-fontsize-icon fcst-fontsize-icon--lg">가</span>
+                  </div>
+                  <div className="fcst-fontsize-labels">
+                    <span>작게</span>
+                    <span>보통(기본)</span>
+                    <span>크게</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

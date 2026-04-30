@@ -23,4 +23,24 @@ export interface LoginResponse {
 export const authApi = {
   login: (idUser: string, password: string) =>
     authClient.post<LoginResponse>('/v1/auth/login', { idUser, password }),
+
+  /** 인증번호 요청 */
+  requestVerification: (name: string, phone: string) =>
+    authClient.post<{ result: boolean; message: string }>('/v1/auth/request-verification', { name, phone }),
+
+  /** 아이디 찾기 */
+  findId: (name: string, phone: string, verificationCode: string) =>
+    authClient.post<{ result: boolean; idUser: string }>('/v1/auth/find-id', { name, phone, verificationCode }),
+
+  /** 비밀번호 재설정 */
+  resetPassword: (idUser: string, newPassword: string) =>
+    authClient.post<{ result: boolean; message: string }>('/v1/auth/reset-password', { idUser, newPassword }),
+
+  /** 회원가입 */
+  signUp: (data: { name: string; idUser: string; email: string; password: string; role: string }) =>
+    authClient.post<{ result: boolean; message: string }>('/v1/auth/sign-up', data),
+
+  /** 아이디 중복 확인 */
+  checkIdDuplicate: (idUser: string) =>
+    authClient.get<{ result: boolean; duplicate: boolean }>('/v1/auth/check-duplicate', { params: { idUser } }),
 };

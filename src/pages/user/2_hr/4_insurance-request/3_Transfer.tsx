@@ -7,18 +7,15 @@ import { hrApi } from '../../../../api/2_hr';
 
 const columns = [
   { key: 'no', label: 'NO', width: 40 },
-  { key: 'employeeCode', label: '사원코드', width: 80 },
-  { key: 'employeeName', label: '사원명', width: 70 },
-  { key: 'rankCode', label: '직급', width: 60 },
-  { key: 'storeName', label: '소속', width: 100 },
-  { key: 'prevBranch', label: '이동전지점', width: 120 },
-  { key: 'newBranch', label: '이동후지점', width: 120 },
-  { key: 'requestDate', label: '신청일', width: 90 },
-  { key: 'moveType', label: '이동구분', width: 70 },
-  { key: 'progressStatus', label: '상태', width: 60 },
-  { key: 'businessUnitProcessDate', label: '사업단처리일', width: 90 },
-  { key: 'headOfficeProcessDate', label: '본사처리일', width: 90 },
-  { key: 'holdReason', label: '비고', width: 150 },
+  { key: 'serialNumber', label: '일련번호', width: 70 },
+  { key: 'scheduleMonth', label: '일정년월', width: 80 },
+  { key: 'insuranceCompanyCode', label: '보험사코드', width: 90 },
+  { key: 'order', label: '차수', width: 50 },
+  { key: 'acceptanceName', label: '접수명', width: 150 },
+  { key: 'applicationStartDate', label: '신청시작일', width: 90 },
+  { key: 'applicationEndDate', label: '신청종료일', width: 90 },
+  { key: 'processingDate', label: '처리일자', width: 90 },
+  { key: 'remarks', label: '비고', width: 200 },
 ];
 
 export default function Transfer() {
@@ -33,11 +30,11 @@ export default function Transfer() {
   const [statusFilter, setStatusFilter] = useState('전체');
 
   const fetchData = (page = 0) => {
-    hrApi.getTransfers({
+    hrApi.getInsuranceTransfers({
       storeCode: getStoreCode(orgValues),
       page,
       size: 20,
-      progressStatus: statusFilter !== '전체' ? statusFilter : undefined,
+      insuranceCompanyCode: insuranceCompany !== '- 전체 -' ? insuranceCompany : undefined,
       startDate: startDate || undefined,
       endDate: endDate || undefined,
     }).then((res) => {

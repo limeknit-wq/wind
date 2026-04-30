@@ -5,6 +5,7 @@ import { useAuth } from '../../contexts/AuthContext';
 interface SubItem {
   label: string;
   key: string;
+  path?: string;
 }
 
 interface MenuItem {
@@ -16,12 +17,20 @@ interface MenuItem {
 }
 
 const menuItems: MenuItem[] = [
-  { icon: 'dashboard', label: 'HOME', path: '/planner/dashboard' },
-  { icon: 'campaign', label: 'AI공지사항', path: '/planner/notice' },
-  { icon: 'people', label: 'AI영업지원', path: '/planner/customers' },
+  { icon: 'dashboard', label: '대시보드', path: '/planner/dashboard' },
+  {
+    icon: 'campaign',
+    label: '주요 소식 & 공지사항',
+    path: '/planner/notice',
+    subItems: [
+      { label: '공지사항', key: 'notice', path: '/planner/notice' },
+      { label: '1:1 문의', key: 'inquiry', path: '/planner/inquiry' },
+    ],
+  },
+  { icon: 'people', label: '고객 관리', path: '/planner/customers' },
   {
     icon: 'store',
-    label: 'DB 스토어',
+    label: 'DB스토어',
     path: '/planner/db-store',
     subItems: [
       { label: '프리미엄 마켓 플레이스', key: 'market' },
@@ -32,11 +41,29 @@ const menuItems: MenuItem[] = [
       { label: '지문적성 DB', key: 'fingerprint' },
     ],
   },
-  { icon: 'calendar_month', label: 'AI일정관리', path: '/planner/schedule', badge: 3 },
-  { icon: 'school', label: 'AI추천 교육특강', path: '/planner/education' },
-  { icon: 'analytics', label: 'AI설계요청', path: '/planner/design-request' },
-  { icon: 'receipt_long', label: 'AI보험청구', path: '/planner/claim' },
-  { icon: 'bar_chart', label: '실적리포트', path: '/planner/report' },
+  { icon: 'calendar_month', label: '일정 관리', path: '/planner/schedule', badge: 3 },
+  {
+    icon: 'school',
+    label: '교육/특강',
+    path: '/planner/education',
+    subItems: [
+      { label: '전체 강의', key: 'all', path: '/planner/education' },
+      { label: '나의 강의실', key: 'my', path: '/planner/education/my' },
+      { label: '강의 관리', key: 'manage', path: '/planner/education/manage' },
+      { label: '수강 관리', key: 'enrollment', path: '/planner/education/enrollment' },
+    ],
+  },
+  { icon: 'analytics', label: '설계 요청', path: '/planner/design-request' },
+  {
+    icon: 'receipt_long',
+    label: '보험 청구',
+    path: '/planner/claim',
+    subItems: [
+      { label: '보험청구 요청', key: 'request', path: '/planner/claim/request' },
+      { label: '전체 청구 내역', key: 'list', path: '/planner/claim' },
+    ],
+  },
+  { icon: 'bar_chart', label: '실적 리포트', path: '/planner/report' },
   { icon: 'shield', label: '보험히어로', path: '/planner/hero' },
   { icon: 'settings', label: '설정', path: '/planner/settings' },
 ];
@@ -77,7 +104,11 @@ export default function PlannerSidebar() {
   }
 
   function handleSubItemClick(item: MenuItem, sub: SubItem) {
-    navigate(`${item.path}?item=${sub.key}`);
+    if (sub.path) {
+      navigate(sub.path);
+    } else {
+      navigate(`${item.path}?item=${sub.key}`);
+    }
   }
 
   return (
@@ -113,7 +144,9 @@ export default function PlannerSidebar() {
               {hasSub && isOpen && (
                 <div className="ps-submenu">
                   {item.subItems!.map((sub) => {
-                    const isSubActive = isOnPath && activeSubKey === sub.key;
+                    const isSubActive = sub.path
+                      ? location.pathname.startsWith(sub.path)
+                      : isOnPath && activeSubKey === sub.key;
                     return (
                       <button
                         key={sub.key}
@@ -127,7 +160,7 @@ export default function PlannerSidebar() {
                 </div>
               )}
 
-              {(item.path === '/planner/db-store' || item.path === '/planner/report') && <div className="ps-divider" />}
+              {(item.path === '/planner/db-store' || item.path === '/planner/hero') && <div className="ps-divider" />}
             </div>
           );
         })}
@@ -140,7 +173,7 @@ export default function PlannerSidebar() {
           </div>
           <div className="ps-user-info">
             <span className="ps-user-name">{user?.name || '김사라'} 팀장</span>
-            <span className="ps-user-role">우수 설계사</span>
+            <span className="ps-user-role">영업 1팀</span>
           </div>
           <button className="ps-logout-btn" onClick={logout} title="로그아웃">
             <span className="material-symbols-rounded">logout</span>

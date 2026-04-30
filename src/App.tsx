@@ -6,6 +6,8 @@ import { AuthProvider, useAuth } from './contexts/AuthContext';
 import MainLayout from './components/layout/MainLayout';
 import PlannerLayout from './components/layout/PlannerLayout';
 import LoginPage from './pages/user/LoginPage';
+import FindAccountPage from './pages/user/FindAccountPage';
+import SignUpPage from './pages/user/SignUpPage';
 import RoleSelectPage from './pages/user/RoleSelectPage';
 import PlannerDashboard from './pages/fc/PlannerDashboard';
 import PlannerDbStore from './pages/fc/PlannerDbStore';
@@ -17,9 +19,21 @@ import PlannerNotice from './pages/fc/PlannerNotice';
 import PlannerCustomers from './pages/fc/PlannerCustomers';
 import PlannerEducation from './pages/fc/PlannerEducation';
 import PlannerEducationMyClassroom from './pages/fc/PlannerEducationMyClassroom';
+import PlannerEducationLayout from './components/layout/PlannerEducationLayout';
 import PlannerDesignRequest from './pages/fc/PlannerDesignRequest';
 import PlannerHero from './pages/fc/PlannerHero';
 import PlannerSettings from './pages/fc/PlannerSettings';
+import PlannerNoticeDetail from './pages/fc/PlannerNoticeDetail';
+import PlannerNoticeWrite from './pages/fc/PlannerNoticeWrite';
+import PlannerInquiry from './pages/fc/PlannerInquiry';
+import PlannerInquiryDetail from './pages/fc/PlannerInquiryDetail';
+import PlannerEduDetail from './pages/fc/PlannerEduDetail';
+import PlannerEduPlayer from './pages/fc/PlannerEduPlayer';
+import PlannerCart from './pages/fc/PlannerCart';
+import PlannerPointCharge from './pages/fc/PlannerPointCharge';
+import PlannerPaymentHistory from './pages/fc/PlannerPaymentHistory';
+import PlannerPaymentComplete from './pages/fc/PlannerPaymentComplete';
+import PlannerInsuranceAnalysis from './pages/fc/PlannerInsuranceAnalysis';
 
 // ── 0. My루트 > 마이페이지 ──
 import MyInfo from './pages/user/0_my-root/0_my-page/0_MyInfo';
@@ -339,16 +353,29 @@ function PlannerRoutes() {
       <Route element={<PlannerLayout />}>
         <Route path="/planner/dashboard" element={<PlannerDashboard />} />
         <Route path="/planner/notice" element={<PlannerNotice />} />
+        <Route path="/planner/notice/write" element={<PlannerNoticeWrite />} />
+        <Route path="/planner/notice/:id" element={<PlannerNoticeDetail />} />
+        <Route path="/planner/inquiry" element={<PlannerInquiry />} />
+        <Route path="/planner/inquiry/:id" element={<PlannerInquiryDetail />} />
         <Route path="/planner/customers" element={<PlannerCustomers />} />
         <Route path="/planner/db-store" element={<PlannerDbStore />} />
         <Route path="/planner/schedule" element={<PlannerSchedule />} />
-        <Route path="/planner/education" element={<PlannerEducation />} />
-        <Route path="/planner/education/my-classroom" element={<PlannerEducationMyClassroom />} />
+        <Route path="/planner/education" element={<PlannerEducationLayout />}>
+          <Route index element={<PlannerEducation />} />
+          <Route path="my-classroom" element={<PlannerEducationMyClassroom />} />
+          <Route path=":id" element={<PlannerEduDetail />} />
+          <Route path=":id/play" element={<PlannerEduPlayer />} />
+        </Route>
         <Route path="/planner/design-request" element={<PlannerDesignRequest />} />
         <Route path="/planner/claim" element={<PlannerClaim />} />
         <Route path="/planner/claim/request" element={<PlannerClaimRequest />} />
         <Route path="/planner/report" element={<PlannerReport />} />
         <Route path="/planner/hero" element={<PlannerHero />} />
+        <Route path="/planner/cart" element={<PlannerCart />} />
+        <Route path="/planner/point-charge" element={<PlannerPointCharge />} />
+        <Route path="/planner/payment-history" element={<PlannerPaymentHistory />} />
+        <Route path="/planner/payment-complete" element={<PlannerPaymentComplete />} />
+        <Route path="/planner/insurance-analysis" element={<PlannerInsuranceAnalysis />} />
         <Route path="/planner/settings" element={<PlannerSettings />} />
         <Route path="*" element={<Navigate to="/planner/dashboard" replace />} />
       </Route>
@@ -748,6 +775,8 @@ function AppRouter() {
   if (!isLoggedIn) {
     return (
       <Routes>
+        <Route path="/find-account" element={<FindAccountPage />} />
+        <Route path="/sign-up" element={<SignUpPage />} />
         <Route path="*" element={<LoginPage />} />
       </Routes>
     );

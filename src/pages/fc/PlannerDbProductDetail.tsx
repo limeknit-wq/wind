@@ -35,6 +35,154 @@ export interface ProductDetailData {
 }
 
 export const PRODUCT_DETAILS: Record<string, ProductDetailData> = {
+  megacare: {
+    slug: 'megacare',
+    title: '메가케어 DB',
+    breadcrumbName: '메가케어 DB',
+    tags: ['인기 상품', '높은 전환율'],
+    description:
+      '종합 건강 관리 및 의료비 보장 니즈가 있는 고관여 고객 데이터입니다.\n유병자 및 시니어 케어에 최적화된 DB를 만나보세요.',
+    price: 22000,
+    features: [
+      { icon: 'favorite', title: '건강 관심 고객', desc: '건강검진 이력 보유 고객\n집중 타겟팅', tone: 'blue' },
+      { icon: 'elderly', title: '시니어 최적화', desc: '50대 이상 시니어 고객\n의료비 보장 니즈 높음', tone: 'amber' },
+      { icon: 'autorenew', title: '실시간 업데이트', desc: '최근 24시간 이내 유입된\n최신 DB만 선별 제공', tone: 'green' },
+    ],
+    dataFields: [
+      { icon: 'person', label: '고객명' },
+      { icon: 'phone_iphone', label: '휴대전화' },
+      { icon: 'cake', label: '생년월일' },
+      { icon: 'location_on', label: '거주 지역' },
+      { icon: 'medical_services', label: '기존 보험' },
+      { icon: 'event_available', label: '검진일' },
+      { icon: 'business_center', label: '기존 보험사' },
+      { icon: 'schedule', label: '상담 신청일' },
+    ],
+    ageDistribution: [
+      { label: '40대', pct: 30 },
+      { label: '50대', pct: 45, active: true },
+      { label: '60대+', pct: 25 },
+    ],
+    genderRatio: { male: 45, female: 55 },
+    analysisSummary: '50대 이상 여성 고객 비중이 높으며 건강 관리 관심도가 매우 높습니다.',
+    cautions: [
+      '제공되는 DB는 구매일로부터 7일간 열람 및 다운로드가 가능합니다.',
+      '가망 고객의 개인정보 보호를 위해 마케팅 활용 동의가 완료된 데이터만 제공됩니다.',
+      '결번이나 중복 DB의 경우 3일 이내 신고 시 100% 포인트로 환급해 드립니다.',
+      '구매한 데이터의 제3자 양도 및 재판매는 법적으로 금지되어 있습니다.',
+    ],
+  },
+  daiku: {
+    slug: 'daiku',
+    title: '다큐상조 DB',
+    breadcrumbName: '다큐상조 DB',
+    tags: ['신규 입고', '프리미엄'],
+    description:
+      '고품격 상조 서비스 및 장례 준비에 관심 있는 고객 데이터입니다.\n40대 이상 가망 고객 확보에 최적화되어 있습니다.',
+    price: 18500,
+    features: [
+      { icon: 'groups', title: '상조 서비스 특화', desc: '상조 상품에 관심 있는\n고객 집중 타겟팅', tone: 'blue' },
+      { icon: 'family_restroom', title: '가족 관심군', desc: '가족 단위 상담이 가능한\n고객 데이터 보유', tone: 'amber' },
+      { icon: 'autorenew', title: '실시간 업데이트', desc: '최근 24시간 이내 유입된\n최신 DB만 선별 제공', tone: 'green' },
+    ],
+    dataFields: [
+      { icon: 'person', label: '고객명' },
+      { icon: 'phone_iphone', label: '휴대전화' },
+      { icon: 'cake', label: '생년월일' },
+      { icon: 'location_on', label: '거주 지역' },
+      { icon: 'family_restroom', label: '가족 구성원' },
+      { icon: 'event_available', label: '문의 일자' },
+      { icon: 'business_center', label: '관심 상품' },
+      { icon: 'schedule', label: '상담 신청일' },
+    ],
+    ageDistribution: [
+      { label: '40대', pct: 40, active: true },
+      { label: '50대', pct: 35 },
+      { label: '60대+', pct: 25 },
+    ],
+    genderRatio: { male: 55, female: 45 },
+    analysisSummary: '40대 이상 남성 고객 비중이 높으며 가족 관련 상담 니즈가 강합니다.',
+    cautions: [
+      '제공되는 DB는 구매일로부터 7일간 열람 및 다운로드가 가능합니다.',
+      '가망 고객의 개인정보 보호를 위해 마케팅 활용 동의가 완료된 데이터만 제공됩니다.',
+      '결번이나 중복 DB의 경우 3일 이내 신고 시 100% 포인트로 환급해 드립니다.',
+      '구매한 데이터의 제3자 양도 및 재판매는 법적으로 금지되어 있습니다.',
+    ],
+  },
+  refund: {
+    slug: 'refund',
+    title: '환급금 DB',
+    breadcrumbName: '환급금 DB',
+    tags: ['검증된 데이터', '높은 전환율'],
+    description:
+      '미수령 환급금 조회 및 신청 이력을 보유한 고객 데이터입니다.\n자산 관리에 높은 관심을 가진 고객을 만나보세요.',
+    price: 11000,
+    features: [
+      { icon: 'payments', title: '환급금 관심 고객', desc: '미수령 보험금 조회 이력\n보유 고객 타겟팅', tone: 'blue' },
+      { icon: 'account_balance', title: '자산 관심군', desc: '자산 관리 및 금융 상품에\n높은 관심도 보유', tone: 'amber' },
+      { icon: 'autorenew', title: '실시간 업데이트', desc: '최근 24시간 이내 유입된\n최신 DB만 선별 제공', tone: 'green' },
+    ],
+    dataFields: [
+      { icon: 'person', label: '고객명' },
+      { icon: 'phone_iphone', label: '휴대전화' },
+      { icon: 'cake', label: '생년월일' },
+      { icon: 'location_on', label: '거주 지역' },
+      { icon: 'payments', label: '조회 금액' },
+      { icon: 'event_available', label: '조회 일자' },
+      { icon: 'business_center', label: '기존 보험사' },
+      { icon: 'schedule', label: '상담 신청일' },
+    ],
+    ageDistribution: [
+      { label: '30대', pct: 25 },
+      { label: '40대', pct: 40, active: true },
+      { label: '50대+', pct: 35 },
+    ],
+    genderRatio: { male: 60, female: 40 },
+    analysisSummary: '40대 남성 고객 비중이 높으며 금융 관심도가 매우 높습니다.',
+    cautions: [
+      '제공되는 DB는 구매일로부터 7일간 열람 및 다운로드가 가능합니다.',
+      '가망 고객의 개인정보 보호를 위해 마케팅 활용 동의가 완료된 데이터만 제공됩니다.',
+      '결번이나 중복 DB의 경우 3일 이내 신고 시 100% 포인트로 환급해 드립니다.',
+      '구매한 데이터의 제3자 양도 및 재판매는 법적으로 금지되어 있습니다.',
+    ],
+  },
+  fingerprint: {
+    slug: 'fingerprint',
+    title: '지문적성 DB',
+    breadcrumbName: '지문적성 DB',
+    tags: ['교육 특화', '학부모 타겟'],
+    description:
+      '자녀 적성 검사 및 진로 상담 니즈가 있는 학부모 고객 데이터입니다.\n3040 학부모를 집중 타겟팅합니다.',
+    price: 13000,
+    features: [
+      { icon: 'fingerprint', title: '적성 검사 특화', desc: '자녀 적성 검사에 관심 있는\n학부모 고객 타겟팅', tone: 'blue' },
+      { icon: 'school', title: '교육 관심군', desc: '자녀 교육 및 진로 상담에\n높은 관심도 보유', tone: 'amber' },
+      { icon: 'autorenew', title: '실시간 업데이트', desc: '최근 24시간 이내 유입된\n최신 DB만 선별 제공', tone: 'green' },
+    ],
+    dataFields: [
+      { icon: 'person', label: '고객명' },
+      { icon: 'phone_iphone', label: '휴대전화' },
+      { icon: 'cake', label: '생년월일' },
+      { icon: 'location_on', label: '거주 지역' },
+      { icon: 'child_care', label: '자녀 연령' },
+      { icon: 'event_available', label: '검사 희망일' },
+      { icon: 'school', label: '관심 분야' },
+      { icon: 'schedule', label: '상담 신청일' },
+    ],
+    ageDistribution: [
+      { label: '30대', pct: 45, active: true },
+      { label: '40대', pct: 40 },
+      { label: '50대+', pct: 15 },
+    ],
+    genderRatio: { male: 30, female: 70 },
+    analysisSummary: '30대 여성 고객 비중이 압도적으로 높으며 자녀 교육 관심도가 매우 높습니다.',
+    cautions: [
+      '제공되는 DB는 구매일로부터 7일간 열람 및 다운로드가 가능합니다.',
+      '가망 고객의 개인정보 보호를 위해 마케팅 활용 동의가 완료된 데이터만 제공됩니다.',
+      '결번이나 중복 DB의 경우 3일 이내 신고 시 100% 포인트로 환급해 드립니다.',
+      '구매한 데이터의 제3자 양도 및 재판매는 법적으로 금지되어 있습니다.',
+    ],
+  },
   charge: {
     slug: 'charge',
     title: '차금차금 DB',
@@ -48,19 +196,19 @@ export const PRODUCT_DETAILS: Record<string, ProductDetailData> = {
       {
         icon: 'directions_car',
         title: '자동차 보험 특화',
-        desc: '만기 1~2개월 전 관심 시점이 완벽한 고객 집중 타겟팅',
+        desc: '만기 1~2개월 전 갱신 시점이\n임박한 고객 집중 타겟팅',
         tone: 'blue',
       },
       {
         icon: 'account_balance',
         title: '금융 니즈 보유',
-        desc: '미지급금 및 낮은 보험료 조회 이력이 있는 자산 관심군',
+        desc: '미지급금 및 숨은 보험금 조회\n이력이 있는 자산 관심군',
         tone: 'amber',
       },
       {
         icon: 'autorenew',
         title: '실시간 업데이트',
-        desc: '최근 24시간 이내 유입된 최신 DB만 선별하여 제공',
+        desc: '최근 24시간 이내 유입된 최신\nDB만 선별하여 제공',
         tone: 'green',
       },
     ],
@@ -82,10 +230,10 @@ export const PRODUCT_DETAILS: Record<string, ProductDetailData> = {
     genderRatio: { male: 75, female: 25 },
     analysisSummary: '차량 소유 비율이 높은 3040 남성 고객 비중이 압도적으로 높습니다.',
     cautions: [
-      '재구매한 DB는 구매일로부터 7일간 열람 및 다운로드 가능합니다.',
-      '가망 고객의 개인정보 보호를 위해 마케팅 활용 동의서 기반으로 수집된 데이터만 제공됩니다.',
-      '쿠폰이나 할인 DB의 경우 3일 이내 미사용 시 100% 포인트로 환급됩니다.',
-      '구매한 데이터의 저작권 양도 및 재판매는 관련법에 의해 금지되어 있습니다.',
+      '제공되는 DB는 구매일로부터 7일간 열람 및 다운로드가 가능합니다.',
+      '가망 고객의 개인정보 보호를 위해 마케팅 활용 동의가 완료된 데이터만 제공됩니다.',
+      '결번이나 중복 DB의 경우 3일 이내 신고 시 100% 포인트로 환급해 드립니다.',
+      '구매한 데이터의 제3자 양도 및 재판매는 법적으로 금지되어 있습니다.',
     ],
   },
 };
@@ -99,7 +247,7 @@ const REGION_OPTIONS = [
   '강원/제주',
 ];
 
-const TABS = ['상품 상세', '데이터 구성', '타겟 분석', '이용 후기'] as const;
+const TABS = ['상품 상세', '데이터 구성', '타겟 분석', '이용 후기', '취소 · 환불 정책'] as const;
 type TabName = (typeof TABS)[number];
 
 function formatPrice(n: number): string {
@@ -130,14 +278,15 @@ export default function PlannerDbProductDetail({ data }: { data: ProductDetailDa
         </div>
         <div className="fcd-topbar-right">
           <div className="fcd-search">
-            <span className="material-symbols-rounded">search</span>
             <input type="text" placeholder="통합 검색 (공지, 상품, 고객)..." />
+            <span className="material-symbols-rounded">search</span>
           </div>
+          <button className="fcd-icon-btn fcd-icon-btn--badge" title="장바구니">
+            <span className="material-symbols-rounded">shopping_cart</span>
+            <span className="fcd-badge">2</span>
+          </button>
           <button className="fcd-icon-btn" title="알림">
             <span className="material-symbols-rounded">notifications_none</span>
-          </button>
-          <button className="fcd-icon-btn" title="다크모드">
-            <span className="material-symbols-rounded">dark_mode</span>
           </button>
         </div>
       </div>
@@ -197,7 +346,7 @@ export default function PlannerDbProductDetail({ data }: { data: ProductDetailDa
           <section className="fcdd-section">
             <h2 className="fcdd-section-title">제공 데이터 항목</h2>
             <p className="fcdd-section-sub">
-              구매 시 엑셀 파일 형태로 다운로드 가능하며, CRM에 자동 등록됩니다.
+              구매 시 엑셀 파일 형태로 다운로드 가능하며, CRM에 자동 연동됩니다.
             </p>
             <div className="fcdd-datagrid">
               {data.dataFields.map((f) => (
@@ -267,7 +416,7 @@ export default function PlannerDbProductDetail({ data }: { data: ProductDetailDa
 
           <section className="fcdd-warning">
             <div className="fcdd-warning-header">
-              <span className="material-symbols-rounded">error</span>
+              <span className="material-symbols-rounded">warning</span>
               구매 시 유의사항
             </div>
             <ul className="fcdd-warning-list">
@@ -293,7 +442,7 @@ export default function PlannerDbProductDetail({ data }: { data: ProductDetailDa
             </div>
 
             <div className="fcdd-field">
-              <label className="fcdd-field-label">선호 지역 (선택)</label>
+              <label className="fcdd-field-label">선호 지역 선택 (옵션)</label>
               <button
                 type="button"
                 className={`fcdd-select${regionOpen ? ' open' : ''}`}
@@ -346,10 +495,10 @@ export default function PlannerDbProductDetail({ data }: { data: ProductDetailDa
               <span className="fcdd-total-label">총 결제 금액</span>
               <span className="fcdd-total-val">{formatPrice(total)} 원</span>
             </div>
-            <div className="fcdd-member-note">멤버십 5% 추가 할인 적용</div>
+            <div className="fcdd-member-note">멤버십 5% 추가 적립 예정</div>
 
             <button className="fcdd-buy-btn">
-              바로 구매하기
+              바로 결제하기
               <span className="material-symbols-rounded">arrow_forward</span>
             </button>
             <button className="fcdd-cart-btn">
@@ -365,7 +514,7 @@ export default function PlannerDbProductDetail({ data }: { data: ProductDetailDa
             <div className="fcdd-bulk-body">
               <div className="fcdd-bulk-title">대량 구매 문의</div>
               <div className="fcdd-bulk-desc">
-                500건 이상 구매 시 가격 할인 혜택이 적용됩니다.
+                500건 이상 구매 시 기업 할인율이 적용됩니다.
               </div>
               <button className="fcdd-bulk-link">
                 영업팀 상담하기

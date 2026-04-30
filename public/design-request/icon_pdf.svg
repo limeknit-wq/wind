@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="42" height="42" viewBox="0 0 42 42" fill="none">
+  <path d="M6 4C6 2.34 7.34 1 9 1H27L36 10V38C36 39.66 34.66 41 33 41H9C7.34 41 6 39.66 6 38V4Z" fill="#E53935"/>
+  <path d="M27 1L36 10H30C28.34 10 27 8.66 27 7V1Z" fill="#EF9A9A"/>
+  <text x="21" y="29" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="10" fill="white">PDF</text>
+</svg>

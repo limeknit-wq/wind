@@ -85,7 +85,9 @@ export default function PlannerClaim() {
         <div className="fcclm-breadcrumb">
           <span className="fcclm-breadcrumb-item">홈</span>
           <span className="fcclm-breadcrumb-sep">/</span>
-          <span className="fcclm-breadcrumb-item active">AI보험청구</span>
+          <span className="fcclm-breadcrumb-item">보험 청구</span>
+          <span className="fcclm-breadcrumb-sep">/</span>
+          <span className="fcclm-breadcrumb-item active">전체 청구 내역</span>
         </div>
         <div className="fcclm-topheader-right">
           <div className="fcclm-search-wrap">
@@ -96,11 +98,12 @@ export default function PlannerClaim() {
               placeholder="통합 검색 (공지, 상품, 고객)..."
             />
           </div>
+          <button className="fcclm-icon-btn fcclm-cart-btn" aria-label="장바구니">
+            <span className="material-symbols-rounded">shopping_cart</span>
+            <span className="fcclm-cart-badge">2</span>
+          </button>
           <button className="fcclm-icon-btn" aria-label="알림">
             <span className="material-symbols-rounded">notifications_none</span>
-          </button>
-          <button className="fcclm-icon-btn" aria-label="다크모드">
-            <span className="material-symbols-rounded">dark_mode</span>
           </button>
         </div>
       </div>
@@ -110,7 +113,7 @@ export default function PlannerClaim() {
         {/* Page header */}
         <div className="fcclm-page-header">
           <div>
-            <h1 className="fcclm-title">AI보험청구</h1>
+            <h1 className="fcclm-title">전체 청구 내역</h1>
             <p className="fcclm-subtitle">정확한 서류를 첨부하시면 심사가 빠르게 진행됩니다.</p>
           </div>
           <button className="fcclm-cta" onClick={() => goRequest()}>
@@ -128,9 +131,13 @@ export default function PlannerClaim() {
               <div className="fcclm-stat-row">
                 <span className="fcclm-stat-value">{s.value}</span>
                 <span className={`fcclm-stat-delta fcclm-stat-delta--${s.tone}`}>
-                  <span className="material-symbols-rounded">
-                    {s.deltaDir === 'up' ? 'arrow_upward' : 'arrow_downward'}
-                  </span>
+                  <svg className="fcclm-trend-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    {s.deltaDir === 'up' ? (
+                      <path d="M2 12L6 7L9 10L14 4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                    ) : (
+                      <path d="M2 4L6 9L9 6L14 12" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                    )}
+                  </svg>
                   {s.delta}
                 </span>
               </div>
@@ -197,7 +204,7 @@ export default function PlannerClaim() {
                   aria-label="더보기"
                   onClick={(e) => e.stopPropagation()}
                 >
-                  <span className="material-symbols-rounded">more_horiz</span>
+                  <span className="material-symbols-rounded">more_vert</span>
                 </button>
               </div>
             </div>

@@ -3,56 +3,64 @@ import { useNavigate } from 'react-router-dom';
 
 /* ── Types ── */
 type Category = '전체' | '상품 교육' | '세무/법인' | '영업 스킬' | 'DB 활용법';
-type Level = '입문' | '중급' | '고급' | '하급';
-type PriceType = '유료 강의' | '무료 공개' | '기획특강';
+type Level = '입문' | '중급' | '상급';
+
+interface TagBadge {
+  label: string;
+  type: 'best' | 'new' | 'premium' | 'live' | 'special';
+}
 
 interface PopularCourse {
   id: number;
   img: string;
-  durationMin: number;
-  categoryBadge: string;
+  tags: TagBadge[];
   title: string;
   instructor: string;
   level: Level;
-  price: PriceType;
+  price: string;
+  categoryBadge: string;
 }
 
-interface MyLectureCourse {
+interface RecommendCourse {
   id: number;
   img: string;
-  badge: string;
+  tag: string;
+  tagType: 'class' | 'status';
   title: string;
   instructor: string;
-  difficulty: string;
+  level: string;
 }
 
 /* ── Static Data ── */
 const CATEGORIES: Category[] = ['전체', '상품 교육', '세무/법인', '영업 스킬', 'DB 활용법'];
 
-const MY_LECTURES: MyLectureCourse[] = [
+const RECOMMEND_COURSES: RecommendCourse[] = [
   {
     id: 1,
     img: '/education/edu_my_1.png',
-    badge: '필수 추천',
+    tag: '필수 추천',
+    tagType: 'class',
     title: '보험 영업 첫걸음: 마인드셋과 기본기',
     instructor: '정멘탈',
-    difficulty: '난이도: 하',
+    level: '입문',
   },
   {
     id: 2,
     img: '/education/edu_my_2.png',
-    badge: '영업 스킬',
+    tag: '화법 마스터',
+    tagType: 'status',
     title: '고객 유형별 상담 스크립트 10선',
     instructor: '이영업',
-    difficulty: '난이도: 하',
+    level: '입문',
   },
   {
     id: 3,
     img: '/education/edu_my_3.png',
-    badge: '약관 분석',
+    tag: '약관 분석',
+    tagType: 'status',
     title: '핵심 특약 분석 및 설계 실습',
     instructor: '박데이터',
-    difficulty: '난이도: 하',
+    level: '입문',
   },
 ];
 
@@ -60,86 +68,87 @@ const POPULAR_COURSES: PopularCourse[] = [
   {
     id: 1,
     img: '/education/edu_pop_1.png',
-    durationMin: 50,
-    categoryBadge: '상품 교육',
+    tags: [
+      { label: 'BEST', type: 'best' },
+      { label: 'NEW', type: 'new' },
+    ],
     title: '2024년 실손보험 개정 약관 완벽 분석',
     instructor: '이영업 강사',
     level: '중급',
-    price: '유료 강의',
+    price: '49,500원',
+    categoryBadge: '상품 교육',
   },
   {
     id: 2,
     img: '/education/edu_pop_2.png',
-    durationMin: 120,
-    categoryBadge: '세무/법인',
+    tags: [{ label: 'PREMIUM', type: 'premium' }],
     title: 'CEO 플랜 및 법인 컨설팅 심화과정',
     instructor: '최고수 전문가',
-    level: '하급',
-    price: '유료 강의',
+    level: '상급',
+    price: '49,500원',
+    categoryBadge: '세무/법인',
   },
   {
     id: 3,
-    img: '/education/edu_my_2.png',
-    durationMin: 30,
-    categoryBadge: 'DB 활용법',
-    title: 'DB 효율 200% 높이는 컨택 노하우',
+    img: '/education/edu_pop_3.png',
+    tags: [{ label: 'LIVE', type: 'live' }],
+    title: '거절 처리를 위한 마인드셋 & 화법',
     instructor: '박데이터 팀장',
     level: '입문',
-    price: '무료 공개',
+    price: '49,500원',
+    categoryBadge: '영업 스킬',
   },
   {
     id: 4,
-    img: '/education/edu_pop_3.png',
-    durationMin: 60,
-    categoryBadge: '영업 스킬',
-    title: '거절 처리를 위한 마인드셋 & 화법',
-    instructor: '정멘탈 코치',
-    level: '중급',
-    price: '유료 강의',
-  },
-  {
-    id: 5,
     img: '/education/edu_pop_4.png',
-    durationMin: 90,
-    categoryBadge: '영업 스킬',
+    tags: [{ label: '기획특강', type: 'special' }],
     title: 'SNS를 활용한 보험 마케팅 전략',
     instructor: '이마케팅 실장',
     level: '중급',
-    price: '기획특강',
+    price: '49,500원',
+    categoryBadge: '영업 스킬',
   },
   {
-    id: 6,
+    id: 5,
     img: '/education/edu_my_1.png',
-    durationMin: 40,
-    categoryBadge: '상품 교육',
+    tags: [],
     title: '알기 쉬운 자동차 보험 보상 실무',
     instructor: '최보상 손해사정사',
     level: '입문',
-    price: '유료 강의',
-  },
-  {
-    id: 7,
-    img: '/education/edu_pop_5.png',
-    durationMin: 55,
-    categoryBadge: '영업 스킬',
-    title: '고객의 마음을 여는 스토리텔링 화법',
-    instructor: '강화법 강사',
-    level: '중급',
-    price: '유료 강의',
-  },
-  {
-    id: 8,
-    img: '/education/edu_my_3.png',
-    durationMin: 45,
+    price: '145,000원',
     categoryBadge: '상품 교육',
+  },
+  {
+    id: 6,
+    img: '/education/edu_pop_5.png',
+    tags: [],
     title: '변액보험 펀드 관리 기초',
     instructor: '김재무 설계사',
     level: '입문',
-    price: '유료 강의',
+    price: '69,000원',
+    categoryBadge: '상품 교육',
+  },
+  {
+    id: 7,
+    img: '/education/edu_my_3.png',
+    tags: [],
+    title: '고객의 마음을 여는 스토리텔링 화법',
+    instructor: '박데이터 팀장',
+    level: '입문',
+    price: '24,500원',
+    categoryBadge: '영업 스킬',
+  },
+  {
+    id: 8,
+    img: '/education/edu_my_2.png',
+    tags: [],
+    title: 'DB 효율 200% 높이는 컨택 노하우',
+    instructor: '박데이터 팀장',
+    level: '입문',
+    price: '무료',
+    categoryBadge: 'DB 활용법',
   },
 ];
-
-const MY_LEVEL_CHIPS = ['🌱 신입 입문', '🚀 경력 도약', '👑 고급 심화'] as const;
 
 /* ── Inline SVG Icons ── */
 function SearchIcon() {
@@ -153,24 +162,24 @@ function SearchIcon() {
 
 function PlayIcon() {
   return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-      <polygon points="5 3 19 12 5 21 5 3" />
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="12" cy="12" r="10" />
+      <polygon points="10 8 16 12 10 16 10 8" fill="currentColor" stroke="none" />
     </svg>
   );
 }
 
 function ShieldCheckIcon() {
   return (
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg width="12" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-      <path d="m9 12 2 2 4-4" />
     </svg>
   );
 }
 
 function ClockIcon() {
   return (
-    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <circle cx="12" cy="12" r="10" />
       <polyline points="12 6 12 12 16 14" />
     </svg>
@@ -179,73 +188,165 @@ function ClockIcon() {
 
 function ChevronIcon() {
   return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <polyline points="6 9 12 15 18 9" />
     </svg>
   );
 }
 
-/* ── Level color helpers ── */
-function getLevelClass(level: Level) {
-  if (level === '입문' || level === '하급') return 'fce-level--easy';
-  if (level === '중급') return 'fce-level--mid';
-  return 'fce-level--hard';
+function ArrowRightIcon() {
+  return (
+    <svg width="10.67" height="10.67" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <line x1="1" y1="6" x2="11" y2="6" />
+      <polyline points="7 2 11 6 7 10" />
+    </svg>
+  );
 }
 
-function getPriceClass(price: PriceType) {
-  if (price === '무료 공개') return 'fce-price--free';
-  if (price === '기획특강') return 'fce-price--special';
-  return 'fce-price--paid';
+function ChevronLeftIcon() {
+  return (
+    <svg width="6.17" height="10" viewBox="0 0 7 11" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      <polyline points="6 1 1 5.5 6 10" />
+    </svg>
+  );
+}
+
+function ChevronRightIcon() {
+  return (
+    <svg width="6.17" height="10" viewBox="0 0 7 11" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      <polyline points="1 1 6 5.5 1 10" />
+    </svg>
+  );
+}
+
+/* ── Tag Badge Component ── */
+function TagBadgeEl({ tag }: { tag: TagBadge }) {
+  return (
+    <span className={`fce-tag fce-tag--${tag.type}`}>
+      {(tag.type === 'best' || tag.type === 'live') && (
+        <span className="fce-tag-dot" />
+      )}
+      {tag.label}
+    </span>
+  );
 }
 
 /* ── Popular Course Card ── */
-function PopularCard({ course }: { course: PopularCourse }) {
+function PopularCard({ course, onClick }: { course: PopularCourse; onClick: () => void }) {
   return (
-    <div className="fce-pop-card">
+    <div className="fce-pop-card" onClick={onClick}>
       <div className="fce-pop-thumb">
         <img src={course.img} alt={course.title} className="fce-pop-thumb-img" />
-        <div className="fce-pop-overlay" />
-        <div className="fce-pop-badges">
-          <span className="fce-pop-cat-badge">{course.categoryBadge}</span>
-        </div>
-        <div className="fce-pop-duration">
-          <ClockIcon />
-          <span>{course.durationMin}분</span>
-        </div>
+        <div className="fce-pop-gradient" />
+        {course.tags.length > 0 && (
+          <div className="fce-pop-badges">
+            {course.tags.map((t, i) => <TagBadgeEl key={i} tag={t} />)}
+          </div>
+        )}
       </div>
       <div className="fce-pop-body">
-        <h3 className="fce-pop-title">{course.title}</h3>
-        <div className="fce-pop-meta">
-          <span className="fce-pop-instructor">{course.instructor}</span>
-          <span className="fce-pop-sep">|</span>
-          <span className={`fce-level ${getLevelClass(course.level)}`}>{course.level}</span>
+        <div className="fce-pop-info">
+          <h3 className="fce-pop-title">{course.title}</h3>
+          <div className="fce-pop-meta">
+            <span className="fce-pop-instructor">{course.instructor}</span>
+            <span className="fce-pop-sep">|</span>
+            <span className="fce-pop-level">{course.level}</span>
+          </div>
         </div>
-      </div>
-      <div className="fce-pop-footer">
-        <span className={`fce-price ${getPriceClass(course.price)}`}>{course.price}</span>
-        <button className="fce-enroll-btn">
-          수강하기
-          <span className="fce-enroll-arrow">›</span>
-        </button>
+        <div className="fce-pop-price-row">
+          <span className="fce-pop-price">{course.price}</span>
+        </div>
       </div>
     </div>
   );
 }
 
-/* ── My Lecture Card ── */
-function MyLectureCard({ course }: { course: MyLectureCourse }) {
+/* ── Recommend Card ── */
+function RecommendCard({ course }: { course: RecommendCourse }) {
   return (
-    <div className="fce-my-card">
-      <div className="fce-my-thumb-wrap">
-        <img src={course.img} alt={course.title} className="fce-my-thumb-img" />
-        <div className="fce-my-thumb-overlay" />
+    <div className="fce-rec-card">
+      <div className="fce-rec-thumb">
+        <img src={course.img} alt={course.title} className="fce-rec-thumb-img" />
+        <div className="fce-rec-thumb-overlay" />
       </div>
-      <div className="fce-my-body">
-        <span className="fce-my-badge">{course.badge}</span>
-        <h3 className="fce-my-title">{course.title}</h3>
-        <div className="fce-my-meta">
-          <span className="fce-my-instructor">{course.instructor}</span>
-          <span className="fce-my-difficulty">{course.difficulty}</span>
+      <div className="fce-rec-body">
+        <div className="fce-rec-title-area">
+          <span className={`fce-rec-tag fce-rec-tag--${course.tagType}`}>{course.tag}</span>
+          <h3 className="fce-rec-title">{course.title}</h3>
+        </div>
+        <div className="fce-rec-meta-area">
+          <div className="fce-rec-meta">
+            <span className="fce-rec-instructor">{course.instructor}</span>
+            <span className="fce-rec-sep">|</span>
+            <span className="fce-rec-level">{course.level}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ── 수강권 등록 모달 ── */
+interface Ticket {
+  id: string;
+  code: string;
+  type: string;
+  expiresAt: string;
+  status: '활성' | '만료' | '사용완료';
+}
+
+function TicketModal({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const [ticketCode, setTicketCode] = useState('');
+  const [tickets] = useState<Ticket[]>([
+    { id: '1', code: 'EDU-2024-A001', type: '개인 수강권', expiresAt: '2025-06-30', status: '활성' },
+    { id: '2', code: 'EDU-2024-B010', type: '단체 수강권', expiresAt: '2025-03-15', status: '만료' },
+  ]);
+
+  if (!open) return null;
+
+  return (
+    <div
+      className="fce-ticket-modal-overlay"
+      onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}
+    >
+      <div className="fce-ticket-modal">
+        <div className="fce-ticket-modal-header">
+          <h3>수강권 등록</h3>
+          <button className="fce-ticket-modal-close" onClick={onClose} aria-label="닫기">
+            <span className="material-symbols-rounded" style={{ fontSize: 20 }}>close</span>
+          </button>
+        </div>
+
+        <div className="fce-ticket-input-row">
+          <input
+            className="fce-ticket-input"
+            type="text"
+            placeholder="수강권 코드를 입력하세요"
+            value={ticketCode}
+            onChange={(e) => setTicketCode(e.target.value)}
+          />
+          <button className="fce-ticket-register-btn">등록하기</button>
+        </div>
+
+        <div className="fce-ticket-list">
+          <div className="fce-ticket-list-header">
+            <span>코드</span>
+            <span>유형</span>
+            <span>만료일</span>
+            <span>상태</span>
+          </div>
+          {tickets.map((t) => (
+            <div key={t.id} className="fce-ticket-list-row">
+              <span className="fce-ticket-code">{t.code}</span>
+              <span>{t.type}</span>
+              <span>{t.expiresAt}</span>
+              <span className={`fce-ticket-status fce-ticket-status--${t.status === '활성' ? 'active' : 'expired'}`}>{t.status}</span>
+            </div>
+          ))}
+        </div>
+
+        <div className="fce-ticket-modal-footer">
+          <button className="fce-ticket-close-btn" onClick={onClose}>닫기</button>
         </div>
       </div>
     </div>
@@ -256,9 +357,8 @@ function MyLectureCard({ course }: { course: MyLectureCourse }) {
 export default function PlannerEducation() {
   const navigate = useNavigate();
   const [activeCategory, setActiveCategory] = useState<Category>('전체');
-  const [activeMyLevel, setActiveMyLevel] = useState<typeof MY_LEVEL_CHIPS[number]>(MY_LEVEL_CHIPS[0]);
   const [searchQuery, setSearchQuery] = useState('');
-  const [sortOrder, setSortOrder] = useState('인기순');
+  const [ticketOpen, setTicketOpen] = useState(false);
 
   const filtered = POPULAR_COURSES.filter((c) => {
     const matchCat = activeCategory === '전체' || c.categoryBadge === activeCategory;
@@ -269,24 +369,22 @@ export default function PlannerEducation() {
 
   return (
     <div className="fce-page">
-      {/* ── Content ── */}
+      <TicketModal open={ticketOpen} onClose={() => setTicketOpen(false)} />
       <div className="fce-content">
 
         {/* Page header */}
         <div className="fce-page-header">
           <div className="fce-page-header-left">
             <h1 className="fce-title">
-              AI추천 교육특강 <span className="fce-beta">BETA</span>
+              교육 / 특강 <span className="fce-beta">BETA</span>
             </h1>
             <p className="fce-subtitle">보험 전문가를 위한 초격차 프리미엄 강의 콘텐츠</p>
           </div>
           <div className="fce-header-btns">
             <button className="fce-header-btn fce-header-btn--ghost" onClick={() => navigate('/planner/education/my-classroom')}>
-              <span className="material-symbols-rounded fce-header-btn-icon">edit</span>
               나의 강의실
             </button>
-            <button className="fce-header-btn fce-header-btn--primary">
-              <span className="material-symbols-rounded fce-header-btn-icon">confirmation_number</span>
+            <button className="fce-header-btn fce-header-btn--primary" onClick={() => setTicketOpen(true)}>
               수강권 등록
             </button>
           </div>
@@ -298,7 +396,7 @@ export default function PlannerEducation() {
             <span className="fce-hero-badge">HOT TREND</span>
             <h2 className="fce-hero-title">
               2024년 하반기<br />
-              <span className="fce-hero-title-accent">보험 세법 완전</span> 정복 마스터 클래스
+              보험 세법 완전 정복 마스터 클래스
             </h2>
             <p className="fce-hero-desc">
               복잡한 세법 개정안을 고객에게 쉽게 설명하는 화법부터,<br />
@@ -310,18 +408,18 @@ export default function PlannerEducation() {
                   <span className="fce-hero-meta-icon">
                     <ShieldCheckIcon />
                   </span>
-                  김세무사 직강
+                  <span>김세무사 직강</span>
                 </div>
                 <div className="fce-hero-meta-item">
                   <span className="fce-hero-meta-icon">
                     <ClockIcon />
                   </span>
-                  총 12강 (5시간)
+                  <span>총 12강 (5시간)</span>
                 </div>
               </div>
               <button className="fce-hero-btn">
                 강의 바로가기
-                <span className="fce-hero-btn-arrow">→</span>
+                <ArrowRightIcon />
               </button>
             </div>
           </div>
@@ -337,30 +435,13 @@ export default function PlannerEducation() {
           </div>
         </div>
 
-        {/* ── 나의 강의실 ── */}
-        <div className="fce-my-section">
-          <div className="fce-my-header">
-            <div className="fce-my-header-left">
-              <h2 className="fce-section-title">
-                김설계님을 위한 맞춤 추천
-                <span className="fce-section-title-icon">✨</span>
-              </h2>
-              <p className="fce-section-sub">나의 경력과 관심 분야에 딱 맞는 강의를 확인해보세요.</p>
-            </div>
-            <div className="fce-my-chips">
-              {MY_LEVEL_CHIPS.map((chip) => (
-                <button
-                  key={chip}
-                  className={`fce-my-chip${activeMyLevel === chip ? ' fce-my-chip--active' : ''}`}
-                  onClick={() => setActiveMyLevel(chip)}
-                >
-                  {chip}
-                </button>
-              ))}
-            </div>
+        {/* ── 맞춤 추천 ── */}
+        <div className="fce-rec-section">
+          <div className="fce-rec-header">
+            <h2 className="fce-section-title">김설계님을 위한 맞춤 추천</h2>
           </div>
-          <div className="fce-my-cards">
-            {MY_LECTURES.map((c) => <MyLectureCard key={c.id} course={c} />)}
+          <div className="fce-rec-cards">
+            {RECOMMEND_COURSES.map((c) => <RecommendCard key={c.id} course={c} />)}
           </div>
         </div>
 
@@ -370,35 +451,37 @@ export default function PlannerEducation() {
 
           {/* Filter toolbar */}
           <div className="fce-pop-toolbar">
-            <div className="fce-cat-chips">
-              {CATEGORIES.map((cat) => (
-                <button
-                  key={cat}
-                  className={`fce-cat-chip${activeCategory === cat ? ' fce-cat-chip--active' : ''}`}
-                  onClick={() => setActiveCategory(cat)}
-                >
-                  {cat}
-                </button>
-              ))}
-            </div>
-            <div className="fce-pop-toolbar-right">
-              <button className="fce-sort-btn">
-                {sortOrder}
-                <ChevronIcon />
-              </button>
-              <button className="fce-sort-btn" onClick={() => setSortOrder('수준별')}>
-                수준별
-                <ChevronIcon />
-              </button>
-              <div className="fce-pop-search-wrap">
-                <SearchIcon />
-                <input
-                  type="text"
-                  className="fce-pop-search-input"
-                  placeholder="강의명, 강사명 검색"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                />
+            <div className="fce-pop-toolbar-inner">
+              <div className="fce-cat-chips">
+                {CATEGORIES.map((cat) => (
+                  <button
+                    key={cat}
+                    className={`fce-cat-chip${activeCategory === cat ? ' fce-cat-chip--active' : ''}`}
+                    onClick={() => setActiveCategory(cat)}
+                  >
+                    {cat}
+                  </button>
+                ))}
+              </div>
+              <div className="fce-pop-toolbar-right">
+                <div className="fce-sort-btn">
+                  <span>인기순</span>
+                  <ChevronIcon />
+                </div>
+                <div className="fce-sort-btn">
+                  <span>수준별</span>
+                  <ChevronIcon />
+                </div>
+                <div className="fce-pop-search-wrap">
+                  <SearchIcon />
+                  <input
+                    type="text"
+                    className="fce-pop-search-input"
+                    placeholder="강의명, 강사명 검색"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                  />
+                </div>
               </div>
             </div>
           </div>
@@ -406,24 +489,29 @@ export default function PlannerEducation() {
           {/* Course grid */}
           {filtered.length > 0 ? (
             <div className="fce-pop-grid">
-              {filtered.map((c) => <PopularCard key={c.id} course={c} />)}
+              {filtered.map((c) => (
+                <PopularCard
+                  key={c.id}
+                  course={c}
+                  onClick={() => navigate(`/planner/education/${c.id}`)}
+                />
+              ))}
             </div>
           ) : (
             <div className="fce-empty">
-              <span className="fce-empty-icon">📚</span>
               <p>해당 조건에 맞는 강의가 없습니다.</p>
             </div>
           )}
 
           {/* Pagination */}
           <div className="fce-pagination">
-            <button className="fce-page-btn fce-page-btn--nav">‹</button>
-            {[1,2,3,'...',12].map((p, i) => (
+            <button className="fce-page-btn fce-page-btn--nav"><ChevronLeftIcon /></button>
+            {[1, 2, 3, '...', 12].map((p, i) => (
               <button key={i} className={`fce-page-btn${p === 1 ? ' fce-page-btn--active' : ''}`}>
                 {p}
               </button>
             ))}
-            <button className="fce-page-btn fce-page-btn--nav">›</button>
+            <button className="fce-page-btn fce-page-btn--nav"><ChevronRightIcon /></button>
           </div>
         </div>
       </div>

@@ -140,6 +140,46 @@ export const hrApi = {
     storeCode?: string;
   }) => apiClient.get('/v1/hr/generic/insurance-branch-code-hq', { params }),
 
+  /** 보험사해촉신청 조회 */
+  getInsuranceDismissals: (params?: {
+    storeCode?: string;
+    page?: number;
+    size?: number;
+    startDate?: string;
+    endDate?: string;
+    registrationCategory?: string;
+  }) => apiClient.get('/v1/hr/generic/insurance-dismissals', { params }),
+
+  /** 퇴사신청관리 조회 */
+  getResignations: (params?: {
+    storeCode?: string;
+    page?: number;
+    size?: number;
+    startDate?: string;
+    endDate?: string;
+    processingStatus?: string;
+  }) => apiClient.get('/v1/hr/generic/resignations', { params }),
+
+  /** 보험사소속이동신청 조회 */
+  getInsuranceTransfers: (params?: {
+    storeCode?: string;
+    page?: number;
+    size?: number;
+    insuranceCompanyCode?: string;
+    startDate?: string;
+    endDate?: string;
+  }) => apiClient.get('/v1/hr/generic/insurance-transfers', { params }),
+
+  /** 보험사지점코드신청 조회 (보험사별) */
+  getInsuranceBranchCodeRequest: (params?: {
+    storeCode?: string;
+    page?: number;
+    size?: number;
+    startDate?: string;
+    endDate?: string;
+    applicationCategory?: string;
+  }) => apiClient.get('/v1/hr/generic/insurance-branch-code-request', { params }),
+
   /** 점포변경이력(조직변경이력) 조회 */
   getStoreChangeHistory: (params: { storeCode: string }) =>
     apiClient.get('/v1/hr/organizations/change-history', { params }),

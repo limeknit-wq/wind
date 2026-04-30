@@ -2,9 +2,24 @@ import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import PlannerDbProductDetail, { PRODUCT_DETAILS } from './PlannerDbProductDetail';
 
+/* ── 최근 구매 상품 데이터 ── */
+interface RecentPurchase {
+  name: string;
+  category: string;
+}
+
+const RECENT_PURCHASES: RecentPurchase[] = [
+  { name: '메가케어', category: '건강/생명' },
+  { name: '차금차금', category: '자동차' },
+  { name: '다큐상조 DB', category: '상조' },
+  { name: '환급금 DB', category: '금융' },
+  { name: '지문적성 DB', category: '교육' },
+];
+
 interface Product {
   id: number;
   name: string;
+  slug?: string;
   timeAgo: string;
   desc: string;
   region: string;
@@ -17,6 +32,7 @@ interface Product {
 interface FeaturedProduct {
   id: number;
   name: string;
+  slug?: string;
   desc: string;
   price: number;
   tags: { label: string; variant: 'verified' | 'category' }[];
@@ -34,6 +50,7 @@ const FEATURED: FeaturedProduct[] = [
   {
     id: 1,
     name: '차금차금',
+    slug: 'charge',
     desc: '자동차 금융 및 보험 갱신 타겟.\n3040 남성 오너 드라이버 집중 패키지.',
     price: 15000,
     tags: [
@@ -46,6 +63,7 @@ const FEATURED: FeaturedProduct[] = [
   {
     id: 2,
     name: '메가케어',
+    slug: 'megacare',
     desc: '종합 건강 관리 및 의료비 보장 니즈.\n유병자 및 시니어 케어 최적화 DB.',
     price: 22000,
     tags: [
@@ -56,6 +74,7 @@ const FEATURED: FeaturedProduct[] = [
   {
     id: 3,
     name: '다큐상조 DB',
+    slug: 'daiku',
     desc: '고품격 상조 서비스 및 장례 준비.\n40대 이상 가망 고객 확보에 최적.',
     price: 18500,
     tags: [
@@ -66,23 +85,23 @@ const FEATURED: FeaturedProduct[] = [
 ];
 
 const PRODUCTS: Product[] = [
-  { id: 1, name: '메가케어', timeAgo: '5분 전',
+  { id: 1, name: '메가케어', slug: 'megacare', timeAgo: '5분 전',
     desc: '종합 건강 관리 및 의료비 보장. 유병자 및\n시니어 케어 최적화.',
     region: '전국', source: '제휴 병원', price: 22000,
     iconBg: '#064e3b', icon: 'favorite' },
-  { id: 2, name: '차금차금', timeAgo: '12분 전',
+  { id: 2, name: '차금차금', slug: 'charge', timeAgo: '12분 전',
     desc: '자동차 금융 및 보험 갱신 타겟. 3040 남성\n오너 드라이버 집중.',
     region: '수도권', source: '금융 플랫폼', price: 15000,
     iconBg: '#1e3a8a', icon: 'directions_car' },
-  { id: 3, name: '다큐상조', timeAgo: '25분 전',
+  { id: 3, name: '다큐상조', slug: 'daiku', timeAgo: '25분 전',
     desc: '고품격 상조 서비스 및 장례 준비. 40대\n이상 가망 고객 확보.',
     region: '전국', source: '상조 문의', price: 18500,
     iconBg: '#7c2d12', icon: 'groups' },
-  { id: 4, name: '환급금 DB', timeAgo: '40분 전',
+  { id: 4, name: '환급금 DB', slug: 'refund', timeAgo: '40분 전',
     desc: '미수령 환급금 조회 및 신청 이력 보유. 자산\n관리 고관심군.',
     region: '전국', source: '조회 서비스', price: 11000,
     iconBg: '#1e40af', icon: 'payments' },
-  { id: 5, name: '지문적성 DB', timeAgo: '1시간 전',
+  { id: 5, name: '지문적성 DB', slug: 'fingerprint', timeAgo: '1시간 전',
     desc: '자녀 적성 검사 및 진로 상담 니즈. 3040\n학부모 타겟팅.',
     region: '서울/경기', source: '교육 박람회', price: 13000,
     iconBg: '#581c87', icon: 'fingerprint' },
@@ -92,9 +111,12 @@ function formatPrice(n: number): string {
   return n.toLocaleString('ko-KR');
 }
 
-function FeaturedCard({ item }: { item: FeaturedProduct }) {
+function FeaturedCard({ item, onClick }: { item: FeaturedProduct; onClick?: () => void }) {
   return (
-    <div className={`fcd-featured fcd-featured--${item.tone}`}>
+    <div
+      className={`fcd-featured fcd-featured--${item.tone}${onClick ? ' fcd-featured--clickable' : ''}`}
+      onClick={onClick}
+    >
       <div className="fcd-featured-overlay" />
       <div className="fcd-featured-inner">
         <div className="fcd-featured-tags">
@@ -118,7 +140,7 @@ function FeaturedCard({ item }: { item: FeaturedProduct }) {
               <span className="fcd-featured-pricelabel">건당 가격</span>
               <span className="fcd-featured-price">{formatPrice(item.price)}원</span>
             </div>
-            <button className="fcd-featured-cta">
+            <button className="fcd-featured-cta" onClick={(e) => { e.stopPropagation(); onClick?.(); }}>
               상품 상세정보
               <span className="material-symbols-rounded">chevron_right</span>
             </button>
@@ -129,9 +151,9 @@ function FeaturedCard({ item }: { item: FeaturedProduct }) {
   );
 }
 
-function ProductCard({ product }: { product: Product }) {
+function ProductCard({ product, onClick }: { product: Product; onClick?: () => void }) {
   return (
-    <div className="fcd-card">
+    <div className={`fcd-card${onClick ? ' fcd-card--clickable' : ''}`} onClick={onClick}>
       <div className="fcd-card-top">
         <div className="fcd-card-top-left">
           <div
@@ -162,14 +184,66 @@ function ProductCard({ product }: { product: Product }) {
           <span className="fcd-meta-val">{product.source}</span>
         </div>
       </div>
+    </div>
+  );
+}
 
-      <div className="fcd-card-footer">
-        <div className="fcd-card-price">
-          {formatPrice(product.price)}<span>원</span>
+/* ── 영업팀 문의 모달 ── */
+function InquiryModal({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const [inquiryName, setInquiryName] = useState('');
+  const [inquiryPhone, setInquiryPhone] = useState('');
+  const [inquiryContent, setInquiryContent] = useState('');
+
+  if (!open) return null;
+
+  return (
+    <div
+      className="fcd-inquiry-modal-overlay"
+      onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}
+    >
+      <div className="fcd-inquiry-modal">
+        <div className="fcd-inquiry-modal-header">
+          <h3>영업팀 문의</h3>
+          <button className="fcd-inquiry-modal-close" onClick={onClose} aria-label="닫기">
+            <span className="material-symbols-rounded">close</span>
+          </button>
         </div>
-        <button className="fcd-card-add" aria-label="담기">
-          <span className="material-symbols-rounded">add</span>
-        </button>
+        <div className="fcd-inquiry-form">
+          <div className="fcd-inquiry-field">
+            <label className="fcd-inquiry-label">이름</label>
+            <input
+              className="fcd-inquiry-input"
+              type="text"
+              placeholder="이름을 입력하세요"
+              value={inquiryName}
+              onChange={(e) => setInquiryName(e.target.value)}
+            />
+          </div>
+          <div className="fcd-inquiry-field">
+            <label className="fcd-inquiry-label">연락처</label>
+            <input
+              className="fcd-inquiry-input"
+              type="tel"
+              placeholder="010-0000-0000"
+              value={inquiryPhone}
+              onChange={(e) => setInquiryPhone(e.target.value)}
+            />
+          </div>
+          <div className="fcd-inquiry-field">
+            <label className="fcd-inquiry-label">문의 내용</label>
+            <textarea
+              className="fcd-inquiry-textarea"
+              placeholder="문의하실 내용을 입력하세요"
+              rows={4}
+              value={inquiryContent}
+              onChange={(e) => setInquiryContent(e.target.value)}
+            />
+          </div>
+        </div>
+        <div className="fcd-inquiry-modal-footer">
+          <button className="fcd-inquiry-cancel" onClick={onClose}>취소</button>
+          <button className="fcd-inquiry-submit" onClick={onClose}>문의하기</button>
+        </div>
       </div>
     </div>
   );
@@ -179,29 +253,38 @@ export default function PlannerDbStore() {
   const [activeCat, setActiveCat] = useState(0);
   const [activePage, setActivePage] = useState(1);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
-  const [searchParams] = useSearchParams();
+  const [inquiryOpen, setInquiryOpen] = useState(false);
+  const [searchParams, setSearchParams] = useSearchParams();
   const item = searchParams.get('item');
 
   if (item && PRODUCT_DETAILS[item]) {
     return <PlannerDbProductDetail data={PRODUCT_DETAILS[item]} />;
   }
 
+  const goToDetail = (slug?: string) => {
+    if (slug && PRODUCT_DETAILS[slug]) {
+      setSearchParams({ item: slug });
+    }
+  };
+
   return (
     <div className="fcd">
+      <InquiryModal open={inquiryOpen} onClose={() => setInquiryOpen(false)} />
       <div className="fcd-topbar">
         <div className="fcd-breadcrumb">
           홈 / <span>DB 스토어</span>
         </div>
         <div className="fcd-topbar-right">
           <div className="fcd-search">
-            <span className="material-symbols-rounded">search</span>
             <input type="text" placeholder="통합 검색 (공지, 상품, 고객)..." />
+            <span className="material-symbols-rounded">search</span>
           </div>
+          <button className="fcd-icon-btn fcd-icon-btn--badge" title="장바구니">
+            <span className="material-symbols-rounded">shopping_cart</span>
+            <span className="fcd-badge">2</span>
+          </button>
           <button className="fcd-icon-btn" title="알림">
             <span className="material-symbols-rounded">notifications_none</span>
-          </button>
-          <button className="fcd-icon-btn" title="다크모드">
-            <span className="material-symbols-rounded">dark_mode</span>
           </button>
         </div>
       </div>
@@ -223,31 +306,34 @@ export default function PlannerDbStore() {
         <div className="fcd-infobar">
           <div className="fcd-infocard">
             <div className="fcd-infocard-text">
-              <span className="fcd-infocard-label">멤버십 등급</span>
-              <span className="fcd-infocard-val fcd-infocard-val--grad">다이아몬드 에이전트</span>
-            </div>
-            <span className="material-symbols-rounded fcd-infocard-icon">diamond</span>
-          </div>
-          <div className="fcd-infocard">
-            <div className="fcd-infocard-text">
               <span className="fcd-infocard-label">사용 가능 크레딧</span>
               <span className="fcd-infocard-val">1,250,000 원</span>
             </div>
-            <span className="material-symbols-rounded fcd-infocard-icon">paid</span>
+            <div className="fcd-infocard-icon fcd-infocard-icon--blue">
+              <span className="material-symbols-rounded">credit_card</span>
+            </div>
           </div>
           <div className="fcd-infocard">
             <div className="fcd-infocard-text">
               <span className="fcd-infocard-label">보유 쿠폰</span>
               <span className="fcd-infocard-val">15개 사용 가능</span>
             </div>
-            <span className="material-symbols-rounded fcd-infocard-icon">confirmation_number</span>
+            <div className="fcd-infocard-icon fcd-infocard-icon--teal">
+              <span className="material-symbols-rounded">confirmation_number</span>
+            </div>
           </div>
-          <div className="fcd-infocard">
+          <div className="fcd-infocard fcd-infocard--recent">
             <div className="fcd-infocard-text">
               <span className="fcd-infocard-label">최근 구매한 상품</span>
-              <span className="fcd-infocard-val">메가케어</span>
             </div>
-            <span className="material-symbols-rounded fcd-infocard-icon">history</span>
+            <div className="fcd-recent-list">
+              {RECENT_PURCHASES.map((rp, idx) => (
+                <div key={idx} className="fcd-recent-item">
+                  <span className="fcd-recent-name">{rp.name}</span>
+                  <span className="fcd-recent-tag">{rp.category}</span>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
 
@@ -256,7 +342,13 @@ export default function PlannerDbStore() {
         </div>
 
         <div className="fcd-featured-grid">
-          {FEATURED.map((f) => <FeaturedCard key={f.id} item={f} />)}
+          {FEATURED.map((f) => (
+            <FeaturedCard
+              key={f.id}
+              item={f}
+              onClick={() => goToDetail(f.slug)}
+            />
+          ))}
         </div>
 
         <div className="fcd-body">
@@ -282,29 +374,10 @@ export default function PlannerDbStore() {
               </div>
             </div>
 
-            <div className="fcd-price-range">
-              <div className="fcd-filter-group-title">가격 범위</div>
-              <div className="fcd-slider-track">
-                <div className="fcd-slider-fill" />
-                <div className="fcd-slider-thumb fcd-slider-thumb--start" />
-                <div className="fcd-slider-thumb fcd-slider-thumb--end" />
-              </div>
-              <div className="fcd-price-labels">
-                <span>1,000원</span>
-                <span>50,000원</span>
-              </div>
-            </div>
-
-            <div className="fcd-sidebar-cta">
-              <div className="fcd-sidebar-cta-icon">
-                <span className="material-symbols-rounded">support_agent</span>
-              </div>
-              <div className="fcd-sidebar-cta-title">맞춤형 DB가 필요하신가요?</div>
-              <div className="fcd-sidebar-cta-desc">
-                상담 목적에 맞는 맞춤형 DB 패키지를 요청하세요.
-              </div>
-              <button className="fcd-sidebar-cta-btn">영업팀 문의</button>
-            </div>
+            <button className="fcd-inquiry-btn" onClick={() => setInquiryOpen(true)}>
+              <span className="material-symbols-rounded">support_agent</span>
+              영업팀 문의
+            </button>
           </aside>
 
           <div className="fcd-allitem">
@@ -312,7 +385,7 @@ export default function PlannerDbStore() {
               <h2 className="fcd-section-title">전체 상품</h2>
               <div className="fcd-allitem-tools">
                 <button className="fcd-sort-btn">
-                  정렬: 인기순
+                  인기순
                   <span className="material-symbols-rounded">expand_more</span>
                 </button>
                 <div className="fcd-view-toggle">
@@ -335,14 +408,13 @@ export default function PlannerDbStore() {
             </div>
 
             <div className="fcd-product-grid">
-              {PRODUCTS.map((p) => <ProductCard key={p.id} product={p} />)}
-              <button className="fcd-more-card">
-                <div className="fcd-more-icon">
-                  <span className="material-symbols-rounded">arrow_forward</span>
-                </div>
-                <div className="fcd-more-title">전체 상품 보기</div>
-                <div className="fcd-more-sub">100여 개 이상의 DB 더보기</div>
-              </button>
+              {PRODUCTS.map((p) => (
+                <ProductCard
+                  key={p.id}
+                  product={p}
+                  onClick={() => goToDetail(p.slug)}
+                />
+              ))}
             </div>
 
             <div className="fcd-pagination">
@@ -363,14 +435,14 @@ export default function PlannerDbStore() {
               ))}
               <span className="fcd-page-dots">...</span>
               <button
-                className={`fcd-page-btn${activePage === 12 ? ' active' : ''}`}
-                onClick={() => setActivePage(12)}
+                className={`fcd-page-btn${activePage === 5 ? ' active' : ''}`}
+                onClick={() => setActivePage(5)}
               >
-                12
+                5
               </button>
               <button
                 className="fcd-page-btn fcd-page-btn--nav"
-                onClick={() => setActivePage(Math.min(12, activePage + 1))}
+                onClick={() => setActivePage(Math.min(5, activePage + 1))}
               >
                 <span className="material-symbols-rounded">chevron_right</span>
               </button>

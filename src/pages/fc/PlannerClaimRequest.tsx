@@ -9,9 +9,7 @@ interface ClaimForm {
   ssn1: string;
   policyNumber: string;
   claimReason: string;
-  accidentMonth: string;
-  accidentDay: string;
-  accidentYear: string;
+  accidentDate: string;
   accidentDetail: string;
 }
 
@@ -97,7 +95,7 @@ function Step1Form({
               ))}
             </div>
           </div>
-          <div className="fccl-field fccl-field--wide">
+          <div className="fccl-field fccl-field--half-row">
             <label className="fccl-label">주민등록번호</label>
             <div className="fccl-ssn-row">
               <input
@@ -111,7 +109,7 @@ function Step1Form({
               <div className="fccl-ssn-back">●●●●●●●</div>
             </div>
           </div>
-          <div className="fccl-field fccl-field--wide">
+          <div className="fccl-field fccl-field--half-row">
             <label className="fccl-label">증권번호</label>
             <input
               className="fccl-input"
@@ -143,29 +141,13 @@ function Step1Form({
           </div>
           <div className="fccl-field">
             <label className="fccl-label">사고/발병 일자</label>
-            <div className="fccl-date-row">
+            <div className="fccl-date-input-wrap">
               <input
-                className="fccl-input fccl-date-part"
-                placeholder="mm"
-                maxLength={2}
-                value={form.accidentMonth}
-                onChange={(e) => onChange('accidentMonth', e.target.value)}
-              />
-              <span className="fccl-ssn-sep">/</span>
-              <input
-                className="fccl-input fccl-date-part"
-                placeholder="dd"
-                maxLength={2}
-                value={form.accidentDay}
-                onChange={(e) => onChange('accidentDay', e.target.value)}
-              />
-              <span className="fccl-ssn-sep">/</span>
-              <input
-                className="fccl-input fccl-date-part fccl-date-year"
-                placeholder="yyyy"
-                maxLength={4}
-                value={form.accidentYear}
-                onChange={(e) => onChange('accidentYear', e.target.value)}
+                type="date"
+                className="fccl-input fccl-date-input"
+                placeholder="mm/dd/yyyy"
+                value={form.accidentDate}
+                onChange={(e) => onChange('accidentDate', e.target.value)}
               />
             </div>
           </div>
@@ -321,7 +303,7 @@ function Step2Form({ onNext, onBack }: { onNext: () => void; onBack: () => void 
                     onClick={() => removeFile(f.name)}
                     aria-label="삭제"
                   >
-                    <span className="material-symbols-rounded">close</span>
+                    <span className="material-symbols-rounded">delete</span>
                   </button>
                 </div>
               ))}
@@ -366,7 +348,6 @@ function Step2Form({ onNext, onBack }: { onNext: () => void; onBack: () => void 
       </button>
       <div className="fccl-sticky-nav-right">
         <button className="fccl-btn-secondary" onClick={onBack}>
-          <span className="material-symbols-rounded">arrow_back</span>
           이전 단계
         </button>
         <button className="fccl-btn-primary" onClick={onNext}>
@@ -469,9 +450,7 @@ export default function PlannerClaimRequest() {
     ssn1: '',
     policyNumber: '',
     claimReason: '',
-    accidentMonth: '',
-    accidentDay: '',
-    accidentYear: '',
+    accidentDate: '',
     accidentDetail: '',
   });
 
@@ -499,6 +478,10 @@ export default function PlannerClaimRequest() {
               placeholder="통합 검색 (공지, 상품, 고객)..."
             />
           </div>
+          <button className="fccl-icon-btn fccl-cart-btn" aria-label="장바구니">
+            <span className="material-symbols-rounded">shopping_cart</span>
+            <span className="fccl-cart-badge">2</span>
+          </button>
           <button className="fccl-icon-btn" aria-label="알림">
             <span className="material-symbols-rounded">notifications_none</span>
           </button>

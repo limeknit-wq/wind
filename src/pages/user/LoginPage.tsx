@@ -1,17 +1,13 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 export default function LoginPage() {
+  const navigate = useNavigate();
   const [id, setId] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
-  const [phase, setPhase] = useState(0);
-
-  useEffect(() => {
-    const t1 = setTimeout(() => setPhase(1), 200);
-    const t2 = setTimeout(() => setPhase(2), 900);
-    const t3 = setTimeout(() => setPhase(3), 1500);
-    return () => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); };
-  }, []);
+  const [saveId, setSaveId] = useState(false);
+  const [autoLogin, setAutoLogin] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -32,41 +28,69 @@ export default function LoginPage() {
 
   return (
     <div className="login-page">
-      <div className="login-bg" />
-
-      {/* Logo + subtitle */}
-      <div className={`login-intro${phase >= 1 ? ' show' : ''}`}>
-        <img src="/logo.svg" alt="ROOT" className="login-logo-img" />
-        <div className={`login-line${phase >= 2 ? ' show' : ''}`} />
-        <div className={`login-subtitle${phase >= 2 ? ' show' : ''}`}>
-          System beyond Technology
+      {/* 좌측 비주얼 */}
+      <div className="login-visual">
+        <div className="login-visual-bg" />
+        <div className="login-visual-footer">
+          <span>대표 황욱이 &nbsp;|&nbsp; 사업장 주소</span>
+          <span>사업자등록번호 111-222-33333 &nbsp;|&nbsp; 통신판매업신고번호 111-222-33333</span>
         </div>
       </div>
 
-      {/* Form */}
-      <form className={`login-form${phase >= 3 ? ' show' : ''}`} onSubmit={handleSubmit}>
-        <div className="login-card">
+      {/* 우측 로그인 폼 */}
+      <div className="login-body">
+        <form className="login-card" onSubmit={handleSubmit}>
+          <img src="/logo.svg" alt="ROOT" className="login-logo-img" />
+
           <div className="login-field">
-            <label className="login-label">아이디</label>
-            <input
-              className="login-input"
-              type="text"
-              value={id}
-              onChange={(e) => { setId(e.target.value); setError(''); }}
-              placeholder="아이디 입력"
-              autoFocus
-            />
+            <div className="login-input-wrap">
+              <span className="material-symbols-rounded login-input-icon">alternate_email</span>
+              <input
+                className="login-input"
+                type="text"
+                value={id}
+                onChange={(e) => { setId(e.target.value); setError(''); }}
+                placeholder="아이디"
+                autoFocus
+              />
+              {id && (
+                <button type="button" className="login-input-clear" onClick={() => setId('')}>
+                  <span className="material-symbols-rounded">cancel</span>
+                </button>
+              )}
+            </div>
           </div>
 
           <div className="login-field">
-            <label className="login-label">비밀번호</label>
-            <input
-              className="login-input"
-              type="password"
-              value={password}
-              onChange={(e) => { setPassword(e.target.value); setError(''); }}
-              placeholder="비밀번호 입력"
-            />
+            <div className="login-input-wrap">
+              <span className="material-symbols-rounded login-input-icon">lock</span>
+              <input
+                className="login-input"
+                type="password"
+                value={password}
+                onChange={(e) => { setPassword(e.target.value); setError(''); }}
+                placeholder="비밀번호"
+              />
+              {password && (
+                <button type="button" className="login-input-clear" onClick={() => setPassword('')}>
+                  <span className="material-symbols-rounded">cancel</span>
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div className="login-options">
+            <label className="login-checkbox">
+              <input type="checkbox" checked={saveId} onChange={(e) => setSaveId(e.target.checked)} />
+              <span className="login-checkbox-mark" />
+              <span>아이디 저장</span>
+            </label>
+            <label className="login-toggle-label">
+              <span>자동로그인</span>
+              <div className={`login-toggle${autoLogin ? ' on' : ''}`} onClick={() => setAutoLogin(!autoLogin)}>
+                <div className="login-toggle-thumb" />
+              </div>
+            </label>
           </div>
 
           {error && <div className="login-error">{error}</div>}
@@ -74,12 +98,6 @@ export default function LoginPage() {
           <button className="login-btn" type="submit">
             로그인
           </button>
-
-          <div className="login-footer">
-            <span>비밀번호 찾기</span>
-            <span className="login-footer-divider">|</span>
-            <span>회원가입 문의</span>
-          </div>
 
           {import.meta.env.DEV && (
             <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
@@ -111,11 +129,19 @@ export default function LoginPage() {
               </button>
             </div>
           )}
-        </div>
-      </form>
 
-      <div className={`login-copyright${phase >= 3 ? ' show' : ''}`}>
-        &copy; 2025 ROOT. All rights reserved.
+          <div className="login-divider" />
+
+          <div className="login-footer">
+            <span onClick={() => navigate('/find-account')}>아이디 찾기</span>
+            <span className="login-footer-sep">|</span>
+            <span onClick={() => navigate('/find-account?tab=reset-pw')}>비밀번호 찾기</span>
+            <span className="login-footer-sep">|</span>
+            <span onClick={() => navigate('/sign-up')}>회원가입</span>
+            <span className="login-footer-sep">|</span>
+            <span>고객센터</span>
+          </div>
+        </form>
       </div>
     </div>
   );

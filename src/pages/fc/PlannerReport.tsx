@@ -11,7 +11,6 @@ interface ReportRow {
   contractNo: string;
   phone: string;
   productName: string;
-  monthlyPremium: string;
   dbType: string;
   settlementAmount: string;
   registeredAt: string;
@@ -20,40 +19,48 @@ interface ReportRow {
 /* ── Static data ─────────────────────────────────────────── */
 const REPORT_ROWS: ReportRow[] = [
   {
-    no: 1,
+    no: 4,
     initial: 'K',
     customerName: '김지수',
     contractNo: '#C-8821',
     phone: '010-1234-5678',
     productName: '종신보험 프리미엄 플랜',
-    monthlyPremium: '월납입: 150,000원',
     dbType: '지문적성 DB',
-    settlementAmount: '1,250,000원',
-    registeredAt: '2023.10.15',
-  },
-  {
-    no: 2,
-    initial: 'L',
-    customerName: '이태용',
-    contractNo: '#C-8819',
-    phone: '010-9876-5432',
-    productName: '다이렉트 건강보험',
-    monthlyPremium: '월납입: 85,000원',
-    dbType: '차금차금 DB',
-    settlementAmount: '850,000원',
-    registeredAt: '2023.10.12',
+    settlementAmount: '1,250,000',
+    registeredAt: '2025-12-01',
   },
   {
     no: 3,
+    initial: 'L',
+    customerName: '이태용',
+    contractNo: '#C-8821',
+    phone: '010-1234-5678',
+    productName: '종신보험 프리미엄 플랜',
+    dbType: '차금차금 DB',
+    settlementAmount: '850,000',
+    registeredAt: '2025-12-01',
+  },
+  {
+    no: 2,
     initial: 'P',
     customerName: '박수진',
-    contractNo: '#C-8790',
-    phone: '010-4567-8901',
-    productName: '프리미엄 연금보험',
-    monthlyPremium: '월납입: 300,000원',
+    contractNo: '#C-8821',
+    phone: '010-1234-5678',
+    productName: '종신보험 프리미엄 플랜',
     dbType: '다큐상조 DB',
-    settlementAmount: '2,100,000원',
-    registeredAt: '2023.10.08',
+    settlementAmount: '2,100,000',
+    registeredAt: '2025-12-01',
+  },
+  {
+    no: 1,
+    initial: 'P',
+    customerName: '박수진',
+    contractNo: '#C-8821',
+    phone: '010-1234-5678',
+    productName: '종신보험 프리미엄 플랜',
+    dbType: '메가케어 DB',
+    settlementAmount: '2,100,000',
+    registeredAt: '2025-12-01',
   },
 ];
 
@@ -64,14 +71,11 @@ function getDbTagStyle(dbType: string): DbTagStyle {
   if (dbType.includes('지문적성')) return { bg: 'rgba(151, 255, 173, 0.2)', fg: '#35bf73' };
   if (dbType.includes('차금차금')) return { bg: 'rgba(105, 148, 255, 0.2)', fg: '#2f71ff' };
   if (dbType.includes('다큐상조')) return { bg: 'rgba(255, 159, 151, 0.2)', fg: '#fb5151' };
+  if (dbType.includes('메가케어')) return { bg: 'rgba(255, 183, 77, 0.2)', fg: '#e8910c' };
   return { bg: 'rgba(255, 255, 255, 0.08)', fg: '#b2b5bd' };
 }
 
-function formatAmount(amount: string) {
-  return amount.replaceAll('원', '').trim();
-}
-
-/* ── SearchIcon SVG ──────────────────────────────────────── */
+/* ── SVG Icons ───────────────────────────────────────────── */
 function SearchIcon() {
   return (
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -90,12 +94,95 @@ function ArrowUpIcon() {
   );
 }
 
+function PencilIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
+      <path d="m15 5 4 4" />
+    </svg>
+  );
+}
+
+function DownloadIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+      <polyline points="7 10 12 15 17 10" />
+      <line x1="12" y1="15" x2="12" y2="3" />
+    </svg>
+  );
+}
+
+/* ── Goal Setting Modal ──────────────────────────────────── */
+function GoalModal({ onClose }: { onClose: () => void }) {
+  const [goalAmount, setGoalAmount] = useState('10,000,000');
+  const [goalContracts, setGoalContracts] = useState('12');
+  const [saved, setSaved] = useState(false);
+
+  const handleSave = () => {
+    setSaved(true);
+    setTimeout(() => {
+      setSaved(false);
+      onClose();
+    }, 1200);
+  };
+
+  return (
+    <div className="fcr-modal-overlay" onClick={onClose}>
+      <div className="fcr-modal" onClick={(e) => e.stopPropagation()}>
+        <div className="fcr-modal-header">
+          <h3 className="fcr-modal-title">이번 달 목표 설정</h3>
+          <button className="fcr-modal-close" onClick={onClose} aria-label="닫기">&times;</button>
+        </div>
+        <div className="fcr-modal-body">
+          <div className="fcr-modal-field">
+            <label className="fcr-modal-label">목표 수수료 (원)</label>
+            <input
+              type="text"
+              className="fcr-modal-input"
+              value={goalAmount}
+              onChange={(e) => setGoalAmount(e.target.value)}
+            />
+          </div>
+          <div className="fcr-modal-field">
+            <label className="fcr-modal-label">목표 계약 건수</label>
+            <input
+              type="text"
+              className="fcr-modal-input"
+              value={goalContracts}
+              onChange={(e) => setGoalContracts(e.target.value)}
+            />
+          </div>
+          <div className="fcr-modal-presets">
+            <span className="fcr-modal-presets-label">빠른 설정:</span>
+            {['5,000,000', '10,000,000', '15,000,000', '20,000,000'].map((v) => (
+              <button
+                key={v}
+                className={`fcr-modal-preset${goalAmount === v ? ' active' : ''}`}
+                onClick={() => setGoalAmount(v)}
+              >
+                {(parseInt(v.replaceAll(',', '')) / 10000).toLocaleString()}만
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="fcr-modal-footer">
+          <button className="fcr-modal-cancel" onClick={onClose}>취소</button>
+          <button className="fcr-modal-save" onClick={handleSave}>
+            {saved ? '저장 완료!' : '목표 저장'}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /* ── Component ───────────────────────────────────────────── */
 export default function PlannerReport() {
   const [search, setSearch] = useState('');
-  const [headerSearch, setHeaderSearch] = useState('');
   const [activeTab, setActiveTab] = useState<FilterTab>('전체');
   const [page] = useState(1);
+  const [showGoalModal, setShowGoalModal] = useState(false);
 
   const filteredRows = REPORT_ROWS.filter((r) => {
     const matchesSearch =
@@ -110,22 +197,14 @@ export default function PlannerReport() {
       {/* ── Page header ───────────────────────────────────── */}
       <div className="fc-page-header">
         <div className="fc-page-header__left">
-          <h1 className="fcr-page-title">실적리포트</h1>
+          <h1 className="fcr-page-title">실적 리포트</h1>
           <p className="fcr-page-desc">이번 달 나의 영업 패턴을 분석하고, 더 높은 목표를 향한 전략을 세워보세요.</p>
         </div>
         <div className="fc-page-header__right">
-          <div className="fc-search">
-            <SearchIcon />
-            <input
-              type="text"
-              placeholder="통합 검색 (공지, 상품, 고객)..."
-              value={headerSearch}
-              onChange={(e) => setHeaderSearch(e.target.value)}
-            />
-          </div>
-          <div className="fcr-avatar" aria-label="사용자 아바타">
-            <img src="/report/fcr-user-profile.png" alt="사용자 프로필" width={32} height={32} style={{ borderRadius: '50%', objectFit: 'cover', display: 'block' }} />
-          </div>
+          <button className="fcr-goal-setting-btn" onClick={() => setShowGoalModal(true)}>
+            <PencilIcon />
+            목표 설정하기
+          </button>
         </div>
       </div>
 
@@ -141,15 +220,34 @@ export default function PlannerReport() {
             <span className="fcr-metric-card__unit">원</span>
           </div>
           <div className="fcr-metric-card__trend-row">
+            <span className="fcr-trend-label">전월 대비</span>
             <span className="fcr-trend-pill">
               <ArrowUpIcon />
               12.5%
             </span>
-            <span className="fcr-trend-label">전월 대비</span>
           </div>
         </div>
 
-        {/* Card 2 — 이번달 목표 수수료 */}
+        {/* Card 2 — 지난달 지급 수수료 */}
+        <div className="fcr-metric-card">
+          <img className="fcr-metric-icon fcr-metric-icon--72" src="/report/refund_dollar_regular.svg" alt="" aria-hidden="true" />
+          <div className="fcr-metric-card__label">지난달 지급 수수료</div>
+          <div className="fcr-metric-card__value">
+            <span className="fcr-metric-card__amount">5,500,000</span>
+            <span className="fcr-metric-card__unit">원</span>
+          </div>
+          <div className="fcr-progress-wrap">
+            <div className="fcr-progress-track">
+              <div className="fcr-progress-fill" style={{ width: '68%' }} />
+            </div>
+            <div className="fcr-progress-label">
+              <span>달성률</span>
+              <span className="fcr-progress-value">68%</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Card 3 — 이번 달 목표 수수료 */}
         <div className="fcr-metric-card">
           <img className="fcr-metric-icon fcr-metric-icon--60" src="/report/flag_4_regular.svg" alt="" aria-hidden="true" />
           <div className="fcr-metric-card__label">이번 달 목표 수수료</div>
@@ -157,46 +255,18 @@ export default function PlannerReport() {
             <span className="fcr-metric-card__amount">10,000,000</span>
             <span className="fcr-metric-card__unit">원</span>
           </div>
-          <div className="fcr-goal-badge">총 12건 진행 중</div>
-        </div>
-
-        {/* Card 3 — 지난달 지급 수수료 */}
-        <div className="fcr-metric-card">
-          <img className="fcr-metric-icon fcr-metric-icon--72" src="/report/refund_dollar_regular.svg" alt="" aria-hidden="true" />
-          <div className="fcr-metric-card__label">지난 달 지급 수수료</div>
-          <div className="fcr-metric-card__value">
-            <span className="fcr-metric-card__amount">7,500,000</span>
-            <span className="fcr-metric-card__unit">원</span>
-          </div>
-          <div className="fcr-progress-wrap">
-            <div className="fcr-progress-label">
-              <span>달성률</span>
-              <span className="fcr-progress-value">68%</span>
-            </div>
-            <div className="fcr-progress-track">
-              <div className="fcr-progress-fill" style={{ width: '68%' }} />
-            </div>
+          <div className="fcr-goal-row">
+            <div className="fcr-goal-badge">총 12건 진행 중</div>
           </div>
         </div>
       </div>
 
       {/* ── Settlement detail table ───────────────────────── */}
       <div className="fc-table-section">
-        <div className="fc-table-section__header">
-          <h2 className="fc-table-section__title">예상 정산금 상세 내역</h2>
-        </div>
+        <h2 className="fc-table-section__title">정산금 상세 내역</h2>
 
         {/* Filter bar */}
         <div className="fcr-filter-bar">
-          <div className="fcr-filter-month">
-            <span className="material-symbols-rounded fcr-filter-month-icon">calendar_month</span>
-            <select className="fcr-filter-select" defaultValue="2023년 10월" aria-label="월 선택">
-              <option>2023년 10월</option>
-              <option>2023년 09월</option>
-              <option>2023년 08월</option>
-            </select>
-          </div>
-
           <div className="fcr-filter-tabs" role="tablist">
             {FILTER_TABS.map((tab) => (
               <button
@@ -211,14 +281,30 @@ export default function PlannerReport() {
             ))}
           </div>
 
-          <div className="fcr-filter-search">
-            <SearchIcon />
-            <input
-              type="text"
-              placeholder="고객명, 상품명 검색..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
+          <div className="fcr-filter-right">
+            <div className="fcr-filter-search">
+              <SearchIcon />
+              <input
+                type="text"
+                placeholder="고객명, 상품명 검색..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+            </div>
+
+            <div className="fcr-filter-month">
+              <select className="fcr-filter-select" defaultValue="2023년 10월" aria-label="월 선택">
+                <option>2023년 10월</option>
+                <option>2023년 09월</option>
+                <option>2023년 08월</option>
+              </select>
+              <span className="material-symbols-rounded fcr-filter-month-icon">calendar_month</span>
+            </div>
+
+            <button className="fcr-excel-btn" type="button">
+              <DownloadIcon />
+              엑셀 다운로드
+            </button>
           </div>
         </div>
 
@@ -231,9 +317,9 @@ export default function PlannerReport() {
                 <th style={{ width: 150 }}>계약 정보</th>
                 <th style={{ width: 150 }}>연락처</th>
                 <th style={{ width: 150 }}>상품명</th>
-                <th style={{ width: 150 }}>DB 종류</th>
-                <th style={{ width: 160 }}>정산 금액 (원)</th>
-                <th style={{ width: 160 }}>등록일</th>
+                <th style={{ width: 120 }}>DB 종류</th>
+                <th style={{ width: 150 }}>정산 금액 (원)</th>
+                <th style={{ width: 150 }}>등록일</th>
                 <th style={{ width: 80 }}>관리</th>
               </tr>
             </thead>
@@ -262,12 +348,7 @@ export default function PlannerReport() {
                       </div>
                     </td>
                     <td className="fcr-td-pad">{row.phone}</td>
-                    <td>
-                      <div className="fcr-product-info">
-                        <span className="fcr-product-info__name">{row.productName}</span>
-                        <span className="fcr-product-info__sub">{row.monthlyPremium}</span>
-                      </div>
-                    </td>
+                    <td className="fcr-td-pad">{row.productName}</td>
                     <td>
                       {(() => {
                         const s = getDbTagStyle(row.dbType);
@@ -278,14 +359,10 @@ export default function PlannerReport() {
                         );
                       })()}
                     </td>
+                    <td className="fcr-td-pad">{row.settlementAmount}</td>
+                    <td className="fcr-td-pad">{row.registeredAt}</td>
                     <td>
-                      <span className="fcr-amount">{formatAmount(row.settlementAmount)}</span>
-                    </td>
-                    <td>
-                      <span className="fcr-date">{row.registeredAt}</span>
-                    </td>
-                    <td>
-                      <button className="fcr-more-btn" aria-label="더보기">⋯</button>
+                      <button className="fcr-more-btn" aria-label="더보기">&#8942;</button>
                     </td>
                   </tr>
                 ))
@@ -296,18 +373,24 @@ export default function PlannerReport() {
 
         {/* Pagination */}
         <div className="fcr-pagination">
-          <span className="fcr-pagination__info">전체 128명의 고객 중 1 - {Math.min(3, filteredRows.length)}명 표시</span>
+          <span className="fcr-pagination__info">전체 <strong>128</strong>명의 고객 중 <strong>1 - 3</strong>명 표시</span>
           <div className="fcr-pagination__pages">
-            <button className="fcr-page-nav" aria-label="이전 페이지">‹</button>
+            <button className="fcr-page-nav" aria-label="이전 페이지">&#8249;</button>
             {[1, 2, 3].map((n) => (
               <button key={n} className={`fcr-page-btn${page === n ? ' fcr-page-btn--active' : ''}`}>
                 {n}
               </button>
             ))}
-            <button className="fcr-page-nav" aria-label="다음 페이지">›</button>
+            <button className="fcr-page-btn" disabled>...</button>
+            <button className="fcr-page-btn">5</button>
+            <button className="fcr-page-nav" aria-label="다음 페이지">&#8250;</button>
           </div>
         </div>
       </div>
+
+      {/* ── Goal Setting Modal ── */}
+      {showGoalModal && <GoalModal onClose={() => setShowGoalModal(false)} />}
+
       {/* ── Chatbot widget ── */}
       <div className="fcr-chatbot">
         <img src="/dbstore/robot_1_96_1733.png" alt="chatbot" className="fcr-chatbot-img" />
