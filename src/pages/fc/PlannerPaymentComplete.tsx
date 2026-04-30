@@ -96,8 +96,8 @@ export default function PlannerPaymentComplete() {
 
             {PURCHASED_ITEMS.map((item) => (
               <div key={item.id} className="fcpay-item">
-                <div className="fcpay-item-thumb">
-                  <img src={item.img} alt={item.name} />
+                <div className="fcpay-item-thumb" style={{ background: item.iconBg }}>
+                  <span className="fcpay-item-thumb-label">{item.iconLabel}</span>
                 </div>
                 <div className="fcpay-item-info">
                   <h4 className="fcpay-item-name">{item.name}</h4>

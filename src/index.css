@@ -15455,16 +15455,20 @@ input.has-value {
   overflow: hidden;
   background: #32353a;
   flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 .fccart-item-thumb--edu {
   width: 80px;
   height: 52px;
   border-radius: 8px;
 }
-.fccart-item-thumb img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+.fccart-item-thumb-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: -0.5px;
 }
 .fccart-item-info {
   flex: 1;
@@ -16032,11 +16036,15 @@ input.has-value {
   overflow: hidden;
   background: #32353a;
   flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
-.fcph-order-thumb img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+.fcph-order-thumb-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: -0.5px;
 }
 .fcph-order-info {
   min-width: 0;
@@ -16217,11 +16225,15 @@ input.has-value {
   overflow: hidden;
   background: #32353a;
   flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
-.fcpay-item-thumb img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+.fcpay-item-thumb-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: -0.5px;
 }
 .fcpay-item-info { min-width: 0; }
 .fcpay-item-name {
