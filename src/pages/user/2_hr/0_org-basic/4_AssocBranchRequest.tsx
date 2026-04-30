@@ -56,8 +56,6 @@ const columns = [
   ]},
 ];
 
-const currentYear = String(new Date().getFullYear());
-const currentMonth = String(new Date().getMonth() + 1).padStart(2, '0');
 const yearOptions = generateYearOptions();
 
 export default function AssocBranchRequest() {

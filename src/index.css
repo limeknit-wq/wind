@@ -17636,3 +17636,1078 @@ input.has-value {
 .fcn-th--author { width: 100px; }
 .fcn-td--file { text-align: center; }
 .fcn-td--author { font-size: 13px; color: #b2b5bd; }
+
+/* ============================================================
+ * NEW STYLES — DB Store additions (fcd-)
+ * ============================================================ */
+
+/* Recent purchases list in infocard */
+.fcd-infocard--recent {
+  flex-direction: column;
+  align-items: flex-start;
+  height: auto;
+  min-height: 88px;
+  max-height: 160px;
+  padding: 14px 16px;
+  gap: 6px;
+}
+
+.fcd-recent-list {
+  width: 100%;
+  overflow-y: auto;
+  max-height: 100px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.fcd-recent-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 0;
+  font-size: 13px;
+  color: #e2e8f0;
+}
+
+.fcd-recent-tag {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 500;
+  background: rgba(108, 114, 255, 0.15);
+  color: #a5a8ff;
+}
+
+/* Inquiry modal */
+.fcd-inquiry-btn {
+  width: 100%;
+  padding: 10px 16px;
+  border-radius: 10px;
+  border: 1px solid #6c72ff;
+  background: transparent;
+  color: #a5a8ff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+  margin-top: 8px;
+}
+.fcd-inquiry-btn:hover {
+  background: rgba(108, 114, 255, 0.12);
+  color: #c4c6ff;
+}
+
+.fcd-inquiry-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(4px);
+}
+
+.fcd-inquiry-modal-box {
+  background: #1a1c23;
+  border: 1px solid #2c2d33;
+  border-radius: 16px;
+  width: 440px;
+  max-width: 90vw;
+  padding: 28px 24px 20px;
+}
+
+.fcd-inquiry-modal-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 20px;
+}
+
+.fcd-inquiry-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.fcd-inquiry-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.fcd-inquiry-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: #b2b5bd;
+}
+
+.fcd-inquiry-input {
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 8px;
+  border: 1px solid #2c2d33;
+  background: #0f0f19;
+  color: #e2e8f0;
+  font-size: 14px;
+  outline: none;
+  font-family: inherit;
+}
+.fcd-inquiry-input:focus { border-color: #6c72ff; }
+
+.fcd-inquiry-textarea {
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid #2c2d33;
+  background: #0f0f19;
+  color: #e2e8f0;
+  font-size: 14px;
+  outline: none;
+  font-family: inherit;
+  resize: vertical;
+  min-height: 80px;
+}
+.fcd-inquiry-textarea:focus { border-color: #6c72ff; }
+
+.fcd-inquiry-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.fcd-inquiry-btn-cancel {
+  padding: 8px 20px;
+  border-radius: 8px;
+  border: 1px solid #2c2d33;
+  background: transparent;
+  color: #b2b5bd;
+  font-size: 14px;
+  cursor: pointer;
+}
+.fcd-inquiry-btn-cancel:hover { border-color: #6c72ff; color: #fff; }
+
+.fcd-inquiry-btn-submit {
+  padding: 8px 20px;
+  border-radius: 8px;
+  border: none;
+  background: #6c72ff;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.fcd-inquiry-btn-submit:hover { background: #5a60e8; }
+
+/* ============================================================
+ * NEW STYLES — Customer (영업지원) additions (fcc-)
+ * ============================================================ */
+
+/* File attachment section in modal aside */
+.fcc-modal-file-section {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #2c2d33;
+}
+
+.fcc-modal-file-section h4 {
+  font-size: 13px;
+  font-weight: 600;
+  color: #b2b5bd;
+  margin-bottom: 8px;
+}
+
+.fcc-modal-file-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 8px;
+  border: 1px dashed #3d3f4a;
+  background: transparent;
+  color: #a5a8ff;
+  font-size: 13px;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+.fcc-modal-file-btn:hover { border-color: #6c72ff; }
+
+.fcc-modal-file-list {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.fcc-modal-file-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: rgba(108, 114, 255, 0.06);
+  font-size: 12px;
+  color: #e2e8f0;
+}
+
+.fcc-modal-file-item button {
+  background: none;
+  border: none;
+  color: #ef4444;
+  cursor: pointer;
+  font-size: 12px;
+  padding: 2px 4px;
+}
+
+/* Audio history tab */
+.fcc-modal-audio-card {
+  background: #12121c;
+  border: 1px solid #2c2d33;
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.fcc-modal-audio-card + .fcc-modal-audio-card {
+  margin-top: 12px;
+}
+
+.fcc-modal-audio-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #e2e8f0;
+}
+
+.fcc-modal-audio-upload {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 8px;
+  border: 1px solid #2c2d33;
+  background: transparent;
+  color: #a5a8ff;
+  font-size: 13px;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+.fcc-modal-audio-upload:hover { border-color: #6c72ff; }
+
+.fcc-modal-audio-play {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 8px;
+  border: none;
+  background: #6c72ff;
+  color: #fff;
+  font-size: 13px;
+  cursor: pointer;
+}
+.fcc-modal-audio-play:hover { background: #5a60e8; }
+
+.fcc-modal-audio-date {
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.fcc-modal-coaching-textarea {
+  width: 100%;
+  min-height: 80px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid #2c2d33;
+  background: #0f0f19;
+  color: #e2e8f0;
+  font-size: 14px;
+  outline: none;
+  font-family: inherit;
+  resize: vertical;
+  margin-top: 8px;
+}
+.fcc-modal-coaching-textarea:focus { border-color: #6c72ff; }
+
+/* Memo panel (slide overlay) */
+.fcc-memo-panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 420px;
+  max-width: 100%;
+  height: 100%;
+  background: #1a1c23;
+  border-left: 1px solid #2c2d33;
+  display: flex;
+  flex-direction: column;
+  z-index: 10;
+  animation: fcc-slide-in 0.2s ease-out;
+}
+
+@keyframes fcc-slide-in {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+
+.fcc-memo-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid #2c2d33;
+}
+
+.fcc-memo-panel-header h3 {
+  font-size: 16px;
+  font-weight: 700;
+  color: #fff;
+  margin: 0;
+}
+
+.fcc-memo-panel-close {
+  background: none;
+  border: none;
+  color: #b2b5bd;
+  cursor: pointer;
+  padding: 4px;
+}
+.fcc-memo-panel-close:hover { color: #fff; }
+
+.fcc-memo-panel-search {
+  padding: 12px 20px;
+  border-bottom: 1px solid #2c2d33;
+}
+
+.fcc-memo-panel-search input {
+  width: 100%;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 8px;
+  border: 1px solid #2c2d33;
+  background: #0f0f19;
+  color: #e2e8f0;
+  font-size: 13px;
+  outline: none;
+  font-family: inherit;
+}
+.fcc-memo-panel-search input:focus { border-color: #6c72ff; }
+
+.fcc-memo-panel-add {
+  padding: 12px 20px;
+  display: flex;
+  gap: 8px;
+}
+
+.fcc-memo-panel-add textarea {
+  flex: 1;
+  min-height: 36px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid #2c2d33;
+  background: #0f0f19;
+  color: #e2e8f0;
+  font-size: 13px;
+  outline: none;
+  font-family: inherit;
+  resize: none;
+}
+.fcc-memo-panel-add textarea:focus { border-color: #6c72ff; }
+
+.fcc-memo-panel-add-btn {
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: none;
+  background: #6c72ff;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  align-self: flex-end;
+}
+.fcc-memo-panel-add-btn:hover { background: #5a60e8; }
+
+.fcc-memo-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fcc-memo-item {
+  background: #12121c;
+  border: 1px solid #2c2d33;
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.fcc-memo-item-text {
+  font-size: 13px;
+  color: #e2e8f0;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+.fcc-memo-item-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.fcc-memo-item-date {
+  font-size: 11px;
+  color: #6b7280;
+}
+
+.fcc-memo-item-del {
+  background: none;
+  border: none;
+  color: #ef4444;
+  font-size: 12px;
+  cursor: pointer;
+  padding: 2px 6px;
+}
+.fcc-memo-item-del:hover { color: #f87171; }
+
+/* ============================================================
+ * NEW STYLES — Education (AI추천교육) additions (fce-, fced-)
+ * ============================================================ */
+
+/* Education layout wrapper */
+.fce-layout {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+.fce-layout-header {
+  padding: 24px 32px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.fce-layout-title {
+  font-size: 22px;
+  font-weight: 700;
+  color: #fff;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.fce-beta {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #6c72ff, #a78bfa);
+  color: #fff;
+}
+
+.fce-layout-tabs {
+  display: flex;
+  gap: 0;
+  border-bottom: 1px solid #2c2d33;
+}
+
+.fce-layout-tab {
+  padding: 10px 20px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #6b7280;
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+  transition: color 0.15s, border-color 0.15s;
+  cursor: pointer;
+}
+.fce-layout-tab:hover { color: #e2e8f0; }
+
+.fce-layout-tab--active,
+.fce-layout-tab.active {
+  color: #fff;
+  border-bottom-color: #6c72ff;
+  font-weight: 600;
+}
+
+/* Ticket registration modal */
+.fce-ticket-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(4px);
+}
+
+.fce-ticket-modal-box {
+  background: #1a1c23;
+  border: 1px solid #2c2d33;
+  border-radius: 16px;
+  width: 520px;
+  max-width: 90vw;
+  max-height: 80vh;
+  padding: 28px 24px 20px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.fce-ticket-modal-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 20px;
+}
+
+.fce-ticket-input {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.fce-ticket-input input {
+  flex: 1;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 8px;
+  border: 1px solid #2c2d33;
+  background: #0f0f19;
+  color: #e2e8f0;
+  font-size: 14px;
+  outline: none;
+  font-family: inherit;
+}
+.fce-ticket-input input:focus { border-color: #6c72ff; }
+
+.fce-ticket-input button {
+  padding: 0 20px;
+  border-radius: 8px;
+  border: none;
+  background: #6c72ff;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.fce-ticket-input button:hover { background: #5a60e8; }
+
+.fce-ticket-list {
+  flex: 1;
+  overflow-y: auto;
+  margin-bottom: 16px;
+}
+
+.fce-ticket-list table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.fce-ticket-list th {
+  padding: 8px 12px;
+  text-align: left;
+  font-weight: 600;
+  color: #b2b5bd;
+  border-bottom: 1px solid #2c2d33;
+  background: #12121c;
+}
+
+.fce-ticket-list td {
+  padding: 8px 12px;
+  color: #e2e8f0;
+  border-bottom: 1px solid rgba(44, 45, 51, 0.5);
+}
+
+.fce-ticket-status {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.fce-ticket-status--active {
+  background: rgba(34, 197, 94, 0.15);
+  color: #4ade80;
+}
+
+.fce-ticket-status--expired {
+  background: rgba(239, 68, 68, 0.15);
+  color: #f87171;
+}
+
+.fce-ticket-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.fce-ticket-modal-close {
+  padding: 8px 20px;
+  border-radius: 8px;
+  border: 1px solid #2c2d33;
+  background: transparent;
+  color: #b2b5bd;
+  font-size: 14px;
+  cursor: pointer;
+}
+.fce-ticket-modal-close:hover { border-color: #6c72ff; color: #fff; }
+
+/* Coupon section in edu detail */
+.fced-coupon-section {
+  margin-bottom: 16px;
+  padding: 16px;
+  background: #12121c;
+  border: 1px solid #2c2d33;
+  border-radius: 12px;
+}
+
+.fced-coupon-section h4 {
+  font-size: 14px;
+  font-weight: 600;
+  color: #e2e8f0;
+  margin-bottom: 12px;
+}
+
+.fced-coupon-type-toggle {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.fced-coupon-type-btn {
+  padding: 6px 16px;
+  border-radius: 8px;
+  border: 1px solid #2c2d33;
+  background: transparent;
+  color: #b2b5bd;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.fced-coupon-type-btn:hover { border-color: #6c72ff; }
+
+.fced-coupon-type-btn--active {
+  background: #6c72ff;
+  border-color: #6c72ff;
+  color: #fff;
+  font-weight: 600;
+}
+
+.fced-coupon-input {
+  display: flex;
+  gap: 8px;
+}
+
+.fced-coupon-input input {
+  flex: 1;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid #2c2d33;
+  background: #0f0f19;
+  color: #e2e8f0;
+  font-size: 13px;
+  outline: none;
+  font-family: inherit;
+}
+.fced-coupon-input input:focus { border-color: #6c72ff; }
+
+.fced-coupon-input button {
+  padding: 0 16px;
+  border-radius: 8px;
+  border: none;
+  background: #6c72ff;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.fced-coupon-input button:hover { background: #5a60e8; }
+
+.fced-coupon-applied {
+  margin-top: 8px;
+  font-size: 13px;
+  color: #4ade80;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* ============================================================
+ * NEW STYLES — Design Request (AI설계요청) additions (fcba-)
+ * ============================================================ */
+
+/* Step indicator */
+.fcba-steps {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 32px;
+  gap: 0;
+}
+
+.fcba-step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: default;
+  flex-shrink: 0;
+}
+
+.fcba-step.done {
+  cursor: pointer;
+}
+
+.fcba-step-circle {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+  background: #2c2d33;
+  color: #6b7280;
+  border: 2px solid #2c2d33;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+
+.fcba-step.active .fcba-step-circle {
+  background: #6c72ff;
+  border-color: #6c72ff;
+  color: #fff;
+}
+
+.fcba-step.done .fcba-step-circle {
+  background: #22c55e;
+  border-color: #22c55e;
+  color: #fff;
+}
+
+.fcba-step-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: #6b7280;
+  white-space: nowrap;
+}
+
+.fcba-step.active .fcba-step-label {
+  color: #fff;
+  font-weight: 600;
+}
+
+.fcba-step.done .fcba-step-label {
+  color: #4ade80;
+}
+
+.fcba-step-line {
+  width: 40px;
+  height: 2px;
+  background: #2c2d33;
+  margin: 0 12px;
+  flex-shrink: 0;
+}
+
+.fcba-step.done + .fcba-step .fcba-step-line,
+.fcba-step.done .fcba-step-line {
+  background: #22c55e;
+}
+
+.fcba-step-content {
+  /* animation for step transitions */
+  animation: fcba-fade-in 0.25s ease-out;
+}
+
+@keyframes fcba-fade-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Strategy cards selectable variant */
+.fcba-strategy-card--selectable {
+  position: relative;
+  border: 2px solid #2c2d33;
+  border-radius: 14px;
+  padding: 24px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.fcba-strategy-card--selectable:hover {
+  border-color: #6c72ff;
+}
+
+.fcba-strategy-card--selected {
+  border-color: #6c72ff;
+  box-shadow: 0 0 0 2px rgba(108, 114, 255, 0.2);
+}
+
+.fcba-strategy-check {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  color: #6c72ff;
+}
+.fcba-strategy-check .material-symbols-rounded {
+  font-size: 24px;
+  font-variation-settings: 'FILL' 1;
+}
+
+/* Ratio selector */
+.fcba-ratio-selector {
+  margin-top: 24px;
+  padding: 24px;
+  background: #141420;
+  border: 1px solid #2c2d33;
+  border-radius: 16px;
+}
+
+.fcba-ratio-desc {
+  font-size: 14px;
+  color: #9ca3af;
+  margin-top: 4px;
+  margin-bottom: 16px;
+}
+
+.fcba-ratio-btns {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.fcba-ratio-btn {
+  flex: 1;
+  min-width: 100px;
+  padding: 14px 12px;
+  border-radius: 12px;
+  border: 2px solid #2c2d33;
+  background: #1a1c23;
+  color: #b2b5bd;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.fcba-ratio-btn:hover {
+  border-color: #6c72ff;
+  color: #e2e8f0;
+}
+
+.fcba-ratio-btn--active {
+  border-color: #6c72ff;
+  background: rgba(108, 114, 255, 0.12);
+  color: #fff;
+}
+
+.fcba-ratio-btn-label {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.fcba-ratio-btn-desc {
+  font-size: 12px;
+  font-weight: 400;
+  color: #6b7280;
+}
+
+.fcba-ratio-btn--active .fcba-ratio-btn-desc {
+  color: #a5a8ff;
+}
+
+/* Ratio preview bar */
+.fcba-ratio-preview {
+  margin-top: 20px;
+}
+
+.fcba-ratio-bar {
+  display: flex;
+  height: 36px;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.fcba-ratio-bar-fill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: #fff;
+  transition: width 0.3s ease;
+  min-width: 40px;
+}
+
+.fcba-ratio-bar-fill--cover {
+  background: linear-gradient(135deg, #22c55e, #16a34a);
+}
+
+.fcba-ratio-bar-fill--comm {
+  background: linear-gradient(135deg, #6c72ff, #818cf8);
+}
+
+/* Step navigation buttons */
+.fcba-step-nav {
+  display: flex;
+  align-items: center;
+  padding: 16px 32px 24px;
+  gap: 12px;
+}
+
+.fcba-step-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 24px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: background 0.15s;
+}
+
+.fcba-step-nav-btn--prev {
+  background: #2c2d33;
+  color: #e2e8f0;
+}
+.fcba-step-nav-btn--prev:hover { background: #3d3f4a; }
+
+.fcba-step-nav-btn--next {
+  background: #6c72ff;
+  color: #fff;
+}
+.fcba-step-nav-btn--next:hover { background: #5a60e8; }
+
+.fcba-step-nav-btn--submit {
+  background: linear-gradient(135deg, #22c55e, #16a34a);
+  color: #fff;
+}
+.fcba-step-nav-btn--submit:hover { background: linear-gradient(135deg, #16a34a, #15803d); }
+
+.fcba-step-nav-btn .material-symbols-rounded {
+  font-size: 18px;
+}
+
+/* Step 3: Final design summary */
+.fcba-final-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.fcba-final-card {
+  background: #141420;
+  border: 1px solid #2c2d33;
+  border-radius: 16px;
+  padding: 24px;
+}
+
+.fcba-final-card-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 16px;
+}
+
+.fcba-final-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.fcba-final-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  background: #1a1c23;
+  border-radius: 8px;
+}
+
+.fcba-final-row-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #6b7280;
+  min-width: 60px;
+}
+
+.fcba-final-row-value {
+  font-size: 14px;
+  font-weight: 500;
+  color: #e2e8f0;
+}
+
+.fcba-final-products {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.fcba-final-product {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  background: #1a1c23;
+  border: 1px solid #2c2d33;
+  border-radius: 12px;
+  transition: border-color 0.15s;
+}
+.fcba-final-product:hover { border-color: #6c72ff; }
+
+.fcba-final-product-ico {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: rgba(108, 114, 255, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #a5a8ff;
+  flex-shrink: 0;
+}
+
+.fcba-final-product-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.fcba-final-product-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: #e2e8f0;
+}
+
+.fcba-final-product-detail {
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.fcba-final-product-score {
+  font-size: 13px;
+  font-weight: 700;
+  color: #4ade80;
+  white-space: nowrap;
+}
