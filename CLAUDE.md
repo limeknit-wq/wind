@@ -14,7 +14,7 @@ fiddler를 이용해서 request, response 정보를 이용해 복구할것이다
   - 해당 서비스 계정이 이 스프레드시트에 편집자로 공유되어 있음
   - GCP 콘솔에서 Google Sheets API 사용 설정 완료
   - Python 라이브러리: `gspread` + `google-auth` (--break-system-packages로 설치됨)
-서버 실행: `cd /Users/kimkinam/Desktop/spring/megalife-back && ./gradlew :app:bootRun` (포트 8080)
+서버 실행: `cd /Users/kimkinam/Desktop/megalife/megalife_back && ./gradlew :app:bootRun` (포트 8080)
 
 ## Fiddler 검증 절차 (SAZ 파일 기반)
 
@@ -110,6 +110,15 @@ orgStore.ts 트리 빌드 수정
   - 반드시 `!"Y".equals(e.getResignedYn()) && !"T".equals(e.getResignedYn())` 으로 양쪽 체크
   - Employee(사원마스터)는 'Y'/'N' 사용, SyClosingEmployeeMaster(마감사원마스터)는 'T'/'F' 사용
 
+### MSSQL IN절 청크 사이즈 정책
+- **ContractService 계약마스터/GA 메인 쿼리**: `500` 청크 (대형 테이블 → MSSQL 옵티마이저가 인덱스 시크 선택)
+- **ContractClosingService 신계약마감 쿼리**: `2000` 청크 (500일 때 33.3s → 2000일 때 ~1s)
+- **Enrichment 쿼리 (사원명, 마감스냅샷)**: `2000` 청크 (작은 테이블 → 라운드트립 최소화)
+- **소형 테이블 쿼리 (유지율, 확인서출력, 쉐어)**: `2000` 청크
+- MSSQL 하드 리밋: 2100 파라미터 → 2000이 안전 최대치
+- 계약마스터에 인덱스 추가됨: `idx_계약마스터_수금사원코드`, `idx_계약마스터_모집사원코드`, `idx_계약마스터_계약일자_수금사원`, `idx_계약마스터_계약일자_모집사원`, `idx_계약마스터_최종납입월도`
+- **주의**: 500↔2000 변경 시 반드시 실측 벤치마크로 확인할 것 (MSSQL 쿼리 플랜이 청크 사이즈에 따라 극적으로 달라짐)
+
 ### managementMode 기본값 = "1" (수금사원)
 - MegaNet 기본 초기관리구분: MNG_GUBUN=1 (수금사원)
 - managementMode=null → "1"로 기본 설정 (searchContractsAll, searchContractsGaAll)
@@ -141,6 +150,24 @@ orgStore.ts 트리 빌드 수정
 - Employee.storeCode + Employee.directStore 양쪽 검색 필수
 - 적용 파일: `ContractService.searchOverdueLapsedResponse()`
 
+### 미유지(연체,실효) 수납상태 계산 로직 (계약마스터_통계_미유지V 기반)
+- **저장 프로시저**: `P_OverdueORLapsedContract_미유지_연체실효`
+- **VIEW**: `계약마스터_통계_미유지V` — 수납상태를 `datediff(month, 최종납입월도, getdate())`로 동적 계산
+- **gap = (현재년월) - (최종납입월도)** (월 단위 차이)
+  - 일반: gap==2→연체, gap==3→실효예정, gap>3→실효
+  - **농협 예외**: ISR116(NH생명)/ISR212(농협손보)는 gap==3→연체, gap==4→실효예정, gap>4→실효
+- **VIEW 필터 조건** (computeCollectionStatus에 전부 반영):
+  - 계약상태=C01(유지) 필수 (C07/C06/C08은 '실효' 직접 반환)
+  - 계약구분 NOT IN ('자동차','일반')
+  - 납입주기='월납'
+  - 계약상세상태 NOT IN ('05','07','08','09','10','11','14','16','17','18','19','20','21','22')
+  - 최종납입월도 ISDATE 유효성 검사
+- **미사용 파라미터** (저장 프로시저에서 주석처리됨 — Specification에서 제외):
+  - 계약년월시작/종료 (lastPaymentMonthBetween)
+  - 시작회차/종료회차 (lastPaymentInstallmentBetween)
+  - 상품종류 (productGroupContains)
+- **Fiddler 비교 시 주의**: getdate() 시점 차이로 수납상태가 변동 → 저장 프로시저 직접 실행으로 비교
+
 ### 신계약 마감조회 반송+미결 건 제외
 - `contractDetailStatus='06'(반송)` AND (`contractStatusInsurer`='' 또는 '미결') → 제외
 - 적용 파일: `ContractClosingService.searchNewContractClosingResponse()` — stream filter 추가
@@ -159,6 +186,10 @@ orgStore.ts 트리 빌드 수정
 - 열 순서는 ColumnInfo 섹션의 Column 정의 순서와 동일
 
 ## Fiddler 검증 완료 목록
+
+### Fiddler 디렉토리 구조
+- `fiddler/1_인사조직/`, `fiddler/2_계약관리/` 등 메뉴 구조별 정리
+- 각 디렉토리에 `.saz`(트래픽 캡처), `.png`(스크린샷), `.txt`(해당 화면에서 사용하는 MegaNet DB 테이블 필드 목록) 파일 포함
 
 ### Fiddler 데이터 출처
 - Fiddler SAZ 파일은 MegaNet 원본 서버(`mega.megafn.com:4050`)에서 캡처한 HTTP 트래픽

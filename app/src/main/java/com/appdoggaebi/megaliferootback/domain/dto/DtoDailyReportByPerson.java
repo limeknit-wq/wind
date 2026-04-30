@@ -11,6 +11,7 @@ public class DtoDailyReportByPerson {
     private String branch;
     private String center;
     private String team;
+    private String employeeCode;
     private String employeeName;
 
     // 전체

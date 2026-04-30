@@ -22,7 +22,7 @@ public class StatsController {
      */
     @GetMapping("/daily-report")
     public ResponseDailyReportPage getDailyReport(
-            @RequestParam(required = false) String org,
+            @RequestParam(required = false) String storeCode,
             @RequestParam(required = false) String contractDateFrom,
             @RequestParam(required = false) String contractDateTo,
             @RequestParam(required = false) String insuranceType,
@@ -30,7 +30,7 @@ public class StatsController {
             @RequestParam(required = false) String orgLevel) {
 
         return statsService.getDailyReportResponse(
-                org, contractDateFrom, contractDateTo, insuranceType, insuranceCompanyCode, orgLevel);
+                storeCode, contractDateFrom, contractDateTo, insuranceType, insuranceCompanyCode, orgLevel);
     }
 
     /**
@@ -39,7 +39,6 @@ public class StatsController {
     @GetMapping("/daily-report/by-person")
     public ResponseDailyReportByPersonPage getDailyReportByPerson(
             @RequestParam(required = false) String storeCode,
-            @RequestParam(required = false) String org,
             @RequestParam(required = false) String contractDateFrom,
             @RequestParam(required = false) String contractDateTo,
             @RequestParam(required = false) String paymentMethod,
@@ -51,7 +50,7 @@ public class StatsController {
             @RequestParam(required = false) String includeSubOrg) {
 
         return statsService.getDailyReportByPersonResponse(
-                org, contractDateFrom, contractDateTo, paymentMethod, orgLevel,
+                storeCode, contractDateFrom, contractDateTo, paymentMethod, orgLevel,
                 contractType, insurerType, insurerCode, employeeName, includeSubOrg);
     }
 
@@ -61,7 +60,6 @@ public class StatsController {
     @GetMapping("/daily-report/by-org")
     public ResponseDailyReportByOrgPage getDailyReportByOrg(
             @RequestParam(required = false) String storeCode,
-            @RequestParam(required = false) String org,
             @RequestParam(required = false) String contractDateFrom,
             @RequestParam(required = false) String contractDateTo,
             @RequestParam(required = false) String paymentMethod,
@@ -73,7 +71,7 @@ public class StatsController {
             @RequestParam(required = false) String includeSubOrg) {
 
         return statsService.getDailyReportByOrgResponse(
-                org, contractDateFrom, contractDateTo, paymentMethod, orgLevel,
+                storeCode, contractDateFrom, contractDateTo, paymentMethod, orgLevel,
                 contractType, insurerType, insurerCode, employeeName, includeSubOrg);
     }
 
@@ -82,7 +80,7 @@ public class StatsController {
      */
     @GetMapping("/daily-report/detail")
     public ResponseDailyReportDetailPage getDailyReportDetail(
-            @RequestParam(required = false) String org,
+            @RequestParam(required = false) String storeCode,
             @RequestParam(required = false) String contractDateFrom,
             @RequestParam(required = false) String contractDateTo,
             @RequestParam(required = false) String paymentMethod,
@@ -93,68 +91,66 @@ public class StatsController {
             @RequestParam(required = false) String includeSubOrg) {
 
         return statsService.getDailyReportDetailResponse(
-                org, contractDateFrom, contractDateTo, paymentMethod,
+                storeCode, contractDateFrom, contractDateTo, paymentMethod,
                 contractType, insurerType, insurerCode, employeeName, includeSubOrg);
     }
 
     /**
      * 보험사별 현황 - Insurance company status
-     * Frontend page: 4_stats > 보험사별현황
      */
     @GetMapping("/insurance-status")
     public ResponseInsuranceStatusPage getInsuranceStatus(
-            @RequestParam(required = false) String org,
+            @RequestParam(required = false) String storeCode,
             @RequestParam(required = false) String contractDateFrom,
             @RequestParam(required = false) String contractDateTo) {
 
-        return statsService.getInsuranceStatusResponse(org, contractDateFrom, contractDateTo);
+        return statsService.getInsuranceStatusResponse(storeCode, contractDateFrom, contractDateTo);
     }
 
     /**
      * 부서별 순위 - Department ranking
-     * Frontend page: 4_stats > 부서별 순위
      */
     @GetMapping("/dept-ranking")
     public ResponseDeptRankingPage getDeptRanking(
+            @RequestParam(required = false) String storeCode,
             @RequestParam(required = false) String performanceMonth,
-            @RequestParam(required = false) String orgLevel) {
+            @RequestParam(required = false) String orgLevel,
+            @RequestParam(required = false) String insurerCode) {
 
-        return statsService.getDeptRankingResponse(performanceMonth, orgLevel);
+        return statsService.getDeptRankingResponse(storeCode, performanceMonth, orgLevel, insurerCode);
     }
 
     /**
      * 보험사별 순위 - Insurance company ranking
-     * Frontend page: 4_stats > 보험사별 순위
      */
     @GetMapping("/insurance-ranking")
     public ResponseInsuranceRankingPage getInsuranceRanking(
+            @RequestParam(required = false) String storeCode,
             @RequestParam(required = false) String performanceMonth) {
 
-        return statsService.getInsuranceRankingResponse(performanceMonth);
+        return statsService.getInsuranceRankingResponse(storeCode, performanceMonth);
     }
 
     /**
      * 월별 실적 - Monthly performance
-     * Frontend page: 4_stats > 월별 실적
      */
     @GetMapping("/monthly-performance")
     public ResponseMonthlyPerformancePage getMonthlyPerformance(
-            @RequestParam(required = false) String org,
+            @RequestParam(required = false) String storeCode,
             @RequestParam(required = false) String performanceMonthFrom,
             @RequestParam(required = false) String performanceMonthTo) {
 
-        return statsService.getMonthlyPerformanceResponse(org, performanceMonthFrom, performanceMonthTo);
+        return statsService.getMonthlyPerformanceResponse(storeCode, performanceMonthFrom, performanceMonthTo);
     }
 
     /**
-     * 실적 요약 - Performance summary
-     * Frontend page: 4_stats > 실적 요약
+     * 업적총괄 - Performance overview
      */
     @GetMapping("/performance-summary")
-    public ResponsePerformanceSummary getPerformanceSummary(
-            @RequestParam(required = false) String org,
+    public ResponsePerformanceOverviewPage getPerformanceSummary(
+            @RequestParam(required = false) String storeCode,
             @RequestParam(required = false) String performanceMonth) {
 
-        return statsService.getPerformanceSummaryResponse(org, performanceMonth);
+        return statsService.getPerformanceSummaryResponse(storeCode, performanceMonth);
     }
 }

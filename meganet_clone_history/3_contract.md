@@ -1519,3 +1519,50 @@ ISR205(133), ISR207(130), ISR201(107), ISR206(95), ISR202(94), ISR103(62), ISR21
 - 파라미터 매핑: partnerCompany=ISR101(보험사코드), storeCode=0000000010(점포코드)
 - 계약등록(사업단)은 MegaNet에서 ContractMaster + ContractMasterGa UNION 조회이나, 이 SAZ 기준으로는 GA 단독으로도 동일 결과
 - 점포코드 `0000000010`은 조직필터의 메가라이프 루트 코드 (`0000000005`는 사용자 소속 코드)
+
+---
+
+### SAZ 검증 #7: 미유지(연체,실효) — 연체 필터
+
+#### SAZ 파일
+- `3_계약관리_계약관리(본사)_미유지(연체,실효)_필터_조직메가라이프_보험사전체_계약년월202201~202201.saz`
+
+#### TX_NAME / 파라미터
+- TX_NAME: 미유지(연체,실효) 조회
+- 점포코드=0000000010, 보험사코드='', 수납상태=연체, 사원코드='', 기준년월=NULL, 증권번호=NULL
+- 계약년월시작=202201, 계약년월종료=202201, 최종납입월도시작=202201, 최종납입월도종료=202201
+- 계약자명='', 피보험자명='', 상품종류='', 시작회차=0, 종료회차=999
+
+#### 엔드포인트/컨트롤러
+- 엔드포인트: `GET /api/v1/contract/overdue-lapsed`
+- 컨트롤러: `ContractController.getOverdueLapsed()`
+- 서비스: `ContractService.searchOverdueLapsedResponse()`
+
+#### Fiddler 건수
+- 33건 (Fiddler 캡처 시점의 getdate() 기준 — 2022년경 캡처)
+
+#### 로컬 건수 (수정 전)
+- 56건 (수정 전 — lastPaymentMonth 필터 + 잘못된 수납상태 계산)
+
+#### 로컬 건수 (수정 후)
+- 51건 → **저장 프로시저 결과(51건)와 정확히 일치** (key-by-key diff 완전 매치)
+- Fiddler(33건)과 차이: getdate() 시점 차이 (Fiddler=2022년경 캡처, 현재=2026-04-29)
+  - VIEW의 수납상태는 `datediff(month, 최종납입월도, getdate())`로 동적 계산
+  - 시간이 지나면서 과거 연체→실효로 변경된 건들이 있어 건수가 다름
+
+#### 원인 및 수정내용
+1. **computeCollectionStatus() 전면 재작성**:
+   - 기존: `gap >= 2`면 연체 → 수정: 정확한 gap 값 매칭 (gap==2→연체, gap==3→실효예정, gap>3→실효)
+   - 농협 예외 추가: ISR116(NH생명)/ISR212(농협손보)는 gap==3→연체, gap==4→실효예정, gap>4→실효
+   - VIEW 조건 전체 반영: 계약구분 NOT IN ('자동차','일반'), 납입주기='월납', 계약상세상태 NOT IN 15+종류, ISDATE 유효성 검사
+
+2. **미사용 필터 제거 (저장 프로시저에서 주석처리된 파라미터)**:
+   - `lastPaymentMonthBetween` (계약년월시작/종료) — 저장 프로시저에서 COMMENTED OUT
+   - `lastPaymentInstallmentBetween` (시작회차/종료회차) — 저장 프로시저에서 COMMENTED OUT
+   - `productGroupContains` (상품종류) — 저장 프로시저에서 COMMENTED OUT
+
+3. **수정 파일**: `ContractService.java` — computeCollectionStatus(), searchOverdueLapsedResponse()
+
+#### 결과: **일치 (저장 프로시저 51건과 100% 매치, Fiddler와는 getdate() 시점 차이)**
+
+#### 상태: ✅ 완료

@@ -387,3 +387,177 @@
   - 분류: 직급코드 B00→사업단장, C00→본부장, D00→지점장, A*→내근, else→FC
   - 당월=0 행 스킵 (ROW_LEVEL 2+)
 - **상태**: 근사 일치 (98.3% 행 수, 99.3% 당월 인원)
+
+### 인사조직 > 보험사신청관리 > 퇴사신청관리 — 메가라이프 20220101~20220131
+- **SAZ 파일**: `fiddler/1_인사조직/5_퇴사신청관리/인사조직_퇴사신청관리_필터_조직메가라이프_퇴사신청일20220101~20220131.saz`
+- **TX_NAME**: `insaorg:SawonRetire_hq_s2`
+- **페이지**: `SawonRetireF_hq.xfdl`
+- **테이블**: `사원_퇴사신청서요청` (EmployeeTSApplicationSOCh)
+- **엔드포인트**: `GET /api/v1/hr/generic/resignations`
+- **컨트롤러**: `HrGenericController.java` (module-2-hr)
+- **서비스**: `HrGenericService.getResignations()`
+- **파라미터**: storeCode=0000000010, startDate=20220101, endDate=20220131
+- **Fiddler(원본)**: 11 Row tags → 10건 유효 (Row 11은 빈 일련번호/사원코드 — chunked encoding 아티팩트)
+- **로컬서버**: 10건
+- **비교**: 10건 **완전 일치** (일련번호 키 기준)
+- **구현 내용**:
+  1. `EmployeeTSApplicationSOChRepository` 신규 생성 (JpaRepository + JpaSpecificationExecutor)
+  2. `HrGenericService.getResignations()` 메서드 추가 — getDismissals() 패턴 동일
+  3. `HrGenericController` `/resignations` 엔드포인트 추가
+  4. 조직필터: BFS 하위 조직 → storeCode+directStore 양쪽 Employee 검색 → 2000 청크 분할
+  5. 날짜필터: requestDate (신청일자) 범위
+  6. Enrichment: 퇴사자 사원명/점포명, 신청자 사원명
+- **상태**: 해결 완료 (완전 일치)
+
+### 인사조직 > 보험사신청관리 > 보험사해촉신청 — 메가라이프 20220101~20220131
+- **SAZ 파일**: `fiddler/1_인사조직/4_보험사신청관리/2_보험사해촉신청/인사조직_보험사신청관리_보험사해촉신청_필터_조직메가라이프_해촉일자20220101~20220131.saz`
+- **TX_NAME**: `insaorg:AffiliateCompanyFire_s2`
+- **페이지**: `AffiliateCompanyFire.xfdl`
+- **테이블**: `사원_해촉자관리_보험사` (EmployeeHChJManagementInsuranceCompany) — 기존 해촉신청(`사원_해촉자관리`)과 다른 테이블
+- **엔드포인트**: `GET /api/v1/hr/generic/insurance-dismissals`
+- **컨트롤러**: `HrGenericController.java` (module-2-hr)
+- **서비스**: `HrGenericService.getInsuranceDismissals()`
+- **파라미터**: storeCode=0000000010, startDate=20220101, endDate=20220131
+- **Fiddler(원본)**: 223 Row tags → 222건 유효 (1건 중복키 — chunked encoding 아티팩트)
+- **로컬서버**: 222건
+- **비교**: 222건 **완전 일치** (보험사처리_일련번호+사원코드+보험사코드 composite key 기준)
+- **구현 내용**:
+  1. `EmployeeHChJManagementInsuranceCompanyRepository` 신규 생성
+  2. `HrGenericService.getInsuranceDismissals()` 메서드 추가
+  3. 조직필터: BFS + storeCode/directStore 양쪽 검색 + 2000 청크
+  4. 날짜필터: requestDate (신청일자) 범위
+  5. Enrichment: 대상 사원명/점포명, 수금이관 사원명
+- **상태**: 해결 완료 (완전 일치)
+
+### 인사조직 > 보험사신청관리 > 보험사소속이동신청 — 메가라이프 202201
+- **SAZ 파일**: `fiddler/1_인사조직/4_보험사신청관리/3_보험사소속이동신청/인사조직_보험사신청관리_보험사소속이동신청_필터_조직메가라이프_신청년월 202201~202201.saz`
+- **TX_NAME**: `insaorg:boheomsaOrgMove_s2` (session 6, 마스터목록), `insaorg:boheomsaOrgMove_dt_s2` (session 7, 상세)
+- **페이지**: `boheomsaOrgMove.xfdl`
+- **테이블**: `사원_보험사소속이동` (EmployeeInsuranceCompanySSOD) + `사원_보험사소속이동_상세` (EmployeeInsuranceCompanySSODDetail)
+- **엔드포인트**: `GET /api/v1/hr/generic/insurance-transfers` (마스터), `GET /api/v1/hr/generic/insurance-transfers/detail` (상세)
+- **컨트롤러**: `HrGenericController.java` (module-2-hr)
+- **서비스**: `HrGenericService.getInsuranceTransfers()`, `HrGenericService.getInsuranceTransferDetail()`
+- **파라미터**: storeCode=0000000010, startDate=202201, endDate=202201
+- **Fiddler(원본)**: session 6 = 39건 (마스터, 16컬럼), session 7 = 0건 (상세, 27컬럼 — EXEC_CNT=0)
+- **Fiddler 컬럼**: 일정년월, 보험사코드, 차수, 접수명, 처리일자, 신청시작일자, 신청종료일자, 비고, 신청수, 사업단_승인수, 사업단_반려수, 총접수건, 일련번호, 보험사명, 일정구분, 보험사구분
+- **Fiddler 상세 컬럼**: 일련번호, 신청일련번호, 선택, 신청일자, 사업단명, 본부명, 지점명, 센터명, 팀명, 사원코드, 사원명, 주민번호, 사용인코드, 현소속지점코드, 현소속지점명, 변경후지점코드, 변경후지점명, 동일사업단여부, 동일사업단사유, 사업단_처리상태, 사업단_처리상태일자, 사업단_처리내용, 본사_처리상태, 본사_처리상태일자, 본사_처리내용, 보험사코드, 차수
+- **로컬서버**: 0건 (SSOD 테이블 완전히 비어있음)
+- **차이 원인**: DB 덤프에 `사원_보험사소속이동` 테이블 데이터 자체가 존재하지 않음
+  - Fiddler 응답의 일정구분=C는 위촉신청관리(일정구분 없음)와 소속이동을 구분하는 필드
+  - 위촉신청관리 SAZ 컬럼과 소속이동 SAZ 컬럼은 거의 동일 구조 (alias만 다름: 위촉년월↔일정년월, 위촉차수↔차수)
+- **재검증(2026-04-30)**: 엔드포인트 응답 정상 (HTTP 200, 빈 결과). 마스터+상세 양쪽 엔드포인트 동작 확인
+- **상태**: DB 데이터 없음 — 구조 검증만 완료 (코드 로직 정상)
+
+### 인사조직 > 보험사신청관리 > 보험사지점코드신청(보험사별) — 메가라이프 20220101~20220131
+- **SAZ 파일**: `fiddler/1_인사조직/4_보험사신청관리/4_보험사지점코드신청/인사조직_보험사신청관리_보험사지점코드신청_필터_조직메가라이프_신청일자 20220101~20220131.saz`
+- **TX_NAME**: `insaorg:BranchCodeApplication_s` (session 9, 화면구분=02 보험사별)
+- **페이지**: `BranchCodeApplication.xfdl`
+- **테이블**: `점포_보험사지점코드신청_상세` (StoreInsuranceCompanySubBranchCodeApplicationDetail) + `점포_보험사지점코드신청_마스터` (StoreInsuranceCompanySubBranchCodeApplicationMaster)
+- **엔드포인트**: `GET /api/v1/hr/generic/insurance-branch-code-request`
+- **컨트롤러**: `HrGenericController.java` (module-2-hr)
+- **서비스**: `HrGenericService.getInsuranceBranchCodeRequest()`
+- **파라미터**: storeCode=0000000010, startDate=20220101, endDate=20220131 (applicationCategory 없이)
+- **Fiddler(원본)**: 19건 (ds_output 컬럼: 상세일련번호, 신청일련번호, 보험사코드 등 32개)
+- **로컬서버**: 19건
+- **비교**: 19건 **완전 일치** (상세일련번호+신청일련번호+보험사코드 composite key 기준)
+- **구현 내용**:
+  1. `StoreInsuranceCompanySubBranchCodeApplicationDetailRepository` 신규 생성
+  2. `HrGenericService.getInsuranceBranchCodeRequest()` 메서드 추가
+  3. storeCode 필터: 마스터 테이블에서 BFS 하위조직 소속 일련번호 추출 → 상세 테이블에서 해당 일련번호 필터
+  4. 날짜필터: requestDate (신청일자) 범위
+- **주의**: SAZ 요청의 `02`는 `화면구분`(보험사별 조회모드)이지 `신청구분` 필터가 아님 → applicationCategory 필터 없이 호출해야 일치
+- **재검증(2026-04-30)**: `curl localhost:8080/api/v1/hr/generic/insurance-branch-code-request?storeCode=0000000010&startDate=20220101&endDate=20220131&page=0&size=100` → totalElements=19 재확인
+- **상태**: 검증 완료 (MATCH)
+
+### 인사조직 > 보험사신청관리 > 보험사지점코드신청(소속별) — 메가라이프 20220101~20220131
+- **SAZ 파일**: 위와 동일 (session 8, 화면구분=01 소속별)
+- **TX_NAME**: `insaorg:BranchCodeApplication_s` (session 8)
+- **엔드포인트**: `GET /api/v1/hr/generic/insurance-branch-code-request-by-store`
+- **컨트롤러**: `HrGenericController.java` (module-2-hr)
+- **서비스**: `HrGenericService.getInsuranceBranchCodeRequestByStore()`
+- **파라미터**: storeCode=0000000010, startDate=20220101, endDate=20220131
+- **Fiddler(원본)**: 66건 (점포별 집계 뷰 — 개설/폐쇄 신청건수/완료건수/반려건수/미확인건수)
+- **ds_output 컬럼**: 일련번호, 점포코드, 지점코드, 비고, 채널명, 본부명, 지사명, 지역코드, 지점전화번호, 등록유무, 개설신청건수, 개설완료건수, 개설반려건수, 개설미확인건수, 폐쇄신청건수, 폐쇄완료건수, 폐쇄반려건수, 폐쇄미확인건수, CHK
+- **로컬서버**: 66건
+- **비교**: 66건 **완전 일치**
+- **재검증(2026-04-30)**: `curl localhost:8080/api/v1/hr/generic/insurance-branch-code-request-by-store?storeCode=0000000010&startDate=20220101&endDate=20220131` → totalElements=66
+- **상태**: 검증 완료 (MATCH)
+
+### 인사조직 > 보험사신청관리 > 위촉신청관리(사업단,본사) — 메가라이프 202201
+- **SAZ 파일**: `fiddler/1_인사조직/4_보험사신청관리/1_위촉신청관리(사업단,본사)/인사조직_보험사신청관리_위족신청관리(사업단,본사)_필터_조직메가라이프_위촉년월 202201~202201.saz`
+- **TX_NAME**: `insaorg:SawonAppointedRequestPgm_s` (session 6, 마스터목록), `insaorg:SawonAppointedRequestPgm_detail_s` (session 7, 상세)
+- **페이지**: `SawonAppointedRequestPgm.xfdl`
+- **테이블**: `사원_위촉관리_마스터` (EmployeeCommission2ManagementMaster) + `사원_위촉관리_신청` (EmployeeCommission2ManagementApplication)
+- **엔드포인트**: `GET /api/v1/hr/generic/appointments` (마스터), `GET /api/v1/hr/generic/appointments/detail` (상세)
+- **컨트롤러**: `HrGenericController.java` (module-2-hr)
+- **서비스**: `HrGenericService.getAppointments()`, `HrGenericService.getAppointmentDetail()`
+- **파라미터**: storeCode=0000000010, startDate=202201, endDate=202201
+- **Fiddler(원본)**: session 6 = 60건 (마스터, 15컬럼), session 7 = 0건 (상세, EXEC_CNT=0)
+- **Fiddler 컬럼**: 위촉년월, 보험사코드, 위촉차수, 위촉접수명, 위촉일자, 신청시작일자, 신청종료일자, 비고, 신청수, 사업단_승인수, 사업단_반려수, 총접수건, 일련번호, 보험사명, 보험사구분
+- **로컬서버(202201)**: 0건 (DB에 해당 기간 데이터 없음)
+- **로컬서버(전체)**: 4건 (ISR110, 202002-202003) — 마스터 테이블에 2020년 데이터만 존재
+- **차이 원인**: DB 덤프에 `사원_위촉관리_마스터` 2022년 데이터가 누락됨
+  - 전체 테이블에 4건만 존재 (serial=4~7, 모두 ISR110, 202002~202003)
+  - Fiddler의 60건 일련번호 범위 (6542~) vs DB의 4~7 → 덤프 이후 대량 추가된 데이터
+- **재검증(2026-04-30)**: 엔드포인트 응답 정상 (HTTP 200). `startDate=202002&endDate=202003` 시 4건 정상 반환
+- **상태**: DB 데이터 부족 — 구조 검증만 완료 (코드 로직 정상)
+
+### 인사조직 > 보험사신청관리 > 위촉신청(지점) — 메가라이프 202201
+- **SAZ 파일**: `fiddler/1_인사조직/4_보험사신청관리/0_위촉신청(지점)/인사조직_보험사신청관리_위촉신청(지점)_필터_조직메가라이프_위촉년월 202201~202201.saz`
+- **TX_NAME**: `insaorg:SawonAppointedRequest_s` (session 7, 사원목록 26컬럼), `insaorg:SawonAppointedRequest_detail_s` (session 8/9, 신청상세 24컬럼)
+- **페이지**: `SawonAppointedRequest.xfdl`
+- **테이블**: `사원_위촉관리_신청` (EmployeeCommission2ManagementApplication) — 마스터의 하위 신청 테이블
+- **엔드포인트**: `GET /api/v1/hr/generic/appointment-employees` (사원목록), `GET /api/v1/hr/generic/appointment-employees/detail` (사원별 상세)
+- **컨트롤러**: `HrGenericController.java` (module-2-hr)
+- **서비스**: `HrGenericService.getAppointmentEmployees()`, `HrGenericService.getAppointmentEmployeeDetail()`
+- **파라미터**: storeCode=0000000010, startMonth=202201, endMonth=202201
+- **Fiddler(원본)**: session 7 = 68건 (사원 목록), session 8 = 14건 (M432134 사원 상세), session 9 = 14건 (동일)
+- **Fiddler 사원목록 컬럼**: 본부코드, 본부명, 지사코드, 지사명, 지점코드, 지점명, 사원코드, 사원명, 재직구분, 협회등록유무, 협회등록보험사, 협회등록일자, 주민번호, 핸드폰, 우편번호, 주소, 상세주소, 이메일, 영문명, 내외국인, 경력구분, 자격구분, 변액유무, 변액취득일자, 변액자격번호, 변액자격증종류
+- **Fiddler 상세 컬럼**: CHK, 접수일련번호, 신청일련번호, 보험사코드, 위촉년월, 위촉차수, 위촉일자, 신청시작일자, 신청종료일자, 사원코드, 보험사지점코드, 보험사지점명, 지점장코드, 지점장명, 변액신청여부, 영문명, 경력증명서제출여부, 사업단처리상태, 사업단처리내용, 본사처리상태, 본사처리내용, 비고, 협회신청유무, 신청자격
+- **로컬서버**: 0건 (Application 테이블 완전히 비어있음 — 마스터 4건은 있으나 하위 신청 0건)
+- **차이 원인**: DB 덤프에 `사원_위촉관리_신청` 테이블 데이터가 존재하지 않음
+  - 마스터 테이블(4건)은 있으나, 신청 테이블은 모두 덤프 누락
+  - Fiddler 상세의 접수일련번호 범위 (100249~101014)는 DB에 없는 범위
+- **재검증(2026-04-30)**: 엔드포인트 응답 정상 (HTTP 200, 빈 결과). 사원목록/사원별상세 양쪽 동작 확인
+- **상태**: DB 데이터 없음 — 구조 검증만 완료 (코드 로직 정상)
+
+### 인사조직 > 보험사신청관리 > FC인사양식 — 생명보험양식 교보생명 (ISR101)
+- **SAZ 파일**: `fiddler/1_인사조직/4_보험사신청관리/5_FC인사양식/인사조직_보험사신청관리_FC인사양식_필터_생명보험양식교보생명.saz`
+- **TX_NAME**: `insaorg:SawonCertF_s` (session 6, 보험사 비고/안내문), `insaorg:SawonCertF_rdo_S1` (session 7, 파일 목록)
+- **엔드포인트**: `GET /api/v1/hr/generic/fc-hr-forms?insuranceCompanyCode=ISR101`
+- **컨트롤러**: `HrGenericController.java` (module-2-hr)
+- **서비스**: `HrGenericService.getFcHrForms()`
+- **파라미터**: 보험사코드=ISR101 (교보생명)
+- **Fiddler(원본)**: session 6 = 1건 (비고 HTML), session 7 = 10건 (파일 목록)
+- **로컬서버**: 10건 (totalElements=10)
+- **일련번호 비교**: Fiddler [1685~1694] = 로컬 [1685~1694] — 완전 일치
+- **재검증(2026-04-30)**: `curl localhost:8080/api/v1/hr/generic/fc-hr-forms?insuranceCompanyCode=ISR101` → totalElements=10, serials=[1685~1694] 재확인
+- **상태**: 검증 완료 (MATCH)
+
+---
+
+## 보험사신청관리 검증 요약 (2026-04-30 재검증)
+
+| # | 화면명 | 엔드포인트 | Fiddler | 로컬 | 상태 |
+|---|--------|-----------|---------|------|------|
+| 1 | 위촉신청관리(사업단,본사) | `/appointments` | 60건 | 0건(202201) / 4건(전체) | DB 데이터 부족 |
+| 2 | 위촉신청관리 상세 | `/appointments/detail` | 0건(EXEC_CNT=0) | 0건 | 구조 일치 |
+| 3 | 위촉신청(지점) 사원목록 | `/appointment-employees` | 68건 | 0건 | DB 데이터 없음 |
+| 4 | 위촉신청(지점) 사원상세 | `/appointment-employees/detail` | 14건 | 0건 | DB 데이터 없음 |
+| 5 | 보험사해촉신청 | `/insurance-dismissals` | 222건 | 222건 | **MATCH** |
+| 6 | 보험사소속이동신청 마스터 | `/insurance-transfers` | 39건 | 0건 | DB 데이터 없음 |
+| 7 | 보험사소속이동신청 상세 | `/insurance-transfers/detail` | 0건(EXEC_CNT=0) | 0건 | 구조 일치 |
+| 8 | 보험사지점코드신청(보험사별) | `/insurance-branch-code-request` | 19건 | 19건 | **MATCH** |
+| 9 | 보험사지점코드신청(소속별) | `/insurance-branch-code-request-by-store` | 66건 | 66건 | **MATCH** |
+| 10 | FC인사양식 | `/fc-hr-forms` | 10건 | 10건 | **MATCH** |
+| 11 | 퇴사신청관리 | `/resignations` | 10건 | 10건 | **MATCH** |
+
+**MATCH**: 5개 (보험사해촉신청, 보험사지점코드신청 보험사별/소속별, FC인사양식, 퇴사신청관리)
+**구조 일치**: 2개 (위촉신청관리 상세, 보험사소속이동 상세 — Fiddler도 0건)
+**DB 데이터 부족**: 4개 (위촉신청관리, 위촉신청 지점 사원목록/상세, 보험사소속이동 마스터)
+
+### DB 데이터 부족 원인 분석
+- `사원_위촉관리_마스터`: 전체 4건만 존재 (serial=4~7, ISR110, 202002~202003) — Fiddler 범위 6542+ 와 완전히 다른 범위
+- `사원_위촉관리_신청`: 전체 0건 — 테이블 자체가 비어있음 (마스터 하위 테이블)
+- `사원_보험사소속이동`: 전체 0건 — 테이블 자체가 비어있음
+- 이 3개 테이블은 DB 덤프 시 데이터가 누락된 것으로 추정 (구조는 존재)

@@ -34,7 +34,7 @@ ssh -i "${PEM_KEY}" -o StrictHostKeyChecking=no "${EC2_USER}@${EC2_IP}" bash << 
   OLD_PID=\$(pgrep -f "${JAR_NAME}" || true)
   if [ -n "\$OLD_PID" ]; then
     echo "기존 프로세스 종료 (PID=\$OLD_PID)"
-    kill "\$OLD_PID"
+    sudo kill "\$OLD_PID"
     sleep 3
   fi
 

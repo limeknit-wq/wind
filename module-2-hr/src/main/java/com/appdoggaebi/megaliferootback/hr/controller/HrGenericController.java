@@ -28,14 +28,10 @@ public class HrGenericController {
 
     private final HrGenericService hrGenericService;
     private final StoreRentMasterRepository rentRepository;
-    private final EmployeeJInfoJRepository guaranteeRepository;
-    private final EmployeeJNameSIssueApplicationRepository certificateRepository;
     private final StoreInsuranceCompanySubBranchCodeApplicationMasterRepository insuranceBranchCodeHqRepository;
     private final EmployeeOMEducationManagementRepository mandatoryEducationRepository;
-    private final EmployeeAgentGDJRepository sealLedgerRepository;
     private final EmployeeBODocumentApplicationRepository corpDocsRepository;
     private final StoreAssetEquipmentManagementBusinessDRepository equipmentRepository;
-    private final StoreAssetEquipmentManagementRepository hqEquipmentRepository;
     private final StoreInsuranceCompanyJSApplicationRepository insuranceItRequestRepository;
     private final OrganizationService organizationService;
 
@@ -73,10 +69,12 @@ public class HrGenericController {
             @RequestParam(required = false) String progressStatus,
             @RequestParam(required = false) String startDate,
             @RequestParam(required = false) String endDate,
-            @RequestParam(required = false) String storeCode) {
+            @RequestParam(required = false) String storeCode,
+            @RequestParam(required = false) String applicationCategory) {
 
         Page<Map<String, Object>> result = hrGenericService.getTransfers(
                 employeeCode, progressStatus, startDate, endDate, storeCode,
+                applicationCategory,
                 PageRequest.of(page, size));
         return queryPage(result);
     }
@@ -111,9 +109,147 @@ public class HrGenericController {
             @RequestParam(required = false) String storeCode) {
 
         Page<Map<String, Object>> result = hrGenericService.getAppointments(
-                insuranceCompanyCode, startDate, endDate,
+                insuranceCompanyCode, startDate, endDate, storeCode,
                 PageRequest.of(page, size));
         return queryPage(result);
+    }
+
+    // ── 퇴사신청관리 ──
+
+    @GetMapping("/resignations")
+    public GenericPageResponse getResignations(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(required = false) String startDate,
+            @RequestParam(required = false) String endDate,
+            @RequestParam(required = false) String storeCode,
+            @RequestParam(required = false) String processingStatus) {
+
+        Page<Map<String, Object>> result = hrGenericService.getResignations(
+                startDate, endDate, storeCode, processingStatus,
+                PageRequest.of(page, size));
+        return queryPage(result);
+    }
+
+    // ── 보험사해촉신청 ──
+
+    @GetMapping("/insurance-dismissals")
+    public GenericPageResponse getInsuranceDismissals(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(required = false) String startDate,
+            @RequestParam(required = false) String endDate,
+            @RequestParam(required = false) String storeCode,
+            @RequestParam(required = false) String registrationCategory) {
+
+        Page<Map<String, Object>> result = hrGenericService.getInsuranceDismissals(
+                startDate, endDate, storeCode, registrationCategory,
+                PageRequest.of(page, size));
+        return queryPage(result);
+    }
+
+    // ── 보험사소속이동신청 (master) ──
+
+    @GetMapping("/insurance-transfers")
+    public GenericPageResponse getInsuranceTransfers(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(required = false) String insuranceCompanyCode,
+            @RequestParam(required = false) String startDate,
+            @RequestParam(required = false) String endDate,
+            @RequestParam(required = false) String storeCode) {
+
+        Page<Map<String, Object>> result = hrGenericService.getInsuranceTransfers(
+                insuranceCompanyCode, startDate, endDate, storeCode,
+                PageRequest.of(page, size));
+        return queryPage(result);
+    }
+
+    // ── 보험사지점코드신청 (보험사별) ──
+
+    @GetMapping("/insurance-branch-code-request")
+    public GenericPageResponse getInsuranceBranchCodeRequest(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(required = false) String storeCode,
+            @RequestParam(required = false) String startDate,
+            @RequestParam(required = false) String endDate,
+            @RequestParam(required = false) String applicationCategory) {
+
+        Page<Map<String, Object>> result = hrGenericService.getInsuranceBranchCodeRequest(
+                storeCode, startDate, endDate, applicationCategory,
+                PageRequest.of(page, size));
+        return queryPage(result);
+    }
+
+    // ── 보험사지점코드신청 (소속별) ──
+
+    @GetMapping("/insurance-branch-code-request-by-store")
+    public GenericPageResponse getInsuranceBranchCodeRequestByStore(
+            @RequestParam(required = false) String storeCode,
+            @RequestParam(required = false) String startDate,
+            @RequestParam(required = false) String endDate) {
+
+        List<Map<String, Object>> result = hrGenericService.getInsuranceBranchCodeRequestByStore(
+                storeCode, startDate, endDate);
+        return GenericPageResponse.success(result, (long) result.size(), 1, result.size(), 0);
+    }
+
+    // ── FC인사양식 ──
+
+    @GetMapping("/fc-hr-forms")
+    public GenericPageResponse getFcHrForms(
+            @RequestParam(required = false) String insuranceCompanyCode) {
+
+        List<Map<String, Object>> result = hrGenericService.getFcHrForms(insuranceCompanyCode);
+        return GenericPageResponse.success(result, (long) result.size(), 1, result.size(), 0);
+    }
+
+    // ── 위촉신청관리 상세 ──
+
+    @GetMapping("/appointments/detail")
+    public GenericPageResponse getAppointmentDetail(
+            @RequestParam Integer serialNumber,
+            @RequestParam(required = false) String storeCode) {
+
+        List<Map<String, Object>> result = hrGenericService.getAppointmentDetail(serialNumber, storeCode);
+        return GenericPageResponse.success(result, (long) result.size(), 1, result.size(), 0);
+    }
+
+    // ── 위촉신청(지점) — 사원목록 ──
+
+    @GetMapping("/appointment-employees")
+    public GenericPageResponse getAppointmentEmployees(
+            @RequestParam(required = false) String storeCode,
+            @RequestParam(required = false) String startMonth,
+            @RequestParam(required = false) String endMonth,
+            @RequestParam(required = false) String insuranceCompanyCode) {
+
+        List<Map<String, Object>> result = hrGenericService.getAppointmentEmployees(
+                storeCode, startMonth, endMonth, insuranceCompanyCode);
+        return GenericPageResponse.success(result, (long) result.size(), 1, result.size(), 0);
+    }
+
+    // ── 위촉신청(지점) — 사원별 상세 ──
+
+    @GetMapping("/appointment-employees/detail")
+    public GenericPageResponse getAppointmentEmployeeDetail(
+            @RequestParam String employeeCode) {
+
+        List<Map<String, Object>> result = hrGenericService.getAppointmentEmployeeDetail(employeeCode);
+        return GenericPageResponse.success(result, (long) result.size(), 1, result.size(), 0);
+    }
+
+    // ── 보험사소속이동신청 상세 ──
+
+    @GetMapping("/insurance-transfers/detail")
+    public GenericPageResponse getInsuranceTransferDetail(
+            @RequestParam Integer applicationSerialNumber,
+            @RequestParam(required = false) String storeCode) {
+
+        List<Map<String, Object>> result = hrGenericService.getInsuranceTransferDetail(
+                applicationSerialNumber, storeCode);
+        return GenericPageResponse.success(result, (long) result.size(), 1, result.size(), 0);
     }
 
     // ── 지점임대차 ──
@@ -160,74 +296,32 @@ public class HrGenericController {
         return queryPage(result);
     }
 
-    // ── 재정보증(서울보증) ──
+    // ── 재정보증(서울보증) 가입현황 ──
 
     @GetMapping("/guarantees")
     public GenericPageResponse getGuarantees(
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int size,
             @RequestParam(required = false) String storeCode,
             @RequestParam(required = false) String startDate,
             @RequestParam(required = false) String endDate,
-            @RequestParam(required = false) String status) {
-        Specification<com.appdoggaebi.megaliferootback.hr.domain.entity.EmployeeJInfoJ> spec = Specification.where(null);
-        if (storeCode != null && !storeCode.isEmpty()) {
-            Set<String> empCodes = organizationService.resolveEmployeeCodesByStoreCode(storeCode);
-            if (empCodes != null && !empCodes.isEmpty()) {
-                spec = spec.and((root, query, cb) -> root.get("employeeCode").in(empCodes));
-            }
-        }
-        String normFrom = startDate != null ? startDate.replace("-", "") : null;
-        String normTo = endDate != null ? endDate.replace("-", "") : null;
-        if (normFrom != null && !normFrom.isEmpty()) {
-            final String from = normFrom;
-            spec = spec.and((root, query, cb) -> cb.greaterThanOrEqualTo(root.get("requestDate"), from));
-        }
-        if (normTo != null && !normTo.isEmpty()) {
-            final String to = normTo;
-            spec = spec.and((root, query, cb) -> cb.lessThanOrEqualTo(root.get("requestDate"), to));
-        }
-        if (status != null && !status.isEmpty()) {
-            spec = spec.and((root, query, cb) -> cb.equal(root.get("Status"), status));
-        }
-        return queryPage(guaranteeRepository.findAll(spec, PageRequest.of(page, size)));
+            @RequestParam(required = false) String status,
+            @RequestParam(required = false) String renewalTarget) {
+        List<Map<String, Object>> list = hrGenericService.getGuarantees(
+                storeCode, startDate, endDate, status, renewalTarget);
+        return GenericPageResponse.success(list, (long) list.size(), 1, list.size(), 0);
     }
 
-    // ── 증명서발급 ──
+    // ── 증명서발급관리 ──
 
     @GetMapping("/certificates")
     public GenericPageResponse getCertificates(
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int size,
             @RequestParam(required = false) String storeCode,
             @RequestParam(required = false) String startDate,
             @RequestParam(required = false) String endDate,
             @RequestParam(required = false) String certificateType,
             @RequestParam(required = false) String status) {
-        Specification<com.appdoggaebi.megaliferootback.hr.domain.entity.EmployeeJNameSIssueApplication> spec = Specification.where(null);
-        if (storeCode != null && !storeCode.isEmpty()) {
-            Set<String> empCodes = organizationService.resolveEmployeeCodesByStoreCode(storeCode);
-            if (empCodes != null && !empCodes.isEmpty()) {
-                spec = spec.and((root, query, cb) -> root.get("issue").in(empCodes));
-            }
-        }
-        String normFrom = startDate != null ? startDate.replace("-", "") : null;
-        String normTo = endDate != null ? endDate.replace("-", "") : null;
-        if (normFrom != null && !normFrom.isEmpty()) {
-            final String from = normFrom;
-            spec = spec.and((root, query, cb) -> cb.greaterThanOrEqualTo(root.get("requestDate"), from));
-        }
-        if (normTo != null && !normTo.isEmpty()) {
-            final String to = normTo;
-            spec = spec.and((root, query, cb) -> cb.lessThanOrEqualTo(root.get("requestDate"), to));
-        }
-        if (certificateType != null && !certificateType.isEmpty()) {
-            spec = spec.and((root, query, cb) -> cb.equal(root.get("NameKind"), certificateType));
-        }
-        if (status != null && !status.isEmpty()) {
-            spec = spec.and((root, query, cb) -> cb.equal(root.get("applicationStatus"), status));
-        }
-        return queryPage(certificateRepository.findAll(spec, PageRequest.of(page, size)));
+        List<Map<String, Object>> list = hrGenericService.getCertificates(
+                storeCode, startDate, endDate, certificateType, status);
+        return GenericPageResponse.success(list, (long) list.size(), 1, list.size(), 0);
     }
 
     // ── 보험사지점코드관리(본사) ──
@@ -271,18 +365,13 @@ public class HrGenericController {
 
     @GetMapping("/seal-ledger")
     public GenericPageResponse getSealLedger(
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int size,
-            @RequestParam(required = false) String storeCode) {
-        if (storeCode != null && !storeCode.isEmpty()) {
-            Set<String> empCodes = organizationService.resolveEmployeeCodesByStoreCode(storeCode);
-            if (empCodes != null && !empCodes.isEmpty()) {
-                Specification<com.appdoggaebi.megaliferootback.hr.domain.entity.EmployeeAgentGDJ> spec = (root, query, cb) ->
-                        root.get("employeeCode").in(empCodes);
-                return queryPage(sealLedgerRepository.findAll(spec, PageRequest.of(page, size)));
-            }
-        }
-        return queryPage(sealLedgerRepository.findAll(PageRequest.of(page, size)));
+            @RequestParam(required = false) String storeCode,
+            @RequestParam(required = false) String startDate,
+            @RequestParam(required = false) String endDate,
+            @RequestParam(required = false) String registrationCategory) {
+        List<Map<String, Object>> list = hrGenericService.getSealLedger(
+                storeCode, startDate, endDate, registrationCategory);
+        return GenericPageResponse.success(list, (long) list.size(), 1, list.size(), 0);
     }
 
     // ── 후보자등록 ──
@@ -338,8 +427,12 @@ public class HrGenericController {
 
     @GetMapping("/hq-equipment")
     public GenericPageResponse getHqEquipment(
-            @RequestParam(required = false) String storeCode) {
-        var list = hqEquipmentRepository.findAll();
+            @RequestParam(required = false) String category,
+            @RequestParam(required = false) String categoryDetail,
+            @RequestParam(required = false) String startDate,
+            @RequestParam(required = false) String endDate) {
+        List<Map<String, Object>> list = hrGenericService.getHqEquipment(
+                category, categoryDetail, startDate, endDate);
         return GenericPageResponse.success(list, (long) list.size(), 1, list.size(), 0);
     }
 
@@ -370,6 +463,50 @@ public class HrGenericController {
         }
 
         var list = insuranceItRequestRepository.findAll(spec);
+        return GenericPageResponse.success(list, (long) list.size(), 1, list.size(), 0);
+    }
+
+    // ── FC소득신고리스트 ──
+
+    @GetMapping("/fc-income-report")
+    public GenericPageResponse getFcIncomeReport(
+            @RequestParam(required = false) String storeCode,
+            @RequestParam(required = false) String startDate,
+            @RequestParam(required = false) String endDate) {
+        List<Map<String, Object>> list = hrGenericService.getFcIncomeReport(
+                storeCode, startDate, endDate);
+        return GenericPageResponse.success(list, (long) list.size(), 1, list.size(), 0);
+    }
+
+    // ── 재정보증이력조회 ──
+
+    @GetMapping("/guarantee-history")
+    public GenericPageResponse getGuaranteeHistory(
+            @RequestParam(required = false) String storeCode,
+            @RequestParam(required = false) String renewalTarget) {
+        List<Map<String, Object>> list = hrGenericService.getGuaranteeHistory(
+                storeCode, renewalTarget);
+        return GenericPageResponse.success(list, (long) list.size(), 1, list.size(), 0);
+    }
+
+    // ── 법원서류관리 ──
+
+    @GetMapping("/court-docs")
+    public GenericPageResponse getCourtDocs(
+            @RequestParam(required = false) String storeCode,
+            @RequestParam(required = false) String startDate,
+            @RequestParam(required = false) String endDate) {
+        List<Map<String, Object>> list = hrGenericService.getCourtDocs(
+                storeCode, startDate, endDate);
+        return GenericPageResponse.success(list, (long) list.size(), 1, list.size(), 0);
+    }
+
+    // ── 사업단비번관리 ──
+
+    @GetMapping("/bu-passwords")
+    public GenericPageResponse getBusinessUnitPasswords(
+            @RequestParam(required = false) String storeCode) {
+        List<Map<String, Object>> list = hrGenericService.getBusinessUnitPasswords(storeCode);
         return GenericPageResponse.success(list, (long) list.size(), 1, list.size(), 0);
     }
 

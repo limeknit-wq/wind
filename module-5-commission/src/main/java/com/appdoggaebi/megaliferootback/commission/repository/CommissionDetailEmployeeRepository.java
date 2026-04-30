@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.util.Collection;
 import java.util.List;
 
 @Repository
@@ -26,6 +27,12 @@ public interface CommissionDetailEmployeeRepository extends JpaRepository<Commis
 
     List<CommissionDetailEmployee> findByEmployeeCodeAndPerformanceMonthBetween(
             String employeeCode, String startMonth, String endMonth);
+
+    List<CommissionDetailEmployee> findByPerformanceMonthAndEmployeeCodeIn(
+            String performanceMonth, Collection<String> employeeCodes);
+
+    List<CommissionDetailEmployee> findByPerformanceMonthAndEmployeeCodeInAndPartnerCompany(
+            String performanceMonth, Collection<String> employeeCodes, String partnerCompany);
 
     /** DISTINCT 증권번호 — 886K → ~20K rows */
     @Query("SELECT DISTINCT d.policyNumber FROM CommissionDetailEmployee d WHERE d.performanceMonth = :month")
