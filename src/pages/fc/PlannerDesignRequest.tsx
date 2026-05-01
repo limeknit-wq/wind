@@ -6,20 +6,7 @@ interface Customer {
   name: string;
 }
 
-type DesignStep = 1 | 2 | 3;
-
-type RatioPreset = '10:90' | '30:70' | '50:50' | '70:30' | '90:10';
-type StrategyType = 'customer' | 'planner' | null;
-
-const RATIO_PRESETS: { label: string; value: RatioPreset; desc: string }[] = [
-  { label: '10 : 90', value: '10:90', desc: '보장 중심' },
-  { label: '30 : 70', value: '30:70', desc: '보장 우위' },
-  { label: '50 : 50', value: '50:50', desc: '균형' },
-  { label: '70 : 30', value: '70:30', desc: '수수료 우위' },
-  { label: '90 : 10', value: '90:10', desc: '수수료 중심' },
-];
-
-const STEP_LABELS = ['분석', '전략 선택', '최종 설계 제안'] as const;
+type PageView = 'landing' | 'design';
 
 const MOCK_CUSTOMERS: Customer[] = [
   { id: '1', name: '이하나' },
@@ -30,13 +17,11 @@ const MOCK_CUSTOMERS: Customer[] = [
 
 /* ── Main Component ── */
 export default function PlannerDesignRequest() {
-  const [step, setStep] = useState<DesignStep>(1);
+  const [view, setView] = useState<PageView>('landing');
   const [searchText, setSearchText] = useState('');
   const [showDropdown, setShowDropdown] = useState(false);
   const [hoverIdx, setHoverIdx] = useState(0);
   const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(null);
-  const [selectedStrategy, setSelectedStrategy] = useState<StrategyType>(null);
-  const [selectedRatio, setSelectedRatio] = useState<RatioPreset>('50:50');
   const wrapRef = useRef<HTMLDivElement>(null);
 
   const filtered = searchText.trim()
@@ -67,6 +52,10 @@ export default function PlannerDesignRequest() {
     setShowDropdown(false);
   }
 
+  function goToDesign() {
+    setView('design');
+  }
+
   return (
     <div className="fcba-page">
 
@@ -75,13 +64,13 @@ export default function PlannerDesignRequest() {
         <div className="fcba-breadcrumb">
           <span className="fcba-bc-muted">홈</span>
           <span className="fcba-bc-sep">/</span>
-          {step === 1 ? (
+          {view === 'landing' ? (
             <span className="fcba-bc-active">보험 분석</span>
           ) : (
             <>
-              <span className="fcba-bc-muted" style={{ cursor: 'pointer' }} onClick={() => setStep(1)}>보험 분석</span>
+              <span className="fcba-bc-muted" style={{ cursor: 'pointer' }} onClick={() => setView('landing')}>보험 분석</span>
               <span className="fcba-bc-sep">/</span>
-              <span className="fcba-bc-active">{STEP_LABELS[step - 1]}</span>
+              <span className="fcba-bc-active">설계 진행</span>
             </>
           )}
         </div>
@@ -103,37 +92,11 @@ export default function PlannerDesignRequest() {
         </div>
       </div>
 
-      {/* ── Step Indicator ── */}
-      <div className="fcba-steps">
-        {STEP_LABELS.map((label, i) => {
-          const stepNum = (i + 1) as DesignStep;
-          const isActive = step === stepNum;
-          const isDone = step > stepNum;
-          return (
-            <div
-              key={label}
-              className={`fcba-step${isActive ? ' active' : ''}${isDone ? ' done' : ''}`}
-              onClick={() => { if (isDone) setStep(stepNum); }}
-            >
-              <div className="fcba-step-circle">
-                {isDone ? (
-                  <span className="material-symbols-rounded" style={{ fontSize: 16 }}>check</span>
-                ) : (
-                  stepNum
-                )}
-              </div>
-              <span className="fcba-step-label">{label}</span>
-              {i < STEP_LABELS.length - 1 && <div className="fcba-step-line" />}
-            </div>
-          );
-        })}
-      </div>
-
       {/* ══════════════════════════════════════════════
-       *  Step 1: 분석
+       *  Landing View — 보험 분석
        * ══════════════════════════════════════════════ */}
-      {step === 1 && (
-        <div className="fcba-content fcba-step-content">
+      {view === 'landing' && (
+        <div className="fcba-content">
 
           {/* Page Header */}
           <div className="fcba-page-header">
@@ -147,6 +110,81 @@ export default function PlannerDesignRequest() {
           <div className="fcba-banner">
             <span>✨ 지능형 설계 요청으로 <strong>AI 기반 보험 설계</strong>를 시작하세요.</span>
           </div>
+
+          {/* Card Grid */}
+          <div className="fcba-grid">
+            {/* AI 고객 맞춤 분석 */}
+            <div className="fcba-card fcba-card--ai">
+              <div className="fcba-card-title">AI 고객 맞춤 분석</div>
+              <p className="fcba-card-desc">
+                보유 고객 데이터를 정밀 분석하여 연령, 직업, 소득에 최적화된 상품을 추출합니다.
+              </p>
+              <div className="fcba-card-img-wrap fcba-card-img-wrap--grow">
+                <div className="fcba-card-placeholder fcba-card-placeholder--ai">
+                  <span className="material-symbols-rounded" style={{ fontSize: 48, opacity: 0.5 }}>analytics</span>
+                </div>
+              </div>
+              <button className="fcba-cta-btn" onClick={goToDesign}>분석하기 →</button>
+            </div>
+
+            {/* ISSUE */}
+            <div className="fcba-card fcba-card--issue">
+              <div className="fcba-card-title">ISSUE</div>
+              <p className="fcba-card-desc">보험사 시책 이슈를 정리했습니다.</p>
+              <div className="fcba-card-img-wrap fcba-card-img-wrap--grow">
+                <div className="fcba-card-placeholder fcba-card-placeholder--issue">
+                  <span className="material-symbols-rounded" style={{ fontSize: 48, opacity: 0.5 }}>campaign</span>
+                </div>
+              </div>
+            </div>
+
+            {/* 설계 전략 제안 */}
+            <div className="fcba-card fcba-card--strategy">
+              <div className="fcba-card-title">설계 전략 제안</div>
+              <p className="fcba-card-desc">
+                보유 고객 데이터를 정밀 분석하여 연령, 직업, 소득에 최적화된 상품을 추출합니다.<br />
+                고객 중심 설계, 설계사 중심 설계 중 원하는 방향의 설계 전략을 제안합니다.
+              </p>
+              <div className="fcba-strategy-options">
+                <button className="fcba-strategy-card" onClick={goToDesign}>
+                  <div className="fcba-strategy-ico fcba-strategy-ico--green">
+                    <span className="material-symbols-rounded" style={{ fontSize: 32 }}>verified_user</span>
+                  </div>
+                  <div className="fcba-strategy-info">
+                    <span className="fcba-strategy-name">고객 중심 설계</span>
+                    <span className="fcba-strategy-subdesc">
+                      보장 범위 극대화 및 보험료 효율 중심<br />(최적 담보, 최저 보험료 제안)
+                    </span>
+                  </div>
+                  <div className="fcba-strategy-arrow">
+                    <span className="material-symbols-rounded">chevron_right</span>
+                  </div>
+                </button>
+                <button className="fcba-strategy-card" onClick={goToDesign}>
+                  <div className="fcba-strategy-ico fcba-strategy-ico--amber">
+                    <span className="material-symbols-rounded" style={{ fontSize: 32 }}>hub</span>
+                  </div>
+                  <div className="fcba-strategy-info">
+                    <span className="fcba-strategy-name" style={{ fontSize: 22, lineHeight: '30.8px' }}>설계사 중심 설계</span>
+                    <span className="fcba-strategy-subdesc">
+                      수수료 효율 및 전략 상품 추천 중심<br />(최대 시책, 성과 지표 최적화)
+                    </span>
+                  </div>
+                  <div className="fcba-strategy-arrow">
+                    <span className="material-symbols-rounded">chevron_right</span>
+                  </div>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ══════════════════════════════════════════════
+       *  Design View — 설계 진행
+       * ══════════════════════════════════════════════ */}
+      {view === 'design' && (
+        <div className="fcba-content">
 
           {/* Card 1: 고객명 검색 + 액션 버튼 */}
           <div className="fcba-card-top">
@@ -274,194 +312,6 @@ export default function PlannerDesignRequest() {
           </div>
         </div>
       )}
-
-      {/* ══════════════════════════════════════════════
-       *  Step 2: 전략 선택
-       * ══════════════════════════════════════════════ */}
-      {step === 2 && (
-        <div className="fcba-content fcba-step-content">
-          <div className="fcba-page-header">
-            <div>
-              <h1 className="fcba-title">전략 선택</h1>
-              <p className="fcba-subtitle">AI 추천 전략을 선택하거나 직접 비율을 설정하세요.</p>
-            </div>
-          </div>
-
-          {/* 전략 선택 */}
-          <div className="fcba-grid" style={{ gridTemplateColumns: '1fr 1fr', gridTemplateRows: 'auto' }}>
-            <button
-              className={`fcba-strategy-card fcba-strategy-card--selectable${selectedStrategy === 'customer' ? ' fcba-strategy-card--selected' : ''}`}
-              onClick={() => setSelectedStrategy('customer')}
-            >
-              <div className="fcba-strategy-ico fcba-strategy-ico--green">
-                <span className="material-symbols-rounded" style={{ fontSize: 32 }}>verified_user</span>
-              </div>
-              <div className="fcba-strategy-info">
-                <span className="fcba-strategy-name">고객 중심 설계</span>
-                <span className="fcba-strategy-subdesc">
-                  보장 범위 극대화 및 보험료 효율 중심<br />(최적 담보, 최저 보험료 제안)
-                </span>
-              </div>
-              {selectedStrategy === 'customer' && (
-                <div className="fcba-strategy-check">
-                  <span className="material-symbols-rounded">check_circle</span>
-                </div>
-              )}
-            </button>
-            <button
-              className={`fcba-strategy-card fcba-strategy-card--selectable${selectedStrategy === 'planner' ? ' fcba-strategy-card--selected' : ''}`}
-              onClick={() => setSelectedStrategy('planner')}
-            >
-              <div className="fcba-strategy-ico fcba-strategy-ico--amber">
-                <span className="material-symbols-rounded" style={{ fontSize: 32 }}>hub</span>
-              </div>
-              <div className="fcba-strategy-info">
-                <span className="fcba-strategy-name">설계사 중심 설계</span>
-                <span className="fcba-strategy-subdesc">
-                  수수료 효율 및 전략 상품 추천 중심<br />(최대 시책, 성과 지표 최적화)
-                </span>
-              </div>
-              {selectedStrategy === 'planner' && (
-                <div className="fcba-strategy-check">
-                  <span className="material-symbols-rounded">check_circle</span>
-                </div>
-              )}
-            </button>
-          </div>
-
-          {/* 비율 선택 */}
-          <div className="fcba-ratio-selector">
-            <h2 className="fcba-sec-title">보장 / 수수료 비율 선택</h2>
-            <p className="fcba-ratio-desc">보장 중심과 수수료 중심 간의 비율을 선택하세요.</p>
-            <div className="fcba-ratio-btns">
-              {RATIO_PRESETS.map((r) => (
-                <button
-                  key={r.value}
-                  className={`fcba-ratio-btn${selectedRatio === r.value ? ' fcba-ratio-btn--active' : ''}`}
-                  onClick={() => setSelectedRatio(r.value)}
-                >
-                  <span className="fcba-ratio-btn-label">{r.label}</span>
-                  <span className="fcba-ratio-btn-desc">{r.desc}</span>
-                </button>
-              ))}
-            </div>
-
-            {/* 비율 미리보기 바 */}
-            <div className="fcba-ratio-preview">
-              <div className="fcba-ratio-bar">
-                <div
-                  className="fcba-ratio-bar-fill fcba-ratio-bar-fill--cover"
-                  style={{ width: `${parseInt(selectedRatio.split(':')[0])}%` }}
-                >
-                  보장 {selectedRatio.split(':')[0]}%
-                </div>
-                <div
-                  className="fcba-ratio-bar-fill fcba-ratio-bar-fill--comm"
-                  style={{ width: `${parseInt(selectedRatio.split(':')[1])}%` }}
-                >
-                  수수료 {selectedRatio.split(':')[1]}%
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ══════════════════════════════════════════════
-       *  Step 3: 최종 설계 제안
-       * ══════════════════════════════════════════════ */}
-      {step === 3 && (
-        <div className="fcba-content fcba-step-content">
-          <div className="fcba-page-header">
-            <div>
-              <h1 className="fcba-title">최종 설계 제안</h1>
-              <p className="fcba-subtitle">선택한 전략과 비율을 기반으로 최적의 설계안을 제안합니다.</p>
-            </div>
-          </div>
-
-          <div className="fcba-final-summary">
-            {/* 선택 요약 */}
-            <div className="fcba-final-card">
-              <h3 className="fcba-final-card-title">설계 요약</h3>
-              <div className="fcba-final-rows">
-                <div className="fcba-final-row">
-                  <span className="fcba-final-row-label">고객</span>
-                  <span className="fcba-final-row-value">{selectedCustomer?.name ?? '미선택'}</span>
-                </div>
-                <div className="fcba-final-row">
-                  <span className="fcba-final-row-label">전략</span>
-                  <span className="fcba-final-row-value">
-                    {selectedStrategy === 'customer' ? '고객 중심 설계' : selectedStrategy === 'planner' ? '설계사 중심 설계' : '미선택'}
-                  </span>
-                </div>
-                <div className="fcba-final-row">
-                  <span className="fcba-final-row-label">비율</span>
-                  <span className="fcba-final-row-value">보장 {selectedRatio.split(':')[0]}% / 수수료 {selectedRatio.split(':')[1]}%</span>
-                </div>
-              </div>
-            </div>
-
-            {/* 추천 상품 카드 */}
-            <div className="fcba-final-card">
-              <h3 className="fcba-final-card-title">AI 추천 상품</h3>
-              <div className="fcba-final-products">
-                <div className="fcba-final-product">
-                  <div className="fcba-final-product-ico">
-                    <span className="material-symbols-rounded" style={{ fontSize: 28 }}>health_and_safety</span>
-                  </div>
-                  <div className="fcba-final-product-info">
-                    <span className="fcba-final-product-name">종합건강보험 플러스</span>
-                    <span className="fcba-final-product-detail">월 45,000원 | 보장 범위: 종합</span>
-                  </div>
-                  <span className="fcba-final-product-score">적합도 95%</span>
-                </div>
-                <div className="fcba-final-product">
-                  <div className="fcba-final-product-ico">
-                    <span className="material-symbols-rounded" style={{ fontSize: 28 }}>shield</span>
-                  </div>
-                  <div className="fcba-final-product-info">
-                    <span className="fcba-final-product-name">암보험 특약</span>
-                    <span className="fcba-final-product-detail">월 22,000원 | 보장 범위: 암 특화</span>
-                  </div>
-                  <span className="fcba-final-product-score">적합도 88%</span>
-                </div>
-                <div className="fcba-final-product">
-                  <div className="fcba-final-product-ico">
-                    <span className="material-symbols-rounded" style={{ fontSize: 28 }}>savings</span>
-                  </div>
-                  <div className="fcba-final-product-info">
-                    <span className="fcba-final-product-name">연금저축보험</span>
-                    <span className="fcba-final-product-detail">월 30,000원 | 보장 범위: 연금</span>
-                  </div>
-                  <span className="fcba-final-product-score">적합도 82%</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ── Step Navigation Buttons ── */}
-      <div className="fcba-step-nav">
-        {step > 1 && (
-          <button className="fcba-step-nav-btn fcba-step-nav-btn--prev" onClick={() => setStep((step - 1) as DesignStep)}>
-            <span className="material-symbols-rounded">arrow_back</span>
-            이전
-          </button>
-        )}
-        <div style={{ flex: 1 }} />
-        {step < 3 ? (
-          <button className="fcba-step-nav-btn fcba-step-nav-btn--next" onClick={() => setStep((step + 1) as DesignStep)}>
-            다음
-            <span className="material-symbols-rounded">arrow_forward</span>
-          </button>
-        ) : (
-          <button className="fcba-step-nav-btn fcba-step-nav-btn--submit">
-            <span className="material-symbols-rounded">send</span>
-            설계안 제출
-          </button>
-        )}
-      </div>
 
       {/* ── 플로팅 챗봇 버튼 ── */}
       <button className="fcba-float-btn" aria-label="ROOT AI 채팅">

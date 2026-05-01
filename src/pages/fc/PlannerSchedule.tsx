@@ -88,7 +88,7 @@ const TODAY_SCHEDULES: TodaySchedule[] = [
     ampm: 'AM',
     title: '보장 분석: 종신보험',
     subtitle: '고객: 이민수 • Zoom 화상',
-    color: 'green',
+    color: 'blue',
     bold: true,
   },
   {
@@ -500,7 +500,7 @@ export default function PlannerSchedule() {
                 <div className="fcs-sidebar-filter-list">
                   <label className="fcs-sidebar-check">
                     <input type="checkbox" checked={filters.personal} onChange={(e) => setFilters({ ...filters, personal: e.target.checked })} />
-                    <span className="fcs-sidebar-check-dot" style={{ background: '#F97316' }} />
+                    <span className="fcs-sidebar-check-dot" style={{ background: '#7a828e' }} />
                     <span className="fcs-sidebar-check-label">개인 일정</span>
                   </label>
                   <label className="fcs-sidebar-check">
@@ -567,7 +567,7 @@ export default function PlannerSchedule() {
             <div className="fcs-modal-header">
               <h2 className="fcs-modal-title">일정 추가</h2>
               <button className="fcs-modal-close" onClick={() => setShowModal(false)}>
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
                 </svg>
               </button>
@@ -589,7 +589,7 @@ export default function PlannerSchedule() {
                     <span className="fcs-modal-radio-custom" />
                     <span>개인 일정</span>
                   </label>
-                  <label className="fcs-modal-radio fcs-modal-radio--active">
+                  <label className="fcs-modal-radio">
                     <input type="radio" name="eventType" value="meeting" defaultChecked />
                     <span className="fcs-modal-radio-custom checked" />
                     <span>고객 미팅</span>
@@ -619,14 +619,14 @@ export default function PlannerSchedule() {
                 <div className="fcs-modal-time-row">
                   <div className="fcs-modal-date-input">
                     <input type="text" className="fcs-modal-input fcs-modal-input--date" defaultValue="2026-04-29" readOnly />
-                    <svg className="fcs-modal-cal-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <svg className="fcs-modal-cal-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                       <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
                     </svg>
                   </div>
                   <div className="fcs-modal-time-range">
                     <input type="text" className="fcs-modal-input fcs-modal-input--time" defaultValue="09 : 00" readOnly />
                     <span className="fcs-modal-tilde">~</span>
-                    <input type="text" className="fcs-modal-input fcs-modal-input--time" defaultValue="11 : 00" readOnly />
+                    <input type="text" className="fcs-modal-input fcs-modal-input--time fcs-modal-input--time-end" defaultValue="11 : 00" readOnly />
                   </div>
                   <label className="fcs-modal-allday">
                     <input type="checkbox" />
@@ -670,14 +670,14 @@ export default function PlannerSchedule() {
             <div className="fcs-modal-concierge">
               <div className="fcs-modal-concierge-header">
                 <div className="fcs-modal-concierge-left">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-                    <path d="M12 2L9.19 8.63L2 9.24L7.46 13.97L5.82 21L12 17.27L18.18 21L16.54 13.97L22 9.24L14.81 8.63L12 2Z" fill="#6c72ff"/>
-                    <path d="M8 2L6 6.5L1 7L5 11L3.5 16L8 13.5L12.5 16L11 11L15 7L10 6.5L8 2Z" fill="#a78bfa" opacity="0.6"/>
-                  </svg>
+                  <span className="material-symbols-rounded" style={{ fontSize: 24, color: '#d8daff' }}>cleaning_services</span>
                   <span className="fcs-modal-concierge-title">컨시어지 서비스 신청</span>
                   <span className="fcs-modal-concierge-badge">일반 등급</span>
                 </div>
-                <span className="fcs-modal-concierge-vip">VIP 이상 이용 가능</span>
+                <div className="fcs-modal-concierge-right">
+                  <span className="fcs-modal-concierge-vip">VIP 이상 이용 가능</span>
+                  <span className="fcs-modal-concierge-chevron material-symbols-rounded" style={{ fontSize: 24 }}>expand_more</span>
+                </div>
               </div>
             </div>
 

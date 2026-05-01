@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import PlannerDbProductDetail, { PRODUCT_DETAILS } from './PlannerDbProductDetail';
 
 /* ── 최근 구매 상품 데이터 ── */
@@ -254,6 +254,7 @@ export default function PlannerDbStore() {
   const [activePage, setActivePage] = useState(1);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [inquiryOpen, setInquiryOpen] = useState(false);
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const item = searchParams.get('item');
 
@@ -297,7 +298,7 @@ export default function PlannerDbStore() {
               지난 24시간 내 검증된 고효율 가망 고객을 확보하세요. 타겟팅된 DB 패키지로 전환율을 높일 수 있습니다.
             </p>
           </div>
-          <button className="fcd-charge-btn">
+          <button className="fcd-charge-btn" onClick={() => navigate('/planner/point-charge')}>
             <span className="material-symbols-rounded">credit_card</span>
             충전하기
           </button>

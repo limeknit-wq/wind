@@ -360,7 +360,7 @@ function Step2Form({ onNext, onBack }: { onNext: () => void; onBack: () => void 
   );
 }
 
-/* 완료 아이콘 (피그마 142:5382 · 보라 원 + 흰 체크) */
+/* 완료 아이콘 (피그마 142:5382 · 흰 원 배경 + 그라데이션 원 + 흰 체크) */
 function CompleteCheckIcon() {
   return (
     <svg
@@ -372,16 +372,17 @@ function CompleteCheckIcon() {
       aria-hidden="true"
     >
       <defs>
-        <linearGradient id="fccl-complete-grad" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#7c7af8" />
-          <stop offset="100%" stopColor="#5552e8" />
+        <linearGradient id="fccl-complete-grad" x1="0" y1="1" x2="1" y2="0">
+          <stop offset="0%" stopColor="#00b4ff" />
+          <stop offset="100%" stopColor="#8b5cf6" />
         </linearGradient>
       </defs>
-      <circle cx="35.5" cy="35.5" r="35.5" fill="url(#fccl-complete-grad)" />
+      <circle cx="35.5" cy="35.5" r="35.5" fill="#ffffff" />
+      <circle cx="35.5" cy="35.5" r="29" fill="url(#fccl-complete-grad)" />
       <path
-        d="M21 36.5l9.5 9.5 20-22"
+        d="M24 36l8 8 16-17"
         stroke="#ffffff"
-        strokeWidth="5.5"
+        strokeWidth="4.5"
         strokeLinecap="round"
         strokeLinejoin="round"
         fill="none"

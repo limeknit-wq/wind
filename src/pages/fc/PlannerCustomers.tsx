@@ -38,19 +38,12 @@ const CUSTOMERS: Customer[] = [
   { id: 5, status: 'active', name: '한수진', registeredAt: '2025-11-18 11:05', phone: '010-2234-6690', address: '대전 유성구 대학로 99 (궁동)', dbType: '지문적성', manager: '김민재', consultDate: '2025-11-20 09:00' },
 ];
 
-const FILTER_CHIPS = ['전체 고객', '정상 계약', '보상 진행 중', '수납 대기'] as const;
+const FILTER_CHIPS = ['전체 고객', '정상 계약', '보상 진행 중', '수납 대기', '가망 고객', '장기 고객'] as const;
 type FilterChip = (typeof FILTER_CHIPS)[number];
 
 const TOTAL_COUNT = 1248;
 
-type CustomerDetailTab = 'consult' | 'memo' | 'admin' | 'audio';
-
-/* ── 첨부 파일 타입 ── */
-interface AttachedFile {
-  id: string;
-  name: string;
-  uploadedAt: string;
-}
+type CustomerDetailTab = 'consult' | 'memo' | 'admin';
 
 /* ── 메모 타입 ── */
 interface MemoItem {
@@ -336,13 +329,6 @@ function CustomerDetailModal({
   onChangeTab: (tab: CustomerDetailTab) => void;
   onClose: () => void;
 }) {
-  const [attachedFiles, setAttachedFiles] = useState<AttachedFile[]>([]);
-  const [audioRecords] = useState<Array<{ label: string; uploaded: boolean; uploadedAt: string | null }>>([
-    { label: '1차 음성', uploaded: false, uploadedAt: null },
-    { label: '2차 음성', uploaded: false, uploadedAt: null },
-    { label: '3차 음성', uploaded: false, uploadedAt: null },
-  ]);
-  const [coachingMemo, setCoachingMemo] = useState('');
   const [memoPanelOpen, setMemoPanelOpen] = useState(false);
   const [memos, setMemos] = useState<MemoItem[]>([
     { id: '1', text: '기존 암보험 보장 범위에 대해 문의하심. 표적항암약물 허가 치료비 특약 추가 제안하였고, 긍정적인 반응 보임. 다음 통화 시 상세 견적서 안내하기로 함.', date: '2024. 10. 18 10:15' },
@@ -352,22 +338,6 @@ function CustomerDetailModal({
   if (!open || !customer) return null;
 
   const tabBtnClass = (tab: CustomerDetailTab) => `fcc-modal-tab${activeTab === tab ? ' fcc-modal-tab--active' : ''}`;
-
-  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files) return;
-    const newFiles: AttachedFile[] = Array.from(files).map((f) => ({
-      id: `${Date.now()}-${Math.random()}`,
-      name: f.name,
-      uploadedAt: new Date().toLocaleString('ko-KR'),
-    }));
-    setAttachedFiles((prev) => [...prev, ...newFiles]);
-    e.target.value = '';
-  };
-
-  const removeFile = (id: string) => {
-    setAttachedFiles((prev) => prev.filter((f) => f.id !== id));
-  };
 
   const addMemo = (text: string) => {
     setMemos((prev) => [{ id: `${Date.now()}`, text, date: new Date().toLocaleString('ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).replace(/\./g, '.') }, ...prev]);
@@ -468,29 +438,6 @@ function CustomerDetailModal({
               <div className="fcc-modal-field-muted">이력이 없습니다.</div>
             </div>
 
-            {/* 1-1. 첨부파일 섹션 */}
-            <div className="fcc-modal-file-section">
-              <div className="fcc-modal-field-label">첨부파일</div>
-              <div className="fcc-modal-file-actions">
-                <label className="fcc-modal-file-btn">
-                  <span className="material-symbols-rounded" style={{ fontSize: 16 }}>folder_open</span>
-                  파일 찾기
-                  <input type="file" hidden multiple onChange={handleFileSelect} />
-                </label>
-              </div>
-              {attachedFiles.length > 0 && (
-                <div className="fcc-modal-file-list">
-                  {attachedFiles.map((f) => (
-                    <div key={f.id} className="fcc-modal-file-item">
-                      <span className="fcc-modal-file-name">{f.name}</span>
-                      <button className="fcc-modal-file-delete" onClick={() => removeFile(f.id)} aria-label="삭제">
-                        <XIcon size={14} />
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
           </aside>
 
           <section className="fcc-modal-main">
@@ -524,8 +471,8 @@ function CustomerDetailModal({
                 </button>
               </div>
               <button className="fcc-modal-url-btn" type="button">
-                URL
-                <ExternalLinkIcon size={18} />
+                파일 업로드
+                <UploadIcon />
               </button>
             </div>
 
@@ -634,13 +581,10 @@ function CustomerDetailModal({
                     상담 이력
                   </button>
                   <button type="button" className={tabBtnClass('memo')} role="tab" aria-selected={activeTab === 'memo'} onClick={() => { setMemoPanelOpen(true); }}>
-                    메모 관리
-                  </button>
-                  <button type="button" className={tabBtnClass('audio')} role="tab" aria-selected={activeTab === 'audio'} onClick={() => onChangeTab('audio')}>
-                    음성이력
+                    메모
                   </button>
                   <button type="button" className={tabBtnClass('admin')} role="tab" aria-selected={activeTab === 'admin'} onClick={() => onChangeTab('admin')}>
-                    관리자
+                    관리자 코멘트
                   </button>
                 </div>
 
@@ -660,43 +604,6 @@ function CustomerDetailModal({
                         <button type="button" className="fcc-modal-btn fcc-modal-btn--primary">
                           저장
                         </button>
-                      </div>
-                    </div>
-                  ) : activeTab === 'audio' ? (
-                    /* 1-2. 음성이력 탭 */
-                    <div className="fcc-modal-panel-inner">
-                      <div className="fcc-modal-audio-list">
-                        {audioRecords.map((ar, idx) => (
-                          <div key={idx} className="fcc-modal-audio-card">
-                            <div className="fcc-modal-audio-card-top">
-                              <span className="fcc-modal-audio-label">{ar.label}</span>
-                              {ar.uploaded ? (
-                                <div className="fcc-modal-audio-status">
-                                  <button className="fcc-modal-audio-play" aria-label="재생">
-                                    <span className="material-symbols-rounded" style={{ fontSize: 18 }}>play_arrow</span>
-                                  </button>
-                                  <span className="fcc-modal-audio-date">{ar.uploadedAt}</span>
-                                </div>
-                              ) : (
-                                <label className="fcc-modal-audio-upload">
-                                  <span className="material-symbols-rounded" style={{ fontSize: 16 }}>upload</span>
-                                  파일 선택
-                                  <input type="file" accept="audio/*" hidden />
-                                </label>
-                              )}
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                      <div className="fcc-modal-audio-coaching">
-                        <div className="fcc-modal-field-label">코칭 메모</div>
-                        <textarea
-                          className="fcc-modal-audio-textarea"
-                          placeholder="코칭 내용을 입력하세요..."
-                          rows={3}
-                          value={coachingMemo}
-                          onChange={(e) => setCoachingMemo(e.target.value)}
-                        />
                       </div>
                     </div>
                   ) : (

@@ -137,14 +137,6 @@ export default function PlannerSettings() {
     setProfileForm((prev) => ({ ...prev, [key]: value }));
   };
 
-  const PROFILE_FIELDS: { label: string; key: keyof ProfileForm; type?: string; placeholder?: string; multiline?: boolean }[] = [
-    { label: '이름', key: 'name', placeholder: '이름을 입력하세요' },
-    { label: '부서/직급', key: 'deptPosition', placeholder: '부서와 직급을 입력하세요' },
-    { label: '전화번호', key: 'phone', type: 'tel', placeholder: '000-0000-0000' },
-    { label: '이메일', key: 'email', type: 'email', placeholder: '이메일 주소를 입력하세요' },
-    { label: '소개 문구', key: 'bio', multiline: true, placeholder: '자기 소개를 입력하세요' },
-  ];
-
   const fontSizeValue = fontSize === 'small' ? 0 : fontSize === 'medium' ? 1 : 2;
 
   return (
@@ -161,6 +153,13 @@ export default function PlannerSettings() {
             <span className="fcst-search-icon"><SearchIcon /></span>
             <input type="text" className="fcst-search-input" placeholder="통합 검색 (공지, 상품, 고객)..." />
           </div>
+          <button className="fcst-icon-btn" aria-label="장바구니" style={{ position: 'relative' }}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="9" cy="21" r="1" /><circle cx="20" cy="21" r="1" />
+              <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+            </svg>
+            <span style={{ position: 'absolute', top: 2, right: 2, width: 8, height: 8, borderRadius: '50%', background: '#ff4d4f' }} />
+          </button>
           <button className="fcst-icon-btn" aria-label="알림">
             <BellIcon />
           </button>
@@ -199,7 +198,7 @@ export default function PlannerSettings() {
               <div className="fcst-profile-header">
                 <div className="fcst-avatar-wrap">
                   <div className="fcst-avatar">
-                    <img src="/claim/fccl-user-avatar.png" alt="프로필 사진" width={72} height={72} style={{ borderRadius: '50%', objectFit: 'cover', display: 'block' }} />
+                    <img src="/claim/fccl-user-avatar.png" alt="프로필 사진" />
                   </div>
                   <button className="fcst-avatar-edit" type="button" aria-label="프로필 사진 변경">
                     <span className="material-symbols-rounded">photo_camera</span>
@@ -213,28 +212,32 @@ export default function PlannerSettings() {
               </div>
 
               <div className="fcst-form">
-                {PROFILE_FIELDS.map(({ label, key, type = 'text', placeholder, multiline }) => (
-                  <div key={key} className="fcst-form-row">
-                    <label className="fcst-form-label">{label}</label>
-                    {multiline ? (
-                      <textarea
-                        className="fcst-form-input fcst-form-textarea"
-                        value={profileForm[key]}
-                        placeholder={placeholder}
-                        onChange={(e) => handleProfileChange(key, e.target.value)}
-                        rows={3}
-                      />
-                    ) : (
-                      <input
-                        type={type}
-                        className="fcst-form-input"
-                        value={profileForm[key]}
-                        placeholder={placeholder}
-                        onChange={(e) => handleProfileChange(key, e.target.value)}
-                      />
-                    )}
+                <div className="fcst-form-section">
+                  <div className="fcst-form-field">
+                    <label className="fcst-form-label">이름</label>
+                    <input type="text" className="fcst-form-input" value={profileForm.name} placeholder="이름을 입력하세요" onChange={(e) => handleProfileChange('name', e.target.value)} />
                   </div>
-                ))}
+                  <div className="fcst-form-field">
+                    <label className="fcst-form-label">부서/직급</label>
+                    <input type="text" className="fcst-form-input" value={profileForm.deptPosition} placeholder="부서와 직급을 입력하세요" onChange={(e) => handleProfileChange('deptPosition', e.target.value)} />
+                  </div>
+                </div>
+                <div className="fcst-form-section">
+                  <div className="fcst-form-field">
+                    <label className="fcst-form-label">전화번호</label>
+                    <input type="tel" className="fcst-form-input" value={profileForm.phone} placeholder="000-0000-0000" onChange={(e) => handleProfileChange('phone', e.target.value)} />
+                  </div>
+                  <div className="fcst-form-field">
+                    <label className="fcst-form-label">이메일</label>
+                    <input type="email" className="fcst-form-input" value={profileForm.email} placeholder="이메일 주소를 입력하세요" onChange={(e) => handleProfileChange('email', e.target.value)} />
+                  </div>
+                </div>
+                <div className="fcst-form-section">
+                  <div className="fcst-form-field fcst-form-field--full">
+                    <label className="fcst-form-label">소개 문구</label>
+                    <textarea className="fcst-form-input fcst-form-textarea" value={profileForm.bio} placeholder="자기 소개를 입력하세요" onChange={(e) => handleProfileChange('bio', e.target.value)} rows={3} />
+                  </div>
+                </div>
               </div>
 
               <div className="fcst-form-actions">
@@ -248,30 +251,18 @@ export default function PlannerSettings() {
               <h2 className="fcst-card-title">비밀번호 변경</h2>
 
               <div className="fcst-form">
-                <div className="fcst-form-row">
+                <div className="fcst-form-field">
                   <label className="fcst-form-label">현재 비밀번호</label>
-                  <input
-                    type="password"
-                    className="fcst-form-input"
-                    value={currentPw}
-                    onChange={(e) => setCurrentPw(e.target.value)}
-                    placeholder="현재 비밀번호를 입력해주세요."
-                  />
+                  <input type="password" className="fcst-form-input" value={currentPw} onChange={(e) => setCurrentPw(e.target.value)} placeholder="현재 비밀번호를 입력해주세요." />
                 </div>
-                <div className="fcst-form-row">
+                <div className="fcst-form-field">
                   <label className="fcst-form-label">새로운 비밀번호</label>
-                  <input
-                    type="password"
-                    className="fcst-form-input"
-                    value={newPw}
-                    onChange={(e) => setNewPw(e.target.value)}
-                    placeholder="새로운 비밀번호를 입력해주세요."
-                  />
+                  <input type="password" className="fcst-form-input" value={newPw} onChange={(e) => setNewPw(e.target.value)} placeholder="새로운 비밀번호를 입력해주세요." />
                 </div>
               </div>
 
-              <div className="fcst-form-actions">
-                <button className="fcst-btn-save" type="button">비밀번호 변경</button>
+              <div className="fcst-form-actions fcst-form-actions--end">
+                <button className="fcst-btn-save" type="button" style={{ width: 160, flex: 'none' }}>비밀번호 변경</button>
               </div>
             </div>
           </div>
@@ -340,7 +331,7 @@ export default function PlannerSettings() {
             </div>
 
             {/* Right column — 결제 내역 */}
-            <div className="fcst-card">
+            <div className="fcst-card fcst-card--payhistory">
               <div className="fcst-card-header-row">
                 <h2 className="fcst-card-title">결제 내역</h2>
                 <button className="fcst-icon-btn-sm" type="button" aria-label="전체보기">
@@ -480,9 +471,9 @@ export default function PlannerSettings() {
                     <span className="fcst-fontsize-icon fcst-fontsize-icon--lg">가</span>
                   </div>
                   <div className="fcst-fontsize-labels">
-                    <span>작게</span>
-                    <span>보통(기본)</span>
-                    <span>크게</span>
+                    <span className="fcst-fontsize-label--sm">작게</span>
+                    <span className="fcst-fontsize-label--md">보통(기본)</span>
+                    <span className="fcst-fontsize-label--lg">크게</span>
                   </div>
                 </div>
               </div>

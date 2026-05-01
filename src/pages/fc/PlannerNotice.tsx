@@ -235,7 +235,7 @@ export default function PlannerNotice() {
               </thead>
               <tbody>
                 {filteredRows.map((row) => (
-                  <tr key={row.id} className="fcn-tr" onClick={() => navigate(`/planner/notice/${row.id}`)}>
+                  <tr key={row.id} className={`fcn-tr${row.badge ? ' fcn-tr--pinned' : ''}`} onClick={() => navigate(`/planner/notice/${row.id}`)}>
                     <td className="fcn-td fcn-td--no">
                       {row.badge === 'urgent' ? (
                         <span className="fcn-row-badge fcn-row-badge--urgent">중요</span>
