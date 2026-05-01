@@ -284,6 +284,31 @@ export function ChevronRightIcon({ size = 16 }: IconProps) {
   );
 }
 
+// Planner Dashboard – DB Store item icons (Fluent UI System Icons derived)
+export function ShieldCrossIcon({ size = 20 }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+      <path fillRule="evenodd" clipRule="evenodd" d="M10.277 2.084a.5.5 0 0 0-.554 0a15.05 15.05 0 0 1-6.294 2.421A.5.5 0 0 0 3 5v4.5c0 3.891 2.307 6.73 6.82 8.467a.5.5 0 0 0 .36 0C14.693 16.23 17 13.39 17 9.5V5a.5.5 0 0 0-.43-.495a15.05 15.05 0 0 1-6.293-2.421M8.75 5.5h2.5v2.25H13.5v2.5h-2.25V12.5h-2.5v-2.25H6.5v-2.5h2.25z" />
+    </svg>
+  );
+}
+
+export function VehicleCarIcon({ size = 20 }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+      <path d="M6 16v1a1 1 0 1 1-2 0v-1zm10 0v1a1 1 0 1 1-2 0v-1zM13.86 3a2.5 2.5 0 0 1 2.452 2.01l.197.99h.741a.75.75 0 0 1 .743.648L18 6.75a.75.75 0 0 1-.648.743l-.102.007h-.441l.112.56A1.5 1.5 0 0 1 18 9.5v4a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 2 13.5v-4a1.5 1.5 0 0 1 1.079-1.44l.111-.56h-.44a.75.75 0 0 1 0-1.5h.74l.198-.99A2.5 2.5 0 0 1 6.14 3zM6 10.5a1 1 0 1 0 0 2a1 1 0 0 0 0-2m8 0a1 1 0 1 0 0 2a1 1 0 0 0 0-2M13.86 4H6.14a1.5 1.5 0 0 0-1.471 1.206L4.109 8H15.89l-.559-2.794A1.5 1.5 0 0 0 13.861 4" />
+    </svg>
+  );
+}
+
+export function PiggyBankIcon({ size = 20 }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+      <path d="m9.645 4.057l.184.02a4.5 4.5 0 0 0-.702 3.196c.156.989.915 1.6 1.595 1.88l3.043 1.26c.68.282 1.648.387 2.457-.201a4.5 4.5 0 0 0 1.485-1.86c.192.58.293 1.23.293 1.956c0 1.753-.535 2.982-1.09 3.779a5 5 0 0 1-.91.994v1.42a1.5 1.5 0 0 1-1.5 1.5h-1.384A1.12 1.12 0 0 1 12 16.883a.116.116 0 0 0-.116-.117h-1.768a.116.116 0 0 0-.116.117C10 17.5 9.5 18 8.884 18H7.5A1.5 1.5 0 0 1 6 16.5v-.538q-.072-.042-.157-.097c-.288-.187-.69-.498-1.199-1.014a6 6 0 0 1-1.202-1.79a.48.48 0 0 0-.334-.293A1.33 1.33 0 0 1 2 11.456V9.95c0-.63.455-1.168 1.076-1.272c.118-.02.249-.125.307-.303c.153-.466.448-1.155.99-1.705A6.6 6.6 0 0 1 6 5.476V3.162c0-.353.23-.603.48-.704s.581-.082.827.155c.288.278.685.627 1.115.916c.441.295.868.492 1.223.528M6.75 9.5a.75.75 0 1 0 0-1.5a.75.75 0 0 0 0 1.5m10.288-2.465l.004.006a3.5 3.5 0 0 1-1.408 2.362c-.429.312-.997.29-1.487.087l-3.042-1.26c-.47-.195-.874-.558-.979-1.05l-.012-.066a3.5 3.5 0 1 1 6.924-.079" />
+    </svg>
+  );
+}
+
 export function CalendarPlusIcon({ size = 18 }: IconProps) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

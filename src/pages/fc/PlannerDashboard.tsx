@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
+import { ShieldCrossIcon, VehicleCarIcon, PiggyBankIcon } from '../../components/shared/icons';
 
 export default function PlannerDashboard() {
   const navigate = useNavigate();
@@ -292,7 +293,7 @@ export default function PlannerDashboard() {
             </div>
             <div className="pd-st-list">
               <div className="pd-st-item">
-                <div className="pd-st-item-ic orange"><span className="material-symbols-rounded">my_location</span></div>
+                <div className="pd-st-item-ic orange"><ShieldCrossIcon size={20} /></div>
                 <div className="pd-st-item-info">
                   <div className="pd-st-item-name">3040 암보험 타겟 DB</div>
                   <div className="pd-st-item-desc">최근 3일 이내 상담 희망</div>
@@ -303,7 +304,7 @@ export default function PlannerDashboard() {
                 </div>
               </div>
               <div className="pd-st-item">
-                <div className="pd-st-item-ic blue"><span className="material-symbols-rounded">directions_car</span></div>
+                <div className="pd-st-item-ic blue"><VehicleCarIcon size={20} /></div>
                 <div className="pd-st-item-info">
                   <div className="pd-st-item-name">운전자보험 만기 임박</div>
                   <div className="pd-st-item-desc">지역: 서울/경기권</div>
@@ -314,7 +315,7 @@ export default function PlannerDashboard() {
                 </div>
               </div>
               <div className="pd-st-item">
-                <div className="pd-st-item-ic purple"><span className="material-symbols-rounded">savings</span></div>
+                <div className="pd-st-item-ic purple"><PiggyBankIcon size={20} /></div>
                 <div className="pd-st-item-info">
                   <div className="pd-st-item-name">연금저축 관심 고객</div>
                   <div className="pd-st-item-desc">소득 수준 상위 20%</div>
