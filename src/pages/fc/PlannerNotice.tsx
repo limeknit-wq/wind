@@ -61,7 +61,6 @@ function CartIcon() {
 function PenIcon() {
   return (
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M12 20h9" />
       <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
     </svg>
   );
@@ -69,9 +68,9 @@ function PenIcon() {
 
 function FileDocIcon() {
   return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ color: '#b2b5bd' }}>
-      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-      <polyline points="14 2 14 8 20 8" />
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="#b2b5bd">
+      <path fillRule="evenodd" clipRule="evenodd" d="M14 2H6C4.9 2 4 2.9 4 4V20C4 21.1 4.9 22 6 22H18C19.1 22 20 21.1 20 20V8L14 2ZM12 17L8 13H10.5V10H13.5V13H16L12 17Z" />
+      <path d="M14 2V7C14 7.55 14.45 8 15 8H20L14 2Z" fillOpacity="0.6" />
     </svg>
   );
 }
