@@ -546,11 +546,11 @@ export default function PlannerDbStore() {
             <input type="text" placeholder="통합 검색 (공지, 상품, 고객)..." />
             <IcoSearch />
           </div>
-          <button className="fcd-icon-btn fcd-icon-btn--badge" title="장바구니">
+          <button className="fcd-icon-btn fcd-icon-btn--badge" title="장바구니" onClick={() => navigate('/planner/cart')}>
             <IcoCart />
             <span className="fcd-badge">2</span>
           </button>
-          <button className="fcd-icon-btn" title="알림">
+          <button className="fcd-icon-btn" title="알림" onClick={() => navigate('/planner/notice')}>
             <IcoBell />
           </button>
         </div>

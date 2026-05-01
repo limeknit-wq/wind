@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   SearchIcon,
   CartIcon,
@@ -168,6 +169,7 @@ function buildGrid(year: number, month: number): GridCell[] {
 
 /* ─── Page component ─── */
 export default function PlannerSchedule() {
+  const navigate = useNavigate();
   const now = new Date();
   const [viewMode, setViewMode] = useState<ViewMode>('monthly');
   const [currentMonth, setCurrentMonth] = useState({ year: 2026, month: 4 });
@@ -285,11 +287,11 @@ export default function PlannerSchedule() {
             <span className="fcs-search-icon"><SearchIcon size={16} /></span>
             <input type="text" className="fcs-search-input" placeholder="통합 검색 (공지, 상품, 고객)..." />
           </div>
-          <button className="fcs-icon-btn fcs-icon-btn--cart" aria-label="장바구니">
+          <button className="fcs-icon-btn fcs-icon-btn--cart" aria-label="장바구니" onClick={() => navigate('/planner/cart')}>
             <CartIcon size={18} />
             <span className="fcs-badge">2</span>
           </button>
-          <button className="fcs-icon-btn" aria-label="알림">
+          <button className="fcs-icon-btn" aria-label="알림" onClick={() => navigate('/planner/notice')}>
             <BellIcon size={18} />
           </button>
         </div>

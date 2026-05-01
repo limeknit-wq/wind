@@ -101,6 +101,16 @@ function CloseIcon() {
   );
 }
 
+function ImageIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+      <circle cx="8.5" cy="8.5" r="1.5" />
+      <polyline points="21 15 16 10 5 21" />
+    </svg>
+  );
+}
+
 /* ── Pagination Helper ── */
 function getPaginationPages(current: number, total: number): (number | '...')[] {
   if (total <= 5) return Array.from({ length: total }, (_, i) => i + 1);
@@ -252,11 +262,11 @@ export default function PlannerInquiry() {
             <input type="text" className="fcn-search-input" placeholder="통합 검색 (공지, 상품, 고객)..." />
             <span className="fcn-search-icon"><SearchIcon /></span>
           </div>
-          <button className="fcn-icon-btn fcn-icon-btn--badge" aria-label="장바구니">
+          <button className="fcn-icon-btn fcn-icon-btn--badge" aria-label="장바구니" onClick={() => navigate('/planner/cart')}>
             <CartIcon />
             <span className="fcn-header-badge">2</span>
           </button>
-          <button className="fcn-icon-btn" aria-label="알림">
+          <button className="fcn-icon-btn" aria-label="알림" onClick={() => navigate('/planner/notice')}>
             <BellIcon />
           </button>
         </div>
@@ -348,7 +358,7 @@ export default function PlannerInquiry() {
                     <td className="fcn-td" style={{ textAlign: 'center' }}>
                       {row.thumbnail && (
                         <div className="fci-thumb">
-                          <img src={row.thumbnail} alt="첨부" />
+                          <ImageIcon />
                         </div>
                       )}
                     </td>

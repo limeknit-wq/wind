@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 /* ── Types ── */
 type FilterTab = '전체' | '포인트 사용' | 'DB 스토어' | '교육/특강';
@@ -64,30 +65,31 @@ function SearchIcon() {
   );
 }
 
-function statusActions(status: OrderStatus): { label: string; variant: 'primary' | 'ghost' | 'outline' }[] {
+function statusActions(status: OrderStatus, navigate: (path: string) => void): { label: string; variant: 'primary' | 'ghost' | 'outline'; onClick: () => void }[] {
   switch (status) {
     case '입금대기':
       return [
-        { label: '입금하기', variant: 'primary' },
-        { label: '취소 요청', variant: 'outline' },
-        { label: '문의하기', variant: 'outline' },
+        { label: '입금하기', variant: 'primary', onClick: () => navigate('/planner/point-charge') },
+        { label: '취소 요청', variant: 'outline', onClick: () => alert('취소 요청이 접수되었습니다.') },
+        { label: '문의하기', variant: 'outline', onClick: () => navigate('/planner/inquiry') },
       ];
     case '결제완료':
       return [
-        { label: 'DB 다운로드', variant: 'primary' },
-        { label: '다시 구매하기', variant: 'outline' },
-        { label: '문의하기', variant: 'outline' },
+        { label: 'DB 다운로드', variant: 'primary', onClick: () => alert('DB 다운로드가 시작됩니다.') },
+        { label: '다시 구매하기', variant: 'outline', onClick: () => navigate('/planner/db-store') },
+        { label: '문의하기', variant: 'outline', onClick: () => navigate('/planner/inquiry') },
       ];
     case '다운로드 완료':
       return [
-        { label: 'DB 다운로드', variant: 'primary' },
-        { label: '다시 구매하기', variant: 'outline' },
-        { label: '문의하기', variant: 'outline' },
+        { label: 'DB 다운로드', variant: 'primary', onClick: () => alert('DB 다운로드가 시작됩니다.') },
+        { label: '다시 구매하기', variant: 'outline', onClick: () => navigate('/planner/db-store') },
+        { label: '문의하기', variant: 'outline', onClick: () => navigate('/planner/inquiry') },
       ];
   }
 }
 
 export default function PlannerPaymentHistory() {
+  const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<FilterTab>('전체');
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -165,10 +167,11 @@ export default function PlannerPaymentHistory() {
                 <div className="fcph-order-card-right">
                   <span className="fcph-order-price">{item.totalPrice.toLocaleString()} 원</span>
                   <div className="fcph-order-actions">
-                    {statusActions(group.status).map((action) => (
+                    {statusActions(group.status, navigate).map((action) => (
                       <button
                         key={action.label}
                         className={`fcph-action-btn fcph-action-btn--${action.variant}`}
+                        onClick={action.onClick}
                       >
                         {action.label}
                       </button>

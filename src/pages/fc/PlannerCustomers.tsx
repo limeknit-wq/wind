@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   BrainIcon,
   CalendarIcon,
@@ -627,6 +628,7 @@ function CustomerDetailModal({
 
 /* ── Main Component ── */
 export default function PlannerCustomers() {
+  const navigate = useNavigate();
   const [activeChip, setActiveChip] = useState<FilterChip>('전체 고객');
   const [searchValue, setSearchValue] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
@@ -682,11 +684,11 @@ export default function PlannerCustomers() {
               placeholder="통합 검색 (공지, 상품, 고객)..."
             />
           </div>
-          <button className="fcc-icon-btn fcc-icon-btn--cart" aria-label="장바구니">
+          <button className="fcc-icon-btn fcc-icon-btn--cart" aria-label="장바구니" onClick={() => navigate('/planner/cart')}>
             <CartIcon />
             <span className="fcc-icon-badge">2</span>
           </button>
-          <button className="fcc-icon-btn" aria-label="알림">
+          <button className="fcc-icon-btn" aria-label="알림" onClick={() => navigate('/planner/notice')}>
             <BellIcon />
           </button>
         </div>

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 interface Feature {
   icon: string;
@@ -255,6 +256,7 @@ function formatPrice(n: number): string {
 }
 
 export default function PlannerDbProductDetail({ data }: { data: ProductDetailData }) {
+  const navigate = useNavigate();
   const [quantity, setQuantity] = useState(10);
   const [region, setRegion] = useState(REGION_OPTIONS[0]);
   const [activeTab, setActiveTab] = useState<TabName>('상품 상세');
@@ -281,11 +283,11 @@ export default function PlannerDbProductDetail({ data }: { data: ProductDetailDa
             <input type="text" placeholder="통합 검색 (공지, 상품, 고객)..." />
             <span className="material-symbols-rounded">search</span>
           </div>
-          <button className="fcd-icon-btn fcd-icon-btn--badge" title="장바구니">
+          <button className="fcd-icon-btn fcd-icon-btn--badge" title="장바구니" onClick={() => navigate('/planner/cart')}>
             <span className="material-symbols-rounded">shopping_cart</span>
             <span className="fcd-badge">2</span>
           </button>
-          <button className="fcd-icon-btn" title="알림">
+          <button className="fcd-icon-btn" title="알림" onClick={() => navigate('/planner/notice')}>
             <span className="material-symbols-rounded">notifications_none</span>
           </button>
         </div>
@@ -497,11 +499,11 @@ export default function PlannerDbProductDetail({ data }: { data: ProductDetailDa
             </div>
             <div className="fcdd-member-note">멤버십 5% 추가 적립 예정</div>
 
-            <button className="fcdd-buy-btn">
+            <button className="fcdd-buy-btn" onClick={() => navigate('/planner/point-charge')}>
               바로 결제하기
               <span className="material-symbols-rounded">arrow_forward</span>
             </button>
-            <button className="fcdd-cart-btn">
+            <button className="fcdd-cart-btn" onClick={() => { alert('장바구니에 담았습니다.'); navigate('/planner/cart'); }}>
               <span className="material-symbols-rounded">shopping_cart</span>
               장바구니 담기
             </button>
@@ -516,7 +518,7 @@ export default function PlannerDbProductDetail({ data }: { data: ProductDetailDa
               <div className="fcdd-bulk-desc">
                 500건 이상 구매 시 기업 할인율이 적용됩니다.
               </div>
-              <button className="fcdd-bulk-link">
+              <button className="fcdd-bulk-link" onClick={() => navigate('/planner/inquiry')}>
                 영업팀 상담하기
                 <span className="material-symbols-rounded">arrow_forward</span>
               </button>

@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 /* ── Types ── */
 interface Customer {
@@ -17,6 +18,7 @@ const MOCK_CUSTOMERS: Customer[] = [
 
 /* ── Main Component ── */
 export default function PlannerDesignRequest() {
+  const navigate = useNavigate();
   const [view, setView] = useState<PageView>('landing');
   const [searchText, setSearchText] = useState('');
   const [showDropdown, setShowDropdown] = useState(false);
@@ -82,11 +84,11 @@ export default function PlannerDesignRequest() {
               placeholder="통합 검색 (공지, 상품, 고객)..."
             />
           </div>
-          <button className="fcba-hdr-btn" aria-label="장바구니">
+          <button className="fcba-hdr-btn" aria-label="장바구니" onClick={() => navigate('/planner/cart')}>
             <span className="material-symbols-rounded">shopping_cart</span>
             <span className="fcba-hdr-badge">2</span>
           </button>
-          <button className="fcba-hdr-btn" aria-label="알림">
+          <button className="fcba-hdr-btn" aria-label="알림" onClick={() => navigate('/planner/notice')}>
             <span className="material-symbols-rounded">notifications</span>
           </button>
         </div>

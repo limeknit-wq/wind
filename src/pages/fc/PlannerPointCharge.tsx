@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 /* ── Types ── */
 type ChargeOption = 10000 | 30000 | 50000 | 100000 | 500000 | 'custom';
@@ -13,6 +14,7 @@ const CHARGE_OPTIONS: { key: ChargeOption; label: string; amount: number }[] = [
 ];
 
 export default function PlannerPointCharge() {
+  const navigate = useNavigate();
   const [selected, setSelected] = useState<ChargeOption>(100000);
   const [customAmount, setCustomAmount] = useState('');
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('kakao');
@@ -114,7 +116,7 @@ export default function PlannerPointCharge() {
             </div>
           </div>
 
-          <button className="fccart-pay-btn" onClick={() => alert(`${chargeAmount.toLocaleString()}P 충전이 완료되었습니다.`)}>
+          <button className="fccart-pay-btn" onClick={() => navigate('/planner/payment-complete')}>
             결제하기
           </button>
           <p className="fccart-agree-text">

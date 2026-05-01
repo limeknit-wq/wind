@@ -98,11 +98,11 @@ export default function PlannerClaim() {
               placeholder="통합 검색 (공지, 상품, 고객)..."
             />
           </div>
-          <button className="fcclm-icon-btn fcclm-cart-btn" aria-label="장바구니">
+          <button className="fcclm-icon-btn fcclm-cart-btn" aria-label="장바구니" onClick={() => navigate('/planner/cart')}>
             <span className="material-symbols-rounded">shopping_cart</span>
             <span className="fcclm-cart-badge">2</span>
           </button>
-          <button className="fcclm-icon-btn" aria-label="알림">
+          <button className="fcclm-icon-btn" aria-label="알림" onClick={() => navigate('/planner/notice')}>
             <span className="material-symbols-rounded">notifications_none</span>
           </button>
         </div>

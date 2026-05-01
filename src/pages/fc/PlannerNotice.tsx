@@ -149,11 +149,11 @@ export default function PlannerNotice() {
             />
             <span className="fcn-search-icon"><SearchIcon /></span>
           </div>
-          <button className="fcn-icon-btn fcn-icon-btn--badge" aria-label="장바구니">
+          <button className="fcn-icon-btn fcn-icon-btn--badge" aria-label="장바구니" onClick={() => navigate('/planner/cart')}>
             <CartIcon />
             <span className="fcn-header-badge">2</span>
           </button>
-          <button className="fcn-icon-btn" aria-label="알림">
+          <button className="fcn-icon-btn" aria-label="알림" onClick={() => navigate('/planner/notice')}>
             <BellIcon />
           </button>
         </div>

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 /* ── Types ── */
 type Step = 1 | 2 | 3;
@@ -381,6 +382,7 @@ function Step3Complete({ onHome }: { onHome: () => void }) {
 
 /* ── Main Component ── */
 export default function PlannerClaimRequest() {
+  const navigate = useNavigate();
   const [step, setStep] = useState<Step>(1);
   const [form, setForm] = useState<ClaimForm>({
     customerName: '',
@@ -416,11 +418,11 @@ export default function PlannerClaimRequest() {
               placeholder="통합 검색 (공지, 상품, 고객)..."
             />
           </div>
-          <button className="fccl-icon-btn fccl-cart-btn" aria-label="장바구니">
+          <button className="fccl-icon-btn fccl-cart-btn" aria-label="장바구니" onClick={() => navigate('/planner/cart')}>
             <span className="material-symbols-rounded">shopping_cart</span>
             <span className="fccl-cart-badge">2</span>
           </button>
-          <button className="fccl-icon-btn" aria-label="알림">
+          <button className="fccl-icon-btn" aria-label="알림" onClick={() => navigate('/planner/notice')}>
             <span className="material-symbols-rounded">notifications_none</span>
           </button>
         </div>
