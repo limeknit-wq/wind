@@ -131,13 +131,10 @@ export default function PlannerClaim() {
               <div className="fcclm-stat-row">
                 <span className="fcclm-stat-value">{s.value}</span>
                 <span className={`fcclm-stat-delta fcclm-stat-delta--${s.tone}`}>
-                  <svg className="fcclm-trend-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                    {s.deltaDir === 'up' ? (
-                      <path d="M2 12L6 7L9 10L14 4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-                    ) : (
-                      <path d="M2 4L6 9L9 6L14 12" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-                    )}
-                  </svg>
+                  <span
+                    className={`fcclm-trend-icon fcclm-trend-icon--${s.deltaDir}`}
+                    aria-hidden="true"
+                  />
                   {s.delta}
                 </span>
               </div>

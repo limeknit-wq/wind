@@ -71,10 +71,12 @@ function BellIcon() {
   );
 }
 
-function MoonIcon() {
+function CartIcon() {
   return (
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+      <circle cx="9" cy="21" r="1" />
+      <circle cx="20" cy="21" r="1" />
+      <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
     </svg>
   );
 }
@@ -680,11 +682,12 @@ export default function PlannerCustomers() {
               placeholder="통합 검색 (공지, 상품, 고객)..."
             />
           </div>
+          <button className="fcc-icon-btn fcc-icon-btn--cart" aria-label="장바구니">
+            <CartIcon />
+            <span className="fcc-icon-badge">2</span>
+          </button>
           <button className="fcc-icon-btn" aria-label="알림">
             <BellIcon />
-          </button>
-          <button className="fcc-icon-btn" aria-label="다크모드">
-            <MoonIcon />
           </button>
         </div>
       </div>

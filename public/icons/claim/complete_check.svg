@@ -1,0 +1,11 @@
+<svg width="71" height="71" viewBox="0 0 71 71" fill="none" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="complete-grad" x1="0" y1="1" x2="1" y2="0">
+<stop offset="0%" stop-color="#00b4ff"/>
+<stop offset="100%" stop-color="#8b5cf6"/>
+</linearGradient>
+</defs>
+<circle cx="35.5" cy="35.5" r="35.5" fill="#ffffff"/>
+<circle cx="35.5" cy="35.5" r="29" fill="url(#complete-grad)"/>
+<path d="M24 36L32 44L48 27" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

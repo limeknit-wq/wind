@@ -180,46 +180,6 @@ function Step1Form({
   );
 }
 
-/* ── Guide icons (피그마 Fluent UI Regular 모양) ── */
-function InfoIcon() {
-  return (
-    <svg className="fccl-guide-ico" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-      <circle cx="10" cy="10" r="8.25" stroke="currentColor" strokeWidth="1.5" />
-      <circle cx="10" cy="6.25" r="0.95" fill="currentColor" />
-      <path d="M10 8.75V14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-    </svg>
-  );
-}
-function CheckCircleIcon() {
-  return (
-    <svg className="fccl-guide-check" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-      <circle cx="8" cy="8" r="8" fill="#6260f6" />
-      <path d="M4.75 8.25l2.2 2.2 4.3-4.3" stroke="#ffffff" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-function HelpCircleIcon() {
-  return (
-    <svg className="fccl-guide-help" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-      <circle cx="8" cy="8" r="7.25" stroke="currentColor" strokeWidth="1.4" />
-      <path
-        d="M6.2 6.2c0-1 .85-1.75 1.85-1.75s1.85.75 1.85 1.7c0 .85-.55 1.3-1.1 1.65-.5.3-.85.55-.85 1.15"
-        stroke="currentColor"
-        strokeWidth="1.4"
-        strokeLinecap="round"
-        fill="none"
-      />
-      <circle cx="8" cy="11.25" r="0.85" fill="currentColor" />
-    </svg>
-  );
-}
-function ChevronRightIcon() {
-  return (
-    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-      <path d="M5 3.5l3.5 3.5L5 10.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
 
 /* ── Step 2: 서류 제출 ── */
 interface UploadedFile { name: string; size: string; kind: 'pdf' | 'image'; }
@@ -314,7 +274,7 @@ function Step2Form({ onNext, onBack }: { onNext: () => void; onBack: () => void 
         {/* Right: guide panel */}
         <div className="fccl-upload-guide">
           <div className="fccl-guide-header">
-            <InfoIcon />
+            <img src="/icons/claim/info_circle.svg" alt="" className="fccl-guide-ico" width="20" height="20" aria-hidden="true" />
             <h3 className="fccl-guide-title">필수 제출 서류 안내</h3>
           </div>
 
@@ -324,7 +284,14 @@ function Step2Form({ onNext, onBack }: { onNext: () => void; onBack: () => void 
               <ul className="fccl-guide-list">
                 {section.items.map((it) => (
                   <li key={it.label} className={`fccl-guide-item fccl-guide-item--${it.kind}`}>
-                    {it.kind === 'check' ? <CheckCircleIcon /> : <HelpCircleIcon />}
+                    <img
+                      src={it.kind === 'check' ? '/icons/claim/check_circle.svg' : '/icons/claim/help_circle.svg'}
+                      alt=""
+                      className={it.kind === 'check' ? 'fccl-guide-check' : 'fccl-guide-help'}
+                      width="16"
+                      height="16"
+                      aria-hidden="true"
+                    />
                     <span>{it.label}</span>
                   </li>
                 ))}
@@ -334,7 +301,7 @@ function Step2Form({ onNext, onBack }: { onNext: () => void; onBack: () => void 
 
           <a className="fccl-guide-link" href="#">
             <span>상세 서류 가이드 보기</span>
-            <ChevronRightIcon />
+            <img src="/icons/claim/chevron_right.svg" alt="" width="14" height="14" aria-hidden="true" />
           </a>
         </div>
       </div>
@@ -360,36 +327,6 @@ function Step2Form({ onNext, onBack }: { onNext: () => void; onBack: () => void 
   );
 }
 
-/* 완료 아이콘 (피그마 142:5382 · 흰 원 배경 + 그라데이션 원 + 흰 체크) */
-function CompleteCheckIcon() {
-  return (
-    <svg
-      className="fccl-complete-check"
-      width="71"
-      height="71"
-      viewBox="0 0 71 71"
-      fill="none"
-      aria-hidden="true"
-    >
-      <defs>
-        <linearGradient id="fccl-complete-grad" x1="0" y1="1" x2="1" y2="0">
-          <stop offset="0%" stopColor="#00b4ff" />
-          <stop offset="100%" stopColor="#8b5cf6" />
-        </linearGradient>
-      </defs>
-      <circle cx="35.5" cy="35.5" r="35.5" fill="#ffffff" />
-      <circle cx="35.5" cy="35.5" r="29" fill="url(#fccl-complete-grad)" />
-      <path
-        d="M24 36l8 8 16-17"
-        stroke="#ffffff"
-        strokeWidth="4.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        fill="none"
-      />
-    </svg>
-  );
-}
 
 /* ── Step 3: 완료 (피그마 142:5381 ─ 1080x713 센터 카드) ── */
 interface SummaryItem { key: string; val: string; }
@@ -405,7 +342,7 @@ function Step3Complete({ onHome }: { onHome: () => void }) {
     <div className="fccl-complete-card">
       <div className="fccl-complete-inner">
         <div className="fccl-complete-icon">
-          <CompleteCheckIcon />
+          <img src="/icons/claim/complete_check.svg" alt="" className="fccl-complete-check" width="71" height="71" aria-hidden="true" />
         </div>
 
         <div className="fccl-complete-text">

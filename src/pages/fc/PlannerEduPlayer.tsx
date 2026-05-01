@@ -49,8 +49,8 @@ export default function PlannerEduPlayer() {
         <div className="fcep-info">
           <div className="fcep-info-top">
             <button className="fcnd-back-btn" onClick={() => navigate(`/planner/education/${id}`)}>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <polyline points="15 18 9 12 15 6" />
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6 1.41-1.41z" />
               </svg>
               강의 상세로
             </button>

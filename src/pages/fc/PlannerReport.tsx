@@ -75,40 +75,54 @@ function getDbTagStyle(dbType: string): DbTagStyle {
   return { bg: 'rgba(255, 255, 255, 0.08)', fg: '#b2b5bd' };
 }
 
-/* ── SVG Icons ───────────────────────────────────────────── */
+/* ── SVG Icons (Figma 기준) ───────────────────────────────── */
+/** 검색 아이콘 — Figma SearchBar 내 Vector (18×18) */
 function SearchIcon() {
   return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="11" cy="11" r="8" />
-      <line x1="21" y1="21" x2="16.65" y2="16.65" />
+    <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M12.5 12.5L16 16" stroke="#b2b5bd" strokeWidth="1.5" strokeLinecap="round" />
+      <circle cx="7.5" cy="7.5" r="6" stroke="#b2b5bd" strokeWidth="1.5" />
     </svg>
   );
 }
 
-function ArrowUpIcon() {
+/** 트렌드 상승 화살표 — Figma 371:12500 (초록 우상향) */
+function TrendUpIcon() {
   return (
-    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M12 19V5" />
-      <path d="m5 12 7-7 7 7" />
+    <svg width="12" height="7" viewBox="0 0 12 7" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M1 6L4.5 2.5L7 4.5L11 1" stroke="#22c55e" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M8 1H11V4" stroke="#22c55e" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
 
-function PencilIcon() {
+/** 목표 설정 아이콘 — Figma Write (24×24) */
+function WriteIcon() {
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
-      <path d="m15 5 4 4" />
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M16.474 5.408l2.118 2.117m-.756-3.982L12.109 9.27a2.118 2.118 0 00-.58 1.082L11 13l2.648-.53c.41-.082.786-.283 1.082-.579l5.727-5.727a1.853 1.853 0 10-2.621-2.621z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M19 15v3a2 2 0 01-2 2H6a2 2 0 01-2-2V7a2 2 0 012-2h3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
 
+/** 엑셀 다운로드 아이콘 — Figma 371:12522 Container (12×12) */
 function DownloadIcon() {
   return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-      <polyline points="7 10 12 15 17 10" />
-      <line x1="12" y1="15" x2="12" y2="3" />
+    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M6 1.5v6m0 0L3.5 5M6 7.5L8.5 5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M2 9v1.5h8V9" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+/** 파일체크 아이콘 — Figma 371:12506 file_check_regular (18×18) */
+function FileCheckIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M10.5 2.25H5.25a1.5 1.5 0 00-1.5 1.5v10.5a1.5 1.5 0 001.5 1.5h7.5a1.5 1.5 0 001.5-1.5V6L10.5 2.25z" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M10.5 2.25V6h3.75" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M7.5 10.5l1.5 1.5 3-3" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -202,7 +216,7 @@ export default function PlannerReport() {
         </div>
         <div className="fc-page-header__right">
           <button className="fcr-goal-setting-btn" onClick={() => setShowGoalModal(true)}>
-            <PencilIcon />
+            <WriteIcon />
             목표 설정하기
           </button>
         </div>
@@ -213,16 +227,22 @@ export default function PlannerReport() {
 
         {/* Card 1 — 이번 달 예상 수수료 */}
         <div className="fcr-metric-card">
-          <img className="fcr-metric-icon fcr-metric-icon--72" src="/report/cash_regular.svg" alt="" aria-hidden="true" />
-          <div className="fcr-metric-card__label">이번 달 예상 수수료</div>
-          <div className="fcr-metric-card__value">
-            <span className="fcr-metric-card__amount">6,500,000</span>
-            <span className="fcr-metric-card__unit">원</span>
+          <div className="fcr-metric-card__top">
+            <div className="fcr-metric-card__text">
+              <div className="fcr-metric-card__label">이번 달 예상 수수료</div>
+              <div className="fcr-metric-card__value">
+                <span className="fcr-metric-card__amount">6,500,000</span>
+                <span className="fcr-metric-card__unit">원</span>
+              </div>
+            </div>
+            <div className="fcr-metric-card__icon-wrap">
+              <img src="/report/cash_regular.svg" alt="" aria-hidden="true" />
+            </div>
           </div>
           <div className="fcr-metric-card__trend-row">
             <span className="fcr-trend-label">전월 대비</span>
             <span className="fcr-trend-pill">
-              <ArrowUpIcon />
+              <TrendUpIcon />
               12.5%
             </span>
           </div>
@@ -230,33 +250,48 @@ export default function PlannerReport() {
 
         {/* Card 2 — 지난달 지급 수수료 */}
         <div className="fcr-metric-card">
-          <img className="fcr-metric-icon fcr-metric-icon--72" src="/report/refund_dollar_regular.svg" alt="" aria-hidden="true" />
-          <div className="fcr-metric-card__label">지난달 지급 수수료</div>
-          <div className="fcr-metric-card__value">
-            <span className="fcr-metric-card__amount">5,500,000</span>
-            <span className="fcr-metric-card__unit">원</span>
+          <div className="fcr-metric-card__top">
+            <div className="fcr-metric-card__text">
+              <div className="fcr-metric-card__label">지난달 지급 수수료</div>
+              <div className="fcr-metric-card__value">
+                <span className="fcr-metric-card__amount">5,500,000</span>
+                <span className="fcr-metric-card__unit">원</span>
+              </div>
+            </div>
+            <div className="fcr-metric-card__icon-wrap">
+              <img src="/report/refund_dollar_regular.svg" alt="" aria-hidden="true" />
+            </div>
           </div>
           <div className="fcr-progress-wrap">
-            <div className="fcr-progress-track">
-              <div className="fcr-progress-fill" style={{ width: '68%' }} />
-            </div>
             <div className="fcr-progress-label">
               <span>달성률</span>
               <span className="fcr-progress-value">68%</span>
+            </div>
+            <div className="fcr-progress-track">
+              <div className="fcr-progress-fill" style={{ width: '68%' }} />
             </div>
           </div>
         </div>
 
         {/* Card 3 — 이번 달 목표 수수료 */}
         <div className="fcr-metric-card">
-          <img className="fcr-metric-icon fcr-metric-icon--60" src="/report/flag_4_regular.svg" alt="" aria-hidden="true" />
-          <div className="fcr-metric-card__label">이번 달 목표 수수료</div>
-          <div className="fcr-metric-card__value">
-            <span className="fcr-metric-card__amount">10,000,000</span>
-            <span className="fcr-metric-card__unit">원</span>
+          <div className="fcr-metric-card__top">
+            <div className="fcr-metric-card__text">
+              <div className="fcr-metric-card__label">이번 달 목표 수수료</div>
+              <div className="fcr-metric-card__value">
+                <span className="fcr-metric-card__amount">10,000,000</span>
+                <span className="fcr-metric-card__unit">원</span>
+              </div>
+            </div>
+            <div className="fcr-metric-card__icon-wrap">
+              <img src="/report/flag_4_regular.svg" alt="" aria-hidden="true" />
+            </div>
           </div>
           <div className="fcr-goal-row">
-            <div className="fcr-goal-badge">총 12건 진행 중</div>
+            <div className="fcr-goal-badge">
+              <FileCheckIcon />
+              총 12건 진행 중
+            </div>
           </div>
         </div>
       </div>
@@ -392,9 +427,9 @@ export default function PlannerReport() {
       {showGoalModal && <GoalModal onClose={() => setShowGoalModal(false)} />}
 
       {/* ── Chatbot widget ── */}
-      <div className="fcr-chatbot">
-        <img src="/dbstore/robot_1_96_1733.png" alt="chatbot" className="fcr-chatbot-img" />
-      </div>
+      <button className="fcr-chatbot-fab" aria-label="챗봇 열기">
+        <img src="/images/robot.png" alt="chatbot" />
+      </button>
     </div>
   );
 }

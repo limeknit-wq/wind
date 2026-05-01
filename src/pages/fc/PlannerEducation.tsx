@@ -150,71 +150,67 @@ const POPULAR_COURSES: PopularCourse[] = [
   },
 ];
 
-/* ── Inline SVG Icons ── */
+/* ── Inline SVG Icons (Figma filled style) ── */
 function SearchIcon() {
   return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="11" cy="11" r="8" />
-      <line x1="21" y1="21" x2="16.65" y2="16.65" />
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" />
     </svg>
   );
 }
 
 function PlayIcon() {
   return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="12" cy="12" r="10" />
-      <polygon points="10 8 16 12 10 16 10 8" fill="currentColor" stroke="none" />
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z" />
     </svg>
   );
 }
 
 function ShieldCheckIcon() {
   return (
-    <svg width="12" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+    <svg width="12" height="15" viewBox="0 0 24 30" fill="currentColor">
+      <path d="M12 1L2 5.5v6.5c0 7.1 4.27 13.74 10 15 5.73-1.26 10-7.9 10-15V5.5L12 1zm-2 20l-5-5 1.41-1.41L10 18.17l7.59-7.58L19 12l-9 9z" />
     </svg>
   );
 }
 
 function ClockIcon() {
   return (
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="12" cy="12" r="10" />
-      <polyline points="12 6 12 12 16 14" />
+    <svg width="15" height="15" viewBox="0 0 20 20" fill="currentColor">
+      <path d="M9.99 0C4.47 0 0 4.48 0 10s4.47 10 9.99 10C15.52 20 20 15.52 20 10S15.52 0 9.99 0zM10 18c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H9v6l5.25 3.15.75-1.23-4.5-2.67V5z" />
     </svg>
   );
 }
 
 function ChevronIcon() {
   return (
-    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <polyline points="6 9 12 15 18 9" />
+    <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z" />
     </svg>
   );
 }
 
 function ArrowRightIcon() {
   return (
-    <svg width="10.67" height="10.67" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <line x1="1" y1="6" x2="11" y2="6" />
-      <polyline points="7 2 11 6 7 10" />
+    <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8-8-8z" />
     </svg>
   );
 }
 
 function ChevronLeftIcon() {
   return (
-    <svg width="6.17" height="10" viewBox="0 0 7 11" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-      <polyline points="6 1 1 5.5 6 10" />
+    <svg width="6" height="10" viewBox="0 0 8 13" fill="currentColor">
+      <path d="M7.41 1.41L6 0 0 6.5 6 13l1.41-1.41L2.83 6.5l4.58-5.09z" />
     </svg>
   );
 }
 
 function ChevronRightIcon() {
   return (
-    <svg width="6.17" height="10" viewBox="0 0 7 11" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-      <polyline points="1 1 6 5.5 1 10" />
+    <svg width="6" height="10" viewBox="0 0 8 13" fill="currentColor">
+      <path d="M.59 11.59L2 13l6-6.5L2 0 .59 1.41 5.17 6.5.59 11.59z" />
     </svg>
   );
 }

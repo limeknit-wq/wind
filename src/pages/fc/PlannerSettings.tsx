@@ -34,79 +34,6 @@ const PAYMENT_ITEMS: PaymentItem[] = [
   { iconSrc: '/settings/icon-chageum.png', name: '차금차금 DB', date: '2025.12.01', status: '결제완료', statusType: 'completed', amount: '6,300,000 원' },
 ];
 
-/* ── Inline SVG Icons ── */
-function SearchIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="11" cy="11" r="8" />
-      <line x1="21" y1="21" x2="16.65" y2="16.65" />
-    </svg>
-  );
-}
-
-function BellIcon() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
-      <path d="M13.73 21a2 2 0 0 1-3.46 0" />
-    </svg>
-  );
-}
-
-function WalletIcon() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <rect x="1" y="4" width="22" height="16" rx="2" ry="2" />
-      <line x1="1" y1="10" x2="23" y2="10" />
-    </svg>
-  );
-}
-
-function ChargeIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <line x1="12" y1="1" x2="12" y2="23" />
-      <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
-    </svg>
-  );
-}
-
-function PlusIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <line x1="12" y1="5" x2="12" y2="19" />
-      <line x1="5" y1="12" x2="19" y2="12" />
-    </svg>
-  );
-}
-
-function ArrowRightIcon({ size = 18 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <line x1="5" y1="12" x2="19" y2="12" />
-      <polyline points="12 5 19 12 12 19" />
-    </svg>
-  );
-}
-
-function ChevronRightIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <polyline points="9 18 15 12 9 6" />
-    </svg>
-  );
-}
-
-function MoreVertIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-      <circle cx="12" cy="5" r="1.5" />
-      <circle cx="12" cy="12" r="1.5" />
-      <circle cx="12" cy="19" r="1.5" />
-    </svg>
-  );
-}
-
 /* ── Component ── */
 export default function PlannerSettings() {
   const [activeTab, setActiveTab] = useState<SettingsTab>('프로필 관리');
@@ -149,18 +76,15 @@ export default function PlannerSettings() {
         </div>
         <div className="fcst-topheader-right">
           <div className="fcst-search-wrap">
-            <span className="fcst-search-icon"><SearchIcon /></span>
+            <span className="fcst-search-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg></span>
             <input type="text" className="fcst-search-input" placeholder="통합 검색 (공지, 상품, 고객)..." />
           </div>
           <button className="fcst-icon-btn" aria-label="장바구니" style={{ position: 'relative' }}>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="9" cy="21" r="1" /><circle cx="20" cy="21" r="1" />
-              <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
-            </svg>
+            <img src="/settings/icon-cart.png" alt="장바구니" width={18} height={18} />
             <span style={{ position: 'absolute', top: 6, right: 6, width: 12, height: 12, borderRadius: 9999, background: '#e40000', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 9, fontWeight: 700, color: '#ffffff', fontFamily: "'Pretendard', sans-serif", lineHeight: 1 }}>2</span>
           </button>
           <button className="fcst-icon-btn" aria-label="알림">
-            <BellIcon />
+            <img src="/settings/icon-notification.png" alt="알림" width={18} height={18} />
           </button>
         </div>
       </div>
@@ -200,7 +124,7 @@ export default function PlannerSettings() {
                     <img src="/claim/fccl-user-avatar.png" alt="프로필 사진" />
                   </div>
                   <button className="fcst-avatar-edit" type="button" aria-label="프로필 사진 변경">
-                    <span className="material-symbols-rounded">photo_camera</span>
+                    <img src="/settings/icon-camera.png" alt="편집" width={24} height={24} />
                   </button>
                 </div>
                 <div className="fcst-profile-info">
@@ -277,13 +201,13 @@ export default function PlannerSettings() {
                 <div className="fcst-card-header-row">
                   <h2 className="fcst-card-title">현재 충전 금액</h2>
                   <button className="fcst-icon-btn-sm" type="button" aria-label="지갑">
-                    <WalletIcon />
+                    <img src="/settings/icon-wallet-btn.png" alt="지갑" width={36} height={36} />
                   </button>
                 </div>
                 <div className="fcst-balance-amount">250,000 원</div>
                 <div className="fcst-balance-actions">
                   <button className="fcst-btn-charge" type="button">
-                    <ChargeIcon /> 충전하기
+                    <img src="/settings/icon-credit.png" alt="" width={16} height={16} /> 충전하기
                   </button>
                   <button className="fcst-btn-history" type="button">충전 이력 확인하기</button>
                 </div>
@@ -294,7 +218,7 @@ export default function PlannerSettings() {
                 <div className="fcst-card-header-row">
                   <h2 className="fcst-card-title">결제수단 관리</h2>
                   <button className="fcst-btn-outline-sm" type="button">
-                    <PlusIcon /> 카드 등록 / 변경
+                    <img src="/settings/icon-credit.png" alt="" width={16} height={16} /> 카드 등록 / 변경
                   </button>
                 </div>
                 <div className="fcst-creditcard-row">
@@ -302,11 +226,7 @@ export default function PlannerSettings() {
                     <div className="fcst-creditcard-top">
                       <span className="fcst-creditcard-badge">기본 결제수단</span>
                       <div className="fcst-creditcard-logo">
-                        <svg width="32" height="20" viewBox="0 0 32 20">
-                          <circle cx="11" cy="10" r="9" fill="#EB001B" opacity="0.9" />
-                          <circle cx="21" cy="10" r="9" fill="#F79E1B" opacity="0.9" />
-                          <path d="M16 3.2a9 9 0 0 1 0 13.6 9 9 0 0 1 0-13.6z" fill="#FF5F00" opacity="0.9" />
-                        </svg>
+                        <img src="/settings/icon-wallet.png" alt="카드" width={32} height={20} />
                       </div>
                     </div>
                     <div className="fcst-creditcard-bottom">
@@ -314,16 +234,13 @@ export default function PlannerSettings() {
                       <div className="fcst-creditcard-number-row">
                         <span className="fcst-creditcard-number">**** **** **** 0886</span>
                         <button className="fcst-creditcard-menu" type="button" aria-label="더보기">
-                          <MoreVertIcon />
+                          <img src="/settings/icon-edit.png" alt="더보기" width={25} height={25} />
                         </button>
                       </div>
                     </div>
                   </div>
                   <button className="fcst-creditcard-add" type="button" aria-label="카드 추가">
-                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                      <line x1="12" y1="5" x2="12" y2="19" />
-                      <line x1="5" y1="12" x2="19" y2="12" />
-                    </svg>
+                    <img src="/settings/icon-add-large.png" alt="카드 추가" width={48} height={48} />
                   </button>
                 </div>
               </div>
@@ -334,7 +251,7 @@ export default function PlannerSettings() {
               <div className="fcst-card-header-row">
                 <h2 className="fcst-card-title">결제 내역</h2>
                 <button className="fcst-icon-btn-sm" type="button" aria-label="전체보기">
-                  <ArrowRightIcon />
+                  <img src="/settings/icon-right-arrow-btn.png" alt="전체보기" width={36} height={36} />
                 </button>
               </div>
 
@@ -359,13 +276,13 @@ export default function PlannerSettings() {
                     <span className="fcst-pay-date">{item.date}</span>
                     <span className={`fcst-pay-status fcst-pay-status--${item.statusType}`}>{item.status}</span>
                     <span className="fcst-pay-amount">{item.amount}</span>
-                    <span className="fcst-pay-arrow"><ChevronRightIcon /></span>
+                    <span className="fcst-pay-arrow"><img src="/settings/icon-chevron-right.png" alt="" width={16} height={16} /></span>
                   </button>
                 ))}
               </div>
 
               <div className="fcst-pay-more">
-                <button type="button">내역 전체 보기 <ArrowRightIcon size={14} /></button>
+                <button type="button">내역 전체 보기 <img src="/settings/icon-right-arrow.png" alt="" width={14} height={14} /></button>
               </div>
             </div>
           </div>
@@ -438,7 +355,7 @@ export default function PlannerSettings() {
                       <span className={`fcst-theme-radio${themeMode === 'dark' ? ' fcst-theme-radio--checked' : ''}`} />
                     </div>
                     <span className="fcst-theme-opt-desc">야간 환경에 최적화된 테마 사용</span>
-                    <div className="fcst-theme-preview fcst-theme-preview--dark" />
+                    <img className="fcst-theme-preview" src="/settings/preview-dark.png" alt="다크 모드 미리보기" />
                   </button>
                   <button
                     className={`fcst-theme-opt${themeMode === 'light' ? ' fcst-theme-opt--active' : ''}`}
@@ -450,7 +367,7 @@ export default function PlannerSettings() {
                       <span className={`fcst-theme-radio${themeMode === 'light' ? ' fcst-theme-radio--checked' : ''}`} />
                     </div>
                     <span className="fcst-theme-opt-desc">밝은 화면의 테마 사용</span>
-                    <div className="fcst-theme-preview fcst-theme-preview--light" />
+                    <img className="fcst-theme-preview" src="/settings/preview-light.png" alt="라이트 모드 미리보기" />
                   </button>
                 </div>
               </div>

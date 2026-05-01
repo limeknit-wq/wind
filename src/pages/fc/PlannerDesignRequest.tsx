@@ -120,9 +120,7 @@ export default function PlannerDesignRequest() {
                 보유 고객 데이터를 정밀 분석하여 연령, 직업, 소득에 최적화된 상품을 추출합니다.
               </p>
               <div className="fcba-card-img-wrap fcba-card-img-wrap--grow">
-                <div className="fcba-card-placeholder fcba-card-placeholder--ai">
-                  <span className="material-symbols-rounded" style={{ fontSize: 48, opacity: 0.5 }}>analytics</span>
-                </div>
+                <img src="/design-request/img_ai.png" alt="" className="fcba-card-img fcba-card-img--ai" />
               </div>
               <button className="fcba-cta-btn" onClick={goToDesign}>분석하기 →</button>
             </div>
@@ -132,14 +130,13 @@ export default function PlannerDesignRequest() {
               <div className="fcba-card-title">ISSUE</div>
               <p className="fcba-card-desc">보험사 시책 이슈를 정리했습니다.</p>
               <div className="fcba-card-img-wrap fcba-card-img-wrap--grow">
-                <div className="fcba-card-placeholder fcba-card-placeholder--issue">
-                  <span className="material-symbols-rounded" style={{ fontSize: 48, opacity: 0.5 }}>campaign</span>
-                </div>
+                <img src="/design-request/img_issue.png" alt="" className="fcba-card-img fcba-card-img--issue" />
               </div>
             </div>
 
             {/* 설계 전략 제안 */}
             <div className="fcba-card fcba-card--strategy">
+              <img src="/design-request/img_glitter.png" alt="" className="fcba-glitter" />
               <div className="fcba-card-title">설계 전략 제안</div>
               <p className="fcba-card-desc">
                 보유 고객 데이터를 정밀 분석하여 연령, 직업, 소득에 최적화된 상품을 추출합니다.<br />
@@ -147,8 +144,8 @@ export default function PlannerDesignRequest() {
               </p>
               <div className="fcba-strategy-options">
                 <button className="fcba-strategy-card" onClick={goToDesign}>
-                  <div className="fcba-strategy-ico fcba-strategy-ico--green">
-                    <span className="material-symbols-rounded" style={{ fontSize: 32 }}>verified_user</span>
+                  <div className="fcba-strategy-ico">
+                    <img src="/design-request/img_shield.png" alt="" className="fcba-strategy-img" />
                   </div>
                   <div className="fcba-strategy-info">
                     <span className="fcba-strategy-name">고객 중심 설계</span>
@@ -161,8 +158,8 @@ export default function PlannerDesignRequest() {
                   </div>
                 </button>
                 <button className="fcba-strategy-card" onClick={goToDesign}>
-                  <div className="fcba-strategy-ico fcba-strategy-ico--amber">
-                    <span className="material-symbols-rounded" style={{ fontSize: 32 }}>hub</span>
+                  <div className="fcba-strategy-ico">
+                    <img src="/design-request/img_calculator.png" alt="" className="fcba-strategy-img" />
                   </div>
                   <div className="fcba-strategy-info">
                     <span className="fcba-strategy-name">설계사 중심 설계</span>

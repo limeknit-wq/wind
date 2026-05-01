@@ -1,4 +1,15 @@
 import { useState } from 'react';
+import {
+  SearchIcon,
+  CartIcon,
+  BellIcon,
+  CalendarPlusIcon,
+  CalendarIcon,
+  ChevronDownIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  XIcon,
+} from '../../components/shared/icons';
 
 /* ─── Types ─── */
 type EventColor = 'blue' | 'green' | 'purple' | 'orange' | 'gray';
@@ -271,21 +282,15 @@ export default function PlannerSchedule() {
         </div>
         <div className="fcs-topheader-right">
           <div className="fcs-search-wrap">
-            <svg className="fcs-search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
-            </svg>
+            <span className="fcs-search-icon"><SearchIcon size={16} /></span>
             <input type="text" className="fcs-search-input" placeholder="통합 검색 (공지, 상품, 고객)..." />
           </div>
           <button className="fcs-icon-btn fcs-icon-btn--cart" aria-label="장바구니">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
-            </svg>
+            <CartIcon size={18} />
             <span className="fcs-badge">2</span>
           </button>
           <button className="fcs-icon-btn" aria-label="알림">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M13.73 21a2 2 0 0 1-3.46 0" />
-            </svg>
+            <BellIcon size={18} />
           </button>
         </div>
       </div>
@@ -294,9 +299,7 @@ export default function PlannerSchedule() {
       <div className="fcs-page-header">
         <h1 className="fcs-page-title">일정 관리</h1>
         <button className="fcs-add-btn" onClick={() => setShowModal(true)}>
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
-          </svg>
+          <CalendarPlusIcon size={20} />
           일정 추가
         </button>
       </div>
@@ -309,9 +312,9 @@ export default function PlannerSchedule() {
           {/* Toolbar */}
           <div className="fcs-cal-toolbar">
             <div className="fcs-month-nav">
-              <button className="fcs-month-nav-btn" onClick={handlePrev} aria-label="이전">&lt;</button>
+              <button className="fcs-month-nav-btn" onClick={handlePrev} aria-label="이전"><ChevronLeftIcon size={18} /></button>
               <span className="fcs-month-label">{navLabel}</span>
-              <button className="fcs-month-nav-btn" onClick={handleNext} aria-label="다음">&gt;</button>
+              <button className="fcs-month-nav-btn" onClick={handleNext} aria-label="다음"><ChevronRightIcon size={18} /></button>
             </div>
             <button className="fcs-today-btn" onClick={goToday}>오늘</button>
 
@@ -455,7 +458,7 @@ export default function PlannerSchedule() {
           onClick={() => setSidebarOpen(!sidebarOpen)}
           aria-label={sidebarOpen ? '사이드바 접기' : '사이드바 펼치기'}
         >
-          {sidebarOpen ? '›' : '‹'}
+          {sidebarOpen ? <ChevronRightIcon size={16} /> : <ChevronLeftIcon size={16} />}
         </button>
 
         {/* ── Right Sidebar ── */}
@@ -464,9 +467,9 @@ export default function PlannerSchedule() {
             {/* Mini Calendar */}
             <div className="fcs-sidebar-section">
               <div className="fcs-mini-cal-header">
-                <button className="fcs-mini-cal-nav" onClick={handlePrev}>&lt;</button>
+                <button className="fcs-mini-cal-nav" onClick={handlePrev}><ChevronLeftIcon size={14} /></button>
                 <span className="fcs-mini-cal-label">{currentMonth.year}년 {currentMonth.month}월</span>
-                <button className="fcs-mini-cal-nav" onClick={handleNext}>&gt;</button>
+                <button className="fcs-mini-cal-nav" onClick={handleNext}><ChevronRightIcon size={14} /></button>
               </div>
               <div className="fcs-mini-cal-grid">
                 {DOW_LABELS.map((d) => (
@@ -491,9 +494,7 @@ export default function PlannerSchedule() {
               <div className="fcs-sidebar-section-header" onClick={() => setCalendarFilterOpen(!calendarFilterOpen)}>
                 <h3 className="fcs-sidebar-title">캘린더 표시 내용</h3>
                 <span className={`fcs-sidebar-arrow${calendarFilterOpen ? ' open' : ''}`}>
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                    <polyline points="6 9 12 15 18 9"/>
-                  </svg>
+                  <ChevronDownIcon size={12} />
                 </span>
               </div>
               {calendarFilterOpen && (
@@ -527,9 +528,7 @@ export default function PlannerSchedule() {
               <div className="fcs-sidebar-section-header" onClick={() => setTodayScheduleOpen(!todayScheduleOpen)}>
                 <h3 className="fcs-sidebar-title">오늘의 일정</h3>
                 <span className={`fcs-sidebar-arrow${todayScheduleOpen ? ' open' : ''}`}>
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                    <polyline points="6 9 12 15 18 9"/>
-                  </svg>
+                  <ChevronDownIcon size={12} />
                 </span>
               </div>
               {todayScheduleOpen && (
@@ -567,9 +566,7 @@ export default function PlannerSchedule() {
             <div className="fcs-modal-header">
               <h2 className="fcs-modal-title">일정 추가</h2>
               <button className="fcs-modal-close" onClick={() => setShowModal(false)}>
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-                </svg>
+                <XIcon size={20} />
               </button>
             </div>
 
@@ -619,9 +616,7 @@ export default function PlannerSchedule() {
                 <div className="fcs-modal-time-row">
                   <div className="fcs-modal-date-input">
                     <input type="text" className="fcs-modal-input fcs-modal-input--date" defaultValue="2026-04-29" readOnly />
-                    <svg className="fcs-modal-cal-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
-                    </svg>
+                    <span className="fcs-modal-cal-icon"><CalendarIcon size={18} /></span>
                   </div>
                   <div className="fcs-modal-time-range">
                     <input type="text" className="fcs-modal-input fcs-modal-input--time" defaultValue="09 : 00" readOnly />
