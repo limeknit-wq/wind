@@ -323,17 +323,13 @@ export default function PlannerDbStore() {
               <span className="material-symbols-rounded">confirmation_number</span>
             </div>
           </div>
-          <div className="fcd-infocard fcd-infocard--recent">
+          <div className="fcd-infocard">
             <div className="fcd-infocard-text">
               <span className="fcd-infocard-label">최근 구매한 상품</span>
+              <span className="fcd-infocard-val">{RECENT_PURCHASES[0].name}</span>
             </div>
-            <div className="fcd-recent-list">
-              {RECENT_PURCHASES.map((rp, idx) => (
-                <div key={idx} className="fcd-recent-item">
-                  <span className="fcd-recent-name">{rp.name}</span>
-                  <span className="fcd-recent-tag">{rp.category}</span>
-                </div>
-              ))}
+            <div className="fcd-infocard-icon fcd-infocard-icon--purple">
+              <span className="material-symbols-rounded">phone_in_talk</span>
             </div>
           </div>
         </div>
@@ -452,13 +448,9 @@ export default function PlannerDbStore() {
         </div>
       </div>
 
-      <div className="fcd-chatbot">
-        <img
-          src="/dbstore/robot_1_96_1733.png"
-          alt="chatbot robot"
-          className="fcd-chatbot-img"
-        />
-      </div>
+      <button className="fcd-chatbot-fab" aria-label="챗봇 열기">
+        <img src="/images/robot.png" alt="chatbot" />
+      </button>
     </div>
   );
 }

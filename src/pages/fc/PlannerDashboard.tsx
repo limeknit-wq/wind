@@ -58,7 +58,7 @@ export default function PlannerDashboard() {
                   <span className="pd-recent-name">박지영</span>
                   <span className="pd-recent-desc">자동차 보험 · 월 85,000원</span>
                 </div>
-                <span className="pd-tag purple">심사 중</span>
+                <span className="pd-tag blue">심사 중</span>
               </div>
             </div>
           </div>

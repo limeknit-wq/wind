@@ -15,8 +15,7 @@ interface ProfileForm {
 }
 
 interface PaymentItem {
-  icon: string;
-  iconColor: string;
+  iconSrc: string;
   name: string;
   date: string;
   status: string;
@@ -28,11 +27,11 @@ const SETTINGS_TABS: SettingsTab[] = ['프로필 관리', '결제 및 자산 관
 const PAYMENT_FILTERS: PaymentFilter[] = ['전체', '포인트 사용', 'DB 스토어', '교육/특강'];
 
 const PAYMENT_ITEMS: PaymentItem[] = [
-  { icon: '메', iconColor: 'var(--accent)', name: '메가케어 DB', date: '2025.12.06', status: '입금대기', statusType: 'pending', amount: '120,000 원' },
-  { icon: '차', iconColor: 'var(--color-success)', name: '차금차금 DB', date: '2025.12.01', status: '결제완료', statusType: 'completed', amount: '6,300,000 원' },
-  { icon: '다', iconColor: 'var(--color-danger)', name: '다큐상조 DB', date: '2025.11.14', status: '결제완료', statusType: 'completed', amount: '350,000 원' },
-  { icon: '메', iconColor: 'var(--accent)', name: '메가케어 DB', date: '2025.12.06', status: '입금대기', statusType: 'pending', amount: '120,000 원' },
-  { icon: '차', iconColor: 'var(--color-success)', name: '차금차금 DB', date: '2025.12.01', status: '결제완료', statusType: 'completed', amount: '6,300,000 원' },
+  { iconSrc: '/settings/icon-megacare.png', name: '메가케어 DB', date: '2025.12.06', status: '입금대기', statusType: 'pending', amount: '120,000 원' },
+  { iconSrc: '/settings/icon-chageum.png', name: '차금차금 DB', date: '2025.12.01', status: '결제완료', statusType: 'completed', amount: '6,300,000 원' },
+  { iconSrc: '/settings/icon-dacu.png', name: '다큐상조 DB', date: '2025.11.14', status: '결제완료', statusType: 'completed', amount: '350,000 원' },
+  { iconSrc: '/settings/icon-megacare.png', name: '메가케어 DB', date: '2025.12.06', status: '입금대기', statusType: 'pending', amount: '120,000 원' },
+  { iconSrc: '/settings/icon-chageum.png', name: '차금차금 DB', date: '2025.12.01', status: '결제완료', statusType: 'completed', amount: '6,300,000 원' },
 ];
 
 /* ── Inline SVG Icons ── */
@@ -158,7 +157,7 @@ export default function PlannerSettings() {
               <circle cx="9" cy="21" r="1" /><circle cx="20" cy="21" r="1" />
               <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
             </svg>
-            <span style={{ position: 'absolute', top: 2, right: 2, width: 8, height: 8, borderRadius: '50%', background: '#ff4d4f' }} />
+            <span style={{ position: 'absolute', top: 6, right: 6, width: 12, height: 12, borderRadius: 9999, background: '#e40000', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 9, fontWeight: 700, color: '#ffffff', fontFamily: "'Pretendard', sans-serif", lineHeight: 1 }}>2</span>
           </button>
           <button className="fcst-icon-btn" aria-label="알림">
             <BellIcon />
@@ -355,7 +354,7 @@ export default function PlannerSettings() {
               <div className="fcst-pay-list">
                 {PAYMENT_ITEMS.map((item, i) => (
                   <button key={i} className="fcst-pay-item" type="button">
-                    <span className="fcst-pay-icon" style={{ background: item.iconColor }}>{item.icon}</span>
+                    <span className="fcst-pay-icon"><img src={item.iconSrc} alt={item.name} width={40} height={40} /></span>
                     <span className="fcst-pay-name">{item.name}</span>
                     <span className="fcst-pay-date">{item.date}</span>
                     <span className={`fcst-pay-status fcst-pay-status--${item.statusType}`}>{item.status}</span>
@@ -421,7 +420,13 @@ export default function PlannerSettings() {
 
               {/* 화면 표시 모드 */}
               <div className="fcst-display-section">
-                <h3 className="fcst-display-label">화면 표시 모드</h3>
+                <div className="fcst-display-header">
+                  <h3 className="fcst-display-label">화면 표시 모드</h3>
+                  <label className="fcst-toggle">
+                    <input type="checkbox" checked={themeMode === 'dark'} onChange={(e) => setThemeMode(e.target.checked ? 'dark' : 'light')} />
+                    <span className="fcst-toggle-track" />
+                  </label>
+                </div>
                 <div className="fcst-theme-options">
                   <button
                     className={`fcst-theme-opt${themeMode === 'dark' ? ' fcst-theme-opt--active' : ''}`}

@@ -756,6 +756,7 @@ export default function PlannerCustomers() {
 
         {/* ── Table ── */}
         <div className="fcc-table-wrap">
+          <div className="fcc-table-scroll">
           <table className="fcc-table">
             <colgroup>
               <col style={{ width: '7%' }} />
@@ -824,6 +825,7 @@ export default function PlannerCustomers() {
               ))}
             </tbody>
           </table>
+          </div>
 
           {/* Table footer */}
           <div className="fcc-table-footer">

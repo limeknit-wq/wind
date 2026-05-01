@@ -525,13 +525,9 @@ export default function PlannerDbProductDetail({ data }: { data: ProductDetailDa
         </aside>
       </div>
 
-      <div className="fcd-chatbot">
-        <img
-          src="/dbstore/robot_1_96_1733.png"
-          alt="chatbot robot"
-          className="fcd-chatbot-img"
-        />
-      </div>
+      <button className="fcd-chatbot-fab" aria-label="챗봇 열기">
+        <img src="/images/robot.png" alt="chatbot" />
+      </button>
     </div>
   );
 }

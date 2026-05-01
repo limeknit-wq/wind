@@ -68,10 +68,10 @@ const FILTER_TABS: FilterTab[] = ['전체', '지급 대기', '정산 완료'];
 
 type DbTagStyle = { bg: string; fg: string };
 function getDbTagStyle(dbType: string): DbTagStyle {
-  if (dbType.includes('지문적성')) return { bg: 'rgba(151, 255, 173, 0.2)', fg: '#35bf73' };
-  if (dbType.includes('차금차금')) return { bg: 'rgba(105, 148, 255, 0.2)', fg: '#2f71ff' };
-  if (dbType.includes('다큐상조')) return { bg: 'rgba(255, 159, 151, 0.2)', fg: '#fb5151' };
-  if (dbType.includes('메가케어')) return { bg: 'rgba(255, 183, 77, 0.2)', fg: '#e8910c' };
+  if (dbType.includes('지문적성')) return { bg: 'rgba(75, 185, 130, 0.10)', fg: '#22c584' };
+  if (dbType.includes('차금차금')) return { bg: 'rgba(166, 191, 255, 0.15)', fg: '#538aff' };
+  if (dbType.includes('다큐상조')) return { bg: 'rgba(181, 129, 255, 0.08)', fg: '#bc8cff' };
+  if (dbType.includes('메가케어')) return { bg: 'rgba(255, 234, 177, 0.15)', fg: '#ffcd45' };
   return { bg: 'rgba(255, 255, 255, 0.08)', fg: '#b2b5bd' };
 }
 
@@ -313,14 +313,14 @@ export default function PlannerReport() {
           <table className="fc-table fcr-table">
             <thead>
               <tr>
-                <th style={{ width: 80 }}>NO.</th>
-                <th style={{ width: 150 }}>계약 정보</th>
-                <th style={{ width: 150 }}>연락처</th>
-                <th style={{ width: 150 }}>상품명</th>
-                <th style={{ width: 120 }}>DB 종류</th>
-                <th style={{ width: 150 }}>정산 금액 (원)</th>
-                <th style={{ width: 150 }}>등록일</th>
-                <th style={{ width: 80 }}>관리</th>
+                <th style={{ width: '6%' }}>NO.</th>
+                <th style={{ width: '16%' }}>계약 정보</th>
+                <th style={{ width: '14%' }}>연락처</th>
+                <th style={{ width: '18%' }}>상품명</th>
+                <th style={{ width: '12%' }}>DB 종류</th>
+                <th style={{ width: '14%' }}>정산 금액 (원)</th>
+                <th style={{ width: '14%' }}>등록일</th>
+                <th style={{ width: '6%' }}>관리</th>
               </tr>
             </thead>
             <tbody>

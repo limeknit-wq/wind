@@ -165,7 +165,7 @@ export default function PlannerDesignRequest() {
                     <span className="material-symbols-rounded" style={{ fontSize: 32 }}>hub</span>
                   </div>
                   <div className="fcba-strategy-info">
-                    <span className="fcba-strategy-name" style={{ fontSize: 22, lineHeight: '30.8px' }}>설계사 중심 설계</span>
+                    <span className="fcba-strategy-name">설계사 중심 설계</span>
                     <span className="fcba-strategy-subdesc">
                       수수료 효율 및 전략 상품 추천 중심<br />(최대 시책, 성과 지표 최적화)
                     </span>
