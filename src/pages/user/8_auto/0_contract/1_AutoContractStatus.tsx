@@ -115,7 +115,7 @@ export default function AutoContractStatus() {
   const [contractDateFrom, setContractDateFrom] = useState('');
   const [contractDateTo, setContractDateTo] = useState('');
   const [contractNumberFilter, setContractNumberFilter] = useState('');
-  const [insuranceCompanyCode, setInsuranceCompanyCode] = useState('');
+  const [insuranceCompanyCode, setInsuranceCompanyCode] = useState('ISR101');
   const [status, setStatus] = useState('');
   const [vehicleNumber, setVehicleNumber] = useState('');
   const [contractor, setContractor] = useState('');

@@ -42,8 +42,8 @@ export default function HoldPerson() {
   const [seizureStatus, setSeizureStatus] = useState('');
   const [seizureType, setSeizureType] = useState('');
   const [employeeSearch, setEmployeeSearch] = useState('');
-  const [startDate, setStartDate] = useState('');
-  const [endDate, setEndDate] = useState('');
+  const [startDate, setStartDate] = useState('2022-01-01');
+  const [endDate, setEndDate] = useState('2022-01-31');
   const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
   const yearMonthOptions = generateYearMonthOptions();
 

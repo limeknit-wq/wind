@@ -36,8 +36,8 @@ export default function AppointmentBranch() {
   const [currentPage, setCurrentPage] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
   const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['0000000010', '', '', '']);
-  const [startDate, setStartDate] = useState('');
-  const [endDate, setEndDate] = useState('');
+  const [startDate, setStartDate] = useState('2022-01-01');
+  const [endDate, setEndDate] = useState('2022-01-31');
   const [statusFilter, setStatusFilter] = useState('전체');
   const [onlyPending, setOnlyPending] = useState(false);
   const [selectedOrg, setSelectedOrg] = useState<OrgTreeNode | null>(null);

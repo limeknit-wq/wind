@@ -5,7 +5,7 @@ import { OrgFilter, MonthFilter } from '../../../../components/shared/FilterFiel
 
 export default function Attendance() {
   const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
-  const [attendMonth, setAttendMonth] = useState('2026-03');
+  const [attendMonth, setAttendMonth] = useState('2022-01');
 
   const today = new Date();
   const year = today.getFullYear();

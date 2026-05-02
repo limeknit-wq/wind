@@ -34,10 +34,10 @@ export default function AppointmentMgmt() {
   const [totalPages, setTotalPages] = useState(0);
   const [activeSubTab, setActiveSubTab] = useState<string>(SUB_TABS[0]);
   const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['0000000010', '', '', '']);
-  const [startDate, setStartDate] = useState('');
-  const [endDate, setEndDate] = useState('');
+  const [startDate, setStartDate] = useState('2022-01-01');
+  const [endDate, setEndDate] = useState('2022-01-31');
   const [statusFilter, setStatusFilter] = useState('전체');
-  const [insuranceCompany, setInsuranceCompany] = useState('');
+  const [insuranceCompany, setInsuranceCompany] = useState('ISR101');
   const [onlyPending, setOnlyPending] = useState(false);
 
   const fetchData = (page = 0) => {

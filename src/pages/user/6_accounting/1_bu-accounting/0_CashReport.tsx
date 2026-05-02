@@ -42,11 +42,11 @@ const dgsooColumns = [
 export default function CashReport() {
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
-  const [baseMonth, setBaseMonth] = useState('');
+  const [baseMonth, setBaseMonth] = useState('2022-01');
   const [transactionType, setTransactionType] = useState('전체');
   const [activeTab, setActiveTab] = useState<'bank' | 'dgsoo'>('bank');
-  const [startDate, setStartDate] = useState('');
-  const [endDate, setEndDate] = useState('');
+  const [startDate, setStartDate] = useState('2022-01-01');
+  const [endDate, setEndDate] = useState('2022-01-31');
   const yearMonthOptions = generateYearMonthOptions();
 
   const fetchData = () => {

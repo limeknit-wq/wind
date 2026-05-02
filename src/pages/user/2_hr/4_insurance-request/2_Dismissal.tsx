@@ -28,9 +28,9 @@ export default function Dismissal() {
   const [totalCount, setTotalCount] = useState(0);
   const [currentPage, setCurrentPage] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
-  const [startDate, setStartDate] = useState('');
-  const [endDate, setEndDate] = useState('');
-  const [insuranceCompany, setInsuranceCompany] = useState('');
+  const [startDate, setStartDate] = useState('2022-01-01');
+  const [endDate, setEndDate] = useState('2022-01-31');
+  const [insuranceCompany, setInsuranceCompany] = useState('ISR101');
   const [statusFilter, setStatusFilter] = useState('전체');
 
   const fetchData = (page = 0) => {

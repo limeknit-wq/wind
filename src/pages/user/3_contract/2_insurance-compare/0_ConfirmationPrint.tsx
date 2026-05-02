@@ -69,7 +69,7 @@ export default function ConfirmationPrint() {
   const [startDate, setStartDate] = useState('2022-01-01');
   const [endDate, setEndDate] = useState('2022-01-31');
   const [employee, setEmployee] = useState('');
-  const [insuranceCompany, setInsuranceCompany] = useState('');
+  const [insuranceCompany, setInsuranceCompany] = useState('ISR101');
   const [contractorName, setContractorName] = useState('');
   const [productName, setProductName] = useState('');
   const [data, setData] = useState<any[]>([]);

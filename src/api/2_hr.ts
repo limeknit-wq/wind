@@ -126,12 +126,26 @@ export const hrApi = {
   }) => apiClient.get('/v1/hr/generic/continuing-education', { params }),
 
   /** 재정보증(서울보증) 조회 */
-  getGuarantees: (params?: { storeCode?: string; page?: number; size?: number }) =>
-    apiClient.get('/v1/hr/generic/guarantees', { params }),
+  getGuarantees: (params?: {
+    storeCode?: string;
+    page?: number;
+    size?: number;
+    startDate?: string;
+    endDate?: string;
+    status?: string;
+    renewalTarget?: string;
+  }) => apiClient.get('/v1/hr/generic/guarantees', { params }),
 
   /** 증명서발급 조회 */
-  getCertificates: (params?: { storeCode?: string; page?: number; size?: number }) =>
-    apiClient.get('/v1/hr/generic/certificates', { params }),
+  getCertificates: (params?: {
+    storeCode?: string;
+    page?: number;
+    size?: number;
+    startDate?: string;
+    endDate?: string;
+    certificateType?: string;
+    status?: string;
+  }) => apiClient.get('/v1/hr/generic/certificates', { params }),
 
   /** 보험사지점코드관리(본사) 조회 */
   getInsuranceBranchCodeHq: (params?: {
@@ -254,12 +268,63 @@ export const hrApi = {
     apiClient.get('/v1/hr/generic/mandatory-education', { params }),
 
   /** 사용인감대장 조회 */
-  getSealLedger: (params?: { storeCode?: string; page?: number; size?: number }) =>
-    apiClient.get('/v1/hr/generic/seal-ledger', { params }),
+  getSealLedger: (params?: {
+    storeCode?: string;
+    page?: number;
+    size?: number;
+    startDate?: string;
+    endDate?: string;
+  }) => apiClient.get('/v1/hr/generic/seal-ledger', { params }),
 
   /** 법인서류신청 조회 */
-  getCorpDocs: (params?: { storeCode?: string; page?: number; size?: number }) =>
-    apiClient.get('/v1/hr/generic/corp-docs', { params }),
+  getCorpDocs: (params?: {
+    storeCode?: string;
+    page?: number;
+    size?: number;
+    startDate?: string;
+    endDate?: string;
+  }) => apiClient.get('/v1/hr/generic/corp-docs', { params }),
+
+  /** 본사(전산,비품)관리 조회 */
+  getHqEquipment: (params?: {
+    category?: string;
+    categoryDetail?: string;
+    startDate?: string;
+    endDate?: string;
+  }) => apiClient.get('/v1/hr/generic/hq-equipment', { params }),
+
+  /** FC소득신고리스트 조회 */
+  getFcIncomeReport: (params?: {
+    storeCode?: string;
+    page?: number;
+    size?: number;
+    startDate?: string;
+    endDate?: string;
+  }) => apiClient.get('/v1/hr/generic/fc-income-report', { params }),
+
+  /** 재정보증이력조회 */
+  getGuaranteeHistory: (params?: {
+    storeCode?: string;
+    page?: number;
+    size?: number;
+    renewalTarget?: string;
+  }) => apiClient.get('/v1/hr/generic/guarantee-history', { params }),
+
+  /** 법원서류관리 조회 */
+  getCourtDocs: (params?: {
+    storeCode?: string;
+    page?: number;
+    size?: number;
+    startDate?: string;
+    endDate?: string;
+  }) => apiClient.get('/v1/hr/generic/court-docs', { params }),
+
+  /** 사업단비번관리 조회 */
+  getBuPasswords: (params?: {
+    storeCode?: string;
+    page?: number;
+    size?: number;
+  }) => apiClient.get('/v1/hr/generic/bu-passwords', { params }),
 
   // ── Insurance Management endpoints (/api/v1/hr/insurance-management) ──
 

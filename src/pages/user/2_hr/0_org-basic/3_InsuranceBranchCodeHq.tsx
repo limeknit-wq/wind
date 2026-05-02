@@ -45,7 +45,7 @@ export default function InsuranceBranchCodeHq() {
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
   const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['0000000010', '', '', '']);
-  const [insuranceCompany, setInsuranceCompany] = useState('');
+  const [insuranceCompany, setInsuranceCompany] = useState('ISR101');
   const [branchSearchType, setBranchSearchType] = useState('branchName');
   const [branchSearchText, setBranchSearchText] = useState('');
   const [closedYn, setClosedYn] = useState('N');

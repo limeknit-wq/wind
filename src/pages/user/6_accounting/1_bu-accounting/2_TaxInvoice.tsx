@@ -44,10 +44,10 @@ const taxInvoiceColumns = [
 export default function TaxInvoice() {
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
-  const [baseMonth, setBaseMonth] = useState('');
+  const [baseMonth, setBaseMonth] = useState('2022-01');
   const [activeTab, setActiveTab] = useState<'invoice' | 'taxInvoice'>('invoice');
-  const [startDate, setStartDate] = useState('');
-  const [endDate, setEndDate] = useState('');
+  const [startDate, setStartDate] = useState('2022-01-01');
+  const [endDate, setEndDate] = useState('2022-01-31');
   const yearMonthOptions = generateYearMonthOptions();
 
   const fetchData = () => {

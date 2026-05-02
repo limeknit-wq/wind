@@ -135,8 +135,8 @@ export default function DailyReport() {
 
   // Filter states
   const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
-  const [startDate, setStartDate] = useState('');
-  const [endDate, setEndDate] = useState('');
+  const [startDate, setStartDate] = useState('2022-01-01');
+  const [endDate, setEndDate] = useState('2022-01-31');
   const [paymentMonthly, setPaymentMonthly] = useState(false);
   const [orgLevel, setOrgLevel] = useState('사업단');
   const [contractType, setContractType] = useState('');

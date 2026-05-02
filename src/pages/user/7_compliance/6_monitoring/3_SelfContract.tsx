@@ -24,7 +24,7 @@ export default function SelfContract() {
   const [totalCount, setTotalCount] = useState(0);
   const [page, setPage] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
-  const [insuranceCompany, setInsuranceCompany] = useState('');
+  const [insuranceCompany, setInsuranceCompany] = useState('ISR101');
 
   const fetchData = useCallback(async (fetchPage?: number) => {
     try {

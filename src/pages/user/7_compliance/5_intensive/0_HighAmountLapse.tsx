@@ -37,7 +37,7 @@ export default function HighAmountLapse() {
   const [progressStatus, setProgressStatus] = useState('');
   const [interestContractYn, setInterestContractYn] = useState('');
   const [hrCautionYn, setHrCautionYn] = useState('');
-  const [insuranceCompany, setInsuranceCompany] = useState('');
+  const [insuranceCompany, setInsuranceCompany] = useState('ISR101');
   const [reasonDocYn, setReasonDocYn] = useState('');
   const [selfContractYn, setSelfContractYn] = useState('');
   const [penalty, setPenalty] = useState('');

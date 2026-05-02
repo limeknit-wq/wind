@@ -47,8 +47,8 @@ const detailColumns = [
 export default function CourseCompletion() {
   /* ── 필터 상태 ── */
   const [educationType, setEducationType] = useState('');
-  const [startDate, setStartDate] = useState('');
-  const [endDate, setEndDate] = useState('');
+  const [startDate, setStartDate] = useState('2022-01-01');
+  const [endDate, setEndDate] = useState('2022-01-31');
   const [courseTitle, setCourseTitle] = useState('');
   const [completionMin, setCompletionMin] = useState('');
 

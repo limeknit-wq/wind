@@ -93,19 +93,54 @@ export interface DailyReportDetail {
   headquarters?: string;
 }
 
+export interface InsuranceMetrics {
+  count?: number;
+  monthlyPremium?: number;
+  firstPremium?: number;
+  converted?: number;
+}
+
 export interface InsuranceStatus {
-  insuranceCompanyCode?: string;
-  insuranceCompanyName?: string;
-  contractCount?: number;
-  totalPremium?: number;
+  businessUnit?: string;
+  headquarters?: string;
+  branch?: string;
+  center?: string;
+  team?: string;
+  employeeCode?: string;
+  employeeName?: string;
+  totalCount?: number;
+  totalMonthlyPremium?: number;
+  totalFirstPremium?: number;
+  totalConverted?: number;
+  insuranceData?: Record<string, InsuranceMetrics>;
 }
 
 export interface DeptRanking {
   rank?: number;
-  deptCode?: string;
-  deptName?: string;
-  contractCount?: number;
+  businessUnit?: string;
+  headquarters?: string;
+  branch?: string;
+  center?: string;
+  employeeCode?: string;
+  employeeName?: string;
   totalPremium?: number;
+  totalConverted?: number;
+  lifeCount?: number;
+  lifeMonthlyPremium?: number;
+  lifeFirstPremium?: number;
+  lifeMonthlyInsurance?: number;
+  lifeConverted?: number;
+  nonLifeCount?: number;
+  nonLifeMonthlyPremium?: number;
+  nonLifeFirstPremium?: number;
+  nonLifeMonthlyInsurance?: number;
+  nonLifeConverted?: number;
+  autoCount?: number;
+  autoMonthlyPremium?: number;
+  autoFirstPremium?: number;
+  generalCount?: number;
+  generalMonthlyPremium?: number;
+  generalFirstPremium?: number;
 }
 
 export interface InsuranceRanking {
@@ -113,7 +148,16 @@ export interface InsuranceRanking {
   insuranceCompanyCode?: string;
   insuranceCompanyName?: string;
   contractCount?: number;
+  monthlyPremium?: number;
+  firstPremium?: number;
+  shareRate?: number;
   totalPremium?: number;
+  prevContractCount?: number;
+  prevMonthlyPremium?: number;
+  prevFirstPremium?: number;
+  countChange?: number;
+  monthlyPremiumChange?: number;
+  firstPremiumChange?: number;
 }
 
 export interface MonthlyPerformance {
@@ -121,10 +165,44 @@ export interface MonthlyPerformance {
   contractCount?: number;
   totalPremium?: number;
   conversionPremium?: number;
+  monthlyPremium?: number;
+  firstPremium?: number;
+  insuranceData?: Record<string, InsuranceMetrics>;
 }
 
 export interface PerformanceSummary {
-  totalContractCount?: number;
-  totalPremium?: number;
-  monthlyAvgPremium?: number;
+  businessUnit?: string;
+  headCountTotal?: number;
+  headCountActive?: number;
+  activeRate?: number;
+  // 생보
+  lifeCount?: number;
+  lifeMonthlyPremium?: number;
+  lifeFirstPremium?: number;
+  lifeMonthlyInsurance?: number;
+  lifeWholeLife?: number;
+  lifeProtection?: number;
+  lifeCi?: number;
+  lifeExecutive?: number;
+  lifeTerm?: number;
+  lifeAnnuity?: number;
+  lifeAnnuitySavings?: number;
+  lifeVariableWholeLife?: number;
+  lifeVul?: number;
+  lifeVa?: number;
+  // 손보
+  nonLifeCount?: number;
+  nonLifeMonthlyPremium?: number;
+  nonLifeFirstPremium?: number;
+  nonLifeMonthlyInsurance?: number;
+  nonLifeProtection?: number;
+  nonLifeAnnuity?: number;
+  nonLifeProperty?: number;
+  nonLifeSavings?: number;
+  // 자동차
+  autoCount?: number;
+  autoPremium?: number;
+  // 일반
+  generalCount?: number;
+  generalPremium?: number;
 }

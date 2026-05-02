@@ -21,8 +21,8 @@ const footerData: Record<string, any> = {
 };
 
 export default function Salary() {
-  const [startDate, setStartDate] = useState('2026-02-01');
-  const [endDate, setEndDate] = useState('2026-02-28');
+  const [startDate, setStartDate] = useState('2022-01-01');
+  const [endDate, setEndDate] = useState('2022-01-31');
 
   const handleSearch = () => {
     // Mock search

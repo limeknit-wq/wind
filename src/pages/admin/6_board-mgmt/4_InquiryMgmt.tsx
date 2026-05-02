@@ -27,8 +27,8 @@ const dummyData = [
 export default function InquiryMgmt() {
   const [data] = useState(dummyData);
   const [totalCount] = useState(dummyData.length);
-  const [startDate, setStartDate] = useState('');
-  const [endDate, setEndDate] = useState('');
+  const [startDate, setStartDate] = useState('2022-01-01');
+  const [endDate, setEndDate] = useState('2022-01-31');
   const [status, setStatus] = useState('');
   const [searchAuthor, setSearchAuthor] = useState('');
   const [showModal, setShowModal] = useState(false);

@@ -8,8 +8,8 @@ export default function LectureRegister() {
   const [lectureName, setLectureName] = useState('');
   const [instructorName, setInstructorName] = useState('');
   const [category, setCategory] = useState('');
-  const [startDate, setStartDate] = useState('');
-  const [endDate, setEndDate] = useState('');
+  const [startDate, setStartDate] = useState('2022-01-01');
+  const [endDate, setEndDate] = useState('2022-01-31');
   const [location, setLocation] = useState('');
   const [capacity, setCapacity] = useState('');
   const [content, setContent] = useState('');

@@ -7,12 +7,12 @@ import DataTable from '../../../../components/shared/DataTable';
 import { OrgFilter, MonthFilter , getStoreCode } from '../../../../components/shared/FilterField';
 
 const columns = [
-  { key: 'month', label: '월' },
-  { key: 'count', label: '건수' },
-  { key: 'monthlyPremium', label: '월납화보험료' },
-  { key: 'premium', label: '보험료' },
-  { key: 'convertedPremium', label: '환산보험료' },
-  { key: 'adjustedConverted', label: '조정환산액' },
+  { key: 'performanceMonth', label: '업적월', width: 80 },
+  { key: 'contractCount', label: '건수', width: 60, align: 'right' as const },
+  { key: 'monthlyPremium', label: '월납보험료', width: 100, align: 'right' as const },
+  { key: 'firstPremium', label: '초회보험료', width: 100, align: 'right' as const },
+  { key: 'totalPremium', label: '보험료', width: 100, align: 'right' as const },
+  { key: 'conversionPremium', label: '환산보험료', width: 100, align: 'right' as const },
 ];
 
 export default function MonthlyPerformance() {

@@ -113,5 +113,5 @@ export const statsApi = {
     storeCode?: string;
     org?: string;
     performanceMonth?: string;
-  }) => apiClient.get<PerformanceSummary>('/v1/stats/performance-summary', { params }),
+  }) => apiClient.get<PerformanceSummary[]>('/v1/stats/performance-summary', { params }),
 };

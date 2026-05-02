@@ -3,16 +3,22 @@ import { useState} from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
-import { OrgFilter , getStoreCode } from '../../../../components/shared/FilterField';
+import { OrgFilter, DateRangeFilter, getStoreCode } from '../../../../components/shared/FilterField';
 import { hrApi } from '../../../../api/2_hr';
 
 const columns = [
-  { key: 'requestType', label: '신청종류', width: 100 },
-  { key: 'requestDate', label: '신청일', width: 100 },
-  { key: 'requester', label: '신청자', width: 80 },
-  { key: 'businessUnit', label: '사업단', width: 100 },
-  { key: 'status', label: '상태', width: 80 },
-  { key: 'processDate', label: '처리일', width: 100 },
+  { key: 'requestDate', label: '신청일', width: 90 },
+  { key: 'applicationEmployeeCode', label: '신청자코드', width: 90 },
+  { key: 'document', label: '서류', width: 100 },
+  { key: 'col1Document', label: '서류1', width: 100 },
+  { key: 'col2Document', label: '서류2', width: 100 },
+  { key: 'issue', label: '발급', width: 70 },
+  { key: 'documentAmount', label: '금액', width: 90, align: 'right' as const },
+  { key: 'processingStatus', label: '처리상태', width: 80 },
+  { key: 'processingDetail', label: '처리내용', width: 120 },
+  { key: 'registerEmployeeCode', label: '등록자코드', width: 90 },
+  { key: 'registerDate', label: '등록일', width: 90 },
+  { key: 'remarks', label: '비고', width: 120 },
 ];
 
 export default function CorpDocsRequest() {
@@ -21,14 +27,20 @@ export default function CorpDocsRequest() {
   const [currentPage, setCurrentPage] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
   const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['0000000010', '', '', '']);
+  const [startDate, setStartDate] = useState('');
+  const [endDate, setEndDate] = useState('');
 
-  const fetchData = async (page: number) => {
+  const fetchData = async (page = 0) => {
     try {
       const res = await hrApi.getCorpDocs({
-      storeCode: getStoreCode(orgValues), page, size: 20 });
-      setData(res.data.content || []);
-      setTotalCount(res.data.totalElements || 0);
-      setTotalPages(res.data.totalPages || 0);
+        storeCode: getStoreCode(orgValues), page, size: 20,
+        startDate: startDate.replace(/-/g, '') || undefined,
+        endDate: endDate.replace(/-/g, '') || undefined,
+      });
+      const result = res.data as any;
+      setData(result.content ?? result);
+      setTotalCount(result.totalElements ?? (result.content ?? result).length);
+      setTotalPages(Math.ceil((result.totalElements ?? (result.content ?? result).length) / 20));
       setCurrentPage(page);
     } catch (e) {
       console.error(e);
@@ -43,6 +55,9 @@ export default function CorpDocsRequest() {
       <FilterArea onSearch={handleSearch} showExcel>
         <FilterRow>
           <OrgFilter values={orgValues} onChange={setOrgValues} />
+        </FilterRow>
+        <FilterRow>
+          <DateRangeFilter label="신청일자" startDate={startDate} endDate={endDate} onStartDateChange={setStartDate} onEndDateChange={setEndDate} />
         </FilterRow>
       </FilterArea>
       <DataTable

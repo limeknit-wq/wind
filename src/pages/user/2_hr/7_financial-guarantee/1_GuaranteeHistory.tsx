@@ -2,17 +2,25 @@ import { useState} from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
-import { OrgFilter, TextFilter, DateRangeFilter , getStoreCode } from '../../../../components/shared/FilterField';
-import { complianceApi } from '../../../../api/7_compliance';
+import { OrgFilter, TextFilter, MonthFilter, getStoreCode } from '../../../../components/shared/FilterField';
+import { hrApi } from '../../../../api/2_hr';
 
 const columns = [
-  { key: 'employeeCode', label: '사원코드', width: 100 },
-  { key: 'employeeName', label: '사원명', width: 80 },
-  { key: 'guaranteeType', label: '보증종류', width: 100 },
-  { key: 'guaranteeNo', label: '보증번호', width: 120 },
-  { key: 'guaranteeAmount', label: '보증금액', width: 120 },
-  { key: 'changeDate', label: '변경일', width: 100 },
-  { key: 'changeContent', label: '변경내용', width: 150 },
+  { key: 'employeeCode', label: '사원코드', width: 90 },
+  { key: 'employeeName', label: '사원명', width: 70 },
+  { key: 'storeName', label: '소속', width: 100 },
+  { key: 'insuranceContractStatus', label: '계약상태', width: 80 },
+  { key: 'enrollmentMethod', label: '가입방법', width: 80 },
+  { key: 'amount', label: '보증금액', width: 100, align: 'right' as const },
+  { key: 'approvedAmount', label: '승인금액', width: 100, align: 'right' as const },
+  { key: 'limitAmount', label: '한도금액', width: 100, align: 'right' as const },
+  { key: 'policyNumber', label: '증권번호', width: 120 },
+  { key: 'insuranceStartDate', label: '보험시작일', width: 90 },
+  { key: 'insuranceEndDate', label: '보험종료일', width: 90 },
+  { key: 'contractStartDate', label: '계약시작일', width: 90 },
+  { key: 'contractEndDate', label: '계약종료일', width: 90 },
+  { key: 'renewalDate', label: '갱신일', width: 90 },
+  { key: 'requestDate', label: '신청일', width: 90 },
 ];
 
 export default function GuaranteeHistory() {
@@ -22,16 +30,18 @@ export default function GuaranteeHistory() {
   const [totalPages, setTotalPages] = useState(0);
   const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['0000000010', '', '', '']);
   const [employeeName, setEmployeeName] = useState('');
-  const [startDate, setStartDate] = useState('');
-  const [endDate, setEndDate] = useState('');
+  const [renewalTarget, setRenewalTarget] = useState('');
 
-  const fetchData = async (page: number) => {
+  const fetchData = async (page = 0) => {
     try {
-      const res = await complianceApi.getGuaranteeHistory({
-      storeCode: getStoreCode(orgValues), page, size: 20 });
-      setData(res.data.content || []);
-      setTotalCount(res.data.totalElements || 0);
-      setTotalPages(res.data.totalPages || 0);
+      const res = await hrApi.getGuaranteeHistory({
+        storeCode: getStoreCode(orgValues), page, size: 20,
+        renewalTarget: renewalTarget ? renewalTarget.replace('-', '') : undefined,
+      });
+      const result = res.data as any;
+      setData(result.content ?? result);
+      setTotalCount(result.totalElements ?? (result.content ?? result).length);
+      setTotalPages(Math.ceil((result.totalElements ?? (result.content ?? result).length) / 20));
       setCurrentPage(page);
     } catch (e) {
       console.error(e);
@@ -47,9 +57,7 @@ export default function GuaranteeHistory() {
         <FilterRow>
           <OrgFilter values={orgValues} onChange={setOrgValues} />
           <TextFilter label="사원명" value={employeeName} onChange={setEmployeeName} />
-        </FilterRow>
-        <FilterRow>
-          <DateRangeFilter label="기간" startDate={startDate} endDate={endDate} onStartDateChange={setStartDate} onEndDateChange={setEndDate} />
+          <MonthFilter label="갱신대상" value={renewalTarget} onChange={setRenewalTarget} />
         </FilterRow>
       </FilterArea>
       <DataTable

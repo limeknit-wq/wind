@@ -20,7 +20,7 @@ export default function PaymentEndorsement() {
   const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
-  const [insuranceCompanyCode, setInsuranceCompanyCode] = useState('');
+  const [insuranceCompanyCode, setInsuranceCompanyCode] = useState('ISR101');
   const [category, setCategory] = useState('');
   const [contractDateFrom, setContractDateFrom] = useState('');
   const [contractDateTo, setContractDateTo] = useState('');

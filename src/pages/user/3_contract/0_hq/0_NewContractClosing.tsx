@@ -90,7 +90,7 @@ export default function NewContractClosing() {
 
   // Row 3: 보험사, 계약일자
   const [insuranceType, setInsuranceType] = useState('all');
-  const [insuranceCompany, setInsuranceCompany] = useState('');
+  const [insuranceCompany, setInsuranceCompany] = useState('ISR101');
   const [startDate, setStartDate] = useState('2022-01-01');
   const [endDate, setEndDate] = useState('2022-01-31');
 

@@ -71,7 +71,7 @@ export default function CollectionContract() {
   const [lastPaymentStartDate, setLastPaymentStartDate] = useState('');
   const [lastPaymentEndDate, setLastPaymentEndDate] = useState('');
   const [insuranceType, setInsuranceType] = useState('all');
-  const [insuranceCompany, setInsuranceCompany] = useState('');
+  const [insuranceCompany, setInsuranceCompany] = useState('ISR101');
   const [policyNumber, setPolicyNumber] = useState('');
   const [contractStatus, setContractStatus] = useState('');
   const [contractor, setContractor] = useState('');

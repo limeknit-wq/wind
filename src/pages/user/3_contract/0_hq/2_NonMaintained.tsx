@@ -75,7 +75,7 @@ const footerData: Record<string, any> = {
 export default function NonMaintained() {
   const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['0000000010', '', '', '']);
   const [insuranceType, setInsuranceType] = useState('all');
-  const [insuranceCompany, setInsuranceCompany] = useState('');
+  const [insuranceCompany, setInsuranceCompany] = useState('ISR101');
   const [collectionStatusVal, setCollectionStatusVal] = useState('연체');
   const [startDate, setStartDate] = useState('2022-01');
   const [endDate, setEndDate] = useState('2022-01');

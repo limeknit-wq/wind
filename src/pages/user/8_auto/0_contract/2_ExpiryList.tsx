@@ -21,10 +21,10 @@ export default function ExpiryList() {
   const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
-  const [insuranceCompanyCode, setInsuranceCompanyCode] = useState('');
+  const [insuranceCompanyCode, setInsuranceCompanyCode] = useState('ISR101');
   const [status, setStatus] = useState('');
-  const [endDateFrom, setEndDateFrom] = useState('');
-  const [endDateTo, setEndDateTo] = useState('');
+  const [endDateFrom, setEndDateFrom] = useState('2022-01-01');
+  const [endDateTo, setEndDateTo] = useState('2022-01-31');
   const [contractor, setContractor] = useState('');
 
   const fetchData = () => {

@@ -20,9 +20,9 @@ const columns = [
 export default function IncompleteSalesMgmt() {
   /* ── 필터 상태 ── */
   const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
-  const [startDate, setStartDate] = useState('');
-  const [endDate, setEndDate] = useState('');
-  const [insuranceCompany, setInsuranceCompany] = useState('');
+  const [startDate, setStartDate] = useState('2022-01-01');
+  const [endDate, setEndDate] = useState('2022-01-31');
+  const [insuranceCompany, setInsuranceCompany] = useState('ISR101');
   const [salesType, setSalesType] = useState('');
   const [salesStatus, setSalesStatus] = useState('');
   const [agentName, setAgentName] = useState('');
