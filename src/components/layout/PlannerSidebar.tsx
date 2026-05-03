@@ -78,7 +78,9 @@ export default function PlannerSidebar() {
   useEffect(() => {
     const next: Record<string, boolean> = {};
     for (const m of menuItems) {
-      if (m.subItems && location.pathname.startsWith(m.path)) {
+      if (!m.subItems) continue;
+      const allPaths = [m.path, ...m.subItems.map((s) => s.path).filter((p): p is string => !!p)];
+      if (allPaths.some((p) => location.pathname.startsWith(p))) {
         next[m.path] = true;
       }
     }
@@ -121,7 +123,11 @@ export default function PlannerSidebar() {
       <nav className="ps-nav">
         {menuItems.map((item) => {
           const hasSub = !!item.subItems;
-          const isOnPath = location.pathname.startsWith(item.path);
+          const subPaths = item.subItems?.map((s) => s.path).filter((p): p is string => !!p) ?? [];
+          const allPaths = [item.path, ...subPaths];
+          const isOnPath = hasSub
+            ? allPaths.some((p) => location.pathname.startsWith(p))
+            : location.pathname.startsWith(item.path);
           const isActive = hasSub ? isOnPath : location.pathname === item.path;
           const isOpen = hasSub && (openMenus[item.path] ?? isOnPath);
 

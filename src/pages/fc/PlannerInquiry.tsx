@@ -174,7 +174,7 @@ export default function PlannerInquiry() {
       <PlannerTopBar
         breadcrumb={[
           { label: '홈', onClick: () => navigate('/planner') },
-          { label: '주요 소식 & 공지사항' },
+          { label: '주요 소식 & 공지사항', onClick: () => navigate('/planner/notice') },
           { label: '1 : 1 문의' },
         ]}
         cartCount={2}
@@ -187,6 +187,7 @@ export default function PlannerInquiry() {
         {/* Page header */}
         <PlannerPageHeader
           title="1 : 1 문의"
+          subtitle="이용 중 궁금하신 점이나 불편 사항을 자유롭게 문의해 주세요."
           rightAction={
             <button className="fcn-register-btn" onClick={() => setModalOpen(true)}>
               <PenIcon />
