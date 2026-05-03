@@ -83,7 +83,7 @@ export default function PlannerSettings() {
           </div>
           <button className="fcst-icon-btn" aria-label="장바구니" style={{ position: 'relative' }} onClick={() => navigate('/planner/cart')}>
             <img src="/settings/icon-cart.png" alt="장바구니" width={18} height={18} />
-            <span style={{ position: 'absolute', top: 6, right: 6, width: 12, height: 12, borderRadius: 9999, background: '#e40000', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 9, fontWeight: 700, color: '#ffffff', fontFamily: "'Pretendard', sans-serif", lineHeight: 1 }}>2</span>
+            <span style={{ position: 'absolute', top: 6, right: 6, width: 12, height: 12, borderRadius: 9999, background: 'var(--color-danger)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 9, fontWeight: 700, color: 'var(--text-on-accent)', fontFamily: "'Pretendard', sans-serif", lineHeight: 1 }}>2</span>
           </button>
           <button className="fcst-icon-btn" aria-label="알림" onClick={() => navigate('/planner/notice')}>
             <img src="/settings/icon-notification.png" alt="알림" width={18} height={18} />

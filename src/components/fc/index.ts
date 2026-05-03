@@ -1,0 +1,13 @@
+// FC(플래너) 영역 전용 공통 컴포넌트.
+
+export { default as PlannerTopBar } from './PlannerTopBar';
+export type {
+  PlannerTopBarProps,
+  PlannerTopBarBreadcrumbItem,
+} from './PlannerTopBar';
+
+export { default as PlannerPageHeader } from './PlannerPageHeader';
+export type { PlannerPageHeaderProps } from './PlannerPageHeader';
+
+export { default as FcModal } from './FcModal';
+export type { FcModalProps } from './FcModal';

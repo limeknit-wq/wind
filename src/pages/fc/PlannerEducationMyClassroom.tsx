@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { ChevronDownIcon, SearchIcon } from '../../components/shared/icons';
 
 type MyTab = '수강 중인 강의' | '완료한 강의' | '찜한 강의' | '문의 내역';
 
@@ -33,10 +34,10 @@ function KpiPlayIcon() {
     <svg width="72" height="72" viewBox="0 0 72 72" fill="none" aria-hidden="true">
       <path
         d="M36 6C19.431 6 6 19.431 6 36s13.431 30 30 30 30-13.431 30-30S52.569 6 36 6Z"
-        stroke="#8CB7FF"
+        stroke="var(--kpi-play)"
         strokeWidth="8"
       />
-      <path d="M31 25.5v21L49.5 36 31 25.5Z" fill="#8CB7FF" />
+      <path d="M31 25.5v21L49.5 36 31 25.5Z" fill="var(--kpi-play)" />
     </svg>
   );
 }
@@ -49,14 +50,14 @@ function KpiCheckIcon() {
         cx="36"
         cy="36"
         r="26"
-        stroke="#2F8B60"
+        stroke="var(--kpi-check)"
         strokeWidth="10"
         strokeLinecap="round"
         strokeDasharray="6 12"
       />
       <path
         d="M27 37.5l6.5 6.5L46.5 30"
-        stroke="#2F8B60"
+        stroke="var(--kpi-check)"
         strokeWidth="8"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -71,27 +72,12 @@ function KpiChartIcon() {
     <svg width="72" height="72" viewBox="0 0 72 72" fill="none" aria-hidden="true">
       <path
         d="M12 50c0-6.627 5.373-12 12-12h6v24H24c-6.627 0-12-5.373-12-12Zm24-20c0-6.627 5.373-12 12-12h12v44H48c-6.627 0-12-5.373-12-12V30Z"
-        fill="#B14A58"
+        fill="var(--kpi-chart)"
       />
     </svg>
   );
 }
 
-function SearchIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-      <path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" />
-    </svg>
-  );
-}
-
-function ChevronDownIcon() {
-  return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z" />
-    </svg>
-  );
-}
 
 const TABS: MyTab[] = ['수강 중인 강의', '완료한 강의', '찜한 강의', '문의 내역'];
 
@@ -203,10 +189,10 @@ export default function PlannerEducationMyClassroom() {
             <div className="fcm-toolbar">
               <button className="fcm-sort">
                 {sortLabel}
-                <ChevronDownIcon />
+                <ChevronDownIcon size={14} />
               </button>
               <div className="fcm-search">
-                <SearchIcon />
+                <SearchIcon size={16} />
                 <input
                   className="fcm-search-input"
                   value={query}

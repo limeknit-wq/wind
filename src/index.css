@@ -65,6 +65,65 @@
 
   /* Transition */
   --transition-theme: background-color 0.2s, color 0.2s, border-color 0.2s, box-shadow 0.2s;
+
+  /* === FC 영역 토큰 === */
+  /* 상품 브랜드 색상 (Cart / PaymentHistory / PaymentComplete 카드 배경) */
+  --product-megacare: #4A90D9;
+  --product-charge: #34A853;
+  --product-daiku: #E8913A;
+  --product-edu: #6260f6;
+  --product-auto: #D94A7A;
+
+  /* DB 상품 카테고리 배경 (DbStore 카드 아이콘 배경) */
+  --db-bg-megacare: #064e3b;
+  --db-bg-charge: #1e3a8a;
+  --db-bg-daiku: #4c1d95;
+  --db-bg-refund: #78350f;
+  --db-bg-fingerprint: #831843;
+
+  /* DB 카드 SVG 그라디언트 (DbStore IcoInfoCard / IcoInfoTicket / IcoInfoClock) */
+  --db-card-accent: #6c72ff;
+  --db-card-accent-light: #818cf8;
+  --db-card-dark: #1e1b4b;
+  --db-card-teal: #14b8a6;
+  --db-card-violet: #c4b5fd;
+
+  /* 일정 이벤트 색상 (Schedule 도트) */
+  --event-blue: #3B82F6;
+  --event-purple: #A855F7;
+  --event-green: #10B981;
+  --event-gray: #7a828e;
+
+  /* 리포트 태그 (Report 상품별 태그 배경/전경 쌍) */
+  --report-tag-fingerprint-bg: rgba(75, 185, 130, 0.10);
+  --report-tag-fingerprint-fg: #22c584;
+  --report-tag-charge-bg: rgba(166, 191, 255, 0.15);
+  --report-tag-charge-fg: #538aff;
+  --report-tag-daiku-bg: rgba(181, 129, 255, 0.08);
+  --report-tag-daiku-fg: #bc8cff;
+  --report-tag-megacare-bg: rgba(255, 234, 177, 0.15);
+  --report-tag-megacare-fg: #ffcd45;
+
+  /* KPI 아이콘 색상 (EducationMyClassroom) */
+  --kpi-play: #8CB7FF;
+  --kpi-check: #2F8B60;
+  --kpi-chart: #B14A58;
+
+  /* 오버레이 그라디언트 (Dashboard 카드 이미지 위) */
+  --overlay-dark-light: rgba(0, 0, 0, 0.15);
+  --overlay-dark-medium: rgba(0, 0, 0, 0.4);
+  --overlay-dark-strong: rgba(0, 0, 0, 0.75);
+
+  /* 기타 */
+  --color-lavender: #d8daff;
+
+  /* FC 다크 표면 (PlannerLayout / TopBar / 카드 위 공용) */
+  --fc-bg-topbar: #191c23;
+  --fc-border-divider: #2c2d33;
+  --fc-text-muted-strong: #7e8189;
+  --fc-surface-overlay-1: rgba(255, 255, 255, 0.05);
+  --fc-surface-overlay-2: rgba(255, 255, 255, 0.1);
+  --fc-surface-overlay-3: rgba(255, 255, 255, 0.15);
 }
 
 [data-theme="dark"] {
@@ -19007,5 +19066,258 @@ input.has-value {
   display: flex;
   align-items: center;
   gap: 4px;
+}
+
+/* ============================================================
+   FC 공통 헤더 컴포넌트 (PlannerTopBar / PlannerPageHeader)
+   src/components/fc/ 의 컴포넌트가 사용.
+   기존 .fcn-/.fcc- 스타일과 동일한 시각 (4단계에서 토큰화·통합 예정).
+   ============================================================ */
+
+/* ── PlannerTopBar ── */
+.fc-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 72px;
+  padding: 0 36px;
+  background: var(--fc-bg-topbar);
+  border-bottom: 1px solid var(--fc-border-divider);
+  flex-shrink: 0;
+}
+
+.fc-topbar-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: 'Noto Sans KR', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+}
+
+.fc-topbar-breadcrumb-home {
+  color: var(--fc-text-muted-strong);
+  cursor: pointer;
+}
+
+.fc-topbar-breadcrumb-home:hover {
+  color: #ffffff;
+}
+
+.fc-topbar-breadcrumb-sep {
+  color: var(--fc-text-muted-strong);
+}
+
+.fc-topbar-breadcrumb-current {
+  color: #ffffff;
+  font-weight: 500;
+}
+
+.fc-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.fc-topbar-search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.fc-topbar-search-input {
+  background: var(--fc-surface-overlay-2);
+  border: 1px solid var(--fc-surface-overlay-1);
+  border-radius: 8px;
+  height: 42px;
+  padding: 0 38px 0 16px;
+  color: #ffffff;
+  font-family: 'Pretendard', sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 16.71px;
+  width: 360px;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.fc-topbar-search-input::placeholder {
+  color: var(--text-muted);
+}
+
+.fc-topbar-search-input:focus {
+  border-color: var(--db-card-accent);
+}
+
+.fc-topbar-search-icon {
+  position: absolute;
+  right: 12px;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+}
+
+.fc-topbar-icon-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 8px;
+  border: 1px solid var(--fc-surface-overlay-1);
+  background: var(--fc-surface-overlay-2);
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  position: relative;
+  transition: background 0.15s, color 0.15s;
+}
+
+.fc-topbar-icon-btn:hover {
+  background: var(--fc-surface-overlay-3);
+  color: #ffffff;
+}
+
+.fc-topbar-badge {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  min-width: 12px;
+  height: 12px;
+  padding: 0 2px;
+  border-radius: 9999px;
+  background: var(--color-danger);
+  color: #fff;
+  font-family: 'Pretendard', sans-serif;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 10.74px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ── PlannerPageHeader ── */
+.fc-pageheader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  flex-shrink: 0;
+}
+
+.fc-pageheader-left {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.fc-pageheader-title {
+  font-family: 'Pretendard', sans-serif;
+  font-size: 32px;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 44.8px;
+  letter-spacing: -0.6px;
+}
+
+.fc-pageheader-subtitle {
+  font-family: 'Noto Sans KR', sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  color: var(--text-muted);
+  line-height: 24px;
+}
+
+.fc-pageheader-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 900px) {
+  .fc-pageheader {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .fc-pageheader-right {
+    align-self: flex-start;
+  }
+}
+
+/* ── FcModal (shared shell for FC area modals) ── */
+.fc-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(4px);
+}
+
+.fc-modal {
+  width: 580px;
+  max-width: calc(100vw - 32px);
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--fc-bg-topbar);
+  border: 1px solid var(--fc-border-divider);
+  border-radius: 16px;
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.4);
+  overflow: hidden;
+}
+
+.fc-modal--lg { width: 720px; }
+.fc-modal--xl { width: 1080px; }
+
+.fc-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px 28px 0;
+  flex-shrink: 0;
+}
+
+.fc-modal-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: #ffffff;
+  margin: 0;
+}
+
+.fc-modal-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.fc-modal-close:hover { background: var(--fc-surface-overlay-1); }
+
+.fc-modal-body {
+  padding: 24px 28px;
+  flex: 1 1 auto;
+  overflow-y: auto;
+}
+
+.fc-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 0 28px 24px;
+  flex-shrink: 0;
 }
 

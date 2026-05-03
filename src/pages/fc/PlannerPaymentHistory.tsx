@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { ChevronDownIcon, SearchIcon } from '../../components/shared/icons';
 
 /* ── Types ── */
 type FilterTab = '전체' | '포인트 사용' | 'DB 스토어' | '교육/특강';
@@ -32,7 +33,7 @@ const ORDER_GROUPS: OrderGroup[] = [
     status: '입금대기',
     items: [{
       id: 1, name: '메가케어 DB', unitPrice: 15000, qty: 10, option: '지역 무관 (전국)',
-      orderNo: '2026042450034121', iconBg: '#4A90D9', iconLabel: '메가', totalPrice: 120000,
+      orderNo: '2026042450034121', iconBg: 'var(--product-megacare)', iconLabel: '메가', totalPrice: 120000,
     }],
   },
   {
@@ -40,7 +41,7 @@ const ORDER_GROUPS: OrderGroup[] = [
     status: '결제완료',
     items: [{
       id: 2, name: '차금차금 DB', unitPrice: 15000, qty: 420, option: '수도권 (서울/경기)',
-      orderNo: '2026042450034121', iconBg: '#34A853', iconLabel: '차금', totalPrice: 6300000,
+      orderNo: '2026042450034121', iconBg: 'var(--product-charge)', iconLabel: '차금', totalPrice: 6300000,
     }],
   },
   {
@@ -48,22 +49,11 @@ const ORDER_GROUPS: OrderGroup[] = [
     status: '다운로드 완료',
     items: [{
       id: 3, name: '다큐상조 DB', unitPrice: 10000, qty: 35, option: '지역 무관 (전국)',
-      orderNo: '2026042450034121', iconBg: '#E8913A', iconLabel: '다큐', totalPrice: 350000,
+      orderNo: '2026042450034121', iconBg: 'var(--product-daiku)', iconLabel: '다큐', totalPrice: 350000,
     }],
   },
 ];
 
-function ChevronDownIcon() {
-  return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><polyline points="6 9 12 15 18 9" /></svg>
-  );
-}
-
-function SearchIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
-  );
-}
 
 function statusActions(status: OrderStatus, navigate: (path: string) => void): { label: string; variant: 'primary' | 'ghost' | 'outline'; onClick: () => void }[] {
   switch (status) {
@@ -105,12 +95,12 @@ export default function PlannerPaymentHistory() {
         <div className="fcph-filter-left">
           <button className="fcph-sort-btn">
             <span>최신순</span>
-            <ChevronDownIcon />
+            <ChevronDownIcon size={14} />
           </button>
         </div>
         <div className="fcph-filter-right">
           <div className="fcph-search-wrap">
-            <SearchIcon />
+            <SearchIcon size={16} />
             <input
               type="text"
               className="fcph-search-input"

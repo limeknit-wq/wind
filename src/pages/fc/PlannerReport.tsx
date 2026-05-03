@@ -1,4 +1,10 @@
 import { useState } from 'react';
+import {
+  DownloadIcon,
+  FileCheckIcon,
+  SearchIcon,
+  WriteIcon,
+} from '../../components/shared/icons';
 
 /* ── Types ────────────────────────────────────────────────── */
 type FilterTab = '전체' | '지급 대기' | '정산 완료';
@@ -68,61 +74,20 @@ const FILTER_TABS: FilterTab[] = ['전체', '지급 대기', '정산 완료'];
 
 type DbTagStyle = { bg: string; fg: string };
 function getDbTagStyle(dbType: string): DbTagStyle {
-  if (dbType.includes('지문적성')) return { bg: 'rgba(75, 185, 130, 0.10)', fg: '#22c584' };
-  if (dbType.includes('차금차금')) return { bg: 'rgba(166, 191, 255, 0.15)', fg: '#538aff' };
-  if (dbType.includes('다큐상조')) return { bg: 'rgba(181, 129, 255, 0.08)', fg: '#bc8cff' };
-  if (dbType.includes('메가케어')) return { bg: 'rgba(255, 234, 177, 0.15)', fg: '#ffcd45' };
-  return { bg: 'rgba(255, 255, 255, 0.08)', fg: '#b2b5bd' };
+  if (dbType.includes('지문적성')) return { bg: 'var(--report-tag-fingerprint-bg)', fg: 'var(--report-tag-fingerprint-fg)' };
+  if (dbType.includes('차금차금')) return { bg: 'var(--report-tag-charge-bg)', fg: 'var(--report-tag-charge-fg)' };
+  if (dbType.includes('다큐상조')) return { bg: 'var(--report-tag-daiku-bg)', fg: 'var(--report-tag-daiku-fg)' };
+  if (dbType.includes('메가케어')) return { bg: 'var(--report-tag-megacare-bg)', fg: 'var(--report-tag-megacare-fg)' };
+  return { bg: 'rgba(255, 255, 255, 0.08)', fg: 'var(--text-muted)' };
 }
 
 /* ── SVG Icons (Figma 기준) ───────────────────────────────── */
-/** 검색 아이콘 — Figma SearchBar 내 Vector (18×18) */
-function SearchIcon() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="M12.5 12.5L16 16" stroke="#b2b5bd" strokeWidth="1.5" strokeLinecap="round" />
-      <circle cx="7.5" cy="7.5" r="6" stroke="#b2b5bd" strokeWidth="1.5" />
-    </svg>
-  );
-}
-
-/** 트렌드 상승 화살표 — Figma 371:12500 (초록 우상향) */
+/** 트렌드 상승 화살표 — 초록색 (semantic success) — 인라인 유지 */
 function TrendUpIcon() {
   return (
     <svg width="12" height="7" viewBox="0 0 12 7" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="M1 6L4.5 2.5L7 4.5L11 1" stroke="#22c55e" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M8 1H11V4" stroke="#22c55e" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
-/** 목표 설정 아이콘 — Figma Write (24×24) */
-function WriteIcon() {
-  return (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="M16.474 5.408l2.118 2.117m-.756-3.982L12.109 9.27a2.118 2.118 0 00-.58 1.082L11 13l2.648-.53c.41-.082.786-.283 1.082-.579l5.727-5.727a1.853 1.853 0 10-2.621-2.621z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M19 15v3a2 2 0 01-2 2H6a2 2 0 01-2-2V7a2 2 0 012-2h3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
-/** 엑셀 다운로드 아이콘 — Figma 371:12522 Container (12×12) */
-function DownloadIcon() {
-  return (
-    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="M6 1.5v6m0 0L3.5 5M6 7.5L8.5 5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M2 9v1.5h8V9" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
-/** 파일체크 아이콘 — Figma 371:12506 file_check_regular (18×18) */
-function FileCheckIcon() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="M10.5 2.25H5.25a1.5 1.5 0 00-1.5 1.5v10.5a1.5 1.5 0 001.5 1.5h7.5a1.5 1.5 0 001.5-1.5V6L10.5 2.25z" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M10.5 2.25V6h3.75" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M7.5 10.5l1.5 1.5 3-3" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M1 6L4.5 2.5L7 4.5L11 1" stroke="var(--color-success)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M8 1H11V4" stroke="var(--color-success)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -216,7 +181,7 @@ export default function PlannerReport() {
         </div>
         <div className="fc-page-header__right">
           <button className="fcr-goal-setting-btn" onClick={() => setShowGoalModal(true)}>
-            <WriteIcon />
+            <WriteIcon size={24} />
             목표 설정하기
           </button>
         </div>
@@ -289,7 +254,7 @@ export default function PlannerReport() {
           </div>
           <div className="fcr-goal-row">
             <div className="fcr-goal-badge">
-              <FileCheckIcon />
+              <FileCheckIcon size={18} />
               총 12건 진행 중
             </div>
           </div>
@@ -318,7 +283,7 @@ export default function PlannerReport() {
 
           <div className="fcr-filter-right">
             <div className="fcr-filter-search">
-              <SearchIcon />
+              <SearchIcon size={18} />
               <input
                 type="text"
                 placeholder="고객명, 상품명 검색..."
@@ -337,7 +302,7 @@ export default function PlannerReport() {
             </div>
 
             <button className="fcr-excel-btn" type="button">
-              <DownloadIcon />
+              <DownloadIcon size={12} />
               엑셀 다운로드
             </button>
           </div>

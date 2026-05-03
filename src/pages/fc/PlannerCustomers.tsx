@@ -5,17 +5,23 @@ import {
   CalendarIcon,
   ChatBubbleIcon,
   ChevronDownIcon as SharedChevronDownIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
   CopyIcon,
+  DownloadIcon,
   ExternalLinkIcon,
   HistoryIcon,
   LightbulbIcon,
   PhoneCallIcon,
   RecommendScriptIcon,
+  SearchIcon,
   SparklesIcon,
   AutoScheduleIcon,
   TrashIcon,
+  UploadIcon,
   XIcon,
 } from '../../components/shared/icons';
+import { PlannerTopBar, PlannerPageHeader, FcModal } from '../../components/fc';
 
 /* ── Types ── */
 interface Customer {
@@ -53,179 +59,87 @@ interface MemoItem {
   date: string;
 }
 
-/* ── Sub-components ── */
-function SearchIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="11" cy="11" r="8" />
-      <line x1="21" y1="21" x2="16.65" y2="16.65" />
-    </svg>
-  );
-}
-
-function BellIcon() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
-      <path d="M13.73 21a2 2 0 0 1-3.46 0" />
-    </svg>
-  );
-}
-
-function CartIcon() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="9" cy="21" r="1" />
-      <circle cx="20" cy="21" r="1" />
-      <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
-    </svg>
-  );
-}
-
-function ChevronDownIcon() {
-  return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <polyline points="6 9 12 15 18 9" />
-    </svg>
-  );
-}
-
-function ChevronLeftIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <polyline points="15 18 9 12 15 6" />
-    </svg>
-  );
-}
-
-function ChevronRightIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <polyline points="9 18 15 12 9 6" />
-    </svg>
-  );
-}
-
-function DownloadIcon() {
-  return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-      <polyline points="7 10 12 15 17 10" />
-      <line x1="12" y1="15" x2="12" y2="3" />
-    </svg>
-  );
-}
-
-function UploadIcon() {
-  return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-      <polyline points="17 8 12 3 7 8" />
-      <line x1="12" y1="3" x2="12" y2="15" />
-    </svg>
-  );
-}
-
 /* ── Customer Register Modal ── */
 function CustomerRegisterModal({ open, onClose }: { open: boolean; onClose: () => void }) {
-  if (!open) return null;
-
   return (
-    <div
-      className="fcc-modal-overlay"
-      role="dialog"
-      aria-modal="true"
-      aria-label="신규 고객 등록"
-      onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}
-      onKeyDown={(e) => { if (e.key === 'Escape') onClose(); }}
-      tabIndex={-1}
-    >
-      <div className="fcc-reg-modal">
-        {/* Header */}
-        <div className="fcc-reg-header">
-          <h2 className="fcc-reg-title">신규 고객 등록</h2>
-          <button className="fcc-modal-close" type="button" aria-label="닫기" onClick={onClose}>
-            <XIcon size={18} />
-          </button>
-        </div>
-
-        <div className="fcc-reg-body">
-          {/* 기본 정보 */}
-          <div className="fcc-reg-section">
-            <div className="fcc-reg-section-title">기본 정보</div>
-            <div className="fcc-reg-grid">
-              <div className="fcc-reg-field">
-                <label className="fcc-reg-label">이름</label>
-                <input className="fcc-reg-input" type="text" placeholder="고객명을 입력해주세요" />
-              </div>
-              <div className="fcc-reg-field">
-                <label className="fcc-reg-label">휴대전화</label>
-                <input className="fcc-reg-input" type="tel" placeholder="전화번호를 입력해주세요" />
-              </div>
-              <div className="fcc-reg-field">
-                <label className="fcc-reg-label">주소</label>
-                <input className="fcc-reg-input" type="text" placeholder="도로명 주소를 입력해주세요" />
-              </div>
-              <div className="fcc-reg-field">
-                <label className="fcc-reg-label">상세 주소</label>
-                <input className="fcc-reg-input" type="text" placeholder="상세 주소를 입력해주세요" />
-              </div>
-            </div>
-          </div>
-
-          {/* 관리 및 일정 */}
-          <div className="fcc-reg-section">
-            <div className="fcc-reg-section-title">관리 및 일정</div>
-            <div className="fcc-reg-manage">
-              <div className="fcc-reg-manage-row">
-                <label className="fcc-reg-manage-label">DB 유형</label>
-                <select className="fcc-reg-select fcc-reg-select--accent">
-                  <option>지문적성 DB</option>
-                  <option>온라인</option>
-                  <option>암보험</option>
-                  <option>운전자보험</option>
-                  <option>종신보험</option>
-                </select>
-              </div>
-              <div className="fcc-reg-manage-row">
-                <label className="fcc-reg-manage-label">진행상태</label>
-                <select className="fcc-reg-select">
-                  <option>접수</option>
-                  <option>진행</option>
-                  <option>완료</option>
-                  <option>취소</option>
-                </select>
-                <label className="fcc-reg-manage-label">세부 상태</label>
-                <select className="fcc-reg-select">
-                  <option>상담 예정</option>
-                  <option>계약 완료</option>
-                  <option>보류</option>
-                </select>
-              </div>
-              <div className="fcc-reg-manage-row">
-                <label className="fcc-reg-manage-label">상담 예정일</label>
-                <div className="fcc-reg-datetime">
-                  <input className="fcc-reg-input" type="text" defaultValue="2026-04-29 오전 10 : 30 (수요일)" />
-                  <span className="fcc-reg-datetime-icon"><CalendarIcon size={18} /></span>
-                </div>
-              </div>
-            </div>
-
-            <div className="fcc-reg-note">
-              <label className="fcc-reg-label">상담노트</label>
-              <textarea className="fcc-reg-textarea" placeholder="노트를 입력하세요" rows={4} />
-            </div>
-          </div>
-        </div>
-
-        {/* Footer */}
-        <div className="fcc-reg-divider" />
-        <div className="fcc-reg-footer">
+    <FcModal
+      open={open}
+      onClose={onClose}
+      title="신규 고객 등록"
+      footer={
+        <>
           <button type="button" className="fcc-reg-cancel" onClick={onClose}>취소</button>
           <button type="button" className="fcc-reg-submit">등록</button>
+        </>
+      }
+    >
+      {/* 기본 정보 */}
+      <div className="fcc-reg-section">
+        <div className="fcc-reg-section-title">기본 정보</div>
+        <div className="fcc-reg-grid">
+          <div className="fcc-reg-field">
+            <label className="fcc-reg-label">이름</label>
+            <input className="fcc-reg-input" type="text" placeholder="고객명을 입력해주세요" />
+          </div>
+          <div className="fcc-reg-field">
+            <label className="fcc-reg-label">휴대전화</label>
+            <input className="fcc-reg-input" type="tel" placeholder="전화번호를 입력해주세요" />
+          </div>
+          <div className="fcc-reg-field">
+            <label className="fcc-reg-label">주소</label>
+            <input className="fcc-reg-input" type="text" placeholder="도로명 주소를 입력해주세요" />
+          </div>
+          <div className="fcc-reg-field">
+            <label className="fcc-reg-label">상세 주소</label>
+            <input className="fcc-reg-input" type="text" placeholder="상세 주소를 입력해주세요" />
+          </div>
         </div>
       </div>
-    </div>
+
+      {/* 관리 및 일정 */}
+      <div className="fcc-reg-section">
+        <div className="fcc-reg-section-title">관리 및 일정</div>
+        <div className="fcc-reg-manage">
+          <div className="fcc-reg-manage-row">
+            <label className="fcc-reg-manage-label">DB 유형</label>
+            <select className="fcc-reg-select fcc-reg-select--accent">
+              <option>지문적성 DB</option>
+              <option>온라인</option>
+              <option>암보험</option>
+              <option>운전자보험</option>
+              <option>종신보험</option>
+            </select>
+          </div>
+          <div className="fcc-reg-manage-row">
+            <label className="fcc-reg-manage-label">진행상태</label>
+            <select className="fcc-reg-select">
+              <option>접수</option>
+              <option>진행</option>
+              <option>완료</option>
+              <option>취소</option>
+            </select>
+            <label className="fcc-reg-manage-label">세부 상태</label>
+            <select className="fcc-reg-select">
+              <option>상담 예정</option>
+              <option>계약 완료</option>
+              <option>보류</option>
+            </select>
+          </div>
+          <div className="fcc-reg-manage-row">
+            <label className="fcc-reg-manage-label">상담 예정일</label>
+            <div className="fcc-reg-datetime">
+              <input className="fcc-reg-input" type="text" defaultValue="2026-04-29 오전 10 : 30 (수요일)" />
+              <span className="fcc-reg-datetime-icon"><CalendarIcon size={18} /></span>
+            </div>
+          </div>
+        </div>
+
+        <div className="fcc-reg-note">
+          <label className="fcc-reg-label">상담노트</label>
+          <textarea className="fcc-reg-textarea" placeholder="노트를 입력하세요" rows={4} />
+        </div>
+      </div>
+    </FcModal>
   );
 }
 
@@ -338,7 +252,7 @@ function CustomerDetailModal({
     { id: '2', text: '해피콜 시도, 전화 연결 안됨. 부재중 문자 남김.', date: '2024. 10. 18 10:15' },
   ]);
 
-  if (!open || !customer) return null;
+  if (!customer) return null;
 
   const tabBtnClass = (tab: CustomerDetailTab) => `fcc-modal-tab${activeTab === tab ? ' fcc-modal-tab--active' : ''}`;
 
@@ -351,19 +265,7 @@ function CustomerDetailModal({
   };
 
   return (
-    <div
-      className="fcc-modal-overlay"
-      role="dialog"
-      aria-modal="true"
-      aria-label="고객 상세 정보"
-      onMouseDown={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-      onKeyDown={(e) => {
-        if (e.key === 'Escape') onClose();
-      }}
-      tabIndex={-1}
-    >
+    <>
       <MemoPanel
         open={memoPanelOpen}
         onClose={() => setMemoPanelOpen(false)}
@@ -371,14 +273,7 @@ function CustomerDetailModal({
         onAddMemo={addMemo}
         onDeleteMemo={deleteMemo}
       />
-      <div className="fcc-modal">
-        <div className="fcc-modal-header">
-          <div className="fcc-modal-title">고객 상세 정보</div>
-          <button className="fcc-modal-close" type="button" aria-label="닫기" onClick={onClose}>
-            <XIcon size={18} />
-          </button>
-        </div>
-
+      <FcModal open={open} onClose={onClose} title="고객 상세 정보" size="xl">
         <div className="fcc-modal-body">
           <aside className="fcc-modal-aside">
             <div className="fcc-modal-profile">
@@ -621,8 +516,8 @@ function CustomerDetailModal({
             </div>
           </section>
         </div>
-      </div>
-    </div>
+      </FcModal>
+    </>
   );
 }
 
@@ -669,46 +564,29 @@ export default function PlannerCustomers() {
       </button>
 
       {/* ── Top Header ── */}
-      <div className="fcc-topheader">
-        <div className="fcc-breadcrumb">
-          <span className="fcc-breadcrumb-home">홈</span>
-          <span className="fcc-breadcrumb-sep">/</span>
-          <span className="fcc-breadcrumb-current">고객 관리</span>
-        </div>
-        <div className="fcc-topheader-right">
-          <div className="fcc-search-wrap">
-            <span className="fcc-search-icon"><SearchIcon /></span>
-            <input
-              type="text"
-              className="fcc-search-input"
-              placeholder="통합 검색 (공지, 상품, 고객)..."
-            />
-          </div>
-          <button className="fcc-icon-btn fcc-icon-btn--cart" aria-label="장바구니" onClick={() => navigate('/planner/cart')}>
-            <CartIcon />
-            <span className="fcc-icon-badge">2</span>
-          </button>
-          <button className="fcc-icon-btn" aria-label="알림" onClick={() => navigate('/planner/notice')}>
-            <BellIcon />
-          </button>
-        </div>
-      </div>
+      <PlannerTopBar
+        breadcrumb={[
+          { label: '홈', onClick: () => navigate('/planner') },
+          { label: '고객 관리' },
+        ]}
+        cartCount={2}
+        onCartClick={() => navigate('/planner/cart')}
+        onNotificationClick={() => navigate('/planner/notice')}
+      />
 
       {/* ── Content ── */}
       <div className="fcc-content">
         {/* Page header */}
-        <div className="fcc-page-header">
-          <div className="fcc-page-header-left">
-            <h1 className="fcc-title">고객 관리</h1>
-            <p className="fcc-subtitle">
-              모든 고객의 계약 현황과 생애주기 이벤트를 한 곳에서 조회하고 관리하세요.
-            </p>
-          </div>
-          <button className="fcc-register-btn" onClick={() => setRegisterOpen(true)}>
-            <span className="fcc-register-btn-plus">+</span>
-            고객 등록
-          </button>
-        </div>
+        <PlannerPageHeader
+          title="고객 관리"
+          subtitle="모든 고객의 계약 현황과 생애주기 이벤트를 한 곳에서 조회하고 관리하세요."
+          rightAction={
+            <button className="fcc-register-btn" onClick={() => setRegisterOpen(true)}>
+              <span className="fcc-register-btn-plus">+</span>
+              고객 등록
+            </button>
+          }
+        />
 
         {/* ── Filter / Search bar ── */}
         <div className="fcc-filter-bar">
@@ -749,11 +627,11 @@ export default function PlannerCustomers() {
             <div className="fcc-dropdowns">
               <button className="fcc-dropdown">
                 계약 상태
-                <ChevronDownIcon />
+                <SharedChevronDownIcon size={14} />
               </button>
               <button className="fcc-dropdown">
                 담당자 선택
-                <ChevronDownIcon />
+                <SharedChevronDownIcon size={14} />
               </button>
             </div>
           </div>

@@ -1,4 +1,5 @@
 import { useParams, useNavigate } from 'react-router-dom';
+import { PlannerTopBar } from '../../components/fc';
 
 /* ── Static Data ── */
 interface NoticeDetail {
@@ -69,7 +70,7 @@ const NOTICES: NoticeDetail[] = [
 /* ── Icon Components ── */
 function PdfIcon() {
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ color: '#b2b5bd' }}>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ color: 'var(--text-muted)' }}>
       <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
       <polyline points="14 2 14 8 20 8" />
     </svg>
@@ -89,7 +90,7 @@ export default function PlannerNoticeDetail() {
   if (!notice) {
     return (
       <div className="fcn-page">
-        <div className="fcn-content" style={{ padding: 40, textAlign: 'center', color: '#b2b5bd' }}>
+        <div className="fcn-content" style={{ padding: 40, textAlign: 'center', color: 'var(--text-muted)' }}>
           존재하지 않는 공지사항입니다.
         </div>
       </div>
@@ -104,34 +105,15 @@ export default function PlannerNoticeDetail() {
       </button>
 
       {/* ── Top Header ── */}
-      <div className="fcn-topheader">
-        <div className="fcn-breadcrumb">
-          <span className="fcn-breadcrumb-home" onClick={() => navigate('/planner')}>홈</span>
-          <span className="fcn-breadcrumb-sep">/</span>
-          <span className="fcn-breadcrumb-current">주요 소식 &amp; 공지사항</span>
-        </div>
-        <div className="fcn-topheader-right">
-          <div className="fcn-search-wrap">
-            <input type="text" className="fcn-search-input" placeholder="통합 검색 (공지, 상품, 고객)..." />
-            <span className="fcn-search-icon">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
-              </svg>
-            </span>
-          </div>
-          <button className="fcn-icon-btn fcn-icon-btn--badge" aria-label="장바구니" onClick={() => navigate('/planner/cart')}>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" /><line x1="3" y1="6" x2="21" y2="6" /><path d="M16 10a4 4 0 0 1-8 0" />
-            </svg>
-            <span className="fcn-header-badge">2</span>
-          </button>
-          <button className="fcn-icon-btn" aria-label="알림" onClick={() => navigate('/planner/notice')}>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M13.73 21a2 2 0 0 1-3.46 0" />
-            </svg>
-          </button>
-        </div>
-      </div>
+      <PlannerTopBar
+        breadcrumb={[
+          { label: '홈', onClick: () => navigate('/planner') },
+          { label: '주요 소식 & 공지사항' },
+        ]}
+        cartCount={2}
+        onCartClick={() => navigate('/planner/cart')}
+        onNotificationClick={() => navigate('/planner/notice')}
+      />
 
       {/* ── Content ── */}
       <div className="fcn-content">

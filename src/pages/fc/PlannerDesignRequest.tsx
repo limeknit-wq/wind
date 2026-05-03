@@ -244,7 +244,7 @@ export default function PlannerDesignRequest() {
                 <div className="fcba-pdf-viewer">
                   <div className="fcba-pdf-toolbar">
                     <div className="fcba-pdf-tl">
-                      <span className="material-symbols-rounded" style={{ fontSize: 14, color: '#fff' }}>menu</span>
+                      <span className="material-symbols-rounded" style={{ fontSize: 14, color: 'var(--text-on-accent)' }}>menu</span>
                       <span className="fcba-pdf-fname">건강보고서</span>
                     </div>
                     <div className="fcba-pdf-tc">
@@ -255,9 +255,9 @@ export default function PlannerDesignRequest() {
                       <span className="fcba-pdf-zbtn">+</span>
                     </div>
                     <div className="fcba-pdf-tr">
-                      <span className="material-symbols-rounded" style={{ fontSize: 14, color: '#fff' }}>download</span>
-                      <span className="material-symbols-rounded" style={{ fontSize: 14, color: '#fff' }}>print</span>
-                      <span className="material-symbols-rounded" style={{ fontSize: 14, color: '#fff' }}>more_vert</span>
+                      <span className="material-symbols-rounded" style={{ fontSize: 14, color: 'var(--text-on-accent)' }}>download</span>
+                      <span className="material-symbols-rounded" style={{ fontSize: 14, color: 'var(--text-on-accent)' }}>print</span>
+                      <span className="material-symbols-rounded" style={{ fontSize: 14, color: 'var(--text-on-accent)' }}>more_vert</span>
                     </div>
                   </div>
                   <div className="fcba-pdf-body">

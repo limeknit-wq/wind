@@ -1,4 +1,6 @@
 import { useParams, useNavigate } from 'react-router-dom';
+import { ArrowLeftIcon, PlusIcon } from '../../components/shared/icons';
+import { PlannerTopBar } from '../../components/fc';
 
 /* ── Types ── */
 interface InquiryDetail {
@@ -105,39 +107,21 @@ const INQUIRIES: InquiryDetail[] = [
   },
 ];
 
-/* ── Icon Components ── */
-function BackArrowIcon() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <line x1="19" y1="12" x2="5" y2="12" />
-      <polyline points="12 19 5 12 12 5" />
-    </svg>
-  );
-}
-
-function PlusIcon() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <line x1="12" y1="5" x2="12" y2="19" />
-      <line x1="5" y1="12" x2="19" y2="12" />
-    </svg>
-  );
-}
 
 /* ── ROOT Logo Icon (small) ── */
 function RootLogoSmall() {
   return (
     <svg width="43" height="43" viewBox="0 0 43 43" fill="none">
       <circle cx="21.5" cy="21.5" r="21.5" fill="#191c23" />
-      <circle cx="10" cy="10" r="2.2" fill="#6c72ff" />
-      <circle cx="21.5" cy="10" r="2.2" fill="#6c72ff" />
-      <circle cx="33" cy="10" r="2.2" fill="#6c72ff" />
-      <circle cx="10" cy="21.5" r="2.2" fill="#6c72ff" />
-      <circle cx="21.5" cy="21.5" r="2.2" fill="#6c72ff" />
-      <circle cx="33" cy="21.5" r="2.2" fill="#6c72ff" />
-      <circle cx="10" cy="33" r="2.2" fill="#6c72ff" />
-      <circle cx="21.5" cy="33" r="3.5" fill="#6c72ff" />
-      <circle cx="33" cy="33" r="2.2" fill="#6c72ff" />
+      <circle cx="10" cy="10" r="2.2" fill="var(--db-card-accent)" />
+      <circle cx="21.5" cy="10" r="2.2" fill="var(--db-card-accent)" />
+      <circle cx="33" cy="10" r="2.2" fill="var(--db-card-accent)" />
+      <circle cx="10" cy="21.5" r="2.2" fill="var(--db-card-accent)" />
+      <circle cx="21.5" cy="21.5" r="2.2" fill="var(--db-card-accent)" />
+      <circle cx="33" cy="21.5" r="2.2" fill="var(--db-card-accent)" />
+      <circle cx="10" cy="33" r="2.2" fill="var(--db-card-accent)" />
+      <circle cx="21.5" cy="33" r="3.5" fill="var(--db-card-accent)" />
+      <circle cx="33" cy="33" r="2.2" fill="var(--db-card-accent)" />
     </svg>
   );
 }
@@ -151,7 +135,7 @@ export default function PlannerInquiryDetail() {
   if (!inquiry) {
     return (
       <div className="fcn-page">
-        <div className="fcn-content" style={{ padding: 40, textAlign: 'center', color: '#b2b5bd' }}>
+        <div className="fcn-content" style={{ padding: 40, textAlign: 'center', color: 'var(--text-muted)' }}>
           존재하지 않는 문의입니다.
         </div>
       </div>
@@ -166,42 +150,22 @@ export default function PlannerInquiryDetail() {
       </button>
 
       {/* ── Top Header ── */}
-      <div className="fcn-topheader">
-        <div className="fcn-breadcrumb">
-          <span className="fcn-breadcrumb-home" onClick={() => navigate('/planner')}>홈</span>
-          <span className="fcn-breadcrumb-sep">/</span>
-          <span className="fcn-breadcrumb-home">주요 소식 &amp; 공지사항</span>
-          <span className="fcn-breadcrumb-sep">/</span>
-          <span className="fcn-breadcrumb-current">나의 문의이력</span>
-        </div>
-        <div className="fcn-topheader-right">
-          <div className="fcn-search-wrap">
-            <input type="text" className="fcn-search-input" placeholder="통합 검색 (공지, 상품, 고객)..." />
-            <span className="fcn-search-icon">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
-              </svg>
-            </span>
-          </div>
-          <button className="fcn-icon-btn fcn-icon-btn--badge" aria-label="장바구니" onClick={() => navigate('/planner/cart')}>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" /><line x1="3" y1="6" x2="21" y2="6" /><path d="M16 10a4 4 0 0 1-8 0" />
-            </svg>
-            <span className="fcn-header-badge">2</span>
-          </button>
-          <button className="fcn-icon-btn" aria-label="알림" onClick={() => navigate('/planner/notice')}>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M13.73 21a2 2 0 0 1-3.46 0" />
-            </svg>
-          </button>
-        </div>
-      </div>
+      <PlannerTopBar
+        breadcrumb={[
+          { label: '홈', onClick: () => navigate('/planner') },
+          { label: '주요 소식 & 공지사항' },
+          { label: '나의 문의이력' },
+        ]}
+        cartCount={2}
+        onCartClick={() => navigate('/planner/cart')}
+        onNotificationClick={() => navigate('/planner/notice')}
+      />
 
       {/* ── Content ── */}
       <div className="fcn-content">
         {/* Back button */}
         <div className="fcid-back" onClick={() => navigate('/planner/inquiry')}>
-          <span className="fcid-back-icon"><BackArrowIcon /></span>
+          <span className="fcid-back-icon"><ArrowLeftIcon /></span>
           <span className="fcid-back-text">뒤로 가기</span>
         </div>
 
@@ -270,7 +234,7 @@ export default function PlannerInquiryDetail() {
         {/* Additional inquiry button */}
         <div className="fcid-action">
           <button className="fcid-inquiry-btn" onClick={() => navigate('/planner/inquiry')}>
-            <PlusIcon />
+            <PlusIcon size={20} />
             추가 문의하기
           </button>
         </div>

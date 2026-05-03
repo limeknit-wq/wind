@@ -268,7 +268,7 @@ export default function PlannerDbProductDetail({ data }: { data: ProductDetailDa
     const { male, female } = data.genderRatio;
     const malePct = male / (male + female);
     const maleDeg = malePct * 360;
-    return `conic-gradient(#6260f6 0 ${maleDeg}deg, #ec4899 ${maleDeg}deg 360deg)`;
+    return `conic-gradient(var(--product-edu) 0 ${maleDeg}deg, #ec4899 ${maleDeg}deg 360deg)`;
   }, [data.genderRatio]);
 
   return (

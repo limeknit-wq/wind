@@ -1,0 +1,144 @@
+# FC(플래너) 영역 가이드
+
+설계사(Financial Consultant)용 화면. **PlannerLayout** 기반의 카드/모달/달력 중심 UI로, 관리자·일반 사용자 영역과는 **별개의 디자인 시스템**을 사용합니다.
+
+> 루트 [`/CLAUDE.md`](../../../CLAUDE.md)의 공통 규칙(기술 스택, 빌드, API, 다크모드 색상 등)은 그대로 적용됩니다. **단, admin/user의 UI 컴포넌트(FilterArea·DataTable·FormTable 등)는 FC에 사용하지 않습니다.**
+
+---
+
+## 0. 현재 상태 (반드시 인지)
+
+FC 영역은 **프로토타입/UI 스켈레톤** 단계입니다 (2026-05 기준). 다음과 같은 한계가 있습니다:
+
+- **API 미연동**: 모든 페이지가 mock 데이터(`const CUSTOMERS = [...]` 등) 하드코딩 상태. `src/api/*` 호출 0건.
+- **중복 인라인 SVG**: 65개 이상의 `function XxxIcon()`이 페이지마다 분산 정의. 공용 `icons.tsx` 미활용.
+- **색상 하드코딩**: `#064e3b`, `#1e3a8a` 등 직접 색상값 사용 다수 (CSS 변수 미사용 → 다크모드 깨짐 위험).
+- **거대 페이지**: `PlannerCustomers.tsx` 877줄, `PlannerDbStore.tsx` 720줄, `PlannerSchedule.tsx` 691줄. 모달·탭·패널이 단일 파일에 뭉쳐 있음.
+
+따라서 **이 가이드는 "현재 코드를 그대로 모방하라"가 아니라, "이 방향으로 점진 표준화한다"는 목표**입니다. 새 코드를 작성할 때는 가능하면 이 가이드의 권장을 따르고, 기존 코드 수정 시에는 기회가 있을 때 같이 정리하세요.
+
+---
+
+## 1. 영역 구조
+
+```
+src/pages/fc/                          # 26개 페이지 (PlannerXxx.tsx)
+src/components/layout/
+├── PlannerLayout.tsx                  # FC 루트 레이아웃 (Sidebar + Outlet)
+├── PlannerSidebar.tsx                 # FC 전용 사이드바 (Material Symbols 아이콘)
+└── PlannerEducationLayout.tsx         # 교육 섹션 중첩 레이아웃
+```
+
+라우팅은 `App.tsx`의 `PlannerRoutes()`에서 `/planner/*` 하위로 묶여 있습니다.
+
+---
+
+## 2. 디자인 시스템 (FC 전용)
+
+### 사용하는 패턴
+- **카드 그리드** — 대시보드/상품 목록/장바구니 (`PlannerDashboard`, `PlannerDbStore`, `PlannerCart`)
+- **모달 다이얼로그** — 고객 등록, 결제 등
+- **달력/스케줄** — `PlannerSchedule`
+- **사이드바 + 메인** — `PlannerLayout` (헤더 없음, 사이드바에 메뉴/뱃지)
+- **Material Symbols** 아이콘 — 사이드바 전용 (`<span className="material-symbols-outlined">`)
+- **모바일 친화 폼** — 큰 입력 영역, 한 줄당 1~2개 필드
+
+### 사용하지 않는 패턴 (관리자 영역 전용이라 FC에서는 부적합)
+- `FilterArea` / `FilterRow` / `FilterField`
+- `DataTable` (그리드 테이블)
+- `FormTable` (라벨-값 그리드 폼)
+- `OrgTree` (점포 트리)
+- `BoardPage`
+
+---
+
+## 3. 공통 규칙 (모든 영역과 동일)
+
+루트 `CLAUDE.md`의 규칙은 FC에서도 그대로 지킵니다:
+
+- **색상**: `var(--*)` CSS 변수만 사용. `#xxx`, `rgb(...)` 하드코딩 금지 → 다크모드 깨짐.
+- **단독 `className="btn"` 금지** → 변형(`btn-primary` 등) 또는 FC 전용 버튼 클래스 명시.
+- **정적 width**: 인라인 `style={{ width: 120 }}` 대신 `w-120` 같은 유틸 클래스.
+- **새 유틸 CSS는 `index.css` 맨 끝의 Utility 섹션**에 추가.
+- **`tsc -b`, `vite build` 통과**.
+
+---
+
+## 4. FC 영역 권장 패턴 (점진 표준화 목표)
+
+### 4-1. 아이콘은 공용 모듈로 흡수
+페이지 안에서 `function SearchIcon() {...}`처럼 SVG를 정의하지 말고, `src/components/shared/icons.tsx`에 추가 후 import 사용:
+
+```tsx
+// ❌ 페이지 내부에 SVG 함수 정의 (현재 다수)
+function CartIcon() {
+  return <svg>...</svg>;
+}
+
+// ✅ 공용 아이콘 모듈 사용
+import { CartIcon } from '../components/shared/icons';
+```
+
+사이드바 등 layout 영역의 Material Symbols는 그대로 사용 가능합니다 (`PlannerSidebar.tsx`).
+
+### 4-2. 색상은 CSS 변수만
+```tsx
+// ❌ 현재 코드 (PlannerDbStore 등)
+const PRODUCT_CATEGORIES = [
+  { iconBg: '#064e3b' },
+  { iconBg: '#1e3a8a' },
+];
+
+// ✅ 권장
+const PRODUCT_CATEGORIES = [
+  { iconBg: 'var(--accent-subtle)' },
+  { iconBg: 'var(--bg-tertiary)' },
+];
+```
+
+기존 디자인에 필요한 색상이 CSS 변수로 없으면 먼저 `index.css`에 변수로 추가 후 사용하세요.
+
+### 4-3. mock → API 연동
+```tsx
+// ❌ 페이지 안 const CUSTOMERS = [{...}, {...}]
+// ✅ src/api/에 도메인 모듈 추가 후 import
+import { plannerApi } from '../api/planner';
+useEffect(() => {
+  plannerApi.getCustomers().then(res => setCustomers(res.data));
+}, []);
+```
+
+응답 인터셉터가 backend wrapper를 자동 언래핑하므로 `res.data`만 사용 (루트 가이드 §API 패턴).
+
+### 4-4. 거대 페이지 분리
+한 파일이 ~500줄을 넘으면 모달/패널/카드를 별도 파일로 추출하세요. 권장 위치:
+
+```
+src/components/fc/
+├── PlannerCustomerModal.tsx     # PlannerCustomers의 등록 모달
+├── PlannerProductCard.tsx       # PlannerDbStore의 상품 카드
+└── PlannerScheduleCalendar.tsx  # PlannerSchedule의 달력 뷰
+```
+
+> `src/components/fc/` 디렉터리는 아직 만들어지지 않았습니다. 첫 추출 시 함께 생성하세요.
+
+---
+
+## 5. PlannerLayout / PlannerSidebar 손댈 때 주의
+
+- **사이드바 메뉴 추가/삭제**: `PlannerSidebar.tsx`의 메뉴 배열을 수정 (현재 12개 항목, 서브메뉴 지원, 뱃지 표시).
+- **새 라우트 추가**: `App.tsx`의 `PlannerRoutes()` 안에 `<Route>` 추가.
+- **교육 섹션 추가 페이지**: `PlannerEducationLayout` 하위 중첩 라우트로 연결.
+
+---
+
+## 6. FC 영역 작업 전 체크리스트
+
+루트 `CLAUDE.md`의 공통 체크리스트에 더해:
+
+- [ ] 색상이 모두 `var(--*)`인가? (현재 코드도 수정 시 함께 정리)
+- [ ] 페이지 안에 자체 `function XxxIcon()` SVG가 새로 추가되지 않았는가? (→ `icons.tsx`)
+- [ ] 새 페이지를 만들었다면 mock이 아닌 `src/api/*` 모듈 호출 구조로 작성했는가?
+- [ ] 단일 파일이 500줄을 넘지 않는가? (→ `src/components/fc/`로 분리)
+- [ ] admin/user의 `FilterArea`/`DataTable`/`FormTable`을 잘못 가져다 쓰지 않았는가? (FC에는 부적합)
+- [ ] 모바일 폭(예: 360~480px)에서도 레이아웃이 깨지지 않는가?

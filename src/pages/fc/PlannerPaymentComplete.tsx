@@ -17,9 +17,9 @@ const PAYMENT_INFO = {
 };
 
 const PURCHASED_ITEMS = [
-  { id: 1, name: '메가케어 DB', option: '지역 무관 (전국)', qty: 10, price: 120000, iconBg: '#4A90D9', iconLabel: '메가' },
-  { id: 2, name: '차금차금 DB', option: '수도권 (서울/경기)', qty: 420, price: 6300000, iconBg: '#34A853', iconLabel: '차금' },
-  { id: 3, name: '다큐상조 DB', option: '지역 무관 (전국)', qty: 35, price: 350000, iconBg: '#E8913A', iconLabel: '다큐' },
+  { id: 1, name: '메가케어 DB', option: '지역 무관 (전국)', qty: 10, price: 120000, iconBg: 'var(--product-megacare)', iconLabel: '메가' },
+  { id: 2, name: '차금차금 DB', option: '수도권 (서울/경기)', qty: 420, price: 6300000, iconBg: 'var(--product-charge)', iconLabel: '차금' },
+  { id: 3, name: '다큐상조 DB', option: '지역 무관 (전국)', qty: 35, price: 350000, iconBg: 'var(--product-daiku)', iconLabel: '다큐' },
 ];
 
 const PRICE_SUMMARY = [
@@ -32,8 +32,8 @@ const PRICE_SUMMARY = [
 function CheckCircleIcon() {
   return (
     <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
-      <circle cx="32" cy="32" r="30" fill="#6260f6" />
-      <path d="M20 32l8 8 16-16" stroke="#ffffff" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="32" cy="32" r="30" fill="var(--product-edu)" />
+      <path d="M20 32l8 8 16-16" stroke="var(--text-on-accent)" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -70,7 +70,7 @@ export default function PlannerPaymentComplete() {
                   <span>{PAYMENT_INFO.method}</span><br />
                   <span>{PAYMENT_INFO.card}</span><br />
                   <span>{PAYMENT_INFO.installment}</span><br />
-                  <span style={{ fontSize: 13, color: '#b2b5bd' }}>승인일시: {PAYMENT_INFO.approvedAt}</span>
+                  <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>승인일시: {PAYMENT_INFO.approvedAt}</span>
                 </div>
               </div>
             </div>

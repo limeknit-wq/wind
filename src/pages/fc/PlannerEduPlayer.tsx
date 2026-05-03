@@ -36,10 +36,10 @@ export default function PlannerEduPlayer() {
       <div className="fcep-main">
         <div className="fcep-video-area">
           <div className="fcep-video-placeholder">
-            <span className="material-symbols-rounded" style={{ fontSize: 64, color: 'rgba(255,255,255,0.3)' }}>
+            <span className="material-symbols-rounded" style={{ fontSize: 64, color: 'var(--text-muted)' }}>
               play_circle
             </span>
-            <p style={{ color: 'rgba(255,255,255,0.5)', marginTop: 12, fontSize: 14 }}>
+            <p style={{ color: 'var(--text-muted)', marginTop: 12, fontSize: 14 }}>
               {current?.title || '강의 영상'}
             </p>
           </div>
@@ -106,7 +106,7 @@ export default function PlannerEduPlayer() {
                       className={`fcep-star${i < reviewRating ? ' filled' : ''}`}
                       onClick={() => setReviewRating(i + 1)}
                     >
-                      <svg width="20" height="20" viewBox="0 0 24 24" fill={i < reviewRating ? '#f59e0b' : 'none'} stroke="#f59e0b" strokeWidth="2">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill={i < reviewRating ? 'var(--color-warning)' : 'none'} stroke="var(--color-warning)" strokeWidth="2">
                         <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
                       </svg>
                     </button>

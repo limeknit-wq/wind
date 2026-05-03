@@ -1,43 +1,17 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { ArrowLeftIcon, HelpIcon, XIcon } from '../../components/shared/icons';
 
 const CATEGORIES = ['분류를 선택해 주세요.', '공지사항', '보도자료', '영업자료', '이벤트'] as const;
 const IMPORTANCE = ['설정하지 않음', '중요', '점검'] as const;
 
 /* ── Icon Components ── */
-function BackArrowIcon() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <line x1="19" y1="12" x2="5" y2="12" />
-      <polyline points="12 19 5 12 12 5" />
-    </svg>
-  );
-}
-
+// PdfFileIcon uses brand red (var(--color-danger)) — kept inline.
 function PdfFileIcon() {
   return (
     <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
-      <rect x="4" y="2" width="24" height="28" rx="3" fill="#E53935" />
-      <text x="16" y="20" textAnchor="middle" fill="#fff" fontSize="8" fontWeight="700" fontFamily="Pretendard, sans-serif">PDF</text>
-    </svg>
-  );
-}
-
-function HelpIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ color: '#b2b5bd' }}>
-      <circle cx="12" cy="12" r="10" />
-      <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
-      <line x1="12" y1="17" x2="12.01" y2="17" />
-    </svg>
-  );
-}
-
-function CloseIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <line x1="18" y1="6" x2="6" y2="18" />
-      <line x1="6" y1="6" x2="18" y2="18" />
+      <rect x="4" y="2" width="24" height="28" rx="3" fill="var(--color-danger)" />
+      <text x="16" y="20" textAnchor="middle" fill="var(--text-on-accent)" fontSize="8" fontWeight="700" fontFamily="Pretendard, sans-serif">PDF</text>
     </svg>
   );
 }
@@ -93,7 +67,7 @@ export default function PlannerNoticeWrite() {
       <div className="fcnw-topbar">
         <div className="fcnw-topbar-left">
           <button className="fcnw-back-arrow" onClick={() => navigate('/planner/notice')} aria-label="뒤로가기">
-            <BackArrowIcon />
+            <ArrowLeftIcon />
           </button>
           <div className="fcn-breadcrumb">
             <span className="fcn-breadcrumb-home">홈</span>
@@ -143,7 +117,7 @@ export default function PlannerNoticeWrite() {
             <div className="fcnw-toolbar-group">
               <button className="fcnw-tool-btn" title="글자 색상">A</button>
               <button className="fcnw-tool-btn" title="배경 색상">
-                <span style={{ textDecoration: 'underline', textDecorationColor: '#fbbf24' }}>A</span>
+                <span style={{ textDecoration: 'underline', textDecorationColor: 'var(--color-warning)' }}>A</span>
               </button>
             </div>
             <div className="fcnw-toolbar-sep" />
@@ -222,7 +196,7 @@ export default function PlannerNoticeWrite() {
           <div className="fcnw-settings-card">
             <div className="fcnw-files-header">
               <h3 className="fcnw-settings-title">첨부파일</h3>
-              <HelpIcon />
+              <span style={{ color: 'var(--text-muted)', display: 'inline-flex' }}><HelpIcon /></span>
             </div>
 
             <div className="fcnw-files-list">
@@ -231,7 +205,7 @@ export default function PlannerNoticeWrite() {
                   <PdfFileIcon />
                   <span className="fcnw-file-card-name">{file.name}</span>
                   <button className="fcnw-file-card-remove" onClick={() => handleRemoveFile(i)} aria-label="삭제">
-                    <CloseIcon />
+                    <XIcon />
                   </button>
                 </div>
               ))}

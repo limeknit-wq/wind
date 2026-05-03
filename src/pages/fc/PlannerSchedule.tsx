@@ -9,8 +9,8 @@ import {
   ChevronDownIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
-  XIcon,
 } from '../../components/shared/icons';
+import { FcModal } from '../../components/fc';
 
 /* ─── Types ─── */
 type EventColor = 'blue' | 'green' | 'purple' | 'orange' | 'gray';
@@ -503,22 +503,22 @@ export default function PlannerSchedule() {
                 <div className="fcs-sidebar-filter-list">
                   <label className="fcs-sidebar-check">
                     <input type="checkbox" checked={filters.personal} onChange={(e) => setFilters({ ...filters, personal: e.target.checked })} />
-                    <span className="fcs-sidebar-check-dot" style={{ background: '#7a828e' }} />
+                    <span className="fcs-sidebar-check-dot" style={{ background: 'var(--event-gray)' }} />
                     <span className="fcs-sidebar-check-label">개인 일정</span>
                   </label>
                   <label className="fcs-sidebar-check">
                     <input type="checkbox" checked={filters.meeting} onChange={(e) => setFilters({ ...filters, meeting: e.target.checked })} />
-                    <span className="fcs-sidebar-check-dot" style={{ background: '#3B82F6' }} />
+                    <span className="fcs-sidebar-check-dot" style={{ background: 'var(--event-blue)' }} />
                     <span className="fcs-sidebar-check-label">고객 미팅</span>
                   </label>
                   <label className="fcs-sidebar-check">
                     <input type="checkbox" checked={filters.education} onChange={(e) => setFilters({ ...filters, education: e.target.checked })} />
-                    <span className="fcs-sidebar-check-dot" style={{ background: '#A855F7' }} />
+                    <span className="fcs-sidebar-check-dot" style={{ background: 'var(--event-purple)' }} />
                     <span className="fcs-sidebar-check-label">교육</span>
                   </label>
                   <label className="fcs-sidebar-check">
                     <input type="checkbox" checked={filters.internal} onChange={(e) => setFilters({ ...filters, internal: e.target.checked })} />
-                    <span className="fcs-sidebar-check-dot" style={{ background: '#10B981' }} />
+                    <span className="fcs-sidebar-check-dot" style={{ background: 'var(--event-green)' }} />
                     <span className="fcs-sidebar-check-label">내부 일정</span>
                   </label>
                 </div>
@@ -562,130 +562,123 @@ export default function PlannerSchedule() {
       </div>
 
       {/* ── 일정 추가 모달 ── */}
-      {showModal && (
-        <div className="fcs-modal-overlay" onClick={() => setShowModal(false)}>
-          <div className="fcs-modal" onClick={(e) => e.stopPropagation()}>
-            <div className="fcs-modal-header">
-              <h2 className="fcs-modal-title">일정 추가</h2>
-              <button className="fcs-modal-close" onClick={() => setShowModal(false)}>
-                <XIcon size={20} />
-              </button>
+      <FcModal
+        open={showModal}
+        onClose={() => setShowModal(false)}
+        title="일정 추가"
+        footer={
+          <>
+            <button className="fcs-modal-btn fcs-modal-btn--cancel" onClick={() => setShowModal(false)}>취소</button>
+            <button className="fcs-modal-btn fcs-modal-btn--submit">등록</button>
+          </>
+        }
+      >
+        <div className="fcs-modal-body">
+          {/* 제목 */}
+          <div className="fcs-modal-field">
+            <label className="fcs-modal-label">제목</label>
+            <input type="text" className="fcs-modal-input" placeholder="일정 제목을 입력해주세요." />
+          </div>
+
+          {/* 일정 유형 */}
+          <div className="fcs-modal-field">
+            <label className="fcs-modal-label">일정 유형</label>
+            <div className="fcs-modal-radios">
+              <label className="fcs-modal-radio">
+                <input type="radio" name="eventType" value="personal" />
+                <span className="fcs-modal-radio-custom" />
+                <span>개인 일정</span>
+              </label>
+              <label className="fcs-modal-radio">
+                <input type="radio" name="eventType" value="meeting" defaultChecked />
+                <span className="fcs-modal-radio-custom checked" />
+                <span>고객 미팅</span>
+              </label>
+              <label className="fcs-modal-radio">
+                <input type="radio" name="eventType" value="education" />
+                <span className="fcs-modal-radio-custom" />
+                <span>교육</span>
+              </label>
+              <label className="fcs-modal-radio">
+                <input type="radio" name="eventType" value="internal" />
+                <span className="fcs-modal-radio-custom" />
+                <span>내부 일정</span>
+              </label>
             </div>
+          </div>
 
-            <div className="fcs-modal-body">
-              {/* 제목 */}
-              <div className="fcs-modal-field">
-                <label className="fcs-modal-label">제목</label>
-                <input type="text" className="fcs-modal-input" placeholder="일정 제목을 입력해주세요." />
-              </div>
+          {/* 참석자 */}
+          <div className="fcs-modal-field">
+            <label className="fcs-modal-label">참석자</label>
+            <input type="text" className="fcs-modal-input" placeholder="이름 또는 이메일을 검색하세요." />
+          </div>
 
-              {/* 일정 유형 */}
-              <div className="fcs-modal-field">
-                <label className="fcs-modal-label">일정 유형</label>
-                <div className="fcs-modal-radios">
-                  <label className="fcs-modal-radio">
-                    <input type="radio" name="eventType" value="personal" />
-                    <span className="fcs-modal-radio-custom" />
-                    <span>개인 일정</span>
-                  </label>
-                  <label className="fcs-modal-radio">
-                    <input type="radio" name="eventType" value="meeting" defaultChecked />
-                    <span className="fcs-modal-radio-custom checked" />
-                    <span>고객 미팅</span>
-                  </label>
-                  <label className="fcs-modal-radio">
-                    <input type="radio" name="eventType" value="education" />
-                    <span className="fcs-modal-radio-custom" />
-                    <span>교육</span>
-                  </label>
-                  <label className="fcs-modal-radio">
-                    <input type="radio" name="eventType" value="internal" />
-                    <span className="fcs-modal-radio-custom" />
-                    <span>내부 일정</span>
-                  </label>
-                </div>
+          {/* 일정 시간 */}
+          <div className="fcs-modal-field">
+            <label className="fcs-modal-label">일정 시간</label>
+            <div className="fcs-modal-time-row">
+              <div className="fcs-modal-date-input">
+                <input type="text" className="fcs-modal-input fcs-modal-input--date" defaultValue="2026-04-29" readOnly />
+                <span className="fcs-modal-cal-icon"><CalendarIcon size={18} /></span>
               </div>
-
-              {/* 참석자 */}
-              <div className="fcs-modal-field">
-                <label className="fcs-modal-label">참석자</label>
-                <input type="text" className="fcs-modal-input" placeholder="이름 또는 이메일을 검색하세요." />
+              <div className="fcs-modal-time-range">
+                <input type="text" className="fcs-modal-input fcs-modal-input--time" defaultValue="09 : 00" readOnly />
+                <span className="fcs-modal-tilde">~</span>
+                <input type="text" className="fcs-modal-input fcs-modal-input--time fcs-modal-input--time-end" defaultValue="11 : 00" readOnly />
               </div>
-
-              {/* 일정 시간 */}
-              <div className="fcs-modal-field">
-                <label className="fcs-modal-label">일정 시간</label>
-                <div className="fcs-modal-time-row">
-                  <div className="fcs-modal-date-input">
-                    <input type="text" className="fcs-modal-input fcs-modal-input--date" defaultValue="2026-04-29" readOnly />
-                    <span className="fcs-modal-cal-icon"><CalendarIcon size={18} /></span>
-                  </div>
-                  <div className="fcs-modal-time-range">
-                    <input type="text" className="fcs-modal-input fcs-modal-input--time" defaultValue="09 : 00" readOnly />
-                    <span className="fcs-modal-tilde">~</span>
-                    <input type="text" className="fcs-modal-input fcs-modal-input--time fcs-modal-input--time-end" defaultValue="11 : 00" readOnly />
-                  </div>
-                  <label className="fcs-modal-allday">
-                    <input type="checkbox" />
-                    <span>종일</span>
-                  </label>
-                </div>
-              </div>
-
-              {/* 알림 설정 */}
-              <div className="fcs-modal-field">
-                <label className="fcs-modal-label">알림 설정</label>
-                <div className="fcs-modal-alarm-row">
-                  <select className="fcs-modal-select fcs-modal-select--accent">
-                    <option>앱 알림</option>
-                    <option>이메일</option>
-                    <option>SMS</option>
-                  </select>
-                  <input type="text" className="fcs-modal-input fcs-modal-input--num" defaultValue="30" />
-                  <select className="fcs-modal-select">
-                    <option>분</option>
-                    <option>시간</option>
-                    <option>일</option>
-                  </select>
-                </div>
-              </div>
-
-              {/* 장소 */}
-              <div className="fcs-modal-field">
-                <label className="fcs-modal-label">장소</label>
-                <input type="text" className="fcs-modal-input" placeholder="장소를 입력하세요." />
-              </div>
-
-              {/* 메모 */}
-              <div className="fcs-modal-field fcs-modal-field--memo">
-                <label className="fcs-modal-label">메모</label>
-                <textarea className="fcs-modal-textarea" placeholder="메모를 입력하세요." rows={4} />
-              </div>
+              <label className="fcs-modal-allday">
+                <input type="checkbox" />
+                <span>종일</span>
+              </label>
             </div>
+          </div>
 
-            {/* 컨시어지 서비스 신청 */}
-            <div className="fcs-modal-concierge">
-              <div className="fcs-modal-concierge-header">
-                <div className="fcs-modal-concierge-left">
-                  <span className="material-symbols-rounded" style={{ fontSize: 24, color: '#d8daff' }}>cleaning_services</span>
-                  <span className="fcs-modal-concierge-title">컨시어지 서비스 신청</span>
-                  <span className="fcs-modal-concierge-badge">일반 등급</span>
-                </div>
-                <div className="fcs-modal-concierge-right">
-                  <span className="fcs-modal-concierge-vip">VIP 이상 이용 가능</span>
-                  <span className="fcs-modal-concierge-chevron material-symbols-rounded" style={{ fontSize: 24 }}>expand_more</span>
-                </div>
-              </div>
+          {/* 알림 설정 */}
+          <div className="fcs-modal-field">
+            <label className="fcs-modal-label">알림 설정</label>
+            <div className="fcs-modal-alarm-row">
+              <select className="fcs-modal-select fcs-modal-select--accent">
+                <option>앱 알림</option>
+                <option>이메일</option>
+                <option>SMS</option>
+              </select>
+              <input type="text" className="fcs-modal-input fcs-modal-input--num" defaultValue="30" />
+              <select className="fcs-modal-select">
+                <option>분</option>
+                <option>시간</option>
+                <option>일</option>
+              </select>
             </div>
+          </div>
 
-            {/* 버튼 */}
-            <div className="fcs-modal-footer">
-              <button className="fcs-modal-btn fcs-modal-btn--cancel" onClick={() => setShowModal(false)}>취소</button>
-              <button className="fcs-modal-btn fcs-modal-btn--submit">등록</button>
+          {/* 장소 */}
+          <div className="fcs-modal-field">
+            <label className="fcs-modal-label">장소</label>
+            <input type="text" className="fcs-modal-input" placeholder="장소를 입력하세요." />
+          </div>
+
+          {/* 메모 */}
+          <div className="fcs-modal-field fcs-modal-field--memo">
+            <label className="fcs-modal-label">메모</label>
+            <textarea className="fcs-modal-textarea" placeholder="메모를 입력하세요." rows={4} />
+          </div>
+        </div>
+
+        {/* 컨시어지 서비스 신청 */}
+        <div className="fcs-modal-concierge">
+          <div className="fcs-modal-concierge-header">
+            <div className="fcs-modal-concierge-left">
+              <span className="material-symbols-rounded" style={{ fontSize: 24, color: 'var(--color-lavender)' }}>cleaning_services</span>
+              <span className="fcs-modal-concierge-title">컨시어지 서비스 신청</span>
+              <span className="fcs-modal-concierge-badge">일반 등급</span>
+            </div>
+            <div className="fcs-modal-concierge-right">
+              <span className="fcs-modal-concierge-vip">VIP 이상 이용 가능</span>
+              <span className="fcs-modal-concierge-chevron material-symbols-rounded" style={{ fontSize: 24 }}>expand_more</span>
             </div>
           </div>
         </div>
-      )}
+      </FcModal>
     </div>
   );
 }

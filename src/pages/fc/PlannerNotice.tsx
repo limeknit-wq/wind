@@ -1,5 +1,13 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import {
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  FileDocIcon,
+  PenIcon,
+  SearchIcon,
+} from '../../components/shared/icons';
+import { PlannerTopBar, PlannerPageHeader } from '../../components/fc';
 
 /* ── Types ── */
 interface NoticeItem {
@@ -29,67 +37,6 @@ const NOTICE_ROWS: NoticeItem[] = [
 const TABS = ['전체', '공지사항', '보도자료', '영업자료', '이벤트'] as const;
 type Tab = (typeof TABS)[number];
 
-/* ── Sub-components (Icons) ── */
-function SearchIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="11" cy="11" r="8" />
-      <line x1="21" y1="21" x2="16.65" y2="16.65" />
-    </svg>
-  );
-}
-
-function BellIcon() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
-      <path d="M13.73 21a2 2 0 0 1-3.46 0" />
-    </svg>
-  );
-}
-
-function CartIcon() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
-      <line x1="3" y1="6" x2="21" y2="6" />
-      <path d="M16 10a4 4 0 0 1-8 0" />
-    </svg>
-  );
-}
-
-function PenIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
-    </svg>
-  );
-}
-
-function FileDocIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="#b2b5bd">
-      <path fillRule="evenodd" clipRule="evenodd" d="M14 2H6C4.9 2 4 2.9 4 4V20C4 21.1 4.9 22 6 22H18C19.1 22 20 21.1 20 20V8L14 2ZM12 17L8 13H10.5V10H13.5V13H16L12 17Z" />
-      <path d="M14 2V7C14 7.55 14.45 8 15 8H20L14 2Z" fillOpacity="0.6" />
-    </svg>
-  );
-}
-
-function ChevronLeftIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <polyline points="15 18 9 12 15 6" />
-    </svg>
-  );
-}
-
-function ChevronRightIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <polyline points="9 18 15 12 9 6" />
-    </svg>
-  );
-}
 
 /* ── Pagination Helper ── */
 function getPaginationPages(current: number, total: number): (number | '...')[] {
@@ -134,46 +81,29 @@ export default function PlannerNotice() {
       </button>
 
       {/* ── Top Header ── */}
-      <div className="fcn-topheader">
-        <div className="fcn-breadcrumb">
-          <span className="fcn-breadcrumb-home">홈</span>
-          <span className="fcn-breadcrumb-sep">/</span>
-          <span className="fcn-breadcrumb-current">주요 소식 &amp; 공지</span>
-        </div>
-        <div className="fcn-topheader-right">
-          <div className="fcn-search-wrap">
-            <input
-              type="text"
-              className="fcn-search-input"
-              placeholder="통합 검색 (공지, 상품, 고객)..."
-            />
-            <span className="fcn-search-icon"><SearchIcon /></span>
-          </div>
-          <button className="fcn-icon-btn fcn-icon-btn--badge" aria-label="장바구니" onClick={() => navigate('/planner/cart')}>
-            <CartIcon />
-            <span className="fcn-header-badge">2</span>
-          </button>
-          <button className="fcn-icon-btn" aria-label="알림" onClick={() => navigate('/planner/notice')}>
-            <BellIcon />
-          </button>
-        </div>
-      </div>
+      <PlannerTopBar
+        breadcrumb={[
+          { label: '홈', onClick: () => navigate('/planner') },
+          { label: '주요 소식 & 공지' },
+        ]}
+        cartCount={2}
+        onCartClick={() => navigate('/planner/cart')}
+        onNotificationClick={() => navigate('/planner/notice')}
+      />
 
       {/* ── Content ── */}
       <div className="fcn-content">
         {/* Header section */}
-        <div className="fcn-page-header">
-          <div className="fcn-page-header-left">
-            <h1 className="fcn-title">주요 소식 &amp; 공지사항</h1>
-            <p className="fcn-subtitle">
-              회사의 주요 정책 변경사항과 업계 뉴스를 실시간으로 확인하세요.
-            </p>
-          </div>
-          <button className="fcn-register-btn" onClick={() => navigate('/planner/notice/write')}>
-            <PenIcon />
-            공지 등록 요청
-          </button>
-        </div>
+        <PlannerPageHeader
+          title="주요 소식 & 공지사항"
+          subtitle="회사의 주요 정책 변경사항과 업계 뉴스를 실시간으로 확인하세요."
+          rightAction={
+            <button className="fcn-register-btn" onClick={() => navigate('/planner/notice/write')}>
+              <PenIcon />
+              공지 등록 요청
+            </button>
+          }
+        />
 
         {/* ── Notice List Section ── */}
         <div className="fcn-list-section">
@@ -250,7 +180,7 @@ export default function PlannerNotice() {
                       {row.isNew && <span className="fcn-new-badge">N</span>}
                     </td>
                     <td className="fcn-td fcn-td--file">
-                      {row.hasFile && <FileDocIcon />}
+                      {row.hasFile && <span style={{ color: 'var(--text-muted)', display: 'inline-flex' }}><FileDocIcon /></span>}
                     </td>
                     <td className="fcn-td fcn-td--author">{row.author}</td>
                     <td className="fcn-td fcn-td--date">{row.date}</td>

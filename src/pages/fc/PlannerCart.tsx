@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { MinusIcon, PlusIcon, XIcon } from '../../components/shared/icons';
 
 /* ── Types ── */
 interface DbItem {
@@ -30,32 +31,15 @@ type PaymentMethod = 'point' | 'naver' | 'toss' | 'kakao' | 'card' | 'etc';
 
 /* ── Static Data ── */
 const DB_ITEMS: DbItem[] = [
-  { id: 1, name: '메가케어 DB', option: '지역 무관 (전국)', iconBg: '#4A90D9', iconLabel: '메가', qty: 10, unitPrice: 15000, discount: 20, originalPrice: 150000 },
-  { id: 2, name: '차금차금 DB', option: '수도권 (서울/경기)', iconBg: '#34A853', iconLabel: '차금', qty: 420, unitPrice: 15000 },
-  { id: 3, name: '다큐상조 DB', option: '지역 무관 (전국)', iconBg: '#E8913A', iconLabel: '다큐', qty: 35, unitPrice: 10000 },
+  { id: 1, name: '메가케어 DB', option: '지역 무관 (전국)', iconBg: 'var(--product-megacare)', iconLabel: '메가', qty: 10, unitPrice: 15000, discount: 20, originalPrice: 150000 },
+  { id: 2, name: '차금차금 DB', option: '수도권 (서울/경기)', iconBg: 'var(--product-charge)', iconLabel: '차금', qty: 420, unitPrice: 15000 },
+  { id: 3, name: '다큐상조 DB', option: '지역 무관 (전국)', iconBg: 'var(--product-daiku)', iconLabel: '다큐', qty: 35, unitPrice: 10000 },
 ];
 
 const EDU_ITEMS: EduItem[] = [
-  { id: 101, name: '2024년 실손보험 개정 약관 완벽 분석', instructor: '이영업 강사', level: '중급', iconBg: '#6260f6', iconLabel: '실손', price: 77000, discount: 22, originalPrice: 99000 },
-  { id: 102, name: '알기 쉬운 자동차 보험 보상 실무', instructor: '최보상 손해사정사', level: '입문', iconBg: '#D94A7A', iconLabel: '자보', price: 145000 },
+  { id: 101, name: '2024년 실손보험 개정 약관 완벽 분석', instructor: '이영업 강사', level: '중급', iconBg: 'var(--product-edu)', iconLabel: '실손', price: 77000, discount: 22, originalPrice: 99000 },
+  { id: 102, name: '알기 쉬운 자동차 보험 보상 실무', instructor: '최보상 손해사정사', level: '입문', iconBg: 'var(--product-auto)', iconLabel: '자보', price: 145000 },
 ];
-
-/* ── Icons ── */
-function MinusIcon() {
-  return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="5" y1="12" x2="19" y2="12" /></svg>
-  );
-}
-function PlusIcon() {
-  return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
-  );
-}
-function CloseIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
-  );
-}
 
 /* ── Main ── */
 export default function PlannerCart() {
@@ -156,7 +140,7 @@ export default function PlannerCart() {
                   )}
                   <span className="fccart-final-price">{dbPrice(item).toLocaleString()} 원</span>
                 </div>
-                <button className="fccart-remove-btn" onClick={() => removeDb(item.id)}><CloseIcon /></button>
+                <button className="fccart-remove-btn" onClick={() => removeDb(item.id)}><XIcon /></button>
               </div>
             ))}
           </div>
@@ -191,7 +175,7 @@ export default function PlannerCart() {
                   )}
                   <span className="fccart-final-price">{item.price.toLocaleString()} 원</span>
                 </div>
-                <button className="fccart-remove-btn" onClick={() => removeEdu(item.id)}><CloseIcon /></button>
+                <button className="fccart-remove-btn" onClick={() => removeEdu(item.id)}><XIcon /></button>
               </div>
             ))}
           </div>
