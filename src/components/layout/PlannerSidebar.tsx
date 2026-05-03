@@ -65,6 +65,14 @@ const menuItems: MenuItem[] = [
   },
   { icon: 'bar_chart', label: '실적 리포트', path: '/planner/report' },
   { icon: 'shield', label: '보험히어로', path: '/planner/hero' },
+  {
+    icon: 'science',
+    label: '개발자 테스트',
+    path: '/planner/dev-test',
+    subItems: [
+      { label: '종완 테스트', key: 'jongwan', path: '/planner/dev-test/jongwan' },
+    ],
+  },
   { icon: 'settings', label: '설정', path: '/planner/settings' },
 ];
 
