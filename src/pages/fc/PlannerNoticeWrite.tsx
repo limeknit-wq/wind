@@ -70,8 +70,6 @@ export default function PlannerNoticeWrite() {
             <ArrowLeftIcon />
           </button>
           <div className="fcn-breadcrumb">
-            <span className="fcn-breadcrumb-home">홈</span>
-            <span className="fcn-breadcrumb-sep">/</span>
             <span className="fcn-breadcrumb-home">주요 소식 &amp; 공지사항</span>
             <span className="fcn-breadcrumb-sep">/</span>
             <span className="fcn-breadcrumb-current">공지사항 작성</span>

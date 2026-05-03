@@ -152,7 +152,6 @@ export default function PlannerInquiryDetail() {
       {/* ── Top Header ── */}
       <PlannerTopBar
         breadcrumb={[
-          { label: '홈', onClick: () => navigate('/planner') },
           { label: '주요 소식 & 공지사항', onClick: () => navigate('/planner/notice') },
           { label: '나의 문의이력' },
         ]}

@@ -64,8 +64,6 @@ export default function PlannerDesignRequest() {
       {/* ── Top Header ── */}
       <div className="fcba-topheader">
         <div className="fcba-breadcrumb">
-          <span className="fcba-bc-muted">홈</span>
-          <span className="fcba-bc-sep">/</span>
           {view === 'landing' ? (
             <span className="fcba-bc-active">보험 분석</span>
           ) : (

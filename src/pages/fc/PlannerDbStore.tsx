@@ -364,7 +364,7 @@ export default function PlannerDbStore() {
       <InquiryModal open={inquiryOpen} onClose={() => setInquiryOpen(false)} />
       <div className="fcd-topbar">
         <div className="fcd-breadcrumb">
-          홈 / <span>DB 스토어</span>
+          <span>DB 스토어</span>
         </div>
         <div className="fcd-topbar-right">
           <div className="fcd-search">

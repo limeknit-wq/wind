@@ -83,8 +83,6 @@ export default function PlannerClaim() {
       {/* ── Top Header ── */}
       <div className="fcclm-topheader">
         <div className="fcclm-breadcrumb">
-          <span className="fcclm-breadcrumb-item">홈</span>
-          <span className="fcclm-breadcrumb-sep">/</span>
           <span className="fcclm-breadcrumb-item">보험 청구</span>
           <span className="fcclm-breadcrumb-sep">/</span>
           <span className="fcclm-breadcrumb-item active">전체 청구 내역</span>

@@ -275,7 +275,7 @@ export default function PlannerDbProductDetail({ data }: { data: ProductDetailDa
     <div className="fcd">
       <div className="fcd-topbar">
         <div className="fcd-breadcrumb">
-          홈 / <span>DB 스토어</span> <span className="fcdd-breadcrumb-sep">/</span>{' '}
+          <span>DB 스토어</span> <span className="fcdd-breadcrumb-sep">/</span>{' '}
           <span className="fcdd-breadcrumb-current">{data.breadcrumbName}</span>
         </div>
         <div className="fcd-topbar-right">

@@ -403,8 +403,6 @@ export default function PlannerClaimRequest() {
       {/* ── Top Header ── */}
       <div className="fccl-topheader">
         <div className="fccl-breadcrumb">
-          <span className="fccl-breadcrumb-item">홈</span>
-          <span className="fccl-breadcrumb-sep">/</span>
           <span className="fccl-breadcrumb-item">보험 청구</span>
           <span className="fccl-breadcrumb-sep">/</span>
           <span className="fccl-breadcrumb-item active">보험 청구 요청</span>

@@ -566,7 +566,6 @@ export default function PlannerCustomers() {
       {/* ── Top Header ── */}
       <PlannerTopBar
         breadcrumb={[
-          { label: '홈', onClick: () => navigate('/planner') },
           { label: '고객 관리' },
         ]}
         cartCount={2}

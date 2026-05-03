@@ -278,8 +278,6 @@ export default function PlannerSchedule() {
       {/* ── Top Header ── */}
       <div className="fcs-topheader">
         <div className="fcs-breadcrumb">
-          <span className="fcs-breadcrumb-home">홈</span>
-          <span className="fcs-breadcrumb-sep">/</span>
           <span className="fcs-breadcrumb-current">일정 관리</span>
         </div>
         <div className="fcs-topheader-right">

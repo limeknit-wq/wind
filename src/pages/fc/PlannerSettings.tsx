@@ -72,8 +72,6 @@ export default function PlannerSettings() {
       {/* ── Top Header ── */}
       <div className="fcst-topheader">
         <div className="fcst-breadcrumb">
-          <span className="fcst-breadcrumb-home">홈</span>
-          <span className="fcst-breadcrumb-sep">/</span>
           <span className="fcst-breadcrumb-current">환경 설정</span>
         </div>
         <div className="fcst-topheader-right">
