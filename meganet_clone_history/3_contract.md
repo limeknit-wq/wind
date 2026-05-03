@@ -1566,3 +1566,74 @@ ISR205(133), ISR207(130), ISR201(107), ISR206(95), ISR202(94), ISR103(62), ISR21
 #### 결과: **일치 (저장 프로시저 51건과 100% 매치, Fiddler와는 getdate() 시점 차이)**
 
 #### 상태: ✅ 완료
+
+---
+
+### 3-3-2. 미유지(연체,실효) — 2차 검증 (2026-05-01)
+
+#### SAZ 파일
+`3_계약관리_계약관리(본사)_미유지(연체,실효)_필터_조직메가라이프_보험사전체_계약년월202201~202201.saz`
+
+#### TX_NAME
+`contract:OverdueORLapsedContract_s`
+
+#### 엔드포인트
+`GET /api/v1/contract/overdue-lapsed`
+
+#### Fiddler 요청 파라미터 (XPLATFORM SSV 바이너리에서 추출)
+| 파라미터 | 값 | 비고 |
+|---------|-----|------|
+| 점포코드 | 0000000010 | 메가라이프 전체 |
+| 보험사코드 | (empty) | 전체 |
+| 수납상태 | 연체 | |
+| 사원코드 | (empty) | |
+| 기준년월 | (empty) | |
+| 증권번호 | (empty) | |
+| 계약년월시작 | 202601 | **미사용** (저장프로시저 주석처리) |
+| 계약년월종료 | 202604 | **미사용** |
+| 최종납입월도시작 | 202201 | → contractMonthFrom → 계약일자 BETWEEN 필터 |
+| 최종납입월도종료 | 202201 | → contractMonthTo → 계약일자 BETWEEN 필터 |
+| 계약자명 | (empty) | |
+| 피보험자명 | (empty) | |
+| 상품종류 | (empty) | 미사용 |
+| 시작회차 | 0 | 미사용 |
+| 종료회차 | 999 | 미사용 |
+
+#### Fiddler 응답 분석
+- **총 33건** (34행 중 마지막 1행은 빈 artifact)
+- 모든 행: 계약일자=202201, 수납상태=연체, 계약상태=C01
+- 최종납입월도 분포: 202601(2건, ISR212 농협), 202602(31건)
+- Fiddler 캡처 시점: **2026년 4월** 추정 (referenceMonth=202604 기준 gap=2→연체)
+
+#### 로컬 건수 (수정 전)
+- collectionStatus=연체: **892건** (referenceMonth=202605 기준)
+- collectionStatus 필터 없이: **1971건** (연체892 + 실효1007 + 실효예정51 + **정상21**)
+
+#### 수정 사항
+1. **computeCollectionStatus()에서 "정상" 반환 → "" 변경** (2건)
+   - Line 1446: 계약상태 null/empty → "정상" 대신 "" (미유지 대상 아님)
+   - Line 1511: gap < overdueGap → "정상" 대신 "" (VIEW 제외 대상)
+   - MegaNet VIEW에서 gap < overdueGap이면 CASE WHEN에 매칭 안되어 NULL → 결과에서 제외됨
+
+#### 로컬 건수 (수정 후)
+- collectionStatus 필터 없이: **1950건** (연체892 + 실효1007 + 실효예정51) — **정상 21건 제거됨**
+
+#### Fiddler 키 매칭 결과
+- Fiddler 33건 중 **33건 전부 로컬 DB에 존재** (100% 매칭)
+- 현재 시점(May 2026) 상태: **실효예정 32건 + 실효 1건** (연체 0건)
+- 원인: getdate() 1개월 차이 (Fiddler=April → Local=May)
+  - 최종납입월도=202602: April에서 gap=2→연체, May에서 gap=3→실효예정
+  - ISR212 최종납입월도=202601: April에서 gap=3→연체(농협), May에서 gap=4→실효예정(농협)
+
+#### 건수 차이 원인
+- **시점 차이** (getdate()): MegaNet VIEW가 `datediff(month, 최종납입월도, getdate())`로 동적 계산
+  - April 2026: 최종납입월도=202602 → gap=2 → 연체 (non-농협) → Fiddler 31건
+  - May 2026: 최종납입월도=202603 → gap=2 → 연체 (non-농협) → Local 892건
+- **비지니스 로직은 정확함**: 모든 Fiddler 키가 로컬에 존재하고 올바른 상태 전환
+
+#### 수정 파일
+- `ContractService.java` — computeCollectionStatus() 2곳 수정 ("정상"→"")
+
+#### 결과: **로직 정확, getdate() 시점 차이로 건수 다름 (예상된 동작)**
+
+#### 상태: ✅ 완료

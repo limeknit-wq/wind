@@ -1443,7 +1443,7 @@ public class ContractService {
                 return "실효";
             }
             if ("".equals(contractStatus) || contractStatus == null) {
-                return "정상";
+                return ""; // 계약상태 미설정 → 미유지 대상 아님
             }
             return ""; // 계약상태명은 별도 매핑
         }
@@ -1508,7 +1508,7 @@ public class ContractService {
             } else if (gap > overdueGap + 1) {
                 return "실효";
             } else {
-                return "정상";
+                return ""; // gap < overdueGap → 정상 납입 → 미유지 대상 아님 (VIEW 제외)
             }
         } catch (NumberFormatException e) {
             return "";

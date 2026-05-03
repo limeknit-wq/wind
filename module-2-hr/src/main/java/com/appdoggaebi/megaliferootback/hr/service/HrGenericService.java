@@ -783,9 +783,10 @@ public class HrGenericService {
         final Set<String> orgEmployeeCodes = resolveOrgEmployeeCodes(storeCode);
 
         List<EmployeeJNameSIssueApplication> allResults;
-        if (orgEmployeeCodes != null && orgEmployeeCodes.size() > 2000) {
+        // OR절(issue IN + application IN)이 파라미터를 2배로 사용하므로 1000 청크 (1000*2=2000 < MSSQL 2100 제한)
+        if (orgEmployeeCodes != null && orgEmployeeCodes.size() > 1000) {
             allResults = new ArrayList<>();
-            for (List<String> chunk : partition(orgEmployeeCodes, 2000)) {
+            for (List<String> chunk : partition(orgEmployeeCodes, 1000)) {
                 Specification<EmployeeJNameSIssueApplication> chunkSpec = (root, query, cb) -> {
                     List<Predicate> predicates = new ArrayList<>();
                     addGte(predicates, cb, root.get("requestDate"), startDate);
@@ -949,21 +950,38 @@ public class HrGenericService {
             String storeCode, String startDate, String endDate,
             String registrationCategory) {
 
-        Specification<EmployeeAgentGDJ> spec = (root, query, cb) -> {
-            List<Predicate> predicates = new ArrayList<>();
-            addEqual(predicates, cb, root.get("registrationCategory"), registrationCategory);
-            addGte(predicates, cb, root.get("DateValue"), startDate);
-            addLte(predicates, cb, root.get("DateValue"), endDate);
-            if (isNotBlank(storeCode) && !"0000000000".equals(storeCode)) {
-                Set<String> empCodes = resolveOrgEmployeeCodes(storeCode);
-                if (empCodes != null && !empCodes.isEmpty()) {
-                    predicates.add(root.get("employeeCode").in(empCodes));
-                }
-            }
-            return cb.and(predicates.toArray(new Predicate[0]));
-        };
+        final Set<String> orgEmployeeCodes = (isNotBlank(storeCode) && !"0000000000".equals(storeCode) && !"0000000010".equals(storeCode))
+                ? resolveOrgEmployeeCodes(storeCode) : null;
 
-        List<EmployeeAgentGDJ> results = sealLedgerRepository.findAll(spec);
+        List<EmployeeAgentGDJ> results;
+        if (orgEmployeeCodes != null && orgEmployeeCodes.size() > 2000) {
+            results = new ArrayList<>();
+            for (List<String> chunk : partition(orgEmployeeCodes, 2000)) {
+                Specification<EmployeeAgentGDJ> chunkSpec = (root, query, cb) -> {
+                    List<Predicate> predicates = new ArrayList<>();
+                    addEqual(predicates, cb, root.get("registrationCategory"), registrationCategory);
+                    addGte(predicates, cb, root.get("DateValue"), startDate);
+                    addLte(predicates, cb, root.get("DateValue"), endDate);
+                    predicates.add(root.get("employeeCode").in(chunk));
+                    return cb.and(predicates.toArray(new Predicate[0]));
+                };
+                results.addAll(sealLedgerRepository.findAll(chunkSpec));
+            }
+            Set<Long> seen = new HashSet<>();
+            results.removeIf(r -> !seen.add(r.getSerialNumber()));
+        } else {
+            Specification<EmployeeAgentGDJ> spec = (root, query, cb) -> {
+                List<Predicate> predicates = new ArrayList<>();
+                addEqual(predicates, cb, root.get("registrationCategory"), registrationCategory);
+                addGte(predicates, cb, root.get("DateValue"), startDate);
+                addLte(predicates, cb, root.get("DateValue"), endDate);
+                if (orgEmployeeCodes != null && !orgEmployeeCodes.isEmpty()) {
+                    predicates.add(root.get("employeeCode").in(orgEmployeeCodes));
+                }
+                return cb.and(predicates.toArray(new Predicate[0]));
+            };
+            results = sealLedgerRepository.findAll(spec);
+        }
 
         Set<String> empCodes = new HashSet<>();
         for (var s : results) {
@@ -1260,7 +1278,7 @@ public class HrGenericService {
                 "LEFT JOIN 점포마스터 s ON b.소속사업단 = s.점포코드 " +
                 "LEFT JOIN 사원마스터 e ON b.사원코드 = e.사원코드 " +
                 "LEFT JOIN 사원마스터 e2 ON b.수정사원코드 = e2.사원코드";
-        if (isNotBlank(storeCode) && !"0000000000".equals(storeCode)) {
+        if (isNotBlank(storeCode) && !"0000000000".equals(storeCode) && !"0000000010".equals(storeCode)) {
             Set<String> descendantCodes = organizationService.findDescendantStoreCodes(storeCode);
             if (!descendantCodes.isEmpty()) {
                 String inClause = descendantCodes.stream()
@@ -1798,12 +1816,9 @@ public class HrGenericService {
     private void addGuaranteeRenewalFilter(List<Predicate> predicates,
             jakarta.persistence.criteria.CriteriaBuilder cb,
             jakarta.persistence.criteria.Root<EmployeeJInfoJ> root, String renewalTarget) {
-        if (isNotBlank(renewalTarget)) {
-            // 갱신대상 YYYYMM → 보험종료일이 해당 월 이후인 레코드
-            // (갱신 대상 = 보험종료일이 해당 월 이내 또는 이후의 모든 유효 레코드)
-            String targetEnd = renewalTarget + "99"; // YYYYMM99 → end of that month
-            predicates.add(cb.lessThanOrEqualTo(root.get("insurance2"), targetEnd));
-        }
+        // MegaNet(FPSuretyInsurance_01_s)은 갱신대상을 데이터 필터로 사용하지 않음
+        // Fiddler 검증: 갱신대상=202201 시 4124건 반환, 보험종료일 분포가 202201 전후 모두 포함
+        // → 갱신대상은 표시/하이라이트 용도이며 WHERE 절 필터가 아님
     }
 
     // ── 헬퍼 메서드 ──

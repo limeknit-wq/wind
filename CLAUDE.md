@@ -185,6 +185,23 @@ orgStore.ts 트리 빌드 수정
 - 문자열 값: 4바이트 헤더 `00 15 00 [LEN]` + UTF-8 데이터 (빈 문자열 = LEN=0)
 - 열 순서는 ColumnInfo 섹션의 Column 정의 순서와 동일
 
+### 통계 화면 보험료 필드 매핑 규칙
+
+수수료상세_사원(CommissionDetailEmployee) 필드와 MegaNet 통계 화면 컬럼 매핑:
+- **월초보험료(초회보험료)** = `paidPremium` (납입보험료) — 그대로 합산
+- **월납화보험료** = `paidPremium / 납입주기계수` — 계약마스터(ContractMaster.paymentCycle) 조회 필요
+  - 월납: ÷1, 2월납: ÷2, 3월납: ÷3, 6월납: ÷6, 연납: ÷12, 일시납: 0 (제외)
+  - 구현: `StatsService.calcMonthlyNormalized()` + `getPaymentCycleDivisor()`
+- **환산보험료** = `convertedPremium` (DB 환산보험료) — 사업단DATA에서 실제값 사용 확인 (본사DATA에서는 0이었으나 사업단DATA에서 DB값 확인)
+- **총보험료** = 월초보험료와 동일
+- `settlementMonthPremium` (정산월초): 항상 0
+
+### 통계 검증 공통 잔여 차이 (본사DATA, ISR101 기준)
+- **이은경(M430069) ↔ 이호문(M430540)**: 2건/56,545원 귀속 차이 — MegaNet SP 내부 사원 귀속 로직
+- **김미화(M432117)**: 1건/20,000,000원 추가 — MegaNet SP 내부 제외 조건 추정
+- 위 2건 차이는 #1 영업일보, #3 업적총괄, #4 보험사별현황, #6 부문별업적순위에서 동일하게 나타남
+- #5 월별업적현황은 김미화 포함(6건) → 건수/월초 완전일치 (월납화는 일시납=0 처리)
+
 ## Fiddler 검증 완료 목록
 
 ### Fiddler 디렉토리 구조

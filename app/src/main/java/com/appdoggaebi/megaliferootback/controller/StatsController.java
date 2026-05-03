@@ -102,9 +102,10 @@ public class StatsController {
     public ResponseInsuranceStatusPage getInsuranceStatus(
             @RequestParam(required = false) String storeCode,
             @RequestParam(required = false) String contractDateFrom,
-            @RequestParam(required = false) String contractDateTo) {
+            @RequestParam(required = false) String contractDateTo,
+            @RequestParam(required = false) String insurerCode) {
 
-        return statsService.getInsuranceStatusResponse(storeCode, contractDateFrom, contractDateTo);
+        return statsService.getInsuranceStatusResponse(storeCode, contractDateFrom, contractDateTo, insurerCode);
     }
 
     /**
@@ -113,11 +114,11 @@ public class StatsController {
     @GetMapping("/dept-ranking")
     public ResponseDeptRankingPage getDeptRanking(
             @RequestParam(required = false) String storeCode,
-            @RequestParam(required = false) String performanceMonth,
-            @RequestParam(required = false) String orgLevel,
+            @RequestParam(required = false) String contractDateFrom,
+            @RequestParam(required = false) String contractDateTo,
             @RequestParam(required = false) String insurerCode) {
 
-        return statsService.getDeptRankingResponse(storeCode, performanceMonth, orgLevel, insurerCode);
+        return statsService.getDeptRankingResponse(storeCode, contractDateFrom, contractDateTo, insurerCode);
     }
 
     /**
@@ -137,10 +138,11 @@ public class StatsController {
     @GetMapping("/monthly-performance")
     public ResponseMonthlyPerformancePage getMonthlyPerformance(
             @RequestParam(required = false) String storeCode,
-            @RequestParam(required = false) String performanceMonthFrom,
-            @RequestParam(required = false) String performanceMonthTo) {
+            @RequestParam(required = false) String contractDateFrom,
+            @RequestParam(required = false) String contractDateTo,
+            @RequestParam(required = false) String insurerCode) {
 
-        return statsService.getMonthlyPerformanceResponse(storeCode, performanceMonthFrom, performanceMonthTo);
+        return statsService.getMonthlyPerformanceResponse(storeCode, contractDateFrom, contractDateTo, insurerCode);
     }
 
     /**
@@ -149,8 +151,10 @@ public class StatsController {
     @GetMapping("/performance-summary")
     public ResponsePerformanceOverviewPage getPerformanceSummary(
             @RequestParam(required = false) String storeCode,
-            @RequestParam(required = false) String performanceMonth) {
+            @RequestParam(required = false) String contractDateFrom,
+            @RequestParam(required = false) String contractDateTo,
+            @RequestParam(required = false) String insurerCode) {
 
-        return statsService.getPerformanceSummaryResponse(storeCode, performanceMonth);
+        return statsService.getPerformanceSummaryResponse(storeCode, contractDateFrom, contractDateTo, insurerCode);
     }
 }

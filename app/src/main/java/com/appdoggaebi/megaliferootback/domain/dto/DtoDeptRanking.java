@@ -6,16 +6,22 @@ import lombok.Data;
 public class DtoDeptRanking {
 
     private Integer rank;
+    private String businessUnitCode;
     private String businessUnit;
+    private String headquartersCode;
     private String headquarters;
+    private String branchCode;
     private String branch;
     private String center;
     private String employeeCode;
     private String employeeName;
 
-    // 생손보 장기업적 합계
-    private Long totalPremium;
-    private Long totalConverted;
+    // 전체 합계
+    private Integer totalCount;
+    private Long totalMonthlyPremium;   // 총월납화보험료
+    private Long totalFirstPremium;     // 총초회보험료
+    private Long totalPremium;          // 총보험료
+    private Long totalConverted;        // 총환산
 
     // 생보업적
     private Integer lifeCount;

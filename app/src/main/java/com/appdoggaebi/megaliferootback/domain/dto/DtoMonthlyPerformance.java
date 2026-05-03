@@ -9,12 +9,23 @@ public class DtoMonthlyPerformance {
 
     private String performanceMonth;
 
-    // 합계
-    private Integer contractCount;
-    private Long totalPremium;
-    private Long conversionPremium;
-    private Long monthlyPremium;
-    private Long firstPremium;
+    // 전체 합계
+    private Integer totalCount;
+    private Long totalMonthlyPremium;   // 월납화보험료
+    private Long totalFirstPremium;     // 월초보험료 (초회보험료)
+    private Long totalConverted;        // 환산보험료
+
+    // 생보 합계
+    private Integer lifeCount;
+    private Long lifeMonthlyPremium;
+    private Long lifeFirstPremium;
+    private Long lifeConverted;
+
+    // 손보 합계
+    private Integer nonLifeCount;
+    private Long nonLifeMonthlyPremium;
+    private Long nonLifeFirstPremium;
+    private Long nonLifeConverted;
 
     // ISR별 데이터: key=ISR코드, value=InsuranceMetrics
     private Map<String, DtoInsuranceStatus.InsuranceMetrics> insuranceData;
