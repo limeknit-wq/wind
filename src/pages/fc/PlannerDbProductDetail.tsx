@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { PlannerTopBar } from '../../components/fc';
 
 interface Feature {
   icon: string;
@@ -273,25 +274,15 @@ export default function PlannerDbProductDetail({ data }: { data: ProductDetailDa
 
   return (
     <div className="fcd">
-      <div className="fcd-topbar">
-        <div className="fcd-breadcrumb">
-          <span>DB 스토어</span> <span className="fcdd-breadcrumb-sep">/</span>{' '}
-          <span className="fcdd-breadcrumb-current">{data.breadcrumbName}</span>
-        </div>
-        <div className="fcd-topbar-right">
-          <div className="fcd-search">
-            <input type="text" placeholder="통합 검색 (공지, 상품, 고객)..." />
-            <span className="material-symbols-rounded">search</span>
-          </div>
-          <button className="fcd-icon-btn fcd-icon-btn--badge" title="장바구니" onClick={() => navigate('/planner/cart')}>
-            <span className="material-symbols-rounded">shopping_cart</span>
-            <span className="fcd-badge">2</span>
-          </button>
-          <button className="fcd-icon-btn" title="알림" onClick={() => navigate('/planner/notice')}>
-            <span className="material-symbols-rounded">notifications_none</span>
-          </button>
-        </div>
-      </div>
+      <PlannerTopBar
+        breadcrumb={[
+          { label: 'DB 스토어', onClick: () => navigate('/planner/db-store') },
+          { label: data.breadcrumbName },
+        ]}
+        cartCount={2}
+        onCartClick={() => navigate('/planner/cart')}
+        onNotificationClick={() => navigate('/planner/notice')}
+      />
 
       <div className="fcdd-wrap">
         <div className="fcdd-main">

@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { PlannerTopBar } from '../../components/fc';
 
 /* ── Types ── */
 interface Customer {
@@ -61,36 +62,19 @@ export default function PlannerDesignRequest() {
   return (
     <div className="fcba-page">
 
-      {/* ── Top Header ── */}
-      <div className="fcba-topheader">
-        <div className="fcba-breadcrumb">
-          {view === 'landing' ? (
-            <span className="fcba-bc-active">보험 분석</span>
-          ) : (
-            <>
-              <span className="fcba-bc-muted" style={{ cursor: 'pointer' }} onClick={() => setView('landing')}>보험 분석</span>
-              <span className="fcba-bc-sep">/</span>
-              <span className="fcba-bc-active">설계 진행</span>
-            </>
-          )}
-        </div>
-        <div className="fcba-hdr-right">
-          <div className="fcba-hdr-search">
-            <span className="material-symbols-rounded fcba-hdr-search-ico">search</span>
-            <input
-              className="fcba-hdr-search-input"
-              placeholder="통합 검색 (공지, 상품, 고객)..."
-            />
-          </div>
-          <button className="fcba-hdr-btn" aria-label="장바구니" onClick={() => navigate('/planner/cart')}>
-            <span className="material-symbols-rounded">shopping_cart</span>
-            <span className="fcba-hdr-badge">2</span>
-          </button>
-          <button className="fcba-hdr-btn" aria-label="알림" onClick={() => navigate('/planner/notice')}>
-            <span className="material-symbols-rounded">notifications</span>
-          </button>
-        </div>
-      </div>
+      <PlannerTopBar
+        breadcrumb={
+          view === 'landing'
+            ? [{ label: '보험 분석' }]
+            : [
+                { label: '보험 분석', onClick: () => setView('landing') },
+                { label: '설계 진행' },
+              ]
+        }
+        cartCount={2}
+        onCartClick={() => navigate('/planner/cart')}
+        onNotificationClick={() => navigate('/planner/notice')}
+      />
 
       {/* ══════════════════════════════════════════════
        *  Landing View — 보험 분석

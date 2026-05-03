@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { PlannerTopBar } from '../../components/fc';
 
 /* ── Types ── */
 type Step = 1 | 2 | 3;
@@ -400,31 +401,15 @@ export default function PlannerClaimRequest() {
 
   return (
     <div className="fccl-page">
-      {/* ── Top Header ── */}
-      <div className="fccl-topheader">
-        <div className="fccl-breadcrumb">
-          <span className="fccl-breadcrumb-item">보험 청구</span>
-          <span className="fccl-breadcrumb-sep">/</span>
-          <span className="fccl-breadcrumb-item active">보험 청구 요청</span>
-        </div>
-        <div className="fccl-topheader-right">
-          <div className="fccl-search-wrap">
-            <span className="material-symbols-rounded fccl-search-icon">search</span>
-            <input
-              type="text"
-              className="fccl-search-input"
-              placeholder="통합 검색 (공지, 상품, 고객)..."
-            />
-          </div>
-          <button className="fccl-icon-btn fccl-cart-btn" aria-label="장바구니" onClick={() => navigate('/planner/cart')}>
-            <span className="material-symbols-rounded">shopping_cart</span>
-            <span className="fccl-cart-badge">2</span>
-          </button>
-          <button className="fccl-icon-btn" aria-label="알림" onClick={() => navigate('/planner/notice')}>
-            <span className="material-symbols-rounded">notifications_none</span>
-          </button>
-        </div>
-      </div>
+      <PlannerTopBar
+        breadcrumb={[
+          { label: '보험 청구', onClick: () => navigate('/planner/claim') },
+          { label: '보험 청구 요청' },
+        ]}
+        cartCount={2}
+        onCartClick={() => navigate('/planner/cart')}
+        onNotificationClick={() => navigate('/planner/notice')}
+      />
 
       {/* ── Content ── */}
       <div className="fccl-content">

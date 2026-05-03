@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { PlannerTopBar } from '../../components/fc';
 
 /* ── Types ── */
 type SettingsTab = '프로필 관리' | '결제 및 자산 관리' | '앱 환경 설정';
@@ -69,25 +70,12 @@ export default function PlannerSettings() {
 
   return (
     <div className="fcst-page">
-      {/* ── Top Header ── */}
-      <div className="fcst-topheader">
-        <div className="fcst-breadcrumb">
-          <span className="fcst-breadcrumb-current">환경 설정</span>
-        </div>
-        <div className="fcst-topheader-right">
-          <div className="fcst-search-wrap">
-            <span className="fcst-search-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg></span>
-            <input type="text" className="fcst-search-input" placeholder="통합 검색 (공지, 상품, 고객)..." />
-          </div>
-          <button className="fcst-icon-btn" aria-label="장바구니" style={{ position: 'relative' }} onClick={() => navigate('/planner/cart')}>
-            <img src="/settings/icon-cart.png" alt="장바구니" width={18} height={18} />
-            <span style={{ position: 'absolute', top: 6, right: 6, width: 12, height: 12, borderRadius: 9999, background: 'var(--color-danger)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 9, fontWeight: 700, color: 'var(--text-on-accent)', fontFamily: "'Pretendard', sans-serif", lineHeight: 1 }}>2</span>
-          </button>
-          <button className="fcst-icon-btn" aria-label="알림" onClick={() => navigate('/planner/notice')}>
-            <img src="/settings/icon-notification.png" alt="알림" width={18} height={18} />
-          </button>
-        </div>
-      </div>
+      <PlannerTopBar
+        breadcrumb={[{ label: '환경 설정' }]}
+        cartCount={2}
+        onCartClick={() => navigate('/planner/cart')}
+        onNotificationClick={() => navigate('/planner/notice')}
+      />
 
       {/* ── Content ── */}
       <div className="fcst-content">

@@ -2,8 +2,6 @@ import { useState, type ReactNode } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import PlannerDbProductDetail, { PRODUCT_DETAILS } from './PlannerDbProductDetail';
 import {
-  BellIcon,
-  CartIcon,
   CheckIcon,
   ChevronDownIcon,
   ChevronLeftIcon,
@@ -16,11 +14,11 @@ import {
   HeartIcon,
   ListViewIcon,
   MedicalIcon,
-  SearchIcon,
   UsersIcon,
   VehicleCarIcon,
   XIcon,
 } from '../../components/shared/icons';
+import { PlannerTopBar, PlannerPageHeader } from '../../components/fc';
 
 /* ── 최근 구매 상품 데이터 ── */
 interface RecentPurchase {
@@ -362,37 +360,29 @@ export default function PlannerDbStore() {
   return (
     <div className="fcd">
       <InquiryModal open={inquiryOpen} onClose={() => setInquiryOpen(false)} />
-      <div className="fcd-topbar">
-        <div className="fcd-breadcrumb">
-          <span>DB 스토어</span>
-        </div>
-        <div className="fcd-topbar-right">
-          <div className="fcd-search">
-            <input type="text" placeholder="통합 검색 (공지, 상품, 고객)..." />
-            <SearchIcon size={18} />
-          </div>
-          <button className="fcd-icon-btn fcd-icon-btn--badge" title="장바구니" onClick={() => navigate('/planner/cart')}>
-            <CartIcon size={20} />
-            <span className="fcd-badge">2</span>
-          </button>
-          <button className="fcd-icon-btn" title="알림" onClick={() => navigate('/planner/notice')}>
-            <BellIcon size={20} />
-          </button>
-        </div>
-      </div>
+
+      <PlannerTopBar
+        breadcrumb={[
+          { label: 'DB 스토어', onClick: () => navigate('/planner/db-store') },
+          { label: '프리미엄 마켓 플레이스' },
+        ]}
+        cartCount={2}
+        onCartClick={() => navigate('/planner/cart')}
+        onNotificationClick={() => navigate('/planner/notice')}
+      />
 
       <div className="fcd-scroll">
-        <div className="fcd-content-header">
-          <div className="fcd-content-header-left">
-            <h1 className="fcd-page-title">프리미엄 마켓 플레이스</h1>
-            <p className="fcd-page-sub">
-              지난 24시간 내 검증된 고효율 가망 고객을 확보하세요. 타겟팅된 DB 패키지로 전환율을 높일 수 있습니다.
-            </p>
-          </div>
-          <button className="fcd-charge-btn" onClick={() => navigate('/planner/point-charge')}>
-            <CreditCardIcon size={20} />
-            충전하기
-          </button>
+        <div className="fcd-pageheader-wrap">
+          <PlannerPageHeader
+            title="프리미엄 마켓 플레이스"
+            subtitle="지난 24시간 내 검증된 고효율 가망 고객을 확보하세요. 타겟팅된 DB 패키지로 전환율을 높일 수 있습니다."
+            rightAction={
+              <button className="fcd-charge-btn" onClick={() => navigate('/planner/point-charge')}>
+                <CreditCardIcon size={20} />
+                충전하기
+              </button>
+            }
+          />
         </div>
 
         <div className="fcd-infobar">

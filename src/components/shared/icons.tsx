@@ -249,12 +249,12 @@ export function LinkIcon({ size = 16 }: IconProps) {
   );
 }
 
-export function CartIcon({ size = 18 }: IconProps) {
+export function CartIcon({ size = 20 }: IconProps) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
-      <path d="M3 6h18" />
-      <path d="M16 10a4 4 0 0 1-8 0" />
+    <svg width={size} height={size} viewBox="0 0 20 20" fill="none">
+      <path d="M5 2L3 5V17C3 17.55 3.45 18 4 18H16C16.55 18 17 17.55 17 17V5L15 2H5Z" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M3 5H17" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+      <path d="M13 8C13 9.66 11.66 11 10 11C8.34 11 7 9.66 7 8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }

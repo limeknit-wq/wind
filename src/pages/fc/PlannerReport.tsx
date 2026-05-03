@@ -1,10 +1,12 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   DownloadIcon,
   FileCheckIcon,
   SearchIcon,
   WriteIcon,
 } from '../../components/shared/icons';
+import { PlannerTopBar } from '../../components/fc';
 
 /* ── Types ────────────────────────────────────────────────── */
 type FilterTab = '전체' | '지급 대기' | '정산 완료';
@@ -158,6 +160,7 @@ function GoalModal({ onClose }: { onClose: () => void }) {
 
 /* ── Component ───────────────────────────────────────────── */
 export default function PlannerReport() {
+  const navigate = useNavigate();
   const [search, setSearch] = useState('');
   const [activeTab, setActiveTab] = useState<FilterTab>('전체');
   const [page] = useState(1);
@@ -173,6 +176,14 @@ export default function PlannerReport() {
 
   return (
     <div className="fc-page">
+      <PlannerTopBar
+        breadcrumb={[{ label: '실적 리포트' }]}
+        cartCount={2}
+        onCartClick={() => navigate('/planner/cart')}
+        onNotificationClick={() => navigate('/planner/notice')}
+      />
+
+      <div className="fc-page-content">
       {/* ── Page header ───────────────────────────────────── */}
       <div className="fc-page-header">
         <div className="fc-page-header__left">
@@ -386,6 +397,8 @@ export default function PlannerReport() {
             <button className="fcr-page-nav" aria-label="다음 페이지">&#8250;</button>
           </div>
         </div>
+      </div>
+
       </div>
 
       {/* ── Goal Setting Modal ── */}

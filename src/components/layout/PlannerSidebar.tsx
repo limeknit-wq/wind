@@ -48,12 +48,12 @@ const menuItems: MenuItem[] = [
     path: '/planner/education',
     subItems: [
       { label: '전체 강의', key: 'all', path: '/planner/education' },
-      { label: '나의 강의실', key: 'my', path: '/planner/education/my' },
+      { label: '나의 강의실', key: 'my', path: '/planner/education/my-classroom' },
       { label: '강의 관리', key: 'manage', path: '/planner/education/manage' },
       { label: '수강 관리', key: 'enrollment', path: '/planner/education/enrollment' },
     ],
   },
-  { icon: 'analytics', label: '설계 요청', path: '/planner/design-request' },
+  { icon: 'analytics', label: '보험 분석', path: '/planner/design-request' },
   {
     icon: 'receipt_long',
     label: '보험 청구',
@@ -96,9 +96,6 @@ export default function PlannerSidebar() {
 
   function handleItemClick(item: MenuItem) {
     if (item.subItems) {
-      if (!location.pathname.startsWith(item.path)) {
-        navigate(item.path);
-      }
       toggleMenu(item.path);
       return;
     }
@@ -147,24 +144,33 @@ export default function PlannerSidebar() {
                 )}
               </button>
 
-              {hasSub && isOpen && (
-                <div className="ps-submenu">
-                  {item.subItems!.map((sub) => {
-                    const isSubActive = sub.path
-                      ? location.pathname.startsWith(sub.path)
-                      : isOnPath && activeSubKey === sub.key;
-                    return (
-                      <button
-                        key={sub.key}
-                        className={`ps-subitem${isSubActive ? ' active' : ''}`}
-                        onClick={() => handleSubItemClick(item, sub)}
-                      >
-                        <span className="ps-subitem-label">{sub.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
+              {hasSub && isOpen && (() => {
+                const subItems = item.subItems!;
+                // 가장 구체적(긴 path)인 sub-item 하나만 활성으로 처리.
+                // 예: /planner/education/my-classroom 에서 /planner/education 으로 시작하는 '전체 강의'와
+                // /planner/education/my-classroom 으로 시작하는 '나의 강의실'이 동시에 startsWith 매칭되는 것을 방지.
+                const longestMatchKey = subItems
+                  .filter((s) => s.path && location.pathname.startsWith(s.path))
+                  .sort((a, b) => (b.path?.length ?? 0) - (a.path?.length ?? 0))[0]?.key;
+                return (
+                  <div className="ps-submenu">
+                    {subItems.map((sub) => {
+                      const isSubActive = sub.path
+                        ? sub.key === longestMatchKey
+                        : isOnPath && activeSubKey === sub.key;
+                      return (
+                        <button
+                          key={sub.key}
+                          className={`ps-subitem${isSubActive ? ' active' : ''}`}
+                          onClick={() => handleSubItemClick(item, sub)}
+                        >
+                          <span className="ps-subitem-label">{sub.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                );
+              })()}
 
               {(item.path === '/planner/db-store' || item.path === '/planner/hero') && <div className="ps-divider" />}
             </div>
