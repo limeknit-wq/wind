@@ -84,7 +84,8 @@ export default function PlannerNotice() {
       <PlannerTopBar
         breadcrumb={[
           { label: '홈', onClick: () => navigate('/planner') },
-          { label: '주요 소식 & 공지사항' },
+          { label: '주요 소식 & 공지사항', onClick: () => navigate('/planner/notice') },
+          { label: '공지사항' },
         ]}
         cartCount={2}
         onCartClick={() => navigate('/planner/cart')}
