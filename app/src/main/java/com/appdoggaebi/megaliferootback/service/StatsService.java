@@ -2424,7 +2424,7 @@ public class StatsService {
                                                                   String orgLevel, String contractStatus,
                                                                   String employmentType, String paymentMethod,
                                                                   String productType, String employeeCode,
-                                                                  String includeSubOrg) {
+                                                                  String includeSubOrg, String dataSource) {
         ResponseInsuranceStatusPage response = new ResponseInsuranceStatusPage();
         try {
             List<DtoInsuranceStatus> list = getInsuranceStatus(storeCode, contractDateFrom, contractDateTo, insurerCode,
@@ -2449,7 +2449,8 @@ public class StatsService {
                                                           String contractDateTo, String insurerCode,
                                                           String insurerType, String rankingType,
                                                           String queryType, String contractStatus,
-                                                          String paymentMethod, String productType) {
+                                                          String paymentMethod, String productType,
+                                                          String dataSource) {
         ResponseDeptRankingPage response = new ResponseDeptRankingPage();
         try {
             List<DtoDeptRanking> list = getDeptRanking(storeCode, contractDateFrom, contractDateTo, insurerCode,
@@ -2470,7 +2471,10 @@ public class StatsService {
         return response;
     }
 
-    public ResponseInsuranceRankingPage getInsuranceRankingResponse(String storeCode, String performanceMonth) {
+    public ResponseInsuranceRankingPage getInsuranceRankingResponse(String storeCode, String performanceMonth,
+                                                                      String rankingType, String registrationType,
+                                                                      String insurerCode, String viewType,
+                                                                      String dataSource) {
         ResponseInsuranceRankingPage response = new ResponseInsuranceRankingPage();
         try {
             List<DtoInsuranceRanking> list = getInsuranceRanking(storeCode, performanceMonth);
@@ -2495,7 +2499,7 @@ public class StatsService {
                                                                        String insurerCode, String insurerType,
                                                                        String productType, String contractStatus,
                                                                        String employmentType, String paymentMethod,
-                                                                       String employeeCode) {
+                                                                       String employeeCode, String dataSource) {
         ResponseMonthlyPerformancePage response = new ResponseMonthlyPerformancePage();
         try {
             List<DtoMonthlyPerformance> list = getMonthlyPerformance(storeCode, contractDateFrom, contractDateTo, insurerCode,
@@ -2521,7 +2525,8 @@ public class StatsService {
                                                                           String paymentMethod, String orgLevel,
                                                                           String contractType, String insurerType,
                                                                           String insurerCode, String employeeName,
-                                                                          String includeSubOrg) {
+                                                                          String employeeCode, String includeSubOrg,
+                                                                          String dataSource) {
         ResponseDailyReportByPersonPage response = new ResponseDailyReportByPersonPage();
         try {
             List<DtoDailyReportByPerson> list = getDailyReportByPerson(
@@ -2548,7 +2553,8 @@ public class StatsService {
                                                                      String paymentMethod, String orgLevel,
                                                                      String contractType, String insurerType,
                                                                      String insurerCode, String employeeName,
-                                                                     String includeSubOrg) {
+                                                                     String employeeCode, String includeSubOrg,
+                                                                     String dataSource) {
         ResponseDailyReportByOrgPage response = new ResponseDailyReportByOrgPage();
         try {
             List<DtoDailyReportByOrg> list = getDailyReportByOrg(
@@ -2602,7 +2608,8 @@ public class StatsService {
                                                                          String contractStatus, String paymentMethod,
                                                                          String productType, String employeeCode,
                                                                          String employmentType,
-                                                                         String orgLevel, String includeSubOrg) {
+                                                                         String orgLevel, String includeSubOrg,
+                                                                         String dataSource) {
         ResponsePerformanceOverviewPage response = new ResponsePerformanceOverviewPage();
         try {
             List<DtoPerformanceOverview> list = getPerformanceSummary(storeCode, contractDateFrom, contractDateTo,

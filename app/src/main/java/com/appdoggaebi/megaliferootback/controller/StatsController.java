@@ -47,11 +47,13 @@ public class StatsController {
             @RequestParam(required = false) String insurerType,
             @RequestParam(required = false) String insurerCode,
             @RequestParam(required = false) String employeeName,
-            @RequestParam(required = false) String includeSubOrg) {
+            @RequestParam(required = false) String employeeCode,
+            @RequestParam(required = false) String includeSubOrg,
+            @RequestParam(required = false) String dataSource) {
 
         return statsService.getDailyReportByPersonResponse(
                 storeCode, contractDateFrom, contractDateTo, paymentMethod, orgLevel,
-                contractType, insurerType, insurerCode, employeeName, includeSubOrg);
+                contractType, insurerType, insurerCode, employeeName, employeeCode, includeSubOrg, dataSource);
     }
 
     /**
@@ -68,11 +70,13 @@ public class StatsController {
             @RequestParam(required = false) String insurerType,
             @RequestParam(required = false) String insurerCode,
             @RequestParam(required = false) String employeeName,
-            @RequestParam(required = false) String includeSubOrg) {
+            @RequestParam(required = false) String employeeCode,
+            @RequestParam(required = false) String includeSubOrg,
+            @RequestParam(required = false) String dataSource) {
 
         return statsService.getDailyReportByOrgResponse(
                 storeCode, contractDateFrom, contractDateTo, paymentMethod, orgLevel,
-                contractType, insurerType, insurerCode, employeeName, includeSubOrg);
+                contractType, insurerType, insurerCode, employeeName, employeeCode, includeSubOrg, dataSource);
     }
 
     /**
@@ -111,10 +115,11 @@ public class StatsController {
             @RequestParam(required = false) String paymentMethod,
             @RequestParam(required = false) String productType,
             @RequestParam(required = false) String employeeCode,
-            @RequestParam(required = false) String includeSubOrg) {
+            @RequestParam(required = false) String includeSubOrg,
+            @RequestParam(required = false) String dataSource) {
 
         return statsService.getInsuranceStatusResponse(storeCode, contractDateFrom, contractDateTo, insurerCode,
-                insurerType, orgLevel, contractStatus, employmentType, paymentMethod, productType, employeeCode, includeSubOrg);
+                insurerType, orgLevel, contractStatus, employmentType, paymentMethod, productType, employeeCode, includeSubOrg, dataSource);
     }
 
     /**
@@ -131,10 +136,11 @@ public class StatsController {
             @RequestParam(required = false) String queryType,
             @RequestParam(required = false) String contractStatus,
             @RequestParam(required = false) String paymentMethod,
-            @RequestParam(required = false) String productType) {
+            @RequestParam(required = false) String productType,
+            @RequestParam(required = false) String dataSource) {
 
         return statsService.getDeptRankingResponse(storeCode, contractDateFrom, contractDateTo, insurerCode,
-                insurerType, rankingType, queryType, contractStatus, paymentMethod, productType);
+                insurerType, rankingType, queryType, contractStatus, paymentMethod, productType, dataSource);
     }
 
     /**
@@ -143,9 +149,15 @@ public class StatsController {
     @GetMapping("/insurance-ranking")
     public ResponseInsuranceRankingPage getInsuranceRanking(
             @RequestParam(required = false) String storeCode,
-            @RequestParam(required = false) String performanceMonth) {
+            @RequestParam(required = false) String performanceMonth,
+            @RequestParam(required = false) String rankingType,
+            @RequestParam(required = false) String registrationType,
+            @RequestParam(required = false) String insurerCode,
+            @RequestParam(required = false) String viewType,
+            @RequestParam(required = false) String dataSource) {
 
-        return statsService.getInsuranceRankingResponse(storeCode, performanceMonth);
+        return statsService.getInsuranceRankingResponse(storeCode, performanceMonth,
+                rankingType, registrationType, insurerCode, viewType, dataSource);
     }
 
     /**
@@ -162,10 +174,11 @@ public class StatsController {
             @RequestParam(required = false) String contractStatus,
             @RequestParam(required = false) String employmentType,
             @RequestParam(required = false) String paymentMethod,
-            @RequestParam(required = false) String employeeCode) {
+            @RequestParam(required = false) String employeeCode,
+            @RequestParam(required = false) String dataSource) {
 
         return statsService.getMonthlyPerformanceResponse(storeCode, contractDateFrom, contractDateTo, insurerCode,
-                insurerType, productType, contractStatus, employmentType, paymentMethod, employeeCode);
+                insurerType, productType, contractStatus, employmentType, paymentMethod, employeeCode, dataSource);
     }
 
     /**
@@ -184,10 +197,11 @@ public class StatsController {
             @RequestParam(required = false) String productType,
             @RequestParam(required = false) String paymentMethod,
             @RequestParam(required = false) String employeeCode,
-            @RequestParam(required = false) String includeSubOrg) {
+            @RequestParam(required = false) String includeSubOrg,
+            @RequestParam(required = false) String dataSource) {
 
         return statsService.getPerformanceSummaryResponse(storeCode, contractDateFrom, contractDateTo,
                 insurerCode, insurerType, contractStatus, paymentMethod, productType, employeeCode, employmentType,
-                orgLevel, includeSubOrg);
+                orgLevel, includeSubOrg, dataSource);
     }
 }

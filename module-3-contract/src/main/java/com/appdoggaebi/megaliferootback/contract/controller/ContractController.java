@@ -39,6 +39,9 @@ public class ContractController {
             @RequestParam(required = false) String storeCode,
             @RequestParam(required = false) String collectionStatus,
             @RequestParam(required = false) String contractTransferType,
+            @RequestParam(required = false) String paymentMethod,
+            @RequestParam(required = false) String lastPaymentMonthFrom,
+            @RequestParam(required = false) String lastPaymentMonthTo,
             @RequestParam(required = false) String managementMode,
             @PageableDefault(size = 20) Pageable pageable) {
 
@@ -49,6 +52,7 @@ public class ContractController {
                 recruitEmployeeCode, collectionEmployeeCode,
                 contractType, insuranceTypeCode, productGroup,
                 storeCode, collectionStatus, contractTransferType,
+                paymentMethod, lastPaymentMonthFrom, lastPaymentMonthTo,
                 managementMode, pageable);
     }
 
