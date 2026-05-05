@@ -4,6 +4,8 @@ Meganet을 개발한 업체로부터 덤프파일을 받아서 데이터와 테�
 fiddler를 이용해서 request, response 정보를 이용해 복구할것이다.
 아직 POST 요청은 할 단계가 아님
 
+## 프로젝트 경로 및 환경
+
 백엔드 디렉토리 /Users/kimkinam/Desktop/megalife/megalife-back
 프론트 디렉토리 /Users/kimkinam/Desktop/megalife/megalife-front
 정리표 https://docs.google.com/spreadsheets/d/16NGnFFJA8-lKPD0CCHaFNbBeeTYlTewtTq5xwRmO37Y/edit?usp=sharing
@@ -15,6 +17,107 @@ fiddler를 이용해서 request, response 정보를 이용해 복구할것이다
   - GCP 콘솔에서 Google Sheets API 사용 설정 완료
   - Python 라이브러리: `gspread` + `google-auth` (--break-system-packages로 설치됨)
 서버 실행: `cd /Users/kimkinam/Desktop/megalife/megalife_back && ./gradlew :app:bootRun` (포트 8080)
+
+---
+
+## 자율 작업 가이드 (이 파일만으로 작업 가능하도록)
+
+이 CLAUDE.md를 읽는 것만으로 다음 클로드 세션이 자율적으로 작업할 수 있어야 한다.
+작업의 핵심은 **MegaNet 원본 화면을 100% 동일하게 재현**하는 것이다.
+
+### 참조 자료 위치 (fiddler/ 디렉토리)
+```
+fiddler/
+├── 1_인사조직/       (HR/조직 관련 화면)
+├── 2_계약관리/       (계약 관련 화면)
+└── 3_통계관리/       (통계/마감 관련 화면)
+```
+각 화면 디렉토리에 3종 파일:
+- **`.png` (스크린샷)**: MegaNet 원본 UI — **필터 종류/배치/옵션값/라벨**의 정답
+- **`.txt` (필드목록)**: 해당 화면 데이터 테이블의 **컬럼 헤더** 정의 (탭 구분)
+- **`.saz` (트래픽)**: 실제 HTTP 요청/응답 — **데이터 건수 검증**용
+
+### 파일명 규칙
+파일명이 곧 필터 조건: `[메뉴경로]_필터_[조직]_[날짜범위]_[보험사]_[기타필터].확장자`
+예: `통계관리_마감현황(본사DATA)_업적총괄_필터_조직메가라이프_조회기간 220101~220131_보험사생보교보생명.png`
+
+---
+
+## 프론트엔드 화면 구현 작업 절차
+
+**작업 대상**: 프론트 소스 `/Users/kimkinam/Desktop/megalife/megalife-front/src/pages/`
+
+### 1단계: 스크린샷(.png) 기반 필터 검증/수정
+
+스크린샷은 MegaNet 원본 UI의 정답이다. 프론트엔드 페이지의 필터가 스크린샷과 불일치하면 수정해야 한다.
+
+**검증 항목**:
+1. **필터 종류**: 스크린샷에 있는 필터가 프론트에도 있는지 (예: 조직, 보험사, 계약구분, 관리구분, 조회기간, 계약상태, 수납상태, 상품구분, 납입방법, 재직구분, 사번 등)
+2. **필터 옵션값**: 라디오/셀렉트의 옵션이 스크린샷과 동일한지
+   - 예: 보험사 라디오 → 스크린샷에 "전체/생보/손보" 3개 있으면 동일하게
+   - 예: 관리구분 → 스크린샷에 "수금사원/모집사원" 있으면 동일하게
+3. **필터 배치/순서**: FilterRow 안에서의 배치가 스크린샷과 일치하는지
+4. **기본 선택값**: 스크린샷에서 선택되어 있는 기본값과 프론트의 기본 state가 일치하는지
+5. **필터 라벨**: 스크린샷의 라벨명("·조직", "·보험사", "·조회기간" 등)과 프론트 라벨 일치 여부
+
+**주의사항**:
+- 필터 value는 반드시 DB 실제 저장값 사용 (한글: '장기','일반' / 영문코드 금지)
+- 프론트 상수 파일: `/src/constants/options.ts` — 가능하면 여기서 공통 옵션 가져올 것
+- 페이지별 하드코딩된 옵션이 스크린샷과 불일치하면 스크린샷 기준으로 수정
+
+### 1-1단계: 프론트-백엔드 파라미터 동기화 (필수)
+
+**현재 문제**: 프론트에서 스크린샷 기준으로 필터를 추가/수정했지만, 백엔드 컨트롤러/서비스가 해당 파라미터를 아직 안 받는 경우가 많다.
+프론트에서 보내는 파라미터가 백엔드에서 무시되면 필터가 작동하지 않는다.
+
+**프론트 필터 수정 시 반드시 함께 확인할 것**:
+1. 프론트 API 호출부 확인: `src/api/` 해당 API 파일에서 어떤 파라미터를 보내는지 확인
+2. 백엔드 컨트롤러 확인: 해당 엔드포인트의 `@RequestParam` 목록과 대조
+3. **프론트가 보내는데 백엔드가 안 받는 파라미터** → 백엔드 컨트롤러 + 서비스 + Specification에 추가
+4. 백엔드 수정 범위:
+   - **Controller**: `@RequestParam` 파라미터 추가
+   - **Service**: 파라미터를 Specification/쿼리에 전달
+   - **Specification** (JPA): 해당 필터 조건 추가 (equals, contains, between 등)
+   - **DTO/Response**: 필요시 응답 필드 추가
+
+**파라미터 이름은 스크린샷 기준**:
+- 어떤 파라미터가 필요한지는 해당 화면의 `.png` 스크린샷에 보이는 필터가 정답
+- 스크린샷에 있는 필터 → 프론트에 구현 → 백엔드에서도 받아서 처리
+- 스크린샷에 없는 필터 → 프론트/백엔드 모두 불필요
+
+### 2단계: 필드목록(.txt) 기반 테이블 컬럼 매칭
+
+`.txt` 파일은 해당 화면의 데이터 그리드에 표시되어야 할 컬럼 목록이다.
+
+**txt 파일 형식**:
+- 탭 구분으로 컬럼 헤더 나열
+- 다중 그리드 화면은 빈 줄로 섹션 구분 (예: 상단 목록 + 하단 상세)
+- 괄호로 그룹 헤더 표시: `건수(생보계-생명보험)` → 상위 헤더 "생보계-생명보험" 아래 "건수"
+
+**작업 방법**:
+1. txt 파일에서 컬럼 목록 확인
+2. 프론트 페이지의 테이블 컬럼 정의와 비교
+3. 누락/초과/순서 불일치 컬럼 수정
+4. 컬럼명(한글 헤더)이 txt와 일치하도록 맞춤
+5. 백엔드 API 응답에 해당 필드가 있는지 확인 → 없으면 백엔드도 수정
+
+### 3단계: SAZ 기반 데이터 건수 검증
+
+아래 "Fiddler 검증 절차" 섹션 참조. 백엔드 비즈니스 로직이 구현된 화면에서 수행.
+
+### 작업 우선순위
+1. 스크린샷과 필터가 안 맞는 페이지 → **프론트 필터 수정 + 백엔드 파라미터 동기화** (가장 시급)
+2. txt 컬럼과 테이블이 안 맞는 페이지 → 컬럼 수정
+3. SAZ 건수 불일치 → 백엔드 비즈니스 로직 수정
+4. 백엔드 미구현 화면 → 새로 구현
+
+**주의**: 1번 작업 시 프론트만 고치고 백엔드를 안 고치면 필터가 동작하지 않는다. 반드시 프론트+백엔드 세트로 수정할 것.
+
+### 작업 완료 후 기록
+- 작업한 내용을 `meganet_clone_history/` 해당 모듈 파일에 기록
+- 이 CLAUDE.md에 새로 발견한 필터 규칙/주의사항 추가
+
+---
 
 ## Fiddler 검증 절차 (SAZ 파일 기반)
 
@@ -219,3 +322,78 @@ orgStore.ts 트리 빌드 수정
 ### 모듈별 상세 검증 기록
 - **인사조직 (module-2-hr)**: `meganet_clone_history/2_hr.md`
 - **계약관리 (module-3-contract)**: `meganet_clone_history/3_contract.md`
+- **통계관리 (module-4-stats)**: `meganet_clone_history/4_statistics.md`
+
+## Fiddler 참조 파일 인벤토리
+
+총 158개 파일 (29 txt, 65 saz, 64 png) — 아래는 화면별 매핑
+
+### 1_인사조직 (44 png, 42 saz, 17 txt)
+| 화면 | png | txt | saz | 프론트 페이지 경로 |
+|------|-----|-----|-----|-------------------|
+| 조직(지점코드) 관리 | O | - | O | `2_hr/0_org-basic/` |
+| 조직현황 | O | - | O | `2_hr/0_org-basic/` |
+| 보험사지점코드조회 | O | - | O | `2_hr/0_org-basic/` |
+| 보험사지점코드관리(본사) | O | - | O | `2_hr/0_org-basic/` |
+| 협회_개설,변경,폐점 신청 | O | - | O | `2_hr/0_org-basic/` |
+| 협회_지점현황 | O | - | O | `2_hr/0_org-basic/` |
+| 직무담당 연락망 (사업단/지점) | O×2 | - | O | `2_hr/0_org-basic/` |
+| 보험사전산신청 | O | - | O | `2_hr/1_branch-asset/` |
+| 사업단(전산,비품)관리 | O | - | O | `2_hr/1_branch-asset/` |
+| 후보자등록 | O | - | O | `2_hr/2_candidate/` |
+| 재입사(전출입)신청 | O | - | O | `2_hr/2_candidate/` |
+| 사원정보(관리자) | O | - | O | `2_hr/3_employee/` |
+| 사원정보 | O | - | O | `2_hr/3_employee/` |
+| 사원현황조회 | O | - | O | `2_hr/3_employee/` |
+| 지점별 재적 | O | - | O | `2_hr/3_employee/` |
+| 사용인코드(사업단/보험사/사원) | O×3 | - | O | `2_hr/3_employee/` |
+| 보수교육관리 | O | - | O | `2_hr/3_employee/` |
+| 위촉신청(지점) | O | **O** | O | `2_hr/4_insurance-app/` |
+| 위촉신청관리(사업단,본사) | O | **O** | O | `2_hr/4_insurance-app/` |
+| 보험사해촉신청 | O | **O** | O | `2_hr/4_insurance-app/` |
+| 보험사소속이동신청 | O | **O** | O | `2_hr/4_insurance-app/` |
+| 보험사지점코드신청 | O×2 | **O** | O | `2_hr/4_insurance-app/` |
+| FC인사양식 | O | **O** | O | `2_hr/4_insurance-app/` |
+| 퇴사신청관리 | O | **O** | O | `2_hr/5_resignation/` |
+| 증명서발급관리 | O | **O** | O | `2_hr/6_certificate/` |
+| FC소득신고리스트 | O | **O** | O | `2_hr/6_certificate/` |
+| 서울보증보험관리 | O×3 | **O** | O | `2_hr/7_financial-guarantee/` |
+| 재정보증이력조회 | O | **O** | O | `2_hr/7_financial-guarantee/` |
+| 법원서류관리 | O | **O** | O | `2_hr/7_financial-guarantee/` |
+| 본사(전산,비품)관리 | O | **O** | O | `2_hr/8_office-staff/` |
+| 법인서류신청 | O | **O** | O | `2_hr/9_business-support/` |
+| 사용인감대장 | O×2 | **O** | O | `2_hr/9_business-support/` |
+| 사업단비번관리 | O | **O** | O | `2_hr/9_business-support/` |
+
+### 2_계약관리 (13 png, 15 saz, 0 txt)
+| 화면 | png | txt | saz | 프론트 페이지 경로 |
+|------|-----|-----|-----|-------------------|
+| 신계약 마감조회(전월) | O | - | O | `3_contract/0_contract-hq/` |
+| 계약현황(본사) | O | - | O | `3_contract/0_contract-hq/` |
+| 계약현황 본사(조직) | O | - | O | `3_contract/0_contract-hq/` |
+| 미유지(연체,실효) | O | - | O | `3_contract/0_contract-hq/` |
+| 유지율(확정) | O | - | O | `3_contract/0_contract-hq/` |
+| 유지율(고액) | O | - | O | `3_contract/0_contract-hq/` |
+| 계약등록(사업단) | O | - | O | `3_contract/1_contract-bu/` |
+| 계약현황 사업단(조직) | O | - | O | `3_contract/1_contract-bu/` |
+| 계약간편등록(사업단) | O | - | O | `3_contract/1_contract-bu/` |
+| 쉐어현황 | O | - | O | `3_contract/1_contract-bu/` |
+| 확인서출력 | O | - | O | `3_contract/2_product-compare/` |
+| 수금이관 조회 | O | - | O | `3_contract/3_collection-transfer/` |
+
+### 3_통계관리 (12 png, 8 saz, 12 txt)
+본사DATA와 사업단DATA 각각 동일 6개 화면
+| 화면 | png | txt | saz | 프론트 페이지 경로 |
+|------|-----|-----|-----|-------------------|
+| 영업일보(인별,조직) | O×2 | **O×2** | O | `4_stats/` |
+| 보험사별 실적순위 | O×2 | **O×2** | O | `4_stats/` |
+| 업적총괄 | O×2 | **O×2** | O | `4_stats/` |
+| 보험사별현황 | O×2 | **O×2** | O | `4_stats/` |
+| 월별업적현황 | O×2 | **O×2** | O | `4_stats/` |
+| 부문별업적순위 | O×2 | **O×2** | O | `4_stats/` |
+
+### 프론트↔Fiddler 매핑 규칙
+- 프론트 `src/pages/` 번호 = Fiddler 디렉토리 번호와 1칸 차이
+  - fiddler `1_인사조직` → 프론트 `2_hr`
+  - fiddler `2_계약관리` → 프론트 `3_contract`
+  - fiddler `3_통계관리` → 프론트 `4_stats`

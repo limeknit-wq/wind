@@ -132,10 +132,9 @@ public class StatsService {
         }
 
         Set<String> result = employees.stream()
-                .filter(e -> !"Y".equals(e.getResignedYn()) && !"T".equals(e.getResignedYn()))
                 .map(SyClosingEmployeeMaster::getEmployeeCode)
                 .collect(Collectors.toSet());
-        log.debug("마감 스냅샷 사원 {} 명 (퇴직제외, 월도={}, 점포수={})", result.size(), performanceMonth, descendants.size());
+        log.debug("마감 스냅샷 사원 {} 명 (퇴직포함, 월도={}, 점포수={})", result.size(), performanceMonth, descendants.size());
         return result;
     }
 
@@ -741,7 +740,7 @@ public class StatsService {
 
         if (!StringUtils.hasText(performanceMonth)) return List.of();
 
-        // 1. 조직 필터: 현재 사원마스터 기준 (SP의 사원마스터V 동일)
+        // 1. 조직 필터: 현재 사원마스터 기준 (SP의 사원마스터V.직상점포코드 JOIN F_ORG_TopDown)
         Set<String> empCodes = resolveEmployeeCodesCurrentOrg(storeCode);
 
         // 2. 당월 날짜 범위
@@ -954,13 +953,19 @@ public class StatsService {
     /**
      * 업적총괄 - CommissionDetailEmployee 기반, 조직 계층 트리 구조
      * MegaNet TX: Achievement_s
-     * 파라미터: contractDateFrom, contractDateTo, storeCode, insurerCode
+     * 파라미터: contractDateFrom, contractDateTo, storeCode, insurerCode, insurerType,
+     *          contractStatus, paymentMethod, productType, employeeCode, employmentType
      */
     public List<DtoPerformanceOverview> getPerformanceSummary(String storeCode,
                                                                String contractDateFrom, String contractDateTo,
-                                                               String insurerCode) {
-        log.debug("getPerformanceSummary - storeCode: {}, from: {}, to: {}, insurer: {}",
-                storeCode, contractDateFrom, contractDateTo, insurerCode);
+                                                               String insurerCode, String insurerType,
+                                                               String contractStatus, String paymentMethod,
+                                                               String productType, String employeeCode,
+                                                               String employmentType) {
+        log.debug("getPerformanceSummary - storeCode: {}, from: {}, to: {}, insurer: {}, insurerType: {}, " +
+                        "contractStatus: {}, paymentMethod: {}, productType: {}, employeeCode: {}, employmentType: {}",
+                storeCode, contractDateFrom, contractDateTo, insurerCode, insurerType,
+                contractStatus, paymentMethod, productType, employeeCode, employmentType);
 
         String perfMonth = toPerformanceMonth(contractDateFrom);
         if (perfMonth == null) return List.of();
@@ -970,18 +975,52 @@ public class StatsService {
 
         Set<String> empCodes = resolveEmployeeCodes(storeCode, perfMonth);
 
-        // 당월 데이터: FC + 계약일자 범위 + ISR 필터
+        // 당월 데이터: FC + 계약일자 범위
         List<CommissionDetailEmployee> details = fetchCommissionDetails(perfMonth, empCodes, null)
                 .stream()
                 .filter(d -> "FC".equals(d.getCommissionType()))
                 .collect(Collectors.toList());
         details = filterByContractDateRange(details, from, to);
+
+        // 보험사코드 필터 (특정 보험사)
         if (StringUtils.hasText(insurerCode)) {
             details = details.stream()
                     .filter(d -> insurerCode.equals(d.getPartnerCompany()))
                     .collect(Collectors.toList());
         }
-        log.info("getPerformanceSummary 당월: FC+계약일자+ISR 필터 후 {}건", details.size());
+        // 보험사 유형 필터 (생보/손보)
+        if (StringUtils.hasText(insurerType)) {
+            if ("생보".equals(insurerType)) {
+                details = details.stream().filter(d -> isLifeInsurance(d.getPartnerCompany())).collect(Collectors.toList());
+            } else if ("손보".equals(insurerType)) {
+                details = details.stream().filter(d -> isNonLifeInsurance(d.getPartnerCompany())).collect(Collectors.toList());
+            }
+        }
+        // 계약상태 필터
+        if (StringUtils.hasText(contractStatus)) {
+            details = details.stream()
+                    .filter(d -> contractStatus.equals(d.getContractStatus()))
+                    .collect(Collectors.toList());
+        }
+        // 납입방법 필터
+        if (StringUtils.hasText(paymentMethod)) {
+            details = details.stream()
+                    .filter(d -> paymentMethod.equals(d.getPaymentMethod()))
+                    .collect(Collectors.toList());
+        }
+        // 상품구분 필터
+        if (StringUtils.hasText(productType)) {
+            details = details.stream()
+                    .filter(d -> productType.equals(d.getProductCategory()))
+                    .collect(Collectors.toList());
+        }
+        // 사번 필터
+        if (StringUtils.hasText(employeeCode)) {
+            details = details.stream()
+                    .filter(d -> employeeCode.equals(d.getEmployeeCode()))
+                    .collect(Collectors.toList());
+        }
+        log.info("getPerformanceSummary 당월: 전체 필터 후 {}건", details.size());
 
         // 전월 데이터: 동일 필터
         String prevMonth = calcPrevMonth(perfMonth);
@@ -998,6 +1037,25 @@ public class StatsService {
                     .filter(d -> insurerCode.equals(d.getPartnerCompany()))
                     .collect(Collectors.toList());
         }
+        if (StringUtils.hasText(insurerType)) {
+            if ("생보".equals(insurerType)) {
+                prevDetails = prevDetails.stream().filter(d -> isLifeInsurance(d.getPartnerCompany())).collect(Collectors.toList());
+            } else if ("손보".equals(insurerType)) {
+                prevDetails = prevDetails.stream().filter(d -> isNonLifeInsurance(d.getPartnerCompany())).collect(Collectors.toList());
+            }
+        }
+        if (StringUtils.hasText(contractStatus)) {
+            prevDetails = prevDetails.stream().filter(d -> contractStatus.equals(d.getContractStatus())).collect(Collectors.toList());
+        }
+        if (StringUtils.hasText(paymentMethod)) {
+            prevDetails = prevDetails.stream().filter(d -> paymentMethod.equals(d.getPaymentMethod())).collect(Collectors.toList());
+        }
+        if (StringUtils.hasText(productType)) {
+            prevDetails = prevDetails.stream().filter(d -> productType.equals(d.getProductCategory())).collect(Collectors.toList());
+        }
+        if (StringUtils.hasText(employeeCode)) {
+            prevDetails = prevDetails.stream().filter(d -> employeeCode.equals(d.getEmployeeCode())).collect(Collectors.toList());
+        }
 
         // 마감스냅샷 조직 매핑
         Set<String> allEmpCodes = details.stream()
@@ -1006,9 +1064,38 @@ public class StatsService {
                 .collect(Collectors.toSet());
         Map<String, SyClosingEmployeeMaster> closingEmpMap = buildClosingEmpMap(perfMonth, allEmpCodes);
 
-        // 전체 재적 사원 (마감스냅샷 기준, 퇴직 제외)
+        // 전체 재적 사원 (마감스냅샷 기준)
         Set<String> snapshotEmpCodes = resolveEmployeeCodes(storeCode, perfMonth);
         Map<String, SyClosingEmployeeMaster> allClosingMap = buildClosingEmpMap(perfMonth, snapshotEmpCodes);
+
+        // 재적구분 필터 (재직/퇴직/휴직 — 마감 스냅샷 기반)
+        if (StringUtils.hasText(employmentType)) {
+            Set<String> filteredEmpCodes = new HashSet<>();
+            for (Map.Entry<String, SyClosingEmployeeMaster> entry : allClosingMap.entrySet()) {
+                SyClosingEmployeeMaster ce = entry.getValue();
+                String resigned = ce.getResignedYn();
+                boolean isResigned = "Y".equals(resigned) || "T".equals(resigned);
+                if ("퇴직".equals(employmentType) && isResigned) {
+                    filteredEmpCodes.add(entry.getKey());
+                } else if ("재직".equals(employmentType) && !isResigned) {
+                    filteredEmpCodes.add(entry.getKey());
+                } else if ("휴직".equals(employmentType)) {
+                    // 휴직은 별도 필드가 없으므로, 재직도 퇴직도 아닌 경우 포함
+                    // 또는 employeeType 필드에 '휴직' 값이 있는 경우
+                    String empType = ce.getEmploymentTypeName();
+                    if (empType != null && empType.contains("휴직")) {
+                        filteredEmpCodes.add(entry.getKey());
+                    }
+                }
+            }
+            // 해당 재적구분에 속하는 사원의 데이터만 남김
+            details = details.stream()
+                    .filter(d -> filteredEmpCodes.contains(d.getEmployeeCode()))
+                    .collect(Collectors.toList());
+            prevDetails = prevDetails.stream()
+                    .filter(d -> filteredEmpCodes.contains(d.getEmployeeCode()))
+                    .collect(Collectors.toList());
+        }
 
         // 월납화 계산을 위한 계약마스터 조회
         Set<String> allPolicyNos = new HashSet<>();
@@ -1505,9 +1592,14 @@ public class StatsService {
      */
     public List<DtoInsuranceStatus> getInsuranceStatus(String storeCode,
                                                         String contractDateFrom, String contractDateTo,
-                                                        String insurerCode) {
-        log.debug("getInsuranceStatus - storeCode: {}, from: {}, to: {}, insurer: {}",
-                storeCode, contractDateFrom, contractDateTo, insurerCode);
+                                                        String insurerCode, String insurerType,
+                                                        String contractStatus, String paymentMethod,
+                                                        String productType, String employeeCode,
+                                                        String employmentType) {
+        log.debug("getInsuranceStatus - storeCode: {}, from: {}, to: {}, insurer: {}, insurerType: {}, " +
+                        "contractStatus: {}, paymentMethod: {}, productType: {}, employeeCode: {}, employmentType: {}",
+                storeCode, contractDateFrom, contractDateTo, insurerCode, insurerType,
+                contractStatus, paymentMethod, productType, employeeCode, employmentType);
 
         String perfMonth = toPerformanceMonth(contractDateFrom);
         if (perfMonth == null) return List.of();
@@ -1528,7 +1620,39 @@ public class StatsService {
                     .filter(d -> insurerCode.equals(d.getPartnerCompany()))
                     .collect(Collectors.toList());
         }
-        log.info("getInsuranceStatus FC+계약일자+ISR 필터 후: {}건", details.size());
+        // 보험사 유형 필터 (생보/손보)
+        if (StringUtils.hasText(insurerType)) {
+            if ("생보".equals(insurerType)) {
+                details = details.stream().filter(d -> isLifeInsurance(d.getPartnerCompany())).collect(Collectors.toList());
+            } else if ("손보".equals(insurerType)) {
+                details = details.stream().filter(d -> isNonLifeInsurance(d.getPartnerCompany())).collect(Collectors.toList());
+            }
+        }
+        // 계약상태 필터
+        if (StringUtils.hasText(contractStatus)) {
+            details = details.stream()
+                    .filter(d -> contractStatus.equals(d.getContractStatus()))
+                    .collect(Collectors.toList());
+        }
+        // 납입방법 필터
+        if (StringUtils.hasText(paymentMethod)) {
+            details = details.stream()
+                    .filter(d -> paymentMethod.equals(d.getPaymentMethod()))
+                    .collect(Collectors.toList());
+        }
+        // 상품구분 필터
+        if (StringUtils.hasText(productType)) {
+            details = details.stream()
+                    .filter(d -> productType.equals(d.getProductCategory()))
+                    .collect(Collectors.toList());
+        }
+        // 사번 필터
+        if (StringUtils.hasText(employeeCode)) {
+            details = details.stream()
+                    .filter(d -> employeeCode.equals(d.getEmployeeCode()))
+                    .collect(Collectors.toList());
+        }
+        log.info("getInsuranceStatus FC+계약일자+전체필터 후: {}건", details.size());
 
         // 마감스냅샷 조직 매핑
         Set<String> allEmpCodes = details.stream()
@@ -1538,6 +1662,29 @@ public class StatsService {
         Map<String, SyClosingEmployeeMaster> closingEmpMap = buildClosingEmpMap(perfMonth, allEmpCodes);
         Set<String> snapshotEmpCodes = resolveEmployeeCodes(storeCode, perfMonth);
         Map<String, SyClosingEmployeeMaster> allClosingMap = buildClosingEmpMap(perfMonth, snapshotEmpCodes);
+
+        // 재적구분 필터 (재직/퇴직/휴직 — 마감 스냅샷 기반)
+        if (StringUtils.hasText(employmentType)) {
+            Set<String> filteredEmpCodes = new HashSet<>();
+            for (Map.Entry<String, SyClosingEmployeeMaster> entry : allClosingMap.entrySet()) {
+                SyClosingEmployeeMaster ce = entry.getValue();
+                String resigned = ce.getResignedYn();
+                boolean isResigned = "Y".equals(resigned) || "T".equals(resigned);
+                if ("퇴직".equals(employmentType) && isResigned) {
+                    filteredEmpCodes.add(entry.getKey());
+                } else if ("재직".equals(employmentType) && !isResigned) {
+                    filteredEmpCodes.add(entry.getKey());
+                } else if ("휴직".equals(employmentType)) {
+                    String empType = ce.getEmploymentTypeName();
+                    if (empType != null && empType.contains("휴직")) {
+                        filteredEmpCodes.add(entry.getKey());
+                    }
+                }
+            }
+            details = details.stream()
+                    .filter(d -> filteredEmpCodes.contains(d.getEmployeeCode()))
+                    .collect(Collectors.toList());
+        }
 
         // 월납화 계산을 위한 계약마스터 조회
         Set<String> policyNos = details.stream()
@@ -1797,9 +1944,14 @@ public class StatsService {
      */
     public List<DtoMonthlyPerformance> getMonthlyPerformance(String storeCode,
                                                               String contractDateFrom, String contractDateTo,
-                                                              String insurerCode) {
-        log.debug("getMonthlyPerformance - storeCode: {}, from: {}, to: {}, insurer: {}",
-                storeCode, contractDateFrom, contractDateTo, insurerCode);
+                                                              String insurerCode, String insurerType,
+                                                              String productType, String contractStatus,
+                                                              String employmentType, String paymentMethod,
+                                                              String employeeCode) {
+        log.debug("getMonthlyPerformance - storeCode: {}, from: {}, to: {}, insurer: {}, insurerType: {}, " +
+                        "productType: {}, contractStatus: {}, employmentType: {}, paymentMethod: {}, employeeCode: {}",
+                storeCode, contractDateFrom, contractDateTo, insurerCode, insurerType,
+                productType, contractStatus, employmentType, paymentMethod, employeeCode);
 
         if (!StringUtils.hasText(contractDateFrom)) return List.of();
         String from = contractDateFrom.replace("-", "");
@@ -1813,6 +1965,28 @@ public class StatsService {
         List<DtoMonthlyPerformance> result = new ArrayList<>();
         for (String month : months) {
             Set<String> empCodes = resolveEmployeeCodes(storeCode, month);
+
+            // 재적구분 필터 (재직/퇴직/휴직 — 마감 스냅샷 기반)
+            if (StringUtils.hasText(employmentType)) {
+                Map<String, SyClosingEmployeeMaster> monthClosingMap = buildClosingEmpMap(month, empCodes);
+                Set<String> filteredEmpCodes = new HashSet<>();
+                for (Map.Entry<String, SyClosingEmployeeMaster> entry : monthClosingMap.entrySet()) {
+                    SyClosingEmployeeMaster ce = entry.getValue();
+                    String resigned = ce.getResignedYn();
+                    boolean isResigned = "Y".equals(resigned) || "T".equals(resigned);
+                    if ("퇴직".equals(employmentType) && isResigned) {
+                        filteredEmpCodes.add(entry.getKey());
+                    } else if ("재직".equals(employmentType) && !isResigned) {
+                        filteredEmpCodes.add(entry.getKey());
+                    } else if ("휴직".equals(employmentType)) {
+                        String empType = ce.getEmploymentTypeName();
+                        if (empType != null && empType.contains("휴직")) {
+                            filteredEmpCodes.add(entry.getKey());
+                        }
+                    }
+                }
+                empCodes = filteredEmpCodes;
+            }
 
             // 월도별 날짜 범위 계산
             String mFrom = month + "01";
@@ -1830,6 +2004,38 @@ public class StatsService {
             if (StringUtils.hasText(insurerCode)) {
                 details = details.stream()
                         .filter(d -> insurerCode.equals(d.getPartnerCompany()))
+                        .collect(Collectors.toList());
+            }
+            // 보험사 유형 필터 (생보/손보)
+            if (StringUtils.hasText(insurerType)) {
+                if ("생보".equals(insurerType)) {
+                    details = details.stream().filter(d -> isLifeInsurance(d.getPartnerCompany())).collect(Collectors.toList());
+                } else if ("손보".equals(insurerType)) {
+                    details = details.stream().filter(d -> isNonLifeInsurance(d.getPartnerCompany())).collect(Collectors.toList());
+                }
+            }
+            // 계약상태 필터
+            if (StringUtils.hasText(contractStatus)) {
+                details = details.stream()
+                        .filter(d -> contractStatus.equals(d.getContractStatus()))
+                        .collect(Collectors.toList());
+            }
+            // 납입방법 필터
+            if (StringUtils.hasText(paymentMethod)) {
+                details = details.stream()
+                        .filter(d -> paymentMethod.equals(d.getPaymentMethod()))
+                        .collect(Collectors.toList());
+            }
+            // 상품구분 필터
+            if (StringUtils.hasText(productType)) {
+                details = details.stream()
+                        .filter(d -> productType.equals(d.getProductCategory()))
+                        .collect(Collectors.toList());
+            }
+            // 사번 필터
+            if (StringUtils.hasText(employeeCode)) {
+                details = details.stream()
+                        .filter(d -> employeeCode.equals(d.getEmployeeCode()))
                         .collect(Collectors.toList());
             }
 
@@ -1942,9 +2148,13 @@ public class StatsService {
      * MegaNet TX_NAME: PartialAchievementRank_s
      */
     public List<DtoDeptRanking> getDeptRanking(String storeCode, String contractDateFrom,
-                                                String contractDateTo, String insurerCode) {
-        log.debug("getDeptRanking - storeCode: {}, from: {}, to: {}, insurer: {}",
-                storeCode, contractDateFrom, contractDateTo, insurerCode);
+                                                String contractDateTo, String insurerCode,
+                                                String insurerType, String contractStatus,
+                                                String paymentMethod, String productType) {
+        log.debug("getDeptRanking - storeCode: {}, from: {}, to: {}, insurer: {}, insurerType: {}, " +
+                        "contractStatus: {}, paymentMethod: {}, productType: {}",
+                storeCode, contractDateFrom, contractDateTo, insurerCode, insurerType,
+                contractStatus, paymentMethod, productType);
 
         if (!StringUtils.hasText(contractDateFrom)) return List.of();
         String from = contractDateFrom.replace("-", "");
@@ -1963,6 +2173,32 @@ public class StatsService {
         if (StringUtils.hasText(insurerCode)) {
             details = details.stream()
                     .filter(d -> insurerCode.equals(d.getPartnerCompany()))
+                    .collect(Collectors.toList());
+        }
+        // 보험사 유형 필터 (생보/손보)
+        if (StringUtils.hasText(insurerType)) {
+            if ("생보".equals(insurerType)) {
+                details = details.stream().filter(d -> isLifeInsurance(d.getPartnerCompany())).collect(Collectors.toList());
+            } else if ("손보".equals(insurerType)) {
+                details = details.stream().filter(d -> isNonLifeInsurance(d.getPartnerCompany())).collect(Collectors.toList());
+            }
+        }
+        // 계약상태 필터
+        if (StringUtils.hasText(contractStatus)) {
+            details = details.stream()
+                    .filter(d -> contractStatus.equals(d.getContractStatus()))
+                    .collect(Collectors.toList());
+        }
+        // 납입방법 필터
+        if (StringUtils.hasText(paymentMethod)) {
+            details = details.stream()
+                    .filter(d -> paymentMethod.equals(d.getPaymentMethod()))
+                    .collect(Collectors.toList());
+        }
+        // 상품구분 필터
+        if (StringUtils.hasText(productType)) {
+            details = details.stream()
+                    .filter(d -> productType.equals(d.getProductCategory()))
                     .collect(Collectors.toList());
         }
 
@@ -2184,10 +2420,15 @@ public class StatsService {
 
     public ResponseInsuranceStatusPage getInsuranceStatusResponse(String storeCode,
                                                                   String contractDateFrom, String contractDateTo,
-                                                                  String insurerCode) {
+                                                                  String insurerCode, String insurerType,
+                                                                  String orgLevel, String contractStatus,
+                                                                  String employmentType, String paymentMethod,
+                                                                  String productType, String employeeCode,
+                                                                  String includeSubOrg) {
         ResponseInsuranceStatusPage response = new ResponseInsuranceStatusPage();
         try {
-            List<DtoInsuranceStatus> list = getInsuranceStatus(storeCode, contractDateFrom, contractDateTo, insurerCode);
+            List<DtoInsuranceStatus> list = getInsuranceStatus(storeCode, contractDateFrom, contractDateTo, insurerCode,
+                    insurerType, contractStatus, paymentMethod, productType, employeeCode, employmentType);
             response.setResult(true);
             response.setMessage("보험사별 현황 조회 성공");
             response.setContent(list);
@@ -2205,10 +2446,14 @@ public class StatsService {
     }
 
     public ResponseDeptRankingPage getDeptRankingResponse(String storeCode, String contractDateFrom,
-                                                          String contractDateTo, String insurerCode) {
+                                                          String contractDateTo, String insurerCode,
+                                                          String insurerType, String rankingType,
+                                                          String queryType, String contractStatus,
+                                                          String paymentMethod, String productType) {
         ResponseDeptRankingPage response = new ResponseDeptRankingPage();
         try {
-            List<DtoDeptRanking> list = getDeptRanking(storeCode, contractDateFrom, contractDateTo, insurerCode);
+            List<DtoDeptRanking> list = getDeptRanking(storeCode, contractDateFrom, contractDateTo, insurerCode,
+                    insurerType, contractStatus, paymentMethod, productType);
             response.setResult(true);
             response.setMessage("부서별 순위 조회 성공");
             response.setContent(list);
@@ -2247,10 +2492,14 @@ public class StatsService {
 
     public ResponseMonthlyPerformancePage getMonthlyPerformanceResponse(String storeCode,
                                                                        String contractDateFrom, String contractDateTo,
-                                                                       String insurerCode) {
+                                                                       String insurerCode, String insurerType,
+                                                                       String productType, String contractStatus,
+                                                                       String employmentType, String paymentMethod,
+                                                                       String employeeCode) {
         ResponseMonthlyPerformancePage response = new ResponseMonthlyPerformancePage();
         try {
-            List<DtoMonthlyPerformance> list = getMonthlyPerformance(storeCode, contractDateFrom, contractDateTo, insurerCode);
+            List<DtoMonthlyPerformance> list = getMonthlyPerformance(storeCode, contractDateFrom, contractDateTo, insurerCode,
+                    insurerType, productType, contractStatus, employmentType, paymentMethod, employeeCode);
             response.setResult(true);
             response.setMessage("월별 실적 조회 성공");
             response.setContent(list);
@@ -2349,10 +2598,15 @@ public class StatsService {
 
     public ResponsePerformanceOverviewPage getPerformanceSummaryResponse(String storeCode,
                                                                          String contractDateFrom, String contractDateTo,
-                                                                         String insurerCode) {
+                                                                         String insurerCode, String insurerType,
+                                                                         String contractStatus, String paymentMethod,
+                                                                         String productType, String employeeCode,
+                                                                         String employmentType,
+                                                                         String orgLevel, String includeSubOrg) {
         ResponsePerformanceOverviewPage response = new ResponsePerformanceOverviewPage();
         try {
-            List<DtoPerformanceOverview> list = getPerformanceSummary(storeCode, contractDateFrom, contractDateTo, insurerCode);
+            List<DtoPerformanceOverview> list = getPerformanceSummary(storeCode, contractDateFrom, contractDateTo,
+                    insurerCode, insurerType, contractStatus, paymentMethod, productType, employeeCode, employmentType);
             response.setResult(true);
             response.setMessage("업적총괄 조회 성공");
             response.setContent(list);
