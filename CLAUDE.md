@@ -400,351 +400,53 @@ orgStore.ts 트리 빌드 수정
 
 ---
 
-## xadl 정적 분석 파이프라인 (2026-05-05 추가)
+## xadl 정적 분석 (2026-05-05)
 
-기존 fiddler 워크플로우는 **서버 동작(ground truth)** 검증용으로 유지. xadl 정적 분석은
-**전 화면 메타데이터 일괄 추출** 용도로 추가 — 캡쳐 안 한 화면까지 커버.
+기존 fiddler 워크플로우는 그대로 유지 (서버 동작 ground truth). 추가로 xfdl 459개를 정적 파싱해서 **화면별 blueprint를 미리 생성**해뒀음 — 캡쳐 안 한 화면도 클론 가능.
 
-### 디렉토리 구조 (`xadl/`)
+### 시작점: `xadl/analysis/blueprints/INDEX.md`
 
-```
-xadl/
-├── source/                              # 원본 xfdl/xadl 459개 (mega.megafn.com에서 다운)
-│   ├── MegaNet.xadl                     # 엔트리 (앱 쉘)
-│   ├── default_typedef.xml              # URL alias 정의 (frame::, Insaorg:: 등)
-│   ├── globalvars.xml                   # 전역 변수 + Dataset 정의 (gds_menu, gds_userInfo 등)
-│   ├── frame/    (9 xfdl, 앱 프레임/로그인)
-│   ├── Insaorg/  (91 xfdl)              # 인사
-│   ├── Pay/     (143 xfdl)              # 수수료 (가장 큼)
-│   ├── Contract/ (45 xfdl)              # 계약
-│   ├── Company/  (47 xfdl)              # 회사/권한
-│   ├── Risk/     (48 xfdl)              # 리스크
-│   ├── Account/  (27 xfdl)              # 회계
-│   ├── Statics/  (19 xfdl)              # 통계
-│   ├── Mypage/   (11 xfdl)              # 마이페이지
-│   ├── Car/       (7 xfdl)              # 자동차
-│   ├── Community/ (5 xfdl)              # 게시판 (메뉴 198개가 5개 xfdl 공유, BOARD_ID로 구분)
-│   ├── Promotion/ (3 xfdl)
-│   └── Report/    (1 xfdl)
-├── menu.csv                             # SY_MENU_MST에서 추출 (709행, URL 컬럼이 xfdl 경로)
-├── parse_xadl.py                        # transaction/Dataset/Script 추출 파서
-├── diff_controllers.py                  # 1차 갭 분석 (직접 매칭)
-├── translate_diff.py                    # 2차 갭 분석 (번역 매핑 적용 ★ 메인)
-└── analysis/
-    ├── api_catalog.csv                  # 1755 transaction 호출 (file, line, inDs, outDs, args, callback)
-    ├── datasets.csv                     # 41,204 Dataset 컬럼 (id, type, size)
-    ├── xadl_params.csv                  # 207 xadl args 고유 파라미터
-    ├── backend_params.csv               # 146 백엔드 @RequestParam 고유
-    ├── translation_table.csv            # 113 KO/EN 매핑 (편집 가능)
-    ├── controller_gap_report.md         # 갭 리포트 4개 섹션
-    └── scripts/                         # 457개 화면 Script .js로 분리 추출
-```
+화면별 .md 파일 **455개** (도메인별 그룹). 한 화면 = 한 파일. 안에 들어있는 것:
+- **API Calls**: transaction 호출 + callback + args + in/out Dataset
+- **DTOs**: Dataset 컬럼 정의 (Request/Response shape, 한국어 컬럼명)
+- **UI**: Labels, Controls, Combo 옵션, Bindings, Grid 헤더+바인딩, Buttons
+- **Validations**: 조건 + 한국어 에러 메시지
 
-### 재실행 방법
+작업 흐름: `INDEX.md` 열기 → 화면 선택 → 그 .md 1개 보고 컴포넌트/API/DTO 코드 작성.
 
-Python: `C:\Users\SBT\AppData\Local\Programs\Python\Python312\python.exe`
+### 보조 산출물 (`xadl/analysis/`)
+
+| 파일 | 용도 |
+|---|---|
+| `blueprints/*.md` | ★ 화면별 통합 카드 (작업 시작점) |
+| `controller_gap_report.md` | 백엔드 `@RequestParam` 갭 (impl-gap 26건 즉시 추가 후보) |
+| `translation_table.csv` | 한↔영 파라미터 매핑 (편집 가능, 추가하면 재분석) |
+| `*.csv` 13개 | 원시 추출 데이터 (blueprint 재생성 입력) |
+
+원본: `xadl/source/{Domain}/*.xfdl` (459개) + typedef.xml + globalvars.xml + MegaNet.xadl
+
+### 재실행 (xadl 추출 갱신 시)
 
 ```powershell
-# 메인 파서
-python xadl/parse_xadl.py xadl/source xadl/analysis
-
-# 갭 분석 (백엔드 .java 파싱 포함)
-python xadl/translate_diff.py
+# Windows
+$py = "C:\Users\SBT\AppData\Local\Programs\Python\Python312\python.exe"
+& $py xadl/parse_xadl.py xadl/source xadl/analysis    # API/Dataset/Script
+& $py xadl/extract_all.py                              # UI 요소 (label/control/grid 등)
+& $py xadl/translate_diff.py                           # 갭 리포트
+& $py xadl/generate_blueprints.py                      # 화면별 blueprint
 ```
 
-### 핵심 발견
+Mac은 `python3`. `xadl/analysis/` 디렉토리는 환경 간 git 동기화 필수.
 
-1. **transaction wrapper는 `fsp_callService(svcID, url, inDs, outDs, args, callback, async)`**
-   - XPlatform 표준 `transaction()`의 프로젝트 wrapper. 시그니처 동일.
-   - `svcID`/`url`은 거의 빈 문자열로 호출됨 → wrapper가 form context로 자동 결정 (정적 분석 한계)
-   - inDs/outDs/args/callback은 풍부 (각 99%/99%/90%/93% 채워짐)
+### 특이사항
 
-2. **xadl args는 한국어 + XPlatform 약어, 백엔드는 100% camelCase 영문**
-   - 직접 매칭 0건 (case-insensitive로도 1건만)
-   - `translation_table.csv`로 113개 매핑 hand-craft → 매칭 39건
-   - 백엔드 추가 후보(impl-gap) 26건 식별
+- **transaction wrapper** = `fsp_callService(svcID, url, inDs, outDs, args, callback, async)` — XPlatform `transaction()`의 프로젝트 래퍼. svcID/url 거의 빈 값 (서버가 form context로 자동 결정).
+- **xadl args는 한국어** (`"점포코드="+...`), 백엔드는 camelCase (`storeCode`) → `translation_table.csv` 활용.
+- **메뉴 → xfdl 매핑**은 DB `SY_MENU_MST.URL` 컬럼 (709행).
+- **베타 RDS**: `beta-mssql-rds-public.c74aeios2tah.ap-northeast-2.rds.amazonaws.com:1433` / db=`mega2014` / admin/11111111. ⚠️ application-beta.yml 평문 노출 — git ignore 확인 필요.
+- **자동화 한계**: Service 메서드 본문 / 저장 프로시저 동작은 xadl로 못 얻음 → fiddler+DB 그대로 필요.
 
-3. **메뉴 → xfdl 경로 매핑은 DB의 `SY_MENU_MST.URL` 컬럼**
-   - 베타 RDS 접속해서 추출함 (709행, 그 중 453 unique URL)
-   - URL 형식: `prefix::filename.xfdl` (예: `Insaorg::SawonRegPgm.xfdl`)
-   - prefix는 `default_typedef.xml`의 alias로 실제 폴더 매핑
+### 환경
 
-### 베타 RDS 접속 정보 (SY_MENU_MST 같은 시스템 테이블 조회용)
-
-```
-host: beta-mssql-rds-public.c74aeios2tah.ap-northeast-2.rds.amazonaws.com:1433
-db  : mega2014
-auth: admin / 11111111  (application-beta.yml 참조)
-```
-
-PowerShell `System.Data.SqlClient`로 직접 접속 가능 (sqlcmd 없이도).
-
-⚠️ application-beta.yml에 DB 비밀번호 + AWS access key 평문 — 개선 필요.
-
-### 백엔드 구현 자동화 가능 영역 — 무엇이 쉬워졌나
-
-| 레이어 | 자동화 정도 | 근거 |
-|---|---|---|
-| Controller 시그니처 (URL, method, @RequestParam) | ★★★★★ | api_catalog.csv |
-| Request/Response DTO 클래스 (필드/타입/크기) | ★★★★★ | datasets.csv |
-| Validation 어노테이션 (@Size, @NotNull) | ★★★★ | Dataset.size + Script if문 |
-| Permission (@PreAuthorize 메뉴 룩업) | ★★★★ | menu.csv BTN_* |
-| JPA Specification 필드 매핑 | ★★★ | 한국어 컬럼끼리 매칭 |
-| Service 메서드 본문 (비즈니스 로직) | ★ | 여전히 fiddler+DB 필요 |
-| 저장 프로시저 동작 (gap 계산 등) | - | xadl로는 못 얻음 |
-
-### CLAUDE.md "1-1단계 (프론트↔백엔드 파라미터 동기화)" 자동화
-
-기존: 화면 들어가서 발견 → 백엔드 수정 (반복 노동)
-지금: `controller_gap_report.md` "1) 구현 갭" 섹션에 26개 자동 정리됨.
-다음 화면 작업 시 그 화면의 `api_catalog.csv` 행만 보면 끝.
-
-### 추출 완료 영역 (extract_all.py 실행 결과)
-
-`xadl/extract_all.py` 실행으로 아래 항목 모두 CSV로 추출됨. 재실행:
-```powershell
-python C:\Users\SBT\Desktop\megalife\megalife-back\xadl\extract_all.py
-```
-
-| CSV 파일 | 행 수 | 내용 | 활용처 |
-|---|---:|---|---|
-| `bindings.csv` | 2,206 | UI 컨트롤 ↔ Dataset 컬럼 (`compid`, `propid`, `datasetid`, `columnid`) | 필터 UI 자동 생성, JPA Spec 매핑 |
-| `labels.csv` | 11,724 | Static 한국어 UI 라벨 | Swagger description, DTO 주석, i18n |
-| `grid_columns.csv` | 59,245 | Grid Cell 표시 컬럼 + 헤더(한국어) + displaytype | Response DTO 노출 필드 식별 |
-| `dataset_rows.csv` | 6,537 | Dataset 내 정적 코드 데이터 | 코드 마스터 시드, 선택지 목록 |
-| `formats.csv` | 1,806 | Format/MaskEdit 마스크 (`###,###`, `@@@@-@@-@@`) | 백엔드 직렬화/검증 형식 |
-| `controls.csv` | 3,292 | Edit/Combo/Radio/CheckBox/MaskEdit 컨트롤 | 화면별 입력 필드 카탈로그 |
-| `buttons.csv` | 5,521 | Button + onclick 매핑 | 사용자 액션 → 함수 매핑 |
-| `popups.csv` | 449 | PopupDiv 정의 | 팝업 화면 인벤토리 |
-| `combo_options.csv` | 1,875 | Combo/Radio 인라인 옵션 (코드/라벨) | "필터 옵션값 일치" 자동 검증 |
-| `validations.csv` | 839 | Script에서 추출한 검증 룰 (조건+메시지) | 백엔드 @Valid 누락 발굴 |
-
-**검증 룰 분류** (validations.csv):
-- required: 202 (`Base.isEmpty(...)`, `== ""` 패턴)
-- range: 193 (rowcount/findRow 결과 비교)
-- business: 441 (일반 비즈니스 룰 — 가장 큼)
-- length: 1 / format: 2
-
-**자주 등장 마스크 (formats.csv)**:
-- `###,###.000` (166건), `###,###` (155건) — 금액
-- `###-####-####` (6건) — 전화번호
-- `@@@@-@@-@@` (6건) — 날짜
-- `999,999,999` (11건) — 큰 금액
-
-**버튼 텍스트 빈도 (buttons.csv)**:
-- 저장(500), 조회(465), 엑셀(463), 삭제(453), 출력(443), 신규(432), 행삭제(250), 행추가(203)
-- → 표준 CRUD 패턴 + 엑셀/출력. 권한 체크 매핑 시 그대로 활용.
-
-### 미수확 영역 (가치 낮음, 필요 시만 추가)
-
-- **`<exOrgan>`** (337건) — 조직 트리 커스텀 컴포넌트. 거의 표준 사용 → 데이터 동일.
-- **`<cp_monthCal>` / `<cp_periodCal_btn>`** (176/85건) — 커스텀 캘린더. UI 표현일 뿐.
-- **`<Tabpage>` / `<Tab>`** (314/115건) — 화면 내 탭 구조. 화면 단위 분석엔 큰 가치 없음.
-- **`<Layout>` / `<SplitterItem>`** — 레이아웃 좌표/크기. 새 UI 디자인 시 무관.
-- **Form 메타데이터** (title, size, onload event name) — 추가하면 화면 인덱스 풍부해짐.
-
-### 다음 세션 작업 추천 순서
-
-1. **`controller_gap_report.md` "1) 구현 갭" 26건** — 백엔드 `@RequestParam` 추가 (★ 가장 즉시 가능)
-2. **컨트롤러 자동 생성기 작성** — `api_catalog.csv` + `datasets.csv` + `bindings.csv` 종합해 미구현 화면 스캐폴딩
-3. **검증 룰 백엔드 이식** — `validations.csv` "required" 202건을 `@NotBlank` / `@NotNull`로 자동 적용
-4. **필터 옵션 검증** — `combo_options.csv`로 프론트 옵션값과 백엔드 enum/code 매칭
-5. **`translation_table.csv` 확장** — 미번역 142개 중 빈도 높은 것 채우고 `translate_diff.py` 재실행
-
----
-
-## xadl 분석 데이터의 프론트엔드 활용 (megalife-front)
-
-xadl 분석 데이터는 백엔드보다 **프론트가 더 직접적인 활용처**. 백엔드는 클라이언트
-정보를 "참고"하는 거지만, 프론트는 클라이언트 → 클라이언트로 그대로 옮기는 작업.
-
-### CSV별 프론트 활용도
-
-| CSV | 가치 | 매핑되는 프론트 산출물 |
-|---|---|---|
-| `labels.csv` (11,724) | ★★★★★ | 폼 라벨, i18n 키 (`locale/ko.json`) |
-| `grid_columns.csv` (59,245) | ★★★★★ | DataTable/AG Grid 컬럼 정의 (헤더+순서+displaytype) |
-| `combo_options.csv` (1,875) | ★★★★★ | RadioFilter/SelectFilter 옵션값 (★ DB 실제값) |
-| `formats.csv` (1,806) | ★★★★★ | input mask (전화/날짜/금액 마스크) |
-| `validations.csv` (839) | ★★★★★ | 그대로 프론트 validator로 이식 (한국어 메시지 포함) |
-| `controls.csv` (3,292) | ★★★★ | 필드별 컴포넌트 타입 자동 결정 (Edit→TextInput, Combo→Select 등) |
-| `bindings.csv` (2,206) | ★★★★ | 폼 state 매핑, 컨트롤 ID → 필드명 |
-| `dataset_rows.csv` (6,537) | ★★★★ | `src/constants/options.ts` 자동 생성 |
-| `datasets.csv` (41,204) | ★★★★ | TypeScript 인터페이스 자동 생성 |
-| `buttons.csv` (5,521) | ★★★ | 화면별 ActionBar 일관성 검증 |
-| `api_catalog.csv` (1,755) | ★★★ | `src/api/*.ts` 함수 시그니처 |
-| `popups.csv` (449) | ★★ | 모달 컴포넌트 인벤토리 |
-
-### 기존 프론트 워크플로우와 1:1 매핑 (자동화 후보)
-
-CLAUDE.md "프론트엔드 화면 구현 작업 절차"의 단계와 직결:
-
-**1단계 (스크린샷 기반 필터 검증/수정)** — PNG 보고 사람이 확인하던 항목 자동화 가능:
-- 필터 종류 → `controls.csv` (화면별 컨트롤 목록)
-- 필터 옵션값 → `combo_options.csv` (★ "필터 value는 DB 실제 저장값" 정답)
-- 필터 라벨 → `labels.csv` ("·조직", "·보험사" 등)
-
-**2단계 (필드목록(.txt) 기반 테이블 컬럼 매칭)** — 현재 .txt 29개(6% 커버)에서 `grid_columns.csv`로 459 화면 100% 커버 확장:
-- Grid Cell의 `text`(헤더), `displaytype`(타입), `mask`(포맷)까지 추출됨
-- band='head' 필터링하면 표시 헤더만 추출 가능
-
-**1-1단계 (프론트↔백엔드 파라미터 동기화)** — 이미 `controller_gap_report.md` 26건으로 정리됨
-
-### 프론트 자동 생성 매핑
-
-```
-xadl/analysis/                     →  megalife-front/src/
-├── datasets.csv                       └── types/{Domain}/{Screen}.ts (Request/Response 인터페이스)
-├── labels.csv + controls.csv      →  components/{Screen}/Filters.tsx
-├── combo_options.csv               + constants/options.ts (자동 추출)
-├── dataset_rows.csv                 + constants/codeMaster.ts
-├── grid_columns.csv               →  components/{Screen}/Columns.ts (band='head' 필터)
-├── formats.csv                    →  utils/masks.ts
-├── validations.csv                →  utils/validators/{screen}.ts (한국어 메시지 포함)
-├── api_catalog.csv                →  api/{domain}.ts (path + 파라미터)
-└── buttons.csv                    →  화면별 ActionBar 검증
-```
-
-### 풀스택 스캐폴딩 — 화면 단위로 한 번에
-
-한 화면(xfdl 파일) 단위로 다음을 모두 자동 생성 가능:
-
-```
-화면 X.xfdl 한 줄 입력 →
-  백엔드:
-    ├─ Controller signature (URL, @PostMapping, @RequestParam)
-    ├─ Request DTO (datasets.csv inDataset)
-    ├─ Response DTO (datasets.csv outDataset)
-    └─ @Valid 어노테이션 (validations.csv "required")
-  프론트:
-    ├─ TS 인터페이스 (Request/Response)
-    ├─ Filter 컴포넌트 (라벨+옵션+컨트롤 타입)
-    ├─ Table 컴포넌트 (컬럼 정의+헤더+마스크)
-    ├─ Validators (조건+한국어 메시지)
-    ├─ API 호출 함수 (path+파라미터)
-    └─ ActionBar (저장/조회/엑셀 버튼)
-```
-
-→ **Service 메서드 본문**만 사람이 짜면 끝. 단순 조회 화면은 거의 100% 자동.
-
-### 프론트 작업 추천 순서
-
-1. **`grid_columns.csv`로 .txt 파일 부족분 보완** (6% → 100% 커버) — CLAUDE.md 2단계 직격
-2. **`combo_options.csv`로 옵션값 일제 점검** — 모든 화면 필터값 한 번에 검증
-3. **`validations.csv`의 한국어 메시지 → 프론트 validator 일괄 이식**
-4. **`labels.csv` → i18n 사전 자동 생성** — 미사용/누락 라벨 발견
-5. **풀스택 스캐폴딩 스크립트** — 화면 하나 입력하면 백엔드+프론트 골격 동시 생성
-
----
-
-## 다음 세션 핸드오프 (다른 환경/프로세스에서 이어받기)
-
-작업 환경이 바뀌어도 CLAUDE.md만 보고 곧장 이어서 작업할 수 있도록 정리.
-
-### 환경 주의사항
-
-- xadl 분석은 **Windows 환경 (`C:\Users\SBT\Desktop\megalife\megalife-back`)** 에서 진행됨
-- 실제 코드 작업(특히 프론트)은 **Mac 환경 (`/Users/kimkinam/Desktop/megalife/megalife-{back,front}`)** 에서 진행
-- 분석 산출물(`xadl/analysis/*.csv`)는 **반드시 양쪽 환경 동기화** (git commit 또는 수동 복사)
-- Python 경로 차이: Windows `C:\Users\SBT\AppData\Local\Programs\Python\Python312\python.exe` / Mac `python3`
-
-### fiddler 워크플로우 효율화 — 가장 중요한 다음 작업
-
-기존 fiddler 워크플로우는 그대로 유지(SAZ ground truth 검증은 대체 불가). 다만 **CLAUDE.md "프론트엔드 화면 구현 작업 절차" 1·2단계의 사람 노동 부분을 xadl 데이터로 자동화**하는 게 가장 큰 효율 개선.
-
-#### ★ 우선순위 1: 컬럼 매칭기 (`column_matcher.py`)
-
-**해결 대상**: CLAUDE.md 2단계 ".txt 컬럼 목록으로 테이블 컬럼 매칭". 현재 .txt 파일이 29개뿐(전체 459 화면 중 6%만 커버). xadl `grid_columns.csv`로 100% 커버 가능.
-
-**입력 데이터** (`xadl/analysis/grid_columns.csv` 59,245행):
-```csv
-file,grid_kind,grid_id,binddataset,format_id,band,col,row,colspan,rowspan,text,displaytype,edittype,mask,expr
-Insaorg\SawonRegPgm.xfdl,Grid,grd_list,ds_list,default,head,1,0,,,사원코드,,,,
-Insaorg\SawonRegPgm.xfdl,Grid,grd_list,ds_list,default,body,1,0,,,bind:NO_EMP,text,,,
-```
-
-**핵심 처리**:
-1. `band='head'` 행만 모으면 = 화면별 한국어 컬럼 헤더 (사람이 보는 표시명)
-2. `band='body'` 행 = `bind:컬럼명` 또는 `expr:...` 형태 → 어느 Dataset 컬럼에 연결되는지
-3. `(file, grid_id, format_id, col)` 키로 head/body 매칭하면 한 컬럼의 풀 정의: 헤더 + 바인딩 + displaytype + mask
-4. `col`은 컬럼 인덱스 (정수) — 정렬해서 표시 순서 보존
-
-**출력 포맷** (`xadl/analysis/screen_columns.csv`):
-```csv
-file,grid_id,format_id,col,header,bound_column,body_expr,displaytype,mask,edittype
-Insaorg\SawonRegPgm.xfdl,grd_list,default,1,사원코드,NO_EMP,,text,,
-Insaorg\SawonRegPgm.xfdl,grd_list,default,2,사원명,NM_KORNAME,,text,,
-```
-
-**프론트 매칭** (선택, frontend 접근 가능 시):
-- `megalife-front/src/pages/**/*.tsx`에서 컬럼 정의 파싱
-- 흔한 패턴: `columns: Column[] = [{ field: 'NO_EMP', headerName: '사원코드' }]` 또는 AG Grid `colDef` 배열
-- `screen_columns.csv` ↔ 프론트 columns 비교 → 누락/초과/순서 불일치 리포트
-
-**화면 매칭 전략**:
-- xadl 파일명 → 프론트 페이지 경로 직접 매핑 어려움
-- **Fiddler 인벤토리 표** (CLAUDE.md "1_인사조직", "2_계약관리" 표) 활용 — 화면명 ↔ 프론트 경로 이미 정리돼있음
-- 그 표에 없는 화면은 도메인 폴더 + 파일명 유사도로 추정
-
-**예상 산출**:
-- `screen_columns.csv` — 약 30,000행 추정 (head+body 매칭 결과)
-- 화면별 컬럼 reference로 .txt 파일 대체
-
-#### ★ 우선순위 2: 필터 검증기 (`filter_validator.py`)
-
-**해결 대상**: CLAUDE.md 1단계 "스크린샷(.png) 기반 필터 검증/수정". 현재 PNG 보고 사람이 옵션값/라벨/배치 확인. xadl로 자동화 가능.
-
-**입력 데이터**:
-- `combo_options.csv` (1,875행) — 컨트롤별 옵션 코드/라벨
-  ```csv
-  file,control_type,control_id,code,label,all_values
-  Account\AccElctrTaxin.xfdl,Combo,Combo00,전자,전자,
-  Account\AccElctrTaxin.xfdl,Combo,Combo00,종이,종이,
-  ```
-- `labels.csv` (11,724행) — Static 한국어 라벨
-- `controls.csv` (3,292행) — 화면별 입력 컨트롤 인벤토리
-
-**핵심 처리**:
-1. 화면별로 `controls.csv`에서 모든 Edit/Combo/Radio/CheckBox/MaskEdit 추출
-2. Combo/Radio는 `combo_options.csv`에서 옵션 리스트 매칭
-3. 각 컨트롤 근처 `Static`(라벨)을 `taborder` 또는 `id` 명명규칙(`sta_*`, `st_*`)으로 인접 매칭
-4. 결과: 화면별 [필터 라벨, 컨트롤 타입, 옵션값] 매트릭스
-
-**출력 포맷** (`xadl/analysis/screen_filters.csv`):
-```csv
-file,control_id,control_type,label,options
-Contract\ContractStatusHQ.xfdl,rdo_insurer,Radio,보험사,전체|생보|손보
-Contract\ContractStatusHQ.xfdl,cmb_contract_type,Combo,계약구분,장기|일반
-```
-
-**프론트 매칭** (선택):
-- `megalife-front/src/pages/**/*.tsx`에서 RadioFilter/SelectFilter props 파싱
-- 패턴: `<RadioFilter options={[{value:'전체',label:'전체'}, ...]}>`
-- `screen_filters.csv` ↔ 프론트 옵션 비교 → CLAUDE.md "필터 value는 DB 실제 저장값" 자동 검증
-
-**주요 검증 포인트** (CLAUDE.md 1단계 명시):
-1. 필터 종류 누락/초과
-2. 옵션값 정확성 (한글: '장기','일반' / 영문코드 금지)
-3. 필터 배치/순서 (taborder 활용)
-4. 필터 라벨 일치
-
-### 우선순위 3 이후: 위 둘 완료 후 검토
-
-- 검증 룰 이식 (`validations.csv` 839개 → 프론트 validator)
-- DTO 자동 생성 (`datasets.csv` → TypeScript interface + Java DTO)
-- 컨트롤러 갭 26건 추가 (`controller_gap_report.md` 참고)
-- BindItem JOIN으로 진짜 필터 파라미터 추출 (인풋 커버리지 args 10% → 80%)
-
-### 작업 시 주의사항
-
-- **xadl 분석 데이터는 정적 정보**. 서버 실제 동작은 여전히 fiddler/SAZ로 검증 필요 (CLAUDE.md "Fiddler 검증 절차" 그대로).
-- 파라미터 카멜케이스 변환 시 기존 백엔드 컨트롤러 명명 규칙 따를 것 (`storeCode`, `employeeCode` 등 — `translation_table.csv` 참고).
-- **xadl 화면 ↔ 프론트 페이지 매핑**은 자동 추론 어려움. CLAUDE.md "Fiddler 참조 파일 인벤토리" 표(이미 hand-curated됨)를 우선 활용.
-- 파서 재실행이 필요하면: `python xadl/parse_xadl.py xadl/source xadl/analysis` → `python xadl/extract_all.py` → `python xadl/translate_diff.py`
-
-### 사용된 도구/스택
-
-- Python 3.12.10 (winget으로 설치, `C:\Users\SBT\AppData\Local\Programs\Python\Python312\python.exe`)
-- PowerShell 5.1 (`-Parallel` 미지원 → 순차 처리)
-- xfdl 다운로드: `Invoke-WebRequest -UseBasicParsing -TimeoutSec 30`
-- DB 접속: `System.Data.SqlClient.SqlConnection` (모듈 설치 불요)
+- xadl 분석은 **Windows** (`C:\Users\SBT\Desktop\megalife\megalife-back`)에서 진행됨
+- 실제 코드 작업은 **Mac** (`/Users/kimkinam/Desktop/megalife/megalife-{back,front}`)
