@@ -37,7 +37,9 @@ export const statsApi = {
     insurerType?: string;
     insurerCode?: string;
     employeeName?: string;
+    employeeCode?: string;
     includeSubOrg?: string;
+    dataSource?: string;
   }) => apiClient.get<DailyReportByPerson[]>('/v1/stats/daily-report/by-person', { params }),
 
   /** 마감현황 - 영업일보(조직) */
@@ -52,7 +54,9 @@ export const statsApi = {
     insurerType?: string;
     insurerCode?: string;
     employeeName?: string;
+    employeeCode?: string;
     includeSubOrg?: string;
+    dataSource?: string;
   }) => apiClient.get<DailyReportByOrg[]>('/v1/stats/daily-report/by-org', { params }),
 
   /** 마감현황 - 영업일보 상세(하단 테이블) */
@@ -86,6 +90,7 @@ export const statsApi = {
     productType?: string;
     employeeCode?: string;
     includeSubOrg?: string;
+    dataSource?: string;
   }) => apiClient.get<InsuranceStatus[]>('/v1/stats/insurance-status', { params }),
 
   // ── 부서별 순위 (Department Ranking) ──
@@ -102,6 +107,7 @@ export const statsApi = {
     contractStatus?: string;
     paymentMethod?: string;
     productType?: string;
+    dataSource?: string;
   }) => apiClient.get<DeptRanking[]>('/v1/stats/dept-ranking', { params }),
 
   // ── 보험사별 순위 (Insurance Ranking) ──
@@ -110,6 +116,11 @@ export const statsApi = {
   getInsuranceRanking: (params?: {
     storeCode?: string;
     performanceMonth?: string;
+    rankingType?: string;
+    registrationType?: string;
+    insurerCode?: string;
+    viewType?: string;
+    dataSource?: string;
   }) => apiClient.get<InsuranceRanking[]>('/v1/stats/insurance-ranking', { params }),
 
   // ── 월별 실적 (Monthly Performance) ──
@@ -127,6 +138,7 @@ export const statsApi = {
     employmentType?: string;
     paymentMethod?: string;
     employeeCode?: string;
+    dataSource?: string;
   }) => apiClient.get<MonthlyPerformance[]>('/v1/stats/monthly-performance', { params }),
 
   // ── 업적총괄 (Performance Summary) ──
@@ -146,5 +158,6 @@ export const statsApi = {
     employeeCode?: string;
     employeeName?: string;
     includeSubOrg?: string;
+    dataSource?: string;
   }) => apiClient.get<PerformanceSummary[]>('/v1/stats/performance-summary', { params }),
 };

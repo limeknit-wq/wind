@@ -90,6 +90,7 @@ export default function ContractStatusHQ() {
       insuranceCompanyCode: insuranceCompany || undefined,
       contractType: contractType === 'all' ? undefined : contractType,
       contractStatus: contractStatus || undefined,
+      collectionStatus: collectionStatus || undefined,
       contractDateFrom: startDate || undefined,
       contractDateTo: endDate || undefined,
       policyNumber: policyNumber || undefined,

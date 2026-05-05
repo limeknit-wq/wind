@@ -92,6 +92,7 @@ export default function RetentionHigh() {
       calculationMonth: month,
       insuranceCompanyCode: insuranceCompany || undefined,
       employeeCode: employee || undefined,
+      searchCriteria: searchCriteria || undefined,
     }).then((res) => {
       setData(res.data?.content ?? []);
       setTotalCount(res.data?.totalElements ?? 0);

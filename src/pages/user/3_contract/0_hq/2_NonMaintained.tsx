@@ -89,6 +89,7 @@ export default function NonMaintained() {
   const fetchData = () => {
     contractApi.getOverdueLapsed({
       storeCode: getStoreCode(orgValues),
+      insuranceTypeCode: insuranceType === 'all' ? undefined : insuranceType,
       insuranceCompanyCode: insuranceCompany || undefined,
       collectionStatus: collectionStatusVal || undefined,
       contractMonthFrom: startDate?.replace(/-/g, '') || undefined,

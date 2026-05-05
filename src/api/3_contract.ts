@@ -29,6 +29,11 @@ export const contractApi = {
     insuranceTypeCode?: string;
     productGroup?: string;
     storeCode?: string;
+    collectionStatus?: string;
+    contractTransferType?: string;
+    paymentMethod?: string;
+    lastPaymentMonthFrom?: string;
+    lastPaymentMonthTo?: string;
     managementMode?: string;
     page?: number;
     size?: number;
@@ -140,6 +145,7 @@ export const contractApi = {
     contractDateFrom?: string;
     contractDateTo?: string;
     contractStatus?: string;
+    collectionStatus?: string;
     recruitEmployeeCode?: string;
     collectionEmployeeCode?: string;
     contractType?: string;
@@ -178,6 +184,7 @@ export const contractApi = {
   /** 미유지(연체/실효) */
   getOverdueLapsed: (params?: {
     storeCode?: string;
+    insuranceTypeCode?: string;
     insuranceCompanyCode?: string;
     collectionStatus?: string;
     employeeCode?: string;
@@ -213,6 +220,7 @@ export const contractApi = {
     receivedEmployeeCode?: string;
     transferType?: string;
     transferReason?: string;
+    orgCriteria?: string;
   }) => apiClient.get('/v1/contract/collection-transfer', { params }),
 
   /** 유지율(확정) FP별 */
@@ -223,6 +231,8 @@ export const contractApi = {
     calculationMonth?: string;
     insuranceCompanyCode?: string;
     employmentStatus?: string;
+    personnelAttentionStatus?: string;
+    searchCriteria?: string;
   }) => apiClient.get('/v1/contract/retention-rate', { params }),
 
   /** 유지율(고액) FP별 */
@@ -233,6 +243,8 @@ export const contractApi = {
     calculationMonth?: string;
     insuranceCompanyCode?: string;
     employmentStatus?: string;
+    personnelAttentionStatus?: string;
+    searchCriteria?: string;
   }) => apiClient.get('/v1/contract/retention-rate-high', { params }),
 
   // ── Data Upload endpoints (/api/v1/contract/data-upload) ──

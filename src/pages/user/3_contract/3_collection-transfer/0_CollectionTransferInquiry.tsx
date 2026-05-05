@@ -92,6 +92,7 @@ export default function CollectionTransferInquiry() {
       sentEmployeeCode: sentEmployee || undefined,
       transferType: transferType || undefined,
       transferReason: transferReason || undefined,
+      orgCriteria: orgCriteria === 'received' ? '01' : '02',
     }).then((res) => {
       const result = res.data as any;
       const items = result.content ?? result.result ?? result;
