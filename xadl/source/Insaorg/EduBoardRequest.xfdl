@@ -1,0 +1,1016 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<FDL version="1.5">
+  <TypeDefinition url="..\default_typedef.xml"/>
+  <Form id="EduBoardRequest" classname="EduBoardRequest" inheritanceid="" position="absolute 0 0 1041 838" titletext="교육신청" onload="fn_onload">
+    <Layouts>
+      <Layout>
+        <Static id="stc_40" text="15" visible="false" position="absolute 0 69 1041 84" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <PopupDiv id="pdp_commonBtn" text="PopupDiv00" position2="absolute l:1059 w:350 t:126 h:42" positiontype="position2" style="background:lightsteelblue;" visible="false">
+          <Layouts>
+            <Layout>
+              <Button id="btn_excel" taborder="24" text="엑셀" onclick="fn_excel" position2="absolute l:290 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_print" taborder="25" text="출력" onclick="fn_print" position2="absolute l:232 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_search" taborder="26" text="조회" onclick="fn_search" position2="absolute l:175 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_delete" taborder="27" text="삭제" onclick="fn_delete" position2="absolute l:117 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_new" taborder="28" text="신규" onclick="fn_new" position2="absolute l:60 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_save" taborder="29" text="저장" onclick="fn_save" position2="absolute l:3 w:56 t:4 h:34" positiontype="position2"/>
+            </Layout>
+          </Layouts>
+        </PopupDiv>
+        <Static id="st_STitle" text="교육일정 리스트" class="sta_WF_SubTitle" position2="absolute l:2 w:150 t:85 h:21" positiontype="position2"/>
+        <Static id="stc_00" text="3" visible="false" position="absolute 765 104 1039 107" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <Static id="sta_gridListCnt" text="[총 &lt;b v='true'&gt;0&lt;/b&gt; 건]" usedecorate="true" class="sta_WF_GridCount" position2="absolute r:164 w:108 t:86 h:18" positiontype="position2"/>
+        <Div id="div_search" taborder="5" position2="absolute l:0 r:0 t:0 h:69" positiontype="position2" scrollbars="none" class="div_WFSA_SearchBg">
+          <Layouts>
+            <Layout>
+              <Static id="sta_dept" text="조직" class="sta_WFSA_Label" position2="absolute l:20 w:58 t:10 h:21" positiontype="position2"/>
+              <Button id="btn_testCommonBtn" taborder="33" visible="false" position2="absolute r:0 w:16 t:1px h:18" style="background:cornflowerblue stretch 8,8 left top;" positiontype="position2"/>
+              <Static id="stc_09" text="20" visible="false" position2="absolute l:0 w:20 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_35" text="10" visible="false" position2="absolute l:20 r:20 t:0 h:10" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_00" text="15" visible="false" position2="absolute l:90 w:15 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_01" text="10" visible="false" position2="absolute l:20 r:20 t:57 h:10" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="sta_dept00" text="교육일자" class="sta_WFSA_Label" position2="absolute l:20 w:70 t:36 h:21" positiontype="position2"/>
+              <Static id="stc_03" text="15" visible="false" position2="absolute l:90 w:15 t:36 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_04" text="20" visible="false" position2="absolute l:0 w:20 t:36 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <cp_periodCal_btn id="cp_periodCal_btn00" position2="absolute l:105 w:321 t:36 h:27" titletext="Period Calendar" taborder="36" text="cp_periodCal_btn00" scrollbars="none" positiontype="position2"/>
+              <exOrgan id="exOrg_dept" taborder="37" position2="absolute l:105 w:371 t:10 h:21" scrollbars="none" SetComboCnt="4" SetDeptCode="0000000000" SetCallEvent="" setType="search" positiontype="position2"/>
+              <Static id="stc_11" text="15" visible="false" position2="absolute l:469 w:15 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="sta_recruitFP" text="사원" class="sta_WFSA_Label" position2="absolute l:484 w:45 t:10 h:21" positiontype="position2"/>
+              <Edit id="edt_sawon_cd" taborder="38" enable="false" position2="absolute l:531 w:72 t:10 h:21" positiontype="position2"/>
+              <Edit id="edt_sawon_nm" taborder="39" enable="false" position2="absolute l:604 w:73 t:10 h:21" positiontype="position2"/>
+              <Button id="btn_schSawon" taborder="40" onclick="div_search_btn_schSawon_onclick" class="btn_WF_Search" position2="absolute l:678 w:24 t:10 h:21" positiontype="position2"/>
+              <Button id="btn_initSawon" taborder="41" text=".." onclick="div_search_btn_initSawon_onclick" position2="absolute l:704 w:24 t:10 h:21" positiontype="position2"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <exGrid id="exGrid00" taborder="6" autoenter="select" useinputpanel="false" cellsizingtype="col" cellmovingtype="col" tooltiptype="hover" style="align:center;" UseSort="true" UseAllCheck="true" UseFilter="true" UseFixCol="true" UseFind="true" UseExport="true" cellsizebandtype="allband" onselectchanged="exGrid00_oncellclick" position2="absolute l:1 r:1 t:107px h:29.47%" positiontype="position2" binddataset="ds_list">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="180"/>
+                <Column size="80"/>
+                <Column size="120"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="83"/>
+                <Column size="80"/>
+                <Column size="240"/>
+              </Columns>
+              <Rows>
+                <Row size="24" band="head"/>
+                <Row size="24" band="head"/>
+                <Row size="24"/>
+              </Rows>
+              <Band id="head">
+                <Cell rowspan="2" displaytype="normal" text="교육과정명" taborder="undefined"/>
+                <Cell col="1" rowspan="2" displaytype="normal" text="교육유형" taborder="undefined"/>
+                <Cell col="2" rowspan="2" displaytype="normal" text="교육대상" taborder="undefined"/>
+                <Cell col="3" colspan="5" text="교육일정" taborder="undefined"/>
+                <Cell col="8" rowspan="2" displaytype="normal" text="교육강사" taborder="undefined"/>
+                <Cell col="9" rowspan="2" text="비고" taborder="undefined"/>
+                <Cell row="1" col="3" displaytype="normal" text="교육시작일"/>
+                <Cell row="1" col="4" displaytype="normal" text="교육종료일"/>
+                <Cell row="1" col="5" displaytype="normal" text="시작시간"/>
+                <Cell row="1" col="6" displaytype="normal" text="종료시간"/>
+                <Cell row="1" col="7" displaytype="normal" text="교육시간"/>
+              </Band>
+              <Band id="body">
+                <Cell displaytype="combo" edittype="combo" style="align:center;accessibility:enable all '교육과정명' '';" text="bind:교육과정명"/>
+                <Cell col="1" displaytype="combo" edittype="combo" style="align:center;accessibility:enable all '교육유형' '';" text="bind:교육유형"/>
+                <Cell col="2" displaytype="combo" edittype="combo" style="align:center;accessibility:enable all '교육대상' '';" text="bind:교육대상"/>
+                <Cell col="3" displaytype="date" edittype="date" style="align:center;accessibility:enable all '교육시작일' '';" text="bind:교육시작일" calendardisplaynulltype="none"/>
+                <Cell col="4" displaytype="date" edittype="date" style="align:center;" text="bind:교육종료일" calendardisplaynulltype="none"/>
+                <Cell col="5" displaytype="normal" edittype="masknumber" style="align:center;" text="bind:시작시간" mask="##:##"/>
+                <Cell col="6" displaytype="normal" edittype="masknumber" style="align:center;" text="bind:종료시간" mask="##:##"/>
+                <Cell col="7" displaytype="normal" edittype="normal" style="align:center;" text="bind:교육시간"/>
+                <Cell col="8" displaytype="normal" edittype="normal" style="align:center;" text="bind:교육강사"/>
+                <Cell col="9" displaytype="text" edittype="normal" text="bind:비고"/>
+              </Band>
+            </Format>
+          </Formats>
+        </exGrid>
+        <Static id="stc_02" text="15" visible="false" position="absolute 0 354 1041 369" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <Static id="stc_23" text="5" visible="false" position2="absolute l:19 w:1001 t:32 h:5" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <Button id="btn_01" taborder="12" text="행추가" onclick="fn_new_detail" class="btn_WF_GridAdd" position2="absolute r:70 w:63 t:85 h:19" positiontype="position2"/>
+        <Button id="btn_02" taborder="13" text="행삭제" onclick="fn_new_detail" class="btn_WF_GridDel" position2="absolute r:4 w:63 t:85 h:19" positiontype="position2"/>
+        <Div id="Div00" taborder="14" position2="absolute l:0 r:0 b:0 h:55%" positiontype="position2">
+          <Layouts>
+            <Layout>
+              <exGrid id="exGrid01" class="grd_SawonSearch" taborder="4" binddataset="ds_detail" autoenter="select" useinputpanel="false" selecttype="cell" cellsizingtype="col" cellsizebandtype="allband" cellmovingtype="col" oncellclick="Div00_exGrid01_oncellclick" oncelldblclick="Div00_exGrid01_oncelldblclick" position2="absolute l:0px r:0px t:24px b:4" positiontype="position2" tooltiptype="hover" style="align:center;" UseSort="true" UseMultiSort="true" UseAllCheck="true" UseFilter="true" UseFixCol="true" UseFind="true" UseExport="true" UseCopy="false">
+                <Formats>
+                  <Format id="default">
+                    <Columns>
+                      <Column size="80"/>
+                      <Column size="80"/>
+                      <Column size="80"/>
+                      <Column size="80"/>
+                      <Column size="80"/>
+                      <Column size="25"/>
+                      <Column size="80"/>
+                      <Column size="80"/>
+                      <Column size="180"/>
+                      <Column size="40"/>
+                      <Column size="40"/>
+                    </Columns>
+                    <Rows>
+                      <Row size="24" band="head"/>
+                      <Row size="24" band="head"/>
+                      <Row size="24"/>
+                    </Rows>
+                    <Band id="head">
+                      <Cell colspan="7" text="이수자" taborder="undefined"/>
+                      <Cell col="7" rowspan="2" text="이수여부" taborder="undefined"/>
+                      <Cell col="8" colspan="3" text="교육이수 확인서" taborder="undefined"/>
+                      <Cell row="1" displaytype="normal" text="본부명"/>
+                      <Cell row="1" col="1" displaytype="normal" text="지점명"/>
+                      <Cell row="1" col="2" displaytype="normal" text="모집인코드"/>
+                      <Cell row="1" col="3" displaytype="normal" text="위촉일자"/>
+                      <Cell row="1" col="4" colspan="2" displaytype="normal" text="성명" taborder="undefined"/>
+                      <Cell row="1" col="6" displaytype="normal" text="직책"/>
+                      <Cell row="1" col="8" displaytype="normal" text="파일명"/>
+                      <Cell row="1" col="9" colspan="2" text="등록" taborder="undefined"/>
+                    </Band>
+                    <Band id="body">
+                      <Cell displaytype="normal" style="align:center;" text="bind:본부명"/>
+                      <Cell col="1" displaytype="normal" style="align:center;" text="bind:지점명"/>
+                      <Cell col="2" displaytype="normal" style="align:center;" text="bind:사원코드"/>
+                      <Cell col="3" displaytype="normal" style="align:center;" text="bind:위촉일자"/>
+                      <Cell col="4" displaytype="normal" style="align:center;" text="bind:사원명"/>
+                      <Cell col="5" displaytype="button" edittype="button" style="align:center;padding:0 0 0 0;"/>
+                      <Cell col="6" displaytype="normal" style="align:center;" text="bind:직책"/>
+                      <Cell col="7" displaytype="combo" edittype="combo" style="align:center;" text="bind:교육이수여부" combodataset="ds_YN" combocodecol="코드" combodatacol="명칭"/>
+                      <Cell col="8" displaytype="normal" text="bind:이수확인파일명"/>
+                      <Cell col="9" displaytype="button" edittype="button" style="align:center;padding:0 1 0 1;" class="deleteImage" text="첨부"/>
+                      <Cell col="10" displaytype="button" edittype="button" style="align:center;padding:0 1 0 1;" class="deleteImage" text="삭제"/>
+                    </Band>
+                  </Format>
+                </Formats>
+              </exGrid>
+              <Static id="st_STitle00" text="이수자 정보" class="sta_WF_SubTitle" position2="absolute l:2 w:107 t:1 h:19" positiontype="position2"/>
+              <Static id="sta_gridListCnt" text="[총 &lt;b v='true'&gt;0&lt;/b&gt; 건]" usedecorate="true" class="sta_WF_GridCount" position2="absolute r:185 w:108 t:1 h:19" positiontype="position2"/>
+              <Button id="btn_03" taborder="5" text="행추가" onclick="fn_new_detail" class="btn_WF_GridAdd" position2="absolute r:70 w:63 t:1 h:19" positiontype="position2"/>
+              <Button id="btn_04" taborder="6" text="행삭제" onclick="fn_new_detail" class="btn_WF_GridDel" position2="absolute r:4 w:63 t:1 h:19" positiontype="position2"/>
+              <Static id="stc_01" text="3" visible="false" position="absolute 765 20 1039 23" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Button id="Button00" taborder="7" text="엑셀2" onclick="div_search_Button00_onclick" position2="absolute r:137 w:40 t:1 h:19" positiontype="position2" tooltiptext="※엑셀 버튼으로 다운로드가 안될시 사용하세요※" style="background:lightgrey;color:dimgray;align:center;font:dotum,8;"/>
+            </Layout>
+          </Layouts>
+        </Div>
+      </Layout>
+    </Layouts>
+    <Objects>
+      <Dataset id="ds_list" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false" onrowposchanged="ds_list_onrowposchanged" cancolumnchange="ds_list_cancolumnchange">
+        <ColumnInfo>
+          <Column id="일련번호" type="INT" size="256"/>
+          <Column id="교육과정명" type="STRING" size="256"/>
+          <Column id="교육유형" type="STRING" size="256"/>
+          <Column id="교육대상" type="STRING" size="256"/>
+          <Column id="교육시작일" type="STRING" size="256"/>
+          <Column id="교육종료일" type="STRING" size="256"/>
+          <Column id="시작시간" type="STRING" size="256"/>
+          <Column id="종료시간" type="STRING" size="256"/>
+          <Column id="교육시간" type="STRING" size="256"/>
+          <Column id="교육강사" type="STRING" size="256"/>
+          <Column id="비고" type="STRING" size="256"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_input" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="점포코드" size="255" type="STRING"/>
+          <Column id="조회시작일" type="STRING" size="256"/>
+          <Column id="조회종료일" type="STRING" size="256"/>
+          <Column id="일련번호" type="STRING" size="256"/>
+          <Column id="교육과정일련번호" type="STRING" size="256"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="_ds_dept" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="점포코드" type="STRING" size="256"/>
+          <Column id="점포명" type="STRING" size="256"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="_ds_TFZ" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="CD_CODE" type="STRING" size="256"/>
+          <Column id="NM_CODE" type="STRING" size="256"/>
+        </ColumnInfo>
+        <Rows>
+          <Row>
+            <Col id="CD_CODE">T</Col>
+            <Col id="NM_CODE">O</Col>
+          </Row>
+          <Row>
+            <Col id="CD_CODE">F</Col>
+            <Col id="NM_CODE">X</Col>
+          </Row>
+          <Row>
+            <Col id="CD_CODE">Z</Col>
+            <Col id="NM_CODE">△</Col>
+          </Row>
+        </Rows>
+      </Dataset>
+      <Dataset id="_ds_TF" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="CD_CODE" type="STRING" size="256"/>
+          <Column id="NM_CODE" type="STRING" size="256"/>
+        </ColumnInfo>
+        <Rows>
+          <Row>
+            <Col id="CD_CODE">T</Col>
+            <Col id="NM_CODE">O</Col>
+          </Row>
+          <Row>
+            <Col id="CD_CODE">F</Col>
+            <Col id="NM_CODE">X</Col>
+          </Row>
+        </Rows>
+      </Dataset>
+      <Dataset id="ds_detail" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="일련번호" type="STRING" size="256"/>
+          <Column id="교육과정일련번호" type="STRING" size="256"/>
+          <Column id="본부명" type="STRING" size="256"/>
+          <Column id="지점명" type="STRING" size="256"/>
+          <Column id="사원코드" type="STRING" size="256"/>
+          <Column id="위촉일자" type="STRING" size="256"/>
+          <Column id="사원명" type="STRING" size="256"/>
+          <Column id="직책" type="STRING" size="256"/>
+          <Column id="이수확인파일명" type="STRING" size="256"/>
+          <Column id="이수확인파일경로" type="STRING" size="256"/>
+          <Column id="교육이수여부" type="STRING" size="256"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_YN" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="코드" type="STRING" size="256"/>
+          <Column id="명칭" type="STRING" size="256"/>
+        </ColumnInfo>
+        <Rows>
+          <Row>
+            <Col id="코드">Y</Col>
+            <Col id="명칭">이수</Col>
+          </Row>
+          <Row>
+            <Col id="코드">N</Col>
+            <Col id="명칭">미이수</Col>
+          </Row>
+        </Rows>
+      </Dataset>
+      <HttpObject asyncflag="true" id="HttpObject01" retry="10" timeout="30000" onload="HttpObject01_onload"/>
+      <FileDialog id="PdfFileDialog" filterindex="0" defaultextension="false"/>
+    </Objects>
+    <Bind/>
+    <Script type="xscript4.0"><![CDATA[// /********************************************************************************
+//  * Name			: SocietyRegistedBranchList.xfdl
+//  * Title			: 교육신청
+//  * Desc			: 교육신청
+//  * 작성자		: 
+//  * 작성일		: 2016.06.10
+//  * 변경사항	:  
+//  *******************************************************************************/
+
+/*===============================================================================
+ * 1.FORM 변수 선언 영역
+ *=============================================================================*/
+
+include "lib::comLib.xjs"; //공통함수 호출
+ 
+var fv_sDate;
+var fv_deptLevel = 4;
+var fv_deptCd = "";
+  
+// 로그인 사원정보 가져오기
+var fv_CD_DEPT =    comSys.getUserInfo('CD_DEPT');
+var fv_NM_DEPT =    comSys.getUserInfo('NM_DEPT');
+var fv_NO_EMP  =    comSys.getUserInfo('NO_EMP');
+var fv_NM_KORNAME = comSys.getUserInfo("NM_KORNAME");
+var fv_CD_AUTHORITY = comSys.getUserInfo("CD_AUTHORITY");
+
+
+/*===============================================================================
+ * 2. Form oninit/onload event 처리
+ *=============================================================================*/
+ 
+/**
+ * 화면 온로드 이벤트
+ */
+function fn_onload(obj:Form, e:LoadEventInfo)
+{
+	var fv_msStDate = new Date();
+	
+	var tYear = fv_msStDate.getYear();
+	var tMonth = fv_msStDate.getMonth();
+	var sMonth;
+	
+	fv_msStDate.setMonth(fv_msStDate.getMonth() + 2);		//0 - 11
+	
+	if (tMonth > 9)
+	{
+		tYear = tYear + 1;
+		if (tMonth == 10) tMonth = 0;
+		if (tMonth == 11) tMonth = 1;
+	}
+	else
+	{
+		tMonth = fv_msStDate.getMonth();
+	}
+	
+	sMonth = tMonth + 1;
+	
+	if (tMonth.toString().length == 1)
+	{
+		sMonth = '0'+sMonth.toString();
+	}
+	
+	//trace(sMonth);
+	
+	var toDate = tYear.toString() + sMonth + fv_msStDate.getDate().toString();
+
+
+	gfn_loadForm(obj);
+   
+	//공통코드 설정
+	var param = [
+	
+	          {code:"IS107" ,dsName:"ds_IS01",targetObj:exGrid00, bindcolumn:"EDU_ISRCD", edit:"false"}
+	         , {code:"HU253", dsName:"ds_HU253G", targetObj:exGrid00,bindcolumn:"교육대상", edit:false} // 교육대상
+	         , {code:"HU252", dsName:"ds_HU252G", targetObj:exGrid00,bindcolumn:"교육유형", edit:false} // 교육유형
+	         , {code:"HU251", dsName:"ds_HU251G", targetObj:exGrid00,bindcolumn:"교육과정명", edit:false} // 교육과정명
+	        // ,{code:"IS26", dsName:"ds_IS26", targetObj:exGrid00, bindcolumn:"YN_CLOSE", edit: "false"} // 마감여부
+
+		];
+		
+	//공통코드 가져오기
+	gfn_comCode(param);	
+	
+	div_search.cp_periodCal_btn00.cal_to.value = toDate;
+	
+	//Excel2 다운 권한설정
+//     if (fv_btnYN_excel =='T'){
+// 	     div_search.Button00.visible = true;
+// 	 }
+// 	 else {
+// 	     div_search.Button00.visible = false;
+// 	 }
+	
+	//밸리데이션 설정
+	//exGrid_list.valid = "DELEGATEMPNO|required^DELEGATEMPNM|required";
+	exGrid00.valid = "교육과정명|required^교육유형|required^교육대상|required^교육시작일|required^";
+
+}  
+
+
+/**
+ * 공통코드 후처리
+ */
+function fn_afterOnload()
+{
+    
+}
+/*===============================================================================
+ * 3.FORM 공통 FUNCTION 영역 
+ *=============================================================================*/
+
+ /**
+ * 조회
+ */
+function fn_search()
+{ 	
+	var nDeptCD	= fn_ogranLastVal(); // 선택한 최종조직코드
+	if (Base.isEmpty(nDeptCD)) nDeptCD = '0000000000'; // 선택이 없으면 기본 회사전체코드 넣어주기	
+		
+	var sEdust = div_search.cp_periodCal_btn00.cal_from.value;
+	var sEdued = div_search.cp_periodCal_btn00.cal_to.value;
+	 
+	ds_input.clearData();
+	var nRow = ds_input.addRow();
+	ds_input.setColumn(nRow,"점포코드",nDeptCD);
+	ds_input.setColumn(nRow,"조회시작일",sEdust);
+	ds_input.setColumn(nRow,"조회종료일",sEdued);
+	//trace(ds_input.saveXML());
+	
+	fsp_clear();
+	fsp_addSearch("10.metlife/risk:EduBoardRequest_master_s", false);
+	// connect the server 
+	fsp_callService(
+		""
+		,""
+		,"ds_input=ds_input"    // inDs
+		,"ds_list=ds_output"	// outDs
+		,""	// args 
+		,"fn_afterSearch"
+		,true
+		);
+}
+
+/**
+ * 행추가 >> fn_new_detail
+ */
+
+
+
+/**
+ * 행삭제 >> fn_new_detail
+ */
+
+
+
+ /**
+ * 출력
+ */
+
+function fn_print()
+{
+	this. print(false);
+}
+
+
+/**
+ * 저장 호출
+ */
+function fn_save()
+{
+	
+	//trace(ds_list.saveXML());
+	
+	//저장할(변경또는 추가) 데이터가 없으면 취소
+    if(!comSys.isDsUpdateChk(ds_list) && !comSys.isDsUpdateChk(ds_detail))
+    {
+        comSys.showMsg("I0010","I");
+        
+        return;
+    }
+    
+    //################################################
+    //###########        Validation        ###########
+    
+    //필수값 체크
+    if(!comValid.isValid(exGrid00)) return;
+   // trace(ds_list.saveXML());
+	
+    if(comSys.showMsg("C0001","Q"))
+    {
+		if(comSys.isDsUpdateChk(ds_list))
+		{
+			fsp_clear();
+			fsp_addSave(
+				"10.metlife/risk:EduBoardRequest_master_iu"	// insert
+				, "10.metlife/risk:EduBoardRequest_master_iu"	// update
+				, "10.metlife/risk:EduBoardRequest_master_d"	// delete
+				, ""								// flag column 명
+				, ""								// key sql id
+				, 0									// key 증가 값
+				, "" 
+				, 0 
+				, "N"								// 실행타입
+			);
+				
+			// 서버 호출 
+			fsp_callService(
+				""
+				,""
+				,"ds_input=ds_list:U"	// inDs
+				,""						// outDs
+				," " 				// args 
+				,"fn_afterSave"
+				,false
+			);
+		}
+		
+		if(comSys.isDsUpdateChk(ds_detail))
+		{
+			fsp_clear();
+			fsp_addSave(
+				"10.metlife/risk:EduBoardRequest_detail_iu"	// insert
+				, "10.metlife/risk:EduBoardRequest_detail_iu"	// update
+				, "10.metlife/risk:EduBoardRequest_detail_d"	// delete
+				, ""								// flag column 명
+				, ""								// key sql id
+				, 0									// key 증가 값
+				, "" 
+				, 0 
+				, "N"								// 실행타입
+			);
+				
+			// 서버 호출 
+			fsp_callService(
+				""
+				,""
+				,"ds_input=ds_detail:U"	// inDs
+				,""						// outDs
+				,"NO_REGIST="+fv_NO_EMP				// args 
+				,"fn_afterSaveUser"
+				,false
+			);
+		}
+	}
+}
+
+/*===============================================================================
+* 4.CALLBACK 콜백 처리부분
+*=============================================================================*/
+/**
+ * 조회 콜백
+ */
+ 
+function fn_afterSearch1(ErrorCode, ErrorMsg)
+{
+	//trace(_ds_dept.saveXML());
+}
+
+function fn_afterSearch(ErrorCode, ErrorMsg)
+{	 
+
+	sta_gridListCnt.text = comSys.getGridRowCntText(ds_list);
+	
+	ds_list.rowposition = 0;
+	
+	//trace(ds_list.saveXML());	
+	 
+}
+
+function fn_afterSearchUser(ErrorCode, ErrorMsg)
+{
+	Div00.sta_gridListCnt.text = comSys.getGridRowCntText(ds_detail);
+	
+	ds_detail.rowposition = -1;
+	//trace(ds_user.saveXML());	
+}
+
+/**
+ * 저장 콜백
+ */
+function fn_afterSave(ErrorCode, ErrorMsg)
+{
+    if(ErrorCode <> 0 )
+    {
+        comSys.showMsg("E0002","E",["저장"]); 
+       // trace("SAVE ErrorMsg="+ErrorMsg);
+    }
+     else
+    {
+        comSys.showMsg("I0004","I",["저장"]);
+        fn_search();
+    }
+}
+
+function fn_afterSaveUser(ErrorCode, ErrorMsg)
+{
+    if(ErrorCode <> 0 )
+    {
+        comSys.showMsg("E0002","E",["저장"]); 
+        //trace("SAVE User ErrorMsg="+ErrorMsg);
+    }
+     else
+    {
+        comSys.showMsg("I0004","I",["저장"]);
+        fn_Searchdetail();
+    }
+}
+
+
+/*===============================================================================
+* 5.사용자 FUNCTION 영역
+*=============================================================================*/
+
+/**
+ * 선택된 조직 최종값
+ */
+ function fn_ogranLastVal()
+{
+   var aData = div_search.exOrg_dept.getData();
+   var sDeptCd = "";
+
+   for(var i=0; i<aData.length; i++)
+   {
+        if(!Base.isEmpty(aData[i].code))  sDeptCd = aData[i].code;
+   }
+   
+   if(sDeptCd ==''){
+      //sDeptCd = '0000000001';  /// 회사전체...
+      //comSys.showMsg("E0002","W",["조직을 선택하세요"]);
+   }
+   return sDeptCd;
+ } 
+ 
+ function gf_IsEmpty(inVal) 
+{ 
+	if (new String(inVal).valueOf() == "undefined") return 'normal'; 
+	if (inVal == null) return 'normal'; 
+
+	var v_ChkStr = new String(inVal); 
+
+	if (v_ChkStr == null) return 'normal'; 
+	if (v_ChkStr.toString().length == 0 ) return 'normal'; 
+	return 'date'; 
+}
+
+/**
+ * 사원찾기 팝업창
+ */
+function fn_sawonSearch(obj:Dataset){
+
+
+	var oArgs = "" 
+
+    var rtn = comSys.openPopup("Insaorg::SawonList_p04.xfdl", "SawonList_p04", oArgs);	
+	
+		if(!Base.isEmpty(rtn))
+			{
+			 if(obj.name == "ds_detail"){
+				
+				if(rtn[38] != "dbClick"){	//중복체크해서 생성
+					
+ 					var sCodeList = rtn[0];
+ 					var sNameList = rtn[1];
+ 					var sAuthList = rtn[2];
+ 					var sBonbuCdList = rtn[3];
+ 					var sJijumCdList = rtn[4];
+ 					var sHPList = rtn[7];
+ 					
+ 					
+ 					var CodeArr = sCodeList.split(",");
+ 					var NameArr = sNameList.split(",");
+ 					var AuthArr = sAuthList.split(",");
+ 					var BonbuCdArr = sBonbuCdList.split(",");
+ 					var JijumCdArr = sJijumCdList.split(",");
+ 					var HPArr = sHPList.split(",");
+ 					
+					ds_detail.deleteRow(ds_detail.rowposition);
+					
+					for(var i=0; i<CodeArr.length; i++){
+						
+						for(var j=0; j<ds_detail.getRowCount(); j++)
+						{	
+							
+							if(ds_detail.getColumn(j,"NO_EMP") == CodeArr[i]){
+								var sameNm = obj.getColumn(j, "NM_KORNAME");
+								comSys.showMsg(sameNm+ "이라는 성명을 가진 동일한 사원이 이미 교육을 신청했습니다. 해당 사원을 제외하고 선택하여주세요.", "E");
+								return;
+							}
+						}
+						
+						nRow = ds_detail.addRow();
+						obj.setColumn(nRow , "NO_EMP", CodeArr[i]);
+						obj.setColumn(nRow , "NM_KORNAME",NameArr[i]);
+						obj.setColumn(nRow , "NM_JOBRES",AuthArr[i]);
+						obj.setColumn(nRow , "CD_REGION",BonbuCdArr[i]);
+						obj.setColumn(nRow , "CD_BRANCH",JijumCdArr[i]);
+						obj.setColumn(nRow, "NO_HP",HPArr[i]);
+						
+						obj.setColumn(nRow,"DT_REQUEST",Base.date.getDate());
+						obj.setColumn(nRow,"EDU_CURRICULUM",ds_list.getColumn(exGrid00.currentrow,"EDU_CURRICULUM"));
+						obj.setColumn(nRow,"EDU_IDX",ds_list.getColumn(exGrid00.currentrow,"EDU_SEQ"));
+						obj.setColumn(nRow,"YN_APPLY","");
+						obj.setColumn(nRow,"YN_ATTEND","");
+					}
+					
+					
+				} else if (rtn[38] == "dbClick") {
+					for(var i=0; i<ds_detail.getRowCount(); i++)
+					{
+						if(ds_detail.getColumn(i,"NO_EMP") == rtn[0]){
+							comSys.showMsg("동일한 사원이 존재합니다.", "E");
+							return;
+						}
+					}
+
+					obj.setColumn(obj.rowposition,"NO_EMP",rtn[0]);
+					obj.setColumn(obj.rowposition,"NM_KORNAME",rtn[1]);
+					
+					obj.setColumn(obj.rowposition,"NM_JOBRES",rtn[4]);
+					obj.setColumn(obj.rowposition,"CD_REGION",rtn[5]);
+					obj.setColumn(obj.rowposition,"CD_DIVISION",rtn[7]);
+					obj.setColumn(obj.rowposition,"CD_BRANCH",rtn[9]);				
+					obj.setColumn(obj.rowposition,"NO_HP",rtn[17]);
+ 				}
+ 				
+				
+				
+				
+			} 
+		}
+	
+}
+
+function fn_Searchdetail() {
+
+	ds_detail.clearData();
+	
+	var theSeq  = ds_list.getColumn(ds_list.rowposition, "일련번호");
+	var sDeptCd   = fn_ogranLastVal(); 
+	if (Base.isEmpty(sDeptCd)) sDeptCd = '0000000000'; 
+	
+	ds_input.clearData();
+	var nRow = ds_input.addRow();
+	ds_input.setColumn(nRow, "점포코드", sDeptCd);
+	ds_input.setColumn(nRow, "교육과정일련번호", theSeq);
+	
+	//trace(ds_input.saveXML());
+	
+	fsp_clear();
+	fsp_addSearch("10.metlife/risk:EduBoardRequest_detail_s", false);
+	// connect the server 
+	fsp_callService(
+		""
+		,""
+		,"ds_input=ds_input"    // inDs
+		,"ds_detail=ds_output"	// outDs
+		,""	// args 
+		,"fn_afterSearchUser"
+		,true
+		);
+
+}
+
+function fn_schEduSawon(nActType, nDataset:Dataset, nSawonCD, nSawonNM) {
+	
+// 	var sEduGbn = ds_detail.getColumn(ds_detail.rowposition,"교육구분");
+// 	var sMonth = ds_list.getColumn(ds_list.rowposition,"기준년월");
+	var oArgs = '';
+	var rtn;
+    if(nActType == "G") {
+    
+		rtn = comSys.openPopup("Insaorg::SawonList_p01.xfdl", "SawonList_p01", oArgs);
+    
+		var nRow = nDataset.rowposition;
+		if(!Base.isEmpty(rtn)) {
+			trace(rtn);
+			nDataset.setColumn(nRow, "본부명", rtn[6]);
+			nDataset.setColumn(nRow, "지점명", rtn[10]);
+			nDataset.setColumn(nRow, "직책", rtn[4]);
+			nDataset.setColumn(nRow, "사원코드", rtn[0]);
+			nDataset.setColumn(nRow, "사원명",	rtn[1]);
+			nDataset.setColumn(nRow, "위촉일자",	rtn[26]);
+			
+		}
+    } else {
+		
+    }
+}
+
+/**
+* 확인서 업로드 관련
+**/
+// 파일 사이즈 체크
+function fn_getFileSize(nSize) {
+    nSize = parseInt(nSize);  
+
+    var sVal	= 0;
+    var sType	= "";
+    
+    if(nSize > 0) {
+		if(nSize > (1 * 1024 * 1024)) {
+			sVal = Math.round((nSize / 1024) / 1024, 2);
+			sType = "MB";
+		} else {
+			sVal = Math.round((nSize / 1024), 2);
+			sType = "KB";
+		}
+    }
+   
+    return sVal + "|" + sType;
+}
+// 첨부파일 파일 서버에 업로드 후 체크
+function HttpObject01_onload(obj:HttpObject, e:HttpObjLoadEventInfo) {
+	if(e.errorcode == 200) { // 업로드 완료
+		var nRow = ds_list.rowposition;
+		
+		ds_detail.setColumn(nRow,	"이수확인파일명"	,	e.errormsg);
+		ds_detail.setColumn(nRow,	"이수확인파일경로"	,	"http://182.162.100.32/fsp/MetLife/Risk/Edu/" + e.errormsg);
+	} else {
+		comSys.showMsg("첨부 파일 등록에 실패했습니다.\n" + e.errormsg, "I");
+	}
+}
+function fn_callback_fileDel2(strSvcId, ErrorCode, ErrorMsg) {
+	var nRow = ds_detail.rowposition;
+
+	if(ErrorCode < 0) {
+		comSys.showMsg("E0002", "E", [ErrorMsg]);
+	} else {
+		ds_detail.setColumn(nRow,	"이수확인파일명",	"");
+		ds_detail.setColumn(nRow,	"이수확인파일경로","");
+		//fn_save();
+	}
+}
+/*===============================================================================
+* 6.각 COMPONENT 별 EVENT 영역
+*=============================================================================*/
+
+function fn_excel(obj:Button,  e:ClickEventInfo)
+{
+   var sGrid;  // 그리드명
+   var sSheetName = 'Sheet1'; // 시트명
+   var sFileName = '점포및임차현황'; // 파일명
+  
+   if(comSys.showMsg(" 엑셀Export 작업을 진행하시겠습니까?","Q")){ 
+      comSys.exportExcel2(exGrid00, sFileName,sSheetName);   
+   }   
+}
+
+
+function fn_new_detail(obj:Button,  e:ClickEventInfo)
+{
+	
+	
+	if (obj.name == 'btn_01')
+	{		
+		ds_list.addRow();
+	}
+	else if (obj.name == 'btn_02')
+	{ 
+	    if(ds_detail.rowcount > 0){
+	      alert("교육 신청건이 있으면, 삭제 할수 없습니다 ! ");
+	      return false;
+	    } 
+		ds_list.deleteRow(exGrid00.currentrow);
+	}
+	else if (obj.name == 'btn_03')
+	{	
+				
+		if(ds_list.rowcount == 0){
+			alert("대상교육이 하나도 없습니다.");
+			return;
+		}
+		
+		var today = Base.date.getDate();
+// 		var maxCount = ds_list.getColumn(exGrid00.currentrow, "MAX_PERSON");
+		var endDate = ds_list.getColumn(exGrid00.currentrow, "교육종료일");
+		//trace("MAXCOUNT="+maxCount+" Count="+curCount+" TimeLimitEdt="+endDate+" Today="+today);
+		
+//  		if ( curCount > maxCount)
+//  		{
+//  			comSys.showMsg("정원이 꽉 찼습니다.","w");
+//  			return;
+//  		}
+		if ( today > endDate)
+		{
+			comSys.showMsg("종료된 교육에는 이수자를 추가할 수 없습니다.","w");
+			return;
+		}
+		
+		
+		ds_detail.addRow();
+ 		ds_detail.setColumn(ds_detail.rowcount-1,"교육과정일련번호", ds_list.getColumn(ds_list.rowposition, "일련번호"));
+// 		ds_detail.setColumn(ds_user.rowcount-1,"EDU_CURRICULUM",ds_list.getColumn(exGrid00.currentrow,"EDU_CURRICULUM"));
+// 		ds_detail.setColumn(ds_user.rowcount-1,"EDU_IDX",ds_list.getColumn(exGrid00.currentrow,"EDU_SEQ"));
+// 		ds_detail.setColumn(ds_user.rowcount-1,"YN_APPLY","");
+// 		ds_detail.setColumn(ds_user.rowcount-1,"YN_ATTEND","");
+	}
+	else if (obj.name == 'btn_04')
+	{
+		ds_detail.deleteRow(Div00.exGrid01.currentrow);
+	}
+}
+
+
+
+
+/**
+* 디테일 그리드 클릭
+**/
+function Div00_exGrid01_oncellclick(obj:Grid, e:GridClickEventInfo)
+{
+	//그리드내 사원찾기
+	var choiceRow = ds_detail.getRowType(ds_detail.rowposition);
+	if (e.col == 5 && choiceRow == 2){
+		fn_schEduSawon("G", ds_detail, "사원코드", "사원명");
+	}
+	
+	//파일첨부
+	
+	if(e.col == 9) {
+		var objFileList	= PdfFileDialog.open("File Upload", FileDialog.MULTILOAD, "%MYDOCUMENT%");
+		var filePath	= "";
+		var fileName	= "";
+		
+		// 파일 첨부를 취소한 경우
+		if(Base.isEmpty(objFileList)) {
+			return;
+		}
+		for(var i = 0; i < objFileList.length; i++) {
+			filePath	= objFileList[i].fullpath;
+			fileName	= objFileList[i].filename;
+			
+			// 파일 용량 체크를 위해 읽기
+			var vObj	= new VirtualFile(filePath, VirtualFile.openRead | VirtualFile.openBinary);
+			var objArr	= fn_getFileSize(vObj.getFileSize()).split("|");
+			
+			//trace(objArr[0] + " " + objArr[1]);
+			
+			if(objArr[1] == "MB" && parseFloat(objArr[0]) > 1) {
+				comSys.showMsg("첨부파일은 1MB를 넘을 수 없습니다.", "I");
+				return;
+			} else {
+				if(!Base.isEmpty(fileName)) {
+					var vFile_up = new VirtualFile(filePath, VirtualFile.openBinary);
+					
+					try {
+						if(vFile_up) {
+							var rtn = HttpObject01.upload("http://182.162.100.32/fsp/MetLife/fileUpload.jsp?PATH=/MetLife/Risk/Edu&FILE=" + fileName, FileDialog.LOAD, vFile_up, true);
+							comSys.showMsg("첨부파일을 올린 후 '저장'을 꼭 하시기 바랍니다.", "I");
+						}
+					} catch(ex) {
+						trace("첨부파일 업로드 오류");
+					}
+				}
+			}
+			break;
+		} // for문끝
+	}
+	
+	// 첨부 파일 삭제
+	if((e.col == 10/* && gv_orgAuthCode == "00"*/)) {
+		var nRow = ds_detail.rowposition;
+		var nFileNM = ds_detail.getColumn(nRow, "이수확인파일명");
+		
+		if(!Base.isEmpty(nFileNM)) {
+			if(comSys.showMsg("이수확인 파일을 삭제하시겠습니까?\n삭제 후에는 복구가 불가능합니다.", "Q")) {
+				transaction("fileDel"
+					, "http://182.162.100.32/fsp/MetLife/fileDelete.jsp?PATH=/MetLife/Risk/Edu&FILE=" + nFileNM
+					, "" 
+					, "out_ds=output"
+					, "in_var2=2"
+					, "fn_callback_fileDel2"
+					, true
+					, 0
+					, false);
+			}
+			comSys.showMsg("첨부파일을 삭제하신 후 '저장'을 꼭 하시기 바랍니다.", "I");
+		} else {
+			comSys.showMsg("삭제할 파일이 없습니다.", "I");
+		}
+	}
+}
+
+/**
+* 엑셀
+**/
+function div_search_Button00_onclick(obj:Button,  e:ClickEventInfo)
+{
+	var sGrid;  // 그리드명
+	var sSheetName = 'Sheet1'; // 시트명
+	var sFileName = '이수자정보'; // 파일명
+  
+   if(comSys.showMsg(" 이수자정보의 엑셀Export 작업을 진행하시겠습니까?","Q")){ 
+      comSys.exportExcel2(Div00.exGrid01, sFileName,sSheetName);   
+   }   
+}
+/**
+* 마스터 그리드 찍어서 디테일 조회
+**/
+function ds_list_onrowposchanged(obj:Dataset, e:DSRowPosChangeEventInfo)
+{
+	fn_Searchdetail();
+}
+
+/**
+* ds_list 변경전 체크할것
+**/
+function ds_list_cancolumnchange(obj:Dataset, e:DSColChangeEventInfo)
+{
+	if (e.columnid == "교육시작일" && e.newvalue > obj.getColumn(obj.rowposition, "교육종료일")){
+		comSys.showMsg(" 교육시작일은 교육종료일 이전이어야 합니다.","E");
+		return false;
+	} else if (e.columnid == "교육종료일" && e.newvalue < obj.getColumn(obj.rowposition, "교육시작일")){
+		comSys.showMsg("교육종료일은 교육시작일 이후여야 합니다.","E");
+		return false;
+	}
+	
+	if (e.columnid == "시작시간" || e.columnid == "종료시간"){
+		var sNV = e.newvalue;
+		var sNVL = sNV.length;
+		var sHour = sNV.substring(0,2);
+		var sMinute = sNV.substring(2,4);
+		
+		if(sNV < 0 || sHour > 24 || sMinute > 59){
+			comSys.showMsg(e.columnid + "이 비정상적으로 입력되었습니다.","E");
+			return false;
+		}
+		if(sNVL != 4){
+			comSys.showMsg(e.columnid + "은 4자리 숫자로 이루어져야 합니다. 다시 입력해주세요.","E");
+			return false;
+		}
+	}
+}
+
+function Div00_exGrid01_oncelldblclick(obj:Grid, e:GridClickEventInfo)
+{
+	var nRow = ds_detail.rowposition;
+	
+	if(e.col == 8) {
+		
+		var nFileNM = comSys.transNullToEmpty(ds_detail.getColumn(nRow, "이수확인파일명"));
+		
+		if (nFileNM == "") {
+			comSys.showMsg("파일이 없습니다.", "E");
+			return;
+		} else {
+			system.execBrowser("http://182.162.100.32/MetLife/Risk/Edu/" + nFileNM);
+		}
+	}
+}
+]]></Script>
+  </Form>
+</FDL>

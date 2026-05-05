@@ -1,0 +1,217 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<FDL version="1.5">
+  <TypeDefinition url="..\default_typedef.xml"/>
+  <Form id="FPWithHoldingReportList" classname="JisaWithholdingTaxPgm" inheritanceid="" position="absolute 0 0 1041 838" onload="fn_onload" titletext="FP원천징수신고자료">
+    <Layouts>
+      <Layout>
+        <PopupDiv id="pdp_commonBtn" text="PopupDiv00" position2="absolute l:1059 w:350 t:126 h:42" positiontype="position2" style="background:lightsteelblue;" visible="false">
+          <Layouts>
+            <Layout>
+              <Button id="btn_excel" taborder="60" text="엑셀" onclick="fn_excel" position2="absolute l:290 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_print" taborder="61" text="출력" onclick="fn_print" position2="absolute l:232 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_search" taborder="62" text="조회" onclick="fn_search" position2="absolute l:175 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_delete" taborder="63" text="삭제" onclick="fn_delete" position2="absolute l:117 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_new" taborder="64" text="신규" position2="absolute l:60 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_save" taborder="65" text="저장" onclick="fn_save" position2="absolute l:3 w:56 t:4 h:34" positiontype="position2"/>
+            </Layout>
+          </Layouts>
+        </PopupDiv>
+        <Static id="stc_40" text="15" visible="false" position="absolute 0 43 1041 58" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <Div id="div_search" taborder="1" position2="absolute l:0 r:0 t:0 h:43" positiontype="position2" scrollbars="none" class="div_WFSA_SearchBg">
+          <Layouts>
+            <Layout>
+              <Button id="btn_testCommonBtn" taborder="83" visible="false" position2="absolute r:0 w:16 t:1px h:18" style="background:cornflowerblue stretch 8,8 left top;" positiontype="position2"/>
+              <Static id="stc_35" text="10" visible="false" position2="absolute l:20 r:20 t:0 h:10" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_18" text="20" visible="false" position2="absolute l:0 w:20 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_01" text="15" visible="false" position2="absolute l:78 w:15 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="sta_wonsusa" text="업적년월" class="sta_WFSA_Label" position2="absolute l:20 w:76 t:11 h:20" positiontype="position2"/>
+              <Static id="stc_05" text="10" visible="false" position2="absolute l:20 r:20 t:31 h:10" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_00" text="15" visible="false" position2="absolute l:173 w:15 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <cp_monthCal id="cp_monthCal00" position2="absolute l:93 w:80 t:10 h:21" titletext="monthCalendar" taborder="84" text="cp_monthCal00" scrollbars="none" positiontype="position2"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Static id="sta_gridListCnt" text="[총 &lt;b v='true'&gt;0&lt;/b&gt; 건]" usedecorate="true" class="sta_WF_GridCount" position2="absolute r:1 w:108 t:57 h:18" positiontype="position2"/>
+        <Static id="stc_00" text="3" visible="false" position="absolute 765 75 1039 78" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <exGrid id="exGrid00" taborder="2" binddataset="ds_list" autoenter="select" useinputpanel="false" cellsizingtype="col" cellmovingtype="col" position2="absolute l:1 r:1 t:78 b:1" positiontype="position2" tooltiptype="hover" UseSort="true" UseAllCheck="true" UseFilter="true" UseFixCol="true" UseFind="true" UseExport="true" UseCopy="false">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="130"/>
+                <Column size="50"/>
+                <Column size="110"/>
+                <Column size="50"/>
+                <Column size="110"/>
+                <Column size="50"/>
+                <Column size="110"/>
+                <Column size="50"/>
+                <Column size="110"/>
+              </Columns>
+              <Rows>
+                <Row size="24" band="head"/>
+                <Row size="24" band="head"/>
+                <Row size="24"/>
+                <Row size="24" band="summ"/>
+              </Rows>
+              <Band id="head">
+                <Cell rowspan="2" text="지사"/>
+                <Cell col="1" colspan="2" text="등록자"/>
+                <Cell col="3" colspan="2" text="미등록자"/>
+                <Cell col="5" colspan="2" text="퇴사자"/>
+                <Cell col="7" colspan="2" text="관리자(지사장,총무외)"/>
+                <Cell row="1" col="1" text="인원"/>
+                <Cell row="1" col="2" text="신고액"/>
+                <Cell row="1" col="3" text="인원"/>
+                <Cell row="1" col="4" text="신고액"/>
+                <Cell row="1" col="5" text="인원"/>
+                <Cell row="1" col="6" text="신고액"/>
+                <Cell row="1" col="7" text="인원"/>
+                <Cell row="1" col="8" text="신고액"/>
+              </Band>
+              <Band id="body">
+                <Cell text="bind:지사"/>
+                <Cell col="1" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:등록인원"/>
+                <Cell col="2" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:등록자신고액"/>
+                <Cell col="3" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:미등록인원"/>
+                <Cell col="4" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:미등록자신고액"/>
+                <Cell col="5" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:퇴사자인원"/>
+                <Cell col="6" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:퇴사자신고액"/>
+                <Cell col="7" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:임원및관리자인원"/>
+                <Cell col="8" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:임원및관리자신고액"/>
+              </Band>
+              <Band id="summary">
+                <Cell/>
+                <Cell col="1" displaytype="number" style="align:right;padding:0 5 0 5;" expr="expr:getSum(&quot;등록인원&quot;)"/>
+                <Cell col="2" displaytype="number" style="align:right;padding:0 5 0 5;" expr="expr:getSum(&quot;등록자신고액&quot;)"/>
+                <Cell col="3" displaytype="number" style="align:right;padding:0 5 0 5;" expr="expr:getSum(&quot;미등록인원&quot;)"/>
+                <Cell col="4" displaytype="number" style="align:right;padding:0 5 0 5;" expr="expr:getSum(&quot;미등록자신고액&quot;)"/>
+                <Cell col="5" displaytype="number" style="align:right;padding:0 5 0 5;" expr="expr:getSum(&quot;퇴사자인원&quot;)"/>
+                <Cell col="6" displaytype="number" style="align:right;padding:0 5 0 5;" expr="expr:getSum(&quot;퇴사자신고액&quot;)"/>
+                <Cell col="7" displaytype="number" style="align:right;padding:0 5 0 5;" expr="expr:getSum(&quot;임원및관리자인원&quot;)"/>
+                <Cell col="8" displaytype="number" style="align:right;padding:0 5 0 5;" expr="expr:getSum(&quot;임원및관리자신고액&quot;)"/>
+              </Band>
+            </Format>
+          </Formats>
+        </exGrid>
+      </Layout>
+    </Layouts>
+    <Objects>
+      <Dataset id="ds_list" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="지사" size="50" type="STRING"/>
+          <Column id="등록인원" type="BIGDECIMAL" size="20"/>
+          <Column id="등록자신고액" type="BIGDECIMAL" size="20"/>
+          <Column id="미등록인원" type="BIGDECIMAL" size="20"/>
+          <Column id="미등록자신고액" type="BIGDECIMAL" size="20"/>
+          <Column id="퇴사자인원" type="BIGDECIMAL" size="20"/>
+          <Column id="퇴사자신고액" type="BIGDECIMAL" size="20"/>
+          <Column id="임원및관리자인원" type="BIGDECIMAL" size="20"/>
+          <Column id="임원및관리자신고액" type="BIGDECIMAL" size="20"/>
+        </ColumnInfo>
+      </Dataset>
+    </Objects>
+    <Script type="xscript4.0"><![CDATA[// /********************************************************************************
+//  * Name			: FPWithHoldingReportList.xfdl
+//  * Title			: FP원천징수신고자료
+//  * Desc			: FP원천징수신고자료
+//  * 작성자		: 손혜진
+//  * 작성일		: 2016.08.23
+//  * 변경사항	: 
+//  *******************************************************************************/
+/*===============================================================================
+ * 1.FORM 변수 선언 영역
+ *=============================================================================*/
+ include "lib::comLib.xjs"; //공통함수 호출
+ 
+
+
+/*===============================================================================
+ * 2. Form oninit/onload event 처리
+ *=============================================================================*/
+/**
+ * 화면 온로드 이벤트
+ */
+function fn_onload(obj:Form, e:LoadEventInfo)
+{
+	gfn_loadForm(obj);
+
+}  
+
+
+/*===============================================================================
+ * 3.FORM 공통 FUNCTION 영역 
+ *=============================================================================*/
+ 
+/**
+ * 조회
+ */
+function fn_search()
+{
+ 
+	var sDate = div_search.cp_monthCal00.getData();
+	
+		 
+		
+		fsp_clear();
+		fsp_addSearch("account:FPWithHoldingReportList_s", false);
+	 
+		// connect the server 
+		fsp_callService(
+			""
+			,""
+			,""	// inDs
+			,"ds_list=ds_output"// outDs
+			,"업적년월="+sDate// args 
+			,"fn_afterSearch"
+			,true
+			);
+}
+
+
+
+/**
+ * 엑셀 다운로드 호출
+ */
+function fn_excel() {
+
+
+if(comSys.showMsg(" 엑셀Export 작업을 진행하시겠습니까?","Q")){ 
+      comSys.exportExcel2(exGrid01, "","Sheet1",false);   
+   }
+
+}
+
+ /**
+ * 출력
+ */
+
+function fn_print()
+{
+this. print(false);
+}
+
+/*===============================================================================
+* 4.CALLBACK 콜백 처리부분
+*=============================================================================*/
+/**
+ * 조회 콜백
+ */
+
+function fn_afterSearch(ErrorCode, ErrorMsg)
+{	
+	sta_gridListCnt.text = comSys.getGridRowCntText(ds_list);
+		
+
+}
+
+
+/*===============================================================================
+* 5.사용자 FUNCTION 영역
+*=============================================================================*/
+ 
+/*===============================================================================
+* 6.각 COMPONENT 별 EVENT 영역
+*=============================================================================*/
+]]></Script>
+  </Form>
+</FDL>

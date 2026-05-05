@@ -1,0 +1,874 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<FDL version="1.5">
+  <TypeDefinition url="..\default_typedef.xml"/>
+  <Form id="DocumentMaster" classname="DocumentMaster" inheritanceid="" position="absolute 0 0 1041 838" titletext="문서수발대장" onload="fn_onload">
+    <Layouts>
+      <Layout>
+        <Div id="div_search" taborder="0" position2="absolute l:0 r:0 t:0 h:68" positiontype="position2" scrollbars="none" class="div_WFSA_SearchBg">
+          <Layouts>
+            <Layout>
+              <Button id="btn_testCommonBtn" taborder="58" visible="false" position2="absolute r:0 w:16 t:1px h:18" style="background:cornflowerblue stretch 8,8 left top;" positiontype="position2"/>
+              <Static id="stc_35" text="10" visible="false" position2="absolute l:20 r:20 t:0 h:10" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_10" text="15" visible="false" position2="absolute l:113 w:15 t:36 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_18" text="20" visible="false" position2="absolute l:0 w:20 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_04" text="10" visible="false" position2="absolute l:17 r:23 t:57 h:10" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Combo id="cbo_dateGbn" taborder="63" position2="absolute l:19 w:94 t:36 h:21" index="0" codecolumn="codecolumn" datacolumn="datacolumn" value="행랑발송일" text="행랑발송일" positiontype="position2">
+                <Dataset id="innerdataset">
+                  <ColumnInfo>
+                    <Column id="codecolumn" size="256"/>
+                    <Column id="datacolumn" size="256"/>
+                  </ColumnInfo>
+                  <Rows>
+                    <Row>
+                      <Col id="codecolumn">행랑발송일</Col>
+                      <Col id="datacolumn">행랑발송일</Col>
+                    </Row>
+                    <Row>
+                      <Col id="codecolumn">수령예정일</Col>
+                      <Col id="datacolumn">수령예정일</Col>
+                    </Row>
+                    <Row>
+                      <Col id="codecolumn">수령일자</Col>
+                      <Col id="datacolumn">수령일자</Col>
+                    </Row>
+                  </Rows>
+                </Dataset>
+              </Combo>
+              <Static id="stc_00" text="15" visible="false" position2="absolute l:494 w:15 t:36 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="sta_chkYn" text="수령여부" class="sta_WFSA_Label" position2="absolute l:509 w:75 t:36 h:21" positiontype="position2"/>
+              <Static id="stc_01" text="15" visible="false" position2="absolute l:568 w:15 t:36 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Combo id="cbo_chkYn" taborder="64" position2="absolute l:583 w:86 t:36 h:21" positiontype="position2"/>
+              <Static id="stc_02" text="15" visible="false" position2="absolute l:669 w:15 t:36 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <cp_periodCal_btn id="cp_periodCal00" position2="absolute l:128 w:367 t:36 h:21" titletext="Period Calendar" taborder="65" text="cp_periodCal_btn00" scrollbars="none" positiontype="position2"/>
+              <Static id="sta_dept" text="조직" class="sta_WFSA_Label" position2="absolute l:20 w:43 t:10 h:21" positiontype="position2"/>
+              <Static id="stc_03" text="15" visible="false" position2="absolute l:53 w:15 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <exOrgan id="exOrg_dept" taborder="66" position2="absolute l:128 w:835 t:10 h:21" scrollbars="none" SetComboCnt="5" SetDeptCode="0000000000" SetCallEvent="" setType="search" positiontype="position2"/>
+              <Static id="stc_23" text="5" visible="false" position2="absolute l:19 w:1001 t:31 h:5" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Static id="stc_40" text="15" visible="false" position="absolute -1 68 1040 83" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <Tab id="Tab00" taborder="2" position2="absolute l:0% w:100% t:9.79% h:90.21%" positiontype="position2" tabindex="0" scrollbars="autoboth" canchange="Tab00_canchange">
+          <Tabpages>
+            <Tabpage id="tpg_regList" text="문서수발대장">
+              <Layouts>
+                <Layout width="582" height="292">
+                  <exGrid id="exGrid00" taborder="0" autoenter="select" useinputpanel="false" cellmovingtype="none" position2="absolute l:0% w:100% t:3.05% h:96.95%" positiontype="position2" tooltiptype="hover" UseSort="true" UseAllCheck="true" UseFilter="true" UseFixCol="true" UseFind="true" UseExport="true" binddataset="ds_regList" cellsizingtype="col" oncellclick="fn_grd_cellclick" class="grd_SawonSearch" UseCopy="true" onkeydown="fn_copyPaste_onkeydown" selecttype="row">
+                    <Formats>
+                      <Format id="default">
+                        <Columns>
+                          <Column size="40"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="30"/>
+                          <Column size="80"/>
+                          <Column size="50"/>
+                          <Column size="200"/>
+                          <Column size="80"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="30"/>
+                          <Column size="200"/>
+                          <Column size="100"/>
+                          <Column size="200"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="200"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                        </Columns>
+                        <Rows>
+                          <Row size="24" band="head"/>
+                          <Row size="24" band="head"/>
+                          <Row size="24"/>
+                        </Rows>
+                        <Band id="head">
+                          <Cell rowspan="2" text="NO" taborder="undefined"/>
+                          <Cell col="1" rowspan="2" displaytype="normal" text="행랑발송일" taborder="undefined"/>
+                          <Cell col="2" rowspan="2" displaytype="normal" text="수령예정일" taborder="undefined"/>
+                          <Cell col="3" colspan="9" text="발송정보" taborder="undefined"/>
+                          <Cell col="12" colspan="8" text="수령정보" taborder="undefined"/>
+                          <Cell col="20" colspan="5" text="수령확인" taborder="undefined"/>
+                          <Cell row="1" col="3" displaytype="normal" text="사업단"/>
+                          <Cell row="1" col="4" displaytype="normal" text="본부"/>
+                          <Cell row="1" col="5" displaytype="normal" text="지점"/>
+                          <Cell row="1" col="6" displaytype="normal" text="사원코드"/>
+                          <Cell row="1" col="7" displaytype="normal" text="사원명"/>
+                          <Cell row="1" col="8"/>
+                          <Cell row="1" col="9" displaytype="normal" text="형태"/>
+                          <Cell row="1" col="10" displaytype="normal" text="건수"/>
+                          <Cell row="1" col="11" displaytype="normal" text="발송상세사항"/>
+                          <Cell row="1" col="12" displaytype="normal" text="구분"/>
+                          <Cell row="1" col="13" text="사업단"/>
+                          <Cell row="1" col="14" text="본부"/>
+                          <Cell row="1" col="15" text="지점"/>
+                          <Cell row="1" col="16"/>
+                          <Cell row="1" col="17" displaytype="normal" text="수령상세"/>
+                          <Cell row="1" col="18" displaytype="normal" text="수령인"/>
+                          <Cell row="1" col="19" displaytype="normal" text="비고"/>
+                          <Cell row="1" col="20" text="수령여부"/>
+                          <Cell row="1" col="21" text="수령일자"/>
+                          <Cell row="1" col="22" text="비고"/>
+                          <Cell row="1" col="23" colspan="2" text="확인자" taborder="undefined"/>
+                        </Band>
+                        <Band id="body">
+                          <Cell displaytype="number" style="align:right;" expr="expr:currow+1"/>
+                          <Cell col="1" displaytype="date" edittype="expr:수령여부 == '수령완료'? 'none' : 'date'" style="align:center;accessibility:enable all '행랑발송일' '';" text="bind:행랑발송일" calendardisplaynulltype="none"/>
+                          <Cell col="2" displaytype="date" edittype="expr:수령여부 == '수령완료'? 'none' : 'date'" style="align:center;" text="bind:수령예정일" calendardisplaynulltype="none"/>
+                          <Cell col="3" displaytype="text" text="bind:사업단명"/>
+                          <Cell col="4" displaytype="text" text="bind:본부명"/>
+                          <Cell col="5" displaytype="text" text="bind:지점명"/>
+                          <Cell col="6" displaytype="text" style="accessibility:enable all '사원코드' '';" text="bind:발송사원코드"/>
+                          <Cell col="7" displaytype="text" text="bind:발송사원명"/>
+                          <Cell col="8" displaytype="expr:수령여부 == '수령완료'? 'normal' : 'button'" edittype="expr:수령여부 == '수령완료'? 'none' : 'button'" style="padding:1 1 1 1;" tooltiptext="발송"/>
+                          <Cell col="9" displaytype="combo" edittype="expr:수령여부 ==  '수령완료'? 'none' : 'combo'" style="accessibility:enable all '발송형태' '';" text="bind:발송형태"/>
+                          <Cell col="10" displaytype="number" edittype="expr:수령여부 == '수령완료'? 'none' : 'normal'" style="align:right;accessibility:enable all '건수' '';" text="bind:발송건수"/>
+                          <Cell col="11" displaytype="text" edittype="expr:수령여부 == '수령완료'? 'none' : 'normal'" text="bind:발송상세사항"/>
+                          <Cell col="12" displaytype="combo" edittype="expr:수령여부 ==  '수령완료'? 'none' : 'combo'" style="accessibility:enable all '수령구분' '';" text="bind:수령구분"/>
+                          <Cell col="13" text="bind:수령사업단" combodataset="ds_channelGbn" combocodecol="점포코드" combodatacol="점포명" combodisplayrowcount="8"/>
+                          <Cell col="14" text="bind:수령본부"/>
+                          <Cell col="15" text="bind:수령지점"/>
+                          <Cell col="16" displaytype="expr:(수령구분 == '사업단' || 수령구분 == '지점') &amp;&amp; 수령여부 &lt;&gt; '수령완료' ? 'button' : 'normal'" edittype="expr:(수령구분 == '사업단' || 수령구분 == '지점') &amp;&amp; 수령여부 &lt;&gt; '수령완료' ? 'button' : 'none'" style="align:center;" tooltiptext="조직"/>
+                          <Cell col="17" displaytype="text" edittype="expr:수령여부 == '수령완료'? 'none' : 'normal'" style="accessibility:enable all '수령상세' '';" text="bind:수령상세"/>
+                          <Cell col="18" displaytype="text" edittype="expr:수령여부 == '수령완료'? 'none' : 'normal'" text="bind:수령인"/>
+                          <Cell col="19" displaytype="text" edittype="expr:수령여부 == '수령완료'? 'none' : 'normal'" text="bind:수령비고"/>
+                          <Cell col="20" text="bind:수령여부"/>
+                          <Cell col="21" text="bind:수령일자"/>
+                          <Cell col="22" text="bind:확인비고"/>
+                          <Cell col="23" text="bind:확인사원코드"/>
+                          <Cell col="24" text="bind:확인사원명"/>
+                        </Band>
+                      </Format>
+                    </Formats>
+                  </exGrid>
+                  <Static id="sta_gridListCnt" text="[총 &lt;b v='true'&gt;0&lt;/b&gt; 건]" usedecorate="true" class="sta_WF_GridCount" position2="absolute r:134 w:110 t:2 h:19" positiontype="position2"/>
+                  <Button id="btn_01" taborder="1" text="행추가" onclick="btn_01_onclick" class="btn_WF_GridAdd" position2="absolute r:66 w:62 t:1 h:19" positiontype="position2"/>
+                  <Button id="btn_02" taborder="2" text="행삭제" onclick="btn_02_onclick" class="btn_WF_GridDel" position2="absolute r:1 w:62 t:1 h:19" positiontype="position2"/>
+                  <Static id="stc_02" text="3" visible="false" position="absolute 767 20 1041 23" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+                </Layout>
+              </Layouts>
+            </Tabpage>
+            <Tabpage id="tpg_docChkList" text="문서수령확인(사용자:사업단,본사,지점)" tooltiptext="승인">
+              <Layouts>
+                <Layout>
+                  <exGrid id="exGrid00" taborder="0" autoenter="select" useinputpanel="false" cellmovingtype="col" position2="absolute l:0% w:100% t:3.45% h:96.55%" positiontype="position2" tooltiptype="hover" UseSort="true" UseAllCheck="true" UseFilter="true" UseFixCol="true" UseFind="true" UseExport="true" binddataset="ds_docChkList" cellsizingtype="col" oncellclick="fn_grd_cellclick" autoupdatetype="itemselect" selecttype="area" UseCopy="true" onkeydown="fn_copyPaste_onkeydown">
+                    <Formats>
+                      <Format id="default">
+                        <Columns>
+                          <Column size="35" band="left"/>
+                          <Column size="40"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="70"/>
+                          <Column size="40"/>
+                          <Column size="200"/>
+                          <Column size="70"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="200"/>
+                          <Column size="100"/>
+                          <Column size="200"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="200"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="30"/>
+                        </Columns>
+                        <Rows>
+                          <Row size="24" band="head"/>
+                          <Row size="24" band="head"/>
+                          <Row size="24"/>
+                        </Rows>
+                        <Band id="head">
+                          <Cell rowspan="2" displaytype="checkbox" edittype="checkbox" style="align:center;" taborder="undefined"/>
+                          <Cell col="1" rowspan="2" text="NO" taborder="undefined"/>
+                          <Cell col="2" rowspan="2" displaytype="normal" text="행랑발송일" taborder="undefined"/>
+                          <Cell col="3" rowspan="2" displaytype="normal" text="수령예정일" taborder="undefined"/>
+                          <Cell col="4" colspan="8" text="발송정보" taborder="undefined"/>
+                          <Cell col="12" colspan="7" text="수령정보" taborder="undefined"/>
+                          <Cell col="19" colspan="6" text="수령확인" taborder="undefined"/>
+                          <Cell row="1" col="4" displaytype="normal" text="사업단"/>
+                          <Cell row="1" col="5" displaytype="normal" text="본부"/>
+                          <Cell row="1" col="6" displaytype="normal" text="지점"/>
+                          <Cell row="1" col="7" displaytype="normal" text="사원코드"/>
+                          <Cell row="1" col="8" displaytype="normal" text="사원명"/>
+                          <Cell row="1" col="9" displaytype="normal" text="형태"/>
+                          <Cell row="1" col="10" displaytype="normal" text="건수"/>
+                          <Cell row="1" col="11" displaytype="normal" text="발송상세사항"/>
+                          <Cell row="1" col="12" displaytype="normal" text="구분"/>
+                          <Cell row="1" col="13" text="수령사업단"/>
+                          <Cell row="1" col="14" text="수령본부"/>
+                          <Cell row="1" col="15" text="수령지점"/>
+                          <Cell row="1" col="16" displaytype="normal" text="수령상세"/>
+                          <Cell row="1" col="17" displaytype="normal" text="수령인"/>
+                          <Cell row="1" col="18" displaytype="normal" text="비고"/>
+                          <Cell row="1" col="19" text="수령여부"/>
+                          <Cell row="1" col="20" text="수령일자"/>
+                          <Cell row="1" col="21" text="비고"/>
+                          <Cell row="1" col="22" colspan="2" text="확인자" taborder="undefined"/>
+                          <Cell row="1" col="24"/>
+                        </Band>
+                        <Band id="body">
+                          <Cell displaytype="checkbox" edittype="checkbox" style="align:center;" text="bind:체크"/>
+                          <Cell col="1" displaytype="number" style="align:right;" expr="expr:currow+1"/>
+                          <Cell col="2" displaytype="date" edittype="none" style="align:center;" text="bind:행랑발송일" calendardisplaynulltype="none"/>
+                          <Cell col="3" displaytype="date" edittype="none" style="align:center;" text="bind:수령예정일" calendardisplaynulltype="none"/>
+                          <Cell col="4" displaytype="text" edittype="none" text="bind:사업단명"/>
+                          <Cell col="5" displaytype="text" edittype="none" text="bind:본부명"/>
+                          <Cell col="6" displaytype="text" edittype="none" text="bind:지점명"/>
+                          <Cell col="7" displaytype="text" edittype="none" text="bind:발송사원코드"/>
+                          <Cell col="8" displaytype="text" edittype="none" text="bind:발송사원명"/>
+                          <Cell col="9" displaytype="text" edittype="none" text="bind:발송형태"/>
+                          <Cell col="10" displaytype="number" edittype="none" style="align:right;" text="bind:발송건수"/>
+                          <Cell col="11" displaytype="text" edittype="none" text="bind:발송상세사항"/>
+                          <Cell col="12" displaytype="text" edittype="none" text="bind:수령구분"/>
+                          <Cell col="13" displaytype="normal" text="bind:수령사업단" combodataset="ds_channelGbn" combocodecol="점포코드" combodatacol="점포명"/>
+                          <Cell col="14" text="bind:수령본부"/>
+                          <Cell col="15" text="bind:수령지점"/>
+                          <Cell col="16" displaytype="text" edittype="none" text="bind:수령상세"/>
+                          <Cell col="17" displaytype="text" edittype="none" text="bind:수령인"/>
+                          <Cell col="18" displaytype="text" edittype="none" text="bind:수령비고"/>
+                          <Cell col="19" displaytype="combo" edittype="expr:수령여부 == '수령완료' &amp;&amp; getRowType(currow) == Dataset.ROWTYPE_NORMAL ?  'none' : 'combo'" text="bind:수령여부"/>
+                          <Cell col="20" displaytype="date" edittype="expr:수령여부 == '수령완료'?  'none' : 'date'" style="align:center;" text="bind:수령일자" calendardisplaynulltype="none"/>
+                          <Cell col="21" displaytype="text" edittype="expr:수령여부 == '수령완료'?  'none' : 'normal'" text="bind:확인비고"/>
+                          <Cell col="22" displaytype="text" text="bind:확인사원코드"/>
+                          <Cell col="23" displaytype="text" text="bind:확인사원명"/>
+                          <Cell col="24" displaytype="expr:수령여부 == '수령완료'?  'normal' : 'button'" edittype="expr:수령여부 == '수령완료'?  'none' : 'button'" style="padding:1 1 1 1;" tooltiptext="확인"/>
+                        </Band>
+                      </Format>
+                    </Formats>
+                  </exGrid>
+                  <Static id="sta_gridListCnt" text="[총 &lt;b v='true'&gt;0&lt;/b&gt; 건]" usedecorate="true" class="sta_WF_GridCount" position2="absolute r:-1 w:110 t:2 h:21" positiontype="position2"/>
+                  <Static id="stc_02" text="3" visible="false" position="absolute 0 23 1041 26" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+                  <Static id="sta_chkYn" text="수령여부" class="sta_WFSA_Label" position2="absolute r:226 w:75 t:2 h:21" positiontype="position2"/>
+                  <Static id="stc_01" text="15" visible="false" position2="absolute r:227 w:15 t:2 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+                  <Combo id="cbo_chkYn" taborder="1" position2="absolute r:141 w:86 t:2 h:21" positiontype="position2"/>
+                  <Static id="stc_00" text="15" visible="false" position2="absolute r:126 w:15 t:2 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+                  <Button id="btn_03" taborder="2" text="일괄적용" onclick="div_search_Button00_onclick" position2="absolute r:54 w:72 t:2 h:21" positiontype="position2"/>
+                </Layout>
+              </Layouts>
+            </Tabpage>
+          </Tabpages>
+        </Tab>
+        <PopupDiv id="pdp_commonBtn" text="PopupDiv00" position2="absolute l:1059 w:350 t:126 h:42" positiontype="position2" style="background:lightsteelblue;" visible="false" taborder="1">
+          <Layouts>
+            <Layout>
+              <Button id="btn_excel" taborder="24" text="엑셀" onclick="fn_excel" position2="absolute l:290 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_print" taborder="25" text="출력" onclick="fn_print" position2="absolute l:232 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_search" taborder="26" text="조회" onclick="fn_search" position2="absolute l:175 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_delete" taborder="27" text="삭제" onclick="fn_delete" position2="absolute l:117 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_new" taborder="28" text="신규" onclick="fn_new" position2="absolute l:60 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_save" taborder="29" text="저장" onclick="fn_save" position2="absolute l:3 w:56 t:4 h:34" positiontype="position2"/>
+            </Layout>
+          </Layouts>
+        </PopupDiv>
+      </Layout>
+    </Layouts>
+    <Objects>
+      <Dataset id="ds_input" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="일자구분" type="STRING" size="20"/>
+          <Column id="시작일자" type="STRING" size="10"/>
+          <Column id="종료일자" type="STRING" size="10"/>
+          <Column id="수령여부" type="STRING" size="10"/>
+          <Column id="점포코드" type="STRING" size="20"/>
+          <Column id="업무구분" type="STRING" size="256"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_regList" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false" onrowsetchanged="ds_regList_onrowsetchanged" oncolumnchanged="ds_regList_oncolumnchanged">
+        <ColumnInfo>
+          <Column id="일련번호" type="BIGDECIMAL" size="20"/>
+          <Column id="행랑발송일" type="STRING" size="10"/>
+          <Column id="수령예정일" type="STRING" size="10"/>
+          <Column id="사업단명" type="STRING" size="80"/>
+          <Column id="본부명" type="STRING" size="80"/>
+          <Column id="지점명" type="STRING" size="80"/>
+          <Column id="발송사원코드" type="STRING" size="10"/>
+          <Column id="발송사원명" type="STRING" size="40"/>
+          <Column id="발송형태" type="STRING" size="10"/>
+          <Column id="발송건수" type="INT" size="11"/>
+          <Column id="발송상세사항" type="STRING" size="200"/>
+          <Column id="수령구분" type="STRING" size="10"/>
+          <Column id="수령점포코드" type="STRING" size="256"/>
+          <Column id="수령상세" type="STRING" size="200"/>
+          <Column id="수령인" type="STRING" size="100"/>
+          <Column id="수령비고" type="STRING" size="200"/>
+          <Column id="수령여부" type="STRING" size="10"/>
+          <Column id="수령일자" type="STRING" size="10"/>
+          <Column id="확인비고" type="STRING" size="200"/>
+          <Column id="확인사원코드" type="STRING" size="10"/>
+          <Column id="확인사원명" type="STRING" size="40"/>
+          <Column id="등록사원코드" type="STRING" size="10"/>
+          <Column id="등록일자" type="DATETIME" size="23"/>
+          <Column id="수정사원코드" type="STRING" size="10"/>
+          <Column id="수정일자" type="DATETIME" size="23"/>
+          <Column id="수령사업단" type="STRING" size="256"/>
+          <Column id="수령본부" type="STRING" size="256"/>
+          <Column id="수령지점" type="STRING" size="256"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_docChkList" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false" oncolumnchanged="ds_docChkList_oncolumnchanged">
+        <ColumnInfo>
+          <Column id="체크" type="STRING" size="1"/>
+          <Column id="일련번호" type="BIGDECIMAL" size="20"/>
+          <Column id="행랑발송일" type="STRING" size="10"/>
+          <Column id="수령예정일" type="STRING" size="10"/>
+          <Column id="사업단명" type="STRING" size="80"/>
+          <Column id="본부명" type="STRING" size="80"/>
+          <Column id="지점명" type="STRING" size="80"/>
+          <Column id="발송사원코드" type="STRING" size="10"/>
+          <Column id="발송사원명" type="STRING" size="40"/>
+          <Column id="발송형태" type="STRING" size="10"/>
+          <Column id="발송건수" type="INT" size="11"/>
+          <Column id="발송상세사항" type="STRING" size="200"/>
+          <Column id="수령구분" type="STRING" size="10"/>
+          <Column id="수령사업단" type="STRING" size="160"/>
+          <Column id="수령본부" type="STRING" size="256"/>
+          <Column id="수령지점" type="STRING" size="256"/>
+          <Column id="수령점포코드" type="STRING" size="256"/>
+          <Column id="수령상세" type="STRING" size="200"/>
+          <Column id="수령인" type="STRING" size="100"/>
+          <Column id="수령비고" type="STRING" size="200"/>
+          <Column id="수령여부" type="STRING" size="10"/>
+          <Column id="수령일자" type="STRING" size="10"/>
+          <Column id="확인비고" type="STRING" size="200"/>
+          <Column id="확인사원코드" type="STRING" size="10"/>
+          <Column id="확인사원명" type="STRING" size="40"/>
+          <Column id="등록사원코드" type="STRING" size="10"/>
+          <Column id="등록일자" type="DATETIME" size="23"/>
+          <Column id="수정사원코드" type="STRING" size="10"/>
+          <Column id="수정일자" type="DATETIME" size="23"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_channelGbn" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false"/>
+    </Objects>
+    <Bind/>
+    <Script type="xscript4.0"><![CDATA[/********************************************************************************
+ * Name			: DocumentMaster.xfdl
+ * Title		: 문서수발대장
+ * Desc			: 문서수발대장
+ * 작성자		: 손혜진
+ * 작성일		: 2016.02.11
+ * 변경사항	:  
+ *******************************************************************************/
+/*===============================================================================
+ * 1.FORM 변수 선언 영역
+ *=============================================================================*/
+ include "lib::comLib.xjs"; //공통함수 호출
+ 
+
+ var fv_today;
+/*===============================================================================
+ * 2. Form oninit/onload event 처리
+ *=============================================================================*/
+/**
+ * 화면 온로드 이벤트
+ */
+function fn_onload(obj:Form, e:LoadEventInfo)
+{
+	gfn_loadForm(obj);
+	
+	//밸리데이션 설정
+ 	
+	Tab00.tpg_regList.exGrid00.valid = "행랑발송일|required^발송사원코드|required^발송형태|required^건수|required^수령구분|required^수령상세|required";
+
+    //공통코드 설정
+	var param = [
+			 {code:"SY78", dsName:"ds_SY78",selecttype:"A",targetObj:div_search.cbo_chkYn}
+			 ,{code:"SY78", dsName:"ds_SY78_t",selecttype:"S",targetObj:Tab00.tpg_docChkList.cbo_chkYn}
+			 
+			 //문서수발대장
+			,{code:"SY76", dsName:"ds_SY76_G",targetObj:Tab00.tpg_regList.exGrid00,bindcolumn:"발송형태",edit:false}
+			,{code:"SY77", dsName:"ds_SY77_G",targetObj:Tab00.tpg_regList.exGrid00,bindcolumn:"수령구분",edit:false}
+			 
+			 //문서수령확인(본사)
+ 			,{code:"SY78", dsName:"ds_SY78_G",targetObj:Tab00.tpg_docChkList.exGrid00,bindcolumn:"수령여부",edit:false}
+		];
+		
+	//공통코드 가져오기
+	gfn_comCode(param);	
+	
+	channel_Gbn();
+	
+	fv_today = Base.date.getDate();
+}  
+ 
+ /**
+ * 공통코드 후처리
+ */
+function fn_afterOnload()
+{
+	ds_SY78_t.deleteRow(1);
+}
+
+/*===============================================================================
+ * 3.FORM 공통 FUNCTION 영역 
+ *=============================================================================*/
+ 
+/**
+ * 조회
+ */
+function fn_search()
+{
+	var tpgId = Tab00.components[Tab00.tabindex];
+
+	tpgId.exGrid00.clear();
+	var outDs = tpgId.exGrid00.binddataset;
+	
+ 	var dateGbn = div_search.cbo_dateGbn.value;
+ 	var fromTo = div_search.cp_periodCal00.getData();
+ 	var chkYn = comSys.transNullToEmpty(div_search.cbo_chkYn.value);
+	var Dept = fn_ogranLastVal();
+	
+	
+	switch(tpgId.name){
+		case "tpg_regList":
+			outDs = "ds_regList"
+			workGbn = "등록";
+			break;
+		case "tpg_docChkList":
+			outDs = "ds_docChkList"
+			workGbn = "승인";
+			break;
+	}
+
+	ds_input.clearData();
+	var nRow = ds_input.addRow();
+	ds_input.setColumn(0,"일자구분",dateGbn); 
+	ds_input.setColumn(0,"시작일자",fromTo[0]); 
+	ds_input.setColumn(0,"종료일자",fromTo[1]); 
+	ds_input.setColumn(0,"수령여부",chkYn); 
+	ds_input.setColumn(0,"점포코드",Dept);
+	ds_input.setColumn(0,"업무구분",workGbn);
+	
+	fsp_clear();
+	fsp_addSearch("insaorg:DocumentMaster_01_s", false);
+	// connect the server 
+	fsp_callService(
+		""
+		,""
+		,"ds_input=ds_input"	// inDs
+		,outDs+"=ds_output"	// outDs
+		,"업적년월=202006" // args 
+		,"fn_afterSearch"
+		,true
+		);	
+}
+/**
+ *  사업단 조회
+ */
+function channel_Gbn()
+{
+	fsp_clear();
+	fsp_addSearch("insaorg:DocumentMaster_Gbn", false);
+	// connect the server 
+	fsp_callService(
+		""
+		,""
+		,""	// inDs
+		,"ds_channelGbn=ds_output"	// outDs
+		,"" // args 
+		,"fn_afterSearchGbn"
+		,true
+		);
+}
+
+/**
+ * 저장 호출
+ */
+function fn_save()
+{	
+	var tpgId = Tab00.components[Tab00.tabindex];
+	var inDs = tpgId.exGrid00.binddataset;
+	var workGbn = tpgId.tooltiptext;
+	//저장할(변경또는 추가) 데이터가 없으면 취소
+	if(!comSys.isDsUpdateChk(this.objects[inDs]))
+	{
+		comSys.showMsg("I0010","I"); 
+		return;
+	}	
+    
+    if(tpgId.name == "tpg_regList"){
+		//밸리데이션 체크
+		if(!comValid.isValid(tpgId.exGrid00)) return;
+
+		var fRow = ds_regList.findRowExpr("getRowType(currow) <> Dataset.ROWTYPE_NORMAL && 수령구분 == '사업단' && Base.isEmpty(수령사업단)");
+ 	
+		if(fRow > -1){
+			comSys.showMsg("수령구분이 사업단일 경우 사업단을 입력해주시기 바랍니다.","W");
+			ds_regList.rowposition = fRow;
+			return;
+		}
+		
+		fRow = ds_regList.findRowExpr("getRowType(currow) <> Dataset.ROWTYPE_NORMAL && 수령구분 == '지점' && Base.isEmpty(수령지점)");
+		
+		if(fRow > -1){
+			comSys.showMsg("수령구분이 지점일 경우 지점을 입력해주시기 바랍니다.","W");
+			ds_regList.rowposition = fRow;
+			return;
+		}
+	}else{
+		var fRow = ds_docChkList.findRowExpr("체크 == '1' && 수령여부 == 이전_수령여부 && 수령일자 == 이전_수령일자 && 확인비고 == 이전_확인비고 && 확인사원코드 == 이전_확인사원코드");
+		
+		if(fRow > -1){
+			comSys.showMsg("변경 데이터가 없습니다.\r확인후 진행해 주시기 바랍니다.","W");
+			ds_docChkList.rowposition = fRow;
+			return;
+		}
+	}
+	
+    //저장하시겠습니까 질의
+    if(!comSys.showMsg("C0001","Q")) return;
+		
+	fsp_clear();
+	fsp_addSave(
+		  "insaorg:DocumentMaster_01_i"	// insert
+		, "insaorg:DocumentMaster_01_u"	// update
+		, "insaorg:DocumentMaster_01_d" // delete
+		, ""	// flag column 명
+		, ""	// key sql id
+		, 0	// key 증가 값
+		, "" 
+		, 0 
+		, "N"	// 실행타입 //프로시저는 N:normal
+	);
+	// 서버 호출 
+	
+	
+	fsp_callService(
+		""
+		,""
+		,"ds_input="+inDs+":U" 	// inDs
+		,""	// outDs
+		,"업무구분="+workGbn	// args 
+		,"fn_afterSave"
+		,false
+	);
+}
+
+/**
+ * 엑셀 다운로드 호출
+ */
+function fn_excel() {
+
+	if(!comSys.showMsg(" 엑셀Export 작업을 진행하시겠습니까?","Q")) return;
+	
+	var tpgId = Tab00.components[Tab00.tabindex];
+	comSys.exportExcel2(tpgId.exGrid00, "","Sheet1",false);   
+
+}
+
+ /**
+ * 출력
+ */
+
+function fn_print()
+{
+this. print(false);
+}
+
+/*===============================================================================
+* 4.CALLBACK 콜백 처리부분
+*=============================================================================*/
+/**
+ * 조회 콜백
+ */
+
+function fn_afterSearch(ErrorCode, ErrorMsg)
+{	
+	var outDs = "";
+	
+	var tpgId = Tab00.components[Tab00.tabindex];
+	if (tpgId.name == "tpg_regList") {
+	
+		outDs = ds_regList;
+
+	}else{
+		outDs = ds_docChkList;
+	}
+
+	tpgId.sta_gridListCnt.text = comSys.getGridRowCntText(outDs);
+}
+
+/**
+ * 사업단 조회 콜백
+ */
+function fn_afterSearchGbn(ErrorCode, ErrorMsg)
+{
+	 if(ErrorCode > 0)
+    {
+        comSys.showMsg("E0001","W");
+    }
+}
+
+/**
+ * 저장 콜백
+ */
+function fn_afterSave(ErrorCode, ErrorMsg) 
+{
+    if(ErrorCode > -1)
+    {
+        comSys.showMsg("I0004","I");
+        
+        fn_search();
+        
+    }
+}
+
+
+/*===============================================================================
+* 5.사용자 FUNCTION 영역
+*=============================================================================*/
+
+// 선택된 조직 최종값
+function fn_ogranLastVal() {
+	var aData	= div_search.exOrg_dept.getData();
+	var sDeptCd	= "";
+
+	for(var i = 0; i < aData.length; i++) {
+		if(!Base.isEmpty(aData[i].code))  sDeptCd = aData[i].code;
+	}
+   
+	if(sDeptCd == "") {
+		sDeptCd = "0000000000";  /// 회사전체...
+	}
+	
+	return sDeptCd;
+}
+
+/*===============================================================================
+* 6.각 COMPONENT 별 EVENT 영역
+*=============================================================================*/
+/**
+ * 행추가
+ */
+function btn_01_onclick(obj:Button,  e:ClickEventInfo)
+{	    
+ 
+	var nRow = ds_regList.addRow();
+	
+	ds_regList.setColumn(nRow,"행랑발송일",fv_today);
+	ds_regList.setColumn(nRow,"발송사원코드",gv_userId);
+	ds_regList.setColumn(nRow,"발송사원명",gv_userName);
+	ds_regList.setColumn(nRow,"발송건수",1);
+ 
+}
+
+
+
+/**
+ * 행삭제
+ */
+function btn_02_onclick(obj:Button,  e:ClickEventInfo)
+{
+	ds_regList.enableevent = false;
+	ds_regList.deleteRow(ds_regList.rowposition);
+	ds_regList.enableevent = true;
+
+}
+
+
+/**
+ * 탭별 그리드내 사번찾기 버튼클릭시 
+ */
+function fn_grd_cellclick(obj:Grid, e:GridClickEventInfo)
+{	
+	var tooltipStr = obj.getCellProperty("body",e.col,"tooltiptext");
+	var Gbn_level = ds_regList.getColumn(ds_regList.rowposition,"수령구분");
+	var Receive_reg = ds_regList.getColumn(ds_regList.rowposition,"수령여부");
+	var Receive_doc = ds_docChkList.getColumn(ds_docChkList.rowposition,"수령여부");
+	
+	if(Receive_reg != "수령완료" && tooltipStr == "발송"){
+		var objDs = this.objects[obj.binddataset];
+		
+		fn_schSawon(objDs, tooltipStr);
+		
+	}else if( Receive_doc != "수령완료" && tooltipStr == "확인" ){
+		var objDs = this.objects[obj.binddataset];
+		
+		fn_schSawon(objDs, tooltipStr);
+	}else if( Receive_reg != "수령완료" && tooltipStr == "조직" && (Gbn_level == "사업단" || Gbn_level== "지점")){
+		var oArgs = {};    
+		var rtn = comSys.openPopup("Insaorg::OrgList_p01.xfdl", "OrgList_2", oArgs);	
+				   
+		if(!Base.isEmpty(rtn)) {
+		
+			if(Gbn_level == "사업단" &&!Base.isEmpty(rtn[13])){ // rtn[13]: 본부명
+				comSys.showMsg("사업단까지만 선택 가능합니다.","W");
+				return;
+			}
+		
+			if(Gbn_level == "지점" &&!Base.isEmpty(rtn[15])){ //rtn[15]: 센터명
+				comSys.showMsg("지점까지만 선택 가능합니다.","W");
+				return;
+			}
+			
+			if(Gbn_level == "지점" &&Base.isEmpty(rtn[14])){ // rtn[14]: 지점명
+				comSys.showMsg("지점까지 선택 해주시기바랍니다.","W");
+				return;
+			}
+			
+			ds_regList.setColumn(ds_regList.rowposition, "수령점포코드", rtn[0]);        
+			ds_regList.setColumn(ds_regList.rowposition, "수령사업단",	 rtn[12]);
+			ds_regList.setColumn(ds_regList.rowposition, "수령본부",	 rtn[13]);
+			ds_regList.setColumn(ds_regList.rowposition, "수령지점",	 rtn[14]);
+		}
+		return;
+	}
+	
+}
+
+/**
+* 사원찾기 / 초기화
+*/
+function fn_schSawon(objDs:Dataset,colNM) {
+	
+	var oArgs = {};
+	var rtn = comSys.openPopup("Insaorg::SawonList_p01.xfdl", "SawonList_p01", oArgs);
+	
+	var nRow = objDs.rowposition;
+    
+    objDs.setColumn(nRow,colNM+"사원코드","");
+	objDs.setColumn(nRow,colNM+"사원명","");
+	
+	if(!Base.isEmpty(rtn)) {
+	
+		objDs.setColumn(nRow,colNM+"사원코드",rtn[0]);
+		objDs.setColumn(nRow,colNM+"사원명",rtn[1]);
+
+	}
+}
+
+/**
+* 수령확인
+**/
+function ds_docChkList_oncolumnchanged(obj:Dataset, e:DSColChangeEventInfo)
+{
+	if(e.columnid <> "수령여부") return;
+	
+	if(e.newvalue == "수령완료"){
+		obj.setColumn(e.row,"수령일자",fv_today);
+		obj.setColumn(e.row,"확인사원코드",gv_userId);
+		obj.setColumn(e.row,"확인사원명",gv_userName);
+	}else if(e.newvalue == "신청"){
+		obj.setColumn(e.row,"수령일자","");
+		obj.setColumn(e.row,"확인사원코드","");
+		obj.setColumn(e.row,"확인사원명","");
+	}else{
+		obj.setColumn(e.row,"수령일자","");
+		obj.setColumn(e.row,"확인사원코드",gv_userId);
+		obj.setColumn(e.row,"확인사원명",gv_userName);
+	}
+	
+	// 수령여부 값 변경시 자동 체크   
+	var oldYN = obj.getColumn(e.row,"이전_수령여부");
+	if(e.newvalue != oldYN){
+		obj.setColumn(e.row,"체크",1);
+	}else{
+		obj.setColumn(e.row,"체크",0);
+	}
+	
+}
+
+
+/**
+* 수령여부 일괄 적용
+**/
+function div_search_Button00_onclick(obj:Button,  e:ClickEventInfo)
+{
+	var fRow = -1;
+	
+	fRow = ds_docChkList.findRowExpr("수령여부 == '수령완료' && 체크 == '1'");
+	
+	if(fRow > -1){
+		alert("이미 수령완료된 문서가 존재합니다. 수령여부 재조회 후 처리하세요.");
+		return;
+	}
+	
+	var chkYn = Tab00.tpg_docChkList.cbo_chkYn.value;
+	
+	if(Base.isEmpty(chkYn) || chkYn == "신청"){
+		alert("적용할 수령상태를 선택하세요.");
+		return;
+	}
+	
+	fRow = ds_docChkList.findRow("체크","1");
+	
+	if(fRow < 0){
+		alert("적용할 문서를 선택하세요.");
+		return;
+	}
+	
+	if(!comSys.showMsg(chkYn+" 상태로 일괄 적용 하시겠습니까?","Q")) return;
+	
+	for(var i=0;i<ds_docChkList.rowcount;i++){
+		if(ds_docChkList.getColumn(i,"체크") == "1"){
+			ds_docChkList.setColumn(i,"수령여부",chkYn);
+			ds_docChkList.setColumn(i,"확인사원코드",gv_userId);
+			ds_docChkList.setColumn(i,"확인사원명",gv_userName);
+			
+			if(chkYn == "수령완료"){
+				ds_docChkList.setColumn(i,"수령일자",fv_today);
+			}else{
+				ds_docChkList.setColumn(i,"수령일자","");
+			}
+			
+		}
+		
+	}
+}
+
+
+//복사하기
+function fn_copyPaste_onkeydown(obj:exGrid, e:KeyEventInfo)
+{
+	if( e.ctrlKey && e.keycode == 67 ){
+		gfn_CopyToClipboard(obj,"100");
+	}
+	else if( e.ctrlKey && e.keycode == 86 ){	
+		gfn_CopyToClipboard(obj,"200");
+	}
+}
+
+/**
+* 문서수령확인(본서) 권한 제어
+**/
+function Tab00_canchange(obj:Tab, e:TabIndexChangeEventInfo)
+{
+	var tpgId = obj.components[e.postindex];
+	if (tpgId.name == "tpg_docChkList" && !(gv_AuthCode == '00001' || gv_AuthCode == '00005' || gv_AuthCode == '00010' 
+	    || gv_AuthCode == '00011' || gv_AuthCode == '00040' || gv_AuthCode == '00041')) {
+		alert("본사/사업단/지점 권한입니다.");
+		return false;
+	}
+}
+
+/**
+* 수령구분 제어
+**/
+function ds_regList_oncolumnchanged(obj:Dataset, e:DSColChangeEventInfo)
+{
+	if(e.columnid <> "수령구분") return;
+	
+	if(e.newvalue == "본사"){
+		ds_regList.setColumn(e.row,"수령점포코드","0000000005");
+	}else{
+		ds_regList.setColumn(e.row,"수령점포코드","");
+	}
+}
+]]></Script>
+  </Form>
+</FDL>

@@ -1,0 +1,440 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<FDL version="1.5">
+  <TypeDefinition url="..\default_typedef.xml"/>
+  <Form id="BuildingRentView" classname="BuildingRentView" inheritanceid="" position="absolute 0 0 1041 838" titletext="점포임차조회" onload="fn_onload">
+    <Layouts>
+      <Layout>
+        <PopupDiv id="pdp_commonBtn" text="PopupDiv00" position2="absolute l:1059 w:350 t:126 h:42" positiontype="position2" style="background:lightsteelblue;" visible="false">
+          <Layouts>
+            <Layout>
+              <Button id="btn_excel" taborder="30" text="엑셀" onclick="fn_excel" position2="absolute l:290 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_print" taborder="31" text="출력" onclick="fn_print" position2="absolute l:232 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_search" taborder="32" text="조회" onclick="fn_search" position2="absolute l:175 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_delete" taborder="33" text="삭제" onclick="fn_delete" position2="absolute l:117 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_new" taborder="34" text="신규" onclick="fn_new" position2="absolute l:60 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_save" taborder="35" text="저장" onclick="fn_save" position2="absolute l:3 w:56 t:4 h:34" positiontype="position2"/>
+            </Layout>
+          </Layouts>
+        </PopupDiv>
+        <Static id="stc_40" text="15" visible="false" position="absolute 0 69 1041 84" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <Static id="stc_00" text="3" visible="false" position="absolute 766 109 1040 112" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <Static id="sta_gridListCnt" text="[총 &lt;b v='true'&gt;0&lt;/b&gt; 건]" usedecorate="true" class="sta_WF_GridCount" position2="absolute r:1 w:108 t:91 h:18" positiontype="position2"/>
+        <Div id="div_search" taborder="3" position2="absolute l:0 r:0 t:0 h:69" positiontype="position2" scrollbars="none" class="div_WFSA_SearchBg">
+          <Layouts>
+            <Layout>
+              <Static id="sta_dept" text="조직" class="sta_WFSA_Label" position2="absolute l:20 w:43 t:10 h:21" positiontype="position2"/>
+              <Button id="btn_testCommonBtn" taborder="84" visible="false" position2="absolute r:0 w:16 t:1px h:18" style="background:cornflowerblue stretch 8,8 left top;" positiontype="position2"/>
+              <Static id="stc_09" text="20" visible="false" position2="absolute l:0 w:20 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_15" text="10" visible="false" position2="absolute l:20 r:20 t:57 h:10" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_35" text="10" visible="false" position2="absolute l:20 r:20 t:0 h:10" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_00" text="15" visible="false" position2="absolute l:95 w:15 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_23" text="5" visible="false" position2="absolute l:19 w:1001 t:31 h:5" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <exOrgan id="exOrg_dept" taborder="0" position2="absolute l:110 w:595 t:10 h:21" scrollbars="none" SetComboCnt="3" SetDeptCode="0000000001" SetCallEvent="" positiontype="position2"/>
+              <Static id="stc_03" text="15" visible="false" position2="absolute l:396 w:15 t:36 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Combo id="cbo_Insure" taborder="1" codecolumn="codecolumn" datacolumn="datacolumn" onitemchanged="div_search_cbo_Insure_onitemchanged" position2="absolute l:110 w:147 t:36 h:21" positiontype="position2">
+                <Dataset id="innerdataset">
+                  <ColumnInfo>
+                    <Column id="codecolumn" size="256"/>
+                    <Column id="datacolumn" size="256"/>
+                  </ColumnInfo>
+                  <Rows/>
+                </Dataset>
+              </Combo>
+              <Static id="stc_04" text="15" visible="false" position2="absolute l:534 w:15 t:36 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Radio id="Radio00" taborder="3" columncount="0" rowcount="0" index="0" codecolumn="codecolumn" datacolumn="datacolumn" value="A" direction="vertical" position2="absolute l:567 w:373 t:32 h:29" onitemchanged="div_search_Radio00_onitemchanged" positiontype="position2" onitemclick="div_search_Radio00_onitemclick">
+                <Dataset id="innerdataset">
+                  <ColumnInfo>
+                    <Column id="codecolumn" size="256"/>
+                    <Column id="datacolumn" size="256"/>
+                  </ColumnInfo>
+                  <Rows>
+                    <Row>
+                      <Col id="codecolumn">A</Col>
+                      <Col id="datacolumn">전체</Col>
+                    </Row>
+                    <Row>
+                      <Col id="codecolumn">B</Col>
+                      <Col id="datacolumn">원수사별 </Col>
+                    </Row>
+                    <Row>
+                      <Col id="codecolumn">C</Col>
+                      <Col id="datacolumn">본부별</Col>
+                    </Row>
+                    <Row>
+                      <Col id="codecolumn">D</Col>
+                      <Col id="datacolumn">지사별</Col>
+                    </Row>
+                    <Row>
+                      <Col id="codecolumn">E</Col>
+                      <Col id="datacolumn">지점별</Col>
+                    </Row>
+                  </Rows>
+                </Dataset>
+              </Radio>
+              <Static id="stc_08" text="15" visible="false" position2="absolute l:95 w:15 t:36 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="sta_FP" text="윈수사" class="sta_WFSA_Label" position2="absolute l:20 w:92 t:36 h:21" positiontype="position2"/>
+              <Static id="stc_11" text="20" visible="false" position2="absolute l:0 w:20 t:36 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_02" text="15" visible="false" position2="absolute l:257 w:15 t:36 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="sta_ynRetire04" text="업적년월" class="sta_WFSA_Label" position2="absolute l:321 w:79 t:36 h:21" positiontype="position2"/>
+              <cp_monthCal id="cp_monthCal00" position2="absolute l:411 w:105 t:36 h:21" titletext="monthCalendar" taborder="2" text="cp_monthCal00" scrollbars="none" positiontype="position2"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <exGrid id="exGrid00" taborder="5" autoenter="select" useinputpanel="false" cellsizingtype="col" cellmovingtype="col" summarytype="top" position2="absolute l:2 r:2 t:112 b:2" positiontype="position2" tooltiptype="hover" UseSort="true" UseAllCheck="true" UseFilter="true" UseFixCol="true" UseFind="true" UseExport="true" binddataset="ds_leaseview" cellsizebandtype="allband">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="100" band="left"/>
+                <Column size="85" band="left"/>
+                <Column size="80" band="left"/>
+                <Column size="80" band="left"/>
+                <Column size="75"/>
+                <Column size="75"/>
+                <Column size="75"/>
+                <Column size="60"/>
+                <Column size="60"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="100"/>
+              </Columns>
+              <Rows>
+                <Row size="24" band="head"/>
+                <Row size="24" band="head"/>
+                <Row size="24" band="head"/>
+                <Row size="24"/>
+              </Rows>
+              <Band id="head">
+                <Cell rowspan="3" text="원수사" taborder="undefined"/>
+                <Cell col="1" rowspan="2" colspan="3" text="임차지원" taborder="undefined"/>
+                <Cell col="4" rowspan="3" text="협회&#13;&#10;신고번호" taborder="undefined"/>
+                <Cell col="5" rowspan="3" text="임차&#13;&#10;개시월" taborder="undefined"/>
+                <Cell col="6" rowspan="3" text="임차&#13;&#10;종료월" taborder="undefined"/>
+                <Cell col="7" rowspan="3" text="임차&#13;&#10;면적" taborder="undefined"/>
+                <Cell col="8" rowspan="3" text="전용&#13;&#10;면적" taborder="undefined"/>
+                <Cell col="9" rowspan="2" colspan="3" text="임차지원" taborder="undefined"/>
+                <Cell col="12" rowspan="2" colspan="2" text="집기(인테리어)지원" taborder="undefined"/>
+                <Cell col="14" rowspan="3" text="환산월&#13;&#10;임차료" taborder="undefined"/>
+                <Cell col="15" rowspan="3" text="목표계" taborder="undefined"/>
+                <Cell col="16" rowspan="3" text="차월적용&#13;&#10;목표" taborder="undefined"/>
+                <Cell col="17" rowspan="2" colspan="2" text="당월업적" taborder="undefined"/>
+                <Cell col="19" rowspan="3" text="3개월평균" taborder="undefined"/>
+                <Cell col="20" rowspan="3" text="예상&#13;&#10;달성율&#13;&#10;(%)" taborder="undefined"/>
+                <Cell col="21" colspan="6" text="최근업적" taborder="undefined"/>
+                <Cell col="27" rowspan="3" text="비고" taborder="undefined"/>
+                <Cell row="1" col="21" colspan="2" text="M-1" taborder="undefined"/>
+                <Cell row="1" col="23" colspan="2" text="M-2" taborder="undefined"/>
+                <Cell row="1" col="25" colspan="2" text="M-3" taborder="undefined"/>
+                <Cell row="2" col="1" text="지역본부"/>
+                <Cell row="2" col="2" text="지사"/>
+                <Cell row="2" col="3" text="지점"/>
+                <Cell row="2" col="9" text="보증금"/>
+                <Cell row="2" col="10" text="월임차료"/>
+                <Cell row="2" col="11" text="관리비"/>
+                <Cell row="2" col="12" text="집기"/>
+                <Cell row="2" col="13" text="인테리어"/>
+                <Cell row="2" col="17" text="월납P"/>
+                <Cell row="2" col="18" text="환산P"/>
+                <Cell row="2" col="21" text="월납P"/>
+                <Cell row="2" col="22" text="환산P"/>
+                <Cell row="2" col="23" text="월납P"/>
+                <Cell row="2" col="24" text="환산/정산P"/>
+                <Cell row="2" col="25" text="월납P"/>
+                <Cell row="2" col="26" text="환산/정산P"/>
+              </Band>
+              <Band id="body">
+                <Cell style="align:left;background:EXPR(NM_ISRCORP == &quot;전체&quot;  ? &quot;#BAD8CA&quot; : NM_ISRCORP != &quot;&quot; ? &quot;#D6C9D0&quot; : NM_LV2 != &quot;&quot; ? &quot;#E9E1C8&quot; : NM_LV4 != &quot;&quot; ? &quot;#DAEBFC&quot; : &quot;&quot;);background2:EXPR(NM_ISRCORP == &quot;전체&quot;  ? &quot;#BAD8CA&quot; : NM_ISRCORP != &quot;&quot; ? &quot;#D6C9D0&quot; : NM_LV2 != &quot;&quot; ? &quot;#E9E1C8&quot; : NM_LV4 != &quot;&quot; ? &quot;#DAEBFC&quot; : &quot;&quot;);selectbackground:dodgerblue;selectcolor:white;" text="bind:NM_ISRCORP"/>
+                <Cell col="1" style="align:left;background:EXPR(NM_ISRCORP == &quot;전체&quot;  ? &quot;#BAD8CA&quot; : NM_ISRCORP != &quot;&quot; ? &quot;#D6C9D0&quot; : NM_LV2 != &quot;&quot; ? &quot;#E9E1C8&quot; : NM_LV4 != &quot;&quot; ? &quot;#DAEBFC&quot; : &quot;&quot;);background2:EXPR(NM_ISRCORP == &quot;전체&quot;  ? &quot;#BAD8CA&quot; : NM_ISRCORP != &quot;&quot; ? &quot;#D6C9D0&quot; : NM_LV2 != &quot;&quot; ? &quot;#E9E1C8&quot; : NM_LV4 != &quot;&quot; ? &quot;#DAEBFC&quot; : &quot;&quot;);selectbackground:dodgerblue;selectcolor:white;" text="bind:NM_LV2"/>
+                <Cell col="2" style="align:left;background:EXPR(NM_ISRCORP == &quot;전체&quot;  ? &quot;#BAD8CA&quot; : NM_ISRCORP != &quot;&quot; ? &quot;#D6C9D0&quot; : NM_LV2 != &quot;&quot; ? &quot;#E9E1C8&quot; : NM_LV4 != &quot;&quot; ? &quot;#DAEBFC&quot; : &quot;&quot;);background2:EXPR(NM_ISRCORP == &quot;전체&quot;  ? &quot;#BAD8CA&quot; : NM_ISRCORP != &quot;&quot; ? &quot;#D6C9D0&quot; : NM_LV2 != &quot;&quot; ? &quot;#E9E1C8&quot; : NM_LV4 != &quot;&quot; ? &quot;#DAEBFC&quot; : &quot;&quot;);selectbackground:dodgerblue;selectcolor:white;" text="bind:NM_LV4"/>
+                <Cell col="3" style="align:left;background:EXPR(NM_ISRCORP == &quot;전체&quot;  ? &quot;#BAD8CA&quot; : NM_ISRCORP != &quot;&quot; ? &quot;#D6C9D0&quot; : NM_LV2 != &quot;&quot; ? &quot;#E9E1C8&quot; : NM_LV4 != &quot;&quot; ? &quot;#DAEBFC&quot; : &quot;&quot;);background2:EXPR(NM_ISRCORP == &quot;전체&quot;  ? &quot;#BAD8CA&quot; : NM_ISRCORP != &quot;&quot; ? &quot;#D6C9D0&quot; : NM_LV2 != &quot;&quot; ? &quot;#E9E1C8&quot; : NM_LV4 != &quot;&quot; ? &quot;#DAEBFC&quot; : &quot;&quot;);selectbackground:dodgerblue;selectcolor:white;" text="bind:NM_LV5"/>
+                <Cell col="4" displaytype="text" style="align:center;background:EXPR(NM_ISRCORP == &quot;전체&quot;  ? &quot;#BAD8CA&quot; : NM_ISRCORP != &quot;&quot; ? &quot;#D6C9D0&quot; : NM_LV2 != &quot;&quot; ? &quot;#E9E1C8&quot; : NM_LV4 != &quot;&quot; ? &quot;#DAEBFC&quot; : &quot;&quot;);background2:EXPR(NM_ISRCORP == &quot;전체&quot;  ? &quot;#BAD8CA&quot; : NM_ISRCORP != &quot;&quot; ? &quot;#D6C9D0&quot; : NM_LV2 != &quot;&quot; ? &quot;#E9E1C8&quot; : NM_LV4 != &quot;&quot; ? &quot;#DAEBFC&quot; : &quot;&quot;);selectbackground:dodgerblue;selectcolor:white;"/>
+                <Cell col="5" style="align:center;background:EXPR(NM_ISRCORP == &quot;전체&quot;  ? &quot;#BAD8CA&quot; : NM_ISRCORP != &quot;&quot; ? &quot;#D6C9D0&quot; : NM_LV2 != &quot;&quot; ? &quot;#E9E1C8&quot; : NM_LV4 != &quot;&quot; ? &quot;#DAEBFC&quot; : &quot;&quot;);background2:EXPR(NM_ISRCORP == &quot;전체&quot;  ? &quot;#BAD8CA&quot; : NM_ISRCORP != &quot;&quot; ? &quot;#D6C9D0&quot; : NM_LV2 != &quot;&quot; ? &quot;#E9E1C8&quot; : NM_LV4 != &quot;&quot; ? &quot;#DAEBFC&quot; : &quot;&quot;);selectbackground:dodgerblue;selectcolor:white;" text="bind:DT_RENTSTART"/>
+                <Cell col="6" style="align:center;background:EXPR(NM_ISRCORP == &quot;전체&quot;  ? &quot;#BAD8CA&quot; : NM_ISRCORP != &quot;&quot; ? &quot;#D6C9D0&quot; : NM_LV2 != &quot;&quot; ? &quot;#E9E1C8&quot; : NM_LV4 != &quot;&quot; ? &quot;#DAEBFC&quot; : &quot;&quot;);background2:EXPR(NM_ISRCORP == &quot;전체&quot;  ? &quot;#BAD8CA&quot; : NM_ISRCORP != &quot;&quot; ? &quot;#D6C9D0&quot; : NM_LV2 != &quot;&quot; ? &quot;#E9E1C8&quot; : NM_LV4 != &quot;&quot; ? &quot;#DAEBFC&quot; : &quot;&quot;);selectbackground:dodgerblue;selectcolor:white;" text="bind:DT_RENTEND"/>
+                <Cell col="7" style="align:center;background:EXPR(NM_ISRCORP == &quot;전체&quot;  ? &quot;#BAD8CA&quot; : NM_ISRCORP != &quot;&quot; ? &quot;#D6C9D0&quot; : NM_LV2 != &quot;&quot; ? &quot;#E9E1C8&quot; : NM_LV4 != &quot;&quot; ? &quot;#DAEBFC&quot; : &quot;&quot;);background2:EXPR(NM_ISRCORP == &quot;전체&quot;  ? &quot;#BAD8CA&quot; : NM_ISRCORP != &quot;&quot; ? &quot;#D6C9D0&quot; : NM_LV2 != &quot;&quot; ? &quot;#E9E1C8&quot; : NM_LV4 != &quot;&quot; ? &quot;#DAEBFC&quot; : &quot;&quot;);selectbackground:dodgerblue;selectcolor:white;" text="bind:RENTAL_AREA"/>
+                <Cell col="8" style="align:center;background:EXPR(NM_ISRCORP == &quot;전체&quot;  ? &quot;#BAD8CA&quot; : NM_ISRCORP != &quot;&quot; ? &quot;#D6C9D0&quot; : NM_LV2 != &quot;&quot; ? &quot;#E9E1C8&quot; : NM_LV4 != &quot;&quot; ? &quot;#DAEBFC&quot; : &quot;&quot;);background2:EXPR(NM_ISRCORP == &quot;전체&quot;  ? &quot;#BAD8CA&quot; : NM_ISRCORP != &quot;&quot; ? &quot;#D6C9D0&quot; : NM_LV2 != &quot;&quot; ? &quot;#E9E1C8&quot; : NM_LV4 != &quot;&quot; ? &quot;#DAEBFC&quot; : &quot;&quot;);selectbackground:dodgerblue;selectcolor:white;" text="bind:EXCLUSIVE_AREA"/>
+                <Cell col="9" style="align:right;background:EXPR(NM_ISRCORP == &quot;전체&quot;  ? &quot;#BAD8CA&quot; : NM_ISRCORP != &quot;&quot; ? &quot;#D6C9D0&quot; : NM_LV2 != &quot;&quot; ? &quot;#E9E1C8&quot; : NM_LV4 != &quot;&quot; ? &quot;#DAEBFC&quot; : &quot;&quot;);background2:EXPR(NM_ISRCORP == &quot;전체&quot;  ? &quot;#BAD8CA&quot; : NM_ISRCORP != &quot;&quot; ? &quot;#D6C9D0&quot; : NM_LV2 != &quot;&quot; ? &quot;#E9E1C8&quot; : NM_LV4 != &quot;&quot; ? &quot;#DAEBFC&quot; : &quot;&quot;);selectbackground:dodgerblue;selectcolor:white;" text="bind:DEPOSIT_AMT"/>
+                <Cell col="10" style="align:right;background:EXPR(NM_ISRCORP == &quot;전체&quot;  ? &quot;#BAD8CA&quot; : NM_ISRCORP != &quot;&quot; ? &quot;#D6C9D0&quot; : NM_LV2 != &quot;&quot; ? &quot;#E9E1C8&quot; : NM_LV4 != &quot;&quot; ? &quot;#DAEBFC&quot; : &quot;&quot;);background2:EXPR(NM_ISRCORP == &quot;전체&quot;  ? &quot;#BAD8CA&quot; : NM_ISRCORP != &quot;&quot; ? &quot;#D6C9D0&quot; : NM_LV2 != &quot;&quot; ? &quot;#E9E1C8&quot; : NM_LV4 != &quot;&quot; ? &quot;#DAEBFC&quot; : &quot;&quot;);selectbackground:dodgerblue;selectcolor:white;" text="bind:RENTAL_AMT"/>
+                <Cell col="11" style="align:right;background:EXPR(NM_ISRCORP == &quot;전체&quot;  ? &quot;#BAD8CA&quot; : NM_ISRCORP != &quot;&quot; ? &quot;#D6C9D0&quot; : NM_LV2 != &quot;&quot; ? &quot;#E9E1C8&quot; : NM_LV4 != &quot;&quot; ? &quot;#DAEBFC&quot; : &quot;&quot;);background2:EXPR(NM_ISRCORP == &quot;전체&quot;  ? &quot;#BAD8CA&quot; : NM_ISRCORP != &quot;&quot; ? &quot;#D6C9D0&quot; : NM_LV2 != &quot;&quot; ? &quot;#E9E1C8&quot; : NM_LV4 != &quot;&quot; ? &quot;#DAEBFC&quot; : &quot;&quot;);selectbackground:dodgerblue;selectcolor:white;" text="bind:MAINTN_AMT"/>
+                <Cell col="12" style="align:right;background:EXPR(NM_ISRCORP == &quot;전체&quot;  ? &quot;#BAD8CA&quot; : NM_ISRCORP != &quot;&quot; ? &quot;#D6C9D0&quot; : NM_LV2 != &quot;&quot; ? &quot;#E9E1C8&quot; : NM_LV4 != &quot;&quot; ? &quot;#DAEBFC&quot; : &quot;&quot;);background2:EXPR(NM_ISRCORP == &quot;전체&quot;  ? &quot;#BAD8CA&quot; : NM_ISRCORP != &quot;&quot; ? &quot;#D6C9D0&quot; : NM_LV2 != &quot;&quot; ? &quot;#E9E1C8&quot; : NM_LV4 != &quot;&quot; ? &quot;#DAEBFC&quot; : &quot;&quot;);selectbackground:dodgerblue;selectcolor:white;" text="bind:FURNITURE_AMT"/>
+                <Cell col="13" style="align:right;background:EXPR(NM_ISRCORP == &quot;전체&quot;  ? &quot;#BAD8CA&quot; : NM_ISRCORP != &quot;&quot; ? &quot;#D6C9D0&quot; : NM_LV2 != &quot;&quot; ? &quot;#E9E1C8&quot; : NM_LV4 != &quot;&quot; ? &quot;#DAEBFC&quot; : &quot;&quot;);background2:EXPR(NM_ISRCORP == &quot;전체&quot;  ? &quot;#BAD8CA&quot; : NM_ISRCORP != &quot;&quot; ? &quot;#D6C9D0&quot; : NM_LV2 != &quot;&quot; ? &quot;#E9E1C8&quot; : NM_LV4 != &quot;&quot; ? &quot;#DAEBFC&quot; : &quot;&quot;);selectbackground:dodgerblue;selectcolor:white;" text="bind:INTERIOR_AMT"/>
+                <Cell col="14" style="align:right;background:EXPR(NM_ISRCORP == &quot;전체&quot;  ? &quot;#BAD8CA&quot; : NM_ISRCORP != &quot;&quot; ? &quot;#D6C9D0&quot; : NM_LV2 != &quot;&quot; ? &quot;#E9E1C8&quot; : NM_LV4 != &quot;&quot; ? &quot;#DAEBFC&quot; : &quot;&quot;);background2:EXPR(NM_ISRCORP == &quot;전체&quot;  ? &quot;#BAD8CA&quot; : NM_ISRCORP != &quot;&quot; ? &quot;#D6C9D0&quot; : NM_LV2 != &quot;&quot; ? &quot;#E9E1C8&quot; : NM_LV4 != &quot;&quot; ? &quot;#DAEBFC&quot; : &quot;&quot;);selectbackground:dodgerblue;selectcolor:white;" text="bind:CVTMON_AMT"/>
+                <Cell col="15" style="align:right;background:EXPR(NM_ISRCORP == &quot;전체&quot;  ? &quot;#BAD8CA&quot; : NM_ISRCORP != &quot;&quot; ? &quot;#D6C9D0&quot; : NM_LV2 != &quot;&quot; ? &quot;#E9E1C8&quot; : NM_LV4 != &quot;&quot; ? &quot;#DAEBFC&quot; : &quot;&quot;);background2:EXPR(NM_ISRCORP == &quot;전체&quot;  ? &quot;#BAD8CA&quot; : NM_ISRCORP != &quot;&quot; ? &quot;#D6C9D0&quot; : NM_LV2 != &quot;&quot; ? &quot;#E9E1C8&quot; : NM_LV4 != &quot;&quot; ? &quot;#DAEBFC&quot; : &quot;&quot;);selectbackground:dodgerblue;selectcolor:white;" text="bind:GOAL_TOTAL"/>
+                <Cell col="16" style="align:right;background:EXPR(NM_ISRCORP == &quot;전체&quot;  ? &quot;#BAD8CA&quot; : NM_ISRCORP != &quot;&quot; ? &quot;#D6C9D0&quot; : NM_LV2 != &quot;&quot; ? &quot;#E9E1C8&quot; : NM_LV4 != &quot;&quot; ? &quot;#DAEBFC&quot; : &quot;&quot;);background2:EXPR(NM_ISRCORP == &quot;전체&quot;  ? &quot;#BAD8CA&quot; : NM_ISRCORP != &quot;&quot; ? &quot;#D6C9D0&quot; : NM_LV2 != &quot;&quot; ? &quot;#E9E1C8&quot; : NM_LV4 != &quot;&quot; ? &quot;#DAEBFC&quot; : &quot;&quot;);selectbackground:dodgerblue;selectcolor:white;" text="bind:NEXTMON_AMT"/>
+                <Cell col="17" style="align:right;background:EXPR(NM_ISRCORP == &quot;전체&quot;  ? &quot;#BAD8CA&quot; : NM_ISRCORP != &quot;&quot; ? &quot;#D6C9D0&quot; : NM_LV2 != &quot;&quot; ? &quot;#E9E1C8&quot; : NM_LV4 != &quot;&quot; ? &quot;#DAEBFC&quot; : &quot;&quot;);background2:EXPR(NM_ISRCORP == &quot;전체&quot;  ? &quot;#BAD8CA&quot; : NM_ISRCORP != &quot;&quot; ? &quot;#D6C9D0&quot; : NM_LV2 != &quot;&quot; ? &quot;#E9E1C8&quot; : NM_LV4 != &quot;&quot; ? &quot;#DAEBFC&quot; : &quot;&quot;);selectbackground:dodgerblue;selectcolor:white;" text="bind:M0_MONP"/>
+                <Cell col="18" style="align:right;background:EXPR(NM_ISRCORP == &quot;전체&quot;  ? &quot;#BAD8CA&quot; : NM_ISRCORP != &quot;&quot; ? &quot;#D6C9D0&quot; : NM_LV2 != &quot;&quot; ? &quot;#E9E1C8&quot; : NM_LV4 != &quot;&quot; ? &quot;#DAEBFC&quot; : &quot;&quot;);background2:EXPR(NM_ISRCORP == &quot;전체&quot;  ? &quot;#BAD8CA&quot; : NM_ISRCORP != &quot;&quot; ? &quot;#D6C9D0&quot; : NM_LV2 != &quot;&quot; ? &quot;#E9E1C8&quot; : NM_LV4 != &quot;&quot; ? &quot;#DAEBFC&quot; : &quot;&quot;);selectbackground:dodgerblue;selectcolor:white;" text="bind:M0_CVTP"/>
+                <Cell col="19" style="align:right;background:EXPR(NM_ISRCORP == &quot;전체&quot;  ? &quot;#BAD8CA&quot; : NM_ISRCORP != &quot;&quot; ? &quot;#D6C9D0&quot; : NM_LV2 != &quot;&quot; ? &quot;#E9E1C8&quot; : NM_LV4 != &quot;&quot; ? &quot;#DAEBFC&quot; : &quot;&quot;);background2:EXPR(NM_ISRCORP == &quot;전체&quot;  ? &quot;#BAD8CA&quot; : NM_ISRCORP != &quot;&quot; ? &quot;#D6C9D0&quot; : NM_LV2 != &quot;&quot; ? &quot;#E9E1C8&quot; : NM_LV4 != &quot;&quot; ? &quot;#DAEBFC&quot; : &quot;&quot;);selectbackground:dodgerblue;selectcolor:white;" text="bind:AVR_3MON"/>
+                <Cell col="20" style="align:right;background:EXPR(NM_ISRCORP == &quot;전체&quot;  ? &quot;#BAD8CA&quot; : NM_ISRCORP != &quot;&quot; ? &quot;#D6C9D0&quot; : NM_LV2 != &quot;&quot; ? &quot;#E9E1C8&quot; : NM_LV4 != &quot;&quot; ? &quot;#DAEBFC&quot; : &quot;&quot;);background2:EXPR(NM_ISRCORP == &quot;전체&quot;  ? &quot;#BAD8CA&quot; : NM_ISRCORP != &quot;&quot; ? &quot;#D6C9D0&quot; : NM_LV2 != &quot;&quot; ? &quot;#E9E1C8&quot; : NM_LV4 != &quot;&quot; ? &quot;#DAEBFC&quot; : &quot;&quot;);selectbackground:dodgerblue;selectcolor:white;" text="bind:PCT_EXPECT"/>
+                <Cell col="21" style="align:right;background:EXPR(NM_ISRCORP == &quot;전체&quot;  ? &quot;#BAD8CA&quot; : NM_ISRCORP != &quot;&quot; ? &quot;#D6C9D0&quot; : NM_LV2 != &quot;&quot; ? &quot;#E9E1C8&quot; : NM_LV4 != &quot;&quot; ? &quot;#DAEBFC&quot; : &quot;&quot;);background2:EXPR(NM_ISRCORP == &quot;전체&quot;  ? &quot;#BAD8CA&quot; : NM_ISRCORP != &quot;&quot; ? &quot;#D6C9D0&quot; : NM_LV2 != &quot;&quot; ? &quot;#E9E1C8&quot; : NM_LV4 != &quot;&quot; ? &quot;#DAEBFC&quot; : &quot;&quot;);selectbackground:dodgerblue;selectcolor:white;" text="bind:M1_MONP"/>
+                <Cell col="22" style="align:right;background:EXPR(NM_ISRCORP == &quot;전체&quot;  ? &quot;#BAD8CA&quot; : NM_ISRCORP != &quot;&quot; ? &quot;#D6C9D0&quot; : NM_LV2 != &quot;&quot; ? &quot;#E9E1C8&quot; : NM_LV4 != &quot;&quot; ? &quot;#DAEBFC&quot; : &quot;&quot;);background2:EXPR(NM_ISRCORP == &quot;전체&quot;  ? &quot;#BAD8CA&quot; : NM_ISRCORP != &quot;&quot; ? &quot;#D6C9D0&quot; : NM_LV2 != &quot;&quot; ? &quot;#E9E1C8&quot; : NM_LV4 != &quot;&quot; ? &quot;#DAEBFC&quot; : &quot;&quot;);selectbackground:dodgerblue;selectcolor:white;" text="bind:M1_CVTP"/>
+                <Cell col="23" style="align:right;background:EXPR(NM_ISRCORP == &quot;전체&quot;  ? &quot;#BAD8CA&quot; : NM_ISRCORP != &quot;&quot; ? &quot;#D6C9D0&quot; : NM_LV2 != &quot;&quot; ? &quot;#E9E1C8&quot; : NM_LV4 != &quot;&quot; ? &quot;#DAEBFC&quot; : &quot;&quot;);background2:EXPR(NM_ISRCORP == &quot;전체&quot;  ? &quot;#BAD8CA&quot; : NM_ISRCORP != &quot;&quot; ? &quot;#D6C9D0&quot; : NM_LV2 != &quot;&quot; ? &quot;#E9E1C8&quot; : NM_LV4 != &quot;&quot; ? &quot;#DAEBFC&quot; : &quot;&quot;);selectbackground:dodgerblue;selectcolor:white;" text="bind:M2_MONP"/>
+                <Cell col="24" style="align:right;background:EXPR(NM_ISRCORP == &quot;전체&quot;  ? &quot;#BAD8CA&quot; : NM_ISRCORP != &quot;&quot; ? &quot;#D6C9D0&quot; : NM_LV2 != &quot;&quot; ? &quot;#E9E1C8&quot; : NM_LV4 != &quot;&quot; ? &quot;#DAEBFC&quot; : &quot;&quot;);background2:EXPR(NM_ISRCORP == &quot;전체&quot;  ? &quot;#BAD8CA&quot; : NM_ISRCORP != &quot;&quot; ? &quot;#D6C9D0&quot; : NM_LV2 != &quot;&quot; ? &quot;#E9E1C8&quot; : NM_LV4 != &quot;&quot; ? &quot;#DAEBFC&quot; : &quot;&quot;);selectbackground:dodgerblue;selectcolor:white;" text="bind:M2_ACCP"/>
+                <Cell col="25" style="align:right;background:EXPR(NM_ISRCORP == &quot;전체&quot;  ? &quot;#BAD8CA&quot; : NM_ISRCORP != &quot;&quot; ? &quot;#D6C9D0&quot; : NM_LV2 != &quot;&quot; ? &quot;#E9E1C8&quot; : NM_LV4 != &quot;&quot; ? &quot;#DAEBFC&quot; : &quot;&quot;);background2:EXPR(NM_ISRCORP == &quot;전체&quot;  ? &quot;#BAD8CA&quot; : NM_ISRCORP != &quot;&quot; ? &quot;#D6C9D0&quot; : NM_LV2 != &quot;&quot; ? &quot;#E9E1C8&quot; : NM_LV4 != &quot;&quot; ? &quot;#DAEBFC&quot; : &quot;&quot;);selectbackground:dodgerblue;selectcolor:white;" text="bind:M3_MONP"/>
+                <Cell col="26" style="align:right;background:EXPR(NM_ISRCORP == &quot;전체&quot;  ? &quot;#BAD8CA&quot; : NM_ISRCORP != &quot;&quot; ? &quot;#D6C9D0&quot; : NM_LV2 != &quot;&quot; ? &quot;#E9E1C8&quot; : NM_LV4 != &quot;&quot; ? &quot;#DAEBFC&quot; : &quot;&quot;);background2:EXPR(NM_ISRCORP == &quot;전체&quot;  ? &quot;#BAD8CA&quot; : NM_ISRCORP != &quot;&quot; ? &quot;#D6C9D0&quot; : NM_LV2 != &quot;&quot; ? &quot;#E9E1C8&quot; : NM_LV4 != &quot;&quot; ? &quot;#DAEBFC&quot; : &quot;&quot;);selectbackground:dodgerblue;selectcolor:white;" text="bind:M3_ACCP"/>
+                <Cell col="27" style="align:left;background:EXPR(NM_ISRCORP == &quot;전체&quot;  ? &quot;#BAD8CA&quot; : NM_ISRCORP != &quot;&quot; ? &quot;#D6C9D0&quot; : NM_LV2 != &quot;&quot; ? &quot;#E9E1C8&quot; : NM_LV4 != &quot;&quot; ? &quot;#DAEBFC&quot; : &quot;&quot;);background2:EXPR(NM_ISRCORP == &quot;전체&quot;  ? &quot;#BAD8CA&quot; : NM_ISRCORP != &quot;&quot; ? &quot;#D6C9D0&quot; : NM_LV2 != &quot;&quot; ? &quot;#E9E1C8&quot; : NM_LV4 != &quot;&quot; ? &quot;#DAEBFC&quot; : &quot;&quot;);selectbackground:dodgerblue;selectcolor:white;" text="bind:MEMO"/>
+              </Band>
+            </Format>
+          </Formats>
+        </exGrid>
+        <Static id="st_STitle" text="지사임차현황" class="sta_WF_SubTitle" position2="absolute l:2 w:107 t:92 h:21" positiontype="position2"/>
+      </Layout>
+    </Layouts>
+    <Objects>
+      <Dataset id="ds_leaseview" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="NM_ISRCORP" type="STRING" size="256"/>
+          <Column id="NM_LV2" type="STRING" size="256"/>
+          <Column id="NM_LV4" type="STRING" size="256"/>
+          <Column id="NM_LV5" type="STRING" size="256"/>
+          <Column id="NO_SORT1" type="STRING" size="256"/>
+          <Column id="NO_SORT2" type="STRING" size="256"/>
+          <Column id="NO_SORT3" type="STRING" size="256"/>
+          <Column id="ROW_LEVEL" type="STRING" size="256"/>
+          <Column id="DT_RENTSTART" type="STRING" size="256"/>
+          <Column id="DT_RENTEND" type="STRING" size="256"/>
+          <Column id="RENTAL_AREA" type="STRING" size="256"/>
+          <Column id="EXCLUSIVE_AREA" type="STRING" size="256"/>
+          <Column id="DEPOSIT_AMT" type="STRING" size="256"/>
+          <Column id="RENTAL_AMT" type="STRING" size="256"/>
+          <Column id="MAINTN_AMT" type="STRING" size="256"/>
+          <Column id="FURNITURE_AMT" type="STRING" size="256"/>
+          <Column id="INTERIOR_AMT" type="STRING" size="256"/>
+          <Column id="CVTMON_AMT" type="STRING" size="256"/>
+          <Column id="GOAL_TOTAL" type="STRING" size="256"/>
+          <Column id="NEXTMON_AMT" type="STRING" size="256"/>
+          <Column id="MEMO" type="STRING" size="256"/>
+          <Column id="M0_MONP" type="STRING" size="256"/>
+          <Column id="M0_CVTP" type="STRING" size="256"/>
+          <Column id="AVR_3MON" type="STRING" size="256"/>
+          <Column id="PCT_EXPECT" type="STRING" size="256"/>
+          <Column id="M1_MONP" type="STRING" size="256"/>
+          <Column id="M1_CVTP" type="STRING" size="256"/>
+          <Column id="M2_MONP" type="STRING" size="256"/>
+          <Column id="M2_ACCP" type="STRING" size="256"/>
+          <Column id="M3_MONP" type="STRING" size="256"/>
+          <Column id="M3_ACCP" type="STRING" size="256"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_input" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="점포코드" type="STRING" size="256"/>
+          <Column id="보험사코드" type="STRING" size="256"/>
+          <Column id="업적년월" type="STRING" size="256"/>
+        </ColumnInfo>
+        <Rows>
+          <Row>
+            <Col id="점포코드"/>
+            <Col id="보험사코드"/>
+            <Col id="업적년월"/>
+          </Row>
+        </Rows>
+      </Dataset>
+    </Objects>
+    <Bind/>
+    <Script type="xscript4.0"><![CDATA[// /********************************************************************************
+//  * Name			: BuildingRentView.xfdl
+//  * Title			: 점포임차현황
+//  * Desc			: 점포임차현황
+//  * 작성자		: 
+//  * 작성일		: 2016.05.20
+//  * 변경사항	:  
+//  *******************************************************************************/
+
+
+/*===============================================================================
+ * 1.FORM 변수 선언 영역
+ *=============================================================================*/
+ include "lib::comLib.xjs"; //공통함수 호출
+ var fv_deptLevel = 4;
+ 
+/*===============================================================================
+ * 2. Form oninit/onload event 처리
+ *=============================================================================*/
+/**
+ * 화면 온로드 이벤트
+ */
+function fn_onload(obj:Form, e:LoadEventInfo)
+{
+	gfn_loadForm(obj);
+	
+	//밸리데이션 설정
+	//grd_list.valid = "RCV_DATE|required^DOC_CONTENT|required";
+	
+    div_search.exOrg_dept.exFn_compoClear(); //조직콤포넌트 초기화
+   
+   //공통코드 설정
+	var param = [
+ 	        { code:"IS01", dsName:"ds_cdGbn",  selecttype:"A",targetObj:div_search.cbo_Insure
+ 	        //, code:"IS01", dsName:"ds_cdGbn_list",  selecttype:"B",targetObj:div_search.cbo_Insure
+ 	         } // 보험사
+ 	      
+		];
+		
+	//공통코드 가져오기
+	gfn_comCode(param);	
+	
+}
+
+/**
+ * 공통코드 후처리
+ */
+function fn_afterOnload()
+{
+
+}
+
+/*===============================================================================
+ * 3.FORM 공통 FUNCTION 영역 
+ *=============================================================================*/
+ 
+ //조회
+function fn_search()
+{
+ 	var sDeptCd   = fn_ogranLastVal(); 
+	//if (Base.isEmpty(sDeptCd)) sDeptCd = '';
+	
+	//trace(sDeptCd);
+		
+	var sInsure = div_search.cbo_Insure.value;
+		
+	if(sInsure == '- 전체 -') sInsure = '';
+	
+	var sIssueMonth = new String(div_search.cp_monthCal00.cal_Month.value);
+	sIssueMonth = sIssueMonth.substring(0,6);
+	
+	if (new String(sInsure).valueOf() == "undefined") sInsure = '';
+	//if (new String(sDeptCd).valueOf() == "undefined") sDeptCd = '';
+		
+	//ds_input.addRow();
+	ds_input.setColumn(0, "점포코드", sDeptCd);
+	ds_input.setColumn(0, "보험사코드", sInsure);
+	ds_input.setColumn(0, "업적년월", sIssueMonth);
+	
+	//trace('점포코드='+sDeptCd+' 보험사코드='+sInsure+' 업적년월='+sIssueMonth);
+	//trace(ds_input.saveXML());
+	
+	fsp_clear();
+	fsp_addSearch("insaorg:OrgCmpPgm_lease_view", true);
+	// connect the server 
+	fsp_callService(
+		""
+		,""
+		,"ds_input=ds_input"    // inDs
+		,"ds_leaseview=ds_output"	// outDs
+		,"점포코드="+sDeptCd+" 보험사코드="+sInsure	// args 
+		,"fn_afterSearch"
+		,false
+		);   	 
+}
+
+
+
+/**
+ * 엑셀 다운로드 호출
+ */
+function fn_excel() {
+ 
+   var sGrid;  // 그리드명
+   var sSheetName = 'Sheet1'; // 시트명
+   var sFileName = '점포임차현황'; // 파일명
+  
+   if(comSys.showMsg(" 엑셀Export 작업을 진행하시겠습니까?","Q")){ 
+      comSys.exportExcel2(exGrid00, sFileName,sSheetName);   
+   }
+
+}
+
+ /**
+ * 출력
+ */
+
+function fn_print()
+{
+	this. print(false);
+}
+/*===============================================================================
+* 4.CALLBACK 콜백 처리부분
+*=============================================================================*/
+/**
+ * 조회 콜백
+ */
+
+function fn_afterSearch(ErrorCode, ErrorMsg)
+{
+	//trace(ds_leaseview.saveXML());
+	
+	if(ErrorCode <> 0 )
+    {
+        comSys.showMsg("E0002","E",["조회"]);   
+        trace("Search ErrorMsg="+ErrorMsg);
+    }
+    
+    if(div_search.Radio00.index == 0) ds_leaseview.filterstr="ROW_LEVEL=='1'";
+	if(div_search.Radio00.index == 1) ds_leaseview.filterstr="ROW_LEVEL=='2' || ROW_LEVEL=='1'";
+	if(div_search.Radio00.index == 2) ds_leaseview.filterstr="ROW_LEVEL=='3' || ROW_LEVEL=='2' || ROW_LEVEL=='1'";
+	if(div_search.Radio00.index == 3) ds_leaseview.filterstr="ROW_LEVEL=='4' || ROW_LEVEL=='3' || ROW_LEVEL=='2' || ROW_LEVEL=='1'";  
+	if(div_search.Radio00.index == 4) ds_leaseview.filterstr="ROW_LEVEL=='5' || ROW_LEVEL=='4' || ROW_LEVEL=='3' || ROW_LEVEL=='2' || ROW_LEVEL=='1'";
+	
+	sta_gridListCnt.text = comSys.getGridRowCntText(ds_leaseview);      
+}
+
+
+/*===============================================================================
+* 5.사용자 FUNCTION 영역
+*=============================================================================*/
+
+/**
+ * 선택된 조직 최종값
+ */
+ function fn_ogranLastVal()
+{
+   var aData = div_search.exOrg_dept.getData();
+   var sDeptCd = "";
+
+   for(var i=0; i<aData.length; i++)
+   {
+        if(!Base.isEmpty(aData[i].code))  sDeptCd = aData[i].code;
+   }
+   
+   if(sDeptCd ==''){
+      sDeptCd = '0000000001';  /// 회사전체...
+      //comSys.showMsg("E0002","W",["조직을 선택하세요"]);
+   }
+   return sDeptCd;
+ } 
+ 
+ 
+ 
+ 
+/*===============================================================================
+* 6.각 COMPONENT 별 EVENT 영역
+*=============================================================================*/
+
+function div_search_Radio00_onitemchanged(obj:Radio, e:ItemChangeEventInfo)
+{
+	if(obj.index == 0) ds_leaseview.filterstr="ROW_LEVEL=='1'";
+	if(obj.index == 1) ds_leaseview.filterstr="ROW_LEVEL=='2' || ROW_LEVEL=='1'";
+	if(obj.index == 2) ds_leaseview.filterstr="ROW_LEVEL=='3' || ROW_LEVEL=='2' || ROW_LEVEL=='1'";
+	if(obj.index == 3) ds_leaseview.filterstr="ROW_LEVEL=='4' || ROW_LEVEL=='3' || ROW_LEVEL=='2' || ROW_LEVEL=='1'";  
+	if(obj.index == 4) ds_leaseview.filterstr="ROW_LEVEL=='5' || ROW_LEVEL=='4' || ROW_LEVEL=='3' || ROW_LEVEL=='2' || ROW_LEVEL=='1'";
+	
+	sta_gridListCnt.text = comSys.getGridRowCntText(ds_leaseview);
+    
+}
+]]></Script>
+  </Form>
+</FDL>

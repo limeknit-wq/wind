@@ -1,0 +1,207 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<FDL version="1.5">
+  <TypeDefinition url="..\default_typedef.xml"/>
+  <Form id="RMSGrpDistF" classname="DocumentRnS" inheritanceid="" position="absolute 0 0 1041 838" titletext="RMS 사업단 분포 조회" onload="fn_onload">
+    <Layouts>
+      <Layout>
+        <Div id="div_search" taborder="1" position2="absolute l:0 r:0 t:0 h:43" positiontype="position2" scrollbars="none" class="div_WFSA_SearchBg">
+          <Layouts>
+            <Layout>
+              <Button id="btn_testCommonBtn" taborder="54" visible="false" position2="absolute r:0 w:16 t:1px h:18" style="background:cornflowerblue stretch 8,8 left top;" positiontype="position2"/>
+              <Static id="stc_15" text="10" visible="false" position2="absolute l:20 r:20 t:31 h:10" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_35" text="10" visible="false" position2="absolute l:20 r:20 t:0 h:10" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_01" text="20" visible="false" position2="absolute l:0 w:20 t:10 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="sta_dept" text="산출월" class="sta_WFSA_Label" position2="absolute l:20 w:70 t:10 h:21" positiontype="position2"/>
+              <Static id="stc_03" text="15" visible="false" position2="absolute l:85 w:15 t:10 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <cp_monthCal id="cp_monthCal" position2="absolute l:100 w:92 t:10 h:21" positiontype="position2" titletext="monthCalendar" taborder="55" ondeactivate="Tab00_tabpage2_div_search_cp_monthCal_ondeactivate" onkillfocus="Tab00_tabpage2_div_search_cp_monthCal_onkillfocus" text="cp_monthCal00" scrollbars="none"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <PopupDiv id="pdp_commonBtn" text="PopupDiv00" position2="absolute l:1059 w:350 t:126 h:42" positiontype="position2" style="background:lightsteelblue;" visible="false">
+          <Layouts>
+            <Layout>
+              <Button id="btn_excel" taborder="18" text="엑셀" onclick="fn_excel" position2="absolute l:290 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_print" taborder="19" text="출력" onclick="fn_print" position2="absolute l:232 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_search" taborder="20" text="조회" onclick="fn_search" position2="absolute l:175 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_delete" taborder="21" text="삭제" onclick="fn_delete" position2="absolute l:117 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_new" taborder="22" text="신규" onclick="fn_new" position2="absolute l:60 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_save" taborder="23" text="저장" onclick="fn_save" position2="absolute l:3 w:56 t:4 h:34" positiontype="position2"/>
+            </Layout>
+          </Layouts>
+        </PopupDiv>
+        <Static id="stc_00" text="10" visible="false" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" position2="absolute l:0 w:1041 t:43 h:10" positiontype="position2"/>
+        <Static id="Static02" text="RMS 본부별 분포 현황" class="sta_WF_SubTitle" position2="absolute l:1 w:247 t:53 h:19" positiontype="position2"/>
+        <Static id="sta_gridListCnt" text="[총 &lt;b v='true'&gt;0&lt;/b&gt; 건]" usedecorate="true" class="sta_WF_GridCount" position2="absolute l:151 w:111 t:53 h:19" positiontype="position2"/>
+        <Static id="stc_15" text="10" visible="false" position2="absolute l:0 r:0 t:72 h:10" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <exGrid id="grd_list" class="grd_SawonSearch" taborder="4" binddataset="ds_list" autoenter="select" useinputpanel="false" cellsizingtype="col" cellmovingtype="col" oncellclick="grd_list_oncellclick" position2="absolute l:1px r:1 t:82px b:0.37%" positiontype="position2" tooltiptype="hover" UseSort="true" UseMultiSort="true" UseAllCheck="true" UseFilter="true" UseFixCol="true" UseFind="true" UseExport="true" UseCopy="false" autofittype="col">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+              </Columns>
+              <Rows>
+                <Row size="24" band="head"/>
+                <Row size="24" band="head"/>
+                <Row size="24"/>
+              </Rows>
+              <Band id="head">
+                <Cell rowspan="2" text="사업단"/>
+                <Cell col="1" colspan="5" text="FC 등급별 구성"/>
+                <Cell col="6" colspan="4" text="FC 등급별 구성비"/>
+                <Cell row="1" col="1" text="정상"/>
+                <Cell row="1" col="2" text="관심"/>
+                <Cell row="1" col="3" text="요주의"/>
+                <Cell row="1" col="4" text="집중관리"/>
+                <Cell row="1" col="5" text="총합계"/>
+                <Cell row="1" col="6" text="정상"/>
+                <Cell row="1" col="7" text="관심"/>
+                <Cell row="1" col="8" text="요주의"/>
+                <Cell row="1" col="9" text="집중관리"/>
+              </Band>
+              <Band id="body">
+                <Cell style="align:left;padding:0 0 0 5;" text="bind:사업단명"/>
+                <Cell col="1" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:구성_정상"/>
+                <Cell col="2" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:구성_관심"/>
+                <Cell col="3" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:구성_요주의"/>
+                <Cell col="4" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:구성_집중관리"/>
+                <Cell col="5" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:구성_총합계"/>
+                <Cell col="6" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:구성비_정상"/>
+                <Cell col="7" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:구성비_관심"/>
+                <Cell col="8" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:구성비_요주의"/>
+                <Cell col="9" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:구성비_집중관리"/>
+              </Band>
+            </Format>
+          </Formats>
+        </exGrid>
+      </Layout>
+    </Layouts>
+    <Objects>
+      <Dataset id="ds_input">
+        <ColumnInfo>
+          <Column id="CL_CODE" type="STRING" size="256"/>
+        </ColumnInfo>
+        <Rows>
+          <Row/>
+        </Rows>
+      </Dataset>
+      <Dataset id="ds_list" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="사업단명" type="STRING" size="80"/>
+          <Column id="구성_정상" type="BIGDECIMAL" size="20"/>
+          <Column id="구성_관심" type="BIGDECIMAL" size="20"/>
+          <Column id="구성_요주의" type="BIGDECIMAL" size="20"/>
+          <Column id="구성_집중관리" type="BIGDECIMAL" size="20"/>
+          <Column id="구성_총합계" type="BIGDECIMAL" size="20"/>
+          <Column id="구성비_정상" type="BIGDECIMAL" size="20"/>
+          <Column id="구성비_관심" type="BIGDECIMAL" size="20"/>
+          <Column id="구성비_요주의" type="BIGDECIMAL" size="20"/>
+          <Column id="구성비_집중관리" type="BIGDECIMAL" size="20"/>
+        </ColumnInfo>
+      </Dataset>
+    </Objects>
+    <Bind/>
+    <Script type="xscript4.0"><![CDATA[/********************************************************************************
+ * Name			: RMSGrpDistF.xfdl
+ * Title		: RMS 사업단 분포 조회
+ * Desc			: RMS 사업단 분포 조회
+ * 작성자		: JM,Oh
+ * 작성일		: 2017.11.27
+ * 변경사항	: 
+ *******************************************************************************/
+/*===============================================================================
+ * 1.FORM 변수 선언 영역
+ *=============================================================================*/
+include "lib::comLib.xjs"; //공통함수 호출
+ 
+var fv_sCdDept = "";
+var fv_deptLevel = 4;
+var fv_deptCode  = "0000000000"; // 회사전체..코드
+  
+// 조직변수 1~10개 생성...   
+var fv_deptCode01 = "";
+var fv_deptCode02 = "";
+var fv_deptCode03 = "";
+var fv_deptCode04 = "";
+var fv_deptCode05 = "";
+var fv_deptCode06 = "";
+var fv_deptCode07 = "";
+var fv_deptCode08 = "";
+var fv_deptCode09 = "";
+var fv_deptCode10 = "";
+
+/*===============================================================================
+ * 2. Form oninit/onload event 처리
+ *=============================================================================*/
+// 화면 온로드 이벤트
+function fn_onload(obj:Form, e:LoadEventInfo) {
+	gfn_loadForm(obj);
+}
+
+/*===============================================================================
+ * 3.FORM 공통 FUNCTION 영역 
+ *=============================================================================*/
+// 조회 호출
+function fn_search() {
+	var nData = div_search.cp_monthCal.getData();
+
+	fsp_clear();
+	fsp_addSearch("risk:RMSGrpDistF_s", false);
+	
+	// connect the server 
+	fsp_callService(
+		""
+		, ""
+		, "ds_input=ds_input"	// inDs
+		, "ds_list=ds_output"	// outDs
+		, "적용년월=" + nData	// args
+		, "fn_afterSearch"
+		, true
+	);
+}
+
+// 저장 호출
+function fn_save() {
+	
+}
+
+// 출력 호출
+function fn_print() {
+	this.print(false);
+}
+
+// 엑셀 다운로드 호출
+function fn_excel() {
+	if(comSys.showMsg("엑셀 Export 작업을 진행하시겠습니까?", "Q")) {
+		comSys.exportExcel2(grd_list, "", "Sheet1", false);
+	}
+}
+
+/*===============================================================================
+ * 4.CALLBACK 콜백 처리부분
+ *=============================================================================*/
+// 조회 콜백
+function fn_afterSearch(ErrorCode, ErrorMsg) {
+	sta_gridListCnt.text = comSys.getGridRowCntText(ds_list);
+}
+
+/*===============================================================================
+ * 5.사용자 FUNCTION 영역
+ *=============================================================================*/
+
+
+/*===============================================================================
+ * 6.각 COMPONENT 별 EVENT 영역
+ *=============================================================================*/
+
+ ]]></Script>
+  </Form>
+</FDL>

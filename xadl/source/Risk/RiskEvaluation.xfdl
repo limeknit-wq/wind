@@ -1,0 +1,459 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<FDL version="1.5">
+  <TypeDefinition url="..\default_typedef.xml"/>
+  <Form id="RiskEvaluation" classname="FPSanctionsHistory" inheritanceid="" position="absolute 0 0 1041 838" titletext="리스크평가" onload="fn_onload">
+    <Layouts>
+      <Layout>
+        <Div id="div_search" taborder="0" position2="absolute l:0 r:0 t:0 h:69" positiontype="position2" scrollbars="none" class="div_WFSA_SearchBg">
+          <Layouts>
+            <Layout width="1041" height="69">
+              <Static id="sta_dept" text="조직" class="sta_WFSA_Label" position2="absolute l:20 w:43 t:10 h:21" positiontype="position2"/>
+              <Button id="btn_testCommonBtn" taborder="48" visible="false" position2="absolute r:0 w:16 t:1px h:18" positiontype="position2" style="background:cornflowerblue stretch 8,8 left top;"/>
+              <Static id="stc_09" text="20" visible="false" position2="absolute l:0 w:20 t:10 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_35" text="10" visible="false" position2="absolute l:20 r:20 t:0 h:10" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_00" text="15" visible="false" position2="absolute l:67 w:15 t:10 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_23" text="5" visible="false" position2="absolute l:19 w:1003 t:31 h:5" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_04" text="10" visible="false" position2="absolute l:20 r:0 t:57 h:10" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Button id="btn_FPsc" taborder="50" onclick="fnc_grd_btn_click" class="btn_WF_Search" position2="absolute l:258 w:24 t:35 h:22" positiontype="position2"/>
+              <Edit id="edt_FPnm" taborder="51" class="comIndisp" enable="false" position2="absolute l:169 w:86 t:35 h:22" positiontype="position2" style="accessibility:enable all '@stc_nmProgram' ''; :disabled {accessibility:enable all '취급자명' '';}"/>
+              <Edit id="edt_FPcd" taborder="52" inputmode="upper" inputtype="numberandenglish" class="comIndisp" enable="false" position2="absolute l:82 w:86 t:35 h:22" positiontype="position2" style="accessibility:enable all '@stc_cdProgram' ''; :disabled {accessibility:enable all '취급자코드' '';}"/>
+              <Static id="sta_FP" text="사원" class="sta_WFSA_Label" position2="absolute l:20 w:92 t:36 h:21" positiontype="position2"/>
+              <Static id="stc_05" text="15" visible="false" position2="absolute l:309 w:15 t:36 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <exOrgan id="exOrg_dept" taborder="53" position2="absolute l:82 w:651 t:10 h:21" positiontype="position2" scrollbars="none" SetComboCnt="5" SetDeptCode="0000000001" SetCallEvent=""/>
+              <Static id="stc_08" text="15" visible="false" position2="absolute l:230 w:15 t:36 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_02" text="15" visible="false" position2="absolute l:67 w:15 t:36 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_10" text="15" visible="false" position2="absolute l:597 w:15 t:36 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="sta_riceiveDT" text="검색년월" class="sta_WFSA_Label" position2="absolute l:325 w:69 t:37 h:21" positiontype="position2"/>
+              <Static id="stc_01" text="15" visible="false" position2="absolute l:394 w:15 t:36 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Button id="btn_reset" taborder="56" text="..." onclick="div_search_btn_reset_onclick" position2="absolute l:285 w:24 t:35 h:22" positiontype="position2"/>
+              <cp_monthCal id="cp_monthCal00" position2="absolute l:409 w:80 t:36 h:21" positiontype="position2" titletext="monthCalendar" taborder="57" text="cp_monthCal00" scrollbars="none"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Static id="stc_40" text="15" visible="false" position="absolute 0 69 1025 84" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <PopupDiv id="pdp_commonBtn" text="PopupDiv00" position2="absolute l:1059 w:350 t:126 h:42" positiontype="position2" style="background:lightsteelblue;" visible="false">
+          <Layouts>
+            <Layout>
+              <Button id="btn_excel" taborder="36" text="엑셀" onclick="fn_excel" position2="absolute l:290 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_print" taborder="37" text="출력" onclick="fn_print" position2="absolute l:232 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_search" taborder="38" text="조회" onclick="fn_search" position2="absolute l:175 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_delete" taborder="39" text="삭제" onclick="fn_delete" position2="absolute l:117 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_new" taborder="40" text="신규" onclick="fn_new" position2="absolute l:60 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_save" taborder="41" text="저장" onclick="fn_save" position2="absolute l:3 w:56 t:4 h:34" positiontype="position2"/>
+            </Layout>
+          </Layouts>
+        </PopupDiv>
+        <Static id="stc_00" text="3" visible="false" position="absolute 766 102 1040 105" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <Button id="btn_02" taborder="2" text="행삭제" onclick="btn_02_onclick" class="btn_WF_GridDel" position2="absolute r:0 w:61 t:84 h:18" positiontype="position2" visible="false"/>
+        <Button id="btn_01" taborder="3" text="행추가" onclick="btn_01_onclick" class="btn_WF_GridAdd" position2="absolute r:65 w:61 t:84 h:18" positiontype="position2" visible="false"/>
+        <Static id="sta_gridListCnt" text="[총 &lt;b v='true'&gt;0&lt;/b&gt; 건]" usedecorate="true" class="sta_WF_GridCount" position2="absolute r:1 w:108 t:84 h:18" positiontype="position2"/>
+        <Static id="st_STitle" text="리스크평가" class="sta_WF_SubTitle" position2="absolute l:4 w:174 t:79 h:22" positiontype="position2"/>
+        <exGrid id="exGrid00" taborder="4" autoenter="select" useinputpanel="false" cellmovingtype="col" position2="absolute l:1 r:1 t:105 b:1" positiontype="position2" tooltiptype="hover" UseSort="false" UseAllCheck="false" UseFilter="false" UseFixCol="false" UseFind="false" UseExport="false" cellsizingtype="col" binddataset="ds_list" cellsizebandtype="allband" oncellclick="exGrid00_oncellclick" class="grd_SawonSearch">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="54"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="90"/>
+                <Column size="80"/>
+              </Columns>
+              <Rows>
+                <Row size="24" band="head"/>
+                <Row size="24" band="head"/>
+                <Row size="24"/>
+              </Rows>
+              <Band id="head">
+                <Cell colspan="7" text="사원정보" taborder="undefined"/>
+                <Cell col="7" rowspan="2" displaytype="normal" text="검색월-4MC" taborder="undefined"/>
+                <Cell col="8" rowspan="2" displaytype="normal" text="검색월-3MC" taborder="undefined"/>
+                <Cell col="9" rowspan="2" displaytype="normal" text="검색월-2MC" taborder="undefined"/>
+                <Cell col="10" rowspan="2" displaytype="normal" text="검색월-1MC" taborder="undefined"/>
+                <Cell col="11" rowspan="2" displaytype="normal" text="MC합" taborder="undefined"/>
+                <Cell col="12" rowspan="2" displaytype="normal" text="이행보증합" taborder="undefined"/>
+                <Cell col="13" rowspan="2" displaytype="normal" text="적립합" taborder="undefined"/>
+                <Cell col="14" rowspan="2" displaytype="normal" text="리스크평가액" taborder="undefined"/>
+                <Cell col="15" rowspan="2" displaytype="normal" text="증액금액" taborder="undefined"/>
+                <Cell row="1" displaytype="normal" text="본부명"/>
+                <Cell row="1" col="1" displaytype="normal" text="지점명"/>
+                <Cell row="1" col="2" displaytype="normal" text="팀명"/>
+                <Cell row="1" col="3" displaytype="normal" text="사원코드"/>
+                <Cell row="1" col="4" displaytype="normal" text="사원명"/>
+                <Cell row="1" col="5" displaytype="normal" text="직책"/>
+                <Cell row="1" col="6" text="분급여부"/>
+              </Band>
+              <Band id="body">
+                <Cell displaytype="normal" style="align:center;" text="bind:본부명"/>
+                <Cell col="1" displaytype="normal" style="align:center;" text="bind:지점명"/>
+                <Cell col="2" displaytype="normal" style="align:center;" text="bind:팀명"/>
+                <Cell col="3" displaytype="normal" style="align:center;" text="bind:사원코드"/>
+                <Cell col="4" displaytype="normal" style="align:center;" text="bind:사원명"/>
+                <Cell col="5" displaytype="normal" style="align:center;" text="bind:직책"/>
+                <Cell col="6" style="align:center;" text="bind:분급여부"/>
+                <Cell col="7" displaytype="number" style="align:right;" text="bind:검색월4MC"/>
+                <Cell col="8" displaytype="number" style="align:right;" text="bind:검색월3MC"/>
+                <Cell col="9" displaytype="number" style="align:right;" text="bind:검색월2MC"/>
+                <Cell col="10" displaytype="number" style="align:right;" text="bind:검색월1MC"/>
+                <Cell col="11" displaytype="number" style="align:right;" text="bind:MC합"/>
+                <Cell col="12" displaytype="number" style="align:right;" text="bind:이행보증합"/>
+                <Cell col="13" displaytype="number" style="align:right;" text="bind:적립합"/>
+                <Cell col="14" displaytype="number" style="align:right;" text="bind:리스크평가액"/>
+                <Cell col="15" displaytype="number" style="align:right;" text="bind:증액금액"/>
+              </Band>
+            </Format>
+          </Formats>
+        </exGrid>
+      </Layout>
+    </Layouts>
+    <Bind>
+      <BindItem id="item0" compid="div_search.edt_FPcd" propid="value" datasetid="ds_info" columnid="사원코드"/>
+      <BindItem id="item1" compid="div_search.edt_FPnm" propid="value" datasetid="ds_info" columnid="사원명"/>
+    </Bind>
+    <Objects>
+      <Dataset id="ds_list" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="사원코드" size="20" type="STRING"/>
+          <Column id="사원명" size="8" type="STRING"/>
+          <Column id="직책" size="10" type="STRING"/>
+          <Column id="본부명" size="50" type="STRING"/>
+          <Column id="지점명" size="50" type="STRING"/>
+          <Column id="팀명" size="10" type="STRING"/>
+          <Column id="검색월4MC" size="30" type="STRING"/>
+          <Column id="검색월3MC" size="100" type="STRING"/>
+          <Column id="검색월2MC" size="100" type="STRING"/>
+          <Column id="검색월1MC" size="8" type="STRING"/>
+          <Column id="MC합" size="8" type="STRING"/>
+          <Column id="이행보증합" size="50" type="STRING"/>
+          <Column id="적립합" size="1" type="STRING"/>
+          <Column id="리스크평가액" size="200" type="STRING"/>
+          <Column id="증액금액" size="8" type="STRING"/>
+          <Column id="분급여부" type="STRING" size="256"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_input" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="점포코드" size="20" type="STRING"/>
+          <Column id="기준년월" size="16" type="STRING"/>
+          <Column id="사원코드" size="20" type="STRING"/>
+          <Column id="사원명" size="20" type="STRING"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_info" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="사원코드" type="STRING" size="256"/>
+          <Column id="사원명" type="STRING" size="256"/>
+        </ColumnInfo>
+        <Rows>
+          <Row/>
+        </Rows>
+      </Dataset>
+      <Dataset id="ds_YnCd" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="코드" type="STRING" size="10"/>
+          <Column id="코드명" type="STRING" size="10"/>
+        </ColumnInfo>
+        <Rows>
+          <Row>
+            <Col id="코드">T</Col>
+            <Col id="코드명">유</Col>
+          </Row>
+          <Row>
+            <Col id="코드">F</Col>
+            <Col id="코드명">무</Col>
+          </Row>
+        </Rows>
+      </Dataset>
+    </Objects>
+    <Script type="xscript4.0"><![CDATA[/********************************************************************************
+ * Name			: FPSanctionsHistory.xfdl
+ * Title		: FP제재이력
+ * Desc			: FP제재이력
+ * 작성자		: S.H.J
+ * 작성일		: 2016.06.01
+ * 변경사항	: 2016.12.23 김종원차장 항목 수정요청
+	
+ *******************************************************************************/
+
+/*===============================================================================
+ * 1.FORM 변수 선언 영역
+ *=============================================================================*/
+ include "lib::comLib.xjs"; //공통함수 호출
+ 
+var fv_sDate;
+var fv_deptLevel = 3;
+
+/*===============================================================================
+ * 2. Form oninit/onload event 처리
+ *=============================================================================*/
+ 
+/**
+ * 화면 온로드 이벤트
+ */
+function fn_onload(obj:Form, e:LoadEventInfo)
+{
+	gfn_loadForm(obj);
+	
+	//공통코드 설정
+	var param = [
+			
+			 {code:"IS01", dsName:"ds_IS01", selecttype:"A", targetObj:div_search.cbo_Insure} // 보험사
+			, {code:"IS01", dsName:"ds_IS01_1", targetObj:exGrid00,bindcolumn:"보험사코드", edit:false} // 보험사
+		];
+		
+	//공통코드 가져오기
+	gfn_comCode(param);	
+	
+	//밸리데이션 설정
+	exGrid00.valid = "보험사코드|required^제재FP사원코드|required^제재사유|required";
+	
+	div_search.exOrg_dept.SetComboCnt = fv_deptLevel; //콤보갯수변경
+	
+	// 조회 조건 날짜 셋팅
+	var today = Base.date.getDate();
+	var thisMonthFirstDate = Base.date.getFirstDate(today);
+	
+	//div_search.cp_periodCal00.setData([thisMonthFirstDate, today]);
+    
+   
+ 
+
+}
+
+/**
+ * 공통코드 후처리
+ */
+function fn_afterOnload()
+{
+
+}
+
+
+/*===============================================================================
+ * 3.FORM 공통 FUNCTION 영역 
+ *=============================================================================*/
+ 
+ /**
+ * 조회
+ */
+function fn_search()
+{	
+	
+	ds_input.clearData();
+	ds_input.addRow();
+	var sDeptCd = fn_ogranLastVal();
+	var sNoEmp = comSys.transNullToEmpty(div_search.edt_FPcd.value);
+	var sDate = div_search.cp_monthCal00.getData();
+	
+	ds_input.setColumn(0,"점포코드",sDeptCd);
+	ds_input.setColumn(0,"기준년월",sDate);
+	ds_input.setColumn(0,"사원코드",sNoEmp);
+	
+	
+	fsp_clear();
+	fsp_addSearch("10.metlife/insaorg:RiskEvauation_s", false);
+	// connect the server 
+	fsp_callService(
+		""
+		,""
+		,"ds_input=ds_input"	// inDs
+		,"ds_list=ds_output"	// outDs
+		,""// args 
+		,"fn_afterSearch"
+		,true
+		);
+			
+}
+
+
+
+/**
+ * 행추가
+ */
+function btn_01_onclick(obj:Button,  e:ClickEventInfo)
+{	    
+ // 오늘날짜 가져오기
+	var objDate = new Date();
+	
+	fv_sDate = objDate.toFormatString("%Y%m%d");
+
+	//기본값 셋팅
+	var nRow; 
+		nRow = ds_list.addRow();
+		
+		ds_list.setColumn(nRow,"접수일자",fv_sDate);
+	
+}
+
+
+/**
+ * 행삭제
+ */
+function btn_02_onclick(obj:Button,  e:ClickEventInfo)
+{
+
+	ds_list.enableevent = false;
+	ds_list.deleteRow(ds_list.rowposition);
+	ds_list.enableevent = true;
+}
+
+
+
+ /**
+ * 출력
+ */
+
+function fn_print()
+{
+this. print(false);
+}
+
+
+/**
+ * 엑셀 다운로드 호출
+ */
+function fn_excel() {
+
+
+if(comSys.showMsg(" 엑셀Export 작업을 진행하시겠습니까?","Q")){ 
+      comSys.exportExcel2(exGrid00, "","Sheet1",false);   
+   }
+
+}
+
+/*===============================================================================
+* 4.CALLBACK 콜백 처리부분
+*=============================================================================*/
+/**
+ * 조회 콜백
+ */
+
+function fn_afterSearch(ErrorCode, ErrorMsg)
+{	
+	sta_gridListCnt.text = comSys.getGridRowCntText(ds_list);
+	
+}
+
+/**
+ * 저장 콜백
+ */
+function fn_afterSave(ErrorCode, ErrorMsg) 
+{
+	
+    if(ErrorCode > -1)
+    {
+        comSys.showMsg("I0004","I");
+        
+        div_search.exOrg_dept.exFn_compoClear(); //조직콤포넌트 초기화
+        fn_search();
+    }
+}
+
+
+/*===============================================================================
+* 5.사용자 FUNCTION 영역
+*=============================================================================*/
+
+/**
+ * 선택된 조직 최종값
+ */
+ function fn_ogranLastVal()
+{
+   var aData = div_search.exOrg_dept.getData();
+   var sDeptCd = "";
+
+   for(var i=0; i<aData.length; i++)
+   {
+        if(!Base.isEmpty(aData[i].code))  sDeptCd = aData[i].code;
+   }
+   
+   if(sDeptCd ==''){
+      sDeptCd = '0000000001';  /// 회사전체...
+      //comSys.showMsg("E0002","W",["조직을 선택하세요"]);
+   }
+   return sDeptCd;
+ } 
+
+
+/**
+ * 사원찾기 팝업창
+ */
+function fn_sawonSearch(obj:Dataset){
+
+
+	var oArgs = "" 
+
+    var rtn = comSys.openPopup("Insaorg::SawonList_p01.xfdl", "SawonList_p01", oArgs);	
+
+			
+			if(!Base.isEmpty(rtn))
+			{	
+				if(obj.name == "ds_info"){
+					ds_info.setColumn(ds_info.rowposition,"사원코드",rtn[0]);
+					ds_info.setColumn(ds_info.rowposition,"사원명",rtn[1]);
+				 }
+				 
+				 if(obj.name == "ds_list"){
+				 
+					obj.setColumn(obj.rowposition,"제재FP사원코드",rtn[0]);
+					obj.setColumn(obj.rowposition,"제재FP사원명",rtn[1]);
+					obj.setColumn(obj.rowposition,"제재FP소속코드",rtn[2]);
+					obj.setColumn(obj.rowposition,"본부명",rtn[6]);
+					obj.setColumn(obj.rowposition,"지사명",rtn[8]);
+					obj.setColumn(obj.rowposition,"지점명",rtn[10]);
+				
+				} 
+		}
+						
+		
+}
+
+/*===============================================================================
+* 6.각 COMPONENT 별 EVENT 영역
+*=============================================================================*/
+ /**
+ * 사번찾기 팝업띄우기 
+ */
+function fnc_grd_btn_click(){
+	
+	ds_info.setColumn(0,"사원코드","");
+	ds_info.setColumn(0,"사원명","");
+	fn_sawonSearch(ds_info);
+	
+}
+
+/**
+ * 그리드내 사번찾기 버튼클릭시 
+ */
+ 
+ function exGrid00_oncellclick(obj:Grid, e:GridClickEventInfo)
+{
+	var nRow = ds_list.getRowType(ds_list.rowposition);
+	
+	if(e.col==7 && nRow==2){	// 4번째...col
+
+		fn_sawonSearch(ds_list);
+		
+  }  
+	
+}
+
+
+function div_search_btn_reset_onclick(obj:Button,  e:ClickEventInfo)
+{
+	ds_info.setColumn(0, "사원코드", null);
+	ds_info.setColumn(0, "사원명", null);
+}
+]]></Script>
+  </Form>
+</FDL>

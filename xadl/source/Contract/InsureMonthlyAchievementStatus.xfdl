@@ -1,0 +1,476 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<FDL version="1.5">
+  <TypeDefinition url="..\default_typedef.xml"/>
+  <Form id="AchievementStatus" classname="NewReceiptionCalcLowData" inheritanceid="" position="absolute 0 0 1041 838" titletext="보험사월별 매출현황" onload="fn_onload" ontimer="NewReceiptionCalc_ontimer" oninit="NewReceiptionCalc_oninit">
+    <Layouts>
+      <Layout>
+        <PopupDiv id="pdp_commonBtn" text="PopupDiv00" position2="absolute l:1059 w:357 t:126 h:42" positiontype="position2" style="background:lightsteelblue;" visible="false">
+          <Layouts>
+            <Layout>
+              <Button id="btn_excel" taborder="30" text="엑셀" onclick="fn_excel" position2="absolute l:290 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_print" taborder="31" text="출력" onclick="fn_print" position2="absolute l:232 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_search" taborder="32" text="조회" onclick="fn_search" position2="absolute l:175 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_delete" taborder="33" text="삭제" onclick="fn_delete" position2="absolute l:117 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_new" taborder="34" text="신규" onclick="fn_new" position2="absolute l:60 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_save" taborder="35" text="저장" onclick="fn_save" position2="absolute l:3 w:56 t:4 h:34" positiontype="position2"/>
+            </Layout>
+          </Layouts>
+        </PopupDiv>
+        <Static id="stc_40" text="15" visible="false" position="absolute 0 42 1041 57" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <exGrid id="exGrid00" taborder="4" autoenter="select" useinputpanel="false" cellsizingtype="col" cellmovingtype="col" position2="absolute l:1 r:1 t:78 b:1" positiontype="position2" tooltiptype="hover" UseSort="true" UseMultiSort="true" UseAllCheck="true" UseFilter="true" UseFixCol="true" UseFind="true" UseExport="true" UseCopy="false" binddataset="ds_list">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="110" band="left"/>
+                <Column size="50"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="50"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="50"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="50"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="50"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="50"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="50"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="50"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="50"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="50"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="50"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="50"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="50"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="50"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="50"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="50"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="50"/>
+                <Column size="100"/>
+                <Column size="100"/>
+              </Columns>
+              <Rows>
+                <Row size="35" band="head"/>
+                <Row size="24" band="head"/>
+                <Row size="24"/>
+                <Row size="24" band="summ"/>
+              </Rows>
+              <Band id="head">
+                <Cell rowspan="2" style="background:#dadadaff;background2:#dadadaff;" text="보험사" taborder="undefined"/>
+                <Cell col="1" colspan="3" taborder="undefined"/>
+                <Cell col="4" colspan="3" taborder="undefined"/>
+                <Cell col="7" colspan="3" taborder="undefined"/>
+                <Cell col="10" colspan="3" taborder="undefined"/>
+                <Cell col="13" colspan="3" taborder="undefined"/>
+                <Cell col="16" colspan="3" taborder="undefined"/>
+                <Cell col="19" colspan="3" taborder="undefined"/>
+                <Cell col="22" colspan="3" taborder="undefined"/>
+                <Cell col="25" colspan="3" taborder="undefined"/>
+                <Cell col="28" colspan="3" taborder="undefined"/>
+                <Cell col="31" colspan="3" taborder="undefined"/>
+                <Cell col="34" colspan="3" taborder="undefined"/>
+                <Cell col="37" colspan="3" taborder="undefined"/>
+                <Cell col="40" colspan="3" taborder="undefined"/>
+                <Cell col="43" colspan="3" taborder="undefined"/>
+                <Cell col="46" colspan="3" taborder="undefined"/>
+                <Cell col="49" colspan="3" text="Total" taborder="undefined"/>
+                <Cell row="1" col="1" text="건수"/>
+                <Cell row="1" col="2" text="월초"/>
+                <Cell row="1" col="3" text="MC"/>
+                <Cell row="1" col="4" text="건수"/>
+                <Cell row="1" col="5" text="월초"/>
+                <Cell row="1" col="6" text="MC"/>
+                <Cell row="1" col="7" text="건수"/>
+                <Cell row="1" col="8" text="월초"/>
+                <Cell row="1" col="9" text="MC"/>
+                <Cell row="1" col="10" text="건수"/>
+                <Cell row="1" col="11" text="월초"/>
+                <Cell row="1" col="12" text="MC"/>
+                <Cell row="1" col="13" text="건수"/>
+                <Cell row="1" col="14" text="월초"/>
+                <Cell row="1" col="15" text="MC"/>
+                <Cell row="1" col="16" text="건수"/>
+                <Cell row="1" col="17" text="월초"/>
+                <Cell row="1" col="18" text="MC"/>
+                <Cell row="1" col="19" text="건수"/>
+                <Cell row="1" col="20" text="월초"/>
+                <Cell row="1" col="21" text="MC"/>
+                <Cell row="1" col="22" text="건수"/>
+                <Cell row="1" col="23" text="월초"/>
+                <Cell row="1" col="24" text="MC"/>
+                <Cell row="1" col="25" text="건수"/>
+                <Cell row="1" col="26" text="월초"/>
+                <Cell row="1" col="27" text="MC"/>
+                <Cell row="1" col="28" text="건수"/>
+                <Cell row="1" col="29" text="월초"/>
+                <Cell row="1" col="30" text="MC"/>
+                <Cell row="1" col="31" text="건수"/>
+                <Cell row="1" col="32" text="월초"/>
+                <Cell row="1" col="33" text="MC"/>
+                <Cell row="1" col="34" text="건수"/>
+                <Cell row="1" col="35" text="월초"/>
+                <Cell row="1" col="36" text="MC"/>
+                <Cell row="1" col="37" text="건수"/>
+                <Cell row="1" col="38" text="월초"/>
+                <Cell row="1" col="39" text="MC"/>
+                <Cell row="1" col="40" text="건수"/>
+                <Cell row="1" col="41" text="월초"/>
+                <Cell row="1" col="42" text="MC"/>
+                <Cell row="1" col="43" text="건수"/>
+                <Cell row="1" col="44" text="월초"/>
+                <Cell row="1" col="45" text="MC"/>
+                <Cell row="1" col="46" text="건수"/>
+                <Cell row="1" col="47" text="월초"/>
+                <Cell row="1" col="48" text="MC"/>
+                <Cell row="1" col="49" text="건수"/>
+                <Cell row="1" col="50" text="월초"/>
+                <Cell row="1" col="51" text="MC"/>
+              </Band>
+              <Band id="body">
+                <Cell displaytype="text" style="align:center;color:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);font:bold,9;" text="bind:보험사명" subsumtext="소계"/>
+                <Cell col="1" displaytype="number" style="align:right;color:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);" text="bind:건수_1월"/>
+                <Cell col="2" displaytype="number" style="align:right;color:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);" text="bind:월초_1월"/>
+                <Cell col="3" displaytype="number" style="align:right;color:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);" text="bind:환산_1월"/>
+                <Cell col="4" displaytype="number" style="align:right;color:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);" text="bind:건수_2월"/>
+                <Cell col="5" displaytype="number" style="align:right;color:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);" text="bind:월초_2월"/>
+                <Cell col="6" displaytype="number" style="align:right;color:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);" text="bind:환산_2월"/>
+                <Cell col="7" displaytype="number" style="align:right;color:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);" text="bind:건수_3월"/>
+                <Cell col="8" displaytype="number" style="align:right;color:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);" text="bind:월초_3월"/>
+                <Cell col="9" displaytype="number" style="align:right;color:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);" text="bind:환산_3월"/>
+                <Cell col="10" displaytype="number" style="align:right;color:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);" text="bind:건수_1Q"/>
+                <Cell col="11" displaytype="number" style="align:right;color:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);" text="bind:월초_1Q"/>
+                <Cell col="12" displaytype="number" style="align:right;color:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);" text="bind:환산_1Q"/>
+                <Cell col="13" displaytype="number" style="align:right;color:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);" text="bind:건수_4월"/>
+                <Cell col="14" displaytype="number" style="align:right;color:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);" text="bind:월초_4월"/>
+                <Cell col="15" displaytype="number" style="align:right;color:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);" text="bind:환산_4월"/>
+                <Cell col="16" displaytype="number" style="align:right;color:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);" text="bind:건수_5월"/>
+                <Cell col="17" displaytype="number" style="align:right;color:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);" text="bind:월초_5월"/>
+                <Cell col="18" displaytype="number" style="align:right;color:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);" text="bind:환산_5월"/>
+                <Cell col="19" displaytype="number" style="align:right;color:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);" text="bind:건수_6월"/>
+                <Cell col="20" displaytype="number" style="align:right;color:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);" text="bind:월초_6월"/>
+                <Cell col="21" displaytype="number" style="align:right;color:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);" text="bind:환산_6월"/>
+                <Cell col="22" displaytype="number" style="align:right;color:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);" text="bind:건수_2Q"/>
+                <Cell col="23" displaytype="number" style="align:right;color:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);" text="bind:월초_2Q"/>
+                <Cell col="24" displaytype="number" style="align:right;color:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);" text="bind:환산_2Q"/>
+                <Cell col="25" displaytype="number" style="align:right;color:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);" text="bind:건수_7월"/>
+                <Cell col="26" displaytype="number" style="align:right;color:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);" text="bind:월초_7월"/>
+                <Cell col="27" displaytype="number" style="align:right;color:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);" text="bind:환산_7월"/>
+                <Cell col="28" displaytype="number" style="align:right;color:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);" text="bind:건수_8월"/>
+                <Cell col="29" displaytype="number" style="align:right;color:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);" text="bind:월초_8월"/>
+                <Cell col="30" displaytype="number" style="align:right;color:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);" text="bind:환산_8월"/>
+                <Cell col="31" displaytype="number" style="align:right;color:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);" text="bind:건수_9월"/>
+                <Cell col="32" displaytype="number" style="align:right;color:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);" text="bind:월초_9월"/>
+                <Cell col="33" displaytype="number" style="align:right;color:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);" text="bind:환산_9월"/>
+                <Cell col="34" displaytype="number" style="align:right;color:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);" text="bind:건수_3Q"/>
+                <Cell col="35" displaytype="number" style="align:right;color:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);" text="bind:월초_3Q"/>
+                <Cell col="36" displaytype="number" style="align:right;color:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);" text="bind:환산_3Q"/>
+                <Cell col="37" displaytype="number" style="align:right;color:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);" text="bind:건수_10월"/>
+                <Cell col="38" displaytype="number" style="align:right;color:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);" text="bind:월초_10월"/>
+                <Cell col="39" displaytype="number" style="align:right;color:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);" text="bind:환산_10월"/>
+                <Cell col="40" displaytype="number" style="align:right;color:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);" text="bind:건수_11월"/>
+                <Cell col="41" displaytype="number" style="align:right;color:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);" text="bind:월초_11월"/>
+                <Cell col="42" displaytype="number" style="align:right;color:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);" text="bind:환산_11월"/>
+                <Cell col="43" displaytype="number" style="align:right;color:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);" text="bind:건수_12월"/>
+                <Cell col="44" displaytype="number" style="align:right;color:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);" text="bind:월초_12월"/>
+                <Cell col="45" displaytype="number" style="align:right;color:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);" text="bind:환산_12월"/>
+                <Cell col="46" displaytype="number" style="align:right;color:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);" text="bind:건수_4Q"/>
+                <Cell col="47" displaytype="number" style="align:right;color:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);" text="bind:월초_4Q"/>
+                <Cell col="48" displaytype="number" style="align:right;color:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);" text="bind:환산_4Q"/>
+                <Cell col="49" displaytype="number" style="align:right;color:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);" text="bind:건수_tot"/>
+                <Cell col="50" displaytype="number" style="align:right;color:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);" text="bind:월초_tot"/>
+                <Cell col="51" displaytype="number" style="align:right;color:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)==1?&quot;red&quot;:&quot;&quot;);" text="bind:환산_tot"/>
+              </Band>
+              <Band id="summary">
+                <Cell displaytype="text" text="총계"/>
+                <Cell col="1" displaytype="number" style="align:right;padding:0 3 0 0;" text="expr:getSum(&quot;건수_1월&quot;)"/>
+                <Cell col="2" displaytype="number" style="align:right;padding:0 3 0 0;" text="expr:getSum(&quot;월초_1월&quot;)"/>
+                <Cell col="3" displaytype="number" style="align:right;padding:0 3 0 0;" text="expr:getSum(&quot;환산_1월&quot;)"/>
+                <Cell col="4" displaytype="number" style="align:right;padding:0 3 0 0;" text="expr:getSum(&quot;건수_2월&quot;)"/>
+                <Cell col="5" displaytype="number" style="align:right;padding:0 3 0 0;" text="expr:getSum(&quot;월초_2월&quot;)"/>
+                <Cell col="6" displaytype="number" style="align:right;padding:0 3 0 0;" text="expr:getSum(&quot;환산_2월&quot;)"/>
+                <Cell col="7" displaytype="number" style="align:right;padding:0 3 0 0;" text="expr:getSum(&quot;건수_3월&quot;)"/>
+                <Cell col="8" displaytype="number" style="align:right;padding:0 3 0 0;" text="expr:getSum(&quot;월초_3월&quot;)"/>
+                <Cell col="9" displaytype="number" style="align:right;padding:0 3 0 0;" text="expr:getSum(&quot;환산_3월&quot;)"/>
+                <Cell col="10" displaytype="number" style="align:right;padding:0 3 0 0;" text="expr:getSum(&quot;건수_1Q&quot;)"/>
+                <Cell col="11" displaytype="number" style="align:right;padding:0 3 0 0;" text="expr:getSum(&quot;월초_1Q&quot;)"/>
+                <Cell col="12" displaytype="number" style="align:right;padding:0 3 0 0;" text="expr:getSum(&quot;환산_1Q&quot;)"/>
+                <Cell col="13" displaytype="number" style="align:right;padding:0 3 0 0;" text="expr:getSum(&quot;건수_4월&quot;)"/>
+                <Cell col="14" displaytype="number" style="align:right;padding:0 3 0 0;" text="expr:getSum(&quot;월초_4월&quot;)"/>
+                <Cell col="15" displaytype="number" style="align:right;padding:0 3 0 0;" text="expr:getSum(&quot;환산_4월&quot;)"/>
+                <Cell col="16" displaytype="number" style="align:right;padding:0 3 0 0;" text="expr:getSum(&quot;건수_5월&quot;)"/>
+                <Cell col="17" displaytype="number" style="align:right;padding:0 3 0 0;" text="expr:getSum(&quot;월초_5월&quot;)"/>
+                <Cell col="18" displaytype="number" style="align:right;padding:0 3 0 0;" text="expr:getSum(&quot;환산_5월&quot;)"/>
+                <Cell col="19" displaytype="number" style="align:right;padding:0 3 0 0;" text="expr:getSum(&quot;건수_6월&quot;)"/>
+                <Cell col="20" displaytype="number" style="align:right;padding:0 3 0 0;" text="expr:getSum(&quot;월초_6월&quot;)"/>
+                <Cell col="21" displaytype="number" style="align:right;padding:0 3 0 0;" text="expr:getSum(&quot;환산_6월&quot;)"/>
+                <Cell col="22" displaytype="number" style="align:right;padding:0 3 0 0;" text="expr:getSum(&quot;건수_2Q&quot;)"/>
+                <Cell col="23" displaytype="number" style="align:right;padding:0 3 0 0;" text="expr:getSum(&quot;월초_2Q&quot;)"/>
+                <Cell col="24" displaytype="number" style="align:right;padding:0 3 0 0;" text="expr:getSum(&quot;환산_2Q&quot;)"/>
+                <Cell col="25" displaytype="number" style="align:right;padding:0 3 0 0;" text="expr:getSum(&quot;건수_7월&quot;)"/>
+                <Cell col="26" displaytype="number" style="align:right;padding:0 3 0 0;" text="expr:getSum(&quot;월초_7월&quot;)"/>
+                <Cell col="27" displaytype="number" style="align:right;padding:0 3 0 0;" text="expr:getSum(&quot;환산_7월&quot;)"/>
+                <Cell col="28" displaytype="number" style="align:right;padding:0 3 0 0;" text="expr:getSum(&quot;건수_8월&quot;)"/>
+                <Cell col="29" displaytype="number" style="align:right;padding:0 3 0 0;" text="expr:getSum(&quot;월초_8월&quot;)"/>
+                <Cell col="30" displaytype="number" style="align:right;padding:0 3 0 0;" text="expr:getSum(&quot;환산_8월&quot;)"/>
+                <Cell col="31" displaytype="number" style="align:right;padding:0 3 0 0;" text="expr:getSum(&quot;건수_9월&quot;)"/>
+                <Cell col="32" displaytype="number" style="align:right;padding:0 3 0 0;" text="expr:getSum(&quot;월초_9월&quot;)"/>
+                <Cell col="33" displaytype="number" style="align:right;padding:0 3 0 0;" text="expr:getSum(&quot;환산_9월&quot;)"/>
+                <Cell col="34" displaytype="number" style="align:right;padding:0 3 0 0;" text="expr:getSum(&quot;건수_3Q&quot;)"/>
+                <Cell col="35" displaytype="number" style="align:right;padding:0 3 0 0;" text="expr:getSum(&quot;월초_3Q&quot;)"/>
+                <Cell col="36" displaytype="number" style="align:right;padding:0 3 0 0;" text="expr:getSum(&quot;환산_3Q&quot;)"/>
+                <Cell col="37" displaytype="number" style="align:right;padding:0 3 0 0;" text="expr:getSum(&quot;건수_10월&quot;)"/>
+                <Cell col="38" displaytype="number" style="align:right;padding:0 3 0 0;" text="expr:getSum(&quot;월초_10월&quot;)"/>
+                <Cell col="39" displaytype="number" style="align:right;padding:0 3 0 0;" text="expr:getSum(&quot;환산_10월&quot;)"/>
+                <Cell col="40" displaytype="number" style="align:right;padding:0 3 0 0;" text="expr:getSum(&quot;건수_11월&quot;)"/>
+                <Cell col="41" displaytype="number" style="align:right;padding:0 3 0 0;" text="expr:getSum(&quot;월초_11월&quot;)"/>
+                <Cell col="42" displaytype="number" style="align:right;padding:0 3 0 0;" text="expr:getSum(&quot;환산_11월&quot;)"/>
+                <Cell col="43" displaytype="number" style="align:right;padding:0 3 0 0;" text="expr:getSum(&quot;건수_12월&quot;)"/>
+                <Cell col="44" displaytype="number" style="align:right;padding:0 3 0 0;" text="expr:getSum(&quot;월초_12월&quot;)"/>
+                <Cell col="45" displaytype="number" style="align:right;padding:0 3 0 0;" text="expr:getSum(&quot;환산_12월&quot;)"/>
+                <Cell col="46" displaytype="number" style="align:right;padding:0 3 0 0;" text="expr:getSum(&quot;건수_4Q&quot;)"/>
+                <Cell col="47" displaytype="number" style="align:right;padding:0 3 0 0;" text="expr:getSum(&quot;월초_4Q&quot;)"/>
+                <Cell col="48" displaytype="number" style="align:right;padding:0 3 0 0;" text="expr:getSum(&quot;환산_4Q&quot;)"/>
+                <Cell col="49" displaytype="number" style="align:right;padding:0 3 0 0;" text="expr:getSum(&quot;건수_tot&quot;)"/>
+                <Cell col="50" displaytype="number" style="align:right;padding:0 3 0 0;" text="expr:getSum(&quot;월초_tot&quot;)"/>
+                <Cell col="51" displaytype="number" style="align:right;padding:0 3 0 0;" text="expr:getSum(&quot;환산_tot&quot;)"/>
+              </Band>
+            </Format>
+          </Formats>
+        </exGrid>
+        <Static id="stc_00" text="3" visible="false" position="absolute 765 75 1039 78" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <Static id="sta_gridListCnt" text="[총 &lt;b v='true'&gt;0&lt;/b&gt; 건]" usedecorate="true" class="sta_WF_GridCount" position2="absolute r:3 w:108 t:57 h:18" positiontype="position2"/>
+        <Static id="st_STitle" text="보험사월별 매출 현황" class="sta_WF_SubTitle" position2="absolute l:4 w:142 t:52 h:22" positiontype="position2"/>
+        <Div id="div_search" taborder="5" position2="absolute l:0 r:0 t:0 h:42" positiontype="position2" scrollbars="none" class="div_WFSA_SearchBg">
+          <Layouts>
+            <Layout>
+              <Static id="sta_dept" text="조회년도" class="sta_WFSA_Label" position2="absolute l:20 w:73 t:10 h:21" positiontype="position2"/>
+              <Button id="btn_testCommonBtn" taborder="105" visible="false" position2="absolute r:0 w:16 t:1px h:18" style="background:cornflowerblue stretch 8,8 left top;" positiontype="position2"/>
+              <Static id="stc_09" text="20" visible="false" position2="absolute l:0 w:20 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_35" text="10" visible="false" position2="absolute l:20 r:20 t:0 h:10" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_00" text="15" visible="false" position2="absolute l:87 w:15 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_02" text="10" visible="false" position2="absolute l:20 r:20 t:31 h:10" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Button id="Button00" taborder="106" text="엑셀2" onclick="div_search_Button00_onclick" visible="false" position2="absolute r:20 w:40 t:10 h:21" tooltiptext="※엑셀 버튼으로 다운로드가 안될시 사용하세요※" style="background:lightgrey;color:dimgray;align:center;font:dotum,8;" positiontype="position2"/>
+              <Static id="stc_03" text="15" visible="false" position2="absolute l:192 w:15 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <cp_yearCal id="cp_yearCal00" position2="absolute l:102 w:90 t:10 h:21" titletext="yearCalendar" taborder="107" text="cp_yearCal00" scrollbars="none" positiontype="position2"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Static id="st_STitle00" text="(※ 2019.05월부터 신계약 정산분 반영됨)" position2="absolute l:154 w:294 t:53 h:22" positiontype="position2" style="color:blue;font:gulim,9,bold;"/>
+      </Layout>
+    </Layouts>
+    <Objects>
+      <Dataset id="ds_list" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false" keystring="생손보구분">
+        <ColumnInfo>
+          <Column id="업적년도" type="STRING" size="4"/>
+          <Column id="보험사코드" type="STRING" size="50"/>
+          <Column id="보험사명" type="STRING" size="40"/>
+          <Column id="건수_1월" type="BIGDECIMAL" size="256"/>
+          <Column id="월초_1월" type="BIGDECIMAL" size="256"/>
+          <Column id="환산_1월" type="BIGDECIMAL" size="256"/>
+          <Column id="건수_2월" type="BIGDECIMAL" size="256"/>
+          <Column id="월초_2월" type="BIGDECIMAL" size="256"/>
+          <Column id="환산_2월" type="BIGDECIMAL" size="256"/>
+          <Column id="건수_3월" type="BIGDECIMAL" size="256"/>
+          <Column id="월초_3월" type="BIGDECIMAL" size="256"/>
+          <Column id="환산_3월" type="BIGDECIMAL" size="256"/>
+          <Column id="건수_1Q" type="BIGDECIMAL" size="256"/>
+          <Column id="월초_1Q" type="BIGDECIMAL" size="256"/>
+          <Column id="환산_1Q" type="BIGDECIMAL" size="256"/>
+          <Column id="건수_4월" type="BIGDECIMAL" size="256"/>
+          <Column id="월초_4월" type="BIGDECIMAL" size="256"/>
+          <Column id="환산_4월" type="BIGDECIMAL" size="256"/>
+          <Column id="건수_5월" type="BIGDECIMAL" size="256"/>
+          <Column id="월초_5월" type="BIGDECIMAL" size="256"/>
+          <Column id="환산_5월" type="BIGDECIMAL" size="256"/>
+          <Column id="건수_6월" type="BIGDECIMAL" size="256"/>
+          <Column id="월초_6월" type="BIGDECIMAL" size="256"/>
+          <Column id="환산_6월" type="BIGDECIMAL" size="256"/>
+          <Column id="건수_2Q" type="BIGDECIMAL" size="256"/>
+          <Column id="월초_2Q" type="BIGDECIMAL" size="256"/>
+          <Column id="환산_2Q" type="BIGDECIMAL" size="256"/>
+          <Column id="건수_7월" type="BIGDECIMAL" size="256"/>
+          <Column id="월초_7월" type="BIGDECIMAL" size="256"/>
+          <Column id="환산_7월" type="BIGDECIMAL" size="256"/>
+          <Column id="건수_8월" type="BIGDECIMAL" size="256"/>
+          <Column id="월초_8월" type="BIGDECIMAL" size="256"/>
+          <Column id="환산_8월" type="BIGDECIMAL" size="256"/>
+          <Column id="건수_9월" type="BIGDECIMAL" size="256"/>
+          <Column id="월초_9월" type="BIGDECIMAL" size="256"/>
+          <Column id="환산_9월" type="BIGDECIMAL" size="256"/>
+          <Column id="건수_3Q" type="BIGDECIMAL" size="256"/>
+          <Column id="월초_3Q" type="BIGDECIMAL" size="256"/>
+          <Column id="환산_3Q" type="BIGDECIMAL" size="256"/>
+          <Column id="건수_10월" type="BIGDECIMAL" size="256"/>
+          <Column id="월초_10월" type="BIGDECIMAL" size="256"/>
+          <Column id="환산_10월" type="BIGDECIMAL" size="256"/>
+          <Column id="건수_11월" type="BIGDECIMAL" size="256"/>
+          <Column id="월초_11월" type="BIGDECIMAL" size="256"/>
+          <Column id="환산_11월" type="BIGDECIMAL" size="256"/>
+          <Column id="건수_12월" type="BIGDECIMAL" size="256"/>
+          <Column id="월초_12월" type="BIGDECIMAL" size="256"/>
+          <Column id="환산_12월" type="BIGDECIMAL" size="256"/>
+          <Column id="건수_4Q" type="BIGDECIMAL" size="256"/>
+          <Column id="월초_4Q" type="BIGDECIMAL" size="256"/>
+          <Column id="환산_4Q" type="BIGDECIMAL" size="256"/>
+          <Column id="건수_tot" type="BIGDECIMAL" size="256"/>
+          <Column id="월초_tot" type="BIGDECIMAL" size="256"/>
+          <Column id="환산_tot" type="BIGDECIMAL" size="256"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_input" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="업적년도" type="STRING" size="4"/>
+        </ColumnInfo>
+        <Rows>
+          <Row/>
+        </Rows>
+      </Dataset>
+    </Objects>
+    <Bind/>
+    <Script type="xscript4.0"><![CDATA[/********************************************************************************
+ * Name			: InsureMonthlyAchievementStatus.xfdl
+ * Title		: 보험사월별 매출현황
+ * Desc			: 보험사월별 매출현황
+ * 작성자		: Y.H.Y
+ * 작성일		: 2019.04.16
+ * 변경사항	:  
+ *******************************************************************************/
+/*===============================================================================
+ * 1.FORM 변수 선언 영역
+ *=============================================================================*/
+include "lib::comLib.xjs"; //공통함수 호출
+
+/*===============================================================================
+ * 2. Form oninit/onload event 처리
+ *=============================================================================*/
+/**
+ * 화면 온로드 이벤트
+ */
+function fn_onload(obj:Form, e:LoadEventInfo) {
+	gfn_loadForm(obj);
+
+	//조회년도에 따른 Grid head(날짜) 텍스트 설정
+	fn_setMonth();
+}
+
+/*===============================================================================
+ * 3.FORM 공통 FUNCTION 영역 
+ *=============================================================================*/
+// 조회
+function fn_search() {
+	//조회년도에 따른 Grid head(날짜) 텍스트 설정
+	fn_setMonth();
+	
+	//조회년월
+	var nSDate	= div_search.cp_yearCal00.getData();
+	
+	ds_input.setColumn(0,"업적년도",nSDate);
+	
+	fsp_clear();
+	fsp_addSearch("10.metlife/contract:InsureMonthlyAchievementStatus_01_s", false);
+
+	// connect the server 
+	fsp_callService(
+		""
+		, ""
+		, "ds_input=ds_input"			// inDs
+		, "ds_list=ds_output"			// outDs
+		, ""// args
+		, "fn_afterSearch"
+		, true
+	);
+}
+
+ /**
+ * 엑셀
+ */
+
+function fn_excel(obj:Button,  e:ClickEventInfo)
+{
+	
+	if(comSys.showMsg(" 엑셀Export 작업을 진행하시겠습니까?","Q")){ 
+		comSys.exportExcel2(exGrid00, "","Sheet1",false);   
+	}
+}
+
+/**
+ * 출력
+ */
+function fn_print() {
+	//this.print(false);
+}
+
+/*===============================================================================
+ * 4.CALLBACK 콜백 처리부분
+ *=============================================================================*/ 
+// 조회 콜백
+function fn_afterSearch(ErrorCode, ErrorMsg) {
+	sta_gridListCnt.text = comSys.getGridRowCntText(ds_list);
+	ds_list.rowposition=-1;
+}
+
+/*===============================================================================
+ * 5.사용자 FUNCTION 영역
+ *=============================================================================*/
+ 
+/**
+ * 조회년도에 따른 Grid head(날짜) 텍스트 설정
+ */
+function fn_setMonth() {
+	var searchDate = div_search.cp_yearCal00.getData(); //조회년도
+
+	exGrid00.setCellProperty( "Head", 1, "text", searchDate+"년 1월");
+	exGrid00.setCellProperty( "Head", 2, "text", searchDate+"년 2월");
+	exGrid00.setCellProperty( "Head", 3, "text", searchDate+"년 3월");
+	exGrid00.setCellProperty( "Head", 4, "text", searchDate+"년 1Q(AVG)");
+	
+	exGrid00.setCellProperty( "Head", 5, "text", searchDate+"년 4월");
+	exGrid00.setCellProperty( "Head", 6, "text", searchDate+"년 5월");
+	exGrid00.setCellProperty( "Head", 7, "text", searchDate+"년 6월");
+	exGrid00.setCellProperty( "Head", 8, "text", searchDate+"년 2Q(AVG)");
+	
+	exGrid00.setCellProperty( "Head", 9, "text", searchDate+"년 7월");
+	exGrid00.setCellProperty( "Head", 10, "text", searchDate+"년 8월");
+	exGrid00.setCellProperty( "Head", 11, "text", searchDate+"년 9월");
+	exGrid00.setCellProperty( "Head", 12, "text", searchDate+"년 3Q(AVG)");
+	
+	exGrid00.setCellProperty( "Head", 13, "text", searchDate+"년 10월");
+	exGrid00.setCellProperty( "Head", 14, "text", searchDate+"년 11월");
+	exGrid00.setCellProperty( "Head", 15, "text", searchDate+"년 12월");
+	exGrid00.setCellProperty( "Head", 16, "text", searchDate+"년 4Q(AVG)");
+}
+
+
+/*===============================================================================
+ * 6.각 COMPONENT 별 EVENT 영역
+ *=============================================================================*/
+
+
+]]></Script>
+  </Form>
+</FDL>

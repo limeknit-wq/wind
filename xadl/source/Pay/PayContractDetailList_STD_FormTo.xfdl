@@ -1,0 +1,694 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<FDL version="1.5">
+  <TypeDefinition url="..\default_typedef.xml"/>
+  <Form id="PayContractDetailList_STD" classname="sam_MasterDetail" inheritanceid="" position="absolute 0 0 1679 853" style="font:돋움,9;" titletext="수수료 건별 리스트(표준) - 기간" text="수수료 건별 리스트(표준) - 기간" scrollbars="none" onload="fn_onload">
+    <Layouts>
+      <Layout>
+        <Static id="stc_40" text="15" visible="false" position="absolute 0 43 1041 58" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <PopupDiv id="pdp_commonBtn" text="PopupDiv00" position2="absolute l:1682 w:350 t:3 h:42" positiontype="position2" style="background:lightsteelblue;" visible="false">
+          <Layouts>
+            <Layout>
+              <Button id="btn_excel" taborder="54" text="엑셀" onclick="fn_excel" position2="absolute l:290 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_print" taborder="55" text="출력" onclick="fn_print" position2="absolute l:232 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_search" taborder="56" text="조회" onclick="fn_search" position2="absolute l:175 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_delete" taborder="57" text="삭제" onclick="fn_delete" position2="absolute l:117 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_new" taborder="58" text="신규" onclick="fn_new" position2="absolute l:60 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_save" taborder="59" text="저장" onclick="fn_save" position2="absolute l:3 w:56 t:4 h:34" positiontype="position2"/>
+            </Layout>
+          </Layouts>
+        </PopupDiv>
+        <Static id="stc_02" text="3" visible="false" position="absolute 767 97 1041 100" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <exGrid id="exGrid00" taborder="2" binddataset="ds_list" autoenter="select" useinputpanel="false" cellsizingtype="col" cellmovingtype="col" position2="absolute l:0 r:0 t:84 b:0" positiontype="position2" tooltiptype="hover" UseSort="false" UseMultiSort="true" UseAllCheck="false" UseFilter="false" UseFixCol="false" UseFind="false" UseExport="false" UseCopy="false">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="80" band="left"/>
+                <Column size="67" band="left"/>
+                <Column size="80" band="left"/>
+                <Column size="99" band="left"/>
+                <Column size="80" band="left"/>
+                <Column size="80" band="left"/>
+                <Column size="92"/>
+                <Column size="92"/>
+                <Column size="110"/>
+                <Column size="55"/>
+                <Column size="213"/>
+                <Column size="72"/>
+                <Column size="80"/>
+                <Column size="70"/>
+                <Column size="65"/>
+                <Column size="59"/>
+                <Column size="54"/>
+                <Column size="65"/>
+                <Column size="110"/>
+                <Column size="69"/>
+                <Column size="51"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="100"/>
+                <Column size="75"/>
+                <Column size="75"/>
+                <Column size="80"/>
+                <Column size="82"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="73"/>
+                <Column size="73"/>
+              </Columns>
+              <Rows>
+                <Row size="33" band="head"/>
+                <Row size="24"/>
+                <Row size="26" band="summ"/>
+              </Rows>
+              <Band id="head">
+                <Cell text="업적년월"/>
+                <Cell col="1" text="사원코드"/>
+                <Cell col="2" text="사원명"/>
+                <Cell col="3" text="사업부"/>
+                <Cell col="4" text="본부"/>
+                <Cell col="5" text="지점"/>
+                <Cell col="6" text="센터(팀)"/>
+                <Cell col="7" text="팀"/>
+                <Cell col="8" text="증권번호"/>
+                <Cell col="9" text="상품구분"/>
+                <Cell col="10" text="상품명"/>
+                <Cell col="11" text="계약일자"/>
+                <Cell col="12" text="보험사명"/>
+                <Cell col="13" text="계약자"/>
+                <Cell col="14" text="납입방법"/>
+                <Cell col="15" text="납입회차"/>
+                <Cell col="16" text="계약구분"/>
+                <Cell col="17" text="차량번호"/>
+                <Cell col="18" text="상세구분"/>
+                <Cell col="19" text="최종납입일"/>
+                <Cell col="20" text="상태"/>
+                <Cell col="21" displaytype="normal" text="보험료"/>
+                <Cell col="22" text="환산보험료"/>
+                <Cell col="23" text="OA환산"/>
+                <Cell col="24" text="모집수수료"/>
+                <Cell col="25" text="OA수수료"/>
+                <Cell col="26" text="계약관리수수료"/>
+                <Cell col="27" text="환수수수료"/>
+                <Cell col="28" text="기타수수료"/>
+                <Cell col="29" text="수수료총액"/>
+                <Cell col="30" text="총액(OA제외)"/>
+                <Cell col="31" text="수금수수료"/>
+                <Cell col="32" text="자동차비례"/>
+                <Cell col="33" text="자동차성과"/>
+                <Cell col="34" text="제휴사구분"/>
+                <Cell col="35" text="보종"/>
+              </Band>
+              <Band id="body">
+                <Cell displaytype="date" style="align:center middle;" text="bind:업적년월" mask="yyyy-MM" calendardisplaynulltype="none"/>
+                <Cell col="1" text="bind:수령사원코드"/>
+                <Cell col="2" text="bind:수령사원명"/>
+                <Cell col="3" text="bind:사업단명"/>
+                <Cell col="4" text="bind:본부명"/>
+                <Cell col="5" text="bind:지점명"/>
+                <Cell col="6" text="bind:센터명"/>
+                <Cell col="7" text="bind:팀명"/>
+                <Cell col="8" displaytype="text" text="expr:gv_DB==&quot;develop&quot; ? &quot;***&quot; : 증권번호"/>
+                <Cell col="9" text="bind:상품구분"/>
+                <Cell col="10" text="bind:상품명"/>
+                <Cell col="11" text="bind:계약일자"/>
+                <Cell col="12" text="bind:제휴사명"/>
+                <Cell col="13" text="bind:계약자명"/>
+                <Cell col="14" text="bind:납입방법"/>
+                <Cell col="15" text="bind:납입회차"/>
+                <Cell col="16" text="bind:구분"/>
+                <Cell col="17" text="bind:차량번호"/>
+                <Cell col="18" text="bind:상세구분"/>
+                <Cell col="19" displaytype="text" text="bind:최종납입일"/>
+                <Cell col="20" text="bind:상태"/>
+                <Cell col="21" displaytype="number" style="align:right;" text="bind:보험료"/>
+                <Cell col="22" displaytype="number" style="align:right;" text="bind:환산보험료"/>
+                <Cell col="23" displaytype="number" style="align:right;" text="bind:OA환산"/>
+                <Cell col="24" displaytype="number" style="align:right;" text="bind:초회수수료"/>
+                <Cell col="25" displaytype="number" style="align:right;" text="bind:OA수수료"/>
+                <Cell col="26" displaytype="number" style="align:right;" text="bind:유지수수료"/>
+                <Cell col="27" displaytype="number" style="align:right;" text="bind:환수수수료"/>
+                <Cell col="28" displaytype="number" style="align:right;" text="bind:기타수수료"/>
+                <Cell col="29" displaytype="number" style="align:right;" text="bind:수수료총액"/>
+                <Cell col="30" displaytype="number" style="align:right;" text="bind:총액OA제외"/>
+                <Cell col="31" displaytype="number" style="align:right;" text="bind:수금수수료"/>
+                <Cell col="32" displaytype="number" style="align:right;" text="bind:자동차비례수수료"/>
+                <Cell col="33" displaytype="number" style="align:right;" text="bind:자동차성과수수료"/>
+                <Cell col="34" style="align:center;" text="bind:제휴사구분"/>
+                <Cell col="35" style="align:center;" text="bind:보종"/>
+              </Band>
+              <Band id="summary">
+                <Cell displaytype="text" style="align:right;" text="건수 :"/>
+                <Cell col="1" displaytype="number" style="align:right;" expr="expr:rowcount"/>
+                <Cell col="2" displaytype="number" style="align:center;"/>
+                <Cell col="3"/>
+                <Cell col="4"/>
+                <Cell col="5"/>
+                <Cell col="6"/>
+                <Cell col="7"/>
+                <Cell col="8"/>
+                <Cell col="9"/>
+                <Cell col="10"/>
+                <Cell col="11"/>
+                <Cell col="12"/>
+                <Cell col="13"/>
+                <Cell col="14"/>
+                <Cell col="15"/>
+                <Cell col="16"/>
+                <Cell col="17"/>
+                <Cell col="18"/>
+                <Cell col="19"/>
+                <Cell col="20"/>
+                <Cell col="21" displaytype="number" style="align:right;padding:0 5 0 5;" text="expr:getSum(&quot;보험료&quot;)"/>
+                <Cell col="22" displaytype="number" style="align:right;padding:0 5 0 5;" text="expr:getSum(&quot;환산보험료&quot;)"/>
+                <Cell col="23" displaytype="number" style="align:right;padding:0 5 0 5;" text="expr:getSum(&quot;OA환산&quot;)"/>
+                <Cell col="24" displaytype="number" style="align:right;padding:0 5 0 5;" text="expr:getSum(&quot;초회수수료&quot;)"/>
+                <Cell col="25" displaytype="number" style="align:right;padding:0 5 0 5;" text="expr:getSum(&quot;OA수수료&quot;)"/>
+                <Cell col="26" displaytype="number" style="align:right;padding:0 5 0 5;" text="expr:getSum(&quot;유지수수료&quot;)"/>
+                <Cell col="27" displaytype="number" style="align:right;padding:0 5 0 5;" text="expr:getSum(&quot;환수수수료&quot;)"/>
+                <Cell col="28" displaytype="number" style="align:right;padding:0 5 0 5;" text="expr:getSum(&quot;기타수수료&quot;)"/>
+                <Cell col="29" displaytype="number" style="align:right;padding:0 5 0 5;" text="expr:getSum(&quot;수수료총액&quot;)"/>
+                <Cell col="30" displaytype="number" style="align:right;padding:0 5 0 5;" text="expr:getSum(&quot;총액OA제외&quot;)"/>
+                <Cell col="31" displaytype="number" style="align:right;padding:0 5 0 5;" text="expr:getSum(&quot;수금수수료&quot;)"/>
+                <Cell col="32" displaytype="number" style="align:right;padding:0 5 0 5;" text="expr:getSum(&quot;자동차비례수수료&quot;)"/>
+                <Cell col="33" displaytype="number" style="align:right;padding:0 5 0 5;" text="expr:getSum(&quot;자동차성과수수료&quot;)"/>
+                <Cell col="34"/>
+                <Cell col="35"/>
+              </Band>
+            </Format>
+          </Formats>
+        </exGrid>
+        <Div id="div_search" taborder="3" position2="absolute l:0 r:0 t:0 h:43" positiontype="position2" scrollbars="none" class="div_WFSA_SearchBg">
+          <Layouts>
+            <Layout width="1041" height="67">
+              <Static id="stc_09" text="20" visible="false" position2="absolute l:0 w:20 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_35" text="10" visible="false" position2="absolute l:20 r:20 t:0 h:10" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Button id="btn_testCommonBtn" taborder="23" visible="false" position2="absolute r:0 w:16 t:1px h:18" style="background:cornflowerblue stretch 8,8 left top;" positiontype="position2"/>
+              <Static id="stc_01" text="10" visible="false" position2="absolute l:20 r:20 t:31 h:10" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="sta_cdParentSearch" text="업적년월" onclick="div_search_sta_cdParentSearch_onclick" class="sta_WFSA_Label" position2="absolute l:20 w:73 t:11 h:21" positiontype="position2"/>
+              <Static id="stc_03" text="15" visible="false" position2="absolute l:78 w:15 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="sta_cdParentSearch01" text="사원" onclick="div_search_sta_cdParentSearch_onclick" class="sta_WFSA_Label" position2="absolute l:968 w:43 t:10 h:21" positiontype="position2"/>
+              <Static id="stc_04" text="15" visible="false" position2="absolute l:409 w:15 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_05" text="15" onclick="div_search_stc_05_onclick" visible="false" position2="absolute l:1000 w:15 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Edit id="edt_sawon_cd" taborder="25" enable="false" position2="absolute l:1015 w:77 t:10 h:21" style=":disabled {padding:0 5 0 5;align:center middle;}" positiontype="position2"/>
+              <Edit id="edt_sawon_nm" taborder="26" enable="false" position2="absolute l:1094 w:81 t:10 h:21" positiontype="position2"/>
+              <Button id="btn_schSawon" taborder="27" onclick="div_search_btn_schSawon_onclick" class="btn_WF_Search" position2="absolute l:1177 w:20 t:10 h:21" positiontype="position2"/>
+              <Button id="btn_initSawon" taborder="28" text=".." onclick="div_search_btn_initSawon_onclick" position2="absolute l:1199 w:20 t:10 h:21" positiontype="position2"/>
+              <Combo id="cbo_insure" taborder="29" type="filter" onitemchanged="div_search_Combo00_onitemchanged" position2="absolute l:640 w:105 t:10 h:21" style="accessibility:enable all '보험사' '';" positiontype="position2"/>
+              <Radio id="rdo_insGbn" taborder="30" columncount="0" rowcount="0" index="0" codecolumn="codecolumn" datacolumn="datacolumn" direction="vertical" onitemchanged="div_search_Radio00_onitemchanged" position2="absolute l:486 w:148 t:9 h:24" positiontype="position2">
+                <Dataset id="innerdataset">
+                  <ColumnInfo>
+                    <Column id="codecolumn" size="256"/>
+                    <Column id="datacolumn" size="256"/>
+                  </ColumnInfo>
+                  <Rows>
+                    <Row>
+                      <Col id="codecolumn"/>
+                      <Col id="datacolumn">전체</Col>
+                    </Row>
+                    <Row>
+                      <Col id="codecolumn">L</Col>
+                      <Col id="datacolumn">생보</Col>
+                    </Row>
+                    <Row>
+                      <Col id="codecolumn">N</Col>
+                      <Col id="datacolumn">손보</Col>
+                    </Row>
+                  </Rows>
+                </Dataset>
+              </Radio>
+              <Static id="sta_ynRetire" text="보험사" class="sta_WFSA_Label" position2="absolute l:424 w:72 t:10 h:21" positiontype="position2"/>
+              <Static id="stc_07" text="15" visible="false" position2="absolute l:953 w:15 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_10" text="15" visible="false" position2="absolute l:78 w:15 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_00" text="15" visible="false" position2="absolute l:471 w:15 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="sta_ynRetire00" text="증권번호" class="sta_WFSA_Label" position2="absolute l:760 w:72 t:10 h:21" positiontype="position2"/>
+              <Static id="stc_06" text="15" visible="false" position2="absolute l:745 w:15 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_08" text="15" visible="false" position2="absolute l:819 w:15 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Edit id="Edit00" taborder="31" position2="absolute l:833 w:120 t:10 h:21" positiontype="position2"/>
+              <Static id="stc_11" text="15" visible="false" position2="absolute l:1219 w:15 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="sta_cdParentSearch02" text="조회구분" onclick="div_search_sta_cdParentSearch_onclick" class="sta_WFSA_Label" position2="absolute l:1234 w:69 t:10 h:21" positiontype="position2"/>
+              <Static id="stc_12" text="15" visible="false" position2="absolute l:1293 w:15 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Combo id="Combo01" taborder="32" value="전체" text="전체" codecolumn="codecolumn" datacolumn="datacolumn" index="3" position2="absolute l:1308 w:114 t:10 h:21" positiontype="position2">
+                <Dataset id="innerdataset">
+                  <ColumnInfo>
+                    <Column id="codecolumn" size="256"/>
+                    <Column id="datacolumn" size="256"/>
+                  </ColumnInfo>
+                  <Rows>
+                    <Row>
+                      <Col id="codecolumn">정상</Col>
+                      <Col id="datacolumn">정상</Col>
+                    </Row>
+                    <Row>
+                      <Col id="codecolumn">예외</Col>
+                      <Col id="datacolumn">예외</Col>
+                    </Row>
+                    <Row>
+                      <Col id="codecolumn">전체</Col>
+                      <Col id="datacolumn">전체</Col>
+                    </Row>
+                  </Rows>
+                </Dataset>
+              </Combo>
+              <Static id="stc_13" text="20" visible="false" position2="absolute l:0 w:20 t:34 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_14" text="15" visible="false" position2="absolute l:625 w:15 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Button id="btn_dwnExcel00" taborder="35" text="csv 내려받기" onclick="btn_dwnExcel00_onclick" position2="absolute l:85.27% w:6.26% t:24.39% h:21" style="font:dotum,9,bold;" positiontype="position2"/>
+              <cp_periodMonthCal_btn id="cpcal_sDate" position2="absolute l:93 w:321 t:10 h:24" positiontype="position2" titletext="Period Month" taborder="36" text="cp_periodMonthCal_btn00" scrollbars="none"/>
+              <Button id="btn_dwnExcel2" taborder="37" text="csv 내려받기2" position2="absolute l:91.71% w:6.26% t:24.39% h:21" positiontype="position2" style="font:dotum,9,bold;" onclick="div_search_btn_dwnExcel2_onclick"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Static id="Static08" text="* 최종납입일 : 계약월 + 납입회차 로 역산 (보험사별 제공되는 수수료 데이터에 최종납입일이 정확하게 표현 안됨)" position2="absolute l:0 w:649 t:54 h:37" positiontype="position2" style="color:red;"/>
+        <Static id="sta_gridListCnt" text="[총 &lt;b v='true'&gt;0&lt;/b&gt; 건]" usedecorate="true" class="sta_WF_GridCount" position2="absolute r:0 w:178 t:68 h:19" positiontype="position2"/>
+      </Layout>
+    </Layouts>
+    <Objects>
+      <Dataset id="ds_input" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="시작년월" size="255" type="STRING"/>
+          <Column id="종료년월" type="STRING" size="256"/>
+          <Column id="사원코드" size="15" type="STRING"/>
+          <Column id="보험사코드" size="255" type="STRING"/>
+          <Column id="구분" size="10" type="STRING"/>
+          <Column id="증권번호" size="30" type="STRING"/>
+          <Column id="보험사구분" size="255" type="STRING"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_list" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="업적년월" type="STRING" size="256"/>
+          <Column id="수령사원코드" type="STRING" size="256"/>
+          <Column id="수령사원명" type="STRING" size="256"/>
+          <Column id="사업단명" type="STRING" size="256"/>
+          <Column id="본부명" type="STRING" size="256"/>
+          <Column id="지점명" type="STRING" size="256"/>
+          <Column id="센터명" type="STRING" size="256"/>
+          <Column id="팀명" type="STRING" size="256"/>
+          <Column id="증권번호" type="STRING" size="256"/>
+          <Column id="상품구분" type="STRING" size="256"/>
+          <Column id="상품명" type="STRING" size="256"/>
+          <Column id="계약일자" type="STRING" size="256"/>
+          <Column id="제휴사명" type="STRING" size="256"/>
+          <Column id="계약자명" type="STRING" size="256"/>
+          <Column id="납입방법" type="STRING" size="256"/>
+          <Column id="납입회차" type="STRING" size="256"/>
+          <Column id="최종납입일" type="STRING" size="256"/>
+          <Column id="구분" type="STRING" size="256"/>
+          <Column id="상세구분" type="STRING" size="256"/>
+          <Column id="상태" type="STRING" size="256"/>
+          <Column id="보험료" type="FLOAT" size="10"/>
+          <Column id="환산보험료" type="FLOAT" size="10"/>
+          <Column id="OA환산" type="FLOAT" size="10"/>
+          <Column id="초회수수료" type="FLOAT" size="15"/>
+          <Column id="유지수수료" type="FLOAT" size="10"/>
+          <Column id="환수수수료" type="FLOAT" size="10"/>
+          <Column id="OA수수료" type="FLOAT" size="10"/>
+          <Column id="기타수수료" type="FLOAT" size="10"/>
+          <Column id="수수료총액" type="FLOAT" size="10"/>
+          <Column id="총액OA제외" type="FLOAT" size="10"/>
+          <Column id="지급수수료" type="FLOAT" size="10"/>
+          <Column id="차량번호" type="STRING" size="256"/>
+          <Column id="자동차비례수수료" type="FLOAT" size="10"/>
+          <Column id="자동차성과수수료" type="FLOAT" size="10"/>
+          <Column id="수금수수료" type="FLOAT" size="10"/>
+          <Column id="제휴사구분" type="STRING" size="10"/>
+          <Column id="보종" type="STRING" size="50"/>
+        </ColumnInfo>
+      </Dataset>
+      <FileDialog id="FileDialog00" filter="All(*.*)|*.*|" filterindex="0" defaultextension="false"/>
+    </Objects>
+    <Bind/>
+    <Script type="xscript4.0"><![CDATA[/********************************************************************************
+ * Name			: PayContractDetailList_STD_FormTo.xfdl
+ * Title		: 수수료 건별 리스트(표준) - 기간
+ * Desc			: 수수료 건별 리스트(표준) - 기간
+ * 작성자		: 임준용
+ * 작성일		: 2021.06.17
+ * 변경사항	    : 
+ *******************************************************************************/
+/*===============================================================================
+ * 1.FORM 변수 선언 영역
+ *=============================================================================*/
+ include "lib::comLib.xjs"; //공통함수 호출
+   
+/*===============================================================================
+ * 2. Form oninit/onload event 처리
+ *=============================================================================*/
+/**
+ * 화면 온로드 이벤트
+ */
+function fn_onload(obj:Form, e:LoadEventInfo)
+{
+	gfn_loadForm(obj);
+	
+	//공통코드 설정
+	var param = [ 	        
+		{code:"IS01", dsName:"ds_insure", selecttype:"A", targetObj:div_search.cbo_insure} // 보험사(검색영역)
+	];
+		
+	//공통코드 가져오기
+	gfn_comCode(param);
+	
+	// 기본적으로 전월 셋팅.//////////////////////
+    div_search.cpcal_sDate.setData([gv_LastMonth,gv_LastMonth]);
+    /////////////////////////////////////////////////
+    
+	// 보험사정렬
+	ds_insure.updateSortGroup("S:+NO_SORT");
+}
+
+ /**
+ * 공통코드 후처리
+ */
+function fn_afterOnload()
+{
+
+}
+/*===============================================================================
+ * 3.FORM 공통 FUNCTION 영역 
+ *=============================================================================*/
+ 
+/**
+ * 조회
+ */
+function fn_search()
+{
+	ds_list.clearData();
+	ds_input.clearData();
+	ds_input.addRow();
+	
+	var	sDate = div_search.cpcal_sDate.getData();
+	
+	if (Base.isEmpty(sDate)) {
+		comSys.showMsg("업적년월을 입력해 주세요!","I");
+		div_search.cp_monthCal00.setFocus();
+		return;
+	}
+	
+	var	cntrCd	 = comSys.transNullToEmpty(div_search.Edit00.value);
+	var insGbn 	 = comSys.transNullToEmpty(div_search.rdo_insGbn.value);
+	var insureCD = comSys.transNullToEmpty(div_search.cbo_insure.value);
+	var empCode  = comSys.transNullToEmpty(div_search.edt_sawon_cd.value);
+	var gbn 	 = comSys.transNullToEmpty(div_search.Combo01.value);
+
+    if(cntrCd == "" && empCode == "" && insureCD == ""){
+        comSys.showMsg("보험사나 증권번호 또는 사원을 입력해주세요.","E","");
+        return;
+    } // End of if
+
+	ds_input.setColumn(0,"구분",gbn);
+	ds_input.setColumn(0,"시작년월",sDate[0]);
+	ds_input.setColumn(0,"종료년월",sDate[1]);
+	ds_input.setColumn(0,"사원코드",empCode);
+	ds_input.setColumn(0,"증권번호",cntrCd);
+	ds_input.setColumn(0,"보험사구분",insGbn);
+	ds_input.setColumn(0,"보험사코드",insureCD);
+	
+	fsp_clear();
+	
+	//P_Pay_증권번호별수수료_기간
+	fsp_addSearch("pay:PayContractDetailList_STD_FromTo_s", false);	
+	fsp_callService(
+		""
+		,""
+		,"ds_input=ds_input"	// inDs
+		,"ds_list=ds_output"	// outDs
+		,"" // args 
+		,"fn_afterSearch"
+		,true
+	);
+	
+	
+}
+
+/** 
+ * 엑셀
+*/
+function fn_excel(obj:Button,  e:ClickEventInfo)
+{
+	if(comSys.showMsg(" 엑셀Export 작업을 진행하시겠습니까?","Q")){ 
+      comSys.exportExcel2(exGrid00, "","Sheet1",false);   
+   }
+}
+
+/*===============================================================================
+* 4.CALLBACK 콜백 처리부분
+*=============================================================================*/
+/**
+ * 조회 콜백
+ */
+function fn_afterSearch(ErrorCode, ErrorMsg)
+{	
+	sta_gridListCnt.text = comSys.getGridRowCntText(ds_list);
+} 
+ 
+/*===============================================================================
+* 5.사용자 FUNCTION 영역
+*=============================================================================*/
+
+function fn_excel_down(jeName,dsNam){
+	//ExportItem 삭제 방법1
+	var sheetName = jeName;  
+    var fileName = sheetName+".csv";
+
+	//*---------------------------------------------------------------------------------
+ 	// 저장일 경우 파일 선택창을 오픈한다 (START)
+ 	//*---------------------------------------------------------------------------------  
+     var virtualFile = FileDialog00.open("파일저장", FileDialog.SAVE, "%MYDOCUMENT%", fileName);
+     var fileName = virtualFile.fullpath;     
+     
+	var vfile = new VirtualFile(fileName, VirtualFile.openWrite | VirtualFile.openText);
+	vfile.write(dsNam.saveCSV());
+	vfile.close();
+}
+
+/**
+ * 그리드내용 CSV로 내려받기
+ * @param sheetName 생성되는 기본파일명
+ * @param grd CSV로 내려받을 그리드 객체
+ * @param isDsForm true:데이터셋 레이아웃으로,false:그리드레이아웃으로, 기본값 : false
+ * @return 내려받기성공여부 true:성공,false:실패
+*/
+function fn_exportGrid2CSV(sheetName,grd,isDsForm){
+    var isSuc = false;
+    var fileName = sheetName+".csv";
+    var fileFullName = ""; // 파일 - 경로 + 파일
+    var csv = null; // 내용을 쓸 파일객체
+    var data = null; // csv에 들어갈 내용
+    var parentForm = null; // 그리드객체를 가지고 있는 Form 객체, 프로그래스바 및 데이터셋 객체를 찾기 위해 필요
+    var whileLimit = 0; // parentForm 을 찾을때 무한루프 방지용
+    var ds = null; // 그리드에 바인딩된 데이터셋 객체
+    var oldFilter = ""; // 데이터셋의 기존 필터조건
+    var splitCnt = 10000; // 분할기준 건수
+    var filterInfo = null; // 분할정보를 기지고 있는 객체배열
+    var isDsLayout = false; // 데이터셋 레이아웃으로 CSV 생성여부
+    
+    // 데이터셋형식으로 내려받는 경우 처리
+    if(comSys.transNullToEmpty(isDsForm) != ""){
+        if(isDsForm){
+            isDsLayout = true;
+        } // End of if
+    } // End of if
+
+    // 1. 그리드에 바인딩된 데이터셋 객체찾기 시작 ---------------------------------
+    parentForm = grd.parent;
+    while(true){
+        ds = parentForm[grd.binddataset];
+        
+        if(ds instanceof Dataset) break; // 데이터셋을 찾으면 반복종료
+        
+        parentForm = parentForm.parent;
+        
+        if(whileLimit == 100) break; // 무한루프방지 100번안에 못찾으면 강제종료
+    } // End of if
+    
+    if(!(ds instanceof Dataset)){
+        trace("export error : csv - Dataset net found");
+        return isSuc;
+    }
+    oldFilter = new String(ds.filterstr); // 기존 필터조건 임시저장
+    // 1. 그리드에 바인딩된 데이터셋 객체찾기 종료 ---------------------------------
+
+    // 2. CSV파일 생성 시작 -------------------------------------------------------
+    var fd = new FileDialog();
+    var vf =  fd.open("save file", FileDialog.SAVE, "%MYDOCUMENT%", fileName);
+    
+    if(vf == null || vf == "undefined" || vf == ""){
+        return isSuc;
+    } // End of if
+    // 2. CSV파일 생성 종료- ------------------------------------------------------
+    
+    // 3. 내용을 쓸 CSV파일 불러오기 시작 -----------------------------------------
+    fileFullName = vf.fullpath;
+    
+    // 윈도우에서 확장자 숨기기가 설정된 경우 확장자가 없어지는 현상 수정
+    if(fileFullName.search(".csv") < 0){
+        fileFullName = fileFullName+".csv";
+    } // End of if
+    
+    csv = new VirtualFile(fileFullName, VirtualFile.openWrite | VirtualFile.openText);
+    // 3. 내용을 쓸 CSV파일 불러오기 종료 -----------------------------------------
+    
+    // 4. CSV 타이틀 생성 시작 -------------------------------------------------------
+    data = new Array();
+    
+    // 그리드형식 또는 데이터셋형식에 따른 헤더정보 세팅
+    if(isDsLayout){
+        for(var i=0; i < ds.getColCount(); i++){
+            data.push("\""+ds.getColID(i)+"\"");
+        } // End of for
+    }else{
+        for(var i=0; i < grd.getCellCount("Head"); i++){
+            data.push("\""+grd.getCellText(-1,i)+"\"");
+        } // End of for
+    } // End of if-else
+    
+    csv.write(data.join(",")); // 타이틀
+    data = null;
+    // 4. CSV 헤더생성 종료 -------------------------------------------------------
+
+    // 5. 필터조건생싱 시작 -------------------------------------------------------
+    // 파일을 나눠서 쓰기 위한 필터조건 생성
+    filterInfo = new Array();
+    for(var i = 0, j = 0, startCurrow = 0; i < ds.rowcount; i++, j++){
+        if(i == (ds.rowcount-1) && j < splitCnt){
+            filterInfo.push("currow >= "+startCurrow+" && currow <= "+i); // 분할조건추가
+            
+            j = 0;
+        } // End of if
+    
+        if(j == splitCnt){
+            filterInfo.push("currow >= "+startCurrow+" && currow <= "+i); // 분할조건추가
+            
+            j = 0;
+            startCurrow = i+1;
+        } // End of if
+    } // End of for
+    // 5. 필터조건생싱 종료 -------------------------------------------------------
+    
+    // 6. CSV 데이터생성 시작 -----------------------------------------------------
+    ds.enanbleevent = false;
+    grd.enableevent = false;
+    grd.enableredraw = false;
+    // this.setWaitCursor(true);
+    
+    try{
+        // 필터조건을 적용하여 나눠서 CSV파일에 내용 입력
+        for(var i = 0; i < filterInfo.length; i++){
+            this.setWaitCursor(true);
+            ds.filter(filterInfo[i]);
+            
+            if(isDsLayout){
+                var rowData = ds.saveCSV().split("\n");
+                
+                // 데이터셋명,인코딩방식,데이터타입포함된헤더 삭제
+                // 데이터 마지막 케리지리턴 제거
+                rowData.shift();
+                rowData.shift();
+                rowData.shift();
+                rowData.pop();
+                rowData.pop();
+                
+                csv.write("\r\n"+rowData.join("\n")); // 데이터         
+                rowData = null;
+            }else{
+                csv.write("\n" + grd.getCsvData()); // 데이터
+            } // End of if-else
+            
+            this.setWaitCursor(false);
+        } // End of for
+        
+        ds.filter(oldFilter);
+        
+        // /* 메모리 가비지 정리 */
+        var ext = null;
+        ext = new ExtCommon();
+        ext.EmptyWorkingSet();
+        ext = null;
+        ext = new ExtCommon();
+        ext.SetProcessWorkingSetSize(); 
+        ext = null;
+        
+        isSuc = true;
+    }catch(error){
+        trace("export error : csv");
+    }finally{
+        ds.enanbleevent = true;
+        grd.enableevent = true;
+        grd.enableredraw = true;
+        this.setWaitCursor(false);
+    } // End of try-catch-finally
+    // 6. CSV 데이터생성 종료 -----------------------------------------------------
+
+    // 7. 자원정리 시작 -----------------------------------------------------------
+    filterInfo = null;
+    csv.close();
+    csv = null;
+    vf.close();
+    vf = null;
+    fd = null;
+    data = null;
+    ds = null;
+    // 7. 자원정리 종료 -----------------------------------------------------------
+    
+    return isSuc;
+}
+
+
+// 사원조회 팝업
+function fnc_searchSawon(inputCD, inputNM) {
+	var oArgs = "";
+	var rtn = comSys.openPopup("Insaorg::SawonList_p01.xfdl", "SawonList_p01", oArgs);
+    
+    div_search.edt_sawon_cd.value = rtn[0];
+	div_search.edt_sawon_nm.value = rtn[1];
+}
+//사원조회 클리어
+function fn_initSawon(inputCD, inputNM) {
+	div_search.edt_sawon_cd.value = "";
+	div_search.edt_sawon_nm.value = "";
+
+}
+
+/*===============================================================================
+* 6.각 COMPONENT 별 EVENT 영역
+*=============================================================================*/
+
+function btn_dwnExcel00_onclick(obj:Button,  e:ClickEventInfo)
+{
+    //CSV Save
+	fn_excel_down("수수료건별리스트CSV",ds_list);
+}
+
+function div_search_btn_dwnExcel2_onclick(obj:Button,  e:ClickEventInfo)
+{
+	fn_exportGrid2CSV("수수료건별리스트CSV",exGrid00,true);
+}
+
+function div_search_Radio00_onitemchanged(obj:Radio, e:ItemChangeEventInfo)
+{
+	var rdoVal = obj.value; 
+	if(rdoVal == ""){
+		ds_insure.filter(""); 
+	}else{
+		ds_insure.filter("STR_RELATION2 == '"+rdoVal+"' || NM_CODE == '- 전체 -'" ); 
+	}
+}
+
+//사원찾기
+function div_search_btn_schSawon_onclick(obj:Button,  e:ClickEventInfo)
+{
+	fnc_searchSawon("사원코드", "사원명");
+}
+
+//사원찾기클리어
+function div_search_btn_initSawon_onclick(obj:Button,  e:ClickEventInfo)
+{
+	fn_initSawon("사원코드", "사원명");
+}
+]]></Script>
+  </Form>
+</FDL>

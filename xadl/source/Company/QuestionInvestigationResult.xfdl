@@ -1,0 +1,319 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<FDL version="1.5">
+  <TypeDefinition url="..\default_typedef.xml"/>
+  <Form id="QuestionInvestigationResult" classname="QuestionInvestigationResult" inheritanceid="" position="absolute 0 0 1041 838" titletext="설문조사 결과" onload="fn_onload">
+    <Layouts>
+      <Layout>
+        <Div id="div_search" taborder="0" position2="absolute l:0 r:0 t:0 h:43" positiontype="position2" scrollbars="none" class="div_WFSA_SearchBg">
+          <Layouts>
+            <Layout>
+              <Button id="btn_testCommonBtn" taborder="6" visible="false" position2="absolute r:0 w:16 t:1px h:18" positiontype="position2" style="background:cornflowerblue stretch 8,8 left top;"/>
+              <Static id="stc_09" text="20" visible="false" position2="absolute l:0 w:20 t:10 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_35" text="10" visible="false" position2="absolute l:20 r:20 t:0 h:10" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_05" text="15" visible="false" position2="absolute l:52 w:15 t:10 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_02" text="15" visible="false" position2="absolute l:262 w:15 t:10 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_06" text="10" visible="false" position2="absolute l:20 r:0 t:31 h:10" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="sta_title" text="제목" class="sta_WFSA_Label" position2="absolute l:20 w:45 t:10 h:21" positiontype="position2"/>
+              <Edit id="edt_title" taborder="7" position2="absolute l:67 w:195 t:10 h:21" positiontype="position2"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Static id="stc_40" text="15" visible="false" position="absolute 8 43 1033 58" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <Static id="sta_gridListCnt" text="[총 &lt;b v='true'&gt;0&lt;/b&gt; 건]" usedecorate="true" class="sta_WF_GridCount" position2="absolute r:0.1% w:107 t:31.74% h:18" positiontype="position2"/>
+        <Static id="stc_00" text="3" visible="false" position="absolute 766 284 1040 287" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <PopupDiv id="pdp_commonBtn" text="PopupDiv00" position2="absolute l:1059 w:350 t:126 h:42" positiontype="position2" style="background:lightsteelblue;" visible="false" taborder="1">
+          <Layouts>
+            <Layout>
+              <Button id="btn_excel" taborder="60" text="엑셀" onclick="fn_excel" position2="absolute l:290 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_print" taborder="61" text="출력" onclick="fn_print" position2="absolute l:232 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_search" taborder="62" text="조회" onclick="fn_search" position2="absolute l:175 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_delete" taborder="63" text="삭제" onclick="fn_delete" position2="absolute l:117 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_new" taborder="64" text="신규" onclick="fn_new" position2="absolute l:60 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_save" taborder="65" text="저장" onclick="fn_save" position2="absolute l:3 w:56 t:4 h:34" positiontype="position2"/>
+            </Layout>
+          </Layouts>
+        </PopupDiv>
+        <Static id="st_STitle" text="결과 리스트" class="sta_WF_SubTitle" position2="absolute l:2 w:118 t:53 h:22" positiontype="position2"/>
+        <exGrid id="exGrid00" taborder="2" autoenter="select" useinputpanel="false" cellsizingtype="col" cellmovingtype="col" position2="absolute l:1 r:1 t:79 h:20.76%" positiontype="position2" tooltiptype="hover" UseSort="false" UseAllCheck="false" UseFilter="false" UseFixCol="false" UseFind="false" UseExport="false" UseCopy="false" binddataset="ds_title" autosizingtype="row" extendsizetype="row">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="495"/>
+                <Column size="495"/>
+                <Column size="45"/>
+              </Columns>
+              <Rows>
+                <Row size="35" band="head"/>
+                <Row size="24"/>
+              </Rows>
+              <Band id="head">
+                <Cell displaytype="normal" text="제목"/>
+                <Cell col="1" text="부제"/>
+                <Cell col="2" displaytype="normal" text="사용&#13;&#10;여부"/>
+              </Band>
+              <Band id="body">
+                <Cell displaytype="normal" style="padding:7 5 7 5;" text="bind:제목"/>
+                <Cell col="1" style="padding:7 5 7 5;" text="bind:부제"/>
+                <Cell col="2" displaytype="normal" edittype="none" style="align:center;checkboxsize:15;" text="expr:사용여부 == 1 ? '예':'아니오'"/>
+              </Band>
+            </Format>
+          </Formats>
+        </exGrid>
+        <exGrid id="exGrid01" taborder="3" autoenter="select" useinputpanel="false" cellsizingtype="col" cellmovingtype="col" position2="absolute l:1 r:1 t:34.25% b:1" positiontype="position2" tooltiptype="hover" UseSort="false" UseAllCheck="false" UseFilter="false" UseFixCol="false" UseFind="false" UseExport="false" UseCopy="false" binddataset="ds_answer">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="250"/>
+                <Column size="250"/>
+                <Column size="45"/>
+                <Column size="250"/>
+                <Column size="60"/>
+                <Column size="60"/>
+                <Column size="120"/>
+              </Columns>
+              <Rows>
+                <Row size="24" band="head"/>
+                <Row size="30" band="head"/>
+                <Row size="24"/>
+              </Rows>
+              <Band id="head">
+                <Cell rowspan="2" displaytype="normal" text="문항" taborder="undefined"/>
+                <Cell col="1" rowspan="2" displaytype="normal" text="보기" taborder="undefined"/>
+                <Cell col="2" rowspan="2" displaytype="normal" text="점수" taborder="undefined"/>
+                <Cell col="3" colspan="4" text="사원" taborder="undefined"/>
+                <Cell row="1" col="3" displaytype="normal" text="답변" taborder="undefined"/>
+                <Cell row="1" col="4" displaytype="normal" text="사원코드"/>
+                <Cell row="1" col="5" text="사원명"/>
+                <Cell row="1" col="6" displaytype="normal" text="소속조직"/>
+              </Band>
+              <Band id="body">
+                <Cell displaytype="normal" style="background:EXPR(모드 == '문항' ? 'lavender':'');background2:EXPR(모드 == '문항' ? 'lavender':'');" text="bind:문항" suppress="1"/>
+                <Cell col="1" displaytype="normal" style="background:EXPR(모드 == '문항' ? 'lavender':'');background2:EXPR(모드 == '문항' ? 'lavender':'');" text="bind:보기" suppress="2"/>
+                <Cell col="2" displaytype="number" style="align:center;background:EXPR(모드 == '문항' ? 'lavender':'');background2:EXPR(모드 == '문항' ? 'lavender':'');" text="bind:점수"/>
+                <Cell col="3" displaytype="normal" style="background:EXPR(모드 == '문항' ? 'lavender':'');background2:EXPR(모드 == '문항' ? 'lavender':'');" text="bind:답변"/>
+                <Cell col="4" displaytype="normal" style="background:EXPR(모드 == '문항' ? 'lavender':'');background2:EXPR(모드 == '문항' ? 'lavender':'');" text="bind:사원코드"/>
+                <Cell col="5" style="background:EXPR(모드 == '문항' ? 'lavender':'');background2:EXPR(모드 == '문항' ? 'lavender':'');" text="bind:사원명"/>
+                <Cell col="6" displaytype="normal" style="background:EXPR(모드 == '문항' ? 'lavender':'');background2:EXPR(모드 == '문항' ? 'lavender':'');" text="bind:소속조직명"/>
+              </Band>
+            </Format>
+          </Formats>
+        </exGrid>
+        <Grid id="Grid00" taborder="4" useinputpanel="true" position2="absolute l:498 w:534 t:332 h:121" positiontype="position2" binddataset="ds_answer_E" visible="false">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="200"/>
+                <Column size="220"/>
+                <Column size="185"/>
+                <Column size="150"/>
+                <Column size="45"/>
+                <Column size="60"/>
+                <Column size="60"/>
+                <Column size="200"/>
+              </Columns>
+              <Rows>
+                <Row size="24" band="head"/>
+                <Row size="24" band="head"/>
+                <Row size="24"/>
+              </Rows>
+              <Band id="head">
+                <Cell rowspan="2" text="제목" taborder="undefined"/>
+                <Cell col="1" rowspan="2" displaytype="normal" text="문항" taborder="undefined"/>
+                <Cell col="2" rowspan="2" displaytype="normal" text="보기" taborder="undefined"/>
+                <Cell col="3" rowspan="2" displaytype="normal" text="답변" taborder="undefined"/>
+                <Cell col="4" rowspan="2" displaytype="normal" text="점수" taborder="undefined"/>
+                <Cell col="5" colspan="3" text="회신 사원 정보" taborder="undefined"/>
+                <Cell row="1" col="5" displaytype="normal" text="사원코드"/>
+                <Cell row="1" col="6" text="사원명"/>
+                <Cell row="1" col="7" displaytype="normal" text="소속조직"/>
+              </Band>
+              <Band id="body">
+                <Cell displaytype="text" text="bind:제목"/>
+                <Cell col="1" displaytype="text" text="bind:문항" suppress="1"/>
+                <Cell col="2" displaytype="text" text="bind:보기" suppress="2"/>
+                <Cell col="3" displaytype="text" text="bind:답변"/>
+                <Cell col="4" displaytype="number" style="align:center;" text="bind:점수"/>
+                <Cell col="5" displaytype="text" text="bind:사원코드"/>
+                <Cell col="6" displaytype="text" text="bind:사원명"/>
+                <Cell col="7" displaytype="text" text="bind:소속조직명"/>
+              </Band>
+            </Format>
+          </Formats>
+        </Grid>
+        <Static id="stc_01" text="15" visible="false" position="absolute 8 253 1033 268" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+      </Layout>
+    </Layouts>
+    <Objects>
+      <Dataset id="ds_title" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false" onrowposchanged="ds_title_onrowposchanged">
+        <ColumnInfo>
+          <Column id="대분류" type="INT" size="11"/>
+          <Column id="제목" type="STRING" size="500"/>
+          <Column id="부제" type="STRING" size="500"/>
+          <Column id="사용여부" type="INT" size="1"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_answer" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="대분류" size="11" type="INT"/>
+          <Column id="중분류" size="11" type="INT"/>
+          <Column id="소분류" size="11" type="INT"/>
+          <Column id="모드" type="STRING" size="50"/>
+          <Column id="제목" type="STRING" size="500"/>
+          <Column id="문항" size="500" type="STRING"/>
+          <Column id="보기" size="500" type="STRING"/>
+          <Column id="답변" size="500" type="STRING"/>
+          <Column id="점수" size="11" type="INT"/>
+          <Column id="사원코드" size="10" type="STRING"/>
+          <Column id="사원명" type="STRING" size="50"/>
+          <Column id="소속조직명" type="STRING" size="1000"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_input_QIR" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="제목" type="STRING" size="500"/>
+        </ColumnInfo>
+        <Rows>
+          <Row/>
+        </Rows>
+      </Dataset>
+      <Dataset id="ds_answer_E" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="대분류" size="11" type="INT"/>
+          <Column id="중분류" size="11" type="INT"/>
+          <Column id="소분류" size="11" type="INT"/>
+          <Column id="모드" type="STRING" size="50"/>
+          <Column id="제목" type="STRING" size="500"/>
+          <Column id="문항" size="500" type="STRING"/>
+          <Column id="보기" size="500" type="STRING"/>
+          <Column id="답변" size="500" type="STRING"/>
+          <Column id="점수" size="11" type="INT"/>
+          <Column id="사원코드" size="10" type="STRING"/>
+          <Column id="사원명" type="STRING" size="50"/>
+          <Column id="소속조직명" type="STRING" size="1000"/>
+        </ColumnInfo>
+      </Dataset>
+    </Objects>
+    <Script type="xscript4.0"><![CDATA[/********************************************************************************
+ * Name			: QuestionInvestigationResult.xfdl
+ * Title		: 설문조사	결과 
+ * Desc			: 설문조사 결과
+ * 작성자		: S.H.J
+ * 작성일		: 2016.10.10
+ * 변경사항	:  
+ *******************************************************************************/
+/*===============================================================================
+ * 1.FORM 변수 선언 영역
+ *=============================================================================*/
+ include "lib::comLib.xjs"; //공통함수 호출
+
+/*===============================================================================
+ * 2. Form oninit/onload event 처리
+ *=============================================================================*/
+ 
+/**
+ * 화면 온로드 이벤트
+ */
+function fn_onload(obj:Form, e:LoadEventInfo)
+{
+	gfn_loadForm(obj); 
+	
+}
+ 
+/*===============================================================================
+ * 3.FORM 공통 FUNCTION 영역 
+ *=============================================================================*/
+ 
+ /**
+ * 조회
+ */
+function fn_search()
+{
+		
+		var sTitle = comSys.transNullToEmpty(div_search.edt_title.value);
+		ds_input_QIR.setColumn(0,"제목",sTitle);
+		
+		
+		fsp_clear();
+		fsp_addSearch("company:QuestionInvestigationResult_s", false);
+		// connect the server 
+		fsp_callService(
+			""
+			,""
+			,"ds_input_QIR=ds_input_QIR"	// inDs
+			,"ds_title=ds_output_QIR"	// outDs
+			,"MOD=M"// args 
+			,""
+			,true
+			);
+			
+}
+
+ /**
+ * 출력
+ */
+
+function fn_print()
+{
+this. print(false);
+}
+
+
+/**
+ * 엑셀 다운로드 호출
+ */
+function fn_excel() {
+
+
+if(comSys.showMsg(" 엑셀Export 작업을 진행하시겠습니까?","Q")){ 
+
+ 
+      comSys.exportExcel2(Grid00, "","Sheet1",false); 
+ 
+   }
+
+}
+
+/*===============================================================================
+* 4.CALLBACK 콜백 처리부분
+*=============================================================================*/
+/**
+ * 조회 콜백
+ */
+
+function fn_afterSearch(ErrorCode, ErrorMsg)
+{	
+	ds_answer_E.copyData(ds_answer);
+	ds_answer.filter( "모드 != '제목'" );
+	sta_gridListCnt.text = comSys.getGridRowCntText(ds_answer);
+	
+	
+}
+
+/*===============================================================================
+* 5.사용자 FUNCTION 영역
+*=============================================================================*/
+ 
+/*===============================================================================
+* 6.각 COMPONENT 별 EVENT 영역
+*=============================================================================*/
+ 
+function ds_title_onrowposchanged(obj:Dataset, e:DSRowPosChangeEventInfo)
+{
+	var sTopNo = ds_title.getColumn(e.newrow,"대분류");
+
+	fsp_clear();
+	fsp_addSearch("company:QuestionInvestigationResult_s", false);
+	// connect the server 
+	fsp_callService(
+		""
+		,""
+		,""	// inDs
+		,"ds_answer=ds_output_QIR"	// outDs
+		,"MOD=L 대분류="+sTopNo// args 
+		,"fn_afterSearch"
+		,true
+		);
+}
+]]></Script>
+  </Form>
+</FDL>

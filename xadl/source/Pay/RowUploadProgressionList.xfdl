@@ -1,0 +1,237 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<FDL version="1.5">
+  <TypeDefinition url="..\default_typedef.xml"/>
+  <Form id="RowUploadProgressionList" classname="RowUploadProgressionList" inheritanceid="" position="absolute 0 0 1041 838" titletext="건별 업로드 진행상태" onload="fn_onload">
+    <Layouts>
+      <Layout>
+        <exGrid id="exGrid00" taborder="0" binddataset="ds_list" autoenter="select" useinputpanel="false" cellsizingtype="col" autofittype="none" ondropdown="exGrid00_ondropdown" oncloseup="exGrid00_oncloseup" position2="absolute l:1 r:0.1% t:80 b:1" positiontype="position2" tooltiptype="hover" UseSort="true" UseMultiSort="true" UseAllCheck="false" UseFilter="false" UseFixCol="false" UseFind="false" UseExport="false" UseCopy="true" selecttype="area">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="40"/>
+                <Column size="65"/>
+                <Column size="110"/>
+                <Column size="69"/>
+                <Column size="220"/>
+                <Column size="90"/>
+                <Column size="90"/>
+              </Columns>
+              <Rows>
+                <Row size="24" band="head"/>
+                <Row size="30" band="head"/>
+                <Row size="24"/>
+              </Rows>
+              <Band id="head">
+                <Cell rowspan="2" text="No" taborder="undefined"/>
+                <Cell col="1" rowspan="2" displaytype="normal" text="업적년월" taborder="undefined"/>
+                <Cell col="2" rowspan="2" displaytype="normal" text="보험사" taborder="undefined"/>
+                <Cell col="3" colspan="2" style="align:center;" text="건벌업로드작업상태" taborder="undefined"/>
+                <Cell col="5" colspan="2" text="지사수수료정산" taborder="undefined"/>
+                <Cell row="1" col="3" displaytype="normal" text="작업상태"/>
+                <Cell row="1" col="4" text="비고"/>
+                <Cell row="1" col="5" text="마감&#13;&#10;상태"/>
+                <Cell row="1" col="6" displaytype="normal" text="지사&#13;&#10;오픈" taborder="undefined"/>
+              </Band>
+              <Band id="body">
+                <Cell style="align:center;" expr="currow+1"/>
+                <Cell col="1" displaytype="date" editfilter="number" style="align:center;" text="bind:업적년월" mask="yyyy-MM" editlimit="6" calendardisplaynulltype="none"/>
+                <Cell col="2" displaytype="normal" text="bind:보험사명"/>
+                <Cell col="3" displaytype="normal" edittype="none" style="align:center;background:EXPR(마감여부==&quot;F&quot;?&quot;mistyrose&quot;:&quot;&quot;);background2:EXPR(마감여부==&quot;F&quot;?&quot;mistyrose&quot;:&quot;&quot;);" text="bind:건별마감"/>
+                <Cell col="4" edittype="none" text="bind:건별마감_비고"/>
+                <Cell col="5" displaytype="normal" edittype="none" style="align:center;" text="bind:수수료정산"/>
+                <Cell col="6" displaytype="combo" edittype="none" text="bind:수수료정산_지사오픈" combodataset="ds_openCD" combocodecol="코드" combodatacol="코드명"/>
+              </Band>
+            </Format>
+          </Formats>
+        </exGrid>
+        <Static id="stc_40" text="15" visible="false" position="absolute 0 43 832 58" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <Div id="div_search_p1" taborder="1" position2="absolute l:0 r:0 t:0 h:43" positiontype="position2" scrollbars="none" class="div_WFSA_SearchBg">
+          <Layouts>
+            <Layout>
+              <Static id="sta_cdParentSearch" text="업적년월" onclick="div_search_sta_cdParentSearch_onclick" class="sta_WFSA_Label" position2="absolute l:19 w:73 t:11 h:21" positiontype="position2"/>
+              <Static id="stc_09" text="20" visible="false" position2="absolute l:0 w:20 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_00" text="15" visible="false" position2="absolute l:77 w:15 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_35" text="10" visible="false" position2="absolute l:20 r:20 t:0 h:10" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <cp_monthCal_btn id="cp_monthCal00" position2="absolute l:92 w:184 t:10 h:21" titletext="monthCalendar" taborder="11" text="cp_monthCal00" scrollbars="none" positiontype="position2"/>
+              <Button id="btn_testCommonBtn" taborder="12" visible="false" position2="absolute r:0 w:16 t:1px h:18" style="background:cornflowerblue stretch 8,8 left top;" positiontype="position2"/>
+              <Static id="stc_01" text="10" visible="false" position2="absolute l:20 r:20 t:31 h:10" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <PopupDiv id="pdp_commonBtn" text="PopupDiv00" position2="absolute l:1059 w:350 t:126 h:42" positiontype="position2" style="background:lightsteelblue;" visible="false">
+          <Layouts>
+            <Layout>
+              <Button id="btn_excel" taborder="48" text="엑셀" onclick="fn_excel" position2="absolute l:290 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_print" taborder="49" text="출력" onclick="fn_print" position2="absolute l:232 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_search" taborder="50" text="조회" onclick="fn_search" position2="absolute l:175 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_delete" taborder="51" text="삭제" onclick="fn_delete" position2="absolute l:117 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_new" taborder="52" text="신규" onclick="fn_new" position2="absolute l:60 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_save" taborder="53" text="저장" onclick="fn_save" position2="absolute l:3 w:56 t:4 h:34" positiontype="position2"/>
+            </Layout>
+          </Layouts>
+        </PopupDiv>
+        <Static id="sta_gridListCnt" text="[총 &lt;b v='true'&gt;0&lt;/b&gt; 건]" usedecorate="true" class="sta_WF_GridCount" position2="absolute r:0.19% w:10.66% t:7.04% h:2.27%" positiontype="position2"/>
+        <Static id="stc_02" text="3" visible="false" position="absolute 767 77 1041 80" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+      </Layout>
+    </Layouts>
+    <Objects>
+      <Dataset id="ds_list" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="업적년월" size="6" type="STRING"/>
+          <Column id="보험사코드" size="10" type="STRING"/>
+          <Column id="보험사명" size="50" type="STRING"/>
+          <Column id="마감여부" size="50" type="STRING"/>
+          <Column id="지사오픈여부" type="STRING" size="10"/>
+          <Column id="비고" type="STRING" size="500"/>
+          <Column id="등록사원코드" size="10" type="STRING"/>
+          <Column id="사원명" size="30" type="STRING"/>
+          <Column id="등록일자" size="22" type="STRING"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_openCD" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="코드" type="STRING" size="10"/>
+          <Column id="코드명" type="STRING" size="20"/>
+        </ColumnInfo>
+        <Rows>
+          <Row>
+            <Col id="코드">T</Col>
+            <Col id="코드명">오픈</Col>
+          </Row>
+          <Row>
+            <Col id="코드">F</Col>
+            <Col id="코드명">미오픈</Col>
+          </Row>
+        </Rows>
+      </Dataset>
+    </Objects>
+    <Script type="xscript4.0"><![CDATA[/********************************************************************************
+ * Name			: RowUploadProgressionList.xfdl
+ * Title		: 건별 업로드 진행상태
+ * Desc			: 건별 업로드 진행상태
+ * 작성자		: S.H.J
+ * 작성일		: 2016.11.17
+ * 변경사항	: 2016.12.28 S.H.J 항목변경 (화면 변경시 Pay::CloseMasterPgm_p0_PayUploading.xfdl - 건별 업로드 작업상태도 변경할것)
+ *******************************************************************************/
+/*===============================================================================
+ * 1.FORM 변수 선언 영역
+ *=============================================================================*/
+ include "lib::comLib.xjs"; //공통함수 호출
+ 
+/*===============================================================================
+ * 2. Form oninit/onload event 처리
+ *=============================================================================*/
+/**
+ * 화면 온로드 이벤트
+ */
+function fn_onload(obj:Form, e:LoadEventInfo)
+{
+	gfn_loadForm(obj);
+	
+	//공통코드 설정
+	var param = [ 	        
+ 	        
+ 	       {code:"IS118", dsName:"ds_IS118" ,targetObj:exGrid00 ,bindcolumn:"건별마감",edit:false}
+ 	      ,{code:"IS26", dsName:"ds_IS26" ,targetObj:exGrid00 ,bindcolumn:"수수료정산",edit:false}
+ 
+		];
+		
+	//공통코드 가져오기
+	gfn_comCode(param);
+ 
+	// 기본적으로 전월 셋팅.//////////////////////
+    div_search_p1.cp_monthCal00.setData(gv_LastMonth);
+    /////////////////////////////////////////////////
+}
+
+ /**
+ * 공통코드 후처리
+ */
+function fn_afterOnload()
+{
+
+}
+/*===============================================================================
+ * 3.FORM 공통 FUNCTION 영역 
+ *=============================================================================*/
+ 
+/**
+ * 조회
+ */
+function fn_search()
+{
+ 
+		var	sDate = div_search_p1.cp_monthCal00.getData();
+		//var sInsu = div_search_p1.Combo00.value;
+// 		
+// 		ds_input.setColumn(0,"구분",'s');
+// 		ds_input.setColumn(0,"업적년월",sDate);
+		//ds_input.setColumn(0,"보험사코드",sInsu);
+		 
+		fsp_clear();
+		fsp_addSearch("company:CloseMasterPgm_p0_PayUploading_s", false);
+		// connect the server 
+		
+		fsp_callService(
+			""
+			,""
+			,""	// inDs
+			,"ds_list=ds_out_payupload"	// outDs
+			,"구분=s 업적년월="+sDate // args 
+			,"fn_afterSearch"
+			,true
+			);
+}
+ 
+
+/*===============================================================================
+* 4.CALLBACK 콜백 처리부분
+*=============================================================================*/
+/**
+ * 조회 콜백
+ */
+
+function fn_afterSearch(ErrorCode, ErrorMsg)
+{	
+
+	sta_gridListCnt.text = comSys.getGridRowCntText(ds_list);
+
+} 
+ 
+/*===============================================================================
+* 5.사용자 FUNCTION 영역
+*=============================================================================*/
+
+/**
+ * 선택된 조직 최종값
+ */
+ function fn_ogranLastVal()
+{
+   var aData = div_search_p1.exOrgan_p1.getData();
+   var sDeptCd = "";
+
+   for(var i=0; i<aData.length; i++)
+   {
+        if(!Base.isEmpty(aData[i].code))  sDeptCd = aData[i].code;
+   }
+   
+   if(sDeptCd ==''){
+      sDeptCd = '0000000001';  /// 회사전체...
+      //comSys.showMsg("E0002","W",["조직을 선택하세요"]);
+   }
+   return sDeptCd;
+ } 
+ 	
+/*===============================================================================
+* 6.각 COMPONENT 별 EVENT 영역
+*=============================================================================*/
+
+function fn_excel(obj:Button,  e:ClickEventInfo)
+{
+	if(comSys.showMsg(" 엑셀Export 작업을 진행하시겠습니까?","Q")){ 
+      comSys.exportExcel2(exGrid00, "","Sheet1",false);   
+   }
+}
+]]></Script>
+  </Form>
+</FDL>

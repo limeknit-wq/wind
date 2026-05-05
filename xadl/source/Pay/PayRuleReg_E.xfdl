@@ -1,0 +1,1943 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<FDL version="1.5">
+  <TypeDefinition url="..\default_typedef.xml"/>
+  <Form id="PayRuleReg_E" classname="CertificateApplicationIssue" inheritanceid="" position="absolute 0 0 1679 853" titletext="수수료규정등록(E)" onload="fn_onload" onsize="PayRulePgmStandard_onsize">
+    <Layouts>
+      <Layout>
+        <Tab id="Tab00" taborder="8" position2="absolute l:0 r:0 t:58 b:0" positiontype="position2" tabindex="0" scrollbars="autoboth" onchanged="Tab00_onchanged">
+          <Tabpages>
+            <Tabpage id="tpg_jjRateRule" text="조정율등록">
+              <Layouts>
+                <Layout width="1679" height="769">
+                  <exGrid id="exGrid00" class="grd_SawonSearch" taborder="0" binddataset="ds_jjRateRule" autoenter="select" useinputpanel="false" cellsizingtype="col" cellmovingtype="col" onkeydown="fn_copyPaste_onkeydown" oncellclick="exGrid00_oncellclick" position2="absolute l:0 r:687 t:0 b:1" positiontype="position2" tooltiptype="hover" UseSort="false" UseMultiSort="true" UseAllCheck="false" UseFilter="false" UseFixCol="false" UseFind="false" UseExport="false" UseCopy="false">
+                    <Formats>
+                      <Format id="default">
+                        <Columns>
+                          <Column size="91"/>
+                          <Column size="80"/>
+                          <Column size="77"/>
+                          <Column size="77"/>
+                          <Column size="77"/>
+                          <Column size="77"/>
+                          <Column size="80"/>
+                          <Column size="197"/>
+                          <Column size="84"/>
+                          <Column size="72"/>
+                          <Column size="71"/>
+                          <Column size="79"/>
+                          <Column size="74"/>
+                          <Column size="70"/>
+                        </Columns>
+                        <Rows>
+                          <Row size="24" band="head"/>
+                          <Row size="24"/>
+                        </Rows>
+                        <Band id="head">
+                          <Cell text="보험사"/>
+                          <Cell col="1" text="상품구분"/>
+                          <Cell col="2" text="지급기준"/>
+                          <Cell col="3" text="납입주기"/>
+                          <Cell col="4" text="납입시작"/>
+                          <Cell col="5" text="납입종료"/>
+                          <Cell col="6" text="조정율"/>
+                          <Cell col="7" text="상품명"/>
+                          <Cell col="8" colspan="3">
+                            <Cell/>
+                            <Cell col="1" text="조직"/>
+                            <Cell col="2"/>
+                          </Cell>
+                          <Cell col="11" text="시작일"/>
+                          <Cell col="12" text="종료일"/>
+                          <Cell col="13" text="등록자"/>
+                        </Band>
+                        <Band id="body">
+                          <Cell text="bind:보험사명"/>
+                          <Cell col="1" text="bind:상품구분"/>
+                          <Cell col="2" text="bind:지급기준"/>
+                          <Cell col="3" text="bind:납입주기"/>
+                          <Cell col="4" text="bind:납입시작"/>
+                          <Cell col="5" text="bind:납입종료"/>
+                          <Cell col="6" text="bind:조정율"/>
+                          <Cell col="7" text="bind:상품명"/>
+                          <Cell col="8" text="bind:본부명"/>
+                          <Cell col="9" text="bind:지사명"/>
+                          <Cell col="10" text="bind:지점명"/>
+                          <Cell col="11" displaytype="date" text="bind:시작일자"/>
+                          <Cell col="12" displaytype="date" text="bind:종료일자"/>
+                          <Cell col="13" text="bind:등록자명"/>
+                        </Band>
+                      </Format>
+                    </Formats>
+                  </exGrid>
+                  <Splitter id="Splitter00" position2="absolute l:1000 w:12 t:1 b:1" positiontype="position2">
+                    <Formats>
+                      <Format id="default">
+                        <SplitterItems id="items">
+                          <SplitterItem id="grd" bindtype="resize" position="leftortop" offset="8" componentid="exGrid00"/>
+                          <SplitterItem id="div_input" bindtype="resize" position="rightorbottom" offset="8" componentid="div_input"/>
+                        </SplitterItems>
+                      </Format>
+                    </Formats>
+                  </Splitter>
+                  <Div id="div_input" taborder="1" position2="absolute r:0 w:659 t:-1 b:3" positiontype="position2" text="Div00">
+                    <Layouts>
+                      <Layout width="348" height="150">
+                        <Static id="stc_00" class="sta_WF_LabelBg" position2="absolute l:0 r:0 t:83 h:28" positiontype="position2"/>
+                        <Static id="stc_01" class="sta_WF_LabelBg" position2="absolute l:0 r:0 t:2 h:28" positiontype="position2"/>
+                        <Static id="stc_cdProgram05" text="적용기간" class="sta_WF_Label" position2="absolute l:0 w:84 t:2 h:28" positiontype="position2"/>
+                        <Calendar id="cal_start" taborder="237" dateformat="yyyy-MM-dd" editformat="yyyy-MM-dd" class="edt_WF_P" position2="absolute l:86 w:100 t:0.65% h:22" positiontype="position2" value="null"/>
+                        <Static id="Static01" text="~" position2="absolute l:192 w:8 t:0.65% h:22" positiontype="position2" style="align:center middle;"/>
+                        <Calendar id="cal_end" taborder="238" dateformat="yyyy-MM-dd" editformat="yyyy-MM-dd" class="edt_WF_P" position2="absolute l:206 w:100 t:0.65% h:22" positiontype="position2" value="null"/>
+                        <Static id="stc_02" class="sta_WF_LabelBg" position2="absolute l:0 r:0 t:29 h:28" positiontype="position2"/>
+                        <Static id="stc_cdProgram01" text="상품구분" class="sta_WF_Label" position2="absolute l:0 w:84 t:29 h:28" positiontype="position2"/>
+                        <Combo id="cbo_goodsGbn" taborder="253" innerdataset="@ds_IS22" codecolumn="코드" datacolumn="코드" position2="absolute l:86 w:100 t:32 h:22" positiontype="position2"/>
+                        <Static id="stc_18" class="sta_WF_LabelBg" position2="absolute l:0 r:0 t:56 h:28" positiontype="position2"/>
+                        <Static id="stc_cdProgram26" text="납입주기" class="sta_WF_Label" position2="absolute l:0 w:84 t:56 h:28" positiontype="position2"/>
+                        <Combo id="cbo_paymentCycle" taborder="276" innerdataset="ds_IS39" codecolumn="CD_CODE" datacolumn="NM_CODE" position2="absolute l:86 w:100 t:59 h:22" positiontype="position2"/>
+                        <Static id="stc_cdProgram31" text="조정기준" class="sta_WF_Label" position2="absolute l:0 w:84 t:83 h:28" positiontype="position2"/>
+                        <Combo id="cbo_maintainPaidGbn" taborder="277" codecolumn="codecolumn" datacolumn="datacolumn" position2="absolute l:86 w:125 t:86 h:22" positiontype="position2">
+                          <Dataset id="innerdataset">
+                            <ColumnInfo>
+                              <Column id="codecolumn" size="256"/>
+                              <Column id="datacolumn" size="256"/>
+                            </ColumnInfo>
+                            <Rows>
+                              <Row>
+                                <Col id="codecolumn">원수환산</Col>
+                                <Col id="datacolumn">원수환산</Col>
+                              </Row>
+                              <Row>
+                                <Col id="codecolumn">보험료</Col>
+                                <Col id="datacolumn">보험료</Col>
+                              </Row>
+                              <Row>
+                                <Col id="codecolumn">조정환산</Col>
+                                <Col id="datacolumn">조정환산</Col>
+                              </Row>
+                            </Rows>
+                          </Dataset>
+                        </Combo>
+                        <Static id="stc_cdProgram17" text="상품" class="sta_WF_Label" position2="absolute l:188 w:84 t:29 h:28" positiontype="position2"/>
+                        <Edit id="Edit00" taborder="278" readonly="true" position2="absolute l:274 w:356 t:32 h:22" positiontype="position2"/>
+                        <Button id="btn_goodsPop" taborder="279" onclick="Tab00_tpg_maintainRule_div_input_btn_goodsPop_onclick" class="btn_WF_Search" position2="absolute l:632 w:24 t:32 h:22" positiontype="position2"/>
+                        <Static id="stc_cdProgram28" text="조정율" class="sta_WF_Label" position2="absolute l:213 w:68 t:83 h:28" positiontype="position2"/>
+                        <MaskEdit id="msk_fcFirstRate" taborder="280" value="0" mask="###,###.000" autoselect="true" position2="absolute l:283 w:50 t:86 h:22" positiontype="position2"/>
+                        <Static id="Static25" text="％" position2="absolute l:340 w:15 t:86 h:22" positiontype="position2" style="align:left middle;font:돋움체,9,bold;"/>
+                        <Static id="stc_cdProgram00" text="납입기간" class="sta_WF_Label" position2="absolute l:188 w:84 t:56 h:28" positiontype="position2"/>
+                        <MaskEdit id="edt_start" taborder="281" inputtype="number" autoselect="true" position2="absolute l:274 w:38 t:59 h:22" positiontype="position2"/>
+                        <Static id="Static07" text="~" position2="absolute l:317 w:11 t:59 h:22" positiontype="position2"/>
+                        <MaskEdit id="edt_end" taborder="282" inputtype="number" autoselect="true" position2="absolute l:331 w:38 t:59 h:22" positiontype="position2"/>
+                      </Layout>
+                    </Layouts>
+                  </Div>
+                </Layout>
+              </Layouts>
+            </Tabpage>
+            <Tabpage id="tpg_maintainRule" text="모집/계약관리수수료">
+              <Layouts>
+                <Layout width="1679" height="769">
+                  <exGrid id="exGrid00" class="grd_SawonSearch" taborder="0" binddataset="ds_maintainRule" autoenter="select" useinputpanel="false" cellsizingtype="col" cellmovingtype="col" onkeydown="fn_copyPaste_onkeydown" oncellclick="exGrid00_oncellclick" position2="absolute l:0 r:687 t:0 b:1" positiontype="position2" tooltiptype="hover" UseSort="false" UseMultiSort="true" UseAllCheck="false" UseFilter="false" UseFixCol="false" UseFind="false" UseExport="false" UseCopy="false">
+                    <Formats>
+                      <Format id="default">
+                        <Columns>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="75"/>
+                          <Column size="72"/>
+                          <Column size="71"/>
+                          <Column size="65"/>
+                          <Column size="71"/>
+                          <Column size="201"/>
+                          <Column size="90"/>
+                          <Column size="84"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                        </Columns>
+                        <Rows>
+                          <Row size="24" band="head"/>
+                          <Row size="24"/>
+                        </Rows>
+                        <Band id="head">
+                          <Cell text="시작일자"/>
+                          <Cell col="1" text="종료일자"/>
+                          <Cell col="2" text="보험사"/>
+                          <Cell col="3" colspan="3" text="조직"/>
+                          <Cell col="6" text="상품구분"/>
+                          <Cell col="7" text="상품명"/>
+                          <Cell col="8" text="납입기간"/>
+                          <Cell col="9" text="지급기준"/>
+                          <Cell col="10" text="선지급"/>
+                          <Cell col="11" text="상태"/>
+                          <Cell col="12" text="등록자"/>
+                        </Band>
+                        <Band id="body">
+                          <Cell displaytype="date" text="bind:시작일자" calendardisplaynulltype="none"/>
+                          <Cell col="1" displaytype="date" text="bind:종료일자" calendardisplaynulltype="none"/>
+                          <Cell col="2" text="bind:보험사명"/>
+                          <Cell col="3" text="bind:본부명"/>
+                          <Cell col="4" text="bind:지사명"/>
+                          <Cell col="5" text="bind:지점명"/>
+                          <Cell col="6" text="bind:상품구분"/>
+                          <Cell col="7" text="bind:상품명"/>
+                          <Cell col="8" text="bind:납입주기"/>
+                          <Cell col="9" text="bind:지급기준"/>
+                          <Cell col="10" text="bind:선지급월"/>
+                          <Cell col="11" expr="expr:종료구분==&quot;Y&quot;?&quot;종료&quot;:&quot;&quot;"/>
+                          <Cell col="12" text="bind:등록자명"/>
+                        </Band>
+                      </Format>
+                    </Formats>
+                  </exGrid>
+                  <Splitter id="Splitter00" position2="absolute l:1000 w:12 t:1 b:1" positiontype="position2">
+                    <Formats>
+                      <Format id="default">
+                        <SplitterItems id="items">
+                          <SplitterItem id="grd" bindtype="resize" position="leftortop" offset="8" componentid="exGrid00"/>
+                          <SplitterItem id="div_input" bindtype="resize" position="rightorbottom" offset="8" componentid="div_input"/>
+                        </SplitterItems>
+                      </Format>
+                    </Formats>
+                  </Splitter>
+                  <Div id="div_input" taborder="1" position2="absolute r:0 w:659 t:-1 b:3" positiontype="position2" text="Div00">
+                    <Layouts>
+                      <Layout width="348" height="150">
+                        <Static id="stc_01" class="sta_WF_LabelBg" position2="absolute l:0 r:0 t:2 h:28" positiontype="position2"/>
+                        <Static id="stc_cdProgram05" text="적용기간" class="sta_WF_Label" position2="absolute l:0 w:84 t:2 h:28" positiontype="position2"/>
+                        <Static id="stc_03" class="sta_WF_LabelBg" position2="absolute l:0 r:0 t:128 h:29" positiontype="position2"/>
+                        <Static id="stc_cdProgram02" text="1회" class="sta_WF_Label" position2="absolute l:0 w:84 t:128 h:29" positiontype="position2"/>
+                        <Calendar id="cal_start" taborder="0" dateformat="yyyy-MM-dd" editformat="yyyy-MM-dd" class="edt_WF_P" position2="absolute l:86 w:100 t:0.65% h:22" positiontype="position2"/>
+                        <Static id="Static01" text="~" position2="absolute l:192 w:8 t:0.65% h:22" style="align:center middle;" positiontype="position2"/>
+                        <Calendar id="cal_end" taborder="1" dateformat="yyyy-MM-dd" editformat="yyyy-MM-dd" class="edt_WF_P" position2="absolute l:206 w:100 t:0.65% h:22" positiontype="position2"/>
+                        <Static id="stc_00" class="sta_WF_LabelBg" position2="absolute l:0 r:0 t:156 h:29" positiontype="position2"/>
+                        <Static id="stc_cdProgram00" text="2회" class="sta_WF_Label" position2="absolute l:0 w:84 t:156 h:29" positiontype="position2"/>
+                        <MaskEdit id="msk_01" taborder="9" value="0" mask="###,###.000" position2="absolute l:86 w:100 t:132 h:21" style="accessibility:enable all '회차' '';" positiontype="position2" autoselect="true"/>
+                        <Static id="stc_04" class="sta_WF_LabelBg" position2="absolute l:0 r:0 t:184 h:29" positiontype="position2"/>
+                        <Static id="stc_cdProgram03" text="3회" onclick="Tab00_tabpage2_div_input_stc_cdProgram03_onclick" class="sta_WF_Label" position2="absolute l:0 w:84 t:184 h:29" positiontype="position2"/>
+                        <MaskEdit id="msk_02" taborder="10" value="0" mask="###,###.000" position2="absolute l:86 w:100 t:160 h:21" style="accessibility:enable all '회차' '';" positiontype="position2" autoselect="true"/>
+                        <Static id="stc_05" class="sta_WF_LabelBg" position2="absolute l:0 r:0 t:212 h:29" positiontype="position2"/>
+                        <Static id="stc_cdProgram04" text="4회" class="sta_WF_Label" position2="absolute l:0 w:84 t:212 h:29" positiontype="position2"/>
+                        <MaskEdit id="msk_03" taborder="11" value="0" mask="###,###.000" position2="absolute l:86 w:100 t:188 h:21" style="accessibility:enable all '회차' '';" positiontype="position2" autoselect="true"/>
+                        <Static id="stc_06" class="sta_WF_LabelBg" position2="absolute l:0 r:0 t:240 h:29" positiontype="position2"/>
+                        <Static id="stc_cdProgram06" text="5회" class="sta_WF_Label" position2="absolute l:0 w:84 t:240 h:29" positiontype="position2"/>
+                        <MaskEdit id="msk_04" taborder="12" value="0" mask="###,###.000" position2="absolute l:86 w:100 t:216 h:21" style="accessibility:enable all '회차' '';" positiontype="position2" autoselect="true"/>
+                        <Static id="stc_07" class="sta_WF_LabelBg" position2="absolute l:0 r:0 t:268 h:29" positiontype="position2"/>
+                        <Static id="stc_cdProgram07" text="6회" class="sta_WF_Label" position2="absolute l:0 w:84 t:268 h:29" positiontype="position2"/>
+                        <MaskEdit id="msk_05" taborder="13" value="0" mask="###,###.000" position2="absolute l:86 w:100 t:244 h:21" style="accessibility:enable all '회차' '';" positiontype="position2" autoselect="true"/>
+                        <Static id="stc_08" class="sta_WF_LabelBg" position2="absolute l:0 r:0 t:296 h:29" positiontype="position2"/>
+                        <Static id="stc_cdProgram08" text="7회" class="sta_WF_Label" position2="absolute l:0 w:84 t:296 h:29" positiontype="position2"/>
+                        <MaskEdit id="msk_06" taborder="14" value="0" mask="###,###.000" position2="absolute l:86 w:100 t:272 h:21" style="accessibility:enable all '회차' '';" positiontype="position2" autoselect="true"/>
+                        <Static id="stc_09" class="sta_WF_LabelBg" position2="absolute l:0 r:0 t:324 h:29" positiontype="position2"/>
+                        <Static id="stc_cdProgram09" text="8회" class="sta_WF_Label" position2="absolute l:0 w:84 t:324 h:29" positiontype="position2"/>
+                        <MaskEdit id="msk_07" taborder="15" value="0" mask="###,###.000" position2="absolute l:86 w:100 t:300 h:21" style="accessibility:enable all '회차' '';" positiontype="position2" autoselect="true"/>
+                        <Static id="stc_10" class="sta_WF_LabelBg" position2="absolute l:0 r:0 t:352 h:29" positiontype="position2"/>
+                        <Static id="stc_cdProgram10" text="9회" class="sta_WF_Label" position2="absolute l:0 w:84 t:352 h:29" positiontype="position2"/>
+                        <MaskEdit id="msk_08" taborder="16" value="0" mask="###,###.000" position2="absolute l:86 w:100 t:328 h:21" style="accessibility:enable all '회차' '';" positiontype="position2" autoselect="true"/>
+                        <Static id="stc_11" class="sta_WF_LabelBg" position2="absolute l:0 r:0 t:380 h:29" positiontype="position2"/>
+                        <Static id="stc_cdProgram11" text="10회" class="sta_WF_Label" position2="absolute l:0 w:84 t:380 h:29" positiontype="position2"/>
+                        <MaskEdit id="msk_09" taborder="17" value="0" mask="###,###.000" position2="absolute l:86 w:100 t:356 h:21" style="accessibility:enable all '회차' '';" positiontype="position2" autoselect="true"/>
+                        <Static id="stc_12" class="sta_WF_LabelBg" position2="absolute l:0 r:0 t:408 h:29" positiontype="position2"/>
+                        <Static id="stc_cdProgram12" text="11회" class="sta_WF_Label" position2="absolute l:0 w:84 t:408 h:29" positiontype="position2"/>
+                        <MaskEdit id="msk_10" taborder="18" value="0" mask="###,###.000" position2="absolute l:86 w:100 t:384 h:21" style="accessibility:enable all '회차' '';" positiontype="position2" autoselect="true"/>
+                        <Static id="stc_13" class="sta_WF_LabelBg" position2="absolute l:0 r:0 t:436 h:29" positiontype="position2"/>
+                        <Static id="stc_cdProgram13" text="12회" class="sta_WF_Label" position2="absolute l:0 w:84 t:436 h:29" positiontype="position2"/>
+                        <MaskEdit id="msk_11" taborder="19" value="0" mask="###,###.000" position2="absolute l:86 w:100 t:412 h:21" style="accessibility:enable all '회차' '';" positiontype="position2" autoselect="true"/>
+                        <Static id="stc_cdProgram22" text="21회" class="sta_WF_Label" position2="absolute l:211 w:84 t:352 h:29" positiontype="position2"/>
+                        <Static id="stc_cdProgram23" text="22회" class="sta_WF_Label" position2="absolute l:211 w:84 t:380 h:29" positiontype="position2"/>
+                        <MaskEdit id="msk_21" taborder="29" value="0" mask="###,###.000" position2="absolute l:297 w:100 t:356 h:21" style="accessibility:enable all '회차' '';" positiontype="position2" autoselect="true"/>
+                        <Static id="stc_cdProgram24" text="23회" class="sta_WF_Label" position2="absolute l:211 w:84 t:408 h:29" positiontype="position2"/>
+                        <MaskEdit id="msk_22" taborder="30" value="0" mask="###,###.000" position2="absolute l:297 w:100 t:384 h:21" style="accessibility:enable all '회차' '';" positiontype="position2" autoselect="true"/>
+                        <Static id="stc_cdProgram25" text="24회" class="sta_WF_Label" position2="absolute l:211 w:84 t:436 h:29" positiontype="position2"/>
+                        <MaskEdit id="msk_23" taborder="31" value="0" mask="###,###.000" position2="absolute l:297 w:100 t:412 h:21" style="accessibility:enable all '회차' '';" positiontype="position2" autoselect="true"/>
+                        <Static id="st_STitle00" text="계약관리수수료(%)" class="sta_WF_SubTitle" position2="absolute l:0 w:140 t:104 h:21" positiontype="position2"/>
+                        <Static id="Static02" text="%" position2="absolute l:193 w:16 t:132 h:21" positiontype="position2"/>
+                        <Static id="Static03" text="%" position2="absolute l:193 w:16 t:159 h:21" positiontype="position2"/>
+                        <Static id="Static04" text="%" position2="absolute l:193 w:16 t:187 h:21" positiontype="position2"/>
+                        <Static id="Static05" text="%" position2="absolute l:193 w:16 t:217 h:21" positiontype="position2"/>
+                        <Static id="Static06" text="%" position2="absolute l:193 w:16 t:245 h:21" positiontype="position2"/>
+                        <Static id="Static07" text="%" position2="absolute l:193 w:16 t:272 h:21" positiontype="position2"/>
+                        <Static id="Static08" text="%" position2="absolute l:193 w:16 t:300 h:21" positiontype="position2"/>
+                        <Static id="Static09" text="%" position2="absolute l:193 w:16 t:328 h:21" positiontype="position2"/>
+                        <Static id="Static10" text="%" position2="absolute l:193 w:16 t:356 h:21" positiontype="position2"/>
+                        <Static id="Static11" text="%" position2="absolute l:193 w:16 t:384 h:21" positiontype="position2"/>
+                        <Static id="Static12" text="%" position2="absolute l:193 w:16 t:412 h:21" positiontype="position2"/>
+                        <Static id="Static22" text="%" position2="absolute l:404 w:16 t:356 h:21" positiontype="position2"/>
+                        <Static id="Static23" text="%" position2="absolute l:404 w:16 t:384 h:21" positiontype="position2"/>
+                        <Static id="Static24" text="%" position2="absolute l:404 w:16 t:412 h:21" positiontype="position2"/>
+                        <Static id="stc_02" class="sta_WF_LabelBg" position2="absolute l:0 r:0 t:29 h:28" positiontype="position2"/>
+                        <Static id="stc_cdProgram01" text="상품구분" class="sta_WF_Label" position2="absolute l:0 w:84 t:29 h:28" positiontype="position2"/>
+                        <Combo id="cbo_goodsGbn" taborder="3" position2="absolute l:86 w:100 t:32 h:22" positiontype="position2" innerdataset="ds_IS15_1" datacolumn="NM_CODE" codecolumn="NM_CODE"/>
+                        <Static id="stc_17" text="3" visible="false" position2="absolute l:3 r:2 t:125 h:3" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+                        <Static id="stc_cdProgram34" text="13회" class="sta_WF_Label" position2="absolute l:211 w:84 t:128 h:29" positiontype="position2"/>
+                        <Static id="stc_cdProgram35" text="20회" class="sta_WF_Label" position2="absolute l:211 w:84 t:324 h:29" positiontype="position2"/>
+                        <Static id="stc_cdProgram36" text="14회" class="sta_WF_Label" position2="absolute l:211 w:84 t:156 h:29" positiontype="position2"/>
+                        <Static id="stc_cdProgram37" text="15회" class="sta_WF_Label" position2="absolute l:211 w:84 t:184 h:29" positiontype="position2"/>
+                        <Static id="stc_cdProgram38" text="16회" class="sta_WF_Label" position2="absolute l:211 w:84 t:212 h:29" positiontype="position2"/>
+                        <Static id="stc_cdProgram39" text="17회" class="sta_WF_Label" position2="absolute l:211 w:84 t:240 h:29" positiontype="position2"/>
+                        <Static id="stc_cdProgram40" text="18회" class="sta_WF_Label" position2="absolute l:211 w:84 t:268 h:29" positiontype="position2"/>
+                        <Static id="stc_cdProgram41" text="19회" class="sta_WF_Label" position2="absolute l:211 w:84 t:296 h:29" positiontype="position2"/>
+                        <MaskEdit id="msk_14" taborder="22" value="0" mask="###,###.000" position2="absolute l:297 w:100 t:160 h:21" style="accessibility:enable all '회차' '';" positiontype="position2" autoselect="true"/>
+                        <MaskEdit id="msk_15" taborder="23" value="0" mask="###,###.000" position2="absolute l:297 w:100 t:188 h:21" style="accessibility:enable all '회차' '';" positiontype="position2" autoselect="true"/>
+                        <MaskEdit id="msk_16" taborder="24" value="0" mask="###,###.000" position2="absolute l:297 w:100 t:216 h:21" style="accessibility:enable all '회차' '';" positiontype="position2" autoselect="true"/>
+                        <MaskEdit id="msk_17" taborder="25" value="0" mask="###,###.000" position2="absolute l:297 w:100 t:244 h:21" style="accessibility:enable all '회차' '';" positiontype="position2" autoselect="true"/>
+                        <MaskEdit id="msk_18" taborder="26" value="0" mask="###,###.000" position2="absolute l:297 w:100 t:272 h:21" style="accessibility:enable all '회차' '';" positiontype="position2" autoselect="true"/>
+                        <MaskEdit id="msk_19" taborder="27" value="0" mask="###,###.000" position2="absolute l:297 w:100 t:300 h:21" style="accessibility:enable all '회차' '';" positiontype="position2" autoselect="true"/>
+                        <Static id="Static13" text="%" position2="absolute l:193 w:16 t:440 h:21" positiontype="position2"/>
+                        <Static id="Static14" text="%" position2="absolute l:404 w:16 t:132 h:21" positiontype="position2"/>
+                        <Static id="Static15" text="%" position2="absolute l:404 w:16 t:160 h:21" positiontype="position2"/>
+                        <Static id="Static16" text="%" position2="absolute l:404 w:16 t:188 h:21" positiontype="position2"/>
+                        <Static id="Static17" text="%" position2="absolute l:404 w:16 t:216 h:21" positiontype="position2"/>
+                        <Static id="Static18" text="%" position2="absolute l:404 w:16 t:244 h:21" positiontype="position2"/>
+                        <Static id="Static19" text="%" position2="absolute l:404 w:16 t:272 h:21" positiontype="position2"/>
+                        <Static id="Static20" text="%" position2="absolute l:404 w:16 t:300 h:21" positiontype="position2"/>
+                        <MaskEdit id="msk_12" taborder="20" value="0" mask="###,###.000" position2="absolute l:86 w:100 t:440 h:21" style="accessibility:enable all '회차' '';" positiontype="position2" autoselect="true"/>
+                        <MaskEdit id="msk_13" taborder="21" value="0" mask="###,###.000" position2="absolute l:297 w:100 t:132 h:21" style="accessibility:enable all '회차' '';" positiontype="position2" autoselect="true"/>
+                        <MaskEdit id="msk_20" taborder="28" value="0" mask="###,###.000" position2="absolute l:297 w:100 t:328 h:21" style="accessibility:enable all '회차' '';" positiontype="position2" autoselect="true"/>
+                        <Static id="Static21" text="%" position2="absolute l:404 w:16 t:328 h:21" positiontype="position2"/>
+                        <Static id="stc_cdProgram42" text="25회" class="sta_WF_Label" position2="absolute l:421 w:84 t:128 h:29" positiontype="position2"/>
+                        <Static id="stc_cdProgram43" text="26회" class="sta_WF_Label" position2="absolute l:421 w:84 t:156 h:29" positiontype="position2"/>
+                        <Static id="stc_cdProgram44" text="27회" class="sta_WF_Label" position2="absolute l:421 w:84 t:184 h:29" positiontype="position2"/>
+                        <Static id="stc_cdProgram45" text="28회" class="sta_WF_Label" position2="absolute l:421 w:84 t:212 h:29" positiontype="position2"/>
+                        <Static id="stc_cdProgram46" text="29회" class="sta_WF_Label" position2="absolute l:421 w:84 t:240 h:29" positiontype="position2"/>
+                        <Static id="stc_cdProgram47" text="30회" class="sta_WF_Label" position2="absolute l:421 w:84 t:268 h:29" positiontype="position2"/>
+                        <Static id="stc_cdProgram14" text="31회" class="sta_WF_Label" position2="absolute l:421 w:84 t:296 h:29" positiontype="position2"/>
+                        <Static id="stc_cdProgram15" text="32회" class="sta_WF_Label" position2="absolute l:421 w:84 t:324 h:29" positiontype="position2"/>
+                        <MaskEdit id="msk_24" taborder="32" value="0" mask="###,###.000" position2="absolute l:297 w:100 t:440 h:21" style="accessibility:enable all '회차' '';" positiontype="position2" autoselect="true"/>
+                        <Static id="Static00" text="%" position2="absolute l:404 w:16 t:440 h:21" positiontype="position2"/>
+                        <Static id="stc_cdProgram16" text="33회" class="sta_WF_Label" position2="absolute l:421 w:84 t:352 h:29" positiontype="position2"/>
+                        <Static id="stc_cdProgram18" text="34회" class="sta_WF_Label" position2="absolute l:421 w:84 t:380 h:29" positiontype="position2"/>
+                        <Static id="stc_cdProgram19" text="35회" class="sta_WF_Label" position2="absolute l:421 w:84 t:408 h:29" positiontype="position2"/>
+                        <Static id="stc_cdProgram20" text="36회" class="sta_WF_Label" position2="absolute l:421 w:84 t:436 h:29" positiontype="position2"/>
+                        <MaskEdit id="msk_25" taborder="33" value="0" mask="###,###.000" position2="absolute l:507 w:100 t:132 h:21" style="accessibility:enable all '회차' '';" positiontype="position2" autoselect="true"/>
+                        <MaskEdit id="msk_26" taborder="34" value="0" mask="###,###.000" position2="absolute l:507 w:100 t:160 h:21" style="accessibility:enable all '회차' '';" positiontype="position2" autoselect="true"/>
+                        <MaskEdit id="msk_27" taborder="35" value="0" mask="###,###.000" position2="absolute l:507 w:100 t:188 h:21" style="accessibility:enable all '회차' '';" positiontype="position2" autoselect="true"/>
+                        <MaskEdit id="msk_28" taborder="36" value="0" mask="###,###.000" position2="absolute l:507 w:100 t:216 h:21" style="accessibility:enable all '회차' '';" positiontype="position2" autoselect="true"/>
+                        <MaskEdit id="msk_29" taborder="37" value="0" mask="###,###.000" position2="absolute l:507 w:100 t:244 h:21" style="accessibility:enable all '회차' '';" positiontype="position2" autoselect="true"/>
+                        <MaskEdit id="msk_30" taborder="38" value="0" mask="###,###.000" position2="absolute l:507 w:100 t:272 h:21" style="accessibility:enable all '회차' '';" positiontype="position2" autoselect="true"/>
+                        <Static id="Static31" text="%" position2="absolute l:614 w:16 t:300 h:21" positiontype="position2"/>
+                        <Static id="Static32" text="%" position2="absolute l:614 w:16 t:328 h:21" positiontype="position2"/>
+                        <Static id="Static33" text="%" position2="absolute l:614 w:16 t:132 h:21" positiontype="position2"/>
+                        <Static id="Static34" text="%" position2="absolute l:614 w:16 t:160 h:21" positiontype="position2"/>
+                        <Static id="Static35" text="%" position2="absolute l:614 w:16 t:188 h:21" positiontype="position2"/>
+                        <Static id="Static36" text="%" position2="absolute l:614 w:16 t:216 h:21" positiontype="position2"/>
+                        <Static id="Static37" text="%" position2="absolute l:614 w:16 t:244 h:21" positiontype="position2"/>
+                        <Static id="Static38" text="%" position2="absolute l:614 w:16 t:272 h:21" positiontype="position2"/>
+                        <MaskEdit id="msk_31" taborder="39" value="0" mask="###,###.000" position2="absolute l:507 w:100 t:300 h:21" style="accessibility:enable all '회차' '';" positiontype="position2" autoselect="true"/>
+                        <MaskEdit id="msk_32" taborder="40" value="0" mask="###,###.000" position2="absolute l:507 w:100 t:328 h:21" style="accessibility:enable all '회차' '';" positiontype="position2" autoselect="true"/>
+                        <MaskEdit id="msk_33" taborder="41" value="0" mask="###,###.000" position2="absolute l:507 w:100 t:356 h:21" style="accessibility:enable all '회차' '';" positiontype="position2" autoselect="true"/>
+                        <Static id="Static39" text="%" position2="absolute l:614 w:16 t:356 h:21" positiontype="position2"/>
+                        <MaskEdit id="msk_34" taborder="42" value="0" mask="###,###.000" position2="absolute l:507 w:100 t:384 h:21" style="accessibility:enable all '회차' '';" positiontype="position2" autoselect="true"/>
+                        <MaskEdit id="msk_35" taborder="43" value="0" mask="###,###.000" position2="absolute l:507 w:100 t:412 h:21" style="accessibility:enable all '회차' '';" positiontype="position2" autoselect="true"/>
+                        <MaskEdit id="msk_36" taborder="44" value="0" mask="###,###.000" position2="absolute l:507 w:100 t:440 h:21" style="accessibility:enable all '회차' '';" positiontype="position2" autoselect="true"/>
+                        <Static id="Static40" text="%" position2="absolute l:614 w:16 t:384 h:21" positiontype="position2"/>
+                        <Static id="Static41" text="%" position2="absolute l:614 w:16 t:412 h:21" positiontype="position2"/>
+                        <Static id="Static42" text="%" position2="absolute l:614 w:16 t:440 h:21" positiontype="position2"/>
+                        <Static id="stc_18" class="sta_WF_LabelBg" position2="absolute l:0 r:0 t:56 h:28" positiontype="position2"/>
+                        <Static id="stc_cdProgram26" text="납입주기" class="sta_WF_Label" position2="absolute l:0 w:84 t:56 h:28" positiontype="position2"/>
+                        <Combo id="cbo_paymentCycle" taborder="5" position2="absolute l:86 w:100 t:59 h:22" positiontype="position2" innerdataset="ds_IS39" datacolumn="NM_CODE" codecolumn="CD_CODE"/>
+                        <Static id="stc_cdProgram31" text="지급기준" class="sta_WF_Label" position2="absolute l:188 w:84 t:56 h:28" positiontype="position2"/>
+                        <Combo id="cbo_maintainPaidGbn" taborder="6" codecolumn="codecolumn" datacolumn="datacolumn" position2="absolute l:274 w:125 t:59 h:22" positiontype="position2">
+                          <Dataset id="innerdataset">
+                            <ColumnInfo>
+                              <Column id="codecolumn" size="256"/>
+                              <Column id="datacolumn" size="256"/>
+                            </ColumnInfo>
+                            <Rows>
+                              <Row>
+                                <Col id="codecolumn">원수환산</Col>
+                                <Col id="datacolumn">원수환산</Col>
+                              </Row>
+                              <Row>
+                                <Col id="codecolumn">보험료</Col>
+                                <Col id="datacolumn">보험료</Col>
+                              </Row>
+                              <Row>
+                                <Col id="codecolumn">조정환산</Col>
+                                <Col id="datacolumn">조정환산</Col>
+                              </Row>
+                            </Rows>
+                          </Dataset>
+                        </Combo>
+                        <Static id="stc_cdProgram17" text="상품" class="sta_WF_Label" position2="absolute l:188 w:84 t:29 h:28" positiontype="position2"/>
+                        <Edit id="Edit00" taborder="4" position2="absolute l:274 w:356 t:32 h:22" positiontype="position2" readonly="true"/>
+                        <Button id="btn_goodsPop" taborder="236" position2="absolute l:632 w:24 t:32 h:22" positiontype="position2" class="btn_WF_Search" onclick="Tab00_tpg_maintainRule_div_input_btn_goodsPop_onclick"/>
+                        <Static id="stc_cdProgram28" text="모집" class="sta_WF_Label" position2="absolute l:401 w:68 t:56 h:28" positiontype="position2"/>
+                        <MaskEdit id="msk_fcFirstRate" taborder="7" position2="absolute l:471 w:50 t:59 h:22" positiontype="position2" mask="###,###.000" value="0" autoskip="false" autoselect="true"/>
+                        <Combo id="cbo_fcFirstPaidGbn" taborder="8" codecolumn="codecolumn" datacolumn="datacolumn" position2="absolute l:523 w:112 t:59 h:22" positiontype="position2">
+                          <Dataset id="innerdataset">
+                            <ColumnInfo>
+                              <Column id="codecolumn" size="256"/>
+                              <Column id="datacolumn" size="256"/>
+                            </ColumnInfo>
+                            <Rows>
+                              <Row>
+                                <Col id="codecolumn">원수환산</Col>
+                                <Col id="datacolumn">원수환산</Col>
+                              </Row>
+                              <Row>
+                                <Col id="codecolumn">보험료</Col>
+                                <Col id="datacolumn">보험료</Col>
+                              </Row>
+                              <Row>
+                                <Col id="codecolumn">조정환산</Col>
+                                <Col id="datacolumn">조정환산</Col>
+                              </Row>
+                            </Rows>
+                          </Dataset>
+                        </Combo>
+                        <Static id="Static25" text="％" position2="absolute l:640 w:15 t:59 h:22" positiontype="position2" style="align:left middle;font:돋움체,9,bold;"/>
+                        <MaskEdit id="msk_fcFirstRate00" taborder="2" position2="absolute l:471 w:50 t:5 h:22" positiontype="position2" enable="false" visible="false" mask="###,###.000" value="0"/>
+                        <Static id="stc_cdProgram21" text="총지급" class="sta_WF_Label" position2="absolute l:401 w:68 t:2 h:28" positiontype="position2" visible="false"/>
+                        <Static id="Static26" text="％" position2="absolute l:523 w:15 t:5 h:22" positiontype="position2" style="align:left middle;font:돋움체,9,bold;" visible="false"/>
+                      </Layout>
+                    </Layouts>
+                  </Div>
+                </Layout>
+              </Layouts>
+            </Tabpage>
+            <Tabpage id="tpg_MngRule" text="관리자규정">
+              <Layouts>
+                <Layout>
+                  <exGrid id="exGrid00" class="grd_SawonSearch" taborder="0" binddataset="ds_MngRule" autoenter="select" useinputpanel="false" cellsizingtype="col" cellmovingtype="col" onkeydown="fn_copyPaste_onkeydown" oncellclick="exGrid00_oncellclick" position2="absolute l:0 r:687 t:0 b:1" positiontype="position2" tooltiptype="hover" UseSort="false" UseMultiSort="true" UseAllCheck="false" UseFilter="false" UseFixCol="false" UseFind="false" UseExport="false" UseCopy="false">
+                    <Formats>
+                      <Format id="default">
+                        <Columns>
+                          <Column size="74"/>
+                          <Column size="73"/>
+                          <Column size="85"/>
+                          <Column size="85"/>
+                          <Column size="85"/>
+                          <Column size="119"/>
+                          <Column size="50"/>
+                          <Column size="46"/>
+                          <Column size="63"/>
+                          <Column size="68"/>
+                          <Column size="67"/>
+                          <Column size="61"/>
+                          <Column size="74"/>
+                          <Column size="250"/>
+                          <Column size="57"/>
+                        </Columns>
+                        <Rows>
+                          <Row size="34" band="head"/>
+                          <Row size="24"/>
+                        </Rows>
+                        <Band id="head">
+                          <Cell text="시작일자"/>
+                          <Cell col="1" text="종료일자"/>
+                          <Cell col="2" colspan="3" text="조직"/>
+                          <Cell col="5" text="수수료명"/>
+                          <Cell col="6" text="생손보&#13;&#10;구분"/>
+                          <Cell col="7" text="수수료&#13;&#10;율"/>
+                          <Cell col="8" text="직급"/>
+                          <Cell col="9" text="시작구간"/>
+                          <Cell col="10" text="종료구간"/>
+                          <Cell col="11" text="상태"/>
+                          <Cell col="12" text="지급구분"/>
+                          <Cell col="13" text="비고"/>
+                          <Cell col="14" text="등록자"/>
+                        </Band>
+                        <Band id="body">
+                          <Cell displaytype="date" text="bind:시작일자"/>
+                          <Cell col="1" displaytype="date" text="bind:종료일자"/>
+                          <Cell col="2" text="bind:본부명"/>
+                          <Cell col="3" text="bind:지사명"/>
+                          <Cell col="4" text="bind:지점명"/>
+                          <Cell col="5" text="bind:수수료명"/>
+                          <Cell col="6" text="bind:생손보구분"/>
+                          <Cell col="7" text="bind:수수료율"/>
+                          <Cell col="8" text="bind:직급명"/>
+                          <Cell col="9" text="bind:시작구간"/>
+                          <Cell col="10" text="bind:종료구간"/>
+                          <Cell col="11" text="bind:상품구분"/>
+                          <Cell col="12" displaytype="text" text="bind:지급구분"/>
+                          <Cell col="13" text="bind:비고"/>
+                          <Cell col="14" text="bind:비고"/>
+                        </Band>
+                      </Format>
+                    </Formats>
+                  </exGrid>
+                  <Splitter id="Splitter00" position2="absolute l:1000 w:12 t:1 b:1" positiontype="position2">
+                    <Formats>
+                      <Format id="default">
+                        <SplitterItems id="items">
+                          <SplitterItem id="grd" bindtype="resize" position="leftortop" offset="8" componentid="exGrid00"/>
+                          <SplitterItem id="div_input" bindtype="resize" position="rightorbottom" offset="8" componentid="div_input"/>
+                        </SplitterItems>
+                      </Format>
+                    </Formats>
+                  </Splitter>
+                  <Div id="div_input" taborder="1" position2="absolute r:0 w:659 t:-1 b:3" positiontype="position2" text="Div00">
+                    <Layouts>
+                      <Layout width="348" height="150">
+                        <Static id="stc_00" class="sta_WF_LabelBg" position2="absolute l:0 r:0 t:83 h:28" positiontype="position2"/>
+                        <Static id="stc_01" class="sta_WF_LabelBg" position2="absolute l:0 r:0 t:2 h:28" positiontype="position2"/>
+                        <Static id="stc_cdProgram05" text="적용기간" class="sta_WF_Label" position2="absolute l:0 w:84 t:2 h:28" positiontype="position2"/>
+                        <Calendar id="cal_start" taborder="283" dateformat="yyyy-MM-dd" editformat="yyyy-MM-dd" class="edt_WF_P" position2="absolute l:86 w:100 t:0.65% h:22" positiontype="position2"/>
+                        <Static id="Static01" text="~" position2="absolute l:192 w:8 t:0.65% h:22" positiontype="position2" style="align:center middle;"/>
+                        <Calendar id="cal_end" taborder="284" dateformat="yyyy-MM-dd" editformat="yyyy-MM-dd" class="edt_WF_P" position2="absolute l:206 w:100 t:0.65% h:22" positiontype="position2"/>
+                        <Static id="stc_02" class="sta_WF_LabelBg" position2="absolute l:0 r:0 t:29 h:28" positiontype="position2"/>
+                        <Static id="stc_cdProgram01" text="수수료명" class="sta_WF_Label" position2="absolute l:0 w:84 t:29 h:28" positiontype="position2"/>
+                        <Combo id="cbo_payName" taborder="285" innerdataset="ds_IS70_1" codecolumn="NM_CODE" datacolumn="NM_CODE" position2="absolute l:86 w:211 t:32 h:22" positiontype="position2"/>
+                        <Static id="stc_18" class="sta_WF_LabelBg" position2="absolute l:0 r:0 t:56 h:28" positiontype="position2"/>
+                        <Static id="stc_03" class="sta_WF_LabelBg" position2="absolute l:0 r:0 t:110 h:28" positiontype="position2"/>
+                        <Static id="stc_cdProgram28" text="지급율" class="sta_WF_Label" position2="absolute l:213 w:84 t:110 h:28" positiontype="position2"/>
+                        <MaskEdit id="msk_fcFirstRate" taborder="290" value="0" mask="###,###.000" autoselect="true" position2="absolute l:299 w:50 t:113 h:22" positiontype="position2"/>
+                        <Static id="Static25" text="％" position2="absolute l:356 w:15 t:113 h:22" positiontype="position2" style="align:left middle;font:돋움체,9,bold;"/>
+                        <Static id="stc_cdProgram00" text="납입기간" class="sta_WF_Label" position2="absolute l:0 w:84 t:83 h:28" positiontype="position2"/>
+                        <MaskEdit id="edt_start" taborder="291" inputtype="number" autoselect="true" position2="absolute l:86 w:78 t:86 h:22" positiontype="position2" mask="###,###"/>
+                        <Static id="Static07" text="~" position2="absolute l:168 w:11 t:86 h:22" positiontype="position2"/>
+                        <MaskEdit id="edt_end" taborder="292" inputtype="number" autoselect="true" position2="absolute l:181 w:78 t:86 h:22" positiontype="position2" mask="###,###"/>
+                        <Static id="stc_cdProgram31" text="지급구분" class="sta_WF_Label" position2="absolute l:0 w:84 t:110 h:28" positiontype="position2"/>
+                        <Combo id="cbo_paidGbn" taborder="287" codecolumn="NM_CODE" datacolumn="NM_CODE" position2="absolute l:86 w:125 t:113 h:22" positiontype="position2" innerdataset="ds_IS70">
+                          <Dataset id="innerdataset">
+                            <ColumnInfo>
+                              <Column id="codecolumn" size="256"/>
+                              <Column id="datacolumn" size="256"/>
+                            </ColumnInfo>
+                            <Rows/>
+                          </Dataset>
+                        </Combo>
+                        <Static id="stc_cdProgram02" text="직급코드" class="sta_WF_Label" position2="absolute l:0 w:84 t:56 h:28" positiontype="position2"/>
+                        <Combo id="cbo_rankCd" taborder="293" position2="absolute l:86 w:125 t:59 h:22" positiontype="position2"/>
+                        <Static id="stc_cdProgram03" text="생손보구분" class="sta_WF_Label" position2="absolute l:213 w:84 t:56 h:28" positiontype="position2"/>
+                        <Combo id="cbo_insGbn" taborder="294" value="전체" text="전체" codecolumn="codecolumn" datacolumn="datacolumn" index="0" position2="absolute l:299 w:96 t:7.69% h:22" positiontype="position2">
+                          <Dataset id="innerdataset">
+                            <ColumnInfo>
+                              <Column id="codecolumn" size="256"/>
+                              <Column id="datacolumn" size="256"/>
+                            </ColumnInfo>
+                            <Rows>
+                              <Row>
+                                <Col id="codecolumn">전체</Col>
+                                <Col id="datacolumn">전체</Col>
+                              </Row>
+                              <Row>
+                                <Col id="codecolumn">생보</Col>
+                                <Col id="datacolumn">생보</Col>
+                              </Row>
+                              <Row>
+                                <Col id="codecolumn">손보</Col>
+                                <Col id="datacolumn">손보</Col>
+                              </Row>
+                            </Rows>
+                          </Dataset>
+                        </Combo>
+                        <Combo id="cbo_goodsGbn" taborder="295" innerdataset="ds_IS15_1" codecolumn="NM_CODE" datacolumn="NM_CODE" position2="absolute l:483 w:100 t:59 h:22" positiontype="position2"/>
+                        <Static id="stc_cdProgram04" text="상품구분" class="sta_WF_Label" position2="absolute l:397 w:84 t:56 h:28" positiontype="position2"/>
+                        <Static id="Static09" text="원(회차)" position2="absolute l:261 w:90 t:11.6% h:16" positiontype="position2" style="align:left middle;font:돋움체,9,bold;"/>
+                        <Static id="stc_04" class="sta_WF_LabelBg" position2="absolute l:0 r:0 t:137 h:28" positiontype="position2"/>
+                        <Static id="stc_cdProgram06" text="비고" class="sta_WF_Label" position2="absolute l:0 w:84 t:137 h:28" positiontype="position2"/>
+                        <Edit id="edt_bigo" taborder="296" position2="absolute l:86 w:570 t:140 h:22" positiontype="position2"/>
+                      </Layout>
+                    </Layouts>
+                  </Div>
+                </Layout>
+              </Layouts>
+            </Tabpage>
+            <Tabpage id="tpg_returnRule" text="환수규정">
+              <Layouts>
+                <Layout>
+                  <exGrid id="exGrid00" class="grd_SawonSearch" taborder="0" binddataset="ds_returnRule" autoenter="select" useinputpanel="false" cellsizingtype="col" cellmovingtype="col" onkeydown="fn_copyPaste_onkeydown" oncellclick="exGrid00_oncellclick" position2="absolute l:0 r:687 t:0 b:1" positiontype="position2" tooltiptype="hover" UseSort="false" UseMultiSort="true" UseAllCheck="false" UseFilter="false" UseFixCol="false" UseFind="false" UseExport="false" UseCopy="false">
+                    <Formats>
+                      <Format id="default">
+                        <Columns>
+                          <Column size="80"/>
+                          <Column size="92"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="86"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                        </Columns>
+                        <Rows>
+                          <Row size="24" band="head"/>
+                          <Row size="24"/>
+                        </Rows>
+                        <Band id="head">
+                          <Cell text="보험사구분"/>
+                          <Cell col="1" text="보험사"/>
+                          <Cell col="2" text="상품구분"/>
+                          <Cell col="3" text="상품상세구분"/>
+                          <Cell col="4" text="시작일자"/>
+                          <Cell col="5" text="종료일자"/>
+                          <Cell col="6" text="지급구분"/>
+                          <Cell col="7" text="환수율2"/>
+                          <Cell col="8" text="환수율3"/>
+                          <Cell col="9" text="환수율4"/>
+                          <Cell col="10" text="환수율5"/>
+                          <Cell col="11" text="환수율6"/>
+                          <Cell col="12" text="환수율7"/>
+                          <Cell col="13" text="환수율8"/>
+                          <Cell col="14" text="환수율9"/>
+                          <Cell col="15" text="환수율10"/>
+                          <Cell col="16" text="환수율11"/>
+                          <Cell col="17" text="환수율12"/>
+                          <Cell col="18" text="환수율13"/>
+                          <Cell col="19" text="환수율14"/>
+                          <Cell col="20" text="환수율15"/>
+                          <Cell col="21" text="환수율16"/>
+                          <Cell col="22" text="환수율17"/>
+                          <Cell col="23" text="환수율18"/>
+                          <Cell col="24" text="상태"/>
+                          <Cell col="25" text="등록자"/>
+                        </Band>
+                        <Band id="body">
+                          <Cell text="bind:보험사구분"/>
+                          <Cell col="1" text="bind:보험사명"/>
+                          <Cell col="2" text="bind:상품구분"/>
+                          <Cell col="3" text="bind:상품상세구분"/>
+                          <Cell col="4" displaytype="date" text="bind:시작일자" calendardisplaynulltype="none"/>
+                          <Cell col="5" displaytype="date" text="bind:종료일자" calendardisplaynulltype="none"/>
+                          <Cell col="6" text="bind:지급구분"/>
+                          <Cell col="7" text="bind:환수율2"/>
+                          <Cell col="8" text="bind:환수율3"/>
+                          <Cell col="9" text="bind:환수율4"/>
+                          <Cell col="10" text="bind:환수율5"/>
+                          <Cell col="11" text="bind:환수율6"/>
+                          <Cell col="12" text="bind:환수율7"/>
+                          <Cell col="13" text="bind:환수율8"/>
+                          <Cell col="14" text="bind:환수율9"/>
+                          <Cell col="15" text="bind:환수율10"/>
+                          <Cell col="16" text="bind:환수율11"/>
+                          <Cell col="17" text="bind:환수율12"/>
+                          <Cell col="18" text="bind:환수율13"/>
+                          <Cell col="19" text="bind:환수율14"/>
+                          <Cell col="20" text="bind:환수율15"/>
+                          <Cell col="21" text="bind:환수율16"/>
+                          <Cell col="22" text="bind:환수율17"/>
+                          <Cell col="23" text="bind:환수율18"/>
+                          <Cell col="24" text="expr:종료구분==&quot;Y&quot;?&quot;종료&quot;:&quot;&quot;"/>
+                          <Cell col="25" text="bind:등록자명"/>
+                        </Band>
+                      </Format>
+                    </Formats>
+                  </exGrid>
+                  <Splitter id="Splitter00" position2="absolute l:1000 w:12 t:1 b:1" positiontype="position2">
+                    <Formats>
+                      <Format id="default">
+                        <SplitterItems id="items">
+                          <SplitterItem id="grd" bindtype="resize" position="leftortop" offset="8" componentid="exGrid00"/>
+                          <SplitterItem id="div_input" bindtype="resize" position="rightorbottom" offset="8" componentid="div_input"/>
+                        </SplitterItems>
+                      </Format>
+                    </Formats>
+                  </Splitter>
+                  <Div id="div_input" taborder="1" position2="absolute r:0 w:659 t:-1 b:3" positiontype="position2" text="Div00">
+                    <Layouts>
+                      <Layout width="348" height="150">
+                        <Static id="stc_01" class="sta_WF_LabelBg" position2="absolute l:0 r:0 t:2 h:28" positiontype="position2"/>
+                        <Static id="stc_cdProgram05" text="적용기간" class="sta_WF_Label" position2="absolute l:0 w:84 t:2 h:28" positiontype="position2"/>
+                        <Static id="stc_03" class="sta_WF_LabelBg" position2="absolute l:0 r:0 t:104 h:29" positiontype="position2"/>
+                        <Calendar id="cal_start" taborder="237" dateformat="yyyy-MM-dd" editformat="yyyy-MM-dd" class="edt_WF_P" position2="absolute l:86 w:100 t:0.65% h:22" positiontype="position2"/>
+                        <Static id="Static01" text="~" position2="absolute l:192 w:8 t:0.65% h:22" positiontype="position2" style="align:center middle;"/>
+                        <Calendar id="cal_end" taborder="238" dateformat="yyyy-MM-dd" editformat="yyyy-MM-dd" class="edt_WF_P" position2="absolute l:206 w:100 t:0.65% h:22" positiontype="position2"/>
+                        <Static id="stc_00" class="sta_WF_LabelBg" position2="absolute l:0 r:0 t:132 h:29" positiontype="position2"/>
+                        <Static id="stc_cdProgram00" text="2회" class="sta_WF_Label" position2="absolute l:0 w:84 t:104 h:29" positiontype="position2"/>
+                        <Static id="stc_04" class="sta_WF_LabelBg" position2="absolute l:0 r:0 t:160 h:29" positiontype="position2"/>
+                        <Static id="stc_cdProgram03" text="3회" onclick="Tab00_tabpage2_div_input_stc_cdProgram03_onclick" class="sta_WF_Label" position2="absolute l:0 w:84 t:132 h:29" positiontype="position2"/>
+                        <MaskEdit id="msk_02" taborder="240" value="0" mask="###,###.000" autoselect="true" position2="absolute l:86 w:100 t:108 h:21" positiontype="position2" style="accessibility:enable all '회차' '';"/>
+                        <Static id="stc_05" class="sta_WF_LabelBg" position2="absolute l:0 r:0 t:188 h:29" positiontype="position2"/>
+                        <Static id="stc_cdProgram04" text="4회" class="sta_WF_Label" position2="absolute l:0 w:84 t:160 h:29" positiontype="position2"/>
+                        <MaskEdit id="msk_03" taborder="241" value="0" mask="###,###.000" autoselect="true" position2="absolute l:86 w:100 t:136 h:21" positiontype="position2" style="accessibility:enable all '회차' '';"/>
+                        <Static id="stc_06" class="sta_WF_LabelBg" position2="absolute l:0 r:0 t:216 h:29" positiontype="position2"/>
+                        <Static id="stc_cdProgram06" text="5회" class="sta_WF_Label" position2="absolute l:0 w:84 t:188 h:29" positiontype="position2"/>
+                        <MaskEdit id="msk_04" taborder="242" value="0" mask="###,###.000" autoselect="true" position2="absolute l:86 w:100 t:164 h:21" positiontype="position2" style="accessibility:enable all '회차' '';"/>
+                        <Static id="stc_07" class="sta_WF_LabelBg" position2="absolute l:0 r:0 t:244 h:29" positiontype="position2"/>
+                        <Static id="stc_cdProgram07" text="6회" class="sta_WF_Label" position2="absolute l:0 w:84 t:216 h:29" positiontype="position2"/>
+                        <MaskEdit id="msk_05" taborder="243" value="0" mask="###,###.000" autoselect="true" position2="absolute l:86 w:100 t:192 h:21" positiontype="position2" style="accessibility:enable all '회차' '';"/>
+                        <Static id="stc_08" class="sta_WF_LabelBg" position2="absolute l:0 r:0 t:272 h:29" positiontype="position2"/>
+                        <Static id="stc_cdProgram08" text="7회" class="sta_WF_Label" position2="absolute l:0 w:84 t:244 h:29" positiontype="position2"/>
+                        <MaskEdit id="msk_06" taborder="244" value="0" mask="###,###.000" autoselect="true" position2="absolute l:86 w:100 t:220 h:21" positiontype="position2" style="accessibility:enable all '회차' '';"/>
+                        <Static id="stc_09" class="sta_WF_LabelBg" position2="absolute l:0 r:0 t:300 h:29" positiontype="position2"/>
+                        <Static id="stc_cdProgram09" text="8회" class="sta_WF_Label" position2="absolute l:0 w:84 t:272 h:29" positiontype="position2"/>
+                        <MaskEdit id="msk_07" taborder="245" value="0" mask="###,###.000" autoselect="true" position2="absolute l:86 w:100 t:248 h:21" positiontype="position2" style="accessibility:enable all '회차' '';"/>
+                        <Static id="stc_cdProgram10" text="9회" class="sta_WF_Label" position2="absolute l:0 w:84 t:300 h:29" positiontype="position2"/>
+                        <MaskEdit id="msk_08" taborder="246" value="0" mask="###,###.000" autoselect="true" position2="absolute l:86 w:100 t:276 h:21" positiontype="position2" style="accessibility:enable all '회차' '';"/>
+                        <Static id="stc_cdProgram11" text="10회" class="sta_WF_Label" position2="absolute l:218 w:84 t:104 h:29" positiontype="position2"/>
+                        <MaskEdit id="msk_09" taborder="247" value="0" mask="###,###.000" autoselect="true" position2="absolute l:86 w:100 t:304 h:21" positiontype="position2" style="accessibility:enable all '회차' '';"/>
+                        <Static id="stc_cdProgram12" text="11회" class="sta_WF_Label" position2="absolute l:218 w:84 t:132 h:29" positiontype="position2"/>
+                        <MaskEdit id="msk_10" taborder="248" value="0" mask="###,###.000" autoselect="true" position2="absolute l:304 w:100 t:108 h:21" positiontype="position2" style="accessibility:enable all '회차' '';"/>
+                        <Static id="stc_cdProgram13" text="12회" class="sta_WF_Label" position2="absolute l:218 w:84 t:160 h:29" positiontype="position2"/>
+                        <MaskEdit id="msk_11" taborder="249" value="0" mask="###,###.000" autoselect="true" position2="absolute l:304 w:100 t:136 h:21" positiontype="position2" style="accessibility:enable all '회차' '';"/>
+                        <Static id="stc_cdProgram22" text="21회" class="sta_WF_Label" position2="absolute l:436 w:84 t:188 h:29" positiontype="position2"/>
+                        <Static id="stc_cdProgram23" text="22회" class="sta_WF_Label" position2="absolute l:436 w:84 t:216 h:29" positiontype="position2"/>
+                        <MaskEdit id="msk_21" taborder="250" value="0" mask="###,###.000" autoselect="true" position2="absolute l:522 w:100 t:192 h:21" positiontype="position2" style="accessibility:enable all '회차' '';"/>
+                        <Static id="stc_cdProgram24" text="23회" class="sta_WF_Label" position2="absolute l:436 w:84 t:244 h:29" positiontype="position2"/>
+                        <MaskEdit id="msk_22" taborder="251" value="0" mask="###,###.000" autoselect="true" position2="absolute l:522 w:100 t:220 h:21" positiontype="position2" style="accessibility:enable all '회차' '';"/>
+                        <Static id="stc_cdProgram25" text="24회" class="sta_WF_Label" position2="absolute l:436 w:84 t:272 h:29" positiontype="position2"/>
+                        <MaskEdit id="msk_23" taborder="252" value="0" mask="###,###.000" autoselect="true" position2="absolute l:522 w:100 t:248 h:21" positiontype="position2" style="accessibility:enable all '회차' '';"/>
+                        <Static id="st_STitle00" text="환수율" class="sta_WF_SubTitle" position2="absolute l:0 w:118 t:80 h:21" positiontype="position2"/>
+                        <Static id="Static03" text="%" position2="absolute l:193 w:16 t:107 h:21" positiontype="position2"/>
+                        <Static id="Static04" text="%" position2="absolute l:193 w:16 t:135 h:21" positiontype="position2"/>
+                        <Static id="Static05" text="%" position2="absolute l:193 w:16 t:165 h:21" positiontype="position2"/>
+                        <Static id="Static06" text="%" position2="absolute l:193 w:16 t:193 h:21" positiontype="position2"/>
+                        <Static id="Static07" text="%" position2="absolute l:193 w:16 t:220 h:21" positiontype="position2"/>
+                        <Static id="Static08" text="%" position2="absolute l:193 w:16 t:248 h:21" positiontype="position2"/>
+                        <Static id="Static09" text="%" position2="absolute l:193 w:16 t:276 h:21" positiontype="position2"/>
+                        <Static id="Static10" text="%" position2="absolute l:193 w:16 t:304 h:21" positiontype="position2"/>
+                        <Static id="Static11" text="%" position2="absolute l:411 w:16 t:108 h:21" positiontype="position2"/>
+                        <Static id="Static12" text="%" position2="absolute l:411 w:16 t:136 h:21" positiontype="position2"/>
+                        <Static id="Static22" text="%" position2="absolute l:629 w:16 t:192 h:21" positiontype="position2"/>
+                        <Static id="Static23" text="%" position2="absolute l:629 w:16 t:220 h:21" positiontype="position2"/>
+                        <Static id="Static24" text="%" position2="absolute l:629 w:16 t:248 h:21" positiontype="position2"/>
+                        <Static id="stc_02" class="sta_WF_LabelBg" position2="absolute l:0 r:0 t:29 h:28" positiontype="position2"/>
+                        <Static id="stc_cdProgram01" text="상품구분" class="sta_WF_Label" position2="absolute l:0 w:84 t:29 h:28" positiontype="position2"/>
+                        <Combo id="cbo_goodsGbn" taborder="253" innerdataset="ds_IS15_1" codecolumn="NM_CODE" datacolumn="NM_CODE" position2="absolute l:86 w:100 t:32 h:22" positiontype="position2"/>
+                        <Static id="stc_17" text="3" visible="false" position2="absolute l:3 r:2 t:101 h:3" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+                        <Static id="stc_cdProgram34" text="13회" class="sta_WF_Label" position2="absolute l:218 w:84 t:188 h:29" positiontype="position2"/>
+                        <Static id="stc_cdProgram35" text="20회" class="sta_WF_Label" position2="absolute l:436 w:84 t:160 h:29" positiontype="position2"/>
+                        <Static id="stc_cdProgram36" text="14회" class="sta_WF_Label" position2="absolute l:218 w:84 t:216 h:29" positiontype="position2"/>
+                        <Static id="stc_cdProgram37" text="15회" class="sta_WF_Label" position2="absolute l:218 w:84 t:244 h:29" positiontype="position2"/>
+                        <Static id="stc_cdProgram38" text="16회" class="sta_WF_Label" position2="absolute l:218 w:84 t:272 h:29" positiontype="position2"/>
+                        <Static id="stc_cdProgram39" text="17회" class="sta_WF_Label" position2="absolute l:218 w:84 t:300 h:29" positiontype="position2"/>
+                        <Static id="stc_cdProgram40" text="18회" class="sta_WF_Label" position2="absolute l:436 w:84 t:104 h:29" positiontype="position2"/>
+                        <Static id="stc_cdProgram41" text="19회" class="sta_WF_Label" position2="absolute l:436 w:84 t:132 h:29" positiontype="position2"/>
+                        <MaskEdit id="msk_14" taborder="254" value="0" mask="###,###.000" autoselect="true" position2="absolute l:304 w:100 t:220 h:21" positiontype="position2" style="accessibility:enable all '회차' '';"/>
+                        <MaskEdit id="msk_15" taborder="255" value="0" mask="###,###.000" autoselect="true" position2="absolute l:304 w:100 t:248 h:21" positiontype="position2" style="accessibility:enable all '회차' '';"/>
+                        <MaskEdit id="msk_16" taborder="256" value="0" mask="###,###.000" autoselect="true" position2="absolute l:304 w:100 t:276 h:21" positiontype="position2" style="accessibility:enable all '회차' '';"/>
+                        <MaskEdit id="msk_17" taborder="257" value="0" mask="###,###.000" autoselect="true" position2="absolute l:304 w:100 t:304 h:21" positiontype="position2" style="accessibility:enable all '회차' '';"/>
+                        <MaskEdit id="msk_18" taborder="258" value="0" mask="###,###.000" autoselect="true" position2="absolute l:522 w:100 t:108 h:21" positiontype="position2" style="accessibility:enable all '회차' '';"/>
+                        <MaskEdit id="msk_19" taborder="259" value="0" mask="###,###.000" autoselect="true" position2="absolute l:522 w:100 t:136 h:21" positiontype="position2" style="accessibility:enable all '회차' '';"/>
+                        <Static id="Static13" text="%" position2="absolute l:411 w:16 t:164 h:21" positiontype="position2"/>
+                        <Static id="Static14" text="%" position2="absolute l:411 w:16 t:192 h:21" positiontype="position2"/>
+                        <Static id="Static15" text="%" position2="absolute l:411 w:16 t:220 h:21" positiontype="position2"/>
+                        <Static id="Static16" text="%" position2="absolute l:411 w:16 t:248 h:21" positiontype="position2"/>
+                        <Static id="Static17" text="%" position2="absolute l:411 w:16 t:276 h:21" positiontype="position2"/>
+                        <Static id="Static18" text="%" position2="absolute l:411 w:16 t:304 h:21" positiontype="position2"/>
+                        <Static id="Static19" text="%" position2="absolute l:629 w:16 t:108 h:21" positiontype="position2"/>
+                        <Static id="Static20" text="%" position2="absolute l:629 w:16 t:136 h:21" positiontype="position2"/>
+                        <MaskEdit id="msk_12" taborder="260" value="0" mask="###,###.000" autoselect="true" position2="absolute l:304 w:100 t:164 h:21" positiontype="position2" style="accessibility:enable all '회차' '';"/>
+                        <MaskEdit id="msk_13" taborder="261" value="0" mask="###,###.000" autoselect="true" position2="absolute l:304 w:100 t:192 h:21" positiontype="position2" style="accessibility:enable all '회차' '';"/>
+                        <MaskEdit id="msk_20" taborder="262" value="0" mask="###,###.000" autoselect="true" position2="absolute l:522 w:100 t:164 h:21" positiontype="position2" style="accessibility:enable all '회차' '';"/>
+                        <Static id="Static21" text="%" position2="absolute l:629 w:16 t:164 h:21" positiontype="position2"/>
+                        <MaskEdit id="msk_24" taborder="263" value="0" mask="###,###.000" autoselect="true" position2="absolute l:522 w:100 t:276 h:21" positiontype="position2" style="accessibility:enable all '회차' '';"/>
+                        <Static id="Static00" text="%" position2="absolute l:629 w:16 t:276 h:21" positiontype="position2"/>
+                        <Static id="stc_cdProgram26" text="상세구분" class="sta_WF_Label" position2="absolute l:188 w:84 t:29 h:28" positiontype="position2"/>
+                        <Combo id="cbo_detailGbn" taborder="276" innerdataset="ds_IS15_2" codecolumn="MN_CODE" datacolumn="MN_CODE" position2="absolute l:274 w:100 t:32 h:22" positiontype="position2"/>
+                        <Static id="stc_cdProgram31" text="환수기준" class="sta_WF_Label" position2="absolute l:376 w:84 t:29 h:28" positiontype="position2"/>
+                        <Combo id="cbo_returnGbn" taborder="277" codecolumn="codecolumn" datacolumn="datacolumn" index="-1" onitemchanged="Tab00_tabpage4_Div00_Combo00_onitemchanged" position2="absolute l:462 w:158 t:4.17% h:22" positiontype="position2">
+                          <Dataset id="innerdataset">
+                            <ColumnInfo>
+                              <Column id="codecolumn" size="256"/>
+                              <Column id="datacolumn" size="256"/>
+                            </ColumnInfo>
+                            <Rows>
+                              <Row>
+                                <Col id="codecolumn"/>
+                                <Col id="datacolumn">-- 선택 --</Col>
+                              </Row>
+                              <Row>
+                                <Col id="codecolumn">원수환산</Col>
+                                <Col id="datacolumn">원수환산</Col>
+                              </Row>
+                              <Row>
+                                <Col id="codecolumn">보험료</Col>
+                                <Col id="datacolumn">보험료</Col>
+                              </Row>
+                              <Row>
+                                <Col id="codecolumn">정산환산</Col>
+                                <Col id="datacolumn">정산환산</Col>
+                              </Row>
+                              <Row>
+                                <Col id="codecolumn">조정환산</Col>
+                                <Col id="datacolumn">조정환산</Col>
+                              </Row>
+                              <Row>
+                                <Col id="codecolumn">기지급액</Col>
+                                <Col id="datacolumn">기지급액</Col>
+                              </Row>
+                              <Row>
+                                <Col id="codecolumn">정산월초</Col>
+                                <Col id="datacolumn">정산월초</Col>
+                              </Row>
+                            </Rows>
+                          </Dataset>
+                        </Combo>
+                      </Layout>
+                    </Layouts>
+                  </Div>
+                </Layout>
+              </Layouts>
+            </Tabpage>
+            <Tabpage id="tpg_rsltRule" text="성과수수료">
+              <Layouts>
+                <Layout>
+                  <exGrid id="exGrid00" class="grd_SawonSearch" taborder="0" binddataset="ds_rsltRule" autoenter="select" useinputpanel="false" cellsizingtype="col" cellmovingtype="col" onkeydown="fn_copyPaste_onkeydown" oncellclick="exGrid00_oncellclick" position2="absolute l:0 r:687 t:0 b:1" positiontype="position2" tooltiptype="hover" UseSort="false" UseMultiSort="true" UseAllCheck="false" UseFilter="false" UseFixCol="false" UseFind="false" UseExport="false" UseCopy="false">
+                    <Formats>
+                      <Format id="default">
+                        <Columns>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="85"/>
+                          <Column size="89"/>
+                          <Column size="78"/>
+                          <Column size="80"/>
+                          <Column size="88"/>
+                          <Column size="93"/>
+                          <Column size="64"/>
+                          <Column size="64"/>
+                          <Column size="96"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                        </Columns>
+                        <Rows>
+                          <Row size="24" band="head"/>
+                          <Row size="24"/>
+                        </Rows>
+                        <Band id="head">
+                          <Cell text="시작일자"/>
+                          <Cell col="1" text="종료일자"/>
+                          <Cell col="2" colspan="3" text="조직"/>
+                          <Cell col="5" text="보험사구분"/>
+                          <Cell col="6" text="상품구분"/>
+                          <Cell col="7" text="수수료명"/>
+                          <Cell col="8" text="율구분"/>
+                          <Cell col="9" text="수수료율"/>
+                          <Cell col="10" text="지급구분"/>
+                          <Cell col="11" text="시작구간"/>
+                          <Cell col="12" text="종료구간"/>
+                          <Cell col="13" text="상태"/>
+                          <Cell col="14" text="등록자"/>
+                        </Band>
+                        <Band id="body">
+                          <Cell displaytype="date" text="bind:시작일자"/>
+                          <Cell col="1" displaytype="date" text="bind:종료일자"/>
+                          <Cell col="2" text="bind:본부명"/>
+                          <Cell col="3" text="bind:지사명"/>
+                          <Cell col="4" text="bind:지점명"/>
+                          <Cell col="5" text="bind:보험사구분"/>
+                          <Cell col="6" text="bind:상품구분"/>
+                          <Cell col="7" text="bind:수수료명"/>
+                          <Cell col="8" text="bind:율구분"/>
+                          <Cell col="9" displaytype="number" text="bind:수수료율"/>
+                          <Cell col="10" text="bind:지급구분"/>
+                          <Cell col="11" displaytype="number" text="bind:시작구간"/>
+                          <Cell col="12" displaytype="number" text="bind:종료구간"/>
+                          <Cell col="13" text="expr:종료구분==&quot;Y&quot;?&quot;종료&quot;:&quot;&quot;"/>
+                          <Cell col="14" text="bind:등록자명"/>
+                        </Band>
+                      </Format>
+                    </Formats>
+                  </exGrid>
+                  <Splitter id="Splitter00" position2="absolute l:1000 w:12 t:1 b:1" positiontype="position2">
+                    <Formats>
+                      <Format id="default">
+                        <SplitterItems id="items">
+                          <SplitterItem id="grd" bindtype="resize" position="leftortop" offset="8" componentid="exGrid00"/>
+                          <SplitterItem id="div_input" bindtype="resize" position="rightorbottom" offset="8" componentid="div_input"/>
+                        </SplitterItems>
+                      </Format>
+                    </Formats>
+                  </Splitter>
+                  <Div id="div_input" taborder="1" position2="absolute r:0 w:659 t:-1 b:3" positiontype="position2" text="Div00">
+                    <Layouts>
+                      <Layout width="348" height="150">
+                        <Static id="stc_00" class="sta_WF_LabelBg" position2="absolute l:0 r:0 t:83 h:28" positiontype="position2"/>
+                        <Static id="stc_01" class="sta_WF_LabelBg" position2="absolute l:0 r:0 t:2 h:28" positiontype="position2"/>
+                        <Static id="stc_cdProgram05" text="적용기간" class="sta_WF_Label" position2="absolute l:0 w:84 t:2 h:28" positiontype="position2"/>
+                        <Calendar id="cal_start" taborder="296" dateformat="yyyy-MM-dd" editformat="yyyy-MM-dd" class="edt_WF_P" position2="absolute l:86 w:100 t:0.65% h:22" positiontype="position2"/>
+                        <Static id="Static01" text="~" position2="absolute l:192 w:8 t:0.65% h:22" positiontype="position2" style="align:center middle;"/>
+                        <Calendar id="cal_end" taborder="297" dateformat="yyyy-MM-dd" editformat="yyyy-MM-dd" class="edt_WF_P" position2="absolute l:206 w:100 t:0.65% h:22" positiontype="position2"/>
+                        <Static id="stc_02" class="sta_WF_LabelBg" position2="absolute l:0 r:0 t:29 h:28" positiontype="position2"/>
+                        <Static id="stc_18" class="sta_WF_LabelBg" position2="absolute l:0 r:0 t:56 h:28" positiontype="position2"/>
+                        <Static id="stc_03" class="sta_WF_LabelBg" position2="absolute l:0 r:0 t:110 h:28" positiontype="position2"/>
+                        <Static id="stc_cdProgram28" text="지급율" class="sta_WF_Label" position2="absolute l:213 w:84 t:110 h:28" positiontype="position2"/>
+                        <MaskEdit id="msk_fcFirstRate" taborder="299" value="0" mask="###,###.000" autoselect="true" position2="absolute l:299 w:50 t:113 h:22" positiontype="position2"/>
+                        <Static id="Static25" text="％" position2="absolute l:356 w:15 t:113 h:22" positiontype="position2" style="align:left middle;font:돋움체,9,bold;"/>
+                        <Static id="stc_cdProgram00" text="지급구간" class="sta_WF_Label" position2="absolute l:0 w:84 t:83 h:28" positiontype="position2"/>
+                        <MaskEdit id="edt_start" taborder="300" mask="###,###" autoselect="true" position2="absolute l:86 w:78 t:86 h:22" positiontype="position2" inputtype="number"/>
+                        <Static id="Static07" text="~" position2="absolute l:168 w:11 t:86 h:22" positiontype="position2"/>
+                        <MaskEdit id="edt_end" taborder="301" mask="###,###" autoselect="true" position2="absolute l:181 w:78 t:86 h:22" positiontype="position2" inputtype="number"/>
+                        <Static id="stc_cdProgram31" text="구분" class="sta_WF_Label" position2="absolute l:0 w:84 t:110 h:28" positiontype="position2"/>
+                        <Combo id="cbo_paidGbn" taborder="302" codecolumn="codecolumn" datacolumn="datacolumn" position2="absolute l:86 w:125 t:113 h:22" positiontype="position2">
+                          <Dataset id="innerdataset">
+                            <ColumnInfo>
+                              <Column id="codecolumn" size="256"/>
+                              <Column id="datacolumn" size="256"/>
+                            </ColumnInfo>
+                            <Rows>
+                              <Row>
+                                <Col id="codecolumn">금액</Col>
+                                <Col id="datacolumn">금액</Col>
+                              </Row>
+                              <Row>
+                                <Col id="codecolumn">지급율</Col>
+                                <Col id="datacolumn">지급율</Col>
+                              </Row>
+                            </Rows>
+                          </Dataset>
+                        </Combo>
+                        <Static id="stc_cdProgram02" text="지급구분" class="sta_WF_Label" position2="absolute l:271 w:84 t:56 h:28" positiontype="position2"/>
+                        <Combo id="cbo_payGbn" taborder="303" position2="absolute l:357 w:125 t:59 h:22" positiontype="position2" codecolumn="codecolumn" datacolumn="datacolumn" index="0" text="-선택-">
+                          <Dataset id="innerdataset">
+                            <ColumnInfo>
+                              <Column id="codecolumn" size="256"/>
+                              <Column id="datacolumn" size="256"/>
+                            </ColumnInfo>
+                            <Rows>
+                              <Row>
+                                <Col id="codecolumn"/>
+                                <Col id="datacolumn">-선택-</Col>
+                              </Row>
+                              <Row>
+                                <Col id="codecolumn">설계사지급액</Col>
+                                <Col id="datacolumn">설계사지급액</Col>
+                              </Row>
+                              <Row>
+                                <Col id="codecolumn">정산환산</Col>
+                                <Col id="datacolumn">정산환산</Col>
+                              </Row>
+                              <Row>
+                                <Col id="codecolumn">조정환산</Col>
+                                <Col id="datacolumn">조정환산</Col>
+                              </Row>
+                              <Row>
+                                <Col id="codecolumn">정산월초</Col>
+                                <Col id="datacolumn">정산월초</Col>
+                              </Row>
+                            </Rows>
+                          </Dataset>
+                        </Combo>
+                        <Static id="stc_cdProgram03" text="생손보구분" class="sta_WF_Label" position2="absolute l:0 w:84 t:29 h:28" positiontype="position2"/>
+                        <Combo id="cbo_insGbn" taborder="304" value="전체" text="전체" codecolumn="codecolumn" datacolumn="datacolumn" index="0" position2="absolute l:86 w:96 t:4.17% h:22" positiontype="position2">
+                          <Dataset id="innerdataset">
+                            <ColumnInfo>
+                              <Column id="codecolumn" size="256"/>
+                              <Column id="datacolumn" size="256"/>
+                            </ColumnInfo>
+                            <Rows>
+                              <Row>
+                                <Col id="codecolumn">전체</Col>
+                                <Col id="datacolumn">전체</Col>
+                              </Row>
+                              <Row>
+                                <Col id="codecolumn">생보</Col>
+                                <Col id="datacolumn">생보</Col>
+                              </Row>
+                              <Row>
+                                <Col id="codecolumn">손보</Col>
+                                <Col id="datacolumn">손보</Col>
+                              </Row>
+                            </Rows>
+                          </Dataset>
+                        </Combo>
+                        <Combo id="cbo_goodsGbn" taborder="305" innerdataset="ds_IS15_1" codecolumn="NM_CODE" datacolumn="NM_CODE" position2="absolute l:270 w:100 t:32 h:22" positiontype="position2"/>
+                        <Static id="stc_cdProgram04" text="상품구분" class="sta_WF_Label" position2="absolute l:184 w:84 t:29 h:28" positiontype="position2"/>
+                        <Static id="Static09" text="원" position2="absolute l:261 w:90 t:11.6% h:16" positiontype="position2" style="align:left middle;font:돋움체,9,bold;"/>
+                        <Static id="stc_cdProgram01" text="수수료명" class="sta_WF_Label" position2="absolute l:0 w:84 t:56 h:28" positiontype="position2"/>
+                        <Combo id="cbo_payName" taborder="298" innerdataset="@ds_IS70_2" codecolumn="NM_CODE" datacolumn="NM_CODE" position2="absolute l:86 w:183 t:59 h:22" positiontype="position2"/>
+                      </Layout>
+                    </Layouts>
+                  </Div>
+                </Layout>
+              </Layouts>
+            </Tabpage>
+          </Tabpages>
+        </Tab>
+        <Div id="div_search" taborder="0" position2="absolute l:0 r:0 t:0 h:43" positiontype="position2" class="div_WFSA_SearchBg">
+          <Layouts>
+            <Layout>
+              <Button id="btn_testCommonBtn" taborder="25" visible="false" position2="absolute r:0 w:16 t:1px h:18" style="background:cornflowerblue stretch 8,8 left top;" positiontype="position2"/>
+              <Static id="stc_09" text="20" visible="false" position2="absolute l:0 w:20 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_35" text="10" visible="false" position2="absolute l:20 r:20 t:0 h:10" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_04" text="10" visible="false" position2="absolute l:20 r:0 t:31 h:10" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="sta_gbn" text="조직" class="sta_WFSA_Label" position2="absolute l:20 w:60 t:10 h:21" positiontype="position2"/>
+              <Static id="stc_05" text="15" visible="false" position2="absolute l:52 w:15 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="sta_gbnDt" text="보험사" class="sta_WFSA_Label" position2="absolute l:568 w:76 t:10 h:21" positiontype="position2"/>
+              <Static id="stc_00" text="15" visible="false" position2="absolute l:615 w:15 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_13" text="15" visible="false" position2="absolute l:553 w:15 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Combo id="cbo_insCd" taborder="43" position2="absolute l:783 w:126 t:10 h:21" index="-1" positiontype="position2" onitemchanged="div_search_cbo_insCd_onitemchanged"/>
+              <Static id="stc_14" text="15" visible="false" position2="absolute l:909 w:15 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <exOrgan id="exOrg_dept" taborder="45" position2="absolute l:67 w:495 t:10 h:21" positiontype="position2" onclick="fn_datasetClear" scrollbars="none" SetComboCnt="4" SetDeptCode="0000000001" SetCallEvent="" setType="search"/>
+              <Radio id="rdo_insGbn" taborder="46" columncount="0" rowcount="0" index="0" codecolumn="codecolumn" datacolumn="datacolumn" direction="vertical" onitemchanged="div_search_Radio00_onitemchanged" position2="absolute l:631 w:156 t:10 h:21" positiontype="position2">
+                <Dataset id="innerdataset">
+                  <ColumnInfo>
+                    <Column id="codecolumn" size="256"/>
+                    <Column id="datacolumn" size="256"/>
+                  </ColumnInfo>
+                  <Rows>
+                    <Row>
+                      <Col id="codecolumn"/>
+                      <Col id="datacolumn">전체</Col>
+                    </Row>
+                    <Row>
+                      <Col id="codecolumn">L</Col>
+                      <Col id="datacolumn">생보</Col>
+                    </Row>
+                    <Row>
+                      <Col id="codecolumn">N</Col>
+                      <Col id="datacolumn">손보</Col>
+                    </Row>
+                  </Rows>
+                </Dataset>
+              </Radio>
+              <Radio id="rdo_schGbn" taborder="47" columncount="0" rowcount="0" position2="absolute l:924 w:136 t:10 h:21" positiontype="position2" codecolumn="codecolumn" datacolumn="datacolumn" direction="vertical" index="0" onitemchanged="div_search_rdo_schGbn_onitemchanged" value="전체">
+                <Dataset id="innerdataset">
+                  <ColumnInfo>
+                    <Column id="codecolumn" size="256"/>
+                    <Column id="datacolumn" size="256"/>
+                  </ColumnInfo>
+                  <Rows>
+                    <Row>
+                      <Col id="codecolumn">전체</Col>
+                      <Col id="datacolumn">전체</Col>
+                    </Row>
+                    <Row>
+                      <Col id="codecolumn">현재규정</Col>
+                      <Col id="datacolumn">현재규정</Col>
+                    </Row>
+                  </Rows>
+                </Dataset>
+              </Radio>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Static id="stc_40" text="15" visible="false" position="absolute 0 43 1025 58" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" onclick="stc_40_onclick"/>
+        <PopupDiv id="pdp_commonBtn" text="PopupDiv00" position2="absolute l:1770 w:350 t:80 h:42" positiontype="position2" style="background:lightsteelblue;" visible="false">
+          <Layouts>
+            <Layout>
+              <Button id="btn_excel" taborder="24" text="엑셀" onclick="fn_excel" position2="absolute l:290 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_print" taborder="25" text="출력" position2="absolute l:232 w:56 t:4 h:34" onclick="fn_print" positiontype="position2"/>
+              <Button id="btn_search" taborder="26" text="조회" onclick="fn_search" position2="absolute l:175 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_delete" taborder="27" text="삭제" onclick="fn_delete" position2="absolute l:117 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_new" taborder="28" text="신규" onclick="fn_new" position2="absolute l:60 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_save" taborder="29" text="저장" onclick="fn_save" position2="absolute l:3 w:56 t:4 h:34" positiontype="position2"/>
+            </Layout>
+          </Layouts>
+        </PopupDiv>
+        <Button id="btn_del" taborder="3" text="행삭제" onclick="btn_02_onclick" class="btn_WF_GridDel" position2="absolute r:0 w:61 t:62 h:18" positiontype="position2"/>
+        <Button id="btn_add" taborder="4" text="행추가" onclick="btn_01_onclick" class="btn_WF_GridAdd" position2="absolute r:65 w:61 t:62 h:18" positiontype="position2" visible="true"/>
+        <Static id="sta_gridListCnt" text="[총 &lt;b v='true'&gt;0&lt;/b&gt; 건]" usedecorate="true" class="sta_WF_GridCount" position2="absolute r:133 w:108 t:62 h:18" positiontype="position2"/>
+        <Static id="stc_00" text="3" visible="false" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" position2="absolute l:5 r:0 t:80 h:3" positiontype="position2"/>
+      </Layout>
+    </Layouts>
+    <Bind>
+      <BindItem id="item4" compid="Tab00.tpg_maintainRule.div_input.msk_fcFirstRate" propid="value" datasetid="ds_maintainRule" columnid="초회수수료율"/>
+      <BindItem id="item5" compid="Tab00.tpg_maintainRule.div_input.cbo_fcFirstPaidGbn" propid="value" datasetid="ds_maintainRule" columnid="초회지급기준"/>
+      <BindItem id="item0" compid="Tab00.tpg_maintainRule.div_input.msk_fcFirstRate00" propid="value" datasetid="ds_maintainRule" columnid="총지급율"/>
+      <BindItem id="item1" compid="Tab00.tpg_maintainRule.div_input.cal_start" propid="value" datasetid="ds_maintainRule" columnid="시작일자"/>
+      <BindItem id="item2" compid="Tab00.tpg_maintainRule.div_input.cal_end" propid="value" datasetid="ds_maintainRule" columnid="종료일자"/>
+      <BindItem id="item3" compid="Tab00.tpg_maintainRule.div_input.cbo_goodsGbn" propid="value" datasetid="ds_maintainRule" columnid="상품구분"/>
+      <BindItem id="item6" compid="Tab00.tpg_maintainRule.div_input.Edit00" propid="value" datasetid="ds_maintainRule" columnid="상품명"/>
+      <BindItem id="item7" compid="Tab00.tpg_maintainRule.div_input.cbo_paymentCycle" propid="value" datasetid="ds_maintainRule" columnid="납입주기"/>
+      <BindItem id="item8" compid="Tab00.tpg_maintainRule.div_input.cbo_maintainPaidGbn" propid="value" datasetid="ds_maintainRule" columnid="지급기준"/>
+      <BindItem id="item9" compid="Tab00.tpg_maintainRule.div_input.msk_01" propid="value" datasetid="ds_maintainRule" columnid="지급율01"/>
+      <BindItem id="item10" compid="Tab00.tpg_maintainRule.div_input.msk_02" propid="value" datasetid="ds_maintainRule" columnid="지급율02"/>
+      <BindItem id="item11" compid="Tab00.tpg_maintainRule.div_input.msk_03" propid="value" datasetid="ds_maintainRule" columnid="지급율03"/>
+      <BindItem id="item12" compid="Tab00.tpg_maintainRule.div_input.msk_04" propid="value" datasetid="ds_maintainRule" columnid="지급율04"/>
+      <BindItem id="item13" compid="Tab00.tpg_maintainRule.div_input.msk_05" propid="value" datasetid="ds_maintainRule" columnid="지급율05"/>
+      <BindItem id="item14" compid="Tab00.tpg_maintainRule.div_input.msk_06" propid="value" datasetid="ds_maintainRule" columnid="지급율06"/>
+      <BindItem id="item15" compid="Tab00.tpg_maintainRule.div_input.msk_07" propid="value" datasetid="ds_maintainRule" columnid="지급율07"/>
+      <BindItem id="item16" compid="Tab00.tpg_maintainRule.div_input.msk_08" propid="value" datasetid="ds_maintainRule" columnid="지급율08"/>
+      <BindItem id="item17" compid="Tab00.tpg_maintainRule.div_input.msk_09" propid="value" datasetid="ds_maintainRule" columnid="지급율09"/>
+      <BindItem id="item18" compid="Tab00.tpg_maintainRule.div_input.msk_10" propid="value" datasetid="ds_maintainRule" columnid="지급율10"/>
+      <BindItem id="item19" compid="Tab00.tpg_maintainRule.div_input.msk_11" propid="value" datasetid="ds_maintainRule" columnid="지급율11"/>
+      <BindItem id="item20" compid="Tab00.tpg_maintainRule.div_input.msk_12" propid="value" datasetid="ds_maintainRule" columnid="지급율12"/>
+      <BindItem id="item21" compid="Tab00.tpg_maintainRule.div_input.msk_21" propid="value" datasetid="ds_maintainRule" columnid="지급율21"/>
+      <BindItem id="item22" compid="Tab00.tpg_maintainRule.div_input.msk_22" propid="value" datasetid="ds_maintainRule" columnid="지급율22"/>
+      <BindItem id="item23" compid="Tab00.tpg_maintainRule.div_input.msk_23" propid="value" datasetid="ds_maintainRule" columnid="지급율23"/>
+      <BindItem id="item24" compid="Tab00.tpg_maintainRule.div_input.msk_14" propid="value" datasetid="ds_maintainRule" columnid="지급율14"/>
+      <BindItem id="item25" compid="Tab00.tpg_maintainRule.div_input.msk_15" propid="value" datasetid="ds_maintainRule" columnid="지급율15"/>
+      <BindItem id="item26" compid="Tab00.tpg_maintainRule.div_input.msk_16" propid="value" datasetid="ds_maintainRule" columnid="지급율16"/>
+      <BindItem id="item27" compid="Tab00.tpg_maintainRule.div_input.msk_17" propid="value" datasetid="ds_maintainRule" columnid="지급율17"/>
+      <BindItem id="item28" compid="Tab00.tpg_maintainRule.div_input.msk_18" propid="value" datasetid="ds_maintainRule" columnid="지급율18"/>
+      <BindItem id="item29" compid="Tab00.tpg_maintainRule.div_input.msk_19" propid="value" datasetid="ds_maintainRule" columnid="지급율19"/>
+      <BindItem id="item30" compid="Tab00.tpg_maintainRule.div_input.msk_13" propid="value" datasetid="ds_maintainRule" columnid="지급율13"/>
+      <BindItem id="item31" compid="Tab00.tpg_maintainRule.div_input.msk_20" propid="value" datasetid="ds_maintainRule" columnid="지급율20"/>
+      <BindItem id="item32" compid="Tab00.tpg_maintainRule.div_input.msk_24" propid="value" datasetid="ds_maintainRule" columnid="지급율24"/>
+      <BindItem id="item33" compid="Tab00.tpg_maintainRule.div_input.msk_25" propid="value" datasetid="ds_maintainRule" columnid="지급율25"/>
+      <BindItem id="item34" compid="Tab00.tpg_maintainRule.div_input.msk_26" propid="value" datasetid="ds_maintainRule" columnid="지급율26"/>
+      <BindItem id="item35" compid="Tab00.tpg_maintainRule.div_input.msk_27" propid="value" datasetid="ds_maintainRule" columnid="지급율27"/>
+      <BindItem id="item36" compid="Tab00.tpg_maintainRule.div_input.msk_28" propid="value" datasetid="ds_maintainRule" columnid="지급율28"/>
+      <BindItem id="item37" compid="Tab00.tpg_maintainRule.div_input.msk_29" propid="value" datasetid="ds_maintainRule" columnid="지급율29"/>
+      <BindItem id="item38" compid="Tab00.tpg_maintainRule.div_input.msk_30" propid="value" datasetid="ds_maintainRule" columnid="지급율30"/>
+      <BindItem id="item39" compid="Tab00.tpg_maintainRule.div_input.msk_31" propid="value" datasetid="ds_maintainRule" columnid="지급율31"/>
+      <BindItem id="item40" compid="Tab00.tpg_maintainRule.div_input.msk_32" propid="value" datasetid="ds_maintainRule" columnid="지급율32"/>
+      <BindItem id="item41" compid="Tab00.tpg_maintainRule.div_input.msk_33" propid="value" datasetid="ds_maintainRule" columnid="지급율33"/>
+      <BindItem id="item42" compid="Tab00.tpg_maintainRule.div_input.msk_34" propid="value" datasetid="ds_maintainRule" columnid="지급율34"/>
+      <BindItem id="item43" compid="Tab00.tpg_maintainRule.div_input.msk_35" propid="value" datasetid="ds_maintainRule" columnid="지급율35"/>
+      <BindItem id="item44" compid="Tab00.tpg_maintainRule.div_input.msk_36" propid="value" datasetid="ds_maintainRule" columnid="지급율36"/>
+      <BindItem id="item45" compid="Tab00.tpg_returnRule.div_input.cal_start" propid="value" datasetid="ds_returnRule" columnid="시작일자"/>
+      <BindItem id="item46" compid="Tab00.tpg_returnRule.div_input.cal_end" propid="value" datasetid="ds_returnRule" columnid="종료일자"/>
+      <BindItem id="item47" compid="Tab00.tpg_returnRule.div_input.cbo_goodsGbn" propid="value" datasetid="ds_returnRule" columnid="상품구분"/>
+      <BindItem id="item48" compid="Tab00.tpg_returnRule.div_input.cbo_detailGbn" propid="value" datasetid="ds_returnRule" columnid="상품상세구분"/>
+      <BindItem id="item64" compid="Tab00.tpg_returnRule.div_input.cbo_returnGbn" propid="value" datasetid="ds_returnRule" columnid="지급구분"/>
+      <BindItem id="item49" compid="Tab00.tpg_returnRule.div_input.msk_02" propid="value" datasetid="ds_returnRule" columnid="환수율2"/>
+      <BindItem id="item50" compid="Tab00.tpg_returnRule.div_input.msk_03" propid="value" datasetid="ds_returnRule" columnid="환수율3"/>
+      <BindItem id="item51" compid="Tab00.tpg_returnRule.div_input.msk_04" propid="value" datasetid="ds_returnRule" columnid="환수율4"/>
+      <BindItem id="item52" compid="Tab00.tpg_returnRule.div_input.msk_05" propid="value" datasetid="ds_returnRule" columnid="환수율5"/>
+      <BindItem id="item53" compid="Tab00.tpg_returnRule.div_input.msk_06" propid="value" datasetid="ds_returnRule" columnid="환수율6"/>
+      <BindItem id="item54" compid="Tab00.tpg_returnRule.div_input.msk_07" propid="value" datasetid="ds_returnRule" columnid="환수율7"/>
+      <BindItem id="item55" compid="Tab00.tpg_returnRule.div_input.msk_08" propid="value" datasetid="ds_returnRule" columnid="환수율8"/>
+      <BindItem id="item56" compid="Tab00.tpg_returnRule.div_input.msk_09" propid="value" datasetid="ds_returnRule" columnid="환수율9"/>
+      <BindItem id="item57" compid="Tab00.tpg_returnRule.div_input.msk_10" propid="value" datasetid="ds_returnRule" columnid="환수율10"/>
+      <BindItem id="item58" compid="Tab00.tpg_returnRule.div_input.msk_11" propid="value" datasetid="ds_returnRule" columnid="환수율11"/>
+      <BindItem id="item59" compid="Tab00.tpg_returnRule.div_input.msk_14" propid="value" datasetid="ds_returnRule" columnid="환수율14"/>
+      <BindItem id="item60" compid="Tab00.tpg_returnRule.div_input.msk_15" propid="value" datasetid="ds_returnRule" columnid="환수율15"/>
+      <BindItem id="item61" compid="Tab00.tpg_returnRule.div_input.msk_16" propid="value" datasetid="ds_returnRule" columnid="환수율16"/>
+      <BindItem id="item62" compid="Tab00.tpg_returnRule.div_input.msk_17" propid="value" datasetid="ds_returnRule" columnid="환수율17"/>
+      <BindItem id="item63" compid="Tab00.tpg_returnRule.div_input.msk_12" propid="value" datasetid="ds_returnRule" columnid="환수율12"/>
+      <BindItem id="item65" compid="Tab00.tpg_returnRule.div_input.msk_13" propid="value" datasetid="ds_returnRule" columnid="환수율13"/>
+      <BindItem id="item66" compid="Tab00.tpg_returnRule.div_input.msk_21" propid="value" datasetid="ds_returnRule" columnid="환수율21"/>
+      <BindItem id="item67" compid="Tab00.tpg_returnRule.div_input.msk_22" propid="value" datasetid="ds_returnRule" columnid="환수율22"/>
+      <BindItem id="item68" compid="Tab00.tpg_returnRule.div_input.msk_23" propid="value" datasetid="ds_returnRule" columnid="환수율23"/>
+      <BindItem id="item69" compid="Tab00.tpg_returnRule.div_input.msk_18" propid="value" datasetid="ds_returnRule" columnid="환수율18"/>
+      <BindItem id="item70" compid="Tab00.tpg_returnRule.div_input.msk_19" propid="value" datasetid="ds_returnRule" columnid="환수율19"/>
+      <BindItem id="item71" compid="Tab00.tpg_returnRule.div_input.msk_20" propid="value" datasetid="ds_returnRule" columnid="환수율20"/>
+      <BindItem id="item72" compid="Tab00.tpg_returnRule.div_input.msk_24" propid="value" datasetid="ds_returnRule" columnid="환수율24"/>
+      <BindItem id="item127" compid="Tab00.tpg_jjRateRule.div_input.edt_start" propid="value" datasetid="ds_jjRateRule" columnid="납입시작"/>
+      <BindItem id="item128" compid="Tab00.tpg_jjRateRule.div_input.edt_end" propid="value" datasetid="ds_jjRateRule" columnid="납입종료"/>
+      <BindItem id="item73" compid="Tab00.tpg_jjRateRule.div_input.cal_start" propid="value" datasetid="ds_jjRateRule" columnid="시작일자"/>
+      <BindItem id="item74" compid="Tab00.tpg_jjRateRule.div_input.cal_end" propid="value" datasetid="ds_jjRateRule" columnid="종료일자"/>
+      <BindItem id="item75" compid="Tab00.tpg_jjRateRule.div_input.cbo_goodsGbn" propid="value" datasetid="ds_jjRateRule" columnid="상품구분"/>
+      <BindItem id="item76" compid="Tab00.tpg_jjRateRule.div_input.Edit00" propid="value" datasetid="ds_jjRateRule" columnid="상품명"/>
+      <BindItem id="item77" compid="Tab00.tpg_jjRateRule.div_input.cbo_paymentCycle" propid="value" datasetid="ds_jjRateRule" columnid="납입주기"/>
+      <BindItem id="item78" compid="Tab00.tpg_jjRateRule.div_input.cbo_maintainPaidGbn" propid="value" datasetid="ds_jjRateRule" columnid="지급기준"/>
+      <BindItem id="item79" compid="Tab00.tpg_jjRateRule.div_input.msk_fcFirstRate" propid="value" datasetid="ds_jjRateRule" columnid="조정율"/>
+      <BindItem id="item132" compid="Tab00.tpg_MngRule.div_input.cbo_insGbn" propid="value" datasetid="ds_MngRule" columnid="생손보구분"/>
+      <BindItem id="item80" compid="Tab00.tpg_MngRule.div_input.cal_start" propid="value" datasetid="ds_MngRule" columnid="시작일자"/>
+      <BindItem id="item81" compid="Tab00.tpg_MngRule.div_input.cal_end" propid="value" datasetid="ds_MngRule" columnid="종료일자"/>
+      <BindItem id="item82" compid="Tab00.tpg_MngRule.div_input.cbo_payName" propid="value" datasetid="ds_MngRule" columnid="수수료명"/>
+      <BindItem id="item83" compid="Tab00.tpg_MngRule.div_input.cbo_goodsGbn" propid="value" datasetid="ds_MngRule" columnid="상품구분"/>
+      <BindItem id="item84" compid="Tab00.tpg_MngRule.div_input.cbo_rankCd" propid="value" datasetid="ds_MngRule" columnid="직급코드"/>
+      <BindItem id="item85" compid="Tab00.tpg_MngRule.div_input.edt_start" propid="value" datasetid="ds_MngRule" columnid="시작구간"/>
+      <BindItem id="item86" compid="Tab00.tpg_MngRule.div_input.edt_end" propid="value" datasetid="ds_MngRule" columnid="종료구간"/>
+      <BindItem id="item87" compid="Tab00.tpg_MngRule.div_input.cbo_paidGbn" propid="value" datasetid="ds_MngRule" columnid="지급구분"/>
+      <BindItem id="item88" compid="Tab00.tpg_MngRule.div_input.msk_fcFirstRate" propid="value" datasetid="ds_MngRule" columnid="수수료율"/>
+      <BindItem id="item89" compid="Tab00.tpg_rsltRule.div_input.cal_start" propid="value" datasetid="ds_rsltRule" columnid="시작일자"/>
+      <BindItem id="item90" compid="Tab00.tpg_rsltRule.div_input.cal_end" propid="value" datasetid="ds_rsltRule" columnid="종료일자"/>
+      <BindItem id="item91" compid="Tab00.tpg_rsltRule.div_input.cbo_payName" propid="value" datasetid="ds_rsltRule" columnid="수수료명"/>
+      <BindItem id="item92" compid="Tab00.tpg_rsltRule.div_input.cbo_payGbn" propid="value" datasetid="ds_rsltRule" columnid="지급구분"/>
+      <BindItem id="item93" compid="Tab00.tpg_rsltRule.div_input.cbo_goodsGbn" propid="value" datasetid="ds_rsltRule" columnid="상품구분"/>
+      <BindItem id="item94" compid="Tab00.tpg_rsltRule.div_input.cbo_insGbn" propid="value" datasetid="ds_rsltRule" columnid="보험사구분"/>
+      <BindItem id="item95" compid="Tab00.tpg_rsltRule.div_input.edt_start" propid="value" datasetid="ds_rsltRule" columnid="시작구간"/>
+      <BindItem id="item96" compid="Tab00.tpg_rsltRule.div_input.edt_end" propid="value" datasetid="ds_rsltRule" columnid="종료구간"/>
+      <BindItem id="item97" compid="Tab00.tpg_rsltRule.div_input.cbo_paidGbn" propid="value" datasetid="ds_rsltRule" columnid="율구분"/>
+      <BindItem id="item98" compid="Tab00.tpg_rsltRule.div_input.msk_fcFirstRate" propid="value" datasetid="ds_rsltRule" columnid="수수료율"/>
+      <BindItem id="item99" compid="Tab00.tpg_MngRule.div_input.edt_bigo" propid="value" datasetid="ds_MngRule" columnid="비고"/>
+    </Bind>
+    <Objects>
+      <Dataset id="ds_input" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="업무구분" type="STRING" size="256"/>
+          <Column id="조회구분" size="10" type="STRING"/>
+          <Column id="본부코드" size="10" type="STRING"/>
+          <Column id="지사코드" size="10" type="STRING"/>
+          <Column id="지점코드" size="10" type="STRING"/>
+          <Column id="보험사코드" size="10" type="STRING"/>
+          <Column id="보험사구분" type="STRING" size="256"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_jjRateRule" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="본부" type="STRING" size="256"/>
+          <Column id="지사" type="STRING" size="256"/>
+          <Column id="지점" type="STRING" size="256"/>
+          <Column id="보험사코드" type="STRING" size="256"/>
+          <Column id="보험사구분" type="STRING" size="256"/>
+          <Column id="상품구분" type="STRING" size="256"/>
+          <Column id="납입시작" type="STRING" size="256"/>
+          <Column id="납입종료" type="STRING" size="256"/>
+          <Column id="납입주기" type="STRING" size="256"/>
+          <Column id="상품코드" type="STRING" size="256"/>
+          <Column id="상품명" type="STRING" size="256"/>
+          <Column id="지급기준" type="STRING" size="256"/>
+          <Column id="시작일자" type="STRING" size="256"/>
+          <Column id="종료일자" type="STRING" size="256"/>
+          <Column id="SEQ" type="STRING" size="256"/>
+          <Column id="조정율" type="STRING" size="256"/>
+          <Column id="종료구분" type="STRING" size="256"/>
+          <Column id="등록자" type="STRING" size="256"/>
+          <Column id="본부명" type="STRING" size="256"/>
+          <Column id="지사명" type="STRING" size="256"/>
+          <Column id="지점명" type="STRING" size="256"/>
+          <Column id="보험사명" type="STRING" size="256"/>
+          <Column id="등록자명" type="STRING" size="256"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_maintainRule" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="본부" type="STRING" size="256"/>
+          <Column id="지사" type="STRING" size="256"/>
+          <Column id="지점" type="STRING" size="256"/>
+          <Column id="보험사코드" type="STRING" size="256"/>
+          <Column id="보험사구분" type="STRING" size="256"/>
+          <Column id="상품구분" type="STRING" size="256"/>
+          <Column id="납입시작" type="STRING" size="256"/>
+          <Column id="납입종료" type="STRING" size="256"/>
+          <Column id="납입주기" type="STRING" size="256"/>
+          <Column id="상품코드" type="STRING" size="256"/>
+          <Column id="상품명" type="STRING" size="256"/>
+          <Column id="지급기준" type="STRING" size="256"/>
+          <Column id="시작일자" type="STRING" size="256"/>
+          <Column id="종료일자" type="STRING" size="256"/>
+          <Column id="SEQ" type="STRING" size="256"/>
+          <Column id="총지급회차" type="STRING" size="256"/>
+          <Column id="총지급율" type="STRING" size="256"/>
+          <Column id="선지급월" type="STRING" size="256"/>
+          <Column id="연체" type="STRING" size="256"/>
+          <Column id="수금이관" type="STRING" size="256"/>
+          <Column id="보험보증" type="STRING" size="256"/>
+          <Column id="초회수수료율" type="STRING" size="256"/>
+          <Column id="초회지급기준" type="STRING" size="256"/>
+          <Column id="지급율01" type="STRING" size="256"/>
+          <Column id="지급율02" type="STRING" size="256"/>
+          <Column id="지급율03" type="STRING" size="256"/>
+          <Column id="지급율04" type="STRING" size="256"/>
+          <Column id="지급율05" type="STRING" size="256"/>
+          <Column id="지급율06" type="STRING" size="256"/>
+          <Column id="지급율07" type="STRING" size="256"/>
+          <Column id="지급율08" type="STRING" size="256"/>
+          <Column id="지급율09" type="STRING" size="256"/>
+          <Column id="지급율10" type="STRING" size="256"/>
+          <Column id="지급율11" type="STRING" size="256"/>
+          <Column id="지급율12" type="STRING" size="256"/>
+          <Column id="지급율13" type="STRING" size="256"/>
+          <Column id="지급율14" type="STRING" size="256"/>
+          <Column id="지급율15" type="STRING" size="256"/>
+          <Column id="지급율16" type="STRING" size="256"/>
+          <Column id="지급율17" type="STRING" size="256"/>
+          <Column id="지급율18" type="STRING" size="256"/>
+          <Column id="지급율19" type="STRING" size="256"/>
+          <Column id="지급율20" type="STRING" size="256"/>
+          <Column id="지급율21" type="STRING" size="256"/>
+          <Column id="지급율22" type="STRING" size="256"/>
+          <Column id="지급율23" type="STRING" size="256"/>
+          <Column id="지급율24" type="STRING" size="256"/>
+          <Column id="지급율25" type="STRING" size="256"/>
+          <Column id="지급율26" type="STRING" size="256"/>
+          <Column id="지급율27" type="STRING" size="256"/>
+          <Column id="지급율28" type="STRING" size="256"/>
+          <Column id="지급율29" type="STRING" size="256"/>
+          <Column id="지급율30" type="STRING" size="256"/>
+          <Column id="지급율31" type="STRING" size="256"/>
+          <Column id="지급율32" type="STRING" size="256"/>
+          <Column id="지급율33" type="STRING" size="256"/>
+          <Column id="지급율34" type="STRING" size="256"/>
+          <Column id="지급율35" type="STRING" size="256"/>
+          <Column id="지급율36" type="STRING" size="256"/>
+          <Column id="종료구분" type="STRING" size="256"/>
+          <Column id="등록자" type="STRING" size="256"/>
+          <Column id="시스템일자" type="STRING" size="256"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_MngRule" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="본부" type="STRING" size="256"/>
+          <Column id="지사" type="STRING" size="256"/>
+          <Column id="지점" type="STRING" size="256"/>
+          <Column id="수수료명" type="STRING" size="256"/>
+          <Column id="직급코드" type="STRING" size="256"/>
+          <Column id="시작일자" type="STRING" size="256"/>
+          <Column id="종료일자" type="STRING" size="256"/>
+          <Column id="SEQ" type="STRING" size="256"/>
+          <Column id="생손보구분" type="STRING" size="256"/>
+          <Column id="상품구분" type="STRING" size="256"/>
+          <Column id="시작구간" type="STRING" size="256"/>
+          <Column id="종료구간" type="STRING" size="256"/>
+          <Column id="지급구분" type="STRING" size="256"/>
+          <Column id="수수료율" type="STRING" size="256"/>
+          <Column id="비고" type="STRING" size="256"/>
+          <Column id="종료구분" type="STRING" size="256"/>
+          <Column id="등록자" type="STRING" size="256"/>
+          <Column id="시스템일자" type="STRING" size="256"/>
+          <Column id="본부명" type="STRING" size="256"/>
+          <Column id="지사명" type="STRING" size="256"/>
+          <Column id="지점명" type="STRING" size="256"/>
+          <Column id="직급명" type="STRING" size="256"/>
+          <Column id="등록자명" type="STRING" size="256"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_returnRule" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="SEQ" type="STRING" size="256"/>
+          <Column id="본부" type="STRING" size="256"/>
+          <Column id="본부명" type="STRING" size="256"/>
+          <Column id="지사" type="STRING" size="256"/>
+          <Column id="지사명" type="STRING" size="256"/>
+          <Column id="지점" type="STRING" size="256"/>
+          <Column id="지점명" type="STRING" size="256"/>
+          <Column id="보험사코드" type="STRING" size="256"/>
+          <Column id="보험사구분" type="STRING" size="256"/>
+          <Column id="상품구분" type="STRING" size="256"/>
+          <Column id="상품상세구분" type="STRING" size="256"/>
+          <Column id="시작일자" type="STRING" size="256"/>
+          <Column id="종료일자" type="STRING" size="256"/>
+          <Column id="지급구분" type="STRING" size="256"/>
+          <Column id="환수율2" type="STRING" size="256"/>
+          <Column id="환수율3" type="STRING" size="256"/>
+          <Column id="환수율4" type="STRING" size="256"/>
+          <Column id="환수율5" type="STRING" size="256"/>
+          <Column id="환수율6" type="STRING" size="256"/>
+          <Column id="환수율7" type="STRING" size="256"/>
+          <Column id="환수율8" type="STRING" size="256"/>
+          <Column id="환수율9" type="STRING" size="256"/>
+          <Column id="환수율10" type="STRING" size="256"/>
+          <Column id="환수율11" type="STRING" size="256"/>
+          <Column id="환수율12" type="STRING" size="256"/>
+          <Column id="환수율13" type="STRING" size="256"/>
+          <Column id="환수율14" type="STRING" size="256"/>
+          <Column id="환수율15" type="STRING" size="256"/>
+          <Column id="환수율16" type="STRING" size="256"/>
+          <Column id="환수율17" type="STRING" size="256"/>
+          <Column id="환수율18" type="STRING" size="256"/>
+          <Column id="환수율19" type="STRING" size="256"/>
+          <Column id="환수율20" type="STRING" size="256"/>
+          <Column id="환수율21" type="STRING" size="256"/>
+          <Column id="환수율22" type="STRING" size="256"/>
+          <Column id="환수율23" type="STRING" size="256"/>
+          <Column id="환수율24" type="STRING" size="256"/>
+          <Column id="비고" type="STRING" size="256"/>
+          <Column id="종료구분" type="STRING" size="256"/>
+          <Column id="등록자" type="STRING" size="256"/>
+          <Column id="보험사명" type="STRING" size="256"/>
+          <Column id="등록자명" type="STRING" size="256"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_rsltRule" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="본부" type="STRING" size="256"/>
+          <Column id="지사" type="STRING" size="256"/>
+          <Column id="지점" type="STRING" size="256"/>
+          <Column id="보험사구분" type="STRING" size="256"/>
+          <Column id="상품구분" type="STRING" size="256"/>
+          <Column id="수수료명" type="STRING" size="256"/>
+          <Column id="시작일자" type="STRING" size="256"/>
+          <Column id="종료일자" type="STRING" size="256"/>
+          <Column id="SEQ" type="STRING" size="256"/>
+          <Column id="시작구간" type="STRING" size="256"/>
+          <Column id="종료구간" type="STRING" size="256"/>
+          <Column id="지급구분" type="STRING" size="256"/>
+          <Column id="율구분" type="STRING" size="256"/>
+          <Column id="수수료율" type="STRING" size="256"/>
+          <Column id="비고" type="STRING" size="256"/>
+          <Column id="종료구분" type="STRING" size="256"/>
+          <Column id="등록자" type="STRING" size="256"/>
+          <Column id="시스템일자" type="STRING" size="256"/>
+          <Column id="본부명" type="STRING" size="256"/>
+          <Column id="지사명" type="STRING" size="256"/>
+          <Column id="지점명" type="STRING" size="256"/>
+          <Column id="등록자명" type="STRING" size="256"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_IS15_1" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false"/>
+      <Dataset id="ds_IS39" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false"/>
+      <Dataset id="ds_IS15_2" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="상세명칭" type="STRING" size="256"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_IS70_1" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="상세명칭" type="STRING" size="256"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_IS70" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="상세명칭" type="STRING" size="256"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_IS70_2" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="상세명칭" type="STRING" size="256"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_IS22" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="코드" type="STRING" size="256"/>
+        </ColumnInfo>
+      </Dataset>
+    </Objects>
+    <Script type="xscript4.0"><![CDATA[/********************************************************************************
+ * Name			: PayRuleReg_E.xfdl
+ * Title		: 수수료규정등록(E)
+ * Desc			: 수수료규정등록(E)
+ * 작성자		: 손혜진
+ * 작성일		: 2020.01.10
+ * 변경사항		:
+ *******************************************************************************/
+
+/*===============================================================================
+ * 1.FORM 변수 선언 영역
+ *=============================================================================*/
+include "lib::comLib.xjs"; //공통함수 호출
+
+// 날짜 변수 설정
+var fv_today;
+var fv_tpgId; // 탭페이지
+var fv_workGbn = ""; //탭구분
+var fv_dsObj; // 데이터셋
+/*===============================================================================
+ * 2. Form oninit/onload event 처리
+ *=============================================================================*/
+ 
+/**
+ * 화면 온로드 이벤트
+ */
+function fn_onload(obj:Form, e:LoadEventInfo)
+{
+	gfn_loadForm(obj);
+	
+	div_search.exOrg_dept.SetComboCnt = gv_DeptCboCnt; //콤보갯수변경
+	div_search.exOrg_dept.SetDeptCode = gv_DeptCode; //기본조직코드
+
+	//공통코드 설정
+	var param = [
+			 {code:"IS01", dsName:"ds_IS01", selecttype:"A", targetObj:div_search.cbo_insCd} //구분상세
+			,{code:"IS01", dsName:"ds_IS01_G", targetObj:Tab00.tpg_maintainRule.exGrid00,bindcolumn:"보험사코드"}
+			,{code:"IS39", dsName:"ds_IS39", selecttype:"B", targetObj:null} //납입방법
+			,{code:"IS15_1", dsName:"ds_IS15_1", selecttype:"B", targetObj:null} //상품구분
+			,{code:"IS70", dsName:"ds_IS70", selecttype:"B", targetObj:null} //지급구분
+			,{code:"IS70_1", dsName:"ds_IS70_1", selecttype:"B", targetObj:null} //관리자수수료명
+			,{code:"IS10", dsName:"ds_IS10", selecttype:"B", targetObj:Tab00.tpg_MngRule.div_input.cbo_rankCd} //직급코드
+			,{code:"IS70_2", dsName:"ds_IS70_2", selecttype:"B", targetObj:null} //성과수수료명
+			
+		];
+
+	//공통코드 가져오기
+	gfn_comCode(param);
+	
+	// 밸리데이션 설정
+	Tab00.tpg_maintainRule.exGrid00.valid = "구분|required^구분상세|required^항목|required^구입년월|required^상태|required";
+	
+	fv_today = Base.date.getDate();
+	fv_tpgId = Tab00.components[Tab00.tabindex];
+	fv_workGbn = "조정율등록";
+	fv_dsObj = ds_jjRateRule;
+	
+	fn_comboSearch();
+}
+
+/**
+ * 공통코드 후처리
+ */
+function fn_afterOnload()
+{
+	ds_IS10.filter("CD_CODE == '' || STR_RELATION4 > '00'");
+}
+
+
+/*===============================================================================
+ * 3.FORM 공통 FUNCTION 영역 
+ *=============================================================================*/
+ 
+ /**
+ * 조회
+ */
+function fn_search()
+{
+	fv_tpgId.exGrid00.clear();
+	fv_dsObj.clearData();
+	
+	var sDeptCd	= div_search.exOrg_dept.getData();
+	
+	if(Base.isEmpty(sDeptCd[0].code)){
+		alert("조직을 선택하세요.");
+		return;
+	}
+	
+	var insCd = comSys.transNullToEmpty(div_search.cbo_insCd.value); //보험사코드
+ 	var schGbn = comSys.transNullToEmpty(div_search.rdo_schGbn.value); //조회구분
+ 	var insGbn = comSys.transNullToEmpty(div_search.rdo_insGbn.value); //보험사구분
+	
+	ds_input.clearData();
+	var nRow = ds_input.addRow();
+	ds_input.setColumn(0,"업무구분",fv_workGbn);
+	ds_input.setColumn(0,"조회구분",schGbn);
+	ds_input.setColumn(0,"본부코드",sDeptCd[0].code);
+	ds_input.setColumn(0,"지사코드",sDeptCd[1].code);
+	ds_input.setColumn(0,"지점코드",sDeptCd[2].code);
+	ds_input.setColumn(0,"보험사코드",insCd);
+	ds_input.setColumn(0,"보험사구분",insGbn);
+	
+	fsp_clear();
+	fsp_addSearch("pay:PayRuleReg_E_s", false);
+	// connect the server 
+	fsp_callService(
+		""
+		,""
+		,"ds_input=ds_input"	// inDs
+		,fv_dsObj.name+"=ds_output"	// outDs
+		,""// args 
+		,"fn_afterSearch"
+		,true
+		);
+}
+
+/**
+ * 저장 호출
+ */
+function fn_save()
+{	
+    //저장할(변경또는 추가) 데이터가 없으면 취소
+    if(!comSys.isDsUpdateChk(fv_dsObj))
+    {
+        comSys.showMsg("I0010","I");
+        
+        return;
+    }
+    
+    // 밸리데이션 체
+	if(!comValid.isValid(fv_tpgId.exGrid00)) return;
+	
+    //저장하시겠습니까 질의
+    if(comSys.showMsg("C0001","Q"))
+    {
+		fsp_clear();
+		fsp_addSave(
+			"pay:PayRuleReg_E_i"	// insert
+			, "pay:PayRuleReg_E_i"	// update
+			, "pay:PayRuleReg_E_d"	// delete
+			, ""	// flag column 명
+			, ""	// key sql id
+			, 0	// key 증가 값
+			, "" 
+			, 0 
+			, "N"	// 실행타입
+		);
+		
+		// 서버 호출 
+		fsp_callService(
+			""
+			,""
+			,"ds_input="+fv_dsObj.name+":U"	// inDs
+			,""	// outDs
+			,"업무구분="+fv_workGbn// args 
+			,"fn_afterSave"
+			,true
+		);
+	}
+}
+
+
+/**
+ * 행추가
+ */
+function btn_01_onclick(obj:Button,  e:ClickEventInfo)
+{	    	
+	var sDeptCd	= div_search.exOrg_dept.getData();
+	
+	if(Base.isEmpty(sDeptCd[0].code)){
+		alert("조직을 선택하세요.");
+		return;
+	}
+	
+	var insCd = comSys.transNullToEmpty(div_search.cbo_insCd.value); //보험사코드
+	if(Base.isEmpty(insCd) && !(fv_workGbn == '관리자규정' || fv_workGbn == "성과수수료")){
+		alert("보험사를 선택하세요.");
+		return;
+	}
+	
+	switch(fv_tpgId.name){
+		case "tpg_jjRateRule": //조정율등록
+			fn_ds_jjRateRule_add(sDeptCd,insCd);
+			break;
+		case "tpg_maintainRule": //초회/유지수수료
+			fn_ds_maintainRule_add(sDeptCd,insCd);
+			break;
+		case "tpg_MngRule":
+			fn_ds_MngRule_add(sDeptCd,insCd);
+			break;
+		case "tpg_returnRule": //환수규정
+			fn_ds_returnRule_add(sDeptCd,insCd);
+			break;
+		case "tpg_rsltRule": //성과수수료
+			fn_ds_rsltRule_add(sDeptCd,insCd);
+			break;
+	}
+
+}
+
+/**
+* 조정율등록 행추가
+**/
+function fn_ds_jjRateRule_add(sDeptCd,insCd){
+
+	//기본값 셋팅
+	var objDs = ds_jjRateRule;
+	var nRow = objDs.addRow();
+	
+	objDs.setColumn(nRow,"본부",sDeptCd[0].code);
+	objDs.setColumn(nRow,"지사",sDeptCd[1].code);
+	objDs.setColumn(nRow,"지점",sDeptCd[2].code);
+	objDs.setColumn(nRow,"보험사코드",insCd);
+	
+	objDs.setColumn(nRow,"시작일자",fv_today.substr(0,6)+"01");
+	objDs.setColumn(nRow,"종료일자","99991231");
+	objDs.setColumn(nRow,"납입시작",0);
+	objDs.setColumn(nRow,"납입종료",0);
+	objDs.setColumn(nRow,"조정율",0);
+}
+
+/**
+* 초회/유지수수료 행추가
+**/
+function fn_ds_maintainRule_add(sDeptCd,insCd){
+	//기본값 셋팅
+	var objDs = ds_maintainRule;
+	var nRow = objDs.addRow();
+	
+	objDs.setColumn(nRow,"본부",sDeptCd[0].code);
+	objDs.setColumn(nRow,"지사",sDeptCd[1].code);
+	objDs.setColumn(nRow,"지점",sDeptCd[2].code);
+	objDs.setColumn(nRow,"보험사코드",insCd);
+	
+	objDs.setColumn(nRow,"시작일자",fv_today.substr(0,6)+"01");
+	objDs.setColumn(nRow,"종료일자","99991231");
+	objDs.setColumn(nRow,"초회수수료율",0);
+	objDs.setColumn(nRow,"총지급율",0);
+	
+	objDs.setColumn(nRow,"지급율01",0);
+	objDs.setColumn(nRow,"지급율02",0);
+	objDs.setColumn(nRow,"지급율03",0);
+	objDs.setColumn(nRow,"지급율04",0);
+	objDs.setColumn(nRow,"지급율05",0);
+	objDs.setColumn(nRow,"지급율06",0);
+	objDs.setColumn(nRow,"지급율07",0);
+	objDs.setColumn(nRow,"지급율08",0);
+	objDs.setColumn(nRow,"지급율09",0);
+	objDs.setColumn(nRow,"지급율10",0);
+	objDs.setColumn(nRow,"지급율11",0);
+	objDs.setColumn(nRow,"지급율14",0);
+	objDs.setColumn(nRow,"지급율15",0);
+	objDs.setColumn(nRow,"지급율16",0);
+	objDs.setColumn(nRow,"지급율17",0);
+	objDs.setColumn(nRow,"지급율18",0);
+	objDs.setColumn(nRow,"지급율19",0);
+	objDs.setColumn(nRow,"지급율12",0);
+	objDs.setColumn(nRow,"지급율13",0);
+	objDs.setColumn(nRow,"지급율20",0);
+	objDs.setColumn(nRow,"지급율21",0);
+	objDs.setColumn(nRow,"지급율22",0);
+	objDs.setColumn(nRow,"지급율23",0);
+	objDs.setColumn(nRow,"지급율24",0);
+	objDs.setColumn(nRow,"지급율25",0);
+	objDs.setColumn(nRow,"지급율26",0);
+	objDs.setColumn(nRow,"지급율27",0);
+	objDs.setColumn(nRow,"지급율28",0);
+	objDs.setColumn(nRow,"지급율29",0);
+	objDs.setColumn(nRow,"지급율30",0);
+	objDs.setColumn(nRow,"지급율31",0);
+	objDs.setColumn(nRow,"지급율32",0);
+	objDs.setColumn(nRow,"지급율33",0);
+	objDs.setColumn(nRow,"지급율34",0);
+	objDs.setColumn(nRow,"지급율35",0);
+	objDs.setColumn(nRow,"지급율36",0);
+}
+
+/**
+* 관리자규정 행추가
+**/
+function fn_ds_MngRule_add(sDeptCd,insCd){
+
+	//기본값 셋팅
+	var objDs = ds_MngRule;
+	var nRow = objDs.addRow();
+	
+	objDs.setColumn(nRow,"본부",sDeptCd[0].code);
+	objDs.setColumn(nRow,"지사",sDeptCd[1].code);
+	objDs.setColumn(nRow,"지점",sDeptCd[2].code);
+	
+	objDs.setColumn(nRow,"시작일자",fv_today.substr(0,6)+"01");
+	objDs.setColumn(nRow,"종료일자","99991231");
+	objDs.setColumn(nRow,"시작구간",0);
+	objDs.setColumn(nRow,"종료구간",0);
+	objDs.setColumn(nRow,"수수료율",0);
+}
+
+/**
+* 환수규정
+**/
+function fn_ds_returnRule_add(sDeptCd,insCd){
+	//기본값 셋팅
+	var objDs = ds_returnRule;
+	var nRow = objDs.addRow();
+	
+	objDs.setColumn(nRow,"본부",sDeptCd[0].code);
+	objDs.setColumn(nRow,"지사",sDeptCd[1].code);
+	objDs.setColumn(nRow,"지점",sDeptCd[2].code);
+	objDs.setColumn(nRow,"보험사코드",insCd);
+	
+	objDs.setColumn(nRow,"시작일자",fv_today.substr(0,6)+"01");
+	objDs.setColumn(nRow,"종료일자","99991231");
+	
+	objDs.setColumn(nRow,"환수율2",0);
+	objDs.setColumn(nRow,"환수율3",0);
+	objDs.setColumn(nRow,"환수율4",0);
+	objDs.setColumn(nRow,"환수율5",0);
+	objDs.setColumn(nRow,"환수율6",0);
+	objDs.setColumn(nRow,"환수율7",0);
+	objDs.setColumn(nRow,"환수율8",0);
+	objDs.setColumn(nRow,"환수율9",0);
+	objDs.setColumn(nRow,"환수율10",0);
+	objDs.setColumn(nRow,"환수율11",0);
+	objDs.setColumn(nRow,"환수율14",0);
+	objDs.setColumn(nRow,"환수율15",0);
+	objDs.setColumn(nRow,"환수율16",0);
+	objDs.setColumn(nRow,"환수율17",0);
+	objDs.setColumn(nRow,"환수율18",0);
+	objDs.setColumn(nRow,"환수율19",0);
+	objDs.setColumn(nRow,"환수율12",0);
+	objDs.setColumn(nRow,"환수율13",0);
+	objDs.setColumn(nRow,"환수율20",0);
+	objDs.setColumn(nRow,"환수율21",0);
+	objDs.setColumn(nRow,"환수율22",0);
+	objDs.setColumn(nRow,"환수율23",0);
+	objDs.setColumn(nRow,"환수율24",0);
+}                       
+
+/**
+* 성과수수료 행추가
+**/
+function fn_ds_rsltRule_add(sDeptCd,insCd){
+
+	//기본값 셋팅
+	var objDs = ds_rsltRule;
+	var nRow = objDs.addRow();
+	
+	objDs.setColumn(nRow,"본부",sDeptCd[0].code);
+	objDs.setColumn(nRow,"지사",sDeptCd[1].code);
+	objDs.setColumn(nRow,"지점",sDeptCd[2].code);
+	
+	objDs.setColumn(nRow,"시작일자",fv_today.substr(0,6)+"01");
+	objDs.setColumn(nRow,"종료일자","99991231");
+	objDs.setColumn(nRow,"시작구간",0);
+	objDs.setColumn(nRow,"종료구간",0);
+	objDs.setColumn(nRow,"수수료율",0);
+}
+
+/**
+ * 행삭제
+ */
+function btn_02_onclick(obj:Button,  e:ClickEventInfo)
+{	
+	fv_dsObj.enableevent = false;
+	fv_dsObj.deleteRow(fv_dsObj.rowposition);
+	fv_dsObj.enableevent = true;
+}
+
+/**
+* 출력
+*/
+function fn_print()
+{
+	this. print(false);
+}
+
+/**
+ * 엑셀 다운로드 호출
+ */
+function fn_excel() {
+
+	if(!comSys.showMsg(" 엑셀Export 작업을 진행하시겠습니까?","Q")) return;
+	
+	comSys.exportExcel2(fv_tpgId.exGrid00, "",fv_tpgId.text,false);   
+	
+}
+
+/*===============================================================================
+* 4.CALLBACK 콜백 처리부분
+*=============================================================================*/
+/**
+ * 조회 콜백
+ */
+
+function fn_afterSearch(ErrorCode, ErrorMsg, TrId)
+{	
+	switch(TrId){
+		case "IS15_2":
+			ds_IS15_2.insertRow(0);
+			ds_IS15_2.setColumn(0,"NM_CODE","");
+			ds_IS22.insertRow(0);
+			ds_IS22.setColumn(0,"코드","");
+			
+			
+			
+			
+			break;
+		default:
+			sta_gridListCnt.text = comSys.getGridRowCntText(fv_dsObj);
+	}
+	
+	
+}
+
+/**
+ * 저장 콜백
+ */
+function fn_afterSave(ErrorCode, ErrorMsg) 
+{
+	if(ErrorCode <> 0) {
+		comSys.showMsg("E0002","E",["저장"]); 
+	} else {
+		comSys.showMsg("I0004", "I");
+		fn_search();
+	}
+}
+
+/*===============================================================================
+* 5.사용자 FUNCTION 영역
+*=============================================================================*/
+ /**
+ * 상세구분 콤보 조회
+ */
+function fn_comboSearch()
+{
+	fsp_clear();
+	fsp_addSearch("pay:PayRuleReg_E_IS15_2", false);
+	fsp_addSearch("common:comm_IS22_s", false);
+	// connect the server 
+	fsp_callService(
+		""
+		,""
+		,""	// inDs
+		,"ds_IS15_2=ds_out ds_IS22=ds_out_is22"	// outDs
+		,"조회항목=STR_RELATION5"// args 
+		,"fn_afterSearch"
+		,false
+		,false
+		,false
+		,"IS15_2"
+		);
+}
+
+/**
+ * 상품선택 팝업
+ * @param insuCode 보험사코드
+ * @param insuName 보험명
+ * @return 선택한 상품정보
+*/
+function fn_gearchProduct(insuCode,insuName) {
+	var p = {
+        pv_sObjCD:insuCode
+        ,pv_sObjNM:insuName
+        ,pv_sInsureCD:""
+        ,pv_sInsureNM:""
+    }; // 파라미터
+	
+	// var rtn = comSys.openPopup("com::ProductList_p01.xfdl","ProductList_p01",p);
+	var rtn = comSys.openPopup("com::ProductList_p02.xfdl", "ProductList_p01", p);
+    
+    if(Base.isEmpty(rtn)){
+        return null;
+    } // End of if
+    
+    return [
+        rtn[1] // 상품명
+        ,rtn[0] // 상품코드
+    ];
+}
+/*===============================================================================
+* 6.각 COMPONENT 별 EVENT 영역
+*=============================================================================*/
+
+// 상품조회
+function Tab00_tpg_maintainRule_div_input_btn_goodsPop_onclick(obj:Button,  e:ClickEventInfo)
+{
+	var insuCode = comSys.transNullToEmpty(fv_dsObj.getColumn(fv_dsObj.rowposition,"보험사코드"));
+	var insuName = div_search.cbo_insCd.text;
+	var pop = null;
+	
+	if(insuCode == ""){
+        comSys.showMsg("보험사를 선택해주세요.","E",null);
+        return;
+	} // End of if
+	
+	pop = fn_gearchProduct(insuCode,insuName);
+	
+	if(!Base.isEmpty(pop)){
+
+        
+        fv_dsObj.setColumn(fv_dsObj.rowposition,"상품명",pop[0]);
+        fv_dsObj.setColumn(fv_dsObj.rowposition,"상품코드",pop[3]);
+	} // End of if
+}
+
+/**
+* 복사하기
+**/
+function fn_copyPaste_onkeydown(obj:exGrid, e:KeyEventInfo)
+{
+	if( e.ctrlKey && e.keycode == 67 ){
+		gfn_CopyToClipboard(obj,"100");
+	}
+	else if( e.ctrlKey && e.keycode == 86 ){	
+		gfn_CopyToClipboard(obj,"200");
+	}
+}
+
+/**
+* 보험사구분 필터
+**/
+function div_search_Radio00_onitemchanged(obj:Radio, e:ItemChangeEventInfo)
+{
+	if(e.postvalue == ""){
+		ds_IS01.filter("");
+	}else{
+		ds_IS01.filter("comSys.transNullToEmpty(CL_CODE) == '' || STR_RELATION2 == '"+e.postvalue+"'");
+	}
+	
+	div_search.cbo_insCd.value = "";
+}
+
+/**
+* 탭 이동시
+**/
+function Tab00_onchanged(obj:Tab, e:TabIndexChangeEventInfo)
+{
+	fv_tpgId = obj.components[e.postindex];
+	
+	switch(fv_tpgId.name){
+		case "tpg_jjRateRule":
+			fv_workGbn = "조정율등록";
+			fv_dsObj = ds_jjRateRule;
+		break;
+		case "tpg_maintainRule":
+			fv_workGbn = "유지수수료"; //초회/유지수수료
+			fv_dsObj 	= ds_maintainRule;
+		break;
+		case "tpg_MngRule":
+			fv_workGbn = "관리자규정";
+			fv_dsObj 	= ds_MngRule;
+		break;
+		case "tpg_returnRule":
+			fv_workGbn = "환수규정";
+			fv_dsObj 	= ds_returnRule;
+		break;
+		case "tpg_rsltRule":
+			fv_workGbn = "성과수수료";
+			fv_dsObj 	= ds_rsltRule;
+		break;
+	}
+}
+
+
+function stc_40_onclick(obj:Static,  e:ClickEventInfo)
+{
+	
+}
+]]></Script>
+  </Form>
+</FDL>

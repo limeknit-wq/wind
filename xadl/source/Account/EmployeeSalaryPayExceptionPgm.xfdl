@@ -1,0 +1,957 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<FDL version="1.5">
+  <TypeDefinition url="..\default_typedef.xml"/>
+  <Form id="EmployeeSalaryPayExceptionPgm" classname="EmployeeSalaryPayExceptionPgm" inheritanceid="" position="absolute 0 0 1041 838" titletext="내근직 급여 예외자" onload="fn_onload">
+    <Layouts>
+      <Layout>
+        <Div id="div_search" taborder="0" position2="absolute l:0 r:0 t:0 h:69" positiontype="position2" scrollbars="none" class="div_WFSA_SearchBg">
+          <Layouts>
+            <Layout>
+              <Static id="sta_dept" text="조직" class="sta_WFSA_Label" position2="absolute l:20 w:43 t:10 h:21" positiontype="position2"/>
+              <Button id="btn_testCommonBtn" taborder="44" visible="false" position2="absolute r:0 w:16 t:1px h:18" positiontype="position2" style="background:cornflowerblue stretch 8,8 left top;"/>
+              <Static id="stc_09" text="20" visible="false" position2="absolute l:0 w:20 t:10 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_15" text="10" visible="false" position2="absolute l:20 r:20 t:57 h:10" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_35" text="10" visible="false" position2="absolute l:20 r:20 t:0 h:10" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_00" text="15" visible="false" position2="absolute l:78 w:15 t:10 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_23" text="5" visible="false" position2="absolute l:19 w:1001 t:31 h:5" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="sta_cdAuthority" text="지급여부" class="sta_WFSA_Label" position2="absolute l:204 w:75 t:36 h:21" positiontype="position2"/>
+              <Static id="stc_01" text="15" visible="false" position2="absolute l:262 w:15 t:36 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Combo id="cbo_status" taborder="45" text="- 전체 -" codecolumn="codecolumn" datacolumn="datacolumn" index="0" position2="absolute l:277 w:79 t:36 h:21" positiontype="position2">
+                <Dataset id="innerdataset">
+                  <ColumnInfo>
+                    <Column id="codecolumn" size="256"/>
+                    <Column id="datacolumn" size="256"/>
+                  </ColumnInfo>
+                  <Rows>
+                    <Row>
+                      <Col id="codecolumn"/>
+                      <Col id="datacolumn">- 전체 -</Col>
+                    </Row>
+                    <Row>
+                      <Col id="codecolumn">T</Col>
+                      <Col id="datacolumn">지급</Col>
+                    </Row>
+                    <Row>
+                      <Col id="codecolumn">F</Col>
+                      <Col id="datacolumn">미지급</Col>
+                    </Row>
+                  </Rows>
+                </Dataset>
+              </Combo>
+              <exOrgan id="exOrg_dept" taborder="46" position2="absolute l:93 w:651 t:10 h:21" positiontype="position2" scrollbars="none" SetComboCnt="3" SetDeptCode="0000000001" SetCallEvent=""/>
+              <cp_monthCal id="cp_monthCal00" position2="absolute l:93 w:97 t:36 h:21" positiontype="position2" titletext="monthCalendar" taborder="47" text="cp_monthCal00" scrollbars="none"/>
+              <Static id="stc_03" text="15" visible="false" position2="absolute l:78 w:15 t:36 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="sta_cdAuthority00" text="업적년월" class="sta_WFSA_Label" position2="absolute l:20 w:73 t:36 h:21" positiontype="position2"/>
+              <Static id="stc_02" text="15" visible="false" position2="absolute l:190 w:15 t:36 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_05" text="15" visible="false" position2="absolute l:356 w:15 t:36 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Radio id="rdo_subsum" taborder="48" columncount="0" rowcount="0" index="0" codecolumn="codecolumn" datacolumn="datacolumn" value="T" direction="vertical" position2="absolute l:432 w:115 t:38 h:18" positiontype="position2" onitemchanged="div_search_rdo_subsum_onitemchanged">
+                <Dataset id="innerdataset">
+                  <ColumnInfo>
+                    <Column id="codecolumn" size="256"/>
+                    <Column id="datacolumn" size="256"/>
+                  </ColumnInfo>
+                  <Rows>
+                    <Row>
+                      <Col id="codecolumn">T</Col>
+                      <Col id="datacolumn">보기</Col>
+                    </Row>
+                    <Row>
+                      <Col id="codecolumn">F</Col>
+                      <Col id="datacolumn">숨김</Col>
+                    </Row>
+                  </Rows>
+                </Dataset>
+              </Radio>
+              <Static id="stc_04" text="15" visible="false" position2="absolute l:417 w:15 t:36 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="sta_cdAuthority01" text="지사계" class="sta_WFSA_Label" position2="absolute l:372 w:75 t:36 h:21" positiontype="position2"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <PopupDiv id="pdp_commonBtn" text="PopupDiv00" position2="absolute l:1059 w:350 t:126 h:42" positiontype="position2" style="background:lightsteelblue;" visible="false">
+          <Layouts>
+            <Layout>
+              <Button id="btn_excel" taborder="42" text="엑셀" onclick="fn_excel" position2="absolute l:290 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_print" taborder="43" text="출력" onclick="fn_print" position2="absolute l:232 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_search" taborder="44" text="조회" onclick="fn_search" position2="absolute l:175 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_delete" taborder="45" text="삭제" onclick="fn_delete" position2="absolute l:117 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_new" taborder="46" text="신규" onclick="fn_new" position2="absolute l:60 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_save" taborder="47" text="저장" onclick="fn_save" position2="absolute l:3 w:56 t:4 h:34" positiontype="position2"/>
+            </Layout>
+          </Layouts>
+        </PopupDiv>
+        <Static id="stc_40" text="15" onclick="stc_40_onclick" visible="false" position="absolute 0 69 1041 84" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <Static id="sta_gridListCnt" text="[총 &lt;b v='true'&gt;0&lt;/b&gt; 건]" usedecorate="true" class="sta_WF_GridCount" position2="absolute r:0 w:108 t:84 h:18" positiontype="position2"/>
+        <Static id="st_STitle" text="내근직 급여 예외 처리" class="sta_WF_SubTitle" position2="absolute l:2 w:174 t:60.86% h:22" positiontype="position2"/>
+        <Static id="stc_00" text="3" visible="false" position="absolute 765 533 1039 536" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <Button id="btn_02" taborder="7" text="행삭제" onclick="btn_02_onclick" class="btn_WF_GridDel" position2="absolute r:1 w:61 t:61.46% h:18" positiontype="position2"/>
+        <Button id="btn_01" taborder="8" text="행추가" onclick="btn_01_onclick" class="btn_WF_GridAdd" position2="absolute r:66 w:61 t:61.46% h:18" positiontype="position2"/>
+        <Static id="sta_gridListCnt00" text="[총 &lt;b v='true'&gt;0&lt;/b&gt; 건]" usedecorate="true" class="sta_WF_GridCount" position2="absolute r:136 w:108 t:61.46% h:18" positiontype="position2"/>
+        <Static id="stc_01" text="15" onclick="stc_40_onclick" visible="false" position="absolute 0 500 1041 515" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <exGrid id="exGrid00" taborder="9" binddataset="ds_list" autoenter="select" useinputpanel="false" cellsizingtype="col" cellmovingtype="col" position2="absolute l:1 r:1 t:101px h:47.61%" positiontype="position2" tooltiptype="hover" UseSort="false" UseAllCheck="false" UseFilter="false" UseFixCol="false" UseFind="false" UseExport="false" onheadclick="exGrid00_onheadclick" cellsizebandtype="allband">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="40" band="left"/>
+                <Column size="40" band="left"/>
+                <Column size="50" band="left"/>
+                <Column size="50" band="left"/>
+                <Column size="50" band="left"/>
+                <Column size="75" band="left"/>
+                <Column size="70" band="left"/>
+                <Column size="80" band="left"/>
+                <Column size="70"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="120"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="124"/>
+              </Columns>
+              <Rows>
+                <Row size="24" band="head"/>
+                <Row size="24" band="head"/>
+                <Row size="24"/>
+                <Row size="24" band="summ"/>
+              </Rows>
+              <Band id="head">
+                <Cell rowspan="2" displaytype="checkbox" edittype="checkbox" style="align:center;background:#dadadaff;background2:#dadadaff;" expr="0"/>
+                <Cell col="1" rowspan="2" style="background:#dadadaff;background2:#dadadaff;" text="No" taborder="undefined"/>
+                <Cell col="2" colspan="6" style="background:#dadadaff;background2:#dadadaff;" text="소속"/>
+                <Cell col="8" rowspan="2">
+                  <Cell text="급여"/>
+                  <Cell row="1" text="지급월"/>
+                </Cell>
+                <Cell col="9" rowspan="2" text="입사일자"/>
+                <Cell col="10" rowspan="2" text="퇴사일자"/>
+                <Cell col="11" rowspan="2" text="은행명"/>
+                <Cell col="12" rowspan="2" text="예금주"/>
+                <Cell col="13" rowspan="2" text="계좌번호"/>
+                <Cell col="14" rowspan="2">
+                  <Cell text="기본급"/>
+                  <Cell row="1" text="(월급여)"/>
+                </Cell>
+                <Cell col="15" rowspan="2">
+                  <Cell text="식대비"/>
+                  <Cell row="1" text="(비과세)"/>
+                </Cell>
+                <Cell col="16" rowspan="2">
+                  <Cell text="자가운전비"/>
+                  <Cell row="1" text="(비과세)"/>
+                </Cell>
+                <Cell col="17" rowspan="2" text="상여금"/>
+                <Cell col="18" rowspan="2" text="선지급수당"/>
+                <Cell col="19" rowspan="2" text="기타수당"/>
+                <Cell col="20" colspan="4" text="본인부담"/>
+                <Cell col="24" rowspan="2" text="근로소득세"/>
+                <Cell col="25" rowspan="2" text="지방소득세"/>
+                <Cell col="26" rowspan="2" text="농특세"/>
+                <Cell col="27" colspan="2" text="연말정산"/>
+                <Cell col="29" rowspan="2" text="기타공제"/>
+                <Cell col="30" colspan="5" text="회사부담"/>
+                <Cell col="35" rowspan="2" text="퇴직부담금"/>
+                <Cell col="36" rowspan="2" text="추가공제"/>
+                <Cell col="37" rowspan="2" text="지급총액"/>
+                <Cell col="38" rowspan="2" text="본인부담합계"/>
+                <Cell col="39" rowspan="2" text="회사부담합계"/>
+                <Cell col="40" rowspan="2" text="공제총액"/>
+                <Cell col="41" rowspan="2" text="지사공제총액"/>
+                <Cell col="42" rowspan="2" text="차감지급액"/>
+                <Cell col="43" rowspan="2" text="비고"/>
+                <Cell row="1" col="2" style="background:#dadadaff;background2:#dadadaff;" text="본부"/>
+                <Cell row="1" col="3" style="background:#dadadaff;background2:#dadadaff;" text="지사명"/>
+                <Cell row="1" col="4" style="background:#dadadaff;background2:#dadadaff;" text="지점명"/>
+                <Cell row="1" col="5" style="background:#dadadaff;background2:#dadadaff;" text="사원번호"/>
+                <Cell row="1" col="6" style="background:#dadadaff;background2:#dadadaff;" text="사원명"/>
+                <Cell row="1" col="7" style="background:#dadadaff;background2:#dadadaff;" text="직책"/>
+                <Cell row="1" col="20" text="국민연금"/>
+                <Cell row="1" col="21" text="건강보험"/>
+                <Cell row="1" col="22" text="요양보험"/>
+                <Cell row="1" col="23" text="고용보험"/>
+                <Cell row="1" col="27" text="환급소득세"/>
+                <Cell row="1" col="28" text="환급주민세"/>
+                <Cell row="1" col="30" text="국민연금"/>
+                <Cell row="1" col="31" text="건강보험"/>
+                <Cell row="1" col="32" text="요양보험"/>
+                <Cell row="1" col="33" text="고용보험"/>
+                <Cell row="1" col="34" text="산재보험"/>
+              </Band>
+              <Band id="body">
+                <Cell displaytype="expr:(getRowLevel(currow)&gt;0 ? &quot;normal&quot;:&quot;checkbox&quot;)" edittype="expr:(getRowLevel(currow)&gt;0 ? &quot;none&quot;:&quot;checkbox&quot;)" style="align:center;color:EXPR(getRowLevel(currow)&gt;0 ? &quot;navy&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)&gt;0 ? &quot;navy&quot;:&quot;&quot;);" text="bind:YN_TARGET"/>
+                <Cell col="1" style="align:center;" expr="currow+1"/>
+                <Cell col="2" edittype="none" style="color:EXPR(getRowLevel(currow)&gt;0 ? &quot;navy&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)&gt;0 ? &quot;navy&quot;:&quot;&quot;);" text="bind:본부명" subsumtext="expr:getColumn(currow-1, &quot;본부명&quot;)" suppress="1"/>
+                <Cell col="3" style="background:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);" text="bind:지사명" suppress="2"/>
+                <Cell col="4" edittype="none" style="linetype:EXPR(getRowType(currow)==16?'onlyhorz':'');background:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);color:EXPR(getRowLevel(currow)&gt;0 ? &quot;navy&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)&gt;0 ? &quot;navy&quot;:&quot;&quot;);" text="bind:지점명" subsumtext="expr:getColumn(currow-1, &quot;지점명&quot;)" suppress="3"/>
+                <Cell col="5" edittype="none" style="align:EXPR(getRowLevel(currow)&gt;0 ? &quot;right&quot;:&quot;&quot;);linetype:EXPR(getRowType(currow)==16?'onlyhorz':'');background:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);color:EXPR(getRowLevel(currow)&gt;0 ? &quot;navy&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)&gt;0 ? &quot;navy&quot;:&quot;&quot;);" text="bind:NO_EMP" subsumtext="지점계:"/>
+                <Cell col="6" edittype="none" style="linetype:EXPR(getRowType(currow)==16?'onlyhorz':'');background:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);color:EXPR(getRowLevel(currow)&gt;0 ? &quot;navy&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)&gt;0 ? &quot;navy&quot;:&quot;&quot;);" text="bind:NM_KORNAME"/>
+                <Cell col="7" edittype="none" style="linetype:EXPR(getRowType(currow)==16?'onlyhorz':'');background:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);color:EXPR(getRowLevel(currow)&gt;0 ? &quot;navy&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)&gt;0 ? &quot;navy&quot;:&quot;&quot;);" text="bind:CD_JOBRES"/>
+                <Cell col="8" edittype="none" style="align:center;linetype:EXPR(getRowType(currow)==16?'onlyhorz':'');background:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);color:EXPR(getRowLevel(currow)&gt;0 ? &quot;navy&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)&gt;0 ? &quot;navy&quot;:&quot;&quot;);" text="bind:PAY_YYMM" mask="EXPR(getRowLevel(currow)&gt;0 ? &quot;&quot;:&quot;@@@@-@@&quot;)" editdisplay="edit" calendardisplaynulltype="none"/>
+                <Cell col="9" displaytype="date" edittype="none" style="linetype:EXPR(getRowType(currow)==16?'onlyhorz':'');background:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);color:EXPR(getRowLevel(currow)&gt;0 ? &quot;navy&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)&gt;0 ? &quot;navy&quot;:&quot;&quot;);" text="bind:DT_COENT" calendardisplaynulltype="nulltext"/>
+                <Cell col="10" displaytype="date" edittype="none" style="linetype:EXPR(getRowType(currow)==16?'onlyhorz':'');background:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);color:EXPR(getRowLevel(currow)&gt;0 ? &quot;navy&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)&gt;0 ? &quot;navy&quot;:&quot;&quot;);" text="bind:DT_RETIRE" calendardisplaynulltype="none"/>
+                <Cell col="11" edittype="none" style="linetype:EXPR(getRowType(currow)==16?'onlyhorz':'');background:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);color:EXPR(getRowLevel(currow)&gt;0 ? &quot;navy&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)&gt;0 ? &quot;navy&quot;:&quot;&quot;);" text="bind:BANK_NAME"/>
+                <Cell col="12" edittype="none" style="linetype:EXPR(getRowType(currow)==16?'onlyhorz':'');background:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);color:EXPR(getRowLevel(currow)&gt;0 ? &quot;navy&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)&gt;0 ? &quot;navy&quot;:&quot;&quot;);" text="bind:DEPOSITOR"/>
+                <Cell col="13" edittype="none" style="background:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);color:EXPR(getRowLevel(currow)&gt;0 ? &quot;navy&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)&gt;0 ? &quot;navy&quot;:&quot;&quot;);" text="bind:ACCOUNTNUM"/>
+                <Cell col="14" displaytype="number" edittype="none" style="align:right;background:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);color:EXPR(getRowLevel(currow)&gt;0 ? &quot;navy&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)&gt;0 ? &quot;navy&quot;:&quot;&quot;);" text="bind:BASE_SALARY"/>
+                <Cell col="15" displaytype="number" edittype="none" style="align:right;background:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);color:EXPR(getRowLevel(currow)&gt;0 ? &quot;navy&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)&gt;0 ? &quot;navy&quot;:&quot;&quot;);" text="bind:NOTAX_FOOD"/>
+                <Cell col="16" displaytype="number" edittype="none" style="align:right;background:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);color:EXPR(getRowLevel(currow)&gt;0 ? &quot;navy&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)&gt;0 ? &quot;navy&quot;:&quot;&quot;);" text="bind:NOTAX_CAR"/>
+                <Cell col="17" displaytype="number" edittype="none" style="align:right;background:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);color:EXPR(getRowLevel(currow)&gt;0 ? &quot;navy&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)&gt;0 ? &quot;navy&quot;:&quot;&quot;);" text="bind:BONUS_AMT"/>
+                <Cell col="18" displaytype="number" edittype="none" style="align:right;background:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);color:EXPR(getRowLevel(currow)&gt;0 ? &quot;navy&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)&gt;0 ? &quot;navy&quot;:&quot;&quot;);" text="bind:PREPAY_AMT"/>
+                <Cell col="19" displaytype="number" edittype="none" style="align:right;background:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);color:EXPR(getRowLevel(currow)&gt;0 ? &quot;navy&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)&gt;0 ? &quot;navy&quot;:&quot;&quot;);" text="bind:ETC_AMT"/>
+                <Cell col="20" displaytype="number" edittype="none" style="align:right;background:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);color:EXPR(getRowLevel(currow)&gt;0 ? &quot;navy&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)&gt;0 ? &quot;navy&quot;:&quot;&quot;);" text="bind:PS_FOURINS1"/>
+                <Cell col="21" displaytype="number" edittype="none" style="align:right;background:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);color:EXPR(getRowLevel(currow)&gt;0 ? &quot;navy&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)&gt;0 ? &quot;navy&quot;:&quot;&quot;);" text="bind:PS_FOURINS2"/>
+                <Cell col="22" displaytype="number" edittype="none" style="align:right;background:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);color:EXPR(getRowLevel(currow)&gt;0 ? &quot;navy&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)&gt;0 ? &quot;navy&quot;:&quot;&quot;);" text="bind:PS_FOURINS3"/>
+                <Cell col="23" displaytype="number" edittype="none" style="align:right;background:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);color:EXPR(getRowLevel(currow)&gt;0 ? &quot;navy&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)&gt;0 ? &quot;navy&quot;:&quot;&quot;);" text="bind:PS_FOURINS4"/>
+                <Cell col="24" displaytype="number" edittype="none" style="align:right;background:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);color:EXPR(getRowLevel(currow)&gt;0 ? &quot;navy&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)&gt;0 ? &quot;navy&quot;:&quot;&quot;);" text="bind:TAX_INCOME"/>
+                <Cell col="25" displaytype="number" edittype="none" style="align:right;background:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);color:EXPR(getRowLevel(currow)&gt;0 ? &quot;navy&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)&gt;0 ? &quot;navy&quot;:&quot;&quot;);" text="bind:TAX_AREA"/>
+                <Cell col="26" displaytype="number" edittype="none" style="align:right;background:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);color:EXPR(getRowLevel(currow)&gt;0 ? &quot;navy&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)&gt;0 ? &quot;navy&quot;:&quot;&quot;);" text="bind:TAX_RURAL"/>
+                <Cell col="27" displaytype="number" edittype="none" style="align:right;background:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);color:EXPR(getRowLevel(currow)&gt;0 ? &quot;navy&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)&gt;0 ? &quot;navy&quot;:&quot;&quot;);" text="bind:RTNTAX_INCOME"/>
+                <Cell col="28" displaytype="number" edittype="none" style="align:right;background:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);color:EXPR(getRowLevel(currow)&gt;0 ? &quot;navy&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)&gt;0 ? &quot;navy&quot;:&quot;&quot;);" text="bind:RTNTAX_AREA"/>
+                <Cell col="29" displaytype="number" edittype="none" style="align:right;background:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);color:EXPR(getRowLevel(currow)&gt;0 ? &quot;navy&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)&gt;0 ? &quot;navy&quot;:&quot;&quot;);" text="bind:ETC_DEDUCT"/>
+                <Cell col="30" displaytype="number" edittype="none" style="align:right;background:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);color:EXPR(getRowLevel(currow)&gt;0 ? &quot;navy&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)&gt;0 ? &quot;navy&quot;:&quot;&quot;);" text="bind:CP_FOURINS1"/>
+                <Cell col="31" displaytype="number" edittype="none" style="align:right;background:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);color:EXPR(getRowLevel(currow)&gt;0 ? &quot;navy&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)&gt;0 ? &quot;navy&quot;:&quot;&quot;);" text="bind:CP_FOURINS2"/>
+                <Cell col="32" displaytype="number" edittype="none" style="align:right;background:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);color:EXPR(getRowLevel(currow)&gt;0 ? &quot;navy&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)&gt;0 ? &quot;navy&quot;:&quot;&quot;);" text="bind:CP_FOURINS3"/>
+                <Cell col="33" displaytype="number" edittype="none" style="align:right;background:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);color:EXPR(getRowLevel(currow)&gt;0 ? &quot;navy&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)&gt;0 ? &quot;navy&quot;:&quot;&quot;);" text="bind:CP_FOURINS4"/>
+                <Cell col="34" displaytype="number" edittype="none" style="align:right;background:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);color:EXPR(getRowLevel(currow)&gt;0 ? &quot;navy&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)&gt;0 ? &quot;navy&quot;:&quot;&quot;);" text="bind:CP_FOURINS5"/>
+                <Cell col="35" displaytype="number" edittype="none" style="align:right;background:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);color:EXPR(getRowLevel(currow)&gt;0 ? &quot;navy&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)&gt;0 ? &quot;navy&quot;:&quot;&quot;);" text="bind:RETIRE_FUND"/>
+                <Cell col="36" edittype="none" style="background:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);color:EXPR(getRowLevel(currow)&gt;0 ? &quot;navy&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)&gt;0 ? &quot;navy&quot;:&quot;&quot;);" text="bind:ADD_DEDUCT"/>
+                <Cell col="37" displaytype="number" edittype="none" style="align:right;background:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);color:EXPR(getRowLevel(currow)&gt;0 ? &quot;navy&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)&gt;0 ? &quot;navy&quot;:&quot;&quot;);" text="bind:PAY_TOTAL"/>
+                <Cell col="38" displaytype="number" edittype="none" style="align:right;background:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);color:EXPR(getRowLevel(currow)&gt;0 ? &quot;navy&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)&gt;0 ? &quot;navy&quot;:&quot;&quot;);" text="bind:PERS_TOTAL"/>
+                <Cell col="39" displaytype="number" edittype="none" style="align:right;background:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);color:EXPR(getRowLevel(currow)&gt;0 ? &quot;navy&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)&gt;0 ? &quot;navy&quot;:&quot;&quot;);" text="bind:CORP_TOTAL"/>
+                <Cell col="40" displaytype="number" edittype="none" style="align:right;background:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);color:EXPR(getRowLevel(currow)&gt;0 ? &quot;navy&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)&gt;0 ? &quot;navy&quot;:&quot;&quot;);" text="bind:DEDUCT_TOTAL"/>
+                <Cell col="41" displaytype="number" edittype="none" style="align:right;background:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);color:EXPR(getRowLevel(currow)&gt;0 ? &quot;navy&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)&gt;0 ? &quot;navy&quot;:&quot;&quot;);" text="bind:BR_DEDUCT_TOTAL"/>
+                <Cell col="42" displaytype="number" edittype="none" style="align:right;linetype:EXPR(getRowType(currow)==16?'onlyhorz':'');background:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);color:EXPR(getRowLevel(currow)&gt;0 ? &quot;navy&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)&gt;0 ? &quot;navy&quot;:&quot;&quot;);" text="bind:SALARY_AMOUNT"/>
+                <Cell col="43" edittype="none" style="background:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);color:EXPR(getRowLevel(currow)&gt;0 ? &quot;navy&quot;:&quot;&quot;);color2:EXPR(getRowLevel(currow)&gt;0 ? &quot;navy&quot;:&quot;&quot;);" text="bind:ETC_REMARK"/>
+              </Band>
+              <Band id="summary">
+                <Cell/>
+                <Cell col="1"/>
+                <Cell col="2"/>
+                <Cell col="3"/>
+                <Cell col="4"/>
+                <Cell col="5"/>
+                <Cell col="6"/>
+                <Cell col="7"/>
+                <Cell col="8"/>
+                <Cell col="9"/>
+                <Cell col="10"/>
+                <Cell col="11"/>
+                <Cell col="12"/>
+                <Cell col="13" text="합계"/>
+                <Cell col="14" displaytype="number" text="expr:getSum(&quot;BASE_SALARY&quot;)"/>
+                <Cell col="15" displaytype="number" text="expr:getSum(&quot;NOTAX_FOOD&quot;)"/>
+                <Cell col="16" displaytype="number" text="expr:getSum(&quot;NOTAX_CAR&quot;)"/>
+                <Cell col="17" displaytype="number" text="expr:getSum(&quot;BONUS_AMT&quot;)"/>
+                <Cell col="18" displaytype="number" text="expr:getSum(&quot;PREPAY_AMT&quot;)"/>
+                <Cell col="19" displaytype="number" text="expr:getSum(&quot;ETC_AMT&quot;)"/>
+                <Cell col="20" displaytype="number" text="expr:getSum(&quot;PS_FOURINS1&quot;)"/>
+                <Cell col="21" displaytype="number" text="expr:getSum(&quot;PS_FOURINS2&quot;)"/>
+                <Cell col="22" displaytype="number" text="expr:getSum(&quot;PS_FOURINS3&quot;)"/>
+                <Cell col="23" displaytype="number" text="expr:getSum(&quot;PS_FOURINS4&quot;)"/>
+                <Cell col="24" displaytype="number" text="expr:getSum(&quot;TAX_INCOME&quot;)"/>
+                <Cell col="25" displaytype="number" text="expr:getSum(&quot;TAX_AREA&quot;)"/>
+                <Cell col="26" displaytype="number" text="expr:getSum(&quot;TAX_RURAL&quot;)"/>
+                <Cell col="27" displaytype="number" text="expr:getSum(&quot;RTNTAX_INCOME&quot;)"/>
+                <Cell col="28" displaytype="number" text="expr:getSum(&quot;RTNTAX_AREA&quot;)"/>
+                <Cell col="29" displaytype="number" text="expr:getSum(&quot;ETC_DEDUCT&quot;)"/>
+                <Cell col="30" displaytype="number" text="expr:getSum(&quot;CP_FOURINS1&quot;)"/>
+                <Cell col="31" displaytype="number" text="expr:getSum(&quot;CP_FOURINS2&quot;)"/>
+                <Cell col="32" displaytype="number" text="expr:getSum(&quot;CP_FOURINS3&quot;)"/>
+                <Cell col="33" displaytype="number" text="expr:getSum(&quot;CP_FOURINS4&quot;)"/>
+                <Cell col="34" displaytype="number" text="expr:getSum(&quot;CP_FOURINS5&quot;)"/>
+                <Cell col="35" displaytype="number" text="expr:getSum(&quot;RETIRE_FUND&quot;)"/>
+                <Cell col="36"/>
+                <Cell col="37" displaytype="number" text="expr:getSum(&quot;PAY_TOTAL&quot;)"/>
+                <Cell col="38" displaytype="number" text="expr:getSum(&quot;PERS_TOTAL&quot;)"/>
+                <Cell col="39" displaytype="number" text="expr:getSum(&quot;CORP_TOTAL&quot;)"/>
+                <Cell col="40" displaytype="number" text="expr:getSum(&quot;DEDUCT_TOTAL&quot;)"/>
+                <Cell col="41" displaytype="number" text="expr:getSum(&quot;BR_DEDUCT_TOTAL&quot;)"/>
+                <Cell col="42" displaytype="number" text="expr:getSum(&quot;SALARY_AMOUNT&quot;)"/>
+              </Band>
+            </Format>
+          </Formats>
+        </exGrid>
+        <exGrid id="exGrid01" taborder="10" binddataset="ds_excep" autoenter="select" useinputpanel="false" cellsizingtype="col" cellmovingtype="col" position2="absolute l:1 r:1 t:63.96% h:35.92%" positiontype="position2" tooltiptype="hover" UseSort="false" UseAllCheck="false" UseFilter="false" UseFixCol="false" UseFind="false" UseExport="false" cellsizebandtype="allband">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="40" band="left"/>
+                <Column size="40" band="left"/>
+                <Column size="50" band="left"/>
+                <Column size="50" band="left"/>
+                <Column size="50" band="left"/>
+                <Column size="75" band="left"/>
+                <Column size="70" band="left"/>
+                <Column size="80" band="left"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="120"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="124"/>
+              </Columns>
+              <Rows>
+                <Row size="24" band="head"/>
+                <Row size="24" band="head"/>
+                <Row size="24"/>
+                <Row size="24" band="summ"/>
+              </Rows>
+              <Band id="head">
+                <Cell rowspan="2" displaytype="checkbox" edittype="checkbox" style="align:center;background:#dadadaff;background2:#dadadaff;" expr="0"/>
+                <Cell col="1" rowspan="2" style="background:#dadadaff;background2:#dadadaff;" text="No" taborder="undefined"/>
+                <Cell col="2" colspan="6" style="background:#dadadaff;background2:#dadadaff;" text="소속"/>
+                <Cell col="8" rowspan="2" text="입사일자"/>
+                <Cell col="9" rowspan="2" text="퇴사일자"/>
+                <Cell col="10" rowspan="2" text="은행명"/>
+                <Cell col="11" rowspan="2" text="예금주"/>
+                <Cell col="12" rowspan="2" text="계좌번호"/>
+                <Cell col="13" rowspan="2">
+                  <Cell text="기본급"/>
+                  <Cell row="1" text="(월급여)"/>
+                </Cell>
+                <Cell col="14" rowspan="2">
+                  <Cell text="식대비"/>
+                  <Cell row="1" text="(비과세)"/>
+                </Cell>
+                <Cell col="15" rowspan="2">
+                  <Cell text="자가운전비"/>
+                  <Cell row="1" text="(비과세)"/>
+                </Cell>
+                <Cell col="16" rowspan="2" text="상여금"/>
+                <Cell col="17" rowspan="2" text="선지급수당"/>
+                <Cell col="18" rowspan="2" text="기타수당"/>
+                <Cell col="19" colspan="4" text="본인부담"/>
+                <Cell col="23" rowspan="2" text="근로소득세"/>
+                <Cell col="24" rowspan="2" text="지방소득세"/>
+                <Cell col="25" rowspan="2" text="농특세"/>
+                <Cell col="26" colspan="2" text="연말정산"/>
+                <Cell col="28" rowspan="2" text="기타공제"/>
+                <Cell col="29" colspan="5" text="회사부담"/>
+                <Cell col="34" rowspan="2" text="퇴직부담금"/>
+                <Cell col="35" rowspan="2" text="추가공제"/>
+                <Cell col="36" rowspan="2" text="지급총액"/>
+                <Cell col="37" rowspan="2" text="본인부담합계"/>
+                <Cell col="38" rowspan="2" text="회사부담합계"/>
+                <Cell col="39" rowspan="2" text="공제총액"/>
+                <Cell col="40" rowspan="2" text="지사공제총액"/>
+                <Cell col="41" rowspan="2" text="차감지급액"/>
+                <Cell col="42" rowspan="2" text="비고"/>
+                <Cell row="1" col="2" style="background:#dadadaff;background2:#dadadaff;" text="본부"/>
+                <Cell row="1" col="3" style="background:#dadadaff;background2:#dadadaff;" text="지사"/>
+                <Cell row="1" col="4" style="background:#dadadaff;background2:#dadadaff;" text="지점명"/>
+                <Cell row="1" col="5" style="background:#dadadaff;background2:#dadadaff;" text="사원번호"/>
+                <Cell row="1" col="6" style="background:#dadadaff;background2:#dadadaff;" text="사원명"/>
+                <Cell row="1" col="7" style="background:#dadadaff;background2:#dadadaff;" text="직책"/>
+                <Cell row="1" col="19" text="국민연금"/>
+                <Cell row="1" col="20" text="건강보험"/>
+                <Cell row="1" col="21" text="요양보험"/>
+                <Cell row="1" col="22" text="고용보험"/>
+                <Cell row="1" col="26" text="환급소득세"/>
+                <Cell row="1" col="27" text="환급주민세"/>
+                <Cell row="1" col="29" text="국민연금"/>
+                <Cell row="1" col="30" text="건강보험"/>
+                <Cell row="1" col="31" text="요양보험"/>
+                <Cell row="1" col="32" text="고용보험"/>
+                <Cell row="1" col="33" text="산재보험"/>
+              </Band>
+              <Band id="body">
+                <Cell displaytype="checkbox" edittype="checkbox" style="align:center;" text="bind:YN_TARGET"/>
+                <Cell col="1" style="align:center;" expr="currow+1"/>
+                <Cell col="2" text="bind:본부명" suppress="1"/>
+                <Cell col="3" text="bind:지사명"/>
+                <Cell col="4" style="linetype:EXPR(getRowType(currow)==16?'onlyhorz':'');" text="bind:지점명" suppress="2"/>
+                <Cell col="5" style="linetype:EXPR(getRowType(currow)==16?'onlyhorz':'');background:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);" text="bind:NO_EMP"/>
+                <Cell col="6" style="linetype:EXPR(getRowType(currow)==16?'onlyhorz':'');background:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);" text="bind:NM_KORNAME"/>
+                <Cell col="7" style="linetype:EXPR(getRowType(currow)==16?'onlyhorz':'');background:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);" text="bind:CD_JOBRES"/>
+                <Cell col="8" displaytype="date" style="linetype:EXPR(getRowType(currow)==16?'onlyhorz':'');background:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);" text="bind:DT_COENT" calendardisplaynulltype="nulltext"/>
+                <Cell col="9" displaytype="date" style="linetype:EXPR(getRowType(currow)==16?'onlyhorz':'');background:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);" text="bind:DT_RETIRE" calendardisplaynulltype="none"/>
+                <Cell col="10" edittype="normal" style="linetype:EXPR(getRowType(currow)==16?'onlyhorz':'');background:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);" text="bind:BANK_NAME"/>
+                <Cell col="11" edittype="normal" style="linetype:EXPR(getRowType(currow)==16?'onlyhorz':'');background:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);" text="bind:DEPOSITOR"/>
+                <Cell col="12" edittype="normal" style="align:EXPR(getRowLevel(currow)&gt;0 ? &quot;right&quot;:&quot;&quot;);background:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);" text="bind:ACCOUNTNUM"/>
+                <Cell col="13" displaytype="number" edittype="normal" style="align:right;background:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);" text="bind:BASE_SALARY"/>
+                <Cell col="14" displaytype="number" edittype="normal" style="align:right;background:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);" text="bind:NOTAX_FOOD"/>
+                <Cell col="15" displaytype="number" edittype="normal" style="align:right;background:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);" text="bind:NOTAX_CAR"/>
+                <Cell col="16" displaytype="number" edittype="normal" style="align:right;background:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);" text="bind:BONUS_AMT"/>
+                <Cell col="17" displaytype="number" edittype="normal" style="align:right;background:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);" text="bind:PREPAY_AMT"/>
+                <Cell col="18" displaytype="number" edittype="normal" style="align:right;background:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);" text="bind:ETC_AMT"/>
+                <Cell col="19" displaytype="number" edittype="normal" style="align:right;background:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);" text="bind:PS_FOURINS1"/>
+                <Cell col="20" displaytype="number" edittype="normal" style="align:right;background:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);" text="bind:PS_FOURINS2"/>
+                <Cell col="21" displaytype="number" edittype="normal" style="align:right;background:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);" text="bind:PS_FOURINS3"/>
+                <Cell col="22" displaytype="number" edittype="normal" style="align:right;background:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);" text="bind:PS_FOURINS4"/>
+                <Cell col="23" displaytype="number" edittype="normal" style="align:right;background:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);" text="bind:TAX_INCOME"/>
+                <Cell col="24" displaytype="number" edittype="normal" style="align:right;background:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);" text="bind:TAX_AREA"/>
+                <Cell col="25" displaytype="number" edittype="normal" style="align:right;background:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);" text="bind:TAX_RURAL"/>
+                <Cell col="26" displaytype="number" edittype="normal" style="align:right;background:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);" text="bind:RTNTAX_INCOME"/>
+                <Cell col="27" displaytype="number" edittype="normal" style="align:right;background:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);" text="bind:RTNTAX_AREA"/>
+                <Cell col="28" displaytype="number" edittype="normal" style="align:right;background:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);" text="bind:ETC_DEDUCT"/>
+                <Cell col="29" displaytype="number" edittype="normal" style="align:right;background:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);" text="bind:CP_FOURINS1"/>
+                <Cell col="30" displaytype="number" edittype="normal" style="align:right;background:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);" text="bind:CP_FOURINS2"/>
+                <Cell col="31" displaytype="number" edittype="normal" style="align:right;background:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);" text="bind:CP_FOURINS3"/>
+                <Cell col="32" displaytype="number" edittype="normal" style="align:right;background:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);" text="bind:CP_FOURINS4"/>
+                <Cell col="33" displaytype="number" edittype="normal" style="align:right;background:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);" text="bind:CP_FOURINS5"/>
+                <Cell col="34" displaytype="number" edittype="normal" style="align:right;background:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);" text="bind:RETIRE_FUND"/>
+                <Cell col="35" edittype="none" style="background:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);" text="bind:ADD_DEDUCT"/>
+                <Cell col="36" displaytype="number" edittype="normal" style="align:right;background:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);" text="bind:PAY_TOTAL"/>
+                <Cell col="37" displaytype="number" edittype="normal" style="align:right;background:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);" text="bind:PERS_TOTAL"/>
+                <Cell col="38" displaytype="number" edittype="normal" style="align:right;background:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);" text="bind:CORP_TOTAL"/>
+                <Cell col="39" displaytype="number" edittype="normal" style="align:right;background:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);" text="bind:DEDUCT_TOTAL"/>
+                <Cell col="40" displaytype="number" edittype="none" style="align:right;background:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);" text="bind:BR_DEDUCT_TOTAL"/>
+                <Cell col="41" displaytype="number" edittype="normal" style="align:right;linetype:EXPR(getRowType(currow)==16?'onlyhorz':'');background:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);" text="bind:SALARY_AMOUNT"/>
+                <Cell col="42" edittype="normal" style="background:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;#e6e6fa6b&quot;:&quot;&quot;);" text="bind:ETC_REMARK"/>
+              </Band>
+              <Band id="summary">
+                <Cell/>
+                <Cell col="1"/>
+                <Cell col="2"/>
+                <Cell col="3"/>
+                <Cell col="4"/>
+                <Cell col="5"/>
+                <Cell col="6"/>
+                <Cell col="7"/>
+                <Cell col="8"/>
+                <Cell col="9"/>
+                <Cell col="10"/>
+                <Cell col="11"/>
+                <Cell col="12" text="합계"/>
+                <Cell col="13" displaytype="number" text="expr:getSum(&quot;BASE_SALARY&quot;)"/>
+                <Cell col="14" displaytype="number" text="expr:getSum(&quot;NOTAX_FOOD&quot;)"/>
+                <Cell col="15" displaytype="number" text="expr:getSum(&quot;NOTAX_CAR&quot;)"/>
+                <Cell col="16" displaytype="number" text="expr:getSum(&quot;BONUS_AMT&quot;)"/>
+                <Cell col="17" displaytype="number" text="expr:getSum(&quot;PREPAY_AMT&quot;)"/>
+                <Cell col="18" displaytype="number" text="expr:getSum(&quot;ETC_AMT&quot;)"/>
+                <Cell col="19" displaytype="number" text="expr:getSum(&quot;PS_FOURINS1&quot;)"/>
+                <Cell col="20" displaytype="number" text="expr:getSum(&quot;PS_FOURINS2&quot;)"/>
+                <Cell col="21" displaytype="number" text="expr:getSum(&quot;PS_FOURINS3&quot;)"/>
+                <Cell col="22" displaytype="number" text="expr:getSum(&quot;PS_FOURINS4&quot;)"/>
+                <Cell col="23" displaytype="number" text="expr:getSum(&quot;TAX_INCOME&quot;)"/>
+                <Cell col="24" displaytype="number" text="expr:getSum(&quot;TAX_AREA&quot;)"/>
+                <Cell col="25" displaytype="number" text="expr:getSum(&quot;TAX_RURAL&quot;)"/>
+                <Cell col="26" displaytype="number" text="expr:getSum(&quot;RTNTAX_INCOME&quot;)"/>
+                <Cell col="27" displaytype="number" text="expr:getSum(&quot;RTNTAX_AREA&quot;)"/>
+                <Cell col="28" displaytype="number" text="expr:getSum(&quot;ETC_DEDUCT&quot;)"/>
+                <Cell col="29" displaytype="number" text="expr:getSum(&quot;CP_FOURINS1&quot;)"/>
+                <Cell col="30" displaytype="number" text="expr:getSum(&quot;CP_FOURINS2&quot;)"/>
+                <Cell col="31" displaytype="number" text="expr:getSum(&quot;CP_FOURINS3&quot;)"/>
+                <Cell col="32" displaytype="number" text="expr:getSum(&quot;CP_FOURINS4&quot;)"/>
+                <Cell col="33" displaytype="number" text="expr:getSum(&quot;CP_FOURINS5&quot;)"/>
+                <Cell col="34" displaytype="number" text="expr:getSum(&quot;RETIRE_FUND&quot;)"/>
+                <Cell col="35"/>
+                <Cell col="36" displaytype="number" text="expr:getSum(&quot;PAY_TOTAL&quot;)"/>
+                <Cell col="37" displaytype="number" text="expr:getSum(&quot;PERS_TOTAL&quot;)"/>
+                <Cell col="38" displaytype="number" text="expr:getSum(&quot;CORP_TOTAL&quot;)"/>
+                <Cell col="39" displaytype="number" text="expr:getSum(&quot;DEDUCT_TOTAL&quot;)"/>
+                <Cell col="40" displaytype="number" text="expr:getSum(&quot;BR_DEDUCT_TOTAL&quot;)"/>
+                <Cell col="41" displaytype="number" text="expr:getSum(&quot;SALARY_AMOUNT&quot;)"/>
+              </Band>
+            </Format>
+          </Formats>
+        </exGrid>
+      </Layout>
+    </Layouts>
+    <Objects>
+      <Dataset id="ds_list" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false" keystring="&quot;G:CD_BRANCH,S:+순서2&quot;">
+        <ColumnInfo>
+          <Column id="순서2" type="STRING" size="256"/>
+          <Column id="PAY_YYMM" size="6" type="STRING"/>
+          <Column id="NO_EMP" size="10" type="STRING"/>
+          <Column id="NM_KORNAME" size="30" type="STRING"/>
+          <Column id="ETC_REMARK" size="100" type="STRING"/>
+          <Column id="CD_BRANCH" size="10" type="STRING"/>
+          <Column id="본부명" type="STRING" size="256"/>
+          <Column id="지사명" type="STRING" size="256"/>
+          <Column id="지점명" type="STRING" size="256"/>
+          <Column id="CD_JOBRES" size="10" type="STRING"/>
+          <Column id="DT_COENT" size="8" type="STRING"/>
+          <Column id="DT_RETIRE" size="8" type="STRING"/>
+          <Column id="NO_RES" size="13" type="STRING"/>
+          <Column id="BANK_NAME" size="20" type="STRING"/>
+          <Column id="ACCOUNTNUM" size="20" type="STRING"/>
+          <Column id="DEPOSITOR" size="30" type="STRING"/>
+          <Column id="BASE_SALARY" size="20" type="BIGDECIMAL"/>
+          <Column id="NOTAX_FOOD" size="20" type="BIGDECIMAL"/>
+          <Column id="NOTAX_CAR" size="20" type="BIGDECIMAL"/>
+          <Column id="BONUS_AMT" size="20" type="BIGDECIMAL"/>
+          <Column id="PREPAY_AMT" size="20" type="BIGDECIMAL"/>
+          <Column id="ETC_AMT" size="20" type="BIGDECIMAL"/>
+          <Column id="PS_FOURINS1" size="20" type="BIGDECIMAL"/>
+          <Column id="PS_FOURINS2" size="20" type="BIGDECIMAL"/>
+          <Column id="PS_FOURINS3" size="20" type="BIGDECIMAL"/>
+          <Column id="PS_FOURINS4" size="20" type="BIGDECIMAL"/>
+          <Column id="TAX_INCOME" size="20" type="BIGDECIMAL"/>
+          <Column id="TAX_AREA" size="20" type="BIGDECIMAL"/>
+          <Column id="TAX_RURAL" size="20" type="BIGDECIMAL"/>
+          <Column id="RTNTAX_INCOME" size="20" type="BIGDECIMAL"/>
+          <Column id="RTNTAX_AREA" size="20" type="BIGDECIMAL"/>
+          <Column id="ETC_DEDUCT" size="20" type="BIGDECIMAL"/>
+          <Column id="CP_FOURINS1" size="20" type="BIGDECIMAL"/>
+          <Column id="CP_FOURINS2" size="20" type="BIGDECIMAL"/>
+          <Column id="CP_FOURINS3" size="20" type="BIGDECIMAL"/>
+          <Column id="CP_FOURINS4" size="20" type="BIGDECIMAL"/>
+          <Column id="CP_FOURINS5" size="20" type="BIGDECIMAL"/>
+          <Column id="RETIRE_FUND" size="20" type="BIGDECIMAL"/>
+          <Column id="ADD_DEDUCT" size="20" type="BIGDECIMAL"/>
+          <Column id="PAY_TOTAL" size="20" type="BIGDECIMAL"/>
+          <Column id="PERS_TOTAL" size="20" type="BIGDECIMAL"/>
+          <Column id="CORP_TOTAL" size="20" type="BIGDECIMAL"/>
+          <Column id="DEDUCT_TOTAL" size="20" type="BIGDECIMAL"/>
+          <Column id="BR_DEDUCT_TOTAL" size="20" type="BIGDECIMAL"/>
+          <Column id="SALARY_AMOUNT" size="20" type="BIGDECIMAL"/>
+          <Column id="YN_CONFIRM" size="10" type="STRING"/>
+          <Column id="YN_SEND" size="1" type="STRING"/>
+          <Column id="YN_CLOSE" size="1" type="STRING"/>
+          <Column id="YN_TARGET" type="STRING" size="1"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_excep" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="PAY_YYMM" size="6" type="STRING"/>
+          <Column id="NO_EMP" size="10" type="STRING"/>
+          <Column id="NM_KORNAME" size="30" type="STRING"/>
+          <Column id="ETC_REMARK" size="100" type="STRING"/>
+          <Column id="CD_BRANCH" size="10" type="STRING"/>
+          <Column id="본부명" type="STRING" size="256"/>
+          <Column id="지사명" type="STRING" size="256"/>
+          <Column id="지점명" type="STRING" size="256"/>
+          <Column id="CD_JOBRES" size="10" type="STRING"/>
+          <Column id="DT_COENT" size="8" type="STRING"/>
+          <Column id="DT_RETIRE" size="8" type="STRING"/>
+          <Column id="NO_RES" size="13" type="STRING"/>
+          <Column id="BANK_NAME" size="20" type="STRING"/>
+          <Column id="ACCOUNTNUM" size="20" type="STRING"/>
+          <Column id="DEPOSITOR" size="30" type="STRING"/>
+          <Column id="BASE_SALARY" size="20" type="BIGDECIMAL"/>
+          <Column id="NOTAX_FOOD" size="20" type="BIGDECIMAL"/>
+          <Column id="NOTAX_CAR" size="20" type="BIGDECIMAL"/>
+          <Column id="BONUS_AMT" size="20" type="BIGDECIMAL"/>
+          <Column id="PREPAY_AMT" size="20" type="BIGDECIMAL"/>
+          <Column id="ETC_AMT" size="20" type="BIGDECIMAL"/>
+          <Column id="PS_FOURINS1" size="20" type="BIGDECIMAL"/>
+          <Column id="PS_FOURINS2" size="20" type="BIGDECIMAL"/>
+          <Column id="PS_FOURINS3" size="20" type="BIGDECIMAL"/>
+          <Column id="PS_FOURINS4" size="20" type="BIGDECIMAL"/>
+          <Column id="TAX_INCOME" size="20" type="BIGDECIMAL"/>
+          <Column id="TAX_AREA" size="20" type="BIGDECIMAL"/>
+          <Column id="TAX_RURAL" size="20" type="BIGDECIMAL"/>
+          <Column id="RTNTAX_INCOME" size="20" type="BIGDECIMAL"/>
+          <Column id="RTNTAX_AREA" size="20" type="BIGDECIMAL"/>
+          <Column id="ETC_DEDUCT" size="20" type="BIGDECIMAL"/>
+          <Column id="CP_FOURINS1" size="20" type="BIGDECIMAL"/>
+          <Column id="CP_FOURINS2" size="20" type="BIGDECIMAL"/>
+          <Column id="CP_FOURINS3" size="20" type="BIGDECIMAL"/>
+          <Column id="CP_FOURINS4" size="20" type="BIGDECIMAL"/>
+          <Column id="CP_FOURINS5" size="20" type="BIGDECIMAL"/>
+          <Column id="RETIRE_FUND" size="20" type="BIGDECIMAL"/>
+          <Column id="ADD_DEDUCT" size="20" type="BIGDECIMAL"/>
+          <Column id="PAY_TOTAL" size="20" type="BIGDECIMAL"/>
+          <Column id="PERS_TOTAL" size="20" type="BIGDECIMAL"/>
+          <Column id="CORP_TOTAL" size="20" type="BIGDECIMAL"/>
+          <Column id="DEDUCT_TOTAL" size="20" type="BIGDECIMAL"/>
+          <Column id="BR_DEDUCT_TOTAL" size="20" type="BIGDECIMAL"/>
+          <Column id="SALARY_AMOUNT" size="20" type="BIGDECIMAL"/>
+          <Column id="YN_SEND" size="1" type="STRING"/>
+          <Column id="YN_TARGET" type="STRING" size="1"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_input" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="CD_DEPT" size="20" type="STRING"/>
+          <Column id="SPAY_YYMM" size="12" type="STRING"/>
+          <Column id="YN_SEND" size="2" type="STRING"/>
+        </ColumnInfo>
+        <Rows>
+          <Row/>
+        </Rows>
+      </Dataset>
+    </Objects>
+    <Script type="xscript4.0"><![CDATA[// /********************************************************************************
+//  * Name			: EmployeeSalaryPayExceptionPgm.xfdl
+//  * Title			: 내근직 급여 예외자
+//  * Desc			: 내근직 급여 예외자
+//  * 작성자		: 손혜진
+//  * 작성일		: 2016.04.21
+//  * 변경사항	:  
+//  *******************************************************************************/
+/*===============================================================================
+ * 1.FORM 변수 선언 영역
+ *=============================================================================*/
+ include "lib::comLib.xjs"; //공통함수 호출
+
+var fv_Date;
+
+ var gv_IsGridCheckAll = 0; // 그리드 전체 체크
+/*===============================================================================
+ * 2. Form oninit/onload event 처리
+ *=============================================================================*/
+/**
+ * 화면 온로드 이벤트
+ */
+function fn_onload(obj:Form, e:LoadEventInfo)
+{
+	gfn_loadForm(obj);
+
+	
+	//밸리데이션 설정
+	//exGrid00.valid = "APP_YYMM|required^CD_JOBRES|required^YN_USE|required";
+
+	//공통코드 설정
+	var param = [
+
+			 {code:"IS10", dsName:"ds_IS10", targetObj:exGrid00, bindcolumn:"CD_JOBRES",edit:"false"} // 직책
+			 ,{code:"IS10", dsName:"ds_IS10_2", targetObj:exGrid01, bindcolumn:"CD_JOBRES",edit:"false"} // 직책
+	         ,{code:"IS98", dsName:"ds_IS98", targetObj:exGrid00, bindcolumn:"YN_USE",edit:"false"} // 상태
+
+		];
+		
+	//공통코드 가져오기
+	gfn_comCode(param);	
+
+}  
+
+
+/**
+ * 공통코드 후처리
+ */
+function fn_afterOnload()
+{
+    
+}
+
+/*===============================================================================
+ * 3.FORM 공통 FUNCTION 영역 
+ *=============================================================================*/
+ 
+/**
+ * 조회
+ */
+function fn_search()
+{
+	var sDeptCd = fn_ogranLastVal();
+	
+	var sDate = div_search.cp_monthCal00.getData();
+	var sYN	= comSys.transNullToEmpty(div_search.cbo_status.value);
+	
+	
+	
+		ds_input.setColumn(0,"CD_DEPT",sDeptCd); 
+		ds_input.setColumn(0,"SPAY_YYMM",sDate);
+		ds_input.setColumn(0,"YN_SEND",sYN);
+		
+		fsp_clear();
+		fsp_addSearch("account:EmployeeSalaryPayExceptionPgm_M_s", false);
+		fsp_addSearch("account:EmployeeSalaryPayExceptionPgm_ET_s", false);
+		// connect the server 
+		fsp_callService(
+			""
+			,""
+			,"ds_input=ds_input"	// inDs
+			,"ds_list=ds_output1"
+			+" ds_excep=ds_output2"// outDs
+			,""// args 
+			,"fn_afterSearch"
+			,true
+			);
+}
+
+/**
+ * 저장 호출
+ */
+function fn_save()
+{	
+
+    
+     //저장할(변경또는 추가) 데이터가 없으면 취소
+    if(!comSys.isDsUpdateChk(ds_excep))
+    {
+        comSys.showMsg("I0010","I");
+        
+        return;
+    }
+    
+    //밸리데이션 체크
+   
+  // if(!comValid.isValid(exGrid00)) return;
+
+
+   
+    //저장하시겠습니까 질의
+    if(comSys.showMsg("C0001","Q"))
+    {
+        
+		fsp_clear();
+		fsp_addSave(
+			"account:EmployeeSalaryPayExceptionPgm_iu"	// insert
+			, "account:EmployeeSalaryPayExceptionPgm_iu"	// update
+			, "account:EmployeeSalaryPayExceptionPgm_d"	// delete
+			, ""	// flag column 명
+			, ""	// key sql id
+			, 0	// key 증가 값
+			, "" 
+			, 0 
+			, "N"	// 실행타입
+		);
+		// 서버 호출 
+		
+		
+		fsp_callService(
+			""
+			,""
+			,"ds_input=ds_excep:U"	// inDs
+			,""	// outDs
+			,""	// args 
+			,"fn_afterSave"
+			,false
+		);
+	}
+}
+
+
+
+
+/**
+ * 전체 체크
+ */
+function gf_SetGridCheckAll(obj:Grid, e:GridClickEventInfo)
+{
+	var dsObj = eval(obj.binddataset);
+	
+	var v_Colid = obj.getCellProperty("body", e.col, "text").replace("bind:", "");
+	
+	gv_IsGridCheckAll = (gv_IsGridCheckAll ? 0 : 1);
+	
+	obj.setCellProperty( "Head", e.col, "expr", gv_IsGridCheckAll);
+
+	dsObj.enableevent = false;
+	
+	for (var i=0; i<dsObj.getRowCount(); i++) {
+		dsObj.setColumn(i, v_Colid, gv_IsGridCheckAll);
+	}
+	
+	if(e.col == 1 && gv_IsGridCheckAll==0){
+		for (var i=0; i<dsObj.getRowCount(); i++) {
+		dsObj.setColumn(i, "YN_TARGET", "0");
+		}
+	}
+	
+	if(e.col == 1 && gv_IsGridCheckAll == 1){
+		for (var i=0; i<dsObj.getRowCount(); i++) {
+				dsObj.setColumn(i, "YN_TARGET", "1");
+		}
+	}
+		
+	dsObj.enableevent = true;
+		
+		
+}
+/**
+ * 행추가
+ */
+function btn_01_onclick(obj:Button,  e:ClickEventInfo)
+{	  
+  
+	if (ds_list.rowcount == 0)
+        {
+            alert("추가할 데이터가 없습니다.")
+            return;
+        }
+  
+	var sData = "";
+	var nRow = "";
+
+	for (var i=0; i<ds_list.getRowCount(); i++) {
+	
+		sData = ds_list.getColumn(i,"YN_TARGET");
+		
+		if(sData == '1'){
+			nRow = ds_excep.addRow();
+			ds_excep.copyRow(nRow,ds_list,i);
+		}
+	
+	}
+               	
+}
+
+
+/**
+ * 행삭제
+ */
+function btn_02_onclick(obj:Button,  e:ClickEventInfo)
+{
+	ds_excep.enableevent = false;
+	ds_excep.deleteRow(ds_excep.rowposition);
+	ds_excep.enableevent = true;
+
+}
+
+
+
+
+/**
+ * 엑셀 다운로드 호출
+ */
+function fn_excel() {
+
+
+if(comSys.showMsg(" 엑셀Export 작업을 진행하시겠습니까?","Q")){ 
+      comSys.exportExcel2(exGrid01, "","Sheet1",false);   
+   }
+
+}
+
+/*===============================================================================
+* 4.CALLBACK 콜백 처리부분
+*=============================================================================*/
+/**
+ * 조회 콜백
+ */
+
+function fn_afterSearch(ErrorCode, ErrorMsg)
+{	
+	sta_gridListCnt.text = comSys.getGridRowCntText(ds_list);
+	sta_gridListCnt00.text = comSys.getGridRowCntText(ds_excep);
+		
+
+}
+
+
+/**
+ * 저장 콜백
+ */
+function fn_afterSave(ErrorCode, ErrorMsg) 
+{
+    if(ErrorCode > -1)
+    {
+        comSys.showMsg("I0004","I");
+        
+        fn_search();
+        
+    }
+}
+
+
+/*===============================================================================
+* 5.사용자 FUNCTION 영역
+*=============================================================================*/
+/**
+ * 선택된 조직 최종값
+ */
+ function fn_ogranLastVal()
+{
+   var aData = div_search.exOrg_dept.getData();
+   var sDeptCd = "";
+
+   for(var i=0; i<aData.length; i++)
+   {
+        if(!Base.isEmpty(aData[i].code))  sDeptCd = aData[i].code;
+   }
+   
+   if(sDeptCd ==''){
+      sDeptCd = '0000000001';  /// 회사전체...
+      //comSys.showMsg("E0002","W",["조직을 선택하세요"]);
+   }
+   return sDeptCd;
+   
+ } 
+
+
+/*===============================================================================
+* 6.각 COMPONENT 별 EVENT 영역
+*=============================================================================*/
+
+
+/**
+ * 정산대상 전체 선택
+ */
+function exGrid00_onheadclick(obj:Grid, e:GridClickEventInfo)
+{	
+	
+	if (e.col == 0) {
+		gf_SetGridCheckAll(obj, e);
+	}
+}
+
+//ds_list.getRowType(currow)==16
+//ds_list.getRowLevel(currow)<0
+
+
+
+// function div_search_rdo_subsum_onitemchanged(obj:Radio, e:ItemChangeEventInfo)
+// {
+// 	if(obj.value=='T'){ //열기	   
+// 	    ds_list.keystring = "G:지점명";
+// 	} 
+// 	else {// 닫기	   
+// 	   ds_list.keystring = "";   
+// 	}
+// 	
+//     
+// }
+
+function div_search_rdo_subsum_onitemchanged(obj:Radio, e:ItemChangeEventInfo)
+{
+	
+	if(obj.value == 'T'){
+		ds_list.keystring = "G:CD_BRANCH,S:+순서2";
+	}else{
+		ds_list.keystring = "";
+	}
+}
+
+]]></Script>
+  </Form>
+</FDL>

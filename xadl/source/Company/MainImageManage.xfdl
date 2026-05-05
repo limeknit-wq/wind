@@ -1,0 +1,441 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<FDL version="1.5">
+  <TypeDefinition url="..\default_typedef.xml"/>
+  <Form id="MainImageManage" classname="MenuMasterE" inheritanceid="" position="absolute 0 0 1279 893" titletext="메인이미지관리" scrollbars="autoboth" onload="fn_onload">
+    <Layouts>
+      <Layout>
+        <CommonBtn id="CommonBtn" titletext="CommonBtn" taborder="1" text="CommonBtn" position="absolute 606 16 1208 46" positiontype="position" anchor="top right" tabstop="false"/>
+        <PopupDiv id="pdp_commonBtn" text="PopupDiv00" position2="absolute l:1682 w:350 t:0 h:42" positiontype="position2" style="background:lightsteelblue;" visible="false">
+          <Layouts>
+            <Layout>
+              <Button id="btn_excel" taborder="96" text="엑셀" onclick="fn_excel" position2="absolute l:290 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_print" taborder="97" text="출력" onclick="fn_print" position2="absolute l:232 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_search" taborder="98" text="조회" onclick="fn_search" position2="absolute l:175 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_delete" taborder="99" text="삭제" onclick="fn_delete" position2="absolute l:117 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_new" taborder="100" text="신규" onclick="fn_new" position2="absolute l:60 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_save" taborder="101" text="저장" onclick="fn_save" position2="absolute l:3 w:57 t:4 h:34" positiontype="position2"/>
+            </Layout>
+          </Layouts>
+        </PopupDiv>
+        <exGrid id="exGrid02" taborder="1" binddataset="ds_list" autoenter="select" useinputpanel="false" cellsizingtype="col" cellmovingtype="col" oncellclick="fn_selectImg" position2="absolute l:0 r:700 t:23 b:0" positiontype="position2" tooltiptype="hover" UseSort="true" UseMultiSort="true" UseAllCheck="false" UseFilter="true" UseFixCol="true" UseFind="true" UseExport="false" UseCopy="false">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="220"/>
+                <Column size="50"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="280"/>
+              </Columns>
+              <Rows>
+                <Row size="24" band="head"/>
+                <Row size="24"/>
+              </Rows>
+              <Band id="head">
+                <Cell displaytype="normal" text="제목"/>
+                <Cell col="1" displaytype="normal" text="순서"/>
+                <Cell col="2" displaytype="normal" text="게시시작일자"/>
+                <Cell col="3" displaytype="normal" text="게시종료일자"/>
+                <Cell col="4" displaytype="normal" text="비고"/>
+              </Band>
+              <Band id="body">
+                <Cell displaytype="normal" text="bind:제목"/>
+                <Cell col="1" displaytype="normal" text="bind:순서"/>
+                <Cell col="2" displaytype="date" style="align:center;" text="bind:게시시작일자" calendardisplaynulltype="none"/>
+                <Cell col="3" displaytype="date" style="align:center;" text="bind:게시종료일자" calendardisplaynulltype="none"/>
+                <Cell col="4" displaytype="normal" text="bind:비고"/>
+              </Band>
+            </Format>
+          </Formats>
+        </exGrid>
+        <Button id="btn_testCommonBtn" taborder="2" onclick="div_search_btn_testCommonBtn_onclick" visible="false" position2="absolute r:0 w:16 t:1 h:18" positiontype="position2" style="background:cornflowerblue stretch 8,8 left top;"/>
+        <Div id="Div00" taborder="3" position2="absolute r:0 w:688 t:0 h:226" positiontype="position2" text="Div00">
+          <Layouts>
+            <Layout>
+              <Static id="stc_18" class="sta_WF_LabelBg" position2="absolute l:1 r:0 t:23 h:37" positiontype="position2"/>
+              <Static id="stc_05" class="sta_WF_LabelBg" position2="absolute l:1 r:0 t:187 h:33" positiontype="position2"/>
+              <Static id="stc_02" class="sta_WF_LabelBg" position2="absolute l:1 r:0 t:95 h:37" positiontype="position2"/>
+              <Static id="stc_19" class="sta_WF_LabelBg" position2="absolute l:1 r:0 t:131 h:57" positiontype="position2"/>
+              <Static id="stc_17" class="sta_WF_LabelBg" position2="absolute l:1 r:0 t:59 h:37" positiontype="position2"/>
+              <Static id="stc_06" text="3" visible="false" position2="absolute l:-1 r:1 t:20 h:3" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_goodsImg" text="사진업로드" class="sta_WF_Label" position2="absolute l:1 w:100 t:187 h:33" positiontype="position2"/>
+              <Static id="stc_cdProgram03" text="순서" class="sta_WF_Label" position2="absolute l:1 w:100 t:59 h:37" positiontype="position2"/>
+              <Static id="stc_cdProgram" text="제목" class="sta_WF_Label" position2="absolute l:1 w:100 t:23 h:37" positiontype="position2"/>
+              <Static id="stc_cdParent00" text="비고" class="sta_WF_Label" position2="absolute l:1 w:100 t:131 h:57" positiontype="position2"/>
+              <Static id="stc_cdParent03" text="게시기간" class="sta_WF_Label" position2="absolute l:1 w:100 t:95 h:37" positiontype="position2"/>
+              <FileUpload id="FileUpload001" taborder="10" retry="0" innerdataset="ds_list00" filecolumn="이미지경로" index="0" scrollbars="none" onload="Div01_FileUpload00_onload" onfindclick="Div01_FileUpload001_onfindclick" onitemchanged="Div01_FileUpload001_onitemchanged" position2="absolute l:107 w:573 t:193 h:22" positiontype="position2" style="buttonsize:110;editbackground:#fafafaff;editborder:1 solid #ccccccff ;editmargin:0 3 0 0;buttonbackground:#0d2d4fff;buttongradation:linear 0,0 #b7ab98ff 0,100 #857c6eff [20% #98886eff][90% #857c6eff];buttonborder:0 solid #777711ff #d5d5d5ff;buttonpadding:0 0 0 0;buttonmargin:0 2 0 2;buttontext:이미지 찾기;background:transparent;border:0 solid #808080ff ;color:beige;cursor:hand;"/>
+              <Edit id="Edit00" taborder="11" position2="absolute l:107 w:571 t:136 h:47" positiontype="position2"/>
+              <Static id="Static00" text="~" position2="absolute l:216 w:8 t:107 h:12" positiontype="position2"/>
+              <MaskEdit id="mae_03" taborder="12" position2="absolute l:107 w:50 t:66 h:21" positiontype="position2" style="accessibility:enable all '상품총액' '';"/>
+              <Calendar id="Cal_sDate" taborder="13" dateformat="yyyy-MM-dd" position2="absolute l:107 w:98 t:103 h:21" positiontype="position2" style="accessibility:enable all '판매시작일자' '';"/>
+              <Calendar id="Cal_eDate" taborder="14" dateformat="yyyy-MM-dd" position2="absolute l:238 w:98 t:103 h:21" positiontype="position2" style="accessibility:enable all '판매종료일자' '';"/>
+              <Edit id="edt_Cnm_sawon02" taborder="15" imemode="hangul" lengthunit="ascii" maxlength="50" position2="absolute l:107 r:10 t:30 h:21" positiontype="position2" style="accessibility:enable all '상품명' '';"/>
+            </Layout>
+          </Layouts>
+          <InitValue>
+            <Edit id="edt_Cnm_sawon02" imemode="hangul" inputmode="normal" lengthunit="ascii" maxlength="50" password="false" readonly="false" updatebindingvalue="default" usecontextmenu="true" useime="global" useinputpanel="true"/>
+          </InitValue>
+        </Div>
+        <Static id="st_Top01" text="메인이미지관리" class="sta_WF_SubTitle" position2="absolute l:1 w:107 t:1 h:22" positiontype="position2"/>
+        <Static id="stc_06" text="3" visible="false" position2="absolute l:0 r:1016 t:20 h:3" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <Static id="stc_03" text="15" visible="false" position2="absolute l:104 w:15 t:0 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <Static id="Static02" position2="absolute r:0 w:688 t:232 h:368" positiontype="position2" style="border:1 solid #808080ff ;"/>
+        <Static id="stc_10" text="12" visible="false" position2="absolute l:868 r:0 t:220 h:12" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+      </Layout>
+    </Layouts>
+    <Objects>
+      <Dataset id="ds_list" firefirstcount="0" firenextcount="0" useclientlayout="true" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false" oncolumnchanged="ds_list_oncolumnchanged" onrowposchanged="ds_list_onrowposchanged">
+        <ColumnInfo>
+          <Column id="일련번호" type="INT" size="11"/>
+          <Column id="제목" type="STRING" size="200"/>
+          <Column id="순서" type="INT" size="11"/>
+          <Column id="게시시작일자" type="STRING" size="10"/>
+          <Column id="게시종료일자" type="STRING" size="10"/>
+          <Column id="이미지경로" type="STRING" size="200"/>
+          <Column id="비고" type="STRING" size="200"/>
+          <Column id="파일명" type="STRING" size="256"/>
+          <Column id="파일사이즈" type="STRING" size="256"/>
+          <Column id="폴더" type="STRING" size="256"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_delete" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="일련번호" type="INT" size="11"/>
+        </ColumnInfo>
+      </Dataset>
+      <FileDialog id="FileDialog00" filter="All(*.*)|*.*|" filterindex="0" defaultextension="false"/>
+      <Dataset id="ds_list00" firefirstcount="0" firenextcount="0" useclientlayout="true" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false" oncolumnchanged="ds_list_oncolumnchanged" onvaluechanged="ds_list00_onvaluechanged">
+        <ColumnInfo>
+          <Column id="일련번호" type="INT" size="11"/>
+          <Column id="제목" type="STRING" size="200"/>
+          <Column id="순서" type="INT" size="11"/>
+          <Column id="게시시작일자" type="STRING" size="10"/>
+          <Column id="게시종료일자" type="STRING" size="10"/>
+          <Column id="이미지경로" type="STRING" size="200"/>
+          <Column id="비고" type="STRING" size="200"/>
+          <Column id="파일명" type="STRING" size="256"/>
+          <Column id="파일사이즈" type="STRING" size="256"/>
+          <Column id="폴더" type="STRING" size="256"/>
+        </ColumnInfo>
+      </Dataset>
+    </Objects>
+    <Bind>
+      <BindItem id="item0" compid="Div00.edt_Cnm_sawon02" propid="value" datasetid="ds_list" columnid="제목"/>
+      <BindItem id="item1" compid="Div00.mae_03" propid="value" datasetid="ds_list" columnid="순서"/>
+      <BindItem id="item2" compid="Div00.Cal_sDate" propid="value" datasetid="ds_list" columnid="게시시작일자"/>
+      <BindItem id="item3" compid="Div00.Cal_eDate" propid="value" datasetid="ds_list" columnid="게시종료일자"/>
+      <BindItem id="item4" compid="Div00.Edit00" propid="value" datasetid="ds_list" columnid="비고"/>
+    </Bind>
+    <Script type="xscript4.0"><![CDATA[/********************************************************************************
+ * Name			: MainImageManage.xfdl
+ * Title		: 메인이미지관리
+ * Desc			: 메인이미지관리
+ * 작성자		: 박지영
+ * 작성일		: 2020.01.31
+ * 변경사항	: 
+ *******************************************************************************/
+/*===============================================================================
+ * 1.FORM 변수 선언 영역
+ *=============================================================================*/
+include "lib::comLib.xjs"; //공통함수 호출
+
+var rdoVal1; 
+var rdoVal2; 
+var gv_prcNo='';  // 전역 : 매칭정보..일련번호
+var gv_rowNo;     // 전역 : 작업 RowNumber 
+
+var gv_EmpCode     = gds_userInfo.getColumn(0,'사원명');
+
+var fV_SERVER_URL 	=  application.services["FSPService"].url;
+var fv_fileURL		= fV_SERVER_URL+"FILE/Upload/test_insafile/"; 
+var fv_fileDelURL 	= fV_SERVER_URL+"FILE/Upload/filedelete_images.jsp?cmpNam="+gv_DB
+var fv_today = Base.date.getDate();// gds_date.getColumn(0,"현재일자");
+/*===============================================================================
+ * 2. Form oninit/onload event 처리
+ *=============================================================================*/
+/**
+ * 화면 온로드 이벤트
+ */
+function fn_onload(obj:Form, e:LoadEventInfo)
+{
+	gfn_loadForm(obj);
+	fn_search();
+} 
+
+/**
+ * 조회
+ */
+function fn_search()
+{	
+	fsp_clear();
+	fsp_addSearch("10.metlife/company:MainImageManage_s",  false);
+	// connect the server 
+	fsp_callService(
+		""
+		,""
+		,""	// inDs
+		,"ds_list=ds_output" //outDs
+		,""
+		,"fn_afterSearch"
+		,false
+	);
+}
+
+
+/**
+* 신규
+**/
+function fn_new()
+{
+	var nRow = ds_list.addRow();
+	ds_list.setColumn(nRow,"게시시작일자",fv_today);
+	ds_list.setColumn(nRow,"게시종료일자","99991231");
+	ds_list.setColumn(nRow,"순서",0);
+	Static02.background = "";
+	
+	ds_list00.clearData();
+	ds_list00.addRow();
+}
+
+/**
+* 삭제
+**/
+function fn_delete(obj:Button,  e:ClickEventInfo)
+{
+	if(ds_list00.rowcount == 0){ 
+		alert("삭제할 서류를 선택하세요.");
+		return;
+	}
+	var rowType = ds_list.getRowType(ds_list.rowposition);
+	
+	if(rowType == Dataset.ROWTYPE_INSERT){
+		ds_list.deleteRow(ds_list.rowposition);	//행삭제
+		return;
+	}
+	
+	if(!comSys.showMsg("C0002","Q")) return;
+	
+	fn_dataSave("D","save_del");
+
+}
+
+/**
+* 저장
+**/
+function fn_save(){
+
+    if(!Div00.edt_Cnm_sawon02.value){
+       alert("제목을 입력하세요 !");
+       Div00.edt_fname.setFocus();
+       return false;
+    }
+     
+    if(!Div00.FileUpload001.value){
+       alert("    업로드할 파일을 입력하세요 !");
+       Div00.FileUpload00.setFocus();
+       return false;
+    } 
+    
+    if(!comSys.showMsg("C0001","Q")) return;
+    
+    var strPath = "FILE/Images/MainImg";
+    
+    // 여기서는 업로드만 처리...  
+    var strUrl = fV_SERVER_URL+"FILE/fileUpload.jsp?PATH="+strPath;
+    trace(strUrl);
+	var bSucc = Div00.FileUpload001.upload(strUrl);
+	
+}
+function fn_dataSave(gbn,trId){
+	
+	if (gbn == 'D'){
+		
+		transaction("del_upload_file" , fv_fileDelURL, "input=ds_list00", "", "", "fn_callback_del_db");
+	
+	}
+	else if (gbn == 'IU'){
+		fsp_clear();
+		fsp_addMulti("10.metlife/company:MainImageManage_iud", "", 0,"", 0, "N");
+
+		// 서버 호출 
+		fsp_callService(
+			""
+			,""
+			,"ds_input=ds_list00" 	// inDs
+			,""	// outDs
+			,"구분=IU"	// args 
+			,"fn_callback_db"
+			,false
+			,false
+			,false
+			,trId
+		);
+	}
+}
+
+/*===============================================================================
+* 4.CALLBACK 콜백 처리부분
+*=============================================================================*/
+/**
+* 조회 콜백
+*/
+
+function fn_afterSearch(ErrorCode, ErrorMsg)
+{	
+	//Div01.FileUpload001.init();
+	
+}
+
+/**
+* 저장 콜백
+*/
+function fn_callback_db( nErrorCode, strErrorMsg,strSvcId)
+{
+	if( strSvcId == "save_upload" )
+	{
+		if( nErrorCode < 0 )
+			alert("     업로드 실패 : " + strErrorMsg,"메인이미지","error");
+		else {
+			confirm("     저장 완료!!!","메인이미지","default" ); 
+			fn_search();
+			
+			//ds_conList.load(true, false);
+            //ds_conAll.load(true, false);
+        }    
+	}
+	if( strSvcId == "save_del" )
+	{
+		if( nErrorCode < 0 )
+			alert("     삭제 실패 : " + strErrorMsg,"메인이미지","error");
+		else {
+			
+ 			confirm("     삭제 완료!!!","메인이미지","default" ); 
+ 			fn_search();
+            //ds_conAll.load(true, false);
+        }    
+	}
+ }
+
+/**
+* 삭제 콜백
+**/
+function fn_callback_del_db(strSvcId, nErrorCode, strErrorMsg)
+{
+  
+	if( strSvcId == "del_upload_file" )
+	{
+		if( nErrorCode < 0 )
+			alert("     삭제 실패 : " + strErrorMsg);
+		else {
+			alert("     메인홍보화면 이미지 삭제 완료" ); 
+			fn_search();
+			Static02.background = "";
+        }    
+	}
+	
+	
+}	
+
+/*===============================================================================
+* 5.사용자 FUNCTION 영역
+*=============================================================================*/
+/*
+* 이미지 불러오기
+**/
+function fn_imgPathSearch(cRow)
+{	
+
+	var imgF = ds_list00.getColumn(cRow,"이미지경로");
+
+	if(Base.isEmpty(imgF)){
+		
+		Static02.background = "";
+		return;
+	}
+	
+	Static02.background = "URL("+fV_SERVER_URL+imgF+") no-repeat center middle";
+	
+}
+
+ 
+function fn_selectImg(obj:Grid, e:GridClickEventInfo)
+{
+	var objDs = objects[obj.binddataset];
+	
+	ds_list00.clearData();
+	ds_list00.addRow();
+	ds_list00.copyRow(0,objDs,e.row);
+	
+	if(e.oldrow == e.row) return;
+}
+
+function Div01_FileUpload001_onfindclick(obj:FileUpload,  e:FileUploadItemEventInfo)
+{
+	if(ds_list00.rowcount == 0){
+		alert("신규버튼 클릭 후 이미지를 추가하세요.");
+		return false;
+	}
+}
+
+function Div01_FileUpload001_onitemchanged(obj:FileUpload,  e:FileUploadItemChangeEventInfo)
+{
+	
+}
+
+function Div01_FileUpload00_onload(obj:FileUpload,  e:FileUploadLoadEventInfo)
+{
+	if( e.datasets == null )
+	{
+		alert("     업로드 실패");
+		Div00.FileUpload001.init();
+		return false;
+		
+	} else {
+				
+		// 업로드 내용 디비에 저장처리..
+		var fname = e.datasets[0].getColumn(0,"fileName");
+		var fsize = e.datasets[0].getColumn(0,"fileSize");
+		var ftype = e.datasets[0].getColumn(0,"fileType");
+		
+		var sTitle	= Div00.edt_Cnm_sawon02.value;
+		var sOrder	= Div00.mae_03.value;
+		var sDate	= Div00.Cal_sDate.value;
+		var eDate  	= Div00.Cal_eDate.value; 
+		var sText	= Div00.Edit00.value;
+		var ImgUrl	= "FILE/Images/MainImg/"+fname;		
+		
+		ds_list00.setColumn(0,"제목",sTitle);
+		ds_list00.setColumn(0,"순서",sOrder);
+		ds_list00.setColumn(0,"게시시작일자",sDate);
+		ds_list00.setColumn(0,"게시종료일자",eDate);
+		ds_list00.setColumn(0,"이미지경로",ImgUrl);
+		ds_list00.setColumn(0,"비고", sText);
+		ds_list00.setColumn(0,"파일명",fname);
+		ds_list00.setColumn(0,"파일사이즈",fsize);
+		
+		fn_dataSave("IU","save_upload");
+	    
+	}
+}
+
+
+
+
+function ds_list00_onvaluechanged(obj:Dataset,  e:DSColChangeEventInfo)
+{
+	fn_imgPathSearch(0);
+
+}
+
+function ds_list_onrowposchanged(obj:Dataset, e:DSRowPosChangeEventInfo)
+{
+		
+	ds_list00.clearData();
+	ds_list00.addRow();
+	ds_list00.copyRow(0,obj,e.row);
+	
+	if(e.oldrow == e.row) return;
+}
+]]></Script>
+  </Form>
+</FDL>

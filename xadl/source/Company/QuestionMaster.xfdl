@@ -1,0 +1,748 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<FDL version="1.5">
+  <TypeDefinition url="..\default_typedef.xml"/>
+  <Form id="QuestionMaster" classname="QuestionMaster" inheritanceid="" position="absolute 0 0 1041 838" titletext="설문조사 관리" onload="fn_onload">
+    <Layouts>
+      <Layout>
+        <Static id="stc_40" text="15" visible="false" position="absolute 8 43 1033 58" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <exGrid id="exGrid00" taborder="1" binddataset="ds_main" autoenter="select" useinputpanel="false" cellsizingtype="both" cellsizebandtype="allband" cellmovingtype="none" position2="absolute l:1 r:1 t:79 h:45.94%" positiontype="position2" tooltiptype="hover" UseSort="false" UseAllCheck="false" UseFilter="false" UseFixCol="false" UseFind="false" UseExport="false" UseCopy="false" autosizingtype="row" autofittype="none" autofitminheight="100" autofitminwidth="100" extendsizetype="row" class="grd_SawonSearch" oncellclick="exGrid00_oncellclick">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="400"/>
+                <Column size="365"/>
+                <Column size="75"/>
+                <Column size="75"/>
+                <Column size="44"/>
+                <Column size="43"/>
+                <Column size="35"/>
+              </Columns>
+              <Rows>
+                <Row size="35" band="head"/>
+                <Row size="24"/>
+              </Rows>
+              <Band id="head">
+                <Cell displaytype="normal" text="제목"/>
+                <Cell col="1" displaytype="normal" text="부제"/>
+                <Cell col="2" displaytype="normal" text="시작일자"/>
+                <Cell col="3" displaytype="normal" text="종료일자"/>
+                <Cell col="4" displaytype="normal" text="순서"/>
+                <Cell col="5" displaytype="normal" text="사용&#13;&#10;여부"/>
+                <Cell col="6" text="미리&#13;&#10;보기"/>
+              </Band>
+              <Band id="body">
+                <Cell celltype="none" displaytype="normal" edittype="expr:bMiddleUpdate == true || bDetailUpdate == true ? 'none':'textarea'" style="padding:2 2 2 5;" text="bind:제목" editlimit="500" editscrollbar="autovert" editacceptsenter="true" expandsize="24" autosizerow="default" autosizecol="default"/>
+                <Cell col="1" celltype="none" displaytype="normal" edittype="expr:bMiddleUpdate == true || bDetailUpdate == true ? 'none':'textarea'" style="padding:2 2 2 5;" text="bind:부제" editlimit="500" editscrollbar="autovert" editacceptsenter="true" autosizerow="default" autosizecol="default"/>
+                <Cell col="2" celltype="none" displaytype="date" edittype="expr:bMiddleUpdate == true || bDetailUpdate == true ? 'none':'date'" style="align:center;padding:3 3 3 3;" text="bind:시작일자" calendardisplaynulltype="none" autosizerow="default" autosizecol="default"/>
+                <Cell col="3" celltype="none" displaytype="date" edittype="expr:bMiddleUpdate == true || bDetailUpdate == true ? 'none':'date'" style="align:center;padding:3 3 3 3;" text="bind:종료일자" calendardisplaynulltype="none" autosizerow="default" autosizecol="default"/>
+                <Cell col="4" celltype="none" displaytype="number" edittype="expr:bMiddleUpdate == true || bDetailUpdate == true ? 'none':'normal'" style="align:center;padding:3 3 3 3;" text="bind:순서" autosizerow="default" autosizecol="default"/>
+                <Cell col="5" celltype="none" displaytype="checkbox" edittype="expr:bMiddleUpdate == true || bDetailUpdate == true ? 'none':'checkbox'" style="align:center;padding:7 0 7 0;checkboxsize:15;" text="bind:사용여부" autosizerow="default" autosizecol="default"/>
+                <Cell col="6" displaytype="expr:(getRowType(currow) != Dataset.ROWTYPE_INSERT) ? 'button' : 'normal'" edittype="expr:(getRowType(currow) != Dataset.ROWTYPE_INSERT) ? 'button' : 'none'" style="padding:0 1 0 1;"/>
+              </Band>
+            </Format>
+          </Formats>
+        </exGrid>
+        <Static id="stc_00" text="3" visible="false" position="absolute 766 76 1040 79" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <Button id="btn_02" taborder="2" text="행삭제" onclick="btn_del" class="btn_WF_GridDel" position2="absolute r:1 w:5.86% t:58px h:18" positiontype="position2"/>
+        <Button id="btn_01" taborder="3" text="행추가" onclick="btn_add" class="btn_WF_GridAdd" position2="absolute r:6.44% w:5.86% t:58px h:18" positiontype="position2"/>
+        <Static id="sta_gridListCnt" text="[총 &lt;b v='true'&gt;0&lt;/b&gt; 건]" usedecorate="true" class="sta_WF_GridCount" position2="absolute r:12.87% w:10.37% t:58px h:18" positiontype="position2"/>
+        <Static id="st_STitle" text="설문조사 제목" class="sta_WF_SubTitle" position2="absolute l:2 w:118 t:53 h:22" positiontype="position2"/>
+        <Button id="btn_03" taborder="4" text="행추가" onclick="btn_add" class="btn_WF_GridAdd" position2="absolute l:40.83% w:5.86% t:56.56% h:18" positiontype="position2"/>
+        <Static id="sta_gridListCnt00" text="[총 &lt;b v='true'&gt;0&lt;/b&gt; 건]" usedecorate="true" class="sta_WF_GridCount" position2="absolute r:59.85% w:11.72% t:56.56% h:18" positiontype="position2"/>
+        <Static id="st_STitle01" text="설문 문항" class="sta_WF_SubTitle" position2="absolute l:2 w:102 t:55.97% h:22" positiontype="position2"/>
+        <Static id="stc_06" text="10" visible="false" position2="absolute l:2 r:2 t:464 h:10" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <Button id="btn_05" taborder="5" text="행추가" onclick="btn_add" class="btn_WF_GridAdd" position2="absolute r:6.34% w:5.86% t:56.56% h:18" positiontype="position2"/>
+        <Static id="sta_gridListCnt01" text="[총 &lt;b v='true'&gt;0&lt;/b&gt; 건]" usedecorate="true" class="sta_WF_GridCount" position2="absolute r:12.78% w:10.37% t:56.56% h:18" positiontype="position2"/>
+        <PopupDiv id="pdp_commonBtn" text="PopupDiv00" position2="absolute l:1059 w:350 t:126 h:42" positiontype="position2" style="background:lightsteelblue;" visible="false">
+          <Layouts>
+            <Layout>
+              <Button id="btn_excel" taborder="54" text="엑셀" onclick="fn_excel" position2="absolute l:290 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_print" taborder="55" text="출력" onclick="fn_print" position2="absolute l:232 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_search" taborder="56" text="조회" onclick="fn_search" position2="absolute l:175 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_delete" taborder="57" text="삭제" onclick="fn_delete" position2="absolute l:117 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_new" taborder="58" text="신규" onclick="fn_new" position2="absolute l:60 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_save" taborder="59" text="저장" onclick="fn_save" position2="absolute l:3 w:56 t:4 h:34" positiontype="position2"/>
+            </Layout>
+          </Layouts>
+        </PopupDiv>
+        <exGrid id="exGrid01" taborder="9" binddataset="ds_middle" autoenter="select" useinputpanel="false" cellsizingtype="col" cellsizebandtype="allband" cellmovingtype="none" position2="absolute l:1 w:52.83% t:59.07% b:1" positiontype="position2" tooltiptype="hover" UseSort="false" UseAllCheck="false" UseFilter="false" UseFixCol="false" UseFind="false" UseExport="false" UseCopy="false">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="310"/>
+                <Column size="100"/>
+                <Column size="50"/>
+                <Column size="45"/>
+                <Column size="43"/>
+              </Columns>
+              <Rows>
+                <Row size="35" band="head"/>
+                <Row size="24"/>
+              </Rows>
+              <Band id="head">
+                <Cell displaytype="normal" text="문항"/>
+                <Cell col="1" displaytype="normal" text="보기타입"/>
+                <Cell col="2" displaytype="normal" text="보기&#13;&#10;갯수"/>
+                <Cell col="3" displaytype="normal" text="순서"/>
+                <Cell col="4" displaytype="normal" text="사용&#13;&#10;여부"/>
+              </Band>
+              <Band id="body">
+                <Cell displaytype="normal" edittype="expr:bMainUpdate == true || bDetailUpdate == true ? 'none':'normal'" text="bind:문항"/>
+                <Cell col="1" displaytype="combo" edittype="expr:bMainUpdate == true || bDetailUpdate == true ? 'none':'combo'" style="align:center;" text="bind:보기타입" combodataset="ds_type" combocodecol="코드" combodatacol="코드명"/>
+                <Cell col="2" displaytype="number" edittype="expr:bMainUpdate == true || bDetailUpdate == true ? 'none':'normal'" style="align:center;" text="bind:보기갯수"/>
+                <Cell col="3" displaytype="number" edittype="expr:bMainUpdate == true || bDetailUpdate == true ? 'none':'normal'" style="align:center;" text="bind:순서"/>
+                <Cell col="4" displaytype="checkbox" edittype="expr:bMainUpdate == true || bDetailUpdate == true ? 'none':'checkbox'" style="align:center;" text="bind:사용여부"/>
+              </Band>
+            </Format>
+          </Formats>
+        </exGrid>
+        <Button id="btn_06" taborder="10" text="행삭제" onclick="btn_del" class="btn_WF_GridDel" position2="absolute r:1 w:5.86% t:56.56% h:18" positiontype="position2"/>
+        <Button id="btn_04" taborder="11" text="행삭제" onclick="btn_del" class="btn_WF_GridDel" position2="absolute r:47.17% w:5.86% t:56.56% h:18" positiontype="position2"/>
+        <Static id="st_STitle02" text="보기 내용" class="sta_WF_SubTitle" position2="absolute l:54.37% w:102 t:55.97% h:22" positiontype="position2"/>
+        <exGrid id="exGrid02" taborder="12" binddataset="ds_detail" autoenter="select" useinputpanel="false" cellsizingtype="col" cellsizebandtype="allband" cellmovingtype="none" position2="absolute l:54.37% r:1 t:59.07% b:1" positiontype="position2" tooltiptype="hover" UseSort="false" UseAllCheck="false" UseFilter="false" UseFixCol="false" UseFind="false" UseExport="false" UseCopy="false">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="273"/>
+                <Column size="50"/>
+                <Column size="50"/>
+                <Column size="50"/>
+                <Column size="49"/>
+              </Columns>
+              <Rows>
+                <Row size="35" band="head"/>
+                <Row size="24"/>
+              </Rows>
+              <Band id="head">
+                <Cell displaytype="normal" text="답변"/>
+                <Cell col="1" displaytype="normal" text="직접&#13;&#10;입력"/>
+                <Cell col="2" displaytype="normal" text="점수"/>
+                <Cell col="3" displaytype="normal" text="순서"/>
+                <Cell col="4" displaytype="normal" text="사용&#13;&#10;여부"/>
+              </Band>
+              <Band id="body">
+                <Cell displaytype="normal" edittype="expr:bMainUpdate == true || bMiddleUpdate == true ? 'none':'normal'" text="bind:답변"/>
+                <Cell col="1" displaytype="checkbox" edittype="expr:bMainUpdate == true || bMiddleUpdate == true ? 'none':'checkbox'" style="align:center;" text="bind:직접입력여부"/>
+                <Cell col="2" displaytype="number" edittype="expr:bMainUpdate == true || bMiddleUpdate == true ? 'none':'normal'" style="align:center;" text="bind:점수"/>
+                <Cell col="3" displaytype="number" edittype="expr:bMainUpdate == true || bMiddleUpdate == true ? 'none':'normal'" style="align:center;" text="bind:순서"/>
+                <Cell col="4" displaytype="checkbox" edittype="expr:bMainUpdate == true || bMiddleUpdate == true ? 'none':'checkbox'" style="align:center;" text="bind:사용여부"/>
+              </Band>
+            </Format>
+          </Formats>
+        </exGrid>
+        <Div id="div_search" taborder="13" position2="absolute l:0 r:0 t:0 h:43" positiontype="position2" scrollbars="none" class="div_WFSA_SearchBg">
+          <Layouts>
+            <Layout>
+              <Button id="btn_testCommonBtn" taborder="4" visible="false" position2="absolute r:0 w:16 t:1px h:18" positiontype="position2" style="background:cornflowerblue stretch 8,8 left top;"/>
+              <Static id="stc_09" text="20" visible="false" position2="absolute l:0 w:20 t:10 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_35" text="10" visible="false" position2="absolute l:20 r:20 t:0 h:10" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_05" text="15" visible="false" position2="absolute l:52 w:15 t:10 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_02" text="15" visible="false" position2="absolute l:262 w:15 t:10 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_06" text="10" visible="false" position2="absolute l:20 r:0 t:31 h:10" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="sta_dept" text="제목" class="sta_WFSA_Label" position2="absolute l:20 w:45 t:10 h:21" positiontype="position2"/>
+              <Edit id="edt_title" taborder="5" position2="absolute l:67 w:195 t:10 h:21" positiontype="position2"/>
+            </Layout>
+          </Layouts>
+        </Div>
+      </Layout>
+    </Layouts>
+    <Objects>
+      <Dataset id="ds_main" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false" onrowposchanged="fn_detailDataSearch" canrowposchange="fn_MoveControl">
+        <ColumnInfo>
+          <Column id="대분류" size="11" type="INT"/>
+          <Column id="중분류" size="11" type="INT"/>
+          <Column id="소분류" size="11" type="INT"/>
+          <Column id="모드" size="50" type="STRING"/>
+          <Column id="제목" size="500" type="STRING"/>
+          <Column id="부제" size="500" type="STRING"/>
+          <Column id="문항" size="500" type="STRING"/>
+          <Column id="답변" size="500" type="STRING"/>
+          <Column id="보기타입" size="50" type="STRING"/>
+          <Column id="보기갯수" size="11" type="INT"/>
+          <Column id="직접입력여부" size="11" type="INT"/>
+          <Column id="점수" size="11" type="INT"/>
+          <Column id="시작일자" size="8" type="STRING"/>
+          <Column id="종료일자" size="8" type="STRING"/>
+          <Column id="순서" size="11" type="INT"/>
+          <Column id="사용여부" size="11" type="INT"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_middle" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false" onrowposchanged="fn_detailDataSearch" canrowposchange="fn_MoveControl">
+        <ColumnInfo>
+          <Column id="대분류" size="11" type="INT"/>
+          <Column id="중분류" size="11" type="INT"/>
+          <Column id="소분류" size="11" type="INT"/>
+          <Column id="모드" size="50" type="STRING"/>
+          <Column id="제목" size="500" type="STRING"/>
+          <Column id="부제" size="500" type="STRING"/>
+          <Column id="문항" size="500" type="STRING"/>
+          <Column id="답변" size="500" type="STRING"/>
+          <Column id="보기타입" size="50" type="STRING"/>
+          <Column id="보기갯수" size="11" type="INT"/>
+          <Column id="직접입력여부" size="11" type="INT"/>
+          <Column id="점수" size="11" type="INT"/>
+          <Column id="시작일자" size="8" type="STRING"/>
+          <Column id="종료일자" size="8" type="STRING"/>
+          <Column id="순서" size="11" type="INT"/>
+          <Column id="사용여부" size="11" type="INT"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_detail" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="대분류" size="11" type="INT"/>
+          <Column id="중분류" size="11" type="INT"/>
+          <Column id="소분류" size="11" type="INT"/>
+          <Column id="모드" size="50" type="STRING"/>
+          <Column id="제목" size="500" type="STRING"/>
+          <Column id="부제" size="500" type="STRING"/>
+          <Column id="문항" size="500" type="STRING"/>
+          <Column id="답변" size="500" type="STRING"/>
+          <Column id="보기타입" size="50" type="STRING"/>
+          <Column id="보기갯수" size="11" type="INT"/>
+          <Column id="직접입력여부" size="11" type="INT"/>
+          <Column id="점수" size="11" type="INT"/>
+          <Column id="시작일자" size="8" type="STRING"/>
+          <Column id="종료일자" size="8" type="STRING"/>
+          <Column id="순서" size="11" type="INT"/>
+          <Column id="사용여부" size="11" type="INT"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_input_QM" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="MOD" size="4" type="STRING"/>
+          <Column id="대분류" size="4" type="INT"/>
+          <Column id="중분류" size="4" type="INT"/>
+          <Column id="제목" size="1000" type="STRING"/>
+        </ColumnInfo>
+        <Rows>
+          <Row/>
+        </Rows>
+      </Dataset>
+      <Dataset id="ds_type" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="코드" type="STRING" size="50"/>
+          <Column id="코드명" type="STRING" size="50"/>
+        </ColumnInfo>
+        <Rows>
+          <Row>
+            <Col id="코드">단일선택</Col>
+            <Col id="코드명">단일선택</Col>
+          </Row>
+          <Row>
+            <Col id="코드">다중선택</Col>
+            <Col id="코드명">다중선택</Col>
+          </Row>
+          <Row>
+            <Col id="코드">텍스트박스</Col>
+            <Col id="코드명">텍스트박스</Col>
+          </Row>
+        </Rows>
+      </Dataset>
+    </Objects>
+    <Script type="xscript4.0"><![CDATA[/********************************************************************************
+ * Name			: QuestionMaster.xfdl
+ * Title		: 설문조사 관리
+ * Desc			: 설문조사 관리
+ * 작성자		: S.H.J
+ * 작성일		: 2016.10.06
+ * 변경사항	:  
+ *******************************************************************************/
+
+/*===============================================================================
+ * 1.FORM 변수 선언 영역
+ *=============================================================================*/
+ include "lib::comLib.xjs"; //공통함수 호출
+ 
+ //==== 행 추가 수정시 제어하기 위한 변수
+ var bMainUpdate = false; 
+ var bMiddleUpdate = false;
+ var bDetailUpdate = false;
+/*===============================================================================
+ * 2. Form oninit/onload event 처리
+ *=============================================================================*/
+ 
+/**
+ * 화면 온로드 이벤트
+ */
+function fn_onload(obj:Form, e:LoadEventInfo)
+{
+	gfn_loadForm(obj);
+	
+	//밸리데이션 설정
+ 	
+ 	exGrid00.valid = "제목|required^시작일자|required^종료일자|required^순서|min:1";
+  	exGrid01.valid = "문항|required^보기타입|required^보기갯수|min:1^순서|min:1";
+ 	exGrid02.valid = "답변|required^순서|min:1";
+
+}  
+
+/*===============================================================================
+ * 3.FORM 공통 FUNCTION 영역 
+ *=============================================================================*/
+ 
+ /**
+ * 조회
+ */
+function fn_search()
+{
+
+		fn_dataSearch("M");	
+}
+
+
+/**
+ * 저장 호출
+ */
+function fn_save()
+{	
+   
+    
+    var sInDs 	= ""; 	//input ds 구분
+    var sGbn 	= "";
+    
+    //==== 데이터셋 구분해주기
+    if(comSys.isDsUpdateChk(ds_main))
+    {	
+        sInDs = "ds_input_QM=ds_main:U";
+        sGbn = "M"; 
+        
+    }else if(comSys.isDsUpdateChk(ds_middle))
+    {
+		sInDs = "ds_input_QM=ds_middle:U";
+		sGbn = "MD";    
+		
+    }else if(comSys.isDsUpdateChk(ds_detail))
+    {	
+		//sProcGbn = "DT";	
+		sInDs = "ds_input_QM=ds_detail:U";
+		sGbn = "DT";    
+	}
+  
+    
+    //저장할(변경또는 추가) 데이터가 없으면 취소
+    if(Base.isEmpty(sGbn))
+    {
+        comSys.showMsg("I0010","I");
+        
+        return;
+    }
+     
+    //밸리데이션 체크
+   switch(sGbn){
+	case "M":
+		if(!comValid.isValid(exGrid00)) return;
+		break;
+	case "MD":
+		if(!comValid.isValid(exGrid01)) return;
+		break;
+	case "DT":
+		if(!comValid.isValid(exGrid02)) return;
+		break;
+   }
+   
+   
+    //저장하시겠습니까 질의
+    if(comSys.showMsg("C0001","Q"))
+    {
+		fsp_clear();
+		fsp_addSave(
+			"company:QuestionMaster_i"	// insert
+			, "company:QuestionMaster_u"	// update
+			, "company:QuestionMaster_d"	// delete
+			, ""	// flag column 명
+			, ""	// key sql id
+			, 0	// key 증가 값
+			, "" 
+			, 0 
+			, "N"	// 실행타입
+		);
+		
+		// 서버 호출 
+		fsp_callService(
+			""
+			,""
+			,sInDs 	// inDs
+			,""	// outDs
+			,"GBN="+sGbn	// args 
+			,"fn_afterSave"
+			,false
+		);	 	
+	}
+}
+
+
+/**
+ * 행추가
+ */
+ function btn_add(obj:Button,  e:ClickEventInfo)
+ {
+ 
+	var nRow = "";
+	var sData = "";
+	
+	if(obj.name == "btn_01"){ //제목
+		
+		if(fn_DataUpdateChk("ds_main")) return;
+
+			ds_middle.enableevent = false;
+			ds_middle.clearData();
+			ds_middle.enableevent = true;
+			
+			ds_detail.enableevent = false;
+			ds_detail.clearData();
+			ds_detail.enableevent = true;
+				
+			nRow = ds_main.addRow();
+				
+			ds_main.setColumn(nRow,"중분류","0");
+			ds_main.setColumn(nRow,"소분류","0");
+			ds_main.setColumn(nRow,"모드","제목");
+			ds_main.setColumn(nRow,"순서",0);
+			ds_main.setColumn(nRow,"사용여부",1);
+		
+			bMainUpdate = true;
+				
+			
+	}else if(obj.name == "btn_03"){
+	
+		//데이터셋의 데이터가 없으면 취소
+		if(ds_main.rowcount == 0) return;
+	
+		if(fn_DataUpdateChk("ds_middle")) return;
+		
+			ds_detail.enableevent = false;
+			ds_detail.clearData();
+			ds_detail.enableevent = true;
+			
+			bMiddleUpdate = true;
+			
+			var sMainCD = ds_main.getColumn(ds_main.rowposition,"대분류");
+			
+			//sta_gridListCnt00.text = comSys.getGridRowCntText(ds_detail);
+		
+			nRow = ds_middle.addRow();
+			
+			ds_middle.setColumn(nRow,"대분류",sMainCD);
+			ds_middle.setColumn(nRow,"소분류","0");
+			ds_middle.setColumn(nRow,"모드","문항");
+			ds_middle.setColumn(nRow,"보기갯수",0);
+			ds_middle.setColumn(nRow,"순서",0);
+			ds_middle.setColumn(nRow,"사용여부",1);
+
+	}else{
+		
+		//데이터셋의 데이터가 없으면 취소
+		if(ds_middle.rowcount == 0) return;
+		if(fn_DataUpdateChk("ds_detail")) return;	
+		
+		var sCount = ds_middle.getColumn(ds_middle.rowposition,"보기갯수"); 
+		
+		if(sCount = ds_middle.rowcount) alert("보기갯수를 초과했습니다."); return;
+		
+		
+			bDetailUpdate = true;
+			
+			var sMainCD = ds_middle.getColumn(ds_middle.rowposition,"대분류");
+			var sMiddleCD = ds_middle.getColumn(ds_middle.rowposition,"중분류");
+			var sType = ds_middle.getColumn(ds_middle.rowposition,"보기타입"); 
+			
+			//sta_gridListCnt00.text = comSys.getGridRowCntText(ds_detail);
+		
+			nRow = ds_detail.addRow();
+			
+			ds_detail.setColumn(nRow,"대분류",sMainCD);
+			ds_detail.setColumn(nRow,"중분류",sMiddleCD);
+			ds_detail.setColumn(nRow,"모드","보기");
+			ds_detail.setColumn(nRow,"보기타입",sType);
+			ds_detail.setColumn(nRow,"보기갯수",sCount);
+			ds_detail.setColumn(nRow,"점수",0);
+			ds_detail.setColumn(nRow,"순서",0);
+			ds_detail.setColumn(nRow,"사용여부",1);
+			
+			if(sType == "텍스트박스"){
+				ds_detail.setColumn(nRow,"직접입력여부",1);
+			}else{
+				ds_detail.setColumn(nRow,"직접입력여부",0);
+			}
+			
+	}
+	
+ }
+ 
+ 
+/**
+ * 행삭제
+ */
+function btn_del(obj:Button,  e:ClickEventInfo)
+{
+	if(obj.name == "btn_02"){
+		if(fn_DataUpdateChk("ds_main")) return;
+		bMainUpdate = true;
+		ds_main.enableevent = false;
+		ds_main.deleteRow(ds_main.rowposition);
+		ds_main.enableevent = true;
+ 
+	}else if(obj.name == "btn_04"){
+		//데이터셋의 데이터가 없으면 취소
+		if(ds_main.rowcount == 0) return;
+		if(fn_DataUpdateChk("ds_middle")) return;
+		bMiddleUpdate = true;
+		ds_middle.enableevent = false;
+		ds_middle.deleteRow(ds_middle.rowposition);
+		ds_middle.enableevent = true;
+ 
+		
+	}else{
+		//데이터셋의 데이터가 없으면 취소
+		if(ds_middle.rowcount == 0) return;
+		if(ds_detail.rowcount == 0) return;
+		if(fn_DataUpdateChk("ds_detail")) return;
+		bDetailUpdate = true; 
+		ds_detail.enableevent = false;
+		ds_detail.deleteRow(ds_detail.rowposition);
+		ds_detail.enableevent = true;
+ 
+	}
+	
+}
+ 
+
+ /**
+ * 출력
+ */
+
+function fn_print()
+{
+this. print(false);
+}
+
+/*===============================================================================
+* 4.CALLBACK 콜백 처리부분
+*=============================================================================*/
+/**
+ * 조회 콜백
+ */
+
+function fn_afterSearch(ErrorCode, ErrorMsg, TrId)
+{	
+	if(TrId == "M"){
+ 
+		sta_gridListCnt.text = comSys.getGridRowCntText(ds_main);
+		if(ds_main.rowcount == 0){
+				ds_detail.enableevent = false;
+				ds_detail.clearData();
+				ds_detail.enableevent = true;
+				
+				sta_gridListCnt01.text = comSys.getGridRowCntText(ds_detail);
+ 
+			}
+	}else if(TrId == "MD"){
+		sta_gridListCnt00.text = comSys.getGridRowCntText(ds_middle);
+			if(ds_middle.rowcount == 0){
+				ds_detail.enableevent = false;
+				ds_detail.clearData();
+				ds_detail.enableevent = true;
+			
+				sta_gridListCnt01.text = comSys.getGridRowCntText(ds_detail);
+			}
+	}else if(TrId == "DT"){
+		sta_gridListCnt01.text = comSys.getGridRowCntText(ds_detail);
+	} 
+}
+
+/**
+ * 저장 콜백
+ */
+function fn_afterSave(ErrorCode, ErrorMsg) 
+{
+	
+    if(ErrorCode > -1)
+    {
+        comSys.showMsg("I0004","I");
+		bMainUpdate = false; 
+		bMiddleUpdate = false;
+		bDetailUpdate = false;
+        fn_search("M");
+    }
+}
+
+/*===============================================================================
+* 5.사용자 FUNCTION 영역
+*=============================================================================*/
+/** 
+ * 상세 조회
+ */
+function fn_dataSearch(dsGbn){
+
+	var sMainCd = 0;		//대분류
+	var sMiddleCd = 0;		//중분류
+	var sTitle = "";		//제목
+	var sOutDs = "";		//데이터셋 구분
+	
+	switch(dsGbn){
+		case "M":	//제목 조회
+			sTitle = comSys.transNullToEmpty(div_search.edt_title.value);
+			sOutDs = "ds_main=ds_output_QM"
+			break;
+		
+		case "MD":	//문항 조회
+			sMainCd = ds_main.getColumn(ds_main.rowposition,"대분류");
+			sOutDs = "ds_middle=ds_output_QM";
+			break;
+			
+		case "DT": //보기 조회
+			sMainCd = ds_middle.getColumn(ds_middle.rowposition,"대분류");
+			sMiddleCd = ds_middle.getColumn(ds_middle.rowposition,"중분류");
+			sOutDs = "ds_detail=ds_output_QM";
+		 
+			break;
+	}
+	
+	ds_input_QM.setColumn(0,"MOD",dsGbn);
+	ds_input_QM.setColumn(0,"대분류",sMainCd);
+	ds_input_QM.setColumn(0,"중분류",sMiddleCd);
+	ds_input_QM.setColumn(0,"제목",sTitle);
+	
+	fsp_clear();
+	fsp_addSearch("company:QuestionMaster_s", false);
+	// connect the server 
+	fsp_callService(
+		""
+		,""
+		,"ds_input_QM=ds_input_QM"	// inDs
+		,sOutDs	// outDs
+		,""// args 
+		,"fn_afterSearch"
+		,true
+		,false
+		,false
+		,dsGbn
+		);
+}
+
+/** 
+ * 데이터 업데이트 체크
+ */
+function fn_DataUpdateChk(sDsGbn){
+	
+	if(sDsGbn == "ds_main"){		//제목 수정
+		if(comSys.isDsUpdateChk(ds_middle)){	
+			bMiddleUpdate = true;
+			alert("문항이 수정되었습니다. 저장 먼저 하세요.");
+			return true; 
+		}else if(comSys.isDsUpdateChk(ds_detail)){	
+			bDetailUpdate = true;
+			alert("보기가 수정되었습니다. 저장먼저하세요.");
+			return true;
+		}else{	 
+			bMiddleUpdate = false;
+			bDetailUpdate = false;
+			return false;
+		}
+		
+	}else if(sDsGbn == "ds_middle"){		//문항 수정
+		if(comSys.isDsUpdateChk(ds_main)){	
+			bMainUpdate = true;
+			alert("제목이 수정되었습니다. 저장먼저하세요.");
+			return true;
+		}else if(comSys.isDsUpdateChk(ds_detail)){	
+			bDetailUpdate = true;
+			alert("보기가 수정되었습니다. 저장먼저하세요.");
+			return true;
+		}else{
+			bMainUpdate = false;
+			bDetailUpdate = false;
+			return false;
+		}
+		
+	}else{
+		if(comSys.isDsUpdateChk(ds_main)){	//보기 수정
+			bMainUpdate = true;
+			alert("제목이 수정되었습니다. 저장먼저하세요.");
+			return true;
+		}else if(comSys.isDsUpdateChk(ds_middle)){	
+			bMiddleUpdate = true;
+			alert("문항이 수정되었습니다. 저장 먼저 하세요.");
+			return true; 
+		}else{
+			bMainUpdate = false;
+			bMiddleUpdate = false;
+			return false;
+		}
+	}
+	
+}
+
+/*===============================================================================
+* 6.각 COMPONENT 별 EVENT 영역
+*=============================================================================*/
+/** 
+ * 상세 조회
+ */
+function fn_detailDataSearch(obj:Dataset, e:DSRowPosChangeEventInfo)
+{
+	var sType = obj.getRowType(obj.rowposition);
+	
+	if(obj.name == "ds_main"){
+		
+			if(sType == 2){
+				ds_middle.enableevent = false;
+				ds_middle.clearData();
+				ds_middle.enableevent = true;
+				
+				ds_detail.enableevent = false;
+				ds_detail.clearData();
+				ds_detail.enableevent = true;
+				
+				sta_gridListCnt00.text = comSys.getGridRowCntText(ds_middle);
+				sta_gridListCnt01.text = comSys.getGridRowCntText(ds_detail);
+				return;
+			}
+			fn_dataSearch("MD"); //문항 상세조회
+ 	 
+	}else if(obj.name == "ds_middle"){
+ 
+		if(sType == 2){
+			ds_detail.enableevent = false;
+			ds_detail.clearData();
+			ds_detail.enableevent = true;
+			
+			sta_gridListCnt01.text = comSys.getGridRowCntText(ds_detail);
+		}
+		fn_dataSearch("DT"); //보기 상세조회
+	}
+ 
+}
+
+/** 
+ * 수정시 이동제어
+ */
+function fn_MoveControl(obj:Dataset, e:DSRowPosChangeEventInfo)
+{
+	switch(obj.name){
+		case "ds_main":
+			if(fn_DataUpdateChk("ds_main")) return false;
+			break;
+		case "ds_middle":
+			if(fn_DataUpdateChk("ds_middle"))return false; 
+			break;
+	}
+ 
+}
+ 
+function exGrid00_oncellclick(obj:Grid, e:GridClickEventInfo)
+{
+	var sYN = ds_main.getRowType(ds_main.rowposition);
+	
+	if(e.col == 6 && sYN != 2){
+ 
+		var sTopNo = ds_main.getColumn(ds_main.rowposition,"대분류");
+		var oArgs = { pv_TopNo:sTopNo
+					 };  
+				 
+		var rtn = comSys.openPopup("Company::QuestionInvestigation.xfdl", "QuestionInvestigation", oArgs);	
+	}
+}
+]]></Script>
+  </Form>
+</FDL>

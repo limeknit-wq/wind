@@ -1,0 +1,855 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<FDL version="1.5">
+  <TypeDefinition url="..\default_typedef.xml"/>
+  <Form id="BoardMaster" classname="MenuMasterE" inheritanceid="" position="absolute 0 0 1041 838" titletext="리스트(공통)" scrollbars="hidden" onload="fn_onload">
+    <Layouts>
+      <Layout>
+        <Static id="stc_40" text="15" visible="false" position="absolute 0 43 1041 58" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <Div id="Div00" taborder="4" position2="absolute l:0 r:0 t:58 b:9" positiontype="position2" text="Div00" style="border:0 none #808080ff ;">
+          <Layouts>
+            <Layout>
+              <Static id="Static02" text="게시판 목록" class="sta_WF_SubTitle" position2="absolute l:0 w:168 t:0 h:22" positiontype="position2"/>
+              <Static id="stc_00" text="3" visible="false" position="absolute 767 18 1041 21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_16" text="8" visible="false" position="absolute 371 805 670 813" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Div id="div_pageNavigation" taborder="3" position2="absolute l:0 r:0 b:9 h:18" positiontype="position2">
+                <Layouts>
+                  <Layout>
+                    <Div id="div_navigation" taborder="0" position2="absolute l:39.39% w:256 t:0 h:18" positiontype="position2">
+                      <Layouts>
+                        <Layout>
+                          <Button id="btn_acFirst" taborder="28" class="btn_WF_PP" position2="absolute l:0 w:18 t:0 h:17" positiontype="position2"/>
+                          <Button id="btn_acPrev" taborder="29" class="btn_WF_Prev" position2="absolute l:21 w:17 t:0 h:17" positiontype="position2"/>
+                          <Button id="btn_acLast" taborder="30" class="btn_WF_NN" position2="absolute r:0 w:18 t:0px h:17" positiontype="position2"/>
+                          <Button id="btn_acNext" taborder="31" class="btn_WF_Next" position2="absolute r:21 w:17 t:0px h:17" positiontype="position2"/>
+                          <Button id="btn_no1" taborder="32" text="1" class="btn_WF_PageNumber" position2="absolute l:43 w:17 t:0 h:17" positiontype="position2"/>
+                          <Button id="btn_no2" taborder="33" text="2" class="btn_WF_PageNumberS" position2="absolute l:60 w:17 t:0 h:17" positiontype="position2"/>
+                          <Button id="btn_no3" taborder="34" text="3" class="btn_WF_PageNumber" position2="absolute l:77 w:17 t:0 h:17" positiontype="position2"/>
+                          <Button id="btn_no4" taborder="35" text="4" class="btn_WF_PageNumber" position2="absolute l:94 w:17 t:0 h:17" positiontype="position2"/>
+                          <Button id="btn_no5" taborder="36" text="5" class="btn_WF_PageNumber" position2="absolute l:111 w:17 t:0 h:17" positiontype="position2"/>
+                          <Button id="btn_no6" taborder="37" text="6" class="btn_WF_PageNumber" position2="absolute l:128 w:17 t:0 h:17" positiontype="position2"/>
+                          <Button id="btn_no7" taborder="38" text="7" class="btn_WF_PageNumber" position2="absolute l:145 w:17 t:0 h:17" positiontype="position2"/>
+                          <Button id="btn_no8" taborder="39" text="8" class="btn_WF_PageNumber" position2="absolute l:162 w:17 t:0 h:17" positiontype="position2"/>
+                          <Button id="btn_no9" taborder="40" text="9" class="btn_WF_PageNumber" position2="absolute l:179 w:17 t:0 h:17" positiontype="position2"/>
+                          <Button id="btn_no10" taborder="41" text="10" class="btn_WF_PageNumber" position2="absolute l:196 w:17 t:0 h:17" positiontype="position2"/>
+                        </Layout>
+                      </Layouts>
+                    </Div>
+                  </Layout>
+                </Layouts>
+              </Div>
+              <Grid id="grd_list" taborder="4" binddataset="ds_list" autoenter="select" useinputpanel="false" cellsizingtype="col" autofittype="col" oncellclick="grd_list_oncellclick" oncelldblclick="grd_list_oncelldblclick" position2="absolute l:0 r:0 t:21 b:33" positiontype="position2" tooltiptype="hover" style="cursor:hand;" UseSort="false" UseAllCheck="false" UseFilter="false" UseFixCol="false" UseFind="false" UseExport="false" UseCopy="false">
+                <Formats>
+                  <Format id="default">
+                    <Columns>
+                      <Column size="40"/>
+                      <Column size="25"/>
+                      <Column size="30"/>
+                      <Column size="33"/>
+                      <Column size="33"/>
+                      <Column size="566"/>
+                      <Column size="44"/>
+                      <Column size="53"/>
+                      <Column size="72"/>
+                    </Columns>
+                    <Rows>
+                      <Row size="24" band="head"/>
+                      <Row size="23"/>
+                    </Rows>
+                    <Band id="head">
+                      <Cell text="번호"/>
+                      <Cell col="1" displaytype="normal" style="background:#edededff URL('theme://images\ico_WF_AddFile.png') center middle;" autosizecol="default"/>
+                      <Cell col="2" displaytype="image" text="expr:fn_getGridViewIcon(-1)" autosizecol="limitmin"/>
+                      <Cell col="3" style="background:#edededff URL('theme://images/ico_WF_New.png') center middle;" taborder="undefined" autosizecol="none"/>
+                      <Cell col="4" style="background:#edededff URL('theme://images/ico_WF_Notice.png') center middle;" taborder="undefined" autosizecol="none"/>
+                      <Cell col="5" text="제목" taborder="undefined" autosizecol="none"/>
+                      <Cell col="6" text="조회수"/>
+                      <Cell col="7" text="등록자"/>
+                      <Cell col="8" text="등록일"/>
+                    </Band>
+                    <Band id="body">
+                      <Cell displaytype="text" style="align:center;background2:white;" text="bind:IDX"/>
+                      <Cell col="1" displaytype="image" style="background2:white;" class="CellCenter" text="bind:FILECOUNT"/>
+                      <Cell col="2" displaytype="image" style="background2:white;" class="CellCenter" text="expr:fn_getGridViewIcon(IS_READ)"/>
+                      <Cell col="3" displaytype="image" style="align:center middle;padding:1 1 1 1;background2:white;backgroundimage:EXPR(BO_NEW_TYPE==&quot;NEW&quot;?&quot;theme://images/ico_WF_New.png&quot;:&quot;&quot;);" text="bind:BO_NEW_TYPE" autosizecol="none"/>
+                      <Cell col="4" displaytype="image" style="align:center middle;padding:1 1 1 1;background2:white;" class="CellCenter" text="bind:BO_NOTICE_TYPE" autosizecol="none"/>
+                      <Cell col="5" style="padding:BIND(Bpadding);font:BIND(Bfont);backgroundimage:BIND(Bbground);" text="bind:TITLE"/>
+                      <Cell col="6" style="align:center;background2:white;" text="bind:READCOUNT"/>
+                      <Cell col="7" style="align:center;background2:white;" text="bind:NM_KORNAME"/>
+                      <Cell col="8" displaytype="date" style="padding:5 3 5 3;background2:white;" class="CellCenter" text="bind:REGDATE" calendardisplaynulltype="none"/>
+                    </Band>
+                  </Format>
+                </Formats>
+              </Grid>
+            </Layout>
+          </Layouts>
+        </Div>
+        <CommonBtn id="CommonBtn" titletext="CommonBtn" taborder="1" text="CommonBtn" position="absolute 606 16 1208 46" positiontype="position" anchor="top right" tabstop="false"/>
+        <Div id="div_search" taborder="0" position2="absolute l:0 r:0 t:0 h:43" positiontype="position2" scrollbars="none" class="div_WFSA_SearchBg">
+          <Layouts>
+            <Layout>
+              <Static id="sta_cdParentSearch" text="검색필드" class="sta_WFSA_Label" position2="absolute l:20 w:69 t:10 h:21" positiontype="position2"/>
+              <Combo id="cbo_searchField" taborder="11" value="TITLE" text="제목" innerdataset="@ds_searchField" codecolumn="code" datacolumn="data" index="0" position2="absolute l:93 w:110 t:10 h:21" positiontype="position2"/>
+              <Edit id="edt_nmProgram" taborder="12" position2="absolute l:277 w:140 t:10 h:21" positiontype="position2" onkeydown="div_search_edt_nmProgram_onkeydown" imemode="hangul"/>
+              <Button id="btn_testCommonBtn" taborder="13" visible="false" position2="absolute r:0 w:16 t:1px h:18" positiontype="position2" style="background:cornflowerblue stretch 8,8 left top;"/>
+              <Static id="stc_09" text="20" visible="false" position2="absolute l:0 w:20 t:10 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_15" text="10" visible="false" position2="absolute l:20 r:20 t:31 h:10" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_35" text="10" visible="false" position2="absolute l:20 r:20 t:0 h:10" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_10" text="15" visible="false" position2="absolute l:203 w:15 t:10 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_00" text="15" visible="false" position2="absolute l:78 w:15 t:10 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="sta_cdParentSearch00" text="검색어" class="sta_WFSA_Label" position2="absolute l:218 w:56 t:10 h:21" positiontype="position2"/>
+              <Static id="stc_01" text="15" visible="false" position2="absolute l:262 w:15 t:10 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="sta_category" text="카테고리" class="sta_WFSA_Label" position2="absolute l:433 w:72 t:10 h:21" positiontype="position2"/>
+              <Static id="stc_02" text="15" visible="false" position2="absolute l:490 w:15 t:10 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_03" text="15" visible="false" position2="absolute l:416 w:15 t:10 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Combo id="cbo_category" taborder="14" position2="absolute l:505 w:150 t:10 h:21" positiontype="position2"/>
+              <Static id="sta_insure" text="보험사" class="sta_WFSA_Label" visible="false" position2="absolute l:671 w:72 t:10 h:21" positiontype="position2"/>
+              <Static id="stc_04" text="15" visible="false" position2="absolute l:718 w:15 t:10 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_05" text="15" visible="false" position2="absolute l:655 w:15 t:10 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Combo id="cbo_insure" taborder="15" visible="false" position2="absolute l:733 w:150 t:10 h:21" positiontype="position2"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <PopupDiv id="pdp_commonBtn" text="PopupDiv00" position2="absolute l:1059 w:350 t:126 h:42" positiontype="position2" style="background:lightsteelblue;" visible="false">
+          <Layouts>
+            <Layout>
+              <Button id="btn_excel" taborder="24" text="엑셀" onclick="fn_excel" position2="absolute l:290 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_print" taborder="25" text="출력" onclick="fn_print" position2="absolute l:232 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_search" taborder="26" text="조회" onclick="fn_search" position2="absolute l:175 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_delete" taborder="27" text="삭제" onclick="fn_delete" position2="absolute l:117 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_edit" taborder="28" text="신규" onclick="fn_edit" position2="absolute l:60 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_save" taborder="29" text="저장" onclick="fn_save" position2="absolute l:3 w:56 t:4 h:34" positiontype="position2"/>
+            </Layout>
+          </Layouts>
+        </PopupDiv>
+        <Static id="stc_00" text="3" visible="false" position="absolute 767 80 1041 83" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <Static id="sta_gridListCnt" text="[&lt;b v='true'&gt;1 / 1&lt;/b&gt; Page]" usedecorate="true" class="sta_WF_GridCount" position2="absolute r:1 w:111 t:60 h:19" positiontype="position2"/>
+      </Layout>
+    </Layouts>
+    <Objects>
+      <Dataset id="ds_input">
+        <ColumnInfo>
+          <Column id="SEARCH_FIELD" type="STRING" size="256"/>
+          <Column id="SEARCH_TEXT" type="STRING" size="256"/>
+          <Column id="CATEGORY" type="STRING" size="256"/>
+          <Column id="BOARD_TABLE" type="STRING" size="256"/>
+          <Column id="BOARD_ID" type="STRING" size="256"/>
+          <Column id="NOTICENUM" type="INT" size="256"/>
+          <Column id="INSURE" type="STRING" size="256"/>
+        </ColumnInfo>
+        <Rows>
+          <Row>
+            <Col id="SEARCH_FIELD">TITLE</Col>
+          </Row>
+        </Rows>
+      </Dataset>
+      <Dataset id="ds_boardInfo" canrowposchange="ds_list_canrowposchange" onrowposchanged="ds_list_onrowposchanged">
+        <ColumnInfo>
+          <Column id="SEQ" type="INT" size="11"/>
+          <Column id="BOARD_ID" type="STRING" size="5"/>
+          <Column id="BOARDNAME" type="STRING" size="100"/>
+          <Column id="ADMIN_ID" type="STRING" size="256"/>
+          <Column id="VIEWCNT" type="STRING" size="19"/>
+          <Column id="SUBJECTLIMIT" type="INT" size="11"/>
+          <Column id="AUTHORLIMIT" type="INT" size="11"/>
+          <Column id="NOTICENUM" type="INT" size="11"/>
+          <Column id="PAGESIZE" type="INT" size="11"/>
+          <Column id="USEREPLY" type="INT" size="11"/>
+          <Column id="USEFILE" type="INT" size="11"/>
+          <Column id="USEMOVE" type="INT" size="11"/>
+          <Column id="FILEMAXLIMIT" type="INT" size="11"/>
+          <Column id="FILEMAXNUM" type="INT" size="11"/>
+          <Column id="USECATEGORY" type="INT" size="11"/>
+          <Column id="CATEGORIES" type="STRING" size="10"/>
+          <Column id="VIEWLEVEL" type="STRING" size="100"/>
+          <Column id="WRITELEVEL" type="STRING" size="100"/>
+          <Column id="REPLYLEVEL" type="STRING" size="100"/>
+          <Column id="DELETELEVEL" type="STRING" size="100"/>
+          <Column id="NOTICEWRITELEVEL" type="STRING" size="100"/>
+          <Column id="ARTICLENUM" type="INT" size="11"/>
+          <Column id="USE_DEPT" type="INT" size="11"/>
+          <Column id="USETYPE" type="STRING" size="50"/>
+          <Column id="NOWDATE" type="DATETIME" size="23"/>
+          <Column id="REGDATE" type="DATETIME" size="23"/>
+          <Column id="EDITDATE" type="DATETIME" size="23"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_searchField">
+        <ColumnInfo>
+          <Column id="code" type="STRING" size="256"/>
+          <Column id="data" type="STRING" size="256"/>
+        </ColumnInfo>
+        <Rows>
+          <Row>
+            <Col id="code">TITLE</Col>
+            <Col id="data">제목</Col>
+          </Row>
+          <Row>
+            <Col id="code">CONTENTS</Col>
+            <Col id="data">내용</Col>
+          </Row>
+          <Row>
+            <Col id="code">사원명</Col>
+            <Col id="data">작성자</Col>
+          </Row>
+          <Row>
+            <Col id="code">IDX</Col>
+            <Col id="data">글번호</Col>
+          </Row>
+        </Rows>
+      </Dataset>
+      <Dataset id="ds_icon" canrowposchange="ds_list_canrowposchange" onrowposchanged="ds_list_onrowposchanged" firefirstcount="0">
+        <ColumnInfo>
+          <Column id="code" type="STRING" size="256"/>
+          <Column id="data" type="STRING" size="256"/>
+        </ColumnInfo>
+        <Rows>
+          <Row/>
+          <Row>
+            <Col id="code">NOTICE</Col>
+            <Col id="data">URL('theme://images/ico_WF_Notice.png')</Col>
+          </Row>
+          <Row>
+            <Col id="code">IMPORT</Col>
+            <Col id="data">URL('theme://images/ico_WF_Important.png')</Col>
+          </Row>
+          <Row>
+            <Col id="data">URL('theme://images/ico_WF_New.png')</Col>
+            <Col id="code">NEW</Col>
+          </Row>
+        </Rows>
+      </Dataset>
+      <Dataset id="ds_check" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="BOARD_ID" type="STRING" size="256"/>
+          <Column id="BOARD_IDX" type="STRING" size="256"/>
+          <Column id="NO_EMP" type="STRING" size="256"/>
+          <Column id="BOARD_TABLE" type="STRING" size="256"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_readuser" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="사원명" type="STRING" size="256"/>
+          <Column id="직책" type="STRING" size="256"/>
+          <Column id="조직명" type="STRING" size="256"/>
+          <Column id="조회날짜" type="STRING" size="256"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_idx" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="IDX" type="STRING" size="256"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_list" canrowposchange="ds_list_canrowposchange" onrowposchanged="ds_list_onrowposchanged" firefirstcount="0">
+        <ColumnInfo>
+          <Column id="IDX" type="BIGDECIMAL" size="20"/>
+          <Column id="CATEGORY" type="STRING" size="10"/>
+          <Column id="USENOTICE" type="INT" size="11"/>
+          <Column id="NOTICEFROM" type="STRING" size="8"/>
+          <Column id="NOTICETO" type="STRING" size="8"/>
+          <Column id="USEIMPORTANT" type="INT" size="11"/>
+          <Column id="NO_EMP" type="STRING" size="10"/>
+          <Column id="NM_KORNAME" type="STRING" size="40"/>
+          <Column id="TITLE" type="STRING" size="100"/>
+          <Column id="REPLYCOUNT" type="INT" size="11"/>
+          <Column id="READCOUNT" type="INT" size="11"/>
+          <Column id="FILECOUNT" type="STRING" size="100"/>
+          <Column id="MOVEGBN" type="STRING" size="256"/>
+          <Column id="VOTE" type="INT" size="11"/>
+          <Column id="DELYN" type="INT" size="11"/>
+          <Column id="BO_NEW_TYPE" type="STRING" size="256"/>
+          <Column id="BO_IMP_TYPE" type="STRING" size="256"/>
+          <Column id="BO_NOTICE_TYPE" type="STRING" size="256"/>
+          <Column id="MOVIEURL" type="STRING" size="256"/>
+          <Column id="Bbground" type="STRING" size="256"/>
+          <Column id="Bfont" type="STRING" size="256"/>
+          <Column id="Bpadding" type="STRING" size="256"/>
+          <Column id="지점명" type="STRING" size="256"/>
+        </ColumnInfo>
+        <Rows/>
+      </Dataset>
+      <Dataset id="ds_tab" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="ObjID" type="STRING" size="256"/>
+          <Column id="ObjName" type="STRING" size="256"/>
+        </ColumnInfo>
+        <Rows>
+          <Row>
+            <Col id="ObjID">0</Col>
+            <Col id="ObjName">게시판목록</Col>
+          </Row>
+        </Rows>
+      </Dataset>
+      <Dataset id="ds_txt_Nm_Search" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="code" type="STRING" size="256"/>
+          <Column id="data" type="STRING" size="256"/>
+        </ColumnInfo>
+        <Rows>
+          <Row>
+            <Col id="code"/>
+            <Col id="data">- 전체 -</Col>
+          </Row>
+          <Row>
+            <Col id="code">0</Col>
+            <Col id="data">접수</Col>
+          </Row>
+          <Row>
+            <Col id="code">1</Col>
+            <Col id="data">처리중</Col>
+          </Row>
+          <Row>
+            <Col id="code">2</Col>
+            <Col id="data">보류</Col>
+          </Row>
+          <Row>
+            <Col id="code">3</Col>
+            <Col id="data">취소/불가</Col>
+          </Row>
+          <Row>
+            <Col id="code">4</Col>
+            <Col id="data">완료</Col>
+          </Row>
+        </Rows>
+      </Dataset>
+      <Dataset id="ds_page" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="idx" type="STRING" size="256"/>
+          <Column id="flag" type="STRING" size="256"/>
+        </ColumnInfo>
+      </Dataset>
+    </Objects>
+    <Bind>
+      <BindItem id="item54" compid="div_search.cbo_searchField" propid="value" datasetid="ds_input" columnid="SEARCH_FIELD"/>
+      <BindItem id="item0" compid="div_search.edt_nmProgram" propid="value" datasetid="ds_input" columnid="SEARCH_TEXT"/>
+      <BindItem id="item1" compid="div_search.cbo_category" propid="value" datasetid="ds_input" columnid="CATEGORY"/>
+      <BindItem id="item2" compid="div_search.cbo_insure" propid="value" datasetid="ds_input" columnid="INSURE"/>
+    </Bind>
+    <Script type="xscript4.0"><![CDATA[/********************************************************************************
+ * Name			: Bo_BoardList.xfdl
+ * Title		: 게시판 관리
+ * Desc			: 게시판 관리
+ * 작성자		: JY.CH
+ * 작성일		: 2016.1.13
+ * 변경사항	: 
+ 2016.10.18 S.H.J 수수료규정(환산/수정율) 게시판 작업..
+ 
+ 
+ *******************************************************************************/
+/*===============================================================================
+ * 1.FORM 변수 선언 영역
+ *=============================================================================*/
+ include "lib::comLib.xjs"; //공통함수 호출
+ 
+ var fv_boardPreFix = "BO_BOARD_";
+ var fv_curPage = 1;
+ var fv_pageRows = 30;
+ var fv_totalCnt = 0;
+ var fv_totalPage = 0;
+ var fv_useReply = 0;
+ var fv_userAuth;
+ var tArgs = new Array();
+ var tIDX;
+ var t_isNew=0;
+ 
+ var fv_btnPageC = "F"; // 페이지 클릭여부
+ 
+ var fv_OrgAuthCode = comSys.getUserInfo('조직권한코드');
+
+/*===============================================================================
+ * 2. Form oninit/onload event 처리
+ *=============================================================================*/
+/**
+ * 화면 온로드 이벤트
+ */
+function fn_onload(obj:Form, e:LoadEventInfo)
+{
+	gfn_loadForm(obj);
+ 
+	fn_searchBoardInfo();
+	gfn_setClearPage(Div00.div_pageNavigation);
+}
+
+/**
+ * 공통코드 후처리
+ */
+function fn_afterOnload()
+{
+    fn_search();
+}
+/*===============================================================================
+ * 3.FORM 공통 FUNCTION 영역 
+ *=============================================================================*/
+/**
+ * 조회 호출
+ */
+ 
+ // 읽었는지 아닌지 판단
+ function fn_readcheck()
+{
+	ds_check.setColumn(0,"BOARD_TABLE",fv_boardPreFix+fv_boardId);
+	fsp_clear();
+	fsp_addSearch("community:BO_BOARD_IS_READ_02",false);	// insert
+	// connect the server 
+	fsp_callService(
+		""
+		,""
+		,"ds_input=ds_check"	// inDs
+		,"ds_idx=ds_output"	// outDs
+		,""	// args 
+		,"readCheck"
+		,true
+	);
+}
+ function readCheck(ErrorCode, ErrorMsg)
+ {
+	ds_list.addColumn("IS_READ","STRING");
+	for(var i=0;i<ds_idx.rowcount;i++)
+	{
+		var row = ds_list.findRow("IDX",ds_idx.getColumn(i,"BOARD_IDX"));
+		ds_list.setColumn(row,"IS_READ", "READ");
+	}
+ }
+ function fn_isRead(sIdx)
+{
+	fsp_clear();
+	fsp_addSingle("community:BO_BOARD_IS_READ", "", 0, "", "B");
+				
+				// 서버 호출 
+				fsp_callService(
+					""
+					,""
+					,""	// inDs
+					,""	// outDs
+					,"BOARD_ID="+fv_boardId+" BOARD_IDX="+sIdx+" NO_EMP="+gv_userId	// args 
+					,""
+					,false
+				);
+				
+}
+ 
+function fn_searchBoardInfo()
+{
+	fsp_clear();
+	fsp_addSearch("community:BoardList_01_s", false);
+	// connect the server 
+	fsp_callService(
+		""
+		,""
+		,""	// inDs
+		,"ds_boardInfo=ds_output_boardinfo"	// outDs
+		,"BOARD_ID="+fv_boardId	// args 
+		,"fn_afterSearchBoardInfo"
+		,true
+	);    
+}
+
+function fn_search(obj:Button)
+{
+	if (obj != null)
+	{
+		if (obj.name == "BTN_VIEW")
+		{  
+			Div00.visible = true;
+			//fn_search();
+			var DivID = removeChild("Div01");
+			if (DivID != null) { DivID.destroy(); }
+		}
+		obj = null;
+	}
+	
+	var sFSP = "community:Bo_BoardList_s_fm"
+	
+	var sCD_DEPT = "";
+	
+	if(fv_btnPageC == "F"){
+		fv_curPage = 1;
+	}
+	 
+	fsp_clear();
+	fsp_addPageSearch(sFSP,fv_curPage,fv_pageRows);
+	// connect the server 
+	fsp_callService(
+		""
+		,""
+		,"ds_input=ds_input"	// inDs
+		,"ds_list=ds_board_out_list"	// outDs
+		,"조직권한코드="+fv_OrgAuthCode	// args 
+		,"fn_afterSearch"
+		,true
+	);    
+}
+
+
+/**
+ * 수정 호출
+ */
+function fn_new(obj)
+{
+	var DivID = removeChild("Div01");
+	if (DivID != null) { DivID.destroy(); }
+	var sBodardTable = fv_boardPreFix+fv_boardId;
+	//trace(sBodardTable);
+	tArgs[0] = sBodardTable; //게시판 테이블
+	tArgs[1] = fv_boardId;//게시판 아이디
+	tArgs[3] = ds_boardInfo; //게시판 정보 [ 데이터 셋 값 받아온다 ]
+	tArgs[7] = 1;
+	tArgs[8] = '';
+	var PageView = new Div("Div01",0,0,1000,1000);
+	//PageView.url="Community::Bo_Boardview.xfdl";
+	
+	PageView.url="Community::Bo_BoardModify_fm.xfdl";
+
+	this.addChild("Div01",PageView);
+	PageView.show();
+	PageView.positiontype = "position2";
+	PageView.position2.left = 0;
+	PageView.position2.top = 0;
+	PageView.position2.bottom = 0;
+	PageView.position2.right = 0;
+	PageView.visible = true;
+	Div01.visible = true;
+	Div00.visible = false;
+}
+
+/**
+ * 삭제 호출
+ */
+function fn_delete()
+{
+    alert("삭제");
+}
+
+/**
+ * 저장 호출
+ */
+function fn_save()
+{
+  
+}
+
+/**
+ * 출력 호출
+ */
+function fn_print()
+{
+   //alert("출력");
+	if(Div00.visible == false)
+	{
+		Div01.Main.Div_webEditor.print(false);
+	}
+}
+
+/**
+ * 엑셀 호출
+ */
+function fn_excel()
+{
+   alert("엑셀");
+}
+
+
+/*===============================================================================
+* 4.CALLBACK 콜백 처리부분
+*=============================================================================*/
+/**
+ * 조회 콜백
+ */
+function fn_afterSearchBoardInfo(ErrorCode, ErrorMsg) 
+{
+    if(ErrorCode > -1)
+    {
+		//Page_Mode = Div00;
+		sta_gridListCnt.visible = true;
+
+        ds_input.setColumn(0,"BOARD_TABLE",fv_boardPreFix+fv_boardId);
+        ds_input.setColumn(0,"BOARD_ID",fv_boardId);
+        ds_input.setColumn(0,"NOTICENUM",ds_boardInfo.getColumn(0,"NOTICENUM"));
+        fv_pageRows = ds_boardInfo.getColumn(0,"PAGESIZE");
+        fv_useReply = ds_boardInfo.getColumn(0,"USEREPLY");
+        var sUseFile = ds_boardInfo.getColumn(0,"USEFILE");
+        var sUseCate = ds_boardInfo.getColumn(0,"USECATEGORY");
+        var sUseCateId = ds_boardInfo.getColumn(0,"CATEGORIES");
+        //BO03
+        
+      
+        if(sUseCate == 0 || (Base.isEmpty(sUseCateId)))
+        {
+            var nIdx = Div00.grd_list.getBindCellIndex("body","CATEGORY");
+            
+            Div00.grd_list.deleteContentsCol(nIdx);
+        } 
+                
+        if(fv_useReply == 0)
+        {
+            var nIdx = Div00.grd_list.getBindCellIndex("body","REPLYCOUNT");
+            
+            Div00.grd_list.deleteContentsCol(nIdx);
+        }
+        
+        if(sUseFile == 0)
+        {
+            var nIdx = Div00.grd_list.getBindCellIndex("body","FILECOUNT");
+            
+            Div00.grd_list.deleteContentsCol(nIdx);
+        }      
+       
+        if(sUseCate == 1 && (!Base.isEmpty(sUseCateId)))
+        {
+	
+			//공통코드 설정CATEGORY
+			var param = [
+					 {code:sUseCateId, dsName:"ds_categorySearch",selecttype:"A",targetObj:div_search.cbo_category} 
+					,{code:sUseCateId, dsName:"ds_category",selecttype:"B",targetObj:Div00.grd_list,bindcolumn:"CATEGORY",edit:"false"} 
+			];
+			//공통코드 가져오기
+			gfn_comCode(param);	  
+				    
+		   
+        }
+        else
+        {
+            div_search.sta_category.visible = false;
+            div_search.cbo_category.visible = false;
+            fn_search();
+        }
+    }
+}
+
+/**
+ * 조회 콜백
+ */
+function fn_afterSearch(ErrorCode, ErrorMsg) 
+{
+	fv_btnPageC = "F"; 
+    //sta_gridListCnt.text = comSys.getGridRowCntText(ds_list);
+   
+    if(ds_list.rowcount > 0)
+    {
+        var nTotalCnt = ds_list.getColumn(0,"_T_CNT");
+        if(!Base.isEmpty(nTotalCnt))
+        {
+            fv_totalCnt = nTotalCnt;
+            fv_totalPage = Math.floor((fv_totalCnt/fv_pageRows) + (fv_totalCnt%fv_pageRows>0 ? 1 : 0));
+        }
+        
+        //Div00.sta_gridListCnt.text = "[<b v='true'>"+fv_curPage+" / "+fv_totalPage+"</b> Page]";
+        sta_gridListCnt.text = "[<b v='true'>"+fv_curPage+" / "+fv_totalPage+"</b> Page]";
+        
+        gfn_setPage(Div00.div_pageNavigation,fv_curPage,fv_pageRows,fv_totalCnt);
+ 
+    }
+    else
+    {
+		sta_gridListCnt.visible = false;
+        //Div00.sta_gridListCnt.visible = false;
+        gfn_setPage(Div00.div_pageNavigation,1,1,1);
+ 
+    }
+    if (ds_check.rowcount < 1) { ds_check.addRow(); }
+    ds_check.setColumn(0,"BOARD_ID",fv_boardId);
+    ds_check.setColumn(0,"NO_EMP",gds_userInfo.getColumn(0,"NO_EMP"));
+	fn_readcheck();    // 읽기여부 체크..
+	ds_list.rowposition=-1;
+}
+
+function fn_pageAfter(sTargetId,nViewPage)
+{
+	fv_btnPageC = "T";
+    fv_curPage = nViewPage;
+    fn_search();
+}
+/*===============================================================================
+* 5.사용자 FUNCTION 영역
+*=============================================================================*/
+function openBoardDetail(sBoardIdx,bViewMode,reply_ds_detail)
+{
+    var buff = new Buffer();
+    var sBodardTable = fv_boardPreFix+fv_boardId;
+    //replyGBN != undefined ? replyGBN : 0;
+    bViewMode = (Base.isEmpty(bViewMode)) ? false : bViewMode;
+	tArgs[0] = sBodardTable; //게시판 테이블
+	tArgs[1] = fv_boardId;//게시판 아이디
+	tArgs[2] = sBoardIdx; //게시판 IDX정보
+	tArgs[3] = ds_boardInfo; //게시판 정보 [ 데이터 셋 값 받아온다 ]
+	tArgs[4] = bViewMode; //뷰모드인지 여부 (true : 수정불가  / false :  수정가능)
+	tArgs[5] = ds_check; //읽기 정보 데이터셋
+	tArgs[6] = tIDX;
+	tArgs[7] = 0;
+	tArgs[8] = reply_ds_detail;
+	tArgs[9] = comSys.transNullToEmpty(ds_list.getColumn(reply_ds_detail,"FILECOUNT"));
+	var PageView = new Div("Div01",0,0,1000,1000);
+	if (tArgs[4] == true) { 
+		PageView.url="Community::Bo_BoardView_fm.xfdl"; 
+	}else { 
+		PageView.url="Community::Bo_BoardModify_fm.xfdl"; 	
+	}
+	this.addChild("Div01",PageView);
+	PageView.show();
+	PageView.positiontype = "position2";
+	PageView.position2.left = 0;
+	PageView.position2.top = 0;
+	PageView.position2.bottom = 0;
+	PageView.position2.right = 0;
+	PageView.visible = true;
+	Div01.visible = true;
+	Div00.visible = false;
+	fn_search();
+}
+ 
+function fn_getGridViewIcon(sVal)
+{
+    var rtn = "";
+    switch(sVal)
+    {
+       case "READ" : rtn = "URL('theme://images/img_WF_mail_O.png')"; break;
+       default : rtn = "URL('theme://images/img_WF_mail_N.png')"; break;
+    }
+    
+    return rtn;
+
+}
+function fn_getGridVideosIcon(sVal)
+{
+    var rtn = "";
+    if (undefined != sVal) { rtn = "URL('theme://images/CCTV.png')"; }
+    
+    return rtn;
+}
+ 
+function fn_getGridReplyIcon(nVal) // 답글 뎁스 표현이밎.
+{
+
+    var rtn = "";
+    
+    if(nVal > 0){
+     var sIMG = "img_WF_Reply_1.png";
+     var sPer = 0;
+       if (nVal == 1) sPer = 1;
+       else sPer = 2.3 * nVal;     
+       
+     rtn = "URL('theme://images/"+sIMG+"') "+sPer+"% middle";
+    
+     
+    }
+    return rtn;
+    
+}
+
+function fn_getGridReplyPading(nVal) // 답글 뎁스 표현이밎.
+{
+
+    var rtn = "";
+    
+    if(nVal > 0){
+     var sIMG = "img_WF_Reply_1.png";
+     var sPer = 0;
+       if (nVal ==1) sPer = 30;  // 뎁스1
+       else if(nVal == 2 ) sPer = 23 * nVal;  // 뎁스2    
+       //else if(nVal > 3 ) sPer = 23 * nVal;     
+       else sPer = 20 * nVal;     
+       
+     //rtn = "URL('theme://images/"+sIMG+"') "+sPer+"% middle";
+     rtn = "0 0 0 "+sPer;
+     
+    }
+    return rtn;
+    
+}
+
+ 
+/*===============================================================================
+* 6.각 COMPONENT 별 EVENT 영역
+*=============================================================================*/
+
+
+function grd_list_oncelldblclick(obj:Grid, e:GridClickEventInfo)
+{
+    var sIdx = ds_list.getColumn(e.row,"IDX");
+    var sMoveGbn = ds_list.getColumn(e.row,"MOVEGBN");
+    var bViewMode = true;
+    var bIsAdmin = false;
+    if(sMoveGbn <> "1")
+    {
+    	if(gv_userId == ds_list.getColumn(e.row,"NO_EMP") || gv_userId.toUpperCase() == "ADMIN")
+		{
+			bViewMode = false;
+		}
+		else
+		{
+		   var sAdminId = ds_boardInfo.getColumn(0,"ADMIN_ID");
+		   
+		   if(!Base.isEmpty(sAdminId))
+		   {
+		       var aAdminId = sAdminId.split(",");
+		       
+		       var nIdx = Base.array.indexOf(aAdminId, gv_userId);
+		       
+		       if(nIdx > -1)
+		       {
+		           bViewMode = false;
+		       }	       
+		   }
+		}
+    }
+    if (ds_check.rowcount < 1) { ds_check.addRow(); }
+    ds_check.setColumn(0,"BOARD_IDX",sIdx);
+    fn_isRead(sIdx);
+	openBoardDetail(sIdx,bViewMode,e.row);
+}
+function grd_list_oncellclick(obj:Grid, e:GridClickEventInfo)
+{
+	if ( obj.getCellText(e.row,e.cell) == ds_list.getColumn(e.row,"NM_KORNAME") )
+	{
+		if (gv_userName != obj.getCellText(e.row,e.cell) )
+		{
+			var oArgs = {TARGET_EMP:ds_list.getColumn(e.row,"NO_EMP"),NO_EMP:gv_userId,TARGET_NAME:ds_list.getColumn(e.row,"NM_KORNAME")};
+			var rtn = comSys.openPopup("Community::MESSAGE.xfdl","SENDMESSAGE",oArgs);
+			return;
+		}
+	}
+	var sIdx = ds_list.getColumn(e.row,"IDX");
+	 
+	var bViewMode = true;
+	var bIsAdmin = false;
+// 	if(sMoveGbn <> "1")
+// 	{
+// 		if(gv_userId == ds_list.getColumn(e.row,"NO_EMP") || gv_userId.toUpperCase() == "ADMIN")
+// 		{
+// 			bViewMode = false;
+// 		}
+// 		else
+// 		{
+// 		   var sAdminId = ds_boardInfo.getColumn(0,"ADMIN_ID");
+// 			   
+// 		   if(!Base.isEmpty(sAdminId))
+// 		   {
+// 			   var aAdminId = sAdminId.split(",");
+// 			   
+// 			   var nIdx = Base.array.indexOf(aAdminId, gv_userId);
+// 				   
+// 			   if(nIdx > -1)
+// 			   {
+// 				   bViewMode = false;
+// 			   }	       
+// 		   }
+// 		}
+// 	}
+	
+	if (ds_check.rowcount < 1) { ds_check.addRow(); }
+	ds_check.setColumn(0,"BOARD_IDX",sIdx);
+	fn_isRead(sIdx);
+	openBoardDetail(sIdx,true,e.row);
+}
+ 
+function div_search_edt_nmProgram_onkeydown(obj:Edit, e:KeyEventInfo)
+{
+	if (e.keycode == 13)
+	{
+		div_search.cbo_searchField.setFocus(); // 다른 컴포넌트로 포커스를 옮겨줘서 현재 값을 데이터셋에 저장.
+		fn_search();
+		obj.setFocus(); // 포커스 복귀
+	}
+}
+]]></Script>
+  </Form>
+</FDL>

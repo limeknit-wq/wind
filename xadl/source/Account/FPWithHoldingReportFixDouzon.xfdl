@@ -1,0 +1,630 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<FDL version="1.5">
+  <TypeDefinition url="..\default_typedef.xml"/>
+  <Form id="FPWithHoldingReportFix" classname="FPWithHoldingReportDecision" inheritanceid="" position="absolute 0 0 1041 838" titletext="원천징수(더존)확정자료" onload="fn_onload">
+    <Layouts>
+      <Layout>
+        <Div id="div_search" taborder="0" position2="absolute l:0 r:0 t:0 h:43" positiontype="position2" scrollbars="none" class="div_WFSA_SearchBg">
+          <Layouts>
+            <Layout>
+              <Button id="btn_testCommonBtn" taborder="92" visible="false" position2="absolute r:0 w:16 t:1px h:18" style="background:cornflowerblue stretch 8,8 left top;" positiontype="position2"/>
+              <Static id="stc_35" text="10" visible="false" position2="absolute l:20 r:20 t:0 h:10" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_18" text="20" visible="false" position2="absolute l:0 w:20 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_01" text="15" visible="false" position2="absolute l:78 w:15 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="sta_wonsusa" text="귀속년월" class="sta_WFSA_Label" position2="absolute l:20 w:76 t:11 h:20" positiontype="position2"/>
+              <Static id="stc_05" text="10" visible="false" position2="absolute l:20 r:20 t:31 h:10" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_00" text="15" visible="false" position2="absolute l:280 w:15 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Edit id="edt_FPnm" taborder="96" position2="absolute l:370 w:86 t:9 h:22" style="accessibility:enable all '@stc_nmProgram' ''; :disabled {accessibility:enable all '취급자명' '';}" positiontype="position2" imemode="hangul"/>
+              <Static id="sta_FP" text="소득자명" class="sta_WFSA_Label" position2="absolute l:295 w:83 t:10 h:21" positiontype="position2"/>
+              <cp_periodMonthCal id="cp_periodMonthCal00" position2="absolute l:93 w:194 t:10 h:21" titletext="Period Month" taborder="98" text="cp_periodMonthCal00" scrollbars="none" onclick="div_search_cp_periodMonthCal00_onclick" positiontype="position2"/>
+              <Button id="Button00" taborder="99" text="엑셀2" onclick="div_search_Button00_onclick" position2="absolute r:19 w:40 t:11 h:20" tooltiptext="※엑셀 버튼으로 다운로드가 안될시 사용하세요※" style="background:lightgrey;color:dimgray;align:center;font:dotum,8;" positiontype="position2"/>
+              <Static id="stc_03" text="15" visible="false" position2="absolute l:355 w:15 t:10 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_02" text="15" visible="false" position2="absolute l:456 w:15 t:10 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="sta_FP00" text="주민번호" class="sta_WFSA_Label" position2="absolute l:471 w:83 t:10 h:21" positiontype="position2"/>
+              <Static id="stc_04" text="15" visible="false" position2="absolute l:531 w:15 t:10 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Edit id="edt_RegNo" taborder="100" position2="absolute l:546 w:141 t:9 h:22" positiontype="position2" style="accessibility:enable all '@stc_nmProgram' ''; :disabled {accessibility:enable all '취급자명' '';}" inputtype="number,digit" maxlength="13"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <PopupDiv id="pdp_commonBtn" text="PopupDiv00" position2="absolute l:1059 w:350 t:126 h:42" positiontype="position2" style="background:lightsteelblue;" visible="false">
+          <Layouts>
+            <Layout>
+              <Button id="btn_excel" taborder="36" text="엑셀" onclick="fn_excel" position2="absolute l:290 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_print" taborder="37" text="출력" onclick="fn_print" position2="absolute l:232 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_search" taborder="38" text="조회" onclick="fn_search" position2="absolute l:175 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_delete" taborder="39" text="삭제" onclick="fn_delete" position2="absolute l:117 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_new" taborder="40" text="신규" onclick="fn_new" position2="absolute l:60 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_save" taborder="41" text="저장" onclick="fn_save" position2="absolute l:3 w:56 t:4 h:34" positiontype="position2"/>
+            </Layout>
+          </Layouts>
+        </PopupDiv>
+        <Static id="sta_gridListCnt" text="[총 &lt;b v='true'&gt;0&lt;/b&gt; 건]" usedecorate="true" class="sta_WF_GridCount" position2="absolute r:211 w:108 t:61 h:18" positiontype="position2"/>
+        <Static id="stc_00" text="3" visible="false" position="absolute 765 79 1039 82" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <Button id="btn_02" taborder="2" text="행삭제" onclick="btn_02_onclick" class="btn_WF_GridDel" position2="absolute r:74 w:61 t:60 h:18" positiontype="position2"/>
+        <Static id="stc_40" text="15" onclick="stc_40_onclick" visible="false" position="absolute 0 43 1041 58" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <Static id="st_STitle" text="신고자료 내역" class="sta_WF_SubTitle" position2="absolute l:2 w:155 t:54 h:21" positiontype="position2"/>
+        <exGrid id="exGrid00" taborder="4" autoenter="select" useinputpanel="false" cellsizingtype="col" cellmovingtype="col" position2="absolute l:1 r:1 t:82 b:38" positiontype="position2" tooltiptype="hover" UseSort="false" UseAllCheck="false" UseFilter="false" UseFixCol="false" UseFind="false" UseExport="false" UseCopy="false" binddataset="ds_list">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="60"/>
+                <Column size="76"/>
+                <Column size="120"/>
+                <Column size="80"/>
+                <Column size="93"/>
+                <Column size="108"/>
+                <Column size="65"/>
+                <Column size="80"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="129"/>
+              </Columns>
+              <Rows>
+                <Row size="30" band="head"/>
+                <Row size="24"/>
+                <Row size="24" band="summ"/>
+              </Rows>
+              <Band id="head">
+                <Cell text="No"/>
+                <Cell col="1" text="소득자명"/>
+                <Cell col="2" text="주민등록번호"/>
+                <Cell col="3" text="귀속년월"/>
+                <Cell col="4" text="지급년월일"/>
+                <Cell col="5" text="지급액"/>
+                <Cell col="6" text="세율(%)"/>
+                <Cell col="7" text="소득세"/>
+                <Cell col="8" text="지방소득세"/>
+                <Cell col="9" text="차인지급액"/>
+                <Cell col="10" text="비고"/>
+              </Band>
+              <Band id="body">
+                <Cell style="align:center;" expr="currow+1"/>
+                <Cell col="1" displaytype="normal" edittype="text" style="align:center;background:EXPR(getRowLevel(currow)&gt;0 ? &quot;lavender&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;lavender&quot;:&quot;&quot;);" text="bind:EARNER_NM" calendardisplaynulltype="none"/>
+                <Cell col="2" edittype="expr:(getRowType(currow) == Dataset.ROWTYPE_INSERT) ? 'text' : 'none'" style="align:center;background:EXPR(getRowLevel(currow)&gt;0 ? &quot;lavender&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;lavender&quot;:&quot;&quot;);" text="bind:REG_NO" mask="######-#######"/>
+                <Cell col="3" displaytype="date" edittype="expr:(getRowType(currow) == Dataset.ROWTYPE_INSERT) ? 'text' : 'none'" style="align:center;background:EXPR(상이여부=='F' ? '#FF99FF' : getRowLevel(currow)&gt;0 ? &quot;lavender&quot;:&quot;&quot;);background2:EXPR(상이여부=='F' ? '#FF99FF' : getRowLevel(currow)&gt;0 ? &quot;lavender&quot;:&quot;&quot;);" text="bind:WOLDO" subsumtext="소계" mask="yyyy-MM"/>
+                <Cell col="4" displaytype="date" edittype="date" style="align:center;background:EXPR(getRowLevel(currow)&gt;0 ? &quot;lavender&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;lavender&quot;:&quot;&quot;);" text="bind:PAY_DATE" mask="yyyy-MM-dd"/>
+                <Cell col="5" edittype="masknumber" style="align:right;background:EXPR(getRowLevel(currow)&gt;0 ? &quot;lavender&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;lavender&quot;:&quot;&quot;);" text="bind:PAYMENT"/>
+                <Cell col="6" edittype="text" style="align:right;background:EXPR(getRowLevel(currow)&gt;0 ? &quot;lavender&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;lavender&quot;:&quot;&quot;);" text="bind:TAX_RATE"/>
+                <Cell col="7" edittype="masknumber" style="align:right;background:EXPR(getRowLevel(currow)&gt;0 ? &quot;lavender&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;lavender&quot;:&quot;&quot;);" text="bind:TAX"/>
+                <Cell col="8" edittype="masknumber" style="align:right;background:EXPR(getRowLevel(currow)&gt;0 ? &quot;lavender&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;lavender&quot;:&quot;&quot;);" text="bind:LOCAL_TAX" mask="expr:NO_RES==''? '':'######-#######'"/>
+                <Cell col="9" edittype="masknumber" style="align:right;background:EXPR(getRowLevel(currow)&gt;0 ? &quot;lavender&quot;:&quot;&quot;);background2:EXPR(getRowLevel(currow)&gt;0 ? &quot;lavender&quot;:&quot;&quot;);" text="bind:ACT_PAYMENT"/>
+                <Cell col="10" edittype="text" text="bind:BIGO"/>
+              </Band>
+              <Band id="summary">
+                <Cell/>
+                <Cell col="1" text="합계"/>
+                <Cell col="2"/>
+                <Cell col="3"/>
+                <Cell col="4" displaytype="normal" expr="expr:getSum(&quot;인원&quot;)"/>
+                <Cell col="5" displaytype="number" style="align:right;padding:0 5 0 0;" text="expr:getSum(&quot;PAYMENT&quot;)"/>
+                <Cell col="6"/>
+                <Cell col="7" displaytype="number" style="align:right;padding:0 5 0 0;" text="expr:getSum(&quot;TAX&quot;)"/>
+                <Cell col="8" displaytype="number" style="align:right;padding:0 5 0 0;" text="expr:getSum(&quot;LOCAL_TAX&quot;)"/>
+                <Cell col="9" displaytype="number" style="align:right;padding:0 5 0 0;" text="expr:getSum(&quot;ACT_PAYMENT&quot;)"/>
+                <Cell col="10"/>
+              </Band>
+            </Format>
+          </Formats>
+        </exGrid>
+        <Button id="btn_03" taborder="5" text="신고자료 엑셀 업로드" class="btn_WF_ExcelUP" position2="absolute r:142 w:149 b:2 h:32" positiontype="position2" onclick="btn_03_onclick"/>
+        <Button id="btn_04" taborder="6" text="엑셀양식 다운로드" class="btn_WF_ExcelUP" position2="absolute r:1 w:133 b:2 h:32" positiontype="position2" onclick="btn_04_onclick"/>
+        <Static id="stc_23" text="5" visible="false" position2="absolute l:31 w:1001 t:799 h:5" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <Button id="btn_01" taborder="7" text="행추가" onclick="btn_01_onclick" class="btn_WF_GridAdd" position2="absolute r:142 w:61 t:60 h:18" positiontype="position2"/>
+        <Grid id="Grid00" taborder="8" useinputpanel="false" visible="false" position2="absolute l:94 w:270 t:504 h:180" positiontype="position2">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="80"/>
+                <Column size="98"/>
+                <Column size="83"/>
+                <Column size="88"/>
+                <Column size="80"/>
+                <Column size="100"/>
+                <Column size="80"/>
+                <Column size="108"/>
+                <Column size="109"/>
+              </Columns>
+              <Rows>
+                <Row size="24" band="head"/>
+                <Row size="24"/>
+              </Rows>
+              <Band id="head">
+                <Cell text="소득자명"/>
+                <Cell col="1" text="주민등록번호"/>
+                <Cell col="2" text="귀속년월"/>
+                <Cell col="3" text="지급년월일"/>
+                <Cell col="4" text="지급액"/>
+                <Cell col="5" text="세율(%)"/>
+                <Cell col="6" text="소득세"/>
+                <Cell col="7" text="지방소득세"/>
+                <Cell col="8" text="차인지급액"/>
+              </Band>
+              <Band id="body">
+                <Cell displaytype="text"/>
+                <Cell col="1" displaytype="text"/>
+                <Cell col="2" displaytype="text"/>
+                <Cell col="3" displaytype="text"/>
+                <Cell col="4" displaytype="text"/>
+                <Cell col="5" displaytype="text"/>
+                <Cell col="6" displaytype="text"/>
+                <Cell col="7"/>
+                <Cell col="8"/>
+              </Band>
+            </Format>
+          </Formats>
+        </Grid>
+        <Button id="btn_05" taborder="9" text="전체삭제" onclick="btn_05_onclick" class="btn_WF_GridDel" position2="absolute r:1 w:67 t:60 h:18" positiontype="position2"/>
+      </Layout>
+    </Layouts>
+    <Objects>
+      <Dataset id="ds_list" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false" keystring="G:본부+지사+CD_COMPANY">
+        <ColumnInfo>
+          <Column id="IDX" size="20" type="STRING"/>
+          <Column id="EARNER_NM" size="255" type="STRING"/>
+          <Column id="REG_NO" size="255" type="STRING"/>
+          <Column id="WOLDO" type="STRING" size="255"/>
+          <Column id="PAY_DATE" size="255" type="STRING"/>
+          <Column id="PAYMENT" type="STRING" size="255"/>
+          <Column id="TAX_RATE" size="255" type="STRING"/>
+          <Column id="TAX" size="255" type="STRING"/>
+          <Column id="LOCAL_TAX" size="255" type="STRING"/>
+          <Column id="ACT_PAYMENT" size="255" type="STRING"/>
+          <Column id="BIGO" size="255" type="STRING"/>
+          <Column id="REG_DATE" size="255" type="STRING"/>
+          <Column id="REG_NO_EMP" size="255" type="STRING"/>
+          <Column id="MOD_DATE" size="255" type="STRING"/>
+          <Column id="MOD_NO_EMP" size="255" type="STRING"/>
+          <Column id="STATUS_CD" size="255" type="STRING"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_date" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="최종작업일자" type="STRING" size="8"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_input" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="사원명" type="STRING" size="30"/>
+          <Column id="주민번호" type="STRING" size="13"/>
+        </ColumnInfo>
+        <Rows>
+          <Row/>
+        </Rows>
+      </Dataset>
+      <Dataset id="ds_excel" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="EARNER_NM" type="STRING" size="256"/>
+          <Column id="REG_NO" type="STRING" size="256"/>
+          <Column id="WOLDO" type="STRING" size="256"/>
+          <Column id="PAY_DATE" type="STRING" size="256"/>
+          <Column id="PAYMENT" type="STRING" size="256"/>
+          <Column id="TAX_RATE" type="STRING" size="256"/>
+          <Column id="TAX" type="STRING" size="256"/>
+          <Column id="LOCAL_TAX" type="STRING" size="256"/>
+          <Column id="ACT_PAYMENT" type="STRING" size="256"/>
+        </ColumnInfo>
+      </Dataset>
+    </Objects>
+    <Bind/>
+    <Script type="xscript4.0"><![CDATA[/********************************************************************************
+ * Name			: FPWithHoldingReportFix.xfdl
+ * Title		: FP원천징수 신고 확정 
+ * Desc			: FP원천징수 신고 확정 
+ * 작성자		: S.H.J
+ * 작성일		: 2016.08.11
+ * 변경사항	:  
+	
+	
+ 주민번호 추가 후  sp다시 작성 메뉴 버튼권한 풀어주기
+ *******************************************************************************/
+/*===============================================================================
+ * 1.FORM 변수 선언 영역
+ *=============================================================================*/
+ include "lib::comLib.xjs"; //공통함수 호출
+ 
+
+
+/*===============================================================================
+ * 2. Form oninit/onload event 처리
+ *=============================================================================*/
+/**
+ * 화면 온로드 이벤트
+ */
+function fn_onload(obj:Form, e:LoadEventInfo)
+{
+	gfn_loadForm(obj);
+
+   //공통코드 설정
+	var param = [
+ 	        
+ 	        {code:"IS10", dsName:"ds_IS10",targetObj:exGrid00,bindcolumn:"직책코드",edit:false}
+ 	      
+		];
+		
+	//공통코드 가져오기
+	gfn_comCode(param);	
+	
+	//Excel2받기 권한설정
+	if (fv_btnYN_excel =='T'){
+		div_search.Button00.visible = true;
+	}
+	else {
+		div_search.Button00.visible = false;
+	}
+	
+}
+
+/**
+ * 공통코드 후처리
+ */
+function fn_afterOnload()
+{
+
+}
+/*===============================================================================
+ * 3.FORM 공통 FUNCTION 영역 
+ *=============================================================================*/
+ 
+/**
+ * 조회
+ */
+function fn_search()
+{
+	var sDate_S = div_search.cp_periodMonthCal00.getData()[0];
+	var sDate_E = div_search.cp_periodMonthCal00.getData()[1];
+	var sFp  = comSys.transNullToEmpty(div_search.edt_FPnm.value);
+	var sRegNo  = comSys.transNullToEmpty(div_search.edt_RegNo.value);
+	
+		 
+		ds_input.setColumn(0, "사원명", sFp);
+		ds_input.setColumn(0, "주민번호", sRegNo);
+		
+		fsp_clear();
+		fsp_addSearch("account:FPWithHoldingReportFixDouzon_s", false);
+		// connect the server 
+		fsp_callService(
+			""
+			,""
+			,"ds_input=ds_input"	// inDs
+			,"ds_list=ds_output"	// outDs
+			,"시작년월="+sDate_S+" 종료년월="+sDate_E// args 
+			,"fn_afterSearch"
+			,true
+			);
+}
+
+/**
+ * 저장 호출
+ */
+function fn_save()
+{	
+
+    //저장할(변경또는 추가) 데이터가 없으면 취소
+    if(!comSys.isDsUpdateChk(ds_list))
+    {
+        comSys.showMsg("I0010","I");
+        
+        return;
+    }
+    
+    	
+	for(var i=0; i<ds_list.getRowCount(); i++)
+	{
+		if(ds_list.getColumn(i,"EARNER_NM") == null || ds_list.getColumn(i,"EARNER_NM") == ""){
+			comSys.showMsg("소득자명을 입력하십시오","w");
+			ds_list.rowposition = i;
+			return;
+		}
+		
+		if(ds_list.getColumn(i,"REG_NO") == null || ds_list.getColumn(i,"REG_NO").length != 13){
+			comSys.showMsg("주민등록번호를 확인하십시오","w");
+			ds_list.rowposition = i;
+			return;
+		}
+		
+		if(ds_list.getColumn(i,"WOLDO") == null || ds_list.getColumn(i,"WOLDO").length != 6){
+			comSys.showMsg("귀속년월을 확인하십시오","w");
+			ds_list.rowposition = i;
+			return;
+		}
+		
+		if(ds_list.getColumn(i,"PAY_DATE") == null || ds_list.getColumn(i,"PAY_DATE").length != 8){
+			comSys.showMsg("지급년월일을 확인하십시오","w");
+			ds_list.rowposition = i;
+			return;
+		}
+		
+		if(ds_list.getColumn(i,"PAYMENT") == null || ds_list.getColumn(i,"PAYMENT") == ""){
+			comSys.showMsg("지급액을 확인하십시오","w");
+			ds_list.rowposition = i;
+			return;
+		}
+		
+		if(ds_list.getColumn(i,"TAX_RATE") == null || ds_list.getColumn(i,"TAX_RATE") == ""){
+			comSys.showMsg("세율을 확인하십시오","w");
+			ds_list.rowposition = i;
+			return;
+		}
+		
+		/*
+		if(ds_list.getColumn(i,"TAX") == null || ds_list.getColumn(i,"TAX") == ""){
+			comSys.showMsg("소득세를 확인하십시오","w");
+			ds_list.rowposition = i;
+			return;
+		}
+		
+		if(ds_list.getColumn(i,"LOCAL_TAX") == null || ds_list.getColumn(i,"LOCAL_TAX") == ""){
+			comSys.showMsg("지방소득세를 확인하십시오","w");
+			ds_list.rowposition = i;
+			return;
+		}
+		*/
+		
+		if(ds_list.getColumn(i,"ACT_PAYMENT") == null || ds_list.getColumn(i,"ACT_PAYMENT") == ""){
+			comSys.showMsg("차인지급액을 확인하십시오","w");
+			ds_list.rowposition = i;
+			return;
+		}
+	}
+   
+    //저장하시겠습니까 질의
+    if(comSys.showMsg("C0001","Q"))
+    {
+        
+		fsp_clear();
+		fsp_addSave(
+			"account:FPWithHoldingFixDouzon_iu"	// insert
+			, "account:FPWithHoldingFixDouzon_iu"	// update
+			, "account:FPWithHoldingFixDouzon_d"	// delete
+			, ""	// flag column 명
+			, ""	// key sql id
+			, 0	// key 증가 값
+			, "" 
+			, 0 
+			, "N"	// 실행타입
+		);
+		// 서버 호출 
+		
+		
+		fsp_callService(
+			""
+			,""
+			,"ds_input=ds_list:U"	// inDs
+			,""	// outDs
+			,""	// args 
+			,"fn_afterSave"
+			,false
+		);
+	}
+}
+
+
+/**
+ * 행삭제
+ */
+function btn_02_onclick(obj:Button,  e:ClickEventInfo)
+{
+	ds_list.enableevent = false;
+	ds_list.deleteRow(ds_list.rowposition);
+	ds_list.enableevent = true;
+
+}
+
+/**
+ * 엑셀 다운로드 호출
+ */
+function fn_excel() {
+
+
+if(comSys.showMsg(" 엑셀Export 작업을 진행하시겠습니까?","Q")){ 
+      comSys.exportExcel2(exGrid00, "","Sheet1",false);   
+   }
+
+}
+
+ /**
+ * 출력
+ */
+
+function fn_print()
+{
+	this.print(false);
+}
+
+/*===============================================================================
+* 4.CALLBACK 콜백 처리부분
+*=============================================================================*/
+/**
+ * 조회 콜백
+ */
+
+function fn_afterSearch(ErrorCode, ErrorMsg)
+{	
+	sta_gridListCnt.text = comSys.getGridRowCntText(ds_list);
+		
+
+}
+
+
+/**
+ * 저장 콜백
+ */
+function fn_afterSave(ErrorCode, ErrorMsg) 
+{
+    if(ErrorCode > -1)
+    {
+        comSys.showMsg("I0004","I");
+        
+        fn_search();
+        
+    }
+}
+
+
+/*===============================================================================
+* 5.사용자 FUNCTION 영역
+*=============================================================================*/
+
+/**
+ * 선택된 조직 최종값
+ */
+ function fn_ogranLastVal()
+{
+   var aData = div_search.exOrg_dept.getData();
+   var sDeptCd = "";
+
+   for(var i=0; i<aData.length; i++)
+   {
+        if(!Base.isEmpty(aData[i].code))  sDeptCd = aData[i].code;
+   }
+   
+   if(sDeptCd ==''){
+      sDeptCd = '0000000001';  /// 회사전체...
+      //comSys.showMsg("E0002","W",["조직을 선택하세요"]);
+   }
+   return sDeptCd;
+ } 
+
+/*===============================================================================
+* 6.각 COMPONENT 별 EVENT 영역
+*=============================================================================*/
+
+//Excel2 다
+function div_search_Button00_onclick(obj:Button,  e:ClickEventInfo)
+{
+	var GridNam = exGrid00;
+	
+	if(comSys.showMsg(" 엑셀Export 작업을 진행하시겠습니까?","Q")){ 
+		  comSys.exportExcel3(GridNam, "","Sheet1",false);   
+    }
+}
+
+function btn_04_onclick(obj:Button,  e:ClickEventInfo)
+{
+	comSys.exportExcel2(Grid00, "원천징수확정자료", "원천징수확정자료_양식", false);
+}
+
+function btn_03_onclick(obj:Button,  e:ClickEventInfo)
+{
+	fnc_exUpload(ds_excel);
+}
+
+/**
+ * Excel Upload 함수
+ */
+function fnc_exUpload(upObj:Dataset) {
+	upObj.clearData();
+	upObj.deleteAll();
+
+	upObj.updatecontrol = false;
+	
+	var sPath = comSys.fileDialog("LOAD", "", "");
+    
+    this.setWaitCursor(true, true);
+    
+    var bSucc = comSys.oExtComp.excelMultiImportByIndex(
+        sPath
+        ,[0, upObj.name, 1, 1, 0, 2] // 시트번호, 데이터셋명, 데이터셋컬럼정보 사용여부, 일반숫자표현여부, 소수점사용여부, 시작Row
+    );
+    
+    //sta_gridListCnt.text = comSys.getGridRowCntText(upObj);
+	this.setWaitCursor(false, true);
+	
+    fn_excel_file_upload();
+}
+
+function fn_excel_file_upload(){
+	if(comSys.showMsg(" 엑셀 업로드 작업을 진행하시겠습니까?","Q")){ 
+		fsp_clear();
+// 		fsp_addSave(
+// 			"account:FPWithHoldingFixExcel_iu"	// insert
+// 			, "account:FPWithHoldingFixExcel_iu"	// update
+// 			, ""	// delete
+// 			, ""	// flag column 명
+// 			, ""	// key sql id
+// 			, 0	// key 증가 값
+// 			, "" 
+// 			, 0 
+// 			, "N"	// 실행타입
+// 		);
+		fsp_addMulti("account:FPWithHoldingFixExcel_iu","",0,"","N");
+		// 서버 호출 
+		
+		fsp_callService(
+			""
+			,""
+			,"ds_excel=ds_excel:A"	// inDs
+			,""	// outDs
+			,"NO_EMP="+gv_userId						// args 
+			,"fn_afterExcelSave"
+			,false
+		);
+	}
+}
+
+function fn_afterExcelSave(ErrorCode, ErrorMsg) 
+{
+    if(ErrorCode > -1)
+    {
+        comSys.showMsg("I0004","I");
+        
+        fn_search();
+        
+    }
+}
+function Button00_onclick(obj:Button,  e:ClickEventInfo)
+{
+	fn_excel_file_upload();
+}
+
+function btn_01_onclick(obj:Button,  e:ClickEventInfo)
+{
+	//기본값 셋팅
+	var nRow; 
+	nRow = ds_list.addRow();
+	
+	ds_list.selectRow(nRow);
+}
+
+function fn_delete(obj:Button,  e:ClickEventInfo)
+{
+	/*
+	var sDate_S = div_search.cp_periodMonthCal00.getData()[0];
+	var sDate_E = div_search.cp_periodMonthCal00.getData()[1];
+	
+	if(comSys.showMsg("귀속년월에 해당되는 모든 데이터가 삭제됩니다.\n진행하시겠습니까?","Q")){ 
+		fsp_clear();
+		fsp_addSearch("account:FPWithHoldingFixAll_d", false);
+		
+		fsp_callService(
+			""
+			,""
+			,""	// inDs
+			,""	// outDs
+			,"시작년월="+sDate_S+" 종료년월="+sDate_E// args 
+			,"fn_afterAllDel"
+			,false
+		);
+	}
+	*/
+}
+
+function fn_afterAllDel(ErrorCode, ErrorMsg) 
+{
+    if(ErrorCode > -1)
+    {
+        comSys.showMsg("I0004","I");
+        
+        fn_search();
+        
+    }
+}
+function btn_05_onclick(obj:Button,  e:ClickEventInfo)
+{
+	ds_list.enableevent = false;
+	ds_list.deleteAll()
+	ds_list.enableevent = true;
+}
+]]></Script>
+  </Form>
+</FDL>

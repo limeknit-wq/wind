@@ -1,0 +1,103 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TypeDefinition>
+  <Components>
+    <Component type="Bin" id="Div" classname="Div" module="XComCmp" version="2013.11.26.1"/>
+    <Component type="Bin" id="Button" classname="Button" module="XComCmp" version="2013.11.26.1"/>
+    <Component type="Bin" id="PopupDiv" classname="PopupDiv" module="XComCmp" version="2013.11.26.1"/>
+    <Component type="Bin" id="Combo" classname="Combo" module="XComCmp" version="2013.11.26.1"/>
+    <Component type="Bin" id="CheckBox" classname="CheckBox" module="XComCmp" version="2013.11.26.1"/>
+    <Component type="Bin" id="ListBox" classname="ListBox" module="XComCmp" version="2013.11.26.1"/>
+    <Component type="Bin" id="Edit" classname="Edit" module="XComCmp" version="2013.11.26.1"/>
+    <Component type="Bin" id="MaskEdit" classname="MaskEdit" module="XComCmp" version="2013.11.26.1"/>
+    <Component type="Bin" id="TextArea" classname="TextArea" module="XComCmp" version="2013.11.26.1"/>
+    <Component type="Bin" id="Menu" classname="Menu" module="XComCmp" version="2013.11.26.1"/>
+    <Component type="Bin" id="Tab" classname="Tab" module="XComCmp" version="2013.11.26.1"/>
+    <Component type="Bin" id="ImageViewer" classname="ImageViewer" module="XComCmp" version="2013.11.26.1"/>
+    <Component type="Bin" id="Radio" classname="Radio" module="XComCmp" version="2013.11.26.1"/>
+    <Component type="Bin" id="Shape" classname="Shape" module="XComCmp" version="2013.11.26.1"/>
+    <Component type="Bin" id="Calendar" classname="Calendar" module="XComCmp" version="2013.11.26.1"/>
+    <Component type="Bin" id="Static" classname="Static" module="XComCmp" version="2013.11.26.1"/>
+    <Component type="Bin" id="Grid" classname="Grid" module="XGridCmp" version="2014.1.21.1"/>
+    <Component type="Bin" id="Spin" classname="Spin" module="XComCmp" version="2014.1.21.1"/>
+    <Component type="Bin" id="PopupMenu" classname="PopupMenu" module="XComCmp" version="2014.1.21.1"/>
+    <Component type="Bin" id="Splitter" classname="Splitter" module="XComCmp" version="2014.1.21.1"/>
+    <Component type="Bin" id="GroupBox" classname="GroupBox" module="XComCmp" version="2014.1.21.1"/>
+    <Component type="Bin" id="ProgressBar" classname="ProgressBar" module="XComCmp" version="2014.1.21.1"/>
+    <Component type="Bin" id="ActiveX" classname="ActiveX" module="XAxCmp" version="2014.1.21.1"/>
+    <Component type="Bin" id="PropertyAnimation" classname="PropertyAnimation" module="XPlatformLib" version="2014.1.21.1"/>
+    <Component type="Bin" id="TransitionAnimation" classname="TransitionAnimation" module="XPlatformLib" version="2014.1.21.1"/>
+    <Component type="Bin" id="MoveAnimation" classname="MoveAnimation" module="XPlatformLib" version="2014.1.21.1"/>
+    <Component type="Bin" id="CompositeAnimation" classname="CompositeAnimation" module="XPlatformLib" version="2014.1.21.1"/>
+    <Component type="Bin" id="Dataset" classname="Dataset" module="XPlatformLib" version="2014.1.21.1"/>
+    <Component type="Bin" id="FilteredDataset" classname="FilteredDataset" module="XClassLib" version="2014.1.21.1"/>
+    <Component type="Bin" id="FileDialog" classname="FileDialog" module="XComCmp" version="2014.1.21.1"/>
+    <Component type="Bin" id="GraphicPath" classname="GraphicPath" module="XComCmp" version="2014.1.21.1"/>
+    <Component type="Bin" id="VirtualFile" classname="VirtualFile" module="XComCmp" version="2014.1.21.1"/>
+    <Component type="Bin" id="TCPClientSocket" classname="TCPClientSocket" module="XComCmp" version="2014.1.21.1"/>
+    <Component type="Bin" id="ExportObject" classname="ExportObject" module="XExtAPI" version="2014.1.21.1"/>
+    <Component type="Bin" id="WebBrowser" classname="WebBrowser" module="XWrapComp" version="2014.1.21.1"/>
+    <Component type="Bin" id="ExtCommon" classname="ExtCommon" module="ExtCommon" version="2015.06.25.1"/>
+    <Component type="Bin" id="ExportObjectLibEx" classname="ExportObjectLibEx" module="XExtLibExcel" version="10000"/>
+    <Component type="Bin" id="HttpObject" classname="HttpObject" module="XComCmp922" version="1000"/>
+    <Component type="Script" id="exGrid" classname="exGrid" module="lib::exGrid.xjs" version="1000"/>
+    <Component type="Script" id="exOrgan" classname="exOrgan" module="lib::exOrgan.xjs" version="1000"/>
+    <Component type="Script" id="exOrgan_yymm" classname="exOrgan_yymm" module="lib::exOrgan_yymm.xjs" version="1000"/>
+    <Component type="Script" id="exTelNoMask" classname="exTelNoMask" module="lib::exTelNoMask.xjs" version="1000"/>
+    <Component type="Composite" id="cp_dayCal" classname="cp_dayCal" module="composite::cp_dayCal.xfdl" version="1000"/>
+    <Component type="Composite" id="cp_periodCal" classname="cp_periodCal" module="composite::cp_periodCal.xfdl" version="1000"/>
+    <Component type="Composite" id="cp_monthCal" classname="cp_monthCal" module="composite::cp_monthCal.xfdl" version="1000"/>
+    <Component type="Composite" id="cp_monthCalWeek" classname="cp_monthCalWeek" module="composite::cp_monthCalWeek.xfdl" version="1000"/>
+    <Component type="Composite" id="cp_yearCal" classname="cp_yearCal" module="composite::cp_yearCal.xfdl" version="1000"/>
+    <Component type="Composite" id="cp_yearCalWeek" classname="cp_yearCalWeek" module="composite::cp_yearCalWeek.xfdl" version="1000"/>
+    <Component type="Composite" id="cp_periodMonthCal" classname="cp_periodMonthCal" module="composite::cp_periodMonthCal.xfdl" version="1000"/>
+    <Component type="Composite" id="cp_quarterCal" classname="cp_quarterCal" module="composite::cp_quarterCal.xfdl" version="1000"/>
+    <Component type="Composite" id="cp_webEditor" classname="cp_webEditor" module="composite::cp_webEditor.xfdl" version="1000"/>
+    <Component type="Composite" id="cp_multiFileUpDown" classname="cp_multiFileUpDown" module="composite::cp_multiFileUpDown.xfdl" version="1000"/>
+    <Component type="Composite" id="cp_periodCal_First" classname="cp_periodCal_First" module="composite::cp_periodCal_First.xfdl" version="1000"/>
+    <Component type="Composite" id="cp_multiFileUpDown1" classname="cp_multiFileUpDown1" module="composite::cp_multiFileUpDown1.xfdl" version="1000"/>
+    <Component type="Composite" id="Video" classname="Video" module="Community::Video.xfdl" version="1000"/>
+    <Component type="Composite" id="cp_multiFileUpDown_file" classname="cp_multiFileUpDown_file" module="composite::cp_multiFileUpDown_file.xfdl" version="1000"/>
+    <Component type="Composite" id="cp_periodCal_btn" classname="cp_periodCal_btn" module="composite::cp_periodCal_btn.xfdl" version="1000"/>
+    <Component type="Composite" id="cp_FileUpDown" classname="cp_FileUpDown" module="composite::cp_FileUpDown.xfdl" version="1000"/>
+    <Component type="Composite" id="cp_periodMonthCal_btn" classname="cp_periodMonthCal_btn" module="composite::cp_periodMonthCal_btn.xfdl" version="1000"/>
+    <Component type="Composite" id="cp_multiFileUpDown2" classname="cp_multiFileUpDown2" module="composite::cp_multiFileUpDown2.xfdl" version="1000"/>
+    <Component type="Composite" id="cp_multiFileUpDown_newFP_file" classname="cp_multiFileUpDown_newFP_file" module="composite::cp_multiFileUpDown_newFP_file.xfdl" version="1000"/>
+    <Component type="Composite" id="cp_monthCal_btn" classname="cp_monthCal_btn" module="composite::cp_monthCal_btn.xfdl" version="1000"/>
+  </Components>
+  <Services>
+    <Service prefixid="BaseLibrary" type="js" url="./BaseLibrary/" version="100" communicationversion="0" cachelevel="session"/>
+    <Service prefixid="ClassLibrary" type="js" url="./ClassLibrary/" version="100" communicationversion="0" cachelevel="session"/>
+    <Service prefixid="lib" type="js" url="./lib/" version="100" communicationversion="0" cachelevel="session"/>
+    <Service prefixid="composite" type="form" url="./composite/" version="0" communicationversion="0" cachelevel="session"/>
+    <Service prefixid="frame" type="form" url="./frame/" version="100" communicationversion="0" cachelevel="session"/>
+    <Service prefixid="com" type="form" url="./com/" version="0" communicationversion="0" cachelevel="session"/>
+    <Service prefixid="Mypage" type="form" url="./Mypage/" version="0" communicationversion="0" cachelevel="dynamic"/>
+    <Service prefixid="Community" type="form" url="./Community/" version="0" communicationversion="0" cachelevel="dynamic"/>
+    <Service prefixid="Insaorg" type="form" url="./Insaorg/" version="0" communicationversion="0" cachelevel="dynamic"/>
+    <Service prefixid="Contract" type="form" url="./Contract/" version="0" communicationversion="0" cachelevel="dynamic"/>
+    <Service prefixid="Pay" type="form" url="./Pay/" version="0" communicationversion="0" cachelevel="dynamic"/>
+    <Service prefixid="Statics" type="form" url="./Statics/" version="100" communicationversion="0" cachelevel="dynamic"/>
+    <Service prefixid="Account" type="form" url="./Account/" version="0" communicationversion="0" cachelevel="dynamic"/>
+    <Service prefixid="Risk" type="form" url="./Risk/" version="0" communicationversion="0" cachelevel="dynamic"/>
+    <Service prefixid="Company" type="form" url="./Company/" version="0" communicationversion="0" cachelevel="dynamic"/>
+    <Service prefixid="Images" type="file" url="./Images/" version="100" communicationversion="0" cachelevel="session"/>
+    <Service prefixid="guide" type="form" url="./guide/" version="0" communicationversion="0" cachelevel="static"/>
+    <Service prefixid="template" type="form" url="./template/" version="0" communicationversion="0" cachelevel="static"/>
+    <Service prefixid="sample" type="form" url="./sample/" version="0" communicationversion="0" cachelevel="static"/>
+    <Service prefixid="FSPService" type="JSP" url="http://mega.megafn.com:4050/fsp/" version="0" communicationversion="0" cachelevel="none"/>
+    <Service prefixid="dsLayout" type="bs" url="http://mega.megafn.com:4050/fsp/" version="0" communicationversion="0" cachelevel="none"/>
+    <Service prefixid="Report" type="form" url="./Report/" cachelevel="session" version="0" communicationversion="0"/>
+    <Service prefixid="Car" type="form" url="./Car/" cachelevel="dynamic" version="0" communicationversion="0"/>
+    <Service prefixid="FSPServiceSSL" type="JSP" url="https://182.162.100.56/fsp/" version="0" communicationversion="0"/>
+    <Service prefixid="Promotion" type="form" url="./Promotion/" cachelevel="dynamic" version="0" communicationversion="0"/>
+    <Service prefixid="fileupload" type="JSP" url="http://121.78.144.56" cachelevel="none" version="0" communicationversion="0"/>
+    <Service prefixid="ReportService" type="JSP" url="http://ga.gasupport.co.kr/" cachelevel="none" version="0" communicationversion="0"/>
+    <Service prefixid="ReportFileService" type="JSP" url="http://ga.gasupport.co.kr/ubireport/work/megaNet/" cachelevel="none" version="0" communicationversion="0"/>
+    <Service prefixid="DocuFileService" type="JSP" url="http://121.78.144.56:4050/fsp/MetLife/" version="0" communicationversion="0" cachelevel="none"/>
+    <Service prefixid="JSP_ROOT" type="JSP" url="http://121.78.144.56:4050/fsp/Jsp" version="0" communicationversion="0"/>
+    <Service prefixid="DataURL" type="JSP" url="http://121.78.144.56/jsp/mega/" version="0" communicationversion="0"/>
+  </Services>
+  <Update>
+    <Item systemtype="win32" url="../Install/Download/Component"/>
+  </Update>
+</TypeDefinition>

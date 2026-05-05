@@ -1,0 +1,1192 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<FDL version="1.5">
+  <TypeDefinition url="..\default_typedef.xml"/>
+  <Form id="HeadOfficeSynthesizeAnalysis1" classname="HeadOfficeSynthesizeAnalysis1" inheritanceid="" position="absolute 0 0 1041 838" onload="fn_onload" titletext="본사종합분석">
+    <Layouts>
+      <Layout>
+        <Div id="div_search" taborder="0" position2="absolute l:0 r:0 t:0 h:69" positiontype="position2" scrollbars="none" class="div_WFSA_SearchBg">
+          <Layouts>
+            <Layout>
+              <Static id="sta_dept" text="조직" class="sta_WFSA_Label" position2="absolute l:20 w:43 t:10 h:21" positiontype="position2"/>
+              <Button id="btn_testCommonBtn" taborder="63" visible="false" position2="absolute r:0 w:16 t:1px h:18" positiontype="position2" style="background:cornflowerblue stretch 8,8 left top;"/>
+              <Static id="stc_09" text="20" visible="false" position2="absolute l:0 w:20 t:10 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_35" text="10" visible="false" position2="absolute l:20 r:20 t:0 h:10" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_23" text="5" visible="false" position2="absolute l:19 w:1003 t:31 h:5" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_04" text="10" visible="false" position2="absolute l:20 r:0 t:57 h:10" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <exOrgan id="exOrg_dept" taborder="64" position2="absolute l:93 w:651 t:10 h:21" positiontype="position2" scrollbars="none" SetComboCnt="3" SetDeptCode="0000000001" SetCallEvent="" setType="search"/>
+              <Static id="sta_state" text="기준년월" class="sta_WFSA_Label" position2="absolute l:20 w:83 t:36 h:21" positiontype="position2"/>
+              <cp_monthCal id="cp_monthCal00" position2="absolute l:93 w:80 t:36 h:21" positiontype="position2" titletext="monthCalendar" taborder="65" text="cp_monthCal00" scrollbars="none"/>
+              <Static id="stc_00" text="15" visible="false" position2="absolute l:78 w:15 t:10 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_02" text="15" visible="false" position2="absolute l:78 w:15 t:36 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Button id="btn_01" taborder="66" text="자료생성" onclick="btn_01_onclick" class="btn_WF_A" position2="absolute r:97 w:70 t:34 h:23" positiontype="position2" enable="true" visible="true"/>
+              <Button id="btn_02" taborder="67" text="등록 마감" class="btn_WF_A" position2="absolute r:23 w:70 t:34 h:23" positiontype="position2" onclick="div_search_btn_02_onclick"/>
+              <Static id="stc_07" text="15" visible="false" position2="absolute l:247 w:15 t:36 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Radio id="Radio01" taborder="68" columncount="0" rowcount="0" index="2" codecolumn="codecolumn" datacolumn="datacolumn" value="C" direction="vertical" onitemchanged="div_search_Radio01_onitemchanged" position2="absolute l:265 w:202 t:33 h:29" positiontype="position2">
+                <Dataset id="innerdataset">
+                  <ColumnInfo>
+                    <Column id="codecolumn" size="256"/>
+                    <Column id="datacolumn" size="256"/>
+                  </ColumnInfo>
+                  <Rows>
+                    <Row>
+                      <Col id="codecolumn">A</Col>
+                      <Col id="datacolumn">본부별</Col>
+                    </Row>
+                    <Row>
+                      <Col id="codecolumn">B</Col>
+                      <Col id="datacolumn">지사별</Col>
+                    </Row>
+                    <Row>
+                      <Col id="codecolumn">C</Col>
+                      <Col id="datacolumn">지점별</Col>
+                    </Row>
+                  </Rows>
+                </Dataset>
+              </Radio>
+              <Static id="sta_ynRetire02" text="조회기준" class="sta_WFSA_Label" position2="absolute l:188 w:73 t:36 h:21" positiontype="position2"/>
+              <Static id="stc_01" text="20" visible="false" position2="absolute l:0 w:20 t:36 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_03" text="15" visible="false" position2="absolute l:173 w:15 t:36 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="sta_ynRetire" text="조회기간" class="sta_WFSA_Label" position2="absolute l:500 w:69 t:36 h:21" positiontype="position2" visible="true"/>
+              <Static id="stc_10" text="15" visible="false" position2="absolute l:575 w:15 t:36 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_05" text="15" visible="false" position2="absolute l:485 w:15 t:36 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <cp_periodMonthCal id="cp_periodMonthCal00" position2="absolute l:590 w:191 t:36 h:21" positiontype="position2" titletext="Period Month" taborder="70" text="cp_periodMonthCal00" scrollbars="none" visible="true"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <PopupDiv id="pdp_commonBtn" text="PopupDiv00" position2="absolute l:1059 w:350 t:126 h:42" positiontype="position2" style="background:lightsteelblue;" visible="false">
+          <Layouts>
+            <Layout>
+              <Button id="btn_excel" taborder="48" text="엑셀" onclick="fn_excel" position2="absolute l:290 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_print" taborder="49" text="출력" onclick="fn_print" position2="absolute l:232 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_search" taborder="50" text="조회" onclick="fn_search" position2="absolute l:175 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_delete" taborder="51" text="삭제" onclick="fn_delete" position2="absolute l:117 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_new" taborder="52" text="신규" onclick="fn_new" position2="absolute l:60 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_save" taborder="53" text="저장" onclick="fn_save" position2="absolute l:3 w:56 t:4 h:34" positiontype="position2"/>
+            </Layout>
+          </Layouts>
+        </PopupDiv>
+        <Static id="stc_40" text="15" visible="false" position="absolute 0 69 1041 84" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <Tab id="Tab00" taborder="1" tabindex="0" scrollbars="autoboth" position2="absolute l:0 r:1 t:84 b:-2" positiontype="position2" onchanged="Tab00_onchanged">
+          <Tabpages>
+            <Tabpage id="tabpage1" text="월별">
+              <Layouts>
+                <Layout>
+                  <exGrid id="exGrid00" taborder="0" binddataset="ds_list" autoenter="select" useinputpanel="false" cellsizingtype="col" cellmovingtype="col" tooltiptype="hover" UseSort="false" UseMultiSort="true" UseAllCheck="false" UseFilter="true" UseFixCol="false" UseFind="true" UseExport="true" UseCopy="true" position2="absolute l:1 r:1 t:1 b:1" positiontype="position2" cellsizebandtype="allband">
+                    <Formats>
+                      <Format id="default">
+                        <Columns>
+                          <Column size="40" band="left"/>
+                          <Column size="80" band="left"/>
+                          <Column size="40" band="left"/>
+                          <Column size="50" band="left"/>
+                          <Column size="100" band="left"/>
+                          <Column size="200" band="left"/>
+                          <Column size="60"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="60"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="60"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="60"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="60"/>
+                          <Column size="60"/>
+                        </Columns>
+                        <Rows>
+                          <Row size="24" band="head"/>
+                          <Row size="48" band="head"/>
+                          <Row size="24"/>
+                          <Row size="24" band="summ"/>
+                        </Rows>
+                        <Band id="head">
+                          <Cell rowspan="2" text="NO" taborder="undefined"/>
+                          <Cell col="1" rowspan="2" displaytype="normal" text="기준년월" taborder="undefined"/>
+                          <Cell col="2" colspan="4" text="소속" taborder="undefined"/>
+                          <Cell col="6" colspan="3" text="생보 신계약" taborder="undefined"/>
+                          <Cell col="9" colspan="3" text="손보 신계약" taborder="undefined"/>
+                          <Cell col="12" colspan="3" text="생보 유지" taborder="undefined"/>
+                          <Cell col="15" colspan="3" text="손보 유지" taborder="undefined"/>
+                          <Cell col="18" colspan="10" text="설계사" taborder="undefined"/>
+                          <Cell col="28" colspan="3" text="비가동 설계사 전환" taborder="undefined"/>
+                          <Cell col="31" colspan="3" text="생보만 등록한 설계사" taborder="undefined"/>
+                          <Cell col="34" colspan="3" text="손보만 등록한 설계사" taborder="undefined"/>
+                          <Cell col="37" colspan="3" text="생보 전체 등록한 설계사" taborder="undefined"/>
+                          <Cell col="40" colspan="3" text="손보 전체 등록한 설계사" taborder="undefined"/>
+                          <Cell col="43" rowspan="2" text="환수수수료" taborder="undefined"/>
+                          <Cell col="44" rowspan="2" text="수수료합계" taborder="undefined"/>
+                          <Cell col="45" colspan="5" text="불완전판매건수 생보" taborder="undefined"/>
+                          <Cell col="50" colspan="5" text="불완전판매 손보" taborder="undefined"/>
+                          <Cell col="55" colspan="6" text="설계사 입보 건수" taborder="undefined"/>
+                          <Cell col="61" colspan="6" text="설계사 입보 금액" taborder="undefined"/>
+                          <Cell col="67" colspan="5" text="점포장 입보" taborder="undefined"/>
+                          <Cell col="72" colspan="3" text="담보 내역" taborder="undefined"/>
+                          <Cell col="75" rowspan="2" text="가동률" taborder="undefined"/>
+                          <Cell col="76" rowspan="2" text="정착률" taborder="undefined"/>
+                          <Cell row="1" col="2" displaytype="normal" text="NO"/>
+                          <Cell row="1" col="3" displaytype="normal" text="본부"/>
+                          <Cell row="1" col="4" displaytype="normal" text="지사"/>
+                          <Cell row="1" col="5" displaytype="normal" text="지점"/>
+                          <Cell row="1" col="6" text="건수"/>
+                          <Cell row="1" col="7" text="보험료"/>
+                          <Cell row="1" col="8" text="수수료"/>
+                          <Cell row="1" col="9" text="건수"/>
+                          <Cell row="1" col="10" text="보험료"/>
+                          <Cell row="1" col="11" text="수수료"/>
+                          <Cell row="1" col="12" text="건수"/>
+                          <Cell row="1" col="13" text="보험료"/>
+                          <Cell row="1" col="14" text="수수료"/>
+                          <Cell row="1" col="15" text="건수"/>
+                          <Cell row="1" col="16" text="보험료"/>
+                          <Cell row="1" col="17" text="수수료"/>
+                          <Cell row="1" col="18" text="전월말"/>
+                          <Cell row="1" col="19" text="신규"/>
+                          <Cell row="1" col="20" text="말소"/>
+                          <Cell row="1" col="21" text="당월말"/>
+                          <Cell row="1" col="22" text="기준&#13;&#10;설계사"/>
+                          <Cell row="1" col="23" text="비가동&#13;&#10;설계사"/>
+                          <Cell row="1" col="24" text="가동"/>
+                          <Cell row="1" col="25" text="전년&#13;&#10;동월&#13;&#10;신규"/>
+                          <Cell row="1" col="26" text="전년&#13;&#10;동월&#13;&#10;재적"/>
+                          <Cell row="1" col="27" text="정착"/>
+                          <Cell row="1" col="28" text="비가동"/>
+                          <Cell row="1" col="29" text="가동&#13;&#10;전환"/>
+                          <Cell row="1" col="30" text="전환율"/>
+                          <Cell row="1" col="31" text="신규"/>
+                          <Cell row="1" col="32" text="정착"/>
+                          <Cell row="1" col="33" text="정착률"/>
+                          <Cell row="1" col="34" text="신규"/>
+                          <Cell row="1" col="35" text="정착"/>
+                          <Cell row="1" col="36" text="정착률"/>
+                          <Cell row="1" col="37" text="신규"/>
+                          <Cell row="1" col="38" text="정착"/>
+                          <Cell row="1" col="39" text="정착률"/>
+                          <Cell row="1" col="40" text="신규"/>
+                          <Cell row="1" col="41" text="정착"/>
+                          <Cell row="1" col="42" text="정착률"/>
+                          <Cell row="1" col="45" text="품보"/>
+                          <Cell row="1" col="46" text="민원해지"/>
+                          <Cell row="1" col="47" text="무효"/>
+                          <Cell row="1" col="48" text="청약철회"/>
+                          <Cell row="1" col="49" text="불판계"/>
+                          <Cell row="1" col="50" text="품보"/>
+                          <Cell row="1" col="51" text="민원해지"/>
+                          <Cell row="1" col="52" text="무효"/>
+                          <Cell row="1" col="53" text="청약철회"/>
+                          <Cell row="1" col="54" text="불판계"/>
+                          <Cell row="1" col="55" text="보증보험"/>
+                          <Cell row="1" col="56" text="질권"/>
+                          <Cell row="1" col="57" text="근저당"/>
+                          <Cell row="1" col="58" text="공증"/>
+                          <Cell row="1" col="59" text="무"/>
+                          <Cell row="1" col="60" text="계"/>
+                          <Cell row="1" col="61" text="보증보험"/>
+                          <Cell row="1" col="62" text="질권"/>
+                          <Cell row="1" col="63" text="근저당"/>
+                          <Cell row="1" col="64" text="공증"/>
+                          <Cell row="1" col="65" text="무"/>
+                          <Cell row="1" col="66" text="계"/>
+                          <Cell row="1" col="67" text="질권"/>
+                          <Cell row="1" col="68" text="근저당"/>
+                          <Cell row="1" col="69" text="은행예적금"/>
+                          <Cell row="1" col="70" text="무"/>
+                          <Cell row="1" col="71" text="계"/>
+                          <Cell row="1" col="72" text="입보액"/>
+                          <Cell row="1" col="73" text="위험충당금"/>
+                          <Cell row="1" col="74" text="유지수수료&#13;&#10;직평균20%"/>
+                        </Band>
+                        <Band id="body">
+                          <Cell style="align:center;background:EXPR(레벨 == 0 ? '#99CCCC': 레벨 == 1 ? '#BAD8CA': 레벨 == 2 ? '#E9E1C8' :  '');background2:EXPR(레벨 == 0 ? '#99CCCC': 레벨 == 1 ? '#BAD8CA': 레벨 == 2 ? '#E9E1C8' :  '');" text="expr:currow+1"/>
+                          <Cell col="1" displaytype="date" style="align:center;background:EXPR(레벨 == 0 ? '#99CCCC': 레벨 == 1 ? '#BAD8CA': 레벨 == 2 ? '#E9E1C8' :  '');background2:EXPR(레벨 == 0 ? '#99CCCC': 레벨 == 1 ? '#BAD8CA': 레벨 == 2 ? '#E9E1C8' :  '');" text="bind:ACCYYMM" mask="yyyy-MM" calendardisplaynulltype="none"/>
+                          <Cell col="2" displaytype="normal" style="align:center;background:EXPR(레벨 == 0 ? '#99CCCC': 레벨 == 1 ? '#BAD8CA': 레벨 == 2 ? '#E9E1C8' :  '');background2:EXPR(레벨 == 0 ? '#99CCCC': 레벨 == 1 ? '#BAD8CA': 레벨 == 2 ? '#E9E1C8' :  '');" text="bind:ROW_NUM"/>
+                          <Cell col="3" displaytype="normal" style="align:center;background:EXPR(레벨 == 0 ? '#99CCCC': 레벨 == 1 ? '#BAD8CA': 레벨 == 2 ? '#E9E1C8' :  '');background2:EXPR(레벨 == 0 ? '#99CCCC': 레벨 == 1 ? '#BAD8CA': 레벨 == 2 ? '#E9E1C8' :  '');" text="bind:NM_REGION" suppress="1"/>
+                          <Cell col="4" displaytype="normal" style="background:EXPR(레벨 == 0 ? '#99CCCC': 레벨 == 1 ? '#BAD8CA': 레벨 == 2 ? '#E9E1C8' :  '');background2:EXPR(레벨 == 0 ? '#99CCCC': 레벨 == 1 ? '#BAD8CA': 레벨 == 2 ? '#E9E1C8' :  '');" text="bind:NM_DIVISION" suppress="2"/>
+                          <Cell col="5" displaytype="normal" style="background:EXPR(레벨 == 0 ? '#99CCCC': 레벨 == 1 ? '#BAD8CA': 레벨 == 2 ? '#E9E1C8' :  '');background2:EXPR(레벨 == 0 ? '#99CCCC': 레벨 == 1 ? '#BAD8CA': 레벨 == 2 ? '#E9E1C8' :  '');" text="bind:NM_BRANCH"/>
+                          <Cell col="6" displaytype="number" style="align:right;" text="bind:T01_F01"/>
+                          <Cell col="7" displaytype="number" style="align:right;" text="bind:T01_F02"/>
+                          <Cell col="8" displaytype="number" style="align:right;" text="bind:T01_F03"/>
+                          <Cell col="9" displaytype="number" style="align:right;" text="bind:T01_F04"/>
+                          <Cell col="10" displaytype="number" style="align:right;" text="bind:T01_F05"/>
+                          <Cell col="11" displaytype="number" style="align:right;" text="bind:T01_F06"/>
+                          <Cell col="12" displaytype="number" style="align:right;" text="bind:T01_F07"/>
+                          <Cell col="13" displaytype="number" style="align:right;" text="bind:T01_F08"/>
+                          <Cell col="14" displaytype="number" style="align:right;" text="bind:T01_F09"/>
+                          <Cell col="15" displaytype="number" style="align:right;" text="bind:T01_F10"/>
+                          <Cell col="16" displaytype="number" style="align:right;" text="bind:T01_F11"/>
+                          <Cell col="17" displaytype="number" style="align:right;" text="bind:T01_F12"/>
+                          <Cell col="18" displaytype="number" style="align:right;" text="bind:T01_F13"/>
+                          <Cell col="19" displaytype="number" style="align:right;" text="bind:T01_F14"/>
+                          <Cell col="20" displaytype="number" style="align:right;" text="bind:T01_F15"/>
+                          <Cell col="21" displaytype="number" style="align:right;" text="bind:T01_F16"/>
+                          <Cell col="22" displaytype="number" style="align:right;" text="bind:T01_F47"/>
+                          <Cell col="23" displaytype="number" style="align:right;" text="bind:T01_F48"/>
+                          <Cell col="24" displaytype="number" style="align:right;" text="bind:T01_F17"/>
+                          <Cell col="25" displaytype="number" style="align:right;" text="bind:T01_F46"/>
+                          <Cell col="26" displaytype="number" style="align:right;" text="bind:T01_F49"/>
+                          <Cell col="27" displaytype="number" style="align:right;" text="bind:T01_F18"/>
+                          <Cell col="28" displaytype="number" style="align:right;" text="bind:T01_F50"/>
+                          <Cell col="29" displaytype="number" style="align:right;" text="bind:T01_F51"/>
+                          <Cell col="30" displaytype="number" style="align:right;" text="bind:T01_F52" mask="0.00"/>
+                          <Cell col="31" displaytype="number" style="align:right;" text="bind:T01_F53"/>
+                          <Cell col="32" displaytype="number" style="align:right;" text="bind:T01_F55"/>
+                          <Cell col="33" displaytype="number" style="align:right;" text="bind:T01_F57" mask="0.00"/>
+                          <Cell col="34" displaytype="number" style="align:right;" text="bind:T01_F54"/>
+                          <Cell col="35" displaytype="number" style="align:right;" text="bind:T01_F56"/>
+                          <Cell col="36" displaytype="number" style="align:right;" text="bind:T01_F58" mask="0.00"/>
+                          <Cell col="37" displaytype="number" style="align:right;" text="bind:T01_F59"/>
+                          <Cell col="38" displaytype="number" style="align:right;" text="bind:T01_F61"/>
+                          <Cell col="39" displaytype="number" style="align:right;" text="bind:T01_F63" mask="0.00"/>
+                          <Cell col="40" displaytype="number" style="align:right;" text="bind:T01_F60"/>
+                          <Cell col="41" displaytype="number" style="align:right;" text="bind:T01_F62"/>
+                          <Cell col="42" displaytype="number" style="align:right;" text="bind:T01_F64" mask="0.00"/>
+                          <Cell col="43" displaytype="number" style="align:right;" text="bind:T01_F19"/>
+                          <Cell col="44" displaytype="number" style="align:right;" text="bind:T01_F20"/>
+                          <Cell col="45" displaytype="number" style="align:right;" text="bind:T01_F21"/>
+                          <Cell col="46" displaytype="number" style="align:right;" text="bind:T01_F22"/>
+                          <Cell col="47" displaytype="number" style="align:right;" text="bind:T01_F23"/>
+                          <Cell col="48" displaytype="number" style="align:right;" text="bind:T01_F24"/>
+                          <Cell col="49" displaytype="number" style="align:right;" text="bind:LBULPAN_TOT"/>
+                          <Cell col="50" displaytype="number" style="align:right;" text="bind:T01_F25"/>
+                          <Cell col="51" displaytype="number" style="align:right;" text="bind:T01_F26"/>
+                          <Cell col="52" displaytype="number" style="align:right;" text="bind:T01_F27"/>
+                          <Cell col="53" displaytype="number" style="align:right;" text="bind:T01_F28"/>
+                          <Cell col="54" displaytype="number" style="align:right;" text="bind:FBULPAN_TOT"/>
+                          <Cell col="55" displaytype="number" style="align:right;" text="bind:T01_F29"/>
+                          <Cell col="56" displaytype="number" style="align:right;" text="bind:T01_F30"/>
+                          <Cell col="57" displaytype="number" style="align:right;" text="bind:T01_F31"/>
+                          <Cell col="58" displaytype="number" style="align:right;" text="bind:T01_F32"/>
+                          <Cell col="59" displaytype="number" style="align:right;" text="bind:T01_F33"/>
+                          <Cell col="60" displaytype="number" style="align:right;" text="bind:FPIPBO_CNT"/>
+                          <Cell col="61" displaytype="number" style="align:right;" text="bind:T01_F34"/>
+                          <Cell col="62" displaytype="number" style="align:right;" text="bind:T01_F35"/>
+                          <Cell col="63" displaytype="number" style="align:right;" text="bind:T01_F36"/>
+                          <Cell col="64" displaytype="number" style="align:right;" text="bind:T01_F37"/>
+                          <Cell col="65" displaytype="number" style="align:right;" text="bind:T01_F38"/>
+                          <Cell col="66" displaytype="number" style="align:right;" text="bind:FPIPBO_TOT"/>
+                          <Cell col="67" displaytype="number" style="align:right;" text="bind:T01_F39"/>
+                          <Cell col="68" displaytype="number" style="align:right;" text="bind:T01_F40"/>
+                          <Cell col="69" displaytype="number" style="align:right;" text="bind:T01_F41"/>
+                          <Cell col="70" displaytype="number" style="align:right;" text="bind:T01_F42"/>
+                          <Cell col="71" displaytype="number" style="align:right;" text="bind:BRIPBO_TOT"/>
+                          <Cell col="72" displaytype="number" style="align:right;" text="bind:T01_F43"/>
+                          <Cell col="73" displaytype="number" style="align:right;" text="bind:T01_F44"/>
+                          <Cell col="74" displaytype="number" style="align:right;" text="bind:T01_F45"/>
+                          <Cell col="75" displaytype="number" style="align:right;" text="bind:GADONG_RATE" mask="0.00"/>
+                          <Cell col="76" displaytype="number" style="align:right;" text="bind:JEONGCH_RATE" mask="0.00"/>
+                        </Band>
+                        <Band id="summary">
+                          <Cell/>
+                          <Cell col="1"/>
+                          <Cell col="2"/>
+                          <Cell col="3"/>
+                          <Cell col="4"/>
+                          <Cell col="5"/>
+                          <Cell col="6"/>
+                          <Cell col="7"/>
+                          <Cell col="8"/>
+                          <Cell col="9"/>
+                          <Cell col="10"/>
+                          <Cell col="11"/>
+                          <Cell col="12"/>
+                          <Cell col="13"/>
+                          <Cell col="14"/>
+                          <Cell col="15"/>
+                          <Cell col="16"/>
+                          <Cell col="17"/>
+                          <Cell col="18"/>
+                          <Cell col="19"/>
+                          <Cell col="20"/>
+                          <Cell col="21"/>
+                          <Cell col="22"/>
+                          <Cell col="23"/>
+                          <Cell col="24"/>
+                          <Cell col="25"/>
+                          <Cell col="26"/>
+                          <Cell col="27"/>
+                          <Cell col="28"/>
+                          <Cell col="29"/>
+                          <Cell col="30"/>
+                          <Cell col="31"/>
+                          <Cell col="32"/>
+                          <Cell col="33"/>
+                          <Cell col="34"/>
+                          <Cell col="35"/>
+                          <Cell col="36"/>
+                          <Cell col="37"/>
+                          <Cell col="38"/>
+                          <Cell col="39"/>
+                          <Cell col="40"/>
+                          <Cell col="41"/>
+                          <Cell col="42"/>
+                          <Cell col="43"/>
+                          <Cell col="44"/>
+                          <Cell col="45"/>
+                          <Cell col="46"/>
+                          <Cell col="47"/>
+                          <Cell col="48"/>
+                          <Cell col="49"/>
+                          <Cell col="50"/>
+                          <Cell col="51"/>
+                          <Cell col="52"/>
+                          <Cell col="53"/>
+                          <Cell col="54"/>
+                          <Cell col="55"/>
+                          <Cell col="56"/>
+                          <Cell col="57"/>
+                          <Cell col="58"/>
+                          <Cell col="59"/>
+                          <Cell col="60"/>
+                          <Cell col="61"/>
+                          <Cell col="62"/>
+                          <Cell col="63"/>
+                          <Cell col="64"/>
+                          <Cell col="65"/>
+                          <Cell col="66"/>
+                          <Cell col="67"/>
+                          <Cell col="68"/>
+                          <Cell col="69"/>
+                          <Cell col="70"/>
+                          <Cell col="71"/>
+                          <Cell col="72"/>
+                          <Cell col="73"/>
+                          <Cell col="74"/>
+                          <Cell col="75"/>
+                          <Cell col="76"/>
+                        </Band>
+                      </Format>
+                    </Formats>
+                  </exGrid>
+                </Layout>
+              </Layouts>
+            </Tabpage>
+            <Tabpage id="tabpage2" text="기간별" enable="true">
+              <Layouts>
+                <Layout>
+                  <exGrid id="exGrid00" taborder="0" binddataset="ds_list1" autoenter="select" useinputpanel="false" cellsizingtype="col" cellmovingtype="col" position2="absolute l:1 r:1 t:1 b:1" positiontype="position2" tooltiptype="hover" UseSort="false" UseMultiSort="true" UseAllCheck="false" UseFilter="false" UseFixCol="false" UseFind="false" UseExport="false" UseCopy="false">
+                    <Formats>
+                      <Format id="default">
+                        <Columns>
+                          <Column size="40" band="left"/>
+                          <Column size="50" band="left"/>
+                          <Column size="100" band="left"/>
+                          <Column size="200" band="left"/>
+                          <Column size="70"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="70"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="70"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="70"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="60"/>
+                          <Column size="60"/>
+                        </Columns>
+                        <Rows>
+                          <Row size="24" band="head"/>
+                          <Row size="48" band="head"/>
+                          <Row size="24"/>
+                          <Row size="24" band="summ"/>
+                        </Rows>
+                        <Band id="head">
+                          <Cell colspan="4" text="소속" taborder="undefined"/>
+                          <Cell col="4" colspan="3" text="생보 신계약" taborder="undefined"/>
+                          <Cell col="7" colspan="3" text="손보 신계약" taborder="undefined"/>
+                          <Cell col="10" colspan="3" text="생보 유지" taborder="undefined"/>
+                          <Cell col="13" colspan="3" text="손보 유지" taborder="undefined"/>
+                          <Cell col="16" colspan="8" text="설계사" taborder="undefined"/>
+                          <Cell col="24" colspan="3" text="비가동 설계사 전환" taborder="undefined"/>
+                          <Cell col="27" rowspan="2" text="환수수수료" taborder="undefined"/>
+                          <Cell col="28" rowspan="2" text="수수료합계" taborder="undefined"/>
+                          <Cell col="29" colspan="5" text="불완전판매건수 생보" taborder="undefined"/>
+                          <Cell col="34" colspan="5" text="불완전판매 손보" taborder="undefined"/>
+                          <Cell col="39" colspan="6" text="설계사 입보 건수" taborder="undefined"/>
+                          <Cell col="45" colspan="6" text="설계사 입보 금액" taborder="undefined"/>
+                          <Cell col="51" colspan="5" text="점포장 입보" taborder="undefined"/>
+                          <Cell col="56" colspan="3" text="담보 내역" taborder="undefined"/>
+                          <Cell col="59" rowspan="2" text="가동률" taborder="undefined"/>
+                          <Cell col="60" rowspan="2" text="정착률" taborder="undefined"/>
+                          <Cell row="1" displaytype="normal" text="NO"/>
+                          <Cell row="1" col="1" displaytype="normal" text="본부"/>
+                          <Cell row="1" col="2" displaytype="normal" text="지사"/>
+                          <Cell row="1" col="3" displaytype="normal" text="지점"/>
+                          <Cell row="1" col="4" text="건수"/>
+                          <Cell row="1" col="5" text="보험료"/>
+                          <Cell row="1" col="6" text="수수료"/>
+                          <Cell row="1" col="7" text="건수"/>
+                          <Cell row="1" col="8" text="보험료"/>
+                          <Cell row="1" col="9" text="수수료"/>
+                          <Cell row="1" col="10" text="건수"/>
+                          <Cell row="1" col="11" text="보험료"/>
+                          <Cell row="1" col="12" text="수수료"/>
+                          <Cell row="1" col="13" text="건수"/>
+                          <Cell row="1" col="14" text="보험료"/>
+                          <Cell row="1" col="15" text="수수료"/>
+                          <Cell row="1" col="16" text="신규"/>
+                          <Cell row="1" col="17" text="말소"/>
+                          <Cell row="1" col="18" text="기준&#13;&#10;설계사"/>
+                          <Cell row="1" col="19" text="비가동&#13;&#10;설계사"/>
+                          <Cell row="1" col="20" text="가동"/>
+                          <Cell row="1" col="21" text="전년&#13;&#10;동월&#13;&#10;신규"/>
+                          <Cell row="1" col="22" text="전년&#13;&#10;동월&#13;&#10;재적"/>
+                          <Cell row="1" col="23" text="정착"/>
+                          <Cell row="1" col="24" text="비가동"/>
+                          <Cell row="1" col="25" text="가동&#13;&#10;전환"/>
+                          <Cell row="1" col="26" text="전환율"/>
+                          <Cell row="1" col="29" text="품보"/>
+                          <Cell row="1" col="30" text="민원해지"/>
+                          <Cell row="1" col="31" text="무효"/>
+                          <Cell row="1" col="32" text="청약철회"/>
+                          <Cell row="1" col="33" text="불판계"/>
+                          <Cell row="1" col="34" text="품보"/>
+                          <Cell row="1" col="35" text="민원해지"/>
+                          <Cell row="1" col="36" text="무효"/>
+                          <Cell row="1" col="37" text="청약철회"/>
+                          <Cell row="1" col="38" text="불판계"/>
+                          <Cell row="1" col="39" text="보증보험"/>
+                          <Cell row="1" col="40" text="질권"/>
+                          <Cell row="1" col="41" text="근저당"/>
+                          <Cell row="1" col="42" text="공증"/>
+                          <Cell row="1" col="43" text="무"/>
+                          <Cell row="1" col="44" text="계"/>
+                          <Cell row="1" col="45" text="보증보험"/>
+                          <Cell row="1" col="46" text="질권"/>
+                          <Cell row="1" col="47" text="근저당"/>
+                          <Cell row="1" col="48" text="공증"/>
+                          <Cell row="1" col="49" text="무"/>
+                          <Cell row="1" col="50" text="계"/>
+                          <Cell row="1" col="51" text="질권"/>
+                          <Cell row="1" col="52" text="근저당"/>
+                          <Cell row="1" col="53" text="은행예적금"/>
+                          <Cell row="1" col="54" text="무"/>
+                          <Cell row="1" col="55" text="계"/>
+                          <Cell row="1" col="56" text="입보액"/>
+                          <Cell row="1" col="57" text="위험충당금"/>
+                          <Cell row="1" col="58" text="유지수수료&#13;&#10;직평균20%"/>
+                        </Band>
+                        <Band id="body">
+                          <Cell displaytype="normal" style="align:center;background:EXPR(레벨 == 0 ? '#99CCCC': 레벨 == 1 ? '#BAD8CA': 레벨 == 2 ? '#E9E1C8' :  '');background2:EXPR(레벨 == 0 ? '#99CCCC': 레벨 == 1 ? '#BAD8CA': 레벨 == 2 ? '#E9E1C8' :  '');" text="bind:ROW_NUM"/>
+                          <Cell col="1" displaytype="normal" style="align:center;background:EXPR(레벨 == 0 ? '#99CCCC': 레벨 == 1 ? '#BAD8CA': 레벨 == 2 ? '#E9E1C8' :  '');background2:EXPR(레벨 == 0 ? '#99CCCC': 레벨 == 1 ? '#BAD8CA': 레벨 == 2 ? '#E9E1C8' :  '');" text="bind:NM_REGION" suppress="1"/>
+                          <Cell col="2" displaytype="normal" style="background:EXPR(레벨 == 0 ? '#99CCCC': 레벨 == 1 ? '#BAD8CA': 레벨 == 2 ? '#E9E1C8' :  '');background2:EXPR(레벨 == 0 ? '#99CCCC': 레벨 == 1 ? '#BAD8CA': 레벨 == 2 ? '#E9E1C8' :  '');" text="bind:NM_DIVISION" suppress="2"/>
+                          <Cell col="3" displaytype="normal" style="background:EXPR(레벨 == 0 ? '#99CCCC': 레벨 == 1 ? '#BAD8CA': 레벨 == 2 ? '#E9E1C8' :  '');background2:EXPR(레벨 == 0 ? '#99CCCC': 레벨 == 1 ? '#BAD8CA': 레벨 == 2 ? '#E9E1C8' :  '');" text="bind:NM_BRANCH"/>
+                          <Cell col="4" displaytype="number" style="align:right;" text="bind:T01_F01"/>
+                          <Cell col="5" displaytype="number" style="align:right;" text="bind:T01_F02"/>
+                          <Cell col="6" displaytype="number" style="align:right;" text="bind:T01_F03"/>
+                          <Cell col="7" displaytype="number" style="align:right;" text="bind:T01_F04"/>
+                          <Cell col="8" displaytype="number" style="align:right;" text="bind:T01_F05"/>
+                          <Cell col="9" displaytype="number" style="align:right;" text="bind:T01_F06"/>
+                          <Cell col="10" displaytype="number" style="align:right;" text="bind:T01_F07"/>
+                          <Cell col="11" displaytype="number" style="align:right;" text="bind:T01_F08"/>
+                          <Cell col="12" displaytype="number" style="align:right;" text="bind:T01_F09"/>
+                          <Cell col="13" displaytype="number" style="align:right;" text="bind:T01_F10"/>
+                          <Cell col="14" displaytype="number" style="align:right;" text="bind:T01_F11"/>
+                          <Cell col="15" displaytype="number" style="align:right;" text="bind:T01_F12"/>
+                          <Cell col="16" displaytype="number" style="align:right;" text="bind:T01_F14"/>
+                          <Cell col="17" displaytype="number" style="align:right;" text="bind:T01_F15"/>
+                          <Cell col="18" displaytype="number" style="align:right;" text="bind:T01_F47"/>
+                          <Cell col="19" displaytype="number" style="align:right;" text="bind:T01_F48"/>
+                          <Cell col="20" displaytype="number" style="align:right;" text="bind:T01_F17"/>
+                          <Cell col="21" displaytype="number" style="align:right;" text="bind:T01_F46"/>
+                          <Cell col="22" displaytype="number" style="align:right;" text="bind:T01_F49"/>
+                          <Cell col="23" displaytype="number" style="align:right;" text="bind:T01_F18"/>
+                          <Cell col="24" displaytype="number" style="align:right;" text="bind:T01_F50"/>
+                          <Cell col="25" displaytype="number" style="align:right;" text="bind:T01_F51"/>
+                          <Cell col="26" displaytype="number" style="align:right;" text="bind:T01_F52" mask="0.00"/>
+                          <Cell col="27" displaytype="number" style="align:right;" text="bind:T01_F19"/>
+                          <Cell col="28" displaytype="number" style="align:right;" text="bind:T01_F20"/>
+                          <Cell col="29" displaytype="number" style="align:right;" text="bind:T01_F21"/>
+                          <Cell col="30" displaytype="number" style="align:right;" text="bind:T01_F22"/>
+                          <Cell col="31" displaytype="number" style="align:right;" text="bind:T01_F23"/>
+                          <Cell col="32" displaytype="number" style="align:right;" text="bind:T01_F24"/>
+                          <Cell col="33" displaytype="number" style="align:right;" text="bind:LBULPAN_TOT"/>
+                          <Cell col="34" displaytype="number" style="align:right;" text="bind:T01_F25"/>
+                          <Cell col="35" displaytype="number" style="align:right;" text="bind:T01_F26"/>
+                          <Cell col="36" displaytype="number" style="align:right;" text="bind:T01_F27"/>
+                          <Cell col="37" displaytype="number" style="align:right;" text="bind:T01_F28"/>
+                          <Cell col="38" displaytype="number" style="align:right;" text="bind:FBULPAN_TOT"/>
+                          <Cell col="39" displaytype="number" style="align:right;" text="bind:T01_F29"/>
+                          <Cell col="40" displaytype="number" style="align:right;" text="bind:T01_F30"/>
+                          <Cell col="41" displaytype="number" style="align:right;" text="bind:T01_F31"/>
+                          <Cell col="42" displaytype="number" style="align:right;" text="bind:T01_F32"/>
+                          <Cell col="43" displaytype="number" style="align:right;" text="bind:T01_F33"/>
+                          <Cell col="44" displaytype="number" style="align:right;" text="bind:FPIPBO_CNT"/>
+                          <Cell col="45" displaytype="number" style="align:right;" text="bind:T01_F34"/>
+                          <Cell col="46" displaytype="number" style="align:right;" text="bind:T01_F35"/>
+                          <Cell col="47" displaytype="number" style="align:right;" text="bind:T01_F36"/>
+                          <Cell col="48" displaytype="number" style="align:right;" text="bind:T01_F37"/>
+                          <Cell col="49" displaytype="number" style="align:right;" text="bind:T01_F38"/>
+                          <Cell col="50" displaytype="number" style="align:right;" text="bind:FPIPBO_TOT"/>
+                          <Cell col="51" displaytype="number" style="align:right;" text="bind:T01_F39"/>
+                          <Cell col="52" displaytype="number" style="align:right;" text="bind:T01_F40"/>
+                          <Cell col="53" displaytype="number" style="align:right;" text="bind:T01_F41"/>
+                          <Cell col="54" displaytype="number" style="align:right;" text="bind:T01_F42"/>
+                          <Cell col="55" displaytype="number" style="align:right;" text="bind:BRIPBO_TOT"/>
+                          <Cell col="56" displaytype="number" style="align:right;" text="bind:T01_F43"/>
+                          <Cell col="57" displaytype="number" style="align:right;" text="bind:T01_F44"/>
+                          <Cell col="58" displaytype="number" style="align:right;" text="bind:T01_F45"/>
+                          <Cell col="59" displaytype="number" style="align:right;" text="bind:GADONG_RATE" mask="0.00"/>
+                          <Cell col="60" displaytype="number" style="align:right;" text="bind:JEONGCH_RATE" mask="0.00"/>
+                        </Band>
+                        <Band id="summary">
+                          <Cell/>
+                          <Cell col="1"/>
+                          <Cell col="2"/>
+                          <Cell col="3"/>
+                          <Cell col="4"/>
+                          <Cell col="5"/>
+                          <Cell col="6"/>
+                          <Cell col="7"/>
+                          <Cell col="8"/>
+                          <Cell col="9"/>
+                          <Cell col="10"/>
+                          <Cell col="11"/>
+                          <Cell col="12"/>
+                          <Cell col="13"/>
+                          <Cell col="14"/>
+                          <Cell col="15"/>
+                          <Cell col="16"/>
+                          <Cell col="17"/>
+                          <Cell col="18"/>
+                          <Cell col="19"/>
+                          <Cell col="20"/>
+                          <Cell col="21"/>
+                          <Cell col="22"/>
+                          <Cell col="23"/>
+                          <Cell col="24"/>
+                          <Cell col="25"/>
+                          <Cell col="26"/>
+                          <Cell col="27"/>
+                          <Cell col="28"/>
+                          <Cell col="29"/>
+                          <Cell col="30"/>
+                          <Cell col="31"/>
+                          <Cell col="32"/>
+                          <Cell col="33"/>
+                          <Cell col="34"/>
+                          <Cell col="35"/>
+                          <Cell col="36"/>
+                          <Cell col="37"/>
+                          <Cell col="38"/>
+                          <Cell col="39"/>
+                          <Cell col="40"/>
+                          <Cell col="41"/>
+                          <Cell col="42"/>
+                          <Cell col="43"/>
+                          <Cell col="44"/>
+                          <Cell col="45"/>
+                          <Cell col="46"/>
+                          <Cell col="47"/>
+                          <Cell col="48"/>
+                          <Cell col="49"/>
+                          <Cell col="50"/>
+                          <Cell col="51"/>
+                          <Cell col="52"/>
+                          <Cell col="53"/>
+                          <Cell col="54"/>
+                          <Cell col="55"/>
+                          <Cell col="56"/>
+                          <Cell col="57"/>
+                          <Cell col="58"/>
+                          <Cell col="59"/>
+                          <Cell col="60"/>
+                        </Band>
+                      </Format>
+                    </Formats>
+                  </exGrid>
+                </Layout>
+              </Layouts>
+            </Tabpage>
+          </Tabpages>
+        </Tab>
+        <Static id="sta_gridListCnt" text="[총 &lt;b v='true'&gt;0&lt;/b&gt; 건]" usedecorate="true" class="sta_WF_GridCount" position2="absolute r:3 w:110 t:88 h:19" positiontype="position2"/>
+      </Layout>
+    </Layouts>
+    <Objects>
+      <Dataset id="ds_list" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="ACCYYMM" type="STRING" size="256"/>
+          <Column id="NM_REGION" type="STRING" size="256"/>
+          <Column id="CD_REGION" type="STRING" size="256"/>
+          <Column id="NM_DIVISION" type="STRING" size="256"/>
+          <Column id="CD_DIVISION" type="STRING" size="256"/>
+          <Column id="NM_BRANCH" type="STRING" size="256"/>
+          <Column id="CD_BRANCH" type="STRING" size="256"/>
+          <Column id="NO_SORT1" type="STRING" size="256"/>
+          <Column id="NO_SORT2" type="STRING" size="256"/>
+          <Column id="ROW_LEVEL" type="STRING" size="256"/>
+          <Column id="ROW_NUM" type="STRING" size="256"/>
+          <Column id="T01_F01" type="STRING" size="256"/>
+          <Column id="T01_F02" type="STRING" size="256"/>
+          <Column id="T01_F03" type="STRING" size="256"/>
+          <Column id="T01_F04" type="STRING" size="256"/>
+          <Column id="T01_F05" type="STRING" size="256"/>
+          <Column id="T01_F06" type="STRING" size="256"/>
+          <Column id="T01_F07" type="STRING" size="256"/>
+          <Column id="T01_F08" type="STRING" size="256"/>
+          <Column id="T01_F09" type="STRING" size="256"/>
+          <Column id="T01_F10" type="STRING" size="256"/>
+          <Column id="T01_F11" type="STRING" size="256"/>
+          <Column id="T01_F12" type="STRING" size="256"/>
+          <Column id="T01_F13" type="STRING" size="256"/>
+          <Column id="T01_F14" type="STRING" size="256"/>
+          <Column id="T01_F15" type="STRING" size="256"/>
+          <Column id="T01_F16" type="STRING" size="256"/>
+          <Column id="T01_F17" type="STRING" size="256"/>
+          <Column id="T01_F18" type="STRING" size="256"/>
+          <Column id="T01_F19" type="STRING" size="256"/>
+          <Column id="T01_F20" type="STRING" size="256"/>
+          <Column id="T01_F21" type="STRING" size="256"/>
+          <Column id="T01_F22" type="STRING" size="256"/>
+          <Column id="T01_F23" type="STRING" size="256"/>
+          <Column id="T01_F24" type="STRING" size="256"/>
+          <Column id="LBULPAN_TOT" type="STRING" size="256"/>
+          <Column id="T01_F25" type="STRING" size="256"/>
+          <Column id="T01_F26" type="STRING" size="256"/>
+          <Column id="T01_F27" type="STRING" size="256"/>
+          <Column id="T01_F28" type="STRING" size="256"/>
+          <Column id="FBULPAN_TOT" type="STRING" size="256"/>
+          <Column id="T01_F29" type="STRING" size="256"/>
+          <Column id="T01_F30" type="STRING" size="256"/>
+          <Column id="T01_F31" type="STRING" size="256"/>
+          <Column id="T01_F32" type="STRING" size="256"/>
+          <Column id="T01_F33" type="STRING" size="256"/>
+          <Column id="FPIPBO_CNT" type="STRING" size="256"/>
+          <Column id="T01_F34" type="STRING" size="256"/>
+          <Column id="T01_F35" type="STRING" size="256"/>
+          <Column id="T01_F36" type="STRING" size="256"/>
+          <Column id="T01_F37" type="STRING" size="256"/>
+          <Column id="T01_F38" type="STRING" size="256"/>
+          <Column id="FPIPBO_TOT" type="STRING" size="256"/>
+          <Column id="T01_F39" type="STRING" size="256"/>
+          <Column id="T01_F40" type="STRING" size="256"/>
+          <Column id="T01_F41" type="STRING" size="256"/>
+          <Column id="T01_F42" type="STRING" size="256"/>
+          <Column id="BRIPBO_TOT" type="STRING" size="256"/>
+          <Column id="T01_F43" type="STRING" size="256"/>
+          <Column id="T01_F44" type="STRING" size="256"/>
+          <Column id="T01_F45" type="STRING" size="256"/>
+          <Column id="T01_F46" type="STRING" size="256"/>
+          <Column id="T01_F47" type="STRING" size="256"/>
+          <Column id="T01_F48" type="STRING" size="256"/>
+          <Column id="T01_F49" type="STRING" size="256"/>
+          <Column id="T01_F50" type="STRING" size="256"/>
+          <Column id="T01_F51" type="STRING" size="256"/>
+          <Column id="T01_F52" type="STRING" size="256"/>
+          <Column id="T01_F53" type="STRING" size="256"/>
+          <Column id="T01_F54" type="STRING" size="256"/>
+          <Column id="T01_F55" type="STRING" size="256"/>
+          <Column id="T01_F56" type="STRING" size="256"/>
+          <Column id="T01_F57" type="STRING" size="256"/>
+          <Column id="T01_F58" type="STRING" size="256"/>
+          <Column id="T01_F59" type="STRING" size="256"/>
+          <Column id="T01_F60" type="STRING" size="256"/>
+          <Column id="T01_F61" type="STRING" size="256"/>
+          <Column id="T01_F62" type="STRING" size="256"/>
+          <Column id="T01_F63" type="STRING" size="256"/>
+          <Column id="T01_F64" type="STRING" size="256"/>
+          <Column id="GADONG_RATE" type="STRING" size="256"/>
+          <Column id="JEONGCH_RATE" type="STRING" size="256"/>
+          <Column id="YN_CLOSE" type="STRING" size="256"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_list1" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="ACCYYMM" type="STRING" size="256"/>
+          <Column id="NM_REGION" type="STRING" size="256"/>
+          <Column id="CD_REGION" type="STRING" size="256"/>
+          <Column id="NM_DIVISION" type="STRING" size="256"/>
+          <Column id="CD_DIVISION" type="STRING" size="256"/>
+          <Column id="NM_BRANCH" type="STRING" size="256"/>
+          <Column id="CD_BRANCH" type="STRING" size="256"/>
+          <Column id="NO_SORT1" type="STRING" size="256"/>
+          <Column id="NO_SORT2" type="STRING" size="256"/>
+          <Column id="ROW_LEVEL" type="STRING" size="256"/>
+          <Column id="ROW_NUM" type="STRING" size="256"/>
+          <Column id="T01_F01" type="STRING" size="256"/>
+          <Column id="T01_F02" type="STRING" size="256"/>
+          <Column id="T01_F03" type="STRING" size="256"/>
+          <Column id="T01_F04" type="STRING" size="256"/>
+          <Column id="T01_F05" type="STRING" size="256"/>
+          <Column id="T01_F06" type="STRING" size="256"/>
+          <Column id="T01_F07" type="STRING" size="256"/>
+          <Column id="T01_F08" type="STRING" size="256"/>
+          <Column id="T01_F09" type="STRING" size="256"/>
+          <Column id="T01_F10" type="STRING" size="256"/>
+          <Column id="T01_F11" type="STRING" size="256"/>
+          <Column id="T01_F12" type="STRING" size="256"/>
+          <Column id="T01_F13" type="STRING" size="256"/>
+          <Column id="T01_F14" type="STRING" size="256"/>
+          <Column id="T01_F15" type="STRING" size="256"/>
+          <Column id="T01_F16" type="STRING" size="256"/>
+          <Column id="T01_F17" type="STRING" size="256"/>
+          <Column id="T01_F18" type="STRING" size="256"/>
+          <Column id="T01_F19" type="STRING" size="256"/>
+          <Column id="T01_F20" type="STRING" size="256"/>
+          <Column id="T01_F21" type="STRING" size="256"/>
+          <Column id="T01_F22" type="STRING" size="256"/>
+          <Column id="T01_F23" type="STRING" size="256"/>
+          <Column id="T01_F24" type="STRING" size="256"/>
+          <Column id="LBULPAN_TOT" type="STRING" size="256"/>
+          <Column id="T01_F25" type="STRING" size="256"/>
+          <Column id="T01_F26" type="STRING" size="256"/>
+          <Column id="T01_F27" type="STRING" size="256"/>
+          <Column id="T01_F28" type="STRING" size="256"/>
+          <Column id="FBULPAN_TOT" type="STRING" size="256"/>
+          <Column id="T01_F29" type="STRING" size="256"/>
+          <Column id="T01_F30" type="STRING" size="256"/>
+          <Column id="T01_F31" type="STRING" size="256"/>
+          <Column id="T01_F32" type="STRING" size="256"/>
+          <Column id="T01_F33" type="STRING" size="256"/>
+          <Column id="FPIPBO_CNT" type="STRING" size="256"/>
+          <Column id="T01_F34" type="STRING" size="256"/>
+          <Column id="T01_F35" type="STRING" size="256"/>
+          <Column id="T01_F36" type="STRING" size="256"/>
+          <Column id="T01_F37" type="STRING" size="256"/>
+          <Column id="T01_F38" type="STRING" size="256"/>
+          <Column id="FPIPBO_TOT" type="STRING" size="256"/>
+          <Column id="T01_F39" type="STRING" size="256"/>
+          <Column id="T01_F40" type="STRING" size="256"/>
+          <Column id="T01_F41" type="STRING" size="256"/>
+          <Column id="T01_F42" type="STRING" size="256"/>
+          <Column id="BRIPBO_TOT" type="STRING" size="256"/>
+          <Column id="T01_F43" type="STRING" size="256"/>
+          <Column id="T01_F44" type="STRING" size="256"/>
+          <Column id="T01_F45" type="STRING" size="256"/>
+          <Column id="T01_F46" type="STRING" size="256"/>
+          <Column id="T01_F47" type="STRING" size="256"/>
+          <Column id="T01_F48" type="STRING" size="256"/>
+          <Column id="T01_F49" type="STRING" size="256"/>
+          <Column id="T01_F50" type="STRING" size="256"/>
+          <Column id="T01_F51" type="STRING" size="256"/>
+          <Column id="T01_F52" type="STRING" size="256"/>
+          <Column id="T01_F53" type="STRING" size="256"/>
+          <Column id="T01_F54" type="STRING" size="256"/>
+          <Column id="T01_F55" type="STRING" size="256"/>
+          <Column id="T01_F56" type="STRING" size="256"/>
+          <Column id="T01_F57" type="STRING" size="256"/>
+          <Column id="T01_F58" type="STRING" size="256"/>
+          <Column id="T01_F59" type="STRING" size="256"/>
+          <Column id="T01_F60" type="STRING" size="256"/>
+          <Column id="T01_F61" type="STRING" size="256"/>
+          <Column id="T01_F62" type="STRING" size="256"/>
+          <Column id="T01_F63" type="STRING" size="256"/>
+          <Column id="T01_F64" type="STRING" size="256"/>
+          <Column id="GADONG_RATE" type="STRING" size="256"/>
+          <Column id="JEONGCH_RATE" type="STRING" size="256"/>
+          <Column id="YN_CLOSE" type="STRING" size="256"/>
+        </ColumnInfo>
+      </Dataset>
+    </Objects>
+    <Script type="xscript4.0"><![CDATA[/********************************************************************************
+ * Name			: HeadOfficeSynthesizeAnalysis1.xfdl
+ * Title		: 본사종합분석
+ * Desc			: 본사종합분석
+ * 작성자		: BSPARK
+ * 작성일		: 2017.04.03
+ * 변경사항	: 
+ *******************************************************************************/
+/*===============================================================================
+ * 1.FORM 변수 선언 영역
+ *=============================================================================*/
+ include "lib::comLib.xjs"; //공통함수 호출
+ 
+/*===============================================================================
+ * 2. Form oninit/onload event 처리
+ *=============================================================================*/
+/**
+ * 화면 온로드 이벤트
+ */
+function fn_onload(obj:Form, e:LoadEventInfo)
+{
+	gfn_loadForm(obj);
+	
+}  
+
+/*===============================================================================
+ * 3.FORM 공통 FUNCTION 영역 
+ *=============================================================================*/
+ /**
+ * 사용자정보 조회
+ */ 
+ function fn_search()
+{	
+	var fv_DsTxt = "";
+	var fv_Fsp = "";
+	var fv_args = "";
+	var tabGbn = Tab00.tabindex;
+	
+	var sDeptCd = fn_ogranLastVal(); 
+	var sYYMM 	= div_search.cp_monthCal00.getData();
+	var sYYMMs  = div_search.cp_periodMonthCal00.cal_from.value;
+	var sYYMMe  = div_search.cp_periodMonthCal00.cal_to.value;
+			
+	var sYYMMss = new String(sYYMMs);
+	sYYMMss = sYYMMss.substring(0,6);
+	var sYYMMee = new String(sYYMMe);
+	sYYMMee = sYYMMee.substring(0,6);
+		
+	if ( tabGbn == '0') {
+		fv_DsTxt = "ds_list";
+		fv_args = "업적년월="+sYYMM+" 점포코드="+sDeptCd;
+		fv_Fsp = "HeadOfficeSynthesizeAnalysis1_s";
+	} else {
+		fv_DsTxt = "ds_list1";
+		fv_args = "시작월="+sYYMMss+" 종료월="+sYYMMee+" 점포코드="+sDeptCd;
+		fv_Fsp = "HeadOfficeSynthesizeAnalysis1_s1";
+	}
+				 
+		fsp_clear();
+		fsp_addSearch("company:" + fv_Fsp, false);
+		// connect the server 
+		fsp_callService(
+			""
+			,""
+			,""	// inDs
+			, fv_DsTxt + "=ds_output"	// outDs
+			, fv_args	// args 
+			,"fn_afterSearch"
+			,true
+			);
+
+}
+
+ /**
+ * 출력
+ */
+
+function fn_print()
+{
+	this. print(false);
+}
+
+/**
+ * 엑셀 다운로드 호출
+ */
+function fn_excel() {
+
+	if(comSys.showMsg(" 엑셀Export 작업을 진행하시겠습니까?","Q")){ 
+      comSys.exportExcel2(exGrid00, "설계사가동률현황","설계사가동률현황",false);   
+	}
+	
+}
+
+/*===============================================================================
+* 4.CALLBACK 콜백 처리부분
+*=============================================================================*/
+/**
+ * 조회 콜백
+ */
+function fn_afterSearch(ErrorCode, ErrorMsg) 
+{	
+   var tabGbn = Tab00.tabindex;
+	
+	if ( tabGbn == '0') {
+		sta_gridListCnt.text = comSys.getGridRowCntText(ds_list);
+	} else {
+		sta_gridListCnt.text = comSys.getGridRowCntText(ds_list1);
+	}
+}
+
+/**
+ * 저장 콜백
+ */
+function fn_afterSave(ErrorCode, ErrorMsg) 
+{
+    if(ErrorCode > -1)
+    {
+        comSys.showMsg("I0004","I");
+     
+        fn_search();
+        
+    }
+}
+
+/**
+ * 저장 콜백
+ */
+function fn_afterBatch(ErrorCode, ErrorMsg) 
+{
+    if(ErrorCode > -1)
+    {
+        comSys.showMsg("배치작업이 완료되었습니다.","I");
+     
+        fn_search();
+        
+    }
+}
+ 
+/*===============================================================================
+* 5.사용자 FUNCTION 영역
+*=============================================================================*/
+
+/**
+ * 선택된 조직 최종값
+ */
+ function fn_ogranLastVal()
+{
+   var aData = div_search.exOrg_dept.getData();
+   var sDeptCd = "";
+
+   for(var i=0; i<aData.length; i++)
+   {
+        if(!Base.isEmpty(aData[i].code))  sDeptCd = aData[i].code;
+   }
+   
+   if(sDeptCd ==''){
+      sDeptCd = '0000000001';  /// 회사전체...
+      //comSys.showMsg("E0002","W",["조직을 선택하세요"]);
+   }
+   return sDeptCd;
+ } 
+ 
+/*===============================================================================
+* 6.각 COMPONENT 별 EVENT 영역
+*=============================================================================*/
+
+ 
+function btn_01_onclick(obj:Button,  e:ClickEventInfo)
+{
+	var sDate = div_search.cp_monthCal00.getData();
+	
+	var sDeptCd = fn_ogranLastVal();
+	
+	if(comSys.showMsg("'"+sDate+"'년월 기존데이터 삭제 후 자료생성됩니다. 자료생성 하시겠습니까?","Q")){
+		
+	 
+		fsp_clear();
+		fsp_addSingle("company:HeadOfficeSynthesizeAnalysis1_batch", "", 0, "", "B");
+		
+		// 서버 호출 
+		fsp_callService(
+			""
+			,""
+			,""//"ds_input=ds_input"//ds_input=ds_input:U"	// inDs
+			,""	// outDs
+			,"점포코드="+sDeptCd+" 업적년월="+sDate+" 등록사원코드="+gv_userId // args 
+			,"fn_afterBatch"
+			,false
+		);
+	}
+}
+
+function div_search_btn_02_onclick(obj:Button,  e:ClickEventInfo)
+{
+	
+	if (ds_list.rowcount == 0)
+    {
+        comSys.showMsg("조회된 자료가 없습니다.");
+        return;
+    }
+    
+    var sDate = div_search.cp_monthCal00.getData();
+	
+	var aData = div_search.exOrg_dept.getData();
+	
+	if (Base.isEmpty(aData[2].code)){
+		comSys.showMsg("마감할 지점을 선택하세요");
+		return;
+    }        
+	
+	if(comSys.showMsg("마감처리를 하시겠습니까?","Q")){
+
+		fsp_clear();
+		fsp_addSingle("company:HeadOfficeSynthesizeAnalysis1_close", "", 0, "", "N");
+		
+		// 서버 호출 
+		fsp_callService(
+			""
+			,""
+			,""//"ds_input=ds_input"//ds_input=ds_input:U"	// inDs
+			,""	// outDs
+			,"업적년월="+sDate+" 점포코드="+aData[2].code+" 등록사원코드="+gv_userId // args 
+			,"fn_afterSave"
+			,false
+		);
+	}
+}
+
+function div_search_Radio01_onitemchanged(obj:Radio, e:ItemChangeEventInfo)
+{
+	fn_setFilter(obj.index);
+}
+
+
+// 조회기준 Filter Set
+function fn_setFilter(idx) {
+
+	var tabGbn = Tab00.tabindex;
+	
+	if ( tabGbn == '0') {
+		
+		switch(idx) {
+			case 0 : // 본부별
+				ds_list.filter("ROW_LEVEL <= 2");
+				
+				//fv_Grd.setFormatColProperty(0, "size", 84);
+				//fv_Grd.setFormatColProperty(1, "size", 0);
+				
+				break;
+			
+			case 1 :  // 지사별
+				ds_list.filter("ROW_LEVEL <= 3");
+				
+				break;
+				
+			case 2 : // 지점별 
+				ds_list.filter("ROW_LEVEL <= 4");			
+			
+				break;
+				
+			default :
+				ds_list.filter("");					
+				break;
+		}
+		sta_gridListCnt.text = comSys.getGridRowCntText(ds_list);
+	} else if ( tabGbn == '1' ) {
+		switch(idx) {
+			case 0 : // 본부별
+				ds_list1.filter("ROW_LEVEL <= 2");
+				
+				//fv_Grd.setFormatColProperty(0, "size", 84);
+				//fv_Grd.setFormatColProperty(1, "size", 0);
+				
+				break;
+			
+			case 1 :  // 지사별
+				ds_list1.filter("ROW_LEVEL <= 3");
+				
+				break;
+				
+			case 2 : // 지점별 
+				ds_list1.filter("ROW_LEVEL <= 4");			
+			
+				break;
+				
+			default :
+				ds_list1.filter("");					
+				break;
+		}
+		sta_gridListCnt.text = comSys.getGridRowCntText(ds_list1);
+	}
+}
+
+
+function Tab00_onchanged(obj:Tab, e:TabIndexChangeEventInfo)
+{
+	var tabGbn = Tab00.tabindex;
+	
+	if ( tabGbn == '0') {
+		sta_gridListCnt.text = comSys.getGridRowCntText(ds_list);
+	} else if ( tabGbn == '1' ) {
+		sta_gridListCnt.text = comSys.getGridRowCntText(ds_list1);
+	}
+}
+]]></Script>
+  </Form>
+</FDL>

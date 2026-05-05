@@ -1,0 +1,968 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<FDL version="1.5">
+  <TypeDefinition url="..\default_typedef.xml"/>
+  <Form id="InsureIncomeS" classname="InsureIncome_S" inheritanceid="" position="absolute 0 0 1041 859" titletext="지사수수료 보험사별조회" onload="fn_onload">
+    <Layouts>
+      <Layout>
+        <exGrid id="exGrd_detail" taborder="8" binddataset="ds_susuBasic_mst" autoenter="select" useinputpanel="false" cellmovingtype="none" position2="absolute l:0 r:2 t:161 h:80.68%" positiontype="position2" tooltiptype="hover" UseSort="true" UseAllCheck="true" UseFilter="true" UseFixCol="true" UseFind="true" UseExport="true" cellsizingtype="col" selecttype="area" UseCopy="true">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+              </Columns>
+              <Rows>
+                <Row size="24" band="head"/>
+                <Row size="24"/>
+              </Rows>
+              <Band id="head">
+                <Cell text="Column0" disptype="normal"/>
+                <Cell col="1" text="Column1" disptype="normal"/>
+                <Cell col="2" text="Column2" disptype="normal"/>
+                <Cell col="3" text="Column3" disptype="normal"/>
+                <Cell col="4" text="Column4" disptype="normal"/>
+                <Cell col="5" text="Column5" disptype="normal"/>
+                <Cell col="6" text="Column6" disptype="normal"/>
+                <Cell col="7" text="Column7" disptype="normal"/>
+                <Cell col="8" text="Column8" disptype="normal"/>
+                <Cell col="9" text="Column9" disptype="normal"/>
+                <Cell col="10" text="Column10" disptype="normal"/>
+                <Cell col="11" text="Column11" disptype="normal"/>
+                <Cell col="12" text="Column12" disptype="normal"/>
+                <Cell col="13" text="Column13" disptype="normal"/>
+                <Cell col="14" text="Column14" disptype="normal"/>
+                <Cell col="15" text="Column15" disptype="normal"/>
+                <Cell col="16" text="Column16" disptype="normal"/>
+                <Cell col="17" text="Column17" disptype="normal"/>
+                <Cell col="18" text="Column18" disptype="normal"/>
+                <Cell col="19" text="Column19" disptype="normal"/>
+                <Cell col="20" text="Column20" disptype="normal"/>
+                <Cell col="21" text="Column21" disptype="normal"/>
+                <Cell col="22" text="Column22" disptype="normal"/>
+                <Cell col="23" text="Column23" disptype="normal"/>
+                <Cell col="24" text="Column24" disptype="normal"/>
+                <Cell col="25" text="Column25" disptype="normal"/>
+                <Cell col="26" text="Column26" disptype="normal"/>
+                <Cell col="27" text="Column27" disptype="normal"/>
+                <Cell col="28" text="Column28" disptype="normal"/>
+                <Cell col="29" text="Column29" disptype="normal"/>
+                <Cell col="30" text="Column30" disptype="normal"/>
+                <Cell col="31" text="Column31" disptype="normal"/>
+                <Cell col="32" text="Column32" disptype="normal"/>
+                <Cell col="33" text="Column33" disptype="normal"/>
+                <Cell col="34" text="Column34" disptype="normal"/>
+                <Cell col="35" text="Column35" disptype="normal"/>
+                <Cell col="36" text="Column36" disptype="normal"/>
+                <Cell col="37" text="Column37" disptype="normal"/>
+                <Cell col="38" text="Column38" disptype="normal"/>
+                <Cell col="39" text="Column39" disptype="normal"/>
+                <Cell col="40" text="Column40" disptype="normal"/>
+                <Cell col="41" text="Column41" disptype="normal"/>
+                <Cell col="42" text="Column42" disptype="normal"/>
+                <Cell col="43" text="Column43" disptype="normal"/>
+                <Cell col="44" text="Column44" disptype="normal"/>
+                <Cell col="45" text="Column45" disptype="normal"/>
+                <Cell col="46" text="Column46" disptype="normal"/>
+                <Cell col="47" text="Column47" disptype="normal"/>
+                <Cell col="48" text="Column48" disptype="normal"/>
+                <Cell col="49" text="Column49" disptype="normal"/>
+                <Cell col="50" text="Column50" disptype="normal"/>
+                <Cell col="51" text="Column51" disptype="normal"/>
+                <Cell col="52" text="Column52" disptype="normal"/>
+                <Cell col="53" text="Column53" disptype="normal"/>
+                <Cell col="54" text="Column54" disptype="normal"/>
+                <Cell col="55" text="Column55" disptype="normal"/>
+                <Cell col="56" text="Column56" disptype="normal"/>
+                <Cell col="57" text="Column57" disptype="normal"/>
+                <Cell col="58" text="Column58" disptype="normal"/>
+                <Cell col="59" text="Column59" disptype="normal"/>
+                <Cell col="60" text="Column60" disptype="normal"/>
+                <Cell col="61" text="Column61" disptype="normal"/>
+                <Cell col="62" text="Column62" disptype="normal"/>
+                <Cell col="63" text="Column63" disptype="normal"/>
+                <Cell col="64" text="Column64" disptype="normal"/>
+                <Cell col="65" text="Column65" disptype="normal"/>
+                <Cell col="66" text="Column66" disptype="normal"/>
+                <Cell col="67" text="Column67" disptype="normal"/>
+                <Cell col="68" text="Column68" disptype="normal"/>
+                <Cell col="69" text="Column69" disptype="normal"/>
+                <Cell col="70" text="Column70" disptype="normal"/>
+                <Cell col="71" text="Column71" disptype="normal"/>
+                <Cell col="72" text="Column72" disptype="normal"/>
+                <Cell col="73" text="Column73" disptype="normal"/>
+                <Cell col="74" text="Column74" disptype="normal"/>
+                <Cell col="75" text="Column75" disptype="normal"/>
+                <Cell col="76" text="Column76" disptype="normal"/>
+                <Cell col="77" text="Column77" disptype="normal"/>
+                <Cell col="78" text="Column78" disptype="normal"/>
+                <Cell col="79" text="Column79" disptype="normal"/>
+                <Cell col="80" text="Column80" disptype="normal"/>
+                <Cell col="81" text="Column81" disptype="normal"/>
+                <Cell col="82" text="Column82" disptype="normal"/>
+                <Cell col="83" text="Column83" disptype="normal"/>
+                <Cell col="84" text="Column84" disptype="normal"/>
+                <Cell col="85" text="Column85" disptype="normal"/>
+                <Cell col="86" text="Column86" disptype="normal"/>
+                <Cell col="87" text="Column87" disptype="normal"/>
+                <Cell col="88" text="Column88" disptype="normal"/>
+                <Cell col="89" text="Column89" disptype="normal"/>
+                <Cell col="90" text="Column90" disptype="normal"/>
+                <Cell col="91" text="Column91" disptype="normal"/>
+                <Cell col="92" text="Column92" disptype="normal"/>
+                <Cell col="93" text="Column93" disptype="normal"/>
+                <Cell col="94" text="Column94" disptype="normal"/>
+                <Cell col="95" text="Column95" disptype="normal"/>
+                <Cell col="96" text="Column96" disptype="normal"/>
+                <Cell col="97" text="Column97" disptype="normal"/>
+                <Cell col="98" text="Column98" disptype="normal"/>
+                <Cell col="99" text="Column99" disptype="normal"/>
+                <Cell col="100" text="Column100" disptype="normal"/>
+              </Band>
+              <Band id="body">
+                <Cell style="background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column0" disptype="normal"/>
+                <Cell col="1" style="background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column1" disptype="normal"/>
+                <Cell col="2" style="background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column2" disptype="normal"/>
+                <Cell col="3" style="background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column3" disptype="normal"/>
+                <Cell col="4" style="background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column4" disptype="normal"/>
+                <Cell col="5" style="background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column5" disptype="normal"/>
+                <Cell col="6" style="background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column6" disptype="normal"/>
+                <Cell col="7" style="background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column7" disptype="normal"/>
+                <Cell col="8" style="background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column8" disptype="normal"/>
+                <Cell col="9" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column9" disptype="normal"/>
+                <Cell col="10" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column10" disptype="normal"/>
+                <Cell col="11" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column11" disptype="normal"/>
+                <Cell col="12" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column12" disptype="normal"/>
+                <Cell col="13" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column13" disptype="normal"/>
+                <Cell col="14" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column14" disptype="normal"/>
+                <Cell col="15" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column15" disptype="normal"/>
+                <Cell col="16" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column16" disptype="normal"/>
+                <Cell col="17" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column17" disptype="normal"/>
+                <Cell col="18" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column18" disptype="normal"/>
+                <Cell col="19" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column19" disptype="normal"/>
+                <Cell col="20" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column20" disptype="normal"/>
+                <Cell col="21" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column21" disptype="normal"/>
+                <Cell col="22" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column22" disptype="normal"/>
+                <Cell col="23" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column23" disptype="normal"/>
+                <Cell col="24" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column24" disptype="normal"/>
+                <Cell col="25" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column25" disptype="normal"/>
+                <Cell col="26" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column26" disptype="normal"/>
+                <Cell col="27" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column27" disptype="normal"/>
+                <Cell col="28" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column28" disptype="normal"/>
+                <Cell col="29" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column29" disptype="normal"/>
+                <Cell col="30" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column30" disptype="normal"/>
+                <Cell col="31" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column31" disptype="normal"/>
+                <Cell col="32" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column32" disptype="normal"/>
+                <Cell col="33" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column33" disptype="normal"/>
+                <Cell col="34" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column34" disptype="normal"/>
+                <Cell col="35" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column35" disptype="normal"/>
+                <Cell col="36" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column36" disptype="normal"/>
+                <Cell col="37" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column37" disptype="normal"/>
+                <Cell col="38" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column38" disptype="normal"/>
+                <Cell col="39" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column39" disptype="normal"/>
+                <Cell col="40" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column40" disptype="normal"/>
+                <Cell col="41" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column41" disptype="normal"/>
+                <Cell col="42" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column42" disptype="normal"/>
+                <Cell col="43" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column43" disptype="normal"/>
+                <Cell col="44" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column44" disptype="normal"/>
+                <Cell col="45" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column45" disptype="normal"/>
+                <Cell col="46" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column46" disptype="normal"/>
+                <Cell col="47" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column47" disptype="normal"/>
+                <Cell col="48" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column48" disptype="normal"/>
+                <Cell col="49" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column49" disptype="normal"/>
+                <Cell col="50" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column50" disptype="normal"/>
+                <Cell col="51" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column51" disptype="normal"/>
+                <Cell col="52" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column52" disptype="normal"/>
+                <Cell col="53" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column53" disptype="normal"/>
+                <Cell col="54" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column54" disptype="normal"/>
+                <Cell col="55" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column55" disptype="normal"/>
+                <Cell col="56" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column56" disptype="normal"/>
+                <Cell col="57" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column57" disptype="normal"/>
+                <Cell col="58" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column58" disptype="normal"/>
+                <Cell col="59" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column59" disptype="normal"/>
+                <Cell col="60" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column60" disptype="normal"/>
+                <Cell col="61" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column61" disptype="normal"/>
+                <Cell col="62" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column62" disptype="normal"/>
+                <Cell col="63" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column63" disptype="normal"/>
+                <Cell col="64" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column64" disptype="normal"/>
+                <Cell col="65" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column65" disptype="normal"/>
+                <Cell col="66" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column66" disptype="normal"/>
+                <Cell col="67" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column67" disptype="normal"/>
+                <Cell col="68" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column68" disptype="normal"/>
+                <Cell col="69" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column69" disptype="normal"/>
+                <Cell col="70" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column70" disptype="normal"/>
+                <Cell col="71" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column71" disptype="normal"/>
+                <Cell col="72" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column72" disptype="normal"/>
+                <Cell col="73" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column73" disptype="normal"/>
+                <Cell col="74" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column74" disptype="normal"/>
+                <Cell col="75" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column75" disptype="normal"/>
+                <Cell col="76" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column76" disptype="normal"/>
+                <Cell col="77" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column77" disptype="normal"/>
+                <Cell col="78" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column78" disptype="normal"/>
+                <Cell col="79" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column79" disptype="normal"/>
+                <Cell col="80" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column80" disptype="normal"/>
+                <Cell col="81" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column81" disptype="normal"/>
+                <Cell col="82" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column82" disptype="normal"/>
+                <Cell col="83" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column83" disptype="normal"/>
+                <Cell col="84" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column84" disptype="normal"/>
+                <Cell col="85" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column85" disptype="normal"/>
+                <Cell col="86" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column86" disptype="normal"/>
+                <Cell col="87" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column87" disptype="normal"/>
+                <Cell col="88" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column88" disptype="normal"/>
+                <Cell col="89" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column89" disptype="normal"/>
+                <Cell col="90" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column90" disptype="normal"/>
+                <Cell col="91" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column91" disptype="normal"/>
+                <Cell col="92" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column92" disptype="normal"/>
+                <Cell col="93" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column93" disptype="normal"/>
+                <Cell col="94" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column94" disptype="normal"/>
+                <Cell col="95" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column95" disptype="normal"/>
+                <Cell col="96" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column96" disptype="normal"/>
+                <Cell col="97" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column97" disptype="normal"/>
+                <Cell col="98" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column98" disptype="normal"/>
+                <Cell col="99" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column99" disptype="normal"/>
+                <Cell col="100" style="padding:0 0 0 0;background:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);background2:EXPR(Column0==&quot;합    계&quot;?&quot;#BAD8CA&quot;:&quot;&quot;);" text="bind:Column100" disptype="normal"/>
+              </Band>
+            </Format>
+          </Formats>
+        </exGrid>
+        <PopupDiv id="pdp_commonBtn" text="PopupDiv00" position2="absolute l:1059 w:350 t:126 h:42" positiontype="position2" style="background:lightsteelblue;" visible="false">
+          <Layouts>
+            <Layout>
+              <Button id="btn_excel" taborder="18" text="엑셀" onclick="fn_excel" position2="absolute l:290 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_print" taborder="19" text="출력" onclick="fn_print" position2="absolute l:232 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_search" taborder="20" text="조회" onclick="fn_search" position2="absolute l:175 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_delete" taborder="21" text="삭제" onclick="fn_delete" position2="absolute l:117 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_new" taborder="22" text="신규" onclick="fn_new" position2="absolute l:60 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_save" taborder="23" text="저장" onclick="fn_save" position2="absolute l:3 w:56 t:4 h:34" positiontype="position2"/>
+            </Layout>
+          </Layouts>
+        </PopupDiv>
+        <Static id="st_STitle00" text="상세" class="sta_WF_SubTitle" position2="absolute l:1 w:79 t:144 h:21" positiontype="position2"/>
+        <Static id="sta_gridListCnt1" text="[총 &lt;b v='true'&gt;0&lt;/b&gt; 건]" usedecorate="true" class="sta_WF_GridCount" position2="absolute r:5 w:100 t:145 h:18" positiontype="position2" style="font:dotum,8,bold;"/>
+        <Div id="div_search" taborder="4" position2="absolute l:0 r:0 t:0 h:125" positiontype="position2" scrollbars="none" class="div_WFSA_SearchBg">
+          <Layouts>
+            <Layout>
+              <Static id="sta_dept" text="조직" class="sta_WFSA_Label" position2="absolute l:20 w:43 t:10 h:21" positiontype="position2"/>
+              <Button id="btn_testCommonBtn" taborder="19" visible="false" position2="absolute r:0 w:16 t:1px h:18" style="background:cornflowerblue stretch 8,8 left top;" positiontype="position2"/>
+              <Static id="stc_09" text="20" visible="false" position2="absolute l:0 w:20 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_15" text="10" visible="false" position2="absolute l:20 r:20 t:57 h:5" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_35" text="10" visible="false" position2="absolute l:20 r:20 t:0 h:10" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_00" text="15" visible="false" position2="absolute l:53 w:15 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_23" text="5" visible="false" position2="absolute l:19 w:1001 t:31 h:5" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="sta_cdAuthority" text="구분" class="sta_WFSA_Label" position2="absolute l:20 w:43 t:36 h:21" positiontype="position2"/>
+              <Static id="stc_01" text="15" visible="false" position2="absolute l:53 w:15 t:36 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_06" text="15" visible="false" position2="absolute l:167 w:15 t:36 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Combo id="cbo_Insure" taborder="21" codecolumn="codecolumn" datacolumn="datacolumn" position2="absolute l:247 w:148 t:36 h:21" onitemchanged="div_search_cbo_Insure_onitemchanged" positiontype="position2">
+                <Dataset id="innerdataset">
+                  <ColumnInfo>
+                    <Column id="codecolumn" size="256"/>
+                    <Column id="datacolumn" size="256"/>
+                  </ColumnInfo>
+                  <Rows/>
+                </Dataset>
+              </Combo>
+              <Static id="stc_10" text="15" visible="false" position2="absolute l:395 w:15 t:36 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Radio id="Radio00" taborder="22" columncount="2" rowcount="0" index="0" codecolumn="codecolumn" datacolumn="datacolumn" value="L" position2="absolute l:73 w:104 t:36 h:22" onitemchanged="div_search_Radio00_onitemchanged" positiontype="position2">
+                <Dataset id="innerdataset">
+                  <ColumnInfo>
+                    <Column id="codecolumn" size="256"/>
+                    <Column id="datacolumn" size="256"/>
+                  </ColumnInfo>
+                  <Rows>
+                    <Row>
+                      <Col id="codecolumn">L</Col>
+                      <Col id="datacolumn">생보</Col>
+                    </Row>
+                    <Row>
+                      <Col id="codecolumn">N</Col>
+                      <Col id="datacolumn">손보</Col>
+                    </Row>
+                  </Rows>
+                </Dataset>
+              </Radio>
+              <Static id="sta_cdAuthority00" text="업적년월" class="sta_WFSA_Label" position2="absolute l:411 w:73 t:36 h:21" positiontype="position2"/>
+              <cp_monthCal id="cp_monthCal00" position2="absolute l:484 w:97 t:36 h:21" titletext="monthCalendar" taborder="23" text="cp_monthCal00" scrollbars="none" positiontype="position2"/>
+              <exOrgan id="exOrg_dept" taborder="24" position2="absolute l:68 w:803 t:10 h:21" scrollbars="none" SetComboCnt="3" SetDeptCode="0000000001" SetCallEvent="" positiontype="position2"/>
+              <Static id="sta_cdAuthority01" text="보험사" class="sta_WFSA_Label" position2="absolute l:184 w:73 t:36 h:21" positiontype="position2"/>
+              <Static id="stc_02" text="15" visible="false" position2="absolute l:232 w:15 t:36 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_03" text="15" visible="false" position2="absolute l:469 w:15 t:36 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="sta_cdAuthority05" text="증권번호" class="sta_WFSA_Label" position2="absolute l:20 w:75 t:91 h:21" positiontype="position2"/>
+              <Static id="stc_08" text="15" visible="false" position2="absolute l:82 w:15 t:89 h:25" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Edit id="edt_ContractNo" taborder="25" position2="absolute l:98 w:149 t:91 h:21" style="padding:0 0 0 1;font:gulim,10;" positiontype="position2"/>
+              <Static id="stc_11" text="15" visible="false" position2="absolute l:252 w:15 t:89 h:25" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="sta_cdAuthority02" text="조회년월" class="sta_WFSA_Label" position2="absolute l:269 w:75 t:91 h:21" positiontype="position2"/>
+              <Static id="stc_12" text="15" visible="false" position2="absolute l:331 w:15 t:89 h:25" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <cp_periodMonthCal id="cp_periodMonthCal00" position2="absolute l:347 w:197 t:91 h:27" titletext="Period Month" taborder="26" text="cp_periodMonthCal00" scrollbars="none" positiontype="position2"/>
+              <Button id="Btn_Gugan_Search" taborder="27" text="구간조회" class="btn_WF_C" position2="absolute l:554 w:100 t:89 h:25" style="font:dotum,10,bold;" onclick="div_search_Btn_Gugan_Search_onclick" positiontype="position2"/>
+              <Static id="stc_16" text="15" visible="false" position2="absolute l:539 w:15 t:89 h:25" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_07" text="10" visible="false" position2="absolute l:20 r:20 t:113 h:10" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_05" text="15" visible="false" position2="absolute l:581 w:15 t:36 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="sta_cdAuthority03" text="계약상태" class="sta_WFSA_Label" position2="absolute l:20 w:73 t:63 h:21" positiontype="position2"/>
+              <Static id="stc_13" text="10" visible="false" position2="absolute l:20 r:20 t:84 h:5" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_14" text="15" visible="false" position2="absolute l:81 w:15 t:62 h:25" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <CheckBox id="CheckBox00" taborder="30" text="전체 선택/해제" position2="absolute l:97 w:106 t:63 h:20" positiontype="position2" onchanged="div_search_CheckBox00_onchanged" value="true"/>
+              <Static id="stc_17" text="15" visible="false" position2="absolute l:208 w:15 t:62 h:25" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_18" text="20" visible="false" position2="absolute l:0 w:20 t:36 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_19" text="20" visible="false" position2="absolute l:0 w:20 t:61 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_20" text="20" visible="false" position2="absolute l:0 w:20 t:89 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Static id="stc_40" text="15" visible="false" position="absolute 0 125 1041 138" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <Grid id="Grid01" taborder="6" useinputpanel="false" position2="absolute l:472 w:562 t:612 h:116" positiontype="position2" binddataset="ds_basicCode" visible="false">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+              </Columns>
+              <Rows>
+                <Row band="head" size="24"/>
+                <Row band="body" size="24"/>
+              </Rows>
+              <Band id="head">
+                <Cell col="0" text="항목구분코드" displaytype="normal"/>
+                <Cell col="1" text="항목코드" displaytype="normal"/>
+                <Cell col="2" text="실제칼럼명" displaytype="normal"/>
+                <Cell col="3" text="컬럼ID" displaytype="normal"/>
+                <Cell col="4" text="user_type_id" displaytype="normal"/>
+                <Cell col="5" text="max_length" displaytype="normal"/>
+                <Cell col="6" text="항목명" displaytype="normal"/>
+              </Band>
+              <Band id="body">
+                <Cell col="0" text="bind:항목구분코드" displaytype="normal"/>
+                <Cell col="1" text="bind:항목코드" displaytype="normal"/>
+                <Cell col="2" text="bind:실제칼럼명" displaytype="normal"/>
+                <Cell col="3" text="bind:컬럼ID" displaytype="normal"/>
+                <Cell col="4" text="bind:user_type_id" displaytype="normal"/>
+                <Cell col="5" text="bind:max_length" displaytype="normal"/>
+                <Cell col="6" text="bind:항목명" displaytype="normal"/>
+              </Band>
+            </Format>
+          </Formats>
+        </Grid>
+        <Div id="Div00" taborder="9" position2="absolute l:225 w:800 t:61 h:25" positiontype="position2" style="background:#7fff0031;" scrollbars="none"/>
+      </Layout>
+    </Layouts>
+    <Objects>
+      <Dataset id="ds_basicCode" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="항목구분코드" type="STRING" size="256"/>
+          <Column id="항목코드" type="STRING" size="256"/>
+          <Column id="실제칼럼명" type="STRING" size="256"/>
+          <Column id="컬럼ID" type="STRING" size="256"/>
+          <Column id="user_type_id" type="STRING" size="256"/>
+          <Column id="max_length" type="STRING" size="256"/>
+          <Column id="항목명" type="STRING" size="256"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_susuBasic_mst" firefirstcount="100" firenextcount="5000" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false" onload="ds_susuBasic_mst_onload">
+        <ColumnInfo>
+          <Column id="Column0" type="STRING" size="256"/>
+          <Column id="Column1" type="STRING" size="256"/>
+          <Column id="Column2" type="STRING" size="256"/>
+          <Column id="Column3" type="STRING" size="256"/>
+          <Column id="Column4" type="STRING" size="256"/>
+          <Column id="Column5" type="STRING" size="256"/>
+          <Column id="Column6" type="STRING" size="256"/>
+          <Column id="Column7" type="STRING" size="256"/>
+          <Column id="Column8" type="STRING" size="256"/>
+          <Column id="Column9" type="STRING" size="256"/>
+          <Column id="Column10" type="STRING" size="256"/>
+          <Column id="Column11" type="STRING" size="256"/>
+          <Column id="Column12" type="STRING" size="256"/>
+          <Column id="Column13" type="STRING" size="256"/>
+          <Column id="Column14" type="STRING" size="256"/>
+          <Column id="Column15" type="STRING" size="256"/>
+          <Column id="Column16" type="STRING" size="256"/>
+          <Column id="Column17" type="STRING" size="256"/>
+          <Column id="Column18" type="STRING" size="256"/>
+          <Column id="Column19" type="STRING" size="256"/>
+          <Column id="Column20" type="STRING" size="256"/>
+          <Column id="Column21" type="STRING" size="256"/>
+          <Column id="Column22" type="STRING" size="256"/>
+          <Column id="Column23" type="STRING" size="256"/>
+          <Column id="Column24" type="STRING" size="256"/>
+          <Column id="Column25" type="STRING" size="256"/>
+          <Column id="Column26" type="STRING" size="256"/>
+          <Column id="Column27" type="STRING" size="256"/>
+          <Column id="Column28" type="STRING" size="256"/>
+          <Column id="Column29" type="STRING" size="256"/>
+          <Column id="Column30" type="STRING" size="256"/>
+          <Column id="Column31" type="STRING" size="256"/>
+          <Column id="Column32" type="STRING" size="256"/>
+          <Column id="Column33" type="STRING" size="256"/>
+          <Column id="Column34" type="STRING" size="256"/>
+          <Column id="Column35" type="STRING" size="256"/>
+          <Column id="Column36" type="STRING" size="256"/>
+          <Column id="Column37" type="STRING" size="256"/>
+          <Column id="Column38" type="STRING" size="256"/>
+          <Column id="Column39" type="STRING" size="256"/>
+          <Column id="Column40" type="STRING" size="256"/>
+          <Column id="Column41" type="STRING" size="256"/>
+          <Column id="Column42" type="STRING" size="256"/>
+          <Column id="Column43" type="STRING" size="256"/>
+          <Column id="Column44" type="STRING" size="256"/>
+          <Column id="Column45" type="STRING" size="256"/>
+          <Column id="Column46" type="STRING" size="256"/>
+          <Column id="Column47" type="STRING" size="256"/>
+          <Column id="Column48" type="STRING" size="256"/>
+          <Column id="Column49" type="STRING" size="256"/>
+          <Column id="Column50" type="STRING" size="256"/>
+          <Column id="Column51" type="STRING" size="256"/>
+          <Column id="Column52" type="STRING" size="256"/>
+          <Column id="Column53" type="STRING" size="256"/>
+          <Column id="Column54" type="STRING" size="256"/>
+          <Column id="Column55" type="STRING" size="256"/>
+          <Column id="Column56" type="STRING" size="256"/>
+          <Column id="Column57" type="STRING" size="256"/>
+          <Column id="Column58" type="STRING" size="256"/>
+          <Column id="Column59" type="STRING" size="256"/>
+          <Column id="Column60" type="STRING" size="256"/>
+          <Column id="Column61" type="STRING" size="256"/>
+          <Column id="Column62" type="STRING" size="256"/>
+          <Column id="Column63" type="STRING" size="256"/>
+          <Column id="Column64" type="STRING" size="256"/>
+          <Column id="Column65" type="STRING" size="256"/>
+          <Column id="Column66" type="STRING" size="256"/>
+          <Column id="Column67" type="STRING" size="256"/>
+          <Column id="Column68" type="STRING" size="256"/>
+          <Column id="Column69" type="STRING" size="256"/>
+          <Column id="Column70" type="STRING" size="256"/>
+          <Column id="Column71" type="STRING" size="256"/>
+          <Column id="Column72" type="STRING" size="256"/>
+          <Column id="Column73" type="STRING" size="256"/>
+          <Column id="Column74" type="STRING" size="256"/>
+          <Column id="Column75" type="STRING" size="256"/>
+          <Column id="Column76" type="STRING" size="256"/>
+          <Column id="Column77" type="STRING" size="256"/>
+          <Column id="Column78" type="STRING" size="256"/>
+          <Column id="Column79" type="STRING" size="256"/>
+          <Column id="Column80" type="STRING" size="256"/>
+          <Column id="Column81" type="STRING" size="256"/>
+          <Column id="Column82" type="STRING" size="256"/>
+          <Column id="Column83" type="STRING" size="256"/>
+          <Column id="Column84" type="STRING" size="256"/>
+          <Column id="Column85" type="STRING" size="256"/>
+          <Column id="Column86" type="STRING" size="256"/>
+          <Column id="Column87" type="STRING" size="256"/>
+          <Column id="Column88" type="STRING" size="256"/>
+          <Column id="Column89" type="STRING" size="256"/>
+          <Column id="Column90" type="STRING" size="256"/>
+          <Column id="Column91" type="STRING" size="256"/>
+          <Column id="Column92" type="STRING" size="256"/>
+          <Column id="Column93" type="STRING" size="256"/>
+          <Column id="Column94" type="STRING" size="256"/>
+          <Column id="Column95" type="STRING" size="256"/>
+          <Column id="Column96" type="STRING" size="256"/>
+          <Column id="Column97" type="STRING" size="256"/>
+          <Column id="Column98" type="STRING" size="256"/>
+          <Column id="Column99" type="STRING" size="256"/>
+          <Column id="Column100" type="STRING" size="256"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_IS74" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="CL_CODE" size="10" type="STRING"/>
+          <Column id="CD_CODE" size="10" type="STRING"/>
+          <Column id="NM_CODE" size="40" type="STRING"/>
+          <Column id="NM_REMARK" size="200" type="STRING"/>
+          <Column id="YN_USE" size="1" type="STRING"/>
+          <Column id="STR_RELATION1" size="60" type="STRING"/>
+          <Column id="STR_RELATION2" size="60" type="STRING"/>
+          <Column id="STR_RELATION3" size="60" type="STRING"/>
+          <Column id="STR_RELATION4" size="60" type="STRING"/>
+          <Column id="STR_RELATION5" size="60" type="STRING"/>
+          <Column id="STR_RELATION6" size="60" type="STRING"/>
+          <Column id="NUM_RELATION1" size="20" type="BIGDECIMAL"/>
+          <Column id="NUM_RELATION2" size="20" type="BIGDECIMAL"/>
+          <Column id="NUM_RELATION3" size="20" type="BIGDECIMAL"/>
+          <Column id="NUM_RELATION4" size="20" type="BIGDECIMAL"/>
+          <Column id="YN_SYSTEM" size="1" type="STRING"/>
+          <Column id="NO_SORT" size="11" type="INT"/>
+        </ColumnInfo>
+      </Dataset>
+    </Objects>
+    <Script type="xscript4.0"><![CDATA[// /********************************************************************************
+//  * Name			: InsureIncomeS.xfdl
+//  * Title			: 지사수수료 원수사별조회 내역
+//  * Desc			: 지사수수료 원수사별조회 내역
+//  * 작성자		: 손혜진
+//  * 작성일		: 2016.02.03
+//  * 변경사항	:  
+//  *******************************************************************************/
+/*===============================================================================
+ * 1.FORM 변수 선언 영역
+ *=============================================================================*/
+ include "lib::comLib.xjs"; //공통함수 호출
+ 
+ var fv_sDate;
+ var fv_deptLevel = 3; 
+ var fv_WorkGbn;         //fv_WorkGbn : 01(조회), 02(구간조회)
+/*===============================================================================
+ * 2. Form oninit/onload event 처리
+ *=============================================================================*/
+/**
+ * 화면 온로드 이벤트
+ */
+function fn_onload(obj:Form, e:LoadEventInfo)
+{
+    //화면상에서는 색깔을 넣었지만(개발시 해당 컴포넌트 알리기 위함), 실행시에는 색깔 제외
+    Div00.style.background = '#f9f9f7';
+    
+	gfn_loadForm(obj);
+	
+	//공통코드 설정
+	var param = [
+ 	        {code:"IS01",  dsName:"ds_Insure", selecttype:"S",targetObj:div_search.cbo_Insure} //보험사 
+		];
+		
+	//공통코드 가져오기
+	gfn_comCode(param);	
+	ds_Insure.filter("STR_RELATION2 == 'L'");	
+	ds_Insure.updateSortGroup("S:+NO_SORT");
+	div_search.cbo_Insure.index=0;
+		
+    //계약구분 가져오기
+	fn_getContractCD();
+			
+	//밸리데이션 설정
+	//grd_list.valid = "RCV_DATE|required^DOC_CONTENT|required";
+	
+	div_search.exOrg_dept.SetComboCnt = fv_deptLevel; //콤보갯수변경
+    div_search.exOrg_dept.exFn_compoClear();          //조직콤포넌트 초기화
+    
+   //집계, 상세 컬럼 조회      
+   fn_ColSearch("ds_basicCode" ,"DTL","01"); 
+     
+   // 기본적으로 전월 셋팅.//////////////////////
+   div_search.cp_monthCal00.setData(gv_LastMonth);
+   /////////////////////////////////////////////////
+}
+
+/**
+ * 공통코드 후처리
+ */
+function fn_afterOnload()
+{
+
+}
+
+/*===============================================================================
+ * 3.FORM 공통 FUNCTION 영역 
+ *=============================================================================*/
+ /**
+ * 사용자정보 조회
+ */ 
+ function fn_search()
+{	
+	//보험사 선택필수
+	var sIS = div_search.cbo_Insure.value;
+	
+	if (Base.isEmpty(sIS))
+    {
+        alert("보험사를 선택하세요");
+        return;
+    }	
+   
+   // 데이터셋 초기화..
+   ds_susuBasic_mst.clearData();
+   
+   fv_WorkGbn = "01";     //fv_WorkGbn : 01(조회), 02(구간조회)
+   fn_DataSearch("ds_susuBasic_mst","DTL",fv_WorkGbn);
+}
+
+/**
+* 계약구분 가져오기
+*/
+function fn_getContractCD(){
+
+    fsp_clear();
+	fsp_addSearch("company:CommonCode_01_s", false);
+
+	// connect the server 
+	fsp_callService(
+		 ""
+		,""
+		,""	                    // inDs
+		,"ds_IS74=ds_output"    // outDs
+		,"MOD=CONT CL_CODE=IS74"  // args 
+		,"fn_afterContractSearch" // 데이터셋 후처리..
+		,false   //isErrorNotCall (false:에러가 발생한 경우 -> 호출함)
+		,false   //isNotShow
+		,false   //isSync
+		,"Contract"  //서비스요청 ID	
+	);  
+}
+
+/*===============================================================================
+* 4.CALLBACK 콜백 처리부분
+*=============================================================================*/
+/**
+ * 조회 콜백
+ */
+function fn_afterDataSearch() 
+{ 
+	exGrd_detail.createFormat(); //데이터셋을 기준으로 상세그리드를 재생성
+	
+	RowCnt = ds_basicCode.rowcount-1;	
+	
+	for(var i=0;i<=RowCnt; i++){
+		
+		//증권번호 텍스트 처리
+		if (exGrd_detail.getCellProperty("head", i, "text") == "증권번호"){
+			exGrd_detail.setCellProperty("body", i, "displaytype", "text");
+		}
+				
+	    exGrd_detail.setCellProperty("head", i, "text", ds_basicCode.getColumn(i,"항목명"));
+	    	    
+ 	    //exGrd_detail.setCellProperty("body", i, "background",  "expr(Column0==''합    계''?''#BAD8CA'':'''')");
+ 	    //exGrd_detail.setCellProperty("body", i, "background2", "expr(Column0==''합    계''?''#BAD8CA'':'''')");
+	    	    
+	    //업적년월, 점포코드, 점포명, 증권번호 -> TEXT(Excel 변환시 제대로 표현)
+	    if (i <= 3) {
+	      exGrd_detail.setCellProperty("body", i, "displaytype", "text");
+	    }  
+	    
+	    if (i >= 9) {
+	       exGrd_detail.setCellProperty("body", i, "align", "right");
+	    }
+	}
+}
+
+function fn_afterContractSearch(ErrorCode, ErrorMsg, TrId) 
+{
+   if (TrId == 'Contract'){
+		//동적으로 체크박스 생성 (시작)  ----------------------------------    
+		//Div00 위치가 변동되면.. 반드시.. left,right,top,bottom 위치값 변경해야 함.
+		var sleft  = 0;
+		var sRight = 50;
+			
+		for(var i = 0; i < ds_IS74.getRowCount(); i++){
+			var objChk = new CheckBox();
+			
+			if (i == 0) {
+			   objChk.init("chkBox"+i, sleft, 5, sRight, 18 );
+			}
+			else {
+			   objChk.init("chkBox"+i, sleft, 5, sRight, 18 );		
+			}
+			
+			Div00.addChild( "chkBox"+i, objChk); 
+			objChk.show();
+			objChk.truevalue = ds_IS74.getColumn(i,"CD_CODE");
+			objChk.value     = ds_IS74.getColumn(i,"CD_CODE");
+			objChk.text      = ds_IS74.getColumn(i,"NM_CODE");
+			if (ds_IS74.getColumn(i,"CD_CODE") == 'C13'){
+			   sRight = sRight+80;		   
+			} else if (ds_IS74.getColumn(i,"CD_CODE") == 'C15'){
+			   sRight = sRight+80;				
+			}else {
+			   if (i == 0) {
+				 sRight = sRight;
+			   }
+			   else {
+				 sRight = sRight+55;
+			   }
+			}
+			sleft = sleft + 200;		
+		}	
+		//동적으로 체크박스 생성 (끝)  ----------------------------------	   
+   }
+   else if (TrId == 'InSure') {
+   	ds_InsureCD.filter("STR_RELATION2 == 'L'");		
+	div_search.cbo_Insure.index = 0;
+   }
+}
+/*===============================================================================
+* 5.사용자 FUNCTION 영역
+*=============================================================================*/
+
+/**
+ * 선택된 조직 최종값
+ */
+ function fn_ogranLastVal()
+{
+   var aData = div_search.exOrg_dept.getData();
+   var sDeptCd = "";
+
+   for(var i=0; i<aData.length; i++)
+   {
+        if(!Base.isEmpty(aData[i].code))  sDeptCd = aData[i].code;
+   }
+   
+   if(sDeptCd ==''){
+      sDeptCd = '0000000001';  /// 회사전체...
+      //comSys.showMsg("E0002","W",["조직을 선택하세요"]);
+   }
+   return sDeptCd;
+ } 
+ 
+
+// 컬럼조회
+function fn_ColSearch(sDs,sWorkC,sWorkGbn){
+	
+	var strDat = div_search.cp_monthCal00.getData();  // 마감일자..
+	var sDeptCd = fn_ogranLastVal();
+	var sIS = comSys.transNullToEmpty(div_search.cbo_Insure.value);
+	var sYYMM_S = "";      //조회 시작년월
+	var sYYMM_E = "";      //조회 종료년월
+	var sContractNo = "";  //증권번호
+		
+	//sWorkGbn : 01(조회), 02(구간조회) -> DEFAULT : 01
+	fsp_clear();
+	fsp_addSearch("pay:P_InsureIncomeS_s", false);
+	fsp_callService(
+		""
+		,""
+		,""	// inDs
+		,sDs+"=ds_output"	// outDs
+		,"업적년월="+strDat+" 점포코드="+sDeptCd+" 보험사코드="+sIS+" 작업용도=COL 작업내용="+sWorkC+" 증권번호="+sContractNo+" 조회시작년월="+sYYMM_S+" 조회종료년월="+sYYMM_E+" 조회구분="+sWorkGbn
+		,"" // 데이터셋 후처리..
+		,true
+	);
+}	
+	
+//데이터 조회
+function fn_DataSearch(sDs,sWorkC,sWorkGbn)
+{	
+	var strDat = div_search.cp_monthCal00.getData();  // 마감일자..
+	var sDeptCd = fn_ogranLastVal();
+	var sIS = comSys.transNullToEmpty(div_search.cbo_Insure.value);
+	
+	var sYYMM_S = div_search.cp_periodMonthCal00.getData()[0];  //조회 시작년월
+	var sYYMM_E = div_search.cp_periodMonthCal00.getData()[1];  //조회 종료년월
+	var sContractNo = comSys.transNullToEmpty(div_search.edt_ContractNo.text);  //증권번호
+	
+	var fv_sFPCd = "";
+  	
+ 	var sContStat = "";    //계약상태
+ 	//계약상태값 체크 (시작) ----------------------------------------
+    var chk_Obj;
+    for(var i = 0; i < ds_IS74.getRowCount(); i++){
+		chk_Obj = eval("Div00.chkBox"+i);
+        
+		if (chk_Obj.value != false){           
+           if (sContStat == "") 
+           {
+              sContStat = chk_Obj.truevalue;
+           }   
+           else
+           {
+              sContStat = sContStat + ","+chk_Obj.truevalue;
+           }   
+		}
+	}
+ 	//계약상태값 체크 (끝) ----------------------------------------
+ 	
+ 	//trace("업적년월="+strDat+" 점포코드="+sDeptCd+" 보험사코드="+sIS+" 작업용도=DAT 작업내용="+sWorkC+" 증권번호="+sContractNo+" 조회시작년월="+sYYMM_S+" 조회종료년월="+sYYMM_E+" 조회구분="+sWorkGbn+" 계약상태="+sContStat);
+ 	
+ 	 		
+	//sWorkGbn : 01(조회), 02(구간조회)
+	fsp_clear();
+	fsp_addSearch("pay:P_InsureIncomeS_s", false);
+	fsp_callService(
+		""
+		,""
+		,""	// inDs
+		,sDs+"=ds_output"	// outDs
+		,"업적년월="+strDat+" 점포코드="+sDeptCd+" 사원코드="+fv_sFPCd+" 보험사코드="+sIS+" 작업용도=DAT 작업내용="+sWorkC+" 증권번호="+sContractNo+" 조회시작년월="+sYYMM_S+" 조회종료년월="+sYYMM_E+" 조회구분="+sWorkGbn+" 계약상태="+sContStat
+		,"fn_afterDataSearch" // 데이터셋 후처리..
+		,true
+	);
+}		
+
+//그리드 클리어
+function GridClear(){
+   
+   for(var j=0;j<ds_susuBasic_mst.colcount;j++){  // 그리드 헤더 초기화..
+      exGrd_detail.setCellProperty("head", j, "text", "");
+   }
+   
+   ds_susuBasic_mst.deleteAll();
+		
+   sta_gridListCnt1.text = "[총 0 건]";
+
+   //집계, 상세 컬럼 조회
+   fn_ColSearch("ds_basicCode" ,"DTL","01");   
+}
+
+
+/*===============================================================================
+* 6.각 COMPONENT 별 EVENT 영역
+*=============================================================================*/
+
+//보험사 선택시
+function div_search_cbo_Insure_onitemchanged(obj:Combo, e:ItemChangeEventInfo)
+{ 
+  GridClear(); 
+}
+
+
+function div_search_Radio00_onitemchanged(obj:Radio, e:ItemChangeEventInfo)
+{
+	var rdoVal = obj.value; 
+	ds_Insure.filter("STR_RELATION2 == '"+rdoVal+"' && STR_RELATION4 == 'T'" ); 
+	div_search.cbo_Insure.index=0;
+		
+	GridClear();
+}
+
+function fn_excel(obj:Button,  e:ClickEventInfo)
+{
+   if(comSys.showMsg(" 엑셀Export 작업을 진행하시겠습니까?","Q")){ 
+      comSys.exportExcel2(exGrd_detail, "","Sheet1",false);   
+   }	
+}
+
+function ds_susuBasic_mst_onload(obj:Dataset, e:DSLoadEventInfo)
+{
+	sta_gridListCnt1.text = comSys.getGridRowCntText(obj);
+}
+
+function div_search_Btn_Gugan_Search_onclick(obj:Button,  e:ClickEventInfo)
+{
+	//보험사선택필수
+	var sIS = div_search.cbo_Insure.value;
+    var sContractNo = comSys.transNullToEmpty(div_search.edt_ContractNo.text);  //증권번호
+	
+    //ISR000(생손보전체),ISR100(생보전체),ISR200(손보전체)
+    //증권번호가 없을 경우 보험사 선택해야 함.
+    if (Base.isEmpty(sContractNo))  
+    {
+		if ((Base.isEmpty(sIS)) || (sIS == "ISR000") || (sIS == "ISR100") || (sIS == "ISR200"))
+		{
+			alert("보험사를 선택하세요.[전체]를 선택할 수 없습니다.");
+			return;
+		}	
+    }
+       
+   // 데이터셋 초기화..
+   ds_susuBasic_mst.clearData();
+   
+   fv_WorkGbn = "02";     //fv_WorkGbn : 01(조회), 02(구간조회)
+   fn_DataSearch("ds_susuBasic_mst","DTL",fv_WorkGbn);
+}
+
+function div_search_CheckBox00_onchanged(obj:CheckBox, e:CheckBoxChangeEventInfo)
+{
+    var chk_Obj;
+    for(var i = 0; i < ds_IS74.getRowCount(); i++){
+		chk_Obj = eval("Div00.chkBox"+i);
+
+		if (obj.value == true){
+           chk_Obj.value = ds_IS74.getColumn(i,"CD_CODE");
+		}
+		else
+		{
+		   chk_Obj.value = obj.value;
+		}
+	}	
+}
+
+]]></Script>
+  </Form>
+</FDL>

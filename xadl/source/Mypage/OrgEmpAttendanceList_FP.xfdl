@@ -1,0 +1,313 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<FDL version="1.5">
+  <TypeDefinition url="..\default_typedef.xml"/>
+  <Form id="OrgEmpAttendanceList_FP" classname="OrgEmpAttendanceList" inheritanceid="" position="absolute 0 0 1041 838" titletext="조직 사원별 출석리스트(FP용)" onload="fn_onload">
+    <Layouts>
+      <Layout>
+        <Div id="div_search" taborder="0" position2="absolute l:0 r:0 t:0 h:43" positiontype="position2" scrollbars="none" class="div_WFSA_SearchBg">
+          <Layouts>
+            <Layout>
+              <Button id="btn_testCommonBtn" taborder="26" visible="false" position2="absolute r:0 w:16 t:1px h:18" style="background:cornflowerblue stretch 8,8 left top;" positiontype="position2"/>
+              <Static id="sta_nmCUSTOMER" text="조회년월" class="sta_WFSA_Label" position2="absolute l:20 w:73 t:10 h:21" positiontype="position2"/>
+              <Static id="stc_09" text="20" visible="false" position2="absolute l:0 w:20 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_15" text="10" visible="false" position2="absolute l:20 r:20 t:31 h:10" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_35" text="10" visible="false" position2="absolute l:20 r:20 t:0 h:10" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_07" text="15" visible="false" position2="absolute l:78 w:15 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_06" text="15" visible="false" position2="absolute l:153 w:15 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="sta_recruitFP" text="사원코드" class="sta_WFSA_Label" position2="absolute l:168 w:71 t:10 h:21" positiontype="position2"/>
+              <Edit id="edt_FPnm" taborder="31" onkeyup="fn_enterSearch" enable="false" position2="absolute l:312 w:68 t:10 h:21" positiontype="position2"/>
+              <Edit id="edt_FPcd" taborder="32" onkeyup="fn_enterSearch" position2="absolute l:241 w:69 t:10 h:21" enable="false" positiontype="position2"/>
+              <Static id="stc_01" text="15" visible="false" position2="absolute l:226 w:15 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <cp_yearCal id="cp_yearCal00" position2="absolute l:93 w:60 t:10 h:21" titletext="yearCalendar" taborder="33" text="cp_yearCal00" scrollbars="none" positiontype="position2"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <PopupDiv id="pdp_commonBtn" text="PopupDiv00" position2="absolute l:1059 w:350 t:126 h:42" positiontype="position2" style="background:lightsteelblue;" visible="false">
+          <Layouts>
+            <Layout>
+              <Button id="btn_excel" taborder="30" text="엑셀" onclick="fn_excel" position2="absolute l:290 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_print" taborder="31" text="출력" onclick="fn_print" position2="absolute l:232 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_search" taborder="32" text="조회" onclick="fn_search" position2="absolute l:175 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_delete" taborder="33" text="삭제" onclick="fn_delete" position2="absolute l:117 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_new" taborder="34" text="신규" onclick="fn_new" position2="absolute l:60 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_save" taborder="35" text="저장" onclick="fn_save" position2="absolute l:3 w:56 t:4 h:34" positiontype="position2"/>
+            </Layout>
+          </Layouts>
+        </PopupDiv>
+        <Static id="stc_40" text="15" visible="false" position="absolute 0 43 1041 58" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <exGrid id="exGrid00" taborder="2" autoenter="select" useinputpanel="false" cellsizingtype="col" cellmovingtype="col" position2="absolute l:1 r:1 t:76 b:1" positiontype="position2" tooltiptype="hover" UseSort="false" UseMultiSort="true" UseAllCheck="false" UseFilter="false" UseFixCol="false" UseFind="false" UseExport="false" UseCopy="false" binddataset="ds_list">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="40"/>
+                <Column size="50"/>
+                <Column size="40"/>
+                <Column size="40"/>
+                <Column size="40"/>
+                <Column size="40"/>
+                <Column size="40"/>
+                <Column size="40"/>
+                <Column size="40"/>
+                <Column size="40"/>
+                <Column size="40"/>
+                <Column size="40"/>
+                <Column size="40"/>
+                <Column size="40"/>
+                <Column size="40"/>
+                <Column size="40"/>
+                <Column size="40"/>
+                <Column size="40"/>
+                <Column size="40"/>
+                <Column size="40"/>
+                <Column size="40"/>
+                <Column size="40"/>
+                <Column size="40"/>
+                <Column size="40"/>
+                <Column size="40"/>
+                <Column size="40"/>
+                <Column size="40"/>
+                <Column size="40"/>
+                <Column size="40"/>
+                <Column size="40"/>
+                <Column size="40"/>
+                <Column size="40"/>
+                <Column size="40"/>
+              </Columns>
+              <Rows>
+                <Row size="35" band="head"/>
+                <Row size="24"/>
+              </Rows>
+              <Band id="head">
+                <Cell text="월"/>
+                <Cell col="1" text="출석&#13;&#10;일수"/>
+                <Cell col="2" displaytype="normal" text="1일"/>
+                <Cell col="3" displaytype="normal" text="2일"/>
+                <Cell col="4" displaytype="normal" text="3일"/>
+                <Cell col="5" displaytype="normal" text="4일"/>
+                <Cell col="6" displaytype="normal" text="5일"/>
+                <Cell col="7" displaytype="normal" text="6일"/>
+                <Cell col="8" displaytype="normal" text="7일"/>
+                <Cell col="9" displaytype="normal" text="8일"/>
+                <Cell col="10" displaytype="normal" text="9일"/>
+                <Cell col="11" displaytype="normal" text="10일"/>
+                <Cell col="12" displaytype="normal" text="11일"/>
+                <Cell col="13" displaytype="normal" text="12일"/>
+                <Cell col="14" displaytype="normal" text="13일"/>
+                <Cell col="15" displaytype="normal" text="14일"/>
+                <Cell col="16" displaytype="normal" text="15일"/>
+                <Cell col="17" displaytype="normal" text="16일"/>
+                <Cell col="18" displaytype="normal" text="17일"/>
+                <Cell col="19" displaytype="normal" text="18일"/>
+                <Cell col="20" displaytype="normal" text="19일"/>
+                <Cell col="21" displaytype="normal" text="20일"/>
+                <Cell col="22" displaytype="normal" text="21일"/>
+                <Cell col="23" displaytype="normal" text="22일"/>
+                <Cell col="24" displaytype="normal" text="23일"/>
+                <Cell col="25" displaytype="normal" text="24일"/>
+                <Cell col="26" displaytype="normal" text="25일"/>
+                <Cell col="27" displaytype="normal" text="26일"/>
+                <Cell col="28" displaytype="normal" text="27일"/>
+                <Cell col="29" displaytype="normal" text="28일"/>
+                <Cell col="30" displaytype="normal" text="29일"/>
+                <Cell col="31" displaytype="normal" text="30일"/>
+                <Cell col="32" displaytype="normal" text="31일"/>
+              </Band>
+              <Band id="body">
+                <Cell text="bind:월"/>
+                <Cell col="1" displaytype="number" style="align:center;" text="bind:출석일수"/>
+                <Cell col="2" displaytype="checkbox" edittype="none" style="align:center;" text="bind:1일"/>
+                <Cell col="3" displaytype="checkbox" edittype="none" style="align:center;" text="bind:2일"/>
+                <Cell col="4" displaytype="checkbox" edittype="none" style="align:center;" text="bind:3일"/>
+                <Cell col="5" displaytype="checkbox" edittype="none" style="align:center;" text="bind:4일"/>
+                <Cell col="6" displaytype="checkbox" edittype="none" style="align:center;" text="bind:5일"/>
+                <Cell col="7" displaytype="checkbox" edittype="none" style="align:center;" text="bind:6일"/>
+                <Cell col="8" displaytype="checkbox" edittype="none" style="align:center;" text="bind:7일"/>
+                <Cell col="9" displaytype="checkbox" edittype="none" style="align:center;" text="bind:8일"/>
+                <Cell col="10" displaytype="checkbox" edittype="none" style="align:center;" text="bind:9일"/>
+                <Cell col="11" displaytype="checkbox" edittype="none" style="align:center;" text="bind:10일"/>
+                <Cell col="12" displaytype="checkbox" edittype="none" style="align:center;" text="bind:11일"/>
+                <Cell col="13" displaytype="checkbox" edittype="none" style="align:center;" text="bind:12일"/>
+                <Cell col="14" displaytype="checkbox" edittype="none" style="align:center;" text="bind:13일"/>
+                <Cell col="15" displaytype="checkbox" edittype="none" style="align:center;" text="bind:14일"/>
+                <Cell col="16" displaytype="checkbox" edittype="none" style="align:center;" text="bind:15일"/>
+                <Cell col="17" displaytype="checkbox" edittype="none" style="align:center;" text="bind:16일"/>
+                <Cell col="18" displaytype="checkbox" edittype="none" style="align:center;" text="bind:17일"/>
+                <Cell col="19" displaytype="checkbox" edittype="none" style="align:center;" text="bind:18일"/>
+                <Cell col="20" displaytype="checkbox" edittype="none" style="align:center;" text="bind:19일"/>
+                <Cell col="21" displaytype="checkbox" edittype="none" style="align:center;" text="bind:20일"/>
+                <Cell col="22" displaytype="checkbox" edittype="none" style="align:center;" text="bind:21일"/>
+                <Cell col="23" displaytype="checkbox" edittype="none" style="align:center;" text="bind:22일"/>
+                <Cell col="24" displaytype="checkbox" edittype="none" style="align:center;" text="bind:23일"/>
+                <Cell col="25" displaytype="checkbox" edittype="none" style="align:center;" text="bind:24일"/>
+                <Cell col="26" displaytype="checkbox" edittype="none" style="align:center;" text="bind:25일"/>
+                <Cell col="27" displaytype="checkbox" edittype="none" style="align:center;" text="bind:26일"/>
+                <Cell col="28" displaytype="checkbox" edittype="none" style="align:center;" text="bind:27일"/>
+                <Cell col="29" displaytype="checkbox" edittype="none" style="align:center;" text="bind:28일"/>
+                <Cell col="30" displaytype="checkbox" edittype="none" style="align:center;" text="bind:29일"/>
+                <Cell col="31" displaytype="checkbox" edittype="none" style="align:center;" text="bind:30일"/>
+                <Cell col="32" displaytype="checkbox" edittype="none" style="align:center;" text="bind:31일"/>
+              </Band>
+            </Format>
+          </Formats>
+        </exGrid>
+        <Static id="sta_gridListCnt" text="[총 &lt;b v='true'&gt;0&lt;/b&gt; 건]" usedecorate="true" class="sta_WF_GridCount" position2="absolute r:4 w:108 t:60 h:18" positiontype="position2"/>
+        <Static id="stc_00" text="3" visible="false" position="absolute 765 73 1039 76" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+      </Layout>
+    </Layouts>
+    <Objects>
+      <Dataset id="ds_list" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="점포명" type="STRING" size="50"/>
+          <Column id="사원코드" type="STRING" size="10"/>
+          <Column id="사원명" type="STRING" size="30"/>
+          <Column id="월" type="STRING" size="10"/>
+          <Column id="출석일수" type="INT" size="11"/>
+          <Column id="1일" type="INT" size="11"/>
+          <Column id="2일" type="INT" size="11"/>
+          <Column id="3일" type="INT" size="11"/>
+          <Column id="4일" type="INT" size="11"/>
+          <Column id="5일" type="INT" size="11"/>
+          <Column id="6일" type="INT" size="11"/>
+          <Column id="7일" type="INT" size="11"/>
+          <Column id="8일" type="INT" size="11"/>
+          <Column id="9일" type="INT" size="11"/>
+          <Column id="10일" type="INT" size="11"/>
+          <Column id="11일" type="INT" size="11"/>
+          <Column id="12일" type="INT" size="11"/>
+          <Column id="13일" type="INT" size="11"/>
+          <Column id="14일" type="INT" size="11"/>
+          <Column id="15일" type="INT" size="11"/>
+          <Column id="16일" type="INT" size="11"/>
+          <Column id="17일" type="INT" size="11"/>
+          <Column id="18일" type="INT" size="11"/>
+          <Column id="19일" type="INT" size="11"/>
+          <Column id="20일" type="INT" size="11"/>
+          <Column id="21일" type="INT" size="11"/>
+          <Column id="22일" type="INT" size="11"/>
+          <Column id="23일" type="INT" size="11"/>
+          <Column id="24일" type="INT" size="11"/>
+          <Column id="25일" type="INT" size="11"/>
+          <Column id="26일" type="INT" size="11"/>
+          <Column id="27일" type="INT" size="11"/>
+          <Column id="28일" type="INT" size="11"/>
+          <Column id="29일" type="INT" size="11"/>
+          <Column id="30일" type="INT" size="11"/>
+          <Column id="31일" type="INT" size="11"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_input_EAL" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="조회년도" size="12" type="STRING"/>
+          <Column id="사원코드" size="20" type="STRING"/>
+        </ColumnInfo>
+        <Rows>
+          <Row/>
+        </Rows>
+      </Dataset>
+    </Objects>
+    <Script type="xscript4.0"><![CDATA[/********************************************************************************
+ * Name			: OrgEmpAttendanceList_FP.xfdl
+ * Title		: 조직 사원별 출석리스트 FP
+ * Desc			: 조직 사원별 출석리스트 FP
+ * 작성자		: S.H.J
+ * 작성일		: 2016.12.14
+ * 변경사항	:  
+ *******************************************************************************/
+/*===============================================================================
+ * 1.FORM 변수 선언 영역
+ *=============================================================================*/
+ include "lib::comLib.xjs"; //공통함수 호출
+ 
+/*===============================================================================
+ * 2. Form oninit/onload event 처리
+ *=============================================================================*/
+ 
+/**
+ * 화면 온로드 이벤트
+ */
+function fn_onload(obj:Form, e:LoadEventInfo)
+{
+	gfn_loadForm(obj);
+
+	div_search.edt_FPcd.value = gv_userId;
+	div_search.edt_FPnm.value = gv_userName;
+
+}
+ 
+/*===============================================================================
+ * 3.FORM 공통 FUNCTION 영역 
+ *=============================================================================*/
+ 
+ /**
+ * 조회
+ */
+function fn_search()
+{
+	var sDate = div_search.cp_yearCal00.getData();
+	var sNoEmp = comSys.transNullToEmpty(div_search.edt_FPcd.value);
+	
+		ds_input_EAL.setColumn(0,"조회년도",sDate);
+		ds_input_EAL.setColumn(0,"사원코드",sNoEmp);
+
+		fsp_clear();
+		fsp_addSearch("mypage:OrgEmpAttendanceList_FP", false);
+		// connect the server 
+		fsp_callService(
+			""
+			,""
+			,"ds_input_fp=ds_input_EAL"	// inDs
+			,"ds_list=ds_output_fp"	// outDs
+			,""// args 
+			,"fn_afterSearch"
+			,true
+			);
+			
+}
+
+ /**
+ * 출력
+ */
+
+function fn_print()
+{
+this. print(false);
+}
+
+
+/**
+ * 엑셀 다운로드 호출
+ */
+function fn_excel() {
+
+
+if(comSys.showMsg(" 엑셀Export 작업을 진행하시겠습니까?","Q")){ 
+      comSys.exportExcel2(exGrid00, "","Sheet1",false);   
+   }
+
+}
+
+/*===============================================================================
+* 4.CALLBACK 콜백 처리부분
+*=============================================================================*/
+/**
+ * 조회 콜백
+ */
+
+function fn_afterSearch(ErrorCode, ErrorMsg)
+{	
+ 
+	sta_gridListCnt.text = comSys.getGridRowCntText(ds_list);
+
+}
+
+/*===============================================================================
+* 5.사용자 FUNCTION 영역
+*=============================================================================*/
+
+  
+/*===============================================================================
+* 6.각 COMPONENT 별 EVENT 영역
+*=============================================================================*/
+ ]]></Script>
+  </Form>
+</FDL>

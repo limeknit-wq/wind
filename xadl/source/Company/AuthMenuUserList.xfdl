@@ -1,0 +1,888 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<FDL version="1.5">
+  <TypeDefinition url="..\default_typedef.xml"/>
+  <Form id="AuthMenuMasterE" classname="MenuMasterE" inheritanceid="" position="absolute 0 0 1041 838" titletext="메뉴별 사용자관리" scrollbars="none" onload="fn_onload">
+    <Layouts>
+      <Layout>
+        <Div id="div_search" taborder="1" scrollbars="none" class="div_WFSA_SearchBg" position2="absolute l:0 r:0 t:0 h:74" positiontype="position2">
+          <Layouts>
+            <Layout>
+              <Static id="sta_cdParentSearch" text="시스템구분" class="sta_WFSA_Label" position2="absolute l:20 w:87 t:10 h:21" positiontype="position2"/>
+              <Combo id="cbo_cdParent" taborder="3" text="- 전체 -" position2="absolute l:108 w:110 t:10 h:21" index="0" innerdataset="@ds_cdParentSearch" codecolumn="CD_PROGRAM" datacolumn="MNU" ondropdown="div_search_cbo_cdParent_ondropdown" oncloseup="div_search_cbo_cdParent_oncloseup" positiontype="position2"/>
+              <Static id="sta_nmProgram" text="프로그램이름" class="sta_WFSA_Label" position2="absolute l:232 w:95 t:10 h:21" positiontype="position2"/>
+              <Edit id="edt_nmProgram" taborder="4" position2="absolute l:331 w:140 t:10 h:21" positiontype="position2"/>
+              <Button id="btn_testCommonBtn" taborder="5" visible="false" position2="absolute r:0 w:16 t:1px h:18" style="background:cornflowerblue stretch 8,8 left top;" positiontype="position2"/>
+              <Static id="sta_ynUse" text="사용여부" class="sta_WFSA_Label" position2="absolute l:483 w:71 t:10 h:21" positiontype="position2"/>
+              <Combo id="cbo_ynUse" taborder="7" position2="absolute l:555 w:70 t:10 h:21" index="0" codecolumn="codecolumn" datacolumn="datacolumn" text="- 전체 -" positiontype="position2">
+                <Dataset id="innerdataset">
+                  <ColumnInfo>
+                    <Column id="codecolumn" size="256"/>
+                    <Column id="datacolumn" size="256"/>
+                  </ColumnInfo>
+                  <Rows>
+                    <Row>
+                      <Col id="codecolumn"/>
+                      <Col id="datacolumn">- 전체 -</Col>
+                    </Row>
+                    <Row>
+                      <Col id="codecolumn">1</Col>
+                      <Col id="datacolumn">사용</Col>
+                    </Row>
+                    <Row>
+                      <Col id="codecolumn">0</Col>
+                      <Col id="datacolumn">미사용</Col>
+                    </Row>
+                  </Rows>
+                </Dataset>
+              </Combo>
+              <Static id="stc_09" text="20" visible="false" position2="absolute l:0 w:20 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_15" text="10" visible="false" position2="absolute l:20 r:20 t:31 h:10" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_35" text="10" visible="false" position2="absolute l:20 r:20 t:0 h:10" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_10" text="15" visible="false" position2="absolute l:218 w:15 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_00" text="15" visible="false" position2="absolute l:93 w:15 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_01" text="15" visible="false" position2="absolute l:316 w:15 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_02" text="15" visible="false" position2="absolute l:471 w:15 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_05" text="15" visible="false" position2="absolute l:540 w:15 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_06" text="20" visible="false" position2="absolute l:0 w:20 t:41 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_07" text="10" visible="false" position2="absolute l:20 r:20 t:62 h:10" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="sta_cdParentSearch00" text="조직" class="sta_WFSA_Label" position2="absolute l:20 w:67 t:42 h:21" positiontype="position2"/>
+              <Static id="stc_08" text="15" visible="false" position2="absolute l:93 w:15 t:41 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <exOrgan id="exOrg_dept" taborder="8" position2="absolute l:108 w:651 t:41 h:21" positiontype="position2" scrollbars="none" SetComboCnt="3" SetDeptCode="0000000001" SetCallEvent=""/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <CommonBtn id="CommonBtn" titletext="CommonBtn" taborder="1" text="CommonBtn" position="absolute 606 16 1208 46" positiontype="position" anchor="top right" tabstop="false"/>
+        <PopupDiv id="pdp_commonBtn" text="PopupDiv00" position2="absolute l:1059 w:350 t:126 h:42" positiontype="position2" style="background:lightsteelblue;" visible="false">
+          <Layouts>
+            <Layout>
+              <Button id="btn_excel" taborder="12" text="엑셀" onclick="fn_excel" position2="absolute l:290 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_print" taborder="13" text="출력" onclick="fn_print" position2="absolute l:232 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_search" taborder="14" text="조회" onclick="fn_search" position2="absolute l:175 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_delete" taborder="15" text="삭제" onclick="fn_delete" position2="absolute l:117 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_edit" taborder="16" text="수정" onclick="fn_edit" position2="absolute l:60 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_save" taborder="17" text="저장" onclick="fn_save" position2="absolute l:3 w:56 t:4 h:34" positiontype="position2"/>
+            </Layout>
+          </Layouts>
+        </PopupDiv>
+        <Static id="Static02" text="프로그램 메뉴 목록" class="sta_WF_SubTitle" position2="absolute l:0 w:168 t:87 h:22" positiontype="position2"/>
+        <Static id="stc_40" text="15" visible="false" position="absolute 0 74 1041 89" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <Grid id="grd_list" taborder="9" useinputpanel="false" position2="absolute l:0 w:261 t:109 b:2" positiontype="position2" binddataset="ds_menu" treeusecheckbox="false" cellsizingtype="col" autofittype="col" oncellclick="grd_list_oncellclick">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="257" band="left"/>
+              </Columns>
+              <Rows>
+                <Row size="30" band="head"/>
+                <Row size="24"/>
+              </Rows>
+              <Band id="head">
+                <Cell displaytype="normal" style="background:#dadadaff;background2:#dadadaff;" text="프로그램명"/>
+              </Band>
+              <Band id="body">
+                <Cell displaytype="tree" edittype="tree" text="bind:NM_PROGRAM" treestartlevel="1" treelevel="bind:NO_LEVEL"/>
+              </Band>
+            </Format>
+          </Formats>
+        </Grid>
+        <Static id="sta_gridListCnt" text="[총 &lt;b v='true'&gt;0&lt;/b&gt; 건]" usedecorate="true" class="sta_WF_GridCount" position2="absolute r:0 w:111 t:88 h:19" positiontype="position2"/>
+        <Radio id="Radio00" taborder="10" columncount="0" rowcount="1" index="0" codecolumn="codecolumn" datacolumn="datacolumn" value="0" direction="vertical" visible="true" position2="absolute l:145 w:91 t:90 h:16" positiontype="position2" style="font:Gulim,8;" onitemchanged="Radio00_onitemchanged">
+          <Dataset id="innerdataset">
+            <ColumnInfo>
+              <Column id="codecolumn" size="256"/>
+              <Column id="datacolumn" size="256"/>
+            </ColumnInfo>
+            <Rows>
+              <Row>
+                <Col id="codecolumn">0</Col>
+                <Col id="datacolumn">접기</Col>
+              </Row>
+              <Row>
+                <Col id="codecolumn">1</Col>
+                <Col id="datacolumn">열기</Col>
+              </Row>
+            </Rows>
+          </Dataset>
+        </Radio>
+        <Grid id="grd_list2" taborder="11" binddataset="ds_list" useinputpanel="false" nodataimage="URL('theme://images/ico_WF_Nodata.png')" treeusecheckbox="false" position2="absolute l:262 r:1 t:109 b:-2" positiontype="position2" cellsizebandtype="allband" cellmovingtype="col" cellsizingtype="col">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="76" band="left"/>
+                <Column size="87" band="left"/>
+                <Column size="78" band="left"/>
+                <Column size="83" band="left"/>
+                <Column size="71" band="left"/>
+                <Column size="72" band="left"/>
+                <Column size="66" band="left"/>
+                <Column size="40"/>
+                <Column size="40"/>
+                <Column size="40"/>
+                <Column size="40"/>
+                <Column size="40"/>
+                <Column size="40"/>
+                <Column size="45"/>
+                <Column size="45"/>
+                <Column size="45"/>
+                <Column size="45"/>
+                <Column size="45"/>
+                <Column size="45"/>
+                <Column size="45"/>
+                <Column size="45"/>
+                <Column size="45"/>
+                <Column size="45"/>
+                <Column size="45"/>
+                <Column size="45"/>
+                <Column size="45"/>
+                <Column size="45"/>
+                <Column size="45"/>
+                <Column size="45"/>
+                <Column size="45"/>
+                <Column size="45"/>
+                <Column size="45"/>
+                <Column size="45"/>
+              </Columns>
+              <Rows>
+                <Row size="24" band="head"/>
+                <Row size="24"/>
+              </Rows>
+              <Band id="head">
+                <Cell displaytype="normal" style="background:#dadadaff;background2:#dadadaff;" text="사번"/>
+                <Cell col="1" style="background:#dadadaff;background2:#dadadaff;" text="사원명"/>
+                <Cell col="2" style="background:#dadadaff;background2:#dadadaff;" text="지사"/>
+                <Cell col="3" style="background:#dadadaff;background2:#dadadaff;" text="지점"/>
+                <Cell col="4" style="background:#dadadaff;background2:#dadadaff;" text="직책"/>
+                <Cell col="5" style="background:#dadadaff;background2:#dadadaff;" text="권한"/>
+                <Cell col="6" displaytype="normal" style="background:#dadadaff;background2:#dadadaff;" text="사용유무"/>
+                <Cell col="7" text="신규"/>
+                <Cell col="8" text="저장"/>
+                <Cell col="9" text="삭제"/>
+                <Cell col="10" text="조회"/>
+                <Cell col="11" text="출력"/>
+                <Cell col="12" text="엑셀"/>
+                <Cell col="13" displaytype="normal" text="버튼1"/>
+                <Cell col="14" displaytype="normal" text="버튼2"/>
+                <Cell col="15" displaytype="normal" text="버튼3"/>
+                <Cell col="16" displaytype="normal" text="버튼4"/>
+                <Cell col="17" displaytype="normal" text="버튼5"/>
+                <Cell col="18" displaytype="normal" text="버튼6"/>
+                <Cell col="19" displaytype="normal" text="버튼7"/>
+                <Cell col="20" displaytype="normal" text="버튼8"/>
+                <Cell col="21" displaytype="normal" text="버튼9"/>
+                <Cell col="22" displaytype="normal" text="버튼10"/>
+                <Cell col="23" displaytype="normal" text="버튼11"/>
+                <Cell col="24" displaytype="normal" text="버튼12"/>
+                <Cell col="25" displaytype="normal" text="버튼13"/>
+                <Cell col="26" displaytype="normal" text="버튼14"/>
+                <Cell col="27" displaytype="normal" text="버튼15"/>
+                <Cell col="28" displaytype="normal" text="버튼16"/>
+                <Cell col="29" displaytype="normal" text="버튼17"/>
+                <Cell col="30" displaytype="normal" text="버튼18"/>
+                <Cell col="31" displaytype="normal" text="버튼19"/>
+                <Cell col="32" displaytype="normal" text="버튼20"/>
+              </Band>
+              <Band id="body">
+                <Cell displaytype="normal" text="bind:사원코드"/>
+                <Cell col="1" text="bind:사원명"/>
+                <Cell col="2" text="bind:지사명"/>
+                <Cell col="3" text="bind:지점명"/>
+                <Cell col="4" text="bind:직책"/>
+                <Cell col="5" text="bind:권한명"/>
+                <Cell col="6" displaytype="checkbox" edittype="checkbox" style="align:center;" text="bind:YN_USE"/>
+                <Cell col="7" displaytype="checkbox" edittype="checkbox" style="align:center;" text="bind:BTN_NEW"/>
+                <Cell col="8" displaytype="checkbox" edittype="checkbox" style="align:center;" text="bind:BTN_SAVE"/>
+                <Cell col="9" displaytype="checkbox" edittype="checkbox" style="align:center;" text="bind:BTN_DEL"/>
+                <Cell col="10" displaytype="checkbox" edittype="checkbox" style="align:center;" text="bind:BTN_VIEW"/>
+                <Cell col="11" displaytype="checkbox" edittype="checkbox" style="align:center;" text="bind:BTN_PRT"/>
+                <Cell col="12" displaytype="checkbox" edittype="checkbox" style="align:center;" text="bind:BTN_EXCEL"/>
+                <Cell col="13" displaytype="checkbox" edittype="checkbox" style="align:center;" text="bind:BTN_YN_01"/>
+                <Cell col="14" displaytype="checkbox" edittype="checkbox" style="align:center;" text="bind:BTN_YN_02"/>
+                <Cell col="15" displaytype="checkbox" edittype="checkbox" style="align:center;" text="bind:BTN_YN_03"/>
+                <Cell col="16" displaytype="checkbox" edittype="checkbox" style="align:center;" text="bind:BTN_YN_04"/>
+                <Cell col="17" displaytype="checkbox" edittype="checkbox" style="align:center;" text="bind:BTN_YN_05"/>
+                <Cell col="18" displaytype="checkbox" edittype="checkbox" style="align:center;" text="bind:BTN_YN_06"/>
+                <Cell col="19" displaytype="checkbox" edittype="checkbox" style="align:center;" text="bind:BTN_YN_07"/>
+                <Cell col="20" displaytype="checkbox" edittype="checkbox" style="align:center;" text="bind:BTN_YN_08"/>
+                <Cell col="21" displaytype="checkbox" edittype="checkbox" style="align:center;" text="bind:BTN_YN_09"/>
+                <Cell col="22" displaytype="checkbox" edittype="checkbox" style="align:center;" text="bind:BTN_YN_10"/>
+                <Cell col="23" displaytype="checkbox" edittype="checkbox" style="align:center;" text="bind:BTN_YN_11"/>
+                <Cell col="24" displaytype="checkbox" edittype="checkbox" style="align:center;" text="bind:BTN_YN_12"/>
+                <Cell col="25" displaytype="checkbox" edittype="checkbox" style="align:center;" text="bind:BTN_YN_13"/>
+                <Cell col="26" displaytype="checkbox" edittype="checkbox" style="align:center;" text="bind:BTN_YN_14"/>
+                <Cell col="27" displaytype="checkbox" edittype="checkbox" style="align:center;" text="bind:BTN_YN_15"/>
+                <Cell col="28" displaytype="checkbox" edittype="checkbox" style="align:center;" text="bind:BTN_YN_16"/>
+                <Cell col="29" displaytype="checkbox" edittype="checkbox" style="align:center;" text="bind:BTN_YN_17"/>
+                <Cell col="30" displaytype="checkbox" edittype="checkbox" style="align:center;" text="bind:BTN_YN_18"/>
+                <Cell col="31" displaytype="checkbox" edittype="checkbox" style="align:center;" text="bind:BTN_YN_19"/>
+                <Cell col="32" displaytype="checkbox" edittype="checkbox" style="align:center;" text="bind:BTN_YN_20"/>
+              </Band>
+            </Format>
+          </Formats>
+        </Grid>
+        <Static id="stc_00" text="3" visible="false" position="absolute 766 106 1040 109" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+      </Layout>
+    </Layouts>
+    <Objects>
+      <Dataset id="ds_input">
+        <ColumnInfo>
+          <Column id="cdProgramGbn" type="string" size="32"/>
+          <Column id="nmProgram" type="string" size="32"/>
+          <Column id="url" type="STRING" size="256"/>
+          <Column id="ynUse" type="STRING" size="256"/>
+        </ColumnInfo>
+        <Rows>
+          <Row/>
+        </Rows>
+      </Dataset>
+      <Dataset id="ds_menu" canrowposchange="ds_list_canrowposchange" onrowposchanged="ds_menu_onrowposchanged">
+        <ColumnInfo>
+          <Column id="CD_PROGRAM" type="STRING" size="15"/>
+          <Column id="NM_PROGRAM" type="STRING" size="100"/>
+          <Column id="CD_PARENT" type="STRING" size="15"/>
+          <Column id="NO_LEVEL" type="BIGDECIMAL" size="20"/>
+          <Column id="BOARD_ID" type="STRING" size="256"/>
+          <Column id="CD_PROGRAMGBN" type="STRING" size="50"/>
+          <Column id="YN_USE" type="STRING" size="1"/>
+          <Column id="URL" type="STRING" size="300"/>
+          <Column id="NO_DISPLAY" type="BIGDECIMAL" size="20"/>
+          <Column id="BTN_SAVE" type="STRING" size="1"/>
+          <Column id="BTN_NEW" type="STRING" size="1"/>
+          <Column id="BTN_DEL" type="STRING" size="1"/>
+          <Column id="BTN_VIEW" type="STRING" size="1"/>
+          <Column id="BTN_PRT" type="STRING" size="1"/>
+          <Column id="BTN_EXCEL" type="STRING" size="1"/>
+          <Column id="BTN_NAM_01" type="STRING" size="50"/>
+          <Column id="BTN_YN_01" type="STRING" size="1"/>
+          <Column id="BTN_NAM_02" type="STRING" size="50"/>
+          <Column id="BTN_YN_02" type="STRING" size="1"/>
+          <Column id="BTN_NAM_03" type="STRING" size="50"/>
+          <Column id="BTN_YN_03" type="STRING" size="1"/>
+          <Column id="BTN_NAM_04" type="STRING" size="50"/>
+          <Column id="BTN_YN_04" type="STRING" size="1"/>
+          <Column id="BTN_NAM_05" type="STRING" size="50"/>
+          <Column id="BTN_YN_05" type="STRING" size="1"/>
+          <Column id="BTN_NAM_06" type="STRING" size="50"/>
+          <Column id="BTN_YN_06" type="STRING" size="1"/>
+          <Column id="BTN_NAM_07" type="STRING" size="50"/>
+          <Column id="BTN_YN_07" type="STRING" size="1"/>
+          <Column id="BTN_NAM_08" type="STRING" size="50"/>
+          <Column id="BTN_YN_08" type="STRING" size="1"/>
+          <Column id="BTN_NAM_09" type="STRING" size="50"/>
+          <Column id="BTN_YN_09" type="STRING" size="1"/>
+          <Column id="BTN_NAM_10" type="STRING" size="50"/>
+          <Column id="BTN_YN_10" type="STRING" size="1"/>
+          <Column id="BTN_NAM_11" type="STRING" size="50"/>
+          <Column id="BTN_YN_11" type="STRING" size="1"/>
+          <Column id="BTN_NAM_12" type="STRING" size="50"/>
+          <Column id="BTN_YN_12" type="STRING" size="1"/>
+          <Column id="BTN_NAM_13" type="STRING" size="50"/>
+          <Column id="BTN_YN_13" type="STRING" size="1"/>
+          <Column id="BTN_NAM_14" type="STRING" size="50"/>
+          <Column id="BTN_YN_14" type="STRING" size="1"/>
+          <Column id="BTN_NAM_15" type="STRING" size="50"/>
+          <Column id="BTN_YN_15" type="STRING" size="1"/>
+          <Column id="BTN_NAM_16" type="STRING" size="50"/>
+          <Column id="BTN_YN_16" type="STRING" size="1"/>
+          <Column id="BTN_NAM_17" type="STRING" size="50"/>
+          <Column id="BTN_YN_17" type="STRING" size="1"/>
+          <Column id="BTN_NAM_18" type="STRING" size="50"/>
+          <Column id="BTN_YN_18" type="STRING" size="1"/>
+          <Column id="BTN_NAM_19" type="STRING" size="50"/>
+          <Column id="BTN_YN_19" type="STRING" size="1"/>
+          <Column id="BTN_NAM_20" type="STRING" size="50"/>
+          <Column id="BTN_YN_20" type="STRING" size="1"/>
+          <Column id="MENU_IDX" type="INT" size="256"/>
+          <Column id="MENU_BO_IDX" type="INT" size="256"/>
+          <Column id="REG_NOEMP" type="STRING" size="10"/>
+          <Column id="REG_DATE" type="DATETIME" size="23"/>
+          <Column id="EDT_DATE" type="DATETIME" size="23"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_cdParent" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="CD_PROGRAM" type="STRING" size="15"/>
+          <Column id="NM_PROGRAM" type="STRING" size="100"/>
+          <Column id="MNU" type="STRING" size="117"/>
+          <Column id="NO_LEVEL" type="BIGDECIMAL" size="20"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_cdParentSearch" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="CD_PROGRAM" type="STRING" size="15"/>
+          <Column id="NM_PROGRAM" type="STRING" size="100"/>
+          <Column id="MNU" type="STRING" size="117"/>
+          <Column id="NO_LEVEL" type="BIGDECIMAL" size="20"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_bo_idx" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="MENU_BO_IDX" type="STRING" size="256"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_list" canrowposchange="ds_list_canrowposchange" onrowposchanged="ds_list_onrowposchanged">
+        <ColumnInfo>
+          <Column id="사원코드" type="STRING" size="256"/>
+          <Column id="사원명" type="STRING" size="256"/>
+          <Column id="지사명" type="STRING" size="256"/>
+          <Column id="지점명" type="STRING" size="256"/>
+          <Column id="직책" type="STRING" size="256"/>
+          <Column id="권한명" type="STRING" size="256"/>
+          <Column id="CD_PROGRAM" type="STRING" size="15"/>
+          <Column id="NM_PROGRAM" type="STRING" size="100"/>
+          <Column id="CD_PARENT" type="STRING" size="15"/>
+          <Column id="NO_LEVEL" type="BIGDECIMAL" size="20"/>
+          <Column id="BOARD_ID" type="STRING" size="256"/>
+          <Column id="CD_PROGRAMGBN" type="STRING" size="50"/>
+          <Column id="YN_USE" type="STRING" size="1"/>
+          <Column id="URL" type="STRING" size="300"/>
+          <Column id="NO_DISPLAY" type="BIGDECIMAL" size="20"/>
+          <Column id="BTN_SAVE" type="STRING" size="1"/>
+          <Column id="BTN_NEW" type="STRING" size="1"/>
+          <Column id="BTN_DEL" type="STRING" size="1"/>
+          <Column id="BTN_VIEW" type="STRING" size="1"/>
+          <Column id="BTN_PRT" type="STRING" size="1"/>
+          <Column id="BTN_EXCEL" type="STRING" size="1"/>
+          <Column id="BTN_NAM_01" type="STRING" size="50"/>
+          <Column id="BTN_YN_01" type="STRING" size="1"/>
+          <Column id="BTN_NAM_02" type="STRING" size="50"/>
+          <Column id="BTN_YN_02" type="STRING" size="1"/>
+          <Column id="BTN_NAM_03" type="STRING" size="50"/>
+          <Column id="BTN_YN_03" type="STRING" size="1"/>
+          <Column id="BTN_NAM_04" type="STRING" size="50"/>
+          <Column id="BTN_YN_04" type="STRING" size="1"/>
+          <Column id="BTN_NAM_05" type="STRING" size="50"/>
+          <Column id="BTN_YN_05" type="STRING" size="1"/>
+          <Column id="BTN_NAM_06" type="STRING" size="50"/>
+          <Column id="BTN_YN_06" type="STRING" size="1"/>
+          <Column id="BTN_NAM_07" type="STRING" size="50"/>
+          <Column id="BTN_YN_07" type="STRING" size="1"/>
+          <Column id="BTN_NAM_08" type="STRING" size="50"/>
+          <Column id="BTN_YN_08" type="STRING" size="1"/>
+          <Column id="BTN_NAM_09" type="STRING" size="50"/>
+          <Column id="BTN_YN_09" type="STRING" size="1"/>
+          <Column id="BTN_NAM_10" type="STRING" size="50"/>
+          <Column id="BTN_YN_10" type="STRING" size="1"/>
+          <Column id="BTN_NAM_11" type="STRING" size="50"/>
+          <Column id="BTN_YN_11" type="STRING" size="1"/>
+          <Column id="BTN_NAM_12" type="STRING" size="50"/>
+          <Column id="BTN_YN_12" type="STRING" size="1"/>
+          <Column id="BTN_NAM_13" type="STRING" size="50"/>
+          <Column id="BTN_YN_13" type="STRING" size="1"/>
+          <Column id="BTN_NAM_14" type="STRING" size="50"/>
+          <Column id="BTN_YN_14" type="STRING" size="1"/>
+          <Column id="BTN_NAM_15" type="STRING" size="50"/>
+          <Column id="BTN_YN_15" type="STRING" size="1"/>
+          <Column id="BTN_NAM_16" type="STRING" size="50"/>
+          <Column id="BTN_YN_16" type="STRING" size="1"/>
+          <Column id="BTN_NAM_17" type="STRING" size="50"/>
+          <Column id="BTN_YN_17" type="STRING" size="1"/>
+          <Column id="BTN_NAM_18" type="STRING" size="50"/>
+          <Column id="BTN_YN_18" type="STRING" size="1"/>
+          <Column id="BTN_NAM_19" type="STRING" size="50"/>
+          <Column id="BTN_YN_19" type="STRING" size="1"/>
+          <Column id="BTN_NAM_20" type="STRING" size="50"/>
+          <Column id="BTN_YN_20" type="STRING" size="1"/>
+          <Column id="MENU_IDX" type="INT" size="256"/>
+          <Column id="MENU_BO_IDX" type="INT" size="256"/>
+          <Column id="REG_NOEMP" type="STRING" size="10"/>
+          <Column id="REG_DATE" type="DATETIME" size="23"/>
+          <Column id="EDT_DATE" type="DATETIME" size="23"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_input00">
+        <ColumnInfo>
+          <Column id="MenuCode" type="string" size="32"/>
+          <Column id="MenuNam" type="STRING" size="256"/>
+          <Column id="MenuYN" type="STRING" size="256"/>
+          <Column id="DeptCD" type="STRING" size="256"/>
+        </ColumnInfo>
+        <Rows>
+          <Row/>
+        </Rows>
+      </Dataset>
+    </Objects>
+    <Bind>
+      <BindItem id="item54" compid="div_search.cbo_cdParent" propid="value" datasetid="ds_input" columnid="cdProgramGbn"/>
+      <BindItem id="item56" compid="div_search.cbo_ynUse" propid="value" datasetid="ds_input" columnid="ynUse"/>
+    </Bind>
+    <Script type="xscript4.0"><![CDATA[/********************************************************************************
+ * Name			: MenuMasterE.xfdl
+ * Title		: 프로그램 메뉴 관리
+ * Desc			: 프로그램 메뉴 관리
+ * 작성자		: 양경호
+ * 작성일		: 2016.1.5
+ * 변경사항	: 
+ *******************************************************************************/
+/*===============================================================================
+ * 1.FORM 변수 선언 영역
+ *=============================================================================*/
+ include "lib::comLib.xjs"; //공통함수 호출
+ 
+/*===============================================================================
+ * 2. Form oninit/onload event 처리
+ *=============================================================================*/
+/**
+ * 화면 온로드 이벤트
+ */
+function fn_onload(obj:Form, e:LoadEventInfo)
+{
+	gfn_loadForm(obj);
+	
+	//밸리데이션 설정
+// 	div_detail.edt_cdProgram.valid = "required";
+// 	div_detail.edt_nmProgram.valid = "required";
+// 	div_detail.cbo_cdProgramGbn.valid = "required";
+// 	div_detail.mae_noDisplay.valid = "required";
+// 	div_detail.edt_noLevel.valid = "required,max:4";
+	
+	//공통코드 설정
+	var param = [
+			 {code:"SY13", dsName:"ds_sy13",targetObj:grd_list,bindcolumn:"CD_PROGRAMGBN",edit:"false"}
+			//,{code:"SY13", dsName:"ds_sy13",targetObj:div_detail.cbo_cdProgramGbn}
+		];
+		
+	//공통코드 가져오기
+	gfn_comCode(param);	
+}
+
+/**
+ * 공통코드 후처리
+ */
+function fn_afterOnload()
+{
+	fsp_clear();
+	fsp_addSearch("company:MenuMasterE_01_s", false);
+	// connect the server 
+	fsp_callService(
+		""
+		,""
+		,""	// inDs
+		,"ds_cdParent=ds_output"	// outDs
+		,""	// args 
+		,"fn_afterSearchParent"
+		,true
+	);     
+}
+/*===============================================================================
+ * 3.FORM 공통 FUNCTION 영역 
+ *=============================================================================*/
+/**
+ * 조회 호출
+ */
+function fn_search()
+{
+    if(!comValid.isValid(div_search)) return;
+
+    fn_getMenu();  // 왼쪽 메뉴가져오기.
+    
+   
+    
+	fsp_clear(); 
+	fsp_addSearch("company:AuthMenuUserList_01_s", false);
+	// connect the server 
+	fsp_callService(
+		""
+		,""
+		,"ds_input=ds_input00"	// inDs
+		,"ds_list=ds_output"	// outDs
+		,""	// args 
+		,"fn_afterSearch"
+		,true
+	);    
+}
+
+
+/**
+ * 수정 호출
+ */
+function fn_edit()
+{
+   alert("수정");
+}
+
+/**
+ * 삭제 호출
+ */
+function fn_delete()
+{
+    alert("삭제");
+}
+
+/**
+ * 저장 호출
+ */
+function fn_save()
+{
+    //데이터셋의 데이터가 없으면 취소
+    if(ds_list.rowcount == 0) return;
+    
+    //저장할(변경또는 추가) 데이터가 없으면 취소
+    if(!comSys.isDsUpdateChk(ds_list))
+    {
+        comSys.showMsg("I0010","I");
+        
+        return;
+    }
+    
+    //밸리데이션 체크
+    if(!comValid.isValid(div_detail)) return;
+    
+    //저장하시겠습니까 질의
+    if(comSys.showMsg("C0001","Q"))
+    {
+		fsp_clear();
+		fsp_addSave(
+			"company:MenuMasterE_02_i"	// insert
+			, "company:MenuMasterE_02_u"	// update
+			, "company:MenuMasterE_02_d"	// delete
+			, ""	// flag column 명
+			, ""	// key sql id
+			, 0	// key 증가 값
+			, "" 
+			, 0 
+			, "B"	// 실행타입
+		);
+		// 서버 호출 
+		fsp_callService(
+			""
+			,""
+			,"ds_input=ds_list:U"	// inDs
+			,""	// outDs
+			,""	// args 
+			,"fn_afterSave"
+			,false
+		);
+	}
+}
+
+/**
+ * 출력 호출
+ */
+function fn_print()
+{
+   alert("출력");
+}
+
+/**
+ * 엑셀 호출
+ */
+function fn_excel()
+{
+   alert("엑셀");
+}
+/*===============================================================================
+* 4.CALLBACK 콜백 처리부분
+*=============================================================================*/
+function fn_afterSearchParent(ErrorCode, ErrorMsg)
+{
+   comSys.dsFilter(ds_cdParent,ds_cdParentSearch,"NO_LEVEL == '1'");
+
+   ds_cdParentSearch.insertRow(0);
+   ds_cdParentSearch.setColumn(0,"CD_PROGRAM","");
+   ds_cdParentSearch.setColumn(0,"MNU","- 전체 -");
+   ds_cdParentSearch.setColumn(0,"NO_LEVEL","1");
+   div_search.cbo_cdParent.index = 0;
+   
+   div_search.cbo_ynUse.index = 0;
+   
+   fn_getMenu();
+}
+/**
+ * 조회 콜백
+ */
+function fn_afterSearch(ErrorCode, ErrorMsg) 
+{
+     sta_gridListCnt.text = comSys.getGridRowCntText(ds_list);
+	//gfn_showMessage("1","04","","KR",[ds_list.rowcount]);	
+	
+	// trace(ds_list.saveXML());
+	//comSys.showMsg("I0003","I",[ds_list.rowcount]);
+}
+
+function fn_afterGetBoIdx(ErrorCode, ErrorMsg)  // 메뉴상세 설명용.. 게시판 아이디..
+{
+    // sta_gridListCnt.text = ds_list.getColumn(ds_list.rowposition,"")
+     var iMenuIdx = ds_list.getColumn(ds_list.rowposition,'MENU_IDX');
+	 var sMenuNm  = ds_list.getColumn(ds_list.rowposition,'NM_PROGRAM');
+	 var iMenuBoIdx = ds_bo_idx.getColumn(0,'MENU_BO_IDX');
+	 ds_list.setColumn(ds_list.rowposition,'MENU_BO_IDX',iMenuBoIdx);
+	 var bViewMode = true;
+	 
+      // if(!Base.isEmpty(iMenuBoIdx))
+ 		// {  		        
+	       openMnuMemo(iMenuIdx,sMenuNm,iMenuBoIdx,bViewMode);
+	   //  }
+	
+	//gfn_showMessage("1","04","","KR",[ds_list.rowcount]);	
+	
+	//trace(ds_list.saveXML());
+	//comSys.showMsg("I0003","I",[ds_list.rowcount]);
+}
+/**
+ * 저장 콜백
+ */
+function fn_afterSave(ErrorCode, ErrorMsg) 
+{
+    if(ErrorCode < 0)
+    {
+        comSys.showMsg("E0002","W",["저장"]);
+    }
+    else
+    {
+        comSys.showMsg("I0004","I");
+        
+        this.close("OK");
+    }
+}
+
+
+
+/*===============================================================================
+* 5.사용자 FUNCTION 영역
+*=============================================================================*/
+function openMnuMemo(iMenuIdx,sMenuNm,iMenuBoIdx,bViewMode)
+{
+ 
+   // var sBodardTable = fv_boardPreFix+fv_boardId;
+    
+    bViewMode = (Base.isEmpty(bViewMode)) ? false : bViewMode;
+   
+    var oArgs = {
+             pv_iMenuIdx:iMenuIdx
+            ,pv_sMenuNm:sMenuNm
+            ,pv_sBoardIdx:iMenuBoIdx
+           };
+    
+   // trace("fv_useReply ==>"+fv_useReply);
+    var sOption = (!Base.isEmpty(iMenuIdx)) ? "autosize=false,width=800,height=620" : "";
+    
+	var rtn = comSys.openPopup("Company::MenuMasterPop.xfdl","MenuPop",oArgs,sOption);	
+	
+	//fn_search();
+}
+
+// 왼쪽 메뉴가져오기....
+function fn_getMenu(){
+ if(!comValid.isValid(div_search)) return;
+    
+	fsp_clear();
+	fsp_addSearch("company:MenuMasterE_02_s", false);
+	// connect the server 
+	fsp_callService(
+		""
+		,""
+		,"ds_input=ds_input"	// inDs
+		,"ds_menu=ds_output"	// outDs
+		,""	// args 
+		,"fn_afterSearch"
+		,true
+	);    
+}
+
+
+function fn_getUserMnu(sCD_PROGRAM)
+{ 
+   
+    var sDeptCd   = fn_ogranLastVal();  // 점포코드
+    //var sMnuGbn   = comSys.transNullToEmpty(div_search.cbo_cdParent.value);  // 시스템구분
+    var sMnuNam   = comSys.transNullToEmpty(div_search.edt_nmProgram.value); // 프로그램명
+    var sMnuUseYN = comSys.transNullToEmpty(div_search.cbo_ynUse.value);     // 메뉴사용여부
+    
+    ds_input00.setColumn(0,"MenuCode",sCD_PROGRAM);  
+	ds_input00.setColumn(0,"MenuNam",sMnuNam);
+    ds_input00.setColumn(0,"MenuYN",sMnuUseYN);
+	ds_input00.setColumn(0,"DeptCD",sDeptCd);
+	
+	fsp_clear();
+	fsp_addSearch("company:AuthMenuUserList_01_s", false);
+	// connect the server 
+	fsp_callService(
+		""
+		,""
+		,"ds_input00=ds_input00"	// inDs
+		,"ds_list=ds_output"	// outDs
+		,""	// args 
+		,"fn_afterSearch"
+		,true
+	);    
+}
+/**
+ * 선택된 조직 최종값
+ */
+ function fn_ogranLastVal()
+{
+   var aData = div_search.exOrg_dept.getData();
+   var sDeptCd = "";
+
+   for(var i=0; i<aData.length; i++)
+   {
+        if(!Base.isEmpty(aData[i].code))  sDeptCd = aData[i].code;
+   }
+   
+   if(sDeptCd ==''){
+      sDeptCd = '0000000001';  /// 회사전체...
+      //comSys.showMsg("E0002","W",["조직을 선택하세요"]);
+   }
+   return sDeptCd;
+   
+ } 
+
+/*===============================================================================
+* 6.각 COMPONENT 별 EVENT 영역
+*=============================================================================*/
+/**
+ * 조회 버튼 클릭 이벤트
+ */
+function div_search_btn_Search_onclick(obj:Button,  e:ClickEventInfo)
+{
+	fn_search();
+}
+
+function grd_List_oncelldblclick(obj:Grid, e:GridClickEventInfo)
+{
+    var sTestVal = ds_list.getColumn(e.row,"계약코드");
+    
+    var oArgs = {pv_testData:sTestVal};
+    
+	gfn_openMenu("4010002",oArgs);
+}
+
+function btn_01_onclick(obj:Button,  e:ClickEventInfo)
+{
+	if(ds_list.rowcount == 0) return;
+	
+	if(!comValid.isValid(div_detail)) return;
+	
+	var nRow = ds_list.rowposition+1;
+	var noLevel = ds_list.getColumn(ds_list.rowposition,"NO_LEVEL");
+	ds_list.insertRow(nRow);
+	ds_list.setColumn(nRow,"NO_LEVEL",noLevel);
+	ds_list.setColumn(nRow,"YN_USE","0");
+	ds_list.setColumn(nRow,"REG_NOEMP",gv_userId);
+	
+	ds_list.rowposition = nRow;
+	
+}
+
+function btn_02_onclick(obj:Button,  e:ClickEventInfo)
+{
+    //if(ds_list.rowcount == 0) return;
+	
+	if(!comValid.isValid(div_detail)) return;
+	
+	var nRow = ds_list.addRow();
+	
+	ds_list.rowposition = nRow;	
+}
+
+function btn_03_onclick(obj:Button,  e:ClickEventInfo)
+{
+    if(ds_list.rowcount == 0) return;
+	ds_list.enableevent = false;
+	ds_list.deleteRow(ds_list.rowposition);
+	ds_list.enableevent = true;
+	
+}
+
+function grd_list_oncellclick(obj:Grid, e:GridClickEventInfo)
+{ 
+    obj.setCellProperty("Body",0,"edittype","tree");
+    
+    if(e.clickitem != "treebutton"){
+        var sCD_PROGRAM = ds_menu.getColumn(ds_menu.rowposition,'CD_PROGRAM');  
+	     fn_getUserMnu(sCD_PROGRAM);
+	}
+}
+
+function grd_list_oncelldblclick(obj:Grid, e:GridClickEventInfo)
+{
+	if(e.cell == 0)
+	{
+	    obj.setCellProperty("Body",0,"edittype","normal");
+	    obj.showEditor(true);
+	}
+}
+
+function ds_list_canrowposchange(obj:Dataset, e:DSRowPosChangeEventInfo)
+{
+     
+    // if(!comValid.isValid(div_detail)) return false;	
+}
+
+function ds_list_onrowposchanged(obj:Dataset, e:DSRowPosChangeEventInfo)
+{
+    
+
+	if(obj.getRowType(e.newrow) == Dataset.ROWTYPE_INSERT)
+	{
+	    //div_detail.edt_cdProgram.enable = true;
+	}
+	else
+	{
+	    //div_detail.edt_cdProgram.enable = false;
+	}
+}
+
+function Radio00_onitemchanged(obj:Radio, e:ItemChangeEventInfo)
+{
+	if(obj.value=='1'){
+	   grd_list.treeinitstatus= "expand,all"; 
+	} // 접기
+	else {
+	   grd_list.treeinitstatus= "collapse,all";
+	   grd_list.setTreeStatus(0,true);
+	}
+}
+
+function btn_04_onclick(obj:Button,  e:ClickEventInfo)
+{
+	if (ds_list.rowcount == 0)
+        {
+            alert("복사할 행이 없습니다.")
+            return;
+        }	
+    var rRow = ds_list.rowposition;  // 현재위치  
+	var nRow = rRow + 1;		     // 복사할위치
+        ds_list.insertRow(nRow);	
+	    ds_list.copyRow(nRow,ds_list,rRow);     
+	    ds_list.rowposition = nRow;   
+}
+
+function div_detail_MENU_MEMO_onclick(obj:Button,  e:ClickEventInfo)
+{
+    /// 메뉴코드..
+	var sCD_PROGRAM = ds_list.getColumn(ds_list.rowposition,'CD_PROGRAM');  // div_detail.edt_cdProgram.value; 
+	var iMenuIdx = ds_list.getColumn(ds_list.rowposition,'MENU_IDX');
+	var sMenuNm  = ds_list.getColumn(ds_list.rowposition,'NM_PROGRAM');
+	var iMenuBoIdx = ds_list.getColumn(ds_list.rowposition,'MENU_BO_IDX');
+    var bViewMode = true;
+    var bIsAdmin = false;
+    
+    if (Base.isEmpty(iMenuBoIdx)) {
+			fsp_clear();
+			fsp_addSearch("company:MenuMasterE_03_s", false);
+			// connect the server 
+			fsp_callService(
+				""
+				,""
+				,""	// inDs
+				,"ds_bo_idx=ds_output"	// outDs
+				,"CD_PROGRAM="+sCD_PROGRAM	// args 
+				,"fn_afterGetBoIdx"
+				,true
+			);    
+	 }
+	 else {		        
+	       openMnuMemo(iMenuIdx,sMenuNm,iMenuBoIdx,bViewMode);	   
+	 } 
+ 		 
+}
+
+function ds_menu_onrowposchanged(obj:Dataset, e:DSRowPosChangeEventInfo)
+{
+//     var sCD_PROGRAM = ds_menu.getColumn(ds_menu.rowposition,'CD_PROGRAM');  
+// 	fn_getUserMnu(sCD_PROGRAM);
+}
+]]></Script>
+  </Form>
+</FDL>

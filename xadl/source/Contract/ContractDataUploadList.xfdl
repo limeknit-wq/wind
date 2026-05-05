@@ -1,0 +1,353 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<FDL version="1.5">
+  <TypeDefinition url="..\default_typedef.xml"/>
+  <Form id="MegaNetUploadList" classname="SystemAuthorityPgm" inheritanceid="" position="absolute 0 0 1679 854" titletext="계약데이터업로드현황" onload="fn_onload">
+    <Layouts>
+      <Layout>
+        <Static id="stc_40" text="15" visible="false" position="absolute 0 107 1041 122" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <Div id="div_search" taborder="1" position2="absolute l:0 r:0 t:0 h:107" positiontype="position2" scrollbars="none" class="div_WFSA_SearchBg">
+          <Layouts>
+            <Layout>
+              <Button id="btn_testCommonBtn" taborder="19" visible="false" position2="absolute r:0% w:1.54% t:2.44% h:43.9%" style="background:cornflowerblue stretch 8,8 left top;" positiontype="position2"/>
+              <Static id="stc_09" text="20" visible="false" position2="absolute l:0 w:20 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_15" text="10" visible="false" position2="absolute l:20 r:20 b:0 h:10" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_35" text="10" visible="false" position2="absolute l:20 r:20 t:0 h:10" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="sta_cdParentSearch" text="작성일자" class="sta_WFSA_Label" position2="absolute l:20 w:87 t:10 h:21" positiontype="position2"/>
+              <Static id="stc_00" text="15" visible="false" position2="absolute l:80 w:15 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Calendar id="cal_workDate" taborder="20" position2="absolute l:95 w:112 t:10 h:21" dateformat="yyyy-MM-dd ddd" value="null" readonly="true" positiontype="position2"/>
+              <Static id="stc_01" text="5" visible="false" position2="absolute l:20 r:20 b:69 h:5" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="Static00" text="※ 메가넷 본사DATA 업로드 일정은 [필독]사용방법 버튼을 누르시면 월 업로드 일정이 첨부되어있습니다. 해당 일정 참고 하시기바랍니다" position2="absolute l:20 w:1341 t:36 h:12" positiontype="position2" onclick="div_search_Static00_onclick"/>
+              <Static id="Static01" text="※ 수금데이터 반영 일정은 원수사 사정에 의하여 일부 변동 및 반영시점이 변경 될 수 있습니다." onclick="div_search_Static00_onclick" position2="absolute l:20 w:1341 t:52 h:12" positiontype="position2" style="color:red;"/>
+              <Static id="Static02" text="※ 수금데이터 업로드는 15일, 20일, 25일, 말일자 를 기준으로 업로드가 진행됩니다." onclick="div_search_Static00_onclick" position2="absolute l:20 w:1341 t:68 h:12" positiontype="position2"/>
+              <Static id="Static03" text="※ 동양생명, DB생명, 라이나생명, 삼성생명, DB손보,메리츠화재, MG손보 의 경우 원수사 최종 수금 반영 시점이 D+3일 입니다." onclick="div_search_Static00_onclick" position2="absolute l:20 w:1341 t:84 h:12" positiontype="position2"/>
+              <Static id="stc_02" text="15" visible="false" position2="absolute l:207 w:15 t:10 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Edit id="edt_baseYYMM" taborder="21" position2="absolute l:482 w:92 t:10 h:21" positiontype="position2" visible="false"/>
+              <Static id="stc_03" text="15" visible="false" position2="absolute l:467 w:15 t:10 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_04" text="15" visible="false" position2="absolute l:574 w:15 t:10 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_05" text="15" visible="false" position2="absolute l:725 w:15 t:10 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_06" text="15" visible="false" position2="absolute l:840 w:15 t:10 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Button id="btn_baseYYMM" taborder="23" text="반영기준월 일괄 적용" position2="absolute l:589 w:136 t:10 h:21" positiontype="position2" onclick="fn_appBatch" class="btn_WF_A" visible="false"/>
+              <Button id="btn_upWorkDate" taborder="24" text="보유 업로드 작업일자 일괄 적용" position2="absolute l:855 w:184 t:10 h:22" positiontype="position2" onclick="fn_appBatch" class="btn_WF_A" visible="false"/>
+              <Button id="btn_appDate" taborder="25" text="수금반영일자 일괄 적용" position2="absolute l:331 w:136 t:10 h:21" positiontype="position2" onclick="fn_appBatch" class="btn_WF_A" visible="false"/>
+              <Combo id="cbo_appDate" taborder="26" position2="absolute l:222 w:94 t:10 h:21" positiontype="position2" innerdataset="@ds_dateGbn" datacolumn="코드명" codecolumn="코드" visible="false"/>
+              <Calendar id="cal_upWorkDate" taborder="27" position2="absolute l:740 w:100 t:10 h:21" positiontype="position2" dateformat="yyyy-MM-dd" value="null" visible="false"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Static id="sta_gridListCnt" text="[총 &lt;b v='true'&gt;0&lt;/b&gt; 건]" usedecorate="true" class="sta_WF_GridCount" position2="absolute r:0 w:110 t:124 h:19" positiontype="position2"/>
+        <Static id="stc_02" text="3" visible="false" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" position2="absolute r:0 w:274 t:138 h:3" positiontype="position2"/>
+        <PopupDiv id="pdp_commonBtn" text="PopupDiv00" position2="absolute l:1992 w:350 t:96 h:42" positiontype="position2" style="background:lightsteelblue;" visible="false">
+          <Layouts>
+            <Layout>
+              <Button id="btn_excel" taborder="24" text="엑셀" onclick="fn_excel" position2="absolute l:290 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_print" taborder="25" text="출력" onclick="fn_print" position2="absolute l:232 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_search" taborder="26" text="조회" onclick="fn_search" position2="absolute l:175 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_delete" taborder="27" text="삭제" onclick="fn_delete" position2="absolute l:117 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_edit" taborder="28" text="수정" onclick="fn_edit" position2="absolute l:60 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_save" taborder="29" text="저장" onclick="fn_save" position2="absolute l:3 w:56 t:4 h:34" positiontype="position2"/>
+            </Layout>
+          </Layouts>
+        </PopupDiv>
+        <exGrid id="exGrid00" taborder="5" autoenter="select" useinputpanel="false" cellsizingtype="col" cellmovingtype="col" position2="absolute l:0 r:0 t:141 b:0%" positiontype="position2" tooltiptype="hover" UseSort="true" UseAllCheck="true" UseFilter="true" UseFixCol="true" UseFind="true" UseExport="true" UseCopy="true" binddataset="ds_list">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="50"/>
+                <Column size="100"/>
+                <Column size="140"/>
+                <Column size="90"/>
+                <Column size="140"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="500"/>
+              </Columns>
+              <Rows>
+                <Row size="24" band="head"/>
+                <Row size="35" band="head"/>
+                <Row size="24"/>
+              </Rows>
+              <Band id="head">
+                <Cell rowspan="2" text="구분" taborder="undefined"/>
+                <Cell col="1" rowspan="2" displaytype="normal" text="보험사명" taborder="undefined"/>
+                <Cell col="2" rowspan="2" displaytype="normal" text="신계약&#13;&#10;업로드&#13;&#10;작업일자" taborder="undefined"/>
+                <Cell col="3" colspan="2" text="수금" taborder="undefined"/>
+                <Cell col="5" colspan="2" text="보유" taborder="undefined"/>
+                <Cell col="7" rowspan="2" displaytype="normal" text="비고" taborder="undefined"/>
+                <Cell row="1" col="3" displaytype="normal" text="수금반영일자"/>
+                <Cell row="1" col="4" displaytype="normal" text="업로드&#13;&#10;작업일자"/>
+                <Cell row="1" col="5" displaytype="normal" text="반영기준월"/>
+                <Cell row="1" col="6" displaytype="normal" text="업로드&#13;&#10;작업일자"/>
+              </Band>
+              <Band id="body">
+                <Cell style="align:center;background:BIND(색상);background2:BIND(색상);" text="bind:보험사구분" suppress="1"/>
+                <Cell col="1" displaytype="normal" style="background:BIND(색상);background2:BIND(색상);" text="bind:보험사명"/>
+                <Cell col="2" displaytype="normal" style="align:center;background:BIND(색상);background2:BIND(색상);" text="bind:신계약업로드일자"/>
+                <Cell col="3" displaytype="combo" edittype="combo" style="align:center;background:BIND(색상);background2:BIND(색상);" text="bind:수금반영일자" combodataset="ds_dateGbn" combocodecol="코드" combodatacol="코드명"/>
+                <Cell col="4" displaytype="normal" style="align:center;background:BIND(색상);background2:BIND(색상);" text="bind:수금업로드일자"/>
+                <Cell col="5" displaytype="text" edittype="text" style="align:center;background:BIND(색상);background2:BIND(색상);" text="bind:보유반영기준월"/>
+                <Cell col="6" displaytype="date" edittype="date" style="align:center;background:BIND(색상);background2:BIND(색상);" text="bind:보유업로드일자" calendardisplaynulltype="none"/>
+                <Cell col="7" displaytype="text" edittype="normal" style="background:BIND(색상);background2:BIND(색상);" text="bind:비고"/>
+              </Band>
+            </Format>
+          </Formats>
+        </exGrid>
+        <Static id="st_STitle" text="메가넷업로드현황" class="sta_WF_SubTitle" position2="absolute l:0 w:190 t:117 h:22" positiontype="position2"/>
+        <Static id="stc_00" text="15" visible="false" position2="absolute l:317 w:15 t:11 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+      </Layout>
+    </Layouts>
+    <Objects>
+      <Dataset id="ds_list" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="보험사코드" type="STRING" size="10"/>
+          <Column id="보험사명" type="STRING" size="40"/>
+          <Column id="보험사구분" type="STRING" size="60"/>
+          <Column id="신계약업로드일자" type="STRING" size="20"/>
+          <Column id="수금반영일자" type="STRING" size="10"/>
+          <Column id="수금업로드일자" type="STRING" size="20"/>
+          <Column id="보유반영기준월" type="STRING" size="10"/>
+          <Column id="보유업로드일자" type="STRING" size="10"/>
+          <Column id="비고" type="STRING" size="200"/>
+          <Column id="최종작업일" type="STRING" size="10"/>
+          <Column id="색상" type="STRING" size="256"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_dateGbn" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false" oncolumnchanged="ds_combo_oncolumnchanged">
+        <ColumnInfo>
+          <Column id="코드" type="STRING" size="10"/>
+          <Column id="코드명" type="STRING" size="50"/>
+        </ColumnInfo>
+        <Rows>
+          <Row/>
+          <Row>
+            <Col id="코드">15일자</Col>
+            <Col id="코드명">15일자</Col>
+          </Row>
+          <Row>
+            <Col id="코드">20일자</Col>
+            <Col id="코드명">20일자</Col>
+          </Row>
+          <Row>
+            <Col id="코드">25일자</Col>
+            <Col id="코드명">25일자</Col>
+          </Row>
+          <Row>
+            <Col id="코드">말일자</Col>
+            <Col id="코드명">말일자</Col>
+          </Row>
+        </Rows>
+      </Dataset>
+    </Objects>
+    <Bind/>
+    <Script type="xscript4.0"><![CDATA[/********************************************************************************
+ * Name			: ContractDataUploadList.xfdl
+ * Title		: 계약데이터업로드현황
+ * Desc			: 계약데이터업로드현황
+ * 작성자		: 손혜진
+ * 작성일		: 2020.12.03
+ * 변경사항	:  
+ *******************************************************************************/
+/*===============================================================================
+ * 1.FORM 변수 선언 영역
+ *=============================================================================*/
+ include "lib::comLib.xjs"; //공통함수 호출
+
+/*===============================================================================
+ * 2. Form oninit/onload event 처리
+ *=============================================================================*/
+/**
+ * 화면 온로드 이벤트
+ */
+function fn_onload(obj:Form, e:LoadEventInfo)
+{
+	gfn_loadForm(obj);
+	
+	
+	if(gv_orgAuthCode == '00'){ //전체권한자 일괄적용 버튼 활성화
+		div_search.cbo_appDate.visible = true;
+		div_search.btn_appDate.visible = true;
+		div_search.edt_baseYYMM.visible = true;
+		div_search.btn_baseYYMM.visible = true;
+		div_search.cal_upWorkDate.visible = true;
+		div_search.btn_upWorkDate.visible = true;
+	}
+	
+}  
+
+ 
+ /**
+ * 공통코드 후처리
+ */
+function fn_afterOnload()
+{
+   
+
+}
+
+/*===============================================================================
+ * 3.FORM 공통 FUNCTION 영역 
+ *=============================================================================*/
+ 
+/**
+ * 조회
+ */
+function fn_search()
+{
+
+	fsp_clear();
+	fsp_addSearch("contract:ContractDataUploadList_s", false);
+	// connect the server 
+	fsp_callService(
+		""
+		,""
+		,""	// inDs
+		,"ds_list=ds_output"	// outDs
+		,""// args 
+		,"fn_afterSearch"
+		,true
+		);
+}
+
+/**
+ * 저장 호출
+ */
+function fn_save()
+{	
+
+
+	
+	//저장할(변경또는 추가) 데이터가 없으면 취소
+	if(!comSys.isDsUpdateChk(ds_list))
+	{
+		comSys.showMsg("I0010","I"); 
+		return;
+		}	
+    
+    
+    //밸리데이션 체크
+   if(!comValid.isValid(exGrid00)) return;
+
+
+    //저장하시겠습니까 질의
+    if(comSys.showMsg("C0001","Q"))
+    {	
+		fsp_clear();
+		fsp_addSave(
+			  ""	// insert
+			, "contract:ContractDataUploadList_u"	// update
+			, ""    // delete
+			, ""	// flag column 명
+			, ""	// key sql id
+			, 0	// key 증가 값
+			, "" 
+			, 0
+			, "N"	// 실행타입 //프로시저는 N:normal
+		);
+		// 서버 호출 
+		
+		
+		fsp_callService(
+			""
+			,""
+			,"ds_input=ds_list:U" 	// inDs
+			,""	// outDs
+			,""	// args 
+			,"fn_afterSave"
+			,false
+		);
+	}
+}
+
+
+ /**
+ * 출력
+ */
+
+function fn_print()
+{
+this. print(false);
+}
+
+
+/**
+ * 엑셀 다운로드 호출
+ */
+function fn_excel() {
+
+
+if(comSys.showMsg(" 엑셀Export 작업을 진행하시겠습니까?","Q")){ 
+      comSys.exportExcel2(exGrid00, "","Sheet1",false);   
+   }
+
+}
+/*===============================================================================
+* 4.CALLBACK 콜백 처리부분
+*=============================================================================*/
+/**
+ * 조회 콜백
+ */
+
+function fn_afterSearch(ErrorCode, ErrorMsg)
+{
+     sta_gridListCnt.text = comSys.getGridRowCntText(ds_list);
+     
+     div_search.cal_workDate.value = ds_list.getMax("최종작업일");
+     
+
+}
+
+/**
+ * 저장 콜백
+ */
+function fn_afterSave(ErrorCode, ErrorMsg) 
+{
+    if(ErrorCode > -1)
+    {
+        comSys.showMsg("I0004","I");
+        
+        fn_search();
+        
+    }
+}
+
+
+/*===============================================================================
+* 5.사용자 FUNCTION 영역
+*=============================================================================*/
+
+/*===============================================================================
+* 6.각 COMPONENT 별 EVENT 영역
+*=============================================================================*/
+/**
+* 수금반영일자/반영기준월/보유업로드작업일자 일괄 적용
+**/
+function fn_appBatch(obj:Button,  e:ClickEventInfo)
+{
+	if(!comSys.showMsg(obj.text+" 하시겠습니까? \n ※일괄 적용 후 저장 필수!","Q")) return;
+	
+	var colNm = "";
+	var appData = "";
+	
+	switch(obj.name){
+		case "btn_appDate": //수금반영일자
+			colNm = "수금반영일자";
+			appData = comSys.transNullToEmpty(div_search.cbo_appDate.value);
+			break;
+		case "btn_baseYYMM": //반영기준월
+			colNm = "보유반영기준월";
+			appData = comSys.transNullToEmpty(div_search.edt_baseYYMM.value);
+			break;
+		case "btn_upWorkDate": //보유업로드작업일자
+			colNm = "보유업로드일자";
+			appData = comSys.transNullToEmpty(div_search.cal_upWorkDate.value);
+			break;
+	}
+	
+	for(var i=0;i<ds_list.rowcount;i++){
+	
+		ds_list.setColumn(i,colNm,appData);
+	}
+
+}
+]]></Script>
+  </Form>
+</FDL>

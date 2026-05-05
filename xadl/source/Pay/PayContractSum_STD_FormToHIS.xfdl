@@ -1,0 +1,1777 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<FDL version="1.5">
+  <TypeDefinition url="..\default_typedef.xml"/>
+  <Form id="PayContractSum_STD_FormToHIS" classname="sam_MasterDetail" inheritanceid="" position="absolute 0 0 1679 853" style="font:돋움,9;" titletext="수수료 건별 리스트(표준) - 기간" text="수수료 건별 리스트(표준) - 기간" scrollbars="none" onload="fn_onload">
+    <Layouts>
+      <Layout>
+        <Static id="stc_40" text="15" visible="false" position="absolute 0 70 1657 85" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <PopupDiv id="pdp_commonBtn" text="PopupDiv00" position2="absolute l:1682 w:350 t:3 h:42" positiontype="position2" style="background:lightsteelblue;" visible="false">
+          <Layouts>
+            <Layout>
+              <Button id="btn_excel" taborder="54" text="엑셀" onclick="fn_excel" position2="absolute l:290 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_print" taborder="55" text="출력" onclick="fn_print" position2="absolute l:232 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_search" taborder="56" text="조회" onclick="fn_search" position2="absolute l:175 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_delete" taborder="57" text="삭제" onclick="fn_delete" position2="absolute l:117 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_new" taborder="58" text="신규" onclick="fn_new" position2="absolute l:60 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_save" taborder="59" text="저장" onclick="fn_save" position2="absolute l:3 w:56 t:4 h:34" positiontype="position2"/>
+            </Layout>
+          </Layouts>
+        </PopupDiv>
+        <exGrid id="grd_list" taborder="2" binddataset="ds_list" autoenter="select" useinputpanel="false" cellsizingtype="col" cellmovingtype="col" position2="absolute l:0 r:0 t:119 b:0" positiontype="position2" tooltiptype="hover" UseSort="false" UseMultiSort="true" UseAllCheck="false" UseFilter="false" UseFixCol="false" UseFind="false" UseExport="false" UseCopy="false">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="60"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+              </Columns>
+              <Rows>
+                <Row size="24" band="head"/>
+                <Row size="24" band="head"/>
+                <Row size="24"/>
+              </Rows>
+              <Band id="head">
+                <Cell rowspan="2" displaytype="normal" text="업적년월" taborder="undefined"/>
+                <Cell col="1" rowspan="2" displaytype="normal" text="사원코드" taborder="undefined"/>
+                <Cell col="2" rowspan="2" displaytype="normal" text="사원명" taborder="undefined"/>
+                <Cell col="3" rowspan="2" displaytype="normal" text="사업단" taborder="undefined"/>
+                <Cell col="4" rowspan="2" displaytype="normal" text="본부" taborder="undefined"/>
+                <Cell col="5" rowspan="2" displaytype="normal" text="지점" taborder="undefined"/>
+                <Cell col="6" rowspan="2" displaytype="normal" text="센터" taborder="undefined"/>
+                <Cell col="7" rowspan="2" displaytype="normal" text="팀" taborder="undefined"/>
+                <Cell col="8" colspan="7" displaytype="normal" text="전체합계" taborder="undefined"/>
+                <Cell col="15" colspan="7" displaytype="normal" text="생보합계" taborder="undefined"/>
+                <Cell col="22" colspan="7" displaytype="normal" text="손보합계" taborder="undefined"/>
+                <Cell col="29" colspan="7" displaytype="normal" text="교보생명" taborder="undefined"/>
+                <Cell col="36" colspan="7" displaytype="normal" text="DB생명" taborder="undefined"/>
+                <Cell col="43" colspan="7" displaytype="normal" text="동양생명" taborder="undefined"/>
+                <Cell col="50" colspan="7" displaytype="normal" text="흥국생명" taborder="undefined"/>
+                <Cell col="57" colspan="7" displaytype="normal" text="KDB생명" taborder="undefined"/>
+                <Cell col="64" colspan="7" displaytype="normal" text="미래에셋생명" taborder="undefined"/>
+                <Cell col="71" colspan="7" displaytype="normal" text="한화생명" taborder="undefined"/>
+                <Cell col="78" colspan="7" displaytype="normal" text="삼성생명" taborder="undefined"/>
+                <Cell col="85" colspan="7" displaytype="normal" text="AIA생명" taborder="undefined"/>
+                <Cell col="92" colspan="7" displaytype="normal" text="ABL생명" taborder="undefined"/>
+                <Cell col="99" colspan="7" displaytype="normal" text="신한생명" taborder="undefined"/>
+                <Cell col="106" colspan="7" displaytype="normal" text="메트라이프" taborder="undefined"/>
+                <Cell col="113" colspan="7" displaytype="normal" text="iM라이프" taborder="undefined"/>
+                <Cell col="120" colspan="7" displaytype="normal" text="라이나생명" taborder="undefined"/>
+                <Cell col="127" colspan="7" displaytype="normal" text="NH생명" taborder="undefined"/>
+                <Cell col="134" colspan="7" displaytype="normal" text="푸본현대생명" taborder="undefined"/>
+                <Cell col="141" colspan="7" displaytype="normal" text="오렌지라이프" taborder="undefined"/>
+                <Cell col="148" colspan="7" displaytype="normal" text="KB생명" taborder="undefined"/>
+                <Cell col="155" colspan="7" displaytype="normal" text="처브라이프생명" taborder="undefined"/>
+                <Cell col="162" colspan="7" displaytype="normal" text="푸르덴셜생명" taborder="undefined"/>
+                <Cell col="169" colspan="7" displaytype="normal" text="IBK연금" taborder="undefined"/>
+                <Cell col="176" colspan="7" displaytype="normal" text="카디프생명" taborder="undefined"/>
+                <Cell col="183" colspan="7" displaytype="normal" text="휴먼라이프" taborder="undefined"/>
+                <Cell col="190" colspan="7" displaytype="normal" text="KB손보" taborder="undefined"/>
+                <Cell col="197" colspan="7" displaytype="normal" text="DB손보" taborder="undefined"/>
+                <Cell col="204" colspan="7" displaytype="normal" text="MG손보" taborder="undefined"/>
+                <Cell col="211" colspan="7" displaytype="normal" text="AIG손보" taborder="undefined"/>
+                <Cell col="218" colspan="7" displaytype="normal" text="메리츠화재" taborder="undefined"/>
+                <Cell col="225" colspan="7" displaytype="normal" text="한화손보" taborder="undefined"/>
+                <Cell col="232" colspan="7" displaytype="normal" text="현대해상" taborder="undefined"/>
+                <Cell col="239" colspan="7" displaytype="normal" text="흥국화재" taborder="undefined"/>
+                <Cell col="246" colspan="7" displaytype="normal" text="롯데손보" taborder="undefined"/>
+                <Cell col="253" colspan="7" displaytype="normal" text="삼성화재" taborder="undefined"/>
+                <Cell col="260" colspan="7" displaytype="normal" text="하나손보" taborder="undefined"/>
+                <Cell col="267" colspan="7" displaytype="normal" text="농협손보" taborder="undefined"/>
+                <Cell col="274" colspan="7" displaytype="normal" text="라이나손보" taborder="undefined"/>
+                <Cell row="1" col="8" displaytype="normal" text="모집"/>
+                <Cell row="1" col="9" displaytype="normal" text="계약관리"/>
+                <Cell row="1" col="10" displaytype="normal" text="환수"/>
+                <Cell row="1" col="11" displaytype="normal" text="자동차"/>
+                <Cell row="1" col="12" displaytype="normal" text="일반"/>
+                <Cell row="1" col="13" displaytype="normal" text="기타"/>
+                <Cell row="1" col="14" displaytype="normal" text="합계"/>
+                <Cell row="1" col="15" displaytype="normal" text="모집"/>
+                <Cell row="1" col="16" displaytype="normal" text="계약관리"/>
+                <Cell row="1" col="17" displaytype="normal" text="환수"/>
+                <Cell row="1" col="18" displaytype="normal" text="자동차"/>
+                <Cell row="1" col="19" displaytype="normal" text="일반"/>
+                <Cell row="1" col="20" displaytype="normal" text="기타"/>
+                <Cell row="1" col="21" displaytype="normal" text="합계"/>
+                <Cell row="1" col="22" displaytype="normal" text="모집"/>
+                <Cell row="1" col="23" displaytype="normal" text="계약관리"/>
+                <Cell row="1" col="24" displaytype="normal" text="환수"/>
+                <Cell row="1" col="25" displaytype="normal" text="자동차"/>
+                <Cell row="1" col="26" displaytype="normal" text="일반"/>
+                <Cell row="1" col="27" displaytype="normal" text="기타"/>
+                <Cell row="1" col="28" displaytype="normal" text="합계"/>
+                <Cell row="1" col="29" displaytype="normal" text="모집"/>
+                <Cell row="1" col="30" displaytype="normal" text="계약관리"/>
+                <Cell row="1" col="31" displaytype="normal" text="환수"/>
+                <Cell row="1" col="32" displaytype="normal" text="자동차"/>
+                <Cell row="1" col="33" displaytype="normal" text="일반"/>
+                <Cell row="1" col="34" displaytype="normal" text="기타"/>
+                <Cell row="1" col="35" displaytype="normal" text="합계"/>
+                <Cell row="1" col="36" displaytype="normal" text="모집"/>
+                <Cell row="1" col="37" displaytype="normal" text="계약관리"/>
+                <Cell row="1" col="38" displaytype="normal" text="환수"/>
+                <Cell row="1" col="39" displaytype="normal" text="자동차"/>
+                <Cell row="1" col="40" displaytype="normal" text="일반"/>
+                <Cell row="1" col="41" displaytype="normal" text="기타"/>
+                <Cell row="1" col="42" displaytype="normal" text="합계"/>
+                <Cell row="1" col="43" displaytype="normal" text="모집"/>
+                <Cell row="1" col="44" displaytype="normal" text="계약관리"/>
+                <Cell row="1" col="45" displaytype="normal" text="환수"/>
+                <Cell row="1" col="46" displaytype="normal" text="자동차"/>
+                <Cell row="1" col="47" displaytype="normal" text="일반"/>
+                <Cell row="1" col="48" displaytype="normal" text="기타"/>
+                <Cell row="1" col="49" displaytype="normal" text="합계"/>
+                <Cell row="1" col="50" displaytype="normal" text="모집"/>
+                <Cell row="1" col="51" displaytype="normal" text="계약관리"/>
+                <Cell row="1" col="52" displaytype="normal" text="환수"/>
+                <Cell row="1" col="53" displaytype="normal" text="자동차"/>
+                <Cell row="1" col="54" displaytype="normal" text="일반"/>
+                <Cell row="1" col="55" displaytype="normal" text="기타"/>
+                <Cell row="1" col="56" displaytype="normal" text="합계"/>
+                <Cell row="1" col="57" displaytype="normal" text="모집"/>
+                <Cell row="1" col="58" displaytype="normal" text="계약관리"/>
+                <Cell row="1" col="59" displaytype="normal" text="환수"/>
+                <Cell row="1" col="60" displaytype="normal" text="자동차"/>
+                <Cell row="1" col="61" displaytype="normal" text="일반"/>
+                <Cell row="1" col="62" displaytype="normal" text="기타"/>
+                <Cell row="1" col="63" displaytype="normal" text="합계"/>
+                <Cell row="1" col="64" displaytype="normal" text="모집"/>
+                <Cell row="1" col="65" displaytype="normal" text="계약관리"/>
+                <Cell row="1" col="66" displaytype="normal" text="환수"/>
+                <Cell row="1" col="67" displaytype="normal" text="자동차"/>
+                <Cell row="1" col="68" displaytype="normal" text="일반"/>
+                <Cell row="1" col="69" displaytype="normal" text="기타"/>
+                <Cell row="1" col="70" displaytype="normal" text="합계"/>
+                <Cell row="1" col="71" displaytype="normal" text="모집"/>
+                <Cell row="1" col="72" displaytype="normal" text="계약관리"/>
+                <Cell row="1" col="73" displaytype="normal" text="환수"/>
+                <Cell row="1" col="74" displaytype="normal" text="자동차"/>
+                <Cell row="1" col="75" displaytype="normal" text="일반"/>
+                <Cell row="1" col="76" displaytype="normal" text="기타"/>
+                <Cell row="1" col="77" displaytype="normal" text="합계"/>
+                <Cell row="1" col="78" displaytype="normal" text="모집"/>
+                <Cell row="1" col="79" displaytype="normal" text="계약관리"/>
+                <Cell row="1" col="80" displaytype="normal" text="환수"/>
+                <Cell row="1" col="81" displaytype="normal" text="자동차"/>
+                <Cell row="1" col="82" displaytype="normal" text="일반"/>
+                <Cell row="1" col="83" displaytype="normal" text="기타"/>
+                <Cell row="1" col="84" displaytype="normal" text="합계"/>
+                <Cell row="1" col="85" displaytype="normal" text="모집"/>
+                <Cell row="1" col="86" displaytype="normal" text="계약관리"/>
+                <Cell row="1" col="87" displaytype="normal" text="환수"/>
+                <Cell row="1" col="88" displaytype="normal" text="자동차"/>
+                <Cell row="1" col="89" displaytype="normal" text="일반"/>
+                <Cell row="1" col="90" displaytype="normal" text="기타"/>
+                <Cell row="1" col="91" displaytype="normal" text="합계"/>
+                <Cell row="1" col="92" displaytype="normal" text="모집"/>
+                <Cell row="1" col="93" displaytype="normal" text="계약관리"/>
+                <Cell row="1" col="94" displaytype="normal" text="환수"/>
+                <Cell row="1" col="95" displaytype="normal" text="자동차"/>
+                <Cell row="1" col="96" displaytype="normal" text="일반"/>
+                <Cell row="1" col="97" displaytype="normal" text="기타"/>
+                <Cell row="1" col="98" displaytype="normal" text="합계"/>
+                <Cell row="1" col="99" displaytype="normal" text="모집"/>
+                <Cell row="1" col="100" displaytype="normal" text="계약관리"/>
+                <Cell row="1" col="101" displaytype="normal" text="환수"/>
+                <Cell row="1" col="102" displaytype="normal" text="자동차"/>
+                <Cell row="1" col="103" displaytype="normal" text="일반"/>
+                <Cell row="1" col="104" displaytype="normal" text="기타"/>
+                <Cell row="1" col="105" displaytype="normal" text="합계"/>
+                <Cell row="1" col="106" displaytype="normal" text="모집"/>
+                <Cell row="1" col="107" displaytype="normal" text="계약관리"/>
+                <Cell row="1" col="108" displaytype="normal" text="환수"/>
+                <Cell row="1" col="109" displaytype="normal" text="자동차"/>
+                <Cell row="1" col="110" displaytype="normal" text="일반"/>
+                <Cell row="1" col="111" displaytype="normal" text="기타"/>
+                <Cell row="1" col="112" displaytype="normal" text="합계"/>
+                <Cell row="1" col="113" displaytype="normal" text="모집"/>
+                <Cell row="1" col="114" displaytype="normal" text="계약관리"/>
+                <Cell row="1" col="115" displaytype="normal" text="환수"/>
+                <Cell row="1" col="116" displaytype="normal" text="자동차"/>
+                <Cell row="1" col="117" displaytype="normal" text="일반"/>
+                <Cell row="1" col="118" displaytype="normal" text="기타"/>
+                <Cell row="1" col="119" displaytype="normal" text="합계"/>
+                <Cell row="1" col="120" displaytype="normal" text="모집"/>
+                <Cell row="1" col="121" displaytype="normal" text="계약관리"/>
+                <Cell row="1" col="122" displaytype="normal" text="환수"/>
+                <Cell row="1" col="123" displaytype="normal" text="자동차"/>
+                <Cell row="1" col="124" displaytype="normal" text="일반"/>
+                <Cell row="1" col="125" displaytype="normal" text="기타"/>
+                <Cell row="1" col="126" displaytype="normal" text="합계"/>
+                <Cell row="1" col="127" displaytype="normal" text="모집"/>
+                <Cell row="1" col="128" displaytype="normal" text="계약관리"/>
+                <Cell row="1" col="129" displaytype="normal" text="환수"/>
+                <Cell row="1" col="130" displaytype="normal" text="자동차"/>
+                <Cell row="1" col="131" displaytype="normal" text="일반"/>
+                <Cell row="1" col="132" displaytype="normal" text="기타"/>
+                <Cell row="1" col="133" displaytype="normal" text="합계"/>
+                <Cell row="1" col="134" displaytype="normal" text="모집"/>
+                <Cell row="1" col="135" displaytype="normal" text="계약관리"/>
+                <Cell row="1" col="136" displaytype="normal" text="환수"/>
+                <Cell row="1" col="137" displaytype="normal" text="자동차"/>
+                <Cell row="1" col="138" displaytype="normal" text="일반"/>
+                <Cell row="1" col="139" displaytype="normal" text="기타"/>
+                <Cell row="1" col="140" displaytype="normal" text="합계"/>
+                <Cell row="1" col="141" displaytype="normal" text="모집"/>
+                <Cell row="1" col="142" displaytype="normal" text="계약관리"/>
+                <Cell row="1" col="143" displaytype="normal" text="환수"/>
+                <Cell row="1" col="144" displaytype="normal" text="자동차"/>
+                <Cell row="1" col="145" displaytype="normal" text="일반"/>
+                <Cell row="1" col="146" displaytype="normal" text="기타"/>
+                <Cell row="1" col="147" displaytype="normal" text="합계"/>
+                <Cell row="1" col="148" displaytype="normal" text="모집"/>
+                <Cell row="1" col="149" displaytype="normal" text="계약관리"/>
+                <Cell row="1" col="150" displaytype="normal" text="환수"/>
+                <Cell row="1" col="151" displaytype="normal" text="자동차"/>
+                <Cell row="1" col="152" displaytype="normal" text="일반"/>
+                <Cell row="1" col="153" displaytype="normal" text="기타"/>
+                <Cell row="1" col="154" displaytype="normal" text="합계"/>
+                <Cell row="1" col="155" displaytype="normal" text="모집"/>
+                <Cell row="1" col="156" displaytype="normal" text="계약관리"/>
+                <Cell row="1" col="157" displaytype="normal" text="환수"/>
+                <Cell row="1" col="158" displaytype="normal" text="자동차"/>
+                <Cell row="1" col="159" displaytype="normal" text="일반"/>
+                <Cell row="1" col="160" displaytype="normal" text="기타"/>
+                <Cell row="1" col="161" displaytype="normal" text="합계"/>
+                <Cell row="1" col="162" displaytype="normal" text="모집"/>
+                <Cell row="1" col="163" displaytype="normal" text="계약관리"/>
+                <Cell row="1" col="164" displaytype="normal" text="환수"/>
+                <Cell row="1" col="165" displaytype="normal" text="자동차"/>
+                <Cell row="1" col="166" displaytype="normal" text="일반"/>
+                <Cell row="1" col="167" displaytype="normal" text="기타"/>
+                <Cell row="1" col="168" displaytype="normal" text="합계"/>
+                <Cell row="1" col="169" displaytype="normal" text="모집"/>
+                <Cell row="1" col="170" displaytype="normal" text="계약관리"/>
+                <Cell row="1" col="171" displaytype="normal" text="환수"/>
+                <Cell row="1" col="172" displaytype="normal" text="자동차"/>
+                <Cell row="1" col="173" displaytype="normal" text="일반"/>
+                <Cell row="1" col="174" displaytype="normal" text="기타"/>
+                <Cell row="1" col="175" displaytype="normal" text="합계"/>
+                <Cell row="1" col="176" displaytype="normal" text="모집"/>
+                <Cell row="1" col="177" displaytype="normal" text="계약관리"/>
+                <Cell row="1" col="178" displaytype="normal" text="환수"/>
+                <Cell row="1" col="179" displaytype="normal" text="자동차"/>
+                <Cell row="1" col="180" displaytype="normal" text="일반"/>
+                <Cell row="1" col="181" displaytype="normal" text="기타"/>
+                <Cell row="1" col="182" displaytype="normal" text="합계"/>
+                <Cell row="1" col="183" displaytype="normal" text="모집"/>
+                <Cell row="1" col="184" displaytype="normal" text="계약관리"/>
+                <Cell row="1" col="185" displaytype="normal" text="환수"/>
+                <Cell row="1" col="186" displaytype="normal" text="자동차"/>
+                <Cell row="1" col="187" displaytype="normal" text="일반"/>
+                <Cell row="1" col="188" displaytype="normal" text="기타"/>
+                <Cell row="1" col="189" displaytype="normal" text="합계"/>
+                <Cell row="1" col="190" displaytype="normal" text="모집"/>
+                <Cell row="1" col="191" displaytype="normal" text="계약관리"/>
+                <Cell row="1" col="192" displaytype="normal" text="환수"/>
+                <Cell row="1" col="193" displaytype="normal" text="자동차"/>
+                <Cell row="1" col="194" displaytype="normal" text="일반"/>
+                <Cell row="1" col="195" displaytype="normal" text="기타"/>
+                <Cell row="1" col="196" displaytype="normal" text="합계"/>
+                <Cell row="1" col="197" displaytype="normal" text="모집"/>
+                <Cell row="1" col="198" displaytype="normal" text="계약관리"/>
+                <Cell row="1" col="199" displaytype="normal" text="환수"/>
+                <Cell row="1" col="200" displaytype="normal" text="자동차"/>
+                <Cell row="1" col="201" displaytype="normal" text="일반"/>
+                <Cell row="1" col="202" displaytype="normal" text="기타"/>
+                <Cell row="1" col="203" displaytype="normal" text="합계"/>
+                <Cell row="1" col="204" displaytype="normal" text="모집"/>
+                <Cell row="1" col="205" displaytype="normal" text="계약관리"/>
+                <Cell row="1" col="206" displaytype="normal" text="환수"/>
+                <Cell row="1" col="207" displaytype="normal" text="자동차"/>
+                <Cell row="1" col="208" displaytype="normal" text="일반"/>
+                <Cell row="1" col="209" displaytype="normal" text="기타"/>
+                <Cell row="1" col="210" displaytype="normal" text="합계"/>
+                <Cell row="1" col="211" displaytype="normal" text="모집"/>
+                <Cell row="1" col="212" displaytype="normal" text="계약관리"/>
+                <Cell row="1" col="213" displaytype="normal" text="환수"/>
+                <Cell row="1" col="214" displaytype="normal" text="자동차"/>
+                <Cell row="1" col="215" displaytype="normal" text="일반"/>
+                <Cell row="1" col="216" displaytype="normal" text="기타"/>
+                <Cell row="1" col="217" displaytype="normal" text="합계"/>
+                <Cell row="1" col="218" displaytype="normal" text="모집"/>
+                <Cell row="1" col="219" displaytype="normal" text="계약관리"/>
+                <Cell row="1" col="220" displaytype="normal" text="환수"/>
+                <Cell row="1" col="221" displaytype="normal" text="자동차"/>
+                <Cell row="1" col="222" displaytype="normal" text="일반"/>
+                <Cell row="1" col="223" displaytype="normal" text="기타"/>
+                <Cell row="1" col="224" displaytype="normal" text="합계"/>
+                <Cell row="1" col="225" displaytype="normal" text="모집"/>
+                <Cell row="1" col="226" displaytype="normal" text="계약관리"/>
+                <Cell row="1" col="227" displaytype="normal" text="환수"/>
+                <Cell row="1" col="228" displaytype="normal" text="자동차"/>
+                <Cell row="1" col="229" displaytype="normal" text="일반"/>
+                <Cell row="1" col="230" displaytype="normal" text="기타"/>
+                <Cell row="1" col="231" displaytype="normal" text="합계"/>
+                <Cell row="1" col="232" displaytype="normal" text="모집"/>
+                <Cell row="1" col="233" displaytype="normal" text="계약관리"/>
+                <Cell row="1" col="234" displaytype="normal" text="환수"/>
+                <Cell row="1" col="235" displaytype="normal" text="자동차"/>
+                <Cell row="1" col="236" displaytype="normal" text="일반"/>
+                <Cell row="1" col="237" displaytype="normal" text="기타"/>
+                <Cell row="1" col="238" displaytype="normal" text="합계"/>
+                <Cell row="1" col="239" displaytype="normal" text="모집"/>
+                <Cell row="1" col="240" displaytype="normal" text="계약관리"/>
+                <Cell row="1" col="241" displaytype="normal" text="환수"/>
+                <Cell row="1" col="242" displaytype="normal" text="자동차"/>
+                <Cell row="1" col="243" displaytype="normal" text="일반"/>
+                <Cell row="1" col="244" displaytype="normal" text="기타"/>
+                <Cell row="1" col="245" displaytype="normal" text="합계"/>
+                <Cell row="1" col="246" displaytype="normal" text="모집"/>
+                <Cell row="1" col="247" displaytype="normal" text="계약관리"/>
+                <Cell row="1" col="248" displaytype="normal" text="환수"/>
+                <Cell row="1" col="249" displaytype="normal" text="자동차"/>
+                <Cell row="1" col="250" displaytype="normal" text="일반"/>
+                <Cell row="1" col="251" displaytype="normal" text="기타"/>
+                <Cell row="1" col="252" displaytype="normal" text="합계"/>
+                <Cell row="1" col="253" displaytype="normal" text="모집"/>
+                <Cell row="1" col="254" displaytype="normal" text="계약관리"/>
+                <Cell row="1" col="255" displaytype="normal" text="환수"/>
+                <Cell row="1" col="256" displaytype="normal" text="자동차"/>
+                <Cell row="1" col="257" displaytype="normal" text="일반"/>
+                <Cell row="1" col="258" displaytype="normal" text="기타"/>
+                <Cell row="1" col="259" displaytype="normal" text="합계"/>
+                <Cell row="1" col="260" displaytype="normal" text="모집"/>
+                <Cell row="1" col="261" displaytype="normal" text="계약관리"/>
+                <Cell row="1" col="262" displaytype="normal" text="환수"/>
+                <Cell row="1" col="263" displaytype="normal" text="자동차"/>
+                <Cell row="1" col="264" displaytype="normal" text="일반"/>
+                <Cell row="1" col="265" displaytype="normal" text="기타"/>
+                <Cell row="1" col="266" displaytype="normal" text="합계"/>
+                <Cell row="1" col="267" displaytype="normal" text="모집"/>
+                <Cell row="1" col="268" displaytype="normal" text="계약관리"/>
+                <Cell row="1" col="269" displaytype="normal" text="환수"/>
+                <Cell row="1" col="270" displaytype="normal" text="자동차"/>
+                <Cell row="1" col="271" displaytype="normal" text="일반"/>
+                <Cell row="1" col="272" displaytype="normal" text="기타"/>
+                <Cell row="1" col="273" displaytype="normal" text="합계"/>
+                <Cell row="1" col="274" displaytype="normal" text="모집"/>
+                <Cell row="1" col="275" displaytype="normal" text="계약관리"/>
+                <Cell row="1" col="276" displaytype="normal" text="환수"/>
+                <Cell row="1" col="277" displaytype="normal" text="자동차"/>
+                <Cell row="1" col="278" displaytype="normal" text="일반"/>
+                <Cell row="1" col="279" displaytype="normal" text="기타"/>
+                <Cell row="1" col="280" displaytype="normal" text="합계"/>
+              </Band>
+              <Band id="body">
+                <Cell displaytype="date" style="align:center middle;" text="bind:업적년월" mask="yyyy-MM" calendardisplaynulltype="none"/>
+                <Cell col="1" displaytype="text" style="align:center middle;" text="bind:수령사원코드"/>
+                <Cell col="2" displaytype="text" style="align:center middle;" text="bind:수령사원명"/>
+                <Cell col="3" displaytype="text" text="bind:본부명"/>
+                <Cell col="4" displaytype="text" text="bind:지사명"/>
+                <Cell col="5" displaytype="text" text="bind:지점명"/>
+                <Cell col="6" displaytype="text" text="bind:센터명"/>
+                <Cell col="7" displaytype="text" text="bind:팀명"/>
+                <Cell col="8" displaytype="number" style="align:right middle;" text="bind:수수료_전체_신계약"/>
+                <Cell col="9" displaytype="number" style="align:right middle;" text="bind:수수료_전체_유지"/>
+                <Cell col="10" displaytype="number" style="align:right middle;" text="bind:수수료_전체_환수"/>
+                <Cell col="11" displaytype="number" style="align:right middle;" text="bind:수수료_전체_자동차"/>
+                <Cell col="12" displaytype="number" style="align:right middle;" text="bind:수수료_전체_일반"/>
+                <Cell col="13" displaytype="number" style="align:right middle;" text="bind:수수료_전체_기타"/>
+                <Cell col="14" displaytype="number" style="align:right middle;" text="bind:수수료_전체_합계"/>
+                <Cell col="15" displaytype="number" style="align:right middle;" text="bind:수수료_생보_신계약"/>
+                <Cell col="16" displaytype="number" style="align:right middle;" text="bind:수수료_생보_유지"/>
+                <Cell col="17" displaytype="number" style="align:right middle;" text="bind:수수료_생보_환수"/>
+                <Cell col="18" displaytype="number" style="align:right middle;" text="bind:수수료_생보_자동차"/>
+                <Cell col="19" displaytype="number" style="align:right middle;" text="bind:수수료_생보_일반"/>
+                <Cell col="20" displaytype="number" style="align:right middle;" text="bind:수수료_생보_기타"/>
+                <Cell col="21" displaytype="number" style="align:right middle;" text="bind:수수료_생보_합계"/>
+                <Cell col="22" displaytype="number" style="align:right middle;" text="bind:수수료_손보_신계약"/>
+                <Cell col="23" displaytype="number" style="align:right middle;" text="bind:수수료_손보_유지"/>
+                <Cell col="24" displaytype="number" style="align:right middle;" text="bind:수수료_손보_환수"/>
+                <Cell col="25" displaytype="number" style="align:right middle;" text="bind:수수료_손보_자동차"/>
+                <Cell col="26" displaytype="number" style="align:right middle;" text="bind:수수료_손보_일반"/>
+                <Cell col="27" displaytype="number" style="align:right middle;" text="bind:수수료_손보_기타"/>
+                <Cell col="28" displaytype="number" style="align:right middle;" text="bind:수수료_손보_합계"/>
+                <Cell col="29" displaytype="number" style="align:right middle;" text="bind:수수료_교보생명_신계약"/>
+                <Cell col="30" displaytype="number" style="align:right middle;" text="bind:수수료_교보생명_유지"/>
+                <Cell col="31" displaytype="number" style="align:right middle;" text="bind:수수료_교보생명_환수"/>
+                <Cell col="32" displaytype="number" style="align:right middle;" text="bind:수수료_교보생명_자동차"/>
+                <Cell col="33" displaytype="number" style="align:right middle;" text="bind:수수료_교보생명_일반"/>
+                <Cell col="34" displaytype="number" style="align:right middle;" text="bind:수수료_교보생명_기타"/>
+                <Cell col="35" displaytype="number" style="align:right middle;" text="bind:수수료_교보생명_합계"/>
+                <Cell col="36" displaytype="number" style="align:right middle;" text="bind:수수료_DB생명_신계약"/>
+                <Cell col="37" displaytype="number" style="align:right middle;" text="bind:수수료_DB생명_유지"/>
+                <Cell col="38" displaytype="number" style="align:right middle;" text="bind:수수료_DB생명_환수"/>
+                <Cell col="39" displaytype="number" style="align:right middle;" text="bind:수수료_DB생명_자동차"/>
+                <Cell col="40" displaytype="number" style="align:right middle;" text="bind:수수료_DB생명_일반"/>
+                <Cell col="41" displaytype="number" style="align:right middle;" text="bind:수수료_DB생명_기타"/>
+                <Cell col="42" displaytype="number" style="align:right middle;" text="bind:수수료_DB생명_합계"/>
+                <Cell col="43" displaytype="number" style="align:right middle;" text="bind:수수료_동양생명_신계약"/>
+                <Cell col="44" displaytype="number" style="align:right middle;" text="bind:수수료_동양생명_유지"/>
+                <Cell col="45" displaytype="number" style="align:right middle;" text="bind:수수료_동양생명_환수"/>
+                <Cell col="46" displaytype="number" style="align:right middle;" text="bind:수수료_동양생명_자동차"/>
+                <Cell col="47" displaytype="number" style="align:right middle;" text="bind:수수료_동양생명_일반"/>
+                <Cell col="48" displaytype="number" style="align:right middle;" text="bind:수수료_동양생명_기타"/>
+                <Cell col="49" displaytype="number" style="align:right middle;" text="bind:수수료_동양생명_합계"/>
+                <Cell col="50" displaytype="number" style="align:right middle;" text="bind:수수료_흥국생명_신계약"/>
+                <Cell col="51" displaytype="number" style="align:right middle;" text="bind:수수료_흥국생명_유지"/>
+                <Cell col="52" displaytype="number" style="align:right middle;" text="bind:수수료_흥국생명_환수"/>
+                <Cell col="53" displaytype="number" style="align:right middle;" text="bind:수수료_흥국생명_자동차"/>
+                <Cell col="54" displaytype="number" style="align:right middle;" text="bind:수수료_흥국생명_일반"/>
+                <Cell col="55" displaytype="number" style="align:right middle;" text="bind:수수료_흥국생명_기타"/>
+                <Cell col="56" displaytype="number" style="align:right middle;" text="bind:수수료_흥국생명_합계"/>
+                <Cell col="57" displaytype="number" style="align:right middle;" text="bind:수수료_KDB생명_신계약"/>
+                <Cell col="58" displaytype="number" style="align:right middle;" text="bind:수수료_KDB생명_유지"/>
+                <Cell col="59" displaytype="number" style="align:right middle;" text="bind:수수료_KDB생명_환수"/>
+                <Cell col="60" displaytype="number" style="align:right middle;" text="bind:수수료_KDB생명_자동차"/>
+                <Cell col="61" displaytype="number" style="align:right middle;" text="bind:수수료_KDB생명_일반"/>
+                <Cell col="62" displaytype="number" style="align:right middle;" text="bind:수수료_KDB생명_기타"/>
+                <Cell col="63" displaytype="number" style="align:right middle;" text="bind:수수료_KDB생명_합계"/>
+                <Cell col="64" displaytype="number" style="align:right middle;" text="bind:수수료_미래에셋생명_신계약"/>
+                <Cell col="65" displaytype="number" style="align:right middle;" text="bind:수수료_미래에셋생명_유지"/>
+                <Cell col="66" displaytype="number" style="align:right middle;" text="bind:수수료_미래에셋생명_환수"/>
+                <Cell col="67" displaytype="number" style="align:right middle;" text="bind:수수료_미래에셋생명_자동차"/>
+                <Cell col="68" displaytype="number" style="align:right middle;" text="bind:수수료_미래에셋생명_일반"/>
+                <Cell col="69" displaytype="number" style="align:right middle;" text="bind:수수료_미래에셋생명_기타"/>
+                <Cell col="70" displaytype="number" style="align:right middle;" text="bind:수수료_미래에셋생명_합계"/>
+                <Cell col="71" displaytype="number" style="align:right middle;" text="bind:수수료_한화생명_신계약"/>
+                <Cell col="72" displaytype="number" style="align:right middle;" text="bind:수수료_한화생명_유지"/>
+                <Cell col="73" displaytype="number" style="align:right middle;" text="bind:수수료_한화생명_환수"/>
+                <Cell col="74" displaytype="number" style="align:right middle;" text="bind:수수료_한화생명_자동차"/>
+                <Cell col="75" displaytype="number" style="align:right middle;" text="bind:수수료_한화생명_일반"/>
+                <Cell col="76" displaytype="number" style="align:right middle;" text="bind:수수료_한화생명_기타"/>
+                <Cell col="77" displaytype="number" style="align:right middle;" text="bind:수수료_한화생명_합계"/>
+                <Cell col="78" displaytype="number" style="align:right middle;" text="bind:수수료_삼성생명_신계약"/>
+                <Cell col="79" displaytype="number" style="align:right middle;" text="bind:수수료_삼성생명_유지"/>
+                <Cell col="80" displaytype="number" style="align:right middle;" text="bind:수수료_삼성생명_환수"/>
+                <Cell col="81" displaytype="number" style="align:right middle;" text="bind:수수료_삼성생명_자동차"/>
+                <Cell col="82" displaytype="number" style="align:right middle;" text="bind:수수료_삼성생명_일반"/>
+                <Cell col="83" displaytype="number" style="align:right middle;" text="bind:수수료_삼성생명_기타"/>
+                <Cell col="84" displaytype="number" style="align:right middle;" text="bind:수수료_삼성생명_합계"/>
+                <Cell col="85" displaytype="number" style="align:right middle;" text="bind:수수료_AIA생명_신계약"/>
+                <Cell col="86" displaytype="number" style="align:right middle;" text="bind:수수료_AIA생명_유지"/>
+                <Cell col="87" displaytype="number" style="align:right middle;" text="bind:수수료_AIA생명_환수"/>
+                <Cell col="88" displaytype="number" style="align:right middle;" text="bind:수수료_AIA생명_자동차"/>
+                <Cell col="89" displaytype="number" style="align:right middle;" text="bind:수수료_AIA생명_일반"/>
+                <Cell col="90" displaytype="number" style="align:right middle;" text="bind:수수료_AIA생명_기타"/>
+                <Cell col="91" displaytype="number" style="align:right middle;" text="bind:수수료_AIA생명_합계"/>
+                <Cell col="92" displaytype="number" style="align:right middle;" text="bind:수수료_ABL생명_신계약"/>
+                <Cell col="93" displaytype="number" style="align:right middle;" text="bind:수수료_ABL생명_유지"/>
+                <Cell col="94" displaytype="number" style="align:right middle;" text="bind:수수료_ABL생명_환수"/>
+                <Cell col="95" displaytype="number" style="align:right middle;" text="bind:수수료_ABL생명_자동차"/>
+                <Cell col="96" displaytype="number" style="align:right middle;" text="bind:수수료_ABL생명_일반"/>
+                <Cell col="97" displaytype="number" style="align:right middle;" text="bind:수수료_ABL생명_기타"/>
+                <Cell col="98" displaytype="number" style="align:right middle;" text="bind:수수료_ABL생명_합계"/>
+                <Cell col="99" displaytype="number" style="align:right middle;" text="bind:수수료_신한생명_신계약"/>
+                <Cell col="100" displaytype="number" style="align:right middle;" text="bind:수수료_신한생명_유지"/>
+                <Cell col="101" displaytype="number" style="align:right middle;" text="bind:수수료_신한생명_환수"/>
+                <Cell col="102" displaytype="number" style="align:right middle;" text="bind:수수료_신한생명_자동차"/>
+                <Cell col="103" displaytype="number" style="align:right middle;" text="bind:수수료_신한생명_일반"/>
+                <Cell col="104" displaytype="number" style="align:right middle;" text="bind:수수료_신한생명_기타"/>
+                <Cell col="105" displaytype="number" style="align:right middle;" text="bind:수수료_신한생명_합계"/>
+                <Cell col="106" displaytype="number" style="align:right middle;" text="bind:수수료_메트라이프_신계약"/>
+                <Cell col="107" displaytype="number" style="align:right middle;" text="bind:수수료_메트라이프_유지"/>
+                <Cell col="108" displaytype="number" style="align:right middle;" text="bind:수수료_메트라이프_환수"/>
+                <Cell col="109" displaytype="number" style="align:right middle;" text="bind:수수료_메트라이프_자동차"/>
+                <Cell col="110" displaytype="number" style="align:right middle;" text="bind:수수료_메트라이프_일반"/>
+                <Cell col="111" displaytype="number" style="align:right middle;" text="bind:수수료_메트라이프_기타"/>
+                <Cell col="112" displaytype="number" style="align:right middle;" text="bind:수수료_메트라이프_합계"/>
+                <Cell col="113" displaytype="number" style="align:right middle;" text="bind:수수료_DGB생명_신계약"/>
+                <Cell col="114" displaytype="number" style="align:right middle;" text="bind:수수료_DGB생명_유지"/>
+                <Cell col="115" displaytype="number" style="align:right middle;" text="bind:수수료_DGB생명_환수"/>
+                <Cell col="116" displaytype="number" style="align:right middle;" text="bind:수수료_DGB생명_자동차"/>
+                <Cell col="117" displaytype="number" style="align:right middle;" text="bind:수수료_DGB생명_일반"/>
+                <Cell col="118" displaytype="number" style="align:right middle;" text="bind:수수료_DGB생명_기타"/>
+                <Cell col="119" displaytype="number" style="align:right middle;" text="bind:수수료_DGB생명_합계"/>
+                <Cell col="120" displaytype="number" style="align:right middle;" text="bind:수수료_라이나생명_신계약"/>
+                <Cell col="121" displaytype="number" style="align:right middle;" text="bind:수수료_라이나생명_유지"/>
+                <Cell col="122" displaytype="number" style="align:right middle;" text="bind:수수료_라이나생명_환수"/>
+                <Cell col="123" displaytype="number" style="align:right middle;" text="bind:수수료_라이나생명_자동차"/>
+                <Cell col="124" displaytype="number" style="align:right middle;" text="bind:수수료_라이나생명_일반"/>
+                <Cell col="125" displaytype="number" style="align:right middle;" text="bind:수수료_라이나생명_기타"/>
+                <Cell col="126" displaytype="number" style="align:right middle;" text="bind:수수료_라이나생명_합계"/>
+                <Cell col="127" displaytype="number" style="align:right middle;" text="bind:수수료_NH생명_신계약"/>
+                <Cell col="128" displaytype="number" style="align:right middle;" text="bind:수수료_NH생명_유지"/>
+                <Cell col="129" displaytype="number" style="align:right middle;" text="bind:수수료_NH생명_환수"/>
+                <Cell col="130" displaytype="number" style="align:right middle;" text="bind:수수료_NH생명_자동차"/>
+                <Cell col="131" displaytype="number" style="align:right middle;" text="bind:수수료_NH생명_일반"/>
+                <Cell col="132" displaytype="number" style="align:right middle;" text="bind:수수료_NH생명_기타"/>
+                <Cell col="133" displaytype="number" style="align:right middle;" text="bind:수수료_NH생명_합계"/>
+                <Cell col="134" displaytype="number" style="align:right middle;" text="bind:수수료_푸본현대생명_신계약"/>
+                <Cell col="135" displaytype="number" style="align:right middle;" text="bind:수수료_푸본현대생명_유지"/>
+                <Cell col="136" displaytype="number" style="align:right middle;" text="bind:수수료_푸본현대생명_환수"/>
+                <Cell col="137" displaytype="number" style="align:right middle;" text="bind:수수료_푸본현대생명_자동차"/>
+                <Cell col="138" displaytype="number" style="align:right middle;" text="bind:수수료_푸본현대생명_일반"/>
+                <Cell col="139" displaytype="number" style="align:right middle;" text="bind:수수료_푸본현대생명_기타"/>
+                <Cell col="140" displaytype="number" style="align:right middle;" text="bind:수수료_푸본현대생명_합계"/>
+                <Cell col="141" displaytype="number" style="align:right middle;" text="bind:수수료_오렌지라이프_신계약"/>
+                <Cell col="142" displaytype="number" style="align:right middle;" text="bind:수수료_오렌지라이프_유지"/>
+                <Cell col="143" displaytype="number" style="align:right middle;" text="bind:수수료_오렌지라이프_환수"/>
+                <Cell col="144" displaytype="number" style="align:right middle;" text="bind:수수료_오렌지라이프_자동차"/>
+                <Cell col="145" displaytype="number" style="align:right middle;" text="bind:수수료_오렌지라이프_일반"/>
+                <Cell col="146" displaytype="number" style="align:right middle;" text="bind:수수료_오렌지라이프_기타"/>
+                <Cell col="147" displaytype="number" style="align:right middle;" text="bind:수수료_오렌지라이프_합계"/>
+                <Cell col="148" displaytype="number" style="align:right middle;" text="bind:수수료_KB생명_신계약"/>
+                <Cell col="149" displaytype="number" style="align:right middle;" text="bind:수수료_KB생명_유지"/>
+                <Cell col="150" displaytype="number" style="align:right middle;" text="bind:수수료_KB생명_환수"/>
+                <Cell col="151" displaytype="number" style="align:right middle;" text="bind:수수료_KB생명_자동차"/>
+                <Cell col="152" displaytype="number" style="align:right middle;" text="bind:수수료_KB생명_일반"/>
+                <Cell col="153" displaytype="number" style="align:right middle;" text="bind:수수료_KB생명_기타"/>
+                <Cell col="154" displaytype="number" style="align:right middle;" text="bind:수수료_KB생명_합계"/>
+                <Cell col="155" displaytype="number" style="align:right middle;" text="bind:수수료_처브라이프생명_신계약"/>
+                <Cell col="156" displaytype="number" style="align:right middle;" text="bind:수수료_처브라이프생명_유지"/>
+                <Cell col="157" displaytype="number" style="align:right middle;" text="bind:수수료_처브라이프생명_환수"/>
+                <Cell col="158" displaytype="number" style="align:right middle;" text="bind:수수료_처브라이프생명_자동차"/>
+                <Cell col="159" displaytype="number" style="align:right middle;" text="bind:수수료_처브라이프생명_일반"/>
+                <Cell col="160" displaytype="number" style="align:right middle;" text="bind:수수료_처브라이프생명_기타"/>
+                <Cell col="161" displaytype="number" style="align:right middle;" text="bind:수수료_처브라이프생명_합계"/>
+                <Cell col="162" displaytype="number" style="align:right middle;" text="bind:수수료_푸르덴셜생명_신계약"/>
+                <Cell col="163" displaytype="number" style="align:right middle;" text="bind:수수료_푸르덴셜생명_유지"/>
+                <Cell col="164" displaytype="number" style="align:right middle;" text="bind:수수료_푸르덴셜생명_환수"/>
+                <Cell col="165" displaytype="number" style="align:right middle;" text="bind:수수료_푸르덴셜생명_자동차"/>
+                <Cell col="166" displaytype="number" style="align:right middle;" text="bind:수수료_푸르덴셜생명_일반"/>
+                <Cell col="167" displaytype="number" style="align:right middle;" text="bind:수수료_푸르덴셜생명_기타"/>
+                <Cell col="168" displaytype="number" style="align:right middle;" text="bind:수수료_푸르덴셜생명_합계"/>
+                <Cell col="169" displaytype="number" style="align:right middle;" text="bind:수수료_IBK연금_신계약"/>
+                <Cell col="170" displaytype="number" style="align:right middle;" text="bind:수수료_IBK연금_유지"/>
+                <Cell col="171" displaytype="number" style="align:right middle;" text="bind:수수료_IBK연금_환수"/>
+                <Cell col="172" displaytype="number" style="align:right middle;" text="bind:수수료_IBK연금_자동차"/>
+                <Cell col="173" displaytype="number" style="align:right middle;" text="bind:수수료_IBK연금_일반"/>
+                <Cell col="174" displaytype="number" style="align:right middle;" text="bind:수수료_IBK연금_기타"/>
+                <Cell col="175" displaytype="number" style="align:right middle;" text="bind:수수료_IBK연금_합계"/>
+                <Cell col="176" displaytype="number" style="align:right middle;" text="bind:수수료_카디프생명_신계약"/>
+                <Cell col="177" displaytype="number" style="align:right middle;" text="bind:수수료_카디프생명_유지"/>
+                <Cell col="178" displaytype="number" style="align:right middle;" text="bind:수수료_카디프생명_환수"/>
+                <Cell col="179" displaytype="number" style="align:right middle;" text="bind:수수료_카디프생명_자동차"/>
+                <Cell col="180" displaytype="number" style="align:right middle;" text="bind:수수료_카디프생명_일반"/>
+                <Cell col="181" displaytype="number" style="align:right middle;" text="bind:수수료_카디프생명_기타"/>
+                <Cell col="182" displaytype="number" style="align:right middle;" text="bind:수수료_카디프생명_합계"/>
+                <Cell col="183" displaytype="number" style="align:right middle;" text="bind:수수료_휴먼라이프_신계약"/>
+                <Cell col="184" displaytype="number" style="align:right middle;" text="bind:수수료_휴먼라이프_유지"/>
+                <Cell col="185" displaytype="number" style="align:right middle;" text="bind:수수료_휴먼라이프_환수"/>
+                <Cell col="186" displaytype="number" style="align:right middle;" text="bind:수수료_휴먼라이프_자동차"/>
+                <Cell col="187" displaytype="number" style="align:right middle;" text="bind:수수료_휴먼라이프_일반"/>
+                <Cell col="188" displaytype="number" style="align:right middle;" text="bind:수수료_휴먼라이프_기타"/>
+                <Cell col="189" displaytype="number" style="align:right middle;" text="bind:수수료_휴먼라이프_합계"/>
+                <Cell col="190" displaytype="number" style="align:right middle;" text="bind:수수료_KB손보_신계약"/>
+                <Cell col="191" displaytype="number" style="align:right middle;" text="bind:수수료_KB손보_유지"/>
+                <Cell col="192" displaytype="number" style="align:right middle;" text="bind:수수료_KB손보_환수"/>
+                <Cell col="193" displaytype="number" style="align:right middle;" text="bind:수수료_KB손보_자동차"/>
+                <Cell col="194" displaytype="number" style="align:right middle;" text="bind:수수료_KB손보_일반"/>
+                <Cell col="195" displaytype="number" style="align:right middle;" text="bind:수수료_KB손보_기타"/>
+                <Cell col="196" displaytype="number" style="align:right middle;" text="bind:수수료_KB손보_합계"/>
+                <Cell col="197" displaytype="number" style="align:right middle;" text="bind:수수료_DB손보_신계약"/>
+                <Cell col="198" displaytype="number" style="align:right middle;" text="bind:수수료_DB손보_유지"/>
+                <Cell col="199" displaytype="number" style="align:right middle;" text="bind:수수료_DB손보_환수"/>
+                <Cell col="200" displaytype="number" style="align:right middle;" text="bind:수수료_DB손보_자동차"/>
+                <Cell col="201" displaytype="number" style="align:right middle;" text="bind:수수료_DB손보_일반"/>
+                <Cell col="202" displaytype="number" style="align:right middle;" text="bind:수수료_DB손보_기타"/>
+                <Cell col="203" displaytype="number" style="align:right middle;" text="bind:수수료_DB손보_합계"/>
+                <Cell col="204" displaytype="number" style="align:right middle;" text="bind:수수료_MG손보_신계약"/>
+                <Cell col="205" displaytype="number" style="align:right middle;" text="bind:수수료_MG손보_유지"/>
+                <Cell col="206" displaytype="number" style="align:right middle;" text="bind:수수료_MG손보_환수"/>
+                <Cell col="207" displaytype="number" style="align:right middle;" text="bind:수수료_MG손보_자동차"/>
+                <Cell col="208" displaytype="number" style="align:right middle;" text="bind:수수료_MG손보_일반"/>
+                <Cell col="209" displaytype="number" style="align:right middle;" text="bind:수수료_MG손보_기타"/>
+                <Cell col="210" displaytype="number" style="align:right middle;" text="bind:수수료_MG손보_합계"/>
+                <Cell col="211" displaytype="number" style="align:right middle;" text="bind:수수료_AIG손보_신계약"/>
+                <Cell col="212" displaytype="number" style="align:right middle;" text="bind:수수료_AIG손보_유지"/>
+                <Cell col="213" displaytype="number" style="align:right middle;" text="bind:수수료_AIG손보_환수"/>
+                <Cell col="214" displaytype="number" style="align:right middle;" text="bind:수수료_AIG손보_자동차"/>
+                <Cell col="215" displaytype="number" style="align:right middle;" text="bind:수수료_AIG손보_일반"/>
+                <Cell col="216" displaytype="number" style="align:right middle;" text="bind:수수료_AIG손보_기타"/>
+                <Cell col="217" displaytype="number" style="align:right middle;" text="bind:수수료_AIG손보_합계"/>
+                <Cell col="218" displaytype="number" style="align:right middle;" text="bind:수수료_메리츠화재_신계약"/>
+                <Cell col="219" displaytype="number" style="align:right middle;" text="bind:수수료_메리츠화재_유지"/>
+                <Cell col="220" displaytype="number" style="align:right middle;" text="bind:수수료_메리츠화재_환수"/>
+                <Cell col="221" displaytype="number" style="align:right middle;" text="bind:수수료_메리츠화재_자동차"/>
+                <Cell col="222" displaytype="number" style="align:right middle;" text="bind:수수료_메리츠화재_일반"/>
+                <Cell col="223" displaytype="number" style="align:right middle;" text="bind:수수료_메리츠화재_기타"/>
+                <Cell col="224" displaytype="number" style="align:right middle;" text="bind:수수료_메리츠화재_합계"/>
+                <Cell col="225" displaytype="number" style="align:right middle;" text="bind:수수료_한화손보_신계약"/>
+                <Cell col="226" displaytype="number" style="align:right middle;" text="bind:수수료_한화손보_유지"/>
+                <Cell col="227" displaytype="number" style="align:right middle;" text="bind:수수료_한화손보_환수"/>
+                <Cell col="228" displaytype="number" style="align:right middle;" text="bind:수수료_한화손보_자동차"/>
+                <Cell col="229" displaytype="number" style="align:right middle;" text="bind:수수료_한화손보_일반"/>
+                <Cell col="230" displaytype="number" style="align:right middle;" text="bind:수수료_한화손보_기타"/>
+                <Cell col="231" displaytype="number" style="align:right middle;" text="bind:수수료_한화손보_합계"/>
+                <Cell col="232" displaytype="number" style="align:right middle;" text="bind:수수료_현대해상_신계약"/>
+                <Cell col="233" displaytype="number" style="align:right middle;" text="bind:수수료_현대해상_유지"/>
+                <Cell col="234" displaytype="number" style="align:right middle;" text="bind:수수료_현대해상_환수"/>
+                <Cell col="235" displaytype="number" style="align:right middle;" text="bind:수수료_현대해상_자동차"/>
+                <Cell col="236" displaytype="number" style="align:right middle;" text="bind:수수료_현대해상_일반"/>
+                <Cell col="237" displaytype="number" style="align:right middle;" text="bind:수수료_현대해상_기타"/>
+                <Cell col="238" displaytype="number" style="align:right middle;" text="bind:수수료_현대해상_합계"/>
+                <Cell col="239" displaytype="number" style="align:right middle;" text="bind:수수료_흥국화재_신계약"/>
+                <Cell col="240" displaytype="number" style="align:right middle;" text="bind:수수료_흥국화재_유지"/>
+                <Cell col="241" displaytype="number" style="align:right middle;" text="bind:수수료_흥국화재_환수"/>
+                <Cell col="242" displaytype="number" style="align:right middle;" text="bind:수수료_흥국화재_자동차"/>
+                <Cell col="243" displaytype="number" style="align:right middle;" text="bind:수수료_흥국화재_일반"/>
+                <Cell col="244" displaytype="number" style="align:right middle;" text="bind:수수료_흥국화재_기타"/>
+                <Cell col="245" displaytype="number" style="align:right middle;" text="bind:수수료_흥국화재_합계"/>
+                <Cell col="246" displaytype="number" style="align:right middle;" text="bind:수수료_롯데손보_신계약"/>
+                <Cell col="247" displaytype="number" style="align:right middle;" text="bind:수수료_롯데손보_유지"/>
+                <Cell col="248" displaytype="number" style="align:right middle;" text="bind:수수료_롯데손보_환수"/>
+                <Cell col="249" displaytype="number" style="align:right middle;" text="bind:수수료_롯데손보_자동차"/>
+                <Cell col="250" displaytype="number" style="align:right middle;" text="bind:수수료_롯데손보_일반"/>
+                <Cell col="251" displaytype="number" style="align:right middle;" text="bind:수수료_롯데손보_기타"/>
+                <Cell col="252" displaytype="number" style="align:right middle;" text="bind:수수료_롯데손보_합계"/>
+                <Cell col="253" displaytype="number" style="align:right middle;" text="bind:수수료_삼성화재_신계약"/>
+                <Cell col="254" displaytype="number" style="align:right middle;" text="bind:수수료_삼성화재_유지"/>
+                <Cell col="255" displaytype="number" style="align:right middle;" text="bind:수수료_삼성화재_환수"/>
+                <Cell col="256" displaytype="number" style="align:right middle;" text="bind:수수료_삼성화재_자동차"/>
+                <Cell col="257" displaytype="number" style="align:right middle;" text="bind:수수료_삼성화재_일반"/>
+                <Cell col="258" displaytype="number" style="align:right middle;" text="bind:수수료_삼성화재_기타"/>
+                <Cell col="259" displaytype="number" style="align:right middle;" text="bind:수수료_삼성화재_합계"/>
+                <Cell col="260" displaytype="number" style="align:right middle;" text="bind:수수료_하나손보_신계약"/>
+                <Cell col="261" displaytype="number" style="align:right middle;" text="bind:수수료_하나손보_유지"/>
+                <Cell col="262" displaytype="number" style="align:right middle;" text="bind:수수료_하나손보_환수"/>
+                <Cell col="263" displaytype="number" style="align:right middle;" text="bind:수수료_하나손보_자동차"/>
+                <Cell col="264" displaytype="number" style="align:right middle;" text="bind:수수료_하나손보_일반"/>
+                <Cell col="265" displaytype="number" style="align:right middle;" text="bind:수수료_하나손보_기타"/>
+                <Cell col="266" displaytype="number" style="align:right middle;" text="bind:수수료_하나손보_합계"/>
+                <Cell col="267" displaytype="number" style="align:right middle;" text="bind:수수료_농협손보_신계약"/>
+                <Cell col="268" displaytype="number" style="align:right middle;" text="bind:수수료_농협손보_유지"/>
+                <Cell col="269" displaytype="number" style="align:right middle;" text="bind:수수료_농협손보_환수"/>
+                <Cell col="270" displaytype="number" style="align:right middle;" text="bind:수수료_농협손보_자동차"/>
+                <Cell col="271" displaytype="number" style="align:right middle;" text="bind:수수료_농협손보_일반"/>
+                <Cell col="272" displaytype="number" style="align:right middle;" text="bind:수수료_농협손보_기타"/>
+                <Cell col="273" displaytype="number" style="align:right middle;" text="bind:수수료_농협손보_합계"/>
+                <Cell col="274" displaytype="number" style="align:right middle;" text="bind:수수료_처브손보_신계약"/>
+                <Cell col="275" displaytype="number" style="align:right middle;" text="bind:수수료_처브손보_유지"/>
+                <Cell col="276" displaytype="number" style="align:right middle;" text="bind:수수료_처브손보_환수"/>
+                <Cell col="277" displaytype="number" style="align:right middle;" text="bind:수수료_처브손보_자동차"/>
+                <Cell col="278" displaytype="number" style="align:right middle;" text="bind:수수료_처브손보_일반"/>
+                <Cell col="279" displaytype="number" style="align:right middle;" text="bind:수수료_처브손보_기타"/>
+                <Cell col="280" displaytype="number" style="align:right middle;" text="bind:수수료_처브손보_합계"/>
+              </Band>
+            </Format>
+            <Format id="f_sum">
+              <Columns>
+                <Column size="60"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+              </Columns>
+              <Rows>
+                <Row size="24" band="head"/>
+                <Row size="24"/>
+              </Rows>
+              <Band id="head">
+                <Cell displaytype="normal" text="업적년월"/>
+                <Cell col="1" displaytype="normal" text="사원코드"/>
+                <Cell col="2" displaytype="normal" text="사원명"/>
+                <Cell col="3" displaytype="normal" text="본부명"/>
+                <Cell col="4" displaytype="normal" text="지사명"/>
+                <Cell col="5" displaytype="normal" text="지점명"/>
+                <Cell col="6" displaytype="normal" text="센터명"/>
+                <Cell col="7" displaytype="normal" text="팀명"/>
+                <Cell col="8" displaytype="normal" text="전체합계"/>
+                <Cell col="9" displaytype="normal" text="생보합계"/>
+                <Cell col="10" displaytype="normal" text="손보합계"/>
+                <Cell col="11" displaytype="normal" text="교보생명"/>
+                <Cell col="12" displaytype="normal" text="DB생명"/>
+                <Cell col="13" displaytype="normal" text="동양생명"/>
+                <Cell col="14" displaytype="normal" text="흥국생명"/>
+                <Cell col="15" displaytype="normal" text="KDB생명"/>
+                <Cell col="16" displaytype="normal" text="미래에셋생명"/>
+                <Cell col="17" displaytype="normal" text="한화생명"/>
+                <Cell col="18" displaytype="normal" text="삼성생명"/>
+                <Cell col="19" displaytype="normal" text="AIA생명"/>
+                <Cell col="20" displaytype="normal" text="ABL생명"/>
+                <Cell col="21" displaytype="normal" text="(구)신한생명"/>
+                <Cell col="22" displaytype="normal" text="메트라이프"/>
+                <Cell col="23" displaytype="normal" text="iM라이프"/>
+                <Cell col="24" displaytype="normal" text="라이나생명"/>
+                <Cell col="25" displaytype="normal" text="NH생명"/>
+                <Cell col="26" displaytype="normal" text="푸본현대생명"/>
+                <Cell col="27" displaytype="normal" text="신한라이프"/>
+                <Cell col="28" displaytype="normal" text="KB생명"/>
+                <Cell col="29" displaytype="normal" text="처브라이프생명"/>
+                <Cell col="30" displaytype="normal" text="푸르덴셜생명"/>
+                <Cell col="31" displaytype="normal" text="IBK연금"/>
+                <Cell col="32" displaytype="normal" text="카디프생명"/>
+                <Cell col="33" displaytype="normal" text="휴먼라이프"/>
+                <Cell col="34" displaytype="normal" text="KB손보"/>
+                <Cell col="35" displaytype="normal" text="DB손보"/>
+                <Cell col="36" displaytype="normal" text="MG손보"/>
+                <Cell col="37" displaytype="normal" text="AIG손보"/>
+                <Cell col="38" displaytype="normal" text="메리츠화재"/>
+                <Cell col="39" displaytype="normal" text="한화손보"/>
+                <Cell col="40" displaytype="normal" text="현대해상"/>
+                <Cell col="41" displaytype="normal" text="흥국화재"/>
+                <Cell col="42" displaytype="normal" text="롯데손보"/>
+                <Cell col="43" displaytype="normal" text="삼성화재"/>
+                <Cell col="44" displaytype="normal" text="하나손보"/>
+                <Cell col="45" displaytype="normal" text="농협손보"/>
+                <Cell col="46" displaytype="normal" text="라이나손보"/>
+              </Band>
+              <Band id="body">
+                <Cell displaytype="date" style="align:center middle;" text="bind:업적년월" mask="yyyy-MM" calendardisplaynulltype="none"/>
+                <Cell col="1" displaytype="text" style="align:center middle;" text="bind:수령사원코드"/>
+                <Cell col="2" displaytype="text" style="align:center middle;" text="bind:수령사원명"/>
+                <Cell col="3" displaytype="text" text="bind:본부명"/>
+                <Cell col="4" displaytype="text" text="bind:지사명"/>
+                <Cell col="5" displaytype="text" text="bind:지점명"/>
+                <Cell col="6" displaytype="text" text="bind:센터명"/>
+                <Cell col="7" displaytype="text" text="bind:팀명"/>
+                <Cell col="8" displaytype="number" style="align:right middle;" text="bind:수수료_전체_합계"/>
+                <Cell col="9" displaytype="number" style="align:right middle;" text="bind:수수료_생보_합계"/>
+                <Cell col="10" displaytype="number" style="align:right middle;" text="bind:수수료_손보_합계"/>
+                <Cell col="11" displaytype="number" style="align:right middle;" text="bind:수수료_교보생명_합계"/>
+                <Cell col="12" displaytype="number" style="align:right middle;" text="bind:수수료_DB생명_합계"/>
+                <Cell col="13" displaytype="number" style="align:right middle;" text="bind:수수료_동양생명_합계"/>
+                <Cell col="14" displaytype="number" style="align:right middle;" text="bind:수수료_흥국생명_합계"/>
+                <Cell col="15" displaytype="number" style="align:right middle;" text="bind:수수료_KDB생명_합계"/>
+                <Cell col="16" displaytype="number" style="align:right middle;" text="bind:수수료_미래에셋생명_합계"/>
+                <Cell col="17" displaytype="number" style="align:right middle;" text="bind:수수료_한화생명_합계"/>
+                <Cell col="18" displaytype="number" style="align:right middle;" text="bind:수수료_삼성생명_합계"/>
+                <Cell col="19" displaytype="number" style="align:right middle;" text="bind:수수료_AIA생명_합계"/>
+                <Cell col="20" displaytype="number" style="align:right middle;" text="bind:수수료_ABL생명_합계"/>
+                <Cell col="21" displaytype="number" style="align:right middle;" text="bind:수수료_구신한생명_합계"/>
+                <Cell col="22" displaytype="number" style="align:right middle;" text="bind:수수료_메트라이프_합계"/>
+                <Cell col="23" displaytype="number" style="align:right middle;" text="bind:수수료_DGB생명_합계"/>
+                <Cell col="24" displaytype="number" style="align:right middle;" text="bind:수수료_라이나생명_합계"/>
+                <Cell col="25" displaytype="number" style="align:right middle;" text="bind:수수료_NH생명_합계"/>
+                <Cell col="26" displaytype="number" style="align:right middle;" text="bind:수수료_푸본현대생명_합계"/>
+                <Cell col="27" displaytype="number" style="align:right middle;" text="bind:수수료_신한라이프_합계"/>
+                <Cell col="28" displaytype="number" style="align:right middle;" text="bind:수수료_KB생명_합계"/>
+                <Cell col="29" displaytype="number" style="align:right middle;" text="bind:수수료_처브라이프생명_합계"/>
+                <Cell col="30" displaytype="number" style="align:right middle;" text="bind:수수료_푸르덴셜생명_합계"/>
+                <Cell col="31" displaytype="number" style="align:right middle;" text="bind:수수료_IBK연금_합계"/>
+                <Cell col="32" displaytype="number" style="align:right middle;" text="bind:수수료_카디프생명_합계"/>
+                <Cell col="33" displaytype="number" style="align:right middle;" text="bind:수수료_휴먼라이프_합계"/>
+                <Cell col="34" displaytype="number" style="align:right middle;" text="bind:수수료_KB손보_합계"/>
+                <Cell col="35" displaytype="number" style="align:right middle;" text="bind:수수료_DB손보_합계"/>
+                <Cell col="36" displaytype="number" style="align:right middle;" text="bind:수수료_MG손보_합계"/>
+                <Cell col="37" displaytype="number" style="align:right middle;" text="bind:수수료_AIG손보_합계"/>
+                <Cell col="38" displaytype="number" style="align:right middle;" text="bind:수수료_메리츠화재_합계"/>
+                <Cell col="39" displaytype="number" style="align:right middle;" text="bind:수수료_한화손보_합계"/>
+                <Cell col="40" displaytype="number" style="align:right middle;" text="bind:수수료_현대해상_합계"/>
+                <Cell col="41" displaytype="number" style="align:right middle;" text="bind:수수료_흥국화재_합계"/>
+                <Cell col="42" displaytype="number" style="align:right middle;" text="bind:수수료_롯데손보_합계"/>
+                <Cell col="43" displaytype="number" style="align:right middle;" text="bind:수수료_삼성화재_합계"/>
+                <Cell col="44" displaytype="number" style="align:right middle;" text="bind:수수료_하나손보_합계"/>
+                <Cell col="45" displaytype="number" style="align:right middle;" text="bind:수수료_농협손보_합계"/>
+                <Cell col="46" displaytype="normal" text="bind:수수료_처브손보_합계"/>
+              </Band>
+            </Format>
+          </Formats>
+        </exGrid>
+        <Div id="div_search" taborder="3" position2="absolute l:0 r:0 t:0 h:70" positiontype="position2" scrollbars="none" class="div_WFSA_SearchBg">
+          <Layouts>
+            <Layout width="1041" height="67">
+              <Static id="stc_09" text="20" visible="false" position2="absolute l:0 w:20 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_35" text="10" visible="false" position2="absolute l:20 r:20 t:0 h:10" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Button id="btn_testCommonBtn" taborder="23" visible="false" position2="absolute r:0 w:16 t:1px h:18" style="background:cornflowerblue stretch 8,8 left top;" positiontype="position2"/>
+              <Static id="stc_01" text="10" visible="false" position2="absolute l:20 r:20 t:58 h:10" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="sta_cdParentSearch" text="업적년월" onclick="div_search_sta_cdParentSearch_onclick" class="sta_WFSA_Label" position2="absolute l:20 w:73 t:36 h:21" positiontype="position2"/>
+              <Static id="stc_03" text="15" visible="false" position2="absolute l:78 w:15 t:34 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="sta_cdParentSearch01" text="사원" onclick="div_search_sta_cdParentSearch_onclick" class="sta_WFSA_Label" position2="absolute l:424 w:43 t:37 h:21" positiontype="position2"/>
+              <Static id="stc_04" text="15" visible="false" position2="absolute l:409 w:15 t:36 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_05" text="15" onclick="div_search_stc_05_onclick" visible="false" position2="absolute l:456 w:15 t:36 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Edit id="edt_sawon_cd" taborder="25" enable="false" position2="absolute l:471 w:77 t:36 h:22" style=":disabled {padding:0 5 0 5;align:center middle;}" positiontype="position2"/>
+              <Edit id="edt_sawon_nm" taborder="26" enable="false" position2="absolute l:550 w:81 t:36 h:22" positiontype="position2"/>
+              <Button id="btn_schSawon" taborder="27" onclick="div_search_btn_schSawon_onclick" class="btn_WF_Search" position2="absolute l:633 w:20 t:36 h:22" positiontype="position2"/>
+              <Button id="btn_initSawon" taborder="28" text=".." onclick="div_search_btn_initSawon_onclick" position2="absolute l:655 w:20 t:36 h:22" positiontype="position2"/>
+              <Static id="stc_10" text="15" visible="false" position2="absolute l:78 w:15 t:36 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_11" text="15" visible="false" position2="absolute l:675 w:15 t:36 h:22" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_13" text="20" visible="false" position2="absolute l:0 w:20 t:36 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <cp_periodMonthCal_btn id="cpcal_sDate" position2="absolute l:93 w:321 t:36 h:24" titletext="Period Month" taborder="36" text="cp_periodMonthCal_btn00" scrollbars="none" positiontype="position2"/>
+              <Static id="stc_23" text="5" visible="false" position2="absolute l:19 w:1001 t:31 h:5" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_00" text="15" visible="false" position2="absolute l:78 w:15 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_02" text="15" visible="false" position2="absolute l:465 w:15 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <exOrgan id="exOrg_dept" taborder="37" position2="absolute l:93 w:623 t:10 h:21" onclick="fn_datasetClear" scrollbars="none" SetComboCnt="5" SetDeptCode="0000000000" SetCallEvent="" setType="search" positiontype="position2"/>
+              <Static id="sta_dept" text="조직" class="sta_WFSA_Label" position2="absolute l:20 w:70 t:10 h:21" positiontype="position2"/>
+              <Radio id="rdo_viewType" taborder="38" columncount="0" rowcount="0" index="0" codecolumn="codecolumn" datacolumn="datacolumn" direction="vertical" position2="absolute l:742 w:124 t:36 h:22" positiontype="position2" onitemchanged="div_search_rdo_viewType_onitemchanged">
+                <Dataset id="innerdataset">
+                  <ColumnInfo>
+                    <Column id="codecolumn" size="256"/>
+                    <Column id="datacolumn" size="256"/>
+                  </ColumnInfo>
+                  <Rows>
+                    <Row>
+                      <Col id="codecolumn">f_sum</Col>
+                      <Col id="datacolumn">전체</Col>
+                    </Row>
+                    <Row>
+                      <Col id="codecolumn">default</Col>
+                      <Col id="datacolumn">상세</Col>
+                    </Row>
+                  </Rows>
+                </Dataset>
+              </Radio>
+              <Static id="sta_cdParentSearch00" text="선택" onclick="div_search_sta_cdParentSearch_onclick" class="sta_WFSA_Label" position2="absolute l:691 w:43 t:37 h:21" positiontype="position2"/>
+              <Static id="stc_06" text="15" onclick="div_search_stc_05_onclick" visible="false" position2="absolute l:723 w:15 t:36 h:22" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Button id="btn_dwnExcel" taborder="39" text="csv 내려받기" position2="absolute l:870 w:104 t:36 h:21" positiontype="position2" style="font:dotum,9,bold;" onclick="div_search_btn_dwnExcel_onclick"/>
+              <Button id="btn_dwnExcel2" taborder="40" text="csv 내려받기2" position2="absolute l:978 w:104 t:36 h:21" positiontype="position2" style="font:dotum,9,bold;" onclick="div_search_btn_dwnExcel2_onclick"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Static id="sta_gridListCnt" text="[총 &lt;b v='true'&gt;0&lt;/b&gt; 건]" usedecorate="true" class="sta_WF_GridCount" position2="absolute r:0 w:178 t:101 h:19" positiontype="position2"/>
+        <Static id="Static10" text="※ 기간조회는 사원선택하신경우만 가능합니다." position2="absolute l:0 w:1272 t:84 h:19" positiontype="position2" style="color:#0000a0ff;font:dotum,9,bold;"/>
+        <Static id="Static00" text="※ 조회된 조직정보는 업적년월 집계당시 조직입니다." position2="absolute l:0 w:1272 t:100 h:19" positiontype="position2" style="color:#0000a0ff;font:dotum,9,bold;"/>
+      </Layout>
+    </Layouts>
+    <Objects>
+      <Dataset id="ds_input" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="시작년월" size="255" type="STRING"/>
+          <Column id="종료년월" type="STRING" size="256"/>
+          <Column id="사원코드" size="15" type="STRING"/>
+          <Column id="구분" size="10" type="STRING"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_list" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="업적년월" type="STRING" size="255"/>
+          <Column id="수령사원코드" type="STRING" size="255"/>
+          <Column id="수령사원명" type="STRING" size="255"/>
+          <Column id="본부코드" type="STRING" size="255"/>
+          <Column id="본부명" type="STRING" size="255"/>
+          <Column id="지사코드" type="STRING" size="255"/>
+          <Column id="지사명" type="STRING" size="255"/>
+          <Column id="지점코드" type="STRING" size="255"/>
+          <Column id="지점명" type="STRING" size="255"/>
+          <Column id="센터코드" type="STRING" size="255"/>
+          <Column id="센터명" type="STRING" size="255"/>
+          <Column id="팀코드" type="STRING" size="255"/>
+          <Column id="팀명" type="STRING" size="255"/>
+          <Column id="수수료_전체_신계약" type="STRING" size="255"/>
+          <Column id="수수료_전체_유지" type="STRING" size="255"/>
+          <Column id="수수료_전체_환수" type="STRING" size="255"/>
+          <Column id="수수료_전체_자동차" type="STRING" size="255"/>
+          <Column id="수수료_전체_일반" type="STRING" size="255"/>
+          <Column id="수수료_전체_기타" type="STRING" size="255"/>
+          <Column id="수수료_전체_합계" type="STRING" size="255"/>
+          <Column id="수수료_생보_신계약" type="STRING" size="255"/>
+          <Column id="수수료_생보_유지" type="STRING" size="255"/>
+          <Column id="수수료_생보_환수" type="STRING" size="255"/>
+          <Column id="수수료_생보_자동차" type="STRING" size="255"/>
+          <Column id="수수료_생보_일반" type="STRING" size="255"/>
+          <Column id="수수료_생보_기타" type="STRING" size="255"/>
+          <Column id="수수료_생보_합계" type="STRING" size="255"/>
+          <Column id="수수료_손보_신계약" type="STRING" size="255"/>
+          <Column id="수수료_손보_유지" type="STRING" size="255"/>
+          <Column id="수수료_손보_환수" type="STRING" size="255"/>
+          <Column id="수수료_손보_자동차" type="STRING" size="255"/>
+          <Column id="수수료_손보_일반" type="STRING" size="255"/>
+          <Column id="수수료_손보_기타" type="STRING" size="255"/>
+          <Column id="수수료_손보_합계" type="STRING" size="255"/>
+          <Column id="수수료_교보생명_신계약" type="STRING" size="255"/>
+          <Column id="수수료_교보생명_유지" type="STRING" size="255"/>
+          <Column id="수수료_교보생명_환수" type="STRING" size="255"/>
+          <Column id="수수료_교보생명_자동차" type="STRING" size="255"/>
+          <Column id="수수료_교보생명_일반" type="STRING" size="255"/>
+          <Column id="수수료_교보생명_기타" type="STRING" size="255"/>
+          <Column id="수수료_교보생명_합계" type="STRING" size="255"/>
+          <Column id="수수료_DB생명_신계약" type="STRING" size="255"/>
+          <Column id="수수료_DB생명_유지" type="STRING" size="255"/>
+          <Column id="수수료_DB생명_환수" type="STRING" size="255"/>
+          <Column id="수수료_DB생명_자동차" type="STRING" size="255"/>
+          <Column id="수수료_DB생명_일반" type="STRING" size="255"/>
+          <Column id="수수료_DB생명_기타" type="STRING" size="255"/>
+          <Column id="수수료_DB생명_합계" type="STRING" size="255"/>
+          <Column id="수수료_동양생명_신계약" type="STRING" size="255"/>
+          <Column id="수수료_동양생명_유지" type="STRING" size="255"/>
+          <Column id="수수료_동양생명_환수" type="STRING" size="255"/>
+          <Column id="수수료_동양생명_자동차" type="STRING" size="255"/>
+          <Column id="수수료_동양생명_일반" type="STRING" size="255"/>
+          <Column id="수수료_동양생명_기타" type="STRING" size="255"/>
+          <Column id="수수료_동양생명_합계" type="STRING" size="255"/>
+          <Column id="수수료_흥국생명_신계약" type="STRING" size="255"/>
+          <Column id="수수료_흥국생명_유지" type="STRING" size="255"/>
+          <Column id="수수료_흥국생명_환수" type="STRING" size="255"/>
+          <Column id="수수료_흥국생명_자동차" type="STRING" size="255"/>
+          <Column id="수수료_흥국생명_일반" type="STRING" size="255"/>
+          <Column id="수수료_흥국생명_기타" type="STRING" size="255"/>
+          <Column id="수수료_흥국생명_합계" type="STRING" size="255"/>
+          <Column id="수수료_KDB생명_신계약" type="STRING" size="255"/>
+          <Column id="수수료_KDB생명_유지" type="STRING" size="255"/>
+          <Column id="수수료_KDB생명_환수" type="STRING" size="255"/>
+          <Column id="수수료_KDB생명_자동차" type="STRING" size="255"/>
+          <Column id="수수료_KDB생명_일반" type="STRING" size="255"/>
+          <Column id="수수료_KDB생명_기타" type="STRING" size="255"/>
+          <Column id="수수료_KDB생명_합계" type="STRING" size="255"/>
+          <Column id="수수료_미래에셋생명_신계약" type="STRING" size="255"/>
+          <Column id="수수료_미래에셋생명_유지" type="STRING" size="255"/>
+          <Column id="수수료_미래에셋생명_환수" type="STRING" size="255"/>
+          <Column id="수수료_미래에셋생명_자동차" type="STRING" size="255"/>
+          <Column id="수수료_미래에셋생명_일반" type="STRING" size="255"/>
+          <Column id="수수료_미래에셋생명_기타" type="STRING" size="255"/>
+          <Column id="수수료_미래에셋생명_합계" type="STRING" size="255"/>
+          <Column id="수수료_한화생명_신계약" type="STRING" size="255"/>
+          <Column id="수수료_한화생명_유지" type="STRING" size="255"/>
+          <Column id="수수료_한화생명_환수" type="STRING" size="255"/>
+          <Column id="수수료_한화생명_자동차" type="STRING" size="255"/>
+          <Column id="수수료_한화생명_일반" type="STRING" size="255"/>
+          <Column id="수수료_한화생명_기타" type="STRING" size="255"/>
+          <Column id="수수료_한화생명_합계" type="STRING" size="255"/>
+          <Column id="수수료_삼성생명_신계약" type="STRING" size="255"/>
+          <Column id="수수료_삼성생명_유지" type="STRING" size="255"/>
+          <Column id="수수료_삼성생명_환수" type="STRING" size="255"/>
+          <Column id="수수료_삼성생명_자동차" type="STRING" size="255"/>
+          <Column id="수수료_삼성생명_일반" type="STRING" size="255"/>
+          <Column id="수수료_삼성생명_기타" type="STRING" size="255"/>
+          <Column id="수수료_삼성생명_합계" type="STRING" size="255"/>
+          <Column id="수수료_AIA생명_신계약" type="STRING" size="255"/>
+          <Column id="수수료_AIA생명_유지" type="STRING" size="255"/>
+          <Column id="수수료_AIA생명_환수" type="STRING" size="255"/>
+          <Column id="수수료_AIA생명_자동차" type="STRING" size="255"/>
+          <Column id="수수료_AIA생명_일반" type="STRING" size="255"/>
+          <Column id="수수료_AIA생명_기타" type="STRING" size="255"/>
+          <Column id="수수료_AIA생명_합계" type="STRING" size="255"/>
+          <Column id="수수료_ABL생명_신계약" type="STRING" size="255"/>
+          <Column id="수수료_ABL생명_유지" type="STRING" size="255"/>
+          <Column id="수수료_ABL생명_환수" type="STRING" size="255"/>
+          <Column id="수수료_ABL생명_자동차" type="STRING" size="255"/>
+          <Column id="수수료_ABL생명_일반" type="STRING" size="255"/>
+          <Column id="수수료_ABL생명_기타" type="STRING" size="255"/>
+          <Column id="수수료_ABL생명_합계" type="STRING" size="255"/>
+          <Column id="수수료_신한생명_신계약" type="STRING" size="255"/>
+          <Column id="수수료_신한생명_유지" type="STRING" size="255"/>
+          <Column id="수수료_신한생명_환수" type="STRING" size="255"/>
+          <Column id="수수료_신한생명_자동차" type="STRING" size="255"/>
+          <Column id="수수료_신한생명_일반" type="STRING" size="255"/>
+          <Column id="수수료_신한생명_기타" type="STRING" size="255"/>
+          <Column id="수수료_신한생명_합계" type="STRING" size="255"/>
+          <Column id="수수료_메트라이프_신계약" type="STRING" size="255"/>
+          <Column id="수수료_메트라이프_유지" type="STRING" size="255"/>
+          <Column id="수수료_메트라이프_환수" type="STRING" size="255"/>
+          <Column id="수수료_메트라이프_자동차" type="STRING" size="255"/>
+          <Column id="수수료_메트라이프_일반" type="STRING" size="255"/>
+          <Column id="수수료_메트라이프_기타" type="STRING" size="255"/>
+          <Column id="수수료_메트라이프_합계" type="STRING" size="255"/>
+          <Column id="수수료_DGB생명_신계약" type="STRING" size="255"/>
+          <Column id="수수료_DGB생명_유지" type="STRING" size="255"/>
+          <Column id="수수료_DGB생명_환수" type="STRING" size="255"/>
+          <Column id="수수료_DGB생명_자동차" type="STRING" size="255"/>
+          <Column id="수수료_DGB생명_일반" type="STRING" size="255"/>
+          <Column id="수수료_DGB생명_기타" type="STRING" size="255"/>
+          <Column id="수수료_DGB생명_합계" type="STRING" size="255"/>
+          <Column id="수수료_라이나생명_신계약" type="STRING" size="255"/>
+          <Column id="수수료_라이나생명_유지" type="STRING" size="255"/>
+          <Column id="수수료_라이나생명_환수" type="STRING" size="255"/>
+          <Column id="수수료_라이나생명_자동차" type="STRING" size="255"/>
+          <Column id="수수료_라이나생명_일반" type="STRING" size="255"/>
+          <Column id="수수료_라이나생명_기타" type="STRING" size="255"/>
+          <Column id="수수료_라이나생명_합계" type="STRING" size="255"/>
+          <Column id="수수료_NH생명_신계약" type="STRING" size="255"/>
+          <Column id="수수료_NH생명_유지" type="STRING" size="255"/>
+          <Column id="수수료_NH생명_환수" type="STRING" size="255"/>
+          <Column id="수수료_NH생명_자동차" type="STRING" size="255"/>
+          <Column id="수수료_NH생명_일반" type="STRING" size="255"/>
+          <Column id="수수료_NH생명_기타" type="STRING" size="255"/>
+          <Column id="수수료_NH생명_합계" type="STRING" size="255"/>
+          <Column id="수수료_푸본현대생명_신계약" type="STRING" size="255"/>
+          <Column id="수수료_푸본현대생명_유지" type="STRING" size="255"/>
+          <Column id="수수료_푸본현대생명_환수" type="STRING" size="255"/>
+          <Column id="수수료_푸본현대생명_자동차" type="STRING" size="255"/>
+          <Column id="수수료_푸본현대생명_일반" type="STRING" size="255"/>
+          <Column id="수수료_푸본현대생명_기타" type="STRING" size="255"/>
+          <Column id="수수료_푸본현대생명_합계" type="STRING" size="255"/>
+          <Column id="수수료_오렌지라이프_신계약" type="STRING" size="255"/>
+          <Column id="수수료_오렌지라이프_유지" type="STRING" size="255"/>
+          <Column id="수수료_오렌지라이프_환수" type="STRING" size="255"/>
+          <Column id="수수료_오렌지라이프_자동차" type="STRING" size="255"/>
+          <Column id="수수료_오렌지라이프_일반" type="STRING" size="255"/>
+          <Column id="수수료_오렌지라이프_기타" type="STRING" size="255"/>
+          <Column id="수수료_오렌지라이프_합계" type="STRING" size="255"/>
+          <Column id="수수료_KB생명_신계약" type="STRING" size="255"/>
+          <Column id="수수료_KB생명_유지" type="STRING" size="255"/>
+          <Column id="수수료_KB생명_환수" type="STRING" size="255"/>
+          <Column id="수수료_KB생명_자동차" type="STRING" size="255"/>
+          <Column id="수수료_KB생명_일반" type="STRING" size="255"/>
+          <Column id="수수료_KB생명_기타" type="STRING" size="255"/>
+          <Column id="수수료_KB생명_합계" type="STRING" size="255"/>
+          <Column id="수수료_처브라이프생명_신계약" type="STRING" size="255"/>
+          <Column id="수수료_처브라이프생명_유지" type="STRING" size="255"/>
+          <Column id="수수료_처브라이프생명_환수" type="STRING" size="255"/>
+          <Column id="수수료_처브라이프생명_자동차" type="STRING" size="255"/>
+          <Column id="수수료_처브라이프생명_일반" type="STRING" size="255"/>
+          <Column id="수수료_처브라이프생명_기타" type="STRING" size="255"/>
+          <Column id="수수료_처브라이프생명_합계" type="STRING" size="255"/>
+          <Column id="수수료_푸르덴셜생명_신계약" type="STRING" size="255"/>
+          <Column id="수수료_푸르덴셜생명_유지" type="STRING" size="255"/>
+          <Column id="수수료_푸르덴셜생명_환수" type="STRING" size="255"/>
+          <Column id="수수료_푸르덴셜생명_자동차" type="STRING" size="255"/>
+          <Column id="수수료_푸르덴셜생명_일반" type="STRING" size="255"/>
+          <Column id="수수료_푸르덴셜생명_기타" type="STRING" size="255"/>
+          <Column id="수수료_푸르덴셜생명_합계" type="STRING" size="255"/>
+          <Column id="수수료_IBK연금_신계약" type="STRING" size="255"/>
+          <Column id="수수료_IBK연금_유지" type="STRING" size="255"/>
+          <Column id="수수료_IBK연금_환수" type="STRING" size="255"/>
+          <Column id="수수료_IBK연금_자동차" type="STRING" size="255"/>
+          <Column id="수수료_IBK연금_일반" type="STRING" size="255"/>
+          <Column id="수수료_IBK연금_기타" type="STRING" size="255"/>
+          <Column id="수수료_IBK연금_합계" type="STRING" size="255"/>
+          <Column id="수수료_카디프생명_신계약" type="STRING" size="255"/>
+          <Column id="수수료_카디프생명_유지" type="STRING" size="255"/>
+          <Column id="수수료_카디프생명_환수" type="STRING" size="255"/>
+          <Column id="수수료_카디프생명_자동차" type="STRING" size="255"/>
+          <Column id="수수료_카디프생명_일반" type="STRING" size="255"/>
+          <Column id="수수료_카디프생명_기타" type="STRING" size="255"/>
+          <Column id="수수료_카디프생명_합계" type="STRING" size="255"/>
+          <Column id="수수료_휴먼라이프_신계약" type="STRING" size="255"/>
+          <Column id="수수료_휴먼라이프_유지" type="STRING" size="255"/>
+          <Column id="수수료_휴먼라이프_환수" type="STRING" size="255"/>
+          <Column id="수수료_휴먼라이프_자동차" type="STRING" size="255"/>
+          <Column id="수수료_휴먼라이프_일반" type="STRING" size="255"/>
+          <Column id="수수료_휴먼라이프_기타" type="STRING" size="255"/>
+          <Column id="수수료_휴먼라이프_합계" type="STRING" size="255"/>
+          <Column id="수수료_KB손보_신계약" type="STRING" size="255"/>
+          <Column id="수수료_KB손보_유지" type="STRING" size="255"/>
+          <Column id="수수료_KB손보_환수" type="STRING" size="255"/>
+          <Column id="수수료_KB손보_자동차" type="STRING" size="255"/>
+          <Column id="수수료_KB손보_일반" type="STRING" size="255"/>
+          <Column id="수수료_KB손보_기타" type="STRING" size="255"/>
+          <Column id="수수료_KB손보_합계" type="STRING" size="255"/>
+          <Column id="수수료_DB손보_신계약" type="STRING" size="255"/>
+          <Column id="수수료_DB손보_유지" type="STRING" size="255"/>
+          <Column id="수수료_DB손보_환수" type="STRING" size="255"/>
+          <Column id="수수료_DB손보_자동차" type="STRING" size="255"/>
+          <Column id="수수료_DB손보_일반" type="STRING" size="255"/>
+          <Column id="수수료_DB손보_기타" type="STRING" size="255"/>
+          <Column id="수수료_DB손보_합계" type="STRING" size="255"/>
+          <Column id="수수료_MG손보_신계약" type="STRING" size="255"/>
+          <Column id="수수료_MG손보_유지" type="STRING" size="255"/>
+          <Column id="수수료_MG손보_환수" type="STRING" size="255"/>
+          <Column id="수수료_MG손보_자동차" type="STRING" size="255"/>
+          <Column id="수수료_MG손보_일반" type="STRING" size="255"/>
+          <Column id="수수료_MG손보_기타" type="STRING" size="255"/>
+          <Column id="수수료_MG손보_합계" type="STRING" size="255"/>
+          <Column id="수수료_AIG손보_신계약" type="STRING" size="255"/>
+          <Column id="수수료_AIG손보_유지" type="STRING" size="255"/>
+          <Column id="수수료_AIG손보_환수" type="STRING" size="255"/>
+          <Column id="수수료_AIG손보_자동차" type="STRING" size="255"/>
+          <Column id="수수료_AIG손보_일반" type="STRING" size="255"/>
+          <Column id="수수료_AIG손보_기타" type="STRING" size="255"/>
+          <Column id="수수료_AIG손보_합계" type="STRING" size="255"/>
+          <Column id="수수료_메리츠화재_신계약" type="STRING" size="255"/>
+          <Column id="수수료_메리츠화재_유지" type="STRING" size="255"/>
+          <Column id="수수료_메리츠화재_환수" type="STRING" size="255"/>
+          <Column id="수수료_메리츠화재_자동차" type="STRING" size="255"/>
+          <Column id="수수료_메리츠화재_일반" type="STRING" size="255"/>
+          <Column id="수수료_메리츠화재_기타" type="STRING" size="255"/>
+          <Column id="수수료_메리츠화재_합계" type="STRING" size="255"/>
+          <Column id="수수료_한화손보_신계약" type="STRING" size="255"/>
+          <Column id="수수료_한화손보_유지" type="STRING" size="255"/>
+          <Column id="수수료_한화손보_환수" type="STRING" size="255"/>
+          <Column id="수수료_한화손보_자동차" type="STRING" size="255"/>
+          <Column id="수수료_한화손보_일반" type="STRING" size="255"/>
+          <Column id="수수료_한화손보_기타" type="STRING" size="255"/>
+          <Column id="수수료_한화손보_합계" type="STRING" size="255"/>
+          <Column id="수수료_현대해상_신계약" type="STRING" size="255"/>
+          <Column id="수수료_현대해상_유지" type="STRING" size="255"/>
+          <Column id="수수료_현대해상_환수" type="STRING" size="255"/>
+          <Column id="수수료_현대해상_자동차" type="STRING" size="255"/>
+          <Column id="수수료_현대해상_일반" type="STRING" size="255"/>
+          <Column id="수수료_현대해상_기타" type="STRING" size="255"/>
+          <Column id="수수료_현대해상_합계" type="STRING" size="255"/>
+          <Column id="수수료_흥국화재_신계약" type="STRING" size="255"/>
+          <Column id="수수료_흥국화재_유지" type="STRING" size="255"/>
+          <Column id="수수료_흥국화재_환수" type="STRING" size="255"/>
+          <Column id="수수료_흥국화재_자동차" type="STRING" size="255"/>
+          <Column id="수수료_흥국화재_일반" type="STRING" size="255"/>
+          <Column id="수수료_흥국화재_기타" type="STRING" size="255"/>
+          <Column id="수수료_흥국화재_합계" type="STRING" size="255"/>
+          <Column id="수수료_롯데손보_신계약" type="STRING" size="255"/>
+          <Column id="수수료_롯데손보_유지" type="STRING" size="255"/>
+          <Column id="수수료_롯데손보_환수" type="STRING" size="255"/>
+          <Column id="수수료_롯데손보_자동차" type="STRING" size="255"/>
+          <Column id="수수료_롯데손보_일반" type="STRING" size="255"/>
+          <Column id="수수료_롯데손보_기타" type="STRING" size="255"/>
+          <Column id="수수료_롯데손보_합계" type="STRING" size="255"/>
+          <Column id="수수료_삼성화재_신계약" type="STRING" size="255"/>
+          <Column id="수수료_삼성화재_유지" type="STRING" size="255"/>
+          <Column id="수수료_삼성화재_환수" type="STRING" size="255"/>
+          <Column id="수수료_삼성화재_자동차" type="STRING" size="255"/>
+          <Column id="수수료_삼성화재_일반" type="STRING" size="255"/>
+          <Column id="수수료_삼성화재_기타" type="STRING" size="255"/>
+          <Column id="수수료_삼성화재_합계" type="STRING" size="255"/>
+          <Column id="수수료_하나손보_신계약" type="STRING" size="255"/>
+          <Column id="수수료_하나손보_유지" type="STRING" size="255"/>
+          <Column id="수수료_하나손보_환수" type="STRING" size="255"/>
+          <Column id="수수료_하나손보_자동차" type="STRING" size="255"/>
+          <Column id="수수료_하나손보_일반" type="STRING" size="255"/>
+          <Column id="수수료_하나손보_기타" type="STRING" size="255"/>
+          <Column id="수수료_하나손보_합계" type="STRING" size="255"/>
+          <Column id="수수료_농협손보_신계약" type="STRING" size="255"/>
+          <Column id="수수료_농협손보_유지" type="STRING" size="255"/>
+          <Column id="수수료_농협손보_환수" type="STRING" size="255"/>
+          <Column id="수수료_농협손보_자동차" type="STRING" size="255"/>
+          <Column id="수수료_농협손보_일반" type="STRING" size="255"/>
+          <Column id="수수료_농협손보_기타" type="STRING" size="255"/>
+          <Column id="수수료_농협손보_합계" type="STRING" size="255"/>
+          <Column id="수수료_처브손보_신계약" type="STRING" size="255"/>
+          <Column id="수수료_처브손보_유지" type="STRING" size="255"/>
+          <Column id="수수료_처브손보_환수" type="STRING" size="255"/>
+          <Column id="수수료_처브손보_자동차" type="STRING" size="255"/>
+          <Column id="수수료_처브손보_일반" type="STRING" size="255"/>
+          <Column id="수수료_처브손보_기타" type="STRING" size="255"/>
+          <Column id="수수료_처브손보_합계" type="STRING" size="255"/>
+        </ColumnInfo>
+      </Dataset>
+    </Objects>
+    <Bind/>
+    <Script type="xscript4.0"><![CDATA[/********************************************************************************
+ * Name			: PayContractSum_STD_FormToHIS.xfdl
+ * Title		: 
+ * Desc			: 
+ * 작성자		: 임준용
+ * 작성일		: 2021.06.17
+ * 변경사항	    : 
+ *******************************************************************************/
+/*===============================================================================
+ * 1.FORM 변수 선언 영역
+ *=============================================================================*/
+ include "lib::comLib.xjs"; //공통함수 호출
+   
+/*===============================================================================
+ * 2. Form oninit/onload event 처리
+ *=============================================================================*/
+/**
+ * 화면 온로드 이벤트
+ */
+function fn_onload(obj:Form, e:LoadEventInfo)
+{
+	gfn_loadForm(obj);
+	
+	/*
+	//공통코드 설정
+	var param = [ 	        
+		{code:"IS01", dsName:"ds_insure", selecttype:"A", targetObj:div_search.cbo_insure} // 보험사(검색영역)
+	];
+		
+	//공통코드 가져오기
+	gfn_comCode(param);
+	*/
+	
+	// 기보값
+    div_search.cpcal_sDate.setData([gv_LastMonth,gv_LastMonth]);
+    div_search.rdo_viewType.value = "f_sum";
+    grd_list.formatid = div_search.rdo_viewType.value;
+}
+
+ /**
+ * 공통코드 후처리
+ */
+function fn_afterOnload()
+{
+
+}
+/*===============================================================================
+ * 3.FORM 공통 FUNCTION 영역 
+ *=============================================================================*/
+ 
+/**
+ * 조회
+ */
+function fn_search()
+{
+	ds_list.clearData();
+	ds_input.clearData();
+	ds_input.addRow();
+	
+	var	sDate = div_search.cpcal_sDate.getData();
+	
+	if (Base.isEmpty(sDate)) {
+		comSys.showMsg("업적년월을 입력해 주세요!","I");
+		div_search.cp_monthCal00.setFocus();
+		return;
+	}
+	
+	var empCode = comSys.transNullToEmpty(div_search.edt_sawon_cd.value);
+
+	ds_input.setColumn(0,"구분","");
+	ds_input.setColumn(0,"시작년월",sDate[0]);
+	ds_input.setColumn(0,"종료년월",sDate[1]);
+	ds_input.setColumn(0,"사원코드",empCode);
+	
+	fsp_clear();
+	
+	//P_Pay_증권번호별수수료_통계
+	fsp_addSearch("pay:PayContractSum_STD_FormToHIS_s", false);	
+	fsp_callService(
+		""
+		,""
+		,"ds_input=ds_input"	// inDs
+		,"ds_list=ds_output"	// outDs
+		,"" // args 
+		,"fn_afterSearch"
+		,true
+	);
+}
+
+/** 
+ * 엑셀
+*/
+function fn_excel(obj:Button,  e:ClickEventInfo)
+{
+	if(comSys.showMsg(" 엑셀Export 작업을 진행하시겠습니까?","Q")){ 
+      comSys.exportExcel2(grd_list, "","Sheet1",false);   
+   }
+}
+
+/*===============================================================================
+* 4.CALLBACK 콜백 처리부분
+*=============================================================================*/
+/**
+ * 조회 콜백
+ */
+function fn_afterSearch(ErrorCode, ErrorMsg)
+{	
+	sta_gridListCnt.text = comSys.getGridRowCntText(ds_list);
+} 
+ 
+/*===============================================================================
+* 5.사용자 FUNCTION 영역
+*=============================================================================*/
+
+function fn_excel_down(jeName,dsNam){
+	//ExportItem 삭제 방법1
+	var sheetName = jeName;  
+    var fileName = sheetName+".csv";
+
+	//*---------------------------------------------------------------------------------
+ 	// 저장일 경우 파일 선택창을 오픈한다 (START)
+ 	//*---------------------------------------------------------------------------------  
+     var virtualFile = FileDialog00.open("파일저장", FileDialog.SAVE, "%MYDOCUMENT%", fileName);
+     var fileName = virtualFile.fullpath;     
+     
+	var vfile = new VirtualFile(fileName, VirtualFile.openWrite | VirtualFile.openText);
+	vfile.write(dsNam.saveCSV());
+	vfile.close();
+}
+
+/**
+ * 그리드내용 CSV로 내려받기
+ * @param sheetName 생성되는 기본파일명
+ * @param grd CSV로 내려받을 그리드 객체
+ * @param isDsForm true:데이터셋 레이아웃으로,false:그리드레이아웃으로, 기본값 : false
+ * @return 내려받기성공여부 true:성공,false:실패
+*/
+function fn_exportGrid2CSV(sheetName,grd,isDsForm){
+    var isSuc = false;
+    var fileName = sheetName+".csv";
+    var fileFullName = ""; // 파일 - 경로 + 파일
+    var csv = null; // 내용을 쓸 파일객체
+    var data = null; // csv에 들어갈 내용
+    var parentForm = null; // 그리드객체를 가지고 있는 Form 객체, 프로그래스바 및 데이터셋 객체를 찾기 위해 필요
+    var whileLimit = 0; // parentForm 을 찾을때 무한루프 방지용
+    var ds = null; // 그리드에 바인딩된 데이터셋 객체
+    var oldFilter = ""; // 데이터셋의 기존 필터조건
+    var splitCnt = 10000; // 분할기준 건수
+    var filterInfo = null; // 분할정보를 기지고 있는 객체배열
+    var isDsLayout = false; // 데이터셋 레이아웃으로 CSV 생성여부
+    
+    // 데이터셋형식으로 내려받는 경우 처리
+    if(comSys.transNullToEmpty(isDsForm) != ""){
+        if(isDsForm){
+            isDsLayout = true;
+        } // End of if
+    } // End of if
+
+    // 1. 그리드에 바인딩된 데이터셋 객체찾기 시작 ---------------------------------
+    parentForm = grd.parent;
+    while(true){
+        ds = parentForm[grd.binddataset];
+        
+        if(ds instanceof Dataset) break; // 데이터셋을 찾으면 반복종료
+        
+        parentForm = parentForm.parent;
+        
+        if(whileLimit == 100) break; // 무한루프방지 100번안에 못찾으면 강제종료
+    } // End of if
+    
+    if(!(ds instanceof Dataset)){
+        trace("export error : csv - Dataset net found");
+        return isSuc;
+    }
+    oldFilter = new String(ds.filterstr); // 기존 필터조건 임시저장
+    // 1. 그리드에 바인딩된 데이터셋 객체찾기 종료 ---------------------------------
+
+    // 2. CSV파일 생성 시작 -------------------------------------------------------
+    var fd = new FileDialog();
+    var vf =  fd.open("save file", FileDialog.SAVE, "%MYDOCUMENT%", fileName);
+    
+    if(vf == null || vf == "undefined" || vf == ""){
+        return isSuc;
+    } // End of if
+    // 2. CSV파일 생성 종료- ------------------------------------------------------
+    
+    // 3. 내용을 쓸 CSV파일 불러오기 시작 -----------------------------------------
+    fileFullName = vf.fullpath;
+    
+    // 윈도우에서 확장자 숨기기가 설정된 경우 확장자가 없어지는 현상 수정
+    if(fileFullName.search(".csv") < 0){
+        fileFullName = fileFullName+".csv";
+    } // End of if
+    
+    csv = new VirtualFile(fileFullName, VirtualFile.openWrite | VirtualFile.openText);
+    // 3. 내용을 쓸 CSV파일 불러오기 종료 -----------------------------------------
+    
+    // 4. CSV 타이틀 생성 시작 -------------------------------------------------------
+    data = new Array();
+    
+    // 그리드형식 또는 데이터셋형식에 따른 헤더정보 세팅
+    if(isDsLayout){
+        for(var i=0; i < ds.getColCount(); i++){
+            data.push("\""+ds.getColID(i)+"\"");
+        } // End of for
+    }else{
+        for(var i=0; i < grd.getCellCount("Head"); i++){
+            data.push("\""+grd.getCellText(-1,i)+"\"");
+        } // End of for
+    } // End of if-else
+    
+    csv.write(data.join(",")); // 타이틀
+    data = null;
+    // 4. CSV 헤더생성 종료 -------------------------------------------------------
+
+    // 5. 필터조건생싱 시작 -------------------------------------------------------
+    // 파일을 나눠서 쓰기 위한 필터조건 생성
+    filterInfo = new Array();
+    for(var i = 0, j = 0, startCurrow = 0; i < ds.rowcount; i++, j++){
+        if(i == (ds.rowcount-1) && j < splitCnt){
+            filterInfo.push("currow >= "+startCurrow+" && currow <= "+i); // 분할조건추가
+            
+            j = 0;
+        } // End of if
+    
+        if(j == splitCnt){
+            filterInfo.push("currow >= "+startCurrow+" && currow <= "+i); // 분할조건추가
+            
+            j = 0;
+            startCurrow = i+1;
+        } // End of if
+    } // End of for
+    // 5. 필터조건생싱 종료 -------------------------------------------------------
+    
+    // 6. CSV 데이터생성 시작 -----------------------------------------------------
+    ds.enanbleevent = false;
+    grd.enableevent = false;
+    grd.enableredraw = false;
+    // this.setWaitCursor(true);
+    
+    try{
+        // 필터조건을 적용하여 나눠서 CSV파일에 내용 입력
+        for(var i = 0; i < filterInfo.length; i++){
+            this.setWaitCursor(true);
+            ds.filter(filterInfo[i]);
+            
+            if(isDsLayout){
+                var rowData = ds.saveCSV().split("\n");
+                
+                // 데이터셋명,인코딩방식,데이터타입포함된헤더 삭제
+                // 데이터 마지막 케리지리턴 제거
+                rowData.shift();
+                rowData.shift();
+                rowData.shift();
+                rowData.pop();
+                rowData.pop();
+                
+                csv.write("\r\n"+rowData.join("\n")); // 데이터         
+                rowData = null;
+            }else{
+                csv.write("\n" + grd.getCsvData()); // 데이터
+            } // End of if-else
+            
+            this.setWaitCursor(false);
+        } // End of for
+        
+        ds.filter(oldFilter);
+        
+        // /* 메모리 가비지 정리 */
+        var ext = null;
+        ext = new ExtCommon();
+        ext.EmptyWorkingSet();
+        ext = null;
+        ext = new ExtCommon();
+        ext.SetProcessWorkingSetSize(); 
+        ext = null;
+        
+        isSuc = true;
+    }catch(error){
+        trace("export error : csv");
+    }finally{
+        ds.enanbleevent = true;
+        grd.enableevent = true;
+        grd.enableredraw = true;
+        this.setWaitCursor(false);
+    } // End of try-catch-finally
+    // 6. CSV 데이터생성 종료 -----------------------------------------------------
+
+    // 7. 자원정리 시작 -----------------------------------------------------------
+    filterInfo = null;
+    csv.close();
+    csv = null;
+    vf.close();
+    vf = null;
+    fd = null;
+    data = null;
+    ds = null;
+    // 7. 자원정리 종료 -----------------------------------------------------------
+    
+    return isSuc;
+}
+
+// 사원조회 팝업
+function fnc_searchSawon(inputCD, inputNM) {
+	var oArgs = "";
+	var rtn = comSys.openPopup("Insaorg::SawonList_p01.xfdl", "SawonList_p01", oArgs);
+    
+    div_search.edt_sawon_cd.value = rtn[0];
+	div_search.edt_sawon_nm.value = rtn[1];
+}
+//사원조회 클리어
+function fn_initSawon(inputCD, inputNM) {
+	div_search.edt_sawon_cd.value = "";
+	div_search.edt_sawon_nm.value = "";
+
+}
+
+/*===============================================================================
+* 6.각 COMPONENT 별 EVENT 영역
+*=============================================================================*/
+
+//사원찾기
+function div_search_btn_schSawon_onclick(obj:Button,  e:ClickEventInfo)
+{
+	fnc_searchSawon("사원코드", "사원명");
+}
+
+//사원찾기클리어
+function div_search_btn_initSawon_onclick(obj:Button,  e:ClickEventInfo)
+{
+	fn_initSawon("사원코드", "사원명");
+}
+
+function div_search_rdo_viewType_onitemchanged(obj:Radio, e:ItemChangeEventInfo)
+{
+	grd_list.formatid = obj.value;
+}
+
+function div_search_btn_dwnExcel_onclick(obj:Button,  e:ClickEventInfo)
+{
+	// CSV Save
+	fn_excel_down("수수료건별리스트_사원별_CSV",ds_list);
+}
+
+function div_search_btn_dwnExcel2_onclick(obj:Button,  e:ClickEventInfo)
+{
+	fn_exportGrid2CSV("수수료건별리스트_사원별_CSV",grd_list,true);
+}
+]]></Script>
+  </Form>
+</FDL>

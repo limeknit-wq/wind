@@ -1,0 +1,324 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<FDL version="1.5">
+  <TypeDefinition url="..\default_typedef.xml"/>
+  <Form id="BeforePayCalculationList" classname="JisaPayCalculationList" inheritanceid="" position="absolute 0 0 1041 838" titletext="경비공제전수수료총괄" onload="fn_onload">
+    <Layouts>
+      <Layout>
+        <Div id="div_search" taborder="0" position2="absolute l:0 r:0 t:0 h:43" positiontype="position2" scrollbars="none" class="div_WFSA_SearchBg">
+          <Layouts>
+            <Layout>
+              <Button id="btn_testCommonBtn" taborder="19" visible="false" position2="absolute r:0 w:16 t:1px h:18" style="background:cornflowerblue stretch 8,8 left top;" positiontype="position2"/>
+              <Static id="stc_09" text="20" visible="false" position2="absolute l:0 w:20 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_15" text="10" visible="false" position2="absolute l:20 r:20 t:31 h:10" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_35" text="10" visible="false" position2="absolute l:20 r:20 t:0 h:10" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_01" text="15" visible="false" position2="absolute l:78 w:15 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="sta_cdAuthority00" text="업적년월" class="sta_WFSA_Label" position2="absolute l:20 w:73 t:11 h:21" positiontype="position2"/>
+              <cp_periodMonthCal id="cp_periodMonthCal00" position2="absolute l:93 w:194 t:10 h:21" titletext="Period Month" taborder="20" text="cp_periodMonthCal00" scrollbars="none" positiontype="position2"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Static id="stc_40" text="15" visible="false" position="absolute 0 43 1041 58" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <PopupDiv id="pdp_commonBtn" text="PopupDiv00" position2="absolute l:1059 w:350 t:126 h:42" positiontype="position2" style="background:lightsteelblue;" visible="false">
+          <Layouts>
+            <Layout>
+              <Button id="btn_excel" taborder="18" text="엑셀" onclick="fn_excel" position2="absolute l:290 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_print" taborder="19" text="출력" onclick="fn_print" position2="absolute l:232 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_search" taborder="20" text="조회" onclick="fn_search" position2="absolute l:175 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_delete" taborder="21" text="삭제" onclick="fn_delete" position2="absolute l:117 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_new" taborder="22" text="신규" onclick="fn_new" position2="absolute l:60 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_save" taborder="23" text="저장" onclick="fn_save" position2="absolute l:3 w:56 t:4 h:34" positiontype="position2"/>
+            </Layout>
+          </Layouts>
+        </PopupDiv>
+        <exGrid id="exGrid00" taborder="2" autoenter="select" useinputpanel="false" cellmovingtype="col" position2="absolute l:1 r:1 t:75 b:1" positiontype="position2" tooltiptype="hover" UseSort="true" UseAllCheck="true" UseFilter="true" UseFixCol="true" UseFind="true" UseExport="true" cellsizingtype="col" cellsizebandtype="allband" binddataset="ds_list">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="80" band="left"/>
+                <Column size="80" band="left"/>
+                <Column size="80" band="left"/>
+                <Column size="110"/>
+                <Column size="110"/>
+                <Column size="110"/>
+                <Column size="110"/>
+                <Column size="80"/>
+                <Column size="110"/>
+                <Column size="110"/>
+                <Column size="110"/>
+                <Column size="110"/>
+                <Column size="110"/>
+                <Column size="110"/>
+                <Column size="110"/>
+                <Column size="110"/>
+                <Column size="110"/>
+                <Column size="110"/>
+                <Column size="110"/>
+                <Column size="110"/>
+                <Column size="110"/>
+                <Column size="110"/>
+                <Column size="110"/>
+                <Column size="110"/>
+                <Column size="110"/>
+                <Column size="110"/>
+                <Column size="110"/>
+                <Column size="110"/>
+                <Column size="110"/>
+                <Column size="110"/>
+                <Column size="110"/>
+                <Column size="110"/>
+                <Column size="110"/>
+                <Column size="110"/>
+                <Column size="110"/>
+                <Column size="110"/>
+                <Column size="110"/>
+                <Column size="110"/>
+                <Column size="110"/>
+                <Column size="110"/>
+                <Column size="100"/>
+              </Columns>
+              <Rows>
+                <Row size="24" band="head"/>
+                <Row size="30" band="head"/>
+                <Row size="24"/>
+              </Rows>
+              <Band id="head">
+                <Cell colspan="3" style="background:#dadadaff;background2:#dadadaff;" text="소속"/>
+                <Cell col="3" colspan="4" text="총계"/>
+                <Cell col="7" rowspan="2" text="협회번호"/>
+                <Cell col="8" rowspan="2" text="교보생명"/>
+                <Cell col="9" rowspan="2" text="동부생명"/>
+                <Cell col="10" rowspan="2" text="동양생명"/>
+                <Cell col="11" rowspan="2" text="흥국생명"/>
+                <Cell col="12" rowspan="2" text="KDB생명"/>
+                <Cell col="13" rowspan="2" text="미래에셋"/>
+                <Cell col="14" rowspan="2" text="한화생명"/>
+                <Cell col="15" rowspan="2" text="삼성생명"/>
+                <Cell col="16" rowspan="2" text="AIA생명"/>
+                <Cell col="17" rowspan="2" text="알리안츠생명"/>
+                <Cell col="18" rowspan="2" text="신한생명"/>
+                <Cell col="19" rowspan="2" text="메트라이프생명"/>
+                <Cell col="20" rowspan="2" text="DGB생명"/>
+                <Cell col="21" rowspan="2" text="라이나생명"/>
+                <Cell col="22" rowspan="2" text="PCA생명"/>
+                <Cell col="23" rowspan="2" text="농협생명"/>
+                <Cell col="24" rowspan="2" text="현대라이프"/>
+                <Cell col="25" rowspan="2" text="ING생명"/>
+                <Cell col="26" rowspan="2" text="KB생명"/>
+                <Cell col="27" rowspan="2" text="처브라이프"/>
+                <Cell col="28" rowspan="2" text="KB손보"/>
+                <Cell col="29" rowspan="2" text="동부화재"/>
+                <Cell col="30" rowspan="2" text="MG손보"/>
+                <Cell col="31" rowspan="2" text="AIG손보"/>
+                <Cell col="32" rowspan="2" text="메리츠화재"/>
+                <Cell col="33" rowspan="2" text="한화손보"/>
+                <Cell col="34" rowspan="2" text="현대해상"/>
+                <Cell col="35" rowspan="2" text="흥국화재"/>
+                <Cell col="36" rowspan="2" text="롯데손보"/>
+                <Cell col="37" rowspan="2" text="삼성화재"/>
+                <Cell col="38" rowspan="2" text="제일화재"/>
+                <Cell col="39" rowspan="2" text="농협손보"/>
+                <Cell col="40" rowspan="2" text="정산수수료" taborder="undefined"/>
+                <Cell row="1" style="background:#dadadaff;background2:#dadadaff;" text="본부"/>
+                <Cell row="1" col="1" style="background:#dadadaff;background2:#dadadaff;" text="지사"/>
+                <Cell row="1" col="2" style="background:#dadadaff;background2:#dadadaff;" text="지점"/>
+                <Cell row="1" col="3" text="총지급액"/>
+                <Cell row="1" col="4" text="생보"/>
+                <Cell row="1" col="5" text="손보"/>
+                <Cell row="1" col="6" text="자동차"/>
+              </Band>
+              <Band id="body">
+                <Cell style="background:EXPR(레벨 == '0' ? 'lavender': 레벨 == '1' ? 'lavenderblush': 레벨 == '2' ? 'aliceblue' :'');background2:EXPR(레벨 == '0' ? 'lavender': 레벨 == '1' ? 'lavenderblush': 레벨 == '2' ? 'aliceblue' :'');" text="bind:본부명" suppress="1"/>
+                <Cell col="1" style="background:EXPR(레벨 == '0' ? 'lavender': 레벨 == '1' ? 'lavenderblush': 레벨 == '2' ? 'aliceblue' :'');background2:EXPR(레벨 == '0' ? 'lavender': 레벨 == '1' ? 'lavenderblush': 레벨 == '2' ? 'aliceblue' :'');" text="bind:지사명" suppress="2"/>
+                <Cell col="2" style="background:EXPR(레벨 == '0' ? 'lavender': 레벨 == '1' ? 'lavenderblush': 레벨 == '2' ? 'aliceblue' :'');background2:EXPR(레벨 == '0' ? 'lavender': 레벨 == '1' ? 'lavenderblush': 레벨 == '2' ? 'aliceblue' :'');" text="bind:지점명"/>
+                <Cell col="3" displaytype="number" style="align:right;padding:0 5 0 0;background:lightyellow;background2:lightyellow;" text="bind:TOTAL_PAY   "/>
+                <Cell col="4" displaytype="number" style="align:right;padding:0 5 0 0;background:lightyellow;background2:lightyellow;" text="bind:LIFE_TOT_PAY"/>
+                <Cell col="5" displaytype="number" style="align:right;padding:0 5 0 0;background:lightyellow;background2:lightyellow;" text="bind:FIRE_TOT_PAY"/>
+                <Cell col="6" displaytype="number" style="align:right;padding:0 5 0 0;background:lightyellow;background2:lightyellow;" text="bind:CARE_TOT_PAY"/>
+                <Cell col="7" style="background:EXPR(레벨 == '0' ? 'lavender': 레벨 == '1' ? 'lavenderblush': 레벨 == '2' ? 'aliceblue' :'');background2:EXPR(레벨 == '0' ? 'lavender': 레벨 == '1' ? 'lavenderblush': 레벨 == '2' ? 'aliceblue' :'');" text="bind:NO_SOCIETY"/>
+                <Cell col="8" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(레벨 == '0' ? 'lavender': 레벨 == '1' ? 'lavenderblush': 레벨 == '2' ? 'aliceblue' :'');background2:EXPR(레벨 == '0' ? 'lavender': 레벨 == '1' ? 'lavenderblush': 레벨 == '2' ? 'aliceblue' :'');" text="bind:ISR101_PAY"/>
+                <Cell col="9" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(레벨 == '0' ? 'lavender': 레벨 == '1' ? 'lavenderblush': 레벨 == '2' ? 'aliceblue' :'');background2:EXPR(레벨 == '0' ? 'lavender': 레벨 == '1' ? 'lavenderblush': 레벨 == '2' ? 'aliceblue' :'');" text="bind:ISR102_PAY"/>
+                <Cell col="10" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(레벨 == '0' ? 'lavender': 레벨 == '1' ? 'lavenderblush': 레벨 == '2' ? 'aliceblue' :'');background2:EXPR(레벨 == '0' ? 'lavender': 레벨 == '1' ? 'lavenderblush': 레벨 == '2' ? 'aliceblue' :'');" text="bind:ISR103_PAY"/>
+                <Cell col="11" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(레벨 == '0' ? 'lavender': 레벨 == '1' ? 'lavenderblush': 레벨 == '2' ? 'aliceblue' :'');background2:EXPR(레벨 == '0' ? 'lavender': 레벨 == '1' ? 'lavenderblush': 레벨 == '2' ? 'aliceblue' :'');" text="bind:ISR104_PAY"/>
+                <Cell col="12" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(레벨 == '0' ? 'lavender': 레벨 == '1' ? 'lavenderblush': 레벨 == '2' ? 'aliceblue' :'');background2:EXPR(레벨 == '0' ? 'lavender': 레벨 == '1' ? 'lavenderblush': 레벨 == '2' ? 'aliceblue' :'');" text="bind:ISR105_PAY"/>
+                <Cell col="13" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(레벨 == '0' ? 'lavender': 레벨 == '1' ? 'lavenderblush': 레벨 == '2' ? 'aliceblue' :'');background2:EXPR(레벨 == '0' ? 'lavender': 레벨 == '1' ? 'lavenderblush': 레벨 == '2' ? 'aliceblue' :'');" text="bind:ISR106_PAY"/>
+                <Cell col="14" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(레벨 == '0' ? 'lavender': 레벨 == '1' ? 'lavenderblush': 레벨 == '2' ? 'aliceblue' :'');background2:EXPR(레벨 == '0' ? 'lavender': 레벨 == '1' ? 'lavenderblush': 레벨 == '2' ? 'aliceblue' :'');" text="bind:ISR107_PAY"/>
+                <Cell col="15" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(레벨 == '0' ? 'lavender': 레벨 == '1' ? 'lavenderblush': 레벨 == '2' ? 'aliceblue' :'');background2:EXPR(레벨 == '0' ? 'lavender': 레벨 == '1' ? 'lavenderblush': 레벨 == '2' ? 'aliceblue' :'');" text="bind:ISR108_PAY"/>
+                <Cell col="16" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(레벨 == '0' ? 'lavender': 레벨 == '1' ? 'lavenderblush': 레벨 == '2' ? 'aliceblue' :'');background2:EXPR(레벨 == '0' ? 'lavender': 레벨 == '1' ? 'lavenderblush': 레벨 == '2' ? 'aliceblue' :'');" text="bind:ISR109_PAY"/>
+                <Cell col="17" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(레벨 == '0' ? 'lavender': 레벨 == '1' ? 'lavenderblush': 레벨 == '2' ? 'aliceblue' :'');background2:EXPR(레벨 == '0' ? 'lavender': 레벨 == '1' ? 'lavenderblush': 레벨 == '2' ? 'aliceblue' :'');" text="bind:ISR110_PAY"/>
+                <Cell col="18" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(레벨 == '0' ? 'lavender': 레벨 == '1' ? 'lavenderblush': 레벨 == '2' ? 'aliceblue' :'');background2:EXPR(레벨 == '0' ? 'lavender': 레벨 == '1' ? 'lavenderblush': 레벨 == '2' ? 'aliceblue' :'');" text="bind:ISR111_PAY"/>
+                <Cell col="19" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(레벨 == '0' ? 'lavender': 레벨 == '1' ? 'lavenderblush': 레벨 == '2' ? 'aliceblue' :'');background2:EXPR(레벨 == '0' ? 'lavender': 레벨 == '1' ? 'lavenderblush': 레벨 == '2' ? 'aliceblue' :'');" text="bind:ISR112_PAY"/>
+                <Cell col="20" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(레벨 == '0' ? 'lavender': 레벨 == '1' ? 'lavenderblush': 레벨 == '2' ? 'aliceblue' :'');background2:EXPR(레벨 == '0' ? 'lavender': 레벨 == '1' ? 'lavenderblush': 레벨 == '2' ? 'aliceblue' :'');" text="bind:ISR113_PAY"/>
+                <Cell col="21" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(레벨 == '0' ? 'lavender': 레벨 == '1' ? 'lavenderblush': 레벨 == '2' ? 'aliceblue' :'');background2:EXPR(레벨 == '0' ? 'lavender': 레벨 == '1' ? 'lavenderblush': 레벨 == '2' ? 'aliceblue' :'');" text="bind:ISR114_PAY"/>
+                <Cell col="22" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(레벨 == '0' ? 'lavender': 레벨 == '1' ? 'lavenderblush': 레벨 == '2' ? 'aliceblue' :'');background2:EXPR(레벨 == '0' ? 'lavender': 레벨 == '1' ? 'lavenderblush': 레벨 == '2' ? 'aliceblue' :'');" text="bind:ISR115_PAY"/>
+                <Cell col="23" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(레벨 == '0' ? 'lavender': 레벨 == '1' ? 'lavenderblush': 레벨 == '2' ? 'aliceblue' :'');background2:EXPR(레벨 == '0' ? 'lavender': 레벨 == '1' ? 'lavenderblush': 레벨 == '2' ? 'aliceblue' :'');" text="bind:ISR116_PAY"/>
+                <Cell col="24" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(레벨 == '0' ? 'lavender': 레벨 == '1' ? 'lavenderblush': 레벨 == '2' ? 'aliceblue' :'');background2:EXPR(레벨 == '0' ? 'lavender': 레벨 == '1' ? 'lavenderblush': 레벨 == '2' ? 'aliceblue' :'');" text="bind:ISR117_PAY"/>
+                <Cell col="25" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(레벨 == '0' ? 'lavender': 레벨 == '1' ? 'lavenderblush': 레벨 == '2' ? 'aliceblue' :'');background2:EXPR(레벨 == '0' ? 'lavender': 레벨 == '1' ? 'lavenderblush': 레벨 == '2' ? 'aliceblue' :'');" text="bind:ISR118_PAY"/>
+                <Cell col="26" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(레벨 == '0' ? 'lavender': 레벨 == '1' ? 'lavenderblush': 레벨 == '2' ? 'aliceblue' :'');background2:EXPR(레벨 == '0' ? 'lavender': 레벨 == '1' ? 'lavenderblush': 레벨 == '2' ? 'aliceblue' :'');" text="bind:ISR119_PAY"/>
+                <Cell col="27" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(레벨 == '0' ? 'lavender': 레벨 == '1' ? 'lavenderblush': 레벨 == '2' ? 'aliceblue' :'');background2:EXPR(레벨 == '0' ? 'lavender': 레벨 == '1' ? 'lavenderblush': 레벨 == '2' ? 'aliceblue' :'');" text="bind:ISR120_PAY"/>
+                <Cell col="28" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(레벨 == '0' ? 'lavender': 레벨 == '1' ? 'lavenderblush': 레벨 == '2' ? 'aliceblue' :'');background2:EXPR(레벨 == '0' ? 'lavender': 레벨 == '1' ? 'lavenderblush': 레벨 == '2' ? 'aliceblue' :'');" text="bind:ISR201_PAY"/>
+                <Cell col="29" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(레벨 == '0' ? 'lavender': 레벨 == '1' ? 'lavenderblush': 레벨 == '2' ? 'aliceblue' :'');background2:EXPR(레벨 == '0' ? 'lavender': 레벨 == '1' ? 'lavenderblush': 레벨 == '2' ? 'aliceblue' :'');" text="bind:ISR202_PAY"/>
+                <Cell col="30" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(레벨 == '0' ? 'lavender': 레벨 == '1' ? 'lavenderblush': 레벨 == '2' ? 'aliceblue' :'');background2:EXPR(레벨 == '0' ? 'lavender': 레벨 == '1' ? 'lavenderblush': 레벨 == '2' ? 'aliceblue' :'');" text="bind:ISR203_PAY"/>
+                <Cell col="31" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(레벨 == '0' ? 'lavender': 레벨 == '1' ? 'lavenderblush': 레벨 == '2' ? 'aliceblue' :'');background2:EXPR(레벨 == '0' ? 'lavender': 레벨 == '1' ? 'lavenderblush': 레벨 == '2' ? 'aliceblue' :'');" text="bind:ISR204_PAY"/>
+                <Cell col="32" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(레벨 == '0' ? 'lavender': 레벨 == '1' ? 'lavenderblush': 레벨 == '2' ? 'aliceblue' :'');background2:EXPR(레벨 == '0' ? 'lavender': 레벨 == '1' ? 'lavenderblush': 레벨 == '2' ? 'aliceblue' :'');" text="bind:ISR205_PAY"/>
+                <Cell col="33" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(레벨 == '0' ? 'lavender': 레벨 == '1' ? 'lavenderblush': 레벨 == '2' ? 'aliceblue' :'');background2:EXPR(레벨 == '0' ? 'lavender': 레벨 == '1' ? 'lavenderblush': 레벨 == '2' ? 'aliceblue' :'');" text="bind:ISR206_PAY"/>
+                <Cell col="34" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(레벨 == '0' ? 'lavender': 레벨 == '1' ? 'lavenderblush': 레벨 == '2' ? 'aliceblue' :'');background2:EXPR(레벨 == '0' ? 'lavender': 레벨 == '1' ? 'lavenderblush': 레벨 == '2' ? 'aliceblue' :'');" text="bind:ISR207_PAY"/>
+                <Cell col="35" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(레벨 == '0' ? 'lavender': 레벨 == '1' ? 'lavenderblush': 레벨 == '2' ? 'aliceblue' :'');background2:EXPR(레벨 == '0' ? 'lavender': 레벨 == '1' ? 'lavenderblush': 레벨 == '2' ? 'aliceblue' :'');" text="bind:ISR208_PAY"/>
+                <Cell col="36" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(레벨 == '0' ? 'lavender': 레벨 == '1' ? 'lavenderblush': 레벨 == '2' ? 'aliceblue' :'');background2:EXPR(레벨 == '0' ? 'lavender': 레벨 == '1' ? 'lavenderblush': 레벨 == '2' ? 'aliceblue' :'');" text="bind:ISR209_PAY"/>
+                <Cell col="37" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(레벨 == '0' ? 'lavender': 레벨 == '1' ? 'lavenderblush': 레벨 == '2' ? 'aliceblue' :'');background2:EXPR(레벨 == '0' ? 'lavender': 레벨 == '1' ? 'lavenderblush': 레벨 == '2' ? 'aliceblue' :'');" text="bind:ISR210_PAY"/>
+                <Cell col="38" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(레벨 == '0' ? 'lavender': 레벨 == '1' ? 'lavenderblush': 레벨 == '2' ? 'aliceblue' :'');background2:EXPR(레벨 == '0' ? 'lavender': 레벨 == '1' ? 'lavenderblush': 레벨 == '2' ? 'aliceblue' :'');" text="bind:ISR211_PAY"/>
+                <Cell col="39" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(레벨 == '0' ? 'lavender': 레벨 == '1' ? 'lavenderblush': 레벨 == '2' ? 'aliceblue' :'');background2:EXPR(레벨 == '0' ? 'lavender': 레벨 == '1' ? 'lavenderblush': 레벨 == '2' ? 'aliceblue' :'');" text="bind:ISR212_PAY"/>
+                <Cell col="40" displaytype="number" style="align:right;background:EXPR(레벨 == '0' ? 'lavender': 레벨 == '1' ? 'lavenderblush': 레벨 == '2' ? 'aliceblue' :'');background2:EXPR(레벨 == '0' ? 'lavender': 레벨 == '1' ? 'lavenderblush': 레벨 == '2' ? 'aliceblue' :'');" text="bind:ACC104_PAY"/>
+              </Band>
+            </Format>
+          </Formats>
+        </exGrid>
+        <Static id="sta_gridListCnt" text="[총 &lt;b v='true'&gt;0&lt;/b&gt; 건]" usedecorate="true" class="sta_WF_GridCount" position2="absolute r:1 w:108 t:56 h:18" positiontype="position2"/>
+        <Static id="stc_00" text="3" visible="false" position="absolute 766 72 1040 75" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+      </Layout>
+    </Layouts>
+    <Objects>
+      <Dataset id="ds_list" firefirstcount="500" firenextcount="5000" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="본부" size="10" type="STRING"/>
+          <Column id="본부명" size="100" type="STRING"/>
+          <Column id="지사" size="10" type="STRING"/>
+          <Column id="지사명" size="100" type="STRING"/>
+          <Column id="지점" size="10" type="STRING"/>
+          <Column id="지점명" size="100" type="STRING"/>
+          <Column id="레벨" size="11" type="INT"/>
+          <Column id="YN_LEASEDISPLAY" size="1" type="STRING"/>
+          <Column id="NO_SOCIETY" type="STRING" size="10"/>
+          <Column id="순서" type="STRING" size="20"/>
+          <Column id="TOTAL_PAY   " type="BIGDECIMAL" size="20"/>
+          <Column id="LIFE_TOT_PAY" type="BIGDECIMAL" size="20"/>
+          <Column id="FIRE_TOT_PAY" type="BIGDECIMAL" size="20"/>
+          <Column id="CARE_TOT_PAY" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR101_PAY" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR102_PAY" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR103_PAY" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR104_PAY" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR105_PAY" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR106_PAY" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR107_PAY" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR108_PAY" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR109_PAY" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR110_PAY" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR111_PAY" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR112_PAY" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR113_PAY" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR114_PAY" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR115_PAY" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR116_PAY" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR117_PAY" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR118_PAY" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR119_PAY" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR120_PAY" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR201_PAY" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR202_PAY" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR203_PAY" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR204_PAY" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR205_PAY" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR206_PAY" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR207_PAY" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR208_PAY" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR209_PAY" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR210_PAY" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR211_PAY" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR212_PAY" type="BIGDECIMAL" size="20"/>
+          <Column id="ACC104_PAY" type="BIGDECIMAL" size="20"/>
+        </ColumnInfo>
+      </Dataset>
+    </Objects>
+    <Script type="xscript4.0"><![CDATA[// /********************************************************************************
+//  * Name			: BeforePayCalculationList.xfdl
+//  * Title			: 경비공제전수수료총괄
+//  * Desc			: 경비공제전수수료총괄
+//  * 작성자		: S.H.J
+//  * 작성일		: 2016.08.18
+//  * 변경사항	:  
+//  *******************************************************************************/
+/*===============================================================================
+ * 1.FORM 변수 선언 영역
+ *=============================================================================*/
+ include "lib::comLib.xjs"; //공통함수 호출
+ 
+/*===============================================================================
+ * 2. Form oninit/onload event 처리
+ *=============================================================================*/
+/**
+ * 화면 온로드 이벤트
+ */
+function fn_onload(obj:Form, e:LoadEventInfo)
+{
+	gfn_loadForm(obj);
+	
+}
+
+/*===============================================================================
+ * 3.FORM 공통 FUNCTION 영역 
+ *=============================================================================*/
+ /**
+ * 사용자정보 조회
+ */ 
+ function fn_search()
+{	
+	var sYYMM_s = div_search.cp_periodMonthCal00.getData()[0];
+	var sYYMM_e = div_search.cp_periodMonthCal00.getData()[1];
+		                                                     
+		fsp_clear();
+		fsp_addSearch("company:BeforePayCalculationList_s", false);
+		// connect the server 
+		fsp_callService(
+			""
+			,""
+			,""	// inDs
+			,"ds_list=ds_output"	// outDs
+			,"ACCYYMM_S="+sYYMM_s+" ACCYYMM_E="+sYYMM_e// args 
+			,"fn_afterSearch"
+			,true
+			);
+
+}
+
+ /**
+ * 출력
+ */
+
+function fn_print()
+{
+this. print(false);
+}
+
+/**
+ * 엑셀 다운로드 호출
+ */
+function fn_excel() {
+
+	if(comSys.showMsg(" 엑셀Export 작업을 진행하시겠습니까?","Q")){ 
+      comSys.exportExcel2(exGrid00, "","Sheet1",false);   
+	}
+	
+}
+
+/*===============================================================================
+* 4.CALLBACK 콜백 처리부분
+*=============================================================================*/
+/**
+ * 조회 콜백
+ */
+function fn_afterSearch(ErrorCode, ErrorMsg) 
+{	
+   sta_gridListCnt.text = comSys.getGridRowCntText(ds_list);
+  
+}
+/*===============================================================================
+* 5.사용자 FUNCTION 영역
+*=============================================================================*/
+
+/*===============================================================================
+* 6.각 COMPONENT 별 EVENT 영역
+*=============================================================================*/
+
+]]></Script>
+  </Form>
+</FDL>

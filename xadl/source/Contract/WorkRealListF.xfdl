@@ -1,0 +1,1013 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<FDL version="1.5">
+  <TypeDefinition url="..\default_typedef.xml"/>
+  <Form id="WorkRealListF" classname="SawonListALL" inheritanceid="" position="absolute 0 0 1041 838" titletext="대량작업현황" onload="fn_onload" style="background:white;">
+    <Layouts>
+      <Layout>
+        <PopupDiv id="pdp_commonBtn" text="PopupDiv00" position2="absolute l:1059 w:350 t:126 h:42" positiontype="position2" style="background:lightsteelblue;" visible="false">
+          <Layouts>
+            <Layout>
+              <Button id="btn_excel" taborder="24" text="엑셀" onclick="fn_excel" position2="absolute l:290 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_print" taborder="25" text="출력" onclick="fn_print" position2="absolute l:232 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_search" taborder="26" text="조회" onclick="fn_search" position2="absolute l:175 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_delete" taborder="27" text="삭제" onclick="fn_delete" position2="absolute l:117 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_new" taborder="28" text="신규" onclick="fn_new" position2="absolute l:60 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_save" taborder="29" text="저장" onclick="fn_save" position2="absolute l:3 w:56 t:4 h:34" positiontype="position2"/>
+            </Layout>
+          </Layouts>
+        </PopupDiv>
+        <exGrid id="exGrid00" taborder="4" autoenter="select" useinputpanel="false" cellmovingtype="col" position2="absolute l:0 r:2 t:105 b:0.48%" positiontype="position2" tooltiptype="hover" UseSort="true" UseAllCheck="true" UseFilter="true" UseFixCol="true" UseFind="true" UseExport="true" binddataset="ds_list" cellsizingtype="col" style="align:center;" cellsizebandtype="body" oncelldblclick="exGrid00_oncelldblclick">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="66"/>
+                <Column size="175"/>
+                <Column size="94"/>
+                <Column size="559"/>
+                <Column size="56"/>
+                <Column size="53"/>
+                <Column size="140"/>
+                <Column size="140"/>
+                <Column size="70"/>
+                <Column size="67"/>
+                <Column size="189"/>
+              </Columns>
+              <Rows>
+                <Row size="39" band="head"/>
+                <Row size="24"/>
+              </Rows>
+              <Band id="head">
+                <Cell displaytype="normal" text="작업번호"/>
+                <Cell col="1" displaytype="normal" text="프로시져명"/>
+                <Cell col="2" text="구분"/>
+                <Cell col="3" displaytype="normal" text="작업명(내용)"/>
+                <Cell col="4" displaytype="normal" text="완료&#13;&#10;여부"/>
+                <Cell col="5" text="소요&#13;&#10;시간(분)"/>
+                <Cell col="6" displaytype="normal" text="시작일시"/>
+                <Cell col="7" displaytype="normal" text="종료일시"/>
+                <Cell col="8" displaytype="normal" text="사원명"/>
+                <Cell col="9" displaytype="normal" text="사원코드"/>
+                <Cell col="10" displaytype="normal" text="소속조직명"/>
+              </Band>
+              <Band id="body">
+                <Cell displaytype="normal" text="bind:일련번호"/>
+                <Cell col="1" displaytype="normal" text="bind:프로시져명"/>
+                <Cell col="2" text="bind:업무부문"/>
+                <Cell col="3" displaytype="normal" text="bind:작업명칭"/>
+                <Cell col="4" displaytype="normal" style="align:center;background:BIND(완료색상);background2:BIND(완료색상);" text="bind:작업완료여부"/>
+                <Cell col="5" style="align:right;padding:0 5 0 0;" text="bind:소요시간"/>
+                <Cell col="6" displaytype="text" text="bind:시작일시" calendardisplay="display"/>
+                <Cell col="7" displaytype="text" text="bind:종료일시"/>
+                <Cell col="8" displaytype="normal" text="bind:사원명"/>
+                <Cell col="9" displaytype="normal" text="bind:작업사원코드"/>
+                <Cell col="10" displaytype="normal" text="bind:소속조직명"/>
+              </Band>
+            </Format>
+          </Formats>
+        </exGrid>
+        <Combo id="cbo_hiden7" taborder="6" visible="false" position2="absolute l:1071 w:28 t:82 h:21" positiontype="position2"/>
+        <Static id="sta_gridListCnt" text="[총 &lt;b v='true'&gt;0&lt;/b&gt; 건]" usedecorate="true" class="sta_WF_GridCount" position2="absolute r:1 w:108 t:84 h:22" positiontype="position2"/>
+        <Static id="stc_40" text="10" visible="false" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" position2="absolute l:0 r:0 t:69 h:15" positiontype="position2"/>
+        <Static id="st_STitle" text=" 진행중인 작업현황" class="sta_WF_SubTitle" position2="absolute l:1 w:174 t:80 h:22" positiontype="position2"/>
+        <Div id="div_search" taborder="9" position2="absolute l:0 r:0 t:0 h:69" positiontype="position2" scrollbars="none" class="div_WFSA_SearchBg">
+          <Layouts>
+            <Layout>
+              <Static id="sta_dept" text="작업일자" class="sta_WFSA_Label" position2="absolute l:20 w:75 t:10 h:21" positiontype="position2"/>
+              <Button id="btn_testCommonBtn" taborder="29" visible="false" position2="absolute r:0 w:16 t:1px h:18" style="background:cornflowerblue stretch 8,8 left top;" positiontype="position2"/>
+              <Static id="stc_09" text="20" visible="false" position2="absolute l:0 w:20 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_15" text="10" visible="false" position2="absolute l:20 r:20 t:57 h:10" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_35" text="10" visible="false" position2="absolute l:20 r:20 t:0 h:10" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_00" text="15" visible="false" position2="absolute l:93 w:15 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_23" text="5" visible="false" position2="absolute l:19 w:1001 t:31 h:5" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="sta_cdAuthority" text="완료여부" class="sta_WFSA_Label" position2="absolute l:20 w:75 t:36 h:21" positiontype="position2"/>
+              <Static id="stc_01" text="15" visible="false" position2="absolute l:93 w:15 t:36 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_08" text="15" visible="false" position2="absolute l:340 w:15 t:36 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_10" text="15" visible="false" position2="absolute l:441 w:15 t:36 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Radio id="Radio00" taborder="31" columncount="0" rowcount="0" position2="absolute l:110 w:231 t:34 h:24" positiontype="position2" codecolumn="codecolumn" datacolumn="datacolumn" direction="vertical" index="0">
+                <Dataset id="innerdataset">
+                  <ColumnInfo>
+                    <Column id="codecolumn" size="256"/>
+                    <Column id="datacolumn" size="256"/>
+                  </ColumnInfo>
+                  <Rows>
+                    <Row>
+                      <Col id="codecolumn"/>
+                      <Col id="datacolumn">전체</Col>
+                    </Row>
+                    <Row>
+                      <Col id="codecolumn">N</Col>
+                      <Col id="datacolumn">작업중</Col>
+                    </Row>
+                    <Row>
+                      <Col id="codecolumn">Y</Col>
+                      <Col id="datacolumn">완료</Col>
+                    </Row>
+                  </Rows>
+                </Dataset>
+              </Radio>
+              <cp_dayCal id="cp_dayCal00" position2="absolute l:108 w:100 t:10 h:21" positiontype="position2" titletext="Day Calendar" taborder="32" text="cp_dayCal00" scrollbars="none"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Static id="stc_00" text="10" visible="false" position2="absolute l:0 w:1041 t:101 h:3" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+      </Layout>
+    </Layouts>
+    <Objects>
+      <FileDialog id="FileDialog00" filter="All(*.*)|*.*|" filterindex="0" defaultextension="false"/>
+      <Dataset id="ds_list" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="일련번호" type="STRING" size="10"/>
+          <Column id="프로시져명" type="STRING" size="256"/>
+          <Column id="작업명칭" type="STRING" size="256"/>
+          <Column id="작업완료여부" type="STRING" size="256"/>
+          <Column id="시작일시" type="DATETIME" size="256"/>
+          <Column id="종료일시" type="TIME" size="256"/>
+          <Column id="사원명" type="STRING" size="256"/>
+          <Column id="작업사원코드" type="STRING" size="256"/>
+          <Column id="소속조직명" type="STRING" size="256"/>
+          <Column id="업무부문" type="STRING" size="256"/>
+          <Column id="완료색상" type="STRING" size="256"/>
+          <Column id="소요시간" type="STRING" size="256"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_input" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="작업일자" type="STRING" size="256"/>
+          <Column id="작업완료여부" type="STRING" size="256"/>
+        </ColumnInfo>
+        <Rows>
+          <Row/>
+        </Rows>
+      </Dataset>
+    </Objects>
+    <Bind/>
+    <Script type="xscript4.0"><![CDATA[// /********************************************************************************
+//  * Name			: SawonListALL.xfdl
+//  * Title			: 사원리스트 전체
+//  * Desc			: 사원 전체 리스트 - 엑셀출력용
+//  * 작성자		: BSPARK
+//  * 작성일		: 2016.03.30
+//  * 변경사항	:  
+//  *******************************************************************************/
+
+
+
+/*===============================================================================
+ * 1.FORM 변수 선언 영역
+ *=============================================================================*/
+include "lib::comLib.xjs"; //공통함수 호출
+ 
+var fv_sDate;
+var fv_deptLevel = 4;
+  
+// 로그인 사원정보 가져오기
+var fv_NO_EMP  =    comSys.getUserInfo('NO_EMP');
+
+var fv_sCdDept  = "";
+var fv_reTire   = "";
+
+
+/*===============================================================================
+ * 2. Form oninit/onload event 처리
+ *=============================================================================*/
+ 
+/**
+ * 화면 온로드 이벤트
+ */
+function fn_onload(obj:Form, e:LoadEventInfo)
+{
+ 
+	gfn_loadForm(obj);
+	
+   
+   // div_search.exOrg_dept.exFn_compoClear(); //조직콤포넌트 초기화
+    today			= Base.date.getDate();	
+	//공통코드 설정
+	var param = [
+	 
+	        // ,{code:"IS26", dsName:"ds_IS26", targetObj:exGrid00, bindcolumn:"YN_CLOSE", edit: "false"} // 마감여부
+
+		];
+		
+	//공통코드 가져오기
+	// gfn_comCode(param);	
+	 
+	
+	//try {
+	//	fv_sCdDept  = pv_sCdDept;
+	//	fv_reTire  =  pv_reTire;
+    //} catch(ex) {}
+    
+    // trace("fv_sCdDept="+fv_sCdDept);
+    
+     //Display_Message("잠시 기다려 주세요.", true);	////작업진행시 진행상태 Display
+	 //Div90000.redraw();
+	 //form.redraw();
+	
+	//fn_search();
+	
+	// if (fv_btnYN_excel =='T'){
+	//     div_search.Button00.visible = true;
+	// }
+	// else {
+	//     div_search.Button00.visible = false;
+	// }
+ 
+
+}  
+
+
+/**
+ * 공통코드 후처리
+ */
+function fn_afterOnload()
+{
+    
+}
+/*===============================================================================
+ * 3.FORM 공통 FUNCTION 영역 
+ *=============================================================================*/
+ 
+ /**
+ * 조회
+ */
+function fn_search()
+{	
+	 //trace(fv_reTire);
+	 
+	   
+	var nSDate	= div_search.cp_dayCal00.getData(); 
+	var sWorkGbn = comSys.transNullToEmpty(div_search.Radio00.value); 
+	 
+	ds_input.setColumn(0, "작업일자", nSDate); 
+	ds_input.setColumn(0, "작업완료여부", sWorkGbn); 
+	
+	 
+	
+	fsp_clear();
+	fsp_addSearch("10.metlife/contract:WorkRealListF_s", false);
+	// connect the server 
+	fsp_callService(
+		""
+		,""
+		,"ds_input=ds_input"	// inDs
+		,"ds_list=ds_output"	// outDs
+		,""
+		,"fn_afterSearch"
+		,true
+		);
+}
+
+// 점포코드="+sDeptCd +
+// 		" 사원명="+sName+
+// 		" 사원코드="+sEmpNo+
+// 		" 직책코드="+sJobres+
+// 		" 조회일자구분="+sDateGbn+
+// 		" 시작일자="+nSDate+
+// 		" 종료일자="+nEDate+
+// 		" 재직구분="+sWorkGbn
+ 
+
+ /**
+ * 출력
+ */
+
+function fn_print()
+{
+this. print(false);
+}
+
+function fn_savehist()
+{ 
+	
+	fsp_clear();
+	fsp_addSingle("insaorg:SawonListALL_hist", "",0,"");
+	// connect the server 
+	fsp_callService(
+		""
+		,""
+		,"ds_input=ds_input"	// inDs
+		,"ds_list=ds_output"	// outDs
+		,""	// args 
+		,"fn_afterSearch"
+		,true
+		);
+}
+
+
+/*===============================================================================
+* 4.CALLBACK 콜백 처리부분
+*=============================================================================*/
+/**
+ * 조회 콜백
+ */
+
+function fn_afterSearch(ErrorCode, ErrorMsg)
+{	 
+    ds_list.rowposition=-1;
+	sta_gridListCnt.text = comSys.getGridRowCntText(ds_list);
+		
+	//음력변환
+	/*for(var i=0; i<ds_list.rowcount;i++)
+	{
+		var solD = ds_list.getColumn(i,'음양력구분_HU48');
+		var solDate = ds_list.getColumn(i,'생년월일');
+		
+		if (solD == '음력')
+		{		
+			var lunDate = fn_lunarToSolar(solDate, false);		//윤달 체크 안함...
+			
+			//trace(solDate+" "+lunDate);
+			
+			if (lunDate != null && lunDate.length == 8)
+			{
+				ds_list.setColumn(i, "양력변환생년월일", lunDate.substring(4,8));		//월 일 만 표시
+			}
+		}
+		else if (solD == '양력')
+		{
+			if(solDate.length == 8)
+			{
+				ds_list.setColumn(i, "양력변환생년월일", solDate.substring(4,8));
+			}
+		}
+	}
+	*/ 
+}
+
+function fn_aftersavehist(ErrorCode, ErrorMsg)
+{
+	trace("출력 이력 저장 완료");
+}
+
+
+/*===============================================================================
+* 5.사용자 FUNCTION 영역
+*=============================================================================*/
+
+/**
+ * 선택된 조직 최종값
+ */
+ function fn_ogranLastVal()
+{
+   var aData = div_search.exOrg_dept.getData();
+   var sDeptCd = "";
+
+   for(var i=0; i<aData.length; i++)
+   {
+        if(!Base.isEmpty(aData[i].code))  sDeptCd = aData[i].code;
+   }
+   
+   if(sDeptCd ==''){
+      sDeptCd = '0000000000';  /// 회사전체...
+      //comSys.showMsg("E0002","W",["조직을 선택하세요"]);
+   }
+   return sDeptCd;
+ } 
+
+  
+
+/*===============================================================================
+* 6.각 COMPONENT 별 EVENT 영역
+*=============================================================================*/
+ /**
+ * 마감 등록, 취소
+ */
+
+
+function btn_CLOSE_onclick(obj:Button,  e:ClickEventInfo)
+{
+	fn_Close(obj);
+}
+
+
+function fn_excel(obj:Button,  e:ClickEventInfo)
+{
+   var sGrid;  // 그리드명
+   var sSheetName = 'Sheet1'; // 시트명
+   var sFileName = '사원리스트전체'; // 파일명
+	
+	if (ds_list.rowcount < 5000 ){
+		if(comSys.showMsg(" 엑셀Export 작업을 진행하시겠습니까?","Q")){ 
+			comSys.exportExcel2(exGrid01, sFileName,sSheetName,false);
+			
+			fn_savehist();
+		}	
+	} else {
+		if(comSys.showMsg("[CSV]파일로 내문서 폴더에 내보내기를 진행하시겠습니까? \n\n [취소버튼] 선택시 [엑셀파일] 로 내보냅니다.","Q")){ 
+			excel_down_csv("사원리스트_전체",exGrid01);		  
+		} else {
+			comSys.exportExcel2(exGrid01, "","사원리스트_전체",false);   
+			
+			fn_savehist();
+		}
+	}
+   
+//    if(comSys.showMsg(" 엑셀Export 작업을 진행하시겠습니까?","Q")){ 
+//       comSys.exportExcel2(exGrid00, sFileName,sSheetName);   
+//    }   
+}
+
+// 엑셀다운로드 1 => CSV 형태..
+function excel_down_csv(jeName,dsNam){
+	//ExportItem 삭제 방법1
+	var sheetName = jeName;  
+    var fileName = sheetName+".csv";
+    
+    var csvdata=  "";
+	
+	//Head추가
+	var nCount = dsNam.getCellCount("Head");
+	
+	for(var i=0;i<nCount;i++){
+		//trace(i+' '+dsNam.getCellText(-1,i));
+		
+		csvdata= csvdata+ "\""+dsNam.getCellText(-1,i)+"\"";
+		if(i!=nCount-1){
+			csvdata=csvdata+",";
+		}
+	}
+	
+	//return;
+	
+	//body추가
+	 csvdata = csvdata + "\n" +  dsNam.getCsvData() 
+	
+	//Summary추가
+     nCount = dsNam.getCellCount("Summary");
+     if(nCount>0){
+      csvdata = csvdata + "\n";
+     }
+ 	for(var i=0;i<nCount;i++){
+ 		csvdata= csvdata+ "\""+dsNam.getCellText(-2,i)+"\"";
+ 		if(i!=nCount-1){
+ 		csvdata=csvdata+",";
+ 		}
+ 	}
+		
+
+	//*---------------------------------------------------------------------------------
+ 	// 저장일 경우 파일 선택창을 오픈한다 (START)
+ 	//*---------------------------------------------------------------------------------  
+    /*
+		170517 FileDialog00생성 방법 변경.송하나
+		var virtualFile = FileDialog00.open("파일저장", FileDialog.SAVE, "%MYDOCUMENT%", fileName);
+	*/
+ 	var fdlg = new FileDialog;    
+    var virtualFile =  fdlg.open("save file", FileDialog.SAVE, "%MYDOCUMENT%", fileName);
+    var fileName = virtualFile.fullpath;   
+     
+	var vfile = new VirtualFile(fileName, VirtualFile.openWrite | VirtualFile.openText);
+	vfile.write(csvdata);
+	vfile.close();
+	
+
+}
+
+
+/*
+ * Function Name : fn_lunarToSolar
+ * Description   : 음력을 양력으로 변환
+ * Parameter     : 년월일, 윤달
+ * Return        : 년월일, 실패시 null
+ * Example       : fn_lunarToSolar("20121231", true);
+ */
+function fn_lunarToSolar(sDate, bLeap) 
+{
+	var sMd         = "31,0,31,30,31,30,31,31,30,31,30,31";
+	var arrMd       = new Array();	
+	var arrBaseInfo = new Array();
+	var nTd         = 0;
+	var nSy, nSm, nSd;			    // 계산된 양력 년, 월, 일을 저장할 변수
+	var nY1, nM1, nY2, nY3, nTemp;	// 임시변수	
+	var nLeap;    
+        
+	var nLy = parseInt(sDate.substr(0,4), 10);
+	var nLm = parseInt(sDate.substr(4,2), 10);
+	var nLd = parseInt(sDate.substr(6,2), 10);	
+
+	if (nLy < 1841 || nLy > 2043)	
+	{
+		//alert("범위를 벗어났습니다");
+        return null;
+    }	
+
+	arrBaseInfo = fn_solarBase();
+	arrMd       = sMd.split(",");
+    arrMd[1]    = 28;
+    
+    //윤년여부 확인
+    if ((nLy % 4) == 0) 
+    {
+        if ((nLy % 100) != 0 || (nLy % 400) == 0)
+        { 
+            arrMd[1] = 29;
+        }
+    } 
+		
+	nY1   = nLy - 1841;
+	nM1   = nLm - 1;
+	nLeap = 0;
+	
+	if (parseInt(arrBaseInfo[nY1 * 12 + nM1]) > 2)
+	{
+		//윤년여부 확인
+        if ((nLy % 4) == 0) 
+        {
+            if ((nLy % 100) != 0 || (nLy % 400) == 0)
+            { 
+                nLeap = 1;
+            }
+        } 
+	}
+	
+	if (nLeap == 1)
+	{
+		switch (parseInt(arrBaseInfo[nY1 * 12 + nM1]))
+		{
+			case 3 : nTemp = 29;
+					 break;
+			case 4 : nTemp = 30;
+					 break;			
+			case 5 : nTemp = 29;
+					 break;			
+			case 6 : nTemp = 30;
+					 break;
+		}
+	}
+	else
+	{
+		switch (parseInt(arrBaseInfo[nY1 * 12 + nM1]))
+		{
+			case 1 : nTemp = 29;
+					 break;			
+			case 2 : nTemp = 30;
+					 break;			
+			case 3 : nTemp = 29;
+					 break;			
+			case 4 : nTemp = 29;
+					 break;			
+			case 5 : nTemp = 30;
+					 break;			
+			case 6 : nTemp = 30;
+					 break;			
+		}
+	}
+	
+	for (var i = 0; i <= nY1 - 1; i++)
+	{
+		for (var j = 0; j <= 11; j++)
+		{
+			switch (parseInt(arrBaseInfo[i * 12 + j]))
+			{
+				case 1 : nTd = nTd + 29;
+						 break;
+				case 2 : nTd = nTd + 30;
+						 break;				
+				case 3 : nTd = nTd + 58;
+						 break;				
+				case 4 : nTd = nTd + 59;
+						 break;				
+				case 5 : nTd = nTd + 59;
+						 break;				
+				case 6 : nTd = nTd + 60;
+						 break;				
+			}
+		}
+	}
+
+	for (var j = 0; j <= nM1 - 1; j++)
+	{
+		switch (parseInt(arrBaseInfo[nY1 * 12 + j]))
+		{
+			case 1 : nTd = nTd + 29;
+					 break;			
+			case 2 : nTd = nTd + 30;
+					 break;						
+			case 3 : nTd = nTd + 58;
+					 break;						
+			case 4 : nTd = nTd + 59;
+					 break;						
+			case 5 : nTd = nTd + 59;
+					 break;						
+			case 6 : nTd = nTd + 60;
+					 break;						
+		}
+	}
+
+	if (nLeap == 1)
+	{
+		switch (parseInt(arrBaseInfo[nY1 * 12 + nM1]))
+		{
+			case 3 : nTemp = 29;
+					 break;						
+			case 4 : nTemp = 29;
+					 break;						
+			case 5 : nTemp = 30;
+					 break;						
+			case 6 : nTemp = 30;
+					 break;						
+		}
+	}
+	
+	nTd = nTd + nLd + 22;
+	
+	if (bLeap)
+	{
+		switch (parseInt(arrBaseInfo[nY1 * 12 + nM1]))
+		{
+			case 3 : nTd = nTd + 29;
+					 break;						
+			case 4 : nTd = nTd + 30;
+					 break;						
+			case 5 : nTd = nTd + 29;
+					 break;						
+			case 6 : nTd = nTd + 30;
+					 break;						
+		}
+	}
+	
+	nY1 = 1840;
+	do
+	{
+		nY1 = nY1 + 1;
+        
+        nLeap = 0;
+        
+		//윤년여부 확인
+        if ((nY1 % 4) == 0) 
+        {
+            if ((nY1 % 100) != 0 || (nY1 % 400) == 0)
+            { 
+                nLeap = 1;
+            }
+        } 
+
+		if (nLeap == 1)
+		{
+			nY2 = 366;
+		}
+		else
+		{
+			nY2 = 365;
+		}
+
+		if( nTd <= nY2 )
+		{
+			break;
+		}
+			
+		nTd = nTd - nY2;
+	}
+	while(1);
+
+	nSy      = nY1;
+	arrMd[1] = nY2 - 337;
+	nM1      = 0;
+	
+	do
+	{
+		nM1 = nM1 + 1;
+		if (nTd <= parseInt(arrMd[nM1-1]))
+		{
+			break;
+		}
+		nTd = nTd - parseInt(arrMd[nM1-1]);
+	}
+	while(1);
+	
+	nSm = nM1;
+	nSd = nTd;
+	nY3 = nSy;
+	nTd = nY3 * 365 + parseInt(nY3/4) - parseInt(nY3/100) + parseInt(nY3/400);
+	
+	for (var i = 0; i <= nSm - 1; i++)
+	{
+		nTd = nTd + parseInt(arrMd[i]);
+	}
+
+	nTd = nTd + nSd;
+
+    var sRtn = nY3; 
+    sRtn = sRtn + nSm.toString().padLeft(2, "0"); 
+    sRtn = sRtn + nSd.toString().padLeft(2, "0");    
+
+	return sRtn;	
+}
+
+/*
+ * Function Name : fn_solarBase
+ * Description   : 각 월별 음력 기준 정보를 처리하는 함수(처리가능 기간  1841 - 2043년)
+ * Parameter     : 
+ * Return        : 음력 기준정보
+ * Example       : fn_solarBase();
+ */
+function fn_solarBase()
+{
+	var sBase;
+	
+	//1841
+	sBase = "1,2,4,1,1,2,1,2,1,2,2,1,";
+	sBase += "2,2,1,2,1,1,2,1,2,1,2,1,";
+	sBase += "2,2,2,1,2,1,4,1,2,1,2,1,";
+	sBase += "2,2,1,2,1,2,1,2,1,2,1,2,";
+	sBase += "1,2,1,2,2,1,2,1,2,1,2,1,";
+	sBase += "2,1,2,1,5,2,1,2,2,1,2,1,";
+	sBase += "2,1,1,2,1,2,1,2,2,2,1,2,";
+	sBase += "1,2,1,1,2,1,2,1,2,2,2,1,";
+	sBase += "2,1,2,3,2,1,2,1,2,1,2,2,";
+	sBase += "2,1,2,1,1,2,1,1,2,2,1,2,";
+	//1851
+	sBase += "2,2,1,2,1,1,2,1,2,1,5,2,";
+	sBase += "2,1,2,2,1,1,2,1,2,1,1,2,";
+	sBase += "2,1,2,2,1,2,1,2,1,2,1,2,";
+	sBase += "1,2,1,2,1,2,5,2,1,2,1,2,";
+	sBase += "1,1,2,1,2,2,1,2,2,1,2,1,";
+	sBase += "2,1,1,2,1,2,1,2,2,2,1,2,";
+	sBase += "1,2,1,1,5,2,1,2,1,2,2,2,";
+	sBase += "1,2,1,1,2,1,1,2,2,1,2,2,";
+	sBase += "2,1,2,1,1,2,1,1,2,1,2,2,";
+	sBase += "2,1,6,1,1,2,1,1,2,1,2,2,";
+	//1861
+	sBase += "1,2,2,1,2,1,2,1,2,1,1,2,";
+	sBase += "2,1,2,1,2,2,1,2,2,3,1,2,";
+	sBase += "1,2,2,1,2,1,2,2,1,2,1,2,";
+	sBase += "1,1,2,1,2,1,2,2,1,2,2,1,";
+	sBase += "2,1,1,2,4,1,2,2,1,2,2,1,";
+	sBase += "2,1,1,2,1,1,2,2,1,2,2,2,";
+	sBase += "1,2,1,1,2,1,1,2,1,2,2,2,";
+	sBase += "1,2,2,3,2,1,1,2,1,2,2,1,";
+	sBase += "2,2,2,1,1,2,1,1,2,1,2,1,";
+	sBase += "2,2,2,1,2,1,2,1,1,5,2,1,";
+	//1871
+	sBase += "2,2,1,2,2,1,2,1,2,1,1,2,";
+	sBase += "1,2,1,2,2,1,2,1,2,2,1,2,";
+	sBase += "1,1,2,1,2,4,2,1,2,2,1,2,";
+	sBase += "1,1,2,1,2,1,2,1,2,2,2,1,";
+	sBase += "2,1,1,2,1,1,2,1,2,2,2,1,";
+	sBase += "2,2,1,1,5,1,2,1,2,2,1,2,";
+	sBase += "2,2,1,1,2,1,1,2,1,2,1,2,";
+	sBase += "2,2,1,2,1,2,1,1,2,1,2,1,";
+	sBase += "2,2,4,2,1,2,1,1,2,1,2,1,";
+	sBase += "2,1,2,2,1,2,2,1,2,1,1,2,";
+	//1881
+	sBase += "1,2,1,2,1,2,5,2,2,1,2,1,";
+	sBase += "1,2,1,2,1,2,1,2,2,1,2,2,";
+	sBase += "1,1,2,1,1,2,1,2,2,2,1,2,";
+	sBase += "2,1,1,2,3,2,1,2,2,1,2,2,";
+	sBase += "2,1,1,2,1,1,2,1,2,1,2,2,";
+	sBase += "2,1,2,1,2,1,1,2,1,2,1,2,";
+	sBase += "2,2,1,5,2,1,1,2,1,2,1,2,";
+	sBase += "2,1,2,2,1,2,1,1,2,1,2,1,";
+	sBase += "2,1,2,2,1,2,1,2,1,2,1,2,";
+	sBase += "1,5,2,1,2,2,1,2,1,2,1,2,";
+	//1891
+	sBase += "1,2,1,2,1,2,1,2,2,1,2,2,";
+	sBase += "1,1,2,1,1,5,2,2,1,2,2,2,";
+	sBase += "1,1,2,1,1,2,1,2,1,2,2,2,";
+	sBase += "1,2,1,2,1,1,2,1,2,1,2,2,";
+	sBase += "2,1,2,1,5,1,2,1,2,1,2,1,";
+	sBase += "2,2,2,1,2,1,1,2,1,2,1,2,";
+	sBase += "1,2,2,1,2,1,2,1,2,1,2,1,";
+	sBase += "2,1,5,2,2,1,2,1,2,1,2,1,";
+	sBase += "2,1,2,1,2,1,2,2,1,2,1,2,";
+	sBase += "1,2,1,1,2,1,2,5,2,2,1,2,";
+	//1901
+	sBase += "1,2,1,1,2,1,2,1,2,2,2,1,";
+	sBase += "2,1,2,1,1,2,1,2,1,2,2,2,";
+	sBase += "1,2,1,2,3,2,1,1,2,2,1,2,";
+	sBase += "2,2,1,2,1,1,2,1,1,2,2,1,";
+	sBase += "2,2,1,2,2,1,1,2,1,2,1,2,";
+	sBase += "1,2,2,4,1,2,1,2,1,2,1,2,";
+	sBase += "1,2,1,2,1,2,2,1,2,1,2,1,";
+	sBase += "2,1,1,2,2,1,2,1,2,2,1,2,";
+	sBase += "1,5,1,2,1,2,1,2,2,2,1,2,";
+	sBase += "1,2,1,1,2,1,2,1,2,2,2,1,";
+	//1911
+	sBase += "2,1,2,1,1,5,1,2,2,1,2,2,";
+	sBase += "2,1,2,1,1,2,1,1,2,2,1,2,";
+	sBase += "2,2,1,2,1,1,2,1,1,2,1,2,";
+	sBase += "2,2,1,2,5,1,2,1,2,1,1,2,";
+	sBase += "2,1,2,2,1,2,1,2,1,2,1,2,";
+	sBase += "1,2,1,2,1,2,2,1,2,1,2,1,";
+	sBase += "2,3,2,1,2,2,1,2,2,1,2,1,";
+	sBase += "2,1,1,2,1,2,1,2,2,2,1,2,";
+	sBase += "1,2,1,1,2,1,5,2,2,1,2,2,";
+	sBase += "1,2,1,1,2,1,1,2,2,1,2,2,";
+	//1921
+	sBase += "2,1,2,1,1,2,1,1,2,1,2,2,";
+	sBase += "2,1,2,2,3,2,1,1,2,1,2,2,";
+	sBase += "1,2,2,1,2,1,2,1,2,1,1,2,";
+	sBase += "2,1,2,1,2,2,1,2,1,2,1,1,";
+	sBase += "2,1,2,5,2,1,2,2,1,2,1,2,";
+	sBase += "1,1,2,1,2,1,2,2,1,2,2,1,";
+	sBase += "2,1,1,2,1,2,1,2,2,1,2,2,";
+	sBase += "1,5,1,2,1,1,2,2,1,2,2,2,";
+	sBase += "1,2,1,1,2,1,1,2,1,2,2,2,";
+	sBase += "1,2,2,1,1,5,1,2,1,2,2,1,";
+	//1931
+	sBase += "2,2,2,1,1,2,1,1,2,1,2,1,";
+	sBase += "2,2,2,1,2,1,2,1,1,2,1,2,";
+	sBase += "1,2,2,1,6,1,2,1,2,1,1,2,";
+	sBase += "1,2,1,2,2,1,2,2,1,2,1,2,";
+	sBase += "1,1,2,1,2,1,2,2,1,2,2,1,";
+	sBase += "2,1,4,1,2,1,2,1,2,2,2,1,";
+	sBase += "2,1,1,2,1,1,2,1,2,2,2,1,";
+	sBase += "2,2,1,1,2,1,4,1,2,2,1,2,";
+	sBase += "2,2,1,1,2,1,1,2,1,2,1,2,";
+	sBase += "2,2,1,2,1,2,1,1,2,1,2,1,";
+	//1941
+	sBase += "2,2,1,2,2,4,1,1,2,1,2,1,";
+	sBase += "2,1,2,2,1,2,2,1,2,1,1,2,";
+	sBase += "1,2,1,2,1,2,2,1,2,2,1,2,";
+	sBase += "1,1,2,4,1,2,1,2,2,1,2,2,";
+	sBase += "1,1,2,1,1,2,1,2,2,2,1,2,";
+	sBase += "2,1,1,2,1,1,2,1,2,2,1,2,";
+	sBase += "2,5,1,2,1,1,2,1,2,1,2,2,";
+	sBase += "2,1,2,1,2,1,1,2,1,2,1,2,";
+	sBase += "2,2,1,2,1,2,3,2,1,2,1,2,";
+	sBase += "2,1,2,2,1,2,1,1,2,1,2,1,";
+	//1951
+	sBase += "2,1,2,2,1,2,1,2,1,2,1,2,";
+	sBase += "1,2,1,2,4,2,1,2,1,2,1,2,";
+	sBase += "1,2,1,1,2,2,1,2,2,1,2,2,";
+	sBase += "1,1,2,1,1,2,1,2,2,1,2,2,";
+	sBase += "2,1,4,1,1,2,1,2,1,2,2,2,";
+	sBase += "1,2,1,2,1,1,2,1,2,1,2,2,";
+	sBase += "2,1,2,1,2,1,1,5,2,1,2,2,";
+	sBase += "1,2,2,1,2,1,1,2,1,2,1,2,";
+	sBase += "1,2,2,1,2,1,2,1,2,1,2,1,";
+	sBase += "2,1,2,1,2,5,2,1,2,1,2,1,";
+	//1961
+	sBase += "2,1,2,1,2,1,2,2,1,2,1,2,";
+	sBase += "1,2,1,1,2,1,2,2,1,2,2,1,";
+	sBase += "2,1,2,3,2,1,2,1,2,2,2,1,";
+	sBase += "2,1,2,1,1,2,1,2,1,2,2,2,";
+	sBase += "1,2,1,2,1,1,2,1,1,2,2,1,";
+	sBase += "2,2,5,2,1,1,2,1,1,2,2,1,";
+	sBase += "2,2,1,2,2,1,1,2,1,2,1,2,";
+	sBase += "1,2,2,1,2,1,5,2,1,2,1,2,";
+	sBase += "1,2,1,2,1,2,2,1,2,1,2,1,";
+	sBase += "2,1,1,2,2,1,2,1,2,2,1,2,";
+	//1971
+	sBase += "1,2,1,1,5,2,1,2,2,2,1,2,";
+	sBase += "1,2,1,1,2,1,2,1,2,2,2,1,";
+	sBase += "2,1,2,1,1,2,1,1,2,2,2,1,";
+	sBase += "2,2,1,5,1,2,1,1,2,2,1,2,";
+	sBase += "2,2,1,2,1,1,2,1,1,2,1,2,";
+	sBase += "2,2,1,2,1,2,1,5,2,1,1,2,";
+	sBase += "2,1,2,2,1,2,1,2,1,2,1,1,";
+	sBase += "2,2,1,2,1,2,2,1,2,1,2,1,";
+	sBase += "2,1,1,2,1,6,1,2,2,1,2,1,";
+	sBase += "2,1,1,2,1,2,1,2,2,1,2,2,";
+	//1981
+	sBase += "1,2,1,1,2,1,1,2,2,1,2,2,";
+	sBase += "2,1,2,3,2,1,1,2,2,1,2,2,";
+	sBase += "2,1,2,1,1,2,1,1,2,1,2,2,";
+	sBase += "2,1,2,2,1,1,2,1,1,5,2,2,";
+	sBase += "1,2,2,1,2,1,2,1,1,2,1,2,";
+	sBase += "1,2,2,1,2,2,1,2,1,2,1,1,";
+	sBase += "2,1,2,2,1,5,2,2,1,2,1,2,";
+	sBase += "1,1,2,1,2,1,2,2,1,2,2,1,";
+	sBase += "2,1,1,2,1,2,1,2,2,1,2,2,";
+	sBase += "1,2,1,1,5,1,2,1,2,2,2,2,";
+	//1991
+	sBase += "1,2,1,1,2,1,1,2,1,2,2,2,";
+	sBase += "1,2,2,1,1,2,1,1,2,1,2,2,";
+	sBase += "1,2,5,2,1,2,1,1,2,1,2,1,";
+	sBase += "2,2,2,1,2,1,2,1,1,2,1,2,";
+	sBase += "1,2,2,1,2,2,1,5,2,1,1,2,";
+	sBase += "1,2,1,2,2,1,2,1,2,2,1,2,";
+	sBase += "1,1,2,1,2,1,2,2,1,2,2,1,";
+	sBase += "2,1,1,2,3,2,2,1,2,2,2,1,";
+	sBase += "2,1,1,2,1,1,2,1,2,2,2,1,";
+	sBase += "2,2,1,1,2,1,1,2,1,2,2,1,";
+	//2001
+	sBase += "2,2,2,3,2,1,1,2,1,2,1,2,";
+	sBase += "2,2,1,2,1,2,1,1,2,1,2,1,";
+	sBase += "2,2,1,2,2,1,2,1,1,2,1,2,";
+	sBase += "1,5,2,2,1,2,1,2,2,1,1,2,";
+	sBase += "1,2,1,2,1,2,2,1,2,2,1,2,";
+	sBase += "1,1,2,1,2,1,5,2,2,1,2,2,";
+	sBase += "1,1,2,1,1,2,1,2,2,2,1,2,";
+	sBase += "2,1,1,2,1,1,2,1,2,2,1,2,";
+	sBase += "2,2,1,1,5,1,2,1,2,1,2,2,";
+	sBase += "2,1,2,1,2,1,1,2,1,2,1,2,";
+	//2011
+	sBase += "2,1,2,2,1,2,1,1,2,1,2,1,";
+	sBase += "2,1,6,2,1,2,1,1,2,1,2,1,";
+	sBase += "2,1,2,2,1,2,1,2,1,2,1,2,";
+	sBase += "1,2,1,2,1,2,1,2,5,2,1,2,";
+	sBase += "1,2,1,1,2,1,2,2,2,1,2,2,";
+	sBase += "1,1,2,1,1,2,1,2,2,1,2,2,";
+	sBase += "2,1,1,2,3,2,1,2,1,2,2,2,";
+	sBase += "1,2,1,2,1,1,2,1,2,1,2,2,";
+	sBase += "2,1,2,1,2,1,1,2,1,2,1,2,";
+	sBase += "2,1,2,5,2,1,1,2,1,2,1,2,";
+	//2021
+	sBase += "1,2,2,1,2,1,2,1,2,1,2,1,";
+	sBase += "2,1,2,1,2,2,1,2,1,2,1,2,";
+	sBase += "1,5,2,1,2,1,2,2,1,2,1,2,";
+	sBase += "1,2,1,1,2,1,2,2,1,2,2,1,";
+	sBase += "2,1,2,1,1,5,2,1,2,2,2,1,";
+	sBase += "2,1,2,1,1,2,1,2,1,2,2,2,";
+	sBase += "1,2,1,2,1,1,2,1,1,2,2,2,";
+	sBase += "1,2,2,1,5,1,2,1,1,2,2,1,";
+	sBase += "2,2,1,2,2,1,1,2,1,1,2,2,";
+	sBase += "1,2,1,2,2,1,2,1,2,1,2,1,";
+	//2031
+	sBase += "2,1,5,2,1,2,2,1,2,1,2,1,";
+	sBase += "2,1,1,2,1,2,2,1,2,2,1,2,";
+	sBase += "1,2,1,1,2,1,5,2,2,2,1,2,";
+	sBase += "1,2,1,1,2,1,2,1,2,2,2,1,";
+	sBase += "2,1,2,1,1,2,1,1,2,2,1,2,";
+	sBase += "2,2,1,2,1,4,1,1,2,1,2,2,";
+	sBase += "2,2,1,2,1,1,2,1,1,2,1,2,";
+	sBase += "2,2,1,2,1,2,1,2,1,1,2,1,";
+	sBase += "2,2,1,2,5,2,1,2,1,2,1,1,";
+	sBase += "2,1,2,2,1,2,2,1,2,1,2,1,";
+	//2041
+	sBase += "2,1,1,2,1,2,2,1,2,2,1,2,";
+	sBase += "1,5,1,2,1,2,1,2,2,2,1,2,";
+	sBase += "1,2,1,1,2,1,1,2,2,1,2,2";
+	
+	var arrBase = new Array();
+	arrBase = sBase.split(",");
+	
+	return arrBase;
+}
+
+function gf_IsEmpty(inVal)
+{ 	
+
+	var theDate = new String(inVal).valueOf();
+	
+	if(theDate.length == 6)
+	{
+		return '##-##-##';
+	}
+	else if(theDate.length == 8)
+	{
+		return '####-##-##';
+	}
+	else
+	{
+		return '';
+	}
+// 	
+// 	else
+// 	{
+// 		if (new String(inVal).valueOf() == "undefined") return 'normal'; 
+// 		if (inVal == null) return 'normal'; 
+// 
+// 		var v_ChkStr = new String(inVal); 
+// 
+// 		if (v_ChkStr == null) return 'normal'; 
+// 		if (v_ChkStr.toString().length == 0 ) return 'normal'; 
+// 		return 'date';
+// 	}
+	 
+} 
+
+//작업진행시 진행상태 Display
+function Display_Message(MSG, GBN)
+{
+   Div90000.text = MSG;
+   Div90000.visible = GBN;
+}
+
+function div_search_Button00_onclick(obj:Button,  e:ClickEventInfo)
+{
+	var sGrid;  // 그리드명
+	var sSheetName = 'Sheet1'; // 시트명
+	var sFileName = '사원리스트전체'; // 파일명
+	
+	if (ds_list.rowcount < 5000 ){
+		if(comSys.showMsg(" 엑셀Export 작업을 진행하시겠습니까?","Q")){ 
+			comSys.exportExcel3(exGrid00, sFileName,sSheetName,false);
+			
+			fn_savehist();
+		}	
+	} else {
+		if(comSys.showMsg("[CSV]파일로 내문서 폴더에 내보내기를 진행하시겠습니까? \n\n [취소버튼] 선택시 [엑셀파일] 로 내보냅니다.","Q")){ 
+			excel_down_csv("사원리스트_전체",exGrid00);		  
+		} else {
+			comSys.exportExcel3(exGrid00, "","사원리스트_전체",false);   
+			
+			fn_savehist();
+		}
+	}
+}
+
+function fnc_popUPSawonInfo(sEmpCode){
+	var oArgs = {pv_sEmpCode:sEmpCode};    
+    var rtn = comSys.openPopup("Insaorg::SawonRegMain.xfdl", "sawonView_login", oArgs);	
+}
+function exGrid00_oncelldblclick(obj:Grid, e:GridClickEventInfo)
+{
+	var sEmpCode = ds_list.getColumn(ds_list.rowposition,"사원코드");
+	fnc_popUPSawonInfo(sEmpCode); // 팝업...
+}
+]]></Script>
+  </Form>
+</FDL>

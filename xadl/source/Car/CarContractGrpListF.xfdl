@@ -1,0 +1,754 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<FDL version="1.5">
+  <TypeDefinition url="..\default_typedef.xml"/>
+  <Form id="CarContractGrpListF" classname="CarContractList" inheritanceid="" position="absolute 0 0 1024 768" titletext="자동차계약조회" onload="form_load">
+    <Layouts>
+      <Layout>
+        <exGrid id="grd_list" taborder="2" binddataset="ds_list" autoenter="select" useinputpanel="false" cellmovingtype="col" position2="absolute l:0 r:0 t:110px b:0.37%" positiontype="position2" tooltiptype="hover" UseSort="true" UseAllCheck="false" UseFilter="false" UseFixCol="false" UseFind="false" oncelldblclick="grd_list_oncelldblclick">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="93"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="118"/>
+                <Column size="105"/>
+                <Column size="145"/>
+                <Column size="123"/>
+                <Column size="105"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="117"/>
+                <Column size="111"/>
+                <Column size="111"/>
+                <Column size="96"/>
+                <Column size="97"/>
+                <Column size="97"/>
+                <Column size="105"/>
+                <Column size="145"/>
+                <Column size="118"/>
+              </Columns>
+              <Rows>
+                <Row size="24" band="head"/>
+                <Row size="24"/>
+                <Row size="24" band="summ"/>
+              </Rows>
+              <Band id="head">
+                <Cell text="구분"/>
+                <Cell col="1" text="계약일자"/>
+                <Cell col="2" text="보험시작일자"/>
+                <Cell col="3" text="보험종료일자"/>
+                <Cell col="4" text="보험종목"/>
+                <Cell col="5" text="보험사명"/>
+                <Cell col="6" text="증권번호"/>
+                <Cell col="7" text="수금사원코드"/>
+                <Cell col="8" text="수금사원명"/>
+                <Cell col="9" text="피보험자"/>
+                <Cell col="10" text="피보험자번호"/>
+                <Cell col="11" text="계약자"/>
+                <Cell col="12" text="차량번호"/>
+                <Cell col="13" text="초회보험료"/>
+                <Cell col="14" text="최종보험료"/>
+                <Cell col="15" text="사업단"/>
+                <Cell col="16" text="본부"/>
+                <Cell col="17" text="지점"/>
+                <Cell col="18" text="센터(팀)"/>
+                <Cell col="19" text="팀"/>
+                <Cell col="20" text="설계사원코드"/>
+                <Cell col="21" text="설계사원명"/>
+                <Cell col="22" text="비고"/>
+              </Band>
+              <Band id="body">
+                <Cell text="bind:구분"/>
+                <Cell col="1" displaytype="date" text="bind:계약일자" calendardisplay="edit" calendardisplaynulltype="none"/>
+                <Cell col="2" displaytype="date" text="bind:보험시작일자" calendardisplay="edit" calendardisplaynulltype="none"/>
+                <Cell col="3" displaytype="date" text="bind:보험종료일자" calendardisplay="edit" calendardisplaynulltype="none"/>
+                <Cell col="4" displaytype="text" text="bind:보험종목명"/>
+                <Cell col="5" displaytype="text" style="align:left middle;" text="bind:보험사명"/>
+                <Cell col="6" displaytype="text" edittype="normal" style="align:left;" text="bind:증권번호"/>
+                <Cell col="7" displaytype="text" text="bind:수금사원코드"/>
+                <Cell col="8" displaytype="text" text="bind:수금사원명"/>
+                <Cell col="9" displaytype="text" style="align:left middle;" text="bind:피보험자명"/>
+                <Cell col="10" displaytype="text" style="align:left middle;" text="bind:피보험자번호"/>
+                <Cell col="11" displaytype="text" style="align:left middle;" text="bind:계약자명"/>
+                <Cell col="12" displaytype="text" style="align:left middle;" text="bind:차량번호"/>
+                <Cell col="13" displaytype="number" style="align:right middle;" text="bind:초회보험료"/>
+                <Cell col="14" displaytype="number" style="align:right middle;" text="bind:최종보험료"/>
+                <Cell col="15" style="align:left;" text="bind:사업단명"/>
+                <Cell col="16" style="align:left;" text="bind:본부명"/>
+                <Cell col="17" style="align:left;" text="bind:지점명"/>
+                <Cell col="18" style="align:left;" text="bind:센터명"/>
+                <Cell col="19" style="align:left;" text="bind:팀명"/>
+                <Cell col="20" text="bind:설계사원코드"/>
+                <Cell col="21" text="bind:설계사원명"/>
+                <Cell col="22" displaytype="text" style="align:left middle;" text="bind:비고"/>
+              </Band>
+              <Band id="summary">
+                <Cell text="건수"/>
+                <Cell col="1" displaytype="number" style="align:right middle;" expr="expr:rowcount"/>
+                <Cell col="2"/>
+                <Cell col="3"/>
+                <Cell col="4"/>
+                <Cell col="5"/>
+                <Cell col="6"/>
+                <Cell col="7"/>
+                <Cell col="8"/>
+                <Cell col="9"/>
+                <Cell col="10"/>
+                <Cell col="11"/>
+                <Cell col="12"/>
+                <Cell col="13"/>
+                <Cell col="14" displaytype="number" style="align:right middle;" expr="expr:getSum(&quot;toNumber(최종보험료)&quot;)"/>
+                <Cell col="15"/>
+                <Cell col="16"/>
+                <Cell col="17"/>
+                <Cell col="18"/>
+                <Cell col="19"/>
+                <Cell col="20"/>
+                <Cell col="21"/>
+                <Cell col="22"/>
+              </Band>
+            </Format>
+          </Formats>
+        </exGrid>
+        <Div id="div_search" taborder="3" position2="absolute l:0 r:0 t:0 h:107" positiontype="position2" class="div_WFSA_SearchBg">
+          <Layouts>
+            <Layout width="1014" height="108">
+              <Combo id="cmb_company" taborder="24" innerdataset="@ds_bohum" codecolumn="구분1" datacolumn="구분2" position2="absolute l:88 w:104 t:62 h:21" positiontype="position2">
+                <Dataset id="innerdataset">
+                  <ColumnInfo>
+                    <Column id="codecolumn" size="256"/>
+                    <Column id="datacolumn" size="256"/>
+                  </ColumnInfo>
+                  <Rows/>
+                </Dataset>
+              </Combo>
+              <Combo id="cmb_dateType" taborder="25" value="계약일자" text="계약일자" codecolumn="codecolumn" datacolumn="datacolumn" index="0" position2="absolute l:88 w:104 t:36 h:21" positiontype="position2" style="accessibility:enable all '@stc_goodKind' '';">
+                <Dataset id="innerdataset">
+                  <ColumnInfo>
+                    <Column id="codecolumn" size="256"/>
+                    <Column id="datacolumn" size="256"/>
+                  </ColumnInfo>
+                  <Rows>
+                    <Row>
+                      <Col id="codecolumn">계약일자</Col>
+                      <Col id="datacolumn">계약일자</Col>
+                    </Row>
+                    <Row>
+                      <Col id="codecolumn">보험기간</Col>
+                      <Col id="datacolumn">보험시작일자</Col>
+                    </Row>
+                    <Row>
+                      <Col id="codecolumn">만기일자</Col>
+                      <Col id="datacolumn">보험종료일자</Col>
+                    </Row>
+                  </Rows>
+                </Dataset>
+              </Combo>
+              <Edit id="edt_filter" taborder="26" onkeydown="div_search_edt_filter_onkeydown" enable="false" position2="absolute l:387 w:567 t:62 h:21" positiontype="position2" imemode="hangul" password="false"/>
+              <Combo id="cmb_filter" taborder="27" codecolumn="codecolumn" datacolumn="datacolumn" index="0" canitemchange="div_search_cmb_filter_canitemchange" position2="absolute l:275 w:111 t:62 h:21" positiontype="position2">
+                <Dataset id="innerdataset">
+                  <ColumnInfo>
+                    <Column id="codecolumn" size="256"/>
+                    <Column id="datacolumn" size="256"/>
+                  </ColumnInfo>
+                  <Rows>
+                    <Row>
+                      <Col id="codecolumn"/>
+                      <Col id="datacolumn"/>
+                    </Row>
+                    <Row>
+                      <Col id="codecolumn">증권번호</Col>
+                      <Col id="datacolumn">증권번호</Col>
+                    </Row>
+                    <Row>
+                      <Col id="codecolumn">피보험자번호</Col>
+                      <Col id="datacolumn">피보험자번호</Col>
+                    </Row>
+                    <Row>
+                      <Col id="codecolumn">피보험자명</Col>
+                      <Col id="datacolumn">피보험자명</Col>
+                    </Row>
+                    <Row>
+                      <Col id="codecolumn">차량번호</Col>
+                      <Col id="datacolumn">차량번호</Col>
+                    </Row>
+                    <Row>
+                      <Col id="codecolumn">계약자명</Col>
+                      <Col id="datacolumn">계약자명</Col>
+                    </Row>
+                  </Rows>
+                </Dataset>
+              </Combo>
+              <Static id="stc_07" text="15" visible="false" position2="absolute l:559 w:15 t:36 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="sta_collectFP01" text="조회일자" class="sta_WFSA_Label" position2="absolute l:20 w:69 t:36 h:21" positiontype="position2"/>
+              <Static id="stc_02" text="10" visible="false" position2="absolute l:78 w:10 t:36 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_35" text="10" visible="false" position2="absolute l:20 r:20 t:0 h:10" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <cp_periodCal_btn id="cp_sDate" position2="absolute l:193 w:369 t:36 h:21" positiontype="position2" titletext="Period Calendar" taborder="28" text="cp_periodCal00" scrollbars="none"/>
+              <Static id="sta_collectFP00" text="보험사" class="sta_WFSA_Label" position2="absolute l:20 w:69 t:62 h:21" positiontype="position2"/>
+              <Static id="stc_04" text="10" visible="false" position2="absolute l:78 w:10 t:62 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="sta_collectFP02" text="직접입력" class="sta_WFSA_Label" position2="absolute l:207 w:69 t:62 h:21" positiontype="position2"/>
+              <Static id="stc_05" text="15" visible="false" position2="absolute l:192 w:15 t:62 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_00" text="10" visible="false" position2="absolute l:265 w:10 t:62 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_01" text="10" visible="false" position2="absolute l:20 r:20 t:83 h:10" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Button id="btn_clearEmp" taborder="29" text=".." onclick="fn_clearEmp_onclick" class="btn_WF" position="absolute 935 36 954 57"/>
+              <Button id="btn_fndsawon" taborder="30" onclick="fn_btn_open_popup_onclick" class="btn_WF_Search" position2="absolute l:910 w:24 t:36 h:21" positiontype="position2"/>
+              <Edit id="edt_empName" taborder="31" readonly="true" enable="false" position2="absolute l:827 w:82 t:36 h:21" positiontype="position2" style=":disabled {color:black;padding:0 0 0 0;}"/>
+              <Edit id="edt_empCode" taborder="32" inputmode="upper" inputtype="numberandenglish" readonly="true" enable="false" position2="absolute l:744 w:82 t:36 h:21" positiontype="position2" style=":disabled {color:black;padding:0 0 0 0;}"/>
+              <Combo id="cmb_empGbn" taborder="33" value="전체" text="전체" codecolumn="codecolumn" datacolumn="datacolumn" index="0" position2="absolute l:661 w:82 t:36 h:21" positiontype="position2">
+                <Dataset id="innerdataset">
+                  <ColumnInfo>
+                    <Column id="codecolumn" size="256"/>
+                    <Column id="datacolumn" size="256"/>
+                  </ColumnInfo>
+                  <Rows>
+                    <Row>
+                      <Col id="codecolumn">전체</Col>
+                      <Col id="datacolumn">전체</Col>
+                    </Row>
+                    <Row>
+                      <Col id="codecolumn">수금사원</Col>
+                      <Col id="datacolumn">수금사원</Col>
+                    </Row>
+                    <Row>
+                      <Col id="codecolumn">설계사원</Col>
+                      <Col id="datacolumn">설계사원</Col>
+                    </Row>
+                  </Rows>
+                </Dataset>
+              </Combo>
+              <Static id="sta_collectFP" text="설계사(FC)" class="sta_WFSA_Label" position2="absolute l:574 w:95 t:36 h:21" positiontype="position2"/>
+              <exOrgan id="exOrg_dept" taborder="34" position2="absolute l:88 w:835 t:10 h:21" positiontype="position2" scrollbars="none" SetComboCnt="5" SetDeptCode="0000000000" SetCallEvent="" setType="search">
+                <Layouts>
+                  <Layout/>
+                </Layouts>
+              </exOrgan>
+              <Static id="sta_collectFP03" text="영업조직" class="sta_WFSA_Label" position2="absolute l:20 w:95 t:10 h:21" positiontype="position2"/>
+              <Static id="stc_03" text="10" visible="false" position2="absolute l:651 w:10 t:36 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_06" text="10" visible="false" position2="absolute l:78 w:10 t:10 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_08" text="5" visible="false" position2="absolute l:20 w:982 t:31 h:5" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_09" text="5" visible="false" position2="absolute l:20 w:982 t:57 h:5" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_10" text="20" visible="false" position2="absolute l:0 w:20 t:10 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_11" text="20" visible="false" position2="absolute l:0 w:20 t:37 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_12" text="20" visible="false" position2="absolute l:0 w:20 t:62 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Button id="btn_testCommonBtn" taborder="35" visible="false" position2="absolute r:0 w:16 t:1px h:18" positiontype="position2" style="background:cornflowerblue stretch 8,8 left top;"/>
+              <Button id="btn_CSV" taborder="36" text="CSV" onclick="fn_csv" class="btn_WF_GridExcel" position2="absolute r:19 w:52 t:10 h:21" positiontype="position2" style="background:lightgrey URL('theme://images/ico_Excel.png') 5px middle;"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <PopupDiv id="pdp_commonBtn" text="PopupDiv00" position2="absolute l:1027 w:350 t:6 h:42" positiontype="position2" style="background:lightsteelblue;" visible="false">
+          <Layouts>
+            <Layout>
+              <Button id="btn_excel" taborder="24" text="엑셀" onclick="fn_excel" position2="absolute l:290 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_print" taborder="25" text="출력" onclick="fn_print" position2="absolute l:232 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_search" taborder="26" text="조회" onclick="fn_search" position2="absolute l:175 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_delete" taborder="27" text="삭제" onclick="fn_delete" position2="absolute l:117 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_new" taborder="28" text="신규" onclick="fn_new" position2="absolute l:60 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_save" taborder="29" text="저장" onclick="fn_save" position2="absolute l:3 w:56 t:4 h:34" positiontype="position2"/>
+            </Layout>
+          </Layouts>
+        </PopupDiv>
+      </Layout>
+    </Layouts>
+    <Objects>
+      <Dataset id="ds_bohum" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="대표코드" type="STRING" size="256"/>
+          <Column id="대표명칭" type="STRING" size="256"/>
+          <Column id="상세코드" type="STRING" size="256"/>
+          <Column id="상세명칭" type="STRING" size="256"/>
+          <Column id="구분1" type="STRING" size="256"/>
+          <Column id="구분2" type="STRING" size="256"/>
+        </ColumnInfo>
+      </Dataset>
+      <ExportObject id="ExportObject" exporttype="0" exporteventtype="itemrecord"/>
+      <Dataset id="ds_list" firefirstcount="0" firenextcount="0" useclientlayout="true" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="차량번호" type="STRING" size="256"/>
+          <Column id="보험사코드" type="STRING" size="256"/>
+          <Column id="보험사명" type="STRING" size="256"/>
+          <Column id="증권번호" type="STRING" size="256"/>
+          <Column id="보험종목" type="STRING" size="256"/>
+          <Column id="보험종목명" type="STRING" size="256"/>
+          <Column id="보험시작일자" type="STRING" size="256"/>
+          <Column id="보험종료일자" type="STRING" size="256"/>
+          <Column id="피보험자번호" type="STRING" size="256"/>
+          <Column id="피보험자명" type="STRING" size="256"/>
+          <Column id="수금사원코드" type="STRING" size="256"/>
+          <Column id="수금사원명" type="STRING" size="256"/>
+          <Column id="계약상태" type="STRING" size="256"/>
+          <Column id="전계약사" type="STRING" size="256"/>
+          <Column id="콜센터" type="STRING" size="256"/>
+          <Column id="보험료" type="STRING" size="256"/>
+          <Column id="초회보험료" type="STRING" size="256"/>
+          <Column id="납입방법" type="STRING" size="256"/>
+          <Column id="최종보험료" type="STRING" size="256"/>
+          <Column id="계약일자" type="STRING" size="256"/>
+          <Column id="물건구분" type="STRING" size="256"/>
+          <Column id="보종" type="STRING" size="256"/>
+          <Column id="년도" type="STRING" size="256"/>
+          <Column id="차량분기" type="STRING" size="256"/>
+          <Column id="차량코드" type="STRING" size="256"/>
+          <Column id="등급" type="STRING" size="256"/>
+          <Column id="CC" type="STRING" size="256"/>
+          <Column id="연식" type="STRING" size="256"/>
+          <Column id="차량명" type="STRING" size="256"/>
+          <Column id="차종코드" type="STRING" size="256"/>
+          <Column id="톤_탑승자수" type="STRING" size="256"/>
+          <Column id="차량가액" type="STRING" size="256"/>
+          <Column id="부속품가액" type="STRING" size="256"/>
+          <Column id="차량합계" type="STRING" size="256"/>
+          <Column id="일부가액" type="STRING" size="256"/>
+          <Column id="연령한정" type="STRING" size="256"/>
+          <Column id="운전자한정" type="STRING" size="256"/>
+          <Column id="대인2" type="STRING" size="256"/>
+          <Column id="대물배상" type="STRING" size="256"/>
+          <Column id="자손자상" type="STRING" size="256"/>
+          <Column id="무보험차" type="STRING" size="256"/>
+          <Column id="자차손해" type="STRING" size="256"/>
+          <Column id="물적할증" type="STRING" size="256"/>
+          <Column id="자필서명일" type="STRING" size="256"/>
+          <Column id="마일리지적용" type="STRING" size="256"/>
+          <Column id="마일리지할인" type="STRING" size="256"/>
+          <Column id="연간주행거리" type="STRING" size="256"/>
+          <Column id="현재주행거리" type="STRING" size="256"/>
+          <Column id="블랙박스할인" type="STRING" size="256"/>
+          <Column id="주행거리할인" type="STRING" size="256"/>
+          <Column id="긴급출동" type="STRING" size="256"/>
+          <Column id="법적비용" type="STRING" size="256"/>
+          <Column id="지정1인번호" type="STRING" size="256"/>
+          <Column id="최저운전자번호" type="STRING" size="256"/>
+          <Column id="배우자번호" type="STRING" size="256"/>
+          <Column id="지정1인명" type="STRING" size="256"/>
+          <Column id="최저운전자명" type="STRING" size="256"/>
+          <Column id="배우자명" type="STRING" size="256"/>
+          <Column id="피보험자HP" type="STRING" size="256"/>
+          <Column id="피보험자TEL" type="STRING" size="256"/>
+          <Column id="계약자관계" type="STRING" size="256"/>
+          <Column id="지정1인관계" type="STRING" size="256"/>
+          <Column id="피보험자전자주소" type="STRING" size="256"/>
+          <Column id="피보험자우편번호" type="STRING" size="256"/>
+          <Column id="피보험자주소" type="STRING" size="256"/>
+          <Column id="피보험자상세주소" type="STRING" size="256"/>
+          <Column id="계약자명" type="STRING" size="256"/>
+          <Column id="계약자HP" type="STRING" size="256"/>
+          <Column id="계약자TEL" type="STRING" size="256"/>
+          <Column id="계약자전자주소" type="STRING" size="256"/>
+          <Column id="계약자은행코드" type="STRING" size="256"/>
+          <Column id="계약자계좌번호" type="STRING" size="256"/>
+          <Column id="가상계좌은행코드" type="STRING" size="256"/>
+          <Column id="가상계좌번호" type="STRING" size="256"/>
+          <Column id="계약자우편번호" type="STRING" size="256"/>
+          <Column id="계약자주소" type="STRING" size="256"/>
+          <Column id="계약자상세주소" type="STRING" size="256"/>
+          <Column id="기타사항" type="STRING" size="256"/>
+          <Column id="설계사원코드" type="STRING" size="256"/>
+          <Column id="설계사원명" type="STRING" size="256"/>
+          <Column id="사업단명" type="STRING" size="256"/>
+          <Column id="본부명" type="STRING" size="256"/>
+          <Column id="지점명" type="STRING" size="256"/>
+          <Column id="센터명" type="STRING" size="256"/>
+          <Column id="팀명" type="STRING" size="256"/>
+          <Column id="구분" type="STRING" size="256"/>
+          <Column id="계약코드" type="STRING" size="256"/>
+          <Column id="비고" type="STRING" size="256"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_sawonTree" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="자신" type="STRING" size="256"/>
+          <Column id="상위" type="STRING" size="256"/>
+          <Column id="레벨" type="STRING" size="256"/>
+          <Column id="코드" type="STRING" size="256"/>
+          <Column id="명칭" type="STRING" size="256"/>
+          <Column id="본부코드" type="STRING" size="256"/>
+          <Column id="본부명" type="STRING" size="256"/>
+          <Column id="지사코드" type="STRING" size="256"/>
+          <Column id="지사명" type="STRING" size="256"/>
+          <Column id="지점코드" type="STRING" size="256"/>
+          <Column id="지점명" type="STRING" size="256"/>
+          <Column id="팀코드" type="STRING" size="256"/>
+          <Column id="팀명" type="STRING" size="256"/>
+          <Column id="사원코드" type="STRING" size="256"/>
+          <Column id="재직구분" type="STRING" size="256"/>
+        </ColumnInfo>
+      </Dataset>
+      <FilteredDataset id="fds_list" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false" binddataset="@ds_list"/>
+      <Dataset id="ds_input" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="기준일자" type="STRING" size="256"/>
+          <Column id="시작일자" type="STRING" size="256"/>
+          <Column id="종료일자" type="STRING" size="256"/>
+          <Column id="보험사코드" type="STRING" size="256"/>
+          <Column id="점포코드" type="STRING" size="256"/>
+          <Column id="사원구분" type="STRING" size="256"/>
+          <Column id="사원코드" type="STRING" size="256"/>
+          <Column id="조회조건1" type="STRING" size="256"/>
+          <Column id="조회조건2" type="STRING" size="256"/>
+        </ColumnInfo>
+      </Dataset>
+    </Objects>
+    <Bind/>
+    <Script type="xscript4.0"><![CDATA[// /********************************************************************************
+//  * Name			: CarContractGrpList.xfdl
+//  * Title			: 자동차계약조회
+//  * Desc			: 자동차계약조회
+//  * 작성자		: 임준용
+//  * 작성일		: 2017.09.08
+//  * 변경사항	    :
+/* 2020-01-16
+* 조회로직 변경, JSP -> FSP
+*/
+//  *******************************************************************************/
+/*===============================================================================
+ * 1.FORM 변수 선언 영역
+ *=============================================================================*/
+include "lib::comLib.xjs"; //공통함수 호출
+
+var strMsgSpace = "    ";
+var fv_sCdDept = "";
+var fv_deptLevel = 4;
+var fv_deptCode  = gv_DeptCode; // 회사전체..코드
+
+var today = Base.date.getDate(); // 오늘
+var firstDate = Base.date.getFirstDate(today); // 오늘날짜의 첫째날
+var preDay = Base.date.addMonth(today, -1); // 1개월 전
+var nxtYear = Base.date.addMonth(today, 12); // 1년전
+
+var gv_sawon_level = gds_userInfo.getColumn(0,'권한코드');
+var gv_sawon_level = gds_userInfo.getColumn(0,'권한명');
+var gv_bonbu_code  = gds_userInfo.getColumn(0,'사업단');
+var gv_bonbu_name  = gds_userInfo.getColumn(0,'사업단명');
+var gv_jisa_code   = gds_userInfo.getColumn(0,'본부');
+var gv_jisa_name   = gds_userInfo.getColumn(0,'본부명');
+var gv_jijum_code  = gds_userInfo.getColumn(0,'지점');
+var gv_jijum_name  = gds_userInfo.getColumn(0,'지점명');
+var gv_EmpCode     = gds_userInfo.getColumn(0,'사원코드');
+var gv_EmpName     = gds_userInfo.getColumn(0,'사원명');
+var gv_orgLevelCode = gds_userInfo.getColumn(0,'조직권한코드');
+
+var fv_OrgAuthCode = comSys.getUserInfo('조직권한코드');
+
+/*===============================================================================
+ * 2. Form oninit/onload event 처리
+ *=============================================================================*/
+/**
+ * 화면 온로드 이벤트
+ */
+ 
+ function form_load(obj:Form, e:LoadEventInfo)
+{
+	gfn_loadForm(obj); // 필수
+	
+	var strConvertLevel = gv_sawon_level.toUpperCase();
+	
+	if(strConvertLevel == "FP" || strConvertLevel == "개인"){
+        strConvertLevel = "FC";
+    }
+    
+    // 2025.11.06 유정목 : 강현미 팀장 요청, [지점/센터(팀)/팀/FC] CSV 다운로드 제한 요청
+	trace("조직권한코드 : " + Number(fv_OrgAuthCode));
+	
+	if(Number(fv_OrgAuthCode) > 2) {
+		div_search.btn_CSV.visible = false; // CSV   버튼 숨김 처리
+	} // End of if
+    
+    // FC 인 경우 본인것만 조회
+    if(strConvertLevel == "FC" || gv_orgLevelCode >= "99"){
+        div_search.edt_empCode.value = gv_EmpCode;
+        div_search.edt_empName.value = gv_EmpName;
+        div_search.btn_fndsawon.enable = false;
+        div_search.btn_clearEmp.enable = false;
+    }
+    
+    fn_commonCode(); // 공통코드
+    div_search.cp_sDate.setData([firstDate, today]);
+}
+
+/*===============================================================================
+ * 3.FORM 공통 FUNCTION 영역 
+ *=============================================================================*/
+/**
+ * 조회
+ * 대용량 데이터 조회를 위한 FirstRow 방식 사용
+*/
+function fn_search(){
+    var div = div_search;
+
+    ds_input.clearData();
+    ds_input.addRow();
+    ds_input.setColumn(0,"기준일자",comSys.transNullToEmpty(div.cmb_dateType.value));
+    ds_input.setColumn(0,"보험사코드",comSys.transNullToEmpty(div.cmb_company.value));
+    ds_input.setColumn(0,"사원구분",comSys.transNullToEmpty(div.cmb_empGbn.value));
+    ds_input.setColumn(0,"사원코드",comSys.transNullToEmpty(div.edt_empCode.value)); // 수금사원코드
+    ds_input.setColumn(0,"시작일자",comSys.transNullToEmpty(div.cp_sDate.getData()[0]));
+    ds_input.setColumn(0,"종료일자",comSys.transNullToEmpty(div.cp_sDate.getData()[1]));
+    ds_input.setColumn(0,"조회조건1",comSys.transNullToEmpty(div.cmb_filter.value));
+    ds_input.setColumn(0,"조회조건2",comSys.transNullToEmpty(div.edt_filter.value));
+    ds_input.setColumn(0,"점포코드",fn_ogranLastVal());
+    
+    // 검색조건 1이 없는 경우 검색조건 2 무시
+    if(ds_input.getColumn(0,"조회조건1") == ""){
+        ds_input.setColumn(0,"조회조건2","");
+    }
+    
+    fsp_clear();
+    fsp_addSearch("car:CarContractGrpListF_s", false);
+    
+    // 서버 호출 
+    fsp_callService(
+        "" // actionName
+        , "" // cmdName
+        , "ds_input=ds_input" // inDs
+        , "ds_list=ds_output" // outDs
+        , "" // args
+        , "fn_afterSearch" // callback
+        , false // isErrorNotCall 
+        , false // isNotShow 
+        , false // isSync 
+        , "searchList" // trId
+    );
+}
+
+// 엑셀다운로드
+function fn_excel(){
+	fn_excelDown("자동차계약등록현황", grd_list);
+}
+
+/*===============================================================================
+* 4.CALLBACK 콜백 처리부분
+*=============================================================================*/
+
+/**
+ * 조회콜백
+*/
+function fn_afterSearch(ErrorCode, ErrorMsg, trId) {
+    if(ErrorCode < 0) {
+		comSys.showMsg("E0002","E","");
+		return;
+	}
+}
+
+/**
+ * 조회콜백 - 공용코드
+*/
+function fn_afterSearchComCode(ErrorCode, ErrorMsg, trId) {
+    if(ErrorCode < 0) {
+		comSys.showMsg("E0002","E","");
+		return;
+	}
+	
+    ds_bohum.insertRow(0);
+    ds_bohum.setColumn(0, "구분1", "");
+    ds_bohum.setColumn(0, "구분2", "전체");
+    div_search.cmb_company.value = "";
+}
+
+/*===============================================================================
+* 5.사용자 FUNCTION 영역
+*=============================================================================*/
+
+/**
+ * 	 공통코드
+ */
+function fn_commonCode(){
+	fsp_clear();
+    fsp_addSearch("car:CarComCode_s", false);
+    
+    // 서버 호출 
+    fsp_callService(
+        "" // actionName
+        , "" // cmdName
+        , "" // inDs
+        , "ds_bohum=ds_output" // outDs
+        , "대표코드=00022" // args
+        , "fn_afterSearchComCode" // callback
+        , false // isErrorNotCall 
+        , false // isNotShow 
+        , false // isSync 
+        , "searchComCode" // trId
+    );
+}
+
+function fn_excelDown(jeName, gridNam) {
+	//ExportItem 삭제 방법1
+	var nCnt = ExportObject.clear();
+
+    //trace("gridNam ==>"+gridNam.getCurFormatString());
+	ExportObject.exporttype = ExportTypes.EXCEL;
+	
+	var sheetName = jeName;
+	//var sheetName = "테스트";
+	
+	var fileName = jeName + ".xlsx";
+	
+	ExportObject.activepagename = sheetName;	
+	ExportObject.exportfilename = fileName;
+	ExportObject.exportopenmode = "overwrite";
+	
+	var ret = ExportObject.addExportItem(ExportItemTypes.GRID, gridNam, sheetName+"!A1", "allband");
+	//ExportObject.addExportItem(ExportItemTypes.GRID, gridNam, sheetName + "!A1", "allband", "allrecord", "suppress", "none", "background", "font", "both");
+	
+	ExportObject.exporteventtype = "itemrecord";
+	ExportObject.exportuitype = "exportprogress";
+	ExportObject.exportmessageprocess = "%d 항목을 출력중입니다. %d/%d";
+
+	ExportObject.export();
+}
+
+// 콤보에서 선택된 조직 맨 마지막값가져오기.
+function fn_ogranLastVal(){
+    var aData = div_search.exOrg_dept.getData();
+    var sDeptCd = "";
+
+    for(var i=0; i<aData.length; i++){
+        if(!Base.isEmpty(aData[i].code)){
+            sDeptCd = aData[i].code;
+        } // End of if
+    } // End of for
+    
+    if(Base.isEmpty(sDeptCd)){
+        sDeptCd = fv_deptCode; // 선택이 없으면 기본 회사전체코드 넣어주기.
+    }
+    
+    return sDeptCd;
+}
+
+/*===============================================================================
+* 6.사용자 EVENT 영역
+*=============================================================================*/
+
+/**
+ * 사원팝업
+ */
+
+function fn_btn_open_popup_onclick(obj:Button,  e:ClickEventInfo)
+{
+    var strService = "Car"; // 호출할 폼의 상대경로
+    var strFormName = ""; // 팝업화면
+    var objPopupParam = {strPopupId:"",strCallback:"fn_popupCallback"}; // 팝업 파라미터
+    
+    switch(obj.name){
+        case "btn_fndsawon" : // 사원 찾가 - 검색조건
+            objPopupParam.strPopupId = "fndsawon";
+            strService = "Insaorg";
+            strFormName = "SawonList_p01";
+            break;
+        default : return;
+    } // End of switch
+    
+    var rtn = comSys.openPopup(
+                    strService+"::"+strFormName+".xfdl"
+                    ,objPopupParam.strPopupId
+                    ,objPopupParam
+              );
+              
+    // 값이 없는 경우
+    if(Base.isEmpty(rtn)) {
+        return;
+    }
+
+    // 후처리
+    switch(objPopupParam.strPopupId){
+        case "fndsawon" : // 수금사원 찾가 - 검색조건
+            div_search.edt_empCode.value = rtn[0]; 
+			div_search.edt_empName.value = rtn[1]; 
+            break;
+    } // End of switch
+}
+
+/**
+ * 사원 선택 초기화
+ */
+function fn_clearEmp_onclick(obj:Button,  e:ClickEventInfo)
+{
+	var div = div_search;
+            div.edt_empCode.value = "";
+            div.edt_empName.value = "";
+}
+
+
+/*===============================================================================
+* 7.각 COMPONENT 별 EVENT 영역
+*=============================================================================*/
+// 엔터키 조회
+function div_search_edt_filter_onkeydown(obj:Edit, e:KeyEventInfo)
+{
+	if(e.keycode == "13"){
+        fn_search();
+	}
+}
+
+/**
+ * 계약상세조회
+ */
+
+function grd_list_oncelldblclick(obj:Grid, e:GridClickEventInfo)
+{
+	var sGbn = ds_list.getColumn(ds_list.rowposition,"보험종목");
+	var sNo = ds_list.getColumn(ds_list.rowposition,"피보험자번호");
+	var sCarNo = ds_list.getColumn(ds_list.rowposition,"차량번호");
+	var sNM = ds_list.getColumn(ds_list.rowposition,"피보험자명");
+	var sDate_s = ds_list.getColumn(ds_list.rowposition,"보험시작일자");
+	var sDate_e = ds_list.getColumn(ds_list.rowposition,"보험종료일자");
+	var sInsure = ds_list.getColumn(ds_list.rowposition,"보험사코드");
+	var sConNo = ds_list.getColumn(ds_list.rowposition,"증권번호");
+
+    var oArgs = {pv_sGbn:sGbn,
+                 pv_sNo:sNo,
+                 pv_sCarNo:sCarNo,
+                 pv_sNM:sNM,
+                 pv_sDate_s:sDate_s,
+                 pv_sDate_e:sDate_e,
+                 pv_sInsure:sInsure,
+                 pv_sConNo:sConNo
+                }; 
+                
+    fds_list.filter("currow == "+ds_list.rowposition+"");
+    
+    oArgs.popDs = fds_list;
+    
+    var rtn = comSys.openPopup(
+                    "Car::popCarContractUpdateF.xfdl"
+                    ,"popCarContractUpdateF"
+                    ,oArgs
+              );
+    
+}
+
+// 검색조건 1 변경 시
+function div_search_cmb_filter_canitemchange(obj:Combo, e:ItemChangeEventInfo)
+{
+	var strVal = e.postvalue;
+	
+	if(strVal == ""){
+        div_search.edt_filter.enable = false;
+        return;
+	}else{
+        div_search.edt_filter.enable = true;
+	} // End of if-else
+	
+	switch(strVal){
+        case "설계사원코드" : // 설계사원코드 선택 시 사원검색 팝업 호출
+            div_search.btn_fndsawon3.click();
+            break;
+        default :
+            break;
+	} // End of switch
+}
+    
+function fn_csv(obj:Button,  e:ClickEventInfo)
+{
+	if(comSys.showMsg(" 엑셀CSV Export 작업을 진행하시겠습니까?","Q")){ 
+		var ds = ds_list;
+		var formTitle = form.titletext;
+		gfn_excel_down_csv(formTitle,ds);
+	}
+}
+]]></Script>
+  </Form>
+</FDL>

@@ -1,0 +1,426 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<FDL version="1.5">
+  <TypeDefinition url="..\default_typedef.xml"/>
+  <Form id="RiskDeposResrvDeb" classname="RiskDeposResrvDeb" inheritanceid="" position="absolute 0 0 1679 853" titletext="위험예치준비금 대차" onload="fn_onload">
+    <Layouts>
+      <Layout>
+        <Div id="div_search" taborder="0" position2="absolute l:0 r:0 t:0 h:43" positiontype="position2" scrollbars="none" class="div_WFSA_SearchBg">
+          <Layouts>
+            <Layout>
+              <Button id="btn_testCommonBtn" taborder="71" visible="false" position2="absolute r:0 w:16 t:1px h:18" positiontype="position2" style="background:cornflowerblue stretch 8,8 left top;"/>
+              <Static id="stc_35" text="10" visible="false" position2="absolute l:20 r:20 t:0 h:10" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_18" text="20" visible="false" position2="absolute l:0 w:20 t:10 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_05" text="10" visible="false" position2="absolute l:20 r:20 t:31 h:10" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="sta_wonsusa00" text="예치 시작월" class="sta_WFSA_Label" position2="absolute l:20 w:91 t:10 h:21" positiontype="position2"/>
+              <Static id="stc_00" text="15" visible="false" position2="absolute l:96 w:15 t:10 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <cp_monthCal_btn id="cp_monthCal00" position2="absolute l:111 w:186 t:10 h:21" positiontype="position2" titletext="monthCalendar" taborder="72" text="cp_monthCal00" scrollbars="none"/>
+              <Static id="stc_03" text="15" visible="false" position2="absolute l:317 w:15 t:10 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="sta_wonsusa01" text="예치 회차" class="sta_WFSA_Label" position2="absolute l:332 w:81 t:10 h:21" positiontype="position2"/>
+              <Static id="stc_01" text="15" visible="false" position2="absolute l:412 w:15 t:10 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Edit id="edt_DeposRnd" taborder="73" position2="absolute l:427 w:36 t:10 h:21" positiontype="position2" value="1" style="accessibility:enable all '예치회차' '';"/>
+              <Static id="sta_emp" text="사원" onclick="div_search_sta_emp_onclick" class="sta_WFSA_Label" position2="absolute l:478 w:51 t:10 h:21" positiontype="position2"/>
+              <Static id="stc_02" text="15" visible="false" position2="absolute l:531 w:15 t:10 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_04" text="15" visible="false" position2="absolute l:463 w:15 t:10 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Edit id="edt_empCd" taborder="78" readonly="true" position2="absolute l:546 w:92 t:10 h:21" positiontype="position2"/>
+              <Edit id="edt_empNm" taborder="79" imemode="hangul" readonly="true" onkeydown="fn_sawonName_onkeydown" position2="absolute l:639 w:92 t:10 h:21" positiontype="position2"/>
+              <Button id="btn_fndEmp" taborder="80" onclick="div_search_btn_fndEmp_onclick" class="btn_WF_Search" position2="absolute l:733 w:24 t:10 h:21" positiontype="position2"/>
+              <Button id="btn_empInit" taborder="81" text=".." position2="absolute l:758 w:24 t:10 h:21" positiontype="position2" onclick="div_search_btn_empInit_onclick"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <MaskEdit id="MaskEdit00" taborder="1" position2="absolute l:546 w:167 t:58 h:27" positiontype="position2" oneditclick="Edit00_oneditclick" style="border:2 solid #000000ff,2 solid #000000ff,1 solid #000000ff,1 solid #000000ff;align:right;font:Gulim,9;" readonly="true" mask="#,###"/>
+        <Button id="btn_testCommonBtn" taborder="2" onclick="btn_testCommonBtn_onclick" visible="false" position2="absolute r:0 w:16 t:1px h:18" positiontype="position2" style="background:cornflowerblue stretch 8,8 left top;"/>
+        <PopupDiv id="pdp_commonBtn" text="PopupDiv00" position2="absolute l:1720 w:350 t:38 h:42" positiontype="position2" style="background:lightsteelblue;" visible="false">
+          <Layouts>
+            <Layout>
+              <Button id="btn_excel" taborder="61" text="엑셀" onclick="fn_excel" position2="absolute l:290 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_print" taborder="62" text="출력" onclick="fn_print" position2="absolute l:232 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_search" taborder="63" text="조회" onclick="fn_search" position2="absolute l:175 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_delete" taborder="64" text="삭제" onclick="fn_delete" position2="absolute l:117 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_save" taborder="65" text="저장" onclick="fn_save" position2="absolute l:3 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_new" taborder="66" text="신규" onclick="fn_new" position2="absolute l:60 w:56 t:4 h:34" positiontype="position2"/>
+            </Layout>
+          </Layouts>
+        </PopupDiv>
+        <Static id="Static02" text="예치" position2="absolute l:166 w:167 t:58 h:131" positiontype="position2" style="background:#edededff;border:2 solid #000000ff,1 solid #000000ff,1 solid #000000ff,1 solid #000000ff;color:black;align:center middle;font:Gulim,9,bold;"/>
+        <Static id="Static03" onclick="Static00_onclick" position2="absolute l:0 w:167 t:58 h:399" positiontype="position2" style="background:#edededff;border:2 solid #000000ff,1 solid #000000ff,2 solid #000000ff,2 solid #000000ff;align:center middle;font:Gulim,9,bold;" text="전월"/>
+        <Static id="Static04" text="계" onclick="Static00_onclick" position2="absolute l:166 w:167 t:370 h:87" positiontype="position2" style="background:#edededff;border:1 solid #000000ff,1 solid #000000ff,2 solid #000000ff,1 solid #000000ff;align:center middle;font:Gulim,9,bold;"/>
+        <Static id="Static01" onclick="Static00_onclick" position2="absolute l:0 w:167 t:456 h:397" positiontype="position2" style="background:#edededff;border:1 solid #000000ff,1 solid #000000ff,2 solid #000000ff,2 solid #000000ff;align:center middle;font:Gulim,9,bold;" text="당월"/>
+        <Static id="Static05" text="예치" onclick="Static00_onclick" position2="absolute l:166 w:167 t:456 h:131" positiontype="position2" style="background:#edededff;border:1 solid #000000ff ;align:center middle;font:Gulim,9,bold;"/>
+        <Static id="Static06" text="반환" onclick="Static00_onclick" position2="absolute l:166 w:167 t:586 h:183" positiontype="position2" style="background:#edededff;border:1 solid #000000ff ;align:center middle;font:Gulim,9,bold;"/>
+        <Static id="Static07" text="계" onclick="Static00_onclick" position2="absolute l:166 w:167 t:768 h:85" positiontype="position2" style="background:#edededff;border:1 solid #000000ff,1 solid #000000ff,2 solid #000000ff,1 solid #000000ff;align:center middle;font:Gulim,9,bold;"/>
+        <MaskEdit id="Edit01" taborder="4" oneditclick="Edit00_oneditclick" position2="absolute l:546 w:167 t:84 h:27" positiontype="position2" style="border:1 solid #000000ff,2 solid #000000ff,1 solid #000000ff,1 solid #000000ff;align:right;font:Gulim,9;" readonly="true" mask="#,###"/>
+        <MaskEdit id="Edit02" taborder="5" oneditclick="Edit00_oneditclick" position2="absolute l:546 w:167 t:110 h:27" positiontype="position2" style="border:1 solid #000000ff,2 solid #000000ff,1 solid #000000ff,1 solid #000000ff;align:right;font:Gulim,9;" readonly="true" mask="#,###"/>
+        <Static id="Static09" text="누적 예치액 (1)" onclick="Static00_onclick" position2="absolute l:332 w:215 t:84 h:27" positiontype="position2" style="background:white;border:1 solid #000000ff ;padding:0 0 0 3;font:Gulim,9,bold;"/>
+        <Static id="Static8" onclick="Static00_onclick" position2="absolute l:332 w:215 t:58 h:27" positiontype="position2" style="background:white;border:2 solid #000000ff,1 solid #000000ff,1 solid #000000ff,1 solid #000000ff;padding:0 0 0 3;font:Gulim,9,bold;" text="예치액"/>
+        <Static id="Static10" text="이자액" onclick="Static00_onclick" position2="absolute l:332 w:215 t:110 h:27" positiontype="position2" style="background:white;border:1 solid #000000ff ;padding:0 0 0 3;font:Gulim,9,bold;" tooltiptype="inplace"/>
+        <MaskEdit id="Edit03" taborder="6" oneditclick="Edit00_oneditclick" position2="absolute l:546 w:167 t:136 h:27" positiontype="position2" style="border:1 solid #000000ff,2 solid #000000ff,1 solid #000000ff,1 solid #000000ff;align:right;font:Gulim,9;" readonly="true" mask="#,###"/>
+        <MaskEdit id="Edit04" taborder="7" oneditclick="Edit00_oneditclick" position2="absolute l:546 w:167 t:162 h:27" positiontype="position2" style="border:1 solid #000000ff,2 solid #000000ff,1 solid #000000ff,1 solid #000000ff;align:right;font:Gulim,9;" readonly="true" mask="#,###"/>
+        <MaskEdit id="Edit05" taborder="8" oneditclick="Edit00_oneditclick" position2="absolute l:546 w:167 t:188 h:27" positiontype="position2" style="border:1 solid #000000ff,2 solid #000000ff,1 solid #000000ff,1 solid #000000ff;align:right;font:Gulim,9;" readonly="true" mask="#,###"/>
+        <Static id="Static11" text="누적 이자액(2)" onclick="Static00_onclick" position2="absolute l:332 w:215 t:136 h:27" positiontype="position2" style="background:white;border:1 solid #000000ff ;padding:0 0 0 3;font:Gulim,9,bold;"/>
+        <Static id="Static12" text="계 (3) = (1) + (2)" onclick="Static00_onclick" position2="absolute l:332 w:215 t:162 h:27" positiontype="position2" style="background:white;border:1 solid #000000ff ;padding:0 0 0 3;font:Gulim,9,bold;"/>
+        <Static id="Static13" text="예치 반환액 (4) = (1)*지급율" onclick="Static00_onclick" position2="absolute l:332 w:215 t:188 h:27" positiontype="position2" style="background:white;border:1 solid #000000ff ;padding:0 0 0 3;font:Gulim,9,bold;"/>
+        <MaskEdit id="Edit06" taborder="9" oneditclick="Edit00_oneditclick" position2="absolute l:546 w:167 t:214 h:27" positiontype="position2" style="border:1 solid #000000ff,2 solid #000000ff,1 solid #000000ff,1 solid #000000ff;align:right;font:Gulim,9;" readonly="true" mask="#,###"/>
+        <MaskEdit id="Edit07" taborder="10" oneditclick="Edit00_oneditclick" position2="absolute l:546 w:167 t:240 h:27" positiontype="position2" style="border:1 solid #000000ff,2 solid #000000ff,1 solid #000000ff,1 solid #000000ff;align:right;font:Gulim,9;" readonly="true" mask="#,###"/>
+        <MaskEdit id="Edit08" taborder="11" oneditclick="Edit00_oneditclick" position2="absolute l:546 w:167 t:266 h:27" positiontype="position2" style="border:1 solid #000000ff,2 solid #000000ff,1 solid #000000ff,1 solid #000000ff;align:right;font:Gulim,9;" readonly="true" mask="#,###"/>
+        <MaskEdit id="Edit09" taborder="12" oneditclick="Edit00_oneditclick" position2="absolute l:546 w:167 t:292 h:27" positiontype="position2" style="border:1 solid #000000ff,2 solid #000000ff,1 solid #000000ff,1 solid #000000ff;align:right;font:Gulim,9;" readonly="true" mask="#,###"/>
+        <MaskEdit id="Edit10" taborder="13" oneditclick="Edit00_oneditclick" position2="absolute l:546 w:167 t:318 h:27" positiontype="position2" style="border:1 solid #000000ff,2 solid #000000ff,1 solid #000000ff,1 solid #000000ff;align:right;font:Gulim,9;" readonly="true" mask="#,###"/>
+        <MaskEdit id="Edit11" taborder="14" oneditclick="Edit00_oneditclick" position2="absolute l:546 w:167 t:344 h:27" positiontype="position2" style="border:1 solid #000000ff,2 solid #000000ff,1 solid #000000ff,1 solid #000000ff;align:right;font:Gulim,9;" readonly="true" mask="#,###"/>
+        <Static id="Static14" text="예치과세(3.3%) (5) = (4)*3.3%" onclick="Static00_onclick" position2="absolute l:332 w:215 t:214 h:27" positiontype="position2" style="background:white;border:1 solid #000000ff ;padding:0 0 0 3;font:Gulim,9,bold;"/>
+        <Static id="Static15" text="실 반환액 (6) = (4)-(5)" onclick="Static00_onclick" position2="absolute l:332 w:215 t:240 h:27" positiontype="position2" style="background:white;border:1 solid #000000ff ;padding:0 0 0 3;font:Gulim,9,bold;"/>
+        <Static id="Static16" text="이자 반환액 (7) = (2)*지급율" onclick="Static00_onclick" position2="absolute l:332 w:215 t:266 h:27" positiontype="position2" style="background:white;border:1 solid #000000ff ;padding:0 0 0 3;font:Gulim,9,bold;"/>
+        <Static id="Static17" text="이자과세(15.4%) (8) = (7)*15.4%" onclick="Static00_onclick" position2="absolute l:332 w:215 t:292 h:27" positiontype="position2" style="background:white;border:1 solid #000000ff ;padding:0 0 0 3;font:Gulim,9,bold;"/>
+        <Static id="Static18" text="실 이자액 (9) = (7)-(8)" onclick="Static00_onclick" position2="absolute l:332 w:215 t:318 h:27" positiontype="position2" style="background:white;border:1 solid #000000ff ;padding:0 0 0 3;font:Gulim,9,bold;"/>
+        <Static id="Static19" text="총 세후 수령액 (10) = (3)+(9)" onclick="Static00_onclick" position2="absolute l:332 w:215 t:344 h:27" positiontype="position2" style="background:white;border:1 solid #000000ff ;padding:0 0 0 3;font:Gulim,9,bold;"/>
+        <MaskEdit id="Edit12" taborder="15" oneditclick="Edit00_oneditclick" position2="absolute l:546 w:167 t:370 h:27" positiontype="position2" style="border:1 solid #000000ff,2 solid #000000ff,1 solid #000000ff,1 solid #000000ff;align:right;font:Gulim,9;" readonly="true" mask="#,###"/>
+        <MaskEdit id="Edit13" taborder="16" oneditclick="Edit00_oneditclick" position2="absolute l:546 w:167 t:396 h:27" positiontype="position2" style="border:1 solid #000000ff,2 solid #000000ff,1 solid #000000ff,1 solid #000000ff;align:right;font:Gulim,9;" readonly="true" mask="#,###"/>
+        <MaskEdit id="Edit14" taborder="17" oneditclick="Edit00_oneditclick" position2="absolute l:546 w:167 t:422 h:35" positiontype="position2" style="border:1 solid #000000ff,2 solid #000000ff,2 solid #000000ff,1 solid #000000ff;align:right;font:Gulim,9;" readonly="true" mask="#,###"/>
+        <MaskEdit id="Edit15" taborder="18" oneditclick="Edit00_oneditclick" position2="absolute l:546 w:167 t:456 h:27" positiontype="position2" style="border:1 solid #000000ff,2 solid #000000ff,1 solid #000000ff,1 solid #000000ff;align:right;font:Gulim,9;" readonly="true" mask="#,###"/>
+        <MaskEdit id="Edit16" taborder="19" oneditclick="Edit00_oneditclick" position2="absolute l:546 w:167 t:482 h:27" positiontype="position2" style="border:1 solid #000000ff,2 solid #000000ff,1 solid #000000ff,1 solid #000000ff;align:right;font:Gulim,9;" readonly="true" mask="#,###"/>
+        <MaskEdit id="Edit17" taborder="20" oneditclick="Edit00_oneditclick" position2="absolute l:546 w:167 t:508 h:27" positiontype="position2" style="border:1 solid #000000ff,2 solid #000000ff,1 solid #000000ff,1 solid #000000ff;align:right;font:Gulim,9;" readonly="true" mask="#,###"/>
+        <MaskEdit id="Edit18" taborder="21" oneditclick="Edit00_oneditclick" position2="absolute l:546 w:167 t:534 h:27" positiontype="position2" style="border:1 solid #000000ff,2 solid #000000ff,1 solid #000000ff,1 solid #000000ff;align:right;font:Gulim,9;" readonly="true" mask="#,###"/>
+        <MaskEdit id="Edit19" taborder="22" oneditclick="Edit00_oneditclick" position2="absolute l:546 w:167 t:560 h:27" positiontype="position2" style="border:1 solid #000000ff,2 solid #000000ff,1 solid #000000ff,1 solid #000000ff;align:right;font:Gulim,9;" readonly="true" mask="#,###"/>
+        <MaskEdit id="Edit20" taborder="23" oneditclick="Edit00_oneditclick" position2="absolute l:546 w:167 t:586 h:27" positiontype="position2" style="border:1 solid #000000ff,2 solid #000000ff,1 solid #000000ff,1 solid #000000ff;align:right;font:Gulim,9;" readonly="true" mask="#,###"/>
+        <MaskEdit id="Edit21" taborder="24" oneditclick="Edit00_oneditclick" position2="absolute l:546 w:167 t:612 h:27" positiontype="position2" style="border:1 solid #000000ff,2 solid #000000ff,1 solid #000000ff,1 solid #000000ff;align:right;font:Gulim,9;" readonly="true" mask="#,###"/>
+        <MaskEdit id="Edit22" taborder="25" oneditclick="Edit00_oneditclick" position2="absolute l:546 w:167 t:638 h:27" positiontype="position2" style="border:1 solid #000000ff,2 solid #000000ff,1 solid #000000ff,1 solid #000000ff;align:right;font:Gulim,9;" readonly="true" mask="#,###"/>
+        <MaskEdit id="Edit23" taborder="26" oneditclick="Edit00_oneditclick" position2="absolute l:546 w:167 t:664 h:27" positiontype="position2" style="border:1 solid #000000ff,2 solid #000000ff,1 solid #000000ff,1 solid #000000ff;align:right;font:Gulim,9;" readonly="true" mask="#,###"/>
+        <Static id="Static20" text="누적 예치액 (11) = (1)-(4)" onclick="Static00_onclick" position2="absolute l:332 w:215 t:370 h:27" positiontype="position2" style="background:white;border:1 solid #000000ff ;padding:0 0 0 3;font:Gulim,9,bold;"/>
+        <Static id="Static21" text="누적 이자액 (12) = (2)-(7)" onclick="Static00_onclick" position2="absolute l:332 w:215 t:396 h:27" positiontype="position2" style="background:white;border:1 solid #000000ff ;padding:0 0 0 3;font:Gulim,9,bold;"/>
+        <Static id="Static22" text="위험준비예치금잔액&#13;&#10;(13) = (11)+(12)" onclick="Static00_onclick" position2="absolute l:332 w:215 t:422 h:35" positiontype="position2" style="background:white;border:1 solid #000000ff,1 solid #000000ff,2 solid #000000ff,1 solid #000000ff;padding:0 0 0 3;font:Gulim,9,bold;"/>
+        <Static id="Static23" text="예치액" onclick="Static00_onclick" position2="absolute l:332 w:215 t:456 h:27" positiontype="position2" style="background:white;border:1 solid #000000ff ;padding:0 0 0 3;font:Gulim,9,bold;"/>
+        <Static id="Static24" text="누적 예치액 (1)" onclick="Static00_onclick" position2="absolute l:332 w:215 t:482 h:27" positiontype="position2" style="background:white;border:1 solid #000000ff ;padding:0 0 0 3;font:Gulim,9,bold;"/>
+        <Static id="Static25" text="이자액" onclick="Static00_onclick" position2="absolute l:332 w:215 t:508 h:27" positiontype="position2" style="background:white;border:1 solid #000000ff ;padding:0 0 0 3;font:Gulim,9,bold;"/>
+        <Static id="Static26" text="누적 이자액(2)" onclick="Static00_onclick" position2="absolute l:332 w:215 t:534 h:27" positiontype="position2" style="background:white;border:1 solid #000000ff ;padding:0 0 0 3;font:Gulim,9,bold;"/>
+        <Static id="Static27" text="계 (3) = (1)+(2)" onclick="Static00_onclick" position2="absolute l:332 w:215 t:560 h:27" positiontype="position2" style="background:white;border:1 solid #000000ff ;padding:0 0 0 3;font:Gulim,9,bold;"/>
+        <Static id="Static28" text="예치 반환액 (4) = (1)*지급율" onclick="Static00_onclick" position2="absolute l:332 w:215 t:586 h:27" positiontype="position2" style="background:white;border:1 solid #000000ff ;padding:0 0 0 3;font:Gulim,9,bold;"/>
+        <Static id="Static29" text="예치과세(3.3%) (5) = (4)*3.3%" onclick="Static00_onclick" position2="absolute l:332 w:215 t:612 h:27" positiontype="position2" style="background:white;border:1 solid #000000ff ;padding:0 0 0 3;font:Gulim,9,bold;"/>
+        <Static id="Static30" text="실 반환액 (6) = (4)-(5)" onclick="Static00_onclick" position2="absolute l:332 w:215 t:638 h:27" positiontype="position2" style="background:white;border:1 solid #000000ff ;padding:0 0 0 3;font:Gulim,9,bold;"/>
+        <Static id="Static31" text="이자 반환액 (7) = (2)*지급율" onclick="Static00_onclick" position2="absolute l:332 w:215 t:664 h:27" positiontype="position2" style="background:white;border:1 solid #000000ff ;padding:0 0 0 3;font:Gulim,9,bold;"/>
+        <MaskEdit id="Edit24" taborder="27" oneditclick="Edit00_oneditclick" position2="absolute l:546 w:167 t:716 h:27" positiontype="position2" style="border:1 solid #000000ff,2 solid #000000ff,1 solid #000000ff,1 solid #000000ff;align:right;font:Gulim,9;" readonly="true" mask="#,###"/>
+        <MaskEdit id="Edit25" taborder="28" oneditclick="Edit00_oneditclick" position2="absolute l:546 w:167 t:742 h:27" positiontype="position2" style="border:1 solid #000000ff,2 solid #000000ff,1 solid #000000ff,1 solid #000000ff;align:right;font:Gulim,9;" readonly="true" mask="#,###"/>
+        <MaskEdit id="Edit26" taborder="29" oneditclick="Edit00_oneditclick" position2="absolute l:546 w:167 t:768 h:27" positiontype="position2" style="border:1 solid #000000ff,2 solid #000000ff,1 solid #000000ff,1 solid #000000ff;align:right;font:Gulim,9;" readonly="true" mask="#,###"/>
+        <MaskEdit id="Edit27" taborder="30" oneditclick="Edit00_oneditclick" position2="absolute l:546 w:167 t:794 h:27" positiontype="position2" style="border:1 solid #000000ff,2 solid #000000ff,1 solid #000000ff,1 solid #000000ff;align:right;font:Gulim,9;" readonly="true" mask="#,###"/>
+        <MaskEdit id="Edit28" taborder="31" oneditclick="Edit00_oneditclick" position2="absolute l:546 w:167 t:820 h:33" positiontype="position2" style="border:1 solid #000000ff,2 solid #000000ff,2 solid #000000ff,1 solid #000000ff;align:right;font:Gulim,9;" readonly="true" mask="#,###"/>
+        <MaskEdit id="Edit29" taborder="32" oneditclick="Edit00_oneditclick" position2="absolute l:546 w:167 t:690 h:27" positiontype="position2" style="border:1 solid #000000ff,2 solid #000000ff,1 solid #000000ff,1 solid #000000ff;align:right;font:Gulim,9;" readonly="true" mask="#,###"/>
+        <Static id="Static32" text="이자과세(15.4%) (8) = (7)*15.4%" onclick="Static00_onclick" position2="absolute l:332 w:215 t:690 h:27" positiontype="position2" style="background:white;border:1 solid #000000ff ;padding:0 0 0 3;font:Gulim,9,bold;"/>
+        <Static id="Static33" text="실 이자액 (9) = (7)-(8)" onclick="Static00_onclick" position2="absolute l:332 w:215 t:716 h:27" positiontype="position2" style="background:white;border:1 solid #000000ff ;padding:0 0 0 3;font:Gulim,9,bold;"/>
+        <Static id="Static34" text="총 세후 수령액 (10) = (3)+(9)" onclick="Static00_onclick" position2="absolute l:332 w:215 t:742 h:27" positiontype="position2" style="background:white;border:1 solid #000000ff ;padding:0 0 0 3;font:Gulim,9,bold;"/>
+        <Static id="Static35" text="누적 예치액 (11) = (1)-(4)" onclick="Static00_onclick" position2="absolute l:332 w:215 t:768 h:27" positiontype="position2" style="background:white;border:1 solid #000000ff ;padding:0 0 0 3;font:Gulim,9,bold;"/>
+        <Static id="Static36" text="누적 이자액 (12) = (2)-(7)" onclick="Static00_onclick" position2="absolute l:332 w:215 t:794 h:27" positiontype="position2" style="background:white;border:1 solid #000000ff ;padding:0 0 0 3;font:Gulim,9,bold;"/>
+        <Static id="Static37" text="위험준비예치금잔액&#13;&#10;(13) = (11)+(12)" onclick="Static00_onclick" position2="absolute l:332 w:215 t:820 h:33" positiontype="position2" style="background:white;border:1 solid #000000ff,1 solid #000000ff,2 solid #000000ff,1 solid #000000ff;padding:0 0 0 3;font:Gulim,9,bold;"/>
+        <Static id="Static00" text="반환" onclick="Static00_onclick" position2="absolute l:166 w:167 t:188 h:183" positiontype="position2" style="background:#edededff;border:1 solid #000000ff ;align:center middle;font:Gulim,9,bold;"/>
+        <Static id="stc_01" text="15" visible="false" position="absolute 0 43 1534 58" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+      </Layout>
+    </Layouts>
+    <Objects>
+      <Dataset id="ds_input" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="예치시작월" type="STRING" size="6"/>
+          <Column id="예치회차" type="INT" size="4"/>
+          <Column id="사원코드" type="STRING" size="15"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_list" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <Dataset id="ds_list">
+          <ColumnInfo>
+            <Column id="당월" type="STRING" size="12"/>
+            <Column id="전월" type="STRING" size="12"/>
+            <Column id="전월_예치_예치액" type="BIGDECIMAL" size="40"/>
+            <Column id="전월_예치_누적예치액" type="BIGDECIMAL" size="40"/>
+            <Column id="전월_예치_이자액" type="BIGDECIMAL" size="40"/>
+            <Column id="전월_예치_이자누계" type="BIGDECIMAL" size="40"/>
+            <Column id="전월_예치_계" type="BIGDECIMAL" size="40"/>
+            <Column id="전월_반환_예치반환액" type="BIGDECIMAL" size="40"/>
+            <Column id="전월_반환_예치과세" type="BIGDECIMAL" size="40"/>
+            <Column id="전월_반환_실반환액" type="BIGDECIMAL" size="40"/>
+            <Column id="전월_반환_이자반환액" type="BIGDECIMAL" size="40"/>
+            <Column id="전월_반환_이자과세" type="BIGDECIMAL" size="40"/>
+            <Column id="전월_반환_실이자액" type="BIGDECIMAL" size="40"/>
+            <Column id="전월_반환_총세후수령액" type="BIGDECIMAL" size="40"/>
+            <Column id="전월_계_누적예치액" type="BIGDECIMAL" size="40"/>
+            <Column id="전월_계_누적이자액" type="BIGDECIMAL" size="40"/>
+            <Column id="전월_계_위험준비예치금잔액" type="BIGDECIMAL" size="40"/>
+            <Column id="당월_예치_예치액" type="BIGDECIMAL" size="40"/>
+            <Column id="당월_예치_누적예치액" type="BIGDECIMAL" size="40"/>
+            <Column id="당월_예치_이자액" type="BIGDECIMAL" size="40"/>
+            <Column id="당월_예치_이자누계" type="BIGDECIMAL" size="40"/>
+            <Column id="당월_예치_계" type="BIGDECIMAL" size="40"/>
+            <Column id="당월_반환_예치반환액" type="BIGDECIMAL" size="40"/>
+            <Column id="당월_반환_예치과세" type="BIGDECIMAL" size="40"/>
+            <Column id="당월_반환_실반환액" type="BIGDECIMAL" size="40"/>
+            <Column id="당월_반환_이자반환액" type="BIGDECIMAL" size="40"/>
+            <Column id="당월_반환_이자과세" type="BIGDECIMAL" size="40"/>
+            <Column id="당월_반환_실이자액" type="BIGDECIMAL" size="40"/>
+            <Column id="당월_반환_총세후수령액" type="BIGDECIMAL" size="40"/>
+            <Column id="당월_계_누적예치액" type="BIGDECIMAL" size="40"/>
+            <Column id="당월_계_누적이자액" type="BIGDECIMAL" size="40"/>
+            <Column id="당월_계_위험준비예치금잔액" type="BIGDECIMAL" size="40"/>
+          </ColumnInfo>
+          <Rows>
+            <Row>
+              <Col id="당월">당월(202105)</Col>
+              <Col id="전월">전월(202104)</Col>
+              <Col id="전월_예치_예치액">344033770</Col>
+              <Col id="전월_예치_누적예치액">344033770</Col>
+              <Col id="전월_예치_이자액">858833</Col>
+              <Col id="전월_예치_이자누계">858833</Col>
+              <Col id="전월_예치_계">344892603</Col>
+              <Col id="전월_반환_예치반환액">0</Col>
+              <Col id="전월_반환_예치과세">0</Col>
+              <Col id="전월_반환_실반환액">0</Col>
+              <Col id="전월_반환_이자반환액">0</Col>
+              <Col id="전월_반환_이자과세">0</Col>
+              <Col id="전월_반환_실이자액">0</Col>
+              <Col id="전월_반환_총세후수령액">344892603</Col>
+              <Col id="전월_계_누적예치액">344033770</Col>
+              <Col id="전월_계_누적이자액">858833</Col>
+              <Col id="전월_계_위험준비예치금잔액">344892603</Col>
+              <Col id="당월_예치_예치액">0</Col>
+              <Col id="당월_예치_누적예치액">0</Col>
+              <Col id="당월_예치_이자액">0</Col>
+              <Col id="당월_예치_이자누계">0</Col>
+              <Col id="당월_예치_계">0</Col>
+              <Col id="당월_반환_예치반환액">0</Col>
+              <Col id="당월_반환_예치과세">0</Col>
+              <Col id="당월_반환_실반환액">0</Col>
+              <Col id="당월_반환_이자반환액">0</Col>
+              <Col id="당월_반환_이자과세">0</Col>
+              <Col id="당월_반환_실이자액">0</Col>
+              <Col id="당월_반환_총세후수령액">0</Col>
+              <Col id="당월_계_누적예치액">0</Col>
+              <Col id="당월_계_누적이자액">0</Col>
+              <Col id="당월_계_위험준비예치금잔액">0</Col>
+            </Row>
+          </Rows>
+        </Dataset>
+        <ColumnInfo>
+          <Column id="당월" type="STRING" size="12"/>
+          <Column id="전월" type="STRING" size="12"/>
+          <Column id="전월_예치_예치액" type="BIGDECIMAL" size="40"/>
+          <Column id="전월_예치_누적예치액" type="BIGDECIMAL" size="40"/>
+          <Column id="전월_예치_이자액" type="BIGDECIMAL" size="40"/>
+          <Column id="전월_예치_이자누계" type="BIGDECIMAL" size="40"/>
+          <Column id="전월_예치_계" type="BIGDECIMAL" size="40"/>
+          <Column id="전월_반환_예치반환액" type="BIGDECIMAL" size="40"/>
+          <Column id="전월_반환_예치과세" type="BIGDECIMAL" size="40"/>
+          <Column id="전월_반환_실반환액" type="BIGDECIMAL" size="40"/>
+          <Column id="전월_반환_이자반환액" type="BIGDECIMAL" size="40"/>
+          <Column id="전월_반환_이자과세" type="BIGDECIMAL" size="40"/>
+          <Column id="전월_반환_실이자액" type="BIGDECIMAL" size="40"/>
+          <Column id="전월_반환_총세후수령액" type="BIGDECIMAL" size="40"/>
+          <Column id="전월_계_누적예치액" type="BIGDECIMAL" size="40"/>
+          <Column id="전월_계_누적이자액" type="BIGDECIMAL" size="40"/>
+          <Column id="전월_계_위험준비예치금잔액" type="BIGDECIMAL" size="40"/>
+          <Column id="당월_예치_예치액" type="BIGDECIMAL" size="40"/>
+          <Column id="당월_예치_누적예치액" type="BIGDECIMAL" size="40"/>
+          <Column id="당월_예치_이자액" type="BIGDECIMAL" size="40"/>
+          <Column id="당월_예치_이자누계" type="BIGDECIMAL" size="40"/>
+          <Column id="당월_예치_계" type="BIGDECIMAL" size="40"/>
+          <Column id="당월_반환_예치반환액" type="BIGDECIMAL" size="40"/>
+          <Column id="당월_반환_예치과세" type="BIGDECIMAL" size="40"/>
+          <Column id="당월_반환_실반환액" type="BIGDECIMAL" size="40"/>
+          <Column id="당월_반환_이자반환액" type="BIGDECIMAL" size="40"/>
+          <Column id="당월_반환_이자과세" type="BIGDECIMAL" size="40"/>
+          <Column id="당월_반환_실이자액" type="BIGDECIMAL" size="40"/>
+          <Column id="당월_반환_총세후수령액" type="BIGDECIMAL" size="40"/>
+          <Column id="당월_계_누적예치액" type="BIGDECIMAL" size="40"/>
+          <Column id="당월_계_누적이자액" type="BIGDECIMAL" size="40"/>
+          <Column id="당월_계_위험준비예치금잔액" type="BIGDECIMAL" size="40"/>
+        </ColumnInfo>
+      </Dataset>
+    </Objects>
+    <Bind>
+      <BindItem id="item2" compid="MaskEdit00" propid="value" datasetid="ds_list" columnid="전월_예치_예치액"/>
+      <BindItem id="item7" compid="Static13" propid="text" datasetid="ds_list" columnid=""/>
+      <BindItem id="item8" compid="Static14" propid="text" datasetid="ds_list" columnid=""/>
+      <BindItem id="item9" compid="Static15" propid="text" datasetid="ds_list" columnid=""/>
+      <BindItem id="item10" compid="Static16" propid="text" datasetid="ds_list" columnid=""/>
+      <BindItem id="item11" compid="Static17" propid="text" datasetid="ds_list" columnid=""/>
+      <BindItem id="item12" compid="Static18" propid="text" datasetid="ds_list" columnid=""/>
+      <BindItem id="item13" compid="Static19" propid="text" datasetid="ds_list" columnid=""/>
+      <BindItem id="item14" compid="Static20" propid="text" datasetid="ds_list" columnid=""/>
+      <BindItem id="item15" compid="Static21" propid="text" datasetid="ds_list" columnid=""/>
+      <BindItem id="item16" compid="Static22" propid="text" datasetid="ds_list" columnid=""/>
+      <BindItem id="item17" compid="Static23" propid="text" datasetid="ds_list" columnid=""/>
+      <BindItem id="item18" compid="Static24" propid="text" datasetid="ds_list" columnid=""/>
+      <BindItem id="item19" compid="Static25" propid="text" datasetid="ds_list" columnid=""/>
+      <BindItem id="item20" compid="Static26" propid="text" datasetid="ds_list" columnid=""/>
+      <BindItem id="item21" compid="Static27" propid="text" datasetid="ds_list" columnid=""/>
+      <BindItem id="item22" compid="Static28" propid="text" datasetid="ds_list" columnid=""/>
+      <BindItem id="item23" compid="Static29" propid="text" datasetid="ds_list" columnid=""/>
+      <BindItem id="item24" compid="Static30" propid="text" datasetid="ds_list" columnid=""/>
+      <BindItem id="item25" compid="Static31" propid="text" datasetid="ds_list" columnid=""/>
+      <BindItem id="item26" compid="Static32" propid="text" datasetid="ds_list" columnid=""/>
+      <BindItem id="item27" compid="Static33" propid="text" datasetid="ds_list" columnid=""/>
+      <BindItem id="item28" compid="Static34" propid="text" datasetid="ds_list" columnid=""/>
+      <BindItem id="item29" compid="Static35" propid="text" datasetid="ds_list" columnid=""/>
+      <BindItem id="item30" compid="Static36" propid="text" datasetid="ds_list" columnid=""/>
+      <BindItem id="item31" compid="Static37" propid="text" datasetid="ds_list" columnid=""/>
+      <BindItem id="item32" compid="Static03" propid="text" datasetid="ds_list" columnid="전월"/>
+      <BindItem id="item33" compid="" propid="" datasetid="" columnid=""/>
+      <BindItem id="item35" compid="Static04" propid="text" datasetid="ds_list" columnid=""/>
+      <BindItem id="item36" compid="Edit01" propid="value" datasetid="ds_list" columnid="전월_예치_누적예치액"/>
+      <BindItem id="item37" compid="Edit02" propid="value" datasetid="ds_list" columnid="전월_예치_이자액"/>
+      <BindItem id="item38" compid="Edit03" propid="value" datasetid="ds_list" columnid="전월_예치_이자누계"/>
+      <BindItem id="item39" compid="Edit04" propid="value" datasetid="ds_list" columnid="전월_예치_계"/>
+      <BindItem id="item40" compid="Static01" propid="text" datasetid="ds_list" columnid="당월"/>
+      <BindItem id="item41" compid="Edit05" propid="value" datasetid="ds_list" columnid="전월_반환_예치반환액"/>
+      <BindItem id="item42" compid="Edit06" propid="value" datasetid="ds_list" columnid="전월_반환_예치과세"/>
+      <BindItem id="item43" compid="Edit07" propid="value" datasetid="ds_list" columnid="전월_반환_실반환액"/>
+      <BindItem id="item44" compid="Edit08" propid="value" datasetid="ds_list" columnid="전월_반환_이자반환액"/>
+      <BindItem id="item45" compid="Edit09" propid="value" datasetid="ds_list" columnid="전월_반환_이자과세"/>
+      <BindItem id="item46" compid="Edit10" propid="value" datasetid="ds_list" columnid="전월_반환_실이자액"/>
+      <BindItem id="item47" compid="Edit11" propid="value" datasetid="ds_list" columnid="전월_반환_총세후수령액"/>
+      <BindItem id="item48" compid="Edit12" propid="value" datasetid="ds_list" columnid="전월_계_누적예치액"/>
+      <BindItem id="item49" compid="Edit13" propid="value" datasetid="ds_list" columnid="전월_계_누적이자액"/>
+      <BindItem id="item50" compid="Edit14" propid="value" datasetid="ds_list" columnid="전월_계_위험준비예치금잔액"/>
+      <BindItem id="item51" compid="Edit15" propid="value" datasetid="ds_list" columnid="당월_예치_예치액"/>
+      <BindItem id="item52" compid="Edit16" propid="value" datasetid="ds_list" columnid="당월_예치_누적예치액"/>
+      <BindItem id="item53" compid="Edit17" propid="value" datasetid="ds_list" columnid="당월_예치_이자액"/>
+      <BindItem id="item54" compid="Edit18" propid="value" datasetid="ds_list" columnid="당월_예치_이자누계"/>
+      <BindItem id="item55" compid="Edit19" propid="value" datasetid="ds_list" columnid="당월_예치_계"/>
+      <BindItem id="item56" compid="Edit20" propid="value" datasetid="ds_list" columnid="당월_반환_예치반환액"/>
+      <BindItem id="item57" compid="Edit21" propid="value" datasetid="ds_list" columnid="당월_반환_예치과세"/>
+      <BindItem id="item58" compid="Edit22" propid="value" datasetid="ds_list" columnid="당월_반환_실반환액"/>
+      <BindItem id="item59" compid="Edit23" propid="value" datasetid="ds_list" columnid="당월_반환_이자반환액"/>
+      <BindItem id="item60" compid="Edit29" propid="value" datasetid="ds_list" columnid="당월_반환_이자과세"/>
+      <BindItem id="item61" compid="Edit24" propid="value" datasetid="ds_list" columnid="당월_반환_실이자액"/>
+      <BindItem id="item62" compid="Edit25" propid="value" datasetid="ds_list" columnid="당월_반환_총세후수령액"/>
+      <BindItem id="item63" compid="Edit26" propid="value" datasetid="ds_list" columnid="당월_계_누적예치액"/>
+      <BindItem id="item64" compid="Edit27" propid="value" datasetid="ds_list" columnid="당월_계_누적이자액"/>
+      <BindItem id="item65" compid="Edit28" propid="value" datasetid="ds_list" columnid="당월_계_위험준비예치금잔액"/>
+      <BindItem id="item0" compid="Edit08" propid="class" datasetid="ds_list"/>
+    </Bind>
+    <Script type="xscript4.0"><![CDATA[/********************************************************************************
+ * Name			: RiskDeposResrvDeb.xfdl
+ * Title		: 위험예치준비금 대차
+ * Desc			: 
+ * 작성자		: 김민정
+ * 작성일		: 2021.06.21
+ * 변경사항	:  
+ *******************************************************************************/
+/*===============================================================================
+ * 1.FORM 변수 선언 영역
+ *=============================================================================*/
+include "lib::comLib.xjs"; //공통함수 호출
+
+/*===============================================================================
+ * 2. Form oninit/onload event 처리
+ *=============================================================================*/
+/**
+ * 화면 온로드 이벤트
+ */
+function fn_onload(obj:Form, e:LoadEventInfo)
+{
+	gfn_loadForm(obj);
+	
+}  
+	
+/*===============================================================================
+ * 3.FORM 공통 FUNCTION 영역 
+ *=============================================================================*/
+/**
+*조회
+**/
+function fn_search()
+{	
+	var DeposRnd = comSys.transNullToEmpty(div_search.edt_DeposRnd.value);
+	if(toNumber(DeposRnd,0) < 1)
+	{
+		alert("회차를 입력해주세요.");
+		return;
+	} 
+	
+	var monthCal00 = comSys.transNullToEmpty(div_search.cp_monthCal00.value);
+	var empCd = comSys.transNullToEmpty(div_search.edt_empCd.value);
+	var yymm = div_search.cp_monthCal00.getData();
+	
+	ds_input.clearData(); //데이터 셋 초기화
+	var nRow = ds_input.addRow(); //행추가
+	ds_input.setColumn(nRow,"예치시작월",yymm); //지정 칼럼 값 변경
+	ds_input.setColumn(nRow,"사원코드",empCd);
+	ds_input.setColumn(nRow,"예치회차",DeposRnd);
+	
+	fsp_clear();
+	fsp_addSearch("77.mega_test/sample:RiskDeposResrvDeb_s", false);
+	// connect the server 
+	fsp_callService(
+		""
+		,""
+		,"ds_input=ds_input"	// inDs   fsp inputDataset = xp inputdataset
+		,"ds_list=ds_output"	// outDs xp outputDataset = fsp outputDataset
+		,""		// args 
+		,"fn_afterSearch" //callback 함수
+		,false 	// isErrorNotCall Default : false (콜백함수 실행안함 여부)
+// 		,false 	// isNotShow Default : false (Waiting Dialog 표시안함 여부)
+// 		,false 	// isSync Default : false (동기식 처리여부)
+// 		,"" 	// TrId 서비스 요청 아이디
+		);
+
+}
+
+/*===============================================================================
+* 4.CALLBACK 콜백 처리부분
+*=============================================================================*/
+/**
+* 조회 콜백
+**/
+
+function fn_afterSearch(ErrorCode, ErrorMsg, TrId) {
+
+	if(ErrorCode <> 0) {
+		comSys.showMsg("E0002", "E", ["조회"]);
+		return;
+	}
+	
+}
+
+/**
+* 저장  콜백
+**/
+
+function fn_afterSave(ErrorCode, ErrorMsg, TrId) {
+
+	if(ErrorCode <> 0) {
+		comSys.showMsg("E0002", "E", ["저장"]); //저장 오류
+		return;
+	}
+	
+	comSys.showMsg("I0004", "I"); //저장을 완료했습니다.
+	fn_search();
+}
+
+/*===============================================================================
+* 5.사용자 FUNCTION 영역
+*=============================================================================*/
+
+
+/*===============================================================================
+* 6.각 COMPONENT 별 EVENT 영역
+*=============================================================================*/
+
+/**
+* 사원 찾기
+**/
+function div_search_btn_fndEmp_onclick(obj:Button,  e:ClickEventInfo)
+{
+	var oArgs = "";
+	var rtn = comSys.openPopup("Insaorg::SawonList_p01.xfdl","sawonList_p01", oArgs);
+ //팝업 호출
+    
+    if(Base.isEmpty(rtn)) return;
+    
+	div_search.edt_empCd.value = rtn[0]; //사원코드
+	div_search.edt_empNm.value = rtn[1]; //사원명
+}
+
+/**
+* 사원 찾기 초기화
+**/
+function div_search_btn_empInit_onclick(obj:Button,  e:ClickEventInfo)
+{
+	div_search.edt_empCd.value = ""; //사원코드
+	div_search.edt_empNm.value = ""; //사원명
+}]]></Script>
+  </Form>
+</FDL>

@@ -1,0 +1,196 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<FDL version="1.5">
+  <TypeDefinition url="..\default_typedef.xml"/>
+  <Form id="FPInComeRulePgm" classname="PayStandardSetPgm" inheritanceid="" position="absolute 0 0 1041 838" titletext="마감관리" onload="fn_onload">
+    <Layouts>
+      <Layout>
+        <Div id="div_search" taborder="2" position2="absolute l:0 r:0 t:0 h:43" positiontype="position2" scrollbars="none" class="div_WFSA_SearchBg">
+          <Layouts>
+            <Layout>
+              <Static id="stc_09" text="20" visible="false" position2="absolute l:0 w:20 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_35" text="10" visible="false" position2="absolute l:20 r:20 t:0 h:10" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="st_STitle" text="마감관리" class="sta_WF_SubTitle" position2="absolute l:21 w:187 t:9 h:22" style="font:Gulim,10, bold;" positiontype="position2"/>
+              <Static id="stc_15" text="10" visible="false" position2="absolute l:20 r:20 t:31 h:10" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <exGrid id="exGrid99" taborder="3" autoenter="select" useinputpanel="false" cellmovingtype="none" position2="absolute l:2 w:218 t:47 b:5" positiontype="position2" tooltiptype="hover" UseSort="false" UseAllCheck="false" UseFilter="false" UseFixCol="false" UseFind="false" UseExport="false" binddataset="ds_menu02" treeusecheckbox="false" treeinitstatus="expand,null" autofittype="col" oncellclick="exGrid99_oncellclick">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="215"/>
+              </Columns>
+              <Rows>
+                <Row size="24"/>
+              </Rows>
+              <Band id="body">
+                <Cell displaytype="tree" edittype="tree" style="linetype:onlyvert;color:EXPR(m_nm == &quot;수수료종류&quot; || m_nm == &quot;정산대상&quot; || m_nm == &quot;자동차지급율&quot; || m_nm == &quot;정착지원대상&quot; || m_nm == &quot;도입양성대상&quot; || m_nm == &quot;모집유지_커미션_지급율&quot; || m_nm == &quot;계약무효_환수율&quot; || m_nm == &quot;추가정산_지급규정&quot; || m_nm == &quot;팀장OR지급규정&quot; || m_nm == &quot;팀장OR조건&quot; ? &quot;red&quot; : &quot;&quot;);color2:EXPR(m_nm == &quot;수수료종류&quot; || m_nm == &quot;정산대상&quot; || m_nm == &quot;자동차지급율&quot; || m_nm == &quot;정착지원대상&quot; || m_nm == &quot;도입양성대상&quot; || m_nm == &quot;모집유지_커미션_지급율&quot; || m_nm == &quot;계약무효_환수율&quot; || m_nm == &quot;추가정산_지급규정&quot; || m_nm == &quot;팀장OR지급규정&quot; || m_nm == &quot;팀장OR조건&quot; ? &quot;red&quot; : &quot;&quot;);selectcolor:EXPR(m_nm == &quot;수수료종류&quot; || m_nm == &quot;정산대상&quot; || m_nm == &quot;자동차지급율&quot; || m_nm == &quot;정착지원대상&quot; || m_nm == &quot;도입양성대상&quot; || m_nm == &quot;모집유지_커미션_지급율&quot; || m_nm == &quot;계약무효_환수율&quot; || m_nm == &quot;추가정산_지급규정&quot; || m_nm == &quot;팀장OR지급규정&quot; || m_nm == &quot;팀장OR조건&quot; ? &quot;red&quot; : &quot;&quot;);" text="bind:m_nm" treelevel="bind:m_lv"/>
+              </Band>
+            </Format>
+          </Formats>
+        </exGrid>
+        <Splitter id="Splitter00" position2="absolute l:223 w:8 t:47 h:93.79%" positiontype="position2">
+          <Formats>
+            <Format id="default">
+              <SplitterItems id="items">
+                <SplitterItem id="item01" bindtype="resize" position="rightorbottom" offset="3" componentid="Tab00"/>
+                <SplitterItem id="item00" bindtype="resize" position="leftortop" offset="4" componentid="exGrid99"/>
+              </SplitterItems>
+            </Format>
+          </Formats>
+        </Splitter>
+        <Tab id="Tab00" taborder="4" position2="absolute l:240 r:2 t:47 b:5" positiontype="position2" onextrabuttonclick="Tab00_onextrabuttonclick" tabindex="0" multiline="true" scrollbars="autoboth" style="showextrabutton:true;">
+          <Tabpages>
+            <Tabpage id="tabpage1" text="tabpage1"/>
+          </Tabpages>
+        </Tab>
+      </Layout>
+    </Layouts>
+    <Objects>
+      <Dataset id="ds_menu02">
+        <ColumnInfo>
+          <Column id="m_id" type="STRING" size="256"/>
+          <Column id="m_nm" type="STRING" size="256"/>
+          <Column id="m_lv" type="STRING" size="256"/>
+          <Column id="m_ui" type="STRING" size="256"/>
+          <Column id="m_uiID" type="STRING" size="256"/>
+        </ColumnInfo>
+        <Rows>
+          <Row>
+            <Col id="m_id">0</Col>
+            <Col id="m_nm">마감관리</Col>
+            <Col id="m_lv">0</Col>
+          </Row>
+          <Row>
+            <Col id="m_id">0-1</Col>
+            <Col id="m_nm">통합마감관리</Col>
+            <Col id="m_lv">1</Col>
+            <Col id="m_ui">Company::CloseMasterPgm_All.xfdl</Col>
+            <Col id="m_uiID">CloseMasterPgm_All</Col>
+          </Row>
+          <Row>
+            <Col id="m_id">1</Col>
+            <Col id="m_nm">인사마감</Col>
+            <Col id="m_lv">0</Col>
+          </Row>
+          <Row>
+            <Col id="m_id">1-0</Col>
+            <Col id="m_nm">인사마감작업</Col>
+            <Col id="m_ui">Company::CloseMasterPgm_p10_Insa.xfdl</Col>
+            <Col id="m_uiID">CloseMasterPgm_p10_Insa</Col>
+            <Col id="m_lv">1</Col>
+          </Row>
+          <Row>
+            <Col id="m_id">2</Col>
+            <Col id="m_nm">계약마감</Col>
+            <Col id="m_lv">0</Col>
+          </Row>
+          <Row>
+            <Col id="m_id">2-0</Col>
+            <Col id="m_nm">계약마감작업</Col>
+            <Col id="m_lv">1</Col>
+            <Col id="m_ui">Company::CloseMasterPgm_p20_contract.xfdl</Col>
+            <Col id="m_uiID">CloseMasterPgm_p20_contract</Col>
+          </Row>
+          <Row>
+            <Col id="m_id">1</Col>
+            <Col id="m_nm">수수료</Col>
+            <Col id="m_lv">0</Col>
+          </Row>
+          <Row>
+            <Col id="m_id">1-0</Col>
+            <Col id="m_nm">수입수수료정산마감</Col>
+            <Col id="m_lv">1</Col>
+            <Col id="m_ui">Company::CloseMasterPgm_p0_PayUploading.xfdl</Col>
+            <Col id="m_uiID">CloseMasterPgm_p0_PayUploading</Col>
+          </Row>
+          <Row>
+            <Col id="m_id">1-1</Col>
+            <Col id="m_nm">지급수수료정산마감</Col>
+            <Col id="m_ui">Company::CloseMasterPgm_p10_PayBonus.xfdl</Col>
+            <Col id="m_uiID">CloseMasterPgm_p10_PayBonus</Col>
+            <Col id="m_lv">1</Col>
+          </Row>
+          <Row>
+            <Col id="m_id">2</Col>
+            <Col id="m_nm">경리마감</Col>
+            <Col id="m_lv">0</Col>
+          </Row>
+          <Row>
+            <Col id="m_id">2-0</Col>
+            <Col id="m_nm">경리마감작업</Col>
+            <Col id="m_lv">1</Col>
+            <Col id="m_ui">Company::CloseMasterPgm_p1_TRANSFER.xfdl</Col>
+            <Col id="m_uiID">CloseMasterPgm_p1_TRANSFER</Col>
+          </Row>
+        </Rows>
+      </Dataset>
+    </Objects>
+    <Script type="xscript4.0"><![CDATA[/********************************************************************************
+ * Name			: CloseMasterPgm.xfdl
+ * Title		: 마감관리
+ * Desc			: 마감관리 
+ * 작성자		: S.H.J
+ * 작성일		: 2016.09.30
+ * 변경사항	: 
+ *******************************************************************************/
+/*===============================================================================
+ * 1.FORM 변수 선언 영역
+ *=============================================================================*/
+ include "lib::comLib.xjs"; //공통함수 호출
+
+/*===============================================================================
+ * 2. Form oninit/onload event 처리
+ *=============================================================================*/
+/**
+ * 화면 온로드 이벤트
+ */
+function fn_onload(obj:Form, e:LoadEventInfo)
+{
+	gfn_loadForm(obj);
+ 
+	Tab00.removeTabpage(0);
+	
+	Tab00.insertTabpage('CloseMasterPgm_All',-1,'Company::CloseMasterPgm_All.xfdl','통합마감관리');
+	
+}
+/*===============================================================================
+* 6.각 COMPONENT 별 EVENT 영역
+*=============================================================================*/
+function exGrid99_oncellclick(obj:Grid, e:GridClickEventInfo)
+{
+	var M_NM = ds_menu02.getColumn(e.row,"m_nm");
+	var M_UI = ds_menu02.getColumn(e.row,"m_ui");
+	var M_UIID = ds_menu02.getColumn(e.row,"m_uiID");
+	
+	//오메가지점 박은정총무
+	//if ( gv_userId == '213918' && M_NM == '모집/성과/계약관리') {
+	//	M_UI = 'Pay::PayStandardSetPgm_B_1.xfdl';
+	//	M_UIID = 'PayStandardSetPgm_B_1';
+	//}
+	
+	// 대분류 선택시
+	if(Base.isEmpty(M_UI)){
+		return;	
+	}
+			
+	// 이미 해당 tabpage가 존재할 때
+	for(var i = 0; i <Tab00.components.length; i++)
+	{
+		if(Tab00.components[i].name == M_UIID)
+		{
+			Tab00.tabindex = i;
+			return;
+		}
+	}
+	
+	Tab00.insertTabpage(M_UIID,-1,M_UI,M_NM);
+}
+
+function Tab00_onextrabuttonclick(obj:Tab, e:TabMouseEventInfo)
+{
+	Tab00.removeTabpage(e.index);
+}
+]]></Script>
+  </Form>
+</FDL>

@@ -1,0 +1,466 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<FDL version="1.5">
+  <TypeDefinition url="..\default_typedef.xml"/>
+  <Form id="CollectionUploadWorkState" classname="CollectionUploadWorkState" inheritanceid="" position="absolute 0 0 1041 838" titletext="수금업로드 작업상태" onload="fn_onload" ontimer="CollectionUploadWorkState_ontimer">
+    <Layouts>
+      <Layout>
+        <Div id="Div00" taborder="7" position2="absolute l:1 r:1 t:224 b:2" positiontype="position2" text="Div00">
+          <Layouts>
+            <Layout>
+              <exGrid id="exGrid00" taborder="0" binddataset="ds_list" autoenter="select" useinputpanel="false" cellsizingtype="col" cellmovingtype="col" position2="absolute l:1 r:1 t:30 b:0" tooltiptype="hover" UseSort="false" UseMultiSort="true" UseAllCheck="false" UseFilter="false" UseFixCol="false" UseFind="false" UseExport="false" UseCopy="false" positiontype="position2">
+                <Formats>
+                  <Format id="default">
+                    <Columns>
+                      <Column size="40"/>
+                      <Column size="65"/>
+                      <Column size="60"/>
+                      <Column size="120"/>
+                      <Column size="65"/>
+                      <Column size="60"/>
+                      <Column size="60"/>
+                      <Column size="60"/>
+                      <Column size="60"/>
+                      <Column size="429"/>
+                    </Columns>
+                    <Rows>
+                      <Row size="24" band="head"/>
+                      <Row size="24" band="head"/>
+                      <Row size="24" band="head"/>
+                      <Row size="24" band="head"/>
+                      <Row size="24"/>
+                    </Rows>
+                    <Band id="head">
+                      <Cell rowspan="4" text="NO"/>
+                      <Cell col="1" rowspan="4" displaytype="normal" text="수납년월"/>
+                      <Cell col="2" rowspan="4" displaytype="normal" text="구분"/>
+                      <Cell col="3" rowspan="4" displaytype="normal" text="보험사"/>
+                      <Cell col="4" rowspan="4" displaytype="normal" text="담당자"/>
+                      <Cell col="5" colspan="4" text="이체일자別 작업상태"/>
+                      <Cell col="9" text="특이사항"/>
+                      <Cell row="1" col="5" text="①"/>
+                      <Cell row="1" col="6" text="②"/>
+                      <Cell row="1" col="7" text="③"/>
+                      <Cell row="1" col="8" text="④"/>
+                      <Cell row="1" col="9" style="align:left;" text="★작업횟수: 월4회 반영 / 작업일 -&gt; 이체일+2~3일"/>
+                      <Cell row="2" col="5" text="10일자"/>
+                      <Cell row="2" col="6" text="20일자"/>
+                      <Cell row="2" col="7" text="25일자"/>
+                      <Cell row="2" col="8" rowspan="2" text="최종분"/>
+                      <Cell row="2" col="9" style="align:left;" text="★20일자: 수수료 작업기간과 겹쳐 25일에 반영함"/>
+                      <Cell row="3" col="5" displaytype="normal" text="(11)"/>
+                      <Cell row="3" col="6" displaytype="normal" text="(15,21)"/>
+                      <Cell row="3" col="7" displaytype="normal"/>
+                      <Cell row="3" col="9" displaytype="normal" style="align:left;" text="★건벌조회: 수금리스트등록/조회 or 보유계약조회/수정"/>
+                    </Band>
+                    <Band id="body">
+                      <Cell style="align:center;" text="expr:currow+1"/>
+                      <Cell col="1" displaytype="date" style="align:center;" text="bind:업적년월" mask="yyyy-MM" calendardisplaynulltype="none"/>
+                      <Cell col="2" displaytype="normal" style="align:center;" text="bind:구분"/>
+                      <Cell col="3" displaytype="normal" edittype="expr:(getRowType(currow) == Dataset.ROWTYPE_INSERT) ? 'combo' : 'none'" style="align:center;" text="bind:보험사코드"/>
+                      <Cell col="4" displaytype="normal" edittype="expr:fv_orgAuthCode =='00' ? 'normal':'none'" style="align:center;" text="bind:담당자"/>
+                      <Cell col="5" displaytype="combo" edittype="expr:fv_orgAuthCode =='00' ? 'combo':'none'" style="align:center;color:EXPR(작업일자_10 == 'F' ? 'red' : '');color2:EXPR(작업일자_10 == 'F' ? 'red' : '');selectcolor:EXPR(작업일자_10 == 'F' ? 'red' : '');" text="bind:작업일자_10"/>
+                      <Cell col="6" displaytype="combo" edittype="expr:fv_orgAuthCode =='00' ? 'combo':'none'" style="align:center;color:EXPR(작업일자_20 == 'F' ? 'red' : '');color2:EXPR(작업일자_20 == 'F' ? 'red' : '');selectcolor:EXPR(작업일자_20 == 'F' ? 'red' : '');" text="bind:작업일자_20" combodataset="ds_IS1015" combocodecol="CD_CODE" combodatacol="NM_CODE"/>
+                      <Cell col="7" displaytype="combo" edittype="expr:fv_orgAuthCode =='00' ? 'combo':'none'" style="align:center;color:EXPR(작업일자_25 == 'F' ? 'red' : '');color2:EXPR(작업일자_25 == 'F' ? 'red' : '');selectcolor:EXPR(작업일자_25 == 'F' ? 'red' : '');" text="bind:작업일자_25" combodataset="ds_IS1015" combocodecol="CD_CODE" combodatacol="NM_CODE"/>
+                      <Cell col="8" displaytype="combo" edittype="expr:fv_orgAuthCode =='00' ? 'combo':'none'" style="align:center;color:EXPR(작업일자_최종 == 'F' ? 'red' : '');color2:EXPR(작업일자_최종 == 'F' ? 'red' : '');selectcolor:EXPR(작업일자_최종 == 'F' ? 'red' : '');" text="bind:작업일자_최종" combodataset="ds_IS1015" combocodecol="CD_CODE" combodatacol="NM_CODE"/>
+                      <Cell col="9" displaytype="normal" edittype="expr:fv_orgAuthCode =='00' ? 'normal':'none'" text="bind:비고"/>
+                    </Band>
+                  </Format>
+                </Formats>
+              </exGrid>
+              <Button id="btn_04" taborder="1" text="행삭제" onclick="btn_03_onclick" class="btn_WF_GridDel" position2="absolute r:1 w:63 t:0 h:27" positiontype="position2"/>
+              <Button id="btn_03" taborder="2" text="행추가" onclick="btn_02_onclick" class="btn_WF_GridAdd" position2="absolute r:67 w:63 t:0 h:27" positiontype="position2"/>
+              <Static id="stc_00" text="3" visible="false" position="absolute 765 27 1039 30" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" anchor="default"/>
+              <Static id="st_STitle" text="작엽상태" class="sta_WF_SubTitle" position2="absolute l:2 w:190 t:8 h:18" positiontype="position2"/>
+              <Button id="btn_saveRemoveOption" taborder="4" text="저장" onclick="fn_save" class="btn_WF_GridSave" position2="absolute r:132 w:70 t:0% h:27" style="font:gulim,9; :disabled {font:gulim,9,bold;}" positiontype="position2"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Div id="div_search" taborder="0" position2="absolute l:0 r:0 t:0 h:43" positiontype="position2" scrollbars="none" class="div_WFSA_SearchBg">
+          <Layouts>
+            <Layout width="1041" height="125">
+              <Button id="btn_testCommonBtn" taborder="119" visible="false" position2="absolute r:0 w:16 t:1px h:18" positiontype="position2" style="background:cornflowerblue stretch 8,8 left top;"/>
+              <Static id="stc_09" text="20" visible="false" position2="absolute l:0 w:20 t:10 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_35" text="10" visible="false" position2="absolute l:20 r:20 t:0 h:10" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_01" text="15" visible="false" position2="absolute l:78 w:15 t:10 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="sta_ynRetire01" text="수납년월" class="sta_WFSA_Label" position2="absolute l:20 w:85 t:10 h:21" positiontype="position2"/>
+              <cp_monthCal id="cp_monthCal00" position2="absolute l:93 w:76 t:10 h:21" positiontype="position2" titletext="monthCalendar" taborder="120" text="cp_monthCal00" scrollbars="none"/>
+              <Static id="stc_15" text="10" visible="false" position2="absolute l:20 r:20 t:31 h:10" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Static id="stc_01" text="15" visible="false" position="absolute 0 43 1041 58" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <PopupDiv id="pdp_commonBtn" text="PopupDiv00" position2="absolute l:1059 w:350 t:126 h:42" positiontype="position2" style="background:lightsteelblue;" visible="false">
+          <Layouts>
+            <Layout>
+              <Button id="btn_excel" taborder="18" text="엑셀" onclick="fn_excel" position2="absolute l:290 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_print" taborder="19" text="출력" onclick="fn_print" position2="absolute l:232 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_search" taborder="20" text="조회" onclick="fn_search" position2="absolute l:175 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_delete" taborder="21" text="삭제" onclick="fn_delete" position2="absolute l:117 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_new" taborder="22" text="신규" onclick="fn_new" position2="absolute l:60 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_save" taborder="23" text="저장" onclick="fn_save" position2="absolute l:3 w:56 t:4 h:34" positiontype="position2"/>
+            </Layout>
+          </Layouts>
+        </PopupDiv>
+        <cp_webEditor id="cp_webEditor00" position2="absolute l:1 r:1 t:82 b:630" positiontype="position2" titletext="New Form" taborder="3" text="cp_webEditor00" scrollbars="none"/>
+        <Splitter id="Splitter00" position2="absolute l:1 r:1 t:210 h:11" positiontype="position2" type="vertical" style="background:lavenderblush URL('theme://images/btn_WF_SplitterV.png') center middle;" tooltiptext="마우스를 드래그하여 크기를 조절하세요.">
+          <Formats>
+            <Format id="default">
+              <SplitterItems id="items">
+                <SplitterItem id="item00" bindtype="resize" position="leftortop" offset="3" componentid="cp_webEditor00"/>
+                <SplitterItem id="item01" bindtype="resize" position="rightorbottom" offset="3" componentid="Div00"/>
+              </SplitterItems>
+            </Format>
+          </Formats>
+        </Splitter>
+        <Button id="btn_02" taborder="8" text="유의사항 저장" onclick="fn_noteSave" class="btn_POP" position2="absolute r:1 w:98 t:58 h:23" positiontype="position2"/>
+        <Button id="btn_01" taborder="9" text="편집" class="btn_POP" position2="absolute r:102 w:50 t:58 h:23" positiontype="position2" onclick="btn_01_onclick"/>
+        <Static id="st_STitle" text="유의사항" class="sta_WF_SubTitle" position2="absolute l:2 w:190 t:60 h:18" positiontype="position2"/>
+      </Layout>
+    </Layouts>
+    <Objects>
+      <Dataset id="ds_list" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="업적년월" type="STRING" size="6"/>
+          <Column id="구분" type="STRING" size="4"/>
+          <Column id="보험사코드" type="STRING" size="10"/>
+          <Column id="담당자" type="STRING" size="50"/>
+          <Column id="작업일자_10" type="STRING" size="2"/>
+          <Column id="작업일자_20" type="STRING" size="2"/>
+          <Column id="작업일자_25" type="STRING" size="2"/>
+          <Column id="작업일자_최종" type="STRING" size="2"/>
+          <Column id="비고" type="STRING" size="500"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_note" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="업적년월" type="STRING" size="6"/>
+          <Column id="내용" type="STRING" size="10000"/>
+          <Column id="old_내용" type="STRING" size="10000"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_input" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="MOD" type="STRING" size="1"/>
+          <Column id="업적년월" type="STRING" size="6"/>
+        </ColumnInfo>
+        <Rows>
+          <Row/>
+        </Rows>
+      </Dataset>
+    </Objects>
+    <Script type="xscript4.0"><![CDATA[/********************************************************************************
+ * Name			: CollectionUploadWorkState.xfdl
+ * Title		: 수금업로드 작업상태
+ * Desc			: 수금업로드 작업상태
+ * 작성자		: S.H.J
+ * 작성일		: 2016.12.26
+ * 변경사항	:  
+ *******************************************************************************/
+/*===============================================================================
+ * 1.FORM 변수 선언 영역
+ *=============================================================================*/
+ include "lib::comLib.xjs"; //공통함수 호출
+ 
+ var fv_View = true;
+ var fv_orgAuthCode = gv_orgAuthCode;
+
+/*===============================================================================
+ * 2. Form oninit/onload event 처리
+ *=============================================================================*/
+/**
+ * 화면 온로드 이벤트
+ */
+function fn_onload(obj:Form, e:LoadEventInfo)
+{
+	gfn_loadForm(obj);
+	
+	//공통코드 설정
+	var param = [
+			 {code:"IS01", dsName:"ds_IS01",targetObj:Div00.exGrid00,bindcolumn:"보험사코드", edit:"false"}
+			 ,{code:"IS1015", dsName:"ds_IS1015",targetObj:Div00.exGrid00,bindcolumn:"작업일자_10", edit:"false"}
+	];
+		
+	//공통코드 가져오기
+	gfn_comCode(param);	
+	
+	    // 날짜 변수 셋팅
+	today = Base.date.getDate();												// 오늘날짜
+	bToday = Base.date.addMonth(today, -1);										// 1개월 전
+	aToday = Base.date.addMonth(today, 1);										// 1개월 후
+	firstDate = Base.date.getFirstDate(today);									// 오늘날짜의 첫째날
+	
+	bFirstDate = Base.date.getFirstDate(bToday);								// 1개월 전 첫째날
+	bLastDate = bToday.substring(0, 6) + Base.date.getLastDayOfMonth(bToday);	// 1개월 전의 마지막날
+	
+	//trace(today.substring(6, 8));
+	if(today.substring(6, 8) <= '10'){
+		div_search.cp_monthCal00.setData(gv_LastMonth);
+	}
+	//div_search.cp_monthCal00.setData(bToday);
+	
+	//div_search.cp_monthCal00.setData(gv_LastMonth); // 전월셋팅..
+	 
+	fn_search();
+}
+
+/**
+ * 공통코드 후처리
+ */
+function fn_afterOnload()
+{
+    
+}
+
+/*===============================================================================
+ * 3.FORM 공통 FUNCTION 영역 
+ *=============================================================================*/
+ /**
+ * 사용자정보 조회
+ */ 
+ function fn_search()
+{	
+	cp_webEditor00.setViewMode(true);
+	
+	if(btn_01.text == "취소"){
+		alert("취소 또는 저장 후 조회하세요");
+		return;
+	}
+
+	var sYYMM 	= div_search.cp_monthCal00.getData();
+
+		fsp_clear();
+		fsp_addSearch("contract:CollectionUploadWorkState_s", false);
+		// connect the server 
+		fsp_callService(
+			""
+			,""
+			,""	// inDs
+			,"ds_note=ds_output_1 ds_list=ds_output_2"	// outDs
+			,"업적년월="+sYYMM// args 
+			,"fn_afterSearch"
+			,true
+			);
+
+}
+
+//저장처리
+function fn_save()
+{
+	                                  
+	//저장할(변경또는 추가) 데이터가 없으면 취소
+    if(!comSys.isDsUpdateChk(ds_list))
+    {
+        comSys.showMsg("I0010","I");
+        return;
+    }
+	
+	  //저장하시겠습니까 질의
+    if(comSys.showMsg("C0001","Q"))
+    { 
+			fsp_clear();
+			fsp_addSave( 
+				"contract:CollectionUploadWorkState_i"	// insert
+				, "contract:CollectionUploadWorkState_u"	// update
+				, "contract:CollectionUploadWorkState_d"	// delete
+				, ""	// flag column 명
+				, ""	// key sql id
+				, 0	// key 증가 값
+				, "" 
+				, 0 
+				, "N"	// 실행타입
+			);
+
+			// 서버 호출 
+			this.fsp_callService(
+				""
+				,""
+				,"ds_input=ds_list:U"	// inDs
+				,""	// outDs
+				,""//args 
+				,"fn_afterSave"
+				,false
+			);
+		}
+}
+
+ /**
+ * 출력
+ */
+
+function fn_print()
+{
+this. print(false);
+}
+
+/**
+ * 엑셀 다운로드 호출
+ */
+function fn_excel() {
+
+	if(comSys.showMsg(" 엑셀Export 작업을 진행하시겠습니까?","Q")){ 
+      comSys.exportExcel2(Div00.exGrid00, "","Sheet1",false);   
+	}
+	
+}
+
+/*===============================================================================
+* 4.CALLBACK 콜백 처리부분
+*=============================================================================*/
+/**
+ * 조회 콜백
+ */
+function fn_afterSearch(ErrorCode, ErrorMsg) 
+{	
+	btn_01.text = "편집";
+	
+	if(ds_list.rowcount == 0 && fv_orgAuthCode == '00' ){
+		if(comSys.showMsg("조회된 자료가 없습니다. 전월 자료로 생성됩니다.\n\n※데이터 생성 안될 시 전월 데이터 먼저 생성하세요.","Q")){
+			fn_batch();
+		}
+		
+	}
+	
+	if(ds_note.rowcount != 0){
+		cp_webEditor00.fn_init();
+		setTimer(1,200);	
+	}
+
+}
+
+/**
+* 저장 콜백
+*/
+function fn_afterSave(ErrorCode, ErrorMsg) 
+{
+    if(ErrorCode > -1)
+    {
+		comSys.showMsg("I0004","I");
+		btn_01.text = "편집";
+		fn_search();
+    }
+}
+/*===============================================================================
+* 5.사용자 FUNCTION 영역
+*=============================================================================*/
+function fn_batch(){
+	
+	var sYYMM 	= div_search.cp_monthCal00.getData();
+	
+	ds_input.setColumn(0,"MOD","B");
+	ds_input.setColumn(0,"업적년월",sYYMM);
+	
+	fsp_clear();
+	fsp_addMulti("contract:CollectionUploadWorkState_note_Batch", "", 0, "", "N");
+
+	// 서버 호출 
+	this.fsp_callService(
+		""
+		,""
+		,"ds_input=ds_input"	// inDs
+		,""	// outDs
+		,""// args 
+		,"fn_afterSave"
+		,false
+	);
+}
+
+/*===============================================================================
+* 6.각 COMPONENT 별 EVENT 영역
+*=============================================================================*/
+function fn_detailSearch(){
+	
+	//cp_webEditor00.setViewMode(true);
+	cp_webEditor00.setData(ds_note.getColumn(0,"내용"));
+}
+
+function CollectionUploadWorkState_ontimer(obj:Form, e:TimerEventInfo)
+{
+	if( e.timerid == 1 ){
+	
+		fn_detailSearch();
+		killTimer(1);
+	}else if(e.timerid == 2){
+		cp_webEditor00.setData(ds_note.getColumn(0,"내용"));
+		
+		if(btn_01.text == "편집"){
+			btn_01.text = "취소";
+		}else{
+			btn_01.text = "편집";
+		}
+		killTimer(2);
+	}
+}
+
+function btn_02_onclick(obj:Button,  e:ClickEventInfo)
+{
+	var nRow = ds_list.addRow();
+	var sData = div_search.cp_monthCal00.getData();
+	ds_list.setColumn(nRow,"업적년월",sData);
+	
+}
+
+function btn_03_onclick(obj:Button,  e:ClickEventInfo)
+{
+	ds_list.enableevent = false; 
+	ds_list.deleteRow(ds_list.rowposition);
+	ds_list.enableevent = true; 
+}
+
+/**
+* 편집
+**/
+function btn_01_onclick(obj:Button,  e:ClickEventInfo)
+{
+	if(btn_01.text == "편집"){
+			cp_webEditor00.setViewMode(false);
+	}else{
+		cp_webEditor00.setViewMode(true);
+		cp_webEditor00.fn_init();
+		
+		ds_note.enableevent = false;
+		ds_note.reset();
+		ds_note.enableevent = true;
+	}
+	setTimer(2,400);
+}
+
+// 유의사항 저장
+function fn_noteSave(obj:Button,  e:ClickEventInfo)
+{
+	if(btn_01.text == "편집"){
+		alert("편집을 누른 뒤 수정 후 저장하세요.");
+		return;
+	}
+	
+	if(comSys.showMsg("C0001","Q"))
+	{ 
+		var sContent_bf = cp_webEditor00.getData();
+		var sContent_af = sContent_bf.replace("<P></P>","");
+		
+		if(ds_note.rowcount == 0){
+			var nRow = ds_note.addRow();
+			var sData = div_search.cp_monthCal00.getData();
+			ds_note.setColumn(nRow,"업적년월",sData);
+			ds_note.setColumn(0,"내용",sContent_af);
+		}else{
+			ds_note.setColumn(0,"내용",sContent_af);
+		}
+
+		fsp_clear();
+		fsp_addMulti("contract:CollectionUploadWorkState_note_Batch", "", 0, "", "N");
+		
+		// 서버 호출 
+		this.fsp_callService(
+			""
+			,""
+			,"ds_input=ds_note:U"	// inDs
+			,""	// outDs
+			,"MOD=N"// args 
+			,"fn_afterSave"
+			,false
+		);
+	}
+}
+]]></Script>
+  </Form>
+</FDL>

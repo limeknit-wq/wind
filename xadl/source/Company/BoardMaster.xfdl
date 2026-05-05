@@ -1,0 +1,2175 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<FDL version="1.5">
+  <TypeDefinition url="..\default_typedef.xml"/>
+  <Form id="BoardMaster" classname="MenuMasterE" inheritanceid="" position="absolute 0 0 1041 838" titletext="게시판관리" scrollbars="none" onload="fn_onload">
+    <Layouts>
+      <Layout>
+        <Div id="div_search" taborder="1" scrollbars="none" class="div_WFSA_SearchBg" position2="absolute l:0 r:0 t:0 h:43" positiontype="position2">
+          <Layouts>
+            <Layout>
+              <Static id="sta_cdParentSearch" text="조회조건" class="sta_WFSA_Label" position2="absolute l:20 w:87 t:10 h:21" positiontype="position2"/>
+              <Combo id="cbo_cdParent" taborder="3" text="- 전체 -" position2="absolute l:108 w:110 t:10 h:21" index="0" innerdataset="@ds_cdParentSearch" codecolumn="CD_PROGRAM" datacolumn="MNU" ondropdown="div_search_cbo_cdParent_ondropdown" oncloseup="div_search_cbo_cdParent_oncloseup" positiontype="position2"/>
+              <Edit id="edt_nmProgram" taborder="4" position2="absolute l:233 w:140 t:10 h:21" positiontype="position2"/>
+              <Button id="btn_testCommonBtn" taborder="5" visible="false" position2="absolute r:0 w:16 t:1px h:18" style="background:cornflowerblue stretch 8,8 left top;" positiontype="position2"/>
+              <Static id="stc_09" text="20" visible="false" position2="absolute l:0 w:20 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_15" text="10" visible="false" position2="absolute l:20 r:20 t:31 h:10" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_35" text="10" visible="false" position2="absolute l:20 r:20 t:0 h:10" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_10" text="15" visible="false" position2="absolute l:218 w:15 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_00" text="15" visible="false" position2="absolute l:93 w:15 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Combo id="Combo00" taborder="6" text="Combo00" position2="absolute l:503 w:150 t:10 h:21" positiontype="position2" innerdataset="@ds_bonbuCd" codecolumn="점포코드" datacolumn="점포명" onitemchanged="div_search_Combo00_onitemchanged"/>
+              <Static id="sta_cdParentSearch00" text="사업단별" class="sta_WFSA_Label" position2="absolute l:430 w:73 t:10 h:21" positiontype="position2"/>
+              <Static id="stc_01" text="15" visible="false" position2="absolute l:488 w:15 t:10 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <CommonBtn id="CommonBtn" titletext="CommonBtn" taborder="1" text="CommonBtn" position="absolute 606 16 1208 46" positiontype="position" anchor="top right" tabstop="false"/>
+        <PopupDiv id="pdp_commonBtn" text="PopupDiv00" position2="absolute l:1059 w:350 t:126 h:42" positiontype="position2" style="background:lightsteelblue;" visible="false">
+          <Layouts>
+            <Layout>
+              <Button id="btn_excel" taborder="12" text="엑셀" onclick="fn_excel" position2="absolute l:290 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_print" taborder="13" text="출력" onclick="fn_print" position2="absolute l:232 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_search" taborder="14" text="조회" onclick="fn_search" position2="absolute l:175 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_delete" taborder="15" text="삭제" onclick="fn_delete" position2="absolute l:117 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_edit" taborder="16" text="수정" onclick="fn_edit" position2="absolute l:60 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_save" taborder="17" text="저장" onclick="fn_save" position2="absolute l:3 w:56 t:4 h:34" positiontype="position2"/>
+            </Layout>
+          </Layouts>
+        </PopupDiv>
+        <Button id="btn_02" taborder="5" text="행삭제" class="btn_WF_GridDel" position2="absolute r:0 w:63 t:58 h:19" positiontype="position2" onclick="btn_02_onclick"/>
+        <Button id="btn_01" taborder="6" text="행추가" class="btn_WF_GridAdd" position2="absolute r:66 w:63 t:58 h:19" positiontype="position2" onclick="btn_01_onclick"/>
+        <Div id="div_detail" taborder="8" position2="absolute l:0 r:0 b:1 h:281" positiontype="position2">
+          <Layouts>
+            <Layout>
+              <Static id="stc_75" class="sta_WF_LabelBg" position2="absolute l:0 r:2 t:0 h:29" positiontype="position2"/>
+              <Static id="stc_boardId" text="게시판ID" class="sta_WF_Label" position2="absolute l:0 w:124 t:0 h:29" positiontype="position2"/>
+              <Static id="stc_boardName" text="게시판명" class="sta_WF_Label" position2="absolute l:342 w:124 t:0 h:29" positiontype="position2"/>
+              <Edit id="edt_boardId" taborder="0" inputmode="upper" inputtype="numberandenglish" position2="absolute l:127 w:172 t:4 h:21" style="accessibility:enable all '@stc_cdProgram' ''; :disabled {accessibility:enable all '@stc_boardId' '';}" enable="false" positiontype="position2"/>
+              <Static id="stc_01" class="sta_WF_LabelBg" position2="absolute l:0 r:2 t:28 h:29" positiontype="position2"/>
+              <Static id="stc_noticeNum" text="공지사항갯수" class="sta_WF_Label" position2="absolute l:681 w:124 t:0 h:29" positiontype="position2"/>
+              <Combo id="cbo_noticeNum" taborder="2" type="dropdown" position2="absolute l:808 w:170 t:4 h:21" codecolumn="codecolumn" datacolumn="datacolumn" index="0" text="없음" positiontype="position2">
+                <Dataset id="innerdataset">
+                  <ColumnInfo>
+                    <Column id="codecolumn" size="256"/>
+                    <Column id="datacolumn" size="256"/>
+                  </ColumnInfo>
+                  <Rows>
+                    <Row>
+                      <Col id="codecolumn"/>
+                      <Col id="datacolumn">없음</Col>
+                    </Row>
+                    <Row>
+                      <Col id="codecolumn">5</Col>
+                      <Col id="datacolumn">5</Col>
+                    </Row>
+                    <Row>
+                      <Col id="codecolumn">10</Col>
+                      <Col id="datacolumn">10</Col>
+                    </Row>
+                    <Row>
+                      <Col id="codecolumn">15</Col>
+                      <Col id="datacolumn">15</Col>
+                    </Row>
+                    <Row>
+                      <Col id="codecolumn">20</Col>
+                      <Col id="datacolumn">20</Col>
+                    </Row>
+                    <Row>
+                      <Col id="codecolumn">25</Col>
+                      <Col id="datacolumn">25</Col>
+                    </Row>
+                    <Row>
+                      <Col id="codecolumn">30</Col>
+                      <Col id="datacolumn">30</Col>
+                    </Row>
+                    <Row>
+                      <Col id="codecolumn">40</Col>
+                      <Col id="datacolumn">40</Col>
+                    </Row>
+                    <Row>
+                      <Col id="codecolumn">50</Col>
+                      <Col id="datacolumn">50</Col>
+                    </Row>
+                  </Rows>
+                </Dataset>
+              </Combo>
+              <Edit id="edt_boardName" taborder="1" class="comIndisp" position2="absolute l:469 w:169 t:4 h:21" style="accessibility:enable all '@stc_boardName' '';" positiontype="position2"/>
+              <Static id="stc_00" class="sta_WF_LabelBg" position2="absolute l:0 r:2 t:56 h:29" positiontype="position2"/>
+              <Static id="stc_subjectLimit" text="게시판제목 Limit" class="sta_WF_Label" position2="absolute l:0 w:124 t:28 h:29" positiontype="position2"/>
+              <Static id="stc_pageSize" text="페이지 사이즈" class="sta_WF_Label" position2="absolute l:342 w:124 t:28 h:29" positiontype="position2"/>
+              <Edit id="edt_pageSize" taborder="4" inputtype="number" maxlength="2" class="comIndisp" position2="absolute l:469 w:46 t:32 h:21" style="accessibility:enable all '@stc_pageSize' '';" positiontype="position2"/>
+              <Static id="stc_boardFunc" text="기능적용" class="sta_WF_Label" position2="absolute l:0 w:124 t:56 h:29" positiontype="position2"/>
+              <CheckBox id="chk_reply" taborder="5" text="댓글" value="0" truevalue="1" falsevalue="0" position2="absolute l:177 w:46 t:62 h:20" positiontype="position2"/>
+              <CheckBox id="chk_file" taborder="6" text="파일" value="0" truevalue="1" falsevalue="0" position2="absolute l:225 w:46 t:62 h:20" positiontype="position2"/>
+              <CheckBox id="chk_btnDelete" taborder="7" text="카테고리" value="0" truevalue="1" falsevalue="0" position2="absolute l:273 w:70 t:62 h:20" positiontype="position2"/>
+              <Static id="stc_cateId" text="카테고리아이디" class="sta_WF_Label" position2="absolute l:681 w:124 t:28 h:29" positiontype="position2"/>
+              <Edit id="edt_cateId" taborder="9" position2="absolute l:808 w:169 t:32 h:21" positiontype="position2"/>
+              <CheckBox id="chk_move" taborder="8" text="답글" value="0" truevalue="1" falsevalue="0" position2="absolute l:129 w:46 t:62 h:20" positiontype="position2"/>
+              <Edit id="edt_subjectLimit" taborder="3" inputtype="number" maxlength="100" class="comIndisp" position2="absolute l:127 w:46 t:32 h:21" style="accessibility:enable all '@stc_subjectLimit' '';" positiontype="position2"/>
+              <Static id="stc_02" class="sta_WF_LabelBg" position2="absolute l:0 r:2 t:84 h:29" positiontype="position2"/>
+              <Static id="stc_fileLImit" text="첨부파일 용량제한" class="sta_WF_Label" position2="absolute l:0 w:124 t:84 h:29" positiontype="position2"/>
+              <Static id="stc_fileCntLimit" text="파일갯수제한" class="sta_WF_Label" position2="absolute l:341 w:124 t:84 h:29" positiontype="position2"/>
+              <Combo id="cbo_fileLImit" taborder="10" text="없음" index="0" position2="absolute l:127 w:170 t:88 h:21" innerdataset="@ds_fileLImit" codecolumn="code" datacolumn="data" positiontype="position2"/>
+              <Combo id="cbo_fileCntLimit" taborder="11" value="1" text="1개" innerdataset="@ds_fileCntLimit" codecolumn="code" datacolumn="data" index="0" position2="absolute l:468 w:170 t:88 h:21" positiontype="position2"/>
+              <Static id="stc_03" class="sta_WF_LabelBg" position2="absolute l:0 r:2 t:112 h:29" positiontype="position2"/>
+              <Static id="stc_viewLevel" class="sta_WF_Label" position2="absolute l:0 w:124 t:112 h:29" text="읽기권한" positiontype="position2"/>
+              <Edit id="edt_viewAuth" taborder="12" position2="absolute l:127 w:881 t:116 h:21" readonly="true" positiontype="position2"/>
+              <Button id="btn_03" taborder="13" class="btn_WF_Search" position2="absolute l:1011 w:24 t:116 h:21" onclick="div_detail_btn_authPop_onclick" positiontype="position2"/>
+              <Static id="stc_04" class="sta_WF_LabelBg" position2="absolute l:0 r:2 t:140 h:29" positiontype="position2"/>
+              <Static id="stc_viewLevel00" text="쓰기권한" class="sta_WF_Label" position2="absolute l:0 w:124 t:140 h:29" positiontype="position2"/>
+              <Edit id="edt_writeAuth" taborder="14" position2="absolute l:127 w:881 t:144 h:21" password="false" readonly="true" positiontype="position2"/>
+              <Button id="btn_04" taborder="15" class="btn_WF_Search" position2="absolute l:1011 w:24 t:144 h:21" onclick="div_detail_btn_authPop_onclick" positiontype="position2"/>
+              <Static id="stc_05" class="sta_WF_LabelBg" position2="absolute l:0 r:2 t:168 h:29" positiontype="position2"/>
+              <Static id="stc_viewLevel01" text="삭제권한" class="sta_WF_Label" position2="absolute l:0 w:124 t:168 h:29" positiontype="position2"/>
+              <Edit id="edt_deleteAuth" taborder="16" position2="absolute l:127 w:881 t:172 h:21" password="false" readonly="true" positiontype="position2"/>
+              <Button id="btn_05" taborder="17" class="btn_WF_Search" position2="absolute l:1011 w:24 t:172 h:21" onclick="div_detail_btn_authPop_onclick" positiontype="position2"/>
+              <Static id="stc_06" class="sta_WF_LabelBg" position2="absolute l:0 r:2 t:196 h:29" positiontype="position2"/>
+              <Static id="stc_viewLevel02" text="댓글권한" class="sta_WF_Label" position2="absolute l:0 w:124 t:196 h:29" positiontype="position2"/>
+              <Edit id="edt_replyAuth" taborder="18" position2="absolute l:127 w:881 t:200 h:21" password="false" readonly="true" positiontype="position2"/>
+              <Button id="btn_06" taborder="19" class="btn_WF_Search" position2="absolute l:1011 w:24 t:200 h:21" onclick="div_detail_btn_authPop_onclick" positiontype="position2"/>
+              <Static id="stc_07" class="sta_WF_LabelBg" position2="absolute l:0 r:2 t:224 h:29" positiontype="position2"/>
+              <Static id="stc_viewLevel03" text="공지사항쓰기권한" class="sta_WF_Label" position2="absolute l:0 w:124 t:224 h:29" positiontype="position2"/>
+              <Edit id="edt_noticeAuth" taborder="20" position2="absolute l:127 w:881 t:228 h:21" password="false" readonly="true" positiontype="position2"/>
+              <Button id="btn_07" taborder="21" class="btn_WF_Search" position2="absolute l:1011 w:24 t:228 h:21" onclick="div_detail_btn_authPop_onclick" positiontype="position2"/>
+              <Static id="stc_08" class="sta_WF_LabelBg" position2="absolute l:-2 r:4 t:252 h:29" positiontype="position2"/>
+              <Static id="stc_viewLevel04" text="관리자" class="sta_WF_Label" position2="absolute l:0 w:124 t:252 h:29" positiontype="position2"/>
+              <Edit id="edt_adminAuth" taborder="22" readonly="true" position2="absolute l:127 w:881 t:256 h:21" positiontype="position2"/>
+              <Button id="btn_08" taborder="23" class="btn_WF_Search" position2="absolute l:1011 w:24 t:256 h:21" positiontype="position2" onclick="div_detail_btn_08_onclick"/>
+              <CheckBox id="CheckBox01" taborder="26" text="평가" position2="absolute l:345 w:69 t:61 h:21" positiontype="position2" visible="false"/>
+              <CheckBox id="CheckBox02" taborder="27" text="동영상" position2="absolute l:394 w:65 t:61 h:21" positiontype="position2" visible="false"/>
+              <Combo id="Combo00" taborder="29" text="Combo00" position2="absolute l:588 w:88 t:60 h:21" positiontype="position2" codecolumn="codecolumn" datacolumn="datacolumn" visible="false">
+                <Dataset id="innerdataset">
+                  <ColumnInfo>
+                    <Column id="codecolumn" size="256"/>
+                    <Column id="datacolumn" size="256"/>
+                  </ColumnInfo>
+                  <Rows>
+                    <Row>
+                      <Col id="codecolumn"/>
+                      <Col id="datacolumn">::없음::</Col>
+                    </Row>
+                    <Row>
+                      <Col id="codecolumn">insure</Col>
+                      <Col id="datacolumn">보험사</Col>
+                    </Row>
+                    <Row>
+                      <Col id="codecolumn">org</Col>
+                      <Col id="datacolumn">조직사용</Col>
+                    </Row>
+                  </Rows>
+                </Dataset>
+              </Combo>
+              <Static id="Static00" text="추가기능" position2="absolute l:536 w:54 t:63 h:19" positiontype="position2" visible="false"/>
+              <Static id="stc_cateId00" text="사용여부" class="sta_WF_Label" position2="absolute l:681 w:124 t:56 h:29" positiontype="position2"/>
+              <Combo id="Combo01" taborder="30" text="사용" position2="absolute l:808 w:168 t:60 h:21" positiontype="position2" codecolumn="codecolumn" datacolumn="datacolumn" index="0" value="1">
+                <Dataset id="innerdataset">
+                  <ColumnInfo>
+                    <Column id="codecolumn" size="256"/>
+                    <Column id="datacolumn" size="256"/>
+                  </ColumnInfo>
+                  <Rows>
+                    <Row>
+                      <Col id="codecolumn">1</Col>
+                      <Col id="datacolumn">사용</Col>
+                    </Row>
+                    <Row>
+                      <Col id="codecolumn">0</Col>
+                      <Col id="datacolumn">미사용</Col>
+                    </Row>
+                  </Rows>
+                </Dataset>
+              </Combo>
+              <CheckBox id="CheckBox00" taborder="31" text="타게시판" position2="absolute l:456 w:67 t:64 h:15" positiontype="position2" visible="false"/>
+              <Combo id="Combo02" taborder="32" position2="absolute l:808 w:168 t:88 h:21" positiontype="position2" class="comIndisp" index="-1" innerdataset="@ds_bonbuCd" codecolumn="점포코드" datacolumn="점포명"/>
+              <Static id="stc_fileCntLimit00" text="소속사업단" class="sta_WF_Label" position2="absolute l:681 w:124 t:84 h:29" positiontype="position2"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Static id="Static02" text="게시판 목록" class="sta_WF_SubTitle" position2="absolute l:0 w:168 t:58 h:22" positiontype="position2"/>
+        <Static id="stc_40" text="15" visible="false" position="absolute 0 43 1041 58" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <Static id="stc_00" text="3" visible="false" position="absolute 767 77 1041 80" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <Static id="Static00" text="게시판 관리 상세" class="sta_WF_SubTitle" position2="absolute l:0 w:168 b:282 h:22" positiontype="position2"/>
+        <exGrid id="grd_list" taborder="9" useinputpanel="false" position2="absolute l:0 r:0 t:80 b:316" positiontype="position2" binddataset="ds_list" treeusecheckbox="false" cellsizingtype="col" autofittype="col" style="border:2 solid #444444ff,1 solid #c9c9c9ff,1 solid #c9c9c9ff,1 solid #c9c9c9ff;" UseCopy="true" UseExport="true" UseFilter="true" UseFind="true" UseFixCol="true" UseSort="true">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="50"/>
+                <Column size="83"/>
+                <Column size="81"/>
+                <Column size="180"/>
+                <Column size="196"/>
+                <Column size="118"/>
+                <Column size="97"/>
+                <Column size="50"/>
+                <Column size="50"/>
+                <Column size="60"/>
+                <Column size="80"/>
+              </Columns>
+              <Rows>
+                <Row size="24" band="head"/>
+                <Row size="24"/>
+              </Rows>
+              <Band id="head">
+                <Cell displaytype="normal" text="번호"/>
+                <Cell col="1" text="사업단"/>
+                <Cell col="2" displaytype="normal" text="게시판ID"/>
+                <Cell col="3" displaytype="normal" text="게시판명"/>
+                <Cell col="4" text="비고"/>
+                <Cell col="5" displaytype="normal" text="오늘조회 / 총조회"/>
+                <Cell col="6" displaytype="normal" text="공지사항갯수"/>
+                <Cell col="7" displaytype="normal" text="댓글"/>
+                <Cell col="8" displaytype="normal" text="파일"/>
+                <Cell col="9" text="카테고리"/>
+                <Cell col="10" displaytype="normal" text="등록일"/>
+              </Band>
+              <Band id="body">
+                <Cell displaytype="normal" style="align:center;" text="bind:SEQ"/>
+                <Cell col="1" displaytype="combo" edittype="combo" style="align:center;" text="bind:DEPTCODE" combodataset="ds_bonbuCd" combocodecol="점포코드" combodatacol="점포명"/>
+                <Cell col="2" displaytype="normal" style="align:center;" text="bind:BOARD_ID"/>
+                <Cell col="3" displaytype="normal" text="bind:BOARDNAME"/>
+                <Cell col="4" text="bind:MEMO"/>
+                <Cell col="5" displaytype="normal" style="align:center;" text="bind:VIEWCNT"/>
+                <Cell col="6" displaytype="normal" style="align:center;" text="bind:NOTICENUM"/>
+                <Cell col="7" displaytype="checkbox" style="align:center;" text="bind:USEREPLY"/>
+                <Cell col="8" displaytype="checkbox" style="align:center;" text="bind:USEFILE"/>
+                <Cell col="9" displaytype="checkbox" style="align:center;" text="bind:USECATEGORY"/>
+                <Cell col="10" displaytype="date" style="align:center;" text="bind:REGDATE" calendardisplaynulltype="nulltext"/>
+              </Band>
+            </Format>
+          </Formats>
+        </exGrid>
+        <Static id="sta_gridListCnt" text="[총 &lt;b v='true'&gt;0&lt;/b&gt; 건]" usedecorate="true" class="sta_WF_GridCount" position2="absolute r:270 w:111 t:59 h:19" positiontype="position2"/>
+        <Static id="stc_01" text="15" visible="false" position="absolute 0 523 1041 538" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <Button id="btn_04" taborder="10" text="행복사" onclick="btn_04_onclick" class="btn_WF_GridCopy" position2="absolute r:131 w:63 t:58 h:19" positiontype="position2"/>
+      </Layout>
+    </Layouts>
+    <Objects>
+      <Dataset id="ds_input">
+        <ColumnInfo>
+          <Column id="cdProgramGbn" type="string" size="32"/>
+          <Column id="nmProgram" type="string" size="32"/>
+          <Column id="url" type="STRING" size="256"/>
+          <Column id="ynUse" type="STRING" size="256"/>
+        </ColumnInfo>
+        <Rows>
+          <Row/>
+        </Rows>
+      </Dataset>
+      <Dataset id="ds_list" canrowposchange="ds_list_canrowposchange" onrowposchanged="ds_list_onrowposchanged">
+        <ColumnInfo>
+          <Column id="SEQ" type="INT" size="11"/>
+          <Column id="BOARD_ID" type="STRING" size="5"/>
+          <Column id="BOARDNAME" type="STRING" size="100"/>
+          <Column id="VIEWCNT" type="STRING" size="19"/>
+          <Column id="USEYN" type="INT" size="2"/>
+          <Column id="SUBJECTLIMIT" type="INT" size="11"/>
+          <Column id="AUTHORLIMIT" type="INT" size="11"/>
+          <Column id="NOTICENUM" type="INT" size="11"/>
+          <Column id="PAGESIZE" type="INT" size="11"/>
+          <Column id="USEREPLY" type="INT" size="11"/>
+          <Column id="USEANSWER" type="INT" size="11"/>
+          <Column id="USEFILE" type="INT" size="11"/>
+          <Column id="USEMOVE" type="INT" size="11"/>
+          <Column id="FILEMAXLIMIT" type="INT" size="11"/>
+          <Column id="FILEMAXNUM" type="INT" size="11"/>
+          <Column id="USECATEGORY" type="INT" size="11"/>
+          <Column id="CATEGORIES" type="STRING" size="10"/>
+          <Column id="VIEWLEVEL" type="STRING" size="100"/>
+          <Column id="WRITELEVEL" type="STRING" size="100"/>
+          <Column id="REPLYLEVEL" type="STRING" size="100"/>
+          <Column id="DELETELEVEL" type="STRING" size="100"/>
+          <Column id="NOTICEWRITELEVEL" type="STRING" size="100"/>
+          <Column id="ADMIN_ID" type="STRING" size="256"/>
+          <Column id="ADMIN_NM" type="STRING" size="256"/>
+          <Column id="ARTICLENUM" type="INT" size="11"/>
+          <Column id="VIEWTYPE" type="STRING" size="10"/>
+          <Column id="MAINPAGEYN" type="INT" size="10"/>
+          <Column id="POINTYN" type="INT" size="10"/>
+          <Column id="MOVIEYN" type="INT" size="10"/>
+          <Column id="USETYPE" type="STRING" size="50"/>
+          <Column id="NOWDATE" type="DATETIME" size="23"/>
+          <Column id="REGDATE" type="DATETIME" size="23"/>
+          <Column id="EDITDATE" type="DATETIME" size="23"/>
+          <Column id="DEPTCODE" type="STRING" size="10"/>
+          <Column id="MEMO" type="STRING" size="256"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_cdParent" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="CD_PROGRAM" type="STRING" size="15"/>
+          <Column id="NM_PROGRAM" type="STRING" size="100"/>
+          <Column id="MNU" type="STRING" size="117"/>
+          <Column id="NO_LEVEL" type="BIGDECIMAL" size="20"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_cdParentSearch" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="CD_PROGRAM" type="STRING" size="15"/>
+          <Column id="NM_PROGRAM" type="STRING" size="100"/>
+          <Column id="MNU" type="STRING" size="117"/>
+          <Column id="NO_LEVEL" type="BIGDECIMAL" size="20"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_fileLImit" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="code" type="STRING" size="256"/>
+          <Column id="data" type="STRING" size="256"/>
+        </ColumnInfo>
+        <Rows>
+          <Row>
+            <Col id="code">0</Col>
+            <Col id="data">올릴수없음</Col>
+          </Row>
+          <Row>
+            <Col id="code">1048576</Col>
+            <Col id="data">1MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">2097152</Col>
+            <Col id="data">2MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">3145728</Col>
+            <Col id="data">3MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">4194304</Col>
+            <Col id="data">4MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">5242880</Col>
+            <Col id="data">5MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">6291456</Col>
+            <Col id="data">6MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">7340032</Col>
+            <Col id="data">7MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">8388608</Col>
+            <Col id="data">8MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">9437184</Col>
+            <Col id="data">9MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">10485760</Col>
+            <Col id="data">10MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">11534336</Col>
+            <Col id="data">11MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">12582912</Col>
+            <Col id="data">12MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">13631488</Col>
+            <Col id="data">13MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">14680064</Col>
+            <Col id="data">14MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">15728640</Col>
+            <Col id="data">15MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">16777216</Col>
+            <Col id="data">16MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">17825792</Col>
+            <Col id="data">17MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">18874368</Col>
+            <Col id="data">18MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">19922944</Col>
+            <Col id="data">19MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">20971520</Col>
+            <Col id="data">20MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">22020096</Col>
+            <Col id="data">21MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">23068672</Col>
+            <Col id="data">22MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">24117248</Col>
+            <Col id="data">23MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">25165824</Col>
+            <Col id="data">24MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">26214400</Col>
+            <Col id="data">25MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">27262976</Col>
+            <Col id="data">26MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">28311552</Col>
+            <Col id="data">27MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">29360128</Col>
+            <Col id="data">28MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">30408704</Col>
+            <Col id="data">29MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">31457280</Col>
+            <Col id="data">30MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">32505856</Col>
+            <Col id="data">31MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">33554432</Col>
+            <Col id="data">32MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">34603008</Col>
+            <Col id="data">33MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">35651584</Col>
+            <Col id="data">34MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">36700160</Col>
+            <Col id="data">35MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">37748736</Col>
+            <Col id="data">36MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">38797312</Col>
+            <Col id="data">37MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">39845888</Col>
+            <Col id="data">38MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">40894464</Col>
+            <Col id="data">39MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">41943040</Col>
+            <Col id="data">40MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">42991616</Col>
+            <Col id="data">41MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">44040192</Col>
+            <Col id="data">42MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">45088768</Col>
+            <Col id="data">43MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">46137344</Col>
+            <Col id="data">44MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">47185920</Col>
+            <Col id="data">45MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">48234496</Col>
+            <Col id="data">46MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">49283072</Col>
+            <Col id="data">47MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">50331648</Col>
+            <Col id="data">48MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">51380224</Col>
+            <Col id="data">49MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">52428800</Col>
+            <Col id="data">50MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">53477376</Col>
+            <Col id="data">51MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">54525952</Col>
+            <Col id="data">52MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">55574528</Col>
+            <Col id="data">53MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">56623104</Col>
+            <Col id="data">54MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">57671680</Col>
+            <Col id="data">55MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">58720256</Col>
+            <Col id="data">56MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">59768832</Col>
+            <Col id="data">57MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">60817408</Col>
+            <Col id="data">58MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">61865984</Col>
+            <Col id="data">59MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">62914560</Col>
+            <Col id="data">60MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">63963136</Col>
+            <Col id="data">61MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">65011712</Col>
+            <Col id="data">62MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">66060288</Col>
+            <Col id="data">63MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">67108864</Col>
+            <Col id="data">64MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">68157440</Col>
+            <Col id="data">65MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">69206016</Col>
+            <Col id="data">66MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">70254592</Col>
+            <Col id="data">67MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">71303168</Col>
+            <Col id="data">68MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">72351744</Col>
+            <Col id="data">69MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">73400320</Col>
+            <Col id="data">70MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">74448896</Col>
+            <Col id="data">71MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">75497472</Col>
+            <Col id="data">72MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">76546048</Col>
+            <Col id="data">73MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">77594624</Col>
+            <Col id="data">74MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">78643200</Col>
+            <Col id="data">75MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">79691776</Col>
+            <Col id="data">76MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">80740352</Col>
+            <Col id="data">77MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">81788928</Col>
+            <Col id="data">78MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">82837504</Col>
+            <Col id="data">79MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">83886080</Col>
+            <Col id="data">80MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">84934656</Col>
+            <Col id="data">81MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">85983232</Col>
+            <Col id="data">82MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">87031808</Col>
+            <Col id="data">83MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">88080384</Col>
+            <Col id="data">84MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">89128960</Col>
+            <Col id="data">85MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">90177536</Col>
+            <Col id="data">86MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">91226112</Col>
+            <Col id="data">87MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">92274688</Col>
+            <Col id="data">88MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">93323264</Col>
+            <Col id="data">89MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">94371840</Col>
+            <Col id="data">90MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">95420416</Col>
+            <Col id="data">91MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">96468992</Col>
+            <Col id="data">92MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">97517568</Col>
+            <Col id="data">93MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">98566144</Col>
+            <Col id="data">94MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">99614720</Col>
+            <Col id="data">95MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">100663296</Col>
+            <Col id="data">96MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">101711872</Col>
+            <Col id="data">97MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">102760448</Col>
+            <Col id="data">98MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">103809024</Col>
+            <Col id="data">99MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">104857600</Col>
+            <Col id="data">100MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">105906176</Col>
+            <Col id="data">101MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">106954752</Col>
+            <Col id="data">102MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">108003328</Col>
+            <Col id="data">103MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">109051904</Col>
+            <Col id="data">104MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">110100480</Col>
+            <Col id="data">105MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">111149056</Col>
+            <Col id="data">106MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">112197632</Col>
+            <Col id="data">107MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">113246208</Col>
+            <Col id="data">108MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">114294784</Col>
+            <Col id="data">109MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">115343360</Col>
+            <Col id="data">110MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">116391936</Col>
+            <Col id="data">111MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">117440512</Col>
+            <Col id="data">112MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">118489088</Col>
+            <Col id="data">113MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">119537664</Col>
+            <Col id="data">114MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">120586240</Col>
+            <Col id="data">115MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">121634816</Col>
+            <Col id="data">116MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">122683392</Col>
+            <Col id="data">117MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">123731968</Col>
+            <Col id="data">118MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">124780544</Col>
+            <Col id="data">119MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">125829120</Col>
+            <Col id="data">120MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">126877696</Col>
+            <Col id="data">121MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">127926272</Col>
+            <Col id="data">122MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">128974848</Col>
+            <Col id="data">123MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">130023424</Col>
+            <Col id="data">124MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">131072000</Col>
+            <Col id="data">125MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">132120576</Col>
+            <Col id="data">126MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">133169152</Col>
+            <Col id="data">127MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">134217728</Col>
+            <Col id="data">128MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">135266304</Col>
+            <Col id="data">129MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">136314880</Col>
+            <Col id="data">130MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">137363456</Col>
+            <Col id="data">131MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">138412032</Col>
+            <Col id="data">132MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">139460608</Col>
+            <Col id="data">133MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">140509184</Col>
+            <Col id="data">134MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">141557760</Col>
+            <Col id="data">135MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">142606336</Col>
+            <Col id="data">136MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">143654912</Col>
+            <Col id="data">137MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">144703488</Col>
+            <Col id="data">138MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">145752064</Col>
+            <Col id="data">139MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">146800640</Col>
+            <Col id="data">140MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">147849216</Col>
+            <Col id="data">141MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">148897792</Col>
+            <Col id="data">142MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">149946368</Col>
+            <Col id="data">143MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">150994944</Col>
+            <Col id="data">144MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">152043520</Col>
+            <Col id="data">145MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">153092096</Col>
+            <Col id="data">146MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">154140672</Col>
+            <Col id="data">147MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">155189248</Col>
+            <Col id="data">148MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">156237824</Col>
+            <Col id="data">149MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">157286400</Col>
+            <Col id="data">150MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">158334976</Col>
+            <Col id="data">151MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">159383552</Col>
+            <Col id="data">152MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">160432128</Col>
+            <Col id="data">153MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">161480704</Col>
+            <Col id="data">154MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">162529280</Col>
+            <Col id="data">155MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">163577856</Col>
+            <Col id="data">156MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">164626432</Col>
+            <Col id="data">157MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">165675008</Col>
+            <Col id="data">158MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">166723584</Col>
+            <Col id="data">159MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">167772160</Col>
+            <Col id="data">160MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">168820736</Col>
+            <Col id="data">161MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">169869312</Col>
+            <Col id="data">162MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">170917888</Col>
+            <Col id="data">163MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">171966464</Col>
+            <Col id="data">164MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">173015040</Col>
+            <Col id="data">165MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">174063616</Col>
+            <Col id="data">166MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">175112192</Col>
+            <Col id="data">167MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">176160768</Col>
+            <Col id="data">168MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">177209344</Col>
+            <Col id="data">169MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">178257920</Col>
+            <Col id="data">170MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">179306496</Col>
+            <Col id="data">171MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">180355072</Col>
+            <Col id="data">172MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">181403648</Col>
+            <Col id="data">173MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">182452224</Col>
+            <Col id="data">174MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">183500800</Col>
+            <Col id="data">175MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">184549376</Col>
+            <Col id="data">176MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">185597952</Col>
+            <Col id="data">177MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">186646528</Col>
+            <Col id="data">178MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">187695104</Col>
+            <Col id="data">179MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">188743680</Col>
+            <Col id="data">180MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">189792256</Col>
+            <Col id="data">181MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">190840832</Col>
+            <Col id="data">182MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">191889408</Col>
+            <Col id="data">183MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">192937984</Col>
+            <Col id="data">184MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">193986560</Col>
+            <Col id="data">185MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">195035136</Col>
+            <Col id="data">186MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">196083712</Col>
+            <Col id="data">187MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">197132288</Col>
+            <Col id="data">188MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">198180864</Col>
+            <Col id="data">189MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">199229440</Col>
+            <Col id="data">190MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">200278016</Col>
+            <Col id="data">191MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">201326592</Col>
+            <Col id="data">192MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">202375168</Col>
+            <Col id="data">193MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">203423744</Col>
+            <Col id="data">194MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">204472320</Col>
+            <Col id="data">195MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">205520896</Col>
+            <Col id="data">196MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">206569472</Col>
+            <Col id="data">197MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">207618048</Col>
+            <Col id="data">198MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">208666624</Col>
+            <Col id="data">199MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">209715200</Col>
+            <Col id="data">200MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">210763776</Col>
+            <Col id="data">201MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">211812352</Col>
+            <Col id="data">202MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">212860928</Col>
+            <Col id="data">203MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">213909504</Col>
+            <Col id="data">204MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">214958080</Col>
+            <Col id="data">205MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">216006656</Col>
+            <Col id="data">206MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">217055232</Col>
+            <Col id="data">207MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">218103808</Col>
+            <Col id="data">208MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">219152384</Col>
+            <Col id="data">209MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">220200960</Col>
+            <Col id="data">210MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">221249536</Col>
+            <Col id="data">211MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">222298112</Col>
+            <Col id="data">212MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">223346688</Col>
+            <Col id="data">213MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">224395264</Col>
+            <Col id="data">214MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">225443840</Col>
+            <Col id="data">215MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">226492416</Col>
+            <Col id="data">216MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">227540992</Col>
+            <Col id="data">217MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">228589568</Col>
+            <Col id="data">218MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">229638144</Col>
+            <Col id="data">219MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">230686720</Col>
+            <Col id="data">220MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">231735296</Col>
+            <Col id="data">221MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">232783872</Col>
+            <Col id="data">222MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">233832448</Col>
+            <Col id="data">223MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">234881024</Col>
+            <Col id="data">224MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">235929600</Col>
+            <Col id="data">225MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">236978176</Col>
+            <Col id="data">226MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">238026752</Col>
+            <Col id="data">227MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">239075328</Col>
+            <Col id="data">228MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">240123904</Col>
+            <Col id="data">229MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">241172480</Col>
+            <Col id="data">230MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">242221056</Col>
+            <Col id="data">231MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">243269632</Col>
+            <Col id="data">232MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">244318208</Col>
+            <Col id="data">233MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">245366784</Col>
+            <Col id="data">234MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">246415360</Col>
+            <Col id="data">235MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">247463936</Col>
+            <Col id="data">236MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">248512512</Col>
+            <Col id="data">237MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">249561088</Col>
+            <Col id="data">238MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">250609664</Col>
+            <Col id="data">239MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">251658240</Col>
+            <Col id="data">240MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">252706816</Col>
+            <Col id="data">241MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">253755392</Col>
+            <Col id="data">242MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">254803968</Col>
+            <Col id="data">243MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">255852544</Col>
+            <Col id="data">244MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">256901120</Col>
+            <Col id="data">245MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">257949696</Col>
+            <Col id="data">246MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">258998272</Col>
+            <Col id="data">247MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">260046848</Col>
+            <Col id="data">248MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">261095424</Col>
+            <Col id="data">249MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">262144000</Col>
+            <Col id="data">250MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">263192576</Col>
+            <Col id="data">251MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">264241152</Col>
+            <Col id="data">252MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">265289728</Col>
+            <Col id="data">253MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">266338304</Col>
+            <Col id="data">254MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">267386880</Col>
+            <Col id="data">255MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">268435456</Col>
+            <Col id="data">256MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">269484032</Col>
+            <Col id="data">257MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">270532608</Col>
+            <Col id="data">258MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">271581184</Col>
+            <Col id="data">259MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">272629760</Col>
+            <Col id="data">260MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">273678336</Col>
+            <Col id="data">261MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">274726912</Col>
+            <Col id="data">262MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">275775488</Col>
+            <Col id="data">263MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">276824064</Col>
+            <Col id="data">264MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">277872640</Col>
+            <Col id="data">265MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">278921216</Col>
+            <Col id="data">266MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">279969792</Col>
+            <Col id="data">267MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">281018368</Col>
+            <Col id="data">268MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">282066944</Col>
+            <Col id="data">269MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">283115520</Col>
+            <Col id="data">270MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">284164096</Col>
+            <Col id="data">271MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">285212672</Col>
+            <Col id="data">272MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">286261248</Col>
+            <Col id="data">273MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">287309824</Col>
+            <Col id="data">274MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">288358400</Col>
+            <Col id="data">275MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">289406976</Col>
+            <Col id="data">276MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">290455552</Col>
+            <Col id="data">277MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">291504128</Col>
+            <Col id="data">278MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">292552704</Col>
+            <Col id="data">279MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">293601280</Col>
+            <Col id="data">280MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">294649856</Col>
+            <Col id="data">281MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">295698432</Col>
+            <Col id="data">282MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">296747008</Col>
+            <Col id="data">283MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">297795584</Col>
+            <Col id="data">284MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">298844160</Col>
+            <Col id="data">285MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">299892736</Col>
+            <Col id="data">286MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">300941312</Col>
+            <Col id="data">287MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">301989888</Col>
+            <Col id="data">288MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">303038464</Col>
+            <Col id="data">289MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">304087040</Col>
+            <Col id="data">290MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">305135616</Col>
+            <Col id="data">291MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">306184192</Col>
+            <Col id="data">292MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">307232768</Col>
+            <Col id="data">293MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">308281344</Col>
+            <Col id="data">294MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">309329920</Col>
+            <Col id="data">295MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">310378496</Col>
+            <Col id="data">296MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">311427072</Col>
+            <Col id="data">297MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">312475648</Col>
+            <Col id="data">298MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">313524224</Col>
+            <Col id="data">299MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">314572800</Col>
+            <Col id="data">300MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">514572800</Col>
+            <Col id="data">500MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">714572800</Col>
+            <Col id="data">700MB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="code">1048576000</Col>
+            <Col id="data">1GB 이하</Col>
+          </Row>
+          <Row>
+            <Col id="data">2GB 이하</Col>
+            <Col id="code">2097152000</Col>
+          </Row>
+          <Row>
+            <Col id="data">3GB 이하</Col>
+            <Col id="code">3145728000</Col>
+          </Row>
+          <Row>
+            <Col id="data">5GB 이하</Col>
+            <Col id="code">5242880000</Col>
+          </Row>
+          <Row>
+            <Col id="code">-1</Col>
+            <Col id="data">무제한</Col>
+          </Row>
+        </Rows>
+      </Dataset>
+      <Dataset id="ds_fileCntLimit" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="code" type="STRING" size="256"/>
+          <Column id="data" type="STRING" size="256"/>
+        </ColumnInfo>
+        <Rows>
+          <Row>
+            <Col id="code">1</Col>
+            <Col id="data">1개</Col>
+          </Row>
+          <Row>
+            <Col id="code">2</Col>
+            <Col id="data">2개</Col>
+          </Row>
+          <Row>
+            <Col id="code">3</Col>
+            <Col id="data">3개</Col>
+          </Row>
+          <Row>
+            <Col id="code">4</Col>
+            <Col id="data">4개</Col>
+          </Row>
+          <Row>
+            <Col id="code">5</Col>
+            <Col id="data">5개</Col>
+          </Row>
+          <Row>
+            <Col id="code">6</Col>
+            <Col id="data">6개</Col>
+          </Row>
+          <Row>
+            <Col id="code">7</Col>
+            <Col id="data">7개</Col>
+          </Row>
+          <Row>
+            <Col id="code">8</Col>
+            <Col id="data">8개</Col>
+          </Row>
+          <Row>
+            <Col id="code">9</Col>
+            <Col id="data">9개</Col>
+          </Row>
+          <Row>
+            <Col id="code">10</Col>
+            <Col id="data">10개</Col>
+          </Row>
+          <Row>
+            <Col id="code">11</Col>
+            <Col id="data">11개</Col>
+          </Row>
+          <Row>
+            <Col id="code">12</Col>
+            <Col id="data">12개</Col>
+          </Row>
+          <Row>
+            <Col id="code">13</Col>
+            <Col id="data">13개</Col>
+          </Row>
+          <Row>
+            <Col id="code">14</Col>
+            <Col id="data">14개</Col>
+          </Row>
+          <Row>
+            <Col id="code">15</Col>
+            <Col id="data">15개</Col>
+          </Row>
+          <Row>
+            <Col id="code">16</Col>
+            <Col id="data">16개</Col>
+          </Row>
+          <Row>
+            <Col id="code">17</Col>
+            <Col id="data">17개</Col>
+          </Row>
+          <Row>
+            <Col id="code">18</Col>
+            <Col id="data">18개</Col>
+          </Row>
+          <Row>
+            <Col id="code">19</Col>
+            <Col id="data">19개</Col>
+          </Row>
+          <Row>
+            <Col id="code">20</Col>
+            <Col id="data">20개</Col>
+          </Row>
+          <Row>
+            <Col id="code">21</Col>
+            <Col id="data">21개</Col>
+          </Row>
+          <Row>
+            <Col id="code">22</Col>
+            <Col id="data">22개</Col>
+          </Row>
+          <Row>
+            <Col id="code">23</Col>
+            <Col id="data">23개</Col>
+          </Row>
+          <Row>
+            <Col id="code">24</Col>
+            <Col id="data">24개</Col>
+          </Row>
+          <Row>
+            <Col id="code">25</Col>
+            <Col id="data">25개</Col>
+          </Row>
+          <Row>
+            <Col id="code">26</Col>
+            <Col id="data">26개</Col>
+          </Row>
+          <Row>
+            <Col id="code">27</Col>
+            <Col id="data">27개</Col>
+          </Row>
+          <Row>
+            <Col id="code">28</Col>
+            <Col id="data">28개</Col>
+          </Row>
+          <Row>
+            <Col id="code">29</Col>
+            <Col id="data">29개</Col>
+          </Row>
+          <Row>
+            <Col id="code">30</Col>
+            <Col id="data">30개</Col>
+          </Row>
+        </Rows>
+      </Dataset>
+      <Dataset id="ds_syAuth" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="권한코드" type="STRING" size="256"/>
+          <Column id="권한명" type="STRING" size="256"/>
+          <Column id="권한분류" type="STRING" size="256"/>
+          <Column id="조직권한" type="STRING" size="256"/>
+          <Column id="조직권한레벨" type="STRING" size="256"/>
+          <Column id="사용여부" type="STRING" size="256"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_bonbuCd" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="점포코드" size="10" type="STRING"/>
+          <Column id="점포명" size="100" type="STRING"/>
+        </ColumnInfo>
+      </Dataset>
+    </Objects>
+    <Bind>
+      <BindItem id="item0" compid="div_detail.edt_boardId" propid="value" datasetid="ds_list" columnid="BOARD_ID"/>
+      <BindItem id="item1" compid="div_detail.edt_boardName" propid="value" datasetid="ds_list" columnid="BOARDNAME"/>
+      <BindItem id="item2" compid="div_detail.cbo_noticeNum" propid="value" datasetid="ds_list" columnid="NOTICENUM"/>
+      <BindItem id="item5" compid="div_detail.edt_pageSize" propid="value" datasetid="ds_list" columnid="PAGESIZE"/>
+      <BindItem id="item48" compid="div_detail.chk_reply" propid="value" datasetid="ds_list" columnid="USEREPLY"/>
+      <BindItem id="item49" compid="div_detail.chk_file" propid="value" datasetid="ds_list" columnid="USEFILE"/>
+      <BindItem id="item50" compid="div_detail.chk_btnDelete" propid="value" datasetid="ds_list" columnid="USECATEGORY"/>
+      <BindItem id="item54" compid="div_search.cbo_cdParent" propid="value" datasetid="ds_input" columnid="cdProgramGbn"/>
+      <BindItem id="item3" compid="div_detail.edt_cateId" propid="value" datasetid="ds_list" columnid="CATEGORIES"/>
+      <BindItem id="item8" compid="div_detail.chk_move" propid="value" datasetid="ds_list" columnid="USEANSWER"/>
+      <BindItem id="item4" compid="div_detail.edt_subjectLimit" propid="value" datasetid="ds_list" columnid="SUBJECTLIMIT"/>
+      <BindItem id="item6" compid="div_detail.cbo_fileLImit" propid="value" datasetid="ds_list" columnid="FILEMAXLIMIT"/>
+      <BindItem id="item7" compid="div_detail.cbo_fileCntLimit" propid="value" datasetid="ds_list" columnid="FILEMAXNUM"/>
+      <BindItem id="item9" compid="div_detail.edt_adminAuth" propid="value" datasetid="ds_list" columnid="ADMIN_NM"/>
+      <BindItem id="item10" compid="div_detail.CheckBox01" propid="value" datasetid="ds_list" columnid="POINTYN"/>
+      <BindItem id="item12" compid="div_detail.CheckBox02" propid="value" datasetid="ds_list" columnid="MOVIEYN"/>
+      <BindItem id="item11" compid="div_detail.Combo00" propid="value" datasetid="ds_list" columnid="USETYPE"/>
+      <BindItem id="item13" compid="div_detail.Combo01" propid="value" datasetid="ds_list" columnid="USEYN"/>
+      <BindItem id="item14" compid="div_detail.CheckBox00" propid="value" datasetid="ds_list" columnid="USEMOVE"/>
+      <BindItem id="item15" compid="div_detail.Combo02" propid="value" datasetid="ds_list" columnid="DEPTCODE"/>
+    </Bind>
+    <Script type="xscript4.0"><![CDATA[/********************************************************************************
+ * Name			: BoardMaster.xfdl
+ * Title		: 게시판 관리
+ * Desc			: 게시판 관리
+ * 작성자		: 양경호
+ * 작성일		: 2016.1.13
+ * 변경사항	: 
+ *******************************************************************************/
+/*===============================================================================
+ * 1.FORM 변수 선언 영역
+ *=============================================================================*/
+ include "lib::comLib.xjs"; //공통함수 호출
+ 
+/*===============================================================================
+ * 2. Form oninit/onload event 처리
+ *=============================================================================*/
+/**
+ * 화면 온로드 이벤트
+ */
+function fn_onload(obj:Form, e:LoadEventInfo)
+{
+	gfn_loadForm(obj);
+	
+	//밸리데이션 설정
+// 	div_detail.edt_cdProgram.valid = "required";
+// 	div_detail.edt_nmProgram.valid = "required";
+// 	div_detail.cbo_cdProgramGbn.valid = "required";
+// 	div_detail.mae_noDisplay.valid = "required";
+// 	div_detail.edt_noLevel.valid = "required,max:4";
+// 	
+	//공통코드 설정
+	//var param = [
+	//		 {code:"SY00", dsName:"ds_syAuth"}
+	//	];
+		
+	//공통코드 가져오기
+	//gfn_comCode(param);
+		
+    // 사업단 가져오기.
+	fn_getDept();
+	// 권한콤보셋팅
+	fnc_getComboData();	
+}
+
+/**
+ * 공통코드 후처리
+ */
+function fn_afterOnload()
+{
+    ds_syAuth.addColumn("CHK","string");
+    fn_search();
+}
+/*===============================================================================
+ * 3.FORM 공통 FUNCTION 영역 
+ *=============================================================================*/
+ 
+function fn_getDept(){
+   // 사업단 가져오기..    
+	fsp_clear();
+	fsp_addSearch("2.mega/account:AccElctrTaxin_orgCombo", false);
+	// connect the server 
+	fsp_callService(
+		""
+		, ""
+		, ""	// inDs
+		, "ds_bonbuCd=ds_out_bonbu"				// outDs
+		, ""	// args
+		, ""
+		, false
+		);
+}
+/**
+ * 조회 호출
+ */
+function fn_search()
+{
+    if(!comValid.isValid(div_search)) return;
+    
+	fsp_clear();
+	fsp_addSearch("company:BoardMaster_01_s", false);
+	// connect the server 
+	fsp_callService(
+		""
+		,""
+		,"ds_input=ds_input"	// inDs
+		,"ds_list=ds_output"	// outDs
+		,""	// args 
+		,"fn_afterSearch"
+		,true
+	);    
+}
+
+
+/**
+ * 수정 호출
+ */
+function fn_edit()
+{
+   alert("수정");
+}
+
+/**
+ * 삭제 호출
+ */
+function fn_delete()
+{
+    alert("삭제");
+}
+
+/**
+ * 저장 호출
+ */
+function fn_save()
+{
+    //데이터셋의 데이터가 없으면 취소
+    if(ds_list.rowcount == 0) return;
+    
+    //저장할(변경또는 추가) 데이터가 없으면 취소
+    if(!comSys.isDsUpdateChk(ds_list))
+    {
+        comSys.showMsg("I0010","I");
+        
+        return;
+    }
+    
+    //밸리데이션 체크
+    if(!comValid.isValid(div_detail)) return;
+        
+
+    //저장하시겠습니까 질의
+    if(comSys.showMsg("C0001","Q"))
+    {
+		
+		fsp_clear();
+		fsp_addSave(
+			  "company:BoardMaster_01_i"	// insert
+			, "company:BoardMaster_01_u"	// update
+			, "company:BoardMaster_01_d" // delete
+			, ""	// flag column 명
+			, ""	// key sql id
+			, 0	// key 증가 값
+			, "" 
+			, 0 
+			, "N"	// 실행타입 //프로시저는 N:normal
+		);
+		// 서버 호출 
+		
+		
+		fsp_callService(
+			""
+			,""
+			,"ds_input=ds_list:U" 	// inDs
+			,""	// outDs
+			,""	// args 
+			,"fn_afterSave"
+			,false
+		);
+	}
+	
+	
+    
+    
+    
+    
+    
+    /*
+    
+    //저장하시겠습니까 질의
+    if(comSys.showMsg("C0001","Q"))
+    {
+		fsp_clear();
+		
+		if(ds_list.getRowType(ds_list.rowposition) == Dataset.ROWTYPE_INSERT)
+		{
+		    fsp_addSingle("company:BoardMaster_01_i", "", 0, "");
+		}
+		else
+		{
+		    fsp_addSingle("company:BoardMaster_01_u", "", 0, "");
+		}
+
+		// 서버 호출 
+		fsp_callService(
+			""
+			,""
+			,"ds_input=ds_list:U"	// inDs
+			,""	// outDs
+			,""	// args 
+			,"fn_afterSave"
+			,false
+		); 
+	}
+	*/
+}
+
+/**
+ * 출력 호출
+ */
+function fn_print()
+{
+   alert("출력");
+}
+
+/**
+ * 엑셀 호출
+ */
+function fn_excel()
+{
+   alert("엑셀");
+}
+/*===============================================================================
+* 4.CALLBACK 콜백 처리부분
+*=============================================================================*/
+/**
+ * 조회 콜백
+ */
+function fn_afterSearch(ErrorCode, ErrorMsg) 
+{
+     sta_gridListCnt.text = comSys.getGridRowCntText(ds_list);
+     
+     fn_setDefault(0);
+	//gfn_showMessage("1","04","","KR",[ds_list.rowcount]);	
+	
+	//comSys.showMsg("I0003","I",[ds_list.rowcount]);
+}
+
+/**
+ * 저장 콜백
+ */
+function fn_afterSave(ErrorCode, ErrorMsg) 
+{
+    if(ErrorCode > -1)
+    {
+        comSys.showMsg("I0004","I");
+        
+       // fn_search();
+    }
+}
+
+
+
+/*===============================================================================
+* 5.사용자 FUNCTION 영역
+*=============================================================================*/
+function fn_convertAuth(sVal)
+{
+    if(Base.isEmpty(sVal)) return "";
+    var aAuthList = sVal.split(",");
+    var sConvertAuthList = "";
+    var sAuthName = "";
+    for(var i=0; i<aAuthList.length; i++)
+    {
+       sAuthName = ds_syAuth.lookup("권한코드",aAuthList[i],"권한명");
+       
+       if(!Base.isEmpty(sAuthName))
+       {
+           sConvertAuthList += (Base.isEmpty(sConvertAuthList)) ? sAuthName : ","+sAuthName;
+       }
+    }
+    
+    return sConvertAuthList;
+    //ds_syAuth
+}
+
+function fn_setDefault(nRow)
+{
+    var aTargetColId = ["VIEWLEVEL","WRITELEVEL","DELETELEVEL","REPLYLEVEL","NOTICEWRITELEVEL"];
+    var oTarget = [div_detail.edt_viewAuth,div_detail.edt_writeAuth,div_detail.edt_deleteAuth,div_detail.edt_replyAuth,div_detail.edt_noticeAuth];
+    
+    var sAuthCodeList = "";
+    var sAuthNmList = "";
+    for(var i=0; i<aTargetColId.length; i++)
+    {
+        sCodeList = ds_list.getColumn(nRow,aTargetColId[i]);
+        
+        sAuthNmList = fn_convertAuth(sCodeList);
+        
+        oTarget[i].value = sAuthNmList;
+    }
+    
+    
+}
+// 권한, 조직권한 가져오기.
+function fnc_getComboData(){
+    
+   
+    fsp_clear();
+	fsp_addSearch("insaorg:AuthChange_01_s", false);  
+	// connect the server 
+	
+	fsp_callService("",""
+					,""	// inDs
+					,"ds_syAuth=ds_output"	// 권한 콤보  
+					,"구분=s1"	// args  
+					,"fn_afterOnload" //---- 콜백
+					,true);
+						
+     
+}
+
+/*===============================================================================
+* 6.각 COMPONENT 별 EVENT 영역
+*=============================================================================*/
+/**
+ * 조회 버튼 클릭 이벤트
+ */
+function div_search_btn_Search_onclick(obj:Button,  e:ClickEventInfo)
+{
+	fn_search();
+}
+
+function grd_List_oncelldblclick(obj:Grid, e:GridClickEventInfo)
+{
+    var sTestVal = ds_list.getColumn(e.row,"계약코드");
+    
+    var oArgs = {pv_testData:sTestVal};
+    
+	gfn_openMenu("4010002",oArgs);
+}
+
+
+function btn_01_onclick(obj:Button,  e:ClickEventInfo)
+{
+    if(ds_list.rowcount == 0) return;
+	var nRowType = ds_list.getRowType(ds_list.rowposition);
+	
+	if(nRowType == Dataset.ROWTYPE_INSERT ||nRowType == Dataset.ROWTYPE_UPDATE)
+	{
+	    comSys.showMsg("수정중인 자료가 있습니다.");
+	    return;
+	}
+	//if(!comValid.isValid(div_detail)) return;
+	
+	var nRow = ds_list.addRow();
+	
+	ds_list.rowposition = nRow;	
+	
+	ds_list.setColumn(nRow,"NOTICENUM",3);
+	ds_list.setColumn(nRow,"SUBJECTLIMIT",20);
+	ds_list.setColumn(nRow,"PAGESIZE",30);
+	ds_list.setColumn(nRow,"FILEMAXLIMIT","10485760");
+	ds_list.setColumn(nRow,"FILEMAXNUM","5");
+}
+
+function btn_02_onclick(obj:Button,  e:ClickEventInfo)
+{
+    if(ds_list.rowcount == 0) return;
+    
+   // if(ds_list.getRowType(ds_list.rowposition) == Dataset.ROWTYPE_INSERT)
+   // {
+ 	    ds_list.enableevent = false;
+ 	    ds_list.deleteRow(ds_list.rowposition);
+ 	    ds_list.enableevent = true;
+ 	//}
+//  	else
+//  	{
+//  	    comSys.showMsg("행추가로 추가된 행만 삭제할수 있습니다.","w");
+//  	}
+// 	
+}
+
+function grd_list_oncellclick(obj:Grid, e:GridClickEventInfo)
+{ 
+    obj.setCellProperty("Body",0,"edittype","tree");
+}
+
+function grd_list_oncelldblclick(obj:Grid, e:GridClickEventInfo)
+{
+	if(e.cell == 0)
+	{
+	    obj.setCellProperty("Body",0,"edittype","normal");
+	    obj.showEditor(true);
+	}
+}
+
+function ds_list_canrowposchange(obj:Dataset, e:DSRowPosChangeEventInfo)
+{
+    var nRowType = ds_list.getRowType(e.oldrow);
+	if(nRowType == Dataset.ROWTYPE_INSERT ||nRowType == Dataset.ROWTYPE_UPDATE)
+	{
+	    comSys.showMsg("수정중인 자료가 있습니다.");
+	    return false;
+	}
+}
+
+function ds_list_onrowposchanged(obj:Dataset, e:DSRowPosChangeEventInfo)
+{
+	fn_setDefault(e.newrow);
+	 
+}
+
+function div_detail_btn_authPop_onclick(obj:Button,  e:ClickEventInfo)
+{
+
+    var sCodeList = "";
+    var sTagetColId;
+    var oTagetEdit;
+    switch(obj.name)
+    {
+       case "btn_03" : sTagetColId = "VIEWLEVEL"; oTagetEdit = div_detail.edt_viewAuth; break;
+       case "btn_04" : sTagetColId = "WRITELEVEL"; oTagetEdit = div_detail.edt_writeAuth; break;
+       case "btn_05" : sTagetColId = "DELETELEVEL"; oTagetEdit = div_detail.edt_deleteAuth; break;
+       case "btn_06" : sTagetColId = "REPLYLEVEL"; oTagetEdit = div_detail.edt_replyAuth; break;
+       case "btn_07" : sTagetColId = "NOTICEWRITELEVEL"; oTagetEdit = div_detail.edt_noticeAuth; break;
+    }
+
+    sCodeList = ds_list.getColumn(ds_list.rowposition,sTagetColId);
+    trace(sCodeList);
+    var oArgs = {pv_authList:sCodeList};
+    
+    var rtn = comSys.openPopup("Company::BoardMaster_p01.xfdl", "BoardMaster_p01", oArgs);	
+    
+    if(!Base.isEmpty(rtn))
+    {
+        ds_list.setColumn(ds_list.rowposition,sTagetColId,rtn[0]);
+        oTagetEdit.value = rtn[1];
+    }
+}
+
+function div_detail_btn_08_onclick(obj:Button,  e:ClickEventInfo)
+{
+	var oArgs = {pv_sNoEmp:ds_list.getColumn(ds_list.rowposition,"ADMIN_ID"),pv_sNoEmpNm:ds_list.getColumn(ds_list.rowposition,"ADMIN_NM")};    
+    var rtn = comSys.openPopup("Company::BoardMaster_p02.xfdl", "BoardMaster_p02", oArgs);	
+    
+    if(!Base.isEmpty(rtn))
+    {
+        ds_list.setColumn(ds_list.rowposition,"ADMIN_ID",rtn[0]);
+        div_detail.edt_adminAuth.value = rtn[1];
+    } 	
+}
+
+function btn_04_onclick(obj:Button,  e:ClickEventInfo)
+{
+	if (ds_list.rowcount == 0)
+        {
+            alert("복사할 행이 없습니다.")
+            return;
+        }	
+    var rRow = ds_list.rowposition;  // 현재위치  
+	var nRow = rRow + 1;		     // 복사할위치
+        ds_list.insertRow(nRow);	
+	    ds_list.copyRow(nRow,ds_list,rRow);   
+	    ds_list.setColumn(nRow,"BOARD_ID","");
+	    ds_list.rowposition = nRow;   
+}
+
+function div_search_Combo00_onitemchanged(obj:Combo, e:ItemChangeEventInfo)
+{  
+    var cb01 = comSys.transNullToEmpty(obj.value);
+     //trace(cb01);
+        ds_list.filterstr = 'DEPTCODE =='+cb01;
+    
+	 sta_gridListCnt.text = comSys.getGridRowCntText(ds_list);
+}
+]]></Script>
+  </Form>
+</FDL>

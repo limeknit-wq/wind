@@ -1,0 +1,2143 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<FDL version="1.5">
+  <TypeDefinition url="..\default_typedef.xml"/>
+  <Form id="DeductionReportManagement" classname="DeductionReportManagement" inheritanceid="" position="absolute 0 0 1041 838" titletext="본사 공제내역 총괄" onload="fn_onload">
+    <Layouts>
+      <Layout>
+        <Div id="div_search" taborder="0" position2="absolute l:0 r:0 t:0 h:43" positiontype="position2" scrollbars="none" class="div_WFSA_SearchBg">
+          <Layouts>
+            <Layout>
+              <Button id="btn_testCommonBtn" taborder="2" visible="false" position2="absolute r:0 w:16 t:1px h:18" style="background:cornflowerblue stretch 8,8 left top;" positiontype="position2"/>
+              <Static id="stc_09" text="20" visible="false" position2="absolute l:0 w:20 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_15" text="10" visible="false" position2="absolute l:20 r:20 t:31 h:10" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_35" text="10" visible="false" position2="absolute l:20 r:20 t:0 h:10" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_10" text="15" visible="false" position2="absolute l:231 w:15 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="sta_cdAuthority00" text="정산년도" class="sta_WFSA_Label" position2="absolute l:247 w:73 t:10 h:21" positiontype="position2"/>
+              <Static id="sta_cdAuthority01" text="원수사" class="sta_WFSA_Label" position2="absolute l:20 w:73 t:10 h:21" positiontype="position2"/>
+              <Static id="stc_02" text="15" visible="false" position2="absolute l:68 w:15 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_03" text="15" visible="false" position2="absolute l:305 w:15 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_00" text="15" visible="false" position2="absolute l:380 w:15 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="sta_cdAuthority02" text="정산기간" class="sta_WFSA_Label" position2="absolute l:395 w:75 t:10 h:21" positiontype="position2"/>
+              <Static id="stc_04" text="15" visible="false" position2="absolute l:455 w:15 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Combo id="cbo_Insure" taborder="3" innerdataset="@ds_WSSCD" codecolumn="ISRCORPCD" datacolumn="ISRCORPNM" onitemchanged="div_search_cbo_WSS_onitemchanged" position2="absolute l:83 w:148 t:10 h:21" positiontype="position2" index="0"/>
+              <cp_periodMonthCal id="cp_periodMonthCal00" position2="absolute l:470 w:202 t:10 h:21" positiontype="position2" titletext="Period Month" taborder="1" text="cp_periodMonthCal00" scrollbars="none"/>
+              <cp_yearCal id="cp_yearCal00" position2="absolute l:320 w:60 t:10 h:21" positiontype="position2" titletext="yearCalendar" taborder="0" text="cp_yearCal00" scrollbars="none" enable="true"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Static id="stc_40" text="15" visible="false" position="absolute 0 43 1041 58" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <PopupDiv id="pdp_commonBtn" text="PopupDiv00" position2="absolute l:1059 w:350 t:126 h:42" positiontype="position2" style="background:lightsteelblue;" visible="false">
+          <Layouts>
+            <Layout>
+              <Button id="btn_excel" taborder="24" text="엑셀" onclick="fn_excel" position2="absolute l:290 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_print" taborder="25" text="출력" onclick="fn_print" position2="absolute l:232 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_search" taborder="26" text="조회" onclick="fn_search" position2="absolute l:175 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_delete" taborder="27" text="삭제" onclick="fn_delete" position2="absolute l:117 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_new" taborder="28" text="신규" onclick="fn_new" position2="absolute l:60 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_save" taborder="29" text="저장" onclick="fn_save" position2="absolute l:3 w:56 t:4 h:34" positiontype="position2"/>
+            </Layout>
+          </Layouts>
+        </PopupDiv>
+        <Tab id="Tab00" taborder="2" position2="absolute l:1 r:0 t:76 b:1" positiontype="position2" tabindex="0" scrollbars="autoboth" multiline="true">
+          <Tabpages>
+            <Tabpage id="tabpage1" text="수수료입금액">
+              <Layouts>
+                <Layout>
+                  <exGrid id="exGrid00" taborder="0" autoenter="select" useinputpanel="false" cellmovingtype="col" position2="absolute l:0 r:1 t:-1 b:0" positiontype="position2" tooltiptype="hover" UseSort="true" UseAllCheck="false" UseFilter="true" UseFixCol="true" UseFind="true" UseExport="true" binddataset="ds_tab00" cellsizingtype="col">
+                    <Formats>
+                      <Format id="default">
+                        <Columns>
+                          <Column size="40" band="left"/>
+                          <Column size="50" band="left"/>
+                          <Column size="100" band="left"/>
+                          <Column size="200" band="left"/>
+                          <Column size="40"/>
+                          <Column size="80"/>
+                          <Column size="138"/>
+                          <Column size="80"/>
+                          <Column size="50"/>
+                          <Column size="120"/>
+                          <Column size="100"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                        </Columns>
+                        <Rows>
+                          <Row size="24" band="head"/>
+                          <Row size="24" band="head"/>
+                          <Row size="24"/>
+                          <Row size="24" band="summ"/>
+                        </Rows>
+                        <Band id="head">
+                          <Cell rowspan="2" text="NO" taborder="undefined"/>
+                          <Cell col="1" colspan="3" text="소속"/>
+                          <Cell col="4" rowspan="2" text="등급"/>
+                          <Cell col="5" rowspan="2" text="구분"/>
+                          <Cell col="6" rowspan="2" style="padding:0 4 0 4;" text="대표자 (협회등록)" wordwrap="word"/>
+                          <Cell col="7" rowspan="2" text="시작월"/>
+                          <Cell col="8" rowspan="2" text="차월"/>
+                          <Cell col="9" rowspan="2" text="총수수료"/>
+                          <Cell col="10" rowspan="2" text="분할차감&#13;&#10;및지급액" taborder="undefined"/>
+                          <Cell col="11" rowspan="2" text="환수수수료"/>
+                          <Cell col="12" rowspan="2" text="기본경비"/>
+                          <Cell col="13" rowspan="2" text="비례경비"/>
+                          <Cell col="14" rowspan="2" text="평가공제"/>
+                          <Cell col="15" rowspan="2" text="위험충당금"/>
+                          <Cell col="16" rowspan="2" text="비례경비II"/>
+                          <Cell col="17" rowspan="2" text="리쿠르팅"/>
+                          <Cell col="18" rowspan="2" text="위험충당금II"/>
+                          <Cell col="19" rowspan="2" text="지사경비이체"/>
+                          <Cell col="20" rowspan="2" text="기타공제1"/>
+                          <Cell col="21" rowspan="2" text="원천징수"/>
+                          <Cell col="22" rowspan="2" text="기타공제2"/>
+                          <Cell col="23" rowspan="2" text="도입"/>
+                          <Cell col="24" rowspan="2" text="배출"/>
+                          <Cell col="25" rowspan="2" text="실지급액"/>
+                          <Cell row="1" col="1" text="본부"/>
+                          <Cell row="1" col="2" text="지사"/>
+                          <Cell row="1" col="3" text="지점"/>
+                        </Band>
+                        <Band id="body">
+                          <Cell style="align:center;" text="expr:currow+1"/>
+                          <Cell col="1" text="bind:본부명"/>
+                          <Cell col="2" text="bind:지사명"/>
+                          <Cell col="3" text="bind:지점명"/>
+                          <Cell col="4" text="bind:GR_COMPANY"/>
+                          <Cell col="5" text="bind:GB_COMPANY"/>
+                          <Cell col="6" text="bind:NM_CHIEF"/>
+                          <Cell col="7" displaytype="text" style="align:center;" text="bind:SALES_YYMM" mask="@@@@-@@"/>
+                          <Cell col="8" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:SALES_MON"/>
+                          <Cell col="9" displaytype="number" style="align:right;padding:0 5 0 0;background:#e6e6fa66;background2:#e6e6fa66;" text="bind:RT_F01"/>
+                          <Cell col="10" displaytype="number" style="align:right;" text="bind:RT_F17"/>
+                          <Cell col="11" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:RT_F02"/>
+                          <Cell col="12" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:RT_F03"/>
+                          <Cell col="13" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:RT_F04"/>
+                          <Cell col="14" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:RT_F16"/>
+                          <Cell col="15" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:RT_F05"/>
+                          <Cell col="16" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:RT_F06"/>
+                          <Cell col="17" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:RT_F07"/>
+                          <Cell col="18" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:RT_F08"/>
+                          <Cell col="19" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:RT_F09"/>
+                          <Cell col="20" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:RT_F10"/>
+                          <Cell col="21" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:RT_F11"/>
+                          <Cell col="22" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:RT_F12"/>
+                          <Cell col="23" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:RT_F13"/>
+                          <Cell col="24" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:RT_F14"/>
+                          <Cell col="25" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:RT_F15"/>
+                        </Band>
+                        <Band id="summary">
+                          <Cell/>
+                          <Cell col="1" style="linetype:onlyhorz;"/>
+                          <Cell col="2" style="linetype:onlyhorz;"/>
+                          <Cell col="3" style="linetype:onlyhorz;"/>
+                          <Cell col="4" style="linetype:onlyhorz;"/>
+                          <Cell col="5" style="linetype:onlyhorz;"/>
+                          <Cell col="6" style="linetype:onlyhorz;"/>
+                          <Cell col="7" style="align:right;linetype:onlyhorz;" text="합계"/>
+                          <Cell col="8"/>
+                          <Cell col="9" displaytype="number" style="align:right;padding:0 5 0 0;" text="expr:getSum(&quot;RT_F01&quot;)"/>
+                          <Cell col="10" displaytype="number" style="align:right;padding:0 5 0 0;" text="expr:getSum(&quot;RT_F17&quot;)"/>
+                          <Cell col="11" displaytype="number" style="align:right;padding:0 5 0 0;" text="expr:getSum(&quot;RT_F02&quot;)"/>
+                          <Cell col="12" displaytype="number" style="align:right;padding:0 5 0 0;" text="expr:getSum(&quot;RT_F03&quot;)"/>
+                          <Cell col="13" displaytype="number" style="align:right;padding:0 5 0 0;" text="expr:getSum(&quot;RT_F04&quot;)"/>
+                          <Cell col="14" displaytype="number" style="align:right;padding:0 5 0 0;" text="expr:getSum(&quot;RT_F16&quot;)"/>
+                          <Cell col="15" displaytype="number" style="align:right;padding:0 5 0 0;" text="expr:getSum(&quot;RT_F05&quot;)"/>
+                          <Cell col="16" displaytype="number" style="align:right;padding:0 5 0 0;" text="expr:getSum(&quot;RT_F06&quot;)"/>
+                          <Cell col="17" displaytype="number" style="align:right;padding:0 5 0 0;" text="expr:getSum(&quot;RT_F07&quot;)"/>
+                          <Cell col="18" displaytype="number" style="align:right;padding:0 5 0 0;" text="expr:getSum(&quot;RT_F08&quot;)"/>
+                          <Cell col="19" displaytype="number" style="align:right;padding:0 5 0 0;" text="expr:getSum(&quot;RT_F09&quot;)"/>
+                          <Cell col="20" displaytype="number" style="align:right;padding:0 5 0 0;" text="expr:getSum(&quot;RT_F10&quot;)"/>
+                          <Cell col="21" displaytype="number" style="align:right;padding:0 5 0 0;" text="expr:getSum(&quot;RT_F11&quot;)"/>
+                          <Cell col="22" displaytype="number" style="align:right;padding:0 5 0 0;" text="expr:getSum(&quot;RT_F12&quot;)"/>
+                          <Cell col="23" displaytype="number" style="align:right;padding:0 5 0 0;" text="expr:getSum(&quot;RT_F13&quot;)"/>
+                          <Cell col="24" displaytype="number" style="align:right;padding:0 5 0 0;" text="expr:getSum(&quot;RT_F14&quot;)"/>
+                          <Cell col="25" displaytype="number" style="align:right;padding:0 5 0 0;" text="expr:getSum(&quot;RT_F15&quot;)"/>
+                        </Band>
+                      </Format>
+                    </Formats>
+                  </exGrid>
+                </Layout>
+              </Layouts>
+            </Tabpage>
+            <Tabpage id="tabpage2" text="수수료입금액(년간)">
+              <Layouts>
+                <Layout>
+                  <exGrid id="exGrid00" taborder="0" binddataset="ds_tab01" autoenter="select" useinputpanel="false" cellmovingtype="col" position2="absolute l:0 r:1 t:-1 b:0" positiontype="position2" tooltiptype="hover" UseSort="true" UseAllCheck="false" UseFilter="true" UseFixCol="true" UseFind="true" UseExport="true" cellsizingtype="col">
+                    <Formats>
+                      <Format id="default">
+                        <Columns>
+                          <Column size="40" band="left"/>
+                          <Column size="50" band="left"/>
+                          <Column size="100" band="left"/>
+                          <Column size="200" band="left"/>
+                          <Column size="40"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                        </Columns>
+                        <Rows>
+                          <Row size="24" band="head"/>
+                          <Row size="24" band="head"/>
+                          <Row size="24"/>
+                          <Row size="24" band="summ"/>
+                        </Rows>
+                        <Band id="head">
+                          <Cell rowspan="2" text="NO" taborder="undefined"/>
+                          <Cell col="1" colspan="3" text="소속"/>
+                          <Cell col="4" rowspan="2" text="등급"/>
+                          <Cell col="5" rowspan="2" text="구분"/>
+                          <Cell col="6" rowspan="2" style="padding:0 4 0 4;" text="   대표자   (협회등록)" wordwrap="char"/>
+                          <Cell col="7" rowspan="2" text="시작월"/>
+                          <Cell col="8" rowspan="2" text="차월"/>
+                          <Cell col="9" rowspan="2" text="총액"/>
+                          <Cell col="10" rowspan="2" text="1월"/>
+                          <Cell col="11" rowspan="2" text="2월"/>
+                          <Cell col="12" rowspan="2" text="3월"/>
+                          <Cell col="13" rowspan="2" text="4월"/>
+                          <Cell col="14" rowspan="2" text="5월"/>
+                          <Cell col="15" rowspan="2" text="6월"/>
+                          <Cell col="16" rowspan="2" text="7월"/>
+                          <Cell col="17" rowspan="2" text="8월"/>
+                          <Cell col="18" rowspan="2" text="9월"/>
+                          <Cell col="19" rowspan="2" text="10월"/>
+                          <Cell col="20" rowspan="2" text="11월"/>
+                          <Cell col="21" rowspan="2" text="12월"/>
+                          <Cell row="1" col="1" text="본부"/>
+                          <Cell row="1" col="2" text="지사"/>
+                          <Cell row="1" col="3" text="지점"/>
+                        </Band>
+                        <Band id="body">
+                          <Cell style="align:center;" text="expr:currow+1"/>
+                          <Cell col="1" text="bind:본부명"/>
+                          <Cell col="2" text="bind:지사명"/>
+                          <Cell col="3" text="bind:지점명"/>
+                          <Cell col="4" style="align:center;" text="bind:GR_COMPANY"/>
+                          <Cell col="5" style="align:center;" text="bind:GB_COMPANY"/>
+                          <Cell col="6" style="align:center;" text="bind:NM_CHIEF"/>
+                          <Cell col="7" style="align:center;" text="bind:SALES_YYMM" mask="@@@@-@@"/>
+                          <Cell col="8" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:SALES_MON"/>
+                          <Cell col="9" displaytype="number" style="align:right;padding:0 5 0 0;background:#e6e6fa66;background2:#e6e6fa66;" text="bind:MON00_AMT"/>
+                          <Cell col="10" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON01_AMT"/>
+                          <Cell col="11" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON02_AMT"/>
+                          <Cell col="12" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON03_AMT"/>
+                          <Cell col="13" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON04_AMT"/>
+                          <Cell col="14" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON05_AMT"/>
+                          <Cell col="15" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON06_AMT"/>
+                          <Cell col="16" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON07_AMT"/>
+                          <Cell col="17" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON08_AMT"/>
+                          <Cell col="18" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON09_AMT"/>
+                          <Cell col="19" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON10_AMT"/>
+                          <Cell col="20" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON11_AMT"/>
+                          <Cell col="21" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON12_AMT"/>
+                        </Band>
+                        <Band id="summary">
+                          <Cell/>
+                          <Cell col="1" style="linetype:onlyhorz;"/>
+                          <Cell col="2" style="linetype:onlyhorz;"/>
+                          <Cell col="3" style="linetype:onlyhorz;"/>
+                          <Cell col="4" style="linetype:onlyhorz;"/>
+                          <Cell col="5" style="linetype:onlyhorz;"/>
+                          <Cell col="6" style="linetype:onlyhorz;"/>
+                          <Cell col="7" style="align:right;linetype:onlyhorz;" text="합계"/>
+                          <Cell col="8"/>
+                          <Cell col="9" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON00_AMT&quot;)"/>
+                          <Cell col="10" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON01_AMT&quot;)"/>
+                          <Cell col="11" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON02_AMT&quot;)"/>
+                          <Cell col="12" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON03_AMT&quot;)"/>
+                          <Cell col="13" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON04_AMT&quot;)"/>
+                          <Cell col="14" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON05_AMT&quot;)"/>
+                          <Cell col="15" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON06_AMT&quot;)"/>
+                          <Cell col="16" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON07_AMT&quot;)"/>
+                          <Cell col="17" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON08_AMT&quot;)"/>
+                          <Cell col="18" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON09_AMT&quot;)"/>
+                          <Cell col="19" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON10_AMT&quot;)"/>
+                          <Cell col="20" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON11_AMT&quot;)"/>
+                          <Cell col="21" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON12_AMT&quot;)"/>
+                        </Band>
+                      </Format>
+                    </Formats>
+                  </exGrid>
+                </Layout>
+              </Layouts>
+            </Tabpage>
+            <Tabpage id="tabpage3" text="원수사별공제현황">
+              <Layouts>
+                <Layout width="1040" height="728">
+                  <exGrid id="exGrid00" taborder="0" binddataset="ds_tab02" autoenter="select" useinputpanel="false" cellmovingtype="col" position2="absolute l:0 r:1 t:-1 b:0" positiontype="position2" tooltiptype="hover" UseSort="true" UseAllCheck="true" UseFilter="true" UseFixCol="true" UseFind="true" UseExport="true" cellsizingtype="col">
+                    <Formats>
+                      <Format id="default">
+                        <Columns>
+                          <Column size="40" band="left"/>
+                          <Column size="120" band="left"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                        </Columns>
+                        <Rows>
+                          <Row size="35" band="head"/>
+                          <Row size="24"/>
+                          <Row size="24" band="summ"/>
+                        </Rows>
+                        <Band id="head">
+                          <Cell text="NO"/>
+                          <Cell col="1" text="원수사"/>
+                          <Cell col="2" text="총수수료"/>
+                          <Cell col="3" text="환수수수료"/>
+                          <Cell col="4" text="기본경비"/>
+                          <Cell col="5" text="비례경비"/>
+                          <Cell col="6" text="평가공제"/>
+                          <Cell col="7" text="위험충당금"/>
+                          <Cell col="8" text="비례경비II"/>
+                          <Cell col="9" text="리쿠르팅"/>
+                          <Cell col="10" text="위험충당금II"/>
+                          <Cell col="11" text="지사경비이체"/>
+                          <Cell col="12" text="기타공제1"/>
+                          <Cell col="13" text="원천징수"/>
+                          <Cell col="14" text="기타공제2"/>
+                          <Cell col="15" text="도입"/>
+                          <Cell col="16" text="배출"/>
+                          <Cell col="17" text="실지급액"/>
+                        </Band>
+                        <Band id="body">
+                          <Cell style="align:center;" text="expr:currow+1"/>
+                          <Cell col="1" style="align:center;" text="bind:ISRCORPNM"/>
+                          <Cell col="2" displaytype="number" style="align:right;padding:0 5 0 0;background:#e6e6fa66;background2:#e6e6fa66;" text="bind:RT_F01"/>
+                          <Cell col="3" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:RT_F02"/>
+                          <Cell col="4" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:RT_F03"/>
+                          <Cell col="5" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:RT_F04"/>
+                          <Cell col="6" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:RT_F16"/>
+                          <Cell col="7" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:RT_F05"/>
+                          <Cell col="8" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:RT_F06"/>
+                          <Cell col="9" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:RT_F07"/>
+                          <Cell col="10" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:RT_F08"/>
+                          <Cell col="11" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:RT_F09"/>
+                          <Cell col="12" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:RT_F10"/>
+                          <Cell col="13" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:RT_F11"/>
+                          <Cell col="14" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:RT_F12"/>
+                          <Cell col="15" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:RT_F13"/>
+                          <Cell col="16" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:RT_F14"/>
+                          <Cell col="17" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:RT_F15"/>
+                        </Band>
+                        <Band id="summary">
+                          <Cell/>
+                          <Cell col="1" text="합계"/>
+                          <Cell col="2" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;RT_F01&quot;)"/>
+                          <Cell col="3" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;RT_F02&quot;)"/>
+                          <Cell col="4" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;RT_F03&quot;)"/>
+                          <Cell col="5" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;RT_F04&quot;)"/>
+                          <Cell col="6" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;RT_F16&quot;)"/>
+                          <Cell col="7" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;RT_F05&quot;)"/>
+                          <Cell col="8" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;RT_F06&quot;)"/>
+                          <Cell col="9" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;RT_F07&quot;)"/>
+                          <Cell col="10" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;RT_F08&quot;)"/>
+                          <Cell col="11" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;RT_F09&quot;)"/>
+                          <Cell col="12" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;RT_F10&quot;)"/>
+                          <Cell col="13" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;RT_F11&quot;)"/>
+                          <Cell col="14" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;RT_F12&quot;)"/>
+                          <Cell col="15" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;RT_F13&quot;)"/>
+                          <Cell col="16" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;RT_F14&quot;)"/>
+                          <Cell col="17" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;RT_F15&quot;)"/>
+                        </Band>
+                      </Format>
+                    </Formats>
+                  </exGrid>
+                </Layout>
+              </Layouts>
+            </Tabpage>
+            <Tabpage id="tabpage4" text="기본경비">
+              <Layouts>
+                <Layout>
+                  <exGrid id="exGrid00" taborder="0" binddataset="ds_tab03" autoenter="select" useinputpanel="false" cellmovingtype="col" position2="absolute l:0 r:1 t:-1 b:0" positiontype="position2" tooltiptype="hover" UseSort="true" UseAllCheck="true" UseFilter="true" UseFixCol="true" UseFind="true" UseExport="true" cellsizingtype="col">
+                    <Formats>
+                      <Format id="default">
+                        <Columns>
+                          <Column size="40" band="left"/>
+                          <Column size="50" band="left"/>
+                          <Column size="100" band="left"/>
+                          <Column size="200" band="left"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                        </Columns>
+                        <Rows>
+                          <Row size="24" band="head"/>
+                          <Row size="24" band="head"/>
+                          <Row size="24"/>
+                          <Row size="24" band="summ"/>
+                        </Rows>
+                        <Band id="head">
+                          <Cell rowspan="2" text="NO" taborder="undefined"/>
+                          <Cell col="1" colspan="3" text="소속"/>
+                          <Cell col="4" rowspan="2" text="총액"/>
+                          <Cell col="5" rowspan="2" text="1월"/>
+                          <Cell col="6" rowspan="2" text="2월"/>
+                          <Cell col="7" rowspan="2" text="3월"/>
+                          <Cell col="8" rowspan="2" text="4월"/>
+                          <Cell col="9" rowspan="2" text="5월"/>
+                          <Cell col="10" rowspan="2" text="6월"/>
+                          <Cell col="11" rowspan="2" text="7월"/>
+                          <Cell col="12" rowspan="2" text="8월"/>
+                          <Cell col="13" rowspan="2" text="9월"/>
+                          <Cell col="14" rowspan="2" text="10월"/>
+                          <Cell col="15" rowspan="2" text="11월"/>
+                          <Cell col="16" rowspan="2" text="12월"/>
+                          <Cell row="1" col="1" text="본부"/>
+                          <Cell row="1" col="2" text="지사"/>
+                          <Cell row="1" col="3" text="지점"/>
+                        </Band>
+                        <Band id="body">
+                          <Cell style="align:center;" text="expr:currow+1"/>
+                          <Cell col="1" text="bind:본부명"/>
+                          <Cell col="2" text="bind:지사명"/>
+                          <Cell col="3" text="bind:지점명"/>
+                          <Cell col="4" displaytype="number" style="align:right;padding:0 5 0 0;background:#e6e6fa66;background2:#e6e6fa66;" text="bind:MON00_AMT"/>
+                          <Cell col="5" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON01_AMT"/>
+                          <Cell col="6" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON02_AMT"/>
+                          <Cell col="7" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON03_AMT"/>
+                          <Cell col="8" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON04_AMT"/>
+                          <Cell col="9" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON05_AMT"/>
+                          <Cell col="10" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON06_AMT"/>
+                          <Cell col="11" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON07_AMT"/>
+                          <Cell col="12" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON08_AMT"/>
+                          <Cell col="13" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON09_AMT"/>
+                          <Cell col="14" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON10_AMT"/>
+                          <Cell col="15" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON11_AMT"/>
+                          <Cell col="16" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON12_AMT"/>
+                        </Band>
+                        <Band id="summary">
+                          <Cell/>
+                          <Cell col="1" style="linetype:onlyhorz;"/>
+                          <Cell col="2" style="linetype:onlyhorz;"/>
+                          <Cell col="3" text="합계"/>
+                          <Cell col="4" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON00_AMT&quot;)"/>
+                          <Cell col="5" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON01_AMT&quot;)"/>
+                          <Cell col="6" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON02_AMT&quot;)"/>
+                          <Cell col="7" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON03_AMT&quot;)"/>
+                          <Cell col="8" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON04_AMT&quot;)"/>
+                          <Cell col="9" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON05_AMT&quot;)"/>
+                          <Cell col="10" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON06_AMT&quot;)"/>
+                          <Cell col="11" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON07_AMT&quot;)"/>
+                          <Cell col="12" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON08_AMT&quot;)"/>
+                          <Cell col="13" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON09_AMT&quot;)"/>
+                          <Cell col="14" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON10_AMT&quot;)"/>
+                          <Cell col="15" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON11_AMT&quot;)"/>
+                          <Cell col="16" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON12_AMT&quot;)"/>
+                        </Band>
+                      </Format>
+                    </Formats>
+                  </exGrid>
+                </Layout>
+              </Layouts>
+            </Tabpage>
+            <Tabpage id="tabpage5" text="비례경비I">
+              <Layouts>
+                <Layout>
+                  <exGrid id="exGrid00" taborder="0" binddataset="ds_tab04" autoenter="select" useinputpanel="false" cellsizingtype="col" cellmovingtype="col" position2="absolute l:0 r:1 t:-1 b:0" positiontype="position2" tooltiptype="hover" UseSort="true" UseAllCheck="true" UseFilter="true" UseFixCol="true" UseFind="true" UseExport="true">
+                    <Formats>
+                      <Format id="default">
+                        <Columns>
+                          <Column size="40" band="left"/>
+                          <Column size="50" band="left"/>
+                          <Column size="100" band="left"/>
+                          <Column size="200" band="left"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                        </Columns>
+                        <Rows>
+                          <Row size="24" band="head"/>
+                          <Row size="24" band="head"/>
+                          <Row size="24"/>
+                          <Row size="24" band="summ"/>
+                        </Rows>
+                        <Band id="head">
+                          <Cell rowspan="2" text="NO" taborder="undefined"/>
+                          <Cell col="1" colspan="3" text="소속"/>
+                          <Cell col="4" rowspan="2" text="총액"/>
+                          <Cell col="5" rowspan="2" text="1월"/>
+                          <Cell col="6" rowspan="2" text="2월"/>
+                          <Cell col="7" rowspan="2" text="3월"/>
+                          <Cell col="8" rowspan="2" text="4월"/>
+                          <Cell col="9" rowspan="2" text="5월"/>
+                          <Cell col="10" rowspan="2" text="6월"/>
+                          <Cell col="11" rowspan="2" text="7월"/>
+                          <Cell col="12" rowspan="2" text="8월"/>
+                          <Cell col="13" rowspan="2" text="9월"/>
+                          <Cell col="14" rowspan="2" text="10월"/>
+                          <Cell col="15" rowspan="2" text="11월"/>
+                          <Cell col="16" rowspan="2" text="12월"/>
+                          <Cell row="1" col="1" text="본부"/>
+                          <Cell row="1" col="2" text="지사"/>
+                          <Cell row="1" col="3" text="지점"/>
+                        </Band>
+                        <Band id="body">
+                          <Cell style="align:center;" text="expr:currow+1"/>
+                          <Cell col="1" text="bind:본부명"/>
+                          <Cell col="2" text="bind:지사명"/>
+                          <Cell col="3" text="bind:지점명"/>
+                          <Cell col="4" displaytype="number" style="align:right;padding:0 5 0 0;background:#e6e6fa66;background2:#e6e6fa66;" text="bind:MON00_AMT"/>
+                          <Cell col="5" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON01_AMT"/>
+                          <Cell col="6" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON02_AMT"/>
+                          <Cell col="7" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON03_AMT"/>
+                          <Cell col="8" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON04_AMT"/>
+                          <Cell col="9" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON05_AMT"/>
+                          <Cell col="10" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON06_AMT"/>
+                          <Cell col="11" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON07_AMT"/>
+                          <Cell col="12" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON08_AMT"/>
+                          <Cell col="13" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON09_AMT"/>
+                          <Cell col="14" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON10_AMT"/>
+                          <Cell col="15" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON11_AMT"/>
+                          <Cell col="16" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON12_AMT"/>
+                        </Band>
+                        <Band id="summary">
+                          <Cell/>
+                          <Cell col="1" style="linetype:onlyhorz;"/>
+                          <Cell col="2" style="linetype:onlyhorz;"/>
+                          <Cell col="3" text="합계"/>
+                          <Cell col="4" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON00_AMT&quot;)"/>
+                          <Cell col="5" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON01_AMT&quot;)"/>
+                          <Cell col="6" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON02_AMT&quot;)"/>
+                          <Cell col="7" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON03_AMT&quot;)"/>
+                          <Cell col="8" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON04_AMT&quot;)"/>
+                          <Cell col="9" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON05_AMT&quot;)"/>
+                          <Cell col="10" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON06_AMT&quot;)"/>
+                          <Cell col="11" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON07_AMT&quot;)"/>
+                          <Cell col="12" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON08_AMT&quot;)"/>
+                          <Cell col="13" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON09_AMT&quot;)"/>
+                          <Cell col="14" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON10_AMT&quot;)"/>
+                          <Cell col="15" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON11_AMT&quot;)"/>
+                          <Cell col="16" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON12_AMT&quot;)"/>
+                        </Band>
+                      </Format>
+                    </Formats>
+                  </exGrid>
+                </Layout>
+              </Layouts>
+            </Tabpage>
+            <Tabpage id="tabpage6" text="비례경비+비례경비II">
+              <Layouts>
+                <Layout>
+                  <exGrid id="exGrid00" taborder="0" binddataset="ds_tab05" autoenter="select" useinputpanel="false" cellsizingtype="col" cellmovingtype="col" position2="absolute l:0 r:1 t:-1 b:0" positiontype="position2" tooltiptype="hover" UseSort="true" UseAllCheck="true" UseFilter="true" UseFixCol="true" UseFind="true" UseExport="true">
+                    <Formats>
+                      <Format id="default">
+                        <Columns>
+                          <Column size="40" band="left"/>
+                          <Column size="50" band="left"/>
+                          <Column size="100" band="left"/>
+                          <Column size="200" band="left"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                        </Columns>
+                        <Rows>
+                          <Row size="24" band="head"/>
+                          <Row size="24" band="head"/>
+                          <Row size="24"/>
+                          <Row size="24" band="summ"/>
+                        </Rows>
+                        <Band id="head">
+                          <Cell rowspan="2" text="NO" taborder="undefined"/>
+                          <Cell col="1" colspan="3" text="소속"/>
+                          <Cell col="4" rowspan="2" text="총액"/>
+                          <Cell col="5" rowspan="2" text="1월"/>
+                          <Cell col="6" rowspan="2" text="2월"/>
+                          <Cell col="7" rowspan="2" text="3월"/>
+                          <Cell col="8" rowspan="2" text="4월"/>
+                          <Cell col="9" rowspan="2" text="5월"/>
+                          <Cell col="10" rowspan="2" text="6월"/>
+                          <Cell col="11" rowspan="2" text="7월"/>
+                          <Cell col="12" rowspan="2" text="8월"/>
+                          <Cell col="13" rowspan="2" text="9월"/>
+                          <Cell col="14" rowspan="2" text="10월"/>
+                          <Cell col="15" rowspan="2" text="11월"/>
+                          <Cell col="16" rowspan="2" text="12월"/>
+                          <Cell row="1" col="1" text="본부"/>
+                          <Cell row="1" col="2" text="지사"/>
+                          <Cell row="1" col="3" text="지점"/>
+                        </Band>
+                        <Band id="body">
+                          <Cell style="align:center;" text="expr:currow+1"/>
+                          <Cell col="1" text="bind:본부명"/>
+                          <Cell col="2" text="bind:지사명"/>
+                          <Cell col="3" text="bind:지점명"/>
+                          <Cell col="4" displaytype="number" style="align:right;padding:0 5 0 0;background:#e6e6fa66;background2:#e6e6fa66;" text="bind:MON00_AMT"/>
+                          <Cell col="5" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON01_AMT"/>
+                          <Cell col="6" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON02_AMT"/>
+                          <Cell col="7" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON03_AMT"/>
+                          <Cell col="8" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON04_AMT"/>
+                          <Cell col="9" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON05_AMT"/>
+                          <Cell col="10" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON06_AMT"/>
+                          <Cell col="11" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON07_AMT"/>
+                          <Cell col="12" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON08_AMT"/>
+                          <Cell col="13" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON09_AMT"/>
+                          <Cell col="14" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON10_AMT"/>
+                          <Cell col="15" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON11_AMT"/>
+                          <Cell col="16" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON12_AMT"/>
+                        </Band>
+                        <Band id="summary">
+                          <Cell/>
+                          <Cell col="1" style="linetype:onlyhorz;"/>
+                          <Cell col="2" style="linetype:onlyhorz;"/>
+                          <Cell col="3" text="합계"/>
+                          <Cell col="4" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON00_AMT&quot;)"/>
+                          <Cell col="5" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON01_AMT&quot;)"/>
+                          <Cell col="6" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON02_AMT&quot;)"/>
+                          <Cell col="7" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON03_AMT&quot;)"/>
+                          <Cell col="8" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON04_AMT&quot;)"/>
+                          <Cell col="9" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON05_AMT&quot;)"/>
+                          <Cell col="10" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON06_AMT&quot;)"/>
+                          <Cell col="11" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON07_AMT&quot;)"/>
+                          <Cell col="12" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON08_AMT&quot;)"/>
+                          <Cell col="13" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON09_AMT&quot;)"/>
+                          <Cell col="14" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON10_AMT&quot;)"/>
+                          <Cell col="15" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON11_AMT&quot;)"/>
+                          <Cell col="16" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON12_AMT&quot;)"/>
+                        </Band>
+                      </Format>
+                    </Formats>
+                  </exGrid>
+                </Layout>
+              </Layouts>
+            </Tabpage>
+            <Tabpage id="tabpage7" text="지사시상">
+              <Layouts>
+                <Layout>
+                  <exGrid id="exGrid00" taborder="0" binddataset="ds_tab06" autoenter="select" useinputpanel="false" cellsizingtype="col" cellmovingtype="col" position2="absolute l:0 r:1 t:-1 b:0" positiontype="position2" tooltiptype="hover" UseSort="true" UseAllCheck="true" UseFilter="true" UseFixCol="true" UseFind="true" UseExport="true">
+                    <Formats>
+                      <Format id="default">
+                        <Columns>
+                          <Column size="40" band="left"/>
+                          <Column size="50" band="left"/>
+                          <Column size="100" band="left"/>
+                          <Column size="200" band="left"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                        </Columns>
+                        <Rows>
+                          <Row size="24" band="head"/>
+                          <Row size="24" band="head"/>
+                          <Row size="24"/>
+                          <Row size="24" band="summ"/>
+                        </Rows>
+                        <Band id="head">
+                          <Cell rowspan="2" text="NO" taborder="undefined"/>
+                          <Cell col="1" colspan="3" text="소속"/>
+                          <Cell col="4" rowspan="2" text="총액"/>
+                          <Cell col="5" rowspan="2" text="1월"/>
+                          <Cell col="6" rowspan="2" text="2월"/>
+                          <Cell col="7" rowspan="2" text="3월"/>
+                          <Cell col="8" rowspan="2" text="4월"/>
+                          <Cell col="9" rowspan="2" text="5월"/>
+                          <Cell col="10" rowspan="2" text="6월"/>
+                          <Cell col="11" rowspan="2" text="7월"/>
+                          <Cell col="12" rowspan="2" text="8월"/>
+                          <Cell col="13" rowspan="2" text="9월"/>
+                          <Cell col="14" rowspan="2" text="10월"/>
+                          <Cell col="15" rowspan="2" text="11월"/>
+                          <Cell col="16" rowspan="2" text="12월"/>
+                          <Cell row="1" col="1" text="본부"/>
+                          <Cell row="1" col="2" text="지사"/>
+                          <Cell row="1" col="3" text="지점"/>
+                        </Band>
+                        <Band id="body">
+                          <Cell style="align:center;" text="expr:currow+1"/>
+                          <Cell col="1" text="bind:본부명"/>
+                          <Cell col="2" text="bind:지사명"/>
+                          <Cell col="3" text="bind:지점명"/>
+                          <Cell col="4" displaytype="number" style="align:right;padding:0 5 0 0;background:#e6e6fa66;background2:#e6e6fa66;" text="bind:MON00_AMT"/>
+                          <Cell col="5" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON01_AMT"/>
+                          <Cell col="6" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON02_AMT"/>
+                          <Cell col="7" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON03_AMT"/>
+                          <Cell col="8" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON04_AMT"/>
+                          <Cell col="9" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON05_AMT"/>
+                          <Cell col="10" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON06_AMT"/>
+                          <Cell col="11" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON07_AMT"/>
+                          <Cell col="12" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON08_AMT"/>
+                          <Cell col="13" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON09_AMT"/>
+                          <Cell col="14" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON10_AMT"/>
+                          <Cell col="15" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON11_AMT"/>
+                          <Cell col="16" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON12_AMT"/>
+                        </Band>
+                        <Band id="summary">
+                          <Cell/>
+                          <Cell col="1" style="linetype:onlyhorz;"/>
+                          <Cell col="2" style="linetype:onlyhorz;"/>
+                          <Cell col="3" text="합계"/>
+                          <Cell col="4" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON00_AMT&quot;)"/>
+                          <Cell col="5" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON01_AMT&quot;)"/>
+                          <Cell col="6" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON02_AMT&quot;)"/>
+                          <Cell col="7" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON03_AMT&quot;)"/>
+                          <Cell col="8" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON04_AMT&quot;)"/>
+                          <Cell col="9" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON05_AMT&quot;)"/>
+                          <Cell col="10" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON06_AMT&quot;)"/>
+                          <Cell col="11" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON07_AMT&quot;)"/>
+                          <Cell col="12" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON08_AMT&quot;)"/>
+                          <Cell col="13" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON09_AMT&quot;)"/>
+                          <Cell col="14" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON10_AMT&quot;)"/>
+                          <Cell col="15" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON11_AMT&quot;)"/>
+                          <Cell col="16" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON12_AMT&quot;)"/>
+                        </Band>
+                      </Format>
+                    </Formats>
+                  </exGrid>
+                </Layout>
+              </Layouts>
+            </Tabpage>
+            <Tabpage id="tabpage8" text="FP시상">
+              <Layouts>
+                <Layout>
+                  <exGrid id="exGrid00" taborder="0" binddataset="ds_tab07" autoenter="select" useinputpanel="false" cellsizingtype="col" cellmovingtype="col" position2="absolute l:0 r:1 t:-1 b:0" positiontype="position2" tooltiptype="hover" UseSort="true" UseAllCheck="true" UseFilter="true" UseFixCol="true" UseFind="true" UseExport="true">
+                    <Formats>
+                      <Format id="default">
+                        <Columns>
+                          <Column size="40" band="left"/>
+                          <Column size="50" band="left"/>
+                          <Column size="100" band="left"/>
+                          <Column size="200" band="left"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                        </Columns>
+                        <Rows>
+                          <Row size="24" band="head"/>
+                          <Row size="24" band="head"/>
+                          <Row size="24"/>
+                          <Row size="24" band="summ"/>
+                        </Rows>
+                        <Band id="head">
+                          <Cell rowspan="2" text="NO" taborder="undefined"/>
+                          <Cell col="1" colspan="3" text="소속"/>
+                          <Cell col="4" rowspan="2" text="총액"/>
+                          <Cell col="5" rowspan="2" text="1월"/>
+                          <Cell col="6" rowspan="2" text="2월"/>
+                          <Cell col="7" rowspan="2" text="3월"/>
+                          <Cell col="8" rowspan="2" text="4월"/>
+                          <Cell col="9" rowspan="2" text="5월"/>
+                          <Cell col="10" rowspan="2" text="6월"/>
+                          <Cell col="11" rowspan="2" text="7월"/>
+                          <Cell col="12" rowspan="2" text="8월"/>
+                          <Cell col="13" rowspan="2" text="9월"/>
+                          <Cell col="14" rowspan="2" text="10월"/>
+                          <Cell col="15" rowspan="2" text="11월"/>
+                          <Cell col="16" rowspan="2" text="12월"/>
+                          <Cell row="1" col="1" text="본부"/>
+                          <Cell row="1" col="2" text="지사"/>
+                          <Cell row="1" col="3" text="지점"/>
+                        </Band>
+                        <Band id="body">
+                          <Cell style="align:center;" text="expr:currow+1"/>
+                          <Cell col="1" text="bind:본부명"/>
+                          <Cell col="2" text="bind:지사명"/>
+                          <Cell col="3" text="bind:지점명"/>
+                          <Cell col="4" displaytype="number" style="align:right;padding:0 5 0 0;background:#e6e6fa66;background2:#e6e6fa66;" text="bind:MON00_AMT"/>
+                          <Cell col="5" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON01_AMT"/>
+                          <Cell col="6" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON02_AMT"/>
+                          <Cell col="7" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON03_AMT"/>
+                          <Cell col="8" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON04_AMT"/>
+                          <Cell col="9" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON05_AMT"/>
+                          <Cell col="10" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON06_AMT"/>
+                          <Cell col="11" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON07_AMT"/>
+                          <Cell col="12" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON08_AMT"/>
+                          <Cell col="13" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON09_AMT"/>
+                          <Cell col="14" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON10_AMT"/>
+                          <Cell col="15" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON11_AMT"/>
+                          <Cell col="16" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON12_AMT"/>
+                        </Band>
+                        <Band id="summary">
+                          <Cell/>
+                          <Cell col="1" style="linetype:onlyhorz;"/>
+                          <Cell col="2" style="linetype:onlyhorz;"/>
+                          <Cell col="3" text="합계"/>
+                          <Cell col="4" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON00_AMT&quot;)"/>
+                          <Cell col="5" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON01_AMT&quot;)"/>
+                          <Cell col="6" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON02_AMT&quot;)"/>
+                          <Cell col="7" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON03_AMT&quot;)"/>
+                          <Cell col="8" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON04_AMT&quot;)"/>
+                          <Cell col="9" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON05_AMT&quot;)"/>
+                          <Cell col="10" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON06_AMT&quot;)"/>
+                          <Cell col="11" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON07_AMT&quot;)"/>
+                          <Cell col="12" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON08_AMT&quot;)"/>
+                          <Cell col="13" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON09_AMT&quot;)"/>
+                          <Cell col="14" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON10_AMT&quot;)"/>
+                          <Cell col="15" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON11_AMT&quot;)"/>
+                          <Cell col="16" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON12_AMT&quot;)"/>
+                        </Band>
+                      </Format>
+                    </Formats>
+                  </exGrid>
+                </Layout>
+              </Layouts>
+            </Tabpage>
+            <Tabpage id="tabpage9" text="지역시상">
+              <Layouts>
+                <Layout>
+                  <exGrid id="exGrid00" taborder="0" binddataset="ds_tab08" autoenter="select" useinputpanel="false" cellsizingtype="col" cellmovingtype="col" position2="absolute l:0 r:1 t:-1 b:0" positiontype="position2" tooltiptype="hover" UseSort="true" UseAllCheck="true" UseFilter="true" UseFixCol="true" UseFind="true" UseExport="true">
+                    <Formats>
+                      <Format id="default">
+                        <Columns>
+                          <Column size="40" band="left"/>
+                          <Column size="50" band="left"/>
+                          <Column size="100" band="left"/>
+                          <Column size="200" band="left"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                        </Columns>
+                        <Rows>
+                          <Row size="24" band="head"/>
+                          <Row size="24" band="head"/>
+                          <Row size="24"/>
+                          <Row size="24" band="summ"/>
+                        </Rows>
+                        <Band id="head">
+                          <Cell rowspan="2" text="NO" taborder="undefined"/>
+                          <Cell col="1" colspan="3" text="소속"/>
+                          <Cell col="4" rowspan="2" text="총액"/>
+                          <Cell col="5" rowspan="2" text="1월"/>
+                          <Cell col="6" rowspan="2" text="2월"/>
+                          <Cell col="7" rowspan="2" text="3월"/>
+                          <Cell col="8" rowspan="2" text="4월"/>
+                          <Cell col="9" rowspan="2" text="5월"/>
+                          <Cell col="10" rowspan="2" text="6월"/>
+                          <Cell col="11" rowspan="2" text="7월"/>
+                          <Cell col="12" rowspan="2" text="8월"/>
+                          <Cell col="13" rowspan="2" text="9월"/>
+                          <Cell col="14" rowspan="2" text="10월"/>
+                          <Cell col="15" rowspan="2" text="11월"/>
+                          <Cell col="16" rowspan="2" text="12월"/>
+                          <Cell row="1" col="1" text="본부"/>
+                          <Cell row="1" col="2" text="지사"/>
+                          <Cell row="1" col="3" text="지점"/>
+                        </Band>
+                        <Band id="body">
+                          <Cell style="align:center;" text="expr:currow+1"/>
+                          <Cell col="1" text="bind:본부명"/>
+                          <Cell col="2" text="bind:지사명"/>
+                          <Cell col="3" text="bind:지점명"/>
+                          <Cell col="4" displaytype="number" style="align:right;padding:0 5 0 0;background:#e6e6fa66;background2:#e6e6fa66;" text="bind:MON00_AMT"/>
+                          <Cell col="5" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON01_AMT"/>
+                          <Cell col="6" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON02_AMT"/>
+                          <Cell col="7" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON03_AMT"/>
+                          <Cell col="8" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON04_AMT"/>
+                          <Cell col="9" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON05_AMT"/>
+                          <Cell col="10" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON06_AMT"/>
+                          <Cell col="11" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON07_AMT"/>
+                          <Cell col="12" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON08_AMT"/>
+                          <Cell col="13" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON09_AMT"/>
+                          <Cell col="14" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON10_AMT"/>
+                          <Cell col="15" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON11_AMT"/>
+                          <Cell col="16" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON12_AMT"/>
+                        </Band>
+                        <Band id="summary">
+                          <Cell/>
+                          <Cell col="1" style="linetype:onlyhorz;"/>
+                          <Cell col="2" style="linetype:onlyhorz;"/>
+                          <Cell col="3" text="합계"/>
+                          <Cell col="4" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON00_AMT&quot;)"/>
+                          <Cell col="5" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON01_AMT&quot;)"/>
+                          <Cell col="6" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON02_AMT&quot;)"/>
+                          <Cell col="7" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON03_AMT&quot;)"/>
+                          <Cell col="8" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON04_AMT&quot;)"/>
+                          <Cell col="9" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON05_AMT&quot;)"/>
+                          <Cell col="10" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON06_AMT&quot;)"/>
+                          <Cell col="11" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON07_AMT&quot;)"/>
+                          <Cell col="12" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON08_AMT&quot;)"/>
+                          <Cell col="13" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON09_AMT&quot;)"/>
+                          <Cell col="14" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON10_AMT&quot;)"/>
+                          <Cell col="15" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON11_AMT&quot;)"/>
+                          <Cell col="16" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON12_AMT&quot;)"/>
+                        </Band>
+                      </Format>
+                    </Formats>
+                  </exGrid>
+                </Layout>
+              </Layouts>
+            </Tabpage>
+            <Tabpage id="tabpage10" text="본사시책">
+              <Layouts>
+                <Layout>
+                  <exGrid id="exGrid00" taborder="0" binddataset="ds_tab09" autoenter="select" useinputpanel="false" cellsizingtype="col" cellmovingtype="col" position2="absolute l:0 r:1 t:-1 b:0" positiontype="position2" tooltiptype="hover" UseSort="true" UseAllCheck="true" UseFilter="true" UseFixCol="true" UseFind="true" UseExport="true">
+                    <Formats>
+                      <Format id="default">
+                        <Columns>
+                          <Column size="40" band="left"/>
+                          <Column size="50" band="left"/>
+                          <Column size="100" band="left"/>
+                          <Column size="200" band="left"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                        </Columns>
+                        <Rows>
+                          <Row size="24" band="head"/>
+                          <Row size="24" band="head"/>
+                          <Row size="24"/>
+                          <Row size="24" band="summ"/>
+                        </Rows>
+                        <Band id="head">
+                          <Cell rowspan="2" text="NO" taborder="undefined"/>
+                          <Cell col="1" colspan="3" text="소속"/>
+                          <Cell col="4" rowspan="2" text="총액"/>
+                          <Cell col="5" rowspan="2" text="1월"/>
+                          <Cell col="6" rowspan="2" text="2월"/>
+                          <Cell col="7" rowspan="2" text="3월"/>
+                          <Cell col="8" rowspan="2" text="4월"/>
+                          <Cell col="9" rowspan="2" text="5월"/>
+                          <Cell col="10" rowspan="2" text="6월"/>
+                          <Cell col="11" rowspan="2" text="7월"/>
+                          <Cell col="12" rowspan="2" text="8월"/>
+                          <Cell col="13" rowspan="2" text="9월"/>
+                          <Cell col="14" rowspan="2" text="10월"/>
+                          <Cell col="15" rowspan="2" text="11월"/>
+                          <Cell col="16" rowspan="2" text="12월"/>
+                          <Cell row="1" col="1" text="본부"/>
+                          <Cell row="1" col="2" text="지사"/>
+                          <Cell row="1" col="3" text="지점"/>
+                        </Band>
+                        <Band id="body">
+                          <Cell style="align:center;" text="expr:currow+1"/>
+                          <Cell col="1" text="bind:본부명"/>
+                          <Cell col="2" text="bind:지사명"/>
+                          <Cell col="3" text="bind:지점명"/>
+                          <Cell col="4" displaytype="number" style="align:right;padding:0 5 0 0;background:#e6e6fa66;background2:#e6e6fa66;" text="bind:MON00_AMT"/>
+                          <Cell col="5" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON01_AMT"/>
+                          <Cell col="6" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON02_AMT"/>
+                          <Cell col="7" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON03_AMT"/>
+                          <Cell col="8" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON04_AMT"/>
+                          <Cell col="9" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON05_AMT"/>
+                          <Cell col="10" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON06_AMT"/>
+                          <Cell col="11" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON07_AMT"/>
+                          <Cell col="12" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON08_AMT"/>
+                          <Cell col="13" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON09_AMT"/>
+                          <Cell col="14" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON10_AMT"/>
+                          <Cell col="15" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON11_AMT"/>
+                          <Cell col="16" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON12_AMT"/>
+                        </Band>
+                        <Band id="summary">
+                          <Cell/>
+                          <Cell col="1" style="linetype:onlyhorz;"/>
+                          <Cell col="2" style="linetype:onlyhorz;"/>
+                          <Cell col="3" text="합계"/>
+                          <Cell col="4" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON00_AMT&quot;)"/>
+                          <Cell col="5" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON01_AMT&quot;)"/>
+                          <Cell col="6" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON02_AMT&quot;)"/>
+                          <Cell col="7" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON03_AMT&quot;)"/>
+                          <Cell col="8" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON04_AMT&quot;)"/>
+                          <Cell col="9" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON05_AMT&quot;)"/>
+                          <Cell col="10" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON06_AMT&quot;)"/>
+                          <Cell col="11" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON07_AMT&quot;)"/>
+                          <Cell col="12" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON08_AMT&quot;)"/>
+                          <Cell col="13" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON09_AMT&quot;)"/>
+                          <Cell col="14" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON10_AMT&quot;)"/>
+                          <Cell col="15" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON11_AMT&quot;)"/>
+                          <Cell col="16" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON12_AMT&quot;)"/>
+                        </Band>
+                      </Format>
+                    </Formats>
+                  </exGrid>
+                </Layout>
+              </Layouts>
+            </Tabpage>
+            <Tabpage id="tabpage11" text="리쿠르팅">
+              <Layouts>
+                <Layout>
+                  <exGrid id="exGrid00" taborder="0" binddataset="ds_tab10" autoenter="select" useinputpanel="false" cellsizingtype="col" cellmovingtype="col" position2="absolute l:0 r:1 t:-1 b:0" positiontype="position2" tooltiptype="hover" UseSort="true" UseAllCheck="true" UseFilter="true" UseFixCol="true" UseFind="true" UseExport="true">
+                    <Formats>
+                      <Format id="default">
+                        <Columns>
+                          <Column size="40" band="left"/>
+                          <Column size="50" band="left"/>
+                          <Column size="100" band="left"/>
+                          <Column size="200" band="left"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                        </Columns>
+                        <Rows>
+                          <Row size="24" band="head"/>
+                          <Row size="24" band="head"/>
+                          <Row size="24"/>
+                          <Row size="24" band="summ"/>
+                        </Rows>
+                        <Band id="head">
+                          <Cell rowspan="2" text="NO" taborder="undefined"/>
+                          <Cell col="1" colspan="3" text="소속"/>
+                          <Cell col="4" rowspan="2" text="총액"/>
+                          <Cell col="5" rowspan="2" text="1월"/>
+                          <Cell col="6" rowspan="2" text="2월"/>
+                          <Cell col="7" rowspan="2" text="3월"/>
+                          <Cell col="8" rowspan="2" text="4월"/>
+                          <Cell col="9" rowspan="2" text="5월"/>
+                          <Cell col="10" rowspan="2" text="6월"/>
+                          <Cell col="11" rowspan="2" text="7월"/>
+                          <Cell col="12" rowspan="2" text="8월"/>
+                          <Cell col="13" rowspan="2" text="9월"/>
+                          <Cell col="14" rowspan="2" text="10월"/>
+                          <Cell col="15" rowspan="2" text="11월"/>
+                          <Cell col="16" rowspan="2" text="12월"/>
+                          <Cell row="1" col="1" text="본부"/>
+                          <Cell row="1" col="2" text="지사"/>
+                          <Cell row="1" col="3" text="지점"/>
+                        </Band>
+                        <Band id="body">
+                          <Cell style="align:center;" text="expr:currow+1"/>
+                          <Cell col="1" text="bind:본부명"/>
+                          <Cell col="2" text="bind:지사명"/>
+                          <Cell col="3" text="bind:지점명"/>
+                          <Cell col="4" displaytype="number" style="align:right;padding:0 5 0 0;background:#e6e6fa66;background2:#e6e6fa66;" text="bind:MON00_AMT"/>
+                          <Cell col="5" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON01_AMT"/>
+                          <Cell col="6" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON02_AMT"/>
+                          <Cell col="7" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON03_AMT"/>
+                          <Cell col="8" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON04_AMT"/>
+                          <Cell col="9" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON05_AMT"/>
+                          <Cell col="10" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON06_AMT"/>
+                          <Cell col="11" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON07_AMT"/>
+                          <Cell col="12" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON08_AMT"/>
+                          <Cell col="13" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON09_AMT"/>
+                          <Cell col="14" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON10_AMT"/>
+                          <Cell col="15" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON11_AMT"/>
+                          <Cell col="16" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON12_AMT"/>
+                        </Band>
+                        <Band id="summary">
+                          <Cell/>
+                          <Cell col="1" style="linetype:onlyhorz;"/>
+                          <Cell col="2" style="linetype:onlyhorz;"/>
+                          <Cell col="3" text="합계"/>
+                          <Cell col="4" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON00_AMT&quot;)"/>
+                          <Cell col="5" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON01_AMT&quot;)"/>
+                          <Cell col="6" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON02_AMT&quot;)"/>
+                          <Cell col="7" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON03_AMT&quot;)"/>
+                          <Cell col="8" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON04_AMT&quot;)"/>
+                          <Cell col="9" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON05_AMT&quot;)"/>
+                          <Cell col="10" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON06_AMT&quot;)"/>
+                          <Cell col="11" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON07_AMT&quot;)"/>
+                          <Cell col="12" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON08_AMT&quot;)"/>
+                          <Cell col="13" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON09_AMT&quot;)"/>
+                          <Cell col="14" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON10_AMT&quot;)"/>
+                          <Cell col="15" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON11_AMT&quot;)"/>
+                          <Cell col="16" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON12_AMT&quot;)"/>
+                        </Band>
+                      </Format>
+                    </Formats>
+                  </exGrid>
+                </Layout>
+              </Layouts>
+            </Tabpage>
+            <Tabpage id="tabpage12" text="프로모션">
+              <Layouts>
+                <Layout>
+                  <exGrid id="exGrid00" taborder="0" binddataset="ds_tab11" autoenter="select" useinputpanel="false" cellmovingtype="col" position2="absolute l:0 r:2 t:-1 b:0" positiontype="position2" tooltiptype="hover" UseSort="true" UseAllCheck="true" UseFilter="true" UseFixCol="true" UseFind="true" UseExport="true">
+                    <Formats>
+                      <Format id="default">
+                        <Columns>
+                          <Column size="40"/>
+                          <Column size="80"/>
+                          <Column size="135"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                        </Columns>
+                        <Rows>
+                          <Row size="24" band="head"/>
+                          <Row size="24" band="head"/>
+                          <Row size="24"/>
+                          <Row size="24" band="summ"/>
+                        </Rows>
+                        <Band id="head">
+                          <Cell rowspan="2" text="NO" taborder="undefined"/>
+                          <Cell col="1" colspan="2" text="소속"/>
+                          <Cell col="3" colspan="6" text="총계" taborder="undefined"/>
+                          <Cell col="9" colspan="6" text="1월" taborder="undefined"/>
+                          <Cell col="15" colspan="6" text="2월" taborder="undefined"/>
+                          <Cell col="21" colspan="6" text="3월" taborder="undefined"/>
+                          <Cell col="27" colspan="6" text="4월" taborder="undefined"/>
+                          <Cell col="33" colspan="6" text="5월" taborder="undefined"/>
+                          <Cell col="39" colspan="6" text="6월" taborder="undefined"/>
+                          <Cell col="45" colspan="6" text="7월" taborder="undefined"/>
+                          <Cell col="51" colspan="6" text="8월" taborder="undefined"/>
+                          <Cell col="57" colspan="6" text="9월" taborder="undefined"/>
+                          <Cell col="63" colspan="6" text="10월" taborder="undefined"/>
+                          <Cell col="69" colspan="6" text="11월" taborder="undefined"/>
+                          <Cell col="75" colspan="6" text="12월" taborder="undefined"/>
+                          <Cell row="1" col="1" text="본부명"/>
+                          <Cell row="1" col="2" text="지사명"/>
+                          <Cell row="1" col="3" text="신계약월P 합계"/>
+                          <Cell row="1" col="4" text="총액"/>
+                          <Cell row="1" col="5" text="시상1"/>
+                          <Cell row="1" col="6" text="시상2"/>
+                          <Cell row="1" col="7" text="지역시상"/>
+                          <Cell row="1" col="8" text="FP시상"/>
+                          <Cell row="1" col="9" text="신계약월P 합계"/>
+                          <Cell row="1" col="10" text="계"/>
+                          <Cell row="1" col="11" text="시상1"/>
+                          <Cell row="1" col="12" text="시상2"/>
+                          <Cell row="1" col="13" text="지역시상"/>
+                          <Cell row="1" col="14" text="FP시상"/>
+                          <Cell row="1" col="15" text="신계약월P 합계"/>
+                          <Cell row="1" col="16" text="계"/>
+                          <Cell row="1" col="17" text="시상1"/>
+                          <Cell row="1" col="18" text="시상2"/>
+                          <Cell row="1" col="19" text="지역시상"/>
+                          <Cell row="1" col="20" text="FP시상"/>
+                          <Cell row="1" col="21" text="신계약월P 합계"/>
+                          <Cell row="1" col="22" text="계"/>
+                          <Cell row="1" col="23" text="시상1"/>
+                          <Cell row="1" col="24" text="시상2"/>
+                          <Cell row="1" col="25" text="지역시상"/>
+                          <Cell row="1" col="26" text="FP시상"/>
+                          <Cell row="1" col="27" text="신계약월P 합계"/>
+                          <Cell row="1" col="28" text="계"/>
+                          <Cell row="1" col="29" text="시상1"/>
+                          <Cell row="1" col="30" text="시상2"/>
+                          <Cell row="1" col="31" text="지역시상"/>
+                          <Cell row="1" col="32" text="FP시상"/>
+                          <Cell row="1" col="33" text="신계약월P 합계"/>
+                          <Cell row="1" col="34" text="계"/>
+                          <Cell row="1" col="35" text="시상1"/>
+                          <Cell row="1" col="36" text="시상2"/>
+                          <Cell row="1" col="37" text="지역시상"/>
+                          <Cell row="1" col="38" text="FP시상"/>
+                          <Cell row="1" col="39" text="신계약월P 합계"/>
+                          <Cell row="1" col="40" text="계"/>
+                          <Cell row="1" col="41" text="시상1"/>
+                          <Cell row="1" col="42" text="시상2"/>
+                          <Cell row="1" col="43" text="지역시상"/>
+                          <Cell row="1" col="44" text="FP시상"/>
+                          <Cell row="1" col="45" text="신계약월P 합계"/>
+                          <Cell row="1" col="46" text="계"/>
+                          <Cell row="1" col="47" text="시상1"/>
+                          <Cell row="1" col="48" text="시상2"/>
+                          <Cell row="1" col="49" text="지역시상"/>
+                          <Cell row="1" col="50" text="FP시상"/>
+                          <Cell row="1" col="51" text="신계약월P 합계"/>
+                          <Cell row="1" col="52" text="계"/>
+                          <Cell row="1" col="53" text="시상1"/>
+                          <Cell row="1" col="54" text="시상2"/>
+                          <Cell row="1" col="55" text="지역시상"/>
+                          <Cell row="1" col="56" text="FP시상"/>
+                          <Cell row="1" col="57" text="신계약월P 합계"/>
+                          <Cell row="1" col="58" text="계"/>
+                          <Cell row="1" col="59" text="시상1"/>
+                          <Cell row="1" col="60" text="시상2"/>
+                          <Cell row="1" col="61" text="지역시상"/>
+                          <Cell row="1" col="62" text="FP시상"/>
+                          <Cell row="1" col="63" text="신계약월P 합계"/>
+                          <Cell row="1" col="64" text="계"/>
+                          <Cell row="1" col="65" text="시상1"/>
+                          <Cell row="1" col="66" text="시상2"/>
+                          <Cell row="1" col="67" text="지역시상"/>
+                          <Cell row="1" col="68" text="FP시상"/>
+                          <Cell row="1" col="69" text="신계약월P 합계"/>
+                          <Cell row="1" col="70" text="계"/>
+                          <Cell row="1" col="71" text="시상1"/>
+                          <Cell row="1" col="72" text="시상2"/>
+                          <Cell row="1" col="73" text="지역시상"/>
+                          <Cell row="1" col="74" text="FP시상"/>
+                          <Cell row="1" col="75" text="신계약월P 합계"/>
+                          <Cell row="1" col="76" text="계"/>
+                          <Cell row="1" col="77" text="시상1"/>
+                          <Cell row="1" col="78" text="시상2"/>
+                          <Cell row="1" col="79" text="지역시상"/>
+                          <Cell row="1" col="80" text="FP시상"/>
+                        </Band>
+                        <Band id="body">
+                          <Cell style="align:center;" text="expr:currow+1"/>
+                          <Cell col="1" text="bind:본부명"/>
+                          <Cell col="2" text="bind:지사명"/>
+                          <Cell col="3" displaytype="number" style="align:right;padding:0 5 0 0;background:#e6e6fa66;background2:#e6e6fa66;" text="bind:NEWREC_MNP_TOT"/>
+                          <Cell col="4" displaytype="number" style="align:right;padding:0 5 0 0;background:#e6e6fa66;background2:#e6e6fa66;" text="bind:MON00_PROMO_TOT"/>
+                          <Cell col="5" displaytype="number" style="align:right;padding:0 5 0 0;background:#e6e6fa66;background2:#e6e6fa66;" text="bind:MON00_DV_PROMOTION1"/>
+                          <Cell col="6" displaytype="number" style="align:right;padding:0 5 0 0;background:#e6e6fa66;background2:#e6e6fa66;" text="bind:MON00_DV_PROMOTION2"/>
+                          <Cell col="7" displaytype="number" style="align:right;padding:0 5 0 0;background:#e6e6fa66;background2:#e6e6fa66;" text="bind:MON00_BR_PROMOTION1"/>
+                          <Cell col="8" displaytype="number" style="align:right;padding:0 5 0 0;background:#e6e6fa66;background2:#e6e6fa66;" text="bind:MON00_FP_PROMOTION1"/>
+                          <Cell col="9" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON01_NEWREC_MNP_TOT"/>
+                          <Cell col="10" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON01_PROMO_TOT"/>
+                          <Cell col="11" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON01_DV_PROMOTION1"/>
+                          <Cell col="12" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON01_DV_PROMOTION2"/>
+                          <Cell col="13" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON01_BR_PROMOTION1"/>
+                          <Cell col="14" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON01_FP_PROMOTION1"/>
+                          <Cell col="15" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON02_NEWREC_MNP_TOT"/>
+                          <Cell col="16" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON02_PROMO_TOT"/>
+                          <Cell col="17" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON02_DV_PROMOTION1"/>
+                          <Cell col="18" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON02_DV_PROMOTION2"/>
+                          <Cell col="19" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON02_BR_PROMOTION1"/>
+                          <Cell col="20" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON02_FP_PROMOTION1"/>
+                          <Cell col="21" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON03_NEWREC_MNP_TOT"/>
+                          <Cell col="22" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON03_PROMO_TOT"/>
+                          <Cell col="23" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON03_DV_PROMOTION1"/>
+                          <Cell col="24" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON03_DV_PROMOTION2"/>
+                          <Cell col="25" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON03_BR_PROMOTION1"/>
+                          <Cell col="26" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON03_FP_PROMOTION1"/>
+                          <Cell col="27" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON04_NEWREC_MNP_TOT"/>
+                          <Cell col="28" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON04_PROMO_TOT"/>
+                          <Cell col="29" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON04_DV_PROMOTION1"/>
+                          <Cell col="30" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON04_DV_PROMOTION2"/>
+                          <Cell col="31" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON04_BR_PROMOTION1"/>
+                          <Cell col="32" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON04_FP_PROMOTION1"/>
+                          <Cell col="33" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON05_NEWREC_MNP_TOT"/>
+                          <Cell col="34" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON05_PROMO_TOT"/>
+                          <Cell col="35" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON05_DV_PROMOTION1"/>
+                          <Cell col="36" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON05_DV_PROMOTION2"/>
+                          <Cell col="37" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON05_BR_PROMOTION1"/>
+                          <Cell col="38" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON05_FP_PROMOTION1"/>
+                          <Cell col="39" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON06_NEWREC_MNP_TOT"/>
+                          <Cell col="40" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON06_PROMO_TOT"/>
+                          <Cell col="41" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON06_DV_PROMOTION1"/>
+                          <Cell col="42" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON06_DV_PROMOTION2"/>
+                          <Cell col="43" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON06_BR_PROMOTION1"/>
+                          <Cell col="44" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON06_FP_PROMOTION1"/>
+                          <Cell col="45" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON07_NEWREC_MNP_TOT"/>
+                          <Cell col="46" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON07_PROMO_TOT"/>
+                          <Cell col="47" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON07_DV_PROMOTION1"/>
+                          <Cell col="48" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON07_DV_PROMOTION2"/>
+                          <Cell col="49" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON07_BR_PROMOTION1"/>
+                          <Cell col="50" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON07_FP_PROMOTION1"/>
+                          <Cell col="51" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON08_NEWREC_MNP_TOT"/>
+                          <Cell col="52" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON08_PROMO_TOT"/>
+                          <Cell col="53" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON08_DV_PROMOTION1"/>
+                          <Cell col="54" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON08_DV_PROMOTION2"/>
+                          <Cell col="55" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON08_BR_PROMOTION1"/>
+                          <Cell col="56" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON08_FP_PROMOTION1"/>
+                          <Cell col="57" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON09_NEWREC_MNP_TOT"/>
+                          <Cell col="58" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON09_PROMO_TOT"/>
+                          <Cell col="59" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON09_DV_PROMOTION1"/>
+                          <Cell col="60" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON09_DV_PROMOTION2"/>
+                          <Cell col="61" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON09_BR_PROMOTION1"/>
+                          <Cell col="62" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON09_FP_PROMOTION1"/>
+                          <Cell col="63" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON10_NEWREC_MNP_TOT"/>
+                          <Cell col="64" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON10_PROMO_TOT"/>
+                          <Cell col="65" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON10_DV_PROMOTION1"/>
+                          <Cell col="66" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON10_DV_PROMOTION2"/>
+                          <Cell col="67" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON10_BR_PROMOTION1"/>
+                          <Cell col="68" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON10_FP_PROMOTION1"/>
+                          <Cell col="69" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON11_NEWREC_MNP_TOT"/>
+                          <Cell col="70" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON11_PROMO_TOT"/>
+                          <Cell col="71" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON11_DV_PROMOTION1"/>
+                          <Cell col="72" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON11_DV_PROMOTION2"/>
+                          <Cell col="73" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON11_BR_PROMOTION1"/>
+                          <Cell col="74" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON11_FP_PROMOTION1"/>
+                          <Cell col="75" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON12_NEWREC_MNP_TOT"/>
+                          <Cell col="76" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON12_PROMO_TOT"/>
+                          <Cell col="77" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON12_DV_PROMOTION1"/>
+                          <Cell col="78" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON12_DV_PROMOTION2"/>
+                          <Cell col="79" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON12_BR_PROMOTION1"/>
+                          <Cell col="80" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:MON12_FP_PROMOTION1"/>
+                        </Band>
+                        <Band id="summary">
+                          <Cell/>
+                          <Cell col="1" style="linetype:onlyhorz;"/>
+                          <Cell col="2" text="합계"/>
+                          <Cell col="3" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;NEWREC_MNP_TOT&quot;)"/>
+                          <Cell col="4" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON00_PROMO_TOT&quot;)"/>
+                          <Cell col="5" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON00_DV_PROMOTION1&quot;)"/>
+                          <Cell col="6" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON00_DV_PROMOTION2&quot;)"/>
+                          <Cell col="7" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON00_BR_PROMOTION1&quot;)"/>
+                          <Cell col="8" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON00_FP_PROMOTION1&quot;)"/>
+                          <Cell col="9" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON01_NEWREC_MNP_TOT&quot;)"/>
+                          <Cell col="10" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON01_PROMO_TOT&quot;)"/>
+                          <Cell col="11" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON01_DV_PROMOTION1&quot;)"/>
+                          <Cell col="12" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON01_DV_PROMOTION2&quot;)"/>
+                          <Cell col="13" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON01_BR_PROMOTION1&quot;)"/>
+                          <Cell col="14" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON01_FP_PROMOTION1&quot;)"/>
+                          <Cell col="15" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON02_NEWREC_MNP_TOT&quot;)"/>
+                          <Cell col="16" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON02_PROMO_TOT&quot;)"/>
+                          <Cell col="17" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON02_DV_PROMOTION1&quot;)"/>
+                          <Cell col="18" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON02_DV_PROMOTION2&quot;)"/>
+                          <Cell col="19" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON02_BR_PROMOTION1&quot;)"/>
+                          <Cell col="20" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON02_FP_PROMOTION1&quot;)"/>
+                          <Cell col="21" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON03_NEWREC_MNP_TOT&quot;)"/>
+                          <Cell col="22" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON03_PROMO_TOT&quot;)"/>
+                          <Cell col="23" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON03_DV_PROMOTION1&quot;)"/>
+                          <Cell col="24" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON03_DV_PROMOTION2&quot;)"/>
+                          <Cell col="25" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON03_BR_PROMOTION1&quot;)"/>
+                          <Cell col="26" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON03_FP_PROMOTION1&quot;)"/>
+                          <Cell col="27" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON04_NEWREC_MNP_TOT&quot;)"/>
+                          <Cell col="28" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON04_PROMO_TOT&quot;)"/>
+                          <Cell col="29" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON04_DV_PROMOTION1&quot;)"/>
+                          <Cell col="30" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON04_DV_PROMOTION2&quot;)"/>
+                          <Cell col="31" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON04_BR_PROMOTION1&quot;)"/>
+                          <Cell col="32" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON04_FP_PROMOTION1&quot;)"/>
+                          <Cell col="33" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON05_NEWREC_MNP_TOT&quot;)"/>
+                          <Cell col="34" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON05_PROMO_TOT&quot;)"/>
+                          <Cell col="35" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON05_DV_PROMOTION1&quot;)"/>
+                          <Cell col="36" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON05_DV_PROMOTION2&quot;)"/>
+                          <Cell col="37" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON05_BR_PROMOTION1&quot;)"/>
+                          <Cell col="38" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON05_FP_PROMOTION1&quot;)"/>
+                          <Cell col="39" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON06_NEWREC_MNP_TOT&quot;)"/>
+                          <Cell col="40" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON06_PROMO_TOT&quot;)"/>
+                          <Cell col="41" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON06_DV_PROMOTION1&quot;)"/>
+                          <Cell col="42" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON06_DV_PROMOTION2&quot;)"/>
+                          <Cell col="43" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON06_BR_PROMOTION1&quot;)"/>
+                          <Cell col="44" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON06_FP_PROMOTION1&quot;)"/>
+                          <Cell col="45" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON07_NEWREC_MNP_TOT&quot;)"/>
+                          <Cell col="46" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON07_PROMO_TOT&quot;)"/>
+                          <Cell col="47" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON07_DV_PROMOTION1&quot;)"/>
+                          <Cell col="48" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON07_DV_PROMOTION2&quot;)"/>
+                          <Cell col="49" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON07_BR_PROMOTION1&quot;)"/>
+                          <Cell col="50" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON07_FP_PROMOTION1&quot;)"/>
+                          <Cell col="51" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON08_NEWREC_MNP_TOT&quot;)"/>
+                          <Cell col="52" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON08_PROMO_TOT&quot;)"/>
+                          <Cell col="53" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON08_DV_PROMOTION1&quot;)"/>
+                          <Cell col="54" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON08_DV_PROMOTION2&quot;)"/>
+                          <Cell col="55" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON08_BR_PROMOTION1&quot;)"/>
+                          <Cell col="56" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON08_FP_PROMOTION1&quot;)"/>
+                          <Cell col="57" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON09_NEWREC_MNP_TOT&quot;)"/>
+                          <Cell col="58" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON09_PROMO_TOT&quot;)"/>
+                          <Cell col="59" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON09_DV_PROMOTION1&quot;)"/>
+                          <Cell col="60" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON09_DV_PROMOTION2&quot;)"/>
+                          <Cell col="61" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON09_BR_PROMOTION1&quot;)"/>
+                          <Cell col="62" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON09_FP_PROMOTION1&quot;)"/>
+                          <Cell col="63" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON10_NEWREC_MNP_TOT&quot;)"/>
+                          <Cell col="64" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON10_PROMO_TOT&quot;)"/>
+                          <Cell col="65" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON10_DV_PROMOTION1&quot;)"/>
+                          <Cell col="66" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON10_DV_PROMOTION2&quot;)"/>
+                          <Cell col="67" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON10_BR_PROMOTION1&quot;)"/>
+                          <Cell col="68" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON10_FP_PROMOTION1&quot;)"/>
+                          <Cell col="69" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON11_NEWREC_MNP_TOT&quot;)"/>
+                          <Cell col="70" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON11_PROMO_TOT&quot;)"/>
+                          <Cell col="71" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON11_DV_PROMOTION1&quot;)"/>
+                          <Cell col="72" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON11_DV_PROMOTION2&quot;)"/>
+                          <Cell col="73" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON11_BR_PROMOTION1&quot;)"/>
+                          <Cell col="74" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON11_FP_PROMOTION1&quot;)"/>
+                          <Cell col="75" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON12_NEWREC_MNP_TOT&quot;)"/>
+                          <Cell col="76" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON12_PROMO_TOT&quot;)"/>
+                          <Cell col="77" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON12_DV_PROMOTION1&quot;)"/>
+                          <Cell col="78" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON12_DV_PROMOTION2&quot;)"/>
+                          <Cell col="79" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON12_BR_PROMOTION1&quot;)"/>
+                          <Cell col="80" displaytype="number" style="align:right;padding:0 5 0 0;color:firebrick;color2:firebrick;" text="expr:getSum(&quot;MON12_FP_PROMOTION1&quot;)"/>
+                        </Band>
+                      </Format>
+                    </Formats>
+                  </exGrid>
+                </Layout>
+              </Layouts>
+            </Tabpage>
+          </Tabpages>
+        </Tab>
+        <Static id="stc_03" text="3" visible="false" position="absolute 768 68 1042 71" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <Static id="sta_gridListCnt00" text="[총 &lt;b v='true'&gt;0&lt;/b&gt; 건]" usedecorate="true" class="sta_WF_GridCount" position2="absolute r:1 w:108 t:6.56% b:91.29%" positiontype="position2"/>
+      </Layout>
+    </Layouts>
+    <Objects>
+      <Dataset id="ds_tab00" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="본부명" type="STRING" size="50"/>
+          <Column id="지사명" type="STRING" size="50"/>
+          <Column id="지점명" type="STRING" size="50"/>
+          <Column id="GR_COMPANY" type="STRING" size="5"/>
+          <Column id="GB_COMPANY" type="STRING" size="40"/>
+          <Column id="NM_CHIEF" type="STRING" size="50"/>
+          <Column id="SALES_YYMM" type="STRING" size="6"/>
+          <Column id="SALES_MON" type="BIGDECIMAL" size="11"/>
+          <Column id="RT_F01" type="STRING" size="40"/>
+          <Column id="RT_F17" type="STRING" size="40"/>
+          <Column id="RT_F02" type="STRING" size="40"/>
+          <Column id="RT_F03" type="STRING" size="40"/>
+          <Column id="RT_F04" type="STRING" size="40"/>
+          <Column id="RT_F16" type="STRING" size="40"/>
+          <Column id="RT_F05" type="STRING" size="40"/>
+          <Column id="RT_F06" type="STRING" size="40"/>
+          <Column id="RT_F07" type="STRING" size="40"/>
+          <Column id="RT_F08" type="STRING" size="40"/>
+          <Column id="RT_F09" type="STRING" size="40"/>
+          <Column id="RT_F10" type="STRING" size="40"/>
+          <Column id="RT_F11" type="STRING" size="40"/>
+          <Column id="RT_F12" type="STRING" size="40"/>
+          <Column id="RT_F13" type="STRING" size="40"/>
+          <Column id="RT_F14" type="STRING" size="40"/>
+          <Column id="RT_F15" type="STRING" size="40"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_tab01" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="본부명" type="STRING" size="50"/>
+          <Column id="지사명" type="STRING" size="50"/>
+          <Column id="지점명" type="STRING" size="50"/>
+          <Column id="GR_COMPANY" type="STRING" size="5"/>
+          <Column id="GB_COMPANY" type="STRING" size="40"/>
+          <Column id="NM_CHIEF" type="STRING" size="50"/>
+          <Column id="SALES_YYMM" type="STRING" size="6"/>
+          <Column id="SALES_MON" type="BIGDECIMAL" size="11"/>
+          <Column id="MON00_AMT" type="STRING" size="40"/>
+          <Column id="MON01_AMT" type="STRING" size="40"/>
+          <Column id="MON02_AMT" type="STRING" size="40"/>
+          <Column id="MON03_AMT" type="STRING" size="40"/>
+          <Column id="MON04_AMT" type="STRING" size="40"/>
+          <Column id="MON05_AMT" type="STRING" size="40"/>
+          <Column id="MON06_AMT" type="STRING" size="40"/>
+          <Column id="MON07_AMT" type="STRING" size="40"/>
+          <Column id="MON08_AMT" type="STRING" size="40"/>
+          <Column id="MON09_AMT" type="STRING" size="40"/>
+          <Column id="MON10_AMT" type="STRING" size="40"/>
+          <Column id="MON11_AMT" type="STRING" size="40"/>
+          <Column id="MON12_AMT" type="STRING" size="40"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_tab02" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="ISRCORPNM" type="STRING" size="40"/>
+          <Column id="RT_F01" type="STRING" size="256"/>
+          <Column id="RT_F02" type="STRING" size="256"/>
+          <Column id="RT_F03" type="STRING" size="256"/>
+          <Column id="RT_F04" type="STRING" size="256"/>
+          <Column id="RT_F16" type="STRING" size="256"/>
+          <Column id="RT_F05" type="STRING" size="256"/>
+          <Column id="RT_F06" type="STRING" size="256"/>
+          <Column id="RT_F07" type="STRING" size="256"/>
+          <Column id="RT_F08" type="STRING" size="256"/>
+          <Column id="RT_F09" type="STRING" size="256"/>
+          <Column id="RT_F10" type="STRING" size="256"/>
+          <Column id="RT_F11" type="STRING" size="256"/>
+          <Column id="RT_F12" type="STRING" size="256"/>
+          <Column id="RT_F13" type="STRING" size="256"/>
+          <Column id="RT_F14" type="STRING" size="256"/>
+          <Column id="RT_F15" type="STRING" size="256"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_tab03" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="본부명" type="STRING" size="50"/>
+          <Column id="지사명" type="STRING" size="50"/>
+          <Column id="지점명" type="STRING" size="50"/>
+          <Column id="MON00_AMT" type="STRING" size="40"/>
+          <Column id="MON01_AMT" type="STRING" size="40"/>
+          <Column id="MON02_AMT" type="STRING" size="40"/>
+          <Column id="MON03_AMT" type="STRING" size="40"/>
+          <Column id="MON04_AMT" type="STRING" size="40"/>
+          <Column id="MON05_AMT" type="STRING" size="40"/>
+          <Column id="MON06_AMT" type="STRING" size="40"/>
+          <Column id="MON07_AMT" type="STRING" size="40"/>
+          <Column id="MON08_AMT" type="STRING" size="40"/>
+          <Column id="MON09_AMT" type="STRING" size="40"/>
+          <Column id="MON10_AMT" type="STRING" size="40"/>
+          <Column id="MON11_AMT" type="STRING" size="40"/>
+          <Column id="MON12_AMT" type="STRING" size="40"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_tab04" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="본부명" type="STRING" size="50"/>
+          <Column id="지사명" type="STRING" size="50"/>
+          <Column id="지점명" type="STRING" size="50"/>
+          <Column id="MON00_AMT" type="STRING" size="40"/>
+          <Column id="MON01_AMT" type="STRING" size="40"/>
+          <Column id="MON02_AMT" type="STRING" size="40"/>
+          <Column id="MON03_AMT" type="STRING" size="40"/>
+          <Column id="MON04_AMT" type="STRING" size="40"/>
+          <Column id="MON05_AMT" type="STRING" size="40"/>
+          <Column id="MON06_AMT" type="STRING" size="40"/>
+          <Column id="MON07_AMT" type="STRING" size="40"/>
+          <Column id="MON08_AMT" type="STRING" size="40"/>
+          <Column id="MON09_AMT" type="STRING" size="40"/>
+          <Column id="MON10_AMT" type="STRING" size="40"/>
+          <Column id="MON11_AMT" type="STRING" size="40"/>
+          <Column id="MON12_AMT" type="STRING" size="40"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_tab05" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="본부명" type="STRING" size="50"/>
+          <Column id="지사명" type="STRING" size="50"/>
+          <Column id="지점명" type="STRING" size="50"/>
+          <Column id="MON00_AMT" type="STRING" size="40"/>
+          <Column id="MON01_AMT" type="STRING" size="40"/>
+          <Column id="MON02_AMT" type="STRING" size="40"/>
+          <Column id="MON03_AMT" type="STRING" size="40"/>
+          <Column id="MON04_AMT" type="STRING" size="40"/>
+          <Column id="MON05_AMT" type="STRING" size="40"/>
+          <Column id="MON06_AMT" type="STRING" size="40"/>
+          <Column id="MON07_AMT" type="STRING" size="40"/>
+          <Column id="MON08_AMT" type="STRING" size="40"/>
+          <Column id="MON09_AMT" type="STRING" size="40"/>
+          <Column id="MON10_AMT" type="STRING" size="40"/>
+          <Column id="MON11_AMT" type="STRING" size="40"/>
+          <Column id="MON12_AMT" type="STRING" size="40"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_tab06" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="본부명" type="STRING" size="50"/>
+          <Column id="지사명" type="STRING" size="50"/>
+          <Column id="지점명" type="STRING" size="50"/>
+          <Column id="MON00_AMT" type="STRING" size="40"/>
+          <Column id="MON01_AMT" type="STRING" size="40"/>
+          <Column id="MON02_AMT" type="STRING" size="40"/>
+          <Column id="MON03_AMT" type="STRING" size="40"/>
+          <Column id="MON04_AMT" type="STRING" size="40"/>
+          <Column id="MON05_AMT" type="STRING" size="40"/>
+          <Column id="MON06_AMT" type="STRING" size="40"/>
+          <Column id="MON07_AMT" type="STRING" size="40"/>
+          <Column id="MON08_AMT" type="STRING" size="40"/>
+          <Column id="MON09_AMT" type="STRING" size="40"/>
+          <Column id="MON10_AMT" type="STRING" size="40"/>
+          <Column id="MON11_AMT" type="STRING" size="40"/>
+          <Column id="MON12_AMT" type="STRING" size="40"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_tab07" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="본부명" type="STRING" size="50"/>
+          <Column id="지사명" type="STRING" size="50"/>
+          <Column id="지점명" type="STRING" size="50"/>
+          <Column id="MON00_AMT" type="STRING" size="40"/>
+          <Column id="MON01_AMT" type="STRING" size="40"/>
+          <Column id="MON02_AMT" type="STRING" size="40"/>
+          <Column id="MON03_AMT" type="STRING" size="40"/>
+          <Column id="MON04_AMT" type="STRING" size="40"/>
+          <Column id="MON05_AMT" type="STRING" size="40"/>
+          <Column id="MON06_AMT" type="STRING" size="40"/>
+          <Column id="MON07_AMT" type="STRING" size="40"/>
+          <Column id="MON08_AMT" type="STRING" size="40"/>
+          <Column id="MON09_AMT" type="STRING" size="40"/>
+          <Column id="MON10_AMT" type="STRING" size="40"/>
+          <Column id="MON11_AMT" type="STRING" size="40"/>
+          <Column id="MON12_AMT" type="STRING" size="40"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_tab08" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="본부명" type="STRING" size="50"/>
+          <Column id="지사명" type="STRING" size="50"/>
+          <Column id="지점명" type="STRING" size="50"/>
+          <Column id="MON00_AMT" type="STRING" size="40"/>
+          <Column id="MON01_AMT" type="STRING" size="40"/>
+          <Column id="MON02_AMT" type="STRING" size="40"/>
+          <Column id="MON03_AMT" type="STRING" size="40"/>
+          <Column id="MON04_AMT" type="STRING" size="40"/>
+          <Column id="MON05_AMT" type="STRING" size="40"/>
+          <Column id="MON06_AMT" type="STRING" size="40"/>
+          <Column id="MON07_AMT" type="STRING" size="40"/>
+          <Column id="MON08_AMT" type="STRING" size="40"/>
+          <Column id="MON09_AMT" type="STRING" size="40"/>
+          <Column id="MON10_AMT" type="STRING" size="40"/>
+          <Column id="MON11_AMT" type="STRING" size="40"/>
+          <Column id="MON12_AMT" type="STRING" size="40"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_tab09" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="본부명" type="STRING" size="50"/>
+          <Column id="지사명" type="STRING" size="50"/>
+          <Column id="지점명" type="STRING" size="50"/>
+          <Column id="MON00_AMT" type="STRING" size="40"/>
+          <Column id="MON01_AMT" type="STRING" size="40"/>
+          <Column id="MON02_AMT" type="STRING" size="40"/>
+          <Column id="MON03_AMT" type="STRING" size="40"/>
+          <Column id="MON04_AMT" type="STRING" size="40"/>
+          <Column id="MON05_AMT" type="STRING" size="40"/>
+          <Column id="MON06_AMT" type="STRING" size="40"/>
+          <Column id="MON07_AMT" type="STRING" size="40"/>
+          <Column id="MON08_AMT" type="STRING" size="40"/>
+          <Column id="MON09_AMT" type="STRING" size="40"/>
+          <Column id="MON10_AMT" type="STRING" size="40"/>
+          <Column id="MON11_AMT" type="STRING" size="40"/>
+          <Column id="MON12_AMT" type="STRING" size="40"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_tab10" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="본부명" type="STRING" size="50"/>
+          <Column id="지사명" type="STRING" size="50"/>
+          <Column id="지점명" type="STRING" size="50"/>
+          <Column id="MON00_AMT" type="STRING" size="40"/>
+          <Column id="MON01_AMT" type="STRING" size="40"/>
+          <Column id="MON02_AMT" type="STRING" size="40"/>
+          <Column id="MON03_AMT" type="STRING" size="40"/>
+          <Column id="MON04_AMT" type="STRING" size="40"/>
+          <Column id="MON05_AMT" type="STRING" size="40"/>
+          <Column id="MON06_AMT" type="STRING" size="40"/>
+          <Column id="MON07_AMT" type="STRING" size="40"/>
+          <Column id="MON08_AMT" type="STRING" size="40"/>
+          <Column id="MON09_AMT" type="STRING" size="40"/>
+          <Column id="MON10_AMT" type="STRING" size="40"/>
+          <Column id="MON11_AMT" type="STRING" size="40"/>
+          <Column id="MON12_AMT" type="STRING" size="40"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_tab11" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="본부명" type="STRING" size="50"/>
+          <Column id="지사명" type="STRING" size="50"/>
+          <Column id="MON00_PROMO_TOT" type="STRING" size="40"/>
+          <Column id="MON00_DV_PROMOTION1" type="STRING" size="40"/>
+          <Column id="MON00_DV_PROMOTION2" type="STRING" size="40"/>
+          <Column id="MON00_BR_PROMOTION1" type="STRING" size="40"/>
+          <Column id="MON00_FP_PROMOTION1" type="STRING" size="40"/>
+          <Column id="NEWREC_MNP_TOT" type="STRING" size="40"/>
+          <Column id="MON01_PROMO_TOT" type="STRING" size="40"/>
+          <Column id="MON01_DV_PROMOTION1" type="STRING" size="40"/>
+          <Column id="MON01_DV_PROMOTION2" type="STRING" size="40"/>
+          <Column id="MON01_BR_PROMOTION1" type="STRING" size="40"/>
+          <Column id="MON01_FP_PROMOTION1" type="STRING" size="40"/>
+          <Column id="MON01_NEWREC_MNP_TOT" type="STRING" size="40"/>
+          <Column id="MON02_PROMO_TOT" type="STRING" size="40"/>
+          <Column id="MON02_DV_PROMOTION1" type="STRING" size="40"/>
+          <Column id="MON02_DV_PROMOTION2" type="STRING" size="40"/>
+          <Column id="MON02_BR_PROMOTION1" type="STRING" size="40"/>
+          <Column id="MON02_FP_PROMOTION1" type="STRING" size="40"/>
+          <Column id="MON02_NEWREC_MNP_TOT" type="STRING" size="40"/>
+          <Column id="MON03_PROMO_TOT" type="STRING" size="40"/>
+          <Column id="MON03_DV_PROMOTION1" type="STRING" size="40"/>
+          <Column id="MON03_DV_PROMOTION2" type="STRING" size="40"/>
+          <Column id="MON03_BR_PROMOTION1" type="STRING" size="40"/>
+          <Column id="MON03_FP_PROMOTION1" type="STRING" size="40"/>
+          <Column id="MON03_NEWREC_MNP_TOT" type="STRING" size="40"/>
+          <Column id="MON04_PROMO_TOT" type="STRING" size="40"/>
+          <Column id="MON04_DV_PROMOTION1" type="STRING" size="40"/>
+          <Column id="MON04_DV_PROMOTION2" type="STRING" size="40"/>
+          <Column id="MON04_BR_PROMOTION1" type="STRING" size="40"/>
+          <Column id="MON04_FP_PROMOTION1" type="STRING" size="40"/>
+          <Column id="MON04_NEWREC_MNP_TOT" type="STRING" size="40"/>
+          <Column id="MON05_PROMO_TOT" type="STRING" size="40"/>
+          <Column id="MON05_DV_PROMOTION1" type="STRING" size="40"/>
+          <Column id="MON05_DV_PROMOTION2" type="STRING" size="40"/>
+          <Column id="MON05_BR_PROMOTION1" type="STRING" size="40"/>
+          <Column id="MON05_FP_PROMOTION1" type="STRING" size="40"/>
+          <Column id="MON05_NEWREC_MNP_TOT" type="STRING" size="40"/>
+          <Column id="MON06_PROMO_TOT" type="STRING" size="40"/>
+          <Column id="MON06_DV_PROMOTION1" type="STRING" size="40"/>
+          <Column id="MON06_DV_PROMOTION2" type="STRING" size="40"/>
+          <Column id="MON06_BR_PROMOTION1" type="STRING" size="40"/>
+          <Column id="MON06_FP_PROMOTION1" type="STRING" size="40"/>
+          <Column id="MON06_NEWREC_MNP_TOT" type="STRING" size="40"/>
+          <Column id="MON07_PROMO_TOT" type="STRING" size="40"/>
+          <Column id="MON07_DV_PROMOTION1" type="STRING" size="40"/>
+          <Column id="MON07_DV_PROMOTION2" type="STRING" size="40"/>
+          <Column id="MON07_BR_PROMOTION1" type="STRING" size="40"/>
+          <Column id="MON07_FP_PROMOTION1" type="STRING" size="40"/>
+          <Column id="MON07_NEWREC_MNP_TOT" type="STRING" size="40"/>
+          <Column id="MON08_PROMO_TOT" type="STRING" size="40"/>
+          <Column id="MON08_DV_PROMOTION1" type="STRING" size="40"/>
+          <Column id="MON08_DV_PROMOTION2" type="STRING" size="40"/>
+          <Column id="MON08_BR_PROMOTION1" type="STRING" size="40"/>
+          <Column id="MON08_FP_PROMOTION1" type="STRING" size="40"/>
+          <Column id="MON08_NEWREC_MNP_TOT" type="STRING" size="40"/>
+          <Column id="MON09_PROMO_TOT" type="STRING" size="40"/>
+          <Column id="MON09_DV_PROMOTION1" type="STRING" size="40"/>
+          <Column id="MON09_DV_PROMOTION2" type="STRING" size="40"/>
+          <Column id="MON09_BR_PROMOTION1" type="STRING" size="40"/>
+          <Column id="MON09_FP_PROMOTION1" type="STRING" size="40"/>
+          <Column id="MON09_NEWREC_MNP_TOT" type="STRING" size="40"/>
+          <Column id="MON10_PROMO_TOT" type="STRING" size="40"/>
+          <Column id="MON10_DV_PROMOTION1" type="STRING" size="40"/>
+          <Column id="MON10_DV_PROMOTION2" type="STRING" size="40"/>
+          <Column id="MON10_BR_PROMOTION1" type="STRING" size="40"/>
+          <Column id="MON10_FP_PROMOTION1" type="STRING" size="40"/>
+          <Column id="MON10_NEWREC_MNP_TOT" type="STRING" size="40"/>
+          <Column id="MON11_PROMO_TOT" type="STRING" size="40"/>
+          <Column id="MON11_DV_PROMOTION1" type="STRING" size="40"/>
+          <Column id="MON11_DV_PROMOTION2" type="STRING" size="40"/>
+          <Column id="MON11_BR_PROMOTION1" type="STRING" size="40"/>
+          <Column id="MON11_FP_PROMOTION1" type="STRING" size="40"/>
+          <Column id="MON11_NEWREC_MNP_TOT" type="STRING" size="40"/>
+          <Column id="MON12_PROMO_TOT" type="STRING" size="40"/>
+          <Column id="MON12_DV_PROMOTION1" type="STRING" size="40"/>
+          <Column id="MON12_DV_PROMOTION2" type="STRING" size="40"/>
+          <Column id="MON12_BR_PROMOTION1" type="STRING" size="40"/>
+          <Column id="MON12_FP_PROMOTION1" type="STRING" size="40"/>
+          <Column id="MON12_NEWREC_MNP_TOT" type="STRING" size="40"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_WSSCD" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="ISRCORPCD" type="STRING" size="256"/>
+          <Column id="ISRCORPNM" type="STRING" size="256"/>
+          <Column id="NO_SORT" type="STRING" size="256"/>
+        </ColumnInfo>
+        <Rows>
+          <Row/>
+        </Rows>
+      </Dataset>
+      <Dataset id="ds_input" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="ISRCORPCD" size="20" type="STRING"/>
+          <Column id="ACCYYYY" size="8" type="STRING"/>
+          <Column id="ACCYYMM_S" size="12" type="STRING"/>
+          <Column id="ACCYYMM_E" size="12" type="STRING"/>
+          <Column id="TABINDEX" size="4" type="STRING"/>
+        </ColumnInfo>
+        <Rows>
+          <Row/>
+        </Rows>
+      </Dataset>
+    </Objects>
+    <Script type="xscript4.0"><![CDATA[/********************************************************************************
+ * Name			: DeductionReportManagement.xfdl
+ * Title			: 본사 공제내역 총괄
+ * Desc			: 본사 공제내역 총괄
+ * 작성자		: S.H.J
+ * 작성일		: 2016.05.11
+ * 변경사항	:  
+ *******************************************************************************/
+/*===============================================================================
+ * 1.FORM 변수 선언 영역
+ *=============================================================================*/
+ include "lib::comLib.xjs"; //공통함수 호출
+
+var fv_TabIndex = "";
+/*===============================================================================
+ * 2. Form oninit/onload event 처리
+ *=============================================================================*/
+/**
+ * 화면 온로드 이벤트
+ */
+function fn_onload(obj:Form, e:LoadEventInfo)
+{
+	gfn_loadForm(obj);
+	
+	// 보험사
+	fn_getWSSCD();
+}  
+
+
+// /**
+//  * 공통코드 후처리
+//  */
+// function fn_afterOnload()
+// {
+//     
+// }
+
+/*===============================================================================
+ * 3.FORM 공통 FUNCTION 영역 
+ *=============================================================================*/
+ 
+/**
+ * 조회
+ */
+function fn_search()
+{
+	var sISRCORPCD = comSys.transNullToEmpty(div_search.cbo_Insure.value);
+	var sACCYYMM_S = div_search.cp_periodMonthCal00.getData()[0]
+	var sACCYYMM_E = div_search.cp_periodMonthCal00.getData()[1]
+	var dsGbn = "";	
+	var	sDate = div_search.cp_yearCal00.getData();
+		fv_TabIndex = Tab00.tabindex;
+		
+		switch(fv_TabIndex){
+		case 0 :
+			dsGbn = "ds_tab00";
+			break;
+		case 1 :
+			dsGbn = "ds_tab01";
+			break;
+		case 2 :
+			dsGbn = "ds_tab02";
+			break;
+		case 3 :
+			dsGbn = "ds_tab03";
+			break;
+		case 4 :
+			dsGbn = "ds_tab04";
+			break;
+		case 5 :
+			dsGbn = "ds_tab05";
+			break;	
+		case 6 :
+			dsGbn = "ds_tab06";
+			break;
+		case 7 :
+			dsGbn = "ds_tab07";
+			break;
+		case 8 :
+			dsGbn = "ds_tab08";
+			break;
+		case 9 :
+			dsGbn = "ds_tab09";
+			break;
+		case 10 :
+			dsGbn = "ds_tab10";
+			break;
+		case 11 :
+			dsGbn = "ds_tab11";
+			break;
+	
+	}
+
+		ds_input.setColumn(0,"ISRCORPCD",sISRCORPCD);
+		ds_input.setColumn(0,"ACCYYYY",sDate);
+		ds_input.setColumn(0,"ACCYYMM_S",sACCYYMM_S);
+		ds_input.setColumn(0,"ACCYYMM_E",sACCYYMM_E);
+		ds_input.setColumn(0,"TABINDEX",fv_TabIndex);
+		
+		fsp_clear();
+		fsp_addSearch("company:DeductionReportManagement_s", false);
+		// connect the server 
+		fsp_callService(
+			""
+			,""
+			,"ds_input=ds_input"	// inDs
+			,dsGbn+"=ds_output"	// outDs
+			,""// args 
+			,"fn_afterSearch"
+			,true
+			);
+}
+
+ /**
+  * 엑셀 다운로드 호출
+  */
+ function fn_excel() {
+ 
+	fv_TabIndex = Tab00.tabindex;
+	var	dsGrid = "";
+	
+		switch(fv_TabIndex){
+		case 0 :
+			dsGrid = Tab00.tabpage1.exGrid00;
+			break;
+		case 1 :
+			dsGrid = Tab00.tabpage2.exGrid00;
+			break;
+		case 2 :
+			dsGrid = Tab00.tabpage3.exGrid00;
+			break;
+		case 3 :
+			dsGrid = Tab00.tabpage4.exGrid00;
+			break;
+		case 4 :
+			dsGrid = Tab00.tabpage5.exGrid00;
+			break;
+		case 5 :
+			dsGrid = Tab00.tabpage6.exGrid00;
+			break;	
+		case 6 :
+			dsGrid = Tab00.tabpage7.exGrid00;
+			break;
+		case 7 :
+			dsGrid = Tab00.tabpage8.exGrid00;
+			break;
+		case 8 :
+			dsGrid = Tab00.tabpage9.exGrid00;
+			break;
+		case 9 :
+			dsGrid = Tab00.tabpage10.exGrid00;
+			break;
+		case 10 :
+			dsGrid = Tab00.tabpage11.exGrid00;
+			break;
+		case 11 :
+			dsGrid = Tab00.tabpage12.exGrid00;
+			break;
+	
+	}
+	trace(dsGrid);
+
+if(comSys.showMsg(" 엑셀Export 작업을 진행하시겠습니까?","Q")){ 
+      comSys.exportExcel2(dsGrid, "","Sheet1",false);   
+   }
+   
+	
+}
+	
+
+ /**
+ * 출력
+ */
+
+function fn_print()
+{
+     this. print(false);
+}
+
+
+/*===============================================================================
+* 4.CALLBACK 콜백 처리부분
+*=============================================================================*/
+/**
+ * 조회 콜백
+ */
+
+function fn_afterSearch(ErrorCode, ErrorMsg)
+{	
+	fv_TabIndex = Tab00.tabindex;
+
+	switch(fv_TabIndex){
+		case 0 :
+			sta_gridListCnt00.text = comSys.getGridRowCntText(ds_tab00);
+			break;
+		case 1 :
+			sta_gridListCnt00.text = comSys.getGridRowCntText(ds_tab01);
+			break;
+		case 2 :
+			sta_gridListCnt00.text = comSys.getGridRowCntText(ds_tab02);
+			break;
+		case 3 :
+			sta_gridListCnt00.text = comSys.getGridRowCntText(ds_tab03);
+			break;
+		case 4 :
+			sta_gridListCnt00.text = comSys.getGridRowCntText(ds_tab04);
+			break;
+		case 5 :
+			sta_gridListCnt00.text = comSys.getGridRowCntText(ds_tab05);
+			break;	
+		case 6 :
+			sta_gridListCnt00.text = comSys.getGridRowCntText(ds_tab06);
+			break;
+		case 7 :
+			sta_gridListCnt00.text = comSys.getGridRowCntText(ds_tab07);
+			break;
+		case 8 :
+			sta_gridListCnt00.text = comSys.getGridRowCntText(ds_tab08);
+			break;
+		case 9 :
+			sta_gridListCnt00.text = comSys.getGridRowCntText(ds_tab09);
+			break;
+		case 10 :
+			sta_gridListCnt00.text = comSys.getGridRowCntText(ds_tab10);
+			break;
+		case 11 :
+			sta_gridListCnt00.text = comSys.getGridRowCntText(ds_tab11);
+			break;
+	
+	}
+
+
+	
+	 
+}
+ 
+
+/*===============================================================================
+* 5.사용자 FUNCTION 영역
+*=============================================================================*/
+/**
+ * 선택된 조직 최종값
+ */
+ function fn_ogranLastVal()
+{
+   var aData = div_search.exOrg_dept.getData();
+   var sDeptCd = "";
+
+   for(var i=0; i<aData.length; i++)
+   {
+        if(!Base.isEmpty(aData[i].code))  sDeptCd = aData[i].code;
+   }
+   
+   if(sDeptCd ==''){
+      sDeptCd = '0000000001';  /// 회사전체...
+      //comSys.showMsg("E0002","W",["조직을 선택하세요"]);
+   }
+   return sDeptCd;
+   
+ } 
+ 
+ /**
+ * 원수사 가져오기
+ */
+function fn_getWSSCD(){
+
+    fsp_clear();
+	fsp_addSearch("account:PayWithdrawPgm_Insure_s", false);
+	// connect the server 
+	fsp_callService(
+		""
+		,""
+		,"ds_input=ds_input"	// inDs
+		,"ds_WSSCD=ds_output"	// outDs
+		,""	// args 
+		,""
+		,true
+	);   	 
+}
+
+/*===============================================================================
+* 6.각 COMPONENT 별 EVENT 영역
+*=============================================================================*/]]></Script>
+  </Form>
+</FDL>

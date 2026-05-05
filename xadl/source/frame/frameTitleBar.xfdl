@@ -1,0 +1,112 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<FDL version="1.5">
+  <TypeDefinition url="..\default_typedef.xml"/>
+  <Form id="frameTitleBar" classname="frameTitleBar" inheritanceid="" position="absolute 0 0 600 27" titletext="New Form" ontimer="frameTitleBar_ontimer" onload="fn_onload">
+    <Layouts>
+      <Layout>
+        <Static id="sta_userNm" position2="absolute l:8 r:160 t:4 h:16" positiontype="position2" usedecorate="true" transparenthittest="true" class="sta_TF_Admin" text="박보험(Admin)  본사차장" wordwrap="none" style="border:1 none #808080ff ;color:#ffffffaa;"/>
+        <Static id="Static00" position2="absolute r:108 w:44 t:8 h:8" positiontype="position2" class="sta_TF_Bar"/>
+        <Button id="Button00" taborder="1" position2="absolute r:124 w:20 t:2 h:20" positiontype="position2" class="btn_TF_Message" tooltiptext="문자보내기" onclick="Button00_onclick" enable="false"/>
+        <Button id="Button01" taborder="2" class="btn_TF_Logout" position2="absolute r:42 w:65 t:2 h:20" positiontype="position2" tooltiptext="로그아웃." onclick="Button01_onclick" text="　 로그아웃" style="imagealign:left middle;color:#ffffffaa;padding:1 0 0 0;align:left middle;font:Gulim,8,bold; :mouseover {color:#ffffffff;}"/>
+        <Button id="Button02" taborder="3" class="btn_TF_PW" position2="absolute r:6 w:20 t:2 h:20" positiontype="position2" tooltiptext="비밀번호변경" onclick="Button02_onclick"/>
+        <Static id="Static01" class="sta_TF_Bar" position2="absolute r:22 w:12 t:8 h:8" positiontype="position2"/>
+        <Static id="test_ver" text="테스트DB 사용중 입니다." position2="absolute l:16 w:190 t:4 h:14" positiontype="position2" style="color:red;font:Gulim,10, bold;" visible="false"/>
+      </Layout>
+    </Layouts>
+    <Script type="xscript4.0"><![CDATA[/********************************************************************************
+ * Name			:  frameTitleBar.xfdl
+ * Title		: 타이틀바 화면
+ * Desc			: 타이틀바 화면
+ * 작성자		: 양경호
+ * 작성일		: 2015.12.29
+ * 변경사항	: 
+ *******************************************************************************/
+/*===============================================================================
+ * 1.FORM 변수 선언 영역
+ *=============================================================================*/
+ include "lib::comLib.xjs"; //공통함수 호출
+ 
+/*===============================================================================
+ * 2. Form oninit/onload event 처리
+ *=============================================================================*/
+/**
+ * 화면 온로드 이벤트
+ */
+function fn_onload(obj:Form, e:LoadEventInfo) {
+	gfn_loadForm(obj);
+	
+
+	
+	if(gv_action == "TEST_KGA_MAIN") test_ver.visible = true;
+	var sUserNm = gv_userName + " (" + gv_userId + ") "+gv_userDept +" "+comSys.getUserInfo("직책");
+	sta_userNm.text = sUserNm;
+}
+
+/*===============================================================================
+ * 3.FORM 공통 FUNCTION 영역 
+ *=============================================================================*/
+
+
+/*===============================================================================
+ * 4.CALLBACK 콜백 처리부분
+ *=============================================================================*/
+
+
+
+/*===============================================================================
+ * 5.사용자 FUNCTION 영역
+ *=============================================================================*/
+
+
+/*===============================================================================
+ * 6.각 COMPONENT 별 EVENT 영역
+ *=============================================================================*/
+/*function frameTitleBar_ontimer(obj:Form, e:TimerEventInfo) {
+	var sMM = gv_timer.substr(0,3);  // gv_timer = 6000 앞에 두자리...60분, 00 초.
+	var sSS = gv_timer.substr(3,2);
+	
+	var nMM;
+	var nSS;
+	
+	if(sSS == "00") {
+	    nMM = parseInt(sMM);
+	    
+	    --nMM;
+	    
+	    sSS = "59";
+	} else {
+	    nSS = parseInt(sSS);
+	    
+	    --nSS;
+	}
+	
+	if(!Base.isEmpty(nMM)) {
+	    sMM = (nMM.toString().length == 1) ? "0"+nMM : nMM.toString();
+	}
+	
+	if(!Base.isEmpty(nSS)) {
+	    sSS = (nSS.toString().length == 1) ? "0"+nSS : nSS.toString();
+	}
+
+    stc_timer.text = "<b v='true'>"+sMM+" : "+sSS+"</b>";
+    gv_timer = sMM+sSS;
+}
+*/
+// 로그아웃
+function Button01_onclick(obj:Button,  e:ClickEventInfo) {
+	if(comSys.showMsg("I0114","Q")) {
+	    application.exit();
+	}
+}
+
+// 비밀번호 변경
+function Button02_onclick(obj:Button,  e:ClickEventInfo) {
+	var rtn = comSys.openPopup("Mypage::ChangePassword_p01.xfdl", "ChangePassword_p01", "");
+}
+function Button00_onclick(obj:Button,  e:ClickEventInfo)
+{
+	var rtn = comSys.openPopup("Company::CustomerSMS.xfdl", "CustomerSMS", "");
+}
+]]></Script>
+  </Form>
+</FDL>

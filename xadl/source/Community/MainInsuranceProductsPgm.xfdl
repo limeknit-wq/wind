@@ -1,0 +1,612 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<FDL version="1.5">
+  <TypeDefinition url="..\default_typedef.xml"/>
+  <Form id="MainInsuranceProductsPgm" classname="MainInsuranceProductsPgm" inheritanceid="" position="absolute 0 0 1041 838" titletext="원수사별주력상품등록 " onload="fn_onload">
+    <Layouts>
+      <Layout>
+        <Static id="stc_40" text="15" visible="false" position="absolute 0 43 1041 58" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <Div id="div_search" taborder="1" position2="absolute l:0 r:0 t:0 h:43" positiontype="position2" scrollbars="none" class="div_WFSA_SearchBg">
+          <Layouts>
+            <Layout>
+              <Static id="sta_cdParentSearch" text="상품명" class="sta_WFSA_Label" position2="absolute l:20 w:200 t:10 h:21" positiontype="position2"/>
+              <Button id="btn_testCommonBtn" taborder="10" visible="false" position2="absolute r:0 w:16 t:1px h:18" positiontype="position2" style="background:cornflowerblue stretch 8,8 left top;"/>
+              <Static id="stc_09" text="20" visible="false" position2="absolute l:0 w:20 t:10 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_15" text="10" visible="false" position2="absolute l:20 r:20 t:31 h:10" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_35" text="10" visible="false" position2="absolute l:20 r:20 t:0 h:10" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_00" text="15" visible="false" position2="absolute l:65 w:15 t:10 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Edit id="edt_ItemNM" taborder="11" position2="absolute l:80 w:140 t:10 h:21" positiontype="position2" onkeydown="div_search_edt_ItemNM_onkeydown" imemode="hangul"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <PopupDiv id="pdp_commonBtn" text="PopupDiv00" position2="absolute l:1059 w:350 t:126 h:42" positiontype="position2" style="background:lightsteelblue;" visible="false">
+          <Layouts>
+            <Layout>
+              <Button id="btn_excel" taborder="18" text="엑셀" onclick="fn_excel" position2="absolute l:290 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_print" taborder="19" text="출력" onclick="fn_print" position2="absolute l:232 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_search" taborder="20" text="조회" onclick="fn_search" position2="absolute l:175 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_delete" taborder="21" text="삭제" onclick="fn_delete" position2="absolute l:117 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_edit" taborder="22" text="수정" onclick="fn_edit" position2="absolute l:60 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_save" taborder="23" text="저장" onclick="fn_save" position2="absolute l:3 w:56 t:4 h:34" positiontype="position2"/>
+            </Layout>
+          </Layouts>
+        </PopupDiv>
+        <Static id="stc_00" text="3" visible="false" position="absolute 766 77 1040 80" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <Static id="Static02" text="주력상품리스트" class="sta_WF_SubTitle" position2="absolute l:1 w:168 t:58 h:22" positiontype="position2"/>
+        <Grid id="grd_list" taborder="8" binddataset="ds_list" useinputpanel="false" cellsizingtype="col" cellsizebandtype="allband" treeusecheckbox="false" position2="absolute l:1 r:1 t:80 b:106" positiontype="position2" autofittype="col" oncellclick="grd_list_oncellclick">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="350"/>
+                <Column size="78"/>
+                <Column size="78"/>
+                <Column size="100"/>
+                <Column size="110"/>
+                <Column size="50"/>
+                <Column size="68"/>
+                <Column size="50"/>
+                <Column size="100"/>
+              </Columns>
+              <Rows>
+                <Row size="35" band="head"/>
+                <Row size="24"/>
+              </Rows>
+              <Band id="head">
+                <Cell displaytype="normal" text="상품명"/>
+                <Cell col="1" text="등록자"/>
+                <Cell col="2" text="등록일자"/>
+                <Cell col="3" displaytype="normal" text="상품코드"/>
+                <Cell col="4" displaytype="normal" text="상위메뉴코드"/>
+                <Cell col="5" displaytype="normal" text="레벨"/>
+                <Cell col="6" displaytype="normal" text="프로그램&#13;&#10;구분"/>
+                <Cell col="7" displaytype="normal" text="사용&#13;&#10;유무" wordwrap="char"/>
+                <Cell col="8" displaytype="normal" text="순서"/>
+              </Band>
+              <Band id="body">
+                <Cell displaytype="tree" edittype="tree" text="bind:상품분류명" treestartlevel="2" treelevel="bind:트리레벨"/>
+                <Cell col="1" style="align:center;" text="bind:등록사원"/>
+                <Cell col="2" style="align:center;" text="bind:등록일자"/>
+                <Cell col="3" displaytype="normal" style="align:center;" text="bind:상품분류코드"/>
+                <Cell col="4" displaytype="combo" style="align:center middle;" text="bind:상위분류코드" combodataset="ds_cdParent" combocodecol="상품분류코드" combodatacol="상품분류명" combodisplaynulltext="%" combodisplaynulltype="nulltext"/>
+                <Cell col="5" displaytype="normal" style="align:center;" text="bind:트리레벨"/>
+                <Cell col="6" displaytype="normal" style="align:center;" text="bind:폴더구분"/>
+                <Cell col="7" displaytype="checkbox" style="align:center;" text="bind:사용유무"/>
+                <Cell col="8" displaytype="normal" text="bind:표시순서"/>
+              </Band>
+            </Format>
+          </Formats>
+        </Grid>
+        <Div id="div_detail" taborder="9" position2="absolute l:1 r:-1 b:15 h:81" positiontype="position2">
+          <Layouts>
+            <Layout>
+              <Static id="stc_75" class="sta_WF_LabelBg" position2="absolute l:0 r:2 t:24 h:29" positiontype="position2"/>
+              <Static id="stc_cdProgram" text="상품코드" class="sta_WF_Label" position2="absolute l:0 w:84 t:24 h:29" positiontype="position2"/>
+              <Static id="stc_nmProgram" text="상품명" class="sta_WF_Label" position2="absolute l:262 w:84 t:24 h:29" positiontype="position2"/>
+              <Edit id="edt_cdProgram" taborder="107" inputmode="upper" inputtype="numberandenglish" class="comIndisp" position2="absolute l:87 w:172 t:28 h:21" style="accessibility:enable all '@stc_cdProgram' '';" positiontype="position2"/>
+              <Static id="stc_01" class="sta_WF_LabelBg" position2="absolute l:0 r:2 t:52 h:29" positiontype="position2"/>
+              <Static id="stc_cdParent" text="상위메뉴코드" class="sta_WF_Label" position2="absolute l:521 w:84 t:24 h:29" positiontype="position2"/>
+              <Combo id="cbo_cdParent" taborder="108" inputmode="upper" inputtype="numberandenglish" innerdataset="@ds_cdParent" codecolumn="상품분류코드" datacolumn="상품분류명" type="filter" position2="absolute l:608 w:170 t:28 h:21" style="accessibility:enable all '@stc_cdParent' '';" displaynulltext="%" positiontype="position2"/>
+              <Static id="stc_cdProgramGbn" text="폴더구분" class="sta_WF_Label" position2="absolute l:781 w:108 t:24 h:29" positiontype="position2"/>
+              <Combo id="cbo_cdProgramGbn" taborder="109" class="comIndisp" position2="absolute l:893 w:98 t:28 h:21" style="accessibility:enable all '@stc_cdProgramGbn' '';" positiontype="position2"/>
+              <Edit id="edt_nmProgram" taborder="110" class="comIndisp" position2="absolute l:349 w:169 t:28 h:21" style="accessibility:enable all '@stc_nmProgram' '';" positiontype="position2"/>
+              <Static id="stc_noDisplay" text="순서" class="sta_WF_Label" position2="absolute l:0 w:84 t:52 h:29" positiontype="position2"/>
+              <Static id="stc_noLevel" text="레벨" class="sta_WF_Label" position2="absolute l:262 w:84 t:52 h:29" positiontype="position2"/>
+              <Edit id="edt_noLevel" taborder="111" inputtype="number" maxlength="1" class="comIndisp" position2="absolute l:349 w:46 t:56 h:21" style="accessibility:enable all '@stc_noLevel' '';" positiontype="position2"/>
+              <CheckBox id="chk_ynUse" taborder="113" text="사용여부" value="0" truevalue="1" falsevalue="0" position2="absolute l:405 w:70 t:56 h:20" positiontype="position2"/>
+              <MaskEdit id="mae_noDisplay" taborder="154" mask="9,999" maskchar=" " class="comIndisp" position2="absolute l:87 w:172 t:56 h:21" style="accessibility:enable all '@stc_noDisplay' '';" positiontype="position2"/>
+              <Static id="stc_cdProgramGbn00" text="상품특징" class="sta_WF_Label" position2="absolute l:521 w:84 t:52 h:29" positiontype="position2"/>
+              <Button id="btn_reg" taborder="162" text="등록" position2="absolute l:608 w:43 t:54 h:25" class="btn_POP" positiontype="position2" onclick="div_detail_btn_reg_onclick" visible="false"/>
+              <Static id="Static00" text="주력상품 상세 등록" class="sta_WF_SubTitle" position2="absolute l:1 w:168 b:59 h:22" positiontype="position2"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Static id="stc_01" text="15" visible="false" position="absolute 2 732 1035 747" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <Static id="stc_02" text="15" visible="false" position="absolute 0 823 1041 838" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <Div id="Div00" taborder="10" position2="absolute r:0 w:316 t:56 h:22" positiontype="position2" text="Div00">
+          <Layouts>
+            <Layout>
+              <Button id="btn_03" taborder="0" text="행삭제" onclick="btn_03_onclick" class="btn_WF_GridDel" position2="absolute r:0 w:63 t:2 h:19" positiontype="position2"/>
+              <Button id="btn_02" taborder="1" text="행추가" onclick="btn_02_onclick" class="btn_WF_GridAdd" position2="absolute r:64 w:63 t:2 h:19" positiontype="position2"/>
+              <Button id="btn_01" taborder="2" text="행삽입" onclick="btn_01_onclick" class="btn_WF_GridInsert" position2="absolute r:128 w:63 t:2 h:19" positiontype="position2"/>
+              <Button id="btn_04" taborder="3" text="행복사" onclick="btn_04_onclick" class="btn_WF_GridCopy" position2="absolute r:192 w:63 t:2 h:19" positiontype="position2"/>
+              <Static id="sta_gridListCnt" text="[총 &lt;b v='true'&gt;0&lt;/b&gt; 건]" usedecorate="true" class="sta_WF_GridCount" position2="absolute r:263 w:69 t:3 h:19" positiontype="position2"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Radio id="Radio00" taborder="7" columncount="0" rowcount="1" index="0" codecolumn="codecolumn" datacolumn="datacolumn" value="0" direction="vertical" onitemchanged="Radio00_onitemchanged" position2="absolute l:120 w:99 t:61 h:16" positiontype="position2" style="font:Gulim,8;">
+          <Dataset id="innerdataset">
+            <ColumnInfo>
+              <Column id="codecolumn" size="256"/>
+              <Column id="datacolumn" size="256"/>
+            </ColumnInfo>
+            <Rows>
+              <Row>
+                <Col id="codecolumn">0</Col>
+                <Col id="datacolumn">접기</Col>
+              </Row>
+              <Row>
+                <Col id="codecolumn">1</Col>
+                <Col id="datacolumn">열기</Col>
+              </Row>
+            </Rows>
+          </Dataset>
+        </Radio>
+      </Layout>
+    </Layouts>
+    <Objects>
+      <Dataset id="ds_list" firefirstcount="0" firenextcount="0" useclientlayout="true" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="상품분류코드" type="STRING" size="10"/>
+          <Column id="상품분류명" type="STRING" size="100"/>
+          <Column id="상위분류코드" type="STRING" size="10"/>
+          <Column id="표시순서" type="BIGDECIMAL" size="20"/>
+          <Column id="트리레벨" type="INT" size="11"/>
+          <Column id="폴더구분" type="STRING" size="1"/>
+          <Column id="상품특징" type="STRING" size="10000"/>
+          <Column id="사용유무" type="STRING" size="1"/>
+          <Column id="등록사원" type="STRING" size="256"/>
+          <Column id="등록일자" type="STRING" size="256"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_cdParent" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="상품분류코드" type="STRING" size="10"/>
+          <Column id="상품분류명" type="STRING" size="100"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_input" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="상품명" type="STRING" size="100"/>
+          <Column id="상품분류코드" type="STRING" size="10"/>
+        </ColumnInfo>
+        <Rows>
+          <Row/>
+        </Rows>
+      </Dataset>
+      <Dataset id="ds_copy" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="상품분류코드" type="STRING" size="10"/>
+          <Column id="상품분류명" type="STRING" size="100"/>
+          <Column id="상위분류코드" type="STRING" size="10"/>
+          <Column id="표시순서" type="BIGDECIMAL" size="20"/>
+          <Column id="트리레벨" type="INT" size="11"/>
+          <Column id="폴더구분" type="STRING" size="1"/>
+          <Column id="상품특징" type="STRING" size="10000"/>
+          <Column id="사용유무" type="STRING" size="1"/>
+        </ColumnInfo>
+        <Rows>
+          <Row/>
+        </Rows>
+      </Dataset>
+      <Dataset id="ds_order" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="표시순서" type="BIGDECIMAL" size="20"/>
+        </ColumnInfo>
+      </Dataset>
+    </Objects>
+    <Bind>
+      <BindItem id="item0" compid="div_detail.edt_cdProgram" propid="value" datasetid="ds_list" columnid="상품분류코드"/>
+      <BindItem id="item1" compid="div_detail.mae_noDisplay" propid="value" datasetid="ds_list" columnid="표시순서"/>
+      <BindItem id="item2" compid="div_detail.edt_noLevel" propid="value" datasetid="ds_list" columnid="트리레벨"/>
+      <BindItem id="item3" compid="div_detail.edt_nmProgram" propid="value" datasetid="ds_list" columnid="상품분류명"/>
+      <BindItem id="item4" compid="div_detail.chk_ynUse" propid="value" datasetid="ds_list" columnid="사용유무"/>
+      <BindItem id="item5" compid="div_detail.cbo_cdParent" propid="value" datasetid="ds_list" columnid="상위분류코드"/>
+      <BindItem id="item6" compid="div_detail.cbo_cdProgramGbn" propid="value" datasetid="ds_list" columnid="폴더구분"/>
+    </Bind>
+    <Script type="xscript4.0"><![CDATA[/********************************************************************************
+ * Name			: MainInsuranceProductsPgm.xfdl
+ * Title		: 원수사별주력상품등록 
+ * Desc			: 원수사별주력상품등록 
+ * 작성자		: S.H.J
+ * 작성일		: 2016.09.27
+ * 변경사항	: 
+ *******************************************************************************/
+/*===============================================================================
+ * 1.FORM 변수 선언 영역
+ *=============================================================================*/
+ include "lib::comLib.xjs"; //공통함수 호출
+ 
+ var fv_viewMode; // 팝업창 뜰때 뷰모드 설정
+/*===============================================================================
+ * 2. Form oninit/onload event 처리
+ *=============================================================================*/
+/**
+ * 화면 온로드 이벤트
+ */
+function fn_onload(obj:Form, e:LoadEventInfo)
+{
+	gfn_loadForm(obj);
+ 
+	
+	if(pv_menuId == "MN220204" || pv_menuId == "MN020310"){ // 원수사별 주력상품 등록
+	
+		//밸리데이션 설정
+		div_detail.edt_cdProgram.valid = "required";
+		div_detail.edt_nmProgram.valid = "required";
+		div_detail.cbo_cdProgramGbn.valid = "required";
+		div_detail.mae_noDisplay.valid = "required";
+		div_detail.edt_noLevel.valid = "required,max:4";
+		
+		//팝업창 뷰모드 설정
+		fv_viewMode = false;
+		
+		//공통코드 설정
+		var param = [
+		
+		
+				 {code:"IS137", dsName:"ds_IS137",targetObj:grd_list,bindcolumn:"폴더구분",edit:"false"}
+				 ,{code:"IS137", dsName:"ds_IS137_1",targetObj:div_detail.cbo_cdProgramGbn}
+				  
+			];
+			
+		//공통코드 가져오기
+		gfn_comCode(param);	
+		
+		grd_list.deleteContentsCol(1);
+		grd_list.deleteContentsCol(1);
+	}	
+	else if(pv_menuId == "MN220205" || pv_menuId == "MN020311"){ // 원수사별 주력상품 목록 
+		
+		fv_viewMode = true;
+		grd_list.position2 = "absolute l:1 r:1 t:80 b:1";
+		Div00.visible = false;
+		div_detail.visible = false;
+		grd_list.deleteContentsCol(3);
+		grd_list.deleteContentsCol(3);
+		grd_list.deleteContentsCol(3);
+		grd_list.deleteContentsCol(3);
+		grd_list.deleteContentsCol(3);
+		grd_list.deleteContentsCol(3);
+		div_search.sta_cdParentSearch.text = "원수사별 주력상품 목록"; 
+		div_search.edt_ItemNM.visible = false;
+		
+		fn_dataSearch("L");  
+		
+		
+	}
+
+	
+}
+
+/**
+ * 공통코드 후처리
+ */
+function fn_afterOnload()
+{
+	fn_dataSearch("L");   
+}
+/*===============================================================================
+ * 3.FORM 공통 FUNCTION 영역 
+ *=============================================================================*/
+/**
+ * 리스트 조회 
+ */
+function fn_search()
+{
+	fn_dataSearch("L");   
+}
+
+/**
+ * 조회
+ */
+function fn_dataSearch(sMOD)
+{
+	var sDsGbn = "";
+	var sNM_Item = "";
+   
+   switch(sMOD){
+	case "F":
+		sDsGbn = "ds_cdParent=ds_output_MIP_1";
+		break;
+	case "L":
+		sDsGbn = "ds_list=ds_output_MIP_1";
+		sNM_Item = comSys.transNullToEmpty(div_search.edt_ItemNM.value);
+		break;
+   }
+	
+	ds_input.setColumn(0,"상품명",sNM_Item);
+	ds_input.setColumn(0,"상품분류코드","");
+	
+	fsp_clear();
+	fsp_addSearch("community:MainInsuranceProductsPgm_s", false);
+	
+	// connect the server 
+	fsp_callService(
+		""
+		,""
+		,"ds_input_MIP=ds_input"	// inDs
+		,sDsGbn	// outDs
+		,"MOD="+sMOD+" 파일조회여부=F"  	// args 
+		,"fn_afterSearch"
+		,true
+		,false
+		,false
+		,true
+	);    
+}
+
+/**
+ * 저장 호출
+ */
+function fn_save()
+{
+    //데이터셋의 데이터가 없으면 취소
+    if(ds_list.rowcount == 0) return;
+    
+    //저장할(변경또는 추가) 데이터가 없으면 취소
+    if(!comSys.isDsUpdateChk(ds_list))
+    {
+        comSys.showMsg("I0010","I");
+        
+        return;
+    }
+    
+    //밸리데이션 체크
+    if(!comValid.isValid(div_detail)) return;
+    
+    //저장하시겠습니까 질의
+    if(comSys.showMsg("C0001","Q"))
+    {
+		fsp_clear();
+		fsp_addSave(
+			"community:MainInsuranceProductsPgm_i"	// insert
+			, "community:MainInsuranceProductsPgm_u"	// update
+			, "community:MainInsuranceProductsPgm_d"	// delete
+			, ""	// flag column 명
+			, ""	// key sql id
+			, 0	// key 증가 값
+			, "" 
+			, 0 
+			, "N"	// 실행타입
+		);
+		// 서버 호출 
+		fsp_callService(
+			""
+			,""
+			,"ds_input_MIP=ds_list:U"	// inDs
+			,""	// outDs
+			,""	// args 
+			,"fn_afterSave"
+			,false
+		);
+	}
+}
+
+/**
+ * 행삽입
+ */
+function btn_01_onclick(obj:Button,  e:ClickEventInfo)
+{
+	if(ds_list.rowcount == 0) return;
+	
+	if(!comValid.isValid(div_detail)) return;
+	
+	var nRow = ds_list.rowposition+1;
+	var noLevel = ds_list.getColumn(ds_list.rowposition,"트리레벨");
+	ds_list.insertRow(nRow);
+	ds_list.setColumn(nRow,"트리레벨",noLevel);
+	ds_list.setColumn(nRow,"사용유무","0");
+	//ds_list.setColumn(nRow,"REG_NOEMP",gv_userId);
+	
+	ds_list.rowposition = nRow;
+	
+}
+
+/**
+ * 행추가
+ */
+function btn_02_onclick(obj:Button,  e:ClickEventInfo)
+{
+    //if(ds_list.rowcount == 0) return;
+	
+	if(!comValid.isValid(div_detail)) return;
+	
+	var nRow = ds_list.addRow();
+	
+	ds_list.rowposition = nRow;	
+}
+
+/**
+ * 행삭제
+ */
+function btn_03_onclick(obj:Button,  e:ClickEventInfo)
+{
+	
+    if(ds_list.rowcount == 0) return;
+ 
+	ds_list.enableevent = false;
+	ds_list.deleteRow(ds_list.rowposition);
+	ds_list.enableevent = true;
+	
+	
+	
+}
+
+/**
+ * 행복사
+ */
+function btn_04_onclick(obj:Button,  e:ClickEventInfo)
+{
+	if (ds_list.rowcount == 0)
+	{
+		alert("복사할 행이 없습니다.")
+		return;
+	}	
+    var rRow = ds_list.rowposition;  // 현재위치  
+	var nRow = rRow + 1;		     // 복사할위치
+	ds_list.insertRow(nRow);	
+	ds_list.copyRow(nRow,ds_list,rRow);     
+	ds_list.rowposition = nRow;   
+	
+	// 20170309 s 행복사 시 값을 수정할 수 있도록 한다.
+	div_detail.edt_cdProgram.enable = true;
+}
+
+/*===============================================================================
+* 4.CALLBACK 콜백 처리부분
+*=============================================================================*/
+/**
+ * 조회 콜백
+ */
+function fn_afterSearch(ErrorCode, ErrorMsg, TrId) 
+{
+	if(TrId == "L"){
+		Div00.sta_gridListCnt.text = comSys.getGridRowCntText(ds_list);
+		//상위코드 조회
+		fn_dataSearch("F");
+    }
+}
+
+/**
+ * 저장 콜백
+ */
+function fn_afterSave(ErrorCode, ErrorMsg) 
+{
+    if(ErrorCode < 0)
+    {
+        comSys.showMsg("E0002","W",["저장"]);
+    }
+    else
+    {
+        comSys.showMsg("I0004","I");
+        fn_search("L");
+    }
+}
+
+
+
+/*===============================================================================
+* 5.사용자 FUNCTION 영역
+*=============================================================================*/
+
+/*===============================================================================
+* 6.각 COMPONENT 별 EVENT 영역
+*=============================================================================*/
+
+function Radio00_onitemchanged(obj:Radio, e:ItemChangeEventInfo)
+{
+	if(obj.value=='1'){
+	   grd_list.treeinitstatus= "expand,all"; 
+	} // 접기
+	else {
+	   grd_list.treeinitstatus= "collapse,all";
+	   grd_list.setTreeStatus(0,true);
+	}
+}
+/**
+* ENTER키로 조회
+*/
+function div_search_edt_ItemNM_onkeydown(obj:Edit, e:KeyEventInfo)
+{
+	if(e.keycode == 13){
+		fn_search();
+	}
+}
+
+/**
+* 주력상품 등록
+*/
+function fn_openDetailpop()
+{
+    if(!comValid.isValid(div_detail)) return;
+    
+	var sCD_Item = ds_list.getColumn(ds_list.rowposition,"상품분류코드");
+  	var sNM_Item = ds_list.getColumn(ds_list.rowposition,"상품분류명");
+  	var sYN = "F";
+  	
+  	if(ds_list.getRowType(ds_list.rowposition) == Dataset.ROWTYPE_INSERT)
+	{
+		sYN = "T";
+	}
+  	
+
+  	ds_copy.copyRow(0,ds_list,ds_list.rowposition);
+  	
+//   	var sOption = "";
+//   	switch(pv_menuId){
+// 		case "MN020304":
+// 			sOption = "resizable=true"; 
+// 			break;
+// 		case "MN020305":
+// 			sOption = "autosize=false,width=1200,height=838,resizable=true"; 
+// 			break;
+//   	}
+
+	var oArgs = {pv_CdItem: sCD_Item,
+				 pv_DataSet: ds_copy,
+				 pv_viewMode: fv_viewMode
+	             };  
+	             
+	             
+	
+	 
+    var rtn = comSys.openPopup("Community::MainInsuranceProductsPgm_p01.xfdl", "MainInsuranceProductsPgm_p01", oArgs, "autosize=false,width=1200,height=838,resizable=true");	
+       
+ }
+ 
+/**
+* 주력상품 등록버튼
+*/
+function div_detail_btn_reg_onclick(obj:Button,  e:ClickEventInfo)
+{
+	fn_openDetailpop();
+}
+
+/**
+* 주력상품 클릭시..
+*/
+function grd_list_oncellclick(obj:Grid, e:GridClickEventInfo)
+{	
+  
+	if(ds_list.rowcount == 0){ 
+		div_detail.btn_reg.visible = false;			
+	}else{
+		div_detail.btn_reg.visible = true;
+	}
+	
+	if(pv_menuId == "MN220204" || pv_menuId == "MN020310"){   // MN020304
+		var sGbn = ds_list.getColumn(ds_list.rowposition,"폴더구분");		
+		
+		switch(sGbn){
+			case "G":
+				div_detail.btn_reg.visible = true;
+				break;
+			case "F":
+				div_detail.btn_reg.visible = false;
+				break;
+		}
+ 
+		if(ds_list.getRowType(ds_list.rowposition) == Dataset.ROWTYPE_INSERT)
+		{
+			div_detail.edt_cdProgram.enable = true;
+		}
+		else
+		{
+			div_detail.edt_cdProgram.enable = false;
+		}
+				
+	}
+ 
+	if(e.clickitem != "treebutton")
+    {
+        if(obj.isTreeLeafRow(e.row))
+        {	
+			if(pv_menuId == "MN220205" || pv_menuId == "MN020311"){
+				fn_openDetailpop();
+			}
+			
+		}
+		else
+		{
+		    var nTreeRow = obj.getTreeRow(e.row);
+		    
+		    var bStatus = (obj.getTreeStatus(nTreeRow)) ? false : true;
+
+	        obj.setTreeStatus(nTreeRow,bStatus);
+ 
+		}
+	}
+	
+}	
+]]></Script>
+  </Form>
+</FDL>

@@ -1,0 +1,538 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<FDL version="1.5">
+  <TypeDefinition url="..\default_typedef.xml"/>
+  <Form id="FAPremiumSalaryRowRecordsV5" classname="FAPremiumSalaryRowRecordsV5" inheritanceid="" position="absolute 0 0 1041 838" titletext="FP정산결과 건별리스트" onload="fn_onload" onkeydown="fn_onkeydown">
+    <Layouts>
+      <Layout>
+        <Static id="stc_40" text="15" visible="false" position="absolute 0 69 1041 84" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <PopupDiv id="pdp_commonBtn" text="PopupDiv00" position2="absolute l:1059 w:350 t:126 h:42" positiontype="position2" style="background:lightsteelblue;" visible="false">
+          <Layouts>
+            <Layout>
+              <Button id="btn_excel" taborder="24" text="엑셀" onclick="fn_excel" position2="absolute l:290 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_print" taborder="25" text="출력" onclick="fn_print" position2="absolute l:232 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_search" taborder="26" text="조회" onclick="fn_search" position2="absolute l:175 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_delete" taborder="27" text="삭제" onclick="fn_delete" position2="absolute l:117 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_new" taborder="28" text="신규" onclick="fn_new" position2="absolute l:60 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_save" taborder="29" text="저장" onclick="fn_save" position2="absolute l:3 w:56 t:4 h:34" positiontype="position2"/>
+            </Layout>
+          </Layouts>
+        </PopupDiv>
+        <Static id="st_STitle" text="FP정산결과 건별리스트" class="sta_WF_SubTitle" position2="absolute l:2 w:230 t:97 h:21" positiontype="position2"/>
+        <Div id="div_search" taborder="5" position2="absolute l:0 r:0 t:0 h:69" positiontype="position2" scrollbars="none" class="div_WFSA_SearchBg">
+          <Layouts>
+            <Layout>
+              <Static id="sta_dept" text="업적년월" class="sta_WFSA_Label" position2="absolute l:20 w:75 t:36 h:21" positiontype="position2"/>
+              <Button id="btn_testCommonBtn" taborder="33" visible="false" position2="absolute r:0 w:16 t:1px h:18" style="background:cornflowerblue stretch 8,8 left top;" positiontype="position2"/>
+              <Static id="stc_09" text="20" visible="false" position2="absolute l:0 w:20 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_35" text="10" visible="false" position2="absolute l:20 r:20 t:0 h:10" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_00" text="15" visible="false" position2="absolute l:83 w:15 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_01" text="10" visible="false" position2="absolute l:20 r:20 t:57 h:10" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <cp_monthCal id="cp_monthCal00" position2="absolute l:98 w:109 t:36 h:21" titletext="monthCalendar" taborder="34" text="cp_monthCal00" scrollbars="none" positiontype="position2"/>
+              <Static id="stc_03" text="15" visible="false" position2="absolute l:496 w:15 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="sta_dept00" text="조직" class="sta_WFSA_Label" position2="absolute l:20 w:43 t:10 h:21" positiontype="position2"/>
+              <Static id="stc_04" text="5" visible="false" position2="absolute l:19 w:1001 t:31 h:5" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_05" text="20" visible="false" position2="absolute l:0 w:20 t:36 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_06" text="15" visible="false" position2="absolute l:83 w:15 t:36 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="sta_FP00" text="사원번호" class="sta_WFSA_Label" position2="absolute l:222 w:84 t:36 h:21" positiontype="position2"/>
+              <Static id="stc_07" text="15" visible="false" position2="absolute l:207 w:15 t:36 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_08" text="15" visible="false" position2="absolute l:284 w:15 t:36 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Edit id="edt_btn18Nm" taborder="36" position2="absolute l:299 w:64 t:36 h:21" positiontype="position2" style="color:black;accessibility:enable all '@stc_nmProgram' '';" readonly="true" enable="false"/>
+              <Button id="btn_fp_search" taborder="37" onclick="div_detail00_btn_00_onclick" class="btn_WF_Search" position2="absolute l:429 w:24 t:36 h:21" positiontype="position2"/>
+              <Edit id="edt_btn18Nm02" taborder="38" position2="absolute l:364 w:64 t:36 h:21" positiontype="position2" style="accessibility:enable all '@stc_nmProgram' '';" enable="false"/>
+              <exOrgan id="exOrg_dept" taborder="39" position2="absolute l:98 w:495 t:10 h:21" positiontype="position2" text="exOrgan00" scrollbars="none" SetComboCnt="3" SetDeptCode="0000000001" SetCallEvent=""/>
+              <Button id="Button00" taborder="40" text="엑셀2" position2="absolute r:19 w:40 t:11 h:20" positiontype="position2" tooltiptext="※엑셀 버튼으로 다운로드가 안될시 사용하세요※" style="background:lightgrey;color:dimgray;align:center;font:dotum,8;" visible="true" onclick="div_search_Button00_onclick"/>
+              <Static id="sta_Search02" text="점포명" class="sta_WFSA_Label" position2="absolute l:468 w:56 t:37 h:21" positiontype="position2"/>
+              <Edit id="edt_nmJumpo" taborder="41" imemode="hangul" onkeydown="div_search_edt_nmKorname01_onkeydown" position2="absolute l:531 w:116 t:36 h:21" positiontype="position2" inputmode="normal"/>
+              <Static id="stc_02" text="15" visible="false" position2="absolute l:453 w:15 t:36 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_10" text="15" visible="false" position2="absolute l:516 w:15 t:36 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Static id="sta_cdAuthority02" expr="expr:gf_IsEmpty1(div_search.cp_quarterCal00.msk_quarter.value)" text="2nd" position2="absolute l:198 w:36 t:63 h:21" positiontype="position2" style="align:right middle;font:arial,9,bold;"/>
+        <Div id="Div00" taborder="8" text="Div00" position2="absolute l:2 r:2 t:92 b:2" positiontype="position2">
+          <Layouts>
+            <Layout>
+              <exGrid id="exGrid00" taborder="0" autoenter="select" useinputpanel="false" cellsizingtype="col" cellsizebandtype="allband" cellmovingtype="col" tooltiptype="hover" UseSort="true" UseAllCheck="true" UseFilter="true" UseFixCol="true" UseFind="true" UseExport="true" UseCopy="true" position2="absolute l:2 r:2 t:28 b:2" positiontype="position2" binddataset="ds_output" selecttype="area">
+                <Formats>
+                  <Format id="default">
+                    <Columns>
+                      <Column size="40"/>
+                      <Column size="110"/>
+                      <Column size="60"/>
+                      <Column size="60"/>
+                      <Column size="110"/>
+                      <Column size="75"/>
+                      <Column size="100"/>
+                      <Column size="45"/>
+                      <Column size="45"/>
+                      <Column size="45"/>
+                      <Column size="60"/>
+                      <Column size="80"/>
+                      <Column size="80"/>
+                      <Column size="70"/>
+                      <Column size="45"/>
+                      <Column size="80"/>
+                      <Column size="55"/>
+                      <Column size="55"/>
+                      <Column size="80"/>
+                      <Column size="120"/>
+                    </Columns>
+                    <Rows>
+                      <Row size="35" band="head"/>
+                      <Row size="24"/>
+                    </Rows>
+                    <Band id="head">
+                      <Cell text="No"/>
+                      <Cell col="1" text="지점"/>
+                      <Cell col="2" text="사번"/>
+                      <Cell col="3" text="성명"/>
+                      <Cell col="4" text="수수료종류"/>
+                      <Cell col="5" text="보험사"/>
+                      <Cell col="6" text="증권번호"/>
+                      <Cell col="7" text="도래&#13;&#10;회차"/>
+                      <Cell col="8" text="납입&#13;&#10;회차"/>
+                      <Cell col="9" text="상태"/>
+                      <Cell col="10" text="계약자"/>
+                      <Cell col="11" text="보험료"/>
+                      <Cell col="12" text="지급&#13;&#10;수수료"/>
+                      <Cell col="13" text="성과&#13;&#10;수수료"/>
+                      <Cell col="14" text="건수"/>
+                      <Cell col="15" text="환산&#13;&#10;(수정)P"/>
+                      <Cell col="16" text="K율"/>
+                      <Cell col="17" text="가산율"/>
+                      <Cell col="18" text="K성적"/>
+                      <Cell col="19" text="비고"/>
+                    </Band>
+                    <Band id="body">
+                      <Cell style="align:center;" expr="currow+1"/>
+                      <Cell col="1" style="background:EXPR(ROW_TYPE == &quot;0&quot;  ? &quot;#BAD8CA&quot; : ROW_TYPE == &quot;1&quot; ? &quot;#D6C9D0&quot; : ROW_TYPE == &quot;F0101&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F0102&quot; ? &quot;#FFFFCC&quot; : ROW_TYPE == &quot;F0201&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F0202&quot; ? &quot;#E9E1C8&quot; : ROW_TYPE == &quot;F0301&quot; ? &quot;#FFFFCC&quot; : ROW_TYPE == &quot;F0401&quot; ? &quot;#DAEBFC&quot; : ROW_TYPE == &quot;F2001&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F3001&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3003&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3004&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3005&quot; ? &quot;#FFCCCC&quot; : &quot;#FFFFFF&quot;);background2:EXPR(ROW_TYPE == &quot;0&quot;  ? &quot;#BAD8CA&quot; : ROW_TYPE == &quot;1&quot; ? &quot;#D6C9D0&quot; : ROW_TYPE == &quot;F0101&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F0102&quot; ? &quot;#FFFFCC&quot; : ROW_TYPE == &quot;F0201&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F0202&quot; ? &quot;#E9E1C8&quot; : ROW_TYPE == &quot;F0301&quot; ? &quot;#FFFFCC&quot; : ROW_TYPE == &quot;F0401&quot; ? &quot;#DAEBFC&quot; : ROW_TYPE == &quot;F2001&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F3001&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3003&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3004&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3005&quot; ? &quot;#FFCCCC&quot; : &quot;#FFFFFF&quot;);" text="bind:NM_BRANCH" suppress="1"/>
+                      <Cell col="2" style="align:center;background:EXPR(ROW_TYPE == &quot;0&quot;  ? &quot;#BAD8CA&quot; : ROW_TYPE == &quot;1&quot; ? &quot;#D6C9D0&quot; : ROW_TYPE == &quot;F0101&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F0102&quot; ? &quot;#FFFFCC&quot; : ROW_TYPE == &quot;F0201&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F0202&quot; ? &quot;#E9E1C8&quot; : ROW_TYPE == &quot;F0301&quot; ? &quot;#FFFFCC&quot; : ROW_TYPE == &quot;F0401&quot; ? &quot;#DAEBFC&quot; : ROW_TYPE == &quot;F2001&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F3001&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3003&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3004&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3005&quot; ? &quot;#FFCCCC&quot; : &quot;#FFFFFF&quot;);background2:EXPR(ROW_TYPE == &quot;0&quot;  ? &quot;#BAD8CA&quot; : ROW_TYPE == &quot;1&quot; ? &quot;#D6C9D0&quot; : ROW_TYPE == &quot;F0101&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F0102&quot; ? &quot;#FFFFCC&quot; : ROW_TYPE == &quot;F0201&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F0202&quot; ? &quot;#E9E1C8&quot; : ROW_TYPE == &quot;F0301&quot; ? &quot;#FFFFCC&quot; : ROW_TYPE == &quot;F0401&quot; ? &quot;#DAEBFC&quot; : ROW_TYPE == &quot;F2001&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F3001&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3003&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3004&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3005&quot; ? &quot;#FFCCCC&quot; : &quot;#FFFFFF&quot;);" text="bind:NO_EMP" suppress="1"/>
+                      <Cell col="3" style="align:center;background:EXPR(ROW_TYPE == &quot;0&quot;  ? &quot;#BAD8CA&quot; : ROW_TYPE == &quot;1&quot; ? &quot;#D6C9D0&quot; : ROW_TYPE == &quot;F0101&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F0102&quot; ? &quot;#FFFFCC&quot; : ROW_TYPE == &quot;F0201&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F0202&quot; ? &quot;#E9E1C8&quot; : ROW_TYPE == &quot;F0301&quot; ? &quot;#FFFFCC&quot; : ROW_TYPE == &quot;F0401&quot; ? &quot;#DAEBFC&quot; : ROW_TYPE == &quot;F2001&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F3001&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3003&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3004&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3005&quot; ? &quot;#FFCCCC&quot; : &quot;#FFFFFF&quot;);background2:EXPR(ROW_TYPE == &quot;0&quot;  ? &quot;#BAD8CA&quot; : ROW_TYPE == &quot;1&quot; ? &quot;#D6C9D0&quot; : ROW_TYPE == &quot;F0101&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F0102&quot; ? &quot;#FFFFCC&quot; : ROW_TYPE == &quot;F0201&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F0202&quot; ? &quot;#E9E1C8&quot; : ROW_TYPE == &quot;F0301&quot; ? &quot;#FFFFCC&quot; : ROW_TYPE == &quot;F0401&quot; ? &quot;#DAEBFC&quot; : ROW_TYPE == &quot;F2001&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F3001&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3003&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3004&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3005&quot; ? &quot;#FFCCCC&quot; : &quot;#FFFFFF&quot;);" text="bind:NM_KORNAME" suppress="1"/>
+                      <Cell col="4" style="background:EXPR(ROW_TYPE == &quot;0&quot;  ? &quot;#BAD8CA&quot; : ROW_TYPE == &quot;1&quot; ? &quot;#D6C9D0&quot; : ROW_TYPE == &quot;F0101&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F0102&quot; ? &quot;#FFFFCC&quot; : ROW_TYPE == &quot;F0201&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F0202&quot; ? &quot;#E9E1C8&quot; : ROW_TYPE == &quot;F0301&quot; ? &quot;#FFFFCC&quot; : ROW_TYPE == &quot;F0401&quot; ? &quot;#DAEBFC&quot; : ROW_TYPE == &quot;F2001&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F3001&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3003&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3004&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3005&quot; ? &quot;#FFCCCC&quot; : &quot;#FFFFFF&quot;);background2:EXPR(ROW_TYPE == &quot;0&quot;  ? &quot;#BAD8CA&quot; : ROW_TYPE == &quot;1&quot; ? &quot;#D6C9D0&quot; : ROW_TYPE == &quot;F0101&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F0102&quot; ? &quot;#FFFFCC&quot; : ROW_TYPE == &quot;F0201&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F0202&quot; ? &quot;#E9E1C8&quot; : ROW_TYPE == &quot;F0301&quot; ? &quot;#FFFFCC&quot; : ROW_TYPE == &quot;F0401&quot; ? &quot;#DAEBFC&quot; : ROW_TYPE == &quot;F2001&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F3001&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3003&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3004&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3005&quot; ? &quot;#FFCCCC&quot; : &quot;#FFFFFF&quot;);" text="bind:ACCITEMNAME"/>
+                      <Cell col="5" style="align:center;background:EXPR(ROW_TYPE == &quot;0&quot;  ? &quot;#BAD8CA&quot; : ROW_TYPE == &quot;1&quot; ? &quot;#D6C9D0&quot; : ROW_TYPE == &quot;F0101&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F0102&quot; ? &quot;#FFFFCC&quot; : ROW_TYPE == &quot;F0201&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F0202&quot; ? &quot;#E9E1C8&quot; : ROW_TYPE == &quot;F0301&quot; ? &quot;#FFFFCC&quot; : ROW_TYPE == &quot;F0401&quot; ? &quot;#DAEBFC&quot; : ROW_TYPE == &quot;F2001&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F3001&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3003&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3004&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3005&quot; ? &quot;#FFCCCC&quot; : &quot;#FFFFFF&quot;);background2:EXPR(ROW_TYPE == &quot;0&quot;  ? &quot;#BAD8CA&quot; : ROW_TYPE == &quot;1&quot; ? &quot;#D6C9D0&quot; : ROW_TYPE == &quot;F0101&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F0102&quot; ? &quot;#FFFFCC&quot; : ROW_TYPE == &quot;F0201&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F0202&quot; ? &quot;#E9E1C8&quot; : ROW_TYPE == &quot;F0301&quot; ? &quot;#FFFFCC&quot; : ROW_TYPE == &quot;F0401&quot; ? &quot;#DAEBFC&quot; : ROW_TYPE == &quot;F2001&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F3001&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3003&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3004&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3005&quot; ? &quot;#FFCCCC&quot; : &quot;#FFFFFF&quot;);" text="bind:ISRCORPNM"/>
+                      <Cell col="6" style="background:EXPR(ROW_TYPE == &quot;0&quot;  ? &quot;#BAD8CA&quot; : ROW_TYPE == &quot;1&quot; ? &quot;#D6C9D0&quot; : ROW_TYPE == &quot;F0101&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F0102&quot; ? &quot;#FFFFCC&quot; : ROW_TYPE == &quot;F0201&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F0202&quot; ? &quot;#E9E1C8&quot; : ROW_TYPE == &quot;F0301&quot; ? &quot;#FFFFCC&quot; : ROW_TYPE == &quot;F0401&quot; ? &quot;#DAEBFC&quot; : ROW_TYPE == &quot;F2001&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F3001&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3003&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3004&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3005&quot; ? &quot;#FFCCCC&quot; : &quot;#FFFFFF&quot;);background2:EXPR(ROW_TYPE == &quot;0&quot;  ? &quot;#BAD8CA&quot; : ROW_TYPE == &quot;1&quot; ? &quot;#D6C9D0&quot; : ROW_TYPE == &quot;F0101&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F0102&quot; ? &quot;#FFFFCC&quot; : ROW_TYPE == &quot;F0201&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F0202&quot; ? &quot;#E9E1C8&quot; : ROW_TYPE == &quot;F0301&quot; ? &quot;#FFFFCC&quot; : ROW_TYPE == &quot;F0401&quot; ? &quot;#DAEBFC&quot; : ROW_TYPE == &quot;F2001&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F3001&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3003&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3004&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3005&quot; ? &quot;#FFCCCC&quot; : &quot;#FFFFFF&quot;);" text="bind:CONTACTNO"/>
+                      <Cell col="7" style="align:center;background:EXPR(ROW_TYPE == &quot;0&quot;  ? &quot;#BAD8CA&quot; : ROW_TYPE == &quot;1&quot; ? &quot;#D6C9D0&quot; : ROW_TYPE == &quot;F0101&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F0102&quot; ? &quot;#FFFFCC&quot; : ROW_TYPE == &quot;F0201&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F0202&quot; ? &quot;#E9E1C8&quot; : ROW_TYPE == &quot;F0301&quot; ? &quot;#FFFFCC&quot; : ROW_TYPE == &quot;F0401&quot; ? &quot;#DAEBFC&quot; : ROW_TYPE == &quot;F2001&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F3001&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3003&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3004&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3005&quot; ? &quot;#FFCCCC&quot; : &quot;#FFFFFF&quot;);background2:EXPR(ROW_TYPE == &quot;0&quot;  ? &quot;#BAD8CA&quot; : ROW_TYPE == &quot;1&quot; ? &quot;#D6C9D0&quot; : ROW_TYPE == &quot;F0101&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F0102&quot; ? &quot;#FFFFCC&quot; : ROW_TYPE == &quot;F0201&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F0202&quot; ? &quot;#E9E1C8&quot; : ROW_TYPE == &quot;F0301&quot; ? &quot;#FFFFCC&quot; : ROW_TYPE == &quot;F0401&quot; ? &quot;#DAEBFC&quot; : ROW_TYPE == &quot;F2001&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F3001&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3003&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3004&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3005&quot; ? &quot;#FFCCCC&quot; : &quot;#FFFFFF&quot;);" text="bind:NEXT_TIMES"/>
+                      <Cell col="8" style="align:center;background:EXPR(ROW_TYPE == &quot;0&quot;  ? &quot;#BAD8CA&quot; : ROW_TYPE == &quot;1&quot; ? &quot;#D6C9D0&quot; : ROW_TYPE == &quot;F0101&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F0102&quot; ? &quot;#FFFFCC&quot; : ROW_TYPE == &quot;F0201&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F0202&quot; ? &quot;#E9E1C8&quot; : ROW_TYPE == &quot;F0301&quot; ? &quot;#FFFFCC&quot; : ROW_TYPE == &quot;F0401&quot; ? &quot;#DAEBFC&quot; : ROW_TYPE == &quot;F2001&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F3001&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3003&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3004&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3005&quot; ? &quot;#FFCCCC&quot; : &quot;#FFFFFF&quot;);background2:EXPR(ROW_TYPE == &quot;0&quot;  ? &quot;#BAD8CA&quot; : ROW_TYPE == &quot;1&quot; ? &quot;#D6C9D0&quot; : ROW_TYPE == &quot;F0101&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F0102&quot; ? &quot;#FFFFCC&quot; : ROW_TYPE == &quot;F0201&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F0202&quot; ? &quot;#E9E1C8&quot; : ROW_TYPE == &quot;F0301&quot; ? &quot;#FFFFCC&quot; : ROW_TYPE == &quot;F0401&quot; ? &quot;#DAEBFC&quot; : ROW_TYPE == &quot;F2001&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F3001&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3003&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3004&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3005&quot; ? &quot;#FFCCCC&quot; : &quot;#FFFFFF&quot;);" text="bind:PAIDTIMES"/>
+                      <Cell col="9" style="align:center;background:EXPR(ROW_TYPE == &quot;0&quot;  ? &quot;#BAD8CA&quot; : ROW_TYPE == &quot;1&quot; ? &quot;#D6C9D0&quot; : ROW_TYPE == &quot;F0101&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F0102&quot; ? &quot;#FFFFCC&quot; : ROW_TYPE == &quot;F0201&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F0202&quot; ? &quot;#E9E1C8&quot; : ROW_TYPE == &quot;F0301&quot; ? &quot;#FFFFCC&quot; : ROW_TYPE == &quot;F0401&quot; ? &quot;#DAEBFC&quot; : ROW_TYPE == &quot;F2001&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F3001&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3003&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3004&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3005&quot; ? &quot;#FFCCCC&quot; : &quot;#FFFFFF&quot;);background2:EXPR(ROW_TYPE == &quot;0&quot;  ? &quot;#BAD8CA&quot; : ROW_TYPE == &quot;1&quot; ? &quot;#D6C9D0&quot; : ROW_TYPE == &quot;F0101&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F0102&quot; ? &quot;#FFFFCC&quot; : ROW_TYPE == &quot;F0201&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F0202&quot; ? &quot;#E9E1C8&quot; : ROW_TYPE == &quot;F0301&quot; ? &quot;#FFFFCC&quot; : ROW_TYPE == &quot;F0401&quot; ? &quot;#DAEBFC&quot; : ROW_TYPE == &quot;F2001&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F3001&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3003&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3004&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3005&quot; ? &quot;#FFCCCC&quot; : &quot;#FFFFFF&quot;);" text="bind:CONTRACT_ST"/>
+                      <Cell col="10" style="align:center;background:EXPR(ROW_TYPE == &quot;0&quot;  ? &quot;#BAD8CA&quot; : ROW_TYPE == &quot;1&quot; ? &quot;#D6C9D0&quot; : ROW_TYPE == &quot;F0101&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F0102&quot; ? &quot;#FFFFCC&quot; : ROW_TYPE == &quot;F0201&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F0202&quot; ? &quot;#E9E1C8&quot; : ROW_TYPE == &quot;F0301&quot; ? &quot;#FFFFCC&quot; : ROW_TYPE == &quot;F0401&quot; ? &quot;#DAEBFC&quot; : ROW_TYPE == &quot;F2001&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F3001&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3003&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3004&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3005&quot; ? &quot;#FFCCCC&quot; : &quot;#FFFFFF&quot;);background2:EXPR(ROW_TYPE == &quot;0&quot;  ? &quot;#BAD8CA&quot; : ROW_TYPE == &quot;1&quot; ? &quot;#D6C9D0&quot; : ROW_TYPE == &quot;F0101&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F0102&quot; ? &quot;#FFFFCC&quot; : ROW_TYPE == &quot;F0201&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F0202&quot; ? &quot;#E9E1C8&quot; : ROW_TYPE == &quot;F0301&quot; ? &quot;#FFFFCC&quot; : ROW_TYPE == &quot;F0401&quot; ? &quot;#DAEBFC&quot; : ROW_TYPE == &quot;F2001&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F3001&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3003&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3004&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3005&quot; ? &quot;#FFCCCC&quot; : &quot;#FFFFFF&quot;);" text="bind:CONTACTORNM"/>
+                      <Cell col="11" displaytype="number" style="align:right;background:EXPR(ROW_TYPE == &quot;0&quot;  ? &quot;#BAD8CA&quot; : ROW_TYPE == &quot;1&quot; ? &quot;#D6C9D0&quot; : ROW_TYPE == &quot;F0101&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F0102&quot; ? &quot;#FFFFCC&quot; : ROW_TYPE == &quot;F0201&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F0202&quot; ? &quot;#E9E1C8&quot; : ROW_TYPE == &quot;F0301&quot; ? &quot;#FFFFCC&quot; : ROW_TYPE == &quot;F0401&quot; ? &quot;#DAEBFC&quot; : ROW_TYPE == &quot;F2001&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F3001&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3003&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3004&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3005&quot; ? &quot;#FFCCCC&quot; : &quot;#FFFFFF&quot;);background2:EXPR(ROW_TYPE == &quot;0&quot;  ? &quot;#BAD8CA&quot; : ROW_TYPE == &quot;1&quot; ? &quot;#D6C9D0&quot; : ROW_TYPE == &quot;F0101&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F0102&quot; ? &quot;#FFFFCC&quot; : ROW_TYPE == &quot;F0201&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F0202&quot; ? &quot;#E9E1C8&quot; : ROW_TYPE == &quot;F0301&quot; ? &quot;#FFFFCC&quot; : ROW_TYPE == &quot;F0401&quot; ? &quot;#DAEBFC&quot; : ROW_TYPE == &quot;F2001&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F3001&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3003&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3004&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3005&quot; ? &quot;#FFCCCC&quot; : &quot;#FFFFFF&quot;);" text="bind:MON_PREMIUM"/>
+                      <Cell col="12" displaytype="number" style="align:right;background:EXPR(ROW_TYPE == &quot;0&quot;  ? &quot;#BAD8CA&quot; : ROW_TYPE == &quot;1&quot; ? &quot;#D6C9D0&quot; : ROW_TYPE == &quot;F0101&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F0102&quot; ? &quot;#FFFFCC&quot; : ROW_TYPE == &quot;F0201&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F0202&quot; ? &quot;#E9E1C8&quot; : ROW_TYPE == &quot;F0301&quot; ? &quot;#FFFFCC&quot; : ROW_TYPE == &quot;F0401&quot; ? &quot;#DAEBFC&quot; : ROW_TYPE == &quot;F2001&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F3001&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3003&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3004&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3005&quot; ? &quot;#FFCCCC&quot; : &quot;#FFFFFF&quot;);background2:EXPR(ROW_TYPE == &quot;0&quot;  ? &quot;#BAD8CA&quot; : ROW_TYPE == &quot;1&quot; ? &quot;#D6C9D0&quot; : ROW_TYPE == &quot;F0101&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F0102&quot; ? &quot;#FFFFCC&quot; : ROW_TYPE == &quot;F0201&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F0202&quot; ? &quot;#E9E1C8&quot; : ROW_TYPE == &quot;F0301&quot; ? &quot;#FFFFCC&quot; : ROW_TYPE == &quot;F0401&quot; ? &quot;#DAEBFC&quot; : ROW_TYPE == &quot;F2001&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F3001&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3003&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3004&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3005&quot; ? &quot;#FFCCCC&quot; : &quot;#FFFFFF&quot;);" text="bind:PAY_CHARGE"/>
+                      <Cell col="13" displaytype="number" style="align:right;background:EXPR(ROW_TYPE == &quot;0&quot;  ? &quot;#BAD8CA&quot; : ROW_TYPE == &quot;1&quot; ? &quot;#D6C9D0&quot; : ROW_TYPE == &quot;F0101&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F0102&quot; ? &quot;#FFFFCC&quot; : ROW_TYPE == &quot;F0201&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F0202&quot; ? &quot;#E9E1C8&quot; : ROW_TYPE == &quot;F0301&quot; ? &quot;#FFFFCC&quot; : ROW_TYPE == &quot;F0401&quot; ? &quot;#DAEBFC&quot; : ROW_TYPE == &quot;F2001&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F3001&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3003&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3004&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3005&quot; ? &quot;#FFCCCC&quot; : &quot;#FFFFFF&quot;);background2:EXPR(ROW_TYPE == &quot;0&quot;  ? &quot;#BAD8CA&quot; : ROW_TYPE == &quot;1&quot; ? &quot;#D6C9D0&quot; : ROW_TYPE == &quot;F0101&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F0102&quot; ? &quot;#FFFFCC&quot; : ROW_TYPE == &quot;F0201&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F0202&quot; ? &quot;#E9E1C8&quot; : ROW_TYPE == &quot;F0301&quot; ? &quot;#FFFFCC&quot; : ROW_TYPE == &quot;F0401&quot; ? &quot;#DAEBFC&quot; : ROW_TYPE == &quot;F2001&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F3001&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3003&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3004&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3005&quot; ? &quot;#FFCCCC&quot; : &quot;#FFFFFF&quot;);" text="bind:OR_PREMIUM"/>
+                      <Cell col="14" displaytype="number" style="align:right;background:EXPR(ROW_TYPE == &quot;0&quot;  ? &quot;#BAD8CA&quot; : ROW_TYPE == &quot;1&quot; ? &quot;#D6C9D0&quot; : ROW_TYPE == &quot;F0101&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F0102&quot; ? &quot;#FFFFCC&quot; : ROW_TYPE == &quot;F0201&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F0202&quot; ? &quot;#E9E1C8&quot; : ROW_TYPE == &quot;F0301&quot; ? &quot;#FFFFCC&quot; : ROW_TYPE == &quot;F0401&quot; ? &quot;#DAEBFC&quot; : ROW_TYPE == &quot;F2001&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F3001&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3003&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3004&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3005&quot; ? &quot;#FFCCCC&quot; : &quot;#FFFFFF&quot;);background2:EXPR(ROW_TYPE == &quot;0&quot;  ? &quot;#BAD8CA&quot; : ROW_TYPE == &quot;1&quot; ? &quot;#D6C9D0&quot; : ROW_TYPE == &quot;F0101&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F0102&quot; ? &quot;#FFFFCC&quot; : ROW_TYPE == &quot;F0201&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F0202&quot; ? &quot;#E9E1C8&quot; : ROW_TYPE == &quot;F0301&quot; ? &quot;#FFFFCC&quot; : ROW_TYPE == &quot;F0401&quot; ? &quot;#DAEBFC&quot; : ROW_TYPE == &quot;F2001&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F3001&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3003&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3004&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3005&quot; ? &quot;#FFCCCC&quot; : &quot;#FFFFFF&quot;);" text="bind:REC_COUNT"/>
+                      <Cell col="15" displaytype="number" style="align:right;background:EXPR(ROW_TYPE == &quot;0&quot;  ? &quot;#BAD8CA&quot; : ROW_TYPE == &quot;1&quot; ? &quot;#D6C9D0&quot; : ROW_TYPE == &quot;F0101&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F0102&quot; ? &quot;#FFFFCC&quot; : ROW_TYPE == &quot;F0201&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F0202&quot; ? &quot;#E9E1C8&quot; : ROW_TYPE == &quot;F0301&quot; ? &quot;#FFFFCC&quot; : ROW_TYPE == &quot;F0401&quot; ? &quot;#DAEBFC&quot; : ROW_TYPE == &quot;F2001&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F3001&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3003&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3004&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3005&quot; ? &quot;#FFCCCC&quot; : &quot;#FFFFFF&quot;);background2:EXPR(ROW_TYPE == &quot;0&quot;  ? &quot;#BAD8CA&quot; : ROW_TYPE == &quot;1&quot; ? &quot;#D6C9D0&quot; : ROW_TYPE == &quot;F0101&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F0102&quot; ? &quot;#FFFFCC&quot; : ROW_TYPE == &quot;F0201&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F0202&quot; ? &quot;#E9E1C8&quot; : ROW_TYPE == &quot;F0301&quot; ? &quot;#FFFFCC&quot; : ROW_TYPE == &quot;F0401&quot; ? &quot;#DAEBFC&quot; : ROW_TYPE == &quot;F2001&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F3001&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3003&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3004&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3005&quot; ? &quot;#FFCCCC&quot; : &quot;#FFFFFF&quot;);" text="bind:ADT_PREMIUM"/>
+                      <Cell col="16" displaytype="number" style="align:center;background:EXPR(ROW_TYPE == &quot;0&quot;  ? &quot;#BAD8CA&quot; : ROW_TYPE == &quot;1&quot; ? &quot;#D6C9D0&quot; : ROW_TYPE == &quot;F0101&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F0102&quot; ? &quot;#FFFFCC&quot; : ROW_TYPE == &quot;F0201&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F0202&quot; ? &quot;#E9E1C8&quot; : ROW_TYPE == &quot;F0301&quot; ? &quot;#FFFFCC&quot; : ROW_TYPE == &quot;F0401&quot; ? &quot;#DAEBFC&quot; : ROW_TYPE == &quot;F2001&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F3001&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3003&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3004&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3005&quot; ? &quot;#FFCCCC&quot; : &quot;#FFFFFF&quot;);background2:EXPR(ROW_TYPE == &quot;0&quot;  ? &quot;#BAD8CA&quot; : ROW_TYPE == &quot;1&quot; ? &quot;#D6C9D0&quot; : ROW_TYPE == &quot;F0101&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F0102&quot; ? &quot;#FFFFCC&quot; : ROW_TYPE == &quot;F0201&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F0202&quot; ? &quot;#E9E1C8&quot; : ROW_TYPE == &quot;F0301&quot; ? &quot;#FFFFCC&quot; : ROW_TYPE == &quot;F0401&quot; ? &quot;#DAEBFC&quot; : ROW_TYPE == &quot;F2001&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F3001&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3003&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3004&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3005&quot; ? &quot;#FFCCCC&quot; : &quot;#FFFFFF&quot;);" text="bind:K_RATE" mask="0.00"/>
+                      <Cell col="17" displaytype="number" style="align:center;background:EXPR(ROW_TYPE == &quot;0&quot;  ? &quot;#BAD8CA&quot; : ROW_TYPE == &quot;1&quot; ? &quot;#D6C9D0&quot; : ROW_TYPE == &quot;F0101&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F0102&quot; ? &quot;#FFFFCC&quot; : ROW_TYPE == &quot;F0201&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F0202&quot; ? &quot;#E9E1C8&quot; : ROW_TYPE == &quot;F0301&quot; ? &quot;#FFFFCC&quot; : ROW_TYPE == &quot;F0401&quot; ? &quot;#DAEBFC&quot; : ROW_TYPE == &quot;F2001&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F3001&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3003&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3004&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3005&quot; ? &quot;#FFCCCC&quot; : &quot;#FFFFFF&quot;);background2:EXPR(ROW_TYPE == &quot;0&quot;  ? &quot;#BAD8CA&quot; : ROW_TYPE == &quot;1&quot; ? &quot;#D6C9D0&quot; : ROW_TYPE == &quot;F0101&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F0102&quot; ? &quot;#FFFFCC&quot; : ROW_TYPE == &quot;F0201&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F0202&quot; ? &quot;#E9E1C8&quot; : ROW_TYPE == &quot;F0301&quot; ? &quot;#FFFFCC&quot; : ROW_TYPE == &quot;F0401&quot; ? &quot;#DAEBFC&quot; : ROW_TYPE == &quot;F2001&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F3001&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3003&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3004&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3005&quot; ? &quot;#FFCCCC&quot; : &quot;#FFFFFF&quot;);" text="bind:A_RATE" mask="0.00"/>
+                      <Cell col="18" displaytype="number" style="align:right;background:EXPR(ROW_TYPE == &quot;0&quot;  ? &quot;#BAD8CA&quot; : ROW_TYPE == &quot;1&quot; ? &quot;#D6C9D0&quot; : ROW_TYPE == &quot;F0101&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F0102&quot; ? &quot;#FFFFCC&quot; : ROW_TYPE == &quot;F0201&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F0202&quot; ? &quot;#E9E1C8&quot; : ROW_TYPE == &quot;F0301&quot; ? &quot;#FFFFCC&quot; : ROW_TYPE == &quot;F0401&quot; ? &quot;#DAEBFC&quot; : ROW_TYPE == &quot;F2001&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F3001&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3003&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3004&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3005&quot; ? &quot;#FFCCCC&quot; : &quot;#FFFFFF&quot;);background2:EXPR(ROW_TYPE == &quot;0&quot;  ? &quot;#BAD8CA&quot; : ROW_TYPE == &quot;1&quot; ? &quot;#D6C9D0&quot; : ROW_TYPE == &quot;F0101&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F0102&quot; ? &quot;#FFFFCC&quot; : ROW_TYPE == &quot;F0201&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F0202&quot; ? &quot;#E9E1C8&quot; : ROW_TYPE == &quot;F0301&quot; ? &quot;#FFFFCC&quot; : ROW_TYPE == &quot;F0401&quot; ? &quot;#DAEBFC&quot; : ROW_TYPE == &quot;F2001&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F3001&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3003&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3004&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3005&quot; ? &quot;#FFCCCC&quot; : &quot;#FFFFFF&quot;);" text="bind:K_PREMIUM"/>
+                      <Cell col="19" style="background:EXPR(ROW_TYPE == &quot;0&quot;  ? &quot;#BAD8CA&quot; : ROW_TYPE == &quot;1&quot; ? &quot;#D6C9D0&quot; : ROW_TYPE == &quot;F0101&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F0102&quot; ? &quot;#FFFFCC&quot; : ROW_TYPE == &quot;F0201&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F0202&quot; ? &quot;#E9E1C8&quot; : ROW_TYPE == &quot;F0301&quot; ? &quot;#FFFFCC&quot; : ROW_TYPE == &quot;F0401&quot; ? &quot;#DAEBFC&quot; : ROW_TYPE == &quot;F2001&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F3001&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3003&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3004&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3005&quot; ? &quot;#FFCCCC&quot; : &quot;#FFFFFF&quot;);background2:EXPR(ROW_TYPE == &quot;0&quot;  ? &quot;#BAD8CA&quot; : ROW_TYPE == &quot;1&quot; ? &quot;#D6C9D0&quot; : ROW_TYPE == &quot;F0101&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F0102&quot; ? &quot;#FFFFCC&quot; : ROW_TYPE == &quot;F0201&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F0202&quot; ? &quot;#E9E1C8&quot; : ROW_TYPE == &quot;F0301&quot; ? &quot;#FFFFCC&quot; : ROW_TYPE == &quot;F0401&quot; ? &quot;#DAEBFC&quot; : ROW_TYPE == &quot;F2001&quot; ? &quot;#F8F3E6&quot; : ROW_TYPE == &quot;F3001&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3003&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3004&quot; ? &quot;#FFCCCC&quot; : ROW_TYPE == &quot;F3005&quot; ? &quot;#FFCCCC&quot; : &quot;#FFFFFF&quot;);" text="bind:BIGO"/>
+                    </Band>
+                  </Format>
+                </Formats>
+              </exGrid>
+              <Static id="sta_gridListCnt" text="[총 &lt;b v='true'&gt;0&lt;/b&gt; 건]" usedecorate="true" class="sta_WF_GridCount" position2="absolute r:5 w:108 t:8 h:18" positiontype="position2"/>
+            </Layout>
+          </Layouts>
+        </Div>
+      </Layout>
+    </Layouts>
+    <Objects>
+      <Dataset id="ds_output">
+        <ColumnInfo>
+          <Column id="NM_BRANCH" size="50" type="STRING"/>
+          <Column id="NO_EMP" size="10" type="STRING"/>
+          <Column id="NM_KORNAME" type="STRING" size="30"/>
+          <Column id="ACCITEMCODE" type="STRING" size="10"/>
+          <Column id="ACCITEMNAME" type="STRING" size="40"/>
+          <Column id="ISRCORPNM" type="STRING" size="40"/>
+          <Column id="CONTACTNO" type="STRING" size="200"/>
+          <Column id="PAIDTIMES" type="INT" size="11"/>
+          <Column id="NEXT_TIMES" type="INT" size="11"/>
+          <Column id="CONTRACT_ST" type="STRING" size="40"/>
+          <Column id="CONTACTORNM" type="STRING" size="80"/>
+          <Column id="MON_PREMIUM" type="STRING" size="40"/>
+          <Column id="PAY_CHARGE" type="STRING" size="40"/>
+          <Column id="OR_PREMIUM" type="STRING" size="40"/>
+          <Column id="REC_COUNT" type="INT" size="11"/>
+          <Column id="ADT_PREMIUM" type="STRING" size="40"/>
+          <Column id="K_RATE" type="STRING" size="16"/>
+          <Column id="A_RATE" type="STRING" size="16"/>
+          <Column id="K_PREMIUM" type="STRING" size="40"/>
+          <Column id="BIGO" type="STRING" size="100"/>
+          <Column id="NO_SORT1" type="STRING" size="20"/>
+          <Column id="NO_SORT2" type="INT" size="11"/>
+          <Column id="NO_SORT3" type="INT" size="11"/>
+          <Column id="ROW_TYPE" type="STRING" size="10"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_input" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="업적년월" size="255" type="STRING"/>
+          <Column id="사원코드" type="STRING" size="256"/>
+          <Column id="점포코드" type="STRING" size="256"/>
+          <Column id="증권번호" type="STRING" size="256"/>
+          <Column id="보험사코드" type="STRING" size="256"/>
+          <Column id="회차s" type="INT" size="256"/>
+          <Column id="회차e" type="INT" size="256"/>
+          <Column id="조회구분" type="STRING" size="256"/>
+          <Column id="점포명" type="STRING" size="256"/>
+        </ColumnInfo>
+        <Rows>
+          <Row>
+            <Col id="업적년월"/>
+            <Col id="사원코드"/>
+            <Col id="점포코드"/>
+            <Col id="증권번호"/>
+            <Col id="보험사코드"/>
+            <Col id="회차s"/>
+            <Col id="회차e"/>
+            <Col id="조회구분"/>
+          </Row>
+        </Rows>
+      </Dataset>
+      <FileDialog id="FileDialog00" filter="All(*.*)|*.*|" filterindex="0" defaultextension="false"/>
+    </Objects>
+    <Bind>
+      <BindItem id="item35" compid="div_search.edt_btn18Nm" propid="value" datasetid="ds_person_mst" columnid="도입자사원코드"/>
+    </Bind>
+    <Script type="xscript4.0"><![CDATA[// /********************************************************************************
+//  * Name			: FAPremiumSalaryRowRecordsV5.xfdl
+//  * Title			: FP정산결과 건별리스트
+//  * Desc			: FP정산결과 건별리스트
+//  * 작성자		: 
+//  * 작성일		: 2016.08.17
+//  * 변경사항	:  
+//  *******************************************************************************/
+
+/**
+
+**/
+
+
+/*===============================================================================
+ * 1.FORM 변수 선언 영역
+ *=============================================================================*/
+ include "lib::comLib.xjs"; //공통함수 호출
+ 
+var fv_sDate;
+var fv_deptLevel = 3;
+var gv_IsGridCheckAll = 0; // 그리드 전체 체크
+  
+// 로그인 사원정보 가져오기
+//var fv_CD_DEPT =    comSys.getUserInfo('CD_DEPT');
+//var fv_NM_DEPT =    comSys.getUserInfo('NM_DEPT');
+//var fv_NO_EMP  =    comSys.getUserInfo('NO_EMP');
+//var fv_NM_KORNAME = comSys.getUserInfo("NM_KORNAME");
+//var fv_CD_AUTHORITY = comSys.getUserInfo("CD_AUTHORITY");
+
+/*===============================================================================
+ * 2. Form oninit/onload event 처리
+ *=============================================================================*/
+ 
+/**
+ * 화면 온로드 이벤트
+ */
+function fn_onload(obj:Form, e:LoadEventInfo)
+{
+	gfn_loadForm(obj);
+
+	
+	div_search.exOrg_dept.SetComboCnt = fv_deptLevel; //콤보갯수변경
+	
+	
+	//밸리데이션 설정
+	//exGrid_list.valid = "DELEGATEMPNO|required^DELEGATEMPNM|required";
+    
+// 	//공통코드 설정
+// 	var param = [
+// 	
+// 	          {code:"IS01", dsName:"ds_IS01", targetObj:Div00.exGrid00, bindcolumn:"ISRCORPCD", edit: "false"} //
+// 	         ,{code:"IS01", dsName:"ds_cdGbn", selecttype:"A", targetObj:div_search.Combo00} // 보험사...
+//  	         ,{code:"IS71", dsName:"ds_IS71",  targetObj:Div00.exGrid00, bindcolumn:"ACCITEMCODE", edit: "false"} // 
+//  	         ,{code:"IS73", dsName:"ds_IS73", targetObj:Div00.exGrid00, bindcolumn:"LONGSHORT_GB", edit: "false"}
+//  	         ,{code:"IS74", dsName:"ds_IS74", targetObj:Div00.exGrid00, bindcolumn:"CONTRACT_GB", edit: "false"} // 
+// 
+// 			];
+// 		
+// 	//공통코드 가져오기
+// 	gfn_comCode(param);	
+	
+	// 기본적으로 전월 셋팅.//////////////////////
+    div_search.cp_monthCal00.setData(gv_LastMonth);
+    /////////////////////////////////////////////////
+    
+    //Excel2 다운 권한 설정
+    if (fv_btnYN_excel =='T'){
+	     div_search.Button00.visible = true;
+	 }
+	 else {
+	     div_search.Button00.visible = false;
+	 }
+	
+}  
+
+
+/**
+ * 공통코드 후처리
+ */
+function fn_afterOnload()
+{
+    
+}
+/*===============================================================================
+ * 3.FORM 공통 FUNCTION 영역 
+ *=============================================================================*/
+ 
+ /**
+ * 조회
+ */
+function fn_search()
+{ 
+	//var sDeptCd = fn_ogranLastVal(); 
+	var sYYMM 	= div_search.cp_monthCal00.getData();
+	var sNO_EMP = div_search.edt_btn18Nm.value;
+	var sJumboNm = div_search.edt_nmJumpo.value;
+	
+	var sDeptCd   = fn_ogranLastVal(); 
+	if (Base.isEmpty(sDeptCd)) sDeptCd = '';
+	if (new String(sNO_EMP).valueOf() == "undefined") sNO_EMP = '';
+	
+	//trace(sDeptCd + '  ' + sYYMM);
+	ds_input.setColumn(0, "업적년월", sYYMM);
+	ds_input.setColumn(0, "사원코드", sNO_EMP);
+	ds_input.setColumn(0, "점포코드", sDeptCd);
+	ds_input.setColumn(0, "점포명", sJumboNm);
+	
+	//trace(ds_input.saveXML());
+		
+				
+		fsp_clear();
+		fsp_addSearch("pay:FAPremiumSalaryRowRecordsV5_s", false);
+		// connect the server 
+		fsp_callService(
+			""
+			,""
+			,"ds_input=ds_input"	// inDs
+			,"ds_output=ds_output"	// outDs
+			,""						// args 
+			,"fn_afterSearch"
+			,true
+			);
+}
+
+
+
+ /**
+ * 출력
+ */
+
+function fn_print()
+{
+	this. print(false);
+}
+
+
+/**
+ * 저장 호출
+ */
+function fn_save()
+{
+	
+}
+
+/**
+ * 평가 업데이트
+ */
+
+/*===============================================================================
+* 4.CALLBACK 콜백 처리부분
+*=============================================================================*/
+/**
+ * 조회 콜백
+ */
+
+function fn_afterSearch(ErrorCode, ErrorMsg)
+{	 
+	
+	if(ErrorCode <> 0 )
+    {
+        comSys.showMsg("E0002","E",["조회"]);   
+        trace("ErrorMsg="+ErrorMsg);
+    }
+    
+	if (ds_output.getRowCount() == 0)
+	{
+		comSys.showMsg("I0011","I",["결과"]);
+		return;
+	}
+	
+	Div00.sta_gridListCnt.text = comSys.getGridRowCntText(ds_output);
+	//trace(ds_list.saveXML());
+	//trace(ds_list01.saveXML());
+}
+
+
+/**
+ * 저장 콜백
+ */
+ function fn_afterSave(ErrorCode, ErrorMsg)
+ {
+
+ }
+ 
+
+/*===============================================================================
+* 5.사용자 FUNCTION 영역
+*=============================================================================*/
+
+/**
+ * 선택된 조직 최종값
+ */
+ function fn_ogranLastVal()
+{
+   var aData = div_search.exOrg_dept.getData();
+   var sDeptCd = "";
+
+   for(var i=0; i<aData.length; i++)
+   {
+        if(!Base.isEmpty(aData[i].code))  sDeptCd = aData[i].code;
+   }
+   
+   if(sDeptCd ==''){
+      sDeptCd = '';  /// 회사전체...0000000001
+      //comSys.showMsg("E0002","W",["조직을 선택하세요"]);
+   }
+   return sDeptCd;
+ } 
+ 
+  
+/*===============================================================================
+* 6.각 COMPONENT 별 EVENT 영역
+*=============================================================================*/
+
+// function fn_excel(obj:Button,  e:ClickEventInfo)
+// {
+//    var sGrid;  // 그리드명
+//    var sSheetName = 'Sheet1'; // 시트명
+//    var sFileName = 'FP정산결과건별리스트'; // 파일명
+//   
+//    if(comSys.showMsg(" 엑셀Export 작업을 진행하시겠습니까?","Q")){ 
+//    
+//       comSys.exportExcel2(Div00.exGrid00, sFileName, sSheetName); 
+// 
+//    }   
+// }
+
+function fn_excel() {
+	  
+   if (ds_output.rowcount < 5000 ){
+	   if(comSys.showMsg(" 엑셀Export 작업을 진행하시겠습니까?","Q")){ 
+		  comSys.exportExcel2(Div00.exGrid00, "","건별리스트",false);   
+	   }	
+   } else {
+	   if(comSys.showMsg(" [속도향상] [CSV]화일로 내문서 폴더에 작업을 진행하시겠습니까?  [취소버튼] 선택시 [엑셀Export] 작업됩니다.","Q")){ 
+	      excel_down_csv("FP정산결과_건별리스트",Div00.exGrid00);		  
+	   } else {
+	     comSys.exportExcel2(Div00.exGrid00, "","건별리스트",false);   
+	   }
+   }
+}
+
+// 엑셀다운로드 1 => CSV 형태..
+function excel_down_csv(jeName,dsNam){
+	//ExportItem 삭제 방법1
+	var sheetName = jeName;  
+    var fileName = sheetName+".csv";
+    
+    var csvdata=  "";
+	
+	//Head추가
+	var nCount = dsNam.getCellCount("Head");
+	
+	for(var i=0;i<nCount;i++){
+		//trace(i+' '+dsNam.getCellText(-1,i));
+		
+		csvdata= csvdata+ "\""+dsNam.getCellText(-1,i)+"\"";
+		if(i!=nCount-1){
+			csvdata=csvdata+",";
+		}
+	}
+	
+	//return;
+	
+	//body추가
+	 csvdata = csvdata + "\n" +  dsNam.getCsvData() 
+	
+	//Summary추가
+     nCount = dsNam.getCellCount("Summary");
+     if(nCount>0){
+      csvdata = csvdata + "\n";
+     }
+ 	for(var i=0;i<nCount;i++){
+ 		csvdata= csvdata+ "\""+dsNam.getCellText(-2,i)+"\"";
+ 		if(i!=nCount-1){
+ 		csvdata=csvdata+",";
+ 		}
+ 	}
+		
+
+	//*---------------------------------------------------------------------------------
+ 	// 저장일 경우 파일 선택창을 오픈한다 (START)
+ 	//*---------------------------------------------------------------------------------  
+    /*
+		170517 FileDialog00생성 방법 변경.송하나
+		var virtualFile = FileDialog00.open("파일저장", FileDialog.SAVE, "%MYDOCUMENT%", fileName);
+	*/
+ 	var fdlg = new FileDialog;    
+    var virtualFile =  fdlg.open("save file", FileDialog.SAVE, "%MYDOCUMENT%", fileName);
+    var fileName = virtualFile.fullpath;     
+     
+	var vfile = new VirtualFile(fileName, VirtualFile.openWrite | VirtualFile.openText);
+	vfile.write(csvdata);
+	vfile.close();
+	
+
+}
+
+
+function div_detail00_btn_00_onclick(obj:Button,  e:ClickEventInfo)
+{
+	var oArgs = "" 
+
+    var rtn = comSys.openPopup("Insaorg::SawonList_p01.xfdl", "SawonList_p01", oArgs);	
+
+	if(!Base.isEmpty(rtn))
+	{	
+		//trace('rtn0'+rtn[0]);
+		//obj.setColumn(0,"도입자사원코드",rtn[0]);			
+		div_search.edt_btn18Nm02.value = rtn[1];
+		div_search.edt_btn18Nm.value = rtn[0];
+				
+		//trace("점포명="+rtn[3]);
+		//trace("본부명="+rtn[6]);
+		//trace("지사명="+rtn[8]);
+		//trace("지점명="+rtn[10]);
+		//trace("팀명="+rtn[12]);
+				
+	} 
+}
+
+// //Excel2
+// function div_search_Button00_onclick(obj:Button,  e:ClickEventInfo)
+// {
+// 	var GridNam = Div00.exGrid00;
+// 	
+// 	if(comSys.showMsg(" 엑셀Export 작업을 진행하시겠습니까?","Q")){ 
+// 		  comSys.exportExcel3(GridNam, "","Sheet1",false);   
+//     }
+// }
+
+function div_search_Button00_onclick(obj:Button,  e:ClickEventInfo)
+{
+	   var GridNam = Div00.exGrid00;
+ 
+ 	   if(comSys.showMsg(" 엑셀Export 작업을 진행하시겠습니까?","Q")){ 
+ 		  comSys.exportExcel3(GridNam, "","Sheet1",false);   
+      }
+}
+]]></Script>
+  </Form>
+</FDL>

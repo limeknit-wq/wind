@@ -1,0 +1,563 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<FDL version="1.5">
+  <TypeDefinition url="..\default_typedef.xml"/>
+  <Form id="CommissionNetGainYear" classname="CommissionNetGainInsureData" inheritanceid="" position="absolute 0 0 1041 838" titletext="수수료순증현황(연간)" onload="fn_onload">
+    <Layouts>
+      <Layout>
+        <PopupDiv id="pdp_commonBtn" text="PopupDiv00" position2="absolute l:1059 w:350 t:126 h:42" positiontype="position2" style="background:lightsteelblue;" visible="false">
+          <Layouts>
+            <Layout>
+              <Button id="btn_excel" taborder="60" text="엑셀" onclick="fn_excel" position2="absolute l:290 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_print" taborder="61" text="출력" onclick="fn_print" position2="absolute l:232 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_search" taborder="62" text="조회" onclick="fn_search" position2="absolute l:175 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_delete" taborder="63" text="삭제" onclick="fn_delete" position2="absolute l:117 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_new" taborder="64" text="신규" onclick="fn_new" position2="absolute l:60 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_save" taborder="65" text="저장" onclick="fn_save" position2="absolute l:3 w:56 t:4 h:34" positiontype="position2"/>
+            </Layout>
+          </Layouts>
+        </PopupDiv>
+        <Static id="stc_40" text="15" visible="false" position="absolute 0 69 1041 84" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <Div id="div_search" taborder="1" position2="absolute l:0 r:0 t:0 h:69" positiontype="position2" scrollbars="none" class="div_WFSA_SearchBg">
+          <Layouts>
+            <Layout>
+              <Static id="sta_dept" text="조직" class="sta_WFSA_Label" position2="absolute l:20 w:43 t:10 h:21" positiontype="position2"/>
+              <Button id="btn_testCommonBtn" taborder="68" visible="false" position2="absolute r:0 w:16 t:1px h:18" positiontype="position2" style="background:cornflowerblue stretch 8,8 left top;"/>
+              <Static id="stc_09" text="20" visible="false" position2="absolute l:0 w:20 t:10 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_35" text="10" visible="false" position2="absolute l:20 r:20 t:0 h:10" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_00" text="15" visible="false" position2="absolute l:78 w:15 t:10 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_23" text="5" visible="false" position2="absolute l:19 w:1001 t:31 h:5" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="sta_YYMM" class="sta_WFSA_Label" position2="absolute l:20 w:73 t:36 h:21" positiontype="position2" text="수령년월"/>
+              <Static id="stc_03" text="15" visible="false" position2="absolute l:78 w:15 t:36 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_01" text="20" visible="false" position2="absolute l:0 w:20 t:36 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_12" text="10" visible="false" position2="absolute l:20 r:20 t:57 h:10" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <exOrgan id="exOrg_dept" taborder="69" position2="absolute l:93 w:420 t:10 h:21" positiontype="position2" text="exOrgan00" scrollbars="none" SetComboCnt="3" SetDeptCode="0000000001" SetCallEvent="" visible="true"/>
+              <cp_monthCal id="cp_monthCal00" position2="absolute l:93 w:80 t:36 h:21" positiontype="position2" titletext="monthCalendar" taborder="70" text="cp_monthCal00" scrollbars="none" onkillfocus="div_search_cp_monthCal00_onkillfocus"/>
+              <Static id="stc_10" text="15" visible="false" position2="absolute l:173 w:15 t:36 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Radio id="rdo_gbn" taborder="72" columncount="4" rowcount="0" index="2" codecolumn="codecolumn" datacolumn="datacolumn" value="3" onitemchanged="div_search_rdo_gbn_onitemchanged" position2="absolute l:263 w:208 t:38 h:18" positiontype="position2">
+                <Dataset id="innerdataset">
+                  <ColumnInfo>
+                    <Column id="codecolumn" size="256"/>
+                    <Column id="datacolumn" size="256"/>
+                  </ColumnInfo>
+                  <Rows>
+                    <Row>
+                      <Col id="codecolumn">1</Col>
+                      <Col id="datacolumn">본부별</Col>
+                    </Row>
+                    <Row>
+                      <Col id="codecolumn">2</Col>
+                      <Col id="datacolumn">지사별</Col>
+                    </Row>
+                    <Row>
+                      <Col id="codecolumn">3</Col>
+                      <Col id="datacolumn">지점별</Col>
+                    </Row>
+                  </Rows>
+                </Dataset>
+              </Radio>
+              <Static id="sta_cdAuthority02" text="조회기준" class="sta_WFSA_Label" position2="absolute l:189 w:73 t:36 h:21" positiontype="position2"/>
+              <Button id="Button00" taborder="73" text="엑셀2" onclick="div_search_Button00_onclick" position2="absolute r:19 w:40 t:11 h:20" positiontype="position2" tooltiptext="※엑셀 버튼으로 다운로드가 안될시 사용하세요※" style="background:lightgrey;color:dimgray;align:center;font:dotum,8;"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Static id="sta_gridListCnt" text="[총 &lt;b v='true'&gt;0&lt;/b&gt; 건]" usedecorate="true" class="sta_WF_GridCount" position2="absolute r:2 w:108 t:81 h:18" positiontype="position2"/>
+        <Static id="stc_01" text="3" visible="false" position="absolute 766 99 1040 102" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <Static id="stc_04" text="15" visible="false" position2="absolute l:248 w:15 t:37 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <exGrid id="exGrid00" taborder="3" autoenter="select" useinputpanel="false" cellmovingtype="col" position2="absolute l:1 r:1 t:102 b:1" positiontype="position2" tooltiptype="hover" UseSort="true" UseAllCheck="true" UseFilter="true" UseFixCol="true" UseFind="true" UseExport="true" binddataset="ds_list" cellsizingtype="col" cellsizebandtype="allband" oncellclick="exGrid00_oncellclick" onheadclick="exGrid00_onheadclick" selecttype="area" UseCopy="true">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="40" band="left"/>
+                <Column size="80" band="left"/>
+                <Column size="80" band="left"/>
+                <Column size="80" band="left"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+              </Columns>
+              <Rows>
+                <Row size="24" band="head"/>
+                <Row size="27" band="head"/>
+                <Row size="24"/>
+              </Rows>
+              <Band id="head">
+                <Cell rowspan="2" style="background:#dadadaff;background2:#dadadaff;" text="No" taborder="undefined"/>
+                <Cell col="1" colspan="3" style="background:#dadadaff;background2:#dadadaff;" text="소속"/>
+                <Cell col="4" colspan="4"/>
+                <Cell col="8" colspan="4"/>
+                <Cell col="12" colspan="4"/>
+                <Cell col="16" colspan="4"/>
+                <Cell col="20" colspan="4"/>
+                <Cell col="24" colspan="4"/>
+                <Cell col="28" colspan="4"/>
+                <Cell col="32" colspan="4"/>
+                <Cell col="36" colspan="4"/>
+                <Cell col="40" colspan="4"/>
+                <Cell col="44" colspan="4"/>
+                <Cell col="48" colspan="4"/>
+                <Cell col="52" colspan="4"/>
+                <Cell col="56" colspan="4"/>
+                <Cell row="1" col="1" style="background:#dadadaff;background2:#dadadaff;" text="본부"/>
+                <Cell row="1" col="2" style="background:#dadadaff;background2:#dadadaff;" text="지사"/>
+                <Cell row="1" col="3" style="background:#dadadaff;background2:#dadadaff;" text="지점"/>
+                <Cell row="1" col="4" text="합계"/>
+                <Cell row="1" col="5" text="생보"/>
+                <Cell row="1" col="6" text="손보"/>
+                <Cell row="1" col="7" text="자동차"/>
+                <Cell row="1" col="8" text="합계"/>
+                <Cell row="1" col="9" text="생보"/>
+                <Cell row="1" col="10" text="손보"/>
+                <Cell row="1" col="11" text="자동차"/>
+                <Cell row="1" col="12" text="합계"/>
+                <Cell row="1" col="13" text="생보"/>
+                <Cell row="1" col="14" text="손보"/>
+                <Cell row="1" col="15" text="자동차"/>
+                <Cell row="1" col="16" text="합계"/>
+                <Cell row="1" col="17" text="생보"/>
+                <Cell row="1" col="18" text="손보"/>
+                <Cell row="1" col="19" text="자동차"/>
+                <Cell row="1" col="20" text="합계"/>
+                <Cell row="1" col="21" text="생보"/>
+                <Cell row="1" col="22" text="손보"/>
+                <Cell row="1" col="23" text="자동차"/>
+                <Cell row="1" col="24" text="합계"/>
+                <Cell row="1" col="25" text="생보"/>
+                <Cell row="1" col="26" text="손보"/>
+                <Cell row="1" col="27" text="자동차"/>
+                <Cell row="1" col="28" text="합계"/>
+                <Cell row="1" col="29" text="생보"/>
+                <Cell row="1" col="30" text="손보"/>
+                <Cell row="1" col="31" text="자동차"/>
+                <Cell row="1" col="32" text="합계"/>
+                <Cell row="1" col="33" text="생보"/>
+                <Cell row="1" col="34" text="손보"/>
+                <Cell row="1" col="35" text="자동차"/>
+                <Cell row="1" col="36" text="합계"/>
+                <Cell row="1" col="37" text="생보"/>
+                <Cell row="1" col="38" text="손보"/>
+                <Cell row="1" col="39" text="자동차"/>
+                <Cell row="1" col="40" text="합계"/>
+                <Cell row="1" col="41" text="생보"/>
+                <Cell row="1" col="42" text="손보"/>
+                <Cell row="1" col="43" text="자동차"/>
+                <Cell row="1" col="44" text="합계"/>
+                <Cell row="1" col="45" text="생보"/>
+                <Cell row="1" col="46" text="손보"/>
+                <Cell row="1" col="47" text="자동차"/>
+                <Cell row="1" col="48" text="합계"/>
+                <Cell row="1" col="49" text="생보"/>
+                <Cell row="1" col="50" text="손보"/>
+                <Cell row="1" col="51" text="자동차"/>
+                <Cell row="1" col="52" text="합계"/>
+                <Cell row="1" col="53" text="생보"/>
+                <Cell row="1" col="54" text="손보"/>
+                <Cell row="1" col="55" text="자동차"/>
+                <Cell row="1" col="56" text="합계"/>
+                <Cell row="1" col="57" text="생보"/>
+                <Cell row="1" col="58" text="손보"/>
+                <Cell row="1" col="59" text="자동차"/>
+              </Band>
+              <Band id="body">
+                <Cell style="align:center;" expr="currow+1"/>
+                <Cell col="1" style="background:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');background2:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');" text="bind:NM_REGION" suppress="1"/>
+                <Cell col="2" style="background:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');background2:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');" text="bind:NM_DIVISION" suppress="2"/>
+                <Cell col="3" style="background:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');background2:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');" text="bind:NM_BRANCH"/>
+                <Cell col="4" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');background2:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');" text="bind:TOT_AVG03"/>
+                <Cell col="5" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');background2:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');" text="bind:LIF_AVG03"/>
+                <Cell col="6" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');background2:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');" text="bind:FIR_AVG03"/>
+                <Cell col="7" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');background2:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');" text="bind:CAR_AVG03"/>
+                <Cell col="8" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');background2:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');" text="bind:TOT_AVG12"/>
+                <Cell col="9" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');background2:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');" text="bind:LIF_AVG12"/>
+                <Cell col="10" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');background2:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');" text="bind:FIR_AVG12"/>
+                <Cell col="11" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');background2:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');" text="bind:CAR_AVG12"/>
+                <Cell col="12" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');background2:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');" text="bind:TOT_01"/>
+                <Cell col="13" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');background2:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');" text="bind:LIF_01"/>
+                <Cell col="14" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');background2:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');" text="bind:FIR_01"/>
+                <Cell col="15" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');background2:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');" text="bind:CAR_01"/>
+                <Cell col="16" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');background2:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');" text="bind:TOT_02"/>
+                <Cell col="17" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');background2:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');" text="bind:LIF_02"/>
+                <Cell col="18" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');background2:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');" text="bind:FIR_02"/>
+                <Cell col="19" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');background2:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');" text="bind:CAR_02"/>
+                <Cell col="20" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');background2:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');" text="bind:TOT_03"/>
+                <Cell col="21" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');background2:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');" text="bind:LIF_03"/>
+                <Cell col="22" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');background2:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');" text="bind:FIR_03"/>
+                <Cell col="23" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');background2:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');" text="bind:CAR_03"/>
+                <Cell col="24" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');background2:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');" text="bind:TOT_04"/>
+                <Cell col="25" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');background2:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');" text="bind:LIF_04"/>
+                <Cell col="26" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');background2:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');" text="bind:FIR_04"/>
+                <Cell col="27" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');background2:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');" text="bind:CAR_04"/>
+                <Cell col="28" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');background2:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');" text="bind:TOT_05"/>
+                <Cell col="29" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');background2:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');" text="bind:LIF_05"/>
+                <Cell col="30" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');background2:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');" text="bind:FIR_05"/>
+                <Cell col="31" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');background2:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');" text="bind:CAR_05"/>
+                <Cell col="32" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');background2:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');" text="bind:TOT_06"/>
+                <Cell col="33" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');background2:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');" text="bind:LIF_06"/>
+                <Cell col="34" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');background2:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');" text="bind:FIR_06"/>
+                <Cell col="35" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');background2:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');" text="bind:CAR_06"/>
+                <Cell col="36" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');background2:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');" text="bind:TOT_07"/>
+                <Cell col="37" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');background2:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');" text="bind:LIF_07"/>
+                <Cell col="38" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');background2:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');" text="bind:FIR_07"/>
+                <Cell col="39" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');background2:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');" text="bind:CAR_07"/>
+                <Cell col="40" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');background2:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');" text="bind:TOT_08"/>
+                <Cell col="41" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');background2:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');" text="bind:LIF_08"/>
+                <Cell col="42" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');background2:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');" text="bind:FIR_08"/>
+                <Cell col="43" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');background2:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');" text="bind:CAR_08"/>
+                <Cell col="44" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');background2:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');" text="bind:TOT_09"/>
+                <Cell col="45" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');background2:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');" text="bind:LIF_09"/>
+                <Cell col="46" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');background2:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');" text="bind:FIR_09"/>
+                <Cell col="47" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');background2:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');" text="bind:CAR_09"/>
+                <Cell col="48" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');background2:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');" text="bind:TOT_10"/>
+                <Cell col="49" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');background2:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');" text="bind:LIF_10"/>
+                <Cell col="50" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');background2:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');" text="bind:FIR_10"/>
+                <Cell col="51" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');background2:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');" text="bind:CAR_10"/>
+                <Cell col="52" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');background2:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');" text="bind:TOT_11"/>
+                <Cell col="53" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');background2:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');" text="bind:LIF_11"/>
+                <Cell col="54" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');background2:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');" text="bind:FIR_11"/>
+                <Cell col="55" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');background2:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');" text="bind:CAR_11"/>
+                <Cell col="56" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');background2:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');" text="bind:TOT_12"/>
+                <Cell col="57" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');background2:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');" text="bind:LIF_12"/>
+                <Cell col="58" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');background2:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');" text="bind:FIR_12"/>
+                <Cell col="59" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');background2:EXPR(ROW_LEVEL == 0 ? '#99CCCC': ROW_LEVEL == 1 ? '#BAD8CA': ROW_LEVEL == 2 ? '#DED0DF' : ROW_LEVEL == 3 ? '#E9E1C8':'#FFFFFF');" text="bind:CAR_12"/>
+              </Band>
+            </Format>
+          </Formats>
+        </exGrid>
+      </Layout>
+    </Layouts>
+    <Objects>
+      <Dataset id="ds_list" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="NM_REGION" type="STRING" size="22"/>
+          <Column id="NM_DIVISION" type="STRING" size="50"/>
+          <Column id="NM_BRANCH" type="STRING" size="50"/>
+          <Column id="NO_SORT" type="BIGDECIMAL" size="20"/>
+          <Column id="ROW_LEVEL" type="STRING" size="1"/>
+          <Column id="TOT_AVG03" type="BIGDECIMAL" size="40"/>
+          <Column id="LIF_AVG03" type="BIGDECIMAL" size="40"/>
+          <Column id="FIR_AVG03" type="BIGDECIMAL" size="40"/>
+          <Column id="CAR_AVG03" type="BIGDECIMAL" size="40"/>
+          <Column id="TOT_AVG12" type="BIGDECIMAL" size="40"/>
+          <Column id="LIF_AVG12" type="BIGDECIMAL" size="40"/>
+          <Column id="FIR_AVG12" type="BIGDECIMAL" size="40"/>
+          <Column id="CAR_AVG12" type="BIGDECIMAL" size="40"/>
+          <Column id="TOT_12" type="BIGDECIMAL" size="40"/>
+          <Column id="LIF_12" type="BIGDECIMAL" size="40"/>
+          <Column id="FIR_12" type="BIGDECIMAL" size="40"/>
+          <Column id="CAR_12" type="BIGDECIMAL" size="40"/>
+          <Column id="TOT_11" type="BIGDECIMAL" size="40"/>
+          <Column id="LIF_11" type="BIGDECIMAL" size="40"/>
+          <Column id="FIR_11" type="BIGDECIMAL" size="40"/>
+          <Column id="CAR_11" type="BIGDECIMAL" size="40"/>
+          <Column id="TOT_10" type="BIGDECIMAL" size="40"/>
+          <Column id="LIF_10" type="BIGDECIMAL" size="40"/>
+          <Column id="FIR_10" type="BIGDECIMAL" size="40"/>
+          <Column id="CAR_10" type="BIGDECIMAL" size="40"/>
+          <Column id="TOT_09" type="BIGDECIMAL" size="40"/>
+          <Column id="LIF_09" type="BIGDECIMAL" size="40"/>
+          <Column id="FIR_09" type="BIGDECIMAL" size="40"/>
+          <Column id="CAR_09" type="BIGDECIMAL" size="40"/>
+          <Column id="TOT_08" type="BIGDECIMAL" size="40"/>
+          <Column id="LIF_08" type="BIGDECIMAL" size="40"/>
+          <Column id="FIR_08" type="BIGDECIMAL" size="40"/>
+          <Column id="CAR_08" type="BIGDECIMAL" size="40"/>
+          <Column id="TOT_07" type="BIGDECIMAL" size="40"/>
+          <Column id="LIF_07" type="BIGDECIMAL" size="40"/>
+          <Column id="FIR_07" type="BIGDECIMAL" size="40"/>
+          <Column id="CAR_07" type="BIGDECIMAL" size="40"/>
+          <Column id="TOT_06" type="BIGDECIMAL" size="40"/>
+          <Column id="LIF_06" type="BIGDECIMAL" size="40"/>
+          <Column id="FIR_06" type="BIGDECIMAL" size="40"/>
+          <Column id="CAR_06" type="BIGDECIMAL" size="40"/>
+          <Column id="TOT_05" type="BIGDECIMAL" size="40"/>
+          <Column id="LIF_05" type="BIGDECIMAL" size="40"/>
+          <Column id="FIR_05" type="BIGDECIMAL" size="40"/>
+          <Column id="CAR_05" type="BIGDECIMAL" size="40"/>
+          <Column id="TOT_04" type="BIGDECIMAL" size="40"/>
+          <Column id="LIF_04" type="BIGDECIMAL" size="40"/>
+          <Column id="FIR_04" type="BIGDECIMAL" size="40"/>
+          <Column id="CAR_04" type="BIGDECIMAL" size="40"/>
+          <Column id="TOT_03" type="BIGDECIMAL" size="40"/>
+          <Column id="LIF_03" type="BIGDECIMAL" size="40"/>
+          <Column id="FIR_03" type="BIGDECIMAL" size="40"/>
+          <Column id="CAR_03" type="BIGDECIMAL" size="40"/>
+          <Column id="TOT_02" type="BIGDECIMAL" size="40"/>
+          <Column id="LIF_02" type="BIGDECIMAL" size="40"/>
+          <Column id="FIR_02" type="BIGDECIMAL" size="40"/>
+          <Column id="CAR_02" type="BIGDECIMAL" size="40"/>
+          <Column id="TOT_01" type="BIGDECIMAL" size="40"/>
+          <Column id="LIF_01" type="BIGDECIMAL" size="40"/>
+          <Column id="FIR_01" type="BIGDECIMAL" size="40"/>
+          <Column id="CAR_01" type="BIGDECIMAL" size="40"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_col" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="1" type="STRING" size="30"/>
+          <Column id="2" type="STRING" size="30"/>
+          <Column id="3" type="STRING" size="30"/>
+          <Column id="4" type="STRING" size="30"/>
+          <Column id="5" type="STRING" size="30"/>
+          <Column id="6" type="STRING" size="30"/>
+          <Column id="7" type="STRING" size="30"/>
+          <Column id="8" type="STRING" size="30"/>
+          <Column id="9" type="STRING" size="30"/>
+          <Column id="10" type="STRING" size="30"/>
+          <Column id="11" type="STRING" size="30"/>
+          <Column id="12" type="STRING" size="30"/>
+          <Column id="13" type="STRING" size="30"/>
+          <Column id="14" type="STRING" size="30"/>
+        </ColumnInfo>
+      </Dataset>
+    </Objects>
+    <Script type="xscript4.0"><![CDATA[/********************************************************************************
+ * Name			: CommissionNetGainYear.xfdl
+ * Title		: 수수료순증현황(연간)
+ * Desc			: 수수료순증현황(연간)
+ * 작성자		: S.H.J
+ * 작성일		: 2016.06.28
+ * 변경사항	:  
+ *******************************************************************************/
+/*===============================================================================
+ * 1.FORM 변수 선언 영역
+ *=============================================================================*/
+ include "lib::comLib.xjs"; //공통함수 호출
+ 
+/*===============================================================================
+ * 2. Form oninit/onload event 처리
+ *=============================================================================*/
+/**
+ * 화면 온로드 이벤트
+ */
+function fn_onload(obj:Form, e:LoadEventInfo)
+{
+	gfn_loadForm(obj);
+	// 기본적으로 전월 셋팅.//////////////////////
+    div_search.cp_monthCal00.setData(gv_LastMonth);
+    /////////////////////////////////////////////////
+	fn_colDataSearch();
+	
+	//Excel2받기 권한설정
+	 if (fv_btnYN_excel =='T'){
+	     div_search.Button00.visible = true;
+	 }
+	 else {
+	     div_search.Button00.visible = false;
+	 }
+}  
+
+/*===============================================================================
+ * 3.FORM 공통 FUNCTION 영역 
+ *=============================================================================*/
+ /**
+ * 사용자정보 조회
+ */ 
+ function fn_search()
+{	
+	var sDeptCd = fn_ogranLastVal(); 
+	var sYYMM 	= div_search.cp_monthCal00.getData();
+		fsp_clear();
+		//fsp_addSearch("pay:CommissionNetGainYear_col", false);
+		fsp_addSearch("pay:CommissionNetGainYear_s", false);
+		// connect the server 
+		fsp_callService(
+			""
+			,""
+			,""	// inDs
+			,"ds_list=ds_output_s"//+" ds_col=ds_output_col"	// outDs
+			,"점포코드="+sDeptCd+" 업적년월="+sYYMM// args 
+			,"fn_afterSearch"
+			,true
+			);
+
+}
+
+ /**
+ * 출력
+ */
+
+function fn_print()
+{
+this. print(false);
+}
+
+/**
+ * 엑셀 다운로드 호출
+ */
+function fn_excel() {
+
+	if(comSys.showMsg(" 엑셀Export 작업을 진행하시겠습니까?","Q")){ 
+      comSys.exportExcel2(exGrid00, "","Sheet1",false);   
+	}
+	
+}
+
+/*===============================================================================
+* 4.CALLBACK 콜백 처리부분
+*=============================================================================*/
+/**
+ * 조회 콜백
+ */
+function fn_afterSearch(ErrorCode, ErrorMsg) 
+{	
+   sta_gridListCnt.text = comSys.getGridRowCntText(ds_list);
+   
+   var sRdo = div_search.rdo_gbn.value;
+	
+	div_search_rdo_gbn_onitemchanged(sRdo);
+}
+
+function fn_afterColData()
+{
+	var sColId = "";
+	var sColData = "";
+
+        
+    for (var i=0; i<ds_col.getColCount(); i++) {
+    
+		//sColId = ds_col.getColumn(i,ds_col.getColID);
+		sColId = ds_col.getColID(i);
+		sColData = ds_col.getColumn(0,sColId);
+		
+		//(행 라인 * 열 개수 + Col 값)
+		exGrid00.setCellProperty( "Head", sColId, "text", sColData);
+		
+		
+	}
+                               
+	
+	
+}
+/*===============================================================================
+* 5.사용자 FUNCTION 영역
+*=============================================================================*/
+
+/**
+ * 선택된 조직 최종값
+ */
+ function fn_ogranLastVal()
+{
+   var aData = div_search.exOrg_dept.getData();
+   var sDeptCd = "";
+
+   for(var i=0; i<aData.length; i++)
+   {
+        if(!Base.isEmpty(aData[i].code))  sDeptCd = aData[i].code;
+   }
+   
+   if(sDeptCd ==''){
+      sDeptCd = '0000000001';  /// 회사전체...
+      //comSys.showMsg("E0002","W",["조직을 선택하세요"]);
+   }
+   return sDeptCd;
+ } 
+ 
+ function fn_colDataSearch(){
+ 
+	var sYYMM 	= div_search.cp_monthCal00.getData();
+ 
+	
+		fsp_clear();
+		fsp_addSearch("pay:CommissionNetGainYear_col", false);
+		// connect the server 
+		fsp_callService(
+			""
+			,""
+			,""	// inDs
+			,"ds_col=ds_output_col"	// outDs
+			,"업적년월="+sYYMM// args 
+			,"fn_afterColData"
+			,true
+			);
+
+ }
+ 
+/*===============================================================================
+* 6.각 COMPONENT 별 EVENT 영역
+*=============================================================================*/
+
+function div_search_cp_monthCal00_onkillfocus(obj:cp_monthCal, e:KillFocusEventInfo)
+{
+	fn_colDataSearch();
+}
+ 
+function div_search_rdo_gbn_onitemchanged(sRdo)
+{
+    var sRdo = div_search.rdo_gbn.value;
+
+	if (sRdo == 1){
+		ds_list.filter("ROW_LEVEL < 3");
+	}else if (sRdo == 2){
+		ds_list.filter("ROW_LEVEL < 4");
+	}else{
+		ds_list.filter("");
+	}
+	
+	 
+	sta_gridListCnt.text = comSys.getGridRowCntText(ds_list);
+	
+    
+}
+function div_search_Button00_onclick(obj:Button,  e:ClickEventInfo)
+{
+	var GridNam = exGrid00;
+	
+	if(comSys.showMsg(" 엑셀Export 작업을 진행하시겠습니까?","Q")){ 
+		  comSys.exportExcel3(GridNam, "","Sheet1",false);   
+    }
+}
+]]></Script>
+  </Form>
+</FDL>

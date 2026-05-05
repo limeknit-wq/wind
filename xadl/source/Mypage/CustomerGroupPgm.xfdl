@@ -1,0 +1,516 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<FDL version="1.5">
+  <TypeDefinition url="..\default_typedef.xml"/>
+  <Form id="CustomerGroupPgm" classname="CustomerGroup" inheritanceid="" position="absolute 0 0 1041 838" titletext="고객그룹관리" onload="fn_onload">
+    <Layouts>
+      <Layout>
+        <Div id="div_search" taborder="0" position2="absolute l:0 r:0 t:0 h:43" positiontype="position2" scrollbars="none" class="div_WFSA_SearchBg">
+          <Layouts>
+            <Layout>
+              <Button id="btn_testCommonBtn" taborder="27" visible="false" position2="absolute r:0 w:16 t:1px h:18" style="background:cornflowerblue stretch 8,8 left top;" positiontype="position2"/>
+              <Static id="sta_FPemp" text="취급자(FP)" class="sta_WFSA_Label" position2="absolute l:20 w:114 t:10 h:22" positiontype="position2"/>
+              <Static id="stc_09" text="20" visible="false" position2="absolute l:0 w:20 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_15" text="10" visible="false" position2="absolute l:20 r:20 t:31 h:10" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_35" text="10" visible="false" position2="absolute l:20 r:20 t:0 h:10" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_01" text="15" visible="false" position2="absolute l:95 w:15 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Button id="btn_FPsc" taborder="28" onclick="fnc_grd_btn_click" class="btn_WF_Search" position2="absolute l:286 w:24 t:10 h:21" positiontype="position2"/>
+              <Edit id="edt_FPnm" taborder="29" class="comIndisp" enable="false" position2="absolute l:197 w:86 t:10 h:21" style="accessibility:enable all '@stc_nmProgram' ''; :disabled {accessibility:enable all '취급자명' '';}" positiontype="position2"/>
+              <Edit id="edt_FPcd" taborder="30" inputmode="upper" inputtype="numberandenglish" class="comIndisp" enable="false" position2="absolute l:110 w:86 t:10 h:21" style="accessibility:enable all '@stc_cdProgram' ''; :disabled {accessibility:enable all '취급자코드' '';}" positiontype="position2"/>
+              <Static id="sta_nmCUSTOMER" text="고객명" class="sta_WFSA_Label" position2="absolute l:359 w:57 t:10 h:21" positiontype="position2"/>
+              <Edit id="edt_pNM" taborder="31" position2="absolute l:419 w:140 t:10 h:21" positiontype="position2" imemode="hangul"/>
+              <Static id="stc_07" text="15" visible="false" position2="absolute l:342 w:15 t:10 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_06" text="15" visible="false" position2="absolute l:404 w:15 t:10 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Button id="btn_recruitFP00" taborder="32" text="..." onclick="div_search_btn_recruitFP00_onclick" position2="absolute l:313 w:18 t:10 h:21" positiontype="position2"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Static id="stc_40" text="15" visible="false" position="absolute 0 43 1041 58" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <PopupDiv id="pdp_commonBtn" text="PopupDiv00" position2="absolute l:1059 w:350 t:126 h:42" positiontype="position2" style="background:lightsteelblue;" visible="false">
+          <Layouts>
+            <Layout>
+              <Button id="btn_excel" taborder="36" text="엑셀" onclick="fn_excel" position2="absolute l:290 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_print" taborder="37" text="출력" onclick="fn_print" position2="absolute l:232 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_search" taborder="38" text="조회" onclick="fn_search" position2="absolute l:175 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_delete" taborder="39" text="삭제" onclick="fn_delete" position2="absolute l:117 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_new" taborder="40" text="신규" onclick="fn_new" position2="absolute l:60 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_save" taborder="41" text="저장" onclick="fn_save" position2="absolute l:3 w:56 t:4 h:34" positiontype="position2"/>
+            </Layout>
+          </Layouts>
+        </PopupDiv>
+        <exGrid id="exGrid00" taborder="2" autoenter="select" useinputpanel="false" cellsizingtype="col" cellmovingtype="col" position2="absolute l:1 w:270 t:80 h:757" positiontype="position2" tooltiptype="hover" UseSort="false" UseAllCheck="false" UseFilter="false" UseFixCol="false" UseFind="false" UseExport="false" UseCopy="false" binddataset="ds_list">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="150"/>
+                <Column size="50"/>
+                <Column size="50"/>
+              </Columns>
+              <Rows>
+                <Row size="24" band="head"/>
+                <Row size="24"/>
+              </Rows>
+              <Band id="head">
+                <Cell text="그룹"/>
+                <Cell col="1" text="인원"/>
+                <Cell col="2" text="순서"/>
+              </Band>
+              <Band id="body">
+                <Cell edittype="normal" text="bind:NM_GROUP" editlimit="50"/>
+                <Cell col="1" edittype="none" editfilter="number" text="bind:CNT"/>
+                <Cell col="2" edittype="normal" editfilter="number" text="bind:NO_SORT"/>
+              </Band>
+            </Format>
+          </Formats>
+        </exGrid>
+        <Static id="st_STitle" text="그룹리스트" class="sta_WF_SubTitle" position2="absolute l:4 w:174 t:53 h:22" positiontype="position2"/>
+        <Button id="btn_01" taborder="3" text="행추가" onclick="fn_addBtn" class="btn_WF_GridAdd" position2="absolute l:142 w:63 t:58px h:19" positiontype="position2"/>
+        <Button id="btn_02" taborder="4" text="행삭제" onclick="fn_delBtn" class="btn_WF_GridDel" position2="absolute l:208 w:63 t:58px h:19" positiontype="position2"/>
+        <Static id="stc_00" text="3" visible="false" position="absolute 9 77 271 80" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <Static id="st_STitle00" text="고객리스트" class="sta_WF_SubTitle" position2="absolute l:283 w:174 t:53 h:22" positiontype="position2"/>
+        <Static id="stc_01" text="3" visible="false" position="absolute 769 77 1043 80" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <exGrid id="exGrid01" taborder="7" autoenter="select" useinputpanel="false" cellsizingtype="col" cellmovingtype="col" position2="absolute l:282 r:1 t:80px h:757" positiontype="position2" tooltiptype="hover" UseSort="false" UseAllCheck="false" UseFilter="false" UseFixCol="false" UseFind="false" UseExport="false" UseCopy="false" binddataset="ds_detail">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="50"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="100"/>
+              </Columns>
+              <Rows>
+                <Row size="24" band="head"/>
+                <Row size="24"/>
+              </Rows>
+              <Band id="head">
+                <Cell text="선택"/>
+                <Cell col="1" text="고객번호"/>
+                <Cell col="2" text="고객명"/>
+                <Cell col="3" text="핸드폰번호"/>
+              </Band>
+              <Band id="body">
+                <Cell displaytype="checkbox" edittype="checkbox" style="align:center;" text="bind:YN_CHECK"/>
+                <Cell col="1" displaytype="text" text="bind:NO_CUSTOMER"/>
+                <Cell col="2" text="bind:NM_CUSTOMER"/>
+                <Cell col="3" text="bind:HPNO" mask="expr:HPNO =='' ? '':'###-####-####'"/>
+              </Band>
+            </Format>
+          </Formats>
+        </exGrid>
+        <Combo id="Combo00" taborder="8" position2="absolute r:152 w:110 t:57px h:20" positiontype="position2" innerdataset="@ds_group" datacolumn="NM_GROUP" codecolumn="SEQ_GROUP" index="0"/>
+        <Button id="btn_03" taborder="9" text="그룹적용" class="btn_WF_GridAdd" position2="absolute r:75 w:71 t:58px h:19" positiontype="position2" onclick="btn_03_onclick"/>
+        <Button id="btn_04" taborder="10" text="적용취소" onclick="fn_delBtn" class="btn_WF_GridDel" position2="absolute r:1 w:71 t:58px h:19" positiontype="position2"/>
+        <Static id="sta_gridListCnt" text="[총 &lt;b v='true'&gt;0&lt;/b&gt; 건]" usedecorate="true" class="sta_WF_GridCount" position2="absolute r:265 w:111 t:59px h:19" positiontype="position2"/>
+      </Layout>
+    </Layouts>
+    <Objects>
+      <Dataset id="ds_list" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false" onrowposchanged="ds_list_onrowposchanged" canrowposchange="ds_list_canrowposchange">
+        <ColumnInfo>
+          <Column id="NO_EMP" type="STRING" size="10"/>
+          <Column id="SEQ_GROUP" size="11" type="INT"/>
+          <Column id="NM_GROUP" size="50" type="STRING"/>
+          <Column id="NO_SORT" size="11" type="INT"/>
+          <Column id="NO_SORT_MASTER" size="11" type="INT"/>
+          <Column id="CNT" size="11" type="INT"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_detail" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="YN_CHECK" size="1" type="STRING"/>
+          <Column id="SEQ_GROUP" size="11" type="INT"/>
+          <Column id="NO_CUSTOMER" size="20" type="STRING"/>
+          <Column id="NM_CUSTOMER" size="30" type="STRING"/>
+          <Column id="RES_CUSTOMER" size="15" type="STRING"/>
+          <Column id="DELEGATEMPNO" size="10" type="STRING"/>
+          <Column id="HPNO" size="15" type="STRING"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_input" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="NM_CUSTOMER" type="STRING" size="30"/>
+        </ColumnInfo>
+        <Rows>
+          <Row/>
+        </Rows>
+      </Dataset>
+      <Dataset id="ds_group" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="NM_GROUP" type="STRING" size="256"/>
+          <Column id="SEQ_GROUP" type="STRING" size="256"/>
+        </ColumnInfo>
+        <Rows>
+          <Row/>
+        </Rows>
+      </Dataset>
+    </Objects>
+    <Script type="xscript4.0"><![CDATA[/********************************************************************************
+ * Name			: CustomerGroupPgm.xfdl
+ * Title			: 고객그룹관리
+ * Desc			: 고객그룹관리
+ * 작성자		: 손혜진
+ * 작성일		: 2016.07.11
+ * 변경사항	:  
+ *******************************************************************************/
+/*===============================================================================
+ * 1.FORM 변수 선언 영역
+ *=============================================================================*/
+ include "lib::comLib.xjs"; //공통함수 호출
+
+ var fv_OrgAuthCode = comSys.getUserInfo('조직권한코드');
+/*===============================================================================
+ * 2. Form oninit/onload event 처리
+ *=============================================================================*/
+/**
+ * 화면 온로드 이벤트
+ */
+function fn_onload(obj:Form, e:LoadEventInfo)
+{
+	gfn_loadForm(obj);
+
+	div_search.edt_FPcd.value = gv_userId;
+	div_search.edt_FPnm.value = gv_userName;
+	
+	if(fv_OrgAuthCode == '99'){
+		div_search.btn_FPsc.visible = false;
+		div_search.btn_recruitFP00.visible = false;
+ 
+	}
+
+}  
+
+/*===============================================================================
+ * 3.FORM 공통 FUNCTION 영역 
+ *=============================================================================*/
+ /**
+ * 조회 호출
+ */
+function fn_search()
+{
+	var sNo_emp = comSys.transNullToEmpty(div_search.edt_FPcd.value);
+	
+
+	if(Base.isEmpty(sNo_emp)){
+		alert("FP를 선택하세요.");
+		return;
+	}
+	
+	var sCust = div_search.edt_pNM.value;
+	
+	ds_input.setColumn(0,"NM_CUSTOMER",sCust);
+
+	fsp_clear();
+	fsp_addSearch("mypage:CustomerGroupPgm_s_m", false); 
+	fsp_addSearch("mypage:CustomerGroupPgm_s_dt", false); 
+	// connect the server 
+	
+	fsp_callService("",""
+					,"ds_input_m=ds_input"
+						+" ds_input_dt=ds_input"// inDs
+					,"ds_list=ds_output_m"
+						+" ds_detail=ds_output_dt"// outDs
+					,"MOD=M NO_EMP="+sNo_emp//+" NM_CUSTOMER="+comSys.transNullToEmpty(sCust) 	// args 
+					,"fn_afterSearch" //---- 콜백
+					,true);
+						
+}
+
+
+/**
+ * 저장 호출
+ */
+function fn_save()
+{	
+
+	
+    //데이터셋의 데이터가 없으면 취소
+    if(ds_list.rowcount == 0) return;
+    
+    var sProcGbn = "";
+    
+    //==== 데이터셋 구분해주기
+    if(comSys.isDsUpdateChk(ds_list))
+    {	
+        sProcGbn = "G";
+    
+    }else if(comSys.isDsUpdateChk(ds_detail))
+    {	
+		sProcGbn = "L";
+	}
+   
+    
+    //저장할(변경또는 추가) 데이터가 없으면 취소
+    if(Base.isEmpty(sProcGbn))
+    {
+        comSys.showMsg("I0010","I");
+        
+        return;
+    }
+    
+  
+    
+    var sInds = (sProcGbn == "G") ? "ds_input=ds_list:U" : "ds_input=ds_detail:U";    //== 데이터셋 구분해서 넣기
+   
+    //저장하시겠습니까 질의
+    if(comSys.showMsg("C0001","Q"))
+    {
+		fsp_clear();
+		fsp_addSave(
+			"mypage:CustomerGroupPgm_i"	// insert
+			, "mypage:CustomerGroupPgm_u"	// update
+			, "mypage:CustomerGroupPgm_d"	// delete
+			, ""	// flag column 명
+			, ""	// key sql id
+			, 0	// key 증가 값
+			, "" 
+			, 0 
+			, "N"	// 실행타입
+		);
+		// 서버 호출 
+		
+		
+		fsp_callService(
+			""
+			,""
+			,sInds 	// inDs
+			,""	// outDs
+			,"GBN="+sProcGbn	// args 
+			,"fn_afterSave"
+			,false
+		);
+		
+	}
+}
+
+
+/**
+ * 행추가
+ */
+function fn_addBtn(obj:Button,  e:ClickEventInfo){
+
+	var sNo_emp = div_search.edt_FPcd.value;
+	
+	
+	if(Base.isEmpty(sNo_emp)){
+	
+		alert("설계사를 선택하세요.");
+		return;
+	}
+	
+	var	nRow = ds_list.addRow();
+		
+		ds_list.setColumn(nRow,"NO_EMP",sNo_emp);
+ 
+}
+
+/**
+ * 행삭제
+ */
+function fn_delBtn(obj:Button,  e:ClickEventInfo)
+{	
+	
+	if(obj.name == "btn_02"){
+
+	
+	//데이터셋의 데이터가 없으면 취소
+    if(ds_detail.rowcount != 0){
+		alert("상세에 데이터가 있습니다.");
+		return;
+	}
+		ds_list.enableevent = false;
+		ds_list.deleteRow(ds_list.rowposition);
+		ds_list.enableevent = true;
+	}   
+	
+	if(obj.name == "btn_04"){
+	
+		ds_detail.enableevent = false;
+		ds_detail.deleteRow(ds_detail.rowposition);
+		ds_detail.enableevent = true;
+		
+	}
+
+}
+
+ /**
+ * 출력
+ */
+
+function fn_print()
+{
+this. print(false);
+}
+
+ /*===============================================================================
+* 4.CALLBACK 콜백 처리부분
+*=============================================================================*/
+/**
+ * 조회 콜백
+ */
+function fn_afterSearch(ErrorCode, ErrorMsg) 
+{	
+   
+    sta_gridListCnt.text = comSys.getGridRowCntText(ds_detail);     
+								// ----------------- 그리드위 조회건수 표시
+	fn_getGroup();						
+}
+
+/**
+ * 저장 콜백
+ */
+function fn_afterSave(ErrorCode, ErrorMsg) 
+{
+    if(ErrorCode > -1)
+    {
+        comSys.showMsg("I0004","I");
+        
+        fn_search();
+  
+    }
+    
+
+}
+/*===============================================================================
+* 5.사용자 FUNCTION 영역
+*=============================================================================*/
+/**
+ * 관리자용 원수사 가져오기
+ */
+function fn_getGroup(){
+
+	var sNo_emp = div_search.edt_FPcd.value;
+
+    fsp_clear();
+	fsp_addSearch("mypage:CustomerGroupPgm_combo", false);
+	// connect the server 
+	fsp_callService(
+		""
+		,""
+		,""	// inDs
+		,"ds_group=ds_output"	// outDs
+		,"NO_EMP="+sNo_emp	// args 
+		,""
+		,true
+	);   	 
+}
+
+
+/**
+ * 사원찾기 팝업창
+ */
+function fn_sawonSearch(){
+
+
+	var oArgs = "" 
+
+    var rtn = comSys.openPopup("Insaorg::SawonList_p01.xfdl", "SawonList_p01", oArgs);	
+
+			
+		if(!Base.isEmpty(rtn))
+		{	
+			div_search.edt_FPcd.value = rtn[0];
+			div_search.edt_FPnm.value = rtn[1];
+			fn_getGroup();
+		}
+						
+		
+}
+/*===============================================================================
+* 6.각 COMPONENT 별 EVENT 영역
+*=============================================================================*/
+ /**
+ * 사번찾기 팝업띄우기 
+ */
+function fnc_grd_btn_click(){
+	
+	div_search.edt_FPcd.value = "";
+	div_search.edt_FPnm.value = "";
+
+	fn_sawonSearch();
+	
+}
+
+/**
+ * 
+ */
+function ds_list_canrowposchange(obj:Dataset, e:DSRowPosChangeEventInfo)
+{
+	if(comSys.isDsUpdateChk(ds_detail)==true){ 
+		alert("수정중 이동 불가 ");
+		return false;
+	}
+}
+
+/**
+ * 상세조회하기
+ */
+function ds_list_onrowposchanged(obj:Dataset, e:DSRowPosChangeEventInfo)
+{
+	ds_detail.filter( "SEQ_GROUP == '" + ds_list.getColumn(ds_list.rowposition,"SEQ_GROUP") + "'" );
+	sta_gridListCnt.text = comSys.getGridRowCntText(ds_detail);     
+}
+
+/**
+ * 그룹 적용
+ */
+function btn_03_onclick(obj:Button,  e:ClickEventInfo)
+{
+	if(ds_list.rowcount == 0){
+		alert("그룹리스트가 비어있습니다.");
+		return;
+	}
+
+	
+	var sSEQ_GROUP_v = Combo00.value;
+	
+	if(sSEQ_GROUP_v == 0){
+		alert("그룹을 선택하세요.");
+		return;
+	}
+	
+	var sSEQ_GROUP_t = Combo00.text;
+	
+	
+	
+	//저장하시겠습니까 질의
+    if(comSys.showMsg("'"+sSEQ_GROUP_t+"'"+"로 그룹을 적용하시겠습니까?","Q"))
+    {
+		
+		for (var i=0; i<ds_detail.getRowCount(); i++) {
+		 
+			var sCK = ds_detail.getColumn(i,"YN_CHECK");
+		 
+			if(sCK == 1){
+				
+				var sNO_CUSTOMER = ds_detail.getColumn(i,"NO_CUSTOMER");
+				var sDELEGATEMPNO = ds_detail.getColumn(i,"DELEGATEMPNO");
+				
+				fsp_clear();
+				fsp_addSingle("mypage:CustomerGroupPgm_batch", "", 0, "", "B");
+				
+				// 서버 호출 
+				fsp_callService(
+					""
+					,""
+					,""	// inDs
+					,""	// outDs
+					,"SEQ_GROUP="+sSEQ_GROUP_v+" NO_CUSTOMER="+sNO_CUSTOMER+" DELEGATEMPNO="+sDELEGATEMPNO	// args 
+					,"fn_afterSave"
+					,false
+				);
+			
+			}
+		}
+    
+		
+	}
+}
+
+function div_search_btn_recruitFP00_onclick(obj:Button,  e:ClickEventInfo)
+{
+	div_search.edt_FPcd.value = "";
+	div_search.edt_FPnm.value = "";
+}
+
+
+]]></Script>
+  </Form>
+</FDL>

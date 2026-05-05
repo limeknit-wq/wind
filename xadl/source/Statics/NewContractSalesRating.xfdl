@@ -1,0 +1,862 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<FDL version="1.5">
+  <TypeDefinition url="..\default_typedef.xml"/>
+  <Form id="NewContractSalesRating" classname="NewReceiptionCalcLowData" inheritanceid="" position="absolute 0 0 1041 838" titletext="신계약 순위(속보)" onload="fn_onload">
+    <Layouts>
+      <Layout>
+        <Tab id="Tab00" taborder="8" position2="absolute l:0 r:0 t:84 b:1" positiontype="position2" tabindex="0" scrollbars="autoboth" onchanged="Tab00_onchanged">
+          <Tabpages>
+            <Tabpage id="tabpage1" text="신계약순위속보">
+              <Layouts>
+                <Layout>
+                  <Static id="st_STitle" text="장기보험 순위 속보" class="sta_WF_SubTitle" position2="absolute l:1 w:190 t:5 h:18" positiontype="position2"/>
+                  <Static id="st_STitle00" text="자동차 순위 속보" class="sta_WF_SubTitle" position2="absolute l:59.46% w:190 t:5px h:18" positiontype="position2"/>
+                  <exGrid id="exGrid00" taborder="1" binddataset="ds_long" autoenter="select" useinputpanel="false" cellsizingtype="col" cellsizebandtype="allband" cellmovingtype="none" position2="absolute l:1 r:40.92% t:27px b:0" positiontype="position2" tooltiptype="hover" UseSort="false" UseMultiSort="true" UseAllCheck="false" UseFilter="false" UseFixCol="false" UseFind="false" UseExport="false" UseCopy="false">
+                    <Formats>
+                      <Format id="default">
+                        <Columns>
+                          <Column size="40"/>
+                          <Column size="50"/>
+                          <Column size="110"/>
+                          <Column size="60"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                        </Columns>
+                        <Rows>
+                          <Row size="24" band="head"/>
+                          <Row size="24"/>
+                          <Row size="24" band="summ"/>
+                        </Rows>
+                        <Band id="head">
+                          <Cell text="순위"/>
+                          <Cell col="1" text="본부"/>
+                          <Cell col="2" text="지사"/>
+                          <Cell col="3" text="건수"/>
+                          <Cell col="4" text="월납P"/>
+                          <Cell col="5" text="월납환산P"/>
+                          <Cell col="6" text="환산성적"/>
+                        </Band>
+                        <Band id="body">
+                          <Cell displaytype="normal" style="align:center;" text="bind:순위"/>
+                          <Cell col="1" text="bind:본부명"/>
+                          <Cell col="2" text="bind:지사명"/>
+                          <Cell col="3" displaytype="number" style="align:right;" text="bind:건수"/>
+                          <Cell col="4" displaytype="number" style="align:right;" text="bind:월납P"/>
+                          <Cell col="5" displaytype="number" style="align:right;" text="bind:월납환산P"/>
+                          <Cell col="6" displaytype="number" style="align:right;" text="bind:환산성적"/>
+                        </Band>
+                        <Band id="summary">
+                          <Cell/>
+                          <Cell col="1"/>
+                          <Cell col="2"/>
+                          <Cell col="3" displaytype="number" style="align:right;color:red;color2:red;" expr="expr:getSum(&quot;건수&quot;)"/>
+                          <Cell col="4" displaytype="number" style="align:right;color:red;color2:red;" expr="expr:getSum(&quot;월납P&quot;)"/>
+                          <Cell col="5" displaytype="number" style="align:right;color:red;color2:red;" expr="expr:getSum(&quot;월납환산P&quot;)"/>
+                          <Cell col="6" displaytype="number" style="align:right;color:red;color2:red;" expr="expr:getSum(&quot;환산성적&quot;)"/>
+                        </Band>
+                      </Format>
+                    </Formats>
+                  </exGrid>
+                  <exGrid id="exGrid02" taborder="2" binddataset="ds_car" autoenter="select" useinputpanel="false" cellsizingtype="col" cellsizebandtype="allband" cellmovingtype="none" position2="absolute l:59.46% r:0 t:27px b:0" positiontype="position2" tooltiptype="hover" UseSort="false" UseMultiSort="true" UseAllCheck="false" UseFilter="false" UseFixCol="false" UseFind="false" UseExport="false" UseCopy="false">
+                    <Formats>
+                      <Format id="default">
+                        <Columns>
+                          <Column size="40"/>
+                          <Column size="50"/>
+                          <Column size="110"/>
+                          <Column size="60"/>
+                          <Column size="100"/>
+                        </Columns>
+                        <Rows>
+                          <Row size="24" band="head"/>
+                          <Row size="24"/>
+                          <Row size="24" band="summ"/>
+                        </Rows>
+                        <Band id="head">
+                          <Cell text="순위"/>
+                          <Cell col="1" text="본부"/>
+                          <Cell col="2" text="지사"/>
+                          <Cell col="3" text="건수"/>
+                          <Cell col="4" text="보험료"/>
+                        </Band>
+                        <Band id="body">
+                          <Cell style="align:center;" text="bind:순위"/>
+                          <Cell col="1" text="bind:본부명"/>
+                          <Cell col="2" text="bind:지사명"/>
+                          <Cell col="3" displaytype="number" style="align:right;" text="bind:건수"/>
+                          <Cell col="4" displaytype="number" style="align:right;" text="bind:보험료"/>
+                        </Band>
+                        <Band id="summary">
+                          <Cell/>
+                          <Cell col="1"/>
+                          <Cell col="2"/>
+                          <Cell col="3" displaytype="number" style="align:right;color:red;color2:red;" expr="expr:getSum(&quot;건수&quot;)"/>
+                          <Cell col="4" displaytype="number" style="align:right;color:red;color2:red;" expr="expr:getSum(&quot;보험료&quot;)"/>
+                        </Band>
+                      </Format>
+                    </Formats>
+                  </exGrid>
+                  <exGrid id="exGrid01" taborder="3" binddataset="ds_long" autoenter="select" useinputpanel="false" cellsizingtype="col" cellsizebandtype="allband" cellmovingtype="none" visible="false" position2="absolute l:1 r:40.92% t:27 b:0" positiontype="position2" tooltiptype="hover" UseSort="false" UseMultiSort="true" UseAllCheck="false" UseFilter="false" UseFixCol="false" UseFind="false" UseExport="false" UseCopy="false">
+                    <Formats>
+                      <Format id="default">
+                        <Columns>
+                          <Column size="40"/>
+                          <Column size="45"/>
+                          <Column size="50"/>
+                          <Column size="137"/>
+                          <Column size="40"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                        </Columns>
+                        <Rows>
+                          <Row size="24" band="head"/>
+                          <Row size="24"/>
+                          <Row size="24" band="summ"/>
+                        </Rows>
+                        <Band id="head">
+                          <Cell text="순위"/>
+                          <Cell col="1" text="본부"/>
+                          <Cell col="2" text="지사"/>
+                          <Cell col="3" text="지점"/>
+                          <Cell col="4" text="건수"/>
+                          <Cell col="5" text="월납P"/>
+                          <Cell col="6" text="월납환산P"/>
+                          <Cell col="7" text="환산성적"/>
+                        </Band>
+                        <Band id="body">
+                          <Cell displaytype="normal" style="align:center;" text="bind:순위"/>
+                          <Cell col="1" text="bind:본부명"/>
+                          <Cell col="2" text="bind:지사명"/>
+                          <Cell col="3" text="bind:지점명"/>
+                          <Cell col="4" displaytype="number" style="align:right;" text="bind:건수"/>
+                          <Cell col="5" displaytype="number" style="align:right;" text="bind:월납P"/>
+                          <Cell col="6" displaytype="number" style="align:right;" text="bind:월납환산P"/>
+                          <Cell col="7" displaytype="number" style="align:right;" text="bind:환산성적"/>
+                        </Band>
+                        <Band id="summary">
+                          <Cell/>
+                          <Cell col="1"/>
+                          <Cell col="2"/>
+                          <Cell col="3"/>
+                          <Cell col="4" displaytype="number" style="align:right;color:red;color2:red;" expr="expr:getSum(&quot;건수&quot;)"/>
+                          <Cell col="5" displaytype="number" style="align:right;color:red;color2:red;" expr="expr:getSum(&quot;월납P&quot;)"/>
+                          <Cell col="6" displaytype="number" style="align:right;color:red;color2:red;" expr="expr:getSum(&quot;월납환산P&quot;)"/>
+                          <Cell col="7" displaytype="number" style="align:right;color:red;color2:red;" expr="expr:getSum(&quot;환산성적&quot;)"/>
+                        </Band>
+                      </Format>
+                    </Formats>
+                  </exGrid>
+                  <exGrid id="exGrid03" taborder="4" binddataset="ds_car" autoenter="select" useinputpanel="false" cellsizingtype="col" cellsizebandtype="allband" cellmovingtype="none" visible="false" position2="absolute l:59.46% r:0 t:27 b:0" positiontype="position2" tooltiptype="hover" UseSort="false" UseMultiSort="true" UseAllCheck="false" UseFilter="false" UseFixCol="false" UseFind="false" UseExport="false" UseCopy="false">
+                    <Formats>
+                      <Format id="default">
+                        <Columns>
+                          <Column size="40"/>
+                          <Column size="45"/>
+                          <Column size="50"/>
+                          <Column size="145"/>
+                          <Column size="40"/>
+                          <Column size="100"/>
+                        </Columns>
+                        <Rows>
+                          <Row size="24" band="head"/>
+                          <Row size="24"/>
+                          <Row size="24" band="summ"/>
+                        </Rows>
+                        <Band id="head">
+                          <Cell text="순위"/>
+                          <Cell col="1" text="본부"/>
+                          <Cell col="2" text="지사"/>
+                          <Cell col="3" text="지점"/>
+                          <Cell col="4" text="건수"/>
+                          <Cell col="5" text="보험료"/>
+                        </Band>
+                        <Band id="body">
+                          <Cell style="align:center;" text="bind:순위"/>
+                          <Cell col="1" text="bind:본부명"/>
+                          <Cell col="2" text="bind:지사명"/>
+                          <Cell col="3" text="bind:지점명"/>
+                          <Cell col="4" displaytype="number" style="align:right;" text="bind:건수"/>
+                          <Cell col="5" displaytype="number" style="align:right;" text="bind:보험료"/>
+                        </Band>
+                        <Band id="summary">
+                          <Cell/>
+                          <Cell col="1"/>
+                          <Cell col="2"/>
+                          <Cell col="3"/>
+                          <Cell col="4" displaytype="number" style="align:right;color:red;color2:red;" expr="expr:getSum(&quot;건수&quot;)"/>
+                          <Cell col="5" displaytype="number" style="align:right;color:red;color2:red;" expr="expr:getSum(&quot;보험료&quot;)"/>
+                        </Band>
+                      </Format>
+                    </Formats>
+                  </exGrid>
+                </Layout>
+              </Layouts>
+            </Tabpage>
+            <Tabpage id="tabpage2" text="전월대비 우수점포(신계약)">
+              <Layouts>
+                <Layout>
+                  <Static id="st_STitle" text="장기보험 순위 속보" class="sta_WF_SubTitle" position2="absolute l:1 w:190 t:5 h:18" positiontype="position2"/>
+                  <Static id="st_STitle00" text="자동차 순위 속보" class="sta_WF_SubTitle" position2="absolute l:59.46% w:190 t:5px h:18" positiontype="position2"/>
+                  <exGrid id="exGrid00" taborder="1" binddataset="ds_long00" autoenter="select" useinputpanel="false" cellsizingtype="col" cellsizebandtype="allband" cellmovingtype="none" position2="absolute l:1 r:40.92% t:27px b:0" positiontype="position2" tooltiptype="hover" UseSort="false" UseMultiSort="true" UseAllCheck="false" UseFilter="false" UseFixCol="false" UseFind="false" UseExport="false" UseCopy="false">
+                    <Formats>
+                      <Format id="default">
+                        <Columns>
+                          <Column size="40"/>
+                          <Column size="50"/>
+                          <Column size="110"/>
+                          <Column size="60"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                        </Columns>
+                        <Rows>
+                          <Row size="24" band="head"/>
+                          <Row size="24"/>
+                          <Row size="24" band="summ"/>
+                        </Rows>
+                        <Band id="head">
+                          <Cell text="순위"/>
+                          <Cell col="1" text="본부"/>
+                          <Cell col="2" text="지사"/>
+                          <Cell col="3" text="건수"/>
+                          <Cell col="4" text="월납P"/>
+                          <Cell col="5" text="월납환산P"/>
+                          <Cell col="6" text="환산성적"/>
+                        </Band>
+                        <Band id="body">
+                          <Cell displaytype="normal" style="align:center;" text="bind:순위"/>
+                          <Cell col="1" text="bind:본부명"/>
+                          <Cell col="2" text="bind:지사명"/>
+                          <Cell col="3" displaytype="number" style="align:right;" text="bind:건수"/>
+                          <Cell col="4" displaytype="number" style="align:right;" text="bind:월납P"/>
+                          <Cell col="5" displaytype="number" style="align:right;" text="bind:월납환산P"/>
+                          <Cell col="6" displaytype="number" style="align:right;" text="bind:환산성적"/>
+                        </Band>
+                        <Band id="summary">
+                          <Cell/>
+                          <Cell col="1"/>
+                          <Cell col="2"/>
+                          <Cell col="3" displaytype="number" style="align:right;color:red;color2:red;" expr="expr:getSum(&quot;건수&quot;)"/>
+                          <Cell col="4" displaytype="number" style="align:right;color:red;color2:red;" expr="expr:getSum(&quot;월납P&quot;)"/>
+                          <Cell col="5" displaytype="number" style="align:right;color:red;color2:red;" expr="expr:getSum(&quot;월납환산P&quot;)"/>
+                          <Cell col="6" displaytype="number" style="align:right;color:red;color2:red;" expr="expr:getSum(&quot;환산성적&quot;)"/>
+                        </Band>
+                      </Format>
+                    </Formats>
+                  </exGrid>
+                  <exGrid id="exGrid02" taborder="2" binddataset="ds_car00" autoenter="select" useinputpanel="false" cellsizingtype="col" cellsizebandtype="allband" cellmovingtype="none" position2="absolute l:59.46% r:0 t:27px b:0" positiontype="position2" tooltiptype="hover" UseSort="false" UseMultiSort="true" UseAllCheck="false" UseFilter="false" UseFixCol="false" UseFind="false" UseExport="false" UseCopy="false">
+                    <Formats>
+                      <Format id="default">
+                        <Columns>
+                          <Column size="40"/>
+                          <Column size="50"/>
+                          <Column size="110"/>
+                          <Column size="60"/>
+                          <Column size="100"/>
+                        </Columns>
+                        <Rows>
+                          <Row size="24" band="head"/>
+                          <Row size="24"/>
+                          <Row size="24" band="summ"/>
+                        </Rows>
+                        <Band id="head">
+                          <Cell text="순위"/>
+                          <Cell col="1" text="본부"/>
+                          <Cell col="2" text="지사"/>
+                          <Cell col="3" text="건수"/>
+                          <Cell col="4" text="보험료"/>
+                        </Band>
+                        <Band id="body">
+                          <Cell style="align:center;" text="expr:currow+1"/>
+                          <Cell col="1" text="bind:본부명"/>
+                          <Cell col="2" text="bind:지사명"/>
+                          <Cell col="3" displaytype="number" style="align:right;" text="bind:건수"/>
+                          <Cell col="4" displaytype="number" style="align:right;" text="bind:보험료"/>
+                        </Band>
+                        <Band id="summary">
+                          <Cell/>
+                          <Cell col="1"/>
+                          <Cell col="2"/>
+                          <Cell col="3" displaytype="number" style="align:right;color:red;color2:red;" expr="expr:getSum(&quot;건수&quot;)"/>
+                          <Cell col="4" displaytype="number" style="align:right;color:red;color2:red;" expr="expr:getSum(&quot;보험료&quot;)"/>
+                        </Band>
+                      </Format>
+                    </Formats>
+                  </exGrid>
+                  <exGrid id="exGrid01" taborder="3" binddataset="ds_long00" autoenter="select" useinputpanel="false" cellsizingtype="col" cellsizebandtype="allband" cellmovingtype="none" visible="false" position2="absolute l:1 r:40.92% t:27 b:0" positiontype="position2" tooltiptype="hover" UseSort="false" UseMultiSort="true" UseAllCheck="false" UseFilter="false" UseFixCol="false" UseFind="false" UseExport="false" UseCopy="false">
+                    <Formats>
+                      <Format id="default">
+                        <Columns>
+                          <Column size="40"/>
+                          <Column size="45"/>
+                          <Column size="50"/>
+                          <Column size="137"/>
+                          <Column size="40"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                        </Columns>
+                        <Rows>
+                          <Row size="24" band="head"/>
+                          <Row size="24"/>
+                          <Row size="24" band="summ"/>
+                        </Rows>
+                        <Band id="head">
+                          <Cell text="순위"/>
+                          <Cell col="1" text="본부"/>
+                          <Cell col="2" text="지사"/>
+                          <Cell col="3" text="지점"/>
+                          <Cell col="4" text="건수"/>
+                          <Cell col="5" text="월납P"/>
+                          <Cell col="6" text="월납환산P"/>
+                          <Cell col="7" text="환산성적"/>
+                        </Band>
+                        <Band id="body">
+                          <Cell displaytype="normal" style="align:center;" text="bind:순위"/>
+                          <Cell col="1" text="bind:본부명"/>
+                          <Cell col="2" text="bind:지사명"/>
+                          <Cell col="3" text="bind:지점명"/>
+                          <Cell col="4" displaytype="number" style="align:right;" text="bind:건수"/>
+                          <Cell col="5" displaytype="number" style="align:right;" text="bind:월납P"/>
+                          <Cell col="6" displaytype="number" style="align:right;" text="bind:월납환산P"/>
+                          <Cell col="7" displaytype="number" style="align:right;" text="bind:환산성적"/>
+                        </Band>
+                        <Band id="summary">
+                          <Cell/>
+                          <Cell col="1"/>
+                          <Cell col="2"/>
+                          <Cell col="3"/>
+                          <Cell col="4" displaytype="number" style="align:right;color:red;color2:red;" expr="expr:getSum(&quot;건수&quot;)"/>
+                          <Cell col="5" displaytype="number" style="align:right;color:red;color2:red;" expr="expr:getSum(&quot;월납P&quot;)"/>
+                          <Cell col="6" displaytype="number" style="align:right;color:red;color2:red;" expr="expr:getSum(&quot;월납환산P&quot;)"/>
+                          <Cell col="7" displaytype="number" style="align:right;color:red;color2:red;" expr="expr:getSum(&quot;환산성적&quot;)"/>
+                        </Band>
+                      </Format>
+                    </Formats>
+                  </exGrid>
+                  <exGrid id="exGrid03" taborder="4" binddataset="ds_car00" autoenter="select" useinputpanel="false" cellsizingtype="col" cellsizebandtype="allband" cellmovingtype="none" visible="false" position2="absolute l:59.46% r:0 t:27 b:0" positiontype="position2" tooltiptype="hover" UseSort="false" UseMultiSort="true" UseAllCheck="false" UseFilter="false" UseFixCol="false" UseFind="false" UseExport="false" UseCopy="false">
+                    <Formats>
+                      <Format id="default">
+                        <Columns>
+                          <Column size="40"/>
+                          <Column size="45"/>
+                          <Column size="50"/>
+                          <Column size="145"/>
+                          <Column size="40"/>
+                          <Column size="100"/>
+                        </Columns>
+                        <Rows>
+                          <Row size="24" band="head"/>
+                          <Row size="24"/>
+                          <Row size="24" band="summ"/>
+                        </Rows>
+                        <Band id="head">
+                          <Cell text="순위"/>
+                          <Cell col="1" text="본부"/>
+                          <Cell col="2" text="지사"/>
+                          <Cell col="3" text="지점"/>
+                          <Cell col="4" text="건수"/>
+                          <Cell col="5" text="보험료"/>
+                        </Band>
+                        <Band id="body">
+                          <Cell style="align:center;" text="bind:순위"/>
+                          <Cell col="1" text="bind:본부명"/>
+                          <Cell col="2" text="bind:지사명"/>
+                          <Cell col="3" text="bind:지점명"/>
+                          <Cell col="4" displaytype="number" style="align:right;" text="bind:건수"/>
+                          <Cell col="5" displaytype="number" style="align:right;" text="bind:보험료"/>
+                        </Band>
+                        <Band id="summary">
+                          <Cell/>
+                          <Cell col="1"/>
+                          <Cell col="2"/>
+                          <Cell col="3"/>
+                          <Cell col="4" displaytype="number" style="align:right;color:red;color2:red;" expr="expr:getSum(&quot;건수&quot;)"/>
+                          <Cell col="5" displaytype="number" style="align:right;color:red;color2:red;" expr="expr:getSum(&quot;보험료&quot;)"/>
+                        </Band>
+                      </Format>
+                    </Formats>
+                  </exGrid>
+                </Layout>
+              </Layouts>
+            </Tabpage>
+          </Tabpages>
+        </Tab>
+        <PopupDiv id="pdp_commonBtn" text="PopupDiv00" position2="absolute l:1059 w:350 t:126 h:42" positiontype="position2" style="background:lightsteelblue;" visible="false" taborder="0">
+          <Layouts>
+            <Layout>
+              <Button id="btn_excel" taborder="30" text="엑셀" onclick="fn_excel" position2="absolute l:290 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_print" taborder="31" text="출력" onclick="fn_print" position2="absolute l:232 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_search" taborder="32" text="조회" onclick="fn_search" position2="absolute l:175 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_delete" taborder="33" text="삭제" onclick="fn_delete" position2="absolute l:117 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_new" taborder="34" text="신규" onclick="fn_new" position2="absolute l:60 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_save" taborder="35" text="저장" onclick="fn_save" position2="absolute l:3 w:56 t:4 h:34" positiontype="position2"/>
+            </Layout>
+          </Layouts>
+        </PopupDiv>
+        <Static id="stc_40" text="15" visible="false" position="absolute 0 69 1041 84" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <Div id="div_search" taborder="3" position2="absolute l:0 r:0 t:0 h:69" positiontype="position2" scrollbars="none" class="div_WFSA_SearchBg">
+          <Layouts>
+            <Layout>
+              <Static id="sta_unitGbn" text="단위구분" class="sta_WFSA_Label" position2="absolute l:20 w:69 t:10 h:21" positiontype="position2"/>
+              <Button id="btn_testCommonBtn" taborder="84" visible="false" position2="absolute r:0 w:16 t:1 h:18" style="background:cornflowerblue stretch 8,8 left top;" positiontype="position2"/>
+              <Static id="stc_09" text="20" visible="false" position2="absolute l:0 w:20 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_35" text="10" visible="false" position2="absolute l:20 r:20 t:0 h:10" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_00" text="15" visible="false" position2="absolute l:78 w:15 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_23" text="5" visible="false" position2="absolute l:19 w:1001 t:31 h:5" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="sta_ynRetire" text="기준일자" class="sta_WFSA_Label" position2="absolute l:651 w:69 t:10 h:21" positiontype="position2"/>
+              <Static id="stc_10" text="15" visible="false" position2="absolute l:78 w:15 t:36 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_18" text="20" visible="false" position2="absolute l:0 w:20 t:36 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <cp_periodCal_btn id="cp_periodconDate" position2="absolute l:741 w:292 t:10 h:27" titletext="Period Calendar" taborder="86" scrollbars="none" positiontype="position2"/>
+              <Static id="stc_06" text="15" visible="false" position2="absolute l:636 w:15 t:36 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="sta_type" text="실적기준" class="sta_WFSA_Label" position2="absolute l:651 w:69 t:36 h:21" positiontype="position2"/>
+              <Static id="stc_14" text="15" visible="false" position2="absolute l:726 w:15 t:36 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_02" text="10" visible="false" position2="absolute l:20 r:20 t:57 h:10" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Combo id="cbo_type" taborder="94" value="접수" text="접수" codecolumn="codecolumn" datacolumn="datacolumn" index="0" position2="absolute l:741 w:70 t:36 h:21" positiontype="position2">
+                <Dataset id="innerdataset">
+                  <ColumnInfo>
+                    <Column id="codecolumn" size="256"/>
+                    <Column id="datacolumn" size="256"/>
+                  </ColumnInfo>
+                  <Rows>
+                    <Row>
+                      <Col id="codecolumn">접수</Col>
+                      <Col id="datacolumn">접수</Col>
+                    </Row>
+                    <Row>
+                      <Col id="codecolumn">정산</Col>
+                      <Col id="datacolumn">정산</Col>
+                    </Row>
+                  </Rows>
+                </Dataset>
+              </Combo>
+              <Static id="sta_insure" text="보험사" class="sta_WFSA_Label" position2="absolute l:410 w:69 t:10 h:21" positiontype="position2"/>
+              <Combo id="cbo_insure" taborder="95" codecolumn="codecolumn" datacolumn="datacolumn" onitemchanged="div_search_cbo_insure_onitemchanged" position2="absolute l:500 w:112 t:10 h:21" positiontype="position2">
+                <Dataset id="innerdataset">
+                  <ColumnInfo>
+                    <Column id="codecolumn" size="256"/>
+                    <Column id="datacolumn" size="256"/>
+                  </ColumnInfo>
+                  <Rows/>
+                </Dataset>
+              </Combo>
+              <Radio id="rdo_unitGbn" taborder="96" columncount="0" rowcount="0" position2="absolute l:94 w:157 t:10 h:21" positiontype="position2" codecolumn="codecolumn" datacolumn="datacolumn" direction="vertical" index="0" value="지사별" onitemchanged="div_search_rdo_unitGbn_onitemchanged">
+                <Dataset id="innerdataset">
+                  <ColumnInfo>
+                    <Column id="codecolumn" size="256"/>
+                    <Column id="datacolumn" size="256"/>
+                  </ColumnInfo>
+                  <Rows>
+                    <Row>
+                      <Col id="codecolumn">지사별</Col>
+                      <Col id="datacolumn">지사별</Col>
+                    </Row>
+                    <Row>
+                      <Col id="codecolumn">지점별</Col>
+                      <Col id="datacolumn">지점별</Col>
+                    </Row>
+                  </Rows>
+                </Dataset>
+              </Radio>
+              <Static id="stc_01" text="15" visible="false" position2="absolute l:395 w:15 t:10 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_03" text="15" visible="false" position2="absolute l:485 w:15 t:10 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_04" text="15" visible="false" position2="absolute l:636 w:15 t:10 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_05" text="15" visible="false" position2="absolute l:726 w:15 t:10 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="sta_rankGbn" text="장기순위" class="sta_WFSA_Label" position2="absolute l:20 w:69 t:36 h:21" positiontype="position2"/>
+              <Radio id="rdo_long_rankGbn" taborder="97" columncount="0" rowcount="0" index="0" codecolumn="codecolumn" datacolumn="datacolumn" value="월납P" direction="vertical" position2="absolute l:94 w:315 t:36 h:21" positiontype="position2" style="border:0 none #808080ff ;">
+                <Dataset id="innerdataset">
+                  <ColumnInfo>
+                    <Column id="codecolumn" size="256"/>
+                    <Column id="datacolumn" size="256"/>
+                  </ColumnInfo>
+                  <Rows>
+                    <Row>
+                      <Col id="codecolumn">월납P</Col>
+                      <Col id="datacolumn">월납P</Col>
+                    </Row>
+                    <Row>
+                      <Col id="codecolumn">월납환산P</Col>
+                      <Col id="datacolumn">월납환산P</Col>
+                    </Row>
+                    <Row>
+                      <Col id="codecolumn">환산성적</Col>
+                      <Col id="datacolumn">환산성적</Col>
+                    </Row>
+                    <Row>
+                      <Col id="codecolumn">유실적</Col>
+                      <Col id="datacolumn">유실적</Col>
+                    </Row>
+                  </Rows>
+                </Dataset>
+              </Radio>
+              <Radio id="rdo_car_rankGbn" taborder="98" columncount="0" rowcount="0" index="0" codecolumn="codecolumn" datacolumn="datacolumn" value="보험료" direction="vertical" position2="absolute l:500 w:136 t:36 h:21" positiontype="position2" style="border:0 none #808080ff ;" visible="true">
+                <Dataset id="innerdataset">
+                  <ColumnInfo>
+                    <Column id="codecolumn" size="256"/>
+                    <Column id="datacolumn" size="256"/>
+                  </ColumnInfo>
+                  <Rows>
+                    <Row>
+                      <Col id="codecolumn">보험료</Col>
+                      <Col id="datacolumn">보험료</Col>
+                    </Row>
+                    <Row>
+                      <Col id="codecolumn">유실적</Col>
+                      <Col id="datacolumn">유실적</Col>
+                    </Row>
+                  </Rows>
+                </Dataset>
+              </Radio>
+              <Static id="sta_rankGbn00" text="자동차순위" class="sta_WFSA_Label" position2="absolute l:410 w:85 t:36 h:21" positiontype="position2"/>
+              <Static id="stc_07" text="15" visible="false" position2="absolute l:485 w:15 t:36 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_08" text="15" visible="false" position2="absolute l:395 w:15 t:36 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <cp_monthCal id="cp_monthCal00" position2="absolute l:741 w:80 t:10 h:21" positiontype="position2" titletext="monthCalendar" taborder="99" text="cp_monthCal00" scrollbars="none" visible="false"/>
+            </Layout>
+          </Layouts>
+        </Div>
+      </Layout>
+    </Layouts>
+    <Objects>
+      <Dataset id="ds_long" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="순위" type="STRING" size="256"/>
+          <Column id="본부코드" type="STRING" size="256"/>
+          <Column id="지사코드" type="STRING" size="256"/>
+          <Column id="지점코드" type="STRING" size="256"/>
+          <Column id="본부명" type="STRING" size="256"/>
+          <Column id="지사명" type="STRING" size="256"/>
+          <Column id="지점명" type="STRING" size="256"/>
+          <Column id="사원코드" type="STRING" size="256"/>
+          <Column id="사원명" type="STRING" size="256"/>
+          <Column id="직책" type="STRING" size="256"/>
+          <Column id="생보등록일자" type="STRING" size="256"/>
+          <Column id="손보등록일자" type="STRING" size="256"/>
+          <Column id="건수" type="STRING" size="256"/>
+          <Column id="월납P" type="STRING" size="256"/>
+          <Column id="월납환산P" type="STRING" size="256"/>
+          <Column id="환산성적" type="STRING" size="256"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_car" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="순위" type="STRING" size="256"/>
+          <Column id="본부코드" type="STRING" size="256"/>
+          <Column id="지사코드" type="STRING" size="256"/>
+          <Column id="지점코드" type="STRING" size="256"/>
+          <Column id="본부명" type="STRING" size="256"/>
+          <Column id="지사명" type="STRING" size="256"/>
+          <Column id="지점명" type="STRING" size="256"/>
+          <Column id="사원코드" type="STRING" size="256"/>
+          <Column id="사원명" type="STRING" size="256"/>
+          <Column id="직책" type="STRING" size="256"/>
+          <Column id="생보등록일자" type="STRING" size="256"/>
+          <Column id="손보등록일자" type="STRING" size="256"/>
+          <Column id="건수" type="STRING" size="256"/>
+          <Column id="보험료" type="STRING" size="256"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_input" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="메뉴ID" type="STRING" size="10"/>
+          <Column id="단위구분" type="STRING" size="10"/>
+          <Column id="보험사코드" type="STRING" size="10"/>
+          <Column id="조회시작일자" type="STRING" size="8"/>
+          <Column id="조회종료일자" type="STRING" size="8"/>
+          <Column id="순위구분" type="STRING" size="10"/>
+          <Column id="접수상태" type="STRING" size="10"/>
+        </ColumnInfo>
+        <Rows>
+          <Row/>
+        </Rows>
+      </Dataset>
+      <Dataset id="ds_long00" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="순위" type="STRING" size="256"/>
+          <Column id="본부코드" type="STRING" size="256"/>
+          <Column id="지사코드" type="STRING" size="256"/>
+          <Column id="지점코드" type="STRING" size="256"/>
+          <Column id="본부명" type="STRING" size="256"/>
+          <Column id="지사명" type="STRING" size="256"/>
+          <Column id="지점명" type="STRING" size="256"/>
+          <Column id="사원코드" type="STRING" size="256"/>
+          <Column id="사원명" type="STRING" size="256"/>
+          <Column id="직책" type="STRING" size="256"/>
+          <Column id="생보등록일자" type="STRING" size="256"/>
+          <Column id="손보등록일자" type="STRING" size="256"/>
+          <Column id="건수" type="STRING" size="256"/>
+          <Column id="월납P" type="STRING" size="256"/>
+          <Column id="월납환산P" type="STRING" size="256"/>
+          <Column id="환산성적" type="STRING" size="256"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_car00" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="순위" type="STRING" size="256"/>
+          <Column id="본부코드" type="STRING" size="256"/>
+          <Column id="지사코드" type="STRING" size="256"/>
+          <Column id="지점코드" type="STRING" size="256"/>
+          <Column id="본부명" type="STRING" size="256"/>
+          <Column id="지사명" type="STRING" size="256"/>
+          <Column id="지점명" type="STRING" size="256"/>
+          <Column id="사원코드" type="STRING" size="256"/>
+          <Column id="사원명" type="STRING" size="256"/>
+          <Column id="직책" type="STRING" size="256"/>
+          <Column id="생보등록일자" type="STRING" size="256"/>
+          <Column id="손보등록일자" type="STRING" size="256"/>
+          <Column id="건수" type="STRING" size="256"/>
+          <Column id="보험료" type="STRING" size="256"/>
+        </ColumnInfo>
+      </Dataset>
+    </Objects>
+    <Bind/>
+    <Script type="xscript4.0"><![CDATA[/********************************************************************************
+ * Name			: NewContractSalesRating.xfdl
+ * Title		: 신계약 순위(속보)
+ * Desc			: 신계약 순위(속보)
+ * 작성자		: S.H.J
+ * 작성일		: 2016.12.06
+ * 변경사항	: 
+ *******************************************************************************/
+/*===============================================================================
+ * 1.FORM 변수 선언 영역
+ *=============================================================================*/
+include "lib::comLib.xjs"; // 공통함수 호출
+
+var fv_unitGbn; // 단위구분
+var fv_fsp_long; //장기
+var fv_fsp_car;	//자동차
+
+var fv_outDs_long; 	//장기
+var fv_outDs_car; 	//자동차
+var fv_ds_long;		//데이터셋
+var fv_ds_car; 		//데이터셋
+var fv_TabIndex = 0;
+
+/*===============================================================================
+ * 2. Form oninit/onload event 처리
+ *=============================================================================*/
+/**
+ * 화면 온로드 이벤트
+ */
+function fn_onload(obj:Form, e:LoadEventInfo) {
+
+	gfn_loadForm(obj);
+	
+	//공통코드 설정
+	var param = [
+		{code:"IS01", dsName:"ds_insure", selecttype:"A", targetObj:div_search.cbo_insure} // 보험사
+	];
+		
+	//공통코드 가져오기
+	gfn_comCode(param);
+	
+	
+	var today = Base.date.getDate();
+	var thisMonthFirstDate = Base.date.getFirstDate(today);
+	
+	div_search.cp_periodconDate.setData([thisMonthFirstDate, today]);
+	
+	fv_unitGbn = "지사별";
+	
+	fv_fsp_long = "NewContractSalesRating_long_s";
+	fv_fsp_car = "NewContractSalesRating_car_s";
+	fv_outDs_long ="ds_long";
+	fv_outDs_car  ="ds_car"; 
+	fv_ds_long = ds_long;
+	fv_ds_car = ds_car; 	
+}            
+
+/*===============================================================================
+ * 3.FORM 공통 FUNCTION 영역 
+ *=============================================================================*/
+ /**
+ * 조회
+ */ 
+ function fn_search()
+{	
+	// 1. 장기보험 순위 조회
+
+	var sYYMM 		= div_search.cp_monthCal00.getData();
+	var sInsure 	= comSys.transNullToEmpty(div_search.cbo_insure.value);
+	var sRankGbn 	= div_search.rdo_long_rankGbn.value;
+	var sState 		= div_search.cbo_type.value;
+	
+	var sDate =""; 
+	var eDate ="";
+	switch(fv_TabIndex){
+		case 0:
+			sDate 		= div_search.cp_periodconDate.getData()[0];
+			eDate 		= div_search.cp_periodconDate.getData()[1];
+			break;
+		case 1:
+			sDate 		= div_search.cp_monthCal00.getData();
+			break;
+	} 
+		
+		ds_input.setColumn(0,"메뉴ID",pv_menuId); 
+		ds_input.setColumn(0,"단위구분",fv_unitGbn);
+		ds_input.setColumn(0,"보험사코드",sInsure);
+		ds_input.setColumn(0,"조회시작일자",sDate);	// FROM_DATE 담기
+		ds_input.setColumn(0,"조회종료일자",eDate);	// TO_DATE 담기
+		ds_input.setColumn(0,"순위구분",sRankGbn);		// 순위구분 담기
+		ds_input.setColumn(0,"접수상태",sState);		// 접수상태 담기
+ 
+		fsp_clear();
+		fsp_addSearch("statics:"+fv_fsp_long, false);
+		// connect the server 
+		fsp_callService(
+			""
+			,""
+			,"ds_input=ds_input"	// inDs
+			,fv_outDs_long+"=ds_output_long"	// outDs
+			,"" // args 
+			,"fn_carSearch"
+			,true
+			);
+			
+}          
+
+ /**
+ * 출력
+ */
+
+function fn_print()
+{
+this. print(false);
+}
+
+/**
+ * 엑셀 다운로드 호출
+ */
+function fn_excel() {
+	
+	var TabGbn = Tab00.tabindex; 
+	
+	switch(TabGbn){
+		case 0:
+			sGbn = Tab00.tabpage1.exGrid01;
+			sGbn1= Tab00.tabpage1.exGrid03;
+			break;
+		case 1:
+			sGbn = Tab00.tabpage2.exGrid01;
+			sGbn1 = Tab00.tabpage2.exGrid03;
+			break;
+	}
+	
+	if(comSys.showMsg(" 엑셀Export 작업을 진행하시겠습니까?","Q")){ 
+     comSys.ExportMultSheet("신계약순위", "sGbn::장기계약순위속보::TITLE1,sGbn1::자동차순위속보::TITLE2"); //Sheet1 여러개일 때
+     
+	}
+	
+}
+
+/*===============================================================================
+* 4.CALLBACK 콜백 처리부분
+*=============================================================================*/
+/**
+ * 자동차 순위속보
+ */
+function fn_carSearch() 
+{	
+	// 2. 자동차 순위 조회
+
+	var sRankGbn 	= div_search.rdo_car_rankGbn.value;
+
+		ds_input.setColumn(0,"순위구분",sRankGbn);		// 순위구분 담기
+	 
+		fsp_clear();
+		fsp_addSearch("statics:"+fv_fsp_car, false);
+		// connect the server 
+		fsp_callService(
+			""
+			,""
+			,"ds_input=ds_input"	// inDs
+			,fv_outDs_car+"=ds_output_car"	// outDs
+			,"" // args 
+			,""
+			,true
+			);
+}
+/*===============================================================================
+* 5.사용자 FUNCTION 영역
+*=============================================================================*/
+
+ 
+/*===============================================================================
+* 6.각 COMPONENT 별 EVENT 영역
+*=============================================================================*/
+/**
+ * 단위구분
+ */
+function div_search_rdo_unitGbn_onitemchanged(obj:Radio, e:ItemChangeEventInfo)
+{
+	fv_unitGbn = e.postvalue;
+	
+	fv_ds_long.enableevent = false;
+	fv_ds_long.clearData();
+	fv_ds_long.enableevent = true;
+
+	fv_ds_car.enableevent = false;
+	fv_ds_car.clearData();
+	fv_ds_car.enableevent = true;
+	
+	switch(e.postvalue){
+		case "지사별":
+			Tab00.tabpage1.exGrid00.visible = true;
+			Tab00.tabpage1.exGrid02.visible = true;
+			Tab00.tabpage1.exGrid01.visible = false;
+			Tab00.tabpage1.exGrid03.visible = false;
+			Tab00.tabpage2.exGrid00.visible = true;
+			Tab00.tabpage2.exGrid02.visible = true;
+			Tab00.tabpage2.exGrid01.visible = false;
+			Tab00.tabpage2.exGrid03.visible = false;
+			break;
+		case "지점별":
+			Tab00.tabpage1.exGrid01.visible = true;
+			Tab00.tabpage1.exGrid03.visible = true;
+			Tab00.tabpage1.exGrid00.visible = false;
+			Tab00.tabpage1.exGrid02.visible = false;
+			Tab00.tabpage2.exGrid01.visible = true;
+			Tab00.tabpage2.exGrid03.visible = true;
+			Tab00.tabpage2.exGrid00.visible = false;
+			Tab00.tabpage2.exGrid02.visible = false;
+			break;
+	}
+	
+
+}
+
+function Tab00_onchanged(obj:Tab, e:TabIndexChangeEventInfo)
+{
+	fv_TabIndex = e.postindex;
+
+	switch(e.postindex){
+		case 0:
+			fv_ds_long = ds_long;
+			fv_ds_car = ds_car;
+			fv_fsp_long = "NewContractSalesRating_long_s";
+			fv_fsp_car = "NewContractSalesRating_car_s";
+			fv_outDs_long ="ds_long";
+			fv_outDs_car  ="ds_car"; 
+			div_search.sta_ynRetire.text = "기준일자";
+			div_search.cp_periodconDate.visible = true;
+			div_search.cp_monthCal00.visible = false;
+			break;
+		case 1:
+			//fv_ds_long = ds_long00;
+			//fv_ds_car = ds_car00;
+			fv_fsp_long = "NewContractSalesRating_long_s2";
+			fv_fsp_car = "NewContractSalesRating_car_s2";
+			fv_outDs_long ="ds_long00";
+			fv_outDs_car  ="ds_car00"; 
+			div_search.sta_ynRetire.text = "업적년월";
+			div_search.cp_monthCal00.visible = true;
+			div_search.cp_periodconDate.visible = false;
+			break;
+	}
+}
+]]></Script>
+  </Form>
+</FDL>

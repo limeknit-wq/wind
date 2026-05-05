@@ -1,0 +1,1250 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<FDL version="1.5">
+  <TypeDefinition url="..\default_typedef.xml"/>
+  <Form id="HypotheticalAccIncomeList" classname="HypotheticalAccountIncomeList" inheritanceid="" position="absolute 0 0 1041 838" titletext="가상계좌수금현황" onload="fn_onload">
+    <Layouts>
+      <Layout>
+        <Div id="div_search" taborder="0" position2="absolute l:0 r:0 t:0 h:69" positiontype="position2" scrollbars="none" class="div_WFSA_SearchBg">
+          <Layouts>
+            <Layout width="1041" height="69">
+              <Static id="sta_dept" text="조직" class="sta_WFSA_Label" position2="absolute l:20 w:43 t:10 h:21" positiontype="position2"/>
+              <Button id="btn_testCommonBtn" taborder="63" visible="false" position2="absolute r:0 w:16 t:1px h:18" positiontype="position2" style="background:cornflowerblue stretch 8,8 left top;"/>
+              <Static id="stc_09" text="20" visible="false" position2="absolute l:0 w:20 t:10 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_35" text="10" visible="false" position2="absolute l:20 r:20 t:0 h:10" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_00" text="15" visible="false" position2="absolute l:79 w:15 t:10 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_23" text="5" visible="false" position2="absolute l:19 w:1003 t:31 h:5" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_04" text="10" visible="false" position2="absolute l:20 r:0 t:57 h:10" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Button id="btn_FPsc" taborder="64" class="btn_WF_Search" position2="absolute l:773 w:24 t:35 h:22" positiontype="position2" onclick="div_search_btn_FPsc_onclick"/>
+              <Edit id="edt_FPnm" taborder="65" class="comIndisp" enable="false" position2="absolute l:684 w:86 t:35 h:22" positiontype="position2" style="accessibility:enable all '@stc_nmProgram' ''; :disabled {accessibility:enable all '취급자명' '';}"/>
+              <Edit id="edt_FPcd" taborder="66" inputmode="upper" inputtype="numberandenglish" class="comIndisp" enable="false" position2="absolute l:597 w:86 t:35 h:22" positiontype="position2" style="accessibility:enable all '@stc_cdProgram' ''; :disabled {accessibility:enable all '취급자코드' '';}"/>
+              <Static id="sta_FP" text="사원번호" class="sta_WFSA_Label" position2="absolute l:523 w:92 t:36 h:21" positiontype="position2"/>
+              <Static id="stc_05" text="15" visible="false" position2="absolute l:79 w:15 t:36 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <exOrgan id="exOrg_dept" taborder="67" position2="absolute l:94 w:651 t:10 h:21" positiontype="position2" scrollbars="none" SetComboCnt="3" SetDeptCode="0000000001" SetCallEvent=""/>
+              <Static id="sta_state" text="업적년월" class="sta_WFSA_Label" position2="absolute l:21 w:75 t:36 h:21" positiontype="position2"/>
+              <Static id="stc_01" text="20" visible="false" position2="absolute l:0 w:20 t:36 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_03" text="15" visible="false" position2="absolute l:508 w:15 t:36 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_02" text="15" visible="false" position2="absolute l:582 w:15 t:36 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_06" text="15" visible="false" position2="absolute l:343 w:15 t:36 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="sta_insure" text="보험사" class="sta_WFSA_Label" position2="absolute l:296 w:60 t:36 h:21" positiontype="position2" visible="false"/>
+              <Static id="stc_07" text="15" visible="false" position2="absolute l:797 w:15 t:36 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Combo id="cbo_insure" taborder="69" position2="absolute l:358 w:150 t:36 h:21" positiontype="position2" index="-1" visible="false"/>
+              <cp_periodMonthCal id="cp_periodMonthCal00" position2="absolute l:94 w:194 t:36 h:21" positiontype="position2" titletext="Period Month" taborder="70" text="cp_periodMonthCal00" scrollbars="none"/>
+              <Static id="stc_08" text="15" visible="false" position2="absolute l:281 w:15 t:36 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Static id="stc_40" text="15" visible="false" position="absolute 0 69 1025 84" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <PopupDiv id="pdp_commonBtn" text="PopupDiv00" position2="absolute l:1059 w:350 t:126 h:42" positiontype="position2" style="background:lightsteelblue;" visible="false">
+          <Layouts>
+            <Layout>
+              <Button id="btn_excel" taborder="48" text="엑셀" onclick="fn_excel" position2="absolute l:290 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_print" taborder="49" text="출력" onclick="fn_print" position2="absolute l:232 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_search" taborder="50" text="조회" onclick="fn_search" position2="absolute l:175 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_delete" taborder="51" text="삭제" onclick="fn_delete" position2="absolute l:117 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_new" taborder="52" text="신규" onclick="fn_new" position2="absolute l:60 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_save" taborder="53" text="저장" onclick="fn_save" position2="absolute l:3 w:56 t:4 h:34" positiontype="position2"/>
+            </Layout>
+          </Layouts>
+        </PopupDiv>
+        <Tab id="Tab00" taborder="2" position2="absolute l:0 r:0 t:84 b:0" positiontype="position2" tabindex="0" scrollbars="autoboth" onchanged="Tab00_onchanged">
+          <Tabpages>
+            <Tabpage id="tabpage1" text="현황 조회">
+              <Layouts>
+                <Layout width="1041" height="728">
+                  <exGrid id="exGrid00" taborder="0" autoenter="select" useinputpanel="false" cellsizingtype="col" cellmovingtype="none" position2="absolute l:1 r:1 t:22 b:334" positiontype="position2" tooltiptype="hover" UseSort="false" UseAllCheck="false" UseFilter="false" UseFixCol="false" UseFind="false" UseExport="false" UseCopy="false" binddataset="ds_list" cellsizebandtype="allband">
+                    <Formats>
+                      <Format id="default">
+                        <Columns>
+                          <Column size="40" band="left"/>
+                          <Column size="40" band="left"/>
+                          <Column size="40" band="left"/>
+                          <Column size="42" band="left"/>
+                          <Column size="60" band="left"/>
+                          <Column size="60" band="left"/>
+                          <Column size="60"/>
+                          <Column size="100"/>
+                          <Column size="60"/>
+                          <Column size="100"/>
+                          <Column size="60"/>
+                          <Column size="100"/>
+                          <Column size="60"/>
+                          <Column size="100"/>
+                          <Column size="60"/>
+                          <Column size="100"/>
+                          <Column size="60"/>
+                          <Column size="100"/>
+                          <Column size="60"/>
+                          <Column size="100"/>
+                          <Column size="60"/>
+                          <Column size="100"/>
+                          <Column size="60"/>
+                          <Column size="100"/>
+                          <Column size="60"/>
+                          <Column size="100"/>
+                          <Column size="60"/>
+                          <Column size="100"/>
+                          <Column size="60"/>
+                          <Column size="100"/>
+                          <Column size="60"/>
+                          <Column size="100"/>
+                          <Column size="60"/>
+                          <Column size="100"/>
+                          <Column size="60"/>
+                          <Column size="100"/>
+                          <Column size="60"/>
+                          <Column size="100"/>
+                          <Column size="60"/>
+                          <Column size="100"/>
+                          <Column size="60"/>
+                          <Column size="100"/>
+                          <Column size="60"/>
+                          <Column size="100"/>
+                          <Column size="60"/>
+                          <Column size="100"/>
+                          <Column size="60"/>
+                          <Column size="100"/>
+                          <Column size="60"/>
+                          <Column size="100"/>
+                          <Column size="60"/>
+                          <Column size="100"/>
+                          <Column size="60"/>
+                          <Column size="100"/>
+                          <Column size="60"/>
+                          <Column size="100"/>
+                          <Column size="60"/>
+                          <Column size="100"/>
+                          <Column size="60"/>
+                          <Column size="100"/>
+                          <Column size="60"/>
+                          <Column size="100"/>
+                          <Column size="60"/>
+                          <Column size="100"/>
+                          <Column size="60"/>
+                          <Column size="100"/>
+                        </Columns>
+                        <Rows>
+                          <Row size="24" band="head"/>
+                          <Row size="24" band="head"/>
+                          <Row size="24"/>
+                          <Row size="24" band="summ"/>
+                        </Rows>
+                        <Band id="head">
+                          <Cell rowspan="2" style="background:#dadadaff;background2:#dadadaff;" text="No" taborder="undefined"/>
+                          <Cell col="1" colspan="5" style="background:#dadadaff;background2:#dadadaff;" text="수금인" taborder="undefined"/>
+                          <Cell col="6" colspan="2" text="교보생명" taborder="undefined"/>
+                          <Cell col="8" colspan="2" text="삼성생명" taborder="undefined"/>
+                          <Cell col="10" colspan="2" text="한화생명" taborder="undefined"/>
+                          <Cell col="12" colspan="2" text="KDB생명" taborder="undefined"/>
+                          <Cell col="14" colspan="2" text="동양생명" taborder="undefined"/>
+                          <Cell col="16" colspan="2" text="동부생명" taborder="undefined"/>
+                          <Cell col="18" colspan="2" text="메트라이프생명" taborder="undefined"/>
+                          <Cell col="20" colspan="2" text="농협생명" taborder="undefined"/>
+                          <Cell col="22" colspan="2" text="라이나생명" taborder="undefined"/>
+                          <Cell col="24" colspan="2" text="흥국생명" taborder="undefined"/>
+                          <Cell col="26" colspan="2" text="미래에셋" taborder="undefined"/>
+                          <Cell col="28" colspan="2" text="신한생명" taborder="undefined"/>
+                          <Cell col="30" colspan="2" text="AIA생명" taborder="undefined"/>
+                          <Cell col="32" colspan="2" text="알리안츠생명" taborder="undefined"/>
+                          <Cell col="34" colspan="2" text="DGB생명" taborder="undefined"/>
+                          <Cell col="36" colspan="2" text="PCA생명" taborder="undefined"/>
+                          <Cell col="38" colspan="2" text="현대라이프" taborder="undefined"/>
+                          <Cell col="40" colspan="2" text="ING생명" taborder="undefined"/>
+                          <Cell col="42" colspan="2" text="KB생명" taborder="undefined"/>
+                          <Cell col="44" colspan="2" text="KB손보" taborder="undefined"/>
+                          <Cell col="46" colspan="2" text="동부화재" taborder="undefined"/>
+                          <Cell col="48" colspan="2" text="현대해상" taborder="undefined"/>
+                          <Cell col="50" colspan="2" text="메리츠화채" taborder="undefined"/>
+                          <Cell col="52" colspan="2" text="흥국화재" taborder="undefined"/>
+                          <Cell col="54" colspan="2" text="삼성화재" taborder="undefined"/>
+                          <Cell col="56" colspan="2" text="MG손보" taborder="undefined"/>
+                          <Cell col="58" colspan="2" text="롯데손보" taborder="undefined"/>
+                          <Cell col="60" colspan="2" text="한화손보" taborder="undefined"/>
+                          <Cell col="62" colspan="2" text="AIG손보" taborder="undefined"/>
+                          <Cell col="64" colspan="2" text="농협손보" taborder="undefined"/>
+                          <Cell row="1" col="1" style="background:#dadadaff;background2:#dadadaff;" text="본부"/>
+                          <Cell row="1" col="2" style="background:#dadadaff;background2:#dadadaff;" text="지사"/>
+                          <Cell row="1" col="3" style="background:#dadadaff;background2:#dadadaff;" text="지점"/>
+                          <Cell row="1" col="4" style="background:#dadadaff;background2:#dadadaff;" text="사원코드"/>
+                          <Cell row="1" col="5" style="background:#dadadaff;background2:#dadadaff;" text="사원명"/>
+                          <Cell row="1" col="6" text="건수"/>
+                          <Cell row="1" col="7" text="총보험료"/>
+                          <Cell row="1" col="8" text="건수"/>
+                          <Cell row="1" col="9" text="총보험료"/>
+                          <Cell row="1" col="10" text="건수"/>
+                          <Cell row="1" col="11" text="총보험료"/>
+                          <Cell row="1" col="12" text="건수"/>
+                          <Cell row="1" col="13" text="총보험료"/>
+                          <Cell row="1" col="14" text="건수"/>
+                          <Cell row="1" col="15" text="총보험료"/>
+                          <Cell row="1" col="16" text="건수"/>
+                          <Cell row="1" col="17" text="총보험료"/>
+                          <Cell row="1" col="18" text="건수"/>
+                          <Cell row="1" col="19" text="총보험료"/>
+                          <Cell row="1" col="20" text="건수"/>
+                          <Cell row="1" col="21" text="총보험료"/>
+                          <Cell row="1" col="22" text="건수"/>
+                          <Cell row="1" col="23" text="총보험료"/>
+                          <Cell row="1" col="24" text="건수"/>
+                          <Cell row="1" col="25" text="총보험료"/>
+                          <Cell row="1" col="26" text="건수"/>
+                          <Cell row="1" col="27" text="총보험료"/>
+                          <Cell row="1" col="28" text="건수"/>
+                          <Cell row="1" col="29" text="총보험료"/>
+                          <Cell row="1" col="30" text="건수"/>
+                          <Cell row="1" col="31" text="총보험료"/>
+                          <Cell row="1" col="32" text="건수"/>
+                          <Cell row="1" col="33" text="총보험료"/>
+                          <Cell row="1" col="34" text="건수"/>
+                          <Cell row="1" col="35" text="총보험료"/>
+                          <Cell row="1" col="36" text="건수"/>
+                          <Cell row="1" col="37" text="총보험료"/>
+                          <Cell row="1" col="38" text="건수"/>
+                          <Cell row="1" col="39" text="총보험료"/>
+                          <Cell row="1" col="40" text="건수"/>
+                          <Cell row="1" col="41" text="총보험료"/>
+                          <Cell row="1" col="42" text="건수"/>
+                          <Cell row="1" col="43" text="총보험료"/>
+                          <Cell row="1" col="44" text="건수"/>
+                          <Cell row="1" col="45" text="총보험료"/>
+                          <Cell row="1" col="46" text="건수"/>
+                          <Cell row="1" col="47" text="총보험료"/>
+                          <Cell row="1" col="48" text="건수"/>
+                          <Cell row="1" col="49" text="총보험료"/>
+                          <Cell row="1" col="50" text="건수"/>
+                          <Cell row="1" col="51" text="총보험료"/>
+                          <Cell row="1" col="52" text="건수"/>
+                          <Cell row="1" col="53" text="총보험료"/>
+                          <Cell row="1" col="54" text="건수"/>
+                          <Cell row="1" col="55" text="총보험료"/>
+                          <Cell row="1" col="56" text="건수"/>
+                          <Cell row="1" col="57" text="총보험료"/>
+                          <Cell row="1" col="58" text="건수"/>
+                          <Cell row="1" col="59" text="총보험료"/>
+                          <Cell row="1" col="60" text="건수"/>
+                          <Cell row="1" col="61" text="총보험료"/>
+                          <Cell row="1" col="62" text="건수"/>
+                          <Cell row="1" col="63" text="총보험료"/>
+                          <Cell row="1" col="64" text="건수"/>
+                          <Cell row="1" col="65" text="총보험료"/>
+                        </Band>
+                        <Band id="body">
+                          <Cell style="align:center;" expr="currow+1"/>
+                          <Cell col="1" text="bind:단축본부명"/>
+                          <Cell col="2" text="bind:지사명"/>
+                          <Cell col="3" text="bind:지점명"/>
+                          <Cell col="4" style="align:center;" text="bind:수금사원코드"/>
+                          <Cell col="5" style="align:center;" text="bind:수금사원명"/>
+                          <Cell col="6" style="align:right;padding:0 5 0 0;" text="bind:교보생명_건수"/>
+                          <Cell col="7" style="align:right;padding:0 5 0 0;" text="bind:교보생명_총보험료"/>
+                          <Cell col="8" style="align:right;padding:0 5 0 0;" text="bind:삼성생명_건수"/>
+                          <Cell col="9" style="align:right;padding:0 5 0 0;" text="bind:삼성생명_총보험료"/>
+                          <Cell col="10" style="align:right;padding:0 5 0 0;" text="bind:한화생명_건수"/>
+                          <Cell col="11" style="align:right;padding:0 5 0 0;" text="bind:한화생명_총보험료"/>
+                          <Cell col="12" style="align:right;padding:0 5 0 0;" text="bind:KDB생명_건수"/>
+                          <Cell col="13" style="align:right;padding:0 5 0 0;" text="bind:KDB생명_총보험료"/>
+                          <Cell col="14" style="align:right;padding:0 5 0 0;" text="bind:동양생명_건수"/>
+                          <Cell col="15" style="align:right;padding:0 5 0 0;" text="bind:동양생명_총보험료"/>
+                          <Cell col="16" style="align:right;padding:0 5 0 0;" text="bind:동부생명_건수"/>
+                          <Cell col="17" style="align:right;padding:0 5 0 0;" text="bind:동부생명_총보험료"/>
+                          <Cell col="18" style="align:right;padding:0 5 0 0;" text="bind:메트라이프생명_건수"/>
+                          <Cell col="19" style="align:right;padding:0 5 0 0;" text="bind:메트라이프생명_총보험료"/>
+                          <Cell col="20" style="align:right;padding:0 5 0 0;" text="bind:농협생명_건수"/>
+                          <Cell col="21" style="align:right;padding:0 5 0 0;" text="bind:농협생명_총보험료"/>
+                          <Cell col="22" style="align:right;padding:0 5 0 0;" text="bind:라이나생명_건수"/>
+                          <Cell col="23" style="align:right;padding:0 5 0 0;" text="bind:라이나생명_총보험료"/>
+                          <Cell col="24" style="align:right;padding:0 5 0 0;" text="bind:흥국생명_건수"/>
+                          <Cell col="25" style="align:right;padding:0 5 0 0;" text="bind:흥국생명_총보험료"/>
+                          <Cell col="26" style="align:right;padding:0 5 0 0;" text="bind:미래에셋_건수"/>
+                          <Cell col="27" style="align:right;padding:0 5 0 0;" text="bind:미래에셋_총보험료"/>
+                          <Cell col="28" style="align:right;padding:0 5 0 0;" text="bind:신한생명_건수"/>
+                          <Cell col="29" style="align:right;padding:0 5 0 0;" text="bind:신한생명_총보험료"/>
+                          <Cell col="30" style="align:right;padding:0 5 0 0;" text="bind:AIA생명_건수"/>
+                          <Cell col="31" style="align:right;padding:0 5 0 0;" text="bind:AIA생명_총보험료"/>
+                          <Cell col="32" style="align:right;padding:0 5 0 0;" text="bind:알리안츠생명_건수"/>
+                          <Cell col="33" style="align:right;padding:0 5 0 0;" text="bind:알리안츠생명_총보험료"/>
+                          <Cell col="34" style="align:right;padding:0 5 0 0;" text="bind:DGB생명_건수"/>
+                          <Cell col="35" style="align:right;padding:0 5 0 0;" text="bind:DGB생명_총보험료"/>
+                          <Cell col="36" style="align:right;padding:0 5 0 0;" text="bind:PCA생명_건수"/>
+                          <Cell col="37" style="align:right;padding:0 5 0 0;" text="bind:PCA생명_총보험료"/>
+                          <Cell col="38" style="align:right;padding:0 5 0 0;" text="bind:현대라이프_건수"/>
+                          <Cell col="39" style="align:right;padding:0 5 0 0;" text="bind:현대라이프_총보험료"/>
+                          <Cell col="40" style="align:right;padding:0 5 0 0;" text="bind:ING생명_건수"/>
+                          <Cell col="41" style="align:right;padding:0 5 0 0;" text="bind:ING생명_총보험료"/>
+                          <Cell col="42" style="align:right;padding:0 5 0 0;" text="bind:KB생명_건수"/>
+                          <Cell col="43" style="align:right;padding:0 5 0 0;" text="bind:KB생명_총보험료"/>
+                          <Cell col="44" style="align:right;padding:0 5 0 0;" text="bind:KB손보_건수"/>
+                          <Cell col="45" style="align:right;padding:0 5 0 0;" text="bind:KB손보_총보험료"/>
+                          <Cell col="46" style="align:right;padding:0 5 0 0;" text="bind:동부화재_건수"/>
+                          <Cell col="47" style="align:right;padding:0 5 0 0;" text="bind:동부화재_총보험료"/>
+                          <Cell col="48" style="align:right;padding:0 5 0 0;" text="bind:현대해상_건수"/>
+                          <Cell col="49" style="align:right;padding:0 5 0 0;" text="bind:현대해상_총보험료"/>
+                          <Cell col="50" style="align:right;padding:0 5 0 0;" text="bind:메리츠화재_건수"/>
+                          <Cell col="51" style="align:right;padding:0 5 0 0;" text="bind:메리츠화재_총보험료"/>
+                          <Cell col="52" style="align:right;padding:0 5 0 0;" text="bind:흥국화재_건수"/>
+                          <Cell col="53" style="align:right;padding:0 5 0 0;" text="bind:흥국화재_총보험료"/>
+                          <Cell col="54" style="align:right;padding:0 5 0 0;" text="bind:삼성화재_건수"/>
+                          <Cell col="55" style="align:right;padding:0 5 0 0;" text="bind:삼성화재_총보험료"/>
+                          <Cell col="56" style="align:right;padding:0 5 0 0;" text="bind:MG손보_건수"/>
+                          <Cell col="57" style="align:right;padding:0 5 0 0;" text="bind:MG손보_총보험료"/>
+                          <Cell col="58" style="align:right;padding:0 5 0 0;" text="bind:롯데손보_건수"/>
+                          <Cell col="59" style="align:right;padding:0 5 0 0;" text="bind:롯데손보_총보험료"/>
+                          <Cell col="60" style="align:right;padding:0 5 0 0;" text="bind:한화손보_건수"/>
+                          <Cell col="61" style="align:right;padding:0 5 0 0;" text="bind:한화손보_총보험료"/>
+                          <Cell col="62" style="align:right;padding:0 5 0 0;" text="bind:AIG손보_건수"/>
+                          <Cell col="63" style="align:right;padding:0 5 0 0;" text="bind:AIG손보_총보험료"/>
+                          <Cell col="64" style="align:right;padding:0 5 0 0;" text="bind:농협손보_건수"/>
+                          <Cell col="65" style="align:right;padding:0 5 0 0;" text="bind:농협손보_총보험료"/>
+                        </Band>
+                        <Band id="summary">
+                          <Cell/>
+                          <Cell col="1" colspan="5" text="총 합" taborder="undefined"/>
+                          <Cell col="6" displaytype="number" style="align:right;padding:0 5 0 0;" text="expr:getSum(&quot;교보생명_건수&quot;)"/>
+                          <Cell col="7" displaytype="number" style="align:right;padding:0 5 0 0;" text="expr:getSum(&quot;교보생명_총보험료&quot;)"/>
+                          <Cell col="8" displaytype="number" style="align:right;padding:0 5 0 0;" text="expr:getSum(&quot;삼성생명_건수&quot;)"/>
+                          <Cell col="9" displaytype="number" style="align:right;padding:0 5 0 0;" text="expr:getSum(&quot;삼성생명_총보험료&quot;)"/>
+                          <Cell col="10" displaytype="number" style="align:right;padding:0 5 0 0;" text="expr:getSum(&quot;한화생명_건수&quot;)"/>
+                          <Cell col="11" displaytype="number" style="align:right;padding:0 5 0 0;" text="expr:getSum(&quot;한화생명_총보험료&quot;)"/>
+                          <Cell col="12" displaytype="number" style="align:right;padding:0 5 0 0;" text="expr:getSum(&quot;KDB생명_건수&quot;)"/>
+                          <Cell col="13" displaytype="number" style="align:right;padding:0 5 0 0;" text="expr:getSum(&quot;KDB생명_총보험료&quot;)"/>
+                          <Cell col="14" displaytype="number" style="align:right;padding:0 5 0 0;" text="expr:getSum(&quot;동양생명_건수&quot;)"/>
+                          <Cell col="15" displaytype="number" style="align:right;padding:0 5 0 0;" text="expr:getSum(&quot;동양생명_총보험료&quot;)"/>
+                          <Cell col="16" displaytype="number" style="align:right;padding:0 5 0 0;" text="expr:getSum(&quot;동부생명_건수&quot;)"/>
+                          <Cell col="17" displaytype="number" style="align:right;padding:0 5 0 0;" text="expr:getSum(&quot;동부생명_총보험료&quot;)"/>
+                          <Cell col="18" displaytype="number" style="align:right;padding:0 5 0 0;" text="expr:getSum(&quot;메트라이프생명_건수&quot;)"/>
+                          <Cell col="19" displaytype="number" style="align:right;padding:0 5 0 0;" text="expr:getSum(&quot;메트라이프생명_총보험료&quot;)"/>
+                          <Cell col="20" displaytype="number" style="align:right;padding:0 5 0 0;" text="expr:getSum(&quot;농협생명_건수&quot;)"/>
+                          <Cell col="21" displaytype="number" style="align:right;padding:0 5 0 0;" text="expr:getSum(&quot;농협생명_총보험료&quot;)"/>
+                          <Cell col="22" displaytype="number" style="align:right;padding:0 5 0 0;" text="expr:getSum(&quot;라이나생명_건수&quot;)"/>
+                          <Cell col="23" displaytype="number" style="align:right;padding:0 5 0 0;" text="expr:getSum(&quot;라이나생명_총보험료&quot;)"/>
+                          <Cell col="24" displaytype="number" style="align:right;padding:0 5 0 0;" text="expr:getSum(&quot;흥국생명_건수&quot;)"/>
+                          <Cell col="25" displaytype="number" style="align:right;padding:0 5 0 0;" text="expr:getSum(&quot;흥국생명_총보험료&quot;)"/>
+                          <Cell col="26" displaytype="number" style="align:right;padding:0 5 0 0;" text="expr:getSum(&quot;미래에셋_건수&quot;)"/>
+                          <Cell col="27" displaytype="number" style="align:right;padding:0 5 0 0;" text="expr:getSum(&quot;미래에셋_총보험료&quot;)"/>
+                          <Cell col="28" displaytype="number" style="align:right;padding:0 5 0 0;" text="expr:getSum(&quot;신한생명_건수&quot;)"/>
+                          <Cell col="29" displaytype="number" style="align:right;padding:0 5 0 0;" text="expr:getSum(&quot;신한생명_총보험료&quot;)"/>
+                          <Cell col="30" displaytype="number" style="align:right;padding:0 5 0 0;" text="expr:getSum(&quot;AIA생명_건수&quot;)"/>
+                          <Cell col="31" displaytype="number" style="align:right;padding:0 5 0 0;" text="expr:getSum(&quot;AIA생명_총보험료&quot;)"/>
+                          <Cell col="32" displaytype="number" style="align:right;padding:0 5 0 0;" text="expr:getSum(&quot;알리안츠생명_건수&quot;)"/>
+                          <Cell col="33" displaytype="number" style="align:right;padding:0 5 0 0;" text="expr:getSum(&quot;알리안츠생명_총보험료&quot;)"/>
+                          <Cell col="34" displaytype="number" style="align:right;padding:0 5 0 0;" text="expr:getSum(&quot;DGB생명_건수&quot;)"/>
+                          <Cell col="35" displaytype="number" style="align:right;padding:0 5 0 0;" text="expr:getSum(&quot;DGB생명_총보험료&quot;)"/>
+                          <Cell col="36" displaytype="number" style="align:right;padding:0 5 0 0;" text="expr:getSum(&quot;PCA생명_건수&quot;)"/>
+                          <Cell col="37" displaytype="number" style="align:right;padding:0 5 0 0;" text="expr:getSum(&quot;PCA생명_총보험료&quot;)"/>
+                          <Cell col="38" displaytype="number" style="align:right;padding:0 5 0 0;" text="expr:getSum(&quot;현대라이프_건수&quot;)"/>
+                          <Cell col="39" displaytype="number" style="align:right;padding:0 5 0 0;" text="expr:getSum(&quot;현대라이프_총보험료&quot;)"/>
+                          <Cell col="40" displaytype="number" style="align:right;padding:0 5 0 0;" text="expr:getSum(&quot;ING생명_건수&quot;)"/>
+                          <Cell col="41" displaytype="number" style="align:right;padding:0 5 0 0;" text="expr:getSum(&quot;ING생명_총보험료&quot;)"/>
+                          <Cell col="42" displaytype="number" style="align:right;padding:0 5 0 0;" text="expr:getSum(&quot;KB생명_건수&quot;)"/>
+                          <Cell col="43" displaytype="number" style="align:right;padding:0 5 0 0;" text="expr:getSum(&quot;KB생명_총보험료&quot;)"/>
+                          <Cell col="44" displaytype="number" style="align:right;padding:0 5 0 0;" text="expr:getSum(&quot;KB손보_건수&quot;)"/>
+                          <Cell col="45" displaytype="number" style="align:right;padding:0 5 0 0;" text="expr:getSum(&quot;KB손보_총보험료&quot;)"/>
+                          <Cell col="46" displaytype="number" style="align:right;padding:0 5 0 0;" text="expr:getSum(&quot;동부화재_건수&quot;)"/>
+                          <Cell col="47" displaytype="number" style="align:right;padding:0 5 0 0;" text="expr:getSum(&quot;동부화재_총보험료&quot;)"/>
+                          <Cell col="48" displaytype="number" style="align:right;padding:0 5 0 0;" text="expr:getSum(&quot;현대해상_건수&quot;)"/>
+                          <Cell col="49" displaytype="number" style="align:right;padding:0 5 0 0;" text="expr:getSum(&quot;현대해상_총보험료&quot;)"/>
+                          <Cell col="50" displaytype="number" style="align:right;padding:0 5 0 0;" text="expr:getSum(&quot;메리츠화재_건수&quot;)"/>
+                          <Cell col="51" displaytype="number" style="align:right;padding:0 5 0 0;" text="expr:getSum(&quot;메리츠화재_총보험료&quot;)"/>
+                          <Cell col="52" displaytype="number" style="align:right;padding:0 5 0 0;" text="expr:getSum(&quot;흥국화재_건수&quot;)"/>
+                          <Cell col="53" displaytype="number" style="align:right;padding:0 5 0 0;" text="expr:getSum(&quot;흥국화재_총보험료&quot;)"/>
+                          <Cell col="54" displaytype="number" style="align:right;padding:0 5 0 0;" text="expr:getSum(&quot;삼성화재_건수&quot;)"/>
+                          <Cell col="55" displaytype="number" style="align:right;padding:0 5 0 0;" text="expr:getSum(&quot;삼성화재_총보험료&quot;)"/>
+                          <Cell col="56" displaytype="number" style="align:right;padding:0 5 0 0;" text="expr:getSum(&quot;MG손보_건수&quot;)"/>
+                          <Cell col="57" displaytype="number" style="align:right;padding:0 5 0 0;" text="expr:getSum(&quot;MG손보_총보험료&quot;)"/>
+                          <Cell col="58" displaytype="number" style="align:right;padding:0 5 0 0;" text="expr:getSum(&quot;롯데손보_건수&quot;)"/>
+                          <Cell col="59" displaytype="number" style="align:right;padding:0 5 0 0;" text="expr:getSum(&quot;롯데손보_총보험료&quot;)"/>
+                          <Cell col="60" displaytype="number" style="align:right;padding:0 5 0 0;" text="expr:getSum(&quot;한화손보_건수&quot;)"/>
+                          <Cell col="61" displaytype="number" style="align:right;padding:0 5 0 0;" text="expr:getSum(&quot;한화손보_총보험료&quot;)"/>
+                          <Cell col="62" displaytype="number" style="align:right;padding:0 5 0 0;" text="expr:getSum(&quot;AIG손보_건수&quot;)"/>
+                          <Cell col="63" displaytype="number" style="align:right;padding:0 5 0 0;" text="expr:getSum(&quot;AIG손보_총보험료&quot;)"/>
+                          <Cell col="64" displaytype="number" style="align:right;padding:0 5 0 0;" text="expr:getSum(&quot;농협손보_건수&quot;)"/>
+                          <Cell col="65" displaytype="number" style="align:right;padding:0 5 0 0;" text="expr:getSum(&quot;농협손보_총보험료&quot;)"/>
+                        </Band>
+                      </Format>
+                    </Formats>
+                  </exGrid>
+                  <Static id="sta_gridListCnt" text="[총 &lt;b v='true'&gt;0&lt;/b&gt; 건]" usedecorate="true" class="sta_WF_GridCount" position2="absolute r:901 w:108 t:1 h:18" positiontype="position2"/>
+                  <Static id="stc_00" text="3" visible="false" position="absolute 0 19 274 22" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+                  <exGrid id="exGrid01" taborder="1" autoenter="select" useinputpanel="false" cellsizingtype="col" cellmovingtype="col" position2="absolute l:1 r:1 b:1 h:305" positiontype="position2" tooltiptype="hover" UseSort="false" UseAllCheck="false" UseFilter="false" UseFixCol="false" UseFind="false" UseExport="false" UseCopy="false" binddataset="ds_detail">
+                    <Formats>
+                      <Format id="default">
+                        <Columns>
+                          <Column size="40"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="60"/>
+                          <Column size="50"/>
+                          <Column size="30"/>
+                          <Column size="60"/>
+                          <Column size="86"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                        </Columns>
+                        <Rows>
+                          <Row size="24" band="head"/>
+                          <Row size="30" band="head"/>
+                          <Row size="24"/>
+                        </Rows>
+                        <Band id="head">
+                          <Cell rowspan="2" text="No" taborder="undefined"/>
+                          <Cell col="1" rowspan="2" displaytype="normal" text="업적년월" taborder="undefined"/>
+                          <Cell col="2" rowspan="2" displaytype="normal" text="보험사" taborder="undefined"/>
+                          <Cell col="3" rowspan="2" displaytype="normal" text="증권번호" taborder="undefined"/>
+                          <Cell col="4" colspan="5" displaytype="normal" text="수금인" taborder="undefined"/>
+                          <Cell col="9" colspan="2" displaytype="normal" text="보험사 표시" taborder="undefined"/>
+                          <Cell col="11" rowspan="2" displaytype="normal" text="계약자명" taborder="undefined"/>
+                          <Cell col="12" rowspan="2" displaytype="normal" text="계약일" taborder="undefined"/>
+                          <Cell col="13" rowspan="2" displaytype="normal" text="월납보험료" taborder="undefined"/>
+                          <Cell col="14" rowspan="2" displaytype="normal" text="최종&#13;&#10;납입월도" taborder="undefined"/>
+                          <Cell col="15" rowspan="2" displaytype="normal" text="전산등록&#13;&#10;납입방법" taborder="undefined"/>
+                          <Cell col="16" rowspan="2" displaytype="normal" text="실제&#13;&#10;납입방법" taborder="undefined"/>
+                          <Cell col="17" rowspan="2" displaytype="normal" text="입금자명" taborder="undefined"/>
+                          <Cell col="18" rowspan="2" displaytype="normal" text="입금일" taborder="undefined"/>
+                          <Cell row="1" col="4" displaytype="normal" text="설계사&#13;&#10;코드" taborder="undefined"/>
+                          <Cell row="1" col="5" colspan="2" displaytype="normal" text="사원코드" taborder="undefined"/>
+                          <Cell row="1" col="7" text="사원명"/>
+                          <Cell row="1" col="8" text="소속"/>
+                          <Cell row="1" col="9" displaytype="normal" text="지점" taborder="undefined"/>
+                          <Cell row="1" col="10" displaytype="normal" text="설계사명"/>
+                        </Band>
+                        <Band id="body">
+                          <Cell style="align:center;" expr="currow+1"/>
+                          <Cell col="1" displaytype="date" style="align:center;" text="bind:업적년월" mask="yyyy-MM" editlimit="6" calendardisplaynulltype="none"/>
+                          <Cell col="2" displaytype="normal" style="align:center;" text="bind:보험사코드"/>
+                          <Cell col="3" displaytype="normal" edittype="expr:(getRowType(currow) == Dataset.ROWTYPE_INSERT) ? 'normal' : 'none'" style="align:center;" text="bind:증권번호"/>
+                          <Cell col="4" displaytype="normal" edittype="expr:(getRowType(currow) == Dataset.ROWTYPE_INSERT) ? 'normal' : 'none'" style="align:center;" text="bind:수금설계사코드"/>
+                          <Cell col="5" displaytype="normal" edittype="expr:(getRowType(currow) == Dataset.ROWTYPE_INSERT) ? 'normal' : 'none'" style="align:right;linetype:onlyhorz;" text="bind:수금사원코드" taborder="undefined"/>
+                          <Cell col="6" displaytype="expr:(getRowType(currow) == Dataset.ROWTYPE_INSERT) ? 'button' : 'none'" edittype="expr:(getRowType(currow) == Dataset.ROWTYPE_INSERT) ? 'button' : 'none'" style="align:center;padding:1 1 1 1;" taborder="undefined"/>
+                          <Cell col="7" edittype="expr:(getRowType(currow) == Dataset.ROWTYPE_INSERT) ? 'normal' : 'none'" style="align:center;" text="bind:사원명"/>
+                          <Cell col="8" text="bind:점포명"/>
+                          <Cell col="9" displaytype="normal" edittype="expr:(getRowType(currow) == Dataset.ROWTYPE_INSERT) ? 'normal' : 'none'" style="align:center;" text="bind:보험사지점명"/>
+                          <Cell col="10" displaytype="normal" edittype="expr:(getRowType(currow) == Dataset.ROWTYPE_INSERT) ? 'normal' : 'none'" style="align:center;" text="bind:보험사수금설계사명"/>
+                          <Cell col="11" displaytype="normal" edittype="expr:(getRowType(currow) == Dataset.ROWTYPE_INSERT) ? 'normal' : 'none'" style="align:center;" text="bind:계약자명"/>
+                          <Cell col="12" displaytype="date" edittype="expr:(getRowType(currow) == Dataset.ROWTYPE_INSERT) ? 'date' : 'none'" style="align:center;" text="bind:계약일" calendardisplaynulltype="none"/>
+                          <Cell col="13" displaytype="normal" edittype="expr:(getRowType(currow) == Dataset.ROWTYPE_INSERT) ? 'normal' : 'none'" style="align:right;padding:0 5 0 0;" text="bind:월납보험료"/>
+                          <Cell col="14" displaytype="date" edittype="expr:(getRowType(currow) == Dataset.ROWTYPE_INSERT) ? 'normal' : 'none'" style="align:center;" text="bind:최종납입월도" mask="yyyy-MM" editlimit="6" calendardisplaynulltype="none"/>
+                          <Cell col="15" displaytype="normal" edittype="expr:(getRowType(currow) == Dataset.ROWTYPE_INSERT) ? 'combo' : 'none'" style="align:center;" text="bind:전산등록납입방법"/>
+                          <Cell col="16" displaytype="normal" edittype="expr:(getRowType(currow) == Dataset.ROWTYPE_INSERT) ? 'combo' : 'none'" style="align:center;" text="bind:실제납입방법"/>
+                          <Cell col="17" displaytype="normal" edittype="expr:(getRowType(currow) == Dataset.ROWTYPE_INSERT) ? 'normal' : 'none'" style="align:center;" text="bind:입금자명"/>
+                          <Cell col="18" displaytype="date" edittype="expr:(getRowType(currow) == Dataset.ROWTYPE_INSERT) ? 'date' : 'none'" style="align:center;" text="bind:입금일" calendardisplaynulltype="none"/>
+                        </Band>
+                      </Format>
+                    </Formats>
+                  </exGrid>
+                  <Static id="stc_04" text="10" visible="false" position2="absolute l:20 r:0 t:394 h:10" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+                  <Static id="st_STitle" text="상세" class="sta_WF_SubTitle" position2="absolute l:2 w:190 b:307 h:22" positiontype="position2"/>
+                  <Static id="st_STitle00" text="리스트" class="sta_WF_SubTitle" position2="absolute l:2 w:62 t:-2 h:22" positiontype="position2"/>
+                  <Static id="sta_gridListCnt00" text="[총 &lt;b v='true'&gt;0&lt;/b&gt; 건]" usedecorate="true" class="sta_WF_GridCount" position2="absolute r:900 w:108 t:401 h:18" positiontype="position2"/>
+                  <Static id="stc_01" text="3" visible="false" position="absolute 1 419 275 422" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+                </Layout>
+              </Layouts>
+            </Tabpage>
+            <Tabpage id="tabpage2" text="엑셀 업로드">
+              <Layouts>
+                <Layout>
+                  <exGrid id="exGrid00" taborder="0" autoenter="select" useinputpanel="false" cellsizingtype="col" cellmovingtype="col" position2="absolute l:1 r:1 t:22 b:38" positiontype="position2" tooltiptype="hover" UseSort="false" UseAllCheck="false" UseFilter="false" UseFixCol="false" UseFind="false" UseExport="false" UseCopy="false" binddataset="ds_excelUpload" class="grd_SawonSearch" oncellclick="Tab00_tabpage2_exGrid00_oncellclick">
+                    <Formats>
+                      <Format id="default">
+                        <Columns>
+                          <Column size="40"/>
+                          <Column size="60"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="60"/>
+                          <Column size="50"/>
+                          <Column size="30"/>
+                          <Column size="60"/>
+                          <Column size="86"/>
+                          <Column size="80"/>
+                          <Column size="65"/>
+                          <Column size="65"/>
+                          <Column size="80"/>
+                          <Column size="100"/>
+                          <Column size="65"/>
+                          <Column size="70"/>
+                          <Column size="70"/>
+                          <Column size="70"/>
+                          <Column size="80"/>
+                        </Columns>
+                        <Rows>
+                          <Row size="24" band="head"/>
+                          <Row size="30" band="head"/>
+                          <Row size="24"/>
+                          <Row size="24" band="summ"/>
+                        </Rows>
+                        <Band id="head">
+                          <Cell rowspan="2" text="No" taborder="undefined"/>
+                          <Cell col="1" rowspan="2" displaytype="normal" text="업적년월" taborder="undefined"/>
+                          <Cell col="2" rowspan="2" displaytype="normal" text="보험사" taborder="undefined"/>
+                          <Cell col="3" rowspan="2" displaytype="normal" text="증권번호" taborder="undefined"/>
+                          <Cell col="4" colspan="5" displaytype="normal" text="수금인" taborder="undefined"/>
+                          <Cell col="9" colspan="2" displaytype="normal" text="보험사 표시" taborder="undefined"/>
+                          <Cell col="11" rowspan="2" displaytype="normal" text="계약자명" taborder="undefined"/>
+                          <Cell col="12" rowspan="2" displaytype="normal" text="계약일" taborder="undefined"/>
+                          <Cell col="13" rowspan="2" displaytype="normal" text="월납보험료" taborder="undefined"/>
+                          <Cell col="14" rowspan="2" displaytype="normal" text="최종&#13;&#10;납입월도" taborder="undefined"/>
+                          <Cell col="15" rowspan="2" displaytype="normal" text="전산등록&#13;&#10;납입방법" taborder="undefined"/>
+                          <Cell col="16" rowspan="2" displaytype="normal" text="실제&#13;&#10;납입방법" taborder="undefined"/>
+                          <Cell col="17" rowspan="2" displaytype="normal" text="입금자명" taborder="undefined"/>
+                          <Cell col="18" rowspan="2" displaytype="normal" text="입금일" taborder="undefined"/>
+                          <Cell row="1" col="4" displaytype="normal" text="설계사&#13;&#10;코드" taborder="undefined"/>
+                          <Cell row="1" col="5" colspan="2" displaytype="normal" text="사원코드" taborder="undefined"/>
+                          <Cell row="1" col="7" text="사원명"/>
+                          <Cell row="1" col="8" text="소속"/>
+                          <Cell row="1" col="9" displaytype="normal" text="지점" taborder="undefined"/>
+                          <Cell row="1" col="10" displaytype="normal" text="설계사명"/>
+                        </Band>
+                        <Band id="body">
+                          <Cell style="align:center;" expr="currow+1"/>
+                          <Cell col="1" displaytype="date" edittype="expr:(getRowType(currow) == Dataset.ROWTYPE_INSERT) ? 'date' : 'none'" style="align:center;" text="bind:업적년월" mask="yyyy-MM" editlimit="6" calendardisplaynulltype="none"/>
+                          <Cell col="2" displaytype="normal" style="align:center;" text="bind:보험사코드"/>
+                          <Cell col="3" displaytype="normal" edittype="expr:(getRowType(currow) == Dataset.ROWTYPE_INSERT) ? 'normal' : 'none'" style="align:center;" text="bind:증권번호"/>
+                          <Cell col="4" displaytype="normal" edittype="expr:(getRowType(currow) == Dataset.ROWTYPE_INSERT) ? 'normal' : 'none'" style="align:center;" text="bind:수금설계사코드"/>
+                          <Cell col="5" displaytype="normal" edittype="expr:(getRowType(currow) == Dataset.ROWTYPE_INSERT) ? 'normal' : 'none'" style="align:right;linetype:onlyhorz;" text="bind:수금사원코드" taborder="undefined"/>
+                          <Cell col="6" displaytype="expr:(getRowType(currow) == Dataset.ROWTYPE_INSERT) ? 'button' : 'none'" edittype="expr:(getRowType(currow) == Dataset.ROWTYPE_INSERT) ? 'button' : 'none'" style="align:center;padding:1 1 1 1;" taborder="undefined"/>
+                          <Cell col="7" edittype="expr:(getRowType(currow) == Dataset.ROWTYPE_INSERT) ? 'normal' : 'none'" style="align:center;" text="bind:사원명"/>
+                          <Cell col="8" text="bind:점포명"/>
+                          <Cell col="9" displaytype="normal" edittype="expr:(getRowType(currow) == Dataset.ROWTYPE_INSERT) ? 'normal' : 'none'" style="align:center;" text="bind:보험사지점명"/>
+                          <Cell col="10" displaytype="normal" edittype="expr:(getRowType(currow) == Dataset.ROWTYPE_INSERT) ? 'normal' : 'none'" style="align:center;" text="bind:보험사수금설계사명"/>
+                          <Cell col="11" displaytype="normal" edittype="expr:(getRowType(currow) == Dataset.ROWTYPE_INSERT) ? 'normal' : 'none'" style="align:center;" text="bind:계약자명"/>
+                          <Cell col="12" displaytype="date" edittype="expr:(getRowType(currow) == Dataset.ROWTYPE_INSERT) ? 'date' : 'none'" style="align:center;" text="bind:계약일" calendardisplaynulltype="none"/>
+                          <Cell col="13" displaytype="number" edittype="expr:(getRowType(currow) == Dataset.ROWTYPE_INSERT) ? 'normal' : 'none'" style="align:right;padding:0 5 0 0;" text="bind:월납보험료"/>
+                          <Cell col="14" displaytype="date" edittype="expr:(getRowType(currow) == Dataset.ROWTYPE_INSERT) ? 'normal' : 'none'" style="align:center;" text="bind:최종납입월도" mask="yyyy-MM" editlimit="6" calendardisplaynulltype="none"/>
+                          <Cell col="15" displaytype="normal" edittype="expr:(getRowType(currow) == Dataset.ROWTYPE_INSERT) ? 'combo' : 'none'" style="align:center;" text="bind:전산등록납입방법"/>
+                          <Cell col="16" displaytype="normal" edittype="expr:(getRowType(currow) == Dataset.ROWTYPE_INSERT) ? 'combo' : 'none'" style="align:center;" text="bind:실제납입방법"/>
+                          <Cell col="17" displaytype="normal" edittype="expr:(getRowType(currow) == Dataset.ROWTYPE_INSERT) ? 'normal' : 'none'" style="align:center;" text="bind:입금자명"/>
+                          <Cell col="18" displaytype="date" edittype="expr:(getRowType(currow) == Dataset.ROWTYPE_INSERT) ? 'date' : 'none'" style="align:center;" text="bind:입금일" calendardisplaynulltype="none"/>
+                        </Band>
+                        <Band id="summary">
+                          <Cell/>
+                          <Cell col="1" style="align:right;linetype:onlyhorz;" taborder="undefined"/>
+                          <Cell col="2" style="align:right;linetype:onlyhorz;" taborder="undefined"/>
+                          <Cell col="3" style="align:right;linetype:onlyhorz;" taborder="undefined"/>
+                          <Cell col="4" style="align:right;linetype:onlyhorz;" taborder="undefined"/>
+                          <Cell col="5" style="align:right;linetype:onlyhorz;" taborder="undefined"/>
+                          <Cell col="6" style="align:right;linetype:onlyhorz;" taborder="undefined"/>
+                          <Cell col="7" style="align:right;linetype:onlyhorz;" taborder="undefined"/>
+                          <Cell col="8" style="align:right;linetype:onlyhorz;" taborder="undefined"/>
+                          <Cell col="9" style="align:right;linetype:onlyhorz;" taborder="undefined"/>
+                          <Cell col="10" style="align:right;linetype:onlyhorz;" taborder="undefined"/>
+                          <Cell col="11" style="align:right;linetype:onlyhorz;" taborder="undefined"/>
+                          <Cell col="12" style="align:center;" text="합계" taborder="undefined"/>
+                          <Cell col="13" displaytype="number" style="align:right;padding:0 5 0 0;" text="expr:getSum(&quot;월납보험료&quot;)"/>
+                          <Cell col="14" style="linetype:onlyhorz;"/>
+                          <Cell col="15" style="linetype:onlyhorz;"/>
+                          <Cell col="16" style="linetype:onlyhorz;"/>
+                          <Cell col="17" style="linetype:onlyhorz;"/>
+                          <Cell col="18" style="linetype:onlyhorz;"/>
+                        </Band>
+                      </Format>
+                    </Formats>
+                  </exGrid>
+                  <Button id="btn_02" taborder="1" text="행삭제" onclick="btn_02_onclick" class="btn_WF_GridDel" position2="absolute r:0 w:61 t:1 h:18" positiontype="position2"/>
+                  <Button id="btn_01" taborder="2" text="행추가" onclick="btn_01_onclick" class="btn_WF_GridAdd" position2="absolute r:65 w:61 t:1 h:18" positiontype="position2"/>
+                  <Static id="stc_00" text="3" visible="false" position="absolute 766 19 1040 22" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+                  <Static id="sta_gridListCnt" text="[총 &lt;b v='true'&gt;0&lt;/b&gt; 건]" usedecorate="true" class="sta_WF_GridCount" position2="absolute r:132 w:108 t:1 h:18" positiontype="position2"/>
+                  <Button id="btn_03" taborder="3" text="가상수금 현황 엑셀파일 업로드" onclick="btn_ExcelUP_onclick" class="btn_WF_ExcelUP" position2="absolute r:142 w:205 b:1 h:32" positiontype="position2"/>
+                  <Button id="btn_04" taborder="4" text="엑셀양식 다운로드" onclick="btn_ExcelFormDown_onclick" class="btn_WF_ExcelUP" position2="absolute r:1 w:133 b:1 h:32" positiontype="position2"/>
+                  <Static id="stc_23" text="5" visible="false" position2="absolute l:31 w:1001 t:690 h:5" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+                  <Grid id="Grid00" taborder="5" useinputpanel="false" position2="absolute l:132 w:745 t:200 h:180" positiontype="position2" visible="false">
+                    <Formats>
+                      <Format id="default">
+                        <Columns>
+                          <Column size="40"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="87"/>
+                          <Column size="99"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="85"/>
+                          <Column size="133"/>
+                          <Column size="93"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                        </Columns>
+                        <Rows>
+                          <Row size="30" band="head"/>
+                          <Row size="24"/>
+                        </Rows>
+                        <Band id="head">
+                          <Cell text="No"/>
+                          <Cell col="1" displaytype="text" style="background:yellow;background2:yellow;" text="마감월도"/>
+                          <Cell col="2" displaytype="text" text="지점명"/>
+                          <Cell col="3" displaytype="text" text="수금설계사명"/>
+                          <Cell col="4" displaytype="text" style="background:yellow;background2:yellow;" text="수금설계사코드"/>
+                          <Cell col="5" displaytype="text" style="background:yellow;background2:yellow;" text="증권번호"/>
+                          <Cell col="6" displaytype="text" text="계약자명"/>
+                          <Cell col="7" displaytype="text" text="계약일"/>
+                          <Cell col="8" displaytype="text" text="월납보험료"/>
+                          <Cell col="9" displaytype="text" text="최종납입월도"/>
+                          <Cell col="10" displaytype="text" text="전산등록납입방법"/>
+                          <Cell col="11" displaytype="text" text="실제납입방법"/>
+                          <Cell col="12" displaytype="text" text="입금자명"/>
+                          <Cell col="13" displaytype="text" text="입금일"/>
+                        </Band>
+                        <Band id="body">
+                          <Cell style="align:center;" expr="currow+1"/>
+                          <Cell col="1" displaytype="text"/>
+                          <Cell col="2" displaytype="text"/>
+                          <Cell col="3" displaytype="text"/>
+                          <Cell col="4" displaytype="text"/>
+                          <Cell col="5" displaytype="text"/>
+                          <Cell col="6" displaytype="text"/>
+                          <Cell col="7" displaytype="text"/>
+                          <Cell col="8" displaytype="text"/>
+                          <Cell col="9" displaytype="text"/>
+                          <Cell col="10" displaytype="text"/>
+                          <Cell col="11" displaytype="text"/>
+                          <Cell col="12" displaytype="text"/>
+                          <Cell col="13" displaytype="text"/>
+                        </Band>
+                      </Format>
+                    </Formats>
+                  </Grid>
+                </Layout>
+              </Layouts>
+            </Tabpage>
+          </Tabpages>
+        </Tab>
+      </Layout>
+    </Layouts>
+    <Objects>
+      <Dataset id="ds_list" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false" onrowposchanged="ds_list_onrowposchanged" onload="ds_list_onload"/>
+      <Dataset id="ds_excelUpload" firefirstcount="100" firenextcount="10000" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false" onload="ds_excelUpload_onload">
+        <ColumnInfo>
+          <Column id="업적년월" size="6" type="STRING"/>
+          <Column id="보험사지점명" size="50" type="STRING"/>
+          <Column id="보험사수금설계사명" size="50" type="STRING"/>
+          <Column id="수금설계사코드" size="20" type="STRING"/>
+          <Column id="증권번호" size="20" type="STRING"/>
+          <Column id="계약자명" size="100" type="STRING"/>
+          <Column id="계약일" size="8" type="STRING"/>
+          <Column id="월납보험료" size="20" type="BIGDECIMAL"/>
+          <Column id="최종납입월도" size="6" type="STRING"/>
+          <Column id="전산등록납입방법" size="10" type="STRING"/>
+          <Column id="실제납입방법" size="10" type="STRING"/>
+          <Column id="입금자명" size="100" type="STRING"/>
+          <Column id="입금일" size="8" type="STRING"/>
+          <Column id="보험사코드" size="10" type="STRING"/>
+          <Column id="수금사원코드" size="10" type="STRING"/>
+          <Column id="사원명" type="STRING" size="30"/>
+          <Column id="점포명" type="STRING" size="50"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_input" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="점포코드" size="20" type="STRING"/>
+          <Column id="시작년월" type="STRING" size="6"/>
+          <Column id="종료년월" size="6" type="STRING"/>
+          <Column id="사원코드" size="20" type="STRING"/>
+          <Column id="보험사코드" type="STRING" size="10"/>
+        </ColumnInfo>
+        <Rows>
+          <Row/>
+        </Rows>
+      </Dataset>
+      <Dataset id="ds_matching" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="사용인코드" size="20" type="STRING"/>
+          <Column id="사원코드" size="10" type="STRING"/>
+          <Column id="사원명" size="30" type="STRING"/>
+          <Column id="점포명" size="50" type="STRING"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_detail" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false" onload="ds_detail_onload">
+        <ColumnInfo>
+          <Column id="업적년월" size="6" type="STRING"/>
+          <Column id="보험사지점명" size="50" type="STRING"/>
+          <Column id="보험사수금설계사명" size="50" type="STRING"/>
+          <Column id="수금설계사코드" size="20" type="STRING"/>
+          <Column id="증권번호" size="20" type="STRING"/>
+          <Column id="계약자명" size="100" type="STRING"/>
+          <Column id="계약일" size="8" type="STRING"/>
+          <Column id="월납보험료" size="20" type="BIGDECIMAL"/>
+          <Column id="최종납입월도" size="6" type="STRING"/>
+          <Column id="전산등록납입방법" size="10" type="STRING"/>
+          <Column id="실제납입방법" size="10" type="STRING"/>
+          <Column id="입금자명" size="100" type="STRING"/>
+          <Column id="입금일" size="8" type="STRING"/>
+          <Column id="보험사코드" size="10" type="STRING"/>
+          <Column id="수금사원코드" size="10" type="STRING"/>
+          <Column id="사원명" type="STRING" size="30"/>
+          <Column id="점포명" type="STRING" size="50"/>
+        </ColumnInfo>
+      </Dataset>
+    </Objects>
+    <Script type="xscript4.0"><![CDATA[/********************************************************************************
+ * Name			: HypotheticalAccIncomeList.xfdl
+ * Title		: 가상계좌수금현황
+ * Desc			: 가상계좌수금현황
+ * 작성자		: S.H.J
+ * 작성일		: 2016.10.05
+ * 변경사항	:
+ *******************************************************************************/
+/*===============================================================================
+ * 1.FORM 변수 선언 영역
+ *=============================================================================*/
+ include "lib::comLib.xjs"; //공통함수 호출
+ 
+ var fv_excelYn = "F";
+  
+/*===============================================================================
+ * 2. Form oninit/onload event 처리
+ *=============================================================================*/
+/**
+ * 화면 온로드 이벤트
+ */
+function fn_onload(obj:Form, e:LoadEventInfo)
+{
+	gfn_loadForm(obj);
+	
+	
+ 
+	//밸리데이션 설정
+	Tab00.tabpage2.exGrid00.valid = "업적년월|required^보험사코드|required^증권번호|required^수금설계사코드|required^최종납입월도|required";
+    
+    //공통코드 설정
+	var param = [
+				  {code:"IS01", dsName:"ds_IS01",selecttype:"S",targetObj:div_search.cbo_insure}
+				 
+				 ,{code:"IS01", dsName:"ds_IS01_2",targetObj:Tab00.tabpage1.exGrid01,bindcolumn:"보험사코드",edit:"false"}
+				 ,{code:"HU108", dsName:"ds_HU108_2",targetObj:Tab00.tabpage1.exGrid01,bindcolumn:"전산등록납입방법",edit:"false"}
+				 ,{code:"HU108", dsName:"ds_HU108_3",targetObj:Tab00.tabpage1.exGrid01,bindcolumn:"실제납입방법",edit:"false"}
+				 ,{code:"IS01", dsName:"ds_IS01_3",targetObj:Tab00.tabpage2.exGrid00,bindcolumn:"보험사코드",edit:"false"}
+				 ,{code:"HU108", dsName:"ds_HU108_4",targetObj:Tab00.tabpage2.exGrid00,bindcolumn:"전산등록납입방법",edit:"false"}
+				 ,{code:"HU108", dsName:"ds_HU108_5",targetObj:Tab00.tabpage2.exGrid00,bindcolumn:"실제납입방법",edit:"false"}
+	                                                                                       
+		];
+
+		
+	//공통코드 가져오기
+	gfn_comCode(param);	
+
+}  
+
+ 
+ /**
+ * 공통코드 후처리
+ */
+function fn_afterOnload()
+{
+ 
+}
+
+/*===============================================================================
+ * 3.FORM 공통 FUNCTION 영역 
+ *=============================================================================*/
+ 
+/**
+ * 조회
+ */
+function fn_search()
+{
+	var TabGbn = Tab00.tabindex;   
+	
+	fn_searchData(TabGbn,"F");
+		
+		
+}
+
+function fn_searchData(sGbn, sYN){
+
+	var sDsGbn = "";
+	var sNO_EMP = comSys.transNullToEmpty(div_search.edt_FPcd.value); // 사원코드
+	var sInsure = comSys.transNullToEmpty(div_search.cbo_insure.value);//보험사코드
+	
+	if(sGbn == 0){
+	
+		sDsGbn = "ds_list=ds_output_HAIL";
+		
+		if(sYN == "T"){ //상세조회
+			
+			sNO_EMP = ds_list.getColumn(ds_list.rowposition,"수금사원코드");
+			sInsure = "";
+			sGbn = 1;
+			
+			sDsGbn = "ds_detail=ds_output_HAIL";
+			
+		}
+	
+	}else if(sGbn == 1){
+	
+		if(Base.isEmpty(sInsure)){
+			
+			alert("조회할 보험사를 선택하세요");
+			return;
+		}
+		
+		sDsGbn = "ds_excelUpload=ds_output_HAIL";
+		fv_excelYn = "F";
+	}
+	
+	
+	var sCd_Dept =  fn_ogranLastVal(); // 선택한 최종조직코드
+	var sDate_S = div_search.cp_periodMonthCal00.getData()[0]; //시작년월
+	var sDate_E = div_search.cp_periodMonthCal00.getData()[1]; //종료년월
+	
+
+		ds_input.setColumn(0,"점포코드",sCd_Dept);  
+		ds_input.setColumn(0,"시작년월",sDate_S); 
+		ds_input.setColumn(0,"종료년월",sDate_E); 
+		ds_input.setColumn(0,"사원코드",sNO_EMP); 
+		ds_input.setColumn(0,"보험사코드",sInsure); 
+ 
+		fsp_clear();
+		fsp_addCSVSearch("risk:HypotheticalAccIncomeList_s", false);
+		// connect the server 
+		fsp_callService(
+			""
+			,""
+			,"ds_input_HAIL=ds_input"	// inDs
+			,sDsGbn // outDs
+			,"TABINDEX="+sGbn// args 
+			,""
+			,true
+			);
+	
+
+
+}
+
+/**
+ * 저장 호출
+ */
+function fn_save()
+{	
+ 
+	//저장할(변경또는 추가) 데이터가 없으면 취소
+	if(!comSys.isDsUpdateChk(ds_excelUpload))
+	{
+		comSys.showMsg("I0010","I"); 
+		return;
+		}	
+    
+    
+    //밸리데이션 체크
+	if(!comValid.isValid(Tab00.tabpage1.exGrid00)) return;
+ 
+  
+
+    //저장하시겠습니까 질의
+    if(comSys.showMsg("C0001","Q"))
+    {
+		var sDate_S = div_search.cp_periodMonthCal00.getData()[0]; //시작년월
+		var sDate_E = div_search.cp_periodMonthCal00.getData()[1]; //종료년월
+		
+		fsp_clear();
+		fsp_addSingle("risk:HypotheticalAccIncomeList_ed", "", 0, "", "B");
+		fsp_addSave(
+			  "risk:HypotheticalAccIncomeList_iu"	// insert
+			, "risk:HypotheticalAccIncomeList_iu"	// update
+			, "risk:HypotheticalAccIncomeList_d" // delete
+			, ""	// flag column 명
+			, ""	// key sql id
+			, 0	// key 증가 값
+			, "" 
+			, 0 
+			, "N"	// 실행타입 //프로시저는 N:normal
+		);
+		// 서버 호출 
+		
+		
+		fsp_callService(
+			""
+			,""
+			,"ds_input_HAIL=ds_excelUpload:U" 	// inDs
+			,""	// outDs
+			,"시작년월="+sDate_S+" 종료년월="+sDate_E	// args 
+			,"fn_afterSave"
+			,false
+		);
+	}
+}
+
+/**
+ * 행추가
+ */
+function btn_01_onclick(obj:Button,  e:ClickEventInfo)
+{	    
+	//기본값 셋팅
+	var sInsure = div_search.cbo_insure.value;
+	
+	if(Base.isEmpty(sInsure)){
+		
+		alert("추가할 보험사를 선택하세요");
+		return;
+	}
+	
+	//var sDate = div_search.cp_monthCal00.getData(); //업적년월
+	
+	
+	var nRow = ds_excelUpload.addRow();
+	
+	//	ds_excelUpload.setColumn(nRow,"업적년월",sDate);
+		ds_excelUpload.setColumn(nRow,"보험사코드",sInsure);
+		ds_excelUpload.setColumn(nRow,"전산등록납입방법","01");
+		ds_excelUpload.setColumn(nRow,"실제납입방법","08");
+		
+}
+
+/**
+ * 행삭제
+ */
+function btn_02_onclick(obj:Button,  e:ClickEventInfo)
+{
+
+	ds_excelUpload.enableevent = false;
+	ds_excelUpload.deleteRow(ds_excelUpload.rowposition);
+	ds_excelUpload.enableevent = true;
+	
+	
+}
+
+/**
+ * 출력
+ */
+function fn_print(obj:Button,  e:ClickEventInfo)
+{
+	this. print(false);
+}
+
+
+/**
+ * 엑셀 다운로드 호출
+ */
+function fn_excel() {
+ 
+if(comSys.showMsg(" 엑셀Export 작업을 진행하시겠습니까?","Q")){ 
+      
+    var TabGbn = Tab00.tabindex;   
+	switch(TabGbn){
+		case "0":
+		 
+			 comSys.exportExcel2(Tab00.tabpage1.exGrid00, "","Sheet1",false);   
+			
+			break;
+		case "1":
+			 comSys.exportExcel2(Tab00.tabpage2.exGrid00, "","Sheet1",false);   
+			break; 
+	}
+      
+     
+      
+      
+   }
+
+}
+ 
+/*===============================================================================
+* 4.CALLBACK 콜백 처리부분
+*=============================================================================*/
+
+
+/**
+ * 저장 콜백
+ */
+function fn_afterSave(ErrorCode, ErrorMsg) 
+{
+    if(ErrorCode > -1)
+    { 
+        comSys.showMsg("I0004","I");
+        
+		fn_search();
+
+    }
+}
+
+
+/*===============================================================================
+* 5.사용자 FUNCTION 영역
+*=============================================================================*/
+/**
+ * 선택된 조직 최종값
+ */
+ function fn_ogranLastVal()
+{
+   var aData = div_search.exOrg_dept.getData();
+   var sDeptCd = "";
+
+   for(var i=0; i<aData.length; i++)
+   {
+        if(!Base.isEmpty(aData[i].code))  sDeptCd = aData[i].code;
+   }
+   
+   if(sDeptCd ==''){
+      sDeptCd = '0000000001';  /// 회사전체...
+      //comSys.showMsg("E0002","W",["조직을 선택하세요"]);
+   }
+   return sDeptCd;
+ } 
+ 
+ /**
+ * 엑셀 업로드용 사원 정보 가져오기
+ */
+function fn_SawonData(sData)
+{
+	 
+	fsp_clear();
+	fsp_addSearch("risk:HypotheticalAccIncomeList_excel_s", false);
+	// connect the server 
+	fsp_callService(
+		""
+		,""
+		,""	// inDs
+		,"ds_matching=ds_output_HAIL_excel"// outDs
+		,"보험사코드="+sData// args 
+		,""
+		,true   //isErrorNotCall
+		);
+
+}
+
+
+/**
+ * 사번찾기 팝업띄우기 
+ */
+function fnc_grd_btn_click(sGbn){
+
+	var oArgs = "" 
+ 
+    var rtn;
+    
+    
+    switch(sGbn){
+		case "S":
+			rtn = comSys.openPopup("Insaorg::SawonList_p01.xfdl", "SawonList_p01", oArgs); 
+			break;
+		case "E":
+			rtn = comSys.openPopup("Insaorg::SawonFPList_p01.xfdl", "SawonFPList_p01", oArgs); 		 
+	     	break;
+	     
+	}
+    
+		if(!Base.isEmpty(rtn))
+		{
+			switch(sGbn){
+				case "S":
+					div_search.edt_FPcd.value = rtn[0];
+					div_search.edt_FPnm.value = rtn[1];
+					break;
+				case "E":
+					ds_excelUpload.setColumn(ds_excelUpload.rowposition,"수금설계사코드",rtn[0]);
+					ds_excelUpload.setColumn(ds_excelUpload.rowposition,"수금사원코드",rtn[1]);
+					ds_excelUpload.setColumn(ds_excelUpload.rowposition,"사원명",rtn[2]);
+					ds_excelUpload.setColumn(ds_excelUpload.rowposition,"점포명",rtn[5]);					 
+			     	break;
+			}
+			
+		}
+			
+}
+ 
+ // Excel Upload 함수
+function fnc_exUpload(upObj:Dataset) {
+	
+	upObj.clearData();
+	upObj.deleteAll();
+	
+	var sPath = comSys.fileDialog("LOAD", "", "");
+    
+    this.setWaitCursor(true, true);
+    
+    var bSucc = comSys.oExtComp.excelMultiImportByIndex(
+        sPath
+        ,[0, upObj.name, 1, 1, 0, 2] // 시트번호, 데이터셋명, 데이터셋컬럼정보 사용여부, 일반숫자표현여부, 소수점사용여부, 시작Row
+    );
+    
+    Tab00.tabpage2.sta_gridListCnt.text = comSys.getGridRowCntText(upObj);
+    
+    if(upObj.rowcount > 0) {
+		ds_excelUpload.updatecontrol = false;
+		fn_excelMatching();
+	}
+    
+    this.setWaitCursor(false, true);
+    
+    
+}
+
+
+/**
+ * 엑셀 매칭
+ */
+function fn_excelMatching(){
+
+	var sNo_Emp = '';
+	var sData = div_search.cbo_insure.value;
+	
+	var sYYMM_data =""; // 업적년월
+	var sYYMM ="";
+	
+	var sDate = "";	//계약일
+	var sDate_af = "";
+	
+	for (var i=0; i<ds_excelUpload.getRowCount(); i++) {
+	
+	 sNo_Emp = comSys.transNullToEmpty(ds_excelUpload.getColumn(i,"수금설계사코드"));
+		
+		if(!Base.isEmpty(sNo_Emp)){
+			ds_excelUpload.setRowType(i,Dataset.ROWTYPE_INSERT);
+			
+			ds_matching.filter( "사용인코드 == '" + ds_excelUpload.getColumn(i,"수금설계사코드") + "'" );
+			
+			//공통코드 불러올때 동적으로 생성된 데이터셋
+			ds_HU108_2.filter( "NM_CODE == '" + ds_excelUpload.getColumn(i,"전산등록납입방법") + "'" ); 
+			ds_HU108_3.filter( "NM_CODE == '" + ds_excelUpload.getColumn(i,"실제납입방법") + "'" ); 
+			//------------------------------------------------
+			
+			sYYMM_data = ds_excelUpload.getColumn(i,"업적년월");
+			sYYMM = gfn_dateReplace(sYYMM_data);
+				
+			ds_excelUpload.setColumn(i,"업적년월",sYYMM);
+			
+			ds_excelUpload.setColumn(i,"수금사원코드",ds_matching.getColumn(0,"사원코드"));
+			ds_excelUpload.setColumn(i,"점포명",ds_matching.getColumn(0,"점포명"));
+			ds_excelUpload.setColumn(i,"사원명",ds_matching.getColumn(0,"사원명"));
+			ds_excelUpload.setColumn(i,"보험사코드",sData);
+			ds_excelUpload.setColumn(i,"전산등록납입방법",ds_HU108_2.getColumn(0,"CD_CODE"));
+			ds_excelUpload.setColumn(i,"실제납입방법",ds_HU108_3.getColumn(0,"CD_CODE"));
+			
+			sDate = comSys.transNullToEmpty(ds_excelUpload.getColumn(i,"계약일"));
+			sDate_af = ds_excelUpload.getColumn(i,"최종납입월도");
+			if(sDate.length == 2){
+				
+				ds_excelUpload.setColumn(i,"계약일",sDate_af+sDate);
+				
+			}
+ 
+		}
+	}
+	
+	ds_excelUpload.updatecontrol = true;
+	fv_excelYn = "T";
+}
+
+ 
+/*===============================================================================
+* 6.각 COMPONENT 별 EVENT 영역
+*=============================================================================*/
+/**
+ * 엑셀 업로드
+ */
+
+function btn_ExcelUP_onclick(obj:Button,  e:ClickEventInfo)
+{
+	var  sData = div_search.cbo_insure.value;
+	
+	
+	if(Base.isEmpty(sData)){
+		
+		alert("업로드할 보험사를 선택하세요");
+		return;
+	}
+	
+	var sDate_S = div_search.cp_periodMonthCal00.getData()[0];
+	var sDate_E = div_search.cp_periodMonthCal00.getData()[1];
+	var  sData_text = div_search.cbo_insure.text;
+	if(comSys.showMsg("'"+sDate_S+"'년월 부터 '"+sDate_E+"'년월까지의 '"+sData_text+"' 엑셀 데이터를 업로드 하시겠습니까? \n\n※해당 기등록건은 삭제됩니다","Q"))
+    {
+		//엑셀매칭에 필요한 정보 조회	
+		fn_SawonData(sData);
+		
+		fnc_exUpload(ds_excelUpload);
+	}
+}
+
+/**
+ * 엑셀 양식받기
+ */
+function btn_ExcelFormDown_onclick(obj:Button,  e:ClickEventInfo)
+{
+	comSys.exportExcel2(Tab00.tabpage2.Grid00, "가상계좌현황_양식", "Sheet1", false);
+}
+
+
+/**
+ * 탭별 그리드내 사번찾기 버튼클릭시 
+ */
+  function Tab00_tabpage2_exGrid00_oncellclick(obj:Grid, e:GridClickEventInfo)
+{	
+	var nRowType = ds_excelUpload.getRowType(ds_excelUpload.rowposition);
+		
+	if(e.col==5 && nRowType == 2){	// 4번째...col
+
+		fnc_grd_btn_click("E");
+		
+	}  
+	
+ }
+
+   
+/**
+ *  탭이동시  
+ */
+function Tab00_onchanged(obj:Tab, e:TabIndexChangeEventInfo)
+{
+
+	var TabGbn = Tab00.tabindex;   
+	switch(TabGbn){
+		case "0":
+			Tab00.tabpage1.sta_gridListCnt.text = comSys.getGridRowCntText(ds_list);
+			div_search.sta_insure.visible = false;
+			div_search.cbo_insure.visible = false;
+			break;
+		case "1":
+			Tab00.tabpage2.sta_gridListCnt.text = comSys.getGridRowCntText(ds_excelUpload);
+			div_search.sta_insure.visible = true;
+			div_search.cbo_insure.visible = true;
+			break; 
+	}
+		 
+}
+
+ /**
+ * 사번찾기 버튼클릭시 
+ */
+function div_search_btn_FPsc_onclick(obj:Button,  e:ClickEventInfo)
+{
+	div_search.edt_FPcd.value = "";
+	div_search.edt_FPnm.value = "";
+	fnc_grd_btn_click("S");
+}
+ 
+
+function ds_list_onrowposchanged(obj:Dataset, e:DSRowPosChangeEventInfo)
+{
+	fn_searchData(0,"T");
+}
+
+
+/**
+ * 조회 후 처리
+ */
+function ds_excelUpload_onload(obj:Dataset, e:DSLoadEventInfo)
+{
+	Tab00.tabpage2.sta_gridListCnt.text = comSys.getGridRowCntText(ds_excelUpload);
+}
+
+function ds_list_onload(obj:Dataset, e:DSLoadEventInfo)
+{
+	Tab00.tabpage1.sta_gridListCnt.text = comSys.getGridRowCntText(ds_list);
+}
+
+function ds_detail_onload(obj:Dataset, e:DSLoadEventInfo)
+{
+	Tab00.tabpage1.sta_gridListCnt00.text = comSys.getGridRowCntText(ds_detail);
+}
+]]></Script>
+  </Form>
+</FDL>

@@ -1,0 +1,1294 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<FDL version="1.5">
+  <TypeDefinition url="..\default_typedef.xml"/>
+  <Form id="SalesmonthSiljukF" classname="SalesmonthSiljukF" inheritanceid="" position="absolute 0 0 1041 859" titletext="월별업적현황" onload="fn_onload">
+    <Layouts>
+      <Layout>
+        <Static id="stc_40" text="15" visible="false" position="absolute 0 121 1041 136" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <PopupDiv id="pdp_commonBtn" text="PopupDiv00" position2="absolute l:1059 w:350 t:126 h:42" positiontype="position2" style="background:lightsteelblue;" visible="false">
+          <Layouts>
+            <Layout>
+              <Button id="btn_excel" taborder="24" text="엑셀" onclick="fn_excel" position2="absolute l:290 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_print" taborder="25" text="출력" onclick="fn_print" position2="absolute l:232 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_search" taborder="26" text="조회" onclick="fn_search" position2="absolute l:175 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_delete" taborder="27" text="삭제" onclick="fn_delete" position2="absolute l:117 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_new" taborder="28" text="신규" onclick="fn_new" position2="absolute l:60 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_save" taborder="29" text="저장" onclick="fn_save" position2="absolute l:3 w:56 t:4 h:34" positiontype="position2"/>
+            </Layout>
+          </Layouts>
+        </PopupDiv>
+        <Static id="stc_15" text="10" visible="false" position2="absolute l:0 r:0 t:157 h:3" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <Static id="sta_gridListCnt" text="[총 &lt;b v='true'&gt;0&lt;/b&gt; 건]" usedecorate="true" class="sta_WF_GridCount" position2="absolute r:1 w:108 t:137 h:18" positiontype="position2"/>
+        <Div id="div_search" taborder="2" position2="absolute l:0 r:0 t:0 h:121" positiontype="position2" scrollbars="none" class="div_WFSA_SearchBg">
+          <Layouts>
+            <Layout>
+              <Button id="btn_testCommonBtn" taborder="65" visible="false" position2="absolute r:0 w:16 t:1px h:18" positiontype="position2" style="background:cornflowerblue stretch 8,8 left top;"/>
+              <Static id="stc_09" text="20" visible="false" position2="absolute l:0 w:20 t:10 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_15" text="10" visible="false" position2="absolute r:20 w:999 b:0 h:10" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_35" text="10" visible="false" position2="absolute l:20 r:20 t:0 h:10" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_23" text="5" visible="false" position2="absolute l:19 w:1001 t:31 h:5" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_01" text="20" visible="false" position2="absolute l:0 w:20 t:36 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="sta_dept" text="조직" class="sta_WFSA_Label" position2="absolute l:20 w:69 t:10 h:21" positiontype="position2"/>
+              <Static id="stc_00" text="15" visible="false" position2="absolute l:79 w:15 t:10 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_08" text="15" visible="false" position2="absolute l:79 w:15 t:36 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <cp_periodCal_btn id="cp_periodCal" position2="absolute l:94 w:367 t:36 h:21" positiontype="position2" titletext="Period Calendar" taborder="67" text="cp_periodCal00" scrollbars="none"/>
+              <Static id="stc_07" text="5" visible="false" position2="absolute l:19 w:1001 t:57 h:5" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="sta_FP00" text="사번" class="sta_WFSA_Label" position2="absolute l:475 w:43 t:88 h:21" positiontype="position2"/>
+              <Static id="stc_03" text="15" visible="false" position2="absolute l:460 w:15 t:88 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_02" text="15" visible="false" position2="absolute l:536 w:15 t:88 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="sta_dept00" text="조회기간" class="sta_WFSA_Label" position2="absolute l:19 w:69 t:36 h:21" positiontype="position2"/>
+              <Static id="sta_monthCal00" text="보험사" class="sta_WFSA_Label" position2="absolute l:20 w:69 t:88 h:21" positiontype="position2"/>
+              <Static id="stc_05" text="15" visible="false" position2="absolute l:79 w:15 t:88 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Radio id="Radio02" taborder="68" columncount="0" rowcount="0" index="0" codecolumn="codecolumn" datacolumn="datacolumn" direction="vertical" onitemchanged="div_search_Radio02_onitemchanged" position2="absolute l:94 w:135 t:88 h:21" positiontype="position2">
+                <Dataset id="innerdataset">
+                  <ColumnInfo>
+                    <Column id="codecolumn" size="256"/>
+                    <Column id="datacolumn" size="256"/>
+                  </ColumnInfo>
+                  <Rows>
+                    <Row>
+                      <Col id="codecolumn"/>
+                      <Col id="datacolumn">전체</Col>
+                    </Row>
+                    <Row>
+                      <Col id="codecolumn">L</Col>
+                      <Col id="datacolumn">생보</Col>
+                    </Row>
+                    <Row>
+                      <Col id="codecolumn">N</Col>
+                      <Col id="datacolumn">손보</Col>
+                    </Row>
+                  </Rows>
+                </Dataset>
+              </Radio>
+              <Combo id="cbo_insure" taborder="69" codecolumn="codecolumn" datacolumn="datacolumn" onitemchanged="Tab00_tabpage3_div_search_cbo_insure_onitemchanged" enable="false" position2="absolute l:240 w:175 t:88 h:21" positiontype="position2">
+                <Dataset id="innerdataset">
+                  <ColumnInfo>
+                    <Column id="codecolumn" size="256"/>
+                    <Column id="datacolumn" size="256"/>
+                  </ColumnInfo>
+                  <Rows/>
+                </Dataset>
+              </Combo>
+              <Static id="stc_04" text="20" visible="false" position2="absolute l:0 w:20 t:88 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_06" text="5" visible="false" position2="absolute l:19 w:1001 t:83 h:5" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_12" text="15" visible="false" position2="absolute l:225 w:15 t:88 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="sta_dept01" text="계약상태" class="sta_WFSA_Label" position2="absolute l:19 w:69 t:62 h:21" positiontype="position2"/>
+              <Static id="stc_13" text="15" visible="false" position2="absolute l:79 w:15 t:62 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Combo id="Combo00" taborder="70" position2="absolute l:94 w:131 t:62 h:21" positiontype="position2"/>
+              <Static id="sta_dept02" text="재직구분" class="sta_WFSA_Label" position2="absolute l:240 w:69 t:62 h:21" positiontype="position2"/>
+              <Static id="stc_10" text="15" visible="false" position2="absolute l:300 w:15 t:62 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Combo id="Combo01" taborder="71" position2="absolute l:315 w:100 t:62 h:21" positiontype="position2"/>
+              <Static id="stc_11" text="15" visible="false" position2="absolute l:225 w:15 t:62 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="sta_dept03" text="상품구분" class="sta_WFSA_Label" position2="absolute l:475 w:69 t:36 h:21" positiontype="position2"/>
+              <Static id="stc_14" text="15" visible="false" position2="absolute l:536 w:15 t:36 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_16" text="15" visible="false" position2="absolute l:663 w:15 t:62 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Edit id="edt_recruitFP_cd" taborder="72" enable="false" position2="absolute l:551 w:82 t:88 h:21" positiontype="position2"/>
+              <Edit id="edt_recruitFP_nm" taborder="73" enable="false" position2="absolute l:635 w:90 t:88 h:21" positiontype="position2"/>
+              <Button id="btn_schRecruitFP" taborder="74" onclick="div_search_btn_schRecruitFP_onclick" class="btn_WF_Search" position2="absolute l:727 w:24 t:88 h:21" positiontype="position2"/>
+              <Button id="btn_initRecruitFP" taborder="75" text=".." onclick="div_search_btn_initRecruitFP_onclick" position2="absolute l:753 w:24 t:88 h:21" positiontype="position2"/>
+              <Static id="stc_17" text="15" visible="false" position2="absolute l:460 w:15 t:36 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Combo id="cmbMonth" taborder="78" text="- 전체 -" displaynulltext="전체" codecolumn="codecolumn" datacolumn="datacolumn" index="0" position2="absolute l:551 w:112 t:62 h:21" positiontype="position2">
+                <Dataset id="innerdataset">
+                  <ColumnInfo>
+                    <Column id="codecolumn" size="256"/>
+                    <Column id="datacolumn" size="256"/>
+                  </ColumnInfo>
+                  <Rows>
+                    <Row>
+                      <Col id="codecolumn"/>
+                      <Col id="datacolumn">- 전체 -</Col>
+                    </Row>
+                    <Row>
+                      <Col id="codecolumn">월납</Col>
+                      <Col id="datacolumn">월납</Col>
+                    </Row>
+                    <Row>
+                      <Col id="codecolumn">3개월납</Col>
+                      <Col id="datacolumn">3개월납</Col>
+                    </Row>
+                    <Row>
+                      <Col id="codecolumn">6개월납</Col>
+                      <Col id="datacolumn">6개월납</Col>
+                    </Row>
+                    <Row>
+                      <Col id="codecolumn">년납</Col>
+                      <Col id="datacolumn">년납</Col>
+                    </Row>
+                    <Row>
+                      <Col id="codecolumn">일시납</Col>
+                      <Col id="datacolumn">일시납</Col>
+                    </Row>
+                  </Rows>
+                </Dataset>
+              </Combo>
+              <Static id="sta_dept04" text="납입방법" class="sta_WFSA_Label" position2="absolute l:475 w:69 t:62 h:21" positiontype="position2"/>
+              <Static id="stc_19" text="15" visible="false" position2="absolute l:536 w:15 t:62 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_20" text="15" visible="false" position2="absolute l:460 w:15 t:62 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Combo id="Combo02" taborder="79" value="장기" text="장기" codecolumn="codecolumn" datacolumn="datacolumn" index="0" onitemchanged="div_search_Combo02_onitemchanged" position2="absolute l:551 w:112 t:36 h:21" positiontype="position2">
+                <Dataset id="innerdataset">
+                  <ColumnInfo>
+                    <Column id="codecolumn" size="256"/>
+                    <Column id="datacolumn" size="256"/>
+                  </ColumnInfo>
+                  <Rows>
+                    <Row>
+                      <Col id="codecolumn">장기</Col>
+                      <Col id="datacolumn">장기</Col>
+                    </Row>
+                    <Row>
+                      <Col id="codecolumn">일반</Col>
+                      <Col id="datacolumn">일반</Col>
+                    </Row>
+                    <Row>
+                      <Col id="codecolumn">자동차</Col>
+                      <Col id="datacolumn">자동차</Col>
+                    </Row>
+                  </Rows>
+                </Dataset>
+              </Combo>
+              <exOrgan id="exOrg_dept" taborder="80" position2="absolute l:94 w:707 t:10 h:21" positiontype="position2" scrollbars="none" SetComboCnt="5" SetDeptCode="0000000000" SetCallEvent="" setType="search"/>
+              <Button id="btn_CSV" taborder="81" text="CSV" onclick="fn_csv" class="btn_WF_GridExcel" position2="absolute r:19 w:52 t:10 h:21" positiontype="position2" style="background:lightgrey URL('theme://images/ico_Excel.png') 5px middle;"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Static id="stc_06" text="20" visible="false" position2="absolute l:0 w:20 t:62 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <Static id="stc_16" text="15" visible="false" position2="absolute l:1026 w:15 t:136 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <exGrid id="exGrid00" taborder="3" binddataset="grd" autoenter="select" useinputpanel="false" cellsizingtype="col" cellmovingtype="col" treeusecheckbox="false" treeuseimage="false" oncellclick="Grid00_oncellclick" position2="absolute l:0% r:0 t:18.63% b:0" positiontype="position2" UseSort="false" UseMultiSort="true" UseAllCheck="false" UseFilter="false" UseFixCol="false" UseFind="false" UseExport="false" UseCopy="false">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="67"/>
+                <Column size="80"/>
+                <Column size="90"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="90"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="90"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="90"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="90"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="90"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="90"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="90"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="90"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="90"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="90"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="90"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="90"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="90"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="90"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="90"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="90"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="90"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="90"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="90"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="62"/>
+                <Column size="90"/>
+                <Column size="82"/>
+                <Column size="78"/>
+                <Column size="62"/>
+                <Column size="90"/>
+                <Column size="78"/>
+                <Column size="78"/>
+                <Column size="62"/>
+                <Column size="90"/>
+                <Column size="78"/>
+                <Column size="78"/>
+                <Column size="62"/>
+                <Column size="90"/>
+                <Column size="78"/>
+                <Column size="78"/>
+                <Column size="80"/>
+                <Column size="90"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="90"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="90"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="90"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="90"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="90"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="90"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="90"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="90"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="90"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="90"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="90"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="90"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="90"/>
+                <Column size="80"/>
+                <Column size="80"/>
+              </Columns>
+              <Rows>
+                <Row size="24" band="head"/>
+                <Row size="24" band="head"/>
+                <Row size="24"/>
+              </Rows>
+              <Band id="head">
+                <Cell rowspan="2" text="구분"/>
+                <Cell col="1" colspan="4" style="background:#fff0f0ff;" text="생손보 장기 실적합계"/>
+                <Cell col="5" colspan="4" style="background:#e6e6ffff;" text="생보합계"/>
+                <Cell col="9" colspan="4" text="한화생명"/>
+                <Cell col="13" colspan="4" text="미래에셋생명"/>
+                <Cell col="17" colspan="4" text="DB생명"/>
+                <Cell col="21" colspan="4" text="동양생명"/>
+                <Cell col="25" colspan="4" text="(구)신한생명"/>
+                <Cell col="29" colspan="4" text="삼성생명"/>
+                <Cell col="33" colspan="4" text="교보생명"/>
+                <Cell col="37" colspan="4" text="KDB생명"/>
+                <Cell col="41" colspan="4" text="메트라이프"/>
+                <Cell col="45" colspan="4" text="AIA생명"/>
+                <Cell col="49" colspan="4" text="흥국생명"/>
+                <Cell col="53" colspan="4" text="라이나생명"/>
+                <Cell col="57" colspan="4" text="ABL생명"/>
+                <Cell col="61" colspan="4" text="NH생명"/>
+                <Cell col="65" colspan="4" text="iM라이프"/>
+                <Cell col="69" colspan="4" text="IBK연금"/>
+                <Cell col="73" colspan="4" text="KB생명"/>
+                <Cell col="77" colspan="4" text="신한라이프"/>
+                <Cell col="81" colspan="4" text="푸르덴셜생명"/>
+                <Cell col="85" colspan="4" text="처브라이프생명"/>
+                <Cell col="89" colspan="4" text="카디프생명"/>
+                <Cell col="93" colspan="4" text="푸본현대생명" taborder="undefined"/>
+                <Cell col="97" colspan="4" style="background:#e6e6ffff;background2:#e6e6ffff;" text="손보합계"/>
+                <Cell col="101" colspan="4" text="메리츠화재"/>
+                <Cell col="105" colspan="4" text="현대해상"/>
+                <Cell col="109" colspan="4" text="KB손보"/>
+                <Cell col="113" colspan="4" text="한화손보"/>
+                <Cell col="117" colspan="4" text="삼성화재"/>
+                <Cell col="121" colspan="4" text="DB손보"/>
+                <Cell col="125" colspan="4" text="흥국화재"/>
+                <Cell col="129" colspan="4" text="MG손보"/>
+                <Cell col="133" colspan="4" text="롯데손보"/>
+                <Cell col="137" colspan="4" text="AIG손보"/>
+                <Cell col="141" colspan="4" text="농협손보"/>
+                <Cell col="145" colspan="4" text="라이나손보"/>
+                <Cell col="149" colspan="4" text="하나손보"/>
+                <Cell row="1" col="1" style="background:#fff0f0ff;background2:#fff0f0ff;" text="건수"/>
+                <Cell row="1" col="2" style="background:#fff0f0ff;background2:#fff0f0ff;" text="월납화보험료"/>
+                <Cell row="1" col="3" style="background:#fff0f0ff;background2:#fff0f0ff;" text="월초보험료"/>
+                <Cell row="1" col="4" style="background:#fff0f0ff;background2:#fff0f0ff;" text="환산1"/>
+                <Cell row="1" col="5" style="background:#e6e6ffff;background2:#e6e6ffff;" text="건수"/>
+                <Cell row="1" col="6" style="background:#e6e6ffff;background2:#e6e6ffff;" text="월납화보험료"/>
+                <Cell row="1" col="7" style="background:#e6e6ffff;background2:#e6e6ffff;" text="월초보험료"/>
+                <Cell row="1" col="8" style="background:#e6e6ffff;background2:#e6e6ffff;" text="환산1"/>
+                <Cell row="1" col="9" text="건수"/>
+                <Cell row="1" col="10" text="월납화보험료"/>
+                <Cell row="1" col="11" text="월초보험료"/>
+                <Cell row="1" col="12" text="환산1"/>
+                <Cell row="1" col="13" text="건수"/>
+                <Cell row="1" col="14" text="월납화보험료"/>
+                <Cell row="1" col="15" text="월초보험료"/>
+                <Cell row="1" col="16" text="환산1"/>
+                <Cell row="1" col="17" text="건수"/>
+                <Cell row="1" col="18" text="월납화보험료"/>
+                <Cell row="1" col="19" text="월초보험료"/>
+                <Cell row="1" col="20" text="환산1"/>
+                <Cell row="1" col="21" text="건수"/>
+                <Cell row="1" col="22" text="월납화보험료"/>
+                <Cell row="1" col="23" text="월초보험료"/>
+                <Cell row="1" col="24" text="환산1"/>
+                <Cell row="1" col="25" text="건수"/>
+                <Cell row="1" col="26" text="월납화보험료"/>
+                <Cell row="1" col="27" text="월초보험료"/>
+                <Cell row="1" col="28" text="환산1"/>
+                <Cell row="1" col="29" text="건수"/>
+                <Cell row="1" col="30" text="월납화보험료"/>
+                <Cell row="1" col="31" text="월초보험료"/>
+                <Cell row="1" col="32" text="환산1"/>
+                <Cell row="1" col="33" text="건수"/>
+                <Cell row="1" col="34" text="월납화보험료"/>
+                <Cell row="1" col="35" text="월초보험료"/>
+                <Cell row="1" col="36" text="환산1"/>
+                <Cell row="1" col="37" text="건수"/>
+                <Cell row="1" col="38" text="월납화보험료"/>
+                <Cell row="1" col="39" text="월초보험료"/>
+                <Cell row="1" col="40" text="환산1"/>
+                <Cell row="1" col="41" text="건수"/>
+                <Cell row="1" col="42" text="월납화보험료"/>
+                <Cell row="1" col="43" text="월초보험료"/>
+                <Cell row="1" col="44" text="환산1"/>
+                <Cell row="1" col="45" text="건수"/>
+                <Cell row="1" col="46" text="월납화보험료"/>
+                <Cell row="1" col="47" text="월초보험료"/>
+                <Cell row="1" col="48" text="환산1"/>
+                <Cell row="1" col="49" text="건수"/>
+                <Cell row="1" col="50" text="월납화보험료"/>
+                <Cell row="1" col="51" text="월초보험료"/>
+                <Cell row="1" col="52" text="환산1"/>
+                <Cell row="1" col="53" text="건수"/>
+                <Cell row="1" col="54" text="월납화보험료"/>
+                <Cell row="1" col="55" text="월초보험료"/>
+                <Cell row="1" col="56" text="환산1"/>
+                <Cell row="1" col="57" text="건수"/>
+                <Cell row="1" col="58" text="월납화보험료"/>
+                <Cell row="1" col="59" text="월초보험료"/>
+                <Cell row="1" col="60" text="환산1"/>
+                <Cell row="1" col="61" text="건수"/>
+                <Cell row="1" col="62" text="월납화보험료"/>
+                <Cell row="1" col="63" text="월초보험료"/>
+                <Cell row="1" col="64" text="환산1"/>
+                <Cell row="1" col="65" text="건수"/>
+                <Cell row="1" col="66" text="월납화보험료"/>
+                <Cell row="1" col="67" text="월초보험료"/>
+                <Cell row="1" col="68" text="환산1"/>
+                <Cell row="1" col="69" text="건수"/>
+                <Cell row="1" col="70" text="월납화보험료"/>
+                <Cell row="1" col="71" text="월초보험료"/>
+                <Cell row="1" col="72" text="환산1"/>
+                <Cell row="1" col="73" text="건수"/>
+                <Cell row="1" col="74" text="월납화보험료"/>
+                <Cell row="1" col="75" text="월초보험료"/>
+                <Cell row="1" col="76" text="환산1"/>
+                <Cell row="1" col="77" text="건수"/>
+                <Cell row="1" col="78" text="월납화보험료"/>
+                <Cell row="1" col="79" text="월초보험료"/>
+                <Cell row="1" col="80" text="환산1"/>
+                <Cell row="1" col="81" text="건수"/>
+                <Cell row="1" col="82" text="월납화보험료"/>
+                <Cell row="1" col="83" text="월초보험료"/>
+                <Cell row="1" col="84" text="환산1"/>
+                <Cell row="1" col="85" text="건수"/>
+                <Cell row="1" col="86" text="월납화보험료"/>
+                <Cell row="1" col="87" text="월초보험료"/>
+                <Cell row="1" col="88" text="환산1"/>
+                <Cell row="1" col="89" text="건수"/>
+                <Cell row="1" col="90" text="월납화보험료"/>
+                <Cell row="1" col="91" text="월초보험료"/>
+                <Cell row="1" col="92" text="환산1"/>
+                <Cell row="1" col="93" text="건수"/>
+                <Cell row="1" col="94" text="월납화보험료"/>
+                <Cell row="1" col="95" text="월초보험료"/>
+                <Cell row="1" col="96" text="환산1"/>
+                <Cell row="1" col="97" style="background:#e6e6ffff;background2:#e6e6ffff;" text="건수"/>
+                <Cell row="1" col="98" style="background:#e6e6ffff;background2:#e6e6ffff;" text="월납화보험료"/>
+                <Cell row="1" col="99" style="background:#e6e6ffff;background2:#e6e6ffff;" text="월초보험료"/>
+                <Cell row="1" col="100" style="background:#e6e6ffff;background2:#e6e6ffff;" text="환산1"/>
+                <Cell row="1" col="101" text="건수"/>
+                <Cell row="1" col="102" text="월납화보험료"/>
+                <Cell row="1" col="103" text="월초보험료"/>
+                <Cell row="1" col="104" text="수정보험료"/>
+                <Cell row="1" col="105" text="건수"/>
+                <Cell row="1" col="106" text="월납화보험료"/>
+                <Cell row="1" col="107" text="월초보험료"/>
+                <Cell row="1" col="108" text="수정보험료"/>
+                <Cell row="1" col="109" text="건수"/>
+                <Cell row="1" col="110" text="월납화보험료"/>
+                <Cell row="1" col="111" text="월초보험료"/>
+                <Cell row="1" col="112" text="수정보험료"/>
+                <Cell row="1" col="113" text="건수"/>
+                <Cell row="1" col="114" text="월납화보험료"/>
+                <Cell row="1" col="115" text="월초보험료"/>
+                <Cell row="1" col="116" text="수정보험료"/>
+                <Cell row="1" col="117" text="건수"/>
+                <Cell row="1" col="118" text="월납화보험료"/>
+                <Cell row="1" col="119" text="월초보험료"/>
+                <Cell row="1" col="120" text="수정보험료"/>
+                <Cell row="1" col="121" text="건수"/>
+                <Cell row="1" col="122" text="월납화보험료"/>
+                <Cell row="1" col="123" text="월초보험료"/>
+                <Cell row="1" col="124" text="수정보험료"/>
+                <Cell row="1" col="125" text="건수"/>
+                <Cell row="1" col="126" text="월납화보험료"/>
+                <Cell row="1" col="127" text="월초보험료"/>
+                <Cell row="1" col="128" text="수정보험료"/>
+                <Cell row="1" col="129" text="건수"/>
+                <Cell row="1" col="130" text="월납화보험료"/>
+                <Cell row="1" col="131" text="월초보험료"/>
+                <Cell row="1" col="132" text="수정보험료"/>
+                <Cell row="1" col="133" text="건수"/>
+                <Cell row="1" col="134" text="월납화보험료"/>
+                <Cell row="1" col="135" text="월초보험료"/>
+                <Cell row="1" col="136" text="수정보험료"/>
+                <Cell row="1" col="137" text="건수"/>
+                <Cell row="1" col="138" text="월납화보험료"/>
+                <Cell row="1" col="139" text="월초보험료"/>
+                <Cell row="1" col="140" text="수정보험료"/>
+                <Cell row="1" col="141" text="건수"/>
+                <Cell row="1" col="142" text="월납화보험료"/>
+                <Cell row="1" col="143" text="월초보험료"/>
+                <Cell row="1" col="144" text="수정보험료"/>
+                <Cell row="1" col="145" text="건수"/>
+                <Cell row="1" col="146" text="월납화보험료"/>
+                <Cell row="1" col="147" text="월초보험료"/>
+                <Cell row="1" col="148" text="수정보험료"/>
+                <Cell row="1" col="149" text="건수"/>
+                <Cell row="1" col="150" text="월납화보험료"/>
+                <Cell row="1" col="151" text="월초보험료"/>
+                <Cell row="1" col="152" text="수정보험료"/>
+              </Band>
+              <Band id="body">
+                <Cell displaytype="normal" edittype="none" style="align:center;" text="bind:업적년월" mask="####-##"/>
+                <Cell col="1" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:전체_건수"/>
+                <Cell col="2" displaytype="number" style="align:right middle;background:EXPR((수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;));background2:EXPR((수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;));" text="bind:전체_월납화"/>
+                <Cell col="3" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:전체_월초"/>
+                <Cell col="4" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:전체_환산"/>
+                <Cell col="5" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:생보_건수"/>
+                <Cell col="6" displaytype="number" style="align:right middle;background:EXPR((수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;));background2:EXPR((수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;));" text="bind:생보_월납화"/>
+                <Cell col="7" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:생보_월초"/>
+                <Cell col="8" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:생보_환산"/>
+                <Cell col="9" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR107_건수"/>
+                <Cell col="10" displaytype="number" style="align:right middle;background:EXPR((수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;));background2:EXPR((수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;));" text="bind:ISR107_월납화"/>
+                <Cell col="11" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR107_월초"/>
+                <Cell col="12" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR107_환산"/>
+                <Cell col="13" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR106_건수"/>
+                <Cell col="14" displaytype="number" style="align:right middle;background:EXPR((수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;));background2:EXPR((수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;));" text="bind:ISR106_월납화"/>
+                <Cell col="15" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR106_월초"/>
+                <Cell col="16" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR106_환산"/>
+                <Cell col="17" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR102_건수"/>
+                <Cell col="18" displaytype="number" style="align:right middle;background:EXPR((수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;));background2:EXPR((수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;));" text="bind:ISR102_월납화"/>
+                <Cell col="19" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR102_월초"/>
+                <Cell col="20" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR102_환산"/>
+                <Cell col="21" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR103_건수"/>
+                <Cell col="22" displaytype="number" style="align:right middle;background:EXPR((수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;));background2:EXPR((수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;));" text="bind:ISR103_월납화"/>
+                <Cell col="23" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR103_월초"/>
+                <Cell col="24" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR103_환산"/>
+                <Cell col="25" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR111_건수"/>
+                <Cell col="26" displaytype="number" style="align:right middle;background:EXPR((수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;));background2:EXPR((수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;));" text="bind:ISR111_월납화"/>
+                <Cell col="27" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR111_월초"/>
+                <Cell col="28" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR111_환산"/>
+                <Cell col="29" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR108_건수"/>
+                <Cell col="30" displaytype="number" style="align:right middle;background:EXPR((수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;));background2:EXPR((수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;));" text="bind:ISR108_월납화"/>
+                <Cell col="31" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR108_월초"/>
+                <Cell col="32" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR108_환산"/>
+                <Cell col="33" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR101_건수"/>
+                <Cell col="34" displaytype="number" style="align:right middle;background:EXPR((수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;));background2:EXPR((수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;));" text="bind:ISR101_월납화"/>
+                <Cell col="35" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR101_월초"/>
+                <Cell col="36" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR101_환산"/>
+                <Cell col="37" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR105_건수"/>
+                <Cell col="38" displaytype="number" style="align:right middle;background:EXPR((수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;));background2:EXPR((수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;));" text="bind:ISR105_월납화"/>
+                <Cell col="39" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR105_월초"/>
+                <Cell col="40" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR105_환산"/>
+                <Cell col="41" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR112_건수"/>
+                <Cell col="42" displaytype="number" style="align:right middle;background:EXPR((수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;));background2:EXPR((수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;));" text="bind:ISR112_월납화"/>
+                <Cell col="43" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR112_월초"/>
+                <Cell col="44" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR112_환산"/>
+                <Cell col="45" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR109_건수"/>
+                <Cell col="46" displaytype="number" style="align:right middle;background:EXPR((수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;));background2:EXPR((수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;));" text="bind:ISR109_월납화"/>
+                <Cell col="47" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR109_월초"/>
+                <Cell col="48" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR109_환산"/>
+                <Cell col="49" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR104_건수"/>
+                <Cell col="50" displaytype="number" style="align:right middle;background:EXPR((수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;));background2:EXPR((수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;));" text="bind:ISR104_월납화"/>
+                <Cell col="51" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR104_월초"/>
+                <Cell col="52" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR104_환산"/>
+                <Cell col="53" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR114_건수"/>
+                <Cell col="54" displaytype="number" style="align:right middle;background:EXPR((수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;));background2:EXPR((수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;));" text="bind:ISR114_월납화"/>
+                <Cell col="55" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR114_월초"/>
+                <Cell col="56" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR114_환산"/>
+                <Cell col="57" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR110_건수"/>
+                <Cell col="58" displaytype="number" style="align:right middle;background:EXPR((수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;));background2:EXPR((수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;));" text="bind:ISR110_월납화"/>
+                <Cell col="59" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR110_월초"/>
+                <Cell col="60" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR110_환산"/>
+                <Cell col="61" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR116_건수"/>
+                <Cell col="62" displaytype="number" style="align:right middle;background:EXPR((수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;));background2:EXPR((수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;));" text="bind:ISR116_월납화"/>
+                <Cell col="63" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR116_월초"/>
+                <Cell col="64" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR116_환산"/>
+                <Cell col="65" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR113_건수"/>
+                <Cell col="66" displaytype="number" style="align:right middle;background:EXPR((수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;));background2:EXPR((수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;));" text="bind:ISR113_월납화"/>
+                <Cell col="67" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR113_월초"/>
+                <Cell col="68" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR113_환산"/>
+                <Cell col="69" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR122_건수"/>
+                <Cell col="70" displaytype="number" style="align:right middle;background:EXPR((수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;));background2:EXPR((수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;));" text="bind:ISR122_월납화"/>
+                <Cell col="71" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR122_월초"/>
+                <Cell col="72" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR122_환산"/>
+                <Cell col="73" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR119_건수"/>
+                <Cell col="74" displaytype="number" style="align:right middle;background:EXPR((수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;));background2:EXPR((수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;));" text="bind:ISR119_월납화"/>
+                <Cell col="75" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR119_월초"/>
+                <Cell col="76" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR119_환산"/>
+                <Cell col="77" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR118_건수"/>
+                <Cell col="78" displaytype="number" style="align:right middle;background:EXPR((수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;));background2:EXPR((수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;));" text="bind:ISR118_월납화"/>
+                <Cell col="79" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR118_월초"/>
+                <Cell col="80" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR118_환산"/>
+                <Cell col="81" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR121_건수"/>
+                <Cell col="82" displaytype="number" style="align:right middle;background:EXPR((수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;));background2:EXPR((수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;));" text="bind:ISR121_월납화"/>
+                <Cell col="83" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR121_월초"/>
+                <Cell col="84" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR121_환산"/>
+                <Cell col="85" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR120_건수"/>
+                <Cell col="86" displaytype="number" style="align:right middle;background:EXPR((수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;));background2:EXPR((수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;));" text="bind:ISR120_월납화"/>
+                <Cell col="87" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR120_월초"/>
+                <Cell col="88" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR120_환산"/>
+                <Cell col="89" displaytype="number" style="align:right middle;background:EXPR((수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;));background2:EXPR((수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;));" text="bind:ISR124_건수"/>
+                <Cell col="90" displaytype="number" style="align:right middle;background:EXPR((수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;));background2:EXPR((수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;));" text="bind:ISR124_월납화"/>
+                <Cell col="91" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR124_월초"/>
+                <Cell col="92" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR124_환산"/>
+                <Cell col="93" displaytype="number" style="align:right;" text="bind:ISR117_건수"/>
+                <Cell col="94" displaytype="number" style="align:right;" text="bind:ISR117_월납화"/>
+                <Cell col="95" displaytype="number" style="align:right;" text="bind:ISR117_월초"/>
+                <Cell col="96" displaytype="number" style="align:right;" text="bind:ISR117_환산"/>
+                <Cell col="97" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:손보_건수"/>
+                <Cell col="98" displaytype="number" style="align:right middle;background:EXPR((수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;));background2:EXPR((수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;));" text="bind:손보_월납화"/>
+                <Cell col="99" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:손보_월초"/>
+                <Cell col="100" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:손보_환산"/>
+                <Cell col="101" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR205_건수"/>
+                <Cell col="102" displaytype="number" style="align:right middle;background:EXPR((수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;));background2:EXPR((수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;));" text="bind:ISR205_월납화"/>
+                <Cell col="103" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR205_월초"/>
+                <Cell col="104" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR205_환산"/>
+                <Cell col="105" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR207_건수"/>
+                <Cell col="106" displaytype="number" style="align:right middle;background:EXPR((수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;));background2:EXPR((수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;));" text="bind:ISR207_월납화"/>
+                <Cell col="107" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR207_월초"/>
+                <Cell col="108" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR207_환산"/>
+                <Cell col="109" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR201_건수"/>
+                <Cell col="110" displaytype="number" style="align:right middle;background:EXPR((수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;));background2:EXPR((수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;));" text="bind:ISR201_월납화"/>
+                <Cell col="111" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR201_월초"/>
+                <Cell col="112" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR201_환산"/>
+                <Cell col="113" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR206_건수"/>
+                <Cell col="114" displaytype="number" style="align:right middle;background:EXPR((수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;));background2:EXPR((수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;));" text="bind:ISR206_월납화"/>
+                <Cell col="115" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR206_월초"/>
+                <Cell col="116" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR206_환산"/>
+                <Cell col="117" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR210_건수"/>
+                <Cell col="118" displaytype="number" style="align:right middle;background:EXPR((수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;));background2:EXPR((수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;));" text="bind:ISR210_월납화"/>
+                <Cell col="119" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR210_월초"/>
+                <Cell col="120" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR210_환산"/>
+                <Cell col="121" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR202_건수"/>
+                <Cell col="122" displaytype="number" style="align:right middle;background:EXPR((수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;));background2:EXPR((수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;));" text="bind:ISR202_월납화"/>
+                <Cell col="123" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR202_월초"/>
+                <Cell col="124" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR202_환산"/>
+                <Cell col="125" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR208_건수"/>
+                <Cell col="126" displaytype="number" style="align:right middle;background:EXPR((수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;));background2:EXPR((수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;));" text="bind:ISR208_월납화"/>
+                <Cell col="127" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR208_월초"/>
+                <Cell col="128" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR208_환산"/>
+                <Cell col="129" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR203_건수"/>
+                <Cell col="130" displaytype="number" style="align:right middle;background:EXPR((수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;));background2:EXPR((수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;));" text="bind:ISR203_월납화"/>
+                <Cell col="131" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR203_월초"/>
+                <Cell col="132" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR203_환산"/>
+                <Cell col="133" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR209_건수"/>
+                <Cell col="134" displaytype="number" style="align:right middle;background:EXPR((수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;));background2:EXPR((수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;));" text="bind:ISR209_월납화"/>
+                <Cell col="135" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR209_월초"/>
+                <Cell col="136" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR209_환산"/>
+                <Cell col="137" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR204_건수"/>
+                <Cell col="138" displaytype="number" style="align:right middle;background:EXPR((수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;));background2:EXPR((수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;));" text="bind:ISR204_월납화"/>
+                <Cell col="139" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR204_월초"/>
+                <Cell col="140" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR204_환산"/>
+                <Cell col="141" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR212_건수"/>
+                <Cell col="142" displaytype="number" style="align:right middle;background:EXPR((수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;));background2:EXPR((수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;));" text="bind:ISR212_월납화"/>
+                <Cell col="143" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR212_월초"/>
+                <Cell col="144" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR212_환산"/>
+                <Cell col="145" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR213_건수"/>
+                <Cell col="146" displaytype="number" style="align:right middle;background:EXPR((수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;));background2:EXPR((수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;));" text="bind:ISR213_월납화"/>
+                <Cell col="147" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR213_월초"/>
+                <Cell col="148" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR213_환산"/>
+                <Cell col="149" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR211_건수"/>
+                <Cell col="150" displaytype="number" style="align:right middle;background:EXPR((수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;));background2:EXPR((수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;));" text="bind:ISR211_월납화"/>
+                <Cell col="151" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR211_월초"/>
+                <Cell col="152" displaytype="number" style="align:right;background:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);background2:EXPR(수금사원명!=&quot;&quot;?&quot;lightyellow&quot;:&quot;&quot;);" text="bind:ISR211_환산"/>
+              </Band>
+            </Format>
+          </Formats>
+        </exGrid>
+        <Static id="sta_cdJobres01" text="※ 통계관리 메뉴 &quot;월납화보험료&quot; 일시납 합산제외 적용" position2="absolute l:2 w:530 t:121 h:21" positiontype="position2" style="color:#ff0000ff;font:Dotum,9;"/>
+      </Layout>
+    </Layouts>
+    <Objects>
+      <Dataset id="ds_input" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="시작일자" type="STRING" size="256"/>
+          <Column id="종료일자" type="STRING" size="256"/>
+          <Column id="점포코드" type="STRING" size="256"/>
+          <Column id="사원코드" type="STRING" size="256"/>
+          <Column id="계약구분" type="STRING" size="256"/>
+          <Column id="보험사구분" type="STRING" size="256"/>
+          <Column id="보험사코드" type="STRING" size="256"/>
+          <Column id="계약상태" type="STRING" size="256"/>
+          <Column id="납입방법" type="STRING" size="256"/>
+          <Column id="재직구분" type="STRING" size="256"/>
+          <Column id="본사구분" type="STRING" size="256"/>
+        </ColumnInfo>
+        <Rows>
+          <Row/>
+        </Rows>
+      </Dataset>
+      <Dataset id="grd" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="사업단" type="STRING" size="10"/>
+          <Column id="본부" type="STRING" size="10"/>
+          <Column id="지점" type="STRING" size="10"/>
+          <Column id="센터" type="STRING" size="10"/>
+          <Column id="팀" type="STRING" size="10"/>
+          <Column id="점포코드" type="STRING" size="10"/>
+          <Column id="사업단명" type="STRING" size="80"/>
+          <Column id="본부명" type="STRING" size="80"/>
+          <Column id="지점명" type="STRING" size="80"/>
+          <Column id="센터명" type="STRING" size="80"/>
+          <Column id="팀명" type="STRING" size="80"/>
+          <Column id="수금사원코드" type="STRING" size="10"/>
+          <Column id="수금사원명" type="STRING" size="50"/>
+          <Column id="레벨" type="INT" size="11"/>
+          <Column id="순서" type="BIGDECIMAL" size="20"/>
+          <Column id="전체_건수" type="INT" size="11"/>
+          <Column id="전체_월납화" type="BIGDECIMAL" size="20"/>
+          <Column id="전체_월초" type="BIGDECIMAL" size="20"/>
+          <Column id="전체_환산" type="BIGDECIMAL" size="20"/>
+          <Column id="생보_건수" type="INT" size="11"/>
+          <Column id="생보_월납화" type="BIGDECIMAL" size="20"/>
+          <Column id="생보_월초" type="BIGDECIMAL" size="20"/>
+          <Column id="생보_환산" type="BIGDECIMAL" size="20"/>
+          <Column id="손보_건수" type="INT" size="11"/>
+          <Column id="손보_월납화" type="BIGDECIMAL" size="20"/>
+          <Column id="손보_월초" type="BIGDECIMAL" size="20"/>
+          <Column id="손보_환산" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR101_건수" type="INT" size="11"/>
+          <Column id="ISR103_건수" type="INT" size="11"/>
+          <Column id="ISR114_건수" type="INT" size="11"/>
+          <Column id="ISR112_건수" type="INT" size="11"/>
+          <Column id="ISR106_건수" type="INT" size="11"/>
+          <Column id="ISR108_건수" type="INT" size="11"/>
+          <Column id="ISR111_건수" type="INT" size="11"/>
+          <Column id="ISR118_건수" type="INT" size="11"/>
+          <Column id="ISR120_건수" type="INT" size="11"/>
+          <Column id="ISR124_건수" type="INT" size="11"/>
+          <Column id="ISR121_건수" type="INT" size="11"/>
+          <Column id="ISR107_건수" type="INT" size="11"/>
+          <Column id="ISR117_건수" type="INT" size="11"/>
+          <Column id="ISR125_건수" type="INT" size="11"/>
+          <Column id="ISR104_건수" type="INT" size="11"/>
+          <Column id="ISR110_건수" type="INT" size="11"/>
+          <Column id="ISR109_건수" type="INT" size="11"/>
+          <Column id="ISR102_건수" type="INT" size="11"/>
+          <Column id="ISR113_건수" type="INT" size="11"/>
+          <Column id="ISR119_건수" type="INT" size="11"/>
+          <Column id="ISR122_건수" type="INT" size="11"/>
+          <Column id="ISR105_건수" type="INT" size="11"/>
+          <Column id="ISR116_건수" type="INT" size="11"/>
+          <Column id="ISR212_건수" type="INT" size="11"/>
+          <Column id="ISR209_건수" type="INT" size="11"/>
+          <Column id="ISR205_건수" type="INT" size="11"/>
+          <Column id="ISR210_건수" type="INT" size="11"/>
+          <Column id="ISR213_건수" type="INT" size="11"/>
+          <Column id="ISR206_건수" type="INT" size="11"/>
+          <Column id="ISR207_건수" type="INT" size="11"/>
+          <Column id="ISR208_건수" type="INT" size="11"/>
+          <Column id="ISR204_건수" type="INT" size="11"/>
+          <Column id="ISR202_건수" type="INT" size="11"/>
+          <Column id="ISR201_건수" type="INT" size="11"/>
+          <Column id="ISR203_건수" type="INT" size="11"/>
+          <Column id="ISR101_월납화" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR103_월납화" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR114_월납화" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR112_월납화" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR106_월납화" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR108_월납화" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR111_월납화" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR118_월납화" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR120_월납화" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR124_월납화" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR121_월납화" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR107_월납화" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR117_월납화" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR125_월납화" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR104_월납화" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR110_월납화" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR109_월납화" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR102_월납화" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR113_월납화" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR119_월납화" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR122_월납화" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR105_월납화" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR116_월납화" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR212_월납화" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR209_월납화" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR205_월납화" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR210_월납화" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR213_월납화" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR206_월납화" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR207_월납화" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR208_월납화" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR204_월납화" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR202_월납화" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR201_월납화" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR203_월납화" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR101_월초" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR103_월초" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR114_월초" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR112_월초" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR106_월초" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR108_월초" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR111_월초" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR118_월초" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR120_월초" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR124_월초" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR121_월초" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR107_월초" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR117_월초" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR125_월초" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR104_월초" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR110_월초" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR109_월초" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR102_월초" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR113_월초" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR119_월초" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR122_월초" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR105_월초" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR116_월초" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR212_월초" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR209_월초" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR205_월초" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR210_월초" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR213_월초" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR206_월초" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR207_월초" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR208_월초" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR204_월초" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR202_월초" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR201_월초" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR203_월초" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR101_환산" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR103_환산" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR114_환산" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR112_환산" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR106_환산" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR108_환산" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR111_환산" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR118_환산" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR120_환산" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR124_환산" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR121_환산" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR107_환산" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR117_환산" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR125_환산" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR104_환산" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR110_환산" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR109_환산" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR102_환산" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR113_환산" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR119_환산" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR122_환산" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR105_환산" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR116_환산" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR212_환산" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR209_환산" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR205_환산" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR210_환산" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR213_환산" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR206_환산" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR207_환산" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR208_환산" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR204_환산" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR202_환산" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR201_환산" type="BIGDECIMAL" size="20"/>
+          <Column id="ISR203_환산" type="BIGDECIMAL" size="20"/>
+          <Column id="sup_사업단" type="STRING" size="1"/>
+          <Column id="sup_본부" type="STRING" size="1"/>
+          <Column id="sup_지점" type="STRING" size="1"/>
+          <Column id="sup_센터" type="STRING" size="1"/>
+          <Column id="sup_팀" type="STRING" size="1"/>
+        </ColumnInfo>
+      </Dataset>
+    </Objects>
+    <Script type="xscript4.0"><![CDATA[/********************************************************************************
+ * Name			: SalesmonthSiljukF.xfdl
+ * Title		: 보험사별현황
+ * Desc			: 
+ * 작성자		: 오원준
+ * 작성일		: 2020-06-17
+ * 변경사항	: 
+ *******************************************************************************/
+/*===============================================================================
+ * 1.FORM 변수 선언 영역
+ *=============================================================================*/
+include "lib::comLib.xjs"; //공통함수 호출
+
+var fv_sCdDept = "";
+var fv_deptLevel = 5;
+var fv_deptCode  = '0000000000'; // 회사전체..코드
+
+//==== 행 추가 수정시 제어하기 위한 변수
+var bMainUpdate = false; 
+var bDetailUpdate = false;
+
+var gv_IsGridCheckAll = 0; // 그리드 전체 체크
+
+// 날짜 변수 설정
+var today, firstDate;
+var bToday, bFirstDate, bLastDate;
+var aToday;
+//프로그램 아이디
+var programID = parent.pv_menuId;
+
+var FV_DOCU_ROOT = application.services["DocuFileService"].url; //첨부파일경로
+var programID 		= parent.pv_menuId;
+var fv_NO_EMP      = gv_userId;	 // comSys.getUserInfo('NO_EMP');
+var fv_NM_KORNAME  = gv_userName;	 // comSys.getUserInfo("NM_KORNAME");
+var FV_EMP_ORG_LEVEL = application.gds_userInfo.getColumn(0,"조직권한코드");
+/*===============================================================================
+ * 2. Form oninit/onload event 처리
+ *=============================================================================*/
+/**
+ * 화면 온로드 이벤트
+ */
+function fn_onload(obj:Form, e:LoadEventInfo)
+{
+	gfn_loadForm(obj);
+
+	// 조회 조건 날짜 셋팅
+	var today = Base.date.getDate();
+	var thisMonthFirstDate = Base.date.getFirstDate(today);
+	
+	div_search.cp_periodCal.setData([thisMonthFirstDate, today]);
+	
+	//공통코드 설정
+	var param = [
+	         {code:"IS139", dsName:"ds_IS139",  selecttype:"A",targetObj:div_search.Combo00}						// 계약상태
+	        ,{code:"HU202", dsName:"ds_HU202",  selecttype:"A", inCd: ["100","101","102"],targetObj:div_search.Combo01}	//재직구분
+	        ,{code:"IS01",	dsName:"ds_insure",			selecttype:"A",	targetObj:div_search.cbo_insure}			// 보험사
+// 	        ,{code:"HU122", dsName:"ds_HU122",  selecttype:"A",targetObj:div_search.Combo02} // 활동중지승인상태
+// 	        ,{code:"HU120" ,dsName:"ds_HU120_2",  targetObj:exGrid00,bindcolumn:"활동상태구분",edit:false}  
+// 	        ,{code:"HU121" ,dsName:"ds_HU121_2",  targetObj:exGrid00,bindcolumn:"활동중지사유",edit:false}  
+// 	        ,{code:"HU122" ,dsName:"ds_HU122_2",  targetObj:exGrid00,bindcolumn:"승인상태",edit:false}
+// 	        ,{code:"HU120" ,dsName:"ds_HU120_2",  targetObj:exGrid01,bindcolumn:"활동상태구분",edit:false}  
+// 	        ,{code:"HU121" ,dsName:"ds_HU121_2",  targetObj:exGrid01,bindcolumn:"활동중지사유",edit:false}  
+// 	        ,{code:"HU122" ,dsName:"ds_HU122_2",  targetObj:exGrid01,bindcolumn:"승인상태",edit:false}  
+		];
+		 
+	//공통코드 가져오기
+	gfn_comCode(param);
+	
+	//공통코드 생손보 추가 적용가능하게...
+    var param_STR_RELATION
+    //공통코드 설정
+	var param_STR_RELATION = [
+		{code:"IS01",dsName:"ds_insure",selecttype:"A",targetObj:div_search.cbo_insure, STR_RELATION:"STR_RELATION3"}	// 원수사..생손보포함해서..
+// 		,{code:"IS01",dsName:"ds_insureCode00",targetObj:Tab00.tabpage1.Combo17}	// 원수사..생손보포함해서..
+// 		,{code:"IS01",dsName:"ds_insureCode01",targetObj:Tab00.tabpage2.Combo17}	// 원수사..생손보포함해서..
+	];
+	// 공통코드 가져오기.
+    gfn_comCode_STR_RELATION(param_STR_RELATION);
+	
+	div_search.exOrg_dept.SetComboCnt = fv_deptLevel; //콤보갯수변경
+	
+	// 상위권한자만 사원검색 허용
+	if(parseInt(FV_EMP_ORG_LEVEL) < 99){
+        div_search.btn_schRecruitFP.enable = true;
+        div_search.btn_initRecruitFP.enable = true;
+       // div_search.edt_recruitFP_nm.enable = true;
+        
+	} else {
+        div_search.btn_schRecruitFP.enable = false;
+        div_search.btn_initRecruitFP.enable = false;
+       // div_search.edt_recruitFP_nm.enable = false;
+	}
+
+	//FP일경우 신청인fp 고정
+	if(gv_orgAuthCode == '99'){
+		div_search.edt_recruitFP_cd.value = fv_NO_EMP;
+		div_search.edt_recruitFP_nm.value = fv_NM_KORNAME;
+		div_search.btn_schRecruitFP.visible = false;
+		div_search.btn_initRecruitFP.visible = false;
+	}  
+}
+
+/**
+ * 공통코드 후처리
+ */
+function fn_afterOnload()
+{
+
+}
+
+/*===============================================================================
+ * 3.FORM 공통 FUNCTION 영역 
+ *=============================================================================*/
+/**
+ *  조회 
+ */ 
+function fn_search()
+{ 
+	fnc_getData();
+	fnc_SetGrid(comSys.transNullToEmpty(div_search.Radio02.value)); //보험사구분(전체,생보,손보)에 따른 그리드 칼럼 보여주기   
+	
+}
+
+function fnc_getData()
+{
+	ds_input.clearData();
+	exGrid00.clear();
+	
+	var sCd_Dept = fn_ogranLastVal(); // 선택한 최종조직코드
+		if (sCd_Dept == "" && gv_orgAuthCode=="00") sCd_Dept = fv_deptCode; // 선택이 없으면 기본 회사전체코드 넣어주기.
+	
+	var nRow		= ds_input.addRow();
+	var nSDate		= div_search.cp_periodCal.getData()[0];	//시작일자
+	var nEDate		= div_search.cp_periodCal.getData()[1];	//종료일자
+
+	var contStatus	= comSys.transNullToEmpty(div_search.Combo00.value);	//계약상태
+	var employment 	= comSys.transNullToEmpty(div_search.Combo01.value);	//재직구분
+	var	productGbn	= comSys.transNullToEmpty(div_search.Combo02.value);	//상품구분
+	var	paymentWay	= comSys.transNullToEmpty(div_search.cmbMonth.value);	//납입방법
+	var insureGbn	= comSys.transNullToEmpty(div_search.Radio02.value); 	//보험사구분
+	var insureCD	= comSys.transNullToEmpty(div_search.cbo_insure.value); //보험사코드
+	
+	var sawonCd		= comSys.transNullToEmpty(div_search.edt_recruitFP_cd.value); //사원코드
+	var sawonNm		= comSys.transNullToEmpty(div_search.edt_recruitFP_nm.value); //사원명
+	
+	ds_input.setColumn(nRow, "시작일자"	,	nSDate);
+	ds_input.setColumn(nRow, "종료일자"	,	nEDate); 
+	ds_input.setColumn(nRow, "점포코드"	,	sCd_Dept);
+	
+	ds_input.setColumn(nRow, "사원코드"	,	sawonCd);
+	ds_input.setColumn(nRow, "계약구분"	,	productGbn);
+	ds_input.setColumn(nRow, "보험사구분",	insureGbn);
+	ds_input.setColumn(nRow, "보험사코드",	insureCD);
+	
+	ds_input.setColumn(nRow, "계약상태"	,	contStatus);
+	ds_input.setColumn(nRow, "납입방법"	, 	paymentWay);
+	ds_input.setColumn(nRow, "재직구분"	,	employment);	
+	
+	if(programID == "MN050108") {//업적총괄_본사랑 사업단 프로그램 ID
+		ds_input.setColumn(nRow, "본사구분"	, "본사");
+	} else {
+		ds_input.setColumn(nRow, "본사구분"	, "사업단");
+	}
+
+	fsp_clear();
+	fsp_addSearch("statics:SalesmonthSiljukF_s", false);
+	// connect the server 
+	fsp_callService(
+		""
+		,""
+		,"ds_input=ds_input"	// inDs
+		,"grd=ds_output"	// outDs
+		,""
+		,"fn_afterSearch"
+		,true
+	);
+}
+
+//보험사구분(전체,생보,손보)에 따른 그리드 칼럼 보여주기
+function fnc_SetGrid(gbn) {
+
+	if (gbn == "") {    
+     
+		//생보+손보
+		for( i = 1 ; i <= 152; i++ ) {
+			if ((i%4) == 1) {
+				//건수
+				exGrid00.setFormatColProperty(i, "size",50);
+			} else {
+				//보험료,환산보험료,조정환산
+				exGrid00.setFormatColProperty(i, "size",80);
+			}
+		}   
+	} else { //생보/손보
+		
+		//생손보 실적 합계 칼럼 숨김
+		for( i = 1 ; i <= 4 ; i++ )	{
+			exGrid00.setFormatColProperty(i, "size",0);	 
+		}    
+			
+		if (gbn == 'L') {
+			//생보
+			for( i = 5 ; i <= 96; i++ )	{
+				if ((i%4) == 1) {
+					//건수
+					exGrid00.setFormatColProperty(i, "size",50);
+				} else {
+					//보험료,환산보험료,조정환산
+					exGrid00.setFormatColProperty(i, "size",80);
+				}
+			}    
+			//손보
+			for( i = 97 ; i <= 152; i++ ) {	        
+				exGrid00.setFormatColProperty(i, "size",0);	        
+			}  
+		} else if (gbn == 'N') {    
+			//생보
+			for( i = 5 ; i <= 96 ; i++ )	{
+				exGrid00.setFormatColProperty(i, "size",0);	 
+			}    
+			//손보
+			for( i = 97; i <= 152 ; i++ ) {
+				if ((i%4) == 1) {
+					//건수
+					exGrid00.setFormatColProperty(i, "size",50);
+				} else {
+					//보험료,환산보험료,조정환산
+					exGrid00.setFormatColProperty(i, "size",80);
+				}
+			}  
+		}  
+	}
+}
+
+
+/**
+ *  저장
+ */
+function fn_save() {
+
+}
+
+/*===============================================================================
+* 4.CALLBACK 콜백 처리부분
+*=============================================================================*/
+/**
+ * 조회 콜백
+ */
+function fn_afterSearch(ErrorCode, ErrorMsg) 
+{
+	sta_gridListCnt.text = comSys.getGridRowCntText(grd);
+	grd.rowposition = -1;
+}
+
+/**
+ * 저장 콜백  
+ */
+function fn_afterSave(ErrorCode, ErrorMsg, trId)
+{
+
+}
+
+/*===============================================================================
+* 5.사용자 FUNCTION 영역
+*=============================================================================*/
+// 콤보에서 선택된 조직 맨 마지막값가져오기.
+function fn_ogranLastVal()
+{
+   var aData = div_search.exOrg_dept.getData();
+   var sDeptCd = "";
+
+	for(var i=0; i<aData.length; i++)
+	{
+		if(!Base.isEmpty(aData[i].code))  sDeptCd = aData[i].code;
+	}
+   
+   return sDeptCd;
+}
+
+/**
+* 사원찾기 / 초기화
+*/
+function fn_schSawon(gbn,objDs:Dataset) {
+	
+	var oArgs = {};
+	var rtn = comSys.openPopup("Insaorg::SawonList_p01.xfdl", "SawonList_p01", oArgs);
+	
+    if(gbn == "G"){
+		var nRow = objDs.rowposition;
+		
+		objDs.setColumn(nRow,"사원코드","");
+		objDs.setColumn(nRow,"사원명","");
+	}else{
+		div_search.edt_recruitFP_cd.value = "";
+		div_search.edt_recruitFP_nm.value = "";
+	}
+	
+	if(!Base.isEmpty(rtn)) {
+	
+		if(gbn == "G"){
+			objDs.setColumn(nRow,"사원코드",rtn[0]);
+			objDs.setColumn(nRow,"사원명",rtn[1]);
+		}else{
+			div_search.edt_recruitFP_cd.value = rtn[0];
+			div_search.edt_recruitFP_nm.value = rtn[1];
+		}
+		
+	}
+}
+
+/*===============================================================================
+* 6.각 COMPONENT 별 EVENT 영역
+*=============================================================================*/
+//조회조건 사원찾기
+function div_search_btn_schRecruitFP_onclick(obj:Button,  e:ClickEventInfo)
+{
+	fn_schSawon("S",null);
+}
+
+//조회조건 사원찾기 클리어
+function div_search_btn_initRecruitFP_onclick(obj:Button,  e:ClickEventInfo)
+{
+	div_search.edt_recruitFP_cd.value = "";
+	div_search.edt_recruitFP_nm.value = "";
+}
+
+// ---- Tree Start ---------//
+var nCurRow = 0;
+var treeStatus = 0;
+function exGrid00_oncellclick(obj:Grid, e:GridClickEventInfo) {
+	
+	var objDs = this[obj.binddataset];
+	var saCode = '';
+	
+	if (this.treeStatus == 1) 
+	{
+		this.treeStatus = 0;
+		return;
+	} 
+	var childRow = obj.getTreeChildRow(objDs.rowposition, 0, true);
+
+	// 자식 노드가 존재할 경우
+	if (childRow >= 0) 
+	{
+		var gridRow = obj.getTreeRow(objDs.rowposition);
+		if (obj.isTreeCollapsedRow(childRow, true)) 
+		{
+			obj.setTreeStatus(gridRow, true);
+			//fnc_getConmst();
+				
+		}
+		else 
+		{
+			obj.setTreeStatus(gridRow, false);
+			//fnc_getConmst();
+			
+		}
+		
+	} else { 		 		
+		//fnc_getConmst();
+	}
+	this.treeStatus = 0; 	
+}
+
+
+function exGrid00_cantreestatuschange(obj:Grid, e:GridTreeStatusEventInfo)
+{
+	this.treeStatus = 1; 
+}
+//---  Tree End -------------// 
+
+
+// 엑셀 다운로드 호출
+function fn_excel() {
+	if(comSys.showMsg("엑셀Export 작업을 진행하시겠습니까?", "Q")) {
+		comSys.exportExcel2(exGrid00, "", "Sheet1", false);
+	}
+}
+
+//csv 다운
+function fn_csv()
+{
+	if(comSys.showMsg(" 엑셀CSV Export 작업을 진행하시겠습니까?","Q")){ 
+		var formTitle = form.titletext;
+		gfn_excel_down_csv(formTitle,grd);
+	}
+}
+
+
+/**
+* 보험사구분에 따라 보험사 필터
+*/
+function div_search_Radio02_onitemchanged(obj:Radio, e:ItemChangeEventInfo)
+{
+// 	var rdoVal = obj.value;
+// 	
+// 	if (rdoVal == "L") {
+// 		ds_insure.filter("STR_RELATION2 == '' || STR_RELATION2 == '" + rdoVal + "'");
+// 	} else if (rdoVal == "N") {
+// 		ds_insure.filter("STR_RELATION2 == '' || STR_RELATION2 == '" + rdoVal + "'");
+// 	} else {
+// 		ds_insure.filter("");
+// 	}
+	if (obj.value == "L") {
+		
+		div_search.cbo_insure.enable = true;		//보험사명 콤보 활성화
+		ds_insure.filter("STR_RELATION2 == 'L'");	//생보만 필터
+		div_search.cbo_insure.value = "ISR100";		//생보라디오 선택시 "생보전체"
+		
+	} else if (obj.value == "N") {
+		
+		div_search.cbo_insure.enable = true;		//보험사명 콤보 활성화
+		ds_insure.filter("STR_RELATION2 == 'N'");	//생보만 필터
+		div_search.cbo_insure.value = "ISR200";		//생보라디오 선택시 "생보전체"
+		
+	} else {
+		div_search.cbo_insure.enable = false;	//보험사명 콤보 비활성화
+		ds_insure.filter("");					//필터제거
+		div_search.cbo_insure.value = "";		//공백설정 "전체"
+ 	}
+}
+
+]]></Script>
+  </Form>
+</FDL>

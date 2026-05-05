@@ -1,0 +1,297 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<FDL version="1.5">
+  <TypeDefinition url="..\default_typedef.xml"/>
+  <Form id="OrgMove" classname="OrgMove" inheritanceid="" position="absolute 0 0 1041 838" titletext="문자발송 내역" onload="fn_onload">
+    <Layouts>
+      <Layout>
+        <Div id="div_search" taborder="0" position2="absolute l:0 r:0 t:0 h:42" positiontype="position2" scrollbars="none" class="div_WFSA_SearchBg">
+          <Layouts>
+            <Layout>
+              <Button id="btn_testCommonBtn" taborder="19" visible="false" position2="absolute r:0 w:16 t:1px h:18" style="background:cornflowerblue stretch 8,8 left top;" positiontype="position2"/>
+              <Static id="stc_15" text="10" visible="false" position2="absolute l:20 r:20 t:31 h:10" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_35" text="10" visible="false" position2="absolute l:20 r:20 t:0 h:10" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_01" text="20" visible="false" position2="absolute l:0 w:20 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_08" text="15" visible="false" position2="absolute l:79 w:15 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="sta_FP" text="발송일자" class="sta_WFSA_Label" position2="absolute l:20 w:83 t:10 h:21" positiontype="position2"/>
+              <Static id="stc_02" text="15" visible="false" position2="absolute l:417 w:15 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Edit id="edt_pNamePhone" taborder="27" position2="absolute l:513 w:223 t:10 h:21" positiontype="position2"/>
+              <Static id="stc_17" text="15" visible="false" position2="absolute l:498 w:15 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Combo id="Combo01" taborder="28" text="전체" codecolumn="codecolumn" datacolumn="datacolumn" index="0" oncloseup="div_search_Combo02_oncloseup" position2="absolute l:433 w:65 t:9 h:22" positiontype="position2">
+                <Dataset id="innerdataset">
+                  <ColumnInfo>
+                    <Column id="codecolumn" size="256"/>
+                    <Column id="datacolumn" size="256"/>
+                  </ColumnInfo>
+                  <Rows>
+                    <Row>
+                      <Col id="codecolumn"/>
+                      <Col id="datacolumn">전체</Col>
+                    </Row>
+                    <Row>
+                      <Col id="codecolumn">발송인</Col>
+                      <Col id="datacolumn">발송인</Col>
+                    </Row>
+                    <Row>
+                      <Col id="codecolumn">내용</Col>
+                      <Col id="datacolumn">내용</Col>
+                    </Row>
+                  </Rows>
+                </Dataset>
+              </Combo>
+              <cp_periodCal_btn id="cp_periodCal_btn00" position2="absolute l:94 w:326 t:10 h:23" positiontype="position2" titletext="Period Calendar" taborder="29" text="cp_periodCal_btn00" scrollbars="none"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Static id="stc_40" text="15" visible="false" position="absolute 0 42 1041 57" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <PopupDiv id="pdp_commonBtn" text="PopupDiv00" position2="absolute l:1059 w:350 t:126 h:42" positiontype="position2" style="background:lightsteelblue;" visible="false">
+          <Layouts>
+            <Layout>
+              <Button id="btn_excel" taborder="18" text="엑셀" onclick="fn_excel" position2="absolute l:290 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_print" taborder="19" text="출력" onclick="fn_print" position2="absolute l:232 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_search" taborder="20" text="조회" onclick="fn_search" position2="absolute l:175 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_delete" taborder="21" text="삭제" onclick="fn_delete" position2="absolute l:117 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_new" taborder="22" text="신규" onclick="fn_new" position2="absolute l:60 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_save" taborder="23" text="저장" onclick="fn_save" position2="absolute l:3 w:56 t:4 h:34" positiontype="position2"/>
+            </Layout>
+          </Layouts>
+        </PopupDiv>
+        <Static id="stc_15" text="10" visible="false" position2="absolute l:0 r:0 t:68 h:10" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <Static id="sta_gridListCnt" text="[총 &lt;b v='true'&gt;0&lt;/b&gt; 건]" usedecorate="true" class="sta_WF_GridCount" position2="absolute r:2 w:108 t:54 h:18" positiontype="position2"/>
+        <exGrid id="exGrid00" taborder="1" binddataset="ds_list" autoenter="select" useinputpanel="false" cellsizingtype="col" cellmovingtype="col" position2="absolute l:0 r:0 t:78 b:4" positiontype="position2" tooltiptype="hover" UseSort="true" UseMultiSort="true" UseAllCheck="false" UseFilter="false" UseFixCol="false" UseFind="false" UseExport="false" UseCopy="false" selecttype="cell" oncellclick="exGrid00_oncellclick">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="60"/>
+                <Column size="120"/>
+                <Column size="70"/>
+                <Column size="70"/>
+                <Column size="390"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+              </Columns>
+              <Rows>
+                <Row size="24" band="head"/>
+                <Row size="40"/>
+              </Rows>
+              <Band id="head">
+                <Cell displaytype="normal" text="No"/>
+                <Cell col="1" displaytype="normal" text="발송시간"/>
+                <Cell col="2" displaytype="normal" text="사원코드"/>
+                <Cell col="3" displaytype="normal" text="이름"/>
+                <Cell col="4" displaytype="normal" text="내용"/>
+                <Cell col="5" displaytype="normal" text="전체"/>
+                <Cell col="6" displaytype="normal" text="대기"/>
+                <Cell col="7" displaytype="normal" text="성공"/>
+                <Cell col="8" displaytype="normal" text="실패"/>
+              </Band>
+              <Band id="body">
+                <Cell displaytype="text" style="align:center;" text="expr:currow+1"/>
+                <Cell col="1" displaytype="date" style="align:center;" text="bind:전송시간" mask="yyyy-MM-dd HH:mm"/>
+                <Cell col="2" displaytype="text" style="align:center;" text="bind:발신사원코드"/>
+                <Cell col="3" displaytype="text" style="align:center;" text="bind:발신사원명"/>
+                <Cell col="4" displaytype="text" style="align:left;" text="expr:fn_msgConvert(currow)"/>
+                <Cell col="5" displaytype="number" style="align:center;" text="bind:전송건수"/>
+                <Cell col="6" displaytype="number" style="align:center;" text="bind:미전송건수"/>
+                <Cell col="7" displaytype="number" style="align:center;" text="bind:성공건수"/>
+                <Cell col="8" displaytype="number" style="align:center;" text="bind:실패건수"/>
+              </Band>
+            </Format>
+          </Formats>
+        </exGrid>
+        <Static id="Static02" text="문자발송 내역" class="sta_WF_SubTitle" position2="absolute l:0 w:168 t:52 h:22" positiontype="position2"/>
+        <Static id="Static00" text="※ 수신이 완료된 후 전송건수에 반영됩니다. (1~2분 후 재조회 하세요.)" onclick="Tab00_tabpage3_Static00_onclick" position2="absolute l:118 w:436 t:49 h:28" positiontype="position2" style="color:darkred;font:Gulim,9;"/>
+      </Layout>
+    </Layouts>
+    <Objects>
+      <Dataset id="ds_list" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="발신사원코드" type="STRING" size="10"/>
+          <Column id="발신사원명" type="STRING" size="40"/>
+          <Column id="고객사발송요청코드" type="STRING" size="100"/>
+          <Column id="문자종류" type="STRING" size="1"/>
+          <Column id="문자종류명" type="STRING" size="256"/>
+          <Column id="전송일자" type="STRING" size="8"/>
+          <Column id="전송시간" type="STRING" size="256"/>
+          <Column id="메시지" type="STRING" size="2000"/>
+          <Column id="미전송건수" type="INT" size="256"/>
+          <Column id="전송건수" type="INT" size="256"/>
+          <Column id="성공건수" type="INT" size="256"/>
+          <Column id="실패건수" type="INT" size="256"/>
+          <Column id="정산금액" type="BIGDECIMAL" size="256"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_input" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="발송일자시작" type="STRING" size="8"/>
+          <Column id="발송일자종료" type="STRING" size="8"/>
+          <Column id="발송인내용구분" type="STRING" size="6"/>
+          <Column id="발송인내용" type="STRING" size="2000"/>
+        </ColumnInfo>
+        <Rows>
+          <Row/>
+        </Rows>
+      </Dataset>
+    </Objects>
+    <Bind/>
+    <Script type="xscript4.0"><![CDATA[/********************************************************************************
+ * Name			: CustomerSMS_Search.xfdl
+ * Title		: 문자발송 내역
+ * Desc			: 
+ * 작성자		: Y.H.Y
+ * 작성일		: 2019.06.13
+ * 변경사항	: 
+ *******************************************************************************/
+/*===============================================================================
+ * 1.FORM 변수 선언 영역
+ *=============================================================================*/
+ include "lib::comLib.xjs"; //공통함수 호출
+ 
+
+ 
+
+
+/*===============================================================================
+ * 2. Form oninit/onload event 처리
+ *=============================================================================*/
+/**
+ * 화면 온로드 이벤트
+ */
+function fn_onload(obj:Form, e:LoadEventInfo)
+{
+	gfn_loadForm(obj);
+
+	
+
+	
+
+	
+}
+
+/**
+ * 공통코드 후처리
+ */
+function fn_afterOnload()
+{
+     //fn_search();
+}
+
+var empCode = "";//발신사원코드(전체조회 화면으로서 "" 로 선언)
+/*===============================================================================
+ * 3.FORM 공통 FUNCTION 영역 
+ *=============================================================================*/
+/**
+ * 사용자정보 조회
+ */ 
+function fn_search()
+{ 
+    var sendDateS = div_search.cp_periodCal_btn00.getData()[0];//발송일자시작
+	var sendDateE = div_search.cp_periodCal_btn00.getData()[1];//발송일자종료
+	var searchGbn = div_search.Combo01.value;//발송인내용구분
+	var searchContent = div_search.edt_pNamePhone.value;//발송인내용
+	
+    ds_input.setColumn(0, "발송일자시작",sendDateS);
+    ds_input.setColumn(0, "발송일자종료",sendDateE);
+    ds_input.setColumn(0, "발송인내용구분",searchGbn);
+    ds_input.setColumn(0, "발송인내용",searchContent);
+	
+	//문자발송 결과 처리.(SMS:90BYTE까지, LMS:2000BYTE까지)
+	transaction("msgResult"
+	, "FSPService::Jsp/msgSendResult.jsp?empCode="+empCode+"&sendDateS="+sendDateS+"&sendDateE="+sendDateE
+	, "" //inDs
+	, "" //outDs
+	, "in_var2=2"
+	, "fn_afterSendResult"
+	, true  //true(비동기식) [false : 동기식]
+	, 0
+	, false);
+}
+
+
+/*===============================================================================
+* 4.CALLBACK 콜백 처리부분
+*=============================================================================*/
+/**
+ * 조회 콜백
+ */
+function fn_afterSearch(ErrorCode, ErrorMsg) 
+{
+	 sta_gridListCnt.text = comSys.getGridRowCntText(ds_list);
+}
+
+/**
+ * 조회 콜백
+ */
+function fn_afterSendResult() 
+{
+	fsp_clear();
+	fsp_addSearch("10.metlife/company:CustomerSMS_Search_s", false);
+	// connect the server 
+	fsp_callService(
+		""
+		,""
+		,"ds_input=ds_input"	// inDs
+		//,"ds_group=ds_output_1 ds_customer=ds_output_2"	// outDs
+		,"ds_list=ds_output"	// outDs 
+		,""	// args 
+		,"fn_afterSearch"
+		,true
+		,false
+		,true
+		,''
+	); 
+}
+/*===============================================================================
+* 5.사용자 FUNCTION 영역
+*=============================================================================*/
+
+
+/*===============================================================================
+* 6.각 COMPONENT 별 EVENT 영역
+*=============================================================================*/
+
+
+
+function exGrid00_oncellclick(obj:Grid, e:GridClickEventInfo)
+{
+	
+	if(e.col == 4){	//메시지 클릭시 상세팝업 호출
+		
+		var msg 	= ds_list.getColumn(ds_list.rowposition, "메시지");	//메시지
+			
+		var oArgs = {
+				pv_msg				: msg
+		};
+		
+		var rtn = comSys.openPopup("Company::CustomerSMS_Search_p01.xfdl", "CustomerSMS_Search_p01", oArgs);
+	}else if(e.col >= 5 && e.col <= 8) {//전체,대기,성공,실패 클릭시 상세팝업 호출
+		var reqCode = ds_list.getColumn(ds_list.rowposition, "고객사발송요청코드");//고객사발송요청코드
+		var empCode	= ds_list.getColumn(ds_list.rowposition, "발신사원코드");//발신사원코드
+		var resultGbn = "";
+		
+		if(e.col == 5) resultGbn = "A";//전체(전송건수)
+		else if(e.col == 6) resultGbn = "W";//대기(대기건수)
+		else if(e.col == 7) resultGbn = "S";//성공(성공건수)
+		else if(e.col == 8) resultGbn = "F";//실패(실패건수)
+		
+		var oArgs = {
+				pv_resultGbn			: resultGbn
+				,pv_reqCode				: reqCode
+				,pv_empCode				: empCode
+		};
+		
+		var rtn = comSys.openPopup("Company::CustomerSMS_Search_p02.xfdl", "CustomerSMS_Search_p02", oArgs);
+	}
+}
+
+//메시지 내용 가로로 보이게 처리.
+function fn_msgConvert(nRow)
+{
+	var msg = ds_list.getColumn(nRow, "메시지");
+	var msgConvert = msg.replace(/(\\n|\\r\\n)/g," ");
+	
+	return msgConvert;
+}]]></Script>
+  </Form>
+</FDL>

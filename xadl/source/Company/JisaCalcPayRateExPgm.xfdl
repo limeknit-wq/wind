@@ -1,0 +1,476 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<FDL version="1.5">
+  <TypeDefinition url="..\default_typedef.xml"/>
+  <Form id="JisaCalcPayRateExPgm" classname="JisaCalcPayRateExPgm" inheritanceid="" position="absolute 0 0 1041 838" titletext="지사정산 지급율 예시표" onload="fn_onload" ontimer="JisaCalcPayRateExPgm_ontimer">
+    <Layouts>
+      <Layout>
+        <Div id="div_search" taborder="0" position2="absolute l:0 r:0 t:0 h:43" positiontype="position2" scrollbars="none" class="div_WFSA_SearchBg">
+          <Layouts>
+            <Layout>
+              <Static id="sta_dept" text="보험사" class="sta_WFSA_Label" position2="absolute l:20 w:59 t:10 h:21" positiontype="position2"/>
+              <Button id="btn_testCommonBtn" taborder="47" visible="false" position2="absolute r:0 w:16 t:1px h:18" style="background:cornflowerblue stretch 8,8 left top;" positiontype="position2"/>
+              <Static id="stc_09" text="20" visible="false" position2="absolute l:0 w:20 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_15" text="10" visible="false" position2="absolute l:20 r:20 t:31 h:10" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_35" text="10" visible="false" position2="absolute l:20 r:20 t:0 h:10" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_00" text="15" visible="false" position2="absolute l:67 w:15 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Combo id="cbo_insure" taborder="50" position2="absolute l:82 w:150 t:10 h:21" positiontype="position2" innerdataset="@ds_insure" datacolumn="ISRCORPNM" codecolumn="ISRCORPCD" index="0"/>
+              <Static id="sta_cdAuthority00" text="업적년월" class="sta_WFSA_Label" position2="absolute l:247 w:75 t:10 h:21" positiontype="position2"/>
+              <Static id="stc_02" text="15" visible="false" position2="absolute l:305 w:15 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <cp_periodMonthCal id="cp_periodMonthCal00" position2="absolute l:320 w:194 t:10 h:21" titletext="Period Month" taborder="51" text="cp_periodMonthCal00" scrollbars="none" positiontype="position2"/>
+              <Static id="stc_01" text="15" visible="false" position2="absolute l:232 w:15 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <PopupDiv id="pdp_commonBtn" text="PopupDiv00" position2="absolute l:1059 w:350 t:126 h:42" positiontype="position2" style="background:lightsteelblue;" visible="false">
+          <Layouts>
+            <Layout>
+              <Button id="btn_excel" taborder="48" text="엑셀" onclick="fn_excel" position2="absolute l:290 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_print" taborder="49" text="출력" onclick="fn_print" position2="absolute l:232 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_search" taborder="50" text="조회" onclick="fn_search" position2="absolute l:175 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_delete" taborder="51" text="삭제" onclick="fn_delete" position2="absolute l:117 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_new" taborder="52" text="신규" onclick="fn_new" position2="absolute l:60 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_save" taborder="53" text="저장" onclick="fn_save" position2="absolute l:3 w:56 t:4 h:34" positiontype="position2"/>
+            </Layout>
+          </Layouts>
+        </PopupDiv>
+        <Static id="stc_40" text="15" visible="false" position="absolute 0 43 1041 58" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <Static id="st_STitle" text="지급율 예시 리스트" class="sta_WF_SubTitle" position2="absolute l:2 w:134 t:53 h:22" positiontype="position2"/>
+        <exGrid id="exGrid00" taborder="2" autoenter="select" useinputpanel="false" cellmovingtype="col" position2="absolute l:1 w:232 t:77 b:1" positiontype="position2" tooltiptype="hover" UseSort="false" UseAllCheck="false" UseFilter="false" UseFixCol="false" UseFind="false" UseExport="false" binddataset="ds_list">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="150"/>
+                <Column size="80"/>
+              </Columns>
+              <Rows>
+                <Row size="24" band="head"/>
+                <Row size="24"/>
+              </Rows>
+              <Band id="head">
+                <Cell text="보험사"/>
+                <Cell col="1" text="업적년월"/>
+              </Band>
+              <Band id="body">
+                <Cell displaytype="combo" edittype="none" text="bind:보험사코드" combodataset="ds_insure" combocodecol="ISRCORPCD" combodatacol="ISRCORPNM"/>
+                <Cell col="1" edittype="normal" text="bind:업적년월" mask="####-##"/>
+              </Band>
+            </Format>
+          </Formats>
+        </exGrid>
+        <Div id="div_detail1" taborder="4" scrollbars="none" position="absolute 282 59 1041 138">
+          <Layouts>
+            <Layout/>
+          </Layouts>
+        </Div>
+        <Div id="Div00" taborder="5" position2="absolute l:240 r:1 t:51 h:83" positiontype="position2" text="Div00">
+          <Layouts>
+            <Layout>
+              <Static id="stc_00" class="sta_WF_LabelBg" position2="absolute l:0 r:0 t:54 h:29" positiontype="position2"/>
+              <Static id="stc_01" class="sta_WF_LabelBg" position2="absolute l:0 r:0 t:26px h:29" positiontype="position2"/>
+              <Combo id="cbo_insure" taborder="1" position2="absolute l:294 w:150 t:30 h:21" positiontype="position2" innerdataset="@ds_insure" datacolumn="ISRCORPNM" codecolumn="ISRCORPCD"/>
+              <Static id="stc_category" text="보험사" class="sta_WF_Label" position2="absolute l:189 w:101 t:26 h:29" style="padding:0 5 0 0;align:right;font:dotum,9;" positiontype="position2"/>
+              <Static id="stc_title00" text="업적년월" class="sta_WF_Label" position2="absolute l:0 w:101 t:26 h:29" style="padding:0 5 0 0;align:right middle;" positiontype="position2"/>
+              <Edit id="edt_title" taborder="3" lengthunit="utf8" maxlength="100" class="comIndisp" position2="absolute l:105 r:5 t:58px h:21" style="accessibility:enable all '@stc_title' '';" positiontype="position2"/>
+              <Static id="stc_title" text="제목" class="sta_WF_Label" position2="absolute l:0 w:101 t:54 h:29" style="padding:0 5 0 0;align:right middle;" positiontype="position2"/>
+              <MaskEdit id="Medt_mon" taborder="5" position2="absolute l:105 w:80 t:30 h:21" positiontype="position2" mask="####-##" type="string"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <cp_webEditor id="cp_webEditor00" position2="absolute l:240 r:0 t:136px b:1" positiontype="position2" titletext="New Form" taborder="6" text="cp_webEditor00" scrollbars="none"/>
+        <Static id="sta_gridListCnt" text="[총 &lt;b v='true'&gt;0&lt;/b&gt; 건]" usedecorate="true" class="sta_WF_GridCount" position2="absolute l:125 w:108 t:57 h:18" positiontype="position2"/>
+        <Button id="btn_01" taborder="7" text="편집" position2="absolute r:7 w:40 t:80px h:23" positiontype="position2" onclick="btn_01_onclick"/>
+        <Static id="st_STitle00" text="상세정보" class="sta_WF_SubTitle" position2="absolute l:242 w:134 t:53 h:22" positiontype="position2"/>
+      </Layout>
+    </Layouts>
+    <Objects>
+      <Dataset id="ds_list" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false" onrowposchanged="ds_list_onrowposchanged" canrowposchange="ds_list_canrowposchange">
+        <ColumnInfo>
+          <Column id="일련번호" type="STRING" size="20"/>
+          <Column id="보험사코드" type="STRING" size="10"/>
+          <Column id="업적년월" type="STRING" size="8"/>
+          <Column id="제목" type="STRING" size="100"/>
+          <Column id="내용" type="STRING" size="10000"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_insure" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="ISRCORPCD" size="10" type="STRING"/>
+          <Column id="ISRCORPNM" size="40" type="STRING"/>
+          <Column id="NO_SORT" size="11" type="INT"/>
+        </ColumnInfo>
+        <Rows>
+          <Row/>
+        </Rows>
+      </Dataset>
+      <Dataset id="ds_input" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="보험사코드" type="STRING" size="10"/>
+        </ColumnInfo>
+        <Rows>
+          <Row/>
+        </Rows>
+      </Dataset>
+    </Objects>
+    <Bind>
+      <BindItem id="item0" compid="Div00.cbo_insure" propid="value" datasetid="ds_list" columnid="보험사코드"/>
+      <BindItem id="item2" compid="Div00.edt_title" propid="value" datasetid="ds_list" columnid="제목"/>
+      <BindItem id="item1" compid="Div00.Medt_mon" propid="value" datasetid="ds_list" columnid="업적년월"/>
+    </Bind>
+    <Script type="xscript4.0"><![CDATA[/********************************************************************************
+ * Name			: JisaCalcPayRateExPgm.xfdl
+ * Title		: 지사정산 지급율 예시표
+ * Desc			: 지사정산 지급율 예시표
+ * 작성자		: S.H.J
+ * 작성일		: 2016.07.15
+ * 변경사항	: 
+ *******************************************************************************/
+/*===============================================================================
+ * 1.FORM 변수 선언 영역
+ *=============================================================================*/
+ include "lib::comLib.xjs"; //공통함수 호출
+ 
+ var fv_sBoardTable = "BO_BOARD_PayEx";
+ var fv_sBoardId = "PayEx";
+ var fv_sBoardIdx = "";
+ var fv_boardInfo = "";
+ var fv_userAuth = "";
+ var fv_viewMode = false;
+ var fv_useReply = 0;
+ var fv_maxFileSize = 0;
+ var fv_maxFileSizeStr = "";
+ var fv_useMove = 0;
+ var fv_sMenuNm;
+ 
+ var fv_sCD_PROGRAM = ""; // 메뉴코드.
+ 
+/*===============================================================================
+ * 2. Form oninit/onload event 처리
+ *=============================================================================*/
+/**
+ * 화면 온로드 이벤트
+ */
+function fn_onload(obj:Form, e:LoadEventInfo)
+{
+	gfn_loadForm(obj);
+
+    //밸리데이션 설정
+   
+   cp_webEditor00.setViewMode(true);
+	
+	fn_InsureSearch();
+
+
+}
+
+
+/*===============================================================================
+ * 3.FORM 공통 FUNCTION 영역 
+ *=============================================================================*/
+/**
+ * 조회 호출
+ */
+function fn_search()
+{
+    cp_webEditor00.setViewMode(true);
+    
+	var sInsure = comSys.transNullToEmpty(div_search.cbo_insure.value);
+	var sDateS = div_search.cp_periodMonthCal00.getData()[0];
+	var sDateE = div_search.cp_periodMonthCal00.getData()[1];
+
+	ds_input.setColumn(0,"보험사코드",sInsure);
+
+	fsp_clear();
+	
+	fsp_addSearch("company:JisaCalcPayRateExPgm_s", false);  //글정보 조회
+	
+	// connect the server 
+	fsp_callService(
+		""
+		,""
+		,"ds_input=ds_input"	// inDs
+		,"ds_list=ds_output"	// outDs
+		,"시작년월="+sDateS+" 종료년월="+sDateE	// args 
+		,"fn_afterSearch"
+		,true
+	);    
+}
+
+
+//저장처리
+function fn_save()
+{
+	//데이터셋의 데이터가 없으면 취소
+    if(ds_list.rowcount == 0) return;
+ 
+	if(!comValid.isValid(Div00)) return;
+	
+	var sContent = cp_webEditor00.getData();
+	 
+	if(sContent == "<P></P>"){
+		alert("내용을 입력하세요");
+		return;
+	}
+	
+	  //저장하시겠습니까 질의
+    if(comSys.showMsg("C0001","Q"))
+    { 
+    
+		ds_list.setColumn(ds_list.rowposition,"내용",sContent);	
+
+
+		fsp_clear();
+		fsp_addSave(
+			"company:JisaCalcPayRateExPgm_i"	// insert
+			, "company:JisaCalcPayRateExPgm_u"	// update
+			, ""	// delete
+			, ""	// flag column 명
+			, ""	// key sql id
+			, 0	// key 증가 값
+			, "" 
+			, 0 
+			, "N"	// 실행타입
+		);
+
+		// 서버 호출 
+		this.fsp_callService(
+			""
+			,""
+			,"ds_input=ds_list:U"	// inDs
+			,""	// outDs
+			,""// args 
+			,"fn_afterSave"
+			,false
+		);
+	  
+	}
+    
+}
+
+function fn_new()
+{
+	if(btn_01.text == "취소"){
+		alert("취소 또는 저장 후 추가하세요");
+		return false;
+	}
+
+	cp_webEditor00.setViewMode(false);
+	Div00.enable = true;
+	btn_01.visible = false;
+ 
+	ds_list.addRow();
+	
+}
+
+/**
+ * 삭제
+ */
+function fn_delete()
+{
+	if(ds_list.rowcount == 0) return;
+
+	  //저장하시겠습니까 질의
+    if(comSys.showMsg("삭제하시겠습니까?","Q"))
+    {	
+
+		ds_list.enableevent = false;
+		ds_list.deleteRow(ds_list.rowposition);
+		ds_list.enableevent = true;
+		
+		cp_webEditor00.setViewMode(true);
+		cp_webEditor00.fn_init(true);
+   
+		fsp_clear();
+		fsp_addSave(
+			""	// insert
+			, ""	// update
+			, "company:JisaCalcPayRateExPgm_d"	// delete
+			, ""	// flag column 명
+			, ""	// key sql id
+			, 0	// key 증가 값
+			, "" 
+			, 0 
+			, "N"	// 실행타입
+		);
+
+		// 서버 호출 
+		this.fsp_callService(
+			""
+			,""
+			,"ds_input=ds_list:U"	// inDs
+			,""	// outDs
+			,""// args 
+			,"fn_afterSave"
+			,false
+		);
+		  
+		}
+	
+}
+ 
+
+ /**
+ * 출력
+ */
+
+function fn_print()
+{
+this. print(false);
+}
+
+/*===============================================================================
+* 4.CALLBACK 콜백 처리부분
+*=============================================================================*/
+/**
+ * 조회 콜백
+ */
+function fn_afterSearch(ErrorCode, ErrorMsg) 
+{
+	sta_gridListCnt.text = comSys.getGridRowCntText(ds_list);
+	
+	Div00.enable = false;
+	btn_01.text = "편집";
+	
+	if(ds_list.rowcount !=0){
+		btn_01.visible = true;
+	}else{
+		btn_01.visible = false;
+	}
+	
+}
+
+
+
+function fn_afterSave(ErrorCode, ErrorMsg)
+{ 
+   if(ErrorCode > -1)
+   {
+		comSys.showMsg("I0004","I");
+		Div00.enable = false;
+		btn_01.text = "편집";
+		fn_search();
+		
+// 		cp_webEditor00.setViewMode(true);
+// 		cp_webEditor00.setData(ds_list.getColumn(ds_list.rowposition,"내용"));
+// 		comSys.showMsg("I0004","I");
+     
+   }
+}
+
+/*===============================================================================
+* 5.사용자 FUNCTION 영역
+*=============================================================================*/
+/**
+ * 보험사 조회
+ */
+
+function fn_InsureSearch(){
+	
+	fsp_clear();
+	
+	fsp_addSearch("common:Insure_s", false);  
+	
+	// connect the server 
+	fsp_callService(
+		""
+		,""
+		,""	// inDs
+		,"ds_insure=ds_output"	// outDs
+		,"MOD=3"	// args 
+		,"fn_search"
+		,true
+	);    
+
+}
+
+/**
+ * 내용불러오기
+ */
+function fn_detailSearch(){
+	
+	//cp_webEditor00.setViewMode(true);
+	cp_webEditor00.setData(ds_list.getColumn(ds_list.rowposition,"내용"));
+}
+/*===============================================================================
+* 6.각 COMPONENT 별 EVENT 영역
+*=============================================================================*/
+ /**
+ * 수정시 이동제한
+ */
+function ds_list_canrowposchange(obj:Dataset, e:DSRowPosChangeEventInfo)
+{
+
+	var nRowType = ds_list.getRowType(ds_list.rowposition);
+	if(nRowType == 2){ 
+		alert("저장 또는 삭제 후 이동하세요");
+		return false;
+	}
+	if(btn_01.text == "취소"){
+		alert("취소 또는 저장 후 이동하세요");
+		return false;
+	}
+	
+}
+
+/**
+ * 상세조회
+ */
+function ds_list_onrowposchanged(obj:Dataset, e:DSRowPosChangeEventInfo)
+{		
+	var nRowType = ds_list.getRowType(ds_list.rowposition);
+	if(nRowType == 2) return;
+
+	cp_webEditor00.setViewMode(true);
+		
+	cp_webEditor00.fn_init(true);
+		
+	setTimer(1,200);	
+
+}
+ 
+
+/**
+ * 내용 불러오기 타이머 설정..
+ */
+function JisaCalcPayRateExPgm_ontimer(obj:Form, e:TimerEventInfo)
+{
+	if( e.timerid == 1 ){
+		var nRowType = ds_list.getRowType(ds_list.rowposition);
+	
+		if(nRowType != 2){
+
+			fn_detailSearch();
+		}
+			killTimer(1);
+	}
+	
+	else if(e.timerid == 2){
+		cp_webEditor00.setData(ds_list.getColumn(ds_list.rowposition,"내용"));
+		
+		if(btn_01.text == "편집"){
+			Div00.enable = true;
+			btn_01.text = "취소";
+		}else{
+			
+			Div00.enable = false;
+			btn_01.text = "편집";
+		}
+		
+		killTimer(2);
+	}
+}
+
+function btn_01_onclick(obj:Button,  e:ClickEventInfo)
+{
+	if(btn_01.text == "편집"){
+			cp_webEditor00.setViewMode(false);
+	}else{
+		cp_webEditor00.setViewMode(true);
+		cp_webEditor00.fn_init(true);
+	}
+	setTimer(2,400);
+	
+}
+
+]]></Script>
+  </Form>
+</FDL>

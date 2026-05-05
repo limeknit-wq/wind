@@ -1,0 +1,406 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<FDL version="1.5">
+  <TypeDefinition url="..\default_typedef.xml"/>
+  <Form id="ScreenDivisionEvaluation" classname="ScreenDivisionEvaluation" inheritanceid="" position="absolute 0 0 1041 838" titletext="점포등급사정_심사지사" onload="fn_onload" onkeydown="fn_onkeydown">
+    <Layouts>
+      <Layout>
+        <Static id="stc_40" text="15" visible="false" position="absolute 0 43 1041 58" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <PopupDiv id="pdp_commonBtn" text="PopupDiv00" position2="absolute l:1059 w:350 t:126 h:42" positiontype="position2" style="background:lightsteelblue;" visible="false">
+          <Layouts>
+            <Layout>
+              <Button id="btn_excel" taborder="24" text="엑셀" onclick="fn_excel" position2="absolute l:290 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_print" taborder="25" text="출력" onclick="fn_print" position2="absolute l:232 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_search" taborder="26" text="조회" onclick="fn_search" position2="absolute l:175 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_delete" taborder="27" text="삭제" onclick="fn_delete" position2="absolute l:117 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_new" taborder="28" text="신규" onclick="fn_new" position2="absolute l:60 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_save" taborder="29" text="저장" onclick="fn_save" position2="absolute l:3 w:56 t:4 h:34" positiontype="position2"/>
+            </Layout>
+          </Layouts>
+        </PopupDiv>
+        <Static id="st_STitle" text="점포등급사정(심사지사)" class="sta_WF_SubTitle" position2="absolute l:2 w:230 t:65 h:21" positiontype="position2"/>
+        <Static id="stc_00" text="3" visible="false" position="absolute 765 136 1039 139" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <Div id="div_search" taborder="5" position2="absolute l:0 r:0 t:0 h:43" positiontype="position2" scrollbars="none" class="div_WFSA_SearchBg">
+          <Layouts>
+            <Layout>
+              <Button id="btn_01" taborder="38" text=" 평가생성" style="image:URL('theme://images\ico_Settings.png');imagealign:lefttext top;" onclick="fn_GradeUpdate" position2="absolute r:20 w:82 t:10 h:21" positiontype="position2"/>
+              <Button id="btn_testCommonBtn" taborder="33" visible="false" position2="absolute r:0 w:16 t:1px h:18" style="background:cornflowerblue stretch 8,8 left top;" positiontype="position2"/>
+              <Static id="stc_09" text="20" visible="false" position2="absolute l:0 w:20 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_35" text="10" visible="false" position2="absolute l:20 r:20 t:0 h:10" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_00" text="15" visible="false" position2="absolute l:83 w:15 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="sta_cdAuthority00" text="평가년월" class="sta_WFSA_Label" position2="absolute l:20 w:69 t:10 h:21" positiontype="position2"/>
+              <Static id="stc_01" text="10" visible="false" position2="absolute l:20 r:20 t:31 h:10" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <cp_monthCal id="cp_monthCal00" position2="absolute l:98 w:85 t:10 h:21" titletext="monthCalendar" taborder="39" text="cp_monthCal00" scrollbars="none" positiontype="position2"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Tab id="Tab00" taborder="6" position2="absolute l:1 r:1 t:86 b:1" positiontype="position2" onchanged="Tab00_onchanged" tabindex="0" scrollbars="autoboth">
+          <Tabpages>
+            <Tabpage id="tabpage1" text="월별심사">
+              <Layouts>
+                <Layout>
+                  <exGrid id="exGrid00" taborder="0" binddataset="ds_list" autoenter="select" useinputpanel="false" cellsizingtype="col" cellmovingtype="col" position2="absolute l:0 r:0 t:-1 b:1" positiontype="position2" tooltiptype="hover" UseSort="true" UseAllCheck="true" UseFilter="true" UseFixCol="true" UseFind="true" UseExport="true" cellsizebandtype="allband" onhscroll="Tab00_tabpage1_exGrid00_onhscroll">
+                    <Formats>
+                      <Format id="default">
+                        <Columns>
+                          <Column size="70" band="left"/>
+                          <Column size="60" band="left"/>
+                          <Column size="100" band="left"/>
+                          <Column size="110" band="left"/>
+                          <Column size="70" band="left"/>
+                          <Column size="50" band="left"/>
+                          <Column size="50" band="left"/>
+                          <Column size="50"/>
+                          <Column size="50"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="55"/>
+                          <Column size="55"/>
+                          <Column size="60"/>
+                          <Column size="55"/>
+                        </Columns>
+                        <Rows>
+                          <Row size="24" band="head"/>
+                          <Row size="24" band="head"/>
+                          <Row size="24"/>
+                          <Row size="24" band="summ"/>
+                        </Rows>
+                        <Band id="head">
+                          <Cell rowspan="2" text="업적년월" taborder="undefined"/>
+                          <Cell col="1" rowspan="2" text="본부" taborder="undefined"/>
+                          <Cell col="2" rowspan="2" text="지사" taborder="undefined"/>
+                          <Cell col="3" rowspan="2" text="지점" taborder="undefined"/>
+                          <Cell col="4" rowspan="2" text="개설월" taborder="undefined"/>
+                          <Cell col="5" rowspan="2" text="개설&#13;&#10;차월" taborder="undefined"/>
+                          <Cell col="6" rowspan="2" text="평가&#13;&#10;차월" taborder="undefined"/>
+                          <Cell col="7" rowspan="2" text="조직&#13;&#10;(재적)" taborder="undefined"/>
+                          <Cell col="8" colspan="3" text="평가항목(업적년월, 정산기준)" taborder="undefined"/>
+                          <Cell col="11" colspan="3" text="평가결과" taborder="undefined"/>
+                          <Cell col="14" rowspan="2" text="확정&#13;&#10;등급" taborder="undefined"/>
+                          <Cell row="1" col="8" text="유실적"/>
+                          <Cell row="1" col="9" text="월납P"/>
+                          <Cell row="1" col="10" text="총수수료"/>
+                          <Cell row="1" col="11" text="유실적"/>
+                          <Cell row="1" col="12" text="월납P"/>
+                          <Cell row="1" col="13" text="총수수료"/>
+                        </Band>
+                        <Band id="body">
+                          <Cell style="align:center;background2:#F8F3E6;" text="bind:EVAL_MONTH"/>
+                          <Cell col="1" style="align:center;background2:#F8F3E6;" text="bind:NM_REGION"/>
+                          <Cell col="2" style="align:center;background2:#F8F3E6;" text="bind:NM_DIVISION"/>
+                          <Cell col="3" style="background2:#f8f3e6ff;" text="bind:NM_BRANCH"/>
+                          <Cell col="4" displaytype="date" style="align:center;background2:#F8F3E6;" text="bind:DT_BIRTH" mask="yyyy-MM"/>
+                          <Cell col="5" style="align:center;background2:#F8F3E6;" text="bind:SALES_MON"/>
+                          <Cell col="6" style="align:center;background2:#F8F3E6;" text="bind:EVAL_MON"/>
+                          <Cell col="7" style="align:right;background2:#f8f3e6ff;" text="bind:B_MON1"/>
+                          <Cell col="8" style="align:right;background2:#f8f3e6ff;" text="bind:U_MON1"/>
+                          <Cell col="9" style="align:right;background2:#f8f3e6ff;" text="bind:M_MON1"/>
+                          <Cell col="10" displaytype="number" style="align:right;background2:#f8f3e6ff;" text="bind:S_MON1"/>
+                          <Cell col="11" style="align:center;background2:#f8f3e6ff;" text="bind:EVAL_UGRADE"/>
+                          <Cell col="12" style="align:center;background2:#f8f3e6ff;" text="bind:EVAL_MGRADE"/>
+                          <Cell col="13" style="align:center;background2:#f8f3e6ff;" text="bind:EVAL_SGRADE"/>
+                          <Cell col="14" style="align:center;background2:#f8f3e6ff;" text="bind:FINAL_GRADE"/>
+                        </Band>
+                        <Band id="summary">
+                          <Cell/>
+                          <Cell col="1"/>
+                          <Cell col="2"/>
+                          <Cell col="3"/>
+                          <Cell col="4"/>
+                          <Cell col="5"/>
+                          <Cell col="6"/>
+                          <Cell col="7" displaytype="number" style="color:red;" text="expr:getSum('toNumber(B_MON1)')"/>
+                          <Cell col="8" displaytype="number" style="color:red;" text="expr:getSum('toNumber(U_MON1)')"/>
+                          <Cell col="9" displaytype="number" style="color:red;" text="expr:getSum('toNumber(M_MON1)')"/>
+                          <Cell col="10" displaytype="number" style="color:red;" text="expr:getSum('toNumber(S_MON1)')"/>
+                          <Cell col="11"/>
+                          <Cell col="12"/>
+                          <Cell col="13"/>
+                          <Cell col="14"/>
+                        </Band>
+                      </Format>
+                    </Formats>
+                  </exGrid>
+                </Layout>
+              </Layouts>
+            </Tabpage>
+          </Tabpages>
+        </Tab>
+        <Static id="sta_gridListCnt" text="[총 &lt;b v='true'&gt;0&lt;/b&gt; 건]" usedecorate="true" class="sta_WF_GridCount" position2="absolute r:5 w:108 t:92 h:18" positiontype="position2"/>
+      </Layout>
+    </Layouts>
+    <Objects>
+      <Dataset id="ds_list" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="EVAL_YYYY" size="4" type="STRING"/>
+          <Column id="EVAL_MONTH" size="6" type="STRING"/>
+          <Column id="CD_REGION" size="10" type="STRING"/>
+          <Column id="NM_REGION" size="4000" type="STRING"/>
+          <Column id="CD_DIVISION" size="10" type="STRING"/>
+          <Column id="NM_DIVISION" size="50" type="STRING"/>
+          <Column id="CD_BRANCH" size="10" type="STRING"/>
+          <Column id="NM_BRANCH" size="50" type="STRING"/>
+          <Column id="B_MON1" size="20" type="BIGDECIMAL"/>
+          <Column id="U_MON1" size="20" type="BIGDECIMAL"/>
+          <Column id="M_MON1" size="20" type="BIGDECIMAL"/>
+          <Column id="S_MON1" size="20" type="BIGDECIMAL"/>
+          <Column id="EVAL_UGRADE" size="10" type="STRING"/>
+          <Column id="EVAL_MGRADE" size="10" type="STRING"/>
+          <Column id="EVAL_SGRADE" size="10" type="STRING"/>
+          <Column id="FINAL_GRADE" size="10" type="STRING"/>
+          <Column id="DT_BIRTH" size="8" type="STRING"/>
+          <Column id="SALES_MON" size="11" type="INT"/>
+          <Column id="EVAL_MON" size="11" type="INT"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_input" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="EVAL_MONTH" size="255" type="STRING"/>
+          <Column id="NO_REGIST" type="STRING" size="256"/>
+        </ColumnInfo>
+      </Dataset>
+    </Objects>
+    <Bind/>
+    <Script type="xscript4.0"><![CDATA[// /********************************************************************************
+//  * Name			: StoreClassEvaluation.xfdl
+//  * Title			: 점포등급 사정평가 내역 심사지사
+//  * Desc			: 점포등급 사정평가 내역 심사지사
+//  * 작성자		: 
+//  * 작성일		: 2016.05.30
+//  * 변경사항	:  
+//  *******************************************************************************/
+
+/**
+
+**/
+
+
+/*===============================================================================
+ * 1.FORM 변수 선언 영역
+ *=============================================================================*/
+ include "lib::comLib.xjs"; //공통함수 호출
+ 
+var fv_sDate;
+var fv_deptLevel = 3;
+  
+// 로그인 사원정보 가져오기
+var fv_CD_DEPT =    comSys.getUserInfo('CD_DEPT');
+var fv_NM_DEPT =    comSys.getUserInfo('NM_DEPT');
+var fv_NO_EMP  =    comSys.getUserInfo('NO_EMP');
+var fv_NM_KORNAME = comSys.getUserInfo("NM_KORNAME");
+var fv_CD_AUTHORITY = comSys.getUserInfo("CD_AUTHORITY");
+
+/*===============================================================================
+ * 2. Form oninit/onload event 처리
+ *=============================================================================*/
+ 
+/**
+ * 화면 온로드 이벤트
+ */
+function fn_onload(obj:Form, e:LoadEventInfo)
+{
+
+	gfn_loadForm(obj);
+
+	
+	//div_search.exOrg_dept.SetComboCnt = fv_deptLevel; //콤보갯수변경
+	
+	
+	//밸리데이션 설정
+	//exGrid_list.valid = "DELEGATEMPNO|required^DELEGATEMPNM|required";
+    
+	//공통코드 설정
+// 	var param = [
+// 	
+// 	          {code:"IS21", dsName:"ds_IS133", selecttype:"B",targetObj:exGrid00, bindcolumn:"점포구분", edit: "false"} // 점포구분 	         
+// 	         ,{code:"IS65", dsName:"ds_IS65",  targetObj:exGrid00, bindcolumn:"지사등급", edit: "false"} // 점포평가기준
+// 	         ,{code:"IS48", dsName:"ds_IS48", selecttype:"A",targetObj:div_search.cbo_cdZone}
+	        // ,{code:"IS26", dsName:"ds_IS26", targetObj:exGrid00, bindcolumn:"YN_CLOSE", edit: "false"} // 마감여부
+
+//			];
+		
+	//공통코드 가져오기
+//	gfn_comCode(param);	
+	
+}  
+
+
+/**
+ * 공통코드 후처리
+ */
+function fn_afterOnload()
+{
+    
+}
+/*===============================================================================
+ * 3.FORM 공통 FUNCTION 영역 
+ *=============================================================================*/
+ 
+ /**
+ * 조회
+ */
+function fn_search()
+{ 
+	var sYM = new String(div_search.cp_monthCal00.cal_Month.value);
+	sYM = sYM.substring(0,6);
+	
+	ds_input.clearData();
+	ds_input.addRow();
+	ds_input.setColumn(0, "EVAL_MONTH", sYM);
+
+	//trace('EVAL_MONTH='+sYM);
+	//trace(ds_input.saveXML());
+	
+	fsp_clear();
+	fsp_addSearch("insaorg:ScreenDivisionEvaluation_s", true, false);
+	// connect the server 
+	fsp_callService(
+		""
+		,""
+		,"ds_input=ds_input"		// inDs
+		,"ds_list=ds_output"		// outDs
+		,""							// args 
+		,"fn_afterSearch"
+		,true
+		,false
+		,true
+		);
+	
+}
+
+
+ /**
+ * 출력
+ */
+
+function fn_print()
+{
+	this. print(false);
+}
+
+
+/**
+ * 저장 호출
+ */
+function fn_save()
+{
+}
+
+/**
+ * 평가 업데이트
+ */
+ function fn_GradeUpdate()
+{
+	if(comSys.showMsg("평가생성 하시겠습니까?","Q"))
+    {
+		var sYM = new String(div_search.cp_monthCal00.cal_Month.value);
+		sYM = sYM.substring(0,6);
+			
+		ds_input.clearData();
+		ds_input.addRow();
+
+		ds_input.setColumn(0, "EVAL_MONTH", sYM);
+		ds_input.setColumn(0, "NO_REGIST", gv_userId);
+		
+		//trace(ds_input.saveXML());
+		
+		fsp_clear();
+		fsp_addMulti("insaorg:ScreenDivisionEvaluation_b", "", 0, "", "N");
+		// 서버 호출 
+		fsp_callService(
+			""
+			,""
+			,"ds_input=ds_input:U"		// inDs
+			,""							// outDs
+			,""							// args 
+			,"fn_afterGradeUpdate"
+			,true
+		);
+	}
+}
+
+/*===============================================================================
+* 4.CALLBACK 콜백 처리부분
+*=============================================================================*/
+/**
+ * 조회 콜백
+ */
+
+function fn_afterSearch(ErrorCode, ErrorMsg)
+{	 
+	//trace(ds_list.saveXML());
+
+	sta_gridListCnt.text = comSys.getGridRowCntText(ds_list);
+	
+	if(ErrorCode <> 0 )
+    {
+        comSys.showMsg("E0002","E",["조회"]);   
+        trace("ErrorMsg="+ErrorMsg);
+    }
+    
+	if (ds_list.getRowCount() == 0)
+	{
+		comSys.showMsg("I0011","I",["결과"]);
+		return;
+	}
+	
+	
+}
+
+
+/**
+ * 저장 콜백
+ */
+//  function fn_afterSave(ErrorCode, ErrorMsg)
+//  {
+// 
+//  }
+ 
+/**
+ * 평가생성  콜백
+ */
+function fn_afterGradeUpdate(ErrorCode, ErrorMsg)
+{
+	if(ErrorCode <> 0 )
+    {
+        comSys.showMsg("E0002","E",["평가생성"]);   
+        trace("평가생성 ErrorMsg="+ErrorMsg);
+    }
+    else
+    {
+		comSys.showMsg("I0004","I",["평가생성"]);
+    }
+    
+    fn_search();
+}
+
+/*===============================================================================
+* 5.사용자 FUNCTION 영역
+*=============================================================================*/
+
+/**
+ * 선택된 조직 최종값
+ */
+
+
+  
+/*===============================================================================
+* 6.각 COMPONENT 별 EVENT 영역
+*=============================================================================*/
+
+function fn_excel(obj:Button,  e:ClickEventInfo)
+{
+   var sGrid;  // 그리드명
+   var sSheetName = 'Sheet1'; // 시트명
+   var sFileName = '점포등급사정_심사지사'; // 파일명
+  
+   if(comSys.showMsg(" 엑셀Export 작업을 진행하시겠습니까?","Q")){ 
+   
+      comSys.exportExcel2(Tab00.tabpage1.exGrid00, sFileName, sSheetName); 
+
+   }   
+}
+
+
+]]></Script>
+  </Form>
+</FDL>

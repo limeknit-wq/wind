@@ -1,0 +1,758 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<FDL version="1.5">
+  <TypeDefinition url="..\default_typedef.xml"/>
+  <Form id="InsuranceRank" classname="OrgMove" inheritanceid="" position="absolute 0 0 1666 854" titletext="보험사별실적순위" onload="fn_onload">
+    <Layouts>
+      <Layout>
+        <Static id="stc_40" text="15" visible="false" position="absolute 0 69 1665 84" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <PopupDiv id="pdp_commonBtn" text="PopupDiv00" position2="absolute l:1685 w:350 t:10 h:42" positiontype="position2" style="background:lightsteelblue;" visible="false">
+          <Layouts>
+            <Layout>
+              <Button id="btn_excel" taborder="18" text="엑셀" onclick="fn_excel" position2="absolute l:290 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_print" taborder="19" text="출력" onclick="fn_print" position2="absolute l:232 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_search" taborder="20" text="조회" onclick="fn_search" position2="absolute l:175 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_delete" taborder="21" text="삭제" onclick="fn_delete" position2="absolute l:117 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_new" taborder="22" text="신규" onclick="fn_new" position2="absolute l:60 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_save" taborder="23" text="저장" onclick="fn_save" position2="absolute l:3 w:56 t:4 h:34" positiontype="position2"/>
+            </Layout>
+          </Layouts>
+        </PopupDiv>
+        <Static id="stc_15" text="10" visible="false" position2="absolute l:0 r:0 t:105 h:10" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <Static id="sta_gridListCnt1" text="[총 &lt;b v='true'&gt;0&lt;/b&gt; 건]" usedecorate="true" class="sta_WF_GridCount" position2="absolute l:86 w:132 t:85 h:18" positiontype="position2"/>
+        <Div id="div_search" taborder="3" position2="absolute l:0 r:0 t:0 h:69" positiontype="position2" scrollbars="none" class="div_WFSA_SearchBg">
+          <Layouts>
+            <Layout>
+              <Button id="btn_testCommonBtn" taborder="35" visible="false" position2="absolute r:0 w:16 t:1px h:18" style="background:cornflowerblue stretch 8,8 left top;" positiontype="position2"/>
+              <Static id="stc_09" text="20" visible="false" position2="absolute l:0 w:20 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_15" text="10" visible="false" position2="absolute l:20 r:20 t:57 h:10" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_35" text="10" visible="false" position2="absolute l:20 r:20 t:0 h:10" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_23" text="5" visible="false" position2="absolute l:19 w:1633 t:31 h:5" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_01" text="20" visible="false" position2="absolute l:0 w:20 t:36 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="sta_dept" text="조직" class="sta_WFSA_Label" position2="absolute l:20 w:43 t:10 h:21" positiontype="position2"/>
+              <Static id="stc_00" text="15" visible="false" position2="absolute l:79 w:15 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <exOrgan id="exOrg_dept" taborder="36" position2="absolute l:94 w:627 t:10 h:21" scrollbars="none" SetComboCnt="5" SetDeptCode="0000000000" SetCallEvent="" setType="search" positiontype="position2"/>
+              <Static id="stc_08" text="15" visible="false" position2="absolute l:79 w:15 t:36 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="sta_dept02" text="조회년월" class="sta_WFSA_Label" position2="absolute l:20 w:71 t:36 h:21" positiontype="position2"/>
+              <Static id="stc_11" text="15" visible="false" position2="absolute l:352 w:15 t:36 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_10" text="15" visible="false" position2="absolute l:278 w:15 t:36 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="sta_dept00" text="순위조건" class="sta_WFSA_Label" position2="absolute l:293 w:71 t:36 h:21" positiontype="position2"/>
+              <Radio id="Radio00" taborder="46" columncount="2" rowcount="0" position2="absolute l:368 w:160 t:36 h:21" positiontype="position2" codecolumn="codecolumn" datacolumn="datacolumn" index="1" value="B">
+                <Dataset id="innerdataset">
+                  <ColumnInfo>
+                    <Column id="codecolumn" size="256"/>
+                    <Column id="datacolumn" size="256"/>
+                  </ColumnInfo>
+                  <Rows>
+                    <Row>
+                      <Col id="codecolumn">A</Col>
+                      <Col id="datacolumn">건수</Col>
+                    </Row>
+                    <Row>
+                      <Col id="codecolumn">B</Col>
+                      <Col id="datacolumn">월초보험료</Col>
+                    </Row>
+                  </Rows>
+                </Dataset>
+              </Radio>
+              <cp_monthCal_btn id="cp_monthCal00" position2="absolute l:94 w:186 t:36 h:21" positiontype="position2" titletext="monthCalendar" taborder="47" text="cp_monthCal_btn00" scrollbars="none"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Static id="st_STitle01" text="생보순위" class="sta_WF_SubTitle" position2="absolute l:4 w:69 t:83 h:22" positiontype="position2"/>
+        <Static id="stc_06" text="15" visible="false" position2="absolute l:68 w:15 t:84 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <exGrid id="exGrid00" taborder="7" autoenter="select" useinputpanel="false" cellsizingtype="col" cellmovingtype="col" position2="absolute l:0 w:825 t:114 h:401" positiontype="position2" tooltiptype="hover" UseSort="false" UseMultiSort="true" UseAllCheck="false" UseFilter="false" UseFixCol="false" UseFind="false" UseExport="true" UseCopy="false" binddataset="fds_life" oncellclick="exGrid00_oncellclick">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="50"/>
+                <Column size="70"/>
+                <Column size="50"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="40"/>
+                <Column size="50"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="50"/>
+                <Column size="90"/>
+                <Column size="90"/>
+              </Columns>
+              <Rows>
+                <Row size="24" band="head"/>
+                <Row size="24" band="head"/>
+                <Row size="24"/>
+              </Rows>
+              <Band id="head">
+                <Cell rowspan="2" displaytype="normal" text="순위" taborder="undefined"/>
+                <Cell col="1" rowspan="2" displaytype="normal" text="보험사명" taborder="undefined"/>
+                <Cell col="2" colspan="4" text="당월" taborder="undefined"/>
+                <Cell col="6" colspan="3" text="전월" taborder="undefined"/>
+                <Cell col="9" colspan="3" text="증감" taborder="undefined"/>
+                <Cell row="1" col="2" displaytype="normal" text="건수"/>
+                <Cell row="1" col="3" text="월납화보험료"/>
+                <Cell row="1" col="4" displaytype="normal" text="월초보험료"/>
+                <Cell row="1" col="5" displaytype="normal" text="점유율"/>
+                <Cell row="1" col="6" text="건수"/>
+                <Cell row="1" col="7" text="월납화보험료"/>
+                <Cell row="1" col="8" text="월초보험료"/>
+                <Cell row="1" col="9" text="건수"/>
+                <Cell row="1" col="10" text="월납화보험료"/>
+                <Cell row="1" col="11" text="월초보험료"/>
+              </Band>
+              <Band id="body">
+                <Cell displaytype="normal" style="align:center;" text="bind:순위"/>
+                <Cell col="1" displaytype="normal" text="bind:보험사명"/>
+                <Cell col="2" displaytype="normal" style="align:right;" text="bind:당월_건수"/>
+                <Cell col="3" displaytype="normal" style="align:right middle;" text="bind:당월_월납화보험료"/>
+                <Cell col="4" displaytype="normal" style="align:right;" text="bind:당월_월초보험료"/>
+                <Cell col="5" displaytype="normal" style="align:right;" expr="expr:(순위 != 0) ? 당월_점유율 : (당월_점유율 != 100 ) ? '' : 당월_점유율"/>
+                <Cell col="6" style="align:right middle;" text="bind:전월_건수"/>
+                <Cell col="7" style="align:right middle;" text="bind:전월_월납화보험료"/>
+                <Cell col="8" style="align:right middle;" text="bind:전월_월초보험료"/>
+                <Cell col="9" style="align:right middle;color:EXPR(증감_건수 &lt; 0 ? &quot;red&quot; : &quot;&quot;);color2:EXPR(증감_건수 &lt; 0 ? &quot;red&quot; : &quot;&quot;);" text="bind:증감_건수"/>
+                <Cell col="10" style="align:right middle;color:EXPR(증감_월납화보험료 &lt; 0 ? &quot;red&quot; : &quot;&quot;);color2:EXPR(증감_월납화보험료 &lt; 0 ? &quot;red&quot; : &quot;&quot;);" text="bind:증감_월납화보험료"/>
+                <Cell col="11" style="align:right middle;color:EXPR(증감_월초보험료 &lt; 0 ? &quot;red&quot; : &quot;&quot;);color2:EXPR(증감_월초보험료 &lt; 0 ? &quot;red&quot; : &quot;&quot;);" text="bind:증감_월초보험료"/>
+              </Band>
+            </Format>
+          </Formats>
+        </exGrid>
+        <Static id="stc_00" text="10" visible="false" position2="absolute l:825 r:826 t:83 b:0" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <exGrid id="exGrid01" taborder="8" autoenter="select" useinputpanel="false" cellsizingtype="col" cellmovingtype="col" position2="absolute l:840 r:0 t:115 b:339" positiontype="position2" tooltiptype="hover" UseSort="false" UseMultiSort="true" UseAllCheck="false" UseFilter="false" UseFixCol="false" UseFind="false" UseExport="true" UseCopy="false" binddataset="fds_sonbo" oncellclick="exGrid01_oncellclick">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="50"/>
+                <Column size="70"/>
+                <Column size="50"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="40"/>
+                <Column size="50"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="50"/>
+                <Column size="90"/>
+                <Column size="90"/>
+              </Columns>
+              <Rows>
+                <Row size="24" band="head"/>
+                <Row size="24" band="head"/>
+                <Row size="24"/>
+              </Rows>
+              <Band id="head">
+                <Cell rowspan="2" displaytype="normal" text="순위" taborder="undefined"/>
+                <Cell col="1" rowspan="2" displaytype="normal" text="보험사명" taborder="undefined"/>
+                <Cell col="2" colspan="4" text="당월" taborder="undefined"/>
+                <Cell col="6" colspan="3" text="전월" taborder="undefined"/>
+                <Cell col="9" colspan="3" text="증감" taborder="undefined"/>
+                <Cell row="1" col="2" displaytype="normal" text="건수"/>
+                <Cell row="1" col="3" text="월납화보험료"/>
+                <Cell row="1" col="4" displaytype="normal" text="월초보험료"/>
+                <Cell row="1" col="5" displaytype="normal" text="점유율"/>
+                <Cell row="1" col="6" text="건수"/>
+                <Cell row="1" col="7" text="월납화보험료"/>
+                <Cell row="1" col="8" text="월초보험료"/>
+                <Cell row="1" col="9" text="건수"/>
+                <Cell row="1" col="10" text="월납화보험료"/>
+                <Cell row="1" col="11" text="월초보험료"/>
+              </Band>
+              <Band id="body">
+                <Cell displaytype="normal" style="align:center;" text="bind:순위"/>
+                <Cell col="1" displaytype="normal" text="bind:보험사명"/>
+                <Cell col="2" displaytype="normal" style="align:right;" text="bind:당월_건수"/>
+                <Cell col="3" displaytype="normal" style="align:right middle;" text="bind:당월_월납화보험료"/>
+                <Cell col="4" displaytype="normal" style="align:right;" text="bind:당월_월초보험료"/>
+                <Cell col="5" displaytype="normal" style="align:right;" expr="expr:(순위 != 0) ? 당월_점유율 : (당월_점유율 != 100 ) ? '' : 당월_점유율"/>
+                <Cell col="6" style="align:right middle;" text="bind:전월_건수"/>
+                <Cell col="7" style="align:right middle;" text="bind:전월_월납화보험료"/>
+                <Cell col="8" style="align:right middle;" text="bind:전월_월초보험료"/>
+                <Cell col="9" style="align:right middle;color:EXPR(증감_건수 &lt; 0 ? &quot;red&quot; : &quot;&quot;);color2:EXPR(증감_건수 &lt; 0 ? &quot;red&quot; : &quot;&quot;);" text="bind:증감_건수"/>
+                <Cell col="10" style="align:right middle;color:EXPR(증감_월납화보험료 &lt; 0 ? &quot;red&quot; : &quot;&quot;);color2:EXPR(증감_월납화보험료 &lt; 0 ? &quot;red&quot; : &quot;&quot;);" text="bind:증감_월납화보험료"/>
+                <Cell col="11" style="align:right middle;color:EXPR(증감_월초보험료 &lt; 0 ? &quot;red&quot; : &quot;&quot;);color2:EXPR(증감_월초보험료 &lt; 0 ? &quot;red&quot; : &quot;&quot;);" text="bind:증감_월초보험료"/>
+              </Band>
+            </Format>
+          </Formats>
+        </exGrid>
+        <Static id="sta_gridListCnt2" text="[총 &lt;b v='true'&gt;0&lt;/b&gt; 건]" usedecorate="true" class="sta_WF_GridCount" position2="absolute l:921 w:132 t:85 h:18" positiontype="position2"/>
+        <Static id="st_STitle00" text="손보순위" class="sta_WF_SubTitle" position2="absolute l:840 w:69 t:83 h:22" positiontype="position2"/>
+        <Static id="stc_01" text="15" visible="false" position2="absolute l:905 w:15 t:84 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <Button id="btn_lifeExcel" taborder="9" text="엑셀" onclick="fn_excel" position2="absolute l:763 w:62 t:84px h:21" positiontype="position2" style="image:URL('theme://images\ico_Excel.png');"/>
+        <Button id="btn_nonlifeExcel" taborder="10" text="엑셀" onclick="fn_excel" position2="absolute r:0 w:62 t:84 h:21" positiontype="position2" style="image:URL('theme://images\ico_Excel.png');"/>
+        <exGrid id="Grid00" taborder="11" useinputpanel="false" position2="absolute l:11 w:400 t:546 h:300" positiontype="position2" binddataset="ds_life00" UseExport="true">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="56"/>
+                <Column size="121"/>
+                <Column size="77"/>
+                <Column size="90"/>
+                <Column size="80"/>
+                <Column size="57"/>
+              </Columns>
+              <Rows>
+                <Row size="24" band="head"/>
+                <Row size="24"/>
+              </Rows>
+              <Band id="head">
+                <Cell displaytype="normal" text="순위"/>
+                <Cell col="1" displaytype="normal" text="조직명"/>
+                <Cell col="2" displaytype="normal" text="건수"/>
+                <Cell col="3" text="월납화보험료"/>
+                <Cell col="4" displaytype="normal" text="월초보험료"/>
+                <Cell col="5" displaytype="normal" text="점유율"/>
+              </Band>
+              <Band id="body">
+                <Cell displaytype="normal" style="align:center;" text="bind:순위"/>
+                <Cell col="1" displaytype="normal" text="bind:점포명"/>
+                <Cell col="2" displaytype="number" style="align:right;padding:0 2 0 0;" text="bind:건수"/>
+                <Cell col="3" style="align:right middle;" text="bind:월납화보험료"/>
+                <Cell col="4" displaytype="number" style="align:right;padding:0 2 0 0;" text="bind:월초보험료"/>
+                <Cell col="5" displaytype="normal" style="align:right;padding:0 2 0 0;" text="bind:점유율"/>
+              </Band>
+            </Format>
+          </Formats>
+        </exGrid>
+        <exGrid id="Grid01" taborder="12" useinputpanel="false" position2="absolute l:417 w:400 t:546 h:300" positiontype="position2" binddataset="ds_life01" UseExport="true">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="61"/>
+                <Column size="87"/>
+                <Column size="80"/>
+                <Column size="90"/>
+                <Column size="80"/>
+                <Column size="70"/>
+              </Columns>
+              <Rows>
+                <Row size="24" band="head"/>
+                <Row size="24"/>
+              </Rows>
+              <Band id="head">
+                <Cell displaytype="normal" text="순위"/>
+                <Cell col="1" displaytype="normal" text="사원명"/>
+                <Cell col="2" displaytype="normal" text="건수"/>
+                <Cell col="3" text="월납화보험료"/>
+                <Cell col="4" displaytype="normal" text="월초보험료"/>
+                <Cell col="5" displaytype="normal" text="점유율"/>
+              </Band>
+              <Band id="body">
+                <Cell displaytype="normal" style="align:center;" text="bind:순위"/>
+                <Cell col="1" displaytype="normal" text="bind:사원명"/>
+                <Cell col="2" displaytype="number" style="align:right;padding:0 2 0 0;" text="bind:건수"/>
+                <Cell col="3" style="align:right middle;" text="bind:월납화보험료"/>
+                <Cell col="4" displaytype="number" style="align:right;padding:0 2 0 0;" text="bind:월초보험료"/>
+                <Cell col="5" displaytype="normal" style="align:right;padding:0 2 0 0;" text="bind:점유율"/>
+              </Band>
+            </Format>
+          </Formats>
+        </exGrid>
+        <Static id="st_STitle02" text="조직별순위" class="sta_WF_SubTitle" position2="absolute l:8 w:92 t:523 h:22" positiontype="position2"/>
+        <Static id="st_STitle03" text="인별순위" class="sta_WF_SubTitle" position2="absolute l:415 w:92 t:523 h:22" positiontype="position2"/>
+        <exGrid id="Grid02" taborder="13" binddataset="ds_sonbo00" useinputpanel="false" position2="absolute l:849 w:400 t:546 h:300" positiontype="position2" UseExport="true">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="56"/>
+                <Column size="110"/>
+                <Column size="80"/>
+                <Column size="90"/>
+                <Column size="80"/>
+                <Column size="62"/>
+              </Columns>
+              <Rows>
+                <Row size="24" band="head"/>
+                <Row size="24"/>
+              </Rows>
+              <Band id="head">
+                <Cell displaytype="normal" text="순위"/>
+                <Cell col="1" displaytype="normal" text="조직명"/>
+                <Cell col="2" displaytype="normal" text="건수"/>
+                <Cell col="3" text="월납화보험료"/>
+                <Cell col="4" displaytype="normal" text="월초보험료"/>
+                <Cell col="5" displaytype="normal" text="점유율"/>
+              </Band>
+              <Band id="body">
+                <Cell displaytype="normal" style="align:center;" text="bind:순위"/>
+                <Cell col="1" displaytype="normal" text="bind:점포명"/>
+                <Cell col="2" displaytype="number" style="align:right;padding:0 2 0 0;" text="bind:건수"/>
+                <Cell col="3" style="align:right middle;" text="bind:월납화보험료"/>
+                <Cell col="4" displaytype="number" style="align:right;padding:0 2 0 0;" text="bind:월초보험료"/>
+                <Cell col="5" displaytype="normal" style="align:right;padding:0 2 0 0;" text="bind:점유율"/>
+              </Band>
+            </Format>
+          </Formats>
+        </exGrid>
+        <exGrid id="Grid03" taborder="14" binddataset="ds_sonbo01" useinputpanel="false" position2="absolute l:1255 w:400 t:546 h:300" positiontype="position2" UseExport="true">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="61"/>
+                <Column size="99"/>
+                <Column size="80"/>
+                <Column size="90"/>
+                <Column size="80"/>
+                <Column size="66"/>
+              </Columns>
+              <Rows>
+                <Row size="24" band="head"/>
+                <Row size="24"/>
+              </Rows>
+              <Band id="head">
+                <Cell displaytype="normal" text="순위"/>
+                <Cell col="1" displaytype="normal" text="사원명"/>
+                <Cell col="2" displaytype="normal" text="건수"/>
+                <Cell col="3" text="월납화보험료"/>
+                <Cell col="4" displaytype="normal" text="월초보험료"/>
+                <Cell col="5" displaytype="normal" text="점유율"/>
+              </Band>
+              <Band id="body">
+                <Cell displaytype="normal" style="align:center;" text="bind:순위"/>
+                <Cell col="1" displaytype="normal" text="bind:사원명"/>
+                <Cell col="2" displaytype="number" style="align:right;padding:0 2 0 0;" text="bind:건수"/>
+                <Cell col="3" style="align:right middle;" text="bind:월납화보험료"/>
+                <Cell col="4" displaytype="number" style="align:right;padding:0 2 0 0;" text="bind:월초보험료"/>
+                <Cell col="5" displaytype="normal" style="align:right;padding:0 2 0 0;" text="bind:점유율"/>
+              </Band>
+            </Format>
+          </Formats>
+        </exGrid>
+        <Static id="st_STitle04" text="인별순위" class="sta_WF_SubTitle" position2="absolute l:1253 w:92 t:523 h:22" positiontype="position2"/>
+        <Static id="st_STitle05" text="조직별순위" class="sta_WF_SubTitle" position2="absolute l:846 w:92 t:523 h:22" positiontype="position2"/>
+        <Static id="sta_cdJobres01" text="※ 통계관리 메뉴 &quot;월납화보험료&quot; 일시납 합산제외 적용" position2="absolute l:2 w:530 t:69 h:21" positiontype="position2" style="color:#ff0000ff;font:Dotum,9;"/>
+      </Layout>
+    </Layouts>
+    <Objects>
+      <Dataset id="ds_list" firefirstcount="0" firenextcount="0" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false" oncolumnchanged="ds_list_oncolumnchanged" canrowposchange="ds_list_canrowposchange">
+        <ColumnInfo>
+          <Column id="순위" type="BIGDECIMAL" size="20"/>
+          <Column id="보험사명" type="STRING" size="40"/>
+          <Column id="보험사구분" type="STRING" size="1"/>
+          <Column id="보험사코드" type="STRING" size="10"/>
+          <Column id="당월_건수" type="INT" size="11"/>
+          <Column id="당월_월납화보험료" type="BIGDECIMAL" size="256"/>
+          <Column id="당월_월초보험료" type="BIGDECIMAL" size="20"/>
+          <Column id="당월_점유율" type="BIGDECIMAL" size="40"/>
+          <Column id="전월_건수" type="INT" size="11"/>
+          <Column id="전월_월납화보험료" type="BIGDECIMAL" size="256"/>
+          <Column id="전월_월초보험료" type="BIGDECIMAL" size="20"/>
+          <Column id="전월_점유율" type="BIGDECIMAL" size="40"/>
+          <Column id="증감_건수" type="INT" size="11"/>
+          <Column id="증감_월납화보험료" type="BIGDECIMAL" size="256"/>
+          <Column id="증감_월초보험료" type="BIGDECIMAL" size="20"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_input" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="순위구분" type="STRING" size="256"/>
+          <Column id="점포코드" type="STRING" size="256"/>
+          <Column id="업적년월" type="STRING" size="256"/>
+          <Column id="등록구분" type="STRING" size="256"/>
+        </ColumnInfo>
+        <Rows>
+          <Row/>
+        </Rows>
+      </Dataset>
+      <Dataset id="ds_life" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="순위" type="BIGDECIMAL" size="20"/>
+          <Column id="보험사명" type="STRING" size="40"/>
+          <Column id="보험사구분" type="STRING" size="1"/>
+          <Column id="보험사코드" type="STRING" size="10"/>
+          <Column id="건수" type="INT" size="11"/>
+          <Column id="월초보험료" type="BIGDECIMAL" size="20"/>
+          <Column id="점유율" type="BIGDECIMAL" size="40"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_sonbo" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="순위" type="BIGDECIMAL" size="20"/>
+          <Column id="보험사명" type="STRING" size="40"/>
+          <Column id="보험사구분" type="STRING" size="1"/>
+          <Column id="보험사코드" type="STRING" size="10"/>
+          <Column id="건수" type="INT" size="11"/>
+          <Column id="월초보험료" type="BIGDECIMAL" size="20"/>
+          <Column id="점유율" type="BIGDECIMAL" size="40"/>
+        </ColumnInfo>
+      </Dataset>
+      <FilteredDataset id="fds_life" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false" binddataset="@ds_list" filterstr="보험사구분 == 'L'"/>
+      <FilteredDataset id="fds_sonbo" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false" filterstr="보험사구분 == 'N'" binddataset="@ds_list"/>
+      <Dataset id="ds_life00" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="순위" type="BIGDECIMAL" size="20"/>
+          <Column id="점포명" type="STRING" size="40"/>
+          <Column id="조직레벨" type="STRING" size="10"/>
+          <Column id="건수" type="INT" size="11"/>
+          <Column id="월납화보험료" type="BIGDECIMAL" size="20"/>
+          <Column id="월초보험료" type="BIGDECIMAL" size="20"/>
+          <Column id="점유율" type="BIGDECIMAL" size="40"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_life01" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="순위" type="BIGDECIMAL" size="20"/>
+          <Column id="사원명" type="STRING" size="40"/>
+          <Column id="소속조직명" type="STRING" size="10"/>
+          <Column id="건수" type="INT" size="11"/>
+          <Column id="월납화보험료" type="BIGDECIMAL" size="20"/>
+          <Column id="월초보험료" type="BIGDECIMAL" size="20"/>
+          <Column id="점유율" type="BIGDECIMAL" size="40"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_sonbo00" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="순위" type="BIGDECIMAL" size="20"/>
+          <Column id="점포명" type="STRING" size="80"/>
+          <Column id="조직레벨" type="STRING" size="10"/>
+          <Column id="건수" type="INT" size="11"/>
+          <Column id="월납화보험료" type="BIGDECIMAL" size="20"/>
+          <Column id="월초보험료" type="BIGDECIMAL" size="20"/>
+          <Column id="점유율" type="BIGDECIMAL" size="40"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_sonbo01" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="순위" type="BIGDECIMAL" size="20"/>
+          <Column id="사원명" type="STRING" size="40"/>
+          <Column id="사원코드" type="STRING" size="10"/>
+          <Column id="건수" type="INT" size="11"/>
+          <Column id="월납화보험료" type="BIGDECIMAL" size="20"/>
+          <Column id="월초보험료" type="BIGDECIMAL" size="20"/>
+          <Column id="점유율" type="BIGDECIMAL" size="40"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_input2" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="순위구분" type="STRING" size="256"/>
+          <Column id="점포코드" type="STRING" size="256"/>
+          <Column id="업적년월" type="STRING" size="256"/>
+          <Column id="등록구분" type="STRING" size="256"/>
+          <Column id="보험사코드" type="STRING" size="256"/>
+          <Column id="인별조직별" type="STRING" size="256"/>
+        </ColumnInfo>
+        <Rows>
+          <Row/>
+        </Rows>
+      </Dataset>
+      <Dataset id="ds_input3" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="순위구분" type="STRING" size="256"/>
+          <Column id="점포코드" type="STRING" size="256"/>
+          <Column id="업적년월" type="STRING" size="256"/>
+          <Column id="등록구분" type="STRING" size="256"/>
+          <Column id="보험사코드" type="STRING" size="256"/>
+          <Column id="인별조직별" type="STRING" size="256"/>
+        </ColumnInfo>
+        <Rows>
+          <Row/>
+        </Rows>
+      </Dataset>
+    </Objects>
+    <Bind/>
+    <Script type="xscript4.0"><![CDATA[/********************************************************************************
+ * Name			: InsuranceRank.xfdl
+ * Title		: 보험사별실적순위
+ * Desc			: 
+ * 작성자		: 김정기
+ * 작성일		: 2020-03-24
+ * 변경사항	: 
+ *******************************************************************************/
+/*===============================================================================
+ * 1.FORM 변수 선언 영역
+ *=============================================================================*/
+include "lib::comLib.xjs"; //공통함수 호출
+
+var fv_sCdDept = "";
+var fv_deptLevel = 5;
+var fv_deptCode  = '0000000000'; // 회사전체..코드
+
+//==== 행 추가 수정시 제어하기 위한 변수
+var bMainUpdate = false; 
+var bDetailUpdate = false;
+
+var gv_IsGridCheckAll = 0; // 그리드 전체 체크
+
+// 날짜 변수 설정
+var today, firstDate;
+var bToday, bFirstDate, bLastDate;
+var aToday;
+//프로그램 아이디
+var programID = parent.pv_menuId;
+
+var FV_DOCU_ROOT = application.services["DocuFileService"].url; //첨부파일경로
+var programID 		= parent.pv_menuId;
+var fv_NO_EMP      = gv_userId;	 // comSys.getUserInfo('NO_EMP');
+var fv_NM_KORNAME  = gv_userName;	 // comSys.getUserInfo("NM_KORNAME");
+var FV_EMP_ORG_LEVEL = application.gds_userInfo.getColumn(0,"조직권한코드");
+/*===============================================================================
+ * 2. Form oninit/onload event 처리
+ *=============================================================================*/
+/**
+ * 화면 온로드 이벤트
+ */
+function fn_onload(obj:Form, e:LoadEventInfo)
+{
+	gfn_loadForm(obj);
+	
+// 	//공통코드 설정
+// 	var param = [
+// 	         {code:"HU120", dsName:"ds_HU120",  selecttype:"A",targetObj:div_search.Combo00} //활동상태구분
+// 	        ,{code:"HU121", dsName:"ds_HU121",  selecttype:"A",targetObj:div_search.Combo01} // 활동중지사유
+// 	        ,{code:"HU122", dsName:"ds_HU122",  selecttype:"A",targetObj:div_search.Combo02} // 활동중지승인상태
+// 	        ,{code:"HU120" ,dsName:"ds_HU120_2",  targetObj:exGrid00,bindcolumn:"활동상태구분",edit:false}  
+// 	        ,{code:"HU121" ,dsName:"ds_HU121_2",  targetObj:exGrid00,bindcolumn:"활동중지사유",edit:false}  
+// 	        ,{code:"HU122" ,dsName:"ds_HU122_2",  targetObj:exGrid00,bindcolumn:"승인상태",edit:false}
+// 	        ,{code:"HU120" ,dsName:"ds_HU120_2",  targetObj:exGrid01,bindcolumn:"활동상태구분",edit:false}  
+// 	        ,{code:"HU121" ,dsName:"ds_HU121_2",  targetObj:exGrid01,bindcolumn:"활동중지사유",edit:false}  
+// 	        ,{code:"HU122" ,dsName:"ds_HU122_2",  targetObj:exGrid01,bindcolumn:"승인상태",edit:false}  
+// 		];
+// 		 
+// 	//공통코드 가져오기
+// 	gfn_comCode(param);
+// 	
+	div_search.exOrg_dept.SetComboCnt = fv_deptLevel; //콤보갯수변경
+	
+}
+
+/**
+ * 공통코드 후처리
+ */
+function fn_afterOnload()
+{
+	//fn_search();
+}
+
+/*===============================================================================
+ * 3.FORM 공통 FUNCTION 영역 
+ *=============================================================================*/
+/**
+ *  조회 
+ */ 
+function fn_search()
+{ 
+	ds_input.clearData();
+	ds_life.clearData();
+	ds_sonbo.clearData();
+	exGrid00.clear();
+	
+	var sCd_Dept = fn_ogranLastVal(); // 선택한 최종조직코드
+		if (sCd_Dept == "" && gv_orgAuthCode=="00") sCd_Dept = fv_deptCode; // 선택이 없으면 기본 회사전체코드 넣어주기.
+	
+	var nRow		  = ds_input.addRow();
+	var nSDate		  = div_search.cp_monthCal00.getData(); //조회년월
+	var rankGbn		  = comSys.transNullToEmpty(div_search.Radio00.value); //순위구분
+	
+	ds_input.setColumn(nRow, "순위구분", rankGbn);
+	ds_input.setColumn(nRow, "점포코드", sCd_Dept);
+	ds_input.setColumn(nRow, "업적년월", nSDate);
+	
+	if(programID == "MN050103") {//보험사별 실적순위_본사
+		ds_input.setColumn(nRow, "등록구분"	, "0");
+	} else {
+		ds_input.setColumn(nRow, "등록구분"	, "1");
+	}
+
+	fsp_clear();
+	fsp_addSearch("10.metlife/insaorg:InsuranceRank_s", false);
+	// connect the server 
+	fsp_callService(
+		""
+		,""
+		,"ds_input=ds_input"	// inDs
+		,"ds_list=ds_output"	// outDs
+		,""
+		,"fn_afterSearch"
+		,true
+	);
+}
+
+/**
+ *  저장
+ */
+function fn_save() {
+	
+}
+
+/*===============================================================================
+* 4.CALLBACK 콜백 처리부분
+*=============================================================================*/
+/**
+ * 조회 콜백
+ */
+function fn_afterSearch(ErrorCode, ErrorMsg) 
+{	 	
+	sta_gridListCnt1.text = comSys.getGridRowCntText(fds_life);
+	sta_gridListCnt2.text = comSys.getGridRowCntText(fds_sonbo);
+	
+	
+   fds_life.rowposition =-1;
+   fds_sonbo.rowposition=-1;
+   
+	ds_life00.clearData();
+	ds_life01.clearData();
+	ds_sonbo00.clearData();
+	ds_sonbo01.clearData();
+}
+
+/**
+ * 저장 콜백  
+ */
+function fn_afterSave(ErrorCode, ErrorMsg, trId)
+{
+	
+}
+
+/*===============================================================================
+* 5.사용자 FUNCTION 영역
+*=============================================================================*/
+// 콤보에서 선택된 조직 맨 마지막값가져오기.
+function fn_ogranLastVal()
+{
+	var aData = div_search.exOrg_dept.getData();
+	var sDeptCd = "";
+
+	for(var i=0; i<aData.length; i++)
+	{
+		if(!Base.isEmpty(aData[i].code))  sDeptCd = aData[i].code;
+	}
+
+	return sDeptCd;
+}
+
+/*===============================================================================
+* 6.각 COMPONENT 별 EVENT 영역
+*=============================================================================*/
+// 엑셀 다운로드 호출
+function fn_excel(obj:Button,  e:ClickEventInfo) {
+
+	if(obj.name == "btn_lifeExcel") {
+		
+		if(comSys.showMsg("엑셀Export 작업을 진행하시겠습니까?", "Q")) {
+			comSys.exportExcel2(exGrid00, "", "보험사별순위_생보", false);
+		}
+		
+	} else {
+		
+		if(comSys.showMsg("엑셀Export 작업을 진행하시겠습니까?", "Q")) {
+			comSys.exportExcel2(exGrid01, "", "보험사별순위_손보", false);
+		}
+		
+	}
+}
+
+
+function exGrid00_oncellclick(obj:Grid, e:GridClickEventInfo)
+{
+	var sDept = ds_input.getColumn(0,"점포코드");
+	var sDate = ds_input.getColumn(0,"업적년월");
+	var sGbn  = ds_input.getColumn(0,"순위구분");  // A : 건수 ,B : 보험료 
+	var sReg  = ds_input.getColumn(0,"등록구분");  // 0:본사관리, 1:사업단관리계약
+	var sInc  = fds_life.getColumn(fds_life.rowposition,"보험사코드");
+	
+	// trace(sDept+"--"+sDate+"--sgbn:"+sGbn+"--inc:"+sInc);
+	ds_input2.setColumn(0, "순위구분", sGbn);
+	ds_input2.setColumn(0, "점포코드", sDept);
+	ds_input2.setColumn(0, "업적년월", sDate);
+	ds_input2.setColumn(0, "등록구분", sReg); 
+	ds_input2.setColumn(0, "보험사코드", sInc); 
+	ds_input2.setColumn(0, "인별조직별", "G"); 
+	
+	// 조직별
+	fsp_clear();
+	fsp_addSearch("10.metlife/statics:InsuranceRank_s2", false);
+	// connect the server 
+	fsp_callService(
+		""
+		,""
+		,"ds_input=ds_input2"	// inDs
+		,"ds_life00=ds_output2"	// outDs
+		,""
+		,"fn_afterSearch2"
+		,true
+	);
+	
+	// 인별
+	ds_input3.setColumn(0, "순위구분", sGbn);
+	ds_input3.setColumn(0, "점포코드", sDept);
+	ds_input3.setColumn(0, "업적년월", sDate);
+	ds_input3.setColumn(0, "등록구분", sReg); 
+	ds_input3.setColumn(0, "보험사코드", sInc); 
+	ds_input3.setColumn(0, "인별조직별", "P"); 
+	
+	fsp_clear();
+	fsp_addSearch("10.metlife/statics:InsuranceRank_s2", false);
+	// connect the server 
+	fsp_callService(
+		""
+		,""
+		,"ds_input=ds_input3"	// inDs
+		,"ds_life01=ds_output2"	// outDs
+		,""
+		,"fn_afterSearch2"
+		,true
+	); 
+	 
+}
+
+
+function fn_afterSearch2(ErrorCode, ErrorMsg) 
+{	 	
+   ds_life00.rowposition=-1;
+   ds_life01.rowposition=-1;
+   ds_sonbo00.rowposition=-1;
+   ds_sonbo01.rowposition=-1;
+}
+function exGrid01_oncellclick(obj:Grid, e:GridClickEventInfo)
+{
+	var sDept = ds_input.getColumn(0,"점포코드");
+	var sDate = ds_input.getColumn(0,"업적년월");
+	var sGbn  = ds_input.getColumn(0,"순위구분");  // A : 건수 ,B : 보험료 
+	var sReg  = ds_input.getColumn(0,"등록구분");  // 0:본사관리, 1:사업단관리계약
+	var sInc  = fds_sonbo.getColumn(fds_sonbo.rowposition,"보험사코드");
+	
+	// trace(sDept+"--"+sDate+"--sgbn:"+sGbn+"--inc:"+sInc);
+	ds_input2.setColumn(0, "순위구분", sGbn);
+	ds_input2.setColumn(0, "점포코드", sDept);
+	ds_input2.setColumn(0, "업적년월", sDate);
+	ds_input2.setColumn(0, "등록구분", sReg); 
+	ds_input2.setColumn(0, "보험사코드", sInc); 
+	ds_input2.setColumn(0, "인별조직별", "G"); 
+	
+	// 조직별
+	fsp_clear();
+	fsp_addSearch("10.metlife/statics:InsuranceRank_s2", false);
+	// connect the server 
+	fsp_callService(
+		""
+		,""
+		,"ds_input=ds_input2"	    // inDs
+		,"ds_sonbo00=ds_output2"	// outDs
+		,""
+		,"fn_afterSearch2"
+		,true
+	);
+	
+	// 인별
+	ds_input3.setColumn(0, "순위구분", sGbn);
+	ds_input3.setColumn(0, "점포코드", sDept);
+	ds_input3.setColumn(0, "업적년월", sDate);
+	ds_input3.setColumn(0, "등록구분", sReg); 
+	ds_input3.setColumn(0, "보험사코드", sInc); 
+	ds_input3.setColumn(0, "인별조직별", "P"); 
+	
+	fsp_clear();
+	fsp_addSearch("10.metlife/statics:InsuranceRank_s2", false);
+	// connect the server 
+	fsp_callService(
+		""
+		,""
+		,"ds_input=ds_input3"	    // inDs
+		,"ds_sonbo01=ds_output2"	// outDs
+		,""
+		,"fn_afterSearch2"
+		,true
+	); 
+	 
+}
+]]></Script>
+  </Form>
+</FDL>

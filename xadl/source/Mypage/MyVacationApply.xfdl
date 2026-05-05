@@ -1,0 +1,689 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<FDL version="1.5">
+  <TypeDefinition url="..\default_typedef.xml"/>
+  <Form id="MyVacationApply" classname="SawonListALL" inheritanceid="" position="absolute 0 0 1041 838" titletext="휴가신청" onload="fn_onload" style="background:white;">
+    <Layouts>
+      <Layout>
+        <PopupDiv id="pdp_commonBtn" text="PopupDiv00" position2="absolute l:1059 w:350 t:126 h:42" positiontype="position2" style="background:lightsteelblue;" visible="false">
+          <Layouts>
+            <Layout>
+              <Button id="btn_excel" taborder="24" text="엑셀" onclick="fn_excel" position2="absolute l:290 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_print" taborder="25" text="출력" onclick="fn_print" position2="absolute l:232 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_search" taborder="26" text="조회" onclick="fn_search" position2="absolute l:175 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_delete" taborder="27" text="삭제" onclick="fn_delete" position2="absolute l:117 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_new" taborder="28" text="신규" onclick="fn_new" position2="absolute l:60 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_save" taborder="29" text="저장" onclick="fn_save" position2="absolute l:3 w:56 t:4 h:34" positiontype="position2"/>
+            </Layout>
+          </Layouts>
+        </PopupDiv>
+        <Div id="div_search" taborder="9" position2="absolute l:0 r:0 t:0 h:43" positiontype="position2" scrollbars="none" class="div_WFSA_SearchBg">
+          <Layouts>
+            <Layout>
+              <Button id="btn_testCommonBtn" taborder="29" visible="false" position2="absolute r:0 w:16 t:1px h:18" style="background:cornflowerblue stretch 8,8 left top;" positiontype="position2"/>
+              <Static id="stc_09" text="20" visible="false" position2="absolute l:0 w:20 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_15" text="10" visible="false" position2="absolute l:20 r:20 t:31 h:10" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_35" text="10" visible="false" position2="absolute l:20 r:20 t:0 h:10" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_00" text="15" visible="false" position2="absolute l:79 w:15 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="sta_cdAuthority01" text="휴가년월" class="sta_WFSA_Label" position2="absolute l:20 w:69 t:10 h:21" positiontype="position2"/>
+              <Static id="stc_03" text="15" visible="false" position2="absolute l:182 w:15 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <cp_yearCal id="cp_yearCal" position2="absolute l:94 w:88 t:10 h:21" titletext="yearCalendar" taborder="54" text="cp_yearCal" scrollbars="none" positiontype="position2"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Static id="stc_00" text="10" visible="false" position2="absolute l:0 w:1041 t:79 h:10" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <exGrid id="exGrid00" taborder="12" binddataset="ds_list" autoenter="select" useinputpanel="false" cellsizingtype="col" cellmovingtype="col" position2="absolute l:0 r:0 t:87 b:0" positiontype="position2" tooltiptype="hover" style="align:center;" UseSort="true" UseMultiSort="true" UseAllCheck="true" UseFilter="true" UseFixCol="true" UseFind="true" UseExport="true" UseCopy="false" class="grd_SawonSearch" oncellclick="exGrid00_oncellclick" onchar="exGrid00_onchar">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="15"/>
+                <Column size="80"/>
+                <Column size="40"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="150"/>
+              </Columns>
+              <Rows>
+                <Row size="48" band="head"/>
+                <Row size="24"/>
+              </Rows>
+              <Band id="head">
+                <Cell displaytype="normal" text="신청일자"/>
+                <Cell col="1" displaytype="normal" text="휴가구분"/>
+                <Cell col="2" colspan="4" displaytype="normal" text="휴가기간" taborder="undefined"/>
+                <Cell col="6" displaytype="normal" text="휴가기간수"/>
+                <Cell col="7" displaytype="normal" text="승인상태"/>
+                <Cell col="8" displaytype="normal" text="승인일자"/>
+                <Cell col="9" displaytype="normal" text="승인자"/>
+                <Cell col="10" text="비고"/>
+              </Band>
+              <Band id="body">
+                <Cell displaytype="date" style="align:center;" text="bind:신청일자" calendardisplaynulltype="none"/>
+                <Cell col="1" displaytype="combo" style="accessibility:enable all '휴가구분' '';" text="bind:휴가구분" combodataset="ds_gubun" combocodecol="CD_CODE" combodatacol="NM_CODE"/>
+                <Cell col="2" displaytype="date" style="align:center;linetype:onlyhorz;accessibility:enable all '휴가시작일' '';" text="bind:휴가시작일자" calendardisplaynulltype="none"/>
+                <Cell col="3" style="align:center;linetype:onlyhorz;" text="~"/>
+                <Cell col="4" displaytype="date" style="align:center;linetype:onlyhorz;accessibility:enable all '휴가종료일' '';" text="bind:휴가종료일자" calendardisplaynulltype="none"/>
+                <Cell col="5" displaytype="button" style="align:center;padding:1 1 1 1;" class="deleteImage"/>
+                <Cell col="6" displaytype="number" editfilter="number" style="align:right;" text="bind:휴가기간" mask="##0.##" editlimitbymask="both"/>
+                <Cell col="7" displaytype="combo" text="bind:승인상태"/>
+                <Cell col="8" displaytype="date" style="align:center;" text="bind:승인일자" calendardisplaynulltype="none"/>
+                <Cell col="9" displaytype="normal" text="bind:승인자명"/>
+                <Cell col="10" displaytype="text" text="bind:비고"/>
+              </Band>
+            </Format>
+          </Formats>
+        </exGrid>
+        <Static id="sta_gridListCnt" text="[총 &lt;b v='true'&gt;0&lt;/b&gt; 건]" usedecorate="true" class="sta_WF_GridCount" position2="absolute r:139 w:108 t:59 h:18" positiontype="position2"/>
+        <Button id="btn_01" taborder="13" text="행추가" onclick="btn_01_onclick" class="btn_WF_GridAdd" position2="absolute r:63 w:62 t:59 h:18" positiontype="position2"/>
+        <Button id="btn_02" taborder="14" text="행삭제" onclick="btn_02_onclick" class="btn_WF_GridDel" position2="absolute r:0 w:62 t:59 h:18" positiontype="position2"/>
+        <Static id="stc_16" text="15" visible="false" position2="absolute l:901 w:15 t:58 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <Static id="stc_01" text="15" visible="false" position2="absolute l:79 w:15 t:58 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <Static id="sta_cdAuthority01" text="연차일수" class="sta_WFSA_Label" position2="absolute l:21 w:69 t:58 h:21" positiontype="position2"/>
+        <Static id="stc_02" text="20" visible="false" position2="absolute l:1 w:20 t:58 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <Static id="stc_03" text="15" visible="false" position2="absolute l:135 w:15 t:58 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <MaskEdit id="MaskEdit00" taborder="15" position2="absolute l:94 w:41 t:58 h:21" positiontype="position2" readonly="true"/>
+        <Static id="stc_04" text="15" visible="false" position2="absolute l:371 w:15 t:58 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <Static id="sta_cdAuthority00" text="정기일수" class="sta_WFSA_Label" position2="absolute l:312 w:69 t:58 h:21" positiontype="position2"/>
+        <Static id="stc_05" text="15" visible="false" position2="absolute l:427 w:15 t:58 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <MaskEdit id="MaskEdit01" taborder="16" position2="absolute l:386 w:41 t:58 h:21" positiontype="position2" readonly="true"/>
+        <Static id="stc_06" text="15" visible="false" position2="absolute l:241 w:15 t:58 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <Static id="sta_cdAuthority02" text="사용가능 연차" class="sta_WFSA_Label" position2="absolute l:150 w:100 t:58 h:21" positiontype="position2"/>
+        <Static id="stc_07" text="15" visible="false" position2="absolute l:297 w:15 t:58 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <MaskEdit id="MaskEdit02" taborder="17" position2="absolute l:256 w:41 t:58 h:21" positiontype="position2" readonly="true"/>
+        <Static id="stc_08" text="15" visible="false" position2="absolute l:559 w:15 t:58 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <Static id="sta_cdAuthority03" text="사용가능 정기일수" class="sta_WFSA_Label" position2="absolute l:443 w:126 t:58 h:21" positiontype="position2"/>
+        <Static id="stc_09" text="15" visible="false" position2="absolute l:615 w:15 t:58 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <MaskEdit id="MaskEdit03" taborder="18" position2="absolute l:574 w:41 t:58 h:21" positiontype="position2" readonly="true"/>
+        <Static id="stc_40" text="15" visible="false" position="absolute 0 43 1041 58" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <Static id="Static00" text="※ 현재년 기준으로 과거데이터는 삭제불가능." position2="absolute l:200 w:353 t:11 h:21" positiontype="position2" style="color:red;font:Gulim,9,bold;"/>
+      </Layout>
+    </Layouts>
+    <Objects>
+      <Dataset id="ds_input" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="구분" type="STRING" size="256"/>
+          <Column id="조회년월" type="STRING" size="256"/>
+          <Column id="사원코드" type="STRING" size="256"/>
+        </ColumnInfo>
+        <Rows>
+          <Row/>
+        </Rows>
+      </Dataset>
+      <Dataset id="ds_list" firefirstcount="0" firenextcount="0" useclientlayout="true" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false" oncolumnchanged="ds_list_oncolumnchanged">
+        <ColumnInfo>
+          <Column id="휴가일련번호" type="INT" size="11"/>
+          <Column id="신청일자" type="STRING" size="8"/>
+          <Column id="본부명" type="STRING" size="50"/>
+          <Column id="지점명" type="STRING" size="50"/>
+          <Column id="팀명" type="STRING" size="50"/>
+          <Column id="직급명" type="STRING" size="100"/>
+          <Column id="재직구분" type="STRING" size="100"/>
+          <Column id="사원코드" type="STRING" size="10"/>
+          <Column id="사원명" type="STRING" size="40"/>
+          <Column id="휴가구분" type="STRING" size="1"/>
+          <Column id="휴가시작일자" type="STRING" size="8"/>
+          <Column id="휴가종료일자" type="STRING" size="8"/>
+          <Column id="휴가기간" type="BIGDECIMAL" size="11"/>
+          <Column id="승인상태" type="STRING" size="3"/>
+          <Column id="승인일자" type="STRING" size="10"/>
+          <Column id="승인자" type="STRING" size="10"/>
+          <Column id="승인자명" type="STRING" size="256"/>
+          <Column id="연차" type="INT" size="11"/>
+          <Column id="복리" type="INT" size="11"/>
+          <Column id="사용연차" type="INT" size="11"/>
+          <Column id="남은연차" type="INT" size="11"/>
+          <Column id="사용복리" type="INT" size="11"/>
+          <Column id="남은복리" type="INT" size="11"/>
+          <Column id="비고" type="STRING" size="256"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_gubun" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="CD_CODE" type="STRING" size="256"/>
+          <Column id="NM_CODE" type="STRING" size="256"/>
+        </ColumnInfo>
+        <Rows>
+          <Row>
+            <Col id="CD_CODE">A</Col>
+            <Col id="NM_CODE">연차</Col>
+          </Row>
+          <Row>
+            <Col id="CD_CODE">B</Col>
+            <Col id="NM_CODE">정기</Col>
+          </Row>
+          <Row>
+            <Col id="CD_CODE">C</Col>
+            <Col id="NM_CODE">오전반차</Col>
+          </Row>
+          <Row>
+            <Col id="CD_CODE">D</Col>
+            <Col id="NM_CODE">오후반차</Col>
+          </Row>
+        </Rows>
+      </Dataset>
+      <Dataset id="ds_vacation" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="연차" type="INT" size="11"/>
+          <Column id="사용연차" type="INT" size="11"/>
+          <Column id="남은연차" type="INT" size="11"/>
+          <Column id="복리" type="INT" size="11"/>
+          <Column id="사용복리" type="INT" size="11"/>
+          <Column id="남은복리" type="INT" size="11"/>
+        </ColumnInfo>
+      </Dataset>
+    </Objects>
+    <Bind>
+      <BindItem id="item2" compid="MaskEdit00" propid="value" datasetid="ds_vacation" columnid="연차"/>
+      <BindItem id="item3" compid="MaskEdit02" propid="value" datasetid="ds_vacation" columnid="남은연차"/>
+      <BindItem id="item4" compid="MaskEdit01" propid="value" datasetid="ds_vacation" columnid="복리"/>
+      <BindItem id="item5" compid="MaskEdit03" propid="value" datasetid="ds_vacation" columnid="남은복리"/>
+    </Bind>
+    <Script type="xscript4.0"><![CDATA[/********************************************************************************
+ * Name			: MyVacationMag.xfdl
+ * Title		: 김정기
+ * Desc			: 휴가신청
+ * 작성자		: 김정기
+ * 작성일		: 2019.04.02
+ * 변경사항		: 
+	2020.05.08 손혜진 - 복리-> 정기 반차 -> 오전반차,오후반차 명칭 변경 및 추가 
+ *******************************************************************************/
+/*===============================================================================
+ * 1.FORM 변수 선언 영역
+ *=============================================================================*/
+include "lib::comLib.xjs"; //공통함수 호출
+
+var fv_sCdDept = "";
+var fv_deptLevel = 3;
+var fv_deptCode  = '0000000001'; // 회사전체..코드
+
+// 로그인 사원정보 가져오기
+var fv_NO_EMP		=  comSys.getUserInfo("NO_EMP");
+
+// 날짜 변수 설정
+var today, firstDate;
+var bToday, bFirstDate, bLastDate;
+var aToday;
+
+/*===============================================================================
+ * 2. Form oninit/onload event 처리
+ *=============================================================================*/
+/**
+ * 화면 온로드 이벤트
+ */
+function fn_onload(obj:Form, e:LoadEventInfo) {
+	gfn_loadForm(obj);
+	
+	//공통코드 설정
+	var param = [
+		{code:"HU130", dsName:"ds_HU130",  targetObj:exGrid00,bindcolumn:"승인상태", edit:false}
+		,{code:"HU283", dsName:"ds_HU283",  targetObj:exGrid00,bindcolumn:"휴가구분", edit:false}
+	];
+	
+	//공통코드 가져오기
+	gfn_comCode(param);
+
+	fn_gridSetCellProperty("F", "Body" , 1, "edittype"		,	"",	"none"	, "combo");//휴가구분
+// 	fn_gridSetCellProperty("F", "Body" , 2, "edittype"		,	"",	"none"	, "date"); //휴가시작일자
+// 	fn_gridSetCellProperty("F", "Body" , 4, "edittype"		,	"",	"none"	, "date"); //휴가종료일자
+// 	fn_gridSetCellProperty("F", "Body" , 5, "displaytype"	,	"",	"normal","button");		//개월계산
+// 	fn_gridSetCellProperty("F", "Body" , 5, "edittype"	 	,	"",	"none"	,"button");		//개월계산
+// 	fn_gridSetCellProperty("T", "Body" , 5, "text"	 	 	,	"",	""		,"계산");		//개월계산
+//	fn_gridSetCellProperty("F", "Body" , 6, "edittype"		,	"",	"none"	, "masknumber");	//휴가기간수
+	fn_gridSetCellProperty("F", "Body" , 10, "edittype"		,	"",	"none"	, "text");	//비고
+	
+	fn_gridSetCellProperty2();
+	
+	fn_search2();
+	
+	// 밸리데이션 설정
+	exGrid00.valid = "사원명|required^휴가구분|required^휴가시작일자|required^휴가종료일자|required";
+}  
+
+/**
+ * 공통코드 후처리
+ */
+function fn_afterOnload() {
+    
+}
+
+/*===============================================================================
+ * 3.FORM 공통 FUNCTION 영역 
+ *=============================================================================*/
+/**
+ * 조회
+ */
+function fn_search() {
+
+	exGrid00.clear();
+	ds_input.clearData();
+	
+	var nRow = ds_input.addRow();
+	var nSDateYY= div_search.cp_yearCal.getData(); //조회년월
+	
+	ds_input.setColumn(nRow,"구분"		,"S2");
+	ds_input.setColumn(nRow,"조회년월"	,nSDateYY);
+	ds_input.setColumn(nRow,"사원코드"	,fv_NO_EMP);
+	
+	fsp_clear();
+	fsp_addSearch("insaorg:MyVacationApply_s", false);
+	// connect the server 
+	fsp_callService(
+		""
+		, ""
+		, "ds_input=ds_input"	// inDs
+		, "ds_list=ds_output"	// outDs
+		, ""					// args
+		, "fn_afterSearch"
+		, true
+	);
+}
+
+/**
+ * 조회
+ */
+function fn_search2() {
+	
+	ds_input.clearData();
+	
+	var nRow = ds_input.addRow();
+	var nSDateYY= div_search.cp_yearCal.getData(); //조회년월
+	
+	ds_input.setColumn(nRow,"구분"		,"S1");
+	ds_input.setColumn(nRow,"조회년월"	,nSDateYY);
+	ds_input.setColumn(nRow,"사원코드"	,fv_NO_EMP);
+	
+	fsp_clear();
+	fsp_addSearch("insaorg:MyVacationApply_s", false);
+	// connect the server 
+	fsp_callService(
+		""
+		, ""
+		, "ds_input=ds_input"	// inDs
+		, "ds_vacation=ds_output"	// outDs
+		, ""					// args
+		, "fn_afterSearch2"
+		, true
+	);
+}
+
+/**
+ * 저장
+ */
+function fn_save() {
+	// 저장할(변경또는 추가) 데이터가 없으면 취소
+    if(!comSys.isDsUpdateChk(ds_list)) {
+		comSys.showMsg("I0010","I");
+		return;
+	}
+	
+	// 밸리데이션 체크
+	if(!comValid.isValid(exGrid00)) return;
+		
+	    for (var i = 0; i < ds_list.rowcount; i++) {
+		
+		var	rowType			= ds_list.getRowType(i);
+		var vacationGbn 	= comSys.transNullToEmpty(ds_list.getColumn(i,"휴가구분"));
+		var startDate 		= comSys.transNullToEmpty(ds_list.getColumn(i,"휴가시작일자"));
+		var endDate 		= comSys.transNullToEmpty(ds_list.getColumn(i,"휴가종료일자"));
+		var vacationCount 	= comSys.transNullToEmpty(ds_list.getColumn(i,"휴가기간"));
+		
+		if (vacationGbn == "C" && startDate != endDate) {
+			comSys.showMsg("휴가구분이 '반차' 일 경우 '휴가시작일자'와 '휴가종료일자'가 동일해야합니다.", "E");
+			return;
+		}
+		
+		if (vacationCount == 0) {
+			comSys.showMsg("휴가 기간은 '0'일 수 없습니다.", "E");
+			return;
+		}
+	}//end fof for
+
+	// 저장하시겠습니까 질의
+	if(comSys.showMsg("C0001","Q")) {
+		fsp_clear();
+		fsp_addSave(
+			"insaorg:MyVacationMag_i"	// insert
+			, "insaorg:MyVacationMag_u"	// update
+			, "insaorg:MyVacationMag_d"	// delete
+			, ""									// flag column 명
+			, ""									// key sql id
+			, 0										// key 증가 값
+			, ""
+			, 0 
+			, "N"									// 실행타입
+		);
+
+		// 서버 호출 
+		fsp_callService(
+			""
+			, ""
+			, "ds_input=ds_list:U"				// inDs
+			, ""								// outDs
+			, ""								// args
+			, "fn_afterSave"
+			, false
+		);
+	}
+}
+
+/*===============================================================================
+ * 4.CALLBACK 콜백 처리부분
+ *=============================================================================*/
+/**
+ * 조회 콜백
+ */
+function fn_afterSearch(ErrorCode, ErrorMsg) {
+	fn_search2();
+	sta_gridListCnt.text = comSys.getGridRowCntText(ds_list);
+}
+
+/**
+ * 조회 콜백
+ */
+function fn_afterSearch2(ErrorCode, ErrorMsg) {
+	//fn_search();
+}
+
+/**
+ * 저장 콜백
+ */
+function fn_afterSave(ErrorCode, ErrorMsg) {
+	if(ErrorCode <> 0) {
+		comSys.showMsg("E0002", "W", ["저장"]);
+	} else {
+		comSys.showMsg("I0004", "I");
+		fn_search();
+		fn_search2();
+	}
+}
+
+/*===============================================================================
+ * 5.사용자 FUNCTION 영역
+ *=============================================================================*/
+/**
+ * 그리드 setCellProperty 설정
+ * @uniqueness	{string} 특이사항
+ * @strBand 	{string} 설정하고자 하는 셀의 영역입니다.'Head'/'Body'/'Summ'('Summary')를 지정합니다.
+ * @nCellIdx	{number} 설정하고자 하는 셀의 인덱스입니다.
+ * @strPropID	{string} 설정하고자 하는 셀의 속성명입니다.
+ * @varValue	{string} 설정할 속성값입니다.
+ * @type		{string} none OR normal
+ * @component	{string} button,combo 등등....
+ */
+//
+function fn_gridSetCellProperty(uniqueness,strBand,nCellIdx,strPropID,varValue,type,component){
+
+	if (uniqueness == "F") {
+		exGrid00.setCellProperty( strBand
+								  , nCellIdx
+								  , strPropID
+								  , "expr:"
+								   +"(comSys.transNullToEmpty(승인자) != '') ? '"+type+"' : '"+component+"'");
+	} else {
+		exGrid00.setCellProperty( strBand
+								  , nCellIdx
+								  , strPropID
+								  , "expr:"
+								   +"(comSys.transNullToEmpty(승인자) != '') ? '' : '"+component+"'");
+	}
+}
+
+//그리드 setCellProperty 설정 특이케이스
+function fn_gridSetCellProperty2(){
+
+	/******휴가시작일자 시작******/
+	exGrid00.setCellProperty( "Body"
+							  , 2
+							  , "edittype"
+							  , "expr:"
+							   +"(Base.isEmpty(휴가구분) || comSys.transNullToEmpty(승인자) != '') ? 'none' : 'date'");
+	/******휴가시작일자 시작******/
+	
+	/******휴가종료일자 시작******/
+	exGrid00.setCellProperty( "Body"
+							  , 4
+							  , "edittype"
+							  , "expr:"
+							   +"(Base.isEmpty(휴가시작일자) || comSys.transNullToEmpty(승인자) != '') ? 'none' : 'date'");
+	/******휴가종료일자 시작******/
+	
+	/******계산버튼 시작******/
+	exGrid00.setCellProperty( "Body"
+							  , 5
+							  , "displaytype"
+							  , "expr:"
+							   +"(!(휴가구분 == 'C' || 휴가구분 == 'D') && comSys.transNullToEmpty(승인자) == '') ? 'button' : 'normal'");
+							   
+	exGrid00.setCellProperty( "Body"
+							  , 5
+							  , "edittype"
+							  , "expr:"
+							   +"(!(휴가구분 == 'C' || 휴가구분 == 'D') && comSys.transNullToEmpty(승인자) == '') ? 'button' : 'none'");
+							   
+   	exGrid00.setCellProperty( "Body"
+							  , 5
+							  , "text"
+							  , "expr:"
+							   +"(!(휴가구분 == 'C' || 휴가구분 == 'D') && comSys.transNullToEmpty(승인자) == '') ? '계산' : ''");
+	/******계산버튼 시작******/
+	
+// 	/******휴가기간수 시작******/
+// 	exGrid00.setCellProperty( "Body"
+// 							  , 6
+// 							  , "edittype"
+// 							  , "expr:"
+// 							   +"((Base.isEmpty(휴가시작일자) && Base.isEmpty(휴가종료일자)) || comSys.transNullToEmpty(휴가구분) == 'C' || comSys.transNullToEmpty(승인자) != '') ? 'none' : 'masknumber'");
+// 	/******휴가기간수 시작******/
+}
+/*===============================================================================
+ * 6.각 COMPONENT 별 EVENT 영역
+ *=============================================================================*/
+// 행추가
+function btn_01_onclick(obj:Button,  e:ClickEventInfo)
+{
+	// 오늘날짜 가져오기
+	var objDate = new Date();
+	fv_sDate = objDate.toFormatString("%Y%m%d");
+	
+	// 기본값 셋팅
+	var nRow = ds_list.addRow();
+	
+ 	ds_list.setColumn(nRow, "신청일자", fv_sDate); // 오늘날짜
+ 	ds_list.setColumn(nRow, "사원코드", fv_NO_EMP); // 사원코드
+ 	ds_list.setColumn(nRow, "승인상태", "01"); //승인상태
+
+}
+
+// 행삭제
+function btn_02_onclick(obj:Button,  e:ClickEventInfo) {
+	
+	var cRow = ds_list.rowposition;
+	var registrationGbn = ds_list.getColumn(ds_list.rowposition,"승인상태");
+	
+	if (registrationGbn != "02") {
+		ds_list.deleteRow(ds_list.rowposition);
+	} else {
+		
+		comSys.showMsg("승인처리가 된 사원입니다.", "I");
+		return;
+	}
+}
+
+// 엑셀 다운로드 호출
+function fn_excel() {
+	if(comSys.showMsg("엑셀Export 작업을 진행하시겠습니까?", "Q")) {
+		comSys.exportExcel2(exGrid00, "", "Sheet1", false);
+	}
+}
+
+function ds_list_oncolumnchanged(obj:Dataset, e:DSColChangeEventInfo)
+{
+	var cRow		= ds_list.rowposition;
+	var chkVal		= comSys.transNullToEmpty(ds_list.getColumn(cRow,"휴가시작일자"));
+	var chkVal2		= comSys.transNullToEmpty(ds_list.getColumn(cRow,"휴가종료일자"));
+	var state 		= comSys.transNullToEmpty(ds_list.getColumn(cRow,"승인상태"));
+	var vacationGbn = comSys.transNullToEmpty(ds_list.getColumn(cRow,"휴가구분"));
+	var today = Base.date.getDate();
+	
+	if (e.columnid == "휴가구분") {
+		
+		if (vacationGbn == "A") {
+			ds_list.setColumn(cRow, "휴가기간", 0);
+		} else if (vacationGbn == "B") {
+			ds_list.setColumn(cRow, "휴가기간", 0);
+		} else {
+			ds_list.setColumn(cRow, "휴가기간", 0.5);
+		}
+		
+	}	
+	
+	if (e.columnid == "휴가시작일자") {
+		
+		if (Base.isEmpty(state)) {
+			comSys.showMsg("'휴가시작일'을 입력바랍니다.", "I");
+ 					exGrid00.setFocus();
+ 					exGrid00.setCellPos(2);
+ 					exGrid00.showEditor(true);
+			return;
+		}
+	}
+
+	if (e.columnid == "휴가종료일자") {
+		
+		//현재보다 과거 입력 불가능하게
+		if(Base.isStringDate(chkVal) == true && Base.isStringDate(chkVal2) == true){
+			var retVal = comSys.compareDate(chkVal, chkVal2);
+				if(retVal > 0){
+					comSys.showMsg("'휴가시작일' 보다 '휴가종료일'이 작을수 없습니다.", "W");
+					ds_list.setColumn(ds_list.rowposition,"휴가종료일자","");
+					exGrid00.setFocus();
+					exGrid00.setCellPos(1);
+					exGrid00.showEditor(true);
+					return false;
+				}
+		}else{
+			alert("The date format is not.");
+			ds_list.setColumn(ds_list.rowposition,"휴가종료일자","");
+			return false;
+		}
+	}
+}
+
+function exGrid00_onchar(obj:Grid, e:GridEditCharEventInfo)
+{
+	var vacationGbn = ds_list.getColumn(ds_list.rowposition, "휴가구분"); 
+	var start		= ds_list.getColumn(ds_list.rowposition, "휴가시작일자"); 
+	var end 		= ds_list.getColumn(ds_list.rowposition, "휴가종료일자"); 
+
+	if (e.col == 2) {
+		if (Base.isEmpty(vacationGbn)) {
+			comSys.showMsg("'휴가구분'을 입력바랍니다.", "I");
+			ds_list.setColumn(ds_list.rowposition,"휴가시작일자","");
+			ds_list.setColumn(ds_list.rowposition,"휴가종료일자","");
+			return;
+		}
+	}
+	
+	if (e.col == 4) {
+		if (Base.isEmpty(start)) {
+			comSys.showMsg("'휴가시작일'을 입력바랍니다.", "I");
+ 					exGrid00.setFocus();
+ 					exGrid00.setCellPos(2);
+ 					exGrid00.showEditor(true);
+			return;
+		}
+	}
+
+}
+
+
+function exGrid00_oncellclick(obj:Grid, e:GridClickEventInfo)
+{
+	var vacationGbn = ds_list.getColumn(ds_list.rowposition, "휴가구분"); 
+	var start		= ds_list.getColumn(ds_list.rowposition, "휴가시작일자"); 
+	var end 		= ds_list.getColumn(ds_list.rowposition, "휴가종료일자"); 
+
+	if (e.col == 2) {
+		if (Base.isEmpty(vacationGbn)) {
+			comSys.showMsg("'휴가구분'을 입력바랍니다.", "I");
+			return;
+		}
+	}
+	
+	if (e.col == 4 && Base.isEmpty(vacationGbn)) {
+		if (Base.isEmpty(start)) {
+			comSys.showMsg("'휴가시작일'을 입력바랍니다.", "I");
+ 					exGrid00.setFocus();
+ 					exGrid00.setCellPos(2);
+ 					exGrid00.showEditor(true);
+			return;
+		}
+	}
+
+	if (e.col == 5 && !(vacationGbn == 'C' || vacationGbn == 'D')) {
+		
+		if (Base.isEmpty(vacationGbn)) {
+			comSys.showMsg("'휴가구분'을 입력바랍니다.", "I");
+			return;
+		}
+		
+		if (Base.isEmpty(start)) {
+			comSys.showMsg("'휴가시작일'을 입력바랍니다.", "I");
+			return;
+		}
+		
+		if (Base.isEmpty(end)) {
+			comSys.showMsg("'휴가종료일'을 입력바랍니다.", "I");
+			return;
+		}
+		
+		//년월일 자르기
+		var sYear	= start.substring(0,4);
+		var sMonth	= start.substring(4,6);
+		var sDay	= start.substring(6,8);
+		
+		var eYear	= end.substring(0,4);
+		var eMonth	= end.substring(4,6);
+		var eDay	= end.substring(6,8);
+		
+		//년월일 자르기 "-" 넣어주기
+		var date1 = new Date(sYear+"-"+sMonth+"-"+sDay);
+		var date2 = new Date(eYear+"-"+eMonth+"-"+eDay);
+		
+		var count = 0;
+		
+		while(true) {  
+			
+			var temp_date = date1;
+			if(temp_date.getTime() > date2.getTime()) {
+				//trace("count : " + count);
+				ds_list.setColumn(ds_list.rowposition, "휴가기간",count);
+				break;
+			} else {
+				var tmp = temp_date.getDay();
+				if(tmp == 0 || tmp == 6) {
+					// 주말
+					//trace("주말");
+				} else {
+					// 평일
+					//trace("평일");
+					count++;         
+				}
+				temp_date.setDate(date1.getDate() +1); 
+			}
+		}
+	}
+}
+
+
+// function MyVacationApply_onsetfocus(obj:Form, e:SetFocusEventInfo)
+// {
+// 	fn_search2();
+// }
+]]></Script>
+  </Form>
+</FDL>

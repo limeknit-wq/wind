@@ -1,0 +1,392 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<FDL version="1.5">
+  <TypeDefinition url="..\default_typedef.xml"/>
+  <Form id="CurrentMonthAchievement" classname="InsuranceSalesPortfolio" inheritanceid="" position="absolute 0 0 1041 838" titletext="당월업적현황" onload="fn_onload">
+    <Layouts>
+      <Layout>
+        <Div id="div_search" taborder="0" position2="absolute l:0 r:0 t:0 h:69" positiontype="position2" scrollbars="none" class="div_WFSA_SearchBg">
+          <Layouts>
+            <Layout>
+              <Static id="sta_dept" text="조직" class="sta_WFSA_Label" position2="absolute l:20 w:43 t:10 h:21" positiontype="position2"/>
+              <Button id="btn_testCommonBtn" taborder="97" visible="false" position2="absolute r:0 w:16 t:1px h:18" positiontype="position2" style="background:cornflowerblue stretch 8,8 left top;"/>
+              <Static id="stc_09" text="20" visible="false" position2="absolute l:0 w:20 t:10 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_35" text="10" visible="false" position2="absolute l:20 r:20 t:0 h:10" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_00" text="15" visible="false" position2="absolute l:78 w:15 t:10 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_23" text="5" visible="false" position2="absolute l:19 w:1001 t:31 h:5" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_10" text="15" visible="false" position2="absolute l:78 w:15 t:36 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_18" text="20" visible="false" position2="absolute l:0 w:20 t:36 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_06" text="15" visible="false" position2="absolute l:190 w:15 t:36 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_14" text="15" visible="false" position2="absolute l:280 w:15 t:36 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_13" text="15" visible="false" position2="absolute l:515 w:15 t:36 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_16" text="15" visible="false" position2="absolute l:590 w:15 t:36 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_02" text="10" visible="false" position2="absolute l:20 r:20 t:57 h:10" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Div id="cbo_cdDept" taborder="105" position2="absolute l:93 w:422 t:10 h:21" positiontype="position2">
+                <Layouts>
+                  <Layout>
+                    <Combo id="cdDept_0" taborder="12" displaynulltext="- 전체 -" innerdataset="ds_cdDept_0" codecolumn="점포코드" datacolumn="점포명" onitemchanged="fn_deptComboItemChanged" position2="absolute l:0 w:100 t:0 h:21" positiontype="position2"/>
+                    <Combo id="cdDept_1" taborder="13" displaynulltext="- 전체 -" innerdataset="ds_cdDept_1" codecolumn="점포코드" datacolumn="점포명" onitemchanged="fn_deptComboItemChanged" position2="absolute l:102 w:100 t:0 h:21" positiontype="position2"/>
+                    <Combo id="cdDept_2" taborder="14" displaynulltext="- 전체 -" innerdataset="ds_cdDept_2" codecolumn="점포코드" datacolumn="점포명" onitemchanged="fn_deptComboItemChanged" position2="absolute l:204 w:100 t:0 h:21" positiontype="position2"/>
+                    <Combo id="cdDept_3" taborder="15" displaynulltext="- 전체 -" innerdataset="ds_cdDept_3" codecolumn="점포코드" datacolumn="점포명" onitemchanged="fn_deptComboItemChanged" position2="absolute l:306 w:100 t:0 h:21" positiontype="position2"/>
+                  </Layout>
+                </Layouts>
+              </Div>
+              <Static id="stc_01" text="15" visible="false" position2="absolute l:515 w:15 t:10 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="sta_monthCal" text="조회기간" class="sta_WFSA_Label" position2="absolute l:20 w:83 t:36 h:21" positiontype="position2"/>
+              <cp_periodCal_btn id="cp_periodCal00" position2="absolute l:93 w:292 t:36 h:21" positiontype="position2" titletext="Period Calendar" taborder="106" text="cp_periodCal00" scrollbars="none"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Static id="stc_00" text="10" visible="false" position2="absolute l:0 w:100% t:69 h:10" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <PopupDiv id="pdp_commonBtn" text="PopupDiv00" position2="absolute l:1059 w:350 t:126 h:42" positiontype="position2" style="background:lightsteelblue;" visible="false" taborder="1">
+          <Layouts>
+            <Layout>
+              <Button id="btn_excel" taborder="36" text="엑셀" onclick="fn_excel" position2="absolute l:290 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_print" taborder="37" text="출력" onclick="fn_print" position2="absolute l:232 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_search" taborder="38" text="조회" onclick="fn_search" position2="absolute l:175 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_delete" taborder="39" text="삭제" onclick="fn_delete" position2="absolute l:117 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_new" taborder="40" text="신규" onclick="fn_new" position2="absolute l:60 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_save" taborder="41" text="저장" onclick="fn_save" position2="absolute l:3 w:56 t:4 h:34" positiontype="position2"/>
+            </Layout>
+          </Layouts>
+        </PopupDiv>
+        <Static id="st_STitle" text="당월업적현황" class="sta_WF_SubTitle" position2="absolute l:0 w:190 t:76 h:18" positiontype="position2"/>
+        <exGrid id="grd_list" taborder="2" binddataset="ds_list" autoenter="select" useinputpanel="false" cellsizingtype="col" cellsizebandtype="allband" cellmovingtype="col" nodataimage="URL('theme://images/ico_WF_Nodata.png')" treeusecheckbox="false" position2="absolute l:0 r:0 t:100 b:0" positiontype="position2" tooltiptype="hover" UseSort="true" UseMultiSort="true" UseAllCheck="true" UseFilter="true" UseFixCol="true" UseFind="true" UseExport="true" UseCopy="false">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="80" band="left"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+              </Columns>
+              <Rows>
+                <Row size="24" band="head"/>
+                <Row size="24" band="head"/>
+                <Row size="24" band="head"/>
+                <Row size="24" band="head"/>
+                <Row size="24"/>
+              </Rows>
+              <Band id="head">
+                <Cell rowspan="4" displaytype="normal" text="지점" taborder="undefined"/>
+                <Cell col="1" colspan="9" text="재적현황" taborder="undefined"/>
+                <Cell col="10" colspan="2" text="위/해촉현황" taborder="undefined"/>
+                <Cell col="12" colspan="13" text="메트라이프 생명보험" taborder="undefined"/>
+                <Cell col="25" colspan="11" text="생명보험(메트라이프 포함)" taborder="undefined"/>
+                <Cell col="36" colspan="9" text="손해보험" taborder="undefined"/>
+                <Cell row="1" col="1" rowspan="3" displaytype="normal" text="MP" taborder="undefined"/>
+                <Cell row="1" col="2" rowspan="3" displaytype="normal" text="CM" taborder="undefined"/>
+                <Cell row="1" col="3" rowspan="3" displaytype="normal" text="Mentor" taborder="undefined"/>
+                <Cell row="1" col="4" rowspan="3" text="Mentee" taborder="undefined"/>
+                <Cell row="1" col="5" rowspan="3" displaytype="normal" text="독립" taborder="undefined"/>
+                <Cell row="1" col="6" rowspan="3" displaytype="normal" text="일반" taborder="undefined"/>
+                <Cell row="1" col="7" rowspan="3" displaytype="normal" text="FP합계" taborder="undefined"/>
+                <Cell row="1" col="8" rowspan="3" displaytype="normal" text="FP전월" taborder="undefined"/>
+                <Cell row="1" col="9" displaytype="normal" taborder="undefined"/>
+                <Cell row="1" col="10" rowspan="3" displaytype="normal" text="위촉" taborder="undefined"/>
+                <Cell row="1" col="11" rowspan="3" displaytype="normal" text="해촉" taborder="undefined"/>
+                <Cell row="1" col="12" colspan="3" text="가동률" taborder="undefined"/>
+                <Cell row="1" col="15" colspan="7" text="신계약실적" taborder="undefined"/>
+                <Cell row="1" col="22" colspan="3" text="생산성" taborder="undefined"/>
+                <Cell row="1" col="25" colspan="3" text="가동률" taborder="undefined"/>
+                <Cell row="1" col="28" colspan="6" text="신계약실적" taborder="undefined"/>
+                <Cell row="1" col="34" colspan="2" text="생산성" taborder="undefined"/>
+                <Cell row="1" col="36" colspan="3" text="가동률" taborder="undefined"/>
+                <Cell row="1" col="39" colspan="6" text="신계약실적" taborder="undefined"/>
+                <Cell row="2" col="9" rowspan="2" displaytype="normal" text="증감" taborder="undefined"/>
+                <Cell row="2" col="12" rowspan="2" displaytype="normal" text="가동재적" taborder="undefined"/>
+                <Cell row="2" col="13" rowspan="2" displaytype="normal" text="가동인원" taborder="undefined"/>
+                <Cell row="2" col="14" rowspan="2" displaytype="normal" text="가동%" taborder="undefined"/>
+                <Cell row="2" col="15" rowspan="2" displaytype="normal" text="건수" taborder="undefined"/>
+                <Cell row="2" col="16" rowspan="2" displaytype="normal" text="MC" taborder="undefined"/>
+                <Cell row="2" col="17" rowspan="2" displaytype="normal" text="월납" taborder="undefined"/>
+                <Cell row="2" col="18" rowspan="2" displaytype="normal" text="전월" taborder="undefined"/>
+                <Cell row="2" col="19" displaytype="normal"/>
+                <Cell row="2" col="20" rowspan="2" displaytype="normal" text="일시납" taborder="undefined"/>
+                <Cell row="2" col="21" rowspan="2" displaytype="normal" text="비월납" taborder="undefined"/>
+                <Cell row="2" col="22" rowspan="2" displaytype="normal" text="인당건수" taborder="undefined"/>
+                <Cell row="2" col="23" rowspan="2" displaytype="normal" text="인당MC" taborder="undefined"/>
+                <Cell row="2" col="24" rowspan="2" displaytype="normal" text="인당월납" taborder="undefined"/>
+                <Cell row="2" col="25" rowspan="2" displaytype="normal" text="가동재적" taborder="undefined"/>
+                <Cell row="2" col="26" rowspan="2" displaytype="normal" text="가동인원" taborder="undefined"/>
+                <Cell row="2" col="27" rowspan="2" displaytype="normal" text="가동%" taborder="undefined"/>
+                <Cell row="2" col="28" rowspan="2" displaytype="normal" text="건수" taborder="undefined"/>
+                <Cell row="2" col="29" rowspan="2" displaytype="normal" text="월납" taborder="undefined"/>
+                <Cell row="2" col="30" rowspan="2" displaytype="normal" text="전월" taborder="undefined"/>
+                <Cell row="2" col="31" displaytype="normal" taborder="undefined"/>
+                <Cell row="3" col="31" displaytype="normal" text="%" taborder="undefined"/>
+                <Cell row="2" col="32" rowspan="2" displaytype="normal" text="일시납" taborder="undefined"/>
+                <Cell row="2" col="33" rowspan="2" displaytype="normal" text="비월납" taborder="undefined"/>
+                <Cell row="2" col="34" rowspan="2" displaytype="normal" text="인당건수" taborder="undefined"/>
+                <Cell row="2" col="35" rowspan="2" displaytype="normal" text="인당월납" taborder="undefined"/>
+                <Cell row="2" col="36" rowspan="2" displaytype="normal" text="가동재적" taborder="undefined"/>
+                <Cell row="2" col="37" rowspan="2" displaytype="normal" text="가동인원" taborder="undefined"/>
+                <Cell row="2" col="38" rowspan="2" displaytype="normal" text="가동률" taborder="undefined"/>
+                <Cell row="2" col="39" colspan="3" displaytype="normal" text="건수" taborder="undefined"/>
+                <Cell row="2" col="42" colspan="3" displaytype="normal" text="보험료" taborder="undefined"/>
+                <Cell row="3" col="19" text="%"/>
+                <Cell row="3" col="39" text="장기"/>
+                <Cell row="3" col="40" text="자동차"/>
+                <Cell row="3" col="41" text="일반"/>
+                <Cell row="3" col="42" text="장기"/>
+                <Cell row="3" col="43" text="자동차"/>
+                <Cell row="3" col="44" text="일반"/>
+              </Band>
+              <Band id="body">
+                <Cell displaytype="normal" text="bind:지점"/>
+                <Cell col="1" displaytype="normal" text="bind:재적현황_MP"/>
+                <Cell col="2" displaytype="normal" text="bind:재적현황_CM"/>
+                <Cell col="3" displaytype="normal" text="bind:재적현황_Mentor"/>
+                <Cell col="4"/>
+                <Cell col="5" displaytype="normal" text="bind:재적현황_독립"/>
+                <Cell col="6" displaytype="normal" text="bind:재적현황_일반"/>
+                <Cell col="7" displaytype="normal" text="bind:재적현황_FP합계"/>
+                <Cell col="8" displaytype="normal" text="bind:재적현황_FP전월"/>
+                <Cell col="9" displaytype="normal" text="bind:재적현황_FP증감"/>
+                <Cell col="10" displaytype="normal" text="bind:위해촉현황_위촉"/>
+                <Cell col="11" displaytype="normal" text="bind:위해촉현황_해촉"/>
+                <Cell col="12" displaytype="normal" text="bind:메트생보_가동재적"/>
+                <Cell col="13" displaytype="normal" text="bind:메트생보_가동인원"/>
+                <Cell col="14" displaytype="normal" text="bind:메트생보_가동률"/>
+                <Cell col="15" displaytype="normal" text="bind:메트생보_신계약실적_건수"/>
+                <Cell col="16" displaytype="normal" text="bind:메트생보_신계약실적_MC"/>
+                <Cell col="17" displaytype="normal" text="bind:메트생보_신계약실적_월납"/>
+                <Cell col="18" displaytype="normal" text="bind:메트생보_신계약실적_전월"/>
+                <Cell col="19" displaytype="normal" text="bind:메트생보_신계약실적_퍼센트"/>
+                <Cell col="20" displaytype="normal" text="bind:메트생보_신계약실적_일시납"/>
+                <Cell col="21" displaytype="normal" text="bind:메트생보_신계약실적_비월납"/>
+                <Cell col="22" displaytype="normal" text="bind:메트생보_생산성_인당건수"/>
+                <Cell col="23" displaytype="normal" text="bind:메트생보_생산성_인당MC"/>
+                <Cell col="24" displaytype="normal" text="bind:메트생보_생산성_인당월납"/>
+                <Cell col="25" displaytype="normal" text="bind:생보_가동재적"/>
+                <Cell col="26" displaytype="normal" text="bind:생보_가동인원"/>
+                <Cell col="27" displaytype="normal" text="bind:생보_가동률"/>
+                <Cell col="28" displaytype="normal" text="bind:생보_신계약실적_건수"/>
+                <Cell col="29" displaytype="normal" text="bind:생보_신계약실적_월납"/>
+                <Cell col="30" displaytype="normal" text="bind:생보_신계약실적_전월"/>
+                <Cell col="31" displaytype="normal" text="bind:생보_신계약실적_퍼센트"/>
+                <Cell col="32" displaytype="normal" text="bind:생보_신계약실적_일시납"/>
+                <Cell col="33" displaytype="normal" text="bind:생보_신계약실적_비월납"/>
+                <Cell col="34" displaytype="normal" text="bind:생보_생산성_인당건수"/>
+                <Cell col="35" displaytype="normal" text="bind:생보_생산성_인당월납"/>
+                <Cell col="36" displaytype="normal" text="bind:손보_가동재적"/>
+                <Cell col="37" displaytype="normal" text="bind:손보_가동인원"/>
+                <Cell col="38" displaytype="normal" text="bind:손보_가동률"/>
+                <Cell col="39" displaytype="normal" text="bind:손보_신계약실적_장기건수"/>
+                <Cell col="40" displaytype="normal" text="bind:손보_신계약실적_자동차건수"/>
+                <Cell col="41" displaytype="normal" text="bind:손보_신계약실적_일반건수"/>
+                <Cell col="42" displaytype="normal" text="bind:손보_신계약실적_장기보험료"/>
+                <Cell col="43" displaytype="normal" text="bind:손보_신계약실적_장기자동차"/>
+                <Cell col="44" displaytype="normal" text="bind:손보_신계약실적_장기일반"/>
+              </Band>
+            </Format>
+          </Formats>
+        </exGrid>
+        <Static id="stc_01" text="10" visible="false" position2="absolute l:0 w:100% t:90 h:10" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+      </Layout>
+    </Layouts>
+    <Bind/>
+    <Objects>
+      <Dataset id="ds_list" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="지점" type="STRING" size="256"/>
+          <Column id="재적현황_MP" type="STRING" size="256"/>
+          <Column id="재적현황_CM" type="STRING" size="256"/>
+          <Column id="재적현황_Mentor" type="STRING" size="256"/>
+          <Column id="재적현황_독립" type="STRING" size="256"/>
+          <Column id="재적현황_일반" type="STRING" size="256"/>
+          <Column id="재적현황_FP합계" type="STRING" size="256"/>
+          <Column id="재적현황_FP전월" type="STRING" size="256"/>
+          <Column id="재적현황_FP증감" type="STRING" size="256"/>
+          <Column id="위해촉현황_위촉" type="STRING" size="256"/>
+          <Column id="위해촉현황_해촉" type="STRING" size="256"/>
+          <Column id="메트생보_가동재적" type="STRING" size="256"/>
+          <Column id="메트생보_가동인원" type="STRING" size="256"/>
+          <Column id="메트생보_가동률" type="STRING" size="256"/>
+          <Column id="메트생보_신계약실적_건수" type="STRING" size="256"/>
+          <Column id="메트생보_신계약실적_MC" type="STRING" size="256"/>
+          <Column id="메트생보_신계약실적_월납" type="STRING" size="256"/>
+          <Column id="메트생보_신계약실적_전월" type="STRING" size="256"/>
+          <Column id="메트생보_신계약실적_퍼센트" type="STRING" size="256"/>
+          <Column id="메트생보_신계약실적_일시납" type="STRING" size="256"/>
+          <Column id="메트생보_신계약실적_비월납" type="STRING" size="256"/>
+          <Column id="메트생보_생산성_인당건수" type="STRING" size="256"/>
+          <Column id="메트생보_생산성_인당MC" type="STRING" size="256"/>
+          <Column id="메트생보_생산성_인당월납" type="STRING" size="256"/>
+          <Column id="생보_가동재적" type="STRING" size="256"/>
+          <Column id="생보_가동인원" type="STRING" size="256"/>
+          <Column id="생보_가동률" type="STRING" size="256"/>
+          <Column id="생보_신계약실적_건수" type="STRING" size="256"/>
+          <Column id="생보_신계약실적_월납" type="STRING" size="256"/>
+          <Column id="생보_신계약실적_전월" type="STRING" size="256"/>
+          <Column id="생보_신계약실적_퍼센트" type="STRING" size="256"/>
+          <Column id="생보_신계약실적_일시납" type="STRING" size="256"/>
+          <Column id="생보_신계약실적_비월납" type="STRING" size="256"/>
+          <Column id="생보_생산성_인당건수" type="STRING" size="256"/>
+          <Column id="생보_생산성_인당월납" type="STRING" size="256"/>
+          <Column id="손보_가동재적" type="STRING" size="256"/>
+          <Column id="손보_가동인원" type="STRING" size="256"/>
+          <Column id="손보_가동률" type="STRING" size="256"/>
+          <Column id="손보_신계약실적_장기건수" type="STRING" size="256"/>
+          <Column id="손보_신계약실적_자동차건수" type="STRING" size="256"/>
+          <Column id="손보_신계약실적_일반건수" type="STRING" size="256"/>
+          <Column id="손보_신계약실적_장기보험료" type="STRING" size="256"/>
+          <Column id="손보_신계약실적_장기자동차" type="STRING" size="256"/>
+          <Column id="손보_신계약실적_장기일반" type="STRING" size="256"/>
+        </ColumnInfo>
+      </Dataset>
+    </Objects>
+    <Script type="xscript4.0"><![CDATA[/********************************************************************************
+ * Name			: ContractContinueRatePer.xfdl
+ * Title		: 지점단위별 유지율(본사용)
+ * Desc			: 지점단위별 유지율(본사용)
+ * 작성자		: JM,Oh
+ * 작성일		: 2016.07.13
+ * 변경사항	: 
+ *******************************************************************************/
+/*===============================================================================
+ * 1.FORM 변수 선언 영역
+ *=============================================================================*/
+include "lib::comLib.xjs"; //공통함수 호출
+
+var fv_sCdDept = "";
+var fv_deptLevel = 3;
+var fv_deptCode  = "0000000001"; // 회사전체..코드
+  
+// 조직변수 1~10개 생성...   
+var fv_deptCode01 = "";
+var fv_deptCode02 = "";
+var fv_deptCode03 = "";
+var fv_deptCode04 = "";
+var fv_deptCode05 = "";
+var fv_deptCode06 = "";
+var fv_deptCode07 = "";
+var fv_deptCode08 = "";
+var fv_deptCode09 = "";
+var fv_deptCode10 = "";
+
+// 날짜 변수 설정
+var today, firstDate;
+var bToday, bFirstDate, bLastDate;
+var aToday;
+
+// 날짜 변수 설정
+var today, bToday, aToday, firstDate;
+var bFirstDate, bLastDate;
+
+// Target
+var fv_fspName = "";
+var fv_targetDs, fv_targetDsTxt, fv_targetCntTxt, fv_targetGrd;
+
+/*===============================================================================
+ * 2. Form oninit/onload event 처리
+ *=============================================================================*/
+/**
+ * 화면 온로드 이벤트
+ */
+function fn_onload(obj:Form, e:LoadEventInfo) {
+	gfn_loadForm(obj);
+	
+	// 공통코드 설정
+	var param = [
+		{code:"IS01",	dsName:"ds_insure1", selecttype:"", targetObj:""} // 보험사(생보용)
+		, {code:"IS01",	dsName:"ds_insure2", selecttype:"", targetObj:""} // 보험사(손보용)
+	];
+	
+	// 공통코드 가져오기
+	gfn_comCode(param);
+	
+	// 보험사정렬
+	ds_insure1.updateSortGroup("S:+NO_SORT");
+	ds_insure2.updateSortGroup("S:+NO_SORT");
+	
+	ds_insure1.filter("STR_RELATION2 == 'L'");
+	ds_insure2.filter("STR_RELATION2 == 'N'");
+
+	// 동적으로 조직콤보 갯수가 변경될때
+// 	div_search.exOrg_dept.SetComboCnt = fv_deptLevel;	// 콤보갯수변경
+// 	div_search.exOrg_dept.SetDeptCode = fv_deptCode;	// 소속상위코드
+// 	div_search.exOrg_dept.exFn_compoClear();			// 조직콤포넌트 초기화
+// 	
+	// 날짜 변수 셋팅
+	today = Base.date.getDate();												// 오늘날짜
+	bToday = Base.date.addMonth(today, -1);										// 1개월 전
+	aToday = Base.date.addMonth(today, 1);										// 1개월 후
+	firstDate = Base.date.getFirstDate(today);									// 오늘날짜의 첫째날
+	
+	bFirstDate = Base.date.getFirstDate(bToday);								// 1개월 전 첫째날
+	bLastDate = bToday.substring(0, 6) + Base.date.getLastDayOfMonth(bToday);	// 1개월 전의 마지막날
+	
+	fv_fspName = "ContractContinueRatePer";
+	
+	fv_targetDs = ds_list;
+	fv_targetDsTxt = "ds_list";
+	//fv_targetCntTxt = sta_gridListCnt1;
+	fv_targetGrd = grd_list;
+	
+	// 기준년월(달력) 날짜 지정
+	//div_search.cp_monthCal.setData(bToday);
+	
+// 	div_search.cbo_payNum.index = 0;
+// 	div_search.rdo_priceGbn.index = 0;
+// 	div_search.rdo_payGbn.index = 0;
+// 	div_search.rdo_caseGbn.index = 0;
+// 	
+	// 동적으로 체크박스 생성
+// 	fn_setChkBox("L");
+// 	fn_setChkBox("N");
+    
+	// 리스트 화면에서 받아온 아규먼트 정보
+	try {
+		fv_sCdDept = pv_sCdDept; // 조직변경시..상위조직코드
+	} catch(ex) {}
+}
+
+/**
+ * 공통코드 후처리
+ */
+function fn_afterOnload() {
+}
+]]></Script>
+  </Form>
+</FDL>

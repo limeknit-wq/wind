@@ -1,0 +1,580 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<FDL version="1.5">
+  <TypeDefinition url="..\default_typedef.xml"/>
+  <Form id="EmployeeSalaryPayTablePgm" classname="EmployeeSalaryPayTablePgm" inheritanceid="" position="absolute 0 0 1041 838" titletext="내근직 급여 테이블" onload="fn_onload">
+    <Layouts>
+      <Layout>
+        <Div id="div_search" taborder="0" position2="absolute l:0 r:0 t:0 h:43" positiontype="position2" scrollbars="none" class="div_WFSA_SearchBg">
+          <Layouts>
+            <Layout>
+              <Button id="btn_testCommonBtn" taborder="43" visible="false" position2="absolute r:0 w:16 t:1px h:18" style="background:cornflowerblue stretch 8,8 left top;" positiontype="position2"/>
+              <Static id="stc_09" text="20" visible="false" position2="absolute l:0 w:20 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_15" text="10" visible="false" position2="absolute l:20 r:20 t:31 h:10" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_35" text="10" visible="false" position2="absolute l:20 r:20 t:0 h:10" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="sta_cdAuthority" text="사용유무" class="sta_WFSA_Label" position2="absolute l:294 w:75 t:10 h:21" positiontype="position2"/>
+              <Static id="stc_01" text="15" visible="false" position2="absolute l:352 w:15 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Combo id="cbo_YN" taborder="44" text="- 전체 -" codecolumn="codecolumn" datacolumn="datacolumn" index="0" position2="absolute l:367 w:79 t:10 h:21" positiontype="position2">
+                <Dataset id="innerdataset">
+                  <ColumnInfo>
+                    <Column id="codecolumn" size="256"/>
+                    <Column id="datacolumn" size="256"/>
+                  </ColumnInfo>
+                  <Rows>
+                    <Row>
+                      <Col id="codecolumn"/>
+                      <Col id="datacolumn">- 전체 -</Col>
+                    </Row>
+                    <Row>
+                      <Col id="codecolumn">T</Col>
+                      <Col id="datacolumn">사용</Col>
+                    </Row>
+                    <Row>
+                      <Col id="codecolumn">F</Col>
+                      <Col id="datacolumn">미사용</Col>
+                    </Row>
+                  </Rows>
+                </Dataset>
+              </Combo>
+              <Static id="stc_03" text="15" visible="false" position2="absolute l:78 w:15 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="sta_cdAuthority00" text="적용년월" class="sta_WFSA_Label" position2="absolute l:20 w:73 t:10 h:21" positiontype="position2"/>
+              <Static id="stc_02" text="15" visible="false" position2="absolute l:280 w:15 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <cp_periodMonthCal id="cp_periodMonthCal00" position2="absolute l:93 w:194 t:10 h:21" titletext="Period Month" taborder="45" text="cp_periodMonthCal00" scrollbars="none" positiontype="position2"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Static id="stc_40" text="15" visible="false" position="absolute 0 43 1041 58" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <Static id="st_STitle" text="내근직 급여 테이블" class="sta_WF_SubTitle" position2="absolute l:2 w:174 t:53 h:22" positiontype="position2"/>
+        <PopupDiv id="pdp_commonBtn" text="PopupDiv00" position2="absolute l:1059 w:350 t:126 h:42" positiontype="position2" style="background:lightsteelblue;" visible="false">
+          <Layouts>
+            <Layout>
+              <Button id="btn_excel" taborder="42" text="엑셀" onclick="fn_excel" position2="absolute l:290 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_print" taborder="43" text="출력" onclick="fn_print" position2="absolute l:232 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_search" taborder="44" text="조회" onclick="fn_search" position2="absolute l:175 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_delete" taborder="45" text="삭제" onclick="fn_delete" position2="absolute l:117 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_new" taborder="46" text="신규" onclick="fn_new" position2="absolute l:60 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_save" taborder="47" text="저장" onclick="fn_save" position2="absolute l:3 w:56 t:4 h:34" positiontype="position2"/>
+            </Layout>
+          </Layouts>
+        </PopupDiv>
+        <exGrid id="exGrid00" taborder="2" autoenter="select" useinputpanel="false" cellmovingtype="col" position2="absolute l:1 r:1 t:87 b:1" positiontype="position2" tooltiptype="hover" UseSort="false" UseAllCheck="false" UseFilter="false" UseFixCol="false" UseFind="false" UseExport="false" binddataset="ds_list" cellsizingtype="col" cellsizebandtype="allband">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="40"/>
+                <Column size="70"/>
+                <Column size="80"/>
+                <Column size="50"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="200"/>
+              </Columns>
+              <Rows>
+                <Row size="24" band="head"/>
+                <Row size="24" band="head"/>
+                <Row size="24"/>
+              </Rows>
+              <Band id="head">
+                <Cell rowspan="2" text="NO" taborder="undefined"/>
+                <Cell col="1" rowspan="2">
+                  <Cell text="급여"/>
+                  <Cell row="1" text="지급월"/>
+                </Cell>
+                <Cell col="2" rowspan="2" text="직책"/>
+                <Cell col="3" rowspan="2">
+                  <Cell text="사용"/>
+                  <Cell row="1" text="유무"/>
+                </Cell>
+                <Cell col="4" rowspan="2">
+                  <Cell text="기본급"/>
+                  <Cell row="1" text="(월급여)"/>
+                </Cell>
+                <Cell col="5" rowspan="2">
+                  <Cell text="식대비"/>
+                  <Cell row="1" text="(비과세)"/>
+                </Cell>
+                <Cell col="6" rowspan="2">
+                  <Cell text="자가운전비"/>
+                  <Cell row="1" text="(비과세)"/>
+                </Cell>
+                <Cell col="7" rowspan="2" text="상여금"/>
+                <Cell col="8" rowspan="2" text="선지급수당"/>
+                <Cell col="9" rowspan="2" text="기타수당"/>
+                <Cell col="10" colspan="4" text="본인부담"/>
+                <Cell col="14" rowspan="2" text="근로소득세"/>
+                <Cell col="15" rowspan="2" text="지방소득세"/>
+                <Cell col="16" rowspan="2" text="농특세"/>
+                <Cell col="17" colspan="2" text="연말정산"/>
+                <Cell col="19" rowspan="2" text="기타공제"/>
+                <Cell col="20" colspan="5" text="회사부담"/>
+                <Cell col="25" rowspan="2" text="퇴직부담금"/>
+                <Cell col="26" rowspan="2" text="추가공제"/>
+                <Cell col="27" rowspan="2" text="지급총액"/>
+                <Cell col="28" rowspan="2" text="본인부담합계"/>
+                <Cell col="29" rowspan="2" text="회사부담합계"/>
+                <Cell col="30" rowspan="2" text="공제총액"/>
+                <Cell col="31" rowspan="2" text="차감지급액"/>
+                <Cell col="32" rowspan="2" text="비고"/>
+                <Cell row="1" col="10" text="국민연금"/>
+                <Cell row="1" col="11" text="건강보험"/>
+                <Cell row="1" col="12" text="요양보험"/>
+                <Cell row="1" col="13" text="고용보험"/>
+                <Cell row="1" col="17" text="환급소득세"/>
+                <Cell row="1" col="18" text="환급주민세"/>
+                <Cell row="1" col="20" text="국민연금"/>
+                <Cell row="1" col="21" text="건강보험"/>
+                <Cell row="1" col="22" text="요양보험"/>
+                <Cell row="1" col="23" text="고용보험"/>
+                <Cell row="1" col="24" text="산재보험"/>
+              </Band>
+              <Band id="body">
+                <Cell style="align:center;" text="expr:currow+1"/>
+                <Cell col="1" edittype="expr: (getRowType(currow) == Dataset.ROWTYPE_INSERT) ? 'normal' : 'none'" style="align:center;accessibility:enable all '급여지급월' '';" text="bind:APP_YYMM" mask="@@@@-@@" editdisplay="edit" calendardisplaynulltype="none"/>
+                <Cell col="2" edittype="expr: (getRowType(currow) == Dataset.ROWTYPE_INSERT) ? 'combo' : 'none'" style="align:center;accessibility:enable all '직책' '';" text="bind:CD_JOBRES" combodisplayrowcount="10"/>
+                <Cell col="3" edittype="combo" style="align:center;accessibility:enable all '사용유무' '';" text="bind:YN_USE"/>
+                <Cell col="4" displaytype="number" edittype="normal" editfilter="number" style="align:right;" text="bind:BASE_SALARY"/>
+                <Cell col="5" displaytype="number" edittype="normal" editfilter="number" style="align:right;" text="bind:NOTAX_FOOD"/>
+                <Cell col="6" displaytype="number" edittype="normal" editfilter="number" style="align:right;" text="bind:NOTAX_CAR"/>
+                <Cell col="7" displaytype="number" edittype="normal" editfilter="number" style="align:right;" text="bind:BONUS_AMT"/>
+                <Cell col="8" displaytype="number" edittype="normal" editfilter="number" style="align:right;" text="bind:PREPAY_AMT"/>
+                <Cell col="9" displaytype="number" edittype="normal" editfilter="number" style="align:right;" text="bind:ETC_AMT"/>
+                <Cell col="10" displaytype="number" edittype="normal" editfilter="number" style="align:right;" text="bind:PS_FOURINS1"/>
+                <Cell col="11" displaytype="number" edittype="normal" editfilter="number" style="align:right;" text="bind:PS_FOURINS2"/>
+                <Cell col="12" displaytype="number" edittype="normal" editfilter="number" style="align:right;" text="bind:PS_FOURINS3"/>
+                <Cell col="13" displaytype="number" edittype="normal" editfilter="number" style="align:right;" text="bind:PS_FOURINS4"/>
+                <Cell col="14" displaytype="number" edittype="normal" editfilter="number" style="align:right;" text="bind:TAX_INCOME"/>
+                <Cell col="15" displaytype="number" edittype="normal" editfilter="number" style="align:right;" text="bind:TAX_AREA"/>
+                <Cell col="16" displaytype="number" edittype="normal" editfilter="number" style="align:right;" text="bind:TAX_RURAL"/>
+                <Cell col="17" displaytype="number" edittype="normal" editfilter="number" style="align:right;" text="bind:RTNTAX_INCOME"/>
+                <Cell col="18" displaytype="number" edittype="normal" editfilter="number" style="align:right;" text="bind:RTNTAX_AREA"/>
+                <Cell col="19" displaytype="number" edittype="normal" editfilter="number" style="align:right;" text="bind:ETC_DEDUCT"/>
+                <Cell col="20" displaytype="number" edittype="normal" editfilter="number" style="align:right;" text="bind:CP_FOURINS1"/>
+                <Cell col="21" displaytype="number" edittype="normal" editfilter="number" style="align:right;" text="bind:CP_FOURINS2"/>
+                <Cell col="22" displaytype="number" edittype="normal" editfilter="number" style="align:right;" text="bind:CP_FOURINS3"/>
+                <Cell col="23" displaytype="number" edittype="normal" editfilter="number" style="align:right;" text="bind:CP_FOURINS4"/>
+                <Cell col="24" displaytype="number" edittype="normal" editfilter="number" style="align:right;" text="bind:CP_FOURINS5"/>
+                <Cell col="25" displaytype="number" edittype="normal" editfilter="number" style="align:right;" text="bind:RETIRE_FUND"/>
+                <Cell col="26" displaytype="number" editfilter="number" style="align:right;" text="bind:ADD_DEDUCT"/>
+                <Cell col="27" displaytype="number" edittype="normal" editfilter="number" style="align:right;" text="bind:PAY_TOTAL"/>
+                <Cell col="28" displaytype="number" edittype="normal" editfilter="number" style="align:right;" text="bind:PERS_TOTAL"/>
+                <Cell col="29" displaytype="number" edittype="normal" editfilter="number" style="align:right;" text="bind:CORP_TOTAL"/>
+                <Cell col="30" displaytype="number" edittype="normal" editfilter="number" style="align:right;" text="bind:DEDUCT_TOTAL"/>
+                <Cell col="31" displaytype="number" edittype="normal" editfilter="number" style="align:right;" text="bind:SALARY_AMOUNT"/>
+                <Cell col="32" edittype="normal" text="bind:ETC_REMARK"/>
+              </Band>
+            </Format>
+          </Formats>
+        </exGrid>
+        <Static id="stc_00" text="3" visible="false" position="absolute 765 84 1039 87" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <Button id="btn_02" taborder="3" text="행삭제" onclick="btn_02_onclick" class="btn_WF_GridDel" position2="absolute r:65 w:61 t:66 h:18" positiontype="position2"/>
+        <Button id="btn_01" taborder="4" text="행추가" onclick="btn_01_onclick" class="btn_WF_GridAdd" position2="absolute r:130 w:61 t:66 h:18" positiontype="position2"/>
+        <Static id="sta_gridListCnt" text="[총 &lt;b v='true'&gt;0&lt;/b&gt; 건]" usedecorate="true" class="sta_WF_GridCount" position2="absolute r:197 w:108 t:66 h:18" positiontype="position2"/>
+        <Button id="btn_03" taborder="5" text="행복사" class="btn_WF_GridCopy" position2="absolute r:1 w:61 t:66 h:18" positiontype="position2" onclick="btn_03_onclick"/>
+      </Layout>
+    </Layouts>
+    <Objects>
+      <Dataset id="ds_list" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false" oncolumnchanged="ds_list_oncolumnchanged">
+        <ColumnInfo>
+          <Column id="APP_YYMM" size="6" type="STRING"/>
+          <Column id="CD_JOBRES" size="10" type="STRING"/>
+          <Column id="YN_USE" size="1" type="STRING"/>
+          <Column id="BASE_SALARY" size="20" type="BIGDECIMAL"/>
+          <Column id="NOTAX_FOOD" size="20" type="BIGDECIMAL"/>
+          <Column id="NOTAX_CAR" size="20" type="BIGDECIMAL"/>
+          <Column id="BONUS_AMT" size="20" type="BIGDECIMAL"/>
+          <Column id="PREPAY_AMT" size="20" type="BIGDECIMAL"/>
+          <Column id="ETC_AMT" size="20" type="BIGDECIMAL"/>
+          <Column id="PS_FOURINS1" size="20" type="BIGDECIMAL"/>
+          <Column id="PS_FOURINS2" size="20" type="BIGDECIMAL"/>
+          <Column id="PS_FOURINS3" size="20" type="BIGDECIMAL"/>
+          <Column id="PS_FOURINS4" size="20" type="BIGDECIMAL"/>
+          <Column id="TAX_INCOME" size="20" type="BIGDECIMAL"/>
+          <Column id="TAX_AREA" size="20" type="BIGDECIMAL"/>
+          <Column id="TAX_RURAL" size="20" type="BIGDECIMAL"/>
+          <Column id="RTNTAX_INCOME" size="20" type="BIGDECIMAL"/>
+          <Column id="RTNTAX_AREA" size="20" type="BIGDECIMAL"/>
+          <Column id="ETC_DEDUCT" size="20" type="BIGDECIMAL"/>
+          <Column id="CP_FOURINS1" size="20" type="BIGDECIMAL"/>
+          <Column id="CP_FOURINS2" size="20" type="BIGDECIMAL"/>
+          <Column id="CP_FOURINS3" size="20" type="BIGDECIMAL"/>
+          <Column id="CP_FOURINS4" size="20" type="BIGDECIMAL"/>
+          <Column id="CP_FOURINS5" size="20" type="BIGDECIMAL"/>
+          <Column id="RETIRE_FUND" size="20" type="BIGDECIMAL"/>
+          <Column id="ADD_DEDUCT" type="BIGDECIMAL" size="20"/>
+          <Column id="PAY_TOTAL" size="20" type="BIGDECIMAL"/>
+          <Column id="PERS_TOTAL" size="20" type="BIGDECIMAL"/>
+          <Column id="CORP_TOTAL" size="20" type="BIGDECIMAL"/>
+          <Column id="DEDUCT_TOTAL" size="20" type="BIGDECIMAL"/>
+          <Column id="SALARY_AMOUNT" size="20" type="BIGDECIMAL"/>
+          <Column id="ETC_REMARK" size="100" type="STRING"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_input" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="YN_USE" size="2" type="STRING"/>
+          <Column id="SAPP_YYMM" size="12" type="STRING"/>
+          <Column id="EAPP_YYMM" size="12" type="STRING"/>
+        </ColumnInfo>
+        <Rows>
+          <Row/>
+        </Rows>
+      </Dataset>
+    </Objects>
+    <Script type="xscript4.0"><![CDATA[// /********************************************************************************
+//  * Name			: EmployeeSalaryPayTablePgm.xfdl
+//  * Title			: 내근직 급여 테이블
+//  * Desc			: 내근직 급여 테이블
+//  * 작성자		: 손혜진
+//  * 작성일		: 2016.04.20
+//  * 변경사항	:  
+//  *******************************************************************************/
+/*===============================================================================
+ * 1.FORM 변수 선언 영역
+ *=============================================================================*/
+ include "lib::comLib.xjs"; //공통함수 호출
+
+var fv_Date;
+
+
+/*===============================================================================
+ * 2. Form oninit/onload event 처리
+ *=============================================================================*/
+/**
+ * 화면 온로드 이벤트
+ */
+function fn_onload(obj:Form, e:LoadEventInfo)
+{
+	gfn_loadForm(obj);
+
+	
+	//밸리데이션 설정
+	exGrid00.valid = "APP_YYMM|required^CD_JOBRES|required^YN_USE|required";
+
+	//공통코드 설정
+	var param = [
+
+			 {code:"IS10", dsName:"ds_IS10", targetObj:exGrid00, bindcolumn:"CD_JOBRES",edit:"false"} // 직책
+	         ,{code:"IS98", dsName:"ds_IS98", targetObj:exGrid00, bindcolumn:"YN_USE",edit:"false"} // 상태
+
+		];
+		
+	//공통코드 가져오기
+	gfn_comCode(param);	
+	
+	
+	// 조회 조건 날짜 셋팅
+	var today = Base.date.getDate();
+	var bToday = Base.date.addMonth(today, -1);
+	
+	div_search.cp_periodMonthCal00.setData([bToday, today]);
+	
+}  
+
+
+/**
+ * 공통코드 후처리
+ */
+function fn_afterOnload()
+{
+    
+}
+
+/*===============================================================================
+ * 3.FORM 공통 FUNCTION 영역 
+ *=============================================================================*/
+ 
+/**
+ * 조회
+ */
+function fn_search()
+{
+	var sDateS = div_search.cp_periodMonthCal00.getData()[0];
+	var sDateE = div_search.cp_periodMonthCal00.getData()[1];
+	var sYN	= comSys.transNullToEmpty(div_search.cbo_YN.value);
+	
+	
+	
+		ds_input.setColumn(0,"YN_USE",sYN);
+		ds_input.setColumn(0,"SAPP_YYMM",sDateS);
+		ds_input.setColumn(0,"EAPP_YYMM",sDateE);
+		
+		
+		fsp_clear();
+		fsp_addSearch("account:EmployeeSalaryPayTablePgm_s", false);
+		// connect the server 
+		fsp_callService(
+			""
+			,""
+			,"ds_input=ds_input"	// inDs
+			,"ds_list=ds_output"	// outDs
+			,""// args 
+			,"fn_afterSearch"
+			,true
+			);
+}
+
+/**
+ * 저장 호출
+ */
+function fn_save()
+{	
+
+    
+     //저장할(변경또는 추가) 데이터가 없으면 취소
+    if(!comSys.isDsUpdateChk(ds_list))
+    {
+        comSys.showMsg("I0010","I");
+        
+        return;
+    }
+    
+    //밸리데이션 체크
+   
+   if(!comValid.isValid(exGrid00)) return;
+
+
+   
+    //저장하시겠습니까 질의
+    if(comSys.showMsg("C0001","Q"))
+    {
+        
+		fsp_clear();
+		fsp_addSave(
+			"account:EmployeeSalaryPayTablePgm_iu"	// insert
+			, "account:EmployeeSalaryPayTablePgm_iu"	// update
+			, "account:EmployeeSalaryPayTablePgm_d"	// delete
+			, ""	// flag column 명
+			, ""	// key sql id
+			, 0	// key 증가 값
+			, "" 
+			, 0 
+			, "N"	// 실행타입
+		);
+		// 서버 호출 
+		
+		
+		fsp_callService(
+			""
+			,""
+			,"ds_input=ds_list:U"	// inDs
+			,""	// outDs
+			,""	// args 
+			,"fn_afterSave"
+			,false
+		);
+	}
+}
+
+
+/**
+ * 행추가
+ */
+function btn_01_onclick(obj:Button,  e:ClickEventInfo)
+{	    
+	//기본값 셋팅
+		var nRow = ds_list.addRow();
+		
+		
+		ds_list.setColumn(nRow,"BASE_SALARY",0);
+		ds_list.setColumn(nRow,"BASE_SALARY",0);
+		ds_list.setColumn(nRow,"NOTAX_FOOD",0); 
+		ds_list.setColumn(nRow,"NOTAX_CAR",0);
+		ds_list.setColumn(nRow,"BONUS_AMT",0);
+		ds_list.setColumn(nRow,"PREPAY_AMT",0);
+		ds_list.setColumn(nRow,"ETC_AMT",0);
+		ds_list.setColumn(nRow,"PS_FOURINS1",0);
+		ds_list.setColumn(nRow,"PS_FOURINS2",0);
+		ds_list.setColumn(nRow,"PS_FOURINS3",0);
+		ds_list.setColumn(nRow,"PS_FOURINS4",0);
+		ds_list.setColumn(nRow,"TAX_INCOME",0);
+		ds_list.setColumn(nRow,"TAX_AREA",0);
+		ds_list.setColumn(nRow,"TAX_RURAL",0);
+		ds_list.setColumn(nRow,"RTNTAX_INCOME",0);
+		ds_list.setColumn(nRow,"RTNTAX_AREA",0);
+		ds_list.setColumn(nRow,"ETC_DEDUCT",0);
+		ds_list.setColumn(nRow,"CP_FOURINS1",0);
+		ds_list.setColumn(nRow,"CP_FOURINS2",0);
+		ds_list.setColumn(nRow,"CP_FOURINS3",0);
+		ds_list.setColumn(nRow,"CP_FOURINS4",0);
+		ds_list.setColumn(nRow,"CP_FOURINS5",0);
+		ds_list.setColumn(nRow,"RETIRE_FUND",0);
+		ds_list.setColumn(nRow,"PAY_TOTAL",0);
+		ds_list.setColumn(nRow,"PERS_TOTAL",0);
+		ds_list.setColumn(nRow,"CORP_TOTAL",0);
+		ds_list.setColumn(nRow,"DEDUCT_TOTAL",0);
+		ds_list.setColumn(nRow,"SALARY_AMOUNT",0);
+		ds_list.setColumn(nRow,"ADD_DEDUCT",0);
+
+                   	
+}
+
+
+/**
+ * 행삭제
+ */
+function btn_02_onclick(obj:Button,  e:ClickEventInfo)
+{
+	ds_list.enableevent = false;
+	ds_list.deleteRow(ds_list.rowposition);
+	ds_list.enableevent = true;
+
+}
+
+/**
+ * 행복사
+ */
+function btn_03_onclick(obj:Button,  e:ClickEventInfo)
+{
+	
+	if (ds_list.rowcount == 0)
+        {
+            alert("복사할 행이 없습니다.")
+            return;
+        }
+	
+	var sRP = ds_list.rowposition
+	
+	var nRow = ds_list.addRow();
+	
+        ds_list.copyRow(nRow,ds_list,sRP);
+
+}
+
+/**
+ * 엑셀 다운로드 호출
+ */
+function fn_excel() {
+
+
+if(comSys.showMsg(" 엑셀Export 작업을 진행하시겠습니까?","Q")){ 
+      comSys.exportExcel2(exGrid00, "","Sheet1",false);   
+   }
+
+}
+
+ /**
+ * 출력
+ */
+
+function fn_print()
+{
+this. print(false);
+}
+
+/*===============================================================================
+* 4.CALLBACK 콜백 처리부분
+*=============================================================================*/
+/**
+ * 조회 콜백
+ */
+
+function fn_afterSearch(ErrorCode, ErrorMsg)
+{	
+	sta_gridListCnt.text = comSys.getGridRowCntText(ds_list);
+		
+
+}
+
+
+/**
+ * 저장 콜백
+ */
+function fn_afterSave(ErrorCode, ErrorMsg) 
+{
+    if(ErrorCode > -1)
+    {
+        comSys.showMsg("I0004","I");
+        
+        fn_search();
+        
+    }
+}
+
+
+/*===============================================================================
+* 5.사용자 FUNCTION 영역
+*=============================================================================*/
+
+
+
+
+/*===============================================================================
+* 6.각 COMPONENT 별 EVENT 영역
+*=============================================================================*/
+
+
+
+
+function ds_list_oncolumnchanged(obj:Dataset, e:DSColChangeEventInfo)
+{	
+	if(e.columnid == "BASE_SALARY" 	|| e.columnid == "NOTAX_FOOD" 	|| e.columnid == "NOTAX_CAR" 	|| e.columnid == "BONUS_AMT" 	|| 
+	   e.columnid == "PREPAY_AMT" 	|| e.columnid == "ETC_AMT" 		|| e.columnid == "PS_FOURINS1" 	|| e.columnid == "PS_FOURINS2"	||
+	   e.columnid == "PS_FOURINS3" 	|| e.columnid == "PS_FOURINS4" 	|| e.columnid == "TAX_INCOME" 	|| e.columnid == "TAX_AREA" 	||
+       e.columnid == "TAX_RURAL" 	|| e.columnid == "RTNTAX_INCOME"|| e.columnid == "RTNTAX_AREA" 	|| e.columnid == "ETC_DEDUCT" 	|| 
+       e.columnid == "CP_FOURINS1"  || e.columnid == "CP_FOURINS2" 	|| e.columnid == "CP_FOURINS3" 	|| e.columnid == "CP_FOURINS4" 	|| 
+       e.columnid == "CP_FOURINS5" 	|| e.columnid == "RETIRE_FUND" 	|| e.columnid == "ADD_DEDUCT" 	|| e.columnid == "PAY_TOTAL" 	||
+       e.columnid == "PERS_TOTAL" 	|| e.columnid == "CORP_TOTAL" 	|| e.columnid == "DEDUCT_TOTAL" || e.columnid == "SALARY_AMOUNT" )
+       {
+			//지급총액
+			ds_list.setColumn(e.row,"PAY_TOTAL",  ds_list.getColumn(e.row,"BASE_SALARY")
+                                                + ds_list.getColumn(e.row,"NOTAX_FOOD")
+                                                + ds_list.getColumn(e.row,"NOTAX_CAR"));
+            //본인부담합계
+            ds_list.setColumn(e.row,"PERS_TOTAL",  ds_list.getColumn(e.row,"PS_FOURINS1")
+                                               + ds_list.getColumn(e.row,"PS_FOURINS2")
+                                               + ds_list.getColumn(e.row,"PS_FOURINS3")
+                                               + ds_list.getColumn(e.row,"PS_FOURINS4")
+                                               + ds_list.getColumn(e.row,"TAX_INCOME")
+                                               + ds_list.getColumn(e.row,"TAX_AREA")
+                                               + ds_list.getColumn(e.row,"ETC_DEDUCT"));
+            //회사부담합계                                           
+            ds_list.setColumn(e.row,"CORP_TOTAL",ds_list.getColumn(e.row,"CP_FOURINS1")
+                                               + ds_list.getColumn(e.row,"CP_FOURINS2")
+                                               + ds_list.getColumn(e.row,"CP_FOURINS3")
+                                               + ds_list.getColumn(e.row,"CP_FOURINS4")
+                                               + ds_list.getColumn(e.row,"CP_FOURINS5")
+                                               + ds_list.getColumn(e.row,"RETIRE_FUND")
+                                               + ds_list.getColumn(e.row,"ADD_DEDUCT"));
+            //공제총액                                                
+            ds_list.setColumn(e.row,"DEDUCT_TOTAL",ds_list.getColumn(e.row,"PS_FOURINS1")
+                                                 + ds_list.getColumn(e.row,"PS_FOURINS2")
+                                                 + ds_list.getColumn(e.row,"PS_FOURINS3")
+                                                 + ds_list.getColumn(e.row,"PS_FOURINS4")
+                                                 + ds_list.getColumn(e.row,"TAX_INCOME")
+                                                 + ds_list.getColumn(e.row,"TAX_AREA")
+                                                 + ds_list.getColumn(e.row,"ETC_DEDUCT")
+                                                 + ds_list.getColumn(e.row,"ADD_DEDUCT"));
+            
+            //차감지급액                                                  
+            ds_list.setColumn(e.row,"SALARY_AMOUNT",ds_list.getColumn(e.row,"PAY_TOTAL")-ds_list.getColumn(e.row,"PERS_TOTAL"));
+	                                                
+	}
+}
+]]></Script>
+  </Form>
+</FDL>

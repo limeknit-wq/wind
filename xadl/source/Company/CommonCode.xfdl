@@ -1,0 +1,776 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<FDL version="1.5">
+  <TypeDefinition url="..\default_typedef.xml"/>
+  <Form id="CommonCode" classname="BasicCode_SHJ" inheritanceid="" position="absolute 0 0 1041 838" titletext="공통코드" onload="fn_onload">
+    <Layouts>
+      <Layout>
+        <Static id="stc_40" text="15" visible="false" position="absolute 0 43 1041 58" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <PopupDiv id="pdp_commonBtn" text="PopupDiv00" position2="absolute l:1059 w:350 t:126 h:42" positiontype="position2" style="background:lightsteelblue;" visible="false">
+          <Layouts>
+            <Layout>
+              <Button id="btn_excel" taborder="18" text="엑셀" onclick="fn_excel" position2="absolute l:290 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_print" taborder="19" text="출력" onclick="fn_print" position2="absolute l:232 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_search" taborder="20" text="조회" onclick="fn_search" position2="absolute l:175 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_delete" taborder="21" text="삭제" onclick="fn_delete" position2="absolute l:117 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_edit" taborder="22" text="수정" onclick="fn_edit" position2="absolute l:60 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_save" taborder="23" text="저장" onclick="fn_save" position2="absolute l:3 w:56 t:4 h:34" positiontype="position2"/>
+            </Layout>
+          </Layouts>
+        </PopupDiv>
+        <Div id="div_search" taborder="2" position2="absolute l:0 r:0 t:0 h:43" positiontype="position2" scrollbars="none" class="div_WFSA_SearchBg">
+          <Layouts>
+            <Layout>
+              <Static id="sta_cdParentSearch" text="시스템분류" onclick="div_search_sta_cdParentSearch_onclick" class="sta_WFSA_Label" position2="absolute l:1.92% w:8.37% t:24.39% h:51.22%" positiontype="position2"/>
+              <Combo id="cbo_sysGbn" taborder="1" position2="absolute l:10.39% w:10.59% t:24.39% h:51.22%" positiontype="position2" codecolumn="codecolumn" datacolumn="datacolumn" index="0" text="--전체--" onitemchanged="div_search_cbo_sysGbn_onitemchanged">
+                <Dataset id="innerdataset">
+                  <ColumnInfo>
+                    <Column id="codecolumn" size="256"/>
+                    <Column id="datacolumn" size="256"/>
+                  </ColumnInfo>
+                  <Rows>
+                    <Row>
+                      <Col id="codecolumn"/>
+                      <Col id="datacolumn">--전체--</Col>
+                    </Row>
+                    <Row>
+                      <Col id="codecolumn">HU</Col>
+                      <Col id="datacolumn">인사행정</Col>
+                    </Row>
+                    <Row>
+                      <Col id="codecolumn">IS</Col>
+                      <Col id="datacolumn">수수료정산</Col>
+                    </Row>
+                    <Row>
+                      <Col id="codecolumn">SY</Col>
+                      <Col id="datacolumn">시스템관리</Col>
+                    </Row>
+                    <Row>
+                      <Col id="codecolumn">CRM</Col>
+                      <Col id="datacolumn">RMS</Col>
+                    </Row>
+                    <Row>
+                      <Col id="codecolumn">RM</Col>
+                      <Col id="datacolumn">RMS관리</Col>
+                    </Row>
+                    <Row>
+                      <Col id="codecolumn">BT</Col>
+                      <Col id="datacolumn">협력사업무</Col>
+                    </Row>
+                    <Row>
+                      <Col id="codecolumn">SM</Col>
+                      <Col id="datacolumn">스마트폰</Col>
+                    </Row>
+                    <Row>
+                      <Col id="codecolumn">BD</Col>
+                      <Col id="datacolumn">점포관리</Col>
+                    </Row>
+                    <Row>
+                      <Col id="codecolumn">CA</Col>
+                      <Col id="datacolumn">자동차</Col>
+                    </Row>
+                    <Row>
+                      <Col id="codecolumn">INF</Col>
+                      <Col id="datacolumn">인터페이스</Col>
+                    </Row>
+                  </Rows>
+                </Dataset>
+              </Combo>
+              <Static id="sta_nmProgram" text="분류코드" class="sta_WFSA_Label" position2="absolute l:22.33% w:6.64% t:24.39% h:51.22%" positiontype="position2"/>
+              <Edit id="edt_gbnCode" taborder="0" position2="absolute l:29.64% w:13.47% t:24.39% h:51.22%" positiontype="position2" oneditclick="div_search_edt_gbnCode_oneditclick" onkeyup="fn_enterSearch"/>
+              <Button id="btn_testCommonBtn" taborder="4" visible="false" position2="absolute r:0% w:1.54% t:2.44% h:43.9%" style="background:cornflowerblue stretch 8,8 left top;" positiontype="position2"/>
+              <Static id="sta_url" text="분류명" class="sta_WFSA_Label" position2="absolute l:44.66% w:5.39% t:24.39% h:51.22%" positiontype="position2"/>
+              <Edit id="edt_gbnName" taborder="2" position2="absolute l:50.63% w:13.47% t:24.39% h:51.22%" positiontype="position2" oneditclick="div_search_edt_gbnName_oneditclick" onkillfocus="div_search_edt_gbnName_onkillfocus" onkeyup="fn_enterSearch"/>
+              <Static id="stc_09" text="20" visible="false" position2="absolute l:0 w:20 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_15" text="10" visible="false" position2="absolute l:20 r:20 t:31 h:10" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_10" text="15" visible="false" position2="absolute l:218 w:15 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_00" text="15" visible="false" position2="absolute l:93 w:15 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_01" text="15" visible="false" position2="absolute l:293 w:15 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_02" text="15" visible="false" position2="absolute l:448 w:15 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_03" text="15" visible="false" position2="absolute l:511 w:15 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_05" text="15" visible="false" position2="absolute l:666 w:15 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_04" text="15" visible="false" position2="absolute l:730 w:15 t:10 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="sta_url00" text="코드명" class="sta_WFSA_Label" position2="absolute l:65.74% w:5.39% t:24.39% h:51.22%" positiontype="position2"/>
+              <Edit id="edt_gbnCDName" taborder="3" position2="absolute l:71.7% w:13.47% t:24.39% h:51.22%" positiontype="position2" oneditclick="div_search_edt_gbnCDName_oneditclick" onkillfocus="div_search_edt_gbnCDName_onkillfocus" onkeyup="fn_enterSearch"/>
+              <Static id="stc_35" text="10" visible="false" position2="absolute l:20 r:20 t:0 h:10" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Static id="Static02" text="분류" class="sta_WF_SubTitle" position2="absolute l:2 w:16.14% t:6.32% h:2.63%" positiontype="position2" onclick="Static02_onclick"/>
+        <Static id="sta_gridListCnt" text="[총 &lt;b v='true'&gt;0&lt;/b&gt; 건]" usedecorate="true" class="sta_WF_GridCount" position2="absolute r:12.97% w:10.66% t:7.04% h:2.27%" positiontype="position2"/>
+        <Button id="btn_01" taborder="3" text="행추가" onclick="btn_01_onclick" class="btn_WF_GridAdd" position2="absolute r:6.44% w:6.05% t:6.92% h:2.27%" positiontype="position2"/>
+        <Button id="btn_02" taborder="4" text="행삭제" onclick="btn_02_onclick" class="btn_WF_GridDel" position2="absolute r:1 w:6.05% t:6.92% h:2.27%" positiontype="position2"/>
+        <exGrid id="grd_list" taborder="5" binddataset="ds_list" useinputpanel="false" cellsizingtype="col" autofittype="none" treeusecheckbox="false" position2="absolute l:1 w:99.81% t:9.55% h:29.47%" positiontype="position2" autoenter="select" cellsizebandtype="allband" UseAllCheck="true" UseCopy="true" UseExport="true" UseFilter="true" UseFind="true" UseFixCol="true" UseSort="true">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="100" band="left"/>
+                <Column size="190" band="left"/>
+                <Column size="90"/>
+                <Column size="105"/>
+                <Column size="105"/>
+                <Column size="105"/>
+                <Column size="105"/>
+                <Column size="105"/>
+                <Column size="105"/>
+                <Column size="105"/>
+                <Column size="105"/>
+                <Column size="105"/>
+                <Column size="105"/>
+                <Column size="95"/>
+                <Column size="95"/>
+                <Column size="95"/>
+                <Column size="95"/>
+                <Column size="244"/>
+              </Columns>
+              <Rows>
+                <Row size="30" band="head"/>
+                <Row size="24"/>
+              </Rows>
+              <Band id="head">
+                <Cell displaytype="normal" style="background:#dadadaff;" text="분류코드"/>
+                <Cell col="1" displaytype="normal" style="background:#dadadaff;" text="분류명"/>
+                <Cell col="2" text="사용유무"/>
+                <Cell col="3" text="문자관계1"/>
+                <Cell col="4" text="문자관계2"/>
+                <Cell col="5" text="문자관계3"/>
+                <Cell col="6" text="문자관계4"/>
+                <Cell col="7" text="문자관계5"/>
+                <Cell col="8" text="문자관계6"/>
+                <Cell col="9" text="문자관계7"/>
+                <Cell col="10" text="문자관계8"/>
+                <Cell col="11" text="문자관계9"/>
+                <Cell col="12" text="문자관계10"/>
+                <Cell col="13" text="숫자관계1"/>
+                <Cell col="14" text="숫자관계2"/>
+                <Cell col="15" text="숫자관계3"/>
+                <Cell col="16" text="숫자관계4"/>
+                <Cell col="17" text="비고"/>
+              </Band>
+              <Band id="body">
+                <Cell displaytype="normal" edittype="expr:(getRowType(currow) == Dataset.ROWTYPE_INSERT) ? 'normal' : 'none'" style="align:center;accessibility:enable all '분류코드' '';" text="bind:CL_CODE"/>
+                <Cell col="1" displaytype="normal" edittype="expr:(bDetailUpdate == false) ? 'normal' : 'none'" style="background: ;" text="bind:NM_CODE"/>
+                <Cell col="2" displaytype="checkbox" edittype="expr:(bDetailUpdate == false) ? 'checkbox' : 'none'" style="align:center;" text="bind:YN_USE" combodisplay="edit"/>
+                <Cell col="3" edittype="expr:(bDetailUpdate == false) ? 'normal' : 'none'" text="bind:STR_RELATION1"/>
+                <Cell col="4" edittype="expr:(bDetailUpdate == false) ? 'normal' : 'none'" text="bind:STR_RELATION2"/>
+                <Cell col="5" edittype="expr:(bDetailUpdate == false) ? 'normal' : 'none'" text="bind:STR_RELATION3"/>
+                <Cell col="6" edittype="expr:(bDetailUpdate == false) ? 'normal' : 'none'" text="bind:STR_RELATION4"/>
+                <Cell col="7" edittype="expr:(bDetailUpdate == false) ? 'normal' : 'none'" text="bind:STR_RELATION5"/>
+                <Cell col="8" edittype="expr:(bDetailUpdate == false) ? 'normal' : 'none'" text="bind:STR_RELATION6"/>
+                <Cell col="9" edittype="expr:(bDetailUpdate == false) ? 'normal' : 'none'" text="bind:STR_RELATION7"/>
+                <Cell col="10" edittype="expr:(bDetailUpdate == false) ? 'normal' : 'none'" text="bind:STR_RELATION8"/>
+                <Cell col="11" edittype="expr:(bDetailUpdate == false) ? 'normal' : 'none'" text="bind:STR_RELATION9"/>
+                <Cell col="12" edittype="expr:(bDetailUpdate == false) ? 'normal' : 'none'" text="bind:STR_RELATION10"/>
+                <Cell col="13" edittype="expr:(bDetailUpdate == false) ? 'normal' : 'none'" style="accessibility:enable all '숫자관계1' '';" text="bind:NUM_RELATION1"/>
+                <Cell col="14" edittype="expr:(bDetailUpdate == false) ? 'normal' : 'none'" style="accessibility:enable all '숫자관계2' '';" text="bind:NUM_RELATION2"/>
+                <Cell col="15" edittype="expr:(bDetailUpdate == false) ? 'normal' : 'none'" text="bind:NUM_RELATION3"/>
+                <Cell col="16" edittype="expr:(bDetailUpdate == false) ? 'normal' : 'none'" text="bind:NUM_RELATION4"/>
+                <Cell col="17" edittype="expr:(bDetailUpdate == false) ? 'normal' : 'none'" text="bind:NM_REMARK"/>
+              </Band>
+            </Format>
+          </Formats>
+        </exGrid>
+        <Static id="Static00" text="상세정보" onclick="Static02_onclick" class="sta_WF_SubTitle" position2="absolute l:2 w:16.14% t:40.21% h:2.63%" positiontype="position2"/>
+        <Static id="sta_gridListCnt00" text="[총 &lt;b v='true'&gt;0&lt;/b&gt; 건]" usedecorate="true" class="sta_WF_GridCount" position2="absolute r:12.97% w:10.66% t:40.69% h:2.27%" positiontype="position2"/>
+        <Button id="btn_03" taborder="6" text="행추가" class="btn_WF_GridAdd" position2="absolute r:6.44% w:6.05% t:40.81% h:2.27%" positiontype="position2" onclick="btn_03_onclick"/>
+        <Button id="btn_04" taborder="7" text="행삭제" onclick="btn_04_onclick" class="btn_WF_GridDel" position2="absolute r:0.1% w:6.05% t:40.81% h:2.27%" positiontype="position2"/>
+        <Static id="stc_00" text="15" visible="false" position="absolute 0 327 1041 342" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <exGrid id="grd_detail" taborder="8" binddataset="ds_detail" useinputpanel="false" cellsizingtype="col" treeusecheckbox="false" position2="absolute l:1 r:1 t:43.44% h:56.32%" positiontype="position2" autoenter="select" cellsizebandtype="allband" UseAllCheck="true" UseCopy="true" UseExport="true" UseFilter="true" UseFind="true" UseFixCol="true" UseSort="true">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="100" band="left"/>
+                <Column size="100" band="left"/>
+                <Column size="180" band="left"/>
+                <Column size="74"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="105"/>
+                <Column size="105"/>
+                <Column size="105"/>
+                <Column size="105"/>
+                <Column size="105"/>
+                <Column size="105"/>
+                <Column size="105"/>
+                <Column size="105"/>
+                <Column size="105"/>
+                <Column size="105"/>
+                <Column size="95"/>
+                <Column size="95"/>
+                <Column size="95"/>
+                <Column size="230"/>
+              </Columns>
+              <Rows>
+                <Row size="30" band="head"/>
+                <Row size="24"/>
+              </Rows>
+              <Band id="head">
+                <Cell style="background:#dadadaff;" text="분류코드"/>
+                <Cell col="1" displaytype="normal" style="background:#dadadaff;" text="상세코드"/>
+                <Cell col="2" displaytype="normal" style="background:#dadadaff;" text="코드명"/>
+                <Cell col="3" text="사용유무"/>
+                <Cell col="4" text="정렬순서"/>
+                <Cell col="5" text="문자관계1"/>
+                <Cell col="6" text="문자관계2"/>
+                <Cell col="7" text="문자관계3"/>
+                <Cell col="8" text="문자관계4"/>
+                <Cell col="9" text="문자관계5"/>
+                <Cell col="10" text="문자관계6"/>
+                <Cell col="11" text="문자관계7"/>
+                <Cell col="12" text="문자관계8"/>
+                <Cell col="13" text="문자관계9"/>
+                <Cell col="14" text="문자관계10"/>
+                <Cell col="15" text="숫자관계1"/>
+                <Cell col="16" text="숫자관계2"/>
+                <Cell col="17" text="숫자관계3"/>
+                <Cell col="18" text="숫자관계4"/>
+                <Cell col="19" text="비고"/>
+              </Band>
+              <Band id="body">
+                <Cell text="bind:CL_CODE"/>
+                <Cell col="1" displaytype="normal" edittype="expr:(getRowType(currow) == Dataset.ROWTYPE_INSERT) ? 'normal' : 'none'" style="align:center;accessibility:enable all '상세코드' '';" text="bind:CD_CODE"/>
+                <Cell col="2" displaytype="normal" edittype="expr:(bMainUpdate == false) ? 'normal' : 'none'" style="accessibility:enable all '코드명' '';" text="bind:NM_CODE"/>
+                <Cell col="3" displaytype="checkbox" edittype="expr:(bMainUpdate == false) ? 'checkbox' : 'none'" style="align:center;" text="bind:YN_USE"/>
+                <Cell col="4" edittype="expr:(bMainUpdate == false) ? 'normal' : 'none'" style="accessibility: ;" text="bind:NO_SORT"/>
+                <Cell col="5" edittype="expr:(bMainUpdate == false) ? 'normal' : 'none'" text="bind:STR_RELATION1"/>
+                <Cell col="6" edittype="expr:(bMainUpdate == false) ? 'normal' : 'none'" text="bind:STR_RELATION2"/>
+                <Cell col="7" edittype="expr:(bMainUpdate == false) ? 'normal' : 'none'" text="bind:STR_RELATION3"/>
+                <Cell col="8" edittype="expr:(bMainUpdate == false) ? 'normal' : 'none'" text="bind:STR_RELATION4"/>
+                <Cell col="9" edittype="expr:(bMainUpdate == false) ? 'normal' : 'none'" text="bind:STR_RELATION5"/>
+                <Cell col="10" edittype="expr:(bMainUpdate == false) ? 'normal' : 'none'" text="bind:STR_RELATION6"/>
+                <Cell col="11" edittype="expr:(bMainUpdate == false) ? 'normal' : 'none'" text="bind:STR_RELATION7"/>
+                <Cell col="12" edittype="expr:(bMainUpdate == false) ? 'normal' : 'none'" text="bind:STR_RELATION8"/>
+                <Cell col="13" edittype="expr:(bMainUpdate == false) ? 'normal' : 'none'" text="bind:STR_RELATION9"/>
+                <Cell col="14" edittype="expr:(bMainUpdate == false) ? 'normal' : 'none'" text="bind:STR_RELATION10"/>
+                <Cell col="15" edittype="expr:(bMainUpdate == false) ? 'normal' : 'none'" text="bind:NUM_RELATION1"/>
+                <Cell col="16" edittype="expr:(bMainUpdate == false) ? 'normal' : 'none'" text="bind:NUM_RELATION2"/>
+                <Cell col="17" edittype="expr:(bMainUpdate == false) ? 'normal' : 'none'" text="bind:NUM_RELATION3"/>
+                <Cell col="18" edittype="expr:(bMainUpdate == false) ? 'normal' : 'none'" text="bind:NUM_RELATION4"/>
+                <Cell col="19" edittype="expr:(bMainUpdate == false) ? 'normal' : 'none'" text="bind:NM_REMARK"/>
+              </Band>
+            </Format>
+          </Formats>
+        </exGrid>
+        <Static id="stc_02" text="3" visible="false" position="absolute 767 77 1041 80" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <Static id="stc_03" text="3" visible="false" position="absolute 766 361 1040 364" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+      </Layout>
+    </Layouts>
+    <Objects>
+      <Dataset id="ds_list" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false" canrowposchange="ds_list_canrowposchange" onrowposchanged="ds_list_onrowposchanged" onrowsetchanged="ds_list_onrowsetchanged">
+        <ColumnInfo>
+          <Column id="CL_CODE" size="10" type="STRING"/>
+          <Column id="CD_CODE" size="10" type="STRING"/>
+          <Column id="NM_CODE" size="40" type="STRING"/>
+          <Column id="NM_REMARK" size="200" type="STRING"/>
+          <Column id="YN_USE" size="1" type="STRING"/>
+          <Column id="STR_RELATION1" size="60" type="STRING"/>
+          <Column id="STR_RELATION2" size="60" type="STRING"/>
+          <Column id="STR_RELATION3" size="60" type="STRING"/>
+          <Column id="STR_RELATION4" size="60" type="STRING"/>
+          <Column id="STR_RELATION5" size="60" type="STRING"/>
+          <Column id="STR_RELATION6" size="60" type="STRING"/>
+          <Column id="STR_RELATION7" size="60" type="STRING"/>
+          <Column id="STR_RELATION8" size="60" type="STRING"/>
+          <Column id="STR_RELATION9" size="60" type="STRING"/>
+          <Column id="STR_RELATION10" size="60" type="STRING"/>
+          <Column id="NUM_RELATION1" size="20" type="BIGDECIMAL"/>
+          <Column id="NUM_RELATION2" size="20" type="BIGDECIMAL"/>
+          <Column id="NUM_RELATION3" size="20" type="BIGDECIMAL"/>
+          <Column id="NUM_RELATION4" size="20" type="BIGDECIMAL"/>
+          <Column id="YN_SYSTEM" size="1" type="STRING"/>
+          <Column id="NO_SORT" size="11" type="INT"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_detail" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false" canrowposchange="ds_detail_canrowposchange" onrowsetchanged="ds_detail_onrowsetchanged">
+        <ColumnInfo>
+          <Column id="CL_CODE" size="10" type="STRING"/>
+          <Column id="CD_CODE" size="10" type="STRING"/>
+          <Column id="NM_CODE" size="40" type="STRING"/>
+          <Column id="NM_REMARK" size="200" type="STRING"/>
+          <Column id="YN_USE" size="1" type="STRING"/>
+          <Column id="STR_RELATION1" size="60" type="STRING"/>
+          <Column id="STR_RELATION2" size="60" type="STRING"/>
+          <Column id="STR_RELATION3" size="60" type="STRING"/>
+          <Column id="STR_RELATION4" size="60" type="STRING"/>
+          <Column id="STR_RELATION5" size="60" type="STRING"/>
+          <Column id="STR_RELATION6" size="60" type="STRING"/>
+          <Column id="STR_RELATION7" size="60" type="STRING"/>
+          <Column id="STR_RELATION8" size="60" type="STRING"/>
+          <Column id="STR_RELATION9" size="60" type="STRING"/>
+          <Column id="STR_RELATION10" size="60" type="STRING"/>
+          <Column id="NUM_RELATION1" size="20" type="BIGDECIMAL"/>
+          <Column id="NUM_RELATION2" size="20" type="BIGDECIMAL"/>
+          <Column id="NUM_RELATION3" size="20" type="BIGDECIMAL"/>
+          <Column id="NUM_RELATION4" size="20" type="BIGDECIMAL"/>
+          <Column id="YN_SYSTEM" size="1" type="STRING"/>
+          <Column id="NO_SORT" size="11" type="INT"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_input" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="MOD" type="STRING" size="2"/>
+          <Column id="CAT" type="STRING" size="10"/>
+          <Column id="CL_CODE" type="STRING" size="10"/>
+          <Column id="NM_CODE" type="STRING" size="40"/>
+        </ColumnInfo>
+        <Rows>
+          <Row/>
+        </Rows>
+      </Dataset>
+    </Objects>
+    <Script type="xscript4.0"><![CDATA[/********************************************************************************
+ * Name			: BasicCode.xfdl
+ * Title		: 코드 등록
+ * Desc			: 코드 등록
+ * 작성자		: 손혜진
+ * 작성일		: 2016.1.29
+ * 변경사항	: 
+ *******************************************************************************/
+/*===============================================================================
+ * 1.FORM 변수 선언 영역
+ *=============================================================================*/
+ include "lib::comLib.xjs"; //공통함수 호출
+ 
+ 
+ //==== 행 추가 수정시 제어하기 위한 변수
+ var bMainUpdate = false; 
+ var bDetailUpdate = false;
+ 
+/*===============================================================================
+ * 2. Form oninit/onload event 처리
+ *=============================================================================*/
+/**
+ * 화면 온로드 이벤트
+ */
+function fn_onload(obj:Form, e:LoadEventInfo)
+{
+	gfn_loadForm(obj);
+	
+	//밸리데이션 설정
+	grd_list.valid = "CL_CODE|required^NM_CODE|required^NUM_RELATION1|required^NUM_RELATION2|required";
+	grd_detail.valid = "CD_CODE|required^NM_CODE|required^NUM_RELATION1|required^NUM_RELATION2|required";
+}
+	
+	
+
+/*===============================================================================
+ * 3.FORM 공통 FUNCTION 영역 
+ *=============================================================================*/
+/**
+ * 조회 호출
+ */
+function fn_search()
+{
+	
+	var CAT,gbnCode,gbnName, gbnCDName;
+		CAT = comSys.transNullToEmpty(div_search.cbo_sysGbn.value);
+		gbnCode = comSys.transNullToEmpty(div_search.edt_gbnCode.value);
+		gbnName = comSys.transNullToEmpty(div_search.edt_gbnName.value);
+		gbnCDName = comSys.transNullToEmpty(div_search.edt_gbnCDName.value);
+	
+	
+	
+	
+	
+	if(!Base.isEmpty(gbnCDName)){ // 분류코드, 코드명으로 상세정보만 조회하기
+	
+	
+	
+	ds_list.deleteAll();
+	ds_detail.deleteAll(); 
+	
+	ds_input.setColumn(0,"MOD","SDT");
+	ds_input.setColumn(0,"CL_CODE",gbnCode);
+	ds_input.setColumn(0,"NM_CODE",gbnCDName);
+	
+	
+	fsp_clear();
+	fsp_addSearch("company:CommonCode_01_s", false); 
+	// connect the server 
+			fsp_callService(
+							 ""
+							,""
+							,"ds_input=ds_input"	// inDs
+							,"ds_detail=ds_output"	// outDs
+							,""//"MOD=DT CL_CODE="+gbnCode+" NM_CODE="+gbnCDName	// args 
+							,"fn_afterSearch" //---- 콜백
+							,true);	
+	
+	}else{ //시스템분류, 분류코드, 분류명으로 분류 조회
+	
+		ds_input.setColumn(0,"MOD","M");
+		ds_input.setColumn(0,"CAT",CAT);
+		ds_input.setColumn(0,"CL_CODE",gbnCode);
+		ds_input.setColumn(0,"NM_CODE",gbnName);
+	
+		fsp_clear();
+		fsp_addSearch("company:CommonCode_01_s", false); 
+		// connect the server 
+	
+			fsp_callService(
+							 ""
+							,""
+							,"ds_input=ds_input"	// inDs
+							,"ds_list=ds_output"	// outDs
+							,""//"MOD=M CAT="+CAT+" CL_CODE="+gbnCode+" NM_CODE="+gbnName	// args 
+							,"fn_afterSearch" //---- 콜백
+							,true);			
+							}
+}
+
+
+/**
+ * 저장 호출
+ */
+function fn_save()
+{	
+   
+    var sProcGbn = "";
+    var sDsGbn = "";
+    
+    //==== 데이터셋 구분해주기
+    if(comSys.isDsUpdateChk(ds_list))
+    {	
+        sProcGbn = "main";
+        sDsGbn	= "M";
+        
+         if(!comValid.isValid(grd_list)) return;
+
+        
+    }
+	else if(comSys.isDsUpdateChk(ds_detail))
+	{	
+		sProcGbn = "detail";
+		sDsGbn	= "DT";
+		
+		if(!comValid.isValid(grd_detail)) return;
+		
+	}
+   
+    
+    //저장할(변경또는 추가) 데이터가 없으면 취소
+    if(Base.isEmpty(sProcGbn))
+    {
+        comSys.showMsg("I0010","I");
+        
+        return;
+    }
+    
+    
+    //밸리데이션 체크
+
+  
+  
+   
+    
+    var sInds = (sProcGbn == "main") ? "ds_input=ds_list:U" : "ds_input=ds_detail:U";    //== 데이터셋 구분해서 넣기
+   
+    //저장하시겠습니까 질의
+    if(comSys.showMsg("C0001","Q"))
+    {
+		fn_btn_enable();
+		
+		fsp_clear();
+		fsp_addSave(
+			"company:CommonCode_01_i"	// insert
+			, "company:CommonCode_01_u"	// update
+			, "company:CommonCode_01_d"	// delete
+			, ""	// flag column 명
+			, ""	// key sql id
+			, 0	// key 증가 값
+			, "" 
+			, 0 
+			, "N"	// 실행타입
+		);
+		// 서버 호출 
+		
+		
+		fsp_callService(
+			""
+			,""
+			,sInds 	// inDs
+			,""	// outDs
+			,"gbn="+sDsGbn	// args 
+			,"fn_afterSave"
+			,false
+		);
+		
+		 
+		
+	}
+	
+
+	
+}
+
+
+
+/*===============================================================================
+* 4.CALLBACK 콜백 처리부분
+*=============================================================================*/
+/**
+ * 조회 콜백
+ */
+function fn_afterSearch(ErrorCode, ErrorMsg) 
+{
+	sta_gridListCnt.text = comSys.getGridRowCntText(ds_list);  
+								// ----------------- 그리드위 조회건수 표시
+	sta_gridListCnt00.text = comSys.getGridRowCntText(ds_detail);
+
+}
+
+/**
+ * 저장 콜백
+ */
+function fn_afterSave(ErrorCode, ErrorMsg) 
+{
+    if(ErrorCode > -1)
+    {
+        comSys.showMsg("I0004","I");
+        
+        fn_search();
+        
+        bMainUpdate = false; 
+		bDetailUpdate = false;
+			
+      
+    }
+    
+
+}
+
+/*===============================================================================
+* 5.사용자 FUNCTION 영역
+*=============================================================================*/
+// 행 추가, 삭제 버튼 사용가능하게 해주기
+function fn_btn_enable()
+{	
+	
+    if(comSys.isDsUpdateChk(ds_list))
+    {
+        btn_03.enable = true;
+		btn_04.enable = true;
+        
+    }
+    
+	if(comSys.isDsUpdateChk(ds_detail))
+	{	
+		btn_01.enable = true;
+		btn_02.enable = true;
+	}
+}
+
+
+
+function fn_enterSearch(obj:Edit, e:KeyEventInfo)
+{
+	if(e.keycode == 13){
+		fn_search();
+	}
+}
+
+/*===============================================================================
+* 6.각 COMPONENT 별 EVENT 영역
+*=============================================================================*/
+
+
+/**
+ * grd_list 행추가
+ */
+function btn_01_onclick(obj:Button,  e:ClickEventInfo)
+{
+	//if(ds_list.rowcount == 0) return;
+	if(!comValid.isValid(grd_list)) return;
+	
+	var nRow = ds_list.addRow();
+	ds_list.setColumn(nRow,"CD_CODE","*");
+	ds_list.setColumn(nRow,"NUM_RELATION1","0");
+	ds_list.setColumn(nRow,"NUM_RELATION2","0");
+	bMainUpdate = true;
+	
+	// 상세정보 행추가, 삭제 제어
+	btn_03.enable = false;
+	btn_04.enable = false;
+
+}
+
+/**
+ * grd_detail 행추가
+ */
+function btn_03_onclick(obj:Button,  e:ClickEventInfo)
+{	
+	//if(ds_detail.rowcount == 0) return;
+	if(!comValid.isValid(grd_detail)) return;
+
+	var nRow = ds_detail.addRow();
+	ds_detail.setColumn(nRow,"CL_CODE",ds_list.getColumn(ds_list.rowposition,"CL_CODE"));
+	ds_detail.setColumn(nRow,"NUM_RELATION1",0);
+	ds_detail.setColumn(nRow,"NUM_RELATION2",0);
+	
+	
+	bDetailUpdate = true;
+	
+	// 분류 행추가, 삭제 제어
+	btn_01.enable = false;
+	btn_02.enable = false;
+}
+
+/**
+ * 상세조회하기
+ */
+function ds_list_onrowposchanged(obj:Dataset, e:DSRowPosChangeEventInfo)
+{
+   
+    if(obj.getRowType(e.row) == Dataset.ROWTYPE_INSERT) return;
+    
+	var nRow = ds_list.getColumn(ds_list.rowposition,"CL_CODE");
+	
+	ds_input.setColumn(0,"MOD","DT");
+	ds_input.setColumn(0,"CL_CODE",nRow);
+	ds_input.setColumn(0,"NM_CODE","");
+	
+    
+	fsp_clear();
+	fsp_addSearch("company:CommonCode_01_s", false);  // fsp_addSearch는 주로 조회할때 사용
+	// connect the server 
+	
+			fsp_callService("",""
+							,"ds_input=ds_input"	// inDs
+							,"ds_detail=ds_output"	// outDs
+							,""//"MOD=DT CL_CODE="+nRow	// args 
+							,"fn_afterSearch" //---- 콜백
+							,true);	
+}
+
+/**
+ * 분류 행 삭제하기
+ */
+function btn_02_onclick(obj:Button,  e:ClickEventInfo)
+{
+	if(ds_list.rowcount == 0) return;
+	ds_list.enableevent = false;
+	ds_list.deleteRow(ds_list.rowposition);
+	ds_list.enableevent = true;
+
+	// 상세 행추가, 삭제 제어
+	btn_03.enable = true;
+	btn_04.enable = true;
+	
+	
+	bMainUpdate = false; 
+
+	
+	
+
+}
+
+/**
+ * 상세 행 삭제하기
+ */
+function btn_04_onclick(obj:Button,  e:ClickEventInfo)
+{
+	if(ds_detail.rowcount == 0) return;
+	ds_detail.enableevent = false;
+	ds_detail.deleteRow(ds_detail.rowposition);
+	ds_detail.enableevent = true;
+	
+	// 분류 행추가, 삭제 제어
+	btn_01.enable = true;
+	btn_02.enable = true;
+	
+	bDetailUpdate = false;
+
+}
+
+
+
+
+
+/**
+ * 상세 행 추가or 수정시 제어
+ */
+function ds_list_canrowposchange(obj:Dataset, e:DSRowPosChangeEventInfo)
+{	
+	var gbnCDName = comSys.transNullToEmpty(div_search.edt_gbnCDName.value);
+	if(Base.isEmpty(gbnCDName)&&comSys.isDsUpdateChk(ds_detail)==true){ 
+		alert("        수정중 상세로 이동 불가 ");
+		return false;
+	}
+	
+}
+
+/**
+ * 메인 행 추가 or 수정시 제어
+ */
+function ds_detail_canrowposchange(obj:Dataset, e:DSRowPosChangeEventInfo)
+{
+	var gbnCDName = comSys.transNullToEmpty(div_search.edt_gbnCDName.value);
+	if(Base.isEmpty(gbnCDName)&&comSys.isDsUpdateChk(ds_list)==true){ 
+		alert("        수정중 분류로 이동 불가 ");
+		return false;
+	}
+	
+}
+
+
+
+/**
+ * 코드명으로 검색할 시 분류명 입력 제어
+ */
+function div_search_edt_gbnCDName_oneditclick(obj:Edit,  e:EditClickEventInfo)
+{
+	div_search.edt_gbnCode.value = "";
+	div_search.edt_gbnName.value = "";
+	div_search.edt_gbnName.enable = false;
+	div_search.edt_gbnCode.enable = false;
+	
+}
+
+function div_search_edt_gbnCDName_onkillfocus(obj:Edit, e:KillFocusEventInfo)
+{
+	div_search.edt_gbnName.enable = true;
+	div_search.edt_gbnCode.enable = true;
+}
+
+
+/**
+ * 분류명으로 검색할 시 코드명 입력 제어
+ */
+
+function div_search_edt_gbnName_oneditclick(obj:Edit,  e:EditClickEventInfo)
+{
+	div_search.edt_gbnCDName.value = "";
+	div_search.edt_gbnCDName.enable = false;
+	
+}
+
+function div_search_edt_gbnName_onkillfocus(obj:Edit, e:KillFocusEventInfo)
+{
+	div_search.edt_gbnCDName.enable = true;
+}
+
+function div_search_edt_gbnCode_oneditclick(obj:Edit,  e:EditClickEventInfo)
+{
+	div_search.edt_gbnCDName.value = "";
+}
+
+/**
+ * 시스템분류 선택시 상세정보 초기화
+ */
+function div_search_cbo_sysGbn_onitemchanged(obj:Combo, e:ItemChangeEventInfo)
+{
+	ds_detail.deleteAll();
+}
+
+
+// 분류 데이터 변경 시
+function ds_list_onrowsetchanged(obj:Dataset, e:DSRowsetChangeEventInfo) {
+	sta_gridListCnt.text = comSys.getGridRowCntText(obj);
+}
+
+// 상세정보 데이터 변경 시
+function ds_detail_onrowsetchanged(obj:Dataset, e:DSRowsetChangeEventInfo) {
+	sta_gridListCnt00.text = comSys.getGridRowCntText(obj);
+}
+]]></Script>
+  </Form>
+</FDL>

@@ -1,0 +1,1201 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<GlobalVariables>
+  <Dataset id="gds_openMenu">
+    <ColumnInfo>
+      <Column id="CD_PROGRAM" type="STRING" size="256"/>
+      <Column id="NM_PROGRAM" type="STRING" size="256"/>
+      <Column id="WINID" type="STRING" size="256"/>
+      <Column id="IS_POPUP" type="STRING" size="256"/>
+      <Column id="STATUSTEXT" type="STRING" size="256"/>
+    </ColumnInfo>
+  </Dataset>
+  <Dataset id="gds_message">
+    <ColumnInfo>
+      <Column id="CODE" type="STRING" size="10"/>
+      <Column id="MESSAGE" type="STRING" size="4000"/>
+    </ColumnInfo>
+    <Rows>
+      <Row>
+        <Col id="CODE">C0001</Col>
+        <Col id="MESSAGE">저장 하시겠습니까?</Col>
+      </Row>
+      <Row>
+        <Col id="CODE">C0002</Col>
+        <Col id="MESSAGE">삭제 하시겠습니까?</Col>
+      </Row>
+      <Row>
+        <Col id="CODE">C0004</Col>
+        <Col id="MESSAGE">@ 자료를 저장하시겠습니까 ?</Col>
+      </Row>
+      <Row>
+        <Col id="CODE">C0005</Col>
+        <Col id="MESSAGE">@ 삭제 하시겠습니까?</Col>
+      </Row>
+      <Row>
+        <Col id="CODE">C0006</Col>
+        <Col id="MESSAGE">현재 화면을 마이메뉴에 추가하시겠습니까?</Col>
+      </Row>
+      <Row>
+        <Col id="CODE">C0007</Col>
+        <Col id="MESSAGE">변경된 자료가 존재합니다. 그래도 종료하시겠습니까 ?</Col>
+      </Row>
+      <Row>
+        <Col id="CODE">C0008</Col>
+        <Col id="MESSAGE">저장되지 않은 정보가 있습니다. 그래도 닫으시겠습니까?</Col>
+      </Row>
+      <Row>
+        <Col id="CODE">C0016</Col>
+        <Col id="MESSAGE">저장되지 않은 정보가 있습니다. 그래도 조회하시겠습니까?</Col>
+      </Row>
+      <Row>
+        <Col id="CODE">C0018</Col>
+        <Col id="MESSAGE">저장되지 않은 정보가 있습니다. 그래도 휴일정보를 복사하시겠습니까?</Col>
+      </Row>
+      <Row>
+        <Col id="CODE">C0017</Col>
+        <Col id="MESSAGE">복사하는 년도에 이미 데이터가 있습니다.\n저장된 데이터는 삭제됩니다.\n그래도 복사하시겠습니까 ?</Col>
+      </Row>
+      <Row>
+        <Col id="CODE">C0019</Col>
+        <Col id="MESSAGE">선택한 @ 코드의 하위 데이터가 존재합니다.\n삭제 시 하위코드도 같이 삭제됩니다.\n그래도 삭제하시겠습니까 ?</Col>
+      </Row>
+      <Row>
+        <Col id="CODE">C0020</Col>
+        <Col id="MESSAGE">최상위 @ 코드를 삭제하면 모든 데이터가 삭제됩니다.\n그래도 삭제하시겠습니까 ?</Col>
+      </Row>
+      <Row>
+        <Col id="CODE">C0021</Col>
+        <Col id="MESSAGE">@에 저장되지 않은 정보가 있습니다.\n작업한 내용은 모두 지워집니다.\n그래도 선택을 변경하시겠습니까?</Col>
+      </Row>
+      <Row>
+        <Col id="CODE">C0022</Col>
+        <Col id="MESSAGE">모든화면을 닫으시겠습니까?</Col>
+      </Row>
+      <Row>
+        <Col id="CODE">E0001</Col>
+        <Col id="MESSAGE">@ 자료 조회 시 오류가 발생했습니다.</Col>
+      </Row>
+      <Row>
+        <Col id="CODE">E0002</Col>
+        <Col id="MESSAGE">@ 오류가 발생했습니다.</Col>
+      </Row>
+      <Row>
+        <Col id="CODE">I0001</Col>
+        <Col id="MESSAGE">자료가 @건 조회되었습니다.</Col>
+      </Row>
+      <Row>
+        <Col id="CODE">I0002</Col>
+        <Col id="MESSAGE">검색할 @명을 입력해 주십시오</Col>
+      </Row>
+      <Row>
+        <Col id="CODE">I0003</Col>
+        <Col id="MESSAGE">조회를 완료했습니다. 조회건수 [@ 건]</Col>
+      </Row>
+      <Row>
+        <Col id="CODE">I0004</Col>
+        <Col id="MESSAGE">저장을 완료했습니다.</Col>
+      </Row>
+      <Row>
+        <Col id="CODE">I0005</Col>
+        <Col id="MESSAGE">삭제를 완료했습니다.</Col>
+      </Row>
+      <Row>
+        <Col id="CODE">I0006</Col>
+        <Col id="MESSAGE">신규 입력 상태 입니다.</Col>
+      </Row>
+      <Row>
+        <Col id="CODE">I0007</Col>
+        <Col id="MESSAGE">@ 시작일자는 @ 종료일자보다 이후일 수 없습니다.</Col>
+      </Row>
+      <Row>
+        <Col id="CODE">I0009</Col>
+        <Col id="MESSAGE">@ 종료일자는 @ 시작일자보다 이전일 수 없습니다.</Col>
+      </Row>
+      <Row>
+        <Col id="CODE">I0010</Col>
+        <Col id="MESSAGE">처리할 정보가 없습니다.</Col>
+      </Row>
+      <Row>
+        <Col id="CODE">I0011</Col>
+        <Col id="MESSAGE">조회결과가 없습니다.</Col>
+      </Row>
+      <Row>
+        <Col id="CODE">I0018</Col>
+        <Col id="MESSAGE">@을(를) 입력하십시오</Col>
+      </Row>
+      <Row>
+        <Col id="CODE">I0021</Col>
+        <Col id="MESSAGE">@ 삭제가 완료되었습니다.</Col>
+      </Row>
+      <Row>
+        <Col id="CODE">I0026</Col>
+        <Col id="MESSAGE">@ 저장이 완료되었습니다. @</Col>
+      </Row>
+      <Row>
+        <Col id="CODE">I0028</Col>
+        <Col id="MESSAGE">삭제할 @ 선택하십시오.</Col>
+      </Row>
+      <Row>
+        <Col id="CODE">I0029</Col>
+        <Col id="MESSAGE">선택하신 메뉴 정보가 올바르지 않습니다.</Col>
+      </Row>
+      <Row>
+        <Col id="CODE">I0030</Col>
+        <Col id="MESSAGE">메뉴 하위 레벨이 있으면 삭제할 수 없습니다.\n하위메뉴를 먼저 삭제 후 작업하십시오.</Col>
+      </Row>
+      <Row>
+        <Col id="CODE">I0031</Col>
+        <Col id="MESSAGE">현재 화면을 마이메뉴에서 삭제하시겠습니까?</Col>
+      </Row>
+      <Row>
+        <Col id="CODE">I0039</Col>
+        <Col id="MESSAGE">@ 데이터가 없습니다.</Col>
+      </Row>
+      <Row>
+        <Col id="CODE">I0067</Col>
+        <Col id="MESSAGE">@은(는) 필수항목 입니다.</Col>
+      </Row>
+      <Row>
+        <Col id="CODE">I0109</Col>
+        <Col id="MESSAGE">메뉴는 @개까지 열 수 있습니다.</Col>
+      </Row>
+      <Row>
+        <Col id="CODE">I0110</Col>
+        <Col id="MESSAGE">휴일 복사가 완료되었습니다.</Col>
+      </Row>
+      <Row>
+        <Col id="CODE">I0111</Col>
+        <Col id="MESSAGE">복사 년도가 선택한 년도와 동일합니다.</Col>
+      </Row>
+      <Row>
+        <Col id="CODE">I0112</Col>
+        <Col id="MESSAGE">본인이 등록한 일정만 삭제가 가능합니다.</Col>
+      </Row>
+      <Row>
+        <Col id="CODE">I0113</Col>
+        <Col id="MESSAGE">@ 항목은 @글자@ 입력하셔야 합니다</Col>
+      </Row>
+      <Row>
+        <Col id="CODE">I0114</Col>
+        <Col id="MESSAGE">로그아웃 하시겠습니까?</Col>
+      </Row>
+      <Row>
+        <Col id="MESSAGE">@ 항목은 숫자형 값이 아닙니다</Col>
+        <Col id="CODE">I0115</Col>
+      </Row>
+      <Row>
+        <Col id="MESSAGE">@ 항목은 숫자 @값 @ 입력하셔야 합니다</Col>
+        <Col id="CODE">I0116</Col>
+      </Row>
+      <Row>
+        <Col id="CODE">I0117</Col>
+        <Col id="MESSAGE">@ 항목은 유효한 주민번호가 아닙니다.</Col>
+      </Row>
+      <Row>
+        <Col id="CODE">I0118</Col>
+        <Col id="MESSAGE">@ 항목은 유효한 사업자번호가 아닙니다.</Col>
+      </Row>
+      <Row>
+        <Col id="CODE">I0119</Col>
+        <Col id="MESSAGE">다중파일 다운로드는 보안으로인하여 내문서로 다운로드 됩니다.\n\n 진행하시겠습니까?</Col>
+      </Row>
+      <Row>
+        <Col id="CODE">I0120</Col>
+        <Col id="MESSAGE">선택한 다운로드 목록이 없습니다.</Col>
+      </Row>
+      <Row>
+        <Col id="CODE">I0121</Col>
+        <Col id="MESSAGE">선택한 업로드 목록이 없거나 선택한 항목이 이미 업로드가 되었습니다.</Col>
+      </Row>
+      <Row>
+        <Col id="CODE">I0122</Col>
+        <Col id="MESSAGE">파일삭제에 실패하였음니다.</Col>
+      </Row>
+      <Row>
+        <Col id="CODE">I0123</Col>
+        <Col id="MESSAGE">@ 항목은 유효한 이메일형식이 아닙니다.</Col>
+      </Row>
+      <Row>
+        <Col id="CODE">I0124</Col>
+        <Col id="MESSAGE">파일 다운로드를 완료하였습니다.</Col>
+      </Row>
+      <Row>
+        <Col id="CODE">I0125</Col>
+        <Col id="MESSAGE">댓글 등록을 하시겠습니까?</Col>
+      </Row>
+      <Row>
+        <Col id="CODE">I0126</Col>
+        <Col id="MESSAGE">댓글을 삭제하시겠습니까?</Col>
+      </Row>
+      <Row>
+        <Col id="CODE">I0127</Col>
+        <Col id="MESSAGE">파일 업로드용량은 [@]를 초과할수 없습니다.</Col>
+      </Row>
+    </Rows>
+  </Dataset>
+  <Dataset id="gds_gridMenu">
+    <ColumnInfo>
+      <Column id="menuLvl" type="STRING" size="256"/>
+      <Column id="menuId" type="STRING" size="256"/>
+      <Column id="menuNm" type="STRING" size="256"/>
+      <Column id="bUse" type="STRING" size="256"/>
+      <Column id="bEnable" type="STRING" size="256"/>
+    </ColumnInfo>
+    <Rows>
+      <Row>
+        <Col id="menuLvl">0</Col>
+        <Col id="menuId">100</Col>
+        <Col id="menuNm">필터</Col>
+        <Col id="bUse">1</Col>
+        <Col id="bEnable">true</Col>
+      </Row>
+      <Row>
+        <Col id="menuLvl">0</Col>
+        <Col id="menuId">200</Col>
+        <Col id="menuNm">찾기</Col>
+        <Col id="bUse">1</Col>
+        <Col id="bEnable">true</Col>
+      </Row>
+      <Row>
+        <Col id="menuLvl">0</Col>
+        <Col id="menuNm">-</Col>
+        <Col id="bUse">1</Col>
+        <Col id="bEnable">true</Col>
+      </Row>
+      <Row>
+        <Col id="menuLvl">0</Col>
+        <Col id="menuId">300</Col>
+        <Col id="menuNm">틀고정</Col>
+        <Col id="bUse">1</Col>
+        <Col id="bEnable">true</Col>
+      </Row>
+      <Row>
+        <Col id="menuLvl">1</Col>
+        <Col id="menuId">310</Col>
+        <Col id="menuNm">None</Col>
+        <Col id="bUse">1</Col>
+        <Col id="bEnable">true</Col>
+      </Row>
+      <Row>
+        <Col id="menuLvl">1</Col>
+        <Col id="menuId">320</Col>
+        <Col id="menuNm">Left</Col>
+        <Col id="bUse">1</Col>
+        <Col id="bEnable">true</Col>
+      </Row>
+      <Row>
+        <Col id="menuLvl">1</Col>
+        <Col id="menuId">330</Col>
+        <Col id="menuNm">Right</Col>
+        <Col id="bUse">1</Col>
+        <Col id="bEnable">true</Col>
+      </Row>
+      <Row>
+        <Col id="menuLvl">0</Col>
+        <Col id="menuId"/>
+        <Col id="menuNm">-</Col>
+        <Col id="bUse">1</Col>
+        <Col id="bEnable">false</Col>
+      </Row>
+      <Row>
+        <Col id="menuLvl">0</Col>
+        <Col id="menuId">400</Col>
+        <Col id="menuNm">내보내기</Col>
+        <Col id="bUse">1</Col>
+        <Col id="bEnable">true</Col>
+      </Row>
+      <Row>
+        <Col id="menuLvl">1</Col>
+        <Col id="menuId">410</Col>
+        <Col id="menuNm">엑셀 Export</Col>
+        <Col id="bUse">1</Col>
+        <Col id="bEnable">true</Col>
+      </Row>
+      <Row>
+        <Col id="menuLvl">1</Col>
+        <Col id="menuId">420</Col>
+        <Col id="menuNm">엑셀파일</Col>
+        <Col id="bUse">1</Col>
+        <Col id="bEnable">true</Col>
+      </Row>
+      <Row>
+        <Col id="menuLvl">1</Col>
+        <Col id="menuId">430</Col>
+        <Col id="menuNm">텍스트파일</Col>
+        <Col id="bUse">1</Col>
+        <Col id="bEnable">true</Col>
+      </Row>
+      <Row>
+        <Col id="menuLvl">1</Col>
+        <Col id="menuId">440</Col>
+        <Col id="menuNm">XML파일</Col>
+        <Col id="bUse">1</Col>
+        <Col id="bEnable">true</Col>
+      </Row>
+    </Rows>
+  </Dataset>
+  <Dataset id="gds_userInfo2">
+    <ColumnInfo>
+      <Column id="NO_EMP" type="STRING" size="10"/>
+      <Column id="YN_ADMIN" type="STRING" size="1"/>
+      <Column id="CD_AUTHORITY" type="STRING" size="10"/>
+      <Column id="NM_JOBRES" type="STRING" size="100"/>
+      <Column id="NM_JOBPOS" type="STRING" size="100"/>
+      <Column id="NM_KORNAME" type="STRING" size="40"/>
+      <Column id="CD_DEPT" type="STRING" size="10"/>
+      <Column id="NM_DEPT" type="STRING" size="50"/>
+    </ColumnInfo>
+  </Dataset>
+  <Dataset id="gds_menu" useclientlayout="true">
+    <ColumnInfo>
+      <Column id="NO_EMP" type="STRING" size="10"/>
+      <Column id="CD_PROGRAM" type="STRING" size="15"/>
+      <Column id="NM_PROGRAM" type="STRING" size="100"/>
+      <Column id="CD_PARENT" type="STRING" size="15"/>
+      <Column id="NO_LEVEL" type="BIGDECIMAL" size="20"/>
+      <Column id="CD_PROGRAMGBN" type="STRING" size="50"/>
+      <Column id="BOARD_ID" type="STRING" size="256"/>
+      <Column id="YN_USE" type="STRING" size="1"/>
+      <Column id="URL" type="STRING" size="256"/>
+      <Column id="BTN_SAVE" type="STRING" size="1"/>
+      <Column id="BTN_NEW" type="STRING" size="1"/>
+      <Column id="BTN_DEL" type="STRING" size="1"/>
+      <Column id="BTN_VIEW" type="STRING" size="1"/>
+      <Column id="BTN_PRT" type="STRING" size="1"/>
+      <Column id="BTN_EXCEL" type="STRING" size="1"/>
+      <Column id="BTN_NAM_01" type="STRING" size="50"/>
+      <Column id="BTN_NAM_02" type="STRING" size="50"/>
+      <Column id="BTN_NAM_03" type="STRING" size="50"/>
+      <Column id="BTN_NAM_04" type="STRING" size="50"/>
+      <Column id="BTN_NAM_05" type="STRING" size="50"/>
+      <Column id="BTN_NAM_06" type="STRING" size="50"/>
+      <Column id="BTN_NAM_07" type="STRING" size="50"/>
+      <Column id="BTN_NAM_08" type="STRING" size="50"/>
+      <Column id="BTN_NAM_09" type="STRING" size="50"/>
+      <Column id="BTN_NAM_10" type="STRING" size="50"/>
+      <Column id="BTN_NAM_11" type="STRING" size="50"/>
+      <Column id="BTN_NAM_12" type="STRING" size="50"/>
+      <Column id="BTN_NAM_13" type="STRING" size="50"/>
+      <Column id="BTN_NAM_14" type="STRING" size="50"/>
+      <Column id="BTN_NAM_15" type="STRING" size="50"/>
+      <Column id="BTN_NAM_16" type="STRING" size="50"/>
+      <Column id="BTN_NAM_17" type="STRING" size="50"/>
+      <Column id="BTN_NAM_18" type="STRING" size="50"/>
+      <Column id="BTN_NAM_19" type="STRING" size="50"/>
+      <Column id="BTN_NAM_20" type="STRING" size="50"/>
+      <Column id="BTN_YN_01" type="STRING" size="1"/>
+      <Column id="BTN_YN_02" type="STRING" size="1"/>
+      <Column id="BTN_YN_03" type="STRING" size="1"/>
+      <Column id="BTN_YN_04" type="STRING" size="1"/>
+      <Column id="BTN_YN_05" type="STRING" size="1"/>
+      <Column id="BTN_YN_06" type="STRING" size="1"/>
+      <Column id="BTN_YN_07" type="STRING" size="1"/>
+      <Column id="BTN_YN_08" type="STRING" size="1"/>
+      <Column id="BTN_YN_09" type="STRING" size="1"/>
+      <Column id="BTN_YN_10" type="STRING" size="1"/>
+      <Column id="BTN_YN_11" type="STRING" size="1"/>
+      <Column id="BTN_YN_12" type="STRING" size="1"/>
+      <Column id="BTN_YN_13" type="STRING" size="1"/>
+      <Column id="BTN_YN_14" type="STRING" size="1"/>
+      <Column id="BTN_YN_15" type="STRING" size="1"/>
+      <Column id="BTN_YN_16" type="STRING" size="1"/>
+      <Column id="BTN_YN_17" type="STRING" size="1"/>
+      <Column id="BTN_YN_18" type="STRING" size="1"/>
+      <Column id="BTN_YN_19" type="STRING" size="1"/>
+      <Column id="BTN_YN_20" type="STRING" size="1"/>
+      <Column id="MENU_IDX" type="STRING" size="256"/>
+      <Column id="MENU_BOLD" type="STRING" size="1"/>
+      <Column id="MENU_BOLD_COLOR" type="STRING" size="20"/>
+    </ColumnInfo>
+  </Dataset>
+  <Dataset id="gds_fileExtension">
+    <ColumnInfo>
+      <Column id="extension" type="STRING" size="256"/>
+      <Column id="code" type="STRING" size="256"/>
+    </ColumnInfo>
+    <Rows>
+      <Row>
+        <Col id="extension">xlsx</Col>
+        <Col id="code">XLS</Col>
+      </Row>
+      <Row>
+        <Col id="extension">xls</Col>
+        <Col id="code">XLS</Col>
+      </Row>
+      <Row>
+        <Col id="extension">docx</Col>
+        <Col id="code">DOC</Col>
+      </Row>
+      <Row>
+        <Col id="extension">doc</Col>
+        <Col id="code">DOC</Col>
+      </Row>
+      <Row>
+        <Col id="extension">pptx</Col>
+        <Col id="code">PPT</Col>
+      </Row>
+      <Row>
+        <Col id="extension">ppt</Col>
+        <Col id="code">PPT</Col>
+      </Row>
+      <Row>
+        <Col id="code">IMAGE</Col>
+        <Col id="extension">bmp</Col>
+      </Row>
+      <Row>
+        <Col id="extension">jpg</Col>
+        <Col id="code">IMAGE</Col>
+      </Row>
+      <Row>
+        <Col id="extension">jpeg</Col>
+        <Col id="code">IMAGE</Col>
+      </Row>
+      <Row>
+        <Col id="extension">gif</Col>
+        <Col id="code">IMAGE</Col>
+      </Row>
+      <Row>
+        <Col id="extension">png</Col>
+        <Col id="code">IMAGE</Col>
+      </Row>
+      <Row>
+        <Col id="extension">xml</Col>
+        <Col id="code">XML</Col>
+      </Row>
+      <Row>
+        <Col id="extension">htm</Col>
+        <Col id="code">HTML</Col>
+      </Row>
+      <Row>
+        <Col id="extension">html</Col>
+        <Col id="code">HTML</Col>
+      </Row>
+      <Row>
+        <Col id="extension">txt</Col>
+        <Col id="code">TXT</Col>
+      </Row>
+      <Row>
+        <Col id="extension">pdf</Col>
+        <Col id="code">PDF</Col>
+      </Row>
+    </Rows>
+  </Dataset>
+  <Dataset id="gds_filterStr">
+    <ColumnInfo>
+      <Column id="code" type="STRING" size="256"/>
+      <Column id="filterStr" type="STRING" size="256"/>
+    </ColumnInfo>
+    <Rows>
+      <Row>
+        <Col id="code">ALL</Col>
+        <Col id="filterStr">All (*.*)|*.*</Col>
+      </Row>
+      <Row>
+        <Col id="code">PDF</Col>
+        <Col id="filterStr">PDF (*.pdf)|*.pdf</Col>
+      </Row>
+      <Row>
+        <Col id="code">XLS</Col>
+        <Col id="filterStr">Excel (*.xlsx;*.xls)|*.xlsx;*.xls</Col>
+      </Row>
+      <Row>
+        <Col id="code">DOC</Col>
+        <Col id="filterStr">Word (*.doc;*.docx)|*.doc;*.docx</Col>
+      </Row>
+      <Row>
+        <Col id="code">PPT</Col>
+        <Col id="filterStr">Power Point (*.ppt;*.pptx)|*.ppt;*.pptx</Col>
+      </Row>
+      <Row>
+        <Col id="code">IMAGE</Col>
+        <Col id="filterStr">image files (*.bmp;*.jpg;*.jpeg;*.gif;*.png)|*.bmp;*.jpg;*.jpeg;*.gif;*.png</Col>
+      </Row>
+      <Row>
+        <Col id="code">XML</Col>
+        <Col id="filterStr">XML (*.xml)|*.xml</Col>
+      </Row>
+      <Row>
+        <Col id="code">HTML</Col>
+        <Col id="filterStr">HTML (*.htm;*.html)|*.htm;*.html</Col>
+      </Row>
+      <Row>
+        <Col id="code">TXT</Col>
+        <Col id="filterStr">Another String Separated Values(*.txt)|*.txt</Col>
+      </Row>
+    </Rows>
+  </Dataset>
+  <Dataset id="gds_favorite">
+    <ColumnInfo>
+      <Column id="CD_PROGRAM" type="STRING" size="256"/>
+      <Column id="NM_PROGRAM" type="STRING" size="256"/>
+    </ColumnInfo>
+    <Rows>
+      <Row>
+        <Col id="CD_PROGRAM">3020001</Col>
+        <Col id="NM_PROGRAM">템플릿1</Col>
+      </Row>
+    </Rows>
+  </Dataset>
+  <Dataset id="gds_comCode"/>
+  <Variable id="gv_fileUploadUrl" initval="FileService/fileUpload.jsp"/>
+  <Variable id="gv_fileUpDownDefParam" initval="cmpNam=mega2014"/>
+  <Variable id="gv_fileDownloadUrl" initval="http://121.78.144.56:4050/fsp"/>
+  <Variable id="gv_realServer" initval="Y"/>
+  <Variable id="gv_fileDeleteUrl" initval="FileService/fileDelete.jsp"/>
+  <Variable id="gv_maxOpenMenu" initval="0"/>
+  <Variable id="gv_userId"/>
+  <Variable id="gv_userName"/>
+  <Variable id="gv_action" initval="mega2014"/>
+  <Dataset id="gds_commonBtn">
+    <ColumnInfo>
+      <Column id="ID" type="STRING" size="256"/>
+      <Column id="NM" type="STRING" size="256"/>
+      <Column id="EVENT" type="STRING" size="256"/>
+    </ColumnInfo>
+    <Rows>
+      <Row>
+        <Col id="ID">BTN_PRT</Col>
+        <Col id="NM">출력</Col>
+        <Col id="EVENT">fn_print</Col>
+      </Row>
+      <Row>
+        <Col id="ID">BTN_EXCEL</Col>
+        <Col id="NM">엑셀</Col>
+        <Col id="EVENT">fn_excel</Col>
+      </Row>
+      <Row>
+        <Col id="ID">BTN_DEL</Col>
+        <Col id="NM">삭제</Col>
+        <Col id="EVENT">fn_delete</Col>
+      </Row>
+      <Row>
+        <Col id="ID">BTN_SAVE</Col>
+        <Col id="NM">저장</Col>
+        <Col id="EVENT">fn_save</Col>
+      </Row>
+      <Row>
+        <Col id="ID">BTN_NEW</Col>
+        <Col id="NM">신규</Col>
+        <Col id="EVENT">fn_new</Col>
+      </Row>
+      <Row>
+        <Col id="ID">BTN_VIEW</Col>
+        <Col id="NM">조회</Col>
+        <Col id="EVENT">fn_search</Col>
+      </Row>
+    </Rows>
+  </Dataset>
+  <Variable id="gv_timer" initval="9999"/>
+  <Variable id="gv_defTimer" initval="9999"/>
+  <Dataset id="gds_menu_bak">
+    <ColumnInfo>
+      <Column id="MENU_CD" type="STRING" size="8"/>
+      <Column id="UP_MENU_CD" type="STRING" size="8"/>
+      <Column id="MENU_NM" type="STRING" size="50"/>
+      <Column id="MENU_LVL" type="BIGDECIMAL" size="22"/>
+      <Column id="PGM_PATH" type="STRING" size="200"/>
+      <Column id="PGM_ID" type="STRING" size="200"/>
+      <Column id="MENU_VIEW" type="STRING" size="256"/>
+      <Column id="SORT" type="BIGDECIMAL" size="22"/>
+      <Column id="BTN_SAVE" type="STRING" size="256"/>
+      <Column id="BTN_EDIT" type="STRING" size="256"/>
+      <Column id="BTN_DEL" type="STRING" size="256"/>
+      <Column id="BTN_VIEW" type="STRING" size="256"/>
+      <Column id="BTN_PRT" type="STRING" size="256"/>
+      <Column id="BTN_EXCEL" type="STRING" size="256"/>
+      <Column id="BTN_YN_01" type="STRING" size="256"/>
+      <Column id="BTN_YN_02" type="STRING" size="256"/>
+      <Column id="BTN_YN_03" type="STRING" size="256"/>
+      <Column id="BTN_YN_04" type="STRING" size="256"/>
+      <Column id="BTN_YN_05" type="STRING" size="256"/>
+      <Column id="BTN_YN_06" type="STRING" size="256"/>
+      <Column id="BTN_YN_07" type="STRING" size="256"/>
+      <Column id="BTN_YN_08" type="STRING" size="256"/>
+      <Column id="BTN_YN_09" type="STRING" size="256"/>
+      <Column id="BTN_YN_10" type="STRING" size="256"/>
+      <Column id="BTN_YN_11" type="STRING" size="256"/>
+      <Column id="BTN_YN_12" type="STRING" size="256"/>
+      <Column id="BTN_YN_13" type="STRING" size="256"/>
+      <Column id="BTN_YN_14" type="STRING" size="256"/>
+      <Column id="BTN_YN_15" type="STRING" size="256"/>
+      <Column id="BTN_YN_16" type="STRING" size="256"/>
+      <Column id="BTN_YN_17" type="STRING" size="256"/>
+      <Column id="BTN_YN_18" type="STRING" size="256"/>
+      <Column id="BTN_YN_19" type="STRING" size="256"/>
+      <Column id="BTN_YN_20" type="STRING" size="256"/>
+    </ColumnInfo>
+    <Rows>
+      <Row>
+        <Col id="MENU_CD">3000000</Col>
+        <Col id="UP_MENU_CD">0</Col>
+        <Col id="MENU_NM">디자인가이드</Col>
+        <Col id="MENU_LVL">1</Col>
+      </Row>
+      <Row>
+        <Col id="MENU_CD">3010000</Col>
+        <Col id="UP_MENU_CD">3000000</Col>
+        <Col id="MENU_NM">컴포넌트가이드</Col>
+        <Col id="MENU_LVL">2</Col>
+      </Row>
+      <Row>
+        <Col id="MENU_CD">3010001</Col>
+        <Col id="UP_MENU_CD">3010000</Col>
+        <Col id="MENU_NM">가이드1</Col>
+        <Col id="MENU_LVL">3</Col>
+        <Col id="PGM_PATH">guide</Col>
+        <Col id="PGM_ID">CSS_001.xfdl</Col>
+      </Row>
+      <Row>
+        <Col id="MENU_CD">3010002</Col>
+        <Col id="UP_MENU_CD">3010000</Col>
+        <Col id="MENU_NM">가이드2</Col>
+        <Col id="MENU_LVL">3</Col>
+        <Col id="PGM_PATH">guide</Col>
+        <Col id="PGM_ID">CSS_002.xfdl</Col>
+      </Row>
+      <Row>
+        <Col id="MENU_CD">3010003</Col>
+        <Col id="UP_MENU_CD">3010000</Col>
+        <Col id="MENU_NM">가이드3</Col>
+        <Col id="MENU_LVL">3</Col>
+        <Col id="PGM_PATH">guide</Col>
+        <Col id="PGM_ID">CSS_003.xfdl</Col>
+      </Row>
+      <Row>
+        <Col id="MENU_CD">3010004</Col>
+        <Col id="UP_MENU_CD">3010000</Col>
+        <Col id="MENU_NM">가이드4</Col>
+        <Col id="MENU_LVL">3</Col>
+        <Col id="PGM_PATH">guide</Col>
+        <Col id="PGM_ID">CSS_004.xfdl</Col>
+      </Row>
+      <Row>
+        <Col id="MENU_CD">3010005</Col>
+        <Col id="UP_MENU_CD">3010000</Col>
+        <Col id="MENU_NM">가이드5</Col>
+        <Col id="MENU_LVL">3</Col>
+        <Col id="PGM_PATH">guide</Col>
+        <Col id="PGM_ID">CSS_005.xfdl</Col>
+      </Row>
+      <Row>
+        <Col id="MENU_CD">3010006</Col>
+        <Col id="UP_MENU_CD">3010000</Col>
+        <Col id="MENU_NM">가이드6</Col>
+        <Col id="MENU_LVL">3</Col>
+        <Col id="PGM_PATH">guide</Col>
+        <Col id="PGM_ID">CSS_006.xfdl</Col>
+      </Row>
+      <Row>
+        <Col id="MENU_CD">3010007</Col>
+        <Col id="UP_MENU_CD">3010000</Col>
+        <Col id="MENU_NM">가이드7</Col>
+        <Col id="MENU_LVL">3</Col>
+        <Col id="PGM_PATH">guide</Col>
+        <Col id="PGM_ID">CSS_007.xfdl</Col>
+      </Row>
+      <Row>
+        <Col id="MENU_CD">3010008</Col>
+        <Col id="UP_MENU_CD">3010000</Col>
+        <Col id="MENU_NM">가이드8</Col>
+        <Col id="MENU_LVL">3</Col>
+        <Col id="PGM_PATH">guide</Col>
+        <Col id="PGM_ID">CSS_008.xfdl</Col>
+      </Row>
+      <Row>
+        <Col id="MENU_CD">3010009</Col>
+        <Col id="UP_MENU_CD">3010000</Col>
+        <Col id="MENU_NM">가이드9</Col>
+        <Col id="MENU_LVL">3</Col>
+        <Col id="PGM_PATH">guide</Col>
+        <Col id="PGM_ID">CSS_009.xfdl</Col>
+      </Row>
+      <Row>
+        <Col id="MENU_CD">3010010</Col>
+        <Col id="UP_MENU_CD">3010000</Col>
+        <Col id="MENU_NM">가이드10</Col>
+        <Col id="MENU_LVL">3</Col>
+        <Col id="PGM_PATH">guide</Col>
+        <Col id="PGM_ID">CSS_010.xfdl</Col>
+      </Row>
+      <Row>
+        <Col id="MENU_CD">3010011</Col>
+        <Col id="UP_MENU_CD">3010000</Col>
+        <Col id="MENU_NM">가이드11</Col>
+        <Col id="MENU_LVL">3</Col>
+        <Col id="PGM_PATH">guide</Col>
+        <Col id="PGM_ID">CSS_011.xfdl</Col>
+      </Row>
+      <Row>
+        <Col id="MENU_CD">3010013</Col>
+        <Col id="UP_MENU_CD">3010000</Col>
+        <Col id="MENU_NM">가이드13</Col>
+        <Col id="MENU_LVL">3</Col>
+        <Col id="PGM_PATH">guide</Col>
+        <Col id="PGM_ID">CSS_013.xfdl</Col>
+      </Row>
+      <Row>
+        <Col id="MENU_CD">3010014</Col>
+        <Col id="UP_MENU_CD">3010000</Col>
+        <Col id="MENU_NM">가이드14</Col>
+        <Col id="MENU_LVL">3</Col>
+        <Col id="PGM_PATH">guide</Col>
+        <Col id="PGM_ID">CSS_014.xfdl</Col>
+      </Row>
+      <Row>
+        <Col id="MENU_CD">3010015</Col>
+        <Col id="UP_MENU_CD">3010000</Col>
+        <Col id="MENU_NM">가이드15</Col>
+        <Col id="MENU_LVL">3</Col>
+        <Col id="PGM_PATH">guide</Col>
+        <Col id="PGM_ID">CSS_015.xfdl</Col>
+      </Row>
+      <Row>
+        <Col id="MENU_CD">3010016</Col>
+        <Col id="UP_MENU_CD">3010000</Col>
+        <Col id="MENU_NM">가이드16</Col>
+        <Col id="MENU_LVL">3</Col>
+        <Col id="PGM_PATH">guide</Col>
+        <Col id="PGM_ID">CSS_016.xfdl</Col>
+      </Row>
+      <Row>
+        <Col id="MENU_CD">3010017</Col>
+        <Col id="UP_MENU_CD">3010000</Col>
+        <Col id="MENU_NM">가이드16_Pop1</Col>
+        <Col id="MENU_LVL">3</Col>
+        <Col id="PGM_PATH">guide</Col>
+        <Col id="PGM_ID">CSS_016_Pop1.xfdl</Col>
+      </Row>
+      <Row>
+        <Col id="MENU_CD">3010018</Col>
+        <Col id="UP_MENU_CD">3010000</Col>
+        <Col id="MENU_NM">가이드16_Pop2</Col>
+        <Col id="MENU_LVL">3</Col>
+        <Col id="PGM_PATH">guide</Col>
+        <Col id="PGM_ID">CSS_016_Pop2.xfdl</Col>
+      </Row>
+      <Row>
+        <Col id="MENU_CD">3010019</Col>
+        <Col id="UP_MENU_CD">3010000</Col>
+        <Col id="MENU_NM">가이드17</Col>
+        <Col id="MENU_LVL">3</Col>
+        <Col id="PGM_PATH">guide</Col>
+        <Col id="PGM_ID">CSS_017.xfdl</Col>
+      </Row>
+      <Row>
+        <Col id="MENU_CD">3010020</Col>
+        <Col id="UP_MENU_CD">3010000</Col>
+        <Col id="MENU_NM">가이드17_Pop1</Col>
+        <Col id="MENU_LVL">3</Col>
+        <Col id="PGM_PATH">guide</Col>
+        <Col id="PGM_ID">CSS_017_Pop1.xfdl</Col>
+      </Row>
+      <Row>
+        <Col id="MENU_CD">3010021</Col>
+        <Col id="UP_MENU_CD">3010000</Col>
+        <Col id="MENU_NM">가이드18</Col>
+        <Col id="MENU_LVL">3</Col>
+        <Col id="PGM_PATH">guide</Col>
+        <Col id="PGM_ID">CSS_018.xfdl</Col>
+      </Row>
+      <Row>
+        <Col id="MENU_CD">3020000</Col>
+        <Col id="UP_MENU_CD">3000000</Col>
+        <Col id="MENU_NM">디자인템플릿</Col>
+        <Col id="MENU_LVL">2</Col>
+      </Row>
+      <Row>
+        <Col id="MENU_CD">3020001</Col>
+        <Col id="UP_MENU_CD">3020000</Col>
+        <Col id="MENU_NM">템플릿1</Col>
+        <Col id="MENU_LVL">3</Col>
+        <Col id="PGM_PATH">guide</Col>
+        <Col id="PGM_ID">Template01.xfdl</Col>
+        <Col id="BTN_SAVE"/>
+        <Col id="BTN_EDIT"/>
+        <Col id="BTN_DEL"/>
+        <Col id="BTN_VIEW">Y</Col>
+        <Col id="BTN_PRT">Y</Col>
+        <Col id="BTN_EXCEL">Y</Col>
+        <Col id="BTN_YN_01">Y</Col>
+        <Col id="BTN_YN_02">Y</Col>
+        <Col id="BTN_YN_03">Y</Col>
+        <Col id="BTN_YN_04">Y</Col>
+        <Col id="BTN_YN_05">Y</Col>
+        <Col id="BTN_YN_06">Y</Col>
+        <Col id="BTN_YN_07">Y</Col>
+        <Col id="BTN_YN_08">Y</Col>
+        <Col id="BTN_YN_09">Y</Col>
+        <Col id="BTN_YN_10">Y</Col>
+        <Col id="BTN_YN_11">Y</Col>
+        <Col id="BTN_YN_12">Y</Col>
+        <Col id="BTN_YN_13">Y</Col>
+        <Col id="BTN_YN_14">Y</Col>
+        <Col id="BTN_YN_15">Y</Col>
+        <Col id="BTN_YN_16">Y</Col>
+        <Col id="BTN_YN_17">Y</Col>
+        <Col id="BTN_YN_18">Y</Col>
+        <Col id="BTN_YN_19">Y</Col>
+        <Col id="BTN_YN_20">Y</Col>
+      </Row>
+      <Row>
+        <Col id="MENU_CD">3020002</Col>
+        <Col id="UP_MENU_CD">3010000</Col>
+        <Col id="MENU_NM">템플릿2</Col>
+        <Col id="MENU_LVL">3</Col>
+        <Col id="PGM_PATH">guide</Col>
+        <Col id="PGM_ID">Template02.xfdl</Col>
+        <Col id="BTN_SAVE">Y</Col>
+        <Col id="BTN_EDIT">Y</Col>
+        <Col id="BTN_DEL">Y</Col>
+        <Col id="BTN_VIEW">Y</Col>
+        <Col id="BTN_PRT">Y</Col>
+        <Col id="BTN_EXCEL">Y</Col>
+        <Col id="BTN_YN_01"/>
+        <Col id="BTN_YN_02">Y</Col>
+        <Col id="BTN_YN_03">Y</Col>
+        <Col id="BTN_YN_04">Y</Col>
+      </Row>
+      <Row>
+        <Col id="MENU_CD">3020003</Col>
+        <Col id="UP_MENU_CD">3010000</Col>
+        <Col id="MENU_NM">템플릿3</Col>
+        <Col id="MENU_LVL">3</Col>
+        <Col id="PGM_PATH">guide</Col>
+        <Col id="PGM_ID">Template03.xfdl</Col>
+        <Col id="BTN_SAVE">Y</Col>
+        <Col id="BTN_DEL">Y</Col>
+        <Col id="BTN_YN_01">Y</Col>
+      </Row>
+      <Row>
+        <Col id="MENU_CD">3020004</Col>
+        <Col id="UP_MENU_CD">3010000</Col>
+        <Col id="MENU_NM">템플릿4</Col>
+        <Col id="MENU_LVL">3</Col>
+        <Col id="PGM_PATH">guide</Col>
+        <Col id="PGM_ID">Template04.xfdl</Col>
+      </Row>
+      <Row>
+        <Col id="MENU_CD">3020005</Col>
+        <Col id="UP_MENU_CD">3010000</Col>
+        <Col id="MENU_NM">템플릿5</Col>
+        <Col id="MENU_LVL">3</Col>
+        <Col id="PGM_PATH">guide</Col>
+        <Col id="PGM_ID">Template05.xfdl</Col>
+      </Row>
+      <Row>
+        <Col id="MENU_CD">3020006</Col>
+        <Col id="UP_MENU_CD">3010000</Col>
+        <Col id="MENU_NM">템플릿6</Col>
+        <Col id="MENU_LVL">3</Col>
+        <Col id="PGM_PATH">guide</Col>
+        <Col id="PGM_ID">Template06.xfdl</Col>
+      </Row>
+      <Row>
+        <Col id="MENU_CD">3020007</Col>
+        <Col id="UP_MENU_CD">3010000</Col>
+        <Col id="MENU_NM">템플릿7</Col>
+        <Col id="MENU_LVL">3</Col>
+        <Col id="PGM_PATH">guide</Col>
+        <Col id="PGM_ID">Template07.xfdl</Col>
+      </Row>
+      <Row>
+        <Col id="MENU_CD">4000000</Col>
+        <Col id="UP_MENU_CD">0</Col>
+        <Col id="MENU_NM">개발가이드</Col>
+        <Col id="MENU_LVL">1</Col>
+        <Col id="PGM_PATH"/>
+        <Col id="PGM_ID"/>
+      </Row>
+      <Row>
+        <Col id="MENU_CD">4010000</Col>
+        <Col id="UP_MENU_CD">4000000</Col>
+        <Col id="MENU_NM">개발템플릿</Col>
+        <Col id="MENU_LVL">2</Col>
+        <Col id="PGM_PATH"/>
+        <Col id="PGM_ID"/>
+      </Row>
+      <Row>
+        <Col id="MENU_CD">4010001</Col>
+        <Col id="UP_MENU_CD">4010000</Col>
+        <Col id="MENU_NM">템플릿1</Col>
+        <Col id="MENU_LVL">3</Col>
+        <Col id="PGM_PATH">template</Col>
+        <Col id="PGM_ID">Template01.xfdl</Col>
+        <Col id="BTN_VIEW">Y</Col>
+        <Col id="BTN_PRT">Y</Col>
+        <Col id="BTN_EXCEL">Y</Col>
+      </Row>
+      <Row>
+        <Col id="MENU_CD">4010002</Col>
+        <Col id="UP_MENU_CD">4010000</Col>
+        <Col id="MENU_NM">템플릿2</Col>
+        <Col id="MENU_LVL">3</Col>
+        <Col id="PGM_PATH">template</Col>
+        <Col id="PGM_ID">Template02.xfdl</Col>
+        <Col id="MENU_VIEW"/>
+        <Col id="BTN_SAVE">Y</Col>
+        <Col id="BTN_EDIT"/>
+        <Col id="BTN_DEL"/>
+        <Col id="BTN_VIEW">Y</Col>
+        <Col id="BTN_PRT">Y</Col>
+        <Col id="BTN_EXCEL">Y</Col>
+      </Row>
+      <Row>
+        <Col id="MENU_CD">4010003</Col>
+        <Col id="UP_MENU_CD">4010000</Col>
+        <Col id="MENU_NM">게시판</Col>
+        <Col id="MENU_LVL">3</Col>
+        <Col id="PGM_PATH">Board</Col>
+        <Col id="PGM_ID">BoardList.xfdl</Col>
+        <Col id="SORT"/>
+        <Col id="BTN_VIEW">Y</Col>
+        <Col id="BTN_YN_01">Y</Col>
+      </Row>
+      <Row>
+        <Col id="MENU_CD">4020000</Col>
+        <Col id="UP_MENU_CD">4000000</Col>
+        <Col id="MENU_NM">개발샘플</Col>
+        <Col id="MENU_LVL">2</Col>
+      </Row>
+      <Row>
+        <Col id="MENU_CD">402000</Col>
+        <Col id="UP_MENU_CD">4020000</Col>
+        <Col id="MENU_NM">주소파업 호출 샘플</Col>
+        <Col id="MENU_LVL">3</Col>
+        <Col id="PGM_PATH">sample</Col>
+        <Col id="PGM_ID">sampleAddress.xfdl</Col>
+      </Row>
+      <Row>
+        <Col id="MENU_CD">5000000</Col>
+        <Col id="UP_MENU_CD">0</Col>
+        <Col id="MENU_NM">자동차보험</Col>
+        <Col id="MENU_LVL">1</Col>
+      </Row>
+      <Row>
+        <Col id="MENU_CD">5010000</Col>
+        <Col id="UP_MENU_CD">5000000</Col>
+        <Col id="MENU_NM">자동차보험</Col>
+        <Col id="MENU_LVL">2</Col>
+      </Row>
+      <Row>
+        <Col id="MENU_CD">5010001</Col>
+        <Col id="UP_MENU_CD">5010000</Col>
+        <Col id="MENU_NM">설계리스트</Col>
+        <Col id="MENU_LVL">3</Col>
+        <Col id="PGM_PATH">Car</Col>
+        <Col id="PGM_ID">Car001_s.xfdl</Col>
+      </Row>
+      <Row>
+        <Col id="MENU_CD">5010002</Col>
+        <Col id="UP_MENU_CD">5010000</Col>
+        <Col id="MENU_NM">설계상세</Col>
+        <Col id="MENU_LVL">3</Col>
+        <Col id="PGM_PATH">Car</Col>
+        <Col id="PGM_ID">Car001_u.xfdl</Col>
+        <Col id="MENU_VIEW">N</Col>
+        <Col id="SORT"/>
+      </Row>
+      <Row>
+        <Col id="MENU_CD">5010003</Col>
+        <Col id="UP_MENU_CD">5010000</Col>
+        <Col id="MENU_NM">계약리스트</Col>
+        <Col id="MENU_LVL">3</Col>
+        <Col id="PGM_PATH">Car</Col>
+        <Col id="PGM_ID">Car002_s.xfdl</Col>
+      </Row>
+      <Row>
+        <Col id="MENU_CD">5010004</Col>
+        <Col id="UP_MENU_CD">5010000</Col>
+        <Col id="MENU_NM">갱신관리</Col>
+        <Col id="MENU_LVL">3</Col>
+        <Col id="PGM_PATH">Car</Col>
+        <Col id="PGM_ID">Car003_s.xfdl</Col>
+      </Row>
+    </Rows>
+  </Dataset>
+  <Variable id="gv_themeId" initval="theme"/>
+  <Variable id="gv_userDept" initval="0000000000"/>
+  <Dataset id="gds_RgridMenu">
+    <ColumnInfo>
+      <Column id="menuLvl" type="STRING" size="256"/>
+      <Column id="menuId" type="STRING" size="256"/>
+      <Column id="menuNm" type="STRING" size="256"/>
+      <Column id="bUse" type="STRING" size="256"/>
+      <Column id="bEnable" type="STRING" size="256"/>
+    </ColumnInfo>
+    <Rows>
+      <Row>
+        <Col id="menuLvl">0</Col>
+        <Col id="menuId">100</Col>
+        <Col id="menuNm">복사</Col>
+        <Col id="bUse">1</Col>
+        <Col id="bEnable">true</Col>
+      </Row>
+      <Row>
+        <Col id="menuLvl">0</Col>
+        <Col id="menuId">200</Col>
+        <Col id="menuNm">붙여넣기</Col>
+        <Col id="bUse">1</Col>
+        <Col id="bEnable">true</Col>
+      </Row>
+      <Row>
+        <Col id="menuLvl">0</Col>
+        <Col id="menuId"/>
+        <Col id="menuNm">-</Col>
+        <Col id="bUse">1</Col>
+        <Col id="bEnable">false</Col>
+      </Row>
+      <Row>
+        <Col id="menuLvl">0</Col>
+        <Col id="menuId">400</Col>
+        <Col id="menuNm">내보내기</Col>
+        <Col id="bUse">1</Col>
+        <Col id="bEnable">true</Col>
+      </Row>
+      <Row>
+        <Col id="menuLvl">1</Col>
+        <Col id="menuId">410</Col>
+        <Col id="menuNm">엑셀 Export</Col>
+        <Col id="bUse">1</Col>
+        <Col id="bEnable">true</Col>
+      </Row>
+      <Row>
+        <Col id="menuLvl">1</Col>
+        <Col id="menuId">420</Col>
+        <Col id="menuNm">엑셀파일</Col>
+        <Col id="bUse">1</Col>
+        <Col id="bEnable">true</Col>
+      </Row>
+      <Row>
+        <Col id="menuLvl">1</Col>
+        <Col id="menuId">430</Col>
+        <Col id="menuNm">텍스트파일</Col>
+        <Col id="bUse">1</Col>
+        <Col id="bEnable">true</Col>
+      </Row>
+      <Row>
+        <Col id="menuLvl">1</Col>
+        <Col id="menuId">440</Col>
+        <Col id="menuNm">XML파일</Col>
+        <Col id="bUse">1</Col>
+        <Col id="bEnable">true</Col>
+      </Row>
+    </Rows>
+  </Dataset>
+  <Dataset id="gds_userInfo">
+    <ColumnInfo>
+      <Column id="사원코드" type="STRING" size="10"/>
+      <Column id="사원명" type="STRING" size="50"/>
+      <Column id="주민번호" type="STRING" size="20"/>
+      <Column id="권한코드" type="STRING" size="10"/>
+      <Column id="권한명" type="STRING" size="50"/>
+      <Column id="조직권한" type="STRING" size="20"/>
+      <Column id="직책코드" type="STRING" size="10"/>
+      <Column id="직책" type="STRING" size="50"/>
+      <Column id="채널" type="STRING" size="40"/>
+      <Column id="채널명" type="STRING" size="10"/>
+      <Column id="본부" type="STRING" size="50"/>
+      <Column id="본부명" type="STRING" size="50"/>
+      <Column id="사업단" type="STRING" size="10"/>
+      <Column id="사업단명" type="STRING" size="80"/>
+      <Column id="지사" type="STRING" size="10"/>
+      <Column id="지사명" type="STRING" size="50"/>
+      <Column id="지점" type="STRING" size="10"/>
+      <Column id="지점명" type="STRING" size="80"/>
+      <Column id="센터" type="STRING" size="10"/>
+      <Column id="센터명" type="STRING" size="50"/>
+      <Column id="팀" type="STRING" size="10"/>
+      <Column id="팀명" type="STRING" size="50"/>
+      <Column id="직상점포" type="STRING" size="10"/>
+      <Column id="점포코드01" type="STRING" size="10"/>
+      <Column id="점포명01" type="STRING" size="50"/>
+      <Column id="점포코드02" type="STRING" size="10"/>
+      <Column id="점포명02" type="STRING" size="50"/>
+      <Column id="NO_EMP" type="STRING" size="10"/>
+      <Column id="NM_JOBRES" type="STRING" size="50"/>
+      <Column id="메뉴버전" type="BIGDECIMAL" size="20"/>
+      <Column id="휴대폰" type="STRING" size="20"/>
+      <Column id="멀티권한여부" type="STRING" size="1"/>
+      <Column id="멀티권한_사업단" type="STRING" size="1"/>
+      <Column id="멀티권한_본부" type="STRING" size="1"/>
+      <Column id="멀티권한_지점" type="STRING" size="1"/>
+      <Column id="멀티권한_센터" type="STRING" size="1"/>
+      <Column id="멀티권한_팀" type="STRING" size="1"/>
+      <Column id="사원구분" type="STRING" size="20"/>
+      <Column id="DashBoard_권한" type="STRING" size="50"/>
+      <Column id="재직구분명" type="STRING" size="256"/>
+      <Column id="협회등록상태_현재일자기준NO" type="STRING" size="256"/>
+      <Column id="전월" type="STRING" size="6"/>
+    </ColumnInfo>
+  </Dataset>
+  <Variable id="gv_org1"/>
+  <Variable id="gv_org2"/>
+  <Variable id="gv_org3"/>
+  <Variable id="gv_org4"/>
+  <Variable id="gv_org5"/>
+  <Variable id="gv_org6"/>
+  <Variable id="gv_org7"/>
+  <Variable id="gv_org8"/>
+  <Variable id="gv_org9"/>
+  <Variable id="gv_org10"/>
+  <Variable id="gv_orgAuth"/>
+  <Variable id="gv_orgAuthCode"/>
+  <Variable id="gv_Auth"/>
+  <Variable id="gv_AuthCode"/>
+  <Variable id="gv_key" initval="AJIJHDSI(U#&amp;U(*USIAFJU)Q(W@IPOASWJD"/>
+  <Variable id="gv_LastMonth"/>
+  <Variable id="gv_DeptCode" initval="0000000000"/>
+  <Dataset id="gds_org1">
+    <ColumnInfo>
+      <Column id="code" type="STRING" size="10"/>
+      <Column id="data" type="STRING" size="256"/>
+    </ColumnInfo>
+  </Dataset>
+  <Dataset id="gds_org2">
+    <ColumnInfo>
+      <Column id="code" type="STRING" size="10"/>
+      <Column id="data" type="STRING" size="256"/>
+    </ColumnInfo>
+  </Dataset>
+  <Dataset id="gds_org3">
+    <ColumnInfo>
+      <Column id="code" type="STRING" size="10"/>
+      <Column id="data" type="STRING" size="256"/>
+    </ColumnInfo>
+  </Dataset>
+  <Dataset id="gds_org4">
+    <ColumnInfo>
+      <Column id="code" type="STRING" size="10"/>
+      <Column id="data" type="STRING" size="256"/>
+    </ColumnInfo>
+  </Dataset>
+  <Dataset id="gds_org5">
+    <ColumnInfo>
+      <Column id="code" type="STRING" size="10"/>
+      <Column id="data" type="STRING" size="256"/>
+    </ColumnInfo>
+  </Dataset>
+  <Dataset id="gds_organAll">
+    <ColumnInfo>
+      <Column id="점포코드" type="STRING" size="10"/>
+      <Column id="점포명" type="STRING" size="256"/>
+      <Column id="점포분류" type="STRING" size="10"/>
+    </ColumnInfo>
+  </Dataset>
+  <Variable id="gv_DeptQueryCode"/>
+  <Variable id="gv_MaxMnuVer" initval="100"/>
+  <Variable id="gv_org_nm2"/>
+  <Variable id="gv_org_nm4"/>
+  <Variable id="gv_org_nm5"/>
+  <Variable id="gv_org_nm6"/>
+  <Variable id="gv_DB" initval="mega2014"/>
+  <Variable id="gv_Multi"/>
+  <Variable id="gv_DeptCboCnt" initval="4"/>
+  <Variable id="gv_Multi_01"/>
+  <Variable id="gv_Multi_02"/>
+  <Variable id="gv_Multi_04"/>
+  <Variable id="gv_Multi_05"/>
+  <Variable id="gv_Multi_06"/>
+  <Variable id="gv_orgAuthLevel"/>
+  <Variable id="gv_fspGroup" initval="2.mega/"/>
+</GlobalVariables>

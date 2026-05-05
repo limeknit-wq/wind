@@ -1,0 +1,255 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<FDL version="1.5">
+  <TypeDefinition url="..\default_typedef.xml"/>
+  <Form id="frameBottom" classname="frameBottom" inheritanceid="" position="absolute 0 0 1276 27" titletext="frameBottom" onload="fn_onload" ontimer="frameBottom_ontimer">
+    <Layouts>
+      <Layout>
+        <Static id="Static00" position2="absolute l:0 r:0 t:0 b:0" positiontype="position2" style="padding:0 0 0 20;" usedecorate="true"/>
+        <Static id="Static01" position2="absolute l:0 w:437 t:0 h:27" positiontype="position2" class="sta_BF_BgBlue" style="background:#31317fff;"/>
+        <Static id="Static02" class="sta_BF_BgGreen" position2="absolute l:437 r:0 t:0 h:27" positiontype="position2" style="background:#31317fff;"/>
+        <Static id="Static03" position2="absolute l:135 w:39 t:4 h:20" positiontype="position2" class="sta_BF_Right" visible="false"/>
+        <Button id="Button00" taborder="3" text="메뉴얼" position2="absolute r:166 w:49 t:4 h:20" positiontype="position2" class="btn_BF_Manual" enable="true" onclick="Button00_onclick" visible="false"/>
+        <Button id="Button02" taborder="5" text="사이트맵" class="btn_BF_Control" position2="absolute r:84 w:61 t:4 h:20" positiontype="position2" onclick="Button02_onclick" visible="false"/>
+        <Button id="Button03" taborder="6" class="btn_BF_Help" position2="absolute r:74 w:45 t:36 h:20" positiontype="position2" text="Help" onclick="Button03_onclick" visible="false"/>
+        <Static id="Static04" position2="absolute r:226 w:1 t:9 h:9" positiontype="position2" class="sta_BF_Bar"/>
+        <Static id="Static05" class="sta_BF_Bar" position2="absolute r:153 w:1 t:9 h:9" positiontype="position2"/>
+        <Static id="Static06" class="sta_BF_Bar" position2="absolute r:73 w:1 t:9 h:9" positiontype="position2"/>
+        <Static id="stc_timer" text="120:00" usedecorate="true" visible="true" transparenthittest="true" position2="absolute r:15 w:47 t:5 h:18" positiontype="position2" class="sta_BF_Timer" style="background:#f29500ff;color:#fafafaff;"/>
+        <Static id="Static07" position2="absolute r:5 w:5 t:17px h:5" positiontype="position2" class="sta_BF_Resize"/>
+        <Combo id="Combo02" taborder="7" codecolumn="code" datacolumn="data" class="cmb_BF_Quick" position2="absolute l:692 w:60 t:4 h:20" positiontype="position2" innerdataset="@ds_theme" index="0" value="KGA.xtheme" text="기본" onitemchanged="Combo02_onitemchanged" visible="false"/>
+        <Combo id="Combo00" taborder="1" position2="absolute l:7 w:178 t:4 h:20" positiontype="position2" codecolumn="codecolumn" datacolumn="datacolumn" index="-1" class="cmb_BF_Quick" visible="true" onitemchanged="Combo00_onitemchanged" displayrowcount="30">
+          <Dataset id="innerdataset">
+            <ColumnInfo>
+              <Column id="codecolumn" size="256"/>
+              <Column id="datacolumn" size="256"/>
+            </ColumnInfo>
+            <Rows>
+              <Row>
+                <Col id="codecolumn">1</Col>
+                <Col id="datacolumn">원수사영업지원 바로가기</Col>
+              </Row>
+              <Row>
+                <Col id="codecolumn">2</Col>
+                <Col id="datacolumn">영업지원</Col>
+              </Row>
+              <Row>
+                <Col id="codecolumn">3</Col>
+                <Col id="datacolumn">영업지원</Col>
+              </Row>
+            </Rows>
+          </Dataset>
+        </Combo>
+      </Layout>
+    </Layouts>
+    <Objects>
+      <Dataset id="ds_theme" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="code" type="STRING" size="256"/>
+          <Column id="data" type="STRING" size="256"/>
+        </ColumnInfo>
+        <Rows>
+          <Row>
+            <Col id="data">기본</Col>
+            <Col id="code">KGA.xtheme</Col>
+          </Row>
+          <Row>
+            <Col id="data">그린</Col>
+            <Col id="code">KGA_Green.xtheme</Col>
+          </Row>
+          <Row>
+            <Col id="data">블루</Col>
+            <Col id="code">KGA_Sky.xtheme</Col>
+          </Row>
+          <Row>
+            <Col id="data">오렌지</Col>
+            <Col id="code">KGA_Orange.xtheme</Col>
+          </Row>
+        </Rows>
+      </Dataset>
+    </Objects>
+    <Script type="xscript4.0"><![CDATA[/********************************************************************************
+ * Name			:  frameBottom.xfdl
+ * Title		: 하단영역 화면
+ * Desc			: 하단영역 화면
+ * 작성자		: 양경호
+ * 작성일		: 2015.12.29
+ * 변경사항	: 
+ *******************************************************************************/
+/*===============================================================================
+ * 1.FORM 변수 선언 영역
+ *=============================================================================*/
+ include "lib::comLib.xjs"; //공통함수 호출
+ 
+/*===============================================================================
+ * 2. Form oninit/onload event 처리
+ *=============================================================================*/
+/**
+ * 화면 온로드 이벤트
+ */
+function fn_onload(obj:Form, e:LoadEventInfo)
+{
+	gfn_loadForm(obj);
+	
+	
+	//공통코드 설정
+	var param = [
+			{code:"IS40", dsName:"ds_IS40",targetObj:Combo00} //보험사영업지원바로가기 	        
+
+		];
+		
+	//공통코드 가져오기
+	gfn_comCode(param);	
+	
+	var nMoniterIndex = system.getMonitorIndex(system.cursorx, system.cursory) 
+	var strScreenRes = system.getScreenResolution(nMoniterIndex); 
+	var nCenterX = new Number(strScreenRes.split(" ")[0]); 
+	var nCenterY = new Number(strScreenRes.split(" ")[1]); 
+	
+	this.setTimer(22321,1000);
+}
+
+/**
+ * 공통코드 후처리
+ */
+function fn_afterOnload()
+{
+	
+	ds_IS40.insertRow(0);
+	ds_IS40.setColumn(0,0,"IS40");
+	ds_IS40.setColumn(0,1,"");
+	ds_IS40.setColumn(0,2,"- 보험관련 사이트 바로가기 -");
+	if(gv_org1 <> '0000000003'){
+		var fRow = ds_IS40.findRow("STR_RELATION4","T");
+		ds_IS40.deleteRow(fRow);
+	}
+	Combo00.index = 0;
+	//Combo00.index = -1;
+	
+}
+
+/*===============================================================================
+ * 3.FORM 공통 FUNCTION 영역 
+ *=============================================================================*/
+
+
+/*===============================================================================
+* 4.CALLBACK 콜백 처리부분
+*=============================================================================*/
+
+
+
+/*===============================================================================
+* 5.사용자 FUNCTION 영역
+*=============================================================================*/
+
+
+/*===============================================================================
+* 6.각 COMPONENT 별 EVENT 영역
+*=============================================================================*/
+function frameBottom_ontimer(obj:Form, e:TimerEventInfo)
+{
+    if(gv_timer == "0100")
+    {
+        this.killTimer(e.timerid);
+        var rtn = comSys.openPopup("frame::frameSessionClosePop.xfdl", "sessionClose", "","title=false");
+        
+        if(rtn == "OUT")
+        {
+            application.exit();
+        }
+        else
+        {
+            this.setTimer(22321,1000);
+        }
+    }
+    else
+    {
+    
+    var sMM;
+    var sSS;
+    
+     //if((gv_timer.toString().length) == 2) {
+		 sMM = gv_timer.substr(0,2);
+		 sSS = gv_timer.substr(2,2);
+     //}		 
+     //else {     
+     //    sMM = gv_timer.substr(0,3);
+	//	 sSS = gv_timer.substr(3,2);
+     //}
+		
+		
+		var nMM;
+		var nSS;
+		if(sSS == "00")
+		{
+			nMM = parseInt(sMM);
+			
+			--nMM;
+			
+			sSS = "59";
+		}
+		else
+		{
+			nSS = parseInt(sSS);
+			
+			--nSS;
+		}
+		
+		if(!Base.isEmpty(nMM))
+		{
+			sMM = (nMM.toString().length == 1) ? "0"+nMM : nMM.toString();
+		}
+		
+		if(!Base.isEmpty(nSS))
+		{
+			sSS = (nSS.toString().length == 1) ? "0"+nSS : nSS.toString();
+		}	
+
+		stc_timer.text = sMM+":"+sSS;
+		gv_timer = sMM+sSS;	
+		
+		//trace(gv_timer);
+	}
+}
+
+function Combo02_onitemchanged(obj:Combo, e:ItemChangeEventInfo)
+{
+	application.themeid = obj.value;
+}
+
+function Button02_onclick(obj:Button,  e:ClickEventInfo)
+{
+	//system.execBrowser("https://113366.com/kgaasset");  
+	//system.execBrowser("http://as82.kr/kgaasset/");
+	gfn_openMenu("MN0105");
+	
+}
+
+function Button00_onclick(obj:Button,  e:ClickEventInfo)
+{
+	gfn_openMenu("MN020507");
+}
+
+function Button03_onclick(obj:Button,  e:ClickEventInfo)
+{
+	var rtn = comSys.openPopup("frame::frameHome_p00.xfdl", "frameHome_p00", "");
+}
+
+/**
+* 원수사지원바로가기
+*/ 
+function Combo00_onitemchanged(obj:Combo, e:ItemChangeEventInfo)
+{
+	
+	var nRow = ds_IS40.findRow("CD_CODE",e.postvalue);
+	var sURL = ds_IS40.getColumn(nRow,"NM_REMARK");
+	
+	system.execBrowser(sURL);
+	
+	Combo00.index = 0;
+
+}
+
+ ]]></Script>
+  </Form>
+</FDL>

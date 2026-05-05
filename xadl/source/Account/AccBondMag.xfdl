@@ -1,0 +1,839 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<FDL version="1.5">
+  <TypeDefinition url="..\default_typedef.xml"/>
+  <Form id="AccBondMag" classname="JisaOperCostReqPgm" inheritanceid="" position="absolute 0 0 1041 838" titletext="채권압류관리" onload="fn_onload" style="background:white;">
+    <Layouts>
+      <Layout>
+        <Div id="div_search" taborder="0" position2="absolute l:0 r:0 t:0 h:69" positiontype="position2" scrollbars="none" class="div_WFSA_SearchBg">
+          <Layouts>
+            <Layout>
+              <Static id="stc_09" text="20" visible="false" position2="absolute l:0 w:20 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_15" text="10" visible="false" position2="absolute l:20 r:20 t:57 h:10" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_35" text="10" visible="false" position2="absolute l:20 r:20 t:0 h:10" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_00" text="15" visible="false" position2="absolute l:86 w:15 t:36 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_23" text="5" visible="false" position2="absolute l:19 w:1001 t:31 h:5" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="sta_cdAuthority" text="기준년월" class="sta_WFSA_Label" position2="absolute l:20 w:70 t:36 h:21" positiontype="position2"/>
+              <Button id="btn_testCommonBtn" taborder="34" visible="false" position2="absolute r:0 w:16 t:1px h:18" style="background:cornflowerblue stretch 8,8 left top;" positiontype="position2"/>
+              <exOrgan id="exOrg_dept" taborder="50" position2="absolute l:101 w:370 t:10 h:21" scrollbars="none" SetComboCnt="3" SetDeptCode="0000000001" SetCallEvent="" setType="search" positiontype="position2"/>
+              <Static id="stc_01" text="15" visible="false" position2="absolute l:86 w:15 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="sta_dept" text="조직" class="sta_WFSA_Label" position2="absolute l:20 w:70 t:10 h:21" positiontype="position2"/>
+              <Static id="sta_sawon" text="설계사" wordwrap="none" class="sta_WFSA_Label" position2="absolute l:660 w:70 t:36 h:21" positiontype="position2"/>
+              <Static id="stc_03" text="15" visible="false" position2="absolute l:710 w:15 t:36 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Edit id="edt_sawon_cd" taborder="52" position2="absolute l:725 w:66 t:36 h:21" positiontype="position2" enable="false"/>
+              <Edit id="edt_sawon_nm" taborder="53" position2="absolute l:793 w:66 t:36 h:21" positiontype="position2" enable="false"/>
+              <Button id="btn_schSawon" taborder="54" class="btn_WF_Search" position2="absolute l:860 w:24 t:36 h:21" positiontype="position2" onclick="div_search_btn_schSawon_onclick"/>
+              <Button id="btn_initSawon" taborder="55" text=".." position2="absolute l:885 w:24 t:36 h:21" positiontype="position2" onclick="div_search_btn_initSawon_onclick"/>
+              <Static id="stc_02" text="15" visible="false" position2="absolute l:221 w:15 t:36 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <cp_monthCal id="cp_monthCal00" position2="absolute l:101 w:117 t:35 h:22" positiontype="position2" titletext="monthCalendar" taborder="56" text="cp_monthCal00" scrollbars="none"/>
+              <Static id="sta_sawon00" text="압류상태" wordwrap="none" class="sta_WFSA_Label" position2="absolute l:236 w:70 t:36 h:21" positiontype="position2"/>
+              <Static id="stc_04" text="15" visible="false" position2="absolute l:302 w:15 t:36 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Combo id="Combo00" taborder="57" position2="absolute l:317 w:110 t:36 h:21" positiontype="position2" codecolumn="codecolumn" datacolumn="datacolumn" index="0" text="-전체-">
+                <Dataset id="innerdataset">
+                  <ColumnInfo>
+                    <Column id="codecolumn" size="256"/>
+                    <Column id="datacolumn" size="256"/>
+                  </ColumnInfo>
+                  <Rows/>
+                </Dataset>
+              </Combo>
+              <Static id="sta_sawon01" text="압류구분" wordwrap="none" class="sta_WFSA_Label" position2="absolute l:444 w:70 t:36 h:21" positiontype="position2"/>
+              <Static id="stc_05" text="15" visible="false" position2="absolute l:510 w:15 t:36 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Combo id="Combo01" taborder="58" position2="absolute l:525 w:110 t:36 h:21" positiontype="position2" codecolumn="codecolumn" datacolumn="datacolumn" index="0" text="-전체-">
+                <Dataset id="innerdataset">
+                  <ColumnInfo>
+                    <Column id="codecolumn" size="256"/>
+                    <Column id="datacolumn" size="256"/>
+                  </ColumnInfo>
+                  <Rows/>
+                </Dataset>
+              </Combo>
+              <Static id="stc_06" text="15" visible="false" position2="absolute l:427 w:15 t:36 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_07" text="15" visible="false" position2="absolute l:638 w:15 t:36 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_08" text="20" visible="false" position2="absolute l:0 w:20 t:36 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Static id="stc_40" text="10" visible="false" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" position2="absolute l:0 w:1041 t:69 h:10" positiontype="position2"/>
+        <Static id="st_STitle" text="채권압류 내역" class="sta_WF_SubTitle" position2="absolute l:2 w:178 t:81 h:22" positiontype="position2"/>
+        <Static id="sta_gridListCnt" text="[총 &lt;b v='true'&gt;0&lt;/b&gt; 건]" usedecorate="true" class="sta_WF_GridCount" position2="absolute l:201 w:108 t:81 h:22" positiontype="position2"/>
+        <exGrid id="exGrid00" taborder="4" autoenter="select" useinputpanel="false" cellmovingtype="col" position2="absolute l:1 r:1 t:110 b:56.09%" positiontype="position2" tooltiptype="hover" UseSort="true" UseAllCheck="true" UseFilter="true" UseFixCol="true" UseFind="true" UseExport="true" binddataset="ds_list" autofittype="none" cellsizingtype="col" autosizingtype="none" cellsizebandtype="body" selecttype="cell" UseCopy="false" oncellclick="exGrid00_oncellclick" class="grd_SawonSearch">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="27"/>
+                <Column size="110"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="30"/>
+                <Column size="90"/>
+                <Column size="110"/>
+                <Column size="90"/>
+                <Column size="100"/>
+                <Column size="110"/>
+                <Column size="110"/>
+                <Column size="110"/>
+                <Column size="110"/>
+                <Column size="110"/>
+                <Column size="110"/>
+                <Column size="110"/>
+              </Columns>
+              <Rows>
+                <Row size="24" band="head"/>
+                <Row size="24" band="head"/>
+                <Row size="24"/>
+              </Rows>
+              <Band id="head">
+                <Cell rowspan="2" displaytype="checkbox" style="align:center;" text="CHK" taborder="undefined"/>
+                <Cell col="1" rowspan="2" text="접수일자" taborder="undefined"/>
+                <Cell col="2" rowspan="2" displaytype="normal" text="본부명" taborder="undefined"/>
+                <Cell col="3" rowspan="2" displaytype="normal" text="지점명" taborder="undefined"/>
+                <Cell col="4" rowspan="2" colspan="2" text="사원명" taborder="undefined"/>
+                <Cell col="6" rowspan="2" displaytype="normal" text="사건번호" taborder="undefined"/>
+                <Cell col="7" rowspan="2" displaytype="normal" text="청구금액" taborder="undefined"/>
+                <Cell col="8" rowspan="2" displaytype="normal" text="압류상태" taborder="undefined"/>
+                <Cell col="9" rowspan="2" displaytype="normal" text="압류구분" taborder="undefined"/>
+                <Cell col="10" rowspan="2" displaytype="normal" text="월정액대상액" taborder="undefined"/>
+                <Cell col="11" rowspan="2" displaytype="normal" text="당월차인지급액" taborder="undefined"/>
+                <Cell col="12" rowspan="2" displaytype="normal" text="압류누계" taborder="undefined"/>
+                <Cell col="13" rowspan="2" displaytype="normal" text="압류잔액" taborder="undefined"/>
+                <Cell col="14" rowspan="2" displaytype="normal" text="해제일자" taborder="undefined"/>
+                <Cell col="15" colspan="2" text="지급처리" taborder="undefined"/>
+                <Cell row="1" col="15" text="지급일자"/>
+                <Cell row="1" col="16" text="지급금액"/>
+              </Band>
+              <Band id="body">
+                <Cell displaytype="checkbox" edittype="expr:(getRowType(currow) == Dataset.ROWTYPE_NORMAL) ? 'checkbox' : 'none'" style="align:center;" text="bind:CHK"/>
+                <Cell col="1" displaytype="date" edittype="date" style="align:center;" text="bind:접수일자" calendardisplay="display" calendardisplaynulltype="none"/>
+                <Cell col="2" displaytype="text" edittype="none" style="align:center;" text="bind:본부명"/>
+                <Cell col="3" displaytype="text" edittype="none" style="align:center;" text="bind:지점명"/>
+                <Cell col="4" displaytype="text" edittype="expr:(getRowType(currow) == Dataset.ROWTYPE_INSERT) ? 'none' : 'none'" style="align:center;linetype:onlyhorz;accessibility:enable all '사원명' '';" text="bind:사원명"/>
+                <Cell col="5" displaytype="expr:(getRowType(currow) == Dataset.ROWTYPE_INSERT) ? 'button' : 'none'" edittype="expr:(getRowType(currow) == Dataset.ROWTYPE_INSERT) ? 'button' : 'none'" style="padding:1 1 1 1;"/>
+                <Cell col="6" displaytype="expr:text" edittype="expr:(getRowType(currow) == Dataset.ROWTYPE_INSERT) ? 'masknumber' : 'none'" style="align:right;accessibility:enable all '사건번호' '';" text="bind:사건번호"/>
+                <Cell col="7" displaytype="number" edittype="masknumber" style="align:right;" text="bind:청구금액"/>
+                <Cell col="8" displaytype="combo" edittype="combo" style="align:center;accessibility:enable all '압류상태' '';" text="bind:압류상태" combodataset="ds_seizureStatusGrid" combocodecol="CD_CODE" combodatacol="NM_CODE" combodisplay="edit"/>
+                <Cell col="9" displaytype="combo" edittype="combo" style="align:center;accessibility:enable all '압류구분' '';" text="bind:압류구분" combodataset="ds_seizureGbnGrid" combocodecol="CD_CODE" combodatacol="NM_CODE" combodisplay="edit"/>
+                <Cell col="10" displaytype="number" edittype="masknumber" style="align:right;" text="bind:월정액대상액"/>
+                <Cell col="11" displaytype="number" edittype="none" style="align:right;background:gainsboro;background2:gainsboro;" text="bind:당월차인지급액"/>
+                <Cell col="12" displaytype="number" edittype="none" style="align:right;background:gainsboro;background2:gainsboro;" text="bind:압류누계"/>
+                <Cell col="13" displaytype="number" edittype="none" style="align:right;background:gainsboro;background2:gainsboro;" text="bind:압류잔액"/>
+                <Cell col="14" displaytype="date" edittype="date" style="align:center;" text="bind:해제일자" calendardisplay="display" calendardisplaynulltype="none"/>
+                <Cell col="15" displaytype="date" edittype="date" style="align:center;" text="bind:지급일자" calendardisplay="display" calendardisplaynulltype="none"/>
+                <Cell col="16" displaytype="number" edittype="masknumber" style="align:right;" text="bind:지급금액"/>
+              </Band>
+            </Format>
+          </Formats>
+        </exGrid>
+        <PopupDiv id="pdp_commonBtn" text="PopupDiv00" position2="absolute l:1059 w:350 t:126 h:42" positiontype="position2" style="background:lightsteelblue;" visible="false">
+          <Layouts>
+            <Layout>
+              <Button id="btn_excel" taborder="36" text="엑셀" onclick="fn_excel" position2="absolute l:290 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_print" taborder="37" text="출력" onclick="fn_print" position2="absolute l:232 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_search" taborder="38" text="조회" onclick="fn_search" position2="absolute l:175 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_delete" taborder="39" text="삭제" onclick="fn_delete" position2="absolute l:117 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_new" taborder="40" text="신규" onclick="fn_new" position2="absolute l:60 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_save" taborder="41" text="저장" onclick="fn_save" position2="absolute l:3 w:56 t:4 h:34" positiontype="position2"/>
+            </Layout>
+          </Layouts>
+        </PopupDiv>
+        <Static id="stc_00" text="10" visible="false" position2="absolute l:0 w:1041 t:100 h:10" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <Div id="Div00" taborder="5" position2="absolute l:0 r:0 b:0 h:56.21%" positiontype="position2" style="border:0 none #808080ff ;">
+          <Layouts>
+            <Layout>
+              <Static id="stc_01" text="10" visible="false" position2="absolute l:0 w:1041 t:368 h:10" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="st_STitle" text="채권압류 상세내역" class="sta_WF_SubTitle" position2="absolute l:2 w:178 t:13 h:22" positiontype="position2"/>
+              <Static id="sta_gridListCnt" text="[총 &lt;b v='true'&gt;0&lt;/b&gt; 건]" usedecorate="true" class="sta_WF_GridCount" position2="absolute l:201 w:108 t:13 h:22" positiontype="position2"/>
+              <Static id="stc_02" text="10" visible="false" position2="absolute l:0 w:1041 t:399 h:10" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <exGrid id="exGrid01" taborder="1" binddataset="ds_listDetail" autoenter="select" useinputpanel="false" cellsizingtype="col" cellmovingtype="col" position2="absolute l:1 r:1 t:42 b:5" tooltiptype="hover" UseSort="true" UseMultiSort="true" UseAllCheck="true" UseFilter="true" UseFixCol="true" UseFind="true" UseExport="true" UseCopy="false" oncellclick="Div00_exGrid01_oncellclick" positiontype="position2">
+                <Formats>
+                  <Format id="default">
+                    <Columns>
+                      <Column size="100"/>
+                      <Column size="110"/>
+                      <Column size="127"/>
+                      <Column size="115"/>
+                      <Column size="128"/>
+                      <Column size="146"/>
+                    </Columns>
+                    <Rows>
+                      <Row size="24" band="head"/>
+                      <Row size="24"/>
+                    </Rows>
+                    <Band id="head">
+                      <Cell displaytype="normal" text="압류년월"/>
+                      <Cell col="1" displaytype="normal" text="압류구분"/>
+                      <Cell col="2" displaytype="normal" text="수수료발생액"/>
+                      <Cell col="3" displaytype="normal" text="당월청구금액"/>
+                      <Cell col="4" displaytype="normal" text="당월압류금액"/>
+                      <Cell col="5" displaytype="normal" text="처리일자"/>
+                    </Band>
+                    <Band id="body">
+                      <Cell displaytype="date" edittype="expr:(getRowType(currow) == Dataset.ROWTYPE_INSERT) ? 'date' : 'none'" style="align:center;accessibility:enable all '압류년월' '';" text="bind:압류년월" mask="yyyy-MM" calendardisplay="expr:(getRowType(currow) == Dataset.ROWTYPE_INSERT) ? 'display' : 'edit'" calendardisplaynulltype="default"/>
+                      <Cell col="1" displaytype="combo" edittype="expr:(getRowType(currow) == Dataset.ROWTYPE_INSERT) ? 'combo' : 'none'" style="align:center;accessibility:enable all '압류구분' '';" text="bind:압류구분" combodataset="ds_seizureGbnGridDt" combocodecol="CD_CODE" combodatacol="NM_CODE" combodisplay="expr:(getRowType(currow) == Dataset.ROWTYPE_INSERT) ? 'display' : 'edit'"/>
+                      <Cell col="2" displaytype="number" edittype="none" style="align:right;" text="bind:수수료발생액"/>
+                      <Cell col="3" displaytype="number" edittype="none" style="align:right;" text="bind:당월청구금액"/>
+                      <Cell col="4" displaytype="number" edittype="none" style="align:right;" text="bind:당월압류금액"/>
+                      <Cell col="5" displaytype="date" edittype="none" style="align:center;" text="bind:처리일자" mask="yyyy-MM-dd" calendardisplay="edit" calendardisplaynulltype="default"/>
+                    </Band>
+                  </Format>
+                </Formats>
+              </exGrid>
+              <Static id="stc_00" text="10" visible="false" position2="absolute l:0 w:1041 t:32 h:10" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_03" text="10" visible="false" position2="absolute l:0 w:1041 t:1 h:10" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Button id="btn_03" taborder="2" text="행추가" class="btn_WF_GridAdd" position2="absolute r:65 w:63 t:11 h:21" visible="false" enable="false" positiontype="position2" onclick="Div00_btn_03_onclick"/>
+              <Button id="btn_04" taborder="3" text="행삭제" class="btn_WF_GridDel" position2="absolute r:1 w:63 t:11 h:21" enable="false" positiontype="position2" onclick="Div00_btn_04_onclick" visible="false"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Button id="Button00" taborder="6" text="당월채권압류적용" position2="absolute r:127 w:121 t:80px h:19" positiontype="position2" visible="false" onclick="Button00_onclick"/>
+        <Button id="btn_01" taborder="7" text="행추가" class="btn_WF_GridAdd" visible="true" position2="absolute r:64 w:62 t:80 h:19" positiontype="position2" onclick="btn_01_onclick"/>
+        <Button id="btn_02" taborder="8" text="행삭제" class="btn_WF_GridDel" visible="true" position2="absolute r:1 w:62 t:80 h:19" positiontype="position2" onclick="btn_02_onclick"/>
+        <exGrid id="exGrid02" class="grd_SawonSearch" taborder="9" binddataset="ds_list" autoenter="select" useinputpanel="false" cellsizingtype="col" cellmovingtype="col" oncellclick="exGrid00_oncellclick" position2="absolute l:1 r:1 t:190 b:63.37%" positiontype="position2" tooltiptype="hover" UseSort="true" UseMultiSort="true" UseAllCheck="true" UseFilter="true" UseFixCol="true" UseFind="true" UseExport="true" UseCopy="false" visible="false">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="110"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="90"/>
+                <Column size="110"/>
+                <Column size="90"/>
+                <Column size="100"/>
+                <Column size="110"/>
+                <Column size="110"/>
+                <Column size="110"/>
+                <Column size="110"/>
+                <Column size="110"/>
+                <Column size="110"/>
+                <Column size="110"/>
+              </Columns>
+              <Rows>
+                <Row size="24" band="head"/>
+                <Row size="24" band="head"/>
+                <Row size="24"/>
+              </Rows>
+              <Band id="head">
+                <Cell rowspan="2" text="접수일자" taborder="undefined"/>
+                <Cell col="1" rowspan="2" displaytype="normal" text="본부명" taborder="undefined"/>
+                <Cell col="2" rowspan="2" displaytype="normal" text="지점명" taborder="undefined"/>
+                <Cell col="3" rowspan="2" text="사원명" taborder="undefined"/>
+                <Cell col="4" rowspan="2" displaytype="normal" text="사건번호" taborder="undefined"/>
+                <Cell col="5" rowspan="2" displaytype="normal" text="청구금액" taborder="undefined"/>
+                <Cell col="6" rowspan="2" displaytype="normal" text="압류상태" taborder="undefined"/>
+                <Cell col="7" rowspan="2" displaytype="normal" text="압류구분" taborder="undefined"/>
+                <Cell col="8" rowspan="2" displaytype="normal" text="월정액대상액" taborder="undefined"/>
+                <Cell col="9" rowspan="2" displaytype="normal" text="당월차인지급액" taborder="undefined"/>
+                <Cell col="10" rowspan="2" displaytype="normal" text="압류누계" taborder="undefined"/>
+                <Cell col="11" rowspan="2" displaytype="normal" text="압류잔액" taborder="undefined"/>
+                <Cell col="12" rowspan="2" displaytype="normal" text="해제일자" taborder="undefined"/>
+                <Cell col="13" colspan="2" text="지급처리" taborder="undefined"/>
+                <Cell row="1" col="13" text="지급일자"/>
+                <Cell row="1" col="14" text="지급금액"/>
+              </Band>
+              <Band id="body">
+                <Cell displaytype="date" edittype="date" style="align:center;" text="bind:접수일자" calendardisplay="display" calendardisplaynulltype="none"/>
+                <Cell col="1" displaytype="text" edittype="none" style="align:center;" text="bind:본부명"/>
+                <Cell col="2" displaytype="text" edittype="none" style="align:center;" text="bind:지점명"/>
+                <Cell col="3" displaytype="text" edittype="expr:(getRowType(currow) == Dataset.ROWTYPE_INSERT) ? 'none' : 'none'" style="align:center;linetype:onlyhorz;accessibility:enable all '사원명' '';" text="bind:사원명"/>
+                <Cell col="4" displaytype="text" edittype="expr:(getRowType(currow) == Dataset.ROWTYPE_INSERT) ? 'masknumber' : 'none'" style="align:right;accessibility:enable all '사건번호' '';" text="bind:사건번호"/>
+                <Cell col="5" displaytype="number" edittype="masknumber" style="align:right;" text="bind:청구금액"/>
+                <Cell col="6" displaytype="combo" edittype="combo" style="align:center;accessibility:enable all '압류상태' '';" text="bind:압류상태" combodataset="ds_seizureStatusGrid" combocodecol="CD_CODE" combodatacol="NM_CODE" combodisplay="edit"/>
+                <Cell col="7" displaytype="combo" edittype="combo" style="align:center;accessibility:enable all '압류구분' '';" text="bind:압류구분" combodataset="ds_seizureGbnGrid" combocodecol="CD_CODE" combodatacol="NM_CODE" combodisplay="edit"/>
+                <Cell col="8" displaytype="number" edittype="masknumber" style="align:right;" text="bind:월정액대상액"/>
+                <Cell col="9" displaytype="number" edittype="masknumber" style="align:right;" text="bind:당월차인지급액"/>
+                <Cell col="10" displaytype="number" edittype="masknumber" style="align:right;" text="bind:압류누계"/>
+                <Cell col="11" displaytype="number" edittype="masknumber" style="align:right;" text="bind:압류잔액"/>
+                <Cell col="12" displaytype="date" edittype="date" style="align:center;" text="bind:해제일자" calendardisplay="display" calendardisplaynulltype="none"/>
+                <Cell col="13" displaytype="date" edittype="date" style="align:center;" text="bind:지급일자" calendardisplay="display" calendardisplaynulltype="none"/>
+                <Cell col="14" displaytype="number" edittype="masknumber" style="align:right;" text="bind:지급금액"/>
+              </Band>
+            </Format>
+          </Formats>
+        </exGrid>
+      </Layout>
+    </Layouts>
+    <Objects>
+      <Dataset id="ds_list" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false" onrowsetchanged="ds_list_onrowsetchanged" canrowposchange="ds_list_canrowposchange" onrowposchanged="ds_list_onrowposchanged">
+        <ColumnInfo>
+          <Column id="CHK" type="STRING" size="1"/>
+          <Column id="압류일련번호" type="INT" size="256"/>
+          <Column id="기준년월" type="STRING" size="6"/>
+          <Column id="본부" type="STRING" size="10"/>
+          <Column id="본부명" type="STRING" size="50"/>
+          <Column id="지점" type="STRING" size="10"/>
+          <Column id="지점명" type="STRING" size="50"/>
+          <Column id="접수일자" type="STRING" size="8"/>
+          <Column id="사원코드" type="STRING" size="10"/>
+          <Column id="사원명" type="STRING" size="40"/>
+          <Column id="사건번호" type="STRING" size="30"/>
+          <Column id="청구금액" type="BIGDECIMAL" size="18"/>
+          <Column id="압류상태" type="STRING" size="3"/>
+          <Column id="압류구분" type="STRING" size="3"/>
+          <Column id="월정액대상액" type="BIGDECIMAL" size="18"/>
+          <Column id="당월차인지급액" type="BIGDECIMAL" size="18"/>
+          <Column id="압류누계" type="BIGDECIMAL" size="18"/>
+          <Column id="압류잔액" type="BIGDECIMAL" size="18"/>
+          <Column id="해제일자" type="STRING" size="8"/>
+          <Column id="지급일자" type="STRING" size="8"/>
+          <Column id="지급금액" type="BIGDECIMAL" size="18"/>
+          <Column id="압류년월" type="STRING" size="6"/>
+          <Column id="수수료발생액" type="BIGDECIMAL" size="256"/>
+          <Column id="당월청구금액" type="BIGDECIMAL" size="256"/>
+          <Column id="당월압류금액" type="BIGDECIMAL" size="256"/>
+          <Column id="처리일자" type="STRING" size="8"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_input" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="점포코드" type="STRING" size="10"/>
+          <Column id="기준년월" type="STRING" size="6"/>
+          <Column id="압류상태" type="STRING" size="2"/>
+          <Column id="압류구분" type="STRING" size="2"/>
+          <Column id="사원코드" type="STRING" size="10"/>
+          <Column id="사원명" type="STRING" size="40"/>
+        </ColumnInfo>
+        <Rows>
+          <Row/>
+        </Rows>
+      </Dataset>
+      <Dataset id="ds_listDetail" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false" onrowposchanged="ds_listDetail_onrowposchanged" canrowposchange="ds_listDetail_canrowposchange" onrowsetchanged="ds_listDetail_onrowsetchanged">
+        <ColumnInfo>
+          <Column id="CHK" type="STRING" size="1"/>
+          <Column id="압류일련번호" type="INT" size="256"/>
+          <Column id="기준년월" type="STRING" size="6"/>
+          <Column id="본부" type="STRING" size="10"/>
+          <Column id="본부명" type="STRING" size="50"/>
+          <Column id="지점" type="STRING" size="10"/>
+          <Column id="지점명" type="STRING" size="50"/>
+          <Column id="접수일자" type="STRING" size="8"/>
+          <Column id="사원코드" type="STRING" size="10"/>
+          <Column id="사원명" type="STRING" size="40"/>
+          <Column id="사건번호" type="STRING" size="30"/>
+          <Column id="청구금액" type="BIGDECIMAL" size="18"/>
+          <Column id="압류상태" type="STRING" size="3"/>
+          <Column id="압류구분" type="STRING" size="3"/>
+          <Column id="월정액대상액" type="BIGDECIMAL" size="18"/>
+          <Column id="당월차인지급액" type="BIGDECIMAL" size="18"/>
+          <Column id="압류누계" type="BIGDECIMAL" size="18"/>
+          <Column id="압류잔액" type="BIGDECIMAL" size="18"/>
+          <Column id="해제일자" type="STRING" size="8"/>
+          <Column id="지급일자" type="STRING" size="8"/>
+          <Column id="지급금액" type="BIGDECIMAL" size="18"/>
+          <Column id="압류년월" type="STRING" size="6"/>
+          <Column id="수수료발생액" type="BIGDECIMAL" size="256"/>
+          <Column id="당월청구금액" type="BIGDECIMAL" size="256"/>
+          <Column id="당월압류금액" type="BIGDECIMAL" size="256"/>
+          <Column id="처리일자" type="STRING" size="8"/>
+        </ColumnInfo>
+      </Dataset>
+    </Objects>
+    <Bind>
+      <BindItem id="item0" compid="div_search.edt_sawon_cd" propid="value" datasetid="ds_input" columnid="사원코드"/>
+      <BindItem id="item1" compid="div_search.edt_sawon_nm" propid="value" datasetid="ds_input" columnid="사원명"/>
+      <BindItem id="item2" compid="div_search.Combo00" propid="value" datasetid="ds_input" columnid="압류상태"/>
+      <BindItem id="item3" compid="div_search.Combo01" propid="value" datasetid="ds_input" columnid="압류구분"/>
+    </Bind>
+    <Script type="xscript4.0"><![CDATA[/********************************************************************************
+ * Name			: AccBondMag.xfdl
+ * Title		: 채권압류관리
+ * Desc			: 채권압류관리
+ * 작성자		: Y.H.Y
+ * 작성일		: 2019.04.23
+ * 변경사항	: 
+ *******************************************************************************/
+ 
+/*===============================================================================
+ * 1.FORM 변수 선언 영역
+ *=============================================================================*/
+include "lib::comLib.xjs"; // 공통함수 호출
+  
+var fv_sCdDept = "";
+var fv_deptLevel = 3;
+var fv_deptCode  = "0000000001"; // 회사전체..코드
+
+// 날짜 변수 설정
+var today
+
+// 폼명
+var frmName = "PayRedemptionF";
+
+ //==== 행 추가 수정시 제어하기 위한 변수
+ var bMainUpdate = false; 
+ var bDetailUpdate = false;
+ var bMainUpdateCnt = 0;
+ var bDetailUpdateCnt = 0;
+/*===============================================================================
+ * 2. Form oninit/onload event 처리
+ *=============================================================================*/
+/**
+ * 화면 온로드 이벤트
+ */
+function fn_onload(obj:Form, e:LoadEventInfo) {
+	gfn_loadForm(obj);
+	
+	// 날짜 변수 셋팅
+	today = Base.date.getDate();												// 오늘날짜
+
+	div_search.cp_monthCal00.setData(today);
+	
+	//밸리데이션 설정
+	exGrid00.valid 			= "사원명|required^사건번호|required^압류상태|required^압류구분|required";
+	Div00.exGrid01.valid 	= "압류년월|required^압류구분|required";
+	
+	//공통코드 설정
+	var param = [
+		{code:"IS1424", dsName:"ds_seizureStatus",selecttype:"A", targetObj:div_search.Combo00} 	// 압류상태
+		,{code:"IS1425", dsName:"ds_seizureGbn",selecttype:"A", targetObj:div_search.Combo01} 		// 압류구분
+		,{code:"IS1424", dsName:"ds_seizureStatusGrid",selecttype:"S", targetObj:exGrid00} 			// 압류상태ds_list
+		,{code:"IS1425", dsName:"ds_seizureGbnGrid",selecttype:"S", targetObj:exGrid00} 			// 압류구분ds_list
+		,{code:"IS1425", dsName:"ds_seizureGbnGridDt",selecttype:"S", targetObj:Div00.exGrid01} 	// 압류구분ds_listDetail
+	];
+		
+	//공통코드 가져오기
+	gfn_comCode(param);
+}  
+
+/**
+ * 공통코드 후처리
+ */
+function fn_afterOnload() {
+	
+}
+
+/*===============================================================================
+ * 3.FORM 공통 FUNCTION 영역 
+ *=============================================================================*/
+/**
+ * 조회
+ */ 
+function fn_search() {
+	var sDate = div_search.cp_monthCal00.getData();
+	
+	sCd_Dept = fn_ogranLastVal(); // 선택한 최종조직코드
+	
+	ds_list.deleteAll();
+	ds_listDetail.deleteAll(); 
+	
+	ds_input.setColumn(0,"점포코드",sCd_Dept);
+	ds_input.setColumn(0,"기준년월",sDate);
+	
+	fsp_clear();
+	fsp_addSearch("10.metlife/account:AccBondMag_01_s", false);
+
+	// connect the server 
+	fsp_callService(
+		""
+		, ""
+		, "ds_input=ds_input"			// inDs
+		, "ds_list=ds_output"			// outDs
+		, ""// args
+		, "fn_afterSearch"
+		, true
+	);
+	
+	ds_listDetail.deleteAll();
+}
+
+/**
+ * 저장 호출
+ */
+function fn_save() {
+	var sProcGbn = "";
+    var sDsGbn = "";
+    
+    //==== 데이터셋 구분해주기
+    if(comSys.isDsUpdateChk(ds_list))
+    {	
+        sProcGbn = "main";
+        sDsGbn	= "M";
+        
+         if(!comValid.isValid(exGrid00)) return;
+
+        
+    }
+	else if(comSys.isDsUpdateChk(ds_listDetail))
+	{	
+		sProcGbn = "detail";
+		sDsGbn	= "DT";
+		
+		if(!comValid.isValid(Div00.exGrid01)) return;
+		
+	}
+    
+    //밸리데이션 체크
+    var sInds = (sProcGbn == "main") ? "ds_input=ds_list:U" : "ds_input=ds_listDetail:U";    //== 데이터셋 구분해서 넣기
+   
+	//저장할(변경또는 추가) 데이터가 없으면 취소
+    if(Base.isEmpty(sProcGbn))
+    {
+        comSys.showMsg("I0010","I");
+        
+        return;
+    }
+
+	// 밸리데이션 체크
+	if(!comValid.isValid(exGrid00)) return;
+	if(!comValid.isValid(Div00.exGrid01)) return;
+	
+
+	// 저장하시겠습니까 질의
+	if(comSys.showMsg("C0001", "Q")) {
+
+		fsp_clear();
+		fsp_addSave(
+			"10.metlife/account:AccBondMag_01_i"	// insert
+			, "10.metlife/account:AccBondMag_01_u"	// update
+			, "10.metlife/account:AccBondMag_01_d"	// delete
+			, ""							// flag column 명
+			, ""							// key sql id
+			, 0								// key 증가 값
+			, "" 
+			, 0 
+			, "N"							// 실행타입
+		);
+		// 서버 호출
+
+		fsp_callService(
+			""
+			, ""
+			, sInds			// inDs
+			, ""							// outDs
+			,"gbn="+sDsGbn	// args
+			, "fn_afterSave"
+			, false
+		);
+	}
+}
+
+/**
+ * 삭제 호출
+ */
+function fn_delete() {
+	
+}
+
+/**
+ * 엑셀 호출
+ */
+function fn_excel() {
+	var sGrid;						// 그리드명
+	var sSheetName = "Sheet1";		// 시트명
+	var sFileName = "채권압류내역";	// 파일명
+  
+	if(comSys.showMsg("엑셀 Export 작업을 진행하시겠습니까?", "Q")) { 
+		comSys.exportExcel2(exGrid02, sFileName, sSheetName);   
+	}   
+}
+
+/*===============================================================================
+ * 4.CALLBACK 콜백 처리부분
+ *=============================================================================*/
+/**
+ * 조회 콜백
+ */
+function fn_afterSearch(ErrorCode, ErrorMsg) {
+	sta_gridListCnt.text = comSys.getGridRowCntText(ds_list);
+	
+	if(ds_list.rowcount > 0){
+		// 상세정보 행추가, 삭제 제어
+		//Div00.btn_03.enable = true;
+		//Div00.btn_04.enable = true;
+	}
+}
+
+/**
+ * 상세조회 콜백
+ */
+function fn_afterSearchDetail(ErrorCode, ErrorMsg) {
+	Div00.sta_gridListCnt.text = comSys.getGridRowCntText(ds_listDetail);
+}
+
+/**
+ * 저장 콜백
+ */
+function fn_afterSave(ErrorCode, ErrorMsg) {
+	if(ErrorCode > 0) {
+		comSys.showMsg("E0002", "W", ["저장"]);
+	} else {
+		comSys.showMsg("I0004", "I");
+		fn_search();
+
+	}
+}
+
+/*===============================================================================
+ * 5.사용자 FUNCTION 영역
+ *=============================================================================*/
+/**
+ * 선택된 조직 최종값
+ */
+function fn_ogranLastVal() {
+	var aData = div_search.exOrg_dept.getData();
+	var sDeptCd = "";
+
+	for(var i = 0; i < aData.length; i++) {
+		if(!Base.isEmpty(aData[i].code))  sDeptCd = aData[i].code;
+	}
+
+	if(sDeptCd == "") {
+		sDeptCd = "0000000001";  /// 회사전체...
+	}
+	
+	return sDeptCd;
+}
+
+/**
+ * 사원찾기 / 초기화
+ */
+function fn_schSawon(actType, nDataset:Dataset, nCode, nName, nBonbu, nBonbuName, nJijum, nJijumName) {
+	var oArgs = "";
+	var rtn;
+    
+    if(actType == "I") {
+		rtn = comSys.openPopup("Insaorg::SawonList_p01.xfdl", "SawonList_p01", oArgs);
+    
+		if(!Base.isEmpty(rtn)) {
+			nDataset.setColumn(0, nCode, rtn[0]);
+			nDataset.setColumn(0, nName, rtn[1]);
+		}
+    } else if(actType == "GI"){ //grid insert
+		rtn = comSys.openPopup("Insaorg::SawonList_p01.xfdl", "SawonList_p01", oArgs);
+    
+		if(!Base.isEmpty(rtn)) {
+			nDataset.setColumn(nDataset.rowposition, nCode, rtn[0]);		//사원코드
+			nDataset.setColumn(nDataset.rowposition, nName, rtn[1]);		//사원명
+			nDataset.setColumn(nDataset.rowposition, nBonbu, rtn[5]);		//본부
+			nDataset.setColumn(nDataset.rowposition, nBonbuName, rtn[6]);	//본부명
+			nDataset.setColumn(nDataset.rowposition, nJijum, rtn[9]);		//지점
+			nDataset.setColumn(nDataset.rowposition, nJijumName, rtn[10]);	//지점명
+		}
+    } else {
+		nDataset.setColumn(0, nCode, "");
+		nDataset.setColumn(0, nName, "");
+    }
+}
+
+/**
+ * 상세 조회
+ */
+function fn_searchDetail() {
+
+	var nRow		= ds_list.rowposition;
+	var seizureNo	= comSys.transNullToEmpty(ds_list.getColumn(nRow, "압류일련번호"));
+	
+	if(nRow > -1) {
+		fsp_clear();
+		fsp_addSearch("10.metlife/account:AccBondMag_02_s", false);
+
+		// connect the server 
+		fsp_callService(
+			""
+			, ""
+			, "ds_input="			// inDs
+			, "ds_listDetail=ds_output"			// outDs
+			, "압류일련번호="+seizureNo// args
+			, "fn_afterSearchDetail"
+			, true
+		);
+	}
+}
+
+
+/*===============================================================================
+ * 6.각 COMPONENT 별 EVENT 영역
+ *=============================================================================*/
+// 사원찾기
+function div_search_btn_schSawon_onclick(obj:Button,  e:ClickEventInfo) {
+	fn_schSawon("I", ds_input, "사원코드", "사원명");
+}
+
+// 사원 초기화
+function div_search_btn_initSawon_onclick(obj:Button,  e:ClickEventInfo) {
+	fn_schSawon("D", ds_input, "사원코드", "사원명");
+}
+
+
+// 리스트 클릭 시
+function exGrid00_oncellclick(obj:Grid, e:GridClickEventInfo) {
+
+	if(bDetailUpdate == false && bDetailUpdateCnt == 0){
+		var empCode = ds_list.getColumn(ds_list.rowposition, "사원코드");
+		
+		//GRID 사원정보 검색
+		if(e.col==5 && (ds_list.getRowType(ds_list.rowposition) == 2)){	
+			fn_schSawon("GI", ds_list, "사원코드", "사원명", "본부", "본부명", "지점", "지점명");
+		}
+		
+	}
+}
+
+// Dataset position 변경 시
+function ds_list_onrowposchanged(obj:Dataset, e:DSRowPosChangeEventInfo) {
+
+	fn_searchDetail();
+}
+
+// Dataset 레코드 변경 시
+function ds_list_onrowsetchanged(obj:Dataset, e:DSRowsetChangeEventInfo) {
+	sta_gridListCnt.text = comSys.getGridRowCntText(obj);
+}
+
+// Dataset 레코드 변경 시
+function ds_listDetail_onrowsetchanged(obj:Dataset, e:DSRowsetChangeEventInfo) {
+	Div00.sta_gridListCnt.text = comSys.getGridRowCntText(obj);
+}
+
+//채권압류 내역 행추가
+function btn_01_onclick(obj:Button,  e:ClickEventInfo)
+{
+
+	//상세 수정 안된 상태에서 메인 행추가
+	if(!comSys.isDsUpdateChk(ds_listDetail)){//(bDetailUpdate == false && bDetailUpdateCnt == 0){
+		if(!comValid.isValid(exGrid00)) return;
+		
+		var monthDay = div_search.cp_monthCal00.getData(); //기준년월
+		
+		// 오늘날짜 가져오기
+		var objDate = new Date();
+			
+		fv_sDate = objDate.toFormatString("%Y%m%d");
+		
+		// 기본값 셋팅
+		var nRow = ds_list.addRow();
+		ds_list.setColumn(nRow, "CHK", "0");
+		ds_list.setColumn(nRow, "접수일자", fv_sDate);
+		ds_list.setColumn(nRow, "해제일자", fv_sDate);
+		ds_list.setColumn(nRow, "지급일자", fv_sDate);
+		ds_list.setColumn(nRow, "기준년월", monthDay.substring(0,6)); // 오늘날짜 셋팅
+		bMainUpdate = true;
+		bMainUpdateCnt++;
+		
+		// 상세정보 행추가, 삭제 제어
+		//Div00.btn_03.enable = false;
+		//Div00.btn_04.enable = false;
+		
+		
+	}else {
+		comSys.showMsg("상세수정중 메인 행추가 불가", "I");
+		return false;
+	}
+}
+
+//채권압류 내역 행삭제
+function btn_02_onclick(obj:Button,  e:ClickEventInfo)
+{
+	//상세 수정 안된 상태에서 메인 행삭제
+	if(!comSys.isDsUpdateChk(ds_listDetail)){
+		ds_list.enableevent = false;
+		ds_list.deleteRow(ds_list.rowposition);
+		ds_list.enableevent = true;
+		bMainUpdateCnt--;
+		
+		if(ds_list.rowcount == 0){
+			// 상세정보 행추가, 삭제 제어
+			//Div00.btn_03.enable = false;
+			//Div00.btn_04.enable = false;
+			
+			//ds_listDetail.deleteAll();
+			return false;
+		}
+		
+		if(ds_list.rowcount > 0 && ds_list.getRowType(ds_list.rowposition) == "1"){
+			// 상세정보 행추가, 삭제 제어
+			//Div00.btn_03.enable = true;
+			//Div00.btn_04.enable = true;
+		}else{
+			// 상세정보 행추가, 삭제 제어
+			//Div00.btn_03.enable = false;
+			//Div00.btn_04.enable = false;
+		}
+	}else {
+		comSys.showMsg("상세수정중 메인 행삭제 불가", "I");
+		return false;
+	}
+}
+
+//상세 행추가
+function Div00_btn_03_onclick(obj:Button,  e:ClickEventInfo)
+{
+	if(!comSys.isDsUpdateChk(ds_list)){
+		bDetailUpdate = true;
+		bDetailUpdateCnt++;
+		
+		var monthDay = div_search.cp_monthCal00.getData(); //기준년월
+		var seizureNo = ds_listDetail.getColumn(ds_listDetail.rowposition, "압류일련번호");
+		var bonbu = ds_listDetail.getColumn(ds_listDetail.rowposition, "압류일련번호");
+			
+		// 오늘날짜 가져오기
+		var objDate = new Date();
+			
+		fv_sDate = objDate.toFormatString("%Y%m%d");
+
+		// 기본값 셋팅
+		var nRow = ds_listDetail.addRow();
+		ds_listDetail.setColumn(nRow, "처리일자", fv_sDate);
+		ds_listDetail.setColumn(nRow, "압류년월", monthDay.substring(0,6)); // 오늘날짜 셋팅
+		ds_listDetail.setColumn(nRow, "압류일련번호", ds_list.getColumn(ds_list.rowposition, "압류일련번호"));
+		ds_listDetail.setColumn(nRow, "본부", ds_list.getColumn(ds_list.rowposition, "본부"));
+		ds_listDetail.setColumn(nRow, "본부명", ds_list.getColumn(ds_list.rowposition, "본부명"));
+		ds_listDetail.setColumn(nRow, "지점", ds_list.getColumn(ds_list.rowposition, "지점"));
+		ds_listDetail.setColumn(nRow, "지점명", ds_list.getColumn(ds_list.rowposition, "지점명"));
+		ds_listDetail.setColumn(nRow, "사원코드", ds_list.getColumn(ds_list.rowposition, "사원코드"));
+		ds_listDetail.setColumn(nRow, "사원명", ds_list.getColumn(ds_list.rowposition, "사원명"));
+		bMainUpdate = true;
+	}else {
+		comSys.showMsg("메인수정중 상세 행추가 불가", "I");
+		return false;
+	}
+
+}
+
+function Div00_btn_04_onclick(obj:Button,  e:ClickEventInfo)
+{
+	if(!comSys.isDsUpdateChk(ds_list)){
+		bDetailUpdate = false;
+		if(ds_listDetail.rowcount > 0){
+			bDetailUpdateCnt--;
+			ds_listDetail.deleteRow(ds_listDetail.rowposition);
+		}else {
+			bDetailUpdateCnt = 0;
+		}
+	}else {
+		comSys.showMsg("메인수정중 상세 행삭제 불가", "I");
+		return false;
+	}
+	
+}
+
+/**
+ * 상세 행 추가or 수정시 제어
+ */
+function ds_list_canrowposchange(obj:Dataset, e:DSRowPosChangeEventInfo)
+{
+	if(comSys.isDsUpdateChk(ds_listDetail)==true){ 
+		comSys.showMsg("상세 수정중 메인으로 이동 불가", "I");
+		return false;
+	}
+	
+}
+
+/**
+ * 메인 행 추가 or 수정시 제어
+ */
+function ds_listDetail_canrowposchange(obj:Dataset, e:DSRowPosChangeEventInfo)
+{
+	if(comSys.isDsUpdateChk(ds_list)==true){ 
+		comSys.showMsg("메인수정중 상세로 이동 불가", "I");
+		return false;
+	}
+}
+
+
+function Button00_onclick(obj:Button,  e:ClickEventInfo)
+{
+	
+}
+]]></Script>
+  </Form>
+</FDL>

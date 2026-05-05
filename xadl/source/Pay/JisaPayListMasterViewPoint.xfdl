@@ -1,0 +1,804 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<FDL version="1.5">
+  <TypeDefinition url="..\default_typedef.xml"/>
+  <Form id="JisaPayListMasterViewPoint" classname="JisaPayListMasterViewPoint" inheritanceid="" position="absolute 0 0 1041 838" titletext="지사수수료 내역 총괄(시점별) " onload="fn_onload" onkeydown="fn_onkeydown">
+    <Layouts>
+      <Layout>
+        <exGrid id="exGrid00" taborder="1" binddataset="ds_list" autoenter="select" useinputpanel="false" cellsizingtype="col" cellsizebandtype="allband" cellmovingtype="col" position2="absolute l:1 r:1 t:95 b:41.65%" positiontype="position2" tooltiptype="hover" UseSort="true" UseAllCheck="true" UseFilter="true" UseFixCol="true" UseFind="true" UseExport="true" oncelldblclick="fn_detailPopup1" selecttype="area" UseCopy="true">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="40" band="left"/>
+                <Column size="100" band="left"/>
+                <Column size="75"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="75"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="110"/>
+              </Columns>
+              <Rows>
+                <Row size="24" band="head"/>
+                <Row size="24" band="head"/>
+                <Row size="24" band="head"/>
+                <Row size="24"/>
+              </Rows>
+              <Band id="head">
+                <Cell rowspan="3" style="background:#dadadaff;background2:#dadadaff;" text="No" taborder="undefined"/>
+                <Cell col="1" rowspan="3" style="background:#dadadaff;background2:#dadadaff;" text="보험사"/>
+                <Cell col="2" colspan="5" text="업적부문"/>
+                <Cell col="7" colspan="10" text="수수료부문"/>
+                <Cell col="17" rowspan="3" text="수수료합계"/>
+                <Cell row="1" col="2" rowspan="2" text="신계약&#13;&#10;건수"/>
+                <Cell row="1" col="3" rowspan="2" text="신계약&#13;&#10;월P"/>
+                <Cell row="1" col="4" rowspan="2" style="padding:0 22 0 22;" text="환산P" wordwrap="char"/>
+                <Cell row="1" col="5" rowspan="2" style="padding:0 18 0 18;" text="정산P" wordwrap="char"/>
+                <Cell row="1" col="6" rowspan="2" style="padding:0 5 0 5;" text="유지율" wordwrap="char"/>
+                <Cell row="1" col="7" rowspan="2" text="성과수수료"/>
+                <Cell row="1" col="8" rowspan="2" style="padding:0 5 0 5;" text="모집+유지" wordwrap="char"/>
+                <Cell row="1" col="9" rowspan="2" text="임차환수" taborder="undefined"/>
+                <Cell row="1" col="10" rowspan="2" text="기타수수료" taborder="undefined"/>
+                <Cell row="1" col="11" rowspan="2" text="환수수수료" taborder="undefined"/>
+                <Cell row="1" col="12" rowspan="2" style="background:#edededed;background2:#edededed;" taborder="undefined"/>
+                <Cell row="1" col="13" colspan="4" text="Promotion(시상)"/>
+                <Cell row="2" col="13" text="지사"/>
+                <Cell row="2" col="14" text="FP"/>
+                <Cell row="2" col="15" text="지역"/>
+                <Cell row="2" col="16" text="계"/>
+              </Band>
+              <Band id="body">
+                <Cell style="align:center;" expr="currow+1"/>
+                <Cell col="1" style="align:center;background:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);background2:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);font:굴림,9;selectbackground:lightskyblue;selectfont:굴림,9,bold;" text="bind:ISRCORPNM" suppress="1"/>
+                <Cell col="2" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);background2:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);font:굴림,9;selectbackground:lightskyblue;selectfont:굴림,9,bold;" text="bind:NEWREC_CNT" suppress="2"/>
+                <Cell col="3" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);background2:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);font:굴림,9;selectbackground:lightskyblue;selectfont:굴림,9,bold;" text="bind:NEWREC_MNP"/>
+                <Cell col="4" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);background2:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);font:굴림,9;selectbackground:lightskyblue;selectfont:굴림,9,bold;" text="bind:CONVERTP"/>
+                <Cell col="5" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);background2:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);font:굴림,9;selectbackground:lightskyblue;selectfont:굴림,9,bold;" text="bind:ACCP_CAR"/>
+                <Cell col="6" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);background2:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);font:굴림,9;selectbackground:lightskyblue;selectfont:굴림,9,bold;" text="bind:LIFE213_GNR" mask="0.00"/>
+                <Cell col="7" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);background2:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);font:굴림,9;selectbackground:lightskyblue;selectfont:굴림,9,bold;" text="bind:S_AMOUNT"/>
+                <Cell col="8" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);background2:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);font:굴림,9;selectbackground:lightskyblue;selectfont:굴림,9,bold;" text="bind:M_AMOUNT"/>
+                <Cell col="9" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);background2:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);font:굴림,9;selectbackground:lightskyblue;selectfont:굴림,9,bold;" text="bind:LEASERETURN_AMT"/>
+                <Cell col="10" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);background2:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);font:굴림,9;selectbackground:lightskyblue;selectfont:굴림,9,bold;" text="bind:E_AMOUNT"/>
+                <Cell col="11" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);background2:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);font:굴림,9;selectbackground:lightskyblue;selectfont:굴림,9,bold;" text="bind:RETURN_AMT"/>
+                <Cell col="12" style="background:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);background2:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);selectbackground:lightskyblue;"/>
+                <Cell col="13" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);background2:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);font:굴림,9;selectbackground:lightskyblue;selectfont:굴림,9,bold;" text="bind:DV_PROMOTION1"/>
+                <Cell col="14" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);background2:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);font:굴림,9;selectbackground:lightskyblue;selectfont:굴림,9,bold;" text="bind:FP_PROMOTION1"/>
+                <Cell col="15" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);background2:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);font:굴림,9;selectbackground:lightskyblue;selectfont:굴림,9,bold;" text="bind:BR_PROMOTION1"/>
+                <Cell col="16" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);background2:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);font:굴림,9;selectbackground:lightskyblue;selectfont:굴림,9,bold;" text="bind:PRO_TOTAL"/>
+                <Cell col="17" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);background2:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);font:굴림,9;selectbackground:lightskyblue;selectfont:굴림,9,bold;" text="bind:PREMIUM_TOTAL"/>
+              </Band>
+            </Format>
+          </Formats>
+        </exGrid>
+        <Static id="sta_gridListCnt" text="[총 &lt;b v='true'&gt;0&lt;/b&gt; 건]" usedecorate="true" class="sta_WF_GridCount" position2="absolute r:1 w:108 t:76 h:18" positiontype="position2"/>
+        <Static id="stc_00" text="3" visible="false" position="absolute 766 92 1040 95" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <Div id="div_search" taborder="2" position2="absolute l:0 r:0 t:0 h:73" positiontype="position2" scrollbars="none" class="div_WFSA_SearchBg">
+          <Layouts>
+            <Layout>
+              <Static id="sta_dept" text="조직" class="sta_WFSA_Label" position2="absolute l:20 w:43 t:10 h:21" positiontype="position2"/>
+              <Button id="btn_testCommonBtn" taborder="26" visible="false" position2="absolute r:0 w:16 t:1px h:18" style="background:cornflowerblue stretch 8,8 left top;" positiontype="position2"/>
+              <Static id="stc_09" text="20" visible="false" position2="absolute l:0 w:20 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_15" text="10" visible="false" position2="absolute l:20 r:20 t:61 h:10" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_35" text="10" visible="false" position2="absolute l:20 r:20 t:0 h:10" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_00" text="15" visible="false" position2="absolute l:78 w:15 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="sta_cdAuthority00" text="업적년월" class="sta_WFSA_Label" position2="absolute l:20 w:73 t:39 h:21" positiontype="position2"/>
+              <cp_monthCal id="cp_monthCal00" position2="absolute l:93 w:97 t:40 h:21" titletext="monthCalendar" taborder="27" text="cp_monthCal00" scrollbars="none" positiontype="position2"/>
+              <exOrgan id="exOrg_dept" taborder="28" position2="absolute l:93 w:613 t:10 h:21" scrollbars="none" SetComboCnt="4" SetDeptCode="0000000001" SetCallEvent="" onkillfocus="div_search_exOrg_dept_onkillfocus" onsetfocus="div_search_exOrg_dept_onsetfocus" positiontype="position2"/>
+              <Static id="sta_cdAuthority01" text="구분" class="sta_WFSA_Label" position2="absolute l:205 w:73 t:39 h:21" positiontype="position2"/>
+              <Combo id="cbo_gbn" taborder="29" position2="absolute l:252 w:70 t:40 h:21" codecolumn="codecolumn" datacolumn="datacolumn" index="0" value="A" text="지사계" positiontype="position2">
+                <Dataset id="innerdataset">
+                  <ColumnInfo>
+                    <Column id="codecolumn" size="256"/>
+                    <Column id="datacolumn" size="256"/>
+                  </ColumnInfo>
+                  <Rows>
+                    <Row>
+                      <Col id="codecolumn">지사</Col>
+                      <Col id="datacolumn">지사계</Col>
+                    </Row>
+                    <Row>
+                      <Col id="codecolumn">회사</Col>
+                      <Col id="datacolumn">회사계</Col>
+                    </Row>
+                  </Rows>
+                </Dataset>
+              </Combo>
+              <Static id="stc_03" text="20" visible="false" position2="absolute l:0 w:20 t:41 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_04" text="15" visible="false" position2="absolute l:582 w:15 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Button id="btn_01" taborder="31" text="자료생성" onclick="fn_batch" class="btn_WF_A" position2="absolute r:67 w:85 t:12 h:19" style="imagealign:lefttext top;" positiontype="position2"/>
+              <Static id="stc_02" text="15" visible="false" position2="absolute l:714 w:15 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="sta_cdAuthority02" text="보험사" class="sta_WFSA_Label" position2="absolute l:337 w:73 t:39 h:21" positiontype="position2"/>
+              <Combo id="cbo_insure" taborder="32" displaynulltext="- 전체 -" innerdataset="@ds_WSSCD" codecolumn="ISRCORPCD" datacolumn="ISRCORPNM" position2="absolute l:398 w:111 t:40 h:21" positiontype="position2"/>
+              <Static id="stc_05" text="10" visible="false" position2="absolute l:20 r:20 t:31 h:10" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Button id="Button00" taborder="34" text="엑셀2" onclick="div_search_Button00_onclick" position2="absolute r:13 w:40 t:11 h:20" positiontype="position2" tooltiptext="※엑셀 버튼으로 다운로드가 안될시 사용하세요※" style="background:lightgrey;color:dimgray;align:center;font:dotum,8;"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <PopupDiv id="pdp_commonBtn" text="PopupDiv00" position2="absolute l:1059 w:350 t:126 h:42" positiontype="position2" style="background:lightsteelblue;" visible="false">
+          <Layouts>
+            <Layout>
+              <Button id="btn_excel" taborder="24" text="엑셀" onclick="fn_excel" position2="absolute l:290 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_print" taborder="25" text="출력" onclick="fn_print" position2="absolute l:232 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_search" taborder="26" text="조회" onclick="fn_search" position2="absolute l:175 w:56 t:4 h:34" positiontype="position2" tooltiptext="조회(F2)"/>
+              <Button id="btn_delete" taborder="27" text="삭제" onclick="fn_delete" position2="absolute l:117 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_new" taborder="28" text="신규" onclick="fn_new" position2="absolute l:60 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_save" taborder="29" text="저장" onclick="fn_save" position2="absolute l:3 w:56 t:4 h:34" positiontype="position2"/>
+            </Layout>
+          </Layouts>
+        </PopupDiv>
+        <exGrid id="exGrid01" taborder="3" binddataset="ds_list2" autoenter="select" useinputpanel="false" cellsizingtype="col" cellsizebandtype="allband" cellmovingtype="col" position2="absolute l:1 r:1 t:59% b:0.5%" positiontype="position2" tooltiptype="hover" UseSort="true" UseMultiSort="true" UseAllCheck="true" UseFilter="true" UseFixCol="true" UseFind="true" UseExport="true" UseCopy="true" oncelldblclick="fn_detailPopup2" selecttype="area">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="40" band="left"/>
+                <Column size="100" band="left"/>
+                <Column size="75"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="75"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="110"/>
+              </Columns>
+              <Rows>
+                <Row size="24" band="head"/>
+                <Row size="24" band="head"/>
+                <Row size="24" band="head"/>
+                <Row size="24"/>
+              </Rows>
+              <Band id="head">
+                <Cell rowspan="3" style="background:#dadadaff;background2:#dadadaff;" text="No" taborder="undefined"/>
+                <Cell col="1" rowspan="3" style="background:#dadadaff;background2:#dadadaff;" text="보험사"/>
+                <Cell col="2" colspan="5" text="업적부문"/>
+                <Cell col="7" colspan="10" text="수수료부문"/>
+                <Cell col="17" rowspan="3" text="수수료합계"/>
+                <Cell row="1" col="2" rowspan="2" text="신계약&#13;&#10;건수"/>
+                <Cell row="1" col="3" rowspan="2" text="신계약&#13;&#10;월P"/>
+                <Cell row="1" col="4" rowspan="2" style="padding:0 22 0 22;" text="수정P" wordwrap="char"/>
+                <Cell row="1" col="5" rowspan="2" text="일반&#13;&#10;건수"/>
+                <Cell row="1" col="6" rowspan="2" style="padding:0 5 0 5;" text="일반보험료" wordwrap="char"/>
+                <Cell row="1" col="7" rowspan="2" text="성과수수료"/>
+                <Cell row="1" col="8" rowspan="2" style="padding:0 5 0 5;" text="비례수수료" wordwrap="char"/>
+                <Cell row="1" col="9" rowspan="2" text="일반수수료" taborder="undefined"/>
+                <Cell row="1" col="10" rowspan="2" text="기타수수료" taborder="undefined"/>
+                <Cell row="1" col="11" rowspan="2" text="환수수수료" taborder="undefined"/>
+                <Cell row="1" col="12" rowspan="2" text="자동차" taborder="undefined"/>
+                <Cell row="1" col="13" colspan="4" text="Promotion(시상)"/>
+                <Cell row="2" col="13" text="지사"/>
+                <Cell row="2" col="14" text="FP"/>
+                <Cell row="2" col="15" text="지역"/>
+                <Cell row="2" col="16" text="계"/>
+              </Band>
+              <Band id="body">
+                <Cell style="align:center;" expr="currow+1"/>
+                <Cell col="1" style="align:center;background:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);background2:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);font:굴림,9;selectbackground:lightskyblue;selectfont:굴림,9,bold;" text="bind:ISRCORPNM" suppress="1"/>
+                <Cell col="2" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);background2:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);font:굴림,9;selectbackground:lightskyblue;selectfont:굴림,9,bold;" text="bind:NEWREC_CNT" suppress="2"/>
+                <Cell col="3" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);background2:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);font:굴림,9;selectbackground:lightskyblue;selectfont:굴림,9,bold;" text="bind:NEWREC_MNP"/>
+                <Cell col="4" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);background2:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);font:굴림,9;selectbackground:lightskyblue;selectfont:굴림,9,bold;" text="bind:CONVERTP"/>
+                <Cell col="5" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);background2:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);font:굴림,9;selectbackground:lightskyblue;selectfont:굴림,9,bold;" text="bind:GNRREC_CNT"/>
+                <Cell col="6" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);background2:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);font:굴림,9;selectbackground:lightskyblue;selectfont:굴림,9,bold;" text="bind:GNRREC_INSURANCE"/>
+                <Cell col="7" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);background2:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);font:굴림,9;selectbackground:lightskyblue;selectfont:굴림,9,bold;" text="bind:S_AMOUNT"/>
+                <Cell col="8" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);background2:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);font:굴림,9;selectbackground:lightskyblue;selectfont:굴림,9,bold;" text="bind:M_AMOUNT"/>
+                <Cell col="9" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);background2:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);font:굴림,9;selectbackground:lightskyblue;selectfont:굴림,9,bold;" text="bind:GNR_AMOUNT"/>
+                <Cell col="10" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);background2:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);font:굴림,9;selectbackground:lightskyblue;selectfont:굴림,9,bold;" text="bind:E_AMOUNT"/>
+                <Cell col="11" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);background2:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);font:굴림,9;selectbackground:lightskyblue;selectfont:굴림,9,bold;" text="bind:RETURN_AMT"/>
+                <Cell col="12" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);background2:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);font:굴림,9;selectbackground:lightskyblue;selectfont:굴림,9,bold;" text="bind:ACCP_CAR"/>
+                <Cell col="13" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);background2:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);font:굴림,9;selectbackground:lightskyblue;selectfont:굴림,9,bold;" text="bind:DV_PROMOTION1"/>
+                <Cell col="14" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);background2:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);font:굴림,9;selectbackground:lightskyblue;selectfont:굴림,9,bold;" text="bind:FP_PROMOTION1"/>
+                <Cell col="15" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);background2:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);font:굴림,9;selectbackground:lightskyblue;selectfont:굴림,9,bold;" text="bind:BR_PROMOTION1"/>
+                <Cell col="16" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);background2:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);font:굴림,9;selectbackground:lightskyblue;selectfont:굴림,9,bold;" text="bind:PRO_TOTAL"/>
+                <Cell col="17" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);background2:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);font:굴림,9;selectbackground:lightskyblue;selectfont:굴림,9,bold;" text="bind:PREMIUM_TOTAL"/>
+              </Band>
+            </Format>
+          </Formats>
+        </exGrid>
+        <exGrid id="exGrid02" taborder="4" binddataset="ds_list3" autoenter="select" useinputpanel="false" cellsizingtype="col" cellsizebandtype="allband" cellmovingtype="col" position2="absolute l:8 r:9 t:216 b:46.66%" positiontype="position2" tooltiptype="hover" UseSort="true" UseMultiSort="true" UseAllCheck="true" UseFilter="true" UseFixCol="true" UseFind="true" UseExport="true" UseCopy="false" visible="false">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="40" band="left"/>
+                <Column size="100" band="left"/>
+                <Column size="75"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="75"/>
+                <Column size="75"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="110"/>
+              </Columns>
+              <Rows>
+                <Row size="24" band="head"/>
+                <Row size="24" band="head"/>
+                <Row size="24" band="head"/>
+                <Row size="24"/>
+              </Rows>
+              <Band id="head">
+                <Cell rowspan="3" style="background:#dadadaff;background2:#dadadaff;" text="No" taborder="undefined"/>
+                <Cell col="1" rowspan="3" style="background:#dadadaff;background2:#dadadaff;" text="보험사"/>
+                <Cell col="2" colspan="5" text="업적부문"/>
+                <Cell col="7"/>
+                <Cell col="8"/>
+                <Cell col="9" colspan="10" text="수수료부문"/>
+                <Cell col="19" rowspan="3" text="수수료합계"/>
+                <Cell row="1" col="2" rowspan="2" text="신계약&#13;&#10;건수"/>
+                <Cell row="1" col="3" rowspan="2" text="신계약&#13;&#10;월P"/>
+                <Cell row="1" col="4" rowspan="2" text="[생]환산P&#13;&#10;[손]수정P"/>
+                <Cell row="1" col="5" rowspan="2" text="[생]정산P&#13;&#10;[손]자동차"/>
+                <Cell row="1" col="6" rowspan="2" text="[생]유지율"/>
+                <Cell row="1" col="7" rowspan="2" text="[손]일반건수" taborder="undefined"/>
+                <Cell row="1" col="8" rowspan="2" text="[손]일반보험료" taborder="undefined"/>
+                <Cell row="1" col="9" rowspan="2" text="성과수수료"/>
+                <Cell row="1" col="10" rowspan="2" text="[생]모집+유지&#13;&#10;[손]비례수수료"/>
+                <Cell row="1" col="11" rowspan="2" text="[생]임차환수" taborder="undefined"/>
+                <Cell row="1" col="12" rowspan="2" text="기타수수료" taborder="undefined"/>
+                <Cell row="1" col="13" rowspan="2" text="환수수수료" taborder="undefined"/>
+                <Cell row="1" col="14" rowspan="2" text="[손]일반수수료" taborder="undefined"/>
+                <Cell row="1" col="15" colspan="4" text="Promotion(시상)"/>
+                <Cell row="2" col="15" text="지사"/>
+                <Cell row="2" col="16" text="FP"/>
+                <Cell row="2" col="17" text="지역"/>
+                <Cell row="2" col="18" text="계"/>
+              </Band>
+              <Band id="body">
+                <Cell style="align:center;" expr="currow+1"/>
+                <Cell col="1" style="align:center;background:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);background2:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);font:굴림,9;selectbackground:lightskyblue;selectfont:굴림,9,bold;" text="bind:ISRCORPNM" suppress="1"/>
+                <Cell col="2" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);background2:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);font:굴림,9;selectbackground:lightskyblue;selectfont:굴림,9,bold;" text="bind:NEWREC_CNT" suppress="2"/>
+                <Cell col="3" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);background2:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);font:굴림,9;selectbackground:lightskyblue;selectfont:굴림,9,bold;" text="bind:NEWREC_MNP"/>
+                <Cell col="4" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);background2:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);font:굴림,9;selectbackground:lightskyblue;selectfont:굴림,9,bold;" text="bind:CONVERTP"/>
+                <Cell col="5" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);background2:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);font:굴림,9;selectbackground:lightskyblue;selectfont:굴림,9,bold;" text="bind:ACCP_CAR"/>
+                <Cell col="6" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);background2:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);font:굴림,9;selectbackground:lightskyblue;selectfont:굴림,9,bold;" text="bind:LIFE213_GNR"/>
+                <Cell col="7" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);background2:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);" text="bind:GNRREC_CNT"/>
+                <Cell col="8" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);background2:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);" text="bind:GNRREC_INSURANCE"/>
+                <Cell col="9" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);background2:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);font:굴림,9;selectbackground:lightskyblue;selectfont:굴림,9,bold;" text="bind:S_AMOUNT"/>
+                <Cell col="10" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);background2:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);font:굴림,9;selectbackground:lightskyblue;selectfont:굴림,9,bold;" text="bind:M_AMOUNT"/>
+                <Cell col="11" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);background2:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);font:굴림,9;selectbackground:lightskyblue;selectfont:굴림,9,bold;" text="bind:LEASERETURN_AMT"/>
+                <Cell col="12" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);background2:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);font:굴림,9;selectbackground:lightskyblue;selectfont:굴림,9,bold;" text="bind:E_AMOUNT"/>
+                <Cell col="13" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);background2:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);font:굴림,9;selectbackground:lightskyblue;selectfont:굴림,9,bold;" text="bind:RETURN_AMT"/>
+                <Cell col="14" displaytype="number" style="align:right;background:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);background2:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);" text="bind:GNR_AMOUNT"/>
+                <Cell col="15" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);background2:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);font:굴림,9;selectbackground:lightskyblue;selectfont:굴림,9,bold;" text="bind:DV_PROMOTION1"/>
+                <Cell col="16" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);background2:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);font:굴림,9;selectbackground:lightskyblue;selectfont:굴림,9,bold;" text="bind:FP_PROMOTION1"/>
+                <Cell col="17" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);background2:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);font:굴림,9;selectbackground:lightskyblue;selectfont:굴림,9,bold;" text="bind:BR_PROMOTION1"/>
+                <Cell col="18" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);background2:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);font:굴림,9;selectbackground:lightskyblue;selectfont:굴림,9,bold;" text="bind:PRO_TOTAL"/>
+                <Cell col="19" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);background2:EXPR(ISRCORPNM == &quot;총합계&quot;  ? &quot;#BAD8CA&quot; : ISRCORPNM == &quot;생보합계&quot; ? &quot;#DAEBFC&quot; : ISRCORPNM == &quot;손보합계&quot; ? &quot;#DAEBFC&quot; :&quot;#FFFFFF&quot;);font:굴림,9;selectbackground:lightskyblue;selectfont:굴림,9,bold;" text="bind:PREMIUM_TOTAL"/>
+              </Band>
+            </Format>
+          </Formats>
+        </exGrid>
+      </Layout>
+    </Layouts>
+    <Objects>
+      <Dataset id="ds_list" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="ISRCORPCD" type="STRING" size="256"/>
+          <Column id="ISRCORPNM" type="STRING" size="256"/>
+          <Column id="ROW_LEVEL" type="STRING" size="256"/>
+          <Column id="G_SORT" type="STRING" size="256"/>
+          <Column id="NO_SORT" type="STRING" size="256"/>
+          <Column id="NEWREC_CNT" type="STRING" size="256"/>
+          <Column id="NEWREC_MNP" type="STRING" size="256"/>
+          <Column id="CONVERTP" type="STRING" size="256"/>
+          <Column id="ACCP_CAR" type="STRING" size="256"/>
+          <Column id="LIFE213_GNR" type="STRING" size="256"/>
+          <Column id="GNRREC_CNT" type="STRING" size="256"/>
+          <Column id="GNRREC_INSURANCE" type="STRING" size="256"/>
+          <Column id="S_AMOUNT" type="STRING" size="256"/>
+          <Column id="M_AMOUNT" type="STRING" size="256"/>
+          <Column id="U_AMOUNT" type="STRING" size="256"/>
+          <Column id="E_AMOUNT" type="STRING" size="256"/>
+          <Column id="GNR_AMOUNT" type="STRING" size="256"/>
+          <Column id="RETURN_AMT" type="STRING" size="256"/>
+          <Column id="LEASERETURN_AMT" type="STRING" size="256"/>
+          <Column id="DV_PROMOTION1" type="STRING" size="256"/>
+          <Column id="DV_PROMOTION2" type="STRING" size="256"/>
+          <Column id="BR_PROMOTION1" type="STRING" size="256"/>
+          <Column id="FP_PROMOTION1" type="STRING" size="256"/>
+          <Column id="PRO_TOTAL" type="STRING" size="256"/>
+          <Column id="PREMIUM_TOTAL" type="STRING" size="256"/>
+          <Column id="DEDUCT_AMT01" type="STRING" size="256"/>
+          <Column id="DEDUCT_AMT02" type="STRING" size="256"/>
+          <Column id="DEDUCT_AMT03" type="STRING" size="256"/>
+          <Column id="DEDUCT_AMT04" type="STRING" size="256"/>
+          <Column id="DEDUCT_AMT05" type="STRING" size="256"/>
+          <Column id="DEDUCT_AMT06" type="STRING" size="256"/>
+          <Column id="DEDUCT_TAX" type="STRING" size="256"/>
+          <Column id="SEND_AMOUNT" type="STRING" size="256"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_input" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="업적년월" type="STRING" size="256"/>
+          <Column id="점포코드" type="STRING" size="256"/>
+          <Column id="구분" type="STRING" size="256"/>
+        </ColumnInfo>
+        <Rows>
+          <Row/>
+        </Rows>
+      </Dataset>
+      <Dataset id="ds_WSSCD" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="ISRCORPCD" type="STRING" size="256"/>
+          <Column id="ISRCORPNM" type="STRING" size="256"/>
+          <Column id="NO_SORT" type="STRING" size="256"/>
+        </ColumnInfo>
+        <Rows>
+          <Row/>
+        </Rows>
+      </Dataset>
+      <Dataset id="ds_input2" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="업적년월" type="STRING" size="256"/>
+          <Column id="보험사코드" type="STRING" size="256"/>
+          <Column id="등록사원코드" type="STRING" size="256"/>
+        </ColumnInfo>
+        <Rows>
+          <Row/>
+        </Rows>
+      </Dataset>
+      <Dataset id="ds_list2" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="ISRCORPCD" type="STRING" size="256"/>
+          <Column id="ISRCORPNM" type="STRING" size="256"/>
+          <Column id="ROW_LEVEL" type="STRING" size="256"/>
+          <Column id="G_SORT" type="STRING" size="256"/>
+          <Column id="NO_SORT" type="STRING" size="256"/>
+          <Column id="NEWREC_CNT" type="STRING" size="256"/>
+          <Column id="NEWREC_MNP" type="STRING" size="256"/>
+          <Column id="CONVERTP" type="STRING" size="256"/>
+          <Column id="ACCP_CAR" type="STRING" size="256"/>
+          <Column id="LIFE213_GNR" type="STRING" size="256"/>
+          <Column id="GNRREC_CNT" type="STRING" size="256"/>
+          <Column id="GNRREC_INSURANCE" type="STRING" size="256"/>
+          <Column id="S_AMOUNT" type="STRING" size="256"/>
+          <Column id="M_AMOUNT" type="STRING" size="256"/>
+          <Column id="U_AMOUNT" type="STRING" size="256"/>
+          <Column id="E_AMOUNT" type="STRING" size="256"/>
+          <Column id="GNR_AMOUNT" type="STRING" size="256"/>
+          <Column id="RETURN_AMT" type="STRING" size="256"/>
+          <Column id="LEASERETURN_AMT" type="STRING" size="256"/>
+          <Column id="DV_PROMOTION1" type="STRING" size="256"/>
+          <Column id="DV_PROMOTION2" type="STRING" size="256"/>
+          <Column id="BR_PROMOTION1" type="STRING" size="256"/>
+          <Column id="FP_PROMOTION1" type="STRING" size="256"/>
+          <Column id="PRO_TOTAL" type="STRING" size="256"/>
+          <Column id="PREMIUM_TOTAL" type="STRING" size="256"/>
+          <Column id="DEDUCT_AMT01" type="STRING" size="256"/>
+          <Column id="DEDUCT_AMT02" type="STRING" size="256"/>
+          <Column id="DEDUCT_AMT03" type="STRING" size="256"/>
+          <Column id="DEDUCT_AMT04" type="STRING" size="256"/>
+          <Column id="DEDUCT_AMT05" type="STRING" size="256"/>
+          <Column id="DEDUCT_AMT06" type="STRING" size="256"/>
+          <Column id="DEDUCT_TAX" type="STRING" size="256"/>
+          <Column id="SEND_AMOUNT" type="STRING" size="256"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_list3" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="ISRCORPCD" type="STRING" size="256"/>
+          <Column id="ISRCORPNM" type="STRING" size="256"/>
+          <Column id="ROW_LEVEL" type="STRING" size="256"/>
+          <Column id="G_SORT" type="STRING" size="256"/>
+          <Column id="NO_SORT" type="STRING" size="256"/>
+          <Column id="NEWREC_CNT" type="STRING" size="256"/>
+          <Column id="NEWREC_MNP" type="STRING" size="256"/>
+          <Column id="CONVERTP" type="STRING" size="256"/>
+          <Column id="ACCP_CAR" type="STRING" size="256"/>
+          <Column id="LIFE213_GNR" type="STRING" size="256"/>
+          <Column id="GNRREC_CNT" type="STRING" size="256"/>
+          <Column id="GNRREC_INSURANCE" type="STRING" size="256"/>
+          <Column id="S_AMOUNT" type="STRING" size="256"/>
+          <Column id="M_AMOUNT" type="STRING" size="256"/>
+          <Column id="U_AMOUNT" type="STRING" size="256"/>
+          <Column id="E_AMOUNT" type="STRING" size="256"/>
+          <Column id="GNR_AMOUNT" type="STRING" size="256"/>
+          <Column id="RETURN_AMT" type="STRING" size="256"/>
+          <Column id="LEASERETURN_AMT" type="STRING" size="256"/>
+          <Column id="DV_PROMOTION1" type="STRING" size="256"/>
+          <Column id="DV_PROMOTION2" type="STRING" size="256"/>
+          <Column id="BR_PROMOTION1" type="STRING" size="256"/>
+          <Column id="FP_PROMOTION1" type="STRING" size="256"/>
+          <Column id="PRO_TOTAL" type="STRING" size="256"/>
+          <Column id="PREMIUM_TOTAL" type="STRING" size="256"/>
+          <Column id="DEDUCT_AMT01" type="STRING" size="256"/>
+          <Column id="DEDUCT_AMT02" type="STRING" size="256"/>
+          <Column id="DEDUCT_AMT03" type="STRING" size="256"/>
+          <Column id="DEDUCT_AMT04" type="STRING" size="256"/>
+          <Column id="DEDUCT_AMT05" type="STRING" size="256"/>
+          <Column id="DEDUCT_AMT06" type="STRING" size="256"/>
+          <Column id="DEDUCT_TAX" type="STRING" size="256"/>
+          <Column id="SEND_AMOUNT" type="STRING" size="256"/>
+        </ColumnInfo>
+      </Dataset>
+    </Objects>
+    <Script type="xscript4.0"><![CDATA[// /********************************************************************************
+//  * Name			: JisaPayListMasterViewPoint.xfdl
+//  * Title			: 지사수수료 내역 총괄(시점별) 
+//  * Desc			: 지사수수료 내역 총괄(시점별) 
+//  * 작성자		: S.H.J
+//  * 작성일		: 2016.06.22
+//  * 변경사항	:  BSPARK
+//					조회 버튼 - F2 키 연동
+//					생보/손보 분리
+//					엑셀출력용 추가
+//  *******************************************************************************/
+/*===============================================================================
+ * 1.FORM 변수 선언 영역
+ *=============================================================================*/
+ include "lib::comLib.xjs"; //공통함수 호출
+ 
+ var fv_deptLevel = 4;
+ 
+/*===============================================================================
+ * 2. Form oninit/onload event 처리
+ *=============================================================================*/
+/**
+ * 화면 온로드 이벤트
+ */
+function fn_onload(obj:Form, e:LoadEventInfo)
+{
+	gfn_loadForm(obj);
+	
+
+	//공통코드 설정
+	var param = [
+				
+			{code:"IS01", dsName:"ds_IS01",  selecttype:"A",targetObj:div_search.cbo_insure}
+			,{code:"IS01", dsName:"ds_IS01_1", targetObj:exGrid00, bindcolumn:"보험사코드"}
+		];
+		
+	//공통코드 가져오기
+	gfn_comCode(param);	
+	
+	div_search.exOrg_dept.SetComboCnt = fv_deptLevel;
+	
+	
+	fn_getWSSCD();
+	
+	// 기본적으로 전월 셋팅.//////////////////////
+    div_search.cp_monthCal00.setData(gv_LastMonth);
+    /////////////////////////////////////////////////
+    
+    //Excel2받기 권한설정
+	 if (fv_btnYN_excel =='T'){
+	     div_search.Button00.visible = true;
+	 }
+	 else {
+	     div_search.Button00.visible = false;
+	 }
+
+}
+
+
+/**
+ * 공통코드 후처리
+ */
+function fn_afterOnload()
+{
+    
+}
+
+/*===============================================================================
+ * 3.FORM 공통 FUNCTION 영역 
+ *=============================================================================*/
+ /**
+ * 조회
+ */ 
+ function fn_search()
+{	
+	var sDeptCd = fn_ogranLastVal(); 
+	if (Base.isEmpty(sDeptCd)) sDeptCd = '';
+	var sYYMM 	= div_search.cp_monthCal00.getData();
+	var sTYPE   = div_search.cbo_gbn.value;
+	
+	ds_input.setColumn(0, "점포코드", sDeptCd);
+	ds_input.setColumn(0, "업적년월", sYYMM);
+	ds_input.setColumn(0, "구분", sTYPE);
+	
+	//trace(ds_input.saveXML());
+		
+		fsp_clear();
+		fsp_addSearch("pay:DivisionPremiumAccountResult_s", false);
+		// connect the server 
+		fsp_callService(
+			""
+			,""
+			,"ds_input=ds_input"	// inDs
+			,"ds_list=ds_output"	// outDs
+			,""						// args 
+			,"fn_afterSearch"
+			,true
+			);
+
+}
+
+ /**
+ * 출력
+ */
+
+function fn_print()
+{
+this. print(false);
+}
+
+/**
+ * 엑셀 다운로드 호출
+ */
+function fn_excel() {
+
+	if(comSys.showMsg(" 엑셀Export 작업을 진행하시겠습니까?","Q")){ 
+      comSys.exportExcel2(exGrid02, "","Sheet1",false);   
+	}
+	
+}
+
+/*===============================================================================
+* 4.CALLBACK 콜백 처리부분
+*=============================================================================*/
+/**
+ * 조회 콜백
+ */
+function fn_afterSearch(ErrorCode, ErrorMsg) 
+{	
+   sta_gridListCnt.text = comSys.getGridRowCntText(ds_list);
+   
+   ds_list2.copyData(ds_list);
+   ds_list3.copyData(ds_list);
+   
+   ds_list.filter("G_SORT == 0 || G_SORT == 1 ");
+   
+   ds_list2.filter("G_SORT == 2 || G_SORT == 3 ");
+   
+   tempDept = fn_ogranLastVal();
+}
+
+ /**
+ * 자료생성  콜백
+ */
+function fn_afterBatch(ErrorCode, ErrorMsg)
+{
+	if(ErrorCode <> 0 )
+    {
+        comSys.showMsg("E0002","E",["생성"]);   
+        trace("생성 ErrorMsg="+ErrorMsg);
+    }
+    else
+    {
+		comSys.showMsg("I0004","I",["생성"]);
+		
+		fn_search();
+    }
+}
+/*===============================================================================
+* 5.사용자 FUNCTION 영역
+*=============================================================================*/
+
+/**
+ * 선택된 조직 최종값
+ */
+ function fn_ogranLastVal()
+{
+   var aData = div_search.exOrg_dept.getData();
+   var sDeptCd = "";
+
+   for(var i=0; i<aData.length; i++)
+   {
+        if(!Base.isEmpty(aData[i].code))  sDeptCd = aData[i].code;
+   }
+   
+   if(sDeptCd ==''){
+      sDeptCd = '0000000001';  /// 회사전체...0000000001
+      //comSys.showMsg("E0002","W",["조직을 선택하세요"]);
+   }
+   return sDeptCd;
+ } 
+ 
+ /**
+ * 관리자용 원수사 가져오기
+ */
+function fn_getWSSCD(){
+
+    fsp_clear();
+	fsp_addSearch("company:IncomeCalItemMaster_Insure_s", false);
+	// connect the server 
+	fsp_callService(
+		""
+		,""
+		,""	// inDs
+		,"ds_WSSCD=ds_output_insure"	// outDs
+		,""	// args 
+		,""
+		,true
+	);   	 
+}
+
+
+ 
+/*===============================================================================
+* 6.각 COMPONENT 별 EVENT 영역
+*=============================================================================*/
+ 
+
+function fn_batch(obj:Button,  e:ClickEventInfo)
+{
+	var sDeptCd   = fn_ogranLastVal(); 
+	//if (Base.isEmpty(sDeptCd)) sDeptCd = '0000000001'; // 선택이 없으면 기본 회사전체코드 넣어주기.
+	
+	var qMessage = '기 등록된 자료를 삭제하고 새로 생성합니다. \n\n생성 하시겠습니까?';
+		
+	if(comSys.showMsg(qMessage,"Q"))
+	{	
+		var sISRCORPNM = div_search.cbo_insure.value;
+		if (Base.isEmpty(sISRCORPNM)) sISRCORPNM = '';
+		
+		var sYYMM 	= div_search.cp_monthCal00.getData();
+		
+		ds_input2.setColumn(0,"업적년월", sYYMM);
+		ds_input2.setColumn(0,"등록사원코드",gv_userId);
+		ds_input2.setColumn(0,"보험사코드",sISRCORPNM);
+
+ 		//trace(ds_input2.saveXML());
+		
+		fsp_clear();
+		fsp_addSingle("pay:DivisionPremiumAccountResult_batch", "", 0, "");
+		// 서버 호출 
+		fsp_callService(
+			""
+			,""
+			,"ds_input=ds_input2"		// inDs
+			,""							// outDs
+			,""							// args 
+			,"fn_afterBatch"
+			,false
+			,false
+			,false
+			,""
+		)
+	}
+}
+
+function fn_detailPopup1(obj:Grid, e:GridClickEventInfo)
+{
+	fn_detail_Pop(ds_list);
+}
+
+function fn_detailPopup2(obj:Grid, e:GridClickEventInfo)
+{
+	fn_detail_Pop(ds_list2);
+}
+
+/**
+ * 팝업띄우기 함수
+ */
+function fn_detail_Pop(obj:Dataset){
+	
+	var sPop = "";
+	var oArgs = "";
+	var sOption = "";
+	var sInSureGbn = "";		
+	
+	var sDeptCd = fn_ogranLastVal(); 
+	var sYYMM 	= div_search.cp_monthCal00.getData();
+	var sISRCORPNM = "";
+	var sISRCORPCD = "";
+	
+	var aData = div_search.exOrg_dept.getData();
+	
+	trace(aData[2].code);
+		
+	switch(obj.name){
+		case "ds_list":
+			
+			if ( ds_list.getColumn(ds_list.rowposition,"ISRCORPNM") == "총합계") {
+				sISRCORPCD = "ISR000";
+				sInSureGbn = "C";		//생손보
+			} else {
+				sISRCORPCD = ds_list.getColumn(ds_list.rowposition,"ISRCORPCD")
+				sInSureGbn = "L";		//생보
+			}
+			
+			sISRCORPNM = ds_list.getColumn(ds_list.rowposition,"ISRCORPNM");
+
+
+			break;
+		default:
+			
+			sInSureGbn = "N";		//손보
+			sISRCORPNM = ds_list2.getColumn(ds_list2.rowposition,"ISRCORPNM");
+			sISRCORPCD = ds_list2.getColumn(ds_list2.rowposition,"ISRCORPCD");
+			
+	}
+	
+	if ( aData[2].code == "" && (sISRCORPCD == "ISR000" || sISRCORPCD == "ISR100" || sISRCORPCD == "ISR200" )) {
+	
+		comSys.showMsg(" [" + sISRCORPNM + "] 건별 데이터는 지점 선택시에만 가능합니다.","W");  
+		return;
+		
+	}
+	
+	
+
+	sPop = "Pay::IncomeContractPgm_p02.xfdl";
+	oArgs = {pv_sYYMM:sYYMM,
+			 pv_sInSureGbn:sInSureGbn,
+			 pv_sDeptCd:sDeptCd,
+			 pv_sISRCd:sISRCORPCD,
+			 pv_sISRNm:sISRCORPNM};
+	sOption = "resizable=true";
+	
+	//trace(sYYMM + ' ' + sInSureGbn + ' ' + sDeptCd + ' ' + sISRCORPCD + ' ' + sISRCORPNM);
+		            
+    comSys.openPopup(sPop, "IncomeContractPgm_p02", oArgs, sOption);
+   
+}
+
+
+/*
+	조직 변경시 데이터셋 클리어
+*/
+var tempDept = '';
+
+function div_search_exOrg_dept_onkillfocus(obj:exOrgan, e:KillFocusEventInfo)
+{
+	var sDeptCd = fn_ogranLastVal();
+	
+	if ( tempDept != sDeptCd ) {
+		ds_list.clearData();
+		ds_list2.clearData();
+	}
+	
+	tempDept = sDeptCd;
+}
+
+function div_search_exOrg_dept_onsetfocus(obj:exOrgan, e:SetFocusEventInfo)
+{
+	var sDeptCd = fn_ogranLastVal();
+	
+	if ( tempDept != sDeptCd ) {
+		ds_list.clearData();
+		ds_list2.clearData();
+	}
+	
+	tempDept = sDeptCd;
+}
+
+
+
+function div_search_Button00_onclick(obj:Button,  e:ClickEventInfo)
+{
+	var GridNam = exGrid02;
+	
+	if(comSys.showMsg(" 엑셀Export 작업을 진행하시겠습니까?","Q")){ 
+		  comSys.exportExcel3(GridNam, "","Sheet1",false);   
+    }
+}
+]]></Script>
+  </Form>
+</FDL>

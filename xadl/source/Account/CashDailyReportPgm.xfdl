@@ -1,0 +1,991 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<FDL version="1.5">
+  <TypeDefinition url="..\default_typedef.xml"/>
+  <Form id="CashDailyReportPgm" classname="CashDailyReportPgm" inheritanceid="" position="absolute 0 0 1041 838" titletext="자금일보" onload="fn_onload">
+    <Layouts>
+      <Layout>
+        <Div id="div_search" taborder="0" position2="absolute l:0 r:0 t:0 h:68" positiontype="position2" scrollbars="none" class="div_WFSA_SearchBg">
+          <Layouts>
+            <Layout>
+              <Button id="btn_testCommonBtn" taborder="62" visible="false" position2="absolute r:0 w:16 t:1px h:18" positiontype="position2" style="background:cornflowerblue stretch 8,8 left top;"/>
+              <Static id="stc_09" text="20" visible="false" position2="absolute l:0 w:20 t:10 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_35" text="10" visible="false" position2="absolute l:20 r:20 t:0 h:10" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="sta_date" text="거래처" class="sta_WFSA_Label" position2="absolute l:21 w:97 t:36 h:22" positiontype="position2"/>
+              <Static id="stc_03" text="15" visible="false" position2="absolute l:81 w:15 t:36 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_05" text="15" visible="false" position2="absolute l:347 w:15 t:36 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="sta_FP" text="비고" class="sta_WFSA_Label" position2="absolute l:315 w:84 t:36 h:21" positiontype="position2"/>
+              <Static id="stc_00" text="15" visible="false" position2="absolute l:300 w:15 t:36 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_06" text="10" visible="false" position2="absolute l:20 r:0 t:57 h:10" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_04" text="5" visible="false" position2="absolute l:19 w:1003 t:31 h:5" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_07" text="20" visible="false" position2="absolute l:0 w:20 t:36 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="sta_dept" text="입력일자" class="sta_WFSA_Label" position2="absolute l:21 w:69 t:11 h:21" positiontype="position2"/>
+              <Static id="stc_01" text="15" visible="false" position2="absolute l:81 w:15 t:10 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <cp_periodCal id="cp_periodCal00" position2="absolute l:96 w:204 t:10 h:21" positiontype="position2" titletext="Period Calendar" taborder="66" text="cp_periodCal00" scrollbars="none"/>
+              <Static id="stc_02" text="15" visible="false" position2="absolute l:300 w:15 t:10 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="sta_dept00" text="내용" class="sta_WFSA_Label" position2="absolute l:315 w:45 t:11 h:21" positiontype="position2"/>
+              <Static id="stc_08" text="15" visible="false" position2="absolute l:347 w:15 t:10 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Edit id="Edt_content" taborder="67" position2="absolute l:362 w:140 t:10 h:21" positiontype="position2"/>
+              <Static id="stc_10" text="15" visible="false" position2="absolute l:502 w:15 t:10 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="sta_dept01" text="수입" class="sta_WFSA_Label" position2="absolute l:517 w:45 t:11 h:21" positiontype="position2"/>
+              <Static id="stc_11" text="15" visible="false" position2="absolute l:549 w:15 t:10 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Edit id="Edt_income" taborder="68" position2="absolute l:564 w:140 t:10 h:21" positiontype="position2"/>
+              <Edit id="Edt_customer" taborder="69" position2="absolute l:96 w:140 t:36 h:21" positiontype="position2"/>
+              <Edit id="Edt_bigo" taborder="70" position2="absolute l:362 w:140 t:36 h:21" positiontype="position2"/>
+              <Static id="stc_12" text="15" visible="false" position2="absolute l:502 w:15 t:36 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="sta_dept02" text="지출" class="sta_WFSA_Label" position2="absolute l:517 w:45 t:37 h:21" positiontype="position2"/>
+              <Static id="stc_13" text="15" visible="false" position2="absolute l:549 w:15 t:36 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Edit id="Edt_expens" taborder="71" position2="absolute l:564 w:140 t:36 h:21" positiontype="position2"/>
+              <Static id="stc_14" text="15" visible="false" position2="absolute l:704 w:15 t:36 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="sta_dept03" text="항목" class="sta_WFSA_Label" position2="absolute l:719 w:45 t:37 h:21" positiontype="position2"/>
+              <Static id="stc_15" text="15" visible="false" position2="absolute l:751 w:15 t:36 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Edit id="Edt_item" taborder="72" position2="absolute l:766 w:140 t:36 h:21" positiontype="position2"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Static id="stc_40" text="15" visible="false" position="absolute 8 68 1033 83" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <PopupDiv id="pdp_commonBtn" text="PopupDiv00" position2="absolute l:1059 w:350 t:126 h:42" positiontype="position2" style="background:lightsteelblue;" visible="false">
+          <Layouts>
+            <Layout>
+              <Button id="btn_excel" taborder="48" text="엑셀" onclick="fn_excel" position2="absolute l:290 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_print" taborder="49" text="출력" onclick="fn_print" position2="absolute l:232 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_search" taborder="50" text="조회" onclick="fn_search" position2="absolute l:175 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_delete" taborder="51" text="삭제" onclick="fn_delete" position2="absolute l:117 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_new" taborder="52" text="신규" onclick="fn_new" position2="absolute l:60 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_save" taborder="53" text="저장" onclick="fn_save" position2="absolute l:3 w:56 t:4 h:34" positiontype="position2"/>
+            </Layout>
+          </Layouts>
+        </PopupDiv>
+        <Tab id="Tab00" taborder="2" position2="absolute l:1 r:1 t:83 b:38" positiontype="position2" tabindex="0" scrollbars="autoboth" onchanged="Tab00_onchanged" canchange="Tab00_canchange">
+          <Tabpages>
+            <Tabpage id="tabpage1" text="자금일보">
+              <Layouts>
+                <Layout>
+                  <exGrid id="exGrid00" taborder="0" autoenter="select" useinputpanel="false" cellsizingtype="col" cellmovingtype="col" position2="absolute l:0 r:0 t:-1 b:0" positiontype="position2" tooltiptype="hover" UseSort="true" UseAllCheck="true" UseFilter="true" UseFixCol="true" UseFind="true" UseExport="true" UseCopy="true" binddataset="ds_tab00">
+                    <Formats>
+                      <Format id="default">
+                        <Columns>
+                          <Column size="40"/>
+                          <Column size="80"/>
+                          <Column size="100"/>
+                          <Column size="180"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="100"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                        </Columns>
+                        <Rows>
+                          <Row size="30" band="head"/>
+                          <Row size="24"/>
+                          <Row size="24" band="summ"/>
+                        </Rows>
+                        <Band id="head">
+                          <Cell text="No"/>
+                          <Cell col="1" text="입력일자"/>
+                          <Cell col="2" text="항목"/>
+                          <Cell col="3" text="내용"/>
+                          <Cell col="4" text="거래처명"/>
+                          <Cell col="5" text="수입"/>
+                          <Cell col="6" text="지출"/>
+                          <Cell col="7" text="비고"/>
+                          <Cell col="8" text="차변계정"/>
+                          <Cell col="9" text="대변계정"/>
+                        </Band>
+                        <Band id="body">
+                          <Cell style="align:center;" expr="currow+1"/>
+                          <Cell col="1" displaytype="date" edittype="expr:(getRowType(currow) == Dataset.ROWTYPE_INSERT) ? 'date' : 'none'" style="align:center;" text="bind:DT_ENTRY" calendardisplaynulltype="none"/>
+                          <Cell col="2" displaytype="normal" edittype="normal" text="bind:NM_ITEM"/>
+                          <Cell col="3" edittype="normal" text="bind:NM_SUMMARY"/>
+                          <Cell col="4" edittype="normal" text="bind:NM_CUSTOMER"/>
+                          <Cell col="5" displaytype="number" edittype="normal" style="align:right;padding:0 5 0 0;" text="bind:IM_AMOUNT"/>
+                          <Cell col="6" displaytype="number" edittype="normal" style="align:right;padding:0 5 0 0;" text="bind:EX_AMOUNT"/>
+                          <Cell col="7" edittype="normal" text="bind:BIGO"/>
+                          <Cell col="8" edittype="normal" text="bind:CD_ACC_C"/>
+                          <Cell col="9" edittype="normal" text="bind:CD_ACC_D"/>
+                        </Band>
+                        <Band id="summary">
+                          <Cell/>
+                          <Cell col="1"/>
+                          <Cell col="2"/>
+                          <Cell col="3"/>
+                          <Cell col="4"/>
+                          <Cell col="5" displaytype="number" style="align:right;padding:0 5 0 0;" expr="expr:getSum(&quot;IM_AMOUNT&quot;)"/>
+                          <Cell col="6" displaytype="number" style="align:right;padding:0 5 0 0;" expr="expr:getSum(&quot;EX_AMOUNT&quot;)"/>
+                          <Cell col="7"/>
+                          <Cell col="8"/>
+                          <Cell col="9"/>
+                        </Band>
+                      </Format>
+                    </Formats>
+                  </exGrid>
+                </Layout>
+              </Layouts>
+            </Tabpage>
+            <Tabpage id="tabpage2" text="계좌별잔액">
+              <Layouts>
+                <Layout>
+                  <exGrid id="exGrid00" taborder="0" autoenter="select" useinputpanel="false" cellsizingtype="col" cellmovingtype="col" position2="absolute l:0 r:0 t:-1 b:0" positiontype="position2" tooltiptype="hover" UseSort="true" UseAllCheck="true" UseFilter="true" UseFixCol="true" UseFind="true" UseExport="true" UseCopy="true" binddataset="ds_tab01">
+                    <Formats>
+                      <Format id="default">
+                        <Columns>
+                          <Column size="40"/>
+                          <Column size="80"/>
+                          <Column size="100"/>
+                          <Column size="80"/>
+                          <Column size="100"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                        </Columns>
+                        <Rows>
+                          <Row size="30" band="head"/>
+                          <Row size="24"/>
+                          <Row size="24" band="summ"/>
+                        </Rows>
+                        <Band id="head">
+                          <Cell text="No"/>
+                          <Cell col="1" text="입력일자"/>
+                          <Cell col="2" text="계좌번호"/>
+                          <Cell col="3" text="은행명"/>
+                          <Cell col="4" text="예금종류"/>
+                          <Cell col="5" text="전일잔고"/>
+                          <Cell col="6" text="수입"/>
+                          <Cell col="7" text="지출"/>
+                          <Cell col="8" text="금일잔고"/>
+                        </Band>
+                        <Band id="body">
+                          <Cell expr="currow+1"/>
+                          <Cell col="1" displaytype="date" edittype="expr:(getRowType(currow) == Dataset.ROWTYPE_INSERT) ? 'date' : 'none'" style="align:center;" text="bind:DT_ENTRY" calendardisplaynulltype="none"/>
+                          <Cell col="2" displaytype="text" edittype="expr:(getRowType(currow) == Dataset.ROWTYPE_INSERT) ? 'normal' : 'none'" text="bind:ACCOUNTNUM"/>
+                          <Cell col="3" edittype="normal" style="align:center;" text="bind:BANKNAME"/>
+                          <Cell col="4" edittype="normal" style="align:center;" text="bind:DEPOSIT_KIND"/>
+                          <Cell col="5" displaytype="number" edittype="normal" style="align:right;padding:0 5 0 0;" text="bind:PRE_BALANCE"/>
+                          <Cell col="6" displaytype="number" edittype="normal" style="align:right;padding:0 5 0 0;" text="bind:IM_AMOUNT"/>
+                          <Cell col="7" displaytype="number" edittype="normal" style="align:right;padding:0 5 0 0;" text="bind:EX_AMOUNT"/>
+                          <Cell col="8" edittype="normal" style="align:right;padding:0 5 0 0;" text="bind:CUR_BALANCE"/>
+                        </Band>
+                        <Band id="summary">
+                          <Cell/>
+                          <Cell col="1"/>
+                          <Cell col="2"/>
+                          <Cell col="3"/>
+                          <Cell col="4"/>
+                          <Cell col="5" displaytype="number" style="align:right;padding:0 5 0 0;" expr="expr:getSum(&quot;PRE_BALANCE&quot;)"/>
+                          <Cell col="6" displaytype="number" style="align:right;padding:0 5 0 0;" expr="expr:getSum(&quot;PRE_BALANCE&quot;)"/>
+                          <Cell col="7" displaytype="number" style="align:right;padding:0 5 0 0;" expr="expr:getSum(&quot;IM_AMOUNT&quot;)"/>
+                          <Cell col="8" displaytype="number" style="align:right;padding:0 5 0 0;" expr="expr:getSum(&quot;EX_AMOUNT&quot;)"/>
+                        </Band>
+                      </Format>
+                    </Formats>
+                  </exGrid>
+                </Layout>
+              </Layouts>
+            </Tabpage>
+            <Tabpage id="tabpage3" text="집행예정 및 미환수">
+              <Layouts>
+                <Layout>
+                  <exGrid id="exGrid00" taborder="0" autoenter="select" useinputpanel="false" cellsizingtype="col" cellmovingtype="col" position2="absolute l:0 r:0 t:-1 b:0" positiontype="position2" tooltiptype="hover" UseSort="true" UseAllCheck="true" UseFilter="true" UseFixCol="true" UseFind="true" UseExport="true" UseCopy="true" binddataset="ds_tab02">
+                    <Formats>
+                      <Format id="default">
+                        <Columns>
+                          <Column size="40"/>
+                          <Column size="80"/>
+                          <Column size="180"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                          <Column size="60"/>
+                        </Columns>
+                        <Rows>
+                          <Row size="30" band="head"/>
+                          <Row size="24"/>
+                          <Row size="24" band="summ"/>
+                        </Rows>
+                        <Band id="head">
+                          <Cell text="No"/>
+                          <Cell col="1" text="입력일자"/>
+                          <Cell col="2" text="내용"/>
+                          <Cell col="3" text="고객처명"/>
+                          <Cell col="4" text="수입"/>
+                          <Cell col="5" text="지출"/>
+                          <Cell col="6" text="비고"/>
+                          <Cell col="7" style="align:center;padding:0 15 0 15;" text="완료여부" wordwrap="char"/>
+                        </Band>
+                        <Band id="body">
+                          <Cell style="align:center;" expr="currow+1"/>
+                          <Cell col="1" displaytype="date" edittype="expr:(getRowType(currow) == Dataset.ROWTYPE_INSERT) ? 'date' : 'none'" style="align:center;" text="bind:DT_ENTRY" calendardisplaynulltype="none"/>
+                          <Cell col="2" edittype="normal" text="bind:NM_SUMMARY"/>
+                          <Cell col="3" edittype="normal" text="bind:NM_CUSTOMER"/>
+                          <Cell col="4" displaytype="number" edittype="normal" style="align:right;padding:0 5 0 0;" text="bind:IM_EXPECT"/>
+                          <Cell col="5" displaytype="number" edittype="normal" style="align:right;padding:0 5 0 0;" text="bind:EX_EXPECT"/>
+                          <Cell col="6" edittype="normal" text="bind:BIGO"/>
+                          <Cell col="7" style="align:center;" text="bind:YN_FINISH"/>
+                        </Band>
+                        <Band id="summary">
+                          <Cell/>
+                          <Cell col="1"/>
+                          <Cell col="2"/>
+                          <Cell col="3"/>
+                          <Cell col="4" displaytype="number" style="align:right;padding:0 5 0 0;" expr="expr:getSum(&quot;IM_EXPECT&quot;)"/>
+                          <Cell col="5" displaytype="number" style="align:right;padding:0 5 0 0;" expr="expr:getSum(&quot;EX_EXPECT&quot;)"/>
+                          <Cell col="6"/>
+                          <Cell col="7"/>
+                        </Band>
+                      </Format>
+                    </Formats>
+                  </exGrid>
+                </Layout>
+              </Layouts>
+            </Tabpage>
+            <Tabpage id="tabpage4" text="항목별 수입/지출">
+              <Layouts>
+                <Layout>
+                  <exGrid id="exGrid00" taborder="0" autoenter="select" useinputpanel="false" cellsizingtype="col" cellmovingtype="col" position2="absolute l:0 r:0 t:-1 b:0" positiontype="position2" tooltiptype="hover" UseSort="true" UseAllCheck="true" UseFilter="true" UseFixCol="true" UseFind="true" UseExport="true" UseCopy="true" binddataset="ds_tab03" oncelldblclick="Tab00_tabpage4_exGrid00_oncelldblclick">
+                    <Formats>
+                      <Format id="default">
+                        <Columns>
+                          <Column size="40"/>
+                          <Column size="150"/>
+                          <Column size="120"/>
+                          <Column size="120"/>
+                        </Columns>
+                        <Rows>
+                          <Row size="30" band="head"/>
+                          <Row size="24"/>
+                          <Row size="24" band="summ"/>
+                        </Rows>
+                        <Band id="head">
+                          <Cell text="No"/>
+                          <Cell col="1" text="항목"/>
+                          <Cell col="2" text="수입"/>
+                          <Cell col="3" text="지출"/>
+                        </Band>
+                        <Band id="body">
+                          <Cell style="align:center;" expr="currow+1"/>
+                          <Cell col="1" text="bind:NM_ITEM"/>
+                          <Cell col="2" displaytype="number" style="align:center;padding:0 5 0 0;" text="bind:IM_AMOUNT"/>
+                          <Cell col="3" displaytype="number" style="align:center;padding:0 5 0 0;" text="bind:EX_AMOUNT"/>
+                        </Band>
+                        <Band id="summary">
+                          <Cell/>
+                          <Cell col="1"/>
+                          <Cell col="2" displaytype="number" style="align:right;padding:0 5 0 0;" expr="expr:getSum(&quot;IM_AMOUNT&quot;)"/>
+                          <Cell col="3" displaytype="number" style="align:right;padding:0 5 0 0;" expr="expr:getSum(&quot;EX_AMOUNT&quot;)"/>
+                        </Band>
+                      </Format>
+                    </Formats>
+                  </exGrid>
+                </Layout>
+              </Layouts>
+            </Tabpage>
+          </Tabpages>
+        </Tab>
+        <Button id="btn_03" taborder="3" text="자금일보 엑셀자료 업로드" onclick="btn_ExcelUP_onclick" class="btn_WF_ExcelUP" position2="absolute r:146 w:179 b:1 h:32" positiontype="position2"/>
+        <Button id="btn_04" taborder="4" text="엑셀양식 다운로드" onclick="btn_ExcelFormDown_onclick" class="btn_WF_ExcelUP" position2="absolute r:1 w:133 b:1 h:32" positiontype="position2"/>
+        <Static id="stc_23" text="5" visible="false" position2="absolute l:15 w:1001 t:800 h:5" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <Static id="sta_gridListCnt" text="[총 &lt;b v='true'&gt;0&lt;/b&gt; 건]" usedecorate="true" class="sta_WF_GridCount" position2="absolute r:134 w:110 t:87 h:19" positiontype="position2"/>
+        <Button id="btn_01" taborder="5" text="행추가" onclick="btn_01_onclick" class="btn_WF_GridAdd" position2="absolute r:66 w:62 t:86 h:19" positiontype="position2"/>
+        <Button id="btn_02" taborder="6" text="행삭제" onclick="btn_02_onclick" class="btn_WF_GridDel" position2="absolute r:1 w:62 t:86 h:19" positiontype="position2"/>
+        <Static id="stc_02" text="3" visible="false" position="absolute 767 105 1041 108" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <exGrid id="exGrid01" taborder="7" autoenter="select" useinputpanel="false" cellsizingtype="col" cellmovingtype="col" position2="absolute l:31 w:769 t:219 h:100" positiontype="position2" tooltiptype="hover" UseSort="false" UseAllCheck="false" UseFilter="false" UseFixCol="false" UseFind="false" UseExport="false" UseCopy="false" visible="false">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="40"/>
+                <Column size="80"/>
+                <Column size="100"/>
+                <Column size="180"/>
+                <Column size="130"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="80"/>
+              </Columns>
+              <Rows>
+                <Row size="24" band="head"/>
+                <Row size="24"/>
+              </Rows>
+              <Band id="head">
+                <Cell text="No"/>
+                <Cell col="1" text="입출금일자"/>
+                <Cell col="2" text="항목명"/>
+                <Cell col="3" text="내용"/>
+                <Cell col="4" text="거래처명"/>
+                <Cell col="5" text="수입"/>
+                <Cell col="6" text="지출"/>
+                <Cell col="7" text="비고"/>
+              </Band>
+              <Band id="body">
+                <Cell style="align:center;" expr="currow+1"/>
+                <Cell col="1"/>
+                <Cell col="2"/>
+                <Cell col="3"/>
+                <Cell col="4"/>
+                <Cell col="5"/>
+                <Cell col="6"/>
+                <Cell col="7"/>
+              </Band>
+            </Format>
+          </Formats>
+        </exGrid>
+        <exGrid id="exGrid02" taborder="8" autoenter="select" useinputpanel="false" cellsizingtype="col" cellmovingtype="col" position2="absolute l:30 w:769 t:331 h:100" positiontype="position2" tooltiptype="hover" UseSort="false" UseAllCheck="false" UseFilter="false" UseFixCol="false" UseFind="false" UseExport="false" UseCopy="false" visible="false">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="40"/>
+                <Column size="80"/>
+                <Column size="180"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+              </Columns>
+              <Rows>
+                <Row size="24" band="head"/>
+                <Row size="24"/>
+              </Rows>
+              <Band id="head">
+                <Cell text="No"/>
+                <Cell col="1" text="입출금일자"/>
+                <Cell col="2" text="계좌번호"/>
+                <Cell col="3" text="은행명"/>
+                <Cell col="4" text="예금종류"/>
+                <Cell col="5" text="전일잔고"/>
+                <Cell col="6" text="수입"/>
+                <Cell col="7" text="지출"/>
+                <Cell col="8" text="금일잔고"/>
+              </Band>
+              <Band id="body">
+                <Cell style="align:center;" expr="currow+1"/>
+                <Cell col="1"/>
+                <Cell col="2"/>
+                <Cell col="3"/>
+                <Cell col="4"/>
+                <Cell col="5"/>
+                <Cell col="6"/>
+                <Cell col="7"/>
+                <Cell col="8"/>
+              </Band>
+            </Format>
+          </Formats>
+        </exGrid>
+        <exGrid id="exGrid03" taborder="9" autoenter="select" useinputpanel="false" cellsizingtype="col" cellmovingtype="col" position2="absolute l:30 w:769 t:447 h:100" positiontype="position2" tooltiptype="hover" UseSort="false" UseAllCheck="false" UseFilter="false" UseFixCol="false" UseFind="false" UseExport="false" UseCopy="false" visible="false">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="40"/>
+                <Column size="80"/>
+                <Column size="200"/>
+                <Column size="150"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="150"/>
+              </Columns>
+              <Rows>
+                <Row size="24" band="head"/>
+                <Row size="24"/>
+              </Rows>
+              <Band id="head">
+                <Cell text="No"/>
+                <Cell col="1" text="입력일자"/>
+                <Cell col="2" text="내용"/>
+                <Cell col="3" text="거래처명"/>
+                <Cell col="4" text="수입"/>
+                <Cell col="5" text="지출"/>
+                <Cell col="6" text="비고"/>
+              </Band>
+              <Band id="body">
+                <Cell style="align:center;" expr="currow+1"/>
+                <Cell col="1"/>
+                <Cell col="2"/>
+                <Cell col="3"/>
+                <Cell col="4"/>
+                <Cell col="5"/>
+                <Cell col="6"/>
+              </Band>
+            </Format>
+          </Formats>
+        </exGrid>
+      </Layout>
+    </Layouts>
+    <Objects>
+      <Dataset id="ds_tab00" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="DT_ENTRY" size="8" type="STRING"/>
+          <Column id="NM_ITEM" size="30" type="STRING"/>
+          <Column id="NM_SUMMARY" size="30" type="STRING"/>
+          <Column id="NM_CUSTOMER" size="50" type="STRING"/>
+          <Column id="IM_AMOUNT" size="20" type="BIGDECIMAL"/>
+          <Column id="EX_AMOUNT" size="20" type="BIGDECIMAL"/>
+          <Column id="BIGO" size="50" type="STRING"/>
+          <Column id="SEQNO" size="20" type="STRING"/>
+          <Column id="CD_ACC_D" size="10" type="STRING"/>
+          <Column id="CD_ACC_C" size="10" type="STRING"/>
+          <Column id="엑셀" type="STRING" size="1"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_tab01" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="DT_ENTRY" size="8" type="STRING"/>
+          <Column id="ACCOUNTNUM" size="20" type="STRING"/>
+          <Column id="BANKNAME" size="30" type="STRING"/>
+          <Column id="DEPOSIT_KIND" size="20" type="STRING"/>
+          <Column id="PRE_BALANCE" size="20" type="BIGDECIMAL"/>
+          <Column id="IM_AMOUNT" size="20" type="BIGDECIMAL"/>
+          <Column id="EX_AMOUNT" size="20" type="BIGDECIMAL"/>
+          <Column id="CUR_BALANCE" size="20" type="BIGDECIMAL"/>
+          <Column id="엑셀" type="STRING" size="1"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_tab02" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="DT_ENTRY" size="8" type="STRING"/>
+          <Column id="NM_SUMMARY" size="30" type="STRING"/>
+          <Column id="NM_CUSTOMER" size="50" type="STRING"/>
+          <Column id="IM_EXPECT" size="20" type="BIGDECIMAL"/>
+          <Column id="EX_EXPECT" size="20" type="BIGDECIMAL"/>
+          <Column id="BIGO" size="50" type="STRING"/>
+          <Column id="SEQNO" size="20" type="STRING"/>
+          <Column id="YN_FINISH" size="1" type="STRING"/>
+          <Column id="엑셀" type="STRING" size="1"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_tab03" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="NM_ITEM" size="30" type="STRING"/>
+          <Column id="IM_AMOUNT" size="20" type="BIGDECIMAL"/>
+          <Column id="EX_AMOUNT" size="20" type="BIGDECIMAL"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_input" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="내용" size="100" type="STRING"/>
+          <Column id="거래처" size="100" type="STRING"/>
+          <Column id="비고" size="100" type="STRING"/>
+          <Column id="수입" size="30" type="STRING"/>
+          <Column id="지출" size="30" type="STRING"/>
+          <Column id="항목" size="60" type="STRING"/>
+        </ColumnInfo>
+        <Rows>
+          <Row/>
+        </Rows>
+      </Dataset>
+    </Objects>
+    <Script type="xscript4.0"><![CDATA[// /********************************************************************************
+//  * Name			: CashDailyReportPgm.xfdl
+//  * Title			: 자금일보
+//  * Desc			: 자금일보
+//  * 작성자		: S.H.J
+//  * 작성일		: 2016.08.01
+//  * 변경사항	:  
+//  *******************************************************************************/
+/*===============================================================================
+ * 1.FORM 변수 선언 영역
+ *=============================================================================*/
+ include "lib::comLib.xjs"; //공통함수 호출
+ 
+/*===============================================================================
+ * 2. Form oninit/onload event 처리
+ *=============================================================================*/
+/**
+ * 화면 온로드 이벤트
+ */
+function fn_onload(obj:Form, e:LoadEventInfo)
+{
+	gfn_loadForm(obj);
+	
+	  //공통코드 설정
+	var param = [
+			 {code:"IS98", dsName:"ds_codelist2",targetObj:Tab00.tabpage3.exGrid00,bindcolumn:"YN_FINISH"}
+				 
+		];
+		
+	//공통코드 가져오기
+	gfn_comCode(param);	
+    
+
+	
+}  
+
+ /**
+ * 공통코드 후처리
+ */
+function fn_afterOnload()
+{
+   
+
+}
+/*===============================================================================
+ * 3.FORM 공통 FUNCTION 영역 
+ *=============================================================================*/
+ 
+/**
+ * 조회
+ */
+function fn_search()
+{
+ 	
+	
+	var TabGbn = Tab00.tabindex;
+	var sDateS = div_search.cp_periodCal00.getData()[0];
+	var sDateE = div_search.cp_periodCal00.getData()[1];
+	var sContent = comSys.transNullToEmpty(div_search.Edt_content.value);
+	var	sCustomer = comSys.transNullToEmpty(div_search.Edt_customer.value);
+	var	sBigo = comSys.transNullToEmpty(div_search.Edt_bigo.value);
+	var	sincome = comSys.transNullToEmpty(div_search.Edt_income.value);
+	var	sExpens = comSys.transNullToEmpty(div_search.Edt_expens.value);
+	var	sItem = comSys.transNullToEmpty(div_search.Edt_item.value);
+		 
+		 ds_input.setColumn(0,"내용",sContent);
+		 ds_input.setColumn(0,"거래처",sCustomer);
+		 ds_input.setColumn(0,"비고",sBigo);
+		 ds_input.setColumn(0,"수입",sincome);
+		 ds_input.setColumn(0,"지출",sExpens);
+		 ds_input.setColumn(0,"항목",sItem);
+	
+	var dsGbn = "";
+	
+	switch(TabGbn){
+		case 0:
+			dsGbn = "ds_tab00";
+			break;
+		case 1:
+			dsGbn = "ds_tab01";
+			break;
+		case 2:
+			dsGbn = "ds_tab02";
+			break;
+		case 3:
+			dsGbn = "ds_tab03";
+			break;
+	
+	}
+		 
+	 
+		fsp_clear();
+		fsp_addSearch("account:CashDailyReport_s", false);
+		// connect the server 
+		fsp_callService(
+			""
+			,""
+			,"ds_input=ds_input"	// inDs
+			,dsGbn+"=ds_output"	// outDs
+			,"TABINDEX="+TabGbn+" 시작일자="+sDateS+" 종료일자="+sDateE// args 
+			,"fn_afterSearch"
+			,true
+			);
+}
+
+/**
+ * 저장 호출
+ */
+function fn_save()
+{	
+
+	var TabGbn = Tab00.tabindex;
+	var dsGbn = "";
+	var sProc = "";
+	
+	switch(TabGbn){
+		case 0:
+			dsGbn = ds_tab00;
+			sProc = "ds_input=ds_tab00:U";
+			break;
+		case 1:
+			dsGbn = ds_tab01;
+			sProc = "ds_input=ds_tab01:U";
+			break;
+		case 2:
+			dsGbn = ds_tab02;
+			sProc = "ds_input=ds_tab02:U";
+			break;
+	}
+
+	
+	//저장할(변경또는 추가) 데이터가 없으면 취소
+	if(!comSys.isDsUpdateChk(dsGbn))
+	{
+		comSys.showMsg("I0010","I"); 
+		return;
+		}	
+   
+    //저장하시겠습니까 질의
+    if(comSys.showMsg("C0001","Q"))
+    {	
+		fsp_clear();
+		fsp_addSave(
+			"account:CashDailyReport_i"	// insert
+			, "account:CashDailyReport_u"	// update
+			, "account:CashDailyReport_d" // delete
+			, ""	// flag column 명
+			, ""	// key sql id
+			, 0	// key 증가 값
+			, "" 
+			, 0 
+			, "N"	// 실행타입 //프로시저는 N:normal
+		);
+		// 서버 호출 
+		
+		
+		fsp_callService(
+			""
+			,""
+			,sProc 	// inDs
+			,""	// outDs
+			,"TABINDEX="+TabGbn	// args 
+			,"fn_afterSave"
+			,false
+		);
+	}
+}
+
+/**
+ * 행추가
+ */
+function btn_01_onclick(obj:Button,  e:ClickEventInfo)
+{	  
+	var TabGbn = Tab00.tabindex;
+	var nRow ="";
+	
+	switch(TabGbn){
+		case 0:
+			nRow = ds_tab00.addRow();
+			ds_tab00.setColumn(ds_tab00.rowposition,"IM_AMOUNT",0);
+			ds_tab00.setColumn(ds_tab00.rowposition,"EX_AMOUNT",0);                                         
+			break;                               
+		case 1:
+			nRow = ds_tab01.addRow();
+			ds_tab01.setColumn(ds_tab01.rowposition,"PRE_BALANCE",0);
+			ds_tab01.setColumn(ds_tab01.rowposition,"IM_AMOUNT",0);
+			ds_tab01.setColumn(ds_tab01.rowposition,"EX_AMOUNT",0);
+			ds_tab01.setColumn(ds_tab01.rowposition,"CUR_BALANCE",0);
+			break;
+		case 2:
+			nRow = ds_tab02.addRow();
+			ds_tab02.setColumn(ds_tab02.rowposition,"IM_EXPECT",0);
+			ds_tab02.setColumn(ds_tab02.rowposition,"EX_EXPECT",0);
+			break;
+	}
+}		
+
+/**
+ * 행삭제
+ */
+function btn_02_onclick(obj:Button,  e:ClickEventInfo)
+{
+	var TabGbn = Tab00.tabindex;
+	
+	switch(TabGbn){
+		case 0:
+			ds_tab00.enableevent = false;
+			ds_tab00.deleteRow(ds_tab00.rowposition);
+			ds_tab00.enableevent = true;                                    
+			break;                               
+		case 1:
+			ds_tab01.enableevent = false;
+			ds_tab01.deleteRow(ds_tab01.rowposition);
+			ds_tab01.enableevent = true;     
+			break;
+		case 2:
+			ds_tab02.enableevent = false;
+			ds_tab02.deleteRow(ds_tab02.rowposition);
+			ds_tab02.enableevent = true;  
+			break;
+	}
+}
+
+
+ /**
+ * 출력
+ */
+
+function fn_print()
+{
+this. print(false);
+}
+
+
+/**
+ * 엑셀 다운로드 호출
+ */
+function fn_excel() {
+
+	var TabGbn = Tab00.tabindex;
+	var sGrid = "";
+	
+	switch(TabGbn){
+		case 0:
+			sGrid = Tab00.tabpage1.exGrid00;
+			break;
+		case 1:
+			sGrid = Tab00.tabpage2.exGrid00;
+			break;
+		case 2:
+			sGrid = Tab00.tabpage3.exGrid00;
+			break;
+		case 3:
+			sGrid = Tab00.tabpage4.exGrid00;
+			break;
+	}
+
+
+
+	if(comSys.showMsg(" 엑셀Export 작업을 진행하시겠습니까?","Q")){ 
+		  comSys.exportExcel2(sGrid, "","Sheet1",false);   
+	}
+
+}
+
+/**
+ * 엑셀 업로드
+ */
+
+function btn_ExcelUP_onclick(obj:Button,  e:ClickEventInfo)
+{
+	var TabGbn = Tab00.tabindex;
+	var dsGbn = "";
+	var SeetNo = 0;
+	
+	switch(TabGbn){
+		case 0:
+			dsGbn = ds_tab00;
+			//SeetNo = 0;
+			break;
+		case 1:
+			dsGbn = ds_tab01;
+			SeetNo = 1;
+			break;
+		case 2:
+			dsGbn = ds_tab02;
+			SeetNo = 2;
+			break;
+	}
+
+	fnc_exUpload(dsGbn,SeetNo);
+}
+
+/**
+ * 엑셀 양식받기
+ */
+function btn_ExcelFormDown_onclick(obj:Button,  e:ClickEventInfo)
+{
+	//comSys.exportExcel2(Grid00, "상품코드_양식", "상품코드_양식", false);
+	comSys.ExportMultSheet("자금일보_양식", "exGrid01::자금일보::TITLE1,exGrid02::계좌별잔액::TITLE2,exGrid03::집행예정및미환수::TITLE3"); //Sheet1 여러개일 때
+}
+/*===============================================================================
+* 4.CALLBACK 콜백 처리부분
+*=============================================================================*/
+/**
+ * 조회 콜백
+ */
+
+function fn_afterSearch(ErrorCode, ErrorMsg)
+{
+	TabGbn = Tab00.tabindex;
+	
+	switch(TabGbn){
+		case 0:
+			 sta_gridListCnt.text = comSys.getGridRowCntText(ds_tab00);
+			break;
+		case 1:
+			 sta_gridListCnt.text = comSys.getGridRowCntText(ds_tab01);
+			break;
+		case 2:
+			 sta_gridListCnt.text = comSys.getGridRowCntText(ds_tab02);
+			break;
+		case 3:
+			 sta_gridListCnt.text = comSys.getGridRowCntText(ds_tab03);
+			break;
+	
+	}    
+     
+}
+
+
+/**
+ * 저장 콜백
+ */
+function fn_afterSave(ErrorCode, ErrorMsg) 
+{
+    if(ErrorCode > -1)
+    {
+        comSys.showMsg("I0004","I");
+        
+        fn_search();
+        
+    }
+}
+
+
+/*===============================================================================
+* 5.사용자 FUNCTION 영역
+*=============================================================================*/
+
+ // Excel Upload 함수
+function fnc_exUpload(obj:Dataset, SeetNo) {
+	
+	obj.enableevent = false;
+	obj.clearData();
+	obj.enableevent = true;
+ 
+
+	var sPath = comSys.fileDialog("LOAD", "", "");
+    
+    this.setWaitCursor(true, true);
+    
+    var bSucc = comSys.oExtComp.excelMultiImportByIndex(
+        sPath
+        ,[SeetNo, obj.name, 1, 1, 0, 2] // 시트번호, 데이터셋명, 데이터셋컬럼정보 사용여부, 일반숫자표현여부, 소수점사용여부, 시작Row
+    );
+    
+    sta_gridListCnt.text = comSys.getGridRowCntText(obj);
+    
+    if(obj.rowcount > 0) {
+		obj.updatecontrol = false; 
+		fn_afterData(obj.name);
+	}
+    
+    this.setWaitCursor(false, true);
+    
+    
+
+}
+
+/**
+ * 엑셀 후처리 
+ */
+function fn_afterData(dsGbn){
+
+	if(dsGbn == 'ds_tab00'){
+
+		for (var i=0; i<ds_tab00.getRowCount(); i++) {
+		
+			ds_tab00.setRowType(i,Dataset.ROWTYPE_INSERT);
+			
+			sYYMM_data = ds_tab00.getColumn(i,"DT_ENTRY");
+			sYYMM = gfn_dateReplace(sYYMM_data);
+				
+			ds_tab00.setColumn(i,"DT_ENTRY",sYYMM);
+			
+			//ds_tab00.setColumn(i,"엑셀"," ");
+			
+			//trace(ds_tab00.getRowType(i));
+			
+		}
+		
+		ds_tab00.updatecontrol = true; 
+	}else if(dsGbn == 'ds_tab01'){
+	
+		for (var i=0; i<ds_tab01.getRowCount(); i++) {
+		
+			ds_tab01.setColumn(i,"엑셀"," ");
+		}
+		
+		ds_tab00.updatecontrol = true;
+	
+	}else{
+	
+		for (var i=0; i<ds_tab02.getRowCount(); i++) {
+		
+			ds_tab02.setColumn(i,"엑셀"," ");
+			
+		}
+		
+		ds_tab00.updatecontrol = true;
+	}
+	
+	
+
+}
+/*===============================================================================
+* 6.각 COMPONENT 별 EVENT 영역
+*=============================================================================*/
+/**
+ * 항목별 수입/지출 클릭시 해당 자금일보 보여주기
+ */
+function Tab00_tabpage4_exGrid00_oncelldblclick(obj:Grid, e:GridClickEventInfo)
+{
+	div_search.Edt_item.value = ds_tab03.getColumn(e.row,"NM_ITEM");
+	Tab00.tabindex = 0;
+	fn_search();
+}
+
+
+/**
+ * 탭 이동시
+ */
+function Tab00_onchanged(obj:Tab, e:TabIndexChangeEventInfo)
+{
+
+	
+	switch(e.postindex){
+		case 0:
+			btn_01.visible = true;
+			btn_02.visible = true;
+			btn_03.visible = true;
+			btn_04.visible = true;
+			sta_gridListCnt.position2 = "absolute r:134 w:110 t:87 h:19";
+			sta_gridListCnt.text = comSys.getGridRowCntText(ds_tab00);
+			break;
+		case 1:
+			btn_01.visible = true;
+			btn_02.visible = true;
+			btn_03.visible = true;
+			btn_04.visible = true;
+			sta_gridListCnt.position2 = "absolute r:134 w:110 t:87 h:19";
+			sta_gridListCnt.text = comSys.getGridRowCntText(ds_tab01);
+			break;
+		case 2:
+			btn_01.visible = true;
+			btn_02.visible = true;
+			btn_03.visible = true;
+			btn_04.visible = true;
+			sta_gridListCnt.position2 = "absolute r:134 w:110 t:87 h:19";
+			sta_gridListCnt.text = comSys.getGridRowCntText(ds_tab02);
+			break;
+		case 3:
+			 btn_01.visible = false;
+			 btn_02.visible = false;
+			 btn_03.visible = false;
+			 btn_04.visible = false;
+			 sta_gridListCnt.position2 = "absolute r:1 w:62 t:86 h:19";
+			 sta_gridListCnt.text = comSys.getGridRowCntText(ds_tab03);
+			break;
+	
+	}
+}
+
+
+/**
+ * 탭 수정시
+ */
+function Tab00_canchange(obj:Tab, e:TabIndexChangeEventInfo)
+{
+	var dsGbn;
+
+	switch(e.preindex){
+		case "0":
+			dsGbn = comSys.isDsUpdateChk(ds_tab00);		
+			break;
+		case "1":
+			dsGbn = comSys.isDsUpdateChk(ds_tab01);		
+			break;
+		case "2":
+			dsGbn = comSys.isDsUpdateChk(ds_tab03);
+			break;
+		default:;
+
+	}
+	
+	if(dsGbn==true){ 
+		alert("수정중 탭 이동 불가 ");
+		return false;
+	}
+}
+]]></Script>
+  </Form>
+</FDL>

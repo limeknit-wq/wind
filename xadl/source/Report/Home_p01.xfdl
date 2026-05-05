@@ -1,0 +1,528 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<FDL version="1.5">
+  <TypeDefinition url="..\default_typedef.xml"/>
+  <Form id="Home_p01" classname="Home_p01" inheritanceid="" position="absolute 0 0 600 787" titletext="일일 리포트" onload="fn_onload" class="sta_POP_QuestionBg">
+    <Layouts>
+      <Layout>
+        <Div id="Div00" taborder="8" position2="absolute l:0 w:600 t:0 b:0" positiontype="position2" style="background:white URL('theme://images/img_POP_Bg3.png') stretch 0,97;">
+          <Layouts>
+            <Layout>
+              <Div id="Div02" taborder="3" position2="absolute l:0 r:0 t:0 b:50" visible="false" positiontype="position2">
+                <Layouts>
+                  <Layout width="600" height="891">
+                    <Static id="Static00" text="신계약 실적" class="sta_POP_QuestionTitle" position2="absolute l:21 w:216 t:88 h:19" style="color:#223456ff;align:left middle;font:Gulim,9;" positiontype="position2"/>
+                    <Static id="Static19" class="sta_POP_QuestionLine" position2="absolute l:21 w:560 t:353 h:1" positiontype="position2"/>
+                    <ActiveX id="ActiveX00" progid="{8856F961-340A-11D0-A96B-00C04FD705A2}" popupstyle="true" windowed="true" useautobitmapcache="1" position2="absolute l:21 w:362 t:118 h:228" taborder="14" positiontype="position2"/>
+                    <Static id="Static25" text="일반화재:" class="sta_POP_Question" position2="absolute l:418 w:62 t:236 h:12" style="font:Gulim,9;" positiontype="position2"/>
+                    <Static id="Static29" text="03" class="sta_POP_QuestionNumber" position2="absolute l:388 w:25 t:234 h:15" style="font:Dotum,8, bold;" positiontype="position2"/>
+                    <Static id="Static05" text="건, " position2="absolute l:446 w:21 t:255 h:12" style="align:left top;font:Gulim,9;" positiontype="position2"/>
+                    <Static id="Static21" text="자동차:" class="sta_POP_Question" position2="absolute l:419 w:54 t:291 h:12" style="font:Gulim,9;" positiontype="position2"/>
+                    <Static id="Static26" text="04" class="sta_POP_QuestionNumber" position2="absolute l:388 w:25 t:289 h:15" style="font:Dotum,8, bold;" positiontype="position2"/>
+                    <Static id="Static27" text="건, " position2="absolute l:446 w:21 t:309 h:12" style="align:left top;font:Gulim,9;" positiontype="position2"/>
+                    <MaskEdit id="MaskEdit03" taborder="15" value="0" readonly="true" mask="###,###" position2="absolute l:463 w:79 t:306 h:21" style="border:0 solid #bdbdbdff ;padding:0 5 0 0;" positiontype="position2"/>
+                    <MaskEdit id="MaskEdit13" taborder="16" value="0" readonly="true" mask="###,###" position2="absolute l:408 w:36 t:252 h:21" style="border:0 solid #bdbdbdff ;padding:0 5 0 0;align:right;" positiontype="position2"/>
+                    <MaskEdit id="MaskEdit14" taborder="17" value="0" readonly="true" mask="###,###" position2="absolute l:408 w:36 t:306 h:21" style="border:0 solid #bdbdbdff ;padding:0 5 0 0;align:right;" positiontype="position2"/>
+                    <Static id="Static23" text="건, " position2="absolute l:446 w:21 t:199 h:12" style="align:left top;font:Gulim,9;" positiontype="position2"/>
+                    <Static id="Static48" text="손보:" class="sta_POP_Question" position2="absolute l:419 w:46 t:181 h:12" style="font:Gulim,9;" positiontype="position2"/>
+                    <MaskEdit id="MaskEdit16" taborder="18" value="0" readonly="true" mask="###,###" position2="absolute l:408 w:36 t:197 h:21" style="border:0 solid #bdbdbdff ;padding:0 5 0 0;align:right;" positiontype="position2"/>
+                    <Static id="Static50" text="건, " position2="absolute l:446 w:21 t:145 h:12" style="align:left top;font:Gulim,9;" positiontype="position2"/>
+                    <Static id="Static52" text="02" class="sta_POP_QuestionNumber" position2="absolute l:388 w:25 t:179 h:15" style="font:Dotum,8, bold;" positiontype="position2"/>
+                    <Static id="Static53" text="생보:" class="sta_POP_Question" position2="absolute l:419 w:46 t:126 h:12" style="font:Gulim,9;" positiontype="position2"/>
+                    <Static id="Static55" text="01" class="sta_POP_QuestionNumber" position2="absolute l:388 w:25 t:124 h:15" style="font:Dotum,8, bold;" positiontype="position2"/>
+                    <MaskEdit id="MaskEdit12" taborder="19" value="0" readonly="true" mask="###,###" position2="absolute l:408 w:36 t:142 h:21" style="border:0 solid #bdbdbdff ;padding:0 5 0 0;align:right;" positiontype="position2"/>
+                    <MaskEdit id="MaskEdit15" taborder="20" value="0" readonly="true" mask="###,###" position2="absolute l:463 w:79 t:197 h:21" style="border:0 solid #bdbdbdff ;padding:0 5 0 0;" positiontype="position2"/>
+                    <MaskEdit id="MaskEdit04" taborder="21" value="0" readonly="true" mask="###,###" position2="absolute l:463 w:79 t:252 h:21" style="border:0 solid #bdbdbdff ;padding:0 5 0 0;" positiontype="position2"/>
+                    <MaskEdit id="MaskEdit17" taborder="22" readonly="true" mask="###,###" position2="absolute l:463 w:79 t:142 h:21" style="border:0 solid #bdbdbdff ;padding:0 5 0 0;" value="0" positiontype="position2"/>
+                    <Static id="Static24" text="수금 연체건" class="sta_POP_QuestionTitle" position2="absolute l:21 w:184 t:367 h:19" style="color:#223456ff;align:left middle;font:Gulim,9;" positiontype="position2"/>
+                    <Grid id="Grid00" taborder="23" binddataset="ds_sugeum" useinputpanel="false" cellsizingtype="both" position2="absolute l:21 w:560 t:397 h:188" positiontype="position2">
+                      <Formats>
+                        <Format id="default">
+                          <Columns>
+                            <Column size="50"/>
+                            <Column size="80"/>
+                            <Column size="80"/>
+                            <Column size="80"/>
+                            <Column size="80"/>
+                            <Column size="80"/>
+                            <Column size="100"/>
+                            <Column size="80"/>
+                            <Column size="80"/>
+                          </Columns>
+                          <Rows>
+                            <Row size="35" band="head"/>
+                            <Row size="24"/>
+                            <Row size="24" band="summ"/>
+                          </Rows>
+                          <Band id="head">
+                            <Cell displaytype="normal" text="구분"/>
+                            <Cell col="1" displaytype="normal" text="보험사"/>
+                            <Cell col="2" displaytype="normal" text="증권번호"/>
+                            <Cell col="3" displaytype="normal" text="계약일자"/>
+                            <Cell col="4" displaytype="normal" text="상품명"/>
+                            <Cell col="5" displaytype="normal" text="계약자"/>
+                            <Cell col="6" displaytype="normal" text="보험료"/>
+                            <Cell col="7" displaytype="normal" text="최종&#13;&#10;납입월도"/>
+                            <Cell col="8" displaytype="normal" text="최종&#13;&#10;납입일"/>
+                          </Band>
+                          <Band id="body">
+                            <Cell displaytype="normal" style="align:center;" text="bind:구분"/>
+                            <Cell col="1" displaytype="normal" style="align:center;" text="bind:보험사명"/>
+                            <Cell col="2" displaytype="normal" style="align:center;" text="bind:증권번호"/>
+                            <Cell col="3" displaytype="date" style="align:center;" text="bind:계약일자" calendardisplaynulltype="none"/>
+                            <Cell col="4" displaytype="normal" text="bind:상품명"/>
+                            <Cell col="5" displaytype="normal" style="align:center;" text="bind:계약자명"/>
+                            <Cell col="6" displaytype="number" style="align:right;padding:0 5 0 0;" text="bind:원보험료"/>
+                            <Cell col="7" displaytype="date" style="align:center;" text="bind:최종납입월도" mask="yyyy-MM" calendardisplaynulltype="none"/>
+                            <Cell col="8" displaytype="date" style="align:center;" text="bind:최종납입일" calendardisplaynulltype="none"/>
+                          </Band>
+                          <Band id="summary">
+                            <Cell style="linetype:onlyhorz;" taborder="undefined"/>
+                            <Cell col="1" style="linetype:onlyhorz;" taborder="undefined"/>
+                            <Cell col="2" style="linetype:onlyhorz;" taborder="undefined"/>
+                            <Cell col="3" style="linetype:onlyhorz;" taborder="undefined"/>
+                            <Cell col="4" style="linetype:onlyhorz;" taborder="undefined"/>
+                            <Cell col="5" text="합계" taborder="undefined"/>
+                            <Cell col="6" displaytype="number" style="align:center;padding:0 5 0 0;" text="expr:getSum(&quot;원보험료&quot;)"/>
+                            <Cell col="7" style="linetype:onlyhorz;" taborder="undefined"/>
+                            <Cell col="8" taborder="undefined"/>
+                          </Band>
+                        </Format>
+                      </Formats>
+                    </Grid>
+                    <Static id="Static32" text="원" position2="absolute l:550 w:18 t:255 h:12" style="align:left top;font:Gulim,9;" positiontype="position2"/>
+                    <Static id="Static28" text="원" position2="absolute l:550 w:18 t:309 h:12" style="align:left top;font:Gulim,9;" positiontype="position2"/>
+                    <Static id="Static49" text="원" position2="absolute l:550 w:18 t:199 h:12" style="align:left top;font:Gulim,9;" positiontype="position2"/>
+                    <Static id="Static51" text="원" position2="absolute l:550 w:18 t:145 h:12" style="align:left top;font:Gulim,9;" positiontype="position2"/>
+                    <Static id="Static01" class="sta_POP_QuestionLine" position2="absolute l:13 w:568 t:601 h:1" positiontype="position2"/>
+                    <Static id="Static02" text="자동차 만기리스트 (향후 3개월)" class="sta_POP_QuestionTitle" position2="absolute l:21 w:192 t:615 h:19" style="color:#223456ff;align:left middle;font:Gulim,9;" positiontype="position2"/>
+                    <Grid id="Grid01" taborder="24" binddataset="ds_Car" useinputpanel="false" position2="absolute l:21 r:19 t:645 b:0" positiontype="position2">
+                      <Formats>
+                        <Format id="default">
+                          <Columns>
+                            <Column size="80"/>
+                            <Column size="80"/>
+                            <Column size="80"/>
+                            <Column size="80"/>
+                            <Column size="80"/>
+                            <Column size="80"/>
+                            <Column size="80"/>
+                            <Column size="80"/>
+                            <Column size="80"/>
+                            <Column size="100"/>
+                          </Columns>
+                          <Rows>
+                            <Row size="24" band="head"/>
+                            <Row size="24"/>
+                            <Row size="24" band="summ"/>
+                          </Rows>
+                          <Band id="head">
+                            <Cell displaytype="normal" text="보험사명"/>
+                            <Cell col="1" displaytype="normal" text="증권번호"/>
+                            <Cell col="2" displaytype="normal" text="상품명"/>
+                            <Cell col="3" displaytype="normal" text="계약일자"/>
+                            <Cell col="4" displaytype="normal" text="보험개시일자"/>
+                            <Cell col="5" displaytype="normal" text="보험종기일자"/>
+                            <Cell col="6" displaytype="normal" text="차량번호"/>
+                            <Cell col="7" displaytype="normal" text="계약자"/>
+                            <Cell col="8" displaytype="normal" text="피보험자"/>
+                            <Cell col="9" displaytype="normal" text="보험료"/>
+                          </Band>
+                          <Band id="body">
+                            <Cell displaytype="normal" style="align:center;" text="bind:보험사명"/>
+                            <Cell col="1" displaytype="normal" style="align:center;" text="bind:증권번호"/>
+                            <Cell col="2" displaytype="normal" style="align:center;" text="bind:상품명"/>
+                            <Cell col="3" displaytype="date" style="align:center;" text="bind:계약일자"/>
+                            <Cell col="4" displaytype="date" style="align:center;" text="bind:보험개시일자"/>
+                            <Cell col="5" displaytype="date" style="align:center;" text="bind:보험종기일자"/>
+                            <Cell col="6" displaytype="normal" style="align:center;" text="bind:차량번호"/>
+                            <Cell col="7" displaytype="normal" style="align:center;" text="bind:계약자"/>
+                            <Cell col="8" displaytype="normal" style="align:center;" text="bind:피보험자"/>
+                            <Cell col="9" displaytype="number" style="align:right;" text="bind:보험료"/>
+                          </Band>
+                          <Band id="summary">
+                            <Cell style="linetype:onlyhorz;"/>
+                            <Cell col="1" style="linetype:onlyhorz;"/>
+                            <Cell col="2" style="linetype:onlyhorz;"/>
+                            <Cell col="3" style="linetype:onlyhorz;"/>
+                            <Cell col="4" style="linetype:onlyhorz;"/>
+                            <Cell col="5" style="linetype:onlyhorz;"/>
+                            <Cell col="6" style="linetype:onlyhorz;"/>
+                            <Cell col="7" style="linetype:onlyhorz;"/>
+                            <Cell col="8" text="합계"/>
+                            <Cell col="9" displaytype="number" style="align:right;" text="expr:getSum(&quot;보험료&quot;)"/>
+                          </Band>
+                        </Format>
+                      </Formats>
+                    </Grid>
+                    <Button id="btn_OL" taborder="25" onclick="fn_btnGoOpen" class="btn_MAIN_GraphMore" position2="absolute l:560 w:21 t:367 h:21" tooltiptext="확대" positiontype="position2"/>
+                    <Button id="btn_RT" taborder="26" onclick="fn_btnGoOpen" class="btn_MAIN_GraphMore" position2="absolute l:560 w:21 t:615 h:21" tooltiptext="확대" positiontype="position2"/>
+                    <Static id="sta_gridListCnt" text="[총 &lt;b v='true'&gt;0&lt;/b&gt; 건]" usedecorate="true" class="sta_WF_GridCount" position2="absolute r:384 w:108 t:368 h:18" positiontype="position2"/>
+                    <Static id="sta_gridListCnt00" text="[총 &lt;b v='true'&gt;0&lt;/b&gt; 건]" usedecorate="true" class="sta_WF_GridCount" position2="absolute r:283 w:108 t:615 h:18" positiontype="position2"/>
+                    <Static id="Static03" position2="absolute l:240 w:120 t:99 h:12" style="background:URL('theme://images/img_MAIN_Recruiting.png') center middle;font:Gulim,8;" positiontype="position2"/>
+                    <Static id="Static09" text="(당월기준)" class="sta_WF_GridCount" position2="absolute l:474 w:88 t:100 h:12" style="font:Gulim,8;" positiontype="position2"/>
+                  </Layout>
+                </Layouts>
+              </Div>
+              <Static id="Static12" position2="absolute l:123 w:273 t:40 h:19" style="align:center middle;font:gulim,12,bold;" positiontype="position2"/>
+              <Div id="Div01" taborder="1" position2="absolute l:0 w:600 t:0 h:742" visible="false" positiontype="position2">
+                <Layouts>
+                  <Layout>
+                    <Static id="Static00" text="신계약 실적 (당월 기준, 건수)" class="sta_POP_QuestionTitle" position2="absolute l:21 w:216 t:88 h:19" style="color:#223456ff;align:left middle;font:Gulim,9;" positiontype="position2"/>
+                    <Static id="Static04" position2="absolute l:13 w:184 t:432 h:19" style="align:left top;font:Gulim,9;" positiontype="position2"/>
+                    <Static id="Static11" text="총 건수:" position2="absolute l:422 w:51 t:704 h:17" style="align:left top;" positiontype="position2"/>
+                    <Static id="Static19" class="sta_POP_QuestionLine" position2="absolute l:13 w:560 t:415 h:1" positiontype="position2"/>
+                    <Static id="Static20" class="sta_POP_QuestionLine" position2="absolute l:21 w:560 t:656 h:1" style="font:Gulim,9;" positiontype="position2"/>
+                    <ActiveX id="ActiveX00" progid="{8856F961-340A-11D0-A96B-00C04FD705A2}" popupstyle="true" windowed="true" useautobitmapcache="1" position2="absolute l:21 w:560 t:118 h:228" taborder="24" positiontype="position2"/>
+                    <ActiveX id="ActiveX01" progid="{8856F961-340A-11D0-A96B-00C04FD705A2}" popupstyle="true" windowed="true" useautobitmapcache="1" position2="absolute l:21 w:362 t:467 h:189" style="border:0 none transparent ;" taborder="25" positiontype="position2"/>
+                    <Static id="Static25" text="일반화재:" class="sta_POP_Question" position2="absolute l:66 w:62 t:381 h:12" style="font:Gulim,9;" positiontype="position2"/>
+                    <Static id="Static29" text="03" class="sta_POP_QuestionNumber" position2="absolute l:36 w:25 t:379 h:15" style="font:Dotum,8, bold;" positiontype="position2"/>
+                    <Static id="Static24" text="점포업적추이" class="sta_POP_QuestionTitle" position2="absolute l:21 w:184 t:432 h:19" style="color:#223456ff;align:left middle;font:Gulim,9;" positiontype="position2"/>
+                    <Static id="Static05" text="건, " position2="absolute l:172 w:21 t:381 h:12" style="align:left top;font:Gulim,9;" positiontype="position2"/>
+                    <Static id="Static32" text="원" position2="absolute l:282 w:26 t:381 h:12" style="align:left top;font:Gulim,9;" positiontype="position2"/>
+                    <Static id="Static21" text="자동차:" class="sta_POP_Question" position2="absolute l:350 w:54 t:381 h:12" style="font:Gulim,9;" positiontype="position2"/>
+                    <Static id="Static26" text="04" class="sta_POP_QuestionNumber" position2="absolute l:319 w:25 t:379 h:15" style="font:Dotum,8, bold;" positiontype="position2"/>
+                    <Static id="Static27" text="건, " position2="absolute l:441 w:21 t:381 h:12" style="align:left top;font:Gulim,9;" positiontype="position2"/>
+                    <MaskEdit id="MaskEdit03" taborder="26" value="0" readonly="true" mask="###,###" position2="absolute l:458 w:95 t:377 h:21" style="border:0 solid #bdbdbdff ;padding:0 5 0 0;" positiontype="position2"/>
+                    <Static id="Static28" text="원" position2="absolute l:555 w:26 t:381 h:12" style="align:left top;font:Gulim,9;" positiontype="position2"/>
+                    <Static id="Static34" text="수금 연체건 " class="sta_POP_QuestionTitle" position2="absolute l:21 w:88 t:671 h:19" style="color:#223456ff;align:left middle;font:Gulim,9;" positiontype="position2"/>
+                    <Static id="Static07" text="자동차 만기리스트" class="sta_POP_QuestionTitle" position2="absolute l:389 w:120 t:671 h:19" style="color:#223456ff;align:left middle;font:Gulim,9;" positiontype="position2"/>
+                    <Static id="Static13" text="건" position2="absolute l:160 w:26 t:704 h:12" style="align:left top;font:Gulim,9;" positiontype="position2"/>
+                    <Static id="Static35" text="·" class="sta_POP_QuestionNumber" position2="absolute l:31 w:17 t:702 h:15" style="background:lightgrey;font:Dotum,10, bold;" positiontype="position2"/>
+                    <Static id="Static36" text="생보:" class="sta_POP_Question" position2="absolute l:54 w:30 t:704 h:12" style="font:Gulim,9;" positiontype="position2"/>
+                    <Static id="Static08" text="건" position2="absolute l:320 w:26 t:704 h:12" style="align:left top;font:Gulim,9;" positiontype="position2"/>
+                    <Static id="Static37" text="손보:" class="sta_POP_Question" position2="absolute l:214 w:30 t:704 h:12" style="font:Gulim,9;" positiontype="position2"/>
+                    <Static id="Static39" text="·" class="sta_POP_QuestionNumber" position2="absolute l:191 w:17 t:702 h:15" style="background:lightgrey;font:Dotum,10, bold;" positiontype="position2"/>
+                    <Static id="Static09" text="건" position2="absolute l:528 w:26 t:704 h:12" style="align:left top;font:Gulim,9;" positiontype="position2"/>
+                    <Static id="Static03" text="·" class="sta_POP_QuestionNumber" position2="absolute l:399 w:17 t:702 h:15" style="background:lightgrey;font:Dotum,10, bold;" positiontype="position2"/>
+                    <Static id="Static02" position2="absolute l:240 w:128 t:443 h:20" style="background:URL('theme://images/img_MAIN_Recruiting.png') center middle;font:Gulim,8;" positiontype="position2"/>
+                    <MaskEdit id="MaskEdit00" taborder="27" value="0" readonly="true" mask="###,###" position2="absolute l:89 w:68 t:700 h:21" style="border:0 solid #bdbdbdff ;padding:0 5 0 0;" positiontype="position2"/>
+                    <MaskEdit id="MaskEdit01" taborder="28" value="0" readonly="true" mask="###,###" position2="absolute l:249 w:68 t:700 h:21" style="border:0 solid #bdbdbdff ;padding:0 5 0 0;" positiontype="position2"/>
+                    <MaskEdit id="MaskEdit10" taborder="29" value="0" readonly="true" mask="###,###" position2="absolute l:473 w:52 t:700 h:21" style="border:0 solid #bdbdbdff ;padding:0 5 0 0;" positiontype="position2"/>
+                    <MaskEdit id="MaskEdit13" taborder="32" value="0" readonly="true" mask="###,###" position2="absolute l:125 w:44 t:377 h:21" style="border:0 solid #bdbdbdff ;padding:0 5 0 0;align:right;" positiontype="position2"/>
+                    <MaskEdit id="MaskEdit14" taborder="33" value="0" readonly="true" mask="###,###" position2="absolute l:397 w:44 t:377 h:21" style="border:0 solid #bdbdbdff ;padding:0 5 0 0;align:right;" positiontype="position2"/>
+                    <Static id="Static23" text="건, " position2="absolute l:441 w:21 t:350 h:12" style="align:left top;font:Gulim,9;" positiontype="position2"/>
+                    <Static id="Static48" text="손보:" class="sta_POP_Question" position2="absolute l:350 w:46 t:350 h:12" style="font:Gulim,9;" positiontype="position2"/>
+                    <Static id="Static49" text="원" position2="absolute l:555 w:26 t:350 h:12" style="align:left top;font:Gulim,9;" positiontype="position2"/>
+                    <MaskEdit id="MaskEdit16" taborder="34" value="0" readonly="true" mask="###,###" position2="absolute l:397 w:44 t:346 h:21" style="border:0 solid #bdbdbdff ;padding:0 5 0 0;align:right;" positiontype="position2"/>
+                    <Static id="Static50" text="건, " position2="absolute l:172 w:21 t:350 h:12" style="align:left top;font:Gulim,9;" positiontype="position2"/>
+                    <Static id="Static51" text="원" position2="absolute l:282 w:26 t:350 h:12" style="align:left top;font:Gulim,9;" positiontype="position2"/>
+                    <Static id="Static52" text="02" class="sta_POP_QuestionNumber" position2="absolute l:319 w:25 t:348 h:15" style="font:Dotum,8, bold;" positiontype="position2"/>
+                    <Static id="Static53" text="생보:" class="sta_POP_Question" position2="absolute l:67 w:46 t:350 h:12" style="font:Gulim,9;" positiontype="position2"/>
+                    <Static id="Static55" text="01" class="sta_POP_QuestionNumber" position2="absolute l:36 w:25 t:348 h:15" style="font:Dotum,8, bold;" positiontype="position2"/>
+                    <MaskEdit id="MaskEdit12" taborder="35" value="0" readonly="true" mask="###,###" position2="absolute l:125 w:44 t:346 h:21" style="border:0 solid #bdbdbdff ;padding:0 5 0 0;align:right;" positiontype="position2"/>
+                    <MaskEdit id="MaskEdit15" taborder="36" value="0" readonly="true" mask="###,###" position2="absolute l:458 w:95 t:346 h:21" style="border:0 solid #bdbdbdff ;padding:0 5 0 0;" positiontype="position2"/>
+                    <MaskEdit id="MaskEdit04" taborder="37" value="0" readonly="true" mask="###,###" position2="absolute l:187 w:95 t:377 h:21" style="border:0 solid #bdbdbdff ;padding:0 5 0 0;" positiontype="position2"/>
+                    <MaskEdit id="MaskEdit17" taborder="38" value="0" readonly="true" mask="###,###" position2="absolute l:187 w:95 t:346 h:21" style="border:0 solid #bdbdbdff ;padding:0 5 0 0;" positiontype="position2"/>
+                    <Button id="btn_OL" taborder="39" onclick="fn_btnGoOpen" class="btn_MAIN_GraphMore" position2="absolute l:107 w:13 t:673 h:13" tooltiptext="확대" style="padding:2 2 2 2;" positiontype="position2"/>
+                    <Button id="btn_RT" taborder="40" onclick="fn_btnGoOpen" class="btn_MAIN_GraphMore" position2="absolute l:509 w:13 t:673 h:13" tooltiptext="확대" style="padding:2 2 2 2;" positiontype="position2"/>
+                    <Div id="Div00" taborder="43" position2="absolute l:389 w:200 t:438 h:150" text="Div00" visible="false" positiontype="position2">
+                      <Layouts>
+                        <Layout>
+                          <MaskEdit id="MaskEdit11" taborder="0" value="100" readonly="true" mask="###,###" position2="absolute l:101 w:60 t:85 h:21" style="border:0 solid #bdbdbdff ;padding:0 5 0 0;" positiontype="position2"/>
+                          <MaskEdit id="MaskEdit02" taborder="1" value="100" readonly="true" mask="###,###" position2="absolute l:101 w:60 t:44 h:21" style="border:0 solid #bdbdbdff ;padding:0 5 0 0;" positiontype="position2"/>
+                          <Static id="Static01" text="·" class="sta_POP_QuestionNumber" position2="absolute l:3 w:17 t:88 h:15" style="background:lightsteelblue;bordertype:round 3 3 ;font:Dotum,10, bold;" positiontype="position2"/>
+                          <Static id="Static22" text="·" class="sta_POP_QuestionNumber" position2="absolute l:3 w:17 t:48 h:15" style="background:lightsteelblue;bordertype:round 3 3 ;font:Dotum,10, bold;" positiontype="position2"/>
+                          <Static id="Static33" text="명" position2="absolute l:164 w:26 t:89 h:12" style="align:left top;font:Gulim,9;" positiontype="position2"/>
+                          <Static id="Static31" text="총 인원:" position2="absolute l:34 w:74 t:49 h:17" style="align:left top;font:Gulim,9;" positiontype="position2"/>
+                          <Static id="Static30" text="명" position2="absolute l:164 w:26 t:48 h:12" style="align:left top;font:Gulim,9;" positiontype="position2"/>
+                          <Static id="Static06" text="당월 신규:" position2="absolute l:34 w:90 t:90 h:25" style="align:left top;font:Gulim,9;" positiontype="position2"/>
+                        </Layout>
+                      </Layouts>
+                    </Div>
+                  </Layout>
+                </Layouts>
+              </Div>
+              <Button id="btn_27" taborder="2" text="출력" onclick="fn_print" class="btn_POP" position2="absolute r:271 w:50 b:13 h:23" positiontype="position2"/>
+            </Layout>
+          </Layouts>
+        </Div>
+      </Layout>
+    </Layouts>
+    <Objects>
+      <Dataset id="ds_report_c" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false" onload="fn_reportOnload"/>
+      <Dataset id="ds_report_r" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false" onload="fn_reportOnload"/>
+      <Dataset id="ds_contractList" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false"/>
+      <Dataset id="ds_empList" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false"/>
+      <Dataset id="ds_sugeum" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false" onload="fn_dataSetOnload">
+        <ColumnInfo>
+          <Column id="구분" type="STRING" size="10"/>
+          <Column id="보험사명" type="STRING" size="40"/>
+          <Column id="증권번호" type="STRING" size="20"/>
+          <Column id="계약일자" type="STRING" size="8"/>
+          <Column id="상품명" type="STRING" size="100"/>
+          <Column id="계약자명" type="STRING" size="80"/>
+          <Column id="원보험료" type="BIGDECIMAL" size="20"/>
+          <Column id="최종납입월도" type="STRING" size="8"/>
+          <Column id="최종납입일" type="STRING" size="8"/>
+          <Column id="수금사원코드" type="STRING" size="10"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_Car" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false" onload="fn_dataSetOnload">
+        <ColumnInfo>
+          <Column id="보험사명" type="STRING" size="100"/>
+          <Column id="증권번호" type="STRING" size="20"/>
+          <Column id="상품명" type="STRING" size="100"/>
+          <Column id="계약일자" type="STRING" size="8"/>
+          <Column id="보험개시일자" type="STRING" size="8"/>
+          <Column id="보험종기일자" type="STRING" size="8"/>
+          <Column id="차량번호" type="STRING" size="30"/>
+          <Column id="계약자" type="STRING" size="80"/>
+          <Column id="피보험자" type="STRING" size="80"/>
+          <Column id="보험료" type="BIGDECIMAL" size="20"/>
+        </ColumnInfo>
+      </Dataset>
+    </Objects>
+    <Bind>
+      <BindItem id="item3" compid="Edit00" propid="value" datasetid="ds_contractList" columnid="생보_건수"/>
+      <BindItem id="item0" compid="Div00.Div02.MaskEdit12" propid="value" datasetid="ds_contractList" columnid="생보_건수"/>
+      <BindItem id="item1" compid="Div00.Div02.MaskEdit16" propid="value" datasetid="ds_contractList" columnid="손보_건수"/>
+      <BindItem id="item2" compid="Div00.Div02.MaskEdit13" propid="value" datasetid="ds_contractList" columnid="일반화재_건수"/>
+      <BindItem id="item4" compid="Div00.Div02.MaskEdit14" propid="value" datasetid="ds_contractList" columnid="자동차_건수"/>
+      <BindItem id="item5" compid="Div00.Div02.MaskEdit03" propid="value" datasetid="ds_contractList" columnid="자동차_금액"/>
+      <BindItem id="item6" compid="Div00.Div02.MaskEdit04" propid="value" datasetid="ds_contractList" columnid="일반화재_금액"/>
+      <BindItem id="item7" compid="Div00.Div02.MaskEdit15" propid="value" datasetid="ds_contractList" columnid="손보_금액"/>
+      <BindItem id="item8" compid="Div00.Div02.MaskEdit17" propid="value" datasetid="ds_contractList" columnid="생보_금액"/>
+      <BindItem id="item9" compid="Div00.Div01.MaskEdit12" propid="value" datasetid="ds_contractList" columnid="생보_건수"/>
+      <BindItem id="item10" compid="Div00.Div01.MaskEdit13" propid="value" datasetid="ds_contractList" columnid="일반화재_건수"/>
+      <BindItem id="item11" compid="Div00.Div01.MaskEdit17" propid="value" datasetid="ds_contractList" columnid="생보_금액"/>
+      <BindItem id="item12" compid="Div00.Div01.MaskEdit04" propid="value" datasetid="ds_contractList" columnid="일반화재_금액"/>
+      <BindItem id="item13" compid="Div00.Div01.MaskEdit16" propid="value" datasetid="ds_contractList" columnid="손보_건수"/>
+      <BindItem id="item14" compid="Div00.Div01.MaskEdit14" propid="value" datasetid="ds_contractList" columnid="자동차_건수"/>
+      <BindItem id="item15" compid="Div00.Div01.MaskEdit15" propid="value" datasetid="ds_contractList" columnid="손보_금액"/>
+      <BindItem id="item16" compid="Div00.Div01.MaskEdit03" propid="value" datasetid="ds_contractList" columnid="자동차_금액"/>
+      <BindItem id="item19" compid="Div00.Div01.MaskEdit00" propid="value" datasetid="ds_sugeum" columnid="생보_건수"/>
+      <BindItem id="item20" compid="Div00.Div01.MaskEdit01" propid="value" datasetid="ds_sugeum" columnid="손보_건수"/>
+      <BindItem id="item21" compid="Div00.Div01.MaskEdit10" propid="value" datasetid="ds_Car" columnid="자동차_건수"/>
+      <BindItem id="item18" compid="Div00.Div01.Div00.MaskEdit11" propid="value" datasetid="ds_empList" columnid="당월신규"/>
+      <BindItem id="item17" compid="Div00.Div01.Div00.MaskEdit02" propid="value" datasetid="ds_empList" columnid="총인원"/>
+    </Bind>
+    <Script type="xscript4.0"><![CDATA[/********************************************************************************
+ * Name			: Home_p01.xfdl
+ * Title		: 일일 리포트
+ * Desc			: 일일 리포트
+ * 작성자		: S.H.J
+ * 작성일		: 2016.9.20
+ * 변경사항	: 2016.10.11 fp용 일일리포트 추가
+				  2016.10.31 fp용 신계약차트 변경
+ *******************************************************************************/
+ 
+/*===============================================================================
+ * 1.FORM 변수 선언 영역
+ *=============================================================================*/
+include "lib::comLib.xjs"; //공통함수 호출
+
+var fv_CD_DEPT_B00	=  comSys.getUserInfo('본부');
+var fv_NM_DEPT_B00	=  comSys.getUserInfo('본부명');
+var fv_CD_DEPT_C00	=  comSys.getUserInfo('지사');
+var fv_NM_DEPT_C00	=  comSys.getUserInfo('지사명');
+var fv_CD_DEPT_E00	=  comSys.getUserInfo('지점');
+var fv_NM_DEPT_E00	=  comSys.getUserInfo('지점명');
+var fv_CD_DEPT_F00	=  comSys.getUserInfo('팀');
+var fv_NM_DEPT_F00	=  comSys.getUserInfo('팀명');
+var fv_CD_JOBRES	=  comSys.getUserInfo('직책코드');
+var fv_OrgAuthCode	= gv_orgAuthCode;
+var fv_NO_EMP      	= gv_userId;
+var fv_NM_KORNAME  	= gv_userName;
+
+var fv_CD_DEPT = ""; // 조회시
+/*===============================================================================
+ * 2. Form oninit/onload event 처리
+ *=============================================================================*/
+/**
+ * 화면 온로드 이벤트
+ */
+function fn_onload(obj:Form, e:LoadEventInfo)
+{
+	gfn_loadForm(obj);
+	
+	//this.getOwnerFrame().titebar.minbutton.visible = true; 
+	
+	if(parseInt(fv_OrgAuthCode) > 05 || Base.isEmpty(fv_OrgAuthCode)){
+		fv_OrgAuthCode = "99";
+	}
+	
+	
+	var NM_DEPT ="";
+	switch(fv_OrgAuthCode){
+		case "00": //회사
+			NM_DEPT = "KGA에셋";
+			fv_CD_DEPT = "0000000001";
+			Div00.Div01.visible = true;
+			Div00.Div01.Div00.visible = true;
+			Div00.Div01.Static24.text = "리쿠르팅추이";
+			break;
+		case "02": //본부
+			NM_DEPT = fv_NM_DEPT_B00;
+			fv_CD_DEPT = fv_CD_DEPT_B00;
+			Div00.Div01.visible = true;
+			Div00.Div01.Static02.background = "URL('theme://images/img_MAIN_JisaJisumProcess.png') lfte middle";
+			break;
+		case "04": //지사
+			NM_DEPT = fv_NM_DEPT_C00;
+			fv_CD_DEPT = fv_CD_DEPT_C00;
+			Div00.Div01.visible = true;
+			Div00.Div01.Static02.background = "URL('theme://images/img_MAIN_JisaJisumProcess.png') lfte middle";
+			break;
+		case "05": // 지점
+			NM_DEPT = fv_NM_DEPT_E00;
+			fv_CD_DEPT = fv_CD_DEPT_E00;
+			Div00.Div01.visible = true;
+			Div00.Div01.Static02.background = "URL('theme://images/img_MAIN_JisaJisumProcess.png') lfte middle";
+			break;
+		default: //FP
+			NM_DEPT = fv_NM_KORNAME+"님";
+			fv_CD_DEPT = fv_NO_EMP;
+			Div00.Div02.visible = true; // fp용
+	}
+	
+	Div00.Static12.text = NM_DEPT;
+ 
+	//차트불러오기
+	fn_chartSearch();
+	 
+     
+}
+/*===============================================================================
+ * 3.FORM 공통 FUNCTION 영역 
+ *=============================================================================*/
+/**
+* 신계약 차트  조회
+*/
+function fn_chartSearch(){
+		
+		var sOutDs = "";
+ 
+		if(fv_OrgAuthCode == "00"){
+			sOutDs = "ds_report_c=ds_output_c_1 ds_contractList=ds_output_c_2 ds_report_r=ds_output_c_3 ds_empList=ds_output_c_4 ds_sugeum=ds_output_c_5 ds_Car=ds_output_c_6";
+  		}else if (fv_OrgAuthCode != "00" && parseInt(fv_OrgAuthCode) < 06){
+			sOutDs = "ds_report_c=ds_output_c_1 ds_contractList=ds_output_c_2 ds_report_r=ds_output_c_3 ds_sugeum=ds_output_c_4 ds_Car=ds_output_c_5";
+  		}else{
+			sOutDs = "ds_report_r=ds_output_c_1 ds_contractList=ds_output_c_2 ds_sugeum=ds_output_c_3 ds_Car=ds_output_c_4";
+		}
+ 
+		fsp_clear();
+		fsp_addSearch("report:Home_p01_s", false);
+		// connect the server 
+		fsp_callService(
+			""
+			,""
+			,""	// inDs
+			,sOutDs	// outDs
+			,"점포코드="+fv_CD_DEPT+" 조직권한="+fv_OrgAuthCode // args 
+			,""
+			,true
+			);	
+	
+}
+
+/*===============================================================================
+* 4.CALLBACK 콜백 처리부분
+*=============================================================================*/
+
+/*===============================================================================
+* 5.사용자 FUNCTION 영역
+*=============================================================================*/
+ 
+/*==============================================================================
+* 6.각 COMPONENT 별 EVENT 영역
+*=============================================================================*/
+/**
+* 출력
+*/
+function fn_print(obj:Button,  e:ClickEventInfo)
+{
+	Div00.btn_27.visible = false;
+	Div00.print(false);
+	Div00.btn_27.visible = true;
+}
+
+ 
+/**
+* dataset onload시 리포트 생성
+*/
+function fn_reportOnload(obj:Dataset, e:DSLoadEventInfo)
+{
+	var sXml = "";
+ 
+	var URL = "";
+	var Headers = "Content-Type: application/x-www-form-urlencoded"; 
+  
+	var objBuffer = new Buffer;
+	
+	if(parseInt(fv_OrgAuthCode) < 06){
+		if(obj.name == "ds_report_c"){
+		
+			sXml = gfn_xmlReplace(ds_report_c.saveXML());
+
+			URL = "http://211.115.110.168/ClipReport4/TodayReportChart.jsp";
+			
+			objBuffer.appendText("xmlData1=<root>"+sXml+"</root>&Crf=TodayReportNewContract.crf"); 
+			Div00.Div01.ActiveX00.Navigate2(URL, "", "_self", objBuffer.data, Headers);
+		}else if(obj.name == "ds_report_r"){
+			
+			sXml = ds_report_r.saveXML();
+			
+			URL = "http://211.115.110.168/ClipReport4/rexpert_chart.jsp";
+			
+			var sCrf = "Recruiting.crf";
+	
+			if(fv_OrgAuthCode == '04' || fv_OrgAuthCode == '05'){
+
+				sCrf = "JisaJijumProcess.crf";
+			}
+ 
+			objBuffer.appendText("xmlData1=<root>"+sXml+"</root>&Crf="+sCrf); 
+			Div00.Div01.ActiveX01.Navigate2(URL, "", "_self", objBuffer.data, Headers); 
+		
+		}
+	}else{
+		if(obj.name == "ds_report_r"){
+		
+			sXml = ds_report_r.saveXML();
+			
+			URL = "http://211.115.110.168/ClipReport4/rexpert_chart.jsp";
+			
+			objBuffer.appendText("&xmlData1=<root>"+sXml+"</root>&Crf=Recruiting.crf"); 
+			Div00.Div02.ActiveX00.Navigate2(URL, "", "_self", objBuffer.data, Headers);
+		
+		}
+	} 
+}
+ 
+
+/**
+* FP일 경우 수금 연체, 자동차 만기리스트 건수표시
+*/
+function fn_dataSetOnload(obj:Dataset, e:DSLoadEventInfo)
+{
+	if(fv_OrgAuthCode == "99"){
+		if(obj.name == "ds_Car"){
+			Div00.Div02.sta_gridListCnt00.text = comSys.getGridRowCntText(ds_Car);     
+		}else if(obj.name == "ds_sugeum"){
+			Div00.Div02.sta_gridListCnt.text = comSys.getGridRowCntText(ds_sugeum);    
+		}
+	
+	}
+	
+}
+
+function fn_btnGoOpen(obj:Button,  e:ClickEventInfo)
+{
+    switch(obj.name){ 
+ 
+		case "btn_OL":	// 미유지(연체,실효)
+			gfn_openMenu("MN04020309");
+			break;
+		case "btn_RT": //갱신대상건
+			gfn_openMenu("MN04020310");
+			break;
+ 
+    }
+    
+    this.close();
+}
+
+
+]]></Script>
+  </Form>
+</FDL>

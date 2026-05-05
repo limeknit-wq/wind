@@ -1,0 +1,810 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<FDL version="1.5">
+  <TypeDefinition url="..\default_typedef.xml"/>
+  <Form id="OrgInsureJijum_bonsa" classname="InsureComputerSystemReq" inheritanceid="" position="absolute 0 0 1041 838" titletext="보험사지점코드조회(본사)" onload="fn_onload">
+    <Layouts>
+      <Layout>
+        <Static id="stc_40" text="15" visible="false" position="absolute 0 69 1025 84" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <Div id="div_search" taborder="1" position2="absolute l:0 r:0 t:0 h:69" positiontype="position2" scrollbars="none" class="div_WFSA_SearchBg">
+          <Layouts>
+            <Layout>
+              <Static id="sta_dept" text="조직" class="sta_WFSA_Label" position2="absolute l:20 w:43 t:10 h:21" positiontype="position2"/>
+              <Button id="btn_testCommonBtn" taborder="84" visible="false" position2="absolute r:0 w:16 t:1 h:18" style="background:cornflowerblue stretch 8,8 left top;" positiontype="position2"/>
+              <Static id="stc_09" text="20" visible="false" position2="absolute l:0 w:20 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_35" text="10" visible="false" position2="absolute l:20 r:-22 t:0 h:10" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_00" text="15" visible="false" position2="absolute l:78 w:15 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_04" text="10" visible="false" position2="absolute l:20 r:0 t:57 h:10" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_23" text="5" visible="false" position2="absolute l:19 w:1003 t:31 h:5" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="sta_FP" text="지점구분" class="sta_WFSA_Label" position2="absolute l:20 w:73 t:36 h:21" positiontype="position2"/>
+              <Static id="stc_05" text="15" visible="false" position2="absolute l:78 w:15 t:36 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <exOrgan id="exOrg_dept" taborder="88" position2="absolute l:93 w:499 t:10 h:21" scrollbars="none" SetComboCnt="3" SetDeptCode="0000000000" SetCallEvent="" setType="search" positiontype="position2"/>
+              <Combo id="Combo00" taborder="89" value="0" text="전체" codecolumn="codecolumn" datacolumn="datacolumn" index="0" onitemchanged="div_search_Combo00_onitemchanged" position2="absolute l:93 w:102 t:36 h:21" positiontype="position2">
+                <Dataset id="innerdataset">
+                  <ColumnInfo>
+                    <Column id="codecolumn" size="256"/>
+                    <Column id="datacolumn" size="256"/>
+                  </ColumnInfo>
+                  <Rows>
+                    <Row>
+                      <Col id="codecolumn">EMM</Col>
+                      <Col id="datacolumn">지점명</Col>
+                    </Row>
+                    <Row>
+                      <Col id="codecolumn">CD</Col>
+                      <Col id="datacolumn">관리지점코드</Col>
+                    </Row>
+                  </Rows>
+                </Dataset>
+              </Combo>
+              <Edit id="edt_gbn" taborder="90" position2="absolute l:196 w:192 t:36 h:21" positiontype="position2"/>
+              <Static id="sta_FP00" text="폐쇄여부" class="sta_WFSA_Label" position2="absolute l:475 w:73 t:36 h:21" positiontype="position2"/>
+              <Combo id="Combo01" taborder="91" text="유지지점" position2="absolute l:560 w:118 t:36 h:21" codecolumn="codecolumn" datacolumn="datacolumn" value="T" index="1" positiontype="position2">
+                <Dataset id="innerdataset">
+                  <ColumnInfo>
+                    <Column id="codecolumn" size="256"/>
+                    <Column id="datacolumn" size="256"/>
+                  </ColumnInfo>
+                  <Rows>
+                    <Row>
+                      <Col id="codecolumn"/>
+                      <Col id="datacolumn">-전체-</Col>
+                    </Row>
+                    <Row>
+                      <Col id="codecolumn">T</Col>
+                      <Col id="datacolumn">유지지점</Col>
+                    </Row>
+                    <Row>
+                      <Col id="codecolumn">F</Col>
+                      <Col id="datacolumn">폐쇄지점</Col>
+                    </Row>
+                  </Rows>
+                </Dataset>
+              </Combo>
+              <Static id="sta_FP01" text="보험사" class="sta_WFSA_Label" position2="absolute l:475 w:73 t:10 h:21" positiontype="position2"/>
+              <Combo id="cbo_insure" taborder="92" index="1" position2="absolute l:560 w:118 t:10 h:21" value="null" style="background:linen;" positiontype="position2">
+                <Dataset id="innerdataset">
+                  <ColumnInfo>
+                    <Column id="codecolumn" size="256"/>
+                    <Column id="datacolumn" size="256"/>
+                  </ColumnInfo>
+                  <Rows>
+                    <Row>
+                      <Col id="codecolumn"/>
+                      <Col id="datacolumn">-전체-</Col>
+                    </Row>
+                    <Row>
+                      <Col id="codecolumn">T</Col>
+                      <Col id="datacolumn">유지지점</Col>
+                    </Row>
+                    <Row>
+                      <Col id="codecolumn">F</Col>
+                      <Col id="datacolumn">폐쇄지점</Col>
+                    </Row>
+                  </Rows>
+                </Dataset>
+              </Combo>
+            </Layout>
+          </Layouts>
+        </Div>
+        <PopupDiv id="pdp_commonBtn" text="PopupDiv00" position2="absolute l:1066 w:350 t:16 h:42" positiontype="position2" style="background:lightsteelblue;" visible="false">
+          <Layouts>
+            <Layout>
+              <Button id="btn_excel" taborder="66" text="엑셀" onclick="fn_excel" position2="absolute l:290 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_print" taborder="67" text="출력" onclick="fn_print" position2="absolute l:232 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_search" taborder="68" text="조회" onclick="fn_search" position2="absolute l:175 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_delete" taborder="69" text="삭제" onclick="fn_delete" position2="absolute l:117 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_new" taborder="70" text="신규" onclick="fn_new" position2="absolute l:60 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_save" taborder="71" text="저장" onclick="fn_save" position2="absolute l:3 w:56 t:4 h:34" positiontype="position2"/>
+            </Layout>
+          </Layouts>
+        </PopupDiv>
+        <Tab id="Tab00" taborder="8" position2="absolute l:0 r:0 t:89 b:-2" positiontype="position2" tabindex="0" scrollbars="autoboth" onchanged="Tab00_onchanged">
+          <Tabpages>
+            <Tabpage id="tab_search" text="조회" scrollbars="none">
+              <Layouts>
+                <Layout>
+                  <exGrid id="exgrid_search" taborder="0" binddataset="ds_list" autoenter="select" useinputpanel="false" cellsizingtype="col" cellsizebandtype="allband" cellmovingtype="col" position2="absolute l:1 r:-1 t:27 b:19" positiontype="position2" tooltiptype="hover" UseSort="false" UseMultiSort="true" UseAllCheck="false" UseFilter="false" UseFixCol="false" UseFind="false" UseExport="false" UseCopy="false">
+                    <Formats>
+                      <Format id="default">
+                        <Columns>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="109"/>
+                          <Column size="100"/>
+                          <Column size="109"/>
+                          <Column size="138"/>
+                          <Column size="107"/>
+                          <Column size="100"/>
+                          <Column size="99"/>
+                          <Column size="65"/>
+                          <Column size="93"/>
+                          <Column size="93"/>
+                          <Column size="132"/>
+                          <Column size="101"/>
+                          <Column size="101"/>
+                          <Column size="97"/>
+                          <Column size="228"/>
+                        </Columns>
+                        <Rows>
+                          <Row size="24" band="head"/>
+                          <Row size="24"/>
+                        </Rows>
+                        <Band id="head">
+                          <Cell text="사업단"/>
+                          <Cell col="1" text="본부"/>
+                          <Cell col="2" text="지점"/>
+                          <Cell col="3" text="협회지점코드"/>
+                          <Cell col="4" text="보험사"/>
+                          <Cell col="5" text="지점코드"/>
+                          <Cell col="6" text="관리지점명"/>
+                          <Cell col="7" text="보험사지점명"/>
+                          <Cell col="8" text="지점장명"/>
+                          <Cell col="9" text="지점장연락처"/>
+                          <Cell col="10" text="지점상태"/>
+                          <Cell col="11" text="총무"/>
+                          <Cell col="12" text="지점전화"/>
+                          <Cell col="13" text="FAX"/>
+                          <Cell col="14" text="아이디"/>
+                          <Cell col="15" text="패스워드"/>
+                          <Cell col="16" text="인증번호"/>
+                          <Cell col="17" text="비고"/>
+                        </Band>
+                        <Band id="body">
+                          <Cell text="bind:사업단명"/>
+                          <Cell col="1" text="bind:본부명"/>
+                          <Cell col="2" text="bind:지점명"/>
+                          <Cell col="3" displaytype="text" style="align:center;" text="bind:협회지점번호"/>
+                          <Cell col="4" displaytype="combo" edittype="expr:getRowType(currow)=='2'?'combo':'none'" text="bind:보험사코드"/>
+                          <Cell col="5" displaytype="text" edittype="readonly" text="bind:등록지사코드"/>
+                          <Cell col="6" displaytype="normal" edittype="normal" style="align:left;padding:0 0 4 0;" text="bind:관리지점명" calendardisplaynulltype="none"/>
+                          <Cell col="7" displaytype="normal" edittype="normal" text="bind:보험사지점명"/>
+                          <Cell col="8" displaytype="normal" edittype="normal" style="align:center;" text="bind:관리지점장"/>
+                          <Cell col="9" displaytype="normal" edittype="normal" text="bind:휴대폰"/>
+                          <Cell col="10" style="align:center;color:BIND(사용여부색상);color2:BIND(사용여부색상);" text="bind:사용여부"/>
+                          <Cell col="11" displaytype="normal" edittype="normal" style="align:center;" text="bind:담당총무"/>
+                          <Cell col="12" displaytype="normal" edittype="normal" style="align:center;" text="bind:연락처"/>
+                          <Cell col="13" displaytype="normal" edittype="normal" text="bind:FAX"/>
+                          <Cell col="14" displaytype="normal" edittype="normal" text="bind:아이디"/>
+                          <Cell col="15" displaytype="normal" edittype="normal" text="bind:패스워드"/>
+                          <Cell col="16" displaytype="normal" edittype="normal" text="bind:인증번호"/>
+                          <Cell col="17" displaytype="normal" edittype="normal" text="bind:비고"/>
+                        </Band>
+                      </Format>
+                    </Formats>
+                  </exGrid>
+                  <Static id="st_STitle" text="신청현황" class="sta_WF_SubTitle" position2="absolute l:2 w:174 t:4 h:22" positiontype="position2"/>
+                  <Static id="sta_gridListCnt_search" text="[총 &lt;b v='true'&gt;0&lt;/b&gt; 건]" usedecorate="true" class="sta_WF_GridCount" position2="absolute r:6 w:108 t:8 h:18" positiontype="position2"/>
+                  <exGrid id="exgrid_search_excel" taborder="1" binddataset="ds_list" autoenter="select" useinputpanel="false" cellsizingtype="col" cellsizebandtype="allband" cellmovingtype="col" position2="absolute l:162 r:202 t:146 b:146" positiontype="position2" tooltiptype="hover" UseSort="false" UseMultiSort="true" UseAllCheck="false" UseFilter="false" UseFixCol="false" UseFind="false" UseExport="false" UseCopy="false" visible="false">
+                    <Formats>
+                      <Format id="default">
+                        <Columns>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="109"/>
+                          <Column size="100"/>
+                          <Column size="109"/>
+                          <Column size="138"/>
+                          <Column size="107"/>
+                          <Column size="100"/>
+                          <Column size="99"/>
+                          <Column size="65"/>
+                          <Column size="93"/>
+                          <Column size="93"/>
+                          <Column size="132"/>
+                          <Column size="101"/>
+                          <Column size="101"/>
+                          <Column size="97"/>
+                          <Column size="228"/>
+                        </Columns>
+                        <Rows>
+                          <Row size="24" band="head"/>
+                          <Row size="24"/>
+                        </Rows>
+                        <Band id="head">
+                          <Cell text="사업단코드"/>
+                          <Cell col="1" text="사업단"/>
+                          <Cell col="2" text="본부코드"/>
+                          <Cell col="3" text="본부"/>
+                          <Cell col="4" text="지점코드"/>
+                          <Cell col="5" text="지점"/>
+                          <Cell col="6" text="협회지점코드"/>
+                          <Cell col="7" text="보험사"/>
+                          <Cell col="8" text="지점코드"/>
+                          <Cell col="9" text="관리지점명"/>
+                          <Cell col="10" text="보험사지점명"/>
+                          <Cell col="11" text="지점장명"/>
+                          <Cell col="12" text="지점장연락처"/>
+                          <Cell col="13" text="지점상태"/>
+                          <Cell col="14" text="총무"/>
+                          <Cell col="15" text="지점전화"/>
+                          <Cell col="16" text="FAX"/>
+                          <Cell col="17" text="아이디"/>
+                          <Cell col="18" text="패스워드"/>
+                          <Cell col="19" text="인증번호"/>
+                          <Cell col="20" text="비고"/>
+                        </Band>
+                        <Band id="body">
+                          <Cell displaytype="text" text="bind:사업단"/>
+                          <Cell col="1" text="bind:사업단명"/>
+                          <Cell col="2" displaytype="text" text="bind:본부"/>
+                          <Cell col="3" text="bind:본부명"/>
+                          <Cell col="4" displaytype="text" text="bind:지점"/>
+                          <Cell col="5" text="bind:지점명"/>
+                          <Cell col="6" displaytype="text" style="align:center;" text="bind:협회지점번호"/>
+                          <Cell col="7" displaytype="text" edittype="none" text="bind:보험사명"/>
+                          <Cell col="8" displaytype="text" edittype="readonly" text="bind:등록지사코드"/>
+                          <Cell col="9" displaytype="normal" edittype="normal" style="align:left;padding:0 0 4 0;" text="bind:관리지점명" calendardisplaynulltype="none"/>
+                          <Cell col="10" displaytype="normal" edittype="normal" text="bind:보험사지점명"/>
+                          <Cell col="11" displaytype="normal" edittype="normal" style="align:center;" text="bind:관리지점장"/>
+                          <Cell col="12" displaytype="normal" edittype="normal" text="bind:휴대폰"/>
+                          <Cell col="13" style="align:center;color:BIND(사용여부색상);color2:BIND(사용여부색상);" text="bind:사용여부"/>
+                          <Cell col="14" displaytype="normal" edittype="normal" style="align:center;" text="bind:담당총무"/>
+                          <Cell col="15" displaytype="normal" edittype="normal" style="align:center;" text="bind:연락처"/>
+                          <Cell col="16" displaytype="normal" edittype="normal" text="bind:FAX"/>
+                          <Cell col="17" displaytype="normal" edittype="normal" text="bind:아이디"/>
+                          <Cell col="18" displaytype="normal" edittype="normal" text="bind:패스워드"/>
+                          <Cell col="19" displaytype="normal" edittype="normal" text="bind:인증번호"/>
+                          <Cell col="20" displaytype="normal" edittype="normal" text="bind:비고"/>
+                        </Band>
+                      </Format>
+                    </Formats>
+                  </exGrid>
+                </Layout>
+              </Layouts>
+            </Tabpage>
+            <Tabpage id="tab_upload" text="업로드">
+              <Layouts>
+                <Layout width="1042" height="730">
+                  <Static id="sta_gridListCnt_upload" text="[총 &lt;b v='true'&gt;0&lt;/b&gt; 건]" usedecorate="true" class="sta_WF_GridCount" position2="absolute r:137 w:108 t:5 h:18" positiontype="position2"/>
+                  <exGrid id="exgrid_upload" taborder="1" binddataset="ds_list_upload" autoenter="select" useinputpanel="false" cellsizingtype="col" cellsizebandtype="allband" cellmovingtype="col" position2="absolute l:1 r:-1 t:27 b:43" positiontype="position2" tooltiptype="hover" UseSort="false" UseMultiSort="true" UseAllCheck="false" UseFilter="false" UseFixCol="false" UseFind="false" UseExport="false" UseCopy="false">
+                    <Formats>
+                      <Format id="default">
+                        <Columns>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="555"/>
+                          <Column size="0"/>
+                          <Column size="0"/>
+                        </Columns>
+                        <Rows>
+                          <Row size="24" band="head"/>
+                          <Row size="24"/>
+                        </Rows>
+                        <Band id="head">
+                          <Cell displaytype="normal" text="사업단"/>
+                          <Cell col="1" displaytype="normal" text="본부"/>
+                          <Cell col="2" displaytype="normal" text="지점"/>
+                          <Cell col="3" displaytype="normal" text="보험사"/>
+                          <Cell col="4" displaytype="normal" text="지점코드"/>
+                          <Cell col="5" displaytype="normal" text="관리지점명"/>
+                          <Cell col="6" displaytype="normal" text="보험사지점명"/>
+                          <Cell col="7" displaytype="normal" text="지점장명"/>
+                          <Cell col="8" displaytype="normal" text="지점장연락처"/>
+                          <Cell col="9" displaytype="normal" text="총무"/>
+                          <Cell col="10" displaytype="normal" text="지점전화"/>
+                          <Cell col="11" displaytype="normal" text="FAX"/>
+                          <Cell col="12" displaytype="normal" text="아이디"/>
+                          <Cell col="13" displaytype="normal" text="패스워드"/>
+                          <Cell col="14" displaytype="normal" text="인증번호"/>
+                          <Cell col="15" displaytype="normal" text="설계매니저"/>
+                          <Cell col="16" displaytype="normal" text="비고"/>
+                          <Cell col="17" text="점포코드"/>
+                          <Cell col="18" text="보험사코드"/>
+                        </Band>
+                        <Band id="body">
+                          <Cell displaytype="normal" text="bind:사업단명"/>
+                          <Cell col="1" displaytype="normal" text="bind:본부명"/>
+                          <Cell col="2" displaytype="normal" text="bind:지점명"/>
+                          <Cell col="3" displaytype="normal" text="bind:보험사명"/>
+                          <Cell col="4" displaytype="normal" text="bind:등록지사코드"/>
+                          <Cell col="5" displaytype="normal" text="bind:관리지점명"/>
+                          <Cell col="6" displaytype="normal" text="bind:보험사지점명"/>
+                          <Cell col="7" displaytype="normal" text="bind:관리지점장"/>
+                          <Cell col="8" displaytype="normal" text="bind:휴대폰"/>
+                          <Cell col="9" displaytype="normal" text="bind:담당총무"/>
+                          <Cell col="10" displaytype="normal" text="bind:연락처"/>
+                          <Cell col="11" displaytype="normal" text="bind:FAX"/>
+                          <Cell col="12" displaytype="normal" text="bind:아이디"/>
+                          <Cell col="13" displaytype="normal" text="bind:패스워드"/>
+                          <Cell col="14" displaytype="normal" text="bind:인증번호"/>
+                          <Cell col="15" displaytype="normal" text="bind:설계매니저"/>
+                          <Cell col="16" displaytype="normal" text="bind:비고"/>
+                          <Cell col="17" edittype="readonly" text="bind:점포코드"/>
+                          <Cell col="18" edittype="readonly" text="bind:보험사코드"/>
+                        </Band>
+                      </Format>
+                    </Formats>
+                  </exGrid>
+                  <exGrid id="exgrid_upload_ex" visible="false" taborder="1" binddataset="ds_list_upload_ex" autoenter="select" useinputpanel="false" cellsizingtype="col" cellsizebandtype="allband" cellmovingtype="col" position2="absolute l:668 r:-284 t:64 b:221" positiontype="position2" tooltiptype="hover" UseSort="false" UseMultiSort="true" UseAllCheck="false" UseFilter="false" UseFixCol="false" UseFind="false" UseExport="false" UseCopy="false">
+                    <Formats>
+                      <Format id="default">
+                        <Columns>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="555"/>
+                        </Columns>
+                        <Rows>
+                          <Row size="24" band="head"/>
+                          <Row size="24"/>
+                        </Rows>
+                        <Band id="head">
+                          <Cell displaytype="normal" text="사업단"/>
+                          <Cell col="1" displaytype="normal" text="본부"/>
+                          <Cell col="2" displaytype="normal" text="지점"/>
+                          <Cell col="3" displaytype="normal" text="보험사"/>
+                          <Cell col="4" displaytype="normal" text="지점코드"/>
+                          <Cell col="5" displaytype="normal" text="관리지점명"/>
+                          <Cell col="6" displaytype="normal" text="보험사지점명"/>
+                          <Cell col="7" displaytype="normal" text="지점장명"/>
+                          <Cell col="8" displaytype="normal" text="지점장연락처"/>
+                          <Cell col="9" displaytype="normal" text="총무"/>
+                          <Cell col="10" displaytype="normal" text="지점전화"/>
+                          <Cell col="11" displaytype="normal" text="FAX"/>
+                          <Cell col="12" displaytype="normal" text="아이디"/>
+                          <Cell col="13" displaytype="normal" text="패스워드"/>
+                          <Cell col="14" displaytype="normal" text="인증번호"/>
+                          <Cell col="15" displaytype="normal" text="설계매니저"/>
+                          <Cell col="16" displaytype="normal" text="비고"/>
+                        </Band>
+                        <Band id="body">
+                          <Cell displaytype="normal" text="bind:사업단명"/>
+                          <Cell col="1" displaytype="normal" text="bind:본부명"/>
+                          <Cell col="2" displaytype="normal" text="bind:지점명"/>
+                          <Cell col="3" displaytype="normal" text="bind:보험사명"/>
+                          <Cell col="4" displaytype="normal" text="bind:등록지사코드"/>
+                          <Cell col="5" displaytype="normal" text="bind:관리지점명"/>
+                          <Cell col="6" displaytype="normal" text="bind:보험사지점명"/>
+                          <Cell col="7" displaytype="normal" text="bind:관리지점장"/>
+                          <Cell col="8" displaytype="normal" text="bind:휴대폰"/>
+                          <Cell col="9" displaytype="normal" text="bind:담당총무"/>
+                          <Cell col="10" displaytype="normal" text="bind:연락처"/>
+                          <Cell col="11" displaytype="normal" text="bind:FAX"/>
+                          <Cell col="12" displaytype="normal" text="bind:아이디"/>
+                          <Cell col="13" displaytype="normal" text="bind:패스워드"/>
+                          <Cell col="14" displaytype="normal" text="bind:인증번호"/>
+                          <Cell col="15" displaytype="normal" text="bind:설계매니저"/>
+                          <Cell col="16" displaytype="normal" text="bind:비고"/>
+                        </Band>
+                      </Format>
+                    </Formats>
+                  </exGrid>
+                  <Button id="btn_ExcelUP" taborder="9" text="보험사지점코드관리(본사) 엑셀파일 업로드" onclick="btn_ExcelUP_onclick" class="btn_WF_ExcelUP" position2="absolute r:150 w:266 b:4 h:32" positiontype="position2"/>
+                  <Button id="btn_ExcelFormDown" taborder="10" text="엑셀양식 다운로드" onclick="btn_ExcelFormDown_onclick" class="btn_WF_ExcelUP" position2="absolute r:11 w:133 b:4 h:32" positiontype="position2"/>
+                  <Button id="btn_tab_upload_save" taborder="11" text="저장" onclick="Tab00_tabpage2_btn_tab5_save_onclick" class="btn_WF_GridSave" position2="absolute r:66 w:63 t:5 h:19" positiontype="position2"/>
+                  <Button id="btn_del" taborder="12" text="행삭제" class="btn_WF_GridDel" position2="absolute r:2 w:63 t:5 h:19" positiontype="position2" onclick="Tab00_tab_upload_btn_del_onclick"/>
+                </Layout>
+              </Layouts>
+            </Tabpage>
+          </Tabpages>
+        </Tab>
+      </Layout>
+    </Layouts>
+    <Objects>
+      <Dataset id="ds_input" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="업무구분" type="STRING" size="256"/>
+          <Column id="점포코드" size="20" type="STRING"/>
+          <Column id="조건" size="10" type="STRING"/>
+          <Column id="입력조건" size="100" type="STRING"/>
+          <Column id="폐쇄여부" type="STRING" size="1"/>
+          <Column id="보험사코드" type="STRING" size="256"/>
+        </ColumnInfo>
+        <Rows>
+          <Row/>
+        </Rows>
+      </Dataset>
+      <Dataset id="ds_list" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false" onload="ds_jisacode_onload">
+        <ColumnInfo>
+          <Column id="사업단" type="STRING" size="256"/>
+          <Column id="사업단명" type="STRING" size="256"/>
+          <Column id="본부" type="STRING" size="256"/>
+          <Column id="본부명" type="STRING" size="256"/>
+          <Column id="지점" type="STRING" size="256"/>
+          <Column id="지점명" type="STRING" size="256"/>
+          <Column id="점포코드" type="STRING" size="256"/>
+          <Column id="협회지점번호" type="STRING" size="256"/>
+          <Column id="보험사코드" type="STRING" size="256"/>
+          <Column id="보험사명" type="STRING" size="256"/>
+          <Column id="등록지사코드" type="STRING" size="256"/>
+          <Column id="보험사지점명" type="STRING" size="256"/>
+          <Column id="휴대폰" type="STRING" size="256"/>
+          <Column id="관리지점명" type="STRING" size="256"/>
+          <Column id="FAX" type="STRING" size="256"/>
+          <Column id="관리지점장" type="STRING" size="256"/>
+          <Column id="담당총무" type="STRING" size="256"/>
+          <Column id="연락처" type="STRING" size="256"/>
+          <Column id="아이디" type="STRING" size="256"/>
+          <Column id="패스워드" type="STRING" size="256"/>
+          <Column id="인증번호" type="STRING" size="256"/>
+          <Column id="비고" type="STRING" size="256"/>
+          <Column id="사용여부" type="STRING" size="256"/>
+          <Column id="사용여부색상" type="STRING" size="256"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_list_upload" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false" onload="ds_jisacode_onload">
+        <ColumnInfo>
+          <Column id="사업단명" type="STRING" size="256"/>
+          <Column id="본부명" type="STRING" size="256"/>
+          <Column id="지점명" type="STRING" size="256"/>
+          <Column id="보험사명" type="STRING" size="256"/>
+          <Column id="등록지사코드" type="STRING" size="50"/>
+          <Column id="관리지점명" type="STRING" size="100"/>
+          <Column id="보험사지점명" type="STRING" size="120"/>
+          <Column id="관리지점장" type="STRING" size="120"/>
+          <Column id="휴대폰" type="STRING" size="50"/>
+          <Column id="담당총무" type="STRING" size="50"/>
+          <Column id="연락처" type="STRING" size="50"/>
+          <Column id="FAX" type="STRING" size="50"/>
+          <Column id="아이디" type="STRING" size="50"/>
+          <Column id="패스워드" type="STRING" size="50"/>
+          <Column id="인증번호" type="STRING" size="50"/>
+          <Column id="설계매니저" type="STRING" size="200"/>
+          <Column id="비고" type="STRING" size="500"/>
+          <Column id="점포코드" type="STRING" size="256"/>
+          <Column id="보험사코드" type="STRING" size="256"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_list_upload_ex" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false" onload="ds_jisacode_onload">
+        <ColumnInfo>
+          <Column id="사업단명" type="STRING" size="256"/>
+          <Column id="본부명" type="STRING" size="256"/>
+          <Column id="지점명" type="STRING" size="256"/>
+          <Column id="보험사명" type="STRING" size="256"/>
+          <Column id="등록지사코드" type="STRING" size="50"/>
+          <Column id="관리지점명" type="STRING" size="100"/>
+          <Column id="보험사지점명" type="STRING" size="120"/>
+          <Column id="관리지점장" type="STRING" size="120"/>
+          <Column id="휴대폰" type="STRING" size="50"/>
+          <Column id="담당총무" type="STRING" size="50"/>
+          <Column id="연락처" type="STRING" size="50"/>
+          <Column id="FAX" type="STRING" size="50"/>
+          <Column id="아이디" type="STRING" size="50"/>
+          <Column id="패스워드" type="STRING" size="50"/>
+          <Column id="인증번호" type="STRING" size="50"/>
+          <Column id="설계매니저" type="STRING" size="200"/>
+          <Column id="비고" type="STRING" size="500"/>
+        </ColumnInfo>
+        <Rows>
+          <Row>
+            <Col id="사업단명">ERP 시스템과 동일한 점포명 사용필요</Col>
+            <Col id="보험사명">ERP 시스템과 동일한 보험사명 사용필요</Col>
+          </Row>
+        </Rows>
+      </Dataset>
+    </Objects>
+    <Bind/>
+    <Script type="xscript4.0"><![CDATA[/********************************************************************************
+ * Name			: OrgInsureJijumF.xfdl
+ * Title		: 보험사지점코드조회
+ * Desc			: 보험사지점코드조회
+ * 작성자		: 박지영
+ * 작성일		: 2020.02.27
+ * 변경사항	: 
+ *******************************************************************************/
+/*===============================================================================
+ * 1.FORM 변수 선언 영역
+ *=============================================================================*/
+ include "lib::comLib.xjs"; //공통함수 호출
+ 
+ var fv_sCdDept = "";
+var fv_deptLevel = 3;
+var fv_deptCode  = gv_DeptCode; // 회사전체..코드
+
+// 탭관련
+var tpgId; // 탭페이지
+var workGbn; // 업무구분
+var objDs; // 데이터셋
+/*===============================================================================
+ * 2. Form oninit/onload event 처리
+ *=============================================================================*/
+/**
+ * 화면 온로드 이벤트
+ */
+function fn_onload(obj:Form, e:LoadEventInfo)
+{
+	gfn_loadForm(obj);
+	
+	div_search.exOrg_dept.SetComboCnt = fv_deptLevel; //콤보갯수변경
+	
+	  //공통코드 설정
+	var param = [
+			  {code:"IS01" ,dsName:"ds_IS01", targetObj:Tab00.tab_search.exgrid_search, bindcolumn:"보험사코드",edit:"false"}
+			  ,{code:"IS01" ,dsName:"ds_IS01", targetObj:Tab00.tab_upload.exgrid_upload, bindcolumn:"보험사코드",edit:"false"}
+			  ,{code:"IS01" ,dsName:"ds_IS01_2",selecttype:"A", targetObj:div_search.cbo_insure}
+		];
+		
+			
+	//공통코드 가져오기
+	gfn_comCode(param);	
+	
+	// 초기 탭페이지
+	tpgId = Tab00.components[Tab00.tabindex];
+	workGbn = "조회";
+	objDs = ds_list;
+}  
+
+ 
+ 
+ /**
+ * 공통코드 후처리
+ */
+function fn_afterOnload()
+{
+ 
+
+}
+
+/*===============================================================================
+ * 3.FORM 공통 FUNCTION 영역 
+ *=============================================================================*/
+
+ /**
+ * 조회
+ */
+ function fn_search()
+ {
+
+	
+	var sCd_Dept = fn_ogranLastVal(); // 선택한 최종조직코드
+	if (sCd_Dept == "") sCd_Dept = fv_deptCode; // 선택이 없으면 기본 회사전체코드 넣어주기.
+	
+	var	cType		= comSys.transNullToEmpty(div_search.Combo00.value);	 //콤보박스(지점명/관리지점코드)
+	var	inputType	= comSys.transNullToEmpty(div_search.edt_gbn.value); //입력조건
+	var	PGbn		= comSys.transNullToEmpty(div_search.Combo01.value);	 //폐쇄여부
+	var	sInsuCd		= comSys.transNullToEmpty(div_search.cbo_insure.value);	 //보험사코드
+	
+
+	
+	ds_input.setColumn(0,"업무구분",workGbn);
+	ds_input.setColumn(0,"점포코드",sCd_Dept); 
+	ds_input.setColumn(0,"조건",cType);
+	ds_input.setColumn(0,"입력조건",inputType);
+	ds_input.setColumn(0,"폐쇄여부",PGbn);
+	ds_input.setColumn(0,"보험사코드",sInsuCd);
+
+
+	fsp_clear();
+	fsp_addSearch("insaorg:OrgInsureJijum_bonsa_s", false);
+	// connect the server 
+	fsp_callService(
+		""
+		,""
+		,"ds_input=ds_input"	// inDs
+		, objDs.name+"=ds_output"	// outDs
+		,""	// args 
+		,"fn_afterSearch"
+		,true
+	);   	 
+}
+
+/**
+ * 엑셀 다운로드 호출
+ */
+function fn_excel() {
+	if(comSys.showMsg(" 엑셀Export 작업을 진행하시겠습니까?","Q")){ 
+      	var flieNM;
+		var forExcelGrid;
+		switch(tpgId.name){
+			case "tab_search":
+				flieNM = "조회"; 
+				forExcelGrid = Tab00.tab_search.exgrid_search_excel;
+			break;
+			case "tab_upload":
+				flieNM = "업로드"; 
+				forExcelGrid = Tab00.tab_upload.exgrid_upload; 
+			break;
+		}	
+		comSys.exportExcel2(forExcelGrid, flieNM, flieNM, false);
+   }
+}
+
+/*===============================================================================
+* 4.CALLBACK 콜백 처리부분
+*=============================================================================*/
+/**
+ * 조회 콜백
+ */
+
+function fn_afterSearch(ErrorCode, ErrorMsg)
+{
+
+	switch(tpgId.name){
+		case "tab_search":
+			Tab00.tab_search.sta_gridListCnt_search.text = comSys.getGridRowCntText(objDs);
+		break;
+		case "tab_upload":
+			Tab00.tab_upload.sta_gridListCnt_upload.text = comSys.getGridRowCntText(objDs);
+		break;
+	}
+	
+	//trace("objDs->"+objDs.saveXML());
+}
+
+/**
+ * 저장 콜백
+ */
+function fn_afterSave(ErrorCode, ErrorMsg) 
+{    
+    if(ErrorCode <> 0 )
+    {
+        comSys.showMsg("E0002","E",["저장"]); 
+        reloadAfterSave = false;
+        //trace("MST ErrorMsg="+ErrorMsg);
+    }
+     else
+     {
+         comSys.showMsg("I0004","I",["저장"]);
+         fn_search();          
+     }
+}
+
+ /*===============================================================================
+  * 5.사용자 FUNCTION 영역
+  *=============================================================================*/
+/**
+ * 선택된 조직 최종값
+ */
+function fn_ogranLastVal(){
+   var aData = div_search.exOrg_dept.getData();
+   var sDeptCd = "";
+
+   for(var i=0; i<aData.length; i++)
+   {
+        if(!Base.isEmpty(aData[i].code))  sDeptCd = aData[i].code;
+   }
+   
+   if(sDeptCd ==''){
+      sDeptCd = gv_DeptCode;  /// 회사전체...
+   }
+   return sDeptCd;
+}
+
+/*===============================================================================
+* 6.각 COMPONENT 별 EVENT 영역
+*=============================================================================*/
+
+//탭 변경시 처리
+function Tab00_onchanged(obj:Tab, e:TabIndexChangeEventInfo)
+{
+	tpgId = obj.components[e.postindex];
+
+	switch(tpgId.name){
+		case "tab_search":
+			workGbn = "조회"; 
+			objDs = ds_list;
+		break;
+		case "tab_upload":
+			workGbn = "업로드"; 
+			objDs 	= ds_list_upload;
+		break;
+	}
+}
+
+function btn_ExcelFormDown_onclick(obj:Button,  e:ClickEventInfo)
+{
+	ds_list_upload.clearData();
+	comSys.exportExcel2(Tab00.tab_upload.exgrid_upload_ex, "대상사원관리업로드_양식", "Sheet1", false);
+}
+
+function btn_ExcelUP_onclick(obj:Button,  e:ClickEventInfo)
+{
+	objDs.clearData();
+	 
+	var sPath = comSys.fileDialog("LOAD", "", "");
+	if(Base.isEmpty(sPath)){
+		return;
+    }
+    
+    this.setWaitCursor(true, true);
+    
+    
+    var bSucc = comSys.oExtComp.excelMultiImportByIndex(
+        sPath
+        ,[0, objDs.name, 1, 1, 0, 2] // 시트번호, 데이터셋명, 데이터셋컬럼정보 사용여부, 일반숫자표현여부, 소수점사용여부, 시작Row
+    );
+    
+    Tab00.tab_upload.sta_gridListCnt_upload.text = comSys.getGridRowCntText(objDs);
+    
+    //trace("objDs->"+objDs.saveXML());
+    if(objDs.rowcount > 0) {
+  		fn_MatchSearch(objDs);
+  	}
+    
+    this.setWaitCursor(false, true);
+}
+
+function fn_MatchSearch(upObj:Dataset){
+	upObj.updatecontrol = false;
+	for (var i=0; i<upObj.rowcount; i++) {
+		var oksetRowType = upObj.setRowType(i,"I"); 
+		//objDs.setColumn(i,"업적년월",div_search.cp_monthCal_btn00.getData());
+		//objDs.setColumn(i,"사업단코드","0000000003");	
+		//trace(i+":"+upObj.getColumn(i));
+	}
+	upObj.updatecontrol = true;
+}
+
+// 저장 
+function Tab00_tabpage2_btn_tab5_save_onclick(obj:Button,  e:ClickEventInfo)
+{
+	// 저장할(변경또는 추가) 데이터가 없으면 취소
+    if(!comSys.isDsUpdateChk(objDs)) {
+		comSys.showMsg("I0010", "I");
+        return;
+    } 
+	
+	//var sDeptLevel = ds_dept_mst.getColumn(ds_dept_mst.rowposition,"점포레벨");
+	//trace(sDeptLevel);
+	
+// 	if (sDeptLevel != '4'){
+// 	    alert("      지점에서만 지점코드 관리가 가능합니다.!!");
+// 	    return;
+// 	}
+
+	//trace("ds_input->"+objDs.saveXML());
+	
+	        fsp_clear();
+			fsp_addSave(
+				  "10.metlife/insaorg:OrgCmpPgm_jisacode_bonsa_iu"   	// insert
+				, "10.metlife/insaorg:OrgCmpPgm_jisacode_bonsa_iu"	    // update
+				, "10.metlife/insaorg:OrgCmpPgm_jisacode_bonsa_d" 	    // delete
+				, ""									// flag column 명
+				, ""									// key sql id
+				, 0										// key 증가 값
+				, "" 
+				, 0 
+				, "N"									// 실행타입 //프로시저는 N:normal
+			);
+			// 서버 호출 		
+			fsp_callService(
+				""
+				,""
+				,"ds_input="+objDs.name+":U"	// inDs 
+				,""									// outDs
+				,"MOD=i"							// args 
+				,"fn_afterSave"
+				,false
+			); 
+}
+
+// 행삭제
+function Tab00_tab_upload_btn_del_onclick(obj:Button,  e:ClickEventInfo)
+{
+	ds_list_upload.deleteRow(Tab00.tab_upload.exgrid_upload.currentrow);
+}
+]]></Script>
+  </Form>
+</FDL>

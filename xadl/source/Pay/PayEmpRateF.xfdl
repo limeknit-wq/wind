@@ -1,0 +1,718 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<FDL version="1.5">
+  <TypeDefinition url="..\default_typedef.xml"/>
+  <Form id="PayEmpRateF" classname="CertificateApplicationIssue" inheritanceid="" position="absolute 0 0 1679 853" titletext="사원지급율등록(A)" onload="fn_onload" onsize="PayRulePgmStandard_onsize">
+    <Layouts>
+      <Layout>
+        <Div id="div_search" taborder="0" position2="absolute l:0 r:0 t:0 h:43" positiontype="position2" class="div_WFSA_SearchBg">
+          <Layouts>
+            <Layout>
+              <Button id="btn_testCommonBtn" taborder="25" visible="false" position2="absolute r:0 w:16 t:1px h:18" style="background:cornflowerblue stretch 8,8 left top;" positiontype="position2"/>
+              <Static id="stc_09" text="20" visible="false" position2="absolute l:0 w:20 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_35" text="10" visible="false" position2="absolute l:20 r:20 t:0 h:10" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_04" text="10" visible="false" position2="absolute l:20 r:0 t:31 h:10" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="sta_gbn" text="조직" class="sta_WFSA_Label" position2="absolute l:20 w:60 t:10 h:21" positiontype="position2"/>
+              <Static id="stc_05" text="15" visible="false" position2="absolute l:52 w:15 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="sta_gbnDt" text="재직구분" class="sta_WFSA_Label" position2="absolute l:814 w:76 t:10 h:21" positiontype="position2"/>
+              <Static id="stc_00" text="15" visible="false" position2="absolute l:872 w:15 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_13" text="15" visible="false" position2="absolute l:553 w:15 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <exOrgan id="exOrg_dept" taborder="0" position2="absolute l:67 w:495 t:10 h:21" positiontype="position2" onclick="fn_datasetClear" scrollbars="none" SetComboCnt="4" SetDeptCode="0000000001" SetCallEvent="" setType="search"/>
+              <Radio id="rdo_retireYn" taborder="1" columncount="0" rowcount="0" index="0" codecolumn="codecolumn" datacolumn="datacolumn" direction="vertical" onitemchanged="div_search_Radio00_onitemchanged" position2="absolute l:887 w:212 t:10 h:21" positiontype="position2" value="재직">
+                <Dataset id="innerdataset">
+                  <ColumnInfo>
+                    <Column id="codecolumn" size="256"/>
+                    <Column id="datacolumn" size="256"/>
+                  </ColumnInfo>
+                  <Rows>
+                    <Row>
+                      <Col id="codecolumn">재직</Col>
+                      <Col id="datacolumn">재직</Col>
+                    </Row>
+                    <Row>
+                      <Col id="codecolumn">퇴직</Col>
+                      <Col id="datacolumn">퇴직</Col>
+                    </Row>
+                    <Row>
+                      <Col id="codecolumn"/>
+                      <Col id="datacolumn">전체</Col>
+                    </Row>
+                  </Rows>
+                </Dataset>
+              </Radio>
+              <Static id="sta_gbnDt01" text="사원" class="sta_WFSA_Label" position2="absolute l:568 w:44 t:10 h:21" positiontype="position2"/>
+              <Static id="stc_08" text="15" visible="false" position2="absolute l:600 w:15 t:10 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Edit id="edt_empNo" taborder="26" enable="false" position2="absolute l:615 w:66 t:10 h:21" positiontype="position2"/>
+              <Edit id="edt_empNm" taborder="27" enable="false" position2="absolute l:683 w:66 t:10 h:21" positiontype="position2"/>
+              <Button id="btn_schCollectSw" taborder="28" onclick="div_search_btn_schCollectSw_onclick" class="btn_WF_Search" position2="absolute l:750 w:24 t:10 h:21" positiontype="position2"/>
+              <Button id="btn_initCollectSw" taborder="29" text=".." onclick="div_search_btn_initCollectSw_onclick" position2="absolute l:775 w:24 t:10 h:21" positiontype="position2"/>
+              <Static id="stc_01" text="15" visible="false" position2="absolute l:799 w:15 t:10 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Static id="stc_40" text="15" visible="false" position="absolute 0 43 1025 58" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <PopupDiv id="pdp_commonBtn" text="PopupDiv00" position2="absolute l:1770 w:350 t:80 h:42" positiontype="position2" style="background:lightsteelblue;" visible="false">
+          <Layouts>
+            <Layout>
+              <Button id="btn_excel" taborder="24" text="엑셀" onclick="fn_excel" position2="absolute l:290 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_print" taborder="25" text="출력" position2="absolute l:232 w:56 t:4 h:34" onclick="fn_print" positiontype="position2"/>
+              <Button id="btn_search" taborder="26" text="조회" onclick="fn_search" position2="absolute l:175 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_delete" taborder="27" text="삭제" onclick="fn_delete" position2="absolute l:117 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_new" taborder="28" text="신규" onclick="fn_new" position2="absolute l:60 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_save" taborder="29" text="저장" onclick="fn_save" position2="absolute l:3 w:56 t:4 h:34" positiontype="position2"/>
+            </Layout>
+          </Layouts>
+        </PopupDiv>
+        <Static id="sta_gridListCnt" text="[총 &lt;b v='true'&gt;0&lt;/b&gt; 건]" usedecorate="true" class="sta_WF_GridCount" position2="absolute r:0 w:108 t:63 h:18" positiontype="position2"/>
+        <exGrid id="exGrid00" taborder="5" autoenter="select" useinputpanel="false" cellsizingtype="col" cellmovingtype="col" position2="absolute l:0 r:679 t:79 b:0" positiontype="position2" tooltiptype="hover" UseSort="true" UseMultiSort="true" UseAllCheck="false" UseFilter="true" UseFixCol="true" UseFind="true" UseExport="true" UseCopy="false" binddataset="ds_list" oncellclick="exGrid00_oncellclick" class="grd_SawonSearch" onkeydown="fn_copyPaste_onkeydown" selecttype="row">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="107"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="80"/>
+              </Columns>
+              <Rows>
+                <Row size="24" band="head"/>
+                <Row size="24"/>
+                <Row size="24" band="summ"/>
+              </Rows>
+              <Band id="head">
+                <Cell text="사원명"/>
+                <Cell col="1" text="사원코드"/>
+                <Cell col="2" text="직책명"/>
+                <Cell col="3" text="재직구분"/>
+                <Cell col="4" text="생보초회등급명"/>
+                <Cell col="5" text="생보초회지급율"/>
+                <Cell col="6" text="수수료지급기준"/>
+                <Cell col="7" text="생보유지등급명"/>
+                <Cell col="8" text="생보유지지급율"/>
+                <Cell col="9" text="유지지급기준"/>
+                <Cell col="10" text="손보초회등급명"/>
+                <Cell col="11" text="손보초회지급율"/>
+                <Cell col="12" text="손보지급기준"/>
+                <Cell col="13" text="손보유지등급명"/>
+                <Cell col="14" text="손보유지지급율"/>
+                <Cell col="15" text="손보유지지급기준"/>
+                <Cell col="16" text="일반등급명"/>
+                <Cell col="17" text="일반지급율"/>
+                <Cell col="18" text="일반지급기준"/>
+                <Cell col="19" text="자동차등급명"/>
+                <Cell col="20" text="자동차지급율"/>
+                <Cell col="21" text="자동차지급기준"/>
+                <Cell col="22" text="적립등급명"/>
+                <Cell col="23" text="적립율"/>
+                <Cell col="24" text="적립기준"/>
+              </Band>
+              <Band id="body">
+                <Cell text="bind:사원명"/>
+                <Cell col="1" text="bind:사원코드"/>
+                <Cell col="2" text="bind:직책명"/>
+                <Cell col="3" text="bind:재직구분"/>
+                <Cell col="4" text="bind:수수료등급명"/>
+                <Cell col="5" text="bind:수수료지급율"/>
+                <Cell col="6" text="bind:수수료지급기준"/>
+                <Cell col="7" text="bind:유지등급명"/>
+                <Cell col="8" text="bind:유지지급율"/>
+                <Cell col="9" text="bind:유지지급기준"/>
+                <Cell col="10" text="bind:손보등급명"/>
+                <Cell col="11" text="bind:손보지급율"/>
+                <Cell col="12" text="bind:손보지급기준"/>
+                <Cell col="13" text="bind:손보유지등급명"/>
+                <Cell col="14" text="bind:손보유지지급율"/>
+                <Cell col="15" text="bind:손보유지지급기준"/>
+                <Cell col="16" text="bind:일반등급명"/>
+                <Cell col="17" text="bind:일반지급율"/>
+                <Cell col="18" text="bind:일반지급기준"/>
+                <Cell col="19" text="bind:자동차등급명"/>
+                <Cell col="20" text="bind:자동차지급율"/>
+                <Cell col="21" text="bind:자동차지급기준"/>
+                <Cell col="22" text="bind:적립등급명"/>
+                <Cell col="23" text="bind:적립율"/>
+                <Cell col="24" text="bind:적립기준"/>
+              </Band>
+              <Band id="summary">
+                <Cell displaytype="number" style="align:center;" expr="expr:toNumber(rowcount)"/>
+                <Cell col="1" style="align:center;" text="명"/>
+                <Cell col="2"/>
+                <Cell col="3"/>
+                <Cell col="4"/>
+                <Cell col="5"/>
+                <Cell col="6"/>
+                <Cell col="7"/>
+                <Cell col="8"/>
+                <Cell col="9"/>
+                <Cell col="10"/>
+                <Cell col="11"/>
+                <Cell col="12"/>
+                <Cell col="13"/>
+                <Cell col="14"/>
+                <Cell col="15"/>
+                <Cell col="16"/>
+                <Cell col="17"/>
+                <Cell col="18"/>
+                <Cell col="19"/>
+                <Cell col="20"/>
+                <Cell col="21"/>
+                <Cell col="22"/>
+                <Cell col="23"/>
+                <Cell col="24"/>
+              </Band>
+            </Format>
+          </Formats>
+        </exGrid>
+        <Static id="stc_00" text="3" visible="false" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" position2="absolute l:3 r:2 t:76px h:3" positiontype="position2"/>
+        <Div id="div_input" taborder="6" position2="absolute r:0 w:651 t:78 b:4" positiontype="position2" text="Div00">
+          <Layouts>
+            <Layout width="348" height="150">
+              <Static id="stc_03" class="sta_WF_LabelBg" position2="absolute l:0 r:0 t:83 h:29" positiontype="position2"/>
+              <Static id="stc_14" class="sta_WF_LabelBg" position2="absolute l:0 r:0 t:55 h:29" positiontype="position2"/>
+              <Static id="stc_01" class="sta_WF_LabelBg" position2="absolute l:0 r:0 t:1 h:28" positiontype="position2"/>
+              <Static id="stc_cdProgram05" text="사원" class="sta_WF_Label" position2="absolute l:0 w:100 t:1 h:28" positiontype="position2"/>
+              <Static id="stc_cdProgram00" text="생보초회등급" class="sta_WF_Label" position2="absolute l:0 w:100 t:55 h:29" positiontype="position2"/>
+              <Static id="stc_cdProgram03" text="생보유지등급" onclick="Tab00_tabpage2_div_input_stc_cdProgram03_onclick" class="sta_WF_Label" position2="absolute l:0 w:100 t:83 h:29" positiontype="position2"/>
+              <Static id="stc_cdProgram36" text="지급율" class="sta_WF_Label" position2="absolute l:290 w:84 t:83 h:29" positiontype="position2"/>
+              <MaskEdit id="msk_payRateLM" taborder="11" value="0" mask="###,###.000" position2="absolute l:376 w:68 t:87 h:21" style="accessibility:enable all '회차' '';" positiontype="position2" autoselect="true" readonly="true"/>
+              <Button id="btn_schLF" taborder="4" class="btn_WF_Search" position2="absolute l:238 w:24 t:58 h:23" positiontype="position2" onclick="fn_rankSetPop"/>
+              <Button id="btn_initLF" taborder="5" text=".." onclick="fn_initRnkBtn" position2="absolute l:264 w:24 t:58 h:23" positiontype="position2"/>
+              <Button id="btn_schLM" taborder="9" onclick="fn_rankSetPop" class="btn_WF_Search" position2="absolute l:238 w:24 t:86 h:23" positiontype="position2"/>
+              <Button id="btn_initLM" taborder="10" text=".." onclick="fn_initRnkBtn" position2="absolute l:264 w:24 t:86 h:23" positiontype="position2"/>
+              <Static id="stc_cdProgram01" text="지급율" class="sta_WF_Label" position2="absolute l:290 w:84 t:55 h:29" positiontype="position2"/>
+              <MaskEdit id="msk_payRateLF" taborder="6" value="0" mask="###,###.000" autoselect="true" position2="absolute l:376 w:68 t:59 h:21" positiontype="position2" style="accessibility:enable all '회차' '';" readonly="true"/>
+              <Static id="stc_cdProgram02" text="지급기준" class="sta_WF_Label" position2="absolute l:446 w:84 t:55 h:29" positiontype="position2"/>
+              <Static id="stc_cdProgram04" text="지급기준" class="sta_WF_Label" position2="absolute l:446 w:84 t:83 h:29" positiontype="position2"/>
+              <Edit id="edt_payBasicLF" taborder="7" position2="absolute l:532 w:116 t:59 h:21" positiontype="position2" readonly="true"/>
+              <Edit id="edt_payBasicLM" taborder="12" position2="absolute l:532 w:116 t:87 h:21" positiontype="position2" readonly="true"/>
+              <Edit id="edt_LifeFirstRnk" taborder="3" position2="absolute l:102 w:134 t:59 h:21" positiontype="position2" readonly="true"/>
+              <Edit id="edt_LifeMaintainRnk" taborder="8" position2="absolute l:102 w:134 t:87 h:21" positiontype="position2" readonly="true"/>
+              <Static id="stc_00" class="sta_WF_LabelBg" position2="absolute l:0 r:0 t:139 h:29" positiontype="position2"/>
+              <Static id="stc_02" class="sta_WF_LabelBg" position2="absolute l:0 r:0 t:111 h:29" positiontype="position2"/>
+              <Static id="stc_cdProgram06" text="손보초회등급" class="sta_WF_Label" position2="absolute l:0 w:100 t:111 h:29" positiontype="position2"/>
+              <Static id="stc_cdProgram07" text="손보유지등급" onclick="Tab00_tabpage2_div_input_stc_cdProgram03_onclick" class="sta_WF_Label" position2="absolute l:0 w:100 t:139 h:29" positiontype="position2"/>
+              <Static id="stc_cdProgram08" text="지급율" class="sta_WF_Label" position2="absolute l:290 w:84 t:139 h:29" positiontype="position2"/>
+              <MaskEdit id="msk_payRateNM" taborder="21" value="0" mask="###,###.000" autoselect="true" position2="absolute l:376 w:68 t:143 h:21" positiontype="position2" style="accessibility:enable all '회차' '';" readonly="true"/>
+              <Button id="btn_schNF" taborder="14" onclick="fn_rankSetPop" class="btn_WF_Search" position2="absolute l:238 w:24 t:114 h:23" positiontype="position2"/>
+              <Button id="btn_initNF" taborder="15" text=".." onclick="fn_initRnkBtn" position2="absolute l:264 w:24 t:114 h:23" positiontype="position2"/>
+              <Button id="btn_schNM" taborder="19" onclick="fn_rankSetPop" class="btn_WF_Search" position2="absolute l:238 w:24 t:142 h:23" positiontype="position2"/>
+              <Button id="btn_initNM" taborder="20" text=".." onclick="fn_initRnkBtn" position2="absolute l:264 w:24 t:142 h:23" positiontype="position2"/>
+              <Static id="stc_cdProgram09" text="지급율" class="sta_WF_Label" position2="absolute l:290 w:84 t:111 h:29" positiontype="position2"/>
+              <MaskEdit id="msk_payRateNF" taborder="16" value="0" mask="###,###.000" autoselect="true" position2="absolute l:376 w:68 t:115 h:21" positiontype="position2" style="accessibility:enable all '회차' '';" readonly="true"/>
+              <Static id="stc_cdProgram10" text="지급기준" class="sta_WF_Label" position2="absolute l:446 w:84 t:111 h:29" positiontype="position2"/>
+              <Static id="stc_cdProgram11" text="지급기준" class="sta_WF_Label" position2="absolute l:446 w:84 t:139 h:29" positiontype="position2"/>
+              <Edit id="edt_payBasicNF" taborder="17" position2="absolute l:532 w:116 t:115 h:21" positiontype="position2" readonly="true"/>
+              <Edit id="edt_payBasicNM" taborder="22" position2="absolute l:532 w:116 t:143 h:21" positiontype="position2" readonly="true"/>
+              <Edit id="edt_NonFirstRnk" taborder="13" position2="absolute l:102 w:134 t:115 h:21" positiontype="position2" readonly="true"/>
+              <Edit id="edt_NonMaintainRnk" taborder="18" position2="absolute l:102 w:134 t:143 h:21" positiontype="position2" readonly="true"/>
+              <Static id="stc_04" class="sta_WF_LabelBg" position2="absolute l:0 r:0 t:167 h:29" positiontype="position2"/>
+              <Static id="stc_cdProgram12" text="일반등급" onclick="Tab00_tabpage2_div_input_stc_cdProgram03_onclick" class="sta_WF_Label" position2="absolute l:0 w:100 t:167 h:29" positiontype="position2"/>
+              <Static id="stc_cdProgram13" text="지급율" class="sta_WF_Label" position2="absolute l:290 w:84 t:167 h:29" positiontype="position2"/>
+              <MaskEdit id="msk_payRateNR" taborder="26" value="0" mask="###,###.000" autoselect="true" position2="absolute l:376 w:68 t:171 h:21" positiontype="position2" style="accessibility:enable all '회차' '';" readonly="true"/>
+              <Button id="btn_schNR" taborder="24" onclick="fn_rankSetPop" class="btn_WF_Search" position2="absolute l:238 w:24 t:170 h:23" positiontype="position2"/>
+              <Button id="btn_initNR" taborder="25" text=".." onclick="fn_initRnkBtn" position2="absolute l:264 w:24 t:170 h:23" positiontype="position2"/>
+              <Static id="stc_cdProgram14" text="지급기준" class="sta_WF_Label" position2="absolute l:446 w:84 t:167 h:29" positiontype="position2"/>
+              <Edit id="edt_payBasicNR" taborder="27" position2="absolute l:532 w:116 t:171 h:21" positiontype="position2" readonly="true"/>
+              <Edit id="edt_normalRank" taborder="23" position2="absolute l:102 w:134 t:171 h:21" positiontype="position2" readonly="true"/>
+              <Static id="stc_05" class="sta_WF_LabelBg" position2="absolute l:0 r:0 t:195 h:29" positiontype="position2"/>
+              <Static id="stc_cdProgram15" text="자동차등급" onclick="Tab00_tabpage2_div_input_stc_cdProgram03_onclick" class="sta_WF_Label" position2="absolute l:0 w:100 t:195 h:29" positiontype="position2"/>
+              <Static id="stc_cdProgram16" text="지급율" class="sta_WF_Label" position2="absolute l:290 w:84 t:195 h:29" positiontype="position2"/>
+              <MaskEdit id="msk_payRateCR" taborder="31" value="0" mask="###,###.000" autoselect="true" position2="absolute l:376 w:68 t:199 h:21" positiontype="position2" style="accessibility:enable all '회차' '';" readonly="true"/>
+              <Button id="btn_schCR" taborder="29" onclick="fn_rankSetPop" class="btn_WF_Search" position2="absolute l:238 w:24 t:198 h:23" positiontype="position2"/>
+              <Button id="btn_initCR" taborder="30" text=".." onclick="fn_initRnkBtn" position2="absolute l:264 w:24 t:198 h:23" positiontype="position2"/>
+              <Static id="stc_cdProgram17" text="지급기준" class="sta_WF_Label" position2="absolute l:446 w:84 t:195 h:29" positiontype="position2"/>
+              <Edit id="edt_payBasicCR" taborder="32" position2="absolute l:532 w:116 t:199 h:21" positiontype="position2" readonly="true"/>
+              <Edit id="edt_carRank" taborder="28" position2="absolute l:102 w:134 t:199 h:21" positiontype="position2" readonly="true"/>
+              <Static id="stc_06" class="sta_WF_LabelBg" position2="absolute l:0 r:0 t:223 h:29" positiontype="position2"/>
+              <Static id="stc_cdProgram18" text="수수료적립율" onclick="Tab00_tabpage2_div_input_stc_cdProgram03_onclick" class="sta_WF_Label" position2="absolute l:0 w:100 t:223 h:29" positiontype="position2"/>
+              <Static id="stc_cdProgram19" text="적립율" class="sta_WF_Label" position2="absolute l:290 w:84 t:223 h:29" positiontype="position2"/>
+              <MaskEdit id="msk_payRateSR" taborder="36" value="0" mask="###,###.000" autoselect="true" position2="absolute l:376 w:68 t:227 h:21" positiontype="position2" style="accessibility:enable all '회차' '';" readonly="true"/>
+              <Button id="btn_schSR" taborder="34" onclick="fn_rankSetPop" class="btn_WF_Search" position2="absolute l:238 w:24 t:226 h:23" positiontype="position2"/>
+              <Button id="btn_initSR" taborder="35" text=".." onclick="fn_initRnkBtn" position2="absolute l:264 w:24 t:226 h:23" positiontype="position2"/>
+              <Static id="stc_cdProgram20" text="적립기준" class="sta_WF_Label" position2="absolute l:446 w:84 t:223 h:29" positiontype="position2"/>
+              <Edit id="edt_payBasicSR" taborder="37" position2="absolute l:532 w:116 t:227 h:21" positiontype="position2" readonly="true"/>
+              <Edit id="edt_paySaveRate" taborder="33" position2="absolute l:102 w:134 t:227 h:21" positiontype="position2" readonly="true"/>
+              <Edit id="edt_noEmp" taborder="0" position2="absolute l:102 w:94 t:4 h:21" positiontype="position2" readonly="true"/>
+              <Edit id="edt_nmEmp" taborder="1" readonly="true" position2="absolute l:198 w:94 t:4 h:21" positiontype="position2"/>
+              <Edit id="edt_rankEmp" taborder="2" readonly="true" position2="absolute l:294 w:94 t:4 h:21" positiontype="position2"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Splitter id="Splitter00" position2="absolute l:1008 w:12 t:79 b:0" positiontype="position2" type="horizontal">
+          <Formats>
+            <Format id="default">
+              <SplitterItems id="items">
+                <SplitterItem id="grd" bindtype="resize" position="leftortop" offset="8" componentid="exGrid00"/>
+                <SplitterItem id="div_input" bindtype="resize" position="rightorbottom" offset="8" componentid="div_input"/>
+              </SplitterItems>
+            </Format>
+          </Formats>
+        </Splitter>
+      </Layout>
+    </Layouts>
+    <Bind>
+      <BindItem id="item23" compid="div_input.msk_payRateLM" propid="value" datasetid="ds_list" columnid="유지지급율"/>
+      <BindItem id="item0" compid="div_input.msk_payRateLF" propid="value" datasetid="ds_list" columnid="수수료지급율"/>
+      <BindItem id="item1" compid="div_input.msk_payRateNM" propid="value" datasetid="ds_list" columnid="손보유지지급율"/>
+      <BindItem id="item2" compid="div_input.msk_payRateNF" propid="value" datasetid="ds_list" columnid="손보지급율"/>
+      <BindItem id="item3" compid="div_input.msk_payRateNR" propid="value" datasetid="ds_list" columnid="일반지급율"/>
+      <BindItem id="item4" compid="div_input.msk_payRateCR" propid="value" datasetid="ds_list" columnid="자동차지급율"/>
+      <BindItem id="item5" compid="div_input.msk_payRateSR" propid="value" datasetid="ds_list" columnid="적립율"/>
+      <BindItem id="item6" compid="div_input.edt_noEmp" propid="value" datasetid="ds_list" columnid="사원코드"/>
+      <BindItem id="item7" compid="div_input.edt_nmEmp" propid="value" datasetid="ds_list" columnid="사원명"/>
+      <BindItem id="item8" compid="div_input.edt_rankEmp" propid="value" datasetid="ds_list" columnid="직책명"/>
+      <BindItem id="item9" compid="div_input.edt_LifeFirstRnk" propid="value" datasetid="ds_list" columnid="수수료등급명"/>
+      <BindItem id="item10" compid="div_input.edt_LifeMaintainRnk" propid="value" datasetid="ds_list" columnid="유지등급명"/>
+      <BindItem id="item11" compid="div_input.edt_NonFirstRnk" propid="value" datasetid="ds_list" columnid="손보등급명"/>
+      <BindItem id="item12" compid="div_input.edt_NonMaintainRnk" propid="value" datasetid="ds_list" columnid="손보유지등급명"/>
+      <BindItem id="item13" compid="div_input.edt_normalRank" propid="value" datasetid="ds_list" columnid="일반등급명"/>
+      <BindItem id="item14" compid="div_input.edt_carRank" propid="value" datasetid="ds_list" columnid="자동차등급명"/>
+      <BindItem id="item15" compid="div_input.edt_paySaveRate" propid="value" datasetid="ds_list" columnid="적립등급명"/>
+      <BindItem id="item16" compid="div_input.edt_payBasicLF" propid="value" datasetid="ds_list" columnid="수수료지급기준"/>
+      <BindItem id="item17" compid="div_input.edt_payBasicLM" propid="value" datasetid="ds_list" columnid="유지지급기준"/>
+      <BindItem id="item18" compid="div_input.edt_payBasicNF" propid="value" datasetid="ds_list" columnid="손보지급기준"/>
+      <BindItem id="item19" compid="div_input.edt_payBasicNM" propid="value" datasetid="ds_list" columnid="손보유지지급기준"/>
+      <BindItem id="item20" compid="div_input.edt_payBasicNR" propid="value" datasetid="ds_list" columnid="일반지급기준"/>
+      <BindItem id="item21" compid="div_input.edt_payBasicCR" propid="value" datasetid="ds_list" columnid="자동차지급기준"/>
+      <BindItem id="item22" compid="div_input.edt_payBasicSR" propid="value" datasetid="ds_list" columnid="적립기준"/>
+    </Bind>
+    <Objects>
+      <Dataset id="ds_list" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false" oncolumnchanged="ds_list_oncolumnchanged">
+        <ColumnInfo>
+          <Column id="사원명" type="STRING" size="50"/>
+          <Column id="사원코드" type="STRING" size="50"/>
+          <Column id="직책코드" type="STRING" size="50"/>
+          <Column id="직책명" type="STRING" size="50"/>
+          <Column id="재직구분" type="STRING" size="10"/>
+          <Column id="수수료등급" type="STRING" size="256"/>
+          <Column id="수수료등급명" type="STRING" size="256"/>
+          <Column id="수수료지급율" type="STRING" size="256"/>
+          <Column id="수수료지급기준" type="STRING" size="256"/>
+          <Column id="유지등급" type="STRING" size="256"/>
+          <Column id="유지등급명" type="STRING" size="256"/>
+          <Column id="유지지급율" type="STRING" size="256"/>
+          <Column id="유지지급기준" type="STRING" size="256"/>
+          <Column id="손보등급" type="STRING" size="256"/>
+          <Column id="손보등급명" type="STRING" size="256"/>
+          <Column id="손보지급율" type="STRING" size="256"/>
+          <Column id="손보지급기준" type="STRING" size="256"/>
+          <Column id="손보유지등급" type="STRING" size="256"/>
+          <Column id="손보유지등급명" type="STRING" size="256"/>
+          <Column id="손보유지지급율" type="STRING" size="256"/>
+          <Column id="손보유지지급기준" type="STRING" size="256"/>
+          <Column id="일반등급" type="STRING" size="256"/>
+          <Column id="일반등급명" type="STRING" size="256"/>
+          <Column id="일반지급율" type="STRING" size="256"/>
+          <Column id="일반지급기준" type="STRING" size="256"/>
+          <Column id="자동차등급" type="STRING" size="256"/>
+          <Column id="자동차등급명" type="STRING" size="256"/>
+          <Column id="자동차지급율" type="STRING" size="256"/>
+          <Column id="자동차지급기준" type="STRING" size="256"/>
+          <Column id="적립등급" type="STRING" size="256"/>
+          <Column id="적립등급명" type="STRING" size="256"/>
+          <Column id="적립율" type="STRING" size="256"/>
+          <Column id="적립기준" type="STRING" size="256"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_input" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="사업단코드" size="10" type="STRING"/>
+          <Column id="본부코드" size="10" type="STRING"/>
+          <Column id="지점코드" size="10" type="STRING"/>
+          <Column id="센터코드" type="STRING" size="10"/>
+          <Column id="팀코드" type="STRING" size="10"/>
+          <Column id="재직구분" size="10" type="STRING"/>
+          <Column id="사원코드" type="STRING" size="256"/>
+        </ColumnInfo>
+      </Dataset>
+    </Objects>
+    <Script type="xscript4.0"><![CDATA[/********************************************************************************
+ * Name			: PayEmpRateF.xfdl
+ * Title		: 사원지급율등록(A)
+ * Desc			: 사원지급율등록(A)
+ * 작성자		: 손혜진
+ * 작성일		: 2020.03.17
+ * 변경사항		:
+ *******************************************************************************/
+
+/*===============================================================================
+ * 1.FORM 변수 선언 영역
+ *=============================================================================*/
+include "lib::comLib.xjs"; //공통함수 호출
+
+/*===============================================================================
+ * 2. Form oninit/onload event 처리
+ *=============================================================================*/
+ 
+/**
+ * 화면 온로드 이벤트
+ */
+function fn_onload(obj:Form, e:LoadEventInfo)
+{
+	gfn_loadForm(obj);
+	
+	div_search.exOrg_dept.SetComboCnt = gv_DeptCboCnt; //콤보갯수변경
+	div_search.exOrg_dept.SetDeptCode = gv_DeptCode; //기본조직코드
+	
+}
+
+/**
+ * 공통코드 후처리
+ */
+function fn_afterOnload()
+{
+
+}
+
+
+/*===============================================================================
+ * 3.FORM 공통 FUNCTION 영역 
+ *=============================================================================*/
+ 
+ /**
+ * 조회
+ */
+function fn_search()
+{
+	exGrid00.clear();
+	ds_list.clearData();
+	
+	var sDeptCd	= div_search.exOrg_dept.getData();
+	
+	if(Base.isEmpty(sDeptCd[0].code)){
+		alert("조직을 선택하세요.");
+		return;
+	}
+	
+	var retireYn = comSys.transNullToEmpty(div_search.rdo_retireYn.value);
+	var empNo = comSys.transNullToEmpty(div_search.edt_empNo.value);
+	
+	ds_input.clearData();
+	var nRow = ds_input.addRow();
+	ds_input.setColumn(0,"사업단코드",sDeptCd[0].code);  
+	ds_input.setColumn(0,"본부코드",sDeptCd[1].code);   
+	ds_input.setColumn(0,"지점코드",sDeptCd[2].code);   
+	ds_input.setColumn(0,"센터코드",sDeptCd[3].code);    
+	ds_input.setColumn(0,"재직구분",retireYn);
+	ds_input.setColumn(0,"사원코드",empNo);
+	
+	fsp_clear();
+	fsp_addSearch("pay:PayEmpRateF_s", false);
+	// connect the server 
+	fsp_callService(
+		""
+		,""
+		,"ds_input=ds_input"	// inDs
+		,"ds_list=ds_output"	// outDs
+		,""// args 
+		,"fn_afterSearch"
+		,true
+		);
+}
+
+/**
+ * 저장 호출
+ */
+function fn_save()
+{	
+    //저장할(변경또는 추가) 데이터가 없으면 취소
+    if(!comSys.isDsUpdateChk(ds_list))
+    {
+        comSys.showMsg("I0010","I");
+        
+        return;
+    }
+    
+    // 밸리데이션 체
+	if(!comValid.isValid(exGrid00)) return;
+	
+    //저장하시겠습니까 질의
+    if(comSys.showMsg("C0001","Q"))
+    {
+		fsp_clear();
+		fsp_addSave(
+			"pay:PayEmpRateF_i"	// insert
+			, "pay:PayEmpRateF_i"	// update
+			, ""	// delete
+			, ""	// flag column 명
+			, ""	// key sql id
+			, 0	// key 증가 값
+			, "" 
+			, 0 
+			, "N"	// 실행타입
+		);
+		// 서버 호출 
+		
+		
+		fsp_callService(
+			""
+			,""
+			,"ds_input=ds_list:U"	// inDs
+			,""	// outDs
+			,""// args 
+			,"fn_afterSave"
+			,false
+		);
+	}
+}
+
+/**
+* 출력
+*/
+function fn_print()
+{
+	this. print(false);
+}
+
+/**
+ * 엑셀 다운로드 호출
+ */
+function fn_excel() {
+
+	if(comSys.showMsg(" 엑셀Export 작업을 진행하시겠습니까?","Q")){ 
+		comSys.exportExcel2(exGrid00, "","Sheet1",false);   
+	}
+}
+
+/*===============================================================================
+* 4.CALLBACK 콜백 처리부분
+*=============================================================================*/
+/**
+ * 조회 콜백
+ */
+
+function fn_afterSearch(ErrorCode, ErrorMsg)
+{	
+	sta_gridListCnt.text = comSys.getGridRowCntText(ds_list);
+
+}
+
+/**
+ * 저장 콜백
+ */
+function fn_afterSave(ErrorCode, ErrorMsg) 
+{
+
+	if(ErrorCode <> 0) {
+		comSys.showMsg("E0002","E",["저장"]); 
+	} else {
+		comSys.showMsg("I0004", "I");
+		fn_search();
+	}
+}
+
+/*===============================================================================
+* 5.사용자 FUNCTION 영역
+*=============================================================================*/
+
+/*===============================================================================
+* 6.각 COMPONENT 별 EVENT 영역
+*=============================================================================*/
+/**
+* 사원찾기
+**/
+function div_search_btn_schCollectSw_onclick(obj:Button,  e:ClickEventInfo)
+{
+	var oArgs = "";
+	var rtn = comSys.openPopup("Insaorg::SawonList_p01.xfdl", "SawonList_p01", oArgs);
+	
+	if(Base.isEmpty(rtn)) return;
+
+	div_search.edt_empNo.value = rtn[0];
+	div_search.edt_empNm.value = rtn[1];
+}
+
+// 사원 초기화
+function div_search_btn_initCollectSw_onclick(obj:Button,  e:ClickEventInfo) {
+	div_search.edt_empNo.value = "";
+	div_search.edt_empNm.value = "";
+}
+
+
+
+/**
+* 복사하기
+**/
+function fn_copyPaste_onkeydown(obj:exGrid, e:KeyEventInfo)
+{
+	if( e.ctrlKey && e.keycode == 67 ){
+		gfn_CopyToClipboard(obj,"100");
+	}
+	else if( e.ctrlKey && e.keycode == 86 ){	
+		gfn_CopyToClipboard(obj,"200");
+	}
+}
+
+/**
+* 설정 팝업
+**/
+function fn_rankSetPop(obj:Button, e:ClickEventInfo){
+	
+	var empNo = comSys.transNullToEmpty(ds_list.getColumn(ds_list.rowposition,"사원코드"));
+	
+	if(Base.isEmpty(empNo)){
+		alert("사원을 선택하세요.");
+		return;
+	}
+	
+	var tableNm = "";
+	var colNm 	= "지급율";
+	
+	switch(obj.name){
+		case "btn_schLF": // 생보초회등급
+		case "btn_schNF": // 손보초회등급
+			tableNm = "수수료등급";
+			break;
+		case "btn_schLM": // 생보유지등급
+		case "btn_schNM": // 손보유지등급
+			tableNm = "유지등급";
+			break;
+		case "btn_schNR": // 일반등급
+			tableNm = "일반등급";
+			break;
+		case "btn_schCR": //자동차등급
+			tableNm = "자동차등급";
+			break;
+		case "btn_schSR": //수수료적립율
+			tableNm = "적립등급";
+			colNm 	= "적립율";
+			break;
+			
+	}
+	
+	var oArgs = { pv_tableNm : tableNm
+	             ,pv_colNm : colNm
+				};          
+				
+	var rtn = comSys.openPopup("Pay::PayEmpRateF_p01.xfdl", "PayEmpRateF_p01", oArgs);
+	
+	if(!Base.isEmpty(rtn)) {
+		
+		var cRow = ds_list.rowposition;
+		switch(obj.name){
+			case "btn_schLF": // 생보초회등급
+				ds_list.setColumn(cRow,"수수료등급",gfn_decodeURI(rtn["등급"]));
+				ds_list.setColumn(cRow,"수수료등급명",gfn_decodeURI(rtn["등급명"]));
+				ds_list.setColumn(cRow,"수수료지급기준",gfn_decodeURI(rtn["지급기준"]));
+				ds_list.setColumn(cRow,"수수료지급율",gfn_decodeURI(rtn["지급율"]));
+				break;
+			case "btn_schLM": // 생보유지등급
+				ds_list.setColumn(cRow,"유지등급",gfn_decodeURI(rtn["등급"]));
+				ds_list.setColumn(cRow,"유지등급명",gfn_decodeURI(rtn["등급명"]));
+				ds_list.setColumn(cRow,"유지지급기준",gfn_decodeURI(rtn["지급기준"]));
+				ds_list.setColumn(cRow,"유지지급율",gfn_decodeURI(rtn["지급율"]));
+				break;
+			case "btn_schNF": // 손보초회등급
+				ds_list.setColumn(cRow,"손보등급",gfn_decodeURI(rtn["등급"]));
+				ds_list.setColumn(cRow,"손보등급명",gfn_decodeURI(rtn["등급명"]));
+				ds_list.setColumn(cRow,"손보지급율",gfn_decodeURI(rtn["지급율"]));
+				ds_list.setColumn(cRow,"손보지급기준",gfn_decodeURI(rtn["지급기준"]));
+				break;
+			case "btn_schNM": // 손보유지등급
+				ds_list.setColumn(cRow,"손보유지등급",gfn_decodeURI(rtn["등급"]));
+				ds_list.setColumn(cRow,"손보유지등급명",gfn_decodeURI(rtn["등급명"]));
+				ds_list.setColumn(cRow,"손보유지지급기준",gfn_decodeURI(rtn["지급기준"]));
+				ds_list.setColumn(cRow,"손보유지지급율",gfn_decodeURI(rtn["지급율"]));
+				break;                
+			case "btn_schNR": // 일반등급
+				ds_list.setColumn(cRow,"일반등급",gfn_decodeURI(rtn["등급"]));
+				ds_list.setColumn(cRow,"일반등급명",gfn_decodeURI(rtn["등급명"]));
+				ds_list.setColumn(cRow,"일반지급기준",gfn_decodeURI(rtn["지급기준"]));
+				ds_list.setColumn(cRow,"일반지급율",gfn_decodeURI(rtn["지급율"]));
+				break;
+			case "btn_schCR": //자동차등급
+				ds_list.setColumn(cRow,"자동차등급",gfn_decodeURI(rtn["등급"]));
+				ds_list.setColumn(cRow,"자동차등급명",gfn_decodeURI(rtn["등급명"]));
+				ds_list.setColumn(cRow,"자동차지급기준",gfn_decodeURI(rtn["지급기준"]));
+				ds_list.setColumn(cRow,"자동차지급율",gfn_decodeURI(rtn["지급율"]));
+				break;
+			case "btn_schSR": //수수료적립율
+				ds_list.setColumn(cRow,"적립등급",gfn_decodeURI(rtn["등급"]));
+				ds_list.setColumn(cRow,"적립등급명",gfn_decodeURI(rtn["등급명"]));
+				ds_list.setColumn(cRow,"적립기준",gfn_decodeURI(rtn["지급기준"]));
+				ds_list.setColumn(cRow,"적립율",gfn_decodeURI(rtn["지급율"]));
+				break;
+			
+		}
+		
+		
+	}
+	
+}
+
+/**
+* 설정 초기화
+**/
+function fn_initRnkBtn(obj:Button, e:ClickEventInfo){
+	
+	
+	var cRow = ds_list.rowposition;
+	var colNm = "";
+	var colNm2 = "지급율";
+	var colNm3 = "지급기준";
+	switch(obj.name){
+		case "btn_initLF": // 생보초회등급
+			colNm = "수수료";
+			colNm2 = colNm+colNm2;
+			colNm3 = colNm+colNm3;
+			break;
+		case "btn_initLM": // 생보유지등급
+			colNm = "유지";
+			colNm2 = colNm+colNm2;
+			colNm3 = colNm+colNm3;
+			break;
+		case "btn_initNF": // 손보초회등급
+			colNm = "손보";
+			colNm2 = colNm+colNm2;
+			colNm3 = colNm+colNm3;
+			break;
+		case "btn_initNM": // 손보유지등급
+			colNm = "손보유지";
+			colNm2 = colNm+colNm2;
+			colNm3 = colNm+colNm3;
+			break;                
+		case "btn_initNR": // 일반등급
+			colNm = "일반";
+			colNm2 = colNm+colNm2;
+			colNm3 = colNm+colNm3;
+			break;
+		case "btn_initCR": //자동차등급
+			colNm = "자동차";
+			colNm2 = colNm+colNm2;
+			colNm3 = colNm+colNm3;
+			break;
+		case "btn_initSR": //수수료적립율
+			colNm = "적립";
+			colNm2 = "적립율";
+			colNm3 = "적립기준";
+			break;
+		
+	}
+	
+	ds_list.setColumn(cRow,colNm+"등급","");
+	ds_list.setColumn(cRow,colNm+"등급명","");
+	ds_list.setColumn(cRow,colNm2,"");
+	ds_list.setColumn(cRow,colNm3,"");
+}
+]]></Script>
+  </Form>
+</FDL>

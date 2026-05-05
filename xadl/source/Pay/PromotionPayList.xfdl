@@ -1,0 +1,516 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<FDL version="1.5">
+  <TypeDefinition url="..\default_typedef.xml"/>
+  <Form id="PromotionPayList" classname="PromotionPayList" inheritanceid="" position="absolute 0 0 1041 838" titletext="프로모션 지급내역" onload="fn_onload">
+    <Layouts>
+      <Layout>
+        <PopupDiv id="pdp_commonBtn" text="PopupDiv00" position2="absolute l:1059 w:350 t:126 h:42" positiontype="position2" style="background:lightsteelblue;" visible="false">
+          <Layouts>
+            <Layout>
+              <Button id="btn_excel" taborder="54" text="엑셀" onclick="fn_excel" position2="absolute l:290 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_print" taborder="55" text="출력" onclick="fn_print" position2="absolute l:232 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_search" taborder="56" text="조회" onclick="fn_search" position2="absolute l:175 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_delete" taborder="57" text="삭제" onclick="fn_delete" position2="absolute l:117 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_new" taborder="58" text="신규" onclick="fn_new" position2="absolute l:60 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_save" taborder="59" text="저장" onclick="fn_save" position2="absolute l:3 w:56 t:4 h:34" positiontype="position2"/>
+            </Layout>
+          </Layouts>
+        </PopupDiv>
+        <Static id="stc_40" text="15" visible="false" position="absolute 0 69 1041 84" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <Div id="div_search" taborder="1" position2="absolute l:0 r:0 t:0 h:69" positiontype="position2" scrollbars="none" class="div_WFSA_SearchBg">
+          <Layouts>
+            <Layout>
+              <Static id="sta_dept" text="조직" class="sta_WFSA_Label" position2="absolute l:20 w:43 t:10 h:21" positiontype="position2"/>
+              <Button id="btn_testCommonBtn" taborder="65" visible="false" position2="absolute r:0 w:16 t:1px h:18" positiontype="position2" style="background:cornflowerblue stretch 8,8 left top;"/>
+              <Static id="stc_09" text="20" visible="false" position2="absolute l:0 w:20 t:10 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_35" text="10" visible="false" position2="absolute l:20 r:20 t:0 h:10" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_00" text="15" visible="false" position2="absolute l:78 w:15 t:10 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_23" text="5" visible="false" position2="absolute l:19 w:1001 t:31 h:5" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="sta_cdAuthority00" text="업적년월" class="sta_WFSA_Label" position2="absolute l:20 w:73 t:36 h:21" positiontype="position2"/>
+              <Static id="stc_03" text="15" visible="false" position2="absolute l:78 w:15 t:36 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_01" text="20" visible="false" position2="absolute l:0 w:20 t:36 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_12" text="10" visible="false" position2="absolute l:20 r:20 t:57 h:10" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <exOrgan id="exOrg_dept" taborder="66" position2="absolute l:93 w:601 t:10 h:21" positiontype="position2" text="exOrgan00" scrollbars="none" SetComboCnt="3" SetDeptCode="0000000001" SetCallEvent=""/>
+              <cp_monthCal id="cp_monthCal00" position2="absolute l:93 w:80 t:36 h:21" positiontype="position2" titletext="monthCalendar" taborder="67" text="cp_monthCal00" scrollbars="none"/>
+              <Button id="Button00" taborder="68" text="엑셀2" onclick="div_search_Button00_onclick" position2="absolute r:19 w:40 t:11 h:20" positiontype="position2" tooltiptext="※엑셀 버튼으로 다운로드가 안될시 사용하세요※" style="background:lightgrey;color:dimgray;align:center;font:dotum,8;"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <exGrid id="exGrid00" taborder="3" autoenter="select" useinputpanel="false" cellmovingtype="col" position2="absolute l:1 r:1 t:102 b:1" positiontype="position2" tooltiptype="hover" UseSort="false" UseAllCheck="false" UseFilter="false" UseFixCol="false" UseFind="false" UseExport="false" binddataset="ds_list" cellsizingtype="col" cellsizebandtype="allband" selecttype="area" UseCopy="true">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="40" band="left"/>
+                <Column size="50" band="left"/>
+                <Column size="80" band="left"/>
+                <Column size="80" band="left"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+              </Columns>
+              <Rows>
+                <Row size="24" band="head"/>
+                <Row size="24" band="head"/>
+                <Row size="24"/>
+              </Rows>
+              <Band id="head">
+                <Cell rowspan="2" style="background:#dadadaff;background2:#dadadaff;" text="No" taborder="undefined"/>
+                <Cell col="1" rowspan="2" style="background:#dadadaff;background2:#dadadaff;" text="지역"/>
+                <Cell col="2" rowspan="2" style="background:#dadadaff;background2:#dadadaff;" text="관리지사"/>
+                <Cell col="3" rowspan="2" style="background:#dadadaff;background2:#dadadaff;" text="지점"/>
+                <Cell col="4" colspan="2" text="총계"/>
+                <Cell col="6" colspan="2" text="생보계"/>
+                <Cell col="8" colspan="2" text="손보계"/>
+                <Cell col="10" colspan="2" text="교보생명"/>
+                <Cell col="12" colspan="2" text="삼성생명"/>
+                <Cell col="14" colspan="2" text="한화생명"/>
+                <Cell col="16" colspan="2" text="KDB생명"/>
+                <Cell col="18" colspan="2" text="동양생명"/>
+                <Cell col="20" colspan="2" text="동부생명" taborder="undefined"/>
+                <Cell col="22" colspan="2" text="미래에셋"/>
+                <Cell col="24" colspan="2" text="메트라이프생명"/>
+                <Cell col="26" colspan="2" text="농협생명"/>
+                <Cell col="28" colspan="2" text="라이나생명"/>
+                <Cell col="30" colspan="2" text="흥국생명"/>
+                <Cell col="32" colspan="2" text="신한생명"/>
+                <Cell col="34" colspan="2" text="AIA생명"/>
+                <Cell col="36" colspan="2" text="알리안츠생명"/>
+                <Cell col="38" colspan="2" text="DGB생명"/>
+                <Cell col="40" colspan="2" text="PCA생명"/>
+                <Cell col="42" colspan="2" text="현대라이프"/>
+                <Cell col="44" colspan="2" text="ING생명"/>
+                <Cell col="46" colspan="2" text="KB생명"/>
+                <Cell col="48" colspan="2" text="KB손보"/>
+                <Cell col="50" colspan="2" text="동부화재"/>
+                <Cell col="52" colspan="2" text="현대해상"/>
+                <Cell col="54" colspan="2" text="메리츠화재"/>
+                <Cell col="56" colspan="2" text="흥국화재"/>
+                <Cell col="58" colspan="2" text="삼성화재"/>
+                <Cell col="60" colspan="2" text="MG손보"/>
+                <Cell col="62" colspan="2" text="롯데손보"/>
+                <Cell col="64" colspan="2" text="한화손보"/>
+                <Cell col="66" colspan="2" text="AIG손보"/>
+                <Cell col="68" colspan="2" text="농협손보"/>
+                <Cell row="1" col="4" text="월납P"/>
+                <Cell row="1" col="5" text="프로모션"/>
+                <Cell row="1" col="6" text="월납P"/>
+                <Cell row="1" col="7" text="프로모션"/>
+                <Cell row="1" col="8" text="월납P"/>
+                <Cell row="1" col="9" text="프로모션"/>
+                <Cell row="1" col="10" text="월납P"/>
+                <Cell row="1" col="11" text="프로모션"/>
+                <Cell row="1" col="12" text="월납P"/>
+                <Cell row="1" col="13" text="프로모션"/>
+                <Cell row="1" col="14" text="월납P"/>
+                <Cell row="1" col="15" text="프로모션"/>
+                <Cell row="1" col="16" text="월납P"/>
+                <Cell row="1" col="17" text="프로모션"/>
+                <Cell row="1" col="18" text="월납P"/>
+                <Cell row="1" col="19" text="프로모션"/>
+                <Cell row="1" col="20" text="월납P"/>
+                <Cell row="1" col="21" text="프로모션"/>
+                <Cell row="1" col="22" text="월납P"/>
+                <Cell row="1" col="23" text="프로모션"/>
+                <Cell row="1" col="24" text="월납P"/>
+                <Cell row="1" col="25" text="프로모션"/>
+                <Cell row="1" col="26" text="월납P"/>
+                <Cell row="1" col="27" text="프로모션"/>
+                <Cell row="1" col="28" text="월납P"/>
+                <Cell row="1" col="29" text="프로모션"/>
+                <Cell row="1" col="30" text="월납P"/>
+                <Cell row="1" col="31" text="프로모션"/>
+                <Cell row="1" col="32" text="월납P"/>
+                <Cell row="1" col="33" text="프로모션"/>
+                <Cell row="1" col="34" text="월납P"/>
+                <Cell row="1" col="35" text="프로모션"/>
+                <Cell row="1" col="36" text="월납P"/>
+                <Cell row="1" col="37" text="프로모션"/>
+                <Cell row="1" col="38" text="월납P"/>
+                <Cell row="1" col="39" text="프로모션"/>
+                <Cell row="1" col="40" text="월납P"/>
+                <Cell row="1" col="41" text="프로모션"/>
+                <Cell row="1" col="42" text="월납P"/>
+                <Cell row="1" col="43" text="프로모션"/>
+                <Cell row="1" col="44" text="월납P"/>
+                <Cell row="1" col="45" text="프로모션"/>
+                <Cell row="1" col="46" text="월납P"/>
+                <Cell row="1" col="47" text="프로모션"/>
+                <Cell row="1" col="48" text="월납P"/>
+                <Cell row="1" col="49" text="프로모션"/>
+                <Cell row="1" col="50" text="월납P"/>
+                <Cell row="1" col="51" text="프로모션"/>
+                <Cell row="1" col="52" text="월납P"/>
+                <Cell row="1" col="53" text="프로모션"/>
+                <Cell row="1" col="54" text="월납P"/>
+                <Cell row="1" col="55" text="프로모션"/>
+                <Cell row="1" col="56" text="월납P"/>
+                <Cell row="1" col="57" text="프로모션"/>
+                <Cell row="1" col="58" text="월납P"/>
+                <Cell row="1" col="59" text="프로모션"/>
+                <Cell row="1" col="60" text="월납P"/>
+                <Cell row="1" col="61" text="프로모션"/>
+                <Cell row="1" col="62" text="월납P"/>
+                <Cell row="1" col="63" text="프로모션"/>
+                <Cell row="1" col="64" text="월납P"/>
+                <Cell row="1" col="65" text="프로모션"/>
+                <Cell row="1" col="66" text="월납P"/>
+                <Cell row="1" col="67" text="프로모션"/>
+                <Cell row="1" col="68" text="월납P"/>
+                <Cell row="1" col="69" text="프로모션"/>
+              </Band>
+              <Band id="body">
+                <Cell style="align:center;" expr="currow+1"/>
+                <Cell col="1" style="background:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');background2:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');" text="bind:지역명" suppress="1"/>
+                <Cell col="2" style="background:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');background2:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');" text="bind:관리지사명" suppress="2"/>
+                <Cell col="3" style="background:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');background2:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');" text="bind:점포명"/>
+                <Cell col="4" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');background2:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');" text="bind:생손보전체_월납P"/>
+                <Cell col="5" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');background2:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');" text="bind:생손보전체_프로모션"/>
+                <Cell col="6" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');background2:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');" text="bind:생보전체_월납P"/>
+                <Cell col="7" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');background2:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');" text="bind:생보전체_프로모션"/>
+                <Cell col="8" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');background2:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');" text="bind:손보전체_월납P"/>
+                <Cell col="9" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');background2:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');" text="bind:손보전체_프로모션"/>
+                <Cell col="10" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');background2:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');" text="bind:교보생명_월납P"/>
+                <Cell col="11" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');background2:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');" text="bind:교보생명_프로모션"/>
+                <Cell col="12" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');background2:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');" text="bind:삼성생명_월납P"/>
+                <Cell col="13" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');background2:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');" text="bind:삼성생명_프로모션"/>
+                <Cell col="14" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');background2:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');" text="bind:한화생명_월납P"/>
+                <Cell col="15" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');background2:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');" text="bind:한화생명_프로모션"/>
+                <Cell col="16" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');background2:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');" text="bind:KDB생명_월납P"/>
+                <Cell col="17" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');background2:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');" text="bind:KDB생명_프로모션"/>
+                <Cell col="18" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');background2:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');" text="bind:동양생명_월납P"/>
+                <Cell col="19" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');background2:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');" text="bind:동양생명_프로모션"/>
+                <Cell col="20" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');background2:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');" text="bind:동부생명_월납P"/>
+                <Cell col="21" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');background2:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');" text="bind:동부생명_프로모션"/>
+                <Cell col="22" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');background2:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');" text="bind:미래에셋_월납P"/>
+                <Cell col="23" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');background2:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');" text="bind:미래에셋_프로모션"/>
+                <Cell col="24" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');background2:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');" text="bind:메트라이프생명_월납P"/>
+                <Cell col="25" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');background2:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');" text="bind:메트라이프생명_프로모션"/>
+                <Cell col="26" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');background2:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');" text="bind:농협생명_월납P"/>
+                <Cell col="27" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');background2:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');" text="bind:농협생명_프로모션"/>
+                <Cell col="28" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');background2:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');" text="bind:라이나생명_월납P"/>
+                <Cell col="29" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');background2:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');" text="bind:라이나생명_프로모션"/>
+                <Cell col="30" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');background2:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');" text="bind:흥국생명_월납P"/>
+                <Cell col="31" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');background2:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');" text="bind:흥국생명_프로모션"/>
+                <Cell col="32" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');background2:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');" text="bind:신한생명_월납P"/>
+                <Cell col="33" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');background2:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');" text="bind:신한생명_프로모션"/>
+                <Cell col="34" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');background2:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');" text="bind:AIA생명_월납P"/>
+                <Cell col="35" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');background2:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');" text="bind:AIA생명_프로모션"/>
+                <Cell col="36" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');background2:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');" text="bind:알리안츠생명_월납P"/>
+                <Cell col="37" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');background2:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');" text="bind:알리안츠생명_프로모션"/>
+                <Cell col="38" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');background2:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');" text="bind:DGB생명_월납P"/>
+                <Cell col="39" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');background2:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');" text="bind:DGB생명_프로모션"/>
+                <Cell col="40" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');background2:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');" text="bind:PCA생명_월납P"/>
+                <Cell col="41" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');background2:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');" text="bind:PCA생명_프로모션"/>
+                <Cell col="42" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');background2:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');" text="bind:현대라이프_월납P"/>
+                <Cell col="43" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');background2:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');" text="bind:현대라이프_프로모션"/>
+                <Cell col="44" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');background2:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');" text="bind:ING생명_월납P"/>
+                <Cell col="45" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');background2:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');" text="bind:ING생명_프로모션"/>
+                <Cell col="46" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');background2:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');" text="bind:KB생명_월납P"/>
+                <Cell col="47" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');background2:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');" text="bind:KB생명_프로모션"/>
+                <Cell col="48" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');background2:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');" text="bind:KB손보_월납P"/>
+                <Cell col="49" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');background2:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');" text="bind:KB손보_프로모션"/>
+                <Cell col="50" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');background2:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');" text="bind:동부화재_월납P"/>
+                <Cell col="51" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');background2:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');" text="bind:동부화재_프로모션"/>
+                <Cell col="52" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');background2:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');" text="bind:현대해상_월납P"/>
+                <Cell col="53" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');background2:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');" text="bind:현대해상_프로모션"/>
+                <Cell col="54" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');background2:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');" text="bind:메리츠화재_월납P"/>
+                <Cell col="55" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');background2:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');" text="bind:메리츠화재_프로모션"/>
+                <Cell col="56" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');background2:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');" text="bind:흥국화재_월납P"/>
+                <Cell col="57" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');background2:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');" text="bind:흥국화재_프로모션"/>
+                <Cell col="58" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');background2:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');" text="bind:삼성화재_월납P"/>
+                <Cell col="59" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');background2:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');" text="bind:삼성화재_프로모션"/>
+                <Cell col="60" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');background2:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');" text="bind:MG손보_월납P"/>
+                <Cell col="61" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');background2:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');" text="bind:MG손보_프로모션"/>
+                <Cell col="62" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');background2:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');" text="bind:롯데손보_월납P"/>
+                <Cell col="63" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');background2:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');" text="bind:롯데손보_프로모션"/>
+                <Cell col="64" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');background2:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');" text="bind:한화손보_월납P"/>
+                <Cell col="65" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');background2:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');" text="bind:한화손보_프로모션"/>
+                <Cell col="66" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');background2:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');" text="bind:AIG손보_월납P"/>
+                <Cell col="67" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');background2:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');" text="bind:AIG손보_프로모션"/>
+                <Cell col="68" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');background2:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');" text="bind:농협손보_월납P"/>
+                <Cell col="69" displaytype="number" style="align:right;padding:0 5 0 0;background:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');background2:EXPR(NO_SORT2== '1' ? 'lavender': NO_SORT2== '3' ? '#f5deb3cc':  NO_SORT2== '4' ? 'lavenderblush':'');" text="bind:농협손보_프로모션"/>
+              </Band>
+            </Format>
+          </Formats>
+        </exGrid>
+        <Static id="sta_gridListCnt" text="[총 &lt;b v='true'&gt;0&lt;/b&gt; 건]" usedecorate="true" class="sta_WF_GridCount" position2="absolute r:2 w:108 t:81 h:18" positiontype="position2"/>
+        <Static id="stc_01" text="3" visible="false" position="absolute 766 99 1040 102" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+      </Layout>
+    </Layouts>
+    <Objects>
+      <Dataset id="ds_list" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="지역코드" type="STRING" size="10"/>
+          <Column id="지역명" type="STRING" size="50"/>
+          <Column id="관리지사코드" type="STRING" size="10"/>
+          <Column id="관리지사명" type="STRING" size="50"/>
+          <Column id="점포코드" type="STRING" size="10"/>
+          <Column id="점포명" type="STRING" size="50"/>
+          <Column id="NO_SORT1" type="INT" size="11"/>
+          <Column id="NO_SORT2" type="INT" size="11"/>
+          <Column id="순서3" type="STRING" size="20"/>
+          <Column id="생손보전체_월납P" type="BIGDECIMAL" size="20"/>
+          <Column id="생손보전체_프로모션" type="BIGDECIMAL" size="20"/>
+          <Column id="생보전체_월납P" type="BIGDECIMAL" size="20"/>
+          <Column id="생보전체_프로모션" type="BIGDECIMAL" size="20"/>
+          <Column id="손보전체_월납P" type="BIGDECIMAL" size="20"/>
+          <Column id="손보전체_프로모션" type="BIGDECIMAL" size="20"/>
+          <Column id="교보생명_월납P" type="BIGDECIMAL" size="20"/>
+          <Column id="교보생명_프로모션" type="BIGDECIMAL" size="20"/>
+          <Column id="삼성생명_월납P" type="BIGDECIMAL" size="20"/>
+          <Column id="삼성생명_프로모션" type="BIGDECIMAL" size="20"/>
+          <Column id="한화생명_월납P" type="BIGDECIMAL" size="20"/>
+          <Column id="한화생명_프로모션" type="BIGDECIMAL" size="20"/>
+          <Column id="KDB생명_월납P" type="BIGDECIMAL" size="20"/>
+          <Column id="KDB생명_프로모션" type="BIGDECIMAL" size="20"/>
+          <Column id="동양생명_월납P" type="BIGDECIMAL" size="20"/>
+          <Column id="동양생명_프로모션" type="BIGDECIMAL" size="20"/>
+          <Column id="동부생명_월납P" type="BIGDECIMAL" size="20"/>
+          <Column id="동부생명_프로모션" type="BIGDECIMAL" size="20"/>
+          <Column id="메트라이프생명_월납P" type="BIGDECIMAL" size="20"/>
+          <Column id="메트라이프생명_프로모션" type="BIGDECIMAL" size="20"/>
+          <Column id="농협생명_월납P" type="BIGDECIMAL" size="20"/>
+          <Column id="농협생명_프로모션" type="BIGDECIMAL" size="20"/>
+          <Column id="라이나생명_월납P" type="BIGDECIMAL" size="20"/>
+          <Column id="라이나생명_프로모션" type="BIGDECIMAL" size="20"/>
+          <Column id="흥국생명_월납P" type="BIGDECIMAL" size="20"/>
+          <Column id="흥국생명_프로모션" type="BIGDECIMAL" size="20"/>
+          <Column id="미래에셋_월납P" type="BIGDECIMAL" size="20"/>
+          <Column id="미래에셋_프로모션" type="BIGDECIMAL" size="20"/>
+          <Column id="신한생명_월납P" type="BIGDECIMAL" size="20"/>
+          <Column id="신한생명_프로모션" type="BIGDECIMAL" size="20"/>
+          <Column id="AIA생명_월납P" type="BIGDECIMAL" size="20"/>
+          <Column id="AIA생명_프로모션" type="BIGDECIMAL" size="20"/>
+          <Column id="알리안츠생명_월납P" type="BIGDECIMAL" size="20"/>
+          <Column id="알리안츠생명_프로모션" type="BIGDECIMAL" size="20"/>
+          <Column id="DGB생명_월납P" type="BIGDECIMAL" size="20"/>
+          <Column id="DGB생명_프로모션" type="BIGDECIMAL" size="20"/>
+          <Column id="PCA생명_월납P" type="BIGDECIMAL" size="20"/>
+          <Column id="PCA생명_프로모션" type="BIGDECIMAL" size="20"/>
+          <Column id="현대라이프_월납P" type="BIGDECIMAL" size="20"/>
+          <Column id="현대라이프_프로모션" type="BIGDECIMAL" size="20"/>
+          <Column id="ING생명_월납P" type="BIGDECIMAL" size="20"/>
+          <Column id="ING생명_프로모션" type="BIGDECIMAL" size="20"/>
+          <Column id="KB생명_월납P" type="BIGDECIMAL" size="20"/>
+          <Column id="KB생명_프로모션" type="BIGDECIMAL" size="20"/>
+          <Column id="KB손보_월납P" type="BIGDECIMAL" size="20"/>
+          <Column id="KB손보_프로모션" type="BIGDECIMAL" size="20"/>
+          <Column id="동부화재_월납P" type="BIGDECIMAL" size="20"/>
+          <Column id="동부화재_프로모션" type="BIGDECIMAL" size="20"/>
+          <Column id="현대해상_월납P" type="BIGDECIMAL" size="20"/>
+          <Column id="현대해상_프로모션" type="BIGDECIMAL" size="20"/>
+          <Column id="메리츠화재_월납P" type="BIGDECIMAL" size="20"/>
+          <Column id="메리츠화재_프로모션" type="BIGDECIMAL" size="20"/>
+          <Column id="흥국화재_월납P" type="BIGDECIMAL" size="20"/>
+          <Column id="흥국화재_프로모션" type="BIGDECIMAL" size="20"/>
+          <Column id="삼성화재_월납P" type="BIGDECIMAL" size="20"/>
+          <Column id="삼성화재_프로모션" type="BIGDECIMAL" size="20"/>
+          <Column id="MG손보_월납P" type="BIGDECIMAL" size="20"/>
+          <Column id="MG손보_프로모션" type="BIGDECIMAL" size="20"/>
+          <Column id="롯데손보_월납P" type="BIGDECIMAL" size="20"/>
+          <Column id="롯데손보_프로모션" type="BIGDECIMAL" size="20"/>
+          <Column id="한화손보_월납P" type="BIGDECIMAL" size="20"/>
+          <Column id="한화손보_프로모션" type="BIGDECIMAL" size="20"/>
+          <Column id="AIG손보_월납P" type="BIGDECIMAL" size="20"/>
+          <Column id="AIG손보_프로모션" type="BIGDECIMAL" size="20"/>
+          <Column id="농협손보_월납P" type="BIGDECIMAL" size="20"/>
+          <Column id="농협손보_프로모션" type="BIGDECIMAL" size="20"/>
+        </ColumnInfo>
+      </Dataset>
+    </Objects>
+    <Script type="xscript4.0"><![CDATA[// /********************************************************************************
+//  * Name			: PromotionPayList.xfdl
+//  * Title			: 프로모션 지급내역
+//  * Desc			: 프로모션 지급내역
+//  * 작성자		: S.H.J
+//  * 작성일		: 2016.06.28
+//  * 변경사항	:  
+//  *******************************************************************************/
+/*===============================================================================
+ * 1.FORM 변수 선언 영역
+ *=============================================================================*/
+ include "lib::comLib.xjs"; //공통함수 호출
+ 
+/*===============================================================================
+ * 2. Form oninit/onload event 처리
+ *=============================================================================*/
+/**
+ * 화면 온로드 이벤트
+ */
+function fn_onload(obj:Form, e:LoadEventInfo)
+{
+	gfn_loadForm(obj);
+	
+	// 기본적으로 전월 셋팅.//////////////////////
+    div_search.cp_monthCal00.setData(gv_LastMonth);
+    /////////////////////////////////////////////////
+    
+    //Excel2받기 권한설정
+	 if (fv_btnYN_excel =='T'){
+	     div_search.Button00.visible = true;
+	 }
+	 else {
+	     div_search.Button00.visible = false;
+	 }
+
+}  
+
+/*===============================================================================
+ * 3.FORM 공통 FUNCTION 영역 
+ *=============================================================================*/
+ /**
+ * 사용자정보 조회
+ */ 
+ function fn_search()
+{	
+	var sDeptCd = fn_ogranLastVal(); 
+	var sYYMM 	= div_search.cp_monthCal00.getData();
+		
+		fsp_clear();
+		fsp_addSearch("pay:PromotionPayList_s", false);
+		// connect the server 
+		fsp_callService(
+			""
+			,""
+			,""	// inDs
+			,"ds_list=ds_output"	// outDs
+			,"업적년월="+sYYMM+" 점포코드="+sDeptCd// args 
+			,"fn_afterSearch"
+			,true
+			);
+
+}
+
+ /**
+ * 출력
+ */
+
+function fn_print()
+{
+this. print(false);
+}
+
+/**
+ * 엑셀 다운로드 호출
+ */
+function fn_excel() {
+
+	if(comSys.showMsg(" 엑셀Export 작업을 진행하시겠습니까?","Q")){ 
+      comSys.exportExcel2(exGrid00, "","Sheet1",false);   
+	}
+	
+}
+
+/*===============================================================================
+* 4.CALLBACK 콜백 처리부분
+*=============================================================================*/
+/**
+ * 조회 콜백
+ */
+function fn_afterSearch(ErrorCode, ErrorMsg) 
+{	
+   sta_gridListCnt.text = comSys.getGridRowCntText(ds_list);
+  
+}
+/*===============================================================================
+* 5.사용자 FUNCTION 영역
+*=============================================================================*/
+
+/**
+ * 선택된 조직 최종값
+ */
+ function fn_ogranLastVal()
+{
+   var aData = div_search.exOrg_dept.getData();
+   var sDeptCd = "";
+
+   for(var i=0; i<aData.length; i++)
+   {
+        if(!Base.isEmpty(aData[i].code))  sDeptCd = aData[i].code;
+   }
+   
+   if(sDeptCd ==''){
+      sDeptCd = '0000000001';  /// 회사전체...
+      //comSys.showMsg("E0002","W",["조직을 선택하세요"]);
+   }
+   return sDeptCd;
+ } 
+ 
+/*===============================================================================
+* 6.각 COMPONENT 별 EVENT 영역
+*=============================================================================*/
+
+function div_search_Button00_onclick(obj:Button,  e:ClickEventInfo)
+{
+	var GridNam = exGrid00;
+	
+	if(comSys.showMsg(" 엑셀Export 작업을 진행하시겠습니까?","Q")){ 
+		  comSys.exportExcel3(GridNam, "","Sheet1",false);   
+    }
+}
+]]></Script>
+  </Form>
+</FDL>

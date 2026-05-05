@@ -1,0 +1,1480 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<FDL version="1.5">
+  <TypeDefinition url="..\default_typedef.xml"/>
+  <Form id="DivisionGuaranteeOverShortsVer3" classname="DivisionGuaranteeOverShortsVer3" inheritanceid="" position="absolute 0 0 1041 838" titletext="지사입보현황" onload="fn_onload">
+    <Layouts>
+      <Layout>
+        <Static id="stc_40" text="15" visible="false" position="absolute 0 69 1041 84" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <PopupDiv id="pdp_commonBtn" text="PopupDiv00" position2="absolute l:1059 w:350 t:126 h:42" positiontype="position2" style="background:lightsteelblue;" visible="false">
+          <Layouts>
+            <Layout>
+              <Button id="btn_excel" taborder="24" text="엑셀" onclick="fn_excel" position2="absolute l:290 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_print" taborder="25" text="출력" onclick="fn_print" position2="absolute l:232 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_search" taborder="26" text="조회" onclick="fn_search" position2="absolute l:175 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_delete" taborder="27" text="삭제" onclick="fn_delete" position2="absolute l:117 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_new" taborder="28" text="신규" onclick="fn_new" position2="absolute l:60 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_save" taborder="29" text="저장" onclick="fn_save" position2="absolute l:3 w:56 t:4 h:34" positiontype="position2"/>
+            </Layout>
+          </Layouts>
+        </PopupDiv>
+        <Static id="st_STitle" text="지사입보현황" class="sta_WF_SubTitle" position2="absolute l:2 w:183 t:92 h:21" positiontype="position2"/>
+        <Static id="stc_00" text="3" visible="false" position="absolute 765 111 1039 114" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <Div id="div_search" taborder="5" position2="absolute l:0 r:0 t:0 h:69" positiontype="position2" scrollbars="none" class="div_WFSA_SearchBg">
+          <Layouts>
+            <Layout>
+              <Static id="sta_dept" text="조직" class="sta_WFSA_Label" position2="absolute l:20 w:43 t:10 h:21" positiontype="position2"/>
+              <Button id="btn_testCommonBtn" taborder="33" visible="false" position2="absolute r:0 w:16 t:1px h:18" style="background:cornflowerblue stretch 8,8 left top;" positiontype="position2"/>
+              <Static id="stc_09" text="20" visible="false" position2="absolute l:0 w:20 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_15" text="5" visible="false" position2="absolute l:20 r:20 t:31 h:5" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_35" text="10" visible="false" position2="absolute l:20 r:20 t:0 h:10" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_00" text="15" visible="false" position2="absolute l:88 w:15 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <exOrgan id="exOrg_dept" taborder="0" position2="absolute l:103 w:434 t:10 h:21" scrollbars="none" SetComboCnt="2" SetDeptCode="0000000001" SetCallEvent="" positiontype="position2">
+                <Layouts>
+                  <Layout width="434" height="21"/>
+                </Layouts>
+              </exOrgan>
+              <Static id="sta_cdAuthority00" text="기준년월" class="sta_WFSA_Label" position2="absolute l:20 w:69 t:36 h:21" positiontype="position2"/>
+              <Static id="stc_01" text="10" visible="false" position2="absolute l:20 r:20 t:57 h:10" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_06" text="15" visible="false" position2="absolute l:203 w:15 t:36 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_02" text="15" visible="false" position2="absolute l:407 w:15 t:10 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="stc_04" text="15" visible="false" position2="absolute l:88 w:15 t:36 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <Static id="sta_cdAuthority02" text="컬럼표시" class="sta_WFSA_Label" position2="absolute l:218 w:69 t:36 h:21" positiontype="position2"/>
+              <Static id="stc_05" text="15" visible="false" position2="absolute l:293 w:15 t:36 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+              <CheckBox id="CheckBox00" taborder="35" text="입보내역(1/3)" position2="absolute l:308 w:99 t:36 h:21" positiontype="position2" value="true" truevalue="T" falsevalue="F" onchanged="CheckBox_onchanged"/>
+              <CheckBox id="CheckBox01" taborder="36" text="담보내역" position2="absolute l:420 w:75 t:36 h:21" positiontype="position2" value="true" truevalue="T" falsevalue="F" onchanged="CheckBox_onchanged"/>
+              <CheckBox id="CheckBox02" taborder="37" text="산출내역" position2="absolute l:513 w:83 t:36 h:21" positiontype="position2" value="true" truevalue="T" falsevalue="F" onchanged="CheckBox_onchanged"/>
+              <cp_monthCal id="cp_monthCal00" position2="absolute l:103 w:80 t:36 h:21" positiontype="position2" titletext="monthCalendar" taborder="38" text="cp_monthCal00" scrollbars="none"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <exGrid id="exGrid00" taborder="6" binddataset="ds_list" autoenter="select" useinputpanel="false" cellsizingtype="col" cellmovingtype="col" position2="absolute l:1 r:1 t:114 b:2" positiontype="position2" tooltiptype="hover" style="align:center;" UseSort="true" UseAllCheck="true" UseFilter="true" UseFixCol="true" UseFind="true" UseExport="true" cellsizebandtype="allband" suppresslevel="allcompare" usecontrolkey="true" oncelldblclick="exGrid00_oncelldblclick" oncellclick="exGrid00_oncellclick" onheadclick="exGrid00_onheadclick">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="28" band="left"/>
+                <Column size="35" band="left"/>
+                <Column size="40" band="left"/>
+                <Column size="50" band="left"/>
+                <Column size="75"/>
+                <Column size="70"/>
+                <Column size="85"/>
+                <Column size="110"/>
+                <Column size="110"/>
+                <Column size="110"/>
+                <Column size="70"/>
+                <Column size="110"/>
+                <Column size="110"/>
+                <Column size="110"/>
+                <Column size="110"/>
+                <Column size="110"/>
+                <Column size="110"/>
+                <Column size="110"/>
+                <Column size="110"/>
+                <Column size="110"/>
+                <Column size="110"/>
+                <Column size="110"/>
+                <Column size="110"/>
+                <Column size="110"/>
+                <Column size="110"/>
+                <Column size="110"/>
+                <Column size="110"/>
+                <Column size="110"/>
+                <Column size="110"/>
+                <Column size="110"/>
+                <Column size="110"/>
+                <Column size="110"/>
+                <Column size="110"/>
+              </Columns>
+              <Rows>
+                <Row size="24" band="head"/>
+                <Row size="24" band="head"/>
+                <Row size="31" band="head"/>
+                <Row size="24"/>
+                <Row size="24" band="summ"/>
+              </Rows>
+              <Band id="head">
+                <Cell rowspan="3" displaytype="checkbox" edittype="checkbox" style="align:center;"/>
+                <Cell col="1" rowspan="3" text="No"/>
+                <Cell col="2" rowspan="2" colspan="2" text="소속"/>
+                <Cell col="4" rowspan="3" text="개설구분"/>
+                <Cell col="5" rowspan="3" text="지사장"/>
+                <Cell col="6" rowspan="3" text="개설일자"/>
+                <Cell col="7" colspan="5" text="입보현황"/>
+                <Cell col="12" colspan="16" text="담보내역(계약입보+이관담보+관심계약입보)"/>
+                <Cell col="28" colspan="5" text="입보금 산출내역"/>
+                <Cell row="1" col="7" rowspan="2" text="확정액"/>
+                <Cell row="1" col="8" rowspan="2" text="산출액"/>
+                <Cell row="1" col="9" rowspan="2" text="입보액"/>
+                <Cell row="1" col="10" rowspan="2" text="입보율&#13;&#10;(%)"/>
+                <Cell row="1" col="11" rowspan="2" text="과부족"/>
+                <Cell row="1" col="12" colspan="10" text="지사" taborder="undefined"/>
+                <Cell row="1" col="22" colspan="6" text="지점"/>
+                <Cell row="1" col="28" rowspan="2" text="합계"/>
+                <Cell row="1" col="29" colspan="3" text="수수료"/>
+                <Cell row="1" col="32" rowspan="2" text="당월예상&#13;&#10;수수료"/>
+                <Cell row="2" col="2" text="본부"/>
+                <Cell row="2" col="3" text="지사"/>
+                <Cell row="2" col="12" text="근저당&#13;&#10;설정액"/>
+                <Cell row="2" col="13" text="근저당&#13;&#10;시가미달"/>
+                <Cell row="2" col="14" text="질권설정"/>
+                <Cell row="2" col="15" text="현금예치"/>
+                <Cell row="2" col="16" text="회사주식"/>
+                <Cell row="2" col="17" text="위험충당금&#13;&#10;(0.5%)"/>
+                <Cell row="2" col="18" text="위험충당금&#13;&#10;(환급)"/>
+                <Cell row="2" col="19" text="위험충당금&#13;&#10;(잔액)"/>
+                <Cell row="2" col="20" text="분급잔액"/>
+                <Cell row="2" col="21" text="직3평균수수료&#13;&#10;(20%)"/>
+                <Cell row="2" col="22" text="근저당&#13;&#10;설정액"/>
+                <Cell row="2" col="23" text="근저당&#13;&#10;시가미달"/>
+                <Cell row="2" col="24" text="질권설정"/>
+                <Cell row="2" col="25" text="현금예치"/>
+                <Cell row="2" col="26" text="분급잔액"/>
+                <Cell row="2" col="27" text="직3평균수수료&#13;&#10;(20%)"/>
+                <Cell row="2" col="29" text="전월"/>
+                <Cell row="2" col="30" text="전전월"/>
+                <Cell row="2" col="31" text="전전전월"/>
+              </Band>
+              <Band id="body">
+                <Cell displaytype="checkbox" edittype="checkbox" text="bind:체크"/>
+                <Cell col="1" style="align:center;background2:#f8f3e6ff;color:BIND(색상);color2:BIND(색상);font:BIND(폰트);" text="expr:currow+1"/>
+                <Cell col="2" displaytype="combo" style="background2:#f8f3e6ff;color:BIND(색상);color2:BIND(색상);font:BIND(폰트);" text="bind:본부" suppress="1" combodataset="ds_dept" combocodecol="점포코드" combodatacol="점포명"/>
+                <Cell col="3" displaytype="combo" style="background2:#f8f3e6ff;color:BIND(색상);color2:BIND(색상);font:BIND(폰트);" text="bind:지사" combodataset="ds_dept" combocodecol="점포코드" combodatacol="점포명"/>
+                <Cell col="4" displaytype="combo" style="align:center;background2:#f8f3e6ff;color:BIND(색상);color2:BIND(색상);font:BIND(폰트);" text="bind:점포구분" combodataset="ds_IS21" combocodecol="CD_CODE" combodatacol="NM_CODE"/>
+                <Cell col="5" displaytype="normal" edittype="none" style="align:center;background2:#f8f3e6ff;color:BIND(색상);color2:BIND(색상);font:BIND(폰트);" text="bind:점포장"/>
+                <Cell col="6" displaytype="date" style="align:center;background2:#f8f3e6ff;color:BIND(색상);color2:BIND(색상);font:BIND(폰트);" text="bind:설립승인일"/>
+                <Cell col="7" displaytype="normal" style="align:right;background:#ffffccff;background2:#ffffccff;color:BIND(색상);color2:BIND(색상);font:BIND(폰트);" text="bind:확정액3분의1"/>
+                <Cell col="8" displaytype="normal" style="align:right;background2:#f8f3e6ff;color:BIND(색상);color2:BIND(색상);font:BIND(폰트);" text="bind:산출액3분의1"/>
+                <Cell col="9" displaytype="normal" style="align:right;background:#ffffccff;background2:#ffffccff;color:BIND(색상);color2:BIND(색상);font:BIND(폰트);" text="bind:입보총액"/>
+                <Cell col="10" style="align:right;color:BIND(색상);color2:BIND(색상);font:BIND(폰트);" text="bind:입보율" mask="###,##0.0"/>
+                <Cell col="11" displaytype="normal" style="align:right;background:#ffffccff;background2:#ffffccff;color:BIND(색상);color2:BIND(색상);font:BIND(폰트);" text="bind:과부족3분의1"/>
+                <Cell col="12" style="align:right;background2:#f8f3e6ff;color:BIND(색상);color2:BIND(색상);font:BIND(폰트);" text="bind:근저당권"/>
+                <Cell col="13" style="align:right;background2:#f8f3e6ff;color:BIND(색상);color2:BIND(색상);font:BIND(폰트);" text="bind:근저당과부족"/>
+                <Cell col="14" style="align:right;background2:#f8f3e6ff;color:BIND(색상);color2:BIND(색상);font:BIND(폰트);" text="bind:질권설정"/>
+                <Cell col="15" style="align:right;background2:#f8f3e6ff;color:BIND(색상);color2:BIND(색상);font:BIND(폰트);" text="bind:현금예치"/>
+                <Cell col="16" style="align:right;background2:#f8f3e6ff;color:BIND(색상);color2:BIND(색상);font:BIND(폰트);" text="bind:회사주식"/>
+                <Cell col="17" style="align:right;background2:#f8f3e6ff;color:BIND(색상);color2:BIND(색상);font:BIND(폰트);" text="bind:위험충당금"/>
+                <Cell col="18" style="align:right;background2:#f8f3e6ff;color:BIND(색상);color2:BIND(색상);font:BIND(폰트);" text="bind:위험충당금환급"/>
+                <Cell col="19" style="align:right;background2:#f8f3e6ff;color:BIND(색상);color2:BIND(색상);font:BIND(폰트);" text="bind:위험충당금잔액"/>
+                <Cell col="20"/>
+                <Cell col="21" style="align:right;background2:#f8f3e6ff;color:BIND(색상);color2:BIND(색상);font:BIND(폰트);" text="bind:직3평균수수료20p"/>
+                <Cell col="22" style="align:right;background2:#f8f3e6ff;color:BIND(색상);color2:BIND(색상);font:BIND(폰트);" text="bind:예하지점근저당권"/>
+                <Cell col="23" style="align:right;background2:#f8f3e6ff;color:BIND(색상);color2:BIND(색상);font:BIND(폰트);" text="bind:예하지점근저당과부족"/>
+                <Cell col="24" style="align:right;background2:#f8f3e6ff;color:BIND(색상);color2:BIND(색상);font:BIND(폰트);" text="bind:예하지점질권설정"/>
+                <Cell col="25" style="align:right;background2:#f8f3e6ff;color:BIND(색상);color2:BIND(색상);font:BIND(폰트);" text="bind:예하지점현금예치"/>
+                <Cell col="26"/>
+                <Cell col="27" style="align:right;background2:#f8f3e6ff;color:BIND(색상);color2:BIND(색상);font:BIND(폰트);" text="bind:예하지점직3평균수수료20p"/>
+                <Cell col="28" style="align:right;background2:#f8f3e6ff;color:BIND(색상);color2:BIND(색상);font:BIND(폰트);" text="bind:입보금합계"/>
+                <Cell col="29" style="align:right;background2:#f8f3e6ff;color:BIND(색상);color2:BIND(색상);font:BIND(폰트);" text="bind:전월수수료"/>
+                <Cell col="30" style="align:right;background2:#f8f3e6ff;color:BIND(색상);color2:BIND(색상);font:BIND(폰트);" text="bind:전전월수수료"/>
+                <Cell col="31" style="align:right;background2:#f8f3e6ff;color:BIND(색상);color2:BIND(색상);font:BIND(폰트);" text="bind:전전전월수수료"/>
+                <Cell col="32" style="align:right;background2:#f8f3e6ff;color:BIND(색상);color2:BIND(색상);font:BIND(폰트);" text="bind:당월예상수수료"/>
+              </Band>
+              <Band id="summary">
+                <Cell/>
+                <Cell col="1" style="color:red;"/>
+                <Cell col="2"/>
+                <Cell col="3"/>
+                <Cell col="4"/>
+                <Cell col="5"/>
+                <Cell col="6"/>
+                <Cell col="7" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(확정액3분의1)')"/>
+                <Cell col="8" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(산출액3분의1)')"/>
+                <Cell col="9" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(입보총액)')"/>
+                <Cell col="10" displaytype="number" style="align:right;padding:0 6 0 0;color:red;"/>
+                <Cell col="11" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(과부족3분의1)')"/>
+                <Cell col="12" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(근저당권)')"/>
+                <Cell col="13" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(근저당과부족)')"/>
+                <Cell col="14" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(질권설정)')"/>
+                <Cell col="15" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(현금예치)')"/>
+                <Cell col="16" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(회사주식)')"/>
+                <Cell col="17" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(위험충당금)')"/>
+                <Cell col="18" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(위험충당금환급)')"/>
+                <Cell col="19" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(위험충당금잔액)')"/>
+                <Cell col="20"/>
+                <Cell col="21" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(직3평균수수료20p)')"/>
+                <Cell col="22" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(예하지점근저당권)')"/>
+                <Cell col="23" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(예하지점근저당과부족)')"/>
+                <Cell col="24" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(예하지점질권설정)')"/>
+                <Cell col="25" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(예하지점현금예치)')"/>
+                <Cell col="26"/>
+                <Cell col="27" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(예하지점직3평균수수료20p)')"/>
+                <Cell col="28" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(입보금합계)')"/>
+                <Cell col="29" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(전월수수료)')"/>
+                <Cell col="30" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(전전월수수료)')"/>
+                <Cell col="31" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(전전전월수수료)')"/>
+                <Cell col="32" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(당월예산수수료)')"/>
+              </Band>
+            </Format>
+            <Format id="1">
+              <Columns>
+                <Column size="35" band="left"/>
+                <Column size="50" band="left"/>
+                <Column size="50" band="left"/>
+                <Column size="75"/>
+                <Column size="70"/>
+                <Column size="75"/>
+              </Columns>
+              <Rows>
+                <Row size="24" band="head"/>
+                <Row size="24" band="head"/>
+                <Row size="28" band="head"/>
+                <Row size="24"/>
+                <Row size="24" band="summ"/>
+              </Rows>
+              <Band id="head">
+                <Cell rowspan="3" text="No" taborder="undefined"/>
+                <Cell col="1" rowspan="2" colspan="2" text="소속" taborder="undefined"/>
+                <Cell col="3" rowspan="3" text="개설구분" taborder="undefined"/>
+                <Cell col="4" rowspan="3" text="지사장" taborder="undefined"/>
+                <Cell col="5" rowspan="3" text="개설일자" taborder="undefined"/>
+                <Cell row="2" col="1" text="본부" taborder="undefined"/>
+                <Cell row="2" col="2" text="지사" taborder="undefined"/>
+              </Band>
+              <Band id="body">
+                <Cell style="align:center;background2:#f8f3e6ff;" text="expr:currow+1"/>
+                <Cell col="1" displaytype="combo" style="background2:#f8f3e6ff;" text="bind:본부" suppress="1" combodataset="ds_dept" combocodecol="점포코드" combodatacol="점포명"/>
+                <Cell col="2" displaytype="combo" style="background2:#f8f3e6ff;" text="bind:지사" combodataset="ds_dept" combocodecol="점포코드" combodatacol="점포명"/>
+                <Cell col="3" displaytype="combo" style="align:center;background2:#f8f3e6ff;" text="bind:점포구분" combodataset="ds_IS21" combocodecol="CD_CODE" combodatacol="NM_CODE"/>
+                <Cell col="4" displaytype="normal" edittype="none" style="align:center;background2:#f8f3e6ff;" text="bind:점포장"/>
+                <Cell col="5" displaytype="date" style="align:center;background2:#f8f3e6ff;" text="bind:설립승인일"/>
+              </Band>
+              <Band id="summary">
+                <Cell style="color:red;"/>
+                <Cell col="1"/>
+                <Cell col="2"/>
+                <Cell col="3"/>
+                <Cell col="4"/>
+                <Cell col="5"/>
+              </Band>
+            </Format>
+            <Format id="2">
+              <Columns>
+                <Column size="35" band="left"/>
+                <Column size="50" band="left"/>
+                <Column size="50" band="left"/>
+                <Column size="75"/>
+                <Column size="70"/>
+                <Column size="75"/>
+                <Column size="110"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+              </Columns>
+              <Rows>
+                <Row size="24" band="head"/>
+                <Row size="24" band="head"/>
+                <Row size="28" band="head"/>
+                <Row size="24"/>
+                <Row size="24" band="summ"/>
+              </Rows>
+              <Band id="head">
+                <Cell rowspan="3" text="No" taborder="undefined"/>
+                <Cell col="1" rowspan="2" colspan="2" text="소속" taborder="undefined"/>
+                <Cell col="3" rowspan="3" text="개설구분" taborder="undefined"/>
+                <Cell col="4" rowspan="3" text="지사장" taborder="undefined"/>
+                <Cell col="5" rowspan="3" text="개설일자" taborder="undefined"/>
+                <Cell col="6" colspan="5" text="입보금 산출내역" taborder="undefined"/>
+                <Cell row="1" col="6" rowspan="2" text="합계" taborder="undefined"/>
+                <Cell row="1" col="7" colspan="3" text="수수료" taborder="undefined"/>
+                <Cell row="1" col="10" rowspan="2" text="당월예상&#13;&#10;수수료" taborder="undefined"/>
+                <Cell row="2" col="1" text="본부" taborder="undefined"/>
+                <Cell row="2" col="2" text="지사" taborder="undefined"/>
+                <Cell row="2" col="7" text="전월"/>
+                <Cell row="2" col="8" text="전전월"/>
+                <Cell row="2" col="9" text="전전전월"/>
+              </Band>
+              <Band id="body">
+                <Cell style="align:center;background2:#f8f3e6ff;" text="expr:currow+1"/>
+                <Cell col="1" displaytype="combo" style="background2:#f8f3e6ff;" text="bind:본부" suppress="1" combodataset="ds_dept" combocodecol="점포코드" combodatacol="점포명"/>
+                <Cell col="2" displaytype="combo" style="background2:#f8f3e6ff;" text="bind:지사" combodataset="ds_dept" combocodecol="점포코드" combodatacol="점포명"/>
+                <Cell col="3" displaytype="combo" style="align:center;background2:#f8f3e6ff;" text="bind:점포구분" combodataset="ds_IS21" combocodecol="CD_CODE" combodatacol="NM_CODE"/>
+                <Cell col="4" displaytype="normal" edittype="none" style="align:center;background2:#f8f3e6ff;" text="bind:점포장"/>
+                <Cell col="5" displaytype="date" style="align:center;background2:#f8f3e6ff;" text="bind:설립승인일"/>
+                <Cell col="6" style="align:right;background2:#f8f3e6ff;" text="bind:입보금합계"/>
+                <Cell col="7" style="align:right;background2:#f8f3e6ff;" text="bind:전월수수료"/>
+                <Cell col="8" style="align:right;background2:#f8f3e6ff;" text="bind:전전월수수료"/>
+                <Cell col="9" style="align:right;background2:#f8f3e6ff;" text="bind:전전전월수수료"/>
+                <Cell col="10" style="align:right;background2:#f8f3e6ff;" text="bind:당월예상수수료"/>
+              </Band>
+              <Band id="summary">
+                <Cell style="color:red;"/>
+                <Cell col="1"/>
+                <Cell col="2"/>
+                <Cell col="3"/>
+                <Cell col="4"/>
+                <Cell col="5"/>
+                <Cell col="6" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(입보금합계)')"/>
+                <Cell col="7" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(전월수수료)')"/>
+                <Cell col="8" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(전전월수수료)')"/>
+                <Cell col="9" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(전전전월수수료)')"/>
+                <Cell col="10" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(당월예산수수료)')"/>
+              </Band>
+            </Format>
+            <Format id="3">
+              <Columns>
+                <Column size="35" band="left"/>
+                <Column size="50" band="left"/>
+                <Column size="50" band="left"/>
+                <Column size="75"/>
+                <Column size="70"/>
+                <Column size="75"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="100"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="100"/>
+              </Columns>
+              <Rows>
+                <Row size="24" band="head"/>
+                <Row size="24" band="head"/>
+                <Row size="28" band="head"/>
+                <Row size="24"/>
+                <Row size="24" band="summ"/>
+              </Rows>
+              <Band id="head">
+                <Cell rowspan="3" text="No" taborder="undefined"/>
+                <Cell col="1" rowspan="2" colspan="2" text="소속" taborder="undefined"/>
+                <Cell col="3" rowspan="3" text="개설구분" taborder="undefined"/>
+                <Cell col="4" rowspan="3" text="지사장" taborder="undefined"/>
+                <Cell col="5" rowspan="3" text="개설일자" taborder="undefined"/>
+                <Cell col="6" colspan="14" text="담보내역(계약입보+이관담보+관심계약입보)" taborder="undefined"/>
+                <Cell row="1" col="6" colspan="9" text="지사" taborder="undefined"/>
+                <Cell row="1" col="15" colspan="5" text="지점" taborder="undefined"/>
+                <Cell row="2" col="1" text="본부" taborder="undefined"/>
+                <Cell row="2" col="2" text="지사" taborder="undefined"/>
+                <Cell row="2" col="6" text="근저당"/>
+                <Cell row="2" col="7" text="과부족"/>
+                <Cell row="2" col="8" text="질권설정" taborder="undefined"/>
+                <Cell row="2" col="9" text="현금예치" taborder="undefined"/>
+                <Cell row="2" col="10" text="회사주식" taborder="undefined"/>
+                <Cell row="2" col="11" text="위험충당금&#13;&#10;(0.5%)"/>
+                <Cell row="2" col="12" text="위험충당금&#13;&#10;(환급)"/>
+                <Cell row="2" col="13" text="위험충당금&#13;&#10;(잔액)"/>
+                <Cell row="2" col="14" text="직3평균수수료&#13;&#10;(20%)" taborder="undefined"/>
+                <Cell row="2" col="15" text="근저당"/>
+                <Cell row="2" col="16" text="과부족"/>
+                <Cell row="2" col="17" text="질권설정"/>
+                <Cell row="2" col="18" text="현금예치"/>
+                <Cell row="2" col="19" text="직3평균수수료&#13;&#10;(20%)"/>
+              </Band>
+              <Band id="body">
+                <Cell style="align:center;background2:#f8f3e6ff;" text="expr:currow+1"/>
+                <Cell col="1" displaytype="combo" style="background2:#f8f3e6ff;" text="bind:본부" suppress="1" combodataset="ds_dept" combocodecol="점포코드" combodatacol="점포명"/>
+                <Cell col="2" displaytype="combo" style="background2:#f8f3e6ff;" text="bind:지사" combodataset="ds_dept" combocodecol="점포코드" combodatacol="점포명"/>
+                <Cell col="3" displaytype="combo" style="align:center;background2:#f8f3e6ff;" text="bind:점포구분" combodataset="ds_IS21" combocodecol="CD_CODE" combodatacol="NM_CODE"/>
+                <Cell col="4" displaytype="normal" edittype="none" style="align:center;background2:#f8f3e6ff;" text="bind:점포장"/>
+                <Cell col="5" displaytype="date" style="align:center;background2:#f8f3e6ff;" text="bind:설립승인일"/>
+                <Cell col="6" style="align:right;background2:#f8f3e6ff;" text="bind:근저당권"/>
+                <Cell col="7" style="align:right;background2:#f8f3e6ff;" text="bind:근저당과부족"/>
+                <Cell col="8" style="align:right;background2:#f8f3e6ff;" text="bind:질권설정"/>
+                <Cell col="9" style="align:right;background2:#f8f3e6ff;" text="bind:현금예치"/>
+                <Cell col="10" style="align:right;background2:#f8f3e6ff;" text="bind:회사주식"/>
+                <Cell col="11" style="align:right;background2:#f8f3e6ff;" text="bind:위험충당금"/>
+                <Cell col="12" style="align:right;background2:#f8f3e6ff;" text="bind:위험충당금환급"/>
+                <Cell col="13" style="align:right;background2:#f8f3e6ff;" text="bind:위험충당금잔액"/>
+                <Cell col="14" style="align:right;background2:#f8f3e6ff;" text="bind:직3평균수수료20p"/>
+                <Cell col="15" style="align:right;" text="bind:예하지점근저당권"/>
+                <Cell col="16" style="align:right;" text="bind:예하지점근저당과부족"/>
+                <Cell col="17" style="align:right;" text="bind:예하지점질권설정"/>
+                <Cell col="18" style="align:right;" text="bind:예하지점현금예치"/>
+                <Cell col="19" style="align:right;" text="bind:예하지점직3평균수수료20p"/>
+              </Band>
+              <Band id="summary">
+                <Cell style="color:red;"/>
+                <Cell col="1"/>
+                <Cell col="2"/>
+                <Cell col="3"/>
+                <Cell col="4"/>
+                <Cell col="5"/>
+                <Cell col="6" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(근저당권)')"/>
+                <Cell col="7" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(근저당과부족)')"/>
+                <Cell col="8" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(질권설정)')"/>
+                <Cell col="9" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(현금예치)')"/>
+                <Cell col="10" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(회사주식)')"/>
+                <Cell col="11" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(위험충당금)')"/>
+                <Cell col="12" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(위험충당금환급)')"/>
+                <Cell col="13" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(위험충당금잔액)')"/>
+                <Cell col="14" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(직3평균수수료20p)')"/>
+                <Cell col="15" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(예하지점근저당권)')"/>
+                <Cell col="16" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(예하지점근저당과부족)')"/>
+                <Cell col="17" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(예하지점질권설정)')"/>
+                <Cell col="18" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(예하지점현금예치)')"/>
+                <Cell col="19" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(예하지점직3평균수수료20p)')"/>
+              </Band>
+            </Format>
+            <Format id="4">
+              <Columns>
+                <Column size="35" band="left"/>
+                <Column size="50" band="left"/>
+                <Column size="50" band="left"/>
+                <Column size="75"/>
+                <Column size="70"/>
+                <Column size="75"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="100"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="100"/>
+                <Column size="110"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+              </Columns>
+              <Rows>
+                <Row size="24" band="head"/>
+                <Row size="24" band="head"/>
+                <Row size="28" band="head"/>
+                <Row size="24"/>
+                <Row size="24" band="summ"/>
+              </Rows>
+              <Band id="head">
+                <Cell rowspan="3" text="No" taborder="undefined"/>
+                <Cell col="1" rowspan="2" colspan="2" text="소속" taborder="undefined"/>
+                <Cell col="3" rowspan="3" text="개설구분" taborder="undefined"/>
+                <Cell col="4" rowspan="3" text="지사장" taborder="undefined"/>
+                <Cell col="5" rowspan="3" text="개설일자" taborder="undefined"/>
+                <Cell col="6" colspan="14" text="담보내역(계약입보+이관담보+관심계약입보)" taborder="undefined"/>
+                <Cell col="20" colspan="5" text="입보금 산출내역" taborder="undefined"/>
+                <Cell row="1" col="6" colspan="9" text="지사" taborder="undefined"/>
+                <Cell row="1" col="15" colspan="5" text="지점" taborder="undefined"/>
+                <Cell row="1" col="20" rowspan="2" text="합계" taborder="undefined"/>
+                <Cell row="1" col="21" colspan="3" text="수수료" taborder="undefined"/>
+                <Cell row="1" col="24" rowspan="2" text="당월예상&#13;&#10;수수료" taborder="undefined"/>
+                <Cell row="2" col="1" text="본부" taborder="undefined"/>
+                <Cell row="2" col="2" text="지사" taborder="undefined"/>
+                <Cell row="2" col="6" text="근저당"/>
+                <Cell row="2" col="7" text="과부족"/>
+                <Cell row="2" col="8" text="질권설정" taborder="undefined"/>
+                <Cell row="2" col="9" text="현금예치" taborder="undefined"/>
+                <Cell row="2" col="10" text="회사주식" taborder="undefined"/>
+                <Cell row="2" col="11" text="위험충당금&#13;&#10;(0.5%)"/>
+                <Cell row="2" col="12" text="위험충당금&#13;&#10;(환급)"/>
+                <Cell row="2" col="13" text="위험충당금&#13;&#10;(잔액)"/>
+                <Cell row="2" col="14" text="직3평균수수료&#13;&#10;(20%)" taborder="undefined"/>
+                <Cell row="2" col="15" text="근저당"/>
+                <Cell row="2" col="16" text="과부족"/>
+                <Cell row="2" col="17" text="질권설정"/>
+                <Cell row="2" col="18" text="현금예치"/>
+                <Cell row="2" col="19" text="직3평균수수료&#13;&#10;(20%)"/>
+                <Cell row="2" col="21" text="전월"/>
+                <Cell row="2" col="22" text="전전월"/>
+                <Cell row="2" col="23" text="전전전월"/>
+              </Band>
+              <Band id="body">
+                <Cell style="align:center;background2:#f8f3e6ff;" text="expr:currow+1"/>
+                <Cell col="1" displaytype="combo" style="background2:#f8f3e6ff;" text="bind:본부" suppress="1" combodataset="ds_dept" combocodecol="점포코드" combodatacol="점포명"/>
+                <Cell col="2" displaytype="combo" style="background2:#f8f3e6ff;" text="bind:지사" combodataset="ds_dept" combocodecol="점포코드" combodatacol="점포명"/>
+                <Cell col="3" displaytype="combo" style="align:center;background2:#f8f3e6ff;" text="bind:점포구분" combodataset="ds_IS21" combocodecol="CD_CODE" combodatacol="NM_CODE"/>
+                <Cell col="4" displaytype="normal" edittype="none" style="align:center;background2:#f8f3e6ff;" text="bind:점포장"/>
+                <Cell col="5" displaytype="date" style="align:center;background2:#f8f3e6ff;" text="bind:설립승인일"/>
+                <Cell col="6" style="align:right;background2:#f8f3e6ff;" text="bind:근저당권"/>
+                <Cell col="7" style="align:right;background2:#f8f3e6ff;" text="bind:근저당과부족"/>
+                <Cell col="8" style="align:right;background2:#f8f3e6ff;" text="bind:질권설정"/>
+                <Cell col="9" style="align:right;background2:#f8f3e6ff;" text="bind:현금예치"/>
+                <Cell col="10" style="align:right;background2:#f8f3e6ff;" text="bind:회사주식"/>
+                <Cell col="11" style="align:right;background2:#f8f3e6ff;" text="bind:위험충당금"/>
+                <Cell col="12" style="align:right;background2:#f8f3e6ff;" text="bind:위험충당금환급"/>
+                <Cell col="13" style="align:right;background2:#f8f3e6ff;" text="bind:위험충당금잔액"/>
+                <Cell col="14" style="align:right;background2:#f8f3e6ff;" text="bind:직3평균수수료20p"/>
+                <Cell col="15" style="align:right;" text="bind:예하지점근저당권"/>
+                <Cell col="16" style="align:right;" text="bind:예하지점근저당과부족"/>
+                <Cell col="17" style="align:right;" text="bind:예하지점질권설정"/>
+                <Cell col="18" style="align:right;" text="bind:예하지점현금예치"/>
+                <Cell col="19" style="align:right;" text="bind:예하지점직3평균수수료20p"/>
+                <Cell col="20" style="align:right;background2:#f8f3e6ff;" text="bind:입보금합계"/>
+                <Cell col="21" style="align:right;background2:#f8f3e6ff;" text="bind:전월수수료"/>
+                <Cell col="22" style="align:right;background2:#f8f3e6ff;" text="bind:전전월수수료"/>
+                <Cell col="23" style="align:right;background2:#f8f3e6ff;" text="bind:전전전월수수료"/>
+                <Cell col="24" style="align:right;background2:#f8f3e6ff;" text="bind:당월예상수수료"/>
+              </Band>
+              <Band id="summary">
+                <Cell style="color:red;"/>
+                <Cell col="1"/>
+                <Cell col="2"/>
+                <Cell col="3"/>
+                <Cell col="4"/>
+                <Cell col="5"/>
+                <Cell col="6" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(근저당권)')"/>
+                <Cell col="7" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(근저당과부족)')"/>
+                <Cell col="8" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(질권설정)')"/>
+                <Cell col="9" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(현금예치)')"/>
+                <Cell col="10" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(회사주식)')"/>
+                <Cell col="11" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(위험충당금)')"/>
+                <Cell col="12" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(위험충당금환급)')"/>
+                <Cell col="13" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(위험충당금잔액)')"/>
+                <Cell col="14" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(직3평균수수료20p)')"/>
+                <Cell col="15" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(예하지점근저당권)')"/>
+                <Cell col="16" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(예하지점근저당과부족)')"/>
+                <Cell col="17" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(예하지점질권설정)')"/>
+                <Cell col="18" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(예하지점현금예치)')"/>
+                <Cell col="19" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(예하지점직3평균수수료20p)')"/>
+                <Cell col="20" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(입보금합계)')"/>
+                <Cell col="21" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(전월수수료)')"/>
+                <Cell col="22" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(전전월수수료)')"/>
+                <Cell col="23" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(전전전월수수료)')"/>
+                <Cell col="24" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(당월예산수수료)')"/>
+              </Band>
+            </Format>
+            <Format id="5">
+              <Columns>
+                <Column size="35" band="left"/>
+                <Column size="50" band="left"/>
+                <Column size="50" band="left"/>
+                <Column size="75"/>
+                <Column size="70"/>
+                <Column size="75"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="70"/>
+                <Column size="90"/>
+              </Columns>
+              <Rows>
+                <Row size="24" band="head"/>
+                <Row size="24" band="head"/>
+                <Row size="28" band="head"/>
+                <Row size="24"/>
+                <Row size="24" band="summ"/>
+              </Rows>
+              <Band id="head">
+                <Cell rowspan="3" text="No" taborder="undefined"/>
+                <Cell col="1" rowspan="2" colspan="2" text="소속" taborder="undefined"/>
+                <Cell col="3" rowspan="3" text="개설구분" taborder="undefined"/>
+                <Cell col="4" rowspan="3" text="지사장" taborder="undefined"/>
+                <Cell col="5" rowspan="3" text="개설일자" taborder="undefined"/>
+                <Cell col="6" colspan="5" text="입보현황" taborder="undefined"/>
+                <Cell row="1" col="6" rowspan="2" text="확정액" taborder="undefined"/>
+                <Cell row="1" col="7" rowspan="2" text="산출액" taborder="undefined"/>
+                <Cell row="1" col="8" rowspan="2" text="입보액" taborder="undefined"/>
+                <Cell row="1" col="9" rowspan="2" text="입보율&#13;&#10;(%)" taborder="undefined"/>
+                <Cell row="1" col="10" rowspan="2" text="과부족" taborder="undefined"/>
+                <Cell row="2" col="1" text="본부" taborder="undefined"/>
+                <Cell row="2" col="2" text="지사" taborder="undefined"/>
+              </Band>
+              <Band id="body">
+                <Cell style="align:center;background2:#f8f3e6ff;" text="expr:currow+1"/>
+                <Cell col="1" displaytype="combo" style="background2:#f8f3e6ff;" text="bind:본부" suppress="1" combodataset="ds_dept" combocodecol="점포코드" combodatacol="점포명"/>
+                <Cell col="2" displaytype="combo" style="background2:#f8f3e6ff;" text="bind:지사" combodataset="ds_dept" combocodecol="점포코드" combodatacol="점포명"/>
+                <Cell col="3" displaytype="combo" style="align:center;background2:#f8f3e6ff;" text="bind:점포구분" combodataset="ds_IS21" combocodecol="CD_CODE" combodatacol="NM_CODE"/>
+                <Cell col="4" displaytype="normal" edittype="none" style="align:center;background2:#f8f3e6ff;" text="bind:점포장"/>
+                <Cell col="5" displaytype="date" style="align:center;background2:#f8f3e6ff;" text="bind:설립승인일"/>
+                <Cell col="6" displaytype="normal" style="align:right;background:#ffffccff;background2:#ffffccff;" text="bind:확정액3분의1"/>
+                <Cell col="7" displaytype="normal" style="align:right;background2:#f8f3e6ff;" text="bind:산출액3분의1"/>
+                <Cell col="8" displaytype="normal" style="align:right;background:#ffffccff;background2:#ffffccff;" text="bind:입보총액"/>
+                <Cell col="9" style="align:right;" text="bind:입보율" mask="###,##0.0"/>
+                <Cell col="10" displaytype="normal" style="align:right;background:#ffffccff;background2:#ffffccff;" text="bind:과부족3분의1"/>
+              </Band>
+              <Band id="summary">
+                <Cell style="color:red;"/>
+                <Cell col="1"/>
+                <Cell col="2"/>
+                <Cell col="3"/>
+                <Cell col="4"/>
+                <Cell col="5"/>
+                <Cell col="6" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(확정액3분의1)')"/>
+                <Cell col="7" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(산출액3분의1)')"/>
+                <Cell col="8" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(입보총액)')"/>
+                <Cell col="9" displaytype="number" style="align:right;padding:0 6 0 0;color:red;"/>
+                <Cell col="10" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(과부족3분의1)')"/>
+              </Band>
+            </Format>
+            <Format id="6">
+              <Columns>
+                <Column size="35" band="left"/>
+                <Column size="50" band="left"/>
+                <Column size="50" band="left"/>
+                <Column size="75"/>
+                <Column size="70"/>
+                <Column size="75"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="70"/>
+                <Column size="90"/>
+                <Column size="110"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="80"/>
+              </Columns>
+              <Rows>
+                <Row size="24" band="head"/>
+                <Row size="24" band="head"/>
+                <Row size="28" band="head"/>
+                <Row size="24"/>
+                <Row size="24" band="summ"/>
+              </Rows>
+              <Band id="head">
+                <Cell rowspan="3" text="No" taborder="undefined"/>
+                <Cell col="1" rowspan="2" colspan="2" text="소속" taborder="undefined"/>
+                <Cell col="3" rowspan="3" text="개설구분" taborder="undefined"/>
+                <Cell col="4" rowspan="3" text="지사장" taborder="undefined"/>
+                <Cell col="5" rowspan="3" text="개설일자" taborder="undefined"/>
+                <Cell col="6" colspan="5" text="입보현황" taborder="undefined"/>
+                <Cell col="11" colspan="5" text="입보금 산출내역" taborder="undefined"/>
+                <Cell row="1" col="6" rowspan="2" text="확정액" taborder="undefined"/>
+                <Cell row="1" col="7" rowspan="2" text="산출액" taborder="undefined"/>
+                <Cell row="1" col="8" rowspan="2" text="입보액" taborder="undefined"/>
+                <Cell row="1" col="9" rowspan="2" text="입보율&#13;&#10;(%)" taborder="undefined"/>
+                <Cell row="1" col="10" rowspan="2" text="과부족" taborder="undefined"/>
+                <Cell row="1" col="11" rowspan="2" text="합계" taborder="undefined"/>
+                <Cell row="1" col="12" colspan="3" text="수수료" taborder="undefined"/>
+                <Cell row="1" col="15" rowspan="2" text="당월예상&#13;&#10;수수료" taborder="undefined"/>
+                <Cell row="2" col="1" text="본부" taborder="undefined"/>
+                <Cell row="2" col="2" text="지사" taborder="undefined"/>
+                <Cell row="2" col="12" text="전월"/>
+                <Cell row="2" col="13" text="전전월"/>
+                <Cell row="2" col="14" text="전전전월"/>
+              </Band>
+              <Band id="body">
+                <Cell style="align:center;background2:#f8f3e6ff;" text="expr:currow+1"/>
+                <Cell col="1" displaytype="combo" style="background2:#f8f3e6ff;" text="bind:본부" suppress="1" combodataset="ds_dept" combocodecol="점포코드" combodatacol="점포명"/>
+                <Cell col="2" displaytype="combo" style="background2:#f8f3e6ff;" text="bind:지사" combodataset="ds_dept" combocodecol="점포코드" combodatacol="점포명"/>
+                <Cell col="3" displaytype="combo" style="align:center;background2:#f8f3e6ff;" text="bind:점포구분" combodataset="ds_IS21" combocodecol="CD_CODE" combodatacol="NM_CODE"/>
+                <Cell col="4" displaytype="normal" edittype="none" style="align:center;background2:#f8f3e6ff;" text="bind:점포장"/>
+                <Cell col="5" displaytype="date" style="align:center;background2:#f8f3e6ff;" text="bind:설립승인일"/>
+                <Cell col="6" displaytype="normal" style="align:right;background:#ffffccff;background2:#ffffccff;" text="bind:확정액3분의1"/>
+                <Cell col="7" displaytype="normal" style="align:right;background2:#f8f3e6ff;" text="bind:산출액3분의1"/>
+                <Cell col="8" displaytype="normal" style="align:right;background:#ffffccff;background2:#ffffccff;" text="bind:입보총액"/>
+                <Cell col="9" style="align:right;" text="bind:입보율" mask="###,##0.0"/>
+                <Cell col="10" displaytype="normal" style="align:right;background:#ffffccff;background2:#ffffccff;" text="bind:과부족3분의1"/>
+                <Cell col="11" style="align:right;background2:#f8f3e6ff;" text="bind:입보금합계"/>
+                <Cell col="12" style="align:right;background2:#f8f3e6ff;" text="bind:전월수수료"/>
+                <Cell col="13" style="align:right;background2:#f8f3e6ff;" text="bind:전전월수수료"/>
+                <Cell col="14" style="align:right;background2:#f8f3e6ff;" text="bind:전전전월수수료"/>
+                <Cell col="15" style="align:right;background2:#f8f3e6ff;" text="bind:당월예상수수료"/>
+              </Band>
+              <Band id="summary">
+                <Cell style="color:red;"/>
+                <Cell col="1"/>
+                <Cell col="2"/>
+                <Cell col="3"/>
+                <Cell col="4"/>
+                <Cell col="5"/>
+                <Cell col="6" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(확정액3분의1)')"/>
+                <Cell col="7" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(산출액3분의1)')"/>
+                <Cell col="8" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(입보총액)')"/>
+                <Cell col="9" displaytype="number" style="align:right;padding:0 6 0 0;color:red;"/>
+                <Cell col="10" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(과부족3분의1)')"/>
+                <Cell col="11" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(입보금합계)')"/>
+                <Cell col="12" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(전월수수료)')"/>
+                <Cell col="13" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(전전월수수료)')"/>
+                <Cell col="14" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(전전전월수수료)')"/>
+                <Cell col="15" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(당월예산수수료)')"/>
+              </Band>
+            </Format>
+            <Format id="7">
+              <Columns>
+                <Column size="35" band="left"/>
+                <Column size="50" band="left"/>
+                <Column size="50" band="left"/>
+                <Column size="75"/>
+                <Column size="70"/>
+                <Column size="75"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="70"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="100"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="100"/>
+              </Columns>
+              <Rows>
+                <Row size="24" band="head"/>
+                <Row size="24" band="head"/>
+                <Row size="28" band="head"/>
+                <Row size="24"/>
+                <Row size="24" band="summ"/>
+              </Rows>
+              <Band id="head">
+                <Cell rowspan="3" text="No" taborder="undefined"/>
+                <Cell col="1" rowspan="2" colspan="2" text="소속" taborder="undefined"/>
+                <Cell col="3" rowspan="3" text="개설구분" taborder="undefined"/>
+                <Cell col="4" rowspan="3" text="지사장" taborder="undefined"/>
+                <Cell col="5" rowspan="3" text="개설일자" taborder="undefined"/>
+                <Cell col="6" colspan="5" text="입보현황" taborder="undefined"/>
+                <Cell col="11" colspan="14" text="담보내역(계약입보+이관담보+관심계약입보)" taborder="undefined"/>
+                <Cell row="1" col="6" rowspan="2" text="확정액" taborder="undefined"/>
+                <Cell row="1" col="7" rowspan="2" text="산출액" taborder="undefined"/>
+                <Cell row="1" col="8" rowspan="2" text="입보액" taborder="undefined"/>
+                <Cell row="1" col="9" rowspan="2" text="입보율&#13;&#10;(%)" taborder="undefined"/>
+                <Cell row="1" col="10" rowspan="2" text="과부족" taborder="undefined"/>
+                <Cell row="1" col="11" colspan="9" text="지사" taborder="undefined"/>
+                <Cell row="1" col="20" colspan="5" text="지점" taborder="undefined"/>
+                <Cell row="2" col="1" text="본부" taborder="undefined"/>
+                <Cell row="2" col="2" text="지사" taborder="undefined"/>
+                <Cell row="2" col="11" text="근저당"/>
+                <Cell row="2" col="12" text="과부족"/>
+                <Cell row="2" col="13" text="질권설정" taborder="undefined"/>
+                <Cell row="2" col="14" text="현금예치" taborder="undefined"/>
+                <Cell row="2" col="15" text="회사주식" taborder="undefined"/>
+                <Cell row="2" col="16" text="위험충당금&#13;&#10;(0.5%)"/>
+                <Cell row="2" col="17" text="위험충당금&#13;&#10;(환급)"/>
+                <Cell row="2" col="18" text="위험충당금&#13;&#10;(잔액)"/>
+                <Cell row="2" col="19" text="직3평균수수료&#13;&#10;(20%)" taborder="undefined"/>
+                <Cell row="2" col="20" text="근저당"/>
+                <Cell row="2" col="21" text="과부족"/>
+                <Cell row="2" col="22" text="질권설정"/>
+                <Cell row="2" col="23" text="현금예치"/>
+                <Cell row="2" col="24" text="직3평균수수료&#13;&#10;(20%)"/>
+              </Band>
+              <Band id="body">
+                <Cell style="align:center;background2:#f8f3e6ff;" text="expr:currow+1"/>
+                <Cell col="1" displaytype="combo" style="background2:#f8f3e6ff;" text="bind:본부" suppress="1" combodataset="ds_dept" combocodecol="점포코드" combodatacol="점포명"/>
+                <Cell col="2" displaytype="combo" style="background2:#f8f3e6ff;" text="bind:지사" combodataset="ds_dept" combocodecol="점포코드" combodatacol="점포명"/>
+                <Cell col="3" displaytype="combo" style="align:center;background2:#f8f3e6ff;" text="bind:점포구분" combodataset="ds_IS21" combocodecol="CD_CODE" combodatacol="NM_CODE"/>
+                <Cell col="4" displaytype="normal" edittype="none" style="align:center;background2:#f8f3e6ff;" text="bind:점포장"/>
+                <Cell col="5" displaytype="date" style="align:center;background2:#f8f3e6ff;" text="bind:설립승인일"/>
+                <Cell col="6" displaytype="normal" style="align:right;background:#ffffccff;background2:#ffffccff;" text="bind:확정액3분의1"/>
+                <Cell col="7" displaytype="normal" style="align:right;background2:#f8f3e6ff;" text="bind:산출액3분의1"/>
+                <Cell col="8" displaytype="normal" style="align:right;background:#ffffccff;background2:#ffffccff;" text="bind:입보총액"/>
+                <Cell col="9" style="align:right;" text="bind:입보율" mask="###,##0.0"/>
+                <Cell col="10" displaytype="normal" style="align:right;background:#ffffccff;background2:#ffffccff;" text="bind:과부족3분의1"/>
+                <Cell col="11" style="align:right;background2:#f8f3e6ff;" text="bind:근저당권"/>
+                <Cell col="12" style="align:right;background2:#f8f3e6ff;" text="bind:근저당과부족"/>
+                <Cell col="13" style="align:right;background2:#f8f3e6ff;" text="bind:질권설정"/>
+                <Cell col="14" style="align:right;background2:#f8f3e6ff;" text="bind:현금예치"/>
+                <Cell col="15" style="align:right;background2:#f8f3e6ff;" text="bind:회사주식"/>
+                <Cell col="16" style="align:right;background2:#f8f3e6ff;" text="bind:위험충당금"/>
+                <Cell col="17" style="align:right;background2:#f8f3e6ff;" text="bind:위험충당금환급"/>
+                <Cell col="18" style="align:right;background2:#f8f3e6ff;" text="bind:위험충당금잔액"/>
+                <Cell col="19" style="align:right;background2:#f8f3e6ff;" text="bind:직3평균수수료20p"/>
+                <Cell col="20" style="align:right;" text="bind:예하지점근저당권"/>
+                <Cell col="21" style="align:right;" text="bind:예하지점근저당과부족"/>
+                <Cell col="22" style="align:right;" text="bind:예하지점질권설정"/>
+                <Cell col="23" style="align:right;" text="bind:예하지점현금예치"/>
+                <Cell col="24" style="align:right;" text="bind:예하지점직3평균수수료20p"/>
+              </Band>
+              <Band id="summary">
+                <Cell style="color:red;"/>
+                <Cell col="1"/>
+                <Cell col="2"/>
+                <Cell col="3"/>
+                <Cell col="4"/>
+                <Cell col="5"/>
+                <Cell col="6" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(확정액3분의1)')"/>
+                <Cell col="7" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(산출액3분의1)')"/>
+                <Cell col="8" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(입보총액)')"/>
+                <Cell col="9" displaytype="number" style="align:right;padding:0 6 0 0;color:red;"/>
+                <Cell col="10" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(과부족3분의1)')"/>
+                <Cell col="11" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(근저당권)')"/>
+                <Cell col="12" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(근저당과부족)')"/>
+                <Cell col="13" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(질권설정)')"/>
+                <Cell col="14" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(현금예치)')"/>
+                <Cell col="15" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(회사주식)')"/>
+                <Cell col="16" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(위험충당금)')"/>
+                <Cell col="17" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(위험충당금환급)')"/>
+                <Cell col="18" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(위험충당금잔액)')"/>
+                <Cell col="19" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(직3평균수수료20p)')"/>
+                <Cell col="20" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(예하지점근저당권)')"/>
+                <Cell col="21" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(예하지점근저당과부족)')"/>
+                <Cell col="22" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(예하지점질권설정)')"/>
+                <Cell col="23" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(예하지점현금예치)')"/>
+                <Cell col="24" displaytype="number" style="align:right;padding:0 6 0 0;color:red;" text="expr:getSum('toNumber(예하지점직3평균수수료20p)')"/>
+              </Band>
+            </Format>
+          </Formats>
+        </exGrid>
+        <Button id="btn_04" taborder="8" text="행삭제" class="btn_WF_GridDel" position2="absolute r:7 w:63 t:92 h:19" positiontype="position2" onclick="btn_del_onclick"/>
+        <Static id="st_STitle00" text="미등록건수" position2="absolute r:203 w:73 t:91 h:21" positiontype="position2"/>
+        <Edit id="Edit00" taborder="9" readonly="true" style="color:red;align:center middle;font:Gulim,9,bold;" position2="absolute r:129 w:74 t:91 h:21" positiontype="position2"/>
+        <Combo id="cbo_hiden1" taborder="10" position2="absolute l:1064 w:39 t:89 h:21" positiontype="position2" index="-1" visible="false"/>
+        <Button id="btn_01" taborder="11" text=" 미등록생성" position2="absolute r:199 w:91 t:12 h:19" positiontype="position2" style="imagealign:lefttext top;" onclick="fn_batch" class="btn_WF_A"/>
+        <Button id="btn_02" taborder="12" text=" 전체생성" position2="absolute r:110 w:85 t:12 h:19" positiontype="position2" style="imagealign:lefttext top;" onclick="fn_batch" class="btn_WF_A"/>
+        <Button id="btn_03" taborder="13" text=" 개별생성" position2="absolute r:21 w:85 t:12 h:19" positiontype="position2" style="imagealign:lefttext top;" onclick="fn_batch" class="btn_WF_A"/>
+      </Layout>
+    </Layouts>
+    <Objects>
+      <Dataset id="ds_list" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false" keystring="G:순서1" onvaluechanged="fn_rule">
+        <ColumnInfo>
+          <Column id="업적산출년월" type="STRING" size="256"/>
+          <Column id="본부" type="STRING" size="256"/>
+          <Column id="지사" type="STRING" size="256"/>
+          <Column id="점포구분" type="STRING" size="256"/>
+          <Column id="점포장" type="STRING" size="256"/>
+          <Column id="지사장확약서" type="STRING" size="256"/>
+          <Column id="설립승인일" type="STRING" size="256"/>
+          <Column id="영업월" type="STRING" size="256"/>
+          <Column id="확정액3분의1" type="STRING" size="256"/>
+          <Column id="산출액3분의1" type="STRING" size="256"/>
+          <Column id="입보총액" type="STRING" size="256"/>
+          <Column id="입보율" type="STRING" size="256"/>
+          <Column id="과부족3분의1" type="STRING" size="256"/>
+          <Column id="입보금합계" type="STRING" size="256"/>
+          <Column id="전월수수료" type="STRING" size="256"/>
+          <Column id="전전월수수료" type="STRING" size="256"/>
+          <Column id="전전전월수수료" type="STRING" size="256"/>
+          <Column id="직3평균수수료" type="STRING" size="256"/>
+          <Column id="당월예상수수료" type="STRING" size="256"/>
+          <Column id="근저당권" type="STRING" size="256"/>
+          <Column id="근저당과부족" type="STRING" size="256"/>
+          <Column id="질권설정" type="STRING" size="256"/>
+          <Column id="현금예치" type="STRING" size="256"/>
+          <Column id="회사주식" type="STRING" size="256"/>
+          <Column id="위험충당금" type="STRING" size="256"/>
+          <Column id="위험충당금환급" type="STRING" size="256"/>
+          <Column id="위험충당금잔액" type="STRING" size="256"/>
+          <Column id="직3평균수수료20p" type="STRING" size="256"/>
+          <Column id="예하지점산출액3분의1" type="STRING" size="256"/>
+          <Column id="예하지점입보총액" type="STRING" size="256"/>
+          <Column id="예하지점과부족3분의1" type="STRING" size="256"/>
+          <Column id="예하지점근저당권" type="STRING" size="256"/>
+          <Column id="예하지점근저당과부족" type="STRING" size="256"/>
+          <Column id="예하지점질권설정" type="STRING" size="256"/>
+          <Column id="예하지점현금예치" type="STRING" size="256"/>
+          <Column id="예하지점직3평균수수료20p" type="STRING" size="256"/>
+          <Column id="폰트" type="STRING" size="256"/>
+          <Column id="색상" type="STRING" size="256"/>
+          <Column id="체크" type="STRING" size="256"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_input" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="업적산출년월" size="255" type="STRING"/>
+          <Column id="점포코드" size="255" type="STRING"/>
+        </ColumnInfo>
+        <Rows>
+          <Row>
+            <Col id="업적산출년월"/>
+            <Col id="점포코드"/>
+          </Row>
+        </Rows>
+      </Dataset>
+      <Dataset id="ds_dept" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="점포코드" type="STRING" size="256"/>
+          <Column id="점포명" type="STRING" size="256"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_result" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="미등록건수" type="STRING" size="256"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_input2" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="업적산출년월" type="STRING" size="256"/>
+          <Column id="점포코드" size="255" type="STRING"/>
+          <Column id="MODE" size="255" type="STRING"/>
+          <Column id="등록사원코드" size="255" type="STRING"/>
+        </ColumnInfo>
+        <Rows>
+          <Row>
+            <Col id="업적산출년월"/>
+            <Col id="점포코드"/>
+            <Col id="MODE"/>
+            <Col id="등록사원코드"/>
+          </Row>
+        </Rows>
+      </Dataset>
+    </Objects>
+    <Bind>
+      <BindItem id="item0" compid="Edit00" propid="value" datasetid="ds_result" columnid="미등록건수"/>
+    </Bind>
+    <Script type="xscript4.0"><![CDATA[// /********************************************************************************
+//  * Name			: DivisionGuaranteeOverShortsVer3.xfdl
+//  * Title			: 지사입보현황
+//  * Desc			: 지사입보현황
+//  * 작성자		: 
+//  * 작성일		: 2016.06.22
+//  * 변경사항		:  
+//  *******************************************************************************/
+
+/*===============================================================================
+ * 1.FORM 변수 선언 영역
+ *=============================================================================*/
+ include "lib::comLib.xjs"; //공통함수 호출
+
+var fv_sCdDept = "";
+var fv_deptLevel = 2;
+var fv_deptCode  = '0000000001'; // 회사전체..코드
+ 
+var fv_sDate;
+
+  
+// 로그인 사원정보 가져오기
+var fv_CD_DEPT =    comSys.getUserInfo('CD_DEPT');
+var fv_NM_DEPT =    comSys.getUserInfo('NM_DEPT');
+var fv_NO_EMP  =    comSys.getUserInfo('NO_EMP');
+var fv_NM_KORNAME = comSys.getUserInfo("NM_KORNAME");
+var fv_CD_AUTHORITY = comSys.getUserInfo("CD_AUTHORITY");
+
+/*===============================================================================
+ * 2. Form oninit/onload event 처리
+ *=============================================================================*/
+ 
+/**
+ * 화면 온로드 이벤트
+ */
+function fn_onload(obj:Form, e:LoadEventInfo)
+{
+	gfn_loadForm(obj);
+
+	
+	div_search.exOrg_dept.SetComboCnt = fv_deptLevel; //콤보갯수변경
+	
+	
+	//밸리데이션 설정
+	//exGrid_list.valid = "DELEGATEMPNO|required^DELEGATEMPNM|required";
+    
+	//공통코드 설정
+	var param = [
+	
+	          {code:"IS21", dsName:"ds_IS21",targetObj:cbo_hiden1, edit: false}
+
+	         //,{code:"IS01" ,dsName:"ds_IS01",    selecttype:"S",targetObj:div_search.cbo_cdType,bindcolumn:"보험사코드",edit:"false"}  
+	        // ,{code:"IS26", dsName:"ds_IS26", targetObj:exGrid00, bindcolumn:"YN_CLOSE", edit: "false"} // 마감여부
+
+		];
+		
+	//공통코드 가져오기
+	gfn_comCode(param);
+	
+	fn_searchDept();
+	
+	//ds_list.keystring = "G:지점";		//,S:M01_MANAGE
+	
+	//ds_IS10.filterstr = "CD_CODE == 'C00' || CD_CODE == 'E00'";
+
+	//trace(ds_IS21.saveXML());
+}  
+
+
+/**
+ * 공통코드 후처리
+ */
+function fn_afterOnload()
+{
+    
+}
+/*===============================================================================
+ * 3.FORM 공통 FUNCTION 영역 
+ *=============================================================================*/
+ 
+ /**
+ * 조회
+ */
+function fn_search()
+{ 
+	var sDeptCd   = fn_ogranLastVal(); 
+	if (Base.isEmpty(sDeptCd)) sDeptCd = ''; // 선택이 없으면 기본 회사전체코드 넣어주기.
+	
+	
+	var sACCYYMM = div_search.cp_monthCal00.cal_Month.value;
+	var sACCYYMMn = new String(sACCYYMM);
+	sACCYYMMn = sACCYYMMn.substring(0,6);
+	
+
+	if (new String(sACCYYMMn).valueOf() == "undefined") sACCYYMMn = '';
+
+	
+	ds_input.setColumn(0, "점포코드", sDeptCd);
+	ds_input.setColumn(0, "업적산출년월", sACCYYMMn);
+
+	
+	//trace('점포코드='+sDeptCd+' 업적산출년월='+sACCYYMMn);
+	
+	//trace(ds_input.saveXML());
+
+	fsp_clear();
+	fsp_addSearch("insaorg:DivisionGuaranteeOverShortsVer3_s", false);
+	fsp_addSearch("insaorg:DivisionGuaranteeOverShortsVer3_s1", false);
+	// connect the server 
+	fsp_callService(
+		""
+		,""
+		,"ds_input=ds_input"    // inDs
+		,"ds_list=ds_output"
+			+" ds_result=ds_output1"// outDs
+		,""	// args 
+		,"fn_afterSearch"
+		,true
+		);
+}
+
+/**
+ * 행추가
+ */
+function fn_new()
+{
+
+}
+
+
+/**
+ * 행삭제
+ */
+function btn_del_onclick(obj:Button,  e:ClickEventInfo)
+{
+	ds_list.deleteRow(exGrid00.currentrow);
+}
+
+/**
+ * 행복사
+ */
+function btn_add00_onclick(obj:Button,  e:ClickEventInfo)
+{
+	ds_list.insertRow(exGrid00.currentrow+1)
+	ds_list.copyRow(exGrid00.currentrow,ds_list,exGrid00.currentrow-1) 
+
+}
+
+
+ /**
+ * 출력
+ */
+
+function fn_print()
+{
+	this. print(false);
+}
+
+
+/**
+ * 저장 호출
+ */
+function fn_save()
+{
+	
+	//저장할(변경또는 추가) 데이터가 없으면 취소
+    if(!comSys.isDsUpdateChk(ds_list))
+    {
+        comSys.showMsg("I0010","I");
+        
+        return;
+    }
+    
+	if(comSys.showMsg("C0001","Q"))
+	{	
+		//trace(ds_list.saveXML());
+		
+		fsp_clear();
+		fsp_addSave(
+			""												// insert
+			, "insaorg:DivisionGuaranteeOverShortsVer3_u"	// update
+			, "insaorg:DivisionGuaranteeOverShortsVer3_d"	// delete
+			, ""											// flag column 명
+			, ""											// key sql id
+			, 0												// key 증가 값
+			, "" 
+			, 0 
+			, "N"											// 실행타입
+		);
+				
+		// 서버 호출 
+		fsp_callService(
+			""
+			,""
+			,"ds_input=ds_list:U"							// inDs
+			,""												// outDs
+			,"등록사원코드="+gv_userId					// args 
+			,"fn_afterSave"
+			,false
+			,false
+			,true
+			,""
+		);
+	}	
+}
+
+
+function fn_searchDept()
+{
+	fsp_clear();
+	fsp_addSearch("insaorg:BranchEffectiveGuarantee_dept", false);
+	// connect the server 
+	fsp_callService(
+		""
+		,""
+		,""    // inDs
+		,"ds_dept=ds_output"	// outDs
+		,""	// args 
+		,"fn_afterSearchDept"
+		,true
+		);
+		
+}
+/*===============================================================================
+* 4.CALLBACK 콜백 처리부분
+*=============================================================================*/
+/**
+ * 조회 콜백
+ */
+
+function fn_afterSearch(ErrorCode, ErrorMsg)
+{	 
+	//sta_gridListCnt.text = comSys.getGridRowCntText(ds_list);
+	
+	//trace(ds_list.saveXML());
+	
+	var strDate = div_search.cp_monthCal00.cal_Month.value.toFormatString("%Y-%m");
+	
+	//exGrid00.setCellProperty( "Head", 11, "text", "입보금 산출내역("+strDate+")");
+	
+	var sOneCheck = div_search.CheckBox00.isChecked();
+	var sTwoCheck = div_search.CheckBox01.isChecked();
+	var sThreeCheck = div_search.CheckBox02.isChecked();
+		
+	if (sOneCheck == false && sTwoCheck == false && sThreeCheck == true)
+	{
+		exGrid00.setCellProperty( "Head", 9, "text", "입보금 산출내역("+strDate+")");
+	}
+	else if (sOneCheck == false && sTwoCheck == true && sThreeCheck == true)
+	{
+		exGrid00.setCellProperty( "Head", 10, "text", "입보금 산출내역("+strDate+")");
+	}
+	else if (sOneCheck == true && sTwoCheck == false && sThreeCheck == true)
+	{
+		exGrid00.setCellProperty( "Head", 10, "text", "입보금 산출내역("+strDate+")");
+	}
+	else if (sOneCheck == true && sTwoCheck == true && sThreeCheck == true)
+	{
+		exGrid00.setCellProperty( "Head", 7, "text", "입보금 산출내역("+strDate+")");
+	}
+}
+
+function fn_afterSearchDept(ErrorCode, ErrorMsg)
+{
+	if(ErrorCode <> 0 )
+    {
+        comSys.showMsg("E0002","E",["조회"]);   
+        trace("Dept ErrorMsg="+ErrorMsg);
+    }
+}
+
+/**
+ * 저장 콜백
+ */
+ 
+ function fn_afterSave(ErrorCode, ErrorMsg)
+ {
+	//trace(ds_list.saveXML());
+	
+	//trace("ErrorCode="+ErrorCode+" ErrorMsg="+ErrorMsg);
+	
+ 	if(ErrorCode <> 0 )
+    {
+        comSys.showMsg("E0002","E",["저장"]);   
+        trace("Save ErrorMsg="+ErrorMsg);
+    }
+    else
+    {
+		comSys.showMsg("I0004","I",["저장"]);
+		
+		fn_search();
+    }
+
+ }
+ 
+ /**
+ * 평가생성  콜백
+ */
+function fn_afterBatch(ErrorCode, ErrorMsg)
+{
+	if(ErrorCode <> 0 )
+    {
+        comSys.showMsg("E0002","E",["생성"]);   
+        trace("생성 ErrorMsg="+ErrorMsg);
+    }
+    else
+    {
+		comSys.showMsg("I0004","I",["생성"]);
+		
+		fn_search();
+    }
+}
+ 
+/*===============================================================================
+* 5.사용자 FUNCTION 영역
+*=============================================================================*/
+
+/**
+ * 선택된 조직 최종값
+ */
+ function fn_ogranLastVal()
+{
+   var aData = div_search.exOrg_dept.getData();
+   var sDeptCd = "";
+
+   for(var i=0; i<aData.length; i++)
+   {
+		//trace("aData["+i+"].code="+aData[i].code);
+        if(!Base.isEmpty(aData[i].code))  sDeptCd = aData[i].code;
+   }
+   
+   if(sDeptCd ==''){
+      //sDeptCd = '0000000001';  /// 회사전체...
+      //comSys.showMsg("E0002","W",["조직을 선택하세요"]);
+   }
+   return sDeptCd;
+ } 
+
+  
+/*===============================================================================
+* 6.각 COMPONENT 별 EVENT 영역
+*=============================================================================*/
+
+function fn_excel(obj:Button,  e:ClickEventInfo)
+{
+   var sGrid;  // 그리드명
+   var sSheetName = 'Sheet1'; // 시트명
+   var sFileName = '지점입보현황'; // 파일명
+  
+   if(comSys.showMsg(" 엑셀Export 작업을 진행하시겠습니까?","Q")){ 
+      comSys.exportExcel2(exGrid00, sFileName,sSheetName);   
+   }   
+}
+
+
+function div_search_onkeydown(obj:Combo, e:KeyEventInfo)
+{
+	if (e.keycode == '13'){
+	      fn_search();
+	   }
+}
+
+function div_search_onkeydown1(obj:Edit, e:KeyEventInfo)
+{
+	if (e.keycode == '13'){
+	      fn_search();
+	   }
+}
+
+function gf_IsEmpty(inVal) 
+{ 
+	if (new String(inVal).valueOf() == "undefined") return 'normal'; 
+	if (inVal == null) return 'normal'; 
+
+	var v_ChkStr = new String(inVal); 
+
+	if (v_ChkStr == null) return 'normal'; 
+	if (v_ChkStr.toString().length == 0 ) return 'normal'; 
+	return 'date'; 
+}
+
+
+
+function CheckBox_onchanged(obj:CheckBox, e:CheckBoxChangeEventInfo)
+{
+
+	var sOneCheck = div_search.CheckBox00.isChecked();
+	var sTwoCheck = div_search.CheckBox01.isChecked();
+	var sThreeCheck = div_search.CheckBox02.isChecked();
+	
+	var strDate = div_search.cp_monthCal00.cal_Month.value.toFormatString("%Y-%m");
+		
+	if (sOneCheck == false && sTwoCheck == false && sThreeCheck == false)
+	{
+		exGrid00.formatid = "1";
+	}
+	else if (sOneCheck == false && sTwoCheck == false && sThreeCheck == true)
+	{
+		exGrid00.formatid = "2";
+		exGrid00.setCellProperty( "Head", 5, "text", "입보금 산출내역("+strDate+")");
+	}
+	else if (sOneCheck == false && sTwoCheck == true && sThreeCheck == false)
+	{
+		exGrid00.formatid = "3";
+	}
+	else if (sOneCheck == false && sTwoCheck == true && sThreeCheck == true)
+	{
+		exGrid00.formatid = "4";
+		exGrid00.setCellProperty( "Head", 6, "text", "입보금 산출내역("+strDate+")");
+	}
+	else if (sOneCheck == true && sTwoCheck == false && sThreeCheck == false)
+	{
+		exGrid00.formatid = "5";
+	}
+	else if (sOneCheck == true && sTwoCheck == false && sThreeCheck == true)
+	{
+		exGrid00.formatid = "6";
+		exGrid00.setCellProperty( "Head", 6, "text", "입보금 산출내역("+strDate+")");
+	}
+	else if (sOneCheck == true && sTwoCheck == true && sThreeCheck == false)
+	{
+		exGrid00.formatid = "7";
+	}
+	else if (sOneCheck == true && sTwoCheck == true && sThreeCheck == true)
+	{
+		exGrid00.formatid = "default";
+		exGrid00.setCellProperty( "Head", 7, "text", "입보금 산출내역("+strDate+")");
+	}	
+	
+}
+
+
+function fn_batch(obj:Button,  e:ClickEventInfo)
+{
+	var sDeptCd   = fn_ogranLastVal(); 
+	if (Base.isEmpty(sDeptCd)) sDeptCd = ''; // 선택이 없으면 기본 회사전체코드 넣어주기.
+	
+	var qMessage;
+	
+	//trace(obj.name);
+	
+	if (obj.name == 'btn_01')
+	{
+		qMessage = '입보자료가 존재하는 미등록건을 생성 하시겠습니까?';
+	}
+	else if (obj.name == 'btn_02')
+	{
+		qMessage = '입보자료가 존재하면 기 등록자료를 삭제하고 생성됩니다.\n\n생성 하시겠습니까?';
+	}
+	else if (obj.name == 'btn_03')
+	{
+		if (sDeptCd=='')
+		{
+			comSys.showMsg("선택된 본부 정보가 없습니다.","w");
+			return;
+		}
+		else
+		{
+			qMessage = '개별생성은 현재 지사/지점에 대해 생성됩니다. \n\n개별 생성 하시겠습니까?';
+		}
+	}
+	
+	if(comSys.showMsg(qMessage,"Q"))
+	{	
+		//trace(ds_list.saveXML());
+		
+		if (obj.name == 'btn_01')
+		{
+			ds_input2.setColumn(0,"점포코드","");
+			ds_input2.setColumn(0,"MODE","R");
+		}
+		else
+		{
+			ds_input2.setColumn(0,"점포코드",sDeptCd);
+			ds_input2.setColumn(0,"MODE","N");
+		}
+		
+		var sACCYYMM = div_search.cp_monthCal00.cal_Month.value;
+		var sACCYYMMn = new String(sACCYYMM);
+		sACCYYMMn = sACCYYMMn.substring(0,6);
+
+		if (new String(sACCYYMMn).valueOf() == "undefined") sACCYYMMn = '';
+		
+		ds_input2.setColumn(0, "업적산출년월", sACCYYMMn);
+		ds_input2.setColumn(0,"등록사원코드",gv_userId);
+		
+		trace(ds_input2.saveXML());
+		
+		fsp_clear();
+		fsp_addMulti("insaorg:DivisionGuaranteeOverShortsVer3_batch", "", 0, "", "N");
+		// 서버 호출 
+		fsp_callService(
+			""
+			,""
+			,"ds_input=ds_input2:U"		// inDs
+			,""							// outDs
+			,""							// args 
+			,"fn_afterBatch"
+			,false
+			,false
+			,true
+			,""
+		)
+	}
+}
+
+//지사 입보현황 상세
+function detailPopup(sDeptCD, sYYMM)
+{
+	//trace("sDeptCD="+sDeptCD+" sYYMM="+sYYMM);
+	
+	var oArgs = {sDeptCD:sDeptCD,sYYMM:sYYMM};  
+	var rtn = comSys.openPopup("Insaorg::DivisionGuaranteeOverShortsVer3_p01.xfdl", "DivisionGuaranteeOverShortsVer3_p01", oArgs, "resizable=true");
+}
+
+function exGrid00_oncelldblclick(obj:Grid, e:GridClickEventInfo)
+{
+	//trace(e.row+" "+e.col);
+	
+	var sACCYYMM = div_search.cp_monthCal00.cal_Month.value;
+	var sACCYYMMn = new String(sACCYYMM);
+	sACCYYMMn = sACCYYMMn.substring(0,6);
+	
+	//trace("pv_sCdDept="+pv_sCdDept+" fv_sCdDept="+fv_sCdDept+" sACCYYMMn="+sACCYYMMn);
+	var sDeptCD = ds_list.getColumn(e.row, "지사");
+	
+	detailPopup(sDeptCD, sACCYYMMn);
+}
+
+function exGrid00_oncellclick(obj:Grid, e:GridClickEventInfo)
+{
+	var bSucc;
+	var nToggle = ds_list.getColumn(e.row,"체크");
+	
+	if(nToggle == "0"){
+		ds_list.setColumn(e.row, "폰트", "Gulim,9");
+		ds_list.setColumn(e.row, "색상", "black");
+	} else {
+		ds_list.setColumn(e.row, "폰트", "Gulim,9,bold");
+		ds_list.setColumn(e.row, "색상", "blue");
+	}
+}
+
+function fn_customListCheck(nRowNo, nCheckGubun)
+{
+	var bSucc;
+	ds_list.setColumn(nRowNo,"체크", nCheckGubun);
+	
+	if(nCheckGubun == "0"){
+		ds_list.setColumn(nRowNo, "폰트", "Gulim,9");
+		ds_list.setColumn(nRowNo, "색상", "black");
+	} else {
+		ds_list.setColumn(nRowNo, "폰트", "Gulim,9,bold");
+		ds_list.setColumn(nRowNo, "색상", "blue");
+	}
+}
+
+function exGrid00_onheadclick(obj:Grid, e:GridClickEventInfo)
+{
+	var nCheckGubun = obj.getCellProperty("head", e.cell, "text").replace("bind:", "").replace("expr:", "");
+	if(nCheckGubun == "0"){
+		nCheckGubun = "1";
+	} else {
+		nCheckGubun = "0";
+	}
+	if (e.cell == 0) {
+		var nRowCount = ds_list.getRowCount();
+		var i;
+		for(i = 0; i < nRowCount; i++){
+			fn_customListCheck(i, nCheckGubun);
+		}
+	}
+}]]></Script>
+  </Form>
+</FDL>

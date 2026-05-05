@@ -1,0 +1,850 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<FDL version="1.5">
+  <TypeDefinition url="..\default_typedef.xml"/>
+  <Form id="SawonWorkDayMng" classname="JudicialAffairsManagementPgm" inheritanceid="" position="absolute 0 0 1024 768" titletext="사원출근(교육)관리" onload="fn_onload">
+    <Layouts>
+      <Layout>
+        <PopupDiv id="pdp_commonBtn" text="PopupDiv00" position2="absolute l:1059 w:350 t:126 h:42" positiontype="position2" style="background:lightsteelblue;" visible="false" taborder="1">
+          <Layouts>
+            <Layout>
+              <Button id="btn_excel" taborder="48" text="엑셀" onclick="fn_excel" position2="absolute l:290 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_print" taborder="49" text="출력" onclick="fn_print" position2="absolute l:232 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_search" taborder="50" text="조회" onclick="fn_search" position2="absolute l:175 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_delete" taborder="51" text="삭제" onclick="fn_delete" position2="absolute l:117 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_new" taborder="52" text="신규" onclick="fn_new" position2="absolute l:60 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_save" taborder="53" text="저장" onclick="fn_save" position2="absolute l:3 w:56 t:4 h:34" positiontype="position2"/>
+            </Layout>
+          </Layouts>
+        </PopupDiv>
+        <Div id="div_search" taborder="5" position2="absolute l:0 r:0 t:0 h:68" positiontype="position2" scrollbars="none" class="div_WFSA_SearchBg">
+          <Layouts>
+            <Layout width="1041" height="69">
+              <Static id="sta_dept" text="조직" class="sta_WFSA_Label" position2="absolute l:20 w:43 t:11 h:21" positiontype="position2"/>
+              <Button id="btn_testCommonBtn" taborder="71" visible="false" position2="absolute r:0 w:16 t:1px h:18" style="background:cornflowerblue stretch 8,8 left top;" positiontype="position2"/>
+              <Static id="stc_09" text="20" visible="false" position2="absolute l:0 w:20 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_35" text="10" visible="false" position2="absolute l:20 r:20 t:0 h:10" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_00" text="15" visible="false" position2="absolute l:80 w:15 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_23" text="5" visible="false" position2="absolute l:19 w:1003 t:31 h:5" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_04" text="10" visible="false" position2="absolute l:20 r:0 t:57 h:10" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <exOrgan id="exOrg_dept" taborder="73" position2="absolute l:95 w:667 t:10 h:21" scrollbars="none" SetComboCnt="5" SetDeptCode="0000000000" SetCallEvent="" positiontype="position2"/>
+              <Static id="stc_01" text="20" visible="false" position2="absolute l:0 w:20 t:36 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_03" text="15" visible="false" position2="absolute l:80 w:15 t:36 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="sta_state00" text="마감월" class="sta_WFSA_Label" position2="absolute l:20 w:83 t:37 h:21" positiontype="position2"/>
+              <Static id="stc_10" text="15" visible="false" position2="absolute l:839 w:15 t:36 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <cp_monthCal_btn id="cp_monthCal00" position2="absolute l:95 w:201 t:36 h:21" positiontype="position2" titletext="monthCalendar" taborder="75" text="cp_monthCal_btn00" scrollbars="none"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Tab id="Tab00" taborder="8" position2="absolute l:0 r:1 t:83 b:5" positiontype="position2" canchange="Tab00_onchange" tabindex="0" scrollbars="autoboth" onchanged="Tab00_onchanged">
+          <Tabpages>
+            <Tabpage id="tabpage1" text="등록">
+              <Layouts>
+                <Layout>
+                  <Static id="stc_01" text="10" visible="false" position2="absolute l:0 w:100% t:-1 h:8" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+                  <Static id="stc_00" text="10" visible="false" position2="absolute l:8 w:100% t:23 h:8" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+                  <Static id="sta_gridListCnt" text="[총 &lt;b v='true'&gt;0&lt;/b&gt; 건]" usedecorate="true" class="sta_WF_GridCount" position2="absolute l:122 w:108 t:6 h:18" positiontype="position2"/>
+                  <exGrid id="exGrid00" class="grd_SawonSearch" taborder="7" binddataset="ds_list" autoenter="select" useinputpanel="false" cellsizingtype="col" cellmovingtype="col" autofittype="none" oncellclick="exGrid00_oncellclick" position2="absolute l:1 r:1 t:31 b:4" positiontype="position2" tooltiptype="hover" style="align:center;" UseSort="true" UseMultiSort="true" UseAllCheck="true" UseFilter="true" UseFixCol="true" UseFind="true" UseExport="true" UseCopy="false">
+                    <Formats>
+                      <Format id="default">
+                        <Columns>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="300"/>
+                        </Columns>
+                        <Rows>
+                          <Row size="24" band="head"/>
+                          <Row size="24"/>
+                        </Rows>
+                        <Band id="head">
+                          <Cell displaytype="normal" text="영업일확인"/>
+                          <Cell col="1" displaytype="normal" text="사원코드확인"/>
+                          <Cell col="2" displaytype="normal" text="사원중복확인"/>
+                          <Cell col="3" displaytype="normal" text="영업일"/>
+                          <Cell col="4" displaytype="normal" text="사원코드"/>
+                          <Cell col="5" displaytype="normal" text="사원명"/>
+                          <Cell col="6" displaytype="normal" text="출근여부"/>
+                          <Cell col="7" displaytype="normal" text="교육참석"/>
+                          <Cell col="8" displaytype="normal" text="조직정보"/>
+                        </Band>
+                        <Band id="body">
+                          <Cell displaytype="normal" style="align:center;background:EXPR(영업일확인 == &quot;오류&quot; ? &quot;red&quot;: &quot;&quot;);background2:EXPR(영업일확인 == &quot;오류&quot; ? &quot;red&quot;: &quot;&quot;);color:EXPR(영업일확인 == &quot;오류&quot; ? &quot;white&quot;: &quot;blue&quot;);color2:EXPR(영업일확인 == &quot;오류&quot; ? &quot;white&quot;: &quot;blue&quot;);" text="bind:영업일확인"/>
+                          <Cell col="1" displaytype="normal" style="align:center;background:EXPR(사원코드확인 == &quot;오류&quot; ? &quot;red&quot;: &quot;&quot;);background2:EXPR(사원코드확인== &quot;오류&quot; ? &quot;red&quot;: &quot;&quot;);color:EXPR(사원코드확인 == &quot;오류&quot; ? &quot;white&quot;: &quot;blue&quot;);color2:EXPR(사원코드확인 == &quot;오류&quot; ? &quot;white&quot;: &quot;blue&quot;);" text="bind:사원코드확인"/>
+                          <Cell col="2" displaytype="normal" style="align:center;background:EXPR(사원중복확인== &quot;오류&quot; ? &quot;red&quot;: &quot;&quot;);background2:EXPR(사원중복확인== &quot;오류&quot; ? &quot;red&quot;: &quot;&quot;);color:EXPR(사원중복확인 == &quot;오류&quot; ? &quot;white&quot;: &quot;blue&quot;);color2:EXPR(사원중복확인 == &quot;오류&quot; ? &quot;white&quot;: &quot;blue&quot;);" text="bind:사원중복확인"/>
+                          <Cell col="3" displaytype="normal" style="align:center;" text="bind:영업일"/>
+                          <Cell col="4" displaytype="normal" style="align:center;" text="bind:사원코드"/>
+                          <Cell col="5" displaytype="normal" style="align:center;" text="bind:사원명"/>
+                          <Cell col="6" displaytype="normal" style="align:center;" text="bind:출근여부"/>
+                          <Cell col="7" displaytype="normal" style="align:center;" text="bind:교육참석"/>
+                          <Cell col="8" displaytype="normal" text="bind:조직정보"/>
+                        </Band>
+                      </Format>
+                    </Formats>
+                  </exGrid>
+                  <exGrid id="exGrid01" class="grd_SawonSearch" taborder="8" binddataset="ds_ExUpWorkDay" autoenter="select" useinputpanel="false" cellsizingtype="col" cellmovingtype="col" autofittype="col" oncellclick="exGrid00_oncellclick" position2="absolute l:96 r:623 t:93 b:355" positiontype="position2" tooltiptype="hover" style="align:center;" UseSort="true" UseMultiSort="true" UseAllCheck="true" UseFilter="true" UseFixCol="true" UseFind="true" UseExport="true" UseCopy="false" visible="false">
+                    <Formats>
+                      <Format id="default">
+                        <Columns>
+                          <Col size="80"/>
+                          <Col size="80"/>
+                          <Col size="80"/>
+                          <Col size="80"/>
+                          <Col size="80"/>
+                          <Col size="80"/>
+                        </Columns>
+                        <Rows>
+                          <Row band="head" size="24"/>
+                          <Row band="body" size="24"/>
+                        </Rows>
+                        <Band id="head">
+                          <Cell col="0" displaytype="normal" text="영업일"/>
+                          <Cell col="1" displaytype="normal" text="사원코드"/>
+                          <Cell col="2" displaytype="normal" text="사원명"/>
+                          <Cell col="3" displaytype="normal" text="출근여부"/>
+                          <Cell col="4" displaytype="normal" text="교육참석"/>
+                          <Cell col="5" displaytype="normal" text="비고"/>
+                        </Band>
+                        <Band id="body">
+                          <Cell col="0" displaytype="normal" text="bind:영업일"/>
+                          <Cell col="1" displaytype="normal" text="bind:사원코드"/>
+                          <Cell col="2" displaytype="normal" text="bind:사원명"/>
+                          <Cell col="3" displaytype="normal" text="bind:출근여부"/>
+                          <Cell col="4" displaytype="normal" text="bind:교육참석"/>
+                          <Cell col="5" displaytype="normal" text="bind:비고"/>
+                        </Band>
+                      </Format>
+                    </Formats>
+                  </exGrid>
+                  <exGrid id="exGrid02" class="grd_SawonSearch" taborder="9" binddataset="ds_chkData" autoenter="select" useinputpanel="false" cellsizingtype="col" cellmovingtype="col" autofittype="col" oncellclick="exGrid00_oncellclick" position2="absolute l:448 r:129 t:99 b:349" positiontype="position2" tooltiptype="hover" style="align:center;" UseSort="true" UseMultiSort="true" UseAllCheck="true" UseFilter="true" UseFixCol="true" UseFind="true" UseExport="true" UseCopy="false" visible="false">
+                    <Formats>
+                      <Format id="default">
+                        <Columns>
+                          <Col size="80"/>
+                          <Col size="80"/>
+                          <Col size="80"/>
+                          <Col size="80"/>
+                          <Col size="80"/>
+                          <Col size="80"/>
+                          <Col size="80"/>
+                        </Columns>
+                        <Rows>
+                          <Row band="head" size="24"/>
+                          <Row band="body" size="24"/>
+                        </Rows>
+                        <Band id="head">
+                          <Cell col="0" displaytype="normal" text="검증항목1"/>
+                          <Cell col="1" displaytype="normal" text="입력항목1"/>
+                          <Cell col="2" displaytype="normal" text="입력항목2"/>
+                          <Cell col="3" displaytype="normal" text="입력항목3"/>
+                          <Cell col="4" displaytype="normal" text="입력항목4"/>
+                          <Cell col="5" displaytype="normal" text="입력항목5"/>
+                          <Cell col="6" displaytype="normal" text="입력항목6"/>
+                        </Band>
+                        <Band id="body">
+                          <Cell col="0" displaytype="normal" text="bind:검증항목1"/>
+                          <Cell col="1" displaytype="normal" text="bind:입력항목1"/>
+                          <Cell col="2" displaytype="normal" text="bind:입력항목2"/>
+                          <Cell col="3" displaytype="normal" text="bind:입력항목3"/>
+                          <Cell col="4" displaytype="normal" text="bind:입력항목4"/>
+                          <Cell col="5" displaytype="normal" text="bind:입력항목5"/>
+                          <Cell col="6" displaytype="normal" text="bind:입력항목6"/>
+                        </Band>
+                      </Format>
+                    </Formats>
+                  </exGrid>
+                  <Static id="sta_gridListCnt00" text="오류 건수: &lt;b v='true'&gt;0&lt;/b&gt; 건" usedecorate="true" class="sta_WF_GridCount" position2="absolute r:280 w:108 t:6 h:18" positiontype="position2"/>
+                  <Static id="stc_10" text="15" visible="false" position2="absolute l:651 w:15 t:4 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+                  <Button id="btn_03" taborder="10" text="엑셀파일 업로드" onclick="btn_ExcelUP_onclick" class="btn_WF_GridExcel" position2="absolute r:144 w:122 t:6 h:18" positiontype="position2"/>
+                  <Static id="stc_02" text="15" visible="false" position2="absolute l:742 w:15 t:4 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+                  <Button id="btn_04" taborder="11" text="엑셀양식 다운로드" onclick="btn_ExcelFormDown_onclick" class="btn_WF_GridExcel" position2="absolute r:1 w:141 t:6 h:18" positiontype="position2"/>
+                  <exGrid id="exGrid03" class="grd_SawonSearch" taborder="12" binddataset="ds_ExUpWorkDay00" autoenter="select" useinputpanel="false" cellsizingtype="col" cellmovingtype="col" autofittype="col" oncellclick="exGrid00_oncellclick" visible="false" position2="absolute l:651 r:68 t:365 b:83" positiontype="position2" tooltiptype="hover" style="align:center;" UseSort="true" UseMultiSort="true" UseAllCheck="true" UseFilter="true" UseFixCol="true" UseFind="true" UseExport="true" UseCopy="false">
+                    <Formats>
+                      <Format id="default">
+                        <Columns>
+                          <Col size="80"/>
+                          <Col size="80"/>
+                          <Col size="80"/>
+                          <Col size="80"/>
+                          <Col size="80"/>
+                          <Col size="80"/>
+                        </Columns>
+                        <Rows>
+                          <Row band="head" size="24"/>
+                          <Row band="body" size="24"/>
+                        </Rows>
+                        <Band id="head">
+                          <Cell col="0" displaytype="normal" text="영업일"/>
+                          <Cell col="1" displaytype="normal" text="사원코드"/>
+                          <Cell col="2" displaytype="normal" text="사원명"/>
+                          <Cell col="3" displaytype="normal" text="출근여부"/>
+                          <Cell col="4" displaytype="normal" text="교육참석"/>
+                          <Cell col="5" displaytype="normal" text="비고"/>
+                        </Band>
+                        <Band id="body">
+                          <Cell col="0" displaytype="normal" text="bind:영업일"/>
+                          <Cell col="1" displaytype="normal" text="bind:사원코드"/>
+                          <Cell col="2" displaytype="normal" text="bind:사원명"/>
+                          <Cell col="3" displaytype="normal" text="bind:출근여부"/>
+                          <Cell col="4" displaytype="normal" text="bind:교육참석"/>
+                          <Cell col="5" displaytype="normal" text="bind:비고"/>
+                        </Band>
+                      </Format>
+                    </Formats>
+                  </exGrid>
+                  <Static id="st_STitle" text="사원출근(교육)관리" class="sta_WF_SubTitle" position2="absolute l:2 w:142 t:4 h:21" positiontype="position2"/>
+                </Layout>
+              </Layouts>
+            </Tabpage>
+            <Tabpage id="tabpage2" text="영업조직">
+              <Layouts>
+                <Layout>
+                  <Static id="stc_01" text="10" visible="false" position2="absolute l:0 w:100% t:-1 h:8" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+                  <Static id="stc_00" text="10" visible="false" position2="absolute l:8 w:100% t:23 h:8" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+                  <Static id="sta_gridListCnt" text="[총 &lt;b v='true'&gt;0&lt;/b&gt; 건]" usedecorate="true" class="sta_WF_GridCount" position2="absolute l:122 w:108 t:6 h:18" positiontype="position2"/>
+                  <exGrid id="exGrid00" class="grd_SawonSearch" taborder="7" binddataset="ds_list_tab" autoenter="select" useinputpanel="false" cellsizingtype="col" cellsizebandtype="allband" cellmovingtype="col" usecontrolkey="false" nodataimage="URL('theme://images/ico_WF_Nodata.png')" treeusecheckbox="false" oncellclick="grd_list_oncellclick" position2="absolute l:0 r:0 t:31 b:1%" positiontype="position2" tooltiptype="hover" UseSort="false" UseMultiSort="true" UseAllCheck="true" UseFilter="false" UseFixCol="true" UseFind="true" UseExport="true" UseCopy="true">
+                    <Formats>
+                      <Format id="default">
+                        <Columns>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                          <Column size="100"/>
+                        </Columns>
+                        <Rows>
+                          <Row size="24" band="head"/>
+                          <Row size="24"/>
+                        </Rows>
+                        <Band id="head">
+                          <Cell displaytype="normal" text="마감월"/>
+                          <Cell col="1" displaytype="normal" text="사원코드"/>
+                          <Cell col="2" displaytype="normal" text="사원명"/>
+                          <Cell col="3" displaytype="normal" text="출근일수"/>
+                          <Cell col="4" displaytype="normal" text="교육참석일수"/>
+                        </Band>
+                        <Band id="body">
+                          <Cell displaytype="date" edittype="none" style="align:center;" text="bind:영업일" mask="yyyy-MM" calendardisplaynulltype="none"/>
+                          <Cell col="1" displaytype="normal" style="align:center;" text="bind:사원코드"/>
+                          <Cell col="2" displaytype="normal" style="align:center;" text="bind:사원명"/>
+                          <Cell col="3" displaytype="normal" style="align:center;" text="bind:출근일수"/>
+                          <Cell col="4" displaytype="normal" style="align:center;" text="bind:교육참석일수"/>
+                        </Band>
+                      </Format>
+                    </Formats>
+                  </exGrid>
+                  <Static id="st_STitle" class="sta_WF_SubTitle" position2="absolute l:2 w:142 t:4 h:21" positiontype="position2" text="사원출근(교육)관리"/>
+                </Layout>
+              </Layouts>
+            </Tabpage>
+          </Tabpages>
+        </Tab>
+        <Static id="stc_01" text="15" visible="false" position="absolute 0 68 1025 83" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+      </Layout>
+    </Layouts>
+    <Objects>
+      <Dataset id="ds_input" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="점포코드" type="STRING" size="256"/>
+          <Column id="기준년월" type="STRING" size="256"/>
+        </ColumnInfo>
+        <Rows>
+          <Row/>
+        </Rows>
+      </Dataset>
+      <Dataset id="ds_list" firefirstcount="0" firenextcount="0" useclientlayout="true" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false" onload="ds_CntrData_onload">
+        <ColumnInfo>
+          <Column id="영업일" type="STRING" size="256"/>
+          <Column id="사원코드" type="STRING" size="256"/>
+          <Column id="사원명" type="STRING" size="256"/>
+          <Column id="출근여부" type="STRING" size="256"/>
+          <Column id="교육참석" type="STRING" size="256"/>
+          <Column id="비고" type="STRING" size="256"/>
+          <Column id="조직정보" type="STRING" size="256"/>
+          <Column id="영업일확인" type="STRING" size="256"/>
+          <Column id="사원코드확인" type="STRING" size="256"/>
+          <Column id="사원중복확인" type="STRING" size="256"/>
+          <Column id="CHK" type="STRING" size="256"/>
+          <Column id="SEQ" type="STRING" size="256"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_list_tab" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false" onload="ds_selectSawon_onload">
+        <ColumnInfo>
+          <Column id="영업일" type="STRING" size="256"/>
+          <Column id="사원코드" type="STRING" size="256"/>
+          <Column id="사원명" type="STRING" size="256"/>
+          <Column id="출근일수" type="STRING" size="256"/>
+          <Column id="교육참석일수" type="STRING" size="256"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_ExUpWorkDay" firefirstcount="0" firenextcount="0" useclientlayout="true" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="영업일" type="STRING" size="256"/>
+          <Column id="사원코드" type="STRING" size="256"/>
+          <Column id="사원명" type="STRING" size="256"/>
+          <Column id="출근여부" type="STRING" size="256"/>
+          <Column id="교육참석" type="STRING" size="256"/>
+          <Column id="비고" type="STRING" size="256"/>
+        </ColumnInfo>
+        <Rows>
+          <Row>
+            <Col id="영업일">2015-06-01</Col>
+            <Col id="사원코드">M100000</Col>
+            <Col id="사원명">홍길동</Col>
+            <Col id="출근여부">출근</Col>
+            <Col id="교육참석">참석</Col>
+          </Row>
+          <Row>
+            <Col id="사원코드">M100000</Col>
+            <Col id="영업일">2015-06-02</Col>
+            <Col id="사원명">홍길동</Col>
+            <Col id="교육참석">참석</Col>
+          </Row>
+          <Row>
+            <Col id="사원코드">M100000</Col>
+            <Col id="영업일">2015-06-03</Col>
+            <Col id="사원명">홍길동</Col>
+            <Col id="출근여부">출근</Col>
+          </Row>
+          <Row>
+            <Col id="사원코드">M100000</Col>
+            <Col id="영업일">2015-06-04</Col>
+            <Col id="사원명">홍길동</Col>
+            <Col id="출근여부">출근</Col>
+            <Col id="교육참석">참석</Col>
+          </Row>
+          <Row>
+            <Col id="사원코드">M100000</Col>
+            <Col id="영업일">2015-06-05</Col>
+            <Col id="사원명">홍길동</Col>
+            <Col id="출근여부">출근</Col>
+            <Col id="교육참석">참석</Col>
+          </Row>
+        </Rows>
+      </Dataset>
+      <Dataset id="ds_chkData" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="작업일자" type="STRING" size="256"/>
+          <Column id="검증항목1" type="STRING" size="256"/>
+          <Column id="입력항목1" type="STRING" size="256"/>
+          <Column id="입력항목2" type="STRING" size="256"/>
+          <Column id="입력항목3" type="STRING" size="256"/>
+          <Column id="입력항목4" type="STRING" size="256"/>
+          <Column id="입력항목5" type="STRING" size="256"/>
+          <Column id="입력항목6" type="STRING" size="256"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_ExUpWorkDay00" firefirstcount="0" firenextcount="0" useclientlayout="true" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="영업일" type="STRING" size="256"/>
+          <Column id="사원코드" type="STRING" size="256"/>
+          <Column id="사원명" type="STRING" size="256"/>
+          <Column id="출근여부" type="STRING" size="256"/>
+          <Column id="교육참석" type="STRING" size="256"/>
+          <Column id="비고" type="STRING" size="256"/>
+        </ColumnInfo>
+        <Rows>
+          <Row>
+            <Col id="영업일">2015-06-01</Col>
+            <Col id="사원코드">M100000</Col>
+            <Col id="사원명">홍길동</Col>
+            <Col id="출근여부">출근</Col>
+            <Col id="교육참석">참석</Col>
+          </Row>
+          <Row>
+            <Col id="사원코드">M100000</Col>
+            <Col id="영업일">2015-06-02</Col>
+            <Col id="사원명">홍길동</Col>
+            <Col id="교육참석">참석</Col>
+          </Row>
+          <Row>
+            <Col id="사원코드">M100000</Col>
+            <Col id="영업일">2015-06-03</Col>
+            <Col id="사원명">홍길동</Col>
+            <Col id="출근여부">출근</Col>
+          </Row>
+          <Row>
+            <Col id="사원코드">M100000</Col>
+            <Col id="영업일">2015-06-04</Col>
+            <Col id="사원명">홍길동</Col>
+            <Col id="출근여부">출근</Col>
+            <Col id="교육참석">참석</Col>
+          </Row>
+          <Row>
+            <Col id="사원코드">M100000</Col>
+            <Col id="영업일">2015-06-05</Col>
+            <Col id="사원명">홍길동</Col>
+            <Col id="출근여부">출근</Col>
+            <Col id="교육참석">참석</Col>
+          </Row>
+        </Rows>
+      </Dataset>
+      <Dataset id="ds_in_del" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="사업단코드" type="STRING" size="256"/>
+          <Column id="영업일" type="STRING" size="256"/>
+        </ColumnInfo>
+      </Dataset>
+    </Objects>
+    <Bind/>
+    <Script type="xscript4.0"><![CDATA[/********************************************************************************
+ * Name			: SawonWorkDayMng.xfdl
+ * Title			: 사원출근(교육)관리
+ * Desc			: 사원출근(교육)관리
+ * 작성자		: 박지영
+ * 작성일		: 2020.03.06
+ * 변경사항		:  
+	
+ *******************************************************************************/
+
+/*===============================================================================
+ * 1.FORM 변수 선언 영역
+ *=============================================================================*/
+include "lib::comLib.xjs"; //공통함수 호출
+  
+var fv_sCdDept = "";
+var fv_deptLevel = 5;
+var fv_deptCode  = gv_DeptCode; // 회사전체..코드
+/*===============================================================================
+ * 2. Form oninit/onload event 처리
+ *=============================================================================*/
+ 
+/**
+ * 화면 온로드 이벤트
+ */
+function fn_onload(obj:Form, e:LoadEventInfo)
+{
+	gfn_loadForm(obj);
+
+	
+	//밸리데이션 설정
+	//exGrid00.valid = "수신자명|required";
+	
+	div_search.exOrg_dept.SetComboCnt = fv_deptLevel; //콤보갯수변경
+
+	// 조회 조건 날짜 셋팅
+	var today = Base.date.getDate();
+	var thisMonthFirstDate = Base.date.getFirstDate(today);
+	var bToday = Base.date.addMonth(today, -1);
+	
+	div_search.cp_monthCal00.setData(bToday);
+}
+
+/**
+ * 공통코드 후처리
+ */
+function fn_afterOnload()
+{
+}
+/*===============================================================================
+ * 3.FORM 공통 FUNCTION 영역 
+ *=============================================================================*/
+ 
+ /**
+ * 조회
+ */
+function fn_search()
+{	
+	var TabGbn = Tab00.tabindex;
+	
+	var sCd_Dept = fn_ogranLastVal(); // 선택한 최종조직코드
+		if (sCd_Dept == "") sCd_Dept = fv_deptCode; // 선택이 없으면 기본 회사전체코드 넣어주기.
+	var sDate	= div_search.cp_monthCal00.getData();
+	
+	ds_input.setColumn(0, "점포코드", sCd_Dept);
+	ds_input.setColumn(0, "기준년월", sDate);
+	
+    switch(TabGbn) {
+		case "0" :
+			fsp_clear();
+			fsp_addSearch("insaorg:SawonWorkDayMng_s", false);
+			// connect the server 
+			fsp_callService(
+				""
+				,""
+				,"ds_input=ds_input"    // inDs
+				,"ds_list=ds_output"	// outDs
+				,""	// args 
+				,"fn_afterSearch"
+				,true
+			);
+			break;
+	 	
+		case "1" :
+			fsp_clear();
+			fsp_addSearch("insaorg:SawonWorkDayMng_s2", false);
+			// connect the server 
+			fsp_callService(
+				""
+				,""
+				,"ds_input=ds_input"    // inDs
+				,"ds_list_tab=ds_output"	// outDs
+				,""	// args 
+				,"fn_afterSearch"
+				,true
+			);
+			break;
+	}
+}
+
+/**
+ * 저장 호출
+ */
+function fn_save()
+{	
+	var sDeptCd = div_search.exOrg_dept.getData();
+
+	if(Tab00.tabindex == 1){
+		return;
+	}
+	
+	var errorNum = 0;
+	var bDayConfirm = ds_list.getCaseCount("영업일확인 == '오류'");
+	var sawonConfirm = ds_list.getCaseCount("사원코드확인 == '오류'");
+	var sawonOverlap = ds_list.getCaseCount("사원중복확인 == '오류'");
+	
+	errorNum = bDayConfirm+sawonConfirm+sawonOverlap;
+	
+	if(errorNum > 0) {
+		alert("엑셀로 업로드 하신 자료에 오류가 " + errorNum + "건이 있으므로 저장할 수 없습니다.");
+		return;
+	}
+
+	//저장할(변경또는 추가) 데이터가 없으면 취소
+//     if(!comSys.isDsUpdateChk(ds_list)){
+//         comSys.showMsg("I0010","I");
+//         return;
+//     }
+ 
+	if(ds_list.rowcount == 0){
+		comSys.showMsg("조회된 데이터가 없습니다.","I");
+        return;
+	}
+    
+	//밸리데이션 체크
+	//if(!comValid.isValid(Tab00.tabpage1.exGrid00)) return;
+   
+    //저장하시겠습니까 질의
+    if(!comSys.showMsg("저장하시겠습니까? ※해당 마감월에 데이터 존재시 삭제 후 저장됩니다.","Q")) return;
+    
+	ds_in_del.clearData();
+	var nRow = ds_in_del.addRow();
+	ds_in_del.setColumn(nRow,"사업단코드",sDeptCd[0].code);
+	ds_in_del.setColumn(nRow,"영업일",div_search.cp_monthCal00.getData());
+	
+	fsp_clear();
+	fsp_addMulti(
+			"insaorg:SawonWorkDayMng_d" //sqlId
+			, ""// keySqlName
+			, ""// keyIncrement
+			, ""// callbackSql
+			, ""// keyZeroLen
+			, "N" //execType
+	);
+	
+	fsp_addMulti(
+			"insaorg:SawonWorkDayMng_i" //sqlId
+			, ""// keySqlName
+			, ""// keyIncrement
+			, ""// callbackSql
+			, ""// keyZeroLen
+			, "N" //execType
+	);
+	// 서버 호출 
+	fsp_callService(
+		""
+		,""
+		,"ds_in_del=ds_in_del ds_input=ds_list:A"	// inDs
+		,""	// outDs
+		,"사업단코드="+sDeptCd[0].code	// args 
+		,"fn_afterSave"
+		,false
+		
+	);
+}
+
+
+/**
+ * 엑셀 다운로드 호출
+ */
+function fn_excel() {
+	var TabGbn = Tab00.tabindex;
+	
+    switch(TabGbn) {
+		case "0" :
+			if(comSys.showMsg(" 엑셀Export 작업을 진행하시겠습니까?","Q")){ 
+				comSys.exportExcel2(Tab00.tabpage1.exGrid00, "","Sheet1",false);   
+			}
+		break;
+		case "1" :
+			if(comSys.showMsg(" 엑셀Export 작업을 진행하시겠습니까?","Q")){ 
+				comSys.exportExcel2(Tab00.tabpage2.exGrid00, "","Sheet1",false);   
+			}
+		break;
+	}	
+}
+
+/*===============================================================================
+* 4.CALLBACK 콜백 처리부분
+*=============================================================================*/
+/**
+ * 조회 콜백
+ */
+function fn_afterSearch(ErrorCode, ErrorMsg)
+{	
+	var TabGbn = Tab00.tabindex;
+	
+    switch(TabGbn) {
+		case "0" :
+			Tab00.tabpage1.sta_gridListCnt.text = comSys.getGridRowCntText(ds_list);
+			
+			var errorNum = 0;
+			for(var i = 0; i < ds_list.rowcount; i++) {
+				if(ds_list.getColumn(i, "영업일확인") == "오류") {
+					errorNum = errorNum + 1;
+				}
+				
+				if(ds_list.getColumn(i, "사원코드확인") == "오류") {
+					errorNum = errorNum + 1;
+				}
+				
+				if(ds_list.getColumn(i, "사원중복확인") == "오류") {
+					errorNum = errorNum + 1;
+				}
+			}
+			Tab00.tabpage1.sta_gridListCnt00.text = "오류 건수: <b v='true'>"+errorNum+"</b> 건";
+			break;
+	 	
+		case "1" :
+			Tab00.tabpage2.sta_gridListCnt.text = comSys.getGridRowCntText(ds_list_tab);
+			break;
+	}
+}
+
+/**
+ * 저장 콜백
+ */
+function fn_afterSave(ErrorCode, ErrorMsg) 
+{
+	var TabGbn = Tab00.tabindex;
+	
+    switch(TabGbn) {
+		case "0" :
+			if(ErrorCode > -1)
+			{
+				comSys.showMsg("I0004","I");
+				Tab00.tabindex = 1;
+				fn_search();
+			}
+			break;
+	 	
+		case "1" :
+			break;
+	}
+}
+
+
+function fn_callback(strSvcId, nErrorCode, strErrorMsg) {
+	alert(" EXCEL 업로드 작업이 완료되었습니다.");
+	fn_chkDataSelect(ds_list);
+}
+
+/*===============================================================================
+* 5.사용자 FUNCTION 영역
+*=============================================================================*/
+/**
+ * 선택된 조직 최종값
+ */
+function fn_ogranLastVal(){
+   var aData = div_search.exOrg_dept.getData();
+   var sDeptCd = "";
+
+   for(var i=0; i<aData.length; i++)
+   {
+        if(!Base.isEmpty(aData[i].code))  sDeptCd = aData[i].code;
+   }
+   
+   if(sDeptCd ==''){
+      sDeptCd = gv_DeptCode;  /// 회사전체...
+   }
+   return sDeptCd;
+}
+
+// Excel Upload 함수
+function fnc_exUpload(upObj:Dataset) {
+	var sPath = comSys.fileDialog("LOAD", "", "");
+    
+    this.setWaitCursor(true, true);
+    
+    var bSucc = comSys.oExtComp.excelMultiImportByIndex(
+        sPath
+        ,[0, upObj.name, 1, 1, 0, 2] // 시트번호, 데이터셋명, 데이터셋컬럼정보 사용여부, 일반숫자표현여부, 소수점사용여부, 시작Row
+    );
+    
+    Tab00.tabpage1.sta_gridListCnt.text = comSys.getGridRowCntText(upObj);
+    
+     if(upObj.rowcount > 0) {	
+		fn_XsDisplay(ds_ExUpWorkDay, ds_chkData);
+   	}
+  	
+    this.setWaitCursor(false, true);
+}
+
+function fn_XsDisplay(ObObj:Dataset, TgObj:Dataset) {
+    for(var i = 0; i < ObObj.rowcount; i++) {
+		var nRCnt = TgObj.addRow(); // Target DS Row 증가
+		var edate = div_search.cp_monthCal00.getData();
+		TgObj.setColumn(nRCnt, "작업일자",		edate.substr(0, 6));
+		TgObj.setColumn(nRCnt, "검증항목1",	edate.substr(0, 6));//edate.text.replace("-", "").substr(0, 6));
+		
+		TgObj.setColumn(nRCnt, "입력항목1",	ObObj.getColumn(i, "영업일").substr(0, 8));
+		TgObj.setColumn(nRCnt, "입력항목2",	ObObj.getColumn(i, "사원코드"));
+		TgObj.setColumn(nRCnt, "입력항목3",	ObObj.getColumn(i, "사원명"));
+		TgObj.setColumn(nRCnt, "입력항목4",	ObObj.getColumn(i, "출근여부"));
+		TgObj.setColumn(nRCnt, "입력항목5",	ObObj.getColumn(i, "교육참석"));
+		TgObj.setColumn(nRCnt, "입력항목6",	ObObj.getColumn(i, "비고"));
+	} // end of for
+	
+	fn_DataCheckSave();
+}
+
+/*===============================================================================
+* 6.각 COMPONENT 별 EVENT 영역
+*=============================================================================*/
+function btn_ExcelUP_onclick(obj:Button,  e:ClickEventInfo)
+{
+	// Excel file upload
+	ds_list.clearData();
+	ds_list.deleteAll();
+
+	ds_ExUpWorkDay.clearData();
+	ds_ExUpWorkDay.deleteAll();
+	
+	ds_chkData.clearData();
+	ds_chkData.deleteAll();
+	
+	fn_DataCheckDel();
+	
+	//fnc_exUpload(ds_ExUpWorkDay);
+}
+
+//양식다운
+function btn_ExcelFormDown_onclick(obj:Button,  e:ClickEventInfo)
+{
+	comSys.ExportMultSheet("사원출근(교육)_양식", "Tab00.tabpage1.exGrid03::업로드폼::TITLE1"); //Sheet1
+}
+
+
+//======================================//======================================엑셀검증..
+// 검증용 Data 삭제
+function fn_DataCheckDel() {
+	var sDate	= div_search.cp_monthCal00.getData();
+	ds_input.setColumn(0, "기준년월", sDate);
+	
+	fsp_clear();
+	fsp_addSearch("insaorg:SawonWorkDayMng_ex_d", false);
+	// connect the server 
+	fsp_callService(
+		""
+		,""
+		,"ds_input=ds_input"    // inDs
+		,""//"ds_list=ds_output"	// outDs
+		,""	// args 
+		,"fn_afterDataCheckDel"//"fn_afterSearch"
+		,true
+	);
+}
+
+function fn_afterDataCheckDel(ErrorCode, ErrorMsg)
+{
+	fnc_exUpload(ds_ExUpWorkDay); 
+}
+
+// 검증용 Temp 테이블에 Insert
+function fn_DataCheckSave() {
+	fsp_clear();
+	fsp_addSave(
+		  "insaorg:SawonWorkDayMng_ex_i"	// insert
+		, ""	// update
+		, ""	// delete
+		, ""	// flag column 명
+		, ""	// key sql id
+		, 0	// key 증가 값
+		, "" 
+		, 0 
+		, "N"	// 실행타입
+	);
+	// 서버 호출 
+	
+	fsp_callService(
+		""
+		,""
+		,"ds_input=ds_chkData:U"	// inDs
+		,""	// outDs
+		,""	// args 
+		,"fn_callback"
+		,false
+	);
+}
+
+// 검증데이터 조회
+function fn_chkDataSelect(obj:Dataset) {
+	var sCd_Dept = fn_ogranLastVal(); // 선택한 최종조직코드
+		if (sCd_Dept == "") sCd_Dept = fv_deptCode; // 선택이 없으면 기본 회사전체코드 넣어주기.
+	var sDate	= div_search.cp_monthCal00.getData();
+	
+	ds_input.setColumn(0, "점포코드", sCd_Dept);
+	ds_input.setColumn(0, "기준년월", sDate);
+	
+	fsp_clear();
+	fsp_addSearch("insaorg:SawonWorkDayMng_ex_s", false);
+	// connect the server 
+	fsp_callService(
+		""
+		,""
+		,"ds_input=ds_input"    // inDs
+		,"ds_list=ds_output"	// outDs
+		,""	// args 
+		,"fn_afterSearch"
+		,true
+	);
+			
+}
+// 
+// // CallBack
+// function fn_callback3(strSvcId, nErrorCode, strErrorMsg) {
+// 	if(nErrorCode < 0) { 
+// 		alert(gMsg + "데이터 처리에 오류가 발생 하였습니다.![" + strErrorMsg + "]");
+// 		ds_WorkDay.clearData();
+// 		ds_WorkDay.deleteAll();
+// 		return;
+// 	}
+// 
+// 	switch(strSvcId) {
+// 		case "INSERT":
+// 			alert(gMsg + "데이터 저장이 완료되었습니다.");
+// 			Tab00.tabindex = 1;
+// 			fn_DataSelect(ds_selectSawon, "02");
+// 			break;
+// 		case "CHECKDATA":
+// 			alert(gMsg + "EXCEL 업로드 작업이 완료되었습니다.");
+// 			fn_chkDataSelect(ds_WorkDay);
+// 			break;
+// 		case "DELETE":
+// 			alert(gMsg + "삭제되었습니다.");
+// 			ds_WorkDay.clearData();
+// 			ds_WorkDay.deleteAll();
+// 			break;
+// 		default:;
+// 	} //end of switch
+// }
+
+
+
+]]></Script>
+  </Form>
+</FDL>

@@ -1,0 +1,2505 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<FDL version="1.5">
+  <TypeDefinition url="..\default_typedef.xml"/>
+  <Form id="PayTotalCalcPgm" classname="PayGrpListF" inheritanceid="" position="absolute 0 0 1041 838" titletext="총지급수수료계산" onload="fn_onload">
+    <Layouts>
+      <Layout>
+        <Div id="div_search" taborder="0" position2="absolute l:0 r:0 t:0 h:69" positiontype="position2" scrollbars="none" class="div_WFSA_SearchBg">
+          <Layouts>
+            <Layout>
+              <Static id="stc_09" text="20" visible="false" position2="absolute l:0 w:20 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_15" text="10" visible="false" position2="absolute l:20 r:20 t:57 h:10" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_35" text="10" visible="false" position2="absolute l:20 r:20 t:0 h:10" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_00" text="15" visible="false" position2="absolute l:86 w:15 t:36 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_23" text="5" visible="false" position2="absolute l:19 w:1001 t:31 h:5" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="sta_cdAuthority" text="지급년월" class="sta_WFSA_Label" position2="absolute l:20 w:70 t:36 h:21" positiontype="position2"/>
+              <Button id="btn_testCommonBtn" taborder="52" visible="false" position2="absolute r:0 w:16 t:1px h:18" style="background:cornflowerblue stretch 8,8 left top;" positiontype="position2"/>
+              <Static id="sta_sw" text="사원" wordwrap="none" class="sta_WFSA_Label" position2="absolute l:454 w:70 t:36 h:21" positiontype="position2"/>
+              <Edit id="edt_sw_cd" taborder="53" position2="absolute l:512 w:66 t:36 h:21" positiontype="position2" readonly="true"/>
+              <Edit id="edt_sw_nm" taborder="54" position2="absolute l:580 w:66 t:36 h:21" positiontype="position2" readonly="true"/>
+              <Button id="btn_schSw" taborder="55" class="btn_WF_Search" position2="absolute l:647 w:24 t:36 h:21" positiontype="position2" onclick="div_search_btn_schSw_onclick"/>
+              <Button id="btn_initSw" taborder="56" text=".." position2="absolute l:672 w:24 t:36 h:21" positiontype="position2" onclick="div_search_btn_initSw_onclick"/>
+              <Static id="stc_04" text="15" visible="false" position2="absolute l:497 w:15 t:36 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_05" text="15" visible="false" position2="absolute l:439 w:15 t:36 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <exOrgan id="exOrg_dept" taborder="59" position2="absolute l:101 w:455 t:10 h:21" scrollbars="none" SetComboCnt="2" SetDeptCode="0000000001" SetCallEvent="" setType="search" positiontype="position2"/>
+              <Static id="stc_01" text="15" visible="false" position2="absolute l:86 w:15 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="sta_dept" text="조직" class="sta_WFSA_Label" position2="absolute l:20 w:70 t:10 h:21" positiontype="position2"/>
+              <cp_periodMonthCal id="cp_periodMonthCal" position2="absolute l:101 w:187 t:36 h:22" titletext="Period Month" taborder="61" scrollbars="none" positiontype="position2"/>
+              <Button id="btn_thisM" taborder="62" text="당월" class="btn_WF_CRUD" position2="absolute l:291 w:42 t:36px h:21" positiontype="position2" onclick="div_search_btn_thisM_onclick"/>
+              <Button id="btn_prevM" taborder="63" text="전월" class="btn_WF_CRUD" position2="absolute l:335 w:42 t:36px h:21" positiontype="position2" onclick="div_search_btn_prevM_onclick"/>
+              <Button id="btn_prev2M" taborder="64" text="전전월" class="btn_WF_CRUD" position2="absolute l:379 w:60 t:36px h:21" positiontype="position2" onclick="div_search_btn_prev2M_onclick"/>
+              <Button id="btn_05" taborder="66" onclick="div_search_btn_05_onclick" position2="absolute r:24 w:54 t:6 h:58" positiontype="position2" tooltiptext="총지급수수료계" style="image:URL('..\img\btn_RF_quick06.png');background:URL('..\img\btn_WF_crudL2_N.png') stretch 9,9 left top;"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <PopupDiv id="pdp_commonBtn" text="PopupDiv00" position2="absolute l:1059 w:350 t:126 h:42" positiontype="position2" style="background:lightsteelblue;" visible="false">
+          <Layouts>
+            <Layout>
+              <Button id="btn_excel" taborder="42" text="엑셀" onclick="fn_excel" position2="absolute l:290 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_print" taborder="43" text="출력" onclick="fn_print" position2="absolute l:232 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_search" taborder="44" text="조회" onclick="fn_search" position2="absolute l:175 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_delete" taborder="45" text="삭제" onclick="fn_delete" position2="absolute l:117 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_new" taborder="46" text="신규" onclick="fn_new" position2="absolute l:60 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_save" taborder="47" text="저장" onclick="fn_save" position2="absolute l:3 w:56 t:4 h:34" positiontype="position2"/>
+            </Layout>
+          </Layouts>
+        </PopupDiv>
+        <Static id="stc_40" text="10" visible="false" position2="absolute l:0 w:1041 t:69 h:10" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <Static id="st_STitle" text="총지급수수료 계산내역" class="sta_WF_SubTitle" position2="absolute l:266 w:178 t:86 h:22" positiontype="position2"/>
+        <Static id="sta_gridListCnt" text="[총 &lt;b v='true'&gt;0&lt;/b&gt; 건]" usedecorate="true" class="sta_WF_GridCount" position2="absolute l:412 w:108 t:86 h:22" positiontype="position2"/>
+        <Static id="stc_00" text="10" visible="false" position2="absolute l:0 w:1041 t:104 h:10" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <CheckBox id="chk_jeGbn" taborder="3" text="퇴직자 제외" value="재직" truevalue="재직" falsevalue="퇴직" visible="false" position2="absolute l:1056 w:86 t:97 h:21" positiontype="position2"/>
+        <exGrid id="exGrid00" taborder="4" binddataset="ds_list" autoenter="select" useinputpanel="false" cellsizingtype="col" cellmovingtype="col" position2="absolute l:1 r:1 t:112 b:0.72%" positiontype="position2" tooltiptype="hover" UseSort="true" UseMultiSort="true" UseAllCheck="true" UseFilter="true" UseFixCol="true" UseFind="true" UseExport="true" UseCopy="false">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="63" band="left"/>
+                <Column size="80" band="left"/>
+                <Column size="80" band="left"/>
+                <Column size="80" band="left"/>
+                <Column size="67" band="left"/>
+                <Column size="82" band="left"/>
+                <Column size="54" band="left"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="100"/>
+              </Columns>
+              <Rows>
+                <Row size="19" band="head"/>
+                <Row size="18" band="head"/>
+                <Row size="24"/>
+                <Row size="24" band="summ"/>
+              </Rows>
+              <Band id="head">
+                <Cell rowspan="2" style="align:center middle;" text="지급년월"/>
+                <Cell col="1" rowspan="2" text="본부명" taborder="undefined"/>
+                <Cell col="2" rowspan="2" text="지점명" taborder="undefined"/>
+                <Cell col="3" rowspan="2" text="팀명" taborder="undefined"/>
+                <Cell col="4" rowspan="2" style="align:center middle;" text="사원코드"/>
+                <Cell col="5" rowspan="2" style="align:center middle;" text="사원명"/>
+                <Cell col="6" rowspan="2" text="직책" taborder="undefined"/>
+                <Cell col="7" rowspan="2" style="align:center middle;" text="실지급액"/>
+                <Cell col="8" rowspan="2" text="당월미환수" taborder="undefined"/>
+                <Cell col="9" rowspan="2" text="실이체금액" taborder="undefined"/>
+                <Cell col="10" rowspan="2" text="채권압류액" taborder="undefined"/>
+              </Band>
+              <Band id="body">
+                <Cell displaytype="text" style="align:center;" text="bind:지급년월"/>
+                <Cell col="1" displaytype="text" text="bind:본부명"/>
+                <Cell col="2" displaytype="text" text="bind:지점명"/>
+                <Cell col="3" displaytype="text" text="bind:팀명"/>
+                <Cell col="4" displaytype="text" style="align:center;" text="bind:사원코드"/>
+                <Cell col="5" displaytype="text" style="padding:0 0 0 5;" text="bind:사원명"/>
+                <Cell col="6" displaytype="text" style="align:center;" text="bind:직책명"/>
+                <Cell col="7" displaytype="number" style="align:right;padding:0 3 0 0;" text="bind:실지급액"/>
+                <Cell col="8" displaytype="number" style="align:right;padding:0 3 0 0;" text="bind:당월환수금액"/>
+                <Cell col="9" displaytype="number" style="align:right;padding:0 3 0 0;" text="bind:실이체금액"/>
+                <Cell col="10" displaytype="number" style="align:right;padding:0 3 0 0;" text="bind:채권압류액"/>
+              </Band>
+              <Band id="summary">
+                <Cell displaytype="number" style="padding:0 10 0 0;" text="합계"/>
+                <Cell col="1"/>
+                <Cell col="2"/>
+                <Cell col="3"/>
+                <Cell col="4"/>
+                <Cell col="5"/>
+                <Cell col="6"/>
+                <Cell col="7" displaytype="number" style="align:right;padding:0 3 0 0;" expr="expr:getSum(&quot;실지급액&quot;)"/>
+                <Cell col="8" displaytype="number" style="align:right;padding:0 3 0 0;" expr="expr:getSum(&quot;당월환수금액&quot;)"/>
+                <Cell col="9" displaytype="number" style="align:right;padding:0 3 0 0;" expr="expr:getSum(&quot;실이체금액&quot;)"/>
+                <Cell col="10" displaytype="number" style="align:right;padding:0 3 0 0;" expr="expr:getSum(&quot;채권압류액&quot;)"/>
+              </Band>
+            </Format>
+          </Formats>
+        </exGrid>
+        <Button id="btn_03" taborder="5" text="데이터다운로드" onclick="btn_03_onclick" position2="absolute l:560 w:128 t:77 h:29" positiontype="position2" style="font:Gulim,9,bold;"/>
+        <Grid id="Grid00" taborder="6" useinputpanel="false" position2="absolute l:56 w:984 t:915 h:141" positiontype="position2" visible="false" binddataset="Dataset00">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+                <Col size="80"/>
+              </Columns>
+              <Rows>
+                <Row band="head" size="24"/>
+                <Row band="body" size="24"/>
+              </Rows>
+              <Band id="head">
+                <Cell col="0" displaytype="normal" text="Column0"/>
+                <Cell col="1" displaytype="normal" text="Column1"/>
+                <Cell col="2" displaytype="normal" text="Column2"/>
+                <Cell col="3" displaytype="normal" text="Column3"/>
+                <Cell col="4" displaytype="normal" text="Column4"/>
+                <Cell col="5" displaytype="normal" text="Column5"/>
+                <Cell col="6" displaytype="normal" text="Column6"/>
+                <Cell col="7" displaytype="normal" text="Column7"/>
+                <Cell col="8" displaytype="normal" text="Column8"/>
+                <Cell col="9" displaytype="normal" text="Column9"/>
+                <Cell col="10" displaytype="normal" text="Column10"/>
+                <Cell col="11" displaytype="normal" text="Column11"/>
+                <Cell col="12" displaytype="normal" text="Column12"/>
+                <Cell col="13" displaytype="normal" text="Column13"/>
+                <Cell col="14" displaytype="normal" text="Column14"/>
+                <Cell col="15" displaytype="normal" text="Column15"/>
+                <Cell col="16" displaytype="normal" text="Column16"/>
+                <Cell col="17" displaytype="normal" text="Column17"/>
+                <Cell col="18" displaytype="normal" text="Column18"/>
+                <Cell col="19" displaytype="normal" text="Column19"/>
+                <Cell col="20" displaytype="normal" text="Column20"/>
+                <Cell col="21" displaytype="normal" text="Column21"/>
+                <Cell col="22" displaytype="normal" text="Column22"/>
+                <Cell col="23" displaytype="normal" text="Column23"/>
+                <Cell col="24" displaytype="normal" text="Column24"/>
+                <Cell col="25" displaytype="normal" text="Column25"/>
+                <Cell col="26" displaytype="normal" text="Column26"/>
+                <Cell col="27" displaytype="normal" text="Column27"/>
+                <Cell col="28" displaytype="normal" text="Column28"/>
+                <Cell col="29" displaytype="normal" text="Column29"/>
+                <Cell col="30" displaytype="normal" text="Column30"/>
+                <Cell col="31" displaytype="normal" text="Column31"/>
+                <Cell col="32" displaytype="normal" text="Column32"/>
+                <Cell col="33" displaytype="normal" text="Column33"/>
+                <Cell col="34" displaytype="normal" text="Column34"/>
+                <Cell col="35" displaytype="normal" text="Column35"/>
+                <Cell col="36" displaytype="normal" text="Column36"/>
+                <Cell col="37" displaytype="normal" text="Column37"/>
+                <Cell col="38" displaytype="normal" text="Column38"/>
+                <Cell col="39" displaytype="normal" text="Column39"/>
+                <Cell col="40" displaytype="normal" text="Column40"/>
+                <Cell col="41" displaytype="normal" text="Column41"/>
+                <Cell col="42" displaytype="normal" text="Column42"/>
+                <Cell col="43" displaytype="normal" text="Column43"/>
+                <Cell col="44" displaytype="normal" text="Column44"/>
+                <Cell col="45" displaytype="normal" text="Column45"/>
+                <Cell col="46" displaytype="normal" text="Column46"/>
+                <Cell col="47" displaytype="normal" text="Column47"/>
+                <Cell col="48" displaytype="normal" text="Column48"/>
+                <Cell col="49" displaytype="normal" text="Column49"/>
+                <Cell col="50" displaytype="normal" text="Column50"/>
+                <Cell col="51" displaytype="normal" text="Column51"/>
+                <Cell col="52" displaytype="normal" text="Column52"/>
+                <Cell col="53" displaytype="normal" text="Column53"/>
+                <Cell col="54" displaytype="normal" text="Column54"/>
+                <Cell col="55" displaytype="normal" text="Column55"/>
+                <Cell col="56" displaytype="normal" text="Column56"/>
+                <Cell col="57" displaytype="normal" text="Column57"/>
+                <Cell col="58" displaytype="normal" text="Column58"/>
+                <Cell col="59" displaytype="normal" text="Column59"/>
+                <Cell col="60" displaytype="normal" text="Column60"/>
+                <Cell col="61" displaytype="normal" text="Column61"/>
+                <Cell col="62" displaytype="normal" text="Column62"/>
+                <Cell col="63" displaytype="normal" text="Column63"/>
+                <Cell col="64" displaytype="normal" text="Column64"/>
+                <Cell col="65" displaytype="normal" text="Column65"/>
+                <Cell col="66" displaytype="normal" text="Column66"/>
+                <Cell col="67" displaytype="normal" text="Column67"/>
+                <Cell col="68" displaytype="normal" text="Column68"/>
+                <Cell col="69" displaytype="normal" text="Column69"/>
+                <Cell col="70" displaytype="normal" text="Column70"/>
+                <Cell col="71" displaytype="normal" text="Column71"/>
+                <Cell col="72" displaytype="normal" text="Column72"/>
+                <Cell col="73" displaytype="normal" text="Column73"/>
+                <Cell col="74" displaytype="normal" text="Column74"/>
+                <Cell col="75" displaytype="normal" text="Column75"/>
+                <Cell col="76" displaytype="normal" text="Column76"/>
+                <Cell col="77" displaytype="normal" text="Column77"/>
+                <Cell col="78" displaytype="normal" text="Column78"/>
+                <Cell col="79" displaytype="normal" text="Column79"/>
+                <Cell col="80" displaytype="normal" text="Column80"/>
+                <Cell col="81" displaytype="normal" text="Column81"/>
+                <Cell col="82" displaytype="normal" text="Column82"/>
+                <Cell col="83" displaytype="normal" text="Column83"/>
+                <Cell col="84" displaytype="normal" text="Column84"/>
+                <Cell col="85" displaytype="normal" text="Column85"/>
+                <Cell col="86" displaytype="normal" text="Column86"/>
+                <Cell col="87" displaytype="normal" text="Column87"/>
+                <Cell col="88" displaytype="normal" text="Column88"/>
+                <Cell col="89" displaytype="normal" text="Column89"/>
+                <Cell col="90" displaytype="normal" text="Column90"/>
+                <Cell col="91" displaytype="normal" text="Column91"/>
+                <Cell col="92" displaytype="normal" text="Column92"/>
+                <Cell col="93" displaytype="normal" text="Column93"/>
+                <Cell col="94" displaytype="normal" text="Column94"/>
+                <Cell col="95" displaytype="normal" text="Column95"/>
+                <Cell col="96" displaytype="normal" text="Column96"/>
+                <Cell col="97" displaytype="normal" text="Column97"/>
+                <Cell col="98" displaytype="normal" text="Column98"/>
+                <Cell col="99" displaytype="normal" text="Column99"/>
+                <Cell col="100" displaytype="normal" text="Column100"/>
+                <Cell col="101" displaytype="normal" text="Column101"/>
+                <Cell col="102" displaytype="normal" text="Column102"/>
+                <Cell col="103" displaytype="normal" text="Column103"/>
+                <Cell col="104" displaytype="normal" text="Column104"/>
+                <Cell col="105" displaytype="normal" text="Column105"/>
+                <Cell col="106" displaytype="normal" text="Column106"/>
+                <Cell col="107" displaytype="normal" text="Column107"/>
+                <Cell col="108" displaytype="normal" text="Column108"/>
+                <Cell col="109" displaytype="normal" text="Column109"/>
+                <Cell col="110" displaytype="normal" text="Column110"/>
+                <Cell col="111" displaytype="normal" text="Column111"/>
+                <Cell col="112" displaytype="normal" text="Column112"/>
+                <Cell col="113" displaytype="normal" text="Column113"/>
+                <Cell col="114" displaytype="normal" text="Column114"/>
+                <Cell col="115" displaytype="normal" text="Column115"/>
+                <Cell col="116" displaytype="normal" text="Column116"/>
+                <Cell col="117" displaytype="normal" text="Column117"/>
+                <Cell col="118" displaytype="normal" text="Column118"/>
+                <Cell col="119" displaytype="normal" text="Column119"/>
+                <Cell col="120" displaytype="normal" text="Column120"/>
+                <Cell col="121" displaytype="normal" text="Column121"/>
+                <Cell col="122" displaytype="normal" text="Column122"/>
+                <Cell col="123" displaytype="normal" text="Column123"/>
+                <Cell col="124" displaytype="normal" text="Column124"/>
+                <Cell col="125" displaytype="normal" text="Column125"/>
+                <Cell col="126" displaytype="normal" text="Column126"/>
+                <Cell col="127" displaytype="normal" text="Column127"/>
+                <Cell col="128" displaytype="normal" text="Column128"/>
+                <Cell col="129" displaytype="normal" text="Column129"/>
+                <Cell col="130" displaytype="normal" text="Column130"/>
+                <Cell col="131" displaytype="normal" text="Column131"/>
+                <Cell col="132" displaytype="normal" text="Column132"/>
+                <Cell col="133" displaytype="normal" text="Column133"/>
+                <Cell col="134" displaytype="normal" text="Column134"/>
+                <Cell col="135" displaytype="normal" text="Column135"/>
+                <Cell col="136" displaytype="normal" text="Column136"/>
+                <Cell col="137" displaytype="normal" text="Column137"/>
+                <Cell col="138" displaytype="normal" text="Column138"/>
+                <Cell col="139" displaytype="normal" text="Column139"/>
+                <Cell col="140" displaytype="normal" text="Column140"/>
+                <Cell col="141" displaytype="normal" text="Column141"/>
+                <Cell col="142" displaytype="normal" text="Column142"/>
+                <Cell col="143" displaytype="normal" text="Column143"/>
+                <Cell col="144" displaytype="normal" text="Column144"/>
+                <Cell col="145" displaytype="normal" text="Column145"/>
+                <Cell col="146" displaytype="normal" text="Column146"/>
+                <Cell col="147" displaytype="normal" text="Column147"/>
+                <Cell col="148" displaytype="normal" text="Column148"/>
+                <Cell col="149" displaytype="normal" text="Column149"/>
+                <Cell col="150" displaytype="normal" text="Column150"/>
+                <Cell col="151" displaytype="normal" text="Column151"/>
+                <Cell col="152" displaytype="normal" text="Column152"/>
+                <Cell col="153" displaytype="normal" text="Column153"/>
+                <Cell col="154" displaytype="normal" text="Column154"/>
+                <Cell col="155" displaytype="normal" text="Column155"/>
+                <Cell col="156" displaytype="normal" text="Column156"/>
+                <Cell col="157" displaytype="normal" text="Column157"/>
+                <Cell col="158" displaytype="normal" text="Column158"/>
+                <Cell col="159" displaytype="normal" text="Column159"/>
+                <Cell col="160" displaytype="normal" text="Column160"/>
+                <Cell col="161" displaytype="normal" text="Column161"/>
+                <Cell col="162" displaytype="normal" text="Column162"/>
+                <Cell col="163" displaytype="normal" text="Column163"/>
+                <Cell col="164" displaytype="normal" text="Column164"/>
+                <Cell col="165" displaytype="normal" text="Column165"/>
+                <Cell col="166" displaytype="normal" text="Column166"/>
+                <Cell col="167" displaytype="normal" text="Column167"/>
+                <Cell col="168" displaytype="normal" text="Column168"/>
+                <Cell col="169" displaytype="normal" text="Column169"/>
+                <Cell col="170" displaytype="normal" text="Column170"/>
+                <Cell col="171" displaytype="normal" text="Column171"/>
+                <Cell col="172" displaytype="normal" text="Column172"/>
+                <Cell col="173" displaytype="normal" text="Column173"/>
+                <Cell col="174" displaytype="normal" text="Column174"/>
+                <Cell col="175" displaytype="normal" text="Column175"/>
+                <Cell col="176" displaytype="normal" text="Column176"/>
+                <Cell col="177" displaytype="normal" text="Column177"/>
+                <Cell col="178" displaytype="normal" text="Column178"/>
+                <Cell col="179" displaytype="normal" text="Column179"/>
+                <Cell col="180" displaytype="normal" text="Column180"/>
+                <Cell col="181" displaytype="normal" text="Column181"/>
+                <Cell col="182" displaytype="normal" text="Column182"/>
+                <Cell col="183" displaytype="normal" text="Column183"/>
+                <Cell col="184" displaytype="normal" text="Column184"/>
+                <Cell col="185" displaytype="normal" text="Column185"/>
+                <Cell col="186" displaytype="normal" text="Column186"/>
+                <Cell col="187" displaytype="normal" text="Column187"/>
+                <Cell col="188" displaytype="normal" text="Column188"/>
+                <Cell col="189" displaytype="normal" text="Column189"/>
+                <Cell col="190" displaytype="normal" text="Column190"/>
+                <Cell col="191" displaytype="normal" text="Column191"/>
+                <Cell col="192" displaytype="normal" text="Column192"/>
+                <Cell col="193" displaytype="normal" text="Column193"/>
+                <Cell col="194" displaytype="normal" text="Column194"/>
+                <Cell col="195" displaytype="normal" text="Column195"/>
+                <Cell col="196" displaytype="normal" text="Column196"/>
+                <Cell col="197" displaytype="normal" text="Column197"/>
+                <Cell col="198" displaytype="normal" text="Column198"/>
+                <Cell col="199" displaytype="normal" text="Column199"/>
+                <Cell col="200" displaytype="normal" text="Column200"/>
+                <Cell col="201" displaytype="normal" text="Column201"/>
+                <Cell col="202" displaytype="normal" text="Column202"/>
+                <Cell col="203" displaytype="normal" text="Column203"/>
+                <Cell col="204" displaytype="normal" text="Column204"/>
+                <Cell col="205" displaytype="normal" text="Column205"/>
+                <Cell col="206" displaytype="normal" text="Column206"/>
+                <Cell col="207" displaytype="normal" text="Column207"/>
+                <Cell col="208" displaytype="normal" text="Column208"/>
+                <Cell col="209" displaytype="normal" text="Column209"/>
+                <Cell col="210" displaytype="normal" text="Column210"/>
+                <Cell col="211" displaytype="normal" text="Column211"/>
+                <Cell col="212" displaytype="normal" text="Column212"/>
+                <Cell col="213" displaytype="normal" text="Column213"/>
+                <Cell col="214" displaytype="normal" text="Column214"/>
+                <Cell col="215" displaytype="normal" text="Column215"/>
+                <Cell col="216" displaytype="normal" text="Column216"/>
+                <Cell col="217" displaytype="normal" text="Column217"/>
+                <Cell col="218" displaytype="normal" text="Column218"/>
+                <Cell col="219" displaytype="normal" text="Column219"/>
+                <Cell col="220" displaytype="normal" text="Column220"/>
+                <Cell col="221" displaytype="normal" text="Column221"/>
+                <Cell col="222" displaytype="normal" text="Column222"/>
+                <Cell col="223" displaytype="normal" text="Column223"/>
+                <Cell col="224" displaytype="normal" text="Column224"/>
+                <Cell col="225" displaytype="normal" text="Column225"/>
+                <Cell col="226" displaytype="normal" text="Column226"/>
+                <Cell col="227" displaytype="normal" text="Column227"/>
+                <Cell col="228" displaytype="normal" text="Column228"/>
+                <Cell col="229" displaytype="normal" text="Column229"/>
+                <Cell col="230" displaytype="normal" text="Column230"/>
+                <Cell col="231" displaytype="normal" text="Column231"/>
+                <Cell col="232" displaytype="normal" text="Column232"/>
+                <Cell col="233" displaytype="normal" text="Column233"/>
+                <Cell col="234" displaytype="normal" text="Column234"/>
+                <Cell col="235" displaytype="normal" text="Column235"/>
+                <Cell col="236" displaytype="normal" text="Column236"/>
+                <Cell col="237" displaytype="normal" text="Column237"/>
+                <Cell col="238" displaytype="normal" text="Column238"/>
+                <Cell col="239" displaytype="normal" text="Column239"/>
+                <Cell col="240" displaytype="normal" text="Column240"/>
+                <Cell col="241" displaytype="normal" text="Column241"/>
+                <Cell col="242" displaytype="normal" text="Column242"/>
+                <Cell col="243" displaytype="normal" text="Column243"/>
+                <Cell col="244" displaytype="normal" text="Column244"/>
+                <Cell col="245" displaytype="normal" text="Column245"/>
+                <Cell col="246" displaytype="normal" text="Column246"/>
+                <Cell col="247" displaytype="normal" text="Column247"/>
+                <Cell col="248" displaytype="normal" text="Column248"/>
+                <Cell col="249" displaytype="normal" text="Column249"/>
+                <Cell col="250" displaytype="normal" text="Column250"/>
+                <Cell col="251" displaytype="normal" text="Column251"/>
+                <Cell col="252" displaytype="normal" text="Column252"/>
+                <Cell col="253" displaytype="normal" text="Column253"/>
+                <Cell col="254" displaytype="normal" text="Column254"/>
+                <Cell col="255" displaytype="normal" text="Column255"/>
+                <Cell col="256" displaytype="normal" text="Column256"/>
+                <Cell col="257" displaytype="normal" text="Column257"/>
+                <Cell col="258" displaytype="normal" text="Column258"/>
+                <Cell col="259" displaytype="normal" text="Column259"/>
+                <Cell col="260" displaytype="normal" text="Column260"/>
+                <Cell col="261" displaytype="normal" text="Column261"/>
+                <Cell col="262" displaytype="normal" text="Column262"/>
+                <Cell col="263" displaytype="normal" text="Column263"/>
+                <Cell col="264" displaytype="normal" text="Column264"/>
+                <Cell col="265" displaytype="normal" text="Column265"/>
+                <Cell col="266" displaytype="normal" text="Column266"/>
+                <Cell col="267" displaytype="normal" text="Column267"/>
+                <Cell col="268" displaytype="normal" text="Column268"/>
+                <Cell col="269" displaytype="normal" text="Column269"/>
+                <Cell col="270" displaytype="normal" text="Column270"/>
+                <Cell col="271" displaytype="normal" text="Column271"/>
+                <Cell col="272" displaytype="normal" text="Column272"/>
+                <Cell col="273" displaytype="normal" text="Column273"/>
+                <Cell col="274" displaytype="normal" text="Column274"/>
+                <Cell col="275" displaytype="normal" text="Column275"/>
+                <Cell col="276" displaytype="normal" text="Column276"/>
+                <Cell col="277" displaytype="normal" text="Column277"/>
+                <Cell col="278" displaytype="normal" text="Column278"/>
+                <Cell col="279" displaytype="normal" text="Column279"/>
+                <Cell col="280" displaytype="normal" text="Column280"/>
+                <Cell col="281" displaytype="normal" text="Column281"/>
+                <Cell col="282" displaytype="normal" text="Column282"/>
+                <Cell col="283" displaytype="normal" text="Column283"/>
+                <Cell col="284" displaytype="normal" text="Column284"/>
+                <Cell col="285" displaytype="normal" text="Column285"/>
+                <Cell col="286" displaytype="normal" text="Column286"/>
+                <Cell col="287" displaytype="normal" text="Column287"/>
+                <Cell col="288" displaytype="normal" text="Column288"/>
+                <Cell col="289" displaytype="normal" text="Column289"/>
+                <Cell col="290" displaytype="normal" text="Column290"/>
+                <Cell col="291" displaytype="normal" text="Column291"/>
+                <Cell col="292" displaytype="normal" text="Column292"/>
+                <Cell col="293" displaytype="normal" text="Column293"/>
+                <Cell col="294" displaytype="normal" text="Column294"/>
+                <Cell col="295" displaytype="normal" text="Column295"/>
+                <Cell col="296" displaytype="normal" text="Column296"/>
+                <Cell col="297" displaytype="normal" text="Column297"/>
+                <Cell col="298" displaytype="normal" text="Column298"/>
+                <Cell col="299" displaytype="normal" text="Column299"/>
+                <Cell col="300" displaytype="normal" text="Column300"/>
+                <Cell col="301" displaytype="normal" text="Column301"/>
+                <Cell col="302" displaytype="normal" text="Column302"/>
+                <Cell col="303" displaytype="normal" text="Column303"/>
+                <Cell col="304" displaytype="normal" text="Column304"/>
+                <Cell col="305" displaytype="normal" text="Column305"/>
+                <Cell col="306" displaytype="normal" text="Column306"/>
+                <Cell col="307" displaytype="normal" text="Column307"/>
+                <Cell col="308" displaytype="normal" text="Column308"/>
+                <Cell col="309" displaytype="normal" text="Column309"/>
+                <Cell col="310" displaytype="normal" text="Column310"/>
+                <Cell col="311" displaytype="normal" text="Column311"/>
+                <Cell col="312" displaytype="normal" text="Column312"/>
+                <Cell col="313" displaytype="normal" text="Column313"/>
+                <Cell col="314" displaytype="normal" text="Column314"/>
+                <Cell col="315" displaytype="normal" text="Column315"/>
+                <Cell col="316" displaytype="normal" text="Column316"/>
+                <Cell col="317" displaytype="normal" text="Column317"/>
+                <Cell col="318" displaytype="normal" text="Column318"/>
+                <Cell col="319" displaytype="normal" text="Column319"/>
+                <Cell col="320" displaytype="normal" text="Column320"/>
+                <Cell col="321" displaytype="normal" text="Column321"/>
+                <Cell col="322" displaytype="normal" text="Column322"/>
+                <Cell col="323" displaytype="normal" text="Column323"/>
+                <Cell col="324" displaytype="normal" text="Column324"/>
+                <Cell col="325" displaytype="normal" text="Column325"/>
+                <Cell col="326" displaytype="normal" text="Column326"/>
+                <Cell col="327" displaytype="normal" text="Column327"/>
+                <Cell col="328" displaytype="normal" text="Column328"/>
+                <Cell col="329" displaytype="normal" text="Column329"/>
+                <Cell col="330" displaytype="normal" text="Column330"/>
+                <Cell col="331" displaytype="normal" text="Column331"/>
+                <Cell col="332" displaytype="normal" text="Column332"/>
+                <Cell col="333" displaytype="normal" text="Column333"/>
+                <Cell col="334" displaytype="normal" text="Column334"/>
+                <Cell col="335" displaytype="normal" text="Column335"/>
+                <Cell col="336" displaytype="normal" text="Column336"/>
+                <Cell col="337" displaytype="normal" text="Column337"/>
+                <Cell col="338" displaytype="normal" text="Column338"/>
+                <Cell col="339" displaytype="normal" text="Column339"/>
+                <Cell col="340" displaytype="normal" text="Column340"/>
+                <Cell col="341" displaytype="normal" text="Column341"/>
+                <Cell col="342" displaytype="normal" text="Column342"/>
+                <Cell col="343" displaytype="normal" text="Column343"/>
+                <Cell col="344" displaytype="normal" text="Column344"/>
+                <Cell col="345" displaytype="normal" text="Column345"/>
+                <Cell col="346" displaytype="normal" text="Column346"/>
+                <Cell col="347" displaytype="normal" text="Column347"/>
+                <Cell col="348" displaytype="normal" text="Column348"/>
+                <Cell col="349" displaytype="normal" text="Column349"/>
+                <Cell col="350" displaytype="normal" text="Column350"/>
+                <Cell col="351" displaytype="normal" text="Column351"/>
+                <Cell col="352" displaytype="normal" text="Column352"/>
+                <Cell col="353" displaytype="normal" text="Column353"/>
+                <Cell col="354" displaytype="normal" text="Column354"/>
+                <Cell col="355" displaytype="normal" text="Column355"/>
+                <Cell col="356" displaytype="normal" text="Column356"/>
+                <Cell col="357" displaytype="normal" text="Column357"/>
+                <Cell col="358" displaytype="normal" text="Column358"/>
+                <Cell col="359" displaytype="normal" text="Column359"/>
+                <Cell col="360" displaytype="normal" text="Column360"/>
+                <Cell col="361" displaytype="normal" text="Column361"/>
+                <Cell col="362" displaytype="normal" text="Column362"/>
+                <Cell col="363" displaytype="normal" text="Column363"/>
+                <Cell col="364" displaytype="normal" text="Column364"/>
+                <Cell col="365" displaytype="normal" text="Column365"/>
+                <Cell col="366" displaytype="normal" text="Column366"/>
+                <Cell col="367" displaytype="normal" text="Column367"/>
+                <Cell col="368" displaytype="normal" text="Column368"/>
+                <Cell col="369" displaytype="normal" text="Column369"/>
+                <Cell col="370" displaytype="normal" text="Column370"/>
+                <Cell col="371" displaytype="normal" text="Column371"/>
+                <Cell col="372" displaytype="normal" text="Column372"/>
+                <Cell col="373" displaytype="normal" text="Column373"/>
+                <Cell col="374" displaytype="normal" text="Column374"/>
+                <Cell col="375" displaytype="normal" text="Column375"/>
+                <Cell col="376" displaytype="normal" text="Column376"/>
+                <Cell col="377" displaytype="normal" text="Column377"/>
+                <Cell col="378" displaytype="normal" text="Column378"/>
+                <Cell col="379" displaytype="normal" text="Column379"/>
+                <Cell col="380" displaytype="normal" text="Column380"/>
+                <Cell col="381" displaytype="normal" text="Column381"/>
+                <Cell col="382" displaytype="normal" text="Column382"/>
+                <Cell col="383" displaytype="normal" text="Column383"/>
+                <Cell col="384" displaytype="normal" text="Column384"/>
+                <Cell col="385" displaytype="normal" text="Column385"/>
+                <Cell col="386" displaytype="normal" text="Column386"/>
+                <Cell col="387" displaytype="normal" text="Column387"/>
+                <Cell col="388" displaytype="normal" text="Column388"/>
+                <Cell col="389" displaytype="normal" text="Column389"/>
+                <Cell col="390" displaytype="normal" text="Column390"/>
+                <Cell col="391" displaytype="normal" text="Column391"/>
+                <Cell col="392" displaytype="normal" text="Column392"/>
+                <Cell col="393" displaytype="normal" text="Column393"/>
+                <Cell col="394" displaytype="normal" text="Column394"/>
+                <Cell col="395" displaytype="normal" text="Column395"/>
+                <Cell col="396" displaytype="normal" text="Column396"/>
+                <Cell col="397" displaytype="normal" text="Column397"/>
+                <Cell col="398" displaytype="normal" text="Column398"/>
+                <Cell col="399" displaytype="normal" text="Column399"/>
+              </Band>
+              <Band id="body">
+                <Cell col="0" displaytype="normal" text="bind:Column0"/>
+                <Cell col="1" displaytype="normal" text="bind:Column1"/>
+                <Cell col="2" displaytype="normal" text="bind:Column2"/>
+                <Cell col="3" displaytype="normal" text="bind:Column3"/>
+                <Cell col="4" displaytype="normal" text="bind:Column4"/>
+                <Cell col="5" displaytype="normal" text="bind:Column5"/>
+                <Cell col="6" displaytype="normal" text="bind:Column6"/>
+                <Cell col="7" displaytype="normal" text="bind:Column7"/>
+                <Cell col="8" displaytype="normal" text="bind:Column8"/>
+                <Cell col="9" displaytype="normal" text="bind:Column9"/>
+                <Cell col="10" displaytype="normal" text="bind:Column10"/>
+                <Cell col="11" displaytype="normal" text="bind:Column11"/>
+                <Cell col="12" displaytype="normal" text="bind:Column12"/>
+                <Cell col="13" displaytype="normal" text="bind:Column13"/>
+                <Cell col="14" displaytype="normal" text="bind:Column14"/>
+                <Cell col="15" displaytype="normal" text="bind:Column15"/>
+                <Cell col="16" displaytype="normal" text="bind:Column16"/>
+                <Cell col="17" displaytype="normal" text="bind:Column17"/>
+                <Cell col="18" displaytype="normal" text="bind:Column18"/>
+                <Cell col="19" displaytype="normal" text="bind:Column19"/>
+                <Cell col="20" displaytype="normal" text="bind:Column20"/>
+                <Cell col="21" displaytype="normal" text="bind:Column21"/>
+                <Cell col="22" displaytype="normal" text="bind:Column22"/>
+                <Cell col="23" displaytype="normal" text="bind:Column23"/>
+                <Cell col="24" displaytype="normal" text="bind:Column24"/>
+                <Cell col="25" displaytype="normal" text="bind:Column25"/>
+                <Cell col="26" displaytype="normal" text="bind:Column26"/>
+                <Cell col="27" displaytype="normal" text="bind:Column27"/>
+                <Cell col="28" displaytype="normal" text="bind:Column28"/>
+                <Cell col="29" displaytype="normal" text="bind:Column29"/>
+                <Cell col="30" displaytype="normal" text="bind:Column30"/>
+                <Cell col="31" displaytype="normal" text="bind:Column31"/>
+                <Cell col="32" displaytype="normal" text="bind:Column32"/>
+                <Cell col="33" displaytype="normal" text="bind:Column33"/>
+                <Cell col="34" displaytype="normal" text="bind:Column34"/>
+                <Cell col="35" displaytype="normal" text="bind:Column35"/>
+                <Cell col="36" displaytype="normal" text="bind:Column36"/>
+                <Cell col="37" displaytype="normal" text="bind:Column37"/>
+                <Cell col="38" displaytype="normal" text="bind:Column38"/>
+                <Cell col="39" displaytype="normal" text="bind:Column39"/>
+                <Cell col="40" displaytype="normal" text="bind:Column40"/>
+                <Cell col="41" displaytype="normal" text="bind:Column41"/>
+                <Cell col="42" displaytype="normal" text="bind:Column42"/>
+                <Cell col="43" displaytype="normal" text="bind:Column43"/>
+                <Cell col="44" displaytype="normal" text="bind:Column44"/>
+                <Cell col="45" displaytype="normal" text="bind:Column45"/>
+                <Cell col="46" displaytype="normal" text="bind:Column46"/>
+                <Cell col="47" displaytype="normal" text="bind:Column47"/>
+                <Cell col="48" displaytype="normal" text="bind:Column48"/>
+                <Cell col="49" displaytype="normal" text="bind:Column49"/>
+                <Cell col="50" displaytype="normal" text="bind:Column50"/>
+                <Cell col="51" displaytype="normal" text="bind:Column51"/>
+                <Cell col="52" displaytype="normal" text="bind:Column52"/>
+                <Cell col="53" displaytype="normal" text="bind:Column53"/>
+                <Cell col="54" displaytype="normal" text="bind:Column54"/>
+                <Cell col="55" displaytype="normal" text="bind:Column55"/>
+                <Cell col="56" displaytype="normal" text="bind:Column56"/>
+                <Cell col="57" displaytype="normal" text="bind:Column57"/>
+                <Cell col="58" displaytype="normal" text="bind:Column58"/>
+                <Cell col="59" displaytype="normal" text="bind:Column59"/>
+                <Cell col="60" displaytype="normal" text="bind:Column60"/>
+                <Cell col="61" displaytype="normal" text="bind:Column61"/>
+                <Cell col="62" displaytype="normal" text="bind:Column62"/>
+                <Cell col="63" displaytype="normal" text="bind:Column63"/>
+                <Cell col="64" displaytype="normal" text="bind:Column64"/>
+                <Cell col="65" displaytype="normal" text="bind:Column65"/>
+                <Cell col="66" displaytype="normal" text="bind:Column66"/>
+                <Cell col="67" displaytype="normal" text="bind:Column67"/>
+                <Cell col="68" displaytype="normal" text="bind:Column68"/>
+                <Cell col="69" displaytype="normal" text="bind:Column69"/>
+                <Cell col="70" displaytype="normal" text="bind:Column70"/>
+                <Cell col="71" displaytype="normal" text="bind:Column71"/>
+                <Cell col="72" displaytype="normal" text="bind:Column72"/>
+                <Cell col="73" displaytype="normal" text="bind:Column73"/>
+                <Cell col="74" displaytype="normal" text="bind:Column74"/>
+                <Cell col="75" displaytype="normal" text="bind:Column75"/>
+                <Cell col="76" displaytype="normal" text="bind:Column76"/>
+                <Cell col="77" displaytype="normal" text="bind:Column77"/>
+                <Cell col="78" displaytype="normal" text="bind:Column78"/>
+                <Cell col="79" displaytype="normal" text="bind:Column79"/>
+                <Cell col="80" displaytype="normal" text="bind:Column80"/>
+                <Cell col="81" displaytype="normal" text="bind:Column81"/>
+                <Cell col="82" displaytype="normal" text="bind:Column82"/>
+                <Cell col="83" displaytype="normal" text="bind:Column83"/>
+                <Cell col="84" displaytype="normal" text="bind:Column84"/>
+                <Cell col="85" displaytype="normal" text="bind:Column85"/>
+                <Cell col="86" displaytype="normal" text="bind:Column86"/>
+                <Cell col="87" displaytype="normal" text="bind:Column87"/>
+                <Cell col="88" displaytype="normal" text="bind:Column88"/>
+                <Cell col="89" displaytype="normal" text="bind:Column89"/>
+                <Cell col="90" displaytype="normal" text="bind:Column90"/>
+                <Cell col="91" displaytype="normal" text="bind:Column91"/>
+                <Cell col="92" displaytype="normal" text="bind:Column92"/>
+                <Cell col="93" displaytype="normal" text="bind:Column93"/>
+                <Cell col="94" displaytype="normal" text="bind:Column94"/>
+                <Cell col="95" displaytype="normal" text="bind:Column95"/>
+                <Cell col="96" displaytype="normal" text="bind:Column96"/>
+                <Cell col="97" displaytype="normal" text="bind:Column97"/>
+                <Cell col="98" displaytype="normal" text="bind:Column98"/>
+                <Cell col="99" displaytype="normal" text="bind:Column99"/>
+                <Cell col="100" displaytype="normal" text="bind:Column100"/>
+                <Cell col="101" displaytype="normal" text="bind:Column101"/>
+                <Cell col="102" displaytype="normal" text="bind:Column102"/>
+                <Cell col="103" displaytype="normal" text="bind:Column103"/>
+                <Cell col="104" displaytype="normal" text="bind:Column104"/>
+                <Cell col="105" displaytype="normal" text="bind:Column105"/>
+                <Cell col="106" displaytype="normal" text="bind:Column106"/>
+                <Cell col="107" displaytype="normal" text="bind:Column107"/>
+                <Cell col="108" displaytype="normal" text="bind:Column108"/>
+                <Cell col="109" displaytype="normal" text="bind:Column109"/>
+                <Cell col="110" displaytype="normal" text="bind:Column110"/>
+                <Cell col="111" displaytype="normal" text="bind:Column111"/>
+                <Cell col="112" displaytype="normal" text="bind:Column112"/>
+                <Cell col="113" displaytype="normal" text="bind:Column113"/>
+                <Cell col="114" displaytype="normal" text="bind:Column114"/>
+                <Cell col="115" displaytype="normal" text="bind:Column115"/>
+                <Cell col="116" displaytype="normal" text="bind:Column116"/>
+                <Cell col="117" displaytype="normal" text="bind:Column117"/>
+                <Cell col="118" displaytype="normal" text="bind:Column118"/>
+                <Cell col="119" displaytype="normal" text="bind:Column119"/>
+                <Cell col="120" displaytype="normal" text="bind:Column120"/>
+                <Cell col="121" displaytype="normal" text="bind:Column121"/>
+                <Cell col="122" displaytype="normal" text="bind:Column122"/>
+                <Cell col="123" displaytype="normal" text="bind:Column123"/>
+                <Cell col="124" displaytype="normal" text="bind:Column124"/>
+                <Cell col="125" displaytype="normal" text="bind:Column125"/>
+                <Cell col="126" displaytype="normal" text="bind:Column126"/>
+                <Cell col="127" displaytype="normal" text="bind:Column127"/>
+                <Cell col="128" displaytype="normal" text="bind:Column128"/>
+                <Cell col="129" displaytype="normal" text="bind:Column129"/>
+                <Cell col="130" displaytype="normal" text="bind:Column130"/>
+                <Cell col="131" displaytype="normal" text="bind:Column131"/>
+                <Cell col="132" displaytype="normal" text="bind:Column132"/>
+                <Cell col="133" displaytype="normal" text="bind:Column133"/>
+                <Cell col="134" displaytype="normal" text="bind:Column134"/>
+                <Cell col="135" displaytype="normal" text="bind:Column135"/>
+                <Cell col="136" displaytype="normal" text="bind:Column136"/>
+                <Cell col="137" displaytype="normal" text="bind:Column137"/>
+                <Cell col="138" displaytype="normal" text="bind:Column138"/>
+                <Cell col="139" displaytype="normal" text="bind:Column139"/>
+                <Cell col="140" displaytype="normal" text="bind:Column140"/>
+                <Cell col="141" displaytype="normal" text="bind:Column141"/>
+                <Cell col="142" displaytype="normal" text="bind:Column142"/>
+                <Cell col="143" displaytype="normal" text="bind:Column143"/>
+                <Cell col="144" displaytype="normal" text="bind:Column144"/>
+                <Cell col="145" displaytype="normal" text="bind:Column145"/>
+                <Cell col="146" displaytype="normal" text="bind:Column146"/>
+                <Cell col="147" displaytype="normal" text="bind:Column147"/>
+                <Cell col="148" displaytype="normal" text="bind:Column148"/>
+                <Cell col="149" displaytype="normal" text="bind:Column149"/>
+                <Cell col="150" displaytype="normal" text="bind:Column150"/>
+                <Cell col="151" displaytype="normal" text="bind:Column151"/>
+                <Cell col="152" displaytype="normal" text="bind:Column152"/>
+                <Cell col="153" displaytype="normal" text="bind:Column153"/>
+                <Cell col="154" displaytype="normal" text="bind:Column154"/>
+                <Cell col="155" displaytype="normal" text="bind:Column155"/>
+                <Cell col="156" displaytype="normal" text="bind:Column156"/>
+                <Cell col="157" displaytype="normal" text="bind:Column157"/>
+                <Cell col="158" displaytype="normal" text="bind:Column158"/>
+                <Cell col="159" displaytype="normal" text="bind:Column159"/>
+                <Cell col="160" displaytype="normal" text="bind:Column160"/>
+                <Cell col="161" displaytype="normal" text="bind:Column161"/>
+                <Cell col="162" displaytype="normal" text="bind:Column162"/>
+                <Cell col="163" displaytype="normal" text="bind:Column163"/>
+                <Cell col="164" displaytype="normal" text="bind:Column164"/>
+                <Cell col="165" displaytype="normal" text="bind:Column165"/>
+                <Cell col="166" displaytype="normal" text="bind:Column166"/>
+                <Cell col="167" displaytype="normal" text="bind:Column167"/>
+                <Cell col="168" displaytype="normal" text="bind:Column168"/>
+                <Cell col="169" displaytype="normal" text="bind:Column169"/>
+                <Cell col="170" displaytype="normal" text="bind:Column170"/>
+                <Cell col="171" displaytype="normal" text="bind:Column171"/>
+                <Cell col="172" displaytype="normal" text="bind:Column172"/>
+                <Cell col="173" displaytype="normal" text="bind:Column173"/>
+                <Cell col="174" displaytype="normal" text="bind:Column174"/>
+                <Cell col="175" displaytype="normal" text="bind:Column175"/>
+                <Cell col="176" displaytype="normal" text="bind:Column176"/>
+                <Cell col="177" displaytype="normal" text="bind:Column177"/>
+                <Cell col="178" displaytype="normal" text="bind:Column178"/>
+                <Cell col="179" displaytype="normal" text="bind:Column179"/>
+                <Cell col="180" displaytype="normal" text="bind:Column180"/>
+                <Cell col="181" displaytype="normal" text="bind:Column181"/>
+                <Cell col="182" displaytype="normal" text="bind:Column182"/>
+                <Cell col="183" displaytype="normal" text="bind:Column183"/>
+                <Cell col="184" displaytype="normal" text="bind:Column184"/>
+                <Cell col="185" displaytype="normal" text="bind:Column185"/>
+                <Cell col="186" displaytype="normal" text="bind:Column186"/>
+                <Cell col="187" displaytype="normal" text="bind:Column187"/>
+                <Cell col="188" displaytype="normal" text="bind:Column188"/>
+                <Cell col="189" displaytype="normal" text="bind:Column189"/>
+                <Cell col="190" displaytype="normal" text="bind:Column190"/>
+                <Cell col="191" displaytype="normal" text="bind:Column191"/>
+                <Cell col="192" displaytype="normal" text="bind:Column192"/>
+                <Cell col="193" displaytype="normal" text="bind:Column193"/>
+                <Cell col="194" displaytype="normal" text="bind:Column194"/>
+                <Cell col="195" displaytype="normal" text="bind:Column195"/>
+                <Cell col="196" displaytype="normal" text="bind:Column196"/>
+                <Cell col="197" displaytype="normal" text="bind:Column197"/>
+                <Cell col="198" displaytype="normal" text="bind:Column198"/>
+                <Cell col="199" displaytype="normal" text="bind:Column199"/>
+                <Cell col="200" displaytype="normal" text="bind:Column200"/>
+                <Cell col="201" displaytype="normal" text="bind:Column201"/>
+                <Cell col="202" displaytype="normal" text="bind:Column202"/>
+                <Cell col="203" displaytype="normal" text="bind:Column203"/>
+                <Cell col="204" displaytype="normal" text="bind:Column204"/>
+                <Cell col="205" displaytype="normal" text="bind:Column205"/>
+                <Cell col="206" displaytype="normal" text="bind:Column206"/>
+                <Cell col="207" displaytype="normal" text="bind:Column207"/>
+                <Cell col="208" displaytype="normal" text="bind:Column208"/>
+                <Cell col="209" displaytype="normal" text="bind:Column209"/>
+                <Cell col="210" displaytype="normal" text="bind:Column210"/>
+                <Cell col="211" displaytype="normal" text="bind:Column211"/>
+                <Cell col="212" displaytype="normal" text="bind:Column212"/>
+                <Cell col="213" displaytype="normal" text="bind:Column213"/>
+                <Cell col="214" displaytype="normal" text="bind:Column214"/>
+                <Cell col="215" displaytype="normal" text="bind:Column215"/>
+                <Cell col="216" displaytype="normal" text="bind:Column216"/>
+                <Cell col="217" displaytype="normal" text="bind:Column217"/>
+                <Cell col="218" displaytype="normal" text="bind:Column218"/>
+                <Cell col="219" displaytype="normal" text="bind:Column219"/>
+                <Cell col="220" displaytype="normal" text="bind:Column220"/>
+                <Cell col="221" displaytype="normal" text="bind:Column221"/>
+                <Cell col="222" displaytype="normal" text="bind:Column222"/>
+                <Cell col="223" displaytype="normal" text="bind:Column223"/>
+                <Cell col="224" displaytype="normal" text="bind:Column224"/>
+                <Cell col="225" displaytype="normal" text="bind:Column225"/>
+                <Cell col="226" displaytype="normal" text="bind:Column226"/>
+                <Cell col="227" displaytype="normal" text="bind:Column227"/>
+                <Cell col="228" displaytype="normal" text="bind:Column228"/>
+                <Cell col="229" displaytype="normal" text="bind:Column229"/>
+                <Cell col="230" displaytype="normal" text="bind:Column230"/>
+                <Cell col="231" displaytype="normal" text="bind:Column231"/>
+                <Cell col="232" displaytype="normal" text="bind:Column232"/>
+                <Cell col="233" displaytype="normal" text="bind:Column233"/>
+                <Cell col="234" displaytype="normal" text="bind:Column234"/>
+                <Cell col="235" displaytype="normal" text="bind:Column235"/>
+                <Cell col="236" displaytype="normal" text="bind:Column236"/>
+                <Cell col="237" displaytype="normal" text="bind:Column237"/>
+                <Cell col="238" displaytype="normal" text="bind:Column238"/>
+                <Cell col="239" displaytype="normal" text="bind:Column239"/>
+                <Cell col="240" displaytype="normal" text="bind:Column240"/>
+                <Cell col="241" displaytype="normal" text="bind:Column241"/>
+                <Cell col="242" displaytype="normal" text="bind:Column242"/>
+                <Cell col="243" displaytype="normal" text="bind:Column243"/>
+                <Cell col="244" displaytype="normal" text="bind:Column244"/>
+                <Cell col="245" displaytype="normal" text="bind:Column245"/>
+                <Cell col="246" displaytype="normal" text="bind:Column246"/>
+                <Cell col="247" displaytype="normal" text="bind:Column247"/>
+                <Cell col="248" displaytype="normal" text="bind:Column248"/>
+                <Cell col="249" displaytype="normal" text="bind:Column249"/>
+                <Cell col="250" displaytype="normal" text="bind:Column250"/>
+                <Cell col="251" displaytype="normal" text="bind:Column251"/>
+                <Cell col="252" displaytype="normal" text="bind:Column252"/>
+                <Cell col="253" displaytype="normal" text="bind:Column253"/>
+                <Cell col="254" displaytype="normal" text="bind:Column254"/>
+                <Cell col="255" displaytype="normal" text="bind:Column255"/>
+                <Cell col="256" displaytype="normal" text="bind:Column256"/>
+                <Cell col="257" displaytype="normal" text="bind:Column257"/>
+                <Cell col="258" displaytype="normal" text="bind:Column258"/>
+                <Cell col="259" displaytype="normal" text="bind:Column259"/>
+                <Cell col="260" displaytype="normal" text="bind:Column260"/>
+                <Cell col="261" displaytype="normal" text="bind:Column261"/>
+                <Cell col="262" displaytype="normal" text="bind:Column262"/>
+                <Cell col="263" displaytype="normal" text="bind:Column263"/>
+                <Cell col="264" displaytype="normal" text="bind:Column264"/>
+                <Cell col="265" displaytype="normal" text="bind:Column265"/>
+                <Cell col="266" displaytype="normal" text="bind:Column266"/>
+                <Cell col="267" displaytype="normal" text="bind:Column267"/>
+                <Cell col="268" displaytype="normal" text="bind:Column268"/>
+                <Cell col="269" displaytype="normal" text="bind:Column269"/>
+                <Cell col="270" displaytype="normal" text="bind:Column270"/>
+                <Cell col="271" displaytype="normal" text="bind:Column271"/>
+                <Cell col="272" displaytype="normal" text="bind:Column272"/>
+                <Cell col="273" displaytype="normal" text="bind:Column273"/>
+                <Cell col="274" displaytype="normal" text="bind:Column274"/>
+                <Cell col="275" displaytype="normal" text="bind:Column275"/>
+                <Cell col="276" displaytype="normal" text="bind:Column276"/>
+                <Cell col="277" displaytype="normal" text="bind:Column277"/>
+                <Cell col="278" displaytype="normal" text="bind:Column278"/>
+                <Cell col="279" displaytype="normal" text="bind:Column279"/>
+                <Cell col="280" displaytype="normal" text="bind:Column280"/>
+                <Cell col="281" displaytype="normal" text="bind:Column281"/>
+                <Cell col="282" displaytype="normal" text="bind:Column282"/>
+                <Cell col="283" displaytype="normal" text="bind:Column283"/>
+                <Cell col="284" displaytype="normal" text="bind:Column284"/>
+                <Cell col="285" displaytype="normal" text="bind:Column285"/>
+                <Cell col="286" displaytype="normal" text="bind:Column286"/>
+                <Cell col="287" displaytype="normal" text="bind:Column287"/>
+                <Cell col="288" displaytype="normal" text="bind:Column288"/>
+                <Cell col="289" displaytype="normal" text="bind:Column289"/>
+                <Cell col="290" displaytype="normal" text="bind:Column290"/>
+                <Cell col="291" displaytype="normal" text="bind:Column291"/>
+                <Cell col="292" displaytype="normal" text="bind:Column292"/>
+                <Cell col="293" displaytype="normal" text="bind:Column293"/>
+                <Cell col="294" displaytype="normal" text="bind:Column294"/>
+                <Cell col="295" displaytype="normal" text="bind:Column295"/>
+                <Cell col="296" displaytype="normal" text="bind:Column296"/>
+                <Cell col="297" displaytype="normal" text="bind:Column297"/>
+                <Cell col="298" displaytype="normal" text="bind:Column298"/>
+                <Cell col="299" displaytype="normal" text="bind:Column299"/>
+                <Cell col="300" displaytype="normal" text="bind:Column300"/>
+                <Cell col="301" displaytype="normal" text="bind:Column301"/>
+                <Cell col="302" displaytype="normal" text="bind:Column302"/>
+                <Cell col="303" displaytype="normal" text="bind:Column303"/>
+                <Cell col="304" displaytype="normal" text="bind:Column304"/>
+                <Cell col="305" displaytype="normal" text="bind:Column305"/>
+                <Cell col="306" displaytype="normal" text="bind:Column306"/>
+                <Cell col="307" displaytype="normal" text="bind:Column307"/>
+                <Cell col="308" displaytype="normal" text="bind:Column308"/>
+                <Cell col="309" displaytype="normal" text="bind:Column309"/>
+                <Cell col="310" displaytype="normal" text="bind:Column310"/>
+                <Cell col="311" displaytype="normal" text="bind:Column311"/>
+                <Cell col="312" displaytype="normal" text="bind:Column312"/>
+                <Cell col="313" displaytype="normal" text="bind:Column313"/>
+                <Cell col="314" displaytype="normal" text="bind:Column314"/>
+                <Cell col="315" displaytype="normal" text="bind:Column315"/>
+                <Cell col="316" displaytype="normal" text="bind:Column316"/>
+                <Cell col="317" displaytype="normal" text="bind:Column317"/>
+                <Cell col="318" displaytype="normal" text="bind:Column318"/>
+                <Cell col="319" displaytype="normal" text="bind:Column319"/>
+                <Cell col="320" displaytype="normal" text="bind:Column320"/>
+                <Cell col="321" displaytype="normal" text="bind:Column321"/>
+                <Cell col="322" displaytype="normal" text="bind:Column322"/>
+                <Cell col="323" displaytype="normal" text="bind:Column323"/>
+                <Cell col="324" displaytype="normal" text="bind:Column324"/>
+                <Cell col="325" displaytype="normal" text="bind:Column325"/>
+                <Cell col="326" displaytype="normal" text="bind:Column326"/>
+                <Cell col="327" displaytype="normal" text="bind:Column327"/>
+                <Cell col="328" displaytype="normal" text="bind:Column328"/>
+                <Cell col="329" displaytype="normal" text="bind:Column329"/>
+                <Cell col="330" displaytype="normal" text="bind:Column330"/>
+                <Cell col="331" displaytype="normal" text="bind:Column331"/>
+                <Cell col="332" displaytype="normal" text="bind:Column332"/>
+                <Cell col="333" displaytype="normal" text="bind:Column333"/>
+                <Cell col="334" displaytype="normal" text="bind:Column334"/>
+                <Cell col="335" displaytype="normal" text="bind:Column335"/>
+                <Cell col="336" displaytype="normal" text="bind:Column336"/>
+                <Cell col="337" displaytype="normal" text="bind:Column337"/>
+                <Cell col="338" displaytype="normal" text="bind:Column338"/>
+                <Cell col="339" displaytype="normal" text="bind:Column339"/>
+                <Cell col="340" displaytype="normal" text="bind:Column340"/>
+                <Cell col="341" displaytype="normal" text="bind:Column341"/>
+                <Cell col="342" displaytype="normal" text="bind:Column342"/>
+                <Cell col="343" displaytype="normal" text="bind:Column343"/>
+                <Cell col="344" displaytype="normal" text="bind:Column344"/>
+                <Cell col="345" displaytype="normal" text="bind:Column345"/>
+                <Cell col="346" displaytype="normal" text="bind:Column346"/>
+                <Cell col="347" displaytype="normal" text="bind:Column347"/>
+                <Cell col="348" displaytype="normal" text="bind:Column348"/>
+                <Cell col="349" displaytype="normal" text="bind:Column349"/>
+                <Cell col="350" displaytype="normal" text="bind:Column350"/>
+                <Cell col="351" displaytype="normal" text="bind:Column351"/>
+                <Cell col="352" displaytype="normal" text="bind:Column352"/>
+                <Cell col="353" displaytype="normal" text="bind:Column353"/>
+                <Cell col="354" displaytype="normal" text="bind:Column354"/>
+                <Cell col="355" displaytype="normal" text="bind:Column355"/>
+                <Cell col="356" displaytype="normal" text="bind:Column356"/>
+                <Cell col="357" displaytype="normal" text="bind:Column357"/>
+                <Cell col="358" displaytype="normal" text="bind:Column358"/>
+                <Cell col="359" displaytype="normal" text="bind:Column359"/>
+                <Cell col="360" displaytype="normal" text="bind:Column360"/>
+                <Cell col="361" displaytype="normal" text="bind:Column361"/>
+                <Cell col="362" displaytype="normal" text="bind:Column362"/>
+                <Cell col="363" displaytype="normal" text="bind:Column363"/>
+                <Cell col="364" displaytype="normal" text="bind:Column364"/>
+                <Cell col="365" displaytype="normal" text="bind:Column365"/>
+                <Cell col="366" displaytype="normal" text="bind:Column366"/>
+                <Cell col="367" displaytype="normal" text="bind:Column367"/>
+                <Cell col="368" displaytype="normal" text="bind:Column368"/>
+                <Cell col="369" displaytype="normal" text="bind:Column369"/>
+                <Cell col="370" displaytype="normal" text="bind:Column370"/>
+                <Cell col="371" displaytype="normal" text="bind:Column371"/>
+                <Cell col="372" displaytype="normal" text="bind:Column372"/>
+                <Cell col="373" displaytype="normal" text="bind:Column373"/>
+                <Cell col="374" displaytype="normal" text="bind:Column374"/>
+                <Cell col="375" displaytype="normal" text="bind:Column375"/>
+                <Cell col="376" displaytype="normal" text="bind:Column376"/>
+                <Cell col="377" displaytype="normal" text="bind:Column377"/>
+                <Cell col="378" displaytype="normal" text="bind:Column378"/>
+                <Cell col="379" displaytype="normal" text="bind:Column379"/>
+                <Cell col="380" displaytype="normal" text="bind:Column380"/>
+                <Cell col="381" displaytype="normal" text="bind:Column381"/>
+                <Cell col="382" displaytype="normal" text="bind:Column382"/>
+                <Cell col="383" displaytype="normal" text="bind:Column383"/>
+                <Cell col="384" displaytype="normal" text="bind:Column384"/>
+                <Cell col="385" displaytype="normal" text="bind:Column385"/>
+                <Cell col="386" displaytype="normal" text="bind:Column386"/>
+                <Cell col="387" displaytype="normal" text="bind:Column387"/>
+                <Cell col="388" displaytype="normal" text="bind:Column388"/>
+                <Cell col="389" displaytype="normal" text="bind:Column389"/>
+                <Cell col="390" displaytype="normal" text="bind:Column390"/>
+                <Cell col="391" displaytype="normal" text="bind:Column391"/>
+                <Cell col="392" displaytype="normal" text="bind:Column392"/>
+                <Cell col="393" displaytype="normal" text="bind:Column393"/>
+                <Cell col="394" displaytype="normal" text="bind:Column394"/>
+                <Cell col="395" displaytype="normal" text="bind:Column395"/>
+                <Cell col="396" displaytype="normal" text="bind:Column396"/>
+                <Cell col="397" displaytype="normal" text="bind:Column397"/>
+                <Cell col="398" displaytype="normal" text="bind:Column398"/>
+                <Cell col="399" displaytype="normal" text="bind:Column399"/>
+              </Band>
+            </Format>
+          </Formats>
+        </Grid>
+        <exGrid id="exGrid01" taborder="7" autoenter="select" useinputpanel="false" cellsizingtype="col" cellmovingtype="col" position2="absolute l:1069 w:547 t:184 h:440" positiontype="position2" tooltiptype="hover" UseSort="false" UseMultiSort="true" UseAllCheck="false" UseFilter="false" UseFixCol="false" UseFind="false" UseExport="false" UseCopy="false" binddataset="ds_excel" visible="false">
+          <Formats/>
+        </exGrid>
+        <Button id="btn_01" taborder="8" text="관리자 승인" position2="absolute l:0 w:128 t:77 h:29" positiontype="position2" style="font:Gulim,9,bold;"/>
+        <Button id="btn_02" taborder="9" text="관리자 취소" position2="absolute l:130 w:128 t:77 h:29" positiontype="position2" style="font:Gulim,9,bold;"/>
+      </Layout>
+    </Layouts>
+    <Objects>
+      <Dataset id="ds_list" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false" onrowsetchanged="ds_list_onrowsetchanged">
+        <ColumnInfo>
+          <Column id="지급년월" type="STRING" size="6"/>
+          <Column id="사원코드" type="STRING" size="10"/>
+          <Column id="사원명" type="STRING" size="50"/>
+          <Column id="직책코드" type="STRING" size="10"/>
+          <Column id="직책명" type="STRING" size="50"/>
+          <Column id="직급코드" type="STRING" size="10"/>
+          <Column id="직급명" type="STRING" size="50"/>
+          <Column id="당월수입금액" type="BIGDECIMAL" size="256"/>
+          <Column id="소득금액" type="BIGDECIMAL" size="256"/>
+          <Column id="세전지급액" type="BIGDECIMAL" size="256"/>
+          <Column id="소득세" type="BIGDECIMAL" size="256"/>
+          <Column id="주민세" type="BIGDECIMAL" size="256"/>
+          <Column id="실지급액" type="BIGDECIMAL" size="256"/>
+          <Column id="실이체금액" type="BIGDECIMAL" size="256"/>
+          <Column id="전월미환수합계" type="BIGDECIMAL" size="256"/>
+          <Column id="당월환수금액" type="BIGDECIMAL" size="256"/>
+          <Column id="공제합계" type="BIGDECIMAL" size="256"/>
+          <Column id="기타공제합계" type="BIGDECIMAL" size="256"/>
+          <Column id="지원보증보험료공제액" type="BIGDECIMAL" size="256"/>
+          <Column id="채권압류액" type="BIGDECIMAL" size="256"/>
+          <Column id="본부코드" type="STRING" size="10"/>
+          <Column id="본부명" type="STRING" size="50"/>
+          <Column id="지사코드" type="STRING" size="10"/>
+          <Column id="지사명" type="STRING" size="50"/>
+          <Column id="지점코드" type="STRING" size="10"/>
+          <Column id="지점명" type="STRING" size="50"/>
+          <Column id="팀코드" type="STRING" size="10"/>
+          <Column id="팀명" type="STRING" size="50"/>
+          <Column id="은행코드" type="STRING" size="10"/>
+          <Column id="은행명" type="STRING" size="50"/>
+          <Column id="계좌번호" type="STRING" size="50"/>
+          <Column id="예금주" type="STRING" size="50"/>
+          <Column id="주민번호" type="STRING" size="50"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_input" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="사원코드" type="STRING" size="10"/>
+          <Column id="사원명" type="STRING" size="50"/>
+          <Column id="재직여부" type="STRING" size="10"/>
+          <Column id="점포코드" type="STRING" size="10"/>
+          <Column id="시작지급년월" type="STRING" size="10"/>
+          <Column id="종료지급년월" type="STRING" size="10"/>
+          <Column id="권한" type="STRING" size="10"/>
+          <Column id="작업자" type="STRING" size="10"/>
+        </ColumnInfo>
+        <Rows>
+          <Row>
+            <Col id="재직여부">재직</Col>
+          </Row>
+        </Rows>
+      </Dataset>
+      <Dataset id="ds_detail" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="Column0" type="STRING" size="256"/>
+          <Column id="Column1" type="STRING" size="256"/>
+          <Column id="Column2" type="STRING" size="256"/>
+          <Column id="Column3" type="STRING" size="256"/>
+          <Column id="Column4" type="STRING" size="256"/>
+          <Column id="Column5" type="STRING" size="256"/>
+          <Column id="Column6" type="STRING" size="256"/>
+          <Column id="Column7" type="STRING" size="256"/>
+          <Column id="Column8" type="STRING" size="256"/>
+          <Column id="Column9" type="STRING" size="256"/>
+          <Column id="Column10" type="STRING" size="256"/>
+          <Column id="Column11" type="STRING" size="256"/>
+          <Column id="Column12" type="STRING" size="256"/>
+          <Column id="Column13" type="STRING" size="256"/>
+          <Column id="Column14" type="STRING" size="256"/>
+          <Column id="Column15" type="STRING" size="256"/>
+          <Column id="Column16" type="STRING" size="256"/>
+          <Column id="Column17" type="STRING" size="256"/>
+          <Column id="Column18" type="STRING" size="256"/>
+          <Column id="Column19" type="STRING" size="256"/>
+          <Column id="Column20" type="STRING" size="256"/>
+          <Column id="Column21" type="STRING" size="256"/>
+          <Column id="Column22" type="STRING" size="256"/>
+          <Column id="Column23" type="STRING" size="256"/>
+          <Column id="Column24" type="STRING" size="256"/>
+          <Column id="Column25" type="STRING" size="256"/>
+          <Column id="Column26" type="STRING" size="256"/>
+          <Column id="Column27" type="STRING" size="256"/>
+          <Column id="Column28" type="STRING" size="256"/>
+          <Column id="Column29" type="STRING" size="256"/>
+          <Column id="Column30" type="STRING" size="256"/>
+          <Column id="Column31" type="STRING" size="256"/>
+          <Column id="Column32" type="STRING" size="256"/>
+          <Column id="Column33" type="STRING" size="256"/>
+          <Column id="Column34" type="STRING" size="256"/>
+          <Column id="Column35" type="STRING" size="256"/>
+          <Column id="Column36" type="STRING" size="256"/>
+          <Column id="Column37" type="STRING" size="256"/>
+          <Column id="Column38" type="STRING" size="256"/>
+          <Column id="Column39" type="STRING" size="256"/>
+          <Column id="Column40" type="STRING" size="256"/>
+          <Column id="Column41" type="STRING" size="256"/>
+          <Column id="Column42" type="STRING" size="256"/>
+          <Column id="Column43" type="STRING" size="256"/>
+          <Column id="Column44" type="STRING" size="256"/>
+          <Column id="Column45" type="STRING" size="256"/>
+          <Column id="Column46" type="STRING" size="256"/>
+          <Column id="Column47" type="STRING" size="256"/>
+          <Column id="Column48" type="STRING" size="256"/>
+          <Column id="Column49" type="STRING" size="256"/>
+          <Column id="Column50" type="STRING" size="256"/>
+          <Column id="Column51" type="STRING" size="256"/>
+          <Column id="Column52" type="STRING" size="256"/>
+          <Column id="Column53" type="STRING" size="256"/>
+          <Column id="Column54" type="STRING" size="256"/>
+          <Column id="Column55" type="STRING" size="256"/>
+          <Column id="Column56" type="STRING" size="256"/>
+          <Column id="Column57" type="STRING" size="256"/>
+          <Column id="Column58" type="STRING" size="256"/>
+          <Column id="Column59" type="STRING" size="256"/>
+          <Column id="Column60" type="STRING" size="256"/>
+          <Column id="Column61" type="STRING" size="256"/>
+          <Column id="Column62" type="STRING" size="256"/>
+          <Column id="Column63" type="STRING" size="256"/>
+          <Column id="Column64" type="STRING" size="256"/>
+          <Column id="Column65" type="STRING" size="256"/>
+          <Column id="Column66" type="STRING" size="256"/>
+          <Column id="Column67" type="STRING" size="256"/>
+          <Column id="Column68" type="STRING" size="256"/>
+          <Column id="Column69" type="STRING" size="256"/>
+          <Column id="Column70" type="STRING" size="256"/>
+          <Column id="Column71" type="STRING" size="256"/>
+          <Column id="Column72" type="STRING" size="256"/>
+          <Column id="Column73" type="STRING" size="256"/>
+          <Column id="Column74" type="STRING" size="256"/>
+          <Column id="Column75" type="STRING" size="256"/>
+          <Column id="Column76" type="STRING" size="256"/>
+          <Column id="Column77" type="STRING" size="256"/>
+          <Column id="Column78" type="STRING" size="256"/>
+          <Column id="Column79" type="STRING" size="256"/>
+          <Column id="Column80" type="STRING" size="256"/>
+          <Column id="Column81" type="STRING" size="256"/>
+          <Column id="Column82" type="STRING" size="256"/>
+          <Column id="Column83" type="STRING" size="256"/>
+          <Column id="Column84" type="STRING" size="256"/>
+          <Column id="Column85" type="STRING" size="256"/>
+          <Column id="Column86" type="STRING" size="256"/>
+          <Column id="Column87" type="STRING" size="256"/>
+          <Column id="Column88" type="STRING" size="256"/>
+          <Column id="Column89" type="STRING" size="256"/>
+          <Column id="Column90" type="STRING" size="256"/>
+          <Column id="Column91" type="STRING" size="256"/>
+          <Column id="Column92" type="STRING" size="256"/>
+          <Column id="Column93" type="STRING" size="256"/>
+          <Column id="Column94" type="STRING" size="256"/>
+          <Column id="Column95" type="STRING" size="256"/>
+          <Column id="Column96" type="STRING" size="256"/>
+          <Column id="Column97" type="STRING" size="256"/>
+          <Column id="Column98" type="STRING" size="256"/>
+          <Column id="Column99" type="STRING" size="256"/>
+          <Column id="Column100" type="STRING" size="256"/>
+          <Column id="Column101" type="STRING" size="256"/>
+          <Column id="Column102" type="STRING" size="256"/>
+          <Column id="Column103" type="STRING" size="256"/>
+          <Column id="Column104" type="STRING" size="256"/>
+          <Column id="Column105" type="STRING" size="256"/>
+          <Column id="Column106" type="STRING" size="256"/>
+          <Column id="Column107" type="STRING" size="256"/>
+          <Column id="Column108" type="STRING" size="256"/>
+          <Column id="Column109" type="STRING" size="256"/>
+          <Column id="Column110" type="STRING" size="256"/>
+          <Column id="Column111" type="STRING" size="256"/>
+          <Column id="Column112" type="STRING" size="256"/>
+          <Column id="Column113" type="STRING" size="256"/>
+          <Column id="Column114" type="STRING" size="256"/>
+          <Column id="Column115" type="STRING" size="256"/>
+          <Column id="Column116" type="STRING" size="256"/>
+          <Column id="Column117" type="STRING" size="256"/>
+          <Column id="Column118" type="STRING" size="256"/>
+          <Column id="Column119" type="STRING" size="256"/>
+          <Column id="Column120" type="STRING" size="256"/>
+          <Column id="Column121" type="STRING" size="256"/>
+          <Column id="Column122" type="STRING" size="256"/>
+          <Column id="Column123" type="STRING" size="256"/>
+          <Column id="Column124" type="STRING" size="256"/>
+          <Column id="Column125" type="STRING" size="256"/>
+          <Column id="Column126" type="STRING" size="256"/>
+          <Column id="Column127" type="STRING" size="256"/>
+          <Column id="Column128" type="STRING" size="256"/>
+          <Column id="Column129" type="STRING" size="256"/>
+          <Column id="Column130" type="STRING" size="256"/>
+          <Column id="Column131" type="STRING" size="256"/>
+          <Column id="Column132" type="STRING" size="256"/>
+          <Column id="Column133" type="STRING" size="256"/>
+          <Column id="Column134" type="STRING" size="256"/>
+          <Column id="Column135" type="STRING" size="256"/>
+          <Column id="Column136" type="STRING" size="256"/>
+          <Column id="Column137" type="STRING" size="256"/>
+          <Column id="Column138" type="STRING" size="256"/>
+          <Column id="Column139" type="STRING" size="256"/>
+          <Column id="Column140" type="STRING" size="256"/>
+          <Column id="Column141" type="STRING" size="256"/>
+          <Column id="Column142" type="STRING" size="256"/>
+          <Column id="Column143" type="STRING" size="256"/>
+          <Column id="Column144" type="STRING" size="256"/>
+          <Column id="Column145" type="STRING" size="256"/>
+          <Column id="Column146" type="STRING" size="256"/>
+          <Column id="Column147" type="STRING" size="256"/>
+          <Column id="Column148" type="STRING" size="256"/>
+          <Column id="Column149" type="STRING" size="256"/>
+          <Column id="Column150" type="STRING" size="256"/>
+          <Column id="Column151" type="STRING" size="256"/>
+          <Column id="Column152" type="STRING" size="256"/>
+          <Column id="Column153" type="STRING" size="256"/>
+          <Column id="Column154" type="STRING" size="256"/>
+          <Column id="Column155" type="STRING" size="256"/>
+          <Column id="Column156" type="STRING" size="256"/>
+          <Column id="Column157" type="STRING" size="256"/>
+          <Column id="Column158" type="STRING" size="256"/>
+          <Column id="Column159" type="STRING" size="256"/>
+          <Column id="Column160" type="STRING" size="256"/>
+          <Column id="Column161" type="STRING" size="256"/>
+          <Column id="Column162" type="STRING" size="256"/>
+          <Column id="Column163" type="STRING" size="256"/>
+          <Column id="Column164" type="STRING" size="256"/>
+          <Column id="Column165" type="STRING" size="256"/>
+          <Column id="Column166" type="STRING" size="256"/>
+          <Column id="Column167" type="STRING" size="256"/>
+          <Column id="Column168" type="STRING" size="256"/>
+          <Column id="Column169" type="STRING" size="256"/>
+          <Column id="Column170" type="STRING" size="256"/>
+          <Column id="Column171" type="STRING" size="256"/>
+          <Column id="Column172" type="STRING" size="256"/>
+          <Column id="Column173" type="STRING" size="256"/>
+          <Column id="Column174" type="STRING" size="256"/>
+          <Column id="Column175" type="STRING" size="256"/>
+          <Column id="Column176" type="STRING" size="256"/>
+          <Column id="Column177" type="STRING" size="256"/>
+          <Column id="Column178" type="STRING" size="256"/>
+          <Column id="Column179" type="STRING" size="256"/>
+          <Column id="Column180" type="STRING" size="256"/>
+          <Column id="Column181" type="STRING" size="256"/>
+          <Column id="Column182" type="STRING" size="256"/>
+          <Column id="Column183" type="STRING" size="256"/>
+          <Column id="Column184" type="STRING" size="256"/>
+          <Column id="Column185" type="STRING" size="256"/>
+          <Column id="Column186" type="STRING" size="256"/>
+          <Column id="Column187" type="STRING" size="256"/>
+          <Column id="Column188" type="STRING" size="256"/>
+          <Column id="Column189" type="STRING" size="256"/>
+          <Column id="Column190" type="STRING" size="256"/>
+          <Column id="Column191" type="STRING" size="256"/>
+          <Column id="Column192" type="STRING" size="256"/>
+          <Column id="Column193" type="STRING" size="256"/>
+          <Column id="Column194" type="STRING" size="256"/>
+          <Column id="Column195" type="STRING" size="256"/>
+          <Column id="Column196" type="STRING" size="256"/>
+          <Column id="Column197" type="STRING" size="256"/>
+          <Column id="Column198" type="STRING" size="256"/>
+          <Column id="Column199" type="STRING" size="256"/>
+          <Column id="Column200" type="STRING" size="256"/>
+          <Column id="Column201" type="STRING" size="256"/>
+          <Column id="Column202" type="STRING" size="256"/>
+          <Column id="Column203" type="STRING" size="256"/>
+          <Column id="Column204" type="STRING" size="256"/>
+          <Column id="Column205" type="STRING" size="256"/>
+          <Column id="Column206" type="STRING" size="256"/>
+          <Column id="Column207" type="STRING" size="256"/>
+          <Column id="Column208" type="STRING" size="256"/>
+          <Column id="Column209" type="STRING" size="256"/>
+          <Column id="Column210" type="STRING" size="256"/>
+          <Column id="Column211" type="STRING" size="256"/>
+          <Column id="Column212" type="STRING" size="256"/>
+          <Column id="Column213" type="STRING" size="256"/>
+          <Column id="Column214" type="STRING" size="256"/>
+          <Column id="Column215" type="STRING" size="256"/>
+          <Column id="Column216" type="STRING" size="256"/>
+          <Column id="Column217" type="STRING" size="256"/>
+          <Column id="Column218" type="STRING" size="256"/>
+          <Column id="Column219" type="STRING" size="256"/>
+          <Column id="Column220" type="STRING" size="256"/>
+          <Column id="Column221" type="STRING" size="256"/>
+          <Column id="Column222" type="STRING" size="256"/>
+          <Column id="Column223" type="STRING" size="256"/>
+          <Column id="Column224" type="STRING" size="256"/>
+          <Column id="Column225" type="STRING" size="256"/>
+          <Column id="Column226" type="STRING" size="256"/>
+          <Column id="Column227" type="STRING" size="256"/>
+          <Column id="Column228" type="STRING" size="256"/>
+          <Column id="Column229" type="STRING" size="256"/>
+          <Column id="Column230" type="STRING" size="256"/>
+          <Column id="Column231" type="STRING" size="256"/>
+          <Column id="Column232" type="STRING" size="256"/>
+          <Column id="Column233" type="STRING" size="256"/>
+          <Column id="Column234" type="STRING" size="256"/>
+          <Column id="Column235" type="STRING" size="256"/>
+          <Column id="Column236" type="STRING" size="256"/>
+          <Column id="Column237" type="STRING" size="256"/>
+          <Column id="Column238" type="STRING" size="256"/>
+          <Column id="Column239" type="STRING" size="256"/>
+          <Column id="Column240" type="STRING" size="256"/>
+          <Column id="Column241" type="STRING" size="256"/>
+          <Column id="Column242" type="STRING" size="256"/>
+          <Column id="Column243" type="STRING" size="256"/>
+          <Column id="Column244" type="STRING" size="256"/>
+          <Column id="Column245" type="STRING" size="256"/>
+          <Column id="Column246" type="STRING" size="256"/>
+          <Column id="Column247" type="STRING" size="256"/>
+          <Column id="Column248" type="STRING" size="256"/>
+          <Column id="Column249" type="STRING" size="256"/>
+          <Column id="Column250" type="STRING" size="256"/>
+          <Column id="Column251" type="STRING" size="256"/>
+          <Column id="Column252" type="STRING" size="256"/>
+          <Column id="Column253" type="STRING" size="256"/>
+          <Column id="Column254" type="STRING" size="256"/>
+          <Column id="Column255" type="STRING" size="256"/>
+          <Column id="Column256" type="STRING" size="256"/>
+          <Column id="Column257" type="STRING" size="256"/>
+          <Column id="Column258" type="STRING" size="256"/>
+          <Column id="Column259" type="STRING" size="256"/>
+          <Column id="Column260" type="STRING" size="256"/>
+          <Column id="Column261" type="STRING" size="256"/>
+          <Column id="Column262" type="STRING" size="256"/>
+          <Column id="Column263" type="STRING" size="256"/>
+          <Column id="Column264" type="STRING" size="256"/>
+          <Column id="Column265" type="STRING" size="256"/>
+          <Column id="Column266" type="STRING" size="256"/>
+          <Column id="Column267" type="STRING" size="256"/>
+          <Column id="Column268" type="STRING" size="256"/>
+          <Column id="Column269" type="STRING" size="256"/>
+          <Column id="Column270" type="STRING" size="256"/>
+          <Column id="Column271" type="STRING" size="256"/>
+          <Column id="Column272" type="STRING" size="256"/>
+          <Column id="Column273" type="STRING" size="256"/>
+          <Column id="Column274" type="STRING" size="256"/>
+          <Column id="Column275" type="STRING" size="256"/>
+          <Column id="Column276" type="STRING" size="256"/>
+          <Column id="Column277" type="STRING" size="256"/>
+          <Column id="Column278" type="STRING" size="256"/>
+          <Column id="Column279" type="STRING" size="256"/>
+          <Column id="Column280" type="STRING" size="256"/>
+          <Column id="Column281" type="STRING" size="256"/>
+          <Column id="Column282" type="STRING" size="256"/>
+          <Column id="Column283" type="STRING" size="256"/>
+          <Column id="Column284" type="STRING" size="256"/>
+          <Column id="Column285" type="STRING" size="256"/>
+          <Column id="Column286" type="STRING" size="256"/>
+          <Column id="Column287" type="STRING" size="256"/>
+          <Column id="Column288" type="STRING" size="256"/>
+          <Column id="Column289" type="STRING" size="256"/>
+          <Column id="Column290" type="STRING" size="256"/>
+          <Column id="Column291" type="STRING" size="256"/>
+          <Column id="Column292" type="STRING" size="256"/>
+          <Column id="Column293" type="STRING" size="256"/>
+          <Column id="Column294" type="STRING" size="256"/>
+          <Column id="Column295" type="STRING" size="256"/>
+          <Column id="Column296" type="STRING" size="256"/>
+          <Column id="Column297" type="STRING" size="256"/>
+          <Column id="Column298" type="STRING" size="256"/>
+          <Column id="Column299" type="STRING" size="256"/>
+          <Column id="Column300" type="STRING" size="256"/>
+          <Column id="Column301" type="STRING" size="256"/>
+          <Column id="Column302" type="STRING" size="256"/>
+          <Column id="Column303" type="STRING" size="256"/>
+          <Column id="Column304" type="STRING" size="256"/>
+          <Column id="Column305" type="STRING" size="256"/>
+          <Column id="Column306" type="STRING" size="256"/>
+          <Column id="Column307" type="STRING" size="256"/>
+          <Column id="Column308" type="STRING" size="256"/>
+          <Column id="Column309" type="STRING" size="256"/>
+          <Column id="Column310" type="STRING" size="256"/>
+          <Column id="Column311" type="STRING" size="256"/>
+          <Column id="Column312" type="STRING" size="256"/>
+          <Column id="Column313" type="STRING" size="256"/>
+          <Column id="Column314" type="STRING" size="256"/>
+          <Column id="Column315" type="STRING" size="256"/>
+          <Column id="Column316" type="STRING" size="256"/>
+          <Column id="Column317" type="STRING" size="256"/>
+          <Column id="Column318" type="STRING" size="256"/>
+          <Column id="Column319" type="STRING" size="256"/>
+          <Column id="Column320" type="STRING" size="256"/>
+          <Column id="Column321" type="STRING" size="256"/>
+          <Column id="Column322" type="STRING" size="256"/>
+          <Column id="Column323" type="STRING" size="256"/>
+          <Column id="Column324" type="STRING" size="256"/>
+          <Column id="Column325" type="STRING" size="256"/>
+          <Column id="Column326" type="STRING" size="256"/>
+          <Column id="Column327" type="STRING" size="256"/>
+          <Column id="Column328" type="STRING" size="256"/>
+          <Column id="Column329" type="STRING" size="256"/>
+          <Column id="Column330" type="STRING" size="256"/>
+          <Column id="Column331" type="STRING" size="256"/>
+          <Column id="Column332" type="STRING" size="256"/>
+          <Column id="Column333" type="STRING" size="256"/>
+          <Column id="Column334" type="STRING" size="256"/>
+          <Column id="Column335" type="STRING" size="256"/>
+          <Column id="Column336" type="STRING" size="256"/>
+          <Column id="Column337" type="STRING" size="256"/>
+          <Column id="Column338" type="STRING" size="256"/>
+          <Column id="Column339" type="STRING" size="256"/>
+          <Column id="Column340" type="STRING" size="256"/>
+          <Column id="Column341" type="STRING" size="256"/>
+          <Column id="Column342" type="STRING" size="256"/>
+          <Column id="Column343" type="STRING" size="256"/>
+          <Column id="Column344" type="STRING" size="256"/>
+          <Column id="Column345" type="STRING" size="256"/>
+          <Column id="Column346" type="STRING" size="256"/>
+          <Column id="Column347" type="STRING" size="256"/>
+          <Column id="Column348" type="STRING" size="256"/>
+          <Column id="Column349" type="STRING" size="256"/>
+          <Column id="Column350" type="STRING" size="256"/>
+          <Column id="Column351" type="STRING" size="256"/>
+          <Column id="Column352" type="STRING" size="256"/>
+          <Column id="Column353" type="STRING" size="256"/>
+          <Column id="Column354" type="STRING" size="256"/>
+          <Column id="Column355" type="STRING" size="256"/>
+          <Column id="Column356" type="STRING" size="256"/>
+          <Column id="Column357" type="STRING" size="256"/>
+          <Column id="Column358" type="STRING" size="256"/>
+          <Column id="Column359" type="STRING" size="256"/>
+          <Column id="Column360" type="STRING" size="256"/>
+          <Column id="Column361" type="STRING" size="256"/>
+          <Column id="Column362" type="STRING" size="256"/>
+          <Column id="Column363" type="STRING" size="256"/>
+          <Column id="Column364" type="STRING" size="256"/>
+          <Column id="Column365" type="STRING" size="256"/>
+          <Column id="Column366" type="STRING" size="256"/>
+          <Column id="Column367" type="STRING" size="256"/>
+          <Column id="Column368" type="STRING" size="256"/>
+          <Column id="Column369" type="STRING" size="256"/>
+          <Column id="Column370" type="STRING" size="256"/>
+          <Column id="Column371" type="STRING" size="256"/>
+          <Column id="Column372" type="STRING" size="256"/>
+          <Column id="Column373" type="STRING" size="256"/>
+          <Column id="Column374" type="STRING" size="256"/>
+          <Column id="Column375" type="STRING" size="256"/>
+          <Column id="Column376" type="STRING" size="256"/>
+          <Column id="Column377" type="STRING" size="256"/>
+          <Column id="Column378" type="STRING" size="256"/>
+          <Column id="Column379" type="STRING" size="256"/>
+          <Column id="Column380" type="STRING" size="256"/>
+          <Column id="Column381" type="STRING" size="256"/>
+          <Column id="Column382" type="STRING" size="256"/>
+          <Column id="Column383" type="STRING" size="256"/>
+          <Column id="Column384" type="STRING" size="256"/>
+          <Column id="Column385" type="STRING" size="256"/>
+          <Column id="Column386" type="STRING" size="256"/>
+          <Column id="Column387" type="STRING" size="256"/>
+          <Column id="Column388" type="STRING" size="256"/>
+          <Column id="Column389" type="STRING" size="256"/>
+          <Column id="Column390" type="STRING" size="256"/>
+          <Column id="Column391" type="STRING" size="256"/>
+          <Column id="Column392" type="STRING" size="256"/>
+          <Column id="Column393" type="STRING" size="256"/>
+          <Column id="Column394" type="STRING" size="256"/>
+          <Column id="Column395" type="STRING" size="256"/>
+          <Column id="Column396" type="STRING" size="256"/>
+          <Column id="Column397" type="STRING" size="256"/>
+          <Column id="Column398" type="STRING" size="256"/>
+          <Column id="Column399" type="STRING" size="256"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_excel" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="지급년월" type="STRING" size="6"/>
+          <Column id="사원코드" type="STRING" size="10"/>
+          <Column id="MetCode" type="STRING" size="10"/>
+          <Column id="사원명" type="STRING" size="40"/>
+          <Column id="본부명" type="STRING" size="50"/>
+          <Column id="지점명" type="STRING" size="50"/>
+          <Column id="팀명" type="STRING" size="50"/>
+          <Column id="직급명" type="STRING" size="50"/>
+          <Column id="직책명" type="STRING" size="50"/>
+          <Column id="위촉일자" type="STRING" size="8"/>
+          <Column id="해촉일자" type="STRING" size="8"/>
+          <Column id="재직구분명" type="STRING" size="100"/>
+          <Column id="금월수당계" type="BIGDECIMAL" size="20"/>
+          <Column id="당월수입금액" type="BIGDECIMAL" size="20"/>
+          <Column id="소득금액" type="BIGDECIMAL" size="20"/>
+          <Column id="세전지급액" type="BIGDECIMAL" size="20"/>
+          <Column id="소득세" type="BIGDECIMAL" size="20"/>
+          <Column id="주민세" type="BIGDECIMAL" size="20"/>
+          <Column id="세금계" type="BIGDECIMAL" size="21"/>
+          <Column id="전월미환수합계" type="BIGDECIMAL" size="20"/>
+          <Column id="당월환수금액" type="BIGDECIMAL" size="20"/>
+          <Column id="실지급액" type="BIGDECIMAL" size="20"/>
+          <Column id="메트라이프생명_Commission_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="메트라이프생명_Acting MP Referral Bonus_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="메트라이프생명_CM Override_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="메트라이프생명_CM Acting Bonus_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="메트라이프생명_CM 최저활동비_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="메트라이프생명_CM Initial Payment_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="메트라이프생명_MP Allowance_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="메트라이프생명_Spin-off Bonus_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="메트라이프생명_신인정착지원수당 I_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="메트라이프생명_MP Override_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="메트라이프생명_MP자격수당_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="메트라이프생명_FP추천수당_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="메트라이프생명_Mentor 조직 육성 AA_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="메트라이프생명_Mentoring Bonus_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="메트라이프생명_Mentor 자격수당_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="메트라이프생명_PB II_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="메트라이프생명_PB I_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="메트라이프생명_본부장활동비_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="메트라이프생명_본부장IP_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="메트라이프생명_Special Subsidy Plus_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="메트라이프생명_Special Subsidy_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="메트라이프생명_교육수당_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="메트라이프생명_정착지원수수료_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="메트라이프생명_미환수상환액_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="메트라이프생명_수금수당_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="메트라이프생명_FPTC_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="메트라이프생명_경상비_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="동양생명_Commission_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="교보생명_타생보M.B_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="교보생명_MP Override(생보)_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="교보생명_계약유지커미션_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="교보생명_고객설계커미션_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="교보생명_성과보너스_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="교보생명_시책_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="한화생명_타생보M.B_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="한화생명_MP Override(생보)_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="한화생명_생산성_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="한화생명_RC(2차년도수수료)_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="한화생명_초년도FYC(초년도고객)_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="한화생명_초년도FYC(모집)_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="동양생명_타생보M.B_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="동양생명_타생보TA_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="동양생명_MP Override(생보)_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="동양생명_시책_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="동양생명_유지보너스_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="동양생명_계약관리수당_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="동양생명_모집수수료_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="동양생명_선지급모집수수료_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="동양생명_성과수수료_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="삼성생명_타생보M.B_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="삼성생명_MP Override(생보)_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="삼성생명_성과커미션_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="삼성생명_신계약유지수수료_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="미래에셋_타생보M.B_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="미래에셋_MP Override(생보)_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="미래에셋_시책_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="미래에셋_계약관리수수료_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="미래에셋_계약유지수수료_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="미래에셋_성과수수료_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="푸르덴셜생명_타생보M.B_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="푸르덴셜생명_타생보TA_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="푸르덴셜생명_MP Override(생보)_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="푸르덴셜생명_Performance Bonus_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="푸르덴셜생명_Persistency Incentive_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="푸르덴셜생명_RC_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="푸르덴셜생명_FYC_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="생보지급합계" type="BIGDECIMAL" size="20"/>
+          <Column id="메트라이프생명_Commission_환수" type="BIGDECIMAL" size="20"/>
+          <Column id="메트라이프생명_신인정착지원수당 I_환수" type="BIGDECIMAL" size="20"/>
+          <Column id="메트라이프생명_MP Override_환수" type="BIGDECIMAL" size="20"/>
+          <Column id="메트라이프생명_FP추천수당_환수" type="BIGDECIMAL" size="20"/>
+          <Column id="메트라이프생명_Mentor 조직 육성 AA_환수" type="BIGDECIMAL" size="20"/>
+          <Column id="메트라이프생명_Mentoring Bonus_환수" type="BIGDECIMAL" size="20"/>
+          <Column id="메트라이프생명_PB I_환수" type="BIGDECIMAL" size="20"/>
+          <Column id="메트라이프생명_신인정착지원수당 II_환수" type="BIGDECIMAL" size="20"/>
+          <Column id="메트라이프생명_Special Subsidy_환수" type="BIGDECIMAL" size="20"/>
+          <Column id="메트라이프생명_FP정착지원금_환수" type="BIGDECIMAL" size="20"/>
+          <Column id="메트라이프생명_정착지원수수료_환수" type="BIGDECIMAL" size="20"/>
+          <Column id="메트라이프생명_M.B 분할환수_환수" type="BIGDECIMAL" size="20"/>
+          <Column id="교보생명_타생보M.B_환수" type="BIGDECIMAL" size="20"/>
+          <Column id="교보생명_MP Override(생보)_환수" type="BIGDECIMAL" size="20"/>
+          <Column id="교보생명_성과보너스_환수" type="BIGDECIMAL" size="20"/>
+          <Column id="교보생명_계약유지커미션_환수" type="BIGDECIMAL" size="20"/>
+          <Column id="동양생명_타생보M.B_환수" type="BIGDECIMAL" size="20"/>
+          <Column id="동양생명_MP Override(생보)_환수" type="BIGDECIMAL" size="20"/>
+          <Column id="동양생명_성과수수료_환수" type="BIGDECIMAL" size="20"/>
+          <Column id="동양생명_무효해지해약환수_환수" type="BIGDECIMAL" size="20"/>
+          <Column id="삼성생명_MP Override(생보)_환수" type="BIGDECIMAL" size="20"/>
+          <Column id="삼성생명_성과커미션_환수" type="BIGDECIMAL" size="20"/>
+          <Column id="미래에셋_MP Override(생보)_환수" type="BIGDECIMAL" size="20"/>
+          <Column id="미래에셋_성과수수료_환수" type="BIGDECIMAL" size="20"/>
+          <Column id="생보환수합계" type="BIGDECIMAL" size="20"/>
+          <Column id="메리츠화재_MP Override(손보)_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="메리츠화재_장기모집수수료_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="메리츠화재_장기성과 환수/부활_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="메리츠화재_장기성과수수료_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="메리츠화재_장기계약관리수수료_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="메리츠화재_일반보험성과_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="메리츠화재_일반수수료_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="메리츠화재_자동차수수료_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="메리츠화재_갱신수수료_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="메리츠화재_수금수수료_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="메리츠화재_시책_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="DB손보_MP Override(손보)_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="DB손보_저축계약관리수수료_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="DB손보_자동차성과_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="DB손보_자동차수수료_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="DB손보_장기성과수수료_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="DB손보_계약관리수수료_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="DB손보_모집수수료_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="DB손보_수금수수료_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="DB손보_시책_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="DB손보_유지성과_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="DB손보_일반수수료_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="삼성화재_MP Override(손보)_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="삼성화재_자동차수수료_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="삼성화재_장기성과수수료_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="삼성화재_시책_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="삼성화재_일반수수료_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="한화손보_MP Override(손보)_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="한화손보_신계약기본수수료_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="한화손보_유지성과_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="한화손보_일반성과_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="한화손보_일반수수료_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="한화손보_장기고객관리_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="한화손보_갱신계약관리_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="한화손보_계약관리수수료_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="한화손보_시책_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="한화손보_저축계약관리_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="현대해상_MP Override(손보)_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="현대해상_장기비례수수료_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="현대해상_장기성과수수료_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="현대해상_시책_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="현대해상_일반수수료_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="현대해상_자동차성과_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="현대해상_자동차수수료_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="KB손보_MP Override(손보)_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="KB손보_장기성과수수료_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="KB손보_FYC_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="KB손보_수금수수료_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="KB손보_시책_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="KB손보_일반수수료_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="KB손보_자동차수수료_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="KB손보_장기비례_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="KB손보_장기성과 환수/부활_지급" type="BIGDECIMAL" size="20"/>
+          <Column id="손보지급합계" type="BIGDECIMAL" size="20"/>
+          <Column id="메리츠화재_MP Override(손보)_환수" type="BIGDECIMAL" size="20"/>
+          <Column id="메리츠화재_장기성과수수료_환수" type="BIGDECIMAL" size="20"/>
+          <Column id="메리츠화재_장기성과 환수/부활_환수" type="BIGDECIMAL" size="20"/>
+          <Column id="메리츠화재_자동차수수료_환수" type="BIGDECIMAL" size="20"/>
+          <Column id="메리츠화재_장기계약관리수수료_환수" type="BIGDECIMAL" size="20"/>
+          <Column id="메리츠화재_시책_환수" type="BIGDECIMAL" size="20"/>
+          <Column id="DB손보_MP Override(손보)_환수" type="BIGDECIMAL" size="20"/>
+          <Column id="DB손보_자동차성과_환수" type="BIGDECIMAL" size="20"/>
+          <Column id="DB손보_장기성과수수료_환수" type="BIGDECIMAL" size="20"/>
+          <Column id="DB손보_자동차수수료_환수" type="BIGDECIMAL" size="20"/>
+          <Column id="DB손보_일반수수료_환수" type="BIGDECIMAL" size="20"/>
+          <Column id="삼성화재_MP Override(손보)_환수" type="BIGDECIMAL" size="20"/>
+          <Column id="삼성화재_장기성과수수료_환수" type="BIGDECIMAL" size="20"/>
+          <Column id="삼성화재_일반수수료_환수" type="BIGDECIMAL" size="20"/>
+          <Column id="한화손보_MP Override(손보)_환수" type="BIGDECIMAL" size="20"/>
+          <Column id="한화손보_신계약기본수수료_환수" type="BIGDECIMAL" size="20"/>
+          <Column id="한화손보_장기성과 환수/부활_환수" type="BIGDECIMAL" size="20"/>
+          <Column id="한화손보_시책_환수" type="BIGDECIMAL" size="20"/>
+          <Column id="한화손보_계약관리수수료_환수" type="BIGDECIMAL" size="20"/>
+          <Column id="현대해상_MP Override(손보)_환수" type="BIGDECIMAL" size="20"/>
+          <Column id="현대해상_장기성과수수료_환수" type="BIGDECIMAL" size="20"/>
+          <Column id="현대해상_장기비례수수료_환수" type="BIGDECIMAL" size="20"/>
+          <Column id="현대해상_자동차수수료_환수" type="BIGDECIMAL" size="20"/>
+          <Column id="현대해상_자동차성과_환수" type="BIGDECIMAL" size="20"/>
+          <Column id="현대해상_일반수수료_환수" type="BIGDECIMAL" size="20"/>
+          <Column id="현대해상_시책_환수" type="BIGDECIMAL" size="20"/>
+          <Column id="KB손보_MP Override(손보)_환수" type="BIGDECIMAL" size="20"/>
+          <Column id="KB손보_장기성과수수료_환수" type="BIGDECIMAL" size="20"/>
+          <Column id="KB손보_장기성과 환수/부활_환수" type="BIGDECIMAL" size="20"/>
+          <Column id="손보환수합계" type="BIGDECIMAL" size="20"/>
+          <Column id="조서상선지급(생보)_강사료" type="BIGDECIMAL" size="20"/>
+          <Column id="조서상선지급(생보)_동양생명" type="BIGDECIMAL" size="20"/>
+          <Column id="조서상선지급(생보)_리쿠르팅지원" type="BIGDECIMAL" size="20"/>
+          <Column id="조서상선지급(생보)_복리후생" type="BIGDECIMAL" size="20"/>
+          <Column id="조서상선지급(생보)_소비자보호 우수지점" type="BIGDECIMAL" size="20"/>
+          <Column id="조서상선지급(생보)합계" type="BIGDECIMAL" size="20"/>
+          <Column id="조서상선지급(손보)_동부화재" type="BIGDECIMAL" size="20"/>
+          <Column id="조서상선지급(손보)합계" type="BIGDECIMAL" size="20"/>
+          <Column id="조서상선지급합계" type="BIGDECIMAL" size="20"/>
+          <Column id="기타공제_민영보험공제" type="BIGDECIMAL" size="20"/>
+          <Column id="기타공제_산재보험공제" type="BIGDECIMAL" size="20"/>
+          <Column id="기타공제_손보 응시/등록수수료" type="BIGDECIMAL" size="20"/>
+          <Column id="기타공제_신원보증보험료공제" type="BIGDECIMAL" size="20"/>
+          <Column id="기타공제_이행보증보험료공제" type="BIGDECIMAL" size="20"/>
+          <Column id="기타공제_지원보증보험료공제" type="BIGDECIMAL" size="20"/>
+          <Column id="기타공제_채권압류금액공제" type="BIGDECIMAL" size="20"/>
+          <Column id="기타공제_학자금상환" type="BIGDECIMAL" size="20"/>
+          <Column id="기타공제_한국기업데이터" type="BIGDECIMAL" size="20"/>
+          <Column id="기타공제_APP보험료공제" type="BIGDECIMAL" size="20"/>
+          <Column id="기타공제_VIP 세미나" type="BIGDECIMAL" size="20"/>
+          <Column id="기타공제합계" type="BIGDECIMAL" size="20"/>
+          <Column id="Commission적립" type="BIGDECIMAL" size="20"/>
+          <Column id="PB적립" type="BIGDECIMAL" size="20"/>
+          <Column id="신인성과적립" type="BIGDECIMAL" size="20"/>
+          <Column id="Risk적립" type="BIGDECIMAL" size="20"/>
+          <Column id="Allowance적립" type="BIGDECIMAL" size="20"/>
+          <Column id="타원수사적립" type="BIGDECIMAL" size="20"/>
+          <Column id="당월적립합계" type="BIGDECIMAL" size="20"/>
+          <Column id="Commission적립지급" type="BIGDECIMAL" size="20"/>
+          <Column id="PB적립지급" type="BIGDECIMAL" size="20"/>
+          <Column id="신인성과적립지급" type="BIGDECIMAL" size="20"/>
+          <Column id="Risk적립지급" type="BIGDECIMAL" size="20"/>
+          <Column id="Allowance적립지급" type="BIGDECIMAL" size="20"/>
+          <Column id="타원수사적립지급" type="BIGDECIMAL" size="20"/>
+          <Column id="당월적립지급합계" type="BIGDECIMAL" size="20"/>
+          <Column id="총적립" type="BIGDECIMAL" size="20"/>
+          <Column id="PB분급적립" type="BIGDECIMAL" size="20"/>
+          <Column id="Mentoring Bonus분급적립" type="BIGDECIMAL" size="20"/>
+          <Column id="MP Override분급적립" type="BIGDECIMAL" size="20"/>
+          <Column id="타생보MB분급적립" type="BIGDECIMAL" size="20"/>
+          <Column id="TA분급적립" type="BIGDECIMAL" size="20"/>
+          <Column id="타생보TA분급적립" type="BIGDECIMAL" size="20"/>
+          <Column id="타원수사 MP Override분급적립" type="BIGDECIMAL" size="20"/>
+          <Column id="당월분급적립합계" type="BIGDECIMAL" size="20"/>
+          <Column id="PB분급적립지급" type="BIGDECIMAL" size="20"/>
+          <Column id="Mentoring Bonus분급적립지급" type="BIGDECIMAL" size="20"/>
+          <Column id="MP Override분급적립지급" type="BIGDECIMAL" size="20"/>
+          <Column id="타생보MB분급적립지급" type="BIGDECIMAL" size="20"/>
+          <Column id="TA분급적립지급" type="BIGDECIMAL" size="20"/>
+          <Column id="타생보TA분급적립지급" type="BIGDECIMAL" size="20"/>
+          <Column id="타원수사 MP Override분급적립지급" type="BIGDECIMAL" size="20"/>
+          <Column id="당월분급적립지급합계" type="BIGDECIMAL" size="20"/>
+          <Column id="총분급적립" type="BIGDECIMAL" size="20"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_inputCalc" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="지급년월" type="STRING" size="6"/>
+          <Column id="수수료집계구분" type="STRING" size="10"/>
+          <Column id="수수료코드" type="STRING" size="10"/>
+          <Column id="보험사코드" type="STRING" size="10"/>
+        </ColumnInfo>
+        <Rows>
+          <Row/>
+        </Rows>
+      </Dataset>
+    </Objects>
+    <Bind>
+      <BindItem id="item1" compid="div_search.edt_sw_cd" propid="value" datasetid="ds_input" columnid="사원코드"/>
+      <BindItem id="item2" compid="div_search.edt_sw_nm" propid="value" datasetid="ds_input" columnid="사원명"/>
+      <BindItem id="item0" compid="chk_jeGbn" propid="value" datasetid="ds_input" columnid="재직여부"/>
+    </Bind>
+    <Script type="xscript4.0"><![CDATA[/********************************************************************************
+ * Name			: PayTotalCalcPgm.xfdl
+ * Title		: 총지급수수료계산
+ * Desc			: 총지급수수료계산
+ * 작성자		: B.S.H
+ * 작성일		: 2019.05.07
+ * 변경사항		: 
+ *******************************************************************************/
+ 
+/*===============================================================================
+ * 1.FORM 변수 선언 영역
+ *=============================================================================*/
+include "lib::comLib.xjs"; // 공통함수 호출
+  
+var fv_sCdDept = "";
+var fv_deptLevel = 2;
+var fv_deptCode  = "0000000001"; // 회사전체..코드
+var fv_sNoEmp = gds_userInfo.getColumn(0,'NO_EMP');  //사원코드
+
+// Target Dataset 및 Grid, Callback 함수 설정
+var fv_Dataset, fv_Grid;
+
+// 날짜 변수 설정
+var today, firstDate;
+var bToday, b2Today, bFirstDate, bLastDate;
+var aToday;
+
+/*===============================================================================
+ * 2. Form oninit/onload event 처리
+ *=============================================================================*/
+/**
+ * 화면 온로드 이벤트
+ */
+function fn_onload(obj:Form, e:LoadEventInfo) {
+	gfn_loadForm(obj);
+	
+	// Target Dataset 및 Grid, Callback 함수 초기 지정
+	fv_Dataset		= ds_list;	
+	fv_Grid			= exGrid00;
+		
+	// 날짜 변수 셋팅
+	today			= Base.date.getDate();											// 오늘날짜
+	bToday			= Base.date.addMonth(today, -1);								// 1개월 전
+	aToday			= Base.date.addMonth(today, 1);									// 1개월 후
+	firstDate		= Base.date.getFirstDate(today);								// 오늘날짜의 첫째날
+	
+	bFirstDate		= Base.date.getFirstDate(bToday);								// 1개월 전 첫째날
+	bLastDate		= bToday.substring(0, 6) + Base.date.getLastDayOfMonth(bToday);	// 1개월 전의 마지막날
+	
+	b2Today			= Base.date.addMonth(today, -2);								// 2개월 전
+
+    div_search.exOrg_dept.SetComboCnt = fv_deptLevel;								// 콤보갯수변경
+    
+    //기본적으로 현재년월 셋팅
+	//div_search.cp_periodMonthCal.setData([bToday, bToday]);							// 업적년월 값 초기 설정
+}  
+
+/**
+ * 공통코드 후처리
+ */
+function fn_afterOnload() {
+	
+}
+
+/*===============================================================================
+ * 3.FORM 공통 FUNCTION 영역 
+ *=============================================================================*/
+/**
+ * 조회
+ */ 
+function fn_search() {
+	var nSDate		= div_search.cp_periodMonthCal.getData()[0];
+	var nEate		= div_search.cp_periodMonthCal.getData()[1];
+	var nDeptCD		= fn_ogranLastVal(); // 선택한 최종조직코드
+	var nAuth		= gv_orgAuth;
+	
+ 	ds_input.setColumn(0,"시작지급년월",nSDate);
+ 	ds_input.setColumn(0,"종료지급년월",nEate);
+ 	ds_input.setColumn(0,"점포코드",nDeptCD); 	
+ 	//ds_input.setColumn(0,"사원코드",sSawonCd); 	//사원코드 binding 	
+ 	ds_input.setColumn(0,"작업자",fv_sNoEmp);
+ 	ds_input.setColumn(0,"권한",nAuth);
+ 		
+	fsp_clear();
+	fsp_addSearch("pay:PayGrpListF_S", false);
+	
+	// connect the server 
+	fsp_callService(
+		  ""
+		, ""
+		, "ds_input=ds_input"	// inDs
+		, "ds_list=ds_output"	// outDs
+		, ""                    // args
+		, "fn_afterSearch"
+		, true
+	);
+}
+
+/**
+ * 상세조회
+ */ 
+function fn_search_detail() {
+	var nSDate		= div_search.cp_periodMonthCal.getData()[0];
+	var nEate		= div_search.cp_periodMonthCal.getData()[1];
+	var nDeptCD		= fn_ogranLastVal(); // 선택한 최종조직코드
+	var nAuth		= gv_orgAuth;
+	
+ 	ds_input.setColumn(0,"시작지급년월",nSDate);
+ 	ds_input.setColumn(0,"종료지급년월",nEate);
+ 	ds_input.setColumn(0,"점포코드",nDeptCD); 	
+ 	//ds_input.setColumn(0,"사원코드",sSawonCd); 	//사원코드 binding 	
+ 	ds_input.setColumn(0,"작업자",fv_sNoEmp);
+ 		
+	fsp_clear();
+	fsp_addSearch("pay:PayTotalCalcPgm_S", false);
+	
+	// connect the server 
+	fsp_callService(
+		  ""
+		, ""
+		, "ds_input=ds_input"	// inDs
+		, "ds_list=ds_output"	// outDs
+		, ""                    // args
+		, "fn_afterSearch"
+		, true
+	);
+}
+
+/**
+ * 수수료계산 호출
+ */
+function fn_InsaBnsCalc() {
+	
+	var nEDate		  = div_search.cp_periodMonthCal.getData()[1]; //종료년월
+	
+ 	ds_inputCalc.setColumn(0,"지급년월",nEDate);
+ 	ds_inputCalc.setColumn(0,"수수료집계구분","99"); 	  //총지급수수료계산값(고정)
+ 	ds_inputCalc.setColumn(0,"수수료코드","");
+ 	ds_inputCalc.setColumn(0,"보험사코드","");   //보험사코드(메트라이프생명 고정)
+
+	fsp_clear();
+	fsp_addSingle("10.metlife/pay:PayTotalCalcPgm_Calc_I", false);
+	
+	// connect the server 
+	fsp_callService(
+		""
+		, ""
+		, "ds_input=ds_inputCalc"	// inDs
+		, ""	                // outDs
+		, ""                    // args
+		, "fn_afterCalc"        // 데이터셋 후처리..
+		, true
+	);	
+}
+
+/**
+ * 저장 호출
+ */
+function fn_save() {
+	
+}
+
+/**
+ * 삭제 호출
+ */
+function fn_delete() {
+	
+}
+
+/**
+ * 엑셀 호출
+ */
+function fn_excel() {
+	var sGrid       = "exGrid00";		// 그리드명
+	var sSheetName	= "Sheet1";			// 시트명
+	var sFileName	= "총지급수수료계산";	// 파일명
+	
+	if(comSys.showMsg("엑셀 Export 작업을 진행하시겠습니까?", "Q")) { 
+		comSys.exportExcel2(exGrid00, sFileName, sSheetName,false);    
+	}   
+}
+
+/*===============================================================================
+ * 4.CALLBACK 콜백 처리부분
+ *=============================================================================*/
+/**
+ * 조회 콜백
+ */
+function fn_afterSearch(ErrorCode, ErrorMsg) {
+	sta_gridListCnt.text = comSys.getGridRowCntText(ds_list);
+}
+
+/**
+ * 계산 콜백
+ */
+function fn_afterCalc(ErrorCode, ErrorMsg) {
+
+ // trace("ErrorCode====>"+ErrorCode);
+	if(ErrorCode >= 0) {
+		comSys.showMsg("총지급수수료 계산 작업이 완료되었습니다.","I");	 
+		return;
+	} else {
+	    comSys.showMsg("E0002", "W", ["수수료계산"]);	    
+		return;
+	}
+}
+
+/**
+ * 데이터다운로드 콜백
+ */
+function fn_afterExcel(ErrorCode, ErrorMsg) 
+{
+	
+	// 로딩 커서 실행
+	this.setWaitCursor(true, true);
+	
+	var sGrid       = exGrid01;	// 그리드명
+	var sSheetName	= "Sheet1";		// 시트명
+	var sFileName	= "총지급수수료계산";	// 파일명
+	
+ 	exGrid01.createFormat();// 조회해온 데이터 그리드에 생성
+ 	
+	exGrid01.setCellProperty("body",0, "displaytype", "date");		// 지급년월
+	exGrid01.setCellProperty("body",0, "mask", "yyyy-MM");			
+	exGrid01.setCellProperty("body",0, "calendardisplaynulltype", "none");			
+	exGrid01.setCellProperty("body",0, "align", "center");
+	exGrid01.setCellProperty("body",1, "displaytype", "text");		// 사원코드
+	exGrid01.setCellProperty("body",2, "displaytype", "text");		// MetCode
+	exGrid01.setCellProperty("body",3, "displaytype", "text");		// 사원명
+	exGrid01.setCellProperty("body",4, "displaytype", "text");		// 본부명
+	exGrid01.setCellProperty("body",5, "displaytype", "text");		// 지점명
+	exGrid01.setCellProperty("body",6, "displaytype", "text");		// 팀명
+	exGrid01.setCellProperty("body",7, "displaytype", "text");		// 직급명
+	exGrid01.setCellProperty("body",8, "displaytype", "text");		// 직책명
+	exGrid01.setCellProperty("body",9, "displaytype", "date"); 		// 위촉일자
+	exGrid01.setCellProperty("body",9, "calendardisplaynulltype", "none"); 		
+	exGrid01.setCellProperty("body",9, "align", "center"); 		
+	exGrid01.setCellProperty("body",10, "displaytype", "date"); 	// 해촉일자
+	exGrid01.setCellProperty("body",10, "calendardisplaynulltype", "none"); 		
+	exGrid01.setCellProperty("body",10, "align", "center"); 	
+	
+	exGrid01.setCellProperty("body",11, "displaytype", "text");		// 위촉차월수
+	exGrid01.setCellProperty("body",12, "displaytype", "number");	// 재직구분명
+	
+	exGrid01.setCellProperty("body",13, "displaytype", "text");		// 분급대상자
+	exGrid01.setCellProperty("body",14, "displaytype", "text");		// 갱신불가자
+	exGrid01.setCellProperty("body",15, "displaytype", "text");		// 증액불가자
+	exGrid01.setCellProperty("body",16, "displaytype", "text");		// 갱신거부자
+	exGrid01.setCellProperty("body",17, "displaytype", "text");		// 증액거부자
+	exGrid01.setCellProperty("body",18, "displaytype", "text");		// SS대상자
+	exGrid01.setCellProperty("body",19, "displaytype", "text");		// SSPLUS대상자
+	
+	exGrid01.setCellProperty("head",20, "displaytype", "number");	// 금월수당계
+	exGrid01.setCellProperty("head",20, "align"		 , "right");	
+	
+	exGrid01.setCellProperty("body",21, "displaytype", "number");	// 당월수입금액
+	exGrid01.setCellProperty("head",21, "align"		 , "right");	
+	exGrid01.setCellProperty("body",22, "displaytype", "number");	// 소득금액
+	exGrid01.setCellProperty("head",22, "align"		 , "right");	
+	exGrid01.setCellProperty("body",23, "displaytype", "number");	// 세전지급액
+	exGrid01.setCellProperty("head",23, "align"		 , "right");	
+	exGrid01.setCellProperty("body",24, "displaytype", "number");	// 소득세
+	exGrid01.setCellProperty("head",24, "align"		 , "right");	
+	exGrid01.setCellProperty("body",25, "displaytype", "number");	// 주민세
+	exGrid01.setCellProperty("head",25, "align"		 , "right");	
+	exGrid01.setCellProperty("body",26, "displaytype", "number");	// 세금계
+	exGrid01.setCellProperty("head",26, "align"		 , "right");	
+	exGrid01.setCellProperty("body",27, "displaytype", "number");	// 전월미환수합계
+	exGrid01.setCellProperty("head",27, "align"		 , "right");	
+	exGrid01.setCellProperty("body",28, "displaytype", "number");	// 당월환수금액
+	exGrid01.setCellProperty("head",28, "align"		 , "right");	
+	exGrid01.setCellProperty("body",29, "displaytype", "number");	// 실지급액
+	exGrid01.setCellProperty("head",29, "align"		 , "right");	
+
+	exGrid01.setCellProperty("body",30, "displaytype", "number");	// 실이체지급액
+	exGrid01.setCellProperty("head",30, "align"		 , "right");	
+	
+	exGrid01.setCellProperty("body",31, "displaytype", "number");	// 채권압류액
+	exGrid01.setCellProperty("head",31, "align"		 , "right");	
+		
+	var nCount = exGrid01.getCellCount("Head"); //그리드 Head카운트
+	var i = 32; //채권압류 이후 그리드인덱스
+	for(var i = 12; i < nCount-1; i++) {		
+		exGrid01.setCellProperty("body", i, "displaytype", "number");
+		exGrid01.setCellProperty("body", i, "align", "right");		
+	}
+		
+	comSys.exportExcel2(sGrid, sFileName, sSheetName,false); //액셀다운로드
+	
+	// 로딩 커서 종료
+	this.setWaitCursor(false, true);
+}
+
+/*===============================================================================
+ * 5.사용자 FUNCTION 영역
+ *=============================================================================*/
+/**
+ * 선택된 조직 최종값
+ */
+function fn_ogranLastVal() {
+	var aData = div_search.exOrg_dept.getData();
+	var sDeptCd = "";
+
+	for(var i = 0; i < aData.length; i++) {
+		if(!Base.isEmpty(aData[i].code))  sDeptCd = aData[i].code;
+	}
+
+	if(sDeptCd == "") {
+		sDeptCd = "0000000001";  /// 회사전체...
+	}
+	
+	return sDeptCd;
+}
+
+/**
+ * 검색 월 설정
+ */
+function fn_setMonth(nMonth) {
+	var setMonth = Base.date.addMonth(today, nMonth);
+	
+	div_search.cp_periodMonthCal.setData([setMonth, setMonth]);
+}
+
+/**
+ * 사원찾기 / 초기화
+ */
+function fn_schSawon(nActType, nDataset:Dataset, nSawonCD, nSawonNM) {
+	var oArgs = "";
+	var rtn;
+    
+    if(nActType == "I") {
+		rtn = comSys.openPopup("Insaorg::SawonList_p01.xfdl", "SawonList_p01", oArgs);
+    
+		if(!Base.isEmpty(rtn)) {
+			nDataset.setColumn(0, nSawonCD, rtn[0]);
+			nDataset.setColumn(0, nSawonNM, rtn[1]);
+		}
+    } else {
+		nDataset.setColumn(0, nSawonCD, "");
+		nDataset.setColumn(0, nSawonNM, "");
+    }
+}
+
+/*===============================================================================
+ * 6.각 COMPONENT 별 EVENT 영역
+ *=============================================================================*/
+// 당월
+function div_search_btn_thisM_onclick(obj:Button,  e:ClickEventInfo) {
+	fn_setMonth(0);
+}
+
+// 전월
+function div_search_btn_prevM_onclick(obj:Button,  e:ClickEventInfo) {
+	fn_setMonth(-1);
+}
+
+// 전전월
+function div_search_btn_prev2M_onclick(obj:Button,  e:ClickEventInfo) {
+	fn_setMonth(-2);
+}
+
+
+// 수금사원 찾기
+function div_search_btn_schSw_onclick(obj:Button,  e:ClickEventInfo) {
+	fn_schSawon("I", ds_input, "사원코드", "사원명");
+}
+
+// 수금사원 초기화
+function div_search_btn_initSw_onclick(obj:Button,  e:ClickEventInfo) {
+	fn_schSawon("D", ds_input, "사원코드", "사원명");
+}
+
+function btn_03_onclick(obj:Button,  e:ClickEventInfo)
+{	
+	var nSDate		= div_search.cp_periodMonthCal.getData()[0];
+	var nEate		= div_search.cp_periodMonthCal.getData()[1];
+	var sSawonCd	= div_search.edt_sw_cd.value;
+	var nDeptCD		= fn_ogranLastVal(); // 선택한 최종조직코드
+	
+	
+	var StartYYYY = nSDate.substring(0,4);
+	var StartMM   = nSDate.substring(4,6);
+	
+	var EndYYYY = nEate.substring(0,4);
+	var EndMM 	= nEate.substring(4,6);
+	
+	if(!comSys.showMsg("지급년월 : "+StartYYYY+"."+StartMM+" 부터 "+EndYYYY+"."+EndMM+" 까지 조회데이터 엑셀 Export 작업을 진행하시겠습니까?", "Q")) { 
+		return;
+	}
+	
+ 	ds_input.setColumn(0,"시작지급년월",nSDate);
+ 	ds_input.setColumn(0,"종료지급년월",nEate);
+ 	ds_input.setColumn(0,"점포코드",nDeptCD); 	
+ 	ds_input.setColumn(0,"사원코드",sSawonCd);
+ 		
+ 		
+	// 로딩 커서 실행
+	this.setWaitCursor(true, true);
+	 		
+	 		
+	fsp_clear();
+	fsp_addSearch("10.metlife/pay:PayTotalCalcPgm_excel", false);
+	
+	// connect the server 
+	fsp_callService(
+		  ""
+		, ""
+		, "ds_input=ds_input"	// inDs
+		, "ds_excel=ds_output"	// outDs
+		, ""                    // args
+		, "fn_afterExcel"
+		, true
+	);
+	
+	// 로딩 커서 종료
+	this.setWaitCursor(false, true);	
+}
+
+function div_search_btn_05_onclick(obj:Button,  e:ClickEventInfo)
+{
+	var nEDate		  = div_search.cp_periodMonthCal.getData()[1]; //종료년월
+	var CalcMsg = "["+nEDate.substring(0, 4) + "년 " + nEDate.substring(4, 6)+"월] 총지급수수료";
+		CalcMsg += " 계산을 하시겠습니까?";
+	
+    if(comSys.showMsg(CalcMsg, "Q")) { 
+	   fn_InsaBnsCalc();
+	}
+    else {
+        comSys.showMsg("[총지급수수료 계산] 작업을 취소하셨습니다.","I");        
+        return;    
+    }	
+}
+]]></Script>
+  </Form>
+</FDL>

@@ -1,0 +1,2001 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<FDL version="1.5">
+  <TypeDefinition url="..\default_typedef.xml"/>
+  <Form id="JisaProfitPgm" classname="DocumentMaster" inheritanceid="" position="absolute 0 0 1041 838" titletext="지사손익" onload="fn_onload">
+    <Layouts>
+      <Layout>
+        <Div id="div_search" taborder="0" position2="absolute l:0 r:0 t:0 h:62" positiontype="position2" scrollbars="none" class="div_WFSA_SearchBg">
+          <Layouts>
+            <Layout>
+              <Button id="btn_testCommonBtn" taborder="58" visible="false" position2="absolute r:0 w:16 t:1px h:18" style="background:cornflowerblue stretch 8,8 left top;" positiontype="position2"/>
+              <Static id="stc_35" text="10" visible="false" position2="absolute l:20 r:20 t:0 h:10" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_23" text="5" visible="false" position2="absolute l:19 w:1001 t:57 h:5" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="sta_riceiveDT" text="업적년월" class="sta_WFSA_Label" position2="absolute l:20 w:69 t:37 h:21" positiontype="position2"/>
+              <Static id="stc_10" text="15" visible="false" position2="absolute l:80 w:15 t:36 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_18" text="20" visible="false" position2="absolute l:0 w:20 t:36 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="sta_dept" text="조직" class="sta_WFSA_Label" position2="absolute l:20 w:43 t:11 h:21" positiontype="position2"/>
+              <Static id="stc_09" text="20" visible="false" position2="absolute l:0 w:20 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_04" text="15" visible="false" position2="absolute l:80 w:15 t:10 h:21" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <Static id="stc_05" text="5" visible="false" position2="absolute l:19 w:1003 t:31 h:5" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;" positiontype="position2"/>
+              <exOrgan id="exOrg_dept" taborder="63" position2="absolute l:95 w:651 t:10 h:21" scrollbars="none" SetComboCnt="2" SetDeptCode="0000000001" SetCallEvent="" positiontype="position2"/>
+              <cp_monthCal id="cp_monthCal00" position2="absolute l:95 w:80 t:36 h:21" titletext="monthCalendar" taborder="70" text="cp_monthCal00" scrollbars="none" visible="true" positiontype="position2"/>
+              <Button id="Button00" taborder="71" text="엑셀2" onclick="div_search_Button00_onclick" position2="absolute r:19 w:40 t:11 h:20" positiontype="position2" tooltiptext="※엑셀 버튼으로 다운로드가 안될시 사용하세요※" style="background:lightgrey;color:dimgray;align:center;font:dotum,8;"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Static id="stc_40" text="15" visible="false" position="absolute -1 62 1040 77" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+        <Tab id="Tab00" taborder="2" position2="absolute l:1 r:1 t:80 b:1" positiontype="position2" tabindex="0" scrollbars="autoboth" onchanged="Tab00_onchanged">
+          <Tabpages>
+            <Tabpage id="tabpage1" text="1. 수수료부분">
+              <Layouts>
+                <Layout width="582" height="292">
+                  <exGrid id="exGrid00" taborder="0" autoenter="select" useinputpanel="false" cellmovingtype="none" position2="absolute l:0 r:0 t:35 h:72.64%" positiontype="position2" tooltiptype="hover" UseSort="true" UseAllCheck="true" UseFilter="true" UseFixCol="true" UseFind="true" UseExport="true" binddataset="ds_susu" cellsizingtype="col" class="grd_SawonSearch" oncolumnchanged="ds_receive_oncolumnchanged" oncellclick="Tab00_tabpage1_exGrid00_oncellclick" cellsizebandtype="allband" autosizingtype="none" autofittype="none" selecttype="area" UseCopy="true">
+                    <Formats>
+                      <Format id="default">
+                        <Columns>
+                          <Column size="40"/>
+                          <Column size="63"/>
+                          <Column size="145"/>
+                          <Column size="98"/>
+                          <Column size="93"/>
+                          <Column size="109"/>
+                          <Column size="92"/>
+                          <Column size="67"/>
+                          <Column size="88"/>
+                          <Column size="73"/>
+                          <Column size="84"/>
+                          <Column size="78"/>
+                          <Column size="76"/>
+                          <Column size="69"/>
+                          <Column size="88"/>
+                          <Column size="94"/>
+                          <Column size="70"/>
+                          <Column size="118"/>
+                          <Column size="81"/>
+                          <Column size="80"/>
+                        </Columns>
+                        <Rows>
+                          <Row size="17" band="head"/>
+                          <Row size="24" band="head"/>
+                          <Row size="24"/>
+                          <Row size="24" band="summ"/>
+                        </Rows>
+                        <Band id="head">
+                          <Cell rowspan="2" text="No" taborder="undefined"/>
+                          <Cell col="1"/>
+                          <Cell col="2"/>
+                          <Cell col="3" text="①"/>
+                          <Cell col="4" text="②=①*지급율"/>
+                          <Cell col="5" text="③"/>
+                          <Cell col="6" text="④=②+③"/>
+                          <Cell col="7" text="⑤"/>
+                          <Cell col="8" text="⑥=④*⑤"/>
+                          <Cell col="9" text="⑦"/>
+                          <Cell col="10" text="⑧=⑥+⑦"/>
+                          <Cell col="11" text="⑨=④-⑦"/>
+                          <Cell col="12" text="⑩"/>
+                          <Cell col="13" text="⑪"/>
+                          <Cell col="14" text="⑫=⑨-⑩-⑪"/>
+                          <Cell col="15" text="⑬"/>
+                          <Cell col="16" text="⑭"/>
+                          <Cell col="17" text="⑮=⑫-⑬-⑭"/>
+                          <Cell col="18" rowspan="2" text="임차(참고용)" taborder="undefined"/>
+                          <Cell col="19" rowspan="2" text="비고" taborder="undefined"/>
+                          <Cell row="1" col="1" text="업적년월"/>
+                          <Cell row="1" col="2" displaytype="normal" text="점포명"/>
+                          <Cell row="1" col="3" displaytype="normal" text="수수료정산액"/>
+                          <Cell row="1" col="4" displaytype="normal" text="지사수령수수료"/>
+                          <Cell row="1" col="5" displaytype="normal" text="지사자동차수수료"/>
+                          <Cell row="1" col="6" displaytype="normal" text="지사소계"/>
+                          <Cell row="1" col="7" displaytype="normal" text="지점공제율"/>
+                          <Cell row="1" col="8" displaytype="normal" text="지점공제액"/>
+                          <Cell row="1" col="9" displaytype="normal" text="기본공제액"/>
+                          <Cell row="1" col="10" displaytype="normal" text="지점공제소계"/>
+                          <Cell row="1" col="11" displaytype="normal" text="지점지급액"/>
+                          <Cell row="1" col="12" displaytype="normal" text="기타경비1"/>
+                          <Cell row="1" col="13" text="추가경비1"/>
+                          <Cell row="1" col="14" displaytype="normal" text="세후금액"/>
+                          <Cell row="1" col="15" displaytype="normal" text="기타경비2"/>
+                          <Cell row="1" col="16" text="추가경비2"/>
+                          <Cell row="1" col="17" displaytype="normal" text="최종지급수수료"/>
+                        </Band>
+                        <Band id="body">
+                          <Cell style="align:center;" expr="currow+1"/>
+                          <Cell col="1" text="bind:업적년월"/>
+                          <Cell col="2" displaytype="normal" text="bind:점포명"/>
+                          <Cell col="3" displaytype="number" edittype="none" style="align:right;padding:0 2 0 0;background:beige;background2:beige;" text="bind:본사수령수수료"/>
+                          <Cell col="4" displaytype="number" edittype="masknumber" style="align:right;padding:0 2 0 0;background:lavender;background2:lavender;" text="bind:지사수령수수료"/>
+                          <Cell col="5" displaytype="number" edittype="masknumber" style="align:right;padding:0 2 0 0;background:beige;background2:beige;" text="bind:지사자동차수수료"/>
+                          <Cell col="6" displaytype="number" edittype="none" style="align:right;padding:0 2 0 0;background:lavender;background2:lavender;" text="bind:지사소계"/>
+                          <Cell col="7" displaytype="number" edittype="masknumber" style="align:right;padding:0 2 0 0;" text="bind:지점공제율"/>
+                          <Cell col="8" displaytype="number" edittype="masknumber" style="align:right;padding:0 2 0 0;background:lavender;background2:lavender;" text="bind:지점공제액"/>
+                          <Cell col="9" displaytype="number" edittype="masknumber" style="align:right;padding:0 2 0 0;background:beige;background2:beige;" text="bind:지점기본공제액"/>
+                          <Cell col="10" displaytype="number" edittype="none" style="align:right;padding:0 2 0 0;background:lavender;background2:lavender;" text="bind:지점공제소계"/>
+                          <Cell col="11" displaytype="number" edittype="masknumber" style="align:right;padding:0 2 0 0;background:lavender;background2:lavender;" text="bind:지점지급액"/>
+                          <Cell col="12" displaytype="number" edittype="masknumber" style="align:right;padding:0 2 0 0;background:beige;background2:beige;" text="bind:기타경비1"/>
+                          <Cell col="13" displaytype="number" edittype="masknumber" style="align:right;padding:0 2 0 0;" text="bind:추가경비1"/>
+                          <Cell col="14" displaytype="number" edittype="none" style="align:right;padding:0 2 0 0;background:lavender;background2:lavender;" text="bind:세후금액"/>
+                          <Cell col="15" displaytype="number" edittype="masknumber" style="align:right;padding:0 2 0 0;background:beige;background2:beige;" text="bind:기타경비2"/>
+                          <Cell col="16" displaytype="number" edittype="masknumber" style="align:right;padding:0 2 0 0;" text="bind:추가경비2"/>
+                          <Cell col="17" displaytype="number" edittype="none" style="align:right;padding:0 2 0 0;background:lavender;background2:lavender;" text="bind:최종지급수수료"/>
+                          <Cell col="18" displaytype="number" style="align:right;padding:0 2 0 0;" text="bind:임차"/>
+                          <Cell col="19" edittype="text" text="bind:비고"/>
+                        </Band>
+                        <Band id="summary">
+                          <Cell/>
+                          <Cell col="1"/>
+                          <Cell col="2"/>
+                          <Cell col="3" displaytype="number" style="align:right;padding:0 2 0 0;" expr="expr:getSum(&quot;본사수령수수료&quot;)"/>
+                          <Cell col="4" displaytype="number" style="align:right;padding:0 2 0 0;" expr="expr:getSum(&quot;지사수령수수료&quot;)"/>
+                          <Cell col="5" displaytype="number" style="align:right;padding:0 2 0 0;" expr="expr:getSum(&quot;지사자동차수수료&quot;)"/>
+                          <Cell col="6" displaytype="number" style="align:right;padding:0 2 0 0;" expr="expr:getSum(&quot;지사소계&quot;)"/>
+                          <Cell col="7" displaytype="number" style="align:right;padding:0 2 0 0;"/>
+                          <Cell col="8" displaytype="number" style="align:right;padding:0 2 0 0;" expr="expr:getSum(&quot;지점공제액&quot;)"/>
+                          <Cell col="9" displaytype="number" style="align:right;padding:0 2 0 0;" expr="expr:getSum(&quot;지점기본공제액&quot;)"/>
+                          <Cell col="10" displaytype="number" style="align:right;padding:0 2 0 0;" expr="expr:getSum(&quot;지점공제소계&quot;)"/>
+                          <Cell col="11" displaytype="number" style="align:right;padding:0 2 0 0;" text="expr:getSum(&quot;지점지급액&quot;)"/>
+                          <Cell col="12" displaytype="number" style="align:right;padding:0 2 0 0;" expr="expr:getSum(&quot;기타경비1&quot;)"/>
+                          <Cell col="13" displaytype="number" style="align:right;padding:0 2 0 0;" expr="expr:getSum(&quot;추가경비1&quot;)"/>
+                          <Cell col="14" displaytype="number" style="align:right;padding:0 2 0 0;" expr="expr:getSum(&quot;세후금액&quot;)"/>
+                          <Cell col="15" displaytype="number" style="align:right;padding:0 2 0 0;" expr="expr:getSum(&quot;기타경비2&quot;)"/>
+                          <Cell col="16" displaytype="number" style="align:right;padding:0 2 0 0;" expr="expr:getSum(&quot;추가경비2&quot;)"/>
+                          <Cell col="17" displaytype="number" style="align:right;padding:0 2 0 0;" expr="expr:getSum(&quot;최종지급수수료&quot;)"/>
+                          <Cell col="18"/>
+                          <Cell col="19"/>
+                        </Band>
+                      </Format>
+                    </Formats>
+                  </exGrid>
+                  <Button id="btn_01" taborder="1" text="행추가" onclick="btn_01_onclick" class="btn_WF_GridAdd" position2="absolute r:376 w:63 t:10 h:15" positiontype="position2" visible="false"/>
+                  <Button id="btn_02" taborder="2" text="행삭제" onclick="btn_02_onclick" class="btn_WF_GridDel" position2="absolute r:304 w:63 t:10 h:15" positiontype="position2" visible="false"/>
+                  <Static id="stc_02" text="3" visible="false" position="absolute 767 32 1041 35" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+                  <exGrid id="exGrid01" taborder="5" autoenter="select" useinputpanel="false" cellsizingtype="col" cellmovingtype="col" position2="absolute l:0 r:0 t:78.9% b:1" positiontype="position2" tooltiptype="hover" UseSort="false" UseAllCheck="false" UseFilter="false" UseFixCol="false" UseFind="false" UseExport="false" UseCopy="false" autofitminwidth="100" autosizebandtype="allband" autosizingtype="col" selecttype="area">
+                    <Formats/>
+                  </exGrid>
+                  <Button id="Button00" taborder="6" text="1. 수수료 집계" position2="absolute l:0 w:91 t:5 h:24" positiontype="position2" onclick="Tab00_tabpage1_Button00_onclick" class="btn_WF_A"/>
+                  <Splitter id="Splitter00" type="vertical" position2="absolute l:1 r:1 t:569px h:7" positiontype="position2">
+                    <Formats>
+                      <Format id="default">
+                        <SplitterItems id="items">
+                          <SplitterItem id="item00" bindtype="resize" position="rightorbottom" offset="0" componentid="exGrid01"/>
+                          <SplitterItem id="item01" bindtype="resize" position="leftortop" offset="0" componentid="exGrid00"/>
+                        </SplitterItems>
+                      </Format>
+                    </Formats>
+                  </Splitter>
+                  <Static id="Static01" text="%" position2="absolute l:461 w:21 t:9 h:19" positiontype="position2"/>
+                  <Edit id="Edit01" taborder="7" value="5" position2="absolute l:429 w:28 t:7 h:21" positiontype="position2"/>
+                  <Static id="stc_01" text="15" visible="false" position2="absolute l:414 w:15 t:7 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+                  <Static id="sta_riceiveDT01" text="지점공제율" class="sta_WFSA_Label" position2="absolute l:338 w:85 t:8 h:21" positiontype="position2"/>
+                  <Static id="stc_00" text="15" visible="false" position2="absolute l:322 w:15 t:7 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+                  <Static id="Static00" text="%" position2="absolute l:309 w:21 t:9 h:19" positiontype="position2"/>
+                  <Edit id="Edit00" taborder="8" value="97.5" position2="absolute l:271 w:36 t:7 h:21" positiontype="position2"/>
+                  <Static id="stc_03" text="15" visible="false" position2="absolute l:256 w:15 t:7 h:21" positiontype="position2" style="background:chocolate;color:#ffffffff;align:center middle;opacity:60;"/>
+                  <Static id="sta_riceiveDT00" text="지사지급율" class="sta_WFSA_Label" position2="absolute l:180 w:85 t:8 h:21" positiontype="position2"/>
+                </Layout>
+              </Layouts>
+            </Tabpage>
+            <Tabpage id="tabpage2" text="2. 시책부분">
+              <Layouts>
+                <Layout>
+                  <exGrid id="exGrid00" taborder="0" binddataset="ds_promot" autoenter="select" useinputpanel="false" cellmovingtype="none" position2="absolute l:0 r:0 t:33 h:73.87%" positiontype="position2" tooltiptype="hover" UseSort="true" UseAllCheck="true" UseFilter="true" UseFixCol="true" UseFind="true" UseExport="true" onheadclick="Tab00_tabpage2_exGrid00_onheadclick" cellsizingtype="col" cellsizebandtype="allband" selecttype="area" oncellclick="Tab00_tabpage2_exGrid00_oncellclick" UseCopy="true">
+                    <Formats>
+                      <Format id="default">
+                        <Columns>
+                          <Column size="40"/>
+                          <Column size="68"/>
+                          <Column size="149"/>
+                          <Column size="102"/>
+                          <Column size="103"/>
+                          <Column size="108"/>
+                          <Column size="70"/>
+                          <Column size="82"/>
+                          <Column size="78"/>
+                          <Column size="80"/>
+                          <Column size="89"/>
+                          <Column size="87"/>
+                          <Column size="105"/>
+                          <Column size="166"/>
+                        </Columns>
+                        <Rows>
+                          <Row size="18" band="head"/>
+                          <Row size="24" band="head"/>
+                          <Row size="24"/>
+                          <Row size="24" band="summ"/>
+                        </Rows>
+                        <Band id="head">
+                          <Cell rowspan="2" text="No" taborder="undefined"/>
+                          <Cell col="1"/>
+                          <Cell col="2"/>
+                          <Cell col="3" text="①"/>
+                          <Cell col="4" text="②" tooltiptext="②=((①*97.5%)/지점갯수)*97.5%"/>
+                          <Cell col="5" text="③=②*지사지급율"/>
+                          <Cell col="6" text="④"/>
+                          <Cell col="7" text="⑤=③*④"/>
+                          <Cell col="8" text="⑥"/>
+                          <Cell col="9" text="⑦"/>
+                          <Cell col="10" text="⑧=⑤+⑥+⑦"/>
+                          <Cell col="11" text="⑨"/>
+                          <Cell col="12" text="⑩=⑧-⑨"/>
+                          <Cell col="13" rowspan="2" text="비고" taborder="undefined"/>
+                          <Cell row="1" col="1" text="업적년월"/>
+                          <Cell row="1" col="2" displaytype="normal" text="점포명"/>
+                          <Cell row="1" col="3" displaytype="normal" text="시책총금액"/>
+                          <Cell row="1" col="4" displaytype="normal" text="지사시상"/>
+                          <Cell row="1" col="5" displaytype="normal" text="지사수령액"/>
+                          <Cell row="1" col="6" displaytype="normal" text="지점지급율"/>
+                          <Cell row="1" col="7" displaytype="normal" text="지점수령액"/>
+                          <Cell row="1" col="8" displaytype="normal" text="지역시상"/>
+                          <Cell row="1" col="9" displaytype="normal" text="fp시상"/>
+                          <Cell row="1" col="10" displaytype="normal" text="지점지급총액"/>
+                          <Cell row="1" col="11" displaytype="normal" text="기지급(수기)"/>
+                          <Cell row="1" col="12" displaytype="normal" text="최종지급액(세전)"/>
+                        </Band>
+                        <Band id="body">
+                          <Cell expr="currow+1"/>
+                          <Cell col="1" text="bind:업적년월"/>
+                          <Cell col="2" displaytype="normal" text="bind:점포명"/>
+                          <Cell col="3" displaytype="number" edittype="none" style="align:right;padding:0 2 0 0;background:beige;background2:beige;" text="bind:시책총금액"/>
+                          <Cell col="4" displaytype="number" edittype="none" style="align:right;padding:0 2 0 0;background:beige;background2:beige;" text="bind:지사시상"/>
+                          <Cell col="5" displaytype="number" edittype="none" style="align:right;padding:0 2 0 0;background:lavender;background2:lavender;" text="bind:지사수령액"/>
+                          <Cell col="6" displaytype="number" edittype="masknumber" style="align:right;padding:0 2 0 0;" text="bind:지점지급율"/>
+                          <Cell col="7" displaytype="number" style="align:right;padding:0 2 0 0;background:lavender;background2:lavender;" text="bind:지점수령액"/>
+                          <Cell col="8" displaytype="number" edittype="masknumber" style="align:right;padding:0 2 0 0;background:beige;background2:beige;" text="bind:지역시상"/>
+                          <Cell col="9" displaytype="number" edittype="masknumber" style="align:right;padding:0 2 0 0;background:beige;background2:beige;" text="bind:FP시상"/>
+                          <Cell col="10" displaytype="number" edittype="none" style="align:right;padding:0 2 0 0;background:lavender;background2:lavender;" text="bind:지점지급총액"/>
+                          <Cell col="11" displaytype="number" edittype="masknumber" style="align:right;padding:0 2 0 0;" text="bind:기지급액"/>
+                          <Cell col="12" displaytype="number" edittype="none" style="align:right;padding:0 2 0 0;background:lavender;background2:lavender;" text="bind:최종지급액"/>
+                          <Cell col="13" edittype="text" text="bind:비고"/>
+                        </Band>
+                        <Band id="summary">
+                          <Cell/>
+                          <Cell col="1"/>
+                          <Cell col="2"/>
+                          <Cell col="3" displaytype="number" style="align:right;padding:0 2 0 0;" expr="expr:getSum(&quot;시책총금액&quot;)"/>
+                          <Cell col="4" displaytype="number" style="align:right;padding:0 2 0 0;" expr="expr:getSum(&quot;지사시상&quot;)"/>
+                          <Cell col="5" displaytype="number" style="align:right;padding:0 2 0 0;" expr="expr:getSum(&quot;지사수령액&quot;)"/>
+                          <Cell col="6" displaytype="number" style="align:right;padding:0 2 0 0;"/>
+                          <Cell col="7" displaytype="number" style="align:right;padding:0 2 0 0;" expr="expr:getSum(&quot;지점수령액&quot;)"/>
+                          <Cell col="8" displaytype="number" style="align:right;padding:0 2 0 0;" expr="expr:getSum(&quot;지역시상&quot;)"/>
+                          <Cell col="9" displaytype="number" style="align:right;padding:0 2 0 0;" expr="expr:getSum(&quot;FP시상&quot;)"/>
+                          <Cell col="10" displaytype="number" style="align:right;padding:0 2 0 0;" expr="expr:getSum(&quot;지점지급총액&quot;)"/>
+                          <Cell col="11" displaytype="number" style="align:right;padding:0 2 0 0;" expr="expr:getSum(&quot;기지급액&quot;)"/>
+                          <Cell col="12" displaytype="number" style="align:right;padding:0 2 0 0;" expr="expr:getSum(&quot;최종지급액&quot;)"/>
+                          <Cell col="13"/>
+                        </Band>
+                      </Format>
+                    </Formats>
+                  </exGrid>
+                  <Button id="btn_03" taborder="1" text="시책 집계" onclick="btn_03_onclick" class="btn_WF_A" visible="true" position2="absolute l:0 w:105 t:5 h:24" positiontype="position2"/>
+                  <exGrid id="exGrid01" taborder="2" autoenter="select" useinputpanel="false" cellsizingtype="col" cellmovingtype="col" position2="absolute l:0 r:0 t:79.62% b:1" positiontype="position2" tooltiptype="hover" UseSort="true" UseAllCheck="false" UseFilter="false" UseFixCol="false" UseFind="false" UseExport="true" UseCopy="false" autofittype="none" autosizingtype="col" cellsizebandtype="allband" autosizebandtype="allband">
+                    <Formats/>
+                  </exGrid>
+                  <Splitter id="Splitter00" type="vertical" position2="absolute l:1 r:1 t:569px h:7" positiontype="position2">
+                    <Formats>
+                      <Format id="default">
+                        <SplitterItems id="items">
+                          <SplitterItem id="item00" bindtype="resize" position="rightorbottom" offset="0" componentid="exGrid01"/>
+                          <SplitterItem id="item01" bindtype="resize" position="leftortop" offset="0" componentid="exGrid00"/>
+                        </SplitterItems>
+                      </Format>
+                    </Formats>
+                  </Splitter>
+                  <Static id="sta_riceiveDT00" text="지사지급율" class="sta_WFSA_Label" position2="absolute l:180 w:85 t:8 h:21" positiontype="position2" visible="true"/>
+                  <Edit id="Edit00" taborder="3" value="97.5" position2="absolute l:271 w:36 t:7 h:21" positiontype="position2" visible="true"/>
+                  <Static id="Static00" text="%" position2="absolute l:309 w:21 t:9 h:19" positiontype="position2" visible="true"/>
+                  <Static id="sta_riceiveDT01" text="지점지급율" class="sta_WFSA_Label" position2="absolute l:338 w:85 t:8 h:21" positiontype="position2" visible="true"/>
+                  <Edit id="Edit01" taborder="4" value="95" position2="absolute l:424 w:33 t:7 h:21" positiontype="position2" visible="true"/>
+                  <Static id="Static01" text="%" position2="absolute l:461 w:21 t:9 h:19" positiontype="position2" visible="true"/>
+                </Layout>
+              </Layouts>
+            </Tabpage>
+            <Tabpage id="tabpage3" text="3. 손익부분">
+              <Layouts>
+                <Layout>
+                  <exGrid id="exGrid00" taborder="0" binddataset="ds_profit" autoenter="select" useinputpanel="false" cellmovingtype="col" position2="absolute l:0 r:0 t:35 h:72.64%" positiontype="position2" tooltiptype="hover" UseSort="true" UseAllCheck="true" UseFilter="true" UseFixCol="true" UseFind="true" UseExport="true" cellsizingtype="col" cellsizebandtype="allband" selecttype="area" oncellclick="Tab00_tabpage3_exGrid00_oncellclick" UseCopy="true">
+                    <Formats>
+                      <Format id="default">
+                        <Columns>
+                          <Column size="40"/>
+                          <Column size="66"/>
+                          <Column size="149"/>
+                          <Column size="88"/>
+                          <Column size="113"/>
+                          <Column size="106"/>
+                          <Column size="73"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="80"/>
+                          <Column size="77"/>
+                          <Column size="98"/>
+                          <Column size="96"/>
+                          <Column size="74"/>
+                          <Column size="106"/>
+                          <Column size="98"/>
+                          <Column size="102"/>
+                          <Column size="157"/>
+                        </Columns>
+                        <Rows>
+                          <Row size="24" band="head"/>
+                          <Row size="18" band="head"/>
+                          <Row size="24" band="head"/>
+                          <Row size="24"/>
+                          <Row size="24" band="summ"/>
+                        </Rows>
+                        <Band id="head">
+                          <Cell/>
+                          <Cell col="1"/>
+                          <Cell col="2"/>
+                          <Cell col="3" colspan="5" text="수 입" taborder="undefined"/>
+                          <Cell col="8" colspan="5" text="지 출" taborder="undefined"/>
+                          <Cell col="13" colspan="4" text="손 익" taborder="undefined"/>
+                          <Cell col="17"/>
+                          <Cell row="1"/>
+                          <Cell row="1" col="1"/>
+                          <Cell row="1" col="2"/>
+                          <Cell row="1" col="3" text="①"/>
+                          <Cell row="1" col="4" text="②"/>
+                          <Cell row="1" col="5" text="③"/>
+                          <Cell row="1" col="6" text="④"/>
+                          <Cell row="1" col="7" text="⑤=②+③+④"/>
+                          <Cell row="1" col="8" text="⑥"/>
+                          <Cell row="1" col="9" text="⑦"/>
+                          <Cell row="1" col="10" text="⑧"/>
+                          <Cell row="1" col="11" text="⑨"/>
+                          <Cell row="1" col="12" text="⑩=⑥+⑦+⑧+⑨"/>
+                          <Cell row="1" col="13" text="⑪=⑤-⑩"/>
+                          <Cell row="1" col="14" text="⑫(수수료의세후)"/>
+                          <Cell row="1" col="15" text="⑬"/>
+                          <Cell row="1" col="16" text="⑭=⑫-⑬"/>
+                          <Cell row="1" col="17" rowspan="2" text="비고" taborder="undefined"/>
+                          <Cell row="2" text="No"/>
+                          <Cell row="2" col="1" text="업적년월"/>
+                          <Cell row="2" col="2" displaytype="normal" text="점포명"/>
+                          <Cell row="2" col="3" displaytype="normal" text="본사수령액"/>
+                          <Cell row="2" col="4" displaytype="normal" text="지점지급액"/>
+                          <Cell row="2" col="5" text="수수료지점공제액"/>
+                          <Cell row="2" col="6" displaytype="normal" text="시책차익"/>
+                          <Cell row="2" col="7" displaytype="normal" text="수입총액"/>
+                          <Cell row="2" col="8" displaytype="normal" text="fp수수료"/>
+                          <Cell row="2" col="9" displaytype="normal" text="fp시책수수료"/>
+                          <Cell row="2" col="10" displaytype="normal" text="fp자동차"/>
+                          <Cell row="2" col="11" displaytype="normal" text="지점경비1(수기)"/>
+                          <Cell row="2" col="12" displaytype="normal" text="지급총계"/>
+                          <Cell row="2" col="13" displaytype="normal" text="지점1차수익"/>
+                          <Cell row="2" col="14" displaytype="normal" text="세후지급액"/>
+                          <Cell row="2" col="15" displaytype="normal" text="지점경비2(수기)"/>
+                          <Cell row="2" col="16" displaytype="normal" text="최종수익"/>
+                        </Band>
+                        <Band id="body">
+                          <Cell expr="currow+1"/>
+                          <Cell col="1" text="bind:업적년월"/>
+                          <Cell col="2" displaytype="normal" text="bind:점포명"/>
+                          <Cell col="3" displaytype="number" edittype="none" style="align:right;padding:0 2 0 0;background:beige;background2:beige;" text="bind:본사수령액"/>
+                          <Cell col="4" displaytype="number" edittype="none" style="align:right;padding:0 2 0 0;background:lavender;background2:lavender;" text="bind:지점지급액"/>
+                          <Cell col="5" displaytype="number" style="align:right;padding:0 2 0 0;background:lavender;background2:lavender;" text="bind:수수료지점공제액"/>
+                          <Cell col="6" displaytype="number" edittype="none" style="align:right;padding:0 2 0 0;background:lavender;background2:lavender;" text="bind:시책차익"/>
+                          <Cell col="7" displaytype="number" edittype="none" style="align:right;padding:0 2 0 0;background:lavender;background2:lavender;" text="bind:수입총액"/>
+                          <Cell col="8" displaytype="number" edittype="masknumber" style="align:right;padding:0 2 0 0;background:beige;background2:beige;" text="bind:fp수수료"/>
+                          <Cell col="9" displaytype="number" edittype="masknumber" style="align:right;padding:0 2 0 0;background:beige;background2:beige;" text="bind:fp시책수수료"/>
+                          <Cell col="10" displaytype="number" edittype="masknumber" style="align:right;padding:0 2 0 0;background:beige;background2:beige;" text="bind:fp자동차"/>
+                          <Cell col="11" displaytype="number" edittype="masknumber" style="align:right;padding:0 2 0 0;" text="bind:기타경비1"/>
+                          <Cell col="12" displaytype="number" edittype="none" style="align:right;padding:0 2 0 0;background:lavender;background2:lavender;" text="bind:지급총계"/>
+                          <Cell col="13" displaytype="number" edittype="none" style="align:right;padding:0 2 0 0;background:lavender;background2:lavender;" text="bind:지점1차수익"/>
+                          <Cell col="14" displaytype="number" edittype="none" style="align:right;padding:0 2 0 0;" text="bind:세후지급액"/>
+                          <Cell col="15" displaytype="number" edittype="masknumber" style="align:right;padding:0 2 0 0;" text="bind:기타경비2"/>
+                          <Cell col="16" displaytype="number" edittype="none" style="align:right;padding:0 2 0 0;background:lavender;background2:lavender;" text="bind:최종수익"/>
+                          <Cell col="17" edittype="text" text="bind:비고"/>
+                        </Band>
+                        <Band id="summary">
+                          <Cell/>
+                          <Cell col="1"/>
+                          <Cell col="2"/>
+                          <Cell col="3" displaytype="number" style="align:right;padding:0 2 0 0;" expr="expr:getSum(&quot;본사수령액&quot;)"/>
+                          <Cell col="4" displaytype="number" style="align:right;padding:0 2 0 0;" expr="expr:getSum(&quot;지점지급액&quot;)"/>
+                          <Cell col="5" displaytype="number" style="align:right;padding:0 2 0 0;" expr="expr:getSum(&quot;수수료지점공제액&quot;)"/>
+                          <Cell col="6" displaytype="number" style="align:right;padding:0 2 0 0;" expr="expr:getSum(&quot;시책차익&quot;)"/>
+                          <Cell col="7" displaytype="number" style="align:right;padding:0 2 0 0;" expr="expr:getSum(&quot;수입총액&quot;)"/>
+                          <Cell col="8" displaytype="number" style="align:right;padding:0 2 0 0;" expr="expr:getSum(&quot;fp수수료&quot;)"/>
+                          <Cell col="9" displaytype="number" style="align:right;padding:0 2 0 0;" expr="expr:getSum(&quot;fp시책수수료&quot;)"/>
+                          <Cell col="10" displaytype="number" style="align:right;padding:0 2 0 0;" expr="expr:getSum(&quot;fp자동차&quot;)"/>
+                          <Cell col="11" displaytype="number" style="align:right;padding:0 2 0 0;" expr="expr:getSum(&quot;기타경비1&quot;)"/>
+                          <Cell col="12" displaytype="number" style="align:right;padding:0 2 0 0;" expr="expr:getSum(&quot;지급총계&quot;)"/>
+                          <Cell col="13" displaytype="number" style="align:right;padding:0 2 0 0;" expr="expr:getSum(&quot;지점1차수익&quot;)"/>
+                          <Cell col="14" displaytype="number" style="align:right;padding:0 2 0 0;" expr="expr:getSum(&quot;세후지급액&quot;)"/>
+                          <Cell col="15" displaytype="number" style="align:right;padding:0 2 0 0;" expr="expr:getSum(&quot;기타경비2&quot;)"/>
+                          <Cell col="16" displaytype="number" style="align:right;padding:0 2 0 0;" expr="expr:getSum(&quot;최종수익&quot;)"/>
+                          <Cell col="17"/>
+                        </Band>
+                      </Format>
+                    </Formats>
+                  </exGrid>
+                  <Button id="btn_03" taborder="1" text="손익 집계" class="btn_WF_A" position2="absolute l:1px w:105 t:5px h:24" positiontype="position2" onclick="Tab00_tabpage3_btn_03_onclick"/>
+                  <Button id="btn_04" taborder="2" text="기타경비2 업로드" class="btn_WF_A" position2="absolute l:108 w:105 t:5 h:24" positiontype="position2" visible="false"/>
+                  <exGrid id="exGrid01" taborder="3" autoenter="select" useinputpanel="false" cellsizingtype="col" cellmovingtype="col" position2="absolute l:0 r:0 t:79.6% b:1" positiontype="position2" tooltiptype="hover" UseSort="false" UseAllCheck="false" UseFilter="false" UseFixCol="false" UseFind="false" UseExport="false" UseCopy="false">
+                    <Formats/>
+                  </exGrid>
+                  <Button id="btn_05" taborder="4" text="경비계좌업로드양식" class="btn_WF_A" position2="absolute l:215 w:121 t:5 h:24" positiontype="position2" onclick="Tab00_tabpage3_btn_05_onclick" visible="false"/>
+                  <Grid id="Grid00" taborder="5" useinputpanel="false" position2="absolute l:351 w:605 t:166 h:165" positiontype="position2" binddataset="ds_upload" autosizingtype="col" autofittype="col" visible="false">
+                    <Formats>
+                      <Format id="default">
+                        <Columns>
+                          <Column size="105"/>
+                          <Column size="104"/>
+                          <Column size="99"/>
+                          <Column size="212"/>
+                        </Columns>
+                        <Rows>
+                          <Row size="24" band="head"/>
+                          <Row size="24"/>
+                        </Rows>
+                        <Band id="head">
+                          <Cell displaytype="normal" text="지점명"/>
+                          <Cell col="1" displaytype="normal" text="거래일시"/>
+                          <Cell col="2" displaytype="normal" text="출금액"/>
+                          <Cell col="3" displaytype="normal" text="거래내용"/>
+                        </Band>
+                        <Band id="body">
+                          <Cell displaytype="normal" text="bind:지점명"/>
+                          <Cell col="1" displaytype="normal" text="bind:거래일시"/>
+                          <Cell col="2" displaytype="normal" text="bind:출금액"/>
+                          <Cell col="3" displaytype="normal" text="bind:거래내용"/>
+                        </Band>
+                      </Format>
+                    </Formats>
+                  </Grid>
+                  <Splitter id="Splitter00" position2="absolute l:1 r:1 t:569px h:7" positiontype="position2" type="vertical">
+                    <Formats>
+                      <Format id="default">
+                        <SplitterItems id="items">
+                          <SplitterItem id="item00" bindtype="resize" position="rightorbottom" offset="0" componentid="exGrid01"/>
+                          <SplitterItem id="item01" bindtype="resize" position="leftortop" offset="0" componentid="exGrid00"/>
+                        </SplitterItems>
+                      </Format>
+                    </Formats>
+                  </Splitter>
+                </Layout>
+              </Layouts>
+            </Tabpage>
+          </Tabpages>
+        </Tab>
+        <PopupDiv id="pdp_commonBtn" text="PopupDiv00" position2="absolute l:1059 w:350 t:126 h:42" positiontype="position2" style="background:lightsteelblue;" visible="false" taborder="1">
+          <Layouts>
+            <Layout>
+              <Button id="btn_excel" taborder="24" text="엑셀" onclick="fn_excel" position2="absolute l:290 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_print" taborder="25" text="출력" onclick="fn_print" position2="absolute l:232 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_search" taborder="26" text="조회" onclick="fn_search" position2="absolute l:175 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_delete" taborder="27" text="삭제" onclick="fn_delete" position2="absolute l:117 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_new" taborder="28" text="신규" onclick="fn_new" position2="absolute l:60 w:56 t:4 h:34" positiontype="position2"/>
+              <Button id="btn_save" taborder="29" text="저장" onclick="fn_save" position2="absolute l:3 w:56 t:4 h:34" positiontype="position2"/>
+            </Layout>
+          </Layouts>
+        </PopupDiv>
+        <Static id="sta_gridListCnt" text="[총 &lt;b v='true'&gt;0&lt;/b&gt; 건]" usedecorate="true" class="sta_WF_GridCount" position2="absolute r:1px w:10.66% t:121px h:2.27%" positiontype="position2"/>
+      </Layout>
+    </Layouts>
+    <Objects>
+      <Dataset id="ds_input">
+        <ColumnInfo>
+          <Column id="처리구분" size="2" type="STRING"/>
+          <Column id="업적년월" size="6" type="STRING"/>
+          <Column id="점포코드" size="10" type="STRING"/>
+          <Column id="탭구분" type="STRING" size="1"/>
+          <Column id="지사지급율" type="STRING" size="10"/>
+          <Column id="지점공제율" type="STRING" size="10"/>
+        </ColumnInfo>
+        <Rows>
+          <Row/>
+        </Rows>
+      </Dataset>
+      <Dataset id="ds_confirm" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false" oncolumnchanged="ds_confirm_oncolumnchanged">
+        <ColumnInfo>
+          <Column id="신청일자" size="8" type="STRING"/>
+          <Column id="사원코드" size="10" type="STRING"/>
+          <Column id="일련번호" size="20" type="STRING"/>
+          <Column id="사원명" size="30" type="STRING"/>
+          <Column id="소속지점코드" size="10" type="STRING"/>
+          <Column id="주민번호" size="20" type="STRING"/>
+          <Column id="전화번호" size="15" type="STRING"/>
+          <Column id="가입방식" size="10" type="STRING"/>
+          <Column id="신용조회동의여부" size="1" type="STRING"/>
+          <Column id="위임장여부" size="1" type="STRING"/>
+          <Column id="신청가입금액" size="20" type="BIGDECIMAL"/>
+          <Column id="사서함번호" size="20" type="STRING"/>
+          <Column id="증권번호" size="20" type="STRING"/>
+          <Column id="증서번호" size="20" type="STRING"/>
+          <Column id="보험시작일" size="8" type="STRING"/>
+          <Column id="보험종료일" size="8" type="STRING"/>
+          <Column id="계약시작일" size="8" type="STRING"/>
+          <Column id="계약종료일" size="8" type="STRING"/>
+          <Column id="갱신대상여부" type="STRING" size="1"/>
+          <Column id="입금여부" size="1" type="STRING"/>
+          <Column id="입금일자" size="8" type="STRING"/>
+          <Column id="입금자명" size="50" type="STRING"/>
+          <Column id="보험료" size="20" type="BIGDECIMAL"/>
+          <Column id="공제금액" size="20" type="BIGDECIMAL"/>
+          <Column id="공제년월" size="6" type="STRING"/>
+          <Column id="증액일자" size="8" type="STRING"/>
+          <Column id="증액금액" size="20" type="BIGDECIMAL"/>
+          <Column id="가입가능여부" size="1" type="STRING"/>
+          <Column id="KCB신용등급" size="10" type="STRING"/>
+          <Column id="불능사유" size="50" type="STRING"/>
+          <Column id="타사가입내역" size="50" type="STRING"/>
+          <Column id="가입가능금액" size="20" type="BIGDECIMAL"/>
+          <Column id="가능조건" size="50" type="STRING"/>
+          <Column id="가입금액" size="20" type="BIGDECIMAL"/>
+          <Column id="심사상태" size="10" type="STRING"/>
+          <Column id="CK_심사" type="STRING" size="4"/>
+          <Column id="org_심사" type="STRING" size="10"/>
+          <Column id="보험상태" size="10" type="STRING"/>
+          <Column id="CK_보험" type="STRING" size="4"/>
+          <Column id="org_보험" type="STRING" size="10"/>
+          <Column id="송금상태" type="STRING" size="10"/>
+          <Column id="송금월" type="STRING" size="6"/>
+          <Column id="청구여부" type="STRING" size="1"/>
+          <Column id="최종청구일자" type="STRING" size="8"/>
+          <Column id="비고1" size="50" type="STRING"/>
+          <Column id="비고2" size="50" type="STRING"/>
+          <Column id="본부명" type="STRING" size="50"/>
+          <Column id="지사명" type="STRING" size="50"/>
+          <Column id="점포명" type="STRING" size="256"/>
+          <Column id="직책" type="STRING" size="256"/>
+          <Column id="재직상태" type="STRING" size="256"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_YN" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="코드" type="STRING" size="256"/>
+          <Column id="코드명" type="STRING" size="256"/>
+        </ColumnInfo>
+        <Rows>
+          <Row>
+            <Col id="코드">T</Col>
+            <Col id="코드명">입금</Col>
+          </Row>
+          <Row>
+            <Col id="코드">F</Col>
+            <Col id="코드명">미입금</Col>
+          </Row>
+        </Rows>
+      </Dataset>
+      <Dataset id="ds_se_sample" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="신청일자" type="STRING" size="256"/>
+          <Column id="사원번호" type="STRING" size="256"/>
+          <Column id="성명" type="STRING" size="256"/>
+          <Column id="주민번호" type="STRING" size="256"/>
+          <Column id="전화번호" type="STRING" size="256"/>
+          <Column id="가입방식코드" type="STRING" size="256"/>
+          <Column id="신청금액" type="STRING" size="256"/>
+          <Column id="보험시작일" type="STRING" size="256"/>
+          <Column id="보험종료일" type="STRING" size="256"/>
+          <Column id="계약시작일" type="STRING" size="256"/>
+          <Column id="계약종료일" type="STRING" size="256"/>
+          <Column id="신용조회동의여부" type="STRING" size="256"/>
+          <Column id="보험료" type="STRING" size="256"/>
+        </ColumnInfo>
+        <Rows>
+          <Row>
+            <Col id="보험종료일">20160101</Col>
+            <Col id="계약종료일">20160101</Col>
+            <Col id="계약시작일">20160101</Col>
+            <Col id="신용조회동의여부">T,F 중 택1</Col>
+            <Col id="보험시작일">20160101</Col>
+            <Col id="가입방식코드">* 코드 입력</Col>
+          </Row>
+        </Rows>
+      </Dataset>
+      <Dataset id="ds_sawon" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="점포코드" type="STRING" size="256"/>
+          <Column id="점포명" type="STRING" size="256"/>
+          <Column id="사원코드" type="STRING" size="256"/>
+          <Column id="사원명" type="STRING" size="256"/>
+          <Column id="직책" type="STRING" size="256"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_send" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false" oncolumnchanged="ds_confirm_oncolumnchanged" keystring="G:본부+지사+소속지점코드">
+        <ColumnInfo>
+          <Column id="신청일자" size="8" type="STRING"/>
+          <Column id="사원코드" size="10" type="STRING"/>
+          <Column id="사원명" size="30" type="STRING"/>
+          <Column id="주민번호" size="20" type="STRING"/>
+          <Column id="전화번호" size="15" type="STRING"/>
+          <Column id="가입방식" size="10" type="STRING"/>
+          <Column id="보험료" size="20" type="BIGDECIMAL"/>
+          <Column id="송금월" type="STRING" size="6"/>
+          <Column id="비고1" size="50" type="STRING"/>
+          <Column id="비고2" size="50" type="STRING"/>
+          <Column id="일련번호" size="20" type="STRING"/>
+          <Column id="본부" type="STRING" size="10"/>
+          <Column id="본부명" type="STRING" size="50"/>
+          <Column id="지사" type="STRING" size="10"/>
+          <Column id="지사명" type="STRING" size="50"/>
+          <Column id="소속지점코드" size="10" type="STRING"/>
+          <Column id="점포명" type="STRING" size="50"/>
+          <Column id="재직상태" type="STRING" size="1"/>
+          <Column id="직책" type="STRING" size="50"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_tab04" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="일련번호" size="20" type="STRING"/>
+          <Column id="청구일자" size="8" type="STRING"/>
+          <Column id="본부명" size="50" type="STRING"/>
+          <Column id="지사명" size="50" type="STRING"/>
+          <Column id="지점명" size="50" type="STRING"/>
+          <Column id="사원코드" size="10" type="STRING"/>
+          <Column id="사원명" size="30" type="STRING"/>
+          <Column id="재직여부" size="1" type="STRING"/>
+          <Column id="직책" size="50" type="STRING"/>
+          <Column id="주민번호" size="15" type="STRING"/>
+          <Column id="가입방식" size="10" type="STRING"/>
+          <Column id="가입금액" size="15" type="BIGDECIMAL"/>
+          <Column id="증권번호" size="30" type="STRING"/>
+          <Column id="사서함번호" size="30" type="STRING"/>
+          <Column id="보험시작일" size="8" type="STRING"/>
+          <Column id="보험종료일" size="8" type="STRING"/>
+          <Column id="계약시작일" size="8" type="STRING"/>
+          <Column id="계약종료일" size="8" type="STRING"/>
+          <Column id="청구금액" size="15" type="BIGDECIMAL"/>
+          <Column id="지급금액" size="15" type="BIGDECIMAL"/>
+          <Column id="보상완료일" size="8" type="STRING"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_tab05" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="일련번호" size="20" type="STRING"/>
+          <Column id="청구일자" size="8" type="STRING"/>
+          <Column id="본부명" size="50" type="STRING"/>
+          <Column id="지사명" size="50" type="STRING"/>
+          <Column id="지점명" size="50" type="STRING"/>
+          <Column id="사원코드" size="10" type="STRING"/>
+          <Column id="사원명" size="30" type="STRING"/>
+          <Column id="재직여부" size="1" type="STRING"/>
+          <Column id="직책" size="50" type="STRING"/>
+          <Column id="주민번호" size="15" type="STRING"/>
+          <Column id="가입방식" size="10" type="STRING"/>
+          <Column id="가입금액" size="15" type="BIGDECIMAL"/>
+          <Column id="증권번호" size="30" type="STRING"/>
+          <Column id="사서함번호" size="30" type="STRING"/>
+          <Column id="보험시작일" size="8" type="STRING"/>
+          <Column id="보험종료일" size="8" type="STRING"/>
+          <Column id="계약시작일" size="8" type="STRING"/>
+          <Column id="계약종료일" size="8" type="STRING"/>
+          <Column id="청구금액" size="15" type="BIGDECIMAL"/>
+          <Column id="지급금액" size="15" type="BIGDECIMAL"/>
+          <Column id="보상완료일" size="8" type="STRING"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_excel" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false"/>
+      <Dataset id="ds_susu" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false" onrowposchanged="ds_susu_onrowposchanged" oncolumnchanged="ds_susu_oncolumnchanged">
+        <ColumnInfo>
+          <Column id="점포명" type="STRING" size="50"/>
+          <Column id="업적년월" type="STRING" size="8"/>
+          <Column id="지사" type="STRING" size="10"/>
+          <Column id="지점" type="STRING" size="10"/>
+          <Column id="본사수령수수료" type="BIGDECIMAL" size="20"/>
+          <Column id="지사수령수수료" type="BIGDECIMAL" size="20"/>
+          <Column id="지사자동차수수료" type="BIGDECIMAL" size="20"/>
+          <Column id="지사소계" type="BIGDECIMAL" size="20"/>
+          <Column id="지점공제율" type="BIGDECIMAL" size="20"/>
+          <Column id="지점공제액" type="BIGDECIMAL" size="20"/>
+          <Column id="지점기본공제액" type="BIGDECIMAL" size="20"/>
+          <Column id="지점공제소계" type="BIGDECIMAL" size="20"/>
+          <Column id="지점지급액" type="BIGDECIMAL" size="20"/>
+          <Column id="기타경비1" type="BIGDECIMAL" size="20"/>
+          <Column id="추가경비1" type="FLOAT" size="256"/>
+          <Column id="세후금액" type="BIGDECIMAL" size="20"/>
+          <Column id="기타경비2" type="BIGDECIMAL" size="20"/>
+          <Column id="추가경비2" type="FLOAT" size="256"/>
+          <Column id="임차" type="BIGDECIMAL" size="20"/>
+          <Column id="비고" type="STRING" size="500"/>
+          <Column id="최종지급수수료" type="BIGDECIMAL" size="20"/>
+          <Column id="등록사원코드" type="STRING" size="10"/>
+          <Column id="등록일자" type="DATETIME" size="23"/>
+          <Column id="수정사원코드" type="STRING" size="10"/>
+          <Column id="수정일자" type="DATETIME" size="23"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_promot" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false" oncolumnchanged="ds_promot_oncolumnchanged">
+        <ColumnInfo>
+          <Column id="점포명" type="STRING" size="50"/>
+          <Column id="업적년월" type="STRING" size="8"/>
+          <Column id="지사" type="STRING" size="10"/>
+          <Column id="지점" type="STRING" size="10"/>
+          <Column id="시책총금액" type="BIGDECIMAL" size="20"/>
+          <Column id="지사시상" type="BIGDECIMAL" size="20"/>
+          <Column id="점포지역시책" type="BIGDECIMAL" size="20"/>
+          <Column id="지사수령액" type="BIGDECIMAL" size="20"/>
+          <Column id="지점지급율" type="BIGDECIMAL" size="20"/>
+          <Column id="지점수령액" type="BIGDECIMAL" size="20"/>
+          <Column id="지역시상" type="BIGDECIMAL" size="20"/>
+          <Column id="FP시상" type="BIGDECIMAL" size="20"/>
+          <Column id="지점지급총액" type="BIGDECIMAL" size="20"/>
+          <Column id="기지급액" type="BIGDECIMAL" size="20"/>
+          <Column id="최종지급액" type="BIGDECIMAL" size="20"/>
+          <Column id="비고" type="STRING" size="500"/>
+          <Column id="등록사원코드" type="STRING" size="10"/>
+          <Column id="등록일자" type="DATETIME" size="23"/>
+          <Column id="수정사원코드" type="STRING" size="10"/>
+          <Column id="수정일자" type="DATETIME" size="23"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_profit" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false" oncolumnchanged="ds_profit_oncolumnchanged">
+        <ColumnInfo>
+          <Column id="점포명" type="STRING" size="50"/>
+          <Column id="업적년월" type="STRING" size="8"/>
+          <Column id="지사" type="STRING" size="10"/>
+          <Column id="지점" type="STRING" size="10"/>
+          <Column id="본사수령액" type="BIGDECIMAL" size="20"/>
+          <Column id="지점지급액" type="BIGDECIMAL" size="20"/>
+          <Column id="수수료지점공제액" type="BIGDECIMAL" size="20"/>
+          <Column id="시책차익" type="BIGDECIMAL" size="20"/>
+          <Column id="수입총액" type="BIGDECIMAL" size="20"/>
+          <Column id="fp수수료" type="BIGDECIMAL" size="20"/>
+          <Column id="fp시책수수료" type="BIGDECIMAL" size="20"/>
+          <Column id="fp자동차" type="BIGDECIMAL" size="20"/>
+          <Column id="기타경비1" type="BIGDECIMAL" size="20"/>
+          <Column id="지급총계" type="FLOAT" size="256"/>
+          <Column id="지점1차수익" type="FLOAT" size="256"/>
+          <Column id="세후지급액" type="BIGDECIMAL" size="20"/>
+          <Column id="기타경비2" type="BIGDECIMAL" size="20"/>
+          <Column id="최종수익" type="BIGDECIMAL" size="20"/>
+          <Column id="비고" type="STRING" size="500"/>
+          <Column id="등록사원코드" type="STRING" size="10"/>
+          <Column id="등록일자" type="DATETIME" size="23"/>
+          <Column id="수정사원코드" type="STRING" size="10"/>
+          <Column id="수정일자" type="DATETIME" size="23"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_in_jisaprofit" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="항목구분" type="STRING" size="256"/>
+          <Column id="업적년월" type="STRING" size="256"/>
+          <Column id="지점코드" type="STRING" size="256"/>
+        </ColumnInfo>
+        <Rows>
+          <Row/>
+        </Rows>
+      </Dataset>
+      <Dataset id="ds_detail1" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false"/>
+      <Dataset id="ds_detail2" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false"/>
+      <Dataset id="ds_detail3" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false"/>
+      <Dataset id="ds_upload" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false">
+        <ColumnInfo>
+          <Column id="지점명" type="STRING" size="256"/>
+          <Column id="거래일시" type="STRING" size="256"/>
+          <Column id="출금액" type="STRING" size="256"/>
+          <Column id="거래내용" type="STRING" size="256"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_detail00" firefirstcount="0" firenextcount="0" useclientlayout="false" updatecontrol="true" enableevent="true" loadkeymode="keep" loadfiltermode="keep" reversesubsum="false"/>
+    </Objects>
+    <Bind/>
+    <Script type="xscript4.0"><![CDATA[// /********************************************************************************
+//  * Name			: FPSuretyInsurance.xfdl
+//  * Title			: FP입보신청승인
+//  * Desc			: FP입보신청승인
+//  * 작성자		: S.H.J
+//  * 작성일		: 2016.03.31
+//  * 변경사항		:
+  
+//  
+//  *******************************************************************************/
+
+/*===============================================================================
+ * 1.FORM 변수 선언 영역
+ *=============================================================================*/
+ include "lib::comLib.xjs"; //공통함수 호출
+ 
+ var fv_sCdDept = "";
+ var fv_deptLevel = 2;
+ var fv_deptCode  = '0000000001'; // 회사전체..코드
+ 
+// 로그인 사원정보 가져오기
+var fv_CD_DEPT =    comSys.getUserInfo('지점');
+var fv_NM_DEPT =    comSys.getUserInfo('지점명');
+var fv_NO_EMP      = gv_userId;					// comSys.getUserInfo('NO_EMP');
+var fv_NM_KORNAME  = gv_userName;				// comSys.getUserInfo("NM_KORNAME");
+
+
+var gv_IsGridCheckAll = 0; // 그리드 전체 체크
+ 
+/*===============================================================================
+ * 2. Form oninit/onload event 처리
+ *=============================================================================*/
+/**
+ * 화면 온로드 이벤트
+ */
+function fn_onload(obj:Form, e:LoadEventInfo)
+{
+	gfn_loadForm(obj);
+	
+	//엑셀매칭에 필요한 정보 조회
+	//fn_SawonData();
+	
+	//밸리데이션 설정
+	//Tab00.tabpage1.exGrid00.valid = "사원코드|required^주민번호|required^가입방식|required^신청가입금액|required^보험시작일|required^보험종료일|required^계약시작일|required^계약종료일|required^신용조회동의여부|required";
+    
+    //공통코드 설정
+// 	var param = [
+// 			  {code:"IS86", dsName:"ds_IS86",selecttype:"A",targetObj:div_search.cbo_type}
+// 			 ,{code:"IS85", dsName:"ds_IS85",selecttype:"A",targetObj:div_search.cbo_type00}
+// 			 ,{code:"IS87", dsName:"ds_IS87",selecttype:"A",targetObj:div_search.cbo_type01} 
+// 			 
+// 			 ,{code:"IS85", dsName:"ds_IS85_2",targetObj:Tab00.tabpage1.exGrid00,bindcolumn:"가입방식",edit:"false"}
+// 			 ,{code:"IS85", dsName:"ds_IS85_3",targetObj:Tab00.tabpage2.exGrid00,bindcolumn:"가입방식",edit:"false"}
+// 			 ,{code:"IS85", dsName:"ds_IS85_4",targetObj:Tab00.tabpage3.exGrid00,bindcolumn:"가입방식",edit:"false"}
+// 			 ,{code:"IS85", dsName:"ds_IS85_5",targetObj:Tab00.tabpage4.exGrid00,bindcolumn:"가입방식",edit:"false"}
+// 			 ,{code:"IS85", dsName:"ds_IS85_6",targetObj:Tab00.tabpage5.exGrid00,bindcolumn:"가입방식",edit:"false"}
+// 			 
+// 			 ,{code:"IS98", dsName:"ds_IS98",targetObj:Tab00.tabpage1.exGrid00,bindcolumn:"신용조회동의여부",edit:"false"}
+// 			 ,{code:"IS98", dsName:"ds_IS98_2",targetObj:Tab00.tabpage1.exGrid00,bindcolumn:"가입가능여부",edit:"false"}
+// 			 
+// 			 ,{code:"IS86", dsName:"ds_IS86_2",targetObj:Tab00.tabpage1.exGrid00,bindcolumn:"심사상태",edit:"false"}
+// 			 ,{code:"IS86", dsName:"ds_IS86_3",targetObj:Tab00.tabpage2.exGrid00,bindcolumn:"심사상태",edit:"false"}
+// 			 
+// 			 ,{code:"IS87", dsName:"ds_IS87_2",targetObj:Tab00.tabpage2.exGrid00,bindcolumn:"보험상태",edit:"false"}
+// 			 
+// 			 ,{code:"IS87", dsName:"ds_IS87_2",targetObj:Tab00.tabpage2.exGrid00,bindcolumn:"보험상태",edit:"false"}
+
+			// ,{code:"IS10", dsName:"ds_IS10",targetObj:Tab00.tabpage1.exGrid00,bindcolumn:"직책",edit:"false"}
+			// ,{code:"IS10", dsName:"ds_IS10_1",targetObj:Tab00.tabpage2.exGrid00,bindcolumn:"직책",edit:"false"}
+			// ,{code:"IS10", dsName:"ds_IS10_2",targetObj:Tab00.tabpage3.exGrid00,bindcolumn:"직책",edit:"false"}
+				 
+		//];
+		
+	//공통코드 가져오기
+	//gfn_comCode(param);	
+	
+	
+	// 조회 조건 날짜 셋팅
+	var today = Base.date.getDate();
+	var thisMonthFirstDate = Base.date.getFirstDate(today);
+	
+	// 기본적으로 전월 셋팅.//////////////////////
+    div_search.cp_monthCal00.setData(gv_LastMonth);
+    /////////////////////////////////////////////////
+	
+	//div_search.cp_periodCal00.setData([thisMonthFirstDate, today]);
+	
+	//Excel2받기 권한설정
+	 if (fv_btnYN_excel =='T'){
+	     div_search.Button00.visible = true;
+	 }
+	 else {
+	     div_search.Button00.visible = false;
+	 }
+}  
+
+ 
+ 
+ 
+ /**
+ * 공통코드 후처리
+ */
+function fn_afterOnload()
+{
+ 
+
+}
+
+/*===============================================================================
+ * 3.FORM 공통 FUNCTION 영역 
+ *=============================================================================*/
+ 
+/**
+ * 조회
+ */
+function fn_search()
+{
+
+	 fn_search_ALL('S');
+		
+		
+}
+
+/**
+ * 저장 호출
+ */
+function fn_save()
+{	
+	var sDsGbn = "";
+	var sInds =""; 
+	var sFspNam_u = "";
+	var sFspNam_d = "";
+	var TabGbn = Tab00.tabindex;
+	 
+	 switch(TabGbn){
+		case "0":
+			sDsGbn = comSys.isDsUpdateChk(ds_susu);
+			sInds = "ds_input=ds_susu:U";	
+			sFspNam_u = "pay:JisaProfitPgm_u_01"
+			sFspNam_d = "pay:JisaProfitPgm_d_01"
+			break;
+		case "1":
+			sDsGbn = comSys.isDsUpdateChk(ds_promot);
+			sInds = "ds_input=ds_promot:U";
+			sFspNam_u = "pay:JisaProfitPgm_u_02"
+			sFspNam_d = "pay:JisaProfitPgm_d_02"
+			break; 
+		case "2":
+			sDsGbn = comSys.isDsUpdateChk(ds_profit);
+			sInds = "ds_input=ds_profit:U"; 
+			sFspNam_u = "pay:JisaProfitPgm_u_03"
+			sFspNam_d = "pay:JisaProfitPgm_d_03"
+			break; 
+			
+		default:;
+		}
+	
+	//저장할(변경또는 추가) 데이터가 없으면 취소
+	if(!sDsGbn)
+	{
+		comSys.showMsg("I0010","I"); 
+		return;
+		}	
+    
+    
+    //밸리데이션 체크
+   if(TabGbn == '0'){
+	if(!comValid.isValid(Tab00.tabpage1.exGrid00)) return;
+	}
+  
+
+    //저장하시겠습니까 질의
+    if(comSys.showMsg("C0001","Q"))
+    {
+		
+		fsp_clear();
+		fsp_addSave(
+			  ""	// insert
+			, sFspNam_u	// update
+			, sFspNam_d // delete
+			, ""	// flag column 명
+			, ""	// key sql id
+			, 0	// key 증가 값
+			, "" 
+			, 0 
+			, "N"	// 실행타입 //프로시저는 N:normal
+		);
+		// 서버 호출 
+		
+		
+		fsp_callService(
+			""
+			,""
+			,sInds 	// inDs
+			,""	// outDs
+			,"TABINDEX="+TabGbn	// args 
+			,"fn_afterSave"
+			,false
+		);
+	}
+}
+
+/**
+ * 행추가
+ */
+function btn_01_onclick(obj:Button,  e:ClickEventInfo)
+{	    
+ // 오늘날짜 가져오기
+	var objDate = new Date();
+	
+	var sDate = objDate.toFormatString("%Y%m%d");
+
+	//기본값 셋팅
+	var nRow; 	
+		nRow = ds_receive.addRow();
+		ds_receive.setColumn(nRow,"신청일자",sDate);
+		ds_receive.setColumn(nRow,"보험료",0);
+		ds_receive.setColumn(nRow,"가입가능금액",0);
+		ds_receive.setColumn(nRow,"가입금액",0);
+		ds_receive.setColumn(nRow,"심사상태","S01");
+		ds_receive.setColumn(nRow,"송금상태","0");
+		ds_receive.setColumn(nRow,"CK_심사","0");
+		ds_receive.setColumn(nRow,"송금월",'');
+		
+}
+
+/**
+ * 행삭제
+ */
+function btn_02_onclick(obj:Button,  e:ClickEventInfo)
+{
+	var TabGbn = Tab00.tabindex;
+	
+	if(TabGbn == 0){
+	ds_receive.enableevent = false;
+	ds_receive.deleteRow(ds_receive.rowposition);
+	ds_receive.enableevent = true;
+	}
+	else if(TabGbn == 3){
+	
+	ds_tab04.enableevent = false;
+	ds_tab04.deleteRow(ds_tab04.rowposition);
+	ds_tab04.enableevent = true;
+	
+	}
+
+}
+
+/**
+ * 출력
+ */
+function fn_print(obj:Button,  e:ClickEventInfo)
+{
+	this. print(false);
+}
+
+
+/**
+ * 엑셀 다운로드 호출
+ */
+function fn_excel() {
+
+	var TabGbn	= Tab00.tabindex;   
+	var sGrid	= "";
+	
+	switch(TabGbn){
+		case "0":
+			sGrid = Tab00.tabpage1.exGrid00;
+
+			break;
+		case "1":
+			sGrid = Tab00.tabpage2.exGrid00;
+			break; 
+		case "2":
+			sGrid = Tab00.tabpage3.exGrid00;
+			break; 
+		case "3":
+			sGrid = Tab00.tabpage4.exGrid00;
+			break; 
+		}
+
+
+if(comSys.showMsg(" 엑셀Export 작업을 진행하시겠습니까?","Q")){ 
+      comSys.exportExcel2(sGrid, "","Sheet1",false);   
+   }
+
+}
+
+
+function fnc_autoCalc(){
+   Tab00.tabpage1.exGrid00.enableredraw= false;
+        //ds_Master.clearData();
+        //ds_Master.enableevent = false;
+        //g_select = true;
+        
+        var idx = 0; 
+        var sJisaYul =  comSys.transZeroToEmpty(Tab00.tabpage1.Edit00.value)  * 0.01;   // 지사지급율 
+		var sJijumYul = comSys.transZeroToEmpty(Tab00.tabpage1.Edit01.value);  // 지점공제율 
+			
+        var BonsaAmt   = 0; // 본사수령수수료
+        var JisaRecAmt = 0; // 지사수령수수료
+        var JisaCarAmt = 0; // 지사자동차수수료
+        var JisaTotAmt = 0; // 지사소계
+        var JijumYul   = 0; // 지점공제율
+        var JijumGongAmt=0; // 지점공제액
+        var JijumBasAmt =0; // 지점기본공제액
+        var JijumTotAmt =0; // 지점공제소계
+        var JijumPayAmt =0; // 지점지급액
+        var EtcAmt      =0; // 기타경비1
+        var EtcAmtAdd   =0; // 추가경비1-수기
+        var AfterTaxAmt =0; // 세후금액
+        var EtcAmt2_bon =0; // 기타경비2
+        var EtcAmt2Add  =0; // 추가경비2-수기 
+        var EtcAmt2_im  =0; //  임차
+        var FinalPayAmt =0; // 최종지급수수료                            
+
+        for (var i = 0; i < ds_susu.rowcount; i++)
+        {
+          // 지사소계 ----------
+           JisaRecAmt = Math.floor(ds_susu.getColumn(i,"본사수령수수료") * sJisaYul);
+           ds_susu.setColumn(i,"지사수령수수료",JisaRecAmt);
+           JisaCarAmt = ds_susu.getColumn(i,"지사자동차수수료");
+           JisaTotAmt = JisaRecAmt + JisaCarAmt
+           ds_susu.setColumn(i,"지사소계",JisaTotAmt);
+           
+          // 지점공제소계 => 지점지급액 ------------- 
+           JijumYul     = ds_susu.getColumn(i,"지점공제율") * 0.01;
+           JijumGongAmt = Math.floor(JisaTotAmt * JijumYul);
+           ds_susu.setColumn(i,"지점공제액",JijumGongAmt);
+           JijumBasAmt = ds_susu.getColumn(i,"지점기본공제액");
+           JijumTotAmt = JijumGongAmt + JijumBasAmt;
+           ds_susu.setColumn(i,"지점공제소계",JijumTotAmt);
+           JijumPayAmt = JisaTotAmt - JijumTotAmt;
+           ds_susu.setColumn(i,"지점지급액",JijumPayAmt);
+           
+          //  기타경비1 - 최종지급수수료
+           EtcAmt = ds_susu.getColumn(i,"기타경비1");
+           EtcAmtAdd = ds_susu.getColumn(i,"추가경비1");
+           AfterTaxAmt = JijumPayAmt - EtcAmt - EtcAmtAdd; // 세후금액
+           ds_susu.setColumn(i,"세후금액",AfterTaxAmt);
+           EtcAmt2_bon = ds_susu.getColumn(i,"기타경비2");
+           EtcAmt2Add  = ds_susu.getColumn(i,"추가경비2");
+           //EtcAmt2_im  = ds_susu.getColumn(i,"임차");
+           FinalPayAmt = AfterTaxAmt - EtcAmt2_bon - EtcAmt2Add;
+           ds_susu.setColumn(i,"최종지급수수료",FinalPayAmt);
+        }
+   Tab00.tabpage1.exGrid00.enableredraw= true;         
+}
+
+// 2.시책부분 자동계산
+function fnc_autoCalc_tab2(){
+        Tab00.tabpage2.exGrid00.enableredraw= false;         
+        var idx = 0; 
+        var sJisaYul =  comSys.transZeroToEmpty(Tab00.tabpage2.Edit00.value)* 0.01; // 0.975   // 지사지급율 
+		var sJijumYul = comSys.transZeroToEmpty(Tab00.tabpage2.Edit01.value)* 0.01; // 0.95 지점지급율 
+			
+        var SiTotAmt   = 0; // 1.시책총금액
+        var JisaSiAmt  = 0; // 2.지사시상
+        var JisaTotAmt = 0; // 3.지사수령액
+        
+        var JijumYul   = 0; // 4.지점지급율        
+        var JijumAmt   = 0; // 5.지점수령액
+        
+        var LocalSiAmt = 0;  // 6.지역시상
+        var FpSiAmt    = 0;  // 7.fp시상
+        
+        var JijumTotAmt = 0; // 8.지점지급총액
+        var PrePayAmt   = 0; // 9.기지급액
+        var FinalPayAmt = 0; // 10.최종지급액                        
+
+        for (var i = 0; i < ds_promot.rowcount; i++)
+        {
+          // 지사소계 ----------
+           SiTotAmt = ds_promot.getColumn(i,"시책총금액"); 
+           JisaSiAmt = ds_promot.getColumn(i,"지사시상");
+           
+           // 3.지사수령액 (자동계산,필드수정불가)   
+           if (JisaSiAmt > 0 ){    
+             JisaTotAmt = Math.floor(JisaSiAmt * sJisaYul);     
+             ds_promot.setColumn(i,"지사수령액",JisaTotAmt);
+           } else {
+             JisaTotAmt = 0;
+           }  
+           
+           //5.지점수령액(자동계산, 필드수정불가)
+           JijumYul = ds_promot.getColumn(i,"지점지급율")*0.01; 
+           if (JisaTotAmt > 0 ){
+             JijumAmt = Math.floor(JisaTotAmt * JijumYul);
+             ds_promot.setColumn(i,"지점수령액",JijumAmt);
+           } else {
+             JijumAmt = 0;
+           }  
+           
+           LocalSiAmt = ds_promot.getColumn(i,"지역시상");
+           FpSiAmt    = ds_promot.getColumn(i,"FP시상");
+           // 8.지점지급총액 (자동계산,필드수정불가)
+           JijumTotAmt = JijumAmt + LocalSiAmt + FpSiAmt;       
+           ds_promot.setColumn(i,"지점지급총액",JijumTotAmt);            
+           
+           // 10.세후지급액
+           //AfterTaxAmt = Math.floor(JijumTotAmt - (JijumTotAmt * 0.033));
+           //ds_promot.setColumn(i,"세후지급액",AfterTaxAmt);
+           // 9.기지급액 
+           PrePayAmt = ds_promot.getColumn(i,"기지급액");
+           // 12.최종지급액             
+           FinalPayAmt = JijumTotAmt - PrePayAmt;
+           ds_promot.setColumn(i,"최종지급액",FinalPayAmt);
+        }
+   Tab00.tabpage2.exGrid00.enableredraw= true;         
+}
+
+
+// 3.손익부분 자동계산
+function fnc_autoCalc_tab3(){
+
+        Tab00.tabpage3.exGrid00.enableredraw= false;         
+        var idx = 0; 
+       // var sJisaYul =  comSys.transZeroToEmpty(Tab00.tabpage2.Edit00.value)* 0.01; // 0.975   // 지사지급율 
+		//var sJijumYul = comSys.transZeroToEmpty(Tab00.tabpage2.Edit01.value); // 0.05 지점지급율 
+			 
+        var TotInAmt    =0;  // 5.수입총액 
+        var FpPayAmt    =0;  // 6.FP수수료
+        var FpSiAmt     =0;  // 7.FP시책수수료
+        var FpCarAmt    =0;  // 8.FP자동차
+        var EtcAmt1     =0;  // 9.기타경비1
+        var TotPayAmt   =0;  //10.지급총계
+        var JijumProAmt =0;  //11.지점1차수익
+        var AfterTaxAmt =0;  //12.세후지급액
+        var EtcAmt2     =0;  //13.기타경비2
+        var FinalPayAmt =0;  //14.최종수익
+        
+        for (var i = 0; i < ds_profit.rowcount; i++)
+        {
+           // 5.수입총액
+           TotInAmt = ds_profit.getColumn(i,"수입총액");
+           // 6.FP수수료
+           FpPayAmt = ds_profit.getColumn(i,"fp수수료");
+           // 7.fp시책수수료
+           FpSiAmt = ds_profit.getColumn(i,"fp시책수수료");
+           // 8.fp자동차
+           FpCarAmt = ds_profit.getColumn(i,"fp자동차");
+           // 9.기타경비1
+           EtcAmt1 = ds_profit.getColumn(i,"기타경비1");
+           // 10.지급총계
+           TotPayAmt = FpPayAmt + FpSiAmt + FpCarAmt + EtcAmt1;
+           ds_profit.setColumn(i,"지급총계",TotPayAmt);
+           // 11.지점1차수익
+           JijumProAmt = TotInAmt - TotPayAmt;
+           ds_profit.setColumn(i,"지점1차수익",JijumProAmt);
+           
+           // 12.세후지급액 = 10 - (10*3.3)) : ===>> 수수료부분의 세후금액
+           // AfterTaxAmt = Math.floor(TotPayAmt - (TotPayAmt * 0.033));
+           //ds_promot.setColumn(i,"세후지급액",AfterTaxAmt);
+           AfterTaxAmt = ds_profit.getColumn(i,"세후지급액");
+           
+           //13.기타경비2
+           EtcAmt2 = ds_profit.getColumn(i,"기타경비2");
+           //14.최종수익
+           FinalPayAmt =  AfterTaxAmt - EtcAmt2;
+           ds_profit.setColumn(i,"최종수익",FinalPayAmt);
+        }
+   Tab00.tabpage3.exGrid00.enableredraw= true;         
+}
+
+/*===============================================================================
+* 4.CALLBACK 콜백 처리부분
+*=============================================================================*/
+/**
+ * 조회 콜백
+ */
+
+function fn_afterSearch(ErrorCode, ErrorMsg)
+{	
+  var TabGbn = Tab00.tabindex;   
+	switch(TabGbn){
+		case "0":
+			sta_gridListCnt.text = comSys.getGridRowCntText(ds_susu); 
+			break;
+		case "1":
+			sta_gridListCnt.text = comSys.getGridRowCntText(ds_promot);
+			break; 
+		case "2":
+			sta_gridListCnt.text = comSys.getGridRowCntText(ds_profit);
+			break; 
+		}
+      
+}
+
+/**
+ * 저장 콜백
+ */
+function fn_afterSave(ErrorCode, ErrorMsg) 
+{
+    if(ErrorCode > -1)
+    {
+		ds_susu.updatecontrol = true;
+		
+        comSys.showMsg("I0004","I");
+        
+        fn_search();
+        
+    }
+}
+
+
+/*===============================================================================
+* 5.사용자 FUNCTION 영역
+*=============================================================================*/
+// 콤보에서 선택된 조직 맨 마지막값가져오기.
+function fn_ogranLastVal()
+{
+   var aData = div_search.exOrg_dept.getData();
+   var sDeptCd = "";
+
+   for(var i=0; i<aData.length; i++)
+   {
+        if(!Base.isEmpty(aData[i].code))  sDeptCd = aData[i].code;
+   }
+   
+   return sDeptCd;
+ } 
+ 
+ /**
+ * 엑셀 업로드시 사원 정보 가져오기
+ */
+function fn_SawonData()
+{
+	 
+	fsp_clear();
+	fsp_addSearch("insaorg:FPSuretyInsurance_excel", false);
+	// connect the server 
+	fsp_callService(
+		""
+		,""
+		,""	// inDs
+		,"ds_excel=ds_output"	// outDs
+		,""// args 
+		,""
+		,true   //isErrorNotCall
+		);
+
+}
+
+
+/**
+ * 사번찾기 팝업띄우기 
+ */
+function fnc_grd_btn_click(){
+
+	var oArgs = "" 
+	/*{pv_sNoEmp:ds_receive.getColumn(ds_receive.rowposition,"RCV_NO_EMP"),
+	             pv_sNoEmpNm:ds_receive.getColumn(ds_receive.rowposition,"RCV_NM_KORNAME"),
+	             pv_sNoKeepCd:ds_receive.getColumn(ds_receive.rowposition,"KEEP_CD_DEPT")};    
+	             */
+    var rtn = comSys.openPopup("Insaorg::SawonList_p01.xfdl", "SawonList_p01", oArgs);	
+    
+    
+			if(!Base.isEmpty(rtn))
+			{
+				ds_receive.setColumn(ds_receive.rowposition,"사원코드",rtn[0]);
+				ds_receive.setColumn(ds_receive.rowposition,"사원명",rtn[1]);
+				ds_receive.setColumn(ds_receive.rowposition,"직책",rtn[13]);
+				ds_receive.setColumn(ds_receive.rowposition,"소속지점코드",rtn[9]);
+				ds_receive.setColumn(ds_receive.rowposition,"점포명",rtn[10]);
+				ds_receive.setColumn(ds_receive.rowposition,"주민번호",rtn[18]);
+			}
+			
+}
+
+
+/**
+ * 전체 체크
+ */
+function gf_SetGridCheckAll(obj:Grid, e:GridClickEventInfo)
+{
+
+	var TabGbn = Tab00.tabindex;   
+
+	var insuType = comSys.transNullToEmpty(div_search.cbo_type01.value);
+	
+	var sOrg = "";
+	
+	var dsObj = eval(obj.binddataset);
+	
+	var v_Colid = obj.getCellProperty("body", e.col, "text").replace("bind:", "");
+	
+	gv_IsGridCheckAll = (gv_IsGridCheckAll ? 0 : 1);
+// 	
+// 	switch(TabGbn){
+// 		case "0":
+// 			obj.setCellProperty( "Head", e.col-1, "expr", gv_IsGridCheckAll);
+// 			break;
+// 		case "1":
+// 			obj.setCellProperty( "Head", e.col, "expr", gv_IsGridCheckAll);
+// 			break; 
+// 		}
+	
+	dsObj.enableevent = false;
+	
+	for (var i=0; i<dsObj.getRowCount(); i++) {
+		dsObj.setColumn(i, v_Colid, gv_IsGridCheckAll);
+	}
+	
+	
+	if(e.col == 25 && gv_IsGridCheckAll==0 && TabGbn == 0){
+		for (var i=0; i<dsObj.getRowCount(); i++) {
+		dsObj.setColumn(i, "심사상태", "S01");
+		}
+		
+	}
+	
+	if(e.col == 25 && gv_IsGridCheckAll == 1 && TabGbn == 0){
+		for (var i=0; i<dsObj.getRowCount(); i++) {
+				dsObj.setColumn(i, "심사상태", "S02");
+		}
+		
+	}
+	
+	if(e.col == 24 && gv_IsGridCheckAll==1 && TabGbn == 1){
+		
+		for (var i=0; i<dsObj.getRowCount(); i++) {
+		dsObj.setColumn(i, "심사상태", "S01");
+		}
+		
+	}
+	
+	if(e.col == 24 && gv_IsGridCheckAll == 0 && TabGbn == 1){
+		for (var i=0; i<dsObj.getRowCount(); i++) {
+				dsObj.setColumn(i, "심사상태", "S02");
+		}
+		
+	}
+	
+	if((e.col == 22) && gv_IsGridCheckAll==0){
+		
+		for (var i=0; i<dsObj.getRowCount(); i++) {
+		sOrg = ds_confirm.getColumn(i,"org_보험");
+		dsObj.setColumn(i, "보험상태", sOrg);
+		}
+	
+	}
+	
+	if((e.col == 22) && gv_IsGridCheckAll == 1){
+		if(Base.isEmpty(insuType)){
+			alert("일괄처리할 보험상태를 선택하지않았습니다.");
+			return;
+		}
+	
+		for (var i=0; i<dsObj.getRowCount(); i++) {
+				dsObj.setColumn(i, "보험상태",insuType);
+		}
+
+	}	
+	dsObj.enableevent = true;
+		
+		
+}
+ 
+ // Excel Upload 함수
+function fnc_exUpload(upObj:Dataset) {
+	
+	upObj.clearData();
+	upObj.deleteAll();
+
+	ds_receive.updatecontrol = false;
+	var sPath = comSys.fileDialog("LOAD", "", "");
+    
+    this.setWaitCursor(true, true);
+    
+    var bSucc = comSys.oExtComp.excelMultiImportByIndex(
+        sPath
+        ,[0, upObj.name, 1, 1, 0, 2] // 시트번호, 데이터셋명, 데이터셋컬럼정보 사용여부, 일반숫자표현여부, 소수점사용여부, 시작Row
+    );
+    
+    sta_gridListCnt.text = comSys.getGridRowCntText(upObj);
+    
+    if(upObj.rowcount > 0) {
+		fn_excelMatching();
+	}
+    
+    this.setWaitCursor(false, true);
+    
+    
+}
+
+
+/**
+ * 엑셀 매칭
+ */
+function fn_excelMatching(){
+
+	var sNo_Emp = '';
+	
+	for (var i=0; i<ds_receive.getRowCount(); i++) {
+	
+	 sNo_Emp = comSys.transNullToEmpty(ds_receive.getColumn(i,"사원코드"));
+		
+		if(!Base.isEmpty(sNo_Emp)){
+
+			ds_receive.setRowType(i,Dataset.ROWTYPE_INSERT);
+			
+			ds_excel.filter( "사원코드 == '" + ds_receive.getColumn(i,"사원코드") + "'" );
+			
+			ds_receive.setColumn(i,"소속지점코드",ds_excel.getColumn(0,"점포코드"));
+			ds_receive.setColumn(i,"점포명",ds_excel.getColumn(0,"점포명"));
+			ds_receive.setColumn(i,"직책",ds_excel.getColumn(0,"직책"));
+			ds_receive.setColumn(i,"보험료",0);
+			ds_receive.setColumn(i,"가입가능금액",0);
+			ds_receive.setColumn(i,"가입금액",0);
+			ds_receive.setColumn(i,"심사상태","S01");
+			ds_receive.setColumn(i,"CK_심사","0"); 
+                             
+			                   
+		}
+	}
+}
+
+function fn_search_ALL(sGbn)
+{
+
+    //지점선택필수
+	var aData = div_search.exOrg_dept.getData();
+	if(Base.isEmpty(aData[1].code))
+		{
+            alert(" 지사를 선택하세요 !");
+            return;
+        }
+        
+	var sOutds;
+  	
+	var sDate = div_search.cp_monthCal00.getData();
+    var TabGbn = Tab00.tabindex;    
+	var sCd_Dept =  fn_ogranLastVal(); // 선택한 최종조직코드
+    if (Base.isEmpty(sCd_Dept)) sCd_Dept = fv_deptCode; // 선택이 없으면 기본 회사전체코드 넣어주기.
+  	
+	 ds_input.setColumn(0,"처리구분",sGbn); // 처리구분...
+	 ds_input.setColumn(0,"업적년월",sDate); // TO_DATE 담기
+	 ds_input.setColumn(0,"점포코드",sCd_Dept); 
+	 ds_input.setColumn(0,"탭구분",TabGbn);  
+	 
+	 var sJisaYul;
+	 var sJijumYul;
+	 
+	 switch(TabGbn){
+		case "0":
+			sOutds = "ds_susu=ds_output";   // 수수료
+			sJisaYul = comSys.transZeroToEmpty(Tab00.tabpage1.Edit00.value);
+			ds_input.setColumn(0,"지사지급율",sJisaYul);
+			sJijumYul = comSys.transZeroToEmpty(Tab00.tabpage1.Edit01.value);  
+			ds_input.setColumn(0,"지점공제율",sJijumYul);  
+			break;
+		case "1":
+			sOutds = "ds_promot=ds_output";  // 시책
+			sJisaYul = comSys.transZeroToEmpty(Tab00.tabpage2.Edit00.value);
+			ds_input.setColumn(0,"지사지급율",sJisaYul);
+			sJijumYul = comSys.transZeroToEmpty(Tab00.tabpage2.Edit01.value);  
+			ds_input.setColumn(0,"지점공제율",sJijumYul);  
+			break;
+		case "2":
+			sOutds = "ds_profit=ds_output";    // 손익부분
+			break; 
+		default:;
+		}
+		
+		
+		fsp_clear();
+		fsp_addSearch("pay:JisaProfitPgm_01", false);
+		// connect the server 
+		fsp_callService(
+			""
+			,""
+			,"ds_input=ds_input"	// inDs
+			,sOutds//+" ds_org=ds_output" // outDs
+			,""//+" NO_EMP="+empNo+" DOC_TYPE="+gbnType	// args 
+			,"fn_afterSearch"
+			,true
+			);
+		
+		
+		
+}
+
+ 
+/*===============================================================================
+* 6.각 COMPONENT 별 EVENT 영역
+*=============================================================================*/
+/**
+ * 엑셀 업로드
+ */
+
+function btn_ExcelUP_onclick(obj:Button,  e:ClickEventInfo)
+{
+	fnc_exUpload(ds_receive);
+}
+
+/**
+ * 엑셀 양식받기
+ */
+function btn_ExcelFormDown_onclick(obj:Button,  e:ClickEventInfo)
+{
+	comSys.exportExcel2(grd_list00, "보증보험_양식", "Sheet1", false);
+}
+
+
+/**
+ * 탭별 그리드내 항목별 상세보기... 
+ */
+function Tab00_tabpage1_exGrid00_oncellclick(obj:Grid, e:GridClickEventInfo)
+{	
+   var TabGbn = Tab00.tabindex; 
+       
+   fnc_getDetail(TabGbn,e.col);
+}
+function fnc_getDetail(TabGbn,iCol){
+    var sFspName='';
+    var sDate     = div_search.cp_monthCal00.getData(); // 업적년월 	
+	
+	var nRowType  = ds_susu.getRowType(ds_susu.rowposition);	
+	var sbindDS;
+	var sGbn; 
+	
+	ds_detail1.enableevent=false; 
+    ds_detail1.clearData();
+    ds_detail1.enableevent=true; 
+    
+	if(TabGbn == 0) { // 수수료
+		switch(iCol){
+				case "2" :      // 본사수령수수료 상세내용 
+					sGbn = "1_수수료"; 
+					sFspName = "JisaProfitPgm_02s";
+					sOutData = "ds_detail1=ds_output_01";
+					break;
+				case "12" :
+					sGbn = "1_기타경비1"; 
+					sFspName = "JisaProfitPgm_02s";
+					sOutData = "ds_detail1=ds_output_01";
+					break;
+				case "15" :
+					sGbn = "1_기타경비2"; 
+					sFspName = "JisaProfitPgm_02s";
+					sOutData = "ds_detail1=ds_output_01";
+					break;
+		 } 
+	     var sDeptCode = ds_susu.getColumn(ds_susu.rowposition,"지점");	// 지점코드
+	}
+	if(TabGbn == 1) { // 시책부분 
+		switch(iCol){
+				case "2" :      // 본사수령수수료 상세내용 
+					sGbn = "2_시책총금액"; 
+					sFspName = "JisaProfitPgm_02s";
+					sOutData = "ds_detail2=ds_output_01";
+					break;
+				case "3" :      // 지사시상 상세내용 
+					sGbn = "2_지사시상"; 
+					sFspName = "JisaProfitPgm_02s";
+					sOutData = "ds_detail2=ds_output_01";
+					break;
+				case "7" :
+					sGbn = "2_지역시상"; 
+					sFspName = "JisaProfitPgm_02s";
+					sOutData = "ds_detail2=ds_output_01";
+					break;		
+				case "8" :
+					sGbn = "2_FP시책비"; 
+					sFspName = "JisaProfitPgm_02s";
+					sOutData = "ds_detail2=ds_output_01";
+					break;
+		 }
+		 var sDeptCode = ds_promot.getColumn(ds_promot.rowposition,"지점");	// 지점코드 
+	}  
+	if(TabGbn == 2) { // 손익부분
+		switch(iCol){
+		        case "2" :      // 본사수령수수료 상세내용 
+					sGbn = "1_수수료"; 
+					sFspName = "JisaProfitPgm_02s";
+					sOutData = "ds_detail3=ds_output_01";
+					break;
+				case "7" :      // 시책총금액 상세...
+					sGbn = "3_FP수수료"; 
+					sFspName = "JisaProfitPgm_02s";
+					sOutData = "ds_detail3=ds_output_01";
+					break;
+				case "8" :
+					sGbn = "3_FP시책수수료"; 
+					sFspName = "JisaProfitPgm_02s";
+					sOutData = "ds_detail3=ds_output_01";
+					break;
+				case "10" :
+					sGbn = "1_기타경비1"; 
+					sFspName = "JisaProfitPgm_02s";
+					sOutData = "ds_detail3=ds_output_01";
+					break;
+		 }
+		 var sDeptCode = ds_profit.getColumn(ds_profit.rowposition,"지점");	// 지점코드 
+	} 
+	 ds_in_jisaprofit.setColumn(0,"항목구분",sGbn);  
+	 ds_in_jisaprofit.setColumn(0,"업적년월",sDate);
+	 ds_in_jisaprofit.setColumn(0,"지점코드",sDeptCode); 
+	
+	if (sFspName!=''){
+		fsp_clear();
+		fsp_addSearch("pay:"+sFspName, false);
+		// connect the server 
+		fsp_callService(
+			""
+			,""
+			,"ds_input_01=ds_in_jisaprofit"	// inDs
+			,sOutData	// outDs
+			,""
+			,"fn_afterGridClick"
+			,true
+			);
+	 }
+	 else { // 데이터셋 초기화
+	    if(TabGbn == 0) { // 수수료 
+	       ds_detail1.enableevent=false; 
+	       ds_detail1.clear;
+	       ds_detail1.enableevent=true; 
+	       //Tab00.tabpage1.exGrid01.binddataset="ds_detail00"
+	    }
+	    if(TabGbn == 1) { // 시책
+	       ds_detail2.enableevent=false; 
+	       ds_detail2.clearData();
+	       ds_detail2.enableevent=true; 
+	    }
+	    if(TabGbn == 2) { // 손익
+	       ds_detail3.enableevent=false; 
+	       ds_detail3.clearData();
+	       ds_detail3.enableevent=true; 
+	    }   
+	 }
+	
+ }
+
+
+function fn_afterGridClick(ErrorCode, ErrorMsg)
+{	 
+    var TabGbn = Tab00.tabindex;    
+    switch(TabGbn){
+		case "0":
+		    Tab00.tabpage1.exGrid01.binddataset="ds_detail1"
+			Tab00.tabpage1.exGrid01.createFormat();  
+			break;
+		case "1":
+			Tab00.tabpage2.exGrid01.binddataset="ds_detail2"
+			Tab00.tabpage2.exGrid01.createFormat(); 
+			break; 
+		case "2":
+			Tab00.tabpage3.exGrid01.binddataset="ds_detail3"
+			Tab00.tabpage3.exGrid01.createFormat(); 
+			break;  
+		}
+
+//  
+//    
+//     
+//     
+//      exGrid00.setFormatColProperty(1, "size",0); // 순서3 은 안나오게..   
+//     
+//     //exGrid00.setFormatRowProperty(3,"background", "papayawhip"); 
+//     exGrid00.autofittype="col";
+//     exGrid00.autosizingtype="col";
+//     //ds_list.rowposition=-1;
+// 	sta_gridListCnt.text = comSys.getGridRowCntText(ds_list);
+// 	//trace(exGrid00.getCurFormatString());
+// 	
+// 	 for(var i=0;i<ds_list.colcount;i++){ 
+//         exGrid00.setCellProperty("body", i, "align", "right"); 
+//      }
+}
+
+/**
+ * 전체선택시
+ */
+function Tab00_tabpage1_exGrid00_onheadclick(obj:Grid, e:GridClickEventInfo)
+{
+
+	if (e.col == 25) {
+		gf_SetGridCheckAll(obj, e);
+	}
+}
+
+function Tab00_tabpage2_exGrid00_onheadclick(obj:Grid, e:GridClickEventInfo)
+{
+	if (e.col == 22 || e.col == 24 ) {
+		gf_SetGridCheckAll(obj, e);
+		
+		
+	}
+}
+
+
+/**
+ * 개별선택시
+ */
+function ds_receive_oncolumnchanged(obj:Dataset, e:DSColChangeEventInfo)
+{	
+	if(e.columnid == "CK_심사"){
+		
+		var sCK = ds_receive.getColumn(ds_receive.rowposition,"CK_심사");
+		var sGbn;
+
+		switch(sCK){
+			case "1" :
+				sGbn = "S02";
+				break;
+			case "0" :
+				sGbn = "S01";
+				break;
+		}
+			ds_receive.setColumn(ds_receive.rowposition,"심사상태",sGbn);
+	}
+}
+
+function ds_confirm_oncolumnchanged(obj:Dataset, e:DSColChangeEventInfo)
+{
+
+	
+
+	if(e.columnid == "CK_심사"){
+		var sCK = ds_confirm.getColumn(ds_confirm.rowposition,"CK_심사");
+		var sGbn;
+
+		switch(sCK){
+			case "0" :
+				sGbn = "S02";
+				break;
+			case "1" :
+				sGbn = "S01";
+				break;
+		}
+		
+			ds_confirm.setColumn(ds_confirm.rowposition,"심사상태",sGbn);
+	}
+	
+	
+	else if(e.columnid == "CK_보험"){
+		var sCK = ds_confirm.getColumn(ds_confirm.rowposition,"CK_보험");
+		var insuType = comSys.transNullToEmpty(div_search.cbo_type01.value);
+		var sGbn;
+			
+		if(Base.isEmpty(insuType) && sCK == "1"){
+			alert("일괄처리할 보험상태를 먼저 선택하세요!");
+			return;
+		}
+	
+		switch(sCK){
+			case "1" :
+				sGbn = comSys.transNullToEmpty(div_search.cbo_type01.value);
+				break;
+			case "0" :
+				sGbn = ds_confirm.getColumn(ds_confirm.rowposition,"org_보험");
+				break;
+		}
+			ds_confirm.setColumn(ds_confirm.rowposition,"보험상태",sGbn);
+	}
+	else if(e.columnid == "청구여부" && ds_confirm.getColumn(ds_confirm.rowposition,"청구여부") == 1){
+		// 오늘날짜 가져오기
+	var objDate = new Date();
+		
+		var sDate = objDate.toFormatString("%Y%m%d");
+	
+		ds_confirm.setColumn(ds_confirm.rowposition,"최종청구일자",sDate);
+	
+	}else if(e.columnid == "청구여부" && ds_confirm.getColumn(ds_confirm.rowposition,"청구여부") == 0){
+	
+		ds_confirm.setColumn(ds_confirm.rowposition,"최종청구일자","");
+	}
+	
+	
+}
+
+/**
+ * 송금월 체크
+ */
+function div_search_chk_Target00_onclick(obj:CheckBox,  e:ClickEventInfo)
+{
+	var sCK = div_search.chk_Target00.value;
+	
+	switch(sCK){
+		case "T":
+			div_search.cp_monthCal00.visible = "true";
+			break;
+		case "F":
+			div_search.cp_monthCal00.visible = "false";
+			break;
+	}
+}
+ 
+function btn_03_onclick(obj:Button,  e:ClickEventInfo)
+{ 
+		   
+	  if(comSys.showMsg("지사손익 [시책 부분] 집계를 하시겠습니까?","Q"))
+		{
+		 fn_search_ALL('I');
+		} 
+}
+
+
+/**
+ *  탭이동시 버튼 visible 설정
+ */
+function Tab00_onchanged(obj:Tab, e:TabIndexChangeEventInfo)
+{
+
+	var TabGbn = Tab00.tabindex;   
+	switch(TabGbn){
+		case "0":
+			sta_gridListCnt.text = comSys.getGridRowCntText(ds_susu);
+
+			break;
+		case "1":
+			sta_gridListCnt.text = comSys.getGridRowCntText(ds_confirm);
+			break; 
+		case "2":
+			sta_gridListCnt.text = comSys.getGridRowCntText(ds_send);
+			break; 
+		case "3":
+			sta_gridListCnt.text = comSys.getGridRowCntText(ds_tab04);
+			break; 
+		}
+
+}
+
+/**
+ *  일자조회조건 변경
+ */
+function div_search_chk_gbn_onchanged(obj:CheckBox, e:CheckBoxChangeEventInfo)
+{
+	if(obj.value == 'A'){
+		div_search.sta_riceiveDT.text = "신청일자";
+	}else{
+		div_search.sta_riceiveDT.text = "계약일자";
+	}
+}
+ 
+function Tab00_tabpage1_Button00_onclick(obj:Button,  e:ClickEventInfo)
+{
+   
+   if(comSys.showMsg("지사손익 [수수료 부분] 집계를 하시겠습니까?","Q"))
+    {
+	 fn_search_ALL('I');
+	} 
+}
+
+function ds_susu_onrowposchanged(obj:Dataset, e:DSRowPosChangeEventInfo)
+{     
+     // 컬럼명 찾아서..
+    /*
+     var sColId = Tab00.tabpage1.exGrid00.getBindCellIndex("Body", "본사수령수수료") 
+    switch(sColId){
+		case "2":
+		    fnc_getDetail(sColId); 
+			break;
+		case "1":
+			fnc_getDetail(sColId);
+			break; 
+		case "3":
+			fnc_getDetail(sColId);
+			break;  
+		}    
+	 */
+}
+
+function Tab00_tabpage3_exGrid00_oncellclick(obj:Grid, e:GridClickEventInfo)
+{
+	var TabGbn = Tab00.tabindex;   
+    fnc_getDetail(TabGbn,e.col);
+}
+
+function Tab00_tabpage3_btn_05_onclick(obj:Button,  e:ClickEventInfo)
+{
+	comSys.exportExcel2(Tab00.tabpage3.Grid00, "경비계좌_bizpay_업로드양식", "Sheet1", false);
+}
+
+function ds_susu_oncolumnchanged(obj:Dataset, e:DSColChangeEventInfo)
+{
+	fnc_autoCalc();
+}
+
+function Tab00_tabpage2_exGrid00_oncellclick(obj:Grid, e:GridClickEventInfo)
+{
+	 var TabGbn = Tab00.tabindex;   
+     fnc_getDetail(TabGbn,e.col);
+}
+
+function Tab00_tabpage3_btn_03_onclick(obj:Button,  e:ClickEventInfo)
+{
+		   
+	  if(comSys.showMsg("지사손익 [손익 부분] 집계를 하시겠습니까?","Q"))
+		{
+		 fn_search_ALL('I');
+		} 
+}
+
+function ds_promot_oncolumnchanged(obj:Dataset, e:DSColChangeEventInfo)
+{
+	fnc_autoCalc_tab2();
+}
+
+function ds_profit_oncolumnchanged(obj:Dataset, e:DSColChangeEventInfo)
+{
+	fnc_autoCalc_tab3();
+}
+
+function div_search_Button00_onclick(obj:Button,  e:ClickEventInfo)
+{
+	var GridNam;
+	var sheetNam;
+	var tabGbn = Tab00.tabindex;
+	
+	if (tabGbn == 0){
+	    GridNam = Tab00.tabpage1.exGrid00;
+	}
+	if (tabGbn == 1){
+	    GridNam = Tab00.tabpage2.exGrid00;
+	}
+	if (tabGbn == 2){
+	    GridNam = Tab00.tabpage3.exGrid00;
+	}
+	if(comSys.showMsg(" 엑셀Export 작업을 진행하시겠습니까?","Q")){ 
+		  comSys.exportExcel3(GridNam, "","Sheet1",false);   
+    }
+}
+]]></Script>
+  </Form>
+</FDL>
