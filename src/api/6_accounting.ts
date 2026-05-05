@@ -44,6 +44,21 @@ export const accountingApi = {
     accyymm: string;
   }) => apiClient.get<TransferClose[]>('/v1/accounting/transfer/close', { params }),
 
+  /** FP입금계좌 목록 조회 */
+  getFpAccounts: (params?: {
+    storeCode?: string;
+  }) => apiClient.get('/v1/accounting/transfer/fp-account', { params }),
+
+  /** FC계좌이체 (최종 인별 지급 파일) */
+  getFcTransfer: (params?: {
+    storeCode?: string;
+    performanceMonth?: string;
+    holdStatus?: string;
+    excludeRetired?: string;
+    employeeCode?: string;
+    employeeName?: string;
+  }) => apiClient.get('/v1/accounting/transfer/fc-transfer', { params }),
+
   // ── Hold Person endpoints (/api/v1/accounting/hold-persons) ──
 
   /** 보류자 목록 조회 */
