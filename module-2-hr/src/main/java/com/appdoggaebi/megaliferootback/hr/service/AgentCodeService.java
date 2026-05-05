@@ -121,15 +121,57 @@ public class AgentCodeService {
      */
     public ResponseEmployeeUserInfoPage findAgentCodesResponse(String employeeCode, String insuranceCompanyCode,
                                                                 String agentCode, String settlementStoreCode,
-                                                                String storeCode, Pageable pageable) {
+                                                                String storeCode, String employeeName,
+                                                                String employmentType, Pageable pageable) {
         ResponseEmployeeUserInfoPage response = new ResponseEmployeeUserInfoPage();
         try {
+            // Pre-filter: resolve employee codes matching employeeName/employmentType
+            List<String> nameFilteredEmpCodes = null;
+            if ((employeeName != null && !employeeName.isEmpty()) || (employmentType != null && !employmentType.isEmpty())) {
+                Specification<Employee> empSpec = (root, query, cb) -> {
+                    List<jakarta.persistence.criteria.Predicate> preds = new ArrayList<>();
+                    if (employeeName != null && !employeeName.isEmpty()) {
+                        preds.add(cb.like(root.get("employeeName"), "%" + employeeName + "%"));
+                    }
+                    if (employmentType != null && !employmentType.isEmpty()) {
+                        preds.add(cb.equal(root.get("employmentType"), employmentType));
+                    }
+                    return cb.and(preds.toArray(new jakarta.persistence.criteria.Predicate[0]));
+                };
+                nameFilteredEmpCodes = employeeRepository.findAll(empSpec).stream()
+                        .map(Employee::getEmployeeCode).toList();
+                if (nameFilteredEmpCodes.isEmpty()) {
+                    response.setResult(true);
+                    response.setMessage("조회 성공");
+                    response.setContent(List.of());
+                    response.setTotalElements(0L);
+                    response.setTotalPages(0);
+                    response.setSize(pageable.getPageSize());
+                    response.setCurrentPage(pageable.getPageNumber());
+                    return response;
+                }
+            }
+
             final Set<String> orgEmployeeCodes = resolveOrgEmployeeCodes(storeCode);
 
+            // Combine org filter and name/type filter
+            final List<String> effectiveEmpCodes;
+            if (nameFilteredEmpCodes != null && orgEmployeeCodes != null) {
+                Set<String> combined = new HashSet<>(nameFilteredEmpCodes);
+                combined.retainAll(orgEmployeeCodes);
+                effectiveEmpCodes = new ArrayList<>(combined);
+            } else if (nameFilteredEmpCodes != null) {
+                effectiveEmpCodes = nameFilteredEmpCodes;
+            } else if (orgEmployeeCodes != null) {
+                effectiveEmpCodes = new ArrayList<>(orgEmployeeCodes);
+            } else {
+                effectiveEmpCodes = null;
+            }
+
             List<EmployeeUserInfo> allResults;
-            if (orgEmployeeCodes != null && orgEmployeeCodes.size() > 2000) {
+            if (effectiveEmpCodes != null && effectiveEmpCodes.size() > 2000) {
                 allResults = new ArrayList<>();
-                for (List<String> chunk : partition(orgEmployeeCodes, 2000)) {
+                for (List<String> chunk : partition(effectiveEmpCodes, 2000)) {
                     Specification<EmployeeUserInfo> chunkSpec = buildAgentCodeSpecWithEmpCodes(
                             employeeCode, insuranceCompanyCode, agentCode, settlementStoreCode, chunk);
                     allResults.addAll(employeeUserInfoRepository.findAll(chunkSpec));
@@ -137,7 +179,7 @@ public class AgentCodeService {
             } else {
                 Specification<EmployeeUserInfo> spec = buildAgentCodeSpecWithEmpCodes(
                         employeeCode, insuranceCompanyCode, agentCode, settlementStoreCode,
-                        orgEmployeeCodes != null ? new ArrayList<>(orgEmployeeCodes) : null);
+                        effectiveEmpCodes);
                 allResults = employeeUserInfoRepository.findAll(spec);
             }
 

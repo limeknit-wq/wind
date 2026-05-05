@@ -147,11 +147,23 @@ public class EmployeeService {
     public ResponseEmployeePage findAllResponse(String storeCode, String employeeName, String employeeCode,
                                                  String employmentType, String joinType, String headquartersCode,
                                                  String businessUnitCode, String branchCode, String channel,
-                                                 Pageable pageable) {
+                                                 String dateType, String dateFrom, String dateTo,
+                                                 String closedOrgInclude, Pageable pageable) {
         ResponseEmployeePage response = new ResponseEmployeePage();
         try {
             Specification<Employee> spec = buildEmployeeSpec(storeCode, employeeName, employeeCode,
                     employmentType, joinType, headquartersCode, businessUnitCode, branchCode, channel);
+            // Add date range filter
+            if (dateFrom != null && !dateFrom.isEmpty()) {
+                String field = "resignation".equals(dateType) ? "resignDate" : "joinDate";
+                final String df = dateFrom;
+                spec = spec.and((root, query, cb) -> cb.greaterThanOrEqualTo(root.get(field), df));
+            }
+            if (dateTo != null && !dateTo.isEmpty()) {
+                String field = "resignation".equals(dateType) ? "resignDate" : "joinDate";
+                final String dt = dateTo;
+                spec = spec.and((root, query, cb) -> cb.lessThanOrEqualTo(root.get(field), dt));
+            }
             Page<Employee> page = employeeRepository.findAll(spec, pageable);
             List<DtoEmployee> dtos = enrichWithStoreNames(page.getContent());
             response.setResult(true);
@@ -204,7 +216,7 @@ public class EmployeeService {
                                                             String businessUnitCode, String branchCode,
                                                             String employmentType, String resignedYn,
                                                             String dateFrom, String dateTo,
-                                                            Pageable pageable) {
+                                                            String dateType, Pageable pageable) {
         ResponseEmployeePage response = new ResponseEmployeePage();
         try {
             // 조직 필터: BFS로 하위 점포 조회
@@ -214,6 +226,8 @@ public class EmployeeService {
             }
 
             final Set<String> orgCodes = descendantCodes;
+            // dateType에 따라 날짜 필드 선택 (기본: joinDate)
+            final String dateField = "resignation".equals(dateType) ? "resignDate" : "joinDate";
             Specification<Employee> spec = (root, query, cb) -> {
                 List<Predicate> predicates = new ArrayList<>();
 
@@ -236,12 +250,12 @@ public class EmployeeService {
                 if (resignedYn != null && !resignedYn.isEmpty()) {
                     predicates.add(cb.equal(root.get("resignedYn"), resignedYn));
                 }
-                // 입사일자 범위 필터
+                // dateType에 따라 날짜 필드 선택 (기본: joinDate)
                 if (dateFrom != null && !dateFrom.isEmpty()) {
-                    predicates.add(cb.greaterThanOrEqualTo(root.get("joinDate"), dateFrom));
+                    predicates.add(cb.greaterThanOrEqualTo(root.get(dateField), dateFrom));
                 }
                 if (dateTo != null && !dateTo.isEmpty()) {
-                    predicates.add(cb.lessThanOrEqualTo(root.get("joinDate"), dateTo));
+                    predicates.add(cb.lessThanOrEqualTo(root.get(dateField), dateTo));
                 }
 
                 return cb.and(predicates.toArray(new Predicate[0]));

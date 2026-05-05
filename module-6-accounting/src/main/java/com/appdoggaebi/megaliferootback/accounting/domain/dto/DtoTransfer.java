@@ -35,6 +35,18 @@ public class DtoTransfer {
     private String cdDept06;
     private String cdDept08;
 
+    // 조직명 (점포마스터 조회)
+    private String headquartersName; // 본부명
+    private String branchName;       // 지점명
+
+    // 사원 상세 (HU_PERSON)
+    private String jobPosition;      // 직책
+    private String appointDate;      // 위촉일자
+    private String dismissDate;      // 해촉일자
+
+    // 본사보류 여부 (파생)
+    private String holdStatus;       // 보류/정상
+
     public DtoTransfer(FiFPPREMIUMTRANSFER entity) {
         this.seqno = entity.getSeqno();
         this.accyymm = entity.getAccyymm();

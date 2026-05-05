@@ -961,11 +961,11 @@ public class StatsService {
                                                                String insurerCode, String insurerType,
                                                                String contractStatus, String paymentMethod,
                                                                String productType, String employeeCode,
-                                                               String employmentType) {
+                                                               String employeeName, String employmentType) {
         log.debug("getPerformanceSummary - storeCode: {}, from: {}, to: {}, insurer: {}, insurerType: {}, " +
-                        "contractStatus: {}, paymentMethod: {}, productType: {}, employeeCode: {}, employmentType: {}",
+                        "contractStatus: {}, paymentMethod: {}, productType: {}, employeeCode: {}, employeeName: {}, employmentType: {}",
                 storeCode, contractDateFrom, contractDateTo, insurerCode, insurerType,
-                contractStatus, paymentMethod, productType, employeeCode, employmentType);
+                contractStatus, paymentMethod, productType, employeeCode, employeeName, employmentType);
 
         String perfMonth = toPerformanceMonth(contractDateFrom);
         if (perfMonth == null) return List.of();
@@ -1094,6 +1094,23 @@ public class StatsService {
                     .collect(Collectors.toList());
             prevDetails = prevDetails.stream()
                     .filter(d -> filteredEmpCodes.contains(d.getEmployeeCode()))
+                    .collect(Collectors.toList());
+        }
+
+        // 사원명 필터 (마감 스냅샷 기반 이름 매칭)
+        if (StringUtils.hasText(employeeName)) {
+            Set<String> nameMatchedEmpCodes = new HashSet<>();
+            for (Map.Entry<String, SyClosingEmployeeMaster> entry : closingEmpMap.entrySet()) {
+                SyClosingEmployeeMaster ce = entry.getValue();
+                if (ce != null && ce.getEmployeeName() != null && ce.getEmployeeName().contains(employeeName)) {
+                    nameMatchedEmpCodes.add(entry.getKey());
+                }
+            }
+            details = details.stream()
+                    .filter(d -> nameMatchedEmpCodes.contains(d.getEmployeeCode()))
+                    .collect(Collectors.toList());
+            prevDetails = prevDetails.stream()
+                    .filter(d -> nameMatchedEmpCodes.contains(d.getEmployeeCode()))
                     .collect(Collectors.toList());
         }
 
@@ -2601,12 +2618,12 @@ public class StatsService {
                                                                          String insurerCode, String insurerType,
                                                                          String contractStatus, String paymentMethod,
                                                                          String productType, String employeeCode,
-                                                                         String employmentType,
+                                                                         String employeeName, String employmentType,
                                                                          String orgLevel, String includeSubOrg) {
         ResponsePerformanceOverviewPage response = new ResponsePerformanceOverviewPage();
         try {
             List<DtoPerformanceOverview> list = getPerformanceSummary(storeCode, contractDateFrom, contractDateTo,
-                    insurerCode, insurerType, contractStatus, paymentMethod, productType, employeeCode, employmentType);
+                    insurerCode, insurerType, contractStatus, paymentMethod, productType, employeeCode, employeeName, employmentType);
             response.setResult(true);
             response.setMessage("업적총괄 조회 성공");
             response.setContent(list);

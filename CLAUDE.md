@@ -450,3 +450,69 @@ Mac은 `python3`. `xadl/analysis/` 디렉토리는 환경 간 git 동기화 필�
 
 - xadl 분석은 **Windows** (`C:\Users\SBT\Desktop\megalife\megalife-back`)에서 진행됨
 - 실제 코드 작업은 **Mac** (`/Users/kimkinam/Desktop/megalife/megalife-{back,front}`)
+
+### 프론트엔드 ↔ 블루프린트 매핑
+
+#### 통계관리 (`4_stats/`)
+| 프론트 파일 | 블루프린트 |
+|---|---|
+| `1_DailyReport.tsx` | `Statics__DailyReport_sa.md` (인별), `Statics__DailyReport_sa_org.md` (조직) |
+| `2_PerformanceSummary.tsx` | `Statics__Achievement.md` |
+| `3_InsuranceStatus.tsx` | `Statics__InsurerStatus.md` |
+| `4_MonthlyPerformance.tsx` | `Statics__MonthlyPerformance.md` |
+| `5_DeptRank.tsx` | `Statics__DeptRanking.md` |
+| `6_InsuranceRanking.tsx` | `Statics__InsurerRanking.md` |
+
+#### 계약관리 (`3_contract/`)
+| 프론트 파일 | 블루프린트 |
+|---|---|
+| `0_contract-hq/1_NewContractClosing.tsx` | `Contract__NewContractClose.md` |
+| `0_contract-hq/2_ContractStatusHQ.tsx` | `Contract__ContractStatus.md` |
+| `0_contract-hq/3_ContractStatusOrg.tsx` | `Contract__ContractStatus_org.md` |
+| `0_contract-hq/4_OverdueLapsed.tsx` | `Contract__OverdueLapsed.md` |
+| `0_contract-hq/5_RetentionRate.tsx` | `Contract__RetentionRate.md` |
+| `0_contract-hq/6_RetentionRateHigh.tsx` | `Contract__RetentionRateHigh.md` |
+| `1_contract-bu/1_ContractRegister.tsx` | `Contract__ContractReg_sa.md` |
+| `1_contract-bu/2_ContractStatusBU.tsx` | `Contract__ContractStatus_sa.md` |
+| `1_contract-bu/3_ContractStatusOrg.tsx` | `Contract__ContractStatus_sa_org.md` |
+| `1_contract-bu/4_ContractSimpleRegister.tsx` | `Contract__ContractSimpleReg_sa.md` |
+| `1_contract-bu/5_ShareStatus.tsx` | `Contract__Share.md` |
+| `2_product-compare/1_ConfirmPrint.tsx` | `Contract__ConfirmPrint.md` |
+| `3_collection-transfer/1_CollectionTransfer.tsx` | `Contract__CollectionTransfer.md` |
+
+#### 인사조직 (`2_hr/`)
+| 프론트 파일 | 블루프린트 |
+|---|---|
+| `0_org-basic/1_OrgManagement.tsx` | `HR__OrgMgmt.md` |
+| `0_org-basic/2_OrgStatus.tsx` | `HR__OrgStatus.md` |
+| `0_org-basic/3_InsurerBranchSearch.tsx` | `HR__InsurerBranchSearch.md` |
+| `0_org-basic/4_InsurerBranchManage.tsx` | `HR__InsurerBranchMgmt.md` |
+| `0_org-basic/5_AssocOpen.tsx` | `HR__AssocOpen.md` |
+| `0_org-basic/6_AssocBranchStatus.tsx` | `HR__AssocBranchStatus.md` |
+| `0_org-basic/7_DutyContact.tsx` | `HR__DutyContact.md` |
+| `1_branch-asset/1_InsurerITRequest.tsx` | `HR__InsurerITRequest.md` |
+| `1_branch-asset/2_BranchAssetManage.tsx` | `HR__BranchAssetMgmt.md` |
+| `2_candidate/1_CandidateRegister.tsx` | `HR__CandidateReg.md` |
+| `2_candidate/2_ReentryRequest.tsx` | `HR__ReentryRequest.md` |
+| `3_employee/1_EmployeeInfoAdmin.tsx` | `HR__EmployeeInfoAdmin.md` |
+| `3_employee/2_EmployeeInfo.tsx` | `HR__EmployeeInfo.md` |
+| `3_employee/3_EmployeeStatus.tsx` | `HR__EmployeeStatus.md` |
+| `3_employee/4_BranchHeadcount.tsx` | `HR__BranchHeadcount.md` |
+| `3_employee/5_UserCode.tsx` | `HR__UserCode.md` |
+| `3_employee/6_TrainingManage.tsx` | `HR__TrainingMgmt.md` |
+| `4_insurance-app/1_AppointRequest.tsx` | `HR__AppointRequest.md` |
+| `4_insurance-app/2_AppointManage.tsx` | `HR__AppointMgmt.md` |
+| `4_insurance-app/3_DismissRequest.tsx` | `HR__DismissRequest.md` |
+| `4_insurance-app/4_TransferRequest.tsx` | `HR__TransferRequest.md` |
+| `4_insurance-app/5_BranchCodeRequest.tsx` | `HR__BranchCodeRequest.md` |
+| `4_insurance-app/6_FCPersonnelForm.tsx` | `HR__FCPersonnelForm.md` |
+| `5_resignation/1_ResignManage.tsx` | `HR__ResignMgmt.md` |
+| `6_certificate/1_CertificateManage.tsx` | `HR__CertificateMgmt.md` |
+| `6_certificate/2_FCIncomeReport.tsx` | `HR__FCIncomeReport.md` |
+| `7_financial-guarantee/1_SeoulGuarantee.tsx` | `HR__SeoulGuarantee.md` |
+| `7_financial-guarantee/2_GuaranteeHistory.tsx` | `HR__GuaranteeHistory.md` |
+| `7_financial-guarantee/3_CourtDocument.tsx` | `HR__CourtDocument.md` |
+| `8_office-staff/1_HQAssetManage.tsx` | `HR__HQAssetMgmt.md` |
+| `9_business-support/1_CorpDocRequest.tsx` | `HR__CorpDocRequest.md` |
+| `9_business-support/2_SealLedger.tsx` | `HR__SealLedger.md` |
+| `9_business-support/3_BUPasswordManage.tsx` | `HR__BUPasswordMgmt.md` |

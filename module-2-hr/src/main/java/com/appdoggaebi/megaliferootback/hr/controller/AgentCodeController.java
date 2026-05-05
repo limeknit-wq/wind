@@ -34,9 +34,11 @@ public class AgentCodeController {
             @RequestParam(required = false) String agentCode,
             @RequestParam(required = false) String settlementStoreCode,
             @RequestParam(required = false) String storeCode,
+            @RequestParam(required = false) String employeeName,
+            @RequestParam(required = false) String employmentType,
             @PageableDefault(size = 20) Pageable pageable) {
 
-        return agentCodeService.findAgentCodesResponse(employeeCode, insuranceCompanyCode, agentCode, settlementStoreCode, storeCode, pageable);
+        return agentCodeService.findAgentCodesResponse(employeeCode, insuranceCompanyCode, agentCode, settlementStoreCode, storeCode, employeeName, employmentType, pageable);
     }
 
     /**

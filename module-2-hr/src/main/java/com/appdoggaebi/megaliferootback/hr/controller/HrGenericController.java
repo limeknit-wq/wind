@@ -104,12 +104,16 @@ public class HrGenericController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size,
             @RequestParam(required = false) String insuranceCompanyCode,
+            @RequestParam(required = false) String insurerType,
+            @RequestParam(required = false) String employeeCode,
+            @RequestParam(required = false) String employeeName,
             @RequestParam(required = false) String startDate,
             @RequestParam(required = false) String endDate,
             @RequestParam(required = false) String storeCode) {
 
         Page<Map<String, Object>> result = hrGenericService.getAppointments(
-                insuranceCompanyCode, startDate, endDate, storeCode,
+                insuranceCompanyCode, insurerType, employeeCode, employeeName,
+                startDate, endDate, storeCode,
                 PageRequest.of(page, size));
         return queryPage(result);
     }
@@ -123,10 +127,19 @@ public class HrGenericController {
             @RequestParam(required = false) String startDate,
             @RequestParam(required = false) String endDate,
             @RequestParam(required = false) String storeCode,
-            @RequestParam(required = false) String processingStatus) {
+            @RequestParam(required = false) String processingStatus,
+            @RequestParam(required = false) String category,
+            @RequestParam(required = false) String employeeCode,
+            @RequestParam(required = false) String dateType,
+            @RequestParam(required = false) String employeeCategory,
+            @RequestParam(required = false) String buProcessingStatus,
+            @RequestParam(required = false) String hqProcessingStatus,
+            @RequestParam(required = false) String dismissalCategory) {
 
         Page<Map<String, Object>> result = hrGenericService.getResignations(
                 startDate, endDate, storeCode, processingStatus,
+                category, employeeCode, dateType, employeeCategory,
+                buProcessingStatus, hqProcessingStatus, dismissalCategory,
                 PageRequest.of(page, size));
         return queryPage(result);
     }
@@ -140,10 +153,15 @@ public class HrGenericController {
             @RequestParam(required = false) String startDate,
             @RequestParam(required = false) String endDate,
             @RequestParam(required = false) String storeCode,
-            @RequestParam(required = false) String registrationCategory) {
+            @RequestParam(required = false) String registrationCategory,
+            @RequestParam(required = false) String insuranceCompanyCode,
+            @RequestParam(required = false) String buStatus,
+            @RequestParam(required = false) String hqStatus,
+            @RequestParam(required = false) String employeeCode) {
 
         Page<Map<String, Object>> result = hrGenericService.getInsuranceDismissals(
                 startDate, endDate, storeCode, registrationCategory,
+                insuranceCompanyCode, buStatus, hqStatus, employeeCode,
                 PageRequest.of(page, size));
         return queryPage(result);
     }
@@ -199,9 +217,19 @@ public class HrGenericController {
 
     @GetMapping("/fc-hr-forms")
     public GenericPageResponse getFcHrForms(
-            @RequestParam(required = false) String insuranceCompanyCode) {
+            @RequestParam(required = false) String insuranceCompanyCode,
+            @RequestParam(required = false) String startDate,
+            @RequestParam(required = false) String endDate,
+            @RequestParam(required = false) String storeCode,
+            @RequestParam(required = false) String hqStatus,
+            @RequestParam(required = false) String employeeCode,
+            @RequestParam(required = false) String employeeName,
+            @RequestParam(required = false) String dateType,
+            @RequestParam(required = false) String searchType) {
 
-        List<Map<String, Object>> result = hrGenericService.getFcHrForms(insuranceCompanyCode);
+        List<Map<String, Object>> result = hrGenericService.getFcHrForms(
+                insuranceCompanyCode, startDate, endDate, storeCode,
+                hqStatus, employeeCode, employeeName, dateType, searchType);
         return GenericPageResponse.success(result, (long) result.size(), 1, result.size(), 0);
     }
 
@@ -223,10 +251,14 @@ public class HrGenericController {
             @RequestParam(required = false) String storeCode,
             @RequestParam(required = false) String startMonth,
             @RequestParam(required = false) String endMonth,
-            @RequestParam(required = false) String insuranceCompanyCode) {
+            @RequestParam(required = false) String insuranceCompanyCode,
+            @RequestParam(required = false) String insurerType,
+            @RequestParam(required = false) String employeeCode,
+            @RequestParam(required = false) String employeeName) {
 
         List<Map<String, Object>> result = hrGenericService.getAppointmentEmployees(
-                storeCode, startMonth, endMonth, insuranceCompanyCode);
+                storeCode, startMonth, endMonth, insuranceCompanyCode,
+                insurerType, employeeCode, employeeName);
         return GenericPageResponse.success(result, (long) result.size(), 1, result.size(), 0);
     }
 
@@ -288,10 +320,11 @@ public class HrGenericController {
             @RequestParam(required = false) String employeeCode,
             @RequestParam(required = false) String startDate,
             @RequestParam(required = false) String endDate,
-            @RequestParam(required = false) String storeCode) {
+            @RequestParam(required = false) String storeCode,
+            @RequestParam(required = false) String associationId) {
 
         Page<Map<String, Object>> result = hrGenericService.getContinuingEducation(
-                employeeCode, startDate, endDate, storeCode,
+                employeeCode, startDate, endDate, storeCode, associationId,
                 PageRequest.of(page, size));
         return queryPage(result);
     }
@@ -304,9 +337,19 @@ public class HrGenericController {
             @RequestParam(required = false) String startDate,
             @RequestParam(required = false) String endDate,
             @RequestParam(required = false) String status,
-            @RequestParam(required = false) String renewalTarget) {
+            @RequestParam(required = false) String renewalTarget,
+            @RequestParam(required = false) String enrollmentMethod,
+            @RequestParam(required = false) String remittanceMonth,
+            @RequestParam(required = false) String remittanceStatus,
+            @RequestParam(required = false) String category,
+            @RequestParam(required = false) String employeeCode,
+            @RequestParam(required = false) String employeeName,
+            @RequestParam(required = false) String billingBaseMonth,
+            @RequestParam(required = false) String renewalTargetUse) {
         List<Map<String, Object>> list = hrGenericService.getGuarantees(
-                storeCode, startDate, endDate, status, renewalTarget);
+                storeCode, startDate, endDate, status, renewalTarget,
+                enrollmentMethod, remittanceMonth, remittanceStatus, category,
+                employeeCode, employeeName, billingBaseMonth, renewalTargetUse);
         return GenericPageResponse.success(list, (long) list.size(), 1, list.size(), 0);
     }
 
@@ -505,8 +548,18 @@ public class HrGenericController {
 
     @GetMapping("/bu-passwords")
     public GenericPageResponse getBusinessUnitPasswords(
-            @RequestParam(required = false) String storeCode) {
-        List<Map<String, Object>> list = hrGenericService.getBusinessUnitPasswords(storeCode);
+            @RequestParam(required = false) String storeCode,
+            @RequestParam(required = false) String periodType,
+            @RequestParam(required = false) String startMonth,
+            @RequestParam(required = false) String endMonth,
+            @RequestParam(required = false) String jobGroup,
+            @RequestParam(required = false) String employmentStatus,
+            @RequestParam(required = false) String employeeCode,
+            @RequestParam(required = false) String employeeName,
+            @RequestParam(required = false) String formType) {
+        List<Map<String, Object>> list = hrGenericService.getBusinessUnitPasswords(
+                storeCode, periodType, startMonth, endMonth, jobGroup,
+                employmentStatus, employeeCode, employeeName, formType);
         return GenericPageResponse.success(list, (long) list.size(), 1, list.size(), 0);
     }
 

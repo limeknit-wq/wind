@@ -38,11 +38,16 @@ public class EmployeeController {
             @RequestParam(required = false) String businessUnitCode,
             @RequestParam(required = false) String branchCode,
             @RequestParam(required = false) String channel,
+            @RequestParam(required = false) String dateType,
+            @RequestParam(required = false) String dateFrom,
+            @RequestParam(required = false) String dateTo,
+            @RequestParam(required = false) String closedOrgInclude,
             @PageableDefault(size = 20) Pageable pageable) {
 
         return employeeService.findAllResponse(
                 storeCode, employeeName, employeeCode, employmentType,
-                joinType, headquartersCode, businessUnitCode, branchCode, channel, pageable);
+                joinType, headquartersCode, businessUnitCode, branchCode, channel,
+                dateType, dateFrom, dateTo, closedOrgInclude, pageable);
     }
 
     /**
@@ -67,11 +72,12 @@ public class EmployeeController {
             @RequestParam(required = false) String resignedYn,
             @RequestParam(required = false) String dateFrom,
             @RequestParam(required = false) String dateTo,
+            @RequestParam(required = false) String dateType,
             @PageableDefault(size = 20) Pageable pageable) {
 
         return employeeService.findEmployeeStatusResponse(
                 storeCode, headquartersCode, businessUnitCode, branchCode,
-                employmentType, resignedYn, dateFrom, dateTo, pageable);
+                employmentType, resignedYn, dateFrom, dateTo, dateType, pageable);
     }
 
     /**
