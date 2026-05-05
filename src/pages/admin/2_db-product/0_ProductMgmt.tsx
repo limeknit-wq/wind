@@ -3,7 +3,7 @@ import DataTable from '../../../components/shared/DataTable';
 import FormTable from '../../../components/shared/FormTable';
 import { FormInput, FormSelect, FormDate, FormTextarea } from '../../../components/shared/FormField';
 import { PRODUCT_CATEGORY_OPTIONS, USE_YN_OPTIONS, ALL_INSURANCE_OPTIONS } from '../../../constants/options';
-
+//
 const columns = [
   { key: 'productCode', label: '상품코드', width: 100 },
   { key: 'productName', label: '상품명', width: 160 },
