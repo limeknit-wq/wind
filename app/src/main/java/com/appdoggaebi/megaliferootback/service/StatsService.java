@@ -2624,14 +2624,9 @@ public class StatsService {
                                                                          String insurerCode, String insurerType,
                                                                          String contractStatus, String paymentMethod,
                                                                          String productType, String employeeCode,
-<<<<<<< HEAD
                                                                          String employeeName, String employmentType,
-                                                                         String orgLevel, String includeSubOrg) {
-=======
-                                                                         String employmentType,
                                                                          String orgLevel, String includeSubOrg,
                                                                          String dataSource) {
->>>>>>> 694f8800b732185b16880254b684e87868de49ac
         ResponsePerformanceOverviewPage response = new ResponsePerformanceOverviewPage();
         try {
             List<DtoPerformanceOverview> list = getPerformanceSummary(storeCode, contractDateFrom, contractDateTo,

@@ -197,20 +197,12 @@ public class StatsController {
             @RequestParam(required = false) String productType,
             @RequestParam(required = false) String paymentMethod,
             @RequestParam(required = false) String employeeCode,
-<<<<<<< HEAD
             @RequestParam(required = false) String employeeName,
-            @RequestParam(required = false) String includeSubOrg) {
-
-        return statsService.getPerformanceSummaryResponse(storeCode, contractDateFrom, contractDateTo,
-                insurerCode, insurerType, contractStatus, paymentMethod, productType, employeeCode, employeeName,
-                employmentType, orgLevel, includeSubOrg);
-=======
             @RequestParam(required = false) String includeSubOrg,
             @RequestParam(required = false) String dataSource) {
 
         return statsService.getPerformanceSummaryResponse(storeCode, contractDateFrom, contractDateTo,
-                insurerCode, insurerType, contractStatus, paymentMethod, productType, employeeCode, employmentType,
-                orgLevel, includeSubOrg, dataSource);
->>>>>>> 694f8800b732185b16880254b684e87868de49ac
+                insurerCode, insurerType, contractStatus, paymentMethod, productType, employeeCode, employeeName,
+                employmentType, orgLevel, includeSubOrg, dataSource);
     }
 }
