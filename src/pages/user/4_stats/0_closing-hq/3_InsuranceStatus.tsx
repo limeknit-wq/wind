@@ -4,7 +4,36 @@ import { statsApi } from '../../../../api/4_stats';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
-import { OrgFilter, DateRangeFilter, getStoreCode } from '../../../../components/shared/FilterField';
+import {
+  OrgFilter, DateRangeFilter, SelectFilter, TextFilter,
+  CheckboxFilter, RadioFilter, getStoreCode,
+} from '../../../../components/shared/FilterField';
+import {
+  ALL_INSURANCE_OPTIONS, LIFE_INSURANCE_OPTIONS, NON_LIFE_INSURANCE_OPTIONS,
+  CONTRACT_STATUS_OPTIONS, EMPLOYEE_STATUS_OPTIONS, PAYMENT_CYCLE_OPTIONS,
+} from '../../../../constants/options';
+
+const ORG_LEVEL_OPTIONS = [
+  { label: '사업단', value: '사업단' },
+  { label: '본부', value: '본부' },
+  { label: '지점', value: '지점' },
+  { label: '센터', value: '센터' },
+  { label: '팀', value: '팀' },
+  { label: 'FC', value: 'FC' },
+];
+
+const PRODUCT_TYPE_OPTIONS = [
+  { label: '-전체-', value: '' },
+  { label: '장기', value: '장기' },
+  { label: '일반', value: '일반' },
+  { label: '자동차', value: '자동차' },
+];
+
+const INSURER_TYPE_OPTIONS = [
+  { label: '전체', value: '' },
+  { label: '생보', value: '생보' },
+  { label: '손보', value: '손보' },
+];
 
 const INSURANCE_COMPANY_NAMES: Record<string, string> = {
   ISR101: '교보생명', ISR102: 'DB생명', ISR103: '동양생명', ISR104: '흥국생명',
@@ -20,19 +49,21 @@ const INSURANCE_COMPANY_NAMES: Record<string, string> = {
 };
 
 const baseColumns = [
+  { key: 'orgName', label: '조직', width: 90 },
   { key: 'businessUnit', label: '사업단', width: 80 },
   { key: 'headquarters', label: '본부', width: 80 },
   { key: 'branch', label: '지점', width: 80 },
   { key: 'center', label: '센터(팀)', width: 80 },
   { key: 'team', label: '팀', width: 70 },
+  { key: 'employeeCode', label: '사원코드', width: 80 },
   { key: 'employeeName', label: '사원명', width: 80 },
   {
-    key: 'totalGroup', label: '합계',
+    key: 'totalGroup', label: '생보합계',
     children: [
       { key: 'totalCount', label: '건수', width: 50, align: 'right' as const },
-      { key: 'totalMonthlyPremium', label: '월납보험료', width: 90, align: 'right' as const },
-      { key: 'totalFirstPremium', label: '초회보험료', width: 90, align: 'right' as const },
-      { key: 'totalConverted', label: '환산보험료', width: 90, align: 'right' as const },
+      { key: 'totalMonthlyPremium', label: '월납화보험료', width: 90, align: 'right' as const },
+      { key: 'totalFirstPremium', label: '월초보험료', width: 90, align: 'right' as const },
+      { key: 'totalConverted', label: '환산1', width: 90, align: 'right' as const },
     ],
   },
 ];
@@ -41,9 +72,25 @@ export default function InsuranceStatus() {
   const [rawData, setRawData] = useState<any[]>([]);
   const [flatData, setFlatData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
+
+  // Filter states
   const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
   const [startDate, setStartDate] = useState('2022-01-01');
   const [endDate, setEndDate] = useState('2022-01-31');
+  const [orgLevel, setOrgLevel] = useState('사업단');
+  const [contractStatus, setContractStatus] = useState('');
+  const [employmentType, setEmploymentType] = useState('');
+  const [paymentMethod, setPaymentMethod] = useState('');
+  const [productType, setProductType] = useState('');
+  const [insurerType, setInsurerType] = useState('');
+  const [insurerCode, setInsurerCode] = useState('');
+  const insurerCompanyOptions = useMemo(() => {
+    if (insurerType === '생보') return [{ label: '-전체-', value: '' }, ...LIFE_INSURANCE_OPTIONS];
+    if (insurerType === '손보') return [{ label: '-전체-', value: '' }, ...NON_LIFE_INSURANCE_OPTIONS];
+    return ALL_INSURANCE_OPTIONS;
+  }, [insurerType]);
+  const [employeeCode, setEmployeeCode] = useState('');
+  const [includeSubOrg, setIncludeSubOrg] = useState(false);
 
   const isrCodes = useMemo(() => {
     const codes = new Set<string>();
@@ -61,9 +108,9 @@ export default function InsuranceStatus() {
       label: INSURANCE_COMPANY_NAMES[code] || code,
       children: [
         { key: `isr_${code}_count`, label: '건수', width: 45, align: 'right' as const },
-        { key: `isr_${code}_monthlyPremium`, label: '월납', width: 70, align: 'right' as const },
-        { key: `isr_${code}_firstPremium`, label: '초회', width: 70, align: 'right' as const },
-        { key: `isr_${code}_converted`, label: '환산', width: 70, align: 'right' as const },
+        { key: `isr_${code}_monthlyPremium`, label: '월납화보험료', width: 80, align: 'right' as const },
+        { key: `isr_${code}_firstPremium`, label: '월초보험료', width: 80, align: 'right' as const },
+        { key: `isr_${code}_converted`, label: '환산1', width: 70, align: 'right' as const },
       ],
     }));
     return [...baseColumns, ...isrColumns];
@@ -76,6 +123,15 @@ export default function InsuranceStatus() {
         org: orgValues.filter(Boolean).join(',') || undefined,
         contractDateFrom: startDate || undefined,
         contractDateTo: endDate || undefined,
+        insurerCode: insurerCode || undefined,
+        insurerType: insurerType || undefined,
+        orgLevel: orgLevel || undefined,
+        contractStatus: contractStatus || undefined,
+        employmentType: employmentType || undefined,
+        paymentMethod: paymentMethod || undefined,
+        productType: productType || undefined,
+        employeeCode: employeeCode || undefined,
+        includeSubOrg: includeSubOrg ? 'Y' : undefined,
       });
       const list = res.data || [];
       setRawData(list);
@@ -108,15 +164,34 @@ export default function InsuranceStatus() {
       <FilterArea onSearch={handleSearch} showExcel showCsv>
         <FilterRow>
           <OrgFilter values={orgValues} onChange={setOrgValues} />
+        </FilterRow>
+        <FilterRow>
           <DateRangeFilter
-            label="계약일자"
+            label="조회기간"
             startDate={startDate}
             endDate={endDate}
             onStartDateChange={setStartDate}
             onEndDateChange={setEndDate}
+            quickButtons={['당월', '전월', '전전월', '전체']}
           />
+          <RadioFilter label="조직레벨" name="orgLevel" value={orgLevel} onChange={setOrgLevel} options={ORG_LEVEL_OPTIONS} />
+        </FilterRow>
+        <FilterRow>
+          <SelectFilter label="계약상태" value={contractStatus} onChange={setContractStatus} options={CONTRACT_STATUS_OPTIONS} />
+          <SelectFilter label="재직구분" value={employmentType} onChange={setEmploymentType} options={EMPLOYEE_STATUS_OPTIONS} />
+          <SelectFilter label="납입방법" value={paymentMethod} onChange={setPaymentMethod} options={PAYMENT_CYCLE_OPTIONS} />
+          <SelectFilter label="상품구분" value={productType} onChange={setProductType} options={PRODUCT_TYPE_OPTIONS} />
+        </FilterRow>
+        <FilterRow>
+          <RadioFilter label="보험사" name="insurerType" value={insurerType} onChange={setInsurerType} options={INSURER_TYPE_OPTIONS} />
+          <SelectFilter label="" value={insurerCode} onChange={setInsurerCode} options={insurerCompanyOptions} width={140} />
+          <TextFilter label="사번" value={employeeCode} onChange={setEmployeeCode} width={120} />
+          <CheckboxFilter label="" checked={includeSubOrg} onChange={setIncludeSubOrg} text="조직명포함(엑셀다운용)" />
         </FilterRow>
       </FilterArea>
+
+      <p className="warning-text">※ 통계관리 메뉴 "월납화보험료" 일시납 합산제외 적용</p>
+
       <DataTable columns={columns} data={flatData} title="보험사별현황" totalCount={totalCount} />
     </div>
   );

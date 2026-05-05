@@ -77,6 +77,15 @@ export const statsApi = {
     org?: string;
     contractDateFrom?: string;
     contractDateTo?: string;
+    insurerCode?: string;
+    insurerType?: string;
+    orgLevel?: string;
+    contractStatus?: string;
+    employmentType?: string;
+    paymentMethod?: string;
+    productType?: string;
+    employeeCode?: string;
+    includeSubOrg?: string;
   }) => apiClient.get<InsuranceStatus[]>('/v1/stats/insurance-status', { params }),
 
   // ── 부서별 순위 (Department Ranking) ──
@@ -84,8 +93,15 @@ export const statsApi = {
   /** 부서별 순위 */
   getDeptRanking: (params?: {
     storeCode?: string;
-    performanceMonth?: string;
-    orgLevel?: string;
+    contractDateFrom?: string;
+    contractDateTo?: string;
+    insurerCode?: string;
+    insurerType?: string;
+    rankingType?: string;
+    queryType?: string;
+    contractStatus?: string;
+    paymentMethod?: string;
+    productType?: string;
   }) => apiClient.get<DeptRanking[]>('/v1/stats/dept-ranking', { params }),
 
   // ── 보험사별 순위 (Insurance Ranking) ──
@@ -102,16 +118,33 @@ export const statsApi = {
   getMonthlyPerformance: (params?: {
     storeCode?: string;
     org?: string;
-    performanceMonthFrom?: string;
-    performanceMonthTo?: string;
+    contractDateFrom?: string;
+    contractDateTo?: string;
+    insurerCode?: string;
+    insurerType?: string;
+    productType?: string;
+    contractStatus?: string;
+    employmentType?: string;
+    paymentMethod?: string;
+    employeeCode?: string;
   }) => apiClient.get<MonthlyPerformance[]>('/v1/stats/monthly-performance', { params }),
 
-  // ── 실적 요약 (Performance Summary) ──
+  // ── 업적총괄 (Performance Summary) ──
 
-  /** 실적 요약 */
+  /** 업적총괄 */
   getPerformanceSummary: (params?: {
     storeCode?: string;
-    org?: string;
-    performanceMonth?: string;
+    contractDateFrom?: string;
+    contractDateTo?: string;
+    insurerCode?: string;
+    insurerType?: string;
+    orgLevel?: string;
+    contractStatus?: string;
+    employmentType?: string;
+    productType?: string;
+    paymentMethod?: string;
+    employeeCode?: string;
+    employeeName?: string;
+    includeSubOrg?: string;
   }) => apiClient.get<PerformanceSummary[]>('/v1/stats/performance-summary', { params }),
 };

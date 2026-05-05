@@ -118,8 +118,44 @@ export default function PlannerSidebar() {
     }
   }
 
+  const leaves = Array.from({ length: 10 }, (_, i) => {
+    // 3 leaf shapes for variety
+    const shapes = [
+      // 5-petal blossom
+      <svg key={i} width="28" height="28" viewBox="0 0 24 24" fill="none">
+        <circle cx="12" cy="7" r="4" fill="rgba(255,183,197,0.85)" />
+        <circle cx="7" cy="11" r="4" fill="rgba(255,175,190,0.8)" />
+        <circle cx="10" cy="17" r="4" fill="rgba(255,190,200,0.8)" />
+        <circle cx="14" cy="17" r="4" fill="rgba(255,185,195,0.8)" />
+        <circle cx="17" cy="11" r="4" fill="rgba(255,178,192,0.8)" />
+        <circle cx="12" cy="12" r="2.5" fill="rgba(255,220,230,0.9)" />
+      </svg>,
+      // small petal
+      <svg key={i} width="18" height="18" viewBox="0 0 24 24" fill="none">
+        <ellipse cx="12" cy="8" rx="5" ry="7" fill="rgba(255,192,203,0.8)" />
+        <ellipse cx="12" cy="8" rx="2" ry="7" fill="rgba(255,220,230,0.6)" />
+      </svg>,
+      // round blossom
+      <svg key={i} width="22" height="22" viewBox="0 0 24 24" fill="none">
+        <circle cx="12" cy="6" r="3.5" fill="rgba(255,175,190,0.8)" />
+        <circle cx="7.5" cy="10.5" r="3.5" fill="rgba(255,185,200,0.75)" />
+        <circle cx="16.5" cy="10.5" r="3.5" fill="rgba(255,180,195,0.75)" />
+        <circle cx="9" cy="16" r="3.5" fill="rgba(255,190,205,0.75)" />
+        <circle cx="15" cy="16" r="3.5" fill="rgba(255,188,200,0.75)" />
+        <circle cx="12" cy="11" r="2" fill="rgba(255,230,235,0.9)" />
+      </svg>,
+    ];
+    return (
+      <div key={i} className="ps-leaf">
+        {shapes[i % shapes.length]}
+      </div>
+    );
+  });
+
   return (
     <aside className="planner-sidebar">
+      <div className="ps-tree-bg" />
+      <div className="ps-leaves">{leaves}</div>
       <div className="ps-logo" onClick={() => navigate('/planner/dashboard')}>
         <img className="ps-logo-mark" src="/logo_img.svg" alt="ROOT 로고 마크" width={28} height={28} />
         <img className="ps-logo-word" src="/logo.svg" alt="ROOT" />

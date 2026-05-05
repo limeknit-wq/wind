@@ -1,15 +1,40 @@
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { statsApi } from '../../../../api/4_stats';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
-import { OrgFilter, MonthFilter, SelectFilter, getStoreCode } from '../../../../components/shared/FilterField';
+import {
+  OrgFilter, DateRangeFilter, SelectFilter, RadioFilter, getStoreCode,
+} from '../../../../components/shared/FilterField';
+import {
+  ALL_INSURANCE_OPTIONS, LIFE_INSURANCE_OPTIONS, NON_LIFE_INSURANCE_OPTIONS,
+  CONTRACT_STATUS_OPTIONS, PAYMENT_CYCLE_OPTIONS,
+} from '../../../../constants/options';
 
-const ORG_LEVEL_OPTIONS = [
-  { label: '본부', value: '' },
-  { label: '지점', value: '지점' },
-  { label: '센터', value: '센터' },
+const RANKING_TYPE_OPTIONS = [
+  { label: '총건수', value: '총건수' },
+  { label: '월납화보험료', value: '월납화보험료' },
+  { label: '초회보험료', value: '초회보험료' },
+  { label: '환산보험료', value: '환산보험료' },
+];
+
+const QUERY_TYPE_OPTIONS = [
+  { label: '사원', value: '사원' },
+  { label: '조직', value: '조직' },
+];
+
+const PRODUCT_TYPE_OPTIONS = [
+  { label: '-전체-', value: '' },
+  { label: '장기', value: '장기' },
+  { label: '일반', value: '일반' },
+  { label: '자동차', value: '자동차' },
+];
+
+const INSURER_TYPE_OPTIONS = [
+  { label: '전체', value: '' },
+  { label: '생보', value: '생보' },
+  { label: '손보', value: '손보' },
 ];
 
 const columns = [
@@ -18,39 +43,40 @@ const columns = [
   { key: 'headquarters', label: '본부', width: 80 },
   { key: 'branch', label: '지점', width: 80 },
   { key: 'center', label: '센터(팀)', width: 80 },
+  { key: 'employeeCode', label: '사원코드', width: 80 },
   { key: 'employeeName', label: '사원명', width: 80 },
   {
-    key: 'totalGroup', label: '합계',
+    key: 'totalGroup', label: '생손보 장기업적',
     children: [
       { key: 'totalPremium', label: '보험료', width: 100, align: 'right' as const },
-      { key: 'totalConverted', label: '환산보험료', width: 100, align: 'right' as const },
+      { key: 'totalConverted', label: '환산', width: 100, align: 'right' as const },
     ],
   },
   {
-    key: 'life', label: '생보',
+    key: 'life', label: '생보업적',
     children: [
       { key: 'lifeCount', label: '건수', width: 50, align: 'right' as const },
-      { key: 'lifeMonthlyPremium', label: '월납보험료', width: 90, align: 'right' as const },
+      { key: 'lifeMonthlyPremium', label: '월납화보험료', width: 90, align: 'right' as const },
       { key: 'lifeFirstPremium', label: '초회보험료', width: 90, align: 'right' as const },
-      { key: 'lifeMonthlyInsurance', label: '월순보험료', width: 90, align: 'right' as const },
-      { key: 'lifeConverted', label: '환산보험료', width: 90, align: 'right' as const },
+      { key: 'lifeMonthlyInsurance', label: '월납보험료', width: 90, align: 'right' as const },
+      { key: 'lifeConverted', label: '환산', width: 90, align: 'right' as const },
     ],
   },
   {
-    key: 'nonLife', label: '손보(장기)',
+    key: 'nonLife', label: '손보(장기)업적',
     children: [
       { key: 'nonLifeCount', label: '건수', width: 50, align: 'right' as const },
-      { key: 'nonLifeMonthlyPremium', label: '월납보험료', width: 90, align: 'right' as const },
+      { key: 'nonLifeMonthlyPremium', label: '월납화보험료', width: 90, align: 'right' as const },
       { key: 'nonLifeFirstPremium', label: '초회보험료', width: 90, align: 'right' as const },
-      { key: 'nonLifeMonthlyInsurance', label: '월순보험료', width: 90, align: 'right' as const },
-      { key: 'nonLifeConverted', label: '환산보험료', width: 90, align: 'right' as const },
+      { key: 'nonLifeMonthlyInsurance', label: '월납보험료', width: 90, align: 'right' as const },
+      { key: 'nonLifeConverted', label: '환산', width: 90, align: 'right' as const },
     ],
   },
   {
     key: 'auto', label: '자동차',
     children: [
       { key: 'autoCount', label: '건수', width: 50, align: 'right' as const },
-      { key: 'autoMonthlyPremium', label: '월납보험료', width: 90, align: 'right' as const },
+      { key: 'autoMonthlyPremium', label: '월납화보험료', width: 90, align: 'right' as const },
       { key: 'autoFirstPremium', label: '초회보험료', width: 90, align: 'right' as const },
     ],
   },
@@ -58,7 +84,7 @@ const columns = [
     key: 'general', label: '일반',
     children: [
       { key: 'generalCount', label: '건수', width: 50, align: 'right' as const },
-      { key: 'generalMonthlyPremium', label: '월납보험료', width: 90, align: 'right' as const },
+      { key: 'generalMonthlyPremium', label: '월납화보험료', width: 90, align: 'right' as const },
       { key: 'generalFirstPremium', label: '초회보험료', width: 90, align: 'right' as const },
     ],
   },
@@ -67,18 +93,40 @@ const columns = [
 export default function DeptRank() {
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
+
+  // Filter states
   const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
-  const [performanceMonth, setPerformanceMonth] = useState('');
-  const [orgLevel, setOrgLevel] = useState('');
+  const [startDate, setStartDate] = useState('2022-01-01');
+  const [endDate, setEndDate] = useState('2022-01-31');
+  const [rankingType, setRankingType] = useState('총건수');
+  const [queryType, setQueryType] = useState('사원');
+  const [contractStatus, setContractStatus] = useState('');
+  const [paymentMethod, setPaymentMethod] = useState('');
+  const [insurerType, setInsurerType] = useState('');
+  const [insurerCode, setInsurerCode] = useState('');
+  const insurerCompanyOptions = useMemo(() => {
+    if (insurerType === '생보') return [{ label: '-전체-', value: '' }, ...LIFE_INSURANCE_OPTIONS];
+    if (insurerType === '손보') return [{ label: '-전체-', value: '' }, ...NON_LIFE_INSURANCE_OPTIONS];
+    return ALL_INSURANCE_OPTIONS;
+  }, [insurerType]);
+  const [productType, setProductType] = useState('');
 
   const fetchData = async () => {
     try {
       const res = await statsApi.getDeptRanking({
         storeCode: getStoreCode(orgValues),
-        performanceMonth: performanceMonth || undefined,
-        orgLevel: orgLevel || undefined,
+        contractDateFrom: startDate || undefined,
+        contractDateTo: endDate || undefined,
+        insurerCode: insurerCode || undefined,
+        insurerType: insurerType || undefined,
+        rankingType: rankingType || undefined,
+        queryType: queryType || undefined,
+        contractStatus: contractStatus || undefined,
+        paymentMethod: paymentMethod || undefined,
+        productType: productType || undefined,
       });
-      const list = res.data || [];
+      const d = res.data as any;
+      const list = Array.isArray(d) ? d : Array.isArray(d?.content) ? d.content : [];
       setData(list);
       setTotalCount(list.length);
     } catch (error) {
@@ -95,10 +143,32 @@ export default function DeptRank() {
       <FilterArea onSearch={handleSearch} showExcel showCsv>
         <FilterRow>
           <OrgFilter values={orgValues} onChange={setOrgValues} />
-          <MonthFilter label="업적월" value={performanceMonth} onChange={setPerformanceMonth} />
-          <SelectFilter label="조직구분" value={orgLevel} onChange={setOrgLevel} options={ORG_LEVEL_OPTIONS} width={100} />
+        </FilterRow>
+        <FilterRow>
+          <DateRangeFilter
+            label="조회기간"
+            startDate={startDate}
+            endDate={endDate}
+            onStartDateChange={setStartDate}
+            onEndDateChange={setEndDate}
+            quickButtons={['당월', '전월', '전전월', '전체']}
+          />
+          <SelectFilter label="순위구분" value={rankingType} onChange={setRankingType} options={RANKING_TYPE_OPTIONS} />
+          <SelectFilter label="조회구분" value={queryType} onChange={setQueryType} options={QUERY_TYPE_OPTIONS} />
+        </FilterRow>
+        <FilterRow>
+          <SelectFilter label="계약상태" value={contractStatus} onChange={setContractStatus} options={CONTRACT_STATUS_OPTIONS} />
+          <SelectFilter label="납입방법" value={paymentMethod} onChange={setPaymentMethod} options={PAYMENT_CYCLE_OPTIONS} />
+          <SelectFilter label="상품구분" value={productType} onChange={setProductType} options={PRODUCT_TYPE_OPTIONS} />
+        </FilterRow>
+        <FilterRow>
+          <RadioFilter label="보험사" name="insurerType" value={insurerType} onChange={setInsurerType} options={INSURER_TYPE_OPTIONS} />
+          <SelectFilter label="" value={insurerCode} onChange={setInsurerCode} options={insurerCompanyOptions} width={140} />
         </FilterRow>
       </FilterArea>
+
+      <p className="warning-text">※ 통계관리 메뉴 "월납화보험료" 일시납 합산제외 적용</p>
+
       <DataTable columns={columns} data={data} title="부문별업적순위" totalCount={totalCount} />
     </div>
   );

@@ -1,5 +1,5 @@
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { statsApi } from '../../../../api/4_stats';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
@@ -8,6 +8,7 @@ import {
   OrgFilter, DateRangeFilter, SelectFilter, TextFilter,
   CheckboxFilter, RadioFilter, getStoreCode,
 } from '../../../../components/shared/FilterField';
+import { ALL_INSURANCE_OPTIONS, LIFE_INSURANCE_OPTIONS, NON_LIFE_INSURANCE_OPTIONS } from '../../../../constants/options';
 
 const ORG_LEVEL_OPTIONS = [
   { label: '사업단', value: '사업단' },
@@ -30,9 +31,6 @@ const INSURER_TYPE_OPTIONS = [
   { label: '손보', value: '손보' },
 ];
 
-const INSURER_COMPANY_OPTIONS = [
-  { label: '전체', value: '' },
-];
 
 const dataGroups = [
   {
@@ -115,7 +113,6 @@ const detailColumns = [
   { key: 'productType', label: '상품종류', width: 80 },
   { key: 'monthlyPremium', label: '월납화보험료', width: 100, align: 'right' as const },
   { key: 'paidPremium', label: '납입보험료', width: 100, align: 'right' as const },
-  { key: 'convertedPremium', label: '환산보험료', width: 100, align: 'right' as const },
   { key: 'adjustedConverted', label: '조정환산액', width: 90, align: 'right' as const },
   { key: 'paymentMethod', label: '납입방법', width: 80 },
   { key: 'contractDate', label: '계약일자', width: 90 },
@@ -124,6 +121,9 @@ const detailColumns = [
   { key: 'contractor', label: '계약자', width: 80 },
   { key: 'division', label: '사업단', width: 80 },
   { key: 'headquarters', label: '본부', width: 80 },
+  { key: 'branch', label: '지점', width: 80 },
+  { key: 'center', label: '센터', width: 80 },
+  { key: 'team', label: '팀', width: 80 },
 ];
 
 export default function DailyReport() {
@@ -142,6 +142,11 @@ export default function DailyReport() {
   const [contractType, setContractType] = useState('');
   const [insurerType, setInsurerType] = useState('');
   const [insurerCode, setInsurerCode] = useState('');
+  const insurerCompanyOptions = useMemo(() => {
+    if (insurerType === '생보') return [{ label: '-전체-', value: '' }, ...LIFE_INSURANCE_OPTIONS];
+    if (insurerType === '손보') return [{ label: '-전체-', value: '' }, ...NON_LIFE_INSURANCE_OPTIONS];
+    return ALL_INSURANCE_OPTIONS;
+  }, [insurerType]);
   const [employeeName, setEmployeeName] = useState('');
   const [includeSubOrg, setIncludeSubOrg] = useState(false);
 
@@ -215,7 +220,7 @@ export default function DailyReport() {
         </FilterRow>
         <FilterRow>
           <RadioFilter label="보험사" name="insurerType" value={insurerType} onChange={setInsurerType} options={INSURER_TYPE_OPTIONS} />
-          <SelectFilter label="" value={insurerCode} onChange={setInsurerCode} options={INSURER_COMPANY_OPTIONS} width={140} />
+          <SelectFilter label="" value={insurerCode} onChange={setInsurerCode} options={insurerCompanyOptions} width={140} />
           <TextFilter label="사원" value={employeeName} onChange={setEmployeeName} width={120} />
           <CheckboxFilter label="" checked={includeSubOrg} onChange={setIncludeSubOrg} text="조직포함(역슬다운)" />
         </FilterRow>
