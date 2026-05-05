@@ -6,7 +6,7 @@ import { COLORS, FONT } from './tokens';
  * INDEX4·INDEX5·INDEX3에서 사용될 위험도 표기·차트 형식을 본 페이지에서 미리 안내.
  * 의료비 예측 차트는 sample 수치라 실제 보고서 페이지 전까지 placeholder로만.
  *
- * 페이지 안에 모든 콘텐츠가 들어가야 함 → <Page wrap={false}> + 섹션별 spacing 타이트하게.
+ * 페이지 안에 모든 콘텐츠가 들어가야 함 → <Page> + 섹션별 spacing 타이트하게.
  * 5등급은 좌우 분할(원형 배지 / 설명 박스)로 공간 절약.
  */
 
@@ -42,27 +42,27 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.bgPrimary,
     fontFamily: FONT.family,
     color: COLORS.text,
-    paddingTop: 40,
+    paddingTop: 42,
     paddingHorizontal: 50,
-    paddingBottom: 40,
+    paddingBottom: 42,
   },
   section: {
-    marginBottom: 18,
+    marginBottom: 22,
   },
   sectionLast: {
     marginBottom: 0,
   },
   sectionTitle: {
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: FONT.weight.bold,
     color: COLORS.text,
     marginBottom: 6,
   },
   sectionDesc: {
-    fontSize: 9,
+    fontSize: 9.5,
     color: COLORS.textSecondary,
     lineHeight: 1.6,
-    marginBottom: 10,
+    marginBottom: 12,
   },
   emphasis: {
     fontWeight: FONT.weight.semibold,
@@ -73,16 +73,16 @@ const styles = StyleSheet.create({
   gradeRailLabel: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 6,
+    marginBottom: 10,
   },
   gradeRailLabelBar: {
     width: 3,
-    height: 12,
+    height: 14,
     backgroundColor: COLORS.primary,
-    marginRight: 6,
+    marginRight: 8,
   },
   gradeRailLabelText: {
-    fontSize: 10.5,
+    fontSize: 12,
     fontWeight: FONT.weight.semibold,
     color: COLORS.text,
   },
@@ -90,17 +90,17 @@ const styles = StyleSheet.create({
   // 8등급 가로 배너
   diseaseRail: {
     flexDirection: 'row',
-    gap: 3,
-    marginBottom: 10,
+    gap: 4,
+    marginBottom: 14,
   },
   diseaseChip: {
     flex: 1,
-    paddingVertical: 5,
+    paddingVertical: 7,
     borderRadius: 4,
     alignItems: 'center',
   },
   diseaseChipText: {
-    fontSize: 9.5,
+    fontSize: 10.5,
     fontWeight: FONT.weight.bold,
     color: COLORS.textOnPrimary,
   },
@@ -109,7 +109,7 @@ const styles = StyleSheet.create({
   gradeBox: {
     border: BORDER,
     borderRadius: 4,
-    paddingVertical: 10,
+    paddingVertical: 11,
     paddingHorizontal: 14,
     flexDirection: 'row',
     gap: 14,
@@ -122,49 +122,42 @@ const styles = StyleSheet.create({
   },
   gradeItem: { flexDirection: 'column' },
   gradeName: {
-    fontSize: 9.5,
+    fontSize: 10,
     fontWeight: FONT.weight.bold,
     color: COLORS.text,
   },
   gradeDesc: {
-    fontSize: 8.5,
+    fontSize: 9,
     color: COLORS.textSecondary,
     lineHeight: 1.5,
     marginTop: 1,
   },
 
-  // 5등급 — 좌우 분할
-  cancerSplit: {
+  // 5등급 — 위(원형 배지 가로) → 아래(설명 박스 5행 한 줄)
+  cancerRailFull: {
     flexDirection: 'row',
     gap: 14,
-  },
-  cancerLeft: {
-    flex: 1,
-    flexDirection: 'column',
-    justifyContent: 'center',
-  },
-  cancerRail: {
-    flexDirection: 'row',
-    gap: 6,
-    paddingTop: 4,
+    paddingHorizontal: 4,
+    paddingVertical: 8,
+    marginBottom: 10,
+    justifyContent: 'flex-start',
   },
   cancerBadge: {
-    width: 40, height: 40, borderRadius: 20,
+    width: 52, height: 52, borderRadius: 26,
     alignItems: 'center', justifyContent: 'center',
   },
   cancerBadgeText: {
-    fontSize: 9,
+    fontSize: 10.5,
     fontWeight: FONT.weight.bold,
     color: COLORS.textOnPrimary,
   },
-  cancerRight: {
-    flex: 1.5,
+  cancerDescBox: {
     border: BORDER,
     borderRadius: 4,
-    paddingVertical: 10,
-    paddingHorizontal: 14,
+    paddingVertical: 11,
+    paddingHorizontal: 16,
     flexDirection: 'column',
-    gap: 5,
+    gap: 6,
     backgroundColor: COLORS.bgPrimary,
   },
   cancerListRow: {
@@ -172,21 +165,21 @@ const styles = StyleSheet.create({
     alignItems: 'baseline',
   },
   cancerListLabel: {
-    width: 38,
-    fontSize: 9.5,
+    width: 50,
+    fontSize: 10.5,
     fontWeight: FONT.weight.bold,
     color: COLORS.text,
   },
   cancerListSep: {
-    fontSize: 9.5,
+    fontSize: 10.5,
     color: COLORS.textMuted,
     marginRight: 6,
   },
   cancerListDesc: {
     flex: 1,
-    fontSize: 8.5,
+    fontSize: 10,
     color: COLORS.textSecondary,
-    lineHeight: 1.45,
+    lineHeight: 1.5,
   },
 
   // 의료비 차트 (좌) + 설명 (우)
@@ -195,18 +188,18 @@ const styles = StyleSheet.create({
     gap: 14,
   },
   chartWrap: {
-    flex: 1,
+    flex: 1.4,
     border: BORDER,
     borderRadius: 4,
-    paddingVertical: 10,
-    paddingHorizontal: 12,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
     backgroundColor: COLORS.bgPrimary,
   },
   legendRow: {
     flexDirection: 'row',
     justifyContent: 'flex-start',
-    gap: 10,
-    marginBottom: 6,
+    gap: 12,
+    marginBottom: 8,
   },
   legendItem: {
     flexDirection: 'row',
@@ -214,51 +207,52 @@ const styles = StyleSheet.create({
     gap: 3,
   },
   legendDot: {
-    width: 7, height: 7, borderRadius: 1,
+    width: 8, height: 8, borderRadius: 1,
   },
   legendText: {
-    fontSize: 7.5,
+    fontSize: 8.5,
     color: COLORS.textSecondary,
     marginLeft: 3,
   },
   barRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 5,
+    marginBottom: 6,
   },
   barLabel: {
-    width: 46,
-    fontSize: 8.5,
+    width: 54,
+    fontSize: 9.5,
     color: COLORS.textSecondary,
     fontWeight: FONT.weight.semibold,
   },
   barCol: {
     flex: 1,
     flexDirection: 'column',
-    gap: 2,
+    gap: 3,
   },
   barLine: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: 5,
   },
   barFill: {
-    height: 7,
-    borderRadius: 1,
+    height: 9,
+    borderRadius: 2,
   },
   barAmount: {
-    fontSize: 7.5,
+    fontSize: 8.5,
     color: COLORS.textSecondary,
+    fontWeight: FONT.weight.semibold,
   },
   medicalTextCol: {
     flex: 1,
-    paddingTop: 2,
+    paddingTop: 4,
   },
   medicalText: {
-    fontSize: 9,
+    fontSize: 10,
     color: COLORS.textSecondary,
-    lineHeight: 1.6,
-    marginBottom: 4,
+    lineHeight: 1.7,
+    marginBottom: 6,
   },
 });
 
@@ -266,7 +260,7 @@ export default function RiskGuidePage() {
   const medMax = Math.max(...SAMPLE_MEDICAL_BARS.flatMap((b) => [b.myAmount, b.peerAmount]));
 
   return (
-    <Page size="A4" style={styles.page} wrap={false}>
+    <Page size="A4" style={styles.page}>
       {/* 질병 위험도 분석 */}
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>질병 위험도 분석</Text>
@@ -315,29 +309,25 @@ export default function RiskGuidePage() {
           <Text style={styles.emphasis}>5등급으로 표시</Text>합니다. 각 암종별 위험도와 발생률 통계 및 예방 가이드를 제공합니다.
         </Text>
 
-        <View style={styles.cancerSplit}>
-          <View style={styles.cancerLeft}>
-            <View style={styles.gradeRailLabel}>
-              <View style={styles.gradeRailLabelBar} />
-              <Text style={styles.gradeRailLabelText}>위험도 5등급</Text>
+        <View style={styles.gradeRailLabel}>
+          <View style={styles.gradeRailLabelBar} />
+          <Text style={styles.gradeRailLabelText}>위험도 5등급</Text>
+        </View>
+        <View style={styles.cancerRailFull}>
+          {CANCER_GRADES.map((g) => (
+            <View key={g.label} style={[styles.cancerBadge, { backgroundColor: g.color }]}>
+              <Text style={styles.cancerBadgeText}>{g.label}</Text>
             </View>
-            <View style={styles.cancerRail}>
-              {CANCER_GRADES.map((g) => (
-                <View key={g.label} style={[styles.cancerBadge, { backgroundColor: g.color }]}>
-                  <Text style={styles.cancerBadgeText}>{g.label}</Text>
-                </View>
-              ))}
+          ))}
+        </View>
+        <View style={styles.cancerDescBox}>
+          {CANCER_GRADES.map((g) => (
+            <View key={g.label} style={styles.cancerListRow}>
+              <Text style={styles.cancerListLabel}>{g.label}</Text>
+              <Text style={styles.cancerListSep}>:</Text>
+              <Text style={styles.cancerListDesc}>{g.description}</Text>
             </View>
-          </View>
-          <View style={styles.cancerRight}>
-            {CANCER_GRADES.map((g) => (
-              <View key={g.label} style={styles.cancerListRow}>
-                <Text style={styles.cancerListLabel}>{g.label}</Text>
-                <Text style={styles.cancerListSep}>:</Text>
-                <Text style={styles.cancerListDesc}>{g.description}</Text>
-              </View>
-            ))}
-          </View>
+          ))}
         </View>
       </View>
 
@@ -401,6 +391,7 @@ export default function RiskGuidePage() {
           </View>
         </View>
       </View>
+    <View style={{ flexGrow: 1 }} />
     </Page>
   );
 }

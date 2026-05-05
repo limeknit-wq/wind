@@ -8,8 +8,18 @@ import HoldingsSummary from './HoldingsSummary';
 import OnePageCoverage from './OnePageCoverage';
 import ContractDetailPage from './ContractDetailPage';
 import HoldingsAppendix from './HoldingsAppendix';
+import BioAgePage from './BioAgePage';
+import IndexOverallDisease from './IndexOverallDisease';
+import IndexOverallCancer from './IndexOverallCancer';
+import IndexOverallMedical from './IndexOverallMedical';
+import IndexOverallRetirement from './IndexOverallRetirement';
+import DiseasePage from './DiseasePage';
+import CancerPage from './CancerPage';
+import { AppendixStatsAndAnticancer, AppendixAdvancedAndActualLoss } from './IndexAppendix';
+import { DISEASE_DETAILS } from './disease-data';
+import { CANCER_DETAILS } from './cancer-data';
 import { isHoldingDisplayed } from './mapper';
-import type { InsurageReport } from '../../../types/insurage';
+import type { DiseaseRiskItem, CancerRiskItem, InsurageReport, DiseaseRisks, CancerRisks } from '../../../types/insurage';
 
 registerFonts();
 
@@ -18,7 +28,7 @@ export interface ReportProps {
 }
 
 export default function Report({ report }: ReportProps) {
-  const { customer, insurance } = report;
+  const { customer, insurance, estimates } = report;
 
   const meta: ReportMeta = {
     customerName: customer.name,
@@ -31,8 +41,6 @@ export default function Report({ report }: ReportProps) {
     branchName: customer.branchName ?? '-',
   };
 
-  // 보험현황 분석 페이지: 정상 매월/일시납 정액 (자동차는 보장분석 대상 외)
-  // 계약년월 오래된 순 — 보유계약 리스트와 동일 정렬 유지
   const detailContracts = insurance.contracts
     .filter(isHoldingDisplayed)
     .sort((a, b) => (a.startDate ?? '').localeCompare(b.startDate ?? ''));
@@ -44,14 +52,13 @@ export default function Report({ report }: ReportProps) {
       creator="MEGALIFE ROOT"
       producer="MEGALIFE ROOT"
     >
+      {/* 표지 + 소개 + 위험도 가이드 */}
       <Cover meta={meta} />
       <IntroPage />
       <RiskGuidePage />
-      <IndexCover
-        index={1}
-        titleKo="보유계약 리스트"
-        titleEn="List of holding contracts"
-      />
+
+      {/* INDEX1 — 보유계약 리스트 */}
+      <IndexCover index={1} titleKo="보유계약 리스트" titleEn="List of holding contracts" />
       <HoldingsSummary customer={customer} report={report} />
       <OnePageCoverage contracts={insurance.contracts} />
       {detailContracts.map((c, i) => (
@@ -62,7 +69,78 @@ export default function Report({ report }: ReportProps) {
         />
       ))}
       <HoldingsAppendix />
-      {/* TODO: INDEX2 생체나이 / INDEX3 종합 / INDEX4 질병 / INDEX5 암 / INDEX6 부록 */}
+
+      {/* INDEX2 — 생체나이 */}
+      <IndexCover
+        index={2}
+        titleKo="생체나이 분석"
+        titleEn="Biological Age Analysis"
+        footnoteHeading="생체나이 측정 결과"
+        footnoteBody="생체나이는 건강검진결과와 질병진단 및 약물치료 여부, 음주, 흡연, 운동습관, 진료 및 투약 일수를 종합적으로 분석한 건강 지표입니다. 주민등록나이보다 실제 건강과 노화 상태를 더욱 정확하게 반영하며, 동일 성·연령 군과 비교한 상대적인 건강상태를 '나이'로 표현합니다."
+      />
+      <BioAgePage report={report} />
+
+      {/* INDEX3 — 종합 분석 */}
+      <IndexCover
+        index={3}
+        titleKo="종합 분석"
+        titleEn="Overall Analysis"
+        footnoteHeading="종합분석"
+        footnoteBody="질병, 암, 의료비, 노후, 사망 구분에 따른 보험보장분석을 제공합니다."
+      />
+      <IndexOverallDisease report={report} />
+      <IndexOverallCancer report={report} />
+      <IndexOverallMedical report={report} />
+      <IndexOverallRetirement report={report} />
+
+      {/* INDEX4 — 질병 위험도 9종 */}
+      <IndexCover
+        index={4}
+        titleKo="질병 위험도 & 보험 보장 분석"
+        titleEn="Disease Risk & Insurance Coverage"
+      />
+      {DISEASE_DETAILS.map(({ riskKey, detail }) => (
+        <DiseasePage
+          key={detail.key}
+          report={report}
+          detail={detail}
+          risk={getDiseaseRisk(estimates.diseaseRisks, riskKey)}
+        />
+      ))}
+
+      {/* INDEX5 — 암 위험도 10종 */}
+      <IndexCover
+        index={5}
+        titleKo="암 위험도 & 보험 보장 분석"
+        titleEn="Cancer Risk & Insurance Coverage"
+      />
+      {CANCER_DETAILS.map(({ riskKey, detail }) => (
+        <CancerPage
+          key={detail.key}
+          report={report}
+          detail={detail}
+          risk={getCancerRisk(estimates.cancerRisks, riskKey)}
+        />
+      ))}
+
+      {/* INDEX6 — 부록 */}
+      <IndexCover
+        index={6}
+        titleKo="부록"
+        titleEn="Appendix"
+      />
+      <AppendixStatsAndAnticancer />
+      <AppendixAdvancedAndActualLoss />
     </Document>
   );
+}
+
+function getDiseaseRisk(risks: DiseaseRisks | undefined, key: string): DiseaseRiskItem | undefined {
+  if (!risks) return undefined;
+  return (risks as Record<string, DiseaseRiskItem | undefined>)[key];
+}
+
+function getCancerRisk(risks: CancerRisks | undefined, key: string): CancerRiskItem | undefined {
+  if (!risks) return undefined;
+  return (risks as Record<string, CancerRiskItem | undefined>)[key];
 }

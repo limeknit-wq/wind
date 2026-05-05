@@ -23,6 +23,34 @@ export interface InsurageEstimates {
   cancerRisks?: CancerRisks;
   medicalCosts?: MedicalCostEstimate;
   lifespan?: LifespanEstimate;
+  /** NHIS 공식 건강나이 (자체 BA와 별개의 보조 데이터, 있을 때만) */
+  nhisHealthAge?: NhisHealthAge;
+}
+
+/**
+ * NHIS(국민건강보험공단) 공식 건강나이 — 자체 KDM BA와 별개의 보조 정보.
+ * 자체 KDM은 검진값 종합(메디에이지 방식),
+ * NHIS는 위험요인 가산형이라 결과가 다를 수 있음.
+ * 보고서에서는 자체 BA를 메인으로, NHIS는 신뢰성 보강용으로 작은 박스에 표시.
+ */
+export interface NhisHealthAge {
+  age: number;
+  chronologicalAge: number;
+  difference: number;
+  note?: string;
+  changeAfter?: string;
+  riskFactors: NhisRiskFactor[];
+}
+
+export interface NhisRiskFactor {
+  /** 위험요인명 ("허리둘레", "혈압(수축기)" 등) */
+  factor: string;
+  /** 현재 상태 ("74", "124" 등) */
+  state: string;
+  /** 권장 행동 ("적절한 허리둘레를 유지하면" 등) */
+  type: string;
+  /** 권장값 ("남: 90 미만" 등) */
+  recommendValue: string;
 }
 
 /**

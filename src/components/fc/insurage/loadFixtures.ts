@@ -1,61 +1,84 @@
 /**
- * __fixtures__/health.json + contract.json 동적 로더 — **개발 환경 전용**.
+ * __fixtures__/{name}/health.json + contract.json + profile.json 동적 로더 — **개발 환경 전용**.
  *
- * 픽스처 파일에는 실명·생년월일·검진/계약 등 개인정보가 들어있어
- * 절대 프로덕션 번들에 포함돼선 안 됨.
+ * 픽스처는 사람별 폴더로 분리:
+ *   __fixtures__/jongwan/health.json
+ *   __fixtures__/jongwan/contract.json
+ *   __fixtures__/jongwan/profile.json
+ *   __fixtures__/{otherPerson}/...
  *
- * 구현 노트:
- *  - `import.meta.glob`을 정적 패턴으로 쓰면 vite가 prod chunk를 emit해서
- *    개인정보가 CDN에 노출됨. → 절대 사용 금지.
- *  - 대신 `import(/* @vite-ignore *\/ ...)`로 vite의 정적 분석을 우회,
- *    dev 서버 fetch로만 동작하게 함. prod 번들엔 빈 dynamic import 코드만 남음.
- *  - 추가 가드로 `import.meta.env.DEV` 확인.
+ * 개인정보 보호:
+ *  - `import(...)`에 `@vite-ignore` 코멘트 붙여 vite 정적 분석 우회 → prod 번들 제외
+ *  - `import.meta.env.DEV` 가드 추가
+ *  - `.gitignore`에서 픽스처 디렉터리 모든 JSON 차단됨
  */
 
-import type { HealthCheckupData, ContractInfoData } from '../../../api/codef';
+import type { HealthCheckupData, ContractInfoData, HealthAgeData } from '../../../api/codef';
+
+export interface FixtureProfile {
+  name: string;
+  gender: '남' | '여';
+  /** YYYYMMDD */
+  birthDate: string;
+  label: string;
+}
+
+export interface FixtureBundle {
+  profile: FixtureProfile;
+  health: HealthCheckupData;
+  contract: ContractInfoData;
+  /** NHIS 공식 건강나이 (선택 — 파일 없으면 undefined) */
+  healthAge?: HealthAgeData;
+}
 
 const FIXTURE_BASE = '/src/components/fc/insurage/__fixtures__';
 
-let cached: { health: HealthCheckupData; contract: ContractInfoData } | null = null;
-let availabilityChecked: boolean | null = null;
+/**
+ * 사용 가능한 픽스처 사람 목록.
+ * 새 사람 추가 시 이 배열에 폴더명을 추가.
+ */
+export const AVAILABLE_FIXTURES = ['jongwan', 'second'] as const;
 
-async function loadFixture<T>(filename: string): Promise<T> {
-  const path = `${FIXTURE_BASE}/${filename}`;
+const cache = new Map<string, FixtureBundle>();
+
+async function importJson<T>(path: string): Promise<T> {
   const mod = await import(/* @vite-ignore */ path);
   return (mod.default ?? mod) as T;
 }
 
-export async function loadFixtures(): Promise<{
-  health: HealthCheckupData;
-  contract: ContractInfoData;
-}> {
+export async function loadFixtureFor(name: string): Promise<FixtureBundle> {
   if (!import.meta.env.DEV) {
     throw new Error('픽스처 로더는 개발 환경(vite dev)에서만 사용 가능합니다.');
   }
+  const cached = cache.get(name);
   if (cached) return cached;
 
   try {
-    const [health, contract] = await Promise.all([
-      loadFixture<HealthCheckupData>('health.json'),
-      loadFixture<ContractInfoData>('contract.json'),
+    const base = `${FIXTURE_BASE}/${name}`;
+    const [profile, health, contract] = await Promise.all([
+      importJson<FixtureProfile>(`${base}/profile.json`),
+      importJson<HealthCheckupData>(`${base}/health.json`),
+      importJson<ContractInfoData>(`${base}/contract.json`),
     ]);
-    cached = { health, contract };
-    return cached;
+    // health-age는 옵션 (있으면 로드, 없으면 undefined)
+    let healthAge: HealthAgeData | undefined;
+    try {
+      healthAge = await importJson<HealthAgeData>(`${base}/health-age.json`);
+    } catch {
+      // 파일 없음 — OK
+    }
+    const bundle = { profile, health, contract, healthAge };
+    cache.set(name, bundle);
+    return bundle;
   } catch (e) {
     throw new Error(
-      '픽스처 파일을 로드할 수 없습니다. ' +
-        `${FIXTURE_BASE}/health.json 과 contract.json 을 확인해주세요. ` +
+      `픽스처 '${name}' 로드 실패. ` +
+        `${FIXTURE_BASE}/${name}/ 안에 health.json, contract.json, profile.json 이 있는지 확인해주세요. ` +
         `(원인: ${e instanceof Error ? e.message : String(e)})`,
     );
   }
 }
 
-/**
- * 동기 가용성 확인. dev 환경에서 픽스처 디렉터리에 파일이 있는지 사전 확인은 불가능하지만,
- * 일단 dev에서만 버튼을 노출하는 용도. 실제 부재 시엔 `loadFixtures()`가 throw.
- */
 export function hasFixtures(): boolean {
-  if (availabilityChecked != null) return availabilityChecked;
-  availabilityChecked = !!import.meta.env.DEV;
-  return availabilityChecked;
+  return !!import.meta.env.DEV;
 }

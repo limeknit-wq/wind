@@ -5,6 +5,8 @@ import {
   resumeHealthCheckup,
   requestContractInfo,
   resumeContractInfo,
+  requestHealthAge,
+  resumeHealthAge,
   isSuccess,
   isContinue2Way,
   type HealthCheckupAuthInput,
@@ -18,9 +20,11 @@ import {
   type SimpleAuthProvider,
   type ResPreview,
   type ContractVerifyValue,
+  type HealthAgeAuthInput,
+  type HealthAgeData,
 } from '../../api/codef';
 import ReportPreviewPanel from '../../components/fc/insurage/PreviewPanel';
-import { loadFixtures, hasFixtures } from '../../components/fc/insurage/loadFixtures';
+import { loadFixtureFor, hasFixtures, AVAILABLE_FIXTURES } from '../../components/fc/insurage/loadFixtures';
 import { buildReport } from '../../components/fc/insurage/mapper';
 import type { InsurageReport } from '../../types/insurage';
 
@@ -35,6 +39,9 @@ type Status =
   | 'contract_awaiting_sms'
   | 'contract_awaiting_pass'
   | 'contract_verifying'
+  | 'healthage_submitting'
+  | 'healthage_awaiting_2way'
+  | 'healthage_verifying'
   | 'success'
   | 'error';
 
@@ -119,8 +126,10 @@ export default function PlannerDevTestJongwan() {
   // 결과 / 추가인증 컨텍스트
   const [healthTwoWay, setHealthTwoWay] = useState<TwoWayContext | null>(null);
   const [contractTwoWay, setContractTwoWay] = useState<TwoWayContext | null>(null);
+  const [healthAgeTwoWay, setHealthAgeTwoWay] = useState<TwoWayContext | null>(null);
   const [health, setHealth] = useState<HealthCheckupData | null>(null);
   const [contract, setContract] = useState<ContractInfoData | null>(null);
+  const [healthAge, setHealthAge] = useState<HealthAgeData | HealthAgeData[] | null>(null);
 
   const [previewIndex, setPreviewIndex] = useState(0);
 
@@ -138,9 +147,12 @@ export default function PlannerDevTestJongwan() {
   const reportDomain: InsurageReport | null = useMemo(() => {
     if (!health) return null;
     const validBirth = /^\d{8}$/.test(birthDate) ? birthDate : undefined;
+    // healthAge는 단건이면 객체, 다건이면 배열. 보고서엔 첫 번째만 사용.
+    const haSingle = Array.isArray(healthAge) ? healthAge[0] : healthAge ?? undefined;
     return buildReport({
       health,
       contract: contract ?? undefined,
+      healthAge: haSingle,
       customer: {
         name: userName || undefined,
         gender: gender || undefined,
@@ -149,7 +161,7 @@ export default function PlannerDevTestJongwan() {
         branchName: '메가라이프',
       },
     });
-  }, [health, contract, userName, birthDate, gender, user]);
+  }, [health, contract, healthAge, userName, birthDate, gender, user]);
 
   const healthInput: HealthCheckupAuthInput = {
     userName,
@@ -296,21 +308,87 @@ export default function PlannerDevTestJongwan() {
     setError(null);
     setHealthTwoWay(null);
     setContractTwoWay(null);
+    setHealthAgeTwoWay(null);
     setHealth(null);
     setContract(null);
+    setHealthAge(null);
     setSmsAuthNo('');
   }
 
-  async function handleLoadFixtures() {
+  // ── NHIS 건강나이 조회 (별도 인증) ──
+  const healthAgeInput: HealthAgeAuthInput = {
+    userName,
+    birthDate,
+    phoneNo,
+    telecom: nhisTelecom(telecom),
+    loginTypeLevel: provider,
+    userType: '0',
+  };
+
+  async function processHealthAge(res: Awaited<ReturnType<typeof requestHealthAge>>) {
+    if (isSuccess(res)) {
+      setHealthAge(res.data);
+      setStatus('success');
+      return;
+    }
+    if (res?.result?.code === 'CF-03002') {
+      const d = (Array.isArray(res.data) ? res.data[0] : res.data) ?? {};
+      if (d.jobIndex == null || d.threadIndex == null || !d.jti || d.twoWayTimestamp == null) {
+        throw new Error(`추가인증 정보 누락: ${JSON.stringify(d)}`);
+      }
+      setHealthAgeTwoWay({
+        jobIndex: d.jobIndex,
+        threadIndex: d.threadIndex,
+        jti: d.jti,
+        twoWayTimestamp: d.twoWayTimestamp,
+      });
+      setStatus('healthage_awaiting_2way');
+      return;
+    }
+    throw new Error(`[${res?.result?.code}] ${res?.result?.message ?? '알 수 없는 오류'}`);
+  }
+
+  async function handleSubmitHealthAge() {
+    if (!userName || !birthDate || !phoneNo) {
+      setError('이름·생년월일·휴대폰을 먼저 입력해주세요.');
+      return;
+    }
+    setStatus('healthage_submitting');
+    setError(null);
+    setHealthAge(null);
+    setHealthAgeTwoWay(null);
+    try {
+      const res = await requestHealthAge(healthAgeInput);
+      await processHealthAge(res);
+    } catch (e) {
+      setError(asMessage(e));
+      setStatus('error');
+    }
+  }
+
+  async function handleVerifyHealthAge() {
+    if (!healthAgeTwoWay) return;
+    setStatus('healthage_verifying');
     setError(null);
     try {
-      const { health: h, contract: c } = await loadFixtures();
+      const res = await resumeHealthAge(healthAgeInput, healthAgeTwoWay);
+      await processHealthAge(res);
+    } catch (e) {
+      setError(asMessage(e));
+      setStatus('error');
+    }
+  }
+
+  async function handleLoadFixture(name: string) {
+    setError(null);
+    try {
+      const { profile, health: h, contract: c, healthAge: ha } = await loadFixtureFor(name);
       setHealth(h);
       setContract(c);
-      // 픽스처는 김종완(남, 1991-05-07) 데이터로 박제됨 → 폼도 자동 채움
-      setUserName(h.resCheckupTarget || '김종완');
-      setBirthDate('19910507');
-      setGender('남');
+      if (ha) setHealthAge(ha);
+      setUserName(profile.name);
+      setBirthDate(profile.birthDate);
+      setGender(profile.gender);
       setStatus('success');
     } catch (e) {
       setError(asMessage(e));
@@ -416,11 +494,17 @@ export default function PlannerDevTestJongwan() {
             onClick={handleSubmit} disabled={!canSubmit || formDisabled}>
             {status === 'health_submitting' || status === 'contract_submitting' ? '요청 중...' : '조회'}
           </button>
-          {hasFixtures() && (
-            <button type="button" style={secondaryBtn} onClick={handleLoadFixtures} disabled={formDisabled}>
-              픽스처로 보고서 띄우기 (인증 생략)
+          {hasFixtures() && AVAILABLE_FIXTURES.map((name) => (
+            <button key={name} type="button" style={secondaryBtn}
+              onClick={() => handleLoadFixture(name)} disabled={formDisabled}>
+              픽스처: {name}
             </button>
-          )}
+          ))}
+          <button type="button" style={secondaryBtn}
+            onClick={handleSubmitHealthAge}
+            disabled={formDisabled || !userName || !birthDate || !phoneNo}>
+            NHIS 건강나이 조회
+          </button>
           {status !== 'idle' && (
             <button type="button" style={secondaryBtn} onClick={handleReset}>초기화</button>
           )}
@@ -491,6 +575,31 @@ export default function PlannerDevTestJongwan() {
           </section>
         )}
 
+        {status === 'healthage_submitting' && (
+          <section style={{ ...cardStyle, marginTop: 16 }}>
+            <p style={infoTextStyle}>NHIS 건강나이 조회 요청 중...</p>
+          </section>
+        )}
+
+        {status === 'healthage_awaiting_2way' && (
+          <section style={{ ...cardStyle, marginTop: 16 }}>
+            <h2 style={sectionTitleStyle}>📱 건강나이 — 인증 대기 중</h2>
+            <p style={infoTextStyle}>
+              {PROVIDER_OPTIONS.find((o) => o.value === provider)?.label} 앱에서 인증 요청이 도착했습니다.
+              앱에서 인증을 완료한 뒤 아래 버튼을 눌러주세요.
+            </p>
+            <button type="button" style={{ ...primaryBtn(false), marginTop: 12 }} onClick={handleVerifyHealthAge}>
+              인증 완료
+            </button>
+          </section>
+        )}
+
+        {status === 'healthage_verifying' && (
+          <section style={{ ...cardStyle, marginTop: 16 }}>
+            <p style={infoTextStyle}>NHIS 건강나이 결과 수신 중...</p>
+          </section>
+        )}
+
         {status === 'error' && error && (
           <section style={{ ...cardStyle, marginTop: 16, borderColor: 'var(--color-danger)' }}>
             <h2 style={{ ...sectionTitleStyle, color: 'var(--color-danger)' }}>오류</h2>
@@ -527,6 +636,18 @@ export default function PlannerDevTestJongwan() {
           </section>
         )}
 
+        {/* 결과 — NHIS 건강나이 */}
+        {status === 'success' && healthAge && (
+          <section style={{ ...cardStyle, marginTop: 16 }}>
+            <h2 style={sectionTitleStyle}>NHIS 공식 건강나이 결과</h2>
+            <HealthAgeSummary data={healthAge} />
+            <details style={{ marginTop: 20 }}>
+              <summary style={summaryStyle}>건강나이 원본 응답 (JSON)</summary>
+              <pre style={jsonPreStyle}>{JSON.stringify(healthAge, null, 2)}</pre>
+            </details>
+          </section>
+        )}
+
         {/* 결과 — 보험 디버그 */}
         {status === 'success' && contract && (
           <section style={{ ...cardStyle, marginTop: 16 }}>
@@ -548,6 +669,14 @@ export default function PlannerDevTestJongwan() {
               <summary style={summaryStyle}>도메인 모델 전체 (JSON)</summary>
               <pre style={jsonPreStyle}>{JSON.stringify(reportDomain, null, 2)}</pre>
             </details>
+          </section>
+        )}
+
+        {/* 결과 — 산출 엔진 검증표 (메디에이지 vs 우리) */}
+        {status === 'success' && reportDomain && (
+          <section style={{ ...cardStyle, marginTop: 16 }}>
+            <h2 style={sectionTitleStyle}>산출 엔진 검증 — 메디에이지 vs 우리 산출</h2>
+            <EstimateValidationTable report={reportDomain} />
           </section>
         )}
       </div>
@@ -616,22 +745,110 @@ function ReportDomainSummary({ report }: { report: InsurageReport }) {
         </span>
       </div>
 
-      {report.estimates.bioAge && (
-        <div style={{ ...summaryRowStyle, marginTop: 12, paddingTop: 12, borderTop: '1px solid var(--border-primary)' }}>
-          <span style={summaryRowLabel}>생체나이</span>
-          <span style={summaryRowValue}>
-            <strong style={{ fontSize: 16, color: 'var(--accent)' }}>
-              {report.estimates.bioAge.biologicalAge}세
-            </strong>
-            {' '}(주민등록 {report.estimates.bioAge.chronologicalAge}세 대비{' '}
-            {report.estimates.bioAge.difference >= 0 ? '+' : ''}
-            {report.estimates.bioAge.difference}세)
-            <span style={{ color: 'var(--text-muted)', fontSize: 11, marginLeft: 8 }}>
-              | 메디에이지 결과 31.5세와 비교 검증
-            </span>
-          </span>
-        </div>
+    </div>
+  );
+}
+
+/** 메디에이지 김종완 PDF 결과 (hardcoded) — 우리 산출과 비교 검증용 */
+const MEDIAGE_REFERENCE = {
+  bioAge: 31.5,
+  organAges: { heart: 31.4, kidney: 30.9, liver: 35.7, pancreas: 41.8, body: 30.2 },
+  diseases: {
+    obesity: -0.71, hyperlipidemia: -0.27, hypertension: -0.42, diabetes: 0.54,
+    ischemicHeart: -0.14, acuteMI: -0.23, cerebrovascular: -0.11, stroke: -0.16, dementia: -0.15,
+  },
+  cancers: {
+    lung: -0.22, liver: 0.04, gallbladder: -0.66, pancreas: 1.11, prostate: -0.28,
+    thyroid: -0.24, stomach: -0.11, kidney: -0.38, colon: -0.08, bladder: -0.16,
+  },
+  expectedAge: 85.5,
+  agingRank: 25,
+  agingPace: 0.90,
+};
+
+function EstimateValidationTable({ report }: { report: InsurageReport }) {
+  const e = report.estimates;
+  const m = MEDIAGE_REFERENCE;
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <ValidationGroup title="생체나이">
+        <ValidationRow label="종합 BA" mediage={`${m.bioAge}세`} ours={e.bioAge ? `${e.bioAge.biologicalAge}세` : '-'} />
+        <ValidationRow label="심장 나이" mediage={`${m.organAges.heart}세`} ours={e.organAges?.heart ? `${e.organAges.heart.age}세` : '-'} />
+        <ValidationRow label="신장 나이" mediage={`${m.organAges.kidney}세`} ours={e.organAges?.kidney ? `${e.organAges.kidney.age}세` : '-'} />
+        <ValidationRow label="간 나이" mediage={`${m.organAges.liver}세`} ours={e.organAges?.liver ? `${e.organAges.liver.age}세` : '-'} />
+        <ValidationRow label="췌장 나이" mediage={`${m.organAges.pancreas}세`} ours={e.organAges?.pancreas ? `${e.organAges.pancreas.age}세` : '-'} />
+        <ValidationRow label="비만체형 나이" mediage={`${m.organAges.body}세`} ours={e.organAges?.body ? `${e.organAges.body.age}세` : '-'} />
+      </ValidationGroup>
+
+      <ValidationGroup title="9종 질병 위험도 (동년배 대비 %)">
+        {(['obesity', 'hyperlipidemia', 'hypertension', 'diabetes', 'ischemicHeart', 'acuteMI', 'cerebrovascular', 'stroke', 'dementia'] as const).map((k) => (
+          <ValidationRow key={k} label={DISEASE_LABEL[k]}
+            mediage={fmtPct(m.diseases[k])}
+            ours={e.diseaseRisks?.[k] ? fmtPct(e.diseaseRisks[k]!.relativeRisk) : '-'} />
+        ))}
+      </ValidationGroup>
+
+      <ValidationGroup title="10종 암 위험도 (동년배 대비 %)">
+        {(['lung', 'liver', 'gallbladder', 'pancreas', 'prostate', 'thyroid', 'stomach', 'kidney', 'colon', 'bladder'] as const).map((k) => (
+          <ValidationRow key={k} label={CANCER_LABEL[k]}
+            mediage={fmtPct(m.cancers[k])}
+            ours={e.cancerRisks?.[k] ? fmtPct(e.cancerRisks[k]!.relativeRisk) : '-'} />
+        ))}
+      </ValidationGroup>
+
+      <ValidationGroup title="노후/사망">
+        <ValidationRow label="기대수명" mediage={`${m.expectedAge}세`} ours={e.lifespan ? `${e.lifespan.expectedAge}세` : '-'} />
+        <ValidationRow label="노화등수" mediage={`${m.agingRank}등`} ours={e.lifespan?.agingRank != null ? `${e.lifespan.agingRank}등` : '-'} />
+        <ValidationRow label="노화속도" mediage={`${m.agingPace}배`} ours={e.lifespan?.agingPace != null ? `${e.lifespan.agingPace}배` : '-'} />
+      </ValidationGroup>
+
+      {e.medicalCosts && (
+        <ValidationGroup title="의료비 예측 (참고)">
+          <ValidationRow label="내년 (본인)" mediage="-" ours={e.medicalCosts.nextYear.self.toLocaleString() + '원'} />
+          <ValidationRow label="10년 누적" mediage="-" ours={e.medicalCosts.tenYear.self.toLocaleString() + '원'} />
+          <ValidationRow label="생애 누적" mediage="-" ours={e.medicalCosts.lifetime.self.toLocaleString() + '원'} />
+        </ValidationGroup>
       )}
+    </div>
+  );
+}
+
+const DISEASE_LABEL: Record<string, string> = {
+  obesity: '비만', hyperlipidemia: '고지혈증', hypertension: '고혈압', diabetes: '당뇨병',
+  ischemicHeart: '허혈심장질환', acuteMI: '급성심근경색', cerebrovascular: '뇌혈관질환', stroke: '뇌졸중', dementia: '치매',
+};
+const CANCER_LABEL: Record<string, string> = {
+  lung: '폐암', liver: '간암', gallbladder: '담낭암', pancreas: '췌장암', prostate: '전립선암',
+  thyroid: '갑상선암', stomach: '위암', kidney: '신장암', colon: '대장암', bladder: '방광암',
+};
+
+function fmtPct(rr: number): string {
+  return (rr >= 0 ? '+' : '') + (rr * 100).toFixed(0) + '%';
+}
+
+function ValidationGroup({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-secondary)', marginBottom: 6 }}>{title}</div>
+      <div style={{ display: 'flex', flexDirection: 'column', border: '1px solid var(--border-primary)', borderRadius: 6 }}>
+        <div style={{ display: 'flex', padding: '6px 12px', background: 'var(--bg-table-head)', fontSize: 11, fontWeight: 600 }}>
+          <div style={{ flex: 2 }}>항목</div>
+          <div style={{ flex: 1, textAlign: 'right' }}>메디에이지</div>
+          <div style={{ flex: 1, textAlign: 'right' }}>우리 산출</div>
+        </div>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+function ValidationRow({ label, mediage, ours }: { label: string; mediage: string; ours: string }) {
+  return (
+    <div style={{ display: 'flex', padding: '5px 12px', borderTop: '1px solid var(--border-primary)', fontSize: 12 }}>
+      <div style={{ flex: 2 }}>{label}</div>
+      <div style={{ flex: 1, textAlign: 'right', color: 'var(--text-muted)' }}>{mediage}</div>
+      <div style={{ flex: 1, textAlign: 'right', color: 'var(--accent)', fontWeight: 600 }}>{ours}</div>
     </div>
   );
 }
@@ -695,6 +912,71 @@ function PreviewTable({ preview }: { preview?: ResPreview }) {
         })}
       </tbody>
     </table>
+  );
+}
+
+function HealthAgeSummary({ data }: { data: HealthAgeData | HealthAgeData[] }) {
+  const items = Array.isArray(data) ? data : [data];
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+      {items.map((d, i) => (
+        <div key={i} style={{ padding: 12, background: 'var(--bg-input)', borderRadius: 8 }}>
+          <div style={{ display: 'flex', gap: 24, alignItems: 'baseline', marginBottom: 8 }}>
+            <div>
+              <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>건강나이</div>
+              <div style={{ fontSize: 28, fontWeight: 700, color: 'var(--accent)' }}>
+                {d.resAge ?? '-'}<span style={{ fontSize: 14, marginLeft: 4 }}>세</span>
+              </div>
+            </div>
+            <div>
+              <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>실제나이</div>
+              <div style={{ fontSize: 22, fontWeight: 600, color: 'var(--text-primary)' }}>
+                {d.resChronologicalAge ?? '-'}<span style={{ fontSize: 12, marginLeft: 4 }}>세</span>
+              </div>
+            </div>
+            <div style={{ flex: 1 }} />
+            <div style={{ fontSize: 11, color: 'var(--text-secondary)' }}>
+              {d.resGender ?? '-'} · {d.resCheckupDate ?? '-'} · {d.resUserNm ?? '-'}
+            </div>
+          </div>
+          {d.resChangeAfter && (
+            <div style={{ fontSize: 13, color: 'var(--accent)', marginBottom: 8 }}>
+              ※ {d.resChangeAfter}
+            </div>
+          )}
+          {d.resNote1 && (
+            <div style={{ fontSize: 12, color: 'var(--text-secondary)', lineHeight: 1.6, marginBottom: 8 }}>
+              {d.resNote1}
+            </div>
+          )}
+          {d.resDetailList && d.resDetailList.length > 0 && (
+            <div style={{ marginTop: 8, paddingTop: 8, borderTop: '1px solid var(--border-primary)' }}>
+              <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 6 }}>위험요인 / 권장값</div>
+              <table style={{ width: '100%', fontSize: 12, borderCollapse: 'collapse' }}>
+                <thead>
+                  <tr style={{ background: 'var(--bg-table-head)' }}>
+                    <th style={{ textAlign: 'left', padding: '4px 8px' }}>구분</th>
+                    <th style={{ textAlign: 'left', padding: '4px 8px' }}>위험요인</th>
+                    <th style={{ textAlign: 'left', padding: '4px 8px' }}>현재 상태</th>
+                    <th style={{ textAlign: 'left', padding: '4px 8px' }}>권장값</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {d.resDetailList.map((det, j) => (
+                    <tr key={j} style={{ borderBottom: '1px solid var(--border-primary)' }}>
+                      <td style={{ padding: '4px 8px' }}>{det.resType}</td>
+                      <td style={{ padding: '4px 8px', color: 'var(--color-danger)' }}>{det.resRiskFactor}</td>
+                      <td style={{ padding: '4px 8px' }}>{det.resState}</td>
+                      <td style={{ padding: '4px 8px', color: 'var(--accent)' }}>{det.resRecommendValue}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      ))}
+    </div>
   );
 }
 

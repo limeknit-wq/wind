@@ -16,6 +16,7 @@
 import type {
   HealthCheckupData,
   ContractInfoData,
+  HealthAgeData,
   ResPreview,
   ResResultItem,
   ResQuestionInfo,
@@ -41,6 +42,7 @@ import type {
   InsuranceTotals,
   InsurageEstimates,
   InsurageReport,
+  NhisHealthAge,
   PaymentDetail,
   PaymentRecord,
   QuestionInfo,
@@ -53,6 +55,12 @@ import type {
 } from '../../../types/insurage';
 import { calculateAge, calculateInsuredAgeDate, formatYmdKor, joinYmd, todayKor } from './utils';
 import { computeBioAge } from './engines/bio-age-engine';
+import { computeHeartAge } from './engines/heart-age-engine';
+import { computeOrganAges } from './engines/organ-age-engine';
+import { computeDiseaseRisks } from './engines/disease-risk-engine';
+import { computeCancerRisks } from './engines/cancer-risk-engine';
+import { computeMedicalCosts } from './engines/medical-cost-engine';
+import { computeLifespan } from './engines/lifespan-engine';
 
 // ───────────── 공통 정규화 ─────────────
 
@@ -431,6 +439,8 @@ export function mapContracts(src: ContractInfoData, asOf: Date = new Date()): In
 export interface BuildReportInput {
   health: HealthCheckupData;
   contract?: ContractInfoData;
+  /** NHIS 공식 건강나이 (옵션) */
+  healthAge?: HealthAgeData;
   customer: {
     name?: string;
     gender?: '남' | '여';
@@ -440,7 +450,29 @@ export interface BuildReportInput {
   };
 }
 
-export function buildReport({ health, contract, customer }: BuildReportInput): InsurageReport {
+// NHIS 건강나이 정규화
+function mapNhisHealthAge(raw: HealthAgeData): NhisHealthAge | undefined {
+  const age = num(raw.resAge);
+  const ca = num(raw.resChronologicalAge);
+  if (age == null || ca == null) return undefined;
+  return {
+    age,
+    chronologicalAge: ca,
+    difference: Math.round((age - ca) * 10) / 10,
+    note: clean(raw.resNote),
+    changeAfter: clean(raw.resChangeAfter),
+    riskFactors: (raw.resDetailList ?? [])
+      .map((d) => ({
+        factor: clean(d.resRiskFactor) ?? '',
+        state: clean(d.resState) ?? '',
+        type: clean(d.resType) ?? '',
+        recommendValue: clean(d.resRecommendValue) ?? '',
+      }))
+      .filter((r) => r.factor),
+  };
+}
+
+export function buildReport({ health, contract, healthAge, customer }: BuildReportInput): InsurageReport {
   const asOf = new Date();
   const healthDomain = mapHealth(health);
   const insurance = contract
@@ -475,8 +507,36 @@ export function buildReport({ health, contract, customer }: BuildReportInput): I
   };
 
   const estimates: InsurageEstimates = {};
-  if (healthDomain.latest) {
+  if (healthDomain.latest && healthDomain.series.length > 0) {
     estimates.bioAge = computeBioAge({ customer: customerInfo, snapshot: healthDomain.latest });
+    const heart = computeHeartAge({
+      customer: customerInfo,
+      series: healthDomain.series,
+      questions: healthDomain.questions,
+    });
+    const otherOrgans = computeOrganAges({
+      customer: customerInfo,
+      series: healthDomain.series,
+      questions: healthDomain.questions,
+    });
+    estimates.organAges = { ...otherOrgans, heart };
+    estimates.diseaseRisks = computeDiseaseRisks({
+      customer: customerInfo,
+      series: healthDomain.series,
+      bioAge: estimates.bioAge,
+      questions: healthDomain.questions,
+    });
+    estimates.cancerRisks = computeCancerRisks({
+      customer: customerInfo,
+      series: healthDomain.series,
+      bioAge: estimates.bioAge,
+      questions: healthDomain.questions,
+    });
+    estimates.medicalCosts = computeMedicalCosts({ customer: customerInfo, bioAge: estimates.bioAge });
+    estimates.lifespan = computeLifespan({ customer: customerInfo, bioAge: estimates.bioAge });
+  }
+  if (healthAge) {
+    estimates.nhisHealthAge = mapNhisHealthAge(healthAge);
   }
 
   return { customer: customerInfo, health: healthDomain, insurance, estimates };

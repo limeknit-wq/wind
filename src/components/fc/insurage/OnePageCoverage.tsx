@@ -144,7 +144,7 @@ export default function OnePageCoverage({ contracts }: Props) {
   const joined = computeJoinedAmounts(contracts);
 
   return (
-    <Page size="A4" style={styles.page} wrap={false}>
+    <Page size="A4" style={styles.page}>
       <SectionHeader titleKo="종합분석 보험" titleEn="Comprehensive analysis insurance" />
 
       <View style={styles.topRow}>
@@ -184,6 +184,7 @@ export default function OnePageCoverage({ contracts }: Props) {
           );
         })}
       </View>
+    <View style={{ flexGrow: 1 }} />
     </Page>
   );
 }
