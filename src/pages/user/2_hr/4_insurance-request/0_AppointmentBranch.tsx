@@ -4,7 +4,7 @@ import FilterRow from '../../../../components/shared/FilterRow';
 import FormTable from '../../../../components/shared/FormTable';
 import DataTable from '../../../../components/shared/DataTable';
 import OrgTree from '../../../../components/shared/OrgTree';
-import { OrgFilter, DateRangeFilter, RadioFilter, CheckboxFilter , getStoreCode } from '../../../../components/shared/FilterField';
+import { OrgFilter, DateRangeFilter, RadioFilter, CheckboxFilter, TextFilter, getStoreCode } from '../../../../components/shared/FilterField';
 import { FormInput, FormDate } from '../../../../components/shared/FormField';
 import { hrApi } from '../../../../api/2_hr';
 import { useOrgTree } from '../../../../store/orgStore';
@@ -40,6 +40,9 @@ export default function AppointmentBranch() {
   const [endDate, setEndDate] = useState('2022-01-31');
   const [statusFilter, setStatusFilter] = useState('전체');
   const [onlyPending, setOnlyPending] = useState(false);
+  const [insurerType, setInsurerType] = useState('전체');
+  const [employeeCode, setEmployeeCode] = useState('');
+  const [employeeName, setEmployeeName] = useState('');
   const [selectedOrg, setSelectedOrg] = useState<OrgTreeNode | null>(null);
   const [selectedRow] = useState<any>(null);
   const orgTree = useOrgTree();
@@ -51,6 +54,9 @@ export default function AppointmentBranch() {
       size: 20,
       startDate: startDate || undefined,
       endDate: endDate || undefined,
+      insurerType: insurerType !== '전체' ? insurerType : undefined,
+      employeeCode: employeeCode || undefined,
+      employeeName: employeeName || undefined,
     }).then((res) => {
       const result = res.data as any;
       const items = result.content ?? result;
@@ -95,9 +101,14 @@ export default function AppointmentBranch() {
           <OrgFilter values={orgValues} onChange={setOrgValues} />
         </FilterRow>
         <FilterRow>
+          <RadioFilter label="보험사구분" value={insurerType} onChange={setInsurerType} options={['전체', '생보', '손보']} />
           <RadioFilter label="상태" value={statusFilter} onChange={setStatusFilter} options={['전체', '진행중', '완료', '반려']} />
           <DateRangeFilter label="신청기간" startDate={startDate} endDate={endDate} onStartDateChange={setStartDate} onEndDateChange={setEndDate} />
           <CheckboxFilter label="" checked={onlyPending} onChange={setOnlyPending} text="미처리건만" />
+        </FilterRow>
+        <FilterRow>
+          <TextFilter label="사원코드" value={employeeCode} onChange={setEmployeeCode} width={100} />
+          <TextFilter label="사원명" value={employeeName} onChange={setEmployeeName} width={100} />
         </FilterRow>
       </FilterArea>
 

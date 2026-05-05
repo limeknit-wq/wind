@@ -4,7 +4,7 @@ import FilterRow from '../../../../components/shared/FilterRow';
 import FormTable from '../../../../components/shared/FormTable';
 import DataTable from '../../../../components/shared/DataTable';
 import OrgTree from '../../../../components/shared/OrgTree';
-import { OrgFilter, SelectFilter, TextFilter, RadioFilter , getStoreCode } from '../../../../components/shared/FilterField';
+import { OrgFilter, SelectFilter, TextFilter, RadioFilter, DateRangeFilter, CheckboxFilter, getStoreCode } from '../../../../components/shared/FilterField';
 import { FormInput, FormSelect, FormDate } from '../../../../components/shared/FormField';
 import { hrApi } from '../../../../api/2_hr';
 import { useOrgTree } from '../../../../store/orgStore';
@@ -28,6 +28,10 @@ export default function EmployeeInfoAdmin() {
   const [employmentType, setEmploymentType] = useState('전체');
   const [searchType, setSearchType] = useState('사원명');
   const [searchValue, setSearchValue] = useState('');
+  const [dateType, setDateType] = useState('입사일');
+  const [dateFrom, setDateFrom] = useState('');
+  const [dateTo, setDateTo] = useState('');
+  const [closedOrgInclude, setClosedOrgInclude] = useState(false);
   const [selectedOrg, setSelectedOrg] = useState<OrgTreeNode | null>(null);
   const [selectedEmployee] = useState<any>(null);
   const orgTree = useOrgTree();
@@ -39,6 +43,10 @@ export default function EmployeeInfoAdmin() {
       employmentType: employmentType === '전체' ? undefined : employmentType,
       employeeName: searchType === '사원명' ? searchValue : undefined,
       employeeCode: searchType === '사원코드' ? searchValue : undefined,
+      dateType: dateType === '퇴사일' ? 'resignation' : undefined,
+      dateFrom: dateFrom ? dateFrom.replace(/-/g, '') : undefined,
+      dateTo: dateTo ? dateTo.replace(/-/g, '') : undefined,
+      closedOrgInclude: closedOrgInclude ? 'Y' : undefined,
       page: 0,
       size: 20,
     });
@@ -83,6 +91,11 @@ export default function EmployeeInfoAdmin() {
           <RadioFilter label="재적구분" value={employmentType} onChange={setEmploymentType} options={['전체', '재직', '퇴직']} />
           <SelectFilter label="검색구분" value={searchType} onChange={setSearchType} options={['사원명', '사원코드']} width={80} />
           <TextFilter label="" value={searchValue} onChange={setSearchValue} width={120} />
+          <CheckboxFilter label="" checked={closedOrgInclude} onChange={setClosedOrgInclude} text="폐쇄조직포함" />
+        </FilterRow>
+        <FilterRow>
+          <SelectFilter label="조회일자구분" value={dateType} onChange={setDateType} options={[{label: '입사일', value: '입사일'}, {label: '퇴사일', value: '퇴사일'}]} width={100} />
+          <DateRangeFilter label="조회기간" startDate={dateFrom} endDate={dateTo} onStartDateChange={setDateFrom} onEndDateChange={setDateTo} />
         </FilterRow>
       </FilterArea>
 

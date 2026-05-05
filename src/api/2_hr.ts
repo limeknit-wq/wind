@@ -16,6 +16,10 @@ export const hrApi = {
     businessUnitCode?: string;
     branchCode?: string;
     channel?: string;
+    dateType?: string;
+    dateFrom?: string;
+    dateTo?: string;
+    closedOrgInclude?: string;
     page?: number;
     size?: number;
   }) => apiClient.get<Employee[]>('/v1/hr/employees', { params }),
@@ -34,6 +38,7 @@ export const hrApi = {
     resignedYn?: string;
     dateFrom?: string;
     dateTo?: string;
+    dateType?: string;
     page?: number;
     size?: number;
   }) => apiClient.get<Employee[]>('/v1/hr/employees/status', { params }),
@@ -103,6 +108,9 @@ export const hrApi = {
     page?: number;
     size?: number;
     insuranceCompanyCode?: string;
+    insurerType?: string;
+    employeeCode?: string;
+    employeeName?: string;
     startDate?: string;
     endDate?: string;
   }) => apiClient.get('/v1/hr/generic/appointments', { params }),
@@ -123,6 +131,7 @@ export const hrApi = {
     employeeCode?: string;
     startDate?: string;
     endDate?: string;
+    associationId?: string;
   }) => apiClient.get('/v1/hr/generic/continuing-education', { params }),
 
   /** 재정보증(서울보증) 조회 */
@@ -134,6 +143,14 @@ export const hrApi = {
     endDate?: string;
     status?: string;
     renewalTarget?: string;
+    enrollmentMethod?: string;
+    remittanceMonth?: string;
+    remittanceStatus?: string;
+    category?: string;
+    employeeCode?: string;
+    employeeName?: string;
+    billingBaseMonth?: string;
+    renewalTargetUse?: string;
   }) => apiClient.get('/v1/hr/generic/guarantees', { params }),
 
   /** 증명서발급 조회 */
@@ -162,6 +179,10 @@ export const hrApi = {
     startDate?: string;
     endDate?: string;
     registrationCategory?: string;
+    insuranceCompanyCode?: string;
+    buStatus?: string;
+    hqStatus?: string;
+    employeeCode?: string;
   }) => apiClient.get('/v1/hr/generic/insurance-dismissals', { params }),
 
   /** 퇴사신청관리 조회 */
@@ -172,6 +193,13 @@ export const hrApi = {
     startDate?: string;
     endDate?: string;
     processingStatus?: string;
+    category?: string;
+    employeeCode?: string;
+    dateType?: string;
+    employeeCategory?: string;
+    buProcessingStatus?: string;
+    hqProcessingStatus?: string;
+    dismissalCategory?: string;
   }) => apiClient.get('/v1/hr/generic/resignations', { params }),
 
   /** 보험사소속이동신청 조회 */
@@ -245,6 +273,8 @@ export const hrApi = {
     insuranceCompanyCode?: string;
     agentCode?: string;
     settlementStoreCode?: string;
+    employeeName?: string;
+    employmentType?: string;
     page?: number;
     size?: number;
   }) => apiClient.get<EmployeeUserInfo[]>('/v1/hr/agent-codes', { params }),
@@ -283,6 +313,7 @@ export const hrApi = {
     size?: number;
     startDate?: string;
     endDate?: string;
+    status?: string;
   }) => apiClient.get('/v1/hr/generic/corp-docs', { params }),
 
   /** 본사(전산,비품)관리 조회 */
@@ -324,6 +355,14 @@ export const hrApi = {
     storeCode?: string;
     page?: number;
     size?: number;
+    periodType?: string;
+    startMonth?: string;
+    endMonth?: string;
+    jobGroup?: string;
+    employmentStatus?: string;
+    employeeCode?: string;
+    employeeName?: string;
+    formType?: string;
   }) => apiClient.get('/v1/hr/generic/bu-passwords', { params }),
 
   // ── Insurance Management endpoints (/api/v1/hr/insurance-management) ──

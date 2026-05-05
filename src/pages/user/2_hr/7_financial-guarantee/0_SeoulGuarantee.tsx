@@ -2,7 +2,7 @@ import { useState} from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
-import { OrgFilter, DateRangeFilter, SelectFilter, MonthFilter, getStoreCode } from '../../../../components/shared/FilterField';
+import { OrgFilter, DateRangeFilter, SelectFilter, MonthFilter, TextFilter, CheckboxFilter, getStoreCode } from '../../../../components/shared/FilterField';
 import { GUARANTEE_STATUS_OPTIONS } from '../../../../constants/options';
 import { hrApi } from '../../../../api/2_hr';
 
@@ -35,6 +35,14 @@ export default function SeoulGuarantee() {
   const [endDate, setEndDate] = useState('2022-01-31');
   const [status, setStatus] = useState('');
   const [renewalTarget, setRenewalTarget] = useState('');
+  const [enrollmentMethod, setEnrollmentMethod] = useState('');
+  const [remittanceMonth, setRemittanceMonth] = useState('');
+  const [remittanceStatus, setRemittanceStatus] = useState('');
+  const [category, setCategory] = useState('');
+  const [employeeCode, setEmployeeCode] = useState('');
+  const [employeeName, setEmployeeName] = useState('');
+  const [billingBaseMonth, setBillingBaseMonth] = useState('');
+  const [renewalTargetUse, setRenewalTargetUse] = useState(false);
 
   const fetchData = (page = 0) => {
     hrApi.getGuarantees({
@@ -43,6 +51,14 @@ export default function SeoulGuarantee() {
       endDate: endDate.replace(/-/g, '') || undefined,
       status: status || undefined,
       renewalTarget: renewalTarget ? renewalTarget.replace('-', '') : undefined,
+      enrollmentMethod: enrollmentMethod || undefined,
+      remittanceMonth: remittanceMonth ? remittanceMonth.replace('-', '') : undefined,
+      remittanceStatus: remittanceStatus || undefined,
+      category: category || undefined,
+      employeeCode: employeeCode || undefined,
+      employeeName: employeeName || undefined,
+      billingBaseMonth: billingBaseMonth ? billingBaseMonth.replace('-', '') : undefined,
+      renewalTargetUse: renewalTargetUse ? 'Y' : undefined,
     }).then((res) => {
       const result = res.data as any;
       setData(result.content ?? result);
@@ -67,9 +83,18 @@ export default function SeoulGuarantee() {
           <OrgFilter values={orgValues} onChange={setOrgValues} />
         </FilterRow>
         <FilterRow>
-          <DateRangeFilter label="보증기간" startDate={startDate} endDate={endDate} onStartDateChange={setStartDate} onEndDateChange={setEndDate} />
-          <SelectFilter label="상태" value={status} onChange={setStatus} options={GUARANTEE_STATUS_OPTIONS} />
+          <SelectFilter label="가입방식" value={enrollmentMethod} onChange={setEnrollmentMethod} options={['- 전체 -', '개별', '단체']} width={80} />
+          <SelectFilter label="심사상태" value={status} onChange={setStatus} options={GUARANTEE_STATUS_OPTIONS} />
+          <MonthFilter label="송금월" value={remittanceMonth} onChange={setRemittanceMonth} />
+          <SelectFilter label="송금상태" value={remittanceStatus} onChange={setRemittanceStatus} options={['- 전체 -', '완료', '미완료']} width={80} />
+          <SelectFilter label="구분" value={category} onChange={setCategory} options={['- 전체 -', '신규', '갱신']} width={80} />
+        </FilterRow>
+        <FilterRow>
+          <TextFilter label="사원코드" value={employeeCode} onChange={setEmployeeCode} width={100} />
+          <TextFilter label="사원명" value={employeeName} onChange={setEmployeeName} width={100} />
+          <MonthFilter label="청구기준년월" value={billingBaseMonth} onChange={setBillingBaseMonth} />
           <MonthFilter label="갱신대상" value={renewalTarget} onChange={setRenewalTarget} />
+          <CheckboxFilter label="" checked={renewalTargetUse} onChange={setRenewalTargetUse} text="갱신대상사용" />
         </FilterRow>
       </FilterArea>
       <DataTable columns={columns} data={data} title="서울보증보험관리" totalCount={totalCount} currentPage={currentPage} totalPages={totalPages} onPageChange={handlePageChange} />

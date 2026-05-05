@@ -40,6 +40,8 @@ export default function Dismissal() {
       size: 20,
       startDate: startDate || undefined,
       endDate: endDate || undefined,
+      registrationCategory: statusFilter !== '전체' ? statusFilter : undefined,
+      insuranceCompanyCode: insuranceCompany !== '- 전체 -' ? insuranceCompany : undefined,
     }).then((res) => {
       const result = res.data as any;
       const items = result.content ?? result;

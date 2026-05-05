@@ -2,7 +2,7 @@ import { useState } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
-import { OrgFilter, RadioFilter, DateRangeFilter, CheckboxFilter, getStoreCode } from '../../../../components/shared/FilterField';
+import { OrgFilter, RadioFilter, DateRangeFilter, CheckboxFilter, SelectFilter, getStoreCode } from '../../../../components/shared/FilterField';
 import { hrApi } from '../../../../api/2_hr';
 
 const columns = [
@@ -32,6 +32,7 @@ export default function EmployeeStatus() {
   const [employmentType, setEmploymentType] = useState('전체');
   const [startDate, setStartDate] = useState('2022-01-01');
   const [endDate, setEndDate] = useState('2022-01-31');
+  const [dateType, setDateType] = useState('join');
 
   const fetchData = (page = 0) => {
     hrApi.getEmployeeStatus({
@@ -39,6 +40,7 @@ export default function EmployeeStatus() {
       resignedYn: employmentType === '재직' ? 'N' : employmentType === '퇴직' ? 'Y' : undefined,
       dateFrom: startDate ? startDate.replace(/-/g, '') : undefined,
       dateTo: endDate ? endDate.replace(/-/g, '') : undefined,
+      dateType: dateType || undefined,
       page,
       size: 20,
     }).then((res) => {
@@ -68,7 +70,8 @@ export default function EmployeeStatus() {
         </FilterRow>
         <FilterRow>
           <RadioFilter label="재적구분" value={employmentType} onChange={setEmploymentType} options={['전체', '재직', '퇴직']} />
-          <DateRangeFilter label="입사기간" startDate={startDate} endDate={endDate} onStartDateChange={setStartDate} onEndDateChange={setEndDate} />
+          <SelectFilter label="조회일자구분" value={dateType} onChange={setDateType} options={[{label: '입사일', value: 'join'}, {label: '퇴사일', value: 'resignation'}]} width={100} />
+          <DateRangeFilter label="조회기간" startDate={startDate} endDate={endDate} onStartDateChange={setStartDate} onEndDateChange={setEndDate} />
         </FilterRow>
       </FilterArea>
       <DataTable

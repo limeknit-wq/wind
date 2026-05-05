@@ -2,8 +2,9 @@ import { useState } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
-import { SelectFilter, TextFilter } from '../../../../components/shared/FilterField';
+import { OrgFilter, SelectFilter, TextFilter, DateRangeFilter, RadioFilter, getStoreCode } from '../../../../components/shared/FilterField';
 import { FC_HR_FORM_TYPE_OPTIONS } from '../../../../constants/options';
+import { hrApi } from '../../../../api/2_hr';
 
 const columns = [
   { key: 'no', label: 'NO', width: 40 },
@@ -16,21 +17,52 @@ const columns = [
 ];
 
 export default function FcHrForm() {
-  const [data] = useState<any[]>([]);
+  const [data, setData] = useState<any[]>([]);
+  const [totalCount, setTotalCount] = useState(0);
+  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['0000000010', '', '', '']);
   const [category, setCategory] = useState('');
   const [searchValue, setSearchValue] = useState('');
+  const [startDate, setStartDate] = useState('');
+  const [endDate, setEndDate] = useState('');
+  const [hqStatus, setHqStatus] = useState('');
+  const [employeeCode, setEmployeeCode] = useState('');
+  const [employeeName, setEmployeeName] = useState('');
+  const [dateType, setDateType] = useState('신청일');
 
-  const handleSearch = () => {};
+  const handleSearch = () => {
+    hrApi.getAppointments({
+      storeCode: getStoreCode(orgValues),
+      startDate: startDate || undefined,
+      endDate: endDate || undefined,
+      employeeCode: employeeCode || undefined,
+      employeeName: employeeName || undefined,
+    }).then((res) => {
+      const result = res.data as any;
+      const items = result.content ?? result;
+      setData(Array.isArray(items) ? items : []);
+      setTotalCount(result.totalElements ?? (Array.isArray(items) ? items.length : 0));
+    }).catch(console.error);
+  };
 
   return (
     <div className="page-content">
       <FilterArea onSearch={handleSearch}>
         <FilterRow>
+          <OrgFilter values={orgValues} onChange={setOrgValues} />
+        </FilterRow>
+        <FilterRow>
           <SelectFilter label="구분" value={category} onChange={setCategory} options={FC_HR_FORM_TYPE_OPTIONS} width={80} />
+          <RadioFilter label="조회일자구분" value={dateType} onChange={setDateType} options={['신청일', '처리일']} />
+          <DateRangeFilter label="조회기간" startDate={startDate} endDate={endDate} onStartDateChange={setStartDate} onEndDateChange={setEndDate} />
+          <SelectFilter label="본사진행상태" value={hqStatus} onChange={setHqStatus} options={['- 전체 -', '진행중', '완료', '반려']} width={100} />
+        </FilterRow>
+        <FilterRow>
+          <TextFilter label="사원코드" value={employeeCode} onChange={setEmployeeCode} width={100} />
+          <TextFilter label="사원명" value={employeeName} onChange={setEmployeeName} width={100} />
           <TextFilter label="양식명" value={searchValue} onChange={setSearchValue} width={200} />
         </FilterRow>
       </FilterArea>
-      <DataTable columns={columns} data={data} title="FC인사양식" totalCount={0} />
+      <DataTable columns={columns} data={data} title="FC인사양식" totalCount={totalCount} />
     </div>
   );
 }

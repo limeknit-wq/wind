@@ -3,7 +3,7 @@ import { useState } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
-import { OrgFilter, DateRangeFilter, SelectFilter, getStoreCode } from '../../../../components/shared/FilterField';
+import { OrgFilter, DateRangeFilter, SelectFilter, RadioFilter, TextFilter, getStoreCode } from '../../../../components/shared/FilterField';
 import { hrApi } from '../../../../api/2_hr';
 import { RESIGNATION_STATUS_OPTIONS } from '../../../../constants/options';
 
@@ -33,6 +33,12 @@ export default function ResignationMgmt() {
   const [startDate, setStartDate] = useState('2022-01-01');
   const [endDate, setEndDate] = useState('2022-01-31');
   const [status, setStatus] = useState('');
+  const [category, setCategory] = useState('');
+  const [employeeCode, setEmployeeCode] = useState('');
+  const [dateType, setDateType] = useState('신청일');
+  const [dismissalCategory, setDismissalCategory] = useState('');
+  const [buProcessingStatus, setBuProcessingStatus] = useState('');
+  const [hqProcessingStatus, setHqProcessingStatus] = useState('');
 
   const fetchData = (page = 0) => {
     hrApi.getResignations({
@@ -42,6 +48,12 @@ export default function ResignationMgmt() {
       startDate: startDate || undefined,
       endDate: endDate || undefined,
       processingStatus: status || undefined,
+      category: category || undefined,
+      employeeCode: employeeCode || undefined,
+      dateType: dateType === '퇴사일' ? 'resignation' : undefined,
+      dismissalCategory: dismissalCategory || undefined,
+      buProcessingStatus: buProcessingStatus || undefined,
+      hqProcessingStatus: hqProcessingStatus || undefined,
     }).then((res) => {
       const result = res.data as any;
       const items = result.content ?? result;
@@ -67,7 +79,15 @@ export default function ResignationMgmt() {
           <OrgFilter values={orgValues} onChange={setOrgValues} />
         </FilterRow>
         <FilterRow>
-          <DateRangeFilter label="퇴사신청일" startDate={startDate} endDate={endDate} onStartDateChange={setStartDate} onEndDateChange={setEndDate} />
+          <SelectFilter label="구분" value={category} onChange={setCategory} options={['- 전체 -', '퇴사', '해촉']} width={80} />
+          <TextFilter label="사원코드" value={employeeCode} onChange={setEmployeeCode} width={100} />
+          <RadioFilter label="조회일자구분" value={dateType} onChange={setDateType} options={['신청일', '퇴사일']} />
+          <DateRangeFilter label="조회기간" startDate={startDate} endDate={endDate} onStartDateChange={setStartDate} onEndDateChange={setEndDate} />
+        </FilterRow>
+        <FilterRow>
+          <SelectFilter label="사업단처리상태" value={buProcessingStatus} onChange={setBuProcessingStatus} options={['- 전체 -', '신청', '승인', '반려']} width={100} />
+          <SelectFilter label="본사처리상태" value={hqProcessingStatus} onChange={setHqProcessingStatus} options={['- 전체 -', '신청', '승인', '반려']} width={100} />
+          <SelectFilter label="해촉구분" value={dismissalCategory} onChange={setDismissalCategory} options={['- 전체 -', '퇴직', '전출', '직권해촉']} width={100} />
           <SelectFilter label="상태" options={RESIGNATION_STATUS_OPTIONS} value={status} onChange={setStatus} />
         </FilterRow>
       </FilterArea>

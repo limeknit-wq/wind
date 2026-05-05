@@ -2,7 +2,7 @@ import { useState} from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
-import { OrgFilter, SelectFilter, DateRangeFilter, RadioFilter , getStoreCode } from '../../../../components/shared/FilterField';
+import { OrgFilter, SelectFilter, DateRangeFilter, RadioFilter, TextFilter, getStoreCode } from '../../../../components/shared/FilterField';
 import { hrApi } from '../../../../api/2_hr';
 
 const columns = [
@@ -34,6 +34,8 @@ export default function ContinuingEdu() {
   const [endDate, setEndDate] = useState('2022-01-31');
   const [eduType, setEduType] = useState('');
   const [employmentType, setEmploymentType] = useState('재직');
+  const [associationId, setAssociationId] = useState('');
+  const [employeeCode, setEmployeeCode] = useState('');
 
   const fetchData = (page = 0) => {
     hrApi.getContinuingEducation({
@@ -42,6 +44,8 @@ export default function ContinuingEdu() {
       size: 20,
       startDate: startDate || undefined,
       endDate: endDate || undefined,
+      associationId: associationId || undefined,
+      employeeCode: employeeCode || undefined,
     }).then((res) => {
       const result = res.data as any;
       const items = result.content ?? result;
@@ -70,6 +74,8 @@ export default function ContinuingEdu() {
         <FilterRow>
           <DateRangeFilter label="기간" startDate={startDate} endDate={endDate} onStartDateChange={setStartDate} onEndDateChange={setEndDate} />
           <RadioFilter label="재적" value={employmentType} onChange={setEmploymentType} options={['전체', '재직', '퇴직']} />
+          <TextFilter label="협회고유번호" value={associationId} onChange={setAssociationId} width={120} />
+          <TextFilter label="사원코드" value={employeeCode} onChange={setEmployeeCode} width={100} />
         </FilterRow>
       </FilterArea>
       <DataTable

@@ -33,12 +33,21 @@ export default function AgentCodeBu() {
   const [searchValue, setSearchValue] = useState('');
 
   const fetchData = (page = 0) => {
-    hrApi.getAgentCodes({
+    const params: any = {
       storeCode: getStoreCode(orgValues),
       insuranceCompanyCode: insuranceCompany || undefined,
       page,
       size: 20,
-    }).then((res) => {
+    };
+    if (searchValue) {
+      if (searchType === '사원명') params.employeeName = searchValue;
+      else if (searchType === '사원코드') params.employeeCode = searchValue;
+      else if (searchType === '사용인코드') params.agentCode = searchValue;
+    }
+    if (employmentType && employmentType !== '전체') {
+      params.employmentType = employmentType;
+    }
+    hrApi.getAgentCodes(params).then((res) => {
       const result = res.data as any;
       const items = result.content ?? result;
       setData(items);

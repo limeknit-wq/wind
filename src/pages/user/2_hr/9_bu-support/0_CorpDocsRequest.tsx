@@ -3,7 +3,7 @@ import { useState} from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
-import { OrgFilter, DateRangeFilter, getStoreCode } from '../../../../components/shared/FilterField';
+import { OrgFilter, DateRangeFilter, SelectFilter, getStoreCode } from '../../../../components/shared/FilterField';
 import { hrApi } from '../../../../api/2_hr';
 
 const columns = [
@@ -29,6 +29,7 @@ export default function CorpDocsRequest() {
   const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['0000000010', '', '', '']);
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
+  const [status, setStatus] = useState('');
 
   const fetchData = async (page = 0) => {
     try {
@@ -36,6 +37,7 @@ export default function CorpDocsRequest() {
         storeCode: getStoreCode(orgValues), page, size: 20,
         startDate: startDate.replace(/-/g, '') || undefined,
         endDate: endDate.replace(/-/g, '') || undefined,
+        status: status && status !== '- 전체 -' ? status : undefined,
       });
       const result = res.data as any;
       setData(result.content ?? result);
@@ -58,6 +60,7 @@ export default function CorpDocsRequest() {
         </FilterRow>
         <FilterRow>
           <DateRangeFilter label="신청일자" startDate={startDate} endDate={endDate} onStartDateChange={setStartDate} onEndDateChange={setEndDate} />
+          <SelectFilter label="처리상태" value={status} onChange={setStatus} options={['- 전체 -', '신청', '처리완료']} width={100} />
         </FilterRow>
       </FilterArea>
       <DataTable

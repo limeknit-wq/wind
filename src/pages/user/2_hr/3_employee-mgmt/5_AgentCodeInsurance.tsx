@@ -34,6 +34,8 @@ export default function AgentCodeInsurance() {
     hrApi.getAgentCodes({
       storeCode: getStoreCode(orgValues),
       insuranceCompanyCode: insuranceCompany || undefined,
+      agentCode: searchValue || undefined,
+      employmentType: employmentType !== '전체' ? employmentType : undefined,
       page,
       size: 20,
     }).then((res) => {
