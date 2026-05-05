@@ -153,7 +153,7 @@ public class ContractService {
         return searchContractsAll(insuranceCompanyCode, policyNumber,
                 contractDateFrom, contractDateTo, contractStatus, contractorName, insuredName,
                 recruitEmployeeCode, collectionEmployeeCode, contractType, insuranceTypeCode,
-                productGroup, collectionStatus, contractTransferType, managementMode, orgEmployeeCodes);
+                productGroup, collectionStatus, contractTransferType, null, null, managementMode, orgEmployeeCodes);
     }
 
     /**
@@ -166,6 +166,7 @@ public class ContractService {
             String recruitEmployeeCode, String collectionEmployeeCode,
             String contractType, String insuranceTypeCode, String productGroup,
             String collectionStatus, String contractTransferType,
+            String lastPaymentMonthFrom, String lastPaymentMonthTo,
             String managementMode, Set<String> orgEmployeeCodes) {
 
         Specification<ContractMaster> baseSpec = Specification
@@ -181,7 +182,8 @@ public class ContractService {
                 .and(ContractMasterSpecification.insuranceTypeCodeEquals(insuranceTypeCode))
                 .and(ContractMasterSpecification.productGroupEquals(productGroup))
                 .and(ContractMasterSpecification.collectionStatusEquals(collectionStatus))
-                .and(ContractMasterSpecification.contractTransferTypeEquals(contractTransferType));
+                .and(ContractMasterSpecification.contractTransferTypeEquals(contractTransferType))
+                .and(ContractMasterSpecification.lastPaymentMonthBetween(lastPaymentMonthFrom, lastPaymentMonthTo));
 
         if (orgEmployeeCodes == null) {
             return contractMasterRepository.findAll(baseSpec);
@@ -417,6 +419,9 @@ public class ContractService {
             String storeCode,
             String collectionStatus,
             String contractTransferType,
+            String paymentMethod,
+            String lastPaymentMonthFrom,
+            String lastPaymentMonthTo,
             String managementMode,
             Pageable pageable) {
 
@@ -435,6 +440,7 @@ public class ContractService {
                     recruitEmployeeCode, collectionEmployeeCode,
                     contractType, insuranceTypeCode, productGroup,
                     collectionStatus, contractTransferType,
+                    lastPaymentMonthFrom, lastPaymentMonthTo,
                     managementMode, orgEmpCodes);
             long t1 = System.currentTimeMillis();
             log.info("[PERF] searchContractsAll: {}ms, {}건", t1 - t0, allResults.size());
@@ -1636,7 +1642,7 @@ public class ContractService {
     public ResponseCollectionTransferPage searchCollectionTransferResponse(
             String storeCode, String transferDateFrom, String transferDateTo,
             String sentEmployeeCode, String receivedEmployeeCode,
-            String transferType, String transferReason) {
+            String transferType, String transferReason, String orgCriteria) {
 
         ResponseCollectionTransferPage response = new ResponseCollectionTransferPage();
         try {
@@ -1757,7 +1763,7 @@ public class ContractService {
     public ResponseRetentionRatePage searchRetentionRateResponse(
             String storeCode, String employeeCode, String employeeName,
             String calculationMonth, String insuranceCompanyCode,
-            String employmentStatus) {
+            String employmentStatus, String personnelAttentionStatus, String searchCriteria) {
 
         ResponseRetentionRatePage response = new ResponseRetentionRatePage();
         try {
@@ -1972,7 +1978,7 @@ public class ContractService {
     public ResponseRetentionRatePage searchRetentionRateHighResponse(
             String storeCode, String employeeCode, String employeeName,
             String calculationMonth, String insuranceCompanyCode,
-            String employmentStatus) {
+            String employmentStatus, String personnelAttentionStatus, String searchCriteria) {
 
         ResponseRetentionRatePage response = new ResponseRetentionRatePage();
         try {

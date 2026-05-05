@@ -85,12 +85,13 @@ public class ContractSubController {
             @RequestParam(required = false) String sentEmployeeCode,
             @RequestParam(required = false) String receivedEmployeeCode,
             @RequestParam(required = false) String transferType,
-            @RequestParam(required = false) String transferReason) {
+            @RequestParam(required = false) String transferReason,
+            @RequestParam(required = false) String orgCriteria) {
 
         return contractService.searchCollectionTransferResponse(
                 storeCode, transferDateFrom, transferDateTo,
                 sentEmployeeCode, receivedEmployeeCode,
-                transferType, transferReason);
+                transferType, transferReason, orgCriteria);
     }
 
     /**
@@ -103,12 +104,14 @@ public class ContractSubController {
             @RequestParam(required = false) String employeeName,
             @RequestParam(required = false) String calculationMonth,
             @RequestParam(required = false) String insuranceCompanyCode,
-            @RequestParam(required = false) String employmentStatus) {
+            @RequestParam(required = false) String employmentStatus,
+            @RequestParam(required = false) String personnelAttentionStatus,
+            @RequestParam(required = false) String searchCriteria) {
 
         return contractService.searchRetentionRateResponse(
                 storeCode, employeeCode, employeeName,
                 calculationMonth, insuranceCompanyCode,
-                employmentStatus);
+                employmentStatus, personnelAttentionStatus, searchCriteria);
     }
 
     /**
@@ -121,11 +124,13 @@ public class ContractSubController {
             @RequestParam(required = false) String employeeName,
             @RequestParam(required = false) String calculationMonth,
             @RequestParam(required = false) String insuranceCompanyCode,
-            @RequestParam(required = false) String employmentStatus) {
+            @RequestParam(required = false) String employmentStatus,
+            @RequestParam(required = false) String personnelAttentionStatus,
+            @RequestParam(required = false) String searchCriteria) {
 
         return contractService.searchRetentionRateHighResponse(
                 storeCode, employeeCode, employeeName,
                 calculationMonth, insuranceCompanyCode,
-                employmentStatus);
+                employmentStatus, personnelAttentionStatus, searchCriteria);
     }
 }
