@@ -2,12 +2,12 @@
 
 ## 요약
 
-- 번역 매핑 정의됨: **113** 항목 (한국어 + XPlatform 약어)
+- 번역 매핑 정의됨: **148** 항목 (한국어 + XPlatform 약어)
 - xadl 파라미터: **207** (분류 결과 ↓)
-  - 매칭 성공: **39** — 번역된 영문이 백엔드에 존재
-  - 구현 갭: **26** — 번역은 있는데 백엔드에 미존재 (★ 우선 추가 대상)
-  - 미번역: **142** — 번역 테이블에 없음 (사용 빈도 낮은 것 위주)
-- 백엔드 전용 파라미터: **119** — xadl에서 안 보내는 (사용 빈도 점검 필요)
+  - 매칭 성공: **49** — 번역된 영문이 백엔드에 존재
+  - 구현 갭: **44** — 번역은 있는데 백엔드에 미존재 (★ 우선 추가 대상)
+  - 미번역: **114** — 번역 테이블에 없음 (사용 빈도 낮은 것 위주)
+- 백엔드 전용 파라미터: **118** — xadl에서 안 보내는 (사용 빈도 점검 필요)
 
 ---
 
@@ -19,6 +19,7 @@
 |---|---|---:|---|
 | `TABINDEX` | `tabIndex` | 22 | Account\CashDailyReportPgm.xfdl |
 | `테이블명` | `tableName` | 20 | Company\IncomeCalItemMaster.xfdl |
+| `작업자` | `workerEmployeeCode` | 17 | Company\MagamF_ALL.xfdl |
 | `MOD` | `mode` | 16 | Account\RiskAllowancesReturnPay.xfdl |
 | `작업구분` | `operationType` | 13 | Contract\ContractUpload.xfdl |
 | `업로드구분` | `uploadType` | 11 | Contract\CarContractUpload.xfdl |
@@ -40,11 +41,28 @@
 | `승인구분` | `approvalType` | 4 | Risk\IdenticalContractorDispersalContract.xfdl |
 | `조직권한코드` | `orgAuthorityCode` | 4 | Community\Bo_BoardList.xfdl |
 | `최종조직변경일` | `lastOrgChangeDate` | 4 | Insaorg\OrgMove.xfdl |
+| `결과구분` | `resultType` | 4 | Company\CustomerSMS.xfdl |
+| `항목구분` | `itemType` | 4 | Account\PayEtcDeduct.xfdl |
+| `전송일자` | `sendDate` | 4 | Company\CustomerSMS.xfdl |
+| `메뉴코드` | `menuCode` | 4 | Account\AccEtcSijaeMag.xfdl |
+| `조회구분` | `searchType` | 4 | Contract\CollectRate.xfdl |
+| `항목명` | `itemName` | 3 | Pay\JisaDeductPgm.xfdl |
 | `tbl` | `tableName` | 3 | Pay\PayUpload_MegaNet.xfdl |
+| `보험사명` | `insuranceCompanyName` | 3 | Company\IncomeCalItemMaster.xfdl |
+| `신청상태구분` | `applicationStatusType` | 3 | Insaorg\AffiliateCompanyFire.xfdl |
+| `지급일자` | `paymentDate` | 3 | Pay\PayMasterF_JijumDetail.xfdl |
+| `신청상태` | `applicationStatus` | 3 | Insaorg\AffiliateCompanyFire.xfdl |
+| `tabindex` | `tabIndex` | 3 | Risk\ComSaleEduTarget.xfdl |
+| `등록자사원코드` | `registrantEmployeeCode` | 2 | Insaorg\BranchGradeManage.xfdl |
+| `주민번호` | `residentNumber` | 2 | Company\SyAccountMst.xfdl |
+| `시험일련번호` | `examSerialNumber` | 1 | Insaorg\ExamBoardRequestPgm.xfdl |
 | `권한코드` | `authorityCode` | 1 | Company\AuthRegPgm.xfdl |
+| `증명서코드` | `certificateCode` | 1 | Insaorg\CertificateIssuePgm_NEW.xfdl |
+| `문서번호` | `documentNumber` | 1 | Insaorg\CertificateIssuePgm_NEW.xfdl |
 | `관리사원코드` | `managementEmployeeCode` | 1 | Mypage\CustomerRegPgm.xfdl |
+| `해촉일련번호` | `dismissalSerialNumber` | 1 | Insaorg\ResignationApplicationPgm.xfdl |
 
-_총 26개_
+_총 44개_
 
 ## 2) 매칭 성공 (정상 — 검증용)
 
@@ -76,21 +94,31 @@ _총 26개_
 | `종료일자` | `endDate` | 5 | 27 |
 | `적용월` | `applicationMonth` | 4 | 1 |
 | `sGbn` | `category` | 4 | 5 |
+| `조회종료년월` | `endMonth` | 3 | 2 |
+| `SEQ` | `serialNumber` | 3 | 1 |
 | `본부코드` | `headquartersCode` | 3 | 12 |
+| `조회시작년월` | `startMonth` | 3 | 2 |
 | `edate` | `endDate` | 3 | 27 |
+| `일련번호` | `serialNumber` | 2 | 1 |
+| `조회년월` | `baseMonth` | 2 | 15 |
+| `신청조회종료일` | `endDate` | 2 | 27 |
 | `시작일자` | `startDate` | 2 | 27 |
 | `사원명` | `employeeName` | 2 | 7 |
+| `신청조회시작일` | `startDate` | 2 | 27 |
 | `계약상태` | `contractStatus` | 2 | 9 |
+| `등록종료일` | `endDate` | 1 | 27 |
 | `직상점포코드` | `directStoreCode` | 1 | 1 |
 | `종료날짜` | `endDate` | 1 | 27 |
 | `재직구분` | `employmentType` | 1 | 5 |
+| `등록시작일` | `startDate` | 1 | 27 |
 | `모집사원코드` | `recruitEmployeeCode` | 1 | 5 |
 | `압류일련번호` | `seizureSerialNumber` | 1 | 2 |
 | `시작날짜` | `startDate` | 1 | 27 |
 | `CD_BRANCH` | `branchCode` | 1 | 12 |
 | `사업단코드` | `businessUnitCode` | 1 | 3 |
+| `bonbuCode` | `headquartersCode` | 1 | 12 |
 
-_총 39개 (상위 50)_
+_총 49개 (상위 50)_
 
 ## 3) 미번역 — 번역 테이블 추가 필요
 
@@ -98,16 +126,7 @@ _총 39개 (상위 50)_
 
 | 파라미터 | 사용 | 대표 화면 |
 |---|---:|---|
-| `작업자` | 17 | Company\MagamF_ALL.xfdl |
 | `고객사발송요청코드` | 4 | Company\CustomerSMS.xfdl |
-| `결과구분` | 4 | Company\CustomerSMS.xfdl |
-| `항목구분` | 4 | Account\PayEtcDeduct.xfdl |
-| `전송일자` | 4 | Company\CustomerSMS.xfdl |
-| `메뉴코드` | 4 | Account\AccEtcSijaeMag.xfdl |
-| `조회구분` | 4 | Contract\CollectRate.xfdl |
-| `조회종료년월` | 3 | Pay\InsureIncomeS.xfdl |
-| `SEQ` | 3 | Pay\ContractInsaExcptF.xfdl |
-| `항목명` | 3 | Pay\JisaDeductPgm.xfdl |
 | `분담금대상여부` | 3 | Pay\JisaDivDetail.xfdl |
 | `CD_PROGRAM` | 3 | Company\AuthMenuMasterE.xfdl |
 | `종료회차` | 3 | Pay\PayUploadList.xfdl |
@@ -115,22 +134,12 @@ _총 39개 (상위 50)_
 | `등록사원` | 3 | Pay\FPInComeCalcDataPgm.xfdl |
 | `업적년월i` | 3 | Pay\ContractInsaExcptF.xfdl |
 | `시작회차` | 3 | Pay\PayUploadList.xfdl |
-| `조회시작년월` | 3 | Pay\InsureIncomeS.xfdl |
 | `수금지점` | 3 | Risk\IdenticalContractorDispersalContract.xfdl |
-| `보험사명` | 3 | Company\IncomeCalItemMaster.xfdl |
-| `신청상태구분` | 3 | Insaorg\AffiliateCompanyFire.xfdl |
 | `CD_AUTHGROP` | 3 | Company\AuthEmpPgm.xfdl |
-| `지급일자` | 3 | Pay\PayMasterF_JijumDetail.xfdl |
 | `PAY_YYMM` | 3 | Account\EmployeeSalaryPayPgm.xfdl |
-| `신청상태` | 3 | Insaorg\AffiliateCompanyFire.xfdl |
-| `tabindex` | 3 | Risk\ComSaleEduTarget.xfdl |
 | `iSEQNO` | 2 | Company\TableMoveList.xfdl |
-| `일련번호` | 2 | Company\IncomeCalItemMaster.xfdl |
 | `작업시작일자` | 2 | Risk\FPAttentionListPgm.xfdl |
 | `적립구분` | 2 | Pay\PayDistributeMFSF.xfdl |
-| `조회년월` | 2 | Insaorg\FPSuretyInsuranceList.xfdl |
-| `신청조회종료일` | 2 | Insaorg\OrgMove_Jisa_confirm.xfdl |
-| `등록자사원코드` | 2 | Insaorg\BranchGradeManage.xfdl |
 | `insuCode` | 2 | Contract\ContractRegF_sa.xfdl |
 | `수금번호` | 2 | Contract\CollectionUpload.xfdl |
 | `지사` | 2 | Insaorg\OrgMove_Jisa_confirm.xfdl |
@@ -138,8 +147,27 @@ _총 39개 (상위 50)_
 | `사원` | 2 | Risk\IdenticalContractorDispersalContract.xfdl |
 | `매칭여부` | 2 | Pay\PayUploadList.xfdl |
 | `SP` | 2 | Pay\PayUpload_MegaNet.xfdl |
+| `conNum` | 2 | Contract\ContractRegF_sa.xfdl |
+| `수금반영일자` | 2 | Contract\CollectionUpload.xfdl |
+| `보종상세코드` | 2 | Account\PayEtcDeductMaster.xfdl |
+| `crtNo` | 2 | Contract\ContractRegF_sa.xfdl |
+| `YN_CLOSE` | 2 | Account\JisaOperCostReqPgm.xfdl |
+| `송금상태` | 2 | Account\YearEndTaxAdjustmentRefund.xfdl |
+| `NO_MODIFY` | 2 | Company\StaffInsuranceCharge.xfdl |
+| `처리구분` | 2 | Contract\CollectionUpload.xfdl |
+| `년도` | 2 | Account\YearEndTaxAdjustmentRefund.xfdl |
+| `INITEMGBCD` | 2 | Company\IncomeCalItemMaster.xfdl |
+| `작업종료일자` | 2 | Risk\FPAttentionListPgm.xfdl |
+| `isCode` | 2 | Insaorg\SawonCertF.xfdl |
+| `적용일자` | 2 | Risk\RMSDataUploadF.xfdl |
+| `항목타입` | 2 | Pay\PayUpload_MegaNet.xfdl |
+| `지사코드` | 2 | Pay\JijumPayListMasterViewPoint.xfdl |
+| `작업용도` | 2 | Pay\InsureIncomeS.xfdl |
+| `보종코드` | 2 | Account\PayEtcDeductMaster.xfdl |
+| `분담금반영유형s` | 2 | Pay\JisaDivDetail.xfdl |
+| `탭구분` | 2 | Account\AccElctrTaxin.xfdl |
 
-_총 142개 (상위 40)_
+_총 114개 (상위 40)_
 
 ## 4) 백엔드 전용 — xadl에서 안 보냄
 
@@ -188,4 +216,4 @@ _총 142개 (상위 40)_
 | `closedYn` | 2 | OrganizationController.java |
 | `renewalTarget` | 2 | HrGenericController.java |
 
-_총 119개 (상위 40)_
+_총 118개 (상위 40)_

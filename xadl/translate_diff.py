@@ -92,6 +92,17 @@ TRANSLATIONS = {
     '작업일자': 'workDate',
     '적용월': 'applicationMonth',
     '최종조직변경일': 'lastOrgChangeDate',
+    '등록시작일': 'startDate',
+    '등록종료일': 'endDate',
+    '신청조회시작일': 'startDate',
+    '신청조회종료일': 'endDate',
+    '조회시작일': 'startDate',
+    '조회종료일': 'endDate',
+    '조회시작년월': 'startMonth',
+    '조회종료년월': 'endMonth',
+    '조회년월': 'baseMonth',
+    '전송일자': 'sendDate',
+    '지급일자': 'paymentDate',
 
     # --- 구분/일반 ---
     '구분': 'category',
@@ -107,6 +118,20 @@ TRANSLATIONS = {
     '진행상태': 'progressStatus',
     '처리상태': 'processingStatus',
     '미결구분': 'imperfectType',
+    '결과구분': 'resultType',
+    '항목구분': 'itemType',
+    '항목명': 'itemName',
+    '조회구분': 'searchType',
+    '신청상태': 'applicationStatus',
+    '신청상태구분': 'applicationStatusType',
+    '점포레벨': 'storeLevel',
+    '점포등급': 'storeGrade',
+    '점포구분': 'storeCategory',
+    '등급': 'grade',
+    '메뉴코드': 'menuCode',
+    '보험사명': 'insuranceCompanyName',
+    '작업자': 'workerEmployeeCode',
+    '등록자사원코드': 'registrantEmployeeCode',
 
     # --- DB/시스템/배치 ---
     '테이블명': 'tableName',
@@ -123,6 +148,12 @@ TRANSLATIONS = {
     '압류일련번호': 'seizureSerialNumber',
     '하위조직포함': 'includeSubOrg',
     '조직레벨': 'orgLevel',
+    '일련번호': 'serialNumber',
+    '해촉일련번호': 'dismissalSerialNumber',
+    '시험일련번호': 'examSerialNumber',
+    '증명서코드': 'certificateCode',
+    '문서번호': 'documentNumber',
+    '주민번호': 'residentNumber',
 
     # --- XPlatform abbreviations ---
     'NO_EMP': 'employeeCode',
@@ -144,6 +175,10 @@ TRANSLATIONS = {
     'empCode': 'employeeCode',
     'tbl': 'tableName',
     'NM_KORNAME': 'employeeName',
+    'tabindex': 'tabIndex',
+    'SEQ': 'serialNumber',
+    'bonbuCode': 'headquartersCode',
+    'saCode': 'employeeCode',
 }
 
 

@@ -1,0 +1,840 @@
+﻿script,function,rule_type,condition,message
+Account__AccElctrTaxin.xfdl__AccElctrTaxin.js,Tab00_tabpage3_exGrid00_oncellclick,business,nFileNM == '',파일이 없습니다 !
+Account__AccElctrTaxin.xfdl__AccElctrTaxin.js,Tab00_tabpage3_exGrid00_oncellclick,business,vFile_up,파일 업로드 오류
+Account__AccSijaeMag.xfdl__AccSijaeMag.js,fn_save,range,fRow > -1,상단 시재년월과 엑셀의 시재년월이 다른 건이 있습니다. 확인 후 진행하세요.
+Account__AccSijaeMag.xfdl__AccSijaeMag.js,fn_save,range,fRow > -1,증빙이 잘못 입력되어 저장이 불가합니다. 증빙항목 수정 후 진행하세요.
+Account__AccSijaeMag.xfdl__AccSijaeMag.js,Tab00_tabpage1_exGrid00_oncellclick,business,nFileNM == '',파일이 없습니다 !
+Account__AccSijaeMag.xfdl__AccSijaeMag.js,Tab00_tabpage1_exGrid00_oncellclick,business,vFile_up,파일 업로드 오류
+Account__CashDailyReportPgm.xfdl__CashDailyReportPgm.js,Tab00_canchange,business,dsGbn==true,수정중 탭 이동 불가
+Account__EmployeeSalaryPayExceptionPgm.xfdl__EmployeeSalaryPayExceptionPgm.js,btn_01_onclick,business,ds_list.rowcount == 0,추가할 데이터가 없습니다.
+Account__EmployeeSalaryPayTablePgm.xfdl__EmployeeSalaryPayTablePgm.js,btn_03_onclick,business,ds_list.rowcount == 0,복사할 행이 없습니다.
+Account__EtcDeduct02_Pgm.xfdl__EtcDeduct02_Pgm.js,btn_03_onclick,business,ds_tab00.rowcount == 0,복사할 행이 없습니다.
+Account__EtcDeduct02_Pgm.xfdl__EtcDeduct02_Pgm.js,fnc_searchOrg,required,"rtn[2] == """"",지사이하 조직을 선택하세요.
+Account__EtcDeduct02_Pgm.xfdl__EtcDeduct02_Pgm.js,Tab00_canchange,business,dsGbn==true,수정중 탭 이동 불가
+Account__FPWithholdingTaxReport.xfdl__FPWithholdingTaxReport.js,btn_close,required,Base.isEmpty(aData[2].code),마감할 지점을 선택하세요
+Account__JisaOperCostReqPgm.xfdl__JisaOperCostReqPgm.js,fn_afterSave,range,ErrorCode > -1,정상 처리후 재조회 합니다.
+Account__JisaOperCostReqPgm.xfdl__JisaOperCostReqPgm.js,fnc_searchOrg,required,Base.isEmpty(rtn[4]),지점까지 선택하세요.
+Account__PayEtcDeductMaster.xfdl__PayEtcDeductMaster.js,fn_afterSearch2,required,"Base.isEmpty(ds_list.getColumn(TrId,""보험사코드"")) || Base.isEmpty(ds_list.getColumn(TrId,""보종코드"")) || Base.isEmpty(ds_list.getColumn(TrId,""보종상세코드""))","입력정보가 맞지 않습니다..!!, 확인후 다시 올려주세요!!"
+Car__CarContractF.xfdl__CarContractF.js,fn_callback,range,nErrorCode < 0,조회실패:
+Car__CarContractF.xfdl__CarContractF.js,fn_callback,range,nErrorCode < 0,조회실패:
+Car__CarContractF.xfdl__CarContractF.js,fn_callback,range,nErrorCode < 0,조회실패:
+Car__CarContractF.xfdl__CarContractF.js,fn_callback,range,nErrorCode < 0,조회실패:
+Car__CarContractF.xfdl__CarContractF.js,fn_callback,range,nErrorCode < 0,조회실패:
+Car__CarContractF.xfdl__CarContractF.js,fn_callback,range,nErrorCode < 0,조회실패:
+Car__CarContractF.xfdl__CarContractF.js,fn_callback,range,nErrorCode < 0,조회실패:
+Car__CarContractF.xfdl__CarContractF.js,fn_callback,range,nErrorCode < 0,조회실패:
+Car__CarContractF.xfdl__CarContractF.js,fn_callback,business,ds.rowcount == 0,설정된 보험기간에 맞는 차량정보가 없습니다.
+Car__CarContractF.xfdl__CarContractF.js,fn_callback,range,nErrorCode < 0,조회실패:
+Car__CarContractF.xfdl__CarContractF.js,fn_callback,range,nErrorCode < 0,조회실패:
+Car__CarContractF.xfdl__CarContractF.js,fn_callback,range,nErrorCode < 0,조회실패:
+Car__CarContractF.xfdl__CarContractF.js,fn_callback,range,nErrorCode < 0,저장실패:
+Car__CarContractF.xfdl__CarContractF.js,fn_callback,range,nErrorCode < 0,계약이 저장되었습니다.
+Car__CarContractF.xfdl__CarContractF.js,fn_callback,range,nErrorCode < 0,저장실패:
+Car__CarContractF.xfdl__CarContractF.js,fn_callback,range,nErrorCode < 0,수납이 저장되었습니다.
+Car__CarContractF.xfdl__CarContractF.js,fn_callback,range,nErrorCode < 0,저장실패:
+Car__CarContractF.xfdl__CarContractF.js,fn_callback,range,nErrorCode < 0,배서가 저장되었습니다.
+Car__CarContractF.xfdl__CarContractF.js,fn_callback,range,nErrorCode < 0,저장실패:
+Car__CarContractF.xfdl__CarContractF.js,fn_callback,range,nErrorCode < 0,계약이 삭제되었습니다.
+Car__CarContractF.xfdl__CarContractF.js,fn_callback,range,nErrorCode < 0,저장실패:
+Car__CarContractF.xfdl__CarContractF.js,fn_callback,range,nErrorCode < 0,수납이 삭제되었습니다.
+Car__CarContractF.xfdl__CarContractF.js,fn_callback,range,nErrorCode < 0,저장실패:
+Car__CarContractF.xfdl__CarContractF.js,fn_callback,range,nErrorCode < 0,배서가 삭제되었습니다.
+Car__CarContractF.xfdl__CarContractF.js,fn_getComCode,business,,차량코드를 입력해주세요.
+Car__CarContractF.xfdl__CarContractF.js,fn_getComCode,business,,연식을 입력해주세요.
+Car__CarContractF.xfdl__CarContractF.js,fn_select,business,,차량번호를 입력해주세요.
+Car__CarContractF.xfdl__CarContractF.js,fn_select,business,,피보험자번호를 입력해주세요.
+Car__CarContractF.xfdl__CarContractF.js,fn_checkingData,required,"strUrlParam == """"",계약저장 후 사용가능합니다.
+Car__CarContractF.xfdl__CarContractF.js,div_input_div_cud_btn_save_onclick,business,,보험종목을 선택해주세요.
+Car__CarContractF.xfdl__CarContractF.js,div_input_div_cud_btn_save_onclick,business,,피보험자번호를 입력해주세요.
+Car__CarContractF.xfdl__CarContractF.js,div_input_div_cud_btn_save_onclick,business,,차량번호를 입력해주세요.
+Car__CarContractF.xfdl__CarContractF.js,div_input_div_cud_btn_save_onclick,business,,피보험자명을 입력해주세요.
+Car__CarContractF.xfdl__CarContractF.js,div_input_div_cud_btn_save_onclick,business,,보험기간을 입력해주세요.
+Car__CarContractF.xfdl__CarContractF.js,div_input_div_cud_btn_save_onclick,business,,보험기간을 입력해주세요.
+Car__CarContractF.xfdl__CarContractF.js,div_input_div_cud_btn_save_onclick,business,,보험사를 선태해주세요.
+Car__CarContractF.xfdl__CarContractF.js,div_input_div_cud_btn_save_onclick,business,,계약일자를 입력해주세요.
+Car__CarContractF.xfdl__CarContractF.js,div_input_div_cud_btn_save_onclick,business,,초회보험료를 입력해주세요.
+Car__CarContractF.xfdl__CarContractF.js,div_input_div_cud_btn_save_onclick,business,,최종보험료를 입력해주세요.
+Car__CarContractF.xfdl__CarContractF.js,div_input_div_cud_btn_save_onclick,business,,증권번호를 입력해주세요.
+Car__CarContractF.xfdl__CarContractF.js,div_input_div_cud_btn_save_onclick,business,,계약자명을 입력해주세요.
+Car__CarEstimateF.xfdl__CarEstimateF.js,fn_callback,range,nErrorCode < 0,실패:
+Car__CarEstimateF.xfdl__CarEstimateF.js,fn_callback,business,ds.rowcount == 0,설정된 보험기간에 맞는 차량정보가 없습니다.
+Car__CarEstimateF.xfdl__CarEstimateF.js,fn_callback,business,"strSvcID == ""save""",비교견적이 저장되었습니다.
+Car__CarEstimateF.xfdl__CarEstimateF.js,fn_callback,business,"strSvcID == ""deleteData""",비교견적이 삭제되었습니다.
+Car__CarEstimateF.xfdl__CarEstimateF.js,fn_callback,business,"strSvcID == ""saveConvertData""",계약체결이 완료되었습니다.
+Car__CarEstimateF.xfdl__CarEstimateF.js,fn_callback,business,"strSvcID == ""sendMMS""",발송요청완료
+Car__CarEstimateF.xfdl__CarEstimateF.js,fn_getComCode,business,,보험기간을 입력해주세요.
+Car__CarEstimateF.xfdl__CarEstimateF.js,fn_getComCode,business,,차량코드를 입력해주세요.
+Car__CarEstimateF.xfdl__CarEstimateF.js,fn_getComCode,business,,연식을 입력해주세요.
+Car__CarEstimateF.xfdl__CarEstimateF.js,fn_save,required,"strCarNumber == """" || strSelectDate == """" || strSelectNumber == """" || strCompCode == """"",비교견적 저장 후 계약체결이 가능합니다.
+Car__CarEstimateF.xfdl__CarEstimateF.js,fn_save,required,"strContractDate == """"",계약일자를 입력해주세요.
+Car__CarEstimateF.xfdl__CarEstimateF.js,fn_checkingData,required,"strUrlParam == """"",견적저장 후 사용가능합니다.
+Car__CarEstimateF.xfdl__CarEstimateF.js,fn_getTariff,business,,보험종목을 선택해주세요.
+Car__CarEstimateF.xfdl__CarEstimateF.js,fn_getTariff,business,,피보험자번호를 입력해주세요.
+Car__CarEstimateF.xfdl__CarEstimateF.js,fn_getTariff,business,,차량번호를 입력해주세요.
+Car__CarEstimateF.xfdl__CarEstimateF.js,fn_getTariff,business,,개발원조회를 선택해주세요.
+Car__CarEstimateF.xfdl__CarEstimateF.js,fn_getTariff,required,"comSys.transNullToEmpty(ds.getColumn(nRow, ""보험종목"")) == """"",보험종목을 선택해주세요.
+Car__CarEstimateF.xfdl__CarEstimateF.js,fn_getTariff,business,"bohumKind == ""1"" && !comSys.isRsrno(strJumin)",피보험자번호가 잘못되었습니다.
+Car__CarEstimateF.xfdl__CarEstimateF.js,fn_getTariff,business,"bohumKind == ""2"" && !comSys.isRsrno(strJumin)",피보험자번호가 잘못되었습니다.
+Car__CarEstimateF.xfdl__CarEstimateF.js,fn_getTariff,business,"bohumKind == ""3"" && !comSys.isCompRegNo(jumin)",사업자번호가 잘못되었습니다.
+Car__CarEstimateF.xfdl__CarEstimateF.js,fn_estimate,business,"gaipGBN == ""3""",보험종목을 선택해주세요.
+Car__CarEstimateF.xfdl__CarEstimateF.js,fn_estimate,business,"gaipGBN == ""3""",피보험자번호를 입력해주세요.
+Car__CarEstimateF.xfdl__CarEstimateF.js,fn_estimate,business,"gaipGBN == ""3""",차량번호를 입력해주세요.
+Car__CarEstimateF.xfdl__CarEstimateF.js,fn_estimate,business,,가입경력을 선택해주세요.
+Car__CarEstimateF.xfdl__CarEstimateF.js,fn_estimate,business,,법규위반을 선택해주세요.
+Car__CarEstimateF.xfdl__CarEstimateF.js,fn_estimate,business,,할인할증을 선택해주세요.
+Car__CarEstimateF.xfdl__CarEstimateF.js,fn_estimate,business,,특별할증을 선택해주세요.
+Car__CarEstimateF.xfdl__CarEstimateF.js,fn_estimate,business,,특별할증을 선택해주세요.
+Car__CarEstimateF.xfdl__CarEstimateF.js,fn_estimate,business,,3년간사고요율을 선택해주세요.
+Car__CarEstimateF.xfdl__CarEstimateF.js,fn_estimate,business,,1년간사고점수를 선택해주세요.
+Car__CarEstimateF.xfdl__CarEstimateF.js,fn_estimate,business,,3년간사고점수를 선택해주세요.
+Car__CarEstimateF.xfdl__CarEstimateF.js,fn_estimate,business,,차량가입경력을 선택해주세요.
+Car__CarEstimateF.xfdl__CarEstimateF.js,fn_estimate,business,,그외 보유차량을 선택해주세요.
+Car__CarEstimateF.xfdl__CarEstimateF.js,fn_estimate,business,,자녀할인특약을 선택해주세요.
+Car__CarEstimateF.xfdl__CarEstimateF.js,fn_estimate,business,"strBohumKind == ""1"" && !comSys.isRsrno(strJumin)",피보험자번호가 잘못되었습니다.
+Car__CarEstimateF.xfdl__CarEstimateF.js,fn_estimate,business,"strBohumKind == ""2"" && !comSys.isRsrno(strJumin)",피보험자번호가 잘못되었습니다.
+Car__CarEstimateF.xfdl__CarEstimateF.js,fn_estimate,business,"strBohumKind == ""3"" && !comSys.isCompRegNo(strJumin)",사업자번호가 잘못되었습니다.
+Car__CarEstimateF.xfdl__CarEstimateF.js,fn_estimate,required,"drType == ""14"" && comSys.transNullToEmpty(ds.getColumn(nRow,""최저운전자번호""))==""""",운전자한정이 자녀한정인 경우 최저운전자번호는 필수 값 입니다.
+Car__CarEstimateF.xfdl__CarEstimateF.js,fn_estimate,required,"drType == ""13"" && comSys.transNullToEmpty(ds.getColumn(nRow,""지정1인번호""))==""""",운전자한정이 지정1인인 경우 지정1인번호는 필수 값 입니다.
+Car__CarEstimateF.xfdl__CarEstimateF.js,fn_estimate,required,"drType == ""20"" && comSys.transNullToEmpty(ds.getColumn(nRow,""배우자번호""))==""""",운전자한정이 부부한정인 경우 배우자번호는 필수 값 입니다.
+Car__CarEstimateF.xfdl__CarEstimateF.js,fn_tariff_TitleChange,business,"strValue != """"","보험개시일이 설정되었습니다, 보험기간을 확인하시기 바랍니다."
+Car__CarEstimateF.xfdl__CarEstimateF.js,fn_tariff_TitleChange,business,"comSys.transNullToEmpty(ds.getColumn(nRow, ""사고건수_3년간"")) == ""N""",3년간사고점수를 선택해주세요.
+Car__CarEstimateF.xfdl__CarEstimateF.js,fn_tariff_TitleChange,business,"ds.getColumn(nRow, ""현대_UBI할인_대상여부"") == ""1""",UBI 안전운전점수 확인하여 입력해주세요.
+Car__CarEstimateF.xfdl__CarEstimateF.js,fn_act_estimate_TitleChange,business,,견적결과는 견적저장을 이용해 저장해주셔야 정상반영됩니다.
+Car__CarEstimateF.xfdl__CarEstimateF.js,fn_navigateError,business,bError,필수항목(붉은색) 및 산출관련항목이 모두 입력 되었는지 확인해주세요.
+Car__CarEstimateF.xfdl__CarEstimateF.js,fn_bohumKind_onitemchanged,business,"strAgeType == ""43"" || strAgeType == ""48"" || strDrType != ""90"" || strDrType != ""99""","연령한정, 운전자한정이 변경되었습니다."
+Car__CarEstimateF.xfdl__CarEstimateF.js,fn_bohumKind_onitemchanged,business,"ds.getColumn(nRow, ""운전자한정"") == ""90""",운전자한정이 변경되었습니다.
+Car__CarEstimateF.xfdl__CarEstimateF.js,CarTariffF_ontimer,business,,"서버의 응답이 없습니다, 재시도 또는 요율직접입력을 이용해주시기 바랍니다."
+Car__CarEstimateF.xfdl__CarEstimateF.js,div_input_btn_save_onclick,business,,보험종목을 선택해주세요.
+Car__CarEstimateF.xfdl__CarEstimateF.js,div_input_btn_save_onclick,business,,피보험자번호를 입력해주세요.
+Car__CarEstimateF.xfdl__CarEstimateF.js,div_input_btn_save_onclick,business,,차량번호를 입력해주세요.
+Car__CarEstimateF.xfdl__CarEstimateF.js,div_input_btn_save_onclick,business,ds_send2.rowcount == 0,비교견적산출 후 저장가능합니다.
+Car__CarEstimateF.xfdl__CarEstimateF.js,div_input_btn_convertData_onclick,business,nCount == 0,체결하실 보험사를 선택해주세요.
+Car__CarEstimateF.xfdl__CarEstimateF.js,div_input_btn_convertData_onclick,business,nCount != 1,체결하실 보험사는 하나만 선택가능합니다.
+Car__CarEstimateGrpList.xfdl__CarEstimateGrpList.js,fn_callback,range,nErrorCode < 0,조회실패:
+Car__CarEstimateReqList.xfdl__CarEstimateReqList.js,fn_callback,range,nErrorCode < 0,조회실패:
+Car__CarExpinyF.xfdl__CarExpinyF.js,fn_callback,range,0 < nErrorCode,조회실패 :
+Car__CarSUAndBSF.xfdl__CarSUAndBSF.js,fn_callback,range,nErrorCode < 0,조회실패:
+Community__Bo_BoardList.xfdl__BoardMaster.js,fn_search,business,"comSys.transNullToEmpty(div_search.edt_nmProgram.value)!=""""",검색필드를 선택하세요 !!
+Community__Bo_BoardList.xfdl__BoardMaster.js,fn_delete,business,fv_boardId == '00038',삭제
+Community__Bo_BoardList.xfdl__BoardMaster.js,fn_print,business,fv_boardId == '00038',출력
+Community__Bo_BoardList.xfdl__BoardMaster.js,fn_excel,business,Div00.visible == false,엑셀
+Community__Bo_BoardList_fm.xfdl__BoardMaster.js,fn_delete,business,,삭제
+Community__Bo_BoardList_fm.xfdl__BoardMaster.js,fn_print,business,,출력
+Community__Bo_BoardList_fm.xfdl__BoardMaster.js,fn_excel,business,Div00.visible == false,엑셀
+Community__Bo_BoardList_Person.xfdl__Bo_BoardList_Person.js,fn_delete,business,"fv_boardId == ""00038""",삭제
+Community__Bo_BoardList_Person.xfdl__Bo_BoardList_Person.js,fn_excel,business,Div00.visible == false,엑셀
+Community__Bo_VideoBoardList.xfdl__BoardMaster.js,fn_delete,range,ds_check.rowcount < 1,삭제
+Community__Bo_VideoBoardList.xfdl__BoardMaster.js,fn_print,range,ds_check.rowcount < 1,출력
+Community__Bo_VideoBoardList.xfdl__BoardMaster.js,fn_excel,range,ds_check.rowcount < 1,엑셀
+Community__MainInsuranceProductsPgm.xfdl__MainInsuranceProductsPgm.js,btn_04_onclick,business,ds_list.rowcount == 0,복사할 행이 없습니다.
+Company__AuthEmpPgm.xfdl__AuthEmpPgm.js,fn_new,business,,신규
+Company__AuthEmpPgm.xfdl__AuthEmpPgm.js,fn_delete,business,,삭제
+Company__AuthEmpPgm.xfdl__AuthEmpPgm.js,fn_print,business,"comSys.showMsg(""C0001"",""Q"")",출력
+Company__AuthGroupMenuList.xfdl__AuthGroupMenuList.js,fn_edit,business,,수정
+Company__AuthGroupMenuList.xfdl__AuthGroupMenuList.js,fn_delete,business,,삭제
+Company__AuthGroupMenuList.xfdl__AuthGroupMenuList.js,fn_print,business,"comSys.showMsg(""C0001"",""Q"")",출력
+Company__AuthMenuMasterE.xfdl__AuthMenuMasterE.js,fn_edit,business,,수정
+Company__AuthMenuMasterE.xfdl__AuthMenuMasterE.js,fn_delete,business,,삭제
+Company__AuthMenuMasterE.xfdl__AuthMenuMasterE.js,fn_print,business,"!comValid.isValid(div_detail)) return; //저장하시겠습니까 질의 if(comSys.showMsg(""C0001"",""Q"")",출력
+Company__AuthMenuMasterE.xfdl__AuthMenuMasterE.js,btn_04_onclick,business,ds_list.rowcount == 0,복사할 행이 없습니다.
+Company__AuthMenuUserList.xfdl__AuthMenuMasterE.js,fn_edit,business,"!comValid.isValid(div_search)) return; fn_getMenu(); // 왼쪽 메뉴가져오기. fsp_clear(); fsp_addSearch(""company:AuthMenuUserList_01_s"", false); // connect the server fsp_callService( """" ,"""" ,""ds_input=ds_input00"" // inDs ,""ds_list=ds_output"" // outDs ,"""" // args ,""fn_afterSearch"" ,true ); } /** * 수정 호출 */ fu",수정
+Company__AuthMenuUserList.xfdl__AuthMenuMasterE.js,fn_delete,business,"!comValid.isValid(div_search)) return; fn_getMenu(); // 왼쪽 메뉴가져오기. fsp_clear(); fsp_addSearch(""company:AuthMenuUserList_01_s"", false); // connect the server fsp_callService( """" ,"""" ,""ds_input=ds_input00"" // inDs ,""ds_list=ds_output"" // outDs ,"""" // args ,""fn_afterSearch"" ,true ); } /** * 수정 호출 */ fu",삭제
+Company__AuthMenuUserList.xfdl__AuthMenuMasterE.js,fn_print,business,"!comValid.isValid(div_detail)) return; //저장하시겠습니까 질의 if(comSys.showMsg(""C0001"",""Q"")",출력
+Company__AuthMenuUserList.xfdl__AuthMenuMasterE.js,fn_excel,business,"comSys.showMsg(""C0001"",""Q"")",엑셀
+Company__AuthMenuUserList.xfdl__AuthMenuMasterE.js,btn_04_onclick,business,ds_list.rowcount == 0,복사할 행이 없습니다.
+Company__BoardMaster.xfdl__BoardMaster.js,fn_edit,business,"!comValid.isValid(div_search)) return; fsp_clear(); fsp_addSearch(""company:BoardMaster_01_s"", false); // connect the server fsp_callService( """" ,"""" ,""ds_input=ds_input"" // inDs ,""ds_list=ds_output"" // outDs ,"""" // args ,""fn_afterSearch"" ,true ); } /** * 수정 호출 */ function fn_edit(",수정
+Company__BoardMaster.xfdl__BoardMaster.js,fn_delete,business,"!comValid.isValid(div_search)) return; fsp_clear(); fsp_addSearch(""company:BoardMaster_01_s"", false); // connect the server fsp_callService( """" ,"""" ,""ds_input=ds_input"" // inDs ,""ds_list=ds_output"" // outDs ,"""" // args ,""fn_afterSearch"" ,true ); } /** * 수정 호출 */ function fn_edit(",삭제
+Company__BoardMaster.xfdl__BoardMaster.js,fn_print,business,ds_list.getRowType(ds_list.rowposition) == Dataset.ROWTYPE_INSERT,출력
+Company__BoardMaster.xfdl__BoardMaster.js,fn_excel,business,ds_list.getRowType(ds_list.rowposition) == Dataset.ROWTYPE_INSERT,엑셀
+Company__BoardMaster.xfdl__BoardMaster.js,btn_04_onclick,business,ds_list.rowcount == 0,복사할 행이 없습니다.
+Company__CloseMasterPgm_All.xfdl__CloseMasterPgm_All.js,fn_afterSearch,business,ds_insaClose.rowcount == 0,조회된 데이터가 없습니다.\n\n전월 데이터를 불러옵니다.
+Company__CommonCode.xfdl__CommonCode.js,ds_list_canrowposchange,required,Base.isEmpty(gbnCDName)&&comSys.isDsUpdateChk(ds_detail)==true,수정중 상세로 이동 불가
+Company__CommonCode.xfdl__CommonCode.js,ds_detail_canrowposchange,required,Base.isEmpty(gbnCDName)&&comSys.isDsUpdateChk(ds_list)==true,수정중 분류로 이동 불가
+Company__CustomerSMS.xfdl__CustomerSMS.js,fn_cusListData,required,"sFPemp == """" && sDeptCd == ""0000000001"" && sCusNM == """"",조직 또는 취급자를 선택하십시오. 데이터가 너무 많습니다.
+Company__CustomerSMS.xfdl__CustomerSMS.js,fn_send,required,Base.isEmpty(sHP),발신자 정보가 없습니다. 내정보에서 등록 후 문자 보내세요.
+Company__CustomerSMS.xfdl__CustomerSMS.js,fn_send,required,Base.isEmpty(sMSG),메시지를 입력하세요.
+Company__CustomerSMS.xfdl__CustomerSMS.js,fn_send,business,ds_sms.rowcount == 0,문자 전송할 대상을 선택 하세요.
+Company__CustomerSMS.xfdl__CustomerSMS.js,fn_reSend,business,sCount == 0,재전송할 건을 선택하세요.
+Company__CustomerSMS.xfdl__CustomerSMS.js,fn_afterCalcFile,business,ds_calcFile.rowcount == 0,정산자료가 없습니다.
+Company__CustomerSMS.xfdl__CustomerSMS.js,fn_afterSend,range,ds_sms.rowcount > 0,문자
+Company__CustomerSMS.xfdl__CustomerSMS.js,fn_addCus,required,Base.isEmpty(sHP) || sHP.length < 11,수신번호가 없거나 잘못 입력되었습니다.
+Company__CustomerSMS.xfdl__CustomerSMS.js,fn_emoticon,business,ds_sms.rowcount == 0,문자 전송할 대상을 선택 하세요.
+Company__CustomerSMS.xfdl__CustomerSMS.js,fn_smsClick,business,ds_sms.rowcount == 0,문자 전송할 대상을 선택 하세요.
+Company__CustomerSMS.xfdl__CustomerSMS.js,Tab00_tabpage3_btn_03_onclick,required,Base.isEmpty(sFPemp),선택된 사원이 없습니다. 사원을 선택하세요.
+Company__EtcDeductItemListPgm.xfdl__EtcDeductItemListPgm.js,btn_add,business,(comSys.isDsUpdateChk(ds_middle)&&ds_middle.rowcount != 0)||(comSys.isDsUpdateChk(ds_detail) &&ds_detail.rowcount != 0),공제항목 또는 상세항목이 수정되었습니다. 저장 먼저 하세요.
+Company__EtcDeductItemListPgm.xfdl__EtcDeductItemListPgm.js,btn_add,business,ds_main.rowcount == 0) return; if((comSys.isDsUpdateChk(ds_main) &&ds_main.rowcount != 0)||(comSys.isDsUpdateChk(ds_detail) &&ds_detail.rowcount != 0),대분류 또는 상세항목이가 수정되었습니다. 저장 먼저 하세요.
+Company__EtcDeductItemListPgm.xfdl__EtcDeductItemListPgm.js,btn_add,business,ds_middle.rowcount == 0) return; if((comSys.isDsUpdateChk(ds_main) &&ds_main.rowcount != 0)||(comSys.isDsUpdateChk(ds_middle)&&ds_middle.rowcount != 0),대분류 또는 공제항목이 수정되었습니다. 저장 먼저 하세요.
+Company__EtcDeductItemListPgm.xfdl__EtcDeductItemListPgm.js,btn_del,business,comSys.isDsUpdateChk(ds_middle)||comSys.isDsUpdateChk(ds_detail),공제항목 또는 상세항목이 수정되었습니다. 저장 먼저 하세요.
+Company__EtcDeductItemListPgm.xfdl__EtcDeductItemListPgm.js,btn_del,business,ds_middle.rowcount == 0) return; if(comSys.isDsUpdateChk(ds_main)||comSys.isDsUpdateChk(ds_detail),대분류 또는 상세항목이가 수정되었습니다. 저장 먼저 하세요.
+Company__EtcDeductItemListPgm.xfdl__EtcDeductItemListPgm.js,btn_del,business,ds_middle.rowcount == 0) return; if(comSys.isDsUpdateChk(ds_main)||comSys.isDsUpdateChk(ds_middle),대분류 또는 공제항목이 수정되었습니다. 저장 먼저 하세요.
+Company__EtcDeductItemListPgm.xfdl__EtcDeductItemListPgm.js,ds_main_onrowposchanged,business,comSys.isDsUpdateChk(ds_middle),공제항목이 수정되었습니다. 저장 먼저 하세요.
+Company__EtcDeductItemListPgm.xfdl__EtcDeductItemListPgm.js,ds_main_onrowposchanged,business,comSys.isDsUpdateChk(ds_detail),상세항목이 수정되었습니다. 저장먼저하세요.
+Company__EtcDeductItemListPgm.xfdl__EtcDeductItemListPgm.js,ds_middle_onrowposchanged,business,comSys.isDsUpdateChk(ds_detail),상세항목이 수정되었습니다. 저장먼저하세요.
+Company__GoodsMaster.xfdl__GoodsMaster.js,fn_afterSearch2,required,"Base.isEmpty(ds_list.getColumn(TrId,""보험사코드"")) || Base.isEmpty(ds_list.getColumn(TrId,""보종코드"")) || Base.isEmpty(ds_list.getColumn(TrId,""보종상세코드""))","입력정보가 맞지 않습니다..!!, 확인후 다시 올려주세요!!"
+Company__InComeCalcPgm_Ifc.xfdl__InComeCalcPgm.js,fn_search,required,Base.isEmpty(sInsureCd),보험사를 선택하세요.
+Company__InComeCalcPgm_Ifc.xfdl__InComeCalcPgm.js,fn_searchEx,required,Base.isEmpty(sInsureCd),보험사를 선택하세요.
+Company__InComeCalcPgm_Ifc.xfdl__InComeCalcPgm.js,div_detail01_btn_detailSearch_onclick,range,ds_result.rowcount <= 0,보험사 소득 조회 후 상세내역 보기가 가능합니다.
+Company__InComeCalcPgm_Ifc.xfdl__InComeCalcPgm.js,div_detail05_Btn_Batch_Proc_onclick,required,"Base.isEmpty(fn_insReturn(""value""))",보험사를 선택하세요.
+Company__InComeCalcPgm_Ifc.xfdl__InComeCalcPgm.js,div_detail05_Btn_Pay_ProcAll_onclick,required,Base.isEmpty(sInsureCd),보험사 정보가 없습니다.
+Company__IncomeCalItemMaster.xfdl__IncomeCalItemMaster.js,btn_03_onclick,required,Base.isEmpty(gbnWWS)&&Base.isEmpty(gbnCD),등록할 분류리스트의 원수사 정보가 없습니다.
+Company__IndividualRightsMag.xfdl__IndividualRightsMag.js,btn_02_onclick,business,ds_list.rowposition == -1,삭제할 사원을 선택하세요.
+Company__IndividualRightsMag.xfdl__IndividualRightsMag.js,fnc_searchOrg,business,nSaupDan != rtn[0],"기본소속 사업단내에서 , 멀티 조직권한을 가질수 있습니다! (사업단 선택을 다시 하세요)"
+Company__IndividualRightsMag.xfdl__IndividualRightsMag.js,fnc_searchOrg,required,"rtn[2] == """"","최소 본부까지는 선택해야 , 멀티 조직권한을 가질수 있습니다! (본부까지 선택을 다시 하세요)"
+Company__IndividualRightsMag.xfdl__IndividualRightsMag.js,fnc_searchOrg,business,nOrg2 != rtn[2],"기본소속 본부내에서 , 멀티 조직권한을 가질수 있습니다! (사업단-본부를 다시 선택 하세요)"
+Company__IndividualRightsMag.xfdl__IndividualRightsMag.js,fnc_searchOrg,business,nOrg4 != rtn[4],"기본소속 지점내에서 , 멀티 조직권한을 가질수 있습니다! (사업단-본부-지점를 다시 선택 하세요)"
+Company__IndividualRightsMag.xfdl__IndividualRightsMag.js,fnc_searchOrg,business,nOrg5 != rtn[6],"기본소속 센터내에서 , 멀티 조직권한을 가질수 있습니다! (사업단-본부-지점-센터를 다시 선택 하세요)"
+Company__JisaCalcPayRateExPgm.xfdl__JisaCalcPayRateExPgm.js,fn_save,business,"ds_list.rowcount == 0) return; if(!comValid.isValid(Div00)) return; var sContent = cp_webEditor00.getData(); if(sContent == ""<P></P>""",내용을 입력하세요
+Company__JisaCalcPayRateExPgm.xfdl__JisaCalcPayRateExPgm.js,fn_new,business,"btn_01.text == ""취소""",취소 또는 저장 후 추가하세요
+Company__JisaCalcPayRateExPgm.xfdl__JisaCalcPayRateExPgm.js,ds_list_canrowposchange,business,nRowType == 2,저장 또는 삭제 후 이동하세요
+Company__JisaCalcPayRateExPgm.xfdl__JisaCalcPayRateExPgm.js,ds_list_canrowposchange,business,"btn_01.text == ""취소""",취소 또는 저장 후 이동하세요
+Company__JisaPayContractDetail.xfdl__JisaPayContractDetail.js,fn_delBtn,business,ds_detail.rowcount != 0,상세에 데이터가 있습니다.
+Company__JisaReserve.xfdl__JisaReserve.js,fn_search,required,!Base.isEmpty(aData[0].code)&&Base.isEmpty(aData[2].code),조회할 지점을 선택하세요
+Company__MainImageManage.xfdl__MainImageManage.js,fn_delete,business,ds_list00.rowcount == 0,삭제할 서류를 선택하세요.
+Company__MainImageManage.xfdl__MainImageManage.js,fn_save,business,!Div00.edt_Cnm_sawon02.value,제목을 입력하세요 !
+Company__MainImageManage.xfdl__MainImageManage.js,fn_save,business,!Div00.FileUpload001.value,업로드할 파일을 입력하세요 !
+Company__MainImageManage.xfdl__MainImageManage.js,fn_callback_db,range,nErrorCode < 0,업로드 실패 :
+Company__MainImageManage.xfdl__MainImageManage.js,fn_callback_db,range,nErrorCode < 0,삭제 실패 :
+Company__MainImageManage.xfdl__MainImageManage.js,fn_callback_del_db,range,nErrorCode < 0,삭제 실패 :
+Company__MainImageManage.xfdl__MainImageManage.js,fn_callback_del_db,range,"nErrorCode < 0 ) alert("" 삭제 실패 : "" + strErrorMsg",메인홍보화면 이미지 삭제 완료
+Company__MainImageManage.xfdl__MainImageManage.js,Div01_FileUpload001_onfindclick,business,ds_list00.rowcount == 0,신규버튼 클릭 후 이미지를 추가하세요.
+Company__MainImageManage.xfdl__MainImageManage.js,Div01_FileUpload00_onload,business,e.datasets == null,업로드 실패
+Company__PopupManagePgm.xfdl__PopupManagePgm.js,fn_save,business,"ds_list.rowcount == 0) return; if(!comValid.isValid(Div00)) return; var sContent = cp_webEditor00.getData(); if(sContent == ""<P></P>""",내용을 입력하세요
+Company__PopupManagePgm.xfdl__PopupManagePgm.js,fn_new,business,"btn_01.text == ""취소""",취소 또는 저장 후 추가하세요
+Company__PopupManagePgm.xfdl__PopupManagePgm.js,ds_list_canrowposchange,business,nRowType == 2,저장 또는 삭제 후 이동하세요
+Company__PopupManagePgm.xfdl__PopupManagePgm.js,ds_list_canrowposchange,business,"btn_01.text == ""취소""",취소 또는 저장 후 이동하세요
+Company__PopupManagePgm.xfdl__PopupManagePgm.js,Div00_Button00_onclick,business,"ds_list.rowcount == 0) return; if(!comValid.isValid(Div00)) return; var sContent = cp_webEditor00.getData(); //var pv_BBS_ID = ds_board.getColumn(ds_list.getColumn(nRow,""BBS_NO"") if(sContent == ""<P></P>""",내용을 입력하세요
+Company__QuestionMaster.xfdl__QuestionMaster.js,btn_add,business,"ds_middle.rowcount == 0) return; if(fn_DataUpdateChk(""ds_detail"")) return; var sCount = ds_middle.getColumn(ds_middle.rowposition,""보기갯수""); if(sCount = ds_middle.rowcount",보기갯수를 초과했습니다.
+Company__QuestionMaster.xfdl__QuestionMaster.js,fn_DataUpdateChk,business,comSys.isDsUpdateChk(ds_middle),문항이 수정되었습니다. 저장 먼저 하세요.
+Company__QuestionMaster.xfdl__QuestionMaster.js,fn_DataUpdateChk,business,comSys.isDsUpdateChk(ds_detail),보기가 수정되었습니다. 저장먼저하세요.
+Company__QuestionMaster.xfdl__QuestionMaster.js,fn_DataUpdateChk,business,comSys.isDsUpdateChk(ds_main),제목이 수정되었습니다. 저장먼저하세요.
+Company__QuestionMaster.xfdl__QuestionMaster.js,fn_DataUpdateChk,business,comSys.isDsUpdateChk(ds_detail),보기가 수정되었습니다. 저장먼저하세요.
+Company__QuestionMaster.xfdl__QuestionMaster.js,fn_DataUpdateChk,business,comSys.isDsUpdateChk(ds_main),제목이 수정되었습니다. 저장먼저하세요.
+Company__QuestionMaster.xfdl__QuestionMaster.js,fn_DataUpdateChk,business,comSys.isDsUpdateChk(ds_middle),문항이 수정되었습니다. 저장 먼저 하세요.
+Company__SyAccountMst.xfdl__SyAccountMst.js,fn_afterExcel,required,"Base.isEmpty(ds_insure.getColumn(0,""사원명""))","사원명이 맞지 않습니다..!!, 확인후 다시 올려주세요!!"
+Company__SY_BgntRequestList.xfdl__BoardMaster.js,fn_delete,business,,삭제
+Company__SY_BgntRequestList.xfdl__BoardMaster.js,fn_print,business,,출력
+Company__SY_BgntRequestList.xfdl__BoardMaster.js,fn_excel,business,,엑셀
+Company__TableMoveList.xfdl__TableMoveList.js,fn_edit,business,,수정
+Company__TableMoveList.xfdl__TableMoveList.js,fn_delete,business,,삭제
+Company__TableMoveList.xfdl__TableMoveList.js,fn_print,business,"!comValid.isValid(div_detail)) return; //저장하시겠습니까 질의 if(comSys.showMsg(""C0001"",""Q"")",출력
+Company__TableMoveList.xfdl__TableMoveList.js,btn_04_onclick,business,ds_list.rowcount == 0,복사할 행이 없습니다.
+Contract__CollectionUploadWorkState.xfdl__CollectionUploadWorkState.js,fn_search,business,"btn_01.text == ""취소""",취소 또는 저장 후 조회하세요
+Contract__CollectionUploadWorkState.xfdl__CollectionUploadWorkState.js,fn_noteSave,business,"btn_01.text == ""편집""",편집을 누른 뒤 수정 후 저장하세요.
+Contract__ContractDataListF_sa.xfdl__ContracDataListF_sa.js,div_search_edt_find_onkeydown,required,"cmb.index == 0 || comSys.transNullToEmpty(cmb.value) == """"",검색 조건을 선택하세요 !
+Contract__ContractDataListF_sa_tree.xfdl__ContracDataListF_sa.js,div_search_edt_find_onkeydown,required,"cmb.index == 0 || comSys.transNullToEmpty(cmb.value) == """"",검색 조건을 선택하세요 !
+Contract__ContractKeepDataQ.xfdl__ContractKeepDataQ.js,fn_print,business,,출력
+Contract__ContractManagerModify.xfdl__ContractManagerModify.js,fn_afterExcel,business,fv_Count !=0,건의 잘못된 계약정보가 있습니다.\n\n증권번호와 보험사코드 또는 계약관리변경 엑셀파일이 맞는지 확인하세요.
+Contract__ContractManagerModify.xfdl__ContractManagerModify.js,btn_ExcelUP_onclick,required,Base.isEmpty(sInsureCD),업로드할 보험사를 선택하세요.
+Contract__ContractManagerModify.xfdl__ContractManagerModify.js,btn_01_onclick,business,ds_list.rowcount == 0,일치 시킬 건이 없습니다.
+Contract__ContractManagerModify.xfdl__ContractManagerModify.js,btn_01_onclick,required,Base.isEmpty(sInsure) || sInsure == 'ISR100' || sInsure == 'ISR200',보험사를 선택하세요.
+Contract__ContractRegF_sa.xfdl__ContractRegF_sa.js,fn_afterSave,business,"trId == ""save00""",계약내용이 성공적으로 저장되었습니다 !
+Contract__ContractRegF_sa.xfdl__ContractRegF_sa.js,fn_afterSave,business,"trId == ""del""",삭제 완료!!!
+Contract__ContractRegF_sa.xfdl__ContractRegF_sa.js,fn_afterSave,business,"trId == ""save01""",저장 완료!!!
+Contract__ContractRegF_sa.xfdl__ContractRegF_sa.js,fn_afterSave,business,"trId == ""save0101""",저장 완료!!!
+Contract__ContractRegF_sa.xfdl__ContractRegF_sa.js,fn_afterSave,business,"trId == ""change_constat""","계약상태변경, 저장 완료!!!"
+Contract__ContractRegF_sa.xfdl__ContractRegF_sa.js,fn_CallBack01,business,sConNum == TestVar,이미 등록되어 있는 증권번호 입니다 !
+Contract__ContractRegF_sa.xfdl__ContractRegF_sa.js,fn_CallBack02,business,sConNum == TestVar,이미 등록되어 있는 증권번호 입니다 !
+Contract__ContractRegF_sa.xfdl__ContractRegF_sa.js,fnc_commonSave,business,"RtnMagam == ""N""",해당월은 이미 계약마감이 되었습니다 !
+Contract__ContractRegF_sa.xfdl__ContractRegF_sa.js,fnc_save,business,gv_NewCon == 'Y',계약사원코드가 없습니다! 사원 조회후 등록하세요
+Contract__ContractRegF_sa.xfdl__ContractRegF_sa.js,fnc_save,business,gv_NewCon == 'Y',수금사원코드가 없습니다! 사원 조회후 등록하세요
+Contract__ContractRegF_sa.xfdl__ContractRegF_sa.js,fnc_save,required,"comSys.transNullToEmpty(Tab00.tabpage1.custNam.value) == """"",계약자명을 넣으세요 !
+Contract__ContractRegF_sa.xfdl__ContractRegF_sa.js,fnc_save,required,"comSys.transNullToEmpty(Tab00.tabpage1.strConNum.value) == """"",증권번호를 넣으세요 !
+Contract__ContractRegF_sa.xfdl__ContractRegF_sa.js,fnc_save,business,"strSNO.substr(0,1) == ""0""",증권번호 앞자리 '0'을 제거해 주세요 !
+Contract__ContractRegF_sa.xfdl__ContractRegF_sa.js,fnc_save,required,"comSys.transNullToEmpty(Tab00.tabpage1.itemNam.value) == """"",상품명을 선택하세요 !
+Contract__ContractRegF_sa.xfdl__ContractRegF_sa.js,fnc_save,business,Tab00.tabpage1.Combo17.index ==-1,제휴보험사를 선택하세요 !
+Contract__ContractRegF_sa.xfdl__ContractRegF_sa.js,fnc_save,business,"ds_conAll.getColumn(0, '제휴사') == 'ISR111'",(구)신한생명 계약정보는 저장 불가합니다.
+Contract__ContractRegF_sa.xfdl__ContractRegF_sa.js,fnc_save,business,Tab00.tabpage1.itemgbn.index == -1,상품종류를 선택하세요
+Contract__ContractRegF_sa.xfdl__ContractRegF_sa.js,fnc_save,business,Tab00.tabpage1.Edit10.text == '',[년납]일때는 기간을 정확히 넣으세요 !
+Contract__ContractRegF_sa.xfdl__ContractRegF_sa.js,fnc_save,business,(Tab00.tabpage1.Combo19.index != 2) && Tab00.tabpage1.edt_period.text == '',"[년납,종신(X)]일때는 기간을 정확히 넣으세요 !"
+Contract__ContractRegF_sa.xfdl__ContractRegF_sa.js,fnc_save1,business,gv_NewCon1 == 'Y',계약사원코드가 없습니다! 사원 조회후 등록하세요
+Contract__ContractRegF_sa.xfdl__ContractRegF_sa.js,fnc_save1,business,gv_NewCon1 == 'Y',수금사원코드가 없습니다! 사원 조회후 등록하세요
+Contract__ContractRegF_sa.xfdl__ContractRegF_sa.js,fnc_save1,business,Tab00.tabpage2.custNam.text =='',계약자명을 넣으세요 !
+Contract__ContractRegF_sa.xfdl__ContractRegF_sa.js,fnc_save1,business,Tab00.tabpage2.strConNum.text =='',증권번호를 넣으세요 !
+Contract__ContractRegF_sa.xfdl__ContractRegF_sa.js,fnc_save1,business,Tab00.tabpage2.itemNam.text =='',상품명을 선택하세요 !
+Contract__ContractRegF_sa.xfdl__ContractRegF_sa.js,fnc_save1,business,Tab00.tabpage2.Combo17.index ==-1,제휴보험사를 선택하세요 !
+Contract__ContractRegF_sa.xfdl__ContractRegF_sa.js,fnc_save1,business,Tab00.tabpage2.itemgbn.index == -1,상품종류를 선택하세요
+Contract__ContractRegF_sa.xfdl__ContractRegF_sa.js,fnc_delete,business,strConNum =='' || strConNum =='undefined',계약을 먼저 선택하세요 !
+Contract__ContractRegF_sa.xfdl__ContractRegF_sa.js,fnc_addMan,required,"comSys.transNullToEmpty(ds_addMan.getColumn(i,""공유율"")) == """"",공유율을 입력해주세요.
+Contract__ContractRegF_sa.xfdl__ContractRegF_sa.js,fnc_addMan,range,numYul > 100,공유율이 100 이 넘습니다. 다시 입력하세요. !
+Contract__ContractRegF_sa.xfdl__ContractRegF_sa.js,fnc_addMan,business,Tab00.tabpage1.conNum.value == '' || Tab00.tabpage1.conNum.value=='0',"계약내용을 먼저 저장하신후, 계약사원을 추가하세요. !"
+Contract__ContractRegF_sa.xfdl__ContractRegF_sa.js,fnc_addMan2,required,"comSys.transNullToEmpty(ds_addMan01.getColumn(i,""공유율"")) == """"",공유율을 입력해주세요.
+Contract__ContractRegF_sa.xfdl__ContractRegF_sa.js,fnc_addMan2,range,numYul > 100,공유율이 100 이 넘습니다. 다시 입력하세요. !
+Contract__ContractRegF_sa.xfdl__ContractRegF_sa.js,fnc_addMan2,business,Tab00.tabpage2.conNum.value == '' || Tab00.tabpage2.conNum.value=='0',"계약내용을 먼저 저장하신후, 계약사원을 추가하세요. !"
+Contract__ContractRegF_sa.xfdl__ContractRegF_sa.js,fnc_changConStat,business,strConNum == '',계약코드에 문제가 있습니다. 저장실패 !
+Contract__ContractRegF_sa.xfdl__ContractRegF_sa.js,fnc_changConStat,business,strConCode == '',증권번호에 문제가 있습니다. 저장실패 !
+Contract__ContractRegF_sa.xfdl__ContractRegF_sa.js,fnc_changConStat,business,strChgdate == '',계약변경일자를 선택하세요.
+Contract__ContractRegF_sa.xfdl__ContractRegF_sa.js,Tab00_tabpage1_Button00_onclick,business,Tab00.tabpage1.Combo17.text == '',보험사 구분을 선택하세요!
+Contract__ContractRegF_sa.xfdl__ContractRegF_sa.js,Tab00_tabpage1_Button00_onclick,business,Tab00.tabpage1.Combo17.text == '',보험사를 선택하세요!
+Contract__ContractRegF_sa.xfdl__ContractRegF_sa.js,Tab00_tabpage2_addMan_new_onclick,required,"Tab00.tabpage2.strConNum.text == """"",증권번호를 먼저 입력하세요 !
+Contract__ContractRegF_sa.xfdl__ContractRegF_sa.js,Tab00_tabpage2_addMan_new_onclick,required,"Tab00.tabpage2.conNum.text == """"",계약을 먼저 선택 하신후 추가하세요 !
+Contract__ContractRegF_sa.xfdl__ContractRegF_sa.js,Tab00_tabpage1_Button01_onclick,range,strChgdate < orgChgDate,계약상태변경일자는 기존 상태변경일자 이후 여야 합니다 !
+Contract__ContractRegF_sa.xfdl__ContractRegF_sa.js,Tab00_tabpage1_btn_sunap_onclick,business,nInsuNo=='',기본입력 사항이 입력 안되었습니다.!(증권번호)
+Contract__ContractRegF_sa.xfdl__ContractRegF_sa.js,Tab00_tabpage1_btn_baeseo_onclick,business,nInsuNo=='',기본입력 사항이 입력 안되었습니다.!(증권번호)
+Contract__ContractRegF_sa.xfdl__ContractRegF_sa.js,Tab00_tabpage2_Button00_onclick,business,Tab00.tabpage2.Combo17.text == '',보험사를 선택하세요!
+Contract__ContractRegF_sa.xfdl__ContractRegF_sa.js,Tab00_tabpage2_btn_baeseo_onclick,business,nInsuNo=='',기본입력 사항이 입력 안되었습니다.!(증권번호)
+Contract__ContractRegF_sa.xfdl__ContractRegF_sa.js,Tab00_tabpage2_Button01_onclick,range,strChgdate < orgChgDate,계약상태변경일자는 기존 상태변경일자 이후 여야 합니다 !
+Contract__ContractRegF_sa.xfdl__ContractRegF_sa.js,Tab00_tabpage2_btn_sunap_onclick,business,nInsuNo=='',기본입력 사항이 입력 안되었습니다.!(증권번호)
+Contract__ContractRegF_sa.xfdl__ContractRegF_sa.js,Tab00_tabpage1_addMan_new_onclick,required,"Tab00.tabpage1.strConNum.text == """"",증권번호를 먼저 입력하세요 !
+Contract__ContractRegF_sa.xfdl__ContractRegF_sa.js,Tab00_tabpage1_addMan_new_onclick,required,"Tab00.tabpage1.conNum.text == """"",계약을 먼저 (등록)선택 하신후 추가하세요 !
+Contract__ContractRegF_sa.xfdl__ContractRegF_sa.js,Tab00_tabpage1_edt_period_canchange,range,obj.value > 150,입력범위 초과 입니다.!
+Contract__ContractUpload.xfdl__ContractUpload.js,fn_print,business,,출력
+Contract__ContractUpload.xfdl__ContractUpload.js,Tab00_tabpage1_div_search00_btn_saveDB_onclick,business,"NWgbn == ""정산""",--nowMM:
+Contract__ContractUpload.xfdl__ContractUpload.js,Tab00_tabpage1_div_search00_btn_saveDB_onclick,range,"chkMM >= nowMM.substring(0,6)",신계약[정산] 작업은 신계약기준년월 이후 부터 가능합니다. !!
+Contract__ContractUpload.xfdl__ContractUpload.js,Tab00_tabpage3_btn_excel_onclick,business,fv_schDs.rowcount == 0,리스트가 없습니다
+Contract__TranContractF.xfdl__TranContractF.js,fn_save,business,comSys.transNullToEmpty(div_search00.edt_sawon_cd00.value)=='',이관 대상 수금사원을 검색하세요 !
+Contract__TranContractF.xfdl__TranContractF.js,fn_save,business,div_search00.Combo03.index == 0,이관 사유를 선택하세요!
+Contract__TranContractF.xfdl__TranContractF.js,fn_save,business,fnc_chkGridVal(exGrid01) == 0,이관할 계약을 선택하세요 !
+Contract__WorkRealListF.xfdl__WorkRealListF.js,fn_lunarToSolar,range,nLy < 1841 || nLy > 2043,범위를 벗어났습니다
+frame__frameHome_FP.xfdl__frameHome.js,fn_btnGoOpen,business,,화면개발중
+frame__frameLogin.xfdl__frameLogin.js,btn_Login_onclick,business,,"잠시,... 서버 작업중입니다... 30분후에 접속하세요 !"
+frame__frameLogin.xfdl__frameLogin.js,fn_Login,required,Base.isEmpty(fv_userId),아이디를 입력하십시오!
+frame__frameLogin.xfdl__frameLogin.js,fn_Login,required,Base.isEmpty(userPw),비밀번호를 입력하십시오!
+frame__frameLogin.xfdl__frameLogin.js,callMainFrame,business,alimSendYN == 'F',발송버튼 클릭하여 인증코드 발송해주세요.
+frame__frameLogin.xfdl__frameLogin.js,callMainFrame,required,Base.isEmpty(authCode),인증코드를 입력하십시오!
+frame__frameLogin.xfdl__frameLogin.js,callMainFrame,business,authCodeYN == 'F',[인증] 버튼 클릭을 통한 인증코드 체크 후 로그인 바랍니다.
+frame__frameLogin.xfdl__frameLogin.js,div_search_btn_thisM_onclick,required,Base.isEmpty(authCode),인증코드를 입력하십시오!
+frame__frameLogin.xfdl__frameLogin.js,div_alimTalkLoginAuth_div_authItem_btn_sendAuthCode_onclick,required,Base.isEmpty(phoneNum1),휴대폰번호1 를 입력하십시오!
+frame__frameLogin.xfdl__frameLogin.js,div_alimTalkLoginAuth_div_authItem_btn_sendAuthCode_onclick,required,Base.isEmpty(phoneNum2),휴대폰번호2 를 입력하십시오!
+frame__frameLogin.xfdl__frameLogin.js,div_alimTalkLoginAuth_div_authItem_btn_sendAuthCode_onclick,required,Base.isEmpty(phoneNum3),휴대폰번호3 를 입력하십시오!
+frame__frameLogin.xfdl__frameLogin.js,div_alimTalkLoginAuth_div_authItem_btn_sendAuthCode_onclick,business,"comSys.showMsg(phoneNum1+""-""+phoneNum2+""-""+phoneNum3+"" 의 번호로 인증번호를 전송하시겠습니까?\n\n* 휴대폰번호가 변경된 경우 지점 OM에게 변경요청 후 진행바랍니다."",""Q"")",해당 휴대폰번호로 인증코드를 발송하였습니다. 확인바랍니다.
+frame__frameLogin.xfdl__frameLogin.js,fn_onloadPhoneNum,business,userPhoneNum == '',해당 로그인 계정의 휴대폰번호가 설정되어 있지않습니다.\n\n지점 OM에게 확인요청 후 진행바랍니다.
+frame__frameLogin.xfdl__frameLogin.js,fn_onloadPhoneNum,length,userPhoneNum.length == 10,해당 로그인 계정의 휴대폰번호 자리수가 10자리 또는 11자리가 아닙니다.\n\n지점 OM에게 확인요청 후 진행바랍니다.
+Insaorg__AuthorityRequestPgm.xfdl__AuthorityRequestPgm.js,fn_save,range,"ds_list.findRow(""체크"",1) > -1",선택된 건이 있습니다. 체크해제 후 저장 하세요.
+Insaorg__AuthorityRequestPgm.xfdl__AuthorityRequestPgm.js,fn_save,range,"!comValid.isValid(exGrid00)) return; var fRow = ds_list.findRowExpr(""조직권한코드 == 변경조직권한코드 && 권한코드 == 변경권한코드 && getRowType(currow) <> Dataset.ROWTYPE_NORMAL""); if(fRow > -1",기존 권한과 동일한 사원이 있습니다.
+Insaorg__AuthorityRequestPgm.xfdl__AuthorityRequestPgm.js,btn_state_onclick,range,fRow < 0,선택된 건이 없습니다.
+Insaorg__AuthorityRequestPgm.xfdl__AuthorityRequestPgm.js,btn_state_onclick,range,fRow > -1,이미 승인이 완료된 건이 존재합니다.
+Insaorg__AuthorityRequestPgm.xfdl__AuthorityRequestPgm.js,btn_state_onclick,business,!(st == '승인' || st == '반려'),승인상태를 선택하세요.
+Insaorg__BranchCodeApplication.xfdl__BranchCodeApplication.js,fn_save,business,Tab00.tabindex == 0,소속별조회 탭에서는 저장이 불가합니다.
+Insaorg__BranchMemnerStatic.xfdl__BranchMemberStatic.js,div_search_Radio00_onitemchanged,business,obj.index == 0,권한이 맞지 않습니다 !
+Insaorg__BranchMemnerStatic.xfdl__BranchMemberStatic.js,div_search_Radio00_onitemchanged,business,obj.index == 0 || obj.index == 1,권한이 맞지 않습니다 !
+Insaorg__CertificateIssuePgm_NEW.xfdl__CertificateIssuePgm.js,fn_save,range,"!comValid.isValid(exGrid00)) return; var fRow = ds_list.findRowExpr(""(comSys.transNullToEmpty(발급수신처) == ''|| comSys.transNullToEmpty(발급용도) == '') && getRowType(currow) == Dataset.ROWTYPE_INSERT""); if(fRow > -1",발급용도와 제출처는 필수 입력값 입니다.
+Insaorg__DocumentMaster.xfdl__DocumentMaster.js,div_search_Button00_onclick,range,fRow > -1,이미 수령완료된 문서가 존재합니다. 수령여부 재조회 후 처리하세요.
+Insaorg__DocumentMaster.xfdl__DocumentMaster.js,div_search_Button00_onclick,required,"Base.isEmpty(chkYn) || chkYn == ""신청""",적용할 수령상태를 선택하세요.
+Insaorg__DocumentMaster.xfdl__DocumentMaster.js,div_search_Button00_onclick,range,fRow < 0,적용할 문서를 선택하세요.
+Insaorg__DocumentMaster.xfdl__DocumentMaster.js,Tab00_canchange,business,"tpgId.name == ""tpg_docChkList"" && !(gv_AuthCode == '00001' || gv_AuthCode == '00005' || gv_AuthCode == '00010' || gv_AuthCode == '00011' || gv_AuthCode == '00040' || gv_AuthCode == '00041')",본사/사업단/지점 권한입니다.
+Insaorg__DocumentRnS.xfdl__DocumentRnS.js,btn_01_onclick,required,Base.isEmpty(aData[2].code),등록할 지점을 선택하세요
+Insaorg__EduBoardRequest.xfdl__EduBoardRequest.js,fn_new_detail,range,ds_detail.rowcount > 0,"교육 신청건이 있으면, 삭제 할수 없습니다 !"
+Insaorg__EduBoardRequest.xfdl__EduBoardRequest.js,fn_new_detail,business,ds_list.rowcount == 0,대상교육이 하나도 없습니다.
+Insaorg__EquipmentAdministrationPgm.xfdl__EquipmentAdministrationPgm.js,fn_save,range,"ds_list.findRowExpr("" comSys.transNullToEmpty(자산번호) == '' "") > -1",구분값이 보험사인 경우 자산번호는 필수 값 입니다.
+Insaorg__EquipmentSaupdanPgm.xfdl__EquipmentSaupdanPgm.js,btn_02_onclick,business,"ds_list.rowcount == 0) return; var nRow = ds_list.rowposition; var SendYN = ds_list.getColumn(nRow, ""본사승인상태"") if (SendYN == ""승인완료""",승인완료된 건은 삭제할 수 없습니다.
+Insaorg__ExtUpSayoungF.xfdl__ExtUpConF.js,fn_callback,range,nErrorCode < 0,저장 실패 :
+Insaorg__ExtUpSayoungF.xfdl__ExtUpConF.js,fn_callback,range,nErrorCode < 0,저장 완료!!! (
+Insaorg__ExtUpSayoungF.xfdl__ExtUpConF.js,fn_callback,range,nErrorCode < 0,저장 실패 :
+Insaorg__ExtUpSayoungF.xfdl__ExtUpConF.js,fn_callback,range,nErrorCode < 0,저장 완료!!! (
+Insaorg__ExtUpSayoungF.xfdl__ExtUpConF.js,fn_callback,range,nErrorCode < 0,저장 실패 :
+Insaorg__ExtUpSayoungF.xfdl__ExtUpConF.js,fn_callback,range,nErrorCode < 0,저장 완료!!! (
+Insaorg__ExtUpSayoungF.xfdl__ExtUpConF.js,fn_callback,range,nErrorCode < 0,저장 실패 :
+Insaorg__ExtUpSayoungF.xfdl__ExtUpConF.js,fn_callback,range,nErrorCode < 0,저장 완료!!! (
+Insaorg__ExtUpSayoungF.xfdl__ExtUpConF.js,fn_callback,range,nErrorCode < 0,저장 실패 :
+Insaorg__ExtUpSayoungF.xfdl__ExtUpConF.js,fn_callback,range,nErrorCode < 0,저장 완료!!! (
+Insaorg__ExtUpSayoungF.xfdl__ExtUpConF.js,fn_callback,range,nErrorCode < 0,저장 실패 :
+Insaorg__ExtUpSayoungF.xfdl__ExtUpConF.js,fn_callback,range,"nErrorCode < 0 ) alert("" 저장 실패 : "" + strErrorMsg",최종 매칭 완료 !!!
+Insaorg__ExtUpSayoungF.xfdl__ExtUpConF.js,fn_callback,range,nErrorCode < 0,저장 실패 :
+Insaorg__ExtUpSayoungF.xfdl__ExtUpConF.js,fn_callback,range,"nErrorCode < 0 ) alert("" 저장 실패 : "" + strErrorMsg",엑셀파일 옵션 저장 완료!!!
+Insaorg__ExtUpSayoungF.xfdl__ExtUpConF.js,fn_callback,range,nErrorCode < 0,저장 실패 :
+Insaorg__ExtUpSayoungF.xfdl__ExtUpConF.js,fn_callback,range,"nErrorCode < 0 ) alert("" 저장 실패 : "" + strErrorMsg",수입추출 패턴 저장 완료!!!
+Insaorg__ExtUpSayoungF.xfdl__ExtUpConF.js,fn_callback,range,nErrorCode < 0,저장 실패 :
+Insaorg__ExtUpSayoungF.xfdl__ExtUpConF.js,fn_callback,range,"nErrorCode < 0 ) alert("" 저장 실패 : "" + strErrorMsg",프로시져 생성완료!!! (
+Insaorg__ExtUpSayoungF.xfdl__ExtUpConF.js,fn_callback2,range,nErrorCode < 0,저장 실패 :
+Insaorg__ExtUpSayoungF.xfdl__ExtUpConF.js,fn_callback2,range,"nErrorCode < 0 ) alert("" 저장 실패 : "" + strErrorMsg",저장 완료!!!
+Insaorg__ExtUpSayoungF.xfdl__ExtUpConF.js,fn_callback3,range,nErrorCode < 0,저장 실패 :
+Insaorg__ExtUpSayoungF.xfdl__ExtUpConF.js,fn_callback3,range,nErrorCode < 0,수납정보 이관 저장 완료!!! [
+Insaorg__ExtUpSayoungF.xfdl__ExtUpConF.js,fn_callback3,range,nErrorCode < 0,저장 실패 :
+Insaorg__ExtUpSayoungF.xfdl__ExtUpConF.js,fn_callback3,range,"nErrorCode < 0 ) alert("" 저장 실패 : "" + strErrorMsg",계약으로 이관 저장 완료!!!
+Insaorg__ExtUpSayoungF.xfdl__ExtUpConF.js,fn_callback3,range,nErrorCode < 0,삭제 실패 :
+Insaorg__ExtUpSayoungF.xfdl__ExtUpConF.js,fn_callback3,range,"nErrorCode < 0 ) alert("" 삭제 실패 : "" + strErrorMsg",사용인코드 삭제 완료!!!
+Insaorg__ExtUpSayoungF.xfdl__ExtUpConF.js,fn_callback3,range,nErrorCode < 0,저장 실패 :
+Insaorg__ExtUpSayoungF.xfdl__ExtUpConF.js,fn_callback3,range,"nErrorCode < 0 ) alert("" 저장 실패 : "" + strErrorMsg",사용인코드 일괄 저장 완료!!!
+Insaorg__ExtUpSayoungF.xfdl__ExtUpConF.js,fn_callback3,range,nErrorCode < 0,수납번호 생성 실패 :
+Insaorg__ExtUpSayoungF.xfdl__ExtUpConF.js,fn_callback3,range,nErrorCode < 0,저장 실패 :
+Insaorg__ExtUpSayoungF.xfdl__ExtUpConF.js,fn_callback3,range,"nErrorCode < 0 ) alert("" 저장 실패 : "" + strErrorMsg",입금(수납)내역이 성공적으로 삭제되었습니다 !
+Insaorg__ExtUpSayoungF.xfdl__ExtUpConF.js,fn_callback3,range,nErrorCode < 0,저장 실패 :
+Insaorg__ExtUpSayoungF.xfdl__ExtUpConF.js,fn_callback3,range,"nErrorCode < 0 ) alert("" 저장 실패 : "" + strErrorMsg",입금(수납)내역이 성공적으로 삭제되었습니다 !
+Insaorg__ExtUpSayoungF.xfdl__ExtUpConF.js,fn_callback3,range,nErrorCode < 0,업로드 옵션저장 실패 :
+Insaorg__ExtUpSayoungF.xfdl__ExtUpConF.js,fn_callback3,range,"nErrorCode < 0 ) alert("" 업로드 옵션저장 실패 : "" + strErrorMsg",업로드 옵션 저장 완료!!!
+Insaorg__ExtUpSayoungF.xfdl__ExtUpConF.js,div_upExcel_Button00_onclick,business,rdoVal1) rdoVal = rdoVal1; if(rdoVal2) rdoVal = rdoVal2; ds_excel00.clearData(); ds_format.clearData(); Tab00.tabpage1.Div00.visible=true; fnc_uploadExcel(rdoVal,제휴사를 선택하세요 !
+Insaorg__ExtUpSayoungF.xfdl__ExtUpConF.js,fnc_getPattern,business,ds_excel00.rowcount == 0,엑셀파일을 먼저 불러오세요.
+Insaorg__ExtUpSayoungF.xfdl__ExtUpConF.js,fnc_getPattern,business,ds_pattern00.rowcount == 0,등록된 추출 패턴이 없습니다!
+Insaorg__ExtUpSayoungF.xfdl__ExtUpConF.js,Tab00_tabpage1_Button02_onclick,business,ds_output_list.rowcount == 0,계약자료를 추출하세요..
+Insaorg__ExtUpSayoungF.xfdl__ExtUpConF.js,div_upExcel_btn_Excel_onclick,business,rdoVal1) rdoVal = rdoVal1; if(rdoVal2) rdoVal = rdoVal2; ds_excel00.clearData(); ds_format.clearData(); ds_conList01.clearData(); Tab00.tabpage1.strTotCnt.text = 0; fnc_uploadExcel(rdoVal,업로드 할 엑셀자료 - 제휴사를 선택하세요 !
+Insaorg__ExtUpSayoungF.xfdl__ExtUpConF.js,fnc_newMstIns,business,"rdoVal1) jeCode = rdoVal1; if(rdoVal2) jeCode = rdoVal2; var jeName; if(div_upExcel.rdoSangBo.text) jeName = div_upExcel.rdoSangBo.text; if(div_upExcel.rdoSonBo.text) jeName = div_upExcel.rdoSonBo.text; ds_match_mst.addRow(); ds_match_mst.setColumn(ds_match_mst.rowposition,'제휴사코드',jeCode",제휴사를 먼저 선택하세요
+Insaorg__ExtUpSayoungF.xfdl__ExtUpConF.js,fnc_newInsert,business,"rdoVal1) jeCode = rdoVal1; if(rdoVal2) jeCode = rdoVal2; var jeName; if(div_upExcel.rdoSangBo.text) jeName = div_upExcel.rdoSangBo.text; if(div_upExcel.rdoSonBo.text) jeName = div_upExcel.rdoSonBo.text; ds_match_dtl.addRow(); ds_match_dtl.setColumn(ds_match_dtl.rowposition,'제휴사코드',jeCode",제휴사를 먼저 선택하세요
+Insaorg__ExtUpSayoungF.xfdl__ExtUpConF.js,div_upExcel_Grid01_ondrop,format,!IsDateMonth(v_ret),최종납입월도를 정확히 선택하세요 !
+Insaorg__ExtUpSayoungF.xfdl__ExtUpConF.js,div_upExcel_Grid01_ondrop,format,!IsDate(v_ret),최종입금일자를 정확히 선택하세요 !
+Insaorg__ExtUpSayoungF.xfdl__ExtUpConF.js,Tab00_tabpage2_Button01_onclick,business,k==0,선택한 수납자료가 없습니다. 삭제할 계약건을 선택하세요 !
+Insaorg__ExtUpSayoungF.xfdl__ExtUpConF.js,fn_dbUpload,business,"rdoVal1) jeCode = rdoVal1; if(rdoVal2) jeCode = rdoVal2; this.transaction(""save"" , ""DataURL::Jsp/Contract/save_ConExcel.jsp?gbn=81&cnt=""+rowCnt+""&jeCode=""+jeCode+""&chkdate=""+chkdate+""&suNum=""+suNum+""&wrkNam=""+lv_userCode+""&cmpNam=""+gv_DB , ""input=ds_output_list:A"", ""out_ds=output"", ""in_var2=2"" , ""fn",제휴사를 선택하세요 !
+Insaorg__ExtUpSayoungF.xfdl__ExtUpConF.js,Tab00_tabpage2_Button00_onclick,business,k==0,선택한 수납자료가 없습니다. 이관할 계약건을 선택하세요 !
+Insaorg__ExtUpSayoungF.xfdl__ExtUpConF.js,Tab00_tabpage2_Button02_onclick,business,insuCode == '',보험사를 선택하세요
+Insaorg__ExtUpSayoungF.xfdl__ExtUpConF.js,Tab00_tabpage2_Button02_onclick,business,comSys.transNullToEmpty(Tab00.tabpage2.div_search.Radio00.value == '02'),수납일자를 기준으로 선택해주세요 !
+Insaorg__ExtUpSayoungF.xfdl__ExtUpConF.js,Div00_Button00_onclick,business,rdoVal1) rdoVal = rdoVal1; if(rdoVal2,보험사를 선택하세요 !
+Insaorg__FpNewDocument.xfdl__FpNewDocument.js,fn_ReportOutput,business,"ds_list.getColumn(ds_list.rowposition,""위촉서류제출여부"") == ""N""",제출된 서류가 없습니다.
+Insaorg__FpNewDocument.xfdl__FpNewDocument.js,fn_save,required,"Base.isEmpty(ds_list.getColumn(0,""사원코드""))",대상사원정보가 없는 데이터가 있습니다. 조직정보에서 대상사원을 선택해야합니다.
+Insaorg__FpNewDocument.xfdl__FpNewDocument.js,fn_docu_download,range,"ds_list.getColumn(i, ""파일건수"") < 1",번째는 조회 스킵
+Insaorg__FpNewDocument.xfdl__FpNewDocument.js,fileDownload,business,!rtn,다운로드중 오류 발생
+Insaorg__FpNewDocument.xfdl__FpNewDocument.js,fileDownload,business,!rtn,다운로드중 오류 발생
+Insaorg__FPSuretyInsurance.xfdl__FPSuretyInsurance.js,fn_save,business,"ds_list.getColumn(i,""가입방식"")<>'B' && ds_list.getColumn(i,""심사상태"")<>'S05'",기간입력은 계약시작일과 계약종료일에만 입력해주세요.
+Insaorg__FPSuretyInsurance.xfdl__FPSuretyInsurance.js,Tab00_tabpage1_exGrid00_oncellclick,business,comSys.transNullToEmpty(sYN) == '',심사를 위해서 가입가능여부 체크가 필요합니다.
+Insaorg__FPSuretyInsurance.xfdl__FPSuretyInsurance.js,Tab00_tabpage1_exGrid00_oncellclick,business,comSys.transNullToEmpty(sReason) == '',심사를 위해서 사유 입력이 필요합니다.
+Insaorg__FPSuretyInsurance.xfdl__FPSuretyInsurance.js,fn_fileDownload,business,!rtn,다운로드중 오류 발생
+Insaorg__FPSuretyInsurance.xfdl__FPSuretyInsurance.js,Tab00_tabpage2_exGrid00_onheadclick,business,e.col == 26 && sData=='',일괄처리할 보험상태를 먼저 선택하세요!
+Insaorg__FPSuretyInsurance.xfdl__FPSuretyInsurance.js,ds_receive_cancolumnchange,required,Base.isEmpty(sDate),가입방식을 선택하세요
+Insaorg__FPSuretyInsurance.xfdl__FPSuretyInsurance.js,ds_confirm_cancolumnchange,required,Base.isEmpty(insuType),일괄처리할 보험상태를 먼저 선택하세요!
+Insaorg__FPSuretyInsurance.xfdl__FPSuretyInsurance.js,btn_03_onclick,business,sCount==0,보증보험청구 완료할 건이 없습니다.
+Insaorg__FPSuretyInsurance.xfdl__FPSuretyInsurance.js,div_search_btn03_onclick,business,tabGbn != 1,청약승인탭에서 조회가능합니다.
+Insaorg__FPSuretyInsuranceSeoul.xfdl__FPSuretyInsuranceSeoul.js,fn_save,business,"comSys.showMsg(""삭제하시겠습니까?"",""Q"")",청구완료 버튼을 이용해주세요.
+Insaorg__FPSuretyInsuranceSeoul.xfdl__FPSuretyInsuranceSeoul.js,fn_save,required,"Base.isEmpty(ds_list.getColumn(i, ""사유""))",사유는 필수 항목입니다.
+Insaorg__FPSuretyInsuranceSeoul.xfdl__FPSuretyInsuranceSeoul.js,fn_save,required,"Base.isEmpty(ds_list.getColumn(i, ""가입가능여부""))",가입가능여부는 필수 항목입니다.
+Insaorg__FPSuretyInsuranceSeoul.xfdl__FPSuretyInsuranceSeoul.js,btn_02_onclick,business,dState <> 'S01' && FV_EMP_ORG_LEVEL <> '00' && FV_EMP_ORG_LEVEL <> '01',심사/가입완료된 데이터는 삭제할 수 없습니다.
+Insaorg__FPSuretyInsuranceSeoul.xfdl__FPSuretyInsuranceSeoul.js,btn_05_onclick,range,thisRow < 0,재신청할 데이터를 선택해주세요.
+Insaorg__FPSuretyInsuranceSeoul.xfdl__FPSuretyInsuranceSeoul.js,btn_05_onclick,business,rowType <> Dataset.ROWTYPE_NORMAL,수정/신규생성 중인 데이터는 재신청할 수 없습니다.
+Insaorg__FPSuretyInsuranceSeoul.xfdl__FPSuretyInsuranceSeoul.js,btn_05_onclick,business,sReason == '01' || sReason == '02',승인완료/예정인 데이터는 재신청할 수 없습니다.
+Insaorg__FPSuretyInsuranceSeoul.xfdl__FPSuretyInsuranceSeoul.js,btn_05_onclick,business,sState == 'S01',진행 중인 데이터는 재신청할 수 없습니다.
+Insaorg__FPSuretyInsuranceSeoul.xfdl__FPSuretyInsuranceSeoul.js,fn_afterEmpInfo,range,ds_empInfo.rowcount < 1,해당 사원의 서울보증보험 이력이 없습니다.
+Insaorg__FPSuretyInsuranceSeoul.xfdl__FPSuretyInsuranceSeoul.js,Tab00_tabpage1_exGrid00_oncellclick,required,Base.isEmpty(sSawonCd),사원을 먼저 선택하셔야 합니다.
+Insaorg__FPSuretyInsuranceSeoul.xfdl__FPSuretyInsuranceSeoul.js,Tab00_tabpage1_exGrid00_oncellclick,business,comSys.transNullToEmpty(sYN) == '',심사를 위해서 가입가능여부 체크가 필요합니다.
+Insaorg__FPSuretyInsuranceSeoul.xfdl__FPSuretyInsuranceSeoul.js,Tab00_tabpage1_exGrid00_oncellclick,business,comSys.transNullToEmpty(sYN) == 'N',보증보험 가입이 불가능한 사원입니다.
+Insaorg__FPSuretyInsuranceSeoul.xfdl__FPSuretyInsuranceSeoul.js,Tab00_tabpage1_exGrid00_oncellclick,business,comSys.transNullToEmpty(sReason) == '',심사를 위해서 사유 입력이 필요합니다.
+Insaorg__FPSuretyInsuranceSeoul.xfdl__FPSuretyInsuranceSeoul.js,Tab00_tabpage1_exGrid00_oncellclick,required,!Base.isEmpty(nFileNM),첨부를 위해 먼저 기존 파일을 삭제해주세요
+Insaorg__FPSuretyInsuranceSeoul.xfdl__FPSuretyInsuranceSeoul.js,fn_fileDownload,business,!rtn,다운로드중 오류 발생
+Insaorg__FPSuretyInsuranceSeoul.xfdl__FPSuretyInsuranceSeoul.js,Tab00_tabpage2_exGrid00_onheadclick,business,e.col == 26 && sData=='',일괄처리할 보험상태를 먼저 선택하세요!
+Insaorg__FPSuretyInsuranceSeoul.xfdl__FPSuretyInsuranceSeoul.js,ds_receive_cancolumnchange,required,Base.isEmpty(sDate),가입방식을 선택하세요
+Insaorg__FPSuretyInsuranceSeoul.xfdl__FPSuretyInsuranceSeoul.js,ds_confirm_cancolumnchange,required,Base.isEmpty(insuType),일괄처리할 보험상태를 먼저 선택하세요!
+Insaorg__FPSuretyInsuranceSeoul.xfdl__FPSuretyInsuranceSeoul.js,btn_03_onclick,business,sCount==0,보증보험청구 완료할 건이 없습니다.
+Insaorg__FPSuretyInsuranceSeoul.xfdl__FPSuretyInsuranceSeoul.js,div_search_btn03_onclick,business,tabGbn != 1,청약승인탭에서 조회가능합니다.
+Insaorg__FPSuretyInsuranceSeoul.xfdl__FPSuretyInsuranceSeoul.js,ds_list_cancolumnchange,required,Base.isEmpty(sEmpCd),사원을 먼저 선택해주세요.
+Insaorg__FPSuretyInsuranceSeoul.xfdl__FPSuretyInsuranceSeoul.js,ds_list_cancolumnchange,required,Base.isEmpty(sHSU),가입방식을 먼저 선택해주세요.
+Insaorg__InsureComputerSystemReq.xfdl__InsureComputerSystemReq.js,fn_delete,business,"ds_list.rowcount == 0) return; var nRow = ds_list.rowposition; var SendYN = ds_list.getColumn(nRow, ""본사승인상태"") if (SendYN == ""승인완료""",승인완료된 건은 삭제할 수 없습니다.
+Insaorg__InsureComputerSystemReq.xfdl__InsureComputerSystemReq.js,fn_delete,required,!Base.isEmpty(fileNm),기존 첨부파일 삭제 후 진행하세요.
+Insaorg__InsureComputerSystemReq.xfdl__InsureComputerSystemReq.js,exGrid00_oncellclick,business,"okYn == '승인완료' && tooltipStr <> '다운' && (tooltipStr == ""업로드"" || tooltipStr == ""삭제"")",승인완료건은 수정이 불가합니다.
+Insaorg__InsureComputerSystemReq.xfdl__InsureComputerSystemReq.js,exGrid00_oncellclick,business,"rowType == Dataset.ROWTYPE_INSERT && (tooltipStr == ""업로드"" || tooltipStr == ""삭제"" || tooltipStr == ""다운"")",신규 건은 저장 후 가능합니다.
+Insaorg__InsureComputerSystemReq.xfdl__InsureComputerSystemReq.js,exGrid00_oncellclick,required,!Base.isEmpty(fileNm),기존 첨부파일 삭제 후 등록하세요.
+Insaorg__InsureComputerSystemReq.xfdl__InsureComputerSystemReq.js,exGrid00_oncellclick,required,!Base.isEmpty(fileNm),파일 첨부시 바로 등록 됩니다.
+Insaorg__InsurePerformanceBond.xfdl__InsurePerformanceBond.js,Tab00_canchange,business,dsGbn==true,수정중 탭 이동 불가
+Insaorg__MyVacationMag.xfdl__MyVacationMag.js,ds_list_oncolumnchanged,range,retVal > 0,The date format is not.
+Insaorg__MyVacationMag.xfdl__MyVacationMag.js,ds_list_oncolumnchanged,range,retVal > 0,The date format is not.
+Insaorg__NewFPCodeUpload.xfdl__NewFPCodeUpload.js,fn_save,required,Base.isEmpty(sInsuCode),"보험사코드 미매칭건이 있습니다!, 확인하세요"
+Insaorg__OrgCmpPgm.xfdl__OrgCmpPgm.js,fn_delete,business,,삭제
+Insaorg__OrgCmpPgm.xfdl__OrgCmpPgm.js,fn_save,business,sChkDeptName == '',조직명을 등록하세요 !!
+Insaorg__OrgCmpPgm.xfdl__OrgCmpPgm.js,fn_save,business,sChkDept == '',조직분류를 선택하세요 !!
+Insaorg__OrgCmpPgm.xfdl__OrgCmpPgm.js,fn_save,business,sChkSave == '',상위 조직을 선택하세요 !!
+Insaorg__OrgCmpPgm.xfdl__OrgCmpPgm.js,fn_save,business,rtnUpDeptLevel == '2' && thelv == '4',상위조직의 레벨이 신규조직레벨보다 높아야 합니다. !! 상위조직을 다시 선택하세요 !!
+Insaorg__OrgCmpPgm.xfdl__OrgCmpPgm.js,fn_save,business,dsMST == true,dsMST
+Insaorg__OrgCmpPgm.xfdl__OrgCmpPgm.js,fn_print,business,reloadAfterSave == true,출력
+Insaorg__OrgCmpPgm.xfdl__OrgCmpPgm.js,fn_excel,business,reloadAfterSave == true,엑셀
+Insaorg__OrgCmpPgm.xfdl__OrgCmpPgm.js,fn_afterGetUpDept,business,rtnUpDeptLevel == '2' && thelv == '4',상위조직의 레벨이 신규조직레벨보다 높아야 합니다. !! 상위조직을 다시 선택하세요 !!
+Insaorg__OrgCmpPgm.xfdl__OrgCmpPgm.js,fn_afterSave_moveOrg,business,ErrorCode <> 0,"지점을 이동하셨으면, 이동한지점의 본점(직할)을 수정하셔야 합니다(수수료에 영향)!!"
+Insaorg__OrgCmpPgm.xfdl__OrgCmpPgm.js,div_detail00_btn_09_onclick,required,Base.isEmpty(rtn),신청한 '조직구분(레벨)'의 직전 상위 조직까지만 선택 가능합니다. 상위조직을 다시 선택하세요 !!
+Insaorg__OrgCmpPgm.xfdl__OrgCmpPgm.js,fn_new_detail,business,"OrgGbn != ""04""",지점조직 레벨에서만 지점코드 등록이 가능합니다. !
+Insaorg__OrgCmpPgm.xfdl__OrgCmpPgm.js,fn_save_tab1,business,sDeptLevel != '4',지점에서만 지점코드 관리가 가능합니다.!!
+Insaorg__OrgCmpPgmDept.xfdl__OrgCmpPgmDept.js,fn_search,required,"sCd_Dept == """"",소속코드를 선택하세요 !
+Insaorg__OrgCmpPgmDept.xfdl__OrgCmpPgmDept.js,fn_delete,business,,삭제
+Insaorg__OrgCmpPgmDept.xfdl__OrgCmpPgmDept.js,fn_save,business,sChkDept == '',점포분류를 선택하세요 !!
+Insaorg__OrgCmpPgmDept.xfdl__OrgCmpPgmDept.js,fn_save,business,sChkSave == '',상위 조직을 선택하세요 !!
+Insaorg__OrgCmpPgmDept.xfdl__OrgCmpPgmDept.js,fn_save,range,rtnUpDeptLevel >= thelv,상위조직의 레벨이 신규조직레벨보다 높아야 합니다. !! 상위조직을 다시 선택하세요 !!
+Insaorg__OrgCmpPgmDept.xfdl__OrgCmpPgmDept.js,fn_save,business,dsMST == true,dsMST
+Insaorg__OrgCmpPgmDept.xfdl__OrgCmpPgmDept.js,fn_print,business,reloadAfterSave == true,출력
+Insaorg__OrgCmpPgmDept.xfdl__OrgCmpPgmDept.js,fn_excel,business,reloadAfterSave == true,엑셀
+Insaorg__OrgCmpPgmDept.xfdl__OrgCmpPgmDept.js,fn_afterGetUpDept,range,rtnUpDeptLevel >= thelv,상위조직의 레벨이 신규조직레벨보다 높아야 합니다. !! 상위조직을 다시 선택하세요 !!
+Insaorg__OrgCmpPgmDept.xfdl__OrgCmpPgmDept.js,fn_afterSave_moveOrg,business,ErrorCode <> 0,"지점을 이동하셨으면, 이동한지점의 본점(직할)을 수정하셔야 합니다(수수료에 영향)!!"
+Insaorg__OrgCmpPgmDept.xfdl__OrgCmpPgmDept.js,fn_new_detail,business,"OrgGbn != ""04""",지점조직 레벨에서만 지점코드 등록이 가능합니다. !
+Insaorg__OrgCmpPgmDept.xfdl__OrgCmpPgmDept.js,fn_save_tab1,business,sDeptLevel != '4',지점에서만 지점코드 관리가 가능합니다.!!
+Insaorg__OrgCmpPgmJisa.xfdl__OrgCmpPgmJisa.js,fn_delete,business,,삭제
+Insaorg__OrgCmpPgmJisa.xfdl__OrgCmpPgmJisa.js,fn_save,business,sChkDeptName == '',조직명을 등록하세요 !!
+Insaorg__OrgCmpPgmJisa.xfdl__OrgCmpPgmJisa.js,fn_save,range,sChk_dept < '05',사업단 레벨에 조직수정은 불가합니다. !!
+Insaorg__OrgCmpPgmJisa.xfdl__OrgCmpPgmJisa.js,fn_save,business,sChkSave == '',상위 조직을 선택하세요 !!
+Insaorg__OrgCmpPgmJisa.xfdl__OrgCmpPgmJisa.js,fn_save,range,rtnUpDeptLevel >= thelv,신청한 '조직구분(레벨)'의 직전 상위 조직까지만 선택 가능합니다. 상위조직을 다시 선택하세요 !!
+Insaorg__OrgCmpPgmJisa.xfdl__OrgCmpPgmJisa.js,fn_save,business,dsMST == true,dsMST
+Insaorg__OrgCmpPgmJisa.xfdl__OrgCmpPgmJisa.js,fn_print,business,reloadAfterSave == true,출력
+Insaorg__OrgCmpPgmJisa.xfdl__OrgCmpPgmJisa.js,fn_excel,business,reloadAfterSave == true,엑셀
+Insaorg__OrgCmpPgmJisa.xfdl__OrgCmpPgmJisa.js,fn_afterGetUpDept,business,( thelv - rtnUpDeptLevel !=1),상위조직의 레벨이 신규조직레벨보다 높아야 합니다. !! 상위조직을 다시 선택하세요2 !!
+Insaorg__OrgCmpPgmJisa.xfdl__OrgCmpPgmJisa.js,fn_afterGetUpDept,business,rtnUpDeptLevel != '4',<신규 센터>등록시 상위조직이 지점이어야 합니다. !! 상위조직을 다시 선택하세요 !!
+Insaorg__OrgCmpPgmJisa.xfdl__OrgCmpPgmJisa.js,fn_afterGetUpDept,business,rtnUpDeptLevel != '5',<신규 팀>등록시 상위조직이 센터이어야 합니다. !! 상위조직을 다시 선택하세요 !!
+Insaorg__OrgCmpPgmJisa.xfdl__OrgCmpPgmJisa.js,fn_afterSave_moveOrg,business,ErrorCode <> 0,"지점을 이동하셨으면, 이동한지점의 본점(직할)을 수정하셔야 합니다(수수료에 영향)!!"
+Insaorg__OrgInsureJijum_bonsa.xfdl__OrgInsureJijum_bonsa.js,Tab00_tabpage2_btn_tab5_save_onclick,business,sDeptLevel != '4',지점에서만 지점코드 관리가 가능합니다.!!
+Insaorg__OrgRecuritRul.xfdl__OrgRecuritRul.js,ds_list_canrowposchange,required,Base.isEmpty(gbnCDName)&&comSys.isDsUpdateChk(ds_detail)==true,수정중 상세로 이동 불가
+Insaorg__OrgRulMag.xfdl__OrgRulMag.js,btn_03_onclick,business,ds_list.rowcount == 0,복사할 행이 없습니다.
+Insaorg__OrgRulMag.xfdl__OrgRulMag.js,ds_list_canrowposchange,required,Base.isEmpty(gbnCDName)&&comSys.isDsUpdateChk(ds_detail)==true,수정중 상세로 이동 불가
+Insaorg__PersonnelChange.xfdl__OrgMove.js,fnc_searchOrg,business,"comSys.transNullToEmpty(ds_list.getColumn(ds_list.rowposition, ""사원코드"")) != ''",사원추가후 전입소속 변경이 불가합니다. 행삭제 후 재등록해주세요.
+Insaorg__PersonnelChange.xfdl__OrgMove.js,fnc_searchOrg,business,rtn[0] == '0000000000',선택된 조직이 없습니다.
+Insaorg__PersonnelChange.xfdl__OrgMove.js,fn_schSawon,business,"comSys.transNullToEmpty(ds_list.getColumn(ds_list.rowposition, ""직상점포코드_이동"")) == ''",전입할 소속을 먼저 선택하세요.
+Insaorg__ResignationApplicationPgm.xfdl__ResignationApplicationPgm.js,ds_list_oncolumnchanged,range,retVal > 0,The date format is not.
+Insaorg__SawonCertF.xfdl__SawonCertF.js,fn_save,range,ds_list.rowposition < 0,선택된 양식이 없습니다.
+Insaorg__SawonCertF.xfdl__SawonCertF.js,fn_save,business,fv_viewMode,편집상태에서 저장이 가능합니다.
+Insaorg__SawonCertF.xfdl__SawonCertF.js,fn_save,required,"bigo == fv_bigo_before && (Base.isEmpty(bigo) || bigo == ""<P></P>"" || bigo == ""<P></P><P></P>"")",입력된 내용이 없습니다.
+Insaorg__SawonCertF.xfdl__SawonCertF.js,fn_callback2,range,nCD < 0,실패
+Insaorg__SawonCertF.xfdl__SawonCertF.js,fn_callback2,business,"svcID == ""Del_All""",삭제 되었습니다.
+Insaorg__SawonCertF.xfdl__SawonCertF.js,btn_delFile_onclick,range,"ds_file.findRow(""CHK"",1) < 0",선택된 파일이 없습니다.
+Insaorg__SawonCertF.xfdl__SawonCertF.js,fnc_Upload,business,ds_file.rowcount ==0,저장할 파일이 없습니다.
+Insaorg__SawonCertF.xfdl__SawonCertF.js,fnc_Upload,range,"ds_file.rowcount > 0 && ds_file.getCaseCount(""CHK==true"")<1",파일 선택이 되지 않았습니다.
+Insaorg__SawonCertF.xfdl__SawonCertF.js,fnc_Upload,range,cnt > 50,최대 업로드 갯수는 50개 입니다.!
+Insaorg__SawonCertF.xfdl__SawonCertF.js,gfn_httpObject_onload,business,e.errorcode == 0,저장 되었습니다.
+Insaorg__SawonCertF.xfdl__SawonCertF.js,gfn_httpObject_onload,business,e.errorcode == 500,파일 업로드를 완료하지 못했습니다.!
+Insaorg__SawonCertF.xfdl__SawonCertF.js,gfn_httpObject_onload,range,e.errorcode < 0,체크된 파일 중 이미 저장된 파일이 있습니다.
+Insaorg__SawonCertF.xfdl__SawonCertF.js,gfn_httpObject_onload,business,"e.errormsg == ""Success_dwn""",download success
+Insaorg__SawonCertF_TEST.xfdl__SawonCertF.js,fn_callback2,range,nCD < 0,실패
+Insaorg__SawonCertF_TEST.xfdl__SawonCertF.js,fn_callback2,business,"svcID == ""Del_All""",삭제 되었습니다.
+Insaorg__SawonCertF_TEST.xfdl__SawonCertF.js,fileDelete,business,"svcID == ""Del_All""",FILE/multi_filedelete_FCinsa.jsp?cmpNam=
+Insaorg__SawonCertF_TEST.xfdl__SawonCertF.js,fnc_Upload,business,ds_file.rowcount ==0,저장할 파일이 없습니다.
+Insaorg__SawonCertF_TEST.xfdl__SawonCertF.js,fnc_Upload,range,"ds_file.rowcount > 0 && ds_file.getCaseCount(""CHK==true"")<1",파일 선택이 되지 않았습니다.
+Insaorg__SawonCertF_TEST.xfdl__SawonCertF.js,fnc_Upload,range,cnt > 50,최대 업로드 갯수는 50개 입니다.!
+Insaorg__SawonCertF_TEST.xfdl__SawonCertF.js,gfn_httpObject_onload,business,e.errorcode == 0,저장 되었습니다.
+Insaorg__SawonCertF_TEST.xfdl__SawonCertF.js,gfn_httpObject_onload,business,e.errorcode == 500,파일 업로드를 완료하지 못했습니다.!
+Insaorg__SawonCertF_TEST.xfdl__SawonCertF.js,gfn_httpObject_onload,range,e.errorcode < 0,체크된 파일 중 이미 저장된 파일이 있습니다.
+Insaorg__SawonCertF_TEST.xfdl__SawonCertF.js,gfn_httpObject_onload,business,"e.errormsg == ""Success_dwn""",download success
+Insaorg__SawonCmpInsuList.xfdl__SawonCmpListF.js,fn_search,required,"CodeGbn =='Y' && comSys.transNullToEmpty(div_search.edt_SawonNm.value)!="""" && comSys.transNullToEmpty(div_search.edt_SawonCd.value)==""""",없는 사원입니다!
+Insaorg__SawonCmpInsuList.xfdl__SawonCmpListF.js,fn_callback,range,nErrorCode < 0,저장 실패 :
+Insaorg__SawonCmpInsuList.xfdl__SawonCmpListF.js,fn_callback,range,nErrorCode < 0,저장 완료!!! (
+Insaorg__SawonCmpInsuList.xfdl__SawonCmpListF.js,fn_callback,range,nErrorCode < 0,저장 실패 :
+Insaorg__SawonCmpInsuList.xfdl__SawonCmpListF.js,fn_callback,range,nErrorCode < 0,저장처리 완료!!!
+Insaorg__SawonCmpInsuList.xfdl__SawonCmpListF.js,Button00_onclick,business,nCnt == 0,선택된 리스트가 없습니다. !
+Insaorg__SawonCmpInsuList.xfdl__SawonCmpListF.js,Button00_onclick,range,nCnt_errCode_004 > 0,비매칭이거나(기반영) 및 해촉일자반영건이 안닌건이 있습니다. !
+Insaorg__SawonCmpInsuList.xfdl__SawonCmpListF.js,Button00_onclick,range,nCnt_errCode_004 > 0,비매칭이거나 해촉일자반영건이 안닌건이 있습니다. !
+Insaorg__SawonCmpInsuList.xfdl__SawonCmpListF.js,Button00_onclick,range,nCnt_errCode_004 > 0,...사용인코드 반영 작업중....
+Insaorg__SawonCmpInsuList.xfdl__SawonCmpListF.js,Button01_onclick,business,errCode == '',오류코드를 선택하세요!
+Insaorg__SawonDeskDutyListF.xfdl__SawonDeskDutyListF.js,fnc_Upload,business,ds_file.rowcount ==0,저장할 파일이 없습니다.
+Insaorg__SawonDeskDutyListF.xfdl__SawonDeskDutyListF.js,fnc_Upload,range,"ds_file.rowcount > 0 && ds_file.getCaseCount(""CHK==true"")<1",파일 선택이 되지 않았습니다.
+Insaorg__SawonDeskDutyListF.xfdl__SawonDeskDutyListF.js,fnc_Upload,range,cnt > 50,최대 업로드 갯수는 50개 입니다.!
+Insaorg__SawonDeskDutyListF.xfdl__SawonDeskDutyListF.js,gfn_httpObject_onload,business,e.errorcode == 0,저장 되었습니다.
+Insaorg__SawonDeskDutyListF.xfdl__SawonDeskDutyListF.js,gfn_httpObject_onload,business,e.errorcode == 500,파일 업로드를 완료하지 못했습니다.!
+Insaorg__SawonDeskDutyListF.xfdl__SawonDeskDutyListF.js,gfn_httpObject_onload,business,"e.errormsg == ""Success_dwn""",download success
+Insaorg__SawonDeskDutyListF.xfdl__SawonDeskDutyListF.js,fn_callback2,range,nCD < 0,실패
+Insaorg__SawonDeskDutyListF.xfdl__SawonDeskDutyListF.js,fn_callback2,business,"svcID == ""Del_All""",삭제 되었습니다.
+Insaorg__SawonDeskDutyListF.xfdl__SawonDeskDutyListF.js,fn_btn_addTabRow_onclick,business,!fn_isMaster(),사원을 선택해주세요.
+Insaorg__SawonDeskDutyListF.xfdl__SawonDeskDutyListF.js,fn_btn_deleteTabRow_onclick,business,!fn_isMaster(),사원을 선택해주세요.
+Insaorg__SawonInsaAdvSalary.xfdl__SawonInsaAdvSalary.js,fn_btn_addTabRow_onclick,business,!fn_isMaster(),사원을 선택해주세요.
+Insaorg__SawonInsaAdvSalary.xfdl__SawonInsaAdvSalary.js,fn_btn_deleteTabRow_onclick,business,!fn_isMaster(),사원을 선택해주세요.
+Insaorg__SawonListF.xfdl__SawonListF.js,fn_lunarToSolar,range,nLy < 1841 || nLy > 2043,범위를 벗어났습니다
+Insaorg__SawonRegPgm.xfdl__SawonRegPgm.js,fn_delete,business,,삭제
+Insaorg__SawonRegPgm.xfdl__SawonRegPgm.js,fn_excel,business,"bindlist[i] == ""[object Dataset]""",엑셀
+Insaorg__SawonRegPgm_My.xfdl__SawonRegPgm_My.js,fn_excel,business,"bindlist[i] == ""[object Dataset]""",엑셀
+Insaorg__SawonRegPgm_S.xfdl__SawonRegPgm.js,fn_delete,business,,삭제
+Insaorg__SawonRegPgm_S.xfdl__SawonRegPgm.js,fn_excel,business,"bindlist[i] == ""[object Dataset]""",엑셀
+Insaorg__SawonWorkDayMng.xfdl__SawonWorkDayMng.js,fn_save,range,errorNum > 0,엑셀로 업로드 하신 자료에 오류가
+Insaorg__SawonWorkDayMng.xfdl__SawonWorkDayMng.js,fn_callback,range,ErrorCode > -1,EXCEL 업로드 작업이 완료되었습니다.
+Insaorg__SawonWorkDayMng.xfdl__SawonWorkDayMng.js,fn_callback3,range,nErrorCode < 0,데이터 처리에 오류가 발생 하였습니다.![
+Insaorg__SawonWorkDayMng.xfdl__SawonWorkDayMng.js,fn_callback3,range,nErrorCode < 0,데이터 저장이 완료되었습니다.
+Insaorg__SawonWorkDayMng.xfdl__SawonWorkDayMng.js,fn_callback3,range,nErrorCode < 0,EXCEL 업로드 작업이 완료되었습니다.
+Insaorg__SawonWorkDayMng.xfdl__SawonWorkDayMng.js,fn_callback3,range,nErrorCode < 0,삭제되었습니다.
+Insaorg__StoreCostManagement.xfdl__OrgMove.js,btn_01_onclick,business,"comSys.showMsg("" 엑셀Export 작업을 진행하시겠습니까?"",""Q"")",비용조회
+Insaorg__UsesignetIedgerPgm.xfdl__UsesignetIedgerPgm.js,div_search_btn_03_onclick,range,fRow > -1,이미 승인된 건이 존재합니다. 확인 후 처리하세요.
+Insaorg__UsesignetIedgerPgm.xfdl__UsesignetIedgerPgm.js,div_search_btn_03_onclick,required,"Base.isEmpty(chkYn) || chkYn == ""신청""",적용할 처리상태를 선택하세요.
+Insaorg__UsesignetIedgerPgm.xfdl__UsesignetIedgerPgm.js,div_search_btn_03_onclick,range,fRow < 0,적용할 데이터를 선택하세요.
+Insaorg__UsesignetIedgerPgm.xfdl__UsesignetIedgerPgm.js,Tab00_canchange,business,"tpgId.name == ""tpg_ok"" && !(gv_orgAuthCode == ""00"" || gv_orgAuthCode == ""01"")",승인 권한이 없습니다.
+Insaorg__UsesignetPgm.xfdl__UsesignetPgm.js,fn_save,required,"Base.isEmpty(ds_reg.getColumn(0,""사원코드""))",사원코드를 입력하세요.
+Insaorg__UsesignetPgm.xfdl__UsesignetPgm.js,fn_save,business,"!comValid.isValid(div_reg)) return; if(ds_reg.getColumn(0,""용도_은행"") == 0 && ds_reg.getColumn(0,""용도_인사"") == 0 && ds_reg.getColumn(0,""용도_계약"") == 0 && ds_reg.getColumn(0,""용도_대내"") == 0 && ds_reg.getColumn(0,""용도_지배인"") == 0",용도 1개이상 선택하세요.
+Insaorg__UsesignetPgm.xfdl__UsesignetPgm.js,fn_save,required,"ds_reg.getColumn(0,""폐기일자"") == ""Y"" && comSys.transNullToEmpty(ds_reg.getColumn(0,""폐기사유"")) == """"",폐기의 경우 폐기사유는 필수 값입니다.
+Insaorg__UsesignetPgm.xfdl__UsesignetPgm.js,fn_save,business,"div_reg.FileUpload001.getValue(0) == ""미등록""",파일을 추가하세요.
+Insaorg__UsesignetPgm.xfdl__UsesignetPgm.js,fn_callback_db,range,ErrorCode < 0,업로드 실패
+Insaorg__UsesignetPgm.xfdl__UsesignetPgm.js,fn_callback_del,range,nErrorCode < 0,삭제 실패 :
+Insaorg__UsesignetPgm.xfdl__UsesignetPgm.js,fn_callback_del,range,"nErrorCode < 0 ) alert(""삭제 실패 : "" + strErrorMsg",파일삭제 완료!!!
+Insaorg__UsesignetPgm.xfdl__UsesignetPgm.js,Div00_btn_empSch_onclick,business,ds_reg.rowcount == 0,행추가버튼 클릭 후 진행 하세요.
+Insaorg__UsesignetPgm.xfdl__UsesignetPgm.js,Div01_FileUpload001_onfindclick,business,ds_reg.rowcount == 0,행추가버튼 클릭 후 파일 추가 하세요.
+Insaorg__UsesignetPgm.xfdl__UsesignetPgm.js,Div01_FileUpload00_onload,business,e.datasets == null,업로드 실패
+Insaorg__UsesignetPgm.xfdl__UsesignetPgm.js,Div01_FileUpload00_onload,business,e.datasets == null,업로드 성공
+Insaorg__WCInsuranceS.xfdl__WCInsuranceS.js,fn_save,required,"Base.isEmpty(ds_list.getColumn(0,""사원코드""))",대상사원정보가 없는 데이터가 있습니다. 조직정보에서 대상사원을 선택해야합니다.
+Mypage__CustomerGroupPgm.xfdl__CustomerGroupPgm.js,fn_search,required,Base.isEmpty(sNo_emp),FP를 선택하세요.
+Mypage__CustomerGroupPgm.xfdl__CustomerGroupPgm.js,fn_addBtn,required,Base.isEmpty(sNo_emp),설계사를 선택하세요.
+Mypage__CustomerGroupPgm.xfdl__CustomerGroupPgm.js,fn_delBtn,business,ds_detail.rowcount != 0,상세에 데이터가 있습니다.
+Mypage__CustomerGroupPgm.xfdl__CustomerGroupPgm.js,ds_list_canrowposchange,business,comSys.isDsUpdateChk(ds_detail)==true,수정중 이동 불가
+Mypage__CustomerGroupPgm.xfdl__CustomerGroupPgm.js,btn_03_onclick,business,ds_list.rowcount == 0,그룹리스트가 비어있습니다.
+Mypage__CustomerGroupPgm.xfdl__CustomerGroupPgm.js,btn_03_onclick,business,sSEQ_GROUP_v == 0,그룹을 선택하세요.
+Mypage__CustomerRegPgm.xfdl__CustomerRegPgm.js,fn_search,required,Base.isEmpty(aData[0].code)&&Base.isEmpty(FPemp),조직을 선택하세요
+Mypage__CustomerRegPgm.xfdl__CustomerRegPgm.js,fn_search,required,"FPemp == """" && sDeptCd == ""0000000001"" && pNM == """"",조직 또는 설계사를 선택하십시오. 데이터가 너무 많습니다.
+Mypage__MyVacationApply.xfdl__MyVacationApply.js,ds_list_oncolumnchanged,range,retVal > 0,The date format is not.
+Pay__AddPayUploadPgm.xfdl__AddPayUploadPgm.js,fn_save,business,"!comValid.isValid(exGrid00)) return; if(fv_excelErr == ""T""",엑셀 자료가 잘못되었습니다. 수정 후 다시 업로드 하세요. \n\n※노란 색상 표시 참고
+Pay__BranchPremiumAccountResult.xfdl__BranchPremiumAccountResult.js,fn_batch,required,Base.isEmpty(aData[2].code),지점을 선택하세요.
+Pay__BranchPremiumAccountResult.xfdl__BranchPremiumAccountResult.js,fn_batch,required,Base.isEmpty(sInsureCD),보험사를 선택하세요.
+Pay__BranchPremiumAccountResult.xfdl__BranchPremiumAccountResult.js,fn_batch,required,Base.isEmpty(sCdGbn),수수료구분을 선택하세요.
+Pay__BranchPremiumAccountResult.xfdl__BranchPremiumAccountResult.js,fn_batch,required,Base.isEmpty(aData[1].code),지사는 필수입니다.
+Pay__BranchPremiumAccountResult.xfdl__BranchPremiumAccountResult.js,Tab00_tabpage4_btn_03_onclick,required,Base.isEmpty(aData[2].code),지점을 선택하세요.
+Pay__BranchPremiumAccountResult.xfdl__BranchPremiumAccountResult.js,Tab00_tabpage4_btn_04_onclick,required,Base.isEmpty(aData[2].code),지점을 선택하세요.
+Pay__ContractInsaExcptF.xfdl__ContractInsaExcptF.js,Tab00_tabpage1_Div00_btn_schCollectSw_onclick,business,ds_list.rowposition == -1,리스트에서 사원을 선택하세요.
+Pay__ContractInsaExcptF.xfdl__ContractInsaExcptF.js,div_search_btn_proc_onclick,business,ds_list3.rowcount <> 0,엑셀일괄업로드 자료가 있습니다. 저장 후 인사예외처리 DB 반영하세요.
+Pay__ContractInsaExcptF.xfdl__ContractInsaExcptF.js,Tab00_tabpage2_Div00_btn_schCollectSw_onclick,range,"ds_list2.findRow(""chk"",1) < 0",리스트에서 체크된 사원이 없습니다.
+Pay__DistributeTargetSecurity.xfdl__DistributeTargetSecurity.js,fn_addReturnTarget,business,,"환수대상에, [환수처리분급월]을 업적년월 + 1개월로 수정해주세요 !"
+Pay__FPDepositAccount.xfdl__FPDepositAccount.js,fn_afterSave,range,ErrorCode > -1,정상 처리후 재조회 합니다.
+Pay__FPInComeCalcDataPgm.xfdl__FPInComeCalcDataPgm.js,fn_search,required,"sInsure == """") sInsure = 'ISR000'; // if (Base.isEmpty(sInsure)",보험사를 선택해 주세요.
+Pay__FPInComeCalcDataPgm.xfdl__FPInComeCalcDataPgm.js,btn_02_onclick,required,Base.isEmpty(sInsure),보험사를 선택해 주세요.
+Pay__FPInComeCalcDataPgm.xfdl__FPInComeCalcDataPgm.js,fn_delete,required,Base.isEmpty(sInsure),보험사를 선택해 주세요.
+Pay__FPInComeCalcDataPgm.xfdl__FPInComeCalcDataPgm.js,btn_copy_onclick,business,ds_susuBasic_mst.rowcount == 0,복사할 행이 없습니다.
+Pay__FPInComeCalcDataPgm.xfdl__FPInComeCalcDataPgm.js,btn_add_onclick,required,Base.isEmpty(cdCode),보험사를 선택 후 행추가해주세요.
+Pay__FPInComeCalcDataPgm.xfdl__FPInComeCalcDataPgm.js,fnc_filterData,business,ds_ExcelData.rowcount == 0,엑셀파일을 먼저 불러오세요.
+Pay__FPInComeCalcDataPgm.xfdl__FPInComeCalcDataPgm.js,fnc_filterData,business,ds_pattern.rowcount == 0,등록된 추출 패턴이 없습니다!
+Pay__FPIncomeCalcDataPgmView.xfdl__FPIncomeCalcDataPgmView.js,fn_search,required,Base.isEmpty(sIS),보험사를 선택하세요
+Pay__FPIncomeCalcDataPgmView.xfdl__FPIncomeCalcDataPgmView.js,fn_search,required,Base.isEmpty(aData[2].code),지점을 선택하세요.
+Pay__FPIncomeCalcDataPgmView.xfdl__FPIncomeCalcDataPgmView.js,div_search_Btn_Gugan_Search_onclick,required,"(Base.isEmpty(sIS)) || (sIS == ""ISR000"") || (sIS == ""ISR100"") || (sIS == ""ISR200"")",보험사를 선택하세요.[전체]를 선택할 수 없습니다.
+Pay__FPInComeCalcPgm.xfdl__FPInComeCalcPgm.js,btn_01_onclick,required,Base.isEmpty(sNo_emp),정산대상을 선택하세요
+Pay__FPInComeCalcPgm.xfdl__FPInComeCalcPgm.js,btn_02_onclick,business,"fv_sAuth == ""00008"" || // fv_sAuth == ""00030"" ) if ( gv_orgAuthCode == '00'",사용자 정의 수수료만 삭제 가능합니다.
+Pay__FPIncomeResultListPgm.xfdl__FPIncomeResultListPgm.js,fn_search,required,Base.isEmpty(sIS),보험사를 선택하세요
+Pay__FPIncomeResultListPgm.xfdl__FPIncomeResultListPgm.js,fn_search,required,Base.isEmpty(aData[2].code),지점을 선택하세요.
+Pay__FPIncomeResultListPgm.xfdl__FPIncomeResultListPgm.js,div_search_Btn_Gugan_Search_onclick,required,"(Base.isEmpty(sIS)) || (sIS == ""ISR000"") || (sIS == ""ISR100"") || (sIS == ""ISR200"")",보험사를 선택하세요.[전체]를 선택할 수 없습니다.
+Pay__FPPayHoldingRequest.xfdl__FPPayHoldingRequest.js,btn_01_onclick,required,Base.isEmpty(aData[2].code),등록할 지점을 선택하세요
+Pay__FPPayReport.xfdl__FPPayReport.js,fn_search,required,Base.isEmpty(sNo_emp)&&Base.isEmpty(aData[0].code),조회할 조직을 선택하세요
+Pay__FPPayReport.xfdl__FPPayReport.js,fn_reportPrint,range,sMoney <= 0,명세 내역이 없습니다.
+Pay__FPPayReport.xfdl__FPPayReport.js,fn_reportPrint,required,Base.isEmpty(sNO_EMP),명세 내역이 없습니다.
+Pay__InComeCalcPgm.xfdl__InComeCalcPgm.js,fn_delete,business,,삭제
+Pay__InComeCalcPgm.xfdl__InComeCalcPgm.js,fn_excel,required,!(Base.isEmpty(comSys.transNullToEmpty(div_detail00.edt_cdCompany.text)))) ModifyCheck('저장'); } /** * 출력 호출 */ function fn_print(,엑셀
+Pay__InComeCalcPgm_MegaNet.xfdl__InComeCalcPgm.js,fn_search,required,Base.isEmpty(sInsureCd),보험사를 선택하세요.
+Pay__InComeCalcPgm_MegaNet.xfdl__InComeCalcPgm.js,fn_searchEx,required,Base.isEmpty(sInsureCd),보험사를 선택하세요.
+Pay__InComeCalcPgm_MegaNet.xfdl__InComeCalcPgm.js,div_detail01_btn_detailSearch_onclick,range,ds_result.rowcount <= 0,보험사 소득 조회 후 상세내역 보기가 가능합니다.
+Pay__InComeCalcPgm_MegaNet.xfdl__InComeCalcPgm.js,div_detail05_Btn_Batch_Proc_onclick,required,"Base.isEmpty(fn_insReturn(""value""))",보험사를 선택하세요.
+Pay__InComeCalcPgm_MegaNet.xfdl__InComeCalcPgm.js,div_detail05_Btn_Pay_ProcAll_onclick,required,Base.isEmpty(sInsureCd),보험사 정보가 없습니다.
+Pay__IncomeContractPgm.xfdl__IncomeContractPgm.js,fn_search,required,Base.isEmpty(sIS),보험사를 선택하세요
+Pay__IncomeContractPgm.xfdl__IncomeContractPgm.js,fn_search,required,Base.isEmpty(aData[2].code),지점을 선택하세요.
+Pay__IncomeContractPgm.xfdl__IncomeContractPgm.js,div_search_Btn_Gugan_Search_onclick,required,"(Base.isEmpty(sIS)) || (sIS == ""ISR000"") || (sIS == ""ISR100"") || (sIS == ""ISR200"")",보험사를 선택하세요.[전체]를 선택할 수 없습니다.
+Pay__IncomePgm_S_TEAM.xfdl__IncomePgm_S.js,fn_btnPrint,business,ds_list.rowcount == 0,출력할 명세서가 없습니다.
+Pay__IncomePgm_S_TEAM.xfdl__IncomePgm_S.js,fn_btnPrint,required,Base.isEmpty(sinsure),보험사를 선택하세요.
+Pay__IncomePgm_S_TEAM.xfdl__IncomePgm_S.js,fn_btnPrint,business,sSort != 2,리스트에서 소속 지사를 선택하세요.
+Pay__IncomePgm_S_TEAM.xfdl__IncomePgm_S.js,fn_btnPrint,business,sCD_DEPT != sCD_JISA,해당 소속 지사 내역만 출력가능합니다.
+Pay__IncomePgm_S_TEAM.xfdl__IncomePgm_S.js,fn_btnPrint,range,sSort > 3,리스트에서 점포를 선택하세요.
+Pay__IncomePgm_S_TEAM.xfdl__IncomePgm_S.js,fn_btnPrint,business,gv_orgAuthCode !='05',해당 소속 내역만 출력가능합니다.
+Pay__IncomePgm_S_TEAM.xfdl__IncomePgm_S.js,fn_btnPrint,business,sCD_JISA != fv_jisaCd,해당 소속 내역만 출력가능합니다.
+Pay__IncomePgm_S_TEAM.xfdl__IncomePgm_S.js,fn_btnPrint,business,sCD_DEPT != fv_jijumCd,해당 소속 지점 내역만 출력가능합니다.
+Pay__InsureIncomeS.xfdl__InsureIncomeS.js,fn_search,required,Base.isEmpty(sIS),보험사를 선택하세요
+Pay__InsureIncomeS.xfdl__InsureIncomeS.js,div_search_Btn_Gugan_Search_onclick,required,"(Base.isEmpty(sIS)) || (sIS == ""ISR000"") || (sIS == ""ISR100"") || (sIS == ""ISR200"")",보험사를 선택하세요.[전체]를 선택할 수 없습니다.
+Pay__JijumPayListMasterViewPoint.xfdl__JijumPayListMasterViewPoint.js,fn_batch,required,Base.isEmpty(aData[2].code),지점을 선택하세요.
+Pay__JijumPayListMasterViewPoint.xfdl__JijumPayListMasterViewPoint.js,fn_batch,required,Base.isEmpty(sInsureCD),보험사를 선택하세요.
+Pay__JijumPayListMasterViewPoint.xfdl__JijumPayListMasterViewPoint.js,fn_batch,required,Base.isEmpty(sCdGbn),수수료구분을 선택하세요.
+Pay__JijumPayListMasterViewPoint.xfdl__JijumPayListMasterViewPoint.js,fn_batch,required,Base.isEmpty(aData[1].code),지사는 필수입니다.
+Pay__JijumPayListMasterViewPoint.xfdl__JijumPayListMasterViewPoint.js,fnc_searchOrg,required,"rtn[4] == """"",지사이하 조직을 선택하세요.
+Pay__JijumPayListMasterViewPointNoPromotion.xfdl__JijumPayListMasterViewPoint.js,fn_batch,required,Base.isEmpty(aData[2].code),지점을 선택하세요.
+Pay__JijumPayListMasterViewPointNoPromotion.xfdl__JijumPayListMasterViewPoint.js,fn_batch,required,Base.isEmpty(sInsureCD),보험사를 선택하세요.
+Pay__JijumPayListMasterViewPointNoPromotion.xfdl__JijumPayListMasterViewPoint.js,fn_batch,required,Base.isEmpty(sCdGbn),수수료구분을 선택하세요.
+Pay__JijumPayListMasterViewPointNoPromotion.xfdl__JijumPayListMasterViewPoint.js,fn_batch,required,Base.isEmpty(aData[1].code),지사는 필수입니다.
+Pay__JijumPayListMasterViewPointNoPromotion.xfdl__JijumPayListMasterViewPoint.js,fnc_searchOrg,required,"rtn[4] == """"",지사이하 조직을 선택하세요.
+Pay__JisaDeductPgm.xfdl__JisaDeductPgm.js,fn_afterSave,range,ErrorCode > -1,정상 처리후 재조회 합니다.
+Pay__JisaDivDetail.xfdl__JisaDivDetail.js,btn_downExcel_onclick,range,ds_list.rowcount > 0) fn_search_excel(,먼저 분담금 리스트를 조회하세요!
+Pay__JisaDivDetail.xfdl__JisaDivDetail.js,btn_uploadExcel_onclick,range,ds_list.rowcount > 0,먼저 분담금 리스트를 조회하세요!
+Pay__JisaEtcDeduct.xfdl__JisaEtcDeduct_MutualGoods.js,fn_afterSawonSearch,required,"Base.isEmpty(ds_sawon_info.getColumn(0,""지점"")) || Base.isEmpty(ds_sawon_info.getColumn(0,""사원명""))","사원정보가 맞지 않습니다..!!, 확인후 다시 올려주세요!!"
+Pay__JisaEtcDeduct.xfdl__JisaEtcDeduct_MutualGoods.js,fn_afterdel,range,ErrorCode > -1,"삭제 오류발생, 전산실문의!"
+Pay__JisaPayingInCheck.xfdl__JisaPayingInCheck.js,btn_01_onclick,required,Base.isEmpty(aData[2].code),지점을 선택하세요
+Pay__JisaProfitPgm.xfdl__JisaProfitPgm.js,gf_SetGridCheckAll,required,Base.isEmpty(insuType),일괄처리할 보험상태를 선택하지않았습니다.
+Pay__JisaProfitPgm.xfdl__JisaProfitPgm.js,fn_search_ALL,required,Base.isEmpty(aData[1].code),지사를 선택하세요 !
+Pay__JisaProfitPgm.xfdl__JisaProfitPgm.js,ds_confirm_oncolumnchanged,required,"Base.isEmpty(insuType) && sCK == ""1""",일괄처리할 보험상태를 먼저 선택하세요!
+Pay__PayBasicData_MegaNet.xfdl__PayUpload.js,fn_search,required,Base.isEmpty(insCd),보험사를 선택하세요.
+Pay__PayBasicData_MegaNet.xfdl__PayUpload.js,fn_basicSave,required,Base.isEmpty(tableNM),테이블명이 없습니다.
+Pay__PayCntrExlUploadF_NEW.xfdl__PayCntrExlUploadF_NEW.js,fn_save,range,"ds_payContract.findRowExpr(""comSys.transNullToEmpty(보험사코드) == ''"") > -1",보험사코드는 필수값 입니다.
+Pay__PayCntrExlUploadF_NEW.xfdl__PayCntrExlUploadF_NEW.js,fn_save,range,fRow > -1,선택한 업적년월만 저장이 가능합니다.
+Pay__PayCntrExlUploadF_NEW.xfdl__PayCntrExlUploadF_NEW.js,grd_CntrExlData_ondrop,business,e.cell == 0,[확인] 항목에는 데이터를 Drag&Drop을 할 수 없습니다.!
+Pay__PayCntrExlUploadF_NEW_FF.xfdl__PayCntrExlUploadF_NEW.js,fn_save,range,"ds_payContract.findRowExpr(""comSys.transNullToEmpty(보험사코드) == ''"") > -1",보험사코드는 필수값 입니다.
+Pay__PayCntrExlUploadF_NEW_FF.xfdl__PayCntrExlUploadF_NEW.js,fn_save,range,fRow > -1,선택한 업적년월만 저장이 가능합니다.
+Pay__PayCntrExlUploadF_NEW_FF.xfdl__PayCntrExlUploadF_NEW.js,grd_CntrExlData_ondrop,business,e.cell == 0,[확인] 항목에는 데이터를 Drag&Drop을 할 수 없습니다.!
+Pay__PayCntrExlUploadSuipF.xfdl__PayCntrExlUploadSuipF.js,fn_save,range,"ds_payContract.findRowExpr(""comSys.transNullToEmpty(보험사코드) == ''"") > -1",보험사코드는 필수값 입니다.
+Pay__PayCntrExlUploadSuipF.xfdl__PayCntrExlUploadSuipF.js,fn_save,range,fRow > -1,선택한 업적년월만 저장이 가능합니다.
+Pay__PayCntrExlUploadSuipF.xfdl__PayCntrExlUploadSuipF.js,grd_CntrExlData_ondrop,business,e.cell == 0,[확인] 항목에는 데이터를 Drag&Drop을 할 수 없습니다.!
+Pay__PayCntrExlUploadSuipFStd.xfdl__PayCntrExlUploadSuipFStd.js,fnc_filterData,business,ds_ExcelData.rowcount == 0,엑셀파일을 먼저 불러오세요.
+Pay__PayCntrExlUploadSuipFStd.xfdl__PayCntrExlUploadSuipFStd.js,fnc_filterData,business,ds_pattern.rowcount == 0,등록된 추출 패턴이 없습니다!
+Pay__PayCntrExlUploadSuipFStd.xfdl__PayCntrExlUploadSuipFStd.js,grd_CntrExlData_ondrop,business,e.cell == 0,[확인] 항목에는 데이터를 Drag&Drop을 할 수 없습니다.!
+Pay__PayCntrExlUploadSuipFStd.xfdl__PayCntrExlUploadSuipFStd.js,btn_save_onclick,business,ds_CntrData.rowcount == 0,저장할 데이터가 없습니다!
+Pay__PayCntrExlUploadSuipFStd.xfdl__PayCntrExlUploadSuipFStd.js,btn_save_onclick,business,result == false,추출 후 저장하세요!
+Pay__PayCntrExlUploadSuipFStd.xfdl__PayCntrExlUploadSuipFStd.js,fn_callback,range,nErrorCode < 0,데이터 처리에 오류가 발생 하였습니다.![
+Pay__PayCntrExlUploadSuipFStd.xfdl__PayCntrExlUploadSuipFStd.js,fn_callback,range,nErrorCode < 0,수수료 데이터 저장이 완료 되었습니다!
+Pay__PayCntrExlUploadSuipFStd.xfdl__PayCntrExlUploadSuipFStd.js,fn_callback,range,ds_CntrData01.rowcount > 0,데이터 조회가 완료 되었습니다.!
+Pay__PayCntrExlUploadSuipFStd.xfdl__PayCntrExlUploadSuipFStd.js,fn_callback,range,ds_CntrData01.rowcount > 0,데이터가 존재 하지 않습니다.!
+Pay__PayCntrExlUploadSuipFStd.xfdl__PayCntrExlUploadSuipFStd.js,fn_callback,range,ds_CntrData01.rowcount > 0,수입추출 패턴 저장 완료!!!
+Pay__PayCntrExlUploadSuipFStd.xfdl__PayCntrExlUploadSuipFStd.js,fn_callback,range,ds_CntrData01.rowcount > 0,[계약검증]이 완료 되었습니다!
+Pay__PayContractUploadF.xfdl__PayContractUploadF.js,fn_save,range,fRow > -1,선택한 보험사만 저장이 가능합니다.
+Pay__PayContractUploadF.xfdl__PayContractUploadF.js,fn_save,range,"ds_payContract.findRowExpr(""comSys.transNullToEmpty(보험사코드) == ''"") > -1",보험사코드는 필수값 입니다.
+Pay__PayContractUploadOrgF.xfdl__PayContractUploadOrgF.js,fn_save,range,"ds_payContract.findRowExpr(""comSys.transNullToEmpty(보험사코드) == ''"") > -1",보험사코드는 필수값 입니다.
+Pay__PayContractUploadOrgF.xfdl__PayContractUploadOrgF.js,fn_save,range,fRow > -1,선택한 업적년월만 저장이 가능합니다.
+Pay__PayDetailBnsF_STD.xfdl__PayDetailBnsF_STD.js,fn_search,required,Base.isEmpty(sDeptCd[0].code),조직을 선택하세요.
+Pay__PayEmpRateF.xfdl__PayEmpRateF.js,fn_search,required,Base.isEmpty(sDeptCd[0].code),조직을 선택하세요.
+Pay__PayEmpRateF.xfdl__PayEmpRateF.js,fn_rankSetPop,required,Base.isEmpty(empNo),사원을 선택하세요.
+Pay__PayEmpRateF_STD.xfdl__PayEmpRateF_STD.js,fn_search,required,Base.isEmpty(sDeptCd[0].code),조직을 선택하세요.
+Pay__PayEmpRateF_STD.xfdl__PayEmpRateF_STD.js,fn_afterDateSearch,business,fv_OrgAuthCode!=00,지급율 수정은 '매월 24일 오후6시이전'까지 가능합니다.
+Pay__PayEmpRateF_STD.xfdl__PayEmpRateF_STD.js,btn_add_onclick,required,Base.isEmpty(noEmp),왼쪽 리스트에서 지급율을 추가할 사원을 선택하세요.
+Pay__PayEmpRateF_STD.xfdl__PayEmpRateF_STD.js,btn_copy_onclick,business,ds_list.rowcount == 0,복사할 행이 없습니다.
+Pay__PayEtcDeductIncome.xfdl__PayEtcDeductIncome.js,div_search_btn_05_onclick,business,aData[0].code == '0000000007' && aData[1].code <> '',전략파트는 지사를 전체로 해야합니다.
+Pay__PayEtcDeductPgm.xfdl__PayEtcDeductPgm.js,fn_save,business,fv_TabGbn == 0,[기타지급공제총괄]에서는 [저장] 할 수  없습니다.
+Pay__PayExistAmtExlUploadF.xfdl__PayExistAmtExlUploadF.js,fn_ChkVal,required,"comSys.transNullToEmpty(obj.getColumn(0,""사원코드"")) == """"",업로드 된 Excel 데이터가 존재 하지 않습니다.!
+Pay__PayExistAmtExlUploadF.xfdl__PayExistAmtExlUploadF.js,fn_ChkVal,range,nChk > 0,업로드 된 Excel 데이터에 오류가 있습니다. 확인 하시기 바랍니다.!
+Pay__PayExistAmtExlUploadF.xfdl__PayExistAmtExlUploadF.js,btn_ExcelUP_onclick,business,!fn_uploadExcel(ds_ExcelUpload),Excel File의 데이터건이 존재 하지 않습니다.!
+Pay__PayExistAmtExlUploadF_FF.xfdl__PayExistAmtExlUploadF_FF.js,fn_ChkVal,required,"comSys.transNullToEmpty(obj.getColumn(0,""수금사원코드"")) == """"",업로드 된 Excel 데이터가 존재 하지 않습니다.!
+Pay__PayExistAmtExlUploadF_FF.xfdl__PayExistAmtExlUploadF_FF.js,fn_ChkVal,range,nChk > 0,업로드 된 Excel 데이터에 오류가 있습니다. 확인 하시기 바랍니다.!
+Pay__PayExistAmtExlUploadF_FF.xfdl__PayExistAmtExlUploadF_FF.js,btn_ExcelUP_onclick,business,!fn_uploadExcel(ds_ExcelUpload),Excel File의 데이터건이 존재 하지 않습니다.!
+Pay__PayExistAmtExlUploadF_MCB.xfdl__PayExistAmtExlUploadF_MCB.js,fn_ChkVal,required,"comSys.transNullToEmpty(obj.getColumn(0,""사원코드"")) == """"",업로드 된 Excel 데이터가 존재 하지 않습니다.!
+Pay__PayExistAmtExlUploadF_MCB.xfdl__PayExistAmtExlUploadF_MCB.js,fn_ChkVal,range,nChk > 0,업로드 된 Excel 데이터에 오류가 있습니다. 확인 하시기 바랍니다.!
+Pay__PayExistAmtExlUploadF_MCB.xfdl__PayExistAmtExlUploadF_MCB.js,btn_ExcelUP_onclick,business,!fn_uploadExcel(ds_ExcelUpload),Excel File의 데이터건이 존재 하지 않습니다.!
+Pay__PayExistAmtExlUploadF_ML.xfdl__PayExistAmtExlUploadF_ML.js,fn_ChkVal,required,"comSys.transNullToEmpty(obj.getColumn(0,""사원코드"")) == """"",업로드 된 Excel 데이터가 존재 하지 않습니다.!
+Pay__PayExistAmtExlUploadF_ML.xfdl__PayExistAmtExlUploadF_ML.js,fn_ChkVal,range,nChk > 0,업로드 된 Excel 데이터에 오류가 있습니다. 확인 하시기 바랍니다.!
+Pay__PayExistAmtExlUploadF_ML.xfdl__PayExistAmtExlUploadF_ML.js,btn_ExcelUP_onclick,business,!fn_uploadExcel(ds_ExcelUpload),Excel File의 데이터건이 존재 하지 않습니다.!
+Pay__PayExistAmtExlUploadF_STD.xfdl__PayExistAmtExlUploadF_STD.js,fn_ChkVal,required,"comSys.transNullToEmpty(obj.getColumn(0,""사원코드"")) == """"",업로드 된 Excel 데이터가 존재 하지 않습니다.!
+Pay__PayExistAmtExlUploadF_STD.xfdl__PayExistAmtExlUploadF_STD.js,fn_ChkVal,range,nChk > 0,업로드 된 Excel 데이터에 오류가 있습니다. 확인 하시기 바랍니다.!
+Pay__PayExistAmtExlUploadF_STD.xfdl__PayExistAmtExlUploadF_STD.js,btn_ExcelUP_onclick,business,!fn_uploadExcel(ds_ExcelUpload),Excel File의 데이터건이 존재 하지 않습니다.!
+Pay__PayExtClawbackPgm.xfdl__PayExtClawbackPgm.js,fn_search,required,Base.isEmpty(sIS),보험사를 선택하세요
+Pay__PayExtClawbackPgm.xfdl__PayExtClawbackPgm.js,fn_search,required,Base.isEmpty(aData[2].code),지점을 선택하세요.
+Pay__PayExtClawbackPgm.xfdl__PayExtClawbackPgm.js,div_search_Btn_Gugan_Search_onclick,required,"(Base.isEmpty(sIS)) || (sIS == ""ISR000"") || (sIS == ""ISR100"") || (sIS == ""ISR200"")",보험사를 선택하세요.[전체]를 선택할 수 없습니다.
+Pay__PayFPInsureResultPgm.xfdl__FPIncomeResultListPgm.js,fn_search,required,Base.isEmpty(sIS),보험사를 선택하세요
+Pay__PayFPInsureResultPgm.xfdl__FPIncomeResultListPgm.js,fn_search,required,Base.isEmpty(aData[2].code),지점을 선택하세요.
+Pay__PayFPInsureResultPgm.xfdl__FPIncomeResultListPgm.js,div_search_Btn_Gugan_Search_onclick,required,"(Base.isEmpty(sIS)) || (sIS == ""ISR000"") || (sIS == ""ISR100"") || (sIS == ""ISR200"")",보험사를 선택하세요.[전체]를 선택할 수 없습니다.
+Pay__PayGradeRichF.xfdl__PayGradeRichF.js,fn_dataSearch,required,"Base.isEmpty(sDeptCd[0].code) && gbn == ""조회""",조직을 선택하세요.
+Pay__PayGradeRichF.xfdl__PayGradeRichF.js,btn_ruleCopy_onclick,business,"fv_closeYn == ""T""",이미 마감된 업적월입니다.
+Pay__PayGradeRichF.xfdl__PayGradeRichF.js,btn_add_onclick,business,"fv_closeYn == ""T""",이미 마감된 업적월입니다.
+Pay__PayGradeRichF.xfdl__PayGradeRichF.js,btn_del_onclick,business,"fv_closeYn == ""T""",이미 마감된 업적월입니다.
+Pay__PayGradeRichF.xfdl__PayGradeRichF.js,btn_mngChkBat_onclick,business,"ds_list.rowcount == 0) return; if(fv_closeYn == ""T""",이미 마감된 업적월입니다.
+Pay__PayGradeRichF.xfdl__PayGradeRichF.js,btn_mngChkBat_onclick,required,Base.isEmpty(mngChk),관리자 확인 상태를 선택하세요.
+Pay__PayGradeRichF_FF.xfdl__PayGradeRichF.js,fn_dataSearch,required,"Base.isEmpty(sDeptCd[0].code) && gbn == ""조회""",조직을 선택하세요.
+Pay__PayGradeRichF_FF.xfdl__PayGradeRichF.js,btn_ruleCopy_onclick,business,"fv_closeYn == ""T""",이미 마감된 업적월입니다.
+Pay__PayGradeRichF_FF.xfdl__PayGradeRichF.js,btn_add_onclick,business,"fv_closeYn == ""T""",이미 마감된 업적월입니다.
+Pay__PayGradeRichF_FF.xfdl__PayGradeRichF.js,btn_del_onclick,business,"fv_closeYn == ""T""",이미 마감된 업적월입니다.
+Pay__PayGradeRichF_FF.xfdl__PayGradeRichF.js,btn_mngChkBat_onclick,business,"ds_list.rowcount == 0) return; if(fv_closeYn == ""T""",이미 마감된 업적월입니다.
+Pay__PayGradeRichF_FF.xfdl__PayGradeRichF.js,btn_mngChkBat_onclick,required,Base.isEmpty(mngChk),관리자 확인 상태를 선택하세요.
+Pay__PayGrpListF_saupdan_yymm.xfdl__PayGrpListF_saupdan_yymm.js,fn_dataSearch,business,"alterDtYn == ""Y""",조회년월이 변경되었습니다. [조직 시점 반영] 클릭 후 조회하세요
+Pay__PayJungSanExcptJigubF_FF.xfdl__PayJungSanExcptJigubF.js,fn_schSawon,business,,일괄입력 완료
+Pay__PayJungSanExcptJigubF_FF.xfdl__PayJungSanExcptJigubF.js,btn_appAllEmp_onclick,range,ds_list.rowcount <= 0,처리할 데이터가 없습니다.
+Pay__PayJungSanExcptJigubF_FF.xfdl__PayJungSanExcptJigubF.js,btn_appAllEmpDel_onclick,range,ds_list.rowcount <= 0,처리할 데이터가 없습니다.
+Pay__PayMasterF_JisaDetail.xfdl__PayMasterF_JisaDetail.js,fn_saveDetail,range,dWonJang <= 0 && dUpJeok <> 0,원장수수료가 0 또는 음수인 경우 지급수수료는 추가할 수 없습니다. 세전기타로 입력하세요. 해당사원 :
+Pay__PayMasterF_JisaDetail.xfdl__PayMasterF_JisaDetail.js,fn_saveDetail,range,dUpJeokAuto == 0 && dUpJeok <> 0 && (dUpJeok < dWonJang / 2 || dUpJeok > dWonJang),업적수수료가 0 인 경우 지급수수료는 원장수수료의 50~100% 로 설정해야합니다. 해당사원 :
+Pay__PayMasterF_JisaDetail.xfdl__PayMasterF_JisaDetail.js,fn_saveDetail,business,tResultX == false,지사항목만 추가/변경 할 수 있습니다.
+Pay__PayMasterF_JisaDetail.xfdl__PayMasterF_JisaDetail.js,fn_saveDetail,range,dWonJang <= 0 && dUpJeok <> 0,원장수수료가 0 또는 음수인 경우 지급수수료는 추가할 수 없습니다. 세전기타로 입력하세요.
+Pay__PayMasterF_JisaDetail.xfdl__PayMasterF_JisaDetail.js,fn_saveDetail,range,dUpJeokAuto == 0 && dUpJeok <> 0 && (dUpJeok < dWonJang / 2 || dUpJeok > dWonJang),업적수수료가 0 인 경우 지급수수료는 원장수수료의 50~100% 로 설정해야합니다.
+Pay__PayMasterF_JisaDetail.xfdl__PayMasterF_JisaDetail.js,fn_save,range,pay[6] <= 0 && pay[12] < 0,수당계가 0 또는 음수인 경우 세후기타지급공제 금액은 음수를 입력할 수 없습니다!
+Pay__PayMasterF_JisaDetail.xfdl__PayMasterF_JisaDetail.js,fn_save,range,pay[6] - pay[8] - pay[9] + pay[13] - pay[14] < pay[12],수당계가 양수인 경우 세후기타지급공제 금액은 수당계-원천세-세후(경리)-적립금 을 초과할 수 없습니다 !
+Pay__PayMasterF_JisaDetail.xfdl__PayMasterF_JisaDetail.js,fn_save,range,pay[6] - pay[8] - pay[9] + pay[13] - pay[14] + pay[12] < 0,수당계가 양수인 경우 세후기타지급공제 금액은 수당계-원천세-세후(경리)-적립금 을 초과할 수 없습니다 !
+Pay__PayMasterF_JisaDetail.xfdl__PayMasterF_JisaDetail.js,fn_saveDetailBatch,range,pay[6] <= 0 && pay[12] < 0,수당계가 0 또는 음수인 경우 세후기타지급공제 금액은 음수를 입력할 수 없습니다!
+Pay__PayMasterF_JisaDetail.xfdl__PayMasterF_JisaDetail.js,fn_saveDetailBatch,range,pay[6] - pay[8] - pay[9] + pay[13] - pay[14] < pay[12],수당계가 양수인 경우 세후기타지급공제 금액은 수당계-원천세-세후(경리)-적립금 을 초과할 수 없습니다 !
+Pay__PayMasterF_JisaDetail.xfdl__PayMasterF_JisaDetail.js,fn_saveDetailBatch,range,pay[6] - pay[8] - pay[9] + pay[13] - pay[14] + pay[12] < 0,수당계가 양수인 경우 세후기타지급공제 금액은 수당계-원천세-세후(경리)-적립금 을 초과할 수 없습니다 !
+Pay__PayOrgUploadF.xfdl__PayOrgUploadF.js,fn_save,range,fRow > -1,선택한 업적년월만 저장이 가능합니다.
+Pay__PayOrgUploadF_megaF.xfdl__PayOrgUploadF.js,fn_save,range,fRow > -1,선택한 업적년월만 저장이 가능합니다.
+Pay__PayOVRateF_mirae.xfdl__PayOVRateF_mirae.js,fn_dataSearch,required,"Base.isEmpty(sDeptCd[0].code) && gbn == ""조회""",조직을 선택하세요.
+Pay__PayOVRateF_mirae.xfdl__PayOVRateF_mirae.js,btn_allDel_onclick,required,!Base.isEmpty(strTeamName),센터까지 선택 가능합니다.
+Pay__PayOVRateF_STD.xfdl__PayOVRateF_STD.js,fn_search,required,"Base.isEmpty(sDeptCd[0].code) && gbn == ""조회""",조직을 선택하세요.
+Pay__PayOVRateF_STD.xfdl__PayOVRateF_STD.js,btn_add_onclick,required,Base.isEmpty(empNo),상단에서 사원을 선택하세요.
+Pay__PayRedemptionRuleReg_STD.xfdl__PayRedemptionRuleReg_STD.js,fn_search,required,Base.isEmpty(sDeptCd[0].code),조직을 선택하세요.
+Pay__PayRedemptionRuleReg_STD.xfdl__PayRedemptionRuleReg_STD.js,fn_search,required,Base.isEmpty(insCd),보험사를 선택하세요.
+Pay__PayRedemptionRuleReg_STD.xfdl__PayRedemptionRuleReg_STD.js,btn_01_onclick,required,Base.isEmpty(sDeptCd[0].code),조직을 선택하세요.
+Pay__PayRedemptionRuleReg_STD.xfdl__PayRedemptionRuleReg_STD.js,btn_01_onclick,required,Base.isEmpty(insCd),보험사를 선택하세요.
+Pay__PayRedemptionRuleReg_STD.xfdl__PayRedemptionRuleReg_STD.js,btn_03_onclick,business,ds_list.rowcount == 0,복사할 행이 없습니다.
+Pay__PayRedemptionRuleReg_STD.xfdl__PayRedemptionRuleReg_STD.js,div_input_btn_batchReg_onclick,range,startNo < 1 || endNo > 60,회차적용은 1~60 회차까지입니다.
+Pay__PayRedemptionRuleReg_STD.xfdl__PayRedemptionRuleReg_STD.js,div_input_btn_batchReg_onclick,required,Base.isEmpty(rateReg),적용율을 입력하세요 !
+Pay__PayRedemptionRuleReg_STD.xfdl__PayRedemptionRuleReg_STD.js,fn_firstSetPop,business,seq == 0,규정등록 후 초회설정이 가능합니다.
+Pay__PayRuleExlUploadF.xfdl__PayRuleExlUploadF.js,fn_save,range,"ds_payContract.findRowExpr(""comSys.transNullToEmpty(보험사코드) == ''"") > -1",보험사코드는 필수값 입니다.
+Pay__PayRuleExlUploadF.xfdl__PayRuleExlUploadF.js,fn_save,range,fRow > -1,선택한 업적년월만 저장이 가능합니다.
+Pay__PayRuleExlUploadF_FF.xfdl__PayRuleExlUploadF.js,fn_save,range,"ds_payContract.findRowExpr(""comSys.transNullToEmpty(보험사코드) == ''"") > -1",보험사코드는 필수값 입니다.
+Pay__PayRuleExlUploadF_FF.xfdl__PayRuleExlUploadF.js,fn_save,range,fRow > -1,선택한 업적년월만 저장이 가능합니다.
+Pay__PayRulePgmStandard.xfdl__PayRulePgmStandard.js,fn_search,required,Base.isEmpty(sDeptCd[0].code),조직을 선택하세요.
+Pay__PayRulePgmStandard.xfdl__PayRulePgmStandard.js,fn_search,required,Base.isEmpty(insCd),보험사를 선택하세요.
+Pay__PayRulePgmStandard.xfdl__PayRulePgmStandard.js,btn_01_onclick,required,Base.isEmpty(sDeptCd[0].code),조직을 선택하세요.
+Pay__PayRulePgmStandard.xfdl__PayRulePgmStandard.js,btn_01_onclick,required,Base.isEmpty(insCd),보험사를 선택하세요.
+Pay__PayRulePgmStandard.xfdl__PayRulePgmStandard.js,btn_03_onclick,business,ds_list.rowcount == 0,복사할 행이 없습니다.
+Pay__PayRulePgmStandard.xfdl__PayRulePgmStandard.js,div_input_btn_batchReg_onclick,range,startNo < 1 || endNo > 60,회차적용은 1~60 회차까지입니다.
+Pay__PayRulePgmStandard.xfdl__PayRulePgmStandard.js,div_input_btn_batchReg_onclick,required,Base.isEmpty(rateReg),적용율을 입력하세요 !
+Pay__PayRulePgmStandard.xfdl__PayRulePgmStandard.js,fn_firstSetPop,business,seq == 0,규정등록 후 초회설정이 가능합니다.
+Pay__PayRuleReg_Busan.xfdl__PayRuleReg_Busan.js,fn_regSearch,required,Base.isEmpty(sDeptCd[0].code),조직을 선택하세요.
+Pay__PayRuleReg_Busan.xfdl__PayRuleReg_Busan.js,fn_insSearch,required,Base.isEmpty(sDeptCd[0].code),사업단을 선택하세요.
+Pay__PayRuleReg_Busan.xfdl__PayRuleReg_Busan.js,fn_insSearch,required,Base.isEmpty(rnkCd),직책을 선택하세요.
+Pay__PayRuleReg_E.xfdl__PayRuleReg_E.js,fn_search,required,Base.isEmpty(sDeptCd[0].code),조직을 선택하세요.
+Pay__PayRuleReg_E.xfdl__PayRuleReg_E.js,btn_01_onclick,required,Base.isEmpty(sDeptCd[0].code),조직을 선택하세요.
+Pay__PayRuleReg_E.xfdl__PayRuleReg_E.js,btn_01_onclick,required,"Base.isEmpty(insCd) && !(fv_workGbn == '관리자규정' || fv_workGbn == ""성과수수료"")",보험사를 선택하세요.
+Pay__PayRuleReg_F.xfdl__PayRuleReg_F.js,fn_search,required,Base.isEmpty(sDeptCd[0].code),조직을 선택하세요.
+Pay__PayRuleReg_F.xfdl__PayRuleReg_F.js,fn_search,required,"Base.isEmpty(insCd) && !(fv_workGbn == '관리자' || fv_workGbn == ""성과"")",보험사를 선택하세요.
+Pay__PayRuleReg_F.xfdl__PayRuleReg_F.js,btn_01_onclick,required,Base.isEmpty(sDeptCd[0].code),조직을 선택하세요.
+Pay__PayRuleReg_F.xfdl__PayRuleReg_F.js,btn_01_onclick,required,"Base.isEmpty(insCd) && !(fv_workGbn == '관리자' || fv_workGbn == ""성과"")",보험사를 선택하세요.
+Pay__PayRuleReg_H.xfdl__PayRuleReg_H.js,fn_dataSearch,required,"Base.isEmpty(sDeptCd[0].code) && gbn == ""조회""",조직을 선택하세요.
+Pay__PayRuleReg_SS.xfdl__PayJisaDetail_02F.js,btn_add_onclick,required,Base.isEmpty(sYearMonth),업적년월을 선택하세요.
+Pay__PayStandardSetPgm_B_3.xfdl__PayStandardSetPgm_B_3.js,btn_01_onclick,business,dISR == '',등록할 보험사를 선택하세요
+Pay__PayStandardSetPgm_B_3.xfdl__PayStandardSetPgm_B_3.js,btn_01_onclick,required,!Base.isEmpty(aData[0].code)&&Base.isEmpty(aData[2].code),등록할 지점을 선택하세요
+Pay__PayStandardSetPgm_B_3.xfdl__PayStandardSetPgm_B_3.js,btn_03_onclick,business,ds_list.rowcount == 0,복사할 행이 없습니다.
+Pay__PayStandardSetPgm_D_3.xfdl__PayStandardSetPgm_D_3.js,btn_01_onclick,required,Base.isEmpty(aData[1].code),등록할 지점을 선택하세요
+Pay__PayStandardSetPgm_D_3.xfdl__PayStandardSetPgm_D_3.js,btn_01_onclick,business,sIScd == '',등록할 보험사를 선택하세요
+Pay__PayStandardSetPgm_D_3.xfdl__PayStandardSetPgm_D_3.js,btn_03_onclick,business,ds_list.rowcount == 0,복사할 행이 없습니다.
+Pay__PayStandardSetPgm_F_1.xfdl__PayStandardSetPgm_F_1.js,btn_01_onclick,required,Base.isEmpty(aData[1].code),등록할 지점을 선택하세요
+Pay__PayStandardSetPgm_F_1.xfdl__PayStandardSetPgm_F_1.js,btn_01_onclick,business,sJigubGbnCD == '' || sJigubGbnCD == 'A',등록할 [지급구분]을 선택하세요
+Pay__PayStandardSetPgm_F_1.xfdl__PayStandardSetPgm_F_1.js,btn_03_onclick,business,ds_list.rowcount == 0,복사할 행이 없습니다.
+Pay__PayStandardSetPgm_F_2.xfdl__PayStandardSetPgm_F_2.js,btn_01_onclick,required,Base.isEmpty(aData[1].code),등록할 지점을 선택하세요
+Pay__PayStandardSetPgm_F_2.xfdl__PayStandardSetPgm_F_2.js,btn_01_onclick,business,sComCD == '' || sComCD == 'A',등록할 [수수료종류]를 선택하세요
+Pay__PayStandardSetPgm_F_2.xfdl__PayStandardSetPgm_F_2.js,btn_01_onclick,business,sSeedCD == '' || sSeedCD == 'A',등록할 [Seed구분]을 선택하세요
+Pay__PayStandardSetPgm_F_2.xfdl__PayStandardSetPgm_F_2.js,btn_03_onclick,business,ds_list.rowcount == 0,복사할 행이 없습니다.
+Pay__PayStandardSetPgm_F_3.xfdl__PayStandardSetPgm_F_3.js,btn_01_onclick,required,Base.isEmpty(aData[1].code),등록할 지점을 선택하세요
+Pay__PayStandardSetPgm_F_3.xfdl__PayStandardSetPgm_F_3.js,btn_01_onclick,business,sComCD == '' || sComCD == 'A',등록할 [수수료종류]를 선택하세요
+Pay__PayStandardSetPgm_F_3.xfdl__PayStandardSetPgm_F_3.js,btn_01_onclick,business,sSeedCD == '' || sSeedCD == 'A',등록할 [Seed구분]을 선택하세요
+Pay__PayStandardSetPgm_F_3.xfdl__PayStandardSetPgm_F_3.js,btn_03_onclick,business,ds_list.rowcount == 0,복사할 행이 없습니다.
+Pay__PayStandardSetPgm_F_4.xfdl__PayStandardSetPgm_F_4.js,btn_01_onclick,required,Base.isEmpty(aData[1].code),등록할 지점을 선택하세요
+Pay__PayStandardSetPgm_F_4.xfdl__PayStandardSetPgm_F_4.js,btn_01_onclick,business,sComCD == '' || sComCD == 'A',등록할 [수수료종류]를 선택하세요
+Pay__PayStandardSetPgm_F_4.xfdl__PayStandardSetPgm_F_4.js,btn_01_onclick,business,sDutyCD == '' || sDutyCD == 'A',등록할 [직책구분]을 선택하세요
+Pay__PayStandardSetPgm_F_4.xfdl__PayStandardSetPgm_F_4.js,btn_03_onclick,business,ds_list.rowcount == 0,복사할 행이 없습니다.
+Pay__PayStandardSetPgm_F_5.xfdl__PayStandardSetPgm_F_5.js,btn_01_onclick,required,Base.isEmpty(aData[1].code),등록할 지점을 선택하세요
+Pay__PayStandardSetPgm_F_5.xfdl__PayStandardSetPgm_F_5.js,btn_01_onclick,business,sComCD == '' || sComCD == 'A',등록할 [수수료종류]를 선택하세요
+Pay__PayStandardSetPgm_F_5.xfdl__PayStandardSetPgm_F_5.js,btn_03_onclick,business,ds_list.rowcount == 0,복사할 행이 없습니다.
+Pay__PayStandardSetPgm_F_6.xfdl__PayStandardSetPgm_F_5.js,btn_01_onclick,required,Base.isEmpty(aData[1].code),등록할 지점을 선택하세요
+Pay__PayStandardSetPgm_F_6.xfdl__PayStandardSetPgm_F_5.js,btn_01_onclick,business,sComCD == '' || sComCD == 'A',등록할 [수수료종류]를 선택하세요
+Pay__PayStandardSetPgm_F_6.xfdl__PayStandardSetPgm_F_5.js,btn_03_onclick,business,ds_list.rowcount == 0,복사할 행이 없습니다.
+Pay__PayUploadList.xfdl__PayUpload.js,fn_search,required,Base.isEmpty(sInsure),보험사를 선택하세요.
+Pay__PayUploadList.xfdl__PayUpload.js,fn_search,required,Base.isEmpty(sTblNm),정산항목을 선택하세요.
+Pay__PayUploadList.xfdl__PayUpload.js,div_search_Btn_Gugan_Search_onclick,required,Base.isEmpty(sInsure),보험사를 선택하세요.
+Pay__PayUploadList.xfdl__PayUpload.js,div_search_Btn_Gugan_Search_onclick,required,Base.isEmpty(sTblNm),정산항목을 선택하세요.
+Pay__PayUploadList.xfdl__PayUpload.js,fn_print,business,,출력
+Pay__PayUpload_MegaNet.xfdl__PayUpload.js,fn_print,business,,출력
+Pay__PayUpload_MegaNet.xfdl__PayUpload.js,fn_matchAll,business,nextID == ds_work_listAll.rowcount,매칭 처리가 완료되었습니다.
+Pay__PayUpload_MegaNet.xfdl__PayUpload.js,div_search00_exGrid00_oncellclick,business,,dddd
+Pay__PayUpload_MegaNet.xfdl__PayUpload.js,fnc_filterData,business,ds_RAW_data.rowcount == 0,엑셀파일을 먼저 불러오세요.
+Pay__PayUpload_MegaNet.xfdl__PayUpload.js,fnc_filterData,business,ds_pattern.rowcount == 0,등록된 추출 패턴이 없습니다!
+Pay__PayUpload_PayOut.xfdl__PayUpload.js,fn_print,business,,출력
+Pay__PayUpload_PayOut.xfdl__PayUpload.js,div_search00_exGrid00_oncellclick,business,!fv_chkExcelNewColumn,dddd
+Pay__PayUpload_PayOut.xfdl__PayUpload.js,fnc_filterData,business,ds_RAW_data.rowcount == 0,엑셀파일을 먼저 불러오세요.
+Pay__PayUpload_PayOut.xfdl__PayUpload.js,fnc_filterData,business,ds_pattern.rowcount == 0,등록된 추출 패턴이 없습니다!
+Pay__PremiumSaupList.xfdl__PremiumSaupList.js,fn_afterSearchCHK,range,"ds_chk.getColumn(0,""건수"") > 0 && fv_excelUploadCk == 1",해당 귀속년월(
+Pay__RiskDeposAccuRate_Rich.xfdl__RiskDeposAccuRate_Rich.js,fn_dataSearch,required,Base.isEmpty(sDeptCd[0].code),사업단을 선택하세요.
+Pay__RiskDeposAccuRate_Rich.xfdl__RiskDeposAccuRate_Rich.js,btn_add_onclick,business,"fv_closeYn == ""T""",이미 마감된 업적월입니다.
+Pay__RiskDeposAccuRate_Rich.xfdl__RiskDeposAccuRate_Rich.js,btn_del_onclick,business,"fv_closeYn == ""T""",이미 마감된 업적월입니다.
+Pay__RiskDeposResrvDeb.xfdl__RiskDeposResrvDeb.js,fn_search,range,"toNumber(DeposRnd,0) < 1",회차를 입력해주세요.
+Pay__SusuYugiRateF.xfdl__SusuYugiRateF.js,fn_search,required,Base.isEmpty(insCd),보험사를 선택하세요.
+Promotion__MDRT_Management.xfdl__OrgMove.js,fn_search,range,schDateS > schDateE,조회년도 to date가 from date보다 작을 수 없습니다.
+Promotion__MMC_Management.xfdl__OrgMove.js,fn_search,range,schDateS > schDateE,조회년도 to date가 from date보다 작을 수 없습니다.
+Risk__ComSaleEduTarget.xfdl__ComSaleEduTarget.js,fn_search,business,gv_orgAuthCode <> '00',조회 불가 화면입니다.
+Risk__ComSaleEduTarget.xfdl__ComSaleEduTarget.js,fn_search,business,gv_orgAuthCode <> '00',조회 불가 화면입니다.
+Risk__EduCompletionStatus.xfdl__EduCompletionStatus.js,exGrid00_oncellclick,business,ds_list.getRowType(nRow) == Dataset.ROWTYPE_INSERT,정보 등록후 파일등록이 가능합니다.
+Risk__EduCompletionStatus.xfdl__EduCompletionStatus.js,exGrid00_oncellclick,required,"!Base.isEmpty(ds_list.getColumn(ds_list.rowposition,""파일명""))",기등록 파일 삭제 후 재첨부하세요.
+Risk__EduCompletionStatus.xfdl__EduCompletionStatus.js,exGrid00_oncellclick,business,ds_list.getRowType(e.row) == Dataset.ROWTYPE_INSERT,정보 등록후 파일삭제가 가능합니다.
+Risk__EduCompletionStatus.xfdl__EduCompletionStatus.js,exGrid00_oncellclick,required,Base.isEmpty(nFileNM),내려받을 교육자료가 없습니다.
+Risk__EduCompletionStatus.xfdl__EduCompletionStatus.js,btn_excelDt_onclick,business,!rtn,다운로드중 오류 발생
+Risk__EduCompletionStatus.xfdl__EduCompletionStatus.js,btn_excelDt_onclick,business,!rtn,다운로드가 완료 되었습니다!
+Risk__EduCompletionStatus.xfdl__EduCompletionStatus.js,btn_02_onclick,range,ds_detail.rowcount > 0,사업단/지점 정보에 데이터가 있습니다. 정보 삭제 후 진행하세요.
+Risk__EduCompletionStatus.xfdl__EduCompletionStatus.js,btn_03_onclick,required,Base.isEmpty(eduNo),교육일정을 선택하세요.
+Risk__EduCompletionStatus.xfdl__EduCompletionStatus.js,btn_04_onclick,required,"!Base.isEmpty(ds_detail.getColumn(i,""파일명""))",첨부파일이 남아있는 데이터가 있습니다. 첨부파일 삭제 후 진행하세요.
+Risk__EduCompletionStatus.xfdl__EduCompletionStatus.js,exGrid01_oncellclick,required,!Base.isEmpty(rtn[15]),지점까지만 선택 가능합니다.
+Risk__EduCompletionStatus.xfdl__EduCompletionStatus.js,exGrid01_oncellclick,business,ds_detail.getRowType(e.row) == Dataset.ROWTYPE_INSERT,정보 등록후 파일첨부가 가능합니다.
+Risk__EduCompletionStatus.xfdl__EduCompletionStatus.js,exGrid01_oncellclick,required,"!Base.isEmpty(ds_detail.getColumn(ds_detail.rowposition,""파일명""))",기등록 파일 삭제 후 재첨부하세요.
+Risk__EduCompletionStatus.xfdl__EduCompletionStatus.js,exGrid01_oncellclick,business,ds_detail.getRowType(e.row) == Dataset.ROWTYPE_INSERT,정보 등록후 파일삭제가 가능합니다.
+Risk__EduCompletionStatus.xfdl__EduCompletionStatus.js,HttpObject00_onload,business,"!comSys.showMsg(""저장하시겠습니까?"",""Q"")",파일명 등록을 위해 데이터 수정 후 반드시 저장해주세요.
+Risk__EduCompletionStatus.xfdl__EduCompletionStatus.js,fn_callback_del,range,nErrorCode < 0,삭제 실패 :
+Risk__EduCompletionStatus.xfdl__EduCompletionStatus.js,fn_callback_del,range,"nErrorCode < 0 ) alert(""삭제 실패 : "" + strErrorMsg",파일삭제 완료!!!
+Risk__EduCompletionStatus.xfdl__EduCompletionStatus.js,file_download,business,!rtn,다운로드중 오류 발생
+Risk__EduCompletionStatus.xfdl__EduCompletionStatus.js,file_download,business,!rtn,파일을 성공적으로 다운로드했습니다.
+Risk__EduCompletionStatus.xfdl__EduCompletionStatus.js,fileListDownload,business,!rtn,다운로드중 오류 발생
+Risk__EduCompletionStatus.xfdl__EduCompletionStatus.js,fileListDownload,business,!rtn,다운로드중 오류 발생
+Risk__EduCompletionStatus.xfdl__EduCompletionStatus.js,ds_detail_cancolumnchange,range,e.newvalue > today2,현재보다 이후로 교육완료일을 저장할 수 없습니다.
+Risk__FPAttentionListPgm.xfdl__FPAttentionListPgm.js,exGrid00_oncelldblclick,business,"comSys.transNullToEmpty(vSNum) != """"",등록된 입사신청서가 없습니다.
+Risk__FPAttentionListPgm.xfdl__FPAttentionListPgm.js,div_search_Button00_onclick,business,"comSys.showMsg(sYear+""년 ""+sMonth+""월 기준으로 대상자를 생성하시겠습니까?"", ""Q"")",dd
+Risk__FPInterestAgreement.xfdl__FPInterestAgreement.js,exGrid00_oncelldblclick,business,"comSys.transNullToEmpty(vSNum) != """"",등록된 입사신청서가 없습니다.
+Risk__FPInterestAgreement.xfdl__FPInterestAgreement.js,div_search_Button00_onclick,business,"comSys.showMsg(sYear+""년 ""+sMonth+""월 기준으로 관심계약 데이터를 생성하시겠습니까?"", ""Q"")",dd
+Risk__FPSanctionsHis.xfdl__FPSanctionsHis.js,fn_excel,business,"!comSys.showMsg(""엑셀Export 작업을 진행하시겠습니까?"", ""Q"")) return; comSys.exportExcel2(exGrid00, """", ""제재심의위원일정리스트"", false",다운로드가 완료 되었습니다!
+Risk__FPSanctionsHis.xfdl__FPSanctionsHis.js,btn_excelDt_onclick,business,"!comSys.showMsg(""엑셀Export 작업을 진행하시겠습니까?"", ""Q"")) return; comSys.exportExcel2(exGrid01, """", ""제재심의대상리스트"", false",다운로드가 완료 되었습니다!
+Risk__FPSanctionsHis.xfdl__FPSanctionsHis.js,exGrid01_oncellclick,business,ds_detail.getRowType(nRow) == Dataset.ROWTYPE_INSERT,정보 등록후 파일등록이 가능합니다.
+Risk__FPSanctionsHis.xfdl__FPSanctionsHis.js,exGrid01_oncellclick,required,"!Base.isEmpty(ds_detail.getColumn(ds_detail.rowposition,""삭제""))",기등록 파일 삭제 후 재첨부하세요.
+Risk__FPSanctionsHis.xfdl__FPSanctionsHis.js,exGrid01_oncellclick,business,ds_detail.getRowType(e.row) == Dataset.ROWTYPE_INSERT,정보 등록후 파일삭제가 가능합니다.
+Risk__FPSanctionsHis.xfdl__FPSanctionsHis.js,exGrid01_oncellclick,required,Base.isEmpty(nFileNM),내려받을 결과통지서가 없습니다.
+Risk__HypotheticalAccIncomeList.xfdl__HypotheticalAccIncomeList.js,fn_searchData,required,Base.isEmpty(sInsure),조회할 보험사를 선택하세요
+Risk__HypotheticalAccIncomeList.xfdl__HypotheticalAccIncomeList.js,btn_01_onclick,required,Base.isEmpty(sInsure),추가할 보험사를 선택하세요
+Risk__HypotheticalAccIncomeList.xfdl__HypotheticalAccIncomeList.js,btn_ExcelUP_onclick,required,Base.isEmpty(sData),업로드할 보험사를 선택하세요
+Risk__LongShortManySalesReport.xfdl__LongShortManySalesReport.js,fileDownload,required,Base.isEmpty(fileNm),다운로드할 사유서 파일이 없습니다.
+Risk__LongShortManySalesReport.xfdl__LongShortManySalesReport.js,fileDownload,business,!rtn,다운로드중 오류 발생\n
+Risk__LongShortManySalesReport.xfdl__LongShortManySalesReport.js,fileDownload,business,!rtn,다운로드중 오류 발생\n
+Risk__RiskContractCheckListRank.xfdl__RiskContractCheckListRank.js,exGrid00_oncellclick,business,"!comSys.showMsg("" 엑셀 다운로드 작업을 진행하시겠습니까?"",""Q""))return; comSys.exportExcel2(exGrid00, """",""현장점검이력관리(""+today+"")"",false); } function exGrid00_oncellclick(obj:Grid, e:GridClickEventInfo",선택한 col==>
+Risk__RiskContractCheckListRank.xfdl__RiskContractCheckListRank.js,exGrid00_oncellclick,business,"!comSys.showMsg("" 엑셀 다운로드 작업을 진행하시겠습니까?"",""Q""))return; comSys.exportExcel2(exGrid00, """",""현장점검이력관리(""+today+"")"",false); } function exGrid00_oncellclick(obj:Grid, e:GridClickEventInfo",지점이 바인딩된 col==>
+Risk__RiskContractCheckListRank.xfdl__RiskContractCheckListRank.js,exGrid00_oncellclick,business,e.cell == colIdx+1,실행됏다
+Risk__RiskContractCheckListRank.xfdl__RiskContractCheckListRank.js,exGrid00_oncellclick,business,e.cell == colIdx+1,실행됏다
+Risk__RiskContractCheckListRank.xfdl__RiskContractCheckListRank.js,exGrid00_oncellclick,business,ds_list.getRowType(e.row) == Dataset.ROWTYPE_INSERT,정보 등록후 파일등록이 가능합니다.
+Risk__RiskContractCheckListRank.xfdl__RiskContractCheckListRank.js,exGrid00_oncellclick,required,"!Base.isEmpty(ds_list.getColumn(ds_list.rowposition,""서류첨부명""))",기등록 파일 삭제 후 재첨부하세요.
+Risk__RiskContractCheckListRank.xfdl__RiskContractCheckListRank.js,exGrid00_oncellclick,business,ds_list.getRowType(e.row) == Dataset.ROWTYPE_INSERT,정보 등록후 파일삭제가 가능합니다.
+Risk__RiskContractCheckListRank.xfdl__RiskContractCheckListRank.js,exGrid00_oncellclick,required,Base.isEmpty(nFileNM),내려받을 자료가 없습니다.
+Risk__RiskContractCheckListRank.xfdl__RiskContractCheckListRank.js,file_download,business,!rtn,다운로드중 오류 발생
+Risk__RiskContractCheckListRank.xfdl__RiskContractCheckListRank.js,file_download,business,!rtn,파일을 성공적으로 다운로드했습니다.
+Risk__VOCHistoryPgm_NEW.xfdl__VOCHistoryPgm.js,fn_match,business,choice_count == 0,처리할 데이터가 선택되지 않았습니다.
+Risk__VOCHistoryPgm_NEW.xfdl__VOCHistoryPgm.js,btn_ExcelUP_onclick,business,Tab00.tabindex == 0,민원현황 탭에서 엑셀 업로드가 가능합니다.
+Statics__BusinessDay_bonsa_group.xfdl__BusinessDay_saeobdan_group.js,fn_print,business,,출력
+Statics__BusinessDay_saeobdan.xfdl__BusinessDay_saeobdan.js,fn_print,business,,출력
+Statics__BusinessDay_saeobdan_group.xfdl__BusinessDay_saeobdan_group.js,fn_print,business,,출력
+Statics__ConStatRpt.xfdl__ConStatRpt.js,fn_print,range,i==0) break; idx = i-1; break; } }// end of for if(idx > div_search.Radio01.index,출력
+Statics__ConStatRpt_bonsa.xfdl__ConStatRpt.js,fn_print,business,,출력
+Statics__ReceiveContractPeriodResultPerInsurer.xfdl__ReceiveContractPeriodResultPerInsurer.js,fn_print,required,"sCd_Dept == """") sCd_Dept = fv_deptCode; // 선택이 없으면 기본 회사전체코드 넣어주기. sDate = div_search.cp_yearCal.getData(); ds_input.setColumn(0, ""점포코드"", sCd_Dept); ds_input.setColumn(0, ""업적년도"", sDate); fsp_clear(); fsp_addSearch(""statics:"" + fv_fspName + ""_s"", false",출력
