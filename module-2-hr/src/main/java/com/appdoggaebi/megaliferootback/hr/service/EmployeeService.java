@@ -39,12 +39,14 @@ public class EmployeeService {
                                   String businessUnitCode, String branchCode, String channel) {
 
         return employeeRepository.findAll(buildEmployeeSpec(storeCode, employeeName, employeeCode,
-                employmentType, joinType, headquartersCode, businessUnitCode, branchCode, channel));
+                employmentType, joinType, headquartersCode, businessUnitCode, branchCode, channel,
+                null, null, null));
     }
 
     private Specification<Employee> buildEmployeeSpec(String storeCode, String employeeName, String employeeCode,
                                                        String employmentType, String joinType, String headquartersCode,
-                                                       String businessUnitCode, String branchCode, String channel) {
+                                                       String businessUnitCode, String branchCode, String channel,
+                                                       String rankCode, String positionCode, String uniqueNumber) {
         return (root, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
 
@@ -74,6 +76,15 @@ public class EmployeeService {
             }
             if (channel != null && !channel.isEmpty()) {
                 predicates.add(cb.equal(root.get("channel"), channel));
+            }
+            if (rankCode != null && !rankCode.isEmpty()) {
+                predicates.add(cb.equal(root.get("rankCode"), rankCode));
+            }
+            if (positionCode != null && !positionCode.isEmpty()) {
+                predicates.add(cb.equal(root.get("positionCode"), positionCode));
+            }
+            if (uniqueNumber != null && !uniqueNumber.isEmpty()) {
+                predicates.add(cb.like(root.get("uniqueNumber"), "%" + uniqueNumber + "%"));
             }
 
             return cb.and(predicates.toArray(new Predicate[0]));
@@ -147,12 +158,50 @@ public class EmployeeService {
     public ResponseEmployeePage findAllResponse(String storeCode, String employeeName, String employeeCode,
                                                  String employmentType, String joinType, String headquartersCode,
                                                  String businessUnitCode, String branchCode, String channel,
+                                                 String rankCode, String positionCode, String uniqueNumber,
                                                  String dateType, String dateFrom, String dateTo,
                                                  String closedOrgInclude, Pageable pageable) {
         ResponseEmployeePage response = new ResponseEmployeePage();
         try {
-            Specification<Employee> spec = buildEmployeeSpec(storeCode, employeeName, employeeCode,
-                    employmentType, joinType, headquartersCode, businessUnitCode, branchCode, channel);
+            // 필터 조건이 있으면 BFS, 없으면 directStore 직속 매칭 (빠름)
+            boolean hasFilters = (employeeName != null && !employeeName.isEmpty())
+                    || (employeeCode != null && !employeeCode.isEmpty())
+                    || (employmentType != null && !employmentType.isEmpty())
+                    || (rankCode != null && !rankCode.isEmpty())
+                    || (positionCode != null && !positionCode.isEmpty())
+                    || (uniqueNumber != null && !uniqueNumber.isEmpty())
+                    || (dateFrom != null && !dateFrom.isEmpty())
+                    || (dateTo != null && !dateTo.isEmpty());
+
+            Specification<Employee> spec;
+            if (storeCode != null && !storeCode.isEmpty() && !hasFilters) {
+                // 트리 클릭: directStore 직속 조회 (BFS 없이 빠름)
+                spec = buildEmployeeSpec(null, null, null,
+                        null, joinType, headquartersCode, businessUnitCode, branchCode, channel,
+                        null, null, null);
+                final String sc = storeCode;
+                spec = spec.and((root, query, cb) -> cb.or(
+                        cb.equal(root.get("directStore"), sc),
+                        cb.equal(root.get("storeCode"), sc)
+                ));
+            } else if (storeCode != null && !storeCode.isEmpty()) {
+                // 검색 버튼: BFS 하위 조직 포함
+                Set<String> descendantCodes = organizationService.findDescendantStoreCodes(storeCode);
+                final Set<String> orgCodes = descendantCodes;
+                spec = buildEmployeeSpec(null, employeeName, employeeCode,
+                        employmentType, joinType, headquartersCode, businessUnitCode, branchCode, channel,
+                        rankCode, positionCode, uniqueNumber);
+                if (!orgCodes.isEmpty()) {
+                    spec = spec.and((root, query, cb) -> cb.or(
+                            root.get("storeCode").in(orgCodes),
+                            root.get("directStore").in(orgCodes)
+                    ));
+                }
+            } else {
+                spec = buildEmployeeSpec(null, employeeName, employeeCode,
+                        employmentType, joinType, headquartersCode, businessUnitCode, branchCode, channel,
+                        rankCode, positionCode, uniqueNumber);
+            }
             // Add date range filter
             if (dateFrom != null && !dateFrom.isEmpty()) {
                 String field = "resignation".equals(dateType) ? "resignDate" : "joinDate";

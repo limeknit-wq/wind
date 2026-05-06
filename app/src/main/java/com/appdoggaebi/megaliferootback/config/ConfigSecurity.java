@@ -52,10 +52,7 @@ public class ConfigSecurity {
                 "http://localhost:5173",
                 "http://localhost:5174",
                 "http://localhost:5175",
-                "http://localhost:4173",
-                "https://d31whl6n0bvc8y.cloudfront.net",
-                "https://megalife.kr",
-                "https://www.megalife.kr"
+                "http://localhost:4173"
         ));
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"));
         config.setAllowedHeaders(List.of("*"));

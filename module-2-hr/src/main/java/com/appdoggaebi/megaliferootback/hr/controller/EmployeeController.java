@@ -38,6 +38,9 @@ public class EmployeeController {
             @RequestParam(required = false) String businessUnitCode,
             @RequestParam(required = false) String branchCode,
             @RequestParam(required = false) String channel,
+            @RequestParam(required = false) String rankCode,
+            @RequestParam(required = false) String positionCode,
+            @RequestParam(required = false) String uniqueNumber,
             @RequestParam(required = false) String dateType,
             @RequestParam(required = false) String dateFrom,
             @RequestParam(required = false) String dateTo,
@@ -47,6 +50,7 @@ public class EmployeeController {
         return employeeService.findAllResponse(
                 storeCode, employeeName, employeeCode, employmentType,
                 joinType, headquartersCode, businessUnitCode, branchCode, channel,
+                rankCode, positionCode, uniqueNumber,
                 dateType, dateFrom, dateTo, closedOrgInclude, pageable);
     }
 
