@@ -110,6 +110,49 @@ public class DtoEmployee {
     /** 조인으로 채워지는 점포명 */
     private String storeName;
 
+    /** SY_HRCODE JOIN: 직급명 (IS10 기준, 예: 대표이사, FC) */
+    private String rankName;
+
+    // === SAZ 기반 추가 필드 ===
+    private String officeWorkerYn;
+    private String marriedYn;
+    private String disabilityGrade;
+    private String disabledYn;
+    private String foreignerResidenceCode;
+    private String socialInsuranceYn;
+    private String specialWorkerIndustrial;
+    private String nameChangeYn;
+    private String previousName;
+    private String incomeTypeEmployment;
+    private String incomeTypeBusiness;
+    private String incomeTypeOther;
+    private String incomeTypeInput;
+    private String businessSuspensionStartDate;
+    private String businessSuspensionEndDate;
+    private String spinoff;
+    private String positionDelegationMonth;
+    private String lifeAssociationCareerYn;
+    private String nonLifeAssociationCareerYn;
+    private String lifeAssociationRegistrationDate;
+    private String nonLifeAssociationRegistrationDate;
+    private String lifeAssociationCancellationDate;
+    private String nonLifeAssociationCancellationDate;
+    private String lifeQualificationCategory;
+    private String nonLifeQualificationCategory;
+    private String lifeAssociationInsurer;
+    private String nonLifeAssociationInsurer;
+    private String lifeTrainingCompletedYn;
+    private String lifeTrainingStartDate;
+    private String lifeTrainingEndDate;
+    private String nonLifeTrainingCompletedYn;
+    private String nonLifeTrainingStartDate;
+    private String nonLifeTrainingEndDate;
+    private String associationBranchNumber;
+    private String associationDeclarationName;
+    private String businessStartDate;
+    private String accountRemarks;
+    private String appointmentDate;
+
     public DtoEmployee(Employee entity) {
         this.employeeCode = entity.getEmployeeCode();
         this.residentNumber = entity.getResidentNumber();
@@ -211,5 +254,8 @@ public class DtoEmployee {
         this.nonLifeGrade = entity.getNonLifeGrade();
         this.nonLifeMaintenanceGrade = entity.getNonLifeMaintenanceGrade();
         this.remarks = entity.getRemarks();
+
+        // SAZ 추가 필드: 사원마스터$$ 테이블에 없음 (SP JOIN 가상컬럼)
+        // DTO에 필드 정의는 유지하되 Entity 매핑 없음 (null)
     }
 }

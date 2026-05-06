@@ -8,6 +8,7 @@ import com.appdoggaebi.megaliferootback.hr.domain.response.ResponseEmployee;
 import com.appdoggaebi.megaliferootback.hr.domain.response.ResponseEmployeePage;
 import com.appdoggaebi.megaliferootback.hr.repository.EmployeeRepository;
 import com.appdoggaebi.megaliferootback.hr.repository.StoreMasterRepository;
+import jakarta.persistence.EntityManager;
 import jakarta.persistence.criteria.Predicate;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -30,6 +31,7 @@ public class EmployeeService {
     private final EmployeeRepository employeeRepository;
     private final StoreMasterRepository storeMasterRepository;
     private final OrganizationService organizationService;
+    private final EntityManager entityManager;
 
     /**
      * 사원 목록 조회 (필터 조건 적용)
@@ -243,6 +245,17 @@ public class EmployeeService {
                     storeMasterRepository.findById(entity.getStoreCode())
                             .ifPresent(s -> dto.setStoreName(s.getStoreName()));
                 }
+                // 주민번호$$ 복호화 (MSSQL 대칭키)
+                try {
+                    String decrypted = decryptResidentNumber(employeeCode);
+                    if (decrypted != null) {
+                        dto.setResidentNumber(decrypted);
+                    }
+                } catch (Exception ex) {
+                    log.debug("주민번호 복호화 실패: {}", ex.getMessage());
+                }
+                // 사원_상세2 + 사원_계좌정보 JOIN 조회
+                enrichFromSubTables(dto, employeeCode);
                 response.setResult(true);
                 response.setMessage("조회 성공");
                 response.setContent(dto);
@@ -328,7 +341,7 @@ public class EmployeeService {
     }
 
     /**
-     * Employee 목록에 storeName을 배치 조인으로 채움
+     * Employee 목록에 storeName + rankName을 배치 조인으로 채움
      */
     private List<DtoEmployee> enrichWithStoreNames(List<Employee> employees) {
         Set<String> storeCodes = employees.stream()
@@ -340,12 +353,176 @@ public class EmployeeService {
                 storeMasterRepository.findAllById(storeCodes).stream()
                         .collect(Collectors.toMap(StoreMaster::getStoreCode, StoreMaster::getStoreName, (a, b) -> a));
 
+        // 직급명 배치 조회 (SY_HRCODE CL_CODE='IS10')
+        Map<String, String> rankNameMap = loadRankNameMap();
+
         return employees.stream().map(emp -> {
             DtoEmployee dto = new DtoEmployee(emp);
             if (emp.getStoreCode() != null) {
                 dto.setStoreName(storeNameMap.getOrDefault(emp.getStoreCode(), ""));
             }
+            if (emp.getPositionCode() != null) {
+                dto.setRankName(rankNameMap.getOrDefault(emp.getPositionCode(), ""));
+            }
             return dto;
         }).toList();
+    }
+
+    /**
+     * SY_HRCODE에서 직급코드 → 직급명 맵 로드 (IS10)
+     */
+    private Map<String, String> loadRankNameMap() {
+        try {
+            @SuppressWarnings("unchecked")
+            List<Object[]> rows = entityManager.createNativeQuery(
+                "SELECT CD_CODE, NM_CODE FROM SY_HRCODE WHERE CL_CODE = 'IS10' AND CD_CODE <> '*'"
+            ).getResultList();
+            return rows.stream().collect(Collectors.toMap(
+                r -> r[0].toString().trim(),
+                r -> r[1].toString().trim(),
+                (a, b) -> a
+            ));
+        } catch (Exception e) {
+            log.debug("직급명 로드 실패: {}", e.getMessage());
+            return Map.of();
+        }
+    }
+
+    /**
+     * 사원_상세2 + 사원_계좌정보에서 추가 필드 조회하여 DTO에 채움
+     */
+    private void enrichFromSubTables(DtoEmployee dto, String employeeCode) {
+        try {
+            // 사원_상세2: 협회등록일/말소일, 자격구분, 경력, 보험사, 교육이수 등
+            @SuppressWarnings("unchecked")
+            List<Object[]> detail2 = entityManager.createNativeQuery(
+                "SELECT 생보협회등록일자, 생보협회말소일자, 생보자격구분, 생보협회보험사, 생보협회경력여부, " +
+                "손보협회등록일자, 손보협회말소일자, 손보자격구분, 손보협회보험사, 손보협회경력여부, " +
+                "생보교육이수여부, 생보교육시작일자, 생보교육종료일자, " +
+                "손보교육이수여부, 손보교육시작일자, 손보교육종료일자 " +
+                "FROM 사원_상세2 WHERE 사원코드 = :code"
+            ).setParameter("code", employeeCode).getResultList();
+            if (!detail2.isEmpty()) {
+                Object[] r = detail2.get(0);
+                dto.setLifeAssociationRegistrationDate(str(r[0]));
+                dto.setLifeAssociationCancellationDate(str(r[1]));
+                dto.setLifeQualificationCategory(str(r[2]));
+                dto.setLifeAssociationInsurer(str(r[3]));
+                dto.setLifeAssociationCareerYn(str(r[4]));
+                dto.setNonLifeAssociationRegistrationDate(str(r[5]));
+                dto.setNonLifeAssociationCancellationDate(str(r[6]));
+                dto.setNonLifeQualificationCategory(str(r[7]));
+                dto.setNonLifeAssociationInsurer(str(r[8]));
+                dto.setNonLifeAssociationCareerYn(str(r[9]));
+                dto.setLifeTrainingCompletedYn(str(r[10]));
+                dto.setLifeTrainingStartDate(str(r[11]));
+                dto.setLifeTrainingEndDate(str(r[12]));
+                dto.setNonLifeTrainingCompletedYn(str(r[13]));
+                dto.setNonLifeTrainingStartDate(str(r[14]));
+                dto.setNonLifeTrainingEndDate(str(r[15]));
+            }
+
+            // 사원_상세1: 소득구분 체크박스, 생보/손보 유자격여부
+            @SuppressWarnings("unchecked")
+            List<Object[]> detail1 = entityManager.createNativeQuery(
+                "SELECT 소득구분_근로소득, 소득구분_사업소득, 소득구분_기타소득, 소득구분_입력항목, " +
+                "생보유자격여부, 손보유자격여부 " +
+                "FROM 사원_상세1 WHERE 사원코드 = :code"
+            ).setParameter("code", employeeCode).getResultList();
+            if (!detail1.isEmpty()) {
+                Object[] r = detail1.get(0);
+                dto.setIncomeTypeEmployment(str(r[0]));
+                dto.setIncomeTypeBusiness(str(r[1]));
+                dto.setIncomeTypeOther(str(r[2]));
+                dto.setIncomeTypeInput(str(r[3]));
+                dto.setLifeAssociationCareerYn(dto.getLifeAssociationCareerYn() != null ? dto.getLifeAssociationCareerYn() : str(r[4]));
+                dto.setNonLifeAssociationCareerYn(dto.getNonLifeAssociationCareerYn() != null ? dto.getNonLifeAssociationCareerYn() : str(r[5]));
+            }
+
+            // 사원_계좌정보: 계좌번호, 은행코드, 예금주 (최신 1건)
+            @SuppressWarnings("unchecked")
+            List<Object[]> acct = entityManager.createNativeQuery(
+                "SELECT TOP 1 계좌번호, 은행코드, 예금주 FROM 사원_계좌정보 " +
+                "WHERE 사원코드 = :code AND 종료일자 >= CONVERT(VARCHAR(8), GETDATE(), 112) " +
+                "ORDER BY 시작일자 DESC"
+            ).setParameter("code", employeeCode).getResultList();
+            if (!acct.isEmpty()) {
+                Object[] r = acct.get(0);
+                dto.setAccountNumber(str(r[0]));
+                dto.setBank(str(r[1]));
+                dto.setAccountHolder(str(r[2]));
+            }
+            // SY_HRCODE: 직급명 (CL_CODE='IS10', CD_CODE=직책코드)
+            if (dto.getPositionCode() != null && !dto.getPositionCode().isEmpty()) {
+                @SuppressWarnings("unchecked")
+                List<Object> rankName = entityManager.createNativeQuery(
+                    "SELECT NM_CODE FROM SY_HRCODE WHERE CL_CODE = 'IS10' AND CD_CODE = :code"
+                ).setParameter("code", dto.getPositionCode()).getResultList();
+                if (!rankName.isEmpty() && rankName.get(0) != null) {
+                    dto.setRankName(rankName.get(0).toString().trim());
+                }
+            }
+        } catch (Exception e) {
+            log.debug("사원 부가정보 조회 실패: {}", e.getMessage());
+        }
+    }
+
+    private String str(Object o) {
+        return o != null ? o.toString().trim() : null;
+    }
+
+    /**
+     * 주민번호$$ 복호화 — 별도 JDBC 커넥션으로 실행 (트랜잭션 오염 방지)
+     */
+    private String decryptResidentNumber(String employeeCode) {
+        try {
+            var ds = entityManager.getEntityManagerFactory()
+                    .unwrap(org.hibernate.engine.spi.SessionFactoryImplementor.class)
+                    .getJdbcServices().getBootstrapJdbcConnectionAccess();
+            try (var conn = ds.obtainConnection()) {
+                // 1) 대칭키 목록 조회
+                String keyName = null;
+                String certName = null;
+                try (var stmt = conn.createStatement();
+                     var rs = stmt.executeQuery(
+                         "SELECT k.name AS key_name, c.name AS cert_name " +
+                         "FROM sys.symmetric_keys k " +
+                         "JOIN sys.key_encryptions ke ON k.symmetric_key_id = ke.key_id " +
+                         "JOIN sys.certificates c ON ke.thumbprint = c.thumbprint " +
+                         "WHERE k.name <> '##MS_DatabaseMasterKey##'")) {
+                    if (rs.next()) {
+                        keyName = rs.getString("key_name");
+                        certName = rs.getString("cert_name");
+                    }
+                }
+                if (keyName == null) {
+                    log.debug("대칭키를 찾을 수 없음");
+                    return null;
+                }
+                log.debug("대칭키 발견: key={}, cert={}", keyName, certName);
+
+                // 2) OPEN → SELECT → CLOSE
+                try (var stmt = conn.createStatement()) {
+                    stmt.execute("OPEN SYMMETRIC KEY [" + keyName + "] DECRYPTION BY CERTIFICATE [" + certName + "]");
+                }
+                String decrypted = null;
+                try (var ps = conn.prepareStatement(
+                        "SELECT CONVERT(NVARCHAR(20), DecryptByKey([주민번호$$])) FROM [사원마스터$$] WHERE 사원코드 = ?")) {
+                    ps.setString(1, employeeCode);
+                    try (var rs = ps.executeQuery()) {
+                        if (rs.next()) {
+                            decrypted = rs.getString(1);
+                        }
+                    }
+                }
+                try (var stmt = conn.createStatement()) {
+                    stmt.execute("CLOSE SYMMETRIC KEY [" + keyName + "]");
+                }
+                return decrypted != null ? decrypted.trim() : null;
+            }
+        } catch (Exception e) {
+            log.debug("주민번호 복호화 실패: {}", e.getMessage());
+            return null;
+        }
     }
 }
