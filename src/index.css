@@ -3354,6 +3354,7 @@ input.has-value {
   padding: 24px 18px 36px;
   cursor: pointer;
   user-select: none;
+  flex-shrink: 0;
 }
 
 .ps-logo-mark {
@@ -3372,11 +3373,24 @@ input.has-value {
 /* Nav */
 .ps-nav {
   flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   display: flex;
   flex-direction: column;
   gap: 4px;
   padding: 0 18px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.12) transparent;
 }
+
+.ps-nav::-webkit-scrollbar { width: 6px; }
+.ps-nav::-webkit-scrollbar-track { background: transparent; }
+.ps-nav::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 3px;
+}
+.ps-nav::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.2); }
 
 .ps-item {
   display: flex;
@@ -3481,6 +3495,7 @@ input.has-value {
 .ps-bottom {
   border-top: 1px solid #464651;
   padding: 8px 18px 20px;
+  flex-shrink: 0;
 }
 
 .ps-user {
@@ -19185,6 +19200,8 @@ input.has-value {
   background: var(--fc-bg-topbar);
   border-bottom: 1px solid var(--fc-border-divider);
   flex-shrink: 0;
+  position: relative;
+  overflow: hidden;
 }
 
 .fc-topbar-breadcrumb {
@@ -19195,7 +19212,42 @@ input.has-value {
   font-size: 14px;
   font-weight: 500;
   line-height: 20px;
+  position: relative;
+  z-index: 1;
 }
+
+/* ── 5월 가정의 달 데코 (warm palette) ── */
+.fc-topbar-may {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.fc-topbar-may-flower {
+  position: absolute;
+  display: block;
+  opacity: 0.26;
+}
+
+.fc-topbar-may-flower--1  { left: 2%;  top: 14px; opacity: 0.30; }
+.fc-topbar-may-flower--2  { left: 8%;  top: 4px; }
+.fc-topbar-may-flower--3  { left: 13%; top: 38px; opacity: 0.40; }
+.fc-topbar-may-flower--4  { left: 18%; top: 6px;  opacity: 0.24; }
+.fc-topbar-may-flower--5  { left: 25%; top: 30px; opacity: 0.26; }
+.fc-topbar-may-flower--6  { left: 32%; top: 12px; opacity: 0.28; }
+.fc-topbar-may-flower--7  { left: 38%; top: 32px; opacity: 0.24; }
+.fc-topbar-may-flower--8  { left: 44%; top: 16px; opacity: 0.24; }
+.fc-topbar-may-flower--9  { left: 50%; top: 40px; opacity: 0.28; }
+.fc-topbar-may-flower--10 { left: 56%; top: 8px;  opacity: 0.24; }
+.fc-topbar-may-flower--11 { left: 62%; top: 32px; opacity: 0.26; }
+.fc-topbar-may-flower--12 { left: 67%; top: 6px;  opacity: 0.42; }
+.fc-topbar-may-flower--13 { left: 72%; top: 38px; opacity: 0.26; }
+.fc-topbar-may-flower--14 { left: 78%; top: 12px; opacity: 0.26; }
+.fc-topbar-may-flower--15 { left: 84%; top: 30px; opacity: 0.24; }
+.fc-topbar-may-flower--16 { left: 90%; top: 14px; opacity: 0.28; }
+.fc-topbar-may-flower--17 { left: 95%; top: 38px; opacity: 0.42; }
 
 .fc-topbar-breadcrumb-home {
   color: var(--fc-text-muted-strong);
@@ -19218,6 +19270,8 @@ input.has-value {
 .fc-topbar-right {
   display: flex;
   align-items: center;
+  position: relative;
+  z-index: 1;
   gap: 16px;
 }
 

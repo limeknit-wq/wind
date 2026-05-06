@@ -8,7 +8,6 @@ import JSEncrypt from 'jsencrypt';
 
 const OAUTH_PATH = '/codef-oauth/oauth/token';
 const HEALTH_CHECKUP_PATH = '/codef-api/v1/kr/public/pp/nhis-health-checkup/result';
-const HEALTH_AGE_PATH = '/codef-api/v1/kr/public/pp/hi-nhis-list/review-health-age';
 const CONTRACT_INFO_PATH = '/codef-api/v1/kr/insurance/0001/credit4u/contract-info';
 
 // ───────────── RSA 암호화 (credit4u password 등) ─────────────
@@ -305,113 +304,6 @@ export function isContinue2Way(res: CodefResponse<{ continue2Way?: boolean }>): 
 
 export function isSuccess(res: CodefResponse): boolean {
   return res?.result?.code === 'CF-00000';
-}
-
-// ════════════════════════════════════════════════════════════════════
-// 건강iN 건강나이 알아보기 API (NHIS 공식 건강나이)
-// ════════════════════════════════════════════════════════════════════
-
-export interface HealthAgeAuthInput {
-  userName: string;
-  /** YYYYMMDD */
-  birthDate: string;
-  phoneNo: string;
-  telecom: Telecom;
-  loginTypeLevel: SimpleAuthProvider;
-  /** 0:신규사용자, 1:기존사용자 (기존이면 userId/userPassword 필요) */
-  userType?: '0' | '1';
-  userId?: string;
-  userPassword?: string;
-  /** 검진일자 YYYYMMDD (미입력 시 최근) */
-  date?: string;
-  /** 식별 ID (다건 처리용) */
-  id?: string;
-}
-
-export interface HealthAgeRiskDetail {
-  /** "담배를 끊으면" 등 */
-  resType?: string;
-  /** "비흡연" 등 현재 상태 */
-  resState?: string;
-  /** "흡연" 등 위험요인 */
-  resRiskFactor?: string;
-  /** "금연" 등 권장값 */
-  resRecommendValue?: string;
-}
-
-export interface HealthAgeData {
-  /** 건강나이 ("40", "??" 가능) */
-  resAge?: string;
-  /** 실제나이 */
-  resChronologicalAge?: string;
-  /** 권장 변경 후 결과 ("위험요인을 조절하면 건강연령보다 5세 젊어집니다.") */
-  resChangeAfter?: string;
-  resDetailList?: HealthAgeRiskDetail[];
-  /** 종합 비고 */
-  resNote1?: string;
-  resNote?: string;
-  resWeight?: string;
-  resHeight?: string;
-  resCheckupDate?: string;
-  resGender?: string;
-  commBirthDate?: string;
-  resUserNm?: string;
-
-  // 추가인증(2-way) 응답 필드 — HealthCheckupData와 동일 구조
-  continue2Way?: boolean;
-  method?: string;
-  jobIndex?: number;
-  threadIndex?: number;
-  jti?: string;
-  twoWayTimestamp?: number;
-  extraInfo?: { commSimpleAuth?: string; [k: string]: unknown };
-}
-
-export type HealthAgeResponse = CodefResponse<HealthAgeData | HealthAgeData[]>;
-
-function healthAgeBasePayload(input: HealthAgeAuthInput) {
-  // 간편인증: identity = YYYYMMDD
-  const identity = input.birthDate;
-  const birthDate = input.birthDate.length >= 6 ? input.birthDate.slice(-6) : input.birthDate;
-  return {
-    organization: '0002',
-    loginType: '5',
-    loginTypeLevel: input.loginTypeLevel,
-    userName: input.userName,
-    birthDate,
-    identity,
-    identityEncYn: 'N',
-    phoneNo: input.phoneNo,
-    telecom: input.telecom,
-    type: input.userType ?? '0',
-    ...(input.userId ? { userId: input.userId } : {}),
-    ...(input.userPassword ? { userPassword: rsaEncrypt(input.userPassword) } : {}),
-    ...(input.date ? { date: input.date } : {}),
-    ...(input.id ? { id: input.id } : {}),
-  };
-}
-
-/** 1차 요청 — NHIS 건강나이 조회 시작 (간편인증) */
-export function requestHealthAge(input: HealthAgeAuthInput): Promise<HealthAgeResponse> {
-  return callCodef<HealthAgeData | HealthAgeData[]>(HEALTH_AGE_PATH, healthAgeBasePayload(input));
-}
-
-/** 2차 요청 — 추가인증 완료 후 */
-export function resumeHealthAge(
-  input: HealthAgeAuthInput,
-  twoWay: TwoWayContext,
-): Promise<HealthAgeResponse> {
-  return callCodef<HealthAgeData | HealthAgeData[]>(HEALTH_AGE_PATH, {
-    ...healthAgeBasePayload(input),
-    simpleAuth: '1',
-    is2Way: true,
-    twoWayInfo: {
-      jobIndex: twoWay.jobIndex,
-      threadIndex: twoWay.threadIndex,
-      jti: twoWay.jti,
-      twoWayTimestamp: twoWay.twoWayTimestamp,
-    },
-  });
 }
 
 // ════════════════════════════════════════════════════════════════════
