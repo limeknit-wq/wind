@@ -100,6 +100,8 @@ export interface Employee {
   nonLifeGrade?: number;
   nonLifeMaintenanceGrade?: number;
   remarks?: string;
+  /** 조인으로 채워지는 점포명 */
+  storeName?: string;
 }
 
 /** DtoStoreMaster.java */

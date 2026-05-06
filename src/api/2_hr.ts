@@ -20,6 +20,8 @@ export const hrApi = {
     dateFrom?: string;
     dateTo?: string;
     closedOrgInclude?: string;
+    positionCode?: string;
+    uniqueNumber?: string;
     page?: number;
     size?: number;
   }) => apiClient.get<Employee[]>('/v1/hr/employees', { params }),

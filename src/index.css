@@ -1337,6 +1337,12 @@ a {
   font-weight: 600;
 }
 
+.org-tree-node.emp-selected {
+  background: #d0e8ff;
+  color: #333;
+  font-weight: 500;
+}
+
 .org-tree-toggle {
   font-size: 8px;
   width: 14px;

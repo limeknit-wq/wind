@@ -1,10 +1,22 @@
 import { useState, useCallback } from 'react';
 import type { OrgTreeNode } from '../../store/orgStore';
 
+/** 조직트리에 사원 목록을 표시하기 위한 타입 */
+export interface OrgTreeEmployee {
+  employeeCode: string;
+  employeeName: string;
+  rankCode?: string;
+  resignedYn?: string;
+}
+
 interface OrgTreeProps {
   nodes: OrgTreeNode[];
   selectedCode?: string;
   onSelect?: (node: OrgTreeNode) => void;
+  /** 선택된 조직 소속 사원 목록 (해당 조직 노드 아래에 표시) */
+  employees?: OrgTreeEmployee[];
+  selectedEmployeeCode?: string;
+  onEmployeeClick?: (emp: OrgTreeEmployee) => void;
 }
 
 function TreeNode({
@@ -14,6 +26,9 @@ function TreeNode({
   expandedSet,
   onToggle,
   onSelect,
+  employees,
+  selectedEmployeeCode,
+  onEmployeeClick,
 }: {
   node: OrgTreeNode;
   depth: number;
@@ -21,10 +36,14 @@ function TreeNode({
   expandedSet: Set<string>;
   onToggle: (code: string) => void;
   onSelect?: (node: OrgTreeNode) => void;
+  employees?: OrgTreeEmployee[];
+  selectedEmployeeCode?: string;
+  onEmployeeClick?: (emp: OrgTreeEmployee) => void;
 }) {
   const hasChildren = node.children.length > 0;
   const isExpanded = expandedSet.has(node.storeCode);
   const isSelected = node.storeCode === selectedCode;
+  const showEmployees = isSelected && employees && employees.length > 0;
 
   return (
     <>
@@ -44,6 +63,31 @@ function TreeNode({
         <span className="org-tree-icon">{hasChildren ? '📂' : '📁'}</span>
         <span className="org-tree-label">{node.storeName}</span>
       </div>
+      {/* 선택된 조직 노드 바로 아래에 사원 목록 표시 */}
+      {showEmployees &&
+        employees.map((emp) => (
+          <div
+            key={emp.employeeCode}
+            className={`org-tree-node${emp.employeeCode === selectedEmployeeCode ? ' emp-selected' : ''}`}
+            style={{ paddingLeft: 6 + (depth + 1) * 16, cursor: 'pointer' }}
+            onClick={(e) => {
+              e.stopPropagation();
+              onEmployeeClick?.(emp);
+            }}
+          >
+            <span className="org-tree-toggle" style={{ visibility: 'hidden' }}>▶</span>
+            <span className="org-tree-icon" style={{ fontSize: 11 }}>👤</span>
+            <span className="org-tree-label">
+              {emp.employeeName}
+              <span style={{ opacity: 0.6, marginLeft: 4, fontSize: 10 }}>
+                [{emp.rankCode ?? ''}]
+              </span>
+              {emp.resignedYn === 'Y' && (
+                <span style={{ color: '#f66', marginLeft: 4, fontSize: 10 }}>퇴</span>
+              )}
+            </span>
+          </div>
+        ))}
       {isExpanded &&
         node.children.map((child) => (
           <TreeNode
@@ -54,6 +98,9 @@ function TreeNode({
             expandedSet={expandedSet}
             onToggle={onToggle}
             onSelect={onSelect}
+            employees={employees}
+            selectedEmployeeCode={selectedEmployeeCode}
+            onEmployeeClick={onEmployeeClick}
           />
         ))}
     </>
@@ -74,9 +121,15 @@ function collectAllCodes(nodes: OrgTreeNode[]): string[] {
   return codes;
 }
 
-export default function OrgTree({ nodes, selectedCode, onSelect }: OrgTreeProps) {
+export default function OrgTree({
+  nodes,
+  selectedCode,
+  onSelect,
+  employees,
+  selectedEmployeeCode,
+  onEmployeeClick,
+}: OrgTreeProps) {
   const [expandedSet, setExpandedSet] = useState<Set<string>>(() => {
-    // 기본으로 루트 노드만 펼침
     return new Set(nodes.map((n) => n.storeCode));
   });
   const [expandMode, setExpandMode] = useState<'collapse' | 'expand'>('collapse');
@@ -142,6 +195,9 @@ export default function OrgTree({ nodes, selectedCode, onSelect }: OrgTreeProps)
               expandedSet={expandedSet}
               onToggle={handleToggle}
               onSelect={onSelect}
+              employees={employees}
+              selectedEmployeeCode={selectedEmployeeCode}
+              onEmployeeClick={onEmployeeClick}
             />
           ))
         )}
