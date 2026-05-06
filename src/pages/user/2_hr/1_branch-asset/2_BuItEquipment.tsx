@@ -2,18 +2,19 @@ import { useState, useMemo } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
-import { OrgFilter, TextFilter, SelectFilter, getStoreCode } from '../../../../components/shared/FilterField';
+import { OrgFilter, TextFilter, SelectFilter, RadioFilter, getStoreCode } from '../../../../components/shared/FilterField';
 import { hrApi } from '../../../../api/2_hr';
+import { ALL_INSURANCE_OPTIONS } from '../../../../constants/options';
+import { BUSINESS_UNIT_OPTIONS } from '../../../../constants/options';
 
 const CATEGORY_OPTIONS = [
-  { label: '-전체-', value: '' },
+  { label: '전체', value: '' },
+  { label: '사업단', value: '사업단' },
   { label: '보험사', value: '보험사' },
-  { label: '사무기기', value: '사무기기' },
-  { label: '비품', value: '비품' },
 ];
 
 const columns = [
-  { key: 'insuranceCompany', label: '보험사', width: 80 },
+  { key: 'category', label: '구분', width: 80 },
   { key: 'categoryDetail', label: '구분상세', width: 100 },
   { key: 'categoryDetail2', label: '구분상세2', width: 80 },
   { key: 'item', label: '항목', width: 80 },
@@ -33,9 +34,9 @@ const columns = [
   ]},
   { key: 'registerDate', label: '등록일자', width: 90 },
   { key: 'modifyDate', label: '수정일자', width: 90 },
-  { key: 'requestGroup', label: '전산신청(기본주소)', children: [
+  { key: 'requestGroup', label: '보험사 전산신청', children: [
     { key: 'requestManager', label: '요청담당자', width: 90 },
-    { key: 'requestManagerPhone', label: '전화번호', width: 120 },
+    { key: 'requestManagerPhone', label: '요청담당자 전화번호', width: 120 },
     { key: 'requestZipCode', label: '우편번호', width: 70 },
     { key: 'requestAddress', label: '주소', width: 200 },
     { key: 'requestAddressDetail', label: '상세주소', width: 200 },
@@ -56,24 +57,55 @@ export default function BuItEquipment() {
   const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['0000000010', '', '', '']);
   const [assetNumberFilter, setAssetNumberFilter] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('');
+  const [categoryDetailFilter, setCategoryDetailFilter] = useState('');
+  const [categoryDetail2Filter, setCategoryDetail2Filter] = useState('');
+  const [itemFilter, setItemFilter] = useState('');
+  const [statusFilter, setStatusFilter] = useState('');
+
+  const statusOptions = [
+    { label: '-전체-', value: '' },
+    { label: '사용중', value: '사용중' },
+    { label: '미사용', value: '미사용' },
+    { label: '분실', value: '분실' },
+    { label: '폐기', value: '폐기' },
+    { label: '기타', value: '기타' },
+    { label: '신청중', value: '신청중' },
+  ];
+  const itemOptions = [
+    { label: '-전체-', value: '' },
+    { label: 'PC', value: 'A' },
+    { label: '모니터', value: 'B' },
+    { label: '노트북', value: 'C' },
+    { label: '서랍장', value: 'D' },
+    { label: 'USB', value: 'E' },
+    { label: '외장하드', value: 'F' },
+    { label: '프린터', value: 'G' },
+    { label: '스캐너', value: 'H' },
+    { label: '회선', value: 'I' },
+    { label: '제본기', value: 'K' },
+  ];
+  const categoryDetailOptions = useMemo(() => {
+    if (categoryFilter === '사업단') return BUSINESS_UNIT_OPTIONS;
+    if (categoryFilter === '보험사') return ALL_INSURANCE_OPTIONS;
+    return [{ label: '-전체-', value: '' }];
+  }, [categoryFilter]);
+  const categoryDetail2Options = [{ label: '-전체-', value: '' }];
 
   const fetchData = () => {
     hrApi.getEquipment({
       storeCode: getStoreCode(orgValues),
+      category: categoryFilter || undefined,
+      categoryDetail: categoryDetailFilter || undefined,
+      categoryDetail2: categoryDetail2Filter || undefined,
+      item: itemFilter || undefined,
+      assetNumber: assetNumberFilter || undefined,
+      status: statusFilter || undefined,
     }).then((res) => {
       const result = res.data as any;
       const items = result.content ?? result;
       setData(Array.isArray(items) ? items : []);
     });
   };
-
-  const filteredData = useMemo(() => {
-    return data.filter(row => {
-      if (assetNumberFilter && !row.assetNumber?.includes(assetNumberFilter)) return false;
-      if (categoryFilter && row.category !== categoryFilter) return false;
-      return true;
-    });
-  }, [data, assetNumberFilter, categoryFilter]);
 
   return (
     <div className="page-content">
@@ -83,10 +115,16 @@ export default function BuItEquipment() {
         </FilterRow>
         <FilterRow>
           <TextFilter label="자산번호" value={assetNumberFilter} onChange={setAssetNumberFilter} width={120} />
-          <SelectFilter label="구분" value={categoryFilter} onChange={setCategoryFilter} options={CATEGORY_OPTIONS} width={100} />
+          <RadioFilter label="구분" name="category" value={categoryFilter} onChange={(v) => { setCategoryFilter(v); setCategoryDetailFilter(''); }} options={CATEGORY_OPTIONS} />
+          <SelectFilter label="구분상세" value={categoryDetailFilter} onChange={setCategoryDetailFilter} options={categoryDetailOptions} width={120} />
+          <SelectFilter label="구분상세2" value={categoryDetail2Filter} onChange={setCategoryDetail2Filter} options={categoryDetail2Options} width={120} />
+        </FilterRow>
+        <FilterRow>
+          <SelectFilter label="항목" value={itemFilter} onChange={setItemFilter} options={itemOptions} width={100} />
+          <SelectFilter label="상태" value={statusFilter} onChange={setStatusFilter} options={statusOptions} width={100} />
         </FilterRow>
       </FilterArea>
-      <DataTable columns={columns} data={filteredData} title="사업단(전산,비품)관리" totalCount={filteredData.length} pageSize={9999} />
+      <DataTable columns={columns} data={data} title="사업단(전산,비품)관리" totalCount={data.length} pageSize={9999} />
     </div>
   );
 }

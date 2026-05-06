@@ -119,8 +119,12 @@ export const hrApi = {
   getRents: (params?: { storeCode?: string; startDate?: string; endDate?: string }) =>
     apiClient.get('/v1/hr/generic/rents', { params }),
 
+  /** 임차보증통계 조회 */
+  getRentStats: (params?: { storeCode?: string; startDate?: string; endDate?: string }) =>
+    apiClient.get('/v1/hr/generic/rent-stats', { params }),
+
   /** 보험사전산신청 조회 */
-  getInsuranceItRequest: (params?: { storeCode?: string; startDate?: string; endDate?: string }) =>
+  getInsuranceItRequest: (params?: { storeCode?: string; requestType?: string; startDate?: string; endDate?: string }) =>
     apiClient.get('/v1/hr/generic/insurance-it-request', { params }),
 
   /** 보수교육 조회 */
@@ -282,6 +286,12 @@ export const hrApi = {
   /** 사업단(전산,비품)관리 조회 */
   getEquipment: (params?: {
     storeCode?: string;
+    category?: string;
+    categoryDetail?: string;
+    categoryDetail2?: string;
+    item?: string;
+    assetNumber?: string;
+    status?: string;
   }) => apiClient.get('/v1/hr/generic/equipment', { params }),
 
   /** 후보자등록 조회 */

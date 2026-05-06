@@ -1031,6 +1031,10 @@ a {
   white-space: nowrap;
   position: sticky;
   top: 0;
+  z-index: 2;
+}
+.data-table thead tr:nth-child(2) th {
+  top: 29px;
   z-index: 1;
 }
 
