@@ -103,6 +103,7 @@ export default function EmployeeInfoAdmin() {
         storeCode: directStoreCode,
         page: 0,
         size: 200,
+        sort: 'positionCode,asc',
       });
       const data = res.data as any;
       const list = data?.content ?? [];
@@ -130,6 +131,7 @@ export default function EmployeeInfoAdmin() {
         uniqueNumber: filterUniqueNumber || undefined,
         page: 0,
         size: 200,
+        sort: 'positionCode,asc',
       });
       const data = res.data as any;
       const list = data?.content ?? [];
@@ -183,85 +185,93 @@ export default function EmployeeInfoAdmin() {
 
   const emp = selectedEmployee;
 
-  // 스크린샷 기준 기본항목 폼 레이아웃
+  // MegaNet 스크린샷 + SAZ 기준 기본항목 폼 레이아웃
+  // 사원마스터$$ 테이블에 실제 존재하는 필드만 바인딩
   const basicInfoFields = [
     // Row 1: 소속
     [
       { label: '소속', value: <FormInput value={emp?.storeName ?? ''} readOnly width={300} />, span: 5 },
     ],
-    // Row 2: 사원코드 | 유치사원
+    // Row 2: 사원코드 | 유치사원코드
     [
       { label: '사원코드', value: <FormInput value={emp?.employeeCode ?? ''} readOnly width={100} /> },
-      { label: '유치사원', value: <FormInput value={emp?.introducerEmployeeCode ?? ''} readOnly width={100} /> },
+      { label: '유치사원코드', value: <FormInput value={emp?.introducerEmployeeCode ?? ''} readOnly width={100} /> },
     ],
-    // Row 3: 사원명 | 영문 | 휴대폰
+    // Row 3: 사원명 | 직위(직위코드) | 영문명 | 전화번호(휴대폰)
     [
       { label: '사원명', value: <FormInput value={emp?.employeeName ?? ''} readOnly width={80} /> },
-      { label: '영문', value: <FormInput value={emp?.employeeNameEnglish ?? ''} readOnly width={140} /> },
-      { label: '휴대폰', value: <FormInput value={emp?.mobile ?? ''} readOnly width={120} /> },
+      { label: '직급', value: <FormInput value={emp?.rankName ?? emp?.positionCode ?? ''} readOnly width={80} /> },
+      { label: '영문명', value: <FormInput value={emp?.employeeNameEnglish ?? ''} readOnly width={140} /> },
+      { label: '전화번호', value: <FormInput value={emp?.mobile ?? ''} readOnly width={120} /> },
     ],
-    // Row 4: 주민번호 | 고유번호 | 직통전화
+    // Row 4: 주민번호 | 고유번호(협회고유번호) | 직통전화
     [
       { label: '주민번호', value: <FormInput value={emp?.residentNumber ?? ''} readOnly width={120} /> },
-      { label: '고유번호', value: <FormInput value={emp?.uniqueNumber ?? ''} readOnly width={140} /> },
+      { label: '고유번호', value: <FormInput value={emp?.associationUniqueNumber ?? ''} readOnly width={140} /> },
       { label: '직통전화', value: <FormInput value={emp?.phoneNumber ?? ''} readOnly width={100} /> },
     ],
-    // Row 5: 이메일 | 입사일자 | 퇴사일자
+    // Row 5: 이메일 | 입사일자 | 퇴사일자 | 위촉일자 | 해촉일자
     [
       { label: '이메일', value: <FormInput value={emp?.email ?? ''} readOnly width={140} /> },
-      { label: '입사일자', value: <FormInput value={emp?.joinDate ?? ''} readOnly width={100} /> },
-      { label: '퇴사일자', value: <FormInput value={emp?.resignDate ?? ''} readOnly width={100} /> },
+      { label: '입사일자', value: <FormInput value={emp?.joinDate ?? ''} readOnly width={80} /> },
+      { label: '퇴사일자', value: <FormInput value={emp?.resignDate ?? ''} readOnly width={80} /> },
+      { label: '위촉일자', value: <FormInput value={emp?.commissionDate ?? ''} readOnly width={80} /> },
+      { label: '해촉일자', value: <FormInput value={emp?.dismissalDate ?? ''} readOnly width={80} /> },
     ],
-    // Row 6: 재적구분 | 직급 | 권한(조직)
+    // Row 6: 재적구분 | 코드(직책코드) | 비고
     [
-      { label: '재적구분', value: <FormInput value={[emp?.employmentType, emp?.resignedYn === 'Y' ? '퇴직' : '재직'].filter(Boolean).join(' ')} readOnly width={100} /> },
-      { label: '직급', value: <FormInput value={emp?.rankCode ?? ''} readOnly width={100} /> },
-      { label: '권한(조직)', value: <FormInput value={emp?.storeName ?? ''} readOnly width={120} /> },
+      { label: '재적구분', value: <FormInput value={[emp?.employeeType, emp?.employmentType, emp?.employmentDetail, emp?.resignedYn === 'Y' || emp?.resignedYn === 'T' ? '퇴직' : '재직'].filter(Boolean).join(' / ')} readOnly width={200} /> },
+      { label: '코드', value: <FormInput value={emp?.positionCode ?? ''} readOnly width={60} /> },
+      { label: '비고', value: <FormInput value={emp?.remarks ?? ''} readOnly width={200} /> },
     ],
     // Row 7: 주소 (full width)
     [
-      { label: '주소', value: <FormInput value={[emp?.currentZipCode, emp?.currentAddress1, emp?.currentAddress2].filter(Boolean).join(' ')} readOnly width={400} />, span: 5 },
+      { label: '주소', value: <FormInput value={[emp?.currentZipCode, emp?.currentAddress1, emp?.currentAddress2].filter(Boolean).join(' ')} readOnly width={500} />, span: 5 },
     ],
     // Row 8: 협회등록여부 | 생보수금인 | 손보수금인
     [
-      { label: '협회등록여부', value: <FormInput value={emp?.associationRegistrationStatus ?? ''} readOnly width={60} /> },
+      { label: '협회등록여부', value: <FormInput value={emp?.associationRegistrationStatus ?? ''} readOnly width={40} /> },
       { label: '생보수금인', value: <FormInput value={emp?.lifeInsuranceCompany ?? ''} readOnly width={80} /> },
       { label: '손보수금인', value: <FormInput value={emp?.nonLifeInsuranceCompany ?? ''} readOnly width={80} /> },
     ],
-    // Row 9: 생보협회 | 협회등록일 | 협회말소일
+    // Row 9: 생보협회 | 유자격 | 경력 | 보험사 | 협회등록일 | 협회말소일
     [
-      { label: '생보협회', value: <FormInput value={emp?.lifeInsuranceQualification ?? ''} readOnly width={140} /> },
-      { label: '협회등록일', value: <FormInput value={''} readOnly width={100} /> },
-      { label: '협회말소일', value: <FormInput value={''} readOnly width={100} /> },
+      { label: '생보협회', value: <FormInput value={emp?.lifeQualificationCategory ?? ''} readOnly width={50} /> },
+      { label: '경력', value: <FormInput value={emp?.lifeAssociationCareerYn ?? ''} readOnly width={30} /> },
+      { label: '협회보험사', value: <FormInput value={emp?.lifeAssociationInsurer ?? ''} readOnly width={60} /> },
+      { label: '협회등록일', value: <FormInput value={emp?.lifeAssociationRegistrationDate ?? ''} readOnly width={80} /> },
+      { label: '협회말소일', value: <FormInput value={emp?.lifeAssociationCancellationDate ?? ''} readOnly width={80} /> },
     ],
-    // Row 10: 손보협회 | 협회등록일 | 협회말소일
+    // Row 10: 손보협회 | 유자격 | 경력 | 보험사 | 협회등록일 | 협회말소일
     [
-      { label: '손보협회', value: <FormInput value={emp?.nonLifeInsuranceQualification ?? ''} readOnly width={140} /> },
-      { label: '협회등록일', value: <FormInput value={''} readOnly width={100} /> },
-      { label: '협회말소일', value: <FormInput value={''} readOnly width={100} /> },
+      { label: '손보협회', value: <FormInput value={emp?.nonLifeQualificationCategory ?? ''} readOnly width={50} /> },
+      { label: '경력', value: <FormInput value={emp?.nonLifeAssociationCareerYn ?? ''} readOnly width={30} /> },
+      { label: '협회보험사', value: <FormInput value={emp?.nonLifeAssociationInsurer ?? ''} readOnly width={60} /> },
+      { label: '협회등록일', value: <FormInput value={emp?.nonLifeAssociationRegistrationDate ?? ''} readOnly width={80} /> },
+      { label: '협회말소일', value: <FormInput value={emp?.nonLifeAssociationCancellationDate ?? ''} readOnly width={80} /> },
     ],
-    // Row 11: 협회등록지점 | 소속협회지점정보 | 로그인
+    // Row 11: 협회등록지점 | 협회지점명 | 소속협회지점정보 | 로그인
     [
-      { label: '협회등록지점', value: <FormInput value={emp?.affiliatedBranchAssociationCode ?? ''} readOnly width={140} /> },
-      { label: '로그인', value: <FormInput value={emp?.mlkEmployeeNumber ?? ''} readOnly width={100} /> },
+      { label: '협회등록지점', value: <FormInput value={emp?.affiliatedBranchAssociationCode ?? ''} readOnly width={60} /> },
+      { label: '소속협회지점', value: <FormInput value={emp?.associationDeclarationName ?? ''} readOnly width={100} /> },
+      { label: '로그인', value: <FormInput value={emp?.mlkEmployeeNumber ?? ''} readOnly width={80} /> },
     ],
     // Row 12: 계좌번호 | 은행 | 예금주
     [
-      { label: '계좌번호', value: <FormInput value={emp?.accountNumber ?? ''} readOnly width={140} /> },
-      { label: '은행', value: <FormInput value={emp?.bank ?? ''} readOnly width={80} /> },
+      { label: '계좌번호', value: <FormInput value={emp?.accountNumber ?? ''} readOnly width={120} /> },
+      { label: '은행', value: <FormInput value={emp?.bank ?? ''} readOnly width={60} /> },
       { label: '예금주', value: <FormInput value={emp?.accountHolder ?? ''} readOnly width={80} /> },
     ],
-    // Row 13: 변액유무 | 변액취득일 | 변액자격번호 | 자격증종류
+    // Row 13: 변액유무 | 변액취득일 | 변액자격번호
     [
-      { label: '변액유무', value: <FormInput value={emp?.variableQualification ?? ''} readOnly width={60} /> },
-      { label: '변액취득일', value: <FormInput value={emp?.variableDate ?? ''} readOnly width={90} /> },
+      { label: '변액유무', value: <FormInput value={emp?.variableQualification ?? ''} readOnly width={40} /> },
+      { label: '변액취득일', value: <FormInput value={emp?.variableDate ?? ''} readOnly width={80} /> },
       { label: '변액자격번호', value: <FormInput value={emp?.variableNumber ?? ''} readOnly width={100} /> },
-      { label: '자격증종류', value: <FormInput value={emp?.variableCertificateType ?? ''} readOnly width={60} /> },
     ],
     // Row 14: 소득구분 | 영업게시일
     [
       { label: '소득구분', value: <FormInput value={emp?.settlementTarget ?? ''} readOnly width={200} /> },
-      { label: '영업게시일', value: <FormInput value={emp?.commissionDate ?? ''} readOnly width={100} /> },
+      { label: '영업게시일', value: <FormInput value={emp?.businessStartDate ?? ''} readOnly width={80} /> },
     ],
   ];
 

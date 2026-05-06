@@ -102,6 +102,48 @@ export interface Employee {
   remarks?: string;
   /** 조인으로 채워지는 점포명 */
   storeName?: string;
+  /** SY_HRCODE 직급명 (대표이사, FC 등) */
+  rankName?: string;
+
+  // === SAZ 기반 추가 필드 ===
+  officeWorkerYn?: string;
+  marriedYn?: string;
+  disabilityGrade?: string;
+  disabledYn?: string;
+  foreignerResidenceCode?: string;
+  socialInsuranceYn?: string;
+  specialWorkerIndustrial?: string;
+  nameChangeYn?: string;
+  previousName?: string;
+  incomeTypeEmployment?: string;
+  incomeTypeBusiness?: string;
+  incomeTypeOther?: string;
+  incomeTypeInput?: string;
+  businessSuspensionStartDate?: string;
+  businessSuspensionEndDate?: string;
+  spinoff?: string;
+  positionDelegationMonth?: string;
+  lifeAssociationCareerYn?: string;
+  nonLifeAssociationCareerYn?: string;
+  lifeAssociationRegistrationDate?: string;
+  nonLifeAssociationRegistrationDate?: string;
+  lifeAssociationCancellationDate?: string;
+  nonLifeAssociationCancellationDate?: string;
+  lifeQualificationCategory?: string;
+  nonLifeQualificationCategory?: string;
+  lifeAssociationInsurer?: string;
+  nonLifeAssociationInsurer?: string;
+  lifeTrainingCompletedYn?: string;
+  lifeTrainingStartDate?: string;
+  lifeTrainingEndDate?: string;
+  nonLifeTrainingCompletedYn?: string;
+  nonLifeTrainingStartDate?: string;
+  nonLifeTrainingEndDate?: string;
+  associationBranchNumber?: string;
+  associationDeclarationName?: string;
+  businessStartDate?: string;
+  accountRemarks?: string;
+  appointmentDate?: string;
 }
 
 /** DtoStoreMaster.java */

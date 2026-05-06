@@ -24,6 +24,7 @@ export const hrApi = {
     uniqueNumber?: string;
     page?: number;
     size?: number;
+    sort?: string;
   }) => apiClient.get<Employee[]>('/v1/hr/employees', { params }),
 
   /** 사원 상세 조회 (사원코드) */

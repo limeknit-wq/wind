@@ -1,5 +1,7 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import { fileURLToPath } from 'url'
+import path from 'path'
 
 // https://vite.dev/config/
 export default defineConfig(() => {
@@ -11,6 +13,11 @@ export default defineConfig(() => {
 
   return {
     plugins: [react()],
+    resolve: {
+      alias: {
+        buffer: path.resolve(path.dirname(fileURLToPath(import.meta.url)), 'node_modules', 'buffer'),
+      },
+    },
     define: {
       'import.meta.env.VITE_CODEF_PUBLIC_KEY': JSON.stringify(VITE_CODEF_PUBLIC_KEY),
     },

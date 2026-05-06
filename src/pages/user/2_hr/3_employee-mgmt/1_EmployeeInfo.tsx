@@ -5,7 +5,7 @@ import FormTable from '../../../../components/shared/FormTable';
 import DataTable from '../../../../components/shared/DataTable';
 import OrgTree from '../../../../components/shared/OrgTree';
 import { OrgFilter, SelectFilter, TextFilter, getStoreCode } from '../../../../components/shared/FilterField';
-import { FormInput } from '../../../../components/shared/FormField';
+import { FormInput, FormCheckbox, FormSearchField } from '../../../../components/shared/FormField';
 import { hrApi } from '../../../../api/2_hr';
 import { commonApi } from '../../../../api/common';
 import { useOrgTree } from '../../../../store/orgStore';
@@ -169,74 +169,108 @@ export default function EmployeeInfo() {
   const emp = selectedEmployee;
 
   const basicInfoFields = [
+    // Row 1: 소속
     [
-      { label: '소속', value: <FormInput value={emp?.storeName ?? ''} readOnly width={200} />, span: 3 },
+      { label: '소속', value: <FormInput value={emp?.storeName ?? ''} readOnly width={300} />, span: 5 },
     ],
+    // Row 2: 사원코드 | 유치사원
     [
-      { label: '사원코드', value: <FormInput value={emp?.employeeCode ?? ''} readOnly width={120} /> },
-      { label: '유치사원', value: <FormInput value={emp?.introducerEmployeeCode ?? ''} readOnly width={120} /> },
+      { label: '사원코드', value: <FormInput value={emp?.employeeCode ?? ''} readOnly width={100} /> },
+      { label: '유치사원', value: <FormSearchField codeValue={emp?.introducerEmployeeCode ?? ''} codeWidth={100} showName={false} /> },
     ],
+    // Row 3: 사원명 | 영문 | 휴대폰
     [
-      { label: '사원명', value: <FormInput value={emp?.employeeName ?? ''} readOnly width={120} /> },
-      { label: '영문', value: <FormInput value={emp?.employeeNameEnglish ?? ''} readOnly width={160} /> },
+      { label: '사원명', value: <FormInput value={emp?.employeeName ?? ''} readOnly width={80} /> },
+      { label: '영문', value: <FormInput value={emp?.employeeNameEnglish ?? ''} readOnly width={140} /> },
+      { label: '휴대폰', value: <FormInput value={emp?.mobile ?? ''} readOnly width={120} /> },
     ],
+    // Row 4: 주민번호 | 고유번호 | 직통전화
     [
-      { label: '휴대폰', value: <FormInput value={emp?.mobile ?? ''} readOnly width={140} /> },
-      { label: '직통전화', value: <FormInput value={emp?.phoneNumber ?? ''} readOnly width={140} /> },
+      { label: '주민번호', value: <FormInput value={emp?.residentNumber ?? ''} readOnly width={120} /> },
+      { label: '고유번호', value: <FormInput value={emp?.associationUniqueNumber ?? ''} readOnly width={140} /> },
+      { label: '직통전화', value: <FormInput value={emp?.phoneNumber ?? ''} readOnly width={100} /> },
     ],
+    // Row 5: 이메일 | 입사일자 | 퇴사일자
     [
-      { label: '주민번호', value: <FormInput value={emp?.residentNumber ?? ''} readOnly width={140} /> },
-      { label: '고유번호', value: <FormInput value={emp?.uniqueNumber ?? ''} readOnly width={120} /> },
+      { label: '이메일', value: <FormInput value={emp?.email ?? ''} readOnly width={140} /> },
+      { label: '입사일자', value: <FormInput value={emp?.joinDate ?? ''} readOnly width={80} /> },
+      { label: '퇴사일자', value: <FormInput value={emp?.resignDate ?? ''} readOnly width={80} /> },
     ],
+    // Row 6: 재적구분 | 직급
     [
-      { label: '이메일', value: <FormInput value={emp?.email ?? ''} readOnly width={200} />, span: 3 },
-    ],
-    [
-      { label: '입사일자', value: <FormInput value={emp?.joinDate ?? ''} readOnly width={100} /> },
-      { label: '퇴사일자', value: <FormInput value={emp?.resignDate ?? ''} readOnly width={100} /> },
-    ],
-    [
-      { label: '재직구분', value: <FormInput value={emp?.employmentType ?? ''} readOnly width={80} /> },
+      { label: '재적구분', value: (
+        <div className="flex-row gap-2">
+          <FormInput value={emp?.employeeType ?? ''} readOnly width={60} />
+          <FormInput value={emp?.employmentType ?? ''} readOnly width={40} />
+        </div>
+      ) },
       { label: '직급', value: <FormInput value={RANK_FALLBACK[emp?.rankCode ?? ''] ?? emp?.rankCode ?? ''} readOnly width={80} /> },
     ],
+    // Row 7: 주소
     [
-      { label: '주소', value: <FormInput value={[emp?.currentZipCode, emp?.currentAddress1, emp?.currentAddress2].filter(Boolean).join(' ')} readOnly width={340} />, span: 3 },
+      { label: '주소', value: (
+        <div className="flex-row gap-2">
+          <FormInput value={emp?.currentZipCode ?? ''} readOnly width={60} />
+          <FormInput value={emp?.currentAddress1 ?? ''} readOnly width={240} />
+          <FormInput value={emp?.currentAddress2 ?? ''} readOnly width={200} />
+        </div>
+      ), span: 5 },
     ],
+    // Row 8: 협회등록여부 | 생보수금인 | 손보수금인
     [
-      { label: '협회등록여부', value: <FormInput value={emp?.associationRegistrationStatus ?? ''} readOnly width={80} /> },
+      { label: '협회등록여부', value: <FormInput value={emp?.associationRegistrationStatus ?? ''} readOnly width={40} /> },
+      { label: '생보수금인', value: <FormInput value={emp?.lifeInsuranceCompany ?? ''} readOnly width={80} /> },
+      { label: '손보수금인', value: <FormInput value={emp?.nonLifeInsuranceCompany ?? ''} readOnly width={80} /> },
     ],
+    // Row 9: 생보협회 | 유자격 | 경력 | 보험사 | 협회등록일 | 협회말소일
     [
-      { label: '생보수금인', value: <FormInput value={(emp as any)?.lifeCollector ?? ''} readOnly width={120} /> },
-      { label: '손보수금인', value: <FormInput value={(emp as any)?.nonLifeCollector ?? ''} readOnly width={120} /> },
+      { label: '생보협회', value: <FormInput value={emp?.lifeQualificationCategory ?? ''} readOnly width={50} /> },
+      { label: '경력', value: <FormInput value={emp?.lifeAssociationCareerYn ?? ''} readOnly width={30} /> },
+      { label: '', value: <FormInput value={emp?.lifeAssociationInsurer ?? ''} readOnly width={80} /> },
+      { label: '협회등록일', value: <FormInput value={emp?.lifeAssociationRegistrationDate ?? ''} readOnly width={80} /> },
+      { label: '협회말소일', value: <FormInput value={emp?.lifeAssociationCancellationDate ?? ''} readOnly width={80} /> },
     ],
+    // Row 10: 손보협회 | 유자격 | 경력 | 보험사 | 협회등록일 | 협회말소일
     [
-      { label: '생보협회', value: <FormInput value={(emp as any)?.lifeAssociation ?? ''} readOnly width={100} /> },
-      { label: '협회등록일', value: <FormInput value={(emp as any)?.lifeAssociationRegDate ?? ''} readOnly width={100} /> },
-      { label: '협회말소일', value: <FormInput value={(emp as any)?.lifeAssociationCancelDate ?? ''} readOnly width={100} /> },
+      { label: '손보협회', value: <FormInput value={emp?.nonLifeQualificationCategory ?? ''} readOnly width={50} /> },
+      { label: '경력', value: <FormInput value={emp?.nonLifeAssociationCareerYn ?? ''} readOnly width={30} /> },
+      { label: '', value: <FormInput value={emp?.nonLifeAssociationInsurer ?? ''} readOnly width={80} /> },
+      { label: '협회등록일', value: <FormInput value={emp?.nonLifeAssociationRegistrationDate ?? ''} readOnly width={80} /> },
+      { label: '협회말소일', value: <FormInput value={emp?.nonLifeAssociationCancellationDate ?? ''} readOnly width={80} /> },
     ],
+    // Row 11: 협회등록지점
     [
-      { label: '손보협회', value: <FormInput value={(emp as any)?.nonLifeAssociation ?? ''} readOnly width={100} /> },
-      { label: '협회등록일', value: <FormInput value={(emp as any)?.nonLifeAssociationRegDate ?? ''} readOnly width={100} /> },
-      { label: '협회말소일', value: <FormInput value={(emp as any)?.nonLifeAssociationCancelDate ?? ''} readOnly width={100} /> },
+      { label: '협회등록지점', value: (
+        <div className="flex-row gap-2">
+          <FormInput value={emp?.affiliatedBranchAssociationCode ?? ''} readOnly width={60} />
+          <FormInput value={emp?.associationDeclarationName ?? ''} readOnly width={120} />
+          <span style={{ fontSize: 11, color: 'var(--accent)', cursor: 'pointer' }}>▶ 소속협회지점정보</span>
+        </div>
+      ), span: 5 },
     ],
+    // Row 12: 계좌번호 | 은행 | 예금주
     [
-      { label: '협회등록지점', value: <FormInput value={(emp as any)?.associationBranchName ?? ''} readOnly width={160} />, span: 3 },
-    ],
-    [
-      { label: '계좌번호', value: <FormInput value={emp?.accountNumber ?? ''} readOnly width={160} /> },
-      { label: '은행', value: <FormInput value={emp?.bank ?? ''} readOnly width={100} /> },
+      { label: '계좌번호', value: <FormInput value={emp?.accountNumber ?? ''} readOnly width={120} /> },
+      { label: '은행', value: <FormInput value={emp?.bank ?? ''} readOnly width={80} /> },
       { label: '예금주', value: <FormInput value={emp?.accountHolder ?? ''} readOnly width={80} /> },
     ],
+    // Row 13: 변액유무 | 변액취득일 | 변액자격번호 | 자격증종류
     [
-      { label: '변액유무', value: <FormInput value={(emp as any)?.variableInsurance ?? ''} readOnly width={60} /> },
-      { label: '변액취득일', value: <FormInput value={(emp as any)?.variableInsuranceDate ?? ''} readOnly width={100} /> },
+      { label: '변액유무', value: <FormInput value={emp?.variableQualification ?? ''} readOnly width={40} /> },
+      { label: '변액취득일', value: <FormInput value={emp?.variableDate ?? ''} readOnly width={80} /> },
+      { label: '변액자격번호', value: <FormInput value={emp?.variableNumber ?? ''} readOnly width={100} /> },
+      { label: '자격증종류', value: <FormInput value={emp?.variableCertificateType ?? ''} readOnly width={80} /> },
     ],
+    // Row 14: 소득구분 (체크박스)
     [
-      { label: '변액자격번호', value: <FormInput value={(emp as any)?.variableInsuranceNumber ?? ''} readOnly width={140} /> },
-      { label: '자격증종류', value: <FormInput value={(emp as any)?.variableInsuranceCert ?? ''} readOnly width={120} /> },
-    ],
-    [
-      { label: '소득구분', value: <FormInput value={(emp as any)?.incomeCategory ?? ''} readOnly width={100} /> },
+      { label: '소득구분', value: (
+        <div className="flex-row gap-4">
+          <FormCheckbox checked={emp?.incomeTypeEmployment === '1' || emp?.incomeTypeEmployment === 'Y'} text="근로소득" disabled />
+          <FormCheckbox checked={emp?.incomeTypeBusiness === '1' || emp?.incomeTypeBusiness === 'Y'} text="사업소득" disabled />
+          <span style={{ fontSize: 12, color: 'var(--text-secondary)' }}>기타소득</span>
+          <FormInput value={emp?.incomeTypeInput ?? ''} readOnly width={40} />
+        </div>
+      ), span: 5 },
     ],
   ];
 
@@ -260,48 +294,20 @@ export default function EmployeeInfo() {
             nodes={orgTree}
             selectedCode={selectedOrg?.storeCode}
             onSelect={handleOrgSelect}
+            employees={employees.map((e) => ({
+              employeeCode: e.employeeCode ?? '',
+              employeeName: e.employeeName ?? '',
+              rankCode: e.rankCode,
+              resignedYn: e.resignedYn,
+            }))}
+            selectedEmployeeCode={selectedEmployee?.employeeCode}
+            onEmployeeClick={(emp) => handleEmployeeClick({ employeeCode: emp.employeeCode } as Employee)}
           />
-          {/* 사원 목록 */}
-          <div style={{ marginTop: 4, borderTop: '1px solid #ccc' }}>
-            <div style={{ padding: '4px 8px', fontSize: 11, color: '#666', background: '#f5f5f5' }}>
-              사원목록 [{totalCount}건] {loading && '조회중...'}
-            </div>
-            <div style={{ maxHeight: 300, overflowY: 'auto' }}>
-              {employees.map((e) => (
-                <div
-                  key={e.employeeCode}
-                  onClick={() => handleEmployeeClick(e)}
-                  style={{
-                    padding: '3px 8px',
-                    cursor: 'pointer',
-                    fontSize: 12,
-                    background: selectedEmployee?.employeeCode === e.employeeCode ? '#d0e8ff' : undefined,
-                    borderBottom: '1px solid #eee',
-                  }}
-                >
-                  <span style={{ fontWeight: 500 }}>{e.employeeName}</span>
-                  <span style={{ color: '#888', marginLeft: 4, fontSize: 11 }}>
-                    [{RANK_FALLBACK[e.rankCode ?? ''] ?? e.rankCode ?? ''}]
-                  </span>
-                  <span style={{ color: '#aaa', marginLeft: 4, fontSize: 10 }}>{e.employeeCode}</span>
-                  {e.resignedYn === 'Y' && <span style={{ color: 'red', marginLeft: 4, fontSize: 10 }}>퇴</span>}
-                </div>
-              ))}
-              {!loading && employees.length === 0 && (
-                <div style={{ padding: '20px 0', textAlign: 'center', color: '#999', fontSize: 12 }}>사원 없음</div>
-              )}
-            </div>
-          </div>
         </div>
 
         <div className="split-right">
-          {emp ? (
-            <FormTable title="◈ 기본항목" fields={basicInfoFields} />
-          ) : (
-            <div style={{ padding: '40px 0', textAlign: 'center', color: '#999' }}>
-              좌측 사원 목록에서 사원을 선택하세요
-            </div>
-          )}
+          {/* 기본항목: 항상 표시 (사원 미선택 시 빈칸) */}
+          <FormTable title="◈ 기본항목" fields={basicInfoFields} />
 
           <div className="mt-2">
             <div className="sub-tabs">
