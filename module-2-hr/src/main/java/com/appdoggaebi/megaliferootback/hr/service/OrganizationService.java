@@ -116,6 +116,54 @@ public class OrganizationService implements OrgFilterService {
         return storeMasterRepository.findAll(buildStoreSpec(storeCode, storeName, storeClassification, companyCode, channel, headquartersCode, businessUnitCode, branchCode, useYn));
     }
 
+    /**
+     * directStoreCode 계층을 따라 올라가며 본부(02)/지점(04)/팀(05) 코드/이름을 DTO에 설정
+     */
+    private void enrichHierarchy(DtoStoreMaster dto, StoreMaster store, Map<String, StoreMaster> storeMap) {
+        String hqCode = null, hqName = null;
+        String subBranchCode = null, subBranchName = null;
+        String teamCode = null, teamName = null;
+
+        // 자기 자신의 classification부터 체크
+        String selfClass = store.getStoreClassification();
+        if ("02".equals(selfClass)) {
+            hqCode = store.getStoreCode();
+            hqName = store.getStoreName();
+        } else if ("04".equals(selfClass)) {
+            subBranchCode = store.getStoreCode();
+            subBranchName = store.getStoreName();
+        } else if ("05".equals(selfClass)) {
+            teamCode = store.getStoreCode();
+            teamName = store.getStoreName();
+        }
+
+        // directStoreCode를 따라 올라가며 상위 조직 찾기 (최대 10단계)
+        String parentCode = store.getDirectStoreCode();
+        for (int i = 0; i < 10 && parentCode != null; i++) {
+            StoreMaster parent = storeMap.get(parentCode);
+            if (parent == null) break;
+            String pClass = parent.getStoreClassification();
+            if ("02".equals(pClass) && hqCode == null) {
+                hqCode = parent.getStoreCode();
+                hqName = parent.getStoreName();
+            } else if ("04".equals(pClass) && subBranchCode == null) {
+                subBranchCode = parent.getStoreCode();
+                subBranchName = parent.getStoreName();
+            } else if ("05".equals(pClass) && teamCode == null) {
+                teamCode = parent.getStoreCode();
+                teamName = parent.getStoreName();
+            }
+            parentCode = parent.getDirectStoreCode();
+        }
+
+        dto.setHeadquartersCode(hqCode);
+        dto.setHeadquartersName(hqName);
+        dto.setSubBranchCode(subBranchCode);
+        dto.setSubBranchName(subBranchName);
+        dto.setTeamCode(teamCode);
+        dto.setTeamName(teamName);
+    }
+
     private Specification<StoreMaster> buildStoreSpec(String storeCode, String storeName, String storeClassification, String companyCode, String channel, String headquartersCode, String businessUnitCode, String branchCode, String useYn) {
         return (root, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
@@ -235,9 +283,10 @@ public class OrganizationService implements OrgFilterService {
     }
 
     /**
-     * 보험사지점코드관리(본사) 조회
+     * 보험사지점코드조회
      * - storeCode: 조직필터 (하위 점포 BFS 탐색)
      * - closedYn: 폐쇄포함 여부 (T=전체, F/null=사용중만)
+     * - 점포_원수사등록지사코드 테이블 사용 (본사관리 테이블은 관리지점명 등 데이터 없음)
      */
     public ResponseInsuranceBranchCodePage findInsuranceBranchCodesResponse(String storeCode, String insuranceCompanyCode, String closedYn) {
         ResponseInsuranceBranchCodePage response = new ResponseInsuranceBranchCodePage();
@@ -245,22 +294,22 @@ public class OrganizationService implements OrgFilterService {
             // 1. 하위 점포 코드 BFS 탐색
             Set<String> descendantCodes = findDescendantStoreCodes(storeCode);
 
-            // 2. 본사관리 테이블 점포코드 IN 쿼리 (MSSQL 2100 파라미터 제한 대응)
-            List<StoreOSSRegistrationBranchCodeBSManagement> allResults = new ArrayList<>();
+            // 2. 원수사등록지사코드 테이블 점포코드 IN 쿼리 (MSSQL 2100 파라미터 제한 대응)
+            List<StoreOSSRegistrationBranchCode> allResults = new ArrayList<>();
             List<String> codeList = new ArrayList<>(descendantCodes);
             for (int i = 0; i < codeList.size(); i += 2000) {
                 List<String> chunk = codeList.subList(i, Math.min(i + 2000, codeList.size()));
-                List<StoreOSSRegistrationBranchCodeBSManagement> chunkResults;
+                List<StoreOSSRegistrationBranchCode> chunkResults;
                 if (StringUtils.hasText(insuranceCompanyCode)) {
-                    chunkResults = insuranceBranchCodeBSRepository.findByStoreCodeInAndInsuranceCompanyCode(chunk, insuranceCompanyCode);
+                    chunkResults = insuranceBranchCodeRepository.findByStoreCodeInAndInsuranceCompanyCode(chunk, insuranceCompanyCode);
                 } else {
-                    chunkResults = insuranceBranchCodeBSRepository.findByStoreCodeIn(chunk);
+                    chunkResults = insuranceBranchCodeRepository.findByStoreCodeIn(chunk);
                 }
                 allResults.addAll(chunkResults);
             }
 
             // 3. StoreMaster 일괄 조회 (조직 계층 + 폐쇄여부 필터용)
-            Set<String> entityStoreCodes = allResults.stream().map(StoreOSSRegistrationBranchCodeBSManagement::getStoreCode).collect(Collectors.toSet());
+            Set<String> entityStoreCodes = allResults.stream().map(StoreOSSRegistrationBranchCode::getStoreCode).collect(Collectors.toSet());
             // 사업단/본부 코드도 함께 조회하기 위해 전체 StoreMaster 로드
             Map<String, DtoStoreMaster> allStoreMap = storeMasterRepository.findAllById(descendantCodes).stream().map(DtoStoreMaster::new).collect(Collectors.toMap(DtoStoreMaster::getStoreCode, Function.identity(), (a, b) -> a));
             // 사업단/본부 이름 조회를 위해 추가 코드 수집
@@ -316,7 +365,7 @@ public class OrganizationService implements OrgFilterService {
 
             // 7. DTO 변환 + enrichment
             List<DtoInsuranceBranchCode> dtos = new ArrayList<>();
-            for (StoreOSSRegistrationBranchCodeBSManagement entity : allResults) {
+            for (StoreOSSRegistrationBranchCode entity : allResults) {
                 DtoStoreMaster store = allStoreMap.get(entity.getStoreCode());
                 // 폐쇄여부 필터: useYn 기반 (MegaNet: T=유지, F=폐쇄)
                 // 프론트: N=유지지점(useYn='T'만), Y=폐쇄지점(useYn!='T'만), T=전체
@@ -363,6 +412,58 @@ public class OrganizationService implements OrgFilterService {
 
     private Map<String, String> buildInsuranceCompanyNameMap() {
         return INSURANCE_COMPANY_NAME_MAP;
+    }
+
+    public Map<String, String> getInsuranceCompanyNameMap() {
+        return INSURANCE_COMPANY_NAME_MAP;
+    }
+
+    /**
+     * 점포코드 Set에 대해 사업단명/본부명/지점명(=해당 점포명)을 조회하여 반환.
+     * 반환된 DtoStoreMaster에 businessUnitName, headquartersName이 세팅되고
+     * storeName이 해당 점포의 지점명 역할을 한다.
+     */
+    public Map<String, DtoStoreMaster> findStoreMastersByCodesWithHierarchy(Set<String> storeCodes) {
+        if (storeCodes == null || storeCodes.isEmpty()) return Map.of();
+
+        Map<String, DtoStoreMaster> storeMap = storeMasterRepository.findAllById(storeCodes).stream()
+                .map(DtoStoreMaster::new)
+                .collect(Collectors.toMap(DtoStoreMaster::getStoreCode, Function.identity(), (a, b) -> a));
+
+        // 사업단/본부 코드도 조회
+        Set<String> parentCodes = new HashSet<>();
+        for (DtoStoreMaster s : storeMap.values()) {
+            if (StringUtils.hasText(s.getBusinessUnitCode())) parentCodes.add(s.getBusinessUnitCode());
+            if (StringUtils.hasText(s.getHeadquartersCode())) parentCodes.add(s.getHeadquartersCode());
+        }
+        parentCodes.removeAll(storeMap.keySet());
+        if (!parentCodes.isEmpty()) {
+            storeMasterRepository.findAllById(parentCodes).stream().map(DtoStoreMaster::new)
+                    .forEach(s -> storeMap.put(s.getStoreCode(), s));
+        }
+
+        // 트리워크로 사업단/본부 이름 해석
+        for (DtoStoreMaster s : new ArrayList<>(storeMap.values())) {
+            if (!storeCodes.contains(s.getStoreCode())) continue;
+            String buName = null, hqName = null;
+            if (StringUtils.hasText(s.getHeadquartersCode())) {
+                DtoStoreMaster hq = storeMap.get(s.getHeadquartersCode());
+                if (hq != null) hqName = hq.getStoreName();
+            }
+            String cur = s.getStoreCode();
+            Set<String> visited = new HashSet<>();
+            while (cur != null && visited.add(cur)) {
+                DtoStoreMaster p = storeMap.get(cur);
+                if (p == null) break;
+                if ("02".equals(p.getStoreClassification()) && hqName == null) hqName = p.getStoreName();
+                if ("01".equals(p.getStoreClassification()) && buName == null) buName = p.getStoreName();
+                if (hqName != null && buName != null) break;
+                cur = p.getDirectStoreCode();
+            }
+            s.setBusinessUnitName(buName);
+            s.setHeadquartersName(hqName);
+        }
+        return storeMap;
     }
 
     /**
@@ -426,23 +527,22 @@ public class OrganizationService implements OrgFilterService {
                 // 조직계층 조회: BFS 결과로 일괄 조회
                 List<StoreMaster> allStores = storeMasterRepository.findAllById(descendantCodes);
 
-                // 조직코드 → 조직명 매핑 (enrichment용)
-                Map<String, String> storeNameMap = new HashMap<>();
+                // 조직코드 → StoreMaster 매핑 (계층 탐색용)
+                Map<String, StoreMaster> storeMap = new HashMap<>();
                 for (StoreMaster s : allStores) {
-                    storeNameMap.put(s.getStoreCode(), s.getStoreName());
+                    storeMap.put(s.getStoreCode(), s);
                 }
 
                 // BFS 루트(사업단)의 이름 조회
-                String businessUnitName = storeNameMap.get(storeCode);
+                String businessUnitName = storeMap.containsKey(storeCode) ? storeMap.get(storeCode).getStoreName() : null;
 
                 List<DtoStoreMaster> dtos = allStores.stream()
                         // MegaNet 조직현황 필터: displayYn='T', closedDate='99991231', storeClassification!='01'
                         .filter(s -> "T".equals(s.getDisplayYn())).filter(s -> includeClosed || "99991231".equals(s.getClosedDate())).filter(s -> !"01".equals(s.getStoreClassification())).map(s -> {
                             DtoStoreMaster dto = new DtoStoreMaster(s);
                             dto.setBusinessUnitName(businessUnitName);
-                            dto.setHeadquartersName(storeNameMap.get(s.getHeadquartersCode()));
-                            dto.setSubBranchName(storeNameMap.get(s.getSubBranchCode()));
-                            dto.setTeamName(storeNameMap.get(s.getTeamCode()));
+                            // directStoreCode 계층을 따라 올라가며 본부(02)/지점(04)/팀(05) 파생
+                            enrichHierarchy(dto, s, storeMap);
                             return dto;
                         }).toList();
                 response.setResult(true);
@@ -766,6 +866,31 @@ public class OrganizationService implements OrgFilterService {
     /**
      * 사업단(전산,비품) 목록에 사원명/본부명/지점명 enrichment 추가
      */
+    // SY68 항목코드 → 항목명 매핑
+    private static final Map<String, String> ITEM_CODE_MAP = Map.ofEntries(
+            Map.entry("A", "PC"), Map.entry("B", "모니터"), Map.entry("C", "노트북"),
+            Map.entry("D", "서랍장"), Map.entry("E", "USB"), Map.entry("F", "외장하드"),
+            Map.entry("G", "프린터"), Map.entry("H", "스캐너"), Map.entry("I", "회선"),
+            Map.entry("J", "기타"), Map.entry("K", "제본기")
+    );
+
+    // 보험사코드 → 보험사명 매핑 (IS01)
+    private static final Map<String, String> ISR_NAME_MAP = Map.ofEntries(
+            Map.entry("ISR101", "교보생명"), Map.entry("ISR102", "DB생명"), Map.entry("ISR103", "동양생명"),
+            Map.entry("ISR104", "흥국생명"), Map.entry("ISR105", "KDB생명"), Map.entry("ISR106", "미래에셋생명"),
+            Map.entry("ISR107", "한화생명"), Map.entry("ISR108", "삼성생명"), Map.entry("ISR109", "AIA생명"),
+            Map.entry("ISR110", "ABL생명"), Map.entry("ISR112", "메트라이프"), Map.entry("ISR113", "iM라이프"),
+            Map.entry("ISR114", "라이나생명"), Map.entry("ISR116", "NH생명"), Map.entry("ISR117", "푸본현대생명"),
+            Map.entry("ISR118", "신한라이프"), Map.entry("ISR119", "KB라이프"), Map.entry("ISR120", "처브라이프생명"),
+            Map.entry("ISR121", "푸르덴셜생명"), Map.entry("ISR122", "IBK연금"), Map.entry("ISR124", "카디프생명"),
+            Map.entry("ISR126", "하나생명"),
+            Map.entry("ISR201", "KB손보"), Map.entry("ISR202", "DB손보"), Map.entry("ISR203", "MG손보"),
+            Map.entry("ISR204", "AIG손보"), Map.entry("ISR205", "메리츠화재"), Map.entry("ISR206", "한화손보"),
+            Map.entry("ISR207", "현대해상"), Map.entry("ISR208", "흥국화재"), Map.entry("ISR209", "롯데손보"),
+            Map.entry("ISR210", "삼성화재"), Map.entry("ISR211", "하나손보"), Map.entry("ISR212", "농협손보"),
+            Map.entry("ISR213", "라이나손보")
+    );
+
     public List<Map<String, Object>> enrichEquipmentList(List<StoreAssetEquipmentManagementBusinessD> list) {
         // 사원코드 수집 → 사원 조회
         Set<String> empCodes = new HashSet<>();
@@ -791,9 +916,20 @@ public class OrganizationService implements OrgFilterService {
             Map<String, Object> map = new LinkedHashMap<>();
             map.put("serialNumber", item.getSerialNumber());
             map.put("category", item.getCategory());
-            map.put("categoryDetail", item.getCategoryDetail());
+            // 구분상세: 보험사코드→보험사명, 점포코드→점포명 변환
+            String detailCode = item.getCategoryDetail();
+            if ("보험사".equals(item.getCategory())) {
+                map.put("categoryDetail", ISR_NAME_MAP.getOrDefault(detailCode, detailCode));
+            } else if ("사업단".equals(item.getCategory())) {
+                StoreMaster detailStore = allStoreMap.get(detailCode);
+                map.put("categoryDetail", detailStore != null ? detailStore.getStoreName() : detailCode);
+            } else {
+                map.put("categoryDetail", detailCode);
+            }
+            map.put("categoryDetailCode", detailCode);
             map.put("categoryDetail2", item.getCategoryDetail2());
-            map.put("item", item.getItem());
+            // 항목: 코드→명칭 변환
+            map.put("item", ITEM_CODE_MAP.getOrDefault(item.getItem(), item.getItem()));
             map.put("assetNumber", item.getAssetNumber());
             map.put("purchaseYearMonth", item.getPurchaseYearMonth());
             map.put("status", item.getStatus());
@@ -837,9 +973,6 @@ public class OrganizationService implements OrgFilterService {
             map.put("changedAddressDetail", item.getChangedAddressDetail());
             map.put("insuranceCompanyRequestDate", item.getInsuranceCompanyRequestDate());
 
-            // 본사 승인
-            map.put("headquartersApprovalStatus", item.getHeadquartersApprovalStatus());
-            map.put("headquartersApprovalDate", item.getHeadquartersApprovalDate());
 
             result.add(map);
         }
@@ -917,25 +1050,38 @@ public class OrganizationService implements OrgFilterService {
         if (!StringUtils.hasText(storeCode)) return;
         StoreMaster store = allStoreMap.get(storeCode);
         if (store == null) return;
-        // 현재 점포가 지점이면 지점명 설정
+
+        String hqName = null, branchName = null, buName = null;
+
+        // 자기 자신의 classification 체크
         String cls = store.getStoreClassification();
-        if ("04".equals(cls) || "05".equals(cls)) {
-            map.put(prefix + "BranchName", store.getStoreName());
+        if ("01".equals(cls)) {
+            buName = store.getStoreName();
+        } else if ("02".equals(cls)) {
+            hqName = store.getStoreName();
+        } else if ("04".equals(cls) || "05".equals(cls) || "06".equals(cls)) {
+            branchName = store.getStoreName();
         }
+
+        // directStoreCode 체인을 타고 올라가며 상위 조직 찾기
         String current = store.getDirectStoreCode();
-        int depth = 0;
-        while (StringUtils.hasText(current) && depth < 10) {
+        for (int depth = 0; depth < 10 && StringUtils.hasText(current); depth++) {
             StoreMaster ancestor = allStoreMap.get(current);
             if (ancestor == null) break;
             String aCls = ancestor.getStoreClassification();
-            if ("01".equals(aCls)) {
-                map.put(prefix + "BusinessUnitName", ancestor.getStoreName());
-            } else if ("02".equals(aCls)) {
-                map.put(prefix + "HeadquartersName", ancestor.getStoreName());
+            if ("01".equals(aCls) && buName == null) {
+                buName = ancestor.getStoreName();
+            } else if ("02".equals(aCls) && hqName == null) {
+                hqName = ancestor.getStoreName();
+            } else if (("04".equals(aCls) || "05".equals(aCls)) && branchName == null) {
+                branchName = ancestor.getStoreName();
             }
             current = ancestor.getDirectStoreCode();
-            depth++;
         }
+
+        if (buName != null) map.put(prefix + "BusinessUnitName", buName);
+        if (hqName != null) map.put(prefix + "HeadquartersName", hqName);
+        if (branchName != null) map.put(prefix + "BranchName", branchName);
     }
 
     /**

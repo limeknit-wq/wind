@@ -15,10 +15,9 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @RestController
 @RequiredArgsConstructor
@@ -33,28 +32,54 @@ public class HrGenericController {
     private final EmployeeBODocumentApplicationRepository corpDocsRepository;
     private final StoreAssetEquipmentManagementBusinessDRepository equipmentRepository;
     private final StoreInsuranceCompanyJSApplicationRepository insuranceItRequestRepository;
+    private final StoreInsuranceCompanyJSRequestRepository insuranceItRequestDetailRepository;
     private final OrganizationService organizationService;
 
     // ── 사업단(전산,비품)관리 ──
 
     @GetMapping("/equipment")
     public GenericPageResponse getEquipment(
-            @RequestParam(required = false) String storeCode) {
+            @RequestParam(required = false) String storeCode,
+            @RequestParam(required = false) String category,
+            @RequestParam(required = false) String categoryDetail,
+            @RequestParam(required = false) String categoryDetail2,
+            @RequestParam(required = false) String item,
+            @RequestParam(required = false) String assetNumber,
+            @RequestParam(required = false) String status) {
         List<StoreAssetEquipmentManagementBusinessD> list;
-        if (storeCode != null && !storeCode.isEmpty()) {
-            Set<String> descendantCodes = organizationService.findDescendantStoreCodes(storeCode);
-            Set<String> empCodes = organizationService.resolveEmployeeCodesByStoreCode(storeCode);
-            list = equipmentRepository.findAll((root, query, cb) -> {
+        Specification<StoreAssetEquipmentManagementBusinessD> spec = (root, query, cb) -> {
+            List<Predicate> predicates = new ArrayList<>();
+            if (storeCode != null && !storeCode.isEmpty()) {
+                Set<String> descendantCodes = organizationService.findDescendantStoreCodes(storeCode);
+                Set<String> empCodes = organizationService.resolveEmployeeCodesByStoreCode(storeCode);
                 Predicate byAffiliated = root.get("affiliatedBusinessUnit").in(descendantCodes);
                 if (empCodes != null && !empCodes.isEmpty()) {
-                    Predicate byManager = root.get("managerEmployeeCode").in(empCodes);
-                    return cb.or(byAffiliated, byManager);
+                    predicates.add(cb.or(byAffiliated, root.get("managerEmployeeCode").in(empCodes)));
+                } else {
+                    predicates.add(byAffiliated);
                 }
-                return byAffiliated;
-            });
-        } else {
-            list = equipmentRepository.findAll();
-        }
+            }
+            if (category != null && !category.isEmpty()) {
+                predicates.add(cb.equal(root.get("category"), category));
+            }
+            if (categoryDetail != null && !categoryDetail.isEmpty()) {
+                predicates.add(cb.equal(root.get("categoryDetail"), categoryDetail));
+            }
+            if (categoryDetail2 != null && !categoryDetail2.isEmpty()) {
+                predicates.add(cb.equal(root.get("categoryDetail2"), categoryDetail2));
+            }
+            if (item != null && !item.isEmpty()) {
+                predicates.add(cb.equal(root.get("item"), item));
+            }
+            if (assetNumber != null && !assetNumber.isEmpty()) {
+                predicates.add(cb.like(root.get("assetNumber"), "%" + assetNumber + "%"));
+            }
+            if (status != null && !status.isEmpty()) {
+                predicates.add(cb.equal(root.get("status"), status));
+            }
+            return predicates.isEmpty() ? cb.conjunction() : cb.and(predicates.toArray(new Predicate[0]));
+        };
+        list = equipmentRepository.findAll(spec);
         List<Map<String, Object>> enriched = organizationService.enrichEquipmentList(list);
         return GenericPageResponse.success(enriched, (long) enriched.size(), 1, enriched.size(), 0);
     }
@@ -481,31 +506,103 @@ public class HrGenericController {
 
     // ── 보험사전산신청 ──
 
+    private static final Map<String, String> REQUEST_TYPE_MAP = Map.of(
+            "0", "신규", "1", "이전", "2", "교체", "3", "반납",
+            "4", "재설치", "5", "폐기", "6", "분실", "7", "기타"
+    );
+
     @GetMapping("/insurance-it-request")
     public GenericPageResponse getInsuranceItRequest(
             @RequestParam(required = false) String storeCode,
+            @RequestParam(required = false) String requestType,
             @RequestParam(required = false) String startDate,
             @RequestParam(required = false) String endDate) {
 
-        Specification<StoreInsuranceCompanyJSApplication> spec = Specification.where(null);
+        // 점포_보험사전산요청 테이블 (블루프린트 ds_list 기준)
+        Specification<com.appdoggaebi.megaliferootback.hr.domain.entity.StoreInsuranceCompanyJSRequest> spec =
+                Specification.where(null);
 
-        if (storeCode != null && !storeCode.isEmpty()) {
-            Set<String> descendantCodes = organizationService.findDescendantStoreCodes(storeCode);
-            spec = spec.and((root, query, cb) -> root.get("storeCode").in(descendantCodes));
+        if (requestType != null && !requestType.isEmpty()) {
+            spec = spec.and((root, query, cb) -> cb.equal(root.get("requestType"), requestType));
         }
-
-        String normFrom = startDate != null ? startDate.replace("-", "") : null;
-        String normTo = endDate != null ? endDate.replace("-", "") : null;
-        if (normFrom != null && !normFrom.isEmpty()) {
-            final String from = normFrom;
+        if (startDate != null && !startDate.isEmpty()) {
+            final String from = startDate.replace("-", "");
             spec = spec.and((root, query, cb) -> cb.greaterThanOrEqualTo(root.get("requestDate"), from));
         }
-        if (normTo != null && !normTo.isEmpty()) {
-            final String to = normTo;
+        if (endDate != null && !endDate.isEmpty()) {
+            final String to = endDate.replace("-", "");
             spec = spec.and((root, query, cb) -> cb.lessThanOrEqualTo(root.get("requestDate"), to));
         }
 
-        var list = insuranceItRequestRepository.findAll(spec);
+        var details = insuranceItRequestDetailRepository.findAll(spec);
+
+        // 부모(점포_보험사전산신청)에서 점포코드 가져오기 → 조직필터 + StoreMaster enrichment
+        Set<Long> parentIds = details.stream()
+                .map(com.appdoggaebi.megaliferootback.hr.domain.entity.StoreInsuranceCompanyJSRequest::getParentSerialNumber)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+        Map<Long, StoreInsuranceCompanyJSApplication> parentMap = parentIds.isEmpty()
+                ? Map.of()
+                : insuranceItRequestRepository.findAllById(parentIds).stream()
+                    .collect(Collectors.toMap(StoreInsuranceCompanyJSApplication::getSerialNumber,
+                            java.util.function.Function.identity(), (a, b) -> a));
+
+        // 조직필터: storeCode가 있으면 하위 점포 필터
+        Set<String> descendantCodes = null;
+        if (storeCode != null && !storeCode.isEmpty()) {
+            descendantCodes = organizationService.findDescendantStoreCodes(storeCode);
+        }
+
+        // StoreMaster enrichment
+        Set<String> allStoreCodes = parentMap.values().stream()
+                .map(StoreInsuranceCompanyJSApplication::getStoreCode)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+        Map<String, com.appdoggaebi.megaliferootback.hr.domain.dto.DtoStoreMaster> storeMap =
+                organizationService.findStoreMastersByCodesWithHierarchy(allStoreCodes);
+
+        // 보험사코드→보험사명 매핑
+        Map<String, String> insuranceNameMap = organizationService.getInsuranceCompanyNameMap();
+
+        final Set<String> finalDescendantCodes = descendantCodes;
+        List<Map<String, Object>> list = details.stream()
+                .filter(e -> {
+                    if (finalDescendantCodes == null) return true;
+                    var parent = parentMap.get(e.getParentSerialNumber());
+                    return parent != null && finalDescendantCodes.contains(parent.getStoreCode());
+                })
+                .map(e -> {
+                    Map<String, Object> row = new LinkedHashMap<>();
+                    var parent = parentMap.get(e.getParentSerialNumber());
+                    String sc = parent != null ? parent.getStoreCode() : null;
+                    var store = sc != null ? storeMap.get(sc) : null;
+
+                    row.put("businessUnitName", store != null ? store.getBusinessUnitName() : null);
+                    row.put("headquartersName", store != null ? store.getHeadquartersName() : null);
+                    row.put("branchName", store != null ? store.getStoreName() : null);
+                    row.put("requestType", REQUEST_TYPE_MAP.getOrDefault(e.getRequestType(), e.getRequestType()));
+                    row.put("requestManager", e.getRequestManager());
+                    row.put("insuranceCompany", insuranceNameMap.getOrDefault(e.getInsuranceCompanyCode(), e.getInsuranceCompanyCode()));
+                    row.put("requestDate", e.getRequestDate());
+                    row.put("requestManagerPhone", e.getRequestManagerPhone());
+                    row.put("requestPostalCode", e.getRequestPostalCode());
+                    row.put("requestAddressBase", e.getRequestAddressBase());
+                    row.put("requestAddressDetail", e.getRequestAddressDetail());
+                    row.put("changedPostalCode", e.getChangedPostalCode());
+                    row.put("changedAddressBase", e.getChangedAddressBase());
+                    row.put("changedAddressDetail", e.getChangedAddressDetail());
+                    row.put("equipmentItem", e.getEquipmentItem());
+                    row.put("assetNumber", e.getAssetNumber());
+                    row.put("attachmentFileName", e.getAttachmentFileName());
+                    row.put("insuranceCompanyRecipient", e.getInsuranceCompanyRecipient());
+                    row.put("insuranceCompanyContact", e.getInsuranceCompanyContact());
+                    row.put("insuranceCompanyFax", e.getInsuranceCompanyFax());
+                    row.put("remarks", e.getRemarks());
+                    row.put("approvalStatus", e.getApprovalStatus());
+                    row.put("approvalDate", e.getApprovalDate());
+                    return row;
+                }).collect(Collectors.toList());
+
         return GenericPageResponse.success(list, (long) list.size(), 1, list.size(), 0);
     }
 

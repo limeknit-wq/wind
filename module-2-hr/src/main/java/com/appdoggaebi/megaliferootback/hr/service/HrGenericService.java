@@ -64,58 +64,86 @@ public class HrGenericService {
             List<Predicate> predicates = new ArrayList<>();
             addEqual(predicates, cb, root.get("employeeCode"), employeeCode);
             addEqual(predicates, cb, root.get("progressStatus"), progressStatus);
-            addEqual(predicates, cb, root.get("applicationCategory"), applicationCategory);
             addGte(predicates, cb, root.get("requestDate"), startDate);
             addLte(predicates, cb, root.get("requestDate"), endDate);
-            if (isNotBlank(storeCode)) {
-                Set<String> descendantCodes = organizationService.findDescendantStoreCodes(storeCode);
-                if (!descendantCodes.isEmpty()) {
-                    predicates.add(cb.or(
-                            root.get("directStoreCodeCurrent").in(descendantCodes),
-                            root.get("directStoreCodeMove").in(descendantCodes)
-                    ));
-                }
-            }
+            // 조직필터는 메모리에서 처리 (등록사원코드 기반 — IN절 2100 제한 대응)
             return cb.and(predicates.toArray(new Predicate[0]));
         };
 
-        Page<EmployeeTransferManagement> page = transferRepository.findAll(spec, pageable);
+        // 페이징 없이 전체 조회 후 메모리 필터 (조직필터가 등록사원코드 기반이므로)
+        List<EmployeeTransferManagement> allResults = transferRepository.findAll(spec);
+
+        // 조직필터: 등록사원코드의 소속 점포가 조회 점포 하위인 건만
+        if (isNotBlank(storeCode)) {
+            Set<String> descendantCodes = organizationService.findDescendantStoreCodes(storeCode);
+            Set<String> orgEmpCodes = new HashSet<>();
+            for (List<String> chunk : partition(descendantCodes, 2000)) {
+                employeeRepository.findByStoreCodeIn(chunk).forEach(e -> orgEmpCodes.add(e.getEmployeeCode()));
+                employeeRepository.findByDirectStoreIn(chunk).forEach(e -> orgEmpCodes.add(e.getEmployeeCode()));
+            }
+            allResults = allResults.stream()
+                    .filter(t -> orgEmpCodes.contains(t.getRegisterEmployeeCode()))
+                    .collect(java.util.stream.Collectors.toList());
+        }
+
+        // 페이징 적용
+        int start = (int) pageable.getOffset();
+        int end = Math.min(start + pageable.getPageSize(), allResults.size());
+        List<EmployeeTransferManagement> pageContent = start < allResults.size()
+                ? allResults.subList(start, end) : List.of();
+        Page<EmployeeTransferManagement> page = new PageImpl<>(pageContent, pageable, allResults.size());
 
         // 사원코드, 점포코드 수집
         Set<String> empCodes = new HashSet<>();
-        Set<String> storeCodes = new HashSet<>();
+        Set<String> storeCodes2 = new HashSet<>();
         for (EmployeeTransferManagement t : page.getContent()) {
             empCodes.add(t.getEmployeeCode());
-            if (isNotBlank(t.getDirectStoreCodeCurrent())) storeCodes.add(t.getDirectStoreCodeCurrent());
-            if (isNotBlank(t.getDirectStoreCodeMove())) storeCodes.add(t.getDirectStoreCodeMove());
+            if (isNotBlank(t.getDirectStoreCodeCurrent())) storeCodes2.add(t.getDirectStoreCodeCurrent());
+            if (isNotBlank(t.getDirectStoreCodeMove())) storeCodes2.add(t.getDirectStoreCodeMove());
         }
 
         Map<String, Employee> empMap = batchEmployees(empCodes);
-        Map<String, StoreMaster> storeMap = batchStores(storeCodes);
+        // 조직 계층 enrichment (사업단/본부/지점 이름 포함)
+        Map<String, com.appdoggaebi.megaliferootback.hr.domain.dto.DtoStoreMaster> storeHierarchy =
+                organizationService.findStoreMastersByCodesWithHierarchy(storeCodes2);
+
+        // 코드 매핑
+        java.util.Map<String, String> empCategoryMap = java.util.Map.of("001", "영업사원", "002", "임직원");
+        java.util.Map<String, String> moveTypeMap = java.util.Map.of("01", "일반", "02", "개월초과자");
+        java.util.Map<String, String> collectionMap = java.util.Map.of("01", "수금없음", "02", "수금이관", "03", "수금유지");
+        java.util.Map<String, String> progressMap = java.util.Map.of("01", "신청", "02", "사업단승인", "03", "본사승인");
 
         List<Map<String, Object>> enriched = page.getContent().stream().map(t -> {
             Map<String, Object> row = new LinkedHashMap<>();
             Employee emp = empMap.get(t.getEmployeeCode());
+            var fromStore = storeHierarchy.get(t.getDirectStoreCodeCurrent());
+            var toStore = storeHierarchy.get(t.getDirectStoreCodeMove());
+
+            row.put("requestDate", t.getRequestDate());
+            row.put("employeeCategory", emp != null ? empCategoryMap.getOrDefault(emp.getEmployeeType(), emp.getEmployeeType()) : "");
+            row.put("moveType", moveTypeMap.getOrDefault(t.getMoveType(), t.getMoveType()));
+            row.put("collectionBU", collectionMap.getOrDefault(t.getCollectionTransferYn(), t.getCollectionTransferYn()));
+            row.put("progressStatus", progressMap.getOrDefault(t.getProgressStatus(), t.getProgressStatus()));
+            // 승인일자: 본사승인일 > 사업단승인일
+            String approval = isNotBlank(t.getHeadOfficeProcessDate()) ? t.getHeadOfficeProcessDate() : t.getBusinessUnitProcessDate();
+            row.put("approvalDate", approval);
+            // 신청인정보
             row.put("employeeCode", t.getEmployeeCode());
             row.put("employeeName", emp != null ? emp.getEmployeeName() : "");
-            row.put("rankCode", emp != null ? emp.getRankCode() : "");
-            row.put("storeName", resolveStoreName(storeMap, emp != null ? emp.getStoreCode() : null));
-            row.put("prevBranch", resolveStoreName(storeMap, t.getDirectStoreCodeCurrent()));
-            row.put("prevBranchCode", t.getDirectStoreCodeCurrent());
-            row.put("newBranch", resolveStoreName(storeMap, t.getDirectStoreCodeMove()));
-            row.put("newBranchCode", t.getDirectStoreCodeMove());
-            row.put("requestDate", t.getRequestDate());
-            row.put("progressStatus", t.getProgressStatus());
-            row.put("moveType", t.getMoveType());
-            row.put("applicationCategory", t.getApplicationCategory());
-            row.put("businessUnitProcessDate", t.getBusinessUnitProcessDate());
-            row.put("headOfficeProcessDate", t.getHeadOfficeProcessDate());
-            row.put("changeReason", t.getChangeReason());
-            row.put("employmentType", t.getEmploymentType());
-            row.put("collectionTransferYn", t.getCollectionTransferYn());
-            row.put("retainedContractCount", t.getRetainedContractCount());
-            row.put("businessUnitApprovalEmployeeCode", t.getBusinessUnitApprovalEmployeeCode());
-            row.put("headOfficeApprovalEmployeeCode", t.getHeadOfficeApprovalEmployeeCode());
+            row.put("contractYn", t.getRetainedContractCount() != null && t.getRetainedContractCount() > 0 ? "유" : "무");
+            row.put("resignDate", emp != null ? emp.getResignDate() : "");
+            // 전출소속
+            row.put("fromBUName", fromStore != null ? fromStore.getBusinessUnitName() : null);
+            row.put("fromHQName", fromStore != null ? fromStore.getHeadquartersName() : null);
+            row.put("fromBranchName", fromStore != null ? fromStore.getStoreName() : null);
+            // 전입소속
+            row.put("toBUName", toStore != null ? toStore.getBusinessUnitName() : null);
+            row.put("toHQName", toStore != null ? toStore.getHeadquartersName() : null);
+            row.put("toBranchName", toStore != null ? toStore.getStoreName() : null);
+            row.put("toCenterName", null);
+            row.put("toTeamName", null);
+            // 첨부파일명
+            row.put("attachmentFileName", t.getAttachmentFileName());
             return row;
         }).toList();
 
@@ -388,38 +416,52 @@ public class HrGenericService {
         Map<String, StoreMaster> storeMap = batchStores(storeCodes);
         Map<String, Employee> empMap2 = batchEmployees(empCodes2);
 
+        // 조직 계층 enrichment
+        Map<String, com.appdoggaebi.megaliferootback.hr.domain.dto.DtoStoreMaster> storeHierarchy =
+                organizationService.findStoreMastersByCodesWithHierarchy(storeCodes);
+
         List<Map<String, Object>> enriched = page.getContent().stream().map(c -> {
             Map<String, Object> row = new LinkedHashMap<>();
-            row.put("serialNumber", c.getSerialNumber());
             row.put("requestDate", c.getRequestDate());
+            // 조직 계층
+            var store = storeHierarchy.get(c.getDirectStore());
+            row.put("businessUnitName", store != null ? store.getBusinessUnitName() : null);
+            row.put("headquartersName", store != null ? store.getHeadquartersName() : null);
+            row.put("branchName", store != null ? store.getStoreName() : null);
             row.put("name", c.getName());
             row.put("employeeCode", c.getEmployeeCode());
-            row.put("directStore", c.getDirectStore());
-            row.put("storeName", resolveStoreName(storeMap, c.getDirectStore()));
+            row.put("residentNumber", c.getResidentNumber() != null ? c.getResidentNumber() + "-*******" : "");
             row.put("positionGradeCode", c.getPositionGradeCode());
-            row.put("authorityCode", c.getAuthorityCode());
-            row.put("joinDate", c.getJoinDate());
-            row.put("hqProgressStatus", c.getProgressStatus());
-            row.put("businessUnitProgressStatus", c.getBusinessUnitCode_ProgressStatus());
-            row.put("businessUnitApprovalDate", c.getBusinessUnitCode());
-            row.put("businessUnitApprover", c.getBusinessUnitCode_Approver());
-            row.put("businessUnitRejectReason", c.getBusinessUnitCode2());
+            row.put("employmentType", c.getYn());
+            // 전자서명/문자발송
+            row.put("signSmsSent", c.getNameSmsYn());
+            row.put("signSmsSentDate", c.getNameSms() != null ? c.getNameSms().toString().replace("T", " ") : "");
+            // 위촉제한
+            row.put("restrictionYn", c.getCommission2_Yn());
+            row.put("restrictionTransfer", c.getCommission2());
+            row.put("restrictionSanction", c.getCommission2_SanctionHistory());
+            row.put("restrictionFraud", c.getCommission2_InsuranceCompany());
+            row.put("restrictionMisselling", c.getRewardPenaltyMatter_Matter());
+            row.put("restrictionClawback", c.getRewardPenaltyMatter());
+            row.put("restrictionGuarantee", c.getCommission2_GuaranteeInsurance());
+            row.put("restrictionEclean", c.getCommission22());
+            // 사업단 승인
+            row.put("buApprovalDate", c.getBusinessUnitCode());
+            row.put("buProgressStatus", c.getBusinessUnitCode_ProgressStatus());
+            row.put("buRejectReason", c.getBusinessUnitCode2());
+            // 본사 승인
             row.put("hqApprovalDate", c.getColUnnamed());
-            row.put("hqApprover", c.getApprover());
+            row.put("hqProgressStatus", c.getProgressStatus());
             row.put("hqRejectReason", c.getColUnnamed2());
-            row.put("applicantEmployeeCode", c.getApplication_EmployeeCode());
-            // 소개자(유치사원) 이름
-            Employee introducer = empMap2.get(c.getEmployee());
-            row.put("introducerCode", c.getEmployee());
-            row.put("introducerName", introducer != null ? introducer.getEmployeeName() : "");
-            // 신청자 이름
+            // 신청사원
             Employee applicant = empMap2.get(c.getApplication_EmployeeCode());
             row.put("applicantName", applicant != null ? applicant.getEmployeeName() : "");
-            // 휴대폰
+            // 기타
+            row.put("serialNumber", c.getSerialNumber());
+            row.put("joinDate", c.getJoinDate());
             String mobile = "";
             if (isNotBlank(c.getMobile1())) mobile = c.getMobile1() + "-" + (c.getMobile2() != null ? c.getMobile2() : "") + "-" + (c.getMobile3() != null ? c.getMobile3() : "");
             row.put("mobile", mobile);
-            row.put("zipCode", c.getZipCode());
             return row;
         }).toList();
 

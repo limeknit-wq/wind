@@ -89,9 +89,4 @@ public class StoreAssetEquipmentManagementBusinessD {
     @Column(name = "수정일자")
     private LocalDateTime modifyDate;
 
-    @Column(name = "본사승인상태", length = 10)
-    private String headquartersApprovalStatus;
-
-    @Column(name = "본사승인일자", length = 8)
-    private String headquartersApprovalDate;
 }

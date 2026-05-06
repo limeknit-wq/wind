@@ -451,6 +451,12 @@ Mac은 `python3`. `xadl/analysis/` 디렉토리는 환경 간 git 동기화 필�
 - xadl 분석은 **Windows** (`C:\Users\SBT\Desktop\megalife\megalife-back`)에서 진행됨
 - 실제 코드 작업은 **Mac** (`/Users/kimkinam/Desktop/megalife/megalife-{back,front}`)
 
+### 블루프린트 매핑 주의사항
+- CLAUDE.md의 `HR__*.md` 매핑명은 실제 존재하지 않는 파일이 많음 — 반드시 `xadl/analysis/blueprints/` 디렉토리에서 실제 파일 확인 후 사용
+- 실제 블루프린트는 `Insaorg__*.md`, `Contract__*.md`, `Statics__*.md` 등 도메인 접두사 사용
+- 스크린샷과 블루프린트 내용이 다를 수 있음 — 같은 메뉴명이라도 다른 xfdl일 수 있으므로 그리드 컬럼/필터로 매칭 확인
+- 예: 재입사(전출입)신청 스크린샷 ≠ `OrgMove.md` (OrgMove는 조직이동 관리용 별도 화면)
+
 ### 프론트엔드 ↔ 블루프린트 매핑
 
 #### 통계관리 (`4_stats/`)
@@ -490,10 +496,10 @@ Mac은 `python3`. `xadl/analysis/` 디렉토리는 환경 간 git 동기화 필�
 | `0_org-basic/5_AssocOpen.tsx` | `HR__AssocOpen.md` |
 | `0_org-basic/6_AssocBranchStatus.tsx` | `HR__AssocBranchStatus.md` |
 | `0_org-basic/7_DutyContact.tsx` | `HR__DutyContact.md` |
-| `1_branch-asset/1_InsurerITRequest.tsx` | `HR__InsurerITRequest.md` |
-| `1_branch-asset/2_BranchAssetManage.tsx` | `HR__BranchAssetMgmt.md` |
-| `2_candidate/1_CandidateRegister.tsx` | `HR__CandidateReg.md` |
-| `2_candidate/2_ReentryRequest.tsx` | `HR__ReentryRequest.md` |
+| `1_branch-asset/1_InsuranceItRequest.tsx` | `Insaorg__InsureComputerSystemReq.md` (점포_보험사전산요청 테이블) |
+| `1_branch-asset/2_BranchAssetManage.tsx` | `Insaorg__EquipmentSaupdanPgm.md` |
+| `2_candidate/0_CandidateRegister.tsx` | `Insaorg__FpNewMember.md` (후보자등록 — 조직트리 없음, 상단필터+그리드) |
+| `2_candidate/1_RejoinTransfer.tsx` | 스크린샷 기준 직접 구현 (OrgMove 블루프린트는 다른 화면 — 조직이동 관리용) |
 | `3_employee/1_EmployeeInfoAdmin.tsx` | `HR__EmployeeInfoAdmin.md` |
 | `3_employee/2_EmployeeInfo.tsx` | `HR__EmployeeInfo.md` |
 | `3_employee/3_EmployeeStatus.tsx` | `HR__EmployeeStatus.md` |
