@@ -30,7 +30,7 @@ const menuItems: MenuItem[] = [
   { icon: 'people', label: '고객 관리', path: '/planner/customers' },
   {
     icon: 'store',
-    label: 'DB스토어',
+    label: 'DB 스토어',
     path: '/planner/db-store',
     subItems: [
       { label: '프리미엄 마켓 플레이스', key: 'market' },

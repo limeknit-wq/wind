@@ -24,4 +24,4 @@ dist-ssr
 *.sw?
 
 # 실제 CODEF 응답 픽스처 — 개인정보(검진/계약) 포함, 절대 커밋 금지
-src/components/fc/insurage/__fixtures__/**/*.json
+src/components/fc/insurance_report/__fixtures__/**/*.json
