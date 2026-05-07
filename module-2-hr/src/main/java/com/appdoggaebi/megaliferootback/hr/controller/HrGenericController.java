@@ -446,9 +446,11 @@ public class HrGenericController {
             @RequestParam(required = false) String storeCode,
             @RequestParam(required = false) String startDate,
             @RequestParam(required = false) String endDate,
-            @RequestParam(required = false) String registrationCategory) {
+            @RequestParam(required = false) String registrationCategory,
+            @RequestParam(required = false) String employeeCode,
+            @RequestParam(required = false) String processingStatus) {
         List<Map<String, Object>> list = hrGenericService.getSealLedger(
-                storeCode, startDate, endDate, registrationCategory);
+                storeCode, startDate, endDate, registrationCategory, employeeCode, processingStatus);
         return GenericPageResponse.success(list, (long) list.size(), 1, list.size(), 0);
     }
 
