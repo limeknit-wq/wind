@@ -156,14 +156,37 @@ export const RESIGNATION_STATUS_OPTIONS = [
 ];
 
 // ────────────────────────────────────────
-// 증명서종류
+// 증명서종류 (DB 코드 = 사원_증명서발급신청.증명서종류)
 // ────────────────────────────────────────
 export const CERTIFICATE_TYPE_OPTIONS = [
   { label: '-전체-', value: '' },
-  { label: '재직증명서', value: '재직증명서' },
-  { label: '경력증명서', value: '경력증명서' },
-  { label: '소득금액증명', value: '소득금액증명' },
-  { label: '위촉증명서', value: '위촉증명서' },
+  { label: '재직증명서', value: 'C101' },
+  { label: '위촉증명서', value: 'C105' },
+  { label: '해촉증명서', value: 'C102' },
+  { label: '해촉증명서(말소용)', value: 'C108' },
+  { label: '경력증명서(현재)', value: 'C103' },
+  { label: '경력증명서(전체)', value: 'C203' },
+  { label: '원천징수영수증', value: 'C104' },
+  { label: '영문증명서(재직)', value: 'C201' },
+];
+
+// ────────────────────────────────────────
+// 증명서 신청상태 (DB 코드 = 사원_증명서발급신청.신청및승인상태)
+// ────────────────────────────────────────
+export const CERTIFICATE_STATUS_OPTIONS = [
+  { label: '-전체-', value: '' },
+  { label: '신청', value: '00' },
+  { label: '승인', value: '04' },
+  { label: '반려', value: '05' },
+];
+
+// ────────────────────────────────────────
+// 증명서 발행여부 (DB 코드 = 사원_증명서발급신청.발행여부)
+// ────────────────────────────────────────
+export const CERTIFICATE_PUBLISH_OPTIONS = [
+  { label: '-전체-', value: '' },
+  { label: '미발행', value: 'F' },
+  { label: '기발행', value: 'T' },
 ];
 
 // ────────────────────────────────────────

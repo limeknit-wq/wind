@@ -1,59 +1,56 @@
-import { useState} from 'react';
+import { useState } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
-import { OrgFilter, SelectFilter, TextFilter, RadioFilter , getStoreCode } from '../../../../components/shared/FilterField';
-import { INSURANCE_TYPE_OPTIONS } from '../../../../constants/options';
+import { OrgFilter, SelectFilter, RadioFilter, getStoreCode } from '../../../../components/shared/FilterField';
+import { ALL_INSURANCE_OPTIONS } from '../../../../constants/options';
 import { hrApi } from '../../../../api/2_hr';
 
 const columns = [
-  { key: 'employeeCode', label: '사원', width: 80 },
+  { key: 'employeeCode', label: '사번', width: 80 },
   { key: 'employeeName', label: '성명', width: 70 },
-  { key: 'rankCode', label: '직급', width: 50 },
-  { key: 'agentCode', label: '사용인코드', width: 90 },
+  { key: 'employmentTypeName', label: '재직', width: 60 },
+  { key: 'insuranceCompanyName', label: '보험사', width: 100 },
+  { key: 'agentCode', label: '사용인코드', width: 100 },
   { key: 'commissionDate', label: '위촉일자', width: 90 },
   { key: 'dismissalDate', label: '해촉일자', width: 90 },
   { key: 'businessUnitName', label: '사업단', width: 90 },
-  { key: 'settlementStoreCode', label: '정산구분', width: 80 },
-  { key: 'channel', label: '채널', width: 50 },
-  { key: 'calculationType', label: '산정구분', width: 70 },
+  { key: 'headquartersName', label: '본부', width: 80 },
+  { key: 'branchName', label: '지점', width: 80 },
+  { key: 'centerName', label: '센터', width: 80 },
+  { key: 'teamName', label: '팀', width: 80 },
+  { key: 'newOldType', label: '신구구분', width: 70 },
 ];
 
 export default function AgentCodeInsurance() {
   const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['0000000010', '', '', '']);
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
-  const [currentPage, setCurrentPage] = useState(0);
-  const [totalPages, setTotalPages] = useState(0);
-  const [insuranceType, setInsuranceType] = useState('');
-  const [insuranceCompany, setInsuranceCompany] = useState('ISR101');
-  const [employmentType, setEmploymentType] = useState('전체');
-  const [searchValue, setSearchValue] = useState('');
+  const [agentCode, setAgentCode] = useState('');
+  const [employeeCode, setEmployeeCode] = useState('');
+  const [employeeName, setEmployeeName] = useState('');
+  const [codeType, setCodeType] = useState('전체');
+  const [insuranceCompany, setInsuranceCompany] = useState('');
 
-  const fetchData = (page = 0) => {
-    hrApi.getAgentCodes({
+  const fetchData = () => {
+    const params: any = {
       storeCode: getStoreCode(orgValues),
-      insuranceCompanyCode: insuranceCompany || undefined,
-      agentCode: searchValue || undefined,
-      employmentType: employmentType !== '전체' ? employmentType : undefined,
-      page,
-      size: 20,
-    }).then((res) => {
+    };
+    if (agentCode) params.agentCode = agentCode;
+    if (employeeCode) params.employeeCode = employeeCode;
+    if (employeeName) params.employeeName = employeeName;
+    if (codeType && codeType !== '전체') params.codeType = codeType;
+    if (insuranceCompany) params.insuranceCompanyCode = insuranceCompany;
+    hrApi.getAgentCodesBusinessUnit(params).then((res) => {
       const result = res.data as any;
       const items = result.content ?? result;
-      setData(items);
-      setTotalCount(result.totalElements ?? items.length);
-      setTotalPages(Math.ceil((result.totalElements ?? items.length) / 20));
-      setCurrentPage(page);
+      setData(Array.isArray(items) ? items : []);
+      setTotalCount(result.totalElements ?? (Array.isArray(items) ? items.length : 0));
     });
   };
 
   const handleSearch = () => {
-    fetchData(0);
-  };
-
-  const handlePageChange = (page: number) => {
-    fetchData(page);
+    fetchData();
   };
 
   return (
@@ -61,12 +58,47 @@ export default function AgentCodeInsurance() {
       <FilterArea onSearch={handleSearch} showExcel>
         <FilterRow>
           <OrgFilter values={orgValues} onChange={setOrgValues} />
-          <SelectFilter label="보험사종류" value={insuranceType} onChange={setInsuranceType} options={INSURANCE_TYPE_OPTIONS} width={80} />
-          <SelectFilter label="보험사" value={insuranceCompany} onChange={setInsuranceCompany} options={['- 전체 -']} width={120} />
         </FilterRow>
         <FilterRow>
-          <TextFilter label="사용영코드" value={searchValue} onChange={setSearchValue} width={120} />
-          <RadioFilter label="코드구분" value={employmentType} onChange={setEmploymentType} options={['전체', '위촉', '보류', '해촉']} />
+          <span className="filter-label">사용인코드</span>
+          <input
+            type="text"
+            className="filter-input"
+            value={agentCode}
+            onChange={(e) => setAgentCode(e.target.value)}
+            style={{ width: 120 }}
+          />
+          <span className="filter-label">사원코드</span>
+          <input
+            type="text"
+            className="filter-input"
+            value={employeeCode}
+            onChange={(e) => setEmployeeCode(e.target.value)}
+            style={{ width: 120 }}
+          />
+          <span className="filter-label">사원명</span>
+          <input
+            type="text"
+            className="filter-input"
+            value={employeeName}
+            onChange={(e) => setEmployeeName(e.target.value)}
+            style={{ width: 120 }}
+          />
+        </FilterRow>
+        <FilterRow>
+          <RadioFilter
+            label="코드구분"
+            value={codeType}
+            onChange={setCodeType}
+            options={['전체', '신코드(위촉코드)', '구코드(해촉코드)']}
+          />
+          <SelectFilter
+            label="보험사"
+            value={insuranceCompany}
+            onChange={setInsuranceCompany}
+            options={ALL_INSURANCE_OPTIONS}
+            width={140}
+          />
         </FilterRow>
       </FilterArea>
       <DataTable
@@ -74,9 +106,7 @@ export default function AgentCodeInsurance() {
         data={data}
         title="사용인코드(보험사)"
         totalCount={totalCount}
-        currentPage={currentPage}
-        totalPages={totalPages}
-        onPageChange={handlePageChange}
+        scrollable
       />
     </div>
   );

@@ -28,6 +28,8 @@ interface DataTableProps {
   onRowClick?: (row: any, index: number) => void;
   selectedIndex?: number;
   pageSize?: number;
+  /** 스크롤 모드: 페이지네이션 대신 그리드 영역을 스크롤 (CSS max-height) */
+  scrollable?: boolean;
   // Server-side pagination props
   currentPage?: number;
   totalPages?: number;
@@ -44,6 +46,7 @@ export default function DataTable({
   onRowClick,
   selectedIndex,
   pageSize = 20,
+  scrollable,
   currentPage: serverPage,
   totalPages: serverTotalPages,
   onPageChange,
@@ -67,8 +70,9 @@ export default function DataTable({
   const displayTotalPages = isServerPagination ? (serverTotalPages ?? 1) : clientTotalPages;
 
   // For client-side, slice the data; for server-side, use data as-is (already paginated)
-  const startIdx = isServerPagination ? 0 : (clientPage - 1) * pageSize;
-  const displayData = isServerPagination ? safeData : safeData.slice(startIdx, startIdx + pageSize);
+  // scrollable 모드에서는 전체 데이터 표시
+  const startIdx = scrollable ? 0 : (isServerPagination ? 0 : (clientPage - 1) * pageSize);
+  const displayData = scrollable ? safeData : (isServerPagination ? safeData : safeData.slice(startIdx, startIdx + pageSize));
 
   const handlePageChange = (page: number) => {
     if (isServerPagination) {
@@ -174,7 +178,7 @@ export default function DataTable({
     );
   };
 
-  const showPagination = displayTotalPages > 1;
+  const showPagination = !scrollable && displayTotalPages > 1;
 
   return (
     <div className="data-table-section">
@@ -184,9 +188,9 @@ export default function DataTable({
           <span className="record-count">[총 {(count ?? 0).toLocaleString()} 건]</span>
         </div>
       )}
-      <div className="data-table-wrapper">
-        <table className="data-table">
-          <thead>{renderHeaderRows()}</thead>
+      <div className="data-table-wrapper" style={scrollable ? { maxHeight: 'calc(100vh - 260px)', overflow: 'auto' } : undefined}>
+        <table className="data-table" style={scrollable ? { position: 'relative' } : undefined}>
+          <thead style={scrollable ? { position: 'sticky', top: 0, zIndex: 1 } : undefined}>{renderHeaderRows()}</thead>
           <tbody>
             {displayData.length === 0 ? (
               <tr>

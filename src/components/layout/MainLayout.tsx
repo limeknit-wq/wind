@@ -1,5 +1,5 @@
 import { useState, useCallback, useMemo, useEffect } from 'react';
-import { Outlet, useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import Header from './Header';
 import Sidebar from './Sidebar';
 import TabBar from './TabBar';
@@ -7,6 +7,7 @@ import GlobalLoadingBar from './GlobalLoadingBar';
 import { topMenuItems, sideMenuData } from '../../store/menuData';
 import { orgStore } from '../../store/orgStore';
 import { useFontScale } from '../../hooks/useFontScale';
+import KeepAliveOutlet from './KeepAliveOutlet';
 import type { TabItem } from '../../types';
 
 /** Build a breadcrumb path array for a given route path, e.g.
@@ -44,6 +45,20 @@ function detectTopMenu(path: string): string | undefined {
   return undefined;
 }
 
+/** Find the menu label for a given path. */
+function findMenuLabel(path: string): string | undefined {
+  for (const groups of Object.values(sideMenuData)) {
+    for (const group of groups) {
+      if (group.children) {
+        for (const child of group.children) {
+          if (child.path === path) return child.label;
+        }
+      }
+    }
+  }
+  return undefined;
+}
+
 const HOME_TAB: TabItem = {
   id: 'home',
   label: '홈',
@@ -58,13 +73,41 @@ export default function MainLayout() {
   const [activeTopMenu, setActiveTopMenu] = useState<string>(
     () => detectTopMenu(location.pathname) || topMenuItems[0].id,
   );
-  const [tabs, setTabs] = useState<TabItem[]>([HOME_TAB]);
-  const [activeTabId, setActiveTabId] = useState<string>('home');
+  const [tabs, setTabs] = useState<TabItem[]>(() => {
+    const path = location.pathname;
+    if (path === '/' || path === HOME_TAB.path) return [HOME_TAB];
+    const label = findMenuLabel(path);
+    if (!label) return [HOME_TAB];
+    return [HOME_TAB, { id: path, label, path, closable: true }];
+  });
+  const [activeTabId, setActiveTabId] = useState<string>(() => {
+    const path = location.pathname;
+    if (path === '/' || path === HOME_TAB.path) return 'home';
+    return findMenuLabel(path) ? path : 'home';
+  });
 
   const activePath = location.pathname;
 
   // 글자 크기 배율 (사이드바 + 본문 공통)
   const { scale } = useFontScale('fontScale:global', 1);
+
+  // URL 변경 시 해당 탭이 없으면 자동 추가 (브라우저 뒤로가기/앞으로가기 대응)
+  useEffect(() => {
+    const path = location.pathname;
+    if (path === '/' || path === HOME_TAB.path) {
+      setActiveTabId('home');
+      return;
+    }
+    const label = findMenuLabel(path);
+    if (!label) return;
+    setTabs((prev) => {
+      if (prev.some((t) => t.id === path)) return prev;
+      return [...prev, { id: path, label, path, closable: true }];
+    });
+    setActiveTabId(path);
+    const topId = detectTopMenu(path);
+    if (topId) setActiveTopMenu(topId);
+  }, [location.pathname]);
 
   // 앱 로드 시 조직 데이터 가져오기
   useEffect(() => {
@@ -183,7 +226,7 @@ export default function MainLayout() {
           />
 
           <div className="page-content" style={{ ['--font-scale' as string]: scale } as React.CSSProperties}>
-            <Outlet />
+            <KeepAliveOutlet tabs={tabs} activeTabId={activeTabId} />
           </div>
         </div>
       </div>

@@ -1,8 +1,21 @@
 import axios from 'axios';
 import { loadingStore } from '../store/loadingStore';
 
+// 프론트 포트 ↔ 백엔드 포트 자동 매핑 (5173↔8080, 5174↔8081, ... 5178↔8085)
+function resolveBaseURL(): string {
+  const envUrl = import.meta.env.VITE_API_BASE_URL;
+  if (typeof window !== 'undefined' && window.location.port) {
+    const frontPort = parseInt(window.location.port, 10);
+    if (frontPort >= 5173 && frontPort <= 5178) {
+      const backPort = frontPort - 5173 + 8080;
+      return `http://localhost:${backPort}/api`;
+    }
+  }
+  return envUrl || '/api';
+}
+
 const apiClient = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || '/api',
+  baseURL: resolveBaseURL(),
   timeout: 60000,
   headers: {
     'Content-Type': 'application/json',

@@ -2,27 +2,44 @@ import { useState} from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
-import { OrgFilter, DateRangeFilter, SelectFilter , getStoreCode } from '../../../../components/shared/FilterField';
-import { CERTIFICATE_TYPE_OPTIONS, PROCESSING_STATUS_OPTIONS } from '../../../../constants/options';
+import { OrgFilter, DateRangeFilter, SelectFilter, TextFilter, getStoreCode } from '../../../../components/shared/FilterField';
+import { CERTIFICATE_TYPE_OPTIONS, CERTIFICATE_STATUS_OPTIONS, CERTIFICATE_PUBLISH_OPTIONS } from '../../../../constants/options';
 import { hrApi } from '../../../../api/2_hr';
 
 const columns = [
-  { key: 'certificateType', label: '증명서종류', width: 100 },
+  { key: 'requestDate', label: '신청일자', width: 90 },
   { key: 'documentNumber', label: '문서번호', width: 100 },
-  { key: 'requestDate', label: '신청일', width: 90 },
-  { key: 'applicationEmployeeCode', label: '신청자코드', width: 90 },
-  { key: 'applicationEmployeeName', label: '신청자', width: 70 },
-  { key: 'issueEmployeeCode', label: '발급대상코드', width: 90 },
-  { key: 'issueEmployeeName', label: '발급대상', width: 70 },
-  { key: 'issueJoinDate', label: '입사일', width: 90 },
-  { key: 'issueDateValue', label: '발급일', width: 90 },
-  { key: 'applicationStatus', label: '상태', width: 70 },
-  { key: 'approvalDate', label: '승인일', width: 90 },
-  { key: 'publishYn', label: '출력여부', width: 60 },
-  { key: 'publishDate', label: '출력일', width: 90 },
-  { key: 'attributionStartMonth', label: '귀속시작월', width: 80 },
-  { key: 'attributionEndMonth', label: '귀속종료월', width: 80 },
+  { key: '_issueGroup', label: '발급 대상자', children: [
+    { key: 'issueStoreName', label: '소속', width: 120 },
+    { key: 'issueEmployeeCode', label: '사원코드', width: 90 },
+    { key: 'issueEmployeeName', label: '사원명', width: 80 },
+    { key: 'issueResidentNumber', label: '주민번호', width: 120 },
+    { key: 'issuePosition', label: '직급', width: 70 },
+    { key: 'issueJoinDate', label: '입사일자', width: 90 },
+    { key: 'issueDateValue', label: '퇴사일자', width: 90 },
+    { key: 'issueEmployeeType', label: '사원구분', width: 80 },
+  ]},
+  { key: 'certificateType', label: '증명서종류', width: 110 },
+  { key: 'withholdingYn', label: '소득여부', width: 70 },
+  { key: 'attributionStartMonth', label: 'From(귀속년월)', width: 100 },
+  { key: 'attributionEndMonth', label: 'To(귀속년월)', width: 100 },
+  { key: 'issuePurpose', label: '발급용도', width: 100 },
+  { key: 'issueRecipient', label: '제출처', width: 100 },
   { key: 'remarks', label: '비고', width: 120 },
+  { key: 'applicationStatus', label: '승인여부', width: 70 },
+  { key: 'printYn', label: '출력', width: 50 },
+  { key: '_approvalGroup', label: '승인자', children: [
+    { key: 'approvalEmployeeCode', label: '사원코드', width: 90 },
+    { key: 'approvalEmployeeName', label: '사원명', width: 80 },
+    { key: 'approvalDate', label: '승인일자', width: 90 },
+  ]},
+  { key: '_applicationGroup', label: '신청자', children: [
+    { key: 'applicationEmployeeCode', label: '사원코드', width: 90 },
+    { key: 'applicationEmployeeName', label: '사원명', width: 80 },
+  ]},
+  { key: 'publishYn', label: '발행여부', width: 70 },
+  { key: 'publishDate', label: '발행일자', width: 90 },
+  { key: 'reprintApproval', label: '재출력승인', width: 80 },
 ];
 
 export default function CertificateIssue() {
@@ -35,6 +52,9 @@ export default function CertificateIssue() {
   const [endDate, setEndDate] = useState('2022-01-31');
   const [certType, setCertType] = useState('');
   const [status, setStatus] = useState('');
+  const [publishedYn, setPublishedYn] = useState('');
+  const [issueEmployeeCode, setIssueEmployeeCode] = useState('');
+  const [issueEmployeeName, setIssueEmployeeName] = useState('');
 
   const fetchData = (page = 0) => {
     hrApi.getCertificates({
@@ -43,6 +63,9 @@ export default function CertificateIssue() {
       endDate: endDate.replace(/-/g, '') || undefined,
       certificateType: certType || undefined,
       status: status || undefined,
+      publishedYn: publishedYn || undefined,
+      issueEmployeeCode: issueEmployeeCode || undefined,
+      issueEmployeeName: issueEmployeeName || undefined,
     }).then((res) => {
       const result = res.data as any;
       setData(result.content ?? result);
@@ -67,9 +90,14 @@ export default function CertificateIssue() {
           <OrgFilter values={orgValues} onChange={setOrgValues} />
         </FilterRow>
         <FilterRow>
-          <DateRangeFilter label="신청기간" startDate={startDate} endDate={endDate} onStartDateChange={setStartDate} onEndDateChange={setEndDate} />
+          <TextFilter label="발급인코드" value={issueEmployeeCode} onChange={setIssueEmployeeCode} placeholder="사번" />
+          <TextFilter label="발급인이름" value={issueEmployeeName} onChange={setIssueEmployeeName} placeholder="성명" />
+          <DateRangeFilter label="신청일자" startDate={startDate} endDate={endDate} onStartDateChange={setStartDate} onEndDateChange={setEndDate} />
+        </FilterRow>
+        <FilterRow>
           <SelectFilter label="증명서종류" value={certType} onChange={setCertType} options={CERTIFICATE_TYPE_OPTIONS} />
-          <SelectFilter label="상태" value={status} onChange={setStatus} options={PROCESSING_STATUS_OPTIONS} />
+          <SelectFilter label="신청상태" value={status} onChange={setStatus} options={CERTIFICATE_STATUS_OPTIONS} />
+          <SelectFilter label="발행여부" value={publishedYn} onChange={setPublishedYn} options={CERTIFICATE_PUBLISH_OPTIONS} />
         </FilterRow>
       </FilterArea>
       <DataTable columns={columns} data={data} title="증명서발급관리" totalCount={totalCount} currentPage={currentPage} totalPages={totalPages} onPageChange={handlePageChange} />

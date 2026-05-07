@@ -2,63 +2,99 @@ import { useState } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
-import { OrgFilter, MonthFilter, getStoreCode } from '../../../../components/shared/FilterField';
+import { OrgFilter, TextFilter, getStoreCode } from '../../../../components/shared/FilterField';
 import { hrApi } from '../../../../api/2_hr';
 
 const columns = [
+  { key: 'businessUnitName', label: '사업단', width: 90 },
+  { key: 'headquartersName', label: '본부', width: 90 },
+  { key: 'branchName', label: '지점', width: 100 },
+  { key: 'centerTeamName', label: '센터(팀)', width: 80 },
+  { key: 'teamName', label: '팀', width: 70 },
   { key: 'employeeCode', label: '사원코드', width: 90 },
   { key: 'employeeName', label: '사원명', width: 70 },
-  { key: 'storeName', label: '소속', width: 100 },
-  { key: 'attributionMonth', label: '귀속월', width: 80 },
-  { key: 'paymentMonth', label: '지급월', width: 90 },
-  { key: 'taxBase', label: '과세표준', width: 110, align: 'right' as const },
+  { key: 'attributionMonth', label: '귀속년월', width: 80 },
+  { key: 'taxBase', label: '과표', width: 110, align: 'right' as const },
   { key: 'incomeTax', label: '소득세', width: 100, align: 'right' as const },
-  { key: 'residentTax', label: '주민세', width: 100, align: 'right' as const },
-  { key: 'taxTotal', label: '세액합계', width: 100, align: 'right' as const },
-  { key: 'foreignNational', label: '내/외국인', width: 70 },
+  { key: 'residentTax', label: '지방세', width: 100, align: 'right' as const },
+  { key: 'taxTotal', label: '세액계', width: 100, align: 'right' as const },
 ];
 
 export default function FcIncomeList() {
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
-  const [currentPage, setCurrentPage] = useState(0);
-  const [totalPages, setTotalPages] = useState(0);
   const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['0000000010', '', '', '']);
-  const [startMonth, setStartMonth] = useState('');
-  const [endMonth, setEndMonth] = useState('');
+  const [startMonth, setStartMonth] = useState('2022-01');
+  const [endMonth, setEndMonth] = useState('2022-01');
+  const [employeeSearch, setEmployeeSearch] = useState('');
 
-  const fetchData = async (page = 0) => {
+  const handleQuick = (type: string) => {
+    const now = new Date();
+    let y = now.getFullYear();
+    let m = now.getMonth() + 1;
+    if (type === '전월') { m -= 1; if (m < 1) { m = 12; y -= 1; } }
+    else if (type === '전전월') { m -= 2; if (m < 1) { m += 12; y -= 1; } }
+    else if (type === '전체') { setStartMonth(''); setEndMonth(''); return; }
+    const val = `${y}-${String(m).padStart(2, '0')}`;
+    setStartMonth(val);
+    setEndMonth(val);
+  };
+
+  const fetchData = async () => {
     try {
       const res = await hrApi.getFcIncomeReport({
-        storeCode: getStoreCode(orgValues), page, size: 20,
+        storeCode: getStoreCode(orgValues),
         startDate: startMonth ? startMonth.replace('-', '') : undefined,
         endDate: endMonth ? endMonth.replace('-', '') : undefined,
       });
       const result = res.data as any;
-      setData(result.content ?? result);
-      setTotalCount(result.totalElements ?? (result.content ?? result).length);
-      setTotalPages(Math.ceil((result.totalElements ?? (result.content ?? result).length) / 20));
-      setCurrentPage(page);
+      const items = result.content ?? result;
+      const list = Array.isArray(items) ? items : [];
+      setData(list);
+      setTotalCount(result.totalElements ?? list.length);
     } catch (e) {
       console.error(e);
     }
   };
 
-  const handleSearch = () => fetchData(0);
-  const handlePageChange = (page: number) => fetchData(page);
-
   return (
     <div className="page-content">
-      <FilterArea onSearch={handleSearch} showExcel>
+      <FilterArea onSearch={fetchData} showExcel>
         <FilterRow>
           <OrgFilter values={orgValues} onChange={setOrgValues} />
         </FilterRow>
         <FilterRow>
-          <MonthFilter label="귀속시작월" value={startMonth} onChange={setStartMonth} />
-          <MonthFilter label="귀속종료월" value={endMonth} onChange={setEndMonth} />
+          <span className="filter-label">귀속년월</span>
+          <input
+            type="month"
+            className="filter-date"
+            value={startMonth}
+            max="9999-12"
+            onChange={(e) => setStartMonth(e.target.value)}
+          />
+          <span style={{ margin: '0 4px' }}>~</span>
+          <input
+            type="month"
+            className="filter-date"
+            value={endMonth}
+            max="9999-12"
+            onChange={(e) => setEndMonth(e.target.value)}
+          />
+          <div className="quick-buttons" style={{ display: 'inline-flex', gap: 2, marginLeft: 8 }}>
+            {['당월', '전월', '전전월', '전체'].map((btn) => (
+              <button key={btn} type="button" className="btn-quick" onClick={() => handleQuick(btn)}>{btn}</button>
+            ))}
+          </div>
+          <TextFilter label="사원" value={employeeSearch} onChange={setEmployeeSearch} width={100} />
         </FilterRow>
       </FilterArea>
-      <DataTable columns={columns} data={data} title="FC소득신고리스트" totalCount={totalCount} currentPage={currentPage} totalPages={totalPages} onPageChange={handlePageChange} />
+      <DataTable
+        columns={columns}
+        data={data}
+        title="사업소득신고"
+        totalCount={totalCount}
+        scrollable
+      />
     </div>
   );
 }

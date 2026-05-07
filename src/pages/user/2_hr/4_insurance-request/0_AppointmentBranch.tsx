@@ -1,154 +1,174 @@
-import { useState} from 'react';
+import { useState } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
-import FormTable from '../../../../components/shared/FormTable';
 import DataTable from '../../../../components/shared/DataTable';
-import OrgTree from '../../../../components/shared/OrgTree';
-import { OrgFilter, DateRangeFilter, RadioFilter, CheckboxFilter, TextFilter, getStoreCode } from '../../../../components/shared/FilterField';
-import { FormInput, FormDate } from '../../../../components/shared/FormField';
+import { OrgFilter, TextFilter, SelectFilter, MonthFilter, getStoreCode } from '../../../../components/shared/FilterField';
 import { hrApi } from '../../../../api/2_hr';
-import { useOrgTree } from '../../../../store/orgStore';
-import type { OrgTreeNode } from '../../../../store/orgStore';
+import { ALL_INSURANCE_OPTIONS } from '../../../../constants/options';
 
-const appointmentColumns = [
-  { key: 'no', label: 'NO', width: 40 },
-  { key: 'insuranceCompanyCode', label: '보험사코드', width: 80 },
-  { key: 'commission2Name', label: '위촉접수명', width: 150 },
-  { key: 'commission2', label: '위촉년월', width: 80 },
-  { key: 'commission22', label: '차수', width: 50 },
-  { key: 'applicationStartDate', label: '신청시작일', width: 90 },
-  { key: 'applicationEndDate', label: '신청종료일', width: 90 },
-  { key: 'commissionDate', label: '위촉일자', width: 90 },
-  { key: 'remarks', label: '비고', width: 150 },
+/* ── 상단 그리드: 위촉 사원 리스트 ── */
+const employeeColumns = [
+  { key: 'businessUnitName', label: '사업단', width: 80 },
+  { key: 'headquartersName', label: '본부', width: 80 },
+  { key: 'branchName', label: '지점', width: 80 },
+  { key: 'employeeCode', label: '사원코드', width: 80 },
+  { key: 'employeeName', label: '사원명', width: 70 },
+  { key: 'employeeType', label: '재직구분', width: 60 },
+  { key: 'assocGroup', label: '협회등록관련', children: [
+    { key: 'lifeRegistrationYn', label: '등록보험사', width: 80 },
+    { key: 'associationUniqueNumber', label: '협회등록일', width: 90 },
+  ]},
+  { key: 'personalGroup', label: '사원기본정보', children: [
+    { key: 'residentNumber', label: '주민번호', width: 110 },
+    { key: 'mobile', label: '휴대폰', width: 110 },
+    { key: 'currentZipCode', label: '우편번호', width: 70 },
+    { key: 'currentAddress1', label: '주소', width: 200 },
+    { key: 'currentAddress2', label: '상세주소', width: 150 },
+    { key: 'email', label: '이메일', width: 150 },
+    { key: 'foreignerYn', label: '내외국인', width: 70 },
+    { key: 'nationality', label: '국적', width: 70 },
+    { key: 'employeeNameEnglish', label: '영문명', width: 100 },
+    { key: 'insuranceCareer', label: '경력구분', width: 70 },
+    { key: 'qualificationTypes', label: '자격구분', width: 100 },
+  ]},
+  { key: 'variableGroup', label: '변액자격', children: [
+    { key: 'variableQualification', label: '변액유무', width: 70 },
+    { key: 'variableDate', label: '취득일', width: 80 },
+    { key: 'variableNumber', label: '자격번호', width: 100 },
+    { key: 'variableCertificateType', label: '자격증종류', width: 80 },
+  ]},
 ];
 
-const insuranceStatusColumns = [
-  { key: 'insuranceCompany', label: '보험사', width: 100 },
-  { key: 'agentCode', label: '사용인코드', width: 100 },
-  { key: 'commissionDate', label: '위촉일자', width: 100 },
-  { key: 'dismissalDate', label: '해촉일자', width: 100 },
-  { key: 'status', label: '상태', width: 80 },
+/* ── 하단 그리드: 위촉 신청 리스트 ── */
+const detailColumns = [
+  { key: 'no', label: 'NO', width: 40 },
+  { key: 'appointGroup', label: '위촉신청차수', children: [
+    { key: 'insuranceCompanyName', label: '보험사', width: 100 },
+    { key: 'commission2', label: '위촉년월', width: 80 },
+    { key: 'commission22', label: '차수', width: 50 },
+    { key: 'commissionDate', label: '위촉일', width: 90 },
+  ]},
+  { key: 'insuranceCompanySubBranchCode', label: '보험사지점코드', width: 100 },
+  { key: 'subBranchCodeCode', label: '보험사지점명', width: 100 },
+  { key: 'associationRequestYn', label: '협회신청유무', width: 90 },
+  { key: 'applicationQualification', label: '신청자격', width: 80 },
+  { key: 'variableRequestYn', label: '변액신청', width: 70 },
+  { key: 'careerCertSubmissionYn', label: '경력증명서제출여부', width: 120 },
+  { key: 'buGroup', label: '사업단', children: [
+    { key: 'buProcessingStatusCode', label: '처리상태', width: 70 },
+    { key: 'buProcessingContent', label: '처리내용', width: 120 },
+  ]},
+  { key: 'hqGroup', label: '본사', children: [
+    { key: 'hqProcessingStatusCode', label: '처리상태', width: 70 },
+    { key: 'hqProcessingContent', label: '처리내용', width: 120 },
+  ]},
 ];
 
 export default function AppointmentBranch() {
-  const [data, setData] = useState<any[]>([]);
-  const [totalCount, setTotalCount] = useState(0);
-  const [currentPage, setCurrentPage] = useState(0);
-  const [totalPages, setTotalPages] = useState(0);
+  /* ── 필터 state ── */
   const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['0000000010', '', '', '']);
-  const [startDate, setStartDate] = useState('2022-01-01');
-  const [endDate, setEndDate] = useState('2022-01-31');
-  const [statusFilter, setStatusFilter] = useState('전체');
-  const [onlyPending, setOnlyPending] = useState(false);
-  const [insurerType, setInsurerType] = useState('전체');
   const [employeeCode, setEmployeeCode] = useState('');
   const [employeeName, setEmployeeName] = useState('');
-  const [selectedOrg, setSelectedOrg] = useState<OrgTreeNode | null>(null);
-  const [selectedRow] = useState<any>(null);
-  const orgTree = useOrgTree();
+  const [insuranceCompanyCode, setInsuranceCompanyCode] = useState('');
+  const [startMonth, setStartMonth] = useState('2022-01');
+  const [endMonth, setEndMonth] = useState('2022-01');
+  const [commission2Name, setCommission2Name] = useState('');
 
-  const fetchData = (page = 0) => {
-    hrApi.getAppointments({
+  /* ── 데이터 state ── */
+  const [employees, setEmployees] = useState<any[]>([]);
+  const [details, setDetails] = useState<any[]>([]);
+  const [selectedIndex, setSelectedIndex] = useState<number | undefined>(undefined);
+  const [selectedEmployeeCode, setSelectedEmployeeCode] = useState<string | null>(null);
+
+  /* ── 상단 그리드 조회 ── */
+  const handleSearch = () => {
+    setDetails([]);
+    setSelectedIndex(undefined);
+    setSelectedEmployeeCode(null);
+
+    const sm = startMonth ? startMonth.replace('-', '') : undefined;
+    const em = endMonth ? endMonth.replace('-', '') : undefined;
+
+    hrApi.getAppointmentEmployees({
       storeCode: getStoreCode(orgValues),
-      page,
-      size: 20,
-      startDate: startDate || undefined,
-      endDate: endDate || undefined,
-      insurerType: insurerType !== '전체' ? insurerType : undefined,
+      startMonth: sm,
+      endMonth: em,
+      insuranceCompanyCode: insuranceCompanyCode || undefined,
       employeeCode: employeeCode || undefined,
       employeeName: employeeName || undefined,
     }).then((res) => {
       const result = res.data as any;
-      const items = result.content ?? result;
-      setData(items);
-      setTotalCount(result.totalElements ?? items.length);
-      setTotalPages(Math.ceil((result.totalElements ?? items.length) / 20));
-      setCurrentPage(page);
+      let items: any[] = result.content ?? result;
+
+      // 위촉접수명 프론트 필터링 (백엔드 미지원)
+      if (commission2Name) {
+        items = items.filter((r: any) =>
+          r.commission2Name && r.commission2Name.includes(commission2Name)
+        );
+      }
+
+      // 사원코드 기준 중복 제거 (상단 그리드는 사원 단위)
+      const seen = new Set<string>();
+      const unique: any[] = [];
+      for (const row of items) {
+        const ec = row.employeeCode;
+        if (ec && !seen.has(ec)) {
+          seen.add(ec);
+          unique.push(row);
+        }
+      }
+      setEmployees(unique);
     });
   };
 
-  const handleSearch = () => {
-    fetchData(0);
+  /* ── 사원 행 클릭 → 하단 상세 조회 ── */
+  const handleRowClick = (row: any, index: number) => {
+    const ec = row.employeeCode;
+    if (!ec) return;
+    setSelectedIndex(index);
+    setSelectedEmployeeCode(ec);
+
+    hrApi.getAppointmentEmployeeDetail({ employeeCode: ec }).then((res) => {
+      const result = res.data as any;
+      const items: any[] = result.content ?? result;
+      setDetails(items.map((d: any, i: number) => ({ ...d, no: i + 1 })));
+    });
   };
-
-  const handlePageChange = (page: number) => {
-    fetchData(page);
-  };
-
-  const handleOrgSelect = (node: OrgTreeNode) => {
-    setSelectedOrg(node);
-  };
-
-  const emp = selectedRow;
-
-  const personalInfoFields = [
-    [
-      { label: '사원코드', value: <FormInput value={emp?.employeeCode ?? ''} readOnly width={120} /> },
-      { label: '사원명', value: <FormInput value={emp?.employeeName ?? ''} readOnly width={100} /> },
-      { label: '주민번호', value: <FormInput value={emp?.residentNo ?? ''} readOnly width={140} /> },
-    ],
-    [
-      { label: '소속', value: <FormInput value={emp?.storeName ?? ''} readOnly width={200} /> },
-      { label: '직급', value: <FormInput value={emp?.rankCode ?? ''} readOnly width={80} /> },
-      { label: '입사일', value: <FormDate value={emp?.joinDate ?? ''} /> },
-    ],
-  ];
 
   return (
     <div className="page-content">
       <FilterArea onSearch={handleSearch}>
         <FilterRow>
-          <OrgFilter values={orgValues} onChange={setOrgValues} />
-        </FilterRow>
-        <FilterRow>
-          <RadioFilter label="보험사구분" value={insurerType} onChange={setInsurerType} options={['전체', '생보', '손보']} />
-          <RadioFilter label="상태" value={statusFilter} onChange={setStatusFilter} options={['전체', '진행중', '완료', '반려']} />
-          <DateRangeFilter label="신청기간" startDate={startDate} endDate={endDate} onStartDateChange={setStartDate} onEndDateChange={setEndDate} />
-          <CheckboxFilter label="" checked={onlyPending} onChange={setOnlyPending} text="미처리건만" />
+          <OrgFilter values={orgValues} onChange={setOrgValues} maxLevel={3} />
         </FilterRow>
         <FilterRow>
           <TextFilter label="사원코드" value={employeeCode} onChange={setEmployeeCode} width={100} />
           <TextFilter label="사원명" value={employeeName} onChange={setEmployeeName} width={100} />
+          <SelectFilter label="보험사" value={insuranceCompanyCode} onChange={setInsuranceCompanyCode} options={ALL_INSURANCE_OPTIONS} width={150} />
+        </FilterRow>
+        <FilterRow>
+          <MonthFilter label="위촉년월(시작)" value={startMonth} onChange={setStartMonth} />
+          <MonthFilter label="위촉년월(종료)" value={endMonth} onChange={setEndMonth} />
+          <TextFilter label="위촉접수명" value={commission2Name} onChange={setCommission2Name} width={150} />
         </FilterRow>
       </FilterArea>
 
-      <div className="split-layout">
-        <div className="split-left">
-          <OrgTree
-            nodes={orgTree}
-            selectedCode={selectedOrg?.storeCode}
-            onSelect={handleOrgSelect}
-          />
-        </div>
+      <DataTable
+        columns={employeeColumns}
+        data={employees}
+        title="위촉 사원 리스트"
+        totalCount={employees.length}
+        onRowClick={handleRowClick}
+        selectedIndex={selectedIndex}
+      />
 
-        <div className="split-right">
-          <FormTable title="위촉인자 개인신상" fields={personalInfoFields} />
-
-          <div className="mt-2">
-            <DataTable
-              columns={insuranceStatusColumns}
-              data={[]}
-              title="보험사위촉현황"
-              totalCount={0}
-            />
-          </div>
-
-          <div className="mt-2">
-            <div className="page-actions">
-              <button type="button" className="btn btn-primary">위촉신청서등록(지점)</button>
-              <button type="button" className="btn btn-outline-primary">위촉현황확인(지점)</button>
-            </div>
-            <DataTable
-              columns={appointmentColumns}
-              data={data}
-              title="위촉신청 목록"
-              totalCount={totalCount}
-              currentPage={currentPage}
-              totalPages={totalPages}
-              onPageChange={handlePageChange}
-            />
-          </div>
-        </div>
+      <div className="mt-2">
+        <DataTable
+          columns={detailColumns}
+          data={details}
+          title={`위촉 신청 리스트${selectedEmployeeCode ? ` (${selectedEmployeeCode})` : ''}`}
+          totalCount={details.length}
+        />
       </div>
     </div>
   );

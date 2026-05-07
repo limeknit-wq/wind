@@ -37,6 +37,8 @@ export const hrApi = {
     headquartersCode?: string;
     businessUnitCode?: string;
     branchCode?: string;
+    employeeCode?: string;
+    employeeName?: string;
     employmentType?: string;
     resignedYn?: string;
     dateFrom?: string;
@@ -118,6 +120,12 @@ export const hrApi = {
     endDate?: string;
   }) => apiClient.get('/v1/hr/generic/appointments', { params }),
 
+  /** 위촉신청관리 상세 (사업단/본사) — 관리 행 선택 시 신청 리스트 조회 */
+  getAppointmentDetail: (params: {
+    serialNumber: number;
+    storeCode?: string;
+  }) => apiClient.get('/v1/hr/generic/appointments/detail', { params }),
+
   /** 지점임대차 조회 */
   getRents: (params?: { storeCode?: string; startDate?: string; endDate?: string }) =>
     apiClient.get('/v1/hr/generic/rents', { params }),
@@ -144,20 +152,15 @@ export const hrApi = {
   /** 재정보증(서울보증) 조회 */
   getGuarantees: (params?: {
     storeCode?: string;
-    page?: number;
-    size?: number;
+    tabIndex?: string;
     startDate?: string;
     endDate?: string;
     status?: string;
-    renewalTarget?: string;
+    contractStatus?: string;
     enrollmentMethod?: string;
-    remittanceMonth?: string;
-    remittanceStatus?: string;
     category?: string;
     employeeCode?: string;
     employeeName?: string;
-    billingBaseMonth?: string;
-    renewalTargetUse?: string;
   }) => apiClient.get('/v1/hr/generic/guarantees', { params }),
 
   /** 증명서발급 조회 */
@@ -169,6 +172,9 @@ export const hrApi = {
     endDate?: string;
     certificateType?: string;
     status?: string;
+    publishedYn?: string;
+    issueEmployeeCode?: string;
+    issueEmployeeName?: string;
   }) => apiClient.get('/v1/hr/generic/certificates', { params }),
 
   /** 보험사지점코드관리(본사) 조회 */
@@ -207,17 +213,43 @@ export const hrApi = {
     buProcessingStatus?: string;
     hqProcessingStatus?: string;
     dismissalCategory?: string;
+    associationId?: string;
   }) => apiClient.get('/v1/hr/generic/resignations', { params }),
 
-  /** 보험사소속이동신청 조회 */
+  /** 퇴사신청관리 상세 (보험사별 계약 목록) */
+  getResignationDetail: (params: {
+    serialNumber: number;
+  }) => apiClient.get('/v1/hr/generic/resignations/detail', { params }),
+
+  /** 위촉신청(지점) 사원 목록 */
+  getAppointmentEmployees: (params?: {
+    storeCode?: string;
+    startMonth?: string;
+    endMonth?: string;
+    insuranceCompanyCode?: string;
+    insurerType?: string;
+    employeeCode?: string;
+    employeeName?: string;
+  }) => apiClient.get('/v1/hr/generic/appointment-employees', { params }),
+
+  /** 위촉신청(지점) 사원별 상세 (위촉신청 리스트) */
+  getAppointmentEmployeeDetail: (params: {
+    employeeCode: string;
+  }) => apiClient.get('/v1/hr/generic/appointment-employees/detail', { params }),
+
+  /** 보험사소속이동신청 조회 (사원_인사일정표 기반) */
   getInsuranceTransfers: (params?: {
     storeCode?: string;
-    page?: number;
-    size?: number;
     insuranceCompanyCode?: string;
     startDate?: string;
     endDate?: string;
   }) => apiClient.get('/v1/hr/generic/insurance-transfers', { params }),
+
+  /** 보험사소속이동신청 상세 조회 */
+  getInsuranceTransferDetail: (params: {
+    applicationSerialNumber: number;
+    storeCode?: string;
+  }) => apiClient.get('/v1/hr/generic/insurance-transfers/detail', { params }),
 
   /** 보험사지점코드신청 조회 (보험사별) */
   getInsuranceBranchCodeRequest: (params?: {
@@ -227,7 +259,15 @@ export const hrApi = {
     startDate?: string;
     endDate?: string;
     applicationCategory?: string;
+    insuranceCompanyCode?: string;
   }) => apiClient.get('/v1/hr/generic/insurance-branch-code-request', { params }),
+
+  /** 보험사지점코드신청 조회 (소속별) */
+  getInsuranceBranchCodeRequestByStore: (params?: {
+    storeCode?: string;
+    startDate?: string;
+    endDate?: string;
+  }) => apiClient.get('/v1/hr/generic/insurance-branch-code-request-by-store', { params }),
 
   /** 점포변경이력(조직변경이력) 조회 */
   getStoreChangeHistory: (params: { storeCode: string }) =>
@@ -286,6 +326,25 @@ export const hrApi = {
     size?: number;
   }) => apiClient.get<EmployeeUserInfo[]>('/v1/hr/agent-codes', { params }),
 
+  /** 사용인코드(사원) — 사원별 피벗 형식 조회 */
+  getAgentCodesByEmployee: (params?: {
+    storeCode?: string;
+    employeeCode?: string;
+    employeeName?: string;
+    agentCode?: string;
+    codeType?: string;
+  }) => apiClient.get('/v1/hr/agent-codes/by-employee', { params }),
+
+  /** 사용인코드_사업단(보험사) 조회 */
+  getAgentCodesBusinessUnit: (params?: {
+    storeCode?: string;
+    agentCode?: string;
+    employeeCode?: string;
+    employeeName?: string;
+    codeType?: string;
+    insuranceCompanyCode?: string;
+  }) => apiClient.get('/v1/hr/agent-codes/business-unit', { params }),
+
   /** 사업단(전산,비품)관리 조회 */
   getEquipment: (params?: {
     storeCode?: string;
@@ -313,10 +372,11 @@ export const hrApi = {
   /** 사용인감대장 조회 */
   getSealLedger: (params?: {
     storeCode?: string;
-    page?: number;
-    size?: number;
     startDate?: string;
     endDate?: string;
+    registrationCategory?: string;
+    employeeCode?: string;
+    processingStatus?: string;
   }) => apiClient.get('/v1/hr/generic/seal-ledger', { params }),
 
   /** 법인서류신청 조회 */
@@ -327,14 +387,17 @@ export const hrApi = {
     startDate?: string;
     endDate?: string;
     status?: string;
+    employeeCode?: string;
   }) => apiClient.get('/v1/hr/generic/corp-docs', { params }),
 
   /** 본사(전산,비품)관리 조회 */
   getHqEquipment: (params?: {
     category?: string;
     categoryDetail?: string;
+    item?: string;
     startDate?: string;
     endDate?: string;
+    status?: string;
   }) => apiClient.get('/v1/hr/generic/hq-equipment', { params }),
 
   /** FC소득신고리스트 조회 */
@@ -349,18 +412,21 @@ export const hrApi = {
   /** 재정보증이력조회 */
   getGuaranteeHistory: (params?: {
     storeCode?: string;
-    page?: number;
-    size?: number;
     renewalTarget?: string;
+    contractStatus?: string;
+    enrollmentMethod?: string;
+    employeeName?: string;
   }) => apiClient.get('/v1/hr/generic/guarantee-history', { params }),
 
   /** 법원서류관리 조회 */
   getCourtDocs: (params?: {
     storeCode?: string;
-    page?: number;
-    size?: number;
     startDate?: string;
     endDate?: string;
+    category?: string;
+    searchCondition?: string;
+    searchKeyword?: string;
+    receiverName?: string;
   }) => apiClient.get('/v1/hr/generic/court-docs', { params }),
 
   /** 사업단비번관리 조회 */
