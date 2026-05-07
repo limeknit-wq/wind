@@ -21,7 +21,7 @@ const SUB_TABS = [
 
 const columns = [
   { key: 'documentNumber', label: '신청번호', width: 90 },
-  { key: 'requestDate', label: '선정일자', width: 100 },
+  { key: 'requestDate', label: '신청일자', width: 100 },
   { key: 'contractor', label: '계약자', width: 80 },
   { key: 'birthDate', label: '계약자생년월일', width: 110 },
   { key: 'businessNumber', label: '사업자번호', width: 110 },
@@ -102,12 +102,12 @@ export default function ConfirmationPrint() {
         <FilterRow>
           <OrgFilter values={orgValues} onChange={setOrgValues} label="영업조직" />
           <DateRangeFilter
-            label="선정기간"
+            label="신청기간"
             startDate={startDate}
             endDate={endDate}
             onStartDateChange={setStartDate}
             onEndDateChange={setEndDate}
-            quickButtons={['당월', '당일', '전월', '전전월', '전체']}
+            quickButtons={['당월', '당월말', '전월', '전전월', '전체']}
           />
           <span className="filter-label">사원</span>
           <SearchInput

@@ -21,11 +21,12 @@ const SUB_TABS = ['신계약'] as const;
 
 /* ── 상세 테이블 컬럼 (메가넷 테이블 순서) ── */
 const detailColumns = [
+  { key: 'no', label: 'NO', width: 50 },
   { key: 'collectionEmployeeCode', label: '수금사원코드', width: 100 },
   { key: 'collectionEmployeeName', label: '수금사원명', width: 80 },
   { key: 'recruitEmployeeCode', label: '모집사원코드', width: 100 },
   { key: 'recruitEmployeeName', label: '모집사원명', width: 80 },
-  { key: 'no', label: 'NO', width: 50 },
+  { key: 'insurerName', label: '보험사명', width: 100 },
   { key: 'contractType', label: '생손보구분', width: 80 },
   { key: 'policyNumber', label: '증권번호', width: 120 },
   { key: 'contractorName', label: '계약자', width: 80 },
@@ -72,7 +73,7 @@ const detailColumns = [
   { key: 'contractorBirthDate', label: '생년월일', width: 90 },
   { key: 'elapsedInstallment', label: '경과회차', width: 80 },
   { key: 'associationBranchNumber', label: '협회번호', width: 90 },
-  { key: 'associationReportName', label: '협회지정명', width: 120 },
+  { key: 'associationReportName', label: '협회지점명', width: 120 },
 ];
 
 const SUM_FIELDS = ['monthlyPremium', 'actualPremium', 'convertedP1stYear', 'totalConvertedPremium'];

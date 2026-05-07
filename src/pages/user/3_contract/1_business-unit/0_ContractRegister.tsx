@@ -27,17 +27,31 @@ import {
 const SUB_TABS = ['생보,장기', '일 반'] as const;
 
 const topColumns = [
-  { key: 'contractDate', label: '계약일자', width: 100 },
+  { key: 'contractDate', label: '계약일자', width: 90 },
   { key: 'insuranceCompanyName', label: '보험사', width: 100 },
   { key: 'policyNumber', label: '증권번호', width: 120 },
   { key: 'contractorName', label: '계약자명', width: 80 },
   { key: 'actualPremium', label: '납입보험료', width: 100 },
   { key: 'insurerConvertedP1stYear', label: '원수사환산P', width: 100 },
   { key: 'convertedP1stYear', label: '환산P', width: 80 },
-  { key: 'contractStatus', label: '계약상태', width: 80 },
-  { key: 'productName', label: '상품명', width: 140 },
-  { key: 'recruitEmployeeName', label: '모집사원명', width: 90 },
-  { key: 'collectionEmployeeName', label: '수금사원명', width: 90 },
+  { key: 'totalConvertedPremium', label: '조정성적', width: 80 },
+  { key: 'productGroup', label: '상품종류', width: 80 },
+  { key: 'contractType', label: '계약구분', width: 70 },
+  { key: 'contractStatus', label: '계약상태', width: 70 },
+  { key: 'contractDetailStatus', label: '계약상세', width: 70 },
+  { key: 'receiptStatus', label: '수납상태', width: 70 },
+  { key: 'collectionEmployeeName', label: '수금사원', width: 80 },
+  { key: 'recruitEmployeeName', label: '계약사원', width: 80 },
+  { key: 'transferDate', label: '이체일', width: 70 },
+  { key: 'lastPaymentInstallment', label: '납입회차', width: 70 },
+  { key: 'lastPaymentDate', label: '최종납일', width: 90 },
+  { key: 'lastPaymentMonth', label: '최종월도', width: 80 },
+  { key: 'insuranceCompanyName2', label: '보험사', width: 100 },
+  { key: 'productName', label: '상품명', width: 200 },
+  { key: 'insuredName', label: '피보험자', width: 80 },
+  { key: 'receiptRegistration', label: '수납등록', width: 70 },
+  { key: 'insurancePeriod', label: '납기', width: 70 },
+  { key: 'taxQualification', label: '세제적격', width: 70 },
 ];
 
 const shareColumns = [
@@ -46,7 +60,6 @@ const shareColumns = [
   { key: 'employeeName', label: '사원명', width: 90 },
   { key: 'shareType', label: '공유구분', width: 80 },
   { key: 'shareRate', label: '공유율', width: 70 },
-  { key: 'remarks', label: '비고', width: 150 },
 ];
 
 const paymentHistoryColumns = [
@@ -63,6 +76,7 @@ export default function ContractRegister() {
   const [startDate, setStartDate] = useState('2022-01-01');
   const [endDate, setEndDate] = useState('2022-01-31');
   const [contractType, setContractType] = useState('all');
+  const [insuranceType, setInsuranceType] = useState('all');
   const [insuranceCompany, setInsuranceCompany] = useState('ISR101');
   const [contractStatus, setContractStatus] = useState('');
   const [paymentCycle, setPaymentCycle] = useState('');
@@ -386,8 +400,19 @@ export default function ContractRegister() {
               { label: '일반', value: '일반' },
             ]}
           />
-          <SelectFilter
+          <RadioFilter
             label="보험사"
+            name="insuranceType"
+            value={insuranceType}
+            onChange={setInsuranceType}
+            options={[
+              { label: '전체', value: 'all' },
+              { label: '생보', value: 'life' },
+              { label: '손보', value: 'nonlife' },
+            ]}
+          />
+          <SelectFilter
+            label=""
             value={insuranceCompany}
             onChange={setInsuranceCompany}
             options={ALL_INSURANCE_OPTIONS}

@@ -43,6 +43,48 @@ const columns = [
   { key: 'contractStatus', label: '계약상태', width: 80 },
   { key: 'contractDetailStatus', label: '계약상세', width: 80 },
   { key: 'receiptStatus', label: '수납상태', width: 80 },
+  { key: 'contractDate', label: '계약일자', width: 90 },
+  { key: 'paymentCycle', label: '납입방법', width: 80 },
+  { key: 'lastPaymentInstallment', label: '납입회차', width: 80 },
+  { key: 'lastPaymentDate', label: '최종납입', width: 90 },
+  { key: 'lastPaymentMonth', label: '최종월도', width: 80 },
+  { key: 'insurerProductCode', label: '보험사상품코드', width: 120 },
+  { key: 'productName', label: '상품명', width: 200 },
+  { key: 'productMiddleCategory', label: '중분류', width: 100 },
+  { key: 'productGroup', label: '상품종류', width: 80 },
+  { key: 'maturityDate', label: '보험만기', width: 90 },
+  { key: 'insurancePeriod', label: '납입기간', width: 80 },
+  { key: 'statusChangeDate', label: '상태변경일', width: 90 },
+  { key: 'businessUnitName', label: '사업단', width: 100 },
+  { key: 'headquartersName', label: '본부', width: 100 },
+  { key: 'branchName', label: '지점', width: 100 },
+  { key: 'centerName', label: '센터(팀)', width: 80 },
+  { key: 'teamName', label: '팀', width: 80 },
+  {
+    key: 'currentCollection', label: '현재수금',
+    children: [
+      { key: 'insurerCollectionAgentCode', label: '사용인코드', width: 100 },
+    ],
+  },
+  {
+    key: 'firstUpload', label: '메가넷계약 최초 업로드 사용인',
+    children: [
+      { key: 'firstUploadAgentCode', label: '사용인코드', width: 100 },
+      { key: 'firstUploadEmployeeCode', label: '사원코드', width: 90 },
+      { key: 'firstUploadEmployeeName', label: '사원명', width: 80 },
+    ],
+  },
+  { key: 'remarks', label: '비고', width: 100 },
+  { key: 'dbContractYn', label: 'DB계약여부', width: 90 },
+  { key: 'collectionMethod', label: '수금방법', width: 80 },
+  { key: 'transferDate', label: '이체일', width: 80 },
+  { key: 'elapsedInstallment', label: '경과회차', width: 80 },
+  { key: 'associationBranchNumber', label: '협회번호', width: 90 },
+  { key: 'associationBranchName', label: '협회지점명', width: 120 },
+  { key: 'contractTransferType', label: '계약이관구분', width: 100 },
+  { key: 'transferInDate', label: '전입일', width: 90 },
+  { key: 'transferOutDate', label: '전출일', width: 90 },
+  { key: 'shareCheck', label: '쉐어체크', width: 80 },
 ];
 
 const SUM_FIELDS = [
@@ -205,7 +247,7 @@ export default function ContractStatusHQ() {
             options={COLLECTION_STATUS_OPTIONS}
           />
           <SelectFilter
-            label="마관구분"
+            label="이관구분"
             value={maGwanType}
             onChange={setMaGwanType}
             options={MANAGEMENT_TRANSFER_OPTIONS}

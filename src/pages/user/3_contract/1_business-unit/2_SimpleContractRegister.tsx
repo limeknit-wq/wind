@@ -35,6 +35,7 @@ const columns = [
       { key: 'contractorMobile', label: '휴대폰', width: 120 },
     ],
   },
+  { key: 'samePersonInfo', label: '신상정보동일', width: 90 },
   {
     key: 'insuredInfo',
     label: '피보험자',
@@ -46,21 +47,30 @@ const columns = [
   },
   { key: 'partnerCompany', label: '보험사', width: 100 },
   { key: 'productName', label: '상품명', width: 140 },
+  { key: 'blank', label: '', width: 30 },
   { key: 'policyNumber', label: '증권번호', width: 120 },
   { key: 'contractDate', label: '계약일자', width: 100 },
   {
     key: 'insurancePeriod',
     label: '보험기간',
     children: [
-      { key: 'DateValue', label: '시작일자', width: 100 },
-      { key: 'maturityDate', label: '종료일자', width: 100 },
+      { key: 'insuranceStartDate', label: '시작일자', width: 100 },
+      { key: 'expiryDate', label: '종료일자', width: 100 },
     ],
   },
   { key: 'paidPremium', label: '납입보험료', width: 100 },
   { key: 'convertedPremium', label: '환산보험료', width: 100 },
-  { key: 'collectionMethod', label: '수금방법', width: 80 },
-  { key: 'transferDate', label: '이체일자', width: 90 },
   { key: 'paymentMethod', label: '납입방법', width: 80 },
+  { key: 'collectionMethod', label: '수금방법', width: 80 },
+  { key: 'collectionDate', label: '수납일', width: 90 },
+  {
+    key: 'paymentPeriod',
+    label: '납입기간',
+    children: [
+      { key: 'paymentPeriodYear', label: '년납', width: 60 },
+      { key: 'paymentPeriodTax', label: '세납', width: 60 },
+    ],
+  },
   { key: 'contractStatus', label: '계약상태', width: 80 },
   { key: 'remarks', label: '비고', width: 150 },
 ];
@@ -133,7 +143,7 @@ export default function SimpleContractRegister() {
             endDate={endDate}
             onStartDateChange={setStartDate}
             onEndDateChange={setEndDate}
-            quickButtons={['당월', '당일', '전월', '전전월', '전체']}
+            quickButtons={['당월', '당월말', '전월', '전전월', '전체']}
           />
         </FilterRow>
       </FilterArea>

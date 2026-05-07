@@ -4,7 +4,7 @@ import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
 import {
   OrgFilter,
-  DateRangeFilter,
+  MonthFilter,
   RadioFilter,
   SelectFilter,
   SearchInput,
@@ -19,64 +19,82 @@ const columns = [
     key: 'relatedEmployee',
     label: '관련사원',
     children: [
-      { key: 'contractTransferType', label: '사업단명', width: 100 },
-      { key: 'endorsementType', label: '본부명', width: 100 },
-      { key: 'receiptStatus', label: '지점명', width: 100 },
-      { key: 'recruitEmployeeCode', label: '사원코드', width: 90 },
-      { key: 'contractorName', label: '사원명', width: 80 },
-      { key: 'contractDate', label: '입사일자', width: 100 },
-      { key: 'maturityDate', label: '퇴사일자', width: 100 },
+      { key: 'businessUnitName', label: '사업단명', width: 100 },
+      { key: 'headquartersName', label: '본부명', width: 100 },
+      { key: 'subBranchName', label: '지점명', width: 100 },
+      { key: 'employeeCode', label: '사원코드', width: 90 },
+      { key: 'employeeName', label: '사원명', width: 80 },
+      { key: 'hireDate', label: '입사일자', width: 100 },
+      { key: 'resignDate', label: '퇴사일자', width: 100 },
     ],
   },
   {
     key: 'highRetentionRate',
     label: '해당월도 산출 고액계약유지율',
     children: [
-      { key: 'convertedP1stYear', label: '2회 모집고', width: 80 },
-      { key: 'convertedP2ndYear', label: '2회 유지고', width: 80 },
-      { key: 'convertedP3rdYear', label: '2회 유지율', width: 80 },
-      { key: 'mc1stYear', label: '4회 모집고', width: 80 },
-      { key: 'mc2ndYear', label: '4회 유지고', width: 80 },
-      { key: 'mc3rdYear', label: '4회 유지율', width: 80 },
-      { key: 'monthlyPremium', label: '7회 모집고', width: 80 },
-      { key: 'monthlyConvertedPremium', label: '7회 유지고', width: 80 },
-      { key: 'actualPremium', label: '7회 유지율', width: 80 },
-      { key: 'originalPremium', label: '13회 모집고', width: 80 },
-      { key: 'firstPremium', label: '13회 유지고', width: 80 },
-      { key: 'insuranceAmount', label: '13회 유지율', width: 80 },
-      { key: 'totalConvertedPremium', label: '14회 모집고', width: 80 },
-      { key: 'insurerConvertedP1stYear', label: '14회 유지고', width: 80 },
+      { key: 'recruit2', label: '2회 모집고', width: 70 },
+      { key: 'maintain2', label: '2회 유지고', width: 70 },
+      { key: 'rate2', label: '2회 유지율', width: 70 },
+      { key: 'recruit4', label: '4회 모집고', width: 70 },
+      { key: 'maintain4', label: '4회 유지고', width: 70 },
+      { key: 'rate4', label: '4회 유지율', width: 70 },
+      { key: 'recruit7', label: '7회 모집고', width: 70 },
+      { key: 'maintain7', label: '7회 유지고', width: 70 },
+      { key: 'rate7', label: '7회 유지율', width: 70 },
+      { key: 'recruit13', label: '13회 모집고', width: 70 },
+      { key: 'maintain13', label: '13회 유지고', width: 70 },
+      { key: 'rate13', label: '13회 유지율', width: 70 },
+      { key: 'recruit14', label: '14회 모집고', width: 70 },
+      { key: 'maintain14', label: '14회 유지고', width: 70 },
+      { key: 'rate14', label: '14회 유지율', width: 70 },
+      { key: 'recruit18', label: '18회 모집고', width: 70 },
+      { key: 'maintain18', label: '18회 유지고', width: 70 },
+      { key: 'rate18', label: '18회 유지율', width: 70 },
+      { key: 'recruit19', label: '19회 모집고', width: 70 },
+      { key: 'maintain19', label: '19회 유지고', width: 70 },
+      { key: 'rate19', label: '19회 유지율', width: 70 },
+      { key: 'recruit24', label: '24회 모집고', width: 70 },
+      { key: 'maintain24', label: '24회 유지고', width: 70 },
+      { key: 'rate24', label: '24회 유지율', width: 70 },
+      { key: 'recruit25', label: '25회 모집고', width: 70 },
+      { key: 'maintain25', label: '25회 유지고', width: 70 },
+      { key: 'rate25', label: '25회 유지율', width: 70 },
+    ],
+  },
+  {
+    key: 'dropRate',
+    label: '낙폭-고액계약유지율차',
+    children: [
+      { key: 'drop13_14', label: '13-14', width: 60 },
+      { key: 'drop18_19', label: '18-19', width: 60 },
+      { key: 'drop24_25', label: '24-25', width: 60 },
+    ],
+  },
+  {
+    key: 'cumulativeRate',
+    label: '고액계약통산유지율',
+    children: [
+      { key: 'cumRecruit2_6', label: '2~6회 모집고', width: 80 },
+      { key: 'cumMaintain2_6', label: '2~6회 유지고', width: 80 },
+      { key: 'cumRate2_6', label: '2~6회 유지율', width: 80 },
+      { key: 'cumRecruit2_13', label: '2~13회 모집고', width: 80 },
+      { key: 'cumMaintain2_13', label: '2~13회 유지고', width: 80 },
+      { key: 'cumRate2_13', label: '2~13회 유지율', width: 80 },
+      { key: 'cumRecruit2_19', label: '2~19회 모집고', width: 80 },
+      { key: 'cumMaintain2_19', label: '2~19회 유지고', width: 80 },
+      { key: 'cumRate2_19', label: '2~19회 유지율', width: 80 },
+      { key: 'cumRecruit2_25', label: '2~25회 모집고', width: 80 },
+      { key: 'cumMaintain2_25', label: '2~25회 유지고', width: 80 },
+      { key: 'cumRate2_25', label: '2~25회 유지율', width: 80 },
     ],
   },
 ];
 
-const footerData: Record<string, any> = {
-  contractTransferType: '합계',
-  endorsementType: '',
-  receiptStatus: '',
-  recruitEmployeeCode: '',
-  contractorName: '',
-  contractDate: '',
-  maturityDate: '',
-  convertedP1stYear: '0',
-  convertedP2ndYear: '0',
-  convertedP3rdYear: '0.00%',
-  mc1stYear: '0',
-  mc2ndYear: '0',
-  mc3rdYear: '0.00%',
-  monthlyPremium: '0',
-  monthlyConvertedPremium: '0',
-  actualPremium: '0.00%',
-  originalPremium: '0',
-  firstPremium: '0',
-  insuranceAmount: '0.00%',
-  totalConvertedPremium: '0',
-  insurerConvertedP1stYear: '0',
-};
+const footerData: Record<string, any> = { businessUnitName: '합계' };
 
 export default function RetentionHigh() {
   const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['0000000010', '', '', '']);
-  const [targetMonth, setTargetMonth] = useState('202201');
+  const [targetMonth, setTargetMonth] = useState('2022-01');
   const [employee, setEmployee] = useState('');
   const [insuranceType, setInsuranceType] = useState('all');
   const [insuranceCompany, setInsuranceCompany] = useState('ISR101');
@@ -108,13 +126,10 @@ export default function RetentionHigh() {
       <FilterArea onSearch={handleSearch} showExcel showCsv>
         <FilterRow>
           <OrgFilter values={orgValues} onChange={setOrgValues} />
-          <DateRangeFilter
+          <MonthFilter
             label="해당월"
-            startDate={targetMonth}
-            endDate={targetMonth}
-            onStartDateChange={setTargetMonth}
-            onEndDateChange={setTargetMonth}
-            quickButtons={['당월', '전월', '전전월']}
+            value={targetMonth}
+            onChange={setTargetMonth}
           />
           <span className="filter-label">사원</span>
           <SearchInput
@@ -162,12 +177,7 @@ export default function RetentionHigh() {
         </FilterRow>
       </FilterArea>
 
-      <div className="section-title mt-3">
-        <span>조회건수</span>
-        <span className="record-count">[총 0 건]</span>
-      </div>
-
-      <div className="info-text">
+      <div className="info-text mt-3">
         · 유지율을 클릭하면 상세내역을 볼 수 있습니다.
       </div>
 

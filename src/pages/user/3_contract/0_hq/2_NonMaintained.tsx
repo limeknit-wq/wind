@@ -15,17 +15,17 @@ import { ALL_INSURANCE_OPTIONS } from '../../../../constants/options';
 import { getStoreCode } from '../../../../components/shared/FilterField';
 
 const columns = [
-  { key: 'no', label: 'No', width: 50 },
+  { key: 'no', label: 'NO', width: 50 },
   {
     key: 'collectionEmployeeInfo',
-    label: '수금원정보',
+    label: '수금인정보',
     children: [
       { key: 'businessUnitName', label: '사업단', width: 80 },
       { key: 'headquartersName', label: '본부', width: 80 },
       { key: 'subBranchName', label: '지점', width: 80 },
       { key: 'centerName', label: '센터(팀)', width: 80 },
       { key: 'teamName', label: '팀', width: 60 },
-      { key: 'collectionEmployeeCode', label: '실원', width: 60 },
+      { key: 'collectionEmployeeCode', label: '사원코드', width: 80 },
       { key: 'collectionEmployeeName', label: '사원명', width: 80 },
     ],
   },
@@ -37,13 +37,12 @@ const columns = [
   { key: 'productName', label: '상품명', width: 140 },
   { key: 'paymentCycle', label: '납입주기', width: 70 },
   { key: 'contractorName', label: '계약자', width: 80 },
-  { key: 'originalPremium', label: '보험료', width: 100 },
   { key: 'insuredName', label: '피보험자', width: 80 },
-  { key: 'lastPaymentDate', label: '최종납입일', width: 100 },
-  { key: 'lastPaymentMonth', label: '최종납입월', width: 80 },
-  { key: 'paymentDueName', label: '납입방법', width: 80 },
+  { key: 'originalPremium', label: '보험료', width: 100 },
+  { key: 'lastPaymentMonth', label: '최종납입월분', width: 100 },
+  { key: 'lastPaymentInstallment', label: '최종납입회차', width: 80 },
+  { key: 'paymentPeriod', label: '납입기간', width: 80 },
   { key: 'insurancePeriod', label: '보험기간', width: 80 },
-  { key: 'maturityDate', label: '만기일', width: 100 },
 ];
 
 const footerData: Record<string, any> = {
@@ -63,13 +62,12 @@ const footerData: Record<string, any> = {
   productName: '',
   paymentCycle: '',
   contractorName: '',
-  originalPremium: '0',
   insuredName: '',
-  lastPaymentDate: '',
+  originalPremium: '0',
   lastPaymentMonth: '',
-  paymentDueName: '',
+  lastPaymentInstallment: '',
+  paymentPeriod: '',
   insurancePeriod: '',
-  maturityDate: '',
 };
 
 export default function NonMaintained() {
@@ -138,6 +136,7 @@ export default function NonMaintained() {
             onChange={setCollectionStatusVal}
             options={[
               { label: '연체', value: '연체' },
+              { label: '실효예정', value: '실효예정' },
               { label: '실효', value: '실효' },
             ]}
           />

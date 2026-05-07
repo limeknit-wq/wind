@@ -101,15 +101,15 @@ export const contractApi = {
   /** 수금계약조회 - 수납정보 목록 조회 */
   getCollections: (params?: {
     storeCode?: string;
-    insuranceCompany?: string;
+    lastPaymentMonth?: string;
+    insuranceTypeCode?: string;
+    insuranceCompanyCode?: string;
     policyNumber?: string;
-    employeeCode?: string;
-    collectionDateFrom?: string;
-    collectionDateTo?: string;
+    contractStatus?: string;
+    contractorName?: string;
+    insuredName?: string;
     recruitEmployeeCode?: string;
     collectionEmployeeCode?: string;
-    collectionStatus?: string;
-    contractor?: string;
     page?: number;
     size?: number;
   }) => apiClient.get<PageResponse<CollectionInfo>>('/v1/contract/collections', { params }),
