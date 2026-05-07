@@ -369,19 +369,18 @@ public class HrGenericController {
     @GetMapping("/guarantees")
     public GenericPageResponse getGuarantees(
             @RequestParam(required = false) String storeCode,
+            @RequestParam(required = false, defaultValue = "0") String tabIndex,
             @RequestParam(required = false) String startDate,
             @RequestParam(required = false) String endDate,
             @RequestParam(required = false) String status,
             @RequestParam(required = false) String contractStatus,
-            @RequestParam(required = false) String renewalTarget,
             @RequestParam(required = false) String enrollmentMethod,
             @RequestParam(required = false) String category,
             @RequestParam(required = false) String employeeCode,
-            @RequestParam(required = false) String employeeName,
-            @RequestParam(required = false) String renewalTargetUse) {
+            @RequestParam(required = false) String employeeName) {
         List<Map<String, Object>> list = hrGenericService.getGuarantees(
-                storeCode, startDate, endDate, status, contractStatus, renewalTarget,
-                enrollmentMethod, category, employeeCode, employeeName, renewalTargetUse);
+                storeCode, tabIndex, startDate, endDate, status, contractStatus,
+                enrollmentMethod, category, employeeCode, employeeName);
         return GenericPageResponse.success(list, (long) list.size(), 1, list.size(), 0);
     }
 
@@ -473,33 +472,14 @@ public class HrGenericController {
 
     @GetMapping("/corp-docs")
     public GenericPageResponse getCorpDocs(
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int size,
             @RequestParam(required = false) String storeCode,
             @RequestParam(required = false) String startDate,
             @RequestParam(required = false) String endDate,
-            @RequestParam(required = false) String status) {
-        Specification<com.appdoggaebi.megaliferootback.hr.domain.entity.EmployeeBODocumentApplication> spec = Specification.where(null);
-        if (storeCode != null && !storeCode.isEmpty()) {
-            Set<String> empCodes = organizationService.resolveEmployeeCodesByStoreCode(storeCode);
-            if (empCodes != null && !empCodes.isEmpty()) {
-                spec = spec.and((root, query, cb) -> root.get("applicationEmployeeCode").in(empCodes));
-            }
-        }
-        String normFrom = startDate != null ? startDate.replace("-", "") : null;
-        String normTo = endDate != null ? endDate.replace("-", "") : null;
-        if (normFrom != null && !normFrom.isEmpty()) {
-            final String from = normFrom;
-            spec = spec.and((root, query, cb) -> cb.greaterThanOrEqualTo(root.get("requestDate"), from));
-        }
-        if (normTo != null && !normTo.isEmpty()) {
-            final String to = normTo;
-            spec = spec.and((root, query, cb) -> cb.lessThanOrEqualTo(root.get("requestDate"), to));
-        }
-        if (status != null && !status.isEmpty()) {
-            spec = spec.and((root, query, cb) -> cb.equal(root.get("ProcessingStatus"), status));
-        }
-        return queryPage(corpDocsRepository.findAll(spec, PageRequest.of(page, size)));
+            @RequestParam(required = false) String status,
+            @RequestParam(required = false) String employeeCode) {
+        List<Map<String, Object>> list = hrGenericService.getCorpDocs(
+                storeCode, startDate, endDate, status, employeeCode);
+        return GenericPageResponse.success(list, (long) list.size(), 1, list.size(), 0);
     }
 
     // ── 본사(전산,비품)관리 ──
@@ -508,10 +488,12 @@ public class HrGenericController {
     public GenericPageResponse getHqEquipment(
             @RequestParam(required = false) String category,
             @RequestParam(required = false) String categoryDetail,
+            @RequestParam(required = false) String item,
             @RequestParam(required = false) String startDate,
-            @RequestParam(required = false) String endDate) {
+            @RequestParam(required = false) String endDate,
+            @RequestParam(required = false) String status) {
         List<Map<String, Object>> list = hrGenericService.getHqEquipment(
-                category, categoryDetail, startDate, endDate);
+                category, categoryDetail, item, startDate, endDate, status);
         return GenericPageResponse.success(list, (long) list.size(), 1, list.size(), 0);
     }
 

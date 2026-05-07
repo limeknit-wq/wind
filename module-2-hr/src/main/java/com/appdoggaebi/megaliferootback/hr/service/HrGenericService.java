@@ -51,6 +51,8 @@ public class HrGenericService {
     private final EmployeeInsuranceCompanySSODDetailRepository ssodDetailRepository;
     private final EmployeeCommission2ManagementApplicationRepository appointmentApplicationRepository;
     private final EmployeeOSOJPRepository osojpRepository;
+    private final EmployeeHChJManagementDetailRepository resignationDetailRepository;
+    private final EmployeeBODocumentApplicationRepository corpDocsRepository;
     private final OrganizationService organizationService;
     private final EntityManager entityManager;
 
@@ -654,7 +656,8 @@ public class HrGenericService {
             row.put("employeeCode", d.getEmployeeCode());
             row.put("employeeName", emp != null ? emp.getEmployeeName() : "");
             row.put("employeeType", mapEmployeeType(emp != null ? emp.getEmployeeType() : ""));
-            row.put("rankName", rankNameMap.getOrDefault(emp != null ? emp.getRankCode() : "", emp != null ? emp.getRankCode() : ""));
+            String rankCode = (emp != null && emp.getRankCode() != null) ? emp.getRankCode() : "";
+            row.put("rankName", rankCode.isEmpty() ? "" : rankNameMap.getOrDefault(rankCode, rankCode));
             row.put("dismissalRequestDate", d.getColUnnamed());
             row.put("contractCount", contractCountMap.getOrDefault(d.getSerialNumber(), 0));
             row.put("lifeCollectionEmployeeCode", d.getCollectionEmployeeCode());
@@ -672,46 +675,102 @@ public class HrGenericService {
     }
 
     // ── 퇴사신청관리 상세 (보험사별 계약 목록) ──
+    // 기준 테이블: 사원_해촉자관리_보험사 (해촉대상사원코드로 조회)
+    // 해촉일련번호 → 사원_해촉자관리에서 사원코드 확인 → 사원_해촉자관리_보험사에서 조회
 
     public List<Map<String, Object>> getResignationDetail(Integer serialNumber) {
-        Specification<EmployeeHChJManagementInsuranceCompany> spec = (root, query, cb) ->
-                cb.equal(root.get("InsuranceCompanyProcessing_SerialNumber"), serialNumber);
-        List<EmployeeHChJManagementInsuranceCompany> results = insuranceDismissalRepository.findAll(spec);
+        // 1. 사원_해촉자관리에서 해촉일련번호로 사원코드 확인
+        Specification<EmployeeHChJManagement> mgmtSpec = (root, query, cb) ->
+                cb.equal(root.get("SerialNumber"), serialNumber);
+        List<EmployeeHChJManagement> mgmtList = dismissalRepository.findAll(mgmtSpec);
+        if (mgmtList.isEmpty()) return List.of();
 
+        EmployeeHChJManagement mgmt = mgmtList.get(0);
+        String dismissedEmpCode = mgmt.getEmployeeCode();
+        String hqApproval = "02".equals(mgmt.getProcessingStatus()) ? "Y" : "N";
+        String buApproval = "02".equals(mgmt.getBusinessUnitCode_ProcessingStatus()) ? "Y" : "N";
+
+        // 2. 사원_해촉자관리_보험사에서 해촉대상사원코드로 조회
+        Specification<EmployeeHChJManagementInsuranceCompany> icSpec = (root, query, cb) ->
+                cb.equal(root.get("EmployeeCode"), dismissedEmpCode);
+        List<EmployeeHChJManagementInsuranceCompany> results = insuranceDismissalRepository.findAll(icSpec);
+
+        if (results.isEmpty()) return List.of();
+
+        // 3. 보험사명 매핑
         Map<String, String> insurerNameMap = organizationService.getInsuranceCompanyNameMap();
 
+        // 4. 사원정보 조회 (해촉사원 + 수금이관대상자)
         Set<String> empCodes = new HashSet<>();
-        String dismissedEmpCode = null;
+        empCodes.add(dismissedEmpCode);
         for (EmployeeHChJManagementInsuranceCompany ic : results) {
-            if (dismissedEmpCode == null && isNotBlank(ic.getEmployeeCode())) {
-                dismissedEmpCode = ic.getEmployeeCode();
-            }
-            if (isNotBlank(ic.getEmployeeCode())) empCodes.add(ic.getEmployeeCode());
             if (isNotBlank(ic.getInsuranceCompanyCollectionTransfer_EmployeeCode())) {
                 empCodes.add(ic.getInsuranceCompanyCollectionTransfer_EmployeeCode());
             }
         }
         Map<String, Employee> empMap = batchEmployees(empCodes);
 
+        // 5. 협회등록정보 (사원상세2)
         Map<String, EmployeeDetail2> detail2Map = new HashMap<>();
-        if (dismissedEmpCode != null) {
-            employeeDetail2Repository.findByEmployeeCodeIn(List.of(dismissedEmpCode))
-                    .forEach(d -> detail2Map.putIfAbsent(d.getEmployeeCode(), d));
+        employeeDetail2Repository.findByEmployeeCodeIn(List.of(dismissedEmpCode))
+                .forEach(d -> detail2Map.putIfAbsent(d.getEmployeeCode(), d));
+
+        Employee dismissedEmp = empMap.get(dismissedEmpCode);
+
+        // 6. 점포 정보 (사업단명/본부명/지점명)
+        String buName = "", hqName = "", brName = "";
+        if (dismissedEmp != null && isNotBlank(dismissedEmp.getDirectStore())) {
+            Map<String, StoreMaster> storeMap = loadStoresWithAncestors(Set.of(dismissedEmp.getDirectStore()));
+            String[] hierarchy = resolveStoreHierarchy(storeMap, dismissedEmp.getDirectStore());
+            buName = hierarchy[0];
+            hqName = hierarchy[1];
+            brName = hierarchy[2];
         }
 
-        Employee dismissedEmp = dismissedEmpCode != null ? empMap.get(dismissedEmpCode) : null;
-        final String finalDismissedEmpCode = dismissedEmpCode;
+        // 7. 보험사 순서 매핑
+        Map<String, Integer> insurerOrderMap = buildInsurerOrderMap();
+
+        // 8. 수금이관대상자_사용인코드는 사원_해촉자관리_상세에서 가져옴
+        List<EmployeeHChJManagementDetail> detailList = resignationDetailRepository.findBySerialNumber(serialNumber);
+        Map<String, EmployeeHChJManagementDetail> detailMap = new HashMap<>();
+        for (EmployeeHChJManagementDetail d : detailList) {
+            detailMap.put(d.getInsuranceCompanyCode(), d);
+        }
+
+        final String finalHqApproval = hqApproval;
+        final String finalBuApproval = buApproval;
+        final String finalBuName = buName;
+        final String finalHqName = hqName;
+        final String finalBrName = brName;
 
         return results.stream().map(ic -> {
             Map<String, Object> row = new LinkedHashMap<>();
             String icc = ic.getInsuranceCompanyCode();
 
+            row.put("serialNumber", serialNumber);
+            row.put("employeeCode", ic.getEmployeeCode());
+            row.put("insuranceCompanyCode", icc);
+            row.put("employeeName", dismissedEmp != null ? dismissedEmp.getEmployeeName() : "");
+            row.put("businessUnitName", finalBuName);
+            row.put("headquartersName", finalHqName);
+            row.put("branchName", finalBrName);
             row.put("insuranceCompanyName", insurerNameMap.getOrDefault(icc, icc != null ? icc : ""));
+
             row.put("agentCode", ic.getAgentCode());
             row.put("appointmentDate", ic.getAgentCommissionDate());
             row.put("dismissalDate", ic.getAgentDismissalDate());
 
-            EmployeeDetail2 det2 = finalDismissedEmpCode != null ? detail2Map.get(finalDismissedEmpCode) : null;
+            row.put("contractCount", ic.getInsuranceCompanyCollectionTransfer_ContractCount());
+
+            Employee transferEmp = empMap.get(ic.getInsuranceCompanyCollectionTransfer_EmployeeCode());
+            row.put("transferEmployeeCode", ic.getInsuranceCompanyCollectionTransfer_EmployeeCode());
+            row.put("transferEmployeeName", transferEmp != null ? transferEmp.getEmployeeName() : "");
+
+            row.put("hqApproval", finalHqApproval);
+            row.put("buApproval", finalBuApproval);
+
+            // 협회등록정보
+            EmployeeDetail2 det2 = detail2Map.get(dismissedEmpCode);
             String assocInsurer = "", assocQual = "";
             if (det2 != null) {
                 if (icc != null && icc.startsWith("ISR2")) {
@@ -726,18 +785,45 @@ public class HrGenericService {
             row.put("associationQualification", assocQual);
             row.put("variableQualification", dismissedEmp != null && dismissedEmp.getVariableQualification() != null
                     ? dismissedEmp.getVariableQualification() : "");
-            row.put("contractCount", ic.getInsuranceCompanyCollectionTransfer_ContractCount());
+
+            // 수금이관대상자 변액자격
+            row.put("transferVariableQualification", ic.getInsuranceCompanyCollectionTransfer_VariableQualification());
+
+            // 수금이관대상자 초기여부
+            row.put("transferInitialYn", "N");
+
             row.put("fullTransferYn", ic.getInsuranceCompanyCollectionTransfer_Yn());
 
-            Employee transferEmp = empMap.get(ic.getInsuranceCompanyCollectionTransfer_EmployeeCode());
-            row.put("transferEmployeeCode", ic.getInsuranceCompanyCollectionTransfer_EmployeeCode());
-            row.put("transferEmployeeName", transferEmp != null ? transferEmp.getEmployeeName() : "");
-            row.put("transferAgentCode", ic.getInsuranceCompanyCollectionTransfer_AgentCode());
-            row.put("transferVariableQualification", ic.getInsuranceCompanyCollectionTransfer_VariableQualification());
-            row.put("collectionTransferMethod", ic.getCollectionTransferMethod() != null ? ic.getCollectionTransferMethod() : "");
+            // 수금이관대상자_사용인코드 — 상세 테이블에서
+            EmployeeHChJManagementDetail detail = detailMap.get(icc);
+            row.put("transferAgentCode", detail != null ? detail.getCollectionTransfer_AgentCode()
+                    : (ic.getInsuranceCompanyCollectionTransfer_AgentCode() != null ? ic.getInsuranceCompanyCollectionTransfer_AgentCode() : ""));
+
+            // 보험사순서
+            row.put("insurerOrder", insurerOrderMap.getOrDefault(icc, 999));
+
+            // 보험사별수금방법
+            row.put("collectionTransferMethod", "");
 
             return row;
-        }).toList();
+        }).sorted(Comparator.comparingInt(r -> (Integer) r.getOrDefault("insurerOrder", 999)))
+        .toList();
+    }
+
+    private Map<String, Integer> buildInsurerOrderMap() {
+        Map<String, Integer> map = new LinkedHashMap<>();
+        map.put("ISR101", 101); map.put("ISR102", 102); map.put("ISR103", 103);
+        map.put("ISR104", 104); map.put("ISR105", 105); map.put("ISR106", 106);
+        map.put("ISR107", 107); map.put("ISR108", 108); map.put("ISR109", 109);
+        map.put("ISR110", 110); map.put("ISR111", 111); map.put("ISR112", 112);
+        map.put("ISR113", 113); map.put("ISR114", 114); map.put("ISR116", 116);
+        map.put("ISR117", 117); map.put("ISR118", 118); map.put("ISR119", 119);
+        map.put("ISR120", 120); map.put("ISR121", 121); map.put("ISR122", 122);
+        map.put("ISR201", 201); map.put("ISR202", 202); map.put("ISR203", 203);
+        map.put("ISR204", 204); map.put("ISR205", 205); map.put("ISR206", 206);
+        map.put("ISR207", 207); map.put("ISR208", 208); map.put("ISR209", 209);
+        map.put("ISR210", 210); map.put("ISR212", 212);
+        return map;
     }
 
     // ── 보험사해촉신청 ──
@@ -1145,6 +1231,7 @@ public class HrGenericService {
             for (List<String> chunk : partition(orgEmployeeCodes, 1000)) {
                 Specification<EmployeeJNameSIssueApplication> chunkSpec = (root, query, cb) -> {
                     List<Predicate> predicates = new ArrayList<>();
+                    predicates.add(cb.or(cb.notEqual(root.get("deletedYn"), "T"), cb.isNull(root.get("deletedYn"))));
                     addGte(predicates, cb, root.get("requestDate"), startDate);
                     addLte(predicates, cb, root.get("requestDate"), endDate);
                     addEqual(predicates, cb, root.get("NameKind"), certificateType);
@@ -1168,6 +1255,7 @@ public class HrGenericService {
         } else {
             Specification<EmployeeJNameSIssueApplication> spec = (root, query, cb) -> {
                 List<Predicate> predicates = new ArrayList<>();
+                predicates.add(cb.or(cb.notEqual(root.get("deletedYn"), "T"), cb.isNull(root.get("deletedYn"))));
                 addGte(predicates, cb, root.get("requestDate"), startDate);
                 addLte(predicates, cb, root.get("requestDate"), endDate);
                 addEqual(predicates, cb, root.get("NameKind"), certificateType);
@@ -1255,13 +1343,13 @@ public class HrGenericService {
     // ── 서울보증보험관리 (가입현황) ──
 
     public List<Map<String, Object>> getGuarantees(
-            String storeCode, String startDate, String endDate,
-            String status, String contractStatus, String renewalTarget,
+            String storeCode, String tabIndex, String startDate, String endDate,
+            String status, String contractStatus,
             String enrollmentMethod, String category,
-            String employeeCode, String employeeName,
-            String renewalTargetUse) {
+            String employeeCode, String employeeName) {
 
         final Set<String> orgEmployeeCodes = resolveOrgEmployeeCodes(storeCode);
+        final int tab = parseTabIndex(tabIndex);
 
         List<EmployeeJInfoJ> allResults;
         if (orgEmployeeCodes != null && orgEmployeeCodes.size() > 2000) {
@@ -1269,14 +1357,12 @@ public class HrGenericService {
             for (List<String> chunk : partition(orgEmployeeCodes, 2000)) {
                 Specification<EmployeeJInfoJ> chunkSpec = (root, query, cb) -> {
                     List<Predicate> predicates = new ArrayList<>();
-                    addGte(predicates, cb, root.get("requestDate"), startDate);
-                    addLte(predicates, cb, root.get("requestDate"), endDate);
+                    addGuaranteeTabFilter(predicates, cb, root, tab, startDate, endDate);
                     addEqual(predicates, cb, root.get("Status"), status);
                     addEqual(predicates, cb, root.get("insuranceContractStatus"), contractStatus);
                     addEqual(predicates, cb, root.get("colUnnamed"), enrollmentMethod);
                     addEqual(predicates, cb, root.get("Category"), category);
                     addEqual(predicates, cb, root.get("employeeCode"), employeeCode);
-                    addGuaranteeRenewalFilter(predicates, cb, root, renewalTarget);
                     predicates.add(root.get("employeeCode").in(chunk));
                     return cb.and(predicates.toArray(new Predicate[0]));
                 };
@@ -1287,14 +1373,12 @@ public class HrGenericService {
         } else {
             Specification<EmployeeJInfoJ> spec = (root, query, cb) -> {
                 List<Predicate> predicates = new ArrayList<>();
-                addGte(predicates, cb, root.get("requestDate"), startDate);
-                addLte(predicates, cb, root.get("requestDate"), endDate);
+                addGuaranteeTabFilter(predicates, cb, root, tab, startDate, endDate);
                 addEqual(predicates, cb, root.get("Status"), status);
                 addEqual(predicates, cb, root.get("insuranceContractStatus"), contractStatus);
                 addEqual(predicates, cb, root.get("colUnnamed"), enrollmentMethod);
                 addEqual(predicates, cb, root.get("Category"), category);
                 addEqual(predicates, cb, root.get("employeeCode"), employeeCode);
-                addGuaranteeRenewalFilter(predicates, cb, root, renewalTarget);
                 if (orgEmployeeCodes != null && !orgEmployeeCodes.isEmpty()) {
                     predicates.add(root.get("employeeCode").in(orgEmployeeCodes));
                 }
@@ -1473,16 +1557,27 @@ public class HrGenericService {
         }).toList();
     }
 
+    // ── 법인서류신청 ──
+
+    public List<Map<String, Object>> getCorpDocs(
+            String storeCode, String startDate, String endDate,
+            String status, String employeeCode) {
+        // TODO: implement
+        return new ArrayList<>();
+    }
+
     // ── 본사(전산,비품)관리 ──
 
     public List<Map<String, Object>> getHqEquipment(
             String category, String categoryDetail,
-            String startDate, String endDate) {
+            String item, String startDate, String endDate, String status) {
 
         Specification<StoreAssetEquipmentManagement> spec = (root, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
             addEqual(predicates, cb, root.get("category"), category);
             addEqual(predicates, cb, root.get("categoryDetail"), categoryDetail);
+            addEqual(predicates, cb, root.get("item"), item);
+            addEqual(predicates, cb, root.get("status"), status);
             // 구입년월 is YYYYMM format (length 10 but stores like "200101")
             addGte(predicates, cb, root.get("colUnnamed"), startDate);
             addLte(predicates, cb, root.get("colUnnamed"), endDate);
@@ -1522,74 +1617,58 @@ public class HrGenericService {
 
     // ── FC소득신고리스트 ──
 
+    @SuppressWarnings("unchecked")
     public List<Map<String, Object>> getFcIncomeReport(
             String storeCode, String startDate, String endDate) {
 
-        // 0000000010(메가라이프)도 반드시 조직필터 적용 (다른 회사 데이터 제외)
-        final Set<String> orgEmployeeCodes = resolveOrgEmployeeCodesForced(storeCode);
+        // 2-CTE: OrgTree(조직트리 BFS) → OrgEmployees(DISTINCT 사원코드) → 원천징수 JOIN
+        // OrgEmployees에서 DISTINCT 처리하여 점포코드/직상점포 양쪽 매칭 중복 방지
+        StringBuilder sql = new StringBuilder();
+        sql.append("WITH OrgTree AS ( ");
+        sql.append("  SELECT 점포코드 FROM 점포마스터 WHERE 점포코드 = :storeCode ");
+        sql.append("  UNION ALL ");
+        sql.append("  SELECT p.점포코드 FROM 점포마스터 p JOIN OrgTree o ON p.직상점포코드 = o.점포코드 ");
+        sql.append("), ");
+        sql.append("OrgEmployees AS ( ");
+        sql.append("  SELECT DISTINCT e.사원코드, ISNULL(NULLIF(e.직상점포,''), e.점포코드) as empStore ");
+        sql.append("  FROM 사원마스터 e ");
+        sql.append("  WHERE e.점포코드 IN (SELECT 점포코드 FROM OrgTree) ");
+        sql.append("     OR e.직상점포 IN (SELECT 점포코드 FROM OrgTree) ");
+        sql.append(") ");
+        sql.append("SELECT w.사원코드, w.성명, w.귀속년월, w.과표, w.소득세, w.주민세, w.세액계, oe.empStore ");
+        sql.append("FROM 사원_원천징수 w ");
+        sql.append("JOIN OrgEmployees oe ON w.사원코드 = oe.사원코드 ");
+        sql.append("WHERE 1=1 ");
+        if (isNotBlank(startDate)) sql.append("AND w.귀속년월 >= :startDate ");
+        if (isNotBlank(endDate)) sql.append("AND w.귀속년월 <= :endDate ");
 
-        List<EmployeeWithholdingCollection2> allResults;
-        if (orgEmployeeCodes != null && orgEmployeeCodes.size() > 2000) {
-            allResults = new ArrayList<>();
-            for (List<String> chunk : partition(orgEmployeeCodes, 2000)) {
-                Specification<EmployeeWithholdingCollection2> chunkSpec = (root, query, cb) -> {
-                    List<Predicate> predicates = new ArrayList<>();
-                    addGte(predicates, cb, root.get("colUnnamed"), startDate);
-                    addLte(predicates, cb, root.get("colUnnamed"), endDate);
-                    predicates.add(root.get("employeeCode").in(chunk));
-                    return cb.and(predicates.toArray(new Predicate[0]));
-                };
-                allResults.addAll(withholdingRepository.findAll(chunkSpec));
-            }
-            Set<Integer> seen = new HashSet<>();
-            allResults.removeIf(r -> !seen.add(r.getSerialNumber()));
-        } else {
-            Specification<EmployeeWithholdingCollection2> spec = (root, query, cb) -> {
-                List<Predicate> predicates = new ArrayList<>();
-                addGte(predicates, cb, root.get("colUnnamed"), startDate);
-                addLte(predicates, cb, root.get("colUnnamed"), endDate);
-                if (orgEmployeeCodes != null && !orgEmployeeCodes.isEmpty()) {
-                    predicates.add(root.get("employeeCode").in(orgEmployeeCodes));
-                }
-                return cb.and(predicates.toArray(new Predicate[0]));
-            };
-            allResults = withholdingRepository.findAll(spec);
-        }
+        var query = entityManager.createNativeQuery(sql.toString());
+        query.setParameter("storeCode", storeCode);
+        if (isNotBlank(startDate)) query.setParameter("startDate", startDate);
+        if (isNotBlank(endDate)) query.setParameter("endDate", endDate);
 
-        Set<String> empCodes = allResults.stream()
-                .map(EmployeeWithholdingCollection2::getEmployeeCode)
-                .filter(this::isNotBlank)
-                .collect(Collectors.toSet());
-        Map<String, Employee> empMap = batchEmployees(empCodes);
+        List<Object[]> rows = query.getResultList();
 
-        // 조직 계층 enrichment: 직상점포 → 루트까지 BFS로 모든 ancestor 로드
-        Set<String> storeCodes = new HashSet<>();
-        empMap.values().forEach(emp -> {
-            if (isNotBlank(emp.getDirectStore())) storeCodes.add(emp.getDirectStore());
-            if (isNotBlank(emp.getStoreCode())) storeCodes.add(emp.getStoreCode());
-        });
-        Map<String, StoreMaster> storeMap = loadStoresWithAncestors(storeCodes);
+        // 전체 점포 1회 로드 → 메모리 hierarchy 순회 (DB 왕복 0회)
+        Map<String, StoreMaster> allStores = storeMasterRepository.findAll().stream()
+                .collect(Collectors.toMap(StoreMaster::getStoreCode, Function.identity(), (a, b) -> a));
 
-        return allResults.stream().map(w -> {
+        return rows.stream().map(r -> {
             Map<String, Object> row = new LinkedHashMap<>();
-            Employee emp = empMap.get(w.getEmployeeCode());
-            // 5-level hierarchy
-            String empStoreCode = emp != null
-                    ? (isNotBlank(emp.getDirectStore()) ? emp.getDirectStore() : emp.getStoreCode())
-                    : null;
-            String[] hierarchy = resolveStoreHierarchy(storeMap, empStoreCode);
+            String empStore = r[7] != null ? r[7].toString().trim() : null;
+            String[] hierarchy = resolveStoreHierarchy(allStores, empStore);
             row.put("businessUnitName", hierarchy[0]);
             row.put("headquartersName", hierarchy[1]);
             row.put("branchName", hierarchy[2]);
             row.put("centerTeamName", hierarchy[3]);
             row.put("teamName", hierarchy[4]);
-            row.put("employeeCode", w.getEmployeeCode());
-            row.put("employeeName", w.getName());
-            row.put("attributionMonth", w.getColUnnamed());
-            row.put("taxBase", w.getColUnnamed2());
-            row.put("incomeTax", w.getIncomeTax());
-            row.put("residentTax", w.getResidentTax());
-            row.put("taxTotal", w.getColUnnamed3());
+            row.put("employeeCode", r[0] != null ? r[0].toString().trim() : "");
+            row.put("employeeName", r[1] != null ? r[1].toString().trim() : "");
+            row.put("attributionMonth", r[2] != null ? r[2].toString().trim() : "");
+            row.put("taxBase", r[3]);
+            row.put("incomeTax", r[4]);
+            row.put("residentTax", r[5]);
+            row.put("taxTotal", r[6]);
             return row;
         }).toList();
     }
@@ -2472,12 +2551,33 @@ public class HrGenericService {
         return codes;
     }
 
-    private void addGuaranteeRenewalFilter(List<Predicate> predicates,
+    private int parseTabIndex(String tabIndex) {
+        if (tabIndex == null) return 0;
+        try { return Integer.parseInt(tabIndex); } catch (NumberFormatException e) { return 0; }
+    }
+
+    private void addGuaranteeTabFilter(List<Predicate> predicates,
             jakarta.persistence.criteria.CriteriaBuilder cb,
-            jakarta.persistence.criteria.Root<EmployeeJInfoJ> root, String renewalTarget) {
-        // MegaNet(FPSuretyInsurance_01_s)은 갱신대상을 데이터 필터로 사용하지 않음
-        // Fiddler 검증: 갱신대상=202201 시 4124건 반환, 보험종료일 분포가 202201 전후 모두 포함
-        // → 갱신대상은 표시/하이라이트 용도이며 WHERE 절 필터가 아님
+            jakarta.persistence.criteria.Root<EmployeeJInfoJ> root,
+            int tab, String startDate, String endDate) {
+        switch (tab) {
+            case 0: // 심사신청: 신청일자 범위 필터
+                addGte(predicates, cb, root.get("requestDate"), startDate);
+                addLte(predicates, cb, root.get("requestDate"), endDate);
+                break;
+            case 1: // 가입현황: 계약 존재하는 건만 (전체기간 조회), 가입방식 A/K만
+                predicates.add(cb.isNotNull(root.get("insuranceContractStatus")));
+                predicates.add(cb.notEqual(root.get("insuranceContractStatus"), ""));
+                predicates.add(root.get("colUnnamed").in("A", "K"));
+                break;
+            case 2: // 보증청구: 청구여부 Y인 건만
+                predicates.add(cb.equal(root.get("guaranteeInsurance_Yn"), "Y"));
+                break;
+            default:
+                addGte(predicates, cb, root.get("requestDate"), startDate);
+                addLte(predicates, cb, root.get("requestDate"), endDate);
+                break;
+        }
     }
 
     // ── 헬퍼 메서드 ──

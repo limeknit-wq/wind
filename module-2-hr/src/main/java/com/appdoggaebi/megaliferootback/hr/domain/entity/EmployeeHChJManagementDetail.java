@@ -17,11 +17,11 @@ public class EmployeeHChJManagementDetail {
 
     @jakarta.persistence.Id
     @Column(name = "해촉일련번호")
-    private Integer SerialNumber;
+    private Integer serialNumber;
 
     @jakarta.persistence.Id
     @Column(name = "해촉사원코드", length = 10)
-    private String EmployeeCode;
+    private String employeeCode;
 
     @jakarta.persistence.Id
     @Column(name = "보험사코드", length = 10)
@@ -55,8 +55,8 @@ public class EmployeeHChJManagementDetail {
     @NoArgsConstructor
     @AllArgsConstructor
     public static class Id implements Serializable {
-        private Integer SerialNumber;
-        private String EmployeeCode;
+        private Integer serialNumber;
+        private String employeeCode;
         private String insuranceCompanyCode;
     }
 }

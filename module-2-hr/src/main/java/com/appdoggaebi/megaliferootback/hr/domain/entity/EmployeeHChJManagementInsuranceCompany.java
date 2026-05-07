@@ -87,9 +87,6 @@ public class EmployeeHChJManagementInsuranceCompany {
     @Column(name = "수정사원코드", length = 10)
     private String modifyEmployeeCode;
 
-    @Column(name = "보험사별수금방법", length = 100)
-    private String collectionTransferMethod;
-
     @Column(name = "수정일자")
     private LocalDateTime modifyDate;
 
