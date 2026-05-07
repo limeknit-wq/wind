@@ -119,6 +119,82 @@ fiddler/
 
 ---
 
+## 화면 구현 실전 워크플로우 (본사(전산,비품)관리 기준 검증 완료)
+
+사용자가 fiddler 3종 파일(.png, .txt, .saz)을 주고 "이 화면 작업해" 라고 하면 아래 순서대로 진행한다.
+
+### STEP 1: 참조 파일 분석
+
+1. **스크린샷(.png)** 읽기 — 필터 종류/배치/옵션/기본값 확인
+2. **필드목록(.txt)** 읽기 — 그리드 컬럼 헤더 목록 확인
+3. **SAZ(.saz)** 추출 및 분석:
+   - `unzip`으로 `/tmp`에 추출 → `raw/` 폴더의 `N_c.txt`(요청), `N_s.txt`(응답)
+   - python3로 바이너리 파싱: `re.search(rb'TX_NAME\x00+([^\x00]+)', req)` 등
+   - 응답 XML에서 `<Row>` 카운트 → 마지막 Row는 메타데이터(EXEC_CNT, SQL_ID 등)
+   - 메타데이터 Row의 EXEC_CNT가 정답 건수
+   - 첫 번째 데이터 Row에서 컬럼-값 매핑 확인 (코드매핑 테이블 SY_HRCODE 참조)
+
+### STEP 2: 프론트엔드 수정
+
+1. **프론트 페이지** (`src/pages/user/2_hr/.../*.tsx`):
+   - 스크린샷 기준으로 필터 컴포넌트 구성 (RadioFilter/SelectFilter/MonthFilter 등)
+   - 필터 옵션값은 DB 실제 저장값 사용 (예: 항목 A=PC, B=모니터)
+   - 그리드 columns 정의를 txt 기준으로 매칭
+   - fetchData()에서 코드→표시명 매핑 적용 (예: ITEM_MAP)
+   - 날짜 포맷 변환 (YYYYMM → YYYY-MM)
+
+2. **프론트 API** (`src/api/2_hr.ts`):
+   - 해당 API 함수의 params 타입에 새 필터 파라미터 추가
+
+### STEP 3: 백엔드 수정
+
+1. **Controller** (`HrGenericController.java` 등):
+   - 새 필터에 대응하는 `@RequestParam` 추가
+   - Service 호출부에 파라미터 전달
+
+2. **Service** (`HrGenericService.java` 등):
+   - 메서드 시그니처에 파라미터 추가
+   - Specification 내부에 `addEqual`/`addGte`/`addLte` 등으로 필터 조건 추가
+   - 응답 Map에 누락 필드 추가 (예: registerDate, modifyDate)
+
+3. **Entity 확인**: JPA 필드명과 DB 컬럼명 매핑 확인 (colUnnamed 같은 자동생성명 주의)
+
+### STEP 4: 컴파일 및 테스트
+
+1. `./gradlew :module-2-hr:compileJava` → 해당 모듈만 먼저 컴파일
+2. 에러 수정 (다른 메서드의 파라미터 불일치 등 연쇄 에러 주의)
+3. `./gradlew :app:compileJava` → 전체 앱 컴파일
+4. `./gradlew :app:bootRun` → 서버 시작 (포트 8080)
+
+### STEP 5: SAZ 기반 검증
+
+1. **건수 비교**: SAZ의 EXEC_CNT vs 로컬 API의 totalElements
+   ```bash
+   curl -s "http://localhost:8080/api/v1/hr/generic/hq-equipment?categoryDetail=본사&startDate=200101&endDate=202604"
+   ```
+
+2. **필드 비교** (python3):
+   - SAZ 응답 XML 파싱 → `{일련번호: {컬럼: 값}}` 딕셔너리
+   - 로컬 API JSON 파싱 → `{serialNumber: {field: value}}` 딕셔너리
+   - PK(일련번호/serialNumber) 기준으로 조인 후 필드별 비교
+   - `&#32;` vs 공백 같은 인코딩 차이는 무시
+
+3. **SAZ XML 파싱 주의사항**:
+   - chunked encoding 마커 제거: `re.sub(rb'\r\n[0-9a-fA-F]+\r\n', b'', raw)`
+   - 빈값은 self-closing tag: `<Col id="비고"/>` → 빈 문자열
+   - 값이 있는 태그: `<Col id="구분">본사</Col>`
+   - 메타데이터 Row는 보통 마지막 Row (EXEC_CNT, SQL_ID, TX_NAME 등 포함)
+
+### 실전 결과 예시 (본사(전산,비품)관리)
+
+| 항목 | SAZ | 로컬 | 결과 |
+|------|-----|------|------|
+| 건수 | EXEC_CNT=140 | totalElements=140 | 일치 |
+| 필드비교 | 140건 x 12필드 | 1,680 비교 | 실질 차이 0 |
+| 수정파일 | - | 4개 (tsx+api+controller+service) | 완료 |
+
+---
+
 ## Fiddler 검증 절차 (SAZ 파일 기반)
 
 사용자가 SAZ 파일을 주면 아래 순서대로 검증한다:
