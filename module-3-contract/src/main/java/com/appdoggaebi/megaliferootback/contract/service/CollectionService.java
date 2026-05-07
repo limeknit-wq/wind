@@ -129,25 +129,26 @@ public class CollectionService {
      */
     public ResponseCollectionInfoPage searchCollectionsResponse(
             String storeCode,
-            String insuranceCompany,
+            String lastPaymentMonth,
+            String insuranceTypeCode,
+            String insuranceCompanyCode,
             String policyNumber,
-            String employeeCode,
-            String collectionDateFrom,
-            String collectionDateTo,
+            String contractStatus,
+            String contractorName,
+            String insuredName,
             String recruitEmployeeCode,
             String collectionEmployeeCode,
-            String collectionStatus,
-            String contractor,
             Pageable pageable) {
 
         ResponseCollectionInfoPage response = new ResponseCollectionInfoPage();
         try {
+            // 새 파라미터를 기존 searchCollections에 매핑
             Page<CollectionInfo> page = searchCollections(
                     storeCode,
-                    insuranceCompany, policyNumber, employeeCode,
-                    collectionDateFrom, collectionDateTo,
+                    insuranceCompanyCode, policyNumber, null,
+                    null, null,
                     recruitEmployeeCode, collectionEmployeeCode,
-                    collectionStatus, contractor,
+                    contractStatus, contractorName,
                     pageable);
 
             List<DtoCollectionInfo> dtoList = page.getContent().stream()

@@ -24,23 +24,23 @@ public class CollectionController {
     @GetMapping
     public ResponseCollectionInfoPage getCollections(
             @RequestParam(required = false) String storeCode,
-            @RequestParam(required = false) String insuranceCompany,
+            @RequestParam(required = false) String lastPaymentMonth,
+            @RequestParam(required = false) String insuranceTypeCode,
+            @RequestParam(required = false) String insuranceCompanyCode,
             @RequestParam(required = false) String policyNumber,
-            @RequestParam(required = false) String employeeCode,
-            @RequestParam(required = false) String collectionDateFrom,
-            @RequestParam(required = false) String collectionDateTo,
+            @RequestParam(required = false) String contractStatus,
+            @RequestParam(required = false) String contractorName,
+            @RequestParam(required = false) String insuredName,
             @RequestParam(required = false) String recruitEmployeeCode,
             @RequestParam(required = false) String collectionEmployeeCode,
-            @RequestParam(required = false) String collectionStatus,
-            @RequestParam(required = false) String contractor,
             @PageableDefault(size = 20) Pageable pageable) {
 
         return collectionService.searchCollectionsResponse(
                 storeCode,
-                insuranceCompany, policyNumber, employeeCode,
-                collectionDateFrom, collectionDateTo,
+                lastPaymentMonth, insuranceTypeCode, insuranceCompanyCode,
+                policyNumber, contractStatus,
+                contractorName, insuredName,
                 recruitEmployeeCode, collectionEmployeeCode,
-                collectionStatus, contractor,
                 pageable);
     }
 

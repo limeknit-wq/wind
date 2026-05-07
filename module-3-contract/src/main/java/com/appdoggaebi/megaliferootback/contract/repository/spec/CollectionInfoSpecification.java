@@ -76,6 +76,13 @@ public class CollectionInfoSpecification {
                         : null;
     }
 
+    public static Specification<CollectionInfo> paymentMonthEquals(String paymentMonth) {
+        return (root, query, cb) ->
+                StringUtils.hasText(paymentMonth)
+                        ? cb.equal(root.get("paymentMonth"), paymentMonth.replace("-", ""))
+                        : null;
+    }
+
     public static Specification<CollectionInfo> employeeCodeIn(Set<String> employeeCodes) {
         return (root, query, cb) ->
                 (employeeCodes != null && !employeeCodes.isEmpty())
