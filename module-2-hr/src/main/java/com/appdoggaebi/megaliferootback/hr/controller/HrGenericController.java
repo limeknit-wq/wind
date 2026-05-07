@@ -159,14 +159,26 @@ public class HrGenericController {
             @RequestParam(required = false) String employeeCategory,
             @RequestParam(required = false) String buProcessingStatus,
             @RequestParam(required = false) String hqProcessingStatus,
-            @RequestParam(required = false) String dismissalCategory) {
+            @RequestParam(required = false) String dismissalCategory,
+            @RequestParam(required = false) String associationId) {
 
         Page<Map<String, Object>> result = hrGenericService.getResignations(
                 startDate, endDate, storeCode, processingStatus,
                 category, employeeCode, dateType, employeeCategory,
                 buProcessingStatus, hqProcessingStatus, dismissalCategory,
-                PageRequest.of(page, size));
+                associationId, PageRequest.of(page, size));
         return queryPage(result);
+    }
+
+    @GetMapping("/resignations/detail")
+    public GenericPageResponse getResignationDetail(
+            @RequestParam Integer serialNumber) {
+        List<Map<String, Object>> result = hrGenericService.getResignationDetail(serialNumber);
+        GenericPageResponse response = new GenericPageResponse();
+        response.setResult(true);
+        response.setContent(result);
+        response.setTotalElements(result.size());
+        return response;
     }
 
     // ── 보험사해촉신청 ──
@@ -191,21 +203,18 @@ public class HrGenericController {
         return queryPage(result);
     }
 
-    // ── 보험사소속이동신청 (master) ──
+    // ── 보험사소속이동신청 (master) — 사원_인사일정표 기반 ──
 
     @GetMapping("/insurance-transfers")
     public GenericPageResponse getInsuranceTransfers(
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int size,
             @RequestParam(required = false) String insuranceCompanyCode,
             @RequestParam(required = false) String startDate,
             @RequestParam(required = false) String endDate,
             @RequestParam(required = false) String storeCode) {
 
-        Page<Map<String, Object>> result = hrGenericService.getInsuranceTransfers(
-                insuranceCompanyCode, startDate, endDate, storeCode,
-                PageRequest.of(page, size));
-        return queryPage(result);
+        List<Map<String, Object>> result = hrGenericService.getInsuranceTransfers(
+                insuranceCompanyCode, startDate, endDate, storeCode);
+        return GenericPageResponse.success(result, (long) result.size(), 1, result.size(), 0);
     }
 
     // ── 보험사지점코드신청 (보험사별) ──
@@ -217,10 +226,11 @@ public class HrGenericController {
             @RequestParam(required = false) String storeCode,
             @RequestParam(required = false) String startDate,
             @RequestParam(required = false) String endDate,
-            @RequestParam(required = false) String applicationCategory) {
+            @RequestParam(required = false) String applicationCategory,
+            @RequestParam(required = false) String insuranceCompanyCode) {
 
         Page<Map<String, Object>> result = hrGenericService.getInsuranceBranchCodeRequest(
-                storeCode, startDate, endDate, applicationCategory,
+                storeCode, startDate, endDate, applicationCategory, insuranceCompanyCode,
                 PageRequest.of(page, size));
         return queryPage(result);
     }
@@ -362,19 +372,16 @@ public class HrGenericController {
             @RequestParam(required = false) String startDate,
             @RequestParam(required = false) String endDate,
             @RequestParam(required = false) String status,
+            @RequestParam(required = false) String contractStatus,
             @RequestParam(required = false) String renewalTarget,
             @RequestParam(required = false) String enrollmentMethod,
-            @RequestParam(required = false) String remittanceMonth,
-            @RequestParam(required = false) String remittanceStatus,
             @RequestParam(required = false) String category,
             @RequestParam(required = false) String employeeCode,
             @RequestParam(required = false) String employeeName,
-            @RequestParam(required = false) String billingBaseMonth,
             @RequestParam(required = false) String renewalTargetUse) {
         List<Map<String, Object>> list = hrGenericService.getGuarantees(
-                storeCode, startDate, endDate, status, renewalTarget,
-                enrollmentMethod, remittanceMonth, remittanceStatus, category,
-                employeeCode, employeeName, billingBaseMonth, renewalTargetUse);
+                storeCode, startDate, endDate, status, contractStatus, renewalTarget,
+                enrollmentMethod, category, employeeCode, employeeName, renewalTargetUse);
         return GenericPageResponse.success(list, (long) list.size(), 1, list.size(), 0);
     }
 
@@ -386,9 +393,13 @@ public class HrGenericController {
             @RequestParam(required = false) String startDate,
             @RequestParam(required = false) String endDate,
             @RequestParam(required = false) String certificateType,
-            @RequestParam(required = false) String status) {
+            @RequestParam(required = false) String status,
+            @RequestParam(required = false) String publishedYn,
+            @RequestParam(required = false) String issueEmployeeCode,
+            @RequestParam(required = false) String issueEmployeeName) {
         List<Map<String, Object>> list = hrGenericService.getCertificates(
-                storeCode, startDate, endDate, certificateType, status);
+                storeCode, startDate, endDate, certificateType, status,
+                publishedYn, issueEmployeeCode, issueEmployeeName);
         return GenericPageResponse.success(list, (long) list.size(), 1, list.size(), 0);
     }
 
@@ -623,9 +634,12 @@ public class HrGenericController {
     @GetMapping("/guarantee-history")
     public GenericPageResponse getGuaranteeHistory(
             @RequestParam(required = false) String storeCode,
-            @RequestParam(required = false) String renewalTarget) {
+            @RequestParam(required = false) String renewalTarget,
+            @RequestParam(required = false) String contractStatus,
+            @RequestParam(required = false) String enrollmentMethod,
+            @RequestParam(required = false) String employeeName) {
         List<Map<String, Object>> list = hrGenericService.getGuaranteeHistory(
-                storeCode, renewalTarget);
+                storeCode, renewalTarget, contractStatus, enrollmentMethod, employeeName);
         return GenericPageResponse.success(list, (long) list.size(), 1, list.size(), 0);
     }
 
@@ -635,9 +649,13 @@ public class HrGenericController {
     public GenericPageResponse getCourtDocs(
             @RequestParam(required = false) String storeCode,
             @RequestParam(required = false) String startDate,
-            @RequestParam(required = false) String endDate) {
+            @RequestParam(required = false) String endDate,
+            @RequestParam(required = false) String category,
+            @RequestParam(required = false) String searchCondition,
+            @RequestParam(required = false) String searchKeyword,
+            @RequestParam(required = false) String receiverName) {
         List<Map<String, Object>> list = hrGenericService.getCourtDocs(
-                storeCode, startDate, endDate);
+                storeCode, startDate, endDate, category, searchCondition, searchKeyword, receiverName);
         return GenericPageResponse.success(list, (long) list.size(), 1, list.size(), 0);
     }
 

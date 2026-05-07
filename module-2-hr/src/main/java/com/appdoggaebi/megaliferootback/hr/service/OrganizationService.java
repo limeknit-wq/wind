@@ -7,6 +7,7 @@ import com.appdoggaebi.megaliferootback.hr.domain.response.*;
 import com.appdoggaebi.megaliferootback.hr.repository.*;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.criteria.Predicate;
+import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -17,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -36,25 +38,38 @@ public class OrganizationService implements OrgFilterService {
     private final OrganizationSubBranchGSApplicationRepository gsApplicationRepository;
     private final EntityManager em;
 
+    /** 캐시: 부모점포 → 자식점포 목록 */
+    private volatile Map<String, List<String>> cachedChildrenMap = Collections.emptyMap();
+
+    @PostConstruct
+    public void initOrgTreeCache() {
+        refreshOrgTreeCache();
+    }
+
+    /** 조직트리 캐시 갱신 (서버 시작 시 + 필요 시 수동 호출) */
+    public void refreshOrgTreeCache() {
+        List<StoreMaster> allStores = storeMasterRepository.findAll();
+        Map<String, List<String>> map = new HashMap<>();
+        for (StoreMaster store : allStores) {
+            String parentCode = store.getDirectStoreCode();
+            if (parentCode != null && !parentCode.equals(store.getStoreCode())) {
+                map.computeIfAbsent(parentCode, k -> new ArrayList<>()).add(store.getStoreCode());
+            }
+        }
+        cachedChildrenMap = map;
+        log.info("조직트리 캐시 초기화 완료: {} 점포", allStores.size());
+    }
+
     /**
      * 주어진 점포코드의 하위 조직 점포코드를 BFS로 전부 수집하여 반환.
-     * 점포마스터의 directStoreCode(직상점포코드) 부모→자식 관계를 따라 탐색.
+     * 캐시된 부모→자식 맵 사용 (DB 조회 없음).
      * 자기 자신 포함. 전 모듈에서 조직 필터링 시 사용.
-     * - module-2-hr 내부: 점포 목록, 보험사지점코드, 지점연락망 등에서 직접 호출
-     * - module-3-contract, 5-commission, 7-compliance: OrgFilterService 인터페이스로 주입하여 호출
      */
     @Override
     public Set<String> findDescendantStoreCodes(String storeCode) {
         if (!StringUtils.hasText(storeCode)) return Collections.emptySet();
 
-        List<StoreMaster> allStores = storeMasterRepository.findAll();
-        Map<String, List<String>> childrenMap = new HashMap<>();
-        for (StoreMaster store : allStores) {
-            String parentCode = store.getDirectStoreCode();
-            if (parentCode != null && !parentCode.equals(store.getStoreCode())) {
-                childrenMap.computeIfAbsent(parentCode, k -> new ArrayList<>()).add(store.getStoreCode());
-            }
-        }
+        Map<String, List<String>> childrenMap = cachedChildrenMap;
 
         Set<String> result = new HashSet<>();
         result.add(storeCode);
@@ -430,22 +445,34 @@ public class OrganizationService implements OrgFilterService {
                 .map(DtoStoreMaster::new)
                 .collect(Collectors.toMap(DtoStoreMaster::getStoreCode, Function.identity(), (a, b) -> a));
 
-        // 사업단/본부 코드도 조회
-        Set<String> parentCodes = new HashSet<>();
-        for (DtoStoreMaster s : storeMap.values()) {
-            if (StringUtils.hasText(s.getBusinessUnitCode())) parentCodes.add(s.getBusinessUnitCode());
-            if (StringUtils.hasText(s.getHeadquartersCode())) parentCodes.add(s.getHeadquartersCode());
-        }
-        parentCodes.removeAll(storeMap.keySet());
-        if (!parentCodes.isEmpty()) {
-            storeMasterRepository.findAllById(parentCodes).stream().map(DtoStoreMaster::new)
-                    .forEach(s -> storeMap.put(s.getStoreCode(), s));
+        // 조상 노드를 반복적으로 로드 (사업단/본부/지점 등 트리워크에 필요한 모든 노드)
+        Set<String> loaded = new HashSet<>(storeMap.keySet());
+        boolean changed = true;
+        while (changed) {
+            Set<String> parentCodes = new HashSet<>();
+            for (DtoStoreMaster s : storeMap.values()) {
+                if (StringUtils.hasText(s.getDirectStoreCode()) && !loaded.contains(s.getDirectStoreCode()))
+                    parentCodes.add(s.getDirectStoreCode());
+                if (StringUtils.hasText(s.getBusinessUnitCode()) && !loaded.contains(s.getBusinessUnitCode()))
+                    parentCodes.add(s.getBusinessUnitCode());
+                if (StringUtils.hasText(s.getHeadquartersCode()) && !loaded.contains(s.getHeadquartersCode()))
+                    parentCodes.add(s.getHeadquartersCode());
+            }
+            if (parentCodes.isEmpty()) break;
+            changed = false;
+            for (StoreMaster sm : storeMasterRepository.findAllById(parentCodes)) {
+                DtoStoreMaster dto = new DtoStoreMaster(sm);
+                if (loaded.add(dto.getStoreCode())) {
+                    storeMap.put(dto.getStoreCode(), dto);
+                    changed = true;
+                }
+            }
         }
 
-        // 트리워크로 사업단/본부 이름 해석
+        // 트리워크로 사업단/본부/지점 이름 해석
         for (DtoStoreMaster s : new ArrayList<>(storeMap.values())) {
             if (!storeCodes.contains(s.getStoreCode())) continue;
-            String buName = null, hqName = null;
+            String buName = null, hqName = null, brName = null;
             if (StringUtils.hasText(s.getHeadquartersCode())) {
                 DtoStoreMaster hq = storeMap.get(s.getHeadquartersCode());
                 if (hq != null) hqName = hq.getStoreName();
@@ -455,13 +482,16 @@ public class OrganizationService implements OrgFilterService {
             while (cur != null && visited.add(cur)) {
                 DtoStoreMaster p = storeMap.get(cur);
                 if (p == null) break;
-                if ("02".equals(p.getStoreClassification()) && hqName == null) hqName = p.getStoreName();
-                if ("01".equals(p.getStoreClassification()) && buName == null) buName = p.getStoreName();
-                if (hqName != null && buName != null) break;
+                String cls = p.getStoreClassification();
+                if ("04".equals(cls) && brName == null) brName = p.getStoreName();
+                if ("02".equals(cls) && hqName == null) hqName = p.getStoreName();
+                if ("01".equals(cls) && buName == null) buName = p.getStoreName();
+                if (hqName != null && buName != null && brName != null) break;
                 cur = p.getDirectStoreCode();
             }
             s.setBusinessUnitName(buName);
             s.setHeadquartersName(hqName);
+            s.setSubBranchName(brName);
         }
         return storeMap;
     }

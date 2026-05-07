@@ -72,6 +72,8 @@ public class EmployeeController {
             @RequestParam(required = false) String headquartersCode,
             @RequestParam(required = false) String businessUnitCode,
             @RequestParam(required = false) String branchCode,
+            @RequestParam(required = false) String employeeCode,
+            @RequestParam(required = false) String employeeName,
             @RequestParam(required = false) String employmentType,
             @RequestParam(required = false) String resignedYn,
             @RequestParam(required = false) String dateFrom,
@@ -81,6 +83,7 @@ public class EmployeeController {
 
         return employeeService.findEmployeeStatusResponse(
                 storeCode, headquartersCode, businessUnitCode, branchCode,
+                employeeCode, employeeName,
                 employmentType, resignedYn, dateFrom, dateTo, dateType, pageable);
     }
 

@@ -113,6 +113,18 @@ public class DtoEmployee {
     /** SY_HRCODE JOIN: 직급명 (IS10 기준, 예: 대표이사, FC) */
     private String rankName;
 
+    // === 사원현황 그리드용 추가 필드 ===
+    /** 생년월일 (주민번호 앞 6자리 또는 실제생일) */
+    private String birthDate;
+    /** 조직 계층명 */
+    private String businessUnitName;
+    private String headquartersName;
+    private String branchName;
+    private String centerName;
+    private String teamName;
+    /** 유치사원명 (도입자사원코드 JOIN) */
+    private String introducerEmployeeName;
+
     // === SAZ 기반 추가 필드 ===
     private String officeWorkerYn;
     private String marriedYn;

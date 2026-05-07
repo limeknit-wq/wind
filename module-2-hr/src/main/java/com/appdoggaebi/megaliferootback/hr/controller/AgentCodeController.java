@@ -44,21 +44,34 @@ public class AgentCodeController {
     /**
      * 사용인코드(사원) — 사원별 피벗 형식 조회
      * 한 행에 사원정보 + 각 보험사별 사용인코드 (ISRxxx_CODE)
+     * - codeType: 코드구분 (신코드(위촉코드)/구코드(해촉코드))
      */
     @GetMapping("/by-employee")
     public GenericPageResponse getAgentCodesByEmployee(
-            @RequestParam(required = false) String storeCode) {
-        List<Map<String, Object>> result = agentCodeService.findAgentCodesByEmployee(storeCode);
+            @RequestParam(required = false) String storeCode,
+            @RequestParam(required = false) String employeeCode,
+            @RequestParam(required = false) String employeeName,
+            @RequestParam(required = false) String agentCode,
+            @RequestParam(required = false) String codeType) {
+        List<Map<String, Object>> result = agentCodeService.findAgentCodesByEmployee(
+                storeCode, employeeCode, employeeName, agentCode, codeType);
         return GenericPageResponse.success(result, (long) result.size(), 1, result.size(), 0);
     }
 
     /**
      * 사용인코드_사업단(보험사) — 사업단 테이블 기반 보험사별 사용인코드 조회
+     * - codeType: 코드구분 (전체/신코드(위촉코드)/구코드(해촉코드))
      */
     @GetMapping("/business-unit")
     public GenericPageResponse getAgentCodesBusinessUnit(
-            @RequestParam(required = false) String storeCode) {
-        List<Map<String, Object>> result = agentCodeService.findAgentCodesBusinessD(storeCode);
+            @RequestParam(required = false) String storeCode,
+            @RequestParam(required = false) String agentCode,
+            @RequestParam(required = false) String employeeCode,
+            @RequestParam(required = false) String employeeName,
+            @RequestParam(required = false) String codeType,
+            @RequestParam(required = false) String insuranceCompanyCode) {
+        List<Map<String, Object>> result = agentCodeService.findAgentCodesBusinessD(
+                storeCode, agentCode, employeeCode, employeeName, codeType, insuranceCompanyCode);
         return GenericPageResponse.success(result, (long) result.size(), 1, result.size(), 0);
     }
 }

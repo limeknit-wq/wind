@@ -33,6 +33,16 @@ public class EmployeeService {
     private final OrganizationService organizationService;
     private final EntityManager entityManager;
 
+    /** 재직구분 코드→한글명 매핑 (FC: 위촉/해촉, 내근: 재직/퇴직) */
+    private static final Map<String, String> EMPLOYMENT_TYPE_MAP = Map.of(
+            "001", "위촉", "002", "해촉", "003", "후보자",
+            "100", "재직", "101", "퇴직", "102", "후보자"
+    );
+    /** 사원구분 코드→한글명 매핑 */
+    private static final Map<String, String> EMPLOYEE_TYPE_MAP = Map.of(
+            "001", "영업사원", "002", "내근"
+    );
+
     /**
      * 사원 목록 조회 (필터 조건 적용)
      */
@@ -276,6 +286,7 @@ public class EmployeeService {
      */
     public ResponseEmployeePage findEmployeeStatusResponse(String storeCode, String headquartersCode,
                                                             String businessUnitCode, String branchCode,
+                                                            String employeeCode, String employeeName,
                                                             String employmentType, String resignedYn,
                                                             String dateFrom, String dateTo,
                                                             String dateType, Pageable pageable) {
@@ -306,8 +317,21 @@ public class EmployeeService {
                 if (branchCode != null && !branchCode.isEmpty()) {
                     predicates.add(cb.equal(root.get("branchCode"), branchCode));
                 }
+                // 사원코드 필터
+                if (employeeCode != null && !employeeCode.isEmpty()) {
+                    predicates.add(cb.equal(root.get("employeeCode"), employeeCode));
+                }
+                // 사원명 필터 (LIKE)
+                if (employeeName != null && !employeeName.isEmpty()) {
+                    predicates.add(cb.like(root.get("employeeName"), "%" + employeeName + "%"));
+                }
                 if (employmentType != null && !employmentType.isEmpty()) {
-                    predicates.add(cb.equal(root.get("employmentType"), employmentType));
+                    // 후보자(003)는 내근 후보자(102)도 포함
+                    if ("003".equals(employmentType)) {
+                        predicates.add(root.get("employmentType").in("003", "102"));
+                    } else {
+                        predicates.add(cb.equal(root.get("employmentType"), employmentType));
+                    }
                 }
                 if (resignedYn != null && !resignedYn.isEmpty()) {
                     predicates.add(cb.equal(root.get("resignedYn"), resignedYn));
@@ -324,7 +348,7 @@ public class EmployeeService {
             };
 
             Page<Employee> page = employeeRepository.findAll(spec, pageable);
-            List<DtoEmployee> dtos = enrichWithStoreNames(page.getContent());
+            List<DtoEmployee> dtos = enrichForStatusGrid(page.getContent());
             response.setResult(true);
             response.setMessage("조회 성공");
             response.setContent(dtos);
@@ -366,6 +390,156 @@ public class EmployeeService {
             }
             return dto;
         }).toList();
+    }
+
+    /**
+     * 사원현황 그리드용 종합 enrichment — 배치 네이티브 SQL + 조직 트리 탐색
+     * Fiddler SawonList 기준: 조직명, 협회정보, 영업게시일, 유치사원명 등
+     */
+    @SuppressWarnings("unchecked")
+    private List<DtoEmployee> enrichForStatusGrid(List<Employee> employees) {
+        if (employees.isEmpty()) return List.of();
+
+        // 1. 기본 DTO 생성 + storeName + rankName (기존 로직)
+        List<DtoEmployee> dtos = enrichWithStoreNames(employees);
+
+        // 2. 사원코드 목록 추출
+        List<String> empCodes = employees.stream()
+                .map(Employee::getEmployeeCode)
+                .filter(c -> c != null && !c.isBlank())
+                .toList();
+        if (empCodes.isEmpty()) return dtos;
+
+        // 3. 점포마스터 전체 로드 → 트리 탐색용 맵
+        Map<String, String[]> storeMap = loadStoreHierarchyMap(); // code → [name, parentCode, level]
+
+        // 4. 배치 네이티브 SQL: 생년월일, 협회정보, 영업게시일, 유치사원명 조회
+        try {
+            Map<String, Object[]> extraMap = new HashMap<>();
+            for (int i = 0; i < empCodes.size(); i += 2000) {
+                List<String> chunk = empCodes.subList(i, Math.min(i + 2000, empCodes.size()));
+                String placeholders = String.join(",", chunk.stream().map(c -> "'" + c.replace("'", "''") + "'").toList());
+
+                String sql =
+                    "SELECT e.사원코드, " +
+                    "  CASE WHEN e.실제생일 IS NOT NULL AND e.실제생일 <> '' THEN e.실제생일 " +
+                    "       WHEN e.주민번호 IS NOT NULL AND LEN(e.주민번호) >= 6 THEN SUBSTRING(e.주민번호, 1, 6) " +
+                    "       ELSE '' END as 생년월일, " +
+                    "  s_assoc.협회신고명 as 협회지점명, " +
+                    "  d2.생보자격구분 as 생보협회자격, " +
+                    "  d2.생보협회등록일자, " +
+                    "  d2.생보협회말소일자, " +
+                    "  d2.손보협회등록일자, " +
+                    "  d2.손보협회말소일자, " +
+                    "  d1.영업게시일, " +
+                    "  e_intro.사원명 as 유치사원명 " +
+                    "FROM [사원마스터$$] e " +
+                    "LEFT JOIN [점포마스터] s_assoc ON RIGHT('0000000000' + e.소속지점협회코드, 10) = s_assoc.점포코드 " +
+                    "LEFT JOIN [사원_상세1] d1 ON e.사원코드 = d1.사원코드 " +
+                    "LEFT JOIN [사원_상세2] d2 ON e.사원코드 = d2.사원코드 " +
+                    "LEFT JOIN [사원마스터$$] e_intro ON e.도입자사원코드 = e_intro.사원코드 " +
+                    "WHERE e.사원코드 IN (" + placeholders + ")";
+
+                List<Object[]> rows = entityManager.createNativeQuery(sql).getResultList();
+                for (Object[] r : rows) {
+                    String code = str(r[0]);
+                    if (code != null) extraMap.put(code, r);
+                }
+            }
+
+            // 5. DTO에 매핑 + 조직 트리 탐색으로 조직명 채우기 + 코드→한글명
+            for (DtoEmployee dto : dtos) {
+                // 조직명: 직상점포 → 트리 상위 탐색
+                String directStore = dto.getDirectStore();
+                if (directStore != null && !directStore.isBlank()) {
+                    resolveOrgHierarchy(dto, directStore, storeMap);
+                }
+
+                // 재직구분 코드→한글명 변환
+                dto.setEmploymentType(EMPLOYMENT_TYPE_MAP.getOrDefault(dto.getEmploymentType(), dto.getEmploymentType()));
+                // 사원구분 코드→한글명 변환
+                dto.setEmployeeType(EMPLOYEE_TYPE_MAP.getOrDefault(dto.getEmployeeType(), dto.getEmployeeType()));
+
+                Object[] r = extraMap.get(dto.getEmployeeCode());
+                if (r == null) continue;
+
+                dto.setBirthDate(str(r[1]));
+                dto.setAssociationDeclarationName(str(r[2]));
+                dto.setLifeQualificationCategory(str(r[3]));
+                dto.setLifeAssociationRegistrationDate(str(r[4]));
+                dto.setLifeAssociationCancellationDate(str(r[5]));
+                dto.setNonLifeAssociationRegistrationDate(str(r[6]));
+                dto.setNonLifeAssociationCancellationDate(str(r[7]));
+                dto.setBusinessStartDate(str(r[8]));
+                dto.setIntroducerEmployeeName(str(r[9]));
+            }
+        } catch (Exception e) {
+            log.warn("사원현황 그리드 enrichment 실패: {}", e.getMessage());
+        }
+
+        return dtos;
+    }
+
+    /**
+     * 점포마스터 전체 로드 → code → [name, parentCode, level]
+     */
+    @SuppressWarnings("unchecked")
+    private Map<String, String[]> loadStoreHierarchyMap() {
+        Map<String, String[]> map = new HashMap<>();
+        try {
+            List<Object[]> rows = entityManager.createNativeQuery(
+                "SELECT 점포코드, 점포명, 직상점포코드, 점포레벨 FROM [점포마스터]"
+            ).getResultList();
+            for (Object[] r : rows) {
+                String code = str(r[0]);
+                if (code != null) {
+                    map.put(code, new String[]{str(r[1]), str(r[2]), str(r[3])});
+                }
+            }
+        } catch (Exception e) {
+            log.warn("점포마스터 로드 실패: {}", e.getMessage());
+        }
+        return map;
+    }
+
+    /**
+     * 직상점포에서 트리를 타고 올라가며 조직 계층명 (사업단, 본부, 지점, 센터, 팀) 채우기
+     * 점포레벨: 0=그룹(메가(주)), 1=사업단(메가라이프), 2=본부(씨제이N본부), 4=지점, 5=센터/팀
+     */
+    private void resolveOrgHierarchy(DtoEmployee dto, String startCode, Map<String, String[]> storeMap) {
+        // 직상점포(센터) 이름
+        String[] startStore = storeMap.get(startCode);
+        if (startStore == null) return;
+        dto.setCenterName(startStore[0]);
+
+        // 트리를 타고 올라가며 레벨별 이름 수집
+        String current = startCode;
+        int depth = 0;
+        while (current != null && depth < 10) {
+            String[] store = storeMap.get(current);
+            if (store == null) break;
+            String name = store[0];
+            String parentCode = store[1];
+            String level = store[2];
+
+            if ("1".equals(level)) {
+                dto.setBusinessUnitName(name);
+            } else if ("2".equals(level)) {
+                dto.setHeadquartersName(name);
+            } else if ("3".equals(level)) {
+                // level 3이 존재하면 지점으로 매핑 (일부 조직에서 사용)
+                if (dto.getBranchName() == null) {
+                    dto.setBranchName(name);
+                }
+            } else if ("4".equals(level)) {
+                dto.setBranchName(name);
+            } else if ("5".equals(level) && !current.equals(startCode)) {
+                dto.setTeamName(name);
+            }
+
+            current = parentCode;
+            depth++;
+        }
     }
 
     /**
