@@ -136,6 +136,10 @@ export default function ContractRegister() {
     }).then((res) => {
       setData(res.data?.content ?? []);
       setTotalCount(res.data?.totalElements ?? 0);
+    }).catch((err) => {
+      console.error('계약등록 조회 실패:', err);
+      setData([]);
+      setTotalCount(0);
     });
   };
 
