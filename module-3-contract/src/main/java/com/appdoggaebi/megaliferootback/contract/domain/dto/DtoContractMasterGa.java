@@ -92,6 +92,9 @@ public class DtoContractMasterGa {
     private String dBContractYn;
     private String RegisterDate;
 
+    // 월납화보험료 (paidPremium / 납입주기계수 — MegaNet SP 동적 계산 재현)
+    private Long monthlyConvertedPremium;
+
     // 조인 enrichment 필드 (서비스에서 설정)
     private String recruitEmployeeName;
     private String collectionEmployeeName;
@@ -189,5 +192,18 @@ public class DtoContractMasterGa {
         this.policyNumberAlt = entity.getPolicyNumberAlt();
         this.dBContractYn = entity.getDBContractYn();
         this.RegisterDate = entity.getRegisterDate();
+
+        // 월납화보험료 계산: paidPremium / 납입주기계수
+        if (this.paidPremium != null && this.paidPremium > 0 && this.paymentMethod != null) {
+            int divisor = switch (this.paymentMethod) {
+                case "월납" -> 1;
+                case "2월납", "2개월납" -> 2;
+                case "3월납", "3개월납" -> 3;
+                case "6월납", "6개월납" -> 6;
+                case "연납", "년납" -> 12;
+                default -> 0; // 일시납 등은 0
+            };
+            this.monthlyConvertedPremium = divisor > 0 ? (long) this.paidPremium / divisor : 0L;
+        }
     }
 }
