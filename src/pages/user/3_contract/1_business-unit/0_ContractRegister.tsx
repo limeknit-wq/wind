@@ -464,6 +464,14 @@ export default function ContractRegister() {
           title="계약목록"
           onRowClick={(_, index) => setSelectedRowIndex(index)}
           selectedIndex={selectedRowIndex}
+          footerData={{
+            contractDate: `${data.length}`,
+            insuranceCompanyName: '건',
+            actualPremium: 0,
+            insurerConvertedP1stYear: 0,
+            convertedP1stYear: 0,
+            totalConvertedPremium: 0,
+          }}
         />
       </div>
 
