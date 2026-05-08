@@ -10,7 +10,7 @@
  */
 
 import type { Coverage, InsuranceContract } from '../../../types/insurance_report';
-import { isHoldingDisplayed } from './mapper';
+import { isHoldingDisplayed, isContractForCustomer } from './mapper';
 
 export interface MatrixRow {
   /** 카테고리 — "사망" / "장해·간병" / "암" / ... */
@@ -126,13 +126,26 @@ function matches(coverageName: string, row: MatrixRow): boolean {
   return true;
 }
 
-/** 보유 정상 계약(매월/일시납)의 보장만 합산 — 자동차는 보장분석 대상 외라 제외 */
-export function computeJoinedAmounts(contracts: InsuranceContract[]): Map<string, number> {
+/**
+ * 보유 정상 계약(매월/일시납)의 보장만 합산 — 자동차는 보장분석 대상 외라 제외.
+ * customerName이 주어지면:
+ *  - 본인이 피보험자인 계약만 포함 (자녀/타인 계약 제외)
+ *  - 보장 레벨에서 본인 외 피보험자 보장은 합산 제외
+ */
+export function computeJoinedAmounts(
+  contracts: InsuranceContract[],
+  customerName?: string,
+): Map<string, number> {
   const result = new Map<string, number>();
   const sources: Coverage[] = [];
   for (const c of contracts) {
     if (!isHoldingDisplayed(c)) continue;
-    sources.push(...c.coverages);
+    if (customerName && !isContractForCustomer(c, customerName)) continue;
+    for (const cv of c.coverages) {
+      // 보장 레벨에서도 피보험자 일치하는 보장만 합산 (혼합 계약 대응)
+      if (customerName && cv.insuredPerson && cv.insuredPerson !== customerName) continue;
+      sources.push(cv);
+    }
   }
   for (const cv of sources) {
     if (!cv.name) continue;

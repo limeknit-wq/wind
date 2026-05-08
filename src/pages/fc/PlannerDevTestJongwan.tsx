@@ -20,12 +20,16 @@ import {
   type ResPreview,
   type ContractVerifyValue,
 } from '../../api/codef';
+import { pdf } from '@react-pdf/renderer';
 import { PlannerTopBar } from '../../components/fc';
 import ReportPreviewPanel from '../../components/fc/insurance_report/PreviewPanel';
+import Report from '../../components/fc/insurance_report/Report';
 import { loadFixtureFor, hasFixtures, AVAILABLE_FIXTURES } from '../../components/fc/insurance_report/loadFixtures';
 import { buildReport } from '../../components/fc/insurance_report/mapper';
 import { computeSaju } from '../../components/fc/insurance_report/engines/saju-engine';
 import type { InsuranceReport, SajuResult } from '../../types/insurance_report';
+
+const ANONYMIZED_FIXTURES: ReadonlyArray<string> = ['third', 'fourth'];
 
 type Gender = '남' | '여' | '';
 
@@ -356,6 +360,53 @@ export default function PlannerDevTestJongwan() {
     }
   }
 
+  // 익명 다운로드 — 실제 데이터로 보고서 생성 후 이름/생년월일 마스킹해서 PDF 다운로드
+  const [anonDownloading, setAnonDownloading] = useState<string | null>(null);
+
+  async function handleAnonymizedDownload(name: string) {
+    setAnonDownloading(name);
+    setError(null);
+    try {
+      const { profile, health: h, contract: c } = await loadFixtureFor(name);
+      const validBirth = /^\d{8}$/.test(profile.birthDate) ? profile.birthDate : undefined;
+      const baseReport = buildReport({
+        health: h,
+        contract: c,
+        customer: {
+          name: profile.name,
+          gender: profile.gender,
+          birthDate: validBirth,
+          managerName: user?.name ?? undefined,
+          branchName: '주식회사 SBT',
+        },
+      });
+      const saju = await computeSaju(baseReport);
+      const maskedReport: InsuranceReport = {
+        ...baseReport,
+        estimates: { ...baseReport.estimates, saju: saju ?? undefined },
+        customer: {
+          ...baseReport.customer,
+          name: '고객',
+          birthDate: undefined,
+          insuredAgeDate: undefined,
+        },
+      };
+      const blob = await pdf(<Report report={maskedReport} />).toBlob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `보장분석_익명_${name}_${new Date().toISOString().slice(0, 10).replace(/-/g, '')}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    } catch (e) {
+      setError(asMessage(e));
+    } finally {
+      setAnonDownloading(null);
+    }
+  }
+
   // ───────────── render ─────────────
 
   return (
@@ -468,8 +519,16 @@ export default function PlannerDevTestJongwan() {
           </button>
           {hasFixtures() && AVAILABLE_FIXTURES.map((name) => (
             <button key={name} type="button" style={secondaryBtn}
-              onClick={() => handleLoadFixture(name)} disabled={formDisabled}>
+              onClick={() => handleLoadFixture(name)}
+              disabled={formDisabled || anonDownloading != null}>
               픽스처: {name}
+            </button>
+          ))}
+          {hasFixtures() && AVAILABLE_FIXTURES.filter((n) => ANONYMIZED_FIXTURES.includes(n)).map((name) => (
+            <button key={`anon-${name}`} type="button" style={secondaryBtn}
+              onClick={() => handleAnonymizedDownload(name)}
+              disabled={formDisabled || anonDownloading != null}>
+              {anonDownloading === name ? `${name} 익명 다운 중...` : `🔒 ${name} 익명 다운`}
             </button>
           ))}
           {status !== 'idle' && (

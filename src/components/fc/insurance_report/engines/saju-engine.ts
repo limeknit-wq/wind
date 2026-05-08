@@ -140,7 +140,7 @@ function buildPrompt(report: InsuranceReport): string {
   const { customer, health, estimates, insurance } = report;
   const { ownDiseases, familyHistory } = summarizeHistory(health);
   const recommendations = computeRecommendations(report);
-  const joined = computeJoinedAmounts(insurance.contracts);
+  const joined = computeJoinedAmounts(insurance.contracts, customer.name);
 
   // 부족한 보장 TOP 5
   const gaps: string[] = [];

@@ -154,7 +154,7 @@ const styles = StyleSheet.create({
 });
 
 export default function OnePageCoverage({ report }: Props) {
-  const joined = computeJoinedAmounts(report.insurance.contracts);
+  const joined = computeJoinedAmounts(report.insurance.contracts, report.customer.name);
   const recommendations = computeRecommendations(report);
 
   return (

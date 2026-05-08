@@ -3,6 +3,7 @@ import { COLORS, FONT } from './tokens';
 import { SectionHeader } from './PageChrome';
 import { HumanBody10Cancer } from './visual/HumanBody';
 import { computeJoinedAmounts } from './coverage-matrix';
+import { isContractForCustomer } from './mapper';
 import type { InsuranceReport } from '../../../types/insurance_report';
 
 /**
@@ -56,17 +57,20 @@ const CANCER_COVERAGE_TABLE = [
 
 export default function IndexOverallCancer({ report }: Props) {
   const cancers = report.estimates.cancerRisks;
-  const contracts = report.insurance.contracts.filter((c) => c.status === '정상');
-  const joined = computeJoinedAmounts(report.insurance.contracts);
+  const contracts = report.insurance.contracts
+    .filter((c) => c.status === '정상')
+    .filter((c) => isContractForCustomer(c, report.customer.name));
+  const joined = computeJoinedAmounts(report.insurance.contracts, report.customer.name);
 
   const dangerous = Object.entries(cancers ?? {})
     .filter(([, v]) => v && v.relativeRisk > 0.4)
     .map(([k]) => CANCER_KO[k] ?? k);
 
-  // 가입담보현황 (암 진단 관련 담보)
+  // 가입담보현황 (암 진단 관련 담보) — 본인 피보험자 보장만 노출
   const cancerCoverages: { name: string; amount: string; company: string }[] = [];
   for (const c of contracts) {
     for (const cv of c.coverages) {
+      if (cv.insuredPerson && cv.insuredPerson !== report.customer.name) continue;
       if (cv.name?.includes('암') && typeof cv.amount === 'number' && cv.amount > 0) {
         cancerCoverages.push({
           name: cv.name,

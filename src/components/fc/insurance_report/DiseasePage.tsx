@@ -86,7 +86,7 @@ const styles = StyleSheet.create({
 });
 
 export default function DiseasePage({ report, detail, risk }: Props) {
-  const joined = computeJoinedAmounts(report.insurance.contracts);
+  const joined = computeJoinedAmounts(report.insurance.contracts, report.customer.name);
   const hasFamily = hasFamilyHistoryFor(detail.key, 'disease', report.health);
 
   return (

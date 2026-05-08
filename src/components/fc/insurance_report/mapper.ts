@@ -362,6 +362,27 @@ export function isHoldingDisplayed(c: InsuranceContract): boolean {
   return c.paymentCycle === '매월납' || c.paymentCycle === '월납' || c.paymentCycle === '일시납';
 }
 
+/**
+ * 본인(고객) 명의의 계약인지 판단.
+ * 자녀/타인 피보험자 계약을 보고서에서 제외하기 위한 필터.
+ *
+ * 룰:
+ *  1) 보장 레벨에 피보험자가 명시되어 있으면 — 본인이 한 명이라도 포함되면 본인 계약
+ *  2) 보장 레벨에 피보험자가 전혀 없으면 (e.g., 화재특종) — 계약 레벨 피보험자/계약자로 판단
+ *
+ * 빈 customerName이면 항상 true (필터 미적용).
+ */
+export function isContractForCustomer(c: InsuranceContract, customerName?: string): boolean {
+  if (!customerName) return true;
+
+  const coverageInsured = c.coverages.map((cv) => cv.insuredPerson).filter(Boolean) as string[];
+  if (coverageInsured.length > 0) {
+    return coverageInsured.includes(customerName);
+  }
+  // 보장 레벨에 피보험자 정보 없음 — 계약 레벨로 폴백
+  return c.insuredPerson === customerName || c.contractor === customerName;
+}
+
 function mapPayment(src: ContractPaymentItem): PaymentRecord {
   const details: PaymentDetail[] = (src.resDetailList ?? []).map((d) => ({
     number: clean(d.resNumber),

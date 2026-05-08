@@ -1,0 +1,224 @@
+# insurance_report 폴더 가이드
+
+**AI · 빅데이터 기반 복합융질 보장분석 리포트** PDF 생성 시스템. `@react-pdf/renderer` 기반으로 NHIS 건강검진 + credit4u 보험계약 데이터를 받아 ~50페이지 종합 보고서를 만든다.
+
+진입점: FC 영역 `/planner/dev-test/jongwan` 페이지의 "픽스처 / 조회" 버튼 → `Report.tsx`.
+
+---
+
+## 폴더 구조
+
+```
+insurance_report/
+├── Report.tsx                        # 최상위 Document — 페이지 조립
+├── Cover.tsx                         # 표지
+├── IntroPage.tsx                     # 소개
+├── RiskGuidePage.tsx                 # 위험도 등급 가이드
+├── ContentsPage.tsx                  # 목차 (2열, 9개 INDEX)
+├── IndexCover.tsx                    # 각 INDEX 표지 (재사용)
+├── PageChrome.tsx                    # SectionHeader · CustomerStrip 공통 부품
+│
+├── HoldingsSummary.tsx               # INDEX1 — 보험계약 현황 + 보유 계약 리스트
+├── OnePageCoverage.tsx               # INDEX1 — 한장 보장 현황 (38담보 매트릭스)
+├── ContractDetailPage.tsx            # INDEX1 — 계약 1건당 1페이지 상세
+├── HoldingsAppendix.tsx              # INDEX1 — 정적 안내 6종
+├── PaymentHistoryPage.tsx            # INDEX1 — 청구 지급 내역
+│
+├── BioAgePage.tsx                    # INDEX2 — 생체나이
+├── IndexOverallDisease/Cancer/Medical/Retirement.tsx  # INDEX3 — 종합 분석
+├── HealthAnalysisPage.tsx            # INDEX4 — 건강분석 (정밀 검진 추천)
+├── DiseasePage.tsx                   # INDEX5 — 질병 1종/페이지 (9종)
+├── CancerPage.tsx                    # INDEX6 — 암 1종/페이지 (10종)
+├── RecommendedProductsPage.tsx       # INDEX7 — 이번달 추천 상품
+├── SajuPage.tsx                      # INDEX8 — 사주풀이 (Gemini AI)
+├── IndexAppendix.tsx                 # INDEX9 — 부록
+│
+├── tokens.ts                         # 색상/폰트/간격 토큰
+├── fonts.ts                          # Pretendard 폰트 등록
+├── utils.ts                          # 나이/날짜 계산
+│
+├── mapper.ts                         # CODEF 응답 → 도메인 모델 변환
+├── coverage-matrix.ts                # 38담보 매트릭스 + 가입금액 합산
+├── coverage-recommend.ts             # 권장금액 산출 (Python catalog 포팅)
+├── family-history.ts                 # NHIS 11종 → Python 6요인 매핑
+├── screening-data.ts                 # 정밀 검진 추천 룰 (암 10 + 심뇌 4 + 치매 1)
+├── monthly-products-data.ts          # 이달의 추천 상품 데이터 (메가라이프 5월 상품전략)
+├── disease-data.ts / cancer-data.ts  # 질병/암 페이지 정적 정보
+│
+├── engines/                          # 산출 엔진
+│   ├── bio-age-engine.ts             # KDM + MLR (Kang 2018)
+│   ├── heart-age-engine.ts           # NHIMC 2016 한국형 심장나이
+│   ├── organ-age-engine.ts           # 신장/간/췌장/체형 (자체 분해)
+│   ├── disease-risk-engine.ts        # Cox PH 9종
+│   ├── cancer-risk-engine.ts         # NCC 2022 발생률 + 갑년 기반 흡연 팩터
+│   ├── medical-cost-engine.ts        # Linear/Gamma + Survival
+│   ├── lifespan-engine.ts            # Life Table + Gompertz
+│   └── saju-engine.ts                # Gemini API (flash → flash → pro 폴백)
+│
+├── visual/
+│   ├── HumanBody.tsx                 # 인체 다이어그램 (질병 9 / 암 10)
+│   ├── OrganIcons.tsx                # 장기 아이콘
+│   ├── PeerCompareBar.tsx            # 동년배 비교바
+│   └── RiskGauges.tsx                # 8/5등급 위험도 게이지
+│
+├── PreviewPanel.tsx                  # 화면 미리보기 + PDF 다운로드
+├── loadFixtures.ts                   # dev 전용 픽스처 로더
+└── __fixtures__/                     # 픽스처 (gitignore됨)
+    ├── jongwan/   (김종완)
+    ├── second/    (황옥이)
+    ├── third/     (송병태)
+    └── fourth/    (장원기)
+```
+
+---
+
+## 데이터 흐름
+
+```
+사용자 입력 (간편인증 / credit4u ID-PW)
+        ↓
+   src/api/codef.ts
+        ↓
+   HealthCheckupData / ContractInfoData (CODEF 원본 응답)
+        ↓
+   mapper.ts → buildReport()
+        ↓
+   InsuranceReport (도메인 모델)
+        ↓
+   computeSaju() (비동기 Gemini 호출, 결과는 estimates.saju에 주입)
+        ↓
+   Report.tsx → Cover/IntroPage/.../각 INDEX 페이지
+        ↓
+   @react-pdf/renderer → PDFViewer + PDFDownloadLink
+```
+
+---
+
+## INDEX 구성 (9개)
+
+| # | 섹션 | 페이지 |
+|---|---|---|
+| 1 | 보유계약 리스트 | HoldingsSummary + OnePageCoverage + ContractDetailPage(다수) + HoldingsAppendix + PaymentHistoryPage |
+| 2 | 생체나이 분석 | BioAgePage |
+| 3 | 종합 분석 | IndexOverallDisease/Cancer/Medical/Retirement |
+| 4 | 건강분석 | HealthAnalysisPage |
+| 5 | 질병 위험도 | DiseasePage × 9 |
+| 6 | 암 위험도 | CancerPage × 10 |
+| 7 | 이번달 추천 상품 | RecommendedProductsPage (2페이지: 갭 매칭 + 신상품) |
+| 8 | 사주풀이 | SajuPage (Gemini AI) |
+| 9 | 부록 | AppendixStatsAndAnticancer + AppendixAdvancedAndActualLoss |
+
+---
+
+## 핵심 규약
+
+### 1. Sentinel 값 처리 (CODEF 원본의 특수값)
+
+| 원본 값 | 의미 | 처리 |
+|---|---|---|
+| `resCoverageAmount: '999999999999'` (9 8자리+) | 한도 없음 (해외여행 보험 등) | `mapper.normalizeAmount()` → 문자열 `'무한'` |
+| `commEndDate: '99999999'` | 종신/평생 만기 | `formatYm()` → `'종신'` (HoldingsSummary, ContractDetailPage) |
+
+### 2. 본인 명의 계약 필터링 (`isContractForCustomer`)
+
+`mapper.ts`의 `isContractForCustomer(contract, customerName)` 사용. 자녀/타인 피보험자 계약을 보고서에서 제외.
+
+**룰**:
+1. 보장 레벨에 피보험자가 명시된 경우 — 본인이 한 명이라도 포함되면 본인 계약
+2. 보장 레벨에 피보험자 정보 없음 (화재특종 등) — 계약 레벨 피보험자/계약자로 폴백 판단
+
+**적용 위치**:
+- `Report.tsx`: `detailContracts` + `customerPayments`
+- `HoldingsSummary.tsx`: rows + totals 재계산
+- `IndexOverallCancer.tsx`: 가입담보현황 표
+- `coverage-matrix.ts` `computeJoinedAmounts(contracts, customerName)`: 본인 보장만 합산 (혼합 계약 대응)
+
+### 3. SectionHeader fixed 동작
+
+`PageChrome.tsx`의 `SectionHeader`는 기본 `fixed=true` (overflow 페이지마다 반복).
+- `fixed={false}`: 첫 페이지만 표시 (HoldingsSummary, HealthAnalysisPage, RecommendedProductsPage, SajuPage)
+- `paddingTop={0}`: SectionHeader 내부 paddingTop 제거 (Page paddingTop을 쓰는 페이지에서)
+
+### 4. Buffer 폴리필
+
+`@react-pdf/renderer`가 `Buffer.isBuffer` 등 전역 Buffer를 참조함. `src/main.tsx`에서 `globalThis.Buffer`에 `buffer` npm 패키지를 주입.
+
+```ts
+import { Buffer } from 'buffer'
+const g = globalThis as unknown as { Buffer?: typeof Buffer }
+if (typeof g.Buffer === 'undefined') g.Buffer = Buffer
+```
+
+### 5. 픽스처
+
+- 위치: `__fixtures__/{name}/{health,contract,profile}.json`
+- gitignore: `src/components/fc/insurance_report/__fixtures__/**/*.json` (개인정보 포함, 절대 커밋 금지)
+- 새 픽스처 추가 시 `loadFixtures.ts`의 `AVAILABLE_FIXTURES` 배열에 폴더명 추가
+- `health.json`의 `resResultList[].resOriGinalData` (base64 PDF, 200KB~1.7MB)는 매핑에 불필요 → `<TRUNCATED:Nchars>` 형식으로 치환
+- 픽스처 등록 후 dev 화면 픽스처 버튼에서 선택 가능
+- third / fourth는 "🔒 익명 다운" 버튼도 함께 노출 — 이름·생년월일 마스킹된 PDF 다운로드
+
+---
+
+## 외부 API
+
+### Codef
+- **NHIS 건강검진** (`/v1/kr/public/mw/health-checkup/nhis/0002`): `loginType=5` 간편인증 (KakaoTalk/PASS/Naver/Toss/Samsung/KB/신한/NH)
+- **credit4u 계약정보** (`/v1/kr/insurance/0001/credit4u/contract-info`): credit4u 자체 ID/비번 + SMS/PASS 인증
+- **vite.config.ts proxy**: `/codef-oauth`(Basic Auth 자동 주입), `/codef-api` — 브라우저에 client_secret 노출 방지
+
+### Gemini API (사주풀이)
+- 직접 호출 (`generativelanguage.googleapis.com/v1beta/models/{model}:generateContent`)
+- 폴백 체인: `gemini-2.5-flash` (즉시) → `gemini-2.5-flash` (1.5초 대기 후) → `gemini-2.5-pro` (최종)
+- 응답: JSON 모드 (`responseMimeType: 'application/json'`)
+- 후처리: 한자 제거 (`stripHanja`) — Pretendard 폰트가 한자 글리프 누락이라 깨짐 방지
+- 환경변수: `VITE_GEMINI_API_KEY` (개발 단계 클라이언트 직접 호출, 운영은 백엔드 프록시로 이전 예정)
+
+---
+
+## 페이지 분할 패턴
+
+A4 한 페이지에 안 들어가는 콘텐츠는 명시적으로 여러 `<Page>`로 분할.
+
+### HoldingsSummary (보유 계약 리스트)
+- 1페이지: 1~6번 (분석 섹션 + 첫 6행)
+- 이후 페이지: 11행씩 chunk → 별도 `<Page>` 각각 (no header/title) + 위/아래 50pt 동일 여백
+
+### RecommendedProductsPage
+- 1페이지: 갭 매칭 추천 카드 3개
+- 2페이지: 신상품 라인업 8개 (2열 그리드)
+
+### PaymentHistoryPage
+- 단일 `<Page>`, 자동 wrap. 표 헤더는 `fixed`로 분할 페이지에 반복
+
+### 일반 패턴
+- 콘텐츠를 잘리지 않게 하려면 `<View wrap={false}>` 적용 — 들어갈 공간 부족하면 통째로 다음 페이지로
+- 분할 페이지 위/아래 동일 여백 필요하면 `paddingTop: 50, paddingBottom: 50` 사용
+
+---
+
+## 환경 변수 (.env.local)
+
+```
+CODEF_CLIENT_ID=...                  # vite proxy에서만 사용 (브라우저 노출 X)
+CODEF_CLIENT_SECRET=...              # vite proxy에서만 사용
+VITE_CODEF_PUBLIC_KEY=...            # credit4u 비번 RSA 암호화용 (공개키 안전)
+VITE_GEMINI_API_KEY=...              # 사주풀이 (개발 단계, 운영은 백엔드 프록시)
+```
+
+---
+
+## 향후 작업 (운영 진입 전)
+
+- [ ] Gemini API 키 백엔드 프록시로 이전
+- [ ] CODEF client_secret 백엔드 프록시로 이전 (vite proxy는 dev 전용)
+- [ ] 의료 마이데이터 (진료내역) 통합 시 사주풀이/추천 인사이트 강화
+- [ ] 매월 갱신: `monthly-products-data.ts` (보험사 GA소식지 배포 후)
+
+---
+
+## 참고 자료 위치
+
+- 메가라이프 월간 상품전략: `~/Desktop/메가라이프/3. 소식지/{N}월 메가상품전략 (...)pdf` + 회사별 GA소식지
+- 산출 엔진 논문: `~/Desktop/메가라이프/research/papers/`
+- 보장금액 계산기 (Python 원본): `~/Desktop/보장금액 계산기(임시)/보장금액 계산기.py`

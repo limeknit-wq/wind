@@ -77,7 +77,7 @@ const MEDICAL_COVERAGE_TABLE = [
 
 export default function IndexOverallMedical({ report }: Props) {
   const m = report.estimates.medicalCosts;
-  const joined = computeJoinedAmounts(report.insurance.contracts);
+  const joined = computeJoinedAmounts(report.insurance.contracts, report.customer.name);
   if (!m) return null;
 
   return (
