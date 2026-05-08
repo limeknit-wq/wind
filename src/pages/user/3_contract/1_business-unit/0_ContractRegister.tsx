@@ -30,12 +30,12 @@ const topColumns = [
   { key: 'contractDate', label: '계약일자', width: 90 },
   { key: 'insuranceCompanyName', label: '보험사', width: 100 },
   { key: 'policyNumber', label: '증권번호', width: 120 },
-  { key: 'contractorName', label: '계약자명', width: 80 },
-  { key: 'actualPremium', label: '납입보험료', width: 100 },
-  { key: 'convertedP1stYear', label: '원수사환산P', width: 100 },
-  { key: 'insurerConvertedP1stYear', label: '환산P', width: 80 },
-  { key: 'totalConvertedPremium', label: '조정성적', width: 80 },
-  { key: 'productGroup', label: '상품종류', width: 80 },
+  { key: 'contractor', label: '계약자명', width: 80 },
+  { key: 'paidPremium', label: '납입보험료', width: 100 },
+  { key: 'convertedPremium', label: '원수사환산P', width: 100 },
+  { key: 'adjustedConvertedAmount', label: '환산P', width: 80 },
+  { key: 'adjustedConvertedAmount2', label: '조정성적', width: 80 },
+  { key: 'productCategory', label: '상품종류', width: 80 },
   { key: 'contractType', label: '계약구분', width: 70 },
   { key: 'contractStatus', label: '계약상태', width: 70 },
   { key: 'contractDetailStatus', label: '계약상세', width: 70 },
@@ -43,14 +43,14 @@ const topColumns = [
   { key: 'collectionEmployeeName', label: '수금사원', width: 80 },
   { key: 'recruitEmployeeName', label: '계약사원', width: 80 },
   { key: 'transferDate', label: '이체일', width: 70 },
-  { key: 'lastPaymentInstallment', label: '납입회차', width: 70 },
-  { key: 'lastPaymentDate', label: '최종납일', width: 90 },
+  { key: 'paymentInstallment', label: '납입회차', width: 70 },
+  { key: 'lastPayDate', label: '최종납일', width: 90 },
   { key: 'lastPaymentMonth', label: '최종월도', width: 80 },
-  { key: 'insuranceCompanyName2', label: '보험사', width: 100 },
+  { key: 'insuranceCompanyName', label: '보험사', width: 100 },
   { key: 'productName', label: '상품명', width: 200 },
-  { key: 'insuredName', label: '피보험자', width: 80 },
-  { key: 'receiptRegistration', label: '수납등록', width: 70 },
-  { key: 'insurancePeriod', label: '납기', width: 70 },
+  { key: 'insured', label: '피보험자', width: 80 },
+  { key: 'contractRegistrationCategory', label: '수납등록', width: 70 },
+  { key: 'insurance', label: '납기', width: 70 },
   { key: 'taxQualification', label: '세제적격', width: 70 },
 ];
 
@@ -123,15 +123,15 @@ export default function ContractRegister() {
       else if (searchCondition === 'policyNumber') policyNumber = searchKeyword;
     }
 
-    contractApi.getContracts({
+    contractApi.getContractsGa({
       storeCode: getStoreCode(orgValues),
-      insuranceCompanyCode: insuranceCompany || undefined,
+      partnerCompany: insuranceCompany || undefined,
       contractDateFrom: startDate || undefined,
       contractDateTo: endDate || undefined,
       contractStatus: contractStatus || undefined,
       contractType: contractType !== 'all' ? contractType : undefined,
-      contractorName,
-      insuredName,
+      contractor: contractorName,
+      insured: insuredName,
       policyNumber,
     }).then((res) => {
       setData(res.data?.content ?? []);
@@ -156,7 +156,7 @@ export default function ContractRegister() {
   useEffect(() => {
     if (selectedRow) {
       const contractCode = selectedRow.contractCode;
-      const insuranceCompanyCode = selectedRow.insuranceCompanyCode;
+      const insuranceCompanyCode = selectedRow.partnerCompany ?? selectedRow.insuranceCompanyCode;
       const policyNumber = selectedRow.policyNumber;
 
       if (contractCode) {
@@ -223,7 +223,7 @@ export default function ContractRegister() {
               width={80}
               disabled
             />
-            <FormInput value={selectedRow?.contractorName ?? formContractorName} onChange={setFormContractorName} width={120} />
+            <FormInput value={selectedRow?.contractor ?? formContractorName} onChange={setFormContractorName} width={120} />
           </div>
         ),
       },
@@ -232,7 +232,7 @@ export default function ContractRegister() {
         value: (
           <div className="flex-row">
             <FormSelect
-              value={selectedRow?.insuredType ?? ''}
+              value={selectedRow?.insuredCategory ?? ''}
               options={[
                 { label: '내국인', value: '내국인' },
                 { label: '외국인', value: '외국인' },
@@ -240,7 +240,7 @@ export default function ContractRegister() {
               width={80}
               disabled
             />
-            <FormInput value={selectedRow?.insuredName ?? formInsuredName} onChange={setFormInsuredName} width={120} />
+            <FormInput value={selectedRow?.insured ?? formInsuredName} onChange={setFormInsuredName} width={120} />
           </div>
         ),
       },
@@ -250,7 +250,7 @@ export default function ContractRegister() {
       { label: '피보험자 생년월일', value: <FormInput value={selectedRow?.insuredResidentNumber ?? formInsuredBirth} onChange={setFormInsuredBirth} width={140} placeholder="YYYYMMDD" /> },
     ],
     [
-      { label: '계약자 휴대폰', value: <FormInput value={selectedRow?.contractorMobile ?? formContractorPhone} onChange={setFormContractorPhone} width={140} /> },
+      { label: '계약자 휴대폰', value: <FormInput value={selectedRow?.contractorMobilePhone ?? formContractorPhone} onChange={setFormContractorPhone} width={140} /> },
       { label: '피보험자 휴대폰', value: <FormInput value={selectedRow?.insuredMobile ?? formInsuredPhone} onChange={setFormInsuredPhone} width={140} /> },
     ],
     [
@@ -278,7 +278,7 @@ export default function ContractRegister() {
         ),
         span: 3,
       },
-      { label: '상품종류', value: <FormInput value={selectedRow?.productGroup ?? ''} width={100} readOnly /> },
+      { label: '상품종류', value: <FormInput value={selectedRow?.productCategory ?? ''} width={100} readOnly /> },
     ],
     [
       {
@@ -294,33 +294,33 @@ export default function ContractRegister() {
         label: '보험기간',
         value: (
           <div className="flex-row">
-            <FormInput value={selectedRow?.insuranceStartDate ?? ''} width={100} readOnly placeholder="시작일" />
+            <FormInput value={selectedRow?.dateValue ?? ''} width={100} readOnly placeholder="시작일" />
             <span>~</span>
-            <FormInput value={selectedRow?.expiryDate ?? ''} width={100} readOnly placeholder="만기일" />
+            <FormInput value={selectedRow?.maturityDate ?? ''} width={100} readOnly placeholder="만기일" />
           </div>
         ),
       },
     ],
     [
-      { label: '보험료(원)', value: <FormInput value={selectedRow?.actualPremium ?? formMonthlyPremium} onChange={setFormMonthlyPremium} width={120} /> },
-      { label: '환산1차', value: <FormInput value={selectedRow?.convertedP1stYear ?? formConverted1st} onChange={setFormConverted1st} width={100} /> },
-      { label: '환산2차', value: <FormInput value={selectedRow?.convertedP2ndYear ?? formConverted2nd} onChange={setFormConverted2nd} width={100} /> },
-      { label: '환산3차', value: <FormInput value={selectedRow?.convertedP3rdYear ?? formConverted3rd} onChange={setFormConverted3rd} width={100} /> },
+      { label: '보험료(원)', value: <FormInput value={selectedRow?.paidPremium ?? formMonthlyPremium} onChange={setFormMonthlyPremium} width={120} /> },
+      { label: '환산1차', value: <FormInput value={selectedRow?.convertedPremium ?? formConverted1st} onChange={setFormConverted1st} width={100} /> },
+      { label: '환산2차', value: <FormInput value={selectedRow?.convertedPremium2 ?? formConverted2nd} onChange={setFormConverted2nd} width={100} /> },
+      { label: '환산3차', value: <FormInput value={selectedRow?.convertedPremium3 ?? formConverted3rd} onChange={setFormConverted3rd} width={100} /> },
     ],
     [
       {
         label: '납입방법',
         value: (
           <FormSelect
-            value={selectedRow?.paymentCycle ?? formPaymentCycle}
+            value={selectedRow?.paymentMethod ?? formPaymentCycle}
             onChange={setFormPaymentCycle}
             options={['', '월납', '2월납', '3월납', '6월납', '연납', '일시납']}
             width={120}
           />
         ),
       },
-      { label: '실납입금액', value: <FormInput value={selectedRow?.originalPremium ?? ''} width={120} readOnly /> },
-      { label: '효율성적', value: <FormInput value={selectedRow?.adjustmentRate ?? ''} width={100} readOnly /> },
+      { label: '실납입금액', value: <FormInput value={selectedRow?.amount ?? ''} width={120} readOnly /> },
+      { label: '효율성적', value: <FormInput value={selectedRow?.adjustedConvertedAmount ?? ''} width={100} readOnly /> },
     ],
     [
       {
@@ -334,12 +334,12 @@ export default function ContractRegister() {
           />
         ),
       },
-      { label: '납입기간', value: <FormInput value={selectedRow?.paymentDueName ?? formPaymentPeriod} onChange={setFormPaymentPeriod} width={100} /> },
-      { label: '납입구분', value: <FormInput value={selectedRow?.paymentPeriodType ?? ''} width={80} readOnly /> },
-      { label: '보험만기구분', value: <FormInput value={selectedRow?.insurancePeriodType ?? ''} width={80} readOnly /> },
+      { label: '납입기간', value: <FormInput value={selectedRow?.insurance ?? formPaymentPeriod} onChange={setFormPaymentPeriod} width={100} /> },
+      { label: '납입구분', value: <FormInput value={selectedRow?.paymentCategory ?? ''} width={80} readOnly /> },
+      { label: '보험만기구분', value: <FormInput value={selectedRow?.insuranceCategory ?? ''} width={80} readOnly /> },
     ],
     [
-      { label: '초회납일', value: <FormInput value={selectedRow?.insuranceStartDate ?? ''} width={100} readOnly /> },
+      { label: '초회납일', value: <FormInput value={selectedRow?.dateValue ?? ''} width={100} readOnly /> },
     ],
     [
       {
@@ -357,12 +357,12 @@ export default function ContractRegister() {
         ),
       },
       { label: '최종납월', value: <FormInput value={selectedRow?.lastPaymentMonth ?? ''} width={100} readOnly /> },
-      { label: '회차', value: <FormInput value={selectedRow?.lastPaymentInstallment ?? formInstallment} onChange={setFormInstallment} width={80} /> },
-      { label: '최종납일', value: <FormDate value={selectedRow?.lastPaymentDate ?? formLastPaymentDate} onChange={setFormLastPaymentDate} /> },
+      { label: '회차', value: <FormInput value={selectedRow?.paymentInstallment ?? formInstallment} onChange={setFormInstallment} width={80} /> },
+      { label: '최종납일', value: <FormDate value={selectedRow?.lastPayDate ?? formLastPaymentDate} onChange={setFormLastPaymentDate} /> },
     ],
     [
       { label: '상태변경일자', value: <FormInput value={selectedRow?.statusChangeDate ?? ''} width={100} readOnly /> },
-      { label: '이관계약', value: <FormInput value={selectedRow?.contractTransferType ?? ''} width={100} readOnly /> },
+      { label: '이관계약', value: <FormInput value={selectedRow?.transferContract ?? ''} width={100} readOnly /> },
     ],
     [
       { label: '비고', value: <FormInput value={selectedRow?.remarks ?? ''} width={400} readOnly />, span: 3 },
@@ -467,10 +467,10 @@ export default function ContractRegister() {
           footerData={{
             contractDate: `${data.length}`,
             insuranceCompanyName: '건',
-            actualPremium: 0,
-            convertedP1stYear: 0,
-            insurerConvertedP1stYear: 0,
-            totalConvertedPremium: 0,
+            paidPremium: 0,
+            convertedPremium: 0,
+            adjustedConvertedAmount: 0,
+            adjustedConvertedAmount2: 0,
           }}
         />
       </div>
