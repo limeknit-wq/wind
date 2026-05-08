@@ -253,11 +253,6 @@ public class ContractClosingService {
 
             List<DtoContractMaster> dtoList = allResults.stream()
                     .map(DtoContractMaster::new)
-                    // 반송(계약상세상태=06) 건 제외 (SAZ 검증 결과)
-                    .filter(dto -> {
-                        String detail = dto.getContractDetailStatus() != null ? dto.getContractDetailStatus().trim() : "";
-                        return !"06".equals(detail);
-                    })
                     .collect(Collectors.toList());
 
             enrichDtoList(dtoList, contractDateFrom);
