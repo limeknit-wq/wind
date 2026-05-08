@@ -32,8 +32,8 @@ const topColumns = [
   { key: 'policyNumber', label: '증권번호', width: 120 },
   { key: 'contractorName', label: '계약자명', width: 80 },
   { key: 'actualPremium', label: '납입보험료', width: 100 },
-  { key: 'insurerConvertedP1stYear', label: '원수사환산P', width: 100 },
-  { key: 'convertedP1stYear', label: '환산P', width: 80 },
+  { key: 'convertedP1stYear', label: '원수사환산P', width: 100 },
+  { key: 'insurerConvertedP1stYear', label: '환산P', width: 80 },
   { key: 'totalConvertedPremium', label: '조정성적', width: 80 },
   { key: 'productGroup', label: '상품종류', width: 80 },
   { key: 'contractType', label: '계약구분', width: 70 },
@@ -468,8 +468,8 @@ export default function ContractRegister() {
             contractDate: `${data.length}`,
             insuranceCompanyName: '건',
             actualPremium: 0,
-            insurerConvertedP1stYear: 0,
             convertedP1stYear: 0,
+            insurerConvertedP1stYear: 0,
             totalConvertedPremium: 0,
           }}
         />
