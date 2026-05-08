@@ -13,7 +13,8 @@ import {
 } from '../../../../components/shared/FilterField';
 import { contractApi } from '../../../../api/3_contract';
 import {
-  ALL_INSURANCE_OPTIONS,
+  LIFE_INSURANCE_OPTIONS,
+  NON_LIFE_INSURANCE_OPTIONS,
   CONTRACT_STATUS_OPTIONS,
   COLLECTION_STATUS_OPTIONS,
   MANAGEMENT_TRANSFER_OPTIONS,
