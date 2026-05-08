@@ -117,11 +117,19 @@ public class ContractMasterGaSpecification {
                         : null;
     }
 
+    /**
+     * 생손보구분 필터: 프론트에서 'life'/'nonlife' 전달 시 DB의 '생%'/'손%' LIKE 매칭
+     */
     public static Specification<ContractMasterGa> insuranceTypeCodeEquals(String insuranceTypeCode) {
-        return (root, query, cb) ->
-                StringUtils.hasText(insuranceTypeCode)
-                        ? cb.equal(root.get("insuranceTypeCode"), insuranceTypeCode)
-                        : null;
+        return (root, query, cb) -> {
+            if (!StringUtils.hasText(insuranceTypeCode)) return null;
+            if ("life".equals(insuranceTypeCode)) {
+                return cb.like(root.get("insuranceTypeCode"), "생%");
+            } else if ("nonlife".equals(insuranceTypeCode)) {
+                return cb.like(root.get("insuranceTypeCode"), "손%");
+            }
+            return cb.equal(root.get("insuranceTypeCode"), insuranceTypeCode);
+        };
     }
 
     public static Specification<ContractMasterGa> productCategoryEquals(String productCategory) {

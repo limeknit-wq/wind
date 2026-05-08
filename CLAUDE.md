@@ -18,6 +18,13 @@ fiddler를 이용해서 request, response 정보를 이용해 복구할것이다
   - Python 라이브러리: `gspread` + `google-auth` (--break-system-packages로 설치됨)
 서버 실행: `cd /Users/kimkinam/Desktop/megalife/megalife_back && ./gradlew :app:bootRun` (포트 8080)
 
+### 개발 시 핫 리로드 (서버 재시작 없이 코드 반영)
+- Spring Boot DevTools가 설정되어 있음 (`app/build.gradle`에 `developmentOnly 'org.springframework.boot:spring-boot-devtools'`)
+- `bootRun`은 처음 한 번만 실행 (서버 띄우기)
+- 코드 수정 후에는 **`./gradlew classes`** 만 실행하면 DevTools가 변경된 class 파일을 감지해서 자동 재시작 (2~3초)
+- `bootRun`을 매번 다시 할 필요 없음
+- 포트 매핑: 프론트 5173↔백엔드 8080, 프론트 5174↔백엔드 8081 (자동 매핑, `src/api/client.ts`)
+
 ---
 
 ## 자율 작업 가이드 (이 파일만으로 작업 가능하도록)
