@@ -78,7 +78,7 @@ export default function CollectionTransferInquiry() {
   const [orgCriteria, setOrgCriteria] = useState('received');
   const [receivedEmployee, setReceivedEmployee] = useState('');
   const [sentEmployee, setSentEmployee] = useState('');
-  const [transferType, setTransferType] = useState('hq');
+  const [transferType, setTransferType] = useState('A');
   const [transferReason, setTransferReason] = useState('');
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
@@ -148,8 +148,8 @@ export default function CollectionTransferInquiry() {
             value={transferType}
             onChange={setTransferType}
             options={[
-              { label: '본사Data', value: 'hq' },
-              { label: '사업단Data', value: 'bu' },
+              { label: '본사Data', value: 'A' },
+              { label: '사업단Data', value: 'B' },
             ]}
           />
           <SelectFilter
