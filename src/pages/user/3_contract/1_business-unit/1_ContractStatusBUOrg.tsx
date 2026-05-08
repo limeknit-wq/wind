@@ -64,11 +64,15 @@ const columns = [
   { key: 'associationBranchName', label: '협회지점명', width: 120 },
 ];
 
-const SUM_FIELDS = [
-  'monthlyConvertedPremium', 'paidPremium', 'convertedPremium',
-  'convertedPremium2', 'convertedPremium3', 'adjustedConvertedAmount',
-];
-const footerData: Record<string, any> = { no: '합계' };
+const footerData: Record<string, any> = {
+  no: '합계',
+  monthlyConvertedPremium: 0,
+  paidPremium: 0,
+  convertedPremium: 0,
+  convertedPremium2: 0,
+  convertedPremium3: 0,
+  adjustedConvertedAmount: 0,
+};
 
 export default function ContractStatusBUOrg() {
   const orgTreeWithRoot = useOrgTreeWithRoot();
