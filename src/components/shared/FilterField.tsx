@@ -214,9 +214,10 @@ interface SelectFilterProps {
   onChange?: (value: string) => void;
   options?: OptionInput[];
   width?: number;
+  disabled?: boolean;
 }
 
-export function SelectFilter({ label, value = '', onChange, options = [], width }: SelectFilterProps) {
+export function SelectFilter({ label, value = '', onChange, options = [], width, disabled }: SelectFilterProps) {
   const normalized = normalizeOptions(options);
   return (
     <>
@@ -226,6 +227,7 @@ export function SelectFilter({ label, value = '', onChange, options = [], width 
         value={value}
         onChange={(e) => onChange?.(e.target.value)}
         style={width ? { width } : undefined}
+        disabled={disabled}
       >
         {normalized.map((opt) => (
           <option key={opt.value} value={opt.value}>
