@@ -11,30 +11,26 @@ if [ -z "$MY_IP" ]; then
 fi
 echo "현재 IP: $MY_IP"
 
-# 보안그룹의 기존 IP 규칙 교체 함수
+# 보안그룹에 현재 IP 추가 함수 (기존 규칙 유지)
 update_sg() {
   local sg_id=$1
   local sg_name=$2
   shift 2
   local ports=("$@")
 
-  # 기존 IP 규칙 제거
-  aws ec2 describe-security-groups --region $REGION --group-ids "$sg_id" \
-    --query 'SecurityGroups[0].IpPermissions[*].[FromPort,IpRanges[0].CidrIp]' \
-    --output text 2>/dev/null | while read -r port cidr; do
-      if [ -n "$cidr" ] && [ "$cidr" != "None" ]; then
-        aws ec2 revoke-security-group-ingress --region $REGION --group-id "$sg_id" \
-          --protocol tcp --port "$port" --cidr "$cidr" > /dev/null 2>&1
-        echo "  제거: $sg_name port=$port cidr=$cidr"
-      fi
-  done
-
-  # 현재 IP 추가
   for port in "${ports[@]}"; do
-    aws ec2 authorize-security-group-ingress --region $REGION --group-id "$sg_id" \
-      --protocol tcp --port "$port" --cidr "$MY_IP/32" > /dev/null 2>&1
+    # 이미 등록된 IP인지 확인
+    existing=$(aws ec2 describe-security-groups --region $REGION --group-ids "$sg_id" \
+      --query "SecurityGroups[0].IpPermissions[?FromPort==\`$port\`].IpRanges[?CidrIp==\`$MY_IP/32\`].CidrIp" \
+      --output text 2>/dev/null)
+    if [ -n "$existing" ] && [ "$existing" != "None" ]; then
+      echo "  이미 등록됨: $sg_name port=$port cidr=$MY_IP/32"
+    else
+      aws ec2 authorize-security-group-ingress --region $REGION --group-id "$sg_id" \
+        --protocol tcp --port "$port" --cidr "$MY_IP/32" > /dev/null 2>&1
+      echo "  추가: $sg_name port=$port cidr=$MY_IP/32"
+    fi
   done
-  echo "  추가: $sg_name ports=${ports[*]} cidr=$MY_IP/32"
 }
 
 echo ""
