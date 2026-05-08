@@ -880,6 +880,23 @@ public class ContractService {
             }
         }
 
+        // 환산P 복원: convertedP1stYear=0(또는 null)인 건 → 계약상태이력에서 최초 정상 이력의 환산P 사용
+        // (해약/실효 시 계약마스터의 환산P가 0으로 초기화되지만, MegaNet SP는 이력에서 원래 값을 복원)
+        Map<String, ContractStatusHistory> firstHistoryMap = new HashMap<>();
+        for (DtoContractMaster dto : dtoList) {
+            if (dto.getConvertedP1stYear() != null && dto.getConvertedP1stYear() != 0) continue;
+            if (dto.getInsuranceCompanyCode() == null || dto.getPolicyNumber() == null) continue;
+            List<ContractStatusHistory> histories = contractStatusHistoryRepository
+                    .findByInsuranceCompanyCodeAndPolicyNumber(dto.getInsuranceCompanyCode(), dto.getPolicyNumber());
+            // serialNumber 오름차순 정렬 후 convertedP1stYear > 0인 첫 이력 찾기
+            histories.stream()
+                    .sorted(Comparator.comparingLong(h -> h.getSerialNumber() != null ? h.getSerialNumber() : Long.MAX_VALUE))
+                    .filter(h -> h.getConvertedP1stYear() != null && h.getConvertedP1stYear() > 0)
+                    .findFirst()
+                    .ifPresent(h -> firstHistoryMap.put(
+                            dto.getInsuranceCompanyCode() + "|" + dto.getPolicyNumber(), h));
+        }
+
         // DTO enrichment
         for (DtoContractMaster dto : dtoList) {
             dto.setRecruitEmployeeName(employeeNameMap.getOrDefault(dto.getRecruitEmployeeCode(), ""));
@@ -896,6 +913,21 @@ public class ContractService {
                 dto.setSubBranchName(ce.getSubBranchName());
                 dto.setCenterName(ce.getName());
                 dto.setTeamName(ce.getTeamName());
+            }
+
+            // 환산P 복원 (계약마스터가 0이면 상태이력에서 복원)
+            if (dto.getConvertedP1stYear() == null || dto.getConvertedP1stYear() == 0) {
+                String key = dto.getInsuranceCompanyCode() + "|" + dto.getPolicyNumber();
+                ContractStatusHistory h = firstHistoryMap.get(key);
+                if (h != null) {
+                    dto.setConvertedP1stYear(h.getConvertedP1stYear());
+                    if (dto.getConvertedP2ndYear() == null || dto.getConvertedP2ndYear() == 0) {
+                        dto.setConvertedP2ndYear(h.getConvertedP2ndYear());
+                    }
+                    if (dto.getConvertedP3rdYear() == null || dto.getConvertedP3rdYear() == 0) {
+                        dto.setConvertedP3rdYear(h.getConvertedP3rdYear());
+                    }
+                }
             }
         }
     }
