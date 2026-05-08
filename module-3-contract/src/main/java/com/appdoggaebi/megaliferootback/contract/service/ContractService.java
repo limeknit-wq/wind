@@ -1646,45 +1646,16 @@ public class ContractService {
 
         ResponseCollectionTransferPage response = new ResponseCollectionTransferPage();
         try {
+            // transferType(A/B)는 테이블 선택용(본사/사업단)이므로 Category 컬럼 필터에 사용하지 않음
             Specification<ContractMasterCollectionTransferHistory> spec = Specification
                     .where(CollectionTransferHistorySpecification.transferDateBetween(transferDateFrom, transferDateTo))
-                    .and(CollectionTransferHistorySpecification.categoryEquals(transferType))
                     .and(CollectionTransferHistorySpecification.reasonContains(transferReason))
                     .and(CollectionTransferHistorySpecification.previousCollectionEmployeeCodeEquals(sentEmployeeCode))
                     .and(CollectionTransferHistorySpecification.currentCollectionEmployeeCodeEquals(receivedEmployeeCode));
 
-            // 조직 필터 (MSSQL 2100 파라미터 제한 대응)
-            Set<String> orgEmployeeCodes = null;
-            if (StringUtils.hasText(storeCode)) {
-                orgEmployeeCodes = orgFilterService.resolveEmployeeCodesByStoreCode(storeCode);
-                if (orgEmployeeCodes != null && orgEmployeeCodes.isEmpty()) {
-                    response.setResult(true);
-                    response.setMessage("조회 성공");
-                    response.setContent(Collections.emptyList());
-                    response.setTotalElements(0);
-                    return response;
-                }
-            }
-
-            List<ContractMasterCollectionTransferHistory> results;
-            if (orgEmployeeCodes != null && !orgEmployeeCodes.isEmpty()) {
-                // 2000개씩 청크 분할하여 이전/최종 수금사원코드 OR 쿼리
-                LinkedHashMap<String, ContractMasterCollectionTransferHistory> merged = new LinkedHashMap<>();
-                List<String> codeList = new ArrayList<>(orgEmployeeCodes);
-                int chunkSize = 2000;
-                for (int i = 0; i < codeList.size(); i += chunkSize) {
-                    Set<String> chunk = new HashSet<>(codeList.subList(i, Math.min(i + chunkSize, codeList.size())));
-                    collectionTransferHistoryRepository.findAll(
-                            spec.and(CollectionTransferHistorySpecification.previousCollectionEmployeeCodeIn(chunk))
-                    ).forEach(h -> merged.put(h.getInsuranceCompanyCode() + "|" + h.getPolicyNumber() + "|" + h.getSerialNumber(), h));
-                    collectionTransferHistoryRepository.findAll(
-                            spec.and(CollectionTransferHistorySpecification.currentCollectionEmployeeCodeIn(chunk))
-                    ).forEach(h -> merged.putIfAbsent(h.getInsuranceCompanyCode() + "|" + h.getPolicyNumber() + "|" + h.getSerialNumber(), h));
-                }
-                results = new ArrayList<>(merged.values());
-            } else {
-                results = collectionTransferHistoryRepository.findAll(spec);
-            }
+            // TODO: 수금이관이력 테이블의 사원코드(000045 형식)가 Employee 테이블(M430045 형식)과 다름
+            // MegaNet SP 내부 매핑 로직 파악 후 조직필터 적용 필요
+            List<ContractMasterCollectionTransferHistory> results = collectionTransferHistoryRepository.findAll(spec);
             List<DtoCollectionTransfer> dtoList = results.stream()
                     .map(DtoCollectionTransfer::new)
                     .collect(Collectors.toList());

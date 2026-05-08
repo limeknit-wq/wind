@@ -1,6 +1,5 @@
 package com.appdoggaebi.megaliferootback.contract.domain.response;
 
-import com.appdoggaebi.megaliferootback.contract.domain.dto.DtoCollectionInfo;
 import lombok.Data;
 
 import java.util.List;
@@ -10,7 +9,7 @@ public class ResponseCollectionInfoPage {
 
     private String message;
     private boolean result;
-    private List<DtoCollectionInfo> content;
+    private List<?> content;
     private long totalElements;
     private int totalPages;
     private int size;

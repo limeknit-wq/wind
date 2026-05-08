@@ -169,6 +169,14 @@ public class ContractMasterSpecification {
         };
     }
 
+    public static Specification<ContractMaster> lastPaymentMonthEquals(String lastPaymentMonth) {
+        return (root, query, cb) -> {
+            if (!StringUtils.hasText(lastPaymentMonth)) return null;
+            String norm = lastPaymentMonth.replace("-", "");
+            return cb.like(root.get("lastPaymentMonth"), norm + "%");
+        };
+    }
+
     public static Specification<ContractMaster> lastPaymentMonthBetween(String from, String to) {
         return (root, query, cb) -> {
             String normFrom = from != null ? from.replace("-", "") : null;
