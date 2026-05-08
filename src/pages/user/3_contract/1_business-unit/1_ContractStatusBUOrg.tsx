@@ -249,6 +249,7 @@ export default function ContractStatusBUOrg() {
             footerData={footerData}
             totalCount={totalCount}
             title="계약현황 사업단(조직)"
+            scrollable
           />
         </div>
       </div>

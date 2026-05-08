@@ -225,7 +225,7 @@ export default function DataTable({
             )}
           </tbody>
           {computedFooter && safeData.length > 0 && (
-            <tfoot>
+            <tfoot style={scrollable ? { position: 'sticky', bottom: 0, zIndex: 1 } : undefined}>
               <tr>
                 {leafColumns.map((col) => (
                   <td key={col.key}>
