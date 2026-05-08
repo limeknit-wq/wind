@@ -76,7 +76,7 @@ const TABLE_COLS: { category: string; cols: { name: string; matrix: string }[] }
 
 export default function IndexOverallDisease({ report }: Props) {
   const diseases = report.estimates.diseaseRisks;
-  const joined = computeJoinedAmounts(report.insurance.contracts);
+  const joined = computeJoinedAmounts(report.insurance.contracts, report.customer.name);
 
   // 위험도 높은 질병 찾기
   const dangerous = Object.entries(diseases ?? {})

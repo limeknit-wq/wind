@@ -23,7 +23,7 @@ import SajuPage from './SajuPage';
 import { AppendixStatsAndAnticancer, AppendixAdvancedAndActualLoss } from './IndexAppendix';
 import { DISEASE_DETAILS } from './disease-data';
 import { CANCER_DETAILS } from './cancer-data';
-import { isHoldingDisplayed } from './mapper';
+import { isHoldingDisplayed, isContractForCustomer } from './mapper';
 import type { DiseaseRiskItem, CancerRiskItem, InsuranceReport, DiseaseRisks, CancerRisks } from '../../../types/insurance_report';
 
 registerFonts();
@@ -48,7 +48,19 @@ export default function Report({ report }: ReportProps) {
 
   const detailContracts = insurance.contracts
     .filter(isHoldingDisplayed)
+    .filter((c) => isContractForCustomer(c, customer.name))
     .sort((a, b) => (a.startDate ?? '').localeCompare(b.startDate ?? ''));
+
+  // 본인 명의 계약의 증권번호 — 청구내역 필터링용
+  const customerPolicyNumbers = new Set(
+    insurance.contracts
+      .filter((c) => isContractForCustomer(c, customer.name))
+      .map((c) => c.policyNumber)
+      .filter((p): p is string => !!p),
+  );
+  const customerPayments = insurance.payments.filter(
+    (p) => p.policyNumber && customerPolicyNumbers.has(p.policyNumber),
+  );
 
   return (
     <Document
@@ -77,7 +89,7 @@ export default function Report({ report }: ReportProps) {
         />
       ))}
       <HoldingsAppendix />
-      <PaymentHistoryPage customer={customer} payments={insurance.payments} />
+      <PaymentHistoryPage customer={customer} payments={customerPayments} />
 
       {/* INDEX2 — 생체나이 */}
       <IndexCover

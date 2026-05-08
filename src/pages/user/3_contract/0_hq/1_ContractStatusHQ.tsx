@@ -13,7 +13,8 @@ import {
 } from '../../../../components/shared/FilterField';
 import { contractApi } from '../../../../api/3_contract';
 import {
-  ALL_INSURANCE_OPTIONS,
+  LIFE_INSURANCE_OPTIONS,
+  NON_LIFE_INSURANCE_OPTIONS,
   CONTRACT_STATUS_OPTIONS,
   COLLECTION_STATUS_OPTIONS,
   MANAGEMENT_TRANSFER_OPTIONS,
@@ -107,9 +108,22 @@ export default function ContractStatusHQ() {
 
   // Row 2: 보험사, 보험사 select, 계약일자
   const [insuranceType, setInsuranceType] = useState('all');
-  const [insuranceCompany, setInsuranceCompany] = useState('ISR101');
+  const [insuranceCompany, setInsuranceCompany] = useState('');
   const [startDate, setStartDate] = useState('2022-01-01');
   const [endDate, setEndDate] = useState('2022-01-31');
+
+  // 보험사 라디오에 따라 드롭다운 옵션 결정
+  const insuranceDropdownOptions = useMemo(() => {
+    if (insuranceType === 'life') return [{ label: '-전체-', value: '' }, ...LIFE_INSURANCE_OPTIONS];
+    if (insuranceType === 'nonlife') return [{ label: '-전체-', value: '' }, ...NON_LIFE_INSURANCE_OPTIONS];
+    return [{ label: '-전체-', value: '' }];
+  }, [insuranceType]);
+
+  // 보험사 라디오 변경 시 드롭다운 초기화
+  const handleInsuranceTypeChange = (v: string) => {
+    setInsuranceType(v);
+    setInsuranceCompany('');
+  };
 
   // Row 3: 계약구분, 계약상태, 수금상태, 마관구분, 수금사원 재적구분
   const [contractType, setContractType] = useState('all');
@@ -200,7 +214,7 @@ export default function ContractStatusHQ() {
             label="보험사"
             name="insuranceType"
             value={insuranceType}
-            onChange={setInsuranceType}
+            onChange={handleInsuranceTypeChange}
             options={[
               { label: '전체', value: 'all' },
               { label: '생보', value: 'life' },
@@ -208,10 +222,11 @@ export default function ContractStatusHQ() {
             ]}
           />
           <SelectFilter
-            label="보험사"
+            label=""
             value={insuranceCompany}
             onChange={setInsuranceCompany}
-            options={ALL_INSURANCE_OPTIONS}
+            options={insuranceDropdownOptions}
+            disabled={insuranceType === 'all'}
           />
           <DateRangeFilter
             label="계약일자"

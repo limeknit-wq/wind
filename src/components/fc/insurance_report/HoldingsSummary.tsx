@@ -1,7 +1,7 @@
 import { Page, View, Text, StyleSheet } from '@react-pdf/renderer';
 import { COLORS, FONT } from './tokens';
 import { SectionHeader, CustomerStrip } from './PageChrome';
-import { isHoldingDisplayed } from './mapper';
+import { isHoldingDisplayed, isContractForCustomer } from './mapper';
 import type { CustomerInfo, InsuranceContract, InsuranceReport } from '../../../types/insurance_report';
 
 /**
@@ -142,10 +142,22 @@ const styles = StyleSheet.create({
 });
 
 export default function HoldingsSummary({ customer, report }: Props) {
-  const { contracts, totals } = report.insurance;
+  const { contracts } = report.insurance;
   const rows = contracts
     .filter(isHoldingDisplayed)
+    .filter((c) => isContractForCustomer(c, customer.name))
     .sort((a, b) => (a.startDate ?? '').localeCompare(b.startDate ?? ''));
+
+  // 본인 명의 기준으로 합계 재계산 (자녀/타인 계약 제외)
+  const totals = {
+    activeContractCount: rows.length,
+    monthlyPremiumSum: rows
+      .filter((c) => c.paymentCycle === '매월납' || c.paymentCycle === '월납')
+      .reduce((acc, c) => acc + (c.premium ?? 0), 0),
+    paidPremiumSum: rows
+      .filter((c) => c.paymentCycle === '매월납' || c.paymentCycle === '월납')
+      .reduce((acc, c) => acc + (c.paidPremiumSum ?? 0), 0),
+  };
 
   const firstPageRows = rows.slice(0, FIRST_PAGE_LIMIT);
   const remainingRows = rows.slice(FIRST_PAGE_LIMIT);

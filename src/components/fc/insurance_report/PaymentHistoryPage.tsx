@@ -14,13 +14,14 @@ interface Props {
   payments: PaymentRecord[];
 }
 
-const COL_OCCUR = 50;
-const COL_PAID_DATE = 50;
-const COL_COMPANY = 65;
-const COL_PRODUCT = 125;
-const COL_REASON = 105;
-const COL_JUDGE = 35;
-const COL_AMOUNT = 65;
+// 좁은 컬럼은 고정폭, 가변 컬럼은 flex — 텍스트 길이에 따라 자연스럽게 분배
+const COL_OCCUR = 42;
+const COL_PAID_DATE = 42;
+const COL_JUDGE = 32;
+const COL_AMOUNT = 72;
+const FLEX_COMPANY = 1.0;
+const FLEX_PRODUCT = 2.0;
+const FLEX_REASON = 1.3;
 
 const styles = StyleSheet.create({
   page: {
@@ -87,7 +88,7 @@ const styles = StyleSheet.create({
     marginTop: 18,
   },
   th: {
-    fontSize: 9,
+    fontSize: 8,
     color: COLORS.textOnPrimary,
     fontWeight: FONT.weight.medium,
     textAlign: 'center',
@@ -98,33 +99,36 @@ const styles = StyleSheet.create({
     borderBottom: `0.5pt solid ${COLORS.border}`,
     alignItems: 'flex-start',
   },
+  cellPad: {
+    paddingHorizontal: 4,
+  },
   td: {
-    fontSize: 9,
+    fontSize: 8,
     color: COLORS.text,
     textAlign: 'center',
-    paddingHorizontal: 4,
+    lineHeight: 1.5,
   },
   tdLeft: {
-    fontSize: 9,
+    fontSize: 8,
     color: COLORS.text,
     textAlign: 'left',
-    paddingHorizontal: 4,
+    lineHeight: 1.5,
   },
   tdRight: {
-    fontSize: 9,
+    fontSize: 8,
     color: COLORS.text,
     textAlign: 'right',
-    paddingHorizontal: 4,
+    lineHeight: 1.5,
     fontWeight: FONT.weight.semibold,
   },
   tdJudgeOk: {
-    fontSize: 9,
+    fontSize: 8,
     color: COLORS.status.success,
     fontWeight: FONT.weight.semibold,
     textAlign: 'center',
   },
   tdJudgeNg: {
-    fontSize: 9,
+    fontSize: 8,
     color: COLORS.status.danger,
     fontWeight: FONT.weight.semibold,
     textAlign: 'center',
@@ -184,33 +188,50 @@ export default function PaymentHistoryPage({ customer, payments }: Props) {
         ) : (
           <View style={styles.table}>
             <View style={styles.trHead} fixed>
-              <Text style={[styles.th, { width: COL_OCCUR }]}>사고일자</Text>
-              <Text style={[styles.th, { width: COL_PAID_DATE }]}>지급일</Text>
-              <Text style={[styles.th, { width: COL_COMPANY }]}>보험사</Text>
-              <Text style={[styles.th, { width: COL_PRODUCT, textAlign: 'left', paddingLeft: 4 }]}>상품명</Text>
-              <Text style={[styles.th, { width: COL_REASON, textAlign: 'left', paddingLeft: 4 }]}>청구 사유</Text>
-              <Text style={[styles.th, { width: COL_JUDGE }]}>판정</Text>
-              <Text style={[styles.th, { width: COL_AMOUNT, textAlign: 'right', paddingRight: 8 }]}>지급액</Text>
+              <View style={{ width: COL_OCCUR }}><Text style={styles.th}>사고일자</Text></View>
+              <View style={{ width: COL_PAID_DATE }}><Text style={styles.th}>지급일</Text></View>
+              <View style={[styles.cellPad, { flex: FLEX_COMPANY }]}>
+                <Text style={[styles.th, { textAlign: 'left' }]}>보험사</Text>
+              </View>
+              <View style={[styles.cellPad, { flex: FLEX_PRODUCT }]}>
+                <Text style={[styles.th, { textAlign: 'left' }]}>상품명</Text>
+              </View>
+              <View style={[styles.cellPad, { flex: FLEX_REASON }]}>
+                <Text style={[styles.th, { textAlign: 'left' }]}>청구 사유</Text>
+              </View>
+              <View style={{ width: COL_JUDGE }}><Text style={styles.th}>판정</Text></View>
+              <View style={{ width: COL_AMOUNT, paddingRight: 8 }}>
+                <Text style={[styles.th, { textAlign: 'right' }]}>지급액</Text>
+              </View>
             </View>
 
             {flat.map((p, i) => (
               <View key={i} style={styles.tr} wrap={false}>
-                <Text style={[styles.td, { width: COL_OCCUR }]}>{formatYmd(p.occurDate)}</Text>
-                <Text style={[styles.td, { width: COL_PAID_DATE }]}>{formatYmd(p.paymentDate)}</Text>
-                <Text style={[styles.tdLeft, { width: COL_COMPANY }]}>{p.company ?? '-'}</Text>
-                <Text style={[styles.tdLeft, { width: COL_PRODUCT }]}>{p.insuranceName ?? '-'}</Text>
-                <Text style={[styles.tdLeft, { width: COL_REASON }]}>{p.reason ?? '-'}</Text>
-                <Text
-                  style={[
-                    p.judgeResult === '지급' ? styles.tdJudgeOk : styles.tdJudgeNg,
-                    { width: COL_JUDGE },
-                  ]}
-                >
-                  {p.judgeResult ?? '-'}
-                </Text>
-                <Text style={[styles.tdRight, { width: COL_AMOUNT, paddingRight: 8 }]}>
-                  {p.paidAmount != null ? `${formatNumber(p.paidAmount)}원` : '-'}
-                </Text>
+                <View style={{ width: COL_OCCUR }}>
+                  <Text style={styles.td}>{formatYmd(p.occurDate)}</Text>
+                </View>
+                <View style={{ width: COL_PAID_DATE }}>
+                  <Text style={styles.td}>{formatYmd(p.paymentDate)}</Text>
+                </View>
+                <View style={[styles.cellPad, { flex: FLEX_COMPANY }]}>
+                  <Text style={styles.tdLeft}>{p.company ?? '-'}</Text>
+                </View>
+                <View style={[styles.cellPad, { flex: FLEX_PRODUCT }]}>
+                  <Text style={styles.tdLeft}>{p.insuranceName ?? '-'}</Text>
+                </View>
+                <View style={[styles.cellPad, { flex: FLEX_REASON }]}>
+                  <Text style={styles.tdLeft}>{p.reason ?? '-'}</Text>
+                </View>
+                <View style={{ width: COL_JUDGE }}>
+                  <Text style={p.judgeResult === '지급' ? styles.tdJudgeOk : styles.tdJudgeNg}>
+                    {p.judgeResult ?? '-'}
+                  </Text>
+                </View>
+                <View style={{ width: COL_AMOUNT, paddingRight: 8 }}>
+                  <Text style={styles.tdRight}>
+                    {p.paidAmount != null ? `${formatNumber(p.paidAmount)}원` : '-'}
+                  </Text>
+                </View>
               </View>
             ))}
           </View>

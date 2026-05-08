@@ -363,7 +363,7 @@ interface CategoryGap {
 
 function pickGapMatchedProducts(report: InsuranceReport): MonthlyProduct[] {
   const recommendations = computeRecommendations(report);
-  const joined = computeJoinedAmounts(report.insurance.contracts);
+  const joined = computeJoinedAmounts(report.insurance.contracts, report.customer.name);
 
   const productGaps = new Map<ProductCategory, number>();
   for (const row of COVERAGE_MATRIX) {

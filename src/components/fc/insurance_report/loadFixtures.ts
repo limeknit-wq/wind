@@ -38,7 +38,7 @@ const FIXTURE_BASE = '/src/components/fc/insurance_report/__fixtures__';
  * 사용 가능한 픽스처 사람 목록.
  * 새 사람 추가 시 이 배열에 폴더명을 추가.
  */
-export const AVAILABLE_FIXTURES = ['jongwan', 'second', 'third'] as const;
+export const AVAILABLE_FIXTURES = ['jongwan', 'second', 'third', 'fourth'] as const;
 
 const cache = new Map<string, FixtureBundle>();
 
