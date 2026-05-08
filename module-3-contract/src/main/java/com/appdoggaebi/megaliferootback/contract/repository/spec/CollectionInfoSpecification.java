@@ -83,6 +83,19 @@ public class CollectionInfoSpecification {
                         : null;
     }
 
+    public static Specification<CollectionInfo> insuranceTypeCodeLike(String insuranceTypeCode) {
+        return (root, query, cb) -> {
+            if (!StringUtils.hasText(insuranceTypeCode)) return null;
+            // S=생보(ISR1xx), L=손보(ISR2xx)
+            if ("S".equals(insuranceTypeCode)) {
+                return cb.like(root.get("insuranceCompany"), "ISR1%");
+            } else if ("L".equals(insuranceTypeCode)) {
+                return cb.like(root.get("insuranceCompany"), "ISR2%");
+            }
+            return null;
+        };
+    }
+
     public static Specification<CollectionInfo> employeeCodeIn(Set<String> employeeCodes) {
         return (root, query, cb) ->
                 (employeeCodes != null && !employeeCodes.isEmpty())

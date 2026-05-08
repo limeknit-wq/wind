@@ -132,17 +132,32 @@ public class ContractMasterSpecification {
     }
 
     public static Specification<ContractMaster> collectionStatusEquals(String collectionStatus) {
-        return (root, query, cb) ->
-                StringUtils.hasText(collectionStatus)
-                        ? cb.equal(root.get("Status"), collectionStatus)
-                        : null;
+        return (root, query, cb) -> {
+            if (!StringUtils.hasText(collectionStatus)) return null;
+            // "정상" = DB에서 수금상태가 NULL인 건 (동적 계산에서 연체/실효가 아닌 건)
+            if ("정상".equals(collectionStatus)) {
+                return cb.or(
+                        cb.isNull(root.get("Status")),
+                        cb.equal(root.get("Status"), ""),
+                        cb.equal(root.get("Status"), "정상")
+                );
+            }
+            return cb.equal(root.get("Status"), collectionStatus);
+        };
     }
 
     public static Specification<ContractMaster> contractTransferTypeEquals(String contractTransferType) {
-        return (root, query, cb) ->
-                StringUtils.hasText(contractTransferType)
-                        ? cb.equal(root.get("contractTransferType"), contractTransferType)
-                        : null;
+        return (root, query, cb) -> {
+            if (!StringUtils.hasText(contractTransferType)) return null;
+            // "00" = 미구분 → DB에서는 NULL 또는 빈 문자열
+            if ("00".equals(contractTransferType)) {
+                return cb.or(
+                        cb.isNull(root.get("contractTransferType")),
+                        cb.equal(root.get("contractTransferType"), "")
+                );
+            }
+            return cb.equal(root.get("contractTransferType"), contractTransferType);
+        };
     }
 
     public static Specification<ContractMaster> lastPaymentMonthBetween(String from, String to) {

@@ -1284,14 +1284,14 @@ public class ContractService {
             String referenceMonth = String.format("%d%02d", now.getYear(), now.getMonthValue());
 
             // Specification 구성
-            // contractMonthFrom/To → 계약일자 BETWEEN 필터 (MegaNet: @최종납입월도시작/종료)
-            // lastPaymentMonthFrom/To → 미사용 (MegaNet 저장 프로시저에서 주석처리됨)
-            // 수납상태, 시작회차/종료회차, 상품종류 → 미사용
+            // contractMonthFrom/To → 계약일자 BETWEEN 필터
+            // lastPaymentMonthFrom/To → 최종납입월도 BETWEEN 필터 (SAZ 검증 결과 실제 사용됨)
             Specification<ContractMaster> baseSpec = Specification
                     .where(ContractMasterSpecification.insuranceCompanyCodeEquals(insuranceCompanyCode))
                     .and(ContractMasterSpecification.insuranceTypeCodeEquals(insuranceTypeCode))
                     .and(ContractMasterSpecification.policyNumberEquals(policyNumber))
                     .and(ContractMasterSpecification.contractDateMonthBetween(contractMonthFrom, contractMonthTo))
+                    .and(ContractMasterSpecification.lastPaymentMonthBetween(lastPaymentMonthFrom, lastPaymentMonthTo))
                     .and(ContractMasterSpecification.contractorNameContains(contractorName))
                     .and(ContractMasterSpecification.insuredNameContains(insuredName))
                     .and(ContractMasterSpecification.recruitEmployeeCodeEquals(employeeCode));

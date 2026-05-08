@@ -54,6 +54,9 @@ public class CollectionService {
             String collectionEmployeeCode,
             String collectionStatus,
             String contractor,
+            String lastPaymentMonth,
+            String insuranceTypeCode,
+            String insuredName,
             Pageable pageable) {
 
         Specification<CollectionInfo> spec = Specification
@@ -64,7 +67,9 @@ public class CollectionService {
                 .and(CollectionInfoSpecification.recruitEmployeeCodeEquals(recruitEmployeeCode))
                 .and(CollectionInfoSpecification.collectionEmployeeCodeEquals(collectionEmployeeCode))
                 .and(CollectionInfoSpecification.collectionStatusEquals(collectionStatus))
-                .and(CollectionInfoSpecification.contractorContains(contractor));
+                .and(CollectionInfoSpecification.contractorContains(contractor))
+                .and(CollectionInfoSpecification.paymentMonthEquals(lastPaymentMonth))
+                .and(CollectionInfoSpecification.insuranceTypeCodeLike(insuranceTypeCode));
 
         // storeCode 조직필터: 하위 조직 사원코드 기반 필터링
         if (StringUtils.hasText(storeCode)) {
@@ -149,6 +154,7 @@ public class CollectionService {
                     null, null,
                     recruitEmployeeCode, collectionEmployeeCode,
                     contractStatus, contractorName,
+                    lastPaymentMonth, insuranceTypeCode, insuredName,
                     pageable);
 
             List<DtoCollectionInfo> dtoList = page.getContent().stream()
