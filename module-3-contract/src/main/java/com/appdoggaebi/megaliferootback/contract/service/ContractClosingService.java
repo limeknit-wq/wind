@@ -115,10 +115,11 @@ public class ContractClosingService {
         long s1 = System.currentTimeMillis();
         log.info("[PERF] resolveEmployeeCodes: {}ms, {}명, managementMode={}", s1 - s0, orgEmployeeCodes != null ? orgEmployeeCodes.size() : 0, managementMode);
 
+        // 신계약마감: contractStatus 필터 미적용 (SAZ 검증 결과, SP는 계약상태 무관하게 조회)
+        // 대신 반송(계약상세상태=06) 건은 DTO 레벨에서 제외
         Specification<ContractMaster> baseSpec = Specification
                 .where(ContractMasterSpecification.insuranceCompanyCodeEquals(insuranceCompanyCode))
                 .and(ContractMasterSpecification.contractDateBetween(contractDateFrom, contractDateTo))
-                .and(ContractMasterSpecification.contractStatusEquals(contractStatus))
                 .and(ContractMasterSpecification.collectionStatusEquals(collectionStatus))
                 .and(ContractMasterSpecification.recruitEmployeeCodeEquals(recruitEmployeeCode))
                 .and(ContractMasterSpecification.collectionEmployeeCodeEquals(collectionEmployeeCode))
@@ -252,13 +253,10 @@ public class ContractClosingService {
 
             List<DtoContractMaster> dtoList = allResults.stream()
                     .map(DtoContractMaster::new)
+                    // 반송(계약상세상태=06) 건 제외 (SAZ 검증 결과)
                     .filter(dto -> {
                         String detail = dto.getContractDetailStatus() != null ? dto.getContractDetailStatus().trim() : "";
-                        String insurer = dto.getContractStatusInsurer() != null ? dto.getContractStatusInsurer().trim() : "";
-                        if ("06".equals(detail) && (insurer.isEmpty() || "미결".equals(insurer))) {
-                            return false;
-                        }
-                        return true;
+                        return !"06".equals(detail);
                     })
                     .collect(Collectors.toList());
 
