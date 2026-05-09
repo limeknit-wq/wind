@@ -81,7 +81,7 @@ export default function ContractStatusBUOrg() {
   const [insuranceCompany, setInsuranceCompany] = useState('');
   const [startDate, setStartDate] = useState('2022-01-01');
   const [endDate, setEndDate] = useState('2022-01-31');
-  const [contractType, setContractType] = useState('장기');
+  const [contractType, setContractType] = useState('all');
   const [contractStatus, setContractStatus] = useState('');
   const [collectionStatus, setCollectionStatus] = useState('');
   const [additionalCondition, setAdditionalCondition] = useState('');
