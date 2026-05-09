@@ -76,6 +76,7 @@ public class ContractController {
             @RequestParam(required = false) String storeCode,
             @RequestParam(required = false) String paymentMethod,
             @RequestParam(required = false) String managementMode,
+            @RequestParam(required = false, defaultValue = "false") boolean simpleRegistrationOnly,
             @PageableDefault(size = 20) Pageable pageable) {
 
         return contractService.searchContractsGaResponse(
@@ -85,7 +86,7 @@ public class ContractController {
                 recruitEmployeeCode, collectionEmployeeCode,
                 contractType, insuranceTypeCode, productCategory,
                 storeCode, paymentMethod, managementMode,
-                pageable);
+                simpleRegistrationOnly, pageable);
     }
 
     /**

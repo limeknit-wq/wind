@@ -26,10 +26,14 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
+import com.querydsl.core.BooleanBuilder;
+import com.appdoggaebi.megaliferootback.contract.domain.entity.QContractMasterGa;
 
 import java.util.*;
 import jakarta.annotation.PostConstruct;
 import java.util.stream.Collectors;
+
+import static com.appdoggaebi.megaliferootback.contract.repository.ContractMasterGaQueryRepository.*;
 
 @Service
 @Slf4j
@@ -47,6 +51,9 @@ public class ContractService {
     /** 유지율03 고액계약 월별 캐시 */
     private volatile String retentionRate03GOCachedMonth;
     private volatile Map<String, List<ContractMaintenanceRate03InsuranceCompanyByGOContract>> retentionRate03GOCache;
+
+    /** 마감 점포 스냅샷 캐시 (서버 시작 시 1회 로드) — key: 월도, value: (점포→부모 맵) */
+    private volatile Map<String, Map<String, String>> closingStoreCache = Map.of();
 
     private final ContractMasterRepository contractMasterRepository;
     private final ContractMasterGaRepository contractMasterGaRepository;
@@ -66,13 +73,35 @@ public class ContractService {
     private final RichInsuranceCompanyByPaymentStandardRepository richInsuranceCompanyRepository;
     private final SyClosingStoreMasterRepository syClosingStoreMasterRepository;
     private final SyClosingEmployeeMasterRepository syClosingEmployeeMasterRepository;
+    private final ContractMasterGaQueryRepository contractMasterGaQueryRepository;
     private final JdbcTemplate jdbcTemplate;
 
     @PostConstruct
-    void initInsuranceNameCache() {
+    void initCaches() {
         insuranceNameCache = Collections.unmodifiableMap(loadInsuranceNameMap());
         log.info("보험사명 캐시 초기화 완료: {}건", insuranceNameCache.size());
         ensurePerformanceIndexes();
+    }
+
+    /** 마감 점포 스냅샷 캐시 — lazy 초기화 (첫 요청 시 1회 로드) */
+    private Map<String, Map<String, String>> ensureClosingStoreCache() {
+        if (!closingStoreCache.isEmpty()) return closingStoreCache;
+        synchronized (this) {
+            if (!closingStoreCache.isEmpty()) return closingStoreCache;
+            long t0 = System.currentTimeMillis();
+            List<SyClosingStoreMaster> allStores = syClosingStoreMasterRepository.findAll();
+            Map<String, Map<String, String>> storeMap = new HashMap<>();
+            for (SyClosingStoreMaster s : allStores) {
+                if (!"F".equals(s.getUseYn())) {
+                    storeMap.computeIfAbsent(s.getPerformanceMonth(), k -> new HashMap<>())
+                            .put(s.getStoreCode(), s.getDirectStoreCode());
+                }
+            }
+            closingStoreCache = storeMap;
+            log.info("마감 점포 스냅샷 캐시 lazy 초기화: {}ms, {}건, {}월도",
+                    System.currentTimeMillis() - t0, allStores.size(), storeMap.size());
+            return closingStoreCache;
+        }
     }
 
     /** 성능 최적화 인덱스 생성 (이미 존재하면 무시) */
@@ -263,6 +292,20 @@ public class ContractService {
             String recruitEmployeeCode, String collectionEmployeeCode,
             String contractType, String insuranceTypeCode, String productCategory,
             String paymentMethod, String managementMode, Set<String> orgEmployeeCodes) {
+        return searchContractsGaAll(partnerCompany, policyNumber, contractDateFrom, contractDateTo,
+                contractStatus, contractor, insured, recruitEmployeeCode, collectionEmployeeCode,
+                contractType, insuranceTypeCode, productCategory, paymentMethod, managementMode,
+                orgEmployeeCodes, false);
+    }
+
+    public List<ContractMasterGa> searchContractsGaAll(
+            String partnerCompany, String policyNumber,
+            String contractDateFrom, String contractDateTo,
+            String contractStatus, String contractor, String insured,
+            String recruitEmployeeCode, String collectionEmployeeCode,
+            String contractType, String insuranceTypeCode, String productCategory,
+            String paymentMethod, String managementMode, Set<String> orgEmployeeCodes,
+            boolean simpleRegistrationOnly) {
 
         long ga0 = System.currentTimeMillis();
 
@@ -279,6 +322,10 @@ public class ContractService {
                 .and(ContractMasterGaSpecification.insuranceTypeCodeEquals(insuranceTypeCode))
                 .and(ContractMasterGaSpecification.productCategoryEquals(productCategory))
                 .and(ContractMasterGaSpecification.paymentMethodEquals(paymentMethod));
+
+        if (simpleRegistrationOnly) {
+            baseSpec = baseSpec.and(ContractMasterGaSpecification.simpleRegistrationOnly());
+        }
 
         if (orgEmployeeCodes == null) {
             return contractMasterGaRepository.findAll(baseSpec);
@@ -518,23 +565,39 @@ public class ContractService {
             String storeCode,
             String paymentMethod,
             String managementMode,
+            boolean simpleRegistrationOnly,
             Pageable pageable) {
 
         ResponseContractMasterGaPage response = new ResponseContractMasterGaPage();
         try {
-            List<ContractMasterGa> allResults = searchContractsGaAll(
+            long t0 = System.currentTimeMillis();
+            if (!StringUtils.hasText(managementMode)) managementMode = "1";
+
+            // 전체 조회 (QueryDSL 청크 방식 — 프론트에서 페이지네이션)
+            Set<String> orgEmpCodes = resolveOrgEmpCodes(storeCode, contractDateFrom, contractDateTo, managementMode);
+            long t1 = System.currentTimeMillis();
+            log.info("[PERF-GA-RESP] resolveOrgEmpCodes: {}ms, {}명", t1 - t0,
+                    orgEmpCodes != null ? orgEmpCodes.size() : -1);
+
+            List<ContractMasterGa> allResults = contractMasterGaQueryRepository.searchAll(
                     partnerCompany, policyNumber,
                     contractDateFrom, contractDateTo,
                     contractStatus, contractor, insured,
                     recruitEmployeeCode, collectionEmployeeCode,
                     contractType, insuranceTypeCode, productCategory,
-                    storeCode, paymentMethod, managementMode);
+                    paymentMethod, managementMode, orgEmpCodes, simpleRegistrationOnly);
 
+            long t2 = System.currentTimeMillis();
+            log.info("[PERF-GA-RESP] QueryDSL searchAll: {}ms, {}건", t2 - t1, allResults.size());
+
+            // DTO 변환
             List<DtoContractMasterGa> dtoList = allResults.stream()
                     .map(DtoContractMasterGa::new)
                     .collect(Collectors.toList());
-
             enrichDtoGaList(dtoList, contractDateFrom);
+
+            long t3 = System.currentTimeMillis();
+            log.info("[PERF-GA-RESP] DTO+enrich: {}ms, 총: {}ms", t3 - t2, t3 - t0);
 
             response.setResult(true);
             response.setMessage("조회 성공");
@@ -759,6 +822,39 @@ public class ContractService {
         return orgEmployeeCodes;
     }
 
+    /** YYYYMM 월도 목록 생성 */
+    private List<String> buildMonthList(String normFrom, String normTo) {
+        List<String> months = new ArrayList<>();
+        if (normFrom == null || normFrom.length() < 6) return months;
+        if (normTo == null || normTo.length() < 6) normTo = normFrom;
+        int cur = Integer.parseInt(normFrom.substring(0, 4)) * 100 + Integer.parseInt(normFrom.substring(4, 6));
+        int end = Integer.parseInt(normTo.substring(0, 4)) * 100 + Integer.parseInt(normTo.substring(4, 6));
+        while (cur <= end) {
+            months.add(String.format("%06d", cur));
+            int y = cur / 100, m = cur % 100;
+            if (++m > 12) { m = 1; y++; }
+            cur = y * 100 + m;
+        }
+        return months;
+    }
+
+    /** BFS 하위 점포 조회 (캐시된 storeToParent 맵 기반) */
+    private Set<String> bfsDescendants(String storeCode, Map<String, String> storeToParent) {
+        Set<String> result = new HashSet<>();
+        Deque<String> queue = new ArrayDeque<>();
+        queue.add(storeCode);
+        while (!queue.isEmpty()) {
+            String c = queue.poll();
+            if (!result.add(c)) continue;
+            for (Map.Entry<String, String> e : storeToParent.entrySet()) {
+                if (c.equals(e.getValue()) && !result.contains(e.getKey())) {
+                    queue.add(e.getKey());
+                }
+            }
+        }
+        return result;
+    }
+
     private Set<String> getSnapshotEmpCodes(String storeCode, String contractDateFrom, String contractDateTo) {
         if (!StringUtils.hasText(storeCode) || !StringUtils.hasText(contractDateFrom)) return null;
 
@@ -782,22 +878,19 @@ public class ContractService {
             cur = y * 100 + m;
         }
 
+        long snapT0 = System.currentTimeMillis();
         Set<String> allEmployeeCodes = new HashSet<>();
         boolean anySnapshotFound = false;
 
-        for (String performanceMonth : months) {
-            List<SyClosingStoreMaster> closingStores = syClosingStoreMasterRepository.findByPerformanceMonth(performanceMonth);
-            if (closingStores.isEmpty()) continue;
+        // 1단계: 점포 BFS (lazy 캐시 → DB 쿼리 0회)
+        Map<String, Map<String, String>> storeCache = ensureClosingStoreCache();
+        Set<String> allDescendants = new HashSet<>();
+        List<String> activeMonths = new ArrayList<>();
+        for (String pm : months) {
+            Map<String, String> storeToParent = storeCache.get(pm);
+            if (storeToParent == null || storeToParent.isEmpty()) continue;
+            activeMonths.add(pm);
 
-            // 점포 맵 구성
-            Map<String, String> storeToParent = new HashMap<>();
-            for (SyClosingStoreMaster s : closingStores) {
-                if (!"F".equals(s.getUseYn())) {
-                    storeToParent.put(s.getStoreCode(), s.getDirectStoreCode());
-                }
-            }
-
-            // BFS로 하위 점포 코드 조회
             Set<String> descendants = new HashSet<>();
             Deque<String> queue = new ArrayDeque<>();
             queue.add(storeCode);
@@ -810,21 +903,26 @@ public class ContractService {
                     }
                 }
             }
+            allDescendants.addAll(descendants);
+        }
 
-            if (descendants.isEmpty()) continue;
-
-            List<SyClosingEmployeeMaster> employees =
-                    syClosingEmployeeMasterRepository.findByPerformanceMonthAndDirectStoreCodeIn(performanceMonth, descendants);
-
-            if (!employees.isEmpty()) {
-                anySnapshotFound = true;
-                employees.stream()
-                        .filter(e -> !"Y".equals(e.getResignedYn()) && !"T".equals(e.getResignedYn()))
-                        .map(SyClosingEmployeeMaster::getEmployeeCode)
-                        .forEach(allEmployeeCodes::add);
-                log.debug("마감 스냅샷 월도={}: 사원 추가, 누적 {} 명", performanceMonth, allEmployeeCodes.size());
+        // 2단계: 사원 스냅샷 DB 쿼리 (월도별)
+        if (!allDescendants.isEmpty() && !activeMonths.isEmpty()) {
+            for (String pm : activeMonths) {
+                List<SyClosingEmployeeMaster> employees =
+                        syClosingEmployeeMasterRepository.findByPerformanceMonthAndDirectStoreCodeIn(pm, allDescendants);
+                if (!employees.isEmpty()) {
+                    anySnapshotFound = true;
+                    employees.stream()
+                            .filter(e -> !"Y".equals(e.getResignedYn()) && !"T".equals(e.getResignedYn()))
+                            .map(SyClosingEmployeeMaster::getEmployeeCode)
+                            .forEach(allEmployeeCodes::add);
+                }
             }
         }
+
+        log.info("[PERF-SNAP] 캐시BFS+DB사원: {}ms, {}월도, {}점포, 결과 사원 {}명",
+                System.currentTimeMillis() - snapT0, activeMonths.size(), allDescendants.size(), allEmployeeCodes.size());
 
         if (!anySnapshotFound) {
             log.debug("마감 스냅샷 없음 (월도 범위={}~{}), 현재 사원 기준 폴백", months.get(0), months.get(months.size() - 1));

@@ -17,4 +17,7 @@ public interface SyClosingEmployeeMasterRepository
 
     List<SyClosingEmployeeMaster> findByPerformanceMonthAndEmployeeCodeIn(
             String performanceMonth, java.util.Collection<String> employeeCodes);
+
+    List<SyClosingEmployeeMaster> findByPerformanceMonthInAndDirectStoreCodeIn(
+            java.util.Collection<String> performanceMonths, java.util.Collection<String> directStoreCodes);
 }

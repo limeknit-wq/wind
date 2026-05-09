@@ -145,4 +145,15 @@ public class ContractMasterGaSpecification {
                         ? cb.equal(root.get("paymentMethod"), paymentMethod)
                         : null;
     }
+
+    /**
+     * 간편등록 필터: 간편등록일자가 존재하는 건만 조회 (계약간편등록 화면용)
+     */
+    public static Specification<ContractMasterGa> simpleRegistrationOnly() {
+        return (root, query, cb) ->
+                cb.and(
+                        cb.isNotNull(root.get("RegisterDate")),
+                        cb.notEqual(root.get("RegisterDate"), "")
+                );
+    }
 }
