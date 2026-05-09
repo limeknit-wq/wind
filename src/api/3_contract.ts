@@ -54,6 +54,7 @@ export const contractApi = {
     insuranceTypeCode?: string;
     productCategory?: string;
     storeCode?: string;
+    simpleRegistrationOnly?: boolean;
     page?: number;
     size?: number;
   }) => apiClient.get<PageResponse<ContractMasterGa>>('/v1/contract/contracts/ga', { params }),

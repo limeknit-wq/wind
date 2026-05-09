@@ -64,15 +64,8 @@ const columns = [
   { key: 'associationBranchName', label: '협회지점명', width: 120 },
 ];
 
-const footerData: Record<string, any> = {
-  no: '합계',
-  monthlyConvertedPremium: 0,
-  paidPremium: 0,
-  convertedPremium: 0,
-  convertedPremium2: 0,
-  convertedPremium3: 0,
-  adjustedConvertedAmount: 0,
-};
+
+const PAGE_SIZE = 20;
 
 export default function ContractStatusBUOrg() {
   const orgTreeWithRoot = useOrgTreeWithRoot();
@@ -90,14 +83,19 @@ export default function ContractStatusBUOrg() {
   const [recruitEmployee, setRecruitEmployee] = useState('');
   const [includeClosedDismissed, setIncludeClosedDismissed] = useState(false);
   const [selectedOrgCode, setSelectedOrgCode] = useState<string | undefined>(undefined);
-  const [data, setData] = useState<any[]>([]);
+  const [allData, setAllData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
+  const [currentPage, setCurrentPage] = useState(0);
+  const [summaryFooter, setSummaryFooter] = useState<Record<string, any>>({ no: '합계', _serverSummary: true });
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     orgStore.fetch();
   }, []);
 
-  const fetchData = () => {
+  // 전체 데이터 1회 조회 → 프론트 페이지네이션 + 전체 합계 계산
+  const handleSearch = () => {
+    setLoading(true);
     contractApi.getContractsGa({
       partnerCompany: insuranceCompany || undefined,
       insuranceTypeCode: insuranceType !== 'all' ? insuranceType : undefined,
@@ -108,15 +106,34 @@ export default function ContractStatusBUOrg() {
       collectionEmployeeCode: collectionEmployee || undefined,
       recruitEmployeeCode: recruitEmployee || undefined,
       storeCode: getStoreCode(orgValues),
+      size: 99999,
     }).then((res) => {
-      setData((res.data?.content ?? []).map((item: any, idx: number) => ({ ...item, no: idx + 1 })));
-      setTotalCount(res.data?.totalElements ?? 0);
-    });
+      const result = res.data as any;
+      const items = (result?.content ?? []).map((item: any, idx: number) => ({
+        ...item,
+        no: idx + 1,
+      }));
+      setAllData(items);
+      setTotalCount(result?.totalElements ?? items.length);
+      setCurrentPage(0);
+
+      // 전체 합계 계산
+      const sum: Record<string, any> = { no: '합계', _serverSummary: true };
+      const sumKeys = ['monthlyConvertedPremium', 'paidPremium', 'convertedPremium', 'convertedPremium2', 'convertedPremium3', 'adjustedConvertedAmount'];
+      for (const key of sumKeys) sum[key] = 0;
+      for (const item of items) {
+        for (const key of sumKeys) {
+          sum[key] += Number(item[key]) || 0;
+        }
+      }
+      console.log('[계약현황BU조직] 전체건수:', items.length, '합계:', sum);
+      setSummaryFooter(sum);
+    }).finally(() => setLoading(false));
   };
 
-  const handleSearch = () => {
-    fetchData();
-  };
+  // 프론트 페이지네이션
+  const totalPages = Math.ceil(allData.length / PAGE_SIZE);
+  const pagedData = allData.slice(currentPage * PAGE_SIZE, (currentPage + 1) * PAGE_SIZE);
 
   return (
     <div className="page-content">
@@ -249,12 +266,37 @@ export default function ContractStatusBUOrg() {
         <div style={{ flex: 1, minWidth: 0 }}>
           <DataTable
             columns={columns}
-            data={data}
-            footerData={footerData}
+            data={pagedData}
+            footerData={summaryFooter}
             totalCount={totalCount}
-            title="계약현황 사업단(조직)"
-            scrollable
+            title={`계약현황 사업단(조직)${loading ? ' (조회중...)' : ''}`}
           />
+          {/* 프론트 페이지네이션 (데이터는 이미 전체 로드됨 → 즉시 전환) */}
+          {totalPages > 1 && (
+            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 4, marginTop: 8, fontSize: 13 }}>
+              <button className="btn-sm" disabled={currentPage === 0} onClick={() => setCurrentPage(0)}>{'<<'}</button>
+              <button className="btn-sm" disabled={currentPage === 0} onClick={() => setCurrentPage((p) => p - 1)}>{'<'}</button>
+              {(() => {
+                const start = Math.max(0, currentPage - 4);
+                const end = Math.min(totalPages, start + 10);
+                return Array.from({ length: end - start }, (_, i) => start + i).map((p) => (
+                  <button
+                    key={p}
+                    className={`btn-sm${p === currentPage ? ' active' : ''}`}
+                    onClick={() => setCurrentPage(p)}
+                    style={p === currentPage ? { fontWeight: 700, textDecoration: 'underline' } : {}}
+                  >
+                    {p + 1}
+                  </button>
+                ));
+              })()}
+              <button className="btn-sm" disabled={currentPage >= totalPages - 1} onClick={() => setCurrentPage((p) => p + 1)}>{'>'}</button>
+              <button className="btn-sm" disabled={currentPage >= totalPages - 1} onClick={() => setCurrentPage(totalPages - 1)}>{'>>'}</button>
+              <span style={{ marginLeft: 8, color: 'var(--text-secondary)' }}>
+                {currentPage + 1} / {totalPages} 페이지 ({totalCount}건)
+              </span>
+            </div>
+          )}
         </div>
       </div>
 

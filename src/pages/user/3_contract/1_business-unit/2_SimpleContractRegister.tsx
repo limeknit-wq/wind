@@ -83,17 +83,24 @@ export default function SimpleContractRegister() {
   const [totalCount, setTotalCount] = useState(0);
 
   const handleSearch = () => {
-    contractApi.getContractsGa({
+    const params = {
       storeCode: getStoreCode(orgValues),
       contractDateFrom: startDate?.replace(/-/g, '') || undefined,
       contractDateTo: endDate?.replace(/-/g, '') || undefined,
+      simpleRegistrationOnly: true,
       page: 0,
       size: 10000,
-    }).then((res) => {
+    };
+    console.log('[SimpleContractRegister] 조회 params:', params);
+    contractApi.getContractsGa(params).then((res) => {
+      console.log('[SimpleContractRegister] 응답 res.data:', res.data);
       const result = res.data as any;
       const items = result.content ?? result;
+      console.log('[SimpleContractRegister] items:', Array.isArray(items) ? items.length : items, 'totalElements:', result.totalElements);
       setData(Array.isArray(items) ? items : []);
       setTotalCount(result.totalElements ?? (Array.isArray(items) ? items.length : 0));
+    }).catch((err) => {
+      console.error('[SimpleContractRegister] 조회 에러:', err);
     });
   };
 

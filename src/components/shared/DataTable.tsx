@@ -94,22 +94,8 @@ export default function DataTable({
     }
   });
 
-  // Auto-compute footer sums: footerData 값이 '0' 또는 0인 컬럼은 data에서 합산
-  const computedFooter = (() => {
-    if (!footerData || safeData.length === 0) return footerData;
-    const result = { ...footerData };
-    for (const col of leafColumns) {
-      if (result[col.key] === '0' || result[col.key] === 0) {
-        let sum = 0;
-        for (const row of safeData) {
-          const val = row[col.key];
-          sum += typeof val === 'number' ? val : (parseFloat(val) || 0);
-        }
-        result[col.key] = sum;
-      }
-    }
-    return result;
-  })();
+  // footerData를 그대로 사용 (합계는 호출측에서 계산해서 전달)
+  const computedFooter = footerData ?? undefined;
 
   const hasGroupedHeaders = columns.some((col) => col.children && col.children.length > 0);
 
