@@ -3,57 +3,95 @@ import { useState } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
-import { OrgFilter, SelectFilter , getStoreCode } from '../../../../components/shared/FilterField';
+import {
+  OrgFilter,
+  MonthFilter,
+  SearchInput,
+  getStoreCode,
+} from '../../../../components/shared/FilterField';
 import { commissionApi } from '../../../../api/5_commission';
-import { generateYearMonthOptions } from '../../../../constants/options';
 
 const columns = [
-  { key: 'employeeCode', label: '사원코드' },
-  { key: 'insuranceCompanyCode', label: '보험사코드' },
-  { key: 'commissionName', label: '수수료명' },
-  { key: 'category', label: '구분' },
-  { key: 'paymentAmount', label: '지급액' },
-  { key: 'paymentRate', label: '지급율' },
-  { key: 'remarks', label: '비고' },
+  { key: 'employeeCode', label: '사원코드', width: 80 },
+  { key: 'employeeName', label: '사원명', width: 65 },
+  { key: 'contractDate', label: '계약일자', width: 75 },
+  { key: 'insuranceCompanyName', label: '보험사명', width: 75 },
+  { key: 'policyNumber', label: '증권번호', width: 115 },
+  { key: 'productInsuranceType', label: '상품종류', width: 65 },
+  { key: 'productCategory', label: '보종', width: 55 },
+  { key: 'paymentMethod', label: '납입방법', width: 60 },
+  { key: 'productName', label: '상품명', width: 140 },
+  { key: 'vehicleNumber', label: '차량번호', width: 80 },
+  { key: 'contractor', label: '계약자', width: 70 },
+  { key: 'insured', label: '피보험자', width: 70 },
+  { key: 'paidPremium', label: '보험료', width: 85 },
+  { key: 'convertedPremium', label: '환산보험료', width: 85 },
+  { key: 'installment', label: '납입회차', width: 55 },
+  { key: 'paymentType', label: '납입구분', width: 60 },
+  { key: 'receiptDate', label: '영수일자', width: 75 },
+  { key: 'paidCommission', label: '지급수수료', width: 85 },
+  { key: 'incentiveAmount', label: '시책금액', width: 80 },
+  { key: 'teamLeaderCommission', label: '팀장수수료', width: 80 },
+  { key: 'branchLeaderCommission', label: '지점장수수료', width: 85 },
+  { key: 'headquartersLeaderCommission', label: '본부장수수료', width: 85 },
+  { key: 'headquartersName', label: '본부명', width: 85 },
+  { key: 'subBranchName', label: '지점명', width: 85 },
+  { key: 'centerName', label: '센터(팀)명', width: 85 },
 ];
 
 export default function ByAgent() {
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
-  const [totalPages, setTotalPages] = useState(0);
-  const [currentPage, setCurrentPage] = useState(0);
   const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
   const [performanceMonth, setPerformanceMonth] = useState('');
-  const yearMonthOptions = generateYearMonthOptions();
+  const [employeeCode, setEmployeeCode] = useState('');
 
-  const fetchData = (page = 0) => {
+  const handleMonthQuick = (type: string) => {
+    const d = new Date();
+    const fmt = (dt: Date) => `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}`;
+    if (type === '당월') setPerformanceMonth(fmt(d));
+    else if (type === '전월') { d.setMonth(d.getMonth() - 1); setPerformanceMonth(fmt(d)); }
+    else if (type === '전전월') { d.setMonth(d.getMonth() - 2); setPerformanceMonth(fmt(d)); }
+  };
+
+  const fetchData = () => {
     commissionApi.getPaymentByAgent({
-      storeCode: getStoreCode(orgValues), paymentMonth: performanceMonth, page, size: 20 }).then((res) => {
-      const result = res.data?.content ?? res.data ?? [];
-      setData(Array.isArray(result) ? result : []);
-      setTotalCount(res.data?.totalElements ?? (Array.isArray(result) ? result.length : 0));
-      setTotalPages(res.data?.totalPages ?? 1);
-      setCurrentPage(res.data?.currentPage ?? page);
+      storeCode: getStoreCode(orgValues),
+      paymentMonth: performanceMonth?.replace(/-/g, '') || undefined,
+      employeeCode: employeeCode || undefined,
+      page: 0,
+      size: 10000,
+    }).then((res) => {
+      const result = res.data as any;
+      const items = result?.content ?? result ?? [];
+      setData(Array.isArray(items) ? items : []);
+      setTotalCount(result?.totalElements ?? (Array.isArray(items) ? items.length : 0));
     });
-  };
-
-  const handleSearch = () => {
-    fetchData(0);
-  };
-
-  const handlePageChange = (page: number) => {
-    fetchData(page);
   };
 
   return (
     <div className="page-content">
-      <FilterArea onSearch={handleSearch} showExcel showCsv>
+      <FilterArea onSearch={fetchData} showExcel showCsv>
         <FilterRow>
           <OrgFilter values={orgValues} onChange={setOrgValues} />
-          <SelectFilter label="업적년월" value={performanceMonth} onChange={setPerformanceMonth} options={yearMonthOptions} />
+        </FilterRow>
+        <FilterRow>
+          <MonthFilter label="기간" value={performanceMonth} onChange={setPerformanceMonth} />
+          <button type="button" className="btn btn-sm" onClick={() => handleMonthQuick('당월')}>당월</button>
+          <button type="button" className="btn btn-sm" onClick={() => handleMonthQuick('전월')}>전월</button>
+          <button type="button" className="btn btn-sm" onClick={() => handleMonthQuick('전전월')}>전전월</button>
+          <span className="filter-label">사원</span>
+          <SearchInput value={employeeCode} onChange={setEmployeeCode} placeholder="사원코드" />
         </FilterRow>
       </FilterArea>
-      <DataTable columns={columns} data={data} title="지급수수료설계사별현황" totalCount={totalCount} currentPage={currentPage} totalPages={totalPages} onPageChange={handlePageChange} />
+
+      <DataTable
+        columns={columns}
+        data={data}
+        totalCount={totalCount}
+        title="지급수수료설계사별현황"
+        pageSize={10000}
+      />
     </div>
   );
 }

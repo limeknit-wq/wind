@@ -3,44 +3,61 @@ import { useState } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
-import { OrgFilter, SelectFilter , getStoreCode } from '../../../../components/shared/FilterField';
+import { OrgFilter, DateFilter, getStoreCode } from '../../../../components/shared/FilterField';
 import { commissionApi } from '../../../../api/5_commission';
-import { generateYearMonthOptions } from '../../../../constants/options';
 
-const columns = [
-  { key: 'employeeCode', label: '사원코드' },
-  { key: 'accumulationDate', label: '적립일자' },
-  { key: 'amount', label: '적립금액' },
-  { key: 'accumulationTargetAmount', label: '적립대상금액' },
-  { key: 'preTaxTotalPayment', label: '세전총지급액' },
+const summaryColumns = [
+  { key: 'headquartersName', label: '사업단명', width: 90 },
+  { key: 'branchName', label: '본부명', width: 90 },
+  { key: 'subBranchName', label: '지점명', width: 90 },
+  { key: 'centerName', label: '센터(팀)명', width: 90 },
+  { key: 'teamName', label: '팀명', width: 75 },
+  { key: 'employeeCode', label: '사원코드', width: 80 },
+  { key: 'employeeName', label: '사원명', width: 70 },
+  { key: 'accumulationType', label: '적립구분', width: 65 },
+  { key: 'count', label: '건수', width: 55, align: 'right' as const },
+  { key: 'previousMonthBalance', label: '전월잔액', width: 85, align: 'right' as const },
+  { key: 'currentMonthBalance', label: '당월잔액', width: 85, align: 'right' as const },
+];
+
+const detailColumns = [
+  { key: 'accumulationDate', label: '적립일자', width: 80 },
+  { key: 'paymentDate', label: '지급일자', width: 80 },
+  { key: 'employeeCode', label: '사원코드', width: 80 },
+  { key: 'employeeName', label: '사원명', width: 70 },
+  { key: 'accumulationType', label: '적립구분', width: 65 },
+  { key: 'previousMonthBalance', label: '전월잔액', width: 85, align: 'right' as const },
+  { key: 'accumulationAmount', label: '적립금액', width: 85, align: 'right' as const },
+  { key: 'currentMonthBalance', label: '당월잔액', width: 85, align: 'right' as const },
+  { key: 'remarks', label: '비고', width: 120 },
 ];
 
 export default function ReserveMgmt() {
   const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
-  const [data, setData] = useState<any[]>([]);
-  const [totalCount, setTotalCount] = useState(0);
-  const [totalPages, setTotalPages] = useState(0);
-  const [currentPage, setCurrentPage] = useState(0);
-  const [performanceMonth, setPerformanceMonth] = useState('');
-  const yearMonthOptions = generateYearMonthOptions();
+  const [summaryData, setSummaryData] = useState<any[]>([]);
+  const [summaryTotalCount, setSummaryTotalCount] = useState(0);
+  const [detailData, setDetailData] = useState<any[]>([]);
+  const [detailTotalCount, setDetailTotalCount] = useState(0);
+  const [baseDate, setBaseDate] = useState('');
 
-  const fetchData = (page = 0) => {
+  const fetchData = () => {
     commissionApi.getReserve({
-      storeCode: getStoreCode(orgValues), accumulationDate: performanceMonth, page, size: 20 }).then((res) => {
+      storeCode: getStoreCode(orgValues),
+      accumulationDate: baseDate?.replace(/-/g, '') || undefined,
+      page: 0,
+      size: 10000,
+    }).then((res) => {
       const result = res.data?.content ?? res.data ?? [];
-      setData(Array.isArray(result) ? result : []);
-      setTotalCount(res.data?.totalElements ?? (Array.isArray(result) ? result.length : 0));
-      setTotalPages(res.data?.totalPages ?? 1);
-      setCurrentPage(res.data?.currentPage ?? page);
+      const items = Array.isArray(result) ? result : [];
+      setSummaryData(items);
+      setSummaryTotalCount(res.data?.totalElements ?? items.length);
     });
   };
 
   const handleSearch = () => {
-    fetchData(0);
-  };
-
-  const handlePageChange = (page: number) => {
-    fetchData(page);
+    setDetailData([]);
+    setDetailTotalCount(0);
+    fetchData();
   };
 
   return (
@@ -48,10 +65,11 @@ export default function ReserveMgmt() {
       <FilterArea onSearch={handleSearch} showExcel showCsv>
         <FilterRow>
           <OrgFilter values={orgValues} onChange={setOrgValues} />
-          <SelectFilter label="업적년월" value={performanceMonth} onChange={setPerformanceMonth} options={yearMonthOptions} />
+          <DateFilter label="기준일자" value={baseDate} onChange={setBaseDate} />
         </FilterRow>
       </FilterArea>
-      <DataTable columns={columns} data={data} title="적립금관리" totalCount={totalCount} currentPage={currentPage} totalPages={totalPages} onPageChange={handlePageChange} />
+      <DataTable columns={summaryColumns} data={summaryData} title="적립금관리(요약)" totalCount={summaryTotalCount} />
+      <DataTable columns={detailColumns} data={detailData} title="적립금관리(상세)" totalCount={detailTotalCount} />
     </div>
   );
 }

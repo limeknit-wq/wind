@@ -3,48 +3,65 @@ import { useState } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
-import { OrgFilter, SelectFilter , getStoreCode } from '../../../../components/shared/FilterField';
+import { OrgFilter, MonthFilter, getStoreCode } from '../../../../components/shared/FilterField';
 import { commissionApi } from '../../../../api/5_commission';
-import { generateYearMonthOptions } from '../../../../constants/options';
 
-const columns = [
-  { key: 'employeeCode', label: '사원코드' },
-  { key: 'accumulationDate', label: '적립일자' },
-  { key: 'accumulationType', label: '적립구분' },
-  { key: 'headquartersCode', label: '본부코드' },
-  { key: 'preTaxTotalPayment', label: '세전지급총액' },
-  { key: 'accumulationTargetAmount', label: '적립대상금액' },
-  { key: 'amount', label: '금액' },
-  { key: 'repaymentDate', label: '재지급일' },
-  { key: 'remarks', label: '비고' },
+const summaryColumns = [
+  { key: 'employeeCode', label: '사원코드', width: 80 },
+  { key: 'employeeName', label: '사원명', width: 70 },
+  { key: 'employmentStatus', label: '재직구분', width: 60 },
+  { key: 'branchName', label: '본부', width: 85 },
+  { key: 'subBranchName', label: '지점', width: 85 },
+  { key: 'centerName', label: '센터', width: 85 },
+  { key: 'teamName', label: '팀', width: 70 },
+  { key: 'cumulativeAccumulation', label: '누적적립액', width: 90, align: 'right' as const },
+  { key: 'cumulativeInterest', label: '누적이자액', width: 90, align: 'right' as const },
+];
+
+const detailColumns = [
+  { key: 'performanceMonth', label: '업적년월', width: 70 },
+  { key: 'installment', label: '회차', width: 50, align: 'right' as const },
+  { key: 'paymentType', label: '지급구분', width: 60 },
+  { key: 'preTaxTotalPayment', label: '세전지급총액', width: 90, align: 'right' as const },
+  { key: 'accumulationRate', label: '적립율', width: 55, align: 'right' as const },
+  { key: 'currentMonthAccumulation', label: '당월적립액', width: 85, align: 'right' as const },
+  { key: 'cumulativeAccumulation', label: '누적적립액', width: 90, align: 'right' as const },
+  { key: 'interestAmount', label: '이자액', width: 70, align: 'right' as const },
+  { key: 'cumulativeInterest', label: '누적이자액', width: 90, align: 'right' as const },
+  { key: 'interestTax', label: '이자과세', width: 70, align: 'right' as const },
+  { key: 'expectedAfterTaxAmount', label: '예상세후추령액', width: 100, align: 'right' as const },
+  { key: 'paymentRate', label: '지급율', width: 55, align: 'right' as const },
+  { key: 'paymentAmount', label: '지급액', width: 80, align: 'right' as const },
+  { key: 'registerDate', label: '등록일자', width: 80 },
 ];
 
 export default function RiskDeposit() {
   const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
-  const [data, setData] = useState<any[]>([]);
-  const [totalCount, setTotalCount] = useState(0);
-  const [totalPages, setTotalPages] = useState(0);
-  const [currentPage, setCurrentPage] = useState(0);
-  const [performanceMonth, setPerformanceMonth] = useState('');
-  const yearMonthOptions = generateYearMonthOptions();
+  const [summaryData, setSummaryData] = useState<any[]>([]);
+  const [summaryTotalCount, setSummaryTotalCount] = useState(0);
+  const [detailData, setDetailData] = useState<any[]>([]);
+  const [detailTotalCount, setDetailTotalCount] = useState(0);
+  const [startMonth, setStartMonth] = useState('');
+  const [endMonth, setEndMonth] = useState('');
 
-  const fetchData = (page = 0) => {
+  const fetchData = () => {
     commissionApi.getReserve({
-      storeCode: getStoreCode(orgValues), accumulationDate: performanceMonth, page, size: 20 }).then((res) => {
+      storeCode: getStoreCode(orgValues),
+      accumulationDate: startMonth?.replace(/-/g, '') || undefined,
+      page: 0,
+      size: 10000,
+    }).then((res) => {
       const result = res.data?.content ?? res.data ?? [];
-      setData(Array.isArray(result) ? result : []);
-      setTotalCount(res.data?.totalElements ?? (Array.isArray(result) ? result.length : 0));
-      setTotalPages(res.data?.totalPages ?? 1);
-      setCurrentPage(res.data?.currentPage ?? page);
+      const items = Array.isArray(result) ? result : [];
+      setSummaryData(items);
+      setSummaryTotalCount(res.data?.totalElements ?? items.length);
     });
   };
 
   const handleSearch = () => {
-    fetchData(0);
-  };
-
-  const handlePageChange = (page: number) => {
-    fetchData(page);
+    setDetailData([]);
+    setDetailTotalCount(0);
+    fetchData();
   };
 
   return (
@@ -52,10 +69,15 @@ export default function RiskDeposit() {
       <FilterArea onSearch={handleSearch} showExcel showCsv>
         <FilterRow>
           <OrgFilter values={orgValues} onChange={setOrgValues} />
-          <SelectFilter label="업적년월" value={performanceMonth} onChange={setPerformanceMonth} options={yearMonthOptions} />
+        </FilterRow>
+        <FilterRow>
+          <MonthFilter label="기준년월" value={startMonth} onChange={setStartMonth} />
+          <span style={{ margin: '0 4px' }}>~</span>
+          <MonthFilter label="" value={endMonth} onChange={setEndMonth} />
         </FilterRow>
       </FilterArea>
-      <DataTable columns={columns} data={data} title="위험예치준비금(리치)" totalCount={totalCount} currentPage={currentPage} totalPages={totalPages} onPageChange={handlePageChange} />
+      <DataTable columns={summaryColumns} data={summaryData} title="위험예치준비금(리치) 요약" totalCount={summaryTotalCount} />
+      <DataTable columns={detailColumns} data={detailData} title="위험예치준비금(리치) 상세" totalCount={detailTotalCount} />
     </div>
   );
 }

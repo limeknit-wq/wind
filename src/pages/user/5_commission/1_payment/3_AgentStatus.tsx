@@ -3,26 +3,54 @@ import { useState } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
-import { OrgFilter, SelectFilter , getStoreCode } from '../../../../components/shared/FilterField';
+import { OrgFilter, MonthFilter, getStoreCode } from '../../../../components/shared/FilterField';
 import { commissionApi } from '../../../../api/5_commission';
-import { generateYearMonthOptions } from '../../../../constants/options';
 
 const columns = [
-  { key: 'employeeCode', label: '사원코드' },
-  { key: 'performanceMonth', label: '업적년월' },
-  { key: 'paymentType', label: '지급구분' },
-  { key: 'newContractCount', label: '신계약건수' },
-  { key: 'newContractPremium', label: '신계약보험료' },
-  { key: 'paidCommission', label: '지급수수료' },
-  { key: 'refundCommission', label: '환수수수료' },
-  { key: 'preTaxPayment', label: '세전지급액' },
-  { key: 'incomeTax', label: '소득세' },
-  { key: 'residentTax', label: '주민세' },
-  { key: 'afterTaxPayment', label: '세후지급액' },
-  { key: 'actualPayment', label: '실지급액' },
-  { key: 'previousMonthUnrecoveredBalance', label: '전월미환수잔액' },
-  { key: 'currentMonthRefundAmount', label: '당월환수금액' },
-  { key: 'currentMonthUnrecoveredBalance', label: '당월미환수잔액' },
+  { key: 'performanceMonth', label: '업적일자', width: 70 },
+  { key: 'paymentDate', label: '지급일자', width: 75 },
+  { key: 'employeeCode', label: '사원코드', width: 80 },
+  { key: 'employeeName', label: '사원명', width: 70 },
+  { key: 'headquartersCode', label: '사업단코드', width: 80 },
+  { key: 'headquartersName', label: '사업단명', width: 85 },
+  { key: 'branchCode', label: '본부코드', width: 75 },
+  { key: 'branchName', label: '본부명', width: 85 },
+  { key: 'subBranchCode', label: '지점코드', width: 75 },
+  { key: 'subBranchName', label: '지점명', width: 85 },
+  { key: 'centerCode', label: '센터(팀)코드', width: 85 },
+  { key: 'centerName', label: '센터(팀)명', width: 85 },
+  { key: 'teamCode', label: '팀코드', width: 65 },
+  { key: 'teamName', label: '팀명', width: 70 },
+  { key: 'paymentType', label: '지급구분', width: 60 },
+  { key: 'newContractCount', label: '신계약건수', width: 75, align: 'right' as const },
+  { key: 'newContractPremium', label: '신계약보험료', width: 90, align: 'right' as const },
+  { key: 'retentionContractCount', label: '유지계약건수', width: 80, align: 'right' as const },
+  { key: 'retentionContractPremium', label: '유지계약보험료', width: 95, align: 'right' as const },
+  { key: 'cancellationCount', label: '해약건수', width: 65, align: 'right' as const },
+  { key: 'customerManagementCommission', label: '모집고객관리수수료', width: 110, align: 'right' as const },
+  { key: 'overrideCommission', label: '오버라이드', width: 80, align: 'right' as const },
+  { key: 'etcCommission', label: '기타수수료', width: 80, align: 'right' as const },
+  { key: 'commissionTotal', label: '수수료총계(1)', width: 95, align: 'right' as const },
+  { key: 'etcPaymentPreTax', label: '기타지급세전', width: 90, align: 'right' as const },
+  { key: 'etcPaymentPreTaxGoods', label: '기타지급세전물품', width: 105, align: 'right' as const },
+  { key: 'etcDeductionPreTax', label: '기타공제세전', width: 90, align: 'right' as const },
+  { key: 'preTaxPayment', label: '세전지급액', width: 85, align: 'right' as const },
+  { key: 'incomeTax', label: '소득세', width: 70, align: 'right' as const },
+  { key: 'residentTax', label: '주민세', width: 70, align: 'right' as const },
+  { key: 'afterTaxPayment', label: '세후지급액', width: 85, align: 'right' as const },
+  { key: 'etcDeductionAfterTax', label: '기타공제세후', width: 90, align: 'right' as const },
+  { key: 'etcPaymentAfterTax', label: '기타지급세후', width: 90, align: 'right' as const },
+  { key: 'withholdingTaxDeduction', label: '원천세기공제', width: 90, align: 'right' as const },
+  { key: 'prePaidDeduction', label: '기지급공제', width: 80, align: 'right' as const },
+  { key: 'unrecoveredCurrentRefund', label: '미환수당월환수액', width: 105, align: 'right' as const },
+  { key: 'reserveCurrentAccumulation', label: '적립금당월적립액', width: 105, align: 'right' as const },
+  { key: 'holdAmount', label: '지급보류액', width: 80, align: 'right' as const },
+  { key: 'holdPaymentAmount', label: '보류지급액', width: 80, align: 'right' as const },
+  { key: 'actualPayment', label: '실지급액', width: 80, align: 'right' as const },
+  { key: 'currentMonthDeposit', label: '당월예치액', width: 80, align: 'right' as const },
+  { key: 'previousMonthUnrecoveredBalance', label: '전월미환수잔액', width: 100, align: 'right' as const },
+  { key: 'currentMonthRefundAmount', label: '당월환수금액', width: 90, align: 'right' as const },
+  { key: 'currentMonthUnrecoveredBalance', label: '당월미환수잔액', width: 100, align: 'right' as const },
 ];
 
 export default function AgentStatus() {
@@ -31,12 +59,25 @@ export default function AgentStatus() {
   const [totalCount, setTotalCount] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
   const [currentPage, setCurrentPage] = useState(0);
-  const [performanceMonth, setPerformanceMonth] = useState('');
-  const yearMonthOptions = generateYearMonthOptions();
+  const [startMonth, setStartMonth] = useState('');
+  const [endMonth, setEndMonth] = useState('');
+
+  const handleMonthQuick = (type: string) => {
+    const d = new Date();
+    const fmt = (dt: Date) => `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}`;
+    if (type === '당월') { setStartMonth(fmt(d)); setEndMonth(fmt(d)); }
+    else if (type === '전월') { d.setMonth(d.getMonth() - 1); setStartMonth(fmt(d)); setEndMonth(fmt(d)); }
+    else if (type === '전전월') { d.setMonth(d.getMonth() - 2); setStartMonth(fmt(d)); setEndMonth(fmt(d)); }
+    else if (type === '전체') { setStartMonth(''); setEndMonth(''); }
+  };
 
   const fetchData = (page = 0) => {
     commissionApi.getSummary({
-      storeCode: getStoreCode(orgValues), performanceMonth, page, size: 20 }).then((res) => {
+      storeCode: getStoreCode(orgValues),
+      performanceMonth: startMonth?.replace(/-/g, '') || undefined,
+      page,
+      size: 20,
+    } as any).then((res) => {
       const result = res.data?.content ?? res.data ?? [];
       setData(Array.isArray(result) ? result : []);
       setTotalCount(res.data?.totalElements ?? (Array.isArray(result) ? result.length : 0));
@@ -58,7 +99,15 @@ export default function AgentStatus() {
       <FilterArea onSearch={handleSearch} showExcel showCsv>
         <FilterRow>
           <OrgFilter values={orgValues} onChange={setOrgValues} />
-          <SelectFilter label="업적년월" value={performanceMonth} onChange={setPerformanceMonth} options={yearMonthOptions} />
+        </FilterRow>
+        <FilterRow>
+          <MonthFilter label="기간" value={startMonth} onChange={setStartMonth} />
+          <span style={{ margin: '0 4px' }}>~</span>
+          <MonthFilter label="" value={endMonth} onChange={setEndMonth} />
+          <button type="button" className="btn btn-sm" onClick={() => handleMonthQuick('당월')}>당월</button>
+          <button type="button" className="btn btn-sm" onClick={() => handleMonthQuick('전월')}>전월</button>
+          <button type="button" className="btn btn-sm" onClick={() => handleMonthQuick('전전월')}>전전월</button>
+          <button type="button" className="btn btn-sm" onClick={() => handleMonthQuick('전체')}>전체</button>
         </FilterRow>
       </FilterArea>
       <DataTable columns={columns} data={data} title="설계사별현황" totalCount={totalCount} currentPage={currentPage} totalPages={totalPages} onPageChange={handlePageChange} />
