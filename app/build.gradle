@@ -6,6 +6,7 @@ dependencies {
     implementation project(':module-0-common')
     implementation project(':module-2-hr')
     implementation project(':module-3-contract')
+    implementation project(':module-4-stats')
     implementation project(':module-5-commission')
     implementation project(':module-7-compliance')
     implementation project(':module-6-accounting')

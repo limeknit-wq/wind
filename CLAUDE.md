@@ -202,32 +202,94 @@ fiddler/
 
 ---
 
-## Fiddler 검증 절차 (SAZ 파일 기반)
+## MegaNet 서버 직접 요청 검증 (권장 방식)
 
-사용자가 SAZ 파일을 주면 아래 순서대로 검증한다:
-``
-1. **SAZ 추출**: ZIP 형식이므로 unzip으로 /tmp에 추출 → raw/ 폴더에 세션별 _c.txt(요청), _s.txt(응답) 파일
-2. **요청 파라미터 파싱**: _c.txt에서 TX_NAME, ds_input 내 파라미터 추출 (바이너리 혼재이므로 strings 또는 직접 읽기)
-3. **Fiddler 응답 Row 수 카운트**: _s.txt 바디에서 `<Row>` 태그 개수 카운트
-4. **로컬 API 호출**: 동일 파라미터로 localhost:8080 API 호출, totalElements 확인
-5. **건수 비교**: Fiddler Row 수 vs 로컬 totalElements
-6. **차이 분석** (건수 불일치 시):
-   - Fiddler 응답에서 보험사코드+증권번호(또는 계약코드) 키 추출 → /tmp에 저장
-   - 로컬 응답에서 동일 키 추출 → /tmp에 저장
-   - 집합 연산으로 누락/초과 건 식별
-   - 누락 건의 사원코드 분포 분석 → 조직필터/스냅샷 문제인지 판별
-7. **수정 후 재검증**: 코드 수정 → 서버 재시작 → 동일 API 재호출 → 건수 일치 확인
-8. **결과 기록**: 해당 모듈의 검증 기록 파일에 **반드시** 기록 (분석 완료 후 즉시)
+SAZ 파일에서 바이너리 요청 바디를 추출하여 원본 MegaNet 서버(`mega.megafn.com:4050`)에 직접 요청하는 방식.
+세션 인증 없이도 응답이 오며, 실시간 최신 데이터를 받을 수 있다.
 
-**중요**: SAZ 분석이 끝나면 항상 해당 모듈의 검증 기록 파일에 결과를 기록할 것.
-기록 양식: SAZ파일명, TX_NAME, 엔드포인트, 컨트롤러/서비스, 파라미터, Fiddler건수, 로컬건수(수정전/후), 원인, 수정내용, 상태
+### 장점 (기존 SAZ 파싱 대비)
+| 기존 (SAZ 응답 파싱) | 서버 직접 요청 |
+|---|---|
+| chunked encoding 마커 제거 필요 | 깨끗한 XML 직접 수신 |
+| 캡처 시점 고정 데이터 | 실시간 최신 데이터 |
+| 파라미터 변경 테스트 불가 | 바이너리 바디 수정 후 재요청 가능 |
+| SAZ 없는 화면은 검증 불가 | 바이너리 바디만 만들면 아무 화면 호출 가능 |
+
+### 검증 절차
+
+1. **SAZ에서 요청 바디 추출**:
+   ```bash
+   mkdir -p /tmp/saz_test && unzip -o "파일.saz" -d /tmp/saz_test
+   ```
+   - `raw/N_c.txt` 파일에서 HTTP 헤더와 바이너리 바디 분리
+   - python3로 바디 추출:
+   ```python
+   data = open('/tmp/saz_test/raw/1_c.txt', 'rb').read()
+   header_end = data.find(b'\r\n\r\n')
+   body = data[header_end+4:]
+   with open('/tmp/saz_test/req_body.bin', 'wb') as f:
+       f.write(body)
+   ```
+
+2. **MegaNet 서버에 직접 요청**:
+   ```bash
+   curl -s -o /tmp/saz_test/live_resp.bin \
+     -X POST \
+     -H "Content-Type: application/octet-stream" \
+     -H "Referer: http://mega.megafn.com/mega/MegaNet/Pay/PayJungSanF.xfdl" \
+     -H "User-Agent: XPLATFORM/9.2.2 Runtmie (compatible; Mozilla/4.0; MSIE7.0; System=Win64; Device=; OS=Windows 10; Screen=1920*1080*16M)" \
+     --data-binary @/tmp/saz_test/req_body.bin \
+     "http://mega.megafn.com:4050/fsp/XMain"
+   ```
+   - **Referer 헤더**: SAZ의 원본 `_c.txt`에서 Referer 값 그대로 사용 (서버가 form context 판별에 사용할 수 있음)
+   - **세션 불필요**: JSESSIONID 만료되어도 데이터 응답 정상 확인됨
+
+3. **응답 파싱 및 건수 확인**:
+   ```python
+   import re
+   raw = open('/tmp/saz_test/live_resp.bin', 'rb').read()
+   row_count = len(re.findall(rb'<Row>', raw))
+   exec_cnt = re.search(rb'EXEC_CNT[^>]*>(\d+)<', raw)
+   print(f"Row count: {row_count}, EXEC_CNT: {exec_cnt.group(1).decode()}")
+   ```
+   - 마지막 `<Row>`는 메타데이터 (EXEC_CNT, SQL_ID, TX_NAME 등)
+   - EXEC_CNT가 실제 데이터 건수
+
+4. **로컬 API와 비교**:
+   - 동일 파라미터로 `localhost:8080` API 호출
+   - MegaNet EXEC_CNT vs 로컬 totalElements 비교
+   - 건수 불일치 시: 양쪽 응답에서 PK(보험사코드+증권번호 등) 추출 → 집합 연산으로 누락/초과 식별
+
+5. **필드별 상세 비교** (필요 시):
+   ```python
+   # MegaNet 응답 XML 파싱
+   rows = re.findall(rb'<Row>(.*?)</Row>', raw, re.DOTALL)
+   for row in rows[:-1]:  # 마지막 메타데이터 Row 제외
+       cols = re.findall(rb'<Col id="([^"]+)"(?:/>|>(.*?)</Col>)', row)
+       record = {c[0].decode(): (c[1].decode() if c[1] else '') for c in cols}
+   ```
+
+6. **결과 기록**: 해당 모듈의 검증 기록 파일에 **반드시** 기록 (분석 완료 후 즉시)
+
+### SAZ 내 세션 선택 가이드
+- SAZ 하나에 여러 세션(1_c.txt, 2_c.txt, ...)이 있을 수 있음
+- 각 세션의 TX_NAME으로 어떤 API 호출인지 판별:
+  ```python
+  body = data[header_end+4:]
+  tx_matches = re.findall(rb'[a-zA-Z]\w+_s\b', body)  # TX_NAME은 보통 _s로 끝남
+  ```
+- 가장 큰 응답(`_s.txt` 파일 크기)이 메인 데이터 조회인 경우가 많음
+
+### 파라미터 변경 테스트
+SAZ 바이너리 바디의 파라미터를 수정하여 다른 조건으로 테스트 가능:
+- XPLATFORM SSV 포맷이므로 문자열 값은 `00 15 00 [LEN]` + UTF-8 데이터
+- 간단한 값 변경(같은 길이)은 직접 바이너리 패치 가능
+- 길이가 달라지면 LEN 바이트와 전체 Content-Length 조정 필요
 
 ### 주요 차이 원인 패턴
 - **로컬이 부족**: 조직필터에서 마감 스냅샷 미적용 → 전출/퇴직 사원 누락
 - **로컬이 부족**: Employee.storeCode 빈값 사원 → directStore(직상점포) 병행 검색 필요
 - **로컬이 초과**: 필터 조건 누락 또는 다른 비지니스 로직 차이
-- **빈키/아티팩트**: Fiddler chunked encoding 마커(2000/1ffe/1fff)가 XML에 끼어 키 파싱 오류 → 실질 차이 아님
-- **SAZ 파싱 필수**: 응답 XML 파싱 전 반드시 HTTP chunked encoding 마커 제거 → `re.sub(b'\r\n[0-9a-fA-F]+\r\n', b'', raw)` 적용
 - **GA 테이블 필드명 주의**: 로컬 API의 partnerCompany = Fiddler의 보험사코드
 
 조회 필터 위주로 비지니스 로직을 구현해야함

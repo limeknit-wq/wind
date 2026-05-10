@@ -1,5 +1,5 @@
 rootProject.name = 'megalife-root-back'
 
-include 'module-0-common', 'module-2-hr', 'module-3-contract', 'module-5-commission'
+include 'module-0-common', 'module-2-hr', 'module-3-contract', 'module-4-stats', 'module-5-commission'
 include 'module-7-compliance', 'module-6-accounting', 'module-8-auto'
 include 'module-1-board', 'module-9-system', 'app'
