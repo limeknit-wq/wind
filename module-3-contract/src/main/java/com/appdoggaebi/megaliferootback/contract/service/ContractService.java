@@ -61,6 +61,7 @@ public class ContractService {
     private final ContractMasterEndorsementRepository contractMasterEndorsementRepository;
     private final CollectionInfoRepository collectionInfoRepository;
     private final CommissionShareHolderQueryRepository commissionShareHolderQueryRepository;
+    private final CommissionShareHolderQdslRepository commissionShareHolderQdslRepository;
     private final ContractMasterCollectionTransferHistoryRepository collectionTransferHistoryRepository;
     private final ContractMaintenanceRate03Repository maintenanceRate03Repository;
     private final ContractMaintenanceRate03GOContractRepository maintenanceRate03GOContractRepository;
@@ -1286,49 +1287,37 @@ public class ContractService {
         ResponseCommissionShareHolderPage response = new ResponseCommissionShareHolderPage();
         try {
             long t0 = System.currentTimeMillis();
-            List<CommissionShareHolder> shares;
-            if (StringUtils.hasText(employeeCode)) {
-                shares = commissionShareHolderQueryRepository.findByEmployeeCode(employeeCode);
-            } else if (StringUtils.hasText(storeCode)) {
-                // storeCode + directStore 양쪽으로 사원코드 해석
-                // (storeCode가 빈 문자열이고 directStore만 설정된 사원 포함)
+
+            // 조직필터 → 사원코드 해석
+            final Set<String> orgEmployeeCodes;
+            if (!StringUtils.hasText(employeeCode) && StringUtils.hasText(storeCode)) {
                 Set<String> descendantCodes = orgFilterService.findDescendantStoreCodes(storeCode);
                 long t1 = System.currentTimeMillis();
                 log.info("[PERF-SHARE] findDescendantStoreCodes: {}ms, {}개", t1 - t0, descendantCodes.size());
 
-                Set<String> orgEmployeeCodes = new HashSet<>();
+                Set<String> empCodes = new HashSet<>();
                 List<String> storeCodes = new ArrayList<>(descendantCodes);
                 int chunkSize = 2000;
                 for (int i = 0; i < storeCodes.size(); i += chunkSize) {
                     List<String> chunk = storeCodes.subList(i, Math.min(i + chunkSize, storeCodes.size()));
                     Set<String> chunkSet = new HashSet<>(chunk);
                     employeeRepository.findByStoreCodeIn(chunkSet).forEach(e ->
-                            orgEmployeeCodes.add(e.getEmployeeCode()));
+                            empCodes.add(e.getEmployeeCode()));
                     employeeRepository.findByDirectStoreIn(chunkSet).forEach(e ->
-                            orgEmployeeCodes.add(e.getEmployeeCode()));
+                            empCodes.add(e.getEmployeeCode()));
                 }
+                orgEmployeeCodes = empCodes;
                 long t2 = System.currentTimeMillis();
                 log.info("[PERF-SHARE] resolveEmpCodes: {}ms, {}명", t2 - t1, orgEmployeeCodes.size());
-
-                if (!orgEmployeeCodes.isEmpty()) {
-                    shares = new ArrayList<>();
-                    List<String> codeList = new ArrayList<>(orgEmployeeCodes);
-                    int shareChunkSize = 500; // MSSQL IN절 500건 이하에서 실행계획 최적화
-                    for (int i = 0; i < codeList.size(); i += shareChunkSize) {
-                        long ct0 = System.currentTimeMillis();
-                        List<String> chunk = codeList.subList(i, Math.min(i + shareChunkSize, codeList.size()));
-                        List<CommissionShareHolder> chunkResult = commissionShareHolderQueryRepository.findByEmployeeCodeIn(new HashSet<>(chunk));
-                        shares.addAll(chunkResult);
-                        log.info("[PERF-SHARE] findByEmployeeCodeIn chunk {}건 → {}건: {}ms", chunk.size(), chunkResult.size(), System.currentTimeMillis() - ct0);
-                    }
-                } else {
-                    shares = Collections.emptyList();
-                }
-                long t3 = System.currentTimeMillis();
-                log.info("[PERF-SHARE] 쉐어데이터 조회: {}ms, {}건", t3 - t2, shares.size());
             } else {
-                shares = Collections.emptyList();
+                orgEmployeeCodes = null;
             }
+
+            // QueryDSL 조회 (청크 분할 내부 처리)
+            List<CommissionShareHolder> shares = commissionShareHolderQdslRepository.searchAll(
+                    employeeCode, orgEmployeeCodes);
+            long t3 = System.currentTimeMillis();
+            log.info("[PERF-SHARE] QueryDSL searchAll: {}ms, {}건", t3 - t0, shares.size());
 
             long t4 = System.currentTimeMillis();
             List<DtoCommissionShareHolder> dtoList = shares.stream()
