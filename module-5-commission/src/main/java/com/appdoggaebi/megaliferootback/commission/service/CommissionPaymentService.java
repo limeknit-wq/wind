@@ -246,7 +246,7 @@ public class CommissionPaymentService {
             String performanceMonth, String performanceMonthTo,
             String storeCode, String employeeCode,
             String policyNumber, String contractType, String insuranceTypeCode,
-            int page, int size) {
+            String insuranceCompanyCode, int page, int size) {
 
         ResponseCommissionDetailEmployeePage response = new ResponseCommissionDetailEmployeePage();
         try {
@@ -279,7 +279,10 @@ public class CommissionPaymentService {
             if (StringUtils.hasText(policyNumber)) {
                 all = all.stream().filter(e -> policyNumber.equals(e.getPolicyNumber())).collect(Collectors.toList());
             }
-            if (StringUtils.hasText(insuranceTypeCode)) {
+            if (StringUtils.hasText(insuranceCompanyCode)) {
+                all = all.stream().filter(e -> insuranceCompanyCode.equals(e.getPartnerCompany()))
+                        .collect(Collectors.toList());
+            } else if (StringUtils.hasText(insuranceTypeCode)) {
                 all = all.stream().filter(e -> {
                     String pc = e.getPartnerCompany();
                     if (pc == null) return false;

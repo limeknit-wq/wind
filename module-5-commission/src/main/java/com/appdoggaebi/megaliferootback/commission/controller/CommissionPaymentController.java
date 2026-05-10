@@ -60,13 +60,14 @@ public class CommissionPaymentController {
             @RequestParam(required = false) String policyNumber,
             @RequestParam(required = false) String contractType,
             @RequestParam(required = false) String insuranceTypeCode,
+            @RequestParam(required = false) String insuranceCompanyCode,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10000") int size) {
 
         return commissionPaymentService.findPaymentDetailResponse(
                 performanceMonth, performanceMonthTo, storeCode,
                 employeeCode, policyNumber, contractType, insuranceTypeCode,
-                page, size);
+                insuranceCompanyCode, page, size);
     }
 
     /**
