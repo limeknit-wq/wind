@@ -19,6 +19,7 @@ public class CommissionSummaryController {
     @GetMapping
     public ResponseCommissionSummaryEmployeePage getCommissionSummary(
             @RequestParam String performanceMonth,
+            @RequestParam(required = false) String storeCode,
             @RequestParam(required = false) String headquartersCode,
             @RequestParam(required = false) String branchCode,
             @RequestParam(required = false) String subBranchCode,
@@ -26,10 +27,14 @@ public class CommissionSummaryController {
             @RequestParam(required = false) String teamCode,
             @RequestParam(required = false) String employeeCode,
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int size) {
+            @RequestParam(defaultValue = "10000") int size) {
+
+        // storeCode가 있으면 headquartersCode로 사용 (수수료집계_사원.본부코드 = storeCode)
+        String effectiveHqCode = (storeCode != null && !storeCode.isBlank() && (headquartersCode == null || headquartersCode.isBlank()))
+                ? storeCode : headquartersCode;
 
         return commissionSummaryService.findByPerformanceMonthResponse(
-                performanceMonth, headquartersCode, branchCode, subBranchCode, centerCode, teamCode, employeeCode, page, size);
+                performanceMonth, effectiveHqCode, branchCode, subBranchCode, centerCode, teamCode, employeeCode, page, size);
     }
 
     /**

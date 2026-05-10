@@ -72,15 +72,21 @@ public class CommissionPaymentController {
 
     /**
      * 수수료건별리스트 - 업적년월 기준 수수료 목록
-     * GET /api/v1/commission/payment/list?performanceMonth=202603&headquartersCode=...
+     * GET /api/v1/commission/payment/list?performanceMonth=202201&storeCode=0000000010
      */
     @GetMapping("/list")
     public ResponseCommissionDetailEmployeePage getCommissionList(
             @RequestParam String performanceMonth,
+            @RequestParam(required = false) String storeCode,
             @RequestParam(required = false) String headquartersCode,
+            @RequestParam(required = false) String insuranceTypeCode,
+            @RequestParam(required = false) String insuranceCompanyCode,
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int size) {
+            @RequestParam(defaultValue = "10000") int size) {
 
-        return commissionPaymentService.findCommissionListResponse(performanceMonth, headquartersCode, page, size);
+        String effectiveHq = (storeCode != null && !storeCode.isBlank() && (headquartersCode == null || headquartersCode.isBlank()))
+                ? storeCode : headquartersCode;
+        return commissionPaymentService.findCommissionListResponse(
+                performanceMonth, effectiveHq, insuranceTypeCode, insuranceCompanyCode, page, size);
     }
 }

@@ -426,11 +426,30 @@ public class CommissionPaymentService {
     /**
      * 수수료건별리스트 - Response 래핑
      */
-    public ResponseCommissionDetailEmployeePage findCommissionListResponse(String performanceMonth, String headquartersCode, int page, int size) {
+    public ResponseCommissionDetailEmployeePage findCommissionListResponse(
+            String performanceMonth, String headquartersCode,
+            String insuranceTypeCode, String insuranceCompanyCode,
+            int page, int size) {
         ResponseCommissionDetailEmployeePage response = new ResponseCommissionDetailEmployeePage();
         try {
-            List<DtoCommissionDetailEmployee> dtos = findCommissionList(performanceMonth, headquartersCode)
-                    .stream().map(DtoCommissionDetailEmployee::new).toList();
+            List<CommissionDetailEmployee> all = findCommissionList(performanceMonth, headquartersCode);
+
+            // 보험사 필터
+            if (StringUtils.hasText(insuranceCompanyCode)) {
+                all = all.stream().filter(e -> insuranceCompanyCode.equals(e.getPartnerCompany()))
+                        .collect(Collectors.toList());
+            } else if (StringUtils.hasText(insuranceTypeCode)) {
+                all = all.stream().filter(e -> {
+                    String pc = e.getPartnerCompany();
+                    if (pc == null) return false;
+                    if ("life".equals(insuranceTypeCode)) return pc.startsWith("ISR1");
+                    if ("nonlife".equals(insuranceTypeCode)) return pc.startsWith("ISR2");
+                    return true;
+                }).collect(Collectors.toList());
+            }
+
+            // FC행 + 관리자OV 합치기
+            List<DtoCommissionDetailEmployee> dtos = mergeManagerOvIntoFcRows(all);
             int totalElements = dtos.size();
             int totalPages = (int) Math.ceil((double) totalElements / size);
             int fromIndex = Math.min(page * size, totalElements);
