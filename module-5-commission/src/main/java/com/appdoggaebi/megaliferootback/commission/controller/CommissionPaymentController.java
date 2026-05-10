@@ -48,17 +48,25 @@ public class CommissionPaymentController {
     }
 
     /**
-     * 지급상세내역 - 사원별 수수료상세 조회
-     * GET /api/v1/commission/payment/detail?performanceMonth=202603&employeeCode=...
+     * 지급상세내역(표준) - 수수료상세_사원 조회
+     * GET /api/v1/commission/payment/detail?performanceMonth=202201&storeCode=...
      */
     @GetMapping("/detail")
     public ResponseCommissionDetailEmployeePage getPaymentDetail(
-            @RequestParam String performanceMonth,
-            @RequestParam String employeeCode,
+            @RequestParam(required = false) String performanceMonth,
+            @RequestParam(required = false) String performanceMonthTo,
+            @RequestParam(required = false) String storeCode,
+            @RequestParam(required = false) String employeeCode,
+            @RequestParam(required = false) String policyNumber,
+            @RequestParam(required = false) String contractType,
+            @RequestParam(required = false) String insuranceTypeCode,
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int size) {
+            @RequestParam(defaultValue = "10000") int size) {
 
-        return commissionPaymentService.findPaymentDetailResponse(performanceMonth, employeeCode, page, size);
+        return commissionPaymentService.findPaymentDetailResponse(
+                performanceMonth, performanceMonthTo, storeCode,
+                employeeCode, policyNumber, contractType, insuranceTypeCode,
+                page, size);
     }
 
     /**

@@ -43,6 +43,46 @@ public class DtoCommissionDetailEmployee {
     private BigDecimal basePaymentRate;
     private String excelRemarks;
 
+    // 관리자 OV 필드 (FC행에 컬럼으로 합침 — MegaNet 방식)
+    private String teamLeaderCode;
+    private String teamLeaderName;
+    private Long teamLeaderOvAmount;
+    private BigDecimal teamLeaderOvRate;
+    private BigDecimal teamLeaderBaseRate;
+    private String centerLeaderCode;
+    private String centerLeaderName;
+    private Long centerLeaderOvAmount;
+    private BigDecimal centerLeaderBaseRate;
+    private String branchLeaderCode;
+    private String branchLeaderName;
+    private Long branchLeaderOvAmount;
+    private BigDecimal branchLeaderOvRate;
+    private BigDecimal branchLeaderBaseRate;
+    private String divisionLeaderCode;
+    private String divisionLeaderName;
+    private Long divisionLeaderOvAmount;
+    private BigDecimal divisionLeaderOvRate;
+    private String headquartersLeaderCode;
+    private String headquartersLeaderName;
+    private Long headquartersLeaderOvAmount;
+    private BigDecimal headquartersLeaderOvRate;
+    private BigDecimal headquartersLeaderBaseRate;
+    private String recruiterCode;
+    private String recruiterName;
+    private Long recruiterOvAmount;
+    private BigDecimal recruiterOvRate;
+
+    // enrichment
+    private String employeeName;
+    private String positionName;
+    private String employmentStatus;
+    private String headquartersName;
+    private String branchName;
+    private String subBranchName;
+    private String centerName;
+    private String teamName;
+    private String shareRate;
+
     public DtoCommissionDetailEmployee(CommissionDetailEmployee entity) {
         this.performanceMonth = entity.getPerformanceMonth();
         this.employeeCode = entity.getEmployeeCode();

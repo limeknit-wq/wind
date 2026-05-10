@@ -40,6 +40,7 @@ public class TransferFundStatementController {
     @GetMapping("/monthly")
     public ResponseCommissionSummaryEmployeePage getMonthlySettlement(
             @RequestParam String performanceMonth,
+            @RequestParam(required = false) String storeCode,
             @RequestParam(required = false) String headquartersCode,
             @RequestParam(required = false) String branchCode,
             @RequestParam(required = false) String subBranchCode,
@@ -50,7 +51,7 @@ public class TransferFundStatementController {
             @RequestParam(defaultValue = "individual") String displayType) {
 
         return transferFundStatementService.findMonthlySettlement(
-                performanceMonth, headquartersCode, branchCode, subBranchCode, centerCode, teamCode,
+                performanceMonth, storeCode, headquartersCode, branchCode, subBranchCode, centerCode, teamCode,
                 commissionGrade, excludePayment, displayType);
     }
 }

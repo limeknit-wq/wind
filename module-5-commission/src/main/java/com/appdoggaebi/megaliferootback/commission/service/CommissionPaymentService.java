@@ -12,12 +12,19 @@ import com.appdoggaebi.megaliferootback.commission.domain.response.ResponsePayPa
 import com.appdoggaebi.megaliferootback.commission.repository.CommissionDetailEmployeeRepository;
 import com.appdoggaebi.megaliferootback.commission.repository.PayPaymentCommissionONameByItemRepository;
 import com.appdoggaebi.megaliferootback.commission.repository.PayPaymentCommissionPolicyNumber2ByItemRepository;
+import com.appdoggaebi.megaliferootback.common.service.OrgFilterService;
+import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingStoreMaster;
+import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingEmployeeMaster;
+import com.appdoggaebi.megaliferootback.system.repository.SyClosingStoreMasterRepository;
+import com.appdoggaebi.megaliferootback.system.repository.SyClosingEmployeeMasterRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 
-import java.util.List;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 @Slf4j
@@ -28,6 +35,9 @@ public class CommissionPaymentService {
     private final PayPaymentCommissionONameByItemRepository payByNameRepository;
     private final PayPaymentCommissionPolicyNumber2ByItemRepository payByPolicyRepository;
     private final CommissionDetailEmployeeRepository commissionDetailEmployeeRepository;
+    private final OrgFilterService orgFilterService;
+    private final SyClosingStoreMasterRepository syClosingStoreMasterRepository;
+    private final SyClosingEmployeeMasterRepository syClosingEmployeeMasterRepository;
 
     // ──────────────────────────────────────────────────
     // 지급수수료(설계사별) - Pay_지급수수료_인명별항목
@@ -229,17 +239,70 @@ public class CommissionPaymentService {
     }
 
     /**
-     * 지급상세내역 - Response 래핑
+     * 지급상세내역(표준) - 다중 필터 지원
+     * 조직필터: 마감 스냅샷 + hq 합집합 → 사원코드 IN 쿼리 (DB 레벨)
      */
-    public ResponseCommissionDetailEmployeePage findPaymentDetailResponse(String performanceMonth, String employeeCode, int page, int size) {
+    public ResponseCommissionDetailEmployeePage findPaymentDetailResponse(
+            String performanceMonth, String performanceMonthTo,
+            String storeCode, String employeeCode,
+            String policyNumber, String contractType, String insuranceTypeCode,
+            int page, int size) {
+
         ResponseCommissionDetailEmployeePage response = new ResponseCommissionDetailEmployeePage();
         try {
-            List<DtoCommissionDetailEmployee> dtos = findPaymentDetail(performanceMonth, employeeCode)
-                    .stream().map(DtoCommissionDetailEmployee::new).toList();
+            long t0 = System.currentTimeMillis();
+            if (!StringUtils.hasText(performanceMonth)) {
+                response.setResult(true);
+                response.setMessage("업적년월을 입력하세요");
+                response.setContent(Collections.emptyList());
+                response.setTotalElements(0);
+                return response;
+            }
+
+            // 1) 조직필터: 수수료상세_사원.본부코드 = storeCode (직접 DB 쿼리)
+            List<CommissionDetailEmployee> all;
+            if (StringUtils.hasText(storeCode)) {
+                long qt0 = System.currentTimeMillis();
+                all = commissionDetailEmployeeRepository
+                        .findByPerformanceMonthAndHeadquartersCode(performanceMonth, storeCode);
+                log.info("[PERF-DETAIL-STD] 조직필터(hq={}): {}ms, {}건", storeCode, System.currentTimeMillis() - qt0, all.size());
+            } else if (StringUtils.hasText(employeeCode)) {
+                all = commissionDetailEmployeeRepository.findByPerformanceMonthAndEmployeeCode(performanceMonth, employeeCode);
+            } else {
+                all = commissionDetailEmployeeRepository.findByPerformanceMonth(performanceMonth);
+            }
+
+            // 2) 추가 필터 (stream 레벨)
+            if (StringUtils.hasText(employeeCode) && StringUtils.hasText(storeCode)) {
+                all = all.stream().filter(e -> employeeCode.equals(e.getEmployeeCode())).collect(Collectors.toList());
+            }
+            if (StringUtils.hasText(policyNumber)) {
+                all = all.stream().filter(e -> policyNumber.equals(e.getPolicyNumber())).collect(Collectors.toList());
+            }
+            if (StringUtils.hasText(insuranceTypeCode)) {
+                all = all.stream().filter(e -> {
+                    String pc = e.getPartnerCompany();
+                    if (pc == null) return false;
+                    if ("life".equals(insuranceTypeCode)) return pc.startsWith("ISR1");
+                    if ("nonlife".equals(insuranceTypeCode)) return pc.startsWith("ISR2");
+                    return true;
+                }).collect(Collectors.toList());
+            }
+
+            long t1 = System.currentTimeMillis();
+            log.info("[PERF-DETAIL-STD] 필터후: {}ms, {}건", t1 - t0, all.size());
+
+            // 4) FC행 + 관리자OV 합치기 (MegaNet 방식)
+            List<DtoCommissionDetailEmployee> dtos = mergeManagerOvIntoFcRows(all);
+
+            long t2 = System.currentTimeMillis();
+            log.info("[PERF-DETAIL-STD] merge후: {}ms, FC={}건", t2 - t1, dtos.size());
+
             int totalElements = dtos.size();
             int totalPages = (int) Math.ceil((double) totalElements / size);
             int fromIndex = Math.min(page * size, totalElements);
             int toIndex = Math.min(fromIndex + size, totalElements);
+
             response.setResult(true);
             response.setMessage("조회 성공");
             response.setContent(dtos.subList(fromIndex, toIndex));
@@ -253,6 +316,108 @@ public class CommissionPaymentService {
             response.setMessage(e.getMessage());
         }
         return response;
+    }
+
+    /**
+     * 마감 스냅샷 기반 사원코드 조회
+     */
+    private Set<String> getSnapshotEmpCodes(String storeCode, String performanceMonth) {
+        if (!StringUtils.hasText(storeCode) || !StringUtils.hasText(performanceMonth)) return null;
+
+        List<SyClosingStoreMaster> closingStores = syClosingStoreMasterRepository.findByPerformanceMonth(performanceMonth);
+        if (closingStores.isEmpty()) return null;
+
+        Map<String, String> storeToParent = new HashMap<>();
+        for (SyClosingStoreMaster s : closingStores) {
+            if (!"F".equals(s.getUseYn())) {
+                storeToParent.put(s.getStoreCode(), s.getDirectStoreCode());
+            }
+        }
+
+        Set<String> descendants = new HashSet<>();
+        Deque<String> queue = new ArrayDeque<>();
+        queue.add(storeCode);
+        while (!queue.isEmpty()) {
+            String cur = queue.poll();
+            if (!descendants.add(cur)) continue;
+            for (Map.Entry<String, String> entry : storeToParent.entrySet()) {
+                if (cur.equals(entry.getValue()) && !descendants.contains(entry.getKey())) {
+                    queue.add(entry.getKey());
+                }
+            }
+        }
+
+        if (descendants.isEmpty()) return null;
+
+        List<SyClosingEmployeeMaster> employees =
+                syClosingEmployeeMasterRepository.findByPerformanceMonthAndDirectStoreCodeIn(performanceMonth, descendants);
+        if (employees.isEmpty()) return null;
+
+        return employees.stream()
+                .map(SyClosingEmployeeMaster::getEmployeeCode)
+                .collect(Collectors.toSet());
+    }
+
+    /**
+     * FC행에 관리자OV를 컬럼으로 합치기 (MegaNet 방식)
+     * - FC행 (수수료구분='FC'): 메인 행으로 유지
+     * - 관리자행 (수수료구분='관리자'): 같은 증권번호+업적년월의 FC행에 OV 컬럼으로 합침
+     * - 수수료명으로 관리자 종류 판별: 본부장수수료, 지점장수수료, 센터장수수료, 팀장수수료, 유치수수료
+     */
+    private List<DtoCommissionDetailEmployee> mergeManagerOvIntoFcRows(List<CommissionDetailEmployee> all) {
+        // FC행과 관리자행 분리
+        List<CommissionDetailEmployee> fcRows = new ArrayList<>();
+        // 관리자행: key = 제휴사|증권번호|업적년월
+        Map<String, List<CommissionDetailEmployee>> mgrMap = new HashMap<>();
+
+        for (CommissionDetailEmployee e : all) {
+            if ("관리자".equals(e.getCommissionType())) {
+                String key = e.getPartnerCompany() + "|" + e.getPolicyNumber() + "|" + e.getPerformanceMonth();
+                mgrMap.computeIfAbsent(key, k -> new ArrayList<>()).add(e);
+            } else {
+                fcRows.add(e);
+            }
+        }
+
+        // FC행을 DTO로 변환 후 관리자OV 합치기
+        List<DtoCommissionDetailEmployee> result = new ArrayList<>();
+        for (CommissionDetailEmployee fc : fcRows) {
+            DtoCommissionDetailEmployee dto = new DtoCommissionDetailEmployee(fc);
+            String key = fc.getPartnerCompany() + "|" + fc.getPolicyNumber() + "|" + fc.getPerformanceMonth();
+            List<CommissionDetailEmployee> mgrs = mgrMap.get(key);
+            if (mgrs != null) {
+                for (CommissionDetailEmployee mgr : mgrs) {
+                    String name = mgr.getCommissionName();
+                    if (name == null) continue;
+                    if (name.contains("본부장")) {
+                        dto.setHeadquartersLeaderCode(mgr.getEmployeeCode());
+                        dto.setHeadquartersLeaderOvAmount(mgr.getPaymentAmount());
+                        dto.setHeadquartersLeaderOvRate(mgr.getPaymentRate());
+                        dto.setHeadquartersLeaderBaseRate(mgr.getBasePaymentRate());
+                    } else if (name.contains("지점장")) {
+                        dto.setBranchLeaderCode(mgr.getEmployeeCode());
+                        dto.setBranchLeaderOvAmount(mgr.getPaymentAmount());
+                        dto.setBranchLeaderOvRate(mgr.getPaymentRate());
+                        dto.setBranchLeaderBaseRate(mgr.getBasePaymentRate());
+                    } else if (name.contains("센터장")) {
+                        dto.setCenterLeaderCode(mgr.getEmployeeCode());
+                        dto.setCenterLeaderOvAmount(mgr.getPaymentAmount());
+                        dto.setCenterLeaderBaseRate(mgr.getBasePaymentRate());
+                    } else if (name.contains("팀장")) {
+                        dto.setTeamLeaderCode(mgr.getEmployeeCode());
+                        dto.setTeamLeaderOvAmount(mgr.getPaymentAmount());
+                        dto.setTeamLeaderOvRate(mgr.getPaymentRate());
+                        dto.setTeamLeaderBaseRate(mgr.getBasePaymentRate());
+                    } else if (name.contains("유치")) {
+                        dto.setRecruiterCode(mgr.getEmployeeCode());
+                        dto.setRecruiterOvAmount(mgr.getPaymentAmount());
+                        dto.setRecruiterOvRate(mgr.getPaymentRate());
+                    }
+                }
+            }
+            result.add(dto);
+        }
+        return result;
     }
 
     /**
