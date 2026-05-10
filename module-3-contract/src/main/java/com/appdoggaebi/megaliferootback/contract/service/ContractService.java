@@ -68,7 +68,7 @@ public class ContractService {
     private final ContractMaintenanceRate03Repository maintenanceRate03Repository;
     private final ContractMaintenanceRate03GOContractRepository maintenanceRate03GOContractRepository;
     private final ContractMaintenanceRateTypeByContractGGRepository maintenanceRateTypeRepository;
-    private final InsuranceProductComparisonRepository insuranceProductComparisonRepository;
+    private final InsuranceProductComparisonQdslRepository insuranceProductComparisonQdslRepository;
     private final EmployeeRepository employeeRepository;
     private final StoreMasterRepository storeMasterRepository;
     /** 조직 필터 공통 서비스 — 사용법은 OrgFilterService 인터페이스 Javadoc 참고 */
@@ -1670,14 +1670,6 @@ public class ContractService {
 
         ResponseInsuranceComparisonPage response = new ResponseInsuranceComparisonPage();
         try {
-            Specification<InsuranceProductBGSNameHOSMR> spec = Specification
-                    .where(InsuranceProductBGSNameHOSMRSpecification.requestDateBetween(startDate, endDate))
-                    .and(InsuranceProductBGSNameHOSMRSpecification.insuranceCompanyCodeEquals(insuranceCompanyCode))
-                    .and(InsuranceProductBGSNameHOSMRSpecification.contractorContains(contractorName))
-                    .and(InsuranceProductBGSNameHOSMRSpecification.insuranceProductContains(productName))
-                    .and(InsuranceProductBGSNameHOSMRSpecification.employeeCodeEquals(employeeCode))
-                    .and(InsuranceProductBGSNameHOSMRSpecification.insuranceProductNotNull());
-
             // 조직 필터 (마감 스냅샷 우선 + 폴백)
             Set<String> orgEmployeeCodes = null;
             if (StringUtils.hasText(storeCode) && !StringUtils.hasText(employeeCode)) {
@@ -1694,23 +1686,11 @@ public class ContractService {
                 }
             }
 
-            List<InsuranceProductBGSNameHOSMR> results;
-            if (orgEmployeeCodes != null && !orgEmployeeCodes.isEmpty()) {
-                // MSSQL IN절 2100 파라미터 제한 → 2000개씩 청크 분할 후 합집합
-                LinkedHashMap<String, InsuranceProductBGSNameHOSMR> merged = new LinkedHashMap<>();
-                List<String> codeList = new ArrayList<>(orgEmployeeCodes);
-                for (int i = 0; i < codeList.size(); i += 2000) {
-                    Set<String> chunk = new HashSet<>(codeList.subList(i, Math.min(i + 2000, codeList.size())));
-                    List<InsuranceProductBGSNameHOSMR> chunkResults = insuranceProductComparisonRepository.findAll(
-                            spec.and(InsuranceProductBGSNameHOSMRSpecification.employeeCodeIn(chunk)));
-                    for (InsuranceProductBGSNameHOSMR r : chunkResults) {
-                        merged.put(r.getApplication() + "|" + r.getApplicationSerialNumber(), r);
-                    }
-                }
-                results = new ArrayList<>(merged.values());
-            } else {
-                results = insuranceProductComparisonRepository.findAll(spec);
-            }
+            // QueryDSL 조회 (청크 분할 포함)
+            List<InsuranceProductBGSNameHOSMR> results = insuranceProductComparisonQdslRepository.searchAll(
+                    startDate, endDate, insuranceCompanyCode,
+                    contractorName, productName, employeeCode, orgEmployeeCodes);
+
             List<DtoInsuranceComparison> dtoList = results.stream()
                     .map(DtoInsuranceComparison::new)
                     .collect(Collectors.toList());
