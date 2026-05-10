@@ -7,10 +7,12 @@ import {
   OrgFilter,
   MonthFilter,
   RadioFilter,
+  SelectFilter,
   SearchInput,
   getStoreCode,
 } from '../../../../components/shared/FilterField';
 import { commissionApi } from '../../../../api/5_commission';
+import { ALL_INSURANCE_OPTIONS } from '../../../../constants/options';
 
 /* ── 상단 그리드: 조회 (txt/스크린샷 기준 60개 컬럼) ── */
 const columns = [
@@ -123,6 +125,7 @@ export default function DetailStd() {
   const [employeeCode, setEmployeeCode] = useState('');
   const [policyNumber, setPolicyNumber] = useState('');
   const [insuranceType, setInsuranceType] = useState('');
+  const [insuranceCompanyCode, setInsuranceCompanyCode] = useState('');
   const [commissionFilter, setCommissionFilter] = useState('');
 
   const handleMonthQuick = (type: string) => {
@@ -143,6 +146,7 @@ export default function DetailStd() {
       employeeCode: employeeCode || undefined,
       policyNumber: policyNumber || undefined,
       insuranceTypeCode: insuranceType || undefined,
+      insuranceCompanyCode: insuranceCompanyCode || undefined,
       page: 0,
       size: 10000,
     };
@@ -187,12 +191,18 @@ export default function DetailStd() {
           <RadioFilter
             label="보험사"
             value={insuranceType}
-            onChange={setInsuranceType}
+            onChange={(v) => { setInsuranceType(v); if (v) setInsuranceCompanyCode(''); }}
             options={[
               { label: '전체', value: '' },
               { label: '생보', value: 'life' },
               { label: '손보', value: 'nonlife' },
             ]}
+          />
+          <SelectFilter
+            label=""
+            value={insuranceCompanyCode}
+            onChange={(v) => { setInsuranceCompanyCode(v); if (v) setInsuranceType(''); }}
+            options={[{ label: '전체', value: '' }, ...ALL_INSURANCE_OPTIONS]}
           />
         </FilterRow>
       </FilterArea>

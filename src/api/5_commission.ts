@@ -69,6 +69,7 @@ export const commissionApi = {
     policyNumber?: string;
     contractType?: string;
     insuranceTypeCode?: string;
+    insuranceCompanyCode?: string;
     page?: number;
     size?: number;
   }) => apiClient.get<PageResponse<CommissionDetailEmployee>>('/v1/commission/payment/detail', { params }),
