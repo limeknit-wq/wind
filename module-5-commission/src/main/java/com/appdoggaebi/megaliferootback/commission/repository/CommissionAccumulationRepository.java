@@ -21,4 +21,8 @@ public interface CommissionAccumulationRepository extends JpaRepository<Commissi
             String employeeCode, String startDate, String endDate);
 
     List<CommissionAccumulation> findByHeadquartersCodeAndAccumulationDate(String headquartersCode, String accumulationDate);
+
+    List<CommissionAccumulation> findByHeadquartersCodeAndAccumulationDateLessThanEqual(String headquartersCode, String accumulationDate);
+
+    List<CommissionAccumulation> findByAccumulationDateLessThanEqual(String accumulationDate);
 }
