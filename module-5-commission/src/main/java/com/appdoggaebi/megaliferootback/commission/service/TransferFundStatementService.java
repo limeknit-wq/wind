@@ -3,11 +3,11 @@ package com.appdoggaebi.megaliferootback.commission.service;
 import com.appdoggaebi.megaliferootback.commission.domain.dto.DtoCommissionPaymentBranchDetail;
 import com.appdoggaebi.megaliferootback.commission.domain.dto.DtoCommissionSummaryEmployee;
 import com.appdoggaebi.megaliferootback.commission.domain.entity.CommissionPaymentBranchDetail;
-import com.appdoggaebi.megaliferootback.commission.domain.entity.CommissionSummaryEmployeeMegaNet;
+import com.appdoggaebi.megaliferootback.commission.domain.entity.CommissionSummaryEmployee;
 import com.appdoggaebi.megaliferootback.commission.domain.response.ResponseCommissionPaymentBranchDetailPage;
 import com.appdoggaebi.megaliferootback.commission.domain.response.ResponseCommissionSummaryEmployeePage;
 import com.appdoggaebi.megaliferootback.commission.repository.CommissionPaymentBranchDetailRepository;
-import com.appdoggaebi.megaliferootback.commission.repository.CommissionSummaryEmployeeMegaNetRepository;
+import com.appdoggaebi.megaliferootback.commission.repository.CommissionSummaryEmployeeRepository;
 import com.appdoggaebi.megaliferootback.hr.domain.entity.Employee;
 import com.appdoggaebi.megaliferootback.hr.repository.EmployeeRepository;
 import com.appdoggaebi.megaliferootback.common.service.OrgFilterService;
@@ -30,7 +30,7 @@ import java.util.stream.Collectors;
 @Transactional(readOnly = true)
 public class TransferFundStatementService {
 
-    private final CommissionSummaryEmployeeMegaNetRepository summaryRepository;
+    private final CommissionSummaryEmployeeRepository summaryRepository;
     private final CommissionPaymentBranchDetailRepository branchDetailRepository;
     private final EmployeeRepository employeeRepository;
     private final OrgFilterService orgFilterService;
@@ -115,14 +115,14 @@ public class TransferFundStatementService {
         ResponseCommissionSummaryEmployeePage response = new ResponseCommissionSummaryEmployeePage();
         try {
             // 조직필터: 마감 스냅샷(SY_마감_사원마스터) 기반 사원코드 + headquartersCode 합집합
-            List<CommissionSummaryEmployeeMegaNet> summaries;
+            List<CommissionSummaryEmployee> summaries;
             if (storeCode != null && !storeCode.isBlank()) {
                 // 1) 마감 스냅샷 기반 사원코드
                 Set<String> snapshotCodes = getSnapshotEmpCodes(storeCode, performanceMonth);
                 // 2) BFS 하위 점포코드 (headquartersCode IN 필터용)
                 Set<String> descendantCodes = orgFilterService.findDescendantStoreCodes(storeCode);
 
-                List<CommissionSummaryEmployeeMegaNet> all = summaryRepository.findByPerformanceMonth(performanceMonth);
+                List<CommissionSummaryEmployee> all = summaryRepository.findByPerformanceMonth(performanceMonth);
                 summaries = all.stream()
                         .filter(s -> {
                             // headquartersCode가 하위점포에 포함되거나, 사원코드가 마감스냅샷에 포함
@@ -231,14 +231,30 @@ public class TransferFundStatementService {
     }
 
     /**
-     * CommissionSummaryEmployeeMegaNet 조직 계층 필터
+     * CommissionSummaryEmployee 조직 계층 필터
      */
-    private List<CommissionSummaryEmployeeMegaNet> findSummaryByOrgHierarchy(
+    private List<CommissionSummaryEmployee> findSummaryByOrgHierarchy(
             String performanceMonth, String headquartersCode, String branchCode,
             String subBranchCode, String centerCode, String teamCode) {
 
+        if (teamCode != null) {
+            return summaryRepository.findByPerformanceMonthAndHeadquartersCodeAndBranchCodeAndSubBranchCodeAndCenterCodeAndTeamCode(
+                    performanceMonth, headquartersCode, branchCode, subBranchCode, centerCode, teamCode);
+        }
+        if (centerCode != null) {
+            return summaryRepository.findByPerformanceMonthAndHeadquartersCodeAndBranchCodeAndSubBranchCodeAndCenterCode(
+                    performanceMonth, headquartersCode, branchCode, subBranchCode, centerCode);
+        }
+        if (subBranchCode != null) {
+            return summaryRepository.findByPerformanceMonthAndHeadquartersCodeAndBranchCodeAndSubBranchCode(
+                    performanceMonth, headquartersCode, branchCode, subBranchCode);
+        }
+        if (branchCode != null) {
+            return summaryRepository.findByPerformanceMonthAndHeadquartersCodeAndBranchCode(
+                    performanceMonth, headquartersCode, branchCode);
+        }
         if (headquartersCode != null) {
-            return summaryRepository.findByPerformanceMonthAndBusinessUnitCode(performanceMonth, headquartersCode);
+            return summaryRepository.findByPerformanceMonthAndHeadquartersCode(performanceMonth, headquartersCode);
         }
         return summaryRepository.findByPerformanceMonth(performanceMonth);
     }
@@ -277,30 +293,32 @@ public class TransferFundStatementService {
     }
 
     /**
-     * CommissionSummaryEmployeeMegaNet 합산
+     * CommissionSummaryEmployee 합산
      */
     private DtoCommissionSummaryEmployee aggregateSummaries(
-            List<CommissionSummaryEmployeeMegaNet> list, String performanceMonth) {
+            List<CommissionSummaryEmployee> list, String performanceMonth) {
 
         DtoCommissionSummaryEmployee agg = new DtoCommissionSummaryEmployee();
         agg.setPerformanceMonth(performanceMonth);
         agg.setEmployeeCode("합산");
-        agg.setPaidCommission(sumLong(list, CommissionSummaryEmployeeMegaNet::getPaidCommission));
-        agg.setOtherPaymentPreTax(sumLong(list, CommissionSummaryEmployeeMegaNet::getOtherPaymentPreTax));
-        agg.setOtherDeductionPreTax(sumLong(list, CommissionSummaryEmployeeMegaNet::getOtherDeductionPreTax));
-        agg.setOtherPaymentPreTaxGoods(sumLong(list, CommissionSummaryEmployeeMegaNet::getOtherPaymentPreTaxGoods));
-        agg.setPreTaxPayment(sumLong(list, CommissionSummaryEmployeeMegaNet::getPreTaxPayment));
-        agg.setIncomeTax(sumLong(list, CommissionSummaryEmployeeMegaNet::getIncomeTax));
-        agg.setResidentTax(sumLong(list, CommissionSummaryEmployeeMegaNet::getResidentTax));
-        agg.setAfterTaxPayment(sumLong(list, CommissionSummaryEmployeeMegaNet::getAfterTaxPayment));
-        agg.setOtherPaymentAfterTax(sumLong(list, CommissionSummaryEmployeeMegaNet::getOtherPaymentAfterTax));
-        agg.setOtherDeductionAfterTax(sumLong(list, CommissionSummaryEmployeeMegaNet::getOtherDeductionAfterTax));
-        agg.setHoldPayment(sumLong(list, CommissionSummaryEmployeeMegaNet::getHoldPayment));
-        agg.setHeldPayment(sumLong(list, CommissionSummaryEmployeeMegaNet::getHeldPayment));
-        agg.setActualPayment(sumLong(list, CommissionSummaryEmployeeMegaNet::getActualPayment));
-        agg.setPreviousMonthUnrecoveredBalance(sumLong(list, CommissionSummaryEmployeeMegaNet::getPreviousMonthUnrecoveredBalance));
-        agg.setCurrentMonthRefundAmount(sumLong(list, CommissionSummaryEmployeeMegaNet::getCurrentMonthRefundAmount));
-        agg.setCurrentMonthUnrecoveredBalance(sumLong(list, CommissionSummaryEmployeeMegaNet::getCurrentMonthUnrecoveredBalance));
+        agg.setPaidCommission(sumLong(list, CommissionSummaryEmployee::getPaidCommission));
+        agg.setRefundCommission(sumLong(list, CommissionSummaryEmployee::getRefundCommission));
+        agg.setOtherPaymentPreTax(sumLong(list, CommissionSummaryEmployee::getOtherPaymentPreTax));
+        agg.setOtherDeductionPreTax(sumLong(list, CommissionSummaryEmployee::getOtherDeductionPreTax));
+        agg.setOtherPaymentPreTaxGoods(sumLong(list, CommissionSummaryEmployee::getOtherPaymentPreTaxGoods));
+        agg.setPreTaxPayment(sumLong(list, CommissionSummaryEmployee::getPreTaxPayment));
+        agg.setIncomeTax(sumLong(list, CommissionSummaryEmployee::getIncomeTax));
+        agg.setResidentTax(sumLong(list, CommissionSummaryEmployee::getResidentTax));
+        agg.setVatTax(sumLong(list, CommissionSummaryEmployee::getVatTax));
+        agg.setAfterTaxPayment(sumLong(list, CommissionSummaryEmployee::getAfterTaxPayment));
+        agg.setOtherPaymentAfterTax(sumLong(list, CommissionSummaryEmployee::getOtherPaymentAfterTax));
+        agg.setOtherDeductionAfterTax(sumLong(list, CommissionSummaryEmployee::getOtherDeductionAfterTax));
+        agg.setHoldPayment(sumLong(list, CommissionSummaryEmployee::getHoldPayment));
+        agg.setHeldPayment(sumLong(list, CommissionSummaryEmployee::getHeldPayment));
+        agg.setActualPayment(sumLong(list, CommissionSummaryEmployee::getActualPayment));
+        agg.setPreviousMonthUnrecoveredBalance(sumLong(list, CommissionSummaryEmployee::getPreviousMonthUnrecoveredBalance));
+        agg.setCurrentMonthRefundAmount(sumLong(list, CommissionSummaryEmployee::getCurrentMonthRefundAmount));
+        agg.setCurrentMonthUnrecoveredBalance(sumLong(list, CommissionSummaryEmployee::getCurrentMonthUnrecoveredBalance));
         return agg;
     }
 
