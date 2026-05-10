@@ -2,9 +2,8 @@
 import { useState } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
-import { OrgFilter, SelectFilter, CheckboxFilter, getStoreCode } from '../../../../components/shared/FilterField';
+import { OrgFilter, MonthFilter, CheckboxFilter, getStoreCode } from '../../../../components/shared/FilterField';
 import { commissionApi } from '../../../../api/5_commission';
-import { generateYearMonthOptions } from '../../../../constants/options';
 import type { CommissionSummaryEmployee } from '../../../../types';
 
 function formatAmount(value: number | undefined | null): string {
@@ -12,12 +11,6 @@ function formatAmount(value: number | undefined | null): string {
   return value.toLocaleString();
 }
 
-/** 현재 기준 offset개월 전의 YYYYMM 문자열 반환 */
-function getMonthValue(offset: number): string {
-  const d = new Date();
-  d.setMonth(d.getMonth() - offset);
-  return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}`;
-}
 
 export default function TransferFundStatement() {
   const [data, setData] = useState<CommissionSummaryEmployee | null>(null);
@@ -26,15 +19,16 @@ export default function TransferFundStatement() {
   const [performanceMonth, setPerformanceMonth] = useState('');
   const [excludePayment, setExcludePayment] = useState(false);
 
-  const yearMonthOptions = generateYearMonthOptions();
-
   const fetchData = (month?: string) => {
     const targetMonth = month ?? performanceMonth;
     if (!targetMonth) return;
 
+    // MonthFilter는 YYYY-MM, API는 YYYYMM
+    const apiMonth = targetMonth.replace(/-/g, '');
+
     const params: Record<string, any> = {
       storeCode: getStoreCode(orgValues),
-      performanceMonth: targetMonth,
+      performanceMonth: apiMonth,
       displayType: 'sum',
     };
     if (orgValues[0]) params.headquartersCode = orgValues[0];
@@ -54,7 +48,9 @@ export default function TransferFundStatement() {
   const handleSearch = () => fetchData();
 
   const handleMonthQuick = (offset: number) => {
-    const month = getMonthValue(offset);
+    const d = new Date();
+    d.setMonth(d.getMonth() - offset);
+    const month = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
     setPerformanceMonth(month);
     fetchData(month);
   };
@@ -81,8 +77,8 @@ export default function TransferFundStatement() {
   const r6 = 0;
   // ⑦ 세후지급액
   const r7 = v('afterTaxPayment');
-  // ⑧ (기)지급정산금
-  const r8 = v('heldPayment');
+  // ⑧ (기)지급정산금 = 지급보류액
+  const r8 = v('holdPayment');
   // ⑨ 최종세후지급액
   const r9 = r7 - r8;
   // ⑩ 세후공제액
@@ -119,20 +115,17 @@ export default function TransferFundStatement() {
       <FilterArea onSearch={handleSearch} showExcel showCsv>
         <FilterRow>
           <OrgFilter values={orgValues} onChange={setOrgValues} />
-          <SelectFilter
+        </FilterRow>
+        <FilterRow>
+          <MonthFilter
             label="업적년월"
             value={performanceMonth}
             onChange={setPerformanceMonth}
-            options={yearMonthOptions}
           />
-        </FilterRow>
-        <FilterRow>
-          <div className="flex-row gap-4" style={{ marginLeft: 52 }}>
-            <button type="button" className="btn btn-sm" onClick={() => handleMonthQuick(0)}>당월</button>
-            <button type="button" className="btn btn-sm" onClick={() => handleMonthQuick(1)}>전월</button>
-            <button type="button" className="btn btn-sm" onClick={() => handleMonthQuick(2)}>전전월</button>
-          </div>
-          <CheckboxFilter label="지급정회" checked={excludePayment} onChange={setExcludePayment} />
+          <button type="button" className="btn btn-sm" onClick={() => handleMonthQuick(0)}>당월</button>
+          <button type="button" className="btn btn-sm" onClick={() => handleMonthQuick(1)}>전월</button>
+          <button type="button" className="btn btn-sm" onClick={() => handleMonthQuick(2)}>전전월</button>
+          <CheckboxFilter label="지급제외" checked={excludePayment} onChange={setExcludePayment} />
         </FilterRow>
       </FilterArea>
 

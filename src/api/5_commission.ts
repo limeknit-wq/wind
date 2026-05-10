@@ -60,11 +60,15 @@ export const commissionApi = {
     size?: number;
   }) => apiClient.get<PageResponse<PayPaymentByPolicy>>('/v1/commission/payment/by-policy', { params }),
 
-  /** 지급상세내역 - 사원별 수수료상세 조회 */
+  /** 지급상세내역(표준) - 수수료상세_사원 다중 필터 조회 */
   getPaymentDetail: (params?: {
     storeCode?: string;
     performanceMonth?: string;
+    performanceMonthTo?: string;
     employeeCode?: string;
+    policyNumber?: string;
+    contractType?: string;
+    insuranceTypeCode?: string;
     page?: number;
     size?: number;
   }) => apiClient.get<PageResponse<CommissionDetailEmployee>>('/v1/commission/payment/detail', { params }),
