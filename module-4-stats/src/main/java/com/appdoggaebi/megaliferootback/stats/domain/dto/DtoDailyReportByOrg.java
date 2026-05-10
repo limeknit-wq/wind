@@ -13,10 +13,14 @@ public class DtoDailyReportByOrg {
     private String team;
     private Integer headCount;
 
-    // 계층 레벨 (1=사업단합계, 2=본부, 4=지점, 5=센터)
+    // 계층 레벨 (1=사업단합계, 2=본부, 3=지점, 4=센터, 5=팀, 10=FC사원)
     private Integer storeLevel;
     private String storeCode;
     private String storeName;
+
+    // FC 사원 정보 (storeLevel=10일 때 사용)
+    private String employeeCode;
+    private String employeeName;
 
     // 전체
     private Integer totalCount;

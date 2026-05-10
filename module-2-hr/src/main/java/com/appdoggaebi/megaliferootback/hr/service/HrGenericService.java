@@ -45,9 +45,6 @@ public class HrGenericService {
     private final EmployeeBMManagementRepository courtDocsRepository;
     private final EmployeeDetail1Repository employeeDetail1Repository;
     private final EmployeeDetail2Repository employeeDetail2Repository;
-    private final EmployeeInsuranceCompanyByCommission2DocumentRepository fcDocumentRepository;
-    private final EmployeeInsuranceCompanyByCommission2DocumentRemarksRepository fcDocumentRemarksRepository;
-    private final EmployeeInsuranceCompanySSODRepository ssodRepository;
     private final EmployeeInsuranceCompanySSODDetailRepository ssodDetailRepository;
     private final EmployeeCommission2ManagementApplicationRepository appointmentApplicationRepository;
     private final EmployeeOSOJPRepository osojpRepository;
@@ -2130,48 +2127,6 @@ public class HrGenericService {
         }).toList();
     }
 
-    // ── FC인사양식 ──
-
-    public List<Map<String, Object>> getFcHrForms(
-            String insuranceCompanyCode, String startDate, String endDate,
-            String storeCode, String hqStatus, String employeeCode,
-            String employeeName, String dateType, String searchType) {
-        List<EmployeeInsuranceCompanyByCommission2Document> docs =
-                fcDocumentRepository.findByInsuranceCompanyCode(insuranceCompanyCode);
-
-        // 비고 조회
-        String remarks = "";
-        var remarksOpt = fcDocumentRemarksRepository.findById(insuranceCompanyCode);
-        if (remarksOpt.isPresent()) {
-            remarks = remarksOpt.get().getRemarks();
-        }
-
-        final String finalRemarks = remarks;
-        List<Map<String, Object>> enriched = docs.stream().map(d -> {
-            Map<String, Object> row = new LinkedHashMap<>();
-            row.put("serialNumber", d.getSerialNumber());
-            row.put("insuranceCompanyCode", d.getInsuranceCompanyCode());
-            row.put("codeClassification", d.getCodeClassification());
-            row.put("registrationCategory", d.getRegistrationCategory());
-            row.put("name", d.getName());
-            row.put("category", d.getCategory());
-            row.put("fileName", d.getFileName());
-            row.put("filePath", d.getFilePath());
-            row.put("fileSize", d.getColUnnamed());
-            row.put("fileType", d.getKind());
-            row.put("folder", d.getColUnnamed2());
-            row.put("description", d.getNameAlt());
-            return row;
-        }).toList();
-
-        // 결과에 비고를 별도 필드로 포함
-        List<Map<String, Object>> result = new ArrayList<>(enriched);
-        if (!result.isEmpty()) {
-            result.get(0).put("insuranceCompanyRemarks", finalRemarks);
-        }
-        return result;
-    }
-
     // ── 위촉신청관리 상세 (사업단/본사) ──
 
     public List<Map<String, Object>> getAppointmentDetail(
@@ -2611,17 +2566,6 @@ public class HrGenericService {
     }
 
     /** 0000000010에도 조직필터 적용 (다른 회사 데이터 제외 필요한 경우) */
-    private Set<String> resolveOrgEmployeeCodesForced(String storeCode) {
-        if (!isNotBlank(storeCode) || "0000000000".equals(storeCode)) return null;
-        Set<String> descendantCodes = organizationService.findDescendantStoreCodes(storeCode);
-        Set<String> codes = new HashSet<>();
-        for (List<String> chunk : partition(descendantCodes, 2000)) {
-            employeeRepository.findByStoreCodeIn(chunk).forEach(e -> codes.add(e.getEmployeeCode()));
-            employeeRepository.findByDirectStoreIn(chunk).forEach(e -> codes.add(e.getEmployeeCode()));
-        }
-        return codes;
-    }
-
     // ── 조직필터 공통 헬퍼 ──
 
     private Set<String> resolveOrgEmployeeCodes(String storeCode) {
@@ -2864,18 +2808,6 @@ public class HrGenericService {
             case "H" -> "예치";
             case "I" -> "질권";
             case "J" -> "금전소비대차";
-            default -> code;
-        };
-    }
-
-    private String mapPositionCode(String code) {
-        if (code == null || code.isBlank()) return "";
-        return switch (code.trim()) {
-            case "C00" -> "FC";
-            case "C01" -> "팀장";
-            case "C02" -> "지점장";
-            case "C03" -> "본부장";
-            case "C04" -> "사업단장";
             default -> code;
         };
     }

@@ -9,7 +9,9 @@ import com.appdoggaebi.megaliferootback.contract.domain.entity.QContractMasterGa
 import com.appdoggaebi.megaliferootback.hr.domain.entity.Employee;
 import com.appdoggaebi.megaliferootback.hr.domain.entity.QEmployee;
 import com.appdoggaebi.megaliferootback.system.domain.entity.QSyClosingEmployeeMaster;
+import com.appdoggaebi.megaliferootback.system.domain.entity.QSyClosingStoreMaster;
 import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingEmployeeMaster;
+import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingStoreMaster;
 import com.querydsl.core.BooleanBuilder;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import jakarta.persistence.EntityManager;
@@ -37,18 +39,18 @@ public class StatsQueryRepository {
      * @param performanceMonth 업적년월
      * @param employeeCodes 사원코드 Set (null이면 전체)
      * @param partnerCompany 보험사코드 (null이면 전체)
+     * @param contractDateFrom 계약일자 시작 (nullable, YYYYMMDD)
+     * @param contractDateTo 계약일자 종료 (nullable, YYYYMMDD)
      */
     public List<CommissionDetailEmployee> findCommissionDetails(
-            String performanceMonth, Set<String> employeeCodes, String partnerCompany) {
+            String performanceMonth, Set<String> employeeCodes, String partnerCompany,
+            String contractDateFrom, String contractDateTo) {
 
         QCommissionDetailEmployee q = QCommissionDetailEmployee.commissionDetailEmployee;
 
         if (employeeCodes == null) {
-            BooleanBuilder where = new BooleanBuilder();
-            where.and(q.performanceMonth.eq(performanceMonth));
-            if (StringUtils.hasText(partnerCompany)) {
-                where.and(q.partnerCompany.eq(partnerCompany));
-            }
+            BooleanBuilder where = buildCommissionWhere(q, performanceMonth, partnerCompany,
+                    contractDateFrom, contractDateTo);
             return queryFactory.selectFrom(q).where(where).fetch();
         }
 
@@ -60,18 +62,83 @@ public class StatsQueryRepository {
 
         for (int i = 0; i < codeList.size(); i += CHUNK_SIZE) {
             List<String> chunk = codeList.subList(i, Math.min(i + CHUNK_SIZE, codeList.size()));
-            BooleanBuilder where = new BooleanBuilder();
-            where.and(q.performanceMonth.eq(performanceMonth));
+            BooleanBuilder where = buildCommissionWhere(q, performanceMonth, partnerCompany,
+                    contractDateFrom, contractDateTo);
             where.and(q.employeeCode.in(chunk));
-            if (StringUtils.hasText(partnerCompany)) {
-                where.and(q.partnerCompany.eq(partnerCompany));
-            }
             result.addAll(queryFactory.selectFrom(q).where(where).fetch());
         }
 
-        log.debug("[PERF-Stats-QDsl] findCommissionDetails: {}건, {}ms (month={}, empCodes={}, isr={})",
+        log.debug("[PERF-Stats-QDsl] findCommissionDetails: {}건, {}ms (month={}, empCodes={}, isr={}, date={}-{})",
                 result.size(), System.currentTimeMillis() - start,
-                performanceMonth, employeeCodes.size(), partnerCompany);
+                performanceMonth, employeeCodes.size(), partnerCompany,
+                contractDateFrom, contractDateTo);
+        return result;
+    }
+
+    private BooleanBuilder buildCommissionWhere(QCommissionDetailEmployee q,
+            String performanceMonth, String partnerCompany,
+            String contractDateFrom, String contractDateTo) {
+        BooleanBuilder where = new BooleanBuilder();
+        where.and(q.performanceMonth.eq(performanceMonth));
+        where.and(q.commissionType.eq("FC"));
+        if (StringUtils.hasText(partnerCompany)) {
+            where.and(q.partnerCompany.eq(partnerCompany));
+        }
+        if (StringUtils.hasText(contractDateFrom)) {
+            // DB 계약일자는 YYYYMMDD 또는 YYYY-MM-DD 형태 혼재 가능 → 양쪽 지원
+            String fromNorm = normalizeDate(contractDateFrom);
+            where.and(q.contractDate.goe(fromNorm));
+        }
+        if (StringUtils.hasText(contractDateTo)) {
+            String toNorm = normalizeDate(contractDateTo);
+            where.and(q.contractDate.loe(toNorm));
+        }
+        return where;
+    }
+
+    /**
+     * YYYYMMDD → YYYY-MM-DD 변환 (DB 저장 형식에 맞춤)
+     * 이미 하이픈이 있으면 그대로 반환
+     */
+    private String normalizeDate(String date) {
+        if (date == null) return null;
+        String clean = date.replace("-", "");
+        if (clean.length() == 8) {
+            return clean.substring(0, 4) + "-" + clean.substring(4, 6) + "-" + clean.substring(6, 8);
+        }
+        return date;
+    }
+
+    // ========== CommissionDetailEmployee 증권번호 기반 조회 (최적화) ==========
+
+    /**
+     * 수수료상세_사원 조회 — 증권번호 기준 (영업일보 최적화용)
+     * empCodes 2695개 → policyNumbers 1102개로 조회 범위 축소
+     */
+    public Map<String, CommissionDetailEmployee> findCommissionMapByPolicyNumbers(
+            String performanceMonth, Set<String> policyNumbers) {
+
+        if (policyNumbers == null || policyNumbers.isEmpty()) return Collections.emptyMap();
+
+        QCommissionDetailEmployee q = QCommissionDetailEmployee.commissionDetailEmployee;
+        List<String> pnList = new ArrayList<>(policyNumbers);
+        Map<String, CommissionDetailEmployee> result = new HashMap<>();
+        long start = System.currentTimeMillis();
+
+        for (int i = 0; i < pnList.size(); i += CHUNK_SIZE) {
+            List<String> chunk = pnList.subList(i, Math.min(i + CHUNK_SIZE, pnList.size()));
+            BooleanBuilder where = new BooleanBuilder();
+            where.and(q.performanceMonth.eq(performanceMonth));
+            where.and(q.commissionType.eq("FC"));
+            where.and(q.policyNumber.in(chunk));
+            List<CommissionDetailEmployee> batch = queryFactory.selectFrom(q).where(where).fetch();
+            for (CommissionDetailEmployee d : batch) {
+                result.putIfAbsent(d.getPolicyNumber(), d);
+            }
+        }
+
+        log.debug("[PERF-Stats-QDsl] findCommissionMapByPolicyNumbers: {}건, {}ms (month={}, policies={})",
+                result.size(), System.currentTimeMillis() - start, performanceMonth, policyNumbers.size());
         return result;
     }
 
@@ -104,6 +171,39 @@ public class StatsQueryRepository {
         log.debug("[PERF-Stats-QDsl] findClosingEmployeeMap: {}건, {}ms (month={}, codes={})",
                 result.size(), System.currentTimeMillis() - start,
                 performanceMonth, employeeCodes.size());
+        return result;
+    }
+
+    // ========== SyClosingStoreMaster 조회 ==========
+
+    /**
+     * 마감 점포마스터 월도별 전체 조회
+     */
+    public List<SyClosingStoreMaster> findClosingStores(String performanceMonth) {
+        QSyClosingStoreMaster q = QSyClosingStoreMaster.syClosingStoreMaster;
+        return queryFactory.selectFrom(q)
+                .where(q.performanceMonth.eq(performanceMonth))
+                .fetch();
+    }
+
+    /**
+     * 마감 사원마스터 조회 — 직상점포코드 기준 (조직필터 BFS 결과 → 소속 사원 조회)
+     */
+    public List<SyClosingEmployeeMaster> findClosingEmployeesByStoreCode(
+            String performanceMonth, Set<String> storeCodes) {
+        if (storeCodes == null || storeCodes.isEmpty()) return Collections.emptyList();
+
+        QSyClosingEmployeeMaster q = QSyClosingEmployeeMaster.syClosingEmployeeMaster;
+        List<String> codeList = new ArrayList<>(storeCodes);
+        List<SyClosingEmployeeMaster> result = new ArrayList<>();
+
+        for (int i = 0; i < codeList.size(); i += CHUNK_SIZE) {
+            List<String> chunk = codeList.subList(i, Math.min(i + CHUNK_SIZE, codeList.size()));
+            result.addAll(queryFactory.selectFrom(q)
+                    .where(q.performanceMonth.eq(performanceMonth)
+                            .and(q.directStoreCode.in(chunk)))
+                    .fetch());
+        }
         return result;
     }
 

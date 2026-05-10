@@ -248,26 +248,6 @@ public class HrGenericController {
         return GenericPageResponse.success(result, (long) result.size(), 1, result.size(), 0);
     }
 
-    // ── FC인사양식 ──
-
-    @GetMapping("/fc-hr-forms")
-    public GenericPageResponse getFcHrForms(
-            @RequestParam(required = false) String insuranceCompanyCode,
-            @RequestParam(required = false) String startDate,
-            @RequestParam(required = false) String endDate,
-            @RequestParam(required = false) String storeCode,
-            @RequestParam(required = false) String hqStatus,
-            @RequestParam(required = false) String employeeCode,
-            @RequestParam(required = false) String employeeName,
-            @RequestParam(required = false) String dateType,
-            @RequestParam(required = false) String searchType) {
-
-        List<Map<String, Object>> result = hrGenericService.getFcHrForms(
-                insuranceCompanyCode, startDate, endDate, storeCode,
-                hqStatus, employeeCode, employeeName, dateType, searchType);
-        return GenericPageResponse.success(result, (long) result.size(), 1, result.size(), 0);
-    }
-
     // ── 위촉신청관리 상세 ──
 
     @GetMapping("/appointments/detail")

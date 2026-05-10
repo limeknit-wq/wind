@@ -13,19 +13,9 @@ public interface EmployeeRepository extends JpaRepository<Employee, String>, Jpa
 
     List<Employee> findByEmployeeCodeIn(Collection<String> employeeCodes);
 
-    List<Employee> findByEmployeeName(String employeeName);
-
-    List<Employee> findByEmployeeNameContaining(String employeeName);
-
-    List<Employee> findByStoreCode(String storeCode);
-
     List<Employee> findByStoreCodeIn(Collection<String> storeCodes);
 
     List<Employee> findByDirectStoreIn(Collection<String> directStores);
-
-    List<Employee> findByEmploymentType(String employmentType);
-
-    List<Employee> findByStoreCodeAndEmploymentType(String storeCode, String employmentType);
 
     List<Employee> findByBranchCode(String branchCode);
 
@@ -33,11 +23,4 @@ public interface EmployeeRepository extends JpaRepository<Employee, String>, Jpa
 
     List<Employee> findByHeadquartersCode(String headquartersCode);
 
-    List<Employee> findByChannel(String channel);
-
-    List<Employee> findByResignedYn(String resignedYn);
-
-    List<Employee> findByJoinType(String joinType);
-
-    List<Employee> findBySubBranchCode(String subBranchCode);
 }

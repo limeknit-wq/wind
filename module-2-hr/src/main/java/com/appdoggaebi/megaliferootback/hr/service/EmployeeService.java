@@ -43,18 +43,6 @@ public class EmployeeService {
             "001", "영업사원", "002", "내근"
     );
 
-    /**
-     * 사원 목록 조회 (필터 조건 적용)
-     */
-    public List<Employee> findAll(String storeCode, String employeeName, String employeeCode,
-                                  String employmentType, String joinType, String headquartersCode,
-                                  String businessUnitCode, String branchCode, String channel) {
-
-        return employeeRepository.findAll(buildEmployeeSpec(storeCode, employeeName, employeeCode,
-                employmentType, joinType, headquartersCode, businessUnitCode, branchCode, channel,
-                null, null, null));
-    }
-
     private Specification<Employee> buildEmployeeSpec(String storeCode, String employeeName, String employeeCode,
                                                        String employmentType, String joinType, String headquartersCode,
                                                        String businessUnitCode, String branchCode, String channel,
@@ -108,60 +96,6 @@ public class EmployeeService {
      */
     public Optional<Employee> findByEmployeeCode(String employeeCode) {
         return employeeRepository.findById(employeeCode);
-    }
-
-    /**
-     * 사원명으로 검색
-     */
-    public List<Employee> searchByName(String employeeName) {
-        return employeeRepository.findByEmployeeNameContaining(employeeName);
-    }
-
-    /**
-     * 사원현황 조회 (조직별 + 재직구분)
-     */
-    public List<Employee> findEmployeeStatus(String storeCode, String headquartersCode,
-                                              String businessUnitCode, String branchCode,
-                                              String employmentType, String resignedYn) {
-
-        return employeeRepository.findAll(buildEmployeeStatusSpec(storeCode, headquartersCode,
-                businessUnitCode, branchCode, employmentType, resignedYn));
-    }
-
-    private Specification<Employee> buildEmployeeStatusSpec(String storeCode, String headquartersCode,
-                                                             String businessUnitCode, String branchCode,
-                                                             String employmentType, String resignedYn) {
-        return (root, query, cb) -> {
-            List<Predicate> predicates = new ArrayList<>();
-
-            if (storeCode != null && !storeCode.isEmpty()) {
-                predicates.add(cb.equal(root.get("storeCode"), storeCode));
-            }
-            if (headquartersCode != null && !headquartersCode.isEmpty()) {
-                predicates.add(cb.equal(root.get("headquartersCode"), headquartersCode));
-            }
-            if (businessUnitCode != null && !businessUnitCode.isEmpty()) {
-                predicates.add(cb.equal(root.get("businessUnitCode"), businessUnitCode));
-            }
-            if (branchCode != null && !branchCode.isEmpty()) {
-                predicates.add(cb.equal(root.get("branchCode"), branchCode));
-            }
-            if (employmentType != null && !employmentType.isEmpty()) {
-                predicates.add(cb.equal(root.get("employmentType"), employmentType));
-            }
-            if (resignedYn != null && !resignedYn.isEmpty()) {
-                predicates.add(cb.equal(root.get("resignedYn"), resignedYn));
-            }
-
-            return cb.and(predicates.toArray(new Predicate[0]));
-        };
-    }
-
-    /**
-     * 전체 사원 목록 조회
-     */
-    public List<Employee> findAll() {
-        return employeeRepository.findAll();
     }
 
     /**

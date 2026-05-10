@@ -34,48 +34,6 @@ public class AgentCodeService {
     private final StoreMasterRepository storeMasterRepository;
     private final OrganizationService organizationService;
 
-    /**
-     * 사원코드로 사용인코드 조회
-     */
-    public List<EmployeeUserInfo> findByEmployeeCode(String employeeCode) {
-        return employeeUserInfoRepository.findByEmployeeCode(employeeCode);
-    }
-
-    /**
-     * 보험사코드로 사용인코드 조회
-     */
-    public List<EmployeeUserInfo> findByInsuranceCompanyCode(String insuranceCompanyCode) {
-        return employeeUserInfoRepository.findByInsuranceCompanyCode(insuranceCompanyCode);
-    }
-
-    /**
-     * 사용인코드로 조회
-     */
-    public List<EmployeeUserInfo> findByAgentCode(String agentCode) {
-        return employeeUserInfoRepository.findByAgentCode(agentCode);
-    }
-
-    /**
-     * 사원코드 + 보험사코드로 조회
-     */
-    public List<EmployeeUserInfo> findByEmployeeAndInsuranceCompany(String employeeCode, String insuranceCompanyCode) {
-        return employeeUserInfoRepository.findByEmployeeCodeAndInsuranceCompanyCode(employeeCode, insuranceCompanyCode);
-    }
-
-    /**
-     * 정산점포코드로 조회
-     */
-    public List<EmployeeUserInfo> findBySettlementStoreCode(String settlementStoreCode) {
-        return employeeUserInfoRepository.findBySettlementStoreCode(settlementStoreCode);
-    }
-
-    /**
-     * 전체 사용인코드 목록 조회
-     */
-    public List<EmployeeUserInfo> findAll() {
-        return employeeUserInfoRepository.findAll();
-    }
-
     private Specification<EmployeeUserInfo> buildAgentCodeSpec(String employeeCode, String insuranceCompanyCode,
                                                                 String agentCode, String settlementStoreCode) {
         return buildAgentCodeSpecWithEmpCodes(employeeCode, insuranceCompanyCode, agentCode, settlementStoreCode, null);
