@@ -9,7 +9,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 @Slf4j
@@ -62,30 +63,28 @@ public class UnrecoveredService {
     }
 
     /**
-     * 미환수관리 - 필터 조건에 따른 동적 조회
+     * 미환수관리 - 누적 조회 (기준일자 이하 전체)
+     * MegaNet SP(PayRedemptionF_s)와 동일: 미환수일자 <= 기준일자
      */
     public List<UnrecoveredMaster> search(
             String unrecoveredDate,
             String employeeCode,
             String headquartersCode) {
 
-        if (unrecoveredDate != null && employeeCode != null) {
-            return unrecoveredMasterRepository.findByUnrecoveredDateAndEmployeeCode(unrecoveredDate, employeeCode);
-        }
-        if (headquartersCode != null && unrecoveredDate != null) {
-            return unrecoveredMasterRepository.findByHeadquartersCodeAndUnrecoveredDate(headquartersCode, unrecoveredDate);
-        }
-        if (unrecoveredDate != null) {
-            return unrecoveredMasterRepository.findByUnrecoveredDate(unrecoveredDate);
-        }
         if (employeeCode != null) {
             return unrecoveredMasterRepository.findByEmployeeCode(employeeCode);
+        }
+        if (headquartersCode != null && unrecoveredDate != null) {
+            return unrecoveredMasterRepository.findByHeadquartersCodeAndUnrecoveredDateLessThanEqual(headquartersCode, unrecoveredDate);
+        }
+        if (unrecoveredDate != null) {
+            return unrecoveredMasterRepository.findByUnrecoveredDateLessThanEqual(unrecoveredDate);
         }
         return unrecoveredMasterRepository.findAll();
     }
 
     /**
-     * 미환수관리 - Response 래핑
+     * 미환수관리 - Response 래핑 (사원별 최신 행만 반환)
      */
     public ResponseUnrecoveredMasterPage searchResponse(
             String unrecoveredDate,
@@ -96,8 +95,23 @@ public class UnrecoveredService {
 
         ResponseUnrecoveredMasterPage response = new ResponseUnrecoveredMasterPage();
         try {
-            List<DtoUnrecoveredMaster> dtos = search(unrecoveredDate, employeeCode, headquartersCode)
-                    .stream().map(DtoUnrecoveredMaster::new).toList();
+            long t0 = System.currentTimeMillis();
+            List<UnrecoveredMaster> all = search(unrecoveredDate, employeeCode, headquartersCode);
+
+            // 사원별 최신 미환수일자 행만 남기기
+            Map<String, UnrecoveredMaster> latestByEmployee = new LinkedHashMap<>();
+            for (UnrecoveredMaster um : all) {
+                String key = um.getEmployeeCode();
+                UnrecoveredMaster existing = latestByEmployee.get(key);
+                if (existing == null || um.getUnrecoveredDate().compareTo(existing.getUnrecoveredDate()) > 0) {
+                    latestByEmployee.put(key, um);
+                }
+            }
+
+            List<DtoUnrecoveredMaster> dtos = latestByEmployee.values().stream()
+                    .map(DtoUnrecoveredMaster::new).toList();
+            log.info("[PERF-UNRETURNED] 조회: {}ms, 전체={}건, 사원별={}건", System.currentTimeMillis() - t0, all.size(), dtos.size());
+
             int totalElements = dtos.size();
             int totalPages = (int) Math.ceil((double) totalElements / size);
             int fromIndex = Math.min(page * size, totalElements);

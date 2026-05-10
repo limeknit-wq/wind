@@ -19,13 +19,16 @@ public class CommissionReserveController {
     @GetMapping
     public ResponseCommissionAccumulationPage getReserveList(
             @RequestParam(required = false) String accumulationDate,
+            @RequestParam(required = false) String storeCode,
             @RequestParam(required = false) String employeeCode,
             @RequestParam(required = false) String accumulationType,
             @RequestParam(required = false) String headquartersCode,
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int size) {
+            @RequestParam(defaultValue = "10000") int size) {
 
+        String effectiveHq = (storeCode != null && !storeCode.isBlank() && (headquartersCode == null || headquartersCode.isBlank()))
+                ? storeCode : headquartersCode;
         return commissionReserveService.searchResponse(
-                accumulationDate, employeeCode, accumulationType, headquartersCode, page, size);
+                accumulationDate, employeeCode, accumulationType, effectiveHq, page, size);
     }
 }

@@ -19,12 +19,15 @@ public class UnrecoveredController {
     @GetMapping
     public ResponseUnrecoveredMasterPage getUnrecoveredList(
             @RequestParam(required = false) String unrecoveredDate,
+            @RequestParam(required = false) String storeCode,
             @RequestParam(required = false) String employeeCode,
             @RequestParam(required = false) String headquartersCode,
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int size) {
+            @RequestParam(defaultValue = "10000") int size) {
 
+        String effectiveHq = (storeCode != null && !storeCode.isBlank() && (headquartersCode == null || headquartersCode.isBlank()))
+                ? storeCode : headquartersCode;
         return unrecoveredService.searchResponse(
-                unrecoveredDate, employeeCode, headquartersCode, page, size);
+                unrecoveredDate, employeeCode, effectiveHq, page, size);
     }
 }

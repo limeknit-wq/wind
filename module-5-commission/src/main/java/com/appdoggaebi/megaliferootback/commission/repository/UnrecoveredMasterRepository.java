@@ -19,4 +19,8 @@ public interface UnrecoveredMasterRepository extends JpaRepository<UnrecoveredMa
 
     List<UnrecoveredMaster> findByEmployeeCodeAndUnrecoveredDateBetween(
             String employeeCode, String startDate, String endDate);
+
+    List<UnrecoveredMaster> findByHeadquartersCodeAndUnrecoveredDateLessThanEqual(String headquartersCode, String unrecoveredDate);
+
+    List<UnrecoveredMaster> findByUnrecoveredDateLessThanEqual(String unrecoveredDate);
 }

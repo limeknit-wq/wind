@@ -9,7 +9,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 @Slf4j
@@ -69,7 +70,8 @@ public class CommissionReserveService {
     }
 
     /**
-     * 적립금관리 - 필터 조건에 따른 동적 조회
+     * 적립금관리 - 누적 조회 (기준일자 이하 전체 → 사원별 최신 잔액)
+     * MegaNet SP(PaySavingF_s)와 동일: 적립일자 <= 기준일자, 사원별 GROUP BY
      */
     public List<CommissionAccumulation> search(
             String accumulationDate,
@@ -77,26 +79,20 @@ public class CommissionReserveService {
             String accumulationType,
             String headquartersCode) {
 
-        if (accumulationDate != null && employeeCode != null) {
-            return commissionAccumulationRepository.findByAccumulationDateAndEmployeeCode(accumulationDate, employeeCode);
-        }
-        if (accumulationDate != null && accumulationType != null) {
-            return commissionAccumulationRepository.findByAccumulationDateAndAccumulationType(accumulationDate, accumulationType);
-        }
-        if (headquartersCode != null && accumulationDate != null) {
-            return commissionAccumulationRepository.findByHeadquartersCodeAndAccumulationDate(headquartersCode, accumulationDate);
-        }
-        if (accumulationDate != null) {
-            return commissionAccumulationRepository.findByAccumulationDate(accumulationDate);
-        }
         if (employeeCode != null) {
             return commissionAccumulationRepository.findByEmployeeCode(employeeCode);
+        }
+        if (headquartersCode != null && accumulationDate != null) {
+            return commissionAccumulationRepository.findByHeadquartersCodeAndAccumulationDateLessThanEqual(headquartersCode, accumulationDate);
+        }
+        if (accumulationDate != null) {
+            return commissionAccumulationRepository.findByAccumulationDateLessThanEqual(accumulationDate);
         }
         return commissionAccumulationRepository.findAll();
     }
 
     /**
-     * 적립금관리 - Response 래핑
+     * 적립금관리 - Response 래핑 (사원별 최신 행만 반환)
      */
     public ResponseCommissionAccumulationPage searchResponse(
             String accumulationDate,
@@ -108,8 +104,23 @@ public class CommissionReserveService {
 
         ResponseCommissionAccumulationPage response = new ResponseCommissionAccumulationPage();
         try {
-            List<DtoCommissionAccumulation> dtos = search(accumulationDate, employeeCode, accumulationType, headquartersCode)
-                    .stream().map(DtoCommissionAccumulation::new).toList();
+            long t0 = System.currentTimeMillis();
+            List<CommissionAccumulation> all = search(accumulationDate, employeeCode, accumulationType, headquartersCode);
+
+            // 사원별 최신 적립일자 행만 남기기 (MegaNet 방식: 사원별 1행)
+            Map<String, CommissionAccumulation> latestByEmployee = new LinkedHashMap<>();
+            for (CommissionAccumulation ca : all) {
+                String key = ca.getEmployeeCode();
+                CommissionAccumulation existing = latestByEmployee.get(key);
+                if (existing == null || ca.getAccumulationDate().compareTo(existing.getAccumulationDate()) > 0) {
+                    latestByEmployee.put(key, ca);
+                }
+            }
+
+            List<DtoCommissionAccumulation> dtos = latestByEmployee.values().stream()
+                    .map(DtoCommissionAccumulation::new).toList();
+            log.info("[PERF-RESERVE] 조회: {}ms, 전체={}건, 사원별={}건", System.currentTimeMillis() - t0, all.size(), dtos.size());
+
             int totalElements = dtos.size();
             int totalPages = (int) Math.ceil((double) totalElements / size);
             int fromIndex = Math.min(page * size, totalElements);
