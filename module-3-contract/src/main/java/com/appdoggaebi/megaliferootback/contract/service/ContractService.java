@@ -9,6 +9,8 @@ import com.appdoggaebi.megaliferootback.commission.domain.entity.CommissionShare
 import com.appdoggaebi.megaliferootback.commission.repository.RichInsuranceCompanyByPaymentStandardRepository;
 import com.appdoggaebi.megaliferootback.common.domain.entity.InsuranceProductBGSNameHOSMR;
 import com.appdoggaebi.megaliferootback.hr.repository.EmployeeRepository;
+import com.appdoggaebi.megaliferootback.hr.repository.StoreMasterRepository;
+import com.appdoggaebi.megaliferootback.hr.domain.entity.StoreMaster;
 import com.appdoggaebi.megaliferootback.common.service.OrgFilterService;
 import com.appdoggaebi.megaliferootback.common.repository.CommonCodeRepository;
 import com.appdoggaebi.megaliferootback.hr.domain.entity.Employee;
@@ -68,6 +70,7 @@ public class ContractService {
     private final ContractMaintenanceRateTypeByContractGGRepository maintenanceRateTypeRepository;
     private final InsuranceProductComparisonRepository insuranceProductComparisonRepository;
     private final EmployeeRepository employeeRepository;
+    private final StoreMasterRepository storeMasterRepository;
     /** 조직 필터 공통 서비스 — 사용법은 OrgFilterService 인터페이스 Javadoc 참고 */
     private final OrgFilterService orgFilterService;
     private final CommonCodeRepository commonCodeRepository;
@@ -1332,18 +1335,36 @@ public class ContractService {
                 if (dto.getRegistrar() != null) empCodes.add(dto.getRegistrar());
             }
             Map<String, String> empNameMap = new HashMap<>();
+            Map<String, String> empDirectStoreMap = new HashMap<>();
             if (!empCodes.isEmpty()) {
                 List<String> codeList = new ArrayList<>(empCodes);
                 int chunkSize = 2000;
                 for (int i = 0; i < codeList.size(); i += chunkSize) {
                     List<String> chunk = codeList.subList(i, Math.min(i + chunkSize, codeList.size()));
-                    employeeRepository.findByEmployeeCodeIn(new HashSet<>(chunk)).forEach(e ->
-                            empNameMap.put(e.getEmployeeCode(), e.getEmployeeName()));
+                    employeeRepository.findByEmployeeCodeIn(new HashSet<>(chunk)).forEach(e -> {
+                        empNameMap.put(e.getEmployeeCode(), e.getEmployeeName());
+                        if (e.getDirectStore() != null && !e.getDirectStore().isBlank()) {
+                            empDirectStoreMap.put(e.getEmployeeCode(), e.getDirectStore());
+                        } else if (e.getStoreCode() != null && !e.getStoreCode().isBlank()) {
+                            empDirectStoreMap.put(e.getEmployeeCode(), e.getStoreCode());
+                        }
+                    });
                 }
+            }
+            // 점포코드 → 점포명 매핑
+            Set<String> storeCodesForName = new HashSet<>(empDirectStoreMap.values());
+            Map<String, String> storeNameMap = new HashMap<>();
+            if (!storeCodesForName.isEmpty()) {
+                storeMasterRepository.findAllById(storeCodesForName).forEach(s ->
+                        storeNameMap.put(s.getStoreCode(), s.getStoreName()));
             }
             for (DtoCommissionShareHolder dto : dtoList) {
                 dto.setEmployeeName(empNameMap.getOrDefault(dto.getEmployeeCode(), ""));
                 dto.setInsuranceCompanyName(resolveInsuranceCompanyName(insuranceNameMap, dto.getInsuranceCompanyCode()));
+                String directStore = empDirectStoreMap.get(dto.getEmployeeCode());
+                if (directStore != null) {
+                    dto.setBusinessUnitName(storeNameMap.getOrDefault(directStore, ""));
+                }
             }
             long t5 = System.currentTimeMillis();
             log.info("[PERF-SHARE] enrichment: {}ms", t5 - t4);
