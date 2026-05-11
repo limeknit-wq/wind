@@ -124,6 +124,7 @@ export default function DeptRank() {
         contractStatus: contractStatus || undefined,
         paymentMethod: paymentMethod || undefined,
         productType: productType || undefined,
+        dataSource: 'saeobdan',
       });
       const d = res.data as any;
       const list = Array.isArray(d) ? d : Array.isArray(d?.content) ? d.content : [];

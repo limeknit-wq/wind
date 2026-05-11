@@ -112,6 +112,7 @@ export default function MonthlyPerformance() {
         employmentType: employmentType || undefined,
         paymentMethod: paymentMethod || undefined,
         employeeCode: employeeCode || undefined,
+        dataSource: 'bonsa',
       });
       const d = res.data as any;
       const list = Array.isArray(d) ? d : Array.isArray(d?.content) ? d.content : [];

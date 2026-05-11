@@ -154,6 +154,7 @@ export default function PerformanceSummary() {
         employeeCode: employeeCode || undefined,
         employeeName: employeeName || undefined,
         includeSubOrg: includeSubOrg ? 'Y' : undefined,
+        dataSource: 'saeobdan',
       });
       const list = extractList(res.data);
       setData(list);

@@ -85,23 +85,8 @@ const dataGroups = [
   },
 ];
 
-const personColumns = [
-  { key: 'businessUnit', label: '사업단', width: 90 },
-  { key: 'headquarters', label: '본부', width: 90 },
-  { key: 'branch', label: '지점', width: 90 },
-  { key: 'center', label: '센터(팀)', width: 80 },
-  { key: 'team', label: '팀', width: 80 },
-  { key: 'employeeName', label: '사원명', width: 80 },
-  ...dataGroups,
-];
-
 const orgColumns = [
-  { key: 'businessUnit', label: '사업단', width: 90 },
-  { key: 'headquarters', label: '본부', width: 90 },
-  { key: 'branch', label: '지점', width: 90 },
-  { key: 'center', label: '센터(팀)', width: 80 },
-  { key: 'team', label: '팀', width: 80 },
-  { key: 'headCount', label: '인원수', width: 60, align: 'right' as const },
+  { key: 'storeName', label: '사업단', width: 120 },
   ...dataGroups,
 ];
 
@@ -113,6 +98,7 @@ const detailColumns = [
   { key: 'productType', label: '상품종류', width: 80 },
   { key: 'monthlyPremium', label: '월납화보험료', width: 100, align: 'right' as const },
   { key: 'paidPremium', label: '납입보험료', width: 100, align: 'right' as const },
+  { key: 'convertedPremium', label: '환산보험료', width: 100, align: 'right' as const },
   { key: 'adjustedConverted', label: '조정환산액', width: 90, align: 'right' as const },
   { key: 'paymentMethod', label: '납입방법', width: 80 },
   { key: 'contractDate', label: '계약일자', width: 90 },
@@ -126,8 +112,11 @@ const detailColumns = [
   { key: 'team', label: '팀', width: 80 },
 ];
 
+const detailSumFields = [
+  'monthlyPremium', 'paidPremium', 'convertedPremium', 'adjustedConverted',
+];
+
 export default function DailyReport() {
-  const [activeTab, setActiveTab] = useState<'person' | 'org'>('person');
   const [upperData, setUpperData] = useState<any[]>([]);
   const [upperTotalCount, setUpperTotalCount] = useState(0);
   const [detailData, setDetailData] = useState<any[]>([]);
@@ -162,6 +151,7 @@ export default function DailyReport() {
     insurerCode: insurerCode || undefined,
     employeeName: employeeName || undefined,
     includeSubOrg: includeSubOrg ? 'Y' : undefined,
+    dataSource: 'bonsa' as const,
   });
 
   const extractList = (data: any): any[] => {
@@ -175,21 +165,25 @@ export default function DailyReport() {
     if (!params.contractDateFrom) return;
 
     try {
-      if (activeTab === 'person') {
-        const res = await statsApi.getDailyReportByPerson(params);
-        const list = extractList(res.data);
-        setUpperData(list);
-        setUpperTotalCount(list.length);
-      } else {
-        const res = await statsApi.getDailyReportByOrg(params);
-        const list = extractList(res.data);
-        setUpperData(list);
-        setUpperTotalCount(list.length);
-      }
+      const res = await statsApi.getDailyReportByOrg(params);
+      const list = extractList(res.data);
+      setUpperData(list);
+      setUpperTotalCount(list.length);
     } catch (error) {
       console.error('Failed to fetch daily report:', error);
     }
   };
+
+  // 하단 상세 그리드 합계 (footer)
+  const detailFooter = useMemo(() => {
+    if (detailData.length === 0) return undefined;
+    const sums: Record<string, any> = {};
+    detailSumFields.forEach((f) => { sums[f] = 0; });
+    detailData.forEach((row) => {
+      detailSumFields.forEach((f) => { sums[f] += (row[f] || 0); });
+    });
+    return sums;
+  }, [detailData]);
 
   const handleSearch = () => {
     setDetailData([]);
@@ -228,30 +222,16 @@ export default function DailyReport() {
 
       <p className="warning-text">※ 통계관리 메뉴 '월납화보험료' 일시납 합산체외 적용</p>
 
-      <div className="toggle-tabs">
-        <button
-          className={`btn btn-sm${activeTab === 'person' ? ' btn-primary' : ''}`}
-          onClick={() => setActiveTab('person')}
-        >
-          영업일보(인별)
-        </button>
-        <button
-          className={`btn btn-sm${activeTab === 'org' ? ' btn-primary' : ''}`}
-          onClick={() => setActiveTab('org')}
-        >
-          영업일보(조직)
-        </button>
-      </div>
-
       <DataTable
-        columns={activeTab === 'person' ? personColumns : orgColumns}
+        columns={orgColumns}
         data={upperData}
-        title={activeTab === 'person' ? '영업일보(인별)' : '영업일보(조직)'}
+        title="영업일보(인별,조직)"
         totalCount={upperTotalCount}
       />
       <DataTable
         columns={detailColumns}
         data={detailData}
+        footerData={detailFooter}
         title="영업일보 상세"
         totalCount={detailTotalCount}
       />

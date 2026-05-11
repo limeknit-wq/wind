@@ -15,7 +15,37 @@ interface DataTableColumn {
   subLabel?: string;
   width?: number;
   align?: 'left' | 'center' | 'right';
-  children?: { key: string; label: string; width?: number; align?: 'left' | 'center' | 'right' }[];
+  children?: DataTableColumn[];
+}
+
+/** 컬럼 트리의 최대 깊이 계산 */
+function getMaxDepth(cols: DataTableColumn[]): number {
+  let max = 1;
+  for (const col of cols) {
+    if (col.children && col.children.length > 0) {
+      max = Math.max(max, 1 + getMaxDepth(col.children));
+    }
+  }
+  return max;
+}
+
+/** 컬럼의 리프(말단) 자식 수 계산 */
+function getLeafCount(col: DataTableColumn): number {
+  if (!col.children || col.children.length === 0) return 1;
+  return col.children.reduce((sum, c) => sum + getLeafCount(c), 0);
+}
+
+/** 컬럼 트리에서 모든 리프 컬럼 추출 (재귀) */
+function getLeafColumnsFromTree(cols: DataTableColumn[]): { key: string; width?: number; align?: 'left' | 'center' | 'right' }[] {
+  const result: { key: string; width?: number; align?: 'left' | 'center' | 'right' }[] = [];
+  for (const col of cols) {
+    if (col.children && col.children.length > 0) {
+      result.push(...getLeafColumnsFromTree(col.children));
+    } else {
+      result.push({ key: col.key, width: col.width, align: col.align });
+    }
+  }
+  return result;
 }
 
 interface DataTableProps {
@@ -83,24 +113,16 @@ export default function DataTable({
   };
 
   // Flatten columns to get all leaf columns (for tbody/tfoot rendering)
-  const leafColumns: { key: string; width?: number; align?: 'left' | 'center' | 'right' }[] = [];
-  columns.forEach((col) => {
-    if (col.children && col.children.length > 0) {
-      col.children.forEach((child) => {
-        leafColumns.push({ key: child.key, width: child.width, align: child.align });
-      });
-    } else {
-      leafColumns.push({ key: col.key, width: col.width, align: col.align });
-    }
-  });
+  const leafColumns = getLeafColumnsFromTree(columns);
 
   // footerData를 그대로 사용 (합계는 호출측에서 계산해서 전달)
   const computedFooter = footerData ?? undefined;
 
-  const hasGroupedHeaders = columns.some((col) => col.children && col.children.length > 0);
-
   const renderHeaderRows = () => {
-    if (!hasGroupedHeaders) {
+    const maxDepth = getMaxDepth(columns);
+
+    // Simple case: no grouping at all
+    if (maxDepth === 1) {
       return (
         <tr>
           {columns.map((col) => (
@@ -118,48 +140,62 @@ export default function DataTable({
       );
     }
 
+    // Generic multi-level header: gather cells for each row
+    type HeaderCell = { key: string; label: string; subLabel?: string; colSpan: number; rowSpan: number; width?: number };
+    const headerRows: HeaderCell[][] = Array.from({ length: maxDepth }, () => []);
+
+    function traverse(col: DataTableColumn, depth: number) {
+      if (!col.children || col.children.length === 0) {
+        // Leaf node: span remaining rows
+        headerRows[depth].push({
+          key: col.key,
+          label: col.label,
+          subLabel: col.subLabel,
+          colSpan: 1,
+          rowSpan: maxDepth - depth,
+          width: col.width,
+        });
+      } else {
+        // Non-leaf node: span across leaf children
+        headerRows[depth].push({
+          key: col.key,
+          label: col.label,
+          subLabel: col.subLabel,
+          colSpan: getLeafCount(col),
+          rowSpan: 1,
+        });
+        for (const child of col.children) {
+          traverse(child, depth + 1);
+        }
+      }
+    }
+
+    for (const col of columns) {
+      traverse(col, 0);
+    }
+
     return (
       <>
-        <tr>
-          {columns.map((col) => {
-            if (col.children && col.children.length > 0) {
-              return (
-                <th key={col.key} colSpan={col.children.length}>
-                  {col.label}
-                  {col.subLabel && (
-                    <>
-                      <br />
-                      <span className="table-sublabel">{col.subLabel}</span>
-                    </>
-                  )}
-                </th>
-              );
-            }
-            return (
-              <th key={col.key} rowSpan={2} style={col.width ? { width: col.width } : undefined}>
-                {col.label}
-                {col.subLabel && (
+        {headerRows.map((cells, rowIdx) => (
+          <tr key={rowIdx}>
+            {cells.map((cell) => (
+              <th
+                key={cell.key}
+                colSpan={cell.colSpan > 1 ? cell.colSpan : undefined}
+                rowSpan={cell.rowSpan > 1 ? cell.rowSpan : undefined}
+                style={cell.width ? { width: cell.width } : undefined}
+              >
+                {cell.label}
+                {cell.subLabel && (
                   <>
                     <br />
-                    <span className="table-sublabel">{col.subLabel}</span>
+                    <span className="table-sublabel">{cell.subLabel}</span>
                   </>
                 )}
               </th>
-            );
-          })}
-        </tr>
-        <tr>
-          {columns.map((col) => {
-            if (col.children && col.children.length > 0) {
-              return col.children.map((child) => (
-                <th key={child.key} style={child.width ? { width: child.width } : undefined}>
-                  {child.label}
-                </th>
-              ));
-            }
-            return null;
-          })}
-        </tr>
+            ))}
+          </tr>
+        ))}
       </>
     );
   };

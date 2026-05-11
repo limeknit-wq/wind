@@ -132,6 +132,7 @@ export default function InsuranceStatus() {
         productType: productType || undefined,
         employeeCode: employeeCode || undefined,
         includeSubOrg: includeSubOrg ? 'Y' : undefined,
+        dataSource: 'bonsa',
       });
       const list = res.data || [];
       setRawData(list);

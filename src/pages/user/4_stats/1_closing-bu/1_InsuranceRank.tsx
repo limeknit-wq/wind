@@ -78,6 +78,10 @@ function buildSummaryRow(label: string, rows: any[]) {
 
 export default function InsuranceRank() {
   const [data, setData] = useState<any[]>([]);
+  const [lifeOrgRanking, setLifeOrgRanking] = useState<any[]>([]);
+  const [lifePersonRanking, setLifePersonRanking] = useState<any[]>([]);
+  const [nonLifeOrgRanking, setNonLifeOrgRanking] = useState<any[]>([]);
+  const [nonLifePersonRanking, setNonLifePersonRanking] = useState<any[]>([]);
   const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['0000000010', '', '', '']);
   const [performanceMonth, setPerformanceMonth] = useState('2022-01');
   const [rankingCondition, setRankingCondition] = useState('건수');
@@ -87,10 +91,15 @@ export default function InsuranceRank() {
       const res = await statsApi.getInsuranceRanking({
         storeCode: getStoreCode(orgValues),
         performanceMonth: performanceMonth?.replace('-', '') || undefined,
+        dataSource: 'saeobdan',
       });
       const d = res.data as any;
       const list = Array.isArray(d) ? d : Array.isArray(d?.content) ? d.content : [];
       setData(list);
+      setLifeOrgRanking(Array.isArray(d?.lifeOrgRanking) ? d.lifeOrgRanking : []);
+      setLifePersonRanking(Array.isArray(d?.lifePersonRanking) ? d.lifePersonRanking : []);
+      setNonLifeOrgRanking(Array.isArray(d?.nonLifeOrgRanking) ? d.nonLifeOrgRanking : []);
+      setNonLifePersonRanking(Array.isArray(d?.nonLifePersonRanking) ? d.nonLifePersonRanking : []);
     } catch (error) {
       console.error('Failed to fetch insurance ranking:', error);
     }
@@ -131,10 +140,10 @@ export default function InsuranceRank() {
           />
           <div style={{ display: 'flex', gap: 12, marginTop: 12 }}>
             <div style={{ flex: 1, minWidth: 0 }}>
-              <DataTable columns={orgRankColumns} data={[]} title="조직별순위" />
+              <DataTable columns={orgRankColumns} data={lifeOrgRanking} title="조직별순위" totalCount={lifeOrgRanking.length} />
             </div>
             <div style={{ flex: 1, minWidth: 0 }}>
-              <DataTable columns={personRankColumns} data={[]} title="인별순위" />
+              <DataTable columns={personRankColumns} data={lifePersonRanking} title="인별순위" totalCount={lifePersonRanking.length} />
             </div>
           </div>
         </div>
@@ -147,10 +156,10 @@ export default function InsuranceRank() {
           />
           <div style={{ display: 'flex', gap: 12, marginTop: 12 }}>
             <div style={{ flex: 1, minWidth: 0 }}>
-              <DataTable columns={orgRankColumns} data={[]} title="조직별순위" />
+              <DataTable columns={orgRankColumns} data={nonLifeOrgRanking} title="조직별순위" totalCount={nonLifeOrgRanking.length} />
             </div>
             <div style={{ flex: 1, minWidth: 0 }}>
-              <DataTable columns={personRankColumns} data={[]} title="인별순위" />
+              <DataTable columns={personRankColumns} data={nonLifePersonRanking} title="인별순위" totalCount={nonLifePersonRanking.length} />
             </div>
           </div>
         </div>
