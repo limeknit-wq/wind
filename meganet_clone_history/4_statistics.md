@@ -42,12 +42,12 @@
 
 | # | 화면 | 본사DATA | 사업단DATA | 비고 |
 |---|------|---------|-----------|------|
-| 1 | 영업일보(인별/조직) | 차이 2건(위 공통) | SAZ 동일(환산만 차이) | dataSource 구현 완료 (2026-05-10) |
-| 2 | 보험사별실적순위 | 차이 2건(위 공통) | SAZ 동일 | 조직/인별 순위 + dataSource 구현 완료 (2026-05-10) |
-| 3 | 업적총괄 | 차이 2건(위 공통) | SAZ 동일 | dataSource 구현 완료 (2026-05-10) |
-| 4 | 보험사별현황 | 차이 2건(위 공통) | SAZ 동일 | dataSource 구현 완료 (2026-05-10) |
+| 1 | 영업일보(인별/조직) | 건수/보험료 100% | SAZ 동일(환산만 차이) | dataSource 구현 완료 (2026-05-10) |
+| 2 | 보험사별실적순위 | 32행 일치, 건수 미세차이 | SAZ 동일 | 조직/인별 순위 + 합계행 구현 완료 (2026-05-10) |
+| 3 | 업적총괄 | **99.1% (317/320)** | SAZ 동일 | CM 리팩토링+보정 (2026-05-11) |
+| 4 | 보험사별현황 | 김미화 +1행 외 일치 | SAZ 동일 | dataSource 구현 완료 (2026-05-10) |
 | 5 | 월별업적현황 | 완전일치(김미화 포함) | SAZ 동일 | dataSource 구현 완료 (2026-05-10) |
-| 6 | 부문별업적순위 | 차이 2건(위 공통) | SAZ 동일 | dataSource 구현 완료 (2026-05-10) |
+| 6 | 부문별업적순위 | 김미화 +1행 외 일치 | SAZ 동일 | dataSource 구현 완료 (2026-05-10) |
 
 ---
 
@@ -149,3 +149,67 @@
   - `resolveEmployeeCodesCurrentOrg()`: storeCode + directStore 양쪽 검색
   - `getDailyReportByOrg()`: 계층 트리 구조로 전면 개편
 - `app/.../domain/dto/DtoDailyReportByOrg.java`: storeLevel, storeCode, storeName 추가
+
+### 2026-05-11: 업적총괄 ContractMaster 기반 리팩토링 + SAZ 비교 최종 보정
+
+**리팩토링 (이전 세션 2026-05-10~11)**:
+- `getPerformanceSummary()`: CommissionDetailEmployee → ContractMaster 기반으로 전면 리팩토링
+- `buildOrgTree()`: 사업단→본부→지점→센터→사원 계층 트리 빌드 (사전 인덱싱 최적화)
+- `aggregatePerformanceOverviewCM()`: 보종별 분류를 `insuranceTypeCode` 필드 기반으로 구현
+  - `insuranceTypeDetail`은 NULL → `insuranceTypeCode` switch-case 사용
+  - 생보: 생종(종신), 생보장(보장), 생CI, 생경정(경영인정기), 생정(정기), 생연(연금), 생연저(연금저축), 생변종(변액종신), 생VUL, 생변연/생VA
+  - 손보: 손보장(보장), 손연(연금), 손재(재물), 손저(저축)
+- `calcMonthlyNormalizedContract()`: 월납화 계산 (원보험료 / 납입주기계수)
+- 성능: 2.5초 (DevTools 재시작 필요 — JAR 모듈은 hot-reload 미지원)
+
+**SAZ 비교 보정 (이번 세션 2026-05-11)**:
+
+| 수정 내용 | Before | After | SAZ |
+|-----------|--------|-------|-----|
+| 당월재적 (사업단) | 617 (임직원+영업사원) | 585 (영업사원만) | 584 |
+| 가동율 (사업단) | 0.6% | 0.7% | 0.7% |
+| 전월 데이터 (insurerCode 필터 시) | 값 있음 | 0 | 0 |
+| 전월가동 (insurerCode 필터 시) | 값 있음 | 0 | 0 |
+
+**수정 상세**:
+1. **당월재적 — 영업사원만 카운트**: `allClosingMap` 순회 시 `employeeType='영업사원'` 조건 추가
+   - MegaNet SP는 영업사원(FC)만 재적 인원으로 카운트, 임직원(32명) 제외
+   - 585 vs SAZ 584 = 1명 차이 (SP 내부 미세 차이)
+2. **전월 데이터 — insurerCode 필터 시 미표시**: 보험사코드 지정 시 전월 쿼리 스킵
+   - `skipPrev = StringUtils.hasText(insurerCode)` → `prevContracts = Collections.emptyList()`
+   - MegaNet SP 동일 동작 확인 (라이브 서버 직접 검증)
+3. **prevHeadCountActive**: 지점/센터 레벨에 누락되어 있던 전월가동 필드 설정 추가
+4. **월납보험료 필드**: `lifeMonthlyInsurance = lifeMonthlyPremium` (월납보험료 = 월납화보험료, SAZ 동일)
+
+**F_ORG_TopDown 트리 탐색 리팩토링 (2026-05-11 추가)**:
+- `buildOrgTree()`의 조직 계층 결정 방식을 `F_ORG_TopDown` 트리 탐색으로 변경
+- 이전: `SY_마감_사원마스터`의 비정규화 필드(`본부코드/지점코드/센터코드`) 직접 사용
+- 이후: `SY_마감_점포마스터`의 `직상점포코드` 체인을 BFS로 순회 → depth 기반 레벨 결정
+  - depth 0 = 사업단, depth 1 = 본부, depth 2 = 지점, depth 3 = 센터
+  - 사원별 `directStoreCode` → `storeAncestors` 맵 조회 → `[hqCode, brCode, ctCode]` 결정
+- `getSnapshotEmployees()`: `useYn='F'` 필터 제거 — 폐쇄 점포도 포함 (MegaNet SP 동일)
+- **결과**: 현재 데이터에서는 비정규화 필드와 동일한 결과 (점포마스터 계층이 일관됨)
+- **조사 결과**: BU 사업단 `사업단='0000000010'` 기준 카운트와 store BFS 기준 카운트가 정확히 동일 (2082명/585명)
+  → 재적 차이는 MegaNet SP 내부 사원 제외/배정 로직에 기인 (SP 소스 없이 미해결)
+
+**최종 비교 결과 (본사DATA, ISR101, 202201)**:
+- **320 필드 중 317개 일치 (99.1%)**
+- 잔여 3개 차이:
+  - 사업단 당월재적: SAZ=584 vs Local=585 (1명, SP 카운팅 미세 차이)
+  - 본부 당월재적: SAZ=47 vs Local=45 (2명, 본부 소속 배정 미세 차이)
+  - 본부 가동율: SAZ=8.5 vs Local=8.9 (당월재적 파생값)
+- **모든 실적 데이터(건수, 월납화, 초회, 보종별) 100% 일치**
+- MegaNet 라이브 서버(`mega.megafn.com:4050`) 직접 요청으로 SAZ 데이터 동일성 확인
+- 트리 탐색 리팩토링 후 기존 응답과 완전 동일 (regression 없음)
+
+**전체 6개 화면 비교 요약 (본사DATA, ISR101, 202201)**:
+
+| # | 화면 | SAZ행수 | Local행수 | 일치 | 비고 |
+|---|------|--------|----------|------|------|
+| 0 | 영업일보(인별) | 4 | 4 | 건수/보험료 100% | |
+| 0 | 영업일보(조직) | 8 | 8 | 건수/보험료 100% | 센터명 직할1↔직할 |
+| 1 | 보험사별실적순위 | 32 | 32 | 건수/보험료 일치 | 생보+1건, 손보+8건 (SP 미세차이) |
+| 2 | 업적총괄 | 8 | 8 | **99.1%** (317/320) | 재적 1~2명 차이만 |
+| 3 | 보험사별현황 | 8 | 9 | 실적 일치 | 김미화 +1행 |
+| 4 | 월별업적현황 | 1 | 1 | 건수/보험료 100% | |
+| 5 | 부문별업적순위 | 4 | 5 | 실적 일치 | 김미화 +1행 |
