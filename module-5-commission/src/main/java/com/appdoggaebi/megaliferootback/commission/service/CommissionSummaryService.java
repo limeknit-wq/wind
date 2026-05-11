@@ -11,8 +11,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -108,6 +107,10 @@ public class CommissionSummaryService {
 
             List<DtoCommissionSummaryEmployee> dtos = results.stream()
                     .map(DtoCommissionSummaryEmployee::new).toList();
+
+            // SY_마감_사원마스터에서 사원명/조직명 enrichment
+            enrichEmployeeNames(dtos);
+
             int totalElements = dtos.size();
             int totalPages = (int) Math.ceil((double) totalElements / size);
             int fromIndex = Math.min(page * size, totalElements);
@@ -125,6 +128,37 @@ public class CommissionSummaryService {
             response.setMessage(e.getMessage());
         }
         return response;
+    }
+
+    /**
+     * SY_마감_사원마스터에서 사원명/조직명 enrichment
+     */
+    private void enrichEmployeeNames(List<DtoCommissionSummaryEmployee> dtos) {
+        if (dtos.isEmpty()) return;
+        String latestMonth = getLatestClosingMonth();
+        Set<String> empCodes = dtos.stream().map(DtoCommissionSummaryEmployee::getEmployeeCode).collect(Collectors.toSet());
+
+        // 2000건씩 청크
+        List<String> codeList = new ArrayList<>(empCodes);
+        Map<String, SyClosingEmployeeMaster> empMap = new HashMap<>();
+        for (int i = 0; i < codeList.size(); i += 2000) {
+            List<String> chunk = codeList.subList(i, Math.min(i + 2000, codeList.size()));
+            syClosingEmployeeMasterRepository.findByPerformanceMonthAndEmployeeCodeIn(latestMonth, chunk)
+                    .forEach(e -> empMap.put(e.getEmployeeCode(), e));
+        }
+
+        for (DtoCommissionSummaryEmployee dto : dtos) {
+            SyClosingEmployeeMaster emp = empMap.get(dto.getEmployeeCode());
+            if (emp != null) {
+                dto.setEmployeeName(emp.getEmployeeName());
+                dto.setHeadquartersName(emp.getHeadquartersName());
+                dto.setBranchName(emp.getSubBranchName()); // SY_마감 지점=subBranch
+                dto.setSubBranchName(emp.getSubBranchName());
+                dto.setCenterName(emp.getName()); // 센터명
+                dto.setTeamName(emp.getTeamName());
+                dto.setEmploymentStatus("F".equals(emp.getResignedYn()) ? "재직" : "퇴직");
+            }
+        }
     }
 
     /**
@@ -155,6 +189,7 @@ public class CommissionSummaryService {
         try {
             List<DtoCommissionSummaryEmployee> dtos = findPersonalHistory(employeeCode, startMonth, endMonth)
                     .stream().map(DtoCommissionSummaryEmployee::new).toList();
+            enrichEmployeeNames(dtos);
             int totalElements = dtos.size();
             int totalPages = (int) Math.ceil((double) totalElements / size);
             int fromIndex = Math.min(page * size, totalElements);

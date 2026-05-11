@@ -8,8 +8,14 @@ public class DtoCommissionAccumulation {
 
     private String accumulationDate;
     private String employeeCode;
+    private String employeeName;
     private String accumulationType;
     private String headquartersCode;
+    private String headquartersName;
+    private String branchName;
+    private String subBranchName;
+    private String centerName;
+    private String teamName;
     private Integer preTaxTotalPayment;
     private Integer accumulationTargetAmount;
     private Integer amount;

@@ -448,6 +448,10 @@ public class CommissionPaymentService {
 
             // FC행 + 관리자OV 합치기
             List<DtoCommissionDetailEmployee> dtos = mergeManagerOvIntoFcRows(all);
+
+            // 사원명/조직명 enrichment
+            enrichDetailEmployeeNames(dtos);
+
             int totalElements = dtos.size();
             int totalPages = (int) Math.ceil((double) totalElements / size);
             int fromIndex = Math.min(page * size, totalElements);
@@ -465,5 +469,35 @@ public class CommissionPaymentService {
             response.setMessage(e.getMessage());
         }
         return response;
+    }
+
+    private void enrichDetailEmployeeNames(List<DtoCommissionDetailEmployee> dtos) {
+        if (dtos.isEmpty()) return;
+        String latestMonth = syClosingEmployeeMasterRepository.findMaxPerformanceMonth();
+        if (latestMonth == null) latestMonth = "202604";
+        Set<String> empCodes = dtos.stream()
+                .map(DtoCommissionDetailEmployee::getEmployeeCode)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+        List<String> codeList = new ArrayList<>(empCodes);
+        Map<String, SyClosingEmployeeMaster> empMap = new HashMap<>();
+        for (int i = 0; i < codeList.size(); i += 2000) {
+            List<String> chunk = codeList.subList(i, Math.min(i + 2000, codeList.size()));
+            syClosingEmployeeMasterRepository.findByPerformanceMonthAndEmployeeCodeIn(latestMonth, chunk)
+                    .forEach(e -> empMap.put(e.getEmployeeCode(), e));
+        }
+        for (DtoCommissionDetailEmployee dto : dtos) {
+            SyClosingEmployeeMaster emp = empMap.get(dto.getEmployeeCode());
+            if (emp != null) {
+                dto.setEmployeeName(emp.getEmployeeName());
+                dto.setHeadquartersName(emp.getHeadquartersName());
+                dto.setBranchName(emp.getSubBranchName());
+                dto.setSubBranchName(emp.getSubBranchName());
+                dto.setCenterName(emp.getName());
+                dto.setTeamName(emp.getTeamName());
+                dto.setPositionName(emp.getPositionGradeName());
+                dto.setEmploymentStatus("F".equals(emp.getResignedYn()) ? "재직" : "퇴직");
+            }
+        }
     }
 }

@@ -10,11 +10,18 @@ public class DtoCommissionSummaryEmployee {
 
     private String performanceMonth;
     private String employeeCode;
+    private String employeeName;
     private String headquartersCode;
+    private String headquartersName;
     private String branchCode;
+    private String branchName;
     private String subBranchCode;
+    private String subBranchName;
     private String centerCode;
+    private String centerName;
     private String teamCode;
+    private String teamName;
+    private String employmentStatus;
     private String paymentType;
     private Integer newContractCount;
     private Long newContractPremium;

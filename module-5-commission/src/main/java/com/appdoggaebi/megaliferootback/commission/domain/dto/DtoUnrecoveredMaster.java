@@ -8,7 +8,11 @@ public class DtoUnrecoveredMaster {
 
     private String unrecoveredDate;
     private String employeeCode;
+    private String employeeName;
     private String headquartersCode;
+    private String headquartersName;
+    private String branchName;
+    private String subBranchName;
     private Long previousDayAmount;
     private Long refundAmount;
     private Long currentDayAmount;

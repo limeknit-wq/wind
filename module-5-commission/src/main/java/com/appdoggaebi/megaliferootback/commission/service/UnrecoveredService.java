@@ -4,6 +4,8 @@ import com.appdoggaebi.megaliferootback.commission.domain.dto.DtoUnrecoveredMast
 import com.appdoggaebi.megaliferootback.commission.domain.entity.UnrecoveredMaster;
 import com.appdoggaebi.megaliferootback.commission.domain.response.ResponseUnrecoveredMasterPage;
 import com.appdoggaebi.megaliferootback.commission.repository.UnrecoveredMasterRepository;
+import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingEmployeeMaster;
+import com.appdoggaebi.megaliferootback.system.repository.SyClosingEmployeeMasterRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -19,6 +21,7 @@ import java.util.stream.Collectors;
 public class UnrecoveredService {
 
     private final UnrecoveredMasterRepository unrecoveredMasterRepository;
+    private final SyClosingEmployeeMasterRepository syClosingEmployeeMasterRepository;
 
     /**
      * 미환수관리 - 전체 목록 조회
@@ -110,6 +113,7 @@ public class UnrecoveredService {
 
             List<DtoUnrecoveredMaster> dtos = latestByEmployee.values().stream()
                     .map(DtoUnrecoveredMaster::new).toList();
+            enrichUnrecoveredNames(dtos);
             log.info("[PERF-UNRETURNED] 조회: {}ms, 전체={}건, 사원별={}건", System.currentTimeMillis() - t0, all.size(), dtos.size());
 
             int totalElements = dtos.size();
@@ -131,4 +135,26 @@ public class UnrecoveredService {
         return response;
     }
 
+    private void enrichUnrecoveredNames(List<DtoUnrecoveredMaster> dtos) {
+        if (dtos.isEmpty()) return;
+        String latestMonth = syClosingEmployeeMasterRepository.findMaxPerformanceMonth();
+        if (latestMonth == null) latestMonth = "202604";
+        Set<String> empCodes = dtos.stream().map(DtoUnrecoveredMaster::getEmployeeCode).collect(Collectors.toSet());
+        List<String> codeList = new ArrayList<>(empCodes);
+        Map<String, SyClosingEmployeeMaster> empMap = new HashMap<>();
+        for (int i = 0; i < codeList.size(); i += 2000) {
+            List<String> chunk = codeList.subList(i, Math.min(i + 2000, codeList.size()));
+            syClosingEmployeeMasterRepository.findByPerformanceMonthAndEmployeeCodeIn(latestMonth, chunk)
+                    .forEach(e -> empMap.put(e.getEmployeeCode(), e));
+        }
+        for (DtoUnrecoveredMaster dto : dtos) {
+            SyClosingEmployeeMaster emp = empMap.get(dto.getEmployeeCode());
+            if (emp != null) {
+                dto.setEmployeeName(emp.getEmployeeName());
+                dto.setHeadquartersName(emp.getHeadquartersName());
+                dto.setBranchName(emp.getSubBranchName());
+                dto.setSubBranchName(emp.getSubBranchName());
+            }
+        }
+    }
 }
