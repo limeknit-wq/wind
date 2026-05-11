@@ -12,11 +12,11 @@ const summaryColumns = [
   { key: 'subBranchName', label: '지점명', width: 90 },
   { key: 'employeeCode', label: '사원코드', width: 80 },
   { key: 'employeeName', label: '사원명', width: 70 },
-  { key: 'businessType', label: '업무구분', width: 65 },
-  { key: 'count', label: '건수', width: 55, align: 'right' as const },
-  { key: 'previousMonthAmount', label: '전월금액', width: 85, align: 'right' as const },
-  { key: 'currentMonthRefundAmount', label: '당월환수금액', width: 90, align: 'right' as const },
-  { key: 'currentMonthUnrecoveredBalance', label: '당월미환수잔액', width: 100, align: 'right' as const },
+  { key: 'unrecoveredDate', label: '미환수일자', width: 80 },
+  { key: 'previousDayAmount', label: '전일금액', width: 85, align: 'right' as const },
+  { key: 'refundAmount', label: '환수금액', width: 85, align: 'right' as const },
+  { key: 'currentDayAmount', label: '당일금액', width: 85, align: 'right' as const },
+  { key: 'remarks', label: '비고', width: 120 },
 ];
 
 const detailColumns = [
