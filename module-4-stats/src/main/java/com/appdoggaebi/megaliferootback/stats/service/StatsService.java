@@ -1284,7 +1284,10 @@ public class StatsService {
 
         String from = contractDateFrom != null ? contractDateFrom.replace("-", "") : null;
         String to = contractDateTo != null ? contractDateTo.replace("-", "") : null;
-        String toForContracts = StringUtils.hasText(to) ? to : calcLastDayOfMonth(perfMonth);
+        // YYYYMM → YYYYMMDD 변환 (6자리면 01 / 말일 붙이기)
+        if (from != null && from.length() == 6) from = from + "01";
+        String toMonth = StringUtils.hasText(to) ? (to.length() == 6 ? to : to.substring(0, 6)) : perfMonth;
+        String toForContracts = calcLastDayOfMonth(toMonth);
 
         // 1. 사원코드 조회 (현재 org + 마감스냅샷 합집합)
         Set<String> empCodes = resolveEmployeeCodesCurrentOrg(storeCode);
