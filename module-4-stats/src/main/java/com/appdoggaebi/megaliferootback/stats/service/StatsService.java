@@ -1310,66 +1310,14 @@ public class StatsService {
         log.info("getPerformanceSummary empCodes: {}, snapshotMap: {}, closingStores: {} (storeCode={}, month={})",
                 empCodes != null ? empCodes.size() : "null(전체)", allClosingMap.size(), closingStores.size(), storeCode, perfMonth);
 
-        // 2. 당월: CommissionDetailEmployee 조회 (DB 레벨: FC + 계약일자 범위 + 보험사코드)
-        List<CommissionDetailEmployee> currentDetails = fetchCommissionDetails(perfMonth, empCodes,
-                StringUtils.hasText(insurerCode) ? insurerCode : null, from, toForContracts);
+        // 2. 당월: ContractMaster 기반 조회 (MegaNet SP와 동일하게 계약마스터 사용)
+        // 수금사원코드 OR 모집사원코드 합집합으로 조회 후 CDE 호환 형태로 변환
+        List<ContractMaster> currentCM = statsQueryRepository.findContractsForPerformance(
+                empCodes, from, toForContracts,
+                StringUtils.hasText(insurerCode) ? insurerCode : null);
+        List<CommissionDetailEmployee> currentDetails = convertCMtoCDE(currentCM, empCodes);
         long t3 = System.currentTimeMillis();
-        log.info("[PERF] fetchCommissionDetails 당월: {}건, {}ms", currentDetails.size(), t3 - t2);
-
-        // [DEBUG] employee 필터 없는 전체 건수 비교 (MegaNet 차이 분석용)
-        if (StringUtils.hasText(insurerCode)) {
-            List<CommissionDetailEmployee> allDetails = fetchCommissionDetails(perfMonth, null, insurerCode, from, toForContracts);
-            Set<String> missingEmpCodes = new HashSet<>();
-            for (CommissionDetailEmployee d : allDetails) {
-                if (empCodes != null && !empCodes.contains(d.getEmployeeCode())) {
-                    missingEmpCodes.add(d.getEmployeeCode());
-                }
-            }
-            log.info("[DEBUG-GAP] ISR={}: empFilter(employeeCode)={}건, 전체(empFilter없음)={}건, 차이={}건, 누락사원={}명 {}",
-                    insurerCode, currentDetails.size(), allDetails.size(),
-                    allDetails.size() - currentDetails.size(),
-                    missingEmpCodes.size(), missingEmpCodes.size() <= 20 ? missingEmpCodes : "(too many)");
-
-            // [DEBUG] 수금사원코드(collectionEmployeeCode) 기준 필터 테스트
-            if (empCodes != null) {
-                final Set<String> finalEmpCodes = empCodes;
-                long byCollectionEmpCode = allDetails.stream()
-                        .filter(d -> StringUtils.hasText(d.getCollectionEmployeeCode())
-                                && finalEmpCodes.contains(d.getCollectionEmployeeCode()))
-                        .count();
-                // 사원코드 OR 수금사원코드 합집합
-                long byEitherEmpCode = allDetails.stream()
-                        .filter(d -> (StringUtils.hasText(d.getEmployeeCode()) && finalEmpCodes.contains(d.getEmployeeCode()))
-                                || (StringUtils.hasText(d.getCollectionEmployeeCode()) && finalEmpCodes.contains(d.getCollectionEmployeeCode())))
-                        .count();
-                log.info("[DEBUG-GAP] ISR={}: byEmployeeCode={}건, byCollectionEmpCode={}건, byEither(OR)={}건, MegaNet=137건",
-                        insurerCode, currentDetails.size(), byCollectionEmpCode, byEitherEmpCode);
-
-                // [DEBUG] MegaNet 71명과 empCodes 비교
-                Set<String> meganetEmps = Set.of("M430018","M430378","M430393","M430395","M430400","M430401","M430402","M430403","M430404","M430406","M430407","M430408","M430409","M430415","M430420","M430423","M430543","M430546","M430560","M430595","M430790","M430939","M430963","M430965","M430979","M430991","M431061","M431088","M431090","M431131","M431134","M431344","M431418","M431496","M431524","M431525","M431576","M431580","M431581","M431619","M431625","M431638","M431709","M431712","M431720","M431734","M431805","M431833","M431893","M431901","M431940","M431977","M431989","M431998","M432006","M432025","M432034","M432050","M432060","M432062","M432072","M432092","M432104","M432117","M432118","M432136","M432137","M432217","M432526","M432690","M620016");
-                Set<String> inMeganetNotLocal = new HashSet<>(meganetEmps);
-                inMeganetNotLocal.removeAll(finalEmpCodes);
-                Set<String> inLocalNotMeganet = new HashSet<>();
-                // local emps that have ISR103 data but not in MegaNet
-                Set<String> localEmpsWithData = new HashSet<>();
-                for (CommissionDetailEmployee d : allDetails) {
-                    if (finalEmpCodes.contains(d.getEmployeeCode())) {
-                        localEmpsWithData.add(d.getEmployeeCode());
-                    }
-                }
-                for (String e : localEmpsWithData) {
-                    if (!meganetEmps.contains(e)) inLocalNotMeganet.add(e);
-                }
-                log.info("[DEBUG-GAP] MegaNet에만 있는 사원(empCodes에 없음): {}명 {}", inMeganetNotLocal.size(), inMeganetNotLocal);
-                log.info("[DEBUG-GAP] Local에만 있는 사원(MegaNet에 없음): {}명 {}", inLocalNotMeganet.size(), inLocalNotMeganet);
-                // Check: are MegaNet-only emps in allDetails?
-                for (String me : inMeganetNotLocal) {
-                    long cnt = allDetails.stream().filter(d -> me.equals(d.getEmployeeCode())).count();
-                    long cntByCollection = allDetails.stream().filter(d -> me.equals(d.getCollectionEmployeeCode())).count();
-                    log.info("[DEBUG-GAP]   MegaNet-only emp={}: inCDE_byEmpCode={}건, inCDE_byCollectionEmpCode={}건", me, cnt, cntByCollection);
-                }
-            }
-        }
+        log.info("[PERF] findContractsForPerformance 당월: CM={}건→CDE={}건, {}ms", currentCM.size(), currentDetails.size(), t3 - t2);
         // 보험사 유형 필터 (생보/손보)
         if (StringUtils.hasText(insurerType)) {
             if ("생보".equals(insurerType)) {
@@ -1410,7 +1358,8 @@ public class StatsService {
             String prevMonth = calcPrevMonth(perfMonth);
             String prevFrom = prevMonth + "01";
             String prevTo = calcLastDayOfMonth(prevMonth);
-            prevDetails = fetchCommissionDetails(prevMonth, empCodes, null, prevFrom, prevTo);
+            List<ContractMaster> prevCM = statsQueryRepository.findContractsForPerformance(empCodes, prevFrom, prevTo, null);
+            prevDetails = convertCMtoCDE(prevCM, empCodes);
             if (StringUtils.hasText(insurerType)) {
                 if ("생보".equals(insurerType)) {
                     prevDetails = prevDetails.stream().filter(d -> isLifeInsurance(d.getPartnerCompany())).collect(Collectors.toList());
@@ -1433,13 +1382,30 @@ public class StatsService {
                 .filter(d -> StringUtils.hasText(d.getEmployeeCode()))
                 .collect(Collectors.groupingBy(CommissionDetailEmployee::getEmployeeCode));
 
-        // 5. 월납화 계산용 contractMap (증권번호 → ContractMaster)
-        Set<String> allPolicyNos = new HashSet<>();
-        currentDetails.stream().map(CommissionDetailEmployee::getPolicyNumber)
-                .filter(p -> p != null && !p.isEmpty()).forEach(allPolicyNos::add);
-        prevDetails.stream().map(CommissionDetailEmployee::getPolicyNumber)
-                .filter(p -> p != null && !p.isEmpty()).forEach(allPolicyNos::add);
-        Map<String, ContractMaster> contractMap = batchFetchContracts(allPolicyNos);
+        // 5. 월납화 계산용 contractMap — CM 기반이므로 currentCM에서 직접 생성
+        Map<String, ContractMaster> contractMap = new HashMap<>();
+        for (ContractMaster cm : currentCM) {
+            if (cm.getPolicyNumber() != null && !cm.getPolicyNumber().isEmpty()) {
+                contractMap.putIfAbsent(cm.getPolicyNumber(), cm);
+            }
+        }
+        // 전월 CM의 contractMap 보충 (전월 데이터의 월납화 계산용)
+        // prevDetails는 convertCMtoCDE로 생성했으므로, 원본 CM 정보가 필요하면 별도 조회
+        // 단, CM 기반이므로 paymentCycle 정보는 contractMap에 있는 CM에서 직접 사용 가능
+        // 전월 증권번호 중 contractMap에 없는 것만 추가 조회
+        if (!skipPrev) {
+            Set<String> missingPolicyNos = new HashSet<>();
+            for (CommissionDetailEmployee d : prevDetails) {
+                if (d.getPolicyNumber() != null && !d.getPolicyNumber().isEmpty()
+                        && !contractMap.containsKey(d.getPolicyNumber())) {
+                    missingPolicyNos.add(d.getPolicyNumber());
+                }
+            }
+            if (!missingPolicyNos.isEmpty()) {
+                Map<String, ContractMaster> prevCMMap = batchFetchContracts(missingPolicyNos);
+                contractMap.putAll(prevCMMap);
+            }
+        }
 
         // 6. closingEmpMap = allClosingMap에서 실적 있는 사원만 서브셋
         Map<String, SyClosingEmployeeMaster> closingEmpMap;
@@ -2608,19 +2574,27 @@ public class StatsService {
         String from = contractDateFrom != null ? contractDateFrom.replace("-", "") : null;
         String to = contractDateTo != null ? contractDateTo.replace("-", "") : null;
 
-        Set<String> empCodes = resolveEmployeeCodes(storeCode, perfMonth);
-
-        // FC + 계약일자 범위 + ISR 필터
-        List<CommissionDetailEmployee> details = fetchCommissionDetails(perfMonth, empCodes, null)
-                .stream()
-                .filter(d -> "FC".equals(d.getCommissionType()))
-                .collect(Collectors.toList());
-        details = filterByContractDateRange(details, from, to);
-        if (StringUtils.hasText(insurerCode)) {
-            details = details.stream()
-                    .filter(d -> insurerCode.equals(d.getPartnerCompany()))
-                    .collect(Collectors.toList());
+        // 사원코드: 현재 org + 마감스냅샷 합집합 (업적총괄과 동일)
+        Set<String> empCodes = resolveEmployeeCodesCurrentOrg(storeCode);
+        List<SyClosingEmployeeMaster> snapshotEmployees = getSnapshotEmployees(storeCode, perfMonth);
+        if (snapshotEmployees != null) {
+            Set<String> snapshotCodes = new HashSet<>();
+            for (SyClosingEmployeeMaster se : snapshotEmployees) {
+                snapshotCodes.add(se.getEmployeeCode());
+            }
+            if (empCodes == null) {
+                empCodes = snapshotCodes;
+            } else {
+                empCodes.addAll(snapshotCodes);
+            }
         }
+
+        // ContractMaster 기반 조회 (업적총괄과 동일 — MegaNet SP 계약마스터 사용)
+        List<ContractMaster> currentCM = statsQueryRepository.findContractsForPerformance(
+                empCodes, from, to,
+                StringUtils.hasText(insurerCode) ? insurerCode : null);
+        List<CommissionDetailEmployee> details = convertCMtoCDE(currentCM, empCodes);
+        log.info("getInsuranceStatus CM→CDE: CM={}건→CDE={}건", currentCM.size(), details.size());
         // 보험사 유형 필터 (생보/손보)
         if (StringUtils.hasText(insurerType)) {
             if ("생보".equals(insurerType)) {
@@ -2635,12 +2609,6 @@ public class StatsService {
                     .filter(d -> contractStatus.equals(d.getContractStatus()))
                     .collect(Collectors.toList());
         }
-        // 납입방법 필터
-        if (StringUtils.hasText(paymentMethod)) {
-            details = details.stream()
-                    .filter(d -> paymentMethod.equals(d.getPaymentMethod()))
-                    .collect(Collectors.toList());
-        }
         // 상품구분 필터
         if (StringUtils.hasText(productType)) {
             details = details.stream()
@@ -2653,7 +2621,7 @@ public class StatsService {
                     .filter(d -> employeeCode.equals(d.getEmployeeCode()))
                     .collect(Collectors.toList());
         }
-        log.info("getInsuranceStatus FC+계약일자+전체필터 후: {}건", details.size());
+        log.info("getInsuranceStatus 전체필터 후: {}건", details.size());
 
         // 마감스냅샷 조직 매핑
         Set<String> allEmpCodes = details.stream()
@@ -2687,12 +2655,13 @@ public class StatsService {
                     .collect(Collectors.toList());
         }
 
-        // 월납화 계산을 위한 계약마스터 조회
-        Set<String> policyNos = details.stream()
-                .map(CommissionDetailEmployee::getPolicyNumber)
-                .filter(p -> p != null && !p.isEmpty())
-                .collect(Collectors.toSet());
-        Map<String, ContractMaster> contractMap = batchFetchContracts(policyNos);
+        // contractMap: CM에서 직접 생성 (별도 batchFetch 불필요)
+        Map<String, ContractMaster> contractMap = new HashMap<>();
+        for (ContractMaster cm : currentCM) {
+            if (cm.getPolicyNumber() != null && !cm.getPolicyNumber().isEmpty()) {
+                contractMap.putIfAbsent(cm.getPolicyNumber(), cm);
+            }
+        }
 
         // 사원코드별 수수료상세 그룹핑
         Map<String, List<CommissionDetailEmployee>> empToDetails = details.stream()
@@ -2963,9 +2932,15 @@ public class StatsService {
         String monthTo = to.length() >= 6 ? to.substring(0, 6) : monthFrom;
         List<String> months = generateMonthRange(monthFrom, monthTo);
 
+        // 현재 조직 사원코드 (루프 밖에서 1회만 조회)
+        Set<String> currentOrgCodes = resolveEmployeeCodesCurrentOrg(storeCode);
+
         List<DtoMonthlyPerformance> result = new ArrayList<>();
         for (String month : months) {
-            Set<String> empCodes = resolveEmployeeCodes(storeCode, month);
+            // empCodes = 현재org + 월도별 스냅샷 합집합
+            Set<String> empCodes = new HashSet<>(currentOrgCodes != null ? currentOrgCodes : Collections.emptySet());
+            Set<String> snapshotCodes = getSnapshotEmpCodes(storeCode, month);
+            if (snapshotCodes != null) empCodes.addAll(snapshotCodes);
 
             // 재적구분 필터 (재직/퇴직/휴직 — 마감 스냅샷 기반)
             if (StringUtils.hasText(employmentType)) {
@@ -2996,59 +2971,49 @@ public class StatsService {
             String effectiveFrom = mFrom.compareTo(from) >= 0 ? mFrom : from;
             String effectiveTo = mTo.compareTo(to) <= 0 ? mTo : to;
 
-            // FC + 계약일자 범위 + ISR 필터
-            List<CommissionDetailEmployee> details = fetchCommissionDetails(month, empCodes, null)
-                    .stream()
-                    .filter(d -> "FC".equals(d.getCommissionType()))
-                    .collect(Collectors.toList());
-            details = filterByContractDateRange(details, effectiveFrom, effectiveTo);
-            if (StringUtils.hasText(insurerCode)) {
-                details = details.stream()
-                        .filter(d -> insurerCode.equals(d.getPartnerCompany()))
-                        .collect(Collectors.toList());
-            }
-            // 보험사 유형 필터 (생보/손보)
+            // ContractMaster에서 직접 조회 (업적총괄/보험사별현황과 동일 데이터소스)
+            List<ContractMaster> currentCM = statsQueryRepository.findContractsForPerformance(
+                    empCodes, effectiveFrom, effectiveTo,
+                    StringUtils.hasText(insurerCode) ? insurerCode : null);
+
+            // CM 레벨 필터
             if (StringUtils.hasText(insurerType)) {
                 if ("생보".equals(insurerType)) {
-                    details = details.stream().filter(d -> isLifeInsurance(d.getPartnerCompany())).collect(Collectors.toList());
+                    currentCM = currentCM.stream().filter(cm -> isLifeInsurance(cm.getInsuranceCompanyCode())).collect(Collectors.toList());
                 } else if ("손보".equals(insurerType)) {
-                    details = details.stream().filter(d -> isNonLifeInsurance(d.getPartnerCompany())).collect(Collectors.toList());
+                    currentCM = currentCM.stream().filter(cm -> isNonLifeInsurance(cm.getInsuranceCompanyCode())).collect(Collectors.toList());
                 }
             }
-            // 계약상태 필터
             if (StringUtils.hasText(contractStatus)) {
-                details = details.stream()
-                        .filter(d -> contractStatus.equals(d.getContractStatus()))
-                        .collect(Collectors.toList());
+                currentCM = currentCM.stream().filter(cm -> contractStatus.equals(cm.getContractStatus())).collect(Collectors.toList());
             }
-            // 납입방법 필터
             if (StringUtils.hasText(paymentMethod)) {
-                details = details.stream()
-                        .filter(d -> paymentMethod.equals(d.getPaymentMethod()))
-                        .collect(Collectors.toList());
+                currentCM = currentCM.stream().filter(cm -> paymentMethod.equals(cm.getPaymentCycle())).collect(Collectors.toList());
             }
-            // 상품구분 필터
             if (StringUtils.hasText(productType)) {
-                details = details.stream()
-                        .filter(d -> productType.equals(d.getProductCategory()))
-                        .collect(Collectors.toList());
+                currentCM = currentCM.stream().filter(cm -> productType.equals(cm.getContractType())).collect(Collectors.toList());
             }
-            // 사번 필터
             if (StringUtils.hasText(employeeCode)) {
-                details = details.stream()
-                        .filter(d -> employeeCode.equals(d.getEmployeeCode()))
-                        .collect(Collectors.toList());
+                currentCM = currentCM.stream().filter(cm ->
+                        employeeCode.equals(cm.getCollectionEmployeeCode()) || employeeCode.equals(cm.getRecruitEmployeeCode())
+                ).collect(Collectors.toList());
             }
 
-            // 계약마스터에서 납입주기 조회 (월납화 계산용)
-            Set<String> policyNos = details.stream()
-                    .map(CommissionDetailEmployee::getPolicyNumber)
-                    .filter(StringUtils::hasText)
-                    .collect(Collectors.toSet());
-            Map<String, ContractMaster> contractMap = batchFetchContracts(policyNos);
+            // contractMap 직접 생성 (월납화 계산용)
+            Map<String, ContractMaster> contractMap = new HashMap<>();
+            for (ContractMaster cm : currentCM) {
+                if (cm.getPolicyNumber() != null && !cm.getPolicyNumber().isEmpty()) {
+                    contractMap.putIfAbsent(cm.getPolicyNumber(), cm);
+                }
+            }
+
+            // CDE로 변환 (기존 집계 로직 재사용)
+            List<CommissionDetailEmployee> details = convertCMtoCDE(currentCM, empCodes);
 
             DtoMonthlyPerformance dto = new DtoMonthlyPerformance();
             dto.setPerformanceMonth(month);
+            // label: YYYY-MM 형식 (프론트 구분 컬럼용)
+            dto.setLabel(month.substring(0, 4) + "-" + month.substring(4, 6));
 
             // 전체 합계
             int totalCount = countDistinctPolicies(details);
@@ -3102,6 +3067,57 @@ public class StatsService {
      * 납입주기별 월납화보험료 계산.
      * 월납=납입보험료, 연납=납입보험료/12, 일시납=0 등.
      */
+    /**
+     * ContractMaster 레코드를 CommissionDetailEmployee 호환 형태로 변환
+     * MegaNet Achievement SP는 CDE가 아닌 ContractMaster 기반으로 건수/보험료 집계
+     * @param cmRecords ContractMaster 조회 결과 (수금+모집 합집합)
+     * @param empCodes 조직 소속 사원코드 Set (사원 귀속 판단용)
+     */
+    private List<CommissionDetailEmployee> convertCMtoCDE(List<ContractMaster> cmRecords, Set<String> empCodes) {
+        List<CommissionDetailEmployee> result = new ArrayList<>();
+        for (ContractMaster cm : cmRecords) {
+            // 사원 귀속: empCodes에 포함된 사원코드 우선 (수금 → 모집 순)
+            String empCode = null;
+            if (empCodes != null) {
+                if (StringUtils.hasText(cm.getCollectionEmployeeCode()) && empCodes.contains(cm.getCollectionEmployeeCode())) {
+                    empCode = cm.getCollectionEmployeeCode();
+                } else if (StringUtils.hasText(cm.getRecruitEmployeeCode()) && empCodes.contains(cm.getRecruitEmployeeCode())) {
+                    empCode = cm.getRecruitEmployeeCode();
+                }
+            }
+            if (empCode == null) {
+                // empCodes가 null(전체)이면 수금사원코드 우선
+                empCode = StringUtils.hasText(cm.getCollectionEmployeeCode()) ? cm.getCollectionEmployeeCode() : cm.getRecruitEmployeeCode();
+            }
+            if (empCode == null || empCode.isEmpty()) continue;
+
+            CommissionDetailEmployee cde = CommissionDetailEmployee.builder()
+                    .performanceMonth("")
+                    .employeeCode(empCode)
+                    .headquartersCode("")
+                    .branchCode("")
+                    .subBranchCode("")
+                    .centerCode("")
+                    .teamCode("")
+                    .commissionName("")
+                    .partnerCompany(cm.getInsuranceCompanyCode())
+                    .policyNumber(cm.getPolicyNumber())
+                    .installment(0)
+                    .commissionType("FC")
+                    .paymentType("")
+                    .commissionAggregationType("")
+                    .collectionEmployeeCode(cm.getCollectionEmployeeCode())
+                    .productCategory(cm.getContractType())  // 계약구분: 장기/일반/자동차
+                    .productInsuranceType(cm.getInsuranceTypeCode())  // 보종코드
+                    .paidPremium(cm.getFirstPremium())  // 초회보험료
+                    .contractDate(cm.getContractDate())
+                    .contractStatus(cm.getContractStatus())
+                    .build();
+            result.add(cde);
+        }
+        return result;
+    }
+
     private long calcMonthlyNormalized(CommissionDetailEmployee d, Map<String, ContractMaster> contractMap) {
         long paid = d.getPaidPremium() != null ? d.getPaidPremium() : 0L;
         if (paid == 0) return 0;

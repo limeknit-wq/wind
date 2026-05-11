@@ -242,6 +242,72 @@ public class StatsQueryRepository {
     // ========== ContractMaster 조회 ==========
 
     /**
+     * 업적총괄용 계약마스터 조회 (수금/모집 사원코드 합집합 + 계약일자 범위 + 보험사코드)
+     */
+    public List<ContractMaster> findContractsForPerformance(
+            Set<String> employeeCodes, String dateFrom, String dateTo, String insurerCode) {
+
+        QContractMaster q = QContractMaster.contractMaster;
+
+        if (employeeCodes == null || employeeCodes.isEmpty()) return Collections.emptyList();
+
+        List<String> codeList = new ArrayList<>(employeeCodes);
+        Map<String, ContractMaster> resultMap = new HashMap<>();
+        long start = System.currentTimeMillis();
+
+        // 수금사원코드 기준
+        for (int i = 0; i < codeList.size(); i += CHUNK_SIZE) {
+            List<String> chunk = codeList.subList(i, Math.min(i + CHUNK_SIZE, codeList.size()));
+            BooleanBuilder where = new BooleanBuilder();
+            where.and(q.collectionEmployeeCode.in(chunk));
+            if (StringUtils.hasText(dateFrom)) {
+                StringExpression dateNorm = Expressions.stringTemplate("REPLACE({0}, '-', '')", q.contractDate);
+                where.and(dateNorm.goe(dateFrom.replace("-", "")));
+            }
+            if (StringUtils.hasText(dateTo)) {
+                StringExpression dateNorm = Expressions.stringTemplate("REPLACE({0}, '-', '')", q.contractDate);
+                where.and(dateNorm.loe(dateTo.replace("-", "")));
+            }
+            if (StringUtils.hasText(insurerCode)) {
+                where.and(q.insuranceCompanyCode.eq(insurerCode));
+            }
+            for (ContractMaster cm : queryFactory.selectFrom(q).where(where).fetch()) {
+                String key = (cm.getInsuranceCompanyCode() != null ? cm.getInsuranceCompanyCode() : "") + "|" +
+                        (cm.getPolicyNumber() != null ? cm.getPolicyNumber() : "");
+                resultMap.putIfAbsent(key, cm);
+            }
+        }
+
+        // 모집사원코드 기준
+        for (int i = 0; i < codeList.size(); i += CHUNK_SIZE) {
+            List<String> chunk = codeList.subList(i, Math.min(i + CHUNK_SIZE, codeList.size()));
+            BooleanBuilder where = new BooleanBuilder();
+            where.and(q.recruitEmployeeCode.in(chunk));
+            if (StringUtils.hasText(dateFrom)) {
+                StringExpression dateNorm = Expressions.stringTemplate("REPLACE({0}, '-', '')", q.contractDate);
+                where.and(dateNorm.goe(dateFrom.replace("-", "")));
+            }
+            if (StringUtils.hasText(dateTo)) {
+                StringExpression dateNorm = Expressions.stringTemplate("REPLACE({0}, '-', '')", q.contractDate);
+                where.and(dateNorm.loe(dateTo.replace("-", "")));
+            }
+            if (StringUtils.hasText(insurerCode)) {
+                where.and(q.insuranceCompanyCode.eq(insurerCode));
+            }
+            for (ContractMaster cm : queryFactory.selectFrom(q).where(where).fetch()) {
+                String key = (cm.getInsuranceCompanyCode() != null ? cm.getInsuranceCompanyCode() : "") + "|" +
+                        (cm.getPolicyNumber() != null ? cm.getPolicyNumber() : "");
+                resultMap.putIfAbsent(key, cm);
+            }
+        }
+
+        log.debug("[PERF-Stats-QDsl] findContractsForPerformance: {}건, {}ms (empCodes={}, {}-{}, isr={})",
+                resultMap.size(), System.currentTimeMillis() - start,
+                employeeCodes.size(), dateFrom, dateTo, insurerCode);
+        return new ArrayList<>(resultMap.values());
+    }
+
+    /**
      * 계약마스터 배치 조회 (증권번호 기준 청크 분할) — 납입주기 조회용
      */
     public Map<String, ContractMaster> findContractsByPolicyNumber(Set<String> policyNumbers) {

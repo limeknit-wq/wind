@@ -8,6 +8,7 @@ import java.util.Map;
 public class DtoMonthlyPerformance {
 
     private String performanceMonth;
+    private String label;  // YYYY-MM 형식 (프론트 구분 컬럼용)
 
     // 전체 합계
     private Integer totalCount;
