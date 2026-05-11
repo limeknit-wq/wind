@@ -16,7 +16,7 @@ function resolveBaseURL(): string {
 
 const apiClient = axios.create({
   baseURL: resolveBaseURL(),
-  timeout: 60000,
+  timeout: 180000,
   headers: {
     'Content-Type': 'application/json',
   },

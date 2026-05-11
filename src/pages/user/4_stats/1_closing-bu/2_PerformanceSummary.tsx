@@ -35,82 +35,106 @@ const INSURER_TYPE_OPTIONS = [
   { label: '손보', value: '손보' },
 ];
 
-const columns = [
-  { key: 'businessUnit', label: '사업단', width: 90 },
-  { key: 'headquartersName', label: '본부', width: 80 },
-  { key: 'branchName', label: '지점', width: 80 },
-  { key: 'centerName', label: '센터(팀)', width: 80 },
-  { key: 'teamName', label: '팀', width: 70 },
-  { key: 'employeeName', label: '사원', width: 80 },
+/** orgLevel → 백엔드 storeLevel 매핑 */
+const ORG_LEVEL_STORE_MAP: Record<string, number> = {
+  '사업단': 1,
+  '본부': 2,
+  '지점': 4,
+  '센터': 5,
+  '팀': 6,
+  'FC': 99,
+};
+
+/** orgLevel에 따라 표시할 조직 컬럼 정의 */
+const ALL_ORG_COLS = [
+  { key: 'businessUnit', label: '사업단', level: '사업단' },
+  { key: 'headquartersName', label: '본부', level: '본부' },
+  { key: 'branchName', label: '지점', level: '지점' },
+  { key: 'centerName', label: '센터(팀)', level: '센터' },
+  { key: 'teamName', label: '팀', level: '팀' },
+  { key: 'employeeName', label: '사원', level: 'FC' },
+];
+
+/** 보험료 컬럼 정의 (3단계 계층 헤더) */
+const INSURANCE_COLUMNS = [
   {
     key: 'headCount', label: '재적 및 가동',
     children: [
-      { key: 'headCountTotal', label: '인원', width: 60, align: 'right' as const },
-      { key: 'headCountActive', label: '가동', width: 60, align: 'right' as const },
-      { key: 'activeRate', label: '가동율', width: 60, align: 'right' as const },
+      { key: 'headCountTotal', label: '인원', width: 55, align: 'right' as const },
+      { key: 'headCountActive', label: '가동', width: 55, align: 'right' as const },
+      { key: 'activeRate', label: '가동율', width: 55, align: 'right' as const },
     ],
   },
   {
-    key: 'life', label: '생보계',
+    key: 'lifeInsurance', label: '생명보험',
     children: [
-      { key: 'lifeCount', label: '건수', width: 50, align: 'right' as const },
-      { key: 'lifeMonthlyPremium', label: '월납화보험료', width: 90, align: 'right' as const },
-      { key: 'lifeFirstPremium', label: '초회보험료', width: 90, align: 'right' as const },
-      { key: 'lifeMonthlyInsurance', label: '월납보험료', width: 90, align: 'right' as const },
+      {
+        key: 'life', label: '생보계',
+        children: [
+          { key: 'lifeCount', label: '건수', width: 45, align: 'right' as const },
+          { key: 'lifeMonthlyPremium', label: '월납화보험료', width: 85, align: 'right' as const },
+          { key: 'lifeFirstPremium', label: '초회보험료', width: 85, align: 'right' as const },
+          { key: 'lifeMonthlyInsurance', label: '월납보험료', width: 85, align: 'right' as const },
+        ],
+      },
+      {
+        key: 'lifeDetail', label: '보종(장기)',
+        children: [
+          { key: 'lifeWholeLife', label: '종신', width: 65, align: 'right' as const },
+          { key: 'lifeProtection', label: '보장', width: 65, align: 'right' as const },
+          { key: 'lifeCi', label: 'CI', width: 55, align: 'right' as const },
+          { key: 'lifeExecutive', label: '경영인정기', width: 75, align: 'right' as const },
+          { key: 'lifeTerm', label: '정기', width: 55, align: 'right' as const },
+          { key: 'lifeAnnuity', label: '연금', width: 55, align: 'right' as const },
+          { key: 'lifeAnnuitySavings', label: '연금저축', width: 65, align: 'right' as const },
+          { key: 'lifeVariableWholeLife', label: '변액종신', width: 65, align: 'right' as const },
+          { key: 'lifeVul', label: 'VUL', width: 55, align: 'right' as const },
+          { key: 'lifeVa', label: 'VA', width: 55, align: 'right' as const },
+        ],
+      },
     ],
   },
   {
-    key: 'lifeDetail', label: '생명보험',
+    key: 'nonLifeInsurance', label: '손해보험',
     children: [
-      { key: 'lifeWholeLife', label: '종신', width: 70, align: 'right' as const },
-      { key: 'lifeProtection', label: '보장', width: 70, align: 'right' as const },
-      { key: 'lifeCi', label: 'CI', width: 70, align: 'right' as const },
-      { key: 'lifeExecutive', label: '경영인정기', width: 80, align: 'right' as const },
-      { key: 'lifeTerm', label: '정기', width: 70, align: 'right' as const },
-      { key: 'lifeAnnuity', label: '연금', width: 70, align: 'right' as const },
-      { key: 'lifeAnnuitySavings', label: '연금저축', width: 80, align: 'right' as const },
-      { key: 'lifeVariableWholeLife', label: '변액종신', width: 80, align: 'right' as const },
-      { key: 'lifeVul', label: 'VUL', width: 70, align: 'right' as const },
-      { key: 'lifeVa', label: 'VA', width: 70, align: 'right' as const },
-    ],
-  },
-  {
-    key: 'nonLife', label: '손보 장기계',
-    children: [
-      { key: 'nonLifeCount', label: '건수', width: 50, align: 'right' as const },
-      { key: 'nonLifeMonthlyPremium', label: '월납화보험료', width: 90, align: 'right' as const },
-      { key: 'nonLifeFirstPremium', label: '초회보험료', width: 90, align: 'right' as const },
-      { key: 'nonLifeMonthlyInsurance', label: '월납보험료', width: 90, align: 'right' as const },
-    ],
-  },
-  {
-    key: 'nonLifeDetail', label: '손해보험',
-    children: [
-      { key: 'nonLifeProtection', label: '보장', width: 70, align: 'right' as const },
-      { key: 'nonLifeAnnuity', label: '연금', width: 70, align: 'right' as const },
-      { key: 'nonLifeProperty', label: '재물', width: 70, align: 'right' as const },
-      { key: 'nonLifeSavings', label: '저축', width: 70, align: 'right' as const },
-    ],
-  },
-  {
-    key: 'auto', label: '자동차',
-    children: [
-      { key: 'autoCount', label: '건수', width: 50, align: 'right' as const },
-      { key: 'autoPremium', label: '원수보험료', width: 90, align: 'right' as const },
-    ],
-  },
-  {
-    key: 'general', label: '일반',
-    children: [
-      { key: 'generalCount', label: '건수', width: 50, align: 'right' as const },
-      { key: 'generalPremium', label: '원수보험료', width: 90, align: 'right' as const },
+      {
+        key: 'nonLife', label: '손보 장기계',
+        children: [
+          { key: 'nonLifeCount', label: '건수', width: 45, align: 'right' as const },
+          { key: 'nonLifeMonthlyPremium', label: '월납화보험료', width: 85, align: 'right' as const },
+          { key: 'nonLifeFirstPremium', label: '초회보험료', width: 85, align: 'right' as const },
+          { key: 'nonLifeMonthlyInsurance', label: '월납보험료', width: 85, align: 'right' as const },
+        ],
+      },
+      {
+        key: 'nonLifeDetail', label: '보종(장기)',
+        children: [
+          { key: 'nonLifeProtection', label: '보장', width: 65, align: 'right' as const },
+          { key: 'nonLifeAnnuity', label: '연금', width: 55, align: 'right' as const },
+          { key: 'nonLifeProperty', label: '재물', width: 55, align: 'right' as const },
+          { key: 'nonLifeSavings', label: '저축', width: 55, align: 'right' as const },
+        ],
+      },
+      {
+        key: 'auto', label: '자동차',
+        children: [
+          { key: 'autoCount', label: '건수', width: 45, align: 'right' as const },
+          { key: 'autoPremium', label: '원수보험료', width: 85, align: 'right' as const },
+        ],
+      },
+      {
+        key: 'general', label: '일반',
+        children: [
+          { key: 'generalCount', label: '건수', width: 45, align: 'right' as const },
+          { key: 'generalPremium', label: '원수보험료', width: 85, align: 'right' as const },
+        ],
+      },
     ],
   },
 ];
 
 export default function PerformanceSummary() {
   const [data, setData] = useState<any[]>([]);
-  const [totalCount, setTotalCount] = useState(0);
 
   // Filter states
   const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
@@ -131,6 +155,23 @@ export default function PerformanceSummary() {
   const [employeeCode, setEmployeeCode] = useState('');
   const [employeeName, setEmployeeName] = useState('');
   const [includeSubOrg, setIncludeSubOrg] = useState(false);
+
+  // orgLevel에 따라 동적으로 조직 컬럼 결정
+  const columns = useMemo(() => {
+    const orgCols: any[] = [];
+    for (const oc of ALL_ORG_COLS) {
+      orgCols.push({ key: oc.key, label: oc.label, width: 90 });
+      if (oc.level === orgLevel) break;
+    }
+    return [...orgCols, ...INSURANCE_COLUMNS];
+  }, [orgLevel]);
+
+  // orgLevel에 따라 해당 storeLevel만 표시
+  const filteredData = useMemo(() => {
+    const targetLevel = ORG_LEVEL_STORE_MAP[orgLevel];
+    if (!targetLevel) return data;
+    return data.filter((row) => row.storeLevel === targetLevel);
+  }, [data, orgLevel]);
 
   const extractList = (data: any): any[] => {
     if (Array.isArray(data)) return data;
@@ -158,7 +199,6 @@ export default function PerformanceSummary() {
       });
       const list = extractList(res.data);
       setData(list);
-      setTotalCount(list.length);
     } catch (error) {
       console.error('Failed to fetch performance summary:', error);
     }
@@ -195,14 +235,14 @@ export default function PerformanceSummary() {
           <RadioFilter label="보험사" name="insurerType" value={insurerType} onChange={setInsurerType} options={INSURER_TYPE_OPTIONS} />
           <SelectFilter label="" value={insurerCode} onChange={setInsurerCode} options={insurerCompanyOptions} width={140} />
           <TextFilter label="사번" value={employeeCode} onChange={setEmployeeCode} width={120} />
-          <TextFilter label="사원명" value={employeeName} onChange={setEmployeeName} width={120} />
+          <TextFilter label="" value={employeeName} onChange={setEmployeeName} width={120} />
           <CheckboxFilter label="" checked={includeSubOrg} onChange={setIncludeSubOrg} text="조직명포함(엑셀다운용)" />
         </FilterRow>
       </FilterArea>
 
       <p className="warning-text">※ 통계관리 메뉴 "월납화보험료" 일시납 합산제외 적용</p>
 
-      <DataTable columns={columns} data={data} title="업적총괄" totalCount={totalCount} />
+      <DataTable columns={columns} data={filteredData} title="업적총괄" totalCount={filteredData.length} />
     </div>
   );
 }
