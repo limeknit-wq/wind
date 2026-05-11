@@ -68,9 +68,11 @@ export default function ListStd() {
     commissionApi.getPaymentList({
       storeCode: getStoreCode(orgValues),
       performanceMonth: performanceMonth?.replace(/-/g, '') || undefined,
+      insuranceTypeCode: insurerType || undefined,
+      insuranceCompanyCode: insurerCode || undefined,
       page,
-      size: 20,
-    } as any).then((res) => {
+      size: 10000,
+    }).then((res) => {
       const result = res.data?.content ?? res.data ?? [];
       setData(Array.isArray(result) ? result : []);
       setTotalCount(res.data?.totalElements ?? (Array.isArray(result) ? result.length : 0));
