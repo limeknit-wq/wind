@@ -4,7 +4,6 @@ plugins {
 
 dependencies {
     api project(':module-0-common')
-    api project(':module-2-hr')
     api project(':module-9-system')
 
     // Web

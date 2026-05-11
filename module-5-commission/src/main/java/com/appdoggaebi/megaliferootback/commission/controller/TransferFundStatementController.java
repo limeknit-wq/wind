@@ -14,7 +14,7 @@ public class TransferFundStatementController {
     private final TransferFundStatementService transferFundStatementService;
 
     /**
-     * 배치명세 조회 (수수료지급_지사상세 + Employee 조인)
+     * 배치명세 조회 (수수료지급_지사상세 + SY_마감_사원마스터 조인)
      * GET /api/v1/commission/transfer-fund/batch?performanceMonth=202603&...
      */
     @GetMapping("/batch")
@@ -34,7 +34,7 @@ public class TransferFundStatementController {
     }
 
     /**
-     * 월별 정산 명세서 조회 (수수료집계_사원 + Employee 조인)
+     * 월별 정산 명세서 조회 (수수료집계_사원 + SY_마감_사원마스터 조인)
      * GET /api/v1/commission/transfer-fund/monthly?performanceMonth=202603&...
      */
     @GetMapping("/monthly")

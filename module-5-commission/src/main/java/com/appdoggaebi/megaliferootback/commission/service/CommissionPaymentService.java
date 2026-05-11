@@ -12,7 +12,6 @@ import com.appdoggaebi.megaliferootback.commission.domain.response.ResponsePayPa
 import com.appdoggaebi.megaliferootback.commission.repository.CommissionDetailEmployeeRepository;
 import com.appdoggaebi.megaliferootback.commission.repository.PayPaymentCommissionONameByItemRepository;
 import com.appdoggaebi.megaliferootback.commission.repository.PayPaymentCommissionPolicyNumber2ByItemRepository;
-import com.appdoggaebi.megaliferootback.common.service.OrgFilterService;
 import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingStoreMaster;
 import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingEmployeeMaster;
 import com.appdoggaebi.megaliferootback.system.repository.SyClosingStoreMasterRepository;
@@ -35,7 +34,6 @@ public class CommissionPaymentService {
     private final PayPaymentCommissionONameByItemRepository payByNameRepository;
     private final PayPaymentCommissionPolicyNumber2ByItemRepository payByPolicyRepository;
     private final CommissionDetailEmployeeRepository commissionDetailEmployeeRepository;
-    private final OrgFilterService orgFilterService;
     private final SyClosingStoreMasterRepository syClosingStoreMasterRepository;
     private final SyClosingEmployeeMasterRepository syClosingEmployeeMasterRepository;
 

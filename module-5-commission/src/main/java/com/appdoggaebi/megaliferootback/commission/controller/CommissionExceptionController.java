@@ -1,9 +1,12 @@
 package com.appdoggaebi.megaliferootback.commission.controller;
 
 import com.appdoggaebi.megaliferootback.common.domain.response.GenericPageResponse;
-import com.appdoggaebi.megaliferootback.common.service.OrgFilterService;
 import com.appdoggaebi.megaliferootback.commission.repository.PayExceptionProcessingPaymentRepository;
 import com.appdoggaebi.megaliferootback.commission.repository.PayExceptionProcessingSORepository;
+import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingStoreMaster;
+import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingEmployeeMaster;
+import com.appdoggaebi.megaliferootback.system.repository.SyClosingStoreMasterRepository;
+import com.appdoggaebi.megaliferootback.system.repository.SyClosingEmployeeMasterRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
@@ -19,17 +22,18 @@ public class CommissionExceptionController {
 
     private final PayExceptionProcessingPaymentRepository paymentRepository;
     private final PayExceptionProcessingSORepository incomeRepository;
-    private final OrgFilterService orgFilterService;
+    private final SyClosingStoreMasterRepository syClosingStoreMasterRepository;
+    private final SyClosingEmployeeMasterRepository syClosingEmployeeMasterRepository;
 
     @GetMapping
     public GenericPageResponse getExceptionProcessing(
             @RequestParam(required = false) String performanceMonth,
             @RequestParam(required = false) String storeCode) {
 
-        // 조직 필터: storeCode → 소속 사원코드 Set
+        // 조직 필터: SY_마감_사원마스터 기반 사원코드 Set
         Set<String> orgEmployeeCodes = null;
-        if (storeCode != null && !storeCode.isEmpty()) {
-            orgEmployeeCodes = orgFilterService.resolveEmployeeCodesByStoreCode(storeCode);
+        if (storeCode != null && !storeCode.isEmpty() && performanceMonth != null && !performanceMonth.isEmpty()) {
+            orgEmployeeCodes = resolveEmployeeCodesByClosingSnapshot(storeCode, performanceMonth);
         }
 
         List<Map<String, Object>> results = new ArrayList<>();
@@ -75,5 +79,38 @@ public class CommissionExceptionController {
         }
 
         return GenericPageResponse.success(results, (long) results.size(), 1, results.size(), 0);
+    }
+
+    private Set<String> resolveEmployeeCodesByClosingSnapshot(String storeCode, String performanceMonth) {
+        List<SyClosingStoreMaster> closingStores = syClosingStoreMasterRepository.findByPerformanceMonth(performanceMonth);
+        if (closingStores.isEmpty()) return Collections.emptySet();
+
+        Map<String, String> storeToParent = new HashMap<>();
+        for (SyClosingStoreMaster s : closingStores) {
+            if (!"F".equals(s.getUseYn())) {
+                storeToParent.put(s.getStoreCode(), s.getDirectStoreCode());
+            }
+        }
+
+        Set<String> descendants = new HashSet<>();
+        Deque<String> queue = new ArrayDeque<>();
+        queue.add(storeCode);
+        while (!queue.isEmpty()) {
+            String cur = queue.poll();
+            if (!descendants.add(cur)) continue;
+            for (Map.Entry<String, String> entry : storeToParent.entrySet()) {
+                if (cur.equals(entry.getValue()) && !descendants.contains(entry.getKey())) {
+                    queue.add(entry.getKey());
+                }
+            }
+        }
+
+        if (descendants.isEmpty()) return Collections.emptySet();
+
+        return syClosingEmployeeMasterRepository
+                .findByPerformanceMonthAndDirectStoreCodeIn(performanceMonth, descendants)
+                .stream()
+                .map(SyClosingEmployeeMaster::getEmployeeCode)
+                .collect(Collectors.toSet());
     }
 }

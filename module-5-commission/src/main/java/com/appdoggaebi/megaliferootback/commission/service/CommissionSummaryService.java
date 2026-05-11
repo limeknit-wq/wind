@@ -4,12 +4,16 @@ import com.appdoggaebi.megaliferootback.commission.domain.dto.DtoCommissionSumma
 import com.appdoggaebi.megaliferootback.commission.domain.entity.CommissionSummaryEmployee;
 import com.appdoggaebi.megaliferootback.commission.domain.response.ResponseCommissionSummaryEmployeePage;
 import com.appdoggaebi.megaliferootback.commission.repository.CommissionSummaryEmployeeRepository;
+import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingEmployeeMaster;
+import com.appdoggaebi.megaliferootback.system.repository.SyClosingEmployeeMasterRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 @Slf4j
@@ -18,6 +22,7 @@ import java.util.List;
 public class CommissionSummaryService {
 
     private final CommissionSummaryEmployeeRepository commissionSummaryEmployeeRepository;
+    private final SyClosingEmployeeMasterRepository syClosingEmployeeMasterRepository;
 
     /**
      * 설계사별현황 - 업적년월 + 조직 필터로 수수료집계 조회
@@ -74,7 +79,8 @@ public class CommissionSummaryService {
     }
 
     /**
-     * 설계사별현황 - Response 래핑
+     * 설계사별현황 / 수당명세서 - Response 래핑
+     * activeOnly=true: SY_마감_사원마스터 최신월도 + 퇴직여부='F' 재직자만 반환 (수당명세서용)
      */
     public ResponseCommissionSummaryEmployeePage findByPerformanceMonthResponse(
             String performanceMonth,
@@ -84,14 +90,24 @@ public class CommissionSummaryService {
             String centerCode,
             String teamCode,
             String employeeCode,
+            boolean activeOnly,
             int page,
             int size) {
 
         ResponseCommissionSummaryEmployeePage response = new ResponseCommissionSummaryEmployeePage();
         try {
-            List<DtoCommissionSummaryEmployee> dtos = findByPerformanceMonth(
-                    performanceMonth, headquartersCode, branchCode, subBranchCode, centerCode, teamCode, employeeCode)
-                    .stream().map(DtoCommissionSummaryEmployee::new).toList();
+            List<CommissionSummaryEmployee> results = findByPerformanceMonth(
+                    performanceMonth, headquartersCode, branchCode, subBranchCode, centerCode, teamCode, employeeCode);
+
+            if (activeOnly) {
+                Set<String> activeEmployeeCodes = getActiveEmployeeCodes();
+                results = results.stream()
+                        .filter(s -> activeEmployeeCodes.contains(s.getEmployeeCode()))
+                        .collect(Collectors.toList());
+            }
+
+            List<DtoCommissionSummaryEmployee> dtos = results.stream()
+                    .map(DtoCommissionSummaryEmployee::new).toList();
             int totalElements = dtos.size();
             int totalPages = (int) Math.ceil((double) totalElements / size);
             int fromIndex = Math.min(page * size, totalElements);
@@ -109,6 +125,26 @@ public class CommissionSummaryService {
             response.setMessage(e.getMessage());
         }
         return response;
+    }
+
+    /**
+     * SY_마감_사원마스터 최신월도에서 퇴직여부='F'인 재직 사원코드 Set
+     */
+    private Set<String> getActiveEmployeeCodes() {
+        // 최신 월도 조회: findAll 후 max performanceMonth
+        List<SyClosingEmployeeMaster> all = syClosingEmployeeMasterRepository.findByPerformanceMonth(getLatestClosingMonth());
+        return all.stream()
+                .filter(e -> "F".equals(e.getResignedYn()))
+                .map(SyClosingEmployeeMaster::getEmployeeCode)
+                .collect(Collectors.toSet());
+    }
+
+    /**
+     * SY_마감_사원마스터 최신 월도 조회
+     */
+    private String getLatestClosingMonth() {
+        String maxMonth = syClosingEmployeeMasterRepository.findMaxPerformanceMonth();
+        return maxMonth != null ? maxMonth : "202604";
     }
 
     /**

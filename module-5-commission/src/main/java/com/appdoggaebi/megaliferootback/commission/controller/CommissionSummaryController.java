@@ -13,8 +13,9 @@ public class CommissionSummaryController {
     private final CommissionSummaryService commissionSummaryService;
 
     /**
-     * 설계사별현황 - 수수료집계 조회 (업적년월 + 조직 필터)
-     * GET /api/v1/commission/summary?performanceMonth=202603&headquartersCode=...&employeeCode=...
+     * 설계사별현황 / 수당명세서 - 수수료집계 조회 (업적년월 + 조직 필터)
+     * activeOnly=Y: SY_마감_사원마스터 최신월도 재직자만 반환 (수당명세서용)
+     * GET /api/v1/commission/summary?performanceMonth=202603&headquartersCode=...&activeOnly=Y
      */
     @GetMapping
     public ResponseCommissionSummaryEmployeePage getCommissionSummary(
@@ -26,6 +27,7 @@ public class CommissionSummaryController {
             @RequestParam(required = false) String centerCode,
             @RequestParam(required = false) String teamCode,
             @RequestParam(required = false) String employeeCode,
+            @RequestParam(required = false) String activeOnly,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10000") int size) {
 
@@ -34,7 +36,8 @@ public class CommissionSummaryController {
                 ? storeCode : headquartersCode;
 
         return commissionSummaryService.findByPerformanceMonthResponse(
-                performanceMonth, effectiveHqCode, branchCode, subBranchCode, centerCode, teamCode, employeeCode, page, size);
+                performanceMonth, effectiveHqCode, branchCode, subBranchCode, centerCode, teamCode, employeeCode,
+                "Y".equals(activeOnly), page, size);
     }
 
     /**

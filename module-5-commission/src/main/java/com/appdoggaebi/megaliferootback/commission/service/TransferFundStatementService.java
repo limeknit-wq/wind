@@ -8,9 +8,6 @@ import com.appdoggaebi.megaliferootback.commission.domain.response.ResponseCommi
 import com.appdoggaebi.megaliferootback.commission.domain.response.ResponseCommissionSummaryEmployeePage;
 import com.appdoggaebi.megaliferootback.commission.repository.CommissionPaymentBranchDetailRepository;
 import com.appdoggaebi.megaliferootback.commission.repository.CommissionSummaryEmployeeRepository;
-import com.appdoggaebi.megaliferootback.hr.domain.entity.Employee;
-import com.appdoggaebi.megaliferootback.hr.repository.EmployeeRepository;
-import com.appdoggaebi.megaliferootback.common.service.OrgFilterService;
 import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingStoreMaster;
 import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingEmployeeMaster;
 import com.appdoggaebi.megaliferootback.system.repository.SyClosingStoreMasterRepository;
@@ -32,14 +29,12 @@ public class TransferFundStatementService {
 
     private final CommissionSummaryEmployeeRepository summaryRepository;
     private final CommissionPaymentBranchDetailRepository branchDetailRepository;
-    private final EmployeeRepository employeeRepository;
-    private final OrgFilterService orgFilterService;
     private final SyClosingStoreMasterRepository syClosingStoreMasterRepository;
     private final SyClosingEmployeeMasterRepository syClosingEmployeeMasterRepository;
 
     /**
      * 배치명세 조회 (수수료지급_지사상세)
-     * Employee 조인으로 조직/급별 필터 적용
+     * SY_마감_사원마스터 기반 조직/급별 필터 적용
      */
     public ResponseCommissionPaymentBranchDetailPage findBatchDetail(
             String performanceMonth,
@@ -55,9 +50,9 @@ public class TransferFundStatementService {
         try {
             List<CommissionPaymentBranchDetail> details = branchDetailRepository.findByPerformanceMonth(performanceMonth);
 
-            // Employee 조인으로 조직/급별 필터링
+            // SY_마감_사원마스터 기반 조직/급별 필터링
             Set<String> filteredEmployeeCodes = getFilteredEmployeeCodes(
-                    headquartersCode, branchCode, subBranchCode, teamCode, commissionGrade);
+                    performanceMonth, headquartersCode, branchCode, subBranchCode, teamCode, commissionGrade);
 
             List<CommissionPaymentBranchDetail> filtered = details;
             if (filteredEmployeeCodes != null) {
@@ -98,7 +93,7 @@ public class TransferFundStatementService {
 
     /**
      * 월별 정산 명세서 조회 (수수료집계_사원)
-     * Employee 조인으로 급별 필터 적용
+     * SY_마감_사원마스터 기반 급별 필터 적용
      */
     public ResponseCommissionSummaryEmployeePage findMonthlySettlement(
             String performanceMonth,
@@ -114,24 +109,22 @@ public class TransferFundStatementService {
 
         ResponseCommissionSummaryEmployeePage response = new ResponseCommissionSummaryEmployeePage();
         try {
-            // 조직필터: 마감 스냅샷(SY_마감_사원마스터) 기반 사원코드 + headquartersCode 합집합
+            // 조직필터: 마감 스냅샷(SY_마감_사원마스터 + SY_마감_점포마스터) 기반
             List<CommissionSummaryEmployee> summaries;
             if (storeCode != null && !storeCode.isBlank()) {
-                // 1) 마감 스냅샷 기반 사원코드
+                // 마감 스냅샷 기반 사원코드 + 마감 점포 BFS 하위코드
                 Set<String> snapshotCodes = getSnapshotEmpCodes(storeCode, performanceMonth);
-                // 2) BFS 하위 점포코드 (headquartersCode IN 필터용)
-                Set<String> descendantCodes = orgFilterService.findDescendantStoreCodes(storeCode);
+                Set<String> descendantCodes = getClosingStoreDescendants(storeCode, performanceMonth);
 
                 List<CommissionSummaryEmployee> all = summaryRepository.findByPerformanceMonth(performanceMonth);
                 summaries = all.stream()
                         .filter(s -> {
-                            // headquartersCode가 하위점포에 포함되거나, 사원코드가 마감스냅샷에 포함
                             boolean hqMatch = descendantCodes.contains(s.getHeadquartersCode());
                             boolean empMatch = snapshotCodes != null && snapshotCodes.contains(s.getEmployeeCode());
                             return hqMatch || empMatch;
                         })
                         .collect(Collectors.toList());
-                log.info("[PERF-TRANSFER] 조직필터: hq하위점포={}개, 스냅샷사원={}명, 결과={}건",
+                log.info("[PERF-TRANSFER] 조직필터(마감스냅샷): 하위점포={}개, 스냅샷사원={}명, 결과={}건",
                         descendantCodes.size(),
                         snapshotCodes != null ? snapshotCodes.size() : 0,
                         summaries.size());
@@ -140,9 +133,9 @@ public class TransferFundStatementService {
                         performanceMonth, headquartersCode, branchCode, subBranchCode, centerCode, teamCode);
             }
 
-            // 급별 필터 (Employee 조인)
+            // 급별 필터 (SY_마감_사원마스터)
             if (commissionGrade != null) {
-                Set<String> gradedCodes = getEmployeeCodesByGrade(commissionGrade);
+                Set<String> gradedCodes = getEmployeeCodesByGrade(performanceMonth, commissionGrade);
                 if (gradedCodes != null) {
                     summaries = summaries.stream()
                             .filter(s -> gradedCodes.contains(s.getEmployeeCode()))
@@ -182,9 +175,10 @@ public class TransferFundStatementService {
     // ──────────── private helpers ────────────
 
     /**
-     * Employee 테이블에서 조직/급별 조건에 맞는 사원코드 집합 반환
+     * SY_마감_사원마스터 기반 조직/급별 조건에 맞는 사원코드 집합 반환
      */
     private Set<String> getFilteredEmployeeCodes(
+            String performanceMonth,
             String headquartersCode, String branchCode, String subBranchCode,
             String teamCode, Integer commissionGrade) {
 
@@ -194,19 +188,33 @@ public class TransferFundStatementService {
 
         if (!hasOrgFilter && !hasGradeFilter) return null;
 
-        List<Employee> employees;
-        if (teamCode != null) {
-            employees = employeeRepository.findAll().stream()
-                    .filter(e -> teamCode.equals(e.getTeamCode())).toList();
-        } else if (subBranchCode != null) {
-            employees = employeeRepository.findAll().stream()
-                    .filter(e -> subBranchCode.equals(e.getSubBranchCode())).toList();
-        } else if (branchCode != null) {
-            employees = employeeRepository.findByBranchCode(branchCode);
-        } else if (headquartersCode != null) {
-            employees = employeeRepository.findByHeadquartersCode(headquartersCode);
+        List<SyClosingEmployeeMaster> employees;
+
+        if (hasOrgFilter) {
+            // 가장 구체적인 조직 코드로 마감 점포 BFS
+            String targetStoreCode = teamCode != null ? teamCode
+                    : subBranchCode != null ? subBranchCode
+                    : branchCode != null ? branchCode
+                    : headquartersCode;
+
+            Set<String> descendants = getClosingStoreDescendants(targetStoreCode, performanceMonth);
+            if (!descendants.isEmpty()) {
+                employees = syClosingEmployeeMasterRepository
+                        .findByPerformanceMonthAndDirectStoreCodeIn(performanceMonth, descendants);
+            } else {
+                // 폴백: 전체 조회 후 필드 매칭
+                employees = syClosingEmployeeMasterRepository.findByPerformanceMonth(performanceMonth);
+                employees = employees.stream()
+                        .filter(e -> {
+                            if (teamCode != null) return teamCode.equals(e.getTeamCode());
+                            if (subBranchCode != null) return subBranchCode.equals(e.getSubBranchCode());
+                            if (headquartersCode != null) return headquartersCode.equals(e.getHeadquartersCode());
+                            return true;
+                        })
+                        .collect(Collectors.toList());
+            }
         } else {
-            employees = employeeRepository.findAll();
+            employees = syClosingEmployeeMasterRepository.findByPerformanceMonth(performanceMonth);
         }
 
         if (hasGradeFilter) {
@@ -216,17 +224,17 @@ public class TransferFundStatementService {
         }
 
         return employees.stream()
-                .map(Employee::getEmployeeCode)
+                .map(SyClosingEmployeeMaster::getEmployeeCode)
                 .collect(Collectors.toSet());
     }
 
     /**
-     * 급별로만 필터링
+     * SY_마감_사원마스터 기반 급별 필터링
      */
-    private Set<String> getEmployeeCodesByGrade(Integer commissionGrade) {
-        return employeeRepository.findAll().stream()
+    private Set<String> getEmployeeCodesByGrade(String performanceMonth, Integer commissionGrade) {
+        return syClosingEmployeeMasterRepository.findByPerformanceMonth(performanceMonth).stream()
                 .filter(e -> commissionGrade.equals(e.getCommissionGrade()))
-                .map(Employee::getEmployeeCode)
+                .map(SyClosingEmployeeMaster::getEmployeeCode)
                 .collect(Collectors.toSet());
     }
 
@@ -330,18 +338,15 @@ public class TransferFundStatementService {
     }
 
     /**
-     * 마감 스냅샷(SY_마감_사원마스터) 기반 사원코드 조회.
-     * 점포 계층: SY_마감_점포마스터 (해당 월도, 사용여부='Y')로 BFS
-     * 사원 매핑: SY_마감_사원마스터 (해당 월도, 퇴직여부≠'Y'/'T')
+     * SY_마감_점포마스터 BFS로 하위 점포코드 집합 반환
      */
-    private Set<String> getSnapshotEmpCodes(String storeCode, String performanceMonth) {
-        if (storeCode == null || storeCode.isBlank() || performanceMonth == null) return null;
+    private Set<String> getClosingStoreDescendants(String storeCode, String performanceMonth) {
+        if (storeCode == null || storeCode.isBlank() || performanceMonth == null) return Collections.emptySet();
 
-        // 1. 마감 점포 스냅샷으로 BFS
         List<SyClosingStoreMaster> closingStores = syClosingStoreMasterRepository.findByPerformanceMonth(performanceMonth);
         if (closingStores.isEmpty()) {
-            log.debug("마감 점포 스냅샷 없음 (월도={}), 폴백", performanceMonth);
-            return null;
+            log.debug("마감 점포 스냅샷 없음 (월도={})", performanceMonth);
+            return Collections.emptySet();
         }
 
         Map<String, String> storeToParent = new HashMap<>();
@@ -363,10 +368,17 @@ public class TransferFundStatementService {
                 }
             }
         }
+        return descendants;
+    }
 
+    /**
+     * 마감 스냅샷(SY_마감_사원마스터) 기반 사원코드 조회.
+     * 수수료 정산은 퇴직자도 포함 (퇴직 전 수수료 정산 필요)
+     */
+    private Set<String> getSnapshotEmpCodes(String storeCode, String performanceMonth) {
+        Set<String> descendants = getClosingStoreDescendants(storeCode, performanceMonth);
         if (descendants.isEmpty()) return null;
 
-        // 2. 마감 사원 스냅샷에서 해당 점포 소속 사원 조회
         List<SyClosingEmployeeMaster> employees =
                 syClosingEmployeeMasterRepository.findByPerformanceMonthAndDirectStoreCodeIn(performanceMonth, descendants);
 
@@ -375,7 +387,6 @@ public class TransferFundStatementService {
             return null;
         }
 
-        // 수수료 정산은 퇴직자도 포함 (퇴직 전 수수료 정산 필요)
         Set<String> result = employees.stream()
                 .map(SyClosingEmployeeMaster::getEmployeeCode)
                 .collect(Collectors.toSet());
