@@ -13,6 +13,8 @@ import com.appdoggaebi.megaliferootback.system.domain.entity.QSyClosingStoreMast
 import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingEmployeeMaster;
 import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingStoreMaster;
 import com.querydsl.core.BooleanBuilder;
+import com.querydsl.core.types.dsl.Expressions;
+import com.querydsl.core.types.dsl.StringExpression;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import jakarta.persistence.EntityManager;
 import lombok.extern.slf4j.Slf4j;
@@ -85,13 +87,15 @@ public class StatsQueryRepository {
             where.and(q.partnerCompany.eq(partnerCompany));
         }
         if (StringUtils.hasText(contractDateFrom)) {
-            // DB 계약일자는 YYYYMMDD 또는 YYYY-MM-DD 형태 혼재 가능 → 양쪽 지원
-            String fromNorm = normalizeDate(contractDateFrom);
-            where.and(q.contractDate.goe(fromNorm));
+            // DB 계약일자가 YYYYMMDD 또는 YYYY-MM-DD 혼재 → 하이픈 제거 후 YYYYMMDD로 비교
+            String fromClean = contractDateFrom.replace("-", "");
+            StringExpression dateNorm = Expressions.stringTemplate("REPLACE({0}, '-', '')", q.contractDate);
+            where.and(dateNorm.goe(fromClean));
         }
         if (StringUtils.hasText(contractDateTo)) {
-            String toNorm = normalizeDate(contractDateTo);
-            where.and(q.contractDate.loe(toNorm));
+            String toClean = contractDateTo.replace("-", "");
+            StringExpression dateNorm = Expressions.stringTemplate("REPLACE({0}, '-', '')", q.contractDate);
+            where.and(dateNorm.loe(toClean));
         }
         return where;
     }
@@ -271,6 +275,10 @@ public class StatsQueryRepository {
      * - isCurrent=false: 계약상태 NOT IN ('C02','C04','C09','C11')
      * - 납입주기 IN ('월납','6월납','연납','년납')
      */
+    /**
+     * 계약마스터 조회 (수금사원코드 OR 모집사원코드 합집합, 청크 분할)
+     * MegaNet SP와 동일하게 양쪽 사원코드로 조회 후 composite key로 중복 제거
+     */
     public List<ContractMaster> findContractsForRanking(
             Set<String> employeeCodes, String dateFrom, String dateTo, boolean isCurrent) {
 
@@ -291,9 +299,10 @@ public class StatsQueryRepository {
         }
 
         List<String> codeList = new ArrayList<>(employeeCodes);
-        List<ContractMaster> result = new ArrayList<>();
+        Map<String, ContractMaster> resultMap = new HashMap<>();
         long start = System.currentTimeMillis();
 
+        // 수금사원코드 기준
         for (int i = 0; i < codeList.size(); i += CHUNK_SIZE) {
             List<String> chunk = codeList.subList(i, Math.min(i + CHUNK_SIZE, codeList.size()));
             BooleanBuilder where = new BooleanBuilder();
@@ -305,9 +314,33 @@ public class StatsQueryRepository {
             } else {
                 where.and(q.contractStatus.notIn(excludedStatuses));
             }
-            result.addAll(queryFactory.selectFrom(q).where(where).fetch());
+            for (ContractMaster cm : queryFactory.selectFrom(q).where(where).fetch()) {
+                String key = (cm.getInsuranceCompanyCode() != null ? cm.getInsuranceCompanyCode() : "") + "|" +
+                        (cm.getPolicyNumber() != null ? cm.getPolicyNumber() : "");
+                resultMap.putIfAbsent(key, cm);
+            }
         }
 
+        // 모집사원코드 기준
+        for (int i = 0; i < codeList.size(); i += CHUNK_SIZE) {
+            List<String> chunk = codeList.subList(i, Math.min(i + CHUNK_SIZE, codeList.size()));
+            BooleanBuilder where = new BooleanBuilder();
+            where.and(q.recruitEmployeeCode.in(chunk));
+            where.and(q.contractDate.between(dateFrom, dateTo));
+            where.and(q.paymentCycle.in(allowedPaymentCycles));
+            if (isCurrent) {
+                where.and(q.contractStatus.eq("C01"));
+            } else {
+                where.and(q.contractStatus.notIn(excludedStatuses));
+            }
+            for (ContractMaster cm : queryFactory.selectFrom(q).where(where).fetch()) {
+                String key = (cm.getInsuranceCompanyCode() != null ? cm.getInsuranceCompanyCode() : "") + "|" +
+                        (cm.getPolicyNumber() != null ? cm.getPolicyNumber() : "");
+                resultMap.putIfAbsent(key, cm);
+            }
+        }
+
+        List<ContractMaster> result = new ArrayList<>(resultMap.values());
         log.debug("[PERF-Stats-QDsl] findContractsForRanking: {}건, {}ms (empCodes={}, {}-{}, current={})",
                 result.size(), System.currentTimeMillis() - start,
                 employeeCodes.size(), dateFrom, dateTo, isCurrent);
