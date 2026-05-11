@@ -13,7 +13,7 @@ import type {
 export const commissionApi = {
   // ── Summary endpoints (/api/v1/commission/summary) ──
 
-  /** 설계사별현황 - 수수료집계 조회 (업적년월 + 조직 필터) */
+  /** 설계사별현황 / 수당명세서 - 수수료집계 조회 (업적년월 + 조직 필터) */
   getSummary: (params?: {
     storeCode?: string;
     performanceMonth?: string;
@@ -23,6 +23,7 @@ export const commissionApi = {
     centerCode?: string;
     teamCode?: string;
     employeeCode?: string;
+    activeOnly?: string;
     page?: number;
     size?: number;
   }) => apiClient.get<PageResponse<CommissionSummaryEmployee>>('/v1/commission/summary', { params }),

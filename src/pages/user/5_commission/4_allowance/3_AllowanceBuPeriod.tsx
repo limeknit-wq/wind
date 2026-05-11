@@ -31,8 +31,16 @@ export default function AllowanceBuPeriod() {
   const [totalCount, setTotalCount] = useState(0);
   const [viewMonth, setViewMonth] = useState('');
 
-  const handleSearch = () => {
-    // TODO: connect to allowance BU period API when available
+  const handleSearch = async () => {
+    const storeCode = getStoreCode(orgValues);
+    const res = await commissionApi.getSummary({
+      performanceMonth: viewMonth.replace('-', ''),
+      storeCode: storeCode || undefined,
+      activeOnly: 'Y',
+      size: 10000,
+    });
+    setData(res.data.content || []);
+    setTotalCount(res.data.totalElements || 0);
   };
 
   return (

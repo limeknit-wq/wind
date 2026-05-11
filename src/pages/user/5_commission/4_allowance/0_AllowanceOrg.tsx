@@ -32,8 +32,16 @@ export default function AllowanceOrg() {
   const [startMonth, setStartMonth] = useState('');
   const [endMonth, setEndMonth] = useState('');
 
-  const handleSearch = () => {
-    // TODO: connect to allowance API when available
+  const handleSearch = async () => {
+    const storeCode = getStoreCode(orgValues);
+    const res = await commissionApi.getSummary({
+      performanceMonth: startMonth.replace('-', ''),
+      storeCode: storeCode || undefined,
+      activeOnly: 'Y',
+      size: 10000,
+    });
+    setData(res.data.content || []);
+    setTotalCount(res.data.totalElements || 0);
   };
 
   return (

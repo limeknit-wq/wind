@@ -4,6 +4,7 @@ import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
 import { MonthFilter } from '../../../../components/shared/FilterField';
+import { commissionApi } from '../../../../api/5_commission';
 
 const columns = [
   { key: 'performanceMonth', label: '업적월', width: 70 },
@@ -29,8 +30,13 @@ export default function AllowancePersonal() {
   const [startMonth, setStartMonth] = useState('');
   const [endMonth, setEndMonth] = useState('');
 
-  const handleSearch = () => {
-    // TODO: connect to personal allowance API when available
+  const handleSearch = async () => {
+    const res = await commissionApi.getPersonalSummary({
+      startMonth: startMonth.replace('-', ''),
+      endMonth: endMonth.replace('-', ''),
+    });
+    setData(res.data.content || []);
+    setTotalCount(res.data.totalElements || 0);
   };
 
   return (
