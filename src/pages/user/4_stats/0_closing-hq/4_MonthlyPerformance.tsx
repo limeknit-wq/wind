@@ -29,9 +29,9 @@ const INSURER_TYPE_OPTIONS = [
 const INSURANCE_COMPANY_NAMES: Record<string, string> = {
   ISR101: '교보생명', ISR102: 'DB생명', ISR103: '동양생명', ISR104: '흥국생명',
   ISR105: 'KDB생명', ISR106: '미래에셋생명', ISR107: '한화생명', ISR108: '삼성생명',
-  ISR109: 'AIA생명', ISR110: 'ABL생명', ISR112: '메트라이프', ISR113: 'iM라이프',
-  ISR114: '라이나생명', ISR115: 'PCA생명', ISR116: 'NH생명', ISR117: '푸본현대생명',
-  ISR118: '신한라이프', ISR119: 'KB라이프', ISR120: '처브라이프생명', ISR121: '푸르덴셜생명',
+  ISR109: 'AIA생명', ISR110: 'ABL생명', ISR111: '(구)신한생명', ISR112: '메트라이프',
+  ISR113: 'iM라이프', ISR114: '라이나생명', ISR116: 'NH생명', ISR117: '푸본현대생명',
+  ISR118: '신한라이프', ISR119: 'KB생명', ISR120: '처브라이프생명', ISR121: '푸르덴셜생명',
   ISR122: 'IBK연금', ISR124: '카디프생명', ISR126: '하나생명',
   ISR201: 'KB손보', ISR202: 'DB손보', ISR203: 'MG손보', ISR204: 'AIG손보',
   ISR205: '메리츠화재', ISR206: '한화손보', ISR207: '현대해상', ISR208: '흥국화재',
@@ -39,18 +39,20 @@ const INSURANCE_COMPANY_NAMES: Record<string, string> = {
   ISR213: '라이나손보',
 };
 
-const baseColumns = [
-  { key: 'label', label: '구분', width: 90 },
-  {
-    key: 'totalGroup', label: '생보합계',
-    children: [
-      { key: 'totalCount', label: '건수', width: 50, align: 'right' as const },
-      { key: 'totalMonthlyPremium', label: '월납화보험료', width: 90, align: 'right' as const },
-      { key: 'totalFirstPremium', label: '월초보험료', width: 90, align: 'right' as const },
-      { key: 'totalConverted', label: '환산1', width: 80, align: 'right' as const },
-    ],
-  },
+/** txt 기준 생보 보험사 표시 순서 (22개, 하나생명 없음) */
+const LIFE_ISR_ORDER = [
+  'ISR107', 'ISR106', 'ISR102', 'ISR103', 'ISR111', 'ISR108', 'ISR101',
+  'ISR105', 'ISR112', 'ISR109', 'ISR104', 'ISR114', 'ISR110', 'ISR116',
+  'ISR113', 'ISR122', 'ISR119', 'ISR118', 'ISR121', 'ISR120', 'ISR124', 'ISR117',
 ];
+
+/** 손보 보험사 표시 순서 */
+const NON_LIFE_ISR_ORDER = [
+  'ISR201', 'ISR202', 'ISR203', 'ISR204', 'ISR205', 'ISR206', 'ISR207',
+  'ISR208', 'ISR209', 'ISR210', 'ISR211', 'ISR212', 'ISR213',
+];
+
+const ISR_DISPLAY_ORDER = [...LIFE_ISR_ORDER, ...NON_LIFE_ISR_ORDER];
 
 export default function MonthlyPerformance() {
   const [rawData, setRawData] = useState<any[]>([]);
@@ -74,18 +76,13 @@ export default function MonthlyPerformance() {
   }, [insurerType]);
   const [employeeCode, setEmployeeCode] = useState('');
 
-  const isrCodes = useMemo(() => {
-    const codes = new Set<string>();
-    rawData.forEach((row: any) => {
-      if (row.insuranceData) {
-        Object.keys(row.insuranceData).forEach((k) => codes.add(k));
-      }
-    });
-    return Array.from(codes).sort();
-  }, [rawData]);
-
-  const columns = useMemo(() => {
-    const isrColumns = isrCodes.map((code) => ({
+  // 보험사 필터에 따라 고정 보험사 컬럼 결정
+  const isrColumns = useMemo(() => {
+    let codes: string[];
+    if (insurerType === '생보') codes = LIFE_ISR_ORDER;
+    else if (insurerType === '손보') codes = NON_LIFE_ISR_ORDER;
+    else codes = ISR_DISPLAY_ORDER;
+    return codes.map((code) => ({
       key: `isr_${code}`,
       label: INSURANCE_COMPANY_NAMES[code] || code,
       children: [
@@ -95,8 +92,23 @@ export default function MonthlyPerformance() {
         { key: `isr_${code}_converted`, label: '환산1', width: 70, align: 'right' as const },
       ],
     }));
+  }, [insurerType]);
+
+  const columns = useMemo(() => {
+    const baseColumns = [
+      { key: 'label', label: '구분', width: 90 },
+      {
+        key: 'totalGroup', label: '생보합계',
+        children: [
+          { key: 'totalCount', label: '건수', width: 50, align: 'right' as const },
+          { key: 'totalMonthlyPremium', label: '월납화보험료', width: 90, align: 'right' as const },
+          { key: 'totalFirstPremium', label: '월초보험료', width: 90, align: 'right' as const },
+          { key: 'totalConverted', label: '환산1', width: 80, align: 'right' as const },
+        ],
+      },
+    ];
     return [...baseColumns, ...isrColumns];
-  }, [isrCodes]);
+  }, [isrColumns]);
 
   const fetchData = async () => {
     try {
