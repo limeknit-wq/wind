@@ -3360,7 +3360,14 @@ public class StatsService {
         AtomicInteger rankCounter = new AtomicInteger(1);
         rankings.forEach(dto -> dto.setRank(rankCounter.getAndIncrement()));
 
-        log.info("[PERF-DeptRank] 총: {}ms, 결과={}행", System.currentTimeMillis() - t0, rankings.size());
+        long tEnd = System.currentTimeMillis();
+        String perfMsg = String.format("[PERF] 총=%dms, empResolve=%dms, snapshot=%dms, CM=%dms, closingMap=%dms, empMap=%dms, 결과=%d행",
+                tEnd - t0, t1 - t0, t2 - t1, t3 - t2, t4 - t3, t5 - t4, rankings.size());
+        log.info("[PERF-DeptRank] " + perfMsg);
+        // 임시: 디버그용 타이밍 정보를 첫 번째 DTO의 center에 기록
+        if (!rankings.isEmpty()) {
+            rankings.get(0).setCenter(perfMsg);
+        }
         return rankings;
     }
 
