@@ -2,14 +2,6 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { authApi } from '../../api/auth';
 
-// FC 테스트 계정의 표시명 매핑 (백엔드 사원마스터에 한글성명이 없어 임시로 프론트에서 처리)
-const FC_DISPLAY_NAMES: Record<string, string> = {
-  'fc-admin': 'FC 관리자',
-  'fc-test1': 'FC 테스트계정01',
-  'fc-test2': 'FC 테스트계정02',
-  'fc-test3': 'FC 테스트계정03',
-};
-
 export default function LoginPage() {
   const navigate = useNavigate();
   const [id, setId] = useState('');
@@ -24,16 +16,6 @@ export default function LoginPage() {
       setError('아이디와 비밀번호를 입력해주세요.');
       return;
     }
-    // 개발용 admin 우회 (백엔드 호출 안 함)
-    if (id === 'admin' && password === 'Rlarlska1!') {
-      const devUser = { idUser: 'admin', noEmp: 'ADM001', name: '관리자', authority: 'ADMIN', admin: true };
-      sessionStorage.setItem('token', 'dev-token');
-      sessionStorage.setItem('user', JSON.stringify(devUser));
-      sessionStorage.setItem('splashType', 'video');
-      window.location.href = '/';
-      return;
-    }
-    // 실제 백엔드 로그인
     try {
       const res = await authApi.login(id, password);
       const data = res.data;
@@ -45,7 +27,7 @@ export default function LoginPage() {
       sessionStorage.setItem('user', JSON.stringify({
         idUser: data.idUser,
         noEmp: data.noEmp,
-        name: FC_DISPLAY_NAMES[data.idUser] || data.name,
+        name: data.name,
         authority: data.authority,
         admin: data.admin,
       }));

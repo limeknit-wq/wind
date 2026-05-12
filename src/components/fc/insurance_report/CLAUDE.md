@@ -162,17 +162,19 @@ if (typeof g.Buffer === 'undefined') g.Buffer = Buffer
 
 ## 외부 API
 
-### Codef
-- **NHIS 건강검진** (`/v1/kr/public/mw/health-checkup/nhis/0002`): `loginType=5` 간편인증 (KakaoTalk/PASS/Naver/Toss/Samsung/KB/신한/NH)
-- **credit4u 계약정보** (`/v1/kr/insurance/0001/credit4u/contract-info`): credit4u 자체 ID/비번 + SMS/PASS 인증
-- **vite.config.ts proxy**: `/codef-oauth`(Basic Auth 자동 주입), `/codef-api` — 브라우저에 client_secret 노출 방지
+모든 외부 API 호출은 **백엔드 module-100-fc 프록시 경유**. 클라이언트는 키/시크릿/RSA 암호화/프롬프트/폴백 로직을 알 필요 없음.
 
-### Gemini API (사주풀이)
-- 직접 호출 (`generativelanguage.googleapis.com/v1beta/models/{model}:generateContent`)
-- 폴백 체인: `gemini-2.5-flash` (즉시) → `gemini-2.5-flash` (1.5초 대기 후) → `gemini-2.5-pro` (최종)
-- 응답: JSON 모드 (`responseMimeType: 'application/json'`)
-- 후처리: 한자 제거 (`stripHanja`) — Pretendard 폰트가 한자 글리프 누락이라 깨짐 방지
-- 환경변수: `VITE_GEMINI_API_KEY` (개발 단계 클라이언트 직접 호출, 운영은 백엔드 프록시로 이전 예정)
+### Codef (백엔드 프록시)
+- **NHIS 건강검진**: `POST /api/v1/planner/codef/health/{start,resume}`
+- **credit4u 계약정보**: `POST /api/v1/planner/codef/contract/{start,resume}`
+- 응답 body 는 CODEF 원본(`{result, data}`) 그대로 — `api/codef.ts` 의 `isSuccess`/`isContinue2Way` 그대로 사용
+- 비밀번호는 평문으로 보내고 백엔드가 RSA 암호화 (jsencrypt 제거됨)
+
+### Gemini 사주풀이 (백엔드 프록시)
+- **엔드포인트**: `POST /api/v1/planner/ai/saju`
+- **입력**: `engines/saju-engine.ts` 의 `buildPromptContext()` 결과 (검진/위험도/보장갭 요약 JSON)
+- 백엔드 책임: 프롬프트 텍스트 조립, `gemini-2.5-flash → flash 재시도 → pro` 폴백, JSON 응답 파싱, 한자 제거 후처리
+- API 키는 백엔드 `secrets-fc.yml` 에 격리 (`VITE_GEMINI_API_KEY` 제거됨)
 
 ---
 
@@ -199,19 +201,14 @@ A4 한 페이지에 안 들어가는 콘텐츠는 명시적으로 여러 `<Page>
 
 ## 환경 변수 (.env.local)
 
-```
-CODEF_CLIENT_ID=...                  # vite proxy에서만 사용 (브라우저 노출 X)
-CODEF_CLIENT_SECRET=...              # vite proxy에서만 사용
-VITE_CODEF_PUBLIC_KEY=...            # credit4u 비번 RSA 암호화용 (공개키 안전)
-VITE_GEMINI_API_KEY=...              # 사주풀이 (개발 단계, 운영은 백엔드 프록시)
-```
+CODEF / Gemini 관련 키는 모두 **백엔드 `module-100-fc/secrets-fc.yml`** 로 이관됨. 프론트에는 더 이상 필요 없음.
 
 ---
 
-## 향후 작업 (운영 진입 전)
+## 향후 작업
 
-- [ ] Gemini API 키 백엔드 프록시로 이전
-- [ ] CODEF client_secret 백엔드 프록시로 이전 (vite proxy는 dev 전용)
+- [x] ~~Gemini API 키 백엔드 프록시로 이전~~ (완료)
+- [x] ~~CODEF client_secret 백엔드 프록시로 이전~~ (완료)
 - [ ] 의료 마이데이터 (진료내역) 통합 시 사주풀이/추천 인사이트 강화
 - [ ] 매월 갱신: `monthly-products-data.ts` (보험사 GA소식지 배포 후)
 

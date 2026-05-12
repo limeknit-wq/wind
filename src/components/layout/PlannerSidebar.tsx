@@ -20,7 +20,7 @@ const menuItems: MenuItem[] = [
   { icon: 'dashboard', label: '대시보드', path: '/planner/dashboard' },
   {
     icon: 'campaign',
-    label: '주요 소식 & 공지사항',
+    label: '공지사항 & 1:1 문의',
     path: '/planner/notice',
     subItems: [
       { label: '공지사항', key: 'notice', path: '/planner/notice' },
@@ -67,10 +67,11 @@ const menuItems: MenuItem[] = [
   { icon: 'shield', label: '보험히어로', path: '/planner/hero' },
   {
     icon: 'science',
-    label: '개발자 테스트',
+    label: '실험실',
     path: '/planner/dev-test',
     subItems: [
-      { label: '종완 테스트', key: 'jongwan', path: '/planner/dev-test/jongwan' },
+      { label: '보고서 산출', key: 'jongwan', path: '/planner/dev-test/jongwan' },
+      { label: '상담 경로 최적화', key: 'consultation', path: '/planner/dev-test/consultation' },
     ],
   },
   { icon: 'settings', label: '설정', path: '/planner/settings' },
@@ -228,7 +229,7 @@ export default function PlannerSidebar() {
             <img src="/claim/fccl-user-avatar.png" alt="사용자 프로필" width={40} height={40} style={{ borderRadius: '50%', objectFit: 'cover', display: 'block' }} />
           </div>
           <div className="ps-user-info">
-            <span className="ps-user-name">{user?.name || '김사라'} 팀장</span>
+            <span className="ps-user-name">{user?.name || '김사라'}</span>
             <span className="ps-user-role">영업 1팀</span>
           </div>
           <button className="ps-logout-btn" onClick={logout} title="로그아웃">
