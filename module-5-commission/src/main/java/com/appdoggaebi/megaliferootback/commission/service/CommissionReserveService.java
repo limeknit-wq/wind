@@ -1,6 +1,6 @@
 package com.appdoggaebi.megaliferootback.commission.service;
 
-import com.appdoggaebi.megaliferootback.commission.domain.dto.DtoCommissionAccumulation;
+import com.appdoggaebi.megaliferootback.commission.domain.dto.Dto1_CommissionAccumulation;
 import com.appdoggaebi.megaliferootback.commission.domain.entity.CommissionAccumulation;
 import com.appdoggaebi.megaliferootback.commission.domain.response.ResponseCommissionAccumulationPage;
 import com.appdoggaebi.megaliferootback.commission.repository.CommissionAccumulationRepository;
@@ -120,8 +120,8 @@ public class CommissionReserveService {
                 }
             }
 
-            List<DtoCommissionAccumulation> dtos = latestByEmployee.values().stream()
-                    .map(DtoCommissionAccumulation::new).toList();
+            List<Dto1_CommissionAccumulation> dtos = latestByEmployee.values().stream()
+                    .map(Dto1_CommissionAccumulation::new).toList();
             enrichAccumulationNames(dtos);
             log.info("[PERF-RESERVE] 조회: {}ms, 전체={}건, 사원별={}건", System.currentTimeMillis() - t0, all.size(), dtos.size());
 
@@ -144,11 +144,11 @@ public class CommissionReserveService {
         return response;
     }
 
-    private void enrichAccumulationNames(List<DtoCommissionAccumulation> dtos) {
+    private void enrichAccumulationNames(List<Dto1_CommissionAccumulation> dtos) {
         if (dtos.isEmpty()) return;
         String latestMonth = syClosingEmployeeMasterRepository.findMaxPerformanceMonth();
         if (latestMonth == null) latestMonth = "202604";
-        Set<String> empCodes = dtos.stream().map(DtoCommissionAccumulation::getEmployeeCode).collect(Collectors.toSet());
+        Set<String> empCodes = dtos.stream().map(Dto1_CommissionAccumulation::getEmployeeCode).collect(Collectors.toSet());
         List<String> codeList = new ArrayList<>(empCodes);
         Map<String, SyClosingEmployeeMaster> empMap = new HashMap<>();
         for (int i = 0; i < codeList.size(); i += 2000) {
@@ -156,7 +156,7 @@ public class CommissionReserveService {
             syClosingEmployeeMasterRepository.findByPerformanceMonthAndEmployeeCodeIn(latestMonth, chunk)
                     .forEach(e -> empMap.put(e.getEmployeeCode(), e));
         }
-        for (DtoCommissionAccumulation dto : dtos) {
+        for (Dto1_CommissionAccumulation dto : dtos) {
             SyClosingEmployeeMaster emp = empMap.get(dto.getEmployeeCode());
             if (emp != null) {
                 dto.setEmployeeName(emp.getEmployeeName());

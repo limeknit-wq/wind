@@ -1,8 +1,8 @@
 package com.appdoggaebi.megaliferootback.commission.service;
 
-import com.appdoggaebi.megaliferootback.commission.domain.dto.DtoCommissionDetailEmployee;
-import com.appdoggaebi.megaliferootback.commission.domain.dto.DtoPayPaymentByItem;
-import com.appdoggaebi.megaliferootback.commission.domain.dto.DtoPayPaymentByPolicy;
+import com.appdoggaebi.megaliferootback.commission.domain.dto.Dto1_CommissionDetailEmployee;
+import com.appdoggaebi.megaliferootback.commission.domain.dto.Dto1_PayPaymentByItem;
+import com.appdoggaebi.megaliferootback.commission.domain.dto.Dto1_PayPaymentByPolicy;
 import com.appdoggaebi.megaliferootback.commission.domain.entity.CommissionDetailEmployee;
 import com.appdoggaebi.megaliferootback.commission.domain.entity.PayPaymentCommissionONameByItem;
 import com.appdoggaebi.megaliferootback.commission.domain.entity.PayPaymentCommissionPolicyNumber2ByItem;
@@ -181,8 +181,8 @@ public class CommissionPaymentService {
 
         ResponsePayPaymentByItemPage response = new ResponsePayPaymentByItemPage();
         try {
-            List<DtoPayPaymentByItem> dtos = searchPaymentByAgent(paymentMonth, employeeCode, commissionCode)
-                    .stream().map(DtoPayPaymentByItem::new).toList();
+            List<Dto1_PayPaymentByItem> dtos = searchPaymentByAgent(paymentMonth, employeeCode, commissionCode)
+                    .stream().map(Dto1_PayPaymentByItem::new).toList();
             int totalElements = dtos.size();
             int totalPages = (int) Math.ceil((double) totalElements / size);
             int fromIndex = Math.min(page * size, totalElements);
@@ -215,8 +215,8 @@ public class CommissionPaymentService {
 
         ResponsePayPaymentByPolicyPage response = new ResponsePayPaymentByPolicyPage();
         try {
-            List<DtoPayPaymentByPolicy> dtos = searchPaymentByPolicy(paymentMonth, employeeCode, policyNumber, commissionCode)
-                    .stream().map(DtoPayPaymentByPolicy::new).toList();
+            List<Dto1_PayPaymentByPolicy> dtos = searchPaymentByPolicy(paymentMonth, employeeCode, policyNumber, commissionCode)
+                    .stream().map(Dto1_PayPaymentByPolicy::new).toList();
             int totalElements = dtos.size();
             int totalPages = (int) Math.ceil((double) totalElements / size);
             int fromIndex = Math.min(page * size, totalElements);
@@ -294,7 +294,7 @@ public class CommissionPaymentService {
             log.info("[PERF-DETAIL-STD] 필터후: {}ms, {}건", t1 - t0, all.size());
 
             // 4) FC행 + 관리자OV 합치기 (MegaNet 방식)
-            List<DtoCommissionDetailEmployee> dtos = mergeManagerOvIntoFcRows(all);
+            List<Dto1_CommissionDetailEmployee> dtos = mergeManagerOvIntoFcRows(all);
 
             long t2 = System.currentTimeMillis();
             log.info("[PERF-DETAIL-STD] merge후: {}ms, FC={}건", t2 - t1, dtos.size());
@@ -365,7 +365,7 @@ public class CommissionPaymentService {
      * - 관리자행 (수수료구분='관리자'): 같은 증권번호+업적년월의 FC행에 OV 컬럼으로 합침
      * - 수수료명으로 관리자 종류 판별: 본부장수수료, 지점장수수료, 센터장수수료, 팀장수수료, 유치수수료
      */
-    private List<DtoCommissionDetailEmployee> mergeManagerOvIntoFcRows(List<CommissionDetailEmployee> all) {
+    private List<Dto1_CommissionDetailEmployee> mergeManagerOvIntoFcRows(List<CommissionDetailEmployee> all) {
         // FC행과 관리자행 분리
         List<CommissionDetailEmployee> fcRows = new ArrayList<>();
         // 관리자행: key = 제휴사|증권번호|업적년월
@@ -381,9 +381,9 @@ public class CommissionPaymentService {
         }
 
         // FC행을 DTO로 변환 후 관리자OV 합치기
-        List<DtoCommissionDetailEmployee> result = new ArrayList<>();
+        List<Dto1_CommissionDetailEmployee> result = new ArrayList<>();
         for (CommissionDetailEmployee fc : fcRows) {
-            DtoCommissionDetailEmployee dto = new DtoCommissionDetailEmployee(fc);
+            Dto1_CommissionDetailEmployee dto = new Dto1_CommissionDetailEmployee(fc);
             String key = fc.getPartnerCompany() + "|" + fc.getPolicyNumber() + "|" + fc.getPerformanceMonth();
             List<CommissionDetailEmployee> mgrs = mgrMap.get(key);
             if (mgrs != null) {
@@ -447,7 +447,7 @@ public class CommissionPaymentService {
             }
 
             // FC행 + 관리자OV 합치기
-            List<DtoCommissionDetailEmployee> dtos = mergeManagerOvIntoFcRows(all);
+            List<Dto1_CommissionDetailEmployee> dtos = mergeManagerOvIntoFcRows(all);
 
             // 사원명/조직명 enrichment
             enrichDetailEmployeeNames(dtos);
@@ -471,12 +471,12 @@ public class CommissionPaymentService {
         return response;
     }
 
-    private void enrichDetailEmployeeNames(List<DtoCommissionDetailEmployee> dtos) {
+    private void enrichDetailEmployeeNames(List<Dto1_CommissionDetailEmployee> dtos) {
         if (dtos.isEmpty()) return;
         String latestMonth = syClosingEmployeeMasterRepository.findMaxPerformanceMonth();
         if (latestMonth == null) latestMonth = "202604";
         Set<String> empCodes = dtos.stream()
-                .map(DtoCommissionDetailEmployee::getEmployeeCode)
+                .map(Dto1_CommissionDetailEmployee::getEmployeeCode)
                 .filter(Objects::nonNull)
                 .collect(Collectors.toSet());
         List<String> codeList = new ArrayList<>(empCodes);
@@ -486,7 +486,7 @@ public class CommissionPaymentService {
             syClosingEmployeeMasterRepository.findByPerformanceMonthAndEmployeeCodeIn(latestMonth, chunk)
                     .forEach(e -> empMap.put(e.getEmployeeCode(), e));
         }
-        for (DtoCommissionDetailEmployee dto : dtos) {
+        for (Dto1_CommissionDetailEmployee dto : dtos) {
             SyClosingEmployeeMaster emp = empMap.get(dto.getEmployeeCode());
             if (emp != null) {
                 dto.setEmployeeName(emp.getEmployeeName());

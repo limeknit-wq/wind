@@ -1,6 +1,6 @@
 package com.appdoggaebi.megaliferootback.compliance.domain.response;
 
-import com.appdoggaebi.megaliferootback.compliance.domain.dto.DtoEducationCourse;
+import com.appdoggaebi.megaliferootback.compliance.domain.dto.Dto1_EducationCourse;
 import lombok.Data;
 
 import java.util.List;
@@ -10,7 +10,7 @@ public class ResponseEducationCoursePage {
 
     private String message;
     private boolean result;
-    private List<DtoEducationCourse> content;
+    private List<Dto1_EducationCourse> content;
     private long totalElements;
     private int totalPages;
     private int size;

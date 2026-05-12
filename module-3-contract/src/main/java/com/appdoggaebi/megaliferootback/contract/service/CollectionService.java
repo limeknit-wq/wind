@@ -1,8 +1,8 @@
 package com.appdoggaebi.megaliferootback.contract.service;
 
 import com.appdoggaebi.megaliferootback.common.service.OrgFilterService;
-import com.appdoggaebi.megaliferootback.contract.domain.dto.DtoCollectionNumberManagement;
-import com.appdoggaebi.megaliferootback.contract.domain.dto.DtoContractSGMaster;
+import com.appdoggaebi.megaliferootback.contract.domain.dto.Dto0_CollectionNumberManagement;
+import com.appdoggaebi.megaliferootback.contract.domain.dto.Dto0_ContractSGMaster;
 import com.appdoggaebi.megaliferootback.contract.domain.entity.CollectionNumberManagement;
 import com.appdoggaebi.megaliferootback.contract.domain.entity.ContractMaster;
 import com.appdoggaebi.megaliferootback.contract.domain.entity.ContractSGMaster;
@@ -589,8 +589,8 @@ public class CollectionService {
                     insuranceCompanyCode, policyNumber,
                     contractorName, contractStatus, dateFrom, dateTo, pageable);
 
-            List<DtoContractSGMaster> dtoList = page.getContent().stream()
-                    .map(DtoContractSGMaster::new)
+            List<Dto0_ContractSGMaster> dtoList = page.getContent().stream()
+                    .map(Dto0_ContractSGMaster::new)
                     .collect(Collectors.toList());
 
             response.setResult(true);
@@ -618,8 +618,8 @@ public class CollectionService {
                 list = findAllCollectionNumbers();
             }
 
-            List<DtoCollectionNumberManagement> dtoList = list.stream()
-                    .map(DtoCollectionNumberManagement::new)
+            List<Dto0_CollectionNumberManagement> dtoList = list.stream()
+                    .map(Dto0_CollectionNumberManagement::new)
                     .collect(Collectors.toList());
 
             response.setResult(true);
@@ -642,8 +642,8 @@ public class CollectionService {
         ResponseContractSGMasterPage response = new ResponseContractSGMasterPage();
         try {
             List<ContractSGMaster> list = findCollectionMasterByPolicy(insuranceCompanyCode, policyNumber);
-            List<DtoContractSGMaster> dtoList = list.stream()
-                    .map(DtoContractSGMaster::new)
+            List<Dto0_ContractSGMaster> dtoList = list.stream()
+                    .map(Dto0_ContractSGMaster::new)
                     .collect(Collectors.toList());
 
             response.setResult(true);

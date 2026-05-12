@@ -1,6 +1,6 @@
 package com.appdoggaebi.megaliferootback.compliance.domain.response;
 
-import com.appdoggaebi.megaliferootback.compliance.domain.dto.DtoRiskDuplicateContract;
+import com.appdoggaebi.megaliferootback.compliance.domain.dto.Dto5_RiskDuplicateContract;
 import lombok.Data;
 
 import java.util.List;
@@ -10,7 +10,7 @@ public class ResponseRiskDuplicateContractPage {
 
     private String message;
     private boolean result;
-    private List<DtoRiskDuplicateContract> content;
+    private List<Dto5_RiskDuplicateContract> content;
     private long totalElements;
     private int totalPages;
     private int size;

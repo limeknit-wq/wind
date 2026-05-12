@@ -1,6 +1,6 @@
 package com.appdoggaebi.megaliferootback.hr.domain.response;
 
-import com.appdoggaebi.megaliferootback.hr.domain.dto.DtoEmployeeSJInsuranceManagement;
+import com.appdoggaebi.megaliferootback.hr.domain.dto.Dto4_EmployeeSJInsuranceManagement;
 import lombok.Data;
 
 import java.util.List;
@@ -9,7 +9,7 @@ import java.util.List;
 public class ResponseEmployeeSJInsuranceManagementPage {
     private String message;
     private boolean result;
-    private List<DtoEmployeeSJInsuranceManagement> content;
+    private List<Dto4_EmployeeSJInsuranceManagement> content;
     private long totalElements;
     private int totalPages;
     private int size;

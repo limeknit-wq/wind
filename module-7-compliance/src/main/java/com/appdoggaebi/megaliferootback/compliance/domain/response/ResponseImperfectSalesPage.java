@@ -1,6 +1,6 @@
 package com.appdoggaebi.megaliferootback.compliance.domain.response;
 
-import com.appdoggaebi.megaliferootback.compliance.domain.dto.DtoImperfectSales;
+import com.appdoggaebi.megaliferootback.compliance.domain.dto.Dto3_ImperfectSales;
 import lombok.Data;
 
 import java.util.List;
@@ -10,7 +10,7 @@ public class ResponseImperfectSalesPage {
 
     private String message;
     private boolean result;
-    private List<DtoImperfectSales> content;
+    private List<Dto3_ImperfectSales> content;
     private long totalElements;
     private int totalPages;
     private int size;

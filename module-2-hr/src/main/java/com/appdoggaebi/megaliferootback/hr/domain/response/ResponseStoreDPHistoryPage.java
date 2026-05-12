@@ -1,6 +1,6 @@
 package com.appdoggaebi.megaliferootback.hr.domain.response;
 
-import com.appdoggaebi.megaliferootback.hr.domain.dto.DtoStoreDPHistory;
+import com.appdoggaebi.megaliferootback.hr.domain.dto.Dto1_StoreDPHistory;
 import lombok.Data;
 
 import java.util.List;
@@ -9,6 +9,6 @@ import java.util.List;
 public class ResponseStoreDPHistoryPage {
     private String message;
     private boolean result;
-    private List<DtoStoreDPHistory> content;
+    private List<Dto1_StoreDPHistory> content;
     private long totalElements;
 }

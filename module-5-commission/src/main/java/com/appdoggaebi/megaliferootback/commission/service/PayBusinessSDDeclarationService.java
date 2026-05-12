@@ -1,6 +1,6 @@
 package com.appdoggaebi.megaliferootback.commission.service;
 
-import com.appdoggaebi.megaliferootback.commission.domain.dto.DtoPayBusinessSDDeclaration;
+import com.appdoggaebi.megaliferootback.commission.domain.dto.Dto3_PayBusinessSDDeclaration;
 import com.appdoggaebi.megaliferootback.commission.domain.entity.PayBusinessSDDeclaration;
 import com.appdoggaebi.megaliferootback.commission.domain.response.ResponsePayBusinessSDDeclarationPage;
 import com.appdoggaebi.megaliferootback.commission.repository.PayBusinessSDDeclarationRepository;
@@ -47,8 +47,8 @@ public class PayBusinessSDDeclarationService {
                                                                 int page, int size) {
         ResponsePayBusinessSDDeclarationPage response = new ResponsePayBusinessSDDeclarationPage();
         try {
-            List<DtoPayBusinessSDDeclaration> dtos = findAll(payment)
-                    .stream().map(DtoPayBusinessSDDeclaration::new).toList();
+            List<Dto3_PayBusinessSDDeclaration> dtos = findAll(payment)
+                    .stream().map(Dto3_PayBusinessSDDeclaration::new).toList();
 
             int totalElements = dtos.size();
             int totalPages = (int) Math.ceil((double) totalElements / size);

@@ -1,6 +1,6 @@
 package com.appdoggaebi.megaliferootback.commission.service;
 
-import com.appdoggaebi.megaliferootback.commission.domain.dto.DtoPaySettlementOCh;
+import com.appdoggaebi.megaliferootback.commission.domain.dto.Dto0_PaySettlementOCh;
 import com.appdoggaebi.megaliferootback.commission.domain.entity.PaySettlementOCh;
 import com.appdoggaebi.megaliferootback.commission.domain.response.ResponsePaySettlementOChPage;
 import com.appdoggaebi.megaliferootback.commission.repository.PaySettlementOChRepository;
@@ -50,8 +50,8 @@ public class PaySettlementOChService {
                                                        int page, int size) {
         ResponsePaySettlementOChPage response = new ResponsePaySettlementOChPage();
         try {
-            List<DtoPaySettlementOCh> dtos = findAll(performanceMonth, storeCode)
-                    .stream().map(DtoPaySettlementOCh::new).toList();
+            List<Dto0_PaySettlementOCh> dtos = findAll(performanceMonth, storeCode)
+                    .stream().map(Dto0_PaySettlementOCh::new).toList();
 
             int totalElements = dtos.size();
             int totalPages = (int) Math.ceil((double) totalElements / size);

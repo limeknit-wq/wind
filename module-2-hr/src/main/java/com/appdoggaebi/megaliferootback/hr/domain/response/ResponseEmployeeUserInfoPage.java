@@ -1,6 +1,6 @@
 package com.appdoggaebi.megaliferootback.hr.domain.response;
 
-import com.appdoggaebi.megaliferootback.hr.domain.dto.DtoEmployeeUserInfo;
+import com.appdoggaebi.megaliferootback.hr.domain.dto.Dto3_EmployeeUserInfo;
 import lombok.Data;
 
 import java.util.List;
@@ -9,7 +9,7 @@ import java.util.List;
 public class ResponseEmployeeUserInfoPage {
     private String message;
     private boolean result;
-    private List<DtoEmployeeUserInfo> content;
+    private List<Dto3_EmployeeUserInfo> content;
     private long totalElements;
     private int totalPages;
     private int size;

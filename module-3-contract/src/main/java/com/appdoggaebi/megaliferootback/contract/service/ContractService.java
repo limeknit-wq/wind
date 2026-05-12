@@ -508,18 +508,18 @@ public class ContractService {
             log.info("[PERF] searchContractsGaAll: {}ms, {}건", t2 - t1, gaResults.size());
 
             // 3. DTO 변환 + UNION 합침 (ContractMaster 우선, composite key로 중복 제거)
-            LinkedHashMap<String, DtoContractMaster> merged = new LinkedHashMap<>();
+            LinkedHashMap<String, Dto0_ContractMaster> merged = new LinkedHashMap<>();
             for (ContractMaster cm : allResults) {
-                merged.put(cm.getInsuranceCompanyCode() + "|" + cm.getPolicyNumber(), new DtoContractMaster(cm));
+                merged.put(cm.getInsuranceCompanyCode() + "|" + cm.getPolicyNumber(), new Dto0_ContractMaster(cm));
             }
             for (ContractMasterGa ga : gaResults) {
                 String key = ga.getPartnerCompany() + "|" + ga.getPolicyNumber();
-                merged.putIfAbsent(key, new DtoContractMaster(ga));
+                merged.putIfAbsent(key, new Dto0_ContractMaster(ga));
             }
             // 4. DTO 레벨 필터: GA 레코드의 원수사 미응답 건 제외
             // contractDetailStatus=01(미결) + contractStatusInsurer 빈값/null → 제외
             // contractDetailStatus=06(반송) + contractStatusInsurer 빈값/null → 제외
-            List<DtoContractMaster> dtoList = merged.values().stream()
+            List<Dto0_ContractMaster> dtoList = merged.values().stream()
                     .filter(dto -> {
                         String detail = dto.getContractDetailStatus() != null ? dto.getContractDetailStatus().trim() : "";
                         String insurer = dto.getContractStatusInsurer() != null ? dto.getContractStatusInsurer().trim() : "";
@@ -595,8 +595,8 @@ public class ContractService {
             log.info("[PERF-GA-RESP] QueryDSL searchAll: {}ms, {}건", t2 - t1, allResults.size());
 
             // DTO 변환
-            List<DtoContractMasterGa> dtoList = allResults.stream()
-                    .map(DtoContractMasterGa::new)
+            List<Dto0_ContractMasterGa> dtoList = allResults.stream()
+                    .map(Dto0_ContractMasterGa::new)
                     .collect(Collectors.toList());
             enrichDtoGaList(dtoList, contractDateFrom);
 
@@ -628,7 +628,7 @@ public class ContractService {
             if (optional.isPresent()) {
                 response.setResult(true);
                 response.setMessage("조회 성공");
-                response.setContent(new DtoContractMaster(optional.get()));
+                response.setContent(new Dto0_ContractMaster(optional.get()));
             } else {
                 response.setResult(false);
                 response.setMessage("데이터를 찾을 수 없습니다.");
@@ -651,7 +651,7 @@ public class ContractService {
             if (optional.isPresent()) {
                 response.setResult(true);
                 response.setMessage("조회 성공");
-                response.setContent(new DtoContractMasterGa(optional.get()));
+                response.setContent(new Dto0_ContractMasterGa(optional.get()));
             } else {
                 response.setResult(false);
                 response.setMessage("데이터를 찾을 수 없습니다.");
@@ -674,7 +674,7 @@ public class ContractService {
             ContractMaster saved = registerContract(contractMaster);
             response.setResult(true);
             response.setMessage("등록 성공");
-            response.setContent(new DtoContractMaster(saved));
+            response.setContent(new Dto0_ContractMaster(saved));
         } catch (Exception e) {
             log.error("계약 등록 실패", e);
             response.setResult(false);
@@ -693,7 +693,7 @@ public class ContractService {
             ContractMasterGa saved = registerContractGa(contractMasterGa);
             response.setResult(true);
             response.setMessage("등록 성공");
-            response.setContent(new DtoContractMasterGa(saved));
+            response.setContent(new Dto0_ContractMasterGa(saved));
         } catch (Exception e) {
             log.error("계약_GA 등록 실패", e);
             response.setResult(false);
@@ -709,8 +709,8 @@ public class ContractService {
         ResponseContractStatusHistoryPage response = new ResponseContractStatusHistoryPage();
         try {
             List<ContractStatusHistory> histories = findStatusHistories(insuranceCompanyCode, policyNumber);
-            List<DtoContractStatusHistory> dtoList = histories.stream()
-                    .map(DtoContractStatusHistory::new)
+            List<Dto0_ContractStatusHistory> dtoList = histories.stream()
+                    .map(Dto0_ContractStatusHistory::new)
                     .collect(Collectors.toList());
 
             response.setResult(true);
@@ -735,8 +735,8 @@ public class ContractService {
         ResponseContractMasterEndorsementPage response = new ResponseContractMasterEndorsementPage();
         try {
             List<ContractMasterEndorsement> endorsements = findEndorsements(insuranceCompanyCode, policyNumber);
-            List<DtoContractMasterEndorsement> dtoList = endorsements.stream()
-                    .map(DtoContractMasterEndorsement::new)
+            List<Dto0_ContractMasterEndorsement> dtoList = endorsements.stream()
+                    .map(Dto0_ContractMasterEndorsement::new)
                     .collect(Collectors.toList());
 
             response.setResult(true);
@@ -761,8 +761,8 @@ public class ContractService {
         ResponseContractMasterEndorsementPage response = new ResponseContractMasterEndorsementPage();
         try {
             List<ContractMasterEndorsement> endorsements = findEndorsementsByContractCode(contractCode);
-            List<DtoContractMasterEndorsement> dtoList = endorsements.stream()
-                    .map(DtoContractMasterEndorsement::new)
+            List<Dto0_ContractMasterEndorsement> dtoList = endorsements.stream()
+                    .map(Dto0_ContractMasterEndorsement::new)
                     .collect(Collectors.toList());
 
             response.setResult(true);
@@ -937,14 +937,14 @@ public class ContractService {
     }
 
     /**
-     * DtoContractMaster 리스트에 사원명, 보험사명, 조직계층을 일괄 설정 (JOIN-like enrichment)
+     * Dto0_ContractMaster 리스트에 사원명, 보험사명, 조직계층을 일괄 설정 (JOIN-like enrichment)
      */
-    private void enrichDtoList(List<DtoContractMaster> dtoList, String contractDateFrom) {
+    private void enrichDtoList(List<Dto0_ContractMaster> dtoList, String contractDateFrom) {
         if (dtoList == null || dtoList.isEmpty()) return;
 
         // 사원코드 수집
         Set<String> employeeCodes = new HashSet<>();
-        for (DtoContractMaster dto : dtoList) {
+        for (Dto0_ContractMaster dto : dtoList) {
             if (dto.getRecruitEmployeeCode() != null) employeeCodes.add(dto.getRecruitEmployeeCode());
             if (dto.getCollectionEmployeeCode() != null) employeeCodes.add(dto.getCollectionEmployeeCode());
         }
@@ -985,7 +985,7 @@ public class ContractService {
         // 환산P 복원: convertedP1stYear=0(또는 null)인 건 → 계약상태이력에서 최초 정상 이력의 환산P 사용
         // (해약/실효 시 계약마스터의 환산P가 0으로 초기화되지만, MegaNet SP는 이력에서 원래 값을 복원)
         Map<String, ContractStatusHistory> firstHistoryMap = new HashMap<>();
-        for (DtoContractMaster dto : dtoList) {
+        for (Dto0_ContractMaster dto : dtoList) {
             if (dto.getConvertedP1stYear() != null && dto.getConvertedP1stYear() != 0) continue;
             if (dto.getInsuranceCompanyCode() == null || dto.getPolicyNumber() == null) continue;
             List<ContractStatusHistory> histories = contractStatusHistoryRepository
@@ -1000,7 +1000,7 @@ public class ContractService {
         }
 
         // DTO enrichment
-        for (DtoContractMaster dto : dtoList) {
+        for (Dto0_ContractMaster dto : dtoList) {
             dto.setRecruitEmployeeName(employeeNameMap.getOrDefault(dto.getRecruitEmployeeCode(), ""));
             dto.setCollectionEmployeeName(employeeNameMap.getOrDefault(dto.getCollectionEmployeeCode(), ""));
 
@@ -1035,14 +1035,14 @@ public class ContractService {
     }
 
     /**
-     * DtoContractMasterGa 리스트에 사원명, 보험사명, 조직계층을 일괄 설정
+     * Dto0_ContractMasterGa 리스트에 사원명, 보험사명, 조직계층을 일괄 설정
      */
-    private void enrichDtoGaList(List<DtoContractMasterGa> dtoList, String contractDateFrom) {
+    private void enrichDtoGaList(List<Dto0_ContractMasterGa> dtoList, String contractDateFrom) {
         if (dtoList == null || dtoList.isEmpty()) return;
 
         // 사원코드 수집
         Set<String> employeeCodes = new HashSet<>();
-        for (DtoContractMasterGa dto : dtoList) {
+        for (Dto0_ContractMasterGa dto : dtoList) {
             if (dto.getRecruitEmployeeCode() != null) employeeCodes.add(dto.getRecruitEmployeeCode());
             if (dto.getCollectionEmployeeCode() != null) employeeCodes.add(dto.getCollectionEmployeeCode());
         }
@@ -1081,7 +1081,7 @@ public class ContractService {
         }
 
         // DTO enrichment
-        for (DtoContractMasterGa dto : dtoList) {
+        for (Dto0_ContractMasterGa dto : dtoList) {
             dto.setRecruitEmployeeName(employeeNameMap.getOrDefault(dto.getRecruitEmployeeCode(), ""));
             dto.setCollectionEmployeeName(employeeNameMap.getOrDefault(dto.getCollectionEmployeeCode(), ""));
 
@@ -1212,14 +1212,14 @@ public class ContractService {
         ResponseCommissionShareHolderPage response = new ResponseCommissionShareHolderPage();
         try {
             List<CommissionShareHolder> shares = commissionShareHolderQueryRepository.findByContractCode(contractCode);
-            List<DtoCommissionShareHolder> dtoList = shares.stream()
-                    .map(DtoCommissionShareHolder::new)
+            List<Dto1_CommissionShareHolder> dtoList = shares.stream()
+                    .map(Dto1_CommissionShareHolder::new)
                     .collect(Collectors.toList());
 
             // enrichment: 사원명, 보험사명
             Map<String, String> insuranceNameMap = insuranceNameCache;
             Set<String> empCodes = new HashSet<>();
-            for (DtoCommissionShareHolder dto : dtoList) {
+            for (Dto1_CommissionShareHolder dto : dtoList) {
                 if (dto.getEmployeeCode() != null) empCodes.add(dto.getEmployeeCode());
             }
             Map<String, String> empNameMap = new HashMap<>();
@@ -1231,7 +1231,7 @@ public class ContractService {
                             empNameMap.put(e.getEmployeeCode(), e.getEmployeeName()));
                 }
             }
-            for (DtoCommissionShareHolder dto : dtoList) {
+            for (Dto1_CommissionShareHolder dto : dtoList) {
                 dto.setEmployeeName(empNameMap.getOrDefault(dto.getEmployeeCode(), ""));
                 dto.setInsuranceCompanyName(resolveInsuranceCompanyName(insuranceNameMap, dto.getInsuranceCompanyCode()));
             }
@@ -1265,8 +1265,8 @@ public class ContractService {
             }
             List<CollectionInfo> list = collectionInfoRepository.findAll(spec);
 
-            List<DtoPaymentHistory> dtoList = list.stream()
-                    .map(DtoPaymentHistory::new)
+            List<Dto0_PaymentHistory> dtoList = list.stream()
+                    .map(Dto0_PaymentHistory::new)
                     .collect(Collectors.toList());
 
             response.setResult(true);
@@ -1323,14 +1323,14 @@ public class ContractService {
             log.info("[PERF-SHARE] QueryDSL searchAll: {}ms, {}건", t3 - t0, shares.size());
 
             long t4 = System.currentTimeMillis();
-            List<DtoCommissionShareHolder> dtoList = shares.stream()
-                    .map(DtoCommissionShareHolder::new)
+            List<Dto1_CommissionShareHolder> dtoList = shares.stream()
+                    .map(Dto1_CommissionShareHolder::new)
                     .collect(Collectors.toList());
 
             // enrichment
             Map<String, String> insuranceNameMap = insuranceNameCache;
             Set<String> empCodes = new HashSet<>();
-            for (DtoCommissionShareHolder dto : dtoList) {
+            for (Dto1_CommissionShareHolder dto : dtoList) {
                 if (dto.getEmployeeCode() != null) empCodes.add(dto.getEmployeeCode());
                 if (dto.getRegistrar() != null) empCodes.add(dto.getRegistrar());
             }
@@ -1358,7 +1358,7 @@ public class ContractService {
                 storeMasterRepository.findAllById(storeCodesForName).forEach(s ->
                         storeNameMap.put(s.getStoreCode(), s.getStoreName()));
             }
-            for (DtoCommissionShareHolder dto : dtoList) {
+            for (Dto1_CommissionShareHolder dto : dtoList) {
                 dto.setEmployeeName(empNameMap.getOrDefault(dto.getEmployeeCode(), ""));
                 dto.setInsuranceCompanyName(resolveInsuranceCompanyName(insuranceNameMap, dto.getInsuranceCompanyCode()));
                 String directStore = empDirectStoreMap.get(dto.getEmployeeCode());
@@ -1461,9 +1461,9 @@ public class ContractService {
             //   계약상세상태 제외 목록, ISDATE 체크, 농협 특별 규칙 등
             // 빈 문자열 반환 시 = VIEW 조건 미충족 → 제외
             final String refMonth = referenceMonth;
-            List<DtoOverdueLapsed> dtoList = results.stream()
+            List<Dto0_OverdueLapsed> dtoList = results.stream()
                     .map(c -> {
-                        DtoOverdueLapsed dto = new DtoOverdueLapsed(c);
+                        Dto0_OverdueLapsed dto = new Dto0_OverdueLapsed(c);
                         dto.setCollectionStatus(computeCollectionStatus(c, refMonth));
                         return dto;
                     })
@@ -1474,7 +1474,7 @@ public class ContractService {
             // enrichment
             Map<String, String> insuranceNameMap = insuranceNameCache;
             Set<String> empCodes = new HashSet<>();
-            for (DtoOverdueLapsed dto : dtoList) {
+            for (Dto0_OverdueLapsed dto : dtoList) {
                 if (dto.getCollectionEmployeeCode() != null) empCodes.add(dto.getCollectionEmployeeCode());
             }
             // Employee 테이블에서 사원명 + directStore 동시 조회
@@ -1525,7 +1525,7 @@ public class ContractService {
                 }
             }
 
-            for (DtoOverdueLapsed dto : dtoList) {
+            for (Dto0_OverdueLapsed dto : dtoList) {
                 dto.setCollectionEmployeeName(empNameMap.getOrDefault(dto.getCollectionEmployeeCode(), ""));
                 dto.setInsuranceCompanyName(resolveInsuranceCompanyName(insuranceNameMap, dto.getInsuranceCompanyCode()));
                 dto.setContractStatusName(statusNameMap.getOrDefault(dto.getContractStatus(), dto.getContractStatus()));
@@ -1691,14 +1691,14 @@ public class ContractService {
                     startDate, endDate, insuranceCompanyCode,
                     contractorName, productName, employeeCode, orgEmployeeCodes);
 
-            List<DtoInsuranceComparison> dtoList = results.stream()
-                    .map(DtoInsuranceComparison::new)
+            List<Dto2_InsuranceComparison> dtoList = results.stream()
+                    .map(Dto2_InsuranceComparison::new)
                     .collect(Collectors.toList());
 
             // enrichment
             Map<String, String> insuranceNameMap = insuranceNameCache;
             Set<String> empCodes = new HashSet<>();
-            for (DtoInsuranceComparison dto : dtoList) {
+            for (Dto2_InsuranceComparison dto : dtoList) {
                 if (dto.getEmployeeCode() != null) empCodes.add(dto.getEmployeeCode());
                 if (dto.getRegisterEmployeeCode() != null) empCodes.add(dto.getRegisterEmployeeCode());
             }
@@ -1727,7 +1727,7 @@ public class ContractService {
                 }
             }
 
-            for (DtoInsuranceComparison dto : dtoList) {
+            for (Dto2_InsuranceComparison dto : dtoList) {
                 dto.setEmployeeName(empNameMap.getOrDefault(dto.getEmployeeCode(), ""));
                 dto.setRegisterEmployeeName(empNameMap.getOrDefault(dto.getRegisterEmployeeCode(), ""));
                 dto.setInsuranceCompanyName(resolveInsuranceCompanyName(insuranceNameMap, dto.getInsuranceCompanyCode()));
@@ -1776,8 +1776,8 @@ public class ContractService {
             // TODO: 수금이관이력 테이블의 사원코드(000045 형식)가 Employee 테이블(M430045 형식)과 다름
             // MegaNet SP 내부 매핑 로직 파악 후 조직필터 적용 필요
             List<ContractMasterCollectionTransferHistory> results = collectionTransferHistoryRepository.findAll(spec);
-            List<DtoCollectionTransfer> dtoList = results.stream()
-                    .map(DtoCollectionTransfer::new)
+            List<Dto3_CollectionTransfer> dtoList = results.stream()
+                    .map(Dto3_CollectionTransfer::new)
                     .collect(Collectors.toList());
 
             // enrichment: 계약정보 JOIN
@@ -1785,7 +1785,7 @@ public class ContractService {
             Set<String> empCodes = new HashSet<>();
             Map<String, ContractMaster> contractMap = new HashMap<>();
 
-            for (DtoCollectionTransfer dto : dtoList) {
+            for (Dto3_CollectionTransfer dto : dtoList) {
                 if (dto.getPreviousCollectionEmployeeCode() != null) empCodes.add(dto.getPreviousCollectionEmployeeCode());
                 if (dto.getCurrentCollectionEmployeeCode() != null) empCodes.add(dto.getCurrentCollectionEmployeeCode());
                 String key = dto.getInsuranceCompanyCode() + "|" + dto.getPolicyNumber();
@@ -1810,7 +1810,7 @@ public class ContractService {
                 }
             }
 
-            for (DtoCollectionTransfer dto : dtoList) {
+            for (Dto3_CollectionTransfer dto : dtoList) {
                 dto.setPreviousCollectionEmployeeName(empNameMap.getOrDefault(dto.getPreviousCollectionEmployeeCode(), ""));
                 dto.setCurrentCollectionEmployeeName(empNameMap.getOrDefault(dto.getCurrentCollectionEmployeeCode(), ""));
                 dto.setInsuranceCompanyName(resolveInsuranceCompanyName(insuranceNameMap, dto.getInsuranceCompanyCode()));
@@ -1957,14 +1957,14 @@ public class ContractService {
             long t2 = System.currentTimeMillis();
             log.info("[PERF-RR] 유지율03 캐시조회: {}ms, {}건", t2 - t1, rateList.size());
 
-            List<DtoRetentionRate> dtoList = rateList.stream()
-                    .map(DtoRetentionRate::new)
+            List<Dto0_RetentionRate> dtoList = rateList.stream()
+                    .map(Dto0_RetentionRate::new)
                     .collect(Collectors.toList());
 
             // enrichment: 사원정보 + 보험사명
             Map<String, String> insuranceNameMap = insuranceNameCache;
             Set<String> empCodes = dtoList.stream()
-                    .map(DtoRetentionRate::getRecruitEmployeeCode)
+                    .map(Dto0_RetentionRate::getRecruitEmployeeCode)
                     .filter(Objects::nonNull)
                     .collect(Collectors.toSet());
 
@@ -1994,9 +1994,9 @@ public class ContractService {
             log.info("[PERF-RR] closingEmpMap enrichment: {}ms, {}명", t4 - t3, closingEmpMap.size());
 
             // 사원명 필터
-            Iterator<DtoRetentionRate> it = dtoList.iterator();
+            Iterator<Dto0_RetentionRate> it = dtoList.iterator();
             while (it.hasNext()) {
-                DtoRetentionRate dto = it.next();
+                Dto0_RetentionRate dto = it.next();
                 Employee emp = empMap.get(dto.getRecruitEmployeeCode());
                 dto.setInsuranceCompanyName(resolveInsuranceCompanyName(insuranceNameMap, dto.getInsuranceCompanyCode()));
 
@@ -2044,8 +2044,8 @@ public class ContractService {
             long t5 = System.currentTimeMillis();
             log.info("[PERF-RR] filter+term조회: {}ms", t5 - t4);
             log.info("[PERF-RR] 전체: {}ms, {}건", t5 - t0, dtoList.size());
-            List<DtoRetentionRateTerm> termDtoList = termList.stream()
-                    .map(DtoRetentionRateTerm::new)
+            List<Dto0_RetentionRate.Term> termDtoList = termList.stream()
+                    .map(Dto0_RetentionRate.Term::new)
                     .collect(Collectors.toList());
 
             response.setResult(true);
@@ -2161,14 +2161,14 @@ public class ContractService {
                 }
             }
 
-            List<DtoRetentionRate> dtoList = rateList.stream()
-                    .map(DtoRetentionRate::new)
+            List<Dto0_RetentionRate> dtoList = rateList.stream()
+                    .map(Dto0_RetentionRate::new)
                     .collect(Collectors.toList());
 
             // enrichment: 사원정보 + 보험사명 (유지율(확정)과 동일)
             Map<String, String> insuranceNameMap = insuranceNameCache;
             Set<String> empCodes = dtoList.stream()
-                    .map(DtoRetentionRate::getRecruitEmployeeCode)
+                    .map(Dto0_RetentionRate::getRecruitEmployeeCode)
                     .filter(Objects::nonNull)
                     .collect(Collectors.toSet());
 
@@ -2192,9 +2192,9 @@ public class ContractService {
                 }
             }
 
-            Iterator<DtoRetentionRate> it = dtoList.iterator();
+            Iterator<Dto0_RetentionRate> it = dtoList.iterator();
             while (it.hasNext()) {
-                DtoRetentionRate dto = it.next();
+                Dto0_RetentionRate dto = it.next();
                 Employee emp = empMap.get(dto.getRecruitEmployeeCode());
                 dto.setInsuranceCompanyName(resolveInsuranceCompanyName(insuranceNameMap, dto.getInsuranceCompanyCode()));
 
@@ -2235,8 +2235,8 @@ public class ContractService {
             }
 
             List<ContractMaintenanceRateTypeByContractGG> termList = maintenanceRateTypeRepository.findByColUnnamed(calculationMonth);
-            List<DtoRetentionRateTerm> termDtoList = termList.stream()
-                    .map(DtoRetentionRateTerm::new)
+            List<Dto0_RetentionRate.Term> termDtoList = termList.stream()
+                    .map(Dto0_RetentionRate.Term::new)
                     .collect(Collectors.toList());
 
             response.setResult(true);

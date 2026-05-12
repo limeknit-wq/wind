@@ -1,8 +1,8 @@
 package com.appdoggaebi.megaliferootback.contract.service;
 
-import com.appdoggaebi.megaliferootback.contract.domain.dto.DtoContractDOTUploadStatus2;
-import com.appdoggaebi.megaliferootback.contract.domain.dto.DtoContractMaster;
-import com.appdoggaebi.megaliferootback.contract.domain.dto.DtoContractMasterGa;
+import com.appdoggaebi.megaliferootback.contract.domain.dto.Dto0_ContractDOTUploadStatus2;
+import com.appdoggaebi.megaliferootback.contract.domain.dto.Dto0_ContractMaster;
+import com.appdoggaebi.megaliferootback.contract.domain.dto.Dto0_ContractMasterGa;
 import com.appdoggaebi.megaliferootback.contract.domain.entity.ContractDOTUploadStatus2;
 import com.appdoggaebi.megaliferootback.contract.domain.entity.ContractMaster;
 import com.appdoggaebi.megaliferootback.contract.domain.entity.ContractMasterGa;
@@ -251,8 +251,8 @@ public class ContractClosingService {
             long t1 = System.currentTimeMillis();
             log.info("[PERF] searchNewContractClosingAll: {}ms, {}건", t1 - t0, allResults.size());
 
-            List<DtoContractMaster> dtoList = allResults.stream()
-                    .map(DtoContractMaster::new)
+            List<Dto0_ContractMaster> dtoList = allResults.stream()
+                    .map(Dto0_ContractMaster::new)
                     .collect(Collectors.toList());
 
             enrichDtoList(dtoList, contractDateFrom);
@@ -301,8 +301,8 @@ public class ContractClosingService {
                     storeCode,
                     pageable);
 
-            List<DtoContractMasterGa> dtoList = page.getContent().stream()
-                    .map(DtoContractMasterGa::new)
+            List<Dto0_ContractMasterGa> dtoList = page.getContent().stream()
+                    .map(Dto0_ContractMasterGa::new)
                     .collect(Collectors.toList());
 
             response.setResult(true);
@@ -327,13 +327,13 @@ public class ContractClosingService {
         ResponseContractDOTUploadStatus2Page response = new ResponseContractDOTUploadStatus2Page();
         try {
             List<ContractDOTUploadStatus2> list = findAllUploadStatus();
-            List<DtoContractDOTUploadStatus2> dtoList = list.stream()
-                    .map(DtoContractDOTUploadStatus2::new)
+            List<Dto0_ContractDOTUploadStatus2> dtoList = list.stream()
+                    .map(Dto0_ContractDOTUploadStatus2::new)
                     .collect(Collectors.toList());
 
             // 보험사명 enrichment (캐시 사용)
             Map<String, String> insuranceNameMap = insuranceNameCache;
-            for (DtoContractDOTUploadStatus2 dto : dtoList) {
+            for (Dto0_ContractDOTUploadStatus2 dto : dtoList) {
                 String name = insuranceNameMap.get(dto.getInsuranceCompanyCode());
                 if (name != null) dto.setInsuranceCompanyName(name);
             }
@@ -429,15 +429,15 @@ public class ContractClosingService {
     }
 
     /**
-     * DtoContractMaster 리스트에 사원명, 보험사명, 조직계층을 일괄 설정 (JOIN-like enrichment)
+     * Dto0_ContractMaster 리스트에 사원명, 보험사명, 조직계층을 일괄 설정 (JOIN-like enrichment)
      */
-    private void enrichDtoList(List<DtoContractMaster> dtoList, String contractDateFrom) {
+    private void enrichDtoList(List<Dto0_ContractMaster> dtoList, String contractDateFrom) {
         if (dtoList == null || dtoList.isEmpty()) return;
         long e0 = System.currentTimeMillis();
 
         // 사원코드 수집
         Set<String> employeeCodes = new HashSet<>();
-        for (DtoContractMaster dto : dtoList) {
+        for (Dto0_ContractMaster dto : dtoList) {
             if (dto.getRecruitEmployeeCode() != null) employeeCodes.add(dto.getRecruitEmployeeCode());
             if (dto.getCollectionEmployeeCode() != null) employeeCodes.add(dto.getCollectionEmployeeCode());
         }
@@ -482,7 +482,7 @@ public class ContractClosingService {
         log.info("[PERF] enrichDtoList - closingEmployee: {}ms", e2 - e1);
 
         // DTO enrichment
-        for (DtoContractMaster dto : dtoList) {
+        for (Dto0_ContractMaster dto : dtoList) {
             dto.setRecruitEmployeeName(employeeNameMap.getOrDefault(dto.getRecruitEmployeeCode(), ""));
             dto.setCollectionEmployeeName(employeeNameMap.getOrDefault(dto.getCollectionEmployeeCode(), ""));
 

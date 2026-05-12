@@ -1,12 +1,10 @@
 package com.appdoggaebi.megaliferootback.accounting.service;
 
-import com.appdoggaebi.megaliferootback.accounting.domain.dto.DtoBranchDeduct;
-import com.appdoggaebi.megaliferootback.accounting.domain.dto.DtoDivisionDeduct;
-import com.appdoggaebi.megaliferootback.accounting.domain.dto.DtoDivisionPremium;
-import com.appdoggaebi.megaliferootback.accounting.domain.dto.DtoProfitLoss;
-import com.appdoggaebi.megaliferootback.accounting.domain.dto.DtoProfitLossCommission;
-import com.appdoggaebi.megaliferootback.accounting.domain.dto.DtoProfitLossSCh;
-import com.appdoggaebi.megaliferootback.accounting.domain.dto.DtoYearBizResult;
+import com.appdoggaebi.megaliferootback.accounting.domain.dto.Dto1_BranchDeduct;
+import com.appdoggaebi.megaliferootback.accounting.domain.dto.Dto1_DivisionDeduct;
+import com.appdoggaebi.megaliferootback.accounting.domain.dto.Dto1_DivisionPremium;
+import com.appdoggaebi.megaliferootback.accounting.domain.dto.Dto1_ProfitLoss;
+import com.appdoggaebi.megaliferootback.accounting.domain.dto.Dto1_YearBizResult;
 import com.appdoggaebi.megaliferootback.accounting.domain.entity.BrBRANCHDEDUCT;
 import com.appdoggaebi.megaliferootback.accounting.domain.entity.BrBRANCHYearBIZRESULT;
 import com.appdoggaebi.megaliferootback.accounting.domain.entity.BrDIVISIONDEDUCTACCOUNT;
@@ -125,8 +123,8 @@ public class ProfitLossService {
     public ResponseProfitLossPage findProfitLossResponse(String performanceMonth, String branchCode) {
         ResponseProfitLossPage response = new ResponseProfitLossPage();
         try {
-            List<DtoProfitLoss> dtos = findProfitLoss(performanceMonth, branchCode)
-                    .stream().map(DtoProfitLoss::new).toList();
+            List<Dto1_ProfitLoss> dtos = findProfitLoss(performanceMonth, branchCode)
+                    .stream().map(Dto1_ProfitLoss::new).toList();
             response.setResult(true);
             response.setMessage("조회 성공");
             response.setContent(dtos);
@@ -148,8 +146,8 @@ public class ProfitLossService {
     public ResponseProfitLossCommissionPage findProfitLossCommissionResponse(String performanceMonth, String branchCode) {
         ResponseProfitLossCommissionPage response = new ResponseProfitLossCommissionPage();
         try {
-            List<DtoProfitLossCommission> dtos = findProfitLossCommission(performanceMonth, branchCode)
-                    .stream().map(DtoProfitLossCommission::new).toList();
+            List<Dto1_ProfitLoss.Commission> dtos = findProfitLossCommission(performanceMonth, branchCode)
+                    .stream().map(Dto1_ProfitLoss.Commission::new).toList();
             response.setResult(true);
             response.setMessage("조회 성공");
             response.setContent(dtos);
@@ -171,8 +169,8 @@ public class ProfitLossService {
     public ResponseProfitLossSChPage findProfitLossSChResponse(String performanceMonth, String branchCode) {
         ResponseProfitLossSChPage response = new ResponseProfitLossSChPage();
         try {
-            List<DtoProfitLossSCh> dtos = findProfitLossSCh(performanceMonth, branchCode)
-                    .stream().map(DtoProfitLossSCh::new).toList();
+            List<Dto1_ProfitLoss.SCh> dtos = findProfitLossSCh(performanceMonth, branchCode)
+                    .stream().map(Dto1_ProfitLoss.SCh::new).toList();
             response.setResult(true);
             response.setMessage("조회 성공");
             response.setContent(dtos);
@@ -194,8 +192,8 @@ public class ProfitLossService {
     public ResponseBranchDeductPage findBranchDeductResponse(String accyymm, String cdDept) {
         ResponseBranchDeductPage response = new ResponseBranchDeductPage();
         try {
-            List<DtoBranchDeduct> dtos = findBranchDeduct(accyymm, cdDept)
-                    .stream().map(DtoBranchDeduct::new).toList();
+            List<Dto1_BranchDeduct> dtos = findBranchDeduct(accyymm, cdDept)
+                    .stream().map(Dto1_BranchDeduct::new).toList();
             response.setResult(true);
             response.setMessage("조회 성공");
             response.setContent(dtos);
@@ -217,8 +215,8 @@ public class ProfitLossService {
     public ResponseYearBizResultPage findYearBizResultResponse(String accyyyy, String cdBranch) {
         ResponseYearBizResultPage response = new ResponseYearBizResultPage();
         try {
-            List<DtoYearBizResult> dtos = findYearBizResult(accyyyy, cdBranch)
-                    .stream().map(DtoYearBizResult::new).toList();
+            List<Dto1_YearBizResult> dtos = findYearBizResult(accyyyy, cdBranch)
+                    .stream().map(Dto1_YearBizResult::new).toList();
             response.setResult(true);
             response.setMessage("조회 성공");
             response.setContent(dtos);
@@ -240,8 +238,8 @@ public class ProfitLossService {
     public ResponseDivisionPremiumPage findDivisionPremiumAccountResponse(String accyymm, String cdDivision) {
         ResponseDivisionPremiumPage response = new ResponseDivisionPremiumPage();
         try {
-            List<DtoDivisionPremium> dtos = findDivisionPremiumAccount(accyymm, cdDivision)
-                    .stream().map(DtoDivisionPremium::new).toList();
+            List<Dto1_DivisionPremium> dtos = findDivisionPremiumAccount(accyymm, cdDivision)
+                    .stream().map(Dto1_DivisionPremium::new).toList();
             response.setResult(true);
             response.setMessage("조회 성공");
             response.setContent(dtos);
@@ -263,8 +261,8 @@ public class ProfitLossService {
     public ResponseDivisionDeductPage findDivisionDeductAccountResponse(String accyymm, String cdDivision) {
         ResponseDivisionDeductPage response = new ResponseDivisionDeductPage();
         try {
-            List<DtoDivisionDeduct> dtos = findDivisionDeductAccount(accyymm, cdDivision)
-                    .stream().map(DtoDivisionDeduct::new).toList();
+            List<Dto1_DivisionDeduct> dtos = findDivisionDeductAccount(accyymm, cdDivision)
+                    .stream().map(Dto1_DivisionDeduct::new).toList();
             response.setResult(true);
             response.setMessage("조회 성공");
             response.setContent(dtos);

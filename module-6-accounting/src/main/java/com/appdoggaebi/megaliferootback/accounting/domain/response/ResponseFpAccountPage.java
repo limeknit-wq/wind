@@ -1,6 +1,6 @@
 package com.appdoggaebi.megaliferootback.accounting.domain.response;
 
-import com.appdoggaebi.megaliferootback.accounting.domain.dto.DtoFpAccount;
+import com.appdoggaebi.megaliferootback.accounting.domain.dto.Dto2_FpAccount;
 import lombok.Data;
 
 import java.util.List;
@@ -9,6 +9,6 @@ import java.util.List;
 public class ResponseFpAccountPage {
     private String message;
     private boolean result;
-    private List<DtoFpAccount> content;
+    private List<Dto2_FpAccount> content;
     private long totalElements;
 }

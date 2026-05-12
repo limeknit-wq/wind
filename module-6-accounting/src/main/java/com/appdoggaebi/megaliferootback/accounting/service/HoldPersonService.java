@@ -1,6 +1,6 @@
 package com.appdoggaebi.megaliferootback.accounting.service;
 
-import com.appdoggaebi.megaliferootback.accounting.domain.dto.DtoSeizureManagement;
+import com.appdoggaebi.megaliferootback.accounting.domain.dto.Dto5_SeizureManagement;
 import com.appdoggaebi.megaliferootback.accounting.domain.entity.AccountingExternalBondSeizureManagement;
 import com.appdoggaebi.megaliferootback.accounting.domain.response.ResponseSeizureManagement;
 import com.appdoggaebi.megaliferootback.accounting.domain.response.ResponseSeizureManagementPage;
@@ -168,12 +168,12 @@ public class HoldPersonService {
                     employeeRepository.findByEmployeeCodeIn(empCodes).stream()
                             .collect(Collectors.toMap(Employee::getEmployeeCode, e -> e, (a, b) -> a));
 
-            List<DtoSeizureManagement> dtos = entities.stream().map(e -> {
+            List<Dto5_SeizureManagement> dtos = entities.stream().map(e -> {
                 Employee emp = employeeMap.get(e.getEmployeeCode());
                 if (emp != null) {
-                    return new DtoSeizureManagement(e, emp.getEmployeeName());
+                    return new Dto5_SeizureManagement(e, emp.getEmployeeName());
                 }
-                return new DtoSeizureManagement(e);
+                return new Dto5_SeizureManagement(e);
             }).toList();
             response.setResult(true);
             response.setMessage("조회 성공");
@@ -201,7 +201,7 @@ public class HoldPersonService {
             AccountingExternalBondSeizureManagement entity = holdPerson(employeeCode, baseMonth, caseNumber, seizureSerialNumber);
             response.setResult(true);
             response.setMessage("보류 설정 성공");
-            response.setContent(new DtoSeizureManagement(entity));
+            response.setContent(new Dto5_SeizureManagement(entity));
         } catch (Exception e) {
             log.error("보류 설정 실패", e);
             response.setResult(false);
@@ -221,7 +221,7 @@ public class HoldPersonService {
             AccountingExternalBondSeizureManagement entity = releasePerson(employeeCode, baseMonth, caseNumber, seizureSerialNumber);
             response.setResult(true);
             response.setMessage("보류 해제 성공");
-            response.setContent(new DtoSeizureManagement(entity));
+            response.setContent(new Dto5_SeizureManagement(entity));
         } catch (Exception e) {
             log.error("보류 해제 실패", e);
             response.setResult(false);

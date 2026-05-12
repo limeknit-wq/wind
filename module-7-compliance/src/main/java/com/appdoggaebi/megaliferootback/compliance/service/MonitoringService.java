@@ -6,11 +6,11 @@ import com.appdoggaebi.megaliferootback.compliance.domain.entity.RiskGSContract;
 import com.appdoggaebi.megaliferootback.compliance.domain.entity.RiskBGD;
 import com.appdoggaebi.megaliferootback.compliance.domain.entity.RiskContractDGSGSCurrentMonth;
 import com.appdoggaebi.megaliferootback.compliance.domain.entity.RiskOMOChJJContract;
-import com.appdoggaebi.megaliferootback.compliance.domain.dto.DtoRiskHighAmountLapse;
-import com.appdoggaebi.megaliferootback.compliance.domain.dto.DtoRiskDuplicateContract;
-import com.appdoggaebi.megaliferootback.compliance.domain.dto.DtoRiskSelfContract;
-import com.appdoggaebi.megaliferootback.compliance.domain.dto.DtoRiskInactiveAgent;
-import com.appdoggaebi.megaliferootback.compliance.domain.dto.DtoRiskMonthEndConcentrated;
+import com.appdoggaebi.megaliferootback.compliance.domain.dto.Dto5_RiskHighAmountLapse;
+import com.appdoggaebi.megaliferootback.compliance.domain.dto.Dto5_RiskDuplicateContract;
+import com.appdoggaebi.megaliferootback.compliance.domain.dto.Dto6_RiskSelfContract;
+import com.appdoggaebi.megaliferootback.compliance.domain.dto.Dto5_RiskInactiveAgent;
+import com.appdoggaebi.megaliferootback.compliance.domain.dto.Dto6_RiskMonthEndConcentrated;
 import com.appdoggaebi.megaliferootback.compliance.domain.response.ResponseRiskHighAmountLapsePage;
 import com.appdoggaebi.megaliferootback.compliance.domain.response.ResponseRiskDuplicateContractPage;
 import com.appdoggaebi.megaliferootback.compliance.domain.response.ResponseRiskSelfContractPage;
@@ -69,8 +69,8 @@ public class MonitoringService {
         ResponseRiskHighAmountLapsePage response = new ResponseRiskHighAmountLapsePage();
         try {
             List<RiskGOContractMMaintenance> entities = findHighAmountLapse(storeCode, baseMonth, progressStatus, employeeCode);
-            List<DtoRiskHighAmountLapse> dtoList = entities.stream()
-                    .map(DtoRiskHighAmountLapse::new)
+            List<Dto5_RiskHighAmountLapse> dtoList = entities.stream()
+                    .map(Dto5_RiskHighAmountLapse::new)
                     .collect(Collectors.toList());
             int totalElements = dtoList.size();
             int totalPages = (int) Math.ceil((double) totalElements / size);
@@ -110,8 +110,8 @@ public class MonitoringService {
         ResponseRiskDuplicateContractPage response = new ResponseRiskDuplicateContractPage();
         try {
             List<RiskContractDGSGSCurrentMonth> entities = findDuplicateContracts(storeCode, baseMonth, employeeCode);
-            List<DtoRiskDuplicateContract> dtoList = entities.stream()
-                    .map(DtoRiskDuplicateContract::new)
+            List<Dto5_RiskDuplicateContract> dtoList = entities.stream()
+                    .map(Dto5_RiskDuplicateContract::new)
                     .collect(Collectors.toList());
             int totalElements = dtoList.size();
             int totalPages = (int) Math.ceil((double) totalElements / size);
@@ -151,8 +151,8 @@ public class MonitoringService {
         ResponseRiskSelfContractPage response = new ResponseRiskSelfContractPage();
         try {
             List<RiskGSContract> entities = findSelfContracts(storeCode, baseMonth, employeeCode);
-            List<DtoRiskSelfContract> dtoList = entities.stream()
-                    .map(DtoRiskSelfContract::new)
+            List<Dto6_RiskSelfContract> dtoList = entities.stream()
+                    .map(Dto6_RiskSelfContract::new)
                     .collect(Collectors.toList());
             int totalElements = dtoList.size();
             int totalPages = (int) Math.ceil((double) totalElements / size);
@@ -192,8 +192,8 @@ public class MonitoringService {
         ResponseRiskInactiveAgentPage response = new ResponseRiskInactiveAgentPage();
         try {
             List<RiskBGD> entities = findInactiveAgents(storeCode, baseMonth, progressStatus, employeeCode);
-            List<DtoRiskInactiveAgent> dtoList = entities.stream()
-                    .map(DtoRiskInactiveAgent::new)
+            List<Dto5_RiskInactiveAgent> dtoList = entities.stream()
+                    .map(Dto5_RiskInactiveAgent::new)
                     .collect(Collectors.toList());
             int totalElements = dtoList.size();
             int totalPages = (int) Math.ceil((double) totalElements / size);
@@ -233,8 +233,8 @@ public class MonitoringService {
         ResponseRiskMonthEndConcentratedPage response = new ResponseRiskMonthEndConcentratedPage();
         try {
             List<RiskOMOChJJContract> entities = findMonthEndConcentrated(storeCode, performanceMonth, category, employeeCode);
-            List<DtoRiskMonthEndConcentrated> dtoList = entities.stream()
-                    .map(DtoRiskMonthEndConcentrated::new)
+            List<Dto6_RiskMonthEndConcentrated> dtoList = entities.stream()
+                    .map(Dto6_RiskMonthEndConcentrated::new)
                     .collect(Collectors.toList());
             int totalElements = dtoList.size();
             int totalPages = (int) Math.ceil((double) totalElements / size);

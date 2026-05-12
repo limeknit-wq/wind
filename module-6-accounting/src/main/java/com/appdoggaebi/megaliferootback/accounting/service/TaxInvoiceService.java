@@ -1,7 +1,7 @@
 package com.appdoggaebi.megaliferootback.accounting.service;
 
-import com.appdoggaebi.megaliferootback.accounting.domain.dto.DtoDeclarationGSS;
-import com.appdoggaebi.megaliferootback.accounting.domain.dto.DtoDeclarationTaxGSS;
+import com.appdoggaebi.megaliferootback.accounting.domain.dto.Dto1_DeclarationGSS;
+import com.appdoggaebi.megaliferootback.accounting.domain.dto.Dto1_DeclarationTaxGSS;
 import com.appdoggaebi.megaliferootback.accounting.domain.entity.HJDeclarationGSS;
 import com.appdoggaebi.megaliferootback.accounting.domain.entity.HJDeclarationTaxGSS;
 import com.appdoggaebi.megaliferootback.accounting.domain.response.ResponseDeclarationGSSPage;
@@ -71,8 +71,8 @@ public class TaxInvoiceService {
     public ResponseDeclarationGSSPage findDeclarationGSSResponse(String confirmedMonth, String storeCode) {
         ResponseDeclarationGSSPage response = new ResponseDeclarationGSSPage();
         try {
-            List<DtoDeclarationGSS> dtos = findDeclarationGSS(confirmedMonth, storeCode)
-                    .stream().map(DtoDeclarationGSS::new).toList();
+            List<Dto1_DeclarationGSS> dtos = findDeclarationGSS(confirmedMonth, storeCode)
+                    .stream().map(Dto1_DeclarationGSS::new).toList();
             response.setResult(true);
             response.setMessage("조회 성공");
             response.setContent(dtos);
@@ -96,8 +96,8 @@ public class TaxInvoiceService {
                                                                         String category) {
         ResponseDeclarationTaxGSSPage response = new ResponseDeclarationTaxGSSPage();
         try {
-            List<DtoDeclarationTaxGSS> dtos = findDeclarationTaxGSS(confirmedMonth, storeCode, category)
-                    .stream().map(DtoDeclarationTaxGSS::new).toList();
+            List<Dto1_DeclarationTaxGSS> dtos = findDeclarationTaxGSS(confirmedMonth, storeCode, category)
+                    .stream().map(Dto1_DeclarationTaxGSS::new).toList();
             response.setResult(true);
             response.setMessage("조회 성공");
             response.setContent(dtos);

@@ -1,6 +1,6 @@
 package com.appdoggaebi.megaliferootback.commission.service;
 
-import com.appdoggaebi.megaliferootback.commission.domain.dto.DtoUnrecoveredMaster;
+import com.appdoggaebi.megaliferootback.commission.domain.dto.Dto2_UnrecoveredMaster;
 import com.appdoggaebi.megaliferootback.commission.domain.entity.UnrecoveredMaster;
 import com.appdoggaebi.megaliferootback.commission.domain.response.ResponseUnrecoveredMasterPage;
 import com.appdoggaebi.megaliferootback.commission.repository.UnrecoveredMasterRepository;
@@ -111,8 +111,8 @@ public class UnrecoveredService {
                 }
             }
 
-            List<DtoUnrecoveredMaster> dtos = latestByEmployee.values().stream()
-                    .map(DtoUnrecoveredMaster::new).toList();
+            List<Dto2_UnrecoveredMaster> dtos = latestByEmployee.values().stream()
+                    .map(Dto2_UnrecoveredMaster::new).toList();
             enrichUnrecoveredNames(dtos);
             log.info("[PERF-UNRETURNED] 조회: {}ms, 전체={}건, 사원별={}건", System.currentTimeMillis() - t0, all.size(), dtos.size());
 
@@ -135,11 +135,11 @@ public class UnrecoveredService {
         return response;
     }
 
-    private void enrichUnrecoveredNames(List<DtoUnrecoveredMaster> dtos) {
+    private void enrichUnrecoveredNames(List<Dto2_UnrecoveredMaster> dtos) {
         if (dtos.isEmpty()) return;
         String latestMonth = syClosingEmployeeMasterRepository.findMaxPerformanceMonth();
         if (latestMonth == null) latestMonth = "202604";
-        Set<String> empCodes = dtos.stream().map(DtoUnrecoveredMaster::getEmployeeCode).collect(Collectors.toSet());
+        Set<String> empCodes = dtos.stream().map(Dto2_UnrecoveredMaster::getEmployeeCode).collect(Collectors.toSet());
         List<String> codeList = new ArrayList<>(empCodes);
         Map<String, SyClosingEmployeeMaster> empMap = new HashMap<>();
         for (int i = 0; i < codeList.size(); i += 2000) {
@@ -147,7 +147,7 @@ public class UnrecoveredService {
             syClosingEmployeeMasterRepository.findByPerformanceMonthAndEmployeeCodeIn(latestMonth, chunk)
                     .forEach(e -> empMap.put(e.getEmployeeCode(), e));
         }
-        for (DtoUnrecoveredMaster dto : dtos) {
+        for (Dto2_UnrecoveredMaster dto : dtos) {
             SyClosingEmployeeMaster emp = empMap.get(dto.getEmployeeCode());
             if (emp != null) {
                 dto.setEmployeeName(emp.getEmployeeName());

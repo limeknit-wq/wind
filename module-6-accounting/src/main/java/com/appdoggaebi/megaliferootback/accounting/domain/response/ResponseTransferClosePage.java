@@ -1,6 +1,6 @@
 package com.appdoggaebi.megaliferootback.accounting.domain.response;
 
-import com.appdoggaebi.megaliferootback.accounting.domain.dto.DtoTransferClose;
+import com.appdoggaebi.megaliferootback.accounting.domain.dto.Dto3_TransferClose;
 import lombok.Data;
 
 import java.util.List;
@@ -9,7 +9,7 @@ import java.util.List;
 public class ResponseTransferClosePage {
     private String message;
     private boolean result;
-    private List<DtoTransferClose> content;
+    private List<Dto3_TransferClose> content;
     private long totalElements;
     private int totalPages;
     private int size;

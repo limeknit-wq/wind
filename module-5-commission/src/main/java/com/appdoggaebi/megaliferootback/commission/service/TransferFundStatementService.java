@@ -1,7 +1,7 @@
 package com.appdoggaebi.megaliferootback.commission.service;
 
-import com.appdoggaebi.megaliferootback.commission.domain.dto.DtoCommissionPaymentBranchDetail;
-import com.appdoggaebi.megaliferootback.commission.domain.dto.DtoCommissionSummaryEmployee;
+import com.appdoggaebi.megaliferootback.commission.domain.dto.Dto4_CommissionPaymentBranchDetail;
+import com.appdoggaebi.megaliferootback.commission.domain.dto.Dto1_CommissionSummaryEmployee;
 import com.appdoggaebi.megaliferootback.commission.domain.entity.CommissionPaymentBranchDetail;
 import com.appdoggaebi.megaliferootback.commission.domain.entity.CommissionSummaryEmployee;
 import com.appdoggaebi.megaliferootback.commission.domain.response.ResponseCommissionPaymentBranchDetailPage;
@@ -68,12 +68,12 @@ public class TransferFundStatementService {
                         .collect(Collectors.toList());
             }
 
-            List<DtoCommissionPaymentBranchDetail> dtos;
+            List<Dto4_CommissionPaymentBranchDetail> dtos;
             if ("sum".equals(displayType)) {
                 // 합산 모드: 전체 합산하여 단일 행 반환
                 dtos = List.of(aggregateBranchDetails(filtered, performanceMonth));
             } else {
-                dtos = filtered.stream().map(DtoCommissionPaymentBranchDetail::new).toList();
+                dtos = filtered.stream().map(Dto4_CommissionPaymentBranchDetail::new).toList();
             }
 
             response.setResult(true);
@@ -150,11 +150,11 @@ public class TransferFundStatementService {
                         .collect(Collectors.toList());
             }
 
-            List<DtoCommissionSummaryEmployee> dtos;
+            List<Dto1_CommissionSummaryEmployee> dtos;
             if ("sum".equals(displayType)) {
                 dtos = List.of(aggregateSummaries(summaries, performanceMonth));
             } else {
-                dtos = summaries.stream().map(DtoCommissionSummaryEmployee::new).toList();
+                dtos = summaries.stream().map(Dto1_CommissionSummaryEmployee::new).toList();
             }
 
             response.setResult(true);
@@ -270,10 +270,10 @@ public class TransferFundStatementService {
     /**
      * CommissionPaymentBranchDetail 합산
      */
-    private DtoCommissionPaymentBranchDetail aggregateBranchDetails(
+    private Dto4_CommissionPaymentBranchDetail aggregateBranchDetails(
             List<CommissionPaymentBranchDetail> list, String performanceMonth) {
 
-        DtoCommissionPaymentBranchDetail agg = new DtoCommissionPaymentBranchDetail();
+        Dto4_CommissionPaymentBranchDetail agg = new Dto4_CommissionPaymentBranchDetail();
         agg.setPerformanceMonth(performanceMonth);
         agg.setEmployeeCode("합산");
         agg.setCommissionAlt(sumLong(list, CommissionPaymentBranchDetail::getCommissionAlt));
@@ -303,10 +303,10 @@ public class TransferFundStatementService {
     /**
      * CommissionSummaryEmployee 합산
      */
-    private DtoCommissionSummaryEmployee aggregateSummaries(
+    private Dto1_CommissionSummaryEmployee aggregateSummaries(
             List<CommissionSummaryEmployee> list, String performanceMonth) {
 
-        DtoCommissionSummaryEmployee agg = new DtoCommissionSummaryEmployee();
+        Dto1_CommissionSummaryEmployee agg = new Dto1_CommissionSummaryEmployee();
         agg.setPerformanceMonth(performanceMonth);
         agg.setEmployeeCode("합산");
         agg.setPaidCommission(sumLong(list, CommissionSummaryEmployee::getPaidCommission));

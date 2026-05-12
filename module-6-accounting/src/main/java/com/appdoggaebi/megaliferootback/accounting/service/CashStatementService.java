@@ -1,9 +1,7 @@
 package com.appdoggaebi.megaliferootback.accounting.service;
 
-import com.appdoggaebi.megaliferootback.accounting.domain.dto.DtoCashDaily;
-import com.appdoggaebi.megaliferootback.accounting.domain.dto.DtoCashStatement;
-import com.appdoggaebi.megaliferootback.accounting.domain.dto.DtoCashStatementDGSOO;
-import com.appdoggaebi.megaliferootback.accounting.domain.dto.DtoCashStatementEtc;
+import com.appdoggaebi.megaliferootback.accounting.domain.dto.Dto1_CashDaily;
+import com.appdoggaebi.megaliferootback.accounting.domain.dto.Dto1_CashStatement;
 import com.appdoggaebi.megaliferootback.accounting.domain.entity.CashStatementBankTransactionDetail2;
 import com.appdoggaebi.megaliferootback.accounting.domain.entity.CashStatementDGSOO;
 import com.appdoggaebi.megaliferootback.accounting.domain.entity.CashStatementEtcTransactionDetail2;
@@ -140,8 +138,8 @@ public class CashStatementService {
             String accyymm, String storeCode, String transactionCategory) {
         ResponseCashStatementPage response = new ResponseCashStatementPage();
         try {
-            List<DtoCashStatement> dtos = findCashStatements(accyymm, storeCode, transactionCategory)
-                    .stream().map(DtoCashStatement::new).toList();
+            List<Dto1_CashStatement> dtos = findCashStatements(accyymm, storeCode, transactionCategory)
+                    .stream().map(Dto1_CashStatement::new).toList();
             response.setResult(true);
             response.setMessage("조회 성공");
             response.setContent(dtos);
@@ -164,8 +162,8 @@ public class CashStatementService {
             String accyymm, String storeCode) {
         ResponseCashStatementEtcPage response = new ResponseCashStatementEtcPage();
         try {
-            List<DtoCashStatementEtc> dtos = findCashStatementEtc(accyymm, storeCode)
-                    .stream().map(DtoCashStatementEtc::new).toList();
+            List<Dto1_CashStatement.Etc> dtos = findCashStatementEtc(accyymm, storeCode)
+                    .stream().map(Dto1_CashStatement.Etc::new).toList();
             response.setResult(true);
             response.setMessage("조회 성공");
             response.setContent(dtos);
@@ -188,8 +186,8 @@ public class CashStatementService {
             String performanceMonth, String storeCode) {
         ResponseCashStatementDGSOOPage response = new ResponseCashStatementDGSOOPage();
         try {
-            List<DtoCashStatementDGSOO> dtos = findCashStatementDGSOO(performanceMonth, storeCode)
-                    .stream().map(DtoCashStatementDGSOO::new).toList();
+            List<Dto1_CashStatement.DGSOO> dtos = findCashStatementDGSOO(performanceMonth, storeCode)
+                    .stream().map(Dto1_CashStatement.DGSOO::new).toList();
             response.setResult(true);
             response.setMessage("조회 성공");
             response.setContent(dtos);
@@ -212,8 +210,8 @@ public class CashStatementService {
             String startDate, String endDate, String transactionType) {
         ResponseCashDailyPage response = new ResponseCashDailyPage();
         try {
-            List<DtoCashDaily> dtos = findCashDaily(startDate, endDate, transactionType)
-                    .stream().map(DtoCashDaily::new).toList();
+            List<Dto1_CashDaily> dtos = findCashDaily(startDate, endDate, transactionType)
+                    .stream().map(Dto1_CashDaily::new).toList();
             response.setResult(true);
             response.setMessage("조회 성공");
             response.setContent(dtos);
