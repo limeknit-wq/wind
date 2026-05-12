@@ -649,32 +649,48 @@ public class ContractService {
      * 어떤 월도든 하나라도 스냅샷이 있으면 그 결과를 사용하고, 전혀 없으면 null 반환 (폴백).
      */
     /**
-     * 현재 Employee 테이블에서 storeCode + directStore 양쪽으로 사원코드 해석
-     * 수금이관 대응: 마감 스냅샷에 없는 현재 담당 사원도 포함 //
+     * SY_마감_사원마스터 최신 월도 기준으로 사원코드 해석
+     * (기존 Employee 덤프 테이블 대신 최신 스냅샷 사용 — CLAUDE.md 규칙)
+     * 퇴직여부 'Y','T' 제외
      */
     private Set<String> getCurrentEmpCodes(String storeCode) {
         if (!StringUtils.hasText(storeCode)) return Collections.emptySet();
-        Set<String> descendantCodes = orgFilterService.findDescendantStoreCodes(storeCode);
-        Set<String> empCodes = new HashSet<>();
-        List<String> storeCodes = new ArrayList<>(descendantCodes);
-        int storeChunk = 2000;
-        for (int si = 0; si < storeCodes.size(); si += storeChunk) {
-            Set<String> chunk = new HashSet<>(storeCodes.subList(si, Math.min(si + storeChunk, storeCodes.size())));
-            employeeRepository.findByStoreCodeIn(chunk).forEach(e -> empCodes.add(e.getEmployeeCode()));
-            employeeRepository.findByDirectStoreIn(chunk).forEach(e -> empCodes.add(e.getEmployeeCode()));
-        }
+        String latestMonth = syClosingEmployeeMasterRepository.findMaxPerformanceMonth();
+        if (latestMonth == null) return Collections.emptySet();
+
+        // 최신 월도의 마감 점포 스냅샷으로 BFS
+        Map<String, Map<String, String>> storeCache = ensureClosingStoreCache();
+        Map<String, String> storeToParent = storeCache.get(latestMonth);
+        if (storeToParent == null || storeToParent.isEmpty()) return Collections.emptySet();
+
+        Set<String> descendants = bfsDescendants(storeCode, storeToParent);
+        if (descendants.isEmpty()) return Collections.emptySet();
+
+        // 최신 월도 사원 스냅샷에서 해당 점포 소속 사원 조회
+        List<SyClosingEmployeeMaster> employees =
+                syClosingEmployeeMasterRepository.findByPerformanceMonthAndDirectStoreCodeIn(latestMonth, descendants);
+
+        Set<String> empCodes = employees.stream()
+                .filter(e -> !"Y".equals(e.getResignedYn()) && !"T".equals(e.getResignedYn()))
+                .map(SyClosingEmployeeMaster::getEmployeeCode)
+                .collect(Collectors.toSet());
+        log.info("[PERF] getCurrentEmpCodes(최신스냅샷 {}): {}점포 → {}명", latestMonth, descendants.size(), empCodes.size());
         return empCodes;
     }
 
     /**
      * 조직 필터용 사원코드 해석 (1회 호출용 공통 메서드)
-     * 마감 스냅샷 우선 → 폴백 현재 사원 → managementMode=1이면 현재 Employee 합집합
+     * 1. 계약일자 기준 월도의 마감 스냅샷 우선
+     * 2. 폴백: SY_마감_사원마스터 최신 월도 (Employee 덤프 대신)
+     * 3. managementMode=1(수금)이면 최신 스냅샷 사원도 합집합 (수금이관 대응)
      */
     Set<String> resolveOrgEmpCodes(String storeCode, String contractDateFrom, String contractDateTo, String managementMode) {
         long t0 = System.currentTimeMillis();
         Set<String> orgEmployeeCodes = getSnapshotEmpCodes(storeCode, contractDateFrom, contractDateTo);
         if (orgEmployeeCodes == null) {
-            orgEmployeeCodes = orgFilterService.resolveEmployeeCodesByStoreCode(storeCode);
+            // 폴백: 최신 월도 스냅샷 사용 (Employee 덤프 대신)
+            orgEmployeeCodes = getCurrentEmpCodes(storeCode);
+            if (orgEmployeeCodes.isEmpty()) orgEmployeeCodes = null;
         }
         if ("1".equals(managementMode) && StringUtils.hasText(storeCode)) {
             Set<String> currentEmpCodes = getCurrentEmpCodes(storeCode);
@@ -1151,27 +1167,11 @@ public class ContractService {
         try {
             long t0 = System.currentTimeMillis();
 
-            // 조직필터 → 사원코드 해석
+            // 조직필터 → 사원코드 해석 (최신 스냅샷 기준)
             final Set<String> orgEmployeeCodes;
             if (!StringUtils.hasText(employeeCode) && StringUtils.hasText(storeCode)) {
-                Set<String> descendantCodes = orgFilterService.findDescendantStoreCodes(storeCode);
-                long t1 = System.currentTimeMillis();
-                log.info("[PERF-SHARE] findDescendantStoreCodes: {}ms, {}개", t1 - t0, descendantCodes.size());
-
-                Set<String> empCodes = new HashSet<>();
-                List<String> storeCodes = new ArrayList<>(descendantCodes);
-                int chunkSize = 2000;
-                for (int i = 0; i < storeCodes.size(); i += chunkSize) {
-                    List<String> chunk = storeCodes.subList(i, Math.min(i + chunkSize, storeCodes.size()));
-                    Set<String> chunkSet = new HashSet<>(chunk);
-                    employeeRepository.findByStoreCodeIn(chunkSet).forEach(e ->
-                            empCodes.add(e.getEmployeeCode()));
-                    employeeRepository.findByDirectStoreIn(chunkSet).forEach(e ->
-                            empCodes.add(e.getEmployeeCode()));
-                }
-                orgEmployeeCodes = empCodes;
-                long t2 = System.currentTimeMillis();
-                log.info("[PERF-SHARE] resolveEmpCodes: {}ms, {}명", t2 - t1, orgEmployeeCodes.size());
+                Set<String> empCodes = getCurrentEmpCodes(storeCode);
+                orgEmployeeCodes = empCodes.isEmpty() ? null : empCodes;
             } else {
                 orgEmployeeCodes = null;
             }
@@ -1513,7 +1513,9 @@ public class ContractService {
             if (StringUtils.hasText(storeCode) && !StringUtils.hasText(employeeCode)) {
                 orgEmployeeCodes = getSnapshotEmpCodes(storeCode, startDate, endDate);
                 if (orgEmployeeCodes == null) {
-                    orgEmployeeCodes = orgFilterService.resolveEmployeeCodesByStoreCode(storeCode);
+                    // 폴백: 최신 월도 스냅샷 사용 (Employee 덤프 대신)
+                    orgEmployeeCodes = getCurrentEmpCodes(storeCode);
+                    if (orgEmployeeCodes.isEmpty()) orgEmployeeCodes = null;
                 }
                 if (orgEmployeeCodes != null && orgEmployeeCodes.isEmpty()) {
                     response.setResult(true);
@@ -1747,20 +1749,8 @@ public class ContractService {
                             .forEach(orgEmployeeCodes::add);
                     log.debug("유지율 마감 스냅샷 월도={}: 사원 {} 명", calculationMonth, orgEmployeeCodes.size());
                 } else {
-                    // 폴백: 현재 사원 기준 (storeCode + directStore 양쪽)
-                    Set<String> descendantCodes = orgFilterService.findDescendantStoreCodes(storeCode);
-                    Set<String> fallbackCodes = new HashSet<>();
-                    List<String> storeCodesList = new ArrayList<>(descendantCodes);
-                    int orgChunkSize = 500;
-                    for (int i = 0; i < storeCodesList.size(); i += orgChunkSize) {
-                        List<String> chunk = storeCodesList.subList(i, Math.min(i + orgChunkSize, storeCodesList.size()));
-                        Set<String> chunkSet = new HashSet<>(chunk);
-                        employeeRepository.findByStoreCodeIn(chunkSet).forEach(e ->
-                                fallbackCodes.add(e.getEmployeeCode()));
-                        employeeRepository.findByDirectStoreIn(chunkSet).forEach(e ->
-                                fallbackCodes.add(e.getEmployeeCode()));
-                    }
-                    orgEmployeeCodes = fallbackCodes;
+                    // 폴백: 최신 월도 스냅샷 사용 (Employee 덤프 대신)
+                    orgEmployeeCodes = getCurrentEmpCodes(storeCode);
                 }
             }
             long t1 = System.currentTimeMillis();
@@ -1957,18 +1947,8 @@ public class ContractService {
                             .forEach(orgEmployeeCodes::add);
                     log.debug("유지율(고액) 마감 스냅샷 월도={}: 사원 {} 명", calculationMonth, orgEmployeeCodes.size());
                 } else {
-                    Set<String> descendantCodes = orgFilterService.findDescendantStoreCodes(storeCode);
-                    Set<String> fallbackCodes = new HashSet<>();
-                    List<String> storeCodesList = new ArrayList<>(descendantCodes);
-                    for (int i = 0; i < storeCodesList.size(); i += 2000) {
-                        List<String> chunk = storeCodesList.subList(i, Math.min(i + 2000, storeCodesList.size()));
-                        Set<String> chunkSet = new HashSet<>(chunk);
-                        employeeRepository.findByStoreCodeIn(chunkSet).forEach(e ->
-                                fallbackCodes.add(e.getEmployeeCode()));
-                        employeeRepository.findByDirectStoreIn(chunkSet).forEach(e ->
-                                fallbackCodes.add(e.getEmployeeCode()));
-                    }
-                    orgEmployeeCodes = fallbackCodes;
+                    // 폴백: 최신 월도 스냅샷 사용 (Employee 덤프 대신)
+                    orgEmployeeCodes = getCurrentEmpCodes(storeCode);
                 }
             }
 

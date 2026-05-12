@@ -11,15 +11,13 @@ import com.appdoggaebi.megaliferootback.accounting.domain.response.ResponseCashS
 import com.appdoggaebi.megaliferootback.accounting.domain.response.ResponseCashStatementEtcPage;
 import com.appdoggaebi.megaliferootback.accounting.domain.response.ResponseCashStatementPage;
 import com.appdoggaebi.megaliferootback.accounting.repository.CashStatementBankQdslRepository;
-import com.appdoggaebi.megaliferootback.accounting.repository.CashStatementDGSOORepository;
+import com.appdoggaebi.megaliferootback.accounting.repository.CashStatementDGSOOQdslRepository;
 import com.appdoggaebi.megaliferootback.accounting.repository.CashStatementEtcQdslRepository;
-import com.appdoggaebi.megaliferootback.accounting.repository.FiCashDAILYRepository;
+import com.appdoggaebi.megaliferootback.accounting.repository.FiCashDAILYQdslRepository;
 import com.appdoggaebi.megaliferootback.hr.domain.entity.StoreMaster;
 import com.appdoggaebi.megaliferootback.hr.repository.StoreMasterRepository;
-import jakarta.persistence.criteria.Predicate;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -36,8 +34,8 @@ public class CashStatementService {
 
     private final CashStatementBankQdslRepository cashStatementBankQdslRepository;
     private final CashStatementEtcQdslRepository cashStatementEtcQdslRepository;
-    private final CashStatementDGSOORepository cashStatementDGSOORepository;
-    private final FiCashDAILYRepository cashDailyRepository;
+    private final CashStatementDGSOOQdslRepository cashStatementDGSOOQdslRepository;
+    private final FiCashDAILYQdslRepository cashDailyQdslRepository;
     private final StoreMasterRepository storeMasterRepository;
 
     /**
@@ -61,17 +59,7 @@ public class CashStatementService {
      */
     public List<CashStatementDGSOO> findCashStatementDGSOO(
             String performanceMonth, String storeCode) {
-        Specification<CashStatementDGSOO> spec = (root, query, cb) -> {
-            List<Predicate> predicates = new ArrayList<>();
-            if (performanceMonth != null && !performanceMonth.isEmpty()) {
-                predicates.add(cb.equal(root.get("performanceMonth"), performanceMonth));
-            }
-            if (storeCode != null && !storeCode.isEmpty()) {
-                predicates.add(cb.equal(root.get("storeCode"), storeCode));
-            }
-            return cb.and(predicates.toArray(new Predicate[0]));
-        };
-        return cashStatementDGSOORepository.findAll(spec);
+        return cashStatementDGSOOQdslRepository.search(performanceMonth, storeCode);
     }
 
     /**
@@ -79,22 +67,7 @@ public class CashStatementService {
      */
     public List<FiCashDAILY> findCashDaily(
             String startDate, String endDate, String transactionType) {
-        Specification<FiCashDAILY> spec = (root, query, cb) -> {
-            List<Predicate> predicates = new ArrayList<>();
-            if (startDate != null && !startDate.isEmpty()) {
-                predicates.add(cb.greaterThanOrEqualTo(root.get("dtEntry"), startDate));
-            }
-            if (endDate != null && !endDate.isEmpty()) {
-                predicates.add(cb.lessThanOrEqualTo(root.get("dtEntry"), endDate));
-            }
-            if ("입금".equals(transactionType)) {
-                predicates.add(cb.greaterThan(root.get("imAmount"), 0L));
-            } else if ("출금".equals(transactionType)) {
-                predicates.add(cb.greaterThan(root.get("exAmount"), 0L));
-            }
-            return cb.and(predicates.toArray(new Predicate[0]));
-        };
-        return cashDailyRepository.findAll(spec);
+        return cashDailyQdslRepository.search(startDate, endDate, transactionType);
     }
 
     // ── Response 메서드 ──

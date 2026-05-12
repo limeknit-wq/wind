@@ -440,18 +440,51 @@ public class CollectionService {
     }
 
     /**
-     * 현재 Employee 테이블 기반 사원코드 조회 (storeCode + directStore 양쪽)
+     * SY_마감_사원마스터 최신 월도 기준으로 사원코드 해석
+     * (기존 Employee 덤프 테이블 대신 최신 스냅샷 사용 — CLAUDE.md 규칙)
+     * 퇴직여부 'Y','T' 제외
      */
     private Set<String> getCurrentEmpCodes(String storeCode) {
         if (!StringUtils.hasText(storeCode)) return Collections.emptySet();
-        Set<String> descendantCodes = orgFilterService.findDescendantStoreCodes(storeCode);
-        Set<String> empCodes = new HashSet<>();
-        List<String> storeCodes = new ArrayList<>(descendantCodes);
-        for (int si = 0; si < storeCodes.size(); si += 2000) {
-            Set<String> chunk = new HashSet<>(storeCodes.subList(si, Math.min(si + 2000, storeCodes.size())));
-            employeeRepository.findByStoreCodeIn(chunk).forEach(e -> empCodes.add(e.getEmployeeCode()));
-            employeeRepository.findByDirectStoreIn(chunk).forEach(e -> empCodes.add(e.getEmployeeCode()));
+        String latestMonth = syClosingEmployeeMasterRepository.findMaxPerformanceMonth();
+        if (latestMonth == null) return Collections.emptySet();
+
+        // 최신 월도의 마감 점포 스냅샷으로 BFS
+        List<SyClosingStoreMaster> closingStores = syClosingStoreMasterRepository.findByPerformanceMonth(latestMonth);
+        if (closingStores.isEmpty()) return Collections.emptySet();
+
+        Map<String, String> storeToParent = new HashMap<>();
+        for (SyClosingStoreMaster s : closingStores) {
+            if (!"F".equals(s.getUseYn())) {
+                storeToParent.put(s.getStoreCode(), s.getDirectStoreCode());
+            }
         }
+
+        // BFS로 하위 점포 코드 조회
+        Set<String> descendants = new HashSet<>();
+        Deque<String> queue = new ArrayDeque<>();
+        queue.add(storeCode);
+        while (!queue.isEmpty()) {
+            String cur = queue.poll();
+            if (!descendants.add(cur)) continue;
+            for (Map.Entry<String, String> entry : storeToParent.entrySet()) {
+                if (cur.equals(entry.getValue()) && !descendants.contains(entry.getKey())) {
+                    queue.add(entry.getKey());
+                }
+            }
+        }
+
+        if (descendants.isEmpty()) return Collections.emptySet();
+
+        // 최신 월도 사원 스냅샷에서 해당 점포 소속 사원 조회
+        List<SyClosingEmployeeMaster> employees =
+                syClosingEmployeeMasterRepository.findByPerformanceMonthAndDirectStoreCodeIn(latestMonth, descendants);
+
+        Set<String> empCodes = employees.stream()
+                .filter(e -> !"Y".equals(e.getResignedYn()) && !"T".equals(e.getResignedYn()))
+                .map(SyClosingEmployeeMaster::getEmployeeCode)
+                .collect(Collectors.toSet());
+        log.info("[PERF] getCurrentEmpCodes(최신스냅샷 {}): {}점포 → {}명", latestMonth, descendants.size(), empCodes.size());
         return empCodes;
     }
 

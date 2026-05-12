@@ -12,6 +12,8 @@ import com.appdoggaebi.megaliferootback.auto.domain.response.ResponseAutoEndorse
 import com.appdoggaebi.megaliferootback.auto.domain.response.ResponseAutoEndorsementPage;
 import com.appdoggaebi.megaliferootback.auto.repository.AutoContractMasterRepository;
 import com.appdoggaebi.megaliferootback.auto.repository.AutoEndorsementRepository;
+import com.appdoggaebi.megaliferootback.hr.domain.entity.StoreMaster;
+import com.appdoggaebi.megaliferootback.hr.repository.StoreMasterRepository;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.Query;
@@ -22,9 +24,7 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -35,6 +35,7 @@ public class AutoContractService {
 
     private final AutoContractMasterRepository autoContractMasterRepository;
     private final AutoEndorsementRepository autoEndorsementRepository;
+    private final StoreMasterRepository storeMasterRepository;
 
     @PersistenceContext
     private EntityManager entityManager;
@@ -372,9 +373,11 @@ public class AutoContractService {
                 paramIdx++;
             }
             if (organizationCode != null && !organizationCode.isEmpty()) {
-                sql.append("AND (e1.[점포코드] = ?").append(paramIdx).append(" OR e2.[점포코드] = ?").append(paramIdx).append(") ");
-                params.add(organizationCode);
-                paramIdx++;
+                // BFS 하위 조직 포함
+                Set<String> descendantCodes = findDescendantStoreCodes(organizationCode);
+                descendantCodes.add(organizationCode);
+                String inClause = descendantCodes.stream().map(c -> "'" + c.replace("'","") + "'").collect(java.util.stream.Collectors.joining(","));
+                sql.append("AND (e1.[점포코드] IN (").append(inClause).append(") OR e2.[점포코드] IN (").append(inClause).append(")) ");
             }
             if (contractDateFrom != null && !contractDateFrom.isEmpty()
                     && contractDateTo != null && !contractDateTo.isEmpty()) {
@@ -449,5 +452,28 @@ public class AutoContractService {
             response.setCurrentPage(0);
         }
         return response;
+    }
+
+    private Set<String> findDescendantStoreCodes(String parentStoreCode) {
+        Set<String> result = new HashSet<>();
+        Queue<String> queue = new LinkedList<>();
+        queue.add(parentStoreCode);
+        Map<String, List<String>> parentToChildren = new HashMap<>();
+        storeMasterRepository.findAll().forEach(sm -> {
+            if (sm.getDirectStoreCode() != null) {
+                parentToChildren.computeIfAbsent(sm.getDirectStoreCode(), k -> new ArrayList<>())
+                        .add(sm.getStoreCode());
+            }
+        });
+        while (!queue.isEmpty()) {
+            String current = queue.poll();
+            List<String> children = parentToChildren.getOrDefault(current, List.of());
+            for (String child : children) {
+                if (!child.equals(current) && result.add(child)) {
+                    queue.add(child);
+                }
+            }
+        }
+        return result;
     }
 }

@@ -4,17 +4,14 @@ import com.appdoggaebi.megaliferootback.accounting.domain.dto.Dto5_SeizureManage
 import com.appdoggaebi.megaliferootback.accounting.domain.entity.AccountingExternalBondSeizureManagement;
 import com.appdoggaebi.megaliferootback.accounting.domain.response.ResponseSeizureManagement;
 import com.appdoggaebi.megaliferootback.accounting.domain.response.ResponseSeizureManagementPage;
-import com.appdoggaebi.megaliferootback.accounting.repository.AccountingExternalBondSeizureManagementRepository;
+import com.appdoggaebi.megaliferootback.accounting.repository.AccountingExternalBondSeizureManagementQdslRepository;
 import com.appdoggaebi.megaliferootback.hr.domain.entity.Employee;
 import com.appdoggaebi.megaliferootback.hr.repository.EmployeeRepository;
-import jakarta.persistence.criteria.Predicate;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -25,7 +22,7 @@ import java.util.stream.Collectors;
 @Transactional(readOnly = true)
 public class HoldPersonService {
 
-    private final AccountingExternalBondSeizureManagementRepository seizureRepository;
+    private final AccountingExternalBondSeizureManagementQdslRepository seizureRepository;
     private final EmployeeRepository employeeRepository;
 
     /**
@@ -35,27 +32,7 @@ public class HoldPersonService {
                                                                   String employeeCode,
                                                                   String seizureStatus,
                                                                   String seizureType) {
-
-        Specification<AccountingExternalBondSeizureManagement> spec = (root, query, cb) -> {
-            List<Predicate> predicates = new ArrayList<>();
-
-            if (baseMonth != null && !baseMonth.isEmpty()) {
-                predicates.add(cb.equal(root.get("baseMonth"), baseMonth));
-            }
-            if (employeeCode != null && !employeeCode.isEmpty()) {
-                predicates.add(cb.equal(root.get("employeeCode"), employeeCode));
-            }
-            if (seizureStatus != null && !seizureStatus.isEmpty()) {
-                predicates.add(cb.equal(root.get("seizureStatus"), seizureStatus));
-            }
-            if (seizureType != null && !seizureType.isEmpty()) {
-                predicates.add(cb.equal(root.get("seizureType"), seizureType));
-            }
-
-            return cb.and(predicates.toArray(new Predicate[0]));
-        };
-
-        return seizureRepository.findAll(spec);
+        return seizureRepository.search(baseMonth, employeeCode, seizureStatus, seizureType);
     }
 
     /**

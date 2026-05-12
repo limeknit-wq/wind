@@ -105,7 +105,9 @@ public class ContractClosingService {
         long s0 = System.currentTimeMillis();
         Set<String> orgEmployeeCodes = getSnapshotEmpCodes(storeCode, contractDateFrom);
         if (orgEmployeeCodes == null) {
-            orgEmployeeCodes = orgFilterService.resolveEmployeeCodesByStoreCode(storeCode);
+            // 폴백: 최신 월도 스냅샷 사용 (Employee 덤프 대신)
+            orgEmployeeCodes = getCurrentEmpCodes(storeCode);
+            if (orgEmployeeCodes.isEmpty()) orgEmployeeCodes = null;
         }
         long s1 = System.currentTimeMillis();
         log.info("[PERF] resolveEmployeeCodes: {}ms, {}명, managementMode={}", s1 - s0, orgEmployeeCodes != null ? orgEmployeeCodes.size() : 0, managementMode);
@@ -139,7 +141,9 @@ public class ContractClosingService {
             String storeCode,
             Pageable pageable) {
 
-        Set<String> orgEmployeeCodes = orgFilterService.resolveEmployeeCodesByStoreCode(storeCode);
+        // 최신 스냅샷 기준 사원코드 해석
+        Set<String> orgEmployeeCodes = getCurrentEmpCodes(storeCode);
+        if (orgEmployeeCodes.isEmpty()) orgEmployeeCodes = null;
 
         return contractMasterGaQueryRepository.searchNewContractClosingGaPaged(
                 partnerCompany, contractDateFrom, contractDateTo,
@@ -354,18 +358,46 @@ public class ContractClosingService {
         return result;
     }
 
+    /**
+     * SY_마감_사원마스터 최신 월도 기준으로 사원코드 해석
+     * (기존 Employee 덤프 대신 최신 스냅샷 사용 — CLAUDE.md 규칙)
+     */
     private Set<String> getCurrentEmpCodes(String storeCode) {
         if (!StringUtils.hasText(storeCode)) return Collections.emptySet();
-        Set<String> descendantCodes = orgFilterService.findDescendantStoreCodes(storeCode);
-        Set<String> empCodes = new HashSet<>();
-        List<String> storeCodes = new ArrayList<>(descendantCodes);
-        int storeChunk = 2000;
-        for (int si = 0; si < storeCodes.size(); si += storeChunk) {
-            Set<String> chunk = new HashSet<>(storeCodes.subList(si, Math.min(si + storeChunk, storeCodes.size())));
-            employeeRepository.findByStoreCodeIn(chunk).forEach(e -> empCodes.add(e.getEmployeeCode()));
-            employeeRepository.findByDirectStoreIn(chunk).forEach(e -> empCodes.add(e.getEmployeeCode()));
+        String latestMonth = syClosingEmployeeMasterRepository.findMaxPerformanceMonth();
+        if (latestMonth == null) return Collections.emptySet();
+
+        List<SyClosingStoreMaster> closingStores = syClosingStoreMasterRepository.findByPerformanceMonth(latestMonth);
+        if (closingStores.isEmpty()) return Collections.emptySet();
+
+        Map<String, String> storeToParent = new HashMap<>();
+        for (SyClosingStoreMaster s : closingStores) {
+            if (!"F".equals(s.getUseYn())) {
+                storeToParent.put(s.getStoreCode(), s.getDirectStoreCode());
+            }
         }
-        return empCodes;
+
+        Set<String> descendants = new HashSet<>();
+        Deque<String> queue = new ArrayDeque<>();
+        queue.add(storeCode);
+        while (!queue.isEmpty()) {
+            String cur = queue.poll();
+            if (!descendants.add(cur)) continue;
+            for (Map.Entry<String, String> entry : storeToParent.entrySet()) {
+                if (cur.equals(entry.getValue()) && !descendants.contains(entry.getKey())) {
+                    queue.add(entry.getKey());
+                }
+            }
+        }
+        if (descendants.isEmpty()) return Collections.emptySet();
+
+        List<SyClosingEmployeeMaster> employees =
+                syClosingEmployeeMasterRepository.findByPerformanceMonthAndDirectStoreCodeIn(latestMonth, descendants);
+
+        return employees.stream()
+                .filter(e -> !"Y".equals(e.getResignedYn()) && !"T".equals(e.getResignedYn()))
+                .map(SyClosingEmployeeMaster::getEmployeeCode)
+                .collect(Collectors.toSet());
     }
 
     /**

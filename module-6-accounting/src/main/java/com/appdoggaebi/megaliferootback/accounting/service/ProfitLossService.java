@@ -19,13 +19,13 @@ import com.appdoggaebi.megaliferootback.accounting.domain.response.ResponseProfi
 import com.appdoggaebi.megaliferootback.accounting.domain.response.ResponseProfitLossPage;
 import com.appdoggaebi.megaliferootback.accounting.domain.response.ResponseProfitLossSChPage;
 import com.appdoggaebi.megaliferootback.accounting.domain.response.ResponseYearBizResultPage;
-import com.appdoggaebi.megaliferootback.accounting.repository.BrBRANCHDEDUCTRepository;
-import com.appdoggaebi.megaliferootback.accounting.repository.BrBRANCHYearBIZRESULTRepository;
-import com.appdoggaebi.megaliferootback.accounting.repository.BrDIVISIONDEDUCTACCOUNTRepository;
-import com.appdoggaebi.megaliferootback.accounting.repository.BrDIVISIONPREMIUMACCOUNTRepository;
-import com.appdoggaebi.megaliferootback.accounting.repository.BranchProfitLossCommissionRepository;
-import com.appdoggaebi.megaliferootback.accounting.repository.BranchProfitLossProfitLoss2Repository;
-import com.appdoggaebi.megaliferootback.accounting.repository.BranchProfitLossSChRepository;
+import com.appdoggaebi.megaliferootback.accounting.repository.BrBRANCHDEDUCTQdslRepository;
+import com.appdoggaebi.megaliferootback.accounting.repository.BrBRANCHYearBIZRESULTQdslRepository;
+import com.appdoggaebi.megaliferootback.accounting.repository.BrDIVISIONDEDUCTACCOUNTQdslRepository;
+import com.appdoggaebi.megaliferootback.accounting.repository.BrDIVISIONPREMIUMACCOUNTQdslRepository;
+import com.appdoggaebi.megaliferootback.accounting.repository.BranchProfitLossCommissionQdslRepository;
+import com.appdoggaebi.megaliferootback.accounting.repository.BranchProfitLossQdslRepository;
+import com.appdoggaebi.megaliferootback.accounting.repository.BranchProfitLossSChQdslRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -39,13 +39,13 @@ import java.util.List;
 @Transactional(readOnly = true)
 public class ProfitLossService {
 
-    private final BranchProfitLossProfitLoss2Repository profitLossRepository;
-    private final BranchProfitLossCommissionRepository profitLossCommissionRepository;
-    private final BranchProfitLossSChRepository profitLossSChRepository;
-    private final BrBRANCHDEDUCTRepository branchDeductRepository;
-    private final BrBRANCHYearBIZRESULTRepository yearBizResultRepository;
-    private final BrDIVISIONPREMIUMACCOUNTRepository divisionPremiumAccountRepository;
-    private final BrDIVISIONDEDUCTACCOUNTRepository divisionDeductAccountRepository;
+    private final BranchProfitLossQdslRepository profitLossRepository;
+    private final BranchProfitLossCommissionQdslRepository profitLossCommissionRepository;
+    private final BranchProfitLossSChQdslRepository profitLossSChRepository;
+    private final BrBRANCHDEDUCTQdslRepository branchDeductRepository;
+    private final BrBRANCHYearBIZRESULTQdslRepository yearBizResultRepository;
+    private final BrDIVISIONPREMIUMACCOUNTQdslRepository divisionPremiumAccountRepository;
+    private final BrDIVISIONDEDUCTACCOUNTQdslRepository divisionDeductAccountRepository;
 
     /**
      * 사업단 손익 조회 (업적년월 + 지사코드)

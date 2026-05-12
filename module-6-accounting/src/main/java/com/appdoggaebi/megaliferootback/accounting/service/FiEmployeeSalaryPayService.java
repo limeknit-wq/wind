@@ -3,15 +3,12 @@ package com.appdoggaebi.megaliferootback.accounting.service;
 import com.appdoggaebi.megaliferootback.accounting.domain.dto.Dto2_FiEmployeeSalaryPay;
 import com.appdoggaebi.megaliferootback.accounting.domain.entity.FiEMPLOYEESALARYPay;
 import com.appdoggaebi.megaliferootback.accounting.domain.response.ResponseFiEmployeeSalaryPayPage;
-import com.appdoggaebi.megaliferootback.accounting.repository.FiEMPLOYEESALARYPayRepository;
-import jakarta.persistence.criteria.Predicate;
+import com.appdoggaebi.megaliferootback.accounting.repository.FiEMPLOYEESALARYPayQdslRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -20,27 +17,13 @@ import java.util.List;
 @Transactional(readOnly = true)
 public class FiEmployeeSalaryPayService {
 
-    private final FiEMPLOYEESALARYPayRepository repository;
+    private final FiEMPLOYEESALARYPayQdslRepository repository;
 
     /**
      * FC소득내역 목록 조회 (필터 조건 적용)
      */
     public List<FiEMPLOYEESALARYPay> findAll(String payYymm, String cdDept) {
-
-        Specification<FiEMPLOYEESALARYPay> spec = (root, query, cb) -> {
-            List<Predicate> predicates = new ArrayList<>();
-
-            if (payYymm != null && !payYymm.isEmpty()) {
-                predicates.add(cb.equal(root.get("payYymm"), payYymm));
-            }
-            if (cdDept != null && !cdDept.isEmpty()) {
-                predicates.add(cb.like(root.get("cdDept"), cdDept + "%"));
-            }
-
-            return cb.and(predicates.toArray(new Predicate[0]));
-        };
-
-        return repository.findAll(spec);
+        return repository.search(payYymm, cdDept);
     }
 
     /**
