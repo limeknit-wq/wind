@@ -104,6 +104,7 @@ public class StatsService {
             // useYn='F' 포함: 폐쇄 점포 소속 사원도 마감 스냅샷 재적에 포함 (MegaNet SP 동일)
             storeToParent.put(s.getStoreCode(), s.getDirectStoreCode());
         }
+        int allStoreCount = storeToParent.size();
 
         // BFS로 하위 점포 코드 조회
         Set<String> descendants = new HashSet<>();
@@ -122,8 +123,9 @@ public class StatsService {
         if (descendants.isEmpty()) return null;
 
         // 2. 해당 월도의 마감 사원 스냅샷에서 해당 점포 소속 사원 조회 (QueryDSL)
+        //    allStoreCount 전달: 루트 조직이면 IN절 없이 전체 조회 최적화
         List<SyClosingEmployeeMaster> employees =
-                statsQueryRepository.findClosingEmployeesByStoreCode(performanceMonth, descendants);
+                statsQueryRepository.findClosingEmployeesByStoreCode(performanceMonth, descendants, allStoreCount);
 
         if (employees.isEmpty()) {
             log.debug("마감 사원 스냅샷 없음 (월도={}, 점포수={}), 현재 사원 기준 폴백", performanceMonth, descendants.size());
@@ -3360,14 +3362,8 @@ public class StatsService {
         AtomicInteger rankCounter = new AtomicInteger(1);
         rankings.forEach(dto -> dto.setRank(rankCounter.getAndIncrement()));
 
-        long tEnd = System.currentTimeMillis();
-        String perfMsg = String.format("[PERF] 총=%dms, empResolve=%dms, snapshot=%dms, CM=%dms, closingMap=%dms, empMap=%dms, 결과=%d행",
-                tEnd - t0, t1 - t0, t2 - t1, t3 - t2, t4 - t3, t5 - t4, rankings.size());
-        log.info("[PERF-DeptRank] " + perfMsg);
-        // 임시: 디버그용 타이밍 정보를 첫 번째 DTO의 center에 기록
-        if (!rankings.isEmpty()) {
-            rankings.get(0).setCenter(perfMsg);
-        }
+        log.info("[PERF-DeptRank] 총={}ms, empResolve={}ms, snapshot={}ms, CM={}ms, closingMap={}ms, empMap={}ms, 결과={}행",
+                System.currentTimeMillis() - t0, t1 - t0, t2 - t1, t3 - t2, t4 - t3, t5 - t4, rankings.size());
         return rankings;
     }
 

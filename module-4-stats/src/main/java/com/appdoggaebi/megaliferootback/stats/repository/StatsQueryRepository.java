@@ -36,6 +36,8 @@ public class StatsQueryRepository {
 
     /** 소형 테이블 (마감스냅샷, Employee 등) — 라운드트립 최소화 */
     private static final int CHUNK_SIZE = 2000;
+    /** 계약마스터 대형 테이블 — MSSQL 옵티마이저가 인덱스 시크 선택하도록 500 */
+    private static final int CM_CHUNK_SIZE = 500;
     private static final List<String> RANKING_PAYMENT_CYCLES = List.of("월납", "6월납", "연납", "년납");
     private static final List<String> EXCLUDED_STATUSES = List.of("C02", "C04", "C09", "C11");
 
@@ -50,18 +52,28 @@ public class StatsQueryRepository {
     /**
      * 업적총괄/보험사별현황용 계약마스터 조회
      * 수금/모집 사원코드 합집합 + 계약일자 범위 + 보험사코드
+     * 필터가 적어 결과 세트가 큰 쿼리 → 청크 IN + between 직접비교(인덱스 활용)
      */
     public List<ContractMaster> findContractsForPerformance(
             Set<String> empCodes, String dateFrom, String dateTo, String insurerCode) {
 
         if (empCodes == null || empCodes.isEmpty()) return Collections.emptyList();
 
-        BooleanBuilder base = new BooleanBuilder()
-                .and(cmDateGoe(dateFrom))
-                .and(cmDateLoe(dateTo))
-                .and(cmInsurerEq(insurerCode));
+        // REPLACE() 대신 between 직접 비교 → 복합 인덱스 (계약일자, 사원코드) 활용
+        String cleanFrom = dateFrom != null ? dateFrom.replace("-", "") : null;
+        String cleanTo = dateTo != null ? dateTo.replace("-", "") : null;
 
-        return searchCmByBothEmpCodes(base, empCodes);
+        BooleanBuilder base = new BooleanBuilder()
+                .and(cmInsurerEq(insurerCode));
+        if (cleanFrom != null && cleanTo != null) {
+            base.and(contractMaster.contractDate.between(cleanFrom, cleanTo));
+        } else if (cleanFrom != null) {
+            base.and(contractMaster.contractDate.goe(cleanFrom));
+        } else if (cleanTo != null) {
+            base.and(contractMaster.contractDate.loe(cleanTo));
+        }
+
+        return searchCmByBothEmpCodesChunked(base, empCodes);
     }
 
     /**
@@ -212,11 +224,24 @@ public class StatsQueryRepository {
 
     /**
      * 마감 사원마스터 조회 — 직상점포코드 기준 (조직필터 BFS 결과 → 소속 사원 조회)
+     * allStoreCount 파라미터: 해당 월도의 전체 점포 수 (루트 조직이면 IN 없이 월도만으로 전체 조회)
      */
     public List<SyClosingEmployeeMaster> findClosingEmployeesByStoreCode(
-            String performanceMonth, Set<String> storeCodes) {
+            String performanceMonth, Set<String> storeCodes, int allStoreCount) {
 
         if (storeCodes == null || storeCodes.isEmpty()) return Collections.emptyList();
+
+        long start = System.currentTimeMillis();
+
+        // 루트 조직 최적화: descendants == 전체 점포 → IN절 없이 월도만으로 전체 조회
+        if (storeCodes.size() >= allStoreCount) {
+            List<SyClosingEmployeeMaster> result = queryFactory.selectFrom(syClosingEmployeeMaster)
+                    .where(syClosingEmployeeMaster.performanceMonth.eq(performanceMonth))
+                    .fetch();
+            log.info("[PERF-Stats] findClosingEmployees 전체: {}건, {}ms (루트 조직 최적화)",
+                    result.size(), System.currentTimeMillis() - start);
+            return result;
+        }
 
         List<String> codeList = new ArrayList<>(storeCodes);
         List<SyClosingEmployeeMaster> result = new ArrayList<>();
@@ -228,6 +253,9 @@ public class StatsQueryRepository {
                             syClosingEmployeeMaster.directStoreCode.in(chunk))
                     .fetch());
         }
+
+        log.info("[PERF-Stats] findClosingEmployees 필터: {}건, {}ms (stores={})",
+                result.size(), System.currentTimeMillis() - start, storeCodes.size());
         return result;
     }
 
@@ -311,6 +339,41 @@ public class StatsQueryRepository {
 
         log.info("[PERF-Stats] CM 전체조회+Java필터: 쿼리={}건/{}ms, 필터후={}건 (empCodes={})",
                 all.size(), queryTime, merged.size(), empCodes.size());
+        return new ArrayList<>(merged.values());
+    }
+
+    /**
+     * ContractMaster 수금+모집 사원코드 합집합 조회 — 청크 IN 방식
+     * 필터가 적은 넓은 쿼리(업적총괄/보험사별현황)용: base 조건만으로는 결과가 너무 많음
+     * CM_CHUNK_SIZE=500: MSSQL 인덱스 시크 유도 (2000일 때 테이블 스캔 발생)
+     */
+    private List<ContractMaster> searchCmByBothEmpCodesChunked(BooleanBuilder base, Set<String> empCodes) {
+        List<String> codeList = new ArrayList<>(empCodes);
+        LinkedHashMap<String, ContractMaster> merged = new LinkedHashMap<>();
+        long start = System.currentTimeMillis();
+        int chunkCount = 0;
+
+        // 수금사원코드 (CM_CHUNK_SIZE=500)
+        for (int i = 0; i < codeList.size(); i += CM_CHUNK_SIZE) {
+            List<String> chunk = codeList.subList(i, Math.min(i + CM_CHUNK_SIZE, codeList.size()));
+            queryFactory.selectFrom(contractMaster)
+                    .where(new BooleanBuilder(base).and(contractMaster.collectionEmployeeCode.in(chunk)))
+                    .fetch()
+                    .forEach(cm -> merged.putIfAbsent(cmKey(cm), cm));
+            chunkCount++;
+        }
+        // 모집사원코드
+        for (int i = 0; i < codeList.size(); i += CM_CHUNK_SIZE) {
+            List<String> chunk = codeList.subList(i, Math.min(i + CM_CHUNK_SIZE, codeList.size()));
+            queryFactory.selectFrom(contractMaster)
+                    .where(new BooleanBuilder(base).and(contractMaster.recruitEmployeeCode.in(chunk)))
+                    .fetch()
+                    .forEach(cm -> merged.putIfAbsent(cmKey(cm), cm));
+            chunkCount++;
+        }
+
+        log.info("[PERF-Stats] CM 청크IN: {}건, {}ms (empCodes={}, {}청크)",
+                merged.size(), System.currentTimeMillis() - start, empCodes.size(), chunkCount);
         return new ArrayList<>(merged.values());
     }
 
