@@ -8,70 +8,69 @@ import lombok.Data;
 @Data
 public class Dto0_RetentionRate {
 
-    private String calculationMonth;             // ← Entity.colUnnamed (계약_유지율_03_보험사별.산출년월 / 계약_유지율_03_보험사별_고액계약.산출년월)
-    private String insuranceCompanyCode;         // ← Entity.insuranceCompanyCode (계약_유지율_03_보험사별.보험사코드)
-    private String recruitEmployeeCode;          // ← Entity.recruitEmployeeCode (계약_유지율_03_보험사별.모집사원코드)
+    private String calculationMonth;             // Entity.colUnnamed (계약_유지율_03_보험사별.산출년월 / 계약_유지율_03_보험사별_고액계약.산출년월)
+    private String insuranceCompanyCode;         // Entity.insuranceCompanyCode (계약_유지율_03_보험사별.보험사코드)
+    private String recruitEmployeeCode;          // Entity.recruitEmployeeCode (계약_유지율_03_보험사별.모집사원코드)
 
     // 확정 개월별 모집고/유지고/유지율
-    private Double col2;                         // ← Entity.col2 (계약_유지율_03_보험사별.확정2_모집고)
-    private Double col2_Maintenance;             // ← Entity.col2_Maintenance (계약_유지율_03_보험사별.확정2_유지고)
-    private Double col2_MaintenanceRate;          // ← Entity.col2_MaintenanceRate (계약_유지율_03_보험사별.확정2_유지율)
-    private Double col4;                         // ← Entity.col4 (계약_유지율_03_보험사별.확정4_모집고)
-    private Double col4_Maintenance;             // ← Entity.col4_Maintenance (계약_유지율_03_보험사별.확정4_유지고)
-    private Double col4_MaintenanceRate;          // ← Entity.col4_MaintenanceRate (계약_유지율_03_보험사별.확정4_유지율)
-    private Double col7;                         // ← Entity.col7 (계약_유지율_03_보험사별.확정7_모집고)
-    private Double col7_Maintenance;             // ← Entity.col7_Maintenance (계약_유지율_03_보험사별.확정7_유지고)
-    private Double col7_MaintenanceRate;          // ← Entity.col7_MaintenanceRate (계약_유지율_03_보험사별.확정7_유지율)
-    private Double col13;                        // ← Entity.col13 (계약_유지율_03_보험사별.확정13_모집고)
-    private Double col13_Maintenance;            // ← Entity.col13_Maintenance (계약_유지율_03_보험사별.확정13_유지고)
-    private Double col13_MaintenanceRate;         // ← Entity.col13_MaintenanceRate (계약_유지율_03_보험사별.확정13_유지율)
-    private Double col14;                        // ← Entity.col14 (계약_유지율_03_보험사별.확정14_모집고)
-    private Double col14_Maintenance;            // ← Entity.col14_Maintenance (계약_유지율_03_보험사별.확정14_유지고)
-    private Double col14_MaintenanceRate;         // ← Entity.col14_MaintenanceRate (계약_유지율_03_보험사별.확정14_유지율)
-    private Double col18;                        // ← Entity.col18 (계약_유지율_03_보험사별.확정18_모집고)
-    private Double col18_Maintenance;            // ← Entity.col18_Maintenance (계약_유지율_03_보험사별.확정18_유지고)
-    private Double col18_MaintenanceRate;         // ← Entity.col18_MaintenanceRate (계약_유지율_03_보험사별.확정18_유지율)
-    private Double col19;                        // ← Entity.col19 (계약_유지율_03_보험사별.확정19_모집고)
-    private Double col19_Maintenance;            // ← Entity.col19_Maintenance (계약_유지율_03_보험사별.확정19_유지고)
-    private Double col19_MaintenanceRate;         // ← Entity.col19_MaintenanceRate (계약_유지율_03_보험사별.확정19_유지율)
-    private Double col24;                        // ← Entity.col24 (계약_유지율_03_보험사별.확정24_모집고)
-    private Double col24_Maintenance;            // ← Entity.col24_Maintenance (계약_유지율_03_보험사별.확정24_유지고)
-    private Double col24_MaintenanceRate;         // ← Entity.col24_MaintenanceRate (계약_유지율_03_보험사별.확정24_유지율)
-    private Double col25;                        // ← Entity.col25 (계약_유지율_03_보험사별.확정25_모집고)
-    private Double col25_Maintenance;            // ← Entity.col25_Maintenance (계약_유지율_03_보험사별.확정25_유지고)
-    private Double col25_MaintenanceRate;         // ← Entity.col25_MaintenanceRate (계약_유지율_03_보험사별.확정25_유지율)
-    private Double col36;                        // ← Entity.col36 (계약_유지율_03_보험사별.확정36_모집고)
-    private Double col36_Maintenance;            // ← Entity.col36_Maintenance (계약_유지율_03_보험사별.확정36_유지고)
-    private Double col36_MaintenanceRate;         // ← Entity.col36_MaintenanceRate (계약_유지율_03_보험사별.확정36_유지율)
+    private Double col2;                         // Entity.col2 (계약_유지율_03_보험사별.확정2_모집고)
+    private Double col2_Maintenance;             // Entity.col2_Maintenance (계약_유지율_03_보험사별.확정2_유지고)
+    private Double col2_MaintenanceRate;          // Entity.col2_MaintenanceRate (계약_유지율_03_보험사별.확정2_유지율)
+    private Double col4;                         // Entity.col4 (계약_유지율_03_보험사별.확정4_모집고)
+    private Double col4_Maintenance;             // Entity.col4_Maintenance (계약_유지율_03_보험사별.확정4_유지고)
+    private Double col4_MaintenanceRate;          // Entity.col4_MaintenanceRate (계약_유지율_03_보험사별.확정4_유지율)
+    private Double col7;                         // Entity.col7 (계약_유지율_03_보험사별.확정7_모집고)
+    private Double col7_Maintenance;             // Entity.col7_Maintenance (계약_유지율_03_보험사별.확정7_유지고)
+    private Double col7_MaintenanceRate;          // Entity.col7_MaintenanceRate (계약_유지율_03_보험사별.확정7_유지율)
+    private Double col13;                        // Entity.col13 (계약_유지율_03_보험사별.확정13_모집고)
+    private Double col13_Maintenance;            // Entity.col13_Maintenance (계약_유지율_03_보험사별.확정13_유지고)
+    private Double col13_MaintenanceRate;         // Entity.col13_MaintenanceRate (계약_유지율_03_보험사별.확정13_유지율)
+    private Double col14;                        // Entity.col14 (계약_유지율_03_보험사별.확정14_모집고)
+    private Double col14_Maintenance;            // Entity.col14_Maintenance (계약_유지율_03_보험사별.확정14_유지고)
+    private Double col14_MaintenanceRate;         // Entity.col14_MaintenanceRate (계약_유지율_03_보험사별.확정14_유지율)
+    private Double col18;                        // Entity.col18 (계약_유지율_03_보험사별.확정18_모집고)
+    private Double col18_Maintenance;            // Entity.col18_Maintenance (계약_유지율_03_보험사별.확정18_유지고)
+    private Double col18_MaintenanceRate;         // Entity.col18_MaintenanceRate (계약_유지율_03_보험사별.확정18_유지율)
+    private Double col19;                        // Entity.col19 (계약_유지율_03_보험사별.확정19_모집고)
+    private Double col19_Maintenance;            // Entity.col19_Maintenance (계약_유지율_03_보험사별.확정19_유지고)
+    private Double col19_MaintenanceRate;         // Entity.col19_MaintenanceRate (계약_유지율_03_보험사별.확정19_유지율)
+    private Double col24;                        // Entity.col24 (계약_유지율_03_보험사별.확정24_모집고)
+    private Double col24_Maintenance;            // Entity.col24_Maintenance (계약_유지율_03_보험사별.확정24_유지고)
+    private Double col24_MaintenanceRate;         // Entity.col24_MaintenanceRate (계약_유지율_03_보험사별.확정24_유지율)
+    private Double col25;                        // Entity.col25 (계약_유지율_03_보험사별.확정25_모집고)
+    private Double col25_Maintenance;            // Entity.col25_Maintenance (계약_유지율_03_보험사별.확정25_유지고)
+    private Double col25_MaintenanceRate;         // Entity.col25_MaintenanceRate (계약_유지율_03_보험사별.확정25_유지율)
+    private Double col36;                        // Entity.col36 (계약_유지율_03_보험사별.확정36_모집고)
+    private Double col36_Maintenance;            // Entity.col36_Maintenance (계약_유지율_03_보험사별.확정36_유지고)
+    private Double col36_MaintenanceRate;         // Entity.col36_MaintenanceRate (계약_유지율_03_보험사별.확정36_유지율)
 
     // 누적 유지율
-    private Double col2_6;                       // ← Entity.col2_6 (계약_유지율_03_보험사별.확정2_6_모집고)
-    private Double col2_6_Maintenance;           // ← Entity.col2_6_Maintenance (계약_유지율_03_보험사별.확정2_6_유지고)
-    private Double col2_6_MaintenanceRate;        // ← Entity.col2_6_MaintenanceRate (계약_유지율_03_보험사별.확정2_6_유지율)
-    private Double col2_13;                      // ← Entity.col2_13 (계약_유지율_03_보험사별.확정2_13_모집고)
-    private Double col2_13_Maintenance;          // ← Entity.col2_13_Maintenance (계약_유지율_03_보험사별.확정2_13_유지고)
-    private Double col2_13_MaintenanceRate;       // ← Entity.col2_13_MaintenanceRate (계약_유지율_03_보험사별.확정2_13_유지율)
-    private Double col2_19;                      // ← Entity.col2_19 (계약_유지율_03_보험사별.확정2_19_모집고)
-    private Double col2_19_Maintenance;          // ← Entity.col2_19_Maintenance (계약_유지율_03_보험사별.확정2_19_유지고)
-    private Double col2_19_MaintenanceRate;       // ← Entity.col2_19_MaintenanceRate (계약_유지율_03_보험사별.확정2_19_유지율)
-    private Double col2_25;                      // ← Entity.col2_25 (계약_유지율_03_보험사별.확정2_25_모집고)
-    private Double col2_25_Maintenance;          // ← Entity.col2_25_Maintenance (계약_유지율_03_보험사별.확정2_25_유지고)
-    private Double col2_25_MaintenanceRate;       // ← Entity.col2_25_MaintenanceRate (계약_유지율_03_보험사별.확정2_25_유지율)
-    private Double col2_36;                      // ← Entity.col2_36 (계약_유지율_03_보험사별.확정2_36_모집고)
-    private Double col2_36_Maintenance;          // ← Entity.col2_36_Maintenance (계약_유지율_03_보험사별.확정2_36_유지고)
-    private Double col2_36_MaintenanceRate;       // ← Entity.col2_36_MaintenanceRate (계약_유지율_03_보험사별.확정2_36_유지율)
+    private Double col2_6;                       // Entity.col2_6 (계약_유지율_03_보험사별.확정2_6_모집고)
+    private Double col2_6_Maintenance;           // Entity.col2_6_Maintenance (계약_유지율_03_보험사별.확정2_6_유지고)
+    private Double col2_6_MaintenanceRate;        // Entity.col2_6_MaintenanceRate (계약_유지율_03_보험사별.확정2_6_유지율)
+    private Double col2_13;                      // Entity.col2_13 (계약_유지율_03_보험사별.확정2_13_모집고)
+    private Double col2_13_Maintenance;          // Entity.col2_13_Maintenance (계약_유지율_03_보험사별.확정2_13_유지고)
+    private Double col2_13_MaintenanceRate;       // Entity.col2_13_MaintenanceRate (계약_유지율_03_보험사별.확정2_13_유지율)
+    private Double col2_19;                      // Entity.col2_19 (계약_유지율_03_보험사별.확정2_19_모집고)
+    private Double col2_19_Maintenance;          // Entity.col2_19_Maintenance (계약_유지율_03_보험사별.확정2_19_유지고)
+    private Double col2_19_MaintenanceRate;       // Entity.col2_19_MaintenanceRate (계약_유지율_03_보험사별.확정2_19_유지율)
+    private Double col2_25;                      // Entity.col2_25 (계약_유지율_03_보험사별.확정2_25_모집고)
+    private Double col2_25_Maintenance;          // Entity.col2_25_Maintenance (계약_유지율_03_보험사별.확정2_25_유지고)
+    private Double col2_25_MaintenanceRate;       // Entity.col2_25_MaintenanceRate (계약_유지율_03_보험사별.확정2_25_유지율)
+    private Double col2_36;                      // Entity.col2_36 (계약_유지율_03_보험사별.확정2_36_모집고)
+    private Double col2_36_Maintenance;          // Entity.col2_36_Maintenance (계약_유지율_03_보험사별.확정2_36_유지고)
+    private Double col2_36_MaintenanceRate;       // Entity.col2_36_MaintenanceRate (계약_유지율_03_보험사별.확정2_36_유지율)
 
-    // enrichment
-    private String insuranceCompanyName;         // ← [enrichment] 보험사명 캐시 lookup by insuranceCompanyCode
-    private String recruitEmployeeName;          // ← [enrichment] Employee.employeeName lookup by recruitEmployeeCode (사원마스터.사원명)
-    private String positionName;                 // ← [enrichment] Employee.positionName lookup by recruitEmployeeCode (사원마스터.직급명)
-    private String hireDate;                     // ← [enrichment] Employee.hireDate lookup by recruitEmployeeCode (사원마스터.입사일자)
-    private String resignDate;                   // ← [enrichment] Employee.resignDate lookup by recruitEmployeeCode (사원마스터.퇴사일자)
-    private String businessUnitName;             // ← [enrichment] 모집사원 조직계층 사업단명
-    private String headquartersName;             // ← [enrichment] 모집사원 조직계층 본부명
-    private String subBranchName;                // ← [enrichment] 모집사원 조직계층 지점명
-    private String centerName;                   // ← [enrichment] 모집사원 조직계층 센터명
-    private String teamName;                     // ← [enrichment] 모집사원 조직계층 팀명
+    private String insuranceCompanyName;         // SY_HRCODE (보험사코드→명)
+    private String recruitEmployeeName;          // Employee.employeeName (recruitEmployeeCode)
+    private String positionName;                 // SyClosingEmployeeMaster.colUnnamed (직급명)
+    private String hireDate;                     // Employee.joinDate
+    private String resignDate;                   // Employee.resignDate
+    private String businessUnitName;             // SyClosingEmployeeMaster.businessUnitName
+    private String headquartersName;             // SyClosingEmployeeMaster.headquartersName
+    private String subBranchName;                // SyClosingEmployeeMaster.subBranchName
+    private String centerName;                   // SyClosingEmployeeMaster.name
+    private String teamName;                     // SyClosingEmployeeMaster.teamName
 
     public Dto0_RetentionRate(ContractMaintenanceRate03InsuranceCompanyBy entity) {
         this.calculationMonth = entity.getColUnnamed();
@@ -126,11 +125,11 @@ public class Dto0_RetentionRate {
 
     @Data
     public static class Term {
-        private String calculationMonth;         // ← ContractMaintenanceRateTypeByContractGG.colUnnamed (계약_유지율_구분별계약기간.산출년월)
-        private String contractStartDate;        // ← ContractMaintenanceRateTypeByContractGG.contractStartDate (계약_유지율_구분별계약기간.계약시작일자)
-        private String contractEndDate;          // ← ContractMaintenanceRateTypeByContractGG.contractEndDate (계약_유지율_구분별계약기간.계약종료일자)
-        private String maintenanceRateType;      // ← ContractMaintenanceRateTypeByContractGG.maintenanceRateType (계약_유지율_구분별계약기간.유지율구분)
-        private Integer maintenanceInstallment;  // ← ContractMaintenanceRateTypeByContractGG.maintenanceInstallment (계약_유지율_구분별계약기간.유지회차)
+        private String calculationMonth;         // ContractMaintenanceRateTypeByContractGG.colUnnamed (계약_유지율_구분별계약기간.산출년월)
+        private String contractStartDate;        // ContractMaintenanceRateTypeByContractGG.contractStartDate (계약_유지율_구분별계약기간.계약시작일자)
+        private String contractEndDate;          // ContractMaintenanceRateTypeByContractGG.contractEndDate (계약_유지율_구분별계약기간.계약종료일자)
+        private String maintenanceRateType;      // ContractMaintenanceRateTypeByContractGG.maintenanceRateType (계약_유지율_구분별계약기간.유지율구분)
+        private Integer maintenanceInstallment;  // ContractMaintenanceRateTypeByContractGG.maintenanceInstallment (계약_유지율_구분별계약기간.유지회차)
 
         public Term(ContractMaintenanceRateTypeByContractGG entity) {
             this.calculationMonth = entity.getColUnnamed();
