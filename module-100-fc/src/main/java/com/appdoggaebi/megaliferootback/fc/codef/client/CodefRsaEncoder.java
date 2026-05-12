@@ -28,10 +28,12 @@ public class CodefRsaEncoder {
     private final PublicKey publicKey;
 
     public CodefRsaEncoder(FcCodefProperties props) {
-        this.publicKey = loadPublicKey(props.getPublicKey());
+        String key = props.getPublicKey();
+        this.publicKey = (key != null && !key.isBlank()) ? loadPublicKey(key) : null;
     }
 
     public String encrypt(String plain) {
+        if (publicKey == null) throw new IllegalStateException("fc.codef.public-key 미설정 — CODEF 암호화 불가");
         if (plain == null) throw new IllegalArgumentException("암호화 대상 null");
         try {
             Cipher cipher = Cipher.getInstance("RSA/ECB/PKCS1Padding");
@@ -45,7 +47,7 @@ public class CodefRsaEncoder {
 
     private static PublicKey loadPublicKey(String base64) {
         if (base64 == null || base64.isBlank()) {
-            throw new IllegalStateException("fc.codef.public-key 설정 비어있음");
+            return null;
         }
         String stripped = base64
                 .replace("-----BEGIN PUBLIC KEY-----", "")
