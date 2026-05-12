@@ -13,6 +13,7 @@ dependencies {
     implementation project(':module-8-auto')
     implementation project(':module-1-board')
     implementation project(':module-9-system')
+    implementation project(':module-100-fc')
 
     // Web + Security
     implementation 'org.springframework.boot:spring-boot-starter-web'
