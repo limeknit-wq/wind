@@ -1,0 +1,65 @@
+# module-100-fc — FC(설계사) 본인용 모듈
+
+## 모듈 목적
+- 로그인한 FC(설계사) **본인**이 자기 데이터를 조회/처리하는 백엔드 모듈
+- **MegaNet(관리자 PC프로그램) 복제가 아님** — 루트 CLAUDE.md의 fiddler/xadl 워크플로우는 여기에 적용되지 않음
+- 연결되는 프론트엔드: `/Users/jongwan/Desktop/my_project/megalife-front` (모노리포, 관리자/FC 혼재)
+  - FC 페이지 디렉토리: `src/pages/fc/Planner*.tsx` (28개, 모두 `Planner` 접두어)
+  - FC 라우트 prefix: `/planner/*`
+  - FC 사이드바: `src/components/fc/PlannerSidebar.tsx`
+  - 현재 상태: 거의 모든 FC 페이지가 mock 데이터로 동작 (API 연동 0건) — 백엔드 신규 구현 후 점진 연동 예정
+
+## 작업 범위 경계
+- 코드는 이 디렉토리(`module-100-fc/`) 안에서만 작성
+- 관리자용 모듈(`module-2-hr`, `module-3-contract`, `module-4-stats`, `module-5-commission` 등)은 **직접 수정 금지**
+- 단, 도메인 Entity / Repository는 기존 모듈 것을 **재사용**해도 됨 (Service는 FC 전용으로 새로 작성)
+
+## 보안 핵심 규칙 (★ 절대 위반 금지)
+- FC는 **자기 자신의 데이터만** 조회 가능
+- 컨트롤러에서 `employeeCode`(사원코드)를 `@RequestParam` / `@PathVariable`로 받지 말 것 — 반드시 **인증 토큰(JWT)/세션에서 추출**
+- 프론트가 `employeeCode` 파라미터를 보내더라도(현재 그렇게 호출하는 코드 존재) 인증된 사용자의 사원코드와 일치하는지 서버에서 재검증
+- 다른 FC의 데이터가 한 건이라도 노출되면 보안 사고
+
+## 프론트↔백엔드 연동 규약
+- **인증**: 프론트가 모든 요청에 `Authorization: Bearer {token}` 헤더를 자동 부착 (axios 인터셉터)
+  - 토큰 출처: `sessionStorage.token` — 로그인(`POST /api/v1/auth/login`) 응답에서 받음
+  - 사용자 정보 저장 위치: `sessionStorage.user` — `{ idUser, noEmp, name, authority, admin }` 형태
+- **응답 래퍼 (필수 준수)**: 프론트 axios 인터셉터가 아래 구조를 자동 언래핑함. 백엔드 응답은 반드시 이 형식으로 반환할 것
+  ```jsonc
+  // 단순 응답
+  { "result": true, "message": "...", "content": { /* 실제 데이터 */ } }
+  // 페이지네이션 응답
+  { "result": true, "message": "...", "content": [ /* ... */ ],
+    "totalElements": 123, "totalPages": 7, "currentPage": 0 }
+  // 에러
+  { "result": false, "message": "에러 메시지", "content": null }
+  ```
+  - `result === false` → 프론트에서 자동 reject
+- **baseURL 자동 매핑** (개발 환경): 프론트 포트 + 2907 = 백엔드 포트 (5173↔8080, 5174↔8081, …)
+- **URL 규약**: `/api/v1/...` 하위. FC 전용 신규 엔드포인트는 `/api/v1/planner/...` 또는 `/api/v1/fc/...` 로 통일 권장 (확정 후 메모리에 기록)
+- **모든 라벨/상태값은 한글 그대로** 저장·반환 (예: 계약상태 `"계약중"`, `"완료"` — 영문 코드 금지)
+
+## 모듈 셋업 상태 (✅ 완료)
+- `settings.gradle`: `module-100-fc` 등록 완료
+- `module-100-fc/build.gradle`: `module-0-common` + Spring Web + QueryDSL (`module-1-board` 패턴)
+- 도메인 모듈 의존성(`module-2-hr`, `module-3-contract`, `module-5-commission` 등)은 **필요 시점에 추가**
+- 패키지 베이스: 확정 시 갱신 (`com.megalife.fc` 권장)
+
+## 프론트 작업 시 (★ 백엔드 작업 중 프론트도 손대게 될 때 필독)
+- 프론트 프로젝트: `/Users/jongwan/Desktop/my_project/megalife-front`
+- **CLAUDE.md가 영역별로 분리**돼 있음. 수정할 파일이 어느 영역인지 확인 후 해당 가이드를 먼저 읽을 것
+  - 루트: `megalife-front/CLAUDE.md` (공통 규칙)
+  - 관리자: `src/pages/admin/CLAUDE.md`
+  - 일반 사용자: `src/pages/user/CLAUDE.md` (단, `LoginPage`/`FindAccountPage`/`SignUpPage`/`RoleSelectPage`는 MainLayout 바깥 인증 페이지 예외)
+  - **FC(플래너): `src/pages/fc/CLAUDE.md`** ← FC 페이지 작업 시 필수
+- 절대 위반 금지 3종:
+  1. **색상은 CSS 변수만** — `var(--*)` 사용, `#xxx`/`rgb()` 하드코딩 금지 (다크모드 깨짐)
+  2. **자체 SVG 함수 금지** — `function XxxIcon()` 페이지 내 정의 X, `src/components/shared/icons.tsx`에 추가 후 import
+  3. **유틸 CSS 클래스는 `index.css` 맨 끝** Utility 섹션에만 추가 (cascade 충돌 사례 있음)
+- 수정 후 검증 필수: `cd /Users/jongwan/Desktop/my_project/megalife-front && ./node_modules/.bin/tsc -b`
+- FC 영역 특이: admin 컴포넌트(`FilterArea`/`DataTable`/`FormTable`/`OrgTree`) 사용 금지. 카드/모달/달력 패턴 + `PlannerLayout` 사용
+- 세부 구조·현재 알려진 빌드 에러 등은 메모리 `reference_frontend_claudemd_structure.md` 참고
+
+## 세부 사항은 메모리에
+- 화면별 프론트↔백엔드 매핑, FC 페이지 전수 목록, 사이드바 메뉴 구조, 향후 엔드포인트 후보 등은 **메모리 시스템**(`~/.claude/projects/-Users-jongwan-Desktop-my-project-megalife-back/memory/`)에 기록
+- 이 CLAUDE.md는 **모듈 공통 / 절대 규칙**만 유지 (방대해지지 않게 관리)
