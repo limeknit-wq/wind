@@ -14,6 +14,11 @@ Thumbs.db
 # Keys
 *.pem
 
+# Env
+.env
+.env.local
+.env.*.local
+
 # Terraform
 terraform/terraform.tfvars
 terraform/.terraform/
