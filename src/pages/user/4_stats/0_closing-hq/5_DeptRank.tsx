@@ -9,23 +9,54 @@ import {
 } from '../../../../components/shared/FilterField';
 import {
   ALL_INSURANCE_OPTIONS, LIFE_INSURANCE_OPTIONS, NON_LIFE_INSURANCE_OPTIONS,
-  CONTRACT_STATUS_OPTIONS, PAYMENT_CYCLE_OPTIONS,
 } from '../../../../constants/options';
 
 const RANKING_TYPE_OPTIONS = [
   { label: '총건수', value: '총건수' },
-  { label: '월납화보험료', value: '월납화보험료' },
-  { label: '초회보험료', value: '초회보험료' },
-  { label: '환산보험료', value: '환산보험료' },
+  { label: '생보건수', value: '생보건수' },
+  { label: '손보건수', value: '손보건수' },
+  { label: '총보험료', value: '총보험료' },
+  { label: '생보보험료', value: '생보보험료' },
+  { label: '손보보험료', value: '손보보험료' },
+  { label: '총월납화보험료', value: '총월납화보험료' },
+  { label: '생보월납화보험료', value: '생보월납화보험료' },
+  { label: '손보월납화보험료', value: '손보월납화보험료' },
 ];
 
 const QUERY_TYPE_OPTIONS = [
+  { label: '사업단', value: '사업단' },
+  { label: '본부', value: '본부' },
+  { label: '지점', value: '지점' },
+  { label: '센터(팀)', value: '센터' },
+  { label: '팀', value: '팀' },
   { label: '사원', value: '사원' },
-  { label: '조직', value: '조직' },
+];
+
+const CONTRACT_STATUS_OPTIONS = [
+  { label: '-전체-', value: '' },
+  { label: '정상', value: '정상' },
+  { label: '청약철회', value: '청약철회' },
+  { label: '반송', value: '반송' },
+  { label: '해지', value: '해지' },
+  { label: '실효', value: '실효' },
+  { label: '해약', value: '해약' },
+  { label: '소멸', value: '소멸' },
+  { label: '휴면', value: '휴면' },
+  { label: '민원해지', value: '민원해지' },
+  { label: '품보해지', value: '품보해지' },
+  { label: '기타', value: '기타' },
+];
+
+const PAYMENT_METHOD_OPTIONS = [
+  { label: '-전체-', value: '' },
+  { label: '월납', value: '월납' },
+  { label: '3개월납', value: '3월납' },
+  { label: '6개월납', value: '6월납' },
+  { label: '년납', value: '연납' },
+  { label: '일시납', value: '일시납' },
 ];
 
 const PRODUCT_TYPE_OPTIONS = [
-  { label: '-전체-', value: '' },
   { label: '장기', value: '장기' },
   { label: '일반', value: '일반' },
   { label: '자동차', value: '자동차' },
@@ -43,6 +74,7 @@ const columns = [
   { key: 'headquarters', label: '본부', width: 80 },
   { key: 'branch', label: '지점', width: 80 },
   { key: 'center', label: '센터(팀)', width: 80 },
+  { key: 'team', label: '팀', width: 80 },
   { key: 'employeeCode', label: '사원코드', width: 80 },
   { key: 'employeeName', label: '사원명', width: 80 },
   {
@@ -159,12 +191,12 @@ export default function DeptRank() {
         </FilterRow>
         <FilterRow>
           <SelectFilter label="계약상태" value={contractStatus} onChange={setContractStatus} options={CONTRACT_STATUS_OPTIONS} />
-          <SelectFilter label="납입방법" value={paymentMethod} onChange={setPaymentMethod} options={PAYMENT_CYCLE_OPTIONS} />
-          <SelectFilter label="상품구분" value={productType} onChange={setProductType} options={PRODUCT_TYPE_OPTIONS} />
+          <SelectFilter label="납입방법" value={paymentMethod} onChange={setPaymentMethod} options={PAYMENT_METHOD_OPTIONS} />
         </FilterRow>
         <FilterRow>
           <RadioFilter label="보험사" name="insurerType" value={insurerType} onChange={setInsurerType} options={INSURER_TYPE_OPTIONS} />
           <SelectFilter label="" value={insurerCode} onChange={setInsurerCode} options={insurerCompanyOptions} width={140} />
+          <SelectFilter label="상품구분" value={productType} onChange={setProductType} options={PRODUCT_TYPE_OPTIONS} />
         </FilterRow>
       </FilterArea>
 
