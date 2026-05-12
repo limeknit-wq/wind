@@ -8,12 +8,12 @@
 
 ## 0. 현재 상태 (반드시 인지)
 
-FC 영역은 **프로토타입/UI 스켈레톤** 단계입니다 (2026-05 기준). 다음과 같은 한계가 있습니다:
+FC 영역은 **프로토타입/UI 스켈레톤** 단계입니다. 다음과 같은 한계가 있습니다:
 
-- **API 미연동**: 모든 페이지가 mock 데이터(`const CUSTOMERS = [...]` 등) 하드코딩 상태. `src/api/*` 호출 0건.
-- **중복 인라인 SVG**: 65개 이상의 `function XxxIcon()`이 페이지마다 분산 정의. 공용 `icons.tsx` 미활용.
+- **API 미연동**: 대부분 페이지가 mock 데이터(`const CUSTOMERS = [...]` 등) 하드코딩 상태. 예외 — `src/components/fc/insurance_report/`는 `api/codef.ts`를 통해 실제 API와 연동되어 있음 (해당 영역만의 별도 가이드 있음).
+- **중복 인라인 SVG**: 페이지마다 `function XxxIcon()` SVG가 분산 정의돼 공용 `icons.tsx` 미활용 다수.
 - **색상 하드코딩**: `#064e3b`, `#1e3a8a` 등 직접 색상값 사용 다수 (CSS 변수 미사용 → 다크모드 깨짐 위험).
-- **거대 페이지**: `PlannerCustomers.tsx` 877줄, `PlannerDbStore.tsx` 720줄, `PlannerSchedule.tsx` 691줄. 모달·탭·패널이 단일 파일에 뭉쳐 있음.
+- **거대 페이지**: 500줄 초과 페이지 다수(`PlannerCustomers`, `PlannerDbStore`, `PlannerSchedule` 등). 모달·탭·패널이 단일 파일에 뭉쳐 있음.
 
 따라서 **이 가이드는 "현재 코드를 그대로 모방하라"가 아니라, "이 방향으로 점진 표준화한다"는 목표**입니다. 새 코드를 작성할 때는 가능하면 이 가이드의 권장을 따르고, 기존 코드 수정 시에는 기회가 있을 때 같이 정리하세요.
 
@@ -54,13 +54,7 @@ src/components/layout/
 
 ## 3. 공통 규칙 (모든 영역과 동일)
 
-루트 `CLAUDE.md`의 규칙은 FC에서도 그대로 지킵니다:
-
-- **색상**: `var(--*)` CSS 변수만 사용. `#xxx`, `rgb(...)` 하드코딩 금지 → 다크모드 깨짐.
-- **단독 `className="btn"` 금지** → 변형(`btn-primary` 등) 또는 FC 전용 버튼 클래스 명시.
-- **정적 width**: 인라인 `style={{ width: 120 }}` 대신 `w-120` 같은 유틸 클래스.
-- **새 유틸 CSS는 `index.css` 맨 끝의 Utility 섹션**에 추가.
-- **`tsc -b`, `vite build` 통과**.
+색상 변수·유틸 클래스 위치·빌드 검증 등의 공통 규칙은 루트 [`/CLAUDE.md`](../../../CLAUDE.md)를 그대로 따릅니다. FC 전용 예외는 없습니다.
 
 ---
 

@@ -54,10 +54,7 @@ src/
 │   └── shared/           # DataTable, FormTable, FilterArea, FilterField, Tree, icons...
 ├── contexts/             # AuthContext, ThemeContext
 ├── store/                # menuData, orgStore, tabStore, loadingStore (외부 스토어)
-├── pages/
-│   ├── admin/            # 관리자 영역 — admin/CLAUDE.md 참조
-│   ├── user/             # 일반 사용자 영역 — user/CLAUDE.md 참조
-│   └── fc/               # FC(플래너) 영역 — fc/CLAUDE.md 참조
+├── pages/                # admin/ user/ fc/ — 각 영역 가이드는 위 "영역 구분" 표 참조
 ├── types/                # 도메인별 타입 정의
 ├── constants/options.ts  # 드롭다운 옵션 상수
 ├── hooks/                # 커스텀 훅
@@ -90,15 +87,7 @@ const fetchData = () => {
 
 ## 환경 변수
 
-```
-# .env.development
-VITE_API_BASE_URL=http://localhost:8080/api
-VITE_RAG_BASE_URL=http://localhost:8000
-
-# .env.production
-VITE_API_BASE_URL=https://api.megalife.kr/api
-VITE_RAG_BASE_URL=https://rag.megalife.kr
-```
+환경별 BASE URL은 `.env.development` / `.env.production` 참조 (`VITE_API_BASE_URL`, `VITE_RAG_BASE_URL`).
 
 ---
 
@@ -114,19 +103,17 @@ VITE_RAG_BASE_URL=https://rag.megalife.kr
 <div style={{ color: '#333', background: '#f5f5f5' }} />
 ```
 
-### 주요 CSS 변수 인벤토리
+### 색상 토큰
 
-**배경**: `--bg-primary`, `--bg-secondary`, `--bg-tertiary`, `--bg-header`, `--bg-sidebar`, `--bg-hover`, `--bg-input`, `--bg-table-head`, `--bg-selected`
+전체 토큰 목록은 `index.css`의 `:root` / `[data-theme="dark"]` 블록 참조. 카테고리:
 
-**텍스트**: `--text-primary`, `--text-secondary`, `--text-muted`, `--text-header`, `--text-active`, `--text-on-accent`
+- **배경**: `--bg-*`
+- **텍스트**: `--text-*`
+- **테두리**: `--border-*`
+- **액센트**: `--accent*`
+- **상태**: `--color-success` / `--color-danger` / `--color-warning` / `--color-info`
 
-**테두리**: `--border-primary`, `--border-secondary`, `--border-input`, `--border-table`
-
-**액센트**: `--accent`, `--accent-hover`, `--accent-light`, `--accent-subtle`
-
-**상태**: `--color-success`, `--color-danger`, `--color-warning`, `--color-info`
-
-> 새 색상 토큰이 필요하면 먼저 `index.css`에 변수로 추가하고, 코드에서는 `var(--*)`로만 참조하세요.
+> 새 색상이 필요하면 먼저 `index.css`에 변수로 추가하고, 코드에서는 `var(--*)`로만 참조하세요.
 
 ---
 
