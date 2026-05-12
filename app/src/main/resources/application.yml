@@ -1,4 +1,8 @@
 spring:
+  config:
+    import:
+      - "classpath:application-fc.yml"
+      - "optional:file:./module-100-fc/secrets-fc.yml"
   profiles:
     active: ${SPRING_PROFILES_ACTIVE:beta}
   jackson:

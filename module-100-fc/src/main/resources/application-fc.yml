@@ -1,0 +1,26 @@
+fc:
+  codef:
+    base-url:
+      oauth: https://oauth.codef.io
+      api: https://development.codef.io
+    client-id: ${FC_CODEF_CLIENT_ID:}
+    client-secret: ${FC_CODEF_CLIENT_SECRET:}
+    public-key: ${FC_CODEF_PUBLIC_KEY:}
+    timeout-seconds: 300
+  gemini:
+    base-url: https://generativelanguage.googleapis.com/v1beta/models
+    api-key: ${FC_GEMINI_API_KEY:}
+    flash-model: gemini-2.5-flash
+    pro-model: gemini-2.5-pro
+    retry-delay-ms: 1500
+  maps:
+    juso:
+      confm-key: ${FC_JUSO_CONFM_KEY:}
+      coord-confm-key: ${FC_JUSO_COORD_CONFM_KEY:}
+      base-url: https://business.juso.go.kr
+    kakao:
+      rest-api-key: ${FC_KAKAO_REST_API_KEY:}
+      base-url: https://dapi.kakao.com
+    tmap:
+      app-key: ${FC_TMAP_APP_KEY:}
+      base-url: https://apis.openapi.sk.com

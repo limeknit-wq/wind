@@ -41,9 +41,19 @@
 
 ## 모듈 셋업 상태 (✅ 완료)
 - `settings.gradle`: `module-100-fc` 등록 완료
-- `module-100-fc/build.gradle`: `module-0-common` + Spring Web + QueryDSL (`module-1-board` 패턴)
+- `module-100-fc/build.gradle`: `module-0-common` + Spring Web + jjwt + AWS SDK S3 + QueryDSL (`module-1-board` 패턴)
 - 도메인 모듈 의존성(`module-2-hr`, `module-3-contract`, `module-5-commission` 등)은 **필요 시점에 추가**
-- 패키지 베이스: 확정 시 갱신 (`com.megalife.fc` 권장)
+- 패키지 베이스: `com.appdoggaebi.megaliferootback.fc.*`
+
+## 구현 현황
+- **공지사항** (`fc/notice/*`): CRUD + multipart 첨부 (S3) + 개별/zip 다운로드, fc-admin만 쓰기
+- **1:1 문의** (`fc/inquiry/*`): CRUD + multipart 이미지 + admin 답변 (POST/PUT/DELETE) + 다운로드. 일반 FC는 본인 글만, 권한 없을 땐 **404로 존재 자체 은닉**
+- **공통 인프라**:
+  - `fc/security/*` — `@CurrentFcUser` 파라미터 어노테이션 + `FcUserContext`(noEmp, authority, isAdmin) + Resolver
+  - `fc/common/FcApiResponse` — `{result, message, content, totalElements?, totalPages?, currentPage?}` 래퍼 (프론트 인터셉터가 언래핑)
+  - `fc/common/FcS3CommonService` — keyPrefix로 도메인별 S3 분리(`notice/`, `inquiry/`)
+- 엔드포인트 prefix: **`/api/v1/fc/*`** (당초 후보 `/api/v1/planner/*`는 채택 안 함)
+- multipart/S3/권한 함정 메모: `~/.claude/.../memory/reference_fc_multipart_s3.md` 필독
 
 ## 프론트 작업 시 (★ 백엔드 작업 중 프론트도 손대게 될 때 필독)
 - 프론트 프로젝트: `/Users/jongwan/Desktop/my_project/megalife-front`

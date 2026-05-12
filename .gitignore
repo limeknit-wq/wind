@@ -19,6 +19,12 @@ Thumbs.db
 .env.local
 .env.*.local
 
+# FC module secrets (실 키만 격리, *.example 은 커밋)
+module-100-fc/secrets-fc.yml
+
+# Android Studio가 자동 생성하는 로컬 SDK 경로 (커밋 금지)
+local.properties
+
 # Terraform
 terraform/terraform.tfvars
 terraform/.terraform/
