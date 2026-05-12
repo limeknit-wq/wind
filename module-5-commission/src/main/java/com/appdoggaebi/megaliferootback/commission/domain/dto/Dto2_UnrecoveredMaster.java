@@ -8,11 +8,11 @@ public class Dto2_UnrecoveredMaster {
 
     private String unrecoveredDate;          // UnrecoveredMaster.unrecoveredDate (미환수마스터.미환수일자)
     private String employeeCode;             // UnrecoveredMaster.employeeCode (미환수마스터.사원코드)
-    private String employeeName;             // SyClosingEmployeeMaster.employeeName (마감사원마스터.사원명)
-    private String headquartersCode;         // UnrecoveredMaster.headquartersCode (미환수마스터.본부코드)
-    private String headquartersName;         // SyClosingEmployeeMaster.headquartersName (마감사원마스터.본부명)
-    private String branchName;               // SyClosingEmployeeMaster.subBranchName (마감사원마스터.지점명)
-    private String subBranchName;            // SyClosingEmployeeMaster.subBranchName (마감사원마스터.지점명)
+    private String employeeName;             // 사원명 | SyClosingEmployeeMaster.employeeName
+    private String headquartersCode;
+    private String headquartersName;         // 사업단명 | SyClosingEmployeeMaster.headquartersName
+    private String branchName;               // 본부명 | SyClosingEmployeeMaster.subBranchName
+    private String subBranchName;            // 지점명 | SyClosingEmployeeMaster.subBranchName
     private Long previousDayAmount;          // UnrecoveredMaster.previousDayAmount (미환수마스터.전일금액)
     private Long refundAmount;               // UnrecoveredMaster.refundAmount (미환수마스터.환수금액)
     private Long currentDayAmount;           // UnrecoveredMaster.currentDayAmount (미환수마스터.당일금액)

@@ -106,10 +106,10 @@ public class Dto0_StoreMaster {
     private String businessUnitCodeCode;      // StoreMaster.businessUnitCodeCode (점포마스터.사업단고유코드)
     private String remarks;                   // StoreMaster.remarks (점포마스터.비고)
 
-    private String businessUnitName;       // StoreMaster.storeName (businessUnitCode)
-    private String headquartersName;       // StoreMaster.storeName (headquartersCode)
-    private String subBranchName;          // StoreMaster.storeName (subBranchCode)
-    private String teamName;               // StoreMaster.storeName (teamCode)
+    private String businessUnitName;       // 사업단명 | StoreMaster.storeName (businessUnitCode)
+    private String headquartersName;       // 본부명 | StoreMaster.storeName (headquartersCode)
+    private String subBranchName;          // 지점명 | StoreMaster.storeName (subBranchCode)
+    private String teamName;               // 팀명 | StoreMaster.storeName (teamCode)
 
     private String registerEmployeeCode;
     private String registerDate;

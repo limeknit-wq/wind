@@ -61,16 +61,16 @@ public class Dto0_RetentionRate {
     private Double col2_36_Maintenance;          // Entity.col2_36_Maintenance (계약_유지율_03_보험사별.확정2_36_유지고)
     private Double col2_36_MaintenanceRate;       // Entity.col2_36_MaintenanceRate (계약_유지율_03_보험사별.확정2_36_유지율)
 
-    private String insuranceCompanyName;         // SY_HRCODE (보험사코드→명)
-    private String recruitEmployeeName;          // Employee.employeeName (recruitEmployeeCode)
-    private String positionName;                 // SyClosingEmployeeMaster.colUnnamed (직급명)
-    private String hireDate;                     // Employee.joinDate
-    private String resignDate;                   // Employee.resignDate
-    private String businessUnitName;             // SyClosingEmployeeMaster.businessUnitName
-    private String headquartersName;             // SyClosingEmployeeMaster.headquartersName
-    private String subBranchName;                // SyClosingEmployeeMaster.subBranchName
-    private String centerName;                   // SyClosingEmployeeMaster.name
-    private String teamName;                     // SyClosingEmployeeMaster.teamName
+    private String insuranceCompanyName;         // 보험사명 | SY_HRCODE
+    private String recruitEmployeeName;          // 사원명 | Employee.employeeName
+    private String positionName;                 // 직급 | SyClosingEmployeeMaster.colUnnamed
+    private String hireDate;                     // 입사일자 | Employee.joinDate
+    private String resignDate;                   // 퇴사일자 | Employee.resignDate
+    private String businessUnitName;             // 사업단명 | SyClosingEmployeeMaster.businessUnitName
+    private String headquartersName;             // 본부명 | SyClosingEmployeeMaster.headquartersName
+    private String subBranchName;                // 지점명 | SyClosingEmployeeMaster.subBranchName
+    private String centerName;                   // 센터(팀) | SyClosingEmployeeMaster.name
+    private String teamName;                     // 팀 | SyClosingEmployeeMaster.teamName
 
     public Dto0_RetentionRate(ContractMaintenanceRate03InsuranceCompanyBy entity) {
         this.calculationMonth = entity.getColUnnamed();

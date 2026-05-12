@@ -9,11 +9,11 @@ public class Dto0_InsuranceBranchCode {
 
     // StoreMaster (applyStoreMaster)
     private String businessUnitCode;       // StoreMaster.businessUnitCode
-    private String businessUnitName;       // StoreMaster.storeName (사업단)
+    private String businessUnitName;       // 사업단 | StoreMaster.storeName
     private String headquartersCode;       // StoreMaster.headquartersCode
-    private String headquartersName;       // StoreMaster.storeName (본부)
+    private String headquartersName;       // 본부 | StoreMaster.storeName
     private String branchCode;             // StoreMaster.storeCode
-    private String branchName;             // StoreMaster.storeName (지점)
+    private String branchName;             // 지점 | StoreMaster.storeName
 
     private String insuranceCompanyName;   // SY_HRCODE (보험사코드→명)
 

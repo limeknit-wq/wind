@@ -73,15 +73,15 @@ public class Dto1_CommissionDetailEmployee {
     private Long recruiterOvAmount;          // 관리자행(수수료명 contains '유치').paymentAmount (지급액)
     private BigDecimal recruiterOvRate;      // 관리자행(수수료명 contains '유치').paymentRate (지급율)
 
-    private String employeeName;             // SyClosingEmployeeMaster.employeeName
-    private String positionName;             // SyClosingEmployeeMaster.positionGradeName
-    private String employmentStatus;         // SyClosingEmployeeMaster.resignedYn → 재직/퇴직
-    private String headquartersName;         // SyClosingEmployeeMaster.headquartersName
-    private String branchName;               // SyClosingEmployeeMaster.subBranchName
-    private String subBranchName;            // SyClosingEmployeeMaster.subBranchName
-    private String centerName;               // SyClosingEmployeeMaster.name
-    private String teamName;                 // SyClosingEmployeeMaster.teamName
-    private String shareRate;                // CommissionShareHolder.shareRate
+    private String employeeName;             // 사원명 | SyClosingEmployeeMaster.employeeName
+    private String positionName;             // 직급 | SyClosingEmployeeMaster.positionGradeName
+    private String employmentStatus;         // 재직구분 | SyClosingEmployeeMaster.resignedYn → 재직/퇴직
+    private String headquartersName;         // 사업단명 | SyClosingEmployeeMaster.headquartersName
+    private String branchName;               // 본부명 | SyClosingEmployeeMaster.subBranchName
+    private String subBranchName;            // 지점명 | SyClosingEmployeeMaster.subBranchName
+    private String centerName;               // 센터(팀)명 | SyClosingEmployeeMaster.name
+    private String teamName;                 // 팀명 | SyClosingEmployeeMaster.teamName
+    private String shareRate;                // 공유율 | CommissionShareHolder.shareRate
 
     public Dto1_CommissionDetailEmployee(CommissionDetailEmployee entity) {
         this.performanceMonth = entity.getPerformanceMonth();

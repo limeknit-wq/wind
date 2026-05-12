@@ -20,20 +20,20 @@ public class Dto3_CollectionTransfer {
     private String registerEmployeeCode;               // ContractMasterCollectionTransferHistory.registerEmployeeCode (계약마스터_수금이관이력.등록사원코드)
     private LocalDateTime registerDate;                // ContractMasterCollectionTransferHistory.registerDate (계약마스터_수금이관이력.등록일자)
 
-    private String previousCollectionEmployeeName;     // Employee.employeeName (previousCollectionEmployeeCode)
-    private String currentCollectionEmployeeName;      // Employee.employeeName (currentCollectionEmployeeCode)
-    private String recruitEmployeeName;                // Employee.employeeName (recruitEmployeeCode)
+    private String previousCollectionEmployeeName;     // 이전수금사원명 | Employee.employeeName
+    private String currentCollectionEmployeeName;      // 현재수금사원명 | Employee.employeeName
+    private String recruitEmployeeName;                // 모집사원명 | Employee.employeeName
 
     // ContractMaster JOIN
-    private String insuranceCompanyName;               // SY_HRCODE (보험사코드→명)
-    private String productName;                        // ContractMaster.productName
+    private String insuranceCompanyName;               // 보험사명 | SY_HRCODE
+    private String productName;                        // 상품명 | ContractMaster.productName
     private Long originalPremium;                      // ContractMaster.originalPremium
     private Long monthlyConvertedPremium;              // ContractMaster.monthlyConvertedPremium
     private String paymentCycle;                       // ContractMaster.paymentCycle
     private String contractDate;                       // ContractMaster.contractDate
     private String maturityDate;                       // ContractMaster.maturityDate
     private String contractStatus;                     // ContractMaster.contractStatus
-    private String contractStatusName;                 // SY_HRCODE (계약상태코드→명)
+    private String contractStatusName;                 // 계약상태 | SY_HRCODE
     private String Status;                             // ContractMaster.Status
     private String contractorName;                     // ContractMaster.contractorName
     private String insuredName;                        // ContractMaster.insuredName

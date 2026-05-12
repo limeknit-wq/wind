@@ -22,13 +22,13 @@ public class Dto1_CommissionShareHolder {
     private String modifier;                 // CommissionShareHolder.modifier (수수료공유자.수정자)
     private LocalDateTime modifyDate;        // CommissionShareHolder.modifyDate (수수료공유자.수정일자)
 
-    private String employeeName;             // Employee.employeeName (employeeCode)
-    private String insuranceCompanyName;     // SY_HRCODE (보험사코드→명)
-    private String businessUnitName;         // StoreMaster.storeName (사업단)
-    private String headquartersName;         // StoreMaster.storeName (본부)
-    private String subBranchName;            // StoreMaster.storeName (지점)
-    private String centerName;               // StoreMaster.storeName (센터)
-    private String teamName;                 // StoreMaster.storeName (팀)
+    private String employeeName;             // 공유사원명 | Employee.employeeName
+    private String insuranceCompanyName;     // 보험사명 | SY_HRCODE
+    private String businessUnitName;         // 사업단명 | StoreMaster.storeName
+    private String headquartersName;         // 본부 | StoreMaster.storeName
+    private String subBranchName;            // 지점 | StoreMaster.storeName
+    private String centerName;               // 센터(팀) | StoreMaster.storeName
+    private String teamName;                 // 팀 | StoreMaster.storeName
 
     public Dto1_CommissionShareHolder(CommissionShareHolder entity) {
         this.contractCode = entity.getContractCode();

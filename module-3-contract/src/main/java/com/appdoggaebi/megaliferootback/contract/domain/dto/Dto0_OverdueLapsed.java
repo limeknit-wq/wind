@@ -29,17 +29,17 @@ public class Dto0_OverdueLapsed {
     private String contractDetailStatus;       // ContractMaster.contractDetailStatus (계약마스터.계약상세상태) — DEBUG
     private String contractStatusInsurer;      // ContractMaster.contractStatusInsurer (계약마스터.계약상태_원수사) — DEBUG
 
-    private String insuranceCompanyName;       // SY_HRCODE (보험사코드→명)
-    private String recruitEmployeeName;        // Employee.employeeName (recruitEmployeeCode)
-    private String collectionEmployeeName;     // Employee.employeeName (collectionEmployeeCode)
-    private String contractStatusName;         // SY_HRCODE (계약상태코드→명)
-    private String collectionStatus;           // datediff(month, lastPaymentMonth, now)
-    private String collectionDirectStoreCode;  // Employee.directStore (collectionEmployeeCode)
-    private String businessUnitName;           // SyClosingEmployeeMaster.businessUnitName
-    private String headquartersName;           // SyClosingEmployeeMaster.headquartersName
-    private String subBranchName;              // SyClosingEmployeeMaster.subBranchName
-    private String centerName;                 // SyClosingEmployeeMaster.name
-    private String teamName;                   // SyClosingEmployeeMaster.teamName
+    private String insuranceCompanyName;       // 보험사 | SY_HRCODE
+    private String recruitEmployeeName;        // 모집사원명 | Employee.employeeName
+    private String collectionEmployeeName;     // 사원명 | Employee.employeeName
+    private String contractStatusName;         // 계약상태 | SY_HRCODE
+    private String collectionStatus;           // 수납상태 | datediff(month, lastPaymentMonth, now)
+    private String collectionDirectStoreCode;  // Employee.directStore
+    private String businessUnitName;           // 사업단 | SyClosingEmployeeMaster.businessUnitName
+    private String headquartersName;           // 본부 | SyClosingEmployeeMaster.headquartersName
+    private String subBranchName;              // 지점 | SyClosingEmployeeMaster.subBranchName
+    private String centerName;                 // 센터(팀) | SyClosingEmployeeMaster.name
+    private String teamName;                   // 팀 | SyClosingEmployeeMaster.teamName
 
     public Dto0_OverdueLapsed(ContractMaster entity) {
         this.insuranceCompanyCode = entity.getInsuranceCompanyCode();

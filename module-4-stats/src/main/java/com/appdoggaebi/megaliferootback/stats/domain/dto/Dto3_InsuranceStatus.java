@@ -9,17 +9,17 @@ public class Dto3_InsuranceStatus {
 
     // SyClosingEmployeeMaster 기반 조직 계층
     private String businessUnitCode;
-    private String businessUnit;           // SyClosingEmployeeMaster.businessUnitName
+    private String businessUnit;           // 사업단 | SyClosingEmployeeMaster.businessUnitName
     private String headquartersCode;       // SyClosingEmployeeMaster.headquartersCode
-    private String headquartersName;       // SyClosingEmployeeMaster.headquartersName
+    private String headquartersName;       // 본부 | SyClosingEmployeeMaster.headquartersName
     private String branchCode;             // SyClosingEmployeeMaster.subBranchCode
-    private String branchName;             // SyClosingEmployeeMaster.subBranchName
+    private String branchName;             // 지점 | SyClosingEmployeeMaster.subBranchName
     private String centerCode;             // SyClosingEmployeeMaster.colUnnamed2
-    private String centerName;             // SyClosingEmployeeMaster.name
+    private String centerName;             // 센터(팀) | SyClosingEmployeeMaster.name
     private String storeCode;              // SyClosingEmployeeMaster.directStoreCode
     private Integer storeLevel;            // 조직 트리 depth (1=사업단, 2=본부, 4=지점, 5=센터, 7=사원)
-    private String employeeCode;
-    private String employeeName;           // SyClosingEmployeeMaster.employeeName
+    private String employeeCode;           // 사원코드
+    private String employeeName;           // 사원명 | SyClosingEmployeeMaster.employeeName
 
     // 전체 합계 — CDE(ContractMaster→CommissionDetailEmployee 변환) 기반 집계
     private Integer totalCount;            // countDistinctPolicies(details) — distinct(partnerCompany+policyNumber) 건수

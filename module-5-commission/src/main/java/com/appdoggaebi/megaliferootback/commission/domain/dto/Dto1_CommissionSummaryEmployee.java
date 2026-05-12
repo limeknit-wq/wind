@@ -10,18 +10,18 @@ public class Dto1_CommissionSummaryEmployee {
 
     private String performanceMonth;         // CommissionSummaryEmployee.performanceMonth (수수료집계_사원.업적년월)
     private String employeeCode;             // CommissionSummaryEmployee.employeeCode (수수료집계_사원.사원코드)
-    private String employeeName;             // SyClosingEmployeeMaster.employeeName (마감사원마스터.사원명)
-    private String headquartersCode;         // CommissionSummaryEmployee.headquartersCode (수수료집계_사원.본부코드)
-    private String headquartersName;         // SyClosingEmployeeMaster.headquartersName (마감사원마스터.본부명)
-    private String branchCode;               // CommissionSummaryEmployee.branchCode (수수료집계_사원.지사코드)
-    private String branchName;               // SyClosingEmployeeMaster.subBranchName (마감사원마스터.지점명)
-    private String subBranchCode;            // CommissionSummaryEmployee.subBranchCode (수수료집계_사원.지점코드)
-    private String subBranchName;            // SyClosingEmployeeMaster.subBranchName (마감사원마스터.지점명)
-    private String centerCode;               // CommissionSummaryEmployee.centerCode (수수료집계_사원.센터코드)
-    private String centerName;               // SyClosingEmployeeMaster.name (마감사원마스터.센터명)
-    private String teamCode;                 // CommissionSummaryEmployee.teamCode (수수료집계_사원.팀코드)
-    private String teamName;                 // SyClosingEmployeeMaster.teamName (마감사원마스터.팀명)
-    private String employmentStatus;         // SyClosingEmployeeMaster.resignedYn (마감사원마스터.퇴직여부) — 'F'→재직, else→퇴직
+    private String employeeName;             // 사원명 | SyClosingEmployeeMaster.employeeName
+    private String headquartersCode;
+    private String headquartersName;         // 본부명 | SyClosingEmployeeMaster.headquartersName
+    private String branchCode;
+    private String branchName;               // 지점명 | SyClosingEmployeeMaster.subBranchName
+    private String subBranchCode;
+    private String subBranchName;            // 지점명 | SyClosingEmployeeMaster.subBranchName
+    private String centerCode;
+    private String centerName;               // 센터(팀)명 | SyClosingEmployeeMaster.name
+    private String teamCode;
+    private String teamName;                 // 팀명 | SyClosingEmployeeMaster.teamName
+    private String employmentStatus;         // 재직구분 | SyClosingEmployeeMaster.resignedYn → 재직/퇴직
     private String paymentType;              // CommissionSummaryEmployee.paymentType (수수료집계_사원.지급구분)
     private Integer newContractCount;        // CommissionSummaryEmployee.newContractCount (수수료집계_사원.신계약건수)
     private Long newContractPremium;         // CommissionSummaryEmployee.newContractPremium (수수료집계_사원.신계약보험료)

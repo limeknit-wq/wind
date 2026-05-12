@@ -27,14 +27,14 @@ public class Dto2_InsuranceComparison {
     private String registerEmployeeCode;       // InsuranceProductBGSNameHOSMR.registerEmployeeCode (보험상품비교설명확인서_목록.등록사원코드)
     private LocalDateTime registerDate;        // InsuranceProductBGSNameHOSMR.registerDate (보험상품비교설명확인서_목록.등록일자)
 
-    private String employeeName;               // Employee.employeeName (employeeCode)
-    private String insuranceCompanyName;       // SY_HRCODE (보험사코드→명)
-    private String registerEmployeeName;       // Employee.employeeName (registerEmployeeCode)
-    private String businessUnitName;           // SyClosingEmployeeMaster.businessUnitName
-    private String headquartersName;           // SyClosingEmployeeMaster.headquartersName
-    private String subBranchName;              // SyClosingEmployeeMaster.subBranchName
-    private String centerName;                 // SyClosingEmployeeMaster.name
-    private String teamName;                   // SyClosingEmployeeMaster.teamName
+    private String employeeName;               // 사원명 | Employee.employeeName
+    private String insuranceCompanyName;       // 보험사명 | SY_HRCODE
+    private String registerEmployeeName;       // 등록사원명 | Employee.employeeName
+    private String businessUnitName;           // 사업단명 | SyClosingEmployeeMaster.businessUnitName
+    private String headquartersName;           // 본부 | SyClosingEmployeeMaster.headquartersName
+    private String subBranchName;              // 지점 | SyClosingEmployeeMaster.subBranchName
+    private String centerName;                 // 센터(팀) | SyClosingEmployeeMaster.name
+    private String teamName;                   // 팀 | SyClosingEmployeeMaster.teamName
 
     public Dto2_InsuranceComparison(InsuranceProductBGSNameHOSMR entity) {
         this.application = entity.getApplication();

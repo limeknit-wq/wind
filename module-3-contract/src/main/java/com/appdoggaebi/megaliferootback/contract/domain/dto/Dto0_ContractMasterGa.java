@@ -94,14 +94,14 @@ public class Dto0_ContractMasterGa {
 
     private Long monthlyConvertedPremium;            // paidPremium / 납입주기계수(paymentMethod)
 
-    private String recruitEmployeeName;             // Employee.employeeName (recruitEmployeeCode)
-    private String collectionEmployeeName;          // Employee.employeeName (collectionEmployeeCode)
-    private String insuranceCompanyName;            // SY_HRCODE (partnerCompany→명)
-    private String businessUnitName;                // SyClosingEmployeeMaster.businessUnitName
-    private String headquartersName;                // SyClosingEmployeeMaster.headquartersName
-    private String subBranchName;                   // SyClosingEmployeeMaster.subBranchName
-    private String centerName;                      // SyClosingEmployeeMaster.name
-    private String teamName;                        // SyClosingEmployeeMaster.teamName
+    private String recruitEmployeeName;             // 모집사원명 | Employee.employeeName
+    private String collectionEmployeeName;          // 수금사원명 | Employee.employeeName
+    private String insuranceCompanyName;            // 보험사명 | SY_HRCODE
+    private String businessUnitName;                // 사업단 | SyClosingEmployeeMaster.businessUnitName
+    private String headquartersName;                // 본부 | SyClosingEmployeeMaster.headquartersName
+    private String subBranchName;                   // 지점 | SyClosingEmployeeMaster.subBranchName
+    private String centerName;                      // 센터(팀) | SyClosingEmployeeMaster.name
+    private String teamName;                        // 팀 | SyClosingEmployeeMaster.teamName
 
     public Dto0_ContractMasterGa(ContractMasterGa entity) {
         this.contractCode = entity.getContractCode();

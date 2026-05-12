@@ -107,23 +107,15 @@ public class Dto3_Employee {
     private Integer nonLifeMaintenanceGrade; // Employee.nonLifeMaintenanceGrade (사원마스터$$.손보유지등급)
     private String remarks;                  // Employee.remarks (사원마스터$$.비고)
 
-    /** 조인으로 채워지는 점포명 */
-    private String storeName;              // StoreMaster.storeName (점포마스터.점포명) via Employee.storeCode
-
-    /** SY_HRCODE JOIN: 직급명 (IS10 기준, 예: 대표이사, FC) */
-    private String rankName;               // SY_HRCODE.NM_CODE (CL_CODE='IS10') via Employee.positionCode
-
-    // === 사원현황 그리드용 추가 필드 ===
-    /** 생년월일 (주민번호 앞 6자리 또는 실제생일) */
-    private String birthDate;              // 네이티브SQL: 실제생일 또는 주민번호 앞6자리
-    /** 조직 계층명 */
-    private String businessUnitName;       // 점포마스터 트리탐색 (점포레벨=1)
-    private String headquartersName;       // 점포마스터 트리탐색 (점포레벨=2)
-    private String branchName;             // 점포마스터 트리탐색 (점포레벨=3,4)
-    private String centerName;             // 점포마스터 트리탐색 - 직상점포명
-    private String teamName;               // 점포마스터 트리탐색 (점포레벨=5)
-    /** 유치사원명 (도입자사원코드 JOIN) */
-    private String introducerEmployeeName; // 네이티브SQL: Employee.employeeName via introducerEmployeeCode JOIN
+    private String storeName;              // 소속점포명 | StoreMaster.storeName
+    private String rankName;               // 직급명 | SY_HRCODE.NM_CODE (CL_CODE='IS10')
+    private String birthDate;              // 생년월일 | 네이티브SQL (주민번호 앞6자리)
+    private String businessUnitName;       // 사업단 | StoreMaster 트리탐색 (점포레벨=1)
+    private String headquartersName;       // 본부명 | StoreMaster 트리탐색 (점포레벨=2)
+    private String branchName;             // 지점명 | StoreMaster 트리탐색 (점포레벨=3,4)
+    private String centerName;             // 센터(팀) | StoreMaster 직상점포명
+    private String teamName;               // 팀명 | StoreMaster 트리탐색 (점포레벨=5)
+    private String introducerEmployeeName; // 유치사원명 | Employee.employeeName (introducerEmployeeCode)
 
     // === SAZ 기반 추가 필드 ===
     private String officeWorkerYn;              // (SP가상컬럼)

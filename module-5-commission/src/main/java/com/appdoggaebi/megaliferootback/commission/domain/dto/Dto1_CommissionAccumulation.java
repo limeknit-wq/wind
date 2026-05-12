@@ -8,14 +8,14 @@ public class Dto1_CommissionAccumulation {
 
     private String accumulationDate;         // CommissionAccumulation.accumulationDate (수수료적립.적립일자)
     private String employeeCode;             // CommissionAccumulation.employeeCode (수수료적립.사원코드)
-    private String employeeName;             // SyClosingEmployeeMaster.employeeName (마감사원마스터.사원명)
-    private String accumulationType;         // CommissionAccumulation.accumulationType (수수료적립.적립구분)
-    private String headquartersCode;         // CommissionAccumulation.headquartersCode (수수료적립.본부코드)
-    private String headquartersName;         // SyClosingEmployeeMaster.headquartersName (마감사원마스터.본부명)
-    private String branchName;               // SyClosingEmployeeMaster.subBranchName (마감사원마스터.지점명)
-    private String subBranchName;            // SyClosingEmployeeMaster.subBranchName (마감사원마스터.지점명)
-    private String centerName;               // SyClosingEmployeeMaster.name (마감사원마스터.센터명)
-    private String teamName;                 // SyClosingEmployeeMaster.teamName (마감사원마스터.팀명)
+    private String employeeName;             // 사원명 | SyClosingEmployeeMaster.employeeName
+    private String accumulationType;         // 적립구분 | CommissionAccumulation.accumulationType
+    private String headquartersCode;
+    private String headquartersName;         // 사업단명 | SyClosingEmployeeMaster.headquartersName
+    private String branchName;               // 본부명 | SyClosingEmployeeMaster.subBranchName
+    private String subBranchName;            // 지점명 | SyClosingEmployeeMaster.subBranchName
+    private String centerName;               // 센터(팀)명 | SyClosingEmployeeMaster.name
+    private String teamName;                 // 팀명 | SyClosingEmployeeMaster.teamName
     private Integer preTaxTotalPayment;      // CommissionAccumulation.preTaxTotalPayment (수수료적립.세전지급총액)
     private Integer accumulationTargetAmount; // CommissionAccumulation.accumulationTargetAmount (수수료적립.적립대상금액)
     private Integer amount;                  // CommissionAccumulation.amount (수수료적립.금액)

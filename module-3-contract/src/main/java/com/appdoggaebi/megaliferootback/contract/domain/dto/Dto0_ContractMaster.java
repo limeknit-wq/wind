@@ -131,14 +131,14 @@ public class Dto0_ContractMaster {
     private String transferOutDate;                   // ContractMaster.transferOutDate (계약마스터.전출일)
     private String transferInDate;                    // ContractMaster.transferInDate (계약마스터.전입일)
 
-    private String recruitEmployeeName;               // Employee.employeeName (recruitEmployeeCode)
-    private String collectionEmployeeName;            // Employee.employeeName (collectionEmployeeCode)
-    private String insuranceCompanyName;              // SY_HRCODE (보험사코드→명)
-    private String businessUnitName;                  // SyClosingEmployeeMaster.businessUnitName
-    private String headquartersName;                  // SyClosingEmployeeMaster.headquartersName
-    private String subBranchName;                     // SyClosingEmployeeMaster.subBranchName
-    private String centerName;                        // SyClosingEmployeeMaster.name
-    private String teamName;                          // SyClosingEmployeeMaster.teamName
+    private String recruitEmployeeName;               // 모집사원명 | Employee.employeeName
+    private String collectionEmployeeName;            // 수금사원명 | Employee.employeeName
+    private String insuranceCompanyName;              // 보험사명 | SY_HRCODE
+    private String businessUnitName;                  // 사업단 | SyClosingEmployeeMaster.businessUnitName
+    private String headquartersName;                  // 본부 | SyClosingEmployeeMaster.headquartersName
+    private String subBranchName;                     // 지점 | SyClosingEmployeeMaster.subBranchName
+    private String centerName;                        // 센터(팀) | SyClosingEmployeeMaster.name
+    private String teamName;                          // 팀 | SyClosingEmployeeMaster.teamName
 
     public Dto0_ContractMaster(ContractMaster entity) {
         this.insuranceCompanyCode = entity.getInsuranceCompanyCode();

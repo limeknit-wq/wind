@@ -7,13 +7,13 @@ public class Dto2_PerformanceOverview {
 
     // SyClosingEmployeeMaster | SyClosingStoreMaster 기반 조직 계층
     private String businessUnitCode;
-    private String businessUnit;           // SyClosingEmployeeMaster.businessUnitName
+    private String businessUnit;           // 사업단 | SyClosingEmployeeMaster.businessUnitName
     private String headquartersCode;       // SyClosingStoreMaster.storeCode | SyClosingEmployeeMaster.headquartersCode
-    private String headquartersName;       // SyClosingStoreMaster.storeName | SyClosingEmployeeMaster.headquartersName
+    private String headquartersName;       // 본부 | SyClosingStoreMaster.storeName | SyClosingEmployeeMaster.headquartersName
     private String branchCode;             // SyClosingStoreMaster.storeCode | SyClosingEmployeeMaster.subBranchCode
-    private String branchName;             // SyClosingStoreMaster.storeName | SyClosingEmployeeMaster.subBranchName
+    private String branchName;             // 지점 | SyClosingStoreMaster.storeName | SyClosingEmployeeMaster.subBranchName
     private String centerCode;             // SyClosingStoreMaster.storeCode | SyClosingEmployeeMaster.colUnnamed2
-    private String centerName;             // SyClosingStoreMaster.storeName | SyClosingEmployeeMaster.name
+    private String centerName;             // 센터(팀) | SyClosingStoreMaster.storeName | SyClosingEmployeeMaster.name
     private String storeCode;
     private Integer storeLevel;            // 트리 depth (1=사업단, 2=본부, 4=지점, 5=센터, 99=사원)
     private String sortOrder;
@@ -21,7 +21,7 @@ public class Dto2_PerformanceOverview {
 
     // 사원 정보 (storeLevel=99)
     private String employeeCode;
-    private String employeeName;           // SyClosingEmployeeMaster.employeeName + "[" + employeeCode + "]"
+    private String employeeName;           // 사원 | SyClosingEmployeeMaster.employeeName + "[" + employeeCode + "]"
     private String employmentStatus;
 
     // 인원
