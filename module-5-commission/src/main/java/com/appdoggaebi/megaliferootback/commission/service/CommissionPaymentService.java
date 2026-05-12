@@ -262,41 +262,17 @@ public class CommissionPaymentService {
                 return response;
             }
 
-            // 1) 조직필터: 수수료상세_사원.본부코드 = storeCode (직접 DB 쿼리)
-            List<CommissionDetailEmployee> all;
-            if (StringUtils.hasText(storeCode)) {
-                long qt0 = System.currentTimeMillis();
-                all = commissionDetailEmployeeRepository
-                        .findByPerformanceMonthAndHeadquartersCode(performanceMonth, storeCode);
-                log.info("[PERF-DETAIL-STD] 조직필터(hq={}): {}ms, {}건", storeCode, System.currentTimeMillis() - qt0, all.size());
-            } else if (StringUtils.hasText(employeeCode)) {
-                all = commissionDetailEmployeeRepository.findByPerformanceMonthAndEmployeeCode(performanceMonth, employeeCode);
-            } else {
-                all = commissionDetailEmployeeRepository.findByPerformanceMonth(performanceMonth);
-            }
-
-            // 2) 추가 필터 (stream 레벨)
-            if (StringUtils.hasText(employeeCode) && StringUtils.hasText(storeCode)) {
-                all = all.stream().filter(e -> employeeCode.equals(e.getEmployeeCode())).collect(Collectors.toList());
-            }
-            if (StringUtils.hasText(policyNumber)) {
-                all = all.stream().filter(e -> policyNumber.equals(e.getPolicyNumber())).collect(Collectors.toList());
-            }
-            if (StringUtils.hasText(insuranceCompanyCode)) {
-                all = all.stream().filter(e -> insuranceCompanyCode.equals(e.getPartnerCompany()))
-                        .collect(Collectors.toList());
-            } else if (StringUtils.hasText(insuranceTypeCode)) {
-                all = all.stream().filter(e -> {
-                    String pc = e.getPartnerCompany();
-                    if (pc == null) return false;
-                    if ("life".equals(insuranceTypeCode)) return pc.startsWith("ISR1");
-                    if ("nonlife".equals(insuranceTypeCode)) return pc.startsWith("ISR2");
-                    return true;
-                }).collect(Collectors.toList());
-            }
+            // 모든 필터를 DB 레벨에서 처리 (stream 필터 제거)
+            List<CommissionDetailEmployee> all = commissionDetailEmployeeRepository.search(
+                    performanceMonth,
+                    StringUtils.hasText(storeCode) ? storeCode : null,
+                    StringUtils.hasText(employeeCode) ? employeeCode : null,
+                    StringUtils.hasText(insuranceCompanyCode) ? insuranceCompanyCode : null,
+                    StringUtils.hasText(insuranceTypeCode) ? insuranceTypeCode : null,
+                    StringUtils.hasText(policyNumber) ? policyNumber : null);
 
             long t1 = System.currentTimeMillis();
-            log.info("[PERF-DETAIL-STD] 필터후: {}ms, {}건", t1 - t0, all.size());
+            log.info("[PERF-DETAIL-STD] DB조회: {}ms, {}건", t1 - t0, all.size());
 
             // 4) FC행 + 관리자OV 합치기 (MegaNet 방식)
             List<Dto1_CommissionDetailEmployee> dtos = mergeManagerOvIntoFcRows(all);
@@ -443,21 +419,14 @@ public class CommissionPaymentService {
             int page, int size) {
         ResponseCommissionDetailEmployeePage response = new ResponseCommissionDetailEmployeePage();
         try {
-            List<CommissionDetailEmployee> all = findCommissionList(performanceMonth, headquartersCode);
-
-            // 보험사 필터
-            if (StringUtils.hasText(insuranceCompanyCode)) {
-                all = all.stream().filter(e -> insuranceCompanyCode.equals(e.getPartnerCompany()))
-                        .collect(Collectors.toList());
-            } else if (StringUtils.hasText(insuranceTypeCode)) {
-                all = all.stream().filter(e -> {
-                    String pc = e.getPartnerCompany();
-                    if (pc == null) return false;
-                    if ("life".equals(insuranceTypeCode)) return pc.startsWith("ISR1");
-                    if ("nonlife".equals(insuranceTypeCode)) return pc.startsWith("ISR2");
-                    return true;
-                }).collect(Collectors.toList());
-            }
+            // 모든 필터를 DB 레벨에서 처리
+            List<CommissionDetailEmployee> all = commissionDetailEmployeeRepository.search(
+                    performanceMonth,
+                    StringUtils.hasText(headquartersCode) ? headquartersCode : null,
+                    null,
+                    StringUtils.hasText(insuranceCompanyCode) ? insuranceCompanyCode : null,
+                    StringUtils.hasText(insuranceTypeCode) ? insuranceTypeCode : null,
+                    null);
 
             // FC행 + 관리자OV 합치기
             List<Dto1_CommissionDetailEmployee> dtos = mergeManagerOvIntoFcRows(all);
@@ -561,6 +530,7 @@ public class CommissionPaymentService {
      */
     private void enrichShareRate(List<Dto1_CommissionDetailEmployee> dtos) {
         if (dtos.isEmpty()) return;
+        long st0 = System.currentTimeMillis();
         // 증권번호 수집
         Set<String> policyNumbers = dtos.stream()
                 .map(Dto1_CommissionDetailEmployee::getPolicyNumber)
@@ -573,11 +543,13 @@ public class CommissionPaymentService {
         Map<String, BigDecimal> shareMap = new HashMap<>();
         for (int i = 0; i < pnList.size(); i += 2000) {
             List<String> chunk = pnList.subList(i, Math.min(i + 2000, pnList.size()));
+            long ct0 = System.currentTimeMillis();
             commissionShareHolderRepository.findByPolicyNumberIn(chunk)
                     .forEach(sh -> {
                         String key = sh.getPolicyNumber() + "|" + sh.getEmployeeCode();
                         shareMap.put(key, sh.getShareRate());
                     });
+            log.info("[PERF-SHARE] chunk {}건: {}ms", chunk.size(), System.currentTimeMillis() - ct0);
         }
         for (Dto1_CommissionDetailEmployee dto : dtos) {
             String key = dto.getPolicyNumber() + "|" + dto.getEmployeeCode();
@@ -586,5 +558,6 @@ public class CommissionPaymentService {
                 dto.setShareRate(rate.toPlainString());
             }
         }
+        log.info("[PERF-SHARE] 총: {}ms, 증권{}건, 공유율{}건", System.currentTimeMillis() - st0, pnList.size(), shareMap.size());
     }
 }

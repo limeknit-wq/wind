@@ -51,17 +51,4 @@ public class CashStatementBankQdslRepository {
                 .fetch();
     }
 
-    public List<Tuple> findUploadStatsByMonth(String month) {
-        return queryFactory.select(
-                        cashStatementBankTransactionDetail2.colUnnamed,
-                        cashStatementBankTransactionDetail2.storeCode,
-                        cashStatementBankTransactionDetail2.count(),
-                        cashStatementBankTransactionDetail2.registerDate.max()
-                )
-                .from(cashStatementBankTransactionDetail2)
-                .where(cashStatementBankTransactionDetail2.colUnnamed.eq(month))
-                .groupBy(cashStatementBankTransactionDetail2.colUnnamed,
-                         cashStatementBankTransactionDetail2.storeCode)
-                .fetch();
-    }
 }

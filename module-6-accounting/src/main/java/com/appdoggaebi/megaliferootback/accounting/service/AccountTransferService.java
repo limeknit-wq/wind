@@ -20,10 +20,10 @@ import com.appdoggaebi.megaliferootback.commission.domain.entity.CommissionSumma
 import com.appdoggaebi.megaliferootback.commission.repository.CommissionSummaryEmployeeQdslRepository;
 import com.appdoggaebi.megaliferootback.common.domain.entity.HuPERSON;
 import com.appdoggaebi.megaliferootback.common.repository.HuPERSONRepository;
-import com.appdoggaebi.megaliferootback.hr.domain.entity.Employee;
 import com.appdoggaebi.megaliferootback.hr.domain.entity.StoreMaster;
-import com.appdoggaebi.megaliferootback.hr.repository.EmployeeRepository;
 import com.appdoggaebi.megaliferootback.hr.repository.StoreMasterRepository;
+import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingEmployeeMaster;
+import com.appdoggaebi.megaliferootback.system.repository.SyClosingEmployeeMasterRepository;
 import jakarta.persistence.criteria.Predicate;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -46,7 +46,7 @@ public class AccountTransferService {
     private final HuPERSONRepository huPersonRepository;
     private final StoreMasterRepository storeMasterRepository;
     private final CommissionSummaryEmployeeQdslRepository commissionSummaryEmployeeRepository;
-    private final EmployeeRepository employeeRepository;
+    private final SyClosingEmployeeMasterRepository syClosingEmployeeMasterRepository;
 
     /**
      * FC계좌이체 목록 조회 (필터 조건 적용)
@@ -385,13 +385,14 @@ public class AccountTransferService {
                     .distinct()
                     .toList();
 
-            // 3. 사원마스터$$ 배치 조회 — employeeCode(사원코드)로 조회 (M코드)
-            //    (2000 청크 — MSSQL IN절 2100 제한)
-            Map<String, Employee> employeeMap = new HashMap<>(); // key: employeeCode
+            // 3. SY_마감_사원마스터 최신월도 배치 조회 (Employee 대신 — 덤프 시점 차이 해소)
+            String latestMonth = syClosingEmployeeMasterRepository.findMaxPerformanceMonth();
+            if (latestMonth == null) latestMonth = "202604";
+            Map<String, SyClosingEmployeeMaster> employeeMap = new HashMap<>();
             for (int i = 0; i < empCodes.size(); i += 2000) {
                 List<String> chunk = empCodes.subList(i, Math.min(i + 2000, empCodes.size()));
-                employeeRepository.findByEmployeeCodeIn(chunk).forEach(e ->
-                        employeeMap.put(e.getEmployeeCode(), e));
+                syClosingEmployeeMasterRepository.findByPerformanceMonthAndEmployeeCodeIn(latestMonth, chunk)
+                        .forEach(e -> employeeMap.put(e.getEmployeeCode(), e));
             }
 
             // 4. HU_PERSON 배치 조회 — cdEmployee로 은행/계좌 정보 조회
@@ -456,12 +457,14 @@ public class AccountTransferService {
                         // 보류대상
                         dto.setHoldStatus(s.getHoldPayment() != null && s.getHoldPayment() > 0 ? "Y" : "N");
 
-                        // 사원마스터 정보 (사원명, 재직구분, 주민번호)
-                        Employee emp = employeeMap.get(s.getEmployeeCode());
+                        // SY_마감_사원마스터 정보 (사원명, 재직구분, 주민번호)
+                        SyClosingEmployeeMaster emp = employeeMap.get(s.getEmployeeCode());
                         if (emp != null) {
                             dto.setEmployeeName(emp.getEmployeeName());
                             dto.setResidentNumber(emp.getResidentNumber());
-                            dto.setEmploymentStatus(emp.getEmploymentType());
+                            // resignedYn: F=재직, T/Y=퇴직 → employmentType 호환 변환
+                            dto.setEmploymentStatus(
+                                    "F".equals(emp.getResignedYn()) ? "001" : "002");
                         }
 
                         // HU_PERSON 정보 (은행/계좌 — HU_PERSON에 저장)
@@ -482,17 +485,20 @@ public class AccountTransferService {
                     })
                     .toList();
 
-            // 8. 퇴직자 제외 — Employee.resignedYn 기반 (Y/T = 퇴직)
+            // 8. 퇴직자 제외 — Employee.employmentType 기반 (001=재직, 100=내근 → 포함, 나머지 제외)
             if ("Y".equals(excludeRetired)) {
                 dtos = dtos.stream()
                         .filter(d -> {
-                            Employee emp = employeeMap.get(d.getEmployeeCode());
-                            if (emp == null) return true;
-                            String yn = emp.getResignedYn();
-                            return !"Y".equals(yn) && !"T".equals(yn);
+                            String et = d.getEmploymentStatus();
+                            return "001".equals(et) || "100".equals(et);
                         })
                         .toList();
             }
+
+            // 8-2. 세전지급액 <= 0 제외 (MegaNet은 지급액>0인 건만 표시)
+            dtos = dtos.stream()
+                    .filter(d -> d.getPreTaxPayment() != null && d.getPreTaxPayment() > 0)
+                    .toList();
 
             // 9. 보류여부 필터 (1=보류, 0=정상)
             if ("1".equals(holdStatus)) {

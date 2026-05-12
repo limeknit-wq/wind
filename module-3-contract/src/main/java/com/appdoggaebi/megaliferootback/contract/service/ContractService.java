@@ -847,19 +847,22 @@ public class ContractService {
 
         // 환산P 복원: convertedP1stYear=0(또는 null)인 건 → 계약상태이력에서 최초 정상 이력의 환산P 사용
         // (해약/실효 시 계약마스터의 환산P가 0으로 초기화되지만, MegaNet SP는 이력에서 원래 값을 복원)
-        Map<String, ContractStatusHistory> firstHistoryMap = new HashMap<>();
+        // N+1 방지: 키를 수집하여 일괄 조회
+        List<String> keysNeedingHistory = new ArrayList<>();
         for (Dto0_ContractMaster dto : dtoList) {
             if (dto.getConvertedP1stYear() != null && dto.getConvertedP1stYear() != 0) continue;
             if (dto.getInsuranceCompanyCode() == null || dto.getPolicyNumber() == null) continue;
-            List<ContractStatusHistory> histories = contractStatusHistoryQdslRepository
-                    .findByInsuranceCompanyCodeAndPolicyNumber(dto.getInsuranceCompanyCode(), dto.getPolicyNumber());
-            // serialNumber 오름차순 정렬 후 convertedP1stYear > 0인 첫 이력 찾기
-            histories.stream()
-                    .sorted(Comparator.comparingLong(h -> h.getSerialNumber() != null ? h.getSerialNumber() : Long.MAX_VALUE))
-                    .filter(h -> h.getConvertedP1stYear() != null && h.getConvertedP1stYear() > 0)
-                    .findFirst()
-                    .ifPresent(h -> firstHistoryMap.put(
-                            dto.getInsuranceCompanyCode() + "|" + dto.getPolicyNumber(), h));
+            keysNeedingHistory.add(dto.getInsuranceCompanyCode() + "|" + dto.getPolicyNumber());
+        }
+        Map<String, ContractStatusHistory> firstHistoryMap = new HashMap<>();
+        if (!keysNeedingHistory.isEmpty()) {
+            List<ContractStatusHistory> allHistories = contractStatusHistoryQdslRepository
+                    .findByKeysWithConvertedPremium(keysNeedingHistory);
+            // serialNumber ASC 정렬 상태 → 키별 첫 번째(가장 작은 serialNumber)만 유지
+            for (ContractStatusHistory h : allHistories) {
+                String key = h.getInsuranceCompanyCode() + "|" + h.getPolicyNumber();
+                firstHistoryMap.putIfAbsent(key, h);
+            }
         }
 
         // DTO enrichment
@@ -1610,18 +1613,31 @@ public class ContractService {
                     .map(Dto3_CollectionTransfer::new)
                     .collect(Collectors.toList());
 
-            // enrichment: 계약정보 JOIN
+            // enrichment: 계약정보 배치 JOIN (N+1 방지)
             Map<String, String> insuranceNameMap = insuranceNameCache;
             Set<String> empCodes = new HashSet<>();
             Map<String, ContractMaster> contractMap = new HashMap<>();
 
+            // 1. 사원코드 수집 + 유니크 (보험사코드, 증권번호) 쌍 수집
+            Set<String> uniqueIsrCodes = new HashSet<>();
+            Map<String, Set<String>> isrToPolicies = new HashMap<>();
             for (Dto3_CollectionTransfer dto : dtoList) {
                 if (dto.getPreviousCollectionEmployeeCode() != null) empCodes.add(dto.getPreviousCollectionEmployeeCode());
                 if (dto.getCurrentCollectionEmployeeCode() != null) empCodes.add(dto.getCurrentCollectionEmployeeCode());
-                String key = dto.getInsuranceCompanyCode() + "|" + dto.getPolicyNumber();
-                if (!contractMap.containsKey(key)) {
-                    contractMasterQdslRepository.findById(new ContractMaster.Id(dto.getInsuranceCompanyCode(), dto.getPolicyNumber()))
-                            .ifPresent(cm -> contractMap.put(key, cm));
+                if (dto.getInsuranceCompanyCode() != null && dto.getPolicyNumber() != null) {
+                    isrToPolicies.computeIfAbsent(dto.getInsuranceCompanyCode(), k -> new HashSet<>())
+                            .add(dto.getPolicyNumber());
+                }
+            }
+
+            // 2. 보험사별 배치 조회 (2000건씩 청크)
+            for (Map.Entry<String, Set<String>> entry : isrToPolicies.entrySet()) {
+                String isrCode = entry.getKey();
+                List<String> policyList = new ArrayList<>(entry.getValue());
+                for (int i = 0; i < policyList.size(); i += 2000) {
+                    List<String> chunk = policyList.subList(i, Math.min(i + 2000, policyList.size()));
+                    contractMasterQdslRepository.findByInsuranceCompanyCodeAndPolicyNumberIn(isrCode, chunk)
+                            .forEach(cm -> contractMap.put(cm.getInsuranceCompanyCode() + "|" + cm.getPolicyNumber(), cm));
                 }
             }
 

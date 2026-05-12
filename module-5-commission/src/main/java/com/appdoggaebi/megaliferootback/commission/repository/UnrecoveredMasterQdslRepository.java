@@ -1,6 +1,8 @@
 package com.appdoggaebi.megaliferootback.commission.repository;
 
 import com.appdoggaebi.megaliferootback.commission.domain.entity.UnrecoveredMaster;
+import com.appdoggaebi.megaliferootback.commission.domain.entity.QUnrecoveredMaster;
+import com.querydsl.jpa.JPAExpressions;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;
@@ -65,6 +67,39 @@ public class UnrecoveredMasterQdslRepository {
     public List<UnrecoveredMaster> findByUnrecoveredDateLessThanEqual(String unrecoveredDate) {
         return queryFactory.selectFrom(unrecoveredMaster)
                 .where(unrecoveredMaster.unrecoveredDate.loe(unrecoveredDate))
+                .fetch();
+    }
+
+    /**
+     * 사원별 최신 미환수일자 행만 반환 (DB 서브쿼리)
+     */
+    public List<UnrecoveredMaster> findLatestPerEmployeeLoe(String unrecoveredDate) {
+        QUnrecoveredMaster sub = new QUnrecoveredMaster("sub");
+        return queryFactory.selectFrom(unrecoveredMaster)
+                .where(unrecoveredMaster.unrecoveredDate.loe(unrecoveredDate),
+                       unrecoveredMaster.unrecoveredDate.eq(
+                               JPAExpressions.select(sub.unrecoveredDate.max())
+                                       .from(sub)
+                                       .where(sub.employeeCode.eq(unrecoveredMaster.employeeCode),
+                                              sub.unrecoveredDate.loe(unrecoveredDate))
+                       ))
+                .fetch();
+    }
+
+    /**
+     * 본부코드 + 사원별 최신 미환수일자 행만 반환
+     */
+    public List<UnrecoveredMaster> findLatestPerEmployeeLoeByHq(String headquartersCode, String unrecoveredDate) {
+        QUnrecoveredMaster sub = new QUnrecoveredMaster("sub");
+        return queryFactory.selectFrom(unrecoveredMaster)
+                .where(unrecoveredMaster.headquartersCode.eq(headquartersCode),
+                       unrecoveredMaster.unrecoveredDate.loe(unrecoveredDate),
+                       unrecoveredMaster.unrecoveredDate.eq(
+                               JPAExpressions.select(sub.unrecoveredDate.max())
+                                       .from(sub)
+                                       .where(sub.employeeCode.eq(unrecoveredMaster.employeeCode),
+                                              sub.unrecoveredDate.loe(unrecoveredDate))
+                       ))
                 .fetch();
     }
 }

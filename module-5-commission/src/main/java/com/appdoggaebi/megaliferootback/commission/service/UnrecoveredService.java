@@ -99,22 +99,32 @@ public class UnrecoveredService {
         ResponseUnrecoveredMasterPage response = new ResponseUnrecoveredMasterPage();
         try {
             long t0 = System.currentTimeMillis();
-            List<UnrecoveredMaster> all = search(unrecoveredDate, employeeCode, headquartersCode);
+            List<UnrecoveredMaster> latestRows;
 
-            // 사원별 최신 미환수일자 행만 남기기
-            Map<String, UnrecoveredMaster> latestByEmployee = new LinkedHashMap<>();
-            for (UnrecoveredMaster um : all) {
-                String key = um.getEmployeeCode();
-                UnrecoveredMaster existing = latestByEmployee.get(key);
-                if (existing == null || um.getUnrecoveredDate().compareTo(existing.getUnrecoveredDate()) > 0) {
-                    latestByEmployee.put(key, um);
+            // 사원별 최신행을 DB 서브쿼리로 직접 조회
+            if (employeeCode != null) {
+                latestRows = unrecoveredMasterRepository.findByEmployeeCode(employeeCode);
+            } else if (headquartersCode != null && unrecoveredDate != null) {
+                latestRows = unrecoveredMasterRepository.findLatestPerEmployeeLoeByHq(headquartersCode, unrecoveredDate);
+            } else if (unrecoveredDate != null) {
+                latestRows = unrecoveredMasterRepository.findLatestPerEmployeeLoe(unrecoveredDate);
+            } else {
+                List<UnrecoveredMaster> all = unrecoveredMasterRepository.findAll();
+                Map<String, UnrecoveredMaster> latestByEmployee = new LinkedHashMap<>();
+                for (UnrecoveredMaster um : all) {
+                    String key = um.getEmployeeCode();
+                    UnrecoveredMaster existing = latestByEmployee.get(key);
+                    if (existing == null || um.getUnrecoveredDate().compareTo(existing.getUnrecoveredDate()) > 0) {
+                        latestByEmployee.put(key, um);
+                    }
                 }
+                latestRows = new ArrayList<>(latestByEmployee.values());
             }
 
-            List<Dto2_UnrecoveredMaster> dtos = latestByEmployee.values().stream()
+            List<Dto2_UnrecoveredMaster> dtos = latestRows.stream()
                     .map(Dto2_UnrecoveredMaster::new).toList();
             enrichUnrecoveredNames(dtos);
-            log.info("[PERF-UNRETURNED] 조회: {}ms, 전체={}건, 사원별={}건", System.currentTimeMillis() - t0, all.size(), dtos.size());
+            log.info("[PERF-UNRETURNED] 조회: {}ms, {}건", System.currentTimeMillis() - t0, dtos.size());
 
             int totalElements = dtos.size();
             int totalPages = (int) Math.ceil((double) totalElements / size);

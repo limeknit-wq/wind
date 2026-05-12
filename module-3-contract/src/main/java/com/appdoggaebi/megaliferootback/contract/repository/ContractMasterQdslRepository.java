@@ -153,7 +153,9 @@ public class ContractMasterQdslRepository {
      * 미유지(연체,실효) 조회 — ContractService.searchOverdueLapsedResponse() 대체
      * - 수금사원코드만 사용 (모집사원코드 미사용)
      * - contractDateMonthBetween: YYYYMM → YYYYMM01~YYYYMM31
-     * - 500 청크 사이즈
+     * - VIEW 조건 pushdown: 계약상태=C01, 계약구분 NOT IN (자동차,일반), 납입주기=월납,
+     *   계약상세상태 제외 목록 → SQL 레벨에서 필터하여 결과셋 대폭 감소
+     * - 2000 청크 사이즈 (VIEW 조건 pushdown으로 결과셋 축소됨)
      */
     public List<ContractMaster> searchOverdueLapsed(
             String insuranceCompanyCode, String insuranceTypeCode,
@@ -176,6 +178,21 @@ public class ContractMasterQdslRepository {
         baseWhere.and(likeIfPresent(contractMaster.insuredName, insuredName));
         baseWhere.and(eqIfPresent(contractMaster.recruitEmployeeCode, employeeCode));
 
+        // VIEW 조건 pushdown (계약마스터_통계_미유지V) — computeCollectionStatus()에서 ""반환하는 건을 SQL에서 사전 제외
+        // C07/C06/C08(실효)도 포함해야 하므로 C01 OR C07/C06/C08
+        baseWhere.and(contractMaster.contractStatus.in("C01", "C06", "C07", "C08"));
+        baseWhere.and(contractMaster.contractType.isNull()
+                .or(contractMaster.contractType.notIn("자동차", "일반")));
+        baseWhere.and(contractMaster.paymentCycle.eq("월납"));
+        baseWhere.and(contractMaster.contractDetailStatus.isNull()
+                .or(contractMaster.contractDetailStatus.notIn(
+                        "05", "07", "08", "09", "10", "11", "14", "16", "17", "18", "19", "20", "21", "22")));
+        // lastPaymentMonth must be valid (non-null, non-empty) OR contractDate must exist (fallback in computeCollectionStatus)
+        baseWhere.and(
+                contractMaster.lastPaymentMonth.isNotNull().and(contractMaster.lastPaymentMonth.ne(""))
+                .or(contractMaster.contractDate.isNotNull().and(contractMaster.contractDate.ne("")))
+        );
+
         // 조직필터 없음
         if (orgEmployeeCodes == null) {
             List<ContractMaster> result = queryFactory
@@ -192,12 +209,13 @@ public class ContractMasterQdslRepository {
         }
 
         // 미유지: 수금사원코드만 사용 (모집사원코드 미사용)
+        // VIEW 조건 pushdown으로 결과셋 대폭 감소 → 2000 청크 사용 (라운드트립 최소화)
         List<String> codeList = new ArrayList<>(orgEmployeeCodes);
         LinkedHashMap<String, ContractMaster> merged = new LinkedHashMap<>();
         int chunkCount = 0;
 
-        for (int i = 0; i < codeList.size(); i += CHUNK_SIZE) {
-            List<String> chunk = codeList.subList(i, Math.min(i + CHUNK_SIZE, codeList.size()));
+        for (int i = 0; i < codeList.size(); i += CHUNK_SIZE_CLOSING) {
+            List<String> chunk = codeList.subList(i, Math.min(i + CHUNK_SIZE_CLOSING, codeList.size()));
             long ct0 = System.currentTimeMillis();
             queryFactory.selectFrom(contractMaster)
                     .where(baseWhere, contractMaster.collectionEmployeeCode.in(chunk))
@@ -421,6 +439,15 @@ public class ContractMasterQdslRepository {
     public Optional<ContractMaster> findById(ContractMaster.Id id) {
         ContractMaster found = em.find(ContractMaster.class, id);
         return Optional.ofNullable(found);
+    }
+
+    /** 보험사코드 + 증권번호 목록 배치 조회 (N+1 방지) */
+    public List<ContractMaster> findByInsuranceCompanyCodeAndPolicyNumberIn(String insuranceCompanyCode, List<String> policyNumbers) {
+        if (policyNumbers == null || policyNumbers.isEmpty()) return Collections.emptyList();
+        return queryFactory.selectFrom(contractMaster)
+                .where(contractMaster.insuranceCompanyCode.eq(insuranceCompanyCode),
+                       contractMaster.policyNumber.in(policyNumbers))
+                .fetch();
     }
 
     /** 저장 (insert or update) */

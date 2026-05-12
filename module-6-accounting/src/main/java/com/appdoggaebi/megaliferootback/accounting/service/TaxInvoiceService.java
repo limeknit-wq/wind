@@ -29,8 +29,8 @@ public class TaxInvoiceService {
      * 전자(세금)계산서 조회 — 본사/사업단 업로드 모두 확정신고_세금계산서 테이블 사용
      * SAZ 검증: 82건, 컬럼 38개 (계산서구분, 세액 포함)
      */
-    private List<HJDeclarationTaxGSS> findTaxInvoices(String confirmedMonth, String startDate, String endDate) {
-        return taxGssQdslRepository.findByConfirmedMonthWithDateRange(confirmedMonth, startDate, endDate);
+    private List<HJDeclarationTaxGSS> findTaxInvoices(String confirmedMonth, String storeCode, String startDate, String endDate) {
+        return taxGssQdslRepository.findByConfirmedMonthWithDateRange(confirmedMonth, storeCode, startDate, endDate);
     }
 
     /**
@@ -49,10 +49,10 @@ public class TaxInvoiceService {
     /**
      * 본사 업로드 조회 (Response) — HJDeclarationTaxGSS 기반
      */
-    public ResponseDeclarationTaxGSSPage findTaxInvoiceHqResponse(String confirmedMonth, String startDate, String endDate) {
+    public ResponseDeclarationTaxGSSPage findTaxInvoiceHqResponse(String confirmedMonth, String storeCode, String startDate, String endDate) {
         ResponseDeclarationTaxGSSPage response = new ResponseDeclarationTaxGSSPage();
         try {
-            List<Dto1_DeclarationTaxGSS> dtos = findTaxInvoices(confirmedMonth, startDate, endDate)
+            List<Dto1_DeclarationTaxGSS> dtos = findTaxInvoices(confirmedMonth, storeCode, startDate, endDate)
                     .stream().map(Dto1_DeclarationTaxGSS::new).toList();
             enrichBusinessUnitName(dtos);
             response.setResult(true);
@@ -73,14 +73,14 @@ public class TaxInvoiceService {
     /**
      * 사업단 업로드 조회 (Response)
      */
-    public ResponseDeclarationTaxGSSPage findTaxInvoiceBuResponse(String confirmedMonth, String startDate, String endDate) {
-        return findTaxInvoiceHqResponse(confirmedMonth, startDate, endDate);
+    public ResponseDeclarationTaxGSSPage findTaxInvoiceBuResponse(String confirmedMonth, String storeCode, String startDate, String endDate) {
+        return findTaxInvoiceHqResponse(confirmedMonth, storeCode, startDate, endDate);
     }
 
     /**
      * 종이계산서(파일첨부) 조회 (Response) — 별도 테이블 미확인, 빈 리스트
      */
-    public ResponseDeclarationTaxGSSPage findTaxInvoicePaperResponse(String confirmedMonth, String startDate, String endDate) {
+    public ResponseDeclarationTaxGSSPage findTaxInvoicePaperResponse(String confirmedMonth, String storeCode, String startDate, String endDate) {
         ResponseDeclarationTaxGSSPage response = new ResponseDeclarationTaxGSSPage();
         response.setResult(true);
         response.setMessage("조회 성공");
@@ -100,6 +100,6 @@ public class TaxInvoiceService {
     }
 
     public ResponseDeclarationTaxGSSPage findDeclarationTaxGSSResponse(String confirmedMonth, String storeCode, String category) {
-        return findTaxInvoiceBuResponse(confirmedMonth, null, null);
+        return findTaxInvoiceBuResponse(confirmedMonth, storeCode, null, null);
     }
 }

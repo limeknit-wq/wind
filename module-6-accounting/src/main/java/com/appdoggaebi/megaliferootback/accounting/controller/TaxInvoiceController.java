@@ -21,10 +21,11 @@ public class TaxInvoiceController {
     @GetMapping("/hq")
     public ResponseDeclarationTaxGSSPage getTaxInvoiceHq(
             @RequestParam(required = false) String confirmedMonth,
+            @RequestParam(required = false) String storeCode,
             @RequestParam(required = false) String startDate,
             @RequestParam(required = false) String endDate,
             @RequestParam(required = false) String invoiceType) {
-        return taxInvoiceService.findTaxInvoiceHqResponse(confirmedMonth, startDate, endDate);
+        return taxInvoiceService.findTaxInvoiceHqResponse(confirmedMonth, storeCode, startDate, endDate);
     }
 
     /**
@@ -33,10 +34,11 @@ public class TaxInvoiceController {
     @GetMapping("/bu")
     public ResponseDeclarationTaxGSSPage getTaxInvoiceBu(
             @RequestParam(required = false) String confirmedMonth,
+            @RequestParam(required = false) String storeCode,
             @RequestParam(required = false) String startDate,
             @RequestParam(required = false) String endDate,
             @RequestParam(required = false) String invoiceType) {
-        return taxInvoiceService.findTaxInvoiceBuResponse(confirmedMonth, startDate, endDate);
+        return taxInvoiceService.findTaxInvoiceBuResponse(confirmedMonth, storeCode, startDate, endDate);
     }
 
     /**
@@ -45,10 +47,11 @@ public class TaxInvoiceController {
     @GetMapping("/paper")
     public ResponseDeclarationTaxGSSPage getTaxInvoicePaper(
             @RequestParam(required = false) String confirmedMonth,
+            @RequestParam(required = false) String storeCode,
             @RequestParam(required = false) String startDate,
             @RequestParam(required = false) String endDate,
             @RequestParam(required = false) String invoiceType) {
-        return taxInvoiceService.findTaxInvoicePaperResponse(confirmedMonth, startDate, endDate);
+        return taxInvoiceService.findTaxInvoicePaperResponse(confirmedMonth, storeCode, startDate, endDate);
     }
 
     /**

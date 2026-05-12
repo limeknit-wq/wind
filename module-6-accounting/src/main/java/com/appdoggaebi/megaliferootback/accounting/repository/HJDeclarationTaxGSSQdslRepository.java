@@ -32,11 +32,16 @@ public class HJDeclarationTaxGSSQdslRepository {
                 .fetch();
     }
 
-    public List<HJDeclarationTaxGSS> findByConfirmedMonthWithDateRange(String confirmedMonth, String startDate, String endDate) {
+    public List<HJDeclarationTaxGSS> findByConfirmedMonthWithDateRange(
+            String confirmedMonth, String storeCode, String startDate, String endDate) {
         BooleanBuilder builder = new BooleanBuilder();
 
-        builder.and(hJDeclarationTaxGSS.colUnnamed.eq(confirmedMonth));
-
+        if (confirmedMonth != null && !confirmedMonth.isEmpty()) {
+            builder.and(hJDeclarationTaxGSS.colUnnamed.eq(confirmedMonth));
+        }
+        if (storeCode != null && !storeCode.isEmpty()) {
+            builder.and(hJDeclarationTaxGSS.storeCode.eq(storeCode));
+        }
         if (startDate != null && !startDate.isEmpty()) {
             builder.and(hJDeclarationTaxGSS.writeDate.goe(startDate));
         }

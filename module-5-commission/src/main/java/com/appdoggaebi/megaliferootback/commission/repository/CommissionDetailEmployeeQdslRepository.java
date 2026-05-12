@@ -1,6 +1,7 @@
 package com.appdoggaebi.megaliferootback.commission.repository;
 
 import com.appdoggaebi.megaliferootback.commission.domain.entity.CommissionDetailEmployee;
+import com.querydsl.core.BooleanBuilder;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;
@@ -84,6 +85,44 @@ public class CommissionDetailEmployeeQdslRepository {
                 .where(commissionDetailEmployee.performanceMonth.eq(performanceMonth),
                        commissionDetailEmployee.employeeCode.in(employeeCodes),
                        commissionDetailEmployee.partnerCompany.eq(partnerCompany))
+                .fetch();
+    }
+
+    /**
+     * 동적 필터 조합 조회 — 모든 조건을 DB 레벨에서 처리
+     */
+    public List<CommissionDetailEmployee> search(
+            String performanceMonth,
+            String storeCode,
+            String employeeCode,
+            String partnerCompany,
+            String insuranceTypeCode,
+            String policyNumber) {
+
+        BooleanBuilder builder = new BooleanBuilder();
+        builder.and(commissionDetailEmployee.performanceMonth.eq(performanceMonth));
+
+        if (storeCode != null && !storeCode.isEmpty()) {
+            builder.and(commissionDetailEmployee.headquartersCode.eq(storeCode));
+        }
+        if (employeeCode != null && !employeeCode.isEmpty()) {
+            builder.and(commissionDetailEmployee.employeeCode.eq(employeeCode));
+        }
+        if (partnerCompany != null && !partnerCompany.isEmpty()) {
+            builder.and(commissionDetailEmployee.partnerCompany.eq(partnerCompany));
+        } else if (insuranceTypeCode != null && !insuranceTypeCode.isEmpty()) {
+            if ("life".equals(insuranceTypeCode)) {
+                builder.and(commissionDetailEmployee.partnerCompany.startsWith("ISR1"));
+            } else if ("nonlife".equals(insuranceTypeCode)) {
+                builder.and(commissionDetailEmployee.partnerCompany.startsWith("ISR2"));
+            }
+        }
+        if (policyNumber != null && !policyNumber.isEmpty()) {
+            builder.and(commissionDetailEmployee.policyNumber.eq(policyNumber));
+        }
+
+        return queryFactory.selectFrom(commissionDetailEmployee)
+                .where(builder)
                 .fetch();
     }
 

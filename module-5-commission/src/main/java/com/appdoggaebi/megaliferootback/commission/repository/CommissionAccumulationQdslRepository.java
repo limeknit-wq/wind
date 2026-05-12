@@ -1,6 +1,8 @@
 package com.appdoggaebi.megaliferootback.commission.repository;
 
 import com.appdoggaebi.megaliferootback.commission.domain.entity.CommissionAccumulation;
+import com.appdoggaebi.megaliferootback.commission.domain.entity.QCommissionAccumulation;
+import com.querydsl.jpa.JPAExpressions;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;
@@ -73,5 +75,39 @@ public class CommissionAccumulationQdslRepository {
         return queryFactory.selectFrom(commissionAccumulation)
                 .where(commissionAccumulation.accumulationDate.loe(accumulationDate))
                 .fetch();
+    }
+
+    /**
+     * 사원별 최신행만 반환 (적립일자 <= accumulationDate, 본부코드 필터)
+     */
+    public List<CommissionAccumulation> findLatestPerEmployeeLoeByHq(String headquartersCode, String accumulationDate) {
+        List<CommissionAccumulation> all = queryFactory.selectFrom(commissionAccumulation)
+                .where(commissionAccumulation.headquartersCode.eq(headquartersCode),
+                       commissionAccumulation.accumulationDate.loe(accumulationDate))
+                .orderBy(commissionAccumulation.employeeCode.asc(),
+                         commissionAccumulation.accumulationDate.desc())
+                .fetch();
+        // 사원별 최신행만
+        java.util.Map<String, CommissionAccumulation> latestMap = new java.util.LinkedHashMap<>();
+        for (CommissionAccumulation ca : all) {
+            latestMap.putIfAbsent(ca.getEmployeeCode(), ca);
+        }
+        return new java.util.ArrayList<>(latestMap.values());
+    }
+
+    /**
+     * 사원별 최신행만 반환 (적립일자 <= accumulationDate, 전체)
+     */
+    public List<CommissionAccumulation> findLatestPerEmployeeLoe(String accumulationDate) {
+        List<CommissionAccumulation> all = queryFactory.selectFrom(commissionAccumulation)
+                .where(commissionAccumulation.accumulationDate.loe(accumulationDate))
+                .orderBy(commissionAccumulation.employeeCode.asc(),
+                         commissionAccumulation.accumulationDate.desc())
+                .fetch();
+        java.util.Map<String, CommissionAccumulation> latestMap = new java.util.LinkedHashMap<>();
+        for (CommissionAccumulation ca : all) {
+            latestMap.putIfAbsent(ca.getEmployeeCode(), ca);
+        }
+        return new java.util.ArrayList<>(latestMap.values());
     }
 }

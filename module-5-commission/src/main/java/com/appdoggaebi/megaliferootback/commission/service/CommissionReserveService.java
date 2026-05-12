@@ -108,22 +108,33 @@ public class CommissionReserveService {
         ResponseCommissionAccumulationPage response = new ResponseCommissionAccumulationPage();
         try {
             long t0 = System.currentTimeMillis();
-            List<CommissionAccumulation> all = search(accumulationDate, employeeCode, accumulationType, headquartersCode);
+            List<CommissionAccumulation> latestRows;
 
-            // 사원별 최신 적립일자 행만 남기기 (MegaNet 방식: 사원별 1행)
-            Map<String, CommissionAccumulation> latestByEmployee = new LinkedHashMap<>();
-            for (CommissionAccumulation ca : all) {
-                String key = ca.getEmployeeCode();
-                CommissionAccumulation existing = latestByEmployee.get(key);
-                if (existing == null || ca.getAccumulationDate().compareTo(existing.getAccumulationDate()) > 0) {
-                    latestByEmployee.put(key, ca);
+            // 사원별 최신행을 DB 서브쿼리로 직접 조회 (Java groupBy 대체)
+            if (employeeCode != null) {
+                latestRows = commissionAccumulationRepository.findByEmployeeCode(employeeCode);
+            } else if (headquartersCode != null && accumulationDate != null) {
+                latestRows = commissionAccumulationRepository.findLatestPerEmployeeLoeByHq(headquartersCode, accumulationDate);
+            } else if (accumulationDate != null) {
+                latestRows = commissionAccumulationRepository.findLatestPerEmployeeLoe(accumulationDate);
+            } else {
+                // 날짜 없으면 기존 방식 (전체 → 사원별 최신)
+                List<CommissionAccumulation> all = commissionAccumulationRepository.findAll();
+                Map<String, CommissionAccumulation> latestByEmployee = new LinkedHashMap<>();
+                for (CommissionAccumulation ca : all) {
+                    String key = ca.getEmployeeCode();
+                    CommissionAccumulation existing = latestByEmployee.get(key);
+                    if (existing == null || ca.getAccumulationDate().compareTo(existing.getAccumulationDate()) > 0) {
+                        latestByEmployee.put(key, ca);
+                    }
                 }
+                latestRows = new ArrayList<>(latestByEmployee.values());
             }
 
-            List<Dto1_CommissionAccumulation> dtos = latestByEmployee.values().stream()
+            List<Dto1_CommissionAccumulation> dtos = latestRows.stream()
                     .map(Dto1_CommissionAccumulation::new).toList();
             enrichAccumulationNames(dtos);
-            log.info("[PERF-RESERVE] 조회: {}ms, 전체={}건, 사원별={}건", System.currentTimeMillis() - t0, all.size(), dtos.size());
+            log.info("[PERF-RESERVE] 조회: {}ms, {}건", System.currentTimeMillis() - t0, dtos.size());
 
             int totalElements = dtos.size();
             int totalPages = (int) Math.ceil((double) totalElements / size);

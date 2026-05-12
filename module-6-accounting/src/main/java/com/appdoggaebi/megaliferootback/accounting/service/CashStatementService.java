@@ -16,7 +16,6 @@ import com.appdoggaebi.megaliferootback.accounting.repository.CashStatementEtcQd
 import com.appdoggaebi.megaliferootback.accounting.repository.FiCashDAILYRepository;
 import com.appdoggaebi.megaliferootback.hr.domain.entity.StoreMaster;
 import com.appdoggaebi.megaliferootback.hr.repository.StoreMasterRepository;
-import com.querydsl.core.Tuple;
 import jakarta.persistence.criteria.Predicate;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -125,24 +124,37 @@ public class CashStatementService {
 
     /**
      * 시재표 업로드통계 조회 (통장시재표)
+     * MegaNet 기준: 점포코드+등록일자(date) 그룹핑 (같은 사업단이라도 업로드일자가 다르면 별도 행)
      */
     public ResponseCashStatementPage findCashStatementUploadStatsResponse(String accyymm) {
         ResponseCashStatementPage response = new ResponseCashStatementPage();
         try {
-            List<Tuple> tuples = cashStatementBankQdslRepository.findUploadStatsByMonth(accyymm);
-            List<Map<String, Object>> result = new ArrayList<>();
-            // 점포코드→사업단명 매핑
+            List<CashStatementBankTransactionDetail2> all = cashStatementBankQdslRepository.findByMonth(accyymm);
             Map<String, String> storeNameMap = buildStoreNameMap();
-            for (Tuple t : tuples) {
+
+            // Java 그룹핑: 점포코드 + 등록일자(date) → count + maxDate
+            Map<String, List<CashStatementBankTransactionDetail2>> grouped = new LinkedHashMap<>();
+            for (CashStatementBankTransactionDetail2 item : all) {
+                String dateKey = item.getRegisterDate() != null
+                        ? item.getRegisterDate().toLocalDate().toString() : "unknown";
+                String key = (item.getStoreCode() != null ? item.getStoreCode() : "") + "|" + dateKey;
+                grouped.computeIfAbsent(key, k -> new ArrayList<>()).add(item);
+            }
+
+            List<Map<String, Object>> result = new ArrayList<>();
+            for (Map.Entry<String, List<CashStatementBankTransactionDetail2>> entry : grouped.entrySet()) {
+                String[] parts = entry.getKey().split("\\|", 2);
+                String storeCode = parts[0];
+                List<CashStatementBankTransactionDetail2> items = entry.getValue();
+                LocalDateTime maxDate = items.stream()
+                        .map(CashStatementBankTransactionDetail2::getRegisterDate)
+                        .filter(d -> d != null).max(LocalDateTime::compareTo).orElse(null);
+
                 Map<String, Object> row = new LinkedHashMap<>();
-                String month = t.get(0, String.class);
-                String store = t.get(1, String.class);
-                Long count = t.get(2, Long.class);
-                LocalDateTime maxDate = t.get(3, LocalDateTime.class);
-                row.put("cashMonth", month);
-                row.put("businessUnitName", storeNameMap.getOrDefault(store, store));
+                row.put("cashMonth", accyymm);
+                row.put("businessUnitName", storeNameMap.getOrDefault(storeCode, storeCode));
                 row.put("uploadDate", maxDate != null ? maxDate.format(DateTimeFormatter.ofPattern("yyyy-MM-dd")) : "");
-                row.put("uploadCount", count);
+                row.put("uploadCount", items.size());
                 result.add(row);
             }
             response.setResult(true);
@@ -184,19 +196,31 @@ public class CashStatementService {
     public ResponseCashStatementEtcPage findCashStatementEtcUploadStatsResponse(String accyymm) {
         ResponseCashStatementEtcPage response = new ResponseCashStatementEtcPage();
         try {
-            List<Tuple> tuples = cashStatementEtcQdslRepository.findUploadStatsByMonth(accyymm);
-            List<Map<String, Object>> result = new ArrayList<>();
+            List<CashStatementEtcTransactionDetail2> all = cashStatementEtcQdslRepository.findByMonth(accyymm);
             Map<String, String> storeNameMap = buildStoreNameMap();
-            for (Tuple t : tuples) {
+
+            Map<String, List<CashStatementEtcTransactionDetail2>> grouped = new LinkedHashMap<>();
+            for (CashStatementEtcTransactionDetail2 item : all) {
+                String dateKey = item.getRegisterDate() != null
+                        ? item.getRegisterDate().toLocalDate().toString() : "unknown";
+                String key = (item.getStoreCode() != null ? item.getStoreCode() : "") + "|" + dateKey;
+                grouped.computeIfAbsent(key, k -> new ArrayList<>()).add(item);
+            }
+
+            List<Map<String, Object>> result = new ArrayList<>();
+            for (Map.Entry<String, List<CashStatementEtcTransactionDetail2>> entry : grouped.entrySet()) {
+                String[] parts = entry.getKey().split("\\|", 2);
+                String storeCode = parts[0];
+                List<CashStatementEtcTransactionDetail2> items = entry.getValue();
+                LocalDateTime maxDate = items.stream()
+                        .map(CashStatementEtcTransactionDetail2::getRegisterDate)
+                        .filter(d -> d != null).max(LocalDateTime::compareTo).orElse(null);
+
                 Map<String, Object> row = new LinkedHashMap<>();
-                String month = t.get(0, String.class);
-                String store = t.get(1, String.class);
-                Long count = t.get(2, Long.class);
-                LocalDateTime maxDate = t.get(3, LocalDateTime.class);
-                row.put("paymentMonth", month);
-                row.put("businessUnitName", storeNameMap.getOrDefault(store, store));
+                row.put("paymentMonth", accyymm);
+                row.put("businessUnitName", storeNameMap.getOrDefault(storeCode, storeCode));
                 row.put("uploadDate", maxDate != null ? maxDate.format(DateTimeFormatter.ofPattern("yyyy-MM-dd")) : "");
-                row.put("uploadCount", count);
+                row.put("uploadCount", items.size());
                 result.add(row);
             }
             response.setResult(true);
