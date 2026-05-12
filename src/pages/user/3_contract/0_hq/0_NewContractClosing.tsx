@@ -27,7 +27,7 @@ const detailColumns = [
   { key: 'collectionEmployeeName', label: '수금사원명', width: 80 },
   { key: 'recruitEmployeeCode', label: '모집사원코드', width: 100 },
   { key: 'recruitEmployeeName', label: '모집사원명', width: 80 },
-  { key: 'insurerName', label: '보험사명', width: 100 },
+  { key: 'insuranceCompanyName', label: '보험사명', width: 100 },
   { key: 'contractType', label: '생손보구분', width: 80 },
   { key: 'policyNumber', label: '증권번호', width: 120 },
   { key: 'contractorName', label: '계약자', width: 80 },

@@ -2,93 +2,66 @@ import { useState } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
-import { OrgFilter, SelectFilter, SearchInput, DateRangeFilter , getStoreCode } from '../../../../components/shared/FilterField';
+import { OrgFilter, MonthFilter, SearchInput, SelectFilter, getStoreCode } from '../../../../components/shared/FilterField';
 import { accountingApi } from '../../../../api/6_accounting';
-import { generateYearMonthOptions } from '../../../../constants/options';
 
-const SEIZURE_STATUS_OPTIONS = [
+const HOLD_TYPE_OPTIONS = [
   { label: '-전체-', value: '' },
-  { label: '압류', value: '압류' },
-  { label: '해제', value: '해제' },
-];
-
-const SEIZURE_TYPE_OPTIONS = [
-  { label: '-전체-', value: '' },
-  { label: '보류', value: '보류' },
-  { label: '압류', value: '압류' },
-  { label: '가압류', value: '가압류' },
+  { label: '수수료보류', value: '수수료보류' },
+  { label: '시책보류', value: '시책보류' },
 ];
 
 const columns = [
-  { key: 'caseNumber', label: '사건번호', width: 120 },
+  { key: 'holdNumber', label: '보류번호', width: 80 },
   { key: 'employeeCode', label: '사원코드', width: 90 },
-  { key: 'employeeName', label: '성명', width: 80 },
-  { key: 'baseMonth', label: '기준월', width: 80 },
-  { key: 'seizureType', label: '압류구분', width: 80 },
-  { key: 'seizureStatus', label: '압류상태', width: 70 },
-  { key: 'receptionDate', label: '접수일자', width: 90 },
-  { key: 'releaseDate', label: '해제일자', width: 90 },
-  { key: 'claimAmount', label: '청구금액', width: 110, align: 'right' as const },
-  { key: 'monthlyFixedTargetAmount', label: '월고정대상금', width: 110, align: 'right' as const },
-  { key: 'currentMonthDeductPayment', label: '당월공제', width: 110, align: 'right' as const },
-  { key: 'seizureCumulative', label: '압류누계', width: 110, align: 'right' as const },
-  { key: 'seizureBalance', label: '압류잔액', width: 110, align: 'right' as const },
+  { key: 'employeeName', label: '사원명', width: 80 },
+  { key: 'businessUnitName', label: '사업단', width: 100 },
+  { key: 'headquartersName', label: '본부', width: 100 },
+  { key: 'branchName', label: '지점', width: 100 },
+  { key: 'holdType', label: '보류구분', width: 80 },
+  { key: 'holdStartDate', label: '보류시작일', width: 90 },
+  { key: 'holdEndDate', label: '보류종료일', width: 90 },
+  { key: 'holdYn', label: '보류여부', width: 70 },
+  { key: 'holdReason', label: '보류사유', width: 200 },
 ];
 
 export default function HoldPerson() {
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
-  const [performanceMonth, setPerformanceMonth] = useState('');
-  const [seizureStatus, setSeizureStatus] = useState('');
-  const [seizureType, setSeizureType] = useState('');
-  const [employeeSearch, setEmployeeSearch] = useState('');
-  const [startDate, setStartDate] = useState('2022-01-01');
-  const [endDate, setEndDate] = useState('2022-01-31');
   const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
-  const yearMonthOptions = generateYearMonthOptions();
+  const [baseMonth, setBaseMonth] = useState('');
+  const [employeeSearch, setEmployeeSearch] = useState('');
+  const [holdType, setHoldType] = useState('');
 
   const fetchData = () => {
     accountingApi.getHoldPersons({
-      storeCode: getStoreCode(orgValues),
-      baseMonth: performanceMonth || undefined,
+      storeCode: getStoreCode(orgValues) || undefined,
+      baseMonth: baseMonth?.replace(/-/g, '') || undefined,
       employeeCode: employeeSearch || undefined,
-      seizureStatus: seizureStatus || undefined,
-      seizureType: seizureType || undefined,
+      holdType: holdType || undefined,
     }).then((res) => {
       const result = res.data as any;
-      let items = result.content ?? [];
-      if (startDate || endDate) {
-        items = items.filter((item: any) => {
-          const recDate = item.receptionDate || '';
-          if (startDate && recDate < startDate.replace(/-/g, '')) return false;
-          if (endDate && recDate > endDate.replace(/-/g, '')) return false;
-          return true;
-        });
-      }
+      const items = result.content ?? [];
       setData(items);
-      setTotalCount(items.length);
+      setTotalCount(result.totalElements ?? items.length);
     });
-  };
-
-  const handleSearch = () => {
-    fetchData();
   };
 
   return (
     <div className="page-content">
-      <FilterArea onSearch={handleSearch} showExcel showCsv>
+      <FilterArea onSearch={fetchData} showExcel showCsv>
         <FilterRow>
           <OrgFilter values={orgValues} onChange={setOrgValues} />
-          <SelectFilter label="기준년월" value={performanceMonth} onChange={setPerformanceMonth} options={yearMonthOptions} />
         </FilterRow>
         <FilterRow>
-          <SelectFilter label="압류구분" value={seizureType} onChange={setSeizureType} options={SEIZURE_TYPE_OPTIONS} />
-          <SelectFilter label="압류상태" value={seizureStatus} onChange={setSeizureStatus} options={SEIZURE_STATUS_OPTIONS} />
-          <SearchInput value={employeeSearch} onChange={setEmployeeSearch} placeholder="사원코드 검색" />
-          <DateRangeFilter label="접수기간" startDate={startDate} endDate={endDate} onStartDateChange={setStartDate} onEndDateChange={setEndDate} />
+          <MonthFilter label="기준년월" value={baseMonth} onChange={setBaseMonth} />
+          <span className="filter-label">사원</span>
+          <SearchInput value={employeeSearch} onChange={setEmployeeSearch} placeholder="" />
+          <SelectFilter label="보류구분" value={holdType} onChange={setHoldType} options={HOLD_TYPE_OPTIONS} />
         </FilterRow>
       </FilterArea>
-      <DataTable columns={columns} data={data} title="보류자관리" totalCount={totalCount} />
+
+      <DataTable columns={columns} data={data} title="보류자 내역" totalCount={totalCount} />
     </div>
   );
 }

@@ -39,7 +39,6 @@ const columns = [
   { key: 'productInsuranceType', label: '상품종류', width: 65 },
   { key: 'installment', label: '회차', width: 45 },
   { key: 'commissionAggregationType', label: '분급구분', width: 60 },
-  { key: 'installmentSub', label: '분급회차', width: 55 },
   { key: 'commissionName', label: '수수료명', width: 110 },
   { key: 'commissionType', label: '수수료구분', width: 70 },
   { key: 'paymentType', label: '지급구분', width: 60 },
@@ -74,7 +73,6 @@ const columns = [
   { key: 'recruiterName', label: '유치자명', width: 65 },
   { key: 'recruiterOvAmount', label: '유치자지급액', width: 85 },
   { key: 'recruiterOvRate', label: '유치자지급율', width: 80 },
-  { key: 'commissionPositionName', label: '수수료직급', width: 70 },
   { key: 'remarks', label: '등록자', width: 70 },
 ];
 
@@ -103,7 +101,6 @@ const detailColumns = [
   { key: 'productInsuranceType', label: '상품종류', width: 65 },
   { key: 'installment', label: '회차', width: 45 },
   { key: 'commissionAggregationType', label: '분급구분', width: 60 },
-  { key: 'installmentSub', label: '분급회차', width: 55 },
   { key: 'commissionName', label: '수수료명', width: 110 },
   { key: 'commissionType', label: '수수료구분', width: 70 },
   { key: 'paymentType', label: '지급구분', width: 60 },
@@ -217,7 +214,7 @@ export default function DetailStd() {
         columns={columns}
         data={data}
         totalCount={totalCount}
-        pageSize={10000}
+        pageSize={50}
       />
 
       <div className="page-top-bar" style={{ marginTop: 16 }}>
@@ -242,7 +239,7 @@ export default function DetailStd() {
         columns={detailColumns}
         data={[]}
         totalCount={0}
-        pageSize={10000}
+        pageSize={50}
       />
     </div>
   );

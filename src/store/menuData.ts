@@ -443,43 +443,6 @@ export const sideMenuData: Record<string, MenuItem[]> = {
         { id: 'bu-profit-loss', label: '사업단손익관리', path: '/accounting/bu-accounting/bu-profit-loss' },
       ],
     },
-    {
-      id: 'income-mgmt',
-      label: '소득관리',
-      children: [
-        { id: 'fc-allowance-detail', label: 'FC수당내역', path: '/accounting/income-mgmt/fc-allowance-detail' },
-        { id: 'fc-income-detail', label: 'FC소득내역', path: '/accounting/income-mgmt/fc-income-detail' },
-      ],
-    },
-    {
-      id: 'income-settlement',
-      label: '소득정산',
-      children: [
-        { id: 'income-settlement', label: '소득정산', path: '/accounting/income-settlement/income-settlement' },
-        { id: 'income-settlement-ledger', label: '소득정산대장', path: '/accounting/income-settlement/income-settlement-ledger' },
-      ],
-    },
-    {
-      id: 'commission-payment-status',
-      label: '수수료지급',
-      children: [
-        { id: 'commission-payment-status', label: '수수료지급현황', path: '/accounting/commission-payment/commission-payment-status' },
-      ],
-    },
-    {
-      id: 'business-income',
-      label: '사업소득',
-      children: [
-        { id: 'business-income-declaration', label: '사업소득 지급명세서제출', path: '/accounting/business-income/business-income-declaration' },
-      ],
-    },
-    {
-      id: 'insurance-mgmt',
-      label: '4대보험관리',
-      children: [
-        { id: 'insurance-management', label: '4대보험관리', path: '/accounting/insurance/insurance-management' },
-      ],
-    },
   ],
 
   compliance: [

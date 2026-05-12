@@ -66,9 +66,8 @@ export const accountingApi = {
     storeCode?: string;
     baseMonth?: string;
     employeeCode?: string;
-    seizureStatus?: string;
-    seizureType?: string;
-  }) => apiClient.get<SeizureManagement[]>('/v1/accounting/hold-persons', { params }),
+    holdType?: string;
+  }) => apiClient.get('/v1/accounting/hold-persons', { params }),
 
   /** 보류 설정 (압류상태를 '압류'로 변경) */
   holdPerson: (employeeCode: string, params: {
@@ -87,11 +86,15 @@ export const accountingApi = {
   // ── Profit Loss endpoints (/api/v1/accounting/profit-loss) ──
 
   /** 사업단 손익 조회 */
-  getProfitLoss: (params: {
+  getProfitLoss: (params?: {
+    businessUnit?: string;
+    startDate?: string;
+    endDate?: string;
+    netIncomeMonth?: string;
     storeCode?: string;
-    performanceMonth: string;
+    performanceMonth?: string;
     branchCode?: string;
-  }) => apiClient.get<ProfitLoss[]>('/v1/accounting/profit-loss', { params }),
+  }) => apiClient.get('/v1/accounting/profit-loss', { params }),
 
   /** 사업단 손익 수수료 조회 */
   getProfitLossCommission: (params: {
@@ -137,24 +140,37 @@ export const accountingApi = {
 
   // ── Cash Statement endpoints (/api/v1/accounting/cash) ──
 
-  /** 시재표 은행거래내역 조회 */
+  /** 시재표 통장시재표 조회 */
   getCashStatements: (params?: {
     accyymm?: string;
     storeCode?: string;
-    transactionCategory?: string;
+    startDate?: string;
+    endDate?: string;
+    accountNumber?: string;
+    accountSubject?: string;
+    voucherType?: string;
   }) => apiClient.get('/v1/accounting/cash/statement', { params }),
 
-  /** 시재표 기타거래내역 조회 */
+  /** 시재표 업로드통계 조회 */
+  getCashStatementUploadStats: (params?: {
+    accyymm?: string;
+    storeCode?: string;
+  }) => apiClient.get('/v1/accounting/cash/statement/upload-stats', { params }),
+
+  /** 시재표(기타) 기타거래내역 조회 */
   getCashStatementEtc: (params?: {
     accyymm?: string;
     storeCode?: string;
+    startDate?: string;
+    endDate?: string;
+    accountSubject?: string;
   }) => apiClient.get('/v1/accounting/cash/statement-etc', { params }),
 
-  /** 시재표 당기순이익 (결산의견서) 조회 */
-  getCashStatementDGSOO: (params?: {
-    performanceMonth?: string;
+  /** 시재표(기타) 업로드통계 조회 */
+  getCashStatementEtcUploadStats: (params?: {
+    accyymm?: string;
     storeCode?: string;
-  }) => apiClient.get('/v1/accounting/cash/dgsoo', { params }),
+  }) => apiClient.get('/v1/accounting/cash/statement-etc/upload-stats', { params }),
 
   /** 현금출납부 일일 조회 */
   getCashDaily: (params?: {
@@ -166,18 +182,29 @@ export const accountingApi = {
 
   // ── Tax Invoice endpoints (/api/v1/accounting/tax-invoice) ──
 
-  /** 발행의뢰서 (확정신고 계산서) 조회 */
-  getDeclarationGSS: (params?: {
+  /** 전자(세금)계산서 본사업로드 조회 */
+  getTaxInvoiceHq: (params?: {
     confirmedMonth?: string;
-    storeCode?: string;
-  }) => apiClient.get('/v1/accounting/tax-invoice/declaration', { params }),
+    startDate?: string;
+    endDate?: string;
+    invoiceType?: string;
+  }) => apiClient.get('/v1/accounting/tax-invoice/hq', { params }),
 
-  /** 세금계산서 (대금청구서) 조회 */
-  getDeclarationTaxGSS: (params?: {
+  /** 전자(세금)계산서 사업단업로드 조회 */
+  getTaxInvoiceBu: (params?: {
     confirmedMonth?: string;
-    storeCode?: string;
-    category?: string;
-  }) => apiClient.get('/v1/accounting/tax-invoice/tax-declaration', { params }),
+    startDate?: string;
+    endDate?: string;
+    invoiceType?: string;
+  }) => apiClient.get('/v1/accounting/tax-invoice/bu', { params }),
+
+  /** 전자(세금)계산서 종이계산서 조회 */
+  getTaxInvoicePaper: (params?: {
+    confirmedMonth?: string;
+    startDate?: string;
+    endDate?: string;
+    invoiceType?: string;
+  }) => apiClient.get('/v1/accounting/tax-invoice/paper', { params }),
 
   // ── Salary endpoints (/api/v1/accounting/salary) ──
 
