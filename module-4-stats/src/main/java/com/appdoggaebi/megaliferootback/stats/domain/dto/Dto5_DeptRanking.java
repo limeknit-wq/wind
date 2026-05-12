@@ -6,15 +6,15 @@ import lombok.Data;
 public class Dto5_DeptRanking {
 
     private Integer rank;                  // totalCount 내림차순 순위 (AtomicInteger 자동 부여)
-    private String businessUnitCode;       // SyClosingEmployeeMaster.businessUnitCode (마감사원마스터.사업단코드)
-    private String businessUnit;           // SyClosingEmployeeMaster.businessUnitName (마감사원마스터.사업단명)
-    private String headquartersCode;       // SyClosingEmployeeMaster.headquartersCode (마감사원마스터.본부코드)
-    private String headquarters;           // SyClosingEmployeeMaster.headquartersName (마감사원마스터.본부명)
-    private String branchCode;             // SyClosingEmployeeMaster.subBranchCode (마감사원마스터.지점코드)
-    private String branch;                 // SyClosingEmployeeMaster.subBranchName (마감사원마스터.지점명)
-    private String center;                 // SyClosingEmployeeMaster.name (마감사원마스터.센터명)
+    private String businessUnitCode;       // SyClosingEmployeeMaster.businessUnitCode
+    private String businessUnit;           // SyClosingEmployeeMaster.businessUnitName
+    private String headquartersCode;       // SyClosingEmployeeMaster.headquartersCode
+    private String headquarters;           // SyClosingEmployeeMaster.headquartersName
+    private String branchCode;             // SyClosingEmployeeMaster.subBranchCode
+    private String branch;                 // SyClosingEmployeeMaster.subBranchName
+    private String center;                 // SyClosingEmployeeMaster.name
     private String employeeCode;           // CDE(ContractMaster→CommissionDetailEmployee 변환) 그룹핑 키 (수금사원코드 우선)
-    private String employeeName;           // SyClosingEmployeeMaster.employeeName (마감사원마스터.사원명) / fallback: Employee.employeeName (사원마스터.사원명)
+    private String employeeName;           // SyClosingEmployeeMaster.employeeName / fallback: Employee.employeeName
 
     // 전체 합계 — 사원별 CDE 집계
     private Integer totalCount;            // countDistinctPolicies(empDetails) — distinct(partnerCompany+policyNumber) 건수

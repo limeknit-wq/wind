@@ -35,7 +35,7 @@ public class Dto0_Transfer {
     private String cdDept06;
     private String cdDept08;
 
-    // 조직명 (점포마스터 조회)
+    // 조직명
     private String headquartersName; // 본부명
     private String branchName;       // 지점명
 

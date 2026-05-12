@@ -9,16 +9,16 @@ import java.time.LocalDateTime;
 public class Dto3_CollectionTransfer {
 
     // 이관이력 필드
-    private String insuranceCompanyCode;               // ContractMasterCollectionTransferHistory.insuranceCompanyCode (계약마스터_수금이관이력.보험사코드)
-    private String policyNumber;                       // ContractMasterCollectionTransferHistory.policyNumber (계약마스터_수금이관이력.증권번호)
-    private Integer serialNumber;                      // ContractMasterCollectionTransferHistory.serialNumber (계약마스터_수금이관이력.일련번호)
-    private String transferType;                       // ContractMasterCollectionTransferHistory.Category (계약마스터_수금이관이력.이관구분)
-    private String previousCollectionEmployeeCode;     // ContractMasterCollectionTransferHistory.CollectionEmployeeCode (계약마스터_수금이관이력.이전수금사원코드)
-    private String currentCollectionEmployeeCode;      // ContractMasterCollectionTransferHistory.CollectionEmployeeCode2 (계약마스터_수금이관이력.최종수금사원코드)
-    private String transferDate;                       // ContractMasterCollectionTransferHistory.DateValue (계약마스터_수금이관이력.이관일자)
-    private String transferReason;                     // ContractMasterCollectionTransferHistory.colUnnamed (계약마스터_수금이관이력.이관사유)
-    private String registerEmployeeCode;               // ContractMasterCollectionTransferHistory.registerEmployeeCode (계약마스터_수금이관이력.등록사원코드)
-    private LocalDateTime registerDate;                // ContractMasterCollectionTransferHistory.registerDate (계약마스터_수금이관이력.등록일자)
+    private String insuranceCompanyCode;               // ContractMasterCollectionTransferHistory.insuranceCompanyCode
+    private String policyNumber;                       // ContractMasterCollectionTransferHistory.policyNumber
+    private Integer serialNumber;                      // ContractMasterCollectionTransferHistory.serialNumber
+    private String transferType;                       // ContractMasterCollectionTransferHistory.Category
+    private String previousCollectionEmployeeCode;     // ContractMasterCollectionTransferHistory.CollectionEmployeeCode
+    private String currentCollectionEmployeeCode;      // ContractMasterCollectionTransferHistory.CollectionEmployeeCode2
+    private String transferDate;                       // ContractMasterCollectionTransferHistory.DateValue
+    private String transferReason;                     // ContractMasterCollectionTransferHistory.colUnnamed
+    private String registerEmployeeCode;               // ContractMasterCollectionTransferHistory.registerEmployeeCode
+    private LocalDateTime registerDate;                // ContractMasterCollectionTransferHistory.registerDate
 
     private String previousCollectionEmployeeName;     // 이전수금사원명 | Employee.employeeName
     private String currentCollectionEmployeeName;      // 현재수금사원명 | Employee.employeeName

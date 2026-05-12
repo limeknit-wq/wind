@@ -12,7 +12,7 @@ public class Dto3_EmployeeUserInfo {
     private String startDate;                          // EmployeeUserInfo.startDate (사원_사용인코드.시작일자)
     private String endDate;                            // EmployeeUserInfo.endDate (사원_사용인코드.종료일자)
     private String employeeCode;                       // EmployeeUserInfo.employeeCode (사원_사용인코드.사원코드)
-    private String settlementStoreCode;                // EmployeeUserInfo.settlementStoreCode (사원_사용인코드.정산점포코드)
+    private String settlementStoreCode;                // EmployeeUserInfo.settlementStoreCode
     private String commissionDate;                     // EmployeeUserInfo.commissionDate (사원_사용인코드.위촉일자)
     private String dismissalDate;                      // EmployeeUserInfo.dismissalDate (사원_사용인코드.해촉일자)
     private String representativeCodeYn;               // EmployeeUserInfo.representativeCodeYn (사원_사용인코드.대표코드여부)
@@ -24,9 +24,9 @@ public class Dto3_EmployeeUserInfo {
     private String insurerPassword;                    // EmployeeUserInfo.insurerPassword (사원_사용인코드.원수사비밀번호)
 
     /** 조인으로 채워지는 필드 */
-    private String employeeName;                       // Employee.employeeName (사원마스터$$.사원명)
-    private String rankCode;                           // Employee.rankCode (사원마스터$$.직위코드)
-    private String storeName;                          // StoreMaster.storeName (점포마스터.점포명) via Employee.storeCode
+    private String employeeName;                       // Employee.employeeName
+    private String rankCode;                           // Employee.rankCode
+    private String storeName;                          // StoreMaster.storeName via Employee.storeCode
 
     public Dto3_EmployeeUserInfo(EmployeeUserInfo entity) {
         this.insuranceCompanyCode = entity.getInsuranceCompanyCode();

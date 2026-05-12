@@ -13,7 +13,7 @@ public class Dto4_MonthlyPerformance {
     // 전체 합계 — 월도별 ContractMaster→CDE 변환 후 집계
     private Integer totalCount;            // countDistinctPolicies(details) — distinct(partnerCompany+policyNumber) 건수
     private Long totalMonthlyPremium;      // sum(calcMonthlyNormalized(CDE, contractMap)) — CDE.paidPremium / ContractMaster.paymentCycle 계수
-    private Long totalFirstPremium;        // sum(CDE.paidPremium) — ContractMaster.firstPremium (계약마스터.초회보험료)에서 변환
+    private Long totalFirstPremium;        // sum(CDE.paidPremium) — ContractMaster.firstPremium에서 변환
     private Long totalConverted;           // sum(CDE.convertedPremium) — 현재 CDE 변환 시 미설정(null→0)
 
     // 생보 합계

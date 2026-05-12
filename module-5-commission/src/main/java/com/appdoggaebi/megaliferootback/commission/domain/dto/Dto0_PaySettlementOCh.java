@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
 public class Dto0_PaySettlementOCh {
 
     private String performanceMonth;         // PaySettlementOCh.performanceMonth (Pay_정산월초.업적년월)
-    private String storeCode;                // PaySettlementOCh.storeCode (Pay_정산월초.점포코드)
+    private String storeCode;                // PaySettlementOCh.storeCode
     private Long serialNumber;               // PaySettlementOCh.serialNumber (Pay_정산월초.일련번호)
     private String policyNumber;             // PaySettlementOCh.policyNumber (Pay_정산월초.증권번호)
     private Integer installment;             // PaySettlementOCh.installment (Pay_정산월초.회차)

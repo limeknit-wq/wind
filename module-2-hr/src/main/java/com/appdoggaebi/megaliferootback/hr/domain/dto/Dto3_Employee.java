@@ -6,115 +6,115 @@ import lombok.Data;
 @Data
 public class Dto3_Employee {
 
-    private String employeeCode;          // Employee.employeeCode (사원마스터$$.사원코드)
-    private String residentNumber;        // Employee.residentNumber (사원마스터$$.주민번호)
-    private String employeeName;          // Employee.employeeName (사원마스터$$.사원명)
-    private String employeeNameChinese;   // Employee.employeeNameChinese (사원마스터$$.사원명_한자)
-    private String employeeNameEnglish;   // Employee.employeeNameEnglish (사원마스터$$.사원명_영문)
-    private String actualBirthday;        // Employee.actualBirthday (사원마스터$$.실제생일)
-    private String gender;                // Employee.gender (사원마스터$$.성별)
-    private String photo;                 // Employee.photo (사원마스터$$.사진)
-    private String previousCompany;       // Employee.previousCompany (사원마스터$$.출신회사)
-    private String joinDate;              // Employee.joinDate (사원마스터$$.입사일자)
-    private String commissionDate;        // Employee.commissionDate (사원마스터$$.위촉일자)
-    private String resignDate;            // Employee.resignDate (사원마스터$$.퇴직일자)
-    private String dismissalDate;         // Employee.dismissalDate (사원마스터$$.해촉일자)
-    private String recommissionDate;      // Employee.recommissionDate (사원마스터$$.재위촉일자)
-    private String redismissalDate;       // Employee.redismissalDate (사원마스터$$.재해촉일자)
-    private String redismissalReason;     // Employee.redismissalReason (사원마스터$$.재해촉사유)
-    private String employeeType;          // Employee.employeeType (사원마스터$$.사원구분)
-    private String employmentType;        // Employee.employmentType (사원마스터$$.재직구분)
-    private String employmentDetail;      // Employee.employmentDetail (사원마스터$$.재직상세)
-    private String joinType;              // Employee.joinType (사원마스터$$.입사구분)
-    private String lifeInsuranceCompany;       // Employee.lifeInsuranceCompany (사원마스터$$.생보사)
-    private String lifeInsuranceQualification; // Employee.lifeInsuranceQualification (사원마스터$$.생보사자격)
-    private String nonLifeInsuranceCompany;    // Employee.nonLifeInsuranceCompany (사원마스터$$.손보사)
-    private String nonLifeInsuranceQualification; // Employee.nonLifeInsuranceQualification (사원마스터$$.손보사자격)
-    private String thirdInsuranceQualification; // Employee.thirdInsuranceQualification (사원마스터$$.제3보자격)
-    private String variableQualification;      // Employee.variableQualification (사원마스터$$.변액자격)
-    private String variableNumber;             // Employee.variableNumber (사원마스터$$.변액번호)
-    private String variableDate;               // Employee.variableDate (사원마스터$$.변액일자)
-    private String variableCertificateType;    // Employee.variableCertificateType (사원마스터$$.변액자격증종류)
-    private String socialInsuranceJoinDate;    // Employee.socialInsuranceJoinDate (사원마스터$$.사대보험가입일)
-    private String email;                      // Employee.email (사원마스터$$.이메일)
-    private String registeredAddress1;         // Employee.registeredAddress1 (사원마스터$$.주민등록지주소1)
-    private String registeredAddress2;         // Employee.registeredAddress2 (사원마스터$$.주민등록지주소2)
-    private String registeredZipCode;          // Employee.registeredZipCode (사원마스터$$.주민등록지우편번호)
-    private String currentAddress1;            // Employee.currentAddress1 (사원마스터$$.현주소1)
-    private String currentAddress2;            // Employee.currentAddress2 (사원마스터$$.현주소2)
-    private String currentZipCode;             // Employee.currentZipCode (사원마스터$$.현주소우편번호)
-    private String phoneNumber;                // Employee.phoneNumber (사원마스터$$.전화번호)
-    private String mobile;                     // Employee.mobile (사원마스터$$.휴대폰)
-    private String mobile1;                    // Employee.mobile1 (사원마스터$$.휴대폰1)
-    private String mobile2;                    // Employee.mobile2 (사원마스터$$.휴대폰2)
-    private String mobile3;                    // Employee.mobile3 (사원마스터$$.휴대폰3)
-    private String directStore;             // Employee.directStore (사원마스터$$.직상점포)
-    private String storeCode;               // Employee.storeCode (사원마스터$$.점포코드)
-    private String rankCode;                // Employee.rankCode (사원마스터$$.직위코드)
-    private String positionCode;            // Employee.positionCode (사원마스터$$.직책코드)
-    private String dutyCode;                // Employee.dutyCode (사원마스터$$.직무코드)
-    private String jobGroupCode;            // Employee.jobGroupCode (사원마스터$$.직군코드)
-    private String accountNumber;           // Employee.accountNumber (사원마스터$$.계좌번호)
-    private String bank;                    // Employee.bank (사원마스터$$.은행)
-    private String accountHolder;           // Employee.accountHolder (사원마스터$$.예금주)
-    private String resignedYn;              // Employee.resignedYn (사원마스터$$.퇴직여부)
-    private String contractStartDate;       // Employee.contractStartDate (사원마스터$$.계약시작일자)
-    private String contractEndDate;         // Employee.contractEndDate (사원마스터$$.계약종료일자)
-    private String foreignerYn;             // Employee.foreignerYn (사원마스터$$.외국인여부)
-    private String nationality;             // Employee.nationality (사원마스터$$.국적)
-    private String settlementTarget;        // Employee.settlementTarget (사원마스터$$.정산대상)
-    private String installmentPaymentYn;    // Employee.installmentPaymentYn (사원마스터$$.분급대상여부)
-    private String activeYn;                // Employee.activeYn (사원마스터$$.활동여부)
-    private String associationRegistrationStatus; // Employee.associationRegistrationStatus (사원마스터$$.협회등록상태)
-    private String associationUniqueNumber; // Employee.associationUniqueNumber (사원마스터$$.협회고유번호)
-    private String affiliatedBranchAssociationCode; // Employee.affiliatedBranchAssociationCode (사원마스터$$.소속지점협회코드)
-    private String trainingCompletedYn;     // Employee.trainingCompletedYn (사원마스터$$.교육이수여부)
-    private String lifeInsuranceSuspensionTarget; // Employee.lifeInsuranceSuspensionTarget (사원마스터$$.생보모집정지대상)
-    private String nonLifeInsuranceSuspensionTarget; // Employee.nonLifeInsuranceSuspensionTarget (사원마스터$$.손보모집정지대상)
-    private String mlkEmployeeNumber;       // Employee.mlkEmployeeNumber (사원마스터$$.MLK사번)
-    private String seed;                    // Employee.seed (사원마스터$$.시드)
-    private String specialCommissionYn;     // Employee.specialCommissionYn (사원마스터$$.특별위촉여부)
-    private String companyCode;              // Employee.companyCode (사원마스터$$.회사코드)
-    private String channel;                  // Employee.channel (사원마스터$$.채널)
-    private String headquartersCode;         // Employee.headquartersCode (사원마스터$$.본부)
-    private String businessUnitCode;         // Employee.businessUnitCode (사원마스터$$.사업단)
-    private String branchCode;               // Employee.branchCode (사원마스터$$.지사)
-    private String subBranchCode;            // Employee.subBranchCode (사원마스터$$.지점)
-    private String teamCode;                 // Employee.teamCode (사원마스터$$.팀)
-    private String storeCode01;              // Employee.storeCode01 (사원마스터$$.점포코드01)
-    private String storeCode02;              // Employee.storeCode02 (사원마스터$$.점포코드02)
-    private String storeCode03;              // Employee.storeCode03 (사원마스터$$.점포코드03)
-    private String storeCode04;              // Employee.storeCode04 (사원마스터$$.점포코드04)
-    private String lastOrganizationChangeDate; // Employee.lastOrganizationChangeDate (사원마스터$$.최종조직변경일)
-    private String introducerEmployeeCode;   // Employee.introducerEmployeeCode (사원마스터$$.도입자사원코드)
-    private String introducerCommissionPaymentYn; // Employee.introducerCommissionPaymentYn (사원마스터$$.도입자수수료지급여부)
-    private String commissionTargetYn;       // Employee.commissionTargetYn (사원마스터$$.수수료대상여부)
-    private String teamLeaderGrade;          // Employee.teamLeaderGrade (사원마스터$$.팀장등급)
-    private String teamLeaderGradeApplyMonth; // Employee.teamLeaderGradeApplyMonth (사원마스터$$.팀장등급적용년월)
-    private String uniqueNumber;             // Employee.uniqueNumber (사원마스터$$.고유번호)
-    private String logicalDeleteYn;          // Employee.logicalDeleteYn (사원마스터$$.논리삭제여부)
-    private String deleteReason;             // Employee.deleteReason (사원마스터$$.삭제사유)
-    private String previousOrganizationCode; // Employee.previousOrganizationCode (사원마스터$$.과거조직코드)
-    private String previousStoreCode;        // Employee.previousStoreCode (사원마스터$$.과거점포코드)
-    private String autoResignProcessDate;    // Employee.autoResignProcessDate (사원마스터$$.자동퇴사처리일)
-    private Integer employeeId;              // Employee.employeeId (사원마스터$$.사원아이디)
-    private Integer commissionGrade;         // Employee.commissionGrade (사원마스터$$.수수료등급)
-    private Integer autoGrade;               // Employee.autoGrade (사원마스터$$.자동차등급)
-    private Integer generalGrade;            // Employee.generalGrade (사원마스터$$.일반등급)
-    private Integer accumulationGrade;       // Employee.accumulationGrade (사원마스터$$.적립등급)
-    private Integer maintenanceGrade;        // Employee.maintenanceGrade (사원마스터$$.유지등급)
-    private Integer nonLifeGrade;            // Employee.nonLifeGrade (사원마스터$$.손보등급)
-    private Integer nonLifeMaintenanceGrade; // Employee.nonLifeMaintenanceGrade (사원마스터$$.손보유지등급)
-    private String remarks;                  // Employee.remarks (사원마스터$$.비고)
+    private String employeeCode;          // Employee.employeeCode
+    private String residentNumber;        // Employee.residentNumber
+    private String employeeName;          // Employee.employeeName
+    private String employeeNameChinese;   // Employee.employeeNameChinese
+    private String employeeNameEnglish;   // Employee.employeeNameEnglish
+    private String actualBirthday;        // Employee.actualBirthday
+    private String gender;                // Employee.gender
+    private String photo;                 // Employee.photo
+    private String previousCompany;       // Employee.previousCompany
+    private String joinDate;              // Employee.joinDate
+    private String commissionDate;        // Employee.commissionDate
+    private String resignDate;            // Employee.resignDate
+    private String dismissalDate;         // Employee.dismissalDate
+    private String recommissionDate;      // Employee.recommissionDate
+    private String redismissalDate;       // Employee.redismissalDate
+    private String redismissalReason;     // Employee.redismissalReason
+    private String employeeType;          // Employee.employeeType
+    private String employmentType;        // Employee.employmentType
+    private String employmentDetail;      // Employee.employmentDetail
+    private String joinType;              // Employee.joinType
+    private String lifeInsuranceCompany;       // Employee.lifeInsuranceCompany
+    private String lifeInsuranceQualification; // Employee.lifeInsuranceQualification
+    private String nonLifeInsuranceCompany;    // Employee.nonLifeInsuranceCompany
+    private String nonLifeInsuranceQualification; // Employee.nonLifeInsuranceQualification
+    private String thirdInsuranceQualification; // Employee.thirdInsuranceQualification
+    private String variableQualification;      // Employee.variableQualification
+    private String variableNumber;             // Employee.variableNumber
+    private String variableDate;               // Employee.variableDate
+    private String variableCertificateType;    // Employee.variableCertificateType
+    private String socialInsuranceJoinDate;    // Employee.socialInsuranceJoinDate
+    private String email;                      // Employee.email
+    private String registeredAddress1;         // Employee.registeredAddress1
+    private String registeredAddress2;         // Employee.registeredAddress2
+    private String registeredZipCode;          // Employee.registeredZipCode
+    private String currentAddress1;            // Employee.currentAddress1
+    private String currentAddress2;            // Employee.currentAddress2
+    private String currentZipCode;             // Employee.currentZipCode
+    private String phoneNumber;                // Employee.phoneNumber
+    private String mobile;                     // Employee.mobile
+    private String mobile1;                    // Employee.mobile1
+    private String mobile2;                    // Employee.mobile2
+    private String mobile3;                    // Employee.mobile3
+    private String directStore;             // Employee.directStore
+    private String storeCode;               // Employee.storeCode
+    private String rankCode;                // Employee.rankCode
+    private String positionCode;            // Employee.positionCode
+    private String dutyCode;                // Employee.dutyCode
+    private String jobGroupCode;            // Employee.jobGroupCode
+    private String accountNumber;           // Employee.accountNumber
+    private String bank;                    // Employee.bank
+    private String accountHolder;           // Employee.accountHolder
+    private String resignedYn;              // Employee.resignedYn
+    private String contractStartDate;       // Employee.contractStartDate
+    private String contractEndDate;         // Employee.contractEndDate
+    private String foreignerYn;             // Employee.foreignerYn
+    private String nationality;             // Employee.nationality
+    private String settlementTarget;        // Employee.settlementTarget
+    private String installmentPaymentYn;    // Employee.installmentPaymentYn
+    private String activeYn;                // Employee.activeYn
+    private String associationRegistrationStatus; // Employee.associationRegistrationStatus
+    private String associationUniqueNumber; // Employee.associationUniqueNumber
+    private String affiliatedBranchAssociationCode; // Employee.affiliatedBranchAssociationCode
+    private String trainingCompletedYn;     // Employee.trainingCompletedYn
+    private String lifeInsuranceSuspensionTarget; // Employee.lifeInsuranceSuspensionTarget
+    private String nonLifeInsuranceSuspensionTarget; // Employee.nonLifeInsuranceSuspensionTarget
+    private String mlkEmployeeNumber;       // Employee.mlkEmployeeNumber
+    private String seed;                    // Employee.seed
+    private String specialCommissionYn;     // Employee.specialCommissionYn
+    private String companyCode;              // Employee.companyCode
+    private String channel;                  // Employee.channel
+    private String headquartersCode;         // Employee.headquartersCode
+    private String businessUnitCode;         // Employee.businessUnitCode
+    private String branchCode;               // Employee.branchCode
+    private String subBranchCode;            // Employee.subBranchCode
+    private String teamCode;                 // Employee.teamCode
+    private String storeCode01;              // Employee.storeCode01
+    private String storeCode02;              // Employee.storeCode02
+    private String storeCode03;              // Employee.storeCode03
+    private String storeCode04;              // Employee.storeCode04
+    private String lastOrganizationChangeDate; // Employee.lastOrganizationChangeDate
+    private String introducerEmployeeCode;   // Employee.introducerEmployeeCode
+    private String introducerCommissionPaymentYn; // Employee.introducerCommissionPaymentYn
+    private String commissionTargetYn;       // Employee.commissionTargetYn
+    private String teamLeaderGrade;          // Employee.teamLeaderGrade
+    private String teamLeaderGradeApplyMonth; // Employee.teamLeaderGradeApplyMonth
+    private String uniqueNumber;             // Employee.uniqueNumber
+    private String logicalDeleteYn;          // Employee.logicalDeleteYn
+    private String deleteReason;             // Employee.deleteReason
+    private String previousOrganizationCode; // Employee.previousOrganizationCode
+    private String previousStoreCode;        // Employee.previousStoreCode
+    private String autoResignProcessDate;    // Employee.autoResignProcessDate
+    private Integer employeeId;              // Employee.employeeId
+    private Integer commissionGrade;         // Employee.commissionGrade
+    private Integer autoGrade;               // Employee.autoGrade
+    private Integer generalGrade;            // Employee.generalGrade
+    private Integer accumulationGrade;       // Employee.accumulationGrade
+    private Integer maintenanceGrade;        // Employee.maintenanceGrade
+    private Integer nonLifeGrade;            // Employee.nonLifeGrade
+    private Integer nonLifeMaintenanceGrade; // Employee.nonLifeMaintenanceGrade
+    private String remarks;                  // Employee.remarks
 
     private String storeName;              // 소속점포명 | StoreMaster.storeName
     private String rankName;               // 직급명 | SY_HRCODE.NM_CODE (CL_CODE='IS10')
     private String birthDate;              // 생년월일 | 네이티브SQL (주민번호 앞6자리)
-    private String businessUnitName;       // 사업단 | StoreMaster 트리탐색 (점포레벨=1)
-    private String headquartersName;       // 본부명 | StoreMaster 트리탐색 (점포레벨=2)
-    private String branchName;             // 지점명 | StoreMaster 트리탐색 (점포레벨=3,4)
+    private String businessUnitName;       // 사업단 | StoreMaster 트리탐색
+    private String headquartersName;       // 본부명 | StoreMaster 트리탐색
+    private String branchName;             // 지점명 | StoreMaster 트리탐색
     private String centerName;             // 센터(팀) | StoreMaster 직상점포명
-    private String teamName;               // 팀명 | StoreMaster 트리탐색 (점포레벨=5)
+    private String teamName;               // 팀명 | StoreMaster 트리탐색
     private String introducerEmployeeName; // 유치사원명 | Employee.employeeName (introducerEmployeeCode)
 
     // === SAZ 기반 추가 필드 ===

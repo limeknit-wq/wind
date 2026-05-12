@@ -6,28 +6,28 @@ import lombok.Data;
 @Data
 public class Dto0_OverdueLapsed {
 
-    private String insuranceCompanyCode;       // ContractMaster.insuranceCompanyCode (계약마스터.보험사코드)
-    private String policyNumber;               // ContractMaster.policyNumber (계약마스터.증권번호)
-    private String contractDate;               // ContractMaster.contractDate (계약마스터.계약일자)
-    private String contractStatus;             // ContractMaster.contractStatus (계약마스터.계약상태)
-    private String Status;                     // ContractMaster.Status (계약마스터.수금상태)
-    private String recruitEmployeeCode;        // ContractMaster.recruitEmployeeCode (계약마스터.모집사원코드)
-    private String collectionEmployeeCode;     // ContractMaster.collectionEmployeeCode (계약마스터.수금사원코드)
-    private String productName;                // ContractMaster.productName (계약마스터.상품명)
-    private String contractorName;             // ContractMaster.contractorName (계약마스터.계약자명)
-    private String insuredName;                // ContractMaster.insuredName (계약마스터.주피보험자명)
-    private Long originalPremium;              // ContractMaster.originalPremium (계약마스터.원보험료)
-    private Long lastPaymentInstallment;       // ContractMaster.lastPaymentInstallment (계약마스터.최종납입회차)
-    private String lastPaymentDate;            // ContractMaster.lastPaymentDate (계약마스터.최종납입일)
-    private String lastPaymentMonth;           // ContractMaster.lastPaymentMonth (계약마스터.최종납입월도)
-    private String paymentCycle;               // ContractMaster.paymentCycle (계약마스터.납입주기)
-    private String paymentDueName;             // ContractMaster.paymentDueName (계약마스터.납기명)
-    private String insurancePeriod;            // ContractMaster.insurancePeriod (계약마스터.보험기간)
-    private String maturityDate;               // ContractMaster.maturityDate (계약마스터.만기일자)
-    private String contractType;               // ContractMaster.contractType (계약마스터.계약구분) — DEBUG
-    private String insuranceTypeCode;          // ContractMaster.insuranceTypeCode (계약마스터.보종코드) — DEBUG
-    private String contractDetailStatus;       // ContractMaster.contractDetailStatus (계약마스터.계약상세상태) — DEBUG
-    private String contractStatusInsurer;      // ContractMaster.contractStatusInsurer (계약마스터.계약상태_원수사) — DEBUG
+    private String insuranceCompanyCode;       // ContractMaster.insuranceCompanyCode
+    private String policyNumber;               // ContractMaster.policyNumber
+    private String contractDate;               // ContractMaster.contractDate
+    private String contractStatus;             // ContractMaster.contractStatus
+    private String Status;                     // ContractMaster.Status
+    private String recruitEmployeeCode;        // ContractMaster.recruitEmployeeCode
+    private String collectionEmployeeCode;     // ContractMaster.collectionEmployeeCode
+    private String productName;                // ContractMaster.productName
+    private String contractorName;             // ContractMaster.contractorName
+    private String insuredName;                // ContractMaster.insuredName
+    private Long originalPremium;              // ContractMaster.originalPremium
+    private Long lastPaymentInstallment;       // ContractMaster.lastPaymentInstallment
+    private String lastPaymentDate;            // ContractMaster.lastPaymentDate
+    private String lastPaymentMonth;           // ContractMaster.lastPaymentMonth
+    private String paymentCycle;               // ContractMaster.paymentCycle
+    private String paymentDueName;             // ContractMaster.paymentDueName
+    private String insurancePeriod;            // ContractMaster.insurancePeriod
+    private String maturityDate;               // ContractMaster.maturityDate
+    private String contractType;               // ContractMaster.contractType — DEBUG
+    private String insuranceTypeCode;          // ContractMaster.insuranceTypeCode — DEBUG
+    private String contractDetailStatus;       // ContractMaster.contractDetailStatus — DEBUG
+    private String contractStatusInsurer;      // ContractMaster.contractStatusInsurer — DEBUG
 
     private String insuranceCompanyName;       // 보험사 | SY_HRCODE
     private String recruitEmployeeName;        // 모집사원명 | Employee.employeeName

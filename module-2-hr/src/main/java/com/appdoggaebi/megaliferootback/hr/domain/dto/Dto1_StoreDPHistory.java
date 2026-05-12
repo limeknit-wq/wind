@@ -5,11 +5,11 @@ import lombok.Data;
 
 @Data
 public class Dto1_StoreDPHistory {
-    private String storeCode;       // StoreDPHistory.storeCode (점포_대표이력.점포코드)
-    private String branchManager;   // StoreDPHistory.historyMatter (점포_대표이력.이력사항)
-    private String category;        // StoreDPHistory.historyCategory (점포_대표이력.이력구분)
-    private String startDate;       // StoreDPHistory.StartDate (점포_대표이력.근무시작일자)
-    private String endDate;         // StoreDPHistory.EndDate (점포_대표이력.근무종료일자)
+    private String storeCode;       // StoreDPHistory.storeCode
+    private String branchManager;   // StoreDPHistory.historyMatter
+    private String category;        // StoreDPHistory.historyCategory
+    private String startDate;       // StoreDPHistory.StartDate
+    private String endDate;         // StoreDPHistory.EndDate
     private String changeReason;    // (미사용)
 
     public Dto1_StoreDPHistory(StoreDPHistory entity) {

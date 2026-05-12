@@ -6,8 +6,8 @@ import lombok.Data;
 @Data
 public class Dto1_CommissionAccumulation {
 
-    private String accumulationDate;         // CommissionAccumulation.accumulationDate (수수료적립.적립일자)
-    private String employeeCode;             // CommissionAccumulation.employeeCode (수수료적립.사원코드)
+    private String accumulationDate;         // CommissionAccumulation.accumulationDate
+    private String employeeCode;             // CommissionAccumulation.employeeCode
     private String employeeName;             // 사원명 | SyClosingEmployeeMaster.employeeName
     private String accumulationType;         // 적립구분 | CommissionAccumulation.accumulationType
     private String headquartersCode;
@@ -16,11 +16,11 @@ public class Dto1_CommissionAccumulation {
     private String subBranchName;            // 지점명 | SyClosingEmployeeMaster.subBranchName
     private String centerName;               // 센터(팀)명 | SyClosingEmployeeMaster.name
     private String teamName;                 // 팀명 | SyClosingEmployeeMaster.teamName
-    private Integer preTaxTotalPayment;      // CommissionAccumulation.preTaxTotalPayment (수수료적립.세전지급총액)
-    private Integer accumulationTargetAmount; // CommissionAccumulation.accumulationTargetAmount (수수료적립.적립대상금액)
-    private Integer amount;                  // CommissionAccumulation.amount (수수료적립.금액)
-    private String repaymentDate;            // CommissionAccumulation.repaymentDate (수수료적립.재지급일)
-    private String remarks;                  // CommissionAccumulation.remarks (수수료적립.비고)
+    private Integer preTaxTotalPayment;      // CommissionAccumulation.preTaxTotalPayment
+    private Integer accumulationTargetAmount; // CommissionAccumulation.accumulationTargetAmount
+    private Integer amount;                  // CommissionAccumulation.amount
+    private String repaymentDate;            // CommissionAccumulation.repaymentDate
+    private String remarks;                  // CommissionAccumulation.remarks
 
     public Dto1_CommissionAccumulation(CommissionAccumulation entity) {
         this.accumulationDate = entity.getAccumulationDate();

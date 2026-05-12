@@ -12,7 +12,7 @@ import lombok.Data;
 public class Dto1_InsuranceRanking {
 
     private Integer rank;                    // 생보/손보 각각 firstPremium 내림차순 순위 (합계행은 0)
-    private String insuranceCompanyCode;     // ContractMaster.insuranceCompanyCode (계약마스터.보험사코드) — GROUP BY 키 / 합계행: "LIFE_TOTAL"/"NONLIFE_TOTAL"
+    private String insuranceCompanyCode;     // ContractMaster.insuranceCompanyCode — GROUP BY 키 / 합계행: "LIFE_TOTAL"/"NONLIFE_TOTAL"
     private String insuranceCompanyName;     // INSURANCE_COMPANY_NAME_MAP.get(insuranceCompanyCode) — ISR코드→보험사명 변환 / 합계행: "생보합계"/"손보합계"
     private Integer contractCount;           // 당월 해당 보험사 ContractMaster 건수 (계약상태='C01')
     private Long monthlyPremium;             // 당월 sum(ContractMaster.originalPremium / 납입주기계수) — calcMonthlyNormalizedContract()
@@ -31,7 +31,7 @@ public class Dto1_InsuranceRanking {
     @Data
     public static class OrgRanking {
         private Integer rank;                // firstPremium 내림차순 순위
-        private String orgName;              // SyClosingEmployeeMaster.businessUnitName (마감사원마스터.사업단명) / fallback: StoreMaster.storeName
+        private String orgName;              // SyClosingEmployeeMaster.businessUnitName / fallback: StoreMaster.storeName
         private Integer contractCount;       // 해당 조직 소속 사원의 ContractMaster 건수 합계
         private Long monthlyPremium;         // 해당 조직 sum(ContractMaster.originalPremium / 납입주기계수)
         private Long firstPremium;           // 해당 조직 sum(ContractMaster.originalPremium)
@@ -41,8 +41,8 @@ public class Dto1_InsuranceRanking {
     @Data
     public static class PersonRanking {
         private Integer rank;                // firstPremium 내림차순 순위
-        private String employeeName;         // SyClosingEmployeeMaster.employeeName (마감사원마스터.사원명) / fallback: Employee.employeeName
-        private String employeeCode;         // ContractMaster.collectionEmployeeCode (계약마스터.수금사원코드) — GROUP BY 키
+        private String employeeName;         // SyClosingEmployeeMaster.employeeName / fallback: Employee.employeeName
+        private String employeeCode;         // ContractMaster.collectionEmployeeCode — GROUP BY 키
         private Integer contractCount;       // 해당 사원의 ContractMaster 건수
         private Long monthlyPremium;         // 해당 사원 sum(ContractMaster.originalPremium / 납입주기계수)
         private Long firstPremium;           // 해당 사원 sum(ContractMaster.originalPremium)

@@ -8,40 +8,40 @@ import java.math.BigDecimal;
 @Data
 public class Dto1_CommissionDetailEmployee {
 
-    private String performanceMonth;         // CommissionDetailEmployee.performanceMonth (수수료상세_사원.업적년월)
-    private String employeeCode;             // CommissionDetailEmployee.employeeCode (수수료상세_사원.사원코드)
-    private String headquartersCode;         // CommissionDetailEmployee.headquartersCode (수수료상세_사원.본부코드)
-    private String branchCode;               // CommissionDetailEmployee.branchCode (수수료상세_사원.지사코드)
-    private String subBranchCode;            // CommissionDetailEmployee.subBranchCode (수수료상세_사원.지점코드)
-    private String centerCode;               // CommissionDetailEmployee.centerCode (수수료상세_사원.센터코드)
-    private String teamCode;                 // CommissionDetailEmployee.teamCode (수수료상세_사원.팀코드)
-    private String commissionName;           // CommissionDetailEmployee.commissionName (수수료상세_사원.수수료명)
-    private String partnerCompany;           // CommissionDetailEmployee.partnerCompany (수수료상세_사원.제휴사)
-    private String policyNumber;             // CommissionDetailEmployee.policyNumber (수수료상세_사원.증권번호)
-    private Integer installment;             // CommissionDetailEmployee.installment (수수료상세_사원.회차)
-    private String commissionType;           // CommissionDetailEmployee.commissionType (수수료상세_사원.수수료구분)
-    private String paymentType;              // CommissionDetailEmployee.paymentType (수수료상세_사원.지급구분)
-    private String commissionAggregationType; // CommissionDetailEmployee.commissionAggregationType (수수료상세_사원.수수료집계구분)
-    private String collectionEmployeeCode;   // CommissionDetailEmployee.collectionEmployeeCode (수수료상세_사원.수금사원코드)
-    private String productCategory;          // CommissionDetailEmployee.productCategory (수수료상세_사원.상품종류)
-    private String paymentMethod;            // CommissionDetailEmployee.paymentMethod (수수료상세_사원.납입방법)
-    private String productName;              // CommissionDetailEmployee.productName (수수료상세_사원.상품명)
-    private Long paidPremium;                // CommissionDetailEmployee.paidPremium (수수료상세_사원.납입보험료)
-    private Long convertedPremium;           // CommissionDetailEmployee.convertedPremium (수수료상세_사원.환산보험료)
-    private BigDecimal paymentRate;          // CommissionDetailEmployee.paymentRate (수수료상세_사원.지급율)
-    private Long paymentAmount;              // CommissionDetailEmployee.paymentAmount (수수료상세_사원.지급액)
-    private String previousPaymentDate;      // CommissionDetailEmployee.previousPaymentDate (수수료상세_사원.기지급일)
-    private String closingType;              // CommissionDetailEmployee.closingType (수수료상세_사원.마감구분)
-    private String commissionTypeName;       // CommissionDetailEmployee.commissionTypeName (수수료상세_사원.수수료구분명)
-    private String contractor;               // CommissionDetailEmployee.contractor (수수료상세_사원.계약자)
-    private String contractDate;             // CommissionDetailEmployee.contractDate (수수료상세_사원.계약일자)
-    private String productInsuranceType;     // CommissionDetailEmployee.productInsuranceType (수수료상세_사원.상품보종)
-    private Long settlementMonthPremium;     // CommissionDetailEmployee.settlementMonthPremium (수수료상세_사원.정산월초)
-    private String accumulationType;         // CommissionDetailEmployee.accumulationType (수수료상세_사원.적립구분)
-    private String remarks;                  // CommissionDetailEmployee.remarks (수수료상세_사원.비고)
-    private String contractStatus;           // CommissionDetailEmployee.contractStatus (수수료상세_사원.계약상태)
-    private BigDecimal basePaymentRate;      // CommissionDetailEmployee.basePaymentRate (수수료상세_사원.기본지급율)
-    private String excelRemarks;             // CommissionDetailEmployee.excelRemarks (수수료상세_사원.엑셀비고)
+    private String performanceMonth;         // CommissionDetailEmployee.performanceMonth
+    private String employeeCode;             // CommissionDetailEmployee.employeeCode
+    private String headquartersCode;         // CommissionDetailEmployee.headquartersCode
+    private String branchCode;               // CommissionDetailEmployee.branchCode
+    private String subBranchCode;            // CommissionDetailEmployee.subBranchCode
+    private String centerCode;               // CommissionDetailEmployee.centerCode
+    private String teamCode;                 // CommissionDetailEmployee.teamCode
+    private String commissionName;           // CommissionDetailEmployee.commissionName
+    private String partnerCompany;           // CommissionDetailEmployee.partnerCompany
+    private String policyNumber;             // CommissionDetailEmployee.policyNumber
+    private Integer installment;             // CommissionDetailEmployee.installment
+    private String commissionType;           // CommissionDetailEmployee.commissionType
+    private String paymentType;              // CommissionDetailEmployee.paymentType
+    private String commissionAggregationType; // CommissionDetailEmployee.commissionAggregationType
+    private String collectionEmployeeCode;   // CommissionDetailEmployee.collectionEmployeeCode
+    private String productCategory;          // CommissionDetailEmployee.productCategory
+    private String paymentMethod;            // CommissionDetailEmployee.paymentMethod
+    private String productName;              // CommissionDetailEmployee.productName
+    private Long paidPremium;                // CommissionDetailEmployee.paidPremium
+    private Long convertedPremium;           // CommissionDetailEmployee.convertedPremium
+    private BigDecimal paymentRate;          // CommissionDetailEmployee.paymentRate
+    private Long paymentAmount;              // CommissionDetailEmployee.paymentAmount
+    private String previousPaymentDate;      // CommissionDetailEmployee.previousPaymentDate
+    private String closingType;              // CommissionDetailEmployee.closingType
+    private String commissionTypeName;       // CommissionDetailEmployee.commissionTypeName
+    private String contractor;               // CommissionDetailEmployee.contractor
+    private String contractDate;             // CommissionDetailEmployee.contractDate
+    private String productInsuranceType;     // CommissionDetailEmployee.productInsuranceType
+    private Long settlementMonthPremium;     // CommissionDetailEmployee.settlementMonthPremium
+    private String accumulationType;         // CommissionDetailEmployee.accumulationType
+    private String remarks;                  // CommissionDetailEmployee.remarks
+    private String contractStatus;           // CommissionDetailEmployee.contractStatus
+    private BigDecimal basePaymentRate;      // CommissionDetailEmployee.basePaymentRate
+    private String excelRemarks;             // CommissionDetailEmployee.excelRemarks
 
     // 관리자 OV 필드 (FC행에 컬럼으로 합침 — MegaNet 방식)
     // CommissionPaymentService.mergeManagerOvIntoFcRows()에서 관리자행(수수료구분='관리자')의 값을 FC행에 병합
