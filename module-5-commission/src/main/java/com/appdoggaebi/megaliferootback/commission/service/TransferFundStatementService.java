@@ -6,8 +6,8 @@ import com.appdoggaebi.megaliferootback.commission.domain.entity.CommissionPayme
 import com.appdoggaebi.megaliferootback.commission.domain.entity.CommissionSummaryEmployee;
 import com.appdoggaebi.megaliferootback.commission.domain.response.ResponseCommissionPaymentBranchDetailPage;
 import com.appdoggaebi.megaliferootback.commission.domain.response.ResponseCommissionSummaryEmployeePage;
-import com.appdoggaebi.megaliferootback.commission.repository.CommissionPaymentBranchDetailRepository;
-import com.appdoggaebi.megaliferootback.commission.repository.CommissionSummaryEmployeeRepository;
+import com.appdoggaebi.megaliferootback.commission.repository.CommissionPaymentBranchDetailQdslRepository;
+import com.appdoggaebi.megaliferootback.commission.repository.CommissionSummaryEmployeeQdslRepository;
 import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingStoreMaster;
 import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingEmployeeMaster;
 import com.appdoggaebi.megaliferootback.system.repository.SyClosingStoreMasterRepository;
@@ -27,8 +27,8 @@ import java.util.stream.Collectors;
 @Transactional(readOnly = true)
 public class TransferFundStatementService {
 
-    private final CommissionSummaryEmployeeRepository summaryRepository;
-    private final CommissionPaymentBranchDetailRepository branchDetailRepository;
+    private final CommissionSummaryEmployeeQdslRepository summaryRepository;
+    private final CommissionPaymentBranchDetailQdslRepository branchDetailRepository;
     private final SyClosingStoreMasterRepository syClosingStoreMasterRepository;
     private final SyClosingEmployeeMasterRepository syClosingEmployeeMasterRepository;
 

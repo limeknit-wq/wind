@@ -1,8 +1,8 @@
 package com.appdoggaebi.megaliferootback.commission.controller;
 
 import com.appdoggaebi.megaliferootback.common.domain.response.GenericPageResponse;
-import com.appdoggaebi.megaliferootback.commission.repository.PayExceptionProcessingPaymentRepository;
-import com.appdoggaebi.megaliferootback.commission.repository.PayExceptionProcessingSORepository;
+import com.appdoggaebi.megaliferootback.commission.repository.PayExceptionProcessingPaymentQdslRepository;
+import com.appdoggaebi.megaliferootback.commission.repository.PayExceptionProcessingSOQdslRepository;
 import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingStoreMaster;
 import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingEmployeeMaster;
 import com.appdoggaebi.megaliferootback.system.repository.SyClosingStoreMasterRepository;
@@ -20,8 +20,8 @@ import java.util.stream.Collectors;
 @Slf4j
 public class CommissionExceptionController {
 
-    private final PayExceptionProcessingPaymentRepository paymentRepository;
-    private final PayExceptionProcessingSORepository incomeRepository;
+    private final PayExceptionProcessingPaymentQdslRepository paymentRepository;
+    private final PayExceptionProcessingSOQdslRepository incomeRepository;
     private final SyClosingStoreMasterRepository syClosingStoreMasterRepository;
     private final SyClosingEmployeeMasterRepository syClosingEmployeeMasterRepository;
 

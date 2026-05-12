@@ -9,12 +9,10 @@ import com.appdoggaebi.megaliferootback.contract.domain.entity.ContractMasterGa;
 import com.appdoggaebi.megaliferootback.contract.domain.response.ResponseContractDOTUploadStatus2Page;
 import com.appdoggaebi.megaliferootback.contract.domain.response.ResponseContractMasterGaPage;
 import com.appdoggaebi.megaliferootback.contract.domain.response.ResponseContractMasterPage;
-import com.appdoggaebi.megaliferootback.contract.repository.ContractDOTUploadStatus2Repository;
-import com.appdoggaebi.megaliferootback.contract.repository.ContractMasterGaRepository;
-import com.appdoggaebi.megaliferootback.contract.repository.ContractMasterRepository;
-import com.appdoggaebi.megaliferootback.contract.repository.spec.ContractMasterGaSpecification;
-import com.appdoggaebi.megaliferootback.contract.repository.spec.ContractMasterSpecification;
-import com.appdoggaebi.megaliferootback.commission.repository.RichInsuranceCompanyByPaymentStandardRepository;
+import com.appdoggaebi.megaliferootback.contract.repository.ContractDOTUploadStatus2QdslRepository;
+import com.appdoggaebi.megaliferootback.contract.repository.ContractMasterGaQueryRepository;
+import com.appdoggaebi.megaliferootback.contract.repository.ContractMasterQdslRepository;
+import com.appdoggaebi.megaliferootback.commission.repository.RichInsuranceCompanyByPaymentStandardQdslRepository;
 import com.appdoggaebi.megaliferootback.hr.repository.EmployeeRepository;
 import com.appdoggaebi.megaliferootback.common.service.OrgFilterService;
 
@@ -28,7 +26,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
@@ -43,10 +40,10 @@ import java.util.stream.Collectors;
 @Transactional(readOnly = true)
 public class ContractClosingService {
 
-    private final ContractMasterRepository contractMasterRepository;
-    private final ContractMasterGaRepository contractMasterGaRepository;
-    private final ContractDOTUploadStatus2Repository contractDOTUploadStatus2Repository;
-    private final RichInsuranceCompanyByPaymentStandardRepository richInsuranceCompanyRepository;
+    private final ContractMasterQdslRepository contractMasterQdslRepository;
+    private final ContractMasterGaQueryRepository contractMasterGaQueryRepository;
+    private final ContractDOTUploadStatus2QdslRepository contractDOTUploadStatus2QdslRepository;
+    private final RichInsuranceCompanyByPaymentStandardQdslRepository richInsuranceCompanyRepository;
     private final EmployeeRepository employeeRepository;
     /** 조직 필터 공통 서비스 — 사용법은 OrgFilterService 인터페이스 Javadoc 참고 */
     private final OrgFilterService orgFilterService;
@@ -67,7 +64,7 @@ public class ContractClosingService {
         }
         if (map.isEmpty()) {
             try {
-                contractMasterRepository.findDistinctInsuranceCompanyNames()
+                contractMasterQdslRepository.findDistinctInsuranceCompanyNames()
                         .forEach(row -> { if (row[0] != null && row[1] != null) map.put(row[0].toString().trim(), row[1].toString().trim()); });
             } catch (Exception e) {
                 log.warn("보험사명 캐시 폴백 실패: {}", e.getMessage());
@@ -106,73 +103,23 @@ public class ContractClosingService {
         managementMode = "2";
 
         long s0 = System.currentTimeMillis();
-        // 마감 스냅샷 우선, 없으면 현재 사원 기준 폴백
         Set<String> orgEmployeeCodes = getSnapshotEmpCodes(storeCode, contractDateFrom);
         if (orgEmployeeCodes == null) {
             orgEmployeeCodes = orgFilterService.resolveEmployeeCodesByStoreCode(storeCode);
         }
-
         long s1 = System.currentTimeMillis();
         log.info("[PERF] resolveEmployeeCodes: {}ms, {}명, managementMode={}", s1 - s0, orgEmployeeCodes != null ? orgEmployeeCodes.size() : 0, managementMode);
 
-        // 신계약마감: contractStatus 필터 미적용 (SAZ 검증 결과, SP는 계약상태 무관하게 조회)
-        // 대신 반송(계약상세상태=06) 건은 DTO 레벨에서 제외
-        Specification<ContractMaster> baseSpec = Specification
-                .where(ContractMasterSpecification.insuranceCompanyCodeEquals(insuranceCompanyCode))
-                .and(ContractMasterSpecification.contractDateBetween(contractDateFrom, contractDateTo))
-                .and(ContractMasterSpecification.collectionStatusEquals(collectionStatus))
-                .and(ContractMasterSpecification.recruitEmployeeCodeEquals(recruitEmployeeCode))
-                .and(ContractMasterSpecification.collectionEmployeeCodeEquals(collectionEmployeeCode))
-                .and(ContractMasterSpecification.contractTypeEquals(contractType))
-                .and(ContractMasterSpecification.insuranceTypeCodeEquals(insuranceTypeCode))
-                .and(ContractMasterSpecification.policyNumberEquals(policyNumber))
-                .and(ContractMasterSpecification.contractorNameContains(contractorName))
-                .and(ContractMasterSpecification.insuredNameContains(insuredName));
-
-        if (orgEmployeeCodes == null) {
-            return contractMasterRepository.findAll(baseSpec);
-        }
-
-        if (orgEmployeeCodes.isEmpty()) {
-            return Collections.emptyList();
-        }
-
-        // IN절 청크 분할 (MSSQL 2100 제한 대응) — managementMode에 따라 필드 선택
-        List<String> codeList = new ArrayList<>(orgEmployeeCodes);
-        int chunkSize = 2000;
-        Map<String, ContractMaster> resultMap = new LinkedHashMap<>();
-
-        if ("2".equals(managementMode)) {
-            // 모집사원코드만
-            for (int i = 0; i < codeList.size(); i += chunkSize) {
-                List<String> chunk = codeList.subList(i, Math.min(i + chunkSize, codeList.size()));
-                contractMasterRepository.findAll(baseSpec.and(ContractMasterSpecification.recruitEmployeeCodeIn(chunk)))
-                        .forEach(c -> resultMap.putIfAbsent(c.getInsuranceCompanyCode() + "|" + c.getPolicyNumber(), c));
-            }
-        } else if ("1".equals(managementMode)) {
-            // 수금사원코드만
-            for (int i = 0; i < codeList.size(); i += chunkSize) {
-                List<String> chunk = codeList.subList(i, Math.min(i + chunkSize, codeList.size()));
-                contractMasterRepository.findAll(baseSpec.and(ContractMasterSpecification.collectionEmployeeCodeIn(chunk)))
-                        .forEach(c -> resultMap.putIfAbsent(c.getInsuranceCompanyCode() + "|" + c.getPolicyNumber(), c));
-            }
-        } else {
-            // 양쪽 OR: 모집 + 수금 각각 청크 분할 후 합집합
-            for (int i = 0; i < codeList.size(); i += chunkSize) {
-                List<String> chunk = codeList.subList(i, Math.min(i + chunkSize, codeList.size()));
-                contractMasterRepository.findAll(baseSpec.and(ContractMasterSpecification.recruitEmployeeCodeIn(chunk)))
-                        .forEach(c -> resultMap.putIfAbsent(c.getInsuranceCompanyCode() + "|" + c.getPolicyNumber(), c));
-            }
-            for (int i = 0; i < codeList.size(); i += chunkSize) {
-                List<String> chunk = codeList.subList(i, Math.min(i + chunkSize, codeList.size()));
-                contractMasterRepository.findAll(baseSpec.and(ContractMasterSpecification.collectionEmployeeCodeIn(chunk)))
-                        .forEach(c -> resultMap.putIfAbsent(c.getInsuranceCompanyCode() + "|" + c.getPolicyNumber(), c));
-            }
-        }
+        List<ContractMaster> result = contractMasterQdslRepository.searchNewContractClosing(
+            insuranceCompanyCode, contractDateFrom, contractDateTo,
+            collectionStatus, recruitEmployeeCode, collectionEmployeeCode,
+            contractType, insuranceTypeCode, policyNumber,
+            contractorName, insuredName,
+            managementMode, orgEmployeeCodes);
 
         long s2 = System.currentTimeMillis();
-        log.info("[PERF] contractMasterRepository.findAll (IN절): {}ms, {}건", s2 - s1, resultMap.size());
-        return new ArrayList<>(resultMap.values());
+        log.info("[PERF] contractMasterQdslRepository.searchNewContractClosing: {}ms, {}건", s2 - s1, result.size());
+        return result;
     }
 
     /**
@@ -194,26 +141,19 @@ public class ContractClosingService {
 
         Set<String> orgEmployeeCodes = orgFilterService.resolveEmployeeCodesByStoreCode(storeCode);
 
-        Specification<ContractMasterGa> spec = Specification
-                .where(ContractMasterGaSpecification.partnerCompanyEquals(partnerCompany))
-                .and(ContractMasterGaSpecification.contractDateBetween(contractDateFrom, contractDateTo))
-                .and(ContractMasterGaSpecification.contractStatusEquals(contractStatus))
-                .and(ContractMasterGaSpecification.recruitEmployeeCodeEquals(recruitEmployeeCode))
-                .and(ContractMasterGaSpecification.contractTypeEquals(contractType))
-                .and(ContractMasterGaSpecification.insuranceTypeCodeEquals(insuranceTypeCode))
-                .and(ContractMasterGaSpecification.policyNumberEquals(policyNumber))
-                .and(ContractMasterGaSpecification.contractorContains(contractorName))
-                .and(ContractMasterGaSpecification.insuredContains(insuredName))
-                .and(ContractMasterGaSpecification.recruitEmployeeCodeIn(orgEmployeeCodes));
-
-        return contractMasterGaRepository.findAll(spec, pageable);
+        return contractMasterGaQueryRepository.searchNewContractClosingGaPaged(
+                partnerCompany, contractDateFrom, contractDateTo,
+                contractStatus, recruitEmployeeCode,
+                contractType, insuranceTypeCode,
+                policyNumber, contractorName, insuredName,
+                orgEmployeeCodes, pageable);
     }
 
     /**
      * 데이터 업로드 현황 조회
      */
     public List<ContractDOTUploadStatus2> findAllUploadStatus() {
-        return contractDOTUploadStatus2Repository.findAllByOrderByModifyDateDesc();
+        return contractDOTUploadStatus2QdslRepository.findAllByOrderByModifyDateDesc();
     }
 
     // ========== Response 반환 메서드 ==========

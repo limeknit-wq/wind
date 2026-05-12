@@ -9,9 +9,10 @@ import com.appdoggaebi.megaliferootback.commission.domain.entity.PayPaymentCommi
 import com.appdoggaebi.megaliferootback.commission.domain.response.ResponseCommissionDetailEmployeePage;
 import com.appdoggaebi.megaliferootback.commission.domain.response.ResponsePayPaymentByItemPage;
 import com.appdoggaebi.megaliferootback.commission.domain.response.ResponsePayPaymentByPolicyPage;
-import com.appdoggaebi.megaliferootback.commission.repository.CommissionDetailEmployeeRepository;
-import com.appdoggaebi.megaliferootback.commission.repository.PayPaymentCommissionONameByItemRepository;
-import com.appdoggaebi.megaliferootback.commission.repository.PayPaymentCommissionPolicyNumber2ByItemRepository;
+import com.appdoggaebi.megaliferootback.commission.repository.CommissionDetailEmployeeQdslRepository;
+import com.appdoggaebi.megaliferootback.commission.repository.CommissionShareHolderQdslRepository;
+import com.appdoggaebi.megaliferootback.commission.repository.PayPaymentCommissionONameByItemQdslRepository;
+import com.appdoggaebi.megaliferootback.commission.repository.PayPaymentCommissionPolicyNumber2ByItemQdslRepository;
 import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingStoreMaster;
 import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingEmployeeMaster;
 import com.appdoggaebi.megaliferootback.system.repository.SyClosingStoreMasterRepository;
@@ -22,6 +23,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
+import com.appdoggaebi.megaliferootback.commission.domain.entity.CommissionShareHolder;
+
+import java.math.BigDecimal;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -31,9 +35,10 @@ import java.util.stream.Collectors;
 @Transactional(readOnly = true)
 public class CommissionPaymentService {
 
-    private final PayPaymentCommissionONameByItemRepository payByNameRepository;
-    private final PayPaymentCommissionPolicyNumber2ByItemRepository payByPolicyRepository;
-    private final CommissionDetailEmployeeRepository commissionDetailEmployeeRepository;
+    private final PayPaymentCommissionONameByItemQdslRepository payByNameRepository;
+    private final PayPaymentCommissionPolicyNumber2ByItemQdslRepository payByPolicyRepository;
+    private final CommissionDetailEmployeeQdslRepository commissionDetailEmployeeRepository;
+    private final CommissionShareHolderQdslRepository commissionShareHolderRepository;
     private final SyClosingStoreMasterRepository syClosingStoreMasterRepository;
     private final SyClosingEmployeeMasterRepository syClosingEmployeeMasterRepository;
 
@@ -299,6 +304,14 @@ public class CommissionPaymentService {
             long t2 = System.currentTimeMillis();
             log.info("[PERF-DETAIL-STD] merge후: {}ms, FC={}건", t2 - t1, dtos.size());
 
+            // 5) 사원명/조직명/관리자명/공유율 enrichment
+            enrichDetailEmployeeNames(dtos);
+            enrichManagerNames(dtos);
+            enrichShareRate(dtos);
+
+            long t3 = System.currentTimeMillis();
+            log.info("[PERF-DETAIL-STD] enrichment후: {}ms", t3 - t2);
+
             int totalElements = dtos.size();
             int totalPages = (int) Math.ceil((double) totalElements / size);
             int fromIndex = Math.min(page * size, totalElements);
@@ -449,8 +462,10 @@ public class CommissionPaymentService {
             // FC행 + 관리자OV 합치기
             List<Dto1_CommissionDetailEmployee> dtos = mergeManagerOvIntoFcRows(all);
 
-            // 사원명/조직명 enrichment
+            // 사원명/조직명/관리자명/공유율 enrichment
             enrichDetailEmployeeNames(dtos);
+            enrichManagerNames(dtos);
+            enrichShareRate(dtos);
 
             int totalElements = dtos.size();
             int totalPages = (int) Math.ceil((double) totalElements / size);
@@ -490,13 +505,85 @@ public class CommissionPaymentService {
             SyClosingEmployeeMaster emp = empMap.get(dto.getEmployeeCode());
             if (emp != null) {
                 dto.setEmployeeName(emp.getEmployeeName());
-                dto.setHeadquartersName(emp.getHeadquartersName());
-                dto.setBranchName(emp.getSubBranchName());
-                dto.setSubBranchName(emp.getSubBranchName());
-                dto.setCenterName(emp.getName());
-                dto.setTeamName(emp.getTeamName());
+                dto.setHeadquartersName(emp.getBusinessUnitName());  // 사업단명
+                dto.setBranchName(emp.getHeadquartersName());        // 본부명
+                dto.setSubBranchName(emp.getSubBranchName());        // 지점명
+                dto.setCenterName(emp.getName());                    // 센터명
+                dto.setTeamName(emp.getTeamName());                  // 팀명
                 dto.setPositionName(emp.getPositionGradeName());
                 dto.setEmploymentStatus("F".equals(emp.getResignedYn()) ? "재직" : "퇴직");
+            }
+        }
+    }
+
+    /**
+     * 관리자(팀장/센터장/지점장/본부장/유치자) 이름 enrichment
+     */
+    private void enrichManagerNames(List<Dto1_CommissionDetailEmployee> dtos) {
+        if (dtos.isEmpty()) return;
+        // 모든 관리자 코드 수집
+        Set<String> mgrCodes = new HashSet<>();
+        for (Dto1_CommissionDetailEmployee dto : dtos) {
+            if (dto.getTeamLeaderCode() != null) mgrCodes.add(dto.getTeamLeaderCode());
+            if (dto.getCenterLeaderCode() != null) mgrCodes.add(dto.getCenterLeaderCode());
+            if (dto.getBranchLeaderCode() != null) mgrCodes.add(dto.getBranchLeaderCode());
+            if (dto.getHeadquartersLeaderCode() != null) mgrCodes.add(dto.getHeadquartersLeaderCode());
+            if (dto.getRecruiterCode() != null) mgrCodes.add(dto.getRecruiterCode());
+        }
+        if (mgrCodes.isEmpty()) return;
+
+        String latestMonth = syClosingEmployeeMasterRepository.findMaxPerformanceMonth();
+        if (latestMonth == null) latestMonth = "202604";
+        List<String> codeList = new ArrayList<>(mgrCodes);
+        Map<String, SyClosingEmployeeMaster> mgrMap = new HashMap<>();
+        for (int i = 0; i < codeList.size(); i += 2000) {
+            List<String> chunk = codeList.subList(i, Math.min(i + 2000, codeList.size()));
+            syClosingEmployeeMasterRepository.findByPerformanceMonthAndEmployeeCodeIn(latestMonth, chunk)
+                    .forEach(e -> mgrMap.put(e.getEmployeeCode(), e));
+        }
+        for (Dto1_CommissionDetailEmployee dto : dtos) {
+            SyClosingEmployeeMaster m;
+            m = mgrMap.get(dto.getTeamLeaderCode());
+            if (m != null) dto.setTeamLeaderName(m.getEmployeeName());
+            m = mgrMap.get(dto.getCenterLeaderCode());
+            if (m != null) dto.setCenterLeaderName(m.getEmployeeName());
+            m = mgrMap.get(dto.getBranchLeaderCode());
+            if (m != null) dto.setBranchLeaderName(m.getEmployeeName());
+            m = mgrMap.get(dto.getHeadquartersLeaderCode());
+            if (m != null) dto.setHeadquartersLeaderName(m.getEmployeeName());
+            m = mgrMap.get(dto.getRecruiterCode());
+            if (m != null) dto.setRecruiterName(m.getEmployeeName());
+        }
+    }
+
+    /**
+     * 공유율 enrichment - 수수료공유자 테이블에서 조회
+     */
+    private void enrichShareRate(List<Dto1_CommissionDetailEmployee> dtos) {
+        if (dtos.isEmpty()) return;
+        // 증권번호 수집
+        Set<String> policyNumbers = dtos.stream()
+                .map(Dto1_CommissionDetailEmployee::getPolicyNumber)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+        if (policyNumbers.isEmpty()) return;
+
+        // 증권번호+사원코드 → 공유율 매핑
+        List<String> pnList = new ArrayList<>(policyNumbers);
+        Map<String, BigDecimal> shareMap = new HashMap<>();
+        for (int i = 0; i < pnList.size(); i += 2000) {
+            List<String> chunk = pnList.subList(i, Math.min(i + 2000, pnList.size()));
+            commissionShareHolderRepository.findByPolicyNumberIn(chunk)
+                    .forEach(sh -> {
+                        String key = sh.getPolicyNumber() + "|" + sh.getEmployeeCode();
+                        shareMap.put(key, sh.getShareRate());
+                    });
+        }
+        for (Dto1_CommissionDetailEmployee dto : dtos) {
+            String key = dto.getPolicyNumber() + "|" + dto.getEmployeeCode();
+            BigDecimal rate = shareMap.get(key);
+            if (rate != null) {
+                dto.setShareRate(rate.toPlainString());
             }
         }
     }

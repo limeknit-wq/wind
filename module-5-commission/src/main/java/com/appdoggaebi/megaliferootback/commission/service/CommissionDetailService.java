@@ -1,7 +1,7 @@
 package com.appdoggaebi.megaliferootback.commission.service;
 
 import com.appdoggaebi.megaliferootback.commission.domain.entity.CommissionDetailEmployee;
-import com.appdoggaebi.megaliferootback.commission.repository.CommissionDetailEmployeeRepository;
+import com.appdoggaebi.megaliferootback.commission.repository.CommissionDetailEmployeeQdslRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -13,7 +13,7 @@ import java.util.List;
 @Transactional(readOnly = true)
 public class CommissionDetailService {
 
-    private final CommissionDetailEmployeeRepository commissionDetailEmployeeRepository;
+    private final CommissionDetailEmployeeQdslRepository commissionDetailEmployeeRepository;
 
     /**
      * 지급상세내역 - 사원코드 + 업적년월 기준 수수료상세 조회

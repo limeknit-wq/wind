@@ -3,7 +3,7 @@ package com.appdoggaebi.megaliferootback.commission.service;
 import com.appdoggaebi.megaliferootback.commission.domain.dto.Dto1_CommissionAccumulation;
 import com.appdoggaebi.megaliferootback.commission.domain.entity.CommissionAccumulation;
 import com.appdoggaebi.megaliferootback.commission.domain.response.ResponseCommissionAccumulationPage;
-import com.appdoggaebi.megaliferootback.commission.repository.CommissionAccumulationRepository;
+import com.appdoggaebi.megaliferootback.commission.repository.CommissionAccumulationQdslRepository;
 import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingEmployeeMaster;
 import com.appdoggaebi.megaliferootback.system.repository.SyClosingEmployeeMasterRepository;
 import lombok.RequiredArgsConstructor;
@@ -20,7 +20,7 @@ import java.util.stream.Collectors;
 @Transactional(readOnly = true)
 public class CommissionReserveService {
 
-    private final CommissionAccumulationRepository commissionAccumulationRepository;
+    private final CommissionAccumulationQdslRepository commissionAccumulationRepository;
     private final SyClosingEmployeeMasterRepository syClosingEmployeeMasterRepository;
 
     /**

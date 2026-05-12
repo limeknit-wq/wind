@@ -9,7 +9,7 @@ import java.util.List;
 public class ResponseCashStatementPage {
     private String message;
     private boolean result;
-    private List<Dto1_CashStatement> content;
+    private List<?> content;
     private long totalElements;
     private int totalPages;
     private int size;

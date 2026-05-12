@@ -3,15 +3,12 @@ package com.appdoggaebi.megaliferootback.commission.service;
 import com.appdoggaebi.megaliferootback.commission.domain.dto.Dto4_CommissionPaymentBranchSummary;
 import com.appdoggaebi.megaliferootback.commission.domain.entity.CommissionPaymentBranchSummary;
 import com.appdoggaebi.megaliferootback.commission.domain.response.ResponseCommissionPaymentBranchSummaryPage;
-import com.appdoggaebi.megaliferootback.commission.repository.CommissionPaymentBranchSummaryRepository;
-import jakarta.persistence.criteria.Predicate;
+import com.appdoggaebi.megaliferootback.commission.repository.CommissionPaymentBranchSummaryQdslRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -20,7 +17,7 @@ import java.util.List;
 @Transactional(readOnly = true)
 public class CommissionPaymentBranchSummaryService {
 
-    private final CommissionPaymentBranchSummaryRepository repository;
+    private final CommissionPaymentBranchSummaryQdslRepository repository;
 
     /**
      * 수수료지급현황 목록 조회 (필터 조건 적용)
@@ -28,24 +25,7 @@ public class CommissionPaymentBranchSummaryService {
     public List<CommissionPaymentBranchSummary> findAll(String performanceMonth,
                                                           String employeeCode,
                                                           String category) {
-
-        Specification<CommissionPaymentBranchSummary> spec = (root, query, cb) -> {
-            List<Predicate> predicates = new ArrayList<>();
-
-            if (performanceMonth != null && !performanceMonth.isEmpty()) {
-                predicates.add(cb.equal(root.get("performanceMonth"), performanceMonth));
-            }
-            if (employeeCode != null && !employeeCode.isEmpty()) {
-                predicates.add(cb.equal(root.get("employeeCode"), employeeCode));
-            }
-            if (category != null && !category.isEmpty()) {
-                predicates.add(cb.equal(root.get("category"), category));
-            }
-
-            return cb.and(predicates.toArray(new Predicate[0]));
-        };
-
-        return repository.findAll(spec);
+        return repository.search(performanceMonth, employeeCode, category);
     }
 
     /**

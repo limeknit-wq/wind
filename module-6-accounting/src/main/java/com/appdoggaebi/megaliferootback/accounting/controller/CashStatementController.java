@@ -18,12 +18,17 @@ public class CashStatementController {
     private final CashStatementService cashStatementService;
 
     /**
-     * 시재표 은행거래내역 조회
+     * 시재표 통장시재표 조회
      */
     @GetMapping("/statement")
     public ResponseCashStatementPage getCashStatements(
             @RequestParam(required = false) String accyymm,
             @RequestParam(required = false) String storeCode,
+            @RequestParam(required = false) String startDate,
+            @RequestParam(required = false) String endDate,
+            @RequestParam(required = false) String accountNumber,
+            @RequestParam(required = false) String accountSubject,
+            @RequestParam(required = false) String voucherType,
             @RequestParam(required = false) String transactionCategory) {
 
         return cashStatementService.findCashStatementsResponse(
@@ -31,14 +36,35 @@ public class CashStatementController {
     }
 
     /**
-     * 시재표 기타거래내역 조회
+     * 시재표 업로드통계 조회 (통장시재표)
+     */
+    @GetMapping("/statement/upload-stats")
+    public ResponseCashStatementPage getCashStatementUploadStats(
+            @RequestParam(required = false) String accyymm) {
+        return cashStatementService.findCashStatementUploadStatsResponse(accyymm);
+    }
+
+    /**
+     * 시재표(기타) 기타거래내역 조회
      */
     @GetMapping("/statement-etc")
     public ResponseCashStatementEtcPage getCashStatementEtc(
             @RequestParam(required = false) String accyymm,
-            @RequestParam(required = false) String storeCode) {
+            @RequestParam(required = false) String storeCode,
+            @RequestParam(required = false) String startDate,
+            @RequestParam(required = false) String endDate,
+            @RequestParam(required = false) String accountSubject) {
 
-        return cashStatementService.findCashStatementEtcResponse(accyymm, storeCode);
+        return cashStatementService.findCashStatementEtcResponse(accyymm, storeCode, startDate, endDate, accountSubject);
+    }
+
+    /**
+     * 시재표(기타) 업로드통계 조회
+     */
+    @GetMapping("/statement-etc/upload-stats")
+    public ResponseCashStatementEtcPage getCashStatementEtcUploadStats(
+            @RequestParam(required = false) String accyymm) {
+        return cashStatementService.findCashStatementEtcUploadStatsResponse(accyymm);
     }
 
     /**
@@ -48,7 +74,6 @@ public class CashStatementController {
     public ResponseCashStatementDGSOOPage getCashStatementDGSOO(
             @RequestParam(required = false) String performanceMonth,
             @RequestParam(required = false) String storeCode) {
-
         return cashStatementService.findCashStatementDGSOOResponse(performanceMonth, storeCode);
     }
 
@@ -60,8 +85,6 @@ public class CashStatementController {
             @RequestParam(required = false) String startDate,
             @RequestParam(required = false) String endDate,
             @RequestParam(required = false) String transactionType) {
-
-        return cashStatementService.findCashDailyResponse(
-                startDate, endDate, transactionType);
+        return cashStatementService.findCashDailyResponse(startDate, endDate, transactionType);
     }
 }

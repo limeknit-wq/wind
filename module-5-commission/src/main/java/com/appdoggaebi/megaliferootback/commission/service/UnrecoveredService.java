@@ -3,7 +3,7 @@ package com.appdoggaebi.megaliferootback.commission.service;
 import com.appdoggaebi.megaliferootback.commission.domain.dto.Dto2_UnrecoveredMaster;
 import com.appdoggaebi.megaliferootback.commission.domain.entity.UnrecoveredMaster;
 import com.appdoggaebi.megaliferootback.commission.domain.response.ResponseUnrecoveredMasterPage;
-import com.appdoggaebi.megaliferootback.commission.repository.UnrecoveredMasterRepository;
+import com.appdoggaebi.megaliferootback.commission.repository.UnrecoveredMasterQdslRepository;
 import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingEmployeeMaster;
 import com.appdoggaebi.megaliferootback.system.repository.SyClosingEmployeeMasterRepository;
 import lombok.RequiredArgsConstructor;
@@ -20,7 +20,7 @@ import java.util.stream.Collectors;
 @Transactional(readOnly = true)
 public class UnrecoveredService {
 
-    private final UnrecoveredMasterRepository unrecoveredMasterRepository;
+    private final UnrecoveredMasterQdslRepository unrecoveredMasterRepository;
     private final SyClosingEmployeeMasterRepository syClosingEmployeeMasterRepository;
 
     /**

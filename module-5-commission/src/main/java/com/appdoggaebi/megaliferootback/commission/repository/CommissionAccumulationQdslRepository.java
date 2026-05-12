@@ -1,0 +1,77 @@
+package com.appdoggaebi.megaliferootback.commission.repository;
+
+import com.appdoggaebi.megaliferootback.commission.domain.entity.CommissionAccumulation;
+import com.querydsl.jpa.impl.JPAQueryFactory;
+import jakarta.persistence.EntityManager;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+
+import static com.appdoggaebi.megaliferootback.commission.domain.entity.QCommissionAccumulation.commissionAccumulation;
+
+@Repository
+public class CommissionAccumulationQdslRepository {
+
+    private final JPAQueryFactory queryFactory;
+
+    public CommissionAccumulationQdslRepository(EntityManager em) {
+        this.queryFactory = new JPAQueryFactory(em);
+    }
+
+    public List<CommissionAccumulation> findAll() {
+        return queryFactory.selectFrom(commissionAccumulation).fetch();
+    }
+
+    public List<CommissionAccumulation> findByEmployeeCode(String employeeCode) {
+        return queryFactory.selectFrom(commissionAccumulation)
+                .where(commissionAccumulation.employeeCode.eq(employeeCode))
+                .fetch();
+    }
+
+    public List<CommissionAccumulation> findByAccumulationDate(String accumulationDate) {
+        return queryFactory.selectFrom(commissionAccumulation)
+                .where(commissionAccumulation.accumulationDate.eq(accumulationDate))
+                .fetch();
+    }
+
+    public List<CommissionAccumulation> findByAccumulationDateAndEmployeeCode(String accumulationDate, String employeeCode) {
+        return queryFactory.selectFrom(commissionAccumulation)
+                .where(commissionAccumulation.accumulationDate.eq(accumulationDate),
+                       commissionAccumulation.employeeCode.eq(employeeCode))
+                .fetch();
+    }
+
+    public List<CommissionAccumulation> findByAccumulationDateAndAccumulationType(String accumulationDate, String accumulationType) {
+        return queryFactory.selectFrom(commissionAccumulation)
+                .where(commissionAccumulation.accumulationDate.eq(accumulationDate),
+                       commissionAccumulation.accumulationType.eq(accumulationType))
+                .fetch();
+    }
+
+    public List<CommissionAccumulation> findByEmployeeCodeAndAccumulationDateBetween(String employeeCode, String startDate, String endDate) {
+        return queryFactory.selectFrom(commissionAccumulation)
+                .where(commissionAccumulation.employeeCode.eq(employeeCode),
+                       commissionAccumulation.accumulationDate.between(startDate, endDate))
+                .fetch();
+    }
+
+    public List<CommissionAccumulation> findByHeadquartersCodeAndAccumulationDate(String headquartersCode, String accumulationDate) {
+        return queryFactory.selectFrom(commissionAccumulation)
+                .where(commissionAccumulation.headquartersCode.eq(headquartersCode),
+                       commissionAccumulation.accumulationDate.eq(accumulationDate))
+                .fetch();
+    }
+
+    public List<CommissionAccumulation> findByHeadquartersCodeAndAccumulationDateLessThanEqual(String headquartersCode, String accumulationDate) {
+        return queryFactory.selectFrom(commissionAccumulation)
+                .where(commissionAccumulation.headquartersCode.eq(headquartersCode),
+                       commissionAccumulation.accumulationDate.loe(accumulationDate))
+                .fetch();
+    }
+
+    public List<CommissionAccumulation> findByAccumulationDateLessThanEqual(String accumulationDate) {
+        return queryFactory.selectFrom(commissionAccumulation)
+                .where(commissionAccumulation.accumulationDate.loe(accumulationDate))
+                .fetch();
+    }
+}

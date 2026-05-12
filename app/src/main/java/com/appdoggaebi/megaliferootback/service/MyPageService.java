@@ -1,7 +1,7 @@
 package com.appdoggaebi.megaliferootback.service;
 
-import com.appdoggaebi.megaliferootback.commission.repository.CommissionDetailEmployeeRepository;
-import com.appdoggaebi.megaliferootback.commission.repository.CommissionSummaryEmployeeRepository;
+import com.appdoggaebi.megaliferootback.commission.repository.CommissionDetailEmployeeQdslRepository;
+import com.appdoggaebi.megaliferootback.commission.repository.CommissionSummaryEmployeeQdslRepository;
 import com.appdoggaebi.megaliferootback.domain.dto.DtoMyCommission;
 import com.appdoggaebi.megaliferootback.domain.dto.DtoMyInfo;
 import com.appdoggaebi.megaliferootback.domain.response.ResponseMyCommissionPage;
@@ -26,8 +26,8 @@ import java.util.Map;
 public class MyPageService {
 
     private final EmployeeRepository employeeRepository;
-    private final CommissionSummaryEmployeeRepository commissionSummaryEmployeeRepository;
-    private final CommissionDetailEmployeeRepository commissionDetailEmployeeRepository;
+    private final CommissionSummaryEmployeeQdslRepository commissionSummaryEmployeeRepository;
+    private final CommissionDetailEmployeeQdslRepository commissionDetailEmployeeRepository;
 
     /**
      * 내 정보 조회 - My employee info

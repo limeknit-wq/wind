@@ -3,15 +3,12 @@ package com.appdoggaebi.megaliferootback.commission.service;
 import com.appdoggaebi.megaliferootback.commission.domain.dto.Dto0_PaySettlementOCh;
 import com.appdoggaebi.megaliferootback.commission.domain.entity.PaySettlementOCh;
 import com.appdoggaebi.megaliferootback.commission.domain.response.ResponsePaySettlementOChPage;
-import com.appdoggaebi.megaliferootback.commission.repository.PaySettlementOChRepository;
-import jakarta.persistence.criteria.Predicate;
+import com.appdoggaebi.megaliferootback.commission.repository.PaySettlementOChQdslRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -20,27 +17,13 @@ import java.util.List;
 @Transactional(readOnly = true)
 public class PaySettlementOChService {
 
-    private final PaySettlementOChRepository repository;
+    private final PaySettlementOChQdslRepository repository;
 
     /**
      * 소득정산 목록 조회 (필터 조건 적용)
      */
     public List<PaySettlementOCh> findAll(String performanceMonth, String storeCode) {
-
-        Specification<PaySettlementOCh> spec = (root, query, cb) -> {
-            List<Predicate> predicates = new ArrayList<>();
-
-            if (performanceMonth != null && !performanceMonth.isEmpty()) {
-                predicates.add(cb.equal(root.get("performanceMonth"), performanceMonth));
-            }
-            if (storeCode != null && !storeCode.isEmpty()) {
-                predicates.add(cb.equal(root.get("storeCode"), storeCode));
-            }
-
-            return cb.and(predicates.toArray(new Predicate[0]));
-        };
-
-        return repository.findAll(spec);
+        return repository.search(performanceMonth, storeCode);
     }
 
     /**

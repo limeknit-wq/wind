@@ -41,6 +41,14 @@ public class Dto1_DeclarationTaxGSS {
     private Long itemTaxAmount;
     private String itemRemarks;
 
+    // SAZ 컬럼 매핑: 공급자_이메일, 공급받는자_이메일1, 공급받는자_이메일2
+    private String email;              // 공급자.이메일 | HJDeclarationTaxGSS.Email
+    private String email1;             // 공급받는자.이메일1 | HJDeclarationTaxGSS.Email1
+    private String email2;             // 공급받는자.이메일2 | HJDeclarationTaxGSS.Email2
+
+    // enrichment
+    private String businessUnitName;   // 사업단명 | StoreMaster.storeName
+
     public Dto1_DeclarationTaxGSS(HJDeclarationTaxGSS entity) {
         this.serialNumber = entity.getSerialNumber();
         this.colUnnamed = entity.getColUnnamed();
@@ -76,5 +84,8 @@ public class Dto1_DeclarationTaxGSS {
         this.itemSupplyPrice = entity.getColUnnamed11();
         this.itemTaxAmount = entity.getColUnnamed12();
         this.itemRemarks = entity.getRemarksAlt();
+        this.email = entity.getEmail();
+        this.email1 = entity.getEmail1();
+        this.email2 = entity.getEmail2();
     }
 }

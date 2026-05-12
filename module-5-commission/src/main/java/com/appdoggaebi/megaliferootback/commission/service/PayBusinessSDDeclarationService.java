@@ -3,15 +3,12 @@ package com.appdoggaebi.megaliferootback.commission.service;
 import com.appdoggaebi.megaliferootback.commission.domain.dto.Dto3_PayBusinessSDDeclaration;
 import com.appdoggaebi.megaliferootback.commission.domain.entity.PayBusinessSDDeclaration;
 import com.appdoggaebi.megaliferootback.commission.domain.response.ResponsePayBusinessSDDeclarationPage;
-import com.appdoggaebi.megaliferootback.commission.repository.PayBusinessSDDeclarationRepository;
-import jakarta.persistence.criteria.Predicate;
+import com.appdoggaebi.megaliferootback.commission.repository.PayBusinessSDDeclarationQdslRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -20,24 +17,13 @@ import java.util.List;
 @Transactional(readOnly = true)
 public class PayBusinessSDDeclarationService {
 
-    private final PayBusinessSDDeclarationRepository repository;
+    private final PayBusinessSDDeclarationQdslRepository repository;
 
     /**
      * 사업소득 지급명세서제출 목록 조회 (필터 조건 적용)
      */
     public List<PayBusinessSDDeclaration> findAll(String payment) {
-
-        Specification<PayBusinessSDDeclaration> spec = (root, query, cb) -> {
-            List<Predicate> predicates = new ArrayList<>();
-
-            if (payment != null && !payment.isEmpty()) {
-                predicates.add(cb.equal(root.get("payment"), payment));
-            }
-
-            return cb.and(predicates.toArray(new Predicate[0]));
-        };
-
-        return repository.findAll(spec);
+        return repository.search(payment);
     }
 
     /**

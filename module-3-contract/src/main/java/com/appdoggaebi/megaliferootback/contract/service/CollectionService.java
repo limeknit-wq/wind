@@ -9,13 +9,10 @@ import com.appdoggaebi.megaliferootback.contract.domain.entity.ContractSGMaster;
 import com.appdoggaebi.megaliferootback.contract.domain.response.ResponseCollectionInfoPage;
 import com.appdoggaebi.megaliferootback.contract.domain.response.ResponseCollectionNumberManagementPage;
 import com.appdoggaebi.megaliferootback.contract.domain.response.ResponseContractSGMasterPage;
-import com.appdoggaebi.megaliferootback.contract.repository.CollectionInfoRepository;
-import com.appdoggaebi.megaliferootback.contract.repository.CollectionNumberManagementRepository;
-import com.appdoggaebi.megaliferootback.contract.repository.ContractMasterRepository;
-import com.appdoggaebi.megaliferootback.contract.repository.ContractSGMasterRepository;
-import com.appdoggaebi.megaliferootback.contract.repository.spec.ContractMasterSpecification;
-import com.appdoggaebi.megaliferootback.contract.repository.spec.ContractSGMasterSpecification;
-import com.appdoggaebi.megaliferootback.commission.repository.RichInsuranceCompanyByPaymentStandardRepository;
+import com.appdoggaebi.megaliferootback.contract.repository.CollectionNumberManagementQdslRepository;
+import com.appdoggaebi.megaliferootback.contract.repository.ContractMasterQdslRepository;
+import com.appdoggaebi.megaliferootback.contract.repository.ContractSGMasterQdslRepository;
+import com.appdoggaebi.megaliferootback.commission.repository.RichInsuranceCompanyByPaymentStandardQdslRepository;
 import com.appdoggaebi.megaliferootback.hr.domain.entity.Employee;
 import com.appdoggaebi.megaliferootback.hr.repository.EmployeeRepository;
 import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingEmployeeMaster;
@@ -26,7 +23,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
@@ -40,15 +36,14 @@ import java.util.stream.Collectors;
 @Transactional(readOnly = true)
 public class CollectionService {
 
-    private final CollectionInfoRepository collectionInfoRepository;
-    private final CollectionNumberManagementRepository collectionNumberManagementRepository;
-    private final ContractSGMasterRepository contractSGMasterRepository;
-    private final ContractMasterRepository contractMasterRepository;
+    private final CollectionNumberManagementQdslRepository collectionNumberManagementQdslRepository;
+    private final ContractSGMasterQdslRepository contractSGMasterQdslRepository;
+    private final ContractMasterQdslRepository contractMasterQdslRepository;
     private final EmployeeRepository employeeRepository;
     private final SyClosingEmployeeMasterRepository syClosingEmployeeMasterRepository;
     private final SyClosingStoreMasterRepository syClosingStoreMasterRepository;
     private final OrgFilterService orgFilterService;
-    private final RichInsuranceCompanyByPaymentStandardRepository richInsuranceCompanyRepository;
+    private final RichInsuranceCompanyByPaymentStandardQdslRepository richInsuranceCompanyRepository;
 
     /**
      * 수금계약조회 - 계약_수금마스터(ContractSGMaster) 기반 조회
@@ -80,16 +75,6 @@ public class CollectionService {
                 }
             }
 
-            Specification<ContractSGMaster> spec = Specification
-                    .where(ContractSGMasterSpecification.dateValueBetween(dateFrom, dateTo))
-                    .and(ContractSGMasterSpecification.insuranceCompanyCodeEquals(insuranceCompanyCode))
-                    .and(ContractSGMasterSpecification.insuranceTypeLike(insuranceTypeCode))
-                    .and(ContractSGMasterSpecification.policyNumberEquals(policyNumber))
-                    .and(ContractSGMasterSpecification.contractStatusEquals(contractStatus))
-                    .and(ContractSGMasterSpecification.contractorNameContains(contractorName))
-                    .and(ContractSGMasterSpecification.collectionEmployeeCodeEquals(collectionEmployeeCode))
-                    .and(ContractSGMasterSpecification.recruitEmployeeCodeEquals(recruitEmployeeCode));
-
             // 조직 필터: 수금사원코드(colUnnamed4) 기준
             // 마감 스냅샷 + 현재 Employee 합집합 (수금이관 대응 패턴)
             Set<String> orgEmpCodes = null;
@@ -104,28 +89,14 @@ public class CollectionService {
                 }
             }
 
-            List<ContractSGMaster> sgResults;
-            if (orgEmpCodes != null) {
-                // MSSQL IN절 2100 파라미터 제한 — 청크 분할 후 합집합
-                List<String> codeList = new ArrayList<>(orgEmpCodes);
-                List<ContractSGMaster> allResults = new ArrayList<>();
-                for (int i = 0; i < codeList.size(); i += 2000) {
-                    List<String> chunk = codeList.subList(i, Math.min(i + 2000, codeList.size()));
-                    Specification<ContractSGMaster> chunkSpec = spec
-                            .and(ContractSGMasterSpecification.collectionEmployeeCodeIn(chunk));
-                    allResults.addAll(contractSGMasterRepository.findAll(chunkSpec));
-                }
-                // 중복 제거 (composite key)
-                Map<String, ContractSGMaster> dedupMap = new LinkedHashMap<>();
-                for (ContractSGMaster sg : allResults) {
-                    String key = sg.getInsuranceCompanyCode() + "|" + sg.getPolicyNumber()
-                            + "|" + sg.getPaymentInstallment() + "|" + sg.getDateValue();
-                    dedupMap.putIfAbsent(key, sg);
-                }
-                sgResults = new ArrayList<>(dedupMap.values());
-            } else {
-                sgResults = contractSGMasterRepository.findAll(spec);
-            }
+            // QueryDSL 기반 수금마스터 조회 (청크 분할 + 중복 제거 내장)
+            List<ContractSGMaster> sgResults = contractSGMasterQdslRepository.searchAll(
+                    dateFrom, dateTo,
+                    insuranceCompanyCode, policyNumber,
+                    contractStatus, contractorName,
+                    insuranceTypeCode,
+                    recruitEmployeeCode, collectionEmployeeCode,
+                    orgEmpCodes);
 
             // 보충 쿼리: ContractMaster에서 contractDate 범위에 해당하지만
             // ContractSGMaster에 없는 레코드 (MegaNet SP의 UNION 패턴)
@@ -166,32 +137,15 @@ public class CollectionService {
             sgKeys.add(ic + "|" + pn);
         }
 
-        // ContractMaster 조회: contractDate BETWEEN dateFrom~dateTo
-        Specification<ContractMaster> cmSpec = Specification
-                .where(ContractMasterSpecification.contractDateBetween(dateFrom, dateTo))
-                .and(ContractMasterSpecification.insuranceCompanyCodeEquals(insuranceCompanyCode))
-                .and(ContractMasterSpecification.insuranceTypeCodeEquals(insuranceTypeCode))
-                .and(ContractMasterSpecification.policyNumberEquals(policyNumber))
-                .and(ContractMasterSpecification.contractStatusEquals(contractStatus))
-                .and(ContractMasterSpecification.contractorNameContains(contractorName))
-                .and(ContractMasterSpecification.recruitEmployeeCodeEquals(recruitEmployeeCode))
-                .and(ContractMasterSpecification.collectionEmployeeCodeEquals(collectionEmployeeCode));
-
-        List<ContractMaster> cmResults;
-        if (orgEmpCodes != null) {
-            List<String> codeList = new ArrayList<>(orgEmpCodes);
-            LinkedHashMap<String, ContractMaster> merged = new LinkedHashMap<>();
-            for (int i = 0; i < codeList.size(); i += 500) {
-                List<String> chunk = codeList.subList(i, Math.min(i + 500, codeList.size()));
-                contractMasterRepository.findAll(cmSpec.and(
-                        ContractMasterSpecification.collectionEmployeeCodeIn(chunk)))
-                        .forEach(c -> merged.putIfAbsent(
-                                c.getInsuranceCompanyCode() + "|" + c.getPolicyNumber(), c));
-            }
-            cmResults = new ArrayList<>(merged.values());
-        } else {
-            cmResults = contractMasterRepository.findAll(cmSpec);
-        }
+        // QueryDSL 기반 ContractMaster 조회: contractDate BETWEEN dateFrom~dateTo
+        // managementMode="1" (수금사원코드 기준 조직필터)
+        List<ContractMaster> cmResults = contractMasterQdslRepository.searchAll(
+                insuranceCompanyCode, policyNumber, dateFrom, dateTo,
+                contractStatus, contractorName, null, // insuredName
+                recruitEmployeeCode, collectionEmployeeCode,
+                null, insuranceTypeCode, null, // contractType, productGroup
+                null, null, null, null, // collectionStatus, contractTransferType, lastPaymentMonth
+                "1", orgEmpCodes);
 
         // 수금마스터에 이미 있는 건 제외
         List<ContractMaster> supplementary = new ArrayList<>();
@@ -229,7 +183,7 @@ public class CollectionService {
                 List<String> chunk = keyList.subList(i, Math.min(i + 500, keyList.size()));
                 for (String key : chunk) {
                     String[] parts = key.split("\\|", 2);
-                    contractMasterRepository.findById(new ContractMaster.Id(parts[0], parts[1]))
+                    contractMasterQdslRepository.findById(new ContractMaster.Id(parts[0], parts[1]))
                             .ifPresent(cm -> contractMap.put(key, cm));
                 }
             }
@@ -523,7 +477,7 @@ public class CollectionService {
         }
         if (map.isEmpty()) {
             try {
-                contractMasterRepository.findDistinctInsuranceCompanyNames()
+                contractMasterQdslRepository.findDistinctInsuranceCompanyNames()
                         .forEach(row -> { if (row[0] != null && row[1] != null) map.put(row[0].toString().trim(), row[1].toString().trim()); });
             } catch (Exception e) {
                 log.debug("증번관리 보험사명 조회 실패: {}", e.getMessage());
@@ -546,25 +500,21 @@ public class CollectionService {
             String dateTo,
             Pageable pageable) {
 
-        Specification<ContractSGMaster> spec = Specification
-                .where(ContractSGMasterSpecification.insuranceCompanyCodeEquals(insuranceCompanyCode))
-                .and(ContractSGMasterSpecification.policyNumberEquals(policyNumber))
-                .and(ContractSGMasterSpecification.contractorNameContains(contractorName))
-                .and(ContractSGMasterSpecification.contractStatusEquals(contractStatus))
-                .and(ContractSGMasterSpecification.dateValueBetween(dateFrom, dateTo));
-
-        return contractSGMasterRepository.findAll(spec, pageable);
+        return contractSGMasterQdslRepository.searchPaged(
+                insuranceCompanyCode, policyNumber,
+                contractorName, contractStatus,
+                dateFrom, dateTo, pageable);
     }
 
     /**
      * 증번관리 조회
      */
     public List<CollectionNumberManagement> findCollectionNumbers(String performanceMonth) {
-        return collectionNumberManagementRepository.findByPerformanceMonth(performanceMonth);
+        return collectionNumberManagementQdslRepository.findByPerformanceMonth(performanceMonth);
     }
 
     public List<CollectionNumberManagement> findAllCollectionNumbers() {
-        return collectionNumberManagementRepository.findAll();
+        return collectionNumberManagementQdslRepository.findAll();
     }
 
     /**
@@ -572,7 +522,7 @@ public class CollectionService {
      */
     public List<ContractSGMaster> findCollectionMasterByPolicy(
             String insuranceCompanyCode, String policyNumber) {
-        return contractSGMasterRepository
+        return contractSGMasterQdslRepository
                 .findByInsuranceCompanyCodeAndPolicyNumber(insuranceCompanyCode, policyNumber);
     }
 

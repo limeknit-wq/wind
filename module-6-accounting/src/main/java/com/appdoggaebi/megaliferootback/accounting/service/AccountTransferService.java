@@ -17,7 +17,7 @@ import com.appdoggaebi.megaliferootback.accounting.repository.FiFPPREMIUMTRANSFE
 import com.appdoggaebi.megaliferootback.accounting.repository.FiFpACCOUNTRepository;
 import com.appdoggaebi.megaliferootback.accounting.repository.FiTRANSFERCLOSERepository;
 import com.appdoggaebi.megaliferootback.commission.domain.entity.CommissionSummaryEmployee;
-import com.appdoggaebi.megaliferootback.commission.repository.CommissionSummaryEmployeeRepository;
+import com.appdoggaebi.megaliferootback.commission.repository.CommissionSummaryEmployeeQdslRepository;
 import com.appdoggaebi.megaliferootback.common.domain.entity.HuPERSON;
 import com.appdoggaebi.megaliferootback.common.repository.HuPERSONRepository;
 import com.appdoggaebi.megaliferootback.hr.domain.entity.Employee;
@@ -45,7 +45,7 @@ public class AccountTransferService {
     private final FiTRANSFERCLOSERepository transferCloseRepository;
     private final HuPERSONRepository huPersonRepository;
     private final StoreMasterRepository storeMasterRepository;
-    private final CommissionSummaryEmployeeRepository commissionSummaryEmployeeRepository;
+    private final CommissionSummaryEmployeeQdslRepository commissionSummaryEmployeeRepository;
     private final EmployeeRepository employeeRepository;
 
     /**

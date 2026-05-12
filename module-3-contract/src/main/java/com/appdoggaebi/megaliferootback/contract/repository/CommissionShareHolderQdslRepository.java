@@ -82,4 +82,11 @@ public class CommissionShareHolderQdslRepository {
                 System.currentTimeMillis() - t0, chunkCount, merged.size());
         return new ArrayList<>(merged.values());
     }
+
+    /** 계약코드로 쉐어현황 조회 */
+    public List<CommissionShareHolder> findByContractCode(Integer contractCode) {
+        return queryFactory.selectFrom(commissionShareHolder)
+                .where(commissionShareHolder.contractCode.eq(contractCode))
+                .fetch();
+    }
 }

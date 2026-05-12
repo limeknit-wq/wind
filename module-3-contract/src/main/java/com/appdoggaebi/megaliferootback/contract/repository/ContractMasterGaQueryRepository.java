@@ -13,7 +13,12 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
 
 import java.util.*;
+import java.util.Optional;
 import java.util.stream.Collectors;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 
 import static com.appdoggaebi.megaliferootback.contract.domain.entity.QContractMasterGa.contractMasterGa;
 
@@ -29,9 +34,11 @@ public class ContractMasterGaQueryRepository {
     private static final int CHUNK_SIZE = 500;
 
     private final JPAQueryFactory queryFactory;
+    private final EntityManager em;
 
     public ContractMasterGaQueryRepository(EntityManager em) {
         this.queryFactory = new JPAQueryFactory(em);
+        this.em = em;
     }
 
     /**
@@ -310,6 +317,55 @@ public class ContractMasterGaQueryRepository {
      * 조직필터: 사원코드 IN (스냅샷+현재)
      * MSSQL 2100 파라미터 제한 대응 → 2000건씩 OR 분할
      */
+    // ======================== 단건 조회 / 저장 / 페이지네이션 ========================
+
+    /** 단건 조회 */
+    public Optional<ContractMasterGa> findById(Integer contractCode) {
+        ContractMasterGa found = em.find(ContractMasterGa.class, contractCode);
+        return Optional.ofNullable(found);
+    }
+
+    /** 저장 */
+    @Transactional
+    public ContractMasterGa save(ContractMasterGa entity) {
+        return em.merge(entity);
+    }
+
+    /**
+     * 신계약마감 GA 조회 (페이지네이션)
+     */
+    public Page<ContractMasterGa> searchNewContractClosingGaPaged(
+            String partnerCompany, String contractDateFrom, String contractDateTo,
+            String contractStatus, String recruitEmployeeCode,
+            String contractType, String insuranceTypeCode,
+            String policyNumber, String contractorName, String insuredName,
+            Set<String> orgEmployeeCodes, Pageable pageable) {
+
+        BooleanBuilder where = new BooleanBuilder();
+        where.and(partnerCompanyEq(partnerCompany));
+        where.and(contractDateFrom(contractDateFrom));
+        where.and(contractDateTo(contractDateTo));
+        where.and(contractStatusEq(contractStatus));
+        where.and(recruitEmployeeCodeEq(recruitEmployeeCode));
+        where.and(contractTypeEq(contractType));
+        where.and(insuranceTypeCodeFilter(insuranceTypeCode));
+        where.and(policyNumberEq(policyNumber));
+        where.and(contractorLike(contractorName));
+        where.and(insuredLike(insuredName));
+        where.and(employeeCodesIn(orgEmployeeCodes, "2")); // recruit only
+
+        long total = queryFactory.select(contractMasterGa.count())
+                .from(contractMasterGa).where(where).fetchOne();
+
+        List<ContractMasterGa> content = queryFactory.selectFrom(contractMasterGa)
+                .where(where)
+                .offset(pageable.getOffset())
+                .limit(pageable.getPageSize())
+                .fetch();
+
+        return new PageImpl<>(content, pageable, total);
+    }
+
     public static com.querydsl.core.types.Predicate employeeCodesIn(Set<String> empCodes, String managementMode) {
         if (empCodes == null || empCodes.isEmpty()) return null;
 

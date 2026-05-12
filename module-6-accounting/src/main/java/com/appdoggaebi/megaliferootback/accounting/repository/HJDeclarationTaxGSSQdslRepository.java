@@ -1,0 +1,51 @@
+package com.appdoggaebi.megaliferootback.accounting.repository;
+
+import com.appdoggaebi.megaliferootback.accounting.domain.entity.HJDeclarationTaxGSS;
+import com.querydsl.core.BooleanBuilder;
+import com.querydsl.jpa.impl.JPAQueryFactory;
+import jakarta.persistence.EntityManager;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+
+import static com.appdoggaebi.megaliferootback.accounting.domain.entity.QHJDeclarationTaxGSS.hJDeclarationTaxGSS;
+
+@Repository
+public class HJDeclarationTaxGSSQdslRepository {
+
+    private final JPAQueryFactory queryFactory;
+
+    public HJDeclarationTaxGSSQdslRepository(EntityManager em) {
+        this.queryFactory = new JPAQueryFactory(em);
+    }
+
+    public List<HJDeclarationTaxGSS> findByConfirmedMonth(String confirmedMonth) {
+        return queryFactory.selectFrom(hJDeclarationTaxGSS)
+                .where(hJDeclarationTaxGSS.colUnnamed.eq(confirmedMonth))
+                .fetch();
+    }
+
+    public List<HJDeclarationTaxGSS> findByConfirmedMonthAndStoreCode(String confirmedMonth, String storeCode) {
+        return queryFactory.selectFrom(hJDeclarationTaxGSS)
+                .where(hJDeclarationTaxGSS.colUnnamed.eq(confirmedMonth),
+                       hJDeclarationTaxGSS.storeCode.eq(storeCode))
+                .fetch();
+    }
+
+    public List<HJDeclarationTaxGSS> findByConfirmedMonthWithDateRange(String confirmedMonth, String startDate, String endDate) {
+        BooleanBuilder builder = new BooleanBuilder();
+
+        builder.and(hJDeclarationTaxGSS.colUnnamed.eq(confirmedMonth));
+
+        if (startDate != null && !startDate.isEmpty()) {
+            builder.and(hJDeclarationTaxGSS.writeDate.goe(startDate));
+        }
+        if (endDate != null && !endDate.isEmpty()) {
+            builder.and(hJDeclarationTaxGSS.writeDate.loe(endDate));
+        }
+
+        return queryFactory.selectFrom(hJDeclarationTaxGSS)
+                .where(builder)
+                .fetch();
+    }
+}

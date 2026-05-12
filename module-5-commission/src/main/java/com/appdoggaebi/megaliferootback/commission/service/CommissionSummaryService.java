@@ -3,7 +3,7 @@ package com.appdoggaebi.megaliferootback.commission.service;
 import com.appdoggaebi.megaliferootback.commission.domain.dto.Dto1_CommissionSummaryEmployee;
 import com.appdoggaebi.megaliferootback.commission.domain.entity.CommissionSummaryEmployee;
 import com.appdoggaebi.megaliferootback.commission.domain.response.ResponseCommissionSummaryEmployeePage;
-import com.appdoggaebi.megaliferootback.commission.repository.CommissionSummaryEmployeeRepository;
+import com.appdoggaebi.megaliferootback.commission.repository.CommissionSummaryEmployeeQdslRepository;
 import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingEmployeeMaster;
 import com.appdoggaebi.megaliferootback.system.repository.SyClosingEmployeeMasterRepository;
 import lombok.RequiredArgsConstructor;
@@ -20,7 +20,7 @@ import java.util.stream.Collectors;
 @Transactional(readOnly = true)
 public class CommissionSummaryService {
 
-    private final CommissionSummaryEmployeeRepository commissionSummaryEmployeeRepository;
+    private final CommissionSummaryEmployeeQdslRepository commissionSummaryEmployeeRepository;
     private final SyClosingEmployeeMasterRepository syClosingEmployeeMasterRepository;
 
     /**
