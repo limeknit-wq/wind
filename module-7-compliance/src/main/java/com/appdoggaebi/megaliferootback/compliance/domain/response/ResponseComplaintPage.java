@@ -1,6 +1,6 @@
 package com.appdoggaebi.megaliferootback.compliance.domain.response;
 
-import com.appdoggaebi.megaliferootback.compliance.domain.dto.DtoComplaint;
+import com.appdoggaebi.megaliferootback.compliance.domain.dto.Dto2_Complaint;
 import lombok.Data;
 
 import java.util.List;
@@ -10,7 +10,7 @@ public class ResponseComplaintPage {
 
     private String message;
     private boolean result;
-    private List<DtoComplaint> content;
+    private List<Dto2_Complaint> content;
     private long totalElements;
     private int totalPages;
     private int size;

@@ -1,6 +1,6 @@
 package com.appdoggaebi.megaliferootback.accounting.domain.response;
 
-import com.appdoggaebi.megaliferootback.accounting.domain.dto.DtoTransfer;
+import com.appdoggaebi.megaliferootback.accounting.domain.dto.Dto0_Transfer;
 import lombok.Data;
 
 import java.util.List;
@@ -9,7 +9,7 @@ import java.util.List;
 public class ResponseTransferPage {
     private String message;
     private boolean result;
-    private List<DtoTransfer> content;
+    private List<Dto0_Transfer> content;
     private long totalElements;
     private int totalPages;
     private int size;

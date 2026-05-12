@@ -1,0 +1,89 @@
+package com.appdoggaebi.megaliferootback.commission.domain.dto;
+
+import com.appdoggaebi.megaliferootback.commission.domain.entity.CommissionSummaryEmployee;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@NoArgsConstructor
+public class Dto1_CommissionSummaryEmployee {
+
+    private String performanceMonth;         // CommissionSummaryEmployee.performanceMonth
+    private String employeeCode;             // CommissionSummaryEmployee.employeeCode
+    private String employeeName;             // 사원명 | SyClosingEmployeeMaster.employeeName
+    private String headquartersCode;
+    private String headquartersName;         // 본부명 | SyClosingEmployeeMaster.headquartersName
+    private String branchCode;
+    private String branchName;               // 지점명 | SyClosingEmployeeMaster.subBranchName
+    private String subBranchCode;
+    private String subBranchName;            // 지점명 | SyClosingEmployeeMaster.subBranchName
+    private String centerCode;
+    private String centerName;               // 센터(팀)명 | SyClosingEmployeeMaster.name
+    private String teamCode;
+    private String teamName;                 // 팀명 | SyClosingEmployeeMaster.teamName
+    private String employmentStatus;         // 재직구분 | SyClosingEmployeeMaster.resignedYn → 재직/퇴직
+    private String paymentType;              // CommissionSummaryEmployee.paymentType
+    private Integer newContractCount;        // CommissionSummaryEmployee.newContractCount
+    private Long newContractPremium;         // CommissionSummaryEmployee.newContractPremium
+    private Integer maintenanceContractCount; // CommissionSummaryEmployee.maintenanceContractCount
+    private Long maintenanceContractPremium; // CommissionSummaryEmployee.maintenanceContractPremium
+    private Integer cancellationCount;       // CommissionSummaryEmployee.cancellationCount
+    private Long paidCommission;             // CommissionSummaryEmployee.paidCommission
+    private Long refundCommission;           // CommissionSummaryEmployee.refundCommission
+    private Long otherPaymentDeductionPreTaxCount; // CommissionSummaryEmployee.otherPaymentDeductionPreTaxCount
+    private Long otherPaymentPreTax;         // CommissionSummaryEmployee.otherPaymentPreTax
+    private Long otherDeductionPreTax;       // CommissionSummaryEmployee.otherDeductionPreTax
+    private Long otherPaymentPreTaxGoods;    // CommissionSummaryEmployee.otherPaymentPreTaxGoods
+    private Long preTaxPayment;              // CommissionSummaryEmployee.preTaxPayment
+    private Long incomeTax;                  // CommissionSummaryEmployee.incomeTax
+    private Long residentTax;                // CommissionSummaryEmployee.residentTax
+    private Long vatTax;                     // CommissionSummaryEmployee.vatTax
+    private Long afterTaxPayment;            // CommissionSummaryEmployee.afterTaxPayment
+    private Long otherPaymentDeductionAfterTaxCount; // CommissionSummaryEmployee.otherPaymentDeductionAfterTaxCount
+    private Long otherPaymentAfterTax;       // CommissionSummaryEmployee.otherPaymentAfterTax
+    private Long otherDeductionAfterTax;     // CommissionSummaryEmployee.otherDeductionAfterTax
+    private Long holdPayment;                // CommissionSummaryEmployee.holdPayment
+    private Long heldPayment;                // CommissionSummaryEmployee.heldPayment
+    private Long actualPayment;              // CommissionSummaryEmployee.actualPayment
+    private Long previousMonthUnrecoveredBalance; // CommissionSummaryEmployee.previousMonthUnrecoveredBalance
+    private Long currentMonthRefundAmount;   // CommissionSummaryEmployee.currentMonthRefundAmount
+    private Long currentMonthUnrecoveredBalance; // CommissionSummaryEmployee.currentMonthUnrecoveredBalance
+    private String remarks;                  // CommissionSummaryEmployee.remarks
+
+    public Dto1_CommissionSummaryEmployee(CommissionSummaryEmployee entity) {
+        this.performanceMonth = entity.getPerformanceMonth();
+        this.employeeCode = entity.getEmployeeCode();
+        this.headquartersCode = entity.getHeadquartersCode();
+        this.branchCode = entity.getBranchCode();
+        this.subBranchCode = entity.getSubBranchCode();
+        this.centerCode = entity.getCenterCode();
+        this.teamCode = entity.getTeamCode();
+        this.paymentType = entity.getPaymentType();
+        this.newContractCount = entity.getNewContractCount();
+        this.newContractPremium = entity.getNewContractPremium();
+        this.maintenanceContractCount = entity.getMaintenanceContractCount();
+        this.maintenanceContractPremium = entity.getMaintenanceContractPremium();
+        this.cancellationCount = entity.getCancellationCount();
+        this.paidCommission = entity.getPaidCommission();
+        this.refundCommission = entity.getRefundCommission();
+        this.otherPaymentDeductionPreTaxCount = entity.getOtherPaymentDeductionPreTaxCount();
+        this.otherPaymentPreTax = entity.getOtherPaymentPreTax();
+        this.otherDeductionPreTax = entity.getOtherDeductionPreTax();
+        this.otherPaymentPreTaxGoods = entity.getOtherPaymentPreTaxGoods();
+        this.preTaxPayment = entity.getPreTaxPayment();
+        this.incomeTax = entity.getIncomeTax();
+        this.residentTax = entity.getResidentTax();
+        this.vatTax = entity.getVatTax();
+        this.afterTaxPayment = entity.getAfterTaxPayment();
+        this.otherPaymentDeductionAfterTaxCount = entity.getOtherPaymentDeductionAfterTaxCount();
+        this.otherPaymentAfterTax = entity.getOtherPaymentAfterTax();
+        this.otherDeductionAfterTax = entity.getOtherDeductionAfterTax();
+        this.holdPayment = entity.getHoldPayment();
+        this.heldPayment = entity.getHeldPayment();
+        this.actualPayment = entity.getActualPayment();
+        this.previousMonthUnrecoveredBalance = entity.getPreviousMonthUnrecoveredBalance();
+        this.currentMonthRefundAmount = entity.getCurrentMonthRefundAmount();
+        this.currentMonthUnrecoveredBalance = entity.getCurrentMonthUnrecoveredBalance();
+        this.remarks = entity.getRemarks();
+    }
+}

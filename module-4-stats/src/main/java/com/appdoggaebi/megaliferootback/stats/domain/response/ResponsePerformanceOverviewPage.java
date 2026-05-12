@@ -1,6 +1,6 @@
 package com.appdoggaebi.megaliferootback.stats.domain.response;
 
-import com.appdoggaebi.megaliferootback.stats.domain.dto.DtoPerformanceOverview;
+import com.appdoggaebi.megaliferootback.stats.domain.dto.Dto2_PerformanceOverview;
 import lombok.Data;
 
 import java.util.List;
@@ -10,7 +10,7 @@ public class ResponsePerformanceOverviewPage {
 
     private String message;
     private boolean result;
-    private List<DtoPerformanceOverview> content;
+    private List<Dto2_PerformanceOverview> content;
     private long totalElements;
     private int totalPages;
     private int size;

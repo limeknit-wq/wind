@@ -1,6 +1,6 @@
 package com.appdoggaebi.megaliferootback.commission.service;
 
-import com.appdoggaebi.megaliferootback.commission.domain.dto.DtoCommissionSummaryEmployee;
+import com.appdoggaebi.megaliferootback.commission.domain.dto.Dto1_CommissionSummaryEmployee;
 import com.appdoggaebi.megaliferootback.commission.domain.entity.CommissionSummaryEmployee;
 import com.appdoggaebi.megaliferootback.commission.domain.response.ResponseCommissionSummaryEmployeePage;
 import com.appdoggaebi.megaliferootback.commission.repository.CommissionSummaryEmployeeRepository;
@@ -105,8 +105,8 @@ public class CommissionSummaryService {
                         .collect(Collectors.toList());
             }
 
-            List<DtoCommissionSummaryEmployee> dtos = results.stream()
-                    .map(DtoCommissionSummaryEmployee::new).toList();
+            List<Dto1_CommissionSummaryEmployee> dtos = results.stream()
+                    .map(Dto1_CommissionSummaryEmployee::new).toList();
 
             // SY_마감_사원마스터에서 사원명/조직명 enrichment
             enrichEmployeeNames(dtos);
@@ -133,10 +133,10 @@ public class CommissionSummaryService {
     /**
      * SY_마감_사원마스터에서 사원명/조직명 enrichment
      */
-    private void enrichEmployeeNames(List<DtoCommissionSummaryEmployee> dtos) {
+    private void enrichEmployeeNames(List<Dto1_CommissionSummaryEmployee> dtos) {
         if (dtos.isEmpty()) return;
         String latestMonth = getLatestClosingMonth();
-        Set<String> empCodes = dtos.stream().map(DtoCommissionSummaryEmployee::getEmployeeCode).collect(Collectors.toSet());
+        Set<String> empCodes = dtos.stream().map(Dto1_CommissionSummaryEmployee::getEmployeeCode).collect(Collectors.toSet());
 
         // 2000건씩 청크
         List<String> codeList = new ArrayList<>(empCodes);
@@ -147,7 +147,7 @@ public class CommissionSummaryService {
                     .forEach(e -> empMap.put(e.getEmployeeCode(), e));
         }
 
-        for (DtoCommissionSummaryEmployee dto : dtos) {
+        for (Dto1_CommissionSummaryEmployee dto : dtos) {
             SyClosingEmployeeMaster emp = empMap.get(dto.getEmployeeCode());
             if (emp != null) {
                 dto.setEmployeeName(emp.getEmployeeName());
@@ -187,8 +187,8 @@ public class CommissionSummaryService {
     public ResponseCommissionSummaryEmployeePage findPersonalHistoryResponse(String employeeCode, String startMonth, String endMonth, int page, int size) {
         ResponseCommissionSummaryEmployeePage response = new ResponseCommissionSummaryEmployeePage();
         try {
-            List<DtoCommissionSummaryEmployee> dtos = findPersonalHistory(employeeCode, startMonth, endMonth)
-                    .stream().map(DtoCommissionSummaryEmployee::new).toList();
+            List<Dto1_CommissionSummaryEmployee> dtos = findPersonalHistory(employeeCode, startMonth, endMonth)
+                    .stream().map(Dto1_CommissionSummaryEmployee::new).toList();
             enrichEmployeeNames(dtos);
             int totalElements = dtos.size();
             int totalPages = (int) Math.ceil((double) totalElements / size);

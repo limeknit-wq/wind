@@ -1,6 +1,6 @@
 package com.appdoggaebi.megaliferootback.hr.domain.response;
 
-import com.appdoggaebi.megaliferootback.hr.domain.dto.DtoStoreMaster;
+import com.appdoggaebi.megaliferootback.hr.domain.dto.Dto0_StoreMaster;
 import lombok.Data;
 
 import java.util.List;
@@ -9,7 +9,7 @@ import java.util.List;
 public class ResponseStoreMasterPage {
     private String message;
     private boolean result;
-    private List<DtoStoreMaster> content;
+    private List<Dto0_StoreMaster> content;
     private long totalElements;
     private int totalPages;
     private int size;

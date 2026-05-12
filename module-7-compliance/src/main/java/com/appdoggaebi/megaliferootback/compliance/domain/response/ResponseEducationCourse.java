@@ -1,6 +1,6 @@
 package com.appdoggaebi.megaliferootback.compliance.domain.response;
 
-import com.appdoggaebi.megaliferootback.compliance.domain.dto.DtoEducationCourse;
+import com.appdoggaebi.megaliferootback.compliance.domain.dto.Dto1_EducationCourse;
 import lombok.Data;
 
 @Data
@@ -8,5 +8,5 @@ public class ResponseEducationCourse {
 
     private String message;
     private boolean result;
-    private DtoEducationCourse content;
+    private Dto1_EducationCourse content;
 }

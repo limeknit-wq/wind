@@ -1,6 +1,6 @@
 package com.appdoggaebi.megaliferootback.hr.service;
 
-import com.appdoggaebi.megaliferootback.hr.domain.dto.DtoEmployeeUserInfo;
+import com.appdoggaebi.megaliferootback.hr.domain.dto.Dto3_EmployeeUserInfo;
 import com.appdoggaebi.megaliferootback.hr.domain.entity.Employee;
 import com.appdoggaebi.megaliferootback.hr.domain.entity.EmployeeAgentCodeBusinessD;
 import com.appdoggaebi.megaliferootback.hr.domain.entity.EmployeeUserInfo;
@@ -147,7 +147,7 @@ public class AgentCodeService {
             List<EmployeeUserInfo> pageContent =
                     (start >= allResults.size()) ? List.of() : allResults.subList(start, end);
 
-            List<DtoEmployeeUserInfo> dtos = enrichWithEmployeeInfo(pageContent);
+            List<Dto3_EmployeeUserInfo> dtos = enrichWithEmployeeInfo(pageContent);
             response.setResult(true);
             response.setMessage("조회 성공");
             response.setContent(dtos);
@@ -537,7 +537,7 @@ public class AgentCodeService {
     /**
      * EmployeeUserInfo 목록에 employeeName, rankCode, storeName을 배치 조인으로 채움
      */
-    private List<DtoEmployeeUserInfo> enrichWithEmployeeInfo(List<EmployeeUserInfo> entities) {
+    private List<Dto3_EmployeeUserInfo> enrichWithEmployeeInfo(List<EmployeeUserInfo> entities) {
         Set<String> employeeCodes = entities.stream()
                 .map(EmployeeUserInfo::getEmployeeCode)
                 .filter(c -> c != null && !c.isBlank())
@@ -565,7 +565,7 @@ public class AgentCodeService {
                         .collect(Collectors.toMap(StoreMaster::getStoreCode, StoreMaster::getStoreName, (a, b) -> a));
 
         return entities.stream().map(entity -> {
-            DtoEmployeeUserInfo dto = new DtoEmployeeUserInfo(entity);
+            Dto3_EmployeeUserInfo dto = new Dto3_EmployeeUserInfo(entity);
             Employee emp = employeeMap.get(entity.getEmployeeCode());
             if (emp != null) {
                 dto.setEmployeeName(emp.getEmployeeName());

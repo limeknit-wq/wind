@@ -1,7 +1,7 @@
 package com.appdoggaebi.megaliferootback.compliance.service;
 
 import com.appdoggaebi.megaliferootback.compliance.domain.entity.FsSYNTHESIZEANALYSISV2;
-import com.appdoggaebi.megaliferootback.compliance.domain.dto.DtoRmsResult;
+import com.appdoggaebi.megaliferootback.compliance.domain.dto.Dto13_RmsResult;
 import com.appdoggaebi.megaliferootback.compliance.domain.response.ResponseRmsResultPage;
 import com.appdoggaebi.megaliferootback.compliance.repository.FsSYNTHESIZEANALYSISV2Repository;
 import lombok.RequiredArgsConstructor;
@@ -37,8 +37,8 @@ public class RmsService {
         ResponseRmsResultPage response = new ResponseRmsResultPage();
         try {
             List<FsSYNTHESIZEANALYSISV2> entities = findRmsResults(accyymm, cdBranch);
-            List<DtoRmsResult> dtoList = entities.stream()
-                    .map(DtoRmsResult::new)
+            List<Dto13_RmsResult> dtoList = entities.stream()
+                    .map(Dto13_RmsResult::new)
                     .collect(Collectors.toList());
             int totalElements = dtoList.size();
             int totalPages = (int) Math.ceil((double) totalElements / size);
@@ -77,8 +77,8 @@ public class RmsService {
         ResponseRmsResultPage response = new ResponseRmsResultPage();
         try {
             List<FsSYNTHESIZEANALYSISV2> entities = findRmsWeights(accyymm, cdBranch);
-            List<DtoRmsResult> dtoList = entities.stream()
-                    .map(DtoRmsResult::new)
+            List<Dto13_RmsResult> dtoList = entities.stream()
+                    .map(Dto13_RmsResult::new)
                     .collect(Collectors.toList());
             int totalElements = dtoList.size();
             int totalPages = (int) Math.ceil((double) totalElements / size);

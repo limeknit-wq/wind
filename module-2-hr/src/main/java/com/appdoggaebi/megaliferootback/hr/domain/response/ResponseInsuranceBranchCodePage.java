@@ -1,6 +1,6 @@
 package com.appdoggaebi.megaliferootback.hr.domain.response;
 
-import com.appdoggaebi.megaliferootback.hr.domain.dto.DtoInsuranceBranchCode;
+import com.appdoggaebi.megaliferootback.hr.domain.dto.Dto0_InsuranceBranchCode;
 import lombok.Data;
 
 import java.util.List;
@@ -9,7 +9,7 @@ import java.util.List;
 public class ResponseInsuranceBranchCodePage {
     private String message;
     private boolean result;
-    private List<DtoInsuranceBranchCode> content;
+    private List<Dto0_InsuranceBranchCode> content;
     private long totalElements;
     private int totalPages;
     private int size;

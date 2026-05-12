@@ -2,8 +2,8 @@ package com.appdoggaebi.megaliferootback.compliance.service;
 
 import com.appdoggaebi.megaliferootback.compliance.domain.entity.ComplianceEducationCourseManagement;
 import com.appdoggaebi.megaliferootback.compliance.domain.entity.ComplianceEducationCourseCompletionJ;
-import com.appdoggaebi.megaliferootback.compliance.domain.dto.DtoEducationCourse;
-import com.appdoggaebi.megaliferootback.compliance.domain.dto.DtoEducationCompletion;
+import com.appdoggaebi.megaliferootback.compliance.domain.dto.Dto1_EducationCourse;
+import com.appdoggaebi.megaliferootback.compliance.domain.dto.Dto1_EducationCompletion;
 import com.appdoggaebi.megaliferootback.compliance.domain.response.ResponseEducationCourse;
 import com.appdoggaebi.megaliferootback.compliance.domain.response.ResponseEducationCoursePage;
 import com.appdoggaebi.megaliferootback.compliance.domain.response.ResponseEducationCompletionPage;
@@ -67,8 +67,8 @@ public class EducationService {
         ResponseEducationCoursePage response = new ResponseEducationCoursePage();
         try {
             List<ComplianceEducationCourseManagement> entities = searchCourses(educationType, educationCourseName, startDate, endDate, keyword);
-            List<DtoEducationCourse> dtoList = entities.stream()
-                    .map(DtoEducationCourse::new)
+            List<Dto1_EducationCourse> dtoList = entities.stream()
+                    .map(Dto1_EducationCourse::new)
                     .collect(Collectors.toList());
             int totalElements = dtoList.size();
             int totalPages = (int) Math.ceil((double) totalElements / size);
@@ -95,7 +95,7 @@ public class EducationService {
             if (entity.isPresent()) {
                 response.setMessage("success");
                 response.setResult(true);
-                response.setContent(new DtoEducationCourse(entity.get()));
+                response.setContent(new Dto1_EducationCourse(entity.get()));
             } else {
                 response.setMessage("not found");
                 response.setResult(false);
@@ -137,8 +137,8 @@ public class EducationService {
         try {
             List<ComplianceEducationCourseCompletionJ> entities = searchCompletions(
                     educationCourseSerialNumber, employeeCode, trainingCompletedYn, keyword);
-            List<DtoEducationCompletion> dtoList = entities.stream()
-                    .map(DtoEducationCompletion::new)
+            List<Dto1_EducationCompletion> dtoList = entities.stream()
+                    .map(Dto1_EducationCompletion::new)
                     .collect(Collectors.toList());
             int totalElements = dtoList.size();
             int totalPages = (int) Math.ceil((double) totalElements / size);

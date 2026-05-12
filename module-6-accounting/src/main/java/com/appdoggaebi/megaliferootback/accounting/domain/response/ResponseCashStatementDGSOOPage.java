@@ -1,6 +1,6 @@
 package com.appdoggaebi.megaliferootback.accounting.domain.response;
 
-import com.appdoggaebi.megaliferootback.accounting.domain.dto.DtoCashStatementDGSOO;
+import com.appdoggaebi.megaliferootback.accounting.domain.dto.Dto1_CashStatement;
 import lombok.Data;
 
 import java.util.List;
@@ -9,7 +9,7 @@ import java.util.List;
 public class ResponseCashStatementDGSOOPage {
     private String message;
     private boolean result;
-    private List<DtoCashStatementDGSOO> content;
+    private List<Dto1_CashStatement.DGSOO> content;
     private long totalElements;
     private int totalPages;
     private int size;

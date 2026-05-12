@@ -1,6 +1,6 @@
 package com.appdoggaebi.megaliferootback.hr.service;
 
-import com.appdoggaebi.megaliferootback.hr.domain.dto.DtoStoreMaster;
+import com.appdoggaebi.megaliferootback.hr.domain.dto.Dto0_StoreMaster;
 import com.appdoggaebi.megaliferootback.hr.domain.entity.*;
 import com.appdoggaebi.megaliferootback.hr.repository.*;
 import jakarta.persistence.EntityManager;
@@ -105,7 +105,7 @@ public class HrGenericService {
 
         Map<String, Employee> empMap = batchEmployees(empCodes);
         // 조직 계층 enrichment (사업단/본부/지점 이름 포함)
-        Map<String, com.appdoggaebi.megaliferootback.hr.domain.dto.DtoStoreMaster> storeHierarchy =
+        Map<String, com.appdoggaebi.megaliferootback.hr.domain.dto.Dto0_StoreMaster> storeHierarchy =
                 organizationService.findStoreMastersByCodesWithHierarchy(storeCodes2);
 
         // 코드 매핑
@@ -445,7 +445,7 @@ public class HrGenericService {
         Map<String, Employee> empMap2 = batchEmployees(empCodes2);
 
         // 조직 계층 enrichment
-        Map<String, com.appdoggaebi.megaliferootback.hr.domain.dto.DtoStoreMaster> storeHierarchy =
+        Map<String, com.appdoggaebi.megaliferootback.hr.domain.dto.Dto0_StoreMaster> storeHierarchy =
                 organizationService.findStoreMastersByCodesWithHierarchy(storeCodes);
 
         List<Map<String, Object>> enriched = page.getContent().stream().map(c -> {
@@ -595,7 +595,7 @@ public class HrGenericService {
             if (isNotBlank(emp.getStoreCode())) storeCodes.add(emp.getStoreCode());
             if (isNotBlank(emp.getDirectStore())) storeCodes.add(emp.getDirectStore());
         }
-        Map<String, DtoStoreMaster> hierarchyMap = organizationService.findStoreMastersByCodesWithHierarchy(storeCodes);
+        Map<String, Dto0_StoreMaster> hierarchyMap = organizationService.findStoreMastersByCodesWithHierarchy(storeCodes);
 
         // 7) 수금계약건수: 보험사별 계약건수 합산
         Map<Integer, Integer> contractCountMap = new HashMap<>();
@@ -634,7 +634,7 @@ public class HrGenericService {
                 String lookupCode = isNotBlank(emp.getStoreCode()) ? emp.getStoreCode()
                         : (isNotBlank(emp.getDirectStore()) ? emp.getDirectStore() : null);
                 if (lookupCode != null) {
-                    DtoStoreMaster dto = hierarchyMap.get(lookupCode);
+                    Dto0_StoreMaster dto = hierarchyMap.get(lookupCode);
                     if (dto != null) {
                         buName = dto.getBusinessUnitName() != null ? dto.getBusinessUnitName() : "";
                         hqName = dto.getHeadquartersName() != null ? dto.getHeadquartersName() : "";

@@ -1,6 +1,6 @@
 package com.appdoggaebi.megaliferootback.commission.domain.response;
 
-import com.appdoggaebi.megaliferootback.commission.domain.dto.DtoCommissionAccumulation;
+import com.appdoggaebi.megaliferootback.commission.domain.dto.Dto1_CommissionAccumulation;
 import lombok.Data;
 
 import java.util.List;
@@ -9,7 +9,7 @@ import java.util.List;
 public class ResponseCommissionAccumulationPage {
     private String message;
     private boolean result;
-    private List<DtoCommissionAccumulation> content;
+    private List<Dto1_CommissionAccumulation> content;
     private long totalElements;
     private int totalPages;
     private int size;

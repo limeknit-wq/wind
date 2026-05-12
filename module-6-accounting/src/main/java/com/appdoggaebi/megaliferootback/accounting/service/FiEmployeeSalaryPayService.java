@@ -1,6 +1,6 @@
 package com.appdoggaebi.megaliferootback.accounting.service;
 
-import com.appdoggaebi.megaliferootback.accounting.domain.dto.DtoFiEmployeeSalaryPay;
+import com.appdoggaebi.megaliferootback.accounting.domain.dto.Dto2_FiEmployeeSalaryPay;
 import com.appdoggaebi.megaliferootback.accounting.domain.entity.FiEMPLOYEESALARYPay;
 import com.appdoggaebi.megaliferootback.accounting.domain.response.ResponseFiEmployeeSalaryPayPage;
 import com.appdoggaebi.megaliferootback.accounting.repository.FiEMPLOYEESALARYPayRepository;
@@ -50,8 +50,8 @@ public class FiEmployeeSalaryPayService {
                                                           int page, int size) {
         ResponseFiEmployeeSalaryPayPage response = new ResponseFiEmployeeSalaryPayPage();
         try {
-            List<DtoFiEmployeeSalaryPay> dtos = findAll(payYymm, cdDept)
-                    .stream().map(DtoFiEmployeeSalaryPay::new).toList();
+            List<Dto2_FiEmployeeSalaryPay> dtos = findAll(payYymm, cdDept)
+                    .stream().map(Dto2_FiEmployeeSalaryPay::new).toList();
 
             int totalElements = dtos.size();
             int totalPages = (int) Math.ceil((double) totalElements / size);

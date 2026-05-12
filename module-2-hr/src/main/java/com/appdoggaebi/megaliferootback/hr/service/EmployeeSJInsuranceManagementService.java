@@ -1,6 +1,6 @@
 package com.appdoggaebi.megaliferootback.hr.service;
 
-import com.appdoggaebi.megaliferootback.hr.domain.dto.DtoEmployeeSJInsuranceManagement;
+import com.appdoggaebi.megaliferootback.hr.domain.dto.Dto4_EmployeeSJInsuranceManagement;
 import com.appdoggaebi.megaliferootback.hr.domain.entity.EmployeeSJInsuranceManagement;
 import com.appdoggaebi.megaliferootback.hr.domain.response.ResponseEmployeeSJInsuranceManagementPage;
 import com.appdoggaebi.megaliferootback.hr.repository.EmployeeSJInsuranceManagementRepository;
@@ -57,8 +57,8 @@ public class EmployeeSJInsuranceManagementService {
                                                                      int page, int size) {
         ResponseEmployeeSJInsuranceManagementPage response = new ResponseEmployeeSJInsuranceManagementPage();
         try {
-            List<DtoEmployeeSJInsuranceManagement> dtos = findAll(employeeCode, category, progressStatus)
-                    .stream().map(DtoEmployeeSJInsuranceManagement::new).toList();
+            List<Dto4_EmployeeSJInsuranceManagement> dtos = findAll(employeeCode, category, progressStatus)
+                    .stream().map(Dto4_EmployeeSJInsuranceManagement::new).toList();
 
             int totalElements = dtos.size();
             int totalPages = (int) Math.ceil((double) totalElements / size);

@@ -1,6 +1,6 @@
 package com.appdoggaebi.megaliferootback.stats.domain.response;
 
-import com.appdoggaebi.megaliferootback.stats.domain.dto.DtoDailyReport;
+import com.appdoggaebi.megaliferootback.stats.domain.dto.Dto0_DailyReport;
 import lombok.Data;
 
 import java.util.List;
@@ -10,7 +10,7 @@ public class ResponseDailyReportPage {
 
     private String message;
     private boolean result;
-    private List<DtoDailyReport> content;
+    private List<Dto0_DailyReport> content;
     private long totalElements;
     private int totalPages;
     private int size;

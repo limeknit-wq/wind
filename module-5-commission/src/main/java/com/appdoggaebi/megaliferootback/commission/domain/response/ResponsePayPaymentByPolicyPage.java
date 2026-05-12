@@ -1,6 +1,6 @@
 package com.appdoggaebi.megaliferootback.commission.domain.response;
 
-import com.appdoggaebi.megaliferootback.commission.domain.dto.DtoPayPaymentByPolicy;
+import com.appdoggaebi.megaliferootback.commission.domain.dto.Dto1_PayPaymentByPolicy;
 import lombok.Data;
 
 import java.util.List;
@@ -9,7 +9,7 @@ import java.util.List;
 public class ResponsePayPaymentByPolicyPage {
     private String message;
     private boolean result;
-    private List<DtoPayPaymentByPolicy> content;
+    private List<Dto1_PayPaymentByPolicy> content;
     private long totalElements;
     private int totalPages;
     private int size;

@@ -533,7 +533,7 @@ public class HrGenericController {
                 .map(StoreInsuranceCompanyJSApplication::getStoreCode)
                 .filter(Objects::nonNull)
                 .collect(Collectors.toSet());
-        Map<String, com.appdoggaebi.megaliferootback.hr.domain.dto.DtoStoreMaster> storeMap =
+        Map<String, com.appdoggaebi.megaliferootback.hr.domain.dto.Dto0_StoreMaster> storeMap =
                 organizationService.findStoreMastersByCodesWithHierarchy(allStoreCodes);
 
         // 보험사코드→보험사명 매핑

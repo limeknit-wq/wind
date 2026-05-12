@@ -1,6 +1,6 @@
 package com.appdoggaebi.megaliferootback.commission.domain.response;
 
-import com.appdoggaebi.megaliferootback.commission.domain.dto.DtoPaySettlementOCh;
+import com.appdoggaebi.megaliferootback.commission.domain.dto.Dto0_PaySettlementOCh;
 import lombok.Data;
 
 import java.util.List;
@@ -9,7 +9,7 @@ import java.util.List;
 public class ResponsePaySettlementOChPage {
     private String message;
     private boolean result;
-    private List<DtoPaySettlementOCh> content;
+    private List<Dto0_PaySettlementOCh> content;
     private long totalElements;
     private int totalPages;
     private int size;

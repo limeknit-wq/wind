@@ -1,6 +1,6 @@
 package com.appdoggaebi.megaliferootback.commission.service;
 
-import com.appdoggaebi.megaliferootback.commission.domain.dto.DtoCommissionPaymentBranchSummary;
+import com.appdoggaebi.megaliferootback.commission.domain.dto.Dto4_CommissionPaymentBranchSummary;
 import com.appdoggaebi.megaliferootback.commission.domain.entity.CommissionPaymentBranchSummary;
 import com.appdoggaebi.megaliferootback.commission.domain.response.ResponseCommissionPaymentBranchSummaryPage;
 import com.appdoggaebi.megaliferootback.commission.repository.CommissionPaymentBranchSummaryRepository;
@@ -57,8 +57,8 @@ public class CommissionPaymentBranchSummaryService {
                                                                       int page, int size) {
         ResponseCommissionPaymentBranchSummaryPage response = new ResponseCommissionPaymentBranchSummaryPage();
         try {
-            List<DtoCommissionPaymentBranchSummary> dtos = findAll(performanceMonth, employeeCode, category)
-                    .stream().map(DtoCommissionPaymentBranchSummary::new).toList();
+            List<Dto4_CommissionPaymentBranchSummary> dtos = findAll(performanceMonth, employeeCode, category)
+                    .stream().map(Dto4_CommissionPaymentBranchSummary::new).toList();
 
             int totalElements = dtos.size();
             int totalPages = (int) Math.ceil((double) totalElements / size);

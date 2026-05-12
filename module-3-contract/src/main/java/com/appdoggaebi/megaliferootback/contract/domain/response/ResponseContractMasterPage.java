@@ -1,6 +1,6 @@
 package com.appdoggaebi.megaliferootback.contract.domain.response;
 
-import com.appdoggaebi.megaliferootback.contract.domain.dto.DtoContractMaster;
+import com.appdoggaebi.megaliferootback.contract.domain.dto.Dto0_ContractMaster;
 import lombok.Data;
 
 import java.util.List;
@@ -10,7 +10,7 @@ public class ResponseContractMasterPage {
 
     private String message;
     private boolean result;
-    private List<DtoContractMaster> content;
+    private List<Dto0_ContractMaster> content;
     private long totalElements;
     private int totalPages;
     private int size;

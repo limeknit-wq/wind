@@ -1,6 +1,6 @@
 package com.appdoggaebi.megaliferootback.accounting.domain.response;
 
-import com.appdoggaebi.megaliferootback.accounting.domain.dto.DtoFcAccountTransfer;
+import com.appdoggaebi.megaliferootback.accounting.domain.dto.Dto0_FcAccountTransfer;
 import lombok.Data;
 
 import java.util.List;
@@ -9,6 +9,6 @@ import java.util.List;
 public class ResponseFcAccountTransferPage {
     private String message;
     private boolean result;
-    private List<DtoFcAccountTransfer> content;
+    private List<Dto0_FcAccountTransfer> content;
     private long totalElements;
 }

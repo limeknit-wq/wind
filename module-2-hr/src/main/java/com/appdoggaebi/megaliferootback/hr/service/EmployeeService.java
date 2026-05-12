@@ -1,7 +1,7 @@
 package com.appdoggaebi.megaliferootback.hr.service;
 
-import com.appdoggaebi.megaliferootback.hr.domain.dto.DtoEmployee;
-import com.appdoggaebi.megaliferootback.hr.domain.dto.DtoStoreMaster;
+import com.appdoggaebi.megaliferootback.hr.domain.dto.Dto3_Employee;
+import com.appdoggaebi.megaliferootback.hr.domain.dto.Dto0_StoreMaster;
 import com.appdoggaebi.megaliferootback.hr.domain.entity.Employee;
 import com.appdoggaebi.megaliferootback.hr.domain.entity.StoreMaster;
 import com.appdoggaebi.megaliferootback.hr.domain.response.ResponseEmployee;
@@ -160,7 +160,7 @@ public class EmployeeService {
                 spec = spec.and((root, query, cb) -> cb.lessThanOrEqualTo(root.get(field), dt));
             }
             Page<Employee> page = employeeRepository.findAll(spec, pageable);
-            List<DtoEmployee> dtos = enrichWithStoreNames(page.getContent());
+            List<Dto3_Employee> dtos = enrichWithStoreNames(page.getContent());
             response.setResult(true);
             response.setMessage("조회 성공");
             response.setContent(dtos);
@@ -184,7 +184,7 @@ public class EmployeeService {
         try {
             Employee entity = findByEmployeeCode(employeeCode).orElse(null);
             if (entity != null) {
-                DtoEmployee dto = new DtoEmployee(entity);
+                Dto3_Employee dto = new Dto3_Employee(entity);
                 if (entity.getStoreCode() != null) {
                     storeMasterRepository.findById(entity.getStoreCode())
                             .ifPresent(s -> dto.setStoreName(s.getStoreName()));
@@ -282,7 +282,7 @@ public class EmployeeService {
             };
 
             Page<Employee> page = employeeRepository.findAll(spec, pageable);
-            List<DtoEmployee> dtos = enrichForStatusGrid(page.getContent());
+            List<Dto3_Employee> dtos = enrichForStatusGrid(page.getContent());
             response.setResult(true);
             response.setMessage("조회 성공");
             response.setContent(dtos);
@@ -301,7 +301,7 @@ public class EmployeeService {
     /**
      * Employee 목록에 storeName + rankName을 배치 조인으로 채움
      */
-    private List<DtoEmployee> enrichWithStoreNames(List<Employee> employees) {
+    private List<Dto3_Employee> enrichWithStoreNames(List<Employee> employees) {
         Set<String> storeCodes = employees.stream()
                 .map(Employee::getStoreCode)
                 .filter(c -> c != null && !c.isBlank())
@@ -315,7 +315,7 @@ public class EmployeeService {
         Map<String, String> rankNameMap = loadRankNameMap();
 
         return employees.stream().map(emp -> {
-            DtoEmployee dto = new DtoEmployee(emp);
+            Dto3_Employee dto = new Dto3_Employee(emp);
             if (emp.getStoreCode() != null) {
                 dto.setStoreName(storeNameMap.getOrDefault(emp.getStoreCode(), ""));
             }
@@ -331,11 +331,11 @@ public class EmployeeService {
      * Fiddler SawonList 기준: 조직명, 협회정보, 영업게시일, 유치사원명 등
      */
     @SuppressWarnings("unchecked")
-    private List<DtoEmployee> enrichForStatusGrid(List<Employee> employees) {
+    private List<Dto3_Employee> enrichForStatusGrid(List<Employee> employees) {
         if (employees.isEmpty()) return List.of();
 
         // 1. 기본 DTO 생성 + storeName + rankName (기존 로직)
-        List<DtoEmployee> dtos = enrichWithStoreNames(employees);
+        List<Dto3_Employee> dtos = enrichWithStoreNames(employees);
 
         // 2. 사원코드 목록 추출
         List<String> empCodes = employees.stream()
@@ -382,7 +382,7 @@ public class EmployeeService {
             }
 
             // 5. DTO에 매핑 + 조직 트리 탐색으로 조직명 채우기 + 코드→한글명
-            for (DtoEmployee dto : dtos) {
+            for (Dto3_Employee dto : dtos) {
                 // 조직명: 직상점포 → 트리 상위 탐색
                 String directStore = dto.getDirectStore();
                 if (directStore != null && !directStore.isBlank()) {
@@ -440,7 +440,7 @@ public class EmployeeService {
      * 직상점포에서 트리를 타고 올라가며 조직 계층명 (사업단, 본부, 지점, 센터, 팀) 채우기
      * 점포레벨: 0=그룹(메가(주)), 1=사업단(메가라이프), 2=본부(씨제이N본부), 4=지점, 5=센터/팀
      */
-    private void resolveOrgHierarchy(DtoEmployee dto, String startCode, Map<String, String[]> storeMap) {
+    private void resolveOrgHierarchy(Dto3_Employee dto, String startCode, Map<String, String[]> storeMap) {
         // 직상점포(센터) 이름
         String[] startStore = storeMap.get(startCode);
         if (startStore == null) return;
@@ -499,7 +499,7 @@ public class EmployeeService {
     /**
      * 사원_상세2 + 사원_계좌정보에서 추가 필드 조회하여 DTO에 채움
      */
-    private void enrichFromSubTables(DtoEmployee dto, String employeeCode) {
+    private void enrichFromSubTables(Dto3_Employee dto, String employeeCode) {
         try {
             // 사원_상세2: 협회등록일/말소일, 자격구분, 경력, 보험사, 교육이수 등
             @SuppressWarnings("unchecked")

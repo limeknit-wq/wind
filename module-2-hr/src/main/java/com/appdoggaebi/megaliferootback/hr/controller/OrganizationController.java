@@ -1,9 +1,8 @@
 package com.appdoggaebi.megaliferootback.hr.controller;
 
-import com.appdoggaebi.megaliferootback.hr.domain.dto.DtoAssociationBranchStatus;
-import com.appdoggaebi.megaliferootback.hr.domain.dto.DtoBranchContactNetwork;
-import com.appdoggaebi.megaliferootback.hr.domain.dto.DtoBranchGSApplication;
-import com.appdoggaebi.megaliferootback.hr.domain.dto.DtoBusinessUnitContactNetwork;
+import com.appdoggaebi.megaliferootback.hr.domain.dto.Dto0_AssociationBranchStatus;
+import com.appdoggaebi.megaliferootback.hr.domain.dto.Dto1_BranchGSApplication;
+import com.appdoggaebi.megaliferootback.hr.domain.dto.Dto0_ContactNetwork;
 import com.appdoggaebi.megaliferootback.hr.domain.response.*;
 import com.appdoggaebi.megaliferootback.hr.service.OrganizationService;
 import lombok.RequiredArgsConstructor;
@@ -102,7 +101,7 @@ public class OrganizationController {
      * 지점연락망 조회 (insaorg:OrgCmpPgm_s)
      */
     @GetMapping("/branch-contacts")
-    public ResponseGenericPage<DtoBranchContactNetwork> getBranchContactNetwork(
+    public ResponseGenericPage<Dto0_ContactNetwork.Branch> getBranchContactNetwork(
             @RequestParam(required = false) String storeCode) {
         return organizationService.findBranchContactNetworkResponse(storeCode);
     }
@@ -111,7 +110,7 @@ public class OrganizationController {
      * 사업단연락망 조회 (insaorg:OrgCmpPgm_s1)
      */
     @GetMapping("/business-unit-contacts")
-    public ResponseGenericPage<DtoBusinessUnitContactNetwork> getBusinessUnitContactNetwork(
+    public ResponseGenericPage<Dto0_ContactNetwork.BusinessUnit> getBusinessUnitContactNetwork(
             @RequestParam(required = false) String storeCode) {
         return organizationService.findBusinessUnitContactNetworkResponse(storeCode);
     }
@@ -120,7 +119,7 @@ public class OrganizationController {
      * 개설/변경/폐점 신청 조회 (insaorg:OrgRequestPgm_s)
      */
     @GetMapping("/gs-applications")
-    public ResponseGenericPage<DtoBranchGSApplication> getBranchGSApplications(
+    public ResponseGenericPage<Dto1_BranchGSApplication> getBranchGSApplications(
             @RequestParam(required = false) String headquartersCode,
             @RequestParam(required = false) String branchCode,
             @RequestParam(required = false) String applicationYear,
@@ -134,7 +133,7 @@ public class OrganizationController {
      * 협회 지점현황 조회 (insaorg:OrgCmpPgm_HYList)
      */
     @GetMapping("/association-branches")
-    public ResponseGenericPage<DtoAssociationBranchStatus> getAssociationBranchStatus(
+    public ResponseGenericPage<Dto0_AssociationBranchStatus> getAssociationBranchStatus(
             @RequestParam(required = false) String storeCode,
             @RequestParam(required = false) String associationRegisteredYn) {
         return organizationService.findAssociationBranchStatusResponse(storeCode, associationRegisteredYn);

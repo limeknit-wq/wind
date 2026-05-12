@@ -1,10 +1,10 @@
 package com.appdoggaebi.megaliferootback.accounting.service;
 
-import com.appdoggaebi.megaliferootback.accounting.domain.dto.DtoFcAccountTransfer;
-import com.appdoggaebi.megaliferootback.accounting.domain.dto.DtoFpAccount;
-import com.appdoggaebi.megaliferootback.accounting.domain.dto.DtoTransfer;
-import com.appdoggaebi.megaliferootback.accounting.domain.dto.DtoTransferAccount;
-import com.appdoggaebi.megaliferootback.accounting.domain.dto.DtoTransferClose;
+import com.appdoggaebi.megaliferootback.accounting.domain.dto.Dto0_FcAccountTransfer;
+import com.appdoggaebi.megaliferootback.accounting.domain.dto.Dto2_FpAccount;
+import com.appdoggaebi.megaliferootback.accounting.domain.dto.Dto0_Transfer;
+import com.appdoggaebi.megaliferootback.accounting.domain.dto.Dto0_TransferAccount;
+import com.appdoggaebi.megaliferootback.accounting.domain.dto.Dto3_TransferClose;
 import com.appdoggaebi.megaliferootback.accounting.domain.entity.FiFPPREMIUMTRANSFER;
 import com.appdoggaebi.megaliferootback.accounting.domain.entity.FiFpACCOUNT;
 import com.appdoggaebi.megaliferootback.accounting.domain.entity.FiTRANSFERCLOSE;
@@ -173,11 +173,11 @@ public class AccountTransferService {
                     storeMasterRepository.findAllById(allStoreCodes).stream()
                             .collect(Collectors.toMap(StoreMaster::getStoreCode, StoreMaster::getStoreName, (a, b) -> a));
 
-            List<DtoTransfer> dtos = transfers.stream().map(t -> {
+            List<Dto0_Transfer> dtos = transfers.stream().map(t -> {
                 HuPERSON p = personMap.get(t.getNoEmp());
-                DtoTransfer dto;
+                Dto0_Transfer dto;
                 if (p != null) {
-                    dto = new DtoTransfer(t, p.getYnRetire(),
+                    dto = new Dto0_Transfer(t, p.getYnRetire(),
                             p.getCdDept00(), p.getCdDept05(), p.getCdDept06(), p.getCdDept08());
                     dto.setHeadquartersName(storeNameMap.getOrDefault(p.getCdDept05(), ""));
                     dto.setBranchName(storeNameMap.getOrDefault(p.getCdDept06(), ""));
@@ -185,7 +185,7 @@ public class AccountTransferService {
                     dto.setAppointDate(p.getDtCoent());
                     dto.setDismissDate(p.getDtRetire());
                 } else {
-                    dto = new DtoTransfer(t);
+                    dto = new Dto0_Transfer(t);
                 }
                 // 본사보류 여부 파생
                 dto.setHoldStatus(t.getBonsaholdAmt() != null && t.getBonsaholdAmt() > 0 ? "보류" : "정상");
@@ -239,7 +239,7 @@ public class AccountTransferService {
             if (entity != null) {
                 response.setResult(true);
                 response.setMessage("조회 성공");
-                response.setContent(new DtoTransferAccount(entity));
+                response.setContent(new Dto0_TransferAccount(entity));
             } else {
                 response.setResult(false);
                 response.setMessage("계좌 정보를 찾을 수 없습니다.");
@@ -258,8 +258,8 @@ public class AccountTransferService {
     public ResponseTransferClosePage findTransferCloseResponse(String accyymm) {
         ResponseTransferClosePage response = new ResponseTransferClosePage();
         try {
-            List<DtoTransferClose> dtos = findTransferClose(accyymm)
-                    .stream().map(DtoTransferClose::new).toList();
+            List<Dto3_TransferClose> dtos = findTransferClose(accyymm)
+                    .stream().map(Dto3_TransferClose::new).toList();
             response.setResult(true);
             response.setMessage("조회 성공");
             response.setContent(dtos);
@@ -314,7 +314,7 @@ public class AccountTransferService {
                             .collect(Collectors.toMap(StoreMaster::getStoreCode, StoreMaster::getStoreName, (a, b) -> a));
 
             final Set<String> finalTargetStoreCodes = targetStoreCodes;
-            List<DtoFpAccount> dtos = accounts.stream()
+            List<Dto2_FpAccount> dtos = accounts.stream()
                     .filter(acct -> {
                         if (finalTargetStoreCodes.isEmpty()) return true;
                         HuPERSON p = personMap.get(acct.getNoEmp());
@@ -323,7 +323,7 @@ public class AccountTransferService {
                         return finalTargetStoreCodes.contains(p.getCdDept());
                     })
                     .map(acct -> {
-                        DtoFpAccount dto = new DtoFpAccount();
+                        Dto2_FpAccount dto = new Dto2_FpAccount();
                         dto.setNoEmp(acct.getNoEmp());
                         dto.setAccountnum(acct.getAccountnum());
                         dto.setBanknm(acct.getBanknm());
@@ -431,7 +431,7 @@ public class AccountTransferService {
             final Set<String> finalTargetStoreCodes = targetStoreCodes;
 
             // 7. DTO 변환 + 필터
-            List<DtoFcAccountTransfer> dtos = summaries.stream()
+            List<Dto0_FcAccountTransfer> dtos = summaries.stream()
                     .filter(s -> {
                         // 조직 필터
                         if (!finalTargetStoreCodes.isEmpty()) {
@@ -445,7 +445,7 @@ public class AccountTransferService {
                         return true;
                     })
                     .map(s -> {
-                        DtoFcAccountTransfer dto = new DtoFcAccountTransfer();
+                        Dto0_FcAccountTransfer dto = new Dto0_FcAccountTransfer();
                         dto.setPerformanceDate(s.getPerformanceMonth());
                         dto.setEmployeeCode(s.getEmployeeCode());
                         dto.setPreTaxPayment(s.getPreTaxPayment());

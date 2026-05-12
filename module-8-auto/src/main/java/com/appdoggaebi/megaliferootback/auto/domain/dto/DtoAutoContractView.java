@@ -3,7 +3,7 @@ package com.appdoggaebi.megaliferootback.auto.domain.dto;
 import lombok.Data;
 
 /**
- * 자동차 계약 목록 조회용 DTO (사원마스터/점포마스터 JOIN 포함)
+ * 자동차 계약 목록 조회용 DTO
  */
 @Data
 public class DtoAutoContractView {
@@ -43,7 +43,7 @@ public class DtoAutoContractView {
     private String grade;
     private Long vehicleValue;
 
-    // ── JOIN 필드 (사원마스터$$ + 점포마스터) ──
+    // ── JOIN 필드 ──
     private String collectionEmployeeName;
     private String collectionStoreCode;
     private String collectionStoreName;

@@ -4,10 +4,10 @@ import com.appdoggaebi.megaliferootback.compliance.domain.entity.RiskComplaintMa
 import com.appdoggaebi.megaliferootback.compliance.domain.entity.RiskInsuranceCompanyComplaint;
 import com.appdoggaebi.megaliferootback.compliance.domain.entity.RiskImperfectSales;
 import com.appdoggaebi.megaliferootback.compliance.domain.entity.FsIMPERFECTSALES;
-import com.appdoggaebi.megaliferootback.compliance.domain.dto.DtoComplaint;
-import com.appdoggaebi.megaliferootback.compliance.domain.dto.DtoInsuranceCompanyComplaint;
-import com.appdoggaebi.megaliferootback.compliance.domain.dto.DtoImperfectSales;
-import com.appdoggaebi.megaliferootback.compliance.domain.dto.DtoImperfectSalesStats;
+import com.appdoggaebi.megaliferootback.compliance.domain.dto.Dto2_Complaint;
+import com.appdoggaebi.megaliferootback.compliance.domain.dto.Dto2_InsuranceCompanyComplaint;
+import com.appdoggaebi.megaliferootback.compliance.domain.dto.Dto3_ImperfectSales;
+import com.appdoggaebi.megaliferootback.compliance.domain.dto.Dto3_ImperfectSalesStats;
 import com.appdoggaebi.megaliferootback.compliance.domain.response.ResponseComplaint;
 import com.appdoggaebi.megaliferootback.compliance.domain.response.ResponseComplaintPage;
 import com.appdoggaebi.megaliferootback.compliance.domain.response.ResponseInsuranceCompanyComplaint;
@@ -124,8 +124,8 @@ public class ComplaintService {
         ResponseComplaintPage response = new ResponseComplaintPage();
         try {
             List<RiskComplaintManagement> entities = searchComplaints(status, complaintCategory, employeeCode, startDate, endDate, keyword);
-            List<DtoComplaint> dtoList = entities.stream()
-                    .map(DtoComplaint::new)
+            List<Dto2_Complaint> dtoList = entities.stream()
+                    .map(Dto2_Complaint::new)
                     .collect(Collectors.toList());
             int totalElements = dtoList.size();
             int totalPages = (int) Math.ceil((double) totalElements / size);
@@ -152,7 +152,7 @@ public class ComplaintService {
             if (entity.isPresent()) {
                 response.setMessage("success");
                 response.setResult(true);
-                response.setContent(new DtoComplaint(entity.get()));
+                response.setContent(new Dto2_Complaint(entity.get()));
             } else {
                 response.setMessage("not found");
                 response.setResult(false);
@@ -171,7 +171,7 @@ public class ComplaintService {
             RiskComplaintManagement saved = registerComplaint(complaint);
             response.setMessage("success");
             response.setResult(true);
-            response.setContent(new DtoComplaint(saved));
+            response.setContent(new Dto2_Complaint(saved));
         } catch (Exception e) {
             response.setMessage("error: " + e.getMessage());
             response.setResult(false);
@@ -186,7 +186,7 @@ public class ComplaintService {
             RiskComplaintManagement updated = updateComplaintStatus(id, status);
             response.setMessage("success");
             response.setResult(true);
-            response.setContent(new DtoComplaint(updated));
+            response.setContent(new Dto2_Complaint(updated));
         } catch (Exception e) {
             response.setMessage("error: " + e.getMessage());
             response.setResult(false);
@@ -241,8 +241,8 @@ public class ComplaintService {
         try {
             List<RiskInsuranceCompanyComplaint> entities = searchInsuranceComplaints(
                     employeeCode, insuranceCompanyCode, complaintCategory, processingCategory, startDate, endDate, keyword);
-            List<DtoInsuranceCompanyComplaint> dtoList = entities.stream()
-                    .map(DtoInsuranceCompanyComplaint::new)
+            List<Dto2_InsuranceCompanyComplaint> dtoList = entities.stream()
+                    .map(Dto2_InsuranceCompanyComplaint::new)
                     .collect(Collectors.toList());
             int totalElements = dtoList.size();
             int totalPages = (int) Math.ceil((double) totalElements / size);
@@ -269,7 +269,7 @@ public class ComplaintService {
             RiskInsuranceCompanyComplaint saved = registerInsuranceComplaint(complaint);
             response.setMessage("success");
             response.setResult(true);
-            response.setContent(new DtoInsuranceCompanyComplaint(saved));
+            response.setContent(new Dto2_InsuranceCompanyComplaint(saved));
         } catch (Exception e) {
             response.setMessage("error: " + e.getMessage());
             response.setResult(false);
@@ -315,8 +315,8 @@ public class ComplaintService {
         try {
             List<RiskImperfectSales> entities = searchImperfectSales(employeeCode, insuranceCompanyCode,
                     imperfectType, imperfectStatus, startDate, endDate, keyword);
-            List<DtoImperfectSales> dtoList = entities.stream()
-                    .map(DtoImperfectSales::new)
+            List<Dto3_ImperfectSales> dtoList = entities.stream()
+                    .map(Dto3_ImperfectSales::new)
                     .collect(Collectors.toList());
             int totalElements = dtoList.size();
             int totalPages = (int) Math.ceil((double) totalElements / size);
@@ -355,8 +355,8 @@ public class ComplaintService {
         ResponseImperfectSalesStatsPage response = new ResponseImperfectSalesStatsPage();
         try {
             List<FsIMPERFECTSALES> entities = findImperfectSalesStats(accyymm, cdBranch);
-            List<DtoImperfectSalesStats> dtoList = entities.stream()
-                    .map(DtoImperfectSalesStats::new)
+            List<Dto3_ImperfectSalesStats> dtoList = entities.stream()
+                    .map(Dto3_ImperfectSalesStats::new)
                     .collect(Collectors.toList());
             int totalElements = dtoList.size();
             int totalPages = (int) Math.ceil((double) totalElements / size);

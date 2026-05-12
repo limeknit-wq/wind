@@ -1,6 +1,6 @@
 package com.appdoggaebi.megaliferootback.commission.domain.response;
 
-import com.appdoggaebi.megaliferootback.commission.domain.dto.DtoPayBusinessSDDeclaration;
+import com.appdoggaebi.megaliferootback.commission.domain.dto.Dto3_PayBusinessSDDeclaration;
 import lombok.Data;
 
 import java.util.List;
@@ -9,7 +9,7 @@ import java.util.List;
 public class ResponsePayBusinessSDDeclarationPage {
     private String message;
     private boolean result;
-    private List<DtoPayBusinessSDDeclaration> content;
+    private List<Dto3_PayBusinessSDDeclaration> content;
     private long totalElements;
     private int totalPages;
     private int size;
