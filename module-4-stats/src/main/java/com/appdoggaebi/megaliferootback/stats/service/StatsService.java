@@ -3176,58 +3176,75 @@ public class StatsService {
                 storeCode, contractDateFrom, contractDateTo, insurerCode, insurerType,
                 contractStatus, paymentMethod, productType);
 
+        long t0 = System.currentTimeMillis();
         if (!StringUtils.hasText(contractDateFrom)) return List.of();
-        String from = contractDateFrom.replace("-", "");
-        String to = StringUtils.hasText(contractDateTo) ? contractDateTo.replace("-", "") : from;
-
-        String perfMonth = toPerformanceMonth(from);
+        String perfMonth = toPerformanceMonth(contractDateFrom);
         if (perfMonth == null) return List.of();
 
-        // 마감 스냅샷 기반 사원코드 resolve + FC + 계약일자 + ISR 필터
-        Set<String> empCodes = resolveEmployeeCodes(storeCode, perfMonth);
-        List<CommissionDetailEmployee> details = fetchCommissionDetails(perfMonth, empCodes, null)
-                .stream()
-                .filter(d -> "FC".equals(d.getCommissionType()))
-                .collect(Collectors.toList());
-        details = filterByContractDateRange(details, from, to);
+        String from = contractDateFrom.replace("-", "");
+        String to = StringUtils.hasText(contractDateTo) ? contractDateTo.replace("-", "") : from;
+        // YYYYMM → YYYYMMDD 변환
+        if (from.length() == 6) from = from + "01";
+        String toMonth = to.length() == 6 ? to : to.substring(0, 6);
+        String toForContracts = calcLastDayOfMonth(toMonth);
+
+        // 사원코드: 현재 org + 마감스냅샷 합집합 (업적총괄/보험사별현황과 동일)
+        Set<String> empCodes = resolveEmployeeCodesCurrentOrg(storeCode);
+        long t1 = System.currentTimeMillis();
+        log.info("[PERF-DeptRank] resolveEmployeeCodesCurrentOrg: {}ms, empCodes={}", t1 - t0,
+                empCodes != null ? empCodes.size() : "null");
+
+        List<SyClosingEmployeeMaster> snapshotEmployees = getSnapshotEmployees(storeCode, perfMonth);
+        if (snapshotEmployees != null) {
+            Set<String> snapshotCodes = new HashSet<>();
+            for (SyClosingEmployeeMaster se : snapshotEmployees) {
+                snapshotCodes.add(se.getEmployeeCode());
+            }
+            if (empCodes == null) {
+                empCodes = snapshotCodes;
+            } else {
+                empCodes.addAll(snapshotCodes);
+            }
+        }
+        long t2 = System.currentTimeMillis();
+        log.info("[PERF-DeptRank] getSnapshotEmployees: {}ms, total empCodes={}", t2 - t1,
+                empCodes != null ? empCodes.size() : "null");
+
+        // ContractMaster 기반 조회 (영업일보/보험사별실적순위와 동일 — 납입주기+계약상태 필터 포함)
+        List<ContractMaster> currentCM = fetchContractsForRanking(empCodes, from, toForContracts, true);
+        long t3 = System.currentTimeMillis();
+        log.info("[PERF-DeptRank] fetchContractsForRanking: {}ms, CM={}건", t3 - t2, currentCM.size());
+
+        // 보험사코드 필터
         if (StringUtils.hasText(insurerCode)) {
-            details = details.stream()
-                    .filter(d -> insurerCode.equals(d.getPartnerCompany()))
+            currentCM = currentCM.stream()
+                    .filter(c -> insurerCode.equals(c.getInsuranceCompanyCode()))
                     .collect(Collectors.toList());
         }
         // 보험사 유형 필터 (생보/손보)
-        if (StringUtils.hasText(insurerType)) {
-            if ("생보".equals(insurerType)) {
-                details = details.stream().filter(d -> isLifeInsurance(d.getPartnerCompany())).collect(Collectors.toList());
-            } else if ("손보".equals(insurerType)) {
-                details = details.stream().filter(d -> isNonLifeInsurance(d.getPartnerCompany())).collect(Collectors.toList());
-            }
-        }
-        // 계약상태 필터
-        if (StringUtils.hasText(contractStatus)) {
-            details = details.stream()
-                    .filter(d -> contractStatus.equals(d.getContractStatus()))
-                    .collect(Collectors.toList());
-        }
-        // 납입방법 필터
-        if (StringUtils.hasText(paymentMethod)) {
-            details = details.stream()
-                    .filter(d -> paymentMethod.equals(d.getPaymentMethod()))
-                    .collect(Collectors.toList());
+        if (StringUtils.hasText(insurerType) && !StringUtils.hasText(insurerCode)) {
+            currentCM = currentCM.stream().filter(c -> {
+                if ("생보".equals(insurerType)) return isLifeInsurance(c.getInsuranceCompanyCode());
+                if ("손보".equals(insurerType)) return isNonLifeInsurance(c.getInsuranceCompanyCode());
+                return true;
+            }).collect(Collectors.toList());
         }
         // 상품구분 필터
         if (StringUtils.hasText(productType)) {
-            details = details.stream()
-                    .filter(d -> productType.equals(d.getProductCategory()))
+            currentCM = currentCM.stream()
+                    .filter(c -> productType.equals(c.getContractType()))
                     .collect(Collectors.toList());
         }
+        List<CommissionDetailEmployee> details = convertCMtoCDE(currentCM, empCodes);
+        log.info("[PERF-DeptRank] 필터+변환: CM→CDE {}건→{}건", currentCM.size(), details.size());
 
-        // 계약마스터에서 납입주기 조회 (월납화 계산용)
-        Set<String> policyNos = details.stream()
-                .map(CommissionDetailEmployee::getPolicyNumber)
-                .filter(StringUtils::hasText)
-                .collect(Collectors.toSet());
-        Map<String, ContractMaster> contractMap = batchFetchContracts(policyNos);
+        // contractMap: CM에서 직접 생성 (별도 batchFetch 불필요)
+        Map<String, ContractMaster> contractMap = new HashMap<>();
+        for (ContractMaster cm : currentCM) {
+            if (cm.getPolicyNumber() != null && !cm.getPolicyNumber().isEmpty()) {
+                contractMap.putIfAbsent(cm.getPolicyNumber(), cm);
+            }
+        }
 
         // 마감스냅샷 조직 매핑
         Set<String> allEmpCodes = details.stream()
@@ -3235,7 +3252,12 @@ public class StatsService {
                 .filter(Objects::nonNull)
                 .collect(Collectors.toSet());
         Map<String, SyClosingEmployeeMaster> closingEmpMap = buildClosingEmpMap(perfMonth, allEmpCodes);
+        long t4 = System.currentTimeMillis();
+        log.info("[PERF-DeptRank] buildClosingEmpMap: {}ms", t4 - t3);
+
         Map<String, Employee> empMap = batchFetchEmployees(allEmpCodes);
+        long t5 = System.currentTimeMillis();
+        log.info("[PERF-DeptRank] batchFetchEmployees: {}ms", t5 - t4);
 
         // 사원별 그룹핑
         Map<String, List<CommissionDetailEmployee>> empToDetails = details.stream()
@@ -3339,6 +3361,7 @@ public class StatsService {
         AtomicInteger rankCounter = new AtomicInteger(1);
         rankings.forEach(dto -> dto.setRank(rankCounter.getAndIncrement()));
 
+        log.info("[PERF-DeptRank] 총: {}ms, 결과={}행", System.currentTimeMillis() - t0, rankings.size());
         return rankings;
     }
 

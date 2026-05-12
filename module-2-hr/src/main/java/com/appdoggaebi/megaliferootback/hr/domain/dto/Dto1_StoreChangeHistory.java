@@ -5,12 +5,12 @@ import lombok.Data;
 
 @Data
 public class Dto1_StoreChangeHistory {
-    private String storeCode;
-    private String reorganizationDate;
-    private String reorganizationReason;
-    private String startYearMonth;
-    private String endYearMonth;
-    private String orgNameHistory;
+    private String storeCode;             // ← StoreChangeHistory.storeCode (점포변경이력.점포코드)
+    private String reorganizationDate;     // ← StoreChangeHistory.DateValue (점포변경이력.개편일자)
+    private String reorganizationReason;   // ← StoreChangeHistory.colUnnamed3 (점포변경이력.개편사유)
+    private String startYearMonth;         // ← StoreChangeHistory.colUnnamed (점포변경이력.시작년월)
+    private String endYearMonth;           // ← StoreChangeHistory.colUnnamed2 (점포변경이력.종료년월)
+    private String orgNameHistory;         // ← StoreChangeHistory.Category (점포변경이력.개편구분)
 
     public Dto1_StoreChangeHistory(StoreChangeHistory entity) {
         this.storeCode = entity.getStoreCode();
