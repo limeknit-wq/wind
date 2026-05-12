@@ -250,6 +250,11 @@ public class ContractMasterQdslRepository {
         LinkedHashMap<String, ContractMaster> merged = new LinkedHashMap<>();
         int chunkCount = 0;
 
+        // Hibernate persistence context 클리어 + read-only 모드 → dirty-checking/스냅샷 오버헤드 제거
+        em.clear();
+        org.hibernate.Session session = em.unwrap(org.hibernate.Session.class);
+        session.setDefaultReadOnly(true);
+
         if ("2".equals(managementMode)) {
             // 모집사원코드만
             for (int i = 0; i < codeList.size(); i += chunkSize) {
