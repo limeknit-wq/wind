@@ -431,9 +431,9 @@ public class AccountTransferService {
                     })
                     .toList();
 
-            // 8. 세전지급액 > 0 필터 (MegaNet은 지급액>0인 건만 표시)
+            // 8. 실지급액 > 0 필터 (MegaNet은 실지급액>0인 건만 표시)
             dtos = dtos.stream()
-                    .filter(d -> d.getPreTaxPayment() != null && d.getPreTaxPayment() > 0)
+                    .filter(d -> d.getAmount() != null && d.getAmount() > 0)
                     .toList();
 
             long t4 = System.currentTimeMillis();

@@ -373,11 +373,17 @@ public class AutoContractService {
                 paramIdx++;
             }
             if (organizationCode != null && !organizationCode.isEmpty()) {
-                // BFS 하위 조직 포함
-                Set<String> descendantCodes = findDescendantStoreCodes(organizationCode);
-                descendantCodes.add(organizationCode);
-                String inClause = descendantCodes.stream().map(c -> "'" + c.replace("'","") + "'").collect(java.util.stream.Collectors.joining(","));
-                sql.append("AND (e1.[점포코드] IN (").append(inClause).append(") OR e2.[점포코드] IN (").append(inClause).append(")) ");
+                // CTE 재귀로 하위 조직 전체 포함 (점포마스터 직상점포코드 체인)
+                String cte = "WITH OrgTree AS (" +
+                        "SELECT [점포코드] FROM [점포마스터] WHERE [점포코드] = ?" + paramIdx + " " +
+                        "UNION ALL " +
+                        "SELECT s.[점포코드] FROM [점포마스터] s INNER JOIN OrgTree o ON s.[직상점포코드] = o.[점포코드] " +
+                        "WHERE s.[점포코드] <> s.[직상점포코드]) ";
+                // CTE를 쿼리 앞에 삽입
+                sql.insert(0, cte);
+                sql.append("AND (e1.[점포코드] IN (SELECT [점포코드] FROM OrgTree) OR e1.[직상점포] IN (SELECT [점포코드] FROM OrgTree) OR e2.[점포코드] IN (SELECT [점포코드] FROM OrgTree) OR e2.[직상점포] IN (SELECT [점포코드] FROM OrgTree)) ");
+                params.add(organizationCode);
+                paramIdx++;
             }
             if (contractDateFrom != null && !contractDateFrom.isEmpty()
                     && contractDateTo != null && !contractDateTo.isEmpty()) {

@@ -195,8 +195,20 @@ public class ContractClosingService {
             long t1 = System.currentTimeMillis();
             log.info("[PERF] searchNewContractClosingAll: {}ms, {}건", t1 - t0, allResults.size());
 
+            // 반송+미결 건 제외 (MegaNet SP 동일 로직)
+            // 계약상세상태=06(반송) AND 계약상태_원수사='미결' → 제외
+            // 계약상세상태=04 AND 계약상태_원수사='미결' → 제외 (SAZ 검증 결과)
             List<Dto0_ContractMaster> dtoList = allResults.stream()
                     .map(Dto0_ContractMaster::new)
+                    .filter(dto -> {
+                        String detail = dto.getContractDetailStatus() != null ? dto.getContractDetailStatus().trim() : "";
+                        String insurer = dto.getContractStatusInsurer() != null ? dto.getContractStatusInsurer().trim() : "";
+                        // 반송(06) + 원수사 미응답/미결 → 제외
+                        if ("06".equals(detail) && (insurer.isEmpty() || "미결".equals(insurer))) return false;
+                        // 미결(04) + 원수사 미결 → 제외
+                        if ("04".equals(detail) && "미결".equals(insurer)) return false;
+                        return true;
+                    })
                     .collect(Collectors.toList());
 
             enrichDtoList(dtoList, contractDateFrom);
