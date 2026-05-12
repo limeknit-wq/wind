@@ -36,8 +36,6 @@ public class StatsQueryRepository {
 
     /** 소형 테이블 (마감스냅샷, Employee 등) — 라운드트립 최소화 */
     private static final int CHUNK_SIZE = 2000;
-    /** 계약마스터 대형 테이블 — MSSQL 옵티마이저가 인덱스 시크 선택하도록 500 */
-    private static final int CM_CHUNK_SIZE = 500;
     private static final List<String> RANKING_PAYMENT_CYCLES = List.of("월납", "6월납", "연납", "년납");
     private static final List<String> EXCLUDED_STATUSES = List.of("C02", "C04", "C09", "C11");
 
@@ -288,64 +286,57 @@ public class StatsQueryRepository {
     // ========== 수금+모집 합집합 청크 조회 (공통 패턴) ==========
 
     /**
-     * ContractMaster 수금+모집 사원코드 합집합 청크 조회
+     * ContractMaster 수금+모집 사원코드 합집합 조회
+     * 최적화: empCodes IN을 SQL에서 제거 → 단일 쿼리(날짜+필터) 후 Java HashSet 필터
+     * 12회 SQL 라운드트립 → 1회로 감소
      * composite key (보험사코드|증권번호) 기준 중복 제거
      */
     private List<ContractMaster> searchCmByBothEmpCodes(BooleanBuilder base, Set<String> empCodes) {
-        List<String> codeList = new ArrayList<>(empCodes);
-        LinkedHashMap<String, ContractMaster> merged = new LinkedHashMap<>();
         long start = System.currentTimeMillis();
 
-        // 수금사원코드
-        for (int i = 0; i < codeList.size(); i += CHUNK_SIZE) {
-            List<String> chunk = codeList.subList(i, Math.min(i + CHUNK_SIZE, codeList.size()));
-            queryFactory.selectFrom(contractMaster)
-                    .where(new BooleanBuilder(base).and(contractMaster.collectionEmployeeCode.in(chunk)))
-                    .fetch()
-                    .forEach(cm -> merged.putIfAbsent(cmKey(cm), cm));
-        }
-        // 모집사원코드
-        for (int i = 0; i < codeList.size(); i += CHUNK_SIZE) {
-            List<String> chunk = codeList.subList(i, Math.min(i + CHUNK_SIZE, codeList.size()));
-            queryFactory.selectFrom(contractMaster)
-                    .where(new BooleanBuilder(base).and(contractMaster.recruitEmployeeCode.in(chunk)))
-                    .fetch()
-                    .forEach(cm -> merged.putIfAbsent(cmKey(cm), cm));
+        // 단일 쿼리: base 조건만으로 조회 (empCodes 필터 없음)
+        List<ContractMaster> all = queryFactory.selectFrom(contractMaster).where(base).fetch();
+        long queryTime = System.currentTimeMillis() - start;
+
+        // Java에서 수금 OR 모집 사원코드 매칭 + 중복 제거
+        LinkedHashMap<String, ContractMaster> merged = new LinkedHashMap<>();
+        for (ContractMaster cm : all) {
+            String collEmp = cm.getCollectionEmployeeCode();
+            String recEmp = cm.getRecruitEmployeeCode();
+            if ((collEmp != null && empCodes.contains(collEmp)) ||
+                    (recEmp != null && empCodes.contains(recEmp))) {
+                merged.putIfAbsent(cmKey(cm), cm);
+            }
         }
 
-        log.info("[PERF-Stats] CM 수금+모집: {}건, {}ms (empCodes={})",
-                merged.size(), System.currentTimeMillis() - start, empCodes.size());
+        log.info("[PERF-Stats] CM 전체조회+Java필터: 쿼리={}건/{}ms, 필터후={}건 (empCodes={})",
+                all.size(), queryTime, merged.size(), empCodes.size());
         return new ArrayList<>(merged.values());
     }
 
     /**
-     * ContractMasterGa 수금+모집 사원코드 합집합 청크 조회
+     * ContractMasterGa 수금+모집 사원코드 합집합 조회
+     * 최적화: 단일 쿼리 후 Java HashSet 필터
      * composite key (보험사코드|증권번호|계약코드) 기준 중복 제거
      */
     private List<ContractMasterGa> searchGaByBothEmpCodes(BooleanBuilder base, Set<String> empCodes) {
-        List<String> codeList = new ArrayList<>(empCodes);
-        LinkedHashMap<String, ContractMasterGa> merged = new LinkedHashMap<>();
         long start = System.currentTimeMillis();
 
-        // 수금사원코드
-        for (int i = 0; i < codeList.size(); i += CHUNK_SIZE) {
-            List<String> chunk = codeList.subList(i, Math.min(i + CHUNK_SIZE, codeList.size()));
-            queryFactory.selectFrom(contractMasterGa)
-                    .where(new BooleanBuilder(base).and(contractMasterGa.collectionEmployeeCode.in(chunk)))
-                    .fetch()
-                    .forEach(ga -> merged.putIfAbsent(gaKey(ga), ga));
-        }
-        // 모집사원코드
-        for (int i = 0; i < codeList.size(); i += CHUNK_SIZE) {
-            List<String> chunk = codeList.subList(i, Math.min(i + CHUNK_SIZE, codeList.size()));
-            queryFactory.selectFrom(contractMasterGa)
-                    .where(new BooleanBuilder(base).and(contractMasterGa.recruitEmployeeCode.in(chunk)))
-                    .fetch()
-                    .forEach(ga -> merged.putIfAbsent(gaKey(ga), ga));
+        List<ContractMasterGa> all = queryFactory.selectFrom(contractMasterGa).where(base).fetch();
+        long queryTime = System.currentTimeMillis() - start;
+
+        LinkedHashMap<String, ContractMasterGa> merged = new LinkedHashMap<>();
+        for (ContractMasterGa ga : all) {
+            String collEmp = ga.getCollectionEmployeeCode();
+            String recEmp = ga.getRecruitEmployeeCode();
+            if ((collEmp != null && empCodes.contains(collEmp)) ||
+                    (recEmp != null && empCodes.contains(recEmp))) {
+                merged.putIfAbsent(gaKey(ga), ga);
+            }
         }
 
-        log.info("[PERF-Stats] GA 수금+모집: {}건, {}ms (empCodes={})",
-                merged.size(), System.currentTimeMillis() - start, empCodes.size());
+        log.info("[PERF-Stats] GA 전체조회+Java필터: 쿼리={}건/{}ms, 필터후={}건 (empCodes={})",
+                all.size(), queryTime, merged.size(), empCodes.size());
         return new ArrayList<>(merged.values());
     }
 

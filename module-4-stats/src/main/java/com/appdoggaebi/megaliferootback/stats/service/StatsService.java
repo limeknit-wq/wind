@@ -1169,7 +1169,11 @@ public class StatsService {
      * @param isCurrent true=당월(계약상태='C01'), false=전월(NOT IN 'C02','C04','C09','C11')
      */
     private List<ContractMaster> fetchContractsForRanking(Set<String> empCodes, String from, String to, boolean isCurrent) {
-        return statsQueryRepository.findContractsForRanking(empCodes, from, to, isCurrent);
+        return statsQueryRepository.findContractsForRanking(empCodes, from, to, isCurrent, null);
+    }
+
+    private List<ContractMaster> fetchContractsForRanking(Set<String> empCodes, String from, String to, boolean isCurrent, String insurerCode) {
+        return statsQueryRepository.findContractsForRanking(empCodes, from, to, isCurrent, insurerCode);
     }
 
     /**
@@ -3210,18 +3214,13 @@ public class StatsService {
         log.info("[PERF-DeptRank] getSnapshotEmployees: {}ms, total empCodes={}", t2 - t1,
                 empCodes != null ? empCodes.size() : "null");
 
-        // ContractMaster 기반 조회 (영업일보/보험사별실적순위와 동일 — 납입주기+계약상태 필터 포함)
-        List<ContractMaster> currentCM = fetchContractsForRanking(empCodes, from, toForContracts, true);
+        // ContractMaster 기반 조회 — insurerCode를 SQL로 내려서 DB 단계에서 필터 (성능 최적화)
+        List<ContractMaster> currentCM = fetchContractsForRanking(empCodes, from, toForContracts, true,
+                StringUtils.hasText(insurerCode) ? insurerCode : null);
         long t3 = System.currentTimeMillis();
         log.info("[PERF-DeptRank] fetchContractsForRanking: {}ms, CM={}건", t3 - t2, currentCM.size());
 
-        // 보험사코드 필터
-        if (StringUtils.hasText(insurerCode)) {
-            currentCM = currentCM.stream()
-                    .filter(c -> insurerCode.equals(c.getInsuranceCompanyCode()))
-                    .collect(Collectors.toList());
-        }
-        // 보험사 유형 필터 (생보/손보)
+        // 보험사 유형 필터 (생보/손보) — insurerCode 미지정 시만
         if (StringUtils.hasText(insurerType) && !StringUtils.hasText(insurerCode)) {
             currentCM = currentCM.stream().filter(c -> {
                 if ("생보".equals(insurerType)) return isLifeInsurance(c.getInsuranceCompanyCode());

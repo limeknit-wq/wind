@@ -126,44 +126,44 @@ public class Dto3_Employee {
     private String introducerEmployeeName; // ← [enrichment] 네이티브SQL: Employee.employeeName via introducerEmployeeCode JOIN
 
     // === SAZ 기반 추가 필드 ===
-    private String officeWorkerYn;
-    private String marriedYn;
-    private String disabilityGrade;
-    private String disabledYn;
-    private String foreignerResidenceCode;
-    private String socialInsuranceYn;
-    private String specialWorkerIndustrial;
-    private String nameChangeYn;
-    private String previousName;
-    private String incomeTypeEmployment;
-    private String incomeTypeBusiness;
-    private String incomeTypeOther;
-    private String incomeTypeInput;
-    private String businessSuspensionStartDate;
-    private String businessSuspensionEndDate;
-    private String spinoff;
-    private String positionDelegationMonth;
-    private String lifeAssociationCareerYn;
-    private String nonLifeAssociationCareerYn;
-    private String lifeAssociationRegistrationDate;
-    private String nonLifeAssociationRegistrationDate;
-    private String lifeAssociationCancellationDate;
-    private String nonLifeAssociationCancellationDate;
-    private String lifeQualificationCategory;
-    private String nonLifeQualificationCategory;
-    private String lifeAssociationInsurer;
-    private String nonLifeAssociationInsurer;
-    private String lifeTrainingCompletedYn;
-    private String lifeTrainingStartDate;
-    private String lifeTrainingEndDate;
-    private String nonLifeTrainingCompletedYn;
-    private String nonLifeTrainingStartDate;
-    private String nonLifeTrainingEndDate;
-    private String associationBranchNumber;
-    private String associationDeclarationName;
-    private String businessStartDate;
-    private String accountRemarks;
-    private String appointmentDate;
+    private String officeWorkerYn;              // ← [미매핑/SP가상컬럼] 사무직여부 (사원마스터$$에 없음)
+    private String marriedYn;                   // ← [미매핑/SP가상컬럼] 기혼여부 (사원마스터$$에 없음)
+    private String disabilityGrade;             // ← [미매핑/SP가상컬럼] 장애등급 (사원마스터$$에 없음)
+    private String disabledYn;                  // ← [미매핑/SP가상컬럼] 장애여부 (사원마스터$$에 없음)
+    private String foreignerResidenceCode;      // ← [미매핑/SP가상컬럼] 외국인거주지코드 (사원마스터$$에 없음)
+    private String socialInsuranceYn;           // ← [미매핑/SP가상컬럼] 사대보험여부 (사원마스터$$에 없음)
+    private String specialWorkerIndustrial;     // ← [미매핑/SP가상컬럼] 특수근로자산재 (사원마스터$$에 없음)
+    private String nameChangeYn;                // ← [미매핑/SP가상컬럼] 개명여부 (사원마스터$$에 없음)
+    private String previousName;                // ← [미매핑/SP가상컬럼] 이전성명 (사원마스터$$에 없음)
+    private String incomeTypeEmployment;        // ← [enrichment] 네이티브SQL: 사원_상세1.소득구분_근로소득
+    private String incomeTypeBusiness;          // ← [enrichment] 네이티브SQL: 사원_상세1.소득구분_사업소득
+    private String incomeTypeOther;             // ← [enrichment] 네이티브SQL: 사원_상세1.소득구분_기타소득
+    private String incomeTypeInput;             // ← [enrichment] 네이티브SQL: 사원_상세1.소득구분_입력항목
+    private String businessSuspensionStartDate; // ← [미매핑/SP가상컬럼] 휴업시작일자 (사원마스터$$에 없음)
+    private String businessSuspensionEndDate;   // ← [미매핑/SP가상컬럼] 휴업종료일자 (사원마스터$$에 없음)
+    private String spinoff;                     // ← [미매핑/SP가상컬럼] 스핀오프 (사원마스터$$에 없음)
+    private String positionDelegationMonth;     // ← [미매핑/SP가상컬럼] 직책위임월 (사원마스터$$에 없음)
+    private String lifeAssociationCareerYn;     // ← [enrichment] 네이티브SQL: 사원_상세2.생보협회경력여부 또는 사원_상세1.생보유자격여부
+    private String nonLifeAssociationCareerYn;  // ← [enrichment] 네이티브SQL: 사원_상세2.손보협회경력여부 또는 사원_상세1.손보유자격여부
+    private String lifeAssociationRegistrationDate;    // ← [enrichment] 네이티브SQL: 사원_상세2.생보협회등록일자
+    private String nonLifeAssociationRegistrationDate; // ← [enrichment] 네이티브SQL: 사원_상세2.손보협회등록일자
+    private String lifeAssociationCancellationDate;    // ← [enrichment] 네이티브SQL: 사원_상세2.생보협회말소일자
+    private String nonLifeAssociationCancellationDate; // ← [enrichment] 네이티브SQL: 사원_상세2.손보협회말소일자
+    private String lifeQualificationCategory;   // ← [enrichment] 네이티브SQL: 사원_상세2.생보자격구분
+    private String nonLifeQualificationCategory; // ← [미매핑/SP가상컬럼] 손보자격구분 (사원_상세2에 해당 컬럼 미확인)
+    private String lifeAssociationInsurer;      // ← [enrichment] 네이티브SQL: 사원_상세2.생보협회보험사
+    private String nonLifeAssociationInsurer;   // ← [enrichment] 네이티브SQL: 사원_상세2.손보협회보험사
+    private String lifeTrainingCompletedYn;     // ← [enrichment] 네이티브SQL: 사원_상세2.생보교육이수여부
+    private String lifeTrainingStartDate;       // ← [enrichment] 네이티브SQL: 사원_상세2.생보교육시작일자
+    private String lifeTrainingEndDate;         // ← [enrichment] 네이티브SQL: 사원_상세2.생보교육종료일자
+    private String nonLifeTrainingCompletedYn;  // ← [enrichment] 네이티브SQL: 사원_상세2.손보교육이수여부
+    private String nonLifeTrainingStartDate;    // ← [enrichment] 네이티브SQL: 사원_상세2.손보교육시작일자
+    private String nonLifeTrainingEndDate;      // ← [enrichment] 네이티브SQL: 사원_상세2.손보교육종료일자
+    private String associationBranchNumber;     // ← [미매핑/SP가상컬럼] 협회지점번호 (사원마스터$$에 없음, 점포마스터 JOIN)
+    private String associationDeclarationName;  // ← [enrichment] 네이티브SQL: 점포마스터.협회신고명 via 소속지점협회코드 JOIN
+    private String businessStartDate;           // ← [enrichment] 네이티브SQL: 사원_상세1.영업게시일
+    private String accountRemarks;              // ← [미매핑/SP가상컬럼] 계좌비고 (사원마스터$$에 없음)
+    private String appointmentDate;             // ← [미매핑/SP가상컬럼] 선임일자 (사원마스터$$에 없음)
 
     public Dto3_Employee(Employee entity) {
         this.employeeCode = entity.getEmployeeCode();
