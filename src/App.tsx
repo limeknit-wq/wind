@@ -36,6 +36,7 @@ import PlannerPaymentComplete from './pages/fc/PlannerPaymentComplete';
 import PlannerInsuranceAnalysis from './pages/fc/PlannerInsuranceAnalysis';
 import PlannerDevTest from './pages/fc/PlannerDevTest';
 import PlannerDevTestJongwan from './pages/fc/PlannerDevTestJongwan';
+import PlannerDevTestConsultation from './pages/fc/PlannerDevTestConsultation';
 
 function PlannerRoutes() {
   return (
@@ -63,6 +64,7 @@ function PlannerRoutes() {
         <Route path="/planner/hero" element={<PlannerHero />} />
         <Route path="/planner/dev-test" element={<PlannerDevTest />} />
         <Route path="/planner/dev-test/jongwan" element={<PlannerDevTestJongwan />} />
+        <Route path="/planner/dev-test/consultation" element={<PlannerDevTestConsultation />} />
         <Route path="/planner/cart" element={<PlannerCart />} />
         <Route path="/planner/point-charge" element={<PlannerPointCharge />} />
         <Route path="/planner/payment-history" element={<PlannerPaymentHistory />} />

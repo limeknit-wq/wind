@@ -1,12 +1,26 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { ArrowLeftIcon, HelpIcon, XIcon } from '../../components/shared/icons';
+import { useEffect, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useEditor, EditorContent } from '@tiptap/react';
+import StarterKit from '@tiptap/starter-kit';
+import Underline from '@tiptap/extension-underline';
+import { ArrowLeftIcon, XIcon } from '../../components/shared/icons';
+import { useAuth } from '../../contexts/AuthContext';
+import { plannerApi } from '../../api/100_planner';
+import type { PlannerNoticeWriteRequest } from '../../types';
 
-const CATEGORIES = ['분류를 선택해 주세요.', '공지사항', '보도자료', '영업자료', '이벤트'] as const;
-const IMPORTANCE = ['설정하지 않음', '중요', '점검'] as const;
+const CATEGORY_PLACEHOLDER = '분류를 선택해 주세요.';
+const CATEGORIES = [CATEGORY_PLACEHOLDER, '공지사항', '보도자료', '영업자료', '이벤트'] as const;
+
+/**
+ * 첨부파일 UI 상태:
+ * - existing: 수정 모드에서 서버에서 받아온 기존 파일 (id 보존, 새 업로드 X)
+ * - new: 사용자가 이번 작성/수정에서 새로 선택한 File (multipart 'files'로 전송)
+ */
+type FileRef =
+  | { kind: 'existing'; id: number; name: string; size: number | null }
+  | { kind: 'new'; file: File };
 
 /* ── Icon Components ── */
-// PdfFileIcon uses brand red (var(--color-danger)) — kept inline.
 function PdfFileIcon() {
   return (
     <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
@@ -16,35 +30,70 @@ function PdfFileIcon() {
   );
 }
 
-/* ── Toolbar Icons ── */
-function ToolbarIcon({ label }: { label: string }) {
-  const icons: Record<string, string> = {
-    bold: 'B', italic: 'I', underline: 'U', strike: 'S',
-    'align-left': '\u2261', 'align-center': '\u2261', 'align-right': '\u2261',
-    'list-ol': '\u2630', 'list-ul': '\u2630',
-    image: '\u25A1', link: '\u26D3', heading: 'T', tags: 'Tags',
-  };
-  return <span>{icons[label] || label}</span>;
-}
-
 export default function PlannerNoticeWrite() {
   const navigate = useNavigate();
-  const [category, setCategory] = useState<string>(CATEGORIES[0]);
-  const [importance, setImportance] = useState<string>(IMPORTANCE[0]);
+  const [searchParams] = useSearchParams();
+  const editIdParam = searchParams.get('edit');
+  const editId = editIdParam ? Number(editIdParam) : null;
+  const isEditMode = editId !== null && Number.isFinite(editId);
+
+  const { user } = useAuth();
+  const isAdmin = user?.authority === 'FC_ADMIN';
+
+  const [category, setCategory] = useState<string>(CATEGORY_PLACEHOLDER);
+  const [isImportant, setIsImportant] = useState<boolean>(false);
   const [title, setTitle] = useState('');
-  const [content, setContent] = useState(
-    '안녕하세요, ROOT 운영팀입니다.\n\n오는 6월 1일부터 적용되는 자동차 보험 약관 개정 사항에 대해 안내드립니다.\n이번 개정안은 고객의 권익 보호와 보상 범위의 현실화를 목적으로 하고 있습니다.\n\n[주요 변경 항목]\n• 대물 배상 한도 증액 및 특약 사항 변경\n• 친환경 차량 전용 보장 문구 신설\n• 사고 처리 프로세스 간소화 적용\n\n영업 일선에 계신 설계사 분들께서는 해당 내용을 필히 숙지하시어 고객 응대에 차질 없으시길 바랍니다.\n자세한 내용은 첨부된 매뉴얼 PDF 파일을 참고해 주시기 바랍니다.'
-  );
-  const [files, setFiles] = useState<{ name: string; isPreset?: boolean }[]>([
-    { name: '2024년_2분기_자동차보험약관_변경사항안내.pdf', isPreset: true },
-    { name: '2024년_2분기_자동차보험약관_변경사항안내.pdf', isPreset: true },
-  ]);
-  const [fontSize, setFontSize] = useState(16);
+  const [files, setFiles] = useState<FileRef[]>([]);
+  const [submitting, setSubmitting] = useState(false);
+
+  // TipTap editor 인스턴스
+  const editor = useEditor({
+    extensions: [StarterKit, Underline],
+    content: '',
+    editorProps: {
+      attributes: {
+        class: 'fcnw-editor-content',
+      },
+    },
+  });
+
+  // 관리자 권한 체크
+  useEffect(() => {
+    if (user !== null && !isAdmin) {
+      alert('관리자만 접근할 수 있습니다.');
+      navigate('/planner/notice');
+    }
+  }, [user, isAdmin, navigate]);
+
+  // 수정 모드: 기존 데이터 로드
+  useEffect(() => {
+    if (!isEditMode || !isAdmin || !editor) return;
+    let cancelled = false;
+    plannerApi.notice.getDetail(editId!)
+      .then((res) => {
+        if (cancelled) return;
+        const d = res.data;
+        setCategory(d.category);
+        setIsImportant(d.badge === 'urgent');
+        setTitle(d.title);
+        editor.commands.setContent(d.content, { emitUpdate: false });
+        setFiles(d.files.map((f) => ({ kind: 'existing' as const, id: f.id, name: f.name, size: f.size })));
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        console.error('공지 로드 실패', err);
+        alert('공지를 불러올 수 없습니다.');
+        navigate('/planner/notice');
+      });
+    return () => { cancelled = true; };
+  }, [isEditMode, editId, isAdmin, editor, navigate]);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files) {
-      const newFiles = Array.from(e.target.files).map((f) => ({ name: f.name }));
-      setFiles((prev) => [...prev, ...newFiles]);
+      const newRefs: FileRef[] = Array.from(e.target.files).map((file) => ({ kind: 'new', file }));
+      setFiles((prev) => [...prev, ...newRefs]);
+      // 같은 파일 다시 선택 가능하도록 input 값 초기화
+      e.target.value = '';
     }
   };
 
@@ -52,14 +101,62 @@ export default function PlannerNoticeWrite() {
     setFiles((prev) => prev.filter((_, i) => i !== idx));
   };
 
-  const handleSubmit = () => {
-    if (!title.trim() || !content.trim()) {
-      alert('제목과 내용을 입력해주세요.');
+  const handleSubmit = async () => {
+    if (category === CATEGORY_PLACEHOLDER) {
+      alert('분류를 선택해 주세요.');
       return;
     }
-    alert('공지사항이 등록되었습니다.');
-    navigate('/planner/notice');
+    if (!title.trim()) {
+      alert('제목을 입력해 주세요.');
+      return;
+    }
+    if (!editor || editor.isEmpty || !editor.getText().trim()) {
+      alert('내용을 입력해 주세요.');
+      return;
+    }
+
+    const existingFileIds = files
+      .filter((f): f is Extract<FileRef, { kind: 'existing' }> => f.kind === 'existing')
+      .map((f) => f.id);
+    const newFiles = files
+      .filter((f): f is Extract<FileRef, { kind: 'new' }> => f.kind === 'new')
+      .map((f) => f.file);
+
+    const metadata: PlannerNoticeWriteRequest = {
+      category,
+      importance: isImportant ? '중요' : null,
+      title: title.trim(),
+      content: editor.getHTML(),
+      existingFileIds,
+    };
+
+    setSubmitting(true);
+    try {
+      if (isEditMode) {
+        await plannerApi.notice.update(editId!, metadata, newFiles);
+        alert('공지사항이 수정되었습니다.');
+        navigate(`/planner/notice/${editId}`);
+      } else {
+        const res = await plannerApi.notice.create(metadata, newFiles);
+        alert('공지사항이 등록되었습니다.');
+        navigate(`/planner/notice/${res.data.id}`);
+      }
+    } catch (err: any) {
+      const status = err?.response?.status;
+      const msg = err?.message || '요청에 실패했습니다.';
+      if (status === 403) {
+        alert('권한이 없습니다.');
+      } else {
+        alert(msg);
+      }
+    } finally {
+      setSubmitting(false);
+    }
   };
+
+  // 활성 상태 표시용 스타일
+  const activeBtnStyle = (active: boolean): React.CSSProperties =>
+    active ? { background: 'var(--accent)', color: 'var(--text-on-accent)' } : {};
 
   return (
     <div className="fcnw-page">
@@ -70,26 +167,32 @@ export default function PlannerNoticeWrite() {
             <ArrowLeftIcon />
           </button>
           <div className="fcn-breadcrumb">
-            <span className="fcn-breadcrumb-home">주요 소식 &amp; 공지사항</span>
+            <span className="fcn-breadcrumb-home">공지사항 &amp; 1:1 문의</span>
             <span className="fcn-breadcrumb-sep">/</span>
-            <span className="fcn-breadcrumb-current">공지사항 작성</span>
+            <span
+              className="fcn-breadcrumb-home"
+              style={{ cursor: 'pointer' }}
+              onClick={() => navigate('/planner/notice')}
+            >
+              공지사항
+            </span>
+            <span className="fcn-breadcrumb-sep">/</span>
+            <span className="fcn-breadcrumb-current">{isEditMode ? '공지사항 수정' : '공지사항 작성'}</span>
           </div>
         </div>
         <div className="fcnw-topbar-right">
-          <button className="fcnw-save-btn" onClick={() => alert('임시 저장되었습니다.')}>
+          <button className="fcnw-save-btn" onClick={() => alert('임시 저장은 준비 중입니다.')}>
             임시 저장
           </button>
-          <button className="fcnw-publish-btn" onClick={handleSubmit}>
-            글 등록
+          <button className="fcnw-publish-btn" onClick={handleSubmit} disabled={submitting}>
+            {submitting ? '저장 중...' : (isEditMode ? '수정 완료' : '글 등록')}
           </button>
         </div>
       </div>
 
       {/* ── Main Layout ── */}
       <div className="fcnw-layout">
-        {/* Left: Editor area */}
         <div className="fcnw-editor-area">
-          {/* Title input */}
           <input
             type="text"
             className="fcnw-title-input"
@@ -98,68 +201,94 @@ export default function PlannerNoticeWrite() {
             onChange={(e) => setTitle(e.target.value)}
           />
 
-          {/* Toolbar */}
+          {/* Toolbar — TipTap 명령 연결 */}
           <div className="fcnw-toolbar">
             <div className="fcnw-toolbar-group">
-              <select
-                className="fcnw-font-size"
-                value={fontSize}
-                onChange={(e) => setFontSize(Number(e.target.value))}
-              >
-                {[12, 14, 16, 18, 20, 24, 28, 32].map((s) => (
-                  <option key={s} value={s}>{s}</option>
-                ))}
-              </select>
+              <button
+                type="button"
+                className="fcnw-tool-btn"
+                title="굵게"
+                style={activeBtnStyle(!!editor?.isActive('bold'))}
+                onClick={() => editor?.chain().focus().toggleBold().run()}
+              ><strong>B</strong></button>
+              <button
+                type="button"
+                className="fcnw-tool-btn"
+                title="기울임"
+                style={activeBtnStyle(!!editor?.isActive('italic'))}
+                onClick={() => editor?.chain().focus().toggleItalic().run()}
+              ><em>I</em></button>
+              <button
+                type="button"
+                className="fcnw-tool-btn"
+                title="밑줄"
+                style={activeBtnStyle(!!editor?.isActive('underline'))}
+                onClick={() => editor?.chain().focus().toggleUnderline().run()}
+              ><u>U</u></button>
+              <button
+                type="button"
+                className="fcnw-tool-btn"
+                title="취소선"
+                style={activeBtnStyle(!!editor?.isActive('strike'))}
+                onClick={() => editor?.chain().focus().toggleStrike().run()}
+              ><s>S</s></button>
             </div>
             <div className="fcnw-toolbar-sep" />
             <div className="fcnw-toolbar-group">
-              <button className="fcnw-tool-btn" title="글자 색상">A</button>
-              <button className="fcnw-tool-btn" title="배경 색상">
-                <span style={{ textDecoration: 'underline', textDecorationColor: 'var(--color-warning)' }}>A</span>
-              </button>
+              <button
+                type="button"
+                className="fcnw-tool-btn"
+                title="제목"
+                style={activeBtnStyle(!!editor?.isActive('heading', { level: 2 }))}
+                onClick={() => editor?.chain().focus().toggleHeading({ level: 2 }).run()}
+              >H</button>
             </div>
             <div className="fcnw-toolbar-sep" />
             <div className="fcnw-toolbar-group">
-              <button className="fcnw-tool-btn" title="굵게"><strong>B</strong></button>
-              <button className="fcnw-tool-btn" title="기울임"><em>I</em></button>
-              <button className="fcnw-tool-btn" title="밑줄"><u>U</u></button>
-              <button className="fcnw-tool-btn" title="취소선"><s>S</s></button>
+              <button
+                type="button"
+                className="fcnw-tool-btn"
+                title="글머리 목록"
+                style={activeBtnStyle(!!editor?.isActive('bulletList'))}
+                onClick={() => editor?.chain().focus().toggleBulletList().run()}
+              >•</button>
+              <button
+                type="button"
+                className="fcnw-tool-btn"
+                title="번호 목록"
+                style={activeBtnStyle(!!editor?.isActive('orderedList'))}
+                onClick={() => editor?.chain().focus().toggleOrderedList().run()}
+              >1.</button>
             </div>
             <div className="fcnw-toolbar-sep" />
             <div className="fcnw-toolbar-group">
-              <button className="fcnw-tool-btn" title="왼쪽 정렬"><ToolbarIcon label="align-left" /></button>
-              <button className="fcnw-tool-btn" title="가운데 정렬"><ToolbarIcon label="align-center" /></button>
-              <button className="fcnw-tool-btn" title="오른쪽 정렬"><ToolbarIcon label="align-right" /></button>
-            </div>
-            <div className="fcnw-toolbar-sep" />
-            <div className="fcnw-toolbar-group">
-              <button className="fcnw-tool-btn" title="번호 목록"><ToolbarIcon label="list-ol" /></button>
-              <button className="fcnw-tool-btn" title="글머리 목록"><ToolbarIcon label="list-ul" /></button>
-            </div>
-            <div className="fcnw-toolbar-sep" />
-            <div className="fcnw-toolbar-group">
-              <button className="fcnw-tool-btn" title="이미지"><ToolbarIcon label="image" /></button>
-              <button className="fcnw-tool-btn" title="링크"><ToolbarIcon label="link" /></button>
-            </div>
-            <div className="fcnw-toolbar-sep" />
-            <div className="fcnw-toolbar-group">
-              <button className="fcnw-tool-btn" title="제목">T</button>
-              <button className="fcnw-tool-btn" title="태그">Tags</button>
+              <button
+                type="button"
+                className="fcnw-tool-btn"
+                title="인용"
+                style={activeBtnStyle(!!editor?.isActive('blockquote'))}
+                onClick={() => editor?.chain().focus().toggleBlockquote().run()}
+              >❝</button>
+              <button
+                type="button"
+                className="fcnw-tool-btn"
+                title="실행 취소"
+                onClick={() => editor?.chain().focus().undo().run()}
+              >↶</button>
+              <button
+                type="button"
+                className="fcnw-tool-btn"
+                title="다시 실행"
+                onClick={() => editor?.chain().focus().redo().run()}
+              >↷</button>
             </div>
           </div>
 
-          {/* Content editor */}
-          <textarea
-            className="fcnw-editor-content"
-            value={content}
-            onChange={(e) => setContent(e.target.value)}
-            placeholder="내용을 입력하세요..."
-          />
+          {/* TipTap Content */}
+          <EditorContent editor={editor} />
         </div>
 
-        {/* Right: Settings panel */}
         <div className="fcnw-settings-panel">
-          {/* Post settings */}
           <div className="fcnw-settings-card">
             <h3 className="fcnw-settings-title">게시글 설정</h3>
 
@@ -167,6 +296,7 @@ export default function PlannerNoticeWrite() {
               <label className="fcnw-settings-label">게시글 분류</label>
               <select
                 className="fcnw-settings-select"
+                data-placeholder={category === CATEGORY_PLACEHOLDER ? 'true' : 'false'}
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
               >
@@ -178,35 +308,38 @@ export default function PlannerNoticeWrite() {
 
             <div className="fcnw-settings-field">
               <label className="fcnw-settings-label">중요공지 설정</label>
-              <select
-                className="fcnw-settings-select"
-                value={importance}
-                onChange={(e) => setImportance(e.target.value)}
-              >
-                {IMPORTANCE.map((v) => (
-                  <option key={v} value={v}>{v}</option>
-                ))}
-              </select>
+              <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', userSelect: 'none' }}>
+                <input
+                  type="checkbox"
+                  checked={isImportant}
+                  onChange={(e) => setIsImportant(e.target.checked)}
+                  style={{ width: 16, height: 16, accentColor: 'var(--accent)' }}
+                />
+                <span style={{ color: 'var(--text-primary)', fontSize: 14 }}>
+                  중요공지 설정 여부(상단 고정)
+                </span>
+              </label>
             </div>
           </div>
 
-          {/* File attachments */}
           <div className="fcnw-settings-card">
             <div className="fcnw-files-header">
               <h3 className="fcnw-settings-title">첨부파일</h3>
-              <span style={{ color: 'var(--text-muted)', display: 'inline-flex' }}><HelpIcon /></span>
             </div>
 
             <div className="fcnw-files-list">
-              {files.map((file, i) => (
-                <div key={i} className="fcnw-file-card">
-                  <PdfFileIcon />
-                  <span className="fcnw-file-card-name">{file.name}</span>
-                  <button className="fcnw-file-card-remove" onClick={() => handleRemoveFile(i)} aria-label="삭제">
-                    <XIcon />
-                  </button>
-                </div>
-              ))}
+              {files.map((f, i) => {
+                const name = f.kind === 'existing' ? f.name : f.file.name;
+                return (
+                  <div key={i} className="fcnw-file-card">
+                    <PdfFileIcon />
+                    <span className="fcnw-file-card-name">{name}</span>
+                    <button className="fcnw-file-card-remove" onClick={() => handleRemoveFile(i)} aria-label="삭제">
+                      <XIcon />
+                    </button>
+                  </div>
+                );
+              })}
             </div>
 
             <label className="fcnw-add-file-btn">

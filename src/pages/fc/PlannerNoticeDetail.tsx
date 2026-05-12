@@ -1,73 +1,13 @@
+import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import DOMPurify from 'dompurify';
 import { PlannerTopBar } from '../../components/fc';
+import { ArrowLeftIcon, PenIcon, TrashIcon } from '../../components/shared/icons';
+import { useAuth } from '../../contexts/AuthContext';
+import { plannerApi } from '../../api/100_planner';
+import type { PlannerNoticeDetail as NoticeDetailDto } from '../../types';
 
-/* ── Static Data ── */
-interface NoticeDetail {
-  id: number;
-  badge?: 'urgent' | 'system';
-  badgeLabel?: string;
-  category: string;
-  title: string;
-  author: string;
-  department: string;
-  date: string;
-  views: number;
-  content: string;
-  files?: { name: string }[];
-}
-
-const NOTICES: NoticeDetail[] = [
-  {
-    id: 1, badge: 'urgent', badgeLabel: '중요', category: '공지사항',
-    title: '2024년 2분기 자동차 보험 약관 핵심 변경사항 안내',
-    author: '관리자', department: '준법감시팀', date: '2025-12-01', views: 2451,
-    content: '안녕하세요, ROOT 운영팀입니다.\n\n오는 6월 1일부터 적용되는 자동차 보험 약관 개정 사항에 대해 안내드립니다.\n이번 개정안은 고객의 권익 보호와 보상 범위의 현실화를 목적으로 하고 있습니다.\n\n[주요 변경 항목]\n• 대물 배상 한도 증액 및 특약 사항 변경\n• 친환경 차량 전용 보장 문구 신설\n• 사고 처리 프로세스 간소화 적용\n\n영업 일선에 계신 설계사 분들께서는 해당 내용을 필히 숙지하시어 고객 응대에 차질 없으시길 바랍니다.\n자세한 내용은 첨부된 매뉴얼 PDF 파일을 참고해 주시기 바랍니다.',
-    files: [
-      { name: '2024년_2분기_자동차보험약관_변경사항안내.pdf' },
-      { name: '2024년_2분기_자동차보험약관_변경사항안내.pdf' },
-    ],
-  },
-  {
-    id: 2, badge: 'system', badgeLabel: '점검', category: '공지사항',
-    title: '주말 정기 서버 점검 안내 (5/25 00:00 ~ 06:00)',
-    author: '관리자', department: 'IT지원팀', date: '2025-12-01', views: 1102,
-    content: '시스템 안정성 향상을 위한 정기 서버 점검이 예정되어 있습니다.\n\n점검 일시: 2025년 5월 25일(토) 00:00 ~ 06:00\n영향 범위: 전체 시스템 (앱, 웹, API)\n\n점검 시간 동안 서비스 이용이 불가하오니 양해 부탁드립니다.',
-  },
-  {
-    id: 3, category: '영업자료',
-    title: '3월 우수 설계사 판매 노하우 공유 및 인터뷰 자료',
-    author: '관리자', department: '영업지원팀', date: '2025-12-01', views: 1102,
-    content: '3월 우수 설계사들의 판매 노하우를 공유합니다.\n\n성공적인 영업 전략과 고객 응대 팁을 참고하시기 바랍니다.',
-  },
-  {
-    id: 4, category: '이벤트',
-    title: '가정의 달 맞이 고객 감사 이벤트 당첨자 발표',
-    author: '관리자', department: '마케팅팀', date: '2025-12-01', views: 431,
-    content: '가정의 달 맞이 고객 감사 이벤트 당첨자를 발표합니다.\n\n당첨자 명단은 개별 SMS로 발송됩니다.\n경품 발송은 5월 말까지 순차적으로 진행됩니다.',
-    files: [{ name: '이벤트_당첨자_명단.pdf' }],
-  },
-  {
-    id: 5, category: '공지사항',
-    title: 'IMS Korea, 3년 연속 고객 만족도 1위 선정 쾌거',
-    author: '관리자', department: '정보보안팀', date: '2025-12-01', views: 993,
-    content: 'IMS Korea가 3년 연속 고객 만족도 1위에 선정되었습니다.\n\n고객 여러분의 성원에 감사드리며, 앞으로도 최고의 서비스를 제공하겠습니다.',
-    files: [{ name: '보도자료_고객만족도1위.pdf' }],
-  },
-  {
-    id: 6, category: '보도자료',
-    title: '3월 우수 설계사 판매 노하우 공유 및 인터뷰 자료',
-    author: '관리자', department: '홍보팀', date: '2025-12-01', views: 124,
-    content: '3월 우수 설계사들의 판매 노하우와 인터뷰 자료를 공유합니다.\n\n우수 설계사들의 성공 비결을 참고하시기 바랍니다.',
-  },
-  {
-    id: 7, category: '영업자료',
-    title: '신규 암보험 상품 \'든든한 100세\' 상품 설명서 및 FAQ',
-    author: '관리자', department: '상품개발팀', date: '2025-12-01', views: 1152,
-    content: '신규 암보험 상품 \'든든한 100세\'의 상품 설명서 및 자주 묻는 질문을 안내드립니다.\n\n자세한 내용은 첨부 자료를 참고해 주시기 바랍니다.',
-  },
-];
-
-/* ── Icon Components ── */
+/* ── Icon ── */
 function PdfIcon() {
   return (
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ color: 'var(--text-muted)' }}>
@@ -77,17 +17,115 @@ function PdfIcon() {
   );
 }
 
-/* ── Main Component ── */
+function formatFileSize(bytes: number | null): string {
+  if (bytes == null || bytes < 0) return '';
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+/** 작은 아이콘 버튼 (수정/삭제용). */
+const iconBtnStyle: React.CSSProperties = {
+  background: 'transparent',
+  border: '1px solid transparent',
+  color: 'var(--text-muted)',
+  cursor: 'pointer',
+  padding: 6,
+  borderRadius: 6,
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+};
+
+/**
+ * S3 presigned URL을 fetch로 받아 Blob URL로 다운로드.
+ * Blob URL은 same-origin이라 브라우저의 cross-origin 다운로드 권한 다이얼로그가 안 뜸.
+ */
+async function downloadViaFetch(url: string, filename: string) {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`다운로드 실패 (${response.status})`);
+  const blob = await response.blob();
+  const blobUrl = URL.createObjectURL(blob);
+  try {
+    const a = document.createElement('a');
+    a.href = blobUrl;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  } finally {
+    setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
+  }
+}
+
+/** zip Blob을 그대로 다운로드 (전체 다운로드용). */
+function downloadBlob(blob: Blob, filename: string) {
+  const blobUrl = URL.createObjectURL(blob);
+  try {
+    const a = document.createElement('a');
+    a.href = blobUrl;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  } finally {
+    setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
+  }
+}
+
 export default function PlannerNoticeDetail() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const noticeId = Number(id);
-  const notice = NOTICES.find((n) => n.id === noticeId);
-  const currentIdx = NOTICES.findIndex((n) => n.id === noticeId);
-  const prevNotice = currentIdx > 0 ? NOTICES[currentIdx - 1] : null;
-  const nextNotice = currentIdx < NOTICES.length - 1 ? NOTICES[currentIdx + 1] : null;
+  const { user } = useAuth();
+  const isAdmin = user?.authority === 'FC_ADMIN';
 
-  if (!notice) {
+  const [notice, setNotice] = useState<NoticeDetailDto | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [notFound, setNotFound] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    if (!Number.isFinite(noticeId)) {
+      setNotFound(true);
+      setIsLoading(false);
+      return;
+    }
+    setIsLoading(true);
+    setNotFound(false);
+    plannerApi.notice.getDetail(noticeId)
+      .then((res) => {
+        if (cancelled) return;
+        setNotice(res.data);
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        const status = err?.response?.status;
+        if (status === 404) {
+          setNotFound(true);
+        } else {
+          console.error('공지 상세 조회 실패', err);
+          setNotFound(true);
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoading(false);
+      });
+    return () => { cancelled = true; };
+  }, [noticeId]);
+
+  if (isLoading) {
+    return (
+      <div className="fcn-page">
+        <div className="fcn-content" style={{ padding: 40, textAlign: 'center', color: 'var(--text-muted)' }}>
+          불러오는 중...
+        </div>
+      </div>
+    );
+  }
+
+  if (notFound || !notice) {
     return (
       <div className="fcn-page">
         <div className="fcn-content" style={{ padding: 40, textAlign: 'center', color: 'var(--text-muted)' }}>
@@ -107,7 +145,9 @@ export default function PlannerNoticeDetail() {
       {/* ── Top Header ── */}
       <PlannerTopBar
         breadcrumb={[
-          { label: '주요 소식 & 공지사항' },
+          { label: '공지사항 & 1:1 문의', onClick: () => navigate('/planner/notice') },
+          { label: '공지사항', onClick: () => navigate('/planner/notice') },
+          { label: '공지사항 상세' },
         ]}
         cartCount={2}
         onCartClick={() => navigate('/planner/cart')}
@@ -116,19 +156,66 @@ export default function PlannerNoticeDetail() {
 
       {/* ── Content ── */}
       <div className="fcn-content">
-        {/* Page title */}
-        <h1 className="fcn-title" style={{ marginBottom: 32 }}>주요 소식 &amp; 공지사항</h1>
+        {/* 상단: 뒤로가기 + admin이면 우측에 수정/삭제 아이콘 */}
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, flexWrap: 'wrap', gap: 12 }}>
+          <div className="fcid-back" style={{ margin: 0 }} onClick={() => navigate('/planner/notice')}>
+            <span className="fcid-back-icon"><ArrowLeftIcon /></span>
+            <span className="fcid-back-text">뒤로 가기</span>
+          </div>
+          {isAdmin && (
+            <div style={{ display: 'flex', gap: 4 }}>
+              <button
+                type="button"
+                onClick={() => navigate(`/planner/notice/write?edit=${noticeId}`)}
+                title="수정"
+                aria-label="수정"
+                style={iconBtnStyle}
+              >
+                <PenIcon size={18} />
+              </button>
+              <button
+                type="button"
+                disabled={deleting}
+                onClick={async () => {
+                  if (!window.confirm('정말 삭제하시겠습니까?')) return;
+                  setDeleting(true);
+                  try {
+                    await plannerApi.notice.remove(noticeId);
+                    alert('공지사항이 삭제되었습니다.');
+                    navigate('/planner/notice');
+                  } catch (err: any) {
+                    const status = err?.response?.status;
+                    if (status === 403) alert('권한이 없습니다.');
+                    else alert(err?.message || '삭제에 실패했습니다.');
+                  } finally {
+                    setDeleting(false);
+                  }
+                }}
+                title="삭제"
+                aria-label="삭제"
+                style={iconBtnStyle}
+              >
+                <TrashIcon size={18} />
+              </button>
+            </div>
+          )}
+        </div>
 
         {/* Detail card */}
         <div className="fcnd-card">
-          {/* Header */}
+          {/* 카드 첫 줄 구분선 (뒤로가기 row 바로 아래) */}
+          <div className="fcid-divider" />
+
+          {/* Header — 1:1 문의 상세와 동일 패턴 */}
           <div className="fcnd-header">
-            {notice.badge && (
-              <span className={`fcn-row-badge fcn-row-badge--${notice.badge}`}>
-                {notice.badgeLabel || (notice.badge === 'urgent' ? '중요' : '점검')}
-              </span>
-            )}
-            <h2 className="fcnd-title">{notice.title}</h2>
+            <div className="fcid-title-row">
+              {notice.badge && (
+                <span className={`fcid-status-badge fcid-status-badge--${notice.badge}`}>
+                  {notice.badgeLabel || (notice.badge === 'urgent' ? '중요' : '점검')}
+                </span>
+              )}
+              <h2 className="fcnd-title" style={{ margin: 0 }}>{notice.title}</h2>
+            </div>
             <div className="fcnd-meta">
               <span className="fcnd-meta-label">분류</span>
               <span>{notice.category}</span>
@@ -136,19 +223,19 @@ export default function PlannerNoticeDetail() {
               <span className="fcnd-meta-label">작성일</span>
               <span>{notice.date}</span>
               <span className="fcnd-meta-sep">|</span>
-              <span className="fcnd-meta-label">작성자/부서</span>
+              <span className="fcnd-meta-label">작성자</span>
               <span>{notice.department}</span>
-              <span className="fcnd-meta-label" style={{ marginLeft: 16 }}>조회</span>
+              <span className="fcnd-meta-sep">|</span>
+              <span className="fcnd-meta-label">조회</span>
               <span>{notice.views.toLocaleString()}</span>
             </div>
           </div>
 
-          {/* Body */}
-          <div className="fcnd-body">
-            {notice.content.split('\n').map((line, i) => (
-              <p key={i} className="fcnd-line">{line || '\u00A0'}</p>
-            ))}
-          </div>
+          {/* Body — TipTap HTML 출력. DOMPurify로 sanitize 후 렌더링 */}
+          <div
+            className="fcnd-body fcnd-body--rich"
+            dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(notice.content) }}
+          />
 
           {/* Attached files */}
           {notice.files && notice.files.length > 0 && (
@@ -156,39 +243,88 @@ export default function PlannerNoticeDetail() {
               <span className="fcnd-files-label">첨부파일</span>
               <div className="fcnd-files-list">
                 {notice.files.map((file, i) => (
-                  <a key={i} className="fcnd-file-item" href="#" onClick={(e) => e.preventDefault()}>
+                  <a
+                    key={i}
+                    className="fcnd-file-item"
+                    href="#"
+                    onClick={async (e) => {
+                      e.preventDefault();
+                      try {
+                        const res = await plannerApi.notice.fileDownload(noticeId, file.id);
+                        await downloadViaFetch(res.data.url, file.name);
+                      } catch (err: any) {
+                        alert(err?.message || '다운로드에 실패했습니다.');
+                      }
+                    }}
+                  >
                     <PdfIcon />
                     <span>{file.name}</span>
+                    {file.size != null && (
+                      <span style={{ fontSize: 14, fontWeight: 400, color: '#ffffff', marginLeft: 8 }}>
+                        ({formatFileSize(file.size)})
+                      </span>
+                    )}
                   </a>
                 ))}
+                {notice.files.length > 1 && (
+                  <button
+                    type="button"
+                    style={{
+                      alignSelf: 'flex-start',
+                      padding: '6px 14px',
+                      borderRadius: 6,
+                      background: 'var(--accent)',
+                      color: 'var(--text-on-accent)',
+                      border: 'none',
+                      cursor: 'pointer',
+                      fontSize: 13,
+                      fontWeight: 600,
+                      marginTop: 8,
+                    }}
+                    onClick={async () => {
+                      try {
+                        const res = await plannerApi.notice.fileDownloadAll(noticeId);
+                        const blob = res.data instanceof Blob ? res.data : new Blob([res.data], { type: 'application/zip' });
+                        downloadBlob(blob, `${notice.title}.zip`);
+                      } catch (err: any) {
+                        alert(err?.message || '전체 다운로드에 실패했습니다.');
+                      }
+                    }}
+                  >
+                    전체 다운로드 (zip)
+                  </button>
+                )}
               </div>
             </div>
           )}
         </div>
 
-        {/* Prev / Next Navigation */}
+        {/* 카드 아래 구분선 (첨부파일/본문 끝과 이전·다음글 사이) */}
+        <div className="fcid-divider" />
+
+        {/* Prev / Next Navigation — 다음글이 위, 이전글이 아래(배경 강조) */}
         <div className="fcnd-nav">
-          {prevNotice ? (
-            <div className="fcnd-nav-row" onClick={() => navigate(`/planner/notice/${prevNotice.id}`)}>
-              <span className="fcnd-nav-label">이전글</span>
+          {notice.next ? (
+            <div className="fcnd-nav-row fcnd-nav-row--next" onClick={() => navigate(`/planner/notice/${notice.next!.id}`)}>
+              <span className="fcnd-nav-label">다음글</span>
               <span className="fcnd-nav-sep">|</span>
-              <span className="fcnd-nav-title">{prevNotice.title}</span>
+              <span className="fcnd-nav-title">{notice.next.title}</span>
             </div>
           ) : (
             <div className="fcnd-nav-row fcnd-nav-row--empty" />
           )}
-          {nextNotice ? (
-            <div className="fcnd-nav-row fcnd-nav-row--next" onClick={() => navigate(`/planner/notice/${nextNotice.id}`)}>
-              <span className="fcnd-nav-label">다음글</span>
+          {notice.prev ? (
+            <div className="fcnd-nav-row fcnd-nav-row--prev" onClick={() => navigate(`/planner/notice/${notice.prev!.id}`)}>
+              <span className="fcnd-nav-label">이전글</span>
               <span className="fcnd-nav-sep">|</span>
-              <span className="fcnd-nav-title">{nextNotice.title}</span>
+              <span className="fcnd-nav-title">{notice.prev.title}</span>
             </div>
           ) : (
             <div className="fcnd-nav-row fcnd-nav-row--empty" />
           )}
         </div>
 
-        {/* Back to list button */}
+        {/* Back to list */}
         <div className="fcnd-back-to-list">
           <button className="fcnd-list-btn" onClick={() => navigate('/planner/notice')}>
             전체 목록 보기

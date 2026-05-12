@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   ChevronLeftIcon,
@@ -8,35 +8,14 @@ import {
   SearchIcon,
 } from '../../components/shared/icons';
 import { PlannerTopBar, PlannerPageHeader } from '../../components/fc';
-
-/* ── Types ── */
-interface NoticeItem {
-  id: number;
-  displayNo?: number;
-  badge?: 'urgent' | 'system';
-  category: string;
-  title: string;
-  author: string;
-  date: string;
-  views: number;
-  hasFile?: boolean;
-  isNew?: boolean;
-}
-
-/* ── Static Data ── */
-const NOTICE_ROWS: NoticeItem[] = [
-  { id: 1, badge: 'urgent', category: '공지사항', title: '2024년 2분기 자동차 보험 약관 핵심 변경사항 안내', author: '영업지원팀', date: '2025-12-01', views: 2451, hasFile: true, isNew: true },
-  { id: 2, badge: 'system', category: '공지사항', title: '주말 정기 서버 점검 안내 (5/25 00:00 ~ 06:00)',   author: 'IT지원팀',  date: '2025-12-01', views: 1102, isNew: true },
-  { id: 3, displayNo: 24, category: '영업자료', title: '3월 우수 설계사 판매 노하우 공유 및 인터뷰 자료',           author: '영업지원팀', date: '2025-12-01', views: 1102, hasFile: false, isNew: true },
-  { id: 4, displayNo: 23, category: '이벤트',   title: '가정의 달 맞이 고객 감사 이벤트 당첨자 발표',               author: '마케팅팀',   date: '2025-12-01', views: 431, hasFile: true },
-  { id: 5, displayNo: 22, category: '공지사항', title: 'IMS Korea, 3년 연속 고객 만족도 1위 선정 쾌거',             author: '정보보안팀', date: '2025-12-01', views: 993, hasFile: true },
-  { id: 6, displayNo: 21, category: '보도자료', title: '3월 우수 설계사 판매 노하우 공유 및 인터뷰 자료',           author: '홍보팀',     date: '2025-12-01', views: 124 },
-  { id: 7, displayNo: 20, category: '영업자료', title: '신규 암보험 상품 \'든든한 100세\' 상품 설명서 및 FAQ',       author: '상품개발팀', date: '2025-12-01', views: 1152, hasFile: false },
-];
+import { useAuth } from '../../contexts/AuthContext';
+import { plannerApi } from '../../api/100_planner';
+import type { PlannerNoticeListItem } from '../../types';
 
 const TABS = ['전체', '공지사항', '보도자료', '영업자료', '이벤트'] as const;
 type Tab = (typeof TABS)[number];
 
+const PAGE_SIZE = 10;
 
 /* ── Pagination Helper ── */
 function getPaginationPages(current: number, total: number): (number | '...')[] {
@@ -55,21 +34,56 @@ function getPaginationPages(current: number, total: number): (number | '...')[] 
 /* ── Main Component ── */
 export default function PlannerNotice() {
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const isAdmin = user?.authority === 'FC_ADMIN';
   const [activeTab, setActiveTab] = useState<Tab>('전체');
   const [currentPage, setCurrentPage] = useState(1);
-  const [searchField, setSearchField] = useState('제목');
-  const [searchKeyword, setSearchKeyword] = useState('');
-  const totalPages = 5;
 
-  const filteredRows = NOTICE_ROWS.filter((r) => {
-    const matchTab = activeTab === '전체' || r.category === activeTab;
-    const matchSearch = searchKeyword.trim() === '' || (
-      searchField === '제목' ? r.title.includes(searchKeyword) :
-      searchField === '작성자' ? r.author.includes(searchKeyword) :
-      r.title.includes(searchKeyword) || r.author.includes(searchKeyword)
-    );
-    return matchTab && matchSearch;
-  });
+  // 입력 중 상태 (검색 버튼/Enter 누르기 전)
+  const [searchField, setSearchField] = useState('제목+내용');
+  const [searchKeyword, setSearchKeyword] = useState('');
+
+  // 실제 API에 적용된 검색 조건
+  const [appliedField, setAppliedField] = useState('제목+내용');
+  const [appliedKeyword, setAppliedKeyword] = useState('');
+
+  // 서버 응답
+  const [rows, setRows] = useState<PlannerNoticeListItem[]>([]);
+  const [totalPages, setTotalPages] = useState(1);
+  const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    setIsLoading(true);
+    plannerApi.notice.getList({
+      category: activeTab,                  // '전체'는 백엔드에서 자동 무시
+      searchField: appliedField,
+      keyword: appliedKeyword,
+      page: currentPage - 1,                // 1-based UI → 0-based 백엔드
+      size: PAGE_SIZE,
+    })
+      .then((res) => {
+        if (cancelled) return;
+        setRows(res.data.content);
+        setTotalPages(Math.max(1, res.data.totalPages));
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        console.error('공지 목록 조회 실패', err);
+        setRows([]);
+        setTotalPages(1);
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoading(false);
+      });
+    return () => { cancelled = true; };
+  }, [activeTab, appliedField, appliedKeyword, currentPage]);
+
+  const handleSearch = () => {
+    setAppliedField(searchField);
+    setAppliedKeyword(searchKeyword.trim());
+    setCurrentPage(1);
+  };
 
   const paginationPages = getPaginationPages(currentPage, totalPages);
 
@@ -83,7 +97,7 @@ export default function PlannerNotice() {
       {/* ── Top Header ── */}
       <PlannerTopBar
         breadcrumb={[
-          { label: '주요 소식 & 공지사항', onClick: () => navigate('/planner/notice') },
+          { label: '공지사항 & 1:1 문의', onClick: () => navigate('/planner/notice') },
           { label: '공지사항' },
         ]}
         cartCount={2}
@@ -93,15 +107,20 @@ export default function PlannerNotice() {
 
       {/* ── Content ── */}
       <div className="fcn-content">
-        {/* Header section */}
         <PlannerPageHeader
-          title="주요 소식 & 공지사항"
-          subtitle="회사의 주요 정책 변경사항과 업계 뉴스를 실시간으로 확인하세요."
+          title="공지사항"
+          subtitle="회사의 공지사항과 안내사항을 한눈에 확인하세요."
           rightAction={
-            <button className="fcn-register-btn" onClick={() => navigate('/planner/notice/write')}>
-              <PenIcon />
-              공지 등록 요청
-            </button>
+            isAdmin ? (
+              <button
+                className="fcn-register-btn"
+                style={{ minWidth: 'auto' }}
+                onClick={() => navigate('/planner/notice/write')}
+              >
+                <PenIcon />
+                공지 등록
+              </button>
+            ) : undefined
           }
         />
 
@@ -129,9 +148,7 @@ export default function PlannerNotice() {
                 value={searchField}
                 onChange={(e) => setSearchField(e.target.value)}
               >
-                <option value="제목">제목</option>
-                <option value="작성자">작성자</option>
-                <option value="전체">전체</option>
+                <option value="제목+내용">제목+내용</option>
               </select>
               <div className="fcn-tab-search-input-wrap">
                 <input
@@ -140,9 +157,10 @@ export default function PlannerNotice() {
                   placeholder="검색어를 입력하세요."
                   value={searchKeyword}
                   onChange={(e) => setSearchKeyword(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === 'Enter') handleSearch(); }}
                 />
               </div>
-              <button className="fcn-tab-search-btn" aria-label="검색">
+              <button className="fcn-tab-search-btn" aria-label="검색" onClick={handleSearch}>
                 <SearchIcon />
               </button>
             </div>
@@ -163,64 +181,80 @@ export default function PlannerNotice() {
                 </tr>
               </thead>
               <tbody>
-                {filteredRows.map((row) => (
-                  <tr key={row.id} className={`fcn-tr${row.badge ? ' fcn-tr--pinned' : ''}`} onClick={() => navigate(`/planner/notice/${row.id}`)}>
-                    <td className="fcn-td fcn-td--no">
-                      {row.badge === 'urgent' ? (
-                        <span className="fcn-row-badge fcn-row-badge--urgent">중요</span>
-                      ) : row.badge === 'system' ? (
-                        <span className="fcn-row-badge fcn-row-badge--system">점검</span>
-                      ) : (
-                        row.displayNo ?? row.id
-                      )}
+                {isLoading && rows.length === 0 ? (
+                  <tr>
+                    <td colSpan={7} className="fcn-td" style={{ textAlign: 'center', padding: 40, color: 'var(--text-muted)' }}>
+                      불러오는 중...
                     </td>
-                    <td className="fcn-td fcn-td--cat">{row.category}</td>
-                    <td className={`fcn-td fcn-td--title${row.badge ? ' fcn-td--title-bold' : ''}`}>
-                      {row.title}
-                      {row.isNew && <span className="fcn-new-badge">N</span>}
-                    </td>
-                    <td className="fcn-td fcn-td--file">
-                      {row.hasFile && <span style={{ color: 'var(--text-muted)', display: 'inline-flex' }}><FileDocIcon /></span>}
-                    </td>
-                    <td className="fcn-td fcn-td--author">{row.author}</td>
-                    <td className="fcn-td fcn-td--date">{row.date}</td>
-                    <td className="fcn-td fcn-td--views">{row.views.toLocaleString()}</td>
                   </tr>
-                ))}
+                ) : rows.length === 0 ? (
+                  <tr>
+                    <td colSpan={7} className="fcn-td" style={{ textAlign: 'center', padding: 40, color: 'var(--text-muted)' }}>
+                      게시된 공지가 없습니다.
+                    </td>
+                  </tr>
+                ) : (
+                  rows.map((row) => (
+                    <tr key={row.id} className={`fcn-tr${row.badge ? ' fcn-tr--pinned' : ''}`} onClick={() => navigate(`/planner/notice/${row.id}`)}>
+                      <td className="fcn-td fcn-td--no">
+                        {row.badge === 'urgent' ? (
+                          <span className="fcn-row-badge fcn-row-badge--urgent">중요</span>
+                        ) : row.badge === 'system' ? (
+                          <span className="fcn-row-badge fcn-row-badge--system">점검</span>
+                        ) : (
+                          row.id
+                        )}
+                      </td>
+                      <td className="fcn-td fcn-td--cat">{row.category}</td>
+                      <td className={`fcn-td fcn-td--title${row.badge ? ' fcn-td--title-bold' : ''}`}>
+                        {row.title}
+                        {row.isNew && <span className="fcn-new-badge">N</span>}
+                      </td>
+                      <td className="fcn-td fcn-td--file">
+                        {row.hasFile && <span style={{ color: 'var(--text-muted)', display: 'inline-flex' }}><FileDocIcon /></span>}
+                      </td>
+                      <td className="fcn-td fcn-td--author">{row.author}</td>
+                      <td className="fcn-td fcn-td--date">{row.date}</td>
+                      <td className="fcn-td fcn-td--views">{row.views.toLocaleString()}</td>
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
           </div>
 
           {/* Pagination */}
-          <div className="fcn-pagination">
-            <button
-              className="fcn-page-btn fcn-page-btn--nav"
-              onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-              disabled={currentPage === 1}
-            >
-              <ChevronLeftIcon />
-            </button>
-            {paginationPages.map((page, idx) =>
-              page === '...' ? (
-                <span key={`dots-${idx}`} className="fcn-page-btn fcn-page-dots">...</span>
-              ) : (
-                <button
-                  key={page}
-                  className={`fcn-page-btn${currentPage === page ? ' fcn-page-btn--active' : ''}`}
-                  onClick={() => setCurrentPage(page)}
-                >
-                  {page}
-                </button>
-              )
-            )}
-            <button
-              className="fcn-page-btn fcn-page-btn--nav"
-              onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-              disabled={currentPage === totalPages}
-            >
-              <ChevronRightIcon />
-            </button>
-          </div>
+          {totalPages > 1 && (
+            <div className="fcn-pagination">
+              <button
+                className="fcn-page-btn fcn-page-btn--nav"
+                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                disabled={currentPage === 1}
+              >
+                <ChevronLeftIcon />
+              </button>
+              {paginationPages.map((page, idx) =>
+                page === '...' ? (
+                  <span key={`dots-${idx}`} className="fcn-page-btn fcn-page-dots">...</span>
+                ) : (
+                  <button
+                    key={page}
+                    className={`fcn-page-btn${currentPage === page ? ' fcn-page-btn--active' : ''}`}
+                    onClick={() => setCurrentPage(page)}
+                  >
+                    {page}
+                  </button>
+                )
+              )}
+              <button
+                className="fcn-page-btn fcn-page-btn--nav"
+                onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                disabled={currentPage === totalPages}
+              >
+                <ChevronRightIcon />
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </div>

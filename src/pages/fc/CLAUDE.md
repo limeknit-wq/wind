@@ -10,7 +10,11 @@
 
 FC 영역은 **프로토타입/UI 스켈레톤** 단계입니다. 다음과 같은 한계가 있습니다:
 
-- **API 미연동**: 대부분 페이지가 mock 데이터(`const CUSTOMERS = [...]` 등) 하드코딩 상태. 예외 — `src/components/fc/insurance_report/`는 `api/codef.ts`를 통해 실제 API와 연동되어 있음 (해당 영역만의 별도 가이드 있음).
+- **API 미연동**: 대부분 페이지가 mock 데이터(`const CUSTOMERS = [...]` 등) 하드코딩 상태. 예외 (실제 백엔드 연동됨):
+  - `PlannerNotice` / `PlannerNoticeDetail` / `PlannerNoticeWrite` — 공지사항 (`src/api/100_planner.ts`의 `plannerApi.notice.*`, 백엔드 `/api/v1/fc/notices`)
+  - `PlannerInquiry` / `PlannerInquiryDetail` — 1:1 문의 (`plannerApi.inquiry.*`, 백엔드 `/api/v1/fc/inquiries`)
+  - `src/components/fc/insurance_report/` — `api/codef.ts`를 통해 외부 API 연동 (해당 영역만의 별도 가이드 있음)
+  - **multipart 업로드/S3 다운로드 함정 주의**: `client.ts` 요청 인터셉터가 `FormData`일 때 `Content-Type` 헤더를 자동 제거하므로 직접 주입하지 말 것 (boundary 깨져서 415 발생). S3 첨부 다운로드는 presigned URL을 `fetch` → `Blob URL`로 받아 `<a download>` 클릭하는 패턴 사용(브라우저 cross-origin 다운로드 경고 회피).
 - **중복 인라인 SVG**: 페이지마다 `function XxxIcon()` SVG가 분산 정의돼 공용 `icons.tsx` 미활용 다수.
 - **색상 하드코딩**: `#064e3b`, `#1e3a8a` 등 직접 색상값 사용 다수 (CSS 변수 미사용 → 다크모드 깨짐 위험).
 - **거대 페이지**: 500줄 초과 페이지 다수(`PlannerCustomers`, `PlannerDbStore`, `PlannerSchedule` 등). 모달·탭·패널이 단일 파일에 뭉쳐 있음.

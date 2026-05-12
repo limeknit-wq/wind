@@ -413,8 +413,8 @@ export default function PlannerDevTestJongwan() {
     <div className="fch-page">
       <PlannerTopBar
         breadcrumb={[
-          { label: '개발자 테스트', onClick: () => navigate('/planner/dev-test') },
-          { label: '종완 테스트' },
+          { label: '실험실', onClick: () => navigate('/planner/dev-test') },
+          { label: '보고서 산출' },
         ]}
         onCartClick={() => navigate('/planner/cart')}
         onNotificationClick={() => navigate('/planner/notice')}
@@ -422,7 +422,7 @@ export default function PlannerDevTestJongwan() {
       <div className="fch-content">
         <div className="fch-page-header">
           <div>
-            <h1 className="fch-title">종완 테스트</h1>
+            <h1 className="fch-title">보고서 산출</h1>
             <p className="fch-subtitle">
               건강검진 + 보유 보험계약 (CODEF · 데모) — 한 폼 두 인증 흐름
             </p>

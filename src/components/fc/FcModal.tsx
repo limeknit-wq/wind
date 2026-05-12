@@ -54,7 +54,7 @@ export default function FcModal({
               onClick={onClose}
               aria-label="닫기"
             >
-              <XIcon size={20} />
+              <XIcon size={24} />
             </button>
           </div>
         )}

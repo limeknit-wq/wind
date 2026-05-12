@@ -1,45 +1,22 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
-  ImageIcon,
-  LockIcon,
   PenIcon,
   SearchIcon,
 } from '../../components/shared/icons';
 import { PlannerTopBar, PlannerPageHeader, FcModal } from '../../components/fc';
-
-/* ── Types ── */
-interface InquiryItem {
-  id: number;
-  displayNo: number;
-  category: string;
-  title: string;
-  hasLock?: boolean;
-  replyCount?: number;
-  thumbnail?: string;
-  author: string;
-  status: '답변대기' | '답변완료';
-  date: string;
-}
-
-/* ── Static Data ── */
-const INQUIRY_ROWS: InquiryItem[] = [
-  { id: 1, displayNo: 26, category: '서비스', title: '플랫폼 이용 방법 및 파트너 등급 산정 기준 문의', author: '사이****', status: '답변대기', date: '2025-12-01' },
-  { id: 2, displayNo: 25, category: '서비스', title: '앱 알림 설정했는데 푸시가 오지 않습니다.', thumbnail: '/images/inquiry-thumb-1.png', author: '든든****', status: '답변대기', date: '2025-11-21' },
-  { id: 3, displayNo: 24, category: '계정관리', title: '비밀번호 찾기 시 본인인증 문자가 발송되지 않아요.', replyCount: 1, author: '데이터****', status: '답변완료', date: '2025-11-13' },
-  { id: 4, displayNo: 23, category: 'DB', title: '특정 지역(수도권) 외에 지방 DB 필터링 기능이 있나요?', replyCount: 1, author: '전국****', status: '답변완료', date: '2025-10-06' },
-  { id: 5, displayNo: 22, category: '주문/결제', title: '법인 카드 결제 시 세금계산서 발행 프로세스 문의', replyCount: 1, author: '에이****', status: '답변완료', date: '2025-09-07' },
-  { id: 6, displayNo: 21, category: '기타', title: '사이트 내 오타 및 UI 레이아웃 깨짐 현상 제보', hasLock: true, replyCount: 1, thumbnail: '/images/inquiry-thumb-2.png', author: '꼼꼼****', status: '답변완료', date: '2025-08-11' },
-  { id: 7, displayNo: 20, category: 'DB', title: '어제 수령한 실손보험 DB 중 중복 데이터 건 확인...', hasLock: true, replyCount: 1, thumbnail: '/images/inquiry-thumb-3.png', author: '비즈****', status: '답변완료', date: '2025-07-01' },
-];
+import { useAuth } from '../../contexts/AuthContext';
+import { plannerApi } from '../../api/100_planner';
+import type { PlannerInquiryListItem } from '../../types';
 
 const TABS = ['전체', '서비스', '계정 관리', 'DB', '주문/결제', '기타'] as const;
 type Tab = (typeof TABS)[number];
 
 const INQUIRY_CATEGORIES = ['서비스', '계정 관리', 'DB', '주문/결제', '기타'] as const;
 
+const PAGE_SIZE = 10;
 
 /* ── Pagination Helper ── */
 function getPaginationPages(current: number, total: number): (number | '...')[] {
@@ -56,30 +33,70 @@ function getPaginationPages(current: number, total: number): (number | '...')[] 
 }
 
 /* ── Inquiry Write Modal ── */
-function InquiryModal({ open, onClose }: { open: boolean; onClose: () => void }) {
+function InquiryModal({ open, onClose, onCreated }: { open: boolean; onClose: () => void; onCreated: () => void }) {
   const [category, setCategory] = useState('');
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
-  const [isSecret, setIsSecret] = useState(false);
+  const [images, setImages] = useState<File[]>([]);
+  const [submitting, setSubmitting] = useState(false);
 
-  const handleSubmit = () => {
-    if (!category || !title.trim() || !content.trim()) {
-      alert('모든 항목을 입력해주세요.');
+  // 닫힐 때 초기화
+  useEffect(() => {
+    if (!open) {
+      setCategory('');
+      setTitle('');
+      setContent('');
+      setImages([]);
+    }
+  }, [open]);
+
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files) {
+      const arr = Array.from(e.target.files);
+      setImages((prev) => [...prev, ...arr]);
+      e.target.value = '';
+    }
+  };
+
+  const removeImage = (idx: number) => setImages((prev) => prev.filter((_, i) => i !== idx));
+
+  const handleSubmit = async () => {
+    if (!category) {
+      alert('문의 유형을 선택해 주세요.');
       return;
     }
-    alert('문의가 등록되었습니다.');
-    onClose();
+    if (!title.trim()) {
+      alert('제목을 입력해 주세요.');
+      return;
+    }
+    if (!content.trim()) {
+      alert('내용을 입력해 주세요.');
+      return;
+    }
+    setSubmitting(true);
+    try {
+      await plannerApi.inquiry.create({ category, title: title.trim(), content }, images);
+      alert('문의가 등록되었습니다.');
+      onCreated();
+      onClose();
+    } catch (err: any) {
+      alert(err?.message || '등록에 실패했습니다.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
     <FcModal
       open={open}
       onClose={onClose}
-      title="1 : 1 문의하기"
+      title="1:1 문의하기"
       footer={
         <>
           <button className="fci-modal-cancel" onClick={onClose}>취소</button>
-          <button className="fci-modal-submit" onClick={handleSubmit}>등록</button>
+          <button className="fci-modal-submit" onClick={handleSubmit} disabled={submitting}>
+            {submitting ? '등록 중...' : '등록'}
+          </button>
         </>
       }
     >
@@ -87,6 +104,7 @@ function InquiryModal({ open, onClose }: { open: boolean; onClose: () => void })
         <label className="fci-modal-label">문의 유형</label>
         <select
           className="fci-modal-select"
+          data-placeholder={category === '' ? 'true' : 'false'}
           value={category}
           onChange={(e) => setCategory(e.target.value)}
         >
@@ -98,6 +116,7 @@ function InquiryModal({ open, onClose }: { open: boolean; onClose: () => void })
       </div>
 
       <div className="fci-modal-field">
+        <label className="fci-modal-label">제목</label>
         <input
           type="text"
           className="fci-modal-input"
@@ -108,6 +127,7 @@ function InquiryModal({ open, onClose }: { open: boolean; onClose: () => void })
       </div>
 
       <div className="fci-modal-field">
+        <label className="fci-modal-label">내용</label>
         <textarea
           className="fci-modal-textarea"
           placeholder="내용을 상세하게 작성해주세요."
@@ -116,24 +136,36 @@ function InquiryModal({ open, onClose }: { open: boolean; onClose: () => void })
         />
       </div>
 
-      <label className="fci-modal-checkbox">
-        <span className={`fci-check-box${isSecret ? ' fci-check-box--checked' : ''}`}>
-          {isSecret && (
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--text-on-accent)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-              <polyline points="20 6 9 17 4 12" />
-            </svg>
-          )}
-        </span>
-        <input
-          type="checkbox"
-          hidden
-          checked={isSecret}
-          onChange={(e) => setIsSecret(e.target.checked)}
-        />
-        비밀글로 작성하기
-      </label>
-
-      <p className="fci-modal-note">• PNG, JPG, PDF 파일만 첨부 가능하며, 용량은 최대 10MB 까지만 가능합니다.</p>
+      <div className="fci-modal-field">
+        <label className="fci-modal-label">첨부파일</label>
+        {images.length > 0 && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 4 }}>
+            {images.map((f, i) => (
+              <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 10px', border: '1px solid #2c2d33', borderRadius: 6, background: '#0f0f19' }}>
+                <span style={{ color: 'var(--text-muted)', display: 'inline-flex' }}>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
+                  </svg>
+                </span>
+                <span style={{ flex: 1, fontSize: 14, color: '#ffffff', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{f.name}</span>
+                <button
+                  type="button"
+                  onClick={() => removeImage(i)}
+                  aria-label="삭제"
+                  style={{ background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 16, padding: 0, lineHeight: 1 }}
+                >
+                  ×
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+        <label style={{ display: 'inline-block', padding: '8px 14px', border: '1px dashed #626468', borderRadius: 6, color: 'var(--text-muted)', cursor: 'pointer', fontSize: 13, alignSelf: 'flex-start' }}>
+          + 파일 첨부
+          <input type="file" multiple hidden onChange={handleImageChange} />
+        </label>
+      </div>
     </FcModal>
   );
 }
@@ -141,39 +173,73 @@ function InquiryModal({ open, onClose }: { open: boolean; onClose: () => void })
 /* ── Main Component ── */
 export default function PlannerInquiry() {
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const isAdmin = user?.authority === 'FC_ADMIN';
   const [activeTab, setActiveTab] = useState<Tab>('전체');
   const [currentPage, setCurrentPage] = useState(1);
-  const [searchField, setSearchField] = useState('제목');
-  const [searchKeyword, setSearchKeyword] = useState('');
-  const [modalOpen, setModalOpen] = useState(false);
-  const totalPages = 5;
 
-  const filteredRows = INQUIRY_ROWS.filter((r) => {
-    const matchTab = activeTab === '전체' || r.category === activeTab;
-    const matchSearch = searchKeyword.trim() === '' || (
-      searchField === '제목' ? r.title.includes(searchKeyword) :
-      searchField === '작성자' ? r.author.includes(searchKeyword) :
-      r.title.includes(searchKeyword) || r.author.includes(searchKeyword)
-    );
-    return matchTab && matchSearch;
-  });
+  const [searchField, setSearchField] = useState('제목+내용');
+  const [searchKeyword, setSearchKeyword] = useState('');
+  const [appliedField, setAppliedField] = useState('제목+내용');
+  const [appliedKeyword, setAppliedKeyword] = useState('');
+
+  const [modalOpen, setModalOpen] = useState(false);
+
+  const [rows, setRows] = useState<PlannerInquiryListItem[]>([]);
+  const [totalPages, setTotalPages] = useState(1);
+  const [isLoading, setIsLoading] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
+
+  useEffect(() => {
+    let cancelled = false;
+    setIsLoading(true);
+    plannerApi.inquiry.getList({
+      category: activeTab,
+      searchField: appliedField,
+      keyword: appliedKeyword,
+      page: currentPage - 1,
+      size: PAGE_SIZE,
+    })
+      .then((res) => {
+        if (cancelled) return;
+        setRows(res.data.content);
+        setTotalPages(Math.max(1, res.data.totalPages));
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        console.error('문의 목록 조회 실패', err);
+        setRows([]);
+        setTotalPages(1);
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoading(false);
+      });
+    return () => { cancelled = true; };
+  }, [activeTab, appliedField, appliedKeyword, currentPage, reloadKey]);
+
+  const handleSearch = () => {
+    setAppliedField(searchField);
+    setAppliedKeyword(searchKeyword.trim());
+    setCurrentPage(1);
+  };
 
   const paginationPages = getPaginationPages(currentPage, totalPages);
 
   return (
     <div className="fcn-page">
-      {/* Chatbot FAB */}
       <button className="fcn-chatbot-fab" aria-label="챗봇 열기">
         <img src="/images/robot.png" alt="chatbot" />
       </button>
 
-      {/* Inquiry Modal */}
-      <InquiryModal open={modalOpen} onClose={() => setModalOpen(false)} />
+      <InquiryModal
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
+        onCreated={() => setReloadKey((k) => k + 1)}
+      />
 
-      {/* Top Header */}
       <PlannerTopBar
         breadcrumb={[
-          { label: '주요 소식 & 공지사항', onClick: () => navigate('/planner/notice') },
+          { label: '공지사항 & 1:1 문의', onClick: () => navigate('/planner/notice') },
           { label: '1 : 1 문의' },
         ]}
         cartCount={2}
@@ -181,21 +247,24 @@ export default function PlannerInquiry() {
         onNotificationClick={() => navigate('/planner/notice')}
       />
 
-      {/* Content */}
       <div className="fcn-content">
-        {/* Page header */}
         <PlannerPageHeader
           title="1 : 1 문의"
           subtitle="이용 중 궁금하신 점이나 불편 사항을 자유롭게 문의해 주세요."
           rightAction={
-            <button className="fcn-register-btn" onClick={() => setModalOpen(true)}>
-              <PenIcon />
-              문의하기
-            </button>
+            isAdmin ? undefined : (
+              <button
+                className="fcn-register-btn"
+                style={{ minWidth: 'auto' }}
+                onClick={() => setModalOpen(true)}
+              >
+                <PenIcon />
+                문의하기
+              </button>
+            )
           }
         />
 
-        {/* List Section */}
         <div className="fcn-list-section">
           {/* Tab bar */}
           <div className="fcn-tab-bar">
@@ -219,8 +288,8 @@ export default function PlannerInquiry() {
                 value={searchField}
                 onChange={(e) => setSearchField(e.target.value)}
               >
-                <option value="제목">제목</option>
-                <option value="작성자">작성자</option>
+                <option value="제목+내용">제목+내용</option>
+                {isAdmin && <option value="작성자">작성자</option>}
               </select>
               <div className="fcn-tab-search-input-wrap">
                 <input
@@ -229,9 +298,10 @@ export default function PlannerInquiry() {
                   placeholder="검색어를 입력하세요."
                   value={searchKeyword}
                   onChange={(e) => setSearchKeyword(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === 'Enter') handleSearch(); }}
                 />
               </div>
-              <button className="fcn-tab-search-btn" aria-label="검색">
+              <button className="fcn-tab-search-btn" aria-label="검색" onClick={handleSearch}>
                 <SearchIcon />
               </button>
             </div>
@@ -245,76 +315,85 @@ export default function PlannerInquiry() {
                   <th className="fcn-th fcn-th--no">NO.</th>
                   <th className="fcn-th" style={{ width: 100 }}>문의유형</th>
                   <th className="fcn-th fcn-th--title">제목</th>
-                  <th className="fcn-th" style={{ width: 100, textAlign: 'center' }}>첨부 이미지</th>
-                  <th className="fcn-th" style={{ width: 100 }}>작성자</th>
+                  {isAdmin && <th className="fcn-th" style={{ width: 100 }}>작성자</th>}
                   <th className="fcn-th" style={{ width: 80, textAlign: 'center' }}>상태</th>
                   <th className="fcn-th fcn-th--date">작성일</th>
                 </tr>
               </thead>
               <tbody>
-                {filteredRows.map((row) => (
-                  <tr key={row.id} className="fcn-tr" onClick={() => navigate(`/planner/inquiry/${row.id}`)}>
-                    <td className="fcn-td fcn-td--no">{row.displayNo}</td>
-                    <td className="fcn-td" style={{ color: 'var(--text-muted)', fontSize: 13 }}>{row.category}</td>
-                    <td className="fcn-td fcn-td--title">
-                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                        {row.hasLock && <span style={{ color: 'var(--text-muted)', display: 'inline-flex', flexShrink: 0 }}><LockIcon /></span>}
-                        <span>{row.title}</span>
-                        {row.replyCount && (
-                          <span className="fci-reply-count">+{row.replyCount}</span>
-                        )}
-                      </span>
+                {isLoading && rows.length === 0 ? (
+                  <tr>
+                    <td colSpan={isAdmin ? 6 : 5} className="fcn-td" style={{ textAlign: 'center', padding: 40, color: 'var(--text-muted)' }}>
+                      불러오는 중...
                     </td>
-                    <td className="fcn-td" style={{ textAlign: 'center' }}>
-                      {row.thumbnail && (
-                        <div className="fci-thumb">
-                          <ImageIcon />
-                        </div>
-                      )}
-                    </td>
-                    <td className="fcn-td" style={{ color: 'var(--text-muted)', fontSize: 13 }}>{row.author}</td>
-                    <td className="fcn-td" style={{ textAlign: 'center' }}>
-                      <span className={`fci-status${row.status === '답변완료' ? ' fci-status--done' : ''}`}>
-                        {row.status}
-                      </span>
-                    </td>
-                    <td className="fcn-td fcn-td--date">{row.date}</td>
                   </tr>
-                ))}
+                ) : rows.length === 0 ? (
+                  <tr>
+                    <td colSpan={isAdmin ? 6 : 5} className="fcn-td" style={{ textAlign: 'center', padding: 40, color: 'var(--text-muted)' }}>
+                      등록된 문의가 없습니다.
+                    </td>
+                  </tr>
+                ) : (
+                  rows.map((row) => (
+                    <tr key={row.id} className="fcn-tr" onClick={() => navigate(`/planner/inquiry/${row.id}`)}>
+                      <td className="fcn-td fcn-td--no">{row.id}</td>
+                      <td className="fcn-td" style={{ color: 'var(--text-muted)', fontSize: 13 }}>{row.category}</td>
+                      <td className="fcn-td fcn-td--title">
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                          <span>{row.title}</span>
+                          {row.replyCount > 0 && (
+                            <span className="fci-reply-count">+{row.replyCount}</span>
+                          )}
+                        </span>
+                      </td>
+                      {isAdmin && (
+                        <td className="fcn-td" style={{ color: 'var(--text-muted)', fontSize: 13 }}>{row.author}</td>
+                      )}
+                      <td className="fcn-td" style={{ textAlign: 'center' }}>
+                        <span className={`fci-status${row.status === '답변완료' ? ' fci-status--done' : ''}`}>
+                          {row.status}
+                        </span>
+                      </td>
+                      <td className="fcn-td fcn-td--date">{row.date}</td>
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
           </div>
 
           {/* Pagination */}
-          <div className="fcn-pagination">
-            <button
-              className="fcn-page-btn fcn-page-btn--nav"
-              onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-              disabled={currentPage === 1}
-            >
-              <ChevronLeftIcon />
-            </button>
-            {paginationPages.map((page, idx) =>
-              page === '...' ? (
-                <span key={`dots-${idx}`} className="fcn-page-btn fcn-page-dots">...</span>
-              ) : (
-                <button
-                  key={page}
-                  className={`fcn-page-btn${currentPage === page ? ' fcn-page-btn--active' : ''}`}
-                  onClick={() => setCurrentPage(page)}
-                >
-                  {page}
-                </button>
-              )
-            )}
-            <button
-              className="fcn-page-btn fcn-page-btn--nav"
-              onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-              disabled={currentPage === totalPages}
-            >
-              <ChevronRightIcon />
-            </button>
-          </div>
+          {totalPages > 1 && (
+            <div className="fcn-pagination">
+              <button
+                className="fcn-page-btn fcn-page-btn--nav"
+                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                disabled={currentPage === 1}
+              >
+                <ChevronLeftIcon />
+              </button>
+              {paginationPages.map((page, idx) =>
+                page === '...' ? (
+                  <span key={`dots-${idx}`} className="fcn-page-btn fcn-page-dots">...</span>
+                ) : (
+                  <button
+                    key={page}
+                    className={`fcn-page-btn${currentPage === page ? ' fcn-page-btn--active' : ''}`}
+                    onClick={() => setCurrentPage(page)}
+                  >
+                    {page}
+                  </button>
+                )
+              )}
+              <button
+                className="fcn-page-btn fcn-page-btn--nav"
+                onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                disabled={currentPage === totalPages}
+              >
+                <ChevronRightIcon />
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </div>

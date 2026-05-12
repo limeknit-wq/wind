@@ -29,6 +29,13 @@ apiClient.interceptors.request.use((config) => {
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
+  // FormData 전송 시: 기본 application/json 헤더를 제거하여 axios가
+  // multipart/form-data; boundary=... 를 자동으로 설정하게 함 (415 회피)
+  if (typeof FormData !== 'undefined' && config.data instanceof FormData) {
+    if (config.headers && 'Content-Type' in config.headers) {
+      delete (config.headers as Record<string, unknown>)['Content-Type'];
+    }
+  }
   return config;
 });
 
