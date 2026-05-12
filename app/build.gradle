@@ -38,3 +38,10 @@ dependencies {
 jar {
     enabled = false
 }
+
+// bootRun working dir 을 root project 로 고정.
+// 기본값은 app/ 디렉토리라서 `optional:file:./module-100-fc/secrets-fc.yml` 같은
+// 상대 경로 import 가 무성공으로 무시되는 문제를 막는다.
+bootRun {
+    workingDir = rootProject.projectDir
+}
