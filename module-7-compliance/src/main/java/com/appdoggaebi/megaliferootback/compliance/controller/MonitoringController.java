@@ -1,5 +1,6 @@
 package com.appdoggaebi.megaliferootback.compliance.controller;
 
+import com.appdoggaebi.megaliferootback.common.domain.response.GenericPageResponse;
 import com.appdoggaebi.megaliferootback.compliance.domain.response.ResponseRiskHighAmountLapsePage;
 import com.appdoggaebi.megaliferootback.compliance.domain.response.ResponseRiskDuplicateContractPage;
 import com.appdoggaebi.megaliferootback.compliance.domain.response.ResponseRiskSelfContractPage;
@@ -32,9 +33,11 @@ public class MonitoringController {
             @RequestParam(required = false) String storeCode,
             @RequestParam(required = false) String baseMonth,
             @RequestParam(required = false) String employeeCode,
+            @RequestParam(required = false) String progressStatus,
+            @RequestParam(required = false) String category,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
-        return monitoringService.findDuplicateContractsResponse(storeCode, baseMonth, employeeCode, page, size);
+        return monitoringService.findDuplicateContractsResponse(storeCode, baseMonth, employeeCode, progressStatus, category, page, size);
     }
 
     @GetMapping("/self-contracts")
@@ -56,6 +59,16 @@ public class MonitoringController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
         return monitoringService.findInactiveAgentsResponse(storeCode, baseMonth, progressStatus, employeeCode, page, size);
+    }
+
+    @GetMapping("/contract-multi")
+    public GenericPageResponse getContractMulti(
+            @RequestParam(required = false) String storeCode,
+            @RequestParam(required = false) String baseMonth,
+            @RequestParam(required = false) String employeeCode,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        return monitoringService.findContractMultiResponse(storeCode, baseMonth, employeeCode, page, size);
     }
 
     @GetMapping("/month-end-concentrated")

@@ -98,8 +98,16 @@ public class OrganizationService implements OrgFilterService {
         if (!StringUtils.hasText(storeCode)) return null;
 
         Set<String> descendantCodes = findDescendantStoreCodes(storeCode);
-        List<Employee> employees = employeeRepository.findByStoreCodeIn(descendantCodes);
-        return employees.stream().map(Employee::getEmployeeCode).collect(Collectors.toSet());
+        // 점포코드 + 직상점포 양쪽에서 사원 검색 (점포코드 빈값이지만 직상점포에 유효한 값이 있는 사원 포함)
+        Set<String> result = new HashSet<>();
+        List<String> codeList = new ArrayList<>(descendantCodes);
+        for (int i = 0; i < codeList.size(); i += 2000) {
+            List<String> chunk = codeList.subList(i, Math.min(i + 2000, codeList.size()));
+            Set<String> chunkSet = new HashSet<>(chunk);
+            employeeRepository.findByStoreCodeIn(chunkSet).forEach(e -> result.add(e.getEmployeeCode()));
+            employeeRepository.findByDirectStoreIn(chunkSet).forEach(e -> result.add(e.getEmployeeCode()));
+        }
+        return result;
     }
 
     /**

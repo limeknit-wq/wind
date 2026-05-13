@@ -4,15 +4,15 @@ import com.appdoggaebi.megaliferootback.common.domain.response.GenericPageRespon
 import com.appdoggaebi.megaliferootback.common.service.OrgFilterService;
 import com.appdoggaebi.megaliferootback.compliance.domain.entity.*;
 import com.appdoggaebi.megaliferootback.compliance.repository.*;
-import com.appdoggaebi.megaliferootback.compliance.repository.RiskMJJSGJSORepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @RestController
 @RequiredArgsConstructor
@@ -30,24 +30,64 @@ public class ComplianceGenericController {
     private final RiskMJJSGJSORepository recruiterCollectorDiffRepository;
     private final RiskOSOOJRepository hrCautionPersonRepository;
 
+    private Set<String> resolveEmpCodes(String storeCode) {
+        if (storeCode == null || storeCode.isEmpty()) return null;
+        return orgFilterService.resolveEmployeeCodesByStoreCode(storeCode);
+    }
+
+    /**
+     * Filter list by empCodes in memory to avoid MSSQL 2100 IN-clause parameter limit.
+     */
+    private <T> List<T> filterByEmpCodes(List<T> list, Set<String> empCodes, Function<T, String> codeExtractor) {
+        if (empCodes == null || empCodes.isEmpty()) return list;
+        return list.stream().filter(e -> empCodes.contains(codeExtractor.apply(e))).collect(Collectors.toList());
+    }
+
     @GetMapping("/field-inspection-history")
     public GenericPageResponse getFieldInspectionHistory(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size,
             @RequestParam(required = false) String storeCode,
             @RequestParam(required = false) String baseMonth,
-            @RequestParam(required = false) String employeeCode) {
+            @RequestParam(required = false) String employeeCode,
+            @RequestParam(required = false) String startDate,
+            @RequestParam(required = false) String endDate,
+            @RequestParam(required = false) String inspectionType,
+            @RequestParam(required = false) String inspectionAgency,
+            @RequestParam(required = false) String progressStatus) {
         Specification<RiskHJJGHistory> spec = Specification.where(null);
-        if (storeCode != null && !storeCode.isEmpty()) {
-            Set<String> empCodes = orgFilterService.resolveEmployeeCodesByStoreCode(storeCode);
-            if (empCodes != null && !empCodes.isEmpty()) {
-                spec = spec.and((root, query, cb) -> root.get("employeeCode").in(empCodes));
-            }
-        }
+        // MegaNet SP(P_RiskContractCheckListRank_s)는 지점 테이블과 INNER JOIN하므로
+        // subBranchCode가 NULL/empty인 레코드는 자연스럽게 제외됨
+        spec = spec.and((root, query, cb) -> cb.isNotNull(root.get("subBranchCode")));
+        spec = spec.and((root, query, cb) -> cb.notEqual(root.get("subBranchCode"), ""));
         if (employeeCode != null && !employeeCode.isEmpty()) {
             spec = spec.and((root, query, cb) -> cb.equal(root.get("employeeCode"), employeeCode));
         }
-        return queryPage(fieldInspectionRepository.findAll(spec, PageRequest.of(page, size)));
+        // 검사종류 (Kind): RM412 코드 (01=서면, 02=정기, 03=특별, 04=종합, 05=민원)
+        if (inspectionType != null && !inspectionType.isEmpty()) {
+            spec = spec.and((root, query, cb) -> cb.equal(root.get("Kind"), inspectionType));
+        }
+        // 검사기관 (colUnnamed3): RM413 코드 (01=메가준법, 02=사업단준법, 03=금감원, 04=생보협회, 05=손보협회, 99=기타)
+        if (inspectionAgency != null && !inspectionAgency.isEmpty()) {
+            spec = spec.and((root, query, cb) -> cb.equal(root.get("colUnnamed3"), inspectionAgency));
+        }
+        // 진행상태: RM411 코드 (01=검사중, 02=검사완료, 03=개선요구)
+        if (progressStatus != null && !progressStatus.isEmpty()) {
+            spec = spec.and((root, query, cb) -> cb.equal(root.get("progressStatus"), progressStatus));
+        }
+        // Date range filter on 이력등록일 (historyRegistration, YYYYMMDD)
+        if (startDate != null && !startDate.isEmpty()) {
+            final String from = startDate.length() == 6 ? startDate + "01" : startDate.replace("-", "");
+            spec = spec.and((root, query, cb) -> cb.greaterThanOrEqualTo(root.get("historyRegistration"), from));
+        }
+        if (endDate != null && !endDate.isEmpty()) {
+            final String to = endDate.length() == 6 ? endDate + "31" : endDate.replace("-", "");
+            spec = spec.and((root, query, cb) -> cb.lessThanOrEqualTo(root.get("historyRegistration"), to));
+        }
+        List<RiskHJJGHistory> all = fieldInspectionRepository.findAll(spec);
+        Set<String> empCodes = resolveEmpCodes(storeCode);
+        all = filterByEmpCodes(all, empCodes, RiskHJJGHistory::getEmployeeCode);
+        return manualPage(all, page, size);
     }
 
     @GetMapping("/whole-life-multi")
@@ -58,19 +98,16 @@ public class ComplianceGenericController {
             @RequestParam(required = false) String baseMonth,
             @RequestParam(required = false) String employeeCode) {
         Specification<RiskJSDGSGS> spec = Specification.where(null);
-        if (storeCode != null && !storeCode.isEmpty()) {
-            Set<String> empCodes = orgFilterService.resolveEmployeeCodesByStoreCode(storeCode);
-            if (empCodes != null && !empCodes.isEmpty()) {
-                spec = spec.and((root, query, cb) -> root.get("relatedEmployeeCode").in(empCodes));
-            }
-        }
         if (baseMonth != null && !baseMonth.isEmpty()) {
             spec = spec.and((root, query, cb) -> cb.equal(root.get("baseMonth"), baseMonth));
         }
         if (employeeCode != null && !employeeCode.isEmpty()) {
             spec = spec.and((root, query, cb) -> cb.equal(root.get("relatedEmployeeCode"), employeeCode));
         }
-        return queryPage(wholeLifeMultiRepository.findAll(spec, PageRequest.of(page, size)));
+        List<RiskJSDGSGS> all = wholeLifeMultiRepository.findAll(spec);
+        Set<String> empCodes = resolveEmpCodes(storeCode);
+        all = filterByEmpCodes(all, empCodes, RiskJSDGSGS::getRelatedEmployeeCode);
+        return manualPage(all, page, size);
     }
 
     @GetMapping("/retention-detail")
@@ -82,12 +119,6 @@ public class ComplianceGenericController {
             @RequestParam(required = false) String employeeCode,
             @RequestParam(required = false) String insuranceCompanyCode) {
         Specification<RiskOChRateDetail> spec = Specification.where(null);
-        if (storeCode != null && !storeCode.isEmpty()) {
-            Set<String> empCodes = orgFilterService.resolveEmployeeCodesByStoreCode(storeCode);
-            if (empCodes != null && !empCodes.isEmpty()) {
-                spec = spec.and((root, query, cb) -> root.get("employeeCode").in(empCodes));
-            }
-        }
         if (baseMonth != null && !baseMonth.isEmpty()) {
             spec = spec.and((root, query, cb) -> cb.equal(root.get("baseMonth"), baseMonth));
         }
@@ -97,7 +128,10 @@ public class ComplianceGenericController {
         if (insuranceCompanyCode != null && !insuranceCompanyCode.isEmpty()) {
             spec = spec.and((root, query, cb) -> cb.equal(root.get("insuranceCompanyCode"), insuranceCompanyCode));
         }
-        return queryPage(retentionDetailRepository.findAll(spec, PageRequest.of(page, size)));
+        List<RiskOChRateDetail> all = retentionDetailRepository.findAll(spec);
+        Set<String> empCodes = resolveEmpCodes(storeCode);
+        all = filterByEmpCodes(all, empCodes, RiskOChRateDetail::getEmployeeCode);
+        return manualPage(all, page, size);
     }
 
     @GetMapping("/overdue-rate")
@@ -108,19 +142,16 @@ public class ComplianceGenericController {
             @RequestParam(required = false) String baseMonth,
             @RequestParam(required = false) String employeeCode) {
         Specification<RiskOChRate> spec = Specification.where(null);
-        if (storeCode != null && !storeCode.isEmpty()) {
-            Set<String> empCodes = orgFilterService.resolveEmployeeCodesByStoreCode(storeCode);
-            if (empCodes != null && !empCodes.isEmpty()) {
-                spec = spec.and((root, query, cb) -> root.get("employeeCode").in(empCodes));
-            }
-        }
         if (baseMonth != null && !baseMonth.isEmpty()) {
             spec = spec.and((root, query, cb) -> cb.equal(root.get("baseMonth"), baseMonth));
         }
         if (employeeCode != null && !employeeCode.isEmpty()) {
             spec = spec.and((root, query, cb) -> cb.equal(root.get("employeeCode"), employeeCode));
         }
-        return queryPage(overdueRateRepository.findAll(spec, PageRequest.of(page, size)));
+        List<RiskOChRate> all = overdueRateRepository.findAll(spec);
+        Set<String> empCodes = resolveEmpCodes(storeCode);
+        all = filterByEmpCodes(all, empCodes, RiskOChRate::getEmployeeCode);
+        return manualPage(all, page, size);
     }
 
     @GetMapping("/guarantee-history")
@@ -132,12 +163,6 @@ public class ComplianceGenericController {
             @RequestParam(required = false) String startDate,
             @RequestParam(required = false) String endDate) {
         Specification<RmsEmployeeGuarantee> spec = Specification.where(null);
-        if (storeCode != null && !storeCode.isEmpty()) {
-            Set<String> empCodes = orgFilterService.resolveEmployeeCodesByStoreCode(storeCode);
-            if (empCodes != null && !empCodes.isEmpty()) {
-                spec = spec.and((root, query, cb) -> root.get("employeeCode").in(empCodes));
-            }
-        }
         String normFrom = startDate != null ? startDate.replace("-", "") : null;
         String normTo = endDate != null ? endDate.replace("-", "") : null;
         if (normFrom != null && !normFrom.isEmpty()) {
@@ -148,7 +173,10 @@ public class ComplianceGenericController {
             final String to = normTo;
             spec = spec.and((root, query, cb) -> cb.lessThanOrEqualTo(root.get("startDate"), to));
         }
-        return queryPage(guaranteeHistoryRepository.findAll(spec, PageRequest.of(page, size)));
+        List<RmsEmployeeGuarantee> all = guaranteeHistoryRepository.findAll(spec);
+        Set<String> empCodes = resolveEmpCodes(storeCode);
+        all = filterByEmpCodes(all, empCodes, RmsEmployeeGuarantee::getEmployeeCode);
+        return manualPage(all, page, size);
     }
 
     @GetMapping("/interest-contract")
@@ -160,12 +188,6 @@ public class ComplianceGenericController {
             @RequestParam(required = false) String employeeCode,
             @RequestParam(required = false) String insuranceCompanyCode) {
         Specification<RiskGSContract> spec = Specification.where(null);
-        if (storeCode != null && !storeCode.isEmpty()) {
-            Set<String> empCodes = orgFilterService.resolveEmployeeCodesByStoreCode(storeCode);
-            if (empCodes != null && !empCodes.isEmpty()) {
-                spec = spec.and((root, query, cb) -> root.get("employeeCode").in(empCodes));
-            }
-        }
         if (baseMonth != null && !baseMonth.isEmpty()) {
             spec = spec.and((root, query, cb) -> cb.equal(root.get("baseMonth"), baseMonth));
         }
@@ -175,7 +197,10 @@ public class ComplianceGenericController {
         if (insuranceCompanyCode != null && !insuranceCompanyCode.isEmpty()) {
             spec = spec.and((root, query, cb) -> cb.equal(root.get("insuranceCompanyCode"), insuranceCompanyCode));
         }
-        return queryPage(interestContractRepository.findAll(spec, PageRequest.of(page, size)));
+        List<RiskGSContract> all = interestContractRepository.findAll(spec);
+        Set<String> empCodes = resolveEmpCodes(storeCode);
+        all = filterByEmpCodes(all, empCodes, RiskGSContract::getEmployeeCode);
+        return manualPage(all, page, size);
     }
 
     @GetMapping("/hr-caution-person")
@@ -186,19 +211,16 @@ public class ComplianceGenericController {
             @RequestParam(required = false) String baseMonth,
             @RequestParam(required = false) String employeeCode) {
         Specification<RiskOSOOJ> spec = Specification.where(null);
-        if (storeCode != null && !storeCode.isEmpty()) {
-            Set<String> empCodes = orgFilterService.resolveEmployeeCodesByStoreCode(storeCode);
-            if (empCodes != null && !empCodes.isEmpty()) {
-                spec = spec.and((root, query, cb) -> root.get("employeeCode").in(empCodes));
-            }
-        }
         if (baseMonth != null && !baseMonth.isEmpty()) {
             spec = spec.and((root, query, cb) -> cb.equal(root.get("baseMonth"), baseMonth));
         }
         if (employeeCode != null && !employeeCode.isEmpty()) {
             spec = spec.and((root, query, cb) -> cb.equal(root.get("employeeCode"), employeeCode));
         }
-        return queryPage(hrCautionPersonRepository.findAll(spec, PageRequest.of(page, size)));
+        List<RiskOSOOJ> all = hrCautionPersonRepository.findAll(spec);
+        Set<String> empCodes = resolveEmpCodes(storeCode);
+        all = filterByEmpCodes(all, empCodes, RiskOSOOJ::getEmployeeCode);
+        return manualPage(all, page, size);
     }
 
     @GetMapping("/recruiter-collector-diff")
@@ -210,12 +232,6 @@ public class ComplianceGenericController {
             @RequestParam(required = false) String employeeCode,
             @RequestParam(required = false) String insuranceCompanyCode) {
         Specification<RiskMJJSGJSO> spec = Specification.where(null);
-        if (storeCode != null && !storeCode.isEmpty()) {
-            Set<String> empCodes = orgFilterService.resolveEmployeeCodesByStoreCode(storeCode);
-            if (empCodes != null && !empCodes.isEmpty()) {
-                spec = spec.and((root, query, cb) -> root.get("relatedEmployeeCode").in(empCodes));
-            }
-        }
         if (baseMonth != null && !baseMonth.isEmpty()) {
             spec = spec.and((root, query, cb) -> cb.equal(root.get("baseMonth"), baseMonth));
         }
@@ -225,16 +241,23 @@ public class ComplianceGenericController {
         if (insuranceCompanyCode != null && !insuranceCompanyCode.isEmpty()) {
             spec = spec.and((root, query, cb) -> cb.equal(root.get("insuranceCompanyCode"), insuranceCompanyCode));
         }
-        return queryPage(recruiterCollectorDiffRepository.findAll(spec, PageRequest.of(page, size)));
+        List<RiskMJJSGJSO> all = recruiterCollectorDiffRepository.findAll(spec);
+        Set<String> empCodes = resolveEmpCodes(storeCode);
+        all = filterByEmpCodes(all, empCodes, RiskMJJSGJSO::getRelatedEmployeeCode);
+        return manualPage(all, page, size);
     }
 
-    private GenericPageResponse queryPage(Page<?> result) {
+    private GenericPageResponse manualPage(List<?> all, int page, int size) {
+        int totalElements = all.size();
+        int totalPages = (int) Math.ceil((double) totalElements / size);
+        int fromIndex = Math.min(page * size, totalElements);
+        int toIndex = Math.min(fromIndex + size, totalElements);
         return GenericPageResponse.success(
-                result.getContent(),
-                result.getTotalElements(),
-                result.getTotalPages(),
-                result.getSize(),
-                result.getNumber()
+                all.subList(fromIndex, toIndex),
+                totalElements,
+                totalPages,
+                size,
+                page
         );
     }
 }

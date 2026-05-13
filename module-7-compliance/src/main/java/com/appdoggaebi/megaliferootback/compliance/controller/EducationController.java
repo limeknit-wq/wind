@@ -14,33 +14,31 @@ public class EducationController {
 
     private final EducationService educationService;
 
+    /** 교육일정 리스트 (상단 그리드) — 리스크_교육과정이수현황_마스터 */
     @GetMapping("/courses")
     public ResponseEducationCoursePage getCourses(
-            @RequestParam(required = false) String educationType,
-            @RequestParam(required = false) String educationCourseName,
             @RequestParam(required = false) String startDate,
             @RequestParam(required = false) String endDate,
-            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) String educationCourseName,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
-        return educationService.searchCoursesResponse(educationType, educationCourseName, startDate, endDate, keyword, page, size);
+        return educationService.searchCoursesResponse(startDate, endDate, educationCourseName, page, size);
     }
 
-    @GetMapping("/courses/{serialNumber}")
+    @GetMapping("/courses/{masterSerialNumber}")
     public ResponseEducationCourse getCourseDetail(
-            @PathVariable Long serialNumber) {
-        return educationService.findCourseByIdResponse(serialNumber);
+            @PathVariable Integer masterSerialNumber) {
+        return educationService.findCourseByIdResponse(masterSerialNumber);
     }
 
+    /** 사업단/지점 정보 (하단 그리드) — 리스크_교육과정이수현황_상세 */
     @GetMapping("/completion")
     public ResponseEducationCompletionPage getCompletionStatus(
-            @RequestParam(required = false) Long educationCourseSerialNumber,
-            @RequestParam(required = false) String employeeCode,
-            @RequestParam(required = false) String trainingCompletedYn,
-            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) String storeCode,
+            @RequestParam(required = false) String startDate,
+            @RequestParam(required = false) String endDate,
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int size) {
-        return educationService.searchCompletionsResponse(
-                educationCourseSerialNumber, employeeCode, trainingCompletedYn, keyword, page, size);
+            @RequestParam(defaultValue = "100") int size) {
+        return educationService.searchCompletionsResponse(storeCode, startDate, endDate, page, size);
     }
 }

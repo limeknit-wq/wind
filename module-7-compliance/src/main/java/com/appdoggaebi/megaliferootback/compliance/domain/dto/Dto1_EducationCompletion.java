@@ -1,24 +1,41 @@
 package com.appdoggaebi.megaliferootback.compliance.domain.dto;
 
-import com.appdoggaebi.megaliferootback.compliance.domain.entity.ComplianceEducationCourseCompletionJ;
+import com.appdoggaebi.megaliferootback.compliance.domain.entity.RiskEducationCourseCompletionStatus2Detail;
 import lombok.Data;
 
 @Data
 public class Dto1_EducationCompletion {
 
-    private Long educationCourseSerialNumber;
-    private Long serialNumber;
+    private Integer detailSerialNumber;
+    private Integer masterSerialNumber;
+    private String educationCourseName;
+    private String storeCode;
+    private String buName;
+    private String hqName;
+    private String branchName;
+    private String progressStatus;
     private String employeeCode;
-    private String trainingCompletedYn;
-    private String completionFileName;
-    private String completionFilePath;
+    private Long headcount;
+    private Long educationCompletionCount;
+    private String educationCompletionRate;
+    private String fileName;
+    private String remarks;
 
-    public Dto1_EducationCompletion(ComplianceEducationCourseCompletionJ entity) {
-        this.educationCourseSerialNumber = entity.getEducationCourseSerialNumber();
-        this.serialNumber = entity.getSerialNumber();
-        this.employeeCode = entity.getEmployeeCode();
-        this.trainingCompletedYn = entity.getTrainingCompletedYn();
-        this.completionFileName = entity.getCompletionFileName();
-        this.completionFilePath = entity.getCompletionFilePath();
+    public Dto1_EducationCompletion(RiskEducationCourseCompletionStatus2Detail entity) {
+        this.detailSerialNumber = entity.getDetailSerialNumber();
+        this.masterSerialNumber = entity.getMasterSerialNumber();
+        this.storeCode = entity.getStoreCode();
+        this.educationCompletionCount = entity.getEducation();
+        this.fileName = entity.getFileName();
+        this.remarks = entity.getRemarks();
+    }
+
+    public Dto1_EducationCompletion(RiskEducationCourseCompletionStatus2Detail entity,
+                                     String educationCourseName, String buName, String hqName, String branchName) {
+        this(entity);
+        this.educationCourseName = educationCourseName;
+        this.buName = buName;
+        this.hqName = hqName;
+        this.branchName = branchName;
     }
 }

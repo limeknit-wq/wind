@@ -15,8 +15,10 @@ public class PeriodicReportController {
     @GetMapping("/{reportNumber}")
     public GenericPageResponse getReport(
             @PathVariable int reportNumber,
+            @RequestParam(required = false) String year,
+            @RequestParam(required = false) String quarter,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
-        return periodicReportService.getReport(reportNumber, page, size);
+        return periodicReportService.getReport(reportNumber, year, quarter, page, size);
     }
 }

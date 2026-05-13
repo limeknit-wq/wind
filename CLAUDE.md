@@ -297,6 +297,16 @@ SAZ 바이너리 바디의 파라미터를 수정하여 다른 조건으로 테�
 조회 필터 위주로 비지니스 로직을 구현해야함
 필터시 주의 사항을 앞으로 작업할때마다 여기에 지속적으로 기록해서 다음 클로드 작업시 반영하도록 할 것
 
+### VOC 테이블 주의 (module-7-compliance)
+- **올바른 테이블**: `리스크_보험사VOC민원` (RiskInsuranceCompanyVOCComplaint) — PK=접수번호, 관련사원코드=M4xxxxx
+- **구형 테이블**: `리스크_보험사민원` (RiskInsuranceCompanyComplaint) — 사용 금지, 사원코드 옛 포맷
+- VOC 비매칭 탭: `unmatchedOnly=true` → 매칭여부='N' 필터, org 필터 skip (관련사원 미지정)
+- SAZ storeCode: `0000000010` (메가라이프 root) — `0000000009` 아님
+
+### OrgFilterService 직상점포 병행 검색
+- `resolveEmployeeCodesByStoreCode()`에서 점포코드 + 직상점포 양쪽 검색 필수
+- 15,577명 사원이 점포코드=빈값, 직상점포=유효값 → 이걸 빠뜨리면 건수 부족
+
 프론트엔드
 - FilterField.tsx에 getStoreCode() 유틸 함수 추가 — 4단계 tuple [string,
   string, string, string]에서 가장 깊은 값 추출
@@ -470,6 +480,7 @@ orgStore.ts 트리 빌드 수정
 - **인사조직 (module-2-hr)**: `meganet_clone_history/2_hr.md`
 - **계약관리 (module-3-contract)**: `meganet_clone_history/3_contract.md`
 - **통계관리 (module-4-stats)**: `meganet_clone_history/4_statistics.md`
+- **준법감시 (module-7-compliance)**: `meganet_clone_history/7_compliance.md`
 
 ## Fiddler 참조 파일 인벤토리
 

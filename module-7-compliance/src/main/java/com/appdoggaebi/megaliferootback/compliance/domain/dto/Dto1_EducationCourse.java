@@ -1,34 +1,48 @@
 package com.appdoggaebi.megaliferootback.compliance.domain.dto;
 
-import com.appdoggaebi.megaliferootback.compliance.domain.entity.ComplianceEducationCourseManagement;
+import com.appdoggaebi.megaliferootback.compliance.domain.entity.RiskEducationCourseCompletionStatus2Master;
 import lombok.Data;
+
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 
 @Data
 public class Dto1_EducationCourse {
 
-    private Long serialNumber;
+    private Integer masterSerialNumber;
     private String educationCourseName;
     private String educationType;
     private String education;
-    private String education2;
-    private String education3;
-    private String colUnnamed;
-    private String colUnnamed2;
-    private String education4;
-    private String education5;
+    private String educationStartDate;
+    private String educationEndDate;
+    private String educationRegistrationDate;
+    private String educationHours;
+    private String educationInstructor;
     private String remarks;
+    private String registerEmployeeCode;
+    private String registerDate;
+    private String modifyEmployeeCode;
+    private String modifyDate;
+    private String completionStatus;
 
-    public Dto1_EducationCourse(ComplianceEducationCourseManagement entity) {
-        this.serialNumber = entity.getSerialNumber();
+    public Dto1_EducationCourse(RiskEducationCourseCompletionStatus2Master entity) {
+        this.masterSerialNumber = entity.getMasterSerialNumber();
         this.educationCourseName = entity.getEducationCourseName();
         this.educationType = entity.getEducationType();
         this.education = entity.getEducation();
-        this.education2 = entity.getEducation2();
-        this.education3 = entity.getEducation3();
-        this.colUnnamed = entity.getColUnnamed();
-        this.colUnnamed2 = entity.getColUnnamed2();
-        this.education4 = entity.getEducation4();
-        this.education5 = entity.getEducation5();
+        this.educationStartDate = entity.getEducation2();
+        this.educationEndDate = entity.getEducation3();
+        this.educationHours = entity.getEducation4();
+        this.educationInstructor = entity.getEducation5();
         this.remarks = entity.getRemarks();
+        this.registerEmployeeCode = entity.getRegisterEmployeeCode();
+        if (entity.getRegisterDate() != null) {
+            this.registerDate = entity.getRegisterDate().format(DateTimeFormatter.ofPattern("yyyyMMdd"));
+            this.educationRegistrationDate = this.registerDate;
+        }
+        this.modifyEmployeeCode = entity.getModifyEmployeeCode();
+        if (entity.getModifyDate() != null) {
+            this.modifyDate = entity.getModifyDate().format(DateTimeFormatter.ofPattern("yyyyMMdd"));
+        }
     }
 }

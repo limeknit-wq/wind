@@ -7,7 +7,6 @@ import com.appdoggaebi.megaliferootback.compliance.domain.response.ResponseCompl
 import com.appdoggaebi.megaliferootback.compliance.domain.response.ResponseInsuranceCompanyComplaint;
 import com.appdoggaebi.megaliferootback.compliance.domain.response.ResponseInsuranceCompanyComplaintPage;
 import com.appdoggaebi.megaliferootback.compliance.domain.response.ResponseImperfectSalesPage;
-import com.appdoggaebi.megaliferootback.compliance.domain.response.ResponseImperfectSalesStatsPage;
 import com.appdoggaebi.megaliferootback.compliance.service.ComplaintService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
@@ -23,6 +22,7 @@ public class ComplaintController {
 
     @GetMapping
     public ResponseComplaintPage getComplaints(
+            @RequestParam(required = false) String storeCode,
             @RequestParam(required = false) String status,
             @RequestParam(required = false) String complaintCategory,
             @RequestParam(required = false) String employeeCode,
@@ -31,7 +31,7 @@ public class ComplaintController {
             @RequestParam(required = false) String keyword,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
-        return complaintService.searchComplaintsResponse(status, complaintCategory, employeeCode, startDate, endDate, keyword, page, size);
+        return complaintService.searchComplaintsResponse(storeCode, status, complaintCategory, employeeCode, startDate, endDate, keyword, page, size);
     }
 
     @GetMapping("/{id}")
@@ -56,6 +56,7 @@ public class ComplaintController {
 
     @GetMapping("/insurance-company")
     public ResponseInsuranceCompanyComplaintPage getInsuranceComplaints(
+            @RequestParam(required = false) String storeCode,
             @RequestParam(required = false) String employeeCode,
             @RequestParam(required = false) String insuranceCompanyCode,
             @RequestParam(required = false) String complaintCategory,
@@ -63,10 +64,11 @@ public class ComplaintController {
             @RequestParam(required = false) String startDate,
             @RequestParam(required = false) String endDate,
             @RequestParam(required = false) String keyword,
+            @RequestParam(required = false, defaultValue = "false") boolean unmatchedOnly,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
         return complaintService.searchInsuranceComplaintsResponse(
-                employeeCode, insuranceCompanyCode, complaintCategory, processingCategory, startDate, endDate, keyword, page, size);
+                storeCode, employeeCode, insuranceCompanyCode, complaintCategory, processingCategory, startDate, endDate, keyword, unmatchedOnly, page, size);
     }
 
     @PostMapping("/insurance-company")
@@ -79,6 +81,7 @@ public class ComplaintController {
 
     @GetMapping("/imperfect-sales")
     public ResponseImperfectSalesPage getImperfectSales(
+            @RequestParam(required = false) String storeCode,
             @RequestParam(required = false) String employeeCode,
             @RequestParam(required = false) String insuranceCompanyCode,
             @RequestParam(required = false) String imperfectType,
@@ -89,17 +92,26 @@ public class ComplaintController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
         return complaintService.searchImperfectSalesResponse(
-                employeeCode, insuranceCompanyCode, imperfectType, imperfectStatus, startDate, endDate, keyword, page, size);
+                storeCode, employeeCode, insuranceCompanyCode, imperfectType, imperfectStatus, startDate, endDate, keyword, page, size);
     }
 
     // --- Imperfect Sales Statistics (불완전판매 통계) ---
+    // MegaNet에서 불완전판매관리와 불완전판매통계는 동일한 SP 사용 (ContractImperfectSalesRowData_s)
+    // 날짜 필터 라벨만 다름 (관리=접수일자, 통계=처리일자). 동일 데이터 소스.
 
     @GetMapping("/imperfect-sales/stats")
-    public ResponseImperfectSalesStatsPage getImperfectSalesStats(
-            @RequestParam(required = false) String accyymm,
-            @RequestParam(required = false) String cdBranch,
+    public ResponseImperfectSalesPage getImperfectSalesStats(
+            @RequestParam(required = false) String storeCode,
+            @RequestParam(required = false) String employeeCode,
+            @RequestParam(required = false) String insuranceCompanyCode,
+            @RequestParam(required = false) String imperfectType,
+            @RequestParam(required = false) String imperfectStatus,
+            @RequestParam(required = false) String startDate,
+            @RequestParam(required = false) String endDate,
+            @RequestParam(required = false) String keyword,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
-        return complaintService.findImperfectSalesStatsResponse(accyymm, cdBranch, page, size);
+        return complaintService.searchImperfectSalesResponse(
+                storeCode, employeeCode, insuranceCompanyCode, imperfectType, imperfectStatus, startDate, endDate, keyword, page, size);
     }
 }
