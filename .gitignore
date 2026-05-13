@@ -25,6 +25,9 @@ module-100-fc/secrets-fc.yml
 # Android Studio가 자동 생성하는 로컬 SDK 경로 (커밋 금지)
 local.properties
 
+# Claude Code 런타임 상태
+.claude/
+
 # Terraform
 terraform/terraform.tfvars
 terraform/.terraform/
