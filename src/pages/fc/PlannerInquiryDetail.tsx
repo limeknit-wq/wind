@@ -536,8 +536,33 @@ export default function PlannerInquiryDetail() {
           ) : null}
         </div>
 
+        {/* 카드 아래 구분선 (본문/답변 끝과 이전·다음글 사이) — 공지 상세와 동일 패턴 */}
+        <div className="fcid-divider" />
+
+        {/* Prev / Next Navigation — 다음글이 위, 이전글이 아래 (공지 상세와 동일 패턴) */}
+        <div className="fcnd-nav">
+          {inquiry.next ? (
+            <div className="fcnd-nav-row fcnd-nav-row--next" onClick={() => navigate(`/planner/inquiry/${inquiry.next!.id}`)}>
+              <span className="fcnd-nav-label">다음글</span>
+              <span className="fcnd-nav-sep">|</span>
+              <span className="fcnd-nav-title">{inquiry.next.title}</span>
+            </div>
+          ) : (
+            <div className="fcnd-nav-row fcnd-nav-row--empty" />
+          )}
+          {inquiry.prev ? (
+            <div className="fcnd-nav-row fcnd-nav-row--prev" onClick={() => navigate(`/planner/inquiry/${inquiry.prev!.id}`)}>
+              <span className="fcnd-nav-label">이전글</span>
+              <span className="fcnd-nav-sep">|</span>
+              <span className="fcnd-nav-title">{inquiry.prev.title}</span>
+            </div>
+          ) : (
+            <div className="fcnd-nav-row fcnd-nav-row--empty" />
+          )}
+        </div>
+
         {/* 전체 목록 보기 */}
-        <div className="fcnd-back-to-list" style={{ marginTop: 16 }}>
+        <div className="fcnd-back-to-list">
           <button className="fcnd-list-btn" onClick={() => navigate('/planner/inquiry')}>
             전체 목록 보기
           </button>

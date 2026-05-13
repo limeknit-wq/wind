@@ -78,6 +78,11 @@ export interface PlannerInquiryImage {
   url: string | null;          // inline 표시용 presigned URL
 }
 
+export interface PlannerInquiryNav {
+  id: number;
+  title: string;
+}
+
 export interface PlannerInquiryDetail {
   id: number;
   category: string;
@@ -89,6 +94,8 @@ export interface PlannerInquiryDetail {
   isMine: boolean;
   images: PlannerInquiryImage[];
   reply: PlannerInquiryReply | null;
+  prev: PlannerInquiryNav | null;  // admin은 전체, 일반 FC는 본인 글 범위
+  next: PlannerInquiryNav | null;
 }
 
 /** 작성/수정 metadata. 이미지 파일은 multipart의 'images' part로 별도 전송. */
