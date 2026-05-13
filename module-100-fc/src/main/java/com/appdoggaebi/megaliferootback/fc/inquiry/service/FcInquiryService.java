@@ -85,7 +85,20 @@ public class FcInquiryService {
 
         FcInquiryReply reply = replyRepository.findByInquiryIdAndDeletedYn(id, "F").orElse(null);
         List<FcInquiryImage> images = imageRepository.findByInquiryIdOrderByIdAsc(id);
-        return toDetail(x, reply, images, noEmp);
+
+        // 이전/다음글: admin은 전체 범위, 일반 FC는 본인 글 범위로 제한
+        FcInquiryDetail.InquiryNav prev = (isAdmin
+                ? inquiryRepository.findFirstByIdLessThanAndDeletedYnOrderByIdDesc(id, "F")
+                : inquiryRepository.findFirstByIdLessThanAndAuthorEmployeeCodeAndDeletedYnOrderByIdDesc(id, noEmp, "F"))
+                .map(p -> new FcInquiryDetail.InquiryNav(p.getId(), p.getTitle()))
+                .orElse(null);
+        FcInquiryDetail.InquiryNav next = (isAdmin
+                ? inquiryRepository.findFirstByIdGreaterThanAndDeletedYnOrderByIdAsc(id, "F")
+                : inquiryRepository.findFirstByIdGreaterThanAndAuthorEmployeeCodeAndDeletedYnOrderByIdAsc(id, noEmp, "F"))
+                .map(n -> new FcInquiryDetail.InquiryNav(n.getId(), n.getTitle()))
+                .orElse(null);
+
+        return toDetail(x, reply, images, noEmp, prev, next);
     }
 
     // ── 작성/수정/삭제 (본인만) ──
@@ -235,7 +248,9 @@ public class FcInquiryService {
         );
     }
 
-    private FcInquiryDetail toDetail(FcInquiry x, FcInquiryReply reply, List<FcInquiryImage> images, String currentNoEmp) {
+    private FcInquiryDetail toDetail(FcInquiry x, FcInquiryReply reply, List<FcInquiryImage> images,
+                                     String currentNoEmp,
+                                     FcInquiryDetail.InquiryNav prev, FcInquiryDetail.InquiryNav next) {
         // 상세 화면은 시:분까지 노출 (목록은 yyyy-MM-dd로 유지)
         FcInquiryDetail.Reply replyDto = reply == null ? null : new FcInquiryDetail.Reply(
                 reply.getId(), reply.getContent(),
@@ -257,7 +272,9 @@ public class FcInquiryService {
                 x.getViewCount(),
                 x.getAuthorEmployeeCode().equals(currentNoEmp),
                 imageItems,
-                replyDto
+                replyDto,
+                prev,
+                next
         );
     }
 
