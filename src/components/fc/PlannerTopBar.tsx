@@ -1,5 +1,4 @@
 import { Fragment } from 'react';
-import { SearchIcon, CartIcon, BellIcon } from '../shared/icons';
 import { useThemeContext } from '../../contexts/ThemeContext';
 
 function SunIcon() {
@@ -232,7 +231,10 @@ export default function PlannerTopBar({
               value={searchValue ?? ''}
               onChange={(e) => onSearchChange?.(e.target.value)}
             />
-            <span className="fc-topbar-search-icon"><SearchIcon /></span>
+            <span
+              className="fc-topbar-search-icon"
+              style={{ WebkitMaskImage: 'url(/header/header_search.svg)', maskImage: 'url(/header/header_search.svg)' }}
+            />
           </div>
         )}
         <button
@@ -253,7 +255,10 @@ export default function PlannerTopBar({
             aria-label="장바구니"
             onClick={onCartClick}
           >
-            <CartIcon />
+            <span
+              className="fc-topbar-icon-img"
+              style={{ WebkitMaskImage: 'url(/header/header_cart.svg)', maskImage: 'url(/header/header_cart.svg)' }}
+            />
             {cartCount !== undefined && (
               <span className="fc-topbar-badge">{cartCount}</span>
             )}
@@ -265,7 +270,10 @@ export default function PlannerTopBar({
             aria-label="알림"
             onClick={onNotificationClick}
           >
-            <BellIcon />
+            <span
+              className="fc-topbar-icon-img"
+              style={{ WebkitMaskImage: 'url(/header/header_notification.svg)', maskImage: 'url(/header/header_notification.svg)' }}
+            />
           </button>
         )}
       </div>

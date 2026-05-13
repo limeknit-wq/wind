@@ -1,9 +1,12 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import type { TossPaymentsWidgets } from '@tosspayments/tosspayments-sdk';
+import { useAuth } from '../../contexts/AuthContext';
+import { plannerApi } from '../../api/100_planner';
+import { mountPaymentWidgets, requestPayment, ANONYMOUS } from '../../utils/tossPaymentsWidget';
 
 /* ── Types ── */
 type ChargeOption = 10000 | 30000 | 50000 | 100000 | 500000 | 'custom';
-type PaymentMethod = 'naver' | 'toss' | 'kakao' | 'card' | 'etc';
 
 const CHARGE_OPTIONS: { key: ChargeOption; label: string; amount: number }[] = [
   { key: 10000, label: '10,000P 충전', amount: 10000 },
@@ -15,19 +18,98 @@ const CHARGE_OPTIONS: { key: ChargeOption; label: string; amount: number }[] = [
 
 export default function PlannerPointCharge() {
   const navigate = useNavigate();
+  const { user } = useAuth();
+
   const [selected, setSelected] = useState<ChargeOption>(100000);
   const [customAmount, setCustomAmount] = useState('');
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('kakao');
+  const [currentBalance, setCurrentBalance] = useState<number>(0);
+  const [widgetReady, setWidgetReady] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const currentBalance = 50000;
-  const chargeAmount = selected === 'custom' ? (Number(customAmount) || 0) : (CHARGE_OPTIONS.find((o) => o.key === selected)?.amount ?? 0);
+  const widgetsRef = useRef<TossPaymentsWidgets | null>(null);
+
+  const chargeAmount = selected === 'custom'
+    ? (Number(customAmount) || 0)
+    : (CHARGE_OPTIONS.find((o) => o.key === selected)?.amount ?? 0);
+
+  const customerKey = user?.noEmp ?? ANONYMOUS;
+
+  // 잔액 조회
+  useEffect(() => {
+    plannerApi.points.getBalance()
+      .then((res) => setCurrentBalance(res.balance ?? 0))
+      .catch(() => setCurrentBalance(0));
+  }, []);
+
+  // 위젯 마운트 (최초 1회)
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const widgets = await mountPaymentWidgets({
+          customerKey,
+          amount: chargeAmount > 0 ? chargeAmount : 10000,
+          paymentMethodSelector: '#payment-method-widget',
+          agreementSelector: '#agreement-widget',
+        });
+        if (cancelled) return;
+        widgetsRef.current = widgets;
+        setWidgetReady(true);
+      } catch (e) {
+        const message = e instanceof Error ? e.message : '결제 모듈 로드 실패';
+        if (!cancelled) setError(message);
+      }
+    })();
+    return () => { cancelled = true; };
+    // customerKey 가 바뀌면 사실상 다른 사용자라 새 위젯이 필요 — 마운트 시점에만 결정
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [customerKey]);
+
+  // 금액 변경 시 위젯 갱신
+  useEffect(() => {
+    if (!widgetReady || !widgetsRef.current) return;
+    if (chargeAmount < 100) return; // 토스 최소 금액 100원 — 0 또는 미만이면 무시
+    widgetsRef.current.setAmount({ currency: 'KRW', value: chargeAmount }).catch(() => {});
+  }, [chargeAmount, widgetReady]);
+
+  const handleSubmit = async () => {
+    if (!widgetsRef.current) return;
+    if (chargeAmount < 1000) {
+      setError('충전 금액은 1,000원 이상이어야 합니다.');
+      return;
+    }
+    setError(null);
+    setSubmitting(true);
+    try {
+      // 1) prepare: orderId 생성 + 금액 서버 보관
+      const orderName = `포인트 ${chargeAmount.toLocaleString()}원 충전`;
+      const prep = await plannerApi.payment.prepare({
+        purpose: 'POINT_CHARGE',
+        amount: chargeAmount,
+        orderName,
+      });
+      // 2) 토스 위젯 결제창 호출
+      await requestPayment(widgetsRef.current, {
+        orderId: prep.orderId,
+        orderName: prep.orderName,
+        successUrl: `${window.location.origin}/planner/payment-success`,
+        failUrl: `${window.location.origin}/planner/payment-fail`,
+        customerName: user?.name,
+      });
+    } catch (e) {
+      const message = e instanceof Error ? e.message : '결제 요청 실패';
+      setError(message);
+      setSubmitting(false);
+    }
+  };
 
   return (
     <div className="fcpc-page">
       <h1 className="fcpc-page-title">포인트 충전</h1>
 
       <div className="fcpc-layout">
-        {/* ── Left: Options ── */}
+        {/* ── Left: 충전 금액 옵션 ── */}
         <div className="fcpc-left">
           <div className="fcpc-options-card">
             {CHARGE_OPTIONS.map((opt) => (
@@ -46,7 +128,7 @@ export default function PlannerPointCharge() {
                 <input
                   type="text"
                   className="fcpc-custom-input"
-                  placeholder="10,000원 이상 입력"
+                  placeholder="1,000원 이상 입력"
                   value={customAmount}
                   onChange={(e) => { setCustomAmount(e.target.value.replace(/[^0-9]/g, '')); setSelected('custom'); }}
                   onFocus={() => setSelected('custom')}
@@ -57,9 +139,8 @@ export default function PlannerPointCharge() {
           </div>
         </div>
 
-        {/* ── Right: Summary + Payment ── */}
+        {/* ── Right: 결제 요약 + 토스 위젯 ── */}
         <div className="fcpc-right">
-          {/* Point summary */}
           <div className="fcpc-summary-card">
             <div className="fcpc-summary-row">
               <span>충전 전</span>
@@ -75,53 +156,44 @@ export default function PlannerPointCharge() {
             </div>
           </div>
 
-          {/* 결제 수단 */}
+          {/* 토스 결제위젯 — 결제수단 + 약관 */}
           <div className="fcpc-payment-card">
             <h3 className="fcpc-payment-title">결제 수단</h3>
-            <div className="fcpc-payment-methods">
-              <label className={`fccart-method${paymentMethod === 'naver' ? ' fccart-method--active' : ''}`}>
-                <input type="radio" name="pay" checked={paymentMethod === 'naver'} onChange={() => setPaymentMethod('naver')} />
-                <span className="fccart-method-radio" />
-                <span className="fccart-method-icon fccart-method-icon--naver">pay</span>
-                <span className="fccart-method-label">네이버페이</span>
-              </label>
-              <label className={`fccart-method${paymentMethod === 'toss' ? ' fccart-method--active' : ''}`}>
-                <input type="radio" name="pay" checked={paymentMethod === 'toss'} onChange={() => setPaymentMethod('toss')} />
-                <span className="fccart-method-radio" />
-                <span className="fccart-method-icon fccart-method-icon--toss">T</span>
-                <span className="fccart-method-label">토스페이</span>
-              </label>
-              <label className={`fccart-method${paymentMethod === 'kakao' ? ' fccart-method--active' : ''}`}>
-                <input type="radio" name="pay" checked={paymentMethod === 'kakao'} onChange={() => setPaymentMethod('kakao')} />
-                <span className="fccart-method-radio" />
-                <span className="fccart-method-icon fccart-method-icon--kakao">pay</span>
-                <span className="fccart-method-label">카카오페이</span>
-              </label>
-              <label className={`fccart-method${paymentMethod === 'card' ? ' fccart-method--active' : ''}`}>
-                <input type="radio" name="pay" checked={paymentMethod === 'card'} onChange={() => setPaymentMethod('card')} />
-                <span className="fccart-method-radio" />
-                <div className="fccart-method-text-group">
-                  <span className="fccart-method-label">카드 간편 결제</span>
-                  <span className="fccart-method-desc">카드 정보를 등록하고 빠르게 결제하기</span>
-                </div>
-              </label>
-              <label className={`fccart-method${paymentMethod === 'etc' ? ' fccart-method--active' : ''}`}>
-                <input type="radio" name="pay" checked={paymentMethod === 'etc'} onChange={() => setPaymentMethod('etc')} />
-                <span className="fccart-method-radio" />
-                <div className="fccart-method-text-group">
-                  <span className="fccart-method-label">기타 결제 수단</span>
-                  <span className="fccart-method-desc">신용카드 / 법인카드 / 퀵계좌이체 / 가상계좌</span>
-                </div>
-              </label>
-            </div>
+            <div id="payment-method-widget" />
+            <div id="agreement-widget" />
           </div>
 
-          <button className="fccart-pay-btn" onClick={() => navigate('/planner/payment-complete')}>
-            결제하기
+          {error && (
+            <p style={{ color: 'var(--text-danger, #e57373)', fontSize: 13, marginTop: 8 }}>
+              {error}
+            </p>
+          )}
+
+          <button
+            className="fccart-pay-btn"
+            onClick={handleSubmit}
+            disabled={!widgetReady || submitting || chargeAmount < 1000}
+            style={{ marginTop: 16 }}
+          >
+            {submitting ? '결제 진행 중...' : '결제하기'}
           </button>
-          <p className="fccart-agree-text">
-            주문 내용과 <span className="fccart-agree-link">결제 유의 사항</span>을 확인하였으며 결제 진행에 동의합니다.
-          </p>
+
+          <button
+            type="button"
+            onClick={() => navigate('/planner/payment-history')}
+            style={{
+              marginTop: 12,
+              padding: '8px 0',
+              width: '100%',
+              background: 'transparent',
+              border: 'none',
+              color: 'var(--text-muted)',
+              fontSize: 13,
+              cursor: 'pointer',
+            }}
+          >
+            결제 내역 보기 →
+          </button>
         </div>
       </div>
     </div>

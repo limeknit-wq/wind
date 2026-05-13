@@ -125,3 +125,98 @@ export interface PlannerNoticeDetail {
   prev: PlannerNoticeNav | null;
   next: PlannerNoticeNav | null;
 }
+
+// ── 결제 (토스페이먼츠 위젯 v2 + Core API v1) ──
+
+export type PlannerPaymentPurpose = 'POINT_CHARGE' | 'PURCHASE';
+export type PlannerPaymentMethod =
+  | 'CARD' | 'VIRTUAL_ACCOUNT' | 'TRANSFER' | 'EASY_PAY' | 'MOBILE_PHONE' | 'GIFT_CERTIFICATE' | 'FOREIGN_EASY_PAY' | 'UNKNOWN';
+export type PlannerPaymentStatus =
+  | 'READY' | 'IN_PROGRESS' | 'WAITING_FOR_DEPOSIT' | 'DONE'
+  | 'CANCELED' | 'PARTIAL_CANCELED' | 'ABORTED' | 'EXPIRED' | 'FAILED';
+
+export interface PlannerPaymentPrepareRequest {
+  purpose: PlannerPaymentPurpose;
+  amount: number;        // 원 단위 정수, 최소 100원
+  orderName: string;     // ≤100자
+}
+
+export interface PlannerPaymentPrepareResponse {
+  orderId: string;
+  customerKey: string;
+  amount: number;
+  orderName: string;
+}
+
+export interface PlannerPaymentConfirmRequest {
+  paymentKey: string;
+  orderId: string;
+  amount: number;
+}
+
+export interface PlannerPaymentVirtualAccount {
+  bankCode: string | null;
+  accountNumber: string | null;
+  depositorName: string | null;
+  dueDate: string | null;       // yyyy-MM-dd HH:mm:ss
+}
+
+export interface PlannerPaymentDetail {
+  id: number;
+  orderId: string;
+  paymentKey: string | null;
+  purpose: PlannerPaymentPurpose | null;
+  method: PlannerPaymentMethod | null;
+  orderName: string;
+  requestedAmount: number;
+  approvedAmount: number | null;
+  balanceAmount: number | null;
+  status: PlannerPaymentStatus;
+  requestedAt: string;
+  approvedAt: string | null;
+  failureCode: string | null;
+  failureMessage: string | null;
+  virtualAccount: PlannerPaymentVirtualAccount | null;
+}
+
+export interface PlannerPaymentListItem {
+  id: number;
+  orderId: string;
+  purpose: PlannerPaymentPurpose | null;
+  method: PlannerPaymentMethod | null;
+  orderName: string;
+  requestedAmount: number;
+  approvedAmount: number | null;
+  status: PlannerPaymentStatus;
+  requestedAt: string;
+  approvedAt: string | null;
+}
+
+export interface PlannerPaymentCancelRequest {
+  cancelReason: string;
+  cancelAmount?: number;
+  refundReceiveAccount?: {
+    bank: string;
+    accountNumber: string;
+    holderName: string;
+  };
+}
+
+// ── 포인트 ──
+
+export interface PlannerPointBalance {
+  employeeCode: string;
+  balance: number;
+}
+
+export type PlannerPointLedgerType = 'CHARGE' | 'USE' | 'REFUND' | 'EXPIRE' | 'ADJUST';
+
+export interface PlannerPointLedgerItem {
+  id: number;
+  type: PlannerPointLedgerType;
+  amount: number;
+  balanceAfter: number;
+  paymentId: number | null;
+  memo: string | null;
+  registeredAt: string;
+}

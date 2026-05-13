@@ -33,6 +33,8 @@ import PlannerCart from './pages/fc/PlannerCart';
 import PlannerPointCharge from './pages/fc/PlannerPointCharge';
 import PlannerPaymentHistory from './pages/fc/PlannerPaymentHistory';
 import PlannerPaymentComplete from './pages/fc/PlannerPaymentComplete';
+import PlannerPaymentSuccess from './pages/fc/PlannerPaymentSuccess';
+import PlannerPaymentFail from './pages/fc/PlannerPaymentFail';
 import PlannerInsuranceAnalysis from './pages/fc/PlannerInsuranceAnalysis';
 import PlannerDevTest from './pages/fc/PlannerDevTest';
 import PlannerDevTestJongwan from './pages/fc/PlannerDevTestJongwan';
@@ -69,6 +71,8 @@ function PlannerRoutes() {
         <Route path="/planner/point-charge" element={<PlannerPointCharge />} />
         <Route path="/planner/payment-history" element={<PlannerPaymentHistory />} />
         <Route path="/planner/payment-complete" element={<PlannerPaymentComplete />} />
+        <Route path="/planner/payment-success" element={<PlannerPaymentSuccess />} />
+        <Route path="/planner/payment-fail" element={<PlannerPaymentFail />} />
         <Route path="/planner/insurance-analysis" element={<PlannerInsuranceAnalysis />} />
         <Route path="/planner/settings" element={<PlannerSettings />} />
         <Route path="*" element={<Navigate to="/planner/dashboard" replace />} />

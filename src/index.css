@@ -20209,7 +20209,7 @@ input.has-value {
   border: 1px solid var(--fc-surface-overlay-1);
   border-radius: 8px;
   height: 42px;
-  padding: 0 38px 0 16px;
+  padding: 0 16px 0 40px;
   color: #ffffff;
   font-family: 'Pretendard', sans-serif;
   font-size: 14px;
@@ -20217,7 +20217,7 @@ input.has-value {
   line-height: 16.71px;
   width: 360px;
   outline: none;
-  transition: border-color 0.15s;
+  transition: border-color 0.15s, background 0.15s;
 }
 
 .fc-topbar-search-input::placeholder {
@@ -20230,10 +20230,30 @@ input.has-value {
 
 .fc-topbar-search-icon {
   position: absolute;
-  right: 12px;
+  left: 14px;
+  width: 18px;
+  height: 18px;
+  background-color: currentColor;
   color: var(--text-muted);
-  display: flex;
-  align-items: center;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  pointer-events: none;
+}
+
+.fc-topbar-icon-img {
+  width: 24px;
+  height: 24px;
+  background-color: currentColor;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  mask-size: contain;
   pointer-events: none;
 }
 
@@ -20274,6 +20294,61 @@ input.has-value {
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+/* === FC Topbar: Light mode overrides ================================ */
+[data-theme="light"] .fc-topbar {
+  background: #F8F9FA;
+  border-bottom-color: #E3E3E3;
+}
+
+[data-theme="light"] .fc-topbar-breadcrumb-home {
+  color: #989898;
+  font-weight: 500;
+}
+
+[data-theme="light"] .fc-topbar-breadcrumb-home:hover {
+  color: #1C1C1C;
+}
+
+[data-theme="light"] .fc-topbar-breadcrumb-sep {
+  color: #989898;
+}
+
+[data-theme="light"] .fc-topbar-breadcrumb-current {
+  color: #1C1C1C;
+  font-weight: 500;
+}
+
+[data-theme="light"] .fc-topbar-search-input {
+  background: #F0F0F0;
+  border-color: transparent;
+  border-radius: 21px;
+  color: #1C1C1C;
+}
+
+[data-theme="light"] .fc-topbar-search-input::placeholder {
+  color: #989898;
+}
+
+[data-theme="light"] .fc-topbar-search-input:focus {
+  background: #FFFFFF;
+  border-color: #E3E3E3;
+}
+
+[data-theme="light"] .fc-topbar-search-icon {
+  color: #989898;
+}
+
+[data-theme="light"] .fc-topbar-icon-btn {
+  background: transparent;
+  border-color: transparent;
+  color: #696969;
+}
+
+[data-theme="light"] .fc-topbar-icon-btn:hover {
+  background: rgba(28, 28, 28, 0.06);
+  color: #1C1C1C;
 }
 
 /* ── PlannerPageHeader ── */
