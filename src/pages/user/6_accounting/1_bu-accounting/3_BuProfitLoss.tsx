@@ -1,104 +1,98 @@
-
-import { useState} from 'react';
+import { useState } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
-import { OrgFilter, SelectFilter, DateRangeFilter , getStoreCode } from '../../../../components/shared/FilterField';
+import { SelectFilter, MonthFilter, DateRangeFilter } from '../../../../components/shared/FilterField';
 import { accountingApi } from '../../../../api/6_accounting';
-import { generateYearMonthOptions } from '../../../../constants/options';
 
-const profitLossColumns = [
-  { key: 'branchCode', label: '사업단', width: 80 },
-  { key: 'subBranchCode', label: '지점', width: 80 },
-  { key: 'colUnnamed3', label: '수입합계', width: 120, align: 'right' as const },
-  { key: 'fpCommission', label: 'FP수수료', width: 110, align: 'right' as const },
-  { key: 'fpCommission2', label: 'FP수수료2', width: 110, align: 'right' as const },
-  { key: 'fpAuto', label: 'FP자동차', width: 110, align: 'right' as const },
-  { key: 'payment', label: '지출합계', width: 120, align: 'right' as const },
-  { key: 'afterTaxPayment', label: '세후지급', width: 110, align: 'right' as const },
-  { key: 'colUnnamed4', label: '손익', width: 110, align: 'right' as const },
-  { key: 'remarks', label: '비고', width: 150 },
+const BU_OPTIONS = [
+  { label: '메가라이프', value: '메가라이프' },
 ];
 
-const commissionColumns = [
-  { key: 'branchCode', label: '사업단', width: 80 },
-  { key: 'subBranchCode', label: '지점', width: 80 },
-  { key: 'colUnnamed3', label: '수수료합계', width: 120, align: 'right' as const },
-  { key: 'fpCommission', label: 'FP수수료', width: 110, align: 'right' as const },
-  { key: 'fpAuto', label: 'FP자동차', width: 110, align: 'right' as const },
-  { key: 'etc1', label: '기타1', width: 100, align: 'right' as const },
-  { key: 'etc2', label: '기타2', width: 100, align: 'right' as const },
-  { key: 'remarks', label: '비고', width: 150 },
+const profitLossColumns = [
+  { key: 'businessUnitName', label: '사업단', width: 100 },
+  {
+    key: 'commission', label: '수수료',
+    children: [
+      { key: 'attributionMonth', label: '귀속월', width: 80, align: 'right' as const },
+      { key: 'commissionTotal', label: '합계', width: 100, align: 'right' as const },
+      { key: 'transferFund', label: '이전자금', width: 100, align: 'right' as const },
+      { key: 'cashIncentive', label: '현금시상', width: 100, align: 'right' as const },
+      { key: 'goods', label: '물품', width: 100, align: 'right' as const },
+    ],
+  },
+  {
+    key: 'businessIncome', label: '사업소득',
+    children: [
+      { key: 'businessIncomeAmount', label: '사업소득', width: 100, align: 'right' as const },
+      { key: 'businessIncomeRate', label: '비율(%)', width: 70, align: 'right' as const },
+    ],
+  },
+  {
+    key: 'laborIncome', label: '근로소득',
+    children: [
+      { key: 'laborIncomeAmount', label: '근로소득', width: 100, align: 'right' as const },
+      { key: 'laborIncomeRate', label: '비율(%)', width: 70, align: 'right' as const },
+    ],
+  },
+  {
+    key: 'sellingExpense', label: '판매관리비',
+    children: [
+      { key: 'sellingExpenseAmount', label: '판매관리비', width: 100, align: 'right' as const },
+      { key: 'sellingExpenseRate', label: '비율(%)', width: 70, align: 'right' as const },
+    ],
+  },
+  { key: 'nonOperatingProfitLoss', label: '영업외손익', width: 100, align: 'right' as const },
+  { key: 'netIncome', label: '당기순이익', width: 100, align: 'right' as const },
 ];
 
 export default function BuProfitLoss() {
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
-  const [baseMonth, setBaseMonth] = useState('2022-01');
-  const [activeTab, setActiveTab] = useState<'profitLoss' | 'commission'>('profitLoss');
-  const [startDate, setStartDate] = useState('2022-01-01');
-  const [endDate, setEndDate] = useState('2022-01-31');
-  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
-  const yearMonthOptions = generateYearMonthOptions();
+  const [businessUnit, setBusinessUnit] = useState('메가라이프');
+  const [startDate, setStartDate] = useState('');
+  const [endDate, setEndDate] = useState('');
+  const [netIncomeMonth, setNetIncomeMonth] = useState('');
 
   const fetchData = () => {
-    if (!baseMonth) return;
-    if (activeTab === 'profitLoss') {
-      accountingApi.getProfitLoss({
-      storeCode: getStoreCode(orgValues),
-        performanceMonth: baseMonth,
-        branchCode: orgValues[0] || undefined,
-      }).then((res) => {
-        const result = res.data as any;
-        const items = result.content ?? [];
-        setData(items);
-        setTotalCount(items.length);
-      });
-    } else {
-      accountingApi.getProfitLossCommission({
-      storeCode: getStoreCode(orgValues),
-        performanceMonth: baseMonth,
-        branchCode: orgValues[0] || undefined,
-      }).then((res) => {
-        const result = res.data as any;
-        const items = result.content ?? [];
-        setData(items);
-        setTotalCount(items.length);
-      });
-    }
+    accountingApi.getProfitLoss({
+      businessUnit: businessUnit || undefined,
+      startDate: startDate?.replace(/-/g, '') || undefined,
+      endDate: endDate?.replace(/-/g, '') || undefined,
+      netIncomeMonth: netIncomeMonth?.replace(/-/g, '') || undefined,
+    }).then((res) => {
+      const result = res.data as any;
+      const items = result.content ?? [];
+      setData(items);
+      setTotalCount(result.totalElements ?? items.length);
+    });
   };
 
-  const handleSearch = () => {
-    fetchData();
-  };
-
-  const handleTabChange = (tab: 'profitLoss' | 'commission') => {
-    setActiveTab(tab);
-    setData([]);
-    setTotalCount(0);
+  const handleQuickDate = (type: string) => {
+    const now = new Date();
+    const fmt = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    if (type === '당일') { setStartDate(fmt(now)); setEndDate(fmt(now)); }
+    else if (type === '당월') { setStartDate(`${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`); setEndDate(fmt(now)); }
+    else if (type === '전월') { const d = new Date(now.getFullYear(), now.getMonth() - 1, 1); setStartDate(fmt(d)); setEndDate(fmt(new Date(now.getFullYear(), now.getMonth(), 0))); }
+    else if (type === '전전월') { const d = new Date(now.getFullYear(), now.getMonth() - 2, 1); setStartDate(fmt(d)); setEndDate(fmt(new Date(now.getFullYear(), now.getMonth() - 1, 0))); }
+    else if (type === '전체') { setStartDate(''); setEndDate(''); }
   };
 
   return (
     <div className="page-content">
-      <FilterArea onSearch={handleSearch} showExcel showCsv>
+      <FilterArea onSearch={fetchData} showExcel>
         <FilterRow>
-          <OrgFilter values={orgValues} onChange={setOrgValues} />
-          <SelectFilter label="기준년월" value={baseMonth} onChange={setBaseMonth} options={yearMonthOptions} />
-          <DateRangeFilter label="기간" startDate={startDate} endDate={endDate} onStartDateChange={setStartDate} onEndDateChange={setEndDate} />
+          <SelectFilter label="사업단" value={businessUnit} onChange={setBusinessUnit} options={BU_OPTIONS} />
+          <DateRangeFilter label="업적년월" startDate={startDate} endDate={endDate} onStartDateChange={setStartDate} onEndDateChange={setEndDate} />
+          <button type="button" className="btn btn-sm" onClick={() => handleQuickDate('당월')}>당월</button>
+          <button type="button" className="btn btn-sm" onClick={() => handleQuickDate('전월')}>전월</button>
+          <button type="button" className="btn btn-sm" onClick={() => handleQuickDate('전전월')}>전전월</button>
+          <button type="button" className="btn btn-sm" onClick={() => handleQuickDate('전체')}>전체</button>
+          <MonthFilter label="당기순익집계" value={netIncomeMonth} onChange={setNetIncomeMonth} />
         </FilterRow>
       </FilterArea>
 
-      <div className="sub-tabs">
-        <button className={`sub-tab ${activeTab === 'profitLoss' ? 'active' : ''}`} onClick={() => handleTabChange('profitLoss')}>세전이익율</button>
-        <button className={`sub-tab ${activeTab === 'commission' ? 'active' : ''}`} onClick={() => handleTabChange('commission')}>실적(건당비용)</button>
-      </div>
-
-      <DataTable
-        columns={activeTab === 'profitLoss' ? profitLossColumns : commissionColumns}
-        data={data}
-        title={activeTab === 'profitLoss' ? '세전이익율' : '실적(건당비용)'}
-        totalCount={totalCount}
-      />
+      <DataTable columns={profitLossColumns} data={data} title="손익관리" totalCount={totalCount} />
     </div>
   );
 }

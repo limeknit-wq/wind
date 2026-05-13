@@ -2,50 +2,117 @@ import { useState } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
-import { OrgFilter, DateRangeFilter, SearchInput , getStoreCode } from '../../../../components/shared/FilterField';
+import { OrgFilter, DateRangeFilter, SelectFilter, SearchInput, getStoreCode } from '../../../../components/shared/FilterField';
 import { autoApi } from '../../../../api/8_auto';
 
+const INSURANCE_TYPE_OPTIONS = [
+  { label: '전체', value: '' },
+  { label: '책임', value: '책임' },
+  { label: '개인용', value: '개인용' },
+  { label: '업무용개인', value: '업무용개인' },
+  { label: '업무용법인', value: '업무용법인' },
+];
+
+const SEARCH_TYPE_OPTIONS = [
+  { label: '피보험자번호', value: 'insuredNumber' },
+  { label: '피보험자명', value: 'insuredName' },
+  { label: '차량번호', value: 'vehicleNumber' },
+];
+
 const columns = [
-  { key: 'Number', label: '견적번호' },
-  { key: 'DateValue', label: '작성일' },
-  { key: 'insuredName', label: '계약자' },
-  { key: 'vehicleNumber', label: '차량번호' },
-  { key: 'InsuranceCompany', label: '보험사1' },
-  { key: 'vehicleValue', label: '보험료1' },
-  { key: 'consent', label: '보험사2' },
-  { key: 'Total', label: '보험료2' },
-  { key: 'Status', label: '보험사3' },
-  { key: 'etc', label: '보험료3' },
+  { key: 'fcCode', label: '담당FC코드', width: 80 },
+  { key: 'fcName', label: '담당FC명', width: 70 },
+  { key: 'designerCode', label: '설계자코드', width: 80 },
+  { key: 'designerName', label: '설계자명', width: 70 },
+  { key: 'insuredName', label: '피보험자', width: 70 },
+  { key: 'insuredNumber', label: '피보험자번호', width: 100 },
+  { key: 'vehicleNumber', label: '차량번호', width: 90 },
+  { key: 'insuranceStartDate', label: '보험시작일자', width: 90 },
+  { key: 'insuranceEndDate', label: '보험종료일자', width: 90 },
+  { key: 'insuranceType', label: '보험종목', width: 70 },
+  { key: 'vehicleModelCode', label: '차명코드', width: 70 },
+  { key: 'modelYear', label: '연식', width: 45 },
+  { key: 'vehicleName', label: '차량명', width: 90 },
+  { key: 'vehicleValue', label: '차량가액(만원)', width: 95, align: 'right' as const },
+  { key: 'accessoryValue', label: '부속품가액(만원)', width: 105, align: 'right' as const },
+  { key: 'vehicleTotal', label: '차량합계(만원)', width: 95, align: 'right' as const },
+  { key: 'purchaseType', label: '구입형태', width: 70 },
+  { key: 'designatedDriverNumber', label: '지정1인번호', width: 90 },
+  { key: 'designatedDriverName', label: '지정1인명', width: 70 },
+  { key: 'minDriverNumber', label: '최저운전자번호', width: 100 },
+  { key: 'minDriverName', label: '최저운전자명', width: 80 },
+  { key: 'spouseNumber', label: '배우자번호', width: 90 },
+  { key: 'spouseName', label: '배우자명', width: 70 },
+  { key: 'designStatus', label: '설계상태', width: 70 },
+  { key: 'memo', label: '메모', width: 100 },
+  { key: 'ageLimitType', label: '연령한정', width: 70 },
+  { key: 'driverLimitType', label: '운전자한정', width: 80 },
+  { key: 'personalInjury2', label: '대인2', width: 70 },
+  { key: 'propertyDamage', label: '대물보상', width: 70 },
+  { key: 'ownInjury', label: '자손/자상', width: 70 },
+  { key: 'uninsuredVehicle', label: '무보험차', width: 70 },
+  { key: 'ownVehicleDamage', label: '자차손해', width: 70 },
+  { key: 'propertySurcharge', label: '물적할증', width: 70 },
+  { key: 'emergencyService', label: '긴급출동', width: 70 },
+  { key: 'mileageDiscount', label: '마일리지할인', width: 85 },
+  { key: 'annualMileage', label: '연간주행거리', width: 85 },
+  { key: 'installmentPayment', label: '분납', width: 50 },
+  { key: 'businessUnitName', label: '사업단', width: 80 },
+  { key: 'headquartersName', label: '본부', width: 80 },
+  { key: 'centerName', label: '센터(팀)', width: 80 },
+  { key: 'teamName', label: '팀', width: 70 },
 ];
 
 export default function CompareStatus() {
-  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
+  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
+  const [startDate, setStartDate] = useState('');
+  const [endDate, setEndDate] = useState('');
+  const [fcCode, setFcCode] = useState('');
+  const [insuranceType, setInsuranceType] = useState('');
+  const [searchType, setSearchType] = useState('insuredNumber');
+  const [searchValue, setSearchValue] = useState('');
 
   const fetchData = () => {
-    autoApi.getCompareList({ storeCode: getStoreCode(orgValues) }).then((res) => {
-      setData(res.data);
-      setTotalCount(res.data.length);
+    autoApi.getCompareList({
+      storeCode: getStoreCode(orgValues) || undefined,
+      vehicleNumber: searchType === 'vehicleNumber' && searchValue ? searchValue : undefined,
+      insuredName: searchType === 'insuredName' && searchValue ? searchValue : undefined,
+      collectionEmployeeCode: fcCode || undefined,
+    }).then((res) => {
+      const result = res.data as any;
+      const items = Array.isArray(result) ? result : (result.content ?? []);
+      setData(items);
+      setTotalCount(Array.isArray(result) ? result.length : (result.totalElements ?? items.length));
     });
-  };
-
-  const handleSearch = () => {
-    fetchData();
   };
 
   return (
     <div className="page-content">
-      <FilterArea onSearch={handleSearch} showExcel>
+      <FilterArea onSearch={fetchData} showExcel>
         <FilterRow>
           <OrgFilter values={orgValues} onChange={setOrgValues} />
-          <DateRangeFilter label="작성기간" />
         </FilterRow>
         <FilterRow>
-          <SearchInput placeholder="계약자" />
-          <SearchInput placeholder="차량번호" />
+          <DateRangeFilter
+            label="조회일자"
+            startDate={startDate}
+            endDate={endDate}
+            onStartDateChange={setStartDate}
+            onEndDateChange={setEndDate}
+            quickButtons={['당일', '당월', '전월', '전전월', '전체']}
+          />
+          <span className="filter-label">담당FC</span>
+          <SearchInput value={fcCode} onChange={setFcCode} placeholder="" />
+          <SelectFilter label="보험종목" value={insuranceType} onChange={setInsuranceType} options={INSURANCE_TYPE_OPTIONS} />
+        </FilterRow>
+        <FilterRow>
+          <SelectFilter label="직접입력" value={searchType} onChange={setSearchType} options={SEARCH_TYPE_OPTIONS} />
+          <SearchInput value={searchValue} onChange={setSearchValue} placeholder="검색어 입력" />
         </FilterRow>
       </FilterArea>
+
       <DataTable columns={columns} data={data} title="비교견적 현황" totalCount={totalCount} />
     </div>
   );

@@ -8,9 +8,9 @@ import { systemApi } from '../../../../api/9_system';
 import { BUSINESS_UNIT_OPTIONS, POPUP_TYPE_OPTIONS, POPUP_CLOSE_TYPE_OPTIONS } from '../../../../constants/options';
 
 const listColumns = [
-  { key: 'nseqno', label: 'NO' },
-  { key: 'title', label: '제목' },
-  { key: 'popupType', label: '상품' },
+  { key: 'nseqno', label: 'NO', width: 50 },
+  { key: 'title', label: '제목', width: 300 },
+  { key: 'useYn', label: '사용유무', width: 70 },
 ];
 
 const buOptions = [
@@ -74,7 +74,7 @@ export default function PopupMgmt() {
           <SelectFilter label="사업단" value={filterBu} onChange={setFilterBu} options={BUSINESS_UNIT_OPTIONS} />
           <DateRangeFilter label="게시기간" onStartDateChange={(v) => setFilterDateFrom(v)} onEndDateChange={(v) => setFilterDateTo(v)} />
           <TextFilter label="제목" value={filterTitle} onChange={setFilterTitle} />
-          <SelectFilter label="사용유무" value={filterUseYn} onChange={setFilterUseYn} options={[{ label: '-전체-', value: '' }, { label: '사용', value: 'Y' }, { label: '미사용', value: 'N' }]} />
+          <SelectFilter label="사용유무" value={filterUseYn} onChange={setFilterUseYn} options={[{ label: '-전체-', value: '' }, { label: '예', value: 'Y' }, { label: '아니요', value: 'N' }]} />
         </FilterRow>
       </FilterArea>
 
