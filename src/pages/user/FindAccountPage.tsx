@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useThemeContext } from '../../contexts/ThemeContext';
 
 type AuthTab = 'find-id' | 'reset-pw';
 type PasswordStrength = 'weak' | 'medium' | 'strong';
@@ -8,12 +9,11 @@ function getPasswordStrength(pw: string): PasswordStrength {
   if (!pw) return 'weak';
   let score = 0;
   if (pw.length >= 8) score++;
-  if (/[A-Z]/.test(pw)) score++;
+  if (/[A-Za-z]/.test(pw)) score++;
   if (/[0-9]/.test(pw)) score++;
   if (/[^A-Za-z0-9]/.test(pw)) score++;
-  if (pw.length >= 12) score++;
   if (score <= 2) return 'weak';
-  if (score <= 3) return 'medium';
+  if (score === 3) return 'medium';
   return 'strong';
 }
 
@@ -25,24 +25,44 @@ function PasswordStrengthGauge({ password }: { password: string }) {
 
   if (!password) return null;
 
+  const criteria = [
+    { ok: password.length >= 8, label: '8자 이상' },
+    { ok: /[A-Za-z]/.test(password), label: '영문' },
+    { ok: /[0-9]/.test(password), label: '숫자' },
+    { ok: /[^A-Za-z0-9]/.test(password), label: '특수문자' },
+  ];
+
   return (
-    <div className="auth-pw-gauge">
-      <div className="auth-pw-gauge-track">
-        <div
-          className="auth-pw-gauge-fill"
-          style={{ width: widthMap[strength], background: colorMap[strength] }}
-        />
+    <>
+      <div className="fa-pw-gauge">
+        <div className="fa-pw-gauge-track">
+          <div
+            className="fa-pw-gauge-fill"
+            style={{ width: widthMap[strength], background: colorMap[strength] }}
+          />
+        </div>
+        <span className="fa-pw-gauge-label" style={{ color: colorMap[strength] }}>
+          {labelMap[strength]}
+        </span>
       </div>
-      <span className="auth-pw-gauge-label" style={{ color: colorMap[strength] }}>
-        {labelMap[strength]}
-      </span>
-    </div>
+      <ul className="fa-pw-criteria">
+        {criteria.map(({ ok, label }) => (
+          <li key={label} className={ok ? 'met' : ''}>
+            <span className="material-symbols-rounded">
+              {ok ? 'check_circle' : 'radio_button_unchecked'}
+            </span>
+            {label}
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }
 
 export default function FindAccountPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const { theme } = useThemeContext();
   const initialTab = searchParams.get('tab') === 'reset-pw' ? 'reset-pw' : 'find-id';
   const [tab, setTab] = useState<AuthTab>(initialTab);
 
@@ -60,6 +80,8 @@ export default function FindAccountPage() {
   const [rpConfirmPw, setRpConfirmPw] = useState('');
   const [rpError, setRpError] = useState('');
   const [rpSuccess, setRpSuccess] = useState(false);
+  const [showNewPw, setShowNewPw] = useState(false);
+  const [showConfirmPw, setShowConfirmPw] = useState(false);
 
   /* 타이머 */
   useEffect(() => {
@@ -82,7 +104,7 @@ export default function FindAccountPage() {
 
   const handleFindId = () => {
     if (!fiVerCode) return;
-    setFiResult('조회된 아이디: root_***');
+    setFiResult('root_***');
   };
 
   const handleResetPassword = () => {
@@ -98,168 +120,263 @@ export default function FindAccountPage() {
     setRpSuccess(true);
   };
 
+  const goResetTab = () => {
+    setFiResult('');
+    setFiStep(1);
+    setFiName('');
+    setFiPhone('');
+    setFiVerCode('');
+    setTab('reset-pw');
+  };
+
   const pwMismatch = rpConfirmPw.length > 0 && rpNewPw !== rpConfirmPw;
+  const showResult = (tab === 'find-id' && !!fiResult) || (tab === 'reset-pw' && rpSuccess);
 
   return (
-    <div className="auth-page">
+    <div className="fa-page">
       {/* 좌측 비주얼 */}
-      <div className="auth-visual">
-        <div className="auth-visual-content">
-          <img src="/logo.svg" alt="ROOT" className="auth-visual-logo" />
-          <div className="auth-visual-line" />
-          <p className="auth-visual-tagline">System beyond Technology</p>
-        </div>
-        <div className="auth-visual-bg" />
+      <div className="fa-visual">
+        <div className="fa-visual-bg" />
       </div>
 
-      {/* 우측 바디 */}
-      <div className="auth-body">
-        <div className="auth-card">
-          <button className="auth-back-btn" onClick={() => navigate('/')}>
+      {/* 우측 콘텐츠 */}
+      <div className="fa-body">
+        <header className="fa-header">
+          <button className="fa-back" onClick={() => navigate('/')} aria-label="뒤로 가기">
             <span className="material-symbols-rounded">arrow_back</span>
-            로그인으로 돌아가기
           </button>
+          <img
+            src={theme === 'light' ? '/logo-light.svg' : '/logo.svg'}
+            alt="ROOT"
+            className="fa-logo"
+          />
+        </header>
 
-          <h1 className="auth-title">계정 찾기</h1>
-          <p className="auth-desc">아이디 또는 비밀번호를 잊으셨나요?</p>
-
-          {/* 탭 */}
-          <div className="auth-tabs">
-            <button
-              className={`auth-tab${tab === 'find-id' ? ' active' : ''}`}
-              onClick={() => setTab('find-id')}
-            >
-              아이디 찾기
-            </button>
-            <button
-              className={`auth-tab${tab === 'reset-pw' ? ' active' : ''}`}
-              onClick={() => setTab('reset-pw')}
-            >
-              비밀번호 재설정
-            </button>
-          </div>
-
-          {/* 아이디 찾기 탭 */}
-          {tab === 'find-id' && (
-            <div className="auth-tab-content">
-              {fiStep === 1 && (
-                <>
-                  <div className="auth-field">
-                    <label className="auth-label">이름</label>
-                    <input
-                      className="auth-input"
-                      type="text"
-                      value={fiName}
-                      onChange={(e) => setFiName(e.target.value)}
-                      placeholder="이름을 입력하세요"
-                    />
-                  </div>
-                  <div className="auth-field">
-                    <label className="auth-label">휴대전화 번호</label>
-                    <input
-                      className="auth-input"
-                      type="tel"
-                      value={fiPhone}
-                      onChange={(e) => setFiPhone(e.target.value)}
-                      placeholder="010-0000-0000"
-                    />
-                  </div>
-                  <button className="auth-btn" onClick={handleRequestVerification}>
-                    인증번호 요청하기
-                  </button>
-                </>
-              )}
-
-              {fiStep === 2 && !fiResult && (
-                <>
-                  <div className="auth-field">
-                    <label className="auth-label">
-                      인증번호
-                      {fiTimer > 0 && (
-                        <span className="auth-timer">{formatTimer(fiTimer)}</span>
-                      )}
-                    </label>
-                    <input
-                      className="auth-input"
-                      type="text"
-                      value={fiVerCode}
-                      onChange={(e) => setFiVerCode(e.target.value)}
-                      placeholder="인증번호 6자리 입력"
-                      maxLength={6}
-                    />
-                  </div>
-                  <button className="auth-btn" onClick={handleFindId}>
-                    아이디 찾기
-                  </button>
-                </>
-              )}
-
-              {fiResult && (
-                <div className="auth-result-box">
-                  <span className="material-symbols-rounded auth-result-icon">check_circle</span>
-                  <p className="auth-result-text">{fiResult}</p>
-                  <button className="auth-btn" onClick={() => navigate('/')}>
-                    로그인하기
-                  </button>
+        <div className="fa-content">
+          {/* 결과 화면 (탭별) */}
+          {showResult ? (
+            tab === 'find-id' ? (
+              <div className="fa-result">
+                <div className="fa-result-icon">
+                  <span className="material-symbols-rounded">check_circle</span>
                 </div>
-              )}
-            </div>
-          )}
+                <h2 className="fa-result-title">아이디 찾기가 완료되었습니다.</h2>
+                <div className="fa-result-card">
+                  <p className="fa-result-line">{fiName} 님의 아이디는</p>
+                  <p className="fa-result-line">
+                    <span className="fa-result-id">{fiResult}</span> 입니다.
+                  </p>
+                </div>
+                <button className="fa-link" onClick={goResetTab}>비밀번호 재설정하기</button>
+                <button className="fa-btn" onClick={() => navigate('/')}>로그인하기</button>
+              </div>
+            ) : (
+              <div className="fa-result">
+                <div className="fa-result-icon">
+                  <span className="material-symbols-rounded">check_circle</span>
+                </div>
+                <h2 className="fa-result-title">비밀번호가 성공적으로 변경되었습니다.</h2>
+                <button className="fa-btn" onClick={() => navigate('/')}>로그인하기</button>
+              </div>
+            )
+          ) : (
+            <>
+              <h1 className="fa-title">
+                {tab === 'find-id' ? '아이디 찾기' : '비밀번호 찾기'}
+              </h1>
 
-          {/* 비밀번호 재설정 탭 */}
-          {tab === 'reset-pw' && (
-            <div className="auth-tab-content">
-              {!rpSuccess ? (
+              <div className="fa-tabs">
+                <button
+                  className={`fa-tab${tab === 'find-id' ? ' active' : ''}`}
+                  onClick={() => setTab('find-id')}
+                >
+                  아이디 찾기
+                </button>
+                <button
+                  className={`fa-tab${tab === 'reset-pw' ? ' active' : ''}`}
+                  onClick={() => setTab('reset-pw')}
+                >
+                  비밀번호 찾기
+                </button>
+              </div>
+
+              {/* 아이디 찾기 탭 */}
+              {tab === 'find-id' && (
                 <>
-                  <div className="auth-field">
-                    <label className="auth-label">아이디</label>
-                    <input
-                      className="auth-input"
-                      type="text"
-                      value={rpId}
-                      onChange={(e) => { setRpId(e.target.value); setRpError(''); }}
-                      placeholder="아이디를 입력하세요"
-                    />
+                  <div className="fa-field">
+                    <div className="fa-input-wrap">
+                      <input
+                        id="fa-name"
+                        className="fa-input"
+                        type="text"
+                        value={fiName}
+                        onChange={(e) => setFiName(e.target.value)}
+                        placeholder=" "
+                      />
+                      <label htmlFor="fa-name" className="fa-input-label">이름</label>
+                      {fiName && (
+                        <button type="button" className="fa-input-clear" onClick={() => setFiName('')}>
+                          <span className="material-symbols-rounded">cancel</span>
+                        </button>
+                      )}
+                    </div>
                   </div>
-                  <div className="auth-field">
-                    <label className="auth-label">새 비밀번호</label>
-                    <input
-                      className="auth-input"
-                      type="password"
-                      value={rpNewPw}
-                      onChange={(e) => { setRpNewPw(e.target.value); setRpError(''); }}
-                      placeholder="새 비밀번호 입력"
-                    />
+
+                  <div className="fa-field">
+                    <div className="fa-input-wrap">
+                      <input
+                        id="fa-phone"
+                        className="fa-input"
+                        type="tel"
+                        value={fiPhone}
+                        onChange={(e) => setFiPhone(e.target.value)}
+                        placeholder=" "
+                      />
+                      <label htmlFor="fa-phone" className="fa-input-label">휴대전화 번호</label>
+                      {fiPhone && (
+                        <button type="button" className="fa-input-clear" onClick={() => setFiPhone('')}>
+                          <span className="material-symbols-rounded">cancel</span>
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  {fiStep === 2 && (
+                    <div className="fa-field">
+                      <div className="fa-input-wrap">
+                        <input
+                          id="fa-vercode"
+                          className="fa-input"
+                          type="text"
+                          value={fiVerCode}
+                          onChange={(e) => setFiVerCode(e.target.value)}
+                          placeholder=" "
+                          maxLength={6}
+                        />
+                        <label htmlFor="fa-vercode" className="fa-input-label">인증번호</label>
+                        {fiVerCode && (
+                          <button type="button" className="fa-input-clear" onClick={() => setFiVerCode('')}>
+                            <span className="material-symbols-rounded">cancel</span>
+                          </button>
+                        )}
+                      </div>
+                      <div className="fa-timer-row">
+                        <button type="button" className="fa-resend" onClick={handleRequestVerification}>
+                          인증번호 재전송
+                        </button>
+                        {fiTimer > 0 && <span className="fa-timer">{formatTimer(fiTimer)}</span>}
+                      </div>
+                    </div>
+                  )}
+
+                  {fiStep === 1 ? (
+                    <button className="fa-btn" onClick={handleRequestVerification}>
+                      인증번호 요청하기
+                    </button>
+                  ) : (
+                    <button className="fa-btn" onClick={handleFindId}>
+                      아이디 찾기
+                    </button>
+                  )}
+                </>
+              )}
+
+              {/* 비밀번호 재설정 탭 */}
+              {tab === 'reset-pw' && (
+                <>
+                  <div className="fa-field">
+                    <div className="fa-input-wrap">
+                      <input
+                        id="fa-rp-id"
+                        className="fa-input"
+                        type="text"
+                        value={rpId}
+                        onChange={(e) => { setRpId(e.target.value); setRpError(''); }}
+                        placeholder=" "
+                      />
+                      <label htmlFor="fa-rp-id" className="fa-input-label">아이디</label>
+                      {rpId && (
+                        <button type="button" className="fa-input-clear" onClick={() => setRpId('')}>
+                          <span className="material-symbols-rounded">cancel</span>
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="fa-field">
+                    <div className="fa-input-wrap fa-input-wrap--floating fa-input-wrap--pw">
+                      <input
+                        id="fa-rp-newpw"
+                        className="fa-input"
+                        type={showNewPw ? 'text' : 'password'}
+                        value={rpNewPw}
+                        onChange={(e) => { setRpNewPw(e.target.value); setRpError(''); }}
+                        placeholder="8자 이상 비밀번호 (영문, 숫자, 특수문자)"
+                      />
+                      <label htmlFor="fa-rp-newpw" className="fa-input-label">새 비밀번호</label>
+                      {rpNewPw && (
+                        <>
+                          <button
+                            type="button"
+                            className="fa-input-pw-toggle"
+                            onClick={() => setShowNewPw((v) => !v)}
+                            aria-label={showNewPw ? '비밀번호 숨기기' : '비밀번호 보기'}
+                          >
+                            <span className="material-symbols-rounded">
+                              {showNewPw ? 'visibility_off' : 'visibility'}
+                            </span>
+                          </button>
+                          <button type="button" className="fa-input-clear" onClick={() => setRpNewPw('')}>
+                            <span className="material-symbols-rounded">cancel</span>
+                          </button>
+                        </>
+                      )}
+                    </div>
                     <PasswordStrengthGauge password={rpNewPw} />
                   </div>
-                  <div className="auth-field">
-                    <label className="auth-label">새 비밀번호 확인</label>
-                    <input
-                      className={`auth-input${pwMismatch ? ' error' : ''}`}
-                      type="password"
-                      value={rpConfirmPw}
-                      onChange={(e) => { setRpConfirmPw(e.target.value); setRpError(''); }}
-                      placeholder="비밀번호를 다시 입력하세요"
-                    />
+
+                  <div className="fa-field">
+                    <div className={`fa-input-wrap fa-input-wrap--floating fa-input-wrap--pw${pwMismatch ? ' error' : ''}`}>
+                      <input
+                        id="fa-rp-confirm"
+                        className="fa-input"
+                        type={showConfirmPw ? 'text' : 'password'}
+                        value={rpConfirmPw}
+                        onChange={(e) => { setRpConfirmPw(e.target.value); setRpError(''); }}
+                        placeholder="비밀번호를 다시 입력하세요"
+                      />
+                      <label htmlFor="fa-rp-confirm" className="fa-input-label">새 비밀번호 확인</label>
+                      {rpConfirmPw && (
+                        <>
+                          <button
+                            type="button"
+                            className="fa-input-pw-toggle"
+                            onClick={() => setShowConfirmPw((v) => !v)}
+                            aria-label={showConfirmPw ? '비밀번호 숨기기' : '비밀번호 보기'}
+                          >
+                            <span className="material-symbols-rounded">
+                              {showConfirmPw ? 'visibility_off' : 'visibility'}
+                            </span>
+                          </button>
+                          <button type="button" className="fa-input-clear" onClick={() => setRpConfirmPw('')}>
+                            <span className="material-symbols-rounded">cancel</span>
+                          </button>
+                        </>
+                      )}
+                    </div>
                     {pwMismatch && (
-                      <span className="auth-field-error">비밀번호가 일치하지 않습니다.</span>
+                      <span className="fa-field-error">입력한 비밀번호가 일치하지 않습니다.</span>
                     )}
                   </div>
-                  {rpError && <div className="auth-error">{rpError}</div>}
-                  <button className="auth-btn" onClick={handleResetPassword}>
+
+                  {rpError && <div className="fa-error">{rpError}</div>}
+
+                  <button className="fa-btn" onClick={handleResetPassword}>
                     비밀번호 재설정
                   </button>
                 </>
-              ) : (
-                <div className="auth-result-box">
-                  <span className="material-symbols-rounded auth-result-icon">check_circle</span>
-                  <p className="auth-result-text">비밀번호가 성공적으로 변경되었습니다.</p>
-                  <button className="auth-btn" onClick={() => navigate('/')}>
-                    로그인하기
-                  </button>
-                </div>
               )}
-            </div>
+            </>
           )}
         </div>
       </div>

@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useThemeContext } from '../../contexts/ThemeContext';
 
 type Role = 'user' | 'planner' | 'admin';
 
@@ -13,21 +14,21 @@ interface RoleOption {
 const roles: RoleOption[] = [
   {
     key: 'admin',
-    icon: '/icon_admin.png',
+    icon: '/login_admin.svg',
     label: '관리자',
     desc1: '조직 및 시스템 설정,',
     desc2: '전체 데이터 통계를 관리합니다.',
   },
   {
     key: 'planner',
-    icon: '/icon_fc.png',
+    icon: '/login_fc.svg',
     label: 'FC',
     desc1: '고객 상담, 계약 현황 및',
     desc2: '영업 활동을 관리합니다.',
   },
   {
     key: 'user',
-    icon: '/icon_person.png',
+    icon: '/login_normal.svg',
     label: '일반',
     desc1: '개인 정보 확인 및',
     desc2: '기본 서비스를 이용합니다.',
@@ -41,6 +42,7 @@ interface Props {
 export default function RoleSelectPage({ onSelect }: Props) {
   const [show, setShow] = useState(false);
   const [hoveredRole, setHoveredRole] = useState<Role | null>(null);
+  const { theme } = useThemeContext();
 
   useEffect(() => {
     const t = setTimeout(() => setShow(true), 100);
@@ -53,7 +55,11 @@ export default function RoleSelectPage({ onSelect }: Props) {
       <div className="rs-bg" />
 
       <div className={`role-select-header${show ? ' show' : ''}`}>
-        <img src="/logo.svg" alt="ROOT" className="rs-logo-img" />
+        <img
+          src={theme === 'light' ? '/logo-light.svg' : '/logo.svg'}
+          alt="ROOT"
+          className="rs-logo-img"
+        />
         <h1 className="rs-title">어떤 목적으로 로그인하시나요?</h1>
         <p className="rs-subtitle">업무 목적에 맞는 유형을 선택하면 전용 대시보드로 이동합니다.</p>
       </div>

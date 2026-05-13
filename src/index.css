@@ -1568,23 +1568,8 @@ input.has-value {
 
 .login-visual-bg {
   position: absolute;
-  inset: -20%;
-  background: url('/background.svg') center center / contain no-repeat;
-  opacity: 0.5;
-}
-
-.login-visual-footer {
-  position: absolute;
-  bottom: 24px;
-  left: 0;
-  right: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  font-size: 11px;
-  color: rgba(255, 255, 255, 0.5);
-  z-index: 1;
+  inset: 0;
+  background: url('/login-visual-dark.svg') center center / cover no-repeat;
 }
 
 .login-body {
@@ -1604,9 +1589,10 @@ input.has-value {
 }
 
 .login-logo-img {
-  height: 48px;
+  width: 197px;
+  height: 79px;
   object-fit: contain;
-  margin-bottom: 48px;
+  margin-bottom: 30px;
 }
 
 .login-field {
@@ -1631,7 +1617,7 @@ input.has-value {
 .login-input {
   width: 100%;
   height: 56px;
-  padding: 0 44px 0 48px;
+  padding: 24px 44px 6px 16px;
   border: 1px solid #2c2d33;
   border-radius: 8px;
   font-size: 16px;
@@ -1639,19 +1625,38 @@ input.has-value {
   background: #272a2f;
   color: #ffffff;
   outline: none;
-  transition: border-color 0.2s, box-shadow 0.2s;
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
   font-family: 'Pretendard', inherit;
   box-sizing: border-box;
 }
 
 .login-input:focus {
   border-color: #6c72ff;
-  box-shadow: 0 0 0 2px rgba(108, 114, 255, 0.15);
 }
 
 .login-input::placeholder {
-  color: #7e8189;
+  color: transparent;
+}
+
+.login-input-label {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 16px;
   font-weight: 400;
+  color: #989898;
+  pointer-events: none;
+  transition: top 0.15s, transform 0.15s, font-size 0.15s, color 0.15s;
+}
+
+.login-input:focus + .login-input-label,
+.login-input:not(:placeholder-shown) + .login-input-label {
+  top: 7px;
+  transform: translateY(0);
+  font-size: 11px;
+  font-weight: 400;
+  color: #989898;
 }
 
 .login-input-clear {
@@ -1668,6 +1673,7 @@ input.has-value {
 .login-input-clear .material-symbols-rounded {
   font-size: 20px;
   color: rgba(120, 120, 120, 0.5);
+  font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
 }
 
 .login-options {
@@ -1683,7 +1689,8 @@ input.has-value {
   align-items: center;
   gap: 8px;
   font-size: 14px;
-  color: #b2b5bd;
+  font-weight: 400;
+  color: #989898;
   cursor: pointer;
 }
 
@@ -1692,7 +1699,7 @@ input.has-value {
 .login-checkbox-mark {
   width: 20px;
   height: 20px;
-  border-radius: 4px;
+  border-radius: 50%;
   border: 2px solid #464651;
   display: flex;
   align-items: center;
@@ -1717,7 +1724,8 @@ input.has-value {
   align-items: center;
   gap: 8px;
   font-size: 14px;
-  color: #b2b5bd;
+  font-weight: 400;
+  color: #989898;
   cursor: pointer;
 }
 
@@ -1762,11 +1770,11 @@ input.has-value {
   height: 56px;
   border: none;
   border-radius: 8px;
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 700;
   letter-spacing: 1px;
   background: #6c72ff;
-  color: #fff;
+  color: #FFFFFF;
   cursor: pointer;
   transition: opacity 0.2s, transform 0.1s, box-shadow 0.2s;
   font-family: 'Pretendard', inherit;
@@ -1828,6 +1836,118 @@ input.has-value {
 
 .login-footer-sep:hover {
   color: #7e8189 !important;
+}
+
+.login-theme-toggle {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  z-index: 10;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.login-theme-toggle:hover {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+/* === Login: Light mode overrides ===================================== */
+[data-theme="light"] .login-page {
+  background: #F8F9FA;
+}
+
+[data-theme="light"] .login-visual {
+  background: #FFA66B;
+}
+
+[data-theme="light"] .login-visual-bg {
+  inset: 0;
+  background: url('/login-visual-light.svg') center center / cover no-repeat;
+  opacity: 1;
+}
+
+[data-theme="light"] .login-theme-toggle {
+  border-color: rgba(28, 28, 28, 0.12);
+  background: rgba(255, 255, 255, 0.6);
+  color: #989898;
+}
+
+[data-theme="light"] .login-theme-toggle:hover {
+  background: #ffffff;
+  border-color: rgba(28, 28, 28, 0.25);
+}
+
+[data-theme="light"] .login-input {
+  background: #FFFFFF;
+  border-color: #F1F1F1;
+  color: #1C1C1C;
+}
+
+[data-theme="light"] .login-input:focus {
+  background: #FFFAEB;
+  border-color: #FF7033;
+}
+
+[data-theme="light"] .login-input-clear .material-symbols-rounded {
+  color: rgba(120, 120, 120, 0.5);
+}
+
+[data-theme="light"] .login-checkbox-mark {
+  border: 1.5px solid #E3E3E3;
+  background: #FFFFFF;
+}
+
+[data-theme="light"] .login-checkbox input:checked + .login-checkbox-mark {
+  background: #FF7033;
+  border-color: #FF7033;
+}
+
+[data-theme="light"] .login-toggle {
+  background: #E3E3E3;
+}
+
+[data-theme="light"] .login-toggle.on {
+  background: #FF7033;
+}
+
+[data-theme="light"] .login-btn {
+  background: #FF7033;
+}
+
+[data-theme="light"] .login-btn:hover {
+  box-shadow: 0 4px 20px rgba(255, 112, 51, 0.35);
+}
+
+[data-theme="light"] .login-btn-dev {
+  background: rgba(255, 112, 51, 0.15);
+  color: #FF7033;
+}
+
+[data-theme="light"] .login-btn-dev:hover {
+  background: rgba(255, 112, 51, 0.25);
+  box-shadow: none;
+}
+
+[data-theme="light"] .login-divider {
+  background: #E3E3E3;
+}
+
+[data-theme="light"] .login-footer {
+  color: #989898;
+}
+
+[data-theme="light"] .login-footer span:hover {
+  color: #1C1C1C;
 }
 
 /* === Auth Pages (FindAccount, SignUp) === */
@@ -2304,6 +2424,527 @@ input.has-value {
   color: #e2e8f0;
 }
 
+/* === FindAccount Page (fa-*) ========================================= */
+.fa-page {
+  display: flex;
+  height: 100vh;
+  width: 100vw;
+  background: #101015;
+  overflow: hidden;
+}
+
+.fa-visual {
+  width: 37%;
+  min-width: 370px;
+  height: 100%;
+  background: #2422a3;
+  position: relative;
+  overflow: hidden;
+}
+
+.fa-visual-bg {
+  position: absolute;
+  inset: 0;
+  background: url('/login-visual-dark.svg') center center / cover no-repeat;
+}
+
+.fa-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  padding: 24px 40px 40px 25px;
+}
+
+.fa-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.fa-back {
+  width: 44px;
+  height: 44px;
+  border: none;
+  background: none;
+  color: #989898;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  transition: background 0.15s, color 0.15s;
+}
+
+.fa-back:hover {
+  background: rgba(152, 152, 152, 0.12);
+  color: #1C1C1C;
+}
+
+.fa-back .material-symbols-rounded {
+  font-size: 30px;
+}
+
+.fa-logo {
+  width: 80px;
+  height: 32px;
+  object-fit: contain;
+}
+
+.fa-content {
+  flex: 1;
+  width: 100%;
+  max-width: 416px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 24px 0;
+}
+
+.fa-title {
+  font-size: 32px;
+  font-weight: 700;
+  color: #ffffff;
+  text-align: center;
+  margin: 0 0 28px;
+}
+
+.fa-tabs {
+  display: flex;
+  margin-bottom: 24px;
+  border-bottom: 1px solid #2c2d33;
+}
+
+.fa-tab {
+  flex: 1;
+  padding: 12px 0;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: #989898;
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+  margin-bottom: -1px;
+  transition: color 0.15s, border-color 0.15s, font-weight 0.15s;
+  font-family: inherit;
+}
+
+.fa-tab.active {
+  color: #ffffff;
+  border-bottom-color: #6c72ff;
+  font-weight: 600;
+}
+
+.fa-field {
+  margin-bottom: 12px;
+}
+
+.fa-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.fa-input {
+  width: 100%;
+  height: 56px;
+  padding: 24px 44px 6px 16px;
+  border: 1px solid #2c2d33;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 500;
+  background: #272a2f;
+  color: #ffffff;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+  font-family: 'Pretendard', inherit;
+  box-sizing: border-box;
+}
+
+.fa-input:focus {
+  border-color: #6c72ff;
+}
+
+.fa-input::placeholder {
+  color: transparent;
+  font-weight: 400;
+}
+
+.fa-input-label {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 16px;
+  font-weight: 400;
+  color: #989898;
+  pointer-events: none;
+  transition: top 0.15s, transform 0.15s, font-size 0.15s, color 0.15s;
+}
+
+.fa-input:focus + .fa-input-label,
+.fa-input:not(:placeholder-shown) + .fa-input-label {
+  top: 7px;
+  transform: translateY(0);
+  font-size: 11px;
+  font-weight: 400;
+  color: #989898;
+}
+
+.fa-input-clear {
+  position: absolute;
+  right: 12px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  display: flex;
+  align-items: center;
+}
+
+.fa-input-clear .material-symbols-rounded {
+  font-size: 20px;
+  color: rgba(120, 120, 120, 0.5);
+  font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}
+
+/* Always-floating label (e.g. password fields with hint placeholders) */
+.fa-input-wrap--floating .fa-input-label {
+  top: 7px;
+  transform: translateY(0);
+  font-size: 11px;
+  font-weight: 400;
+  color: #989898;
+}
+
+.fa-input-wrap--floating .fa-input::placeholder {
+  color: #989898;
+}
+
+/* Password wrap: room for visibility-toggle + clear icons */
+.fa-input-wrap--pw .fa-input {
+  padding-right: 76px;
+}
+
+.fa-input-pw-toggle {
+  position: absolute;
+  right: 40px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  display: flex;
+  align-items: center;
+}
+
+.fa-input-pw-toggle .material-symbols-rounded {
+  font-size: 20px;
+  color: rgba(120, 120, 120, 0.5);
+}
+
+.fa-input-wrap.error .fa-input {
+  border-color: #ef4444;
+}
+
+.fa-field-error {
+  display: block;
+  font-size: 12px;
+  color: #f87171;
+  margin-top: 6px;
+}
+
+.fa-error {
+  font-size: 12px;
+  color: #f87171;
+  margin-bottom: 8px;
+}
+
+.fa-timer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 8px;
+  padding: 0 4px;
+}
+
+.fa-resend {
+  background: none;
+  border: none;
+  color: #989898;
+  font-size: 12px;
+  cursor: pointer;
+  padding: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-family: inherit;
+}
+
+.fa-resend:hover {
+  color: #ffffff;
+}
+
+.fa-timer {
+  font-size: 12px;
+  font-weight: 600;
+  color: #ef4444;
+  font-variant-numeric: tabular-nums;
+}
+
+.fa-btn {
+  width: 100%;
+  height: 56px;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 700;
+  background: #6c72ff;
+  color: #FFFFFF;
+  cursor: pointer;
+  transition: opacity 0.2s, transform 0.1s, box-shadow 0.2s;
+  margin-top: 16px;
+  font-family: 'Pretendard', inherit;
+}
+
+.fa-btn:hover {
+  opacity: 0.9;
+  box-shadow: 0 4px 20px rgba(108, 114, 255, 0.35);
+}
+
+.fa-btn:active {
+  transform: scale(0.98);
+}
+
+.fa-link {
+  background: none;
+  border: none;
+  color: #989898;
+  font-size: 13px;
+  cursor: pointer;
+  padding: 0;
+  margin: 20px auto 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-family: inherit;
+}
+
+.fa-link:hover {
+  color: #ffffff;
+}
+
+/* Password strength gauge */
+.fa-pw-gauge {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+  padding: 0 4px;
+}
+
+.fa-pw-gauge-track {
+  flex: 1;
+  height: 4px;
+  background: #2c2d33;
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.fa-pw-gauge-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 0.3s ease, background 0.3s ease;
+}
+
+.fa-pw-gauge-label {
+  font-size: 11px;
+  font-weight: 600;
+  min-width: 32px;
+  text-align: right;
+}
+
+.fa-pw-criteria {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 8px 4px 0;
+  padding: 0;
+}
+
+.fa-pw-criteria li {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: #989898;
+  transition: color 0.15s;
+}
+
+.fa-pw-criteria li.met {
+  color: #22c55e;
+}
+
+.fa-pw-criteria li .material-symbols-rounded {
+  font-size: 14px;
+  font-variation-settings: 'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+}
+
+.fa-pw-criteria li.met .material-symbols-rounded {
+  font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+}
+
+/* Result view */
+.fa-result {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.fa-result-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #6c72ff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+
+.fa-result-icon .material-symbols-rounded {
+  font-size: 36px;
+  color: #ffffff;
+  font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}
+
+.fa-result-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: #ffffff;
+  margin: 0 0 24px;
+}
+
+.fa-result-card {
+  width: 100%;
+  padding: 28px 16px;
+  background: #1a1d22;
+  border: 1px solid #2c2d33;
+  border-radius: 8px;
+  margin-bottom: 8px;
+}
+
+.fa-result-line {
+  margin: 0;
+  font-size: 14px;
+  color: #e2e8f0;
+  text-align: center;
+  line-height: 1.7;
+}
+
+.fa-result-id {
+  font-size: 16px;
+  font-weight: 700;
+  color: #6c72ff;
+}
+
+/* === FindAccount: Light mode overrides =============================== */
+[data-theme="light"] .fa-page {
+  background: #F8F9FA;
+}
+
+[data-theme="light"] .fa-visual {
+  background: #FFA66B;
+}
+
+[data-theme="light"] .fa-visual-bg {
+  background-image: url('/login-visual-light.svg');
+}
+
+[data-theme="light"] .fa-back {
+  color: #1C1C1C;
+}
+
+[data-theme="light"] .fa-back:hover {
+  background: rgba(28, 28, 28, 0.06);
+}
+
+[data-theme="light"] .fa-title {
+  color: #1C1C1C;
+}
+
+[data-theme="light"] .fa-tabs {
+  border-bottom-color: #E3E3E3;
+}
+
+[data-theme="light"] .fa-tab {
+  color: #696969;
+}
+
+[data-theme="light"] .fa-tab.active {
+  color: #1C1C1C;
+  border-bottom-color: #FF7033;
+}
+
+[data-theme="light"] .fa-input {
+  background: #FFFFFF;
+  border-color: #F1F1F1;
+  color: #1C1C1C;
+}
+
+[data-theme="light"] .fa-input:focus {
+  background: #FFFAEB;
+  border-color: #FF7033;
+}
+
+[data-theme="light"] .fa-input-wrap.error .fa-input {
+  background: #FEF1F1;
+  border-color: #ef4444;
+}
+
+[data-theme="light"] .fa-resend:hover {
+  color: #1C1C1C;
+}
+
+[data-theme="light"] .fa-btn {
+  background: #FF7033;
+}
+
+[data-theme="light"] .fa-btn:hover {
+  box-shadow: 0 4px 20px rgba(255, 112, 51, 0.35);
+}
+
+[data-theme="light"] .fa-link:hover {
+  color: #1C1C1C;
+}
+
+[data-theme="light"] .fa-pw-gauge-track {
+  background: #E3E3E3;
+}
+
+[data-theme="light"] .fa-result-icon {
+  background: #FF7033;
+}
+
+[data-theme="light"] .fa-result-title {
+  color: #1C1C1C;
+}
+
+[data-theme="light"] .fa-result-card {
+  background: #FFFFFF;
+  border-color: #F1F1F1;
+}
+
+[data-theme="light"] .fa-result-line {
+  color: #1C1C1C;
+}
+
+[data-theme="light"] .fa-result-id {
+  color: #FF7033;
+}
+
 /* === Role Select Page === */
 .role-select-page {
   display: flex;
@@ -2341,13 +2982,14 @@ input.has-value {
 }
 
 .rs-logo-img {
-  height: 72px;
-  margin-bottom: 28px;
+  width: 197px;
+  height: 79.5px;
+  margin-bottom: 24px;
   object-fit: contain;
 }
 
 .rs-title {
-  font-size: 28px;
+  font-size: 32px;
   font-weight: 700;
   color: #e8ecf2;
   margin: 0 0 12px;
@@ -2355,7 +2997,8 @@ input.has-value {
 }
 
 .rs-subtitle {
-  font-size: 15px;
+  font-size: 16px;
+  font-weight: 400;
   color: #6b7a8d;
   margin: 0;
   letter-spacing: 0.2px;
@@ -2383,9 +3026,9 @@ input.has-value {
   justify-content: center;
   gap: 16px;
   width: 240px;
-  height: 260px;
-  border: 1.5px solid rgba(100, 120, 160, 0.25);
-  border-radius: 16px;
+  height: 240px;
+  border: 0.75px solid rgba(100, 120, 160, 0.25);
+  border-radius: 12px;
   background: rgba(14, 20, 34, 0.75);
   backdrop-filter: blur(12px);
   cursor: pointer;
@@ -2396,6 +3039,7 @@ input.has-value {
 .role-card:hover,
 .role-card.hovered {
   transform: translateY(-6px);
+  border-width: 1.5px;
   border-color: rgba(140, 160, 210, 0.5);
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(130, 150, 200, 0.15);
   background: rgba(18, 26, 44, 0.85);
@@ -2406,9 +3050,13 @@ input.has-value {
 }
 
 .role-card-icon {
-  width: 64px;
-  height: 64px;
+  width: 45px;
+  height: 45px;
   object-fit: contain;
+}
+
+[data-theme="dark"] .role-card-icon {
+  filter: brightness(0) invert(1);
 }
 
 .role-card-label {
@@ -2419,10 +3067,55 @@ input.has-value {
 }
 
 .role-card-desc {
-  font-size: 13px;
+  font-size: 14px;
+  font-weight: 400;
   color: #6b7a8d;
   text-align: center;
   line-height: 1.6;
+}
+
+/* === Role Select: Light mode overrides =============================== */
+[data-theme="light"] .role-select-page {
+  background: #F8F9FA;
+}
+
+[data-theme="light"] .rs-bg {
+  display: none;
+}
+
+[data-theme="light"] .rs-title {
+  color: #1C1C1C;
+}
+
+[data-theme="light"] .rs-subtitle {
+  color: #989898;
+}
+
+[data-theme="light"] .role-card {
+  background: #FFFFFF;
+  border-color: #E3E3E3;
+  backdrop-filter: none;
+}
+
+[data-theme="light"] .role-card:hover,
+[data-theme="light"] .role-card.hovered {
+  background: #FFFFFF;
+  border-color: #FF7033;
+  box-shadow: 0 0 18px 0 rgba(255, 158, 22, 0.25);
+  transform: translateY(-4px);
+}
+
+[data-theme="light"] .role-card-label {
+  color: #1C1C1C;
+}
+
+[data-theme="light"] .role-card-desc {
+  color: #989898;
+}
+
+[data-theme="light"] .role-card:hover .role-card-desc,
+[data-theme="light"] .role-card.hovered .role-card-desc {
+  color: #1C1C1C;
 }
 
 /* ============================================================
