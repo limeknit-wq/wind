@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
+import { useThemeContext } from '../../contexts/ThemeContext';
 
 interface SubItem {
   label: string;
@@ -17,9 +18,9 @@ interface MenuItem {
 }
 
 const menuItems: MenuItem[] = [
-  { icon: 'dashboard', label: '대시보드', path: '/planner/dashboard' },
+  { icon: '/sidebar/dashboard.svg', label: '대시보드', path: '/planner/dashboard' },
   {
-    icon: 'campaign',
+    icon: '/sidebar/notice.svg',
     label: '공지사항 & 1:1 문의',
     path: '/planner/notice',
     subItems: [
@@ -27,9 +28,9 @@ const menuItems: MenuItem[] = [
       { label: '1:1 문의', key: 'inquiry', path: '/planner/inquiry' },
     ],
   },
-  { icon: 'people', label: '고객 관리', path: '/planner/customers' },
+  { icon: '/sidebar/customer.svg', label: '고객 관리', path: '/planner/customers' },
   {
-    icon: 'store',
+    icon: '/sidebar/db.svg',
     label: 'DB 스토어',
     path: '/planner/db-store',
     subItems: [
@@ -41,9 +42,9 @@ const menuItems: MenuItem[] = [
       { label: '지문적성 DB', key: 'fingerprint' },
     ],
   },
-  { icon: 'calendar_month', label: '일정 관리', path: '/planner/schedule', badge: 3 },
+  { icon: '/sidebar/calendar.svg', label: '일정 관리', path: '/planner/schedule', badge: 3 },
   {
-    icon: 'school',
+    icon: '/sidebar/edu.svg',
     label: '교육/특강',
     path: '/planner/education',
     subItems: [
@@ -53,9 +54,9 @@ const menuItems: MenuItem[] = [
       { label: '수강 관리', key: 'enrollment', path: '/planner/education/enrollment' },
     ],
   },
-  { icon: 'analytics', label: '보험 분석', path: '/planner/design-request' },
+  { icon: '/sidebar/graph.svg', label: '보험 분석', path: '/planner/design-request' },
   {
-    icon: 'receipt_long',
+    icon: '/sidebar/claim.svg',
     label: '보험 청구',
     path: '/planner/claim',
     subItems: [
@@ -63,10 +64,10 @@ const menuItems: MenuItem[] = [
       { label: '전체 청구 내역', key: 'list', path: '/planner/claim' },
     ],
   },
-  { icon: 'bar_chart', label: '실적 리포트', path: '/planner/report' },
-  { icon: 'shield', label: '보험히어로', path: '/planner/hero' },
+  { icon: '/sidebar/report.svg', label: '실적 리포트', path: '/planner/report' },
+  { icon: '/sidebar/hero.svg', label: '보험히어로', path: '/planner/hero' },
   {
-    icon: 'science',
+    icon: '/sidebar/ex.svg',
     label: '실험실',
     path: '/planner/dev-test',
     subItems: [
@@ -74,13 +75,14 @@ const menuItems: MenuItem[] = [
       { label: '상담 경로 최적화', key: 'consultation', path: '/planner/dev-test/consultation' },
     ],
   },
-  { icon: 'settings', label: '설정', path: '/planner/settings' },
+  { icon: '/sidebar/settings.svg', label: '설정', path: '/planner/settings' },
 ];
 
 export default function PlannerSidebar() {
   const navigate = useNavigate();
   const location = useLocation();
   const { user, logout } = useAuth();
+  const { theme } = useThemeContext();
 
   const [openMenus, setOpenMenus] = useState<Record<string, boolean>>({});
 
@@ -158,8 +160,18 @@ export default function PlannerSidebar() {
       <div className="ps-tree-bg" />
       <div className="ps-leaves">{leaves}</div>
       <div className="ps-logo" onClick={() => navigate('/planner/dashboard')}>
-        <img className="ps-logo-mark" src="/logo_img.svg" alt="ROOT 로고 마크" width={28} height={28} />
-        <img className="ps-logo-word" src="/logo.svg" alt="ROOT" />
+        <img
+          className="ps-logo-mark"
+          src={theme === 'light' ? '/logo-light-mark.svg' : '/logo_img.svg'}
+          alt="ROOT 로고 마크"
+          width={28}
+          height={28}
+        />
+        <img
+          className="ps-logo-word"
+          src={theme === 'light' ? '/logo-light.svg' : '/logo.svg'}
+          alt="ROOT"
+        />
       </div>
 
       <nav className="ps-nav">
@@ -179,7 +191,10 @@ export default function PlannerSidebar() {
                 className={`ps-item${isActive ? ' active' : ''}${hasSub ? ' has-sub' : ''}`}
                 onClick={() => handleItemClick(item)}
               >
-                <span className="material-symbols-rounded ps-item-icon">{item.icon}</span>
+                <span
+                  className="ps-item-icon"
+                  style={{ WebkitMaskImage: `url(${item.icon})`, maskImage: `url(${item.icon})` }}
+                />
                 <span className="ps-item-label">{item.label}</span>
                 {item.badge != null && <span className="ps-badge">{item.badge}</span>}
                 {hasSub && (
@@ -233,7 +248,10 @@ export default function PlannerSidebar() {
             <span className="ps-user-role">영업 1팀</span>
           </div>
           <button className="ps-logout-btn" onClick={logout} title="로그아웃">
-            <span className="material-symbols-rounded">logout</span>
+            <span
+              className="ps-logout-icon"
+              style={{ WebkitMaskImage: 'url(/sidebar/logout.svg)', maskImage: 'url(/sidebar/logout.svg)' }}
+            />
           </button>
         </div>
       </div>

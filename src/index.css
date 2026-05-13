@@ -4049,23 +4049,23 @@ input.has-value {
 .ps-logo {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 24px 18px 36px;
+  gap: 8px;
+  padding: 24px 18px 24px;
   cursor: pointer;
   user-select: none;
   flex-shrink: 0;
 }
 
 .ps-logo-mark {
-  width: 28px;
-  height: 28px;
+  width: 27.45px;
+  height: 27.45px;
   flex-shrink: 0;
   display: block;
 }
 
 .ps-logo-word {
-  height: 22px;
-  width: auto;
+  width: 59.87px;
+  height: 24.15px;
   display: block;
 }
 
@@ -4110,7 +4110,19 @@ input.has-value {
   position: relative;
 }
 
-.ps-item-icon { font-size: 24px; }
+.ps-item-icon,
+.ps-logout-icon {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  background-color: currentColor;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+}
 
 .ps-item:hover {
   background: rgba(255, 255, 255, 0.04);
@@ -4194,7 +4206,7 @@ input.has-value {
 /* Bottom */
 .ps-bottom {
   border-top: 1px solid #464651;
-  padding: 8px 18px 20px;
+  padding: 20px 18px;
   flex-shrink: 0;
 }
 
@@ -4202,8 +4214,8 @@ input.has-value {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 14px 0 0;
-  margin-top: 8px;
+  padding: 0;
+  margin-top: 0;
 }
 
 .ps-avatar {
@@ -4237,6 +4249,7 @@ input.has-value {
 
 .ps-user-role {
   font-size: 13px;
+  font-weight: 400;
   color: #b2b5bd;
   margin-top: 1px;
 }
@@ -4262,7 +4275,97 @@ input.has-value {
   background: rgba(255, 255, 255, 0.08);
 }
 
-.ps-logout-btn .material-symbols-rounded { font-size: 24px; }
+
+/* === PlannerSidebar: Light mode overrides ============================ */
+[data-theme="light"] .planner-sidebar {
+  background: #FFFFFF;
+  color: #696969;
+  border-right-color: #E3E3E3;
+}
+
+[data-theme="light"] .ps-bottom {
+  border-top-color: #F5F5F5;
+}
+
+[data-theme="light"] .ps-tree-bg,
+[data-theme="light"] .ps-leaves {
+  display: none;
+}
+
+[data-theme="light"] .ps-item {
+  color: #696969;
+  font-weight: 400;
+}
+
+[data-theme="light"] .ps-item:hover {
+  background: rgba(28, 28, 28, 0.04);
+  color: #1C1C1C;
+}
+
+[data-theme="light"] .ps-item.active {
+  background: #F8F9FA;
+  color: #1C1C1C;
+  font-weight: 600;
+}
+
+[data-theme="light"] .ps-item-icon {
+  background-color: #989898;
+}
+
+[data-theme="light"] .ps-item:hover .ps-item-icon,
+[data-theme="light"] .ps-item.active .ps-item-icon {
+  background-color: #1C1C1C;
+}
+
+[data-theme="light"] .ps-item-caret {
+  color: #989898;
+}
+
+[data-theme="light"] .ps-item-caret.open,
+[data-theme="light"] .ps-item.has-sub.active .ps-item-caret {
+  color: #1C1C1C;
+}
+
+[data-theme="light"] .ps-submenu {
+  border-left-color: #F1F1F1;
+}
+
+[data-theme="light"] .ps-subitem {
+  color: #696969;
+  font-weight: 400;
+}
+
+[data-theme="light"] .ps-subitem:hover {
+  background: rgba(28, 28, 28, 0.04);
+  color: #1C1C1C;
+}
+
+[data-theme="light"] .ps-subitem.active {
+  background: #F8F9FA;
+  color: #1C1C1C;
+  font-weight: 600;
+}
+
+[data-theme="light"] .ps-divider {
+  background: #F5F5F5;
+}
+
+[data-theme="light"] .ps-user-name {
+  color: #1C1C1C;
+}
+
+[data-theme="light"] .ps-user-role {
+  color: #404040;
+}
+
+[data-theme="light"] .ps-logout-btn {
+  color: #989898;
+}
+
+[data-theme="light"] .ps-logout-btn:hover {
+  color: #1C1C1C;
+  background: rgba(28, 28, 28, 0.06);
+}
 
 /* --- Placeholder --- */
 .planner-placeholder {
@@ -4284,6 +4387,12 @@ input.has-value {
  * Planner Dashboard
  * ============================================================ */
 .pd {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.pd-body {
   padding: 28px 32px 40px;
   display: flex;
   flex-direction: column;
