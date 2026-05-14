@@ -4,7 +4,7 @@ import com.appdoggaebi.megaliferootback.common.domain.response.GenericPageRespon
 import com.appdoggaebi.megaliferootback.common.service.OrgFilterService;
 import com.appdoggaebi.megaliferootback.compliance.domain.entity.RmsSChResult;
 import com.appdoggaebi.megaliferootback.compliance.domain.response.ResponseRmsResultPage;
-import com.appdoggaebi.megaliferootback.compliance.repository.RmsSChResultRepository;
+import com.appdoggaebi.megaliferootback.compliance.repository.RmsSChResultQdslRepository;
 import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingEmployeeMaster;
 import com.appdoggaebi.megaliferootback.system.domain.entity.SyHRCODE;
 import com.appdoggaebi.megaliferootback.system.repository.SyClosingEmployeeMasterRepository;
@@ -25,7 +25,7 @@ import java.util.stream.Collectors;
 @Transactional(readOnly = true)
 public class RmsService {
 
-    private final RmsSChResultRepository rmsSChResultRepository;
+    private final RmsSChResultQdslRepository rmsSChResultQdslRepository;
     private final OrgFilterService orgFilterService;
     private final SyHRCODERepository syHRCODERepository;
     private final SyClosingEmployeeMasterRepository syClosingEmployeeMasterRepository;
@@ -33,16 +33,7 @@ public class RmsService {
     // --- RMS Results (RMS 결과조회 - RMS_산출결과 테이블) ---
 
     public List<RmsSChResult> findRmsResults(String applyMonth, String storeCode, String employeeCode) {
-        List<RmsSChResult> list;
-        if (applyMonth != null && employeeCode != null && !employeeCode.isEmpty()) {
-            list = rmsSChResultRepository.findByApplyMonthAndEmployeeCode(applyMonth, employeeCode);
-        } else if (applyMonth != null) {
-            list = rmsSChResultRepository.findByApplyMonth(applyMonth);
-        } else if (employeeCode != null && !employeeCode.isEmpty()) {
-            list = rmsSChResultRepository.findByEmployeeCode(employeeCode);
-        } else {
-            list = rmsSChResultRepository.findAll();
-        }
+        List<RmsSChResult> list = rmsSChResultQdslRepository.search(applyMonth, employeeCode);
         // Org filter
         if (storeCode != null && !storeCode.isEmpty()) {
             Set<String> empCodes = orgFilterService.resolveEmployeeCodesByStoreCode(storeCode);
@@ -84,21 +75,12 @@ public class RmsService {
 
     // --- RMS Weights (RMS 가중치설정 - SY_HRCODE 테이블) ---
 
-    /**
-     * MegaNet TX: RMSRisk_SetWeightF_s
-     * SY_HRCODE에서 CL_CODE(예: 'MRM001')에 해당하는 가중치 설정 목록 조회.
-     * CD_CODE='*'인 행은 카테고리 헤더이므로 제외.
-     */
     public GenericPageResponse findRmsWeightsResponse(String clCode, int page, int size) {
         try {
             if (clCode == null || clCode.isEmpty()) {
-                clCode = "MRM001"; // 기본값: RMS생보
+                clCode = "MRM001";
             }
-            // CD_CODE='*'는 카테고리 헤더 행이므로 제외
             List<SyHRCODE> list = syHRCODERepository.findByClCodeIgnoreCaseAndCdCodeNot(clCode, "*");
-
-            // 구분(subject) 표시명: CL_CODE='*' 행의 NM_CODE
-            // MRM 코드의 한글명을 찾아서 subject 필드에 넣기
             String subject = resolveClCodeName(clCode);
 
             final String subjectFinal = subject;
@@ -118,14 +100,9 @@ public class RmsService {
         }
     }
 
-    /**
-     * MegaNet TX: RMSRisk_SetWeightCodeF_s
-     * 가중치설정 드롭다운용 구분 코드 목록 (MRM001~MRM202)
-     */
     public GenericPageResponse findRmsWeightCodes() {
         try {
             List<SyHRCODE> mrmCodes = syHRCODERepository.findByClCodeStartingWithOrderByClCodeAscCdCodeAsc("MRM");
-            // CD_CODE='*'인 행만 = 카테고리 헤더
             List<Map<String, Object>> mapList = mrmCodes.stream()
                     .filter(e -> "*".equals(e.getCdCode()))
                     .map(e -> {
@@ -143,7 +120,6 @@ public class RmsService {
 
     private String resolveClCodeName(String clCode) {
         try {
-            // CL_CODE의 표시명은 같은 CL_CODE + CD_CODE='*' 행의 NM_CODE
             List<SyHRCODE> mrmCodes = syHRCODERepository.findByClCodeStartingWithOrderByClCodeAscCdCodeAsc("MRM");
             return mrmCodes.stream()
                     .filter(e -> "*".equals(e.getCdCode()) && e.getClCode().equalsIgnoreCase(clCode))
@@ -189,37 +165,27 @@ public class RmsService {
         return map;
     }
 
-    // --- RMS 사업단별분포(월별) - RMS_산출결과를 사업단별 evaluationGrade 집계 ---
+    // --- RMS 사업단별분포(월별) ---
 
-    /**
-     * MegaNet TX: RMSGrpDistF_s
-     * RMS_산출결과에서 적용월 기준 사원별 evaluationGrade를 사업단별로 집계.
-     * SY_마감_사원마스터로 사원→사업단명 매핑.
-     * 결과: 사업단명, 구성_정상/관심/요주의/집중관리/총합계, 구성비_정상/관심/요주의/집중관리
-     */
     public GenericPageResponse findBuDistributionResponse(String applyMonth, int page, int size) {
         try {
             if (applyMonth == null || applyMonth.isEmpty()) {
                 return GenericPageResponse.error("적용월(applyMonth) 파라미터가 필요합니다.");
             }
 
-            List<RmsSChResult> results = rmsSChResultRepository.findByApplyMonth(applyMonth);
+            List<RmsSChResult> results = rmsSChResultQdslRepository.findByApplyMonth(applyMonth);
             if (results.isEmpty()) {
                 return GenericPageResponse.success(Collections.emptyList(), 0, 0, size, page);
             }
 
-            // SY_마감_사원마스터에서 사원→org 매핑 (같은 월도 사용)
             Set<String> empCodeSet = results.stream()
                     .map(RmsSChResult::getEmployeeCode)
                     .collect(Collectors.toSet());
             Map<String, SyClosingEmployeeMaster> empMap = loadClosingEmployeeMap(applyMonth, empCodeSet);
 
-            // 사업단별 evaluationGrade 집계
-            // MegaNet SP(RMSGrpDistF_s)는 퇴직 여부와 무관하게 RMS 산출결과에 있는 모든 사원을 포함
             Map<String, Map<String, Long>> buGradeCounts = new LinkedHashMap<>();
             for (RmsSChResult r : results) {
                 String grade = r.getEvaluationGrade();
-                // evaluationGrade가 null인 레코드만 제외 (등급 미산출)
                 if (grade == null || grade.isEmpty()) continue;
 
                 SyClosingEmployeeMaster emp = empMap.get(r.getEmployeeCode());
@@ -234,7 +200,6 @@ public class RmsService {
                         .merge(grade, 1L, Long::sum);
             }
 
-            // 응답 맵 생성 (SAZ와 동일한 컬럼 구조)
             List<Map<String, Object>> mapList = new ArrayList<>();
             for (Map.Entry<String, Map<String, Long>> entry : buGradeCounts.entrySet()) {
                 Map<String, Long> grades = entry.getValue();
@@ -271,20 +236,15 @@ public class RmsService {
         }
     }
 
-    // --- RMS 조직별잔존리스크 - RMS_산출결과 + org hierarchy ---
+    // --- RMS 조직별잔존리스크 ---
 
-    /**
-     * MegaNet TX: RMSExtantRiskF_s
-     * RMS_산출결과에서 적용월 기준 사원별 잔존리스크를 org hierarchy와 함께 반환.
-     * evaluationGrade 필터 지원.
-     */
     public GenericPageResponse findOrgResidualRiskResponse(String applyMonth, String evaluationGrade, int page, int size) {
         try {
             if (applyMonth == null || applyMonth.isEmpty()) {
                 return GenericPageResponse.error("적용월(applyMonth) 파라미터가 필요합니다.");
             }
 
-            List<RmsSChResult> results = rmsSChResultRepository.findByApplyMonth(applyMonth);
+            List<RmsSChResult> results = rmsSChResultQdslRepository.findByApplyMonth(applyMonth);
             if (evaluationGrade != null && !evaluationGrade.isEmpty()) {
                 results = results.stream()
                         .filter(r -> evaluationGrade.equals(r.getEvaluationGrade()))
@@ -294,7 +254,6 @@ public class RmsService {
                 return GenericPageResponse.success(Collections.emptyList(), 0, 0, size, page);
             }
 
-            // SY_마감_사원마스터에서 사원→org hierarchy 매핑
             Set<String> empCodeSet = results.stream()
                     .map(RmsSChResult::getEmployeeCode)
                     .collect(Collectors.toSet());
@@ -341,23 +300,9 @@ public class RmsService {
         }
     }
 
-    // --- Helper: SY_마감_사원마스터 employeeCode → businessUnitName 매핑 ---
-
-    private Map<String, String> buildEmpToBuNameMap(String month, List<RmsSChResult> results) {
-        Set<String> empCodes = results.stream()
-                .map(RmsSChResult::getEmployeeCode)
-                .collect(Collectors.toSet());
-        Map<String, SyClosingEmployeeMaster> empMap = loadClosingEmployeeMap(month, empCodes);
-        Map<String, String> buNameMap = new HashMap<>();
-        for (Map.Entry<String, SyClosingEmployeeMaster> entry : empMap.entrySet()) {
-            String buName = entry.getValue().getBusinessUnitName();
-            buNameMap.put(entry.getKey(), buName != null && !buName.isEmpty() ? buName : "미분류");
-        }
-        return buNameMap;
-    }
+    // --- Helper ---
 
     private Map<String, SyClosingEmployeeMaster> loadClosingEmployeeMap(String month, Set<String> empCodes) {
-        // MSSQL 2100 파라미터 제한 → 2000건씩 청크
         Map<String, SyClosingEmployeeMaster> result = new HashMap<>();
         List<String> codeList = new ArrayList<>(empCodes);
         for (int i = 0; i < codeList.size(); i += 2000) {

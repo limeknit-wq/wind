@@ -5,9 +5,8 @@ import com.appdoggaebi.megaliferootback.compliance.domain.entity.RiskGGSanctionR
 import com.appdoggaebi.megaliferootback.compliance.domain.dto.Dto10_Sanction;
 import com.appdoggaebi.megaliferootback.compliance.domain.response.ResponseSanction;
 import com.appdoggaebi.megaliferootback.compliance.domain.response.ResponseSanctionPage;
-import com.appdoggaebi.megaliferootback.compliance.repository.RiskGGSanctionRegistrationManagementRepository;
+import com.appdoggaebi.megaliferootback.compliance.repository.RiskGGSanctionQdslRepository;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,15 +20,15 @@ import java.util.stream.Collectors;
 @Transactional(readOnly = true)
 public class SanctionService {
 
-    private final RiskGGSanctionRegistrationManagementRepository sanctionRepository;
+    private final RiskGGSanctionQdslRepository sanctionQdslRepository;
     private final OrgFilterService orgFilterService;
 
     public List<RiskGGSanctionRegistrationManagement> findAllSanctions() {
-        return sanctionRepository.findAll();
+        return sanctionQdslRepository.findAll();
     }
 
     public Optional<RiskGGSanctionRegistrationManagement> findSanctionById(Integer serialNumber) {
-        return sanctionRepository.findById(serialNumber);
+        return sanctionQdslRepository.findById(serialNumber);
     }
 
     private Set<String> resolveEmpCodes(String storeCode) {
@@ -40,29 +39,13 @@ public class SanctionService {
     public List<RiskGGSanctionRegistrationManagement> searchSanctions(
             String storeCode, String employeeCode, String sanctionCategory,
             String startDate, String endDate) {
-        // Specification 기반 복합 필터 (기존 if/else 체인 → 모든 필터 동시 적용)
-        Specification<RiskGGSanctionRegistrationManagement> spec = Specification.where(null);
-        if (employeeCode != null && !employeeCode.isEmpty()) {
-            spec = spec.and((root, query, cb) -> cb.equal(root.get("relatedEmployeeCode"), employeeCode));
-        }
-        if (sanctionCategory != null && !sanctionCategory.isEmpty()) {
-            spec = spec.and((root, query, cb) -> cb.equal(root.get("sanctionCategory"), sanctionCategory));
-        }
         String normStart = startDate != null ? startDate.replace("-", "") : null;
         String normEnd = endDate != null ? endDate.replace("-", "") : null;
-        if (normStart != null && !normStart.isEmpty()) {
-            final String from = normStart;
-            spec = spec.and((root, query, cb) -> cb.greaterThanOrEqualTo(root.get("receptionDate"), from));
-        }
-        if (normEnd != null && !normEnd.isEmpty()) {
-            final String to = normEnd;
-            spec = spec.and((root, query, cb) -> cb.lessThanOrEqualTo(root.get("receptionDate"), to));
-        }
 
-        List<RiskGGSanctionRegistrationManagement> all = sanctionRepository.findAll(spec);
+        List<RiskGGSanctionRegistrationManagement> all = sanctionQdslRepository.search(
+                employeeCode, sanctionCategory, normStart, normEnd);
 
-        // 조직 필터: MegaNet SP(risk:SanctionsHis_s)는 점포코드로 INNER JOIN하여
-        // 해당 조직 소속 사원의 제재만 조회함
+        // 조직 필터: empCodes in-memory (MSSQL 2100 param limit)
         Set<String> empCodes = resolveEmpCodes(storeCode);
         if (empCodes != null) {
             all = all.stream()
@@ -75,7 +58,7 @@ public class SanctionService {
 
     @Transactional
     public RiskGGSanctionRegistrationManagement registerSanction(RiskGGSanctionRegistrationManagement sanction) {
-        return sanctionRepository.save(sanction);
+        return sanctionQdslRepository.save(sanction);
     }
 
     public ResponseSanctionPage searchSanctionsResponse(

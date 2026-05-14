@@ -16,11 +16,11 @@ import com.appdoggaebi.megaliferootback.compliance.domain.response.ResponseInsur
 import com.appdoggaebi.megaliferootback.compliance.domain.response.ResponseInsuranceCompanyComplaintPage;
 import com.appdoggaebi.megaliferootback.compliance.domain.response.ResponseImperfectSalesPage;
 import com.appdoggaebi.megaliferootback.compliance.domain.response.ResponseImperfectSalesStatsPage;
-import com.appdoggaebi.megaliferootback.compliance.repository.RiskComplaintManagementRepository;
-import com.appdoggaebi.megaliferootback.compliance.repository.RiskInsuranceCompanyComplaintRepository;
-import com.appdoggaebi.megaliferootback.compliance.repository.RiskInsuranceCompanyVOCComplaintRepository;
-import com.appdoggaebi.megaliferootback.compliance.repository.RiskImperfectSalesRepository;
-import com.appdoggaebi.megaliferootback.compliance.repository.FsIMPERFECTSALESRepository;
+import com.appdoggaebi.megaliferootback.compliance.repository.RiskComplaintManagementQdslRepository;
+import com.appdoggaebi.megaliferootback.compliance.repository.RiskInsuranceCompanyComplaintQdslRepository;
+import com.appdoggaebi.megaliferootback.compliance.repository.RiskInsuranceCompanyVOCComplaintQdslRepository;
+import com.appdoggaebi.megaliferootback.compliance.repository.RiskImperfectSalesQdslRepository;
+import com.appdoggaebi.megaliferootback.compliance.repository.FsIMPERFECTSALESQdslRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -38,11 +38,11 @@ import java.util.stream.Collectors;
 public class ComplaintService {
 
     private final OrgFilterService orgFilterService;
-    private final RiskComplaintManagementRepository riskComplaintManagementRepository;
-    private final RiskInsuranceCompanyComplaintRepository riskInsuranceCompanyComplaintRepository;
-    private final RiskInsuranceCompanyVOCComplaintRepository riskVOCComplaintRepository;
-    private final RiskImperfectSalesRepository riskImperfectSalesRepository;
-    private final FsIMPERFECTSALESRepository fsImperfectSalesRepository;
+    private final RiskComplaintManagementQdslRepository riskComplaintManagementQdslRepository;
+    private final RiskInsuranceCompanyComplaintQdslRepository riskInsuranceCompanyComplaintQdslRepository;
+    private final RiskInsuranceCompanyVOCComplaintQdslRepository riskVOCComplaintQdslRepository;
+    private final RiskImperfectSalesQdslRepository riskImperfectSalesQdslRepository;
+    private final FsIMPERFECTSALESQdslRepository fsImperfectSalesQdslRepository;
 
     private static String normalizeDate(String date) {
         return date == null ? null : date.replace("-", "");
@@ -53,68 +53,43 @@ public class ComplaintService {
         return orgFilterService.resolveEmployeeCodesByStoreCode(storeCode);
     }
 
-    private Set<String> resolveStoreCodes(String storeCode) {
-        if (storeCode == null || storeCode.isEmpty()) return null;
-        return orgFilterService.findDescendantStoreCodes(storeCode);
-    }
-
     // --- Complaint Management (민원관리) ---
 
     public List<RiskComplaintManagement> findAllComplaints() {
-        return riskComplaintManagementRepository.findAll();
+        return riskComplaintManagementQdslRepository.findAll();
     }
 
     public Optional<RiskComplaintManagement> findComplaintById(Integer id) {
-        return riskComplaintManagementRepository.findById(id);
+        return riskComplaintManagementQdslRepository.findById(id);
     }
 
     public List<RiskComplaintManagement> searchComplaints(String storeCode, String status, String complaintCategory,
             String employeeCode, String startDate, String endDate, String keyword) {
         String normStart = normalizeDate(startDate);
         String normEnd = normalizeDate(endDate);
-        Set<String> empCodes = resolveEmpCodes(storeCode);
 
-        return riskComplaintManagementRepository.findAll().stream()
-                .filter(e -> {
-                    // storeCode org filter: match relatedEmployeeCode or employeeCode
-                    if (empCodes == null) return true;
-                    return empCodes.contains(e.getRelatedEmployeeCode())
-                            || empCodes.contains(e.getEmployeeCode());
-                })
-                .filter(e -> {
-                    // MegaNet SP(risk:FPComplainManagementPgm_s)는 진행상태=99(전체)여도
-                    // S04(종결) 건을 기본 제외함 → status 미지정 시 S04 제외
-                    if (status == null || status.isEmpty()) {
-                        return !"S04".equals(e.getProgressStatus());
-                    }
-                    return status.equals(e.getProgressStatus());
-                })
-                .filter(e -> complaintCategory == null || complaintCategory.isEmpty() || complaintCategory.equals(e.getComplaintCategory()))
-                .filter(e -> employeeCode == null || employeeCode.isEmpty() || employeeCode.equals(e.getRelatedEmployeeCode())
-                        || employeeCode.equals(e.getEmployeeCode()))
-                .filter(e -> normStart == null || normStart.isEmpty() || e.getReceptionDate() == null
-                        || e.getReceptionDate().compareTo(normStart) >= 0)
-                .filter(e -> normEnd == null || normEnd.isEmpty() || e.getReceptionDate() == null
-                        || e.getReceptionDate().compareTo(normEnd) <= 0)
-                .filter(e -> {
-                    if (keyword == null || keyword.isEmpty()) return true;
-                    String kw = keyword.toLowerCase();
-                    return (e.getComplaint() != null && e.getComplaint().toLowerCase().contains(kw))
-                            || (e.getContent() != null && e.getContent().toLowerCase().contains(kw))
-                            || (e.getReceptionName() != null && e.getReceptionName().toLowerCase().contains(kw))
-                            || (e.getRelatedEmployeeCode() != null && e.getRelatedEmployeeCode().toLowerCase().contains(kw));
-                })
-                .collect(Collectors.toList());
+        List<RiskComplaintManagement> list = riskComplaintManagementQdslRepository.search(
+                status, complaintCategory, employeeCode, normStart, normEnd, keyword);
+
+        // empCodes org filter in-memory (MSSQL 2100 param limit)
+        Set<String> empCodes = resolveEmpCodes(storeCode);
+        if (empCodes != null) {
+            list = list.stream()
+                    .filter(e -> empCodes.contains(e.getRelatedEmployeeCode())
+                            || empCodes.contains(e.getEmployeeCode()))
+                    .collect(Collectors.toList());
+        }
+        return list;
     }
 
     @Transactional
     public RiskComplaintManagement registerComplaint(RiskComplaintManagement complaint) {
-        return riskComplaintManagementRepository.save(complaint);
+        return riskComplaintManagementQdslRepository.save(complaint);
     }
 
     @Transactional
     public RiskComplaintManagement updateComplaintStatus(Integer id, String status) {
-        RiskComplaintManagement complaint = riskComplaintManagementRepository.findById(id)
+        RiskComplaintManagement complaint = riskComplaintManagementQdslRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Complaint not found with id: " + id));
         RiskComplaintManagement updated = RiskComplaintManagement.builder()
                 .number(complaint.getNumber())
@@ -149,7 +124,7 @@ public class ComplaintService {
                 .processingAttachmentFilePath(complaint.getProcessingAttachmentFilePath())
                 .answerAttachmentFilePath(complaint.getAnswerAttachmentFilePath())
                 .build();
-        return riskComplaintManagementRepository.save(updated);
+        return riskComplaintManagementQdslRepository.save(updated);
     }
 
     public ResponseComplaintPage searchComplaintsResponse(String storeCode, String status, String complaintCategory,
@@ -228,50 +203,25 @@ public class ComplaintService {
     }
 
     // --- Insurance Company Complaint (보험사 민원 VOC) ---
-    // 올바른 테이블: 리스크_보험사VOC민원 (RiskInsuranceCompanyVOCComplaint)
-    // 기존 리스크_보험사민원은 구형 테이블 (수금_사원코드+일련번호 PK, 옛 포맷 사원코드)
-    // 블루프린트 Risk__VOCHistoryPgm_NEW.md 의 ds_list 컬럼과 리스크_보험사VOC민원 테이블이 일치
 
     public List<RiskInsuranceCompanyVOCComplaint> searchVOCComplaints(String storeCode,
             String employeeCode, String insuranceCompanyCode, String complaintCategory,
             String processingCategory, String startDate, String endDate, String keyword) {
         String normStart = normalizeDate(startDate);
         String normEnd = normalizeDate(endDate);
-        // VOC 테이블은 관련사원코드 필드가 M4xxxxx 형식 → empCodes로 조직필터
-        Set<String> empCodes = resolveEmpCodes(storeCode);
 
-        return riskVOCComplaintRepository.findAll().stream()
-                .filter(e -> {
-                    if (empCodes == null) return true;
-                    return empCodes.contains(e.getRelatedEmployeeCode());
-                })
-                .filter(e -> employeeCode == null || employeeCode.isEmpty()
-                        || employeeCode.equals(e.getRelatedEmployeeCode()))
-                .filter(e -> insuranceCompanyCode == null || insuranceCompanyCode.isEmpty()
-                        || insuranceCompanyCode.equals(e.getInsuranceCompanyCode()))
-                .filter(e -> complaintCategory == null || complaintCategory.isEmpty()
-                        || complaintCategory.equals(e.getComplaintCategory()))
-                .filter(e -> processingCategory == null || processingCategory.isEmpty()
-                        || processingCategory.equals(e.getProcessingResult()))
-                .filter(e -> {
-                    // 접수일 필드: colUnnamed (YYYYMMDD)
-                    String recDate = e.getColUnnamed();
-                    if (normStart != null && !normStart.isEmpty()) {
-                        if (recDate == null || recDate.compareTo(normStart) < 0) return false;
-                    }
-                    if (normEnd != null && !normEnd.isEmpty()) {
-                        if (recDate == null || recDate.compareTo(normEnd) > 0) return false;
-                    }
-                    return true;
-                })
-                .filter(e -> {
-                    if (keyword == null || keyword.isEmpty()) return true;
-                    String kw = keyword.toLowerCase();
-                    return (e.getComplaint() != null && e.getComplaint().toLowerCase().contains(kw))
-                            || (e.getRelatedEmployeeCode() != null && e.getRelatedEmployeeCode().toLowerCase().contains(kw))
-                            || (e.getContent() != null && e.getContent().toLowerCase().contains(kw));
-                })
-                .collect(Collectors.toList());
+        List<RiskInsuranceCompanyVOCComplaint> list = riskVOCComplaintQdslRepository.search(
+                employeeCode, insuranceCompanyCode, complaintCategory,
+                processingCategory, normStart, normEnd, keyword);
+
+        // empCodes org filter in-memory
+        Set<String> empCodes = resolveEmpCodes(storeCode);
+        if (empCodes != null) {
+            list = list.stream()
+                    .filter(e -> empCodes.contains(e.getRelatedEmployeeCode()))
+                    .collect(Collectors.toList());
+        }
+        return list;
     }
 
     private Map<String, Object> vocToMap(RiskInsuranceCompanyVOCComplaint e) {
@@ -296,7 +246,7 @@ public class ComplaintService {
 
     @Transactional
     public RiskInsuranceCompanyComplaint registerInsuranceComplaint(RiskInsuranceCompanyComplaint complaint) {
-        return riskInsuranceCompanyComplaintRepository.save(complaint);
+        return riskInsuranceCompanyComplaintQdslRepository.save(complaint);
     }
 
     public ResponseInsuranceCompanyComplaintPage searchInsuranceComplaintsResponse(String storeCode,
@@ -307,7 +257,6 @@ public class ComplaintService {
         try {
             List<RiskInsuranceCompanyVOCComplaint> entities;
             if (unmatchedOnly) {
-                // 비매칭 탭: org 필터 없이 매칭여부='N'인 레코드만 (비매칭은 관련사원 미지정)
                 entities = searchVOCComplaints(null, employeeCode, insuranceCompanyCode,
                         complaintCategory, processingCategory, startDate, endDate, keyword)
                         .stream()
@@ -355,41 +304,23 @@ public class ComplaintService {
 
     // --- Imperfect Sales (불완전판매) ---
 
-    public List<RiskImperfectSales> findAllImperfectSales() {
-        return riskImperfectSalesRepository.findAll();
-    }
-
     public List<RiskImperfectSales> searchImperfectSales(String storeCode, String employeeCode, String insuranceCompanyCode,
             String imperfectType, String imperfectStatus, String startDate, String endDate, String keyword) {
         String normStart = normalizeDate(startDate);
         String normEnd = normalizeDate(endDate);
-        Set<String> empCodes = resolveEmpCodes(storeCode);
 
-        return riskImperfectSalesRepository.findAll().stream()
-                .filter(e -> {
-                    // storeCode org filter: match relatedEmployeeCode
-                    if (empCodes == null) return true;
-                    return empCodes.contains(e.getRelatedEmployeeCode());
-                })
-                .filter(e -> employeeCode == null || employeeCode.isEmpty()
-                        || employeeCode.equals(e.getRelatedEmployeeCode()))
-                .filter(e -> insuranceCompanyCode == null || insuranceCompanyCode.isEmpty()
-                        || insuranceCompanyCode.equals(e.getInsuranceCompanyCode()))
-                .filter(e -> imperfectType == null || imperfectType.isEmpty()
-                        || imperfectType.equals(e.getCode()))
-                .filter(e -> imperfectStatus == null || imperfectStatus.isEmpty()
-                        || imperfectStatus.equals(e.getRemarks()))
-                .filter(e -> normStart == null || normStart.isEmpty() || e.getProcessDate() == null
-                        || e.getProcessDate().compareTo(normStart) >= 0)
-                .filter(e -> normEnd == null || normEnd.isEmpty() || e.getProcessDate() == null
-                        || e.getProcessDate().compareTo(normEnd) <= 0)
-                .filter(e -> {
-                    if (keyword == null || keyword.isEmpty()) return true;
-                    String kw = keyword.toLowerCase();
-                    return (e.getRelatedEmployeeCode() != null && e.getRelatedEmployeeCode().toLowerCase().contains(kw))
-                            || (e.getPolicyNumber() != null && e.getPolicyNumber().toLowerCase().contains(kw));
-                })
-                .collect(Collectors.toList());
+        List<RiskImperfectSales> list = riskImperfectSalesQdslRepository.search(
+                employeeCode, insuranceCompanyCode, imperfectType, imperfectStatus,
+                normStart, normEnd, keyword);
+
+        // empCodes org filter in-memory
+        Set<String> empCodes = resolveEmpCodes(storeCode);
+        if (empCodes != null) {
+            list = list.stream()
+                    .filter(e -> empCodes.contains(e.getRelatedEmployeeCode()))
+                    .collect(Collectors.toList());
+        }
+        return list;
     }
 
     public ResponseImperfectSalesPage searchImperfectSalesResponse(String storeCode, String employeeCode, String insuranceCompanyCode,
@@ -423,15 +354,15 @@ public class ComplaintService {
 
     public List<FsIMPERFECTSALES> findImperfectSalesStats(String accyymm, String cdBranch) {
         if (accyymm != null && cdBranch != null) {
-            return fsImperfectSalesRepository.findByAccyymmAndCdBranch(accyymm, cdBranch);
+            return fsImperfectSalesQdslRepository.findByAccyymmAndCdBranch(accyymm, cdBranch);
         }
         if (accyymm != null) {
-            return fsImperfectSalesRepository.findByAccyymm(accyymm);
+            return fsImperfectSalesQdslRepository.findByAccyymm(accyymm);
         }
         if (cdBranch != null) {
-            return fsImperfectSalesRepository.findByCdBranch(cdBranch);
+            return fsImperfectSalesQdslRepository.findByCdBranch(cdBranch);
         }
-        return fsImperfectSalesRepository.findAll();
+        return fsImperfectSalesQdslRepository.findAll();
     }
 
     public ResponseImperfectSalesStatsPage findImperfectSalesStatsResponse(String accyymm, String cdBranch, int page, int size) {

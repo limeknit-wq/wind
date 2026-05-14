@@ -8,13 +8,11 @@ import com.appdoggaebi.megaliferootback.compliance.domain.dto.Dto1_EducationComp
 import com.appdoggaebi.megaliferootback.compliance.domain.response.ResponseEducationCourse;
 import com.appdoggaebi.megaliferootback.compliance.domain.response.ResponseEducationCoursePage;
 import com.appdoggaebi.megaliferootback.compliance.domain.response.ResponseEducationCompletionPage;
-import com.appdoggaebi.megaliferootback.compliance.repository.RiskEducationCourseCompletionStatus2MasterRepository;
-import com.appdoggaebi.megaliferootback.compliance.repository.RiskEducationCourseCompletionStatus2DetailRepository;
+import com.appdoggaebi.megaliferootback.compliance.repository.EducationQdslRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -24,8 +22,7 @@ import java.util.stream.Collectors;
 @Transactional(readOnly = true)
 public class EducationService {
 
-    private final RiskEducationCourseCompletionStatus2MasterRepository masterRepository;
-    private final RiskEducationCourseCompletionStatus2DetailRepository detailRepository;
+    private final EducationQdslRepository educationQdslRepository;
     private final OrgFilterService orgFilterService;
 
     private static String normalizeDate(String date) {
@@ -38,10 +35,9 @@ public class EducationService {
             String startDate, String endDate, String educationCourseName) {
         String normStart = normalizeDate(startDate);
         String normEnd = normalizeDate(endDate);
-        return masterRepository.findAll().stream()
+        return educationQdslRepository.findAllMasters().stream()
                 .filter(e -> {
                     if (normStart == null || normStart.isEmpty()) return true;
-                    // Filter by registerDate (교육등록일) >= startDate
                     if (e.getRegisterDate() == null) return false;
                     String regDate = e.getRegisterDate().format(DateTimeFormatter.ofPattern("yyyyMMdd"));
                     return regDate.compareTo(normStart) >= 0;
@@ -65,7 +61,6 @@ public class EducationService {
             List<RiskEducationCourseCompletionStatus2Master> entities =
                     searchCourses(startDate, endDate, educationCourseName);
 
-            // Deduplicate by masterSerialNumber (PK is composite but courses are unique by masterSerialNumber)
             Map<Integer, RiskEducationCourseCompletionStatus2Master> uniqueMap = new LinkedHashMap<>();
             for (RiskEducationCourseCompletionStatus2Master e : entities) {
                 uniqueMap.putIfAbsent(e.getMasterSerialNumber(), e);
@@ -96,10 +91,6 @@ public class EducationService {
 
     public List<RiskEducationCourseCompletionStatus2Detail> searchCompletions(
             String storeCode, String startDate, String endDate) {
-        String normStart = normalizeDate(startDate);
-        String normEnd = normalizeDate(endDate);
-
-        // First get matching master IDs (by date filter)
         List<RiskEducationCourseCompletionStatus2Master> masters = searchCourses(startDate, endDate, null);
         Map<Integer, RiskEducationCourseCompletionStatus2Master> masterMap = new LinkedHashMap<>();
         for (RiskEducationCourseCompletionStatus2Master m : masters) {
@@ -110,11 +101,9 @@ public class EducationService {
             return Collections.emptyList();
         }
 
-        // Get all details for matching masters
         List<Integer> masterIds = new ArrayList<>(masterMap.keySet());
-        List<RiskEducationCourseCompletionStatus2Detail> details = detailRepository.findByMasterSerialNumberIn(masterIds);
+        List<RiskEducationCourseCompletionStatus2Detail> details = educationQdslRepository.findDetailByMasterSerialNumberIn(masterIds);
 
-        // Filter by storeCode (org hierarchy)
         if (storeCode != null && !storeCode.isEmpty()) {
             Set<String> descendantStoreCodes = orgFilterService.findDescendantStoreCodes(storeCode);
             if (descendantStoreCodes != null && !descendantStoreCodes.isEmpty()) {
@@ -135,13 +124,12 @@ public class EducationService {
             List<RiskEducationCourseCompletionStatus2Detail> details =
                     searchCompletions(storeCode, startDate, endDate);
 
-            // Build master lookup for educationCourseName
             Set<Integer> masterIds = details.stream()
                     .map(RiskEducationCourseCompletionStatus2Detail::getMasterSerialNumber)
                     .collect(Collectors.toSet());
             Map<Integer, String> courseNameMap = new HashMap<>();
             for (Integer mid : masterIds) {
-                List<RiskEducationCourseCompletionStatus2Master> ms = masterRepository.findByMasterSerialNumber(mid);
+                List<RiskEducationCourseCompletionStatus2Master> ms = educationQdslRepository.findMasterBySerialNumber(mid);
                 if (!ms.isEmpty()) {
                     courseNameMap.put(mid, ms.get(0).getEducationCourseName());
                 }
@@ -177,7 +165,7 @@ public class EducationService {
         ResponseEducationCourse response = new ResponseEducationCourse();
         try {
             List<RiskEducationCourseCompletionStatus2Master> entities =
-                    masterRepository.findByMasterSerialNumber(masterSerialNumber);
+                    educationQdslRepository.findMasterBySerialNumber(masterSerialNumber);
             if (!entities.isEmpty()) {
                 response.setMessage("success");
                 response.setResult(true);

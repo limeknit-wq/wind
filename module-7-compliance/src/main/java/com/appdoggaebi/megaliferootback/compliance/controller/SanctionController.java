@@ -5,10 +5,9 @@ import com.appdoggaebi.megaliferootback.compliance.domain.entity.RiskGGSanctionR
 import com.appdoggaebi.megaliferootback.compliance.domain.entity.RiskSanctionReviewOOJ;
 import com.appdoggaebi.megaliferootback.compliance.domain.response.ResponseSanction;
 import com.appdoggaebi.megaliferootback.compliance.domain.response.ResponseSanctionPage;
-import com.appdoggaebi.megaliferootback.compliance.repository.RiskSanctionReviewOOJRepository;
+import com.appdoggaebi.megaliferootback.compliance.repository.RiskSanctionReviewOOJQdslRepository;
 import com.appdoggaebi.megaliferootback.compliance.service.SanctionService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.jpa.domain.Specification;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -19,7 +18,7 @@ import java.util.List;
 public class SanctionController {
 
     private final SanctionService sanctionService;
-    private final RiskSanctionReviewOOJRepository sanctionScheduleRepository;
+    private final RiskSanctionReviewOOJQdslRepository sanctionScheduleQdslRepository;
 
     @GetMapping
     public ResponseSanctionPage getSanctions(
@@ -52,14 +51,7 @@ public class SanctionController {
             @RequestParam(required = false) String standardYear,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
-        Specification<RiskSanctionReviewOOJ> spec = Specification.where(null);
-        if (baseMonth != null && !baseMonth.isEmpty()) {
-            spec = spec.and((root, query, cb) -> cb.equal(root.get("baseMonth"), baseMonth));
-        }
-        if (standardYear != null && !standardYear.isEmpty()) {
-            spec = spec.and((root, query, cb) -> cb.equal(root.get("standardYear"), standardYear));
-        }
-        List<RiskSanctionReviewOOJ> all = sanctionScheduleRepository.findAll(spec);
+        List<RiskSanctionReviewOOJ> all = sanctionScheduleQdslRepository.search(baseMonth, standardYear);
         int totalElements = all.size();
         int totalPages = (int) Math.ceil((double) totalElements / size);
         int fromIndex = Math.min(page * size, totalElements);
