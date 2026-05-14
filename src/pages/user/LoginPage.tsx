@@ -26,8 +26,8 @@ export default function LoginPage() {
         setError(data.message || '아이디 또는 비밀번호가 올바르지 않습니다.');
         return;
       }
-      sessionStorage.setItem('token', data.token);
-      sessionStorage.setItem('user', JSON.stringify({
+      localStorage.setItem('token', data.token);
+      localStorage.setItem('user', JSON.stringify({
         idUser: data.idUser,
         noEmp: data.noEmp,
         name: data.name,
@@ -36,9 +36,9 @@ export default function LoginPage() {
       }));
       // FC 계정(authority가 FC_*)이면 역할 선택 건너뛰고 바로 planner 진입
       if (typeof data.authority === 'string' && data.authority.startsWith('FC_')) {
-        sessionStorage.setItem('selectedRole', 'planner');
+        localStorage.setItem('selectedRole', 'planner');
       }
-      sessionStorage.setItem('splashType', 'video');
+      localStorage.setItem('splashType', 'video');
       window.location.href = '/';
     } catch (err: any) {
       setError(err?.response?.data?.message || err?.message || '서버 연결에 실패했습니다.');
@@ -137,9 +137,9 @@ export default function LoginPage() {
                 className="login-btn login-btn-dev"
                 onClick={() => {
                   const devUser = { idUser: 'dev', noEmp: 'DEV001', name: '개발자', authority: 'ADMIN', admin: true };
-                  sessionStorage.setItem('token', 'dev-token');
-                  sessionStorage.setItem('user', JSON.stringify(devUser));
-                  sessionStorage.setItem('splashType', 'video');
+                  localStorage.setItem('token', 'dev-token');
+                  localStorage.setItem('user', JSON.stringify(devUser));
+                  localStorage.setItem('splashType', 'video');
                   window.location.href = '/';
                 }}
               >
@@ -150,9 +150,9 @@ export default function LoginPage() {
                 className="login-btn login-btn-dev"
                 onClick={() => {
                   const devUser = { idUser: 'dev', noEmp: 'DEV001', name: '개발자', authority: 'ADMIN', admin: true };
-                  sessionStorage.setItem('token', 'dev-token');
-                  sessionStorage.setItem('user', JSON.stringify(devUser));
-                  sessionStorage.setItem('splashType', 'anim');
+                  localStorage.setItem('token', 'dev-token');
+                  localStorage.setItem('user', JSON.stringify(devUser));
+                  localStorage.setItem('splashType', 'anim');
                   window.location.href = '/';
                 }}
               >

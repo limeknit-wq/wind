@@ -1,9 +1,5 @@
-import { createContext, useContext, useState, useCallback, useEffect } from 'react';
+import { createContext, useContext, useState, useCallback } from 'react';
 import { authApi } from '../api/auth';
-
-/** 세션 없을 때 자동 로그인 (개발·프로덕션 공통). 운영 보안상 제거 권장. */
-const AUTO_LOGIN_ID = 'admin';
-const AUTO_LOGIN_PASSWORD = 'Rlarlska1!';
 
 export interface UserInfo {
   idUser: string;
@@ -44,8 +40,8 @@ const AuthContext = createContext<AuthContextValue>({
 });
 
 function loadSession(): { token: string; user: UserInfo } | null {
-  const token = sessionStorage.getItem('token');
-  const userJson = sessionStorage.getItem('user');
+  const token = localStorage.getItem('token');
+  const userJson = localStorage.getItem('user');
   if (token && userJson) {
     try {
       const parsed = JSON.parse(userJson) as UserInfo;
@@ -75,8 +71,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         admin: data.admin,
       };
       const user = applyDisplayName(baseUser);
-      sessionStorage.setItem('token', data.token);
-      sessionStorage.setItem('user', JSON.stringify(user));
+      localStorage.setItem('token', data.token);
+      localStorage.setItem('user', JSON.stringify(user));
       setSession({ token: data.token, user });
       return null; // no error
     } catch (err: any) {
@@ -86,26 +82,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const logout = useCallback(() => {
-    sessionStorage.removeItem('token');
-    sessionStorage.removeItem('user');
-    sessionStorage.removeItem('loggedIn');
-    sessionStorage.removeItem('selectedRole');
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    localStorage.removeItem('loggedIn');
+    localStorage.removeItem('selectedRole');
     setSession(null);
   }, []);
-
-  useEffect(() => {
-    if (sessionStorage.getItem('token')) return;
-    let cancelled = false;
-    void login(AUTO_LOGIN_ID, AUTO_LOGIN_PASSWORD).then((err) => {
-      if (!cancelled && err) {
-        // eslint-disable-next-line no-console -- 자동 로그인 실패 시 원인 확인용
-        console.warn('[auth] 자동 로그인 실패:', err);
-      }
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [login]);
 
   return (
     <AuthContext.Provider value={{

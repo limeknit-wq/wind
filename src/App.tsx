@@ -143,17 +143,17 @@ function AppRouter() {
   const { isLoggedIn } = useAuth();
   const [splashType, setSplashType] = useState<'video' | 'anim' | null>(null);
   const [roleSelected, setRoleSelected] = useState<boolean>(
-    () => sessionStorage.getItem('selectedRole') !== null
+    () => localStorage.getItem('selectedRole') !== null
   );
   const prevLoggedIn = useRef(false);
 
   useEffect(() => {
     if (isLoggedIn && !prevLoggedIn.current) {
-      const type = sessionStorage.getItem('splashType') as 'video' | 'anim' | null;
-      sessionStorage.removeItem('splashType');
+      const type = localStorage.getItem('splashType') as 'video' | 'anim' | null;
+      localStorage.removeItem('splashType');
       setSplashType(type);
       // 새 로그인이면 역할 선택 초기화
-      sessionStorage.removeItem('selectedRole');
+      localStorage.removeItem('selectedRole');
       setRoleSelected(false);
     }
     prevLoggedIn.current = isLoggedIn;
@@ -180,14 +180,14 @@ function AppRouter() {
     return (
       <RoleSelectPage
         onSelect={(role) => {
-          sessionStorage.setItem('selectedRole', role);
+          localStorage.setItem('selectedRole', role);
           setRoleSelected(true);
         }}
       />
     );
   }
 
-  const selectedRole = sessionStorage.getItem('selectedRole');
+  const selectedRole = localStorage.getItem('selectedRole');
   if (selectedRole === 'planner') {
     return <PlannerRoutes />;
   }

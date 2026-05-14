@@ -25,7 +25,7 @@ const apiClient = axios.create({
 // 요청 인터셉터: JWT 토큰 자동 주입 + 로딩 시작
 apiClient.interceptors.request.use((config) => {
   loadingStore.increment();
-  const token = sessionStorage.getItem('token');
+  const token = localStorage.getItem('token');
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
