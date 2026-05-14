@@ -8,6 +8,7 @@ import org.springframework.context.annotation.Configuration;
         FcCodefProperties.class,
         FcGeminiProperties.class,
         FcMapsProperties.class,
+        FcTossProperties.class,
 })
 public class FcConfig {
 }

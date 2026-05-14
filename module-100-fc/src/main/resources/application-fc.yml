@@ -24,3 +24,14 @@ fc:
     tmap:
       app-key: ${FC_TMAP_APP_KEY:}
       base-url: https://apis.openapi.sk.com
+  toss:
+    # 토스페이먼츠 — 결제위젯 v2 + Core API v1
+    # 라이브 전환 시 secrets-fc.yml 의 키 값만 live_* 로 교체 (코드 변경 0건)
+    api-base-url: https://api.tosspayments.com
+    client-key: ${TOSS_CLIENT_KEY:}
+    secret-key: ${TOSS_SECRET_KEY:}
+    webhook-secret-key: ${TOSS_WEBHOOK_SECRET_KEY:}
+    # 결제 prepare 후 confirm 까지 유지되는 시간(분) — 토스 결제 세션은 30분 만료
+    prepare-ttl-minutes: 30
+    # 가상계좌 입금기한(시간) — 기본 168h(7일), 최대 720h(30일)
+    virtual-account-valid-hours: 168

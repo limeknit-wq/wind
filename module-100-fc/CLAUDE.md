@@ -48,6 +48,11 @@
 ## 구현 현황
 - **공지사항** (`fc/notice/*`): CRUD + multipart 첨부 (S3) + 개별/zip 다운로드, fc-admin만 쓰기
 - **1:1 문의** (`fc/inquiry/*`): CRUD + multipart 이미지 + admin 답변 (POST/PUT/DELETE) + 다운로드. 일반 FC는 본인 글만, 권한 없을 땐 **404로 존재 자체 은닉**
+- **결제·포인트** (`fc/payment/*`, `fc/point/*`): 토스페이먼츠 결제위젯 v2 + Core API v1
+  - PointCharge 플로우 완성(카드/간편결제/가상계좌/계좌이체), 가상계좌 웹훅 입금 처리 포함
+  - 보안: amount 변조 방지(prepare vs confirm 비교), orderId UNIQUE+비관적 락, Idempotency-Key=orderId
+  - 라이브 전환: `secrets-fc.yml` 의 `fc.toss.secret-key` / `fc.toss.webhook-secret-key` + `.env.local` 의 `VITE_TOSS_CLIENT_KEY` 값만 교체
+  - 자세한 흐름/체크리스트: 메모리 `reference_fc_payment_pattern.md`
 - **공통 인프라**:
   - `fc/security/*` — `@CurrentFcUser` 파라미터 어노테이션 + `FcUserContext`(noEmp, authority, isAdmin) + Resolver
   - `fc/common/FcApiResponse` — `{result, message, content, totalElements?, totalPages?, currentPage?}` 래퍼 (프론트 인터셉터가 언래핑)
