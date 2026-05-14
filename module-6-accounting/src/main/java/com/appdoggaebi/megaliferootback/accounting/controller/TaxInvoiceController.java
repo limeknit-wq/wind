@@ -1,6 +1,7 @@
 package com.appdoggaebi.megaliferootback.accounting.controller;
 
 import com.appdoggaebi.megaliferootback.accounting.domain.response.ResponseDeclarationGSSPage;
+import com.appdoggaebi.megaliferootback.accounting.domain.response.ResponseDeclarationPaperPage;
 import com.appdoggaebi.megaliferootback.accounting.domain.response.ResponseDeclarationTaxGSSPage;
 import com.appdoggaebi.megaliferootback.accounting.service.TaxInvoiceService;
 import lombok.RequiredArgsConstructor;
@@ -45,7 +46,7 @@ public class TaxInvoiceController {
      * 전자(세금)계산서 종이계산서(파일첨부) 조회
      */
     @GetMapping("/paper")
-    public ResponseDeclarationTaxGSSPage getTaxInvoicePaper(
+    public ResponseDeclarationPaperPage getTaxInvoicePaper(
             @RequestParam(required = false) String confirmedMonth,
             @RequestParam(required = false) String storeCode,
             @RequestParam(required = false) String startDate,

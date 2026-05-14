@@ -379,6 +379,21 @@ orgStore.ts 트리 빌드 수정
 - 계약마스터에 인덱스 추가됨: `idx_계약마스터_수금사원코드`, `idx_계약마스터_모집사원코드`, `idx_계약마스터_계약일자_수금사원`, `idx_계약마스터_계약일자_모집사원`, `idx_계약마스터_최종납입월도`
 - **주의**: 500↔2000 변경 시 반드시 실측 벤치마크로 확인할 것 (MSSQL 쿼리 플랜이 청크 사이즈에 따라 극적으로 달라짐)
 
+### ⚠️ 필터는 반드시 DB 레벨에서 처리 (원칙)
+- **모든 필터 조건은 기본적으로 DB 쿼리(QueryDSL WHERE절)로 처리한다**
+- Java stream().filter()로 데이터를 전부 메모리에 올린 뒤 걸러내는 방식 금지
+- MSSQL IN절 2100 파라미터 제한 등 DB 레벨이 불가능한 경우에만 예외적으로 Java 필터 허용
+- **참고 구현**: `module-5-commission/src/main/java/com/appdoggaebi/megaliferootback/commission/repository/CommissionSummaryEmployeeMegaNetQdslRepository.java`의 `searchForTransfer()` 메서드
+  ```java
+  // BooleanBuilder로 동적 WHERE 조건 구성 예시
+  BooleanBuilder builder = new BooleanBuilder();
+  builder.and(entity.performanceMonth.eq(performanceMonth));
+  if (holdStatus != null) { builder.and(entity.holdPayment.gt(0L)); }
+  if (employeeCode != null) { builder.and(entity.employeeCode.eq(employeeCode)); }
+  if (employeeName != null) { builder.and(entity.employeeName.contains(employeeName)); }
+  return queryFactory.selectFrom(entity).where(builder).fetch();
+  ```
+
 ### managementMode 기본값 = "1" (수금사원)
 - MegaNet 기본 초기관리구분: MNG_GUBUN=1 (수금사원)
 - managementMode=null → "1"로 기본 설정 (searchContractsAll, searchContractsGaAll)

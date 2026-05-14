@@ -32,8 +32,12 @@ public class HJDeclarationTaxGSSQdslRepository {
                 .fetch();
     }
 
+    /**
+     * @param uploadType "hq" → 점포코드=0000000000 (본사업로드), "bu" → 점포코드≠0000000000 (사업단업로드), null → 전체
+     */
     public List<HJDeclarationTaxGSS> findByConfirmedMonthWithDateRange(
-            String confirmedMonth, String storeCode, String startDate, String endDate) {
+            String confirmedMonth, String storeCode, String startDate, String endDate,
+            String uploadType) {
         BooleanBuilder builder = new BooleanBuilder();
 
         if (confirmedMonth != null && !confirmedMonth.isEmpty()) {
@@ -47,6 +51,12 @@ public class HJDeclarationTaxGSSQdslRepository {
         }
         if (endDate != null && !endDate.isEmpty()) {
             builder.and(hJDeclarationTaxGSS.writeDate.loe(endDate));
+        }
+        // 본사/사업단 업로드 구분: 점포코드=0000000000이면 본사, 아니면 사업단
+        if ("hq".equals(uploadType)) {
+            builder.and(hJDeclarationTaxGSS.storeCode.eq("0000000000"));
+        } else if ("bu".equals(uploadType)) {
+            builder.and(hJDeclarationTaxGSS.storeCode.ne("0000000000"));
         }
 
         return queryFactory.selectFrom(hJDeclarationTaxGSS)

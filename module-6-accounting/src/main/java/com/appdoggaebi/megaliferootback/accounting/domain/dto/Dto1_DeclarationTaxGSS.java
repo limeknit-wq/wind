@@ -7,7 +7,7 @@ import lombok.Data;
 public class Dto1_DeclarationTaxGSS {
 
     private Long serialNumber;
-    private String colUnnamed;
+    private String confirmedMonth;          // ← colUnnamed (확정년월)
     private String storeCode;
     private String category;
     private String writeDate;
@@ -51,7 +51,7 @@ public class Dto1_DeclarationTaxGSS {
 
     public Dto1_DeclarationTaxGSS(HJDeclarationTaxGSS entity) {
         this.serialNumber = entity.getSerialNumber();
-        this.colUnnamed = entity.getColUnnamed();
+        this.confirmedMonth = entity.getColUnnamed();
         this.storeCode = entity.getStoreCode();
         this.category = entity.getCategory();
         this.writeDate = entity.getWriteDate();

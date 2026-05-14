@@ -1,9 +1,12 @@
 package com.appdoggaebi.megaliferootback.accounting.service;
 
+import com.appdoggaebi.megaliferootback.accounting.domain.dto.Dto1_DeclarationJOGSSPO;
 import com.appdoggaebi.megaliferootback.accounting.domain.dto.Dto1_DeclarationTaxGSS;
 import com.appdoggaebi.megaliferootback.accounting.domain.entity.HJDeclarationTaxGSS;
 import com.appdoggaebi.megaliferootback.accounting.domain.response.ResponseDeclarationGSSPage;
+import com.appdoggaebi.megaliferootback.accounting.domain.response.ResponseDeclarationPaperPage;
 import com.appdoggaebi.megaliferootback.accounting.domain.response.ResponseDeclarationTaxGSSPage;
+import com.appdoggaebi.megaliferootback.accounting.repository.HJDeclarationJOGSSPOQdslRepository;
 import com.appdoggaebi.megaliferootback.accounting.repository.HJDeclarationTaxGSSQdslRepository;
 import com.appdoggaebi.megaliferootback.hr.domain.entity.StoreMaster;
 import com.appdoggaebi.megaliferootback.hr.repository.StoreMasterRepository;
@@ -23,14 +26,16 @@ import java.util.stream.Collectors;
 public class TaxInvoiceService {
 
     private final HJDeclarationTaxGSSQdslRepository taxGssQdslRepository;
+    private final HJDeclarationJOGSSPOQdslRepository paperQdslRepository;
     private final StoreMasterRepository storeMasterRepository;
 
     /**
-     * 전자(세금)계산서 조회 — 본사/사업단 업로드 모두 확정신고_세금계산서 테이블 사용
-     * SAZ 검증: 82건, 컬럼 38개 (계산서구분, 세액 포함)
+     * 전자(세금)계산서 조회 — 확정신고_세금계산서 테이블
+     * 본사/사업단 구분: 점포코드=0000000000이면 본사, 아니면 사업단
      */
-    private List<HJDeclarationTaxGSS> findTaxInvoices(String confirmedMonth, String storeCode, String startDate, String endDate) {
-        return taxGssQdslRepository.findByConfirmedMonthWithDateRange(confirmedMonth, storeCode, startDate, endDate);
+    private List<HJDeclarationTaxGSS> findTaxInvoices(String confirmedMonth, String storeCode,
+                                                       String startDate, String endDate, String uploadType) {
+        return taxGssQdslRepository.findByConfirmedMonthWithDateRange(confirmedMonth, storeCode, startDate, endDate, uploadType);
     }
 
     /**
@@ -46,13 +51,11 @@ public class TaxInvoiceService {
         }
     }
 
-    /**
-     * 본사 업로드 조회 (Response) — HJDeclarationTaxGSS 기반
-     */
-    public ResponseDeclarationTaxGSSPage findTaxInvoiceHqResponse(String confirmedMonth, String storeCode, String startDate, String endDate) {
+    private ResponseDeclarationTaxGSSPage buildTaxInvoiceResponse(String confirmedMonth, String storeCode,
+                                                                    String startDate, String endDate, String uploadType) {
         ResponseDeclarationTaxGSSPage response = new ResponseDeclarationTaxGSSPage();
         try {
-            List<Dto1_DeclarationTaxGSS> dtos = findTaxInvoices(confirmedMonth, storeCode, startDate, endDate)
+            List<Dto1_DeclarationTaxGSS> dtos = findTaxInvoices(confirmedMonth, storeCode, startDate, endDate, uploadType)
                     .stream().map(Dto1_DeclarationTaxGSS::new).toList();
             enrichBusinessUnitName(dtos);
             response.setResult(true);
@@ -63,7 +66,7 @@ public class TaxInvoiceService {
             response.setSize(dtos.size());
             response.setCurrentPage(0);
         } catch (Exception e) {
-            log.error("전자계산서 본사업로드 조회 실패", e);
+            log.error("전자계산서 조회 실패", e);
             response.setResult(false);
             response.setMessage(e.getMessage());
         }
@@ -71,21 +74,48 @@ public class TaxInvoiceService {
     }
 
     /**
-     * 사업단 업로드 조회 (Response)
+     * 본사 업로드 조회 — 점포코드=0000000000인 데이터만
      */
-    public ResponseDeclarationTaxGSSPage findTaxInvoiceBuResponse(String confirmedMonth, String storeCode, String startDate, String endDate) {
-        return findTaxInvoiceHqResponse(confirmedMonth, storeCode, startDate, endDate);
+    public ResponseDeclarationTaxGSSPage findTaxInvoiceHqResponse(String confirmedMonth, String storeCode, String startDate, String endDate) {
+        return buildTaxInvoiceResponse(confirmedMonth, storeCode, startDate, endDate, "hq");
     }
 
     /**
-     * 종이계산서(파일첨부) 조회 (Response) — 별도 테이블 미확인, 빈 리스트
+     * 사업단 업로드 조회 — 점포코드≠0000000000인 데이터만
      */
-    public ResponseDeclarationTaxGSSPage findTaxInvoicePaperResponse(String confirmedMonth, String storeCode, String startDate, String endDate) {
-        ResponseDeclarationTaxGSSPage response = new ResponseDeclarationTaxGSSPage();
-        response.setResult(true);
-        response.setMessage("조회 성공");
-        response.setContent(List.of());
-        response.setTotalElements(0);
+    public ResponseDeclarationTaxGSSPage findTaxInvoiceBuResponse(String confirmedMonth, String storeCode, String startDate, String endDate) {
+        return buildTaxInvoiceResponse(confirmedMonth, storeCode, startDate, endDate, "bu");
+    }
+
+    /**
+     * 종이계산서(파일첨부) 조회 (Response) — 확정신고_종이계산서파일 테이블
+     */
+    public ResponseDeclarationPaperPage findTaxInvoicePaperResponse(String confirmedMonth, String storeCode, String startDate, String endDate) {
+        ResponseDeclarationPaperPage response = new ResponseDeclarationPaperPage();
+        try {
+            List<Dto1_DeclarationJOGSSPO> dtos = paperQdslRepository
+                    .findWithFilters(confirmedMonth, storeCode)
+                    .stream().map(Dto1_DeclarationJOGSSPO::new).toList();
+            // enrichment: storeCode → 사업단명
+            Map<String, String> storeNameMap = storeMasterRepository.findAll().stream()
+                    .collect(Collectors.toMap(StoreMaster::getStoreCode, StoreMaster::getStoreName, (a, b) -> a));
+            for (Dto1_DeclarationJOGSSPO dto : dtos) {
+                if (dto.getStoreCode() != null) {
+                    dto.setBusinessUnitName(storeNameMap.getOrDefault(dto.getStoreCode(), ""));
+                }
+            }
+            response.setResult(true);
+            response.setMessage("조회 성공");
+            response.setContent(dtos);
+            response.setTotalElements(dtos.size());
+            response.setTotalPages(1);
+            response.setSize(dtos.size());
+            response.setCurrentPage(0);
+        } catch (Exception e) {
+            log.error("종이계산서 조회 실패", e);
+            response.setResult(false);
+            response.setMessage(e.getMessage());
+        }
         return response;
     }
 
@@ -100,6 +130,6 @@ public class TaxInvoiceService {
     }
 
     public ResponseDeclarationTaxGSSPage findDeclarationTaxGSSResponse(String confirmedMonth, String storeCode, String category) {
-        return findTaxInvoiceBuResponse(confirmedMonth, storeCode, null, null);
+        return buildTaxInvoiceResponse(confirmedMonth, storeCode, null, null, null);
     }
 }

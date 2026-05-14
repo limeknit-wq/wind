@@ -16,14 +16,16 @@ import com.appdoggaebi.megaliferootback.accounting.domain.response.ResponseTrans
 import com.appdoggaebi.megaliferootback.accounting.repository.FiFPPREMIUMTRANSFERQdslRepository;
 import com.appdoggaebi.megaliferootback.accounting.repository.FiFpACCOUNTQdslRepository;
 import com.appdoggaebi.megaliferootback.accounting.repository.FiTRANSFERCLOSEQdslRepository;
-import com.appdoggaebi.megaliferootback.commission.domain.entity.CommissionSummaryEmployee;
-import com.appdoggaebi.megaliferootback.commission.repository.CommissionSummaryEmployeeQdslRepository;
+import com.appdoggaebi.megaliferootback.commission.domain.entity.CommissionSummaryEmployeeMegaNet;
+import com.appdoggaebi.megaliferootback.commission.domain.entity.PayCommissionAccountTransferMegaNet;
+import com.appdoggaebi.megaliferootback.commission.repository.CommissionSummaryEmployeeMegaNetQdslRepository;
+import com.appdoggaebi.megaliferootback.commission.repository.PayCommissionAccountTransferMegaNetQdslRepository;
+import com.appdoggaebi.megaliferootback.system.repository.SyClosingEmployeeMasterRepository;
 import com.appdoggaebi.megaliferootback.common.domain.entity.HuPERSON;
 import com.appdoggaebi.megaliferootback.common.repository.HuPERSONRepository;
+import com.appdoggaebi.megaliferootback.common.service.OrgFilterService;
 import com.appdoggaebi.megaliferootback.hr.domain.entity.StoreMaster;
 import com.appdoggaebi.megaliferootback.hr.repository.StoreMasterRepository;
-import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingEmployeeMaster;
-import com.appdoggaebi.megaliferootback.system.repository.SyClosingEmployeeMasterRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -43,8 +45,10 @@ public class AccountTransferService {
     private final FiTRANSFERCLOSEQdslRepository transferCloseRepository;
     private final HuPERSONRepository huPersonRepository;
     private final StoreMasterRepository storeMasterRepository;
-    private final CommissionSummaryEmployeeQdslRepository commissionSummaryEmployeeRepository;
-    private final SyClosingEmployeeMasterRepository syClosingEmployeeMasterRepository;
+    private final CommissionSummaryEmployeeMegaNetQdslRepository commissionSummaryRepository;
+    private final PayCommissionAccountTransferMegaNetQdslRepository accountTransferMegaNetRepository;
+    private final SyClosingEmployeeMasterRepository closingEmployeeRepository;
+    private final OrgFilterService orgFilterService;
 
     /**
      * FC계좌이체 목록 조회 (필터 조건 적용)
@@ -315,7 +319,8 @@ public class AccountTransferService {
 
     /**
      * FC계좌이체 (PayGrpListF_banking 화면) — 최종 인별 지급 파일
-     * - 수수료집계_사원 + HU_PERSON + FI_FP_ACCOUNT + 점포마스터
+     * 베이스: 수수료집계_사원_메가넷 (실지급액!=0 + 퇴직자 제외)
+     * 보강: Pay_수수료계좌이체_메가넷 (은행 정보, 주민번호, 재직구분)
      */
     public ResponseFcAccountTransferPage findFcAccountTransferResponse(
             String storeCode, String performanceMonth,
@@ -330,134 +335,80 @@ public class AccountTransferService {
                 return response;
             }
 
-            long t0 = System.currentTimeMillis();
+            // 1. DB 레벨 통합 검색 (실지급액!=0 + 보류 + 사원코드/사원명)
+            List<CommissionSummaryEmployeeMegaNet> entities =
+                    commissionSummaryRepository.searchForTransfer(
+                            performanceMonth, holdStatus, employeeCode, employeeName);
 
-            // 1. SY_마감_사원마스터 — 재직 사원 맵 (퇴직자 제외 시 사전 필터)
-            String latestMonth = syClosingEmployeeMasterRepository.findMaxPerformanceMonth();
-            if (latestMonth == null) latestMonth = "202604";
-            List<SyClosingEmployeeMaster> closingEmps = syClosingEmployeeMasterRepository
-                    .findByPerformanceMonth(latestMonth);
-            Map<String, SyClosingEmployeeMaster> employeeMap = new HashMap<>();
-            for (SyClosingEmployeeMaster e : closingEmps) {
-                employeeMap.put(e.getEmployeeCode(), e);
+            // 2. 퇴직자 제외 — Java 레벨 (NOT IN 2100 제한 회피)
+            if ("Y".equals(excludeRetired)) {
+                String latestMonth = closingEmployeeRepository.findMaxPerformanceMonth();
+                if (latestMonth != null) {
+                    Set<String> retiredCodes = new HashSet<>(
+                            closingEmployeeRepository.findRetiredEmployeeCodesByPerformanceMonth(latestMonth));
+                    entities = entities.stream()
+                            .filter(e -> !retiredCodes.contains(e.getEmployeeCode()))
+                            .collect(Collectors.toCollection(ArrayList::new));
+                }
             }
 
-            long t1 = System.currentTimeMillis();
-            log.info("[PERF-FC] 마감사원조회: {}ms, {}명", t1 - t0, employeeMap.size());
-
-            // 2. 재직 사원코드 집합 (퇴직자 제외 적용)
-            Set<String> activeEmpCodes = null;
-            if ("Y".equals(excludeRetired)) {
-                activeEmpCodes = new HashSet<>();
-                for (SyClosingEmployeeMaster e : closingEmps) {
-                    if ("F".equals(e.getResignedYn())) {
-                        activeEmpCodes.add(e.getEmployeeCode());
+            // 3. 조직 필터 — 선택 조직의 점포분류에 따라 해당 계층 이름 매칭
+            if (storeCode != null && !storeCode.isEmpty()) {
+                StoreMaster selectedStore = storeMasterRepository.findById(storeCode).orElse(null);
+                if (selectedStore != null) {
+                    String storeName = selectedStore.getStoreName();
+                    String cls = selectedStore.getStoreClassification();
+                    if ("01".equals(cls)) {
+                        entities = entities.stream()
+                                .filter(e -> storeName.equals(e.getBusinessUnitName()))
+                                .collect(Collectors.toCollection(ArrayList::new));
+                    } else if ("02".equals(cls)) {
+                        entities = entities.stream()
+                                .filter(e -> storeName.equals(e.getHeadquartersName()))
+                                .collect(Collectors.toCollection(ArrayList::new));
+                    } else if ("04".equals(cls)) {
+                        StoreMaster parentStore = storeMasterRepository.findById(selectedStore.getDirectStoreCode()).orElse(null);
+                        String parentName = parentStore != null ? parentStore.getStoreName() : null;
+                        entities = entities.stream()
+                                .filter(e -> storeName.equals(e.getSubBranchName())
+                                        && (parentName == null || parentName.equals(e.getHeadquartersName())))
+                                .collect(Collectors.toCollection(ArrayList::new));
+                    } else {
+                        StoreMaster parentStore = storeMasterRepository.findById(selectedStore.getDirectStoreCode()).orElse(null);
+                        String parentName = parentStore != null ? parentStore.getStoreName() : null;
+                        entities = entities.stream()
+                                .filter(e -> storeName.equals(e.getCenterName())
+                                        && (parentName == null || parentName.equals(e.getSubBranchName())))
+                                .collect(Collectors.toCollection(ArrayList::new));
                     }
                 }
             }
 
-            // 3. 수수료집계_사원 조회 — 본부코드로 DB 레벨 필터 (storeCode 직접 매칭)
-            List<CommissionSummaryEmployee> summaries;
-            if (storeCode != null && !storeCode.isEmpty()) {
-                summaries = commissionSummaryEmployeeRepository
-                        .findByPerformanceMonthAndHeadquartersCode(performanceMonth, storeCode);
+            // 6. 은행 정보 보강 — 필터 후 사원코드로만 조회
+            Set<String> empCodes = entities.stream()
+                    .map(CommissionSummaryEmployeeMegaNet::getEmployeeCode)
+                    .collect(Collectors.toSet());
+            Map<String, PayCommissionAccountTransferMegaNet> bankMap;
+            if (empCodes.isEmpty()) {
+                bankMap = Collections.emptyMap();
             } else {
-                summaries = commissionSummaryEmployeeRepository
-                        .findByPerformanceMonth(performanceMonth);
+                List<PayCommissionAccountTransferMegaNet> bankList = new ArrayList<>();
+                List<String> codeList = new ArrayList<>(empCodes);
+                for (int i = 0; i < codeList.size(); i += 2000) {
+                    List<String> chunk = codeList.subList(i, Math.min(i + 2000, codeList.size()));
+                    bankList.addAll(accountTransferMegaNetRepository
+                            .findByPerformanceMonthAndEmployeeCodeIn(performanceMonth, chunk));
+                }
+                bankMap = bankList.stream()
+                        .collect(Collectors.toMap(
+                                PayCommissionAccountTransferMegaNet::getEmployeeCode,
+                                b -> b, (a, b) -> a));
             }
 
-            long t2 = System.currentTimeMillis();
-            log.info("[PERF-FC] 수수료집계조회: {}ms, {}건", t2 - t1, summaries.size());
-
-            // 4. 사원코드 목록 (재직 필터 적용)
-            final Set<String> finalActiveEmpCodes = activeEmpCodes;
-            List<String> empCodes = summaries.stream()
-                    .map(CommissionSummaryEmployee::getEmployeeCode)
-                    .filter(e -> e != null && !e.isEmpty())
-                    .filter(e -> finalActiveEmpCodes == null || finalActiveEmpCodes.contains(e))
-                    .distinct()
-                    .toList();
-
-            // 5. HU_PERSON 배치 조회 (은행/계좌)
-            Map<String, HuPERSON> personMap = new HashMap<>();
-            for (int i = 0; i < empCodes.size(); i += 2000) {
-                List<String> chunk = empCodes.subList(i, Math.min(i + 2000, empCodes.size()));
-                huPersonRepository.findByCdEmployeeIn(chunk).forEach(p ->
-                        personMap.put(p.getCdEmployee(), p));
-            }
-
-            long t3 = System.currentTimeMillis();
-            log.info("[PERF-FC] HuPERSON조회: {}ms, {}건", t3 - t2, personMap.size());
-
-            // 6. 점포코드 → 점포명 매핑 (StoreMaster 전체 캐시)
-            Map<String, String> storeNameMap = buildStoreNameMapCached();
-
-            // 7. DTO 변환 (이미 필터된 데이터만)
-            List<Dto0_FcAccountTransfer> dtos = summaries.stream()
-                    .filter(s -> {
-                        String ec = s.getEmployeeCode();
-                        return ec != null && !ec.isEmpty()
-                                && (finalActiveEmpCodes == null || finalActiveEmpCodes.contains(ec));
-                    })
-                    .map(s -> {
-                        Dto0_FcAccountTransfer dto = new Dto0_FcAccountTransfer();
-                        dto.setPerformanceDate(s.getPerformanceMonth());
-                        dto.setEmployeeCode(s.getEmployeeCode());
-                        dto.setPreTaxPayment(s.getPreTaxPayment());
-                        dto.setIncomeTax(s.getIncomeTax());
-                        dto.setResidentTax(s.getResidentTax());
-                        dto.setAmount(s.getActualPayment());
-                        dto.setHoldStatus(s.getHoldPayment() != null && s.getHoldPayment() > 0 ? "Y" : "N");
-
-                        SyClosingEmployeeMaster emp = employeeMap.get(s.getEmployeeCode());
-                        if (emp != null) {
-                            dto.setEmployeeName(emp.getEmployeeName());
-                            dto.setResidentNumber(emp.getResidentNumber());
-                            dto.setEmploymentStatus("F".equals(emp.getResignedYn()) ? "001" : "002");
-                        }
-
-                        HuPERSON person = personMap.get(s.getEmployeeCode());
-                        if (person != null) {
-                            dto.setBankName(person.getBanknm());
-                            dto.setAccountNumber(person.getAccountnum());
-                            dto.setAccountHolder(person.getDepositor());
-                        }
-
-                        dto.setBusinessUnitName(storeNameMap.getOrDefault(s.getBranchCode(), ""));
-                        dto.setHeadquartersName(storeNameMap.getOrDefault(s.getHeadquartersCode(), ""));
-                        dto.setBranchName(storeNameMap.getOrDefault(s.getSubBranchCode(), ""));
-                        dto.setCenterName(storeNameMap.getOrDefault(s.getCenterCode(), ""));
-                        return dto;
-                    })
-                    .toList();
-
-            // 8. 실지급액 > 0 필터 (MegaNet은 실지급액>0인 건만 표시)
-            dtos = dtos.stream()
-                    .filter(d -> d.getAmount() != null && d.getAmount() > 0)
-                    .toList();
-
-            long t4 = System.currentTimeMillis();
-            log.info("[PERF-FC] DTO변환+필터: {}ms, 최종 {}건", t4 - t3, dtos.size());
-
-            // 9. 보류여부 필터 (1=보류, 0=정상)
-            if ("1".equals(holdStatus)) {
-                dtos = dtos.stream().filter(d -> "Y".equals(d.getHoldStatus())).toList();
-            } else if ("0".equals(holdStatus)) {
-                dtos = dtos.stream().filter(d -> "N".equals(d.getHoldStatus())).toList();
-            }
-
-            // 10. 사원코드/사원명 필터
-            if (employeeCode != null && !employeeCode.isEmpty()) {
-                dtos = dtos.stream()
-                        .filter(d -> employeeCode.equals(d.getEmployeeCode()))
-                        .toList();
-            }
-            if (employeeName != null && !employeeName.isEmpty()) {
-                final String nameFilter = employeeName;
-                dtos = dtos.stream()
-                        .filter(d -> d.getEmployeeName() != null && d.getEmployeeName().contains(nameFilter))
-                        .toList();
-            }
+            // 7. Entity → DTO 변환
+            List<Dto0_FcAccountTransfer> dtos = entities.stream()
+                    .map(e -> toFcAccountTransferDto(e, bankMap.get(e.getEmployeeCode())))
+                    .collect(Collectors.toList());
 
             response.setResult(true);
             response.setMessage("조회 성공");
@@ -471,34 +422,45 @@ public class AccountTransferService {
         return response;
     }
 
-    /**
-     * BFS로 하위 조직 코드 전체 조회
-     */
-    private volatile Map<String, String> storeNameCache;
-    private Map<String, String> buildStoreNameMapCached() {
-        if (storeNameCache == null) {
-            storeNameCache = storeMasterRepository.findAll().stream()
-                    .collect(Collectors.toMap(StoreMaster::getStoreCode, StoreMaster::getStoreName, (a, b) -> a));
+    private Dto0_FcAccountTransfer toFcAccountTransferDto(CommissionSummaryEmployeeMegaNet e,
+                                                           PayCommissionAccountTransferMegaNet bank) {
+        Dto0_FcAccountTransfer dto = new Dto0_FcAccountTransfer();
+        dto.setPerformanceDate(e.getPerformanceMonth());
+        dto.setPaymentDate(e.getPaymentDate());
+        dto.setEmployeeCode(e.getEmployeeCode());
+        dto.setEmployeeName(e.getEmployeeName());
+        dto.setPreTaxPayment(e.getPreTaxPayment());
+        dto.setIncomeTax(e.getIncomeTax());
+        dto.setResidentTax(e.getResidentTax());
+        dto.setAmount(e.getActualPayment());
+        dto.setBusinessUnitName(e.getBusinessUnitName());
+        dto.setHeadquartersName(e.getHeadquartersName());
+        dto.setBranchName(e.getSubBranchName());
+        dto.setCenterName(e.getCenterName());
+        dto.setHoldStatus(e.getHoldPayment() != null && e.getHoldPayment() > 0 ? "1" : "0");
+        // 은행 정보: Pay_수수료계좌이체_메가넷에 있으면 사용
+        if (bank != null) {
+            dto.setBankCode(bank.getBankCode());
+            dto.setBankName(bank.getBankName());
+            dto.setAccountNumber(bank.getAccountNumber());
+            dto.setAccountHolder(bank.getAccountHolder());
+            dto.setResidentNumber(bank.getResidentNumber());
+            dto.setEmploymentStatus(bank.getEmploymentStatus());
+        } else {
+            dto.setBankCode("");
+            dto.setBankName("");
+            dto.setAccountNumber("");
+            dto.setAccountHolder("");
+            dto.setResidentNumber("");
+            dto.setEmploymentStatus("");
         }
-        return storeNameCache;
+        return dto;
     }
 
+    /**
+     * BFS로 하위 조직 코드 전체 조회 (FP입금계좌 등 기존 메서드용)
+     */
     private Set<String> findDescendantStoreCodes(String parentStoreCode) {
-        Set<String> result = new HashSet<>();
-        Queue<String> queue = new LinkedList<>();
-        queue.add(parentStoreCode);
-
-        while (!queue.isEmpty()) {
-            String current = queue.poll();
-            List<StoreMaster> children = storeMasterRepository.findByDirectStoreCode(current);
-            for (StoreMaster child : children) {
-                if (child.getStoreCode() != null && !child.getStoreCode().equals(current)
-                        && !result.contains(child.getStoreCode())) {
-                    result.add(child.getStoreCode());
-                    queue.add(child.getStoreCode());
-                }
-            }
-        }
-        return result;
+        return orgFilterService.findDescendantStoreCodes(parentStoreCode);
     }
 }

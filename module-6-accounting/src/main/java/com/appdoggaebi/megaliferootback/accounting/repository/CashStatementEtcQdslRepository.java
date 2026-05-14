@@ -26,7 +26,8 @@ public class CashStatementEtcQdslRepository {
                 .fetch();
     }
 
-    public List<CashStatementEtcTransactionDetail2> findByMonthWithFilters(String month, String storeCode, String startDate, String endDate, String accountSubject) {
+    public List<CashStatementEtcTransactionDetail2> findByMonthWithFilters(
+            String month, String storeCode, String startDate, String endDate, String accountSubject) {
         BooleanBuilder builder = new BooleanBuilder();
 
         if (month != null && !month.isEmpty()) {

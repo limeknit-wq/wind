@@ -24,4 +24,7 @@ public interface SyClosingEmployeeMasterRepository
 
     @Query("SELECT MAX(e.performanceMonth) FROM SyClosingEmployeeMaster e")
     String findMaxPerformanceMonth();
+
+    @Query("SELECT e.employeeCode FROM SyClosingEmployeeMaster e WHERE e.performanceMonth = ?1 AND e.resignedYn IN ('Y', 'T')")
+    List<String> findRetiredEmployeeCodesByPerformanceMonth(String performanceMonth);
 }

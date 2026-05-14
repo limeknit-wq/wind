@@ -33,7 +33,8 @@ public class CashStatementBankQdslRepository {
                 .fetch();
     }
 
-    public List<CashStatementBankTransactionDetail2> findByMonthWithFilters(String month, String storeCode, String transactionCategory) {
+    public List<CashStatementBankTransactionDetail2> findByMonthWithFilters(
+            String month, String storeCode, String transactionCategory) {
         BooleanBuilder builder = new BooleanBuilder();
 
         if (month != null && !month.isEmpty()) {

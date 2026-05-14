@@ -3,9 +3,7 @@ package com.appdoggaebi.megaliferootback.accounting.service;
 import com.appdoggaebi.megaliferootback.accounting.domain.dto.Dto1_CashDaily;
 import com.appdoggaebi.megaliferootback.accounting.domain.dto.Dto1_CashStatement;
 import com.appdoggaebi.megaliferootback.accounting.domain.entity.CashStatementBankTransactionDetail2;
-import com.appdoggaebi.megaliferootback.accounting.domain.entity.CashStatementDGSOO;
 import com.appdoggaebi.megaliferootback.accounting.domain.entity.CashStatementEtcTransactionDetail2;
-import com.appdoggaebi.megaliferootback.accounting.domain.entity.FiCashDAILY;
 import com.appdoggaebi.megaliferootback.accounting.domain.response.ResponseCashDailyPage;
 import com.appdoggaebi.megaliferootback.accounting.domain.response.ResponseCashStatementDGSOOPage;
 import com.appdoggaebi.megaliferootback.accounting.domain.response.ResponseCashStatementEtcPage;
@@ -38,48 +36,20 @@ public class CashStatementService {
     private final FiCashDAILYQdslRepository cashDailyQdslRepository;
     private final StoreMasterRepository storeMasterRepository;
 
-    /**
-     * 시재표 통장시재표 조회 (QueryDSL)
-     */
-    public List<CashStatementBankTransactionDetail2> findCashStatements(
-            String accyymm, String storeCode, String transactionCategory) {
-        return cashStatementBankQdslRepository.findByMonthWithFilters(accyymm, storeCode, transactionCategory);
-    }
-
-    /**
-     * 시재표 기타거래내역 조회 (QueryDSL)
-     */
-    public List<CashStatementEtcTransactionDetail2> findCashStatementEtc(
-            String accyymm, String storeCode, String startDate, String endDate, String accountSubject) {
-        return cashStatementEtcQdslRepository.findByMonthWithFilters(accyymm, storeCode, startDate, endDate, accountSubject);
-    }
-
-    /**
-     * 시재표 당기순이익 (결산의견서) 조회
-     */
-    public List<CashStatementDGSOO> findCashStatementDGSOO(
-            String performanceMonth, String storeCode) {
-        return cashStatementDGSOOQdslRepository.search(performanceMonth, storeCode);
-    }
-
-    /**
-     * 현금출납부 일일 조회
-     */
-    public List<FiCashDAILY> findCashDaily(
-            String startDate, String endDate, String transactionType) {
-        return cashDailyQdslRepository.search(startDate, endDate, transactionType);
-    }
-
     // ── Response 메서드 ──
 
     public ResponseCashStatementPage findCashStatementsResponse(
             String accyymm, String storeCode, String transactionCategory) {
         ResponseCashStatementPage response = new ResponseCashStatementPage();
         try {
-            List<Dto1_CashStatement> dtos = findCashStatements(accyymm, storeCode, transactionCategory)
+            List<Dto1_CashStatement> dtos = cashStatementBankQdslRepository
+                    .findByMonthWithFilters(accyymm, storeCode, transactionCategory)
                     .stream().map(Dto1_CashStatement::new).toList();
             // 점포코드 → 사업단명 enrichment
-            enrichStoreName(dtos);
+            Map<String, String> storeNameMap = buildStoreNameMap();
+            for (Dto1_CashStatement dto : dtos) {
+                dto.setBusinessUnitName(storeNameMap.getOrDefault(dto.getStoreCode(), dto.getStoreCode()));
+            }
             response.setResult(true);
             response.setMessage("조회 성공");
             response.setContent(dtos);
@@ -97,7 +67,7 @@ public class CashStatementService {
 
     /**
      * 시재표 업로드통계 조회 (통장시재표)
-     * MegaNet 기준: 점포코드+등록일자(date) 그룹핑 (같은 사업단이라도 업로드일자가 다르면 별도 행)
+     * MegaNet 기준: 점포코드+등록일자(date) 그룹핑
      */
     public ResponseCashStatementPage findCashStatementUploadStatsResponse(String accyymm) {
         ResponseCashStatementPage response = new ResponseCashStatementPage();
@@ -105,7 +75,6 @@ public class CashStatementService {
             List<CashStatementBankTransactionDetail2> all = cashStatementBankQdslRepository.findByMonth(accyymm);
             Map<String, String> storeNameMap = buildStoreNameMap();
 
-            // Java 그룹핑: 점포코드 + 등록일자(date) → count + maxDate
             Map<String, List<CashStatementBankTransactionDetail2>> grouped = new LinkedHashMap<>();
             for (CashStatementBankTransactionDetail2 item : all) {
                 String dateKey = item.getRegisterDate() != null
@@ -117,7 +86,7 @@ public class CashStatementService {
             List<Map<String, Object>> result = new ArrayList<>();
             for (Map.Entry<String, List<CashStatementBankTransactionDetail2>> entry : grouped.entrySet()) {
                 String[] parts = entry.getKey().split("\\|", 2);
-                String storeCode = parts[0];
+                String sc = parts[0];
                 List<CashStatementBankTransactionDetail2> items = entry.getValue();
                 LocalDateTime maxDate = items.stream()
                         .map(CashStatementBankTransactionDetail2::getRegisterDate)
@@ -125,7 +94,7 @@ public class CashStatementService {
 
                 Map<String, Object> row = new LinkedHashMap<>();
                 row.put("cashMonth", accyymm);
-                row.put("businessUnitName", storeNameMap.getOrDefault(storeCode, storeCode));
+                row.put("businessUnitName", storeNameMap.getOrDefault(sc, sc));
                 row.put("uploadDate", maxDate != null ? maxDate.format(DateTimeFormatter.ofPattern("yyyy-MM-dd")) : "");
                 row.put("uploadCount", items.size());
                 result.add(row);
@@ -146,8 +115,14 @@ public class CashStatementService {
             String accyymm, String storeCode, String startDate, String endDate, String accountSubject) {
         ResponseCashStatementEtcPage response = new ResponseCashStatementEtcPage();
         try {
-            List<Dto1_CashStatement.Etc> dtos = findCashStatementEtc(accyymm, storeCode, startDate, endDate, accountSubject)
+            List<Dto1_CashStatement.Etc> dtos = cashStatementEtcQdslRepository
+                    .findByMonthWithFilters(accyymm, storeCode, startDate, endDate, accountSubject)
                     .stream().map(Dto1_CashStatement.Etc::new).toList();
+            // 점포코드 → 사업단명 enrichment
+            Map<String, String> storeNameMap = buildStoreNameMap();
+            for (Dto1_CashStatement.Etc dto : dtos) {
+                dto.setBusinessUnitName(storeNameMap.getOrDefault(dto.getStoreCode(), dto.getStoreCode()));
+            }
             response.setResult(true);
             response.setMessage("조회 성공");
             response.setContent(dtos);
@@ -183,7 +158,7 @@ public class CashStatementService {
             List<Map<String, Object>> result = new ArrayList<>();
             for (Map.Entry<String, List<CashStatementEtcTransactionDetail2>> entry : grouped.entrySet()) {
                 String[] parts = entry.getKey().split("\\|", 2);
-                String storeCode = parts[0];
+                String sc = parts[0];
                 List<CashStatementEtcTransactionDetail2> items = entry.getValue();
                 LocalDateTime maxDate = items.stream()
                         .map(CashStatementEtcTransactionDetail2::getRegisterDate)
@@ -191,7 +166,7 @@ public class CashStatementService {
 
                 Map<String, Object> row = new LinkedHashMap<>();
                 row.put("paymentMonth", accyymm);
-                row.put("businessUnitName", storeNameMap.getOrDefault(storeCode, storeCode));
+                row.put("businessUnitName", storeNameMap.getOrDefault(sc, sc));
                 row.put("uploadDate", maxDate != null ? maxDate.format(DateTimeFormatter.ofPattern("yyyy-MM-dd")) : "");
                 row.put("uploadCount", items.size());
                 result.add(row);
@@ -212,7 +187,7 @@ public class CashStatementService {
             String performanceMonth, String storeCode) {
         ResponseCashStatementDGSOOPage response = new ResponseCashStatementDGSOOPage();
         try {
-            List<Dto1_CashStatement.DGSOO> dtos = findCashStatementDGSOO(performanceMonth, storeCode)
+            List<Dto1_CashStatement.DGSOO> dtos = cashStatementDGSOOQdslRepository.search(performanceMonth, storeCode)
                     .stream().map(Dto1_CashStatement.DGSOO::new).toList();
             response.setResult(true);
             response.setMessage("조회 성공");
@@ -233,7 +208,7 @@ public class CashStatementService {
             String startDate, String endDate, String transactionType) {
         ResponseCashDailyPage response = new ResponseCashDailyPage();
         try {
-            List<Dto1_CashDaily> dtos = findCashDaily(startDate, endDate, transactionType)
+            List<Dto1_CashDaily> dtos = cashDailyQdslRepository.search(startDate, endDate, transactionType)
                     .stream().map(Dto1_CashDaily::new).toList();
             response.setResult(true);
             response.setMessage("조회 성공");
@@ -253,9 +228,5 @@ public class CashStatementService {
     private Map<String, String> buildStoreNameMap() {
         return storeMasterRepository.findAll().stream()
                 .collect(Collectors.toMap(StoreMaster::getStoreCode, StoreMaster::getStoreName, (a, b) -> a));
-    }
-
-    private void enrichStoreName(List<Dto1_CashStatement> dtos) {
-        // Dto1_CashStatement에 businessUnitName 필드가 있으면 enrichment
     }
 }

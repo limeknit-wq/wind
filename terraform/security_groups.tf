@@ -145,7 +145,7 @@ resource "aws_security_group" "mssql_rds" {
     from_port       = 1433
     to_port         = 1433
     protocol        = "tcp"
-    security_groups = [aws_security_group.ec2.id]
+    security_groups = [aws_security_group.ec2_public.id]
   }
 
   ingress {

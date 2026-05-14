@@ -8,51 +8,48 @@ import lombok.Data;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-/**
- * 자금일보 통합 DTO
- * - 메인: 은행거래내역 (Bank)
- * - DGSOO: 대근수 (inner class)
- * - Etc: 기타거래내역 (inner class)
- */
 @Data
 public class Dto1_CashStatement {
 
     private Long serialNumber;
-    private String colUnnamed;
-    private String storeCode;
-    private String code;
-    private String colUnnamed2;
-    private String transaction;
-    private Long amount;
-    private Long amount2;
-    private Long colUnnamed3;
-    private String colUnnamed4;
-    private String accountNumber;
-    private String bank;
-    private String transactionCategory;
-    private String content;
-    private String colUnnamed5;
-    private String transactionName;
+    private String cashMonth;           // ← colUnnamed (시재년월)
+    private String storeCode;           // ← storeCode (점포코드) — enrichment용
+    private String businessUnitName;    // ← [enrichment] 점포마스터.점포명
+    private String bankbookCode;        // ← Code (통장코드)
+    private String accountSubject;      // ← colUnnamed2 (계정과목)
+    private String transactionDate;     // ← transaction (거래일시)
+    private Long withdrawalAmount;      // ← Amount (출금액)
+    private Long depositAmount;         // ← Amount2 (입금액)
+    private Long balance;               // ← colUnnamed3 (잔액)
+    private String requester;           // ← colUnnamed4 (의뢰인)
+    private String counterAccountNumber;// ← AccountNumber (상대계좌번호)
+    private String counterBank;         // ← Bank (상대은행)
+    private String transactionType;     // ← transactionCategory (거래구분)
+    private String content;             // ← content (내용)
+    private String voucherSelect;       // ← colUnnamed5 (증빙)
+    private String vendorName;          // ← transactionName (거래처명)
+    private String fileAttachment;      // ← fileName (파일명)
     private String registerEmployeeCode;
     private LocalDateTime registerDate;
 
     public Dto1_CashStatement(CashStatementBankTransactionDetail2 entity) {
         this.serialNumber = entity.getSerialNumber();
-        this.colUnnamed = entity.getColUnnamed();
+        this.cashMonth = entity.getColUnnamed();
         this.storeCode = entity.getStoreCode();
-        this.code = entity.getCode();
-        this.colUnnamed2 = entity.getColUnnamed2();
-        this.transaction = entity.getTransaction();
-        this.amount = entity.getAmount();
-        this.amount2 = entity.getAmount2();
-        this.colUnnamed3 = entity.getColUnnamed3();
-        this.colUnnamed4 = entity.getColUnnamed4();
-        this.accountNumber = entity.getAccountNumber();
-        this.bank = entity.getBank();
-        this.transactionCategory = entity.getTransactionCategory();
+        this.bankbookCode = entity.getCode();
+        this.accountSubject = entity.getColUnnamed2();
+        this.transactionDate = entity.getTransaction();
+        this.withdrawalAmount = entity.getAmount();
+        this.depositAmount = entity.getAmount2();
+        this.balance = entity.getColUnnamed3();
+        this.requester = entity.getColUnnamed4();
+        this.counterAccountNumber = entity.getAccountNumber();
+        this.counterBank = entity.getBank();
+        this.transactionType = entity.getTransactionCategory();
         this.content = entity.getContent();
-        this.colUnnamed5 = entity.getColUnnamed5();
-        this.transactionName = entity.getTransactionName();
+        this.voucherSelect = entity.getColUnnamed5();
+        this.vendorName = entity.getTransactionName();
+        this.fileAttachment = entity.getFileName();
         this.registerEmployeeCode = entity.getRegisterEmployeeCode();
         this.registerDate = entity.getRegisterDate();
     }
@@ -93,27 +90,28 @@ public class Dto1_CashStatement {
     @Data
     public static class Etc {
         private Long serialNumber;
-        private String colUnnamed;
+        private String paymentMonth;        // ← colUnnamed (결재년월)
         private String storeCode;
-        private String dateValue;
-        private String colUnnamed2;
-        private String transactionName;
-        private Long amount;
-        private String colUnnamed3;
-        private String number;
+        private String businessUnitName;    // ← [enrichment]
+        private String usageDate;           // ← dateValue (사용일자)
+        private String accountSubject;      // ← colUnnamed2 (계정과목)
+        private String vendorName;          // ← transactionName (거래처명)
+        private Long usageAmount;           // ← amount (사용금액)
+        private String summary;             // ← colUnnamed3 (적요)
+        private String cardNumber;          // ← number (카드번호)
         private String registerEmployeeCode;
         private LocalDateTime registerDate;
 
         public Etc(CashStatementEtcTransactionDetail2 entity) {
             this.serialNumber = entity.getSerialNumber();
-            this.colUnnamed = entity.getColUnnamed();
+            this.paymentMonth = entity.getColUnnamed();
             this.storeCode = entity.getStoreCode();
-            this.dateValue = entity.getDateValue();
-            this.colUnnamed2 = entity.getColUnnamed2();
-            this.transactionName = entity.getTransactionName();
-            this.amount = entity.getAmount();
-            this.colUnnamed3 = entity.getColUnnamed3();
-            this.number = entity.getNumber();
+            this.usageDate = entity.getDateValue();
+            this.accountSubject = entity.getColUnnamed2();
+            this.vendorName = entity.getTransactionName();
+            this.usageAmount = entity.getAmount();
+            this.summary = entity.getColUnnamed3();
+            this.cardNumber = entity.getNumber();
             this.registerEmployeeCode = entity.getRegisterEmployeeCode();
             this.registerDate = entity.getRegisterDate();
         }
