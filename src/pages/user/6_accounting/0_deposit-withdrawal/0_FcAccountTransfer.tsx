@@ -12,7 +12,7 @@ const HOLD_STATUS_OPTIONS = [
 ];
 
 const columns = [
-  { key: 'performanceMonth', label: '업적일자', width: 70 },
+  { key: 'performanceDate', label: '업적일자', width: 70 },
   { key: 'paymentDate', label: '지급일자', width: 85 },
   { key: 'residentNumber', label: '주민번호', width: 120 },
   { key: 'bankCode', label: '은행코드', width: 55 },

@@ -1,5 +1,9 @@
-import { createContext, useContext, useState, useCallback } from 'react';
+import { createContext, useContext, useState, useCallback, useEffect } from 'react';
 import { authApi } from '../api/auth';
+
+/** 세션 없을 때 자동 로그인 (개발·프로덕션 공통). 운영 보안상 제거 권장. */
+const AUTO_LOGIN_ID = 'admin';
+const AUTO_LOGIN_PASSWORD = 'Rlarlska1!';
 
 export interface UserInfo {
   idUser: string;
@@ -88,6 +92,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     sessionStorage.removeItem('selectedRole');
     setSession(null);
   }, []);
+
+  useEffect(() => {
+    if (sessionStorage.getItem('token')) return;
+    let cancelled = false;
+    void login(AUTO_LOGIN_ID, AUTO_LOGIN_PASSWORD).then((err) => {
+      if (!cancelled && err) {
+        // eslint-disable-next-line no-console -- 자동 로그인 실패 시 원인 확인용
+        console.warn('[auth] 자동 로그인 실패:', err);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [login]);
 
   return (
     <AuthContext.Provider value={{
