@@ -1,9 +1,12 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { authApi } from '../../api/auth';
+import { useThemeContext } from '../../contexts/ThemeContext';
+import { SunIcon, MoonIcon } from '../../components/shared/icons';
 
 export default function LoginPage() {
   const navigate = useNavigate();
+  const { theme, toggleTheme } = useThemeContext();
   const [id, setId] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -44,31 +47,42 @@ export default function LoginPage() {
 
   return (
     <div className="login-page">
+      <button
+        type="button"
+        className="login-theme-toggle"
+        aria-label={theme === 'light' ? '다크 모드' : '라이트 모드'}
+        title={theme === 'light' ? '다크 모드' : '라이트 모드'}
+        onClick={toggleTheme}
+      >
+        {theme === 'light' ? <MoonIcon /> : <SunIcon />}
+      </button>
+
       {/* 좌측 비주얼 */}
       <div className="login-visual">
         <div className="login-visual-bg" />
-        <div className="login-visual-footer">
-          <span>대표 황욱이 &nbsp;|&nbsp; 사업장 주소</span>
-          <span>사업자등록번호 111-222-33333 &nbsp;|&nbsp; 통신판매업신고번호 111-222-33333</span>
-        </div>
       </div>
 
       {/* 우측 로그인 폼 */}
       <div className="login-body">
         <form className="login-card" onSubmit={handleSubmit}>
-          <img src="/logo.svg" alt="ROOT" className="login-logo-img" />
+          <img
+            src={theme === 'light' ? '/logo-light.svg' : '/logo.svg'}
+            alt="ROOT"
+            className="login-logo-img"
+          />
 
           <div className="login-field">
             <div className="login-input-wrap">
-              <span className="material-symbols-rounded login-input-icon">alternate_email</span>
               <input
+                id="login-id"
                 className="login-input"
                 type="text"
                 value={id}
                 onChange={(e) => { setId(e.target.value); setError(''); }}
-                placeholder="아이디"
+                placeholder=" "
                 autoFocus
               />
+              <label htmlFor="login-id" className="login-input-label">아이디</label>
               {id && (
                 <button type="button" className="login-input-clear" onClick={() => setId('')}>
                   <span className="material-symbols-rounded">cancel</span>
@@ -79,14 +93,15 @@ export default function LoginPage() {
 
           <div className="login-field">
             <div className="login-input-wrap">
-              <span className="material-symbols-rounded login-input-icon">lock</span>
               <input
+                id="login-pw"
                 className="login-input"
                 type="password"
                 value={password}
                 onChange={(e) => { setPassword(e.target.value); setError(''); }}
-                placeholder="비밀번호"
+                placeholder=" "
               />
+              <label htmlFor="login-pw" className="login-input-label">비밀번호</label>
               {password && (
                 <button type="button" className="login-input-clear" onClick={() => setPassword('')}>
                   <span className="material-symbols-rounded">cancel</span>

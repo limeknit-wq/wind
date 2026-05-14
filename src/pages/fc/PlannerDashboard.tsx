@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { ShieldCrossIcon, VehicleCarIcon, PiggyBankIcon } from '../../components/shared/icons';
+import PlannerTopBar from '../../components/fc/PlannerTopBar';
 
 export default function PlannerDashboard() {
   const navigate = useNavigate();
@@ -12,6 +13,13 @@ export default function PlannerDashboard() {
 
   return (
     <div className="pd">
+      <PlannerTopBar
+        breadcrumb={[{ label: '대시보드' }]}
+        onCartClick={() => navigate('/planner/cart')}
+        onNotificationClick={() => navigate('/planner/notice')}
+      />
+
+      <div className="pd-body">
       {/* ── 1. Greeting ── */}
       <div className="pd-greet">
         <div>
@@ -333,6 +341,7 @@ export default function PlannerDashboard() {
       <button className="pd-chatbot-fab">
         <span className="material-symbols-rounded">smart_toy</span>
       </button>
+      </div>
     </div>
   );
 }

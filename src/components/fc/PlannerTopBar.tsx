@@ -1,5 +1,22 @@
 import { Fragment } from 'react';
-import { SearchIcon, CartIcon, BellIcon } from '../shared/icons';
+import { useThemeContext } from '../../contexts/ThemeContext';
+
+function SunIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+    </svg>
+  );
+}
+
+function MoonIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+    </svg>
+  );
+}
 
 export interface PlannerTopBarBreadcrumbItem {
   label: string;
@@ -184,6 +201,7 @@ export default function PlannerTopBar({
   showNotification = true,
 }: PlannerTopBarProps) {
   const isMay = new Date().getMonth() === 4;
+  const { theme, toggleTheme } = useThemeContext();
   return (
     <div className="fc-topbar">
       {isMay && <MayFamilyMonthDecoration />}
@@ -213,9 +231,20 @@ export default function PlannerTopBar({
               value={searchValue ?? ''}
               onChange={(e) => onSearchChange?.(e.target.value)}
             />
-            <span className="fc-topbar-search-icon"><SearchIcon /></span>
+            <span
+              className="fc-topbar-search-icon"
+              style={{ WebkitMaskImage: 'url(/header/header_search.svg)', maskImage: 'url(/header/header_search.svg)' }}
+            />
           </div>
         )}
+        <button
+          className="fc-topbar-icon-btn"
+          aria-label={theme === 'light' ? '다크 모드' : '라이트 모드'}
+          title={theme === 'light' ? '다크 모드' : '라이트 모드'}
+          onClick={toggleTheme}
+        >
+          {theme === 'light' ? <MoonIcon /> : <SunIcon />}
+        </button>
         {showCart && (
           <button
             className={
@@ -226,7 +255,10 @@ export default function PlannerTopBar({
             aria-label="장바구니"
             onClick={onCartClick}
           >
-            <CartIcon />
+            <span
+              className="fc-topbar-icon-img"
+              style={{ WebkitMaskImage: 'url(/header/header_cart.svg)', maskImage: 'url(/header/header_cart.svg)' }}
+            />
             {cartCount !== undefined && (
               <span className="fc-topbar-badge">{cartCount}</span>
             )}
@@ -238,7 +270,10 @@ export default function PlannerTopBar({
             aria-label="알림"
             onClick={onNotificationClick}
           >
-            <BellIcon />
+            <span
+              className="fc-topbar-icon-img"
+              style={{ WebkitMaskImage: 'url(/header/header_notification.svg)', maskImage: 'url(/header/header_notification.svg)' }}
+            />
           </button>
         )}
       </div>

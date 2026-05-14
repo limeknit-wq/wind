@@ -9,6 +9,16 @@ import type {
   PlannerInquiryDetail,
   PlannerInquiryWriteRequest,
   PlannerInquiryReplyWriteRequest,
+  PlannerPaymentPrepareRequest,
+  PlannerPaymentPrepareResponse,
+  PlannerPaymentConfirmRequest,
+  PlannerPaymentCancelRequest,
+  PlannerPaymentDetail,
+  PlannerPaymentListItem,
+  PlannerPaymentPurpose,
+  PlannerPaymentStatus,
+  PlannerPointBalance,
+  PlannerPointLedgerItem,
 } from '../types';
 
 /** metadata(JSON) + files(File[])를 multipart FormData로 묶음. */
@@ -119,5 +129,48 @@ export const plannerApi = {
     /** 전체 첨부 zip 다운로드. */
     fileDownloadAll: (inquiryId: number) =>
       apiClient.get(`/v1/fc/inquiries/${inquiryId}/files/download-all`, { responseType: 'blob' }),
+  },
+
+  // ── 결제 (토스페이먼츠 위젯 v2) ──
+  payment: {
+    /** 결제 준비 — orderId 생성 + 금액 서버 보관 (변조 방지). */
+    prepare: (body: PlannerPaymentPrepareRequest) =>
+      apiClient.post<PlannerPaymentPrepareResponse>('/v1/fc/payments/prepare', body),
+
+    /** 결제 승인 — successUrl 도달 후 호출. paymentKey/orderId/amount 그대로 전달. */
+    confirm: (body: PlannerPaymentConfirmRequest) =>
+      apiClient.post<PlannerPaymentDetail>('/v1/fc/payments/confirm', body),
+
+    /** 결제 실패 콜백 기록 — failUrl 도달 후 호출. */
+    recordFail: (orderId: string, code?: string, message?: string) =>
+      apiClient.post<null>('/v1/fc/payments/fail', null, {
+        params: { orderId, ...(code ? { code } : {}), ...(message ? { message } : {}) },
+      }),
+
+    /** 결제 취소 (전체/부분). 가상계좌는 refundReceiveAccount 필수. */
+    cancel: (orderId: string, body: PlannerPaymentCancelRequest) =>
+      apiClient.post<PlannerPaymentDetail>(`/v1/fc/payments/${orderId}/cancel`, body),
+
+    /** 결제 단건 조회. */
+    getDetail: (orderId: string) =>
+      apiClient.get<PlannerPaymentDetail>(`/v1/fc/payments/${orderId}`),
+
+    /** 결제 이력 (페이지네이션). */
+    getList: (params?: {
+      purpose?: PlannerPaymentPurpose;
+      status?: PlannerPaymentStatus;
+      page?: number;
+      size?: number;
+    }) => apiClient.get<PageResponse<PlannerPaymentListItem>>('/v1/fc/payments', { params }),
+  },
+
+  // ── 포인트 ──
+  points: {
+    /** 현재 잔액. */
+    getBalance: () => apiClient.get<PlannerPointBalance>('/v1/fc/points/balance'),
+
+    /** 거래 이력 (페이지네이션, 최신순). */
+    getLedger: (params?: { page?: number; size?: number }) =>
+      apiClient.get<PageResponse<PlannerPointLedgerItem>>('/v1/fc/points/ledger', { params }),
   },
 };

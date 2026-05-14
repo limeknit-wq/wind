@@ -104,7 +104,11 @@ export default function PlannerDevTestConsultation() {
       lat: 37.5666,
       label: '서울특별시 중구 세종대로 110 (서울시청)',
     });
-    setEnd(null);
+    setEnd({
+      lng: 127.0366,
+      lat: 37.5000,
+      label: '서울특별시 강남구 테헤란로 152 (강남파이낸스센터)',
+    });
     setResult(null);
     setError(null);
     const sample: RouteWaypoint[] = [
