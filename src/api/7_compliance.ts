@@ -242,4 +242,16 @@ export const complianceApi = {
   /** 이해관계계약 조회 */
   getInterestContract: (params?: { storeCode?: string; page?: number; size?: number }) =>
     apiClient.get('/v1/compliance/generic/interest-contract', { params }),
+
+  /** 모집자수금자상이 조회 */
+  getRecruiterCollectorDiff: (params?: { storeCode?: string; insuranceCompanyCode?: string; page?: number; size?: number }) =>
+    apiClient.get('/v1/compliance/generic/recruiter-collector-diff', { params }),
+
+  /** 인사유의자 조회 */
+  getHrCautionPerson: (params?: { storeCode?: string; page?: number; size?: number }) =>
+    apiClient.get('/v1/compliance/generic/hr-caution-person', { params }),
+
+  /** 계약다건설계사 조회 */
+  getContractMulti: (params?: { storeCode?: string; baseMonth?: string; employeeCode?: string; page?: number; size?: number }) =>
+    apiClient.get('/v1/compliance/monitoring/contract-multi', { params }),
 };

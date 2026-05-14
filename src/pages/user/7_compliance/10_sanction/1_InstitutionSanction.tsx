@@ -8,13 +8,15 @@ import { complianceApi } from '../../../../api/7_compliance';
 import { SANCTION_INSTITUTION_OPTIONS, SANCTION_TYPE_OPTIONS, SANCTION_STATUS_OPTIONS } from '../../../../constants/options';
 
 const columns = [
+  { key: 'serialNumber', label: '일련번호' },
   { key: 'colUnnamed', label: '기관명' },
   { key: 'sanctionCategory', label: '제재종류' },
+  { key: 'classification', label: '분류' },
+  { key: 'detail', label: '상세' },
   { key: 'relatedEmployeeCode', label: '대상자' },
-  { key: 'Classification', label: '제재사유' },
   { key: 'receptionDate', label: '제재일' },
-  { key: 'sanctionDetailType', label: '해제일' },
-  { key: 'remarks', label: '상태' },
+  { key: 'sanctionDetailType', label: '제재유형상세' },
+  { key: 'remarks', label: '비고' },
 ];
 
 export default function InstitutionSanction() {

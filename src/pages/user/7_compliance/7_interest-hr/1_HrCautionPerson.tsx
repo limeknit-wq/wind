@@ -8,14 +8,15 @@ import { HR_CAUTION_STATUS_OPTIONS } from '../../../../constants/options';
 import { complianceApi } from '../../../../api/7_compliance';
 
 const columns = [
-  { key: 'buName', label: '사업단' },
-  { key: 'branchName', label: '지점' },
-  { key: 'empCode', label: '사원코드' },
-  { key: 'empName', label: '사원명' },
-  { key: 'cautionReason', label: '유의사유' },
-  { key: 'registerDate', label: '등록일' },
-  { key: 'releaseDate', label: '해제일' },
-  { key: 'status', label: '상태' },
+  { key: 'baseMonth', label: '기준년월' },
+  { key: 'employeeCode', label: '사원코드' },
+  { key: 'registration', label: '등록사유' },
+  { key: 'registrationAlt', label: '사유등록대상년월' },
+  { key: 'remarks', label: '비고' },
+  { key: 'registerEmployeeCode', label: '등록사원코드' },
+  { key: 'registerDate', label: '등록일자' },
+  { key: 'modifyEmployeeCode', label: '수정사원코드' },
+  { key: 'modifyDate', label: '수정일자' },
 ];
 
 export default function HrCautionPerson() {
@@ -26,7 +27,7 @@ export default function HrCautionPerson() {
   const [totalPages, setTotalPages] = useState(0);
 
   const fetchData = (page = 0) => {
-    complianceApi.getHighAmountLapse({
+    complianceApi.getHrCautionPerson({
       storeCode: getStoreCode(orgValues), page, size: 20 }).then((res) => {
       const result = res.data as any;
       setData(result.content ?? result);

@@ -8,13 +8,21 @@ import { ALL_INSURANCE_OPTIONS } from '../../../../constants/options';
 import { complianceApi } from '../../../../api/7_compliance';
 
 const columns = [
-  { key: 'buName', label: '사업단' },
-  { key: 'branchName', label: '지점' },
-  { key: 'empCode', label: '사원코드' },
-  { key: 'empName', label: '사원명' },
-  { key: 'contractCount', label: '계약건수' },
-  { key: 'premiumTotal', label: '보험료합계' },
-  { key: 'period', label: '기간' },
+  { key: 'baseMonth', label: '기준년월' },
+  { key: 'relatedEmployeeCode', label: '관련사원코드' },
+  { key: 'yn', label: '등록여부' },
+  { key: 'currentMonth_Count', label: '당월건수' },
+  { key: 'currentMonth_Premium', label: '당월보험료' },
+  { key: 'previousMonth_Count', label: '전월건수' },
+  { key: 'previousMonth_Premium', label: '전월보험료' },
+  { key: 'previousMonth_Count2', label: '전전월건수' },
+  { key: 'previousMonth_Premium2', label: '전전월보험료' },
+  { key: 'count', label: '종신건수' },
+  { key: 'premium', label: '종신보험료' },
+  { key: 'countRate', label: '건수비율' },
+  { key: 'premiumRate', label: '보험료비율' },
+  { key: 'guaranteeInsurance', label: '보증보험' },
+  { key: 'rmsgrade', label: 'RMS등급' },
 ];
 
 export default function MultiContractAgent() {
@@ -25,7 +33,7 @@ export default function MultiContractAgent() {
   const [totalPages, setTotalPages] = useState(0);
 
   const fetchData = (page = 0) => {
-    complianceApi.getDuplicateContracts({
+    complianceApi.getContractMulti({
       storeCode: getStoreCode(orgValues), page, size: 20 }).then((res) => {
       const result = res.data as any;
       setData(result.content ?? result);

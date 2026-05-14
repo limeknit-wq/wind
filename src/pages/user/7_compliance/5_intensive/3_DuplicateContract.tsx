@@ -8,14 +8,25 @@ import { complianceApi } from '../../../../api/7_compliance';
 import { ALL_INSURANCE_OPTIONS } from '../../../../constants/options';
 
 const columns = [
-  { key: 'baseMonth', label: '사업단' },
-  { key: 'Yn', label: '지점' },
-  { key: 'relatedEmployeeCode', label: '사원코드' },
-  { key: 'registerEmployeeCode', label: '사원명' },
-  { key: 'rMSGrade', label: '보험사' },
-  { key: 'currentMonth_Count', label: '증권번호' },
-  { key: 'currentMonth_Premium', label: '계약자' },
-  { key: 'Premium', label: '보험료' },
+  { key: 'baseMonth', label: '기준년월' },
+  { key: 'progressStatus', label: '진행상태' },
+  { key: 'category', label: '구분' },
+  { key: 'collectionEmployeeCode', label: '수금사원코드' },
+  { key: 'collectionSubBranchCode', label: '지점코드' },
+  { key: 'directStoreCode', label: '점포코드' },
+  { key: 'contractorName', label: '계약자명' },
+  { key: 'contractor', label: '계약자코드' },
+  { key: 'contractCount', label: '계약건수' },
+  { key: 'normal', label: '정상' },
+  { key: 'lapsed', label: '실효' },
+  { key: 'cancelled', label: '해지' },
+  { key: 'withdrawn', label: '철회' },
+  { key: 'returned', label: '반송' },
+  { key: 'terminated', label: '소멸' },
+  { key: 'previousMonth', label: '전월' },
+  { key: 'previousMonth2', label: '전전월' },
+  { key: 'hrCautionYn', label: '인사유의여부' },
+  { key: 'reasonRegistration', label: '사유등록' },
 ];
 
 export default function DuplicateContract() {

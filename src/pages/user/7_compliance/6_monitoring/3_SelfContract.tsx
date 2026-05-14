@@ -8,14 +8,26 @@ import { complianceApi } from '../../../../api/7_compliance';
 import { ALL_INSURANCE_OPTIONS } from '../../../../constants/options';
 
 const columns = [
-  { key: 'baseMonth', label: '사업단' },
-  { key: 'registration', label: '지점' },
-  { key: 'employeeCode', label: '사원코드' },
-  { key: 'registerEmployeeCode', label: '사원명' },
-  { key: 'insuranceCompanyCode', label: '보험사' },
-  { key: 'policyNumber', label: '증권번호' },
-  { key: 'Registration', label: '계약자' },
-  { key: 'remarks', label: '보험료' },
+  { key: 'baseMonth', label: '기준년월' },
+  { key: 'recruitEmployeeCode', label: '모집사원코드' },
+  { key: 'directStore', label: '점포코드' },
+  { key: 'registrationYn', label: '등록여부' },
+  { key: 'reasonYn', label: '사유여부' },
+  { key: 'currentMonthContractCount', label: '당월계약건수' },
+  { key: 'currentMonthContractPremium', label: '당월계약보험료' },
+  { key: 'lifeInsuranceCount', label: '생보건수' },
+  { key: 'lifeInsurancePremium', label: '생보보험료' },
+  { key: 'nonLifeInsuranceCount', label: '손보건수' },
+  { key: 'nonLifeInsurancePremium', label: '손보보험료' },
+  { key: 'totalCount', label: '총건수' },
+  { key: 'totalPremium', label: '총보험료' },
+  { key: 'currentMonthRateCount', label: '당월비율건수' },
+  { key: 'currentMonthRatePremium', label: '당월비율보험료' },
+  { key: 'previousMonthRateCount', label: '전월비율건수' },
+  { key: 'previousMonthRatePremium', label: '전월비율보험료' },
+  { key: 'twoMonthsAgoRateCount', label: '전전월비율건수' },
+  { key: 'twoMonthsAgoRatePremium', label: '전전월비율보험료' },
+  { key: 'yn3', label: '비고' },
 ];
 
 export default function SelfContract() {

@@ -7,13 +7,24 @@ import { OrgFilter, DateRangeFilter, SearchInput , getStoreCode } from '../../..
 import { complianceApi } from '../../../../api/7_compliance';
 
 const columns = [
-  { key: 'baseMonth', label: '사업단' },
-  { key: 'progressStatus', label: '지점' },
+  { key: 'baseMonth', label: '기준년월' },
+  { key: 'progressStatus', label: '진행상태' },
   { key: 'relatedEmployeeCode', label: '사원코드' },
-  { key: 'registerEmployeeCode', label: '사원명' },
-  { key: 'col3', label: '입사일' },
-  { key: 'col6', label: '최종계약일' },
-  { key: 'Count_CurrentMonth', label: '비가동기간' },
+  { key: 'yn', label: '등록여부' },
+  { key: 'col3', label: '사원명' },
+  { key: 'col32', label: '입사일' },
+  { key: 'col33', label: '직급' },
+  { key: 'col6', label: '사업단' },
+  { key: 'col62', label: '지점' },
+  { key: 'col63', label: '센터' },
+  { key: 'count_CurrentMonth', label: '당월건수' },
+  { key: 'count_M1', label: '1개월전' },
+  { key: 'count_M2', label: '2개월전' },
+  { key: 'count_M3', label: '3개월전' },
+  { key: 'count_M4', label: '4개월전' },
+  { key: 'count_M5', label: '5개월전' },
+  { key: 'count_M6', label: '6개월전' },
+  { key: 'registration', label: '등록' },
 ];
 
 export default function InactiveAgent() {

@@ -8,13 +8,25 @@ import { complianceApi } from '../../../../api/7_compliance';
 import { RMS_GRADE_OPTIONS } from '../../../../constants/options';
 
 const columns = [
-  { key: 'accyymm', label: '사업단' },
-  { key: 'cdBranch', label: '지점' },
-  { key: 't01F01', label: '사원코드' },
-  { key: 't01F02', label: '사원명' },
-  { key: 't01F03', label: 'RMS등급' },
-  { key: 't01F04', label: '점수' },
-  { key: 't01F05', label: '평가일' },
+  { key: 'applyMonth', label: '적용년월' },
+  { key: 'employeeCode', label: '사원코드' },
+  { key: 'employeeName', label: '사원명' },
+  { key: 'evaluationGrade', label: 'RMS등급' },
+  { key: 'riskTotal', label: '위험총점' },
+  { key: 'baseRisk', label: '기본위험' },
+  { key: 'residualRisk', label: '잔여위험' },
+  { key: 'termWholeLife', label: '정기/종신' },
+  { key: 'lifeNonLifeTotal', label: '생손보합계' },
+  { key: 'overdueRate', label: '연체율' },
+  { key: 'overdue', label: '연체' },
+  { key: 'nonMaintenanceTotal', label: '비유지합계' },
+  { key: 'nonMaintenanceRateWeight', label: '비유지율가중치' },
+  { key: 'endDateRatio', label: '소멸율' },
+  { key: 'endDateWeight', label: '소멸가중치' },
+  { key: 'tenureMonths', label: '재직개월' },
+  { key: 'tenureMonthWeight', label: '재직가중치' },
+  { key: 'guaranteeAmount', label: '보증금액' },
+  { key: 'previousMonthManagementYn', label: '전월관리여부' },
 ];
 
 export default function Result() {

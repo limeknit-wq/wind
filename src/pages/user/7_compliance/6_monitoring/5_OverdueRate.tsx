@@ -7,13 +7,59 @@ import { OrgFilter, DateRangeFilter, SearchInput , getStoreCode } from '../../..
 import { complianceApi } from '../../../../api/7_compliance';
 
 const columns = [
-  { key: 'buName', label: '사업단' },
-  { key: 'branchName', label: '지점' },
-  { key: 'empCode', label: '사원코드' },
-  { key: 'empName', label: '사원명' },
-  { key: 'overdueCount', label: '연체건수' },
-  { key: 'overdueAmount', label: '연체금액' },
-  { key: 'overdueRate', label: '연체율' },
+  { key: 'baseMonth', label: '기준년월', width: 90 },
+  { key: 'employeeCode', label: '사원코드', width: 100 },
+  { key: 'insuranceCompanyCode', label: '보험사코드', width: 100 },
+  {
+    key: 'm0Group', label: 'M0',
+    children: [
+      { key: 'm0', label: '모집고', width: 80 },
+      { key: 'm0_Maintenance', label: '유지고', width: 80 },
+      { key: 'm0_OverdueRate', label: '연체율', width: 80 },
+    ],
+  },
+  {
+    key: 'm1Group', label: 'M1',
+    children: [
+      { key: 'm1', label: '모집고', width: 80 },
+      { key: 'm1_Maintenance', label: '유지고', width: 80 },
+      { key: 'm1_OverdueRate', label: '연체율', width: 80 },
+    ],
+  },
+  {
+    key: 'm2Group', label: 'M2',
+    children: [
+      { key: 'm2', label: '모집고', width: 80 },
+      { key: 'm2_Maintenance', label: '유지고', width: 80 },
+      { key: 'm2_OverdueRate', label: '연체율', width: 80 },
+    ],
+  },
+  {
+    key: 'm3Group', label: 'M3',
+    children: [
+      { key: 'm3', label: '모집고', width: 80 },
+      { key: 'm3_Maintenance', label: '유지고', width: 80 },
+      { key: 'm3_OverdueRate', label: '연체율', width: 80 },
+    ],
+  },
+  {
+    key: 'm4Group', label: 'M4',
+    children: [
+      { key: 'm4', label: '모집고', width: 80 },
+      { key: 'm4_Maintenance', label: '유지고', width: 80 },
+      { key: 'm4_OverdueRate', label: '연체율', width: 80 },
+    ],
+  },
+  {
+    key: 'm5Group', label: 'M5',
+    children: [
+      { key: 'm5', label: '모집고', width: 80 },
+      { key: 'm5_Maintenance', label: '유지고', width: 80 },
+      { key: 'm5_OverdueRate', label: '연체율', width: 80 },
+    ],
+  },
+  { key: 'registerEmployeeCode', label: '등록사원코드', width: 100 },
+  { key: 'registerDate', label: '등록일자', width: 100 },
 ];
 
 export default function OverdueRate() {

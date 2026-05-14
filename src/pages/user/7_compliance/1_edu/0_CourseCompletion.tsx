@@ -2,189 +2,178 @@ import { useState, useCallback } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
-import { SelectFilter, DateRangeFilter, TextFilter } from '../../../../components/shared/FilterField';
+import { OrgFilter, DateRangeFilter, SelectFilter, TextFilter, getStoreCode } from '../../../../components/shared/FilterField';
 import { complianceApi } from '../../../../api/7_compliance';
-import { EDUCATION_TYPE_OPTIONS } from '../../../../constants/options';
 
-/* ── 상단 교육현황 조회표 컬럼 ── */
-const summaryColumns = [
-  { key: 'educationType', label: '교육형태', width: 100 },
-  { key: 'education2', label: '교육일시', width: 120 },
+/* ── 상단: 교육일정 리스트 컬럼 (txt 기준) ── */
+const scheduleColumns = [
   { key: 'educationCourseName', label: '교육과정명', width: 200 },
+  { key: 'educationType', label: '교육유형', width: 100 },
+  { key: 'educationTarget', label: '교육대상', width: 100 },
   {
-    key: 'attendance',
-    label: '교육참석인원',
+    key: 'educationSchedule',
+    label: '교육일정',
     children: [
-      { key: 'attendAll', label: '전체', width: 60 },
-      { key: 'attendComplete', label: '이수', width: 60 },
-      { key: 'attendIncomplete', label: '미이수', width: 60 },
+      { key: 'educationRegisterDate', label: '교육등록일', width: 110 },
+      { key: 'educationStartDate', label: '교육시작일', width: 110 },
+      { key: 'educationEndDate', label: '교육종료일', width: 110 },
+      { key: 'resultSubmitDeadline', label: '결과제출마감일', width: 120 },
     ],
   },
-  {
-    key: 'completionGroup',
-    label: '교육이수현황',
-    children: [
-      { key: 'completeCount', label: '이수', width: 60 },
-      { key: 'incompleteCount', label: '미이수', width: 60 },
-      { key: 'exemptCount', label: '면제', width: 60 },
-    ],
-  },
-  { key: 'education5', label: '교육강사', width: 100 },
-  { key: 'remarks', label: '비고', width: 120 },
+  { key: 'educationMaterial', label: '교육자료', width: 100 },
+  { key: 'educationInstructor', label: '교육강사', width: 100 },
+  { key: 'completionStatus', label: '완료현황', width: 100 },
+  { key: 'remarks', label: '비고', width: 150 },
 ];
 
-/* ── 하단 교육기관별 목록 컬럼 ── */
-const detailColumns = [
-  { key: 'serialNumber', label: '번호', width: 60 },
-  { key: 'employeeCode', label: '사원코드', width: 100 },
-  { key: 'educationType', label: '교육형태', width: 100 },
+/* ── 하단: 사업단/지점 정보 컬럼 (txt 기준) ── */
+const branchColumns = [
+  { key: 'checkbox', label: '', width: 40 },
+  { key: 'progressStatus', label: '진행상태', width: 80 },
   { key: 'educationCourseName', label: '교육과정명', width: 200 },
-  { key: 'education2', label: '교육일시', width: 120 },
-  { key: 'trainingCompletedYn', label: '이수여부', width: 80 },
-  { key: 'completionFileName', label: '이수확인파일', width: 150 },
+  {
+    key: 'branchInfo',
+    label: '지점정보',
+    children: [
+      { key: 'buName', label: '사업단명', width: 120 },
+      { key: 'hqName', label: '본부명', width: 120 },
+      { key: 'branchName', label: '지점명', width: 120 },
+      { key: 'blank1', label: '', width: 60 },
+    ],
+  },
+  { key: 'headcount', label: '재적인원(명)', width: 100 },
+  { key: 'completionCount', label: '교육수료인원(명)', width: 120 },
+  { key: 'completionRate', label: '교육이수율(%)', width: 110 },
+  {
+    key: 'reportGroup',
+    label: '교육결과보고서',
+    children: [
+      { key: 'reportFileName', label: '파일명', width: 200 },
+      { key: 'reportUpload', label: '등록', width: 80 },
+    ],
+  },
+  { key: 'remarks2', label: '비고', width: 150 },
+  { key: 'hqApprovalDate', label: '본사승인일', width: 110 },
 ];
 
 export default function CourseCompletion() {
   /* ── 필터 상태 ── */
-  const [educationType, setEducationType] = useState('');
+  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
   const [startDate, setStartDate] = useState('2022-01-01');
-  const [endDate, setEndDate] = useState('2022-01-31');
-  const [courseTitle, setCourseTitle] = useState('');
-  const [completionMin, setCompletionMin] = useState('');
+  const [endDate, setEndDate] = useState('2022-06-30');
+  const [educationType, setEducationType] = useState('');
+  const [courseKeyword, setCourseKeyword] = useState('');
 
-  /* ── 상단 교육현황 조회표 ── */
-  const [courses, setCourses] = useState<any[]>([]);
-  const [courseTotalCount, setCourseTotalCount] = useState(0);
-  const [coursePage, setCoursePage] = useState(0);
-  const [courseTotalPages, setCourseTotalPages] = useState(0);
+  /* ── 상단 교육일정 리스트 ── */
+  const [schedules, setSchedules] = useState<any[]>([]);
+  const [scheduleTotalCount, setScheduleTotalCount] = useState(0);
+  const [schedulePage, setSchedulePage] = useState(0);
+  const [scheduleTotalPages, setScheduleTotalPages] = useState(0);
 
-  /* ── 하단 교육기관별 목록 ── */
-  const [completions, setCompletions] = useState<any[]>([]);
-  const [completionTotalCount, setCompletionTotalCount] = useState(0);
-  const [completionPage, setCompletionPage] = useState(0);
-  const [completionTotalPages, setCompletionTotalPages] = useState(0);
+  /* ── 하단 사업단/지점 정보 ── */
+  const [branches, setBranches] = useState<any[]>([]);
+  const [branchTotalCount, setBranchTotalCount] = useState(0);
+  const [branchPage, setBranchPage] = useState(0);
+  const [branchTotalPages, setBranchTotalPages] = useState(0);
 
-  /* ── 탭 상태 ── */
-  const [activeTab, setActiveTab] = useState('attendance');
-
-  const fetchCourses = useCallback(
+  const fetchSchedules = useCallback(
     async (fetchPage?: number) => {
       try {
         const res = await complianceApi.getCourses({
+          storeCode: getStoreCode(orgValues),
           educationType: educationType || undefined,
           startDate: startDate || undefined,
           endDate: endDate || undefined,
-          keyword: courseTitle || undefined,
-          page: fetchPage ?? coursePage,
+          keyword: courseKeyword || undefined,
+          page: fetchPage ?? schedulePage,
           size: 20,
         });
         const result = res.data as any;
         const content = result?.content ?? [];
-        setCourses(content);
-        setCourseTotalCount(result?.totalElements ?? content.length);
-        setCourseTotalPages(result?.totalPages ?? 1);
+        setSchedules(content);
+        setScheduleTotalCount(result?.totalElements ?? content.length);
+        setScheduleTotalPages(result?.totalPages ?? 1);
       } catch {
-        setCourses([]);
-        setCourseTotalCount(0);
-        setCourseTotalPages(0);
+        setSchedules([]);
+        setScheduleTotalCount(0);
+        setScheduleTotalPages(0);
       }
     },
-    [educationType, startDate, endDate, courseTitle, coursePage],
+    [orgValues, educationType, startDate, endDate, courseKeyword, schedulePage],
   );
 
-  const fetchCompletions = useCallback(
+  const fetchBranches = useCallback(
     async (fetchPage?: number) => {
       try {
         const res = await complianceApi.getCompletionStatus({
-          page: fetchPage ?? completionPage,
+          storeCode: getStoreCode(orgValues),
+          page: fetchPage ?? branchPage,
           size: 20,
         });
         const result = res.data as any;
         const content = result?.content ?? [];
-        setCompletions(content);
-        setCompletionTotalCount(result?.totalElements ?? content.length);
-        setCompletionTotalPages(result?.totalPages ?? 1);
+        setBranches(content);
+        setBranchTotalCount(result?.totalElements ?? content.length);
+        setBranchTotalPages(result?.totalPages ?? 1);
       } catch {
-        setCompletions([]);
-        setCompletionTotalCount(0);
-        setCompletionTotalPages(0);
+        setBranches([]);
+        setBranchTotalCount(0);
+        setBranchTotalPages(0);
       }
     },
-    [completionPage],
+    [orgValues, branchPage],
   );
 
   const handleSearch = () => {
-    setCoursePage(0);
-    setCompletionPage(0);
-    fetchCourses(0);
-    fetchCompletions(0);
+    setSchedulePage(0);
+    setBranchPage(0);
+    fetchSchedules(0);
+    fetchBranches(0);
   };
 
   return (
     <div className="page-content">
       <FilterArea onSearch={handleSearch} showExcel>
         <FilterRow>
-          <SelectFilter
-            label="구분"
-            options={EDUCATION_TYPE_OPTIONS}
-            value={educationType}
-            onChange={setEducationType}
-          />
+          <OrgFilter values={orgValues} onChange={setOrgValues} />
+        </FilterRow>
+        <FilterRow>
           <DateRangeFilter
-            label="기간"
+            label="교육등록일"
             startDate={startDate}
             endDate={endDate}
             onStartDateChange={setStartDate}
             onEndDateChange={setEndDate}
           />
-          <TextFilter label="교육제목" value={courseTitle} onChange={setCourseTitle} placeholder="교육과정명" />
-        </FilterRow>
-        <FilterRow>
-          <TextFilter label="교육수료 기준" value={completionMin} onChange={setCompletionMin} type="number" width={60} min={0} />
-          <span className="filter-label">건 이상</span>
+          <TextFilter label="교육과정" value={courseKeyword} onChange={setCourseKeyword} placeholder="교육과정명" />
         </FilterRow>
       </FilterArea>
 
-      {/* ── 상단 교육현황 조회표 ── */}
-      <div className="toggle-tabs mt-2">
-        <button className={`btn btn-sm${activeTab === 'attendance' ? ' btn-primary' : ''}`} onClick={() => setActiveTab('attendance')}>
-          교육참석현황
-        </button>
-        <button className={`btn btn-sm${activeTab === 'completion' ? ' btn-primary' : ''}`} onClick={() => setActiveTab('completion')}>
-          교육이수현황
-        </button>
-        <button className={`btn btn-sm${activeTab === 'incomplete' ? ' btn-primary' : ''}`} onClick={() => setActiveTab('incomplete')}>
-          미이수현황
-        </button>
-        <button className={`btn btn-sm${activeTab === 'all' ? ' btn-primary' : ''}`} onClick={() => setActiveTab('all')}>
-          교육참석/미이수/면제현황
-        </button>
-      </div>
-
+      {/* ── 상단: 교육일정 리스트 ── */}
       <DataTable
-        columns={summaryColumns}
-        data={courses}
-        title="교육현황 조회표"
-        totalCount={courseTotalCount}
-        currentPage={coursePage}
-        totalPages={courseTotalPages}
+        columns={scheduleColumns}
+        data={schedules}
+        title="교육일정 리스트"
+        totalCount={scheduleTotalCount}
+        currentPage={schedulePage}
+        totalPages={scheduleTotalPages}
         onPageChange={(p: number) => {
-          setCoursePage(p);
-          fetchCourses(p);
+          setSchedulePage(p);
+          fetchSchedules(p);
         }}
       />
 
-      {/* ── 하단 교육기관별 목록 ── */}
+      {/* ── 하단: 사업단/지점 정보 ── */}
       <DataTable
-        columns={detailColumns}
-        data={completions}
-        title="교육기관별 목록"
-        totalCount={completionTotalCount}
-        currentPage={completionPage}
-        totalPages={completionTotalPages}
+        columns={branchColumns}
+        data={branches}
+        title="사업단/지점 정보"
+        totalCount={branchTotalCount}
+        currentPage={branchPage}
+        totalPages={branchTotalPages}
         onPageChange={(p: number) => {
-          setCompletionPage(p);
-          fetchCompletions(p);
+          setBranchPage(p);
+          fetchBranches(p);
         }}
       />
     </div>

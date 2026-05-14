@@ -8,13 +8,19 @@ import { ALL_INSURANCE_OPTIONS } from '../../../../constants/options';
 import { complianceApi } from '../../../../api/7_compliance';
 
 const columns = [
-  { key: 'buName', label: '사업단' },
-  { key: 'branchName', label: '지점' },
-  { key: 'empCode', label: '사원코드' },
-  { key: 'empName', label: '사원명' },
-  { key: 'insuranceCompany', label: '보험사' },
-  { key: 'retention13', label: '13회차유지율' },
-  { key: 'retention25', label: '25회차유지율' },
+  { key: 'baseMonth', label: '기준년월' },
+  { key: 'employeeCode', label: '사원코드' },
+  { key: 'insuranceCompanyCode', label: '보험사코드' },
+  { key: 'policyNumber', label: '증권번호' },
+  { key: 'contractStatus', label: '계약상태' },
+  { key: 'collectionStatus', label: '수금상태' },
+  { key: 'contractDate', label: '계약일' },
+  { key: 'lastPaymentMonth', label: '최종납입월도' },
+  { key: 'lastPayDate', label: '최종납입일' },
+  { key: 'elapsedInstallment', label: '경과회차' },
+  { key: 'lastPaymentInstallment', label: '최종납입회차' },
+  { key: 'colUnnamed', label: '구분' },
+  { key: 'maintenance', label: '유지여부' },
 ];
 
 export default function RetentionDetail() {

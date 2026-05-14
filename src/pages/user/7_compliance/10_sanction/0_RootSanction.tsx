@@ -8,14 +8,15 @@ import { complianceApi } from '../../../../api/7_compliance';
 import { SANCTION_TYPE_OPTIONS, SANCTION_STATUS_OPTIONS } from '../../../../constants/options';
 
 const columns = [
-  { key: 'relatedEmployeeCode', label: '사원코드' },
-  { key: 'registerEmployeeCode', label: '사원명' },
-  { key: 'colUnnamed', label: '사업단' },
+  { key: 'serialNumber', label: '일련번호' },
+  { key: 'receptionDate', label: '접수일' },
+  { key: 'colUnnamed', label: '구분' },
   { key: 'sanctionCategory', label: '제재종류' },
-  { key: 'Classification', label: '제재사유' },
-  { key: 'receptionDate', label: '제재일' },
-  { key: 'sanctionDetailType', label: '해제일' },
-  { key: 'remarks', label: '상태' },
+  { key: 'classification', label: '분류' },
+  { key: 'detail', label: '상세' },
+  { key: 'sanctionDetailType', label: '제재유형상세' },
+  { key: 'relatedEmployeeCode', label: '관련사원코드' },
+  { key: 'remarks', label: '비고' },
 ];
 
 export default function RootSanction() {

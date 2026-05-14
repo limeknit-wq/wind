@@ -8,9 +8,11 @@ import { complianceApi } from '../../../../api/7_compliance';
 import { INDICATOR_GROUP_OPTIONS } from '../../../../constants/options';
 
 const columns = [
-  { key: 'accyymm', label: '지표명' },
-  { key: 'cdBranch', label: '현재가중치' },
-  { key: 't01F01', label: '변경가중치' },
+  { key: 'clCode', label: '분류코드' },
+  { key: 'subject', label: '지표그룹' },
+  { key: 'nmCode', label: '지표명' },
+  { key: 'cdCode', label: '코드' },
+  { key: 'strRelation1', label: '가중치' },
 ];
 
 export default function Weight() {

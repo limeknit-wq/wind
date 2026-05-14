@@ -1,33 +1,38 @@
-import { useState, useCallback} from 'react';
+import { useState, useCallback } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
-import { OrgFilter, DateRangeFilter, SelectFilter, TextFilter , getStoreCode } from '../../../../components/shared/FilterField';
+import { OrgFilter, DateRangeFilter, SelectFilter, SearchInput, getStoreCode } from '../../../../components/shared/FilterField';
 import { complianceApi } from '../../../../api/7_compliance';
-import { ALL_INSURANCE_OPTIONS, INCOMPLETE_SALES_TYPE_OPTIONS, INCOMPLETE_SALES_STATUS_OPTIONS } from '../../../../constants/options';
+import { ALL_INSURANCE_OPTIONS } from '../../../../constants/options';
 
+const PROCESSING_RESULT_OPTIONS = [
+  { value: '', label: '전체' },
+  { value: '수용', label: '수용' },
+  { value: '불수용', label: '불수용' },
+  { value: '종결', label: '종결' },
+];
+
+/* ── 그리드 컬럼 (백엔드 응답 필드 기준) ── */
 const columns = [
-  { key: 'processDate', label: '접수일', width: 90 },
-  { key: 'relatedEmployeeCode', label: '설계사코드', width: 90 },
+  { key: 'number', label: '번호', width: 60 },
+  { key: 'processDate', label: '처리일자', width: 100 },
+  { key: 'code', label: '코드', width: 80 },
+  { key: 'colUnnamed', label: '구분', width: 100 },
+  { key: 'relatedEmployeeCode', label: '관련사원코드', width: 100 },
+  { key: 'insuranceCompanyCode', label: '보험사코드', width: 100 },
   { key: 'policyNumber', label: '증권번호', width: 130 },
-  { key: 'insuranceCompanyCode', label: '보험사', width: 90 },
-  { key: 'Code', label: '보험종류', width: 90 },
-  { key: 'colUnnamed', label: '계약일자', width: 90 },
-  { key: 'remarks', label: '불완전사유', width: 200 },
-  { key: 'Number', label: '처리상태', width: 80 },
+  { key: 'remarks', label: '비고', width: 200 },
 ];
 
 export default function IncompleteSalesMgmt() {
-  /* ── 필터 상태 ── */
   const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
   const [startDate, setStartDate] = useState('2022-01-01');
-  const [endDate, setEndDate] = useState('2022-01-31');
-  const [insuranceCompany, setInsuranceCompany] = useState('ISR101');
-  const [salesType, setSalesType] = useState('');
-  const [salesStatus, setSalesStatus] = useState('');
-  const [agentName, setAgentName] = useState('');
+  const [endDate, setEndDate] = useState('2022-06-30');
+  const [insuranceCompany, setInsuranceCompany] = useState('');
+  const [processingResult, setProcessingResult] = useState('');
+  const [relatedEmployee, setRelatedEmployee] = useState('');
 
-  /* ── 테이블 상태 ── */
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
   const [page, setPage] = useState(0);
@@ -37,13 +42,11 @@ export default function IncompleteSalesMgmt() {
     async (fetchPage?: number) => {
       try {
         const res = await complianceApi.getImperfectSales({
-      storeCode: getStoreCode(orgValues),
+          storeCode: getStoreCode(orgValues),
           insuranceCompanyCode: insuranceCompany || undefined,
-          imperfectType: salesType || undefined,
-          imperfectStatus: salesStatus || undefined,
           startDate: startDate || undefined,
           endDate: endDate || undefined,
-          employeeCode: agentName || undefined,
+          employeeCode: relatedEmployee || undefined,
           page: fetchPage ?? page,
           size: 20,
         });
@@ -58,7 +61,7 @@ export default function IncompleteSalesMgmt() {
         setTotalPages(0);
       }
     },
-    [orgValues, startDate, endDate, insuranceCompany, salesType, salesStatus, agentName, page],
+    [orgValues, startDate, endDate, insuranceCompany, relatedEmployee, page],
   );
 
   const handleSearch = () => {
@@ -70,29 +73,28 @@ export default function IncompleteSalesMgmt() {
     <div className="page-content">
       <FilterArea onSearch={handleSearch} showExcel>
         <FilterRow>
-          <SelectFilter label="구분" options={INCOMPLETE_SALES_TYPE_OPTIONS} value={salesType} onChange={setSalesType} />
-          <SelectFilter label="상태" options={INCOMPLETE_SALES_STATUS_OPTIONS} value={salesStatus} onChange={setSalesStatus} />
-          <SelectFilter label="보험사" options={ALL_INSURANCE_OPTIONS} value={insuranceCompany} onChange={setInsuranceCompany} />
-        </FilterRow>
-        <FilterRow>
           <OrgFilter values={orgValues} onChange={setOrgValues} />
         </FilterRow>
         <FilterRow>
-          <TextFilter label="설계사" value={agentName} onChange={setAgentName} placeholder="설계사명 / 사원코드" />
+          <SearchInput value={relatedEmployee} onChange={setRelatedEmployee} placeholder="관련임직원" />
           <DateRangeFilter
-            label="기간"
+            label="접수일자"
             startDate={startDate}
             endDate={endDate}
             onStartDateChange={setStartDate}
             onEndDateChange={setEndDate}
           />
         </FilterRow>
+        <FilterRow>
+          <SelectFilter label="보험사" options={ALL_INSURANCE_OPTIONS} value={insuranceCompany} onChange={setInsuranceCompany} />
+          <SelectFilter label="처리결과" options={PROCESSING_RESULT_OPTIONS} value={processingResult} onChange={setProcessingResult} />
+        </FilterRow>
       </FilterArea>
 
       <DataTable
         columns={columns}
         data={data}
-        title="불완전판매현황(설계사별)"
+        title="불완전판매관리"
         totalCount={totalCount}
         currentPage={page}
         totalPages={totalPages}

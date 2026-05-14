@@ -8,14 +8,21 @@ import { complianceApi } from '../../../../api/7_compliance';
 import { ALL_INSURANCE_OPTIONS } from '../../../../constants/options';
 
 const columns = [
-  { key: 'performanceMonth', label: '사업단' },
-  { key: 'category', label: '지점' },
+  { key: 'performanceMonth', label: '업적년월' },
+  { key: 'category', label: '구분' },
   { key: 'employeeCode', label: '사원코드' },
-  { key: 'registerEmployeeCode', label: '사원명' },
-  { key: 'newContractCount', label: '계약일' },
-  { key: 'insuranceCompanyCode', label: '보험사' },
-  { key: 'insuranceTypeCode', label: '증권번호' },
-  { key: 'newContractPremium', label: '보험료' },
+  { key: 'insuranceCompanyCode', label: '보험사코드' },
+  { key: 'insuranceTypeCode', label: '보험종목코드' },
+  { key: 'newContractCount', label: '신계약건수' },
+  { key: 'newContractPremium', label: '신계약보험료' },
+  { key: 'countRate', label: '건수비율' },
+  { key: 'premiumRate', label: '보험료비율' },
+  { key: 'count', label: '전체건수' },
+  { key: 'count2', label: '전체건수2' },
+  { key: 'count3', label: '전체건수3' },
+  { key: 'premium', label: '전체보험료' },
+  { key: 'premium2', label: '전체보험료2' },
+  { key: 'premium3', label: '전체보험료3' },
 ];
 
 export default function MonthEndConcentrated() {

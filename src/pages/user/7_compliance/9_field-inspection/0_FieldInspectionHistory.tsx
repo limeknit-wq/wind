@@ -8,13 +8,20 @@ import { INSPECTION_TYPE_OPTIONS } from '../../../../constants/options';
 import { complianceApi } from '../../../../api/7_compliance';
 
 const columns = [
-  { key: 'inspectionDate', label: '점검일' },
-  { key: 'buName', label: '사업단' },
-  { key: 'branchName', label: '지점' },
-  { key: 'inspector', label: '점검자' },
-  { key: 'inspectionType', label: '점검유형' },
-  { key: 'findings', label: '지적사항' },
-  { key: 'actionStatus', label: '조치현황' },
+  { key: 'serialNumber', label: '일련번호' },
+  { key: 'historyRegistration', label: '이력등록' },
+  { key: 'progressStatus', label: '진행상태' },
+  { key: 'kind', label: '종류' },
+  { key: 'subBranchCode', label: '지점코드' },
+  { key: 'employeeCode', label: '사원코드' },
+  { key: 'employee', label: '사원' },
+  { key: 'startDate', label: '시작일' },
+  { key: 'endDate', label: '종료일' },
+  { key: 'plan', label: '계획' },
+  { key: 'matter', label: '사항' },
+  { key: 'result', label: '결과' },
+  { key: 'documentName', label: '문서명' },
+  { key: 'registerDate', label: '등록일' },
 ];
 
 export default function FieldInspectionHistory() {
