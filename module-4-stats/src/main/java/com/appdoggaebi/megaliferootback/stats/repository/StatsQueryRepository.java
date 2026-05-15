@@ -77,6 +77,40 @@ public class StatsQueryRepository {
     }
 
     /**
+     * 업적총괄/보험사별현황/월별업적현황용 계약마스터 조회 — 확장 필터
+     * insurerType: "생보"→ISR1%, "손보"→ISR2%
+     * paymentCycle: 납입주기 (월납, 연납 등)
+     * employeeCode: 수금 OR 모집 사원코드 일치
+     */
+    public List<ContractMaster> findContractsForPerformance(
+            Set<String> empCodes, String dateFrom, String dateTo, String insurerCode,
+            String insurerType, String contractStatus, String productType,
+            String paymentCycle, String employeeCode) {
+
+        if (empCodes == null || empCodes.isEmpty()) return Collections.emptyList();
+
+        String cleanFrom = dateFrom != null ? dateFrom.replace("-", "") : null;
+        String cleanTo = dateTo != null ? dateTo.replace("-", "") : null;
+
+        BooleanBuilder base = new BooleanBuilder()
+                .and(cmInsurerEq(insurerCode))
+                .and(cmInsurerType(insurerType))
+                .and(cmContractStatusEq(contractStatus))
+                .and(cmContractTypeEq(productType))
+                .and(cmPaymentCycleEq(paymentCycle))
+                .and(cmEmployeeCodeEq(employeeCode));
+        if (cleanFrom != null && cleanTo != null) {
+            base.and(contractMaster.contractDate.between(cleanFrom, cleanTo));
+        } else if (cleanFrom != null) {
+            base.and(contractMaster.contractDate.goe(cleanFrom));
+        } else if (cleanTo != null) {
+            base.and(contractMaster.contractDate.loe(cleanTo));
+        }
+
+        return searchCmByBothEmpCodesChunked(base, empCodes);
+    }
+
+    /**
      * 영업일보/보험사별실적순위/부문별업적순위용 계약마스터 조회
      * 납입주기 IN (월납,6월납,연납,년납) + 계약상태 필터
      * @param isCurrent true=당월(계약상태='C01'), false=전월(NOT IN 'C02','C04','C09','C11')
@@ -85,12 +119,23 @@ public class StatsQueryRepository {
     public List<ContractMaster> findContractsForRanking(
             Set<String> empCodes, String dateFrom, String dateTo, boolean isCurrent,
             String insurerCode) {
+        return findContractsForRanking(empCodes, dateFrom, dateTo, isCurrent, insurerCode, null, null);
+    }
+
+    /**
+     * 영업일보/보험사별실적순위/부문별업적순위용 계약마스터 조회 — 확장 필터
+     */
+    public List<ContractMaster> findContractsForRanking(
+            Set<String> empCodes, String dateFrom, String dateTo, boolean isCurrent,
+            String insurerCode, String insurerType, String productType) {
 
         BooleanBuilder base = new BooleanBuilder()
                 .and(contractMaster.contractDate.between(dateFrom, dateTo))
                 .and(contractMaster.paymentCycle.in(RANKING_PAYMENT_CYCLES))
                 .and(cmStatusFilter(isCurrent))
-                .and(cmInsurerEq(insurerCode));
+                .and(cmInsurerEq(insurerCode))
+                .and(cmInsurerType(insurerType))
+                .and(cmContractTypeEq(productType));
 
         if (empCodes == null) {
             return queryFactory.selectFrom(contractMaster).where(base).fetch();
@@ -177,6 +222,46 @@ public class StatsQueryRepository {
                 result.size(), System.currentTimeMillis() - start,
                 performanceMonth, empCodes.size(), partnerCompany,
                 contractDateFrom, contractDateTo);
+        return result;
+    }
+
+    /**
+     * 수수료상세_사원 조회 (청크 분할) — 보험사유형/납입방법 추가 필터
+     */
+    public List<CommissionDetailEmployee> findCommissionDetails(
+            String performanceMonth, Set<String> empCodes, String partnerCompany,
+            String contractDateFrom, String contractDateTo,
+            String insurerType, String paymentMethod) {
+
+        BooleanBuilder base = new BooleanBuilder()
+                .and(commissionDetailEmployee.performanceMonth.eq(performanceMonth))
+                .and(commissionDetailEmployee.commissionType.eq("FC"))
+                .and(cdePartnerEq(partnerCompany))
+                .and(cdeDateGoe(contractDateFrom))
+                .and(cdeDateLoe(contractDateTo))
+                .and(cdeInsurerType(insurerType))
+                .and(cdePaymentMethodEq(paymentMethod));
+
+        if (empCodes == null) {
+            return queryFactory.selectFrom(commissionDetailEmployee).where(base).fetch();
+        }
+        if (empCodes.isEmpty()) return Collections.emptyList();
+
+        List<String> codeList = new ArrayList<>(empCodes);
+        List<CommissionDetailEmployee> result = new ArrayList<>();
+        long start = System.currentTimeMillis();
+
+        for (int i = 0; i < codeList.size(); i += CHUNK_SIZE) {
+            List<String> chunk = codeList.subList(i, Math.min(i + CHUNK_SIZE, codeList.size()));
+            result.addAll(queryFactory.selectFrom(commissionDetailEmployee)
+                    .where(new BooleanBuilder(base).and(commissionDetailEmployee.employeeCode.in(chunk)))
+                    .fetch());
+        }
+
+        log.info("[PERF-Stats] findCommissionDetails(ext): {}건, {}ms (month={}, empCodes={}, isr={}, date={}-{}, insurerType={}, paymentMethod={})",
+                result.size(), System.currentTimeMillis() - start,
+                performanceMonth, empCodes.size(), partnerCompany,
+                contractDateFrom, contractDateTo, insurerType, paymentMethod);
         return result;
     }
 
@@ -458,6 +543,19 @@ public class StatsQueryRepository {
         return val != null && !val.isBlank() ? commissionDetailEmployee.partnerCompany.eq(val) : null;
     }
 
+    /** CDE 보험사유형 필터: "생보"=ISR1%, "손보"=ISR2% */
+    private static BooleanExpression cdeInsurerType(String insurerType) {
+        if (insurerType == null || insurerType.isBlank()) return null;
+        if ("생보".equals(insurerType)) return commissionDetailEmployee.partnerCompany.startsWith("ISR1");
+        if ("손보".equals(insurerType)) return commissionDetailEmployee.partnerCompany.startsWith("ISR2");
+        return null;
+    }
+
+    /** CDE 납입방법 = */
+    private static BooleanExpression cdePaymentMethodEq(String val) {
+        return val != null && !val.isBlank() ? commissionDetailEmployee.paymentMethod.eq(val) : null;
+    }
+
     /** CDE 계약일자 >= (REPLACE로 하이픈 정규화) */
     private static BooleanExpression cdeDateGoe(String date) {
         if (date == null || date.isBlank()) return null;
@@ -472,5 +570,37 @@ public class StatsQueryRepository {
         StringExpression dateNorm = Expressions.stringTemplate("REPLACE({0}, '-', '')",
                 commissionDetailEmployee.contractDate);
         return dateNorm.loe(date.replace("-", ""));
+    }
+
+    // ========== ContractMaster 추가 필터 조건 ==========
+
+    /** CM 보험사유형 필터: "생보"=ISR1%, "손보"=ISR2% */
+    private static BooleanExpression cmInsurerType(String insurerType) {
+        if (insurerType == null || insurerType.isBlank()) return null;
+        if ("생보".equals(insurerType)) return contractMaster.insuranceCompanyCode.startsWith("ISR1");
+        if ("손보".equals(insurerType)) return contractMaster.insuranceCompanyCode.startsWith("ISR2");
+        return null;
+    }
+
+    /** CM 계약상태 = */
+    private static BooleanExpression cmContractStatusEq(String val) {
+        return val != null && !val.isBlank() ? contractMaster.contractStatus.eq(val) : null;
+    }
+
+    /** CM 계약구분(상품구분) = */
+    private static BooleanExpression cmContractTypeEq(String val) {
+        return val != null && !val.isBlank() ? contractMaster.contractType.eq(val) : null;
+    }
+
+    /** CM 납입주기 = */
+    private static BooleanExpression cmPaymentCycleEq(String val) {
+        return val != null && !val.isBlank() ? contractMaster.paymentCycle.eq(val) : null;
+    }
+
+    /** CM 사원코드 = (수금 OR 모집) */
+    private static BooleanExpression cmEmployeeCodeEq(String val) {
+        if (val == null || val.isBlank()) return null;
+        return contractMaster.collectionEmployeeCode.eq(val)
+                .or(contractMaster.recruitEmployeeCode.eq(val));
     }
 }
