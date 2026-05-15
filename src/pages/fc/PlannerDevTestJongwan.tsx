@@ -6,6 +6,10 @@ import {
   resumeHealthCheckup,
   requestContractInfo,
   resumeContractInfo,
+  requestTreatment,
+  resumeTreatment,
+  requestNhisBundle,
+  resumeNhisBundle,
   isSuccess,
   isContinue2Way,
   type HealthCheckupAuthInput,
@@ -19,6 +23,10 @@ import {
   type SimpleAuthProvider,
   type ResPreview,
   type ContractVerifyValue,
+  type TreatmentAuthInput,
+  type TreatmentData,
+  type NhisBundleAuthInput,
+  type NhisBundleContent,
 } from '../../api/codef';
 import { pdf } from '@react-pdf/renderer';
 import { PlannerTopBar } from '../../components/fc';
@@ -44,7 +52,13 @@ type Status =
   | 'contract_verifying'
   | 'saju_loading'
   | 'success'
-  | 'error';
+  | 'error'
+  // 진료/투약 — 독립 흐름 (메인 조회 status 와 별개)
+  | 'treatment_submitting'
+  | 'treatment_awaiting_2way'
+  | 'treatment_verifying'
+  | 'treatment_success'
+  | 'treatment_error';
 
 const TELECOM_OPTIONS: { value: ContractTelecom; label: string }[] = [
   { value: '0', label: 'SKT' },
@@ -131,6 +145,29 @@ export default function PlannerDevTestJongwan() {
   const [health, setHealth] = useState<HealthCheckupData | null>(null);
   const [contract, setContract] = useState<ContractInfoData | null>(null);
 
+  // 진료 및 투약 (독립 흐름)
+  const [treatmentStartDate, setTreatmentStartDate] = useState('');
+  const [treatmentEndDate, setTreatmentEndDate] = useState('');
+  const [treatmentTwoWay, setTreatmentTwoWay] = useState<TwoWayContext | null>(null);
+  const [treatment, setTreatment] = useState<TreatmentData | null>(null);
+  const [treatmentStatus, setTreatmentStatus] = useState<
+    'idle' | 'submitting' | 'awaiting_2way' | 'verifying' | 'success' | 'error'
+  >('idle');
+  const [treatmentError, setTreatmentError] = useState<string | null>(null);
+
+  // NHIS Bundle (PASS 1번으로 3종)
+  const [bundleId, setBundleId] = useState<string | null>(null);
+  // 3개 API 각각의 twoWay 컨텍스트 (start 응답에서 추출)
+  const [bundleTreatmentTwoWay, setBundleTreatmentTwoWay] = useState<TwoWayContext | null>(null);
+  const [bundleHealthTwoWay, setBundleHealthTwoWay] = useState<TwoWayContext | null>(null);
+  const [bundleHealthAgeTwoWay, setBundleHealthAgeTwoWay] = useState<TwoWayContext | null>(null);
+  const [bundleResult, setBundleResult] = useState<NhisBundleContent | null>(null);
+  const [bundleStatus, setBundleStatus] = useState<
+    'idle' | 'submitting' | 'awaiting_2way' | 'verifying' | 'success' | 'error'
+  >('idle');
+  const [bundleError, setBundleError] = useState<string | null>(null);
+  const [bundleStartInfo, setBundleStartInfo] = useState<{ treatment: boolean; health: boolean; healthAge: boolean } | null>(null);
+
   const [previewIndex, setPreviewIndex] = useState(0);
 
   const sortedPreviews = useMemo(() => {
@@ -213,9 +250,24 @@ export default function PlannerDevTestJongwan() {
     authMethod,
   };
 
+  const treatmentInput: TreatmentAuthInput = {
+    userName,
+    birthDate,
+    phoneNo,
+    telecom: nhisTelecom(telecom),
+    loginTypeLevel: provider,
+    startDate: treatmentStartDate || undefined,
+    endDate: treatmentEndDate || undefined,
+    type: '0',                  // 0:전체 (본인 + 영유아)
+    drugImageYN: '0',
+    medicationDirectionYN: '0',
+    detailYN: '1',              // 상세 포함 — 어떤 데이터가 오는지 확인용
+  };
+
   const wantsContract = !!(creditId && creditPw);
   const formDisabled = status !== 'idle' && status !== 'error' && status !== 'success';
   const canSubmit = !!(userName && birthDate && phoneNo) && (!wantsContract || (creditId && creditPw));
+  const canSubmitTreatment = !!(userName && birthDate && phoneNo) && treatmentStatus !== 'submitting' && treatmentStatus !== 'verifying';
 
   // ───────────── 핸들러 ─────────────
 
@@ -342,6 +394,160 @@ export default function PlannerDevTestJongwan() {
     setHealth(null);
     setContract(null);
     setSmsAuthNo('');
+  }
+
+  // ───────────── 진료 및 투약 (독립 흐름) ─────────────
+
+  async function handleSubmitTreatment() {
+    setTreatmentStatus('submitting');
+    setTreatmentError(null);
+    setTreatment(null);
+    setTreatmentTwoWay(null);
+    try {
+      const res = await requestTreatment(treatmentInput);
+      await processTreatment(res);
+    } catch (e) {
+      setTreatmentError(asMessage(e));
+      setTreatmentStatus('error');
+    }
+  }
+
+  async function processTreatment(res: Awaited<ReturnType<typeof requestTreatment>>) {
+    if (isSuccess(res)) {
+      setTreatment(res.data);
+      setTreatmentStatus('success');
+      return;
+    }
+    if (isContinue2Way(res)) {
+      const d = (res.data ?? {}) as Record<string, unknown>;
+      const jobIndex = d.jobIndex as number | undefined;
+      const threadIndex = d.threadIndex as number | undefined;
+      const jti = d.jti as string | undefined;
+      const twoWayTimestamp = d.twoWayTimestamp as number | undefined;
+      if (jobIndex == null || threadIndex == null || !jti || twoWayTimestamp == null) {
+        throw new Error(`추가인증 정보 누락: ${JSON.stringify(d)}`);
+      }
+      setTreatmentTwoWay({ jobIndex, threadIndex, jti, twoWayTimestamp });
+      setTreatmentStatus('awaiting_2way');
+      return;
+    }
+    throw new Error(`[${res?.result?.code}] ${res?.result?.message ?? '알 수 없는 오류'}`);
+  }
+
+  async function handleVerifyTreatment() {
+    if (!treatmentTwoWay) return;
+    setTreatmentStatus('verifying');
+    setTreatmentError(null);
+    try {
+      const res = await resumeTreatment(treatmentInput, treatmentTwoWay);
+      await processTreatment(res);
+    } catch (e) {
+      setTreatmentError(asMessage(e));
+      setTreatmentStatus('error');
+    }
+  }
+
+  function handleResetTreatment() {
+    setTreatmentStatus('idle');
+    setTreatmentError(null);
+    setTreatmentTwoWay(null);
+    setTreatment(null);
+  }
+
+  // ───────────── NHIS Bundle 핸들러 (PASS 1번으로 3종) ─────────────
+
+  const bundleInput: NhisBundleAuthInput = {
+    userName,
+    birthDate,
+    phoneNo,
+    telecom: nhisTelecom(telecom),
+    loginTypeLevel: provider,
+  };
+
+  const canSubmitBundle = !!(userName && birthDate && phoneNo)
+    && bundleStatus !== 'submitting' && bundleStatus !== 'verifying';
+
+  /** CODEF 1차 응답에서 twoWay 컨텍스트 추출 — continue2Way=true 일 때만. */
+  function extractTwoWay(first: { result?: { code?: string }; data?: unknown } | null | undefined): TwoWayContext | null {
+    if (!first) return null;
+    const d = (first.data ?? {}) as Record<string, unknown>;
+    const continue2 = first.result?.code === 'CF-03002' || d.continue2Way === true;
+    if (!continue2) return null;
+    const jobIndex = d.jobIndex as number | undefined;
+    const threadIndex = d.threadIndex as number | undefined;
+    const jti = d.jti as string | undefined;
+    const twoWayTimestamp = d.twoWayTimestamp as number | undefined;
+    if (jobIndex == null || threadIndex == null || !jti || twoWayTimestamp == null) return null;
+    return { jobIndex, threadIndex, jti, twoWayTimestamp };
+  }
+
+  async function handleSubmitBundle() {
+    setBundleStatus('submitting');
+    setBundleError(null);
+    setBundleResult(null);
+    setBundleId(null);
+    setBundleTreatmentTwoWay(null);
+    setBundleHealthTwoWay(null);
+    setBundleHealthAgeTwoWay(null);
+    setBundleStartInfo(null);
+    try {
+      const res = await requestNhisBundle(bundleInput);
+      setBundleId(res.id);
+      const tTw = extractTwoWay(res.treatmentFirst);
+      const hTw = extractTwoWay(res.healthCheckupFirst);
+      const aTw = extractTwoWay(res.healthAgeFirst);
+      setBundleTreatmentTwoWay(tTw);
+      setBundleHealthTwoWay(hTw);
+      setBundleHealthAgeTwoWay(aTw);
+      setBundleStartInfo({ treatment: !!tTw, health: !!hTw, healthAge: !!aTw });
+      // 최소 1개라도 twoWay 가 추출됐으면 인증 대기 진입
+      if (tTw || hTw || aTw) {
+        setBundleStatus('awaiting_2way');
+      } else {
+        // 3개 모두 실패 — start 응답의 첫 result.code 보여주기
+        const firstCode = res.treatmentFirst?.result?.code
+          ?? res.healthCheckupFirst?.result?.code
+          ?? res.healthAgeFirst?.result?.code
+          ?? '?';
+        const firstMsg = res.treatmentFirst?.result?.message
+          ?? res.healthCheckupFirst?.result?.message
+          ?? res.healthAgeFirst?.result?.message
+          ?? '추가인증 컨텍스트가 없습니다';
+        throw new Error(`[${firstCode}] ${firstMsg}`);
+      }
+    } catch (e) {
+      setBundleError(asMessage(e));
+      setBundleStatus('error');
+    }
+  }
+
+  async function handleVerifyBundle() {
+    if (!bundleId) return;
+    setBundleStatus('verifying');
+    setBundleError(null);
+    try {
+      const res = await resumeNhisBundle(bundleInput, bundleId, {
+        treatmentTwoWay: bundleTreatmentTwoWay,
+        healthCheckupTwoWay: bundleHealthTwoWay,
+        healthAgeTwoWay: bundleHealthAgeTwoWay,
+      });
+      setBundleResult(res);
+      setBundleStatus('success');
+    } catch (e) {
+      setBundleError(asMessage(e));
+      setBundleStatus('error');
+    }
+  }
+
+  function handleResetBundle() {
+    setBundleStatus('idle');
+    setBundleError(null);
+    setBundleId(null);
+    setBundleTreatmentTwoWay(null);
+    setBundleHealthTwoWay(null);
+    setBundleHealthAgeTwoWay(null);
+    setBundleStartInfo(null);
+    setBundleResult(null);
   }
 
   async function handleLoadFixture(name: string) {
@@ -535,6 +741,149 @@ export default function PlannerDevTestJongwan() {
             <button type="button" style={secondaryBtn} onClick={handleReset}>초기화</button>
           )}
         </div>
+
+        {/* ───────────── ③ 진료 및 투약 정보 (독립 호출) ───────────── */}
+        <section style={{ ...cardStyle, marginTop: 16, borderColor: '#5a4b95' }}>
+          <h2 style={sectionTitleStyle}>③ 진료 및 투약 정보 — 어떤 데이터가 오는지 확인</h2>
+          <p style={hintStyle}>
+            건강보험공단 진료 및 투약정보 API 호출 (CODEF · 간편인증). 본인 정보 + 위에서 선택한 간편인증 제공처로 조회.
+            응답 JSON을 그대로 보여줍니다 (보고서 통합 전 검증용).
+          </p>
+          <div style={formGridStyle}>
+            <Field label="시작일 (yyyyMMdd, 미입력 시 1년 전)">
+              <input style={inputStyle} value={treatmentStartDate}
+                onChange={(e) => setTreatmentStartDate(e.target.value.replace(/[^0-9]/g, '').slice(0, 8))}
+                placeholder="예: 20240101" disabled={treatmentStatus === 'submitting' || treatmentStatus === 'verifying'} />
+            </Field>
+            <Field label="종료일 (yyyyMMdd, 미입력 시 당일)">
+              <input style={inputStyle} value={treatmentEndDate}
+                onChange={(e) => setTreatmentEndDate(e.target.value.replace(/[^0-9]/g, '').slice(0, 8))}
+                placeholder="예: 20260515" disabled={treatmentStatus === 'submitting' || treatmentStatus === 'verifying'} />
+            </Field>
+          </div>
+          <div style={{ display: 'flex', gap: 8, marginTop: 12, flexWrap: 'wrap' }}>
+            <button type="button" style={primaryBtn(!canSubmitTreatment)}
+              onClick={handleSubmitTreatment} disabled={!canSubmitTreatment}>
+              {treatmentStatus === 'submitting' ? '요청 중...' :
+                treatmentStatus === 'verifying' ? '인증 확인 중...' : '진료/투약 조회'}
+            </button>
+            {treatmentStatus !== 'idle' && treatmentStatus !== 'submitting' && treatmentStatus !== 'verifying' && (
+              <button type="button" style={secondaryBtn} onClick={handleResetTreatment}>초기화</button>
+            )}
+          </div>
+
+          {treatmentStatus === 'awaiting_2way' && (
+            <div style={{ marginTop: 12, padding: 12, background: 'rgba(108,114,255,0.08)', borderRadius: 6 }}>
+              <p style={infoTextStyle}>
+                📱 {PROVIDER_OPTIONS.find((o) => o.value === provider)?.label} 앱에서 인증 요청이 도착했습니다.
+                앱에서 인증을 완료한 뒤 아래 버튼을 눌러주세요. (제한 4분 30초)
+              </p>
+              <button type="button" style={{ ...primaryBtn(false), marginTop: 8 }} onClick={handleVerifyTreatment}>
+                인증 완료
+              </button>
+            </div>
+          )}
+
+          {treatmentStatus === 'error' && treatmentError && (
+            <div style={{ marginTop: 12, padding: 12, background: 'rgba(229,115,115,0.1)', borderRadius: 6, borderLeft: '3px solid var(--color-danger)' }}>
+              <pre style={errorPreStyle}>{treatmentError}</pre>
+            </div>
+          )}
+
+          {treatmentStatus === 'success' && treatment && (
+            <div style={{ marginTop: 16 }}>
+              <h3 style={{ fontSize: 14, fontWeight: 600, marginBottom: 6, color: 'var(--text-default)' }}>
+                응답 데이터 (resType/resTreatStartDate/resHospitalName/resMediDetailList ...)
+              </h3>
+              {Array.isArray(treatment)
+                ? <p style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 6 }}>총 {treatment.length}건 (배열)</p>
+                : <p style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 6 }}>1건 (단일 객체)</p>}
+              <pre style={{
+                background: '#0f1219', color: '#e6edf3', padding: 14, borderRadius: 6,
+                fontSize: 11, lineHeight: 1.5, maxHeight: 500, overflow: 'auto',
+                fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
+              }}>{JSON.stringify(treatment, null, 2)}</pre>
+            </div>
+          )}
+        </section>
+
+        {/* ───────────── ④ NHIS 묶음 — PASS 1번으로 3종 받기 ───────────── */}
+        <section style={{ ...cardStyle, marginTop: 16, borderColor: '#4b7295' }}>
+          <h2 style={sectionTitleStyle}>④ NHIS 묶음 — PASS 1번 인증으로 3종 데이터 받기</h2>
+          <p style={hintStyle}>
+            CODEF 다건요청 (id 묶음) 패턴 활용. 본인 정보 + 위 간편인증 제공처로 1번만 인증하면
+            <strong> 진료/투약(1년) + 건강검진 + 건강나이</strong> 결과를 한 번에 받아옵니다.
+          </p>
+          <div style={{ display: 'flex', gap: 8, marginTop: 8, flexWrap: 'wrap' }}>
+            <button type="button" style={primaryBtn(!canSubmitBundle)}
+              onClick={handleSubmitBundle} disabled={!canSubmitBundle}>
+              {bundleStatus === 'submitting' ? '요청 중...' :
+                bundleStatus === 'verifying' ? '3종 호출 중...' : 'NHIS 3종 묶음 조회'}
+            </button>
+            {bundleStatus !== 'idle' && bundleStatus !== 'submitting' && bundleStatus !== 'verifying' && (
+              <button type="button" style={secondaryBtn} onClick={handleResetBundle}>초기화</button>
+            )}
+          </div>
+
+          {bundleStatus === 'awaiting_2way' && (
+            <div style={{ marginTop: 12, padding: 12, background: 'rgba(75,114,149,0.12)', borderRadius: 6 }}>
+              <p style={infoTextStyle}>
+                📱 {PROVIDER_OPTIONS.find((o) => o.value === provider)?.label} 앱에서 인증 요청이 도착했습니다.
+                인증 완료 후 버튼을 눌러주세요. 같은 id 로 묶인 3개 API 가 1번 인증으로 충족됩니다.
+              </p>
+              {bundleStartInfo && (
+                <p style={{ ...infoTextStyle, fontSize: 12, marginTop: 6, color: 'var(--text-muted)' }}>
+                  1차 응답: 진료/투약 {bundleStartInfo.treatment ? '✓' : '✗'} · 건강검진 {bundleStartInfo.health ? '✓' : '✗'} · 건강나이 {bundleStartInfo.healthAge ? '✓' : '✗'}
+                </p>
+              )}
+              <p style={{ ...infoTextStyle, fontSize: 11, color: 'var(--text-muted)', marginTop: 4 }}>
+                bundle id: <code>{bundleId}</code>
+              </p>
+              <button type="button" style={{ ...primaryBtn(false), marginTop: 8 }} onClick={handleVerifyBundle}>
+                인증 완료 — 3종 데이터 받기
+              </button>
+            </div>
+          )}
+
+          {bundleStatus === 'error' && bundleError && (
+            <div style={{ marginTop: 12, padding: 12, background: 'rgba(229,115,115,0.1)', borderRadius: 6, borderLeft: '3px solid var(--color-danger)' }}>
+              <pre style={errorPreStyle}>{bundleError}</pre>
+            </div>
+          )}
+
+          {bundleStatus === 'success' && bundleResult && (
+            <div style={{ marginTop: 16, display: 'flex', flexDirection: 'column', gap: 14 }}>
+              <h3 style={{ fontSize: 14, fontWeight: 600, color: 'var(--text-default)', margin: 0 }}>
+                묶음 응답 (bundle id: <code>{bundleResult.id}</code>)
+              </h3>
+              {bundleResult.errors && Object.keys(bundleResult.errors).length > 0 && (
+                <div style={{ padding: 10, background: 'rgba(229,165,75,0.12)', borderRadius: 6, fontSize: 12 }}>
+                  <strong style={{ color: '#d97706' }}>부분 실패:</strong>
+                  <pre style={{ margin: '4px 0 0', fontSize: 11, color: 'var(--text-default)' }}>
+                    {JSON.stringify(bundleResult.errors, null, 2)}
+                  </pre>
+                </div>
+              )}
+              {(['treatment', 'healthCheckup', 'healthAge'] as const).map((key) => {
+                const v = bundleResult[key];
+                const label = key === 'treatment' ? '① 진료 및 투약' :
+                  key === 'healthCheckup' ? '② 건강검진' : '③ 건강나이';
+                return (
+                  <details key={key} open>
+                    <summary style={{ cursor: 'pointer', fontSize: 13, fontWeight: 600, color: 'var(--accent)', marginBottom: 4 }}>
+                      {label} — {v?.result?.code ?? 'null'} {v?.result?.message ? `(${v.result.message})` : ''}
+                    </summary>
+                    <pre style={{
+                      background: '#0f1219', color: '#e6edf3', padding: 14, borderRadius: 6,
+                      fontSize: 11, lineHeight: 1.5, maxHeight: 350, overflow: 'auto',
+                      fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
+                    }}>{JSON.stringify(v, null, 2)}</pre>
+                  </details>
+                );
+              })}
+            </div>
+          )}
+        </section>
 
         {/* 인증 안내 / 진행 상태 */}
         {status === 'health_awaiting_2way' && (

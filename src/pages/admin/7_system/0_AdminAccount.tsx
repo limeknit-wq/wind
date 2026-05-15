@@ -20,11 +20,11 @@ const columns = [
 ];
 
 const dummyData = [
-  { adminId: 'admin001', name: '홍길동', email: 'hong@megalife.kr', phone: '010-1111-2222', role: '슈퍼관리자', department: '시스템팀', status: '사용', lastLogin: '2026-04-14 09:30', registerDate: '2023-01-01' },
-  { adminId: 'admin002', name: '김관리', email: 'kimadm@megalife.kr', phone: '010-2222-3333', role: '일반관리자', department: '운영팀', status: '사용', lastLogin: '2026-04-13 17:45', registerDate: '2024-03-15' },
-  { adminId: 'admin003', name: '박운영', email: 'parkop@megalife.kr', phone: '010-3333-4444', role: '운영자', department: '영업지원팀', status: '사용', lastLogin: '2026-04-14 08:10', registerDate: '2024-06-01' },
-  { adminId: 'admin004', name: '이뷰어', email: 'leeview@megalife.kr', phone: '010-4444-5555', role: '뷰어', department: '감사팀', status: '미사용', lastLogin: '2026-03-20 14:00', registerDate: '2025-01-10' },
-  { adminId: 'admin005', name: '최관리', email: 'choiadm@megalife.kr', phone: '010-5555-6666', role: '일반관리자', department: '인사팀', status: '사용', lastLogin: '2026-04-12 11:20', registerDate: '2025-07-01' },
+  { adminId: 'admin001', name: '홍길동', email: 'hong@sbt-root.com', phone: '010-1111-2222', role: '슈퍼관리자', department: '시스템팀', status: '사용', lastLogin: '2026-04-14 09:30', registerDate: '2023-01-01' },
+  { adminId: 'admin002', name: '김관리', email: 'kimadm@sbt-root.com', phone: '010-2222-3333', role: '일반관리자', department: '운영팀', status: '사용', lastLogin: '2026-04-13 17:45', registerDate: '2024-03-15' },
+  { adminId: 'admin003', name: '박운영', email: 'parkop@sbt-root.com', phone: '010-3333-4444', role: '운영자', department: '영업지원팀', status: '사용', lastLogin: '2026-04-14 08:10', registerDate: '2024-06-01' },
+  { adminId: 'admin004', name: '이뷰어', email: 'leeview@sbt-root.com', phone: '010-4444-5555', role: '뷰어', department: '감사팀', status: '미사용', lastLogin: '2026-03-20 14:00', registerDate: '2025-01-10' },
+  { adminId: 'admin005', name: '최관리', email: 'choiadm@sbt-root.com', phone: '010-5555-6666', role: '일반관리자', department: '인사팀', status: '사용', lastLogin: '2026-04-12 11:20', registerDate: '2025-07-01' },
 ];
 
 export default function AdminAccount() {

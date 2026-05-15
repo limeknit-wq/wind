@@ -437,7 +437,7 @@ export default function PlannerInquiryDetail() {
 
           <div className="fcid-divider" />
 
-          <div className={`fcid-body${inquiry.images.length === 0 && !inquiry.reply ? ' fcid-body--last' : ''}`}>
+          <div className="fcid-body">
             {inquiry.content.split('\n').map((line, i) => (
               <p key={i} className="fcid-line">{line || '\u00A0'}</p>
             ))}
@@ -476,7 +476,7 @@ export default function PlannerInquiryDetail() {
                   {inquiry.images.length > 1 && (
                     <button
                       type="button"
-                      style={{ alignSelf: 'flex-start', padding: '6px 14px', borderRadius: 6, background: 'var(--accent)', color: 'var(--text-on-accent)', border: 'none', cursor: 'pointer', fontSize: 13, fontWeight: 600, marginTop: 8 }}
+                      className="fcnd-zip-btn"
                       onClick={async () => {
                         try {
                           const res = await plannerApi.inquiry.fileDownloadAll(inquiryId);
@@ -535,30 +535,30 @@ export default function PlannerInquiryDetail() {
           ) : null}
         </div>
 
-        {/* 카드 아래 구분선 (본문/답변 끝과 이전·다음글 사이) — 공지 상세와 동일 패턴 */}
-        <div className="fcid-divider" />
+        {(inquiry.next || inquiry.prev) && (
+          <>
+            {/* 답변이 있을 땐 카드 안의 fcid-divider(answer 직후)가 이미 분리 역할을 하므로 외부 디바이더 생략 */}
+            {!inquiry.reply && <div className="fcid-divider" />}
 
-        {/* Prev / Next Navigation — 다음글이 위, 이전글이 아래 (공지 상세와 동일 패턴) */}
-        <div className="fcnd-nav">
-          {inquiry.next ? (
-            <div className="fcnd-nav-row fcnd-nav-row--next" onClick={() => navigate(`/planner/inquiry/${inquiry.next!.id}`)}>
-              <span className="fcnd-nav-label">다음글</span>
-              <span className="fcnd-nav-sep">|</span>
-              <span className="fcnd-nav-title">{inquiry.next.title}</span>
+            {/* Prev / Next Navigation — 다음글이 위, 이전글이 아래 (공지 상세와 동일 패턴) */}
+            <div className="fcnd-nav">
+              {inquiry.next && (
+                <div className="fcnd-nav-row fcnd-nav-row--next" onClick={() => navigate(`/planner/inquiry/${inquiry.next!.id}`)}>
+                  <span className="fcnd-nav-label">다음글</span>
+                  <span className="fcnd-nav-sep">|</span>
+                  <span className="fcnd-nav-title">{inquiry.next.title}</span>
+                </div>
+              )}
+              {inquiry.prev && (
+                <div className="fcnd-nav-row fcnd-nav-row--prev" onClick={() => navigate(`/planner/inquiry/${inquiry.prev!.id}`)}>
+                  <span className="fcnd-nav-label">이전글</span>
+                  <span className="fcnd-nav-sep">|</span>
+                  <span className="fcnd-nav-title">{inquiry.prev.title}</span>
+                </div>
+              )}
             </div>
-          ) : (
-            <div className="fcnd-nav-row fcnd-nav-row--empty" />
-          )}
-          {inquiry.prev ? (
-            <div className="fcnd-nav-row fcnd-nav-row--prev" onClick={() => navigate(`/planner/inquiry/${inquiry.prev!.id}`)}>
-              <span className="fcnd-nav-label">이전글</span>
-              <span className="fcnd-nav-sep">|</span>
-              <span className="fcnd-nav-title">{inquiry.prev.title}</span>
-            </div>
-          ) : (
-            <div className="fcnd-nav-row fcnd-nav-row--empty" />
-          )}
-        </div>
+          </>
+        )}
 
         {/* 전체 목록 보기 */}
         <div className="fcnd-back-to-list">
