@@ -30,7 +30,7 @@ public class CollectionInfoQdslRepository {
         return queryFactory.selectFrom(collectionInfo).where(conditions).fetch();
     }
 
-    // ── BooleanExpression (private, null -> skip) ──
+    /// ── BooleanExpression (private, null -> skip) ──
 
     private BooleanExpression checkInsuranceCompany(String insuranceCompany) {
         return (insuranceCompany != null && !insuranceCompany.isBlank())
