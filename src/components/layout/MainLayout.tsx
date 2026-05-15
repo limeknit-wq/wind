@@ -6,6 +6,7 @@ import TabBar from './TabBar';
 import GlobalLoadingBar from './GlobalLoadingBar';
 import { topMenuItems, sideMenuData } from '../../store/menuData';
 import { orgStore } from '../../store/orgStore';
+import { storeStore } from '../../store/storeStore';
 import { useFontScale } from '../../hooks/useFontScale';
 import KeepAliveOutlet from './KeepAliveOutlet';
 import type { TabItem } from '../../types';
@@ -109,9 +110,10 @@ export default function MainLayout() {
     if (topId) setActiveTopMenu(topId);
   }, [location.pathname]);
 
-  // 앱 로드 시 조직 데이터 가져오기
+  // 앱 로드 시 조직 + 점포 데이터 가져오기
   useEffect(() => {
     orgStore.fetch();
+    storeStore.fetch();
   }, []);
 
   // --- Top menu click ---

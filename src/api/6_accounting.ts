@@ -185,6 +185,7 @@ export const accountingApi = {
   /** 전자(세금)계산서 본사업로드 조회 */
   getTaxInvoiceHq: (params?: {
     confirmedMonth?: string;
+    storeCode?: string;
     startDate?: string;
     endDate?: string;
     invoiceType?: string;
@@ -193,6 +194,7 @@ export const accountingApi = {
   /** 전자(세금)계산서 사업단업로드 조회 */
   getTaxInvoiceBu: (params?: {
     confirmedMonth?: string;
+    storeCode?: string;
     startDate?: string;
     endDate?: string;
     invoiceType?: string;
@@ -201,6 +203,7 @@ export const accountingApi = {
   /** 전자(세금)계산서 종이계산서 조회 */
   getTaxInvoicePaper: (params?: {
     confirmedMonth?: string;
+    storeCode?: string;
     startDate?: string;
     endDate?: string;
     invoiceType?: string;

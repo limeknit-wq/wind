@@ -1,16 +1,15 @@
-import { useState } from 'react';
-import FilterArea from '../../../../components/shared/FilterArea';
-import FilterRow from '../../../../components/shared/FilterRow';
+import { useState, useMemo } from 'react';
 import DataTable from '../../../../components/shared/DataTable';
-import { MonthFilter, DateRangeFilter, SelectFilter } from '../../../../components/shared/FilterField';
+import { SelectFilter, MonthFilter, DateRangeFilter } from '../../../../components/shared/FilterField';
 import { accountingApi } from '../../../../api/6_accounting';
+import { useBuOptions } from '../../../../store/storeStore';
 
 const INVOICE_TYPE_FILTER = [
-  { label: '-선택-', value: '' },
+  { label: '-전체-', value: '' },
 ];
 
 const invoiceColumns = [
-  { key: 'colUnnamed', label: '확정년월', width: 65 },
+  { key: 'confirmedMonth', label: '확정년월', width: 65 },
   { key: 'businessUnitName', label: '사업단', width: 80 },
   { key: 'category', label: '계산서구분', width: 60 },
   { key: 'writeDate', label: '작성일자', width: 75 },
@@ -50,14 +49,16 @@ const invoiceColumns = [
 
 const paperColumns = [
   { key: 'businessUnitName', label: '사업단', width: 100 },
-  { key: 'colUnnamed', label: '확정년월', width: 80 },
+  { key: 'confirmedMonth', label: '확정년월', width: 80 },
   { key: 'fileAttachment', label: '파일첨부', width: 120 },
   { key: 'remarks', label: '비고', width: 300 },
 ];
 
 export default function TaxInvoice() {
+  const buOptions = useBuOptions();
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
+  const [businessUnit, setBusinessUnit] = useState('');
   const [confirmedMonth, setConfirmedMonth] = useState('');
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
@@ -65,11 +66,9 @@ export default function TaxInvoice() {
   const [activeTab, setActiveTab] = useState<'hq' | 'bu' | 'paper'>('hq');
 
   const fetchData = () => {
-    // 탭별 storeCode: 본사=0000000000, 사업단=0000000010
-    const tabStoreCode = activeTab === 'hq' ? '0000000000' : activeTab === 'bu' ? '0000000010' : undefined;
     const params = {
       confirmedMonth: confirmedMonth?.replace(/-/g, '') || undefined,
-      storeCode: tabStoreCode,
+      storeCode: businessUnit || undefined,
       startDate: startDate?.replace(/-/g, '') || undefined,
       endDate: endDate?.replace(/-/g, '') || undefined,
       invoiceType: invoiceTypeFilter || undefined,
@@ -98,40 +97,48 @@ export default function TaxInvoice() {
     }
   };
 
+  const footerData = useMemo(() => {
+    if (data.length === 0 || activeTab === 'paper') return undefined;
+    return {
+      category: '합계',
+      totalAmount: data.reduce((sum, row) => sum + (Number(row.totalAmount) || 0), 0),
+      supplyPrice: data.reduce((sum, row) => sum + (Number(row.supplyPrice) || 0), 0),
+      taxAmount: data.reduce((sum, row) => sum + (Number(row.taxAmount) || 0), 0),
+    };
+  }, [data, activeTab]);
+
   const handleTabChange = (tab: 'hq' | 'bu' | 'paper') => {
     setActiveTab(tab);
     setData([]);
     setTotalCount(0);
   };
 
-  const handleQuickDate = (type: string) => {
-    const now = new Date();
-    const fmt = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    if (type === '당일') { setStartDate(fmt(now)); setEndDate(fmt(now)); }
-    else if (type === '당월') { setStartDate(`${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`); setEndDate(fmt(now)); }
-    else if (type === '전월') { const d = new Date(now.getFullYear(), now.getMonth() - 1, 1); setStartDate(fmt(d)); setEndDate(fmt(new Date(now.getFullYear(), now.getMonth(), 0))); }
-    else if (type === '전전월') { const d = new Date(now.getFullYear(), now.getMonth() - 2, 1); setStartDate(fmt(d)); setEndDate(fmt(new Date(now.getFullYear(), now.getMonth() - 1, 0))); }
-    else if (type === '전체') { setStartDate(''); setEndDate(''); }
-  };
-
   return (
     <div className="page-content">
-      <FilterArea onSearch={fetchData} showExcel>
-        <FilterRow>
-          <MonthFilter label="확정년월(업로드시,기준)" value={confirmedMonth} onChange={setConfirmedMonth} />
-          <DateRangeFilter label="구간검색" startDate={startDate} endDate={endDate} onStartDateChange={setStartDate} onEndDateChange={setEndDate} />
-          <button type="button" className="btn btn-sm" onClick={() => handleQuickDate('당일')}>당일</button>
-          <button type="button" className="btn btn-sm" onClick={() => handleQuickDate('당월')}>당월</button>
-          <button type="button" className="btn btn-sm" onClick={() => handleQuickDate('전월')}>전월</button>
-          <button type="button" className="btn btn-sm" onClick={() => handleQuickDate('전전월')}>전전월</button>
-          <button type="button" className="btn btn-sm" onClick={() => handleQuickDate('전체')}>전체</button>
-        </FilterRow>
-        {activeTab === 'bu' && (
-          <FilterRow>
-            <SelectFilter label="계산서구분(필터)" value={invoiceTypeFilter} onChange={setInvoiceTypeFilter} options={INVOICE_TYPE_FILTER} />
-          </FilterRow>
-        )}
-      </FilterArea>
+      <div className="filter-area-wrap">
+        <div className="filter-area" style={{ display: 'flex', gap: 0 }}>
+          {/* 왼쪽 박스: 사업단 + 확정년월 + 결과조회 */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 6, paddingRight: 20, borderRight: '1px solid var(--border-color, #ddd)' }}>
+            <div className="filter-row">
+              <SelectFilter label="사업단" value={businessUnit} onChange={setBusinessUnit} options={buOptions} />
+            </div>
+            <div className="filter-row">
+              <MonthFilter label="확정년월(업로드시,기준)" value={confirmedMonth} onChange={setConfirmedMonth} />
+              <button type="button" className="btn btn-primary" onClick={fetchData}>결과조회</button>
+            </div>
+          </div>
+          {/* 오른쪽 박스: 구간검색 + 계산서구분 + 검색 */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 6, paddingLeft: 20, flex: 1 }}>
+            <div className="filter-row">
+              <DateRangeFilter label="구간검색" startDate={startDate} endDate={endDate} onStartDateChange={setStartDate} onEndDateChange={setEndDate} quickButtons={['당일', '당월', '전월', '전전월', '전체']} />
+            </div>
+            <div className="filter-row">
+              <SelectFilter label="계산서구분(필터)" value={invoiceTypeFilter} onChange={setInvoiceTypeFilter} options={INVOICE_TYPE_FILTER} />
+              <button type="button" className="btn btn-primary" onClick={fetchData}>검색</button>
+            </div>
+          </div>
+        </div>
+      </div>
 
       <div className="sub-tabs">
         <button className={`sub-tab ${activeTab === 'hq' ? 'active' : ''}`} onClick={() => handleTabChange('hq')}>본사 업로드</button>
@@ -142,6 +149,7 @@ export default function TaxInvoice() {
       <DataTable
         columns={activeTab === 'paper' ? paperColumns : invoiceColumns}
         data={data}
+        footerData={footerData}
         totalCount={totalCount}
       />
     </div>
