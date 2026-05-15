@@ -3,7 +3,7 @@ resource "aws_route53_zone" "main" {
   name = var.domain_name
 }
 
-# ACM 인증서 (megalife.kr + *.megalife.kr)
+# ACM 인증서 (sbt-root.com + *.sbt-root.com)
 resource "aws_acm_certificate" "main" {
   domain_name               = var.domain_name
   subject_alternative_names = ["*.${var.domain_name}"]
@@ -42,7 +42,7 @@ resource "aws_acm_certificate_validation" "main" {
   validation_record_fqdns = [for record in aws_route53_record.cert_validation : record.fqdn]
 }
 
-# megalife.kr → CloudFront (프론트엔드)
+# sbt-root.com → CloudFront (프론트엔드)
 resource "aws_route53_record" "root" {
   zone_id = aws_route53_zone.main.zone_id
   name    = var.domain_name
@@ -55,7 +55,7 @@ resource "aws_route53_record" "root" {
   }
 }
 
-# www.megalife.kr → CloudFront (프론트엔드)
+# www.sbt-root.com → CloudFront (프론트엔드)
 resource "aws_route53_record" "www" {
   zone_id = aws_route53_zone.main.zone_id
   name    = "www.${var.domain_name}"
@@ -68,7 +68,7 @@ resource "aws_route53_record" "www" {
   }
 }
 
-# api.megalife.kr → ALB (백엔드 API)
+# api.sbt-root.com → ALB (백엔드 API)
 resource "aws_route53_record" "api" {
   zone_id = aws_route53_zone.main.zone_id
   name    = "api.${var.domain_name}"

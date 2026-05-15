@@ -1,7 +1,7 @@
 # =============================================================================
 # Vector DB (Python FastAPI) — 보험 약관 RAG API
 # =============================================================================
-# rag.megalife.kr → 기존 ALB → 이 타겟그룹(8000) → EC2 Spot
+# rag.sbt-root.com → 기존 ALB → 이 타겟그룹(8000) → EC2 Spot
 # 기존 Spring Boot(8080) 와 ALB 를 공유하며, host 기반 리스너 규칙으로 분리.
 # =============================================================================
 
@@ -142,7 +142,7 @@ resource "aws_lb_target_group_attachment" "vector_db" {
 }
 
 # ----- ALB 리스너 규칙 (host 기반 라우팅) -----
-# rag.megalife.kr → vector_db 타겟그룹
+# rag.sbt-root.com → vector_db 타겟그룹
 # 그 외 → 기존 Spring Boot 타겟그룹 (default action)
 
 resource "aws_lb_listener_rule" "vector_db_https" {
@@ -178,7 +178,7 @@ resource "aws_lb_listener_rule" "vector_db_http" {
 }
 
 # ----- Route 53 -----
-# rag.megalife.kr → ALB (기존 ALB 재활용)
+# rag.sbt-root.com → ALB (기존 ALB 재활용)
 
 resource "aws_route53_record" "rag_api" {
   zone_id = aws_route53_zone.main.zone_id

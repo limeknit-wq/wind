@@ -35,3 +35,7 @@ terraform/*.tfstate
 terraform/*.tfstate.backup
 terraform/.terraform.lock.hcl
 
+# 로컬 CodeDeploy 임시 산출물 (deploy.yml 로컬 재현 시)
+deploy/
+deploy.zip
+

@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
  * 토스페이먼츠 웹훅 수신 엔드포인트.
  *
  * 토스 개발자센터 → 웹훅 등록 URL:
- *   - 베타: https://api.megalife.kr/api/v1/fc/webhooks/tosspayments  (운영 도메인 도달 시)
+ *   - 베타: https://api.sbt-root.com/api/v1/fc/webhooks/tosspayments  (운영 도메인 도달 시)
  *   - 로컬 테스트: ngrok 으로 8080 노출 후 ngrok URL 등록
  *
  * 응답 정책: 토스는 10초 내 200 응답 기대. 처리 에러도 200으로 회신해서 재시도 7회 폭주 방지.
