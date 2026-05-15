@@ -69,7 +69,7 @@ const PAGE_SIZE = 20;
 
 export default function ContractStatusBUOrg() {
   const orgTreeWithRoot = useOrgTreeWithRoot();
-  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['0000000010', '', '', '']);
+  const [orgValues, setOrgValues] = useState<string[]>(['0000000010', '', '', '', '']);
   const [insuranceType, setInsuranceType] = useState('all');
   const [insuranceCompany, setInsuranceCompany] = useState('');
   const [startDate, setStartDate] = useState('2022-01-01');

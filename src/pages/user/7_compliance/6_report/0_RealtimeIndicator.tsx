@@ -15,7 +15,7 @@ const columns = [
 ];
 
 export default function RealtimeIndicator() {
-  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
+  const [orgValues, setOrgValues] = useState<string[]>(['', '', '', '', '']);
   const handleSearch = () => {};
 
   return (

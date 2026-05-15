@@ -16,7 +16,7 @@ const columns = [
 ];
 
 export default function RealtimeReport() {
-  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
+  const [orgValues, setOrgValues] = useState<string[]>(['', '', '', '', '']);
   const handleSearch = () => {};
 
   return (

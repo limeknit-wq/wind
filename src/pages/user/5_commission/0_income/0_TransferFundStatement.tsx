@@ -15,7 +15,7 @@ function formatAmount(value: number | undefined | null): string {
 export default function TransferFundStatement() {
   const [data, setData] = useState<CommissionSummaryEmployee | null>(null);
 
-  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
+  const [orgValues, setOrgValues] = useState<string[]>(['', '', '', '', '']);
   const [performanceMonth, setPerformanceMonth] = useState('');
   const [excludePayment, setExcludePayment] = useState(false);
 

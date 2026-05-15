@@ -82,7 +82,7 @@ const detailColumns = [
 
 export default function Transfer() {
   // ─── 필터 상태 ───
-  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['0000000010', '', '', '']);
+  const [orgValues, setOrgValues] = useState<string[]>(['0000000010', '', '', '', '']);
   const [employeeCode, setEmployeeCode] = useState('');
   const [insuranceCompany, setInsuranceCompany] = useState('');
   const [startMonth, setStartMonth] = useState('2022-01');

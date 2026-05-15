@@ -1,6 +1,17 @@
 import { useSyncExternalStore } from 'react';
-import { hrApi } from '../api/2_hr';
-import type { StoreMaster } from '../types';
+import apiClient from '../api/client';
+
+export interface OrgStoreItem {
+  storeCode: string;
+  storeName: string;
+  directStoreCode: string;
+  useYn?: string;
+  storeLevel?: string;
+  businessUnitCode?: string;
+  headquartersCode?: string;
+  subBranchCode?: string;
+  teamCode?: string;
+}
 
 export interface OrgTreeNode {
   storeCode: string;
@@ -8,11 +19,11 @@ export interface OrgTreeNode {
   storeClassification: string;
   directStoreCode: string;
   children: OrgTreeNode[];
-  raw: StoreMaster;
+  raw: OrgStoreItem;
 }
 
 let listeners: Array<() => void> = [];
-let orgList: StoreMaster[] = [];
+let orgList: OrgStoreItem[] = [];
 let orgTree: OrgTreeNode[] = [];
 let orgTreeWithRoot: OrgTreeNode[] = [];
 let loaded = false;
@@ -44,30 +55,53 @@ function naturalCompare(a: string, b: string): number {
   return a.length - b.length;
 }
 
-function buildTree(list: StoreMaster[]): { roots: OrgTreeNode[]; withRoot: OrgTreeNode[] } {
+function buildTree(list: OrgStoreItem[]): { roots: OrgTreeNode[]; withRoot: OrgTreeNode[] } {
   const map = new Map<string, OrgTreeNode>();
 
   for (const item of list) {
     if (!item.storeCode) continue;
     map.set(item.storeCode, {
       storeCode: item.storeCode,
-      storeName: item.storeName || '',
-      storeClassification: item.storeClassification || '',
+      storeName: (item.storeName || '').trim(),
+      storeClassification: item.storeLevel || '',
       directStoreCode: item.directStoreCode || '',
       children: [],
       raw: item,
     });
   }
 
-  // 진짜 루트 찾기: directStoreCode가 자기 자신이거나 map에 없는 값을 가리키는 노드
+  // 진짜 루트 찾기: directStoreCode가 자기 자신인 노드
   let trueRoot: OrgTreeNode | undefined;
   for (const node of map.values()) {
-    if (
-      node.directStoreCode === node.storeCode ||
-      (node.directStoreCode && !map.has(node.directStoreCode))
-    ) {
+    if (node.directStoreCode === node.storeCode) {
       trueRoot = node;
       break;
+    }
+  }
+
+  // 루트가 없으면 가상 루트 생성 (SY_마감_점포마스터에는 메가(주) 미포함)
+  if (!trueRoot) {
+    const missingParents = new Map<string, OrgTreeNode[]>();
+    for (const node of map.values()) {
+      if (node.directStoreCode && !map.has(node.directStoreCode)) {
+        let arr = missingParents.get(node.directStoreCode);
+        if (!arr) { arr = []; missingParents.set(node.directStoreCode, arr); }
+        arr.push(node);
+      }
+    }
+    // 다수의 노드가 같은 미존재 부모를 가리키면 가상 루트로 생성
+    if (missingParents.size === 1) {
+      const [parentCode] = missingParents.keys();
+      const virtualRoot: OrgTreeNode = {
+        storeCode: parentCode,
+        storeName: '메가(주)',
+        storeClassification: '00',
+        directStoreCode: '',
+        children: [],
+        raw: { storeCode: parentCode, storeName: '메가(주)', directStoreCode: '' },
+      };
+      map.set(parentCode, virtualRoot);
+      trueRoot = virtualRoot;
     }
   }
 
@@ -124,7 +158,7 @@ export const orgStore = {
       if (fetching) return fetching;
       fetching = (async () => {
         try {
-          const res = await hrApi.getOrganizations();
+          const res = await apiClient.get('/v1/system/generic/closing-stores/latest');
           const data: any = res.data;
           orgList = Array.isArray(data) ? data : (data?.content ?? []);
           const built = buildTree(orgList);

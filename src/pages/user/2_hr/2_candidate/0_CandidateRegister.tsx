@@ -70,7 +70,7 @@ export default function CandidateRegister() {
   const [totalCount, setTotalCount] = useState(0);
   const [currentPage, setCurrentPage] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
-  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['0000000010', '', '', '']);
+  const [orgValues, setOrgValues] = useState<string[]>(['0000000010', '', '', '', '']);
   const [startDate, setStartDate] = useState('2022-01-01');
   const [endDate, setEndDate] = useState('2022-01-31');
   const [joinType, setJoinType] = useState('');

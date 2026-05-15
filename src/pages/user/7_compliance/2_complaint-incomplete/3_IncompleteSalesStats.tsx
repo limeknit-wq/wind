@@ -26,7 +26,7 @@ const columns = [
 ];
 
 export default function IncompleteSalesStats() {
-  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
+  const [orgValues, setOrgValues] = useState<string[]>(['', '', '', '', '']);
   const [startDate, setStartDate] = useState('2022-01-01');
   const [endDate, setEndDate] = useState('2022-06-30');
   const [insuranceCompany, setInsuranceCompany] = useState('');

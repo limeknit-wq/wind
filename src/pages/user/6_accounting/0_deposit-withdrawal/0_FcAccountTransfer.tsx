@@ -36,7 +36,7 @@ const columns = [
 export default function FcAccountTransfer() {
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
-  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
+  const [orgValues, setOrgValues] = useState<string[]>(['', '', '', '', '']);
   const [performanceMonth, setPerformanceMonth] = useState('');
   const [holdStatus, setHoldStatus] = useState('');
   const [excludeRetired, setExcludeRetired] = useState(true);

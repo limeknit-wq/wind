@@ -35,7 +35,7 @@ const detailColumns = [
 ];
 
 export default function ReserveMgmt() {
-  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
+  const [orgValues, setOrgValues] = useState<string[]>(['', '', '', '', '']);
   const [summaryData, setSummaryData] = useState<any[]>([]);
   const [summaryTotalCount, setSummaryTotalCount] = useState(0);
   const [detailData, setDetailData] = useState<any[]>([]);

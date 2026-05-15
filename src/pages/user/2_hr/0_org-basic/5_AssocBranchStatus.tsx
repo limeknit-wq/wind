@@ -32,7 +32,7 @@ const columns = [
 
 export default function AssocBranchStatus() {
   const [data, setData] = useState<any[]>([]);
-  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['0000000010', '', '', '']);
+  const [orgValues, setOrgValues] = useState<string[]>(['0000000010', '', '', '', '']);
   const [registeredYn, setRegisteredYn] = useState('T');
   const [branchNameFilter, setBranchNameFilter] = useState('');
 

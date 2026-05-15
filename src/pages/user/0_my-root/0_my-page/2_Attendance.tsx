@@ -4,7 +4,7 @@ import FilterRow from '../../../../components/shared/FilterRow';
 import { OrgFilter, MonthFilter } from '../../../../components/shared/FilterField';
 
 export default function Attendance() {
-  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
+  const [orgValues, setOrgValues] = useState<string[]>(['', '', '', '', '']);
   const [attendMonth, setAttendMonth] = useState('2022-01');
 
   const today = new Date();

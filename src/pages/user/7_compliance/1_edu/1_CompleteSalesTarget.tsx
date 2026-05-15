@@ -140,7 +140,7 @@ const completionRateColumns = [
 type TabType = 'target' | 'unmatched' | 'rate';
 
 export default function CompleteSalesTarget() {
-  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
+  const [orgValues, setOrgValues] = useState<string[]>(['', '', '', '', '']);
   const [employeeKeyword, setEmployeeKeyword] = useState('');
   const [targetYear, setTargetYear] = useState('2022');
   const [activeTab, setActiveTab] = useState<TabType>('target');

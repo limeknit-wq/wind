@@ -77,7 +77,7 @@ const columns = [
 ];
 
 export default function WholeLifeMulti() {
-  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
+  const [orgValues, setOrgValues] = useState<string[]>(['', '', '', '', '']);
   const [baseMonth, setBaseMonth] = useState('2022-01');
   const [progressStatus, setProgressStatus] = useState('');
   const [relatedEmployee, setRelatedEmployee] = useState('');

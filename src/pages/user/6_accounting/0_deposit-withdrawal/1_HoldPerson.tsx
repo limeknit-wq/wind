@@ -28,7 +28,7 @@ const columns = [
 export default function HoldPerson() {
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
-  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
+  const [orgValues, setOrgValues] = useState<string[]>(['', '', '', '', '']);
   const [baseMonth, setBaseMonth] = useState('');
   const [employeeSearch, setEmployeeSearch] = useState('');
   const [holdType, setHoldType] = useState('');

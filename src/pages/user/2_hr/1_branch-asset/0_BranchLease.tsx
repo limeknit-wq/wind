@@ -47,7 +47,7 @@ const statsColumns = [
 export default function BranchLease() {
   const [leaseData, setLeaseData] = useState<any[]>([]);
   const [statsData, setStatsData] = useState<any[]>([]);
-  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['0000000010', '', '', '']);
+  const [orgValues, setOrgValues] = useState<string[]>(['0000000010', '', '', '', '']);
   const [startDate, setStartDate] = useState('2022-01-01');
   const [endDate, setEndDate] = useState('2022-01-31');
 

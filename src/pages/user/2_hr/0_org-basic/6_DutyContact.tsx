@@ -47,7 +47,7 @@ const buColumns = [
 
 export default function DutyContact() {
   const [data, setData] = useState<any[]>([]);
-  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['0000000010', '', '', '']);
+  const [orgValues, setOrgValues] = useState<string[]>(['0000000010', '', '', '', '']);
   const [searchField, setSearchField] = useState('name');
   const [searchKeyword, setSearchKeyword] = useState('');
   const [branchNameFilter, setBranchNameFilter] = useState('');

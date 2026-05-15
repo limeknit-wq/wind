@@ -66,7 +66,7 @@ const detailColumns = [
 
 export default function AppointmentBranch() {
   /* ── 필터 state ── */
-  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['0000000010', '', '', '']);
+  const [orgValues, setOrgValues] = useState<string[]>(['0000000010', '', '', '', '']);
   const [employeeCode, setEmployeeCode] = useState('');
   const [employeeName, setEmployeeName] = useState('');
   const [insuranceCompanyCode, setInsuranceCompanyCode] = useState('');

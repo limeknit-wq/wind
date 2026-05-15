@@ -23,7 +23,7 @@ const columns = [
 export default function FcIncomeList() {
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
-  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['0000000010', '', '', '']);
+  const [orgValues, setOrgValues] = useState<string[]>(['0000000010', '', '', '', '']);
   const [startMonth, setStartMonth] = useState('2022-01');
   const [endMonth, setEndMonth] = useState('2022-01');
   const [employeeSearch, setEmployeeSearch] = useState('');

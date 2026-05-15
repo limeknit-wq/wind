@@ -127,7 +127,7 @@ export default function DeptRank() {
   const [totalCount, setTotalCount] = useState(0);
 
   // Filter states
-  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
+  const [orgValues, setOrgValues] = useState<string[]>(['', '', '', '', '']);
   const [startDate, setStartDate] = useState('2022-01-01');
   const [endDate, setEndDate] = useState('2022-01-31');
   const [rankingType, setRankingType] = useState('총건수');

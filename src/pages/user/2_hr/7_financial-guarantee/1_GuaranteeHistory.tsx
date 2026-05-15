@@ -86,7 +86,7 @@ const columns = [
 
 export default function GuaranteeHistory() {
   // ─── 필터 상태 ───
-  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['0000000010', '', '', '']);
+  const [orgValues, setOrgValues] = useState<string[]>(['0000000010', '', '', '', '']);
   const [renewalTarget, setRenewalTarget] = useState('2022-01');
   const [activeQuick, setActiveQuick] = useState('');
   const [contractStatus, setContractStatus] = useState('');

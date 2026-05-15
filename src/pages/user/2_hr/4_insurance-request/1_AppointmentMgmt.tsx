@@ -77,7 +77,7 @@ const applicationColumns = [
 ];
 
 export default function AppointmentMgmt() {
-  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['0000000010', '', '', '']);
+  const [orgValues, setOrgValues] = useState<string[]>(['0000000010', '', '', '', '']);
   const [employeeSearch, setEmployeeSearch] = useState('');
   const [insuranceCompany, setInsuranceCompany] = useState('');
   const [startMonth, setStartMonth] = useState('2022-01');

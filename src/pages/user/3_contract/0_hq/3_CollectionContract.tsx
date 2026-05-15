@@ -61,7 +61,7 @@ const columns = [
 const SUM_FIELDS = ['premium', 'depositPremium'];
 
 export default function CollectionContract() {
-  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['0000000010', '', '', '']);
+  const [orgValues, setOrgValues] = useState<string[]>(['0000000010', '', '', '', '']);
   const [lastPaymentMonth, setLastPaymentMonth] = useState('2022-01');
   const [insuranceType, setInsuranceType] = useState('all');
   const [insuranceCompany, setInsuranceCompany] = useState('ISR101');

@@ -90,7 +90,7 @@ export default function InsuranceStatus() {
   const [flatData, setFlatData] = useState<any[]>([]);
 
   // Filter states
-  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
+  const [orgValues, setOrgValues] = useState<string[]>(['', '', '', '', '']);
   const [startDate, setStartDate] = useState('2022-01-01');
   const [endDate, setEndDate] = useState('2022-01-31');
   const [orgLevel, setOrgLevel] = useState('사업단');

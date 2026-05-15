@@ -30,7 +30,7 @@ export default function FcIncomeDetail() {
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
   const [payYymm, setPayYymm] = useState('');
-  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
+  const [orgValues, setOrgValues] = useState<string[]>(['', '', '', '', '']);
   const yearMonthOptions = generateYearMonthOptions();
 
   const fetchData = () => {

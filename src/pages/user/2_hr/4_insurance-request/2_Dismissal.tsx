@@ -65,7 +65,7 @@ const REGISTRATION_OPTIONS = [
 ];
 
 export default function Dismissal() {
-  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['0000000010', '', '', '']);
+  const [orgValues, setOrgValues] = useState<string[]>(['0000000010', '', '', '', '']);
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
   const [startDate, setStartDate] = useState('2022-01-01');

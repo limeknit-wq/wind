@@ -88,7 +88,7 @@ const APPLICATION_CATEGORY_OPTIONS = [
 
 export default function BranchCodeRequest() {
   // ─── 필터 상태 ───
-  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['0000000010', '', '', '']);
+  const [orgValues, setOrgValues] = useState<string[]>(['0000000010', '', '', '', '']);
   const [applicationCategory, setApplicationCategory] = useState('');
   const [startDate, setStartDate] = useState('2022-01-01');
   const [endDate, setEndDate] = useState('2022-01-31');

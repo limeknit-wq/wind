@@ -82,7 +82,7 @@ export default function InsuranceRank() {
   const [lifePersonRanking, setLifePersonRanking] = useState<any[]>([]);
   const [nonLifeOrgRanking, setNonLifeOrgRanking] = useState<any[]>([]);
   const [nonLifePersonRanking, setNonLifePersonRanking] = useState<any[]>([]);
-  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['0000000010', '', '', '']);
+  const [orgValues, setOrgValues] = useState<string[]>(['0000000010', '', '', '', '']);
   const [performanceMonth, setPerformanceMonth] = useState('2022-01');
   const [rankingCondition, setRankingCondition] = useState('건수');
 

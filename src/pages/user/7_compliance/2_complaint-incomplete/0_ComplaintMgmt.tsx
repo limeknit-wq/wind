@@ -59,7 +59,7 @@ const columns = [
 ];
 
 export default function ComplaintMgmt() {
-  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
+  const [orgValues, setOrgValues] = useState<string[]>(['', '', '', '', '']);
   const [complainant, setComplainant] = useState('');
   const [startDate, setStartDate] = useState('2000-01-01');
   const [endDate, setEndDate] = useState('9999-12-31');

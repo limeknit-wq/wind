@@ -83,7 +83,7 @@ const unmatchedColumns = [
 type TabType = 'complaint' | 'unmatched';
 
 export default function InsuranceVoc() {
-  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
+  const [orgValues, setOrgValues] = useState<string[]>(['', '', '', '', '']);
   const [complainant, setComplainant] = useState('');
   const [relatedEmployee, setRelatedEmployee] = useState('');
   const [startDate, setStartDate] = useState('2022-01-01');

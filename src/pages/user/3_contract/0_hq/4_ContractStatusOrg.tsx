@@ -92,7 +92,7 @@ const SUM_FIELDS = [
 export default function ContractStatusOrg() {
   const orgTreeWithRoot = useOrgTreeWithRoot();
   const [activeSubTab, setActiveSubTab] = useState<string>(SUB_TABS[0]);
-  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['0000000010', '', '', '']);
+  const [orgValues, setOrgValues] = useState<string[]>(['0000000010', '', '', '', '']);
   const [managementType, setManagementType] = useState('collection');
   const [insuranceType, setInsuranceType] = useState('all');
   const [insuranceCompany, setInsuranceCompany] = useState('ISR101');

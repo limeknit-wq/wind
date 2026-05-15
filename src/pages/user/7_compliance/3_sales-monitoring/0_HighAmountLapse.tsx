@@ -51,7 +51,7 @@ const columns = [
 ];
 
 export default function HighAmountLapse() {
-  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
+  const [orgValues, setOrgValues] = useState<string[]>(['', '', '', '', '']);
   const [baseMonth, setBaseMonth] = useState('2026-03');
   const [expirationStartMonth, setExpirationStartMonth] = useState('2022-01');
   const [expirationEndMonth, setExpirationEndMonth] = useState('2022-06');

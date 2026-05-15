@@ -2,33 +2,32 @@ import { useState, useCallback } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
-import { OrgFilter, DateRangeFilter, SelectFilter, TextFilter, getStoreCode } from '../../../../components/shared/FilterField';
+import { OrgFilter, DateRangeFilter, TextFilter, getStoreCode } from '../../../../components/shared/FilterField';
 import { complianceApi } from '../../../../api/7_compliance';
 
-/* ── 상단: 교육일정 리스트 컬럼 (txt 기준) ── */
+/* ── 상단: 교육일정 리스트 컬럼 (MegaNet 기준) ── */
 const scheduleColumns = [
   { key: 'educationCourseName', label: '교육과정명', width: 200 },
   { key: 'educationType', label: '교육유형', width: 100 },
-  { key: 'educationTarget', label: '교육대상', width: 100 },
+  { key: 'education', label: '교육대상', width: 100 },
   {
     key: 'educationSchedule',
     label: '교육일정',
     children: [
-      { key: 'educationRegisterDate', label: '교육등록일', width: 110 },
+      { key: 'educationRegistrationDate', label: '교육등록일', width: 110 },
       { key: 'educationStartDate', label: '교육시작일', width: 110 },
       { key: 'educationEndDate', label: '교육종료일', width: 110 },
-      { key: 'resultSubmitDeadline', label: '결과제출마감일', width: 120 },
+      { key: 'educationHours', label: '결과제출마감일', width: 120 },
     ],
   },
-  { key: 'educationMaterial', label: '교육자료', width: 100 },
+  { key: 'educationMaterial', label: '교육자료', width: 300 },
   { key: 'educationInstructor', label: '교육강사', width: 100 },
   { key: 'completionStatus', label: '완료현황', width: 100 },
   { key: 'remarks', label: '비고', width: 150 },
 ];
 
-/* ── 하단: 사업단/지점 정보 컬럼 (txt 기준) ── */
+/* ── 하단: 사업단/지점 정보 컬럼 (MegaNet 기준) ── */
 const branchColumns = [
-  { key: 'checkbox', label: '', width: 40 },
   { key: 'progressStatus', label: '진행상태', width: 80 },
   { key: 'educationCourseName', label: '교육과정명', width: 200 },
   {
@@ -38,30 +37,29 @@ const branchColumns = [
       { key: 'buName', label: '사업단명', width: 120 },
       { key: 'hqName', label: '본부명', width: 120 },
       { key: 'branchName', label: '지점명', width: 120 },
-      { key: 'blank1', label: '', width: 60 },
+      { key: 'blank', label: '', width: 80 },
     ],
   },
   { key: 'headcount', label: '재적인원(명)', width: 100 },
-  { key: 'completionCount', label: '교육수료인원(명)', width: 120 },
-  { key: 'completionRate', label: '교육이수율(%)', width: 110 },
+  { key: 'educationCompletionCount', label: '교육수료인원(명)', width: 120 },
+  { key: 'educationCompletionRate', label: '교육이수율(%)', width: 110 },
   {
     key: 'reportGroup',
     label: '교육결과보고서',
     children: [
-      { key: 'reportFileName', label: '파일명', width: 200 },
-      { key: 'reportUpload', label: '등록', width: 80 },
+      { key: 'fileName', label: '파일명', width: 200 },
+      { key: 'registration', label: '등록', width: 80 },
     ],
   },
-  { key: 'remarks2', label: '비고', width: 150 },
+  { key: 'remarks', label: '비고', width: 150 },
   { key: 'hqApprovalDate', label: '본사승인일', width: 110 },
 ];
 
 export default function CourseCompletion() {
   /* ── 필터 상태 ── */
-  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
+  const [orgValues, setOrgValues] = useState<string[]>(['', '', '', '', '']);
   const [startDate, setStartDate] = useState('2022-01-01');
   const [endDate, setEndDate] = useState('2022-06-30');
-  const [educationType, setEducationType] = useState('');
   const [courseKeyword, setCourseKeyword] = useState('');
 
   /* ── 상단 교육일정 리스트 ── */
@@ -69,6 +67,7 @@ export default function CourseCompletion() {
   const [scheduleTotalCount, setScheduleTotalCount] = useState(0);
   const [schedulePage, setSchedulePage] = useState(0);
   const [scheduleTotalPages, setScheduleTotalPages] = useState(0);
+  const [selectedCourseId, setSelectedCourseId] = useState<number | null>(null);
 
   /* ── 하단 사업단/지점 정보 ── */
   const [branches, setBranches] = useState<any[]>([]);
@@ -80,11 +79,9 @@ export default function CourseCompletion() {
     async (fetchPage?: number) => {
       try {
         const res = await complianceApi.getCourses({
-          storeCode: getStoreCode(orgValues),
-          educationType: educationType || undefined,
           startDate: startDate || undefined,
           endDate: endDate || undefined,
-          keyword: courseKeyword || undefined,
+          educationCourseName: courseKeyword || undefined,
           page: fetchPage ?? schedulePage,
           size: 20,
         });
@@ -99,16 +96,19 @@ export default function CourseCompletion() {
         setScheduleTotalPages(0);
       }
     },
-    [orgValues, educationType, startDate, endDate, courseKeyword, schedulePage],
+    [startDate, endDate, courseKeyword, schedulePage],
   );
 
   const fetchBranches = useCallback(
-    async (fetchPage?: number) => {
+    async (courseId: number, fetchPage?: number) => {
       try {
         const res = await complianceApi.getCompletionStatus({
           storeCode: getStoreCode(orgValues),
+          educationCourseSerialNumber: courseId,
+          startDate: startDate || undefined,
+          endDate: endDate || undefined,
           page: fetchPage ?? branchPage,
-          size: 20,
+          size: 100,
         });
         const result = res.data as any;
         const content = result?.content ?? [];
@@ -121,14 +121,23 @@ export default function CourseCompletion() {
         setBranchTotalPages(0);
       }
     },
-    [orgValues, branchPage],
+    [orgValues, startDate, endDate, branchPage],
   );
 
   const handleSearch = () => {
     setSchedulePage(0);
     setBranchPage(0);
+    setSelectedCourseId(null);
+    setBranches([]);
+    setBranchTotalCount(0);
     fetchSchedules(0);
-    fetchBranches(0);
+  };
+
+  const handleRowClick = (row: any) => {
+    const courseId = row.masterSerialNumber;
+    setSelectedCourseId(courseId);
+    setBranchPage(0);
+    fetchBranches(courseId, 0);
   };
 
   return (
@@ -161,6 +170,8 @@ export default function CourseCompletion() {
           setSchedulePage(p);
           fetchSchedules(p);
         }}
+        onRowClick={handleRowClick}
+        selectedRowIndex={schedules.findIndex((s) => s.masterSerialNumber === selectedCourseId)}
       />
 
       {/* ── 하단: 사업단/지점 정보 ── */}
@@ -173,7 +184,7 @@ export default function CourseCompletion() {
         totalPages={branchTotalPages}
         onPageChange={(p: number) => {
           setBranchPage(p);
-          fetchBranches(p);
+          if (selectedCourseId) fetchBranches(selectedCourseId, p);
         }}
       />
     </div>

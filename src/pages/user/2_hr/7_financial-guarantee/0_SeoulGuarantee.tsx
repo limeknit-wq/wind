@@ -129,7 +129,7 @@ export default function SeoulGuarantee() {
   const [totalCount, setTotalCount] = useState(0);
 
   // 필터 상태
-  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['0000000010', '', '', '']);
+  const [orgValues, setOrgValues] = useState<string[]>(['0000000010', '', '', '', '']);
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [contractStatus, setContractStatus] = useState('');
