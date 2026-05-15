@@ -52,6 +52,7 @@ function PlannerRoutes() {
         <Route path="/planner/inquiry" element={<PlannerInquiry />} />
         <Route path="/planner/inquiry/:id" element={<PlannerInquiryDetail />} />
         <Route path="/planner/customers" element={<PlannerCustomers />} />
+        <Route path="/planner/customers/:id" element={<PlannerCustomerDetail />} />
         <Route path="/planner/db-store" element={<PlannerDbStore />} />
         <Route path="/planner/schedule" element={<PlannerSchedule />} />
         <Route path="/planner/education" element={<PlannerEducationLayout />}>

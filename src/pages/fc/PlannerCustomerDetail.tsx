@@ -19,7 +19,7 @@ import {
   XIcon,
 } from '../../components/shared/icons';
 import { PlannerTopBar } from '../../components/fc';
-import { CUSTOMERS, type CustomerDetailTab, type MemoItem } from './PlannerCustomers';
+import { CUSTOMERS, type CustomerDetailTab, type MemoItem } from './_customersData';
 
 /* ── 메모 슬라이드 패널 ── */
 function MemoPanel({
