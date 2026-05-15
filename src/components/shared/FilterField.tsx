@@ -56,7 +56,7 @@ export function OrgFilter({ values, onChange, maxLevel = 5, label = '조직' }: 
     orgStore.fetch();
   }, []);
 
-  // 단일 루트(메가(주))가 있으면 건너뛰고 그 자식부터 시작
+  // orgStore가 사업단 레벨을 roots로 반환. 단일 노드면 자식으로 내려감 (메가라이프만 있는 경우)
   const roots = (tree.length === 1 && tree[0].children.length > 0) ? tree[0].children : tree;
 
   // 각 레벨의 옵션 계산 (계단식, 최대 5단계)

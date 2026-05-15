@@ -558,6 +558,26 @@ a {
   color: #e2e8f0;
 }
 
+.sidebar-subgroup-label {
+  padding: 5px calc(10px / var(--font-scale, 1)) 3px calc(22px / var(--font-scale, 1));
+  font-size: calc(11px * var(--font-scale, 1));
+  font-weight: 500;
+  color: #cbd5e1;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}
+
+.sidebar-subgroup-label:hover {
+  color: #ffffff;
+}
+
+.sidebar-item.sidebar-item-depth2 {
+  padding-left: calc(36px / var(--font-scale, 1));
+  font-size: calc(11px * var(--font-scale, 1));
+}
+
 /* === Toolbar & Tabs === */
 .toolbar {
   display: flex;

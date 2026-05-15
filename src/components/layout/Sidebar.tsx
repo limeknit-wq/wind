@@ -79,19 +79,47 @@ export default function Sidebar({ activeTopMenu, activePath, onMenuClick }: Side
             {group.label}
           </div>
 
-          {openGroups[group.id] && group.children?.map((item) => (
-            <div
-              key={item.id}
-              className={`sidebar-item${activePath === item.path ? ' active' : ''}`}
-              onClick={() => {
-                if (item.path) {
-                  onMenuClick(item.path, item.label);
-                }
-              }}
-            >
-              {item.label}
-            </div>
-          ))}
+          {openGroups[group.id] && group.children?.map((item) => {
+            // 3단계: item이 children을 가지면 서브그룹으로 렌더링
+            if (item.children && !item.path) {
+              return (
+                <div key={item.id} className="sidebar-subgroup">
+                  <div
+                    className="sidebar-subgroup-label"
+                    onClick={() => toggleGroup(item.id)}
+                  >
+                    <span className="sidebar-group-icon" style={{ fontSize: '10px' }}>
+                      {openGroups[item.id] ? '📂' : '📁'}
+                    </span>
+                    {item.label}
+                  </div>
+                  {openGroups[item.id] && item.children.map((sub) => (
+                    <div
+                      key={sub.id}
+                      className={`sidebar-item sidebar-item-depth2${activePath === sub.path ? ' active' : ''}`}
+                      onClick={() => {
+                        if (sub.path) onMenuClick(sub.path, sub.label);
+                      }}
+                    >
+                      {sub.label}
+                    </div>
+                  ))}
+                </div>
+              );
+            }
+            // 2단계: 기존 아이템
+            return (
+              <div
+                key={item.id}
+                className={`sidebar-item${activePath === item.path ? ' active' : ''}`}
+                onClick={() => {
+                  if (item.path) onMenuClick(item.path, item.label);
+                }}
+              >
+                {item.label}
+              </div>
+            );
+          })}
         </div>
       ))}
 

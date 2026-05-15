@@ -70,10 +70,10 @@ function buildTree(list: OrgStoreItem[]): { roots: OrgTreeNode[]; withRoot: OrgT
     });
   }
 
-  // 진짜 루트 찾기: directStoreCode가 자기 자신인 노드
+  // 진짜 루트 찾기: directStoreCode가 자기 자신이거나 빈값인 노드
   let trueRoot: OrgTreeNode | undefined;
   for (const node of map.values()) {
-    if (node.directStoreCode === node.storeCode) {
+    if (node.directStoreCode === node.storeCode || !node.directStoreCode) {
       trueRoot = node;
       break;
     }

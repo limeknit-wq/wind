@@ -25,6 +25,14 @@ function buildBreadcrumb(topMenuId: string, path: string): string[] {
         if (child.path === path) {
           return [topLabel, group.label, child.label];
         }
+        // 3단계 지원
+        if (child.children) {
+          for (const sub of child.children) {
+            if (sub.path === path) {
+              return [topLabel, group.label, child.label, sub.label];
+            }
+          }
+        }
       }
     }
   }
@@ -39,6 +47,11 @@ function detectTopMenu(path: string): string | undefined {
       if (group.children) {
         for (const child of group.children) {
           if (child.path === path) return topId;
+          if (child.children) {
+            for (const sub of child.children) {
+              if (sub.path === path) return topId;
+            }
+          }
         }
       }
     }
@@ -53,6 +66,11 @@ function findMenuLabel(path: string): string | undefined {
       if (group.children) {
         for (const child of group.children) {
           if (child.path === path) return child.label;
+          if (child.children) {
+            for (const sub of child.children) {
+              if (sub.path === path) return sub.label;
+            }
+          }
         }
       }
     }
