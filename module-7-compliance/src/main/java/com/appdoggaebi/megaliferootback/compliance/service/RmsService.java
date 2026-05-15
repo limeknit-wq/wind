@@ -244,12 +244,7 @@ public class RmsService {
                 return GenericPageResponse.error("적용월(applyMonth) 파라미터가 필요합니다.");
             }
 
-            List<RmsSChResult> results = rmsSChResultQdslRepository.findByApplyMonth(applyMonth);
-            if (evaluationGrade != null && !evaluationGrade.isEmpty()) {
-                results = results.stream()
-                        .filter(r -> evaluationGrade.equals(r.getEvaluationGrade()))
-                        .collect(Collectors.toList());
-            }
+            List<RmsSChResult> results = rmsSChResultQdslRepository.findByApplyMonthAndGrade(applyMonth, evaluationGrade);
             if (results.isEmpty()) {
                 return GenericPageResponse.success(Collections.emptyList(), 0, 0, size, page);
             }

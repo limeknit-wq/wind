@@ -20,8 +20,17 @@ public class RmsSChResultQdslRepository {
     }
 
     public List<RmsSChResult> findByApplyMonth(String applyMonth) {
+        return findByApplyMonthAndGrade(applyMonth, null);
+    }
+
+    public List<RmsSChResult> findByApplyMonthAndGrade(String applyMonth, String evaluationGrade) {
+        BooleanBuilder builder = new BooleanBuilder();
+        builder.and(rmsSChResult.applyMonth.eq(applyMonth));
+        if (evaluationGrade != null && !evaluationGrade.isEmpty()) {
+            builder.and(rmsSChResult.evaluationGrade.eq(evaluationGrade));
+        }
         return queryFactory.selectFrom(rmsSChResult)
-                .where(rmsSChResult.applyMonth.eq(applyMonth))
+                .where(builder)
                 .fetch();
     }
 

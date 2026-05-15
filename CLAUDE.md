@@ -394,6 +394,40 @@ orgStore.ts 트리 빌드 수정
   return queryFactory.selectFrom(entity).where(builder).fetch();
   ```
 
+### DB 레벨 필터 전체 점검 결과 (2026-05-15)
+6개 모듈 전체 `stream().filter()` 패턴 41건 점검 완료.
+
+#### 수정 완료 (Java filter → DB WHERE절)
+| 모듈 | 파일 | 수정 내용 |
+|------|------|----------|
+| module-7-compliance | `RmsService.findOrgResidualRiskResponse()` | evaluationGrade → `RmsSChResultQdslRepository.findByApplyMonthAndGrade()` |
+| module-4-stats | `StatsService.getDailyReportDetail()` | contractDate범위, commissionType중복제거, insurerType, paymentMethod → `findCommissionDetails` 7-param 확장 |
+| module-4-stats | `StatsService.getDailyReport()` (조직) | contractDate범위, commissionType중복제거, insurerType → 동일 |
+| module-4-stats | `StatsService.getDailyReport()` (요약) | insurerCode, insurerType → `findContractsForRanking` 7-param 확장 |
+| module-4-stats | `StatsService.getPerformanceSummary()` | insurerType, contractStatus, productType (당월+전월) → `findContractsForPerformance` 9-param 확장 |
+| module-4-stats | `StatsService.getInsuranceStatus()` | insurerType, contractStatus, productType → 동일 |
+| module-4-stats | `StatsService.getMonthlyPerformance()` | insurerType, contractStatus, paymentMethod, productType, employeeCode → 동일 |
+| module-4-stats | `StatsService.getDeptRanking()` | insurerType, productType → `findContractsForRanking` 확장 |
+
+#### StatsQueryRepository 추가 헬퍼 메서드
+- **CDE용**: `cdeInsurerType("생보"→ISR1%, "손보"→ISR2%)`, `cdePaymentMethodEq()`
+- **CM용**: `cmInsurerType()`, `cmContractStatusEq()`, `cmContractTypeEq()`, `cmPaymentCycleEq()`, `cmEmployeeCodeEq(수금 OR 모집)`
+- **확장 메서드**: `findCommissionDetails` 7-param, `findContractsForPerformance` 9-param, `findContractsForRanking` 7-param
+
+#### 정당한 Java 처리 (수정 불요)
+| 패턴 | 해당 건수 | 이유 |
+|------|----------|------|
+| org filter `empCodes.contains()` | MonitoringService 6건, HrGenericService 3건 | MSSQL IN절 2100 제한 예외 |
+| `employeeName` 필터 | StatsService 2건 | SyClosingEmployeeMaster/Employee JOIN 필요 |
+| `employeeCode` 필터 (CM→CDE 변환 후) | StatsService 2건 (getPerformanceSummary, getInsuranceStatus) | `convertCMtoCDE` 사원코드 배정 로직 의존 |
+| 생보/손보 분류 집계 | ~15건 | 필터 아님, 보고서 셀 계산용 분류 |
+| null 방지 pre-filter | ~5건 | `StringUtils::hasText` → groupBy 전 null key 방지 |
+| HrGenericService 집계 | 2건 | 카운트/합산 로직 |
+
+#### 위반 없는 모듈
+- module-5-commission, module-6-accounting: 깨끗
+- module-3-contract: 기존 패턴 유지 (별도 세션에서 처리 완료)
+
 ### managementMode 기본값 = "1" (수금사원)
 - MegaNet 기본 초기관리구분: MNG_GUBUN=1 (수금사원)
 - managementMode=null → "1"로 기본 설정 (searchContractsAll, searchContractsGaAll)
