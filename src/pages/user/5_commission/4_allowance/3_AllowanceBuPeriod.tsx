@@ -27,7 +27,7 @@ const columns = [
 ];
 
 export default function AllowanceBuPeriod() {
-  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
+  const [orgValues, setOrgValues] = useState<string[]>(['', '', '', '', '']);
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
   const [viewMonth, setViewMonth] = useState('');

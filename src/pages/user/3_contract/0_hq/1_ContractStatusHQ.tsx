@@ -101,7 +101,7 @@ export default function ContractStatusHQ() {
   const [activeSubTab, setActiveSubTab] = useState<string>(SUB_TABS[0]);
 
   // Row 1: 조직, 관리구분, 모집사원, 수금사원
-  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['0000000010', '', '', '']);
+  const [orgValues, setOrgValues] = useState<string[]>(['0000000010', '', '', '', '']);
   const [managementType, setManagementType] = useState('collection');
   const [recruitEmployee, setRecruitEmployee] = useState('');
   const [collectionEmployee, setCollectionEmployee] = useState('');

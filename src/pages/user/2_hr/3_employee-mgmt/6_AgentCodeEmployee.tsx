@@ -66,7 +66,7 @@ const insuranceColumns = [
 const columns = [...baseColumns, ...insuranceColumns];
 
 export default function AgentCodeEmployee() {
-  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['0000000010', '', '', '']);
+  const [orgValues, setOrgValues] = useState<string[]>(['0000000010', '', '', '', '']);
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
   const [employeeCode, setEmployeeCode] = useState('');

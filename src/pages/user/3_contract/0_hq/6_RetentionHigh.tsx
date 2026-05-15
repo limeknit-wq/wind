@@ -93,7 +93,7 @@ const columns = [
 const footerData: Record<string, any> = { businessUnitName: '합계' };
 
 export default function RetentionHigh() {
-  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['0000000010', '', '', '']);
+  const [orgValues, setOrgValues] = useState<string[]>(['0000000010', '', '', '', '']);
   const [targetMonth, setTargetMonth] = useState('2022-01');
   const [employee, setEmployee] = useState('');
   const [insuranceType, setInsuranceType] = useState('all');

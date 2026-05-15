@@ -55,7 +55,7 @@ const processingStatusOptions = [
 export default function SealLedger() {
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
-  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['0000000010', '', '', '']);
+  const [orgValues, setOrgValues] = useState<string[]>(['0000000010', '', '', '', '']);
   const [startDate, setStartDate] = useState('2000-01-01');
   const [endDate, setEndDate] = useState('9999-12-31');
   const [employeeSearch, setEmployeeSearch] = useState('');

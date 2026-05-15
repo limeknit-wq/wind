@@ -32,7 +32,7 @@ export default function FcAllowanceDetail() {
   const [totalCount, setTotalCount] = useState(0);
   const [performanceMonth, setPerformanceMonth] = useState('');
   const [employeeStatus, setEmployeeStatus] = useState('');
-  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
+  const [orgValues, setOrgValues] = useState<string[]>(['', '', '', '', '']);
   const yearMonthOptions = generateYearMonthOptions();
 
   const fetchData = () => {

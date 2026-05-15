@@ -11,22 +11,23 @@ function normalizeOptions(options: OptionInput[]): { label: string; value: strin
 }
 
 /**
- * OrgFilter 4단계 조직 드롭다운에서 선택된 값 중 가장 하위(구체적인) 점포코드를 추출합니다.
+ * OrgFilter 조직 드롭다운에서 선택된 값 중 가장 하위(구체적인) 점포코드를 추출합니다.
  * API 호출 시 storeCode 파라미터로 사용합니다.
  *
  * @example
- * const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
+ * const [orgValues, setOrgValues] = useState<string[]>(['', '', '', '', '']);
  * // API 호출 시:
  * contractApi.getContracts({ storeCode: getStoreCode(orgValues), ... });
  */
-export function getStoreCode(values: [string, string, string, string]): string | undefined {
+export function getStoreCode(values: string[]): string | undefined {
   return [...values].reverse().find((v) => v) || undefined;
 }
 
 /* ========== OrgFilter ========== */
 interface OrgFilterProps {
-  values?: [string, string, string, string];
-  onChange?: (values: [string, string, string, string]) => void;
+  values?: string[];
+  onChange?: (values: string[]) => void;
+  /** 표시할 드롭다운 수: 1~5 (사업단~팀). 기본값 5 */
   maxLevel?: number;
   label?: string;
 }
@@ -41,11 +42,15 @@ function findNode(nodes: OrgTreeNode[], code: string): OrgTreeNode | undefined {
   return undefined;
 }
 
-export function OrgFilter({ values, onChange, maxLevel = 4, label = '조직' }: OrgFilterProps) {
+const EMPTY_5 = ['', '', '', '', ''];
+
+export function OrgFilter({ values, onChange, maxLevel = 5, label = '조직' }: OrgFilterProps) {
   const tree = useOrgTree();
-  const [internal, setInternal] = useState<[string, string, string, string]>(['', '', '', '']);
+  const [internal, setInternal] = useState<string[]>(EMPTY_5);
   const controlled = values !== undefined;
-  const current = controlled ? values : internal;
+  // 외부 values 길이가 maxLevel보다 작으면 패딩
+  const raw = controlled ? values : internal;
+  const current = raw.length >= maxLevel ? raw : [...raw, ...Array(maxLevel - raw.length).fill('')];
 
   useEffect(() => {
     orgStore.fetch();
@@ -54,20 +59,21 @@ export function OrgFilter({ values, onChange, maxLevel = 4, label = '조직' }: 
   // 단일 루트(메가(주))가 있으면 건너뛰고 그 자식부터 시작
   const roots = (tree.length === 1 && tree[0].children.length > 0) ? tree[0].children : tree;
 
-  // 각 레벨의 옵션 계산 (계단식)
+  // 각 레벨의 옵션 계산 (계단식, 최대 5단계)
   const level0Nodes = roots;
   const level1Nodes = current[0] ? (findNode(roots, current[0])?.children || []) : [];
   const level2Nodes = current[1] ? (findNode(roots, current[1])?.children || []) : [];
   const level3Nodes = current[2] ? (findNode(roots, current[2])?.children || []) : [];
+  const level4Nodes = current[3] ? (findNode(roots, current[3])?.children || []) : [];
 
-  const allLevels: OrgTreeNode[][] = [level0Nodes, level1Nodes, level2Nodes, level3Nodes];
+  const allLevels: OrgTreeNode[][] = [level0Nodes, level1Nodes, level2Nodes, level3Nodes, level4Nodes];
   const levels = allLevels.slice(0, maxLevel);
 
   const handleChange = (index: number, value: string) => {
-    const next = [...current] as [string, string, string, string];
+    const next = current.slice(0, maxLevel);
     next[index] = value;
     // 하위 레벨 초기화
-    for (let i = index + 1; i < 4; i++) {
+    for (let i = index + 1; i < maxLevel; i++) {
       next[i] = '';
     }
     if (!controlled) setInternal(next);
@@ -81,7 +87,7 @@ export function OrgFilter({ values, onChange, maxLevel = 4, label = '조직' }: 
         <select
           key={i}
           className="filter-select"
-          value={current[i]}
+          value={current[i] || ''}
           onChange={(e) => handleChange(i, e.target.value)}
         >
           <option value="">전체</option>

@@ -51,7 +51,7 @@ export default function RejoinTransfer() {
   const [totalCount, setTotalCount] = useState(0);
   const [currentPage, setCurrentPage] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
-  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['0000000010', '', '', '']);
+  const [orgValues, setOrgValues] = useState<string[]>(['0000000010', '', '', '', '']);
   const [transferDirection, setTransferDirection] = useState('in');
   const [progressStatus, setProgressStatus] = useState('');
   const [startDate, setStartDate] = useState('2022-01-01');

@@ -60,7 +60,7 @@ const yearOptions = generateYearOptions();
 
 export default function AssocBranchRequest() {
   const [data, setData] = useState<any[]>([]);
-  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['0000000010', '', '', '']);
+  const [orgValues, setOrgValues] = useState<string[]>(['0000000010', '', '', '', '']);
 
   // 백엔드 필터
   const [applicationYear, setApplicationYear] = useState('2022');

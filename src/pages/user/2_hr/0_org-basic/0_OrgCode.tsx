@@ -98,7 +98,7 @@ interface OrgCacheEntry {
 export default function OrgCode() {
   const [activeSubTab, setActiveSubTab] = useState<string>(SUB_TABS[0]);
   const [selectedOrg, setSelectedOrg] = useState<OrgTreeNode | null>(null);
-  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['0000000010', '', '', '']);
+  const [orgValues, setOrgValues] = useState<string[]>(['0000000010', '', '', '', '']);
 
   const [storeDetail, setStoreDetail] = useState<any>(null);
   const [branchCodeData, setBranchCodeData] = useState<any[]>([]);

@@ -110,6 +110,8 @@ export const complianceApi = {
   getCompletionStatus: (params?: {
     storeCode?: string;
     educationCourseSerialNumber?: number;
+    startDate?: string;
+    endDate?: string;
     employeeCode?: string;
     trainingCompletedYn?: string;
     keyword?: string;

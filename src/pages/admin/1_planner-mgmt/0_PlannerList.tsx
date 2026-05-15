@@ -30,7 +30,7 @@ const dummyData = [
 export default function PlannerList() {
   const [data] = useState(dummyData);
   const [totalCount] = useState(dummyData.length);
-  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
+  const [orgValues, setOrgValues] = useState<string[]>(['', '', '', '', '']);
   const [status, setStatus] = useState('');
   const [searchName, setSearchName] = useState('');
   const [selectedPlanner, setSelectedPlanner] = useState<typeof dummyData[0] | null>(null);

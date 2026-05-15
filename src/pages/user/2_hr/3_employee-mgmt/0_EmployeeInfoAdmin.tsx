@@ -81,7 +81,7 @@ const POSITION_FILTER_OPTIONS = [
 
 export default function EmployeeInfoAdmin() {
   const [activeSubTab, setActiveSubTab] = useState<string>(SUB_TABS[0]);
-  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['0000000010', '', '', '']);
+  const [orgValues, setOrgValues] = useState<string[]>(['0000000010', '', '', '', '']);
   const [filterName, setFilterName] = useState('');
   const [filterCode, setFilterCode] = useState('');
   const [filterRank, setFilterRank] = useState('');

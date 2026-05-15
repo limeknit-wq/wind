@@ -184,63 +184,57 @@ import TaxInvoice from '../../pages/user/6_accounting/1_bu-accounting/2_TaxInvoi
 import BuProfitLoss from '../../pages/user/6_accounting/1_bu-accounting/3_BuProfitLoss';
 
 // ── 7. 준법감시 ──
-// 준법게시판
+// 0. 준법게시판
 import ComplianceMgmtBoard from '../../pages/user/7_compliance/0_board/0_MgmtBoard';
 import RegulationMgmt from '../../pages/user/7_compliance/0_board/1_RegulationMgmt';
 import ComplianceForms from '../../pages/user/7_compliance/0_board/2_ComplianceForms';
-// 교육운영관리
+// 1. 교육운영
 import CourseCompletion from '../../pages/user/7_compliance/1_edu/0_CourseCompletion';
 import CompleteSalesTarget from '../../pages/user/7_compliance/1_edu/1_CompleteSalesTarget';
-// 민원관리
-import ComplaintMgmt from '../../pages/user/7_compliance/2_complaint/0_ComplaintMgmt';
-import InsuranceVoc from '../../pages/user/7_compliance/2_complaint/1_InsuranceVoc';
-// 불완전판매관리
-import IncompleteSalesMgmt from '../../pages/user/7_compliance/3_incomplete-sales/0_IncompleteSalesMgmt';
-import IncompleteSalesStats from '../../pages/user/7_compliance/3_incomplete-sales/1_IncompleteSalesStats';
-// 상시감시보고
-import RealtimeReport from '../../pages/user/7_compliance/4_realtime-monitoring/0_RealtimeReport';
-// 집중관리
-import HighAmountLapse from '../../pages/user/7_compliance/5_intensive/0_HighAmountLapse';
-import WholeLifeMulti from '../../pages/user/7_compliance/5_intensive/1_WholeLifeMulti';
-import InactiveAgent from '../../pages/user/7_compliance/5_intensive/2_InactiveAgent';
-import DuplicateContract from '../../pages/user/7_compliance/5_intensive/3_DuplicateContract';
-// 모니터링
-import MonthEndConcentrated from '../../pages/user/7_compliance/6_monitoring/0_MonthEndConcentrated';
-import RecruiterCollectorDiff from '../../pages/user/7_compliance/6_monitoring/1_RecruiterCollectorDiff';
-import MultiContractAgent from '../../pages/user/7_compliance/6_monitoring/2_MultiContractAgent';
-import SelfContract from '../../pages/user/7_compliance/6_monitoring/3_SelfContract';
-import RetentionDetail from '../../pages/user/7_compliance/6_monitoring/4_RetentionDetail';
-import OverdueRate from '../../pages/user/7_compliance/6_monitoring/5_OverdueRate';
-// 관심계약 및 인사유의자관리
-import InterestContract from '../../pages/user/7_compliance/7_interest-hr/0_InterestContract';
-import HrCautionPerson from '../../pages/user/7_compliance/7_interest-hr/1_HrCautionPerson';
-// 자체점검관리
-import WrittenStats from '../../pages/user/7_compliance/8_self-inspection/0_WrittenStats';
-// 현장점검이력
-import FieldInspectionHistory from '../../pages/user/7_compliance/9_field-inspection/0_FieldInspectionHistory';
-import FieldInspectionStats from '../../pages/user/7_compliance/9_field-inspection/1_FieldInspectionStats';
-// 제재현황
-import RootSanction from '../../pages/user/7_compliance/10_sanction/0_RootSanction';
-import InstitutionSanction from '../../pages/user/7_compliance/10_sanction/1_InstitutionSanction';
-// Risk Report
-import RealtimeIndicator from '../../pages/user/7_compliance/11_risk-report/0_RealtimeIndicator';
-// 정기보고서
-import InsuranceAgencyStatus from '../../pages/user/7_compliance/12_periodic-report/0_InsuranceAgencyStatus';
-import BranchCommissionStatus from '../../pages/user/7_compliance/12_periodic-report/1_BranchCommissionStatus';
-import NewContractLife from '../../pages/user/7_compliance/12_periodic-report/2_NewContractLife';
-import NewContractNonlife from '../../pages/user/7_compliance/12_periodic-report/3_NewContractNonlife';
-import AssocBranchPerformance from '../../pages/user/7_compliance/12_periodic-report/4_AssocBranchPerformance';
-import AgentRetention13 from '../../pages/user/7_compliance/12_periodic-report/5_AgentRetention13';
-import AgentActivityRate from '../../pages/user/7_compliance/12_periodic-report/6_AgentActivityRate';
-import InternalControlCheck from '../../pages/user/7_compliance/12_periodic-report/7_InternalControlCheck';
-import SelfActionResult from '../../pages/user/7_compliance/12_periodic-report/8_SelfActionResult';
-import AgentMandatoryEdu from '../../pages/user/7_compliance/12_periodic-report/9_AgentMandatoryEdu';
-// 리스크관리(RMS)
-import RmsDataUpload from '../../pages/user/7_compliance/13_rms/0_DataUpload';
-import RmsResult from '../../pages/user/7_compliance/13_rms/1_Result';
-import RmsWeight from '../../pages/user/7_compliance/13_rms/2_Weight';
-import RmsBuDistribution from '../../pages/user/7_compliance/13_rms/3_BuDistribution';
-import RmsOrgResidualRisk from '../../pages/user/7_compliance/13_rms/4_OrgResidualRisk';
+// 2. 민원 및 불완전판매 관리
+import ComplaintMgmt from '../../pages/user/7_compliance/2_complaint-incomplete/0_ComplaintMgmt';
+import InsuranceVoc from '../../pages/user/7_compliance/2_complaint-incomplete/1_InsuranceVoc';
+import IncompleteSalesMgmt from '../../pages/user/7_compliance/2_complaint-incomplete/2_IncompleteSalesMgmt';
+import IncompleteSalesStats from '../../pages/user/7_compliance/2_complaint-incomplete/3_IncompleteSalesStats';
+import RealtimeReport from '../../pages/user/7_compliance/2_complaint-incomplete/4_RealtimeReport';
+// 3. Sales Monitoring
+import HighAmountLapse from '../../pages/user/7_compliance/3_sales-monitoring/0_HighAmountLapse';
+import WholeLifeMulti from '../../pages/user/7_compliance/3_sales-monitoring/1_WholeLifeMulti';
+import InactiveAgent from '../../pages/user/7_compliance/3_sales-monitoring/2_InactiveAgent';
+import DuplicateContract from '../../pages/user/7_compliance/3_sales-monitoring/3_DuplicateContract';
+import MonthEndConcentrated from '../../pages/user/7_compliance/3_sales-monitoring/4_MonthEndConcentrated';
+import RecruiterCollectorDiff from '../../pages/user/7_compliance/3_sales-monitoring/5_RecruiterCollectorDiff';
+import MultiContractAgent from '../../pages/user/7_compliance/3_sales-monitoring/6_MultiContractAgent';
+import SelfContract from '../../pages/user/7_compliance/3_sales-monitoring/7_SelfContract';
+import RetentionDetail from '../../pages/user/7_compliance/3_sales-monitoring/8_RetentionDetail';
+import OverdueRate from '../../pages/user/7_compliance/3_sales-monitoring/9_OverdueRate';
+import InterestContract from '../../pages/user/7_compliance/3_sales-monitoring/10_InterestContract';
+import HrCautionPerson from '../../pages/user/7_compliance/3_sales-monitoring/11_HrCautionPerson';
+// 4. 점검관리
+import WrittenStats from '../../pages/user/7_compliance/4_inspection/0_WrittenStats';
+import FieldInspectionHistory from '../../pages/user/7_compliance/4_inspection/1_FieldInspectionHistory';
+import FieldInspectionStats from '../../pages/user/7_compliance/4_inspection/2_FieldInspectionStats';
+// 5. 제재현황
+import RootSanction from '../../pages/user/7_compliance/5_sanction/0_RootSanction';
+import InstitutionSanction from '../../pages/user/7_compliance/5_sanction/1_InstitutionSanction';
+// 6. 보고서
+import RealtimeIndicator from '../../pages/user/7_compliance/6_report/0_RealtimeIndicator';
+import InsuranceAgencyStatus from '../../pages/user/7_compliance/6_report/1_InsuranceAgencyStatus';
+import BranchCommissionStatus from '../../pages/user/7_compliance/6_report/2_BranchCommissionStatus';
+import NewContractLife from '../../pages/user/7_compliance/6_report/3_NewContractLife';
+import NewContractNonlife from '../../pages/user/7_compliance/6_report/4_NewContractNonlife';
+import AssocBranchPerformance from '../../pages/user/7_compliance/6_report/5_AssocBranchPerformance';
+import AgentRetention13 from '../../pages/user/7_compliance/6_report/6_AgentRetention13';
+import AgentActivityRate from '../../pages/user/7_compliance/6_report/7_AgentActivityRate';
+import InternalControlCheck from '../../pages/user/7_compliance/6_report/8_InternalControlCheck';
+import SelfActionResult from '../../pages/user/7_compliance/6_report/9_SelfActionResult';
+import AgentMandatoryEdu from '../../pages/user/7_compliance/6_report/10_AgentMandatoryEdu';
+// 7. 리스크관리(RMS)
+import RmsDataUpload from '../../pages/user/7_compliance/7_rms/0_DataUpload';
+import RmsResult from '../../pages/user/7_compliance/7_rms/1_Result';
+import RmsWeight from '../../pages/user/7_compliance/7_rms/2_Weight';
+import RmsBuDistribution from '../../pages/user/7_compliance/7_rms/3_BuDistribution';
+import RmsOrgResidualRisk from '../../pages/user/7_compliance/7_rms/4_OrgResidualRisk';
 
 // ── 8. 자동차 ──
 import AutoContractRegister from '../../pages/user/8_auto/0_contract/0_AutoContractRegister';

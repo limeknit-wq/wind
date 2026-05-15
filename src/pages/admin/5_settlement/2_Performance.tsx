@@ -36,7 +36,7 @@ export default function Performance() {
   const [data] = useState(dummyData);
   const [totalCount] = useState(dummyData.length);
   const [month, setMonth] = useState('');
-  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['', '', '', '']);
+  const [orgValues, setOrgValues] = useState<string[]>(['', '', '', '', '']);
 
   const handleSearch = () => { /* noop */ };
 

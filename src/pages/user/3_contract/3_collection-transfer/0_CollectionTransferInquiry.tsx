@@ -72,7 +72,7 @@ const footerData: Record<string, any> = {
 };
 
 export default function CollectionTransferInquiry() {
-  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['0000000010', '', '', '']);
+  const [orgValues, setOrgValues] = useState<string[]>(['0000000010', '', '', '', '']);
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [orgCriteria, setOrgCriteria] = useState('received');

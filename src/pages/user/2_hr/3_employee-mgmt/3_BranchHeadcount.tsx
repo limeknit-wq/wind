@@ -36,7 +36,7 @@ const LEVEL_MAP: Record<string, number> = { '사업단': 1, '본부': 2, '지점
 
 export default function BranchHeadcount() {
   const [rawData, setRawData] = useState<any[]>([]);
-  const [orgValues, setOrgValues] = useState<[string, string, string, string]>(['0000000010', '', '', '']);
+  const [orgValues, setOrgValues] = useState<string[]>(['0000000010', '', '', '', '']);
   const [baseMonth, setBaseMonth] = useState('2022-01');
   const [searchLevel, setSearchLevel] = useState('사업단');
 
