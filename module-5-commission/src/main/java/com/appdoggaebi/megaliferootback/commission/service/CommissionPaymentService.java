@@ -15,8 +15,8 @@ import com.appdoggaebi.megaliferootback.commission.repository.PayPaymentCommissi
 import com.appdoggaebi.megaliferootback.commission.repository.PayPaymentCommissionPolicyNumber2ByItemQdslRepository;
 import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingStoreMaster;
 import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingEmployeeMaster;
-import com.appdoggaebi.megaliferootback.system.repository.SyClosingStoreMasterRepository;
-import com.appdoggaebi.megaliferootback.system.repository.SyClosingEmployeeMasterRepository;
+import com.appdoggaebi.megaliferootback.system.repository.SyClosingStoreMasterQdslRepository;
+import com.appdoggaebi.megaliferootback.system.repository.SyClosingEmployeeMasterQdslRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -39,40 +39,12 @@ public class CommissionPaymentService {
     private final PayPaymentCommissionPolicyNumber2ByItemQdslRepository payByPolicyRepository;
     private final CommissionDetailEmployeeQdslRepository commissionDetailEmployeeRepository;
     private final CommissionShareHolderQdslRepository commissionShareHolderRepository;
-    private final SyClosingStoreMasterRepository syClosingStoreMasterRepository;
-    private final SyClosingEmployeeMasterRepository syClosingEmployeeMasterRepository;
+    private final SyClosingStoreMasterQdslRepository syClosingStoreMasterRepository;
+    private final SyClosingEmployeeMasterQdslRepository syClosingEmployeeMasterRepository;
 
     // ──────────────────────────────────────────────────
     // 지급수수료(설계사별) - Pay_지급수수료_인명별항목
     // ──────────────────────────────────────────────────
-
-    /**
-     * 설계사별 지급수수료 - 지급년월 기준 조회
-     */
-    public List<PayPaymentCommissionONameByItem> findPaymentByAgent(String paymentMonth) {
-        return payByNameRepository.findByPayment(paymentMonth);
-    }
-
-    /**
-     * 설계사별 지급수수료 - 지급년월 + 사원코드 기준 조회
-     */
-    public List<PayPaymentCommissionONameByItem> findPaymentByAgentAndEmployee(String paymentMonth, String employeeCode) {
-        return payByNameRepository.findByPaymentAndEmployeeCode(paymentMonth, employeeCode);
-    }
-
-    /**
-     * 설계사별 지급수수료 - 사원코드 기준 조회
-     */
-    public List<PayPaymentCommissionONameByItem> findPaymentByEmployeeCode(String employeeCode) {
-        return payByNameRepository.findByEmployeeCode(employeeCode);
-    }
-
-    /**
-     * 설계사별 지급수수료 - 지급년월 + 수수료코드 기준 조회
-     */
-    public List<PayPaymentCommissionONameByItem> findPaymentByAgentAndCommissionCode(String paymentMonth, String commissionCode) {
-        return payByNameRepository.findByPaymentAndCommissionCode(paymentMonth, commissionCode);
-    }
 
     /**
      * 설계사별 지급수수료 - 필터 조건에 따른 동적 조회
@@ -82,45 +54,12 @@ public class CommissionPaymentService {
             String employeeCode,
             String commissionCode) {
 
-        if (paymentMonth != null && employeeCode != null) {
-            return payByNameRepository.findByPaymentAndEmployeeCode(paymentMonth, employeeCode);
-        }
-        if (paymentMonth != null && commissionCode != null) {
-            return payByNameRepository.findByPaymentAndCommissionCode(paymentMonth, commissionCode);
-        }
-        if (paymentMonth != null) {
-            return payByNameRepository.findByPayment(paymentMonth);
-        }
-        if (employeeCode != null) {
-            return payByNameRepository.findByEmployeeCode(employeeCode);
-        }
-        return payByNameRepository.findAll();
+        return payByNameRepository.search(paymentMonth, employeeCode, commissionCode);
     }
 
     // ──────────────────────────────────────────────────
     // 지급수수료(증번별) - Pay_지급수수료_증권번호별항목
     // ──────────────────────────────────────────────────
-
-    /**
-     * 증권번호별 지급수수료 - 지급년월 기준 조회
-     */
-    public List<PayPaymentCommissionPolicyNumber2ByItem> findPaymentByPolicy(String paymentMonth) {
-        return payByPolicyRepository.findByPayment(paymentMonth);
-    }
-
-    /**
-     * 증권번호별 지급수수료 - 지급년월 + 사원코드 기준 조회
-     */
-    public List<PayPaymentCommissionPolicyNumber2ByItem> findPaymentByPolicyAndEmployee(String paymentMonth, String employeeCode) {
-        return payByPolicyRepository.findByPaymentAndEmployeeCode(paymentMonth, employeeCode);
-    }
-
-    /**
-     * 증권번호별 지급수수료 - 지급년월 + 증권번호 기준 조회
-     */
-    public List<PayPaymentCommissionPolicyNumber2ByItem> findPaymentByPolicyNumber(String paymentMonth, String policyNumber) {
-        return payByPolicyRepository.findByPaymentAndPolicyNumber(paymentMonth, policyNumber);
-    }
 
     /**
      * 증권번호별 지급수수료 - 필터 조건에 따른 동적 조회
@@ -131,22 +70,7 @@ public class CommissionPaymentService {
             String policyNumber,
             String commissionCode) {
 
-        if (paymentMonth != null && policyNumber != null) {
-            return payByPolicyRepository.findByPaymentAndPolicyNumber(paymentMonth, policyNumber);
-        }
-        if (paymentMonth != null && employeeCode != null) {
-            return payByPolicyRepository.findByPaymentAndEmployeeCode(paymentMonth, employeeCode);
-        }
-        if (paymentMonth != null && commissionCode != null) {
-            return payByPolicyRepository.findByPaymentAndCommissionCode(paymentMonth, commissionCode);
-        }
-        if (paymentMonth != null) {
-            return payByPolicyRepository.findByPayment(paymentMonth);
-        }
-        if (employeeCode != null) {
-            return payByPolicyRepository.findByEmployeeCode(employeeCode);
-        }
-        return payByPolicyRepository.findAll();
+        return payByPolicyRepository.search(paymentMonth, employeeCode, policyNumber, commissionCode);
     }
 
     // ──────────────────────────────────────────────────
@@ -157,17 +81,14 @@ public class CommissionPaymentService {
      * 지급상세내역 - 업적년월 + 사원코드 기준 상세 조회
      */
     public List<CommissionDetailEmployee> findPaymentDetail(String performanceMonth, String employeeCode) {
-        return commissionDetailEmployeeRepository.findByPerformanceMonthAndEmployeeCode(performanceMonth, employeeCode);
+        return commissionDetailEmployeeRepository.search(performanceMonth, null, employeeCode, null, null, null);
     }
 
     /**
      * 수수료건별리스트 - 업적년월 기준 조회 (조직 필터 포함)
      */
     public List<CommissionDetailEmployee> findCommissionList(String performanceMonth, String headquartersCode) {
-        if (headquartersCode != null) {
-            return commissionDetailEmployeeRepository.findByPerformanceMonthAndHeadquartersCode(performanceMonth, headquartersCode);
-        }
-        return commissionDetailEmployeeRepository.findByPerformanceMonth(performanceMonth);
+        return commissionDetailEmployeeRepository.search(performanceMonth, headquartersCode, null, null, null, null);
     }
 
     // ──────────────────────────────────────────────────
@@ -314,7 +235,7 @@ public class CommissionPaymentService {
     private Set<String> getSnapshotEmpCodes(String storeCode, String performanceMonth) {
         if (!StringUtils.hasText(storeCode) || !StringUtils.hasText(performanceMonth)) return null;
 
-        List<SyClosingStoreMaster> closingStores = syClosingStoreMasterRepository.findByPerformanceMonth(performanceMonth);
+        List<SyClosingStoreMaster> closingStores = syClosingStoreMasterRepository.search(performanceMonth);
         if (closingStores.isEmpty()) return null;
 
         Map<String, String> storeToParent = new HashMap<>();
@@ -340,7 +261,7 @@ public class CommissionPaymentService {
         if (descendants.isEmpty()) return null;
 
         List<SyClosingEmployeeMaster> employees =
-                syClosingEmployeeMasterRepository.findByPerformanceMonthAndDirectStoreCodeIn(performanceMonth, descendants);
+                syClosingEmployeeMasterRepository.search(performanceMonth, descendants, null, null);
         if (employees.isEmpty()) return null;
 
         return employees.stream()
@@ -467,7 +388,7 @@ public class CommissionPaymentService {
         Map<String, SyClosingEmployeeMaster> empMap = new HashMap<>();
         for (int i = 0; i < codeList.size(); i += 2000) {
             List<String> chunk = codeList.subList(i, Math.min(i + 2000, codeList.size()));
-            syClosingEmployeeMasterRepository.findByPerformanceMonthAndEmployeeCodeIn(latestMonth, chunk)
+            syClosingEmployeeMasterRepository.search(latestMonth, null, chunk, null)
                     .forEach(e -> empMap.put(e.getEmployeeCode(), e));
         }
         for (Dto1_CommissionDetailEmployee dto : dtos) {
@@ -507,7 +428,7 @@ public class CommissionPaymentService {
         Map<String, SyClosingEmployeeMaster> mgrMap = new HashMap<>();
         for (int i = 0; i < codeList.size(); i += 2000) {
             List<String> chunk = codeList.subList(i, Math.min(i + 2000, codeList.size()));
-            syClosingEmployeeMasterRepository.findByPerformanceMonthAndEmployeeCodeIn(latestMonth, chunk)
+            syClosingEmployeeMasterRepository.search(latestMonth, null, chunk, null)
                     .forEach(e -> mgrMap.put(e.getEmployeeCode(), e));
         }
         for (Dto1_CommissionDetailEmployee dto : dtos) {
@@ -544,7 +465,7 @@ public class CommissionPaymentService {
         for (int i = 0; i < pnList.size(); i += 2000) {
             List<String> chunk = pnList.subList(i, Math.min(i + 2000, pnList.size()));
             long ct0 = System.currentTimeMillis();
-            commissionShareHolderRepository.findByPolicyNumberIn(chunk)
+            commissionShareHolderRepository.search(null, chunk)
                     .forEach(sh -> {
                         String key = sh.getPolicyNumber() + "|" + sh.getEmployeeCode();
                         shareMap.put(key, sh.getShareRate());

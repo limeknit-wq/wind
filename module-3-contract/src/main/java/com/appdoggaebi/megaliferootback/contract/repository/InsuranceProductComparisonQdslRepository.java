@@ -2,11 +2,11 @@ package com.appdoggaebi.megaliferootback.contract.repository;
 
 import com.appdoggaebi.megaliferootback.common.domain.entity.InsuranceProductBGSNameHOSMR;
 import com.querydsl.core.BooleanBuilder;
+import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import jakarta.persistence.EntityManager;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
-import org.springframework.util.StringUtils;
 
 import java.util.*;
 
@@ -29,9 +29,7 @@ public class InsuranceProductComparisonQdslRepository {
     }
 
     /**
-     * 확인서출력 조회
-     * - 기본 필터: 신청일자 범위, 보험사코드, 계약자명, 보험상품명, 사원코드
-     * - 조직필터: orgEmployeeCodes 사원코드셋 → 2000건씩 청크 분할
+     * 확인서출력 조회 — null 파라미터는 조건에서 제외, orgEmployeeCodes는 자동 청크 분할
      */
     public List<InsuranceProductBGSNameHOSMR> searchAll(
             String startDate, String endDate,
@@ -41,15 +39,19 @@ public class InsuranceProductComparisonQdslRepository {
 
         long t0 = System.currentTimeMillis();
 
-        BooleanBuilder baseWhere = buildBaseCondition(
-                startDate, endDate, insuranceCompanyCode,
-                contractorName, productName, employeeCode);
+        BooleanBuilder base = new BooleanBuilder()
+                .and(insuranceProductBGSNameHOSMR.insuranceProduct.isNotNull())
+                .and(checkDateRange(startDate, endDate))
+                .and(checkInsuranceCompanyCode(insuranceCompanyCode))
+                .and(checkContractorName(contractorName))
+                .and(checkProductName(productName))
+                .and(checkEmployeeCode(employeeCode));
 
         // 사원코드 단건 지정 또는 조직필터 없음
         if (orgEmployeeCodes == null || orgEmployeeCodes.isEmpty()) {
             List<InsuranceProductBGSNameHOSMR> result = queryFactory
                     .selectFrom(insuranceProductBGSNameHOSMR)
-                    .where(baseWhere)
+                    .where(base)
                     .fetch();
             log.info("[PERF-CONFIRM-QDsl] 조회: {}ms, {}건",
                     System.currentTimeMillis() - t0, result.size());
@@ -65,7 +67,7 @@ public class InsuranceProductComparisonQdslRepository {
             List<String> chunk = codeList.subList(i, Math.min(i + CHUNK_SIZE, codeList.size()));
             long ct0 = System.currentTimeMillis();
             queryFactory.selectFrom(insuranceProductBGSNameHOSMR)
-                    .where(baseWhere.and(insuranceProductBGSNameHOSMR.EmployeeCode.in(chunk)))
+                    .where(base.and(insuranceProductBGSNameHOSMR.EmployeeCode.in(chunk)))
                     .fetch()
                     .forEach(r -> {
                         String key = r.getApplication() + "|" + r.getApplicationSerialNumber();
@@ -81,47 +83,42 @@ public class InsuranceProductComparisonQdslRepository {
         return new ArrayList<>(merged.values());
     }
 
-    private BooleanBuilder buildBaseCondition(
-            String startDate, String endDate,
-            String insuranceCompanyCode, String contractorName,
-            String productName, String employeeCode) {
+    // ── BooleanExpression (private, null -> skip) ──
 
-        BooleanBuilder builder = new BooleanBuilder();
-
-        // 보험상품 NOT NULL (미완성 데이터 제외)
-        builder.and(insuranceProductBGSNameHOSMR.insuranceProduct.isNotNull());
-
-        // 신청일자 범위
+    /** 신청일자 범위 */
+    private BooleanExpression checkDateRange(String startDate, String endDate) {
         String normFrom = startDate != null ? startDate.replace("-", "") : null;
         String normTo = endDate != null ? endDate.replace("-", "") : null;
-        if (StringUtils.hasText(normFrom) && StringUtils.hasText(normTo)) {
-            builder.and(insuranceProductBGSNameHOSMR.requestDate.between(normFrom, normTo));
-        } else if (StringUtils.hasText(normFrom)) {
-            builder.and(insuranceProductBGSNameHOSMR.requestDate.goe(normFrom));
-        } else if (StringUtils.hasText(normTo)) {
-            builder.and(insuranceProductBGSNameHOSMR.requestDate.loe(normTo));
-        }
+        boolean hasFrom = normFrom != null && !normFrom.isBlank();
+        boolean hasTo = normTo != null && !normTo.isBlank();
 
-        // 보험사코드
-        if (StringUtils.hasText(insuranceCompanyCode)) {
-            builder.and(insuranceProductBGSNameHOSMR.insuranceCompanyCode.eq(insuranceCompanyCode));
+        if (hasFrom && hasTo) {
+            return insuranceProductBGSNameHOSMR.requestDate.between(normFrom, normTo);
+        } else if (hasFrom) {
+            return insuranceProductBGSNameHOSMR.requestDate.goe(normFrom);
+        } else if (hasTo) {
+            return insuranceProductBGSNameHOSMR.requestDate.loe(normTo);
         }
+        return null;
+    }
 
-        // 계약자명 (LIKE)
-        if (StringUtils.hasText(contractorName)) {
-            builder.and(insuranceProductBGSNameHOSMR.contractor.contains(contractorName));
-        }
+    private BooleanExpression checkInsuranceCompanyCode(String insuranceCompanyCode) {
+        return (insuranceCompanyCode != null && !insuranceCompanyCode.isBlank())
+                ? insuranceProductBGSNameHOSMR.insuranceCompanyCode.eq(insuranceCompanyCode) : null;
+    }
 
-        // 보험상품명 (LIKE)
-        if (StringUtils.hasText(productName)) {
-            builder.and(insuranceProductBGSNameHOSMR.insuranceProduct.contains(productName));
-        }
+    private BooleanExpression checkContractorName(String contractorName) {
+        return (contractorName != null && !contractorName.isBlank())
+                ? insuranceProductBGSNameHOSMR.contractor.contains(contractorName) : null;
+    }
 
-        // 사원코드 단건
-        if (StringUtils.hasText(employeeCode)) {
-            builder.and(insuranceProductBGSNameHOSMR.EmployeeCode.eq(employeeCode));
-        }
+    private BooleanExpression checkProductName(String productName) {
+        return (productName != null && !productName.isBlank())
+                ? insuranceProductBGSNameHOSMR.insuranceProduct.contains(productName) : null;
+    }
 
-        return builder;
+    private BooleanExpression checkEmployeeCode(String employeeCode) {
+        return (employeeCode != null && !employeeCode.isBlank())
+                ? insuranceProductBGSNameHOSMR.EmployeeCode.eq(employeeCode) : null;
     }
 }

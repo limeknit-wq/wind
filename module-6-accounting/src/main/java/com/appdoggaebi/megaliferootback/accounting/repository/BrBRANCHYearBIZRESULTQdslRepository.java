@@ -1,6 +1,8 @@
 package com.appdoggaebi.megaliferootback.accounting.repository;
 
 import com.appdoggaebi.megaliferootback.accounting.domain.entity.BrBRANCHYearBIZRESULT;
+import com.querydsl.core.BooleanBuilder;
+import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;
@@ -18,17 +20,20 @@ public class BrBRANCHYearBIZRESULTQdslRepository {
         this.queryFactory = new JPAQueryFactory(em);
     }
 
-    public List<BrBRANCHYearBIZRESULT> findByAccyyyy(String accyyyy) {
+    public List<BrBRANCHYearBIZRESULT> search(String accyyyy, String cdBranch) {
+        BooleanBuilder conditions = new BooleanBuilder()
+                .and(checkAccyyyy(accyyyy))
+                .and(checkCdBranch(cdBranch));
         return queryFactory.selectFrom(brBRANCHYearBIZRESULT)
-                .where(brBRANCHYearBIZRESULT.accyyyy.eq(accyyyy))
+                .where(conditions)
                 .fetch();
     }
 
-    public List<BrBRANCHYearBIZRESULT> findByAccyyyyAndCdBranch(String accyyyy, String cdBranch) {
-        return queryFactory.selectFrom(brBRANCHYearBIZRESULT)
-                .where(brBRANCHYearBIZRESULT.accyyyy.eq(accyyyy),
-                       brBRANCHYearBIZRESULT.cdBranch.eq(cdBranch))
-                .fetch();
+    private BooleanExpression checkAccyyyy(String accyyyy) {
+        return accyyyy != null ? brBRANCHYearBIZRESULT.accyyyy.eq(accyyyy) : null;
     }
 
+    private BooleanExpression checkCdBranch(String cdBranch) {
+        return (cdBranch != null && !cdBranch.isEmpty()) ? brBRANCHYearBIZRESULT.cdBranch.eq(cdBranch) : null;
+    }
 }

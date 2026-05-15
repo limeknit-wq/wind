@@ -3,7 +3,6 @@ package com.appdoggaebi.megaliferootback.contract.repository;
 import com.appdoggaebi.megaliferootback.commission.domain.entity.CommissionShareHolder;
 import com.querydsl.core.BooleanBuilder;
 import com.querydsl.core.types.dsl.BooleanExpression;
-import com.querydsl.core.types.dsl.StringPath;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import jakarta.persistence.EntityManager;
 import lombok.extern.slf4j.Slf4j;
@@ -30,9 +29,7 @@ public class CommissionShareHolderQdslRepository {
     }
 
     /**
-     * 쉐어현황 전체 조회
-     * - employeeCode 단건 지정 시: 해당 사원만
-     * - orgEmployeeCodes 사원코드셋 지정 시: 500건씩 청크 분할
+     * 쉐어현황 전체 조회 — null 파라미터는 조건에서 제외, orgEmployeeCodes는 자동 청크 분할
      */
     public List<CommissionShareHolder> searchAll(
             String employeeCode,
@@ -40,11 +37,14 @@ public class CommissionShareHolderQdslRepository {
 
         long t0 = System.currentTimeMillis();
 
+        BooleanBuilder base = new BooleanBuilder()
+                .and(checkEmployeeCode(employeeCode));
+
         // 사원코드 단건 지정
         if (employeeCode != null && !employeeCode.isBlank()) {
             List<CommissionShareHolder> result = queryFactory
                     .selectFrom(commissionShareHolder)
-                    .where(commissionShareHolder.employeeCode.eq(employeeCode))
+                    .where(base)
                     .fetch();
             log.info("[PERF-SHARE-QDsl] 단건조회({}): {}ms, {}건",
                     employeeCode, System.currentTimeMillis() - t0, result.size());
@@ -83,10 +83,24 @@ public class CommissionShareHolderQdslRepository {
         return new ArrayList<>(merged.values());
     }
 
-    /** 계약코드로 쉐어현황 조회 */
-    public List<CommissionShareHolder> findByContractCode(Integer contractCode) {
-        return queryFactory.selectFrom(commissionShareHolder)
-                .where(commissionShareHolder.contractCode.eq(contractCode))
-                .fetch();
+    /**
+     * 계약코드로 쉐어현황 조회 — null 파라미터는 조건에서 제외
+     */
+    public List<CommissionShareHolder> search(Integer contractCode) {
+        BooleanBuilder conditions = new BooleanBuilder()
+                .and(checkContractCode(contractCode));
+        return queryFactory.selectFrom(commissionShareHolder).where(conditions).fetch();
+    }
+
+    // ── BooleanExpression (private, null -> skip) ──
+
+    private BooleanExpression checkEmployeeCode(String employeeCode) {
+        return (employeeCode != null && !employeeCode.isBlank())
+                ? commissionShareHolder.employeeCode.eq(employeeCode) : null;
+    }
+
+    private BooleanExpression checkContractCode(Integer contractCode) {
+        return contractCode != null
+                ? commissionShareHolder.contractCode.eq(contractCode) : null;
     }
 }

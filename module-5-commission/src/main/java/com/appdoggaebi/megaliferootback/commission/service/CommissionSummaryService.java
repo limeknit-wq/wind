@@ -5,7 +5,7 @@ import com.appdoggaebi.megaliferootback.commission.domain.entity.CommissionSumma
 import com.appdoggaebi.megaliferootback.commission.domain.response.ResponseCommissionSummaryEmployeePage;
 import com.appdoggaebi.megaliferootback.commission.repository.CommissionSummaryEmployeeQdslRepository;
 import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingEmployeeMaster;
-import com.appdoggaebi.megaliferootback.system.repository.SyClosingEmployeeMasterRepository;
+import com.appdoggaebi.megaliferootback.system.repository.SyClosingEmployeeMasterQdslRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -21,7 +21,7 @@ import java.util.stream.Collectors;
 public class CommissionSummaryService {
 
     private final CommissionSummaryEmployeeQdslRepository commissionSummaryEmployeeRepository;
-    private final SyClosingEmployeeMasterRepository syClosingEmployeeMasterRepository;
+    private final SyClosingEmployeeMasterQdslRepository syClosingEmployeeMasterRepository;
 
     /**
      * 설계사별현황 - 업적년월 + 조직 필터로 수수료집계 조회
@@ -35,29 +35,8 @@ public class CommissionSummaryService {
             String teamCode,
             String employeeCode) {
 
-        if (employeeCode != null) {
-            return commissionSummaryEmployeeRepository.findByPerformanceMonthAndEmployeeCode(performanceMonth, employeeCode);
-        }
-        if (teamCode != null) {
-            return commissionSummaryEmployeeRepository.findByPerformanceMonthAndHeadquartersCodeAndBranchCodeAndSubBranchCodeAndCenterCodeAndTeamCode(
-                    performanceMonth, headquartersCode, branchCode, subBranchCode, centerCode, teamCode);
-        }
-        if (centerCode != null) {
-            return commissionSummaryEmployeeRepository.findByPerformanceMonthAndHeadquartersCodeAndBranchCodeAndSubBranchCodeAndCenterCode(
-                    performanceMonth, headquartersCode, branchCode, subBranchCode, centerCode);
-        }
-        if (subBranchCode != null) {
-            return commissionSummaryEmployeeRepository.findByPerformanceMonthAndHeadquartersCodeAndBranchCodeAndSubBranchCode(
-                    performanceMonth, headquartersCode, branchCode, subBranchCode);
-        }
-        if (branchCode != null) {
-            return commissionSummaryEmployeeRepository.findByPerformanceMonthAndHeadquartersCodeAndBranchCode(
-                    performanceMonth, headquartersCode, branchCode);
-        }
-        if (headquartersCode != null) {
-            return commissionSummaryEmployeeRepository.findByPerformanceMonthAndHeadquartersCode(performanceMonth, headquartersCode);
-        }
-        return commissionSummaryEmployeeRepository.findByPerformanceMonth(performanceMonth);
+        return commissionSummaryEmployeeRepository.search(
+                performanceMonth, employeeCode, headquartersCode, branchCode, subBranchCode, centerCode, teamCode);
     }
 
     /**
@@ -65,16 +44,16 @@ public class CommissionSummaryService {
      */
     public List<CommissionSummaryEmployee> findPersonalHistory(String employeeCode, String startMonth, String endMonth) {
         if (startMonth != null && endMonth != null) {
-            return commissionSummaryEmployeeRepository.findByEmployeeCodeAndPerformanceMonthBetween(employeeCode, startMonth, endMonth);
+            return commissionSummaryEmployeeRepository.searchByRange(employeeCode, startMonth, endMonth);
         }
-        return commissionSummaryEmployeeRepository.findByEmployeeCode(employeeCode);
+        return commissionSummaryEmployeeRepository.search(null, employeeCode, null, null, null, null, null);
     }
 
     /**
      * 수수료내역조회(사업단) - 본부코드 기준 업적년월별 수수료집계 조회
      */
     public List<CommissionSummaryEmployee> findByHeadquarters(String performanceMonth, String headquartersCode) {
-        return commissionSummaryEmployeeRepository.findByPerformanceMonthAndHeadquartersCode(performanceMonth, headquartersCode);
+        return commissionSummaryEmployeeRepository.search(performanceMonth, null, headquartersCode, null, null, null, null);
     }
 
     /**
@@ -143,7 +122,7 @@ public class CommissionSummaryService {
         Map<String, SyClosingEmployeeMaster> empMap = new HashMap<>();
         for (int i = 0; i < codeList.size(); i += 2000) {
             List<String> chunk = codeList.subList(i, Math.min(i + 2000, codeList.size()));
-            syClosingEmployeeMasterRepository.findByPerformanceMonthAndEmployeeCodeIn(latestMonth, chunk)
+            syClosingEmployeeMasterRepository.search(latestMonth, null, chunk, null)
                     .forEach(e -> empMap.put(e.getEmployeeCode(), e));
         }
 
@@ -165,8 +144,7 @@ public class CommissionSummaryService {
      * SY_마감_사원마스터 최신월도에서 퇴직여부='F'인 재직 사원코드 Set
      */
     private Set<String> getActiveEmployeeCodes() {
-        // 최신 월도 조회: findAll 후 max performanceMonth
-        List<SyClosingEmployeeMaster> all = syClosingEmployeeMasterRepository.findByPerformanceMonth(getLatestClosingMonth());
+        List<SyClosingEmployeeMaster> all = syClosingEmployeeMasterRepository.search(getLatestClosingMonth(), null, null, null);
         return all.stream()
                 .filter(e -> "F".equals(e.getResignedYn()))
                 .map(SyClosingEmployeeMaster::getEmployeeCode)

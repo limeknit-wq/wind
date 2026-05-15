@@ -2,6 +2,7 @@ package com.appdoggaebi.megaliferootback.accounting.repository;
 
 import com.appdoggaebi.megaliferootback.accounting.domain.entity.HJDeclarationTaxGSS;
 import com.querydsl.core.BooleanBuilder;
+import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;
@@ -19,48 +20,41 @@ public class HJDeclarationTaxGSSQdslRepository {
         this.queryFactory = new JPAQueryFactory(em);
     }
 
-    public List<HJDeclarationTaxGSS> findByConfirmedMonth(String confirmedMonth) {
+    public List<HJDeclarationTaxGSS> search(String confirmedMonth, String storeCode,
+                                              String startDate, String endDate, String uploadType) {
+        BooleanBuilder conditions = new BooleanBuilder()
+                .and(checkConfirmedMonth(confirmedMonth))
+                .and(checkStoreCode(storeCode))
+                .and(checkStartDate(startDate))
+                .and(checkEndDate(endDate))
+                .and(checkUploadType(uploadType));
         return queryFactory.selectFrom(hJDeclarationTaxGSS)
-                .where(hJDeclarationTaxGSS.colUnnamed.eq(confirmedMonth))
+                .where(conditions)
                 .fetch();
     }
 
-    public List<HJDeclarationTaxGSS> findByConfirmedMonthAndStoreCode(String confirmedMonth, String storeCode) {
-        return queryFactory.selectFrom(hJDeclarationTaxGSS)
-                .where(hJDeclarationTaxGSS.colUnnamed.eq(confirmedMonth),
-                       hJDeclarationTaxGSS.storeCode.eq(storeCode))
-                .fetch();
+    private BooleanExpression checkConfirmedMonth(String confirmedMonth) {
+        return (confirmedMonth != null && !confirmedMonth.isEmpty()) ? hJDeclarationTaxGSS.colUnnamed.eq(confirmedMonth) : null;
     }
 
-    /**
-     * @param uploadType "hq" → 점포코드=0000000000 (본사업로드), "bu" → 점포코드≠0000000000 (사업단업로드), null → 전체
-     */
-    public List<HJDeclarationTaxGSS> findByConfirmedMonthWithDateRange(
-            String confirmedMonth, String storeCode, String startDate, String endDate,
-            String uploadType) {
-        BooleanBuilder builder = new BooleanBuilder();
+    private BooleanExpression checkStoreCode(String storeCode) {
+        return (storeCode != null && !storeCode.isEmpty()) ? hJDeclarationTaxGSS.storeCode.eq(storeCode) : null;
+    }
 
-        if (confirmedMonth != null && !confirmedMonth.isEmpty()) {
-            builder.and(hJDeclarationTaxGSS.colUnnamed.eq(confirmedMonth));
-        }
-        if (storeCode != null && !storeCode.isEmpty()) {
-            builder.and(hJDeclarationTaxGSS.storeCode.eq(storeCode));
-        }
-        if (startDate != null && !startDate.isEmpty()) {
-            builder.and(hJDeclarationTaxGSS.writeDate.goe(startDate));
-        }
-        if (endDate != null && !endDate.isEmpty()) {
-            builder.and(hJDeclarationTaxGSS.writeDate.loe(endDate));
-        }
-        // 본사/사업단 업로드 구분: 점포코드=0000000000이면 본사, 아니면 사업단
+    private BooleanExpression checkStartDate(String startDate) {
+        return (startDate != null && !startDate.isEmpty()) ? hJDeclarationTaxGSS.writeDate.goe(startDate) : null;
+    }
+
+    private BooleanExpression checkEndDate(String endDate) {
+        return (endDate != null && !endDate.isEmpty()) ? hJDeclarationTaxGSS.writeDate.loe(endDate) : null;
+    }
+
+    private BooleanExpression checkUploadType(String uploadType) {
         if ("hq".equals(uploadType)) {
-            builder.and(hJDeclarationTaxGSS.storeCode.eq("0000000000"));
+            return hJDeclarationTaxGSS.storeCode.eq("0000000000");
         } else if ("bu".equals(uploadType)) {
-            builder.and(hJDeclarationTaxGSS.storeCode.ne("0000000000"));
+            return hJDeclarationTaxGSS.storeCode.ne("0000000000");
         }
-
-        return queryFactory.selectFrom(hJDeclarationTaxGSS)
-                .where(builder)
-                .fetch();
+        return null;
     }
 }

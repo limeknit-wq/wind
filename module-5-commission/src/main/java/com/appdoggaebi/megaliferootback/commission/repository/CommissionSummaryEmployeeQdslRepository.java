@@ -2,6 +2,7 @@ package com.appdoggaebi.megaliferootback.commission.repository;
 
 import com.appdoggaebi.megaliferootback.commission.domain.entity.CommissionSummaryEmployee;
 import com.querydsl.core.BooleanBuilder;
+import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;
@@ -19,79 +20,79 @@ public class CommissionSummaryEmployeeQdslRepository {
         this.queryFactory = new JPAQueryFactory(em);
     }
 
-    public List<CommissionSummaryEmployee> findByPerformanceMonth(String performanceMonth) {
+    /**
+     * 통합 검색 — 모든 조직 계층 조건을 동적으로 처리
+     */
+    public List<CommissionSummaryEmployee> search(
+            String performanceMonth,
+            String employeeCode,
+            String headquartersCode,
+            String branchCode,
+            String subBranchCode,
+            String centerCode,
+            String teamCode) {
+
+        BooleanBuilder conditions = new BooleanBuilder()
+                .and(checkPerformanceMonth(performanceMonth))
+                .and(checkEmployeeCode(employeeCode))
+                .and(checkHeadquartersCode(headquartersCode))
+                .and(checkBranchCode(branchCode))
+                .and(checkSubBranchCode(subBranchCode))
+                .and(checkCenterCode(centerCode))
+                .and(checkTeamCode(teamCode));
         return queryFactory.selectFrom(commissionSummaryEmployee)
-                .where(commissionSummaryEmployee.performanceMonth.eq(performanceMonth))
-                .fetch();
+                .where(conditions).fetch();
     }
 
-    public List<CommissionSummaryEmployee> findByPerformanceMonthAndEmployeeCode(String performanceMonth, String employeeCode) {
+    /**
+     * 사원코드 + 업적년월 범위 조회
+     */
+    public List<CommissionSummaryEmployee> searchByRange(
+            String employeeCode,
+            String startMonth,
+            String endMonth) {
+
+        BooleanBuilder conditions = new BooleanBuilder()
+                .and(checkEmployeeCode(employeeCode))
+                .and(checkPerformanceMonthBetween(startMonth, endMonth));
         return queryFactory.selectFrom(commissionSummaryEmployee)
-                .where(commissionSummaryEmployee.performanceMonth.eq(performanceMonth),
-                       commissionSummaryEmployee.employeeCode.eq(employeeCode))
-                .fetch();
+                .where(conditions).fetch();
     }
 
-    public List<CommissionSummaryEmployee> findByPerformanceMonthAndHeadquartersCode(String performanceMonth, String headquartersCode) {
-        return queryFactory.selectFrom(commissionSummaryEmployee)
-                .where(commissionSummaryEmployee.performanceMonth.eq(performanceMonth),
-                       commissionSummaryEmployee.headquartersCode.eq(headquartersCode))
-                .fetch();
+    // ── private null-safe checks ──
+
+    private BooleanExpression checkPerformanceMonth(String performanceMonth) {
+        return performanceMonth != null ? commissionSummaryEmployee.performanceMonth.eq(performanceMonth) : null;
     }
 
-    public List<CommissionSummaryEmployee> findByPerformanceMonthAndHeadquartersCodeAndBranchCode(
-            String performanceMonth, String headquartersCode, String branchCode) {
-        return queryFactory.selectFrom(commissionSummaryEmployee)
-                .where(commissionSummaryEmployee.performanceMonth.eq(performanceMonth),
-                       commissionSummaryEmployee.headquartersCode.eq(headquartersCode),
-                       commissionSummaryEmployee.branchCode.eq(branchCode))
-                .fetch();
+    private BooleanExpression checkEmployeeCode(String employeeCode) {
+        return employeeCode != null ? commissionSummaryEmployee.employeeCode.eq(employeeCode) : null;
     }
 
-    public List<CommissionSummaryEmployee> findByPerformanceMonthAndHeadquartersCodeAndBranchCodeAndSubBranchCode(
-            String performanceMonth, String headquartersCode, String branchCode, String subBranchCode) {
-        return queryFactory.selectFrom(commissionSummaryEmployee)
-                .where(commissionSummaryEmployee.performanceMonth.eq(performanceMonth),
-                       commissionSummaryEmployee.headquartersCode.eq(headquartersCode),
-                       commissionSummaryEmployee.branchCode.eq(branchCode),
-                       commissionSummaryEmployee.subBranchCode.eq(subBranchCode))
-                .fetch();
+    private BooleanExpression checkHeadquartersCode(String headquartersCode) {
+        return headquartersCode != null ? commissionSummaryEmployee.headquartersCode.eq(headquartersCode) : null;
     }
 
-    public List<CommissionSummaryEmployee> findByPerformanceMonthAndHeadquartersCodeAndBranchCodeAndSubBranchCodeAndCenterCode(
-            String performanceMonth, String headquartersCode, String branchCode, String subBranchCode, String centerCode) {
-        return queryFactory.selectFrom(commissionSummaryEmployee)
-                .where(commissionSummaryEmployee.performanceMonth.eq(performanceMonth),
-                       commissionSummaryEmployee.headquartersCode.eq(headquartersCode),
-                       commissionSummaryEmployee.branchCode.eq(branchCode),
-                       commissionSummaryEmployee.subBranchCode.eq(subBranchCode),
-                       commissionSummaryEmployee.centerCode.eq(centerCode))
-                .fetch();
+    private BooleanExpression checkBranchCode(String branchCode) {
+        return branchCode != null ? commissionSummaryEmployee.branchCode.eq(branchCode) : null;
     }
 
-    public List<CommissionSummaryEmployee> findByPerformanceMonthAndHeadquartersCodeAndBranchCodeAndSubBranchCodeAndCenterCodeAndTeamCode(
-            String performanceMonth, String headquartersCode, String branchCode, String subBranchCode, String centerCode, String teamCode) {
-        return queryFactory.selectFrom(commissionSummaryEmployee)
-                .where(commissionSummaryEmployee.performanceMonth.eq(performanceMonth),
-                       commissionSummaryEmployee.headquartersCode.eq(headquartersCode),
-                       commissionSummaryEmployee.branchCode.eq(branchCode),
-                       commissionSummaryEmployee.subBranchCode.eq(subBranchCode),
-                       commissionSummaryEmployee.centerCode.eq(centerCode),
-                       commissionSummaryEmployee.teamCode.eq(teamCode))
-                .fetch();
+    private BooleanExpression checkSubBranchCode(String subBranchCode) {
+        return subBranchCode != null ? commissionSummaryEmployee.subBranchCode.eq(subBranchCode) : null;
     }
 
-    public List<CommissionSummaryEmployee> findByEmployeeCode(String employeeCode) {
-        return queryFactory.selectFrom(commissionSummaryEmployee)
-                .where(commissionSummaryEmployee.employeeCode.eq(employeeCode))
-                .fetch();
+    private BooleanExpression checkCenterCode(String centerCode) {
+        return centerCode != null ? commissionSummaryEmployee.centerCode.eq(centerCode) : null;
     }
 
-    public List<CommissionSummaryEmployee> findByEmployeeCodeAndPerformanceMonthBetween(
-            String employeeCode, String startMonth, String endMonth) {
-        return queryFactory.selectFrom(commissionSummaryEmployee)
-                .where(commissionSummaryEmployee.employeeCode.eq(employeeCode),
-                       commissionSummaryEmployee.performanceMonth.between(startMonth, endMonth))
-                .fetch();
+    private BooleanExpression checkTeamCode(String teamCode) {
+        return teamCode != null ? commissionSummaryEmployee.teamCode.eq(teamCode) : null;
+    }
+
+    private BooleanExpression checkPerformanceMonthBetween(String startMonth, String endMonth) {
+        if (startMonth != null && endMonth != null) {
+            return commissionSummaryEmployee.performanceMonth.between(startMonth, endMonth);
+        }
+        return null;
     }
 }

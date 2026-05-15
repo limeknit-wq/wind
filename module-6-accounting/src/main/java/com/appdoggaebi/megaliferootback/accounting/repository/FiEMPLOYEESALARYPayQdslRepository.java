@@ -2,6 +2,7 @@ package com.appdoggaebi.megaliferootback.accounting.repository;
 
 import com.appdoggaebi.megaliferootback.accounting.domain.entity.FiEMPLOYEESALARYPay;
 import com.querydsl.core.BooleanBuilder;
+import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;
@@ -20,17 +21,19 @@ public class FiEMPLOYEESALARYPayQdslRepository {
     }
 
     public List<FiEMPLOYEESALARYPay> search(String payYymm, String cdDept) {
-        BooleanBuilder builder = new BooleanBuilder();
-
-        if (payYymm != null && !payYymm.isEmpty()) {
-            builder.and(fiEMPLOYEESALARYPay.payYymm.eq(payYymm));
-        }
-        if (cdDept != null && !cdDept.isEmpty()) {
-            builder.and(fiEMPLOYEESALARYPay.cdDept.like(cdDept + "%"));
-        }
-
+        BooleanBuilder conditions = new BooleanBuilder()
+                .and(checkPayYymm(payYymm))
+                .and(checkCdDept(cdDept));
         return queryFactory.selectFrom(fiEMPLOYEESALARYPay)
-                .where(builder)
+                .where(conditions)
                 .fetch();
+    }
+
+    private BooleanExpression checkPayYymm(String payYymm) {
+        return (payYymm != null && !payYymm.isEmpty()) ? fiEMPLOYEESALARYPay.payYymm.eq(payYymm) : null;
+    }
+
+    private BooleanExpression checkCdDept(String cdDept) {
+        return (cdDept != null && !cdDept.isEmpty()) ? fiEMPLOYEESALARYPay.cdDept.like(cdDept + "%") : null;
     }
 }

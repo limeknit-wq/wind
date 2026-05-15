@@ -5,8 +5,8 @@ import com.appdoggaebi.megaliferootback.commission.repository.PayExceptionProces
 import com.appdoggaebi.megaliferootback.commission.repository.PayExceptionProcessingSOQdslRepository;
 import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingStoreMaster;
 import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingEmployeeMaster;
-import com.appdoggaebi.megaliferootback.system.repository.SyClosingStoreMasterRepository;
-import com.appdoggaebi.megaliferootback.system.repository.SyClosingEmployeeMasterRepository;
+import com.appdoggaebi.megaliferootback.system.repository.SyClosingStoreMasterQdslRepository;
+import com.appdoggaebi.megaliferootback.system.repository.SyClosingEmployeeMasterQdslRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
@@ -22,8 +22,8 @@ public class CommissionExceptionController {
 
     private final PayExceptionProcessingPaymentQdslRepository paymentRepository;
     private final PayExceptionProcessingSOQdslRepository incomeRepository;
-    private final SyClosingStoreMasterRepository syClosingStoreMasterRepository;
-    private final SyClosingEmployeeMasterRepository syClosingEmployeeMasterRepository;
+    private final SyClosingStoreMasterQdslRepository syClosingStoreMasterRepository;
+    private final SyClosingEmployeeMasterQdslRepository syClosingEmployeeMasterRepository;
 
     @GetMapping
     public GenericPageResponse getExceptionProcessing(
@@ -39,9 +39,8 @@ public class CommissionExceptionController {
         List<Map<String, Object>> results = new ArrayList<>();
 
         // 지급 데이터
-        var payments = (performanceMonth != null && !performanceMonth.isEmpty())
-                ? paymentRepository.findByPerformanceMonth(performanceMonth)
-                : paymentRepository.findAll();
+        var payments = paymentRepository.search(
+                (performanceMonth != null && !performanceMonth.isEmpty()) ? performanceMonth : null);
         final Set<String> employeeFilter = orgEmployeeCodes;
         for (var p : payments) {
             if (employeeFilter != null && !employeeFilter.contains(p.getEmployeeCode())) continue;
@@ -58,9 +57,8 @@ public class CommissionExceptionController {
         }
 
         // 수입 데이터
-        var incomes = (performanceMonth != null && !performanceMonth.isEmpty())
-                ? incomeRepository.findByPerformanceMonth(performanceMonth)
-                : incomeRepository.findAll();
+        var incomes = incomeRepository.search(
+                (performanceMonth != null && !performanceMonth.isEmpty()) ? performanceMonth : null);
         for (var i : incomes) {
             if (employeeFilter != null && !employeeFilter.contains(i.getCollectionEmployee())) continue;
             Map<String, Object> row = new LinkedHashMap<>();
@@ -82,7 +80,7 @@ public class CommissionExceptionController {
     }
 
     private Set<String> resolveEmployeeCodesByClosingSnapshot(String storeCode, String performanceMonth) {
-        List<SyClosingStoreMaster> closingStores = syClosingStoreMasterRepository.findByPerformanceMonth(performanceMonth);
+        List<SyClosingStoreMaster> closingStores = syClosingStoreMasterRepository.search(performanceMonth);
         if (closingStores.isEmpty()) return Collections.emptySet();
 
         Map<String, String> storeToParent = new HashMap<>();
@@ -108,7 +106,7 @@ public class CommissionExceptionController {
         if (descendants.isEmpty()) return Collections.emptySet();
 
         return syClosingEmployeeMasterRepository
-                .findByPerformanceMonthAndDirectStoreCodeIn(performanceMonth, descendants)
+                .search(performanceMonth, descendants, null, null)
                 .stream()
                 .map(SyClosingEmployeeMaster::getEmployeeCode)
                 .collect(Collectors.toSet());

@@ -16,8 +16,8 @@ import com.appdoggaebi.megaliferootback.hr.domain.entity.Employee;
 import com.appdoggaebi.megaliferootback.common.domain.entity.CommonCode;
 import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingEmployeeMaster;
 import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingStoreMaster;
-import com.appdoggaebi.megaliferootback.system.repository.SyClosingEmployeeMasterRepository;
-import com.appdoggaebi.megaliferootback.system.repository.SyClosingStoreMasterRepository;
+import com.appdoggaebi.megaliferootback.system.repository.SyClosingEmployeeMasterQdslRepository;
+import com.appdoggaebi.megaliferootback.system.repository.SyClosingStoreMasterQdslRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -68,8 +68,8 @@ public class ContractService {
     private final OrgFilterService orgFilterService;
     private final CommonCodeRepository commonCodeRepository;
     private final RichInsuranceCompanyByPaymentStandardQdslRepository richInsuranceCompanyRepository;
-    private final SyClosingStoreMasterRepository syClosingStoreMasterRepository;
-    private final SyClosingEmployeeMasterRepository syClosingEmployeeMasterRepository;
+    private final SyClosingStoreMasterQdslRepository syClosingStoreMasterRepository;
+    private final SyClosingEmployeeMasterQdslRepository syClosingEmployeeMasterRepository;
     private final CollectionTransferHistoryQdslRepository collectionTransferHistoryQdslRepository;
     private final JdbcTemplate jdbcTemplate;
 
@@ -86,7 +86,7 @@ public class ContractService {
         synchronized (this) {
             if (!closingStoreCache.isEmpty()) return closingStoreCache;
             long t0 = System.currentTimeMillis();
-            List<SyClosingStoreMaster> allStores = syClosingStoreMasterRepository.findAll();
+            List<SyClosingStoreMaster> allStores = syClosingStoreMasterRepository.search(null);
             Map<String, Map<String, String>> storeMap = new HashMap<>();
             for (SyClosingStoreMaster s : allStores) {
                 if (!"F".equals(s.getUseYn())) {
@@ -135,7 +135,7 @@ public class ContractService {
             return retentionRate03Cache;
         }
         long t = System.currentTimeMillis();
-        List<ContractMaintenanceRate03InsuranceCompanyBy> all = contractMaintenanceRate03QdslRepository.findByColUnnamed(month);
+        List<ContractMaintenanceRate03InsuranceCompanyBy> all = contractMaintenanceRate03QdslRepository.search(month);
         Map<String, List<ContractMaintenanceRate03InsuranceCompanyBy>> map = new HashMap<>();
         for (ContractMaintenanceRate03InsuranceCompanyBy r : all) {
             map.computeIfAbsent(r.getRecruitEmployeeCode(), k -> new ArrayList<>()).add(r);
@@ -151,7 +151,7 @@ public class ContractService {
             return retentionRate03GOCache;
         }
         long t = System.currentTimeMillis();
-        List<ContractMaintenanceRate03InsuranceCompanyByGOContract> all = contractMaintenanceRate03GOContractQdslRepository.findByColUnnamed(month);
+        List<ContractMaintenanceRate03InsuranceCompanyByGOContract> all = contractMaintenanceRate03GOContractQdslRepository.search(month);
         Map<String, List<ContractMaintenanceRate03InsuranceCompanyByGOContract>> map = new HashMap<>();
         for (ContractMaintenanceRate03InsuranceCompanyByGOContract r : all) {
             map.computeIfAbsent(r.getRecruitEmployeeCode(), k -> new ArrayList<>()).add(r);
@@ -293,8 +293,7 @@ public class ContractService {
      */
     public List<ContractStatusHistory> findStatusHistories(String insuranceCompanyCode, String policyNumber) {
         return contractStatusHistoryQdslRepository
-                .findByInsuranceCompanyCodeAndPolicyNumberOrderBySerialNumberDesc(
-                        insuranceCompanyCode, policyNumber);
+                .search(insuranceCompanyCode, policyNumber);
     }
 
     /**
@@ -302,14 +301,14 @@ public class ContractService {
      */
     public List<ContractMasterEndorsement> findEndorsements(String insuranceCompanyCode, String policyNumber) {
         return contractMasterEndorsementQdslRepository
-                .findByInsuranceCompanyCodeAndPolicyNumber(insuranceCompanyCode, policyNumber);
+                .search(null, insuranceCompanyCode, policyNumber);
     }
 
     /**
      * 계약마스터_배서_GA 단건 조회 (계약코드)
      */
     public List<ContractMasterEndorsement> findEndorsementsByContractCode(Integer contractCode) {
-        return contractMasterEndorsementQdslRepository.findByContractCode(contractCode);
+        return contractMasterEndorsementQdslRepository.search(contractCode, null, null);
     }
 
     // ========== Response 반환 메서드 ==========
@@ -668,7 +667,7 @@ public class ContractService {
 
         // 최신 월도 사원 스냅샷에서 해당 점포 소속 사원 조회
         List<SyClosingEmployeeMaster> employees =
-                syClosingEmployeeMasterRepository.findByPerformanceMonthAndDirectStoreCodeIn(latestMonth, descendants);
+                syClosingEmployeeMasterRepository.search(latestMonth, descendants, null, null);
 
         Set<String> empCodes = employees.stream()
                 .filter(e -> !"Y".equals(e.getResignedYn()) && !"T".equals(e.getResignedYn()))
@@ -793,7 +792,7 @@ public class ContractService {
         if (!allDescendants.isEmpty() && !activeMonths.isEmpty()) {
             for (String pm : activeMonths) {
                 List<SyClosingEmployeeMaster> employees =
-                        syClosingEmployeeMasterRepository.findByPerformanceMonthAndDirectStoreCodeIn(pm, allDescendants);
+                        syClosingEmployeeMasterRepository.search(pm, allDescendants, null, null);
                 if (!employees.isEmpty()) {
                     anySnapshotFound = true;
                     employees.stream()
@@ -853,7 +852,7 @@ public class ContractService {
                 for (int i = 0; i < codeList.size(); i += chunkSize) {
                     List<String> chunk = codeList.subList(i, Math.min(i + chunkSize, codeList.size()));
                     List<SyClosingEmployeeMaster> closingEmployees =
-                            syClosingEmployeeMasterRepository.findByPerformanceMonthAndEmployeeCodeIn(performanceMonth, chunk);
+                            syClosingEmployeeMasterRepository.search(performanceMonth, null, chunk, null);
                     for (SyClosingEmployeeMaster ce : closingEmployees) {
                         closingEmployeeMap.put(ce.getEmployeeCode(), ce);
                     }
@@ -873,7 +872,7 @@ public class ContractService {
         Map<String, ContractStatusHistory> firstHistoryMap = new HashMap<>();
         if (!keysNeedingHistory.isEmpty()) {
             List<ContractStatusHistory> allHistories = contractStatusHistoryQdslRepository
-                    .findByKeysWithConvertedPremium(keysNeedingHistory);
+                    .searchByKeysWithConvertedPremium(keysNeedingHistory);
             // serialNumber ASC 정렬 상태 → 키별 첫 번째(가장 작은 serialNumber)만 유지
             for (ContractStatusHistory h : allHistories) {
                 String key = h.getInsuranceCompanyCode() + "|" + h.getPolicyNumber();
@@ -954,7 +953,7 @@ public class ContractService {
                 for (int i = 0; i < codeList.size(); i += chunkSize) {
                     List<String> chunk = codeList.subList(i, Math.min(i + chunkSize, codeList.size()));
                     List<SyClosingEmployeeMaster> closingEmployees =
-                            syClosingEmployeeMasterRepository.findByPerformanceMonthAndEmployeeCodeIn(performanceMonth, chunk);
+                            syClosingEmployeeMasterRepository.search(performanceMonth, null, chunk, null);
                     for (SyClosingEmployeeMaster ce : closingEmployees) {
                         closingEmployeeMap.put(ce.getEmployeeCode(), ce);
                     }
@@ -987,7 +986,7 @@ public class ContractService {
     public List<Map<String, Object>> debugGetClosingEmployees(String performanceMonth, List<String> employeeCodes) {
         List<Map<String, Object>> result = new ArrayList<>();
         List<SyClosingEmployeeMaster> employees =
-                syClosingEmployeeMasterRepository.findByPerformanceMonthAndEmployeeCodeIn(performanceMonth, employeeCodes);
+                syClosingEmployeeMasterRepository.search(performanceMonth, null, employeeCodes, null);
 
         Set<String> foundCodes = new HashSet<>();
         for (SyClosingEmployeeMaster e : employees) {
@@ -1093,7 +1092,7 @@ public class ContractService {
     public ResponseCommissionShareHolderPage searchSharesByContractCodeResponse(Integer contractCode) {
         ResponseCommissionShareHolderPage response = new ResponseCommissionShareHolderPage();
         try {
-            List<CommissionShareHolder> shares = commissionShareHolderQdslRepository.findByContractCode(contractCode);
+            List<CommissionShareHolder> shares = commissionShareHolderQdslRepository.search(contractCode);
             List<Dto1_CommissionShareHolder> dtoList = shares.stream()
                     .map(Dto1_CommissionShareHolder::new)
                     .collect(Collectors.toList());
@@ -1138,7 +1137,7 @@ public class ContractService {
     public ResponsePaymentHistoryPage searchPaymentHistoryResponse(String insuranceCompanyCode, String policyNumber) {
         ResponsePaymentHistoryPage response = new ResponsePaymentHistoryPage();
         try {
-            List<CollectionInfo> list = collectionInfoQdslRepository.findByInsuranceCompanyAndPolicyNumber(
+            List<CollectionInfo> list = collectionInfoQdslRepository.search(
                     insuranceCompanyCode, policyNumber);
 
             List<Dto0_PaymentHistory> dtoList = list.stream()
@@ -1346,7 +1345,7 @@ public class ContractService {
                 List<String> codeList2 = new ArrayList<>(empCodes);
                 for (int i = 0; i < codeList2.size(); i += 2000) {
                     List<String> chunk = codeList2.subList(i, Math.min(i + 2000, codeList2.size()));
-                    syClosingEmployeeMasterRepository.findByPerformanceMonthAndEmployeeCodeIn(snapshotMonth, chunk)
+                    syClosingEmployeeMasterRepository.search(snapshotMonth, null, chunk, null)
                             .forEach(ce -> closingEmpMap.put(ce.getEmployeeCode(), ce));
                 }
                 // 스냅샷에 없는 사원은 이전 월도로 폴백
@@ -1357,7 +1356,7 @@ public class ContractService {
                     String fallbackMonth = String.format("%d%02d", sYear, sMon);
                     for (int i = 0; i < codeList2.size(); i += 2000) {
                         List<String> chunk = codeList2.subList(i, Math.min(i + 2000, codeList2.size()));
-                        syClosingEmployeeMasterRepository.findByPerformanceMonthAndEmployeeCodeIn(fallbackMonth, chunk)
+                        syClosingEmployeeMasterRepository.search(fallbackMonth, null, chunk, null)
                                 .forEach(ce -> closingEmpMap.put(ce.getEmployeeCode(), ce));
                     }
                 }
@@ -1561,7 +1560,7 @@ public class ContractService {
                     List<String> codeList = new ArrayList<>(empCodes);
                     for (int i = 0; i < codeList.size(); i += 2000) {
                         List<String> chunk = codeList.subList(i, Math.min(i + 2000, codeList.size()));
-                        syClosingEmployeeMasterRepository.findByPerformanceMonthAndEmployeeCodeIn(pm, chunk)
+                        syClosingEmployeeMasterRepository.search(pm, null, chunk, null)
                                 .forEach(ce -> closingEmpMap.put(ce.getEmployeeCode(), ce));
                     }
                 }
@@ -1717,7 +1716,7 @@ public class ContractService {
             Set<String> orgEmployeeCodes = null;
             if (StringUtils.hasText(storeCode)) {
                 // 마감 스냅샷에서 해당 월도의 점포 계층 + 사원코드 조회
-                List<SyClosingStoreMaster> closingStores = syClosingStoreMasterRepository.findByPerformanceMonth(calculationMonth);
+                List<SyClosingStoreMaster> closingStores = syClosingStoreMasterRepository.search(calculationMonth);
                 if (!closingStores.isEmpty()) {
                     // 점포 맵 구성 (useYn="F" 제외)
                     Map<String, String> storeToParent = new HashMap<>();
@@ -1742,7 +1741,7 @@ public class ContractService {
                     // 마감 사원마스터에서 해당 점포 소속 사원코드 조회
                     orgEmployeeCodes = new HashSet<>();
                     List<SyClosingEmployeeMaster> closingEmployees =
-                            syClosingEmployeeMasterRepository.findByPerformanceMonthAndDirectStoreCodeIn(calculationMonth, descendants);
+                            syClosingEmployeeMasterRepository.search(calculationMonth, descendants, null, null);
                     closingEmployees.stream()
                             .filter(e -> !"Y".equals(e.getResignedYn()) && !"T".equals(e.getResignedYn()))
                             .map(SyClosingEmployeeMaster::getEmployeeCode)
@@ -1822,7 +1821,7 @@ public class ContractService {
                 List<String> codeList = new ArrayList<>(empCodes);
                 for (int i = 0; i < codeList.size(); i += 2000) {
                     List<String> chunk = codeList.subList(i, Math.min(i + 2000, codeList.size()));
-                    syClosingEmployeeMasterRepository.findByPerformanceMonthAndEmployeeCodeIn(calculationMonth, chunk)
+                    syClosingEmployeeMasterRepository.search(calculationMonth, null, chunk, null)
                             .forEach(ce -> closingEmpMap.put(ce.getEmployeeCode(), ce));
                 }
             }
@@ -1876,7 +1875,7 @@ public class ContractService {
             }
 
             // 유지율 구분별 계약기간 조회
-            List<ContractMaintenanceRateTypeByContractGG> termList = contractMaintenanceRateTypeByContractGGQdslRepository.findByColUnnamed(calculationMonth);
+            List<ContractMaintenanceRateTypeByContractGG> termList = contractMaintenanceRateTypeByContractGGQdslRepository.search(calculationMonth);
             long t5 = System.currentTimeMillis();
             log.info("[PERF-RR] filter+term조회: {}ms", t5 - t4);
             log.info("[PERF-RR] 전체: {}ms, {}건", t5 - t0, dtoList.size());
@@ -1918,7 +1917,7 @@ public class ContractService {
             // 조직 필터: 마감 스냅샷 우선, 폴백은 현재 사원 기준 (유지율(확정)과 동일 로직)
             Set<String> orgEmployeeCodes = null;
             if (StringUtils.hasText(storeCode)) {
-                List<SyClosingStoreMaster> closingStores = syClosingStoreMasterRepository.findByPerformanceMonth(calculationMonth);
+                List<SyClosingStoreMaster> closingStores = syClosingStoreMasterRepository.search(calculationMonth);
                 if (!closingStores.isEmpty()) {
                     Map<String, String> storeToParent = new HashMap<>();
                     for (SyClosingStoreMaster s : closingStores) {
@@ -1940,7 +1939,7 @@ public class ContractService {
                     }
                     orgEmployeeCodes = new HashSet<>();
                     List<SyClosingEmployeeMaster> closingEmployees =
-                            syClosingEmployeeMasterRepository.findByPerformanceMonthAndDirectStoreCodeIn(calculationMonth, descendants);
+                            syClosingEmployeeMasterRepository.search(calculationMonth, descendants, null, null);
                     closingEmployees.stream()
                             .filter(e -> !"Y".equals(e.getResignedYn()) && !"T".equals(e.getResignedYn()))
                             .map(SyClosingEmployeeMaster::getEmployeeCode)
@@ -2013,7 +2012,7 @@ public class ContractService {
                 List<String> codeList = new ArrayList<>(empCodes);
                 for (int i = 0; i < codeList.size(); i += 2000) {
                     List<String> chunk = codeList.subList(i, Math.min(i + 2000, codeList.size()));
-                    syClosingEmployeeMasterRepository.findByPerformanceMonthAndEmployeeCodeIn(calculationMonth, chunk)
+                    syClosingEmployeeMasterRepository.search(calculationMonth, null, chunk, null)
                             .forEach(ce -> closingEmpMap.put(ce.getEmployeeCode(), ce));
                 }
             }
@@ -2060,7 +2059,7 @@ public class ContractService {
                 }
             }
 
-            List<ContractMaintenanceRateTypeByContractGG> termList = contractMaintenanceRateTypeByContractGGQdslRepository.findByColUnnamed(calculationMonth);
+            List<ContractMaintenanceRateTypeByContractGG> termList = contractMaintenanceRateTypeByContractGGQdslRepository.search(calculationMonth);
             List<Dto0_RetentionRate.Term> termDtoList = termList.stream()
                     .map(Dto0_RetentionRate.Term::new)
                     .collect(Collectors.toList());

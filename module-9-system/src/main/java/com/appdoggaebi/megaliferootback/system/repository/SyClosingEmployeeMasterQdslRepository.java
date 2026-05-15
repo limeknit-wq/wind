@@ -1,0 +1,171 @@
+package com.appdoggaebi.megaliferootback.system.repository;
+
+import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingEmployeeMaster;
+import com.querydsl.core.BooleanBuilder;
+import com.querydsl.core.Tuple;
+import com.querydsl.core.types.dsl.BooleanExpression;
+import com.querydsl.core.types.dsl.StringPath;
+import com.querydsl.jpa.impl.JPAQueryFactory;
+import jakarta.persistence.EntityManager;
+import org.springframework.stereotype.Repository;
+
+import java.util.*;
+
+import static com.appdoggaebi.megaliferootback.system.domain.entity.QSyClosingEmployeeMaster.syClosingEmployeeMaster;
+
+@Repository
+public class SyClosingEmployeeMasterQdslRepository {
+
+    private static final int CHUNK_SIZE = 2000;
+    private final JPAQueryFactory queryFactory;
+
+    public SyClosingEmployeeMasterQdslRepository(EntityManager em) {
+        this.queryFactory = new JPAQueryFactory(em);
+    }
+
+    // ── Search Methods ──
+
+    /** 마감사원마스터 조회 — null 파라미터는 조건에서 제외, IN절은 자동 청크 분할 */
+    public List<SyClosingEmployeeMaster> search(
+            String performanceMonth,
+            Collection<String> directStoreCodes,
+            Collection<String> employeeCodes,
+            Boolean activeOnly) {
+
+        BooleanBuilder base = new BooleanBuilder()
+                .and(checkPerformanceMonth(performanceMonth))
+                .and(checkActive(activeOnly));
+
+        // IN절 청크 분할 (MSSQL 2100 파라미터 제한)
+        if (employeeCodes != null && employeeCodes.size() > CHUNK_SIZE) {
+            return chunkedSearch(base, new ArrayList<>(employeeCodes),
+                    syClosingEmployeeMaster.employeeCode);
+        }
+        if (directStoreCodes != null && directStoreCodes.size() > CHUNK_SIZE) {
+            return chunkedSearch(base, new ArrayList<>(directStoreCodes),
+                    syClosingEmployeeMaster.directStoreCode);
+        }
+
+        base.and(checkDirectStoreCodes(directStoreCodes))
+            .and(checkEmployeeCodes(employeeCodes));
+        return queryFactory.selectFrom(syClosingEmployeeMaster)
+                .where(base).fetch();
+    }
+
+    /** 사원코드만 프로젝션 조회 */
+    public List<String> searchEmployeeCodes(
+            String performanceMonth,
+            Boolean retiredOnly) {
+
+        BooleanBuilder conditions = new BooleanBuilder()
+                .and(checkPerformanceMonth(performanceMonth))
+                .and(checkRetired(retiredOnly));
+
+        return queryFactory.select(syClosingEmployeeMaster.employeeCode)
+                .from(syClosingEmployeeMaster)
+                .where(conditions).fetch();
+    }
+
+    /** 직상점포별 사원수 GROUP BY COUNT — IN절 자동 청크 분할 */
+    public Map<String, Long> countByDirectStore(
+            String performanceMonth,
+            Collection<String> directStoreCodes,
+            Boolean activeOnly) {
+
+        BooleanBuilder base = new BooleanBuilder()
+                .and(checkPerformanceMonth(performanceMonth))
+                .and(checkActive(activeOnly));
+
+        if (directStoreCodes != null && directStoreCodes.size() > CHUNK_SIZE) {
+            Map<String, Long> result = new HashMap<>();
+            List<String> codeList = new ArrayList<>(directStoreCodes);
+            for (int i = 0; i < codeList.size(); i += CHUNK_SIZE) {
+                List<String> chunk = codeList.subList(i, Math.min(i + CHUNK_SIZE, codeList.size()));
+                BooleanBuilder chunkCond = new BooleanBuilder(base)
+                        .and(syClosingEmployeeMaster.directStoreCode.in(chunk));
+                fetchCountTuples(chunkCond, result);
+            }
+            return result;
+        }
+
+        base.and(checkDirectStoreCodes(directStoreCodes));
+        Map<String, Long> result = new HashMap<>();
+        fetchCountTuples(base, result);
+        return result;
+    }
+
+    /** MAX(업적년월) — 최신 마감 월도 */
+    public String findMaxPerformanceMonth() {
+        return queryFactory.select(syClosingEmployeeMaster.performanceMonth.max())
+                .from(syClosingEmployeeMaster)
+                .fetchOne();
+    }
+
+    // ── Private Helpers ──
+
+    /** 엔티티 조회 청크 분할 */
+    private List<SyClosingEmployeeMaster> chunkedSearch(
+            BooleanBuilder base, List<String> codes, StringPath path) {
+        List<SyClosingEmployeeMaster> result = new ArrayList<>();
+        for (int i = 0; i < codes.size(); i += CHUNK_SIZE) {
+            List<String> chunk = codes.subList(i, Math.min(i + CHUNK_SIZE, codes.size()));
+            BooleanBuilder chunkCond = new BooleanBuilder(base).and(path.in(chunk));
+            result.addAll(queryFactory.selectFrom(syClosingEmployeeMaster)
+                    .where(chunkCond).fetch());
+        }
+        return result;
+    }
+
+    /** GROUP BY COUNT 결과를 Map에 누적 */
+    private void fetchCountTuples(BooleanBuilder conditions, Map<String, Long> target) {
+        List<Tuple> tuples = queryFactory
+                .select(syClosingEmployeeMaster.directStoreCode,
+                        syClosingEmployeeMaster.employeeCode.count())
+                .from(syClosingEmployeeMaster)
+                .where(conditions)
+                .groupBy(syClosingEmployeeMaster.directStoreCode)
+                .fetch();
+        for (Tuple t : tuples) {
+            String sc = t.get(syClosingEmployeeMaster.directStoreCode);
+            Long cnt = t.get(syClosingEmployeeMaster.employeeCode.count());
+            if (sc != null && cnt != null) {
+                target.merge(sc, cnt, Long::sum);
+            }
+        }
+    }
+
+    // ── BooleanExpression (private, null → 조건 무시) ──
+
+    /** 업적년월 = ? */
+    private BooleanExpression checkPerformanceMonth(String performanceMonth) {
+        return performanceMonth != null
+                ? syClosingEmployeeMaster.performanceMonth.eq(performanceMonth) : null;
+    }
+
+    /** 직상점포코드 IN (?) */
+    private BooleanExpression checkDirectStoreCodes(Collection<String> codes) {
+        return (codes != null && !codes.isEmpty())
+                ? syClosingEmployeeMaster.directStoreCode.in(codes) : null;
+    }
+
+    /** 사원코드 IN (?) */
+    private BooleanExpression checkEmployeeCodes(Collection<String> codes) {
+        return (codes != null && !codes.isEmpty())
+                ? syClosingEmployeeMaster.employeeCode.in(codes) : null;
+    }
+
+    /** 재직: 퇴직여부 NOT IN ('Y','T') OR IS NULL */
+    private BooleanExpression checkActive(Boolean activeOnly) {
+        return Boolean.TRUE.equals(activeOnly)
+                ? syClosingEmployeeMaster.resignedYn.notIn("Y", "T")
+                    .or(syClosingEmployeeMaster.resignedYn.isNull())
+                : null;
+    }
+
+    /** 퇴직: 퇴직여부 IN ('Y','T') */
+    private BooleanExpression checkRetired(Boolean retiredOnly) {
+        return Boolean.TRUE.equals(retiredOnly)
+                ? syClosingEmployeeMaster.resignedYn.in("Y", "T")
+                : null;
+    }
+}

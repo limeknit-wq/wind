@@ -2,8 +2,8 @@ package com.appdoggaebi.megaliferootback.contract.controller;
 
 import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingEmployeeMaster;
 import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingStoreMaster;
-import com.appdoggaebi.megaliferootback.system.repository.SyClosingEmployeeMasterRepository;
-import com.appdoggaebi.megaliferootback.system.repository.SyClosingStoreMasterRepository;
+import com.appdoggaebi.megaliferootback.system.repository.SyClosingEmployeeMasterQdslRepository;
+import com.appdoggaebi.megaliferootback.system.repository.SyClosingStoreMasterQdslRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
@@ -14,8 +14,8 @@ import java.util.*;
 @RequestMapping("/api/v1/diag")
 public class DiagController {
 
-    private final SyClosingStoreMasterRepository storeRepo;
-    private final SyClosingEmployeeMasterRepository empRepo;
+    private final SyClosingStoreMasterQdslRepository storeRepo;
+    private final SyClosingEmployeeMasterQdslRepository empRepo;
     private final jakarta.persistence.EntityManager em;
 
     @GetMapping("/check-column")
@@ -46,7 +46,7 @@ public class DiagController {
         Map<String, Object> result = new LinkedHashMap<>();
 
         // 1. 마감 점포 스냅샷
-        List<SyClosingStoreMaster> closingStores = storeRepo.findByPerformanceMonth(performanceMonth);
+        List<SyClosingStoreMaster> closingStores = storeRepo.search(performanceMonth);
         result.put("totalClosingStores", closingStores.size());
 
         // useYn 분포
@@ -82,7 +82,7 @@ public class DiagController {
 
         // 3. 마감 사원 스냅샷
         List<SyClosingEmployeeMaster> employees =
-                empRepo.findByPerformanceMonthAndDirectStoreCodeIn(performanceMonth, descendants);
+                empRepo.search(performanceMonth, descendants, null, null);
         result.put("totalEmployeesInDescendants", employees.size());
 
         // resignedYn 분포
@@ -126,8 +126,8 @@ public class DiagController {
 
                 // 전체 마감 사원에서 검색 (BFS 범위 밖에 있는 경우)
                 if (!foundInSnapshot) {
-                    List<SyClosingEmployeeMaster> allForMonth = empRepo.findByPerformanceMonthAndEmployeeCodeIn(
-                            performanceMonth, List.of(code));
+                    List<SyClosingEmployeeMaster> allForMonth = empRepo.search(
+                            performanceMonth, null, List.of(code), null);
                     if (!allForMonth.isEmpty()) {
                         SyClosingEmployeeMaster e = allForMonth.get(0);
                         empInfo.put("existsInClosingMasterButNotInBFS", true);

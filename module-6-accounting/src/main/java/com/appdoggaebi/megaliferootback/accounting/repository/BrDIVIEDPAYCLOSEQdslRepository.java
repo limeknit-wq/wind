@@ -1,6 +1,8 @@
 package com.appdoggaebi.megaliferootback.accounting.repository;
 
 import com.appdoggaebi.megaliferootback.accounting.domain.entity.BrDIVIEDPAYCLOSE;
+import com.querydsl.core.BooleanBuilder;
+import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;
@@ -18,11 +20,16 @@ public class BrDIVIEDPAYCLOSEQdslRepository {
         this.queryFactory = new JPAQueryFactory(em);
     }
 
-    public Optional<BrDIVIEDPAYCLOSE> findByPayYymm(String payYymm) {
+    public Optional<BrDIVIEDPAYCLOSE> search(String payYymm) {
+        BooleanBuilder conditions = new BooleanBuilder()
+                .and(checkPayYymm(payYymm));
         BrDIVIEDPAYCLOSE result = queryFactory.selectFrom(brDIVIEDPAYCLOSE)
-                .where(brDIVIEDPAYCLOSE.payYymm.eq(payYymm))
+                .where(conditions)
                 .fetchOne();
         return Optional.ofNullable(result);
     }
 
+    private BooleanExpression checkPayYymm(String payYymm) {
+        return payYymm != null ? brDIVIEDPAYCLOSE.payYymm.eq(payYymm) : null;
+    }
 }

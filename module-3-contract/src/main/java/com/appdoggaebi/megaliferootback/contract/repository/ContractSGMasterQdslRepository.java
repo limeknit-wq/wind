@@ -3,12 +3,10 @@ package com.appdoggaebi.megaliferootback.contract.repository;
 import com.appdoggaebi.megaliferootback.contract.domain.entity.ContractSGMaster;
 import com.querydsl.core.BooleanBuilder;
 import com.querydsl.core.types.dsl.BooleanExpression;
-import com.querydsl.core.types.dsl.StringPath;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import jakarta.persistence.EntityManager;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
-import org.springframework.util.StringUtils;
 
 import java.util.*;
 import org.springframework.data.domain.Page;
@@ -33,10 +31,10 @@ public class ContractSGMasterQdslRepository {
         this.queryFactory = new JPAQueryFactory(em);
     }
 
+    // ── Search Methods ──
+
     /**
-     * 수금마스터 전체 조회 (수금계약조회용)
-     * - 기본 필터: 수금반영일자 범위, 보험사코드, 증권번호, 계약상태, 계약자명, 생손보, 모집/수금사원
-     * - 조직필터: orgEmployeeCodes(수금인사번 IN) → 2000건씩 청크 분할
+     * 수금마스터 전체 조회 (수금계약조회용) — null 파라미터는 조건에서 제외, orgEmployeeCodes는 자동 청크 분할
      */
     public List<ContractSGMaster> searchAll(
             String dateFrom, String dateTo,
@@ -48,16 +46,21 @@ public class ContractSGMasterQdslRepository {
 
         long t0 = System.currentTimeMillis();
 
-        BooleanBuilder baseWhere = buildBaseCondition(
-                dateFrom, dateTo, insuranceCompanyCode, policyNumber,
-                contractStatus, contractorName, insuranceTypeCode,
-                recruitEmployeeCode, collectionEmployeeCode);
+        BooleanBuilder base = new BooleanBuilder()
+                .and(checkDateRange(dateFrom, dateTo))
+                .and(checkInsuranceCompanyCode(insuranceCompanyCode))
+                .and(checkPolicyNumber(policyNumber))
+                .and(checkContractStatus(contractStatus))
+                .and(checkContractorName(contractorName))
+                .and(checkInsuranceType(insuranceTypeCode))
+                .and(checkRecruitEmployeeCode(recruitEmployeeCode))
+                .and(checkCollectionEmployeeCode(collectionEmployeeCode));
 
         // 조직필터 없음 → 기본 조건만으로 조회
         if (orgEmployeeCodes == null || orgEmployeeCodes.isEmpty()) {
             List<ContractSGMaster> result = queryFactory
                     .selectFrom(contractSGMaster)
-                    .where(baseWhere)
+                    .where(base)
                     .fetch();
             log.info("[PERF-SG-QDsl] 전체조회(org없음): {}ms, {}건",
                     System.currentTimeMillis() - t0, result.size());
@@ -73,7 +76,7 @@ public class ContractSGMasterQdslRepository {
             List<String> chunk = codeList.subList(i, Math.min(i + CHUNK_SIZE, codeList.size()));
             long ct0 = System.currentTimeMillis();
 
-            BooleanBuilder chunkWhere = new BooleanBuilder(baseWhere);
+            BooleanBuilder chunkWhere = new BooleanBuilder(base);
             chunkWhere.and(contractSGMaster.colUnnamed4.in(chunk));
 
             queryFactory.selectFrom(contractSGMaster)
@@ -97,83 +100,16 @@ public class ContractSGMasterQdslRepository {
         return new ArrayList<>(merged.values());
     }
 
-    // ========== Base Condition Builder ==========
-
-    private BooleanBuilder buildBaseCondition(
-            String dateFrom, String dateTo,
-            String insuranceCompanyCode, String policyNumber,
-            String contractStatus, String contractorName,
-            String insuranceTypeCode,
-            String recruitEmployeeCode, String collectionEmployeeCode) {
-
-        BooleanBuilder bb = new BooleanBuilder();
-
-        bb.and(dateValueBetween(dateFrom, dateTo));
-        bb.and(eqIfPresent(contractSGMaster.insuranceCompanyCode, insuranceCompanyCode));
-        bb.and(eqIfPresent(contractSGMaster.policyNumber, policyNumber));
-        bb.and(eqIfPresent(contractSGMaster.contractStatus, contractStatus));
-        bb.and(likeIfPresent(contractSGMaster.contractorName, contractorName));
-        bb.and(insuranceTypeLike(insuranceTypeCode));
-        bb.and(eqIfPresent(contractSGMaster.colUnnamed3, recruitEmployeeCode));
-        bb.and(eqIfPresent(contractSGMaster.colUnnamed4, collectionEmployeeCode));
-
-        return bb;
-    }
-
-    // ========== Static Helper Methods ==========
-
-    /** 값이 있으면 eq 조건, 없으면 null */
-    private static BooleanExpression eqIfPresent(StringPath path, String value) {
-        return StringUtils.hasText(value) ? path.eq(value) : null;
-    }
-
-    /** 값이 있으면 LIKE '%value%' 조건, 없으면 null */
-    private static BooleanExpression likeIfPresent(StringPath path, String value) {
-        return StringUtils.hasText(value) ? path.contains(value) : null;
-    }
-
     /**
-     * 수금반영일자(DateValue) BETWEEN 조건
-     * "-" 제거 후 비교 (YYYYMMDD 형식)
+     * 보험사코드+증권번호로 수금마스터 조회 — null 파라미터는 조건에서 제외
      */
-    private static BooleanExpression dateValueBetween(String dateFrom, String dateTo) {
-        String normFrom = dateFrom != null ? dateFrom.replace("-", "") : null;
-        String normTo = dateTo != null ? dateTo.replace("-", "") : null;
-
-        if (StringUtils.hasText(normFrom) && StringUtils.hasText(normTo)) {
-            return contractSGMaster.DateValue.between(normFrom, normTo);
-        } else if (StringUtils.hasText(normFrom)) {
-            return contractSGMaster.DateValue.goe(normFrom);
-        } else if (StringUtils.hasText(normTo)) {
-            return contractSGMaster.DateValue.loe(normTo);
-        }
-        return null;
-    }
-
-    /**
-     * 생손보구분 필터
-     * "S"(생보) → insuranceCompanyCode LIKE 'ISR1%'
-     * "L"(손보) → insuranceCompanyCode LIKE 'ISR2%'
-     */
-    private static BooleanExpression insuranceTypeLike(String insuranceTypeCode) {
-        if (!StringUtils.hasText(insuranceTypeCode)) return null;
-        if ("S".equals(insuranceTypeCode) || "life".equals(insuranceTypeCode)) {
-            return contractSGMaster.insuranceCompanyCode.like("ISR1%");
-        } else if ("L".equals(insuranceTypeCode) || "nonlife".equals(insuranceTypeCode)) {
-            return contractSGMaster.insuranceCompanyCode.like("ISR2%");
-        }
-        return null;
-    }
-
-    // ======================== 단건/목록 조회 + 페이지네이션 ========================
-
-    /** 보험사코드+증권번호로 수금마스터 조회 */
-    public List<ContractSGMaster> findByInsuranceCompanyCodeAndPolicyNumber(
+    public List<ContractSGMaster> search(
             String insuranceCompanyCode, String policyNumber) {
+        BooleanBuilder conditions = new BooleanBuilder()
+                .and(checkInsuranceCompanyCode(insuranceCompanyCode))
+                .and(checkPolicyNumber(policyNumber));
         return queryFactory.selectFrom(contractSGMaster)
-                .where(contractSGMaster.insuranceCompanyCode.eq(insuranceCompanyCode),
-                       contractSGMaster.policyNumber.eq(policyNumber))
-                .fetch();
+                .where(conditions).fetch();
     }
 
     /**
@@ -185,18 +121,18 @@ public class ContractSGMasterQdslRepository {
             String dateFrom, String dateTo,
             Pageable pageable) {
 
-        BooleanBuilder where = new BooleanBuilder();
-        where.and(eqIfPresent(contractSGMaster.insuranceCompanyCode, insuranceCompanyCode));
-        where.and(eqIfPresent(contractSGMaster.policyNumber, policyNumber));
-        where.and(likeIfPresent(contractSGMaster.contractorName, contractorName));
-        where.and(eqIfPresent(contractSGMaster.contractStatus, contractStatus));
-        where.and(dateValueBetween(dateFrom, dateTo));
+        BooleanBuilder conditions = new BooleanBuilder()
+                .and(checkInsuranceCompanyCode(insuranceCompanyCode))
+                .and(checkPolicyNumber(policyNumber))
+                .and(checkContractorName(contractorName))
+                .and(checkContractStatus(contractStatus))
+                .and(checkDateRange(dateFrom, dateTo));
 
         long total = queryFactory.select(contractSGMaster.count())
-                .from(contractSGMaster).where(where).fetchOne();
+                .from(contractSGMaster).where(conditions).fetchOne();
 
         List<ContractSGMaster> content = queryFactory.selectFrom(contractSGMaster)
-                .where(where)
+                .where(conditions)
                 .offset(pageable.getOffset())
                 .limit(pageable.getPageSize())
                 .fetch();
@@ -204,13 +140,63 @@ public class ContractSGMasterQdslRepository {
         return new PageImpl<>(content, pageable, total);
     }
 
-    /**
-     * 최종월도(colUnnamed) LIKE 필터
-     * 202201 → LIKE '202201%' ("-" 제거 후)
-     */
-    private static BooleanExpression lastPaymentMonthEq(String lastPaymentMonth) {
-        if (!StringUtils.hasText(lastPaymentMonth)) return null;
-        String norm = lastPaymentMonth.replace("-", "");
-        return contractSGMaster.colUnnamed.like(norm + "%");
+    // ── BooleanExpression (private, null -> skip) ──
+
+    /** 수금반영일자(DateValue) BETWEEN — "-" 제거 후 비교 */
+    private BooleanExpression checkDateRange(String dateFrom, String dateTo) {
+        String normFrom = dateFrom != null ? dateFrom.replace("-", "") : null;
+        String normTo = dateTo != null ? dateTo.replace("-", "") : null;
+        boolean hasFrom = normFrom != null && !normFrom.isBlank();
+        boolean hasTo = normTo != null && !normTo.isBlank();
+
+        if (hasFrom && hasTo) {
+            return contractSGMaster.DateValue.between(normFrom, normTo);
+        } else if (hasFrom) {
+            return contractSGMaster.DateValue.goe(normFrom);
+        } else if (hasTo) {
+            return contractSGMaster.DateValue.loe(normTo);
+        }
+        return null;
+    }
+
+    private BooleanExpression checkInsuranceCompanyCode(String insuranceCompanyCode) {
+        return (insuranceCompanyCode != null && !insuranceCompanyCode.isBlank())
+                ? contractSGMaster.insuranceCompanyCode.eq(insuranceCompanyCode) : null;
+    }
+
+    private BooleanExpression checkPolicyNumber(String policyNumber) {
+        return (policyNumber != null && !policyNumber.isBlank())
+                ? contractSGMaster.policyNumber.eq(policyNumber) : null;
+    }
+
+    private BooleanExpression checkContractStatus(String contractStatus) {
+        return (contractStatus != null && !contractStatus.isBlank())
+                ? contractSGMaster.contractStatus.eq(contractStatus) : null;
+    }
+
+    private BooleanExpression checkContractorName(String contractorName) {
+        return (contractorName != null && !contractorName.isBlank())
+                ? contractSGMaster.contractorName.contains(contractorName) : null;
+    }
+
+    /** 생손보구분: "S"(생보)→ISR1%, "L"(손보)→ISR2% */
+    private BooleanExpression checkInsuranceType(String insuranceTypeCode) {
+        if (insuranceTypeCode == null || insuranceTypeCode.isBlank()) return null;
+        if ("S".equals(insuranceTypeCode) || "life".equals(insuranceTypeCode)) {
+            return contractSGMaster.insuranceCompanyCode.like("ISR1%");
+        } else if ("L".equals(insuranceTypeCode) || "nonlife".equals(insuranceTypeCode)) {
+            return contractSGMaster.insuranceCompanyCode.like("ISR2%");
+        }
+        return null;
+    }
+
+    private BooleanExpression checkRecruitEmployeeCode(String recruitEmployeeCode) {
+        return (recruitEmployeeCode != null && !recruitEmployeeCode.isBlank())
+                ? contractSGMaster.colUnnamed3.eq(recruitEmployeeCode) : null;
+    }
+
+    private BooleanExpression checkCollectionEmployeeCode(String collectionEmployeeCode) {
+        return (collectionEmployeeCode != null && !collectionEmployeeCode.isBlank())
+                ? contractSGMaster.colUnnamed4.eq(collectionEmployeeCode) : null;
     }
 }

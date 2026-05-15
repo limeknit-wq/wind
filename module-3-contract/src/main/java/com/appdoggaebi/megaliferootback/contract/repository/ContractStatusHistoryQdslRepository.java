@@ -2,16 +2,15 @@ package com.appdoggaebi.megaliferootback.contract.repository;
 
 import com.appdoggaebi.megaliferootback.contract.domain.entity.ContractStatusHistory;
 import com.querydsl.core.BooleanBuilder;
+import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import jakarta.persistence.EntityManager;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
 
 import java.util.*;
 
 import static com.appdoggaebi.megaliferootback.contract.domain.entity.QContractStatusHistory.contractStatusHistory;
 
-@Slf4j
 @Repository
 public class ContractStatusHistoryQdslRepository {
 
@@ -23,25 +22,16 @@ public class ContractStatusHistoryQdslRepository {
         this.queryFactory = new JPAQueryFactory(em);
     }
 
-    public List<ContractStatusHistory> findByInsuranceCompanyCodeAndPolicyNumber(
+    /**
+     * 계약상태이력 조회 — null 파라미터는 조건에서 제외, serialNumber DESC 정렬
+     */
+    public List<ContractStatusHistory> search(
             String insuranceCompanyCode, String policyNumber) {
-        return queryFactory
-                .selectFrom(contractStatusHistory)
-                .where(
-                        contractStatusHistory.insuranceCompanyCode.eq(insuranceCompanyCode),
-                        contractStatusHistory.policyNumber.eq(policyNumber)
-                )
-                .fetch();
-    }
-
-    public List<ContractStatusHistory> findByInsuranceCompanyCodeAndPolicyNumberOrderBySerialNumberDesc(
-            String insuranceCompanyCode, String policyNumber) {
-        return queryFactory
-                .selectFrom(contractStatusHistory)
-                .where(
-                        contractStatusHistory.insuranceCompanyCode.eq(insuranceCompanyCode),
-                        contractStatusHistory.policyNumber.eq(policyNumber)
-                )
+        BooleanBuilder conditions = new BooleanBuilder()
+                .and(checkInsuranceCompanyCode(insuranceCompanyCode))
+                .and(checkPolicyNumber(policyNumber));
+        return queryFactory.selectFrom(contractStatusHistory)
+                .where(conditions)
                 .orderBy(contractStatusHistory.serialNumber.desc())
                 .fetch();
     }
@@ -51,7 +41,7 @@ public class ContractStatusHistoryQdslRepository {
      * — convertedP1stYear > 0 필터, serialNumber ASC 정렬
      * — 500건씩 청크 분할 (MSSQL 2100 파라미터 제한 대응)
      */
-    public List<ContractStatusHistory> findByKeysWithConvertedPremium(List<String> keys) {
+    public List<ContractStatusHistory> searchByKeysWithConvertedPremium(List<String> keys) {
         if (keys == null || keys.isEmpty()) {
             return Collections.emptyList();
         }
@@ -72,9 +62,13 @@ public class ContractStatusHistoryQdslRepository {
                 }
             }
 
+            BooleanBuilder conditions = new BooleanBuilder()
+                    .and(orBuilder)
+                    .and(checkConvertedPremiumPositive());
+
             queryFactory
                     .selectFrom(contractStatusHistory)
-                    .where(orBuilder, contractStatusHistory.convertedP1stYear.gt(0L))
+                    .where(conditions)
                     .orderBy(contractStatusHistory.serialNumber.asc())
                     .fetch()
                     .forEach(c -> {
@@ -85,5 +79,21 @@ public class ContractStatusHistoryQdslRepository {
         }
 
         return new ArrayList<>(merged.values());
+    }
+
+    // ── BooleanExpression (private, null -> skip) ──
+
+    private BooleanExpression checkInsuranceCompanyCode(String insuranceCompanyCode) {
+        return (insuranceCompanyCode != null && !insuranceCompanyCode.isBlank())
+                ? contractStatusHistory.insuranceCompanyCode.eq(insuranceCompanyCode) : null;
+    }
+
+    private BooleanExpression checkPolicyNumber(String policyNumber) {
+        return (policyNumber != null && !policyNumber.isBlank())
+                ? contractStatusHistory.policyNumber.eq(policyNumber) : null;
+    }
+
+    private BooleanExpression checkConvertedPremiumPositive() {
+        return contractStatusHistory.convertedP1stYear.gt(0L);
     }
 }

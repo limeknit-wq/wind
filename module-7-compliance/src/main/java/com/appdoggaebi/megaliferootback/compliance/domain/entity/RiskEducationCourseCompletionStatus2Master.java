@@ -63,6 +63,15 @@ public class RiskEducationCourseCompletionStatus2Master {
     @Column(name = "수정일자")
     private LocalDateTime modifyDate;
 
+    @Column(name = "완료현황", length = 20)
+    private String completionStatus;
+
+    @Column(name = "파일명", length = 200)
+    private String fileName;
+
+    @Column(name = "파일경로", length = 500)
+    private String filePath;
+
     @Data
     @NoArgsConstructor
     @AllArgsConstructor

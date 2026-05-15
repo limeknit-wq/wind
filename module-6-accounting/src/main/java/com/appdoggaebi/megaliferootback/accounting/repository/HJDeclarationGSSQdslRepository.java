@@ -2,6 +2,7 @@ package com.appdoggaebi.megaliferootback.accounting.repository;
 
 import com.appdoggaebi.megaliferootback.accounting.domain.entity.HJDeclarationGSS;
 import com.querydsl.core.BooleanBuilder;
+import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;
@@ -19,33 +20,30 @@ public class HJDeclarationGSSQdslRepository {
         this.queryFactory = new JPAQueryFactory(em);
     }
 
-    public List<HJDeclarationGSS> findByConfirmedMonth(String confirmedMonth) {
+    public List<HJDeclarationGSS> search(String confirmedMonth, String storeCode, String startDate, String endDate) {
+        BooleanBuilder conditions = new BooleanBuilder()
+                .and(checkConfirmedMonth(confirmedMonth))
+                .and(checkStoreCode(storeCode))
+                .and(checkStartDate(startDate))
+                .and(checkEndDate(endDate));
         return queryFactory.selectFrom(hJDeclarationGSS)
-                .where(hJDeclarationGSS.colUnnamed.eq(confirmedMonth))
+                .where(conditions)
                 .fetch();
     }
 
-    public List<HJDeclarationGSS> findByConfirmedMonthAndStoreCode(String confirmedMonth, String storeCode) {
-        return queryFactory.selectFrom(hJDeclarationGSS)
-                .where(hJDeclarationGSS.colUnnamed.eq(confirmedMonth),
-                       hJDeclarationGSS.storeCode.eq(storeCode))
-                .fetch();
+    private BooleanExpression checkConfirmedMonth(String confirmedMonth) {
+        return (confirmedMonth != null && !confirmedMonth.isEmpty()) ? hJDeclarationGSS.colUnnamed.eq(confirmedMonth) : null;
     }
 
-    public List<HJDeclarationGSS> findByConfirmedMonthWithDateRange(String confirmedMonth, String startDate, String endDate) {
-        BooleanBuilder builder = new BooleanBuilder();
+    private BooleanExpression checkStoreCode(String storeCode) {
+        return (storeCode != null && !storeCode.isEmpty()) ? hJDeclarationGSS.storeCode.eq(storeCode) : null;
+    }
 
-        builder.and(hJDeclarationGSS.colUnnamed.eq(confirmedMonth));
+    private BooleanExpression checkStartDate(String startDate) {
+        return (startDate != null && !startDate.isEmpty()) ? hJDeclarationGSS.writeDate.goe(startDate) : null;
+    }
 
-        if (startDate != null && !startDate.isEmpty()) {
-            builder.and(hJDeclarationGSS.writeDate.goe(startDate));
-        }
-        if (endDate != null && !endDate.isEmpty()) {
-            builder.and(hJDeclarationGSS.writeDate.loe(endDate));
-        }
-
-        return queryFactory.selectFrom(hJDeclarationGSS)
-                .where(builder)
-                .fetch();
+    private BooleanExpression checkEndDate(String endDate) {
+        return (endDate != null && !endDate.isEmpty()) ? hJDeclarationGSS.writeDate.loe(endDate) : null;
     }
 }

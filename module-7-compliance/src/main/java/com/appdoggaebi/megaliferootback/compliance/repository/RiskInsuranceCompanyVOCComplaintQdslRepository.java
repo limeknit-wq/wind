@@ -2,6 +2,7 @@ package com.appdoggaebi.megaliferootback.compliance.repository;
 
 import com.appdoggaebi.megaliferootback.compliance.domain.entity.RiskInsuranceCompanyVOCComplaint;
 import com.querydsl.core.BooleanBuilder;
+import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;
@@ -22,36 +23,53 @@ public class RiskInsuranceCompanyVOCComplaintQdslRepository {
     public List<RiskInsuranceCompanyVOCComplaint> search(String employeeCode,
             String insuranceCompanyCode, String complaintCategory,
             String processingCategory, String startDate, String endDate, String keyword) {
-        BooleanBuilder builder = new BooleanBuilder();
-
-        if (employeeCode != null && !employeeCode.isEmpty()) {
-            builder.and(riskInsuranceCompanyVOCComplaint.relatedEmployeeCode.eq(employeeCode));
-        }
-        if (insuranceCompanyCode != null && !insuranceCompanyCode.isEmpty()) {
-            builder.and(riskInsuranceCompanyVOCComplaint.insuranceCompanyCode.eq(insuranceCompanyCode));
-        }
-        if (complaintCategory != null && !complaintCategory.isEmpty()) {
-            builder.and(riskInsuranceCompanyVOCComplaint.complaintCategory.eq(complaintCategory));
-        }
-        if (processingCategory != null && !processingCategory.isEmpty()) {
-            builder.and(riskInsuranceCompanyVOCComplaint.processingResult.eq(processingCategory));
-        }
-        if (startDate != null && !startDate.isEmpty()) {
-            builder.and(riskInsuranceCompanyVOCComplaint.colUnnamed.goe(startDate));
-        }
-        if (endDate != null && !endDate.isEmpty()) {
-            builder.and(riskInsuranceCompanyVOCComplaint.colUnnamed.loe(endDate));
-        }
-        if (keyword != null && !keyword.isEmpty()) {
-            builder.and(
-                riskInsuranceCompanyVOCComplaint.complaint.containsIgnoreCase(keyword)
-                .or(riskInsuranceCompanyVOCComplaint.relatedEmployeeCode.containsIgnoreCase(keyword))
-                .or(riskInsuranceCompanyVOCComplaint.Content.containsIgnoreCase(keyword))
-            );
-        }
-
+        BooleanBuilder conditions = new BooleanBuilder()
+                .and(checkEmployeeCode(employeeCode))
+                .and(checkInsuranceCompanyCode(insuranceCompanyCode))
+                .and(checkComplaintCategory(complaintCategory))
+                .and(checkProcessingCategory(processingCategory))
+                .and(checkStartDate(startDate))
+                .and(checkEndDate(endDate))
+                .and(checkKeyword(keyword));
         return queryFactory.selectFrom(riskInsuranceCompanyVOCComplaint)
-                .where(builder)
+                .where(conditions)
                 .fetch();
+    }
+
+    private BooleanExpression checkEmployeeCode(String employeeCode) {
+        return (employeeCode != null && !employeeCode.isEmpty())
+                ? riskInsuranceCompanyVOCComplaint.relatedEmployeeCode.eq(employeeCode) : null;
+    }
+
+    private BooleanExpression checkInsuranceCompanyCode(String insuranceCompanyCode) {
+        return (insuranceCompanyCode != null && !insuranceCompanyCode.isEmpty())
+                ? riskInsuranceCompanyVOCComplaint.insuranceCompanyCode.eq(insuranceCompanyCode) : null;
+    }
+
+    private BooleanExpression checkComplaintCategory(String complaintCategory) {
+        return (complaintCategory != null && !complaintCategory.isEmpty())
+                ? riskInsuranceCompanyVOCComplaint.complaintCategory.eq(complaintCategory) : null;
+    }
+
+    private BooleanExpression checkProcessingCategory(String processingCategory) {
+        return (processingCategory != null && !processingCategory.isEmpty())
+                ? riskInsuranceCompanyVOCComplaint.processingResult.eq(processingCategory) : null;
+    }
+
+    private BooleanExpression checkStartDate(String startDate) {
+        return (startDate != null && !startDate.isEmpty())
+                ? riskInsuranceCompanyVOCComplaint.colUnnamed.goe(startDate) : null;
+    }
+
+    private BooleanExpression checkEndDate(String endDate) {
+        return (endDate != null && !endDate.isEmpty())
+                ? riskInsuranceCompanyVOCComplaint.colUnnamed.loe(endDate) : null;
+    }
+
+    private BooleanExpression checkKeyword(String keyword) {
+        if (keyword == null || keyword.isEmpty()) return null;
+        return riskInsuranceCompanyVOCComplaint.complaint.containsIgnoreCase(keyword)
+                .or(riskInsuranceCompanyVOCComplaint.relatedEmployeeCode.containsIgnoreCase(keyword))
+                .or(riskInsuranceCompanyVOCComplaint.Content.containsIgnoreCase(keyword));
     }
 }

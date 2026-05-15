@@ -18,6 +18,9 @@ public class RichInsuranceCompanyByPaymentStandardQdslRepository {
         this.queryFactory = new JPAQueryFactory(em);
     }
 
+    /**
+     * distinct 보험사코드+보험사명 조회 (projection — BooleanBuilder 불필요)
+     */
     public List<Object[]> findDistinctInsuranceCodeAndName() {
         List<Tuple> tuples = queryFactory
                 .select(richInsuranceCompanyByPaymentStandard.insuranceCompanyCode,

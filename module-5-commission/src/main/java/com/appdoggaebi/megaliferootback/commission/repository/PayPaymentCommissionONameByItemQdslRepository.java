@@ -1,6 +1,8 @@
 package com.appdoggaebi.megaliferootback.commission.repository;
 
 import com.appdoggaebi.megaliferootback.commission.domain.entity.PayPaymentCommissionONameByItem;
+import com.querydsl.core.BooleanBuilder;
+import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;
@@ -18,33 +20,33 @@ public class PayPaymentCommissionONameByItemQdslRepository {
         this.queryFactory = new JPAQueryFactory(em);
     }
 
-    public List<PayPaymentCommissionONameByItem> findAll() {
-        return queryFactory.selectFrom(payPaymentCommissionONameByItem).fetch();
+    /**
+     * 통합 검색 — 모든 조건을 BooleanBuilder로 동적 처리
+     */
+    public List<PayPaymentCommissionONameByItem> search(
+            String payment,
+            String employeeCode,
+            String commissionCode) {
+
+        BooleanBuilder conditions = new BooleanBuilder()
+                .and(checkPayment(payment))
+                .and(checkEmployeeCode(employeeCode))
+                .and(checkCommissionCode(commissionCode));
+        return queryFactory.selectFrom(payPaymentCommissionONameByItem)
+                .where(conditions).fetch();
     }
 
-    public List<PayPaymentCommissionONameByItem> findByPayment(String payment) {
-        return queryFactory.selectFrom(payPaymentCommissionONameByItem)
-                .where(payPaymentCommissionONameByItem.payment.eq(payment))
-                .fetch();
+    // ── private null-safe checks ──
+
+    private BooleanExpression checkPayment(String payment) {
+        return payment != null ? payPaymentCommissionONameByItem.payment.eq(payment) : null;
     }
 
-    public List<PayPaymentCommissionONameByItem> findByEmployeeCode(String employeeCode) {
-        return queryFactory.selectFrom(payPaymentCommissionONameByItem)
-                .where(payPaymentCommissionONameByItem.employeeCode.eq(employeeCode))
-                .fetch();
+    private BooleanExpression checkEmployeeCode(String employeeCode) {
+        return employeeCode != null ? payPaymentCommissionONameByItem.employeeCode.eq(employeeCode) : null;
     }
 
-    public List<PayPaymentCommissionONameByItem> findByPaymentAndEmployeeCode(String payment, String employeeCode) {
-        return queryFactory.selectFrom(payPaymentCommissionONameByItem)
-                .where(payPaymentCommissionONameByItem.payment.eq(payment),
-                       payPaymentCommissionONameByItem.employeeCode.eq(employeeCode))
-                .fetch();
-    }
-
-    public List<PayPaymentCommissionONameByItem> findByPaymentAndCommissionCode(String payment, String commissionCode) {
-        return queryFactory.selectFrom(payPaymentCommissionONameByItem)
-                .where(payPaymentCommissionONameByItem.payment.eq(payment),
-                       payPaymentCommissionONameByItem.commissionCode.eq(commissionCode))
-                .fetch();
+    private BooleanExpression checkCommissionCode(String commissionCode) {
+        return commissionCode != null ? payPaymentCommissionONameByItem.commissionCode.eq(commissionCode) : null;
     }
 }

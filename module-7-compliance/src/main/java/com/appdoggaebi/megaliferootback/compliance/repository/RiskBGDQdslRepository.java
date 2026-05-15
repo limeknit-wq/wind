@@ -2,6 +2,7 @@ package com.appdoggaebi.megaliferootback.compliance.repository;
 
 import com.appdoggaebi.megaliferootback.compliance.domain.entity.RiskBGD;
 import com.querydsl.core.BooleanBuilder;
+import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;
@@ -20,20 +21,24 @@ public class RiskBGDQdslRepository {
     }
 
     public List<RiskBGD> search(String baseMonth, String progressStatus, String employeeCode) {
-        BooleanBuilder builder = new BooleanBuilder();
-
-        if (baseMonth != null && !baseMonth.isEmpty()) {
-            builder.and(riskBGD.baseMonth.eq(baseMonth));
-        }
-        if (progressStatus != null && !progressStatus.isEmpty()) {
-            builder.and(riskBGD.progressStatus.eq(progressStatus));
-        }
-        if (employeeCode != null && !employeeCode.isEmpty()) {
-            builder.and(riskBGD.relatedEmployeeCode.eq(employeeCode));
-        }
-
+        BooleanBuilder conditions = new BooleanBuilder()
+                .and(checkBaseMonth(baseMonth))
+                .and(checkProgressStatus(progressStatus))
+                .and(checkEmployeeCode(employeeCode));
         return queryFactory.selectFrom(riskBGD)
-                .where(builder)
+                .where(conditions)
                 .fetch();
+    }
+
+    private BooleanExpression checkBaseMonth(String baseMonth) {
+        return (baseMonth != null && !baseMonth.isEmpty()) ? riskBGD.baseMonth.eq(baseMonth) : null;
+    }
+
+    private BooleanExpression checkProgressStatus(String progressStatus) {
+        return (progressStatus != null && !progressStatus.isEmpty()) ? riskBGD.progressStatus.eq(progressStatus) : null;
+    }
+
+    private BooleanExpression checkEmployeeCode(String employeeCode) {
+        return (employeeCode != null && !employeeCode.isEmpty()) ? riskBGD.relatedEmployeeCode.eq(employeeCode) : null;
     }
 }

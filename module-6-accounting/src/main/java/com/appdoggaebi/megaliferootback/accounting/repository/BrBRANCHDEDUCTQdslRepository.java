@@ -1,6 +1,8 @@
 package com.appdoggaebi.megaliferootback.accounting.repository;
 
 import com.appdoggaebi.megaliferootback.accounting.domain.entity.BrBRANCHDEDUCT;
+import com.querydsl.core.BooleanBuilder;
+import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;
@@ -18,17 +20,20 @@ public class BrBRANCHDEDUCTQdslRepository {
         this.queryFactory = new JPAQueryFactory(em);
     }
 
-    public List<BrBRANCHDEDUCT> findByAccyymm(String accyymm) {
+    public List<BrBRANCHDEDUCT> search(String accyymm, String cdDept) {
+        BooleanBuilder conditions = new BooleanBuilder()
+                .and(checkAccyymm(accyymm))
+                .and(checkCdDept(cdDept));
         return queryFactory.selectFrom(brBRANCHDEDUCT)
-                .where(brBRANCHDEDUCT.accyymm.eq(accyymm))
+                .where(conditions)
                 .fetch();
     }
 
-    public List<BrBRANCHDEDUCT> findByAccyymmAndCdDept(String accyymm, String cdDept) {
-        return queryFactory.selectFrom(brBRANCHDEDUCT)
-                .where(brBRANCHDEDUCT.accyymm.eq(accyymm),
-                       brBRANCHDEDUCT.cdDept.eq(cdDept))
-                .fetch();
+    private BooleanExpression checkAccyymm(String accyymm) {
+        return accyymm != null ? brBRANCHDEDUCT.accyymm.eq(accyymm) : null;
     }
 
+    private BooleanExpression checkCdDept(String cdDept) {
+        return (cdDept != null && !cdDept.isEmpty()) ? brBRANCHDEDUCT.cdDept.eq(cdDept) : null;
+    }
 }

@@ -1,16 +1,16 @@
 package com.appdoggaebi.megaliferootback.contract.repository;
 
 import com.appdoggaebi.megaliferootback.contract.domain.entity.ContractMaintenanceRate03InsuranceCompanyByGOContract;
+import com.querydsl.core.BooleanBuilder;
+import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import jakarta.persistence.EntityManager;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
 
 import java.util.*;
 
 import static com.appdoggaebi.megaliferootback.contract.domain.entity.QContractMaintenanceRate03InsuranceCompanyByGOContract.contractMaintenanceRate03InsuranceCompanyByGOContract;
 
-@Slf4j
 @Repository
 public class ContractMaintenanceRate03GOContractQdslRepository {
 
@@ -20,10 +20,20 @@ public class ContractMaintenanceRate03GOContractQdslRepository {
         this.queryFactory = new JPAQueryFactory(em);
     }
 
-    public List<ContractMaintenanceRate03InsuranceCompanyByGOContract> findByColUnnamed(String colUnnamed) {
-        return queryFactory
-                .selectFrom(contractMaintenanceRate03InsuranceCompanyByGOContract)
-                .where(contractMaintenanceRate03InsuranceCompanyByGOContract.colUnnamed.eq(colUnnamed))
-                .fetch();
+    /**
+     * 유지율(확정) GO계약 조회 — null 파라미터는 조건에서 제외
+     */
+    public List<ContractMaintenanceRate03InsuranceCompanyByGOContract> search(String colUnnamed) {
+        BooleanBuilder conditions = new BooleanBuilder()
+                .and(checkColUnnamed(colUnnamed));
+        return queryFactory.selectFrom(contractMaintenanceRate03InsuranceCompanyByGOContract)
+                .where(conditions).fetch();
+    }
+
+    // ── BooleanExpression (private, null -> skip) ──
+
+    private BooleanExpression checkColUnnamed(String colUnnamed) {
+        return (colUnnamed != null && !colUnnamed.isBlank())
+                ? contractMaintenanceRate03InsuranceCompanyByGOContract.colUnnamed.eq(colUnnamed) : null;
     }
 }

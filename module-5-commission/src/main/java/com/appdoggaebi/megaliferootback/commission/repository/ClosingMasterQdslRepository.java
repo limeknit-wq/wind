@@ -1,6 +1,8 @@
 package com.appdoggaebi.megaliferootback.commission.repository;
 
 import com.appdoggaebi.megaliferootback.commission.domain.entity.ClosingMaster;
+import com.querydsl.core.BooleanBuilder;
+import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;
@@ -18,26 +20,24 @@ public class ClosingMasterQdslRepository {
         this.queryFactory = new JPAQueryFactory(em);
     }
 
-    public List<ClosingMaster> findAll() {
-        return queryFactory.selectFrom(closingMaster).fetch();
+    /**
+     * 통합 검색 — 동적 조건 처리
+     */
+    public List<ClosingMaster> search(String closingMonth, String headquartersCode) {
+        BooleanBuilder conditions = new BooleanBuilder()
+                .and(checkClosingMonth(closingMonth))
+                .and(checkHeadquartersCode(headquartersCode));
+        return queryFactory.selectFrom(closingMaster)
+                .where(conditions).fetch();
     }
 
-    public List<ClosingMaster> findByClosingMonth(String closingMonth) {
-        return queryFactory.selectFrom(closingMaster)
-                .where(closingMaster.closingMonth.eq(closingMonth))
-                .fetch();
+    // ── private null-safe checks ──
+
+    private BooleanExpression checkClosingMonth(String closingMonth) {
+        return closingMonth != null ? closingMaster.closingMonth.eq(closingMonth) : null;
     }
 
-    public List<ClosingMaster> findByHeadquartersCode(String headquartersCode) {
-        return queryFactory.selectFrom(closingMaster)
-                .where(closingMaster.headquartersCode.eq(headquartersCode))
-                .fetch();
-    }
-
-    public List<ClosingMaster> findByClosingMonthAndHeadquartersCode(String closingMonth, String headquartersCode) {
-        return queryFactory.selectFrom(closingMaster)
-                .where(closingMaster.closingMonth.eq(closingMonth),
-                       closingMaster.headquartersCode.eq(headquartersCode))
-                .fetch();
+    private BooleanExpression checkHeadquartersCode(String headquartersCode) {
+        return headquartersCode != null ? closingMaster.headquartersCode.eq(headquartersCode) : null;
     }
 }

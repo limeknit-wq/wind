@@ -20,8 +20,8 @@ import com.appdoggaebi.megaliferootback.hr.domain.entity.Employee;
 
 import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingEmployeeMaster;
 import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingStoreMaster;
-import com.appdoggaebi.megaliferootback.system.repository.SyClosingEmployeeMasterRepository;
-import com.appdoggaebi.megaliferootback.system.repository.SyClosingStoreMasterRepository;
+import com.appdoggaebi.megaliferootback.system.repository.SyClosingEmployeeMasterQdslRepository;
+import com.appdoggaebi.megaliferootback.system.repository.SyClosingStoreMasterQdslRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -47,8 +47,8 @@ public class ContractClosingService {
     private final EmployeeRepository employeeRepository;
     /** 조직 필터 공통 서비스 — 사용법은 OrgFilterService 인터페이스 Javadoc 참고 */
     private final OrgFilterService orgFilterService;
-    private final SyClosingStoreMasterRepository syClosingStoreMasterRepository;
-    private final SyClosingEmployeeMasterRepository syClosingEmployeeMasterRepository;
+    private final SyClosingStoreMasterQdslRepository syClosingStoreMasterRepository;
+    private final SyClosingEmployeeMasterQdslRepository syClosingEmployeeMasterRepository;
 
     /** 보험사명 캐시 (서버 시작 시 1회 로드) */
     private volatile Map<String, String> insuranceNameCache;
@@ -157,7 +157,7 @@ public class ContractClosingService {
      * 데이터 업로드 현황 조회
      */
     public List<ContractDOTUploadStatus2> findAllUploadStatus() {
-        return contractDOTUploadStatus2QdslRepository.findAllByOrderByModifyDateDesc();
+        return contractDOTUploadStatus2QdslRepository.search();
     }
 
     // ========== Response 반환 메서드 ==========
@@ -324,7 +324,7 @@ public class ContractClosingService {
         String performanceMonth = normDate.substring(0, 6);
 
         // 1. 마감 점포 스냅샷으로 BFS (사용여부='Y'인 점포만)
-        List<SyClosingStoreMaster> closingStores = syClosingStoreMasterRepository.findByPerformanceMonth(performanceMonth);
+        List<SyClosingStoreMaster> closingStores = syClosingStoreMasterRepository.search(performanceMonth);
         if (closingStores.isEmpty()) {
             log.debug("마감 점포 스냅샷 없음 (월도={}), 현재 사원 기준 폴백", performanceMonth);
             return null;
@@ -356,7 +356,7 @@ public class ContractClosingService {
 
         // 2. 해당 월도의 마감 사원 스냅샷에서 해당 점포 소속 사원 조회 (퇴직여부≠'Y')
         List<SyClosingEmployeeMaster> employees =
-                syClosingEmployeeMasterRepository.findByPerformanceMonthAndDirectStoreCodeIn(performanceMonth, descendants);
+                syClosingEmployeeMasterRepository.search(performanceMonth, descendants, null, null);
 
         if (employees.isEmpty()) {
             log.debug("마감 사원 스냅샷 없음 (월도={}, 점포수={}), 현재 사원 기준 폴백", performanceMonth, descendants.size());
@@ -379,7 +379,7 @@ public class ContractClosingService {
         String latestMonth = syClosingEmployeeMasterRepository.findMaxPerformanceMonth();
         if (latestMonth == null) return Collections.emptySet();
 
-        List<SyClosingStoreMaster> closingStores = syClosingStoreMasterRepository.findByPerformanceMonth(latestMonth);
+        List<SyClosingStoreMaster> closingStores = syClosingStoreMasterRepository.search(latestMonth);
         if (closingStores.isEmpty()) return Collections.emptySet();
 
         Map<String, String> storeToParent = new HashMap<>();
@@ -404,7 +404,7 @@ public class ContractClosingService {
         if (descendants.isEmpty()) return Collections.emptySet();
 
         List<SyClosingEmployeeMaster> employees =
-                syClosingEmployeeMasterRepository.findByPerformanceMonthAndDirectStoreCodeIn(latestMonth, descendants);
+                syClosingEmployeeMasterRepository.search(latestMonth, descendants, null, null);
 
         return employees.stream()
                 .filter(e -> !"Y".equals(e.getResignedYn()) && !"T".equals(e.getResignedYn()))
@@ -455,7 +455,7 @@ public class ContractClosingService {
                 for (int i = 0; i < codeList.size(); i += chunkSize) {
                     List<String> chunk = codeList.subList(i, Math.min(i + chunkSize, codeList.size()));
                     List<SyClosingEmployeeMaster> closingEmployees =
-                            syClosingEmployeeMasterRepository.findByPerformanceMonthAndEmployeeCodeIn(performanceMonth, chunk);
+                            syClosingEmployeeMasterRepository.search(performanceMonth, null, chunk, null);
                     for (SyClosingEmployeeMaster ce : closingEmployees) {
                         closingEmployeeMap.put(ce.getEmployeeCode(), ce);
                     }

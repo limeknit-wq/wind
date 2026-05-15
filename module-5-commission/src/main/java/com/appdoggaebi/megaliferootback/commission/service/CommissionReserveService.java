@@ -5,7 +5,7 @@ import com.appdoggaebi.megaliferootback.commission.domain.entity.CommissionAccum
 import com.appdoggaebi.megaliferootback.commission.domain.response.ResponseCommissionAccumulationPage;
 import com.appdoggaebi.megaliferootback.commission.repository.CommissionAccumulationQdslRepository;
 import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingEmployeeMaster;
-import com.appdoggaebi.megaliferootback.system.repository.SyClosingEmployeeMasterRepository;
+import com.appdoggaebi.megaliferootback.system.repository.SyClosingEmployeeMasterQdslRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -21,59 +21,10 @@ import java.util.stream.Collectors;
 public class CommissionReserveService {
 
     private final CommissionAccumulationQdslRepository commissionAccumulationRepository;
-    private final SyClosingEmployeeMasterRepository syClosingEmployeeMasterRepository;
+    private final SyClosingEmployeeMasterQdslRepository syClosingEmployeeMasterRepository;
 
     /**
-     * 적립금관리 - 전체 목록 조회
-     */
-    public List<CommissionAccumulation> findAll() {
-        return commissionAccumulationRepository.findAll();
-    }
-
-    /**
-     * 적립금관리 - 적립일자 기준 조회
-     */
-    public List<CommissionAccumulation> findByAccumulationDate(String accumulationDate) {
-        return commissionAccumulationRepository.findByAccumulationDate(accumulationDate);
-    }
-
-    /**
-     * 적립금관리 - 사원코드 기준 조회
-     */
-    public List<CommissionAccumulation> findByEmployeeCode(String employeeCode) {
-        return commissionAccumulationRepository.findByEmployeeCode(employeeCode);
-    }
-
-    /**
-     * 적립금관리 - 적립일자 + 사원코드 기준 조회
-     */
-    public List<CommissionAccumulation> findByAccumulationDateAndEmployeeCode(String accumulationDate, String employeeCode) {
-        return commissionAccumulationRepository.findByAccumulationDateAndEmployeeCode(accumulationDate, employeeCode);
-    }
-
-    /**
-     * 적립금관리 - 적립구분별 조회
-     */
-    public List<CommissionAccumulation> findByAccumulationDateAndType(String accumulationDate, String accumulationType) {
-        return commissionAccumulationRepository.findByAccumulationDateAndAccumulationType(accumulationDate, accumulationType);
-    }
-
-    /**
-     * 적립금관리 - 사원별 기간 조회
-     */
-    public List<CommissionAccumulation> findByEmployeeAndDateRange(String employeeCode, String startDate, String endDate) {
-        return commissionAccumulationRepository.findByEmployeeCodeAndAccumulationDateBetween(employeeCode, startDate, endDate);
-    }
-
-    /**
-     * 적립금관리 - 본부코드 + 적립일자 기준 조회
-     */
-    public List<CommissionAccumulation> findByHeadquartersAndDate(String headquartersCode, String accumulationDate) {
-        return commissionAccumulationRepository.findByHeadquartersCodeAndAccumulationDate(headquartersCode, accumulationDate);
-    }
-
-    /**
-     * 적립금관리 - 누적 조회 (기준일자 이하 전체 → 사원별 최신 잔액)
+     * 적립금관리 - 누적 조회 (기준일자 이하 전체 -> 사원별 최신 잔액)
      * MegaNet SP(PaySavingF_s)와 동일: 적립일자 <= 기준일자, 사원별 GROUP BY
      */
     public List<CommissionAccumulation> search(
@@ -83,15 +34,15 @@ public class CommissionReserveService {
             String headquartersCode) {
 
         if (employeeCode != null) {
-            return commissionAccumulationRepository.findByEmployeeCode(employeeCode);
+            return commissionAccumulationRepository.search(null, employeeCode, null, null);
         }
         if (headquartersCode != null && accumulationDate != null) {
-            return commissionAccumulationRepository.findByHeadquartersCodeAndAccumulationDateLessThanEqual(headquartersCode, accumulationDate);
+            return commissionAccumulationRepository.searchLoe(accumulationDate, headquartersCode);
         }
         if (accumulationDate != null) {
-            return commissionAccumulationRepository.findByAccumulationDateLessThanEqual(accumulationDate);
+            return commissionAccumulationRepository.searchLoe(accumulationDate, null);
         }
-        return commissionAccumulationRepository.findAll();
+        return commissionAccumulationRepository.search(null, null, null, null);
     }
 
     /**
@@ -112,14 +63,14 @@ public class CommissionReserveService {
 
             // 사원별 최신행을 DB 서브쿼리로 직접 조회 (Java groupBy 대체)
             if (employeeCode != null) {
-                latestRows = commissionAccumulationRepository.findByEmployeeCode(employeeCode);
+                latestRows = commissionAccumulationRepository.search(null, employeeCode, null, null);
             } else if (headquartersCode != null && accumulationDate != null) {
                 latestRows = commissionAccumulationRepository.findLatestPerEmployeeLoeByHq(headquartersCode, accumulationDate);
             } else if (accumulationDate != null) {
                 latestRows = commissionAccumulationRepository.findLatestPerEmployeeLoe(accumulationDate);
             } else {
-                // 날짜 없으면 기존 방식 (전체 → 사원별 최신)
-                List<CommissionAccumulation> all = commissionAccumulationRepository.findAll();
+                // 날짜 없으면 기존 방식 (전체 -> 사원별 최신)
+                List<CommissionAccumulation> all = commissionAccumulationRepository.search(null, null, null, null);
                 Map<String, CommissionAccumulation> latestByEmployee = new LinkedHashMap<>();
                 for (CommissionAccumulation ca : all) {
                     String key = ca.getEmployeeCode();
@@ -164,7 +115,7 @@ public class CommissionReserveService {
         Map<String, SyClosingEmployeeMaster> empMap = new HashMap<>();
         for (int i = 0; i < codeList.size(); i += 2000) {
             List<String> chunk = codeList.subList(i, Math.min(i + 2000, codeList.size()));
-            syClosingEmployeeMasterRepository.findByPerformanceMonthAndEmployeeCodeIn(latestMonth, chunk)
+            syClosingEmployeeMasterRepository.search(latestMonth, null, chunk, null)
                     .forEach(e -> empMap.put(e.getEmployeeCode(), e));
         }
         for (Dto1_CommissionAccumulation dto : dtos) {

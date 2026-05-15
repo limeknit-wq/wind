@@ -38,26 +38,55 @@ public class OrganizationService implements OrgFilterService {
     private final OrganizationSubBranchGSApplicationRepository gsApplicationRepository;
     private final EntityManager em;
 
-    /** 캐시: 부모점포 → 자식점포 목록 */
+    /** 캐시: 부모점포 → 자식점포 목록 (SY_마감_점포마스터 최신 월도 기준) */
     private volatile Map<String, List<String>> cachedChildrenMap = Collections.emptyMap();
+    /** 캐시된 최신 마감 월도 */
+    private volatile String cachedLatestMonth = null;
 
     @PostConstruct
     public void initOrgTreeCache() {
         refreshOrgTreeCache();
     }
 
-    /** 조직트리 캐시 갱신 (서버 시작 시 + 필요 시 수동 호출) */
+    /** 조직트리 캐시 갱신 — SY_마감_점포마스터 최신 월도 기준 */
+    @SuppressWarnings("unchecked")
     public void refreshOrgTreeCache() {
-        List<StoreMaster> allStores = storeMasterRepository.findAll();
+        // 최신 마감 월도 조회
+        List<String> monthResult = em.createNativeQuery(
+                "SELECT MAX(업적년월) FROM SY_마감_점포마스터").getResultList();
+        String latestMonth = (monthResult != null && !monthResult.isEmpty()) ? (String) monthResult.get(0) : null;
+
+        if (latestMonth == null) {
+            // 마감 데이터 없으면 StoreMaster 폴백
+            List<StoreMaster> allStores = storeMasterRepository.findAll();
+            Map<String, List<String>> map = new HashMap<>();
+            for (StoreMaster store : allStores) {
+                String parentCode = store.getDirectStoreCode();
+                if (parentCode != null && !parentCode.equals(store.getStoreCode())) {
+                    map.computeIfAbsent(parentCode, k -> new ArrayList<>()).add(store.getStoreCode());
+                }
+            }
+            cachedChildrenMap = map;
+            log.info("조직트리 캐시 초기화 완료 (StoreMaster 폴백): {} 점포", allStores.size());
+            return;
+        }
+
+        // SY_마감_점포마스터에서 점포코드, 직상점포코드 조회
+        List<Object[]> rows = em.createNativeQuery(
+                "SELECT 점포코드, 직상점포코드 FROM SY_마감_점포마스터 WHERE 업적년월 = :pm")
+                .setParameter("pm", latestMonth)
+                .getResultList();
         Map<String, List<String>> map = new HashMap<>();
-        for (StoreMaster store : allStores) {
-            String parentCode = store.getDirectStoreCode();
-            if (parentCode != null && !parentCode.equals(store.getStoreCode())) {
-                map.computeIfAbsent(parentCode, k -> new ArrayList<>()).add(store.getStoreCode());
+        for (Object[] row : rows) {
+            String sc = (String) row[0];
+            String parentCode = (String) row[1];
+            if (parentCode != null && !parentCode.isEmpty() && !parentCode.equals(sc)) {
+                map.computeIfAbsent(parentCode, k -> new ArrayList<>()).add(sc);
             }
         }
         cachedChildrenMap = map;
-        log.info("조직트리 캐시 초기화 완료: {} 점포", allStores.size());
+        cachedLatestMonth = latestMonth;
+        log.info("조직트리 캐시 초기화 완료 (SY_마감 {}): {} 점포", latestMonth, rows.size());
     }
 
     /**
@@ -89,23 +118,48 @@ public class OrganizationService implements OrgFilterService {
 
     /**
      * 주어진 점포코드의 하위 조직 소속 사원코드 Set 반환.
-     * findDescendantStoreCodes()로 하위 점포 수집 → 해당 점포 소속 Employee 조회.
+     * SY_마감_사원마스터 최신 월도 기준으로 조회 (퇴직자 제외).
      * 반환값: null=필터 미적용(storeCode 빈값), 빈Set=소속사원 없음, Set=사원코드 목록.
-     * 주로 계약/수금/컴플라이언스 등 목록 조회 시 조직 필터 IN 조건에 사용.
      */
+    @SuppressWarnings("unchecked")
     @Override
     public Set<String> resolveEmployeeCodesByStoreCode(String storeCode) {
         if (!StringUtils.hasText(storeCode)) return null;
 
         Set<String> descendantCodes = findDescendantStoreCodes(storeCode);
-        // 점포코드 + 직상점포 양쪽에서 사원 검색 (점포코드 빈값이지만 직상점포에 유효한 값이 있는 사원 포함)
-        Set<String> result = new HashSet<>();
+
+        String latestMonth = cachedLatestMonth;
+        if (latestMonth == null) {
+            List<String> monthResult = em.createNativeQuery(
+                    "SELECT MAX(업적년월) FROM SY_마감_사원마스터").getResultList();
+            latestMonth = (monthResult != null && !monthResult.isEmpty()) ? (String) monthResult.get(0) : null;
+        }
+        if (latestMonth == null) {
+            // 마감 데이터 없으면 Employee 폴백
+            Set<String> result = new HashSet<>();
+            List<String> codeList = new ArrayList<>(descendantCodes);
+            for (int i = 0; i < codeList.size(); i += 2000) {
+                List<String> chunk = codeList.subList(i, Math.min(i + 2000, codeList.size()));
+                Set<String> chunkSet = new HashSet<>(chunk);
+                employeeRepository.findByStoreCodeIn(chunkSet).forEach(e -> result.add(e.getEmployeeCode()));
+                employeeRepository.findByDirectStoreIn(chunkSet).forEach(e -> result.add(e.getEmployeeCode()));
+            }
+            return result;
+        }
+
+        // SY_마감_사원마스터에서 직상점포코드 기준 사원코드 조회 (퇴직자 제외)
         List<String> codeList = new ArrayList<>(descendantCodes);
+        Set<String> result = new HashSet<>();
         for (int i = 0; i < codeList.size(); i += 2000) {
             List<String> chunk = codeList.subList(i, Math.min(i + 2000, codeList.size()));
-            Set<String> chunkSet = new HashSet<>(chunk);
-            employeeRepository.findByStoreCodeIn(chunkSet).forEach(e -> result.add(e.getEmployeeCode()));
-            employeeRepository.findByDirectStoreIn(chunkSet).forEach(e -> result.add(e.getEmployeeCode()));
+            List<String> empCodes = em.createNativeQuery(
+                    "SELECT 사원코드 FROM SY_마감_사원마스터 " +
+                    "WHERE 업적년월 = :pm AND 직상점포코드 IN :codes " +
+                    "AND ISNULL(퇴직여부,'') NOT IN ('Y','T')")
+                    .setParameter("pm", latestMonth)
+                    .setParameter("codes", chunk)
+                    .getResultList();
+            result.addAll(empCodes);
         }
         return result;
     }

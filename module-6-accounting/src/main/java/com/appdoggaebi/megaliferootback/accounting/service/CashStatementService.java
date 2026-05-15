@@ -43,7 +43,7 @@ public class CashStatementService {
         ResponseCashStatementPage response = new ResponseCashStatementPage();
         try {
             List<Dto1_CashStatement> dtos = cashStatementBankQdslRepository
-                    .findByMonthWithFilters(accyymm, storeCode, transactionCategory)
+                    .search(accyymm, storeCode, transactionCategory)
                     .stream().map(Dto1_CashStatement::new).toList();
             // 점포코드 → 사업단명 enrichment
             Map<String, String> storeNameMap = buildStoreNameMap();
@@ -72,7 +72,7 @@ public class CashStatementService {
     public ResponseCashStatementPage findCashStatementUploadStatsResponse(String accyymm) {
         ResponseCashStatementPage response = new ResponseCashStatementPage();
         try {
-            List<CashStatementBankTransactionDetail2> all = cashStatementBankQdslRepository.findByMonth(accyymm);
+            List<CashStatementBankTransactionDetail2> all = cashStatementBankQdslRepository.search(accyymm, null, null);
             Map<String, String> storeNameMap = buildStoreNameMap();
 
             Map<String, List<CashStatementBankTransactionDetail2>> grouped = new LinkedHashMap<>();
@@ -116,7 +116,7 @@ public class CashStatementService {
         ResponseCashStatementEtcPage response = new ResponseCashStatementEtcPage();
         try {
             List<Dto1_CashStatement.Etc> dtos = cashStatementEtcQdslRepository
-                    .findByMonthWithFilters(accyymm, storeCode, startDate, endDate, accountSubject)
+                    .search(accyymm, storeCode, startDate, endDate, accountSubject)
                     .stream().map(Dto1_CashStatement.Etc::new).toList();
             // 점포코드 → 사업단명 enrichment
             Map<String, String> storeNameMap = buildStoreNameMap();
@@ -144,7 +144,7 @@ public class CashStatementService {
     public ResponseCashStatementEtcPage findCashStatementEtcUploadStatsResponse(String accyymm) {
         ResponseCashStatementEtcPage response = new ResponseCashStatementEtcPage();
         try {
-            List<CashStatementEtcTransactionDetail2> all = cashStatementEtcQdslRepository.findByMonth(accyymm);
+            List<CashStatementEtcTransactionDetail2> all = cashStatementEtcQdslRepository.search(accyymm, null, null, null, null);
             Map<String, String> storeNameMap = buildStoreNameMap();
 
             Map<String, List<CashStatementEtcTransactionDetail2>> grouped = new LinkedHashMap<>();

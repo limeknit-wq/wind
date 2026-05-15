@@ -56,7 +56,7 @@ public class ComplaintService {
     // --- Complaint Management (민원관리) ---
 
     public List<RiskComplaintManagement> findAllComplaints() {
-        return riskComplaintManagementQdslRepository.findAll();
+        return riskComplaintManagementQdslRepository.search(null, null, null, null, null, null);
     }
 
     public Optional<RiskComplaintManagement> findComplaintById(Integer id) {
@@ -353,16 +353,7 @@ public class ComplaintService {
     // --- Imperfect Sales Statistics (불완전판매 통계 - FS) ---
 
     public List<FsIMPERFECTSALES> findImperfectSalesStats(String accyymm, String cdBranch) {
-        if (accyymm != null && cdBranch != null) {
-            return fsImperfectSalesQdslRepository.findByAccyymmAndCdBranch(accyymm, cdBranch);
-        }
-        if (accyymm != null) {
-            return fsImperfectSalesQdslRepository.findByAccyymm(accyymm);
-        }
-        if (cdBranch != null) {
-            return fsImperfectSalesQdslRepository.findByCdBranch(cdBranch);
-        }
-        return fsImperfectSalesQdslRepository.findAll();
+        return fsImperfectSalesQdslRepository.search(accyymm, cdBranch);
     }
 
     public ResponseImperfectSalesStatsPage findImperfectSalesStatsResponse(String accyymm, String cdBranch, int page, int size) {

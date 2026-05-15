@@ -24,7 +24,7 @@ public class SanctionService {
     private final OrgFilterService orgFilterService;
 
     public List<RiskGGSanctionRegistrationManagement> findAllSanctions() {
-        return sanctionQdslRepository.findAll();
+        return sanctionQdslRepository.search(null, null, null, null);
     }
 
     public Optional<RiskGGSanctionRegistrationManagement> findSanctionById(Integer serialNumber) {

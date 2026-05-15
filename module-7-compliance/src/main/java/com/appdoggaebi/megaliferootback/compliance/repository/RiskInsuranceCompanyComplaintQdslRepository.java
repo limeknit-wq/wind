@@ -10,9 +10,11 @@ import org.springframework.transaction.annotation.Transactional;
 public class RiskInsuranceCompanyComplaintQdslRepository {
 
     private final EntityManager em;
+    private final JPAQueryFactory queryFactory;
 
     public RiskInsuranceCompanyComplaintQdslRepository(EntityManager em) {
         this.em = em;
+        this.queryFactory = new JPAQueryFactory(em);
     }
 
     @Transactional

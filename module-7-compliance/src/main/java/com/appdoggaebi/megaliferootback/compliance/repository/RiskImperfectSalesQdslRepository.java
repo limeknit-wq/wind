@@ -2,6 +2,7 @@ package com.appdoggaebi.megaliferootback.compliance.repository;
 
 import com.appdoggaebi.megaliferootback.compliance.domain.entity.RiskImperfectSales;
 import com.querydsl.core.BooleanBuilder;
+import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;
@@ -21,35 +22,46 @@ public class RiskImperfectSalesQdslRepository {
 
     public List<RiskImperfectSales> search(String employeeCode, String insuranceCompanyCode,
             String imperfectType, String imperfectStatus, String startDate, String endDate, String keyword) {
-        BooleanBuilder builder = new BooleanBuilder();
-
-        if (employeeCode != null && !employeeCode.isEmpty()) {
-            builder.and(riskImperfectSales.relatedEmployeeCode.eq(employeeCode));
-        }
-        if (insuranceCompanyCode != null && !insuranceCompanyCode.isEmpty()) {
-            builder.and(riskImperfectSales.insuranceCompanyCode.eq(insuranceCompanyCode));
-        }
-        if (imperfectType != null && !imperfectType.isEmpty()) {
-            builder.and(riskImperfectSales.Code.eq(imperfectType));
-        }
-        if (imperfectStatus != null && !imperfectStatus.isEmpty()) {
-            builder.and(riskImperfectSales.remarks.eq(imperfectStatus));
-        }
-        if (startDate != null && !startDate.isEmpty()) {
-            builder.and(riskImperfectSales.processDate.goe(startDate));
-        }
-        if (endDate != null && !endDate.isEmpty()) {
-            builder.and(riskImperfectSales.processDate.loe(endDate));
-        }
-        if (keyword != null && !keyword.isEmpty()) {
-            builder.and(
-                riskImperfectSales.relatedEmployeeCode.containsIgnoreCase(keyword)
-                .or(riskImperfectSales.policyNumber.containsIgnoreCase(keyword))
-            );
-        }
-
+        BooleanBuilder conditions = new BooleanBuilder()
+                .and(checkEmployeeCode(employeeCode))
+                .and(checkInsuranceCompanyCode(insuranceCompanyCode))
+                .and(checkImperfectType(imperfectType))
+                .and(checkImperfectStatus(imperfectStatus))
+                .and(checkStartDate(startDate))
+                .and(checkEndDate(endDate))
+                .and(checkKeyword(keyword));
         return queryFactory.selectFrom(riskImperfectSales)
-                .where(builder)
+                .where(conditions)
                 .fetch();
+    }
+
+    private BooleanExpression checkEmployeeCode(String employeeCode) {
+        return (employeeCode != null && !employeeCode.isEmpty()) ? riskImperfectSales.relatedEmployeeCode.eq(employeeCode) : null;
+    }
+
+    private BooleanExpression checkInsuranceCompanyCode(String insuranceCompanyCode) {
+        return (insuranceCompanyCode != null && !insuranceCompanyCode.isEmpty()) ? riskImperfectSales.insuranceCompanyCode.eq(insuranceCompanyCode) : null;
+    }
+
+    private BooleanExpression checkImperfectType(String imperfectType) {
+        return (imperfectType != null && !imperfectType.isEmpty()) ? riskImperfectSales.Code.eq(imperfectType) : null;
+    }
+
+    private BooleanExpression checkImperfectStatus(String imperfectStatus) {
+        return (imperfectStatus != null && !imperfectStatus.isEmpty()) ? riskImperfectSales.remarks.eq(imperfectStatus) : null;
+    }
+
+    private BooleanExpression checkStartDate(String startDate) {
+        return (startDate != null && !startDate.isEmpty()) ? riskImperfectSales.processDate.goe(startDate) : null;
+    }
+
+    private BooleanExpression checkEndDate(String endDate) {
+        return (endDate != null && !endDate.isEmpty()) ? riskImperfectSales.processDate.loe(endDate) : null;
+    }
+
+    private BooleanExpression checkKeyword(String keyword) {
+        if (keyword == null || keyword.isEmpty()) return null;
+        return riskImperfectSales.relatedEmployeeCode.containsIgnoreCase(keyword)
+                .or(riskImperfectSales.policyNumber.containsIgnoreCase(keyword));
     }
 }

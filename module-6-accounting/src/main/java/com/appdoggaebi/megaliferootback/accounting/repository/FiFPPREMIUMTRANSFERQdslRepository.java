@@ -2,6 +2,7 @@ package com.appdoggaebi.megaliferootback.accounting.repository;
 
 import com.appdoggaebi.megaliferootback.accounting.domain.entity.FiFPPREMIUMTRANSFER;
 import com.querydsl.core.BooleanBuilder;
+import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;
@@ -19,103 +20,64 @@ public class FiFPPREMIUMTRANSFERQdslRepository {
         this.queryFactory = new JPAQueryFactory(em);
     }
 
-    public List<FiFPPREMIUMTRANSFER> findByAccyymm(String accyymm) {
-        return queryFactory.selectFrom(fiFPPREMIUMTRANSFER)
-                .where(fiFPPREMIUMTRANSFER.accyymm.eq(accyymm))
-                .fetch();
-    }
-
-    public List<FiFPPREMIUMTRANSFER> findByAccyymmAndCdDept(String accyymm, String cdDept) {
-        return queryFactory.selectFrom(fiFPPREMIUMTRANSFER)
-                .where(fiFPPREMIUMTRANSFER.accyymm.eq(accyymm),
-                       fiFPPREMIUMTRANSFER.cdDept.eq(cdDept))
-                .fetch();
-    }
-
-    public List<FiFPPREMIUMTRANSFER> findByAccyymmAndNoEmp(String accyymm, String noEmp) {
-        return queryFactory.selectFrom(fiFPPREMIUMTRANSFER)
-                .where(fiFPPREMIUMTRANSFER.accyymm.eq(accyymm),
-                       fiFPPREMIUMTRANSFER.noEmp.eq(noEmp))
-                .fetch();
-    }
-
-    public List<FiFPPREMIUMTRANSFER> findByNoEmp(String noEmp) {
-        return queryFactory.selectFrom(fiFPPREMIUMTRANSFER)
-                .where(fiFPPREMIUMTRANSFER.noEmp.eq(noEmp))
-                .fetch();
-    }
-
-    public List<FiFPPREMIUMTRANSFER> findByAccyymmAndYnSend(String accyymm, String ynSend) {
-        return queryFactory.selectFrom(fiFPPREMIUMTRANSFER)
-                .where(fiFPPREMIUMTRANSFER.accyymm.eq(accyymm),
-                       fiFPPREMIUMTRANSFER.ynSend.eq(ynSend))
-                .fetch();
-    }
-
-    public List<FiFPPREMIUMTRANSFER> findByAccyymmWithFilters(String accyymm, String cdDept, String noEmp, String ynSend) {
-        BooleanBuilder builder = new BooleanBuilder();
-
-        if (accyymm != null && !accyymm.isEmpty()) {
-            builder.and(fiFPPREMIUMTRANSFER.accyymm.eq(accyymm));
-        }
-        if (cdDept != null && !cdDept.isEmpty()) {
-            builder.and(fiFPPREMIUMTRANSFER.cdDept.eq(cdDept));
-        }
-        if (noEmp != null && !noEmp.isEmpty()) {
-            builder.and(fiFPPREMIUMTRANSFER.noEmp.eq(noEmp));
-        }
-        if (ynSend != null && !ynSend.isEmpty()) {
-            builder.and(fiFPPREMIUMTRANSFER.ynSend.eq(ynSend));
-        }
-
-        return queryFactory.selectFrom(fiFPPREMIUMTRANSFER)
-                .where(builder)
-                .fetch();
-    }
-
     public List<FiFPPREMIUMTRANSFER> search(String accyymm, String cdDept,
                                               String headquartersCode, String branchCode,
                                               String subBranchCode, String teamCode,
                                               String noEmp, String nmKorname,
                                               String ynSend, String excludePayment) {
-        BooleanBuilder builder = new BooleanBuilder();
-
-        if (accyymm != null && !accyymm.isEmpty()) {
-            builder.and(fiFPPREMIUMTRANSFER.accyymm.eq(accyymm));
-        }
-        if (cdDept != null && !cdDept.isEmpty()) {
-            builder.and(fiFPPREMIUMTRANSFER.cdDept.eq(cdDept));
-        }
-        // 조직 계층 필터 (부서코드 like 검색)
-        if (headquartersCode != null && !headquartersCode.isEmpty()) {
-            builder.and(fiFPPREMIUMTRANSFER.cdDept.like(headquartersCode + "%"));
-        }
-        if (branchCode != null && !branchCode.isEmpty()) {
-            builder.and(fiFPPREMIUMTRANSFER.cdDept.like(branchCode + "%"));
-        }
-        if (subBranchCode != null && !subBranchCode.isEmpty()) {
-            builder.and(fiFPPREMIUMTRANSFER.cdDept.like(subBranchCode + "%"));
-        }
-        if (teamCode != null && !teamCode.isEmpty()) {
-            builder.and(fiFPPREMIUMTRANSFER.cdDept.eq(teamCode));
-        }
-        if (noEmp != null && !noEmp.isEmpty()) {
-            builder.and(fiFPPREMIUMTRANSFER.noEmp.eq(noEmp));
-        }
-        if (nmKorname != null && !nmKorname.isEmpty()) {
-            builder.and(fiFPPREMIUMTRANSFER.nmKorname.like("%" + nmKorname + "%"));
-        }
-        if (ynSend != null && !ynSend.isEmpty()) {
-            builder.and(fiFPPREMIUMTRANSFER.ynSend.eq(ynSend));
-        }
-        // 지급제외: payAmount가 0인 항목 제외
-        if ("Y".equals(excludePayment)) {
-            builder.and(fiFPPREMIUMTRANSFER.payAmount.isNull()
-                    .or(fiFPPREMIUMTRANSFER.payAmount.gt(0L)));
-        }
-
+        BooleanBuilder conditions = new BooleanBuilder()
+                .and(checkAccyymm(accyymm))
+                .and(checkCdDept(cdDept))
+                .and(checkHeadquartersCode(headquartersCode))
+                .and(checkBranchCode(branchCode))
+                .and(checkSubBranchCode(subBranchCode))
+                .and(checkTeamCode(teamCode))
+                .and(checkNoEmp(noEmp))
+                .and(checkNmKorname(nmKorname))
+                .and(checkYnSend(ynSend))
+                .and(checkExcludePayment(excludePayment));
         return queryFactory.selectFrom(fiFPPREMIUMTRANSFER)
-                .where(builder)
+                .where(conditions)
                 .fetch();
+    }
+
+    private BooleanExpression checkAccyymm(String accyymm) {
+        return (accyymm != null && !accyymm.isEmpty()) ? fiFPPREMIUMTRANSFER.accyymm.eq(accyymm) : null;
+    }
+
+    private BooleanExpression checkCdDept(String cdDept) {
+        return (cdDept != null && !cdDept.isEmpty()) ? fiFPPREMIUMTRANSFER.cdDept.eq(cdDept) : null;
+    }
+
+    private BooleanExpression checkHeadquartersCode(String headquartersCode) {
+        return (headquartersCode != null && !headquartersCode.isEmpty()) ? fiFPPREMIUMTRANSFER.cdDept.like(headquartersCode + "%") : null;
+    }
+
+    private BooleanExpression checkBranchCode(String branchCode) {
+        return (branchCode != null && !branchCode.isEmpty()) ? fiFPPREMIUMTRANSFER.cdDept.like(branchCode + "%") : null;
+    }
+
+    private BooleanExpression checkSubBranchCode(String subBranchCode) {
+        return (subBranchCode != null && !subBranchCode.isEmpty()) ? fiFPPREMIUMTRANSFER.cdDept.like(subBranchCode + "%") : null;
+    }
+
+    private BooleanExpression checkTeamCode(String teamCode) {
+        return (teamCode != null && !teamCode.isEmpty()) ? fiFPPREMIUMTRANSFER.cdDept.eq(teamCode) : null;
+    }
+
+    private BooleanExpression checkNoEmp(String noEmp) {
+        return (noEmp != null && !noEmp.isEmpty()) ? fiFPPREMIUMTRANSFER.noEmp.eq(noEmp) : null;
+    }
+
+    private BooleanExpression checkNmKorname(String nmKorname) {
+        return (nmKorname != null && !nmKorname.isEmpty()) ? fiFPPREMIUMTRANSFER.nmKorname.like("%" + nmKorname + "%") : null;
+    }
+
+    private BooleanExpression checkYnSend(String ynSend) {
+        return (ynSend != null && !ynSend.isEmpty()) ? fiFPPREMIUMTRANSFER.ynSend.eq(ynSend) : null;
+    }
+
+    private BooleanExpression checkExcludePayment(String excludePayment) {
+        return "Y".equals(excludePayment) ? fiFPPREMIUMTRANSFER.payAmount.isNull().or(fiFPPREMIUMTRANSFER.payAmount.gt(0L)) : null;
     }
 }

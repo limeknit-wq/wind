@@ -2,6 +2,7 @@ package com.appdoggaebi.megaliferootback.compliance.repository;
 
 import com.appdoggaebi.megaliferootback.compliance.domain.entity.RmsSChResult;
 import com.querydsl.core.BooleanBuilder;
+import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;
@@ -19,33 +20,25 @@ public class RmsSChResultQdslRepository {
         this.queryFactory = new JPAQueryFactory(em);
     }
 
-    public List<RmsSChResult> findByApplyMonth(String applyMonth) {
-        return findByApplyMonthAndGrade(applyMonth, null);
-    }
-
-    public List<RmsSChResult> findByApplyMonthAndGrade(String applyMonth, String evaluationGrade) {
-        BooleanBuilder builder = new BooleanBuilder();
-        builder.and(rmsSChResult.applyMonth.eq(applyMonth));
-        if (evaluationGrade != null && !evaluationGrade.isEmpty()) {
-            builder.and(rmsSChResult.evaluationGrade.eq(evaluationGrade));
-        }
+    public List<RmsSChResult> search(String applyMonth, String employeeCode, String evaluationGrade) {
+        BooleanBuilder conditions = new BooleanBuilder()
+                .and(checkApplyMonth(applyMonth))
+                .and(checkEmployeeCode(employeeCode))
+                .and(checkEvaluationGrade(evaluationGrade));
         return queryFactory.selectFrom(rmsSChResult)
-                .where(builder)
+                .where(conditions)
                 .fetch();
     }
 
-    public List<RmsSChResult> search(String applyMonth, String employeeCode) {
-        BooleanBuilder builder = new BooleanBuilder();
+    private BooleanExpression checkApplyMonth(String applyMonth) {
+        return (applyMonth != null && !applyMonth.isEmpty()) ? rmsSChResult.applyMonth.eq(applyMonth) : null;
+    }
 
-        if (applyMonth != null && !applyMonth.isEmpty()) {
-            builder.and(rmsSChResult.applyMonth.eq(applyMonth));
-        }
-        if (employeeCode != null && !employeeCode.isEmpty()) {
-            builder.and(rmsSChResult.employeeCode.eq(employeeCode));
-        }
+    private BooleanExpression checkEmployeeCode(String employeeCode) {
+        return (employeeCode != null && !employeeCode.isEmpty()) ? rmsSChResult.employeeCode.eq(employeeCode) : null;
+    }
 
-        return queryFactory.selectFrom(rmsSChResult)
-                .where(builder)
-                .fetch();
+    private BooleanExpression checkEvaluationGrade(String evaluationGrade) {
+        return (evaluationGrade != null && !evaluationGrade.isEmpty()) ? rmsSChResult.evaluationGrade.eq(evaluationGrade) : null;
     }
 }

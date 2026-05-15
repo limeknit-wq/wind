@@ -17,8 +17,8 @@ import com.appdoggaebi.megaliferootback.hr.domain.entity.Employee;
 import com.appdoggaebi.megaliferootback.hr.repository.EmployeeRepository;
 import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingEmployeeMaster;
 import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingStoreMaster;
-import com.appdoggaebi.megaliferootback.system.repository.SyClosingEmployeeMasterRepository;
-import com.appdoggaebi.megaliferootback.system.repository.SyClosingStoreMasterRepository;
+import com.appdoggaebi.megaliferootback.system.repository.SyClosingEmployeeMasterQdslRepository;
+import com.appdoggaebi.megaliferootback.system.repository.SyClosingStoreMasterQdslRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -40,8 +40,8 @@ public class CollectionService {
     private final ContractSGMasterQdslRepository contractSGMasterQdslRepository;
     private final ContractMasterQdslRepository contractMasterQdslRepository;
     private final EmployeeRepository employeeRepository;
-    private final SyClosingEmployeeMasterRepository syClosingEmployeeMasterRepository;
-    private final SyClosingStoreMasterRepository syClosingStoreMasterRepository;
+    private final SyClosingEmployeeMasterQdslRepository syClosingEmployeeMasterRepository;
+    private final SyClosingStoreMasterQdslRepository syClosingStoreMasterRepository;
     private final OrgFilterService orgFilterService;
     private final RichInsuranceCompanyByPaymentStandardQdslRepository richInsuranceCompanyRepository;
 
@@ -226,7 +226,7 @@ public class CollectionService {
             List<String> codeList = new ArrayList<>(empCodes);
             for (int i = 0; i < codeList.size(); i += 2000) {
                 List<String> chunk = codeList.subList(i, Math.min(i + 2000, codeList.size()));
-                syClosingEmployeeMasterRepository.findByPerformanceMonthAndEmployeeCodeIn(perfMonth, chunk)
+                syClosingEmployeeMasterRepository.search(perfMonth, null, chunk, null)
                         .forEach(ce -> closingEmpMap.putIfAbsent(ce.getEmployeeCode().trim(), ce));
             }
         }
@@ -393,7 +393,7 @@ public class CollectionService {
         String performanceMonth = normDate.substring(0, 6);
 
         // 1. 마감 점포 스냅샷으로 BFS (사용여부='Y'인 점포만, 값은 'T'/'F'로 저장)
-        List<SyClosingStoreMaster> closingStores = syClosingStoreMasterRepository.findByPerformanceMonth(performanceMonth);
+        List<SyClosingStoreMaster> closingStores = syClosingStoreMasterRepository.search(performanceMonth);
         if (closingStores.isEmpty()) {
             log.debug("마감 점포 스냅샷 없음 (월도={}), 현재 사원 기준 폴백", performanceMonth);
             return null;
@@ -424,7 +424,7 @@ public class CollectionService {
 
         // 2. 해당 월도의 마감 사원 스냅샷에서 해당 점포 소속 사원 조회 (퇴직여부 'Y','T' 제외)
         List<SyClosingEmployeeMaster> employees =
-                syClosingEmployeeMasterRepository.findByPerformanceMonthAndDirectStoreCodeIn(performanceMonth, descendants);
+                syClosingEmployeeMasterRepository.search(performanceMonth, descendants, null, null);
 
         if (employees.isEmpty()) {
             log.debug("마감 사원 스냅샷 없음 (월도={}, 점포수={}), 현재 사원 기준 폴백", performanceMonth, descendants.size());
@@ -450,7 +450,7 @@ public class CollectionService {
         if (latestMonth == null) return Collections.emptySet();
 
         // 최신 월도의 마감 점포 스냅샷으로 BFS
-        List<SyClosingStoreMaster> closingStores = syClosingStoreMasterRepository.findByPerformanceMonth(latestMonth);
+        List<SyClosingStoreMaster> closingStores = syClosingStoreMasterRepository.search(latestMonth);
         if (closingStores.isEmpty()) return Collections.emptySet();
 
         Map<String, String> storeToParent = new HashMap<>();
@@ -478,7 +478,7 @@ public class CollectionService {
 
         // 최신 월도 사원 스냅샷에서 해당 점포 소속 사원 조회
         List<SyClosingEmployeeMaster> employees =
-                syClosingEmployeeMasterRepository.findByPerformanceMonthAndDirectStoreCodeIn(latestMonth, descendants);
+                syClosingEmployeeMasterRepository.search(latestMonth, descendants, null, null);
 
         Set<String> empCodes = employees.stream()
                 .filter(e -> !"Y".equals(e.getResignedYn()) && !"T".equals(e.getResignedYn()))
@@ -543,11 +543,11 @@ public class CollectionService {
      * 증번관리 조회
      */
     public List<CollectionNumberManagement> findCollectionNumbers(String performanceMonth) {
-        return collectionNumberManagementQdslRepository.findByPerformanceMonth(performanceMonth);
+        return collectionNumberManagementQdslRepository.search(performanceMonth);
     }
 
     public List<CollectionNumberManagement> findAllCollectionNumbers() {
-        return collectionNumberManagementQdslRepository.findAll();
+        return collectionNumberManagementQdslRepository.search(null);
     }
 
     /**
@@ -556,7 +556,7 @@ public class CollectionService {
     public List<ContractSGMaster> findCollectionMasterByPolicy(
             String insuranceCompanyCode, String policyNumber) {
         return contractSGMasterQdslRepository
-                .findByInsuranceCompanyCodeAndPolicyNumber(insuranceCompanyCode, policyNumber);
+                .search(insuranceCompanyCode, policyNumber);
     }
 
     // ========== Response 반환 메서드 ==========

@@ -2,6 +2,7 @@ package com.appdoggaebi.megaliferootback.compliance.repository;
 
 import com.appdoggaebi.megaliferootback.compliance.domain.entity.RiskGGSanctionRegistrationManagement;
 import com.querydsl.core.BooleanBuilder;
+import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;
@@ -23,10 +24,6 @@ public class RiskGGSanctionQdslRepository {
         this.queryFactory = new JPAQueryFactory(em);
     }
 
-    public List<RiskGGSanctionRegistrationManagement> findAll() {
-        return queryFactory.selectFrom(riskGGSanctionRegistrationManagement).fetch();
-    }
-
     public Optional<RiskGGSanctionRegistrationManagement> findById(Integer serialNumber) {
         return Optional.ofNullable(em.find(RiskGGSanctionRegistrationManagement.class, serialNumber));
     }
@@ -38,23 +35,33 @@ public class RiskGGSanctionQdslRepository {
 
     public List<RiskGGSanctionRegistrationManagement> search(String employeeCode,
             String sanctionCategory, String startDate, String endDate) {
-        BooleanBuilder builder = new BooleanBuilder();
-
-        if (employeeCode != null && !employeeCode.isEmpty()) {
-            builder.and(riskGGSanctionRegistrationManagement.relatedEmployeeCode.eq(employeeCode));
-        }
-        if (sanctionCategory != null && !sanctionCategory.isEmpty()) {
-            builder.and(riskGGSanctionRegistrationManagement.sanctionCategory.eq(sanctionCategory));
-        }
-        if (startDate != null && !startDate.isEmpty()) {
-            builder.and(riskGGSanctionRegistrationManagement.receptionDate.goe(startDate));
-        }
-        if (endDate != null && !endDate.isEmpty()) {
-            builder.and(riskGGSanctionRegistrationManagement.receptionDate.loe(endDate));
-        }
-
+        BooleanBuilder conditions = new BooleanBuilder()
+                .and(checkEmployeeCode(employeeCode))
+                .and(checkSanctionCategory(sanctionCategory))
+                .and(checkStartDate(startDate))
+                .and(checkEndDate(endDate));
         return queryFactory.selectFrom(riskGGSanctionRegistrationManagement)
-                .where(builder)
+                .where(conditions)
                 .fetch();
+    }
+
+    private BooleanExpression checkEmployeeCode(String employeeCode) {
+        return (employeeCode != null && !employeeCode.isEmpty())
+                ? riskGGSanctionRegistrationManagement.relatedEmployeeCode.eq(employeeCode) : null;
+    }
+
+    private BooleanExpression checkSanctionCategory(String sanctionCategory) {
+        return (sanctionCategory != null && !sanctionCategory.isEmpty())
+                ? riskGGSanctionRegistrationManagement.sanctionCategory.eq(sanctionCategory) : null;
+    }
+
+    private BooleanExpression checkStartDate(String startDate) {
+        return (startDate != null && !startDate.isEmpty())
+                ? riskGGSanctionRegistrationManagement.receptionDate.goe(startDate) : null;
+    }
+
+    private BooleanExpression checkEndDate(String endDate) {
+        return (endDate != null && !endDate.isEmpty())
+                ? riskGGSanctionRegistrationManagement.receptionDate.loe(endDate) : null;
     }
 }

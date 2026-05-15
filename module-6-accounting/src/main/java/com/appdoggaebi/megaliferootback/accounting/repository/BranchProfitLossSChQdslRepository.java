@@ -1,6 +1,8 @@
 package com.appdoggaebi.megaliferootback.accounting.repository;
 
 import com.appdoggaebi.megaliferootback.accounting.domain.entity.BranchProfitLossSCh;
+import com.querydsl.core.BooleanBuilder;
+import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;
@@ -18,16 +20,20 @@ public class BranchProfitLossSChQdslRepository {
         this.queryFactory = new JPAQueryFactory(em);
     }
 
-    public List<BranchProfitLossSCh> findByPerformanceMonth(String performanceMonth) {
+    public List<BranchProfitLossSCh> search(String performanceMonth, String branchCode) {
+        BooleanBuilder conditions = new BooleanBuilder()
+                .and(checkPerformanceMonth(performanceMonth))
+                .and(checkBranchCode(branchCode));
         return queryFactory.selectFrom(branchProfitLossSCh)
-                .where(branchProfitLossSCh.performanceMonth.eq(performanceMonth))
+                .where(conditions)
                 .fetch();
     }
 
-    public List<BranchProfitLossSCh> findByPerformanceMonthAndBranchCode(String performanceMonth, String branchCode) {
-        return queryFactory.selectFrom(branchProfitLossSCh)
-                .where(branchProfitLossSCh.performanceMonth.eq(performanceMonth),
-                       branchProfitLossSCh.branchCode.eq(branchCode))
-                .fetch();
+    private BooleanExpression checkPerformanceMonth(String performanceMonth) {
+        return performanceMonth != null ? branchProfitLossSCh.performanceMonth.eq(performanceMonth) : null;
+    }
+
+    private BooleanExpression checkBranchCode(String branchCode) {
+        return (branchCode != null && !branchCode.isEmpty()) ? branchProfitLossSCh.branchCode.eq(branchCode) : null;
     }
 }

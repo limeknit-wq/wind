@@ -2,6 +2,7 @@ package com.appdoggaebi.megaliferootback.compliance.repository;
 
 import com.appdoggaebi.megaliferootback.compliance.domain.entity.RiskComplaintManagement;
 import com.querydsl.core.BooleanBuilder;
+import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;
@@ -23,10 +24,6 @@ public class RiskComplaintManagementQdslRepository {
         this.queryFactory = new JPAQueryFactory(em);
     }
 
-    public List<RiskComplaintManagement> findAll() {
-        return queryFactory.selectFrom(riskComplaintManagement).fetch();
-    }
-
     public Optional<RiskComplaintManagement> findById(Integer id) {
         return Optional.ofNullable(em.find(RiskComplaintManagement.class, id));
     }
@@ -38,39 +35,52 @@ public class RiskComplaintManagementQdslRepository {
 
     public List<RiskComplaintManagement> search(String status, String complaintCategory,
             String employeeCode, String startDate, String endDate, String keyword) {
-        BooleanBuilder builder = new BooleanBuilder();
+        BooleanBuilder conditions = new BooleanBuilder()
+                .and(checkStatus(status))
+                .and(checkComplaintCategory(complaintCategory))
+                .and(checkEmployeeCode(employeeCode))
+                .and(checkStartDate(startDate))
+                .and(checkEndDate(endDate))
+                .and(checkKeyword(keyword));
+        return queryFactory.selectFrom(riskComplaintManagement)
+                .where(conditions)
+                .fetch();
+    }
 
+    private BooleanExpression checkStatus(String status) {
         if (status != null && !status.isEmpty()) {
-            builder.and(riskComplaintManagement.progressStatus.eq(status));
-        } else {
-            builder.and(riskComplaintManagement.progressStatus.ne("S04"));
+            return riskComplaintManagement.progressStatus.eq(status);
         }
-        if (complaintCategory != null && !complaintCategory.isEmpty()) {
-            builder.and(riskComplaintManagement.complaintCategory.eq(complaintCategory));
-        }
-        if (employeeCode != null && !employeeCode.isEmpty()) {
-            builder.and(
-                riskComplaintManagement.relatedEmployeeCode.eq(employeeCode)
-                .or(riskComplaintManagement.employeeCode.eq(employeeCode))
-            );
-        }
-        if (startDate != null && !startDate.isEmpty()) {
-            builder.and(riskComplaintManagement.receptionDate.goe(startDate));
-        }
-        if (endDate != null && !endDate.isEmpty()) {
-            builder.and(riskComplaintManagement.receptionDate.loe(endDate));
-        }
-        if (keyword != null && !keyword.isEmpty()) {
-            builder.and(
-                riskComplaintManagement.complaint.containsIgnoreCase(keyword)
+        // Default: exclude S04
+        return riskComplaintManagement.progressStatus.ne("S04");
+    }
+
+    private BooleanExpression checkComplaintCategory(String complaintCategory) {
+        return (complaintCategory != null && !complaintCategory.isEmpty())
+                ? riskComplaintManagement.complaintCategory.eq(complaintCategory) : null;
+    }
+
+    private BooleanExpression checkEmployeeCode(String employeeCode) {
+        if (employeeCode == null || employeeCode.isEmpty()) return null;
+        return riskComplaintManagement.relatedEmployeeCode.eq(employeeCode)
+                .or(riskComplaintManagement.employeeCode.eq(employeeCode));
+    }
+
+    private BooleanExpression checkStartDate(String startDate) {
+        return (startDate != null && !startDate.isEmpty())
+                ? riskComplaintManagement.receptionDate.goe(startDate) : null;
+    }
+
+    private BooleanExpression checkEndDate(String endDate) {
+        return (endDate != null && !endDate.isEmpty())
+                ? riskComplaintManagement.receptionDate.loe(endDate) : null;
+    }
+
+    private BooleanExpression checkKeyword(String keyword) {
+        if (keyword == null || keyword.isEmpty()) return null;
+        return riskComplaintManagement.complaint.containsIgnoreCase(keyword)
                 .or(riskComplaintManagement.content.containsIgnoreCase(keyword))
                 .or(riskComplaintManagement.receptionName.containsIgnoreCase(keyword))
-                .or(riskComplaintManagement.relatedEmployeeCode.containsIgnoreCase(keyword))
-            );
-        }
-
-        return queryFactory.selectFrom(riskComplaintManagement)
-                .where(builder)
-                .fetch();
+                .or(riskComplaintManagement.relatedEmployeeCode.containsIgnoreCase(keyword));
     }
 }

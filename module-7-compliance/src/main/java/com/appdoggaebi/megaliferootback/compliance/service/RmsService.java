@@ -7,7 +7,7 @@ import com.appdoggaebi.megaliferootback.compliance.domain.response.ResponseRmsRe
 import com.appdoggaebi.megaliferootback.compliance.repository.RmsSChResultQdslRepository;
 import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingEmployeeMaster;
 import com.appdoggaebi.megaliferootback.system.domain.entity.SyHRCODE;
-import com.appdoggaebi.megaliferootback.system.repository.SyClosingEmployeeMasterRepository;
+import com.appdoggaebi.megaliferootback.system.repository.SyClosingEmployeeMasterQdslRepository;
 import com.appdoggaebi.megaliferootback.system.repository.SyHRCODERepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -28,12 +28,12 @@ public class RmsService {
     private final RmsSChResultQdslRepository rmsSChResultQdslRepository;
     private final OrgFilterService orgFilterService;
     private final SyHRCODERepository syHRCODERepository;
-    private final SyClosingEmployeeMasterRepository syClosingEmployeeMasterRepository;
+    private final SyClosingEmployeeMasterQdslRepository syClosingEmployeeMasterRepository;
 
     // --- RMS Results (RMS 결과조회 - RMS_산출결과 테이블) ---
 
     public List<RmsSChResult> findRmsResults(String applyMonth, String storeCode, String employeeCode) {
-        List<RmsSChResult> list = rmsSChResultQdslRepository.search(applyMonth, employeeCode);
+        List<RmsSChResult> list = rmsSChResultQdslRepository.search(applyMonth, employeeCode, null);
         // Org filter
         if (storeCode != null && !storeCode.isEmpty()) {
             Set<String> empCodes = orgFilterService.resolveEmployeeCodesByStoreCode(storeCode);
@@ -173,7 +173,7 @@ public class RmsService {
                 return GenericPageResponse.error("적용월(applyMonth) 파라미터가 필요합니다.");
             }
 
-            List<RmsSChResult> results = rmsSChResultQdslRepository.findByApplyMonth(applyMonth);
+            List<RmsSChResult> results = rmsSChResultQdslRepository.search(applyMonth, null, null);
             if (results.isEmpty()) {
                 return GenericPageResponse.success(Collections.emptyList(), 0, 0, size, page);
             }
@@ -244,7 +244,7 @@ public class RmsService {
                 return GenericPageResponse.error("적용월(applyMonth) 파라미터가 필요합니다.");
             }
 
-            List<RmsSChResult> results = rmsSChResultQdslRepository.findByApplyMonthAndGrade(applyMonth, evaluationGrade);
+            List<RmsSChResult> results = rmsSChResultQdslRepository.search(applyMonth, null, evaluationGrade);
             if (results.isEmpty()) {
                 return GenericPageResponse.success(Collections.emptyList(), 0, 0, size, page);
             }
@@ -303,7 +303,7 @@ public class RmsService {
         for (int i = 0; i < codeList.size(); i += 2000) {
             List<String> chunk = codeList.subList(i, Math.min(i + 2000, codeList.size()));
             List<SyClosingEmployeeMaster> batch = syClosingEmployeeMasterRepository
-                    .findByPerformanceMonthAndEmployeeCodeIn(month, chunk);
+                    .search(month, null, chunk, null);
             for (SyClosingEmployeeMaster e : batch) {
                 result.put(e.getEmployeeCode(), e);
             }

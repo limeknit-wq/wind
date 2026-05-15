@@ -39,14 +39,14 @@ public class HoldPersonService {
      * 보류자 기준년월별 조회
      */
     public List<AccountingExternalBondSeizureManagement> findByBaseMonth(String baseMonth) {
-        return seizureRepository.findByBaseMonth(baseMonth);
+        return seizureRepository.search(baseMonth, null, null, null);
     }
 
     /**
      * 보류자 사원코드별 조회
      */
     public List<AccountingExternalBondSeizureManagement> findByEmployeeCode(String employeeCode) {
-        return seizureRepository.findByEmployeeCode(employeeCode);
+        return seizureRepository.search(null, employeeCode, null, null);
     }
 
     /**

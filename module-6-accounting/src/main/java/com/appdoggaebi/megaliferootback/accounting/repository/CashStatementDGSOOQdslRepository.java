@@ -2,6 +2,7 @@ package com.appdoggaebi.megaliferootback.accounting.repository;
 
 import com.appdoggaebi.megaliferootback.accounting.domain.entity.CashStatementDGSOO;
 import com.querydsl.core.BooleanBuilder;
+import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;
@@ -20,17 +21,19 @@ public class CashStatementDGSOOQdslRepository {
     }
 
     public List<CashStatementDGSOO> search(String performanceMonth, String storeCode) {
-        BooleanBuilder builder = new BooleanBuilder();
-
-        if (performanceMonth != null && !performanceMonth.isEmpty()) {
-            builder.and(cashStatementDGSOO.performanceMonth.eq(performanceMonth));
-        }
-        if (storeCode != null && !storeCode.isEmpty()) {
-            builder.and(cashStatementDGSOO.storeCode.eq(storeCode));
-        }
-
+        BooleanBuilder conditions = new BooleanBuilder()
+                .and(checkPerformanceMonth(performanceMonth))
+                .and(checkStoreCode(storeCode));
         return queryFactory.selectFrom(cashStatementDGSOO)
-                .where(builder)
+                .where(conditions)
                 .fetch();
+    }
+
+    private BooleanExpression checkPerformanceMonth(String performanceMonth) {
+        return (performanceMonth != null && !performanceMonth.isEmpty()) ? cashStatementDGSOO.performanceMonth.eq(performanceMonth) : null;
+    }
+
+    private BooleanExpression checkStoreCode(String storeCode) {
+        return (storeCode != null && !storeCode.isEmpty()) ? cashStatementDGSOO.storeCode.eq(storeCode) : null;
     }
 }

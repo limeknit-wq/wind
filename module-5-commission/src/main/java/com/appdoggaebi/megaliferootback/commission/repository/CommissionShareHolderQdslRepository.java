@@ -1,6 +1,8 @@
 package com.appdoggaebi.megaliferootback.commission.repository;
 
 import com.appdoggaebi.megaliferootback.commission.domain.entity.CommissionShareHolder;
+import com.querydsl.core.BooleanBuilder;
+import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import jakarta.persistence.EntityManager;
 import lombok.extern.slf4j.Slf4j;
@@ -26,30 +28,30 @@ public class CommissionShareHolderQdslRepository {
         this.queryFactory = new JPAQueryFactory(em);
     }
 
-    public List<CommissionShareHolder> findByInsuranceCompanyCodeAndPolicyNumberIn(String insuranceCompanyCode, List<String> policyNumbers) {
+    /**
+     * 통합 검색 — 보험사코드 + 증권번호 IN절 (CHUNK 대응)
+     */
+    public List<CommissionShareHolder> search(
+            String insuranceCompanyCode,
+            List<String> policyNumbers) {
+
         if (policyNumbers == null || policyNumbers.isEmpty()) return Collections.emptyList();
 
         List<CommissionShareHolder> result = new ArrayList<>();
         for (int i = 0; i < policyNumbers.size(); i += CHUNK_SIZE) {
             List<String> chunk = policyNumbers.subList(i, Math.min(i + CHUNK_SIZE, policyNumbers.size()));
+            BooleanBuilder conditions = new BooleanBuilder()
+                    .and(checkInsuranceCompanyCode(insuranceCompanyCode))
+                    .and(commissionShareHolder.policyNumber.in(chunk));
             result.addAll(queryFactory.selectFrom(commissionShareHolder)
-                    .where(commissionShareHolder.insuranceCompanyCode.eq(insuranceCompanyCode),
-                           commissionShareHolder.policyNumber.in(chunk))
-                    .fetch());
+                    .where(conditions).fetch());
         }
         return result;
     }
 
-    public List<CommissionShareHolder> findByPolicyNumberIn(List<String> policyNumbers) {
-        if (policyNumbers == null || policyNumbers.isEmpty()) return Collections.emptyList();
+    // ── private null-safe checks ──
 
-        List<CommissionShareHolder> result = new ArrayList<>();
-        for (int i = 0; i < policyNumbers.size(); i += CHUNK_SIZE) {
-            List<String> chunk = policyNumbers.subList(i, Math.min(i + CHUNK_SIZE, policyNumbers.size()));
-            result.addAll(queryFactory.selectFrom(commissionShareHolder)
-                    .where(commissionShareHolder.policyNumber.in(chunk))
-                    .fetch());
-        }
-        return result;
+    private BooleanExpression checkInsuranceCompanyCode(String insuranceCompanyCode) {
+        return insuranceCompanyCode != null ? commissionShareHolder.insuranceCompanyCode.eq(insuranceCompanyCode) : null;
     }
 }

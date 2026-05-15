@@ -1,16 +1,16 @@
 package com.appdoggaebi.megaliferootback.contract.repository;
 
 import com.appdoggaebi.megaliferootback.contract.domain.entity.CollectionNumberManagement;
+import com.querydsl.core.BooleanBuilder;
+import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import jakarta.persistence.EntityManager;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
 
 import java.util.*;
 
 import static com.appdoggaebi.megaliferootback.contract.domain.entity.QCollectionNumberManagement.collectionNumberManagement;
 
-@Slf4j
 @Repository
 public class CollectionNumberManagementQdslRepository {
 
@@ -20,16 +20,20 @@ public class CollectionNumberManagementQdslRepository {
         this.queryFactory = new JPAQueryFactory(em);
     }
 
-    public List<CollectionNumberManagement> findByPerformanceMonth(String performanceMonth) {
-        return queryFactory
-                .selectFrom(collectionNumberManagement)
-                .where(collectionNumberManagement.performanceMonth.eq(performanceMonth))
-                .fetch();
+    /**
+     * 증번관리 조회 — null 파라미터는 조건에서 제외 (null=전체)
+     */
+    public List<CollectionNumberManagement> search(String performanceMonth) {
+        BooleanBuilder conditions = new BooleanBuilder()
+                .and(checkPerformanceMonth(performanceMonth));
+        return queryFactory.selectFrom(collectionNumberManagement)
+                .where(conditions).fetch();
     }
 
-    public List<CollectionNumberManagement> findAll() {
-        return queryFactory
-                .selectFrom(collectionNumberManagement)
-                .fetch();
+    // ── BooleanExpression (private, null -> skip) ──
+
+    private BooleanExpression checkPerformanceMonth(String performanceMonth) {
+        return (performanceMonth != null && !performanceMonth.isBlank())
+                ? collectionNumberManagement.performanceMonth.eq(performanceMonth) : null;
     }
 }

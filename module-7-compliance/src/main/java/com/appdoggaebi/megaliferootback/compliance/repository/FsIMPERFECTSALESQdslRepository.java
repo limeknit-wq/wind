@@ -2,6 +2,7 @@ package com.appdoggaebi.megaliferootback.compliance.repository;
 
 import com.appdoggaebi.megaliferootback.compliance.domain.entity.FsIMPERFECTSALES;
 import com.querydsl.core.BooleanBuilder;
+import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;
@@ -19,26 +20,20 @@ public class FsIMPERFECTSALESQdslRepository {
         this.queryFactory = new JPAQueryFactory(em);
     }
 
-    public List<FsIMPERFECTSALES> findAll() {
-        return queryFactory.selectFrom(fsIMPERFECTSALES).fetch();
-    }
-
-    public List<FsIMPERFECTSALES> findByAccyymm(String accyymm) {
+    public List<FsIMPERFECTSALES> search(String accyymm, String cdBranch) {
+        BooleanBuilder conditions = new BooleanBuilder()
+                .and(checkAccyymm(accyymm))
+                .and(checkCdBranch(cdBranch));
         return queryFactory.selectFrom(fsIMPERFECTSALES)
-                .where(fsIMPERFECTSALES.accyymm.eq(accyymm))
+                .where(conditions)
                 .fetch();
     }
 
-    public List<FsIMPERFECTSALES> findByCdBranch(String cdBranch) {
-        return queryFactory.selectFrom(fsIMPERFECTSALES)
-                .where(fsIMPERFECTSALES.cdBranch.eq(cdBranch))
-                .fetch();
+    private BooleanExpression checkAccyymm(String accyymm) {
+        return (accyymm != null && !accyymm.isEmpty()) ? fsIMPERFECTSALES.accyymm.eq(accyymm) : null;
     }
 
-    public List<FsIMPERFECTSALES> findByAccyymmAndCdBranch(String accyymm, String cdBranch) {
-        return queryFactory.selectFrom(fsIMPERFECTSALES)
-                .where(fsIMPERFECTSALES.accyymm.eq(accyymm),
-                       fsIMPERFECTSALES.cdBranch.eq(cdBranch))
-                .fetch();
+    private BooleanExpression checkCdBranch(String cdBranch) {
+        return (cdBranch != null && !cdBranch.isEmpty()) ? fsIMPERFECTSALES.cdBranch.eq(cdBranch) : null;
     }
 }

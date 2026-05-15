@@ -1,16 +1,16 @@
 package com.appdoggaebi.megaliferootback.contract.repository;
 
 import com.appdoggaebi.megaliferootback.contract.domain.entity.ContractMasterEndorsement;
+import com.querydsl.core.BooleanBuilder;
+import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import jakarta.persistence.EntityManager;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
 
 import java.util.*;
 
 import static com.appdoggaebi.megaliferootback.contract.domain.entity.QContractMasterEndorsement.contractMasterEndorsement;
 
-@Slf4j
 @Repository
 public class ContractMasterEndorsementQdslRepository {
 
@@ -20,21 +20,34 @@ public class ContractMasterEndorsementQdslRepository {
         this.queryFactory = new JPAQueryFactory(em);
     }
 
-    public List<ContractMasterEndorsement> findByContractCode(Integer contractCode) {
-        return queryFactory
-                .selectFrom(contractMasterEndorsement)
-                .where(contractMasterEndorsement.contractCode.eq(contractCode))
-                .fetch();
+    /**
+     * 배서 조회 — null 파라미터는 조건에서 제외
+     */
+    public List<ContractMasterEndorsement> search(
+            Integer contractCode,
+            String insuranceCompanyCode,
+            String policyNumber) {
+        BooleanBuilder conditions = new BooleanBuilder()
+                .and(checkContractCode(contractCode))
+                .and(checkInsuranceCompanyCode(insuranceCompanyCode))
+                .and(checkPolicyNumber(policyNumber));
+        return queryFactory.selectFrom(contractMasterEndorsement).where(conditions).fetch();
     }
 
-    public List<ContractMasterEndorsement> findByInsuranceCompanyCodeAndPolicyNumber(
-            String insuranceCompanyCode, String policyNumber) {
-        return queryFactory
-                .selectFrom(contractMasterEndorsement)
-                .where(
-                        contractMasterEndorsement.insuranceCompanyCode.eq(insuranceCompanyCode),
-                        contractMasterEndorsement.policyNumber.eq(policyNumber)
-                )
-                .fetch();
+    // ── BooleanExpression (private, null -> skip) ──
+
+    private BooleanExpression checkContractCode(Integer contractCode) {
+        return contractCode != null
+                ? contractMasterEndorsement.contractCode.eq(contractCode) : null;
+    }
+
+    private BooleanExpression checkInsuranceCompanyCode(String insuranceCompanyCode) {
+        return (insuranceCompanyCode != null && !insuranceCompanyCode.isBlank())
+                ? contractMasterEndorsement.insuranceCompanyCode.eq(insuranceCompanyCode) : null;
+    }
+
+    private BooleanExpression checkPolicyNumber(String policyNumber) {
+        return (policyNumber != null && !policyNumber.isBlank())
+                ? contractMasterEndorsement.policyNumber.eq(policyNumber) : null;
     }
 }

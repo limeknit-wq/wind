@@ -2,6 +2,8 @@ package com.appdoggaebi.megaliferootback.commission.repository;
 
 import com.appdoggaebi.megaliferootback.commission.domain.entity.UnrecoveredMaster;
 import com.appdoggaebi.megaliferootback.commission.domain.entity.QUnrecoveredMaster;
+import com.querydsl.core.BooleanBuilder;
+import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.jpa.JPAExpressions;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import jakarta.persistence.EntityManager;
@@ -20,54 +22,49 @@ public class UnrecoveredMasterQdslRepository {
         this.queryFactory = new JPAQueryFactory(em);
     }
 
-    public List<UnrecoveredMaster> findAll() {
-        return queryFactory.selectFrom(unrecoveredMaster).fetch();
+    /**
+     * 통합 검색 — 동적 조건 처리
+     */
+    public List<UnrecoveredMaster> search(
+            String unrecoveredDate,
+            String employeeCode,
+            String headquartersCode) {
+
+        BooleanBuilder conditions = new BooleanBuilder()
+                .and(checkUnrecoveredDate(unrecoveredDate))
+                .and(checkEmployeeCode(employeeCode))
+                .and(checkHeadquartersCode(headquartersCode));
+        return queryFactory.selectFrom(unrecoveredMaster)
+                .where(conditions).fetch();
     }
 
-    public List<UnrecoveredMaster> findByUnrecoveredDate(String unrecoveredDate) {
+    /**
+     * 미환수일자 이하 전체 조회 (누적)
+     */
+    public List<UnrecoveredMaster> searchLoe(
+            String unrecoveredDate,
+            String headquartersCode) {
+
+        BooleanBuilder conditions = new BooleanBuilder()
+                .and(checkUnrecoveredDateLoe(unrecoveredDate))
+                .and(checkHeadquartersCode(headquartersCode));
         return queryFactory.selectFrom(unrecoveredMaster)
-                .where(unrecoveredMaster.unrecoveredDate.eq(unrecoveredDate))
-                .fetch();
+                .where(conditions).fetch();
     }
 
-    public List<UnrecoveredMaster> findByEmployeeCode(String employeeCode) {
-        return queryFactory.selectFrom(unrecoveredMaster)
-                .where(unrecoveredMaster.employeeCode.eq(employeeCode))
-                .fetch();
-    }
+    /**
+     * 사원코드 + 기간 범위 조회
+     */
+    public List<UnrecoveredMaster> searchByRange(
+            String employeeCode,
+            String startDate,
+            String endDate) {
 
-    public List<UnrecoveredMaster> findByUnrecoveredDateAndEmployeeCode(String unrecoveredDate, String employeeCode) {
+        BooleanBuilder conditions = new BooleanBuilder()
+                .and(checkEmployeeCode(employeeCode))
+                .and(checkUnrecoveredDateBetween(startDate, endDate));
         return queryFactory.selectFrom(unrecoveredMaster)
-                .where(unrecoveredMaster.unrecoveredDate.eq(unrecoveredDate),
-                       unrecoveredMaster.employeeCode.eq(employeeCode))
-                .fetch();
-    }
-
-    public List<UnrecoveredMaster> findByHeadquartersCodeAndUnrecoveredDate(String headquartersCode, String unrecoveredDate) {
-        return queryFactory.selectFrom(unrecoveredMaster)
-                .where(unrecoveredMaster.headquartersCode.eq(headquartersCode),
-                       unrecoveredMaster.unrecoveredDate.eq(unrecoveredDate))
-                .fetch();
-    }
-
-    public List<UnrecoveredMaster> findByEmployeeCodeAndUnrecoveredDateBetween(String employeeCode, String startDate, String endDate) {
-        return queryFactory.selectFrom(unrecoveredMaster)
-                .where(unrecoveredMaster.employeeCode.eq(employeeCode),
-                       unrecoveredMaster.unrecoveredDate.between(startDate, endDate))
-                .fetch();
-    }
-
-    public List<UnrecoveredMaster> findByHeadquartersCodeAndUnrecoveredDateLessThanEqual(String headquartersCode, String unrecoveredDate) {
-        return queryFactory.selectFrom(unrecoveredMaster)
-                .where(unrecoveredMaster.headquartersCode.eq(headquartersCode),
-                       unrecoveredMaster.unrecoveredDate.loe(unrecoveredDate))
-                .fetch();
-    }
-
-    public List<UnrecoveredMaster> findByUnrecoveredDateLessThanEqual(String unrecoveredDate) {
-        return queryFactory.selectFrom(unrecoveredMaster)
-                .where(unrecoveredMaster.unrecoveredDate.loe(unrecoveredDate))
-                .fetch();
+                .where(conditions).fetch();
     }
 
     /**
@@ -75,15 +72,16 @@ public class UnrecoveredMasterQdslRepository {
      */
     public List<UnrecoveredMaster> findLatestPerEmployeeLoe(String unrecoveredDate) {
         QUnrecoveredMaster sub = new QUnrecoveredMaster("sub");
+        BooleanBuilder conditions = new BooleanBuilder()
+                .and(checkUnrecoveredDateLoe(unrecoveredDate))
+                .and(unrecoveredMaster.unrecoveredDate.eq(
+                        JPAExpressions.select(sub.unrecoveredDate.max())
+                                .from(sub)
+                                .where(sub.employeeCode.eq(unrecoveredMaster.employeeCode),
+                                       sub.unrecoveredDate.loe(unrecoveredDate))
+                ));
         return queryFactory.selectFrom(unrecoveredMaster)
-                .where(unrecoveredMaster.unrecoveredDate.loe(unrecoveredDate),
-                       unrecoveredMaster.unrecoveredDate.eq(
-                               JPAExpressions.select(sub.unrecoveredDate.max())
-                                       .from(sub)
-                                       .where(sub.employeeCode.eq(unrecoveredMaster.employeeCode),
-                                              sub.unrecoveredDate.loe(unrecoveredDate))
-                       ))
-                .fetch();
+                .where(conditions).fetch();
     }
 
     /**
@@ -91,15 +89,41 @@ public class UnrecoveredMasterQdslRepository {
      */
     public List<UnrecoveredMaster> findLatestPerEmployeeLoeByHq(String headquartersCode, String unrecoveredDate) {
         QUnrecoveredMaster sub = new QUnrecoveredMaster("sub");
+        BooleanBuilder conditions = new BooleanBuilder()
+                .and(checkHeadquartersCode(headquartersCode))
+                .and(checkUnrecoveredDateLoe(unrecoveredDate))
+                .and(unrecoveredMaster.unrecoveredDate.eq(
+                        JPAExpressions.select(sub.unrecoveredDate.max())
+                                .from(sub)
+                                .where(sub.employeeCode.eq(unrecoveredMaster.employeeCode),
+                                       sub.unrecoveredDate.loe(unrecoveredDate))
+                ));
         return queryFactory.selectFrom(unrecoveredMaster)
-                .where(unrecoveredMaster.headquartersCode.eq(headquartersCode),
-                       unrecoveredMaster.unrecoveredDate.loe(unrecoveredDate),
-                       unrecoveredMaster.unrecoveredDate.eq(
-                               JPAExpressions.select(sub.unrecoveredDate.max())
-                                       .from(sub)
-                                       .where(sub.employeeCode.eq(unrecoveredMaster.employeeCode),
-                                              sub.unrecoveredDate.loe(unrecoveredDate))
-                       ))
-                .fetch();
+                .where(conditions).fetch();
+    }
+
+    // ── private null-safe checks ──
+
+    private BooleanExpression checkUnrecoveredDate(String unrecoveredDate) {
+        return unrecoveredDate != null ? unrecoveredMaster.unrecoveredDate.eq(unrecoveredDate) : null;
+    }
+
+    private BooleanExpression checkUnrecoveredDateLoe(String unrecoveredDate) {
+        return unrecoveredDate != null ? unrecoveredMaster.unrecoveredDate.loe(unrecoveredDate) : null;
+    }
+
+    private BooleanExpression checkEmployeeCode(String employeeCode) {
+        return employeeCode != null ? unrecoveredMaster.employeeCode.eq(employeeCode) : null;
+    }
+
+    private BooleanExpression checkHeadquartersCode(String headquartersCode) {
+        return headquartersCode != null ? unrecoveredMaster.headquartersCode.eq(headquartersCode) : null;
+    }
+
+    private BooleanExpression checkUnrecoveredDateBetween(String startDate, String endDate) {
+        if (startDate != null && endDate != null) {
+            return unrecoveredMaster.unrecoveredDate.between(startDate, endDate);
+        }
+        return null;
     }
 }

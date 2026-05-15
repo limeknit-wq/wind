@@ -26,7 +26,7 @@ public class CommissionPaymentBranchDetailService {
                                                         String headquartersCode,
                                                         String branchCode,
                                                         String subBranchCode) {
-        return repository.search(performanceMonth, headquartersCode, branchCode, subBranchCode);
+        return repository.search(performanceMonth, null, headquartersCode, branchCode, subBranchCode);
     }
 
     /**

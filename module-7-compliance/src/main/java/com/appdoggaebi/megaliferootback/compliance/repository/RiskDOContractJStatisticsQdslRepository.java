@@ -2,6 +2,7 @@ package com.appdoggaebi.megaliferootback.compliance.repository;
 
 import com.appdoggaebi.megaliferootback.compliance.domain.entity.RiskDOContractJStatistics;
 import com.querydsl.core.BooleanBuilder;
+import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;
@@ -21,23 +22,29 @@ public class RiskDOContractJStatisticsQdslRepository {
 
     public List<RiskDOContractJStatistics> search(String baseMonth, String progressStatus,
             String employeeCode, String category) {
-        BooleanBuilder builder = new BooleanBuilder();
-
-        if (baseMonth != null && !baseMonth.isEmpty()) {
-            builder.and(riskDOContractJStatistics.baseMonth.eq(baseMonth));
-        }
-        if (progressStatus != null && !progressStatus.isEmpty()) {
-            builder.and(riskDOContractJStatistics.progressStatus.eq(progressStatus));
-        }
-        if (employeeCode != null && !employeeCode.isEmpty()) {
-            builder.and(riskDOContractJStatistics.collectionEmployeeCode.eq(employeeCode));
-        }
-        if (category != null && !category.isEmpty()) {
-            builder.and(riskDOContractJStatistics.category.equalsIgnoreCase(category));
-        }
-
+        BooleanBuilder conditions = new BooleanBuilder()
+                .and(checkBaseMonth(baseMonth))
+                .and(checkProgressStatus(progressStatus))
+                .and(checkEmployeeCode(employeeCode))
+                .and(checkCategory(category));
         return queryFactory.selectFrom(riskDOContractJStatistics)
-                .where(builder)
+                .where(conditions)
                 .fetch();
+    }
+
+    private BooleanExpression checkBaseMonth(String baseMonth) {
+        return (baseMonth != null && !baseMonth.isEmpty()) ? riskDOContractJStatistics.baseMonth.eq(baseMonth) : null;
+    }
+
+    private BooleanExpression checkProgressStatus(String progressStatus) {
+        return (progressStatus != null && !progressStatus.isEmpty()) ? riskDOContractJStatistics.progressStatus.eq(progressStatus) : null;
+    }
+
+    private BooleanExpression checkEmployeeCode(String employeeCode) {
+        return (employeeCode != null && !employeeCode.isEmpty()) ? riskDOContractJStatistics.collectionEmployeeCode.eq(employeeCode) : null;
+    }
+
+    private BooleanExpression checkCategory(String category) {
+        return (category != null && !category.isEmpty()) ? riskDOContractJStatistics.category.equalsIgnoreCase(category) : null;
     }
 }

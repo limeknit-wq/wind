@@ -35,7 +35,7 @@ public class TaxInvoiceService {
      */
     private List<HJDeclarationTaxGSS> findTaxInvoices(String confirmedMonth, String storeCode,
                                                        String startDate, String endDate, String uploadType) {
-        return taxGssQdslRepository.findByConfirmedMonthWithDateRange(confirmedMonth, storeCode, startDate, endDate, uploadType);
+        return taxGssQdslRepository.search(confirmedMonth, storeCode, startDate, endDate, uploadType);
     }
 
     /**
@@ -94,7 +94,7 @@ public class TaxInvoiceService {
         ResponseDeclarationPaperPage response = new ResponseDeclarationPaperPage();
         try {
             List<Dto1_DeclarationJOGSSPO> dtos = paperQdslRepository
-                    .findWithFilters(confirmedMonth, storeCode)
+                    .search(confirmedMonth, storeCode)
                     .stream().map(Dto1_DeclarationJOGSSPO::new).toList();
             // enrichment: storeCode → 사업단명
             Map<String, String> storeNameMap = storeMasterRepository.findAll().stream()

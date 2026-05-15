@@ -2,17 +2,19 @@ package com.appdoggaebi.megaliferootback.commission.repository;
 
 import com.appdoggaebi.megaliferootback.commission.domain.entity.CommissionSummaryEmployeeMegaNet;
 import com.querydsl.core.BooleanBuilder;
+import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;
 
-import java.util.Collection;
-import java.util.List;
+import java.util.*;
 
 import static com.appdoggaebi.megaliferootback.commission.domain.entity.QCommissionSummaryEmployeeMegaNet.commissionSummaryEmployeeMegaNet;
 
 @Repository
 public class CommissionSummaryEmployeeMegaNetQdslRepository {
+
+    private static final int CHUNK_SIZE = 2000;
 
     private final JPAQueryFactory queryFactory;
 
@@ -20,53 +22,48 @@ public class CommissionSummaryEmployeeMegaNetQdslRepository {
         this.queryFactory = new JPAQueryFactory(em);
     }
 
-    public List<CommissionSummaryEmployeeMegaNet> findByPerformanceMonth(String performanceMonth) {
-        return queryFactory.selectFrom(commissionSummaryEmployeeMegaNet)
-                .where(commissionSummaryEmployeeMegaNet.performanceMonth.eq(performanceMonth))
-                .fetch();
-    }
+    /**
+     * 통합 검색 — 동적 조건 처리
+     */
+    public List<CommissionSummaryEmployeeMegaNet> search(
+            String performanceMonth,
+            String employeeCode,
+            String businessUnitCode,
+            String headquartersCode) {
 
-    public List<CommissionSummaryEmployeeMegaNet> findByPerformanceMonthAndEmployeeCode(String performanceMonth, String employeeCode) {
+        BooleanBuilder conditions = new BooleanBuilder()
+                .and(checkPerformanceMonth(performanceMonth))
+                .and(checkEmployeeCode(employeeCode))
+                .and(checkBusinessUnitCode(businessUnitCode))
+                .and(checkHeadquartersCode(headquartersCode));
         return queryFactory.selectFrom(commissionSummaryEmployeeMegaNet)
-                .where(commissionSummaryEmployeeMegaNet.performanceMonth.eq(performanceMonth),
-                       commissionSummaryEmployeeMegaNet.employeeCode.eq(employeeCode))
-                .fetch();
-    }
-
-    public List<CommissionSummaryEmployeeMegaNet> findByPerformanceMonthAndBusinessUnitCode(String performanceMonth, String businessUnitCode) {
-        return queryFactory.selectFrom(commissionSummaryEmployeeMegaNet)
-                .where(commissionSummaryEmployeeMegaNet.performanceMonth.eq(performanceMonth),
-                       commissionSummaryEmployeeMegaNet.businessUnitCode.eq(businessUnitCode))
-                .fetch();
-    }
-
-    public List<CommissionSummaryEmployeeMegaNet> findByPerformanceMonthAndHeadquartersCode(String performanceMonth, String headquartersCode) {
-        return queryFactory.selectFrom(commissionSummaryEmployeeMegaNet)
-                .where(commissionSummaryEmployeeMegaNet.performanceMonth.eq(performanceMonth),
-                       commissionSummaryEmployeeMegaNet.headquartersCode.eq(headquartersCode))
-                .fetch();
-    }
-
-    public List<CommissionSummaryEmployeeMegaNet> findByPerformanceMonthAndEmployeeCodeIn(String performanceMonth, Collection<String> employeeCodes) {
-        return queryFactory.selectFrom(commissionSummaryEmployeeMegaNet)
-                .where(commissionSummaryEmployeeMegaNet.performanceMonth.eq(performanceMonth),
-                       commissionSummaryEmployeeMegaNet.employeeCode.in(employeeCodes))
-                .fetch();
+                .where(conditions).fetch();
     }
 
     /**
-     * 월도 + 실지급액 != 0 조건 (FC계좌이체 등)
+     * 업적년월 + 사원코드 IN절 (CHUNK 대응)
      */
-    public List<CommissionSummaryEmployeeMegaNet> findByPerformanceMonthAndActualPaymentNonZero(String performanceMonth) {
-        return queryFactory.selectFrom(commissionSummaryEmployeeMegaNet)
-                .where(commissionSummaryEmployeeMegaNet.performanceMonth.eq(performanceMonth),
-                       commissionSummaryEmployeeMegaNet.actualPayment.ne(0L))
-                .fetch();
+    public List<CommissionSummaryEmployeeMegaNet> searchByEmployeeCodes(
+            String performanceMonth,
+            Collection<String> employeeCodes) {
+
+        if (employeeCodes == null || employeeCodes.isEmpty()) return Collections.emptyList();
+
+        List<String> codeList = new ArrayList<>(employeeCodes);
+        List<CommissionSummaryEmployeeMegaNet> result = new ArrayList<>();
+        for (int i = 0; i < codeList.size(); i += CHUNK_SIZE) {
+            List<String> chunk = codeList.subList(i, Math.min(i + CHUNK_SIZE, codeList.size()));
+            BooleanBuilder conditions = new BooleanBuilder()
+                    .and(checkPerformanceMonth(performanceMonth))
+                    .and(commissionSummaryEmployeeMegaNet.employeeCode.in(chunk));
+            result.addAll(queryFactory.selectFrom(commissionSummaryEmployeeMegaNet)
+                    .where(conditions).fetch());
+        }
+        return result;
     }
 
     /**
      * FC계좌이체 통합 검색 — 실지급액!=0 + 보류 + 사원코드/사원명 필터를 DB 레벨에서 처리
-     * (퇴직자 제외는 NOT IN 2100 제한으로 Java 레벨에서 처리)
      */
     public List<CommissionSummaryEmployeeMegaNet> searchForTransfer(
             String performanceMonth,
@@ -74,9 +71,11 @@ public class CommissionSummaryEmployeeMegaNetQdslRepository {
             String employeeCode,
             String employeeName) {
 
-        BooleanBuilder builder = new BooleanBuilder();
-        builder.and(commissionSummaryEmployeeMegaNet.performanceMonth.eq(performanceMonth));
-        builder.and(commissionSummaryEmployeeMegaNet.actualPayment.ne(0L));
+        BooleanBuilder builder = new BooleanBuilder()
+                .and(checkPerformanceMonth(performanceMonth))
+                .and(commissionSummaryEmployeeMegaNet.actualPayment.ne(0L))
+                .and(checkEmployeeCode(employeeCode))
+                .and(checkEmployeeName(employeeName));
 
         // 보류여부
         if ("1".equals(holdStatus)) {
@@ -87,18 +86,29 @@ public class CommissionSummaryEmployeeMegaNetQdslRepository {
                     .or(commissionSummaryEmployeeMegaNet.holdPayment.eq(0L)));
         }
 
-        // 사원코드
-        if (employeeCode != null && !employeeCode.isEmpty()) {
-            builder.and(commissionSummaryEmployeeMegaNet.employeeCode.eq(employeeCode));
-        }
-
-        // 사원명
-        if (employeeName != null && !employeeName.isEmpty()) {
-            builder.and(commissionSummaryEmployeeMegaNet.employeeName.contains(employeeName));
-        }
-
         return queryFactory.selectFrom(commissionSummaryEmployeeMegaNet)
-                .where(builder)
-                .fetch();
+                .where(builder).fetch();
+    }
+
+    // ── private null-safe checks ──
+
+    private BooleanExpression checkPerformanceMonth(String performanceMonth) {
+        return performanceMonth != null ? commissionSummaryEmployeeMegaNet.performanceMonth.eq(performanceMonth) : null;
+    }
+
+    private BooleanExpression checkEmployeeCode(String employeeCode) {
+        return (employeeCode != null && !employeeCode.isEmpty()) ? commissionSummaryEmployeeMegaNet.employeeCode.eq(employeeCode) : null;
+    }
+
+    private BooleanExpression checkBusinessUnitCode(String businessUnitCode) {
+        return businessUnitCode != null ? commissionSummaryEmployeeMegaNet.businessUnitCode.eq(businessUnitCode) : null;
+    }
+
+    private BooleanExpression checkHeadquartersCode(String headquartersCode) {
+        return headquartersCode != null ? commissionSummaryEmployeeMegaNet.headquartersCode.eq(headquartersCode) : null;
+    }
+
+    private BooleanExpression checkEmployeeName(String employeeName) {
+        return (employeeName != null && !employeeName.isEmpty()) ? commissionSummaryEmployeeMegaNet.employeeName.contains(employeeName) : null;
     }
 }

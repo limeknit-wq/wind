@@ -51,70 +51,49 @@ public class ProfitLossService {
      * 사업단 손익 조회 (업적년월 + 지사코드)
      */
     public List<BranchProfitLossProfitLoss2> findProfitLoss(String performanceMonth, String branchCode) {
-        if (branchCode != null && !branchCode.isEmpty()) {
-            return profitLossRepository.findByPerformanceMonthAndBranchCode(performanceMonth, branchCode);
-        }
-        return profitLossRepository.findByPerformanceMonth(performanceMonth);
+        return profitLossRepository.search(performanceMonth, branchCode);
     }
 
     /**
      * 사업단 손익 수수료 조회 (업적년월 + 지사코드)
      */
     public List<BranchProfitLossCommission> findProfitLossCommission(String performanceMonth, String branchCode) {
-        if (branchCode != null && !branchCode.isEmpty()) {
-            return profitLossCommissionRepository.findByPerformanceMonthAndBranchCode(performanceMonth, branchCode);
-        }
-        return profitLossCommissionRepository.findByPerformanceMonth(performanceMonth);
+        return profitLossCommissionRepository.search(performanceMonth, branchCode);
     }
 
     /**
      * 사업단 손익 시책 조회 (업적년월 + 지사코드)
      */
     public List<BranchProfitLossSCh> findProfitLossSCh(String performanceMonth, String branchCode) {
-        if (branchCode != null && !branchCode.isEmpty()) {
-            return profitLossSChRepository.findByPerformanceMonthAndBranchCode(performanceMonth, branchCode);
-        }
-        return profitLossSChRepository.findByPerformanceMonth(performanceMonth);
+        return profitLossSChRepository.search(performanceMonth, branchCode);
     }
 
     /**
      * 지사공제 조회 (업적년월 + 조직코드)
      */
     public List<BrBRANCHDEDUCT> findBranchDeduct(String accyymm, String cdDept) {
-        if (cdDept != null && !cdDept.isEmpty()) {
-            return branchDeductRepository.findByAccyymmAndCdDept(accyymm, cdDept);
-        }
-        return branchDeductRepository.findByAccyymm(accyymm);
+        return branchDeductRepository.search(accyymm, cdDept);
     }
 
     /**
      * 지사 연간 사업실적 조회 (회계연도 + 지사코드)
      */
     public List<BrBRANCHYearBIZRESULT> findYearBizResult(String accyyyy, String cdBranch) {
-        if (cdBranch != null && !cdBranch.isEmpty()) {
-            return yearBizResultRepository.findByAccyyyyAndCdBranch(accyyyy, cdBranch);
-        }
-        return yearBizResultRepository.findByAccyyyy(accyyyy);
+        return yearBizResultRepository.search(accyyyy, cdBranch);
     }
 
     /**
      * 사업단 보험료정산 조회 (업적년월 + 사업단코드)
      */
     public List<BrDIVISIONPREMIUMACCOUNT> findDivisionPremiumAccount(String accyymm, String cdDivision) {
-        if (cdDivision != null && !cdDivision.isEmpty()) {
-            return divisionPremiumAccountRepository.findByAccyymmAndCdDivision(accyymm, cdDivision);
-        }
-        return divisionPremiumAccountRepository.findByAccyymm(accyymm);
+        return divisionPremiumAccountRepository.search(accyymm, cdDivision);
     }
 
     /**
      * 사업단 공제정산 조회 (업적년월 + 사업단코드)
      */
     public List<BrDIVISIONDEDUCTACCOUNT> findDivisionDeductAccount(String accyymm, String cdDivision) {
-        if (cdDivision != null && !cdDivision.isEmpty()) {
-            return divisionDeductAccountRepository.findByAccyymmAndCdDivision(accyymm, cdDivision);
-        }
-        return divisionDeductAccountRepository.findByAccyymm(accyymm);
+        return divisionDeductAccountRepository.search(accyymm, cdDivision);
     }
 
     /**

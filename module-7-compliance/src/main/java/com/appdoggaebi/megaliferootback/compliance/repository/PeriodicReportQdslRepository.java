@@ -2,6 +2,8 @@ package com.appdoggaebi.megaliferootback.compliance.repository;
 
 import com.appdoggaebi.megaliferootback.compliance.domain.entity.*;
 import com.querydsl.core.BooleanBuilder;
+import com.querydsl.core.types.dsl.BooleanExpression;
+import com.querydsl.core.types.dsl.StringPath;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;
@@ -39,51 +41,59 @@ public class PeriodicReportQdslRepository {
     }
 
     private List<RiskJGReport01DRJStatus2> searchReport01(String year, String quarter) {
-        BooleanBuilder builder = new BooleanBuilder();
-        if (year != null && !year.isEmpty()) builder.and(riskJGReport01DRJStatus2.standardYear.eq(year));
-        if (quarter != null && !quarter.isEmpty()) builder.and(riskJGReport01DRJStatus2.standard.eq(quarter));
-        return queryFactory.selectFrom(riskJGReport01DRJStatus2).where(builder).fetch();
+        BooleanBuilder conditions = new BooleanBuilder()
+                .and(checkYear(riskJGReport01DRJStatus2.standardYear, year))
+                .and(checkQuarter(riskJGReport01DRJStatus2.standard, quarter));
+        return queryFactory.selectFrom(riskJGReport01DRJStatus2).where(conditions).fetch();
     }
 
     private List<RiskJGReport02CommissionStatus2> searchReport02(String year, String quarter) {
-        BooleanBuilder builder = new BooleanBuilder();
-        if (year != null && !year.isEmpty()) builder.and(riskJGReport02CommissionStatus2.standardYear.eq(year));
-        if (quarter != null && !quarter.isEmpty()) builder.and(riskJGReport02CommissionStatus2.standard.eq(quarter));
-        return queryFactory.selectFrom(riskJGReport02CommissionStatus2).where(builder).fetch();
+        BooleanBuilder conditions = new BooleanBuilder()
+                .and(checkYear(riskJGReport02CommissionStatus2.standardYear, year))
+                .and(checkQuarter(riskJGReport02CommissionStatus2.standard, quarter));
+        return queryFactory.selectFrom(riskJGReport02CommissionStatus2).where(conditions).fetch();
     }
 
     private List<RiskJGReport03SContractStatus2SB> searchReport03(String year, String quarter) {
-        BooleanBuilder builder = new BooleanBuilder();
-        if (year != null && !year.isEmpty()) builder.and(riskJGReport03SContractStatus2SB.standardYear.eq(year));
-        if (quarter != null && !quarter.isEmpty()) builder.and(riskJGReport03SContractStatus2SB.standard.eq(quarter));
-        return queryFactory.selectFrom(riskJGReport03SContractStatus2SB).where(builder).fetch();
+        BooleanBuilder conditions = new BooleanBuilder()
+                .and(checkYear(riskJGReport03SContractStatus2SB.standardYear, year))
+                .and(checkQuarter(riskJGReport03SContractStatus2SB.standard, quarter));
+        return queryFactory.selectFrom(riskJGReport03SContractStatus2SB).where(conditions).fetch();
     }
 
     private List<RiskJGReport04SContractStatus2SB> searchReport04(String year, String quarter) {
-        BooleanBuilder builder = new BooleanBuilder();
-        if (year != null && !year.isEmpty()) builder.and(riskJGReport04SContractStatus2SB.standardYear.eq(year));
-        if (quarter != null && !quarter.isEmpty()) builder.and(riskJGReport04SContractStatus2SB.standard.eq(quarter));
-        return queryFactory.selectFrom(riskJGReport04SContractStatus2SB).where(builder).fetch();
+        BooleanBuilder conditions = new BooleanBuilder()
+                .and(checkYear(riskJGReport04SContractStatus2SB.standardYear, year))
+                .and(checkQuarter(riskJGReport04SContractStatus2SB.standard, quarter));
+        return queryFactory.selectFrom(riskJGReport04SContractStatus2SB).where(conditions).fetch();
     }
 
     private List<RiskJGReport05SubBranchByPerformance2> searchReport05(String year, String quarter) {
-        BooleanBuilder builder = new BooleanBuilder();
-        if (year != null && !year.isEmpty()) builder.and(riskJGReport05SubBranchByPerformance2.standardYear.eq(year));
-        if (quarter != null && !quarter.isEmpty()) builder.and(riskJGReport05SubBranchByPerformance2.standard.eq(quarter));
-        return queryFactory.selectFrom(riskJGReport05SubBranchByPerformance2).where(builder).fetch();
+        BooleanBuilder conditions = new BooleanBuilder()
+                .and(checkYear(riskJGReport05SubBranchByPerformance2.standardYear, year))
+                .and(checkQuarter(riskJGReport05SubBranchByPerformance2.standard, quarter));
+        return queryFactory.selectFrom(riskJGReport05SubBranchByPerformance2).where(conditions).fetch();
     }
 
     private List<RiskJGReport06JChR> searchReport06(String year, String quarter) {
-        BooleanBuilder builder = new BooleanBuilder();
-        if (year != null && !year.isEmpty()) builder.and(riskJGReport06JChR.standardYear.eq(year));
-        if (quarter != null && !quarter.isEmpty()) builder.and(riskJGReport06JChR.standard.eq(quarter));
-        return queryFactory.selectFrom(riskJGReport06JChR).where(builder).fetch();
+        BooleanBuilder conditions = new BooleanBuilder()
+                .and(checkYear(riskJGReport06JChR.standardYear, year))
+                .and(checkQuarter(riskJGReport06JChR.standard, quarter));
+        return queryFactory.selectFrom(riskJGReport06JChR).where(conditions).fetch();
     }
 
     private List<RiskJGReport07GDR> searchReport07(String year, String quarter) {
-        BooleanBuilder builder = new BooleanBuilder();
-        if (year != null && !year.isEmpty()) builder.and(riskJGReport07GDR.standardYear.eq(year));
-        if (quarter != null && !quarter.isEmpty()) builder.and(riskJGReport07GDR.standard.eq(quarter));
-        return queryFactory.selectFrom(riskJGReport07GDR).where(builder).fetch();
+        BooleanBuilder conditions = new BooleanBuilder()
+                .and(checkYear(riskJGReport07GDR.standardYear, year))
+                .and(checkQuarter(riskJGReport07GDR.standard, quarter));
+        return queryFactory.selectFrom(riskJGReport07GDR).where(conditions).fetch();
+    }
+
+    private BooleanExpression checkYear(StringPath yearPath, String year) {
+        return (year != null && !year.isEmpty()) ? yearPath.eq(year) : null;
+    }
+
+    private BooleanExpression checkQuarter(StringPath quarterPath, String quarter) {
+        return (quarter != null && !quarter.isEmpty()) ? quarterPath.eq(quarter) : null;
     }
 }

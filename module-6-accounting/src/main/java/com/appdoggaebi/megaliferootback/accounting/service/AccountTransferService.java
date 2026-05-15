@@ -20,7 +20,7 @@ import com.appdoggaebi.megaliferootback.commission.domain.entity.CommissionSumma
 import com.appdoggaebi.megaliferootback.commission.domain.entity.PayCommissionAccountTransferMegaNet;
 import com.appdoggaebi.megaliferootback.commission.repository.CommissionSummaryEmployeeMegaNetQdslRepository;
 import com.appdoggaebi.megaliferootback.commission.repository.PayCommissionAccountTransferMegaNetQdslRepository;
-import com.appdoggaebi.megaliferootback.system.repository.SyClosingEmployeeMasterRepository;
+import com.appdoggaebi.megaliferootback.system.repository.SyClosingEmployeeMasterQdslRepository;
 import com.appdoggaebi.megaliferootback.common.domain.entity.HuPERSON;
 import com.appdoggaebi.megaliferootback.common.repository.HuPERSONRepository;
 import com.appdoggaebi.megaliferootback.common.service.OrgFilterService;
@@ -47,7 +47,7 @@ public class AccountTransferService {
     private final StoreMasterRepository storeMasterRepository;
     private final CommissionSummaryEmployeeMegaNetQdslRepository commissionSummaryRepository;
     private final PayCommissionAccountTransferMegaNetQdslRepository accountTransferMegaNetRepository;
-    private final SyClosingEmployeeMasterRepository closingEmployeeRepository;
+    private final SyClosingEmployeeMasterQdslRepository closingEmployeeRepository;
     private final OrgFilterService orgFilterService;
 
     /**
@@ -66,7 +66,7 @@ public class AccountTransferService {
      * FC계좌이체 업적년월 기준 조회
      */
     public List<FiFPPREMIUMTRANSFER> findByAccyymm(String accyymm) {
-        return transferRepository.findByAccyymm(accyymm);
+        return transferRepository.search(accyymm, null, null, null, null, null, null, null, null, null);
     }
 
     /**
@@ -80,14 +80,14 @@ public class AccountTransferService {
      * FC계좌 전체 목록
      */
     public List<FiFpACCOUNT> findAllAccounts() {
-        return accountRepository.findAll();
+        return accountRepository.search(null);
     }
 
     /**
      * 이체마감 조회
      */
     public List<FiTRANSFERCLOSE> findTransferClose(String accyymm) {
-        return transferCloseRepository.findByAccyymm(accyymm);
+        return transferCloseRepository.search(accyymm);
     }
 
     /**
@@ -243,7 +243,7 @@ public class AccountTransferService {
     public ResponseFpAccountPage findFpAccountsResponse(String storeCode) {
         ResponseFpAccountPage response = new ResponseFpAccountPage();
         try {
-            List<FiFpACCOUNT> accounts = accountRepository.findAll();
+            List<FiFpACCOUNT> accounts = accountRepository.search(null);
 
             // Batch fetch HU_PERSON
             List<String> empNos = accounts.stream()
@@ -345,7 +345,7 @@ public class AccountTransferService {
                 String latestMonth = closingEmployeeRepository.findMaxPerformanceMonth();
                 if (latestMonth != null) {
                     Set<String> retiredCodes = new HashSet<>(
-                            closingEmployeeRepository.findRetiredEmployeeCodesByPerformanceMonth(latestMonth));
+                            closingEmployeeRepository.searchEmployeeCodes(latestMonth, true));
                     entities = entities.stream()
                             .filter(e -> !retiredCodes.contains(e.getEmployeeCode()))
                             .collect(Collectors.toCollection(ArrayList::new));
@@ -397,7 +397,7 @@ public class AccountTransferService {
                 for (int i = 0; i < codeList.size(); i += 2000) {
                     List<String> chunk = codeList.subList(i, Math.min(i + 2000, codeList.size()));
                     bankList.addAll(accountTransferMegaNetRepository
-                            .findByPerformanceMonthAndEmployeeCodeIn(performanceMonth, chunk));
+                            .search(performanceMonth, chunk));
                 }
                 bankMap = bankList.stream()
                         .collect(Collectors.toMap(

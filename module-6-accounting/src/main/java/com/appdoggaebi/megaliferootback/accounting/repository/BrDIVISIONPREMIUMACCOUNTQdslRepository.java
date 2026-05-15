@@ -1,6 +1,8 @@
 package com.appdoggaebi.megaliferootback.accounting.repository;
 
 import com.appdoggaebi.megaliferootback.accounting.domain.entity.BrDIVISIONPREMIUMACCOUNT;
+import com.querydsl.core.BooleanBuilder;
+import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;
@@ -18,16 +20,20 @@ public class BrDIVISIONPREMIUMACCOUNTQdslRepository {
         this.queryFactory = new JPAQueryFactory(em);
     }
 
-    public List<BrDIVISIONPREMIUMACCOUNT> findByAccyymm(String accyymm) {
+    public List<BrDIVISIONPREMIUMACCOUNT> search(String accyymm, String cdDivision) {
+        BooleanBuilder conditions = new BooleanBuilder()
+                .and(checkAccyymm(accyymm))
+                .and(checkCdDivision(cdDivision));
         return queryFactory.selectFrom(brDIVISIONPREMIUMACCOUNT)
-                .where(brDIVISIONPREMIUMACCOUNT.accyymm.eq(accyymm))
+                .where(conditions)
                 .fetch();
     }
 
-    public List<BrDIVISIONPREMIUMACCOUNT> findByAccyymmAndCdDivision(String accyymm, String cdDivision) {
-        return queryFactory.selectFrom(brDIVISIONPREMIUMACCOUNT)
-                .where(brDIVISIONPREMIUMACCOUNT.accyymm.eq(accyymm),
-                       brDIVISIONPREMIUMACCOUNT.cdDivision.eq(cdDivision))
-                .fetch();
+    private BooleanExpression checkAccyymm(String accyymm) {
+        return accyymm != null ? brDIVISIONPREMIUMACCOUNT.accyymm.eq(accyymm) : null;
+    }
+
+    private BooleanExpression checkCdDivision(String cdDivision) {
+        return (cdDivision != null && !cdDivision.isEmpty()) ? brDIVISIONPREMIUMACCOUNT.cdDivision.eq(cdDivision) : null;
     }
 }

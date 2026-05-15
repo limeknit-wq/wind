@@ -54,7 +54,7 @@ public class MyPageService {
         log.debug("getMyCommission - employeeCode: {}, from: {}, to: {}",
                 employeeCode, performanceMonthFrom, performanceMonthTo);
         List<CommissionSummaryEmployee> summaries = commissionSummaryEmployeeRepository
-                .findByEmployeeCodeAndPerformanceMonthBetween(employeeCode, performanceMonthFrom, performanceMonthTo);
+                .searchByRange(employeeCode, performanceMonthFrom, performanceMonthTo);
         return summaries.stream().map(s -> {
             Map<String, Object> map = new HashMap<>();
             map.put("performanceMonth", s.getPerformanceMonth());
@@ -76,7 +76,7 @@ public class MyPageService {
         Employee employee = employeeRepository.findById(employeeCode).orElse(null);
         if (employee == null || employee.getHeadquartersCode() == null) return List.of();
         List<CommissionSummaryEmployee> summaries = commissionSummaryEmployeeRepository
-                .findByEmployeeCodeAndPerformanceMonthBetween(employeeCode, performanceMonthFrom, performanceMonthTo);
+                .searchByRange(employeeCode, performanceMonthFrom, performanceMonthTo);
         return summaries.stream().map(s -> {
             Map<String, Object> map = new HashMap<>();
             map.put("performanceMonth", s.getPerformanceMonth());

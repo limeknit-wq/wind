@@ -35,10 +35,11 @@ public class EducationController {
     @GetMapping("/completion")
     public ResponseEducationCompletionPage getCompletionStatus(
             @RequestParam(required = false) String storeCode,
+            @RequestParam(required = false) Integer educationCourseSerialNumber,
             @RequestParam(required = false) String startDate,
             @RequestParam(required = false) String endDate,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "100") int size) {
-        return educationService.searchCompletionsResponse(storeCode, startDate, endDate, page, size);
+        return educationService.searchCompletionsResponse(storeCode, educationCourseSerialNumber, startDate, endDate, page, size);
     }
 }

@@ -2,6 +2,7 @@ package com.appdoggaebi.megaliferootback.compliance.repository;
 
 import com.appdoggaebi.megaliferootback.compliance.domain.entity.RiskGOContractMMaintenance;
 import com.querydsl.core.BooleanBuilder;
+import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;
@@ -20,20 +21,24 @@ public class RiskGOContractMMaintenanceQdslRepository {
     }
 
     public List<RiskGOContractMMaintenance> search(String baseMonth, String progressStatus, String employeeCode) {
-        BooleanBuilder builder = new BooleanBuilder();
-
-        if (baseMonth != null && !baseMonth.isEmpty()) {
-            builder.and(riskGOContractMMaintenance.baseMonth.eq(baseMonth));
-        }
-        if (progressStatus != null && !progressStatus.isEmpty()) {
-            builder.and(riskGOContractMMaintenance.progressStatus.eq(progressStatus));
-        }
-        if (employeeCode != null && !employeeCode.isEmpty()) {
-            builder.and(riskGOContractMMaintenance.relatedEmployeeCode.eq(employeeCode));
-        }
-
+        BooleanBuilder conditions = new BooleanBuilder()
+                .and(checkBaseMonth(baseMonth))
+                .and(checkProgressStatus(progressStatus))
+                .and(checkEmployeeCode(employeeCode));
         return queryFactory.selectFrom(riskGOContractMMaintenance)
-                .where(builder)
+                .where(conditions)
                 .fetch();
+    }
+
+    private BooleanExpression checkBaseMonth(String baseMonth) {
+        return (baseMonth != null && !baseMonth.isEmpty()) ? riskGOContractMMaintenance.baseMonth.eq(baseMonth) : null;
+    }
+
+    private BooleanExpression checkProgressStatus(String progressStatus) {
+        return (progressStatus != null && !progressStatus.isEmpty()) ? riskGOContractMMaintenance.progressStatus.eq(progressStatus) : null;
+    }
+
+    private BooleanExpression checkEmployeeCode(String employeeCode) {
+        return (employeeCode != null && !employeeCode.isEmpty()) ? riskGOContractMMaintenance.relatedEmployeeCode.eq(employeeCode) : null;
     }
 }

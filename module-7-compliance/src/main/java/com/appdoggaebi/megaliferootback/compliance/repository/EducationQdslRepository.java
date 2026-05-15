@@ -2,10 +2,13 @@ package com.appdoggaebi.megaliferootback.compliance.repository;
 
 import com.appdoggaebi.megaliferootback.compliance.domain.entity.RiskEducationCourseCompletionStatus2Master;
 import com.appdoggaebi.megaliferootback.compliance.domain.entity.RiskEducationCourseCompletionStatus2Detail;
+import com.querydsl.core.BooleanBuilder;
+import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;
 
+import java.util.Collection;
 import java.util.List;
 
 import static com.appdoggaebi.megaliferootback.compliance.domain.entity.QRiskEducationCourseCompletionStatus2Master.riskEducationCourseCompletionStatus2Master;
@@ -20,19 +23,50 @@ public class EducationQdslRepository {
         this.queryFactory = new JPAQueryFactory(em);
     }
 
-    public List<RiskEducationCourseCompletionStatus2Master> findAllMasters() {
-        return queryFactory.selectFrom(riskEducationCourseCompletionStatus2Master).fetch();
-    }
-
-    public List<RiskEducationCourseCompletionStatus2Master> findMasterBySerialNumber(Integer masterSerialNumber) {
+    /** 교육시작일(education2) BETWEEN + 교육과정명 LIKE + 마스터일련번호 필터 */
+    public List<RiskEducationCourseCompletionStatus2Master> searchMasters(
+            String startDate, String endDate, String educationCourseName, Integer masterSerialNumber) {
+        BooleanBuilder conditions = new BooleanBuilder()
+                .and(checkStartDate(startDate))
+                .and(checkEndDate(endDate))
+                .and(checkCourseName(educationCourseName))
+                .and(checkMasterSerialNumber(masterSerialNumber));
         return queryFactory.selectFrom(riskEducationCourseCompletionStatus2Master)
-                .where(riskEducationCourseCompletionStatus2Master.masterSerialNumber.eq(masterSerialNumber))
+                .where(conditions)
                 .fetch();
     }
 
-    public List<RiskEducationCourseCompletionStatus2Detail> findDetailByMasterSerialNumberIn(List<Integer> masterSerialNumbers) {
+    /** 마스터일련번호 IN (?) — detail 테이블 조회 */
+    public List<RiskEducationCourseCompletionStatus2Detail> searchDetails(Collection<Integer> masterSerialNumbers) {
+        BooleanBuilder conditions = new BooleanBuilder()
+                .and(checkMasterSerialNumbers(masterSerialNumbers));
         return queryFactory.selectFrom(riskEducationCourseCompletionStatus2Detail)
-                .where(riskEducationCourseCompletionStatus2Detail.masterSerialNumber.in(masterSerialNumbers))
+                .where(conditions)
                 .fetch();
+    }
+
+    private BooleanExpression checkStartDate(String startDate) {
+        return (startDate != null && !startDate.isEmpty())
+                ? riskEducationCourseCompletionStatus2Master.education2.goe(startDate) : null;
+    }
+
+    private BooleanExpression checkEndDate(String endDate) {
+        return (endDate != null && !endDate.isEmpty())
+                ? riskEducationCourseCompletionStatus2Master.education2.loe(endDate) : null;
+    }
+
+    private BooleanExpression checkCourseName(String educationCourseName) {
+        return (educationCourseName != null && !educationCourseName.isEmpty())
+                ? riskEducationCourseCompletionStatus2Master.educationCourseName.contains(educationCourseName) : null;
+    }
+
+    private BooleanExpression checkMasterSerialNumber(Integer masterSerialNumber) {
+        return masterSerialNumber != null
+                ? riskEducationCourseCompletionStatus2Master.masterSerialNumber.eq(masterSerialNumber) : null;
+    }
+
+    private BooleanExpression checkMasterSerialNumbers(Collection<Integer> masterSerialNumbers) {
+        return (masterSerialNumbers != null && !masterSerialNumbers.isEmpty())
+                ? riskEducationCourseCompletionStatus2Detail.masterSerialNumber.in(masterSerialNumbers) : null;
     }
 }
