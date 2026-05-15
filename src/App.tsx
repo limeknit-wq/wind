@@ -17,6 +17,7 @@ import PlannerClaimRequest from './pages/fc/PlannerClaimRequest';
 import PlannerReport from './pages/fc/PlannerReport';
 import PlannerNotice from './pages/fc/PlannerNotice';
 import PlannerCustomers from './pages/fc/PlannerCustomers';
+import PlannerCustomerDetail from './pages/fc/PlannerCustomerDetail';
 import PlannerEducation from './pages/fc/PlannerEducation';
 import PlannerEducationMyClassroom from './pages/fc/PlannerEducationMyClassroom';
 import PlannerEducationLayout from './components/layout/PlannerEducationLayout';

@@ -8528,7 +8528,7 @@ input.has-value {
 .fcc-progress-badge {
   display: inline-block;
   padding: 2px 8px;
-  border-radius: 2px;
+  border-radius: 4px;
   font-size: 12px;
   font-weight: 600;
 }
@@ -15152,6 +15152,21 @@ input.has-value {
   transition: opacity 0.15s;
 }
 .fcnd-file-item:hover { opacity: 0.8; }
+
+.fcnd-zip-btn {
+  align-self: flex-start;
+  padding: 6px 14px;
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--text-on-accent);
+  border: none;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  margin-top: 8px;
+  transition: opacity 0.15s;
+}
+.fcnd-zip-btn:hover { opacity: 0.85; }
 /* Prev / Next nav rows */
 .fcnd-nav {
   display: flex;
@@ -15563,6 +15578,505 @@ input.has-value {
 }
 .fcnw-add-file-btn:hover { background: #1e1e2e; border-color: #6c72ff; }
 
+.fcnw-checkbox {
+  width: 16px;
+  height: 16px;
+  accent-color: #6c72ff;
+  cursor: pointer;
+}
+
+/* === FC Notice Write: Light mode overrides =========================== */
+[data-theme="light"] .fcnw-page {
+  background: #F8F9FA;
+  color: #1C1C1C;
+}
+
+[data-theme="light"] .fcnw-topbar {
+  background: #FFFFFF;
+  border-bottom-color: #DBDBDE;
+}
+
+[data-theme="light"] .fcnw-back-arrow {
+  color: #696969;
+}
+
+[data-theme="light"] .fcnw-back-arrow:hover {
+  background: rgba(28, 28, 28, 0.06);
+  color: #1C1C1C;
+}
+
+[data-theme="light"] .fcn-breadcrumb-home,
+[data-theme="light"] .fcc-breadcrumb-home {
+  color: #989898;
+}
+
+[data-theme="light"] .fcn-breadcrumb-home:hover,
+[data-theme="light"] .fcc-breadcrumb-home:hover {
+  color: #1C1C1C;
+}
+
+[data-theme="light"] .fcn-breadcrumb-sep,
+[data-theme="light"] .fcc-breadcrumb-sep {
+  color: #E3E3E3;
+}
+
+[data-theme="light"] .fcn-breadcrumb-current,
+[data-theme="light"] .fcc-breadcrumb-current {
+  color: #1C1C1C;
+}
+
+[data-theme="light"] .fcnw-save-btn {
+  background: #FFFFFF;
+  border-color: #DBDBDE;
+  color: #696969;
+}
+
+[data-theme="light"] .fcnw-save-btn:hover {
+  background: #F5F5F5;
+  border-color: #FF7033;
+  color: #1C1C1C;
+}
+
+[data-theme="light"] .fcnw-publish-btn {
+  background: #FF7033;
+  color: #FFFFFF;
+}
+
+[data-theme="light"] .fcnw-publish-btn:hover {
+  background: #E55F25;
+}
+
+[data-theme="light"] .fcnw-title-input {
+  border-bottom-color: #DBDBDE;
+  color: #1C1C1C;
+}
+
+[data-theme="light"] .fcnw-title-input::placeholder {
+  color: #989898;
+}
+
+[data-theme="light"] .fcnw-toolbar {
+  border-bottom-color: #DBDBDE;
+}
+
+[data-theme="light"] .fcnw-toolbar-sep {
+  background: #E3E3E3;
+}
+
+[data-theme="light"] .fcnw-tool-btn {
+  color: #696969;
+}
+
+[data-theme="light"] .fcnw-tool-btn:hover {
+  background: #F5F5F5;
+  color: #1C1C1C;
+}
+
+[data-theme="light"] .fcnw-font-size {
+  border-color: #DBDBDE;
+  background: #FFFFFF;
+  color: #1C1C1C;
+}
+
+[data-theme="light"] .fcnw-editor-content {
+  color: #1C1C1C;
+}
+
+[data-theme="light"] .fcnw-editor-content p {
+  color: #1C1C1C;
+}
+
+[data-theme="light"] .fcnw-editor-content h1,
+[data-theme="light"] .fcnw-editor-content h2,
+[data-theme="light"] .fcnw-editor-content h3,
+[data-theme="light"] .fcnw-editor-content li,
+[data-theme="light"] .fcnw-editor-content strong,
+[data-theme="light"] .fcnw-editor-content em,
+[data-theme="light"] .fcnw-editor-content u,
+[data-theme="light"] .fcnw-editor-content s {
+  color: #1C1C1C;
+}
+
+[data-theme="light"] .fcnw-editor-content code {
+  background: rgba(0, 0, 0, 0.06);
+  color: #1C1C1C;
+}
+
+[data-theme="light"] .fcnw-editor-content p.is-editor-empty:first-child::before {
+  color: #989898;
+}
+
+[data-theme="light"] .fcnw-settings-panel {
+  background: #F8F9FA;
+  border-left-color: #DBDBDE;
+}
+
+[data-theme="light"] .fcnw-settings-card {
+  background: #FFFFFF;
+  border-color: #DBDBDE;
+}
+
+[data-theme="light"] .fcnw-settings-title {
+  color: #1C1C1C;
+}
+
+[data-theme="light"] .fcnw-settings-label {
+  color: #696969;
+}
+
+[data-theme="light"] .fcnw-settings-select {
+  background-color: #FFFFFF;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23696969' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  border-color: #DBDBDE;
+  color: #1C1C1C;
+}
+
+[data-theme="light"] .fcnw-settings-select:focus {
+  border-color: #FF7033;
+}
+
+[data-theme="light"] .fcnw-settings-select option {
+  background: #FFFFFF;
+  color: #1C1C1C;
+}
+
+[data-theme="light"] .fcnw-file-card {
+  background: #FFFFFF;
+  border-color: #DBDBDE;
+}
+
+[data-theme="light"] .fcnw-file-card-name {
+  color: #1C1C1C;
+}
+
+[data-theme="light"] .fcnw-file-card-remove {
+  color: #989898;
+}
+
+[data-theme="light"] .fcnw-add-file-btn {
+  border-color: #DBDBDE;
+  color: #696969;
+}
+
+[data-theme="light"] .fcnw-add-file-btn:hover {
+  background: #F5F5F5;
+  border-color: #FF7033;
+  color: #1C1C1C;
+}
+
+[data-theme="light"] .fcnw-checkbox {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid #DBDBDE;
+  border-radius: 4px;
+  background: #FFFFFF;
+  cursor: pointer;
+  position: relative;
+  flex-shrink: 0;
+  margin: 0;
+}
+
+/* === FC Planner-main: Light mode CSS variable overrides ============== */
+/* .planner-main forces dark CSS variables for all FC pages. */
+/* When in light mode, reset those variables to light values so any var(--*) usage flips automatically. */
+[data-theme="light"] .planner-main {
+  color-scheme: light;
+  --bg-primary: #F8F9FA;
+  --bg-secondary: #FFFFFF;
+  --bg-tertiary: #F1F1F1;
+  --bg-header: #FFFFFF;
+  --bg-sidebar: #FFFFFF;
+  --bg-hover: #F5F5F5;
+  --bg-active: #FF7033;
+  --bg-input: #FFFFFF;
+  --bg-table-head: rgba(255, 255, 255, 0.1);
+  --bg-table-foot: #F8F9FA;
+  --bg-selected: rgba(255, 112, 51, 0.1);
+  --text-primary: #1C1C1C;
+  --text-secondary: #696969;
+  --text-muted: #989898;
+  --text-active: #FFFFFF;
+  --text-on-accent: #FFFFFF;
+  --border-primary: #DBDBDE;
+  --border-secondary: #E3E3E3;
+  --border-input: #DBDBDE;
+  --border-table: #DBDBDE;
+  --accent: #FF7033;
+  --accent-hover: #E55F25;
+  --accent-light: rgba(255, 112, 51, 0.1);
+  --accent-subtle: rgba(255, 112, 51, 0.06);
+  --glow-accent: rgba(255, 112, 51, 0.15);
+  --glow-accent-strong: rgba(255, 112, 51, 0.3);
+}
+
+/* === FC Pages: page-level light backgrounds ========================= */
+[data-theme="light"] .fcc-page,
+[data-theme="light"] .fcd,
+[data-theme="light"] .fccart-page,
+[data-theme="light"] .fcs,
+[data-theme="light"] .fce-page,
+[data-theme="light"] .fcia-page,
+[data-theme="light"] .fcclm-page,
+[data-theme="light"] .fccl-page,
+[data-theme="light"] .fcr-page,
+[data-theme="light"] .fch-page {
+  background: #F8F9FA;
+  color: #1C1C1C;
+}
+
+/* === FC Pages: common patterns (cards, tables, tabs) ================= */
+/* Card backgrounds (dark → white) */
+[data-theme="light"] .fcc-card,
+[data-theme="light"] .fcd-card,
+[data-theme="light"] .fcd-infocard,
+[data-theme="light"] .fcdd-card,
+[data-theme="light"] .fccart-card,
+[data-theme="light"] .fcs-card,
+[data-theme="light"] .fce-card,
+[data-theme="light"] .fced-card,
+[data-theme="light"] .fcia-card,
+[data-theme="light"] .fccl-card,
+[data-theme="light"] .fcclm-card,
+[data-theme="light"] .fcr-card,
+[data-theme="light"] .fcm-card,
+[data-theme="light"] .fch-card {
+  background: #FFFFFF;
+  border-color: #DBDBDE;
+  color: #1C1C1C;
+}
+
+/* Tables — header + body */
+[data-theme="light"] .fcc-table-wrap {
+  background: #FFFFFF;
+  border-color: #DBDBDE;
+}
+[data-theme="light"] .fcc-th,
+[data-theme="light"] .fcd-th,
+[data-theme="light"] .fce-th,
+[data-theme="light"] .fccl-th,
+[data-theme="light"] .fcr-th {
+  background: rgba(255, 255, 255, 0.1);
+  color: #696969;
+  font-weight: 500;
+  border-bottom-color: #DBDBDE;
+}
+[data-theme="light"] .fcc-tr,
+[data-theme="light"] .fcd-tr,
+[data-theme="light"] .fce-tr,
+[data-theme="light"] .fccl-tr,
+[data-theme="light"] .fcr-tr {
+  border-bottom-color: #DBDBDE;
+}
+[data-theme="light"] .fcc-tr:hover,
+[data-theme="light"] .fcd-tr:hover,
+[data-theme="light"] .fce-tr:hover,
+[data-theme="light"] .fccl-tr:hover,
+[data-theme="light"] .fcr-tr:hover {
+  background: #F5F5F5;
+}
+[data-theme="light"] .fcc-td,
+[data-theme="light"] .fcd-td,
+[data-theme="light"] .fce-td,
+[data-theme="light"] .fccl-td,
+[data-theme="light"] .fcr-td {
+  color: #1C1C1C;
+}
+
+/* Titles / subtitles */
+[data-theme="light"] .fcc-title,
+[data-theme="light"] .fcd-title,
+[data-theme="light"] .fcs-title,
+[data-theme="light"] .fce-title,
+[data-theme="light"] .fcia-title,
+[data-theme="light"] .fccl-title,
+[data-theme="light"] .fcr-title,
+[data-theme="light"] .fch-title {
+  color: #1C1C1C;
+}
+[data-theme="light"] .fcc-subtitle,
+[data-theme="light"] .fcd-subtitle,
+[data-theme="light"] .fcs-subtitle,
+[data-theme="light"] .fce-subtitle,
+[data-theme="light"] .fcia-subtitle,
+[data-theme="light"] .fccl-subtitle,
+[data-theme="light"] .fcr-subtitle,
+[data-theme="light"] .fch-subtitle {
+  color: #989898;
+}
+
+/* Tab patterns (reusing notice tab styling pattern) */
+[data-theme="light"] .fcc-tab,
+[data-theme="light"] .fcd-tab,
+[data-theme="light"] .fce-tab,
+[data-theme="light"] .fcs-tab {
+  background: #FFFFFF;
+  border-color: #E3E3E3;
+  color: #696969;
+}
+[data-theme="light"] .fcc-tab--active,
+[data-theme="light"] .fcd-tab--active,
+[data-theme="light"] .fce-tab--active,
+[data-theme="light"] .fcs-tab--active {
+  background: #FF7033;
+  border-color: #FF7033;
+  color: #FFFFFF;
+}
+
+/* === FC Customers: Light mode overrides ============================== */
+[data-theme="light"] .fcc-filter-bar {
+  background: #FFFFFF;
+  border-color: #E3E3E3;
+}
+
+[data-theme="light"] .fcc-filter-bar {
+  gap: 16px;
+}
+
+[data-theme="light"] .fcc-filter-top {
+  padding-bottom: 16px;
+  border-bottom: 1px solid #E3E3E3;
+}
+
+[data-theme="light"] .fcc-progress-badge--main {
+  background: #C2DFFA;
+  color: #3B5086;
+}
+
+[data-theme="light"] .fcc-progress-badge--sub {
+  background: #FFADAD;
+  color: #A90000;
+}
+
+[data-theme="light"] .fcc-progress-badge--consult {
+  background: #D8F3D9;
+  color: #3C885E;
+}
+
+[data-theme="light"] .fcc-progress-badge--pending {
+  background: #C2CAD2;
+  color: #5A647E;
+}
+
+[data-theme="light"] .fcc-table-footer {
+  border-top-color: #DBDBDE;
+}
+
+[data-theme="light"] .fcc-total-label {
+  color: #989898;
+}
+
+[data-theme="light"] .fcc-total-label strong {
+  color: #1C1C1C;
+}
+
+[data-theme="light"] .fcc-page-btn {
+  color: #696969;
+}
+
+[data-theme="light"] .fcc-page-btn:hover:not(:disabled) {
+  background: #F5F5F5;
+  color: #1C1C1C;
+}
+
+[data-theme="light"] .fcc-page-btn--active {
+  background: #FF7033;
+  border-color: #FF7033;
+  color: #FFFFFF;
+}
+
+[data-theme="light"] .fcc-page-btn--nav {
+  color: #696969;
+}
+
+[data-theme="light"] .fcc-filter-search-input {
+  background: #FFFFFF;
+  border-color: #DBDBDE;
+  color: #1C1C1C;
+}
+
+[data-theme="light"] .fcc-filter-search-input::placeholder {
+  color: #989898;
+}
+
+[data-theme="light"] .fcc-filter-search-input:focus {
+  border-color: #DBDBDE;
+}
+
+[data-theme="light"] .fcc-filter-search-icon {
+  color: #696969;
+}
+
+[data-theme="light"] .fcc-chip {
+  background: #FFFFFF;
+  border-color: #E3E3E3;
+  color: #696969;
+  font-weight: 500;
+}
+
+[data-theme="light"] .fcc-chip:hover {
+  background: #F5F5F5;
+  color: #1C1C1C;
+}
+
+[data-theme="light"] .fcc-chip--active {
+  background: #FF7033;
+  border-color: #FF7033;
+  color: #FFFFFF;
+  font-weight: 700;
+}
+
+[data-theme="light"] .fcc-dropdown {
+  background: #FFFFFF;
+  border-color: #DBDBDE;
+  color: #696969;
+}
+
+[data-theme="light"] .fcc-dropdown:hover {
+  border-color: #FF7033;
+  color: #1C1C1C;
+}
+
+[data-theme="light"] .fcc-excel-btn--download {
+  background: #FFFFFF;
+  border-color: #22C584;
+  color: #22C584;
+}
+
+[data-theme="light"] .fcc-excel-btn--download:hover {
+  background: rgba(34, 197, 132, 0.08);
+  color: #22C584;
+}
+
+[data-theme="light"] .fcc-excel-btn--upload {
+  background: #FFFFFF;
+  border-color: #CACACA;
+  color: #1C1C1C;
+}
+
+[data-theme="light"] .fcc-excel-btn--upload:hover {
+  background: #F5F5F5;
+  color: #1C1C1C;
+}
+
+[data-theme="light"] .fcnw-checkbox:checked {
+  background: #FF7033;
+  border-color: #FF7033;
+}
+
+[data-theme="light"] .fcnw-checkbox:checked::after {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 0;
+  width: 5px;
+  height: 9px;
+  border: solid #FFFFFF;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
 /* ============================================================
  * Inquiry List (fci-)
  * ============================================================ */
@@ -15912,8 +16426,9 @@ input.has-value {
 .fcid-body {
   padding: 24px 0;
 }
-.fcid-body--last {
-  padding-bottom: 8px;
+/* inquiry detail의 첨부파일 박스: .fcid-card 안에 들어 있을 땐 카드 margin이 없으므로 padding-bottom 8 → 24로 복원 */
+.fcid-card .fcnd-files {
+  padding-bottom: 24px;
 }
 .fcid-line {
   margin: 0;
@@ -20364,7 +20879,7 @@ input.has-value {
 
 [data-theme="light"] .fc-topbar-search-input {
   background: #FFFFFF;
-  border-color: #E3E3E3;
+  border-color: #DBDBDE;
   border-radius: 20px;
   height: 40px;
   color: #1C1C1C;
@@ -20378,7 +20893,7 @@ input.has-value {
 }
 
 [data-theme="light"] .fc-topbar-search-input:focus {
-  border-color: #E3E3E3;
+  border-color: #DBDBDE;
 }
 
 [data-theme="light"] .fc-topbar-search-icon {
@@ -20762,6 +21277,16 @@ input.has-value {
 [data-theme="light"] .fcnd-list-btn:hover {
   background: rgba(255, 194, 151, 0.32);
   border-color: transparent;
+}
+
+[data-theme="light"] .fcnd-zip-btn {
+  background: #FF7033;
+  color: #FFFFFF;
+}
+
+[data-theme="light"] .fcnd-zip-btn:hover {
+  background: #E55F25;
+  opacity: 1;
 }
 
 .fc-pageheader-right {

@@ -269,18 +269,7 @@ export default function PlannerNoticeDetail() {
                 {notice.files.length > 1 && (
                   <button
                     type="button"
-                    style={{
-                      alignSelf: 'flex-start',
-                      padding: '6px 14px',
-                      borderRadius: 6,
-                      background: 'var(--accent)',
-                      color: 'var(--text-on-accent)',
-                      border: 'none',
-                      cursor: 'pointer',
-                      fontSize: 13,
-                      fontWeight: 600,
-                      marginTop: 8,
-                    }}
+                    className="fcnd-zip-btn"
                     onClick={async () => {
                       try {
                         const res = await plannerApi.notice.fileDownloadAll(noticeId);
@@ -299,30 +288,30 @@ export default function PlannerNoticeDetail() {
           )}
         </div>
 
-        {/* 카드 아래 구분선 (첨부파일/본문 끝과 이전·다음글 사이) */}
-        <div className="fcid-divider" />
+        {(notice.next || notice.prev) && (
+          <>
+            {/* 카드 아래 구분선 (첨부파일/본문 끝과 이전·다음글 사이) */}
+            <div className="fcid-divider" />
 
-        {/* Prev / Next Navigation — 다음글이 위, 이전글이 아래(배경 강조) */}
-        <div className="fcnd-nav">
-          {notice.next ? (
-            <div className="fcnd-nav-row fcnd-nav-row--next" onClick={() => navigate(`/planner/notice/${notice.next!.id}`)}>
-              <span className="fcnd-nav-label">다음글</span>
-              <span className="fcnd-nav-sep">|</span>
-              <span className="fcnd-nav-title">{notice.next.title}</span>
+            {/* Prev / Next Navigation — 다음글이 위, 이전글이 아래(배경 강조) */}
+            <div className="fcnd-nav">
+              {notice.next && (
+                <div className="fcnd-nav-row fcnd-nav-row--next" onClick={() => navigate(`/planner/notice/${notice.next!.id}`)}>
+                  <span className="fcnd-nav-label">다음글</span>
+                  <span className="fcnd-nav-sep">|</span>
+                  <span className="fcnd-nav-title">{notice.next.title}</span>
+                </div>
+              )}
+              {notice.prev && (
+                <div className="fcnd-nav-row fcnd-nav-row--prev" onClick={() => navigate(`/planner/notice/${notice.prev!.id}`)}>
+                  <span className="fcnd-nav-label">이전글</span>
+                  <span className="fcnd-nav-sep">|</span>
+                  <span className="fcnd-nav-title">{notice.prev.title}</span>
+                </div>
+              )}
             </div>
-          ) : (
-            <div className="fcnd-nav-row fcnd-nav-row--empty" />
-          )}
-          {notice.prev ? (
-            <div className="fcnd-nav-row fcnd-nav-row--prev" onClick={() => navigate(`/planner/notice/${notice.prev!.id}`)}>
-              <span className="fcnd-nav-label">이전글</span>
-              <span className="fcnd-nav-sep">|</span>
-              <span className="fcnd-nav-title">{notice.prev.title}</span>
-            </div>
-          ) : (
-            <div className="fcnd-nav-row fcnd-nav-row--empty" />
-          )}
-        </div>
+          </>
+        )}
 
         {/* Back to list */}
         <div className="fcnd-back-to-list">

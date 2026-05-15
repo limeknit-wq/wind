@@ -174,13 +174,15 @@ function formatBirth(b?: string): string {
 }
 
 function buildSections(saju?: SajuResult): SajuSection[] {
-  if (!saju) return PLACEHOLDER_SECTIONS;
+  // Gemini 호출 실패/응답 비정상 시 saju 자체가 부분적일 수 있어 saju.saju 까지 가드.
+  if (!saju || !saju.saju) return PLACEHOLDER_SECTIONS;
+  const s = saju.saju;
   return [
-    { key: 'general', title: '종합 운세', body: saju.saju.general },
-    { key: 'health', title: '건강 운', body: saju.saju.health },
-    { key: 'business', title: '사업 운', body: saju.saju.business },
-    { key: 'finance', title: '금전 운', body: saju.saju.finance },
-    { key: 'love', title: '연애 운', body: saju.saju.love },
+    { key: 'general', title: '종합 운세', body: s.general ?? '-' },
+    { key: 'health', title: '건강 운', body: s.health ?? '-' },
+    { key: 'business', title: '사업 운', body: s.business ?? '-' },
+    { key: 'finance', title: '금전 운', body: s.finance ?? '-' },
+    { key: 'love', title: '연애 운', body: s.love ?? '-' },
   ];
 }
 

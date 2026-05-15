@@ -311,11 +311,11 @@ export default function PlannerNoticeWrite() {
               <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', userSelect: 'none' }}>
                 <input
                   type="checkbox"
+                  className="fcnw-checkbox"
                   checked={isImportant}
                   onChange={(e) => setIsImportant(e.target.checked)}
-                  style={{ width: 16, height: 16, accentColor: 'var(--accent)' }}
                 />
-                <span style={{ color: 'var(--text-primary)', fontSize: 14 }}>
+                <span style={{ fontSize: 14 }}>
                   중요공지 설정 여부(상단 고정)
                 </span>
               </label>

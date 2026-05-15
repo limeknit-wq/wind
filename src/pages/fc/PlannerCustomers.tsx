@@ -24,7 +24,7 @@ import {
 import { PlannerTopBar, PlannerPageHeader, FcModal } from '../../components/fc';
 
 /* ── Types ── */
-interface Customer {
+export interface Customer {
   id: number;
   status: 'active' | 'inactive';
   name: string;
@@ -37,7 +37,7 @@ interface Customer {
 }
 
 /* ── Static Data ── */
-const CUSTOMERS: Customer[] = [
+export const CUSTOMERS: Customer[] = [
   { id: 1, status: 'active', name: '윤지혜', registeredAt: '2025-12-01 11:43', phone: '010-6678-2608', address: '경기 의정부시 호암로 256 신일유토빌 113동 102호', dbType: '지문적성', manager: '양예지', consultDate: '2025-12-01 11:43' },
   { id: 2, status: 'active', name: '박준서', registeredAt: '2025-11-28 09:15', phone: '010-3421-8897', address: '서울 강남구 테헤란로 152 (역삼동)', dbType: '암보험', manager: '김민재', consultDate: '2025-11-30 14:00' },
   { id: 3, status: 'active', name: '이소연', registeredAt: '2025-11-25 16:32', phone: '010-9812-3305', address: '인천 남동구 구월동 1234 (구월아이파크)', dbType: '운전자보험', manager: '양예지', consultDate: '2025-11-27 10:30' },
@@ -45,15 +45,15 @@ const CUSTOMERS: Customer[] = [
   { id: 5, status: 'active', name: '한수진', registeredAt: '2025-11-18 11:05', phone: '010-2234-6690', address: '대전 유성구 대학로 99 (궁동)', dbType: '지문적성', manager: '김민재', consultDate: '2025-11-20 09:00' },
 ];
 
-const FILTER_CHIPS = ['전체 고객', '정상 계약', '보상 진행 중', '수납 대기', '가망 고객', '장기 고객'] as const;
+const FILTER_CHIPS = ['전체', '정상 계약', '보상 진행 중', '수납 대기', '가망 고객', '장기 고객'] as const;
 type FilterChip = (typeof FILTER_CHIPS)[number];
 
 const TOTAL_COUNT = 1248;
 
-type CustomerDetailTab = 'consult' | 'memo' | 'admin';
+export type CustomerDetailTab = 'consult' | 'memo' | 'admin';
 
 /* ── 메모 타입 ── */
-interface MemoItem {
+export interface MemoItem {
   id: string;
   text: string;
   date: string;
@@ -524,7 +524,7 @@ function CustomerDetailModal({
 /* ── Main Component ── */
 export default function PlannerCustomers() {
   const navigate = useNavigate();
-  const [activeChip, setActiveChip] = useState<FilterChip>('전체 고객');
+  const [activeChip, setActiveChip] = useState<FilterChip>('전체');
   const [searchValue, setSearchValue] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const totalPages = 12;
