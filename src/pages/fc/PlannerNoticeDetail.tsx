@@ -233,7 +233,7 @@ export default function PlannerNoticeDetail() {
 
           {/* Body — TipTap HTML 출력. DOMPurify로 sanitize 후 렌더링 */}
           <div
-            className="fcnd-body fcnd-body--rich"
+            className={`fcnd-body fcnd-body--rich${notice.files && notice.files.length > 0 ? '' : ' fcnd-body--no-files'}`}
             dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(notice.content) }}
           />
 

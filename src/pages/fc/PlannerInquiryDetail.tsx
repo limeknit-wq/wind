@@ -367,34 +367,50 @@ export default function PlannerInquiryDetail() {
       />
 
       <div className="fcn-content">
-        {/* 상단: 뒤로가기 + 본인 글이면 우측에 수정/삭제 */}
+        {/* 상단: 뒤로가기 + (관리자/본인) 액션 */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, flexWrap: 'wrap', gap: 12 }}>
           <div className="fcid-back" style={{ margin: 0 }} onClick={() => navigate('/planner/inquiry')}>
             <span className="fcid-back-icon"><ArrowLeftIcon /></span>
             <span className="fcid-back-text">뒤로 가기</span>
           </div>
-          {inquiry.isMine && (
-            <div style={{ display: 'flex', gap: 4 }}>
+          <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+            {inquiry.isMine && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setEditOpen(true)}
+                  title="수정"
+                  aria-label="수정"
+                  style={iconBtnStyle}
+                >
+                  <PenIcon size={18} />
+                </button>
+                <button
+                  type="button"
+                  onClick={handleDelete}
+                  title="삭제"
+                  aria-label="삭제"
+                  style={iconBtnStyle}
+                >
+                  <TrashIcon size={18} />
+                </button>
+              </>
+            )}
+            {isAdmin && !inquiry.reply && (
               <button
                 type="button"
-                onClick={() => setEditOpen(true)}
-                title="수정"
-                aria-label="수정"
-                style={iconBtnStyle}
+                className="fcn-register-btn"
+                style={{ minWidth: 'auto' }}
+                onClick={() => setReplyOpen(true)}
               >
-                <PenIcon size={18} />
+                <span
+                  className="fcn-register-btn-icon"
+                  style={{ WebkitMaskImage: 'url(/header/plus_button.svg)', maskImage: 'url(/header/plus_button.svg)' }}
+                />
+                답변 작성
               </button>
-              <button
-                type="button"
-                onClick={handleDelete}
-                title="삭제"
-                aria-label="삭제"
-                style={iconBtnStyle}
-              >
-                <TrashIcon size={18} />
-              </button>
-            </div>
-          )}
+            )}
+          </div>
         </div>
 
         <div className="fcid-card">
@@ -421,7 +437,7 @@ export default function PlannerInquiryDetail() {
 
           <div className="fcid-divider" />
 
-          <div className="fcid-body">
+          <div className={`fcid-body${inquiry.images.length === 0 && !inquiry.reply ? ' fcid-body--last' : ''}`}>
             {inquiry.content.split('\n').map((line, i) => (
               <p key={i} className="fcid-line">{line || '\u00A0'}</p>
             ))}
@@ -486,7 +502,7 @@ export default function PlannerInquiryDetail() {
             </>
           )}
 
-          <div className="fcid-divider" />
+          {inquiry.reply && <div className="fcid-divider" />}
 
           {inquiry.reply ? (
             <>
@@ -516,23 +532,6 @@ export default function PlannerInquiryDetail() {
               </div>
               <div className="fcid-divider" />
             </>
-          ) : isAdmin ? (
-            <div style={{ padding: '24px', textAlign: 'center' }}>
-              <button
-                onClick={() => setReplyOpen(true)}
-                style={{
-                  padding: '10px 24px',
-                  borderRadius: 8,
-                  background: 'var(--accent)',
-                  color: 'var(--text-on-accent)',
-                  border: 'none',
-                  cursor: 'pointer',
-                  fontWeight: 600,
-                }}
-              >
-                답변 작성
-              </button>
-            </div>
           ) : null}
         </div>
 
