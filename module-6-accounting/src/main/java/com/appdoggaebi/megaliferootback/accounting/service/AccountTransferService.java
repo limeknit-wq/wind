@@ -23,7 +23,7 @@ import com.appdoggaebi.megaliferootback.commission.repository.PayCommissionAccou
 import com.appdoggaebi.megaliferootback.system.repository.SyClosingEmployeeMasterQdslRepository;
 import com.appdoggaebi.megaliferootback.common.domain.entity.HuPERSON;
 import com.appdoggaebi.megaliferootback.common.repository.HuPERSONRepository;
-import com.appdoggaebi.megaliferootback.common.service.OrgFilterService;
+import com.appdoggaebi.megaliferootback.system.service.ClosingDataCacheService;
 import com.appdoggaebi.megaliferootback.hr.domain.entity.StoreMaster;
 import com.appdoggaebi.megaliferootback.hr.repository.StoreMasterQdslRepository;
 import lombok.RequiredArgsConstructor;
@@ -48,7 +48,7 @@ public class AccountTransferService {
     private final CommissionSummaryEmployeeMegaNetQdslRepository commissionSummaryRepository;
     private final PayCommissionAccountTransferMegaNetQdslRepository accountTransferMegaNetRepository;
     private final SyClosingEmployeeMasterQdslRepository closingEmployeeRepository;
-    private final OrgFilterService orgFilterService;
+    private final ClosingDataCacheService closingDataCacheService;
 
     /**
      * FC계좌이체 목록 조회 (필터 조건 적용)
@@ -461,6 +461,6 @@ public class AccountTransferService {
      * BFS로 하위 조직 코드 전체 조회 (FP입금계좌 등 기존 메서드용)
      */
     private Set<String> findDescendantStoreCodes(String parentStoreCode) {
-        return orgFilterService.findAllChildStoreCodes(parentStoreCode);
+        return closingDataCacheService.getAllChildStoreCodes(parentStoreCode);
     }
 }

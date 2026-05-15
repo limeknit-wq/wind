@@ -8,6 +8,7 @@ import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -34,14 +35,16 @@ public class RiskComplaintManagementQdslRepository {
     }
 
     public List<RiskComplaintManagement> search(String status, String complaintCategory,
-            String employeeCode, String startDate, String endDate, String keyword) {
+            String employeeCode, String startDate, String endDate, String keyword,
+            Collection<String> orgEmployeeCodes) {
         BooleanBuilder conditions = new BooleanBuilder()
                 .and(checkStatus(status))
                 .and(checkComplaintCategory(complaintCategory))
                 .and(checkEmployeeCode(employeeCode))
                 .and(checkStartDate(startDate))
                 .and(checkEndDate(endDate))
-                .and(checkKeyword(keyword));
+                .and(checkKeyword(keyword))
+                .and(checkOrgEmployeeCodes(orgEmployeeCodes));
         return queryFactory.selectFrom(riskComplaintManagement)
                 .where(conditions)
                 .fetch();
@@ -74,6 +77,13 @@ public class RiskComplaintManagementQdslRepository {
     private BooleanExpression checkEndDate(String endDate) {
         return (endDate != null && !endDate.isEmpty())
                 ? riskComplaintManagement.receptionDate.loe(endDate) : null;
+    }
+
+    /** 조직필터: relatedEmployeeCode OR employeeCode IN orgEmployeeCodes */
+    private BooleanExpression checkOrgEmployeeCodes(Collection<String> codes) {
+        if (codes == null || codes.isEmpty()) return null;
+        return riskComplaintManagement.relatedEmployeeCode.in(codes)
+                .or(riskComplaintManagement.employeeCode.in(codes));
     }
 
     private BooleanExpression checkKeyword(String keyword) {

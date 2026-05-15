@@ -7,6 +7,7 @@ import com.querydsl.jpa.impl.JPAQueryFactory;
 import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;
 
+import java.util.Collection;
 import java.util.List;
 
 import static com.appdoggaebi.megaliferootback.commission.domain.entity.QCommissionSummaryEmployee.commissionSummaryEmployee;
@@ -31,6 +32,24 @@ public class CommissionSummaryEmployeeQdslRepository {
             String subBranchCode,
             String centerCode,
             String teamCode) {
+        return search(performanceMonth, employeeCode, headquartersCode, branchCode,
+                subBranchCode, centerCode, teamCode, null, null, null);
+    }
+
+    /**
+     * 확장 검색 — 조직필터(headquartersCodes OR orgEmployeeCodes) + 지급제외
+     */
+    public List<CommissionSummaryEmployee> search(
+            String performanceMonth,
+            String employeeCode,
+            String headquartersCode,
+            String branchCode,
+            String subBranchCode,
+            String centerCode,
+            String teamCode,
+            Collection<String> orgEmployeeCodes,
+            Collection<String> headquartersCodes,
+            Boolean excludeZeroPayment) {
 
         BooleanBuilder conditions = new BooleanBuilder()
                 .and(checkPerformanceMonth(performanceMonth))
@@ -39,7 +58,9 @@ public class CommissionSummaryEmployeeQdslRepository {
                 .and(checkBranchCode(branchCode))
                 .and(checkSubBranchCode(subBranchCode))
                 .and(checkCenterCode(centerCode))
-                .and(checkTeamCode(teamCode));
+                .and(checkTeamCode(teamCode))
+                .and(checkOrgFilter(orgEmployeeCodes, headquartersCodes))
+                .and(checkExcludeZeroPayment(excludeZeroPayment));
         return queryFactory.selectFrom(commissionSummaryEmployee)
                 .where(conditions).fetch();
     }
@@ -87,6 +108,24 @@ public class CommissionSummaryEmployeeQdslRepository {
 
     private BooleanExpression checkTeamCode(String teamCode) {
         return teamCode != null ? commissionSummaryEmployee.teamCode.eq(teamCode) : null;
+    }
+
+    /** 조직필터: headquartersCode IN OR employeeCode IN (OR 조건) */
+    private com.querydsl.core.types.Predicate checkOrgFilter(Collection<String> orgEmployeeCodes, Collection<String> headquartersCodes) {
+        boolean hasEmp = orgEmployeeCodes != null && !orgEmployeeCodes.isEmpty();
+        boolean hasHq = headquartersCodes != null && !headquartersCodes.isEmpty();
+        if (!hasEmp && !hasHq) return null;
+        BooleanBuilder or = new BooleanBuilder();
+        if (hasHq) or.or(commissionSummaryEmployee.headquartersCode.in(headquartersCodes));
+        if (hasEmp) or.or(commissionSummaryEmployee.employeeCode.in(orgEmployeeCodes));
+        return or;
+    }
+
+    private BooleanExpression checkExcludeZeroPayment(Boolean exclude) {
+        return Boolean.TRUE.equals(exclude)
+                ? commissionSummaryEmployee.actualPayment.isNotNull()
+                    .and(commissionSummaryEmployee.actualPayment.ne(0L))
+                : null;
     }
 
     private BooleanExpression checkPerformanceMonthBetween(String startMonth, String endMonth) {

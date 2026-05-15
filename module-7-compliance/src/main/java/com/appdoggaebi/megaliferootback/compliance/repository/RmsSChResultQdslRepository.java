@@ -7,6 +7,7 @@ import com.querydsl.jpa.impl.JPAQueryFactory;
 import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;
 
+import java.util.Collection;
 import java.util.List;
 
 import static com.appdoggaebi.megaliferootback.compliance.domain.entity.QRmsSChResult.rmsSChResult;
@@ -20,11 +21,13 @@ public class RmsSChResultQdslRepository {
         this.queryFactory = new JPAQueryFactory(em);
     }
 
-    public List<RmsSChResult> search(String applyMonth, String employeeCode, String evaluationGrade) {
+    public List<RmsSChResult> search(String applyMonth, String employeeCode, String evaluationGrade,
+            Collection<String> orgEmployeeCodes) {
         BooleanBuilder conditions = new BooleanBuilder()
                 .and(checkApplyMonth(applyMonth))
                 .and(checkEmployeeCode(employeeCode))
-                .and(checkEvaluationGrade(evaluationGrade));
+                .and(checkEvaluationGrade(evaluationGrade))
+                .and(checkOrgEmployeeCodes(orgEmployeeCodes));
         return queryFactory.selectFrom(rmsSChResult)
                 .where(conditions)
                 .fetch();
@@ -40,5 +43,9 @@ public class RmsSChResultQdslRepository {
 
     private BooleanExpression checkEvaluationGrade(String evaluationGrade) {
         return (evaluationGrade != null && !evaluationGrade.isEmpty()) ? rmsSChResult.evaluationGrade.eq(evaluationGrade) : null;
+    }
+
+    private BooleanExpression checkOrgEmployeeCodes(Collection<String> codes) {
+        return (codes != null && !codes.isEmpty()) ? rmsSChResult.employeeCode.in(codes) : null;
     }
 }

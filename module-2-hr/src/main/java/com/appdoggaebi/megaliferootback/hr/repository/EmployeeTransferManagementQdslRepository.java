@@ -9,6 +9,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
 import org.springframework.util.StringUtils;
 
+import java.util.Collection;
 import java.util.List;
 
 import static com.appdoggaebi.megaliferootback.hr.domain.entity.QEmployeeTransferManagement.employeeTransferManagement;
@@ -32,12 +33,22 @@ public class EmployeeTransferManagementQdslRepository {
             String progressStatus,
             String startDate,
             String endDate) {
+        return search(employeeCode, progressStatus, startDate, endDate, null);
+    }
+
+    public List<EmployeeTransferManagement> search(
+            String employeeCode,
+            String progressStatus,
+            String startDate,
+            String endDate,
+            Collection<String> orgEmployeeCodes) {
 
         BooleanBuilder conditions = new BooleanBuilder()
                 .and(checkEmployeeCode(employeeCode))
                 .and(checkProgressStatus(progressStatus))
                 .and(checkStartDate(startDate))
-                .and(checkEndDate(endDate));
+                .and(checkEndDate(endDate))
+                .and(checkOrgEmployeeCodes(orgEmployeeCodes));
 
         return queryFactory.selectFrom(employeeTransferManagement)
                 .where(conditions)
@@ -58,5 +69,10 @@ public class EmployeeTransferManagementQdslRepository {
 
     private BooleanExpression checkEndDate(String value) {
         return StringUtils.hasText(value) ? employeeTransferManagement.requestDate.loe(value) : null;
+    }
+
+    private BooleanExpression checkOrgEmployeeCodes(Collection<String> codes) {
+        return (codes != null && !codes.isEmpty())
+                ? employeeTransferManagement.registerEmployeeCode.in(codes) : null;
     }
 }

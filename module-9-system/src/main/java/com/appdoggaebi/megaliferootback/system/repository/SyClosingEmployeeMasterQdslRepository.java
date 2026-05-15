@@ -31,10 +31,39 @@ public class SyClosingEmployeeMasterQdslRepository {
             Collection<String> directStoreCodes,
             Collection<String> employeeCodes,
             Boolean activeOnly) {
+        return search(performanceMonth, directStoreCodes, employeeCodes, activeOnly, null, null, null);
+    }
+
+    /** 마감사원마스터 조회 — 조직 필드 + 수수료등급 필터 추가 */
+    public List<SyClosingEmployeeMaster> search(
+            String performanceMonth,
+            Collection<String> directStoreCodes,
+            Collection<String> employeeCodes,
+            Boolean activeOnly,
+            String headquartersCode,
+            String subBranchCode,
+            String teamCode) {
+        return search(performanceMonth, directStoreCodes, employeeCodes, activeOnly,
+                headquartersCode, subBranchCode, teamCode, null);
+    }
+
+    public List<SyClosingEmployeeMaster> search(
+            String performanceMonth,
+            Collection<String> directStoreCodes,
+            Collection<String> employeeCodes,
+            Boolean activeOnly,
+            String headquartersCode,
+            String subBranchCode,
+            String teamCode,
+            Integer commissionGrade) {
 
         BooleanBuilder base = new BooleanBuilder()
                 .and(checkPerformanceMonth(performanceMonth))
-                .and(checkActive(activeOnly));
+                .and(checkActive(activeOnly))
+                .and(checkHeadquartersCode(headquartersCode))
+                .and(checkSubBranchCode(subBranchCode))
+                .and(checkTeamCode(teamCode))
+                .and(checkCommissionGrade(commissionGrade));
 
         // IN절 청크 분할 (MSSQL 2100 파라미터 제한)
         if (employeeCodes != null && employeeCodes.size() > CHUNK_SIZE) {
@@ -181,6 +210,29 @@ public class SyClosingEmployeeMasterQdslRepository {
     private BooleanExpression checkEmployeeCodes(Collection<String> codes) {
         return (codes != null && !codes.isEmpty())
                 ? syClosingEmployeeMaster.employeeCode.in(codes) : null;
+    }
+
+    /** 본부코드 = ? */
+    private BooleanExpression checkHeadquartersCode(String code) {
+        return (code != null && !code.isEmpty())
+                ? syClosingEmployeeMaster.headquartersCode.eq(code) : null;
+    }
+
+    /** 지점코드 = ? */
+    private BooleanExpression checkSubBranchCode(String code) {
+        return (code != null && !code.isEmpty())
+                ? syClosingEmployeeMaster.subBranchCode.eq(code) : null;
+    }
+
+    /** 팀코드 = ? */
+    private BooleanExpression checkTeamCode(String code) {
+        return (code != null && !code.isEmpty())
+                ? syClosingEmployeeMaster.teamCode.eq(code) : null;
+    }
+
+    /** 수수료등급 = ? */
+    private BooleanExpression checkCommissionGrade(Integer grade) {
+        return grade != null ? syClosingEmployeeMaster.commissionGrade.eq(grade) : null;
     }
 
     /** 재직: 퇴직여부 NOT IN ('Y','T') OR IS NULL */

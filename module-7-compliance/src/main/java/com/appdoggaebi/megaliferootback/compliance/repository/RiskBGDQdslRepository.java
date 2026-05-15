@@ -7,6 +7,7 @@ import com.querydsl.jpa.impl.JPAQueryFactory;
 import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;
 
+import java.util.Collection;
 import java.util.List;
 
 import static com.appdoggaebi.megaliferootback.compliance.domain.entity.QRiskBGD.riskBGD;
@@ -20,11 +21,13 @@ public class RiskBGDQdslRepository {
         this.queryFactory = new JPAQueryFactory(em);
     }
 
-    public List<RiskBGD> search(String baseMonth, String progressStatus, String employeeCode) {
+    public List<RiskBGD> search(String baseMonth, String progressStatus, String employeeCode,
+            Collection<String> orgEmployeeCodes) {
         BooleanBuilder conditions = new BooleanBuilder()
                 .and(checkBaseMonth(baseMonth))
                 .and(checkProgressStatus(progressStatus))
-                .and(checkEmployeeCode(employeeCode));
+                .and(checkEmployeeCode(employeeCode))
+                .and(checkOrgEmployeeCodes(orgEmployeeCodes));
         return queryFactory.selectFrom(riskBGD)
                 .where(conditions)
                 .fetch();
@@ -40,5 +43,9 @@ public class RiskBGDQdslRepository {
 
     private BooleanExpression checkEmployeeCode(String employeeCode) {
         return (employeeCode != null && !employeeCode.isEmpty()) ? riskBGD.relatedEmployeeCode.eq(employeeCode) : null;
+    }
+
+    private BooleanExpression checkOrgEmployeeCodes(Collection<String> codes) {
+        return (codes != null && !codes.isEmpty()) ? riskBGD.relatedEmployeeCode.in(codes) : null;
     }
 }

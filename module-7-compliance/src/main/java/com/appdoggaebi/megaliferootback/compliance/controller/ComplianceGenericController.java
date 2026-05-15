@@ -1,7 +1,7 @@
 package com.appdoggaebi.megaliferootback.compliance.controller;
 
 import com.appdoggaebi.megaliferootback.common.domain.response.GenericPageResponse;
-import com.appdoggaebi.megaliferootback.common.service.OrgFilterService;
+import com.appdoggaebi.megaliferootback.system.service.ClosingDataCacheService;
 import com.appdoggaebi.megaliferootback.compliance.domain.entity.*;
 import com.appdoggaebi.megaliferootback.compliance.repository.ComplianceGenericQdslRepository;
 import lombok.RequiredArgsConstructor;
@@ -19,12 +19,12 @@ import java.util.stream.Collectors;
 @Slf4j
 public class ComplianceGenericController {
 
-    private final OrgFilterService orgFilterService;
+    private final ClosingDataCacheService closingDataCacheService;
     private final ComplianceGenericQdslRepository complianceGenericQdslRepository;
 
     private Set<String> resolveEmpCodes(String storeCode) {
         if (storeCode == null || storeCode.isEmpty()) return null;
-        return orgFilterService.resolveEmployeeCodesByStoreCode(storeCode);
+        return closingDataCacheService.getEmployeeCodes(storeCode);
     }
 
     private <T> List<T> filterByEmpCodes(List<T> list, Set<String> empCodes, Function<T, String> codeExtractor) {

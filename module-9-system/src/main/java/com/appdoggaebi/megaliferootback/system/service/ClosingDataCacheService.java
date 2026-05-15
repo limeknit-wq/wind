@@ -1,0 +1,223 @@
+package com.appdoggaebi.megaliferootback.system.service;
+
+import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingEmployeeMaster;
+import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingStoreMaster;
+import com.appdoggaebi.megaliferootback.system.repository.SyClosingEmployeeMasterQdslRepository;
+import com.appdoggaebi.megaliferootback.system.repository.SyClosingStoreMasterQdslRepository;
+import jakarta.annotation.PostConstruct;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.*;
+import java.util.stream.Collectors;
+
+/**
+ * 마감 데이터 인메모리 캐시 서비스
+ *
+ * 앱 시작 시 SY_마감_점포마스터 / SY_마감_사원마스터 최신 월도를 전부 로드하여
+ * 매 API 호출마다 반복되는 DB 조회를 제거한다.
+ *
+ * - 점포 ~6,000건, 사원 ~38,000건 (총 ~17MB)
+ * - BFS 조직탐색 8곳 중복구현 → 이 서비스의 getAllChildStoreCodes() 하나로 통합
+ * - 갱신: 월 1회 마감 데이터 변경 시 refresh() 호출
+ */
+@Slf4j
+@Service
+@RequiredArgsConstructor
+@Transactional(readOnly = true)
+public class ClosingDataCacheService {
+
+    private final SyClosingStoreMasterQdslRepository closingStoreRepository;
+    private final SyClosingEmployeeMasterQdslRepository closingEmployeeRepository;
+
+    // ── 캐시 데이터 ──
+    private volatile String latestMonth;
+    private volatile Map<String, SyClosingStoreMaster> storeMap = Collections.emptyMap();           // 점포코드 → 점포정보
+    private volatile Map<String, SyClosingEmployeeMaster> employeeMap = Collections.emptyMap();     // 사원코드 → 사원정보
+    private volatile Map<String, List<String>> parentToChildrenMap = Collections.emptyMap();        // 부모점포 → 자식점포 목록
+    private volatile Map<String, Set<String>> storeToEmployeesMap = Collections.emptyMap();         // 점포코드 → 소속사원코드 Set
+
+    @PostConstruct
+    public void init() {
+        long t0 = System.currentTimeMillis();
+        refresh();
+        log.info("[ClosingDataCache] 초기화 완료: {}ms, 점포={}건, 사원={}건, 월도={}",
+                System.currentTimeMillis() - t0, storeMap.size(), employeeMap.size(), latestMonth);
+    }
+
+    /**
+     * 캐시 전체 갱신 — 마감 데이터 변경 시 호출
+     */
+    public synchronized void refresh() {
+        // 1. 최신 월도 조회
+        String month = closingStoreRepository.findLatestPerformanceMonth().orElse(null);
+        if (month == null) {
+            String empMonth = closingEmployeeRepository.findMaxPerformanceMonth();
+            month = empMonth != null ? empMonth : "202604";
+        }
+        this.latestMonth = month;
+
+        // 2. 점포마스터 로드
+        List<SyClosingStoreMaster> stores = closingStoreRepository.search(month);
+        Map<String, SyClosingStoreMaster> newStoreMap = new HashMap<>(stores.size());
+        Map<String, List<String>> newParentToChildren = new HashMap<>();
+        for (SyClosingStoreMaster s : stores) {
+            newStoreMap.put(s.getStoreCode(), s);
+            if (s.getDirectStoreCode() != null && !s.getDirectStoreCode().equals(s.getStoreCode())) {
+                newParentToChildren.computeIfAbsent(s.getDirectStoreCode(), k -> new ArrayList<>())
+                        .add(s.getStoreCode());
+            }
+        }
+        this.storeMap = newStoreMap;
+        this.parentToChildrenMap = newParentToChildren;
+
+        // 3. 사원마스터 로드
+        List<SyClosingEmployeeMaster> employees = closingEmployeeRepository.search(month, null, null, null);
+        Map<String, SyClosingEmployeeMaster> newEmpMap = new HashMap<>(employees.size());
+        Map<String, Set<String>> newStoreToEmps = new HashMap<>();
+        for (SyClosingEmployeeMaster e : employees) {
+            newEmpMap.put(e.getEmployeeCode(), e);
+            if (e.getDirectStoreCode() != null) {
+                newStoreToEmps.computeIfAbsent(e.getDirectStoreCode(), k -> new HashSet<>())
+                        .add(e.getEmployeeCode());
+            }
+        }
+        this.employeeMap = newEmpMap;
+        this.storeToEmployeesMap = newStoreToEmps;
+    }
+
+    // ── 조회 메서드 ──
+
+    /** 최신 마감 월도 */
+    public String getLatestMonth() {
+        return latestMonth;
+    }
+
+    /** 점포명 조회 */
+    public String getStoreName(String storeCode) {
+        SyClosingStoreMaster s = storeMap.get(storeCode);
+        return s != null ? s.getStoreName() : null;
+    }
+
+    /** 점포 정보 조회 */
+    public SyClosingStoreMaster getStore(String storeCode) {
+        return storeMap.get(storeCode);
+    }
+
+    /** 사원 정보 조회 */
+    public SyClosingEmployeeMaster getEmployee(String employeeCode) {
+        return employeeMap.get(employeeCode);
+    }
+
+    /** 사원명 조회 */
+    public String getEmployeeName(String employeeCode) {
+        SyClosingEmployeeMaster e = employeeMap.get(employeeCode);
+        return e != null ? e.getEmployeeName() : null;
+    }
+
+    /** 사원의 조직 정보 (사업단명, 본부명, 지점명, 센터명, 팀명) */
+    public OrgInfo getOrgInfo(String employeeCode) {
+        SyClosingEmployeeMaster e = employeeMap.get(employeeCode);
+        if (e == null) return null;
+        return new OrgInfo(
+                e.getBusinessUnitName(),
+                e.getHeadquartersName(),
+                e.getSubBranchName(),
+                e.getName(),  // 센터명
+                e.getTeamName()
+        );
+    }
+
+    /** 사원의 재직 여부 */
+    public boolean isActive(String employeeCode) {
+        SyClosingEmployeeMaster e = employeeMap.get(employeeCode);
+        if (e == null) return false;
+        String yn = e.getResignedYn();
+        return !"Y".equals(yn) && !"T".equals(yn);
+    }
+
+    /** 사원의 직급명 */
+    public String getPositionName(String employeeCode) {
+        SyClosingEmployeeMaster e = employeeMap.get(employeeCode);
+        return e != null ? e.getPositionGradeName() : null;
+    }
+
+    // ── 조직 탐색 (인메모리 BFS) ──
+
+    /**
+     * 하위 점포코드 전체 (BFS) — 자기 자신 포함
+     * 기존 8곳 중복 BFS 구현을 대체
+     */
+    public Set<String> getAllChildStoreCodes(String storeCode) {
+        Set<String> result = new HashSet<>();
+        if (storeCode == null) return result;
+        Deque<String> queue = new ArrayDeque<>();
+        queue.add(storeCode);
+        while (!queue.isEmpty()) {
+            String current = queue.poll();
+            if (!result.add(current)) continue;
+            List<String> children = parentToChildrenMap.getOrDefault(current, Collections.emptyList());
+            for (String child : children) {
+                if (!result.contains(child)) {
+                    queue.add(child);
+                }
+            }
+        }
+        return result;
+    }
+
+    /**
+     * 하위 조직 소속 사원코드 Set
+     * @param includeRetired true=퇴직 포함, false=재직만
+     */
+    public Set<String> getEmployeeCodes(String storeCode, boolean includeRetired) {
+        Set<String> descendants = getAllChildStoreCodes(storeCode);
+        Set<String> result = new HashSet<>();
+        for (String sc : descendants) {
+            Set<String> emps = storeToEmployeesMap.getOrDefault(sc, Collections.emptySet());
+            if (includeRetired) {
+                result.addAll(emps);
+            } else {
+                for (String empCode : emps) {
+                    if (isActive(empCode)) {
+                        result.add(empCode);
+                    }
+                }
+            }
+        }
+        return result;
+    }
+
+    /** 하위 조직 소속 사원코드 (재직만) */
+    public Set<String> getEmployeeCodes(String storeCode) {
+        return getEmployeeCodes(storeCode, false);
+    }
+
+    /** 사원 Map 전체 (배치 enrichment용) */
+    public Map<String, SyClosingEmployeeMaster> getEmployeeMap() {
+        return employeeMap;
+    }
+
+    /** 점포 Map 전체 (배치 enrichment용) */
+    public Map<String, SyClosingStoreMaster> getStoreMap() {
+        return storeMap;
+    }
+
+    /** 점포코드 → 점포명 Map (enrichment용) */
+    public Map<String, String> getStoreNameMap() {
+        return storeMap.entrySet().stream()
+                .collect(Collectors.toMap(Map.Entry::getKey, e -> e.getValue().getStoreName(), (a, b) -> a));
+    }
+
+    // ── DTO ──
+
+    public record OrgInfo(
+            String businessUnitName,
+            String headquartersName,
+            String subBranchName,
+            String centerName,
+            String teamName
+    ) {}
+}

@@ -1,6 +1,6 @@
 package com.appdoggaebi.megaliferootback.compliance.service;
 
-import com.appdoggaebi.megaliferootback.common.service.OrgFilterService;
+import com.appdoggaebi.megaliferootback.system.service.ClosingDataCacheService;
 import com.appdoggaebi.megaliferootback.compliance.domain.entity.RiskGGSanctionRegistrationManagement;
 import com.appdoggaebi.megaliferootback.compliance.domain.dto.Dto10_Sanction;
 import com.appdoggaebi.megaliferootback.compliance.domain.response.ResponseSanction;
@@ -21,10 +21,10 @@ import java.util.stream.Collectors;
 public class SanctionService {
 
     private final RiskGGSanctionQdslRepository sanctionQdslRepository;
-    private final OrgFilterService orgFilterService;
+    private final ClosingDataCacheService closingDataCacheService;
 
     public List<RiskGGSanctionRegistrationManagement> findAllSanctions() {
-        return sanctionQdslRepository.search(null, null, null, null);
+        return sanctionQdslRepository.search(null, null, null, null, null);
     }
 
     public Optional<RiskGGSanctionRegistrationManagement> findSanctionById(Integer serialNumber) {
@@ -33,7 +33,7 @@ public class SanctionService {
 
     private Set<String> resolveEmpCodes(String storeCode) {
         if (storeCode == null || storeCode.isEmpty()) return null;
-        return orgFilterService.resolveEmployeeCodesByStoreCode(storeCode);
+        return closingDataCacheService.getEmployeeCodes(storeCode);
     }
 
     public List<RiskGGSanctionRegistrationManagement> searchSanctions(
@@ -42,17 +42,9 @@ public class SanctionService {
         String normStart = startDate != null ? startDate.replace("-", "") : null;
         String normEnd = endDate != null ? endDate.replace("-", "") : null;
 
-        List<RiskGGSanctionRegistrationManagement> all = sanctionQdslRepository.search(
-                employeeCode, sanctionCategory, normStart, normEnd);
-
-        // 조직 필터: empCodes in-memory (MSSQL 2100 param limit)
         Set<String> empCodes = resolveEmpCodes(storeCode);
-        if (empCodes != null) {
-            all = all.stream()
-                    .filter(e -> empCodes.contains(e.getRelatedEmployeeCode()))
-                    .collect(Collectors.toList());
-        }
-
+        List<RiskGGSanctionRegistrationManagement> all = sanctionQdslRepository.search(
+                employeeCode, sanctionCategory, normStart, normEnd, empCodes);
         return all;
     }
 

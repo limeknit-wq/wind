@@ -1,6 +1,6 @@
 package com.appdoggaebi.megaliferootback.compliance.service;
 
-import com.appdoggaebi.megaliferootback.common.service.OrgFilterService;
+import com.appdoggaebi.megaliferootback.system.service.ClosingDataCacheService;
 import com.appdoggaebi.megaliferootback.compliance.domain.entity.RiskComplaintManagement;
 import com.appdoggaebi.megaliferootback.compliance.domain.entity.RiskInsuranceCompanyComplaint;
 import com.appdoggaebi.megaliferootback.compliance.domain.entity.RiskInsuranceCompanyVOCComplaint;
@@ -37,7 +37,7 @@ import java.util.stream.Collectors;
 @Transactional(readOnly = true)
 public class ComplaintService {
 
-    private final OrgFilterService orgFilterService;
+    private final ClosingDataCacheService closingDataCacheService;
     private final RiskComplaintManagementQdslRepository riskComplaintManagementQdslRepository;
     private final RiskInsuranceCompanyComplaintQdslRepository riskInsuranceCompanyComplaintQdslRepository;
     private final RiskInsuranceCompanyVOCComplaintQdslRepository riskVOCComplaintQdslRepository;
@@ -50,13 +50,13 @@ public class ComplaintService {
 
     private Set<String> resolveEmpCodes(String storeCode) {
         if (storeCode == null || storeCode.isEmpty()) return null;
-        return orgFilterService.resolveEmployeeCodesByStoreCode(storeCode);
+        return closingDataCacheService.getEmployeeCodes(storeCode);
     }
 
     // --- Complaint Management (민원관리) ---
 
     public List<RiskComplaintManagement> findAllComplaints() {
-        return riskComplaintManagementQdslRepository.search(null, null, null, null, null, null);
+        return riskComplaintManagementQdslRepository.search(null, null, null, null, null, null, null);
     }
 
     public Optional<RiskComplaintManagement> findComplaintById(Integer id) {
@@ -68,17 +68,9 @@ public class ComplaintService {
         String normStart = normalizeDate(startDate);
         String normEnd = normalizeDate(endDate);
 
-        List<RiskComplaintManagement> list = riskComplaintManagementQdslRepository.search(
-                status, complaintCategory, employeeCode, normStart, normEnd, keyword);
-
-        // empCodes org filter in-memory (MSSQL 2100 param limit)
         Set<String> empCodes = resolveEmpCodes(storeCode);
-        if (empCodes != null) {
-            list = list.stream()
-                    .filter(e -> empCodes.contains(e.getRelatedEmployeeCode())
-                            || empCodes.contains(e.getEmployeeCode()))
-                    .collect(Collectors.toList());
-        }
+        List<RiskComplaintManagement> list = riskComplaintManagementQdslRepository.search(
+                status, complaintCategory, employeeCode, normStart, normEnd, keyword, empCodes);
         return list;
     }
 
@@ -210,17 +202,10 @@ public class ComplaintService {
         String normStart = normalizeDate(startDate);
         String normEnd = normalizeDate(endDate);
 
+        Set<String> empCodes = resolveEmpCodes(storeCode);
         List<RiskInsuranceCompanyVOCComplaint> list = riskVOCComplaintQdslRepository.search(
                 employeeCode, insuranceCompanyCode, complaintCategory,
-                processingCategory, normStart, normEnd, keyword);
-
-        // empCodes org filter in-memory
-        Set<String> empCodes = resolveEmpCodes(storeCode);
-        if (empCodes != null) {
-            list = list.stream()
-                    .filter(e -> empCodes.contains(e.getRelatedEmployeeCode()))
-                    .collect(Collectors.toList());
-        }
+                processingCategory, normStart, normEnd, keyword, empCodes);
         return list;
     }
 
@@ -309,17 +294,10 @@ public class ComplaintService {
         String normStart = normalizeDate(startDate);
         String normEnd = normalizeDate(endDate);
 
+        Set<String> empCodes = resolveEmpCodes(storeCode);
         List<RiskImperfectSales> list = riskImperfectSalesQdslRepository.search(
                 employeeCode, insuranceCompanyCode, imperfectType, imperfectStatus,
-                normStart, normEnd, keyword);
-
-        // empCodes org filter in-memory
-        Set<String> empCodes = resolveEmpCodes(storeCode);
-        if (empCodes != null) {
-            list = list.stream()
-                    .filter(e -> empCodes.contains(e.getRelatedEmployeeCode()))
-                    .collect(Collectors.toList());
-        }
+                normStart, normEnd, keyword, empCodes);
         return list;
     }
 

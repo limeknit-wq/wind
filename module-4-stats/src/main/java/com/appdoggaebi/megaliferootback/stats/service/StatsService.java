@@ -1,7 +1,7 @@
 package com.appdoggaebi.megaliferootback.stats.service;
 
 import com.appdoggaebi.megaliferootback.commission.domain.entity.CommissionDetailEmployee;
-import com.appdoggaebi.megaliferootback.common.service.OrgFilterService;
+import com.appdoggaebi.megaliferootback.system.service.ClosingDataCacheService;
 import com.appdoggaebi.megaliferootback.contract.domain.entity.ContractMaster;
 import com.appdoggaebi.megaliferootback.contract.domain.entity.ContractMasterGa;
 import com.appdoggaebi.megaliferootback.stats.domain.dto.*;
@@ -32,7 +32,7 @@ public class StatsService {
     private final StatsQueryRepository statsQueryRepository;
     private final EmployeeQdslRepository employeeRepository;
     private final StoreMasterQdslRepository storeMasterRepository;
-    private final OrgFilterService orgFilterService;
+    private final ClosingDataCacheService closingDataCacheService;
 
     private static final int CHUNK_SIZE = 2000;
 
@@ -121,7 +121,7 @@ public class StatsService {
     }
 
     /**
-     * storeCode → 사원코드 Set 조회 (마감 스냅샷 우선, 폴백: orgFilterService)
+     * storeCode → 사원코드 Set 조회 (마감 스냅샷 우선, 폴백: closingDataCacheService)
      */
     private Set<String> resolveEmployeeCodes(String storeCode, String performanceMonth) {
         Set<String> snapshotCodes = getSnapshotEmpCodes(storeCode, performanceMonth);
@@ -129,7 +129,7 @@ public class StatsService {
 
         // 폴백: 현재 사원마스터 기준
         if (StringUtils.hasText(storeCode)) {
-            Set<String> codes = orgFilterService.resolveEmployeeCodesByStoreCode(storeCode);
+            Set<String> codes = closingDataCacheService.getEmployeeCodes(storeCode);
             return codes != null ? codes : Collections.emptySet();
         }
         return null; // storeCode 미지정 → 필터 없음
@@ -1106,7 +1106,7 @@ public class StatsService {
     private Set<String> resolveEmployeeCodesCurrentOrg(String storeCode) {
         if (!StringUtils.hasText(storeCode)) return null;
 
-        Set<String> descendantStores = orgFilterService.findAllChildStoreCodes(storeCode);
+        Set<String> descendantStores = closingDataCacheService.getAllChildStoreCodes(storeCode);
         if (descendantStores == null || descendantStores.isEmpty()) return null;
 
         // Employee.directStore + Employee.storeCode 양쪽 검색 (CLAUDE.md 규칙)
@@ -1212,16 +1212,6 @@ public class StatsService {
         return String.format("%04d%02d%02d", year, month, ym.lengthOfMonth());
     }
 
-    private List<CommissionDetailEmployee> filterByContractDateRange(List<CommissionDetailEmployee> details, String from, String to) {
-        return details.stream().filter(d -> {
-            String cd = d.getContractDate();
-            if (cd == null || cd.isEmpty()) return false;
-            String cleanCd = cd.replace("-", "");
-            if (cleanCd.compareTo(from) < 0) return false;
-            if (StringUtils.hasText(to) && cleanCd.compareTo(to) > 0) return false;
-            return true;
-        }).collect(Collectors.toList());
-    }
 
     private int countDistinctPolicies(List<CommissionDetailEmployee> details) {
         return (int) details.stream()

@@ -7,6 +7,7 @@ import com.querydsl.jpa.impl.JPAQueryFactory;
 import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;
 
+import java.util.Collection;
 import java.util.List;
 
 import static com.appdoggaebi.megaliferootback.compliance.domain.entity.QRiskInsuranceCompanyVOCComplaint.riskInsuranceCompanyVOCComplaint;
@@ -22,7 +23,8 @@ public class RiskInsuranceCompanyVOCComplaintQdslRepository {
 
     public List<RiskInsuranceCompanyVOCComplaint> search(String employeeCode,
             String insuranceCompanyCode, String complaintCategory,
-            String processingCategory, String startDate, String endDate, String keyword) {
+            String processingCategory, String startDate, String endDate, String keyword,
+            Collection<String> orgEmployeeCodes) {
         BooleanBuilder conditions = new BooleanBuilder()
                 .and(checkEmployeeCode(employeeCode))
                 .and(checkInsuranceCompanyCode(insuranceCompanyCode))
@@ -30,7 +32,8 @@ public class RiskInsuranceCompanyVOCComplaintQdslRepository {
                 .and(checkProcessingCategory(processingCategory))
                 .and(checkStartDate(startDate))
                 .and(checkEndDate(endDate))
-                .and(checkKeyword(keyword));
+                .and(checkKeyword(keyword))
+                .and(checkOrgEmployeeCodes(orgEmployeeCodes));
         return queryFactory.selectFrom(riskInsuranceCompanyVOCComplaint)
                 .where(conditions)
                 .fetch();
@@ -64,6 +67,11 @@ public class RiskInsuranceCompanyVOCComplaintQdslRepository {
     private BooleanExpression checkEndDate(String endDate) {
         return (endDate != null && !endDate.isEmpty())
                 ? riskInsuranceCompanyVOCComplaint.colUnnamed.loe(endDate) : null;
+    }
+
+    private BooleanExpression checkOrgEmployeeCodes(Collection<String> codes) {
+        return (codes != null && !codes.isEmpty())
+                ? riskInsuranceCompanyVOCComplaint.relatedEmployeeCode.in(codes) : null;
     }
 
     private BooleanExpression checkKeyword(String keyword) {

@@ -59,21 +59,9 @@ public class HrGenericService {
             String applicationCategory,
             Pageable pageable) {
 
-        // 페이징 없이 전체 조회 후 메모리 필터 (조직필터가 등록사원코드 기반이므로)
-        List<EmployeeTransferManagement> allResults = transferRepository.search(employeeCode, progressStatus, startDate, endDate);
-
-        // 조직필터: 등록사원코드의 소속 점포가 조회 점포 하위인 건만
-        if (isNotBlank(storeCode)) {
-            Set<String> descendantCodes = organizationService.findAllChildStoreCodes(storeCode);
-            Set<String> orgEmpCodes = new HashSet<>();
-            for (List<String> chunk : partition(descendantCodes, 2000)) {
-                employeeRepository.findByStoreCodeIn(chunk).forEach(e -> orgEmpCodes.add(e.getEmployeeCode()));
-                employeeRepository.findByDirectStoreIn(chunk).forEach(e -> orgEmpCodes.add(e.getEmployeeCode()));
-            }
-            allResults = allResults.stream()
-                    .filter(t -> orgEmpCodes.contains(t.getRegisterEmployeeCode()))
-                    .collect(java.util.stream.Collectors.toList());
-        }
+        // 조직필터 → DB 레벨 (registerEmployeeCode IN)
+        Set<String> orgEmpCodes = resolveOrgEmployeeCodes(storeCode);
+        List<EmployeeTransferManagement> allResults = transferRepository.search(employeeCode, progressStatus, startDate, endDate, orgEmpCodes);
 
         // 페이징 적용
         int start = (int) pageable.getOffset();
@@ -146,21 +134,9 @@ public class HrGenericService {
             String startDate, String endDate, String storeCode,
             Pageable pageable) {
 
-        // 1) DB 레벨 필터로 조회 (조직 필터 없이 — MSSQL 2100 제한 대응)
-        List<EmployeeHChJManagement> allResults = dismissalRepository.search(employeeCode, processingStatus, startDate, endDate, null);
-
-        // 2) 조직필터: Java에서 필터링
-        if (isNotBlank(storeCode)) {
-            Set<String> descendantCodes = organizationService.findAllChildStoreCodes(storeCode);
-            Set<String> orgEmpCodes = new HashSet<>();
-            for (List<String> chunk : partition(descendantCodes, 2000)) {
-                employeeRepository.findByStoreCodeIn(chunk).forEach(e -> orgEmpCodes.add(e.getEmployeeCode()));
-                employeeRepository.findByDirectStoreIn(chunk).forEach(e -> orgEmpCodes.add(e.getEmployeeCode()));
-            }
-            allResults = allResults.stream()
-                    .filter(d -> orgEmpCodes.contains(d.getEmployeeCode()))
-                    .collect(Collectors.toList());
-        }
+        // 1) 조직필터 사원코드 → DB 레벨 전달
+        Set<String> orgEmpCodes = resolveOrgEmployeeCodes(storeCode);
+        List<EmployeeHChJManagement> allResults = dismissalRepository.search(employeeCode, processingStatus, startDate, endDate, orgEmpCodes);
 
         // 3) 수동 페이징
         long totalElements = allResults.size();

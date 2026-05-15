@@ -14,7 +14,7 @@ import com.appdoggaebi.megaliferootback.contract.repository.ContractMasterGaQuer
 import com.appdoggaebi.megaliferootback.contract.repository.ContractMasterQdslRepository;
 import com.appdoggaebi.megaliferootback.commission.repository.RichInsuranceCompanyByPaymentStandardQdslRepository;
 import com.appdoggaebi.megaliferootback.hr.repository.EmployeeQdslRepository;
-import com.appdoggaebi.megaliferootback.common.service.OrgFilterService;
+import com.appdoggaebi.megaliferootback.system.service.ClosingDataCacheService;
 
 import com.appdoggaebi.megaliferootback.hr.domain.entity.Employee;
 
@@ -45,8 +45,8 @@ public class ContractClosingService {
     private final ContractDOTUploadStatus2QdslRepository contractDOTUploadStatus2QdslRepository;
     private final RichInsuranceCompanyByPaymentStandardQdslRepository richInsuranceCompanyRepository;
     private final EmployeeQdslRepository employeeRepository;
-    /** 조직 필터 공통 서비스 — 사용법은 OrgFilterService 인터페이스 Javadoc 참고 */
-    private final OrgFilterService orgFilterService;
+    /** 조직 필터 공통 서비스 — ClosingDataCacheService (마감 스냅샷 캐시 기반) */
+    private final ClosingDataCacheService closingDataCacheService;
     private final SyClosingStoreMasterQdslRepository syClosingStoreMasterRepository;
     private final SyClosingEmployeeMasterQdslRepository syClosingEmployeeMasterRepository;
 
@@ -195,20 +195,9 @@ public class ContractClosingService {
             long t1 = System.currentTimeMillis();
             log.info("[PERF] searchNewContractClosingAll: {}ms, {}건", t1 - t0, allResults.size());
 
-            // 반송+미결 건 제외 (MegaNet SP 동일 로직)
-            // 계약상세상태=06(반송) AND 계약상태_원수사='미결' → 제외
-            // 계약상세상태=04 AND 계약상태_원수사='미결' → 제외 (SAZ 검증 결과)
+            // 반송+미결 건 제외는 Repository의 excludeInvalidClosingRecords() BooleanExpression으로 이동됨
             List<Dto0_ContractMaster> dtoList = allResults.stream()
                     .map(Dto0_ContractMaster::new)
-                    .filter(dto -> {
-                        String detail = dto.getContractDetailStatus() != null ? dto.getContractDetailStatus().trim() : "";
-                        String insurer = dto.getContractStatusInsurer() != null ? dto.getContractStatusInsurer().trim() : "";
-                        // 반송(06) + 원수사 미응답/미결 → 제외
-                        if ("06".equals(detail) && (insurer.isEmpty() || "미결".equals(insurer))) return false;
-                        // 미결(04) + 원수사 미결 → 제외
-                        if ("04".equals(detail) && "미결".equals(insurer)) return false;
-                        return true;
-                    })
                     .collect(Collectors.toList());
 
             enrichDtoList(dtoList, contractDateFrom);
@@ -404,10 +393,9 @@ public class ContractClosingService {
         if (descendants.isEmpty()) return Collections.emptySet();
 
         List<SyClosingEmployeeMaster> employees =
-                syClosingEmployeeMasterRepository.search(latestMonth, descendants, null, null);
+                syClosingEmployeeMasterRepository.search(latestMonth, descendants, null, true);
 
         return employees.stream()
-                .filter(e -> !"Y".equals(e.getResignedYn()) && !"T".equals(e.getResignedYn()))
                 .map(SyClosingEmployeeMaster::getEmployeeCode)
                 .collect(Collectors.toSet());
     }

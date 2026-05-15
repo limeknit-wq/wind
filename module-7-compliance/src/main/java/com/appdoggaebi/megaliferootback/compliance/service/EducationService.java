@@ -13,6 +13,7 @@ import com.appdoggaebi.megaliferootback.hr.repository.StoreMasterQdslRepository;
 import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingStoreMaster;
 import com.appdoggaebi.megaliferootback.system.repository.SyClosingEmployeeMasterQdslRepository;
 import com.appdoggaebi.megaliferootback.system.repository.SyClosingStoreMasterQdslRepository;
+import com.appdoggaebi.megaliferootback.system.service.ClosingDataCacheService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,6 +29,7 @@ public class EducationService {
     private final EducationQdslRepository educationQdslRepository;
     private final StoreMasterQdslRepository storeMasterRepository;
     private final SyClosingStoreMasterQdslRepository syClosingStoreMasterRepository;
+    private final ClosingDataCacheService closingDataCacheService;
     private final SyClosingEmployeeMasterQdslRepository syClosingEmployeeMasterQdslRepository;
 
     private static String normalizeDate(String date) {
@@ -94,7 +96,7 @@ public class EducationService {
             // 1) 상세 데이터 조회: 특정 교육과정 or 날짜범위 내 전체 과정
             if (educationCourseSerialNumber != null) {
                 details = educationQdslRepository.searchDetails(
-                        Collections.singletonList(educationCourseSerialNumber));
+                        Collections.singletonList(educationCourseSerialNumber), null);
                 List<RiskEducationCourseCompletionStatus2Master> ms =
                         educationQdslRepository.searchMasters(null, null, null, educationCourseSerialNumber);
                 if (!ms.isEmpty()) {
@@ -118,7 +120,7 @@ public class EducationService {
                     return response;
                 }
                 List<Integer> masterIds = new ArrayList<>(masterMap.keySet());
-                details = educationQdslRepository.searchDetails(masterIds);
+                details = educationQdslRepository.searchDetails(masterIds, null);
             }
 
             // 2) perfMonth 도출 (조직필터 + 재적인원 양쪽에서 사용)
@@ -128,17 +130,12 @@ public class EducationService {
                 perfMonth = derivePerformanceMonth(anyMaster);
             }
 
-            // 3) 조직 필터: 해당 perfMonth의 SY_마감_점포마스터 스냅샷 기준 BFS
+            // 3) 조직 필터: ClosingDataCacheService의 인메모리 BFS → Repository IN절
             if (storeCode != null && !storeCode.isEmpty()) {
-                String orgMonth = perfMonth != null ? perfMonth
-                        : syClosingStoreMasterRepository.findLatestPerformanceMonth().orElse(null);
-                if (orgMonth != null) {
-                    Map<String, List<String>> tree = buildStoreTree(orgMonth);
-                    Set<String> descendantStoreCodes = bfs(storeCode, tree);
-                    details = details.stream()
-                            .filter(d -> descendantStoreCodes.contains(d.getStoreCode()))
-                            .collect(Collectors.toList());
-                }
+                Set<String> descendantStoreCodes = closingDataCacheService.getAllChildStoreCodes(storeCode);
+                // 이미 조회된 details를 재조회 (storeCodes IN 조건 추가)
+                List<Integer> masterIds = new ArrayList<>(masterMap.keySet());
+                details = educationQdslRepository.searchDetails(masterIds, descendantStoreCodes);
             }
 
             // 4) 지점명 enrichment: 점포코드 → 지점명/본부명/사업단명 변환

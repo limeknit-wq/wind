@@ -144,9 +144,8 @@ public class CommissionSummaryService {
      * SY_마감_사원마스터 최신월도에서 퇴직여부='F'인 재직 사원코드 Set
      */
     private Set<String> getActiveEmployeeCodes() {
-        List<SyClosingEmployeeMaster> all = syClosingEmployeeMasterRepository.search(getLatestClosingMonth(), null, null, null);
+        List<SyClosingEmployeeMaster> all = syClosingEmployeeMasterRepository.search(getLatestClosingMonth(), null, null, true);
         return all.stream()
-                .filter(e -> "F".equals(e.getResignedYn()))
                 .map(SyClosingEmployeeMaster::getEmployeeCode)
                 .collect(Collectors.toSet());
     }

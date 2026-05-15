@@ -10,7 +10,7 @@ import com.appdoggaebi.megaliferootback.common.domain.entity.InsuranceProductBGS
 import com.appdoggaebi.megaliferootback.hr.repository.EmployeeQdslRepository;
 import com.appdoggaebi.megaliferootback.hr.repository.StoreMasterQdslRepository;
 import com.appdoggaebi.megaliferootback.hr.domain.entity.StoreMaster;
-import com.appdoggaebi.megaliferootback.common.service.OrgFilterService;
+import com.appdoggaebi.megaliferootback.system.service.ClosingDataCacheService;
 import com.appdoggaebi.megaliferootback.common.repository.CommonCodeRepository;
 import com.appdoggaebi.megaliferootback.hr.domain.entity.Employee;
 import com.appdoggaebi.megaliferootback.common.domain.entity.CommonCode;
@@ -64,8 +64,8 @@ public class ContractService {
     private final InsuranceProductComparisonQdslRepository insuranceProductComparisonQdslRepository;
     private final EmployeeQdslRepository employeeRepository;
     private final StoreMasterQdslRepository storeMasterRepository;
-    /** 조직 필터 공통 서비스 — 사용법은 OrgFilterService 인터페이스 Javadoc 참고 */
-    private final OrgFilterService orgFilterService;
+    /** 조직 필터 공통 서비스 — ClosingDataCacheService (마감 스냅샷 캐시 기반) */
+    private final ClosingDataCacheService closingDataCacheService;
     private final CommonCodeRepository commonCodeRepository;
     private final RichInsuranceCompanyByPaymentStandardQdslRepository richInsuranceCompanyRepository;
     private final SyClosingStoreMasterQdslRepository syClosingStoreMasterRepository;
@@ -665,12 +665,11 @@ public class ContractService {
         Set<String> descendants = bfsDescendants(storeCode, storeToParent);
         if (descendants.isEmpty()) return Collections.emptySet();
 
-        // 최신 월도 사원 스냅샷에서 해당 점포 소속 사원 조회
+        // 최신 월도 사원 스냅샷에서 해당 점포 소속 재직 사원 조회 (activeOnly=true → DB WHERE)
         List<SyClosingEmployeeMaster> employees =
-                syClosingEmployeeMasterRepository.search(latestMonth, descendants, null, null);
+                syClosingEmployeeMasterRepository.search(latestMonth, descendants, null, true);
 
         Set<String> empCodes = employees.stream()
-                .filter(e -> !"Y".equals(e.getResignedYn()) && !"T".equals(e.getResignedYn()))
                 .map(SyClosingEmployeeMaster::getEmployeeCode)
                 .collect(Collectors.toSet());
         log.info("[PERF] getCurrentEmpCodes(최신스냅샷 {}): {}점포 → {}명", latestMonth, descendants.size(), empCodes.size());
@@ -792,11 +791,10 @@ public class ContractService {
         if (!allDescendants.isEmpty() && !activeMonths.isEmpty()) {
             for (String pm : activeMonths) {
                 List<SyClosingEmployeeMaster> employees =
-                        syClosingEmployeeMasterRepository.search(pm, allDescendants, null, null);
+                        syClosingEmployeeMasterRepository.search(pm, allDescendants, null, true);
                 if (!employees.isEmpty()) {
                     anySnapshotFound = true;
                     employees.stream()
-                            .filter(e -> !"Y".equals(e.getResignedYn()) && !"T".equals(e.getResignedYn()))
                             .map(SyClosingEmployeeMaster::getEmployeeCode)
                             .forEach(allEmployeeCodes::add);
                 }
@@ -1741,9 +1739,8 @@ public class ContractService {
                     // 마감 사원마스터에서 해당 점포 소속 사원코드 조회
                     orgEmployeeCodes = new HashSet<>();
                     List<SyClosingEmployeeMaster> closingEmployees =
-                            syClosingEmployeeMasterRepository.search(calculationMonth, descendants, null, null);
+                            syClosingEmployeeMasterRepository.search(calculationMonth, descendants, null, true);
                     closingEmployees.stream()
-                            .filter(e -> !"Y".equals(e.getResignedYn()) && !"T".equals(e.getResignedYn()))
                             .map(SyClosingEmployeeMaster::getEmployeeCode)
                             .forEach(orgEmployeeCodes::add);
                     log.debug("유지율 마감 스냅샷 월도={}: 사원 {} 명", calculationMonth, orgEmployeeCodes.size());
@@ -1939,9 +1936,8 @@ public class ContractService {
                     }
                     orgEmployeeCodes = new HashSet<>();
                     List<SyClosingEmployeeMaster> closingEmployees =
-                            syClosingEmployeeMasterRepository.search(calculationMonth, descendants, null, null);
+                            syClosingEmployeeMasterRepository.search(calculationMonth, descendants, null, true);
                     closingEmployees.stream()
-                            .filter(e -> !"Y".equals(e.getResignedYn()) && !"T".equals(e.getResignedYn()))
                             .map(SyClosingEmployeeMaster::getEmployeeCode)
                             .forEach(orgEmployeeCodes::add);
                     log.debug("유지율(고액) 마감 스냅샷 월도={}: 사원 {} 명", calculationMonth, orgEmployeeCodes.size());

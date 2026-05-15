@@ -1,7 +1,7 @@
 package com.appdoggaebi.megaliferootback.compliance.service;
 
 import com.appdoggaebi.megaliferootback.common.domain.response.GenericPageResponse;
-import com.appdoggaebi.megaliferootback.common.service.OrgFilterService;
+import com.appdoggaebi.megaliferootback.system.service.ClosingDataCacheService;
 import com.appdoggaebi.megaliferootback.compliance.domain.entity.RmsSChResult;
 import com.appdoggaebi.megaliferootback.compliance.domain.response.ResponseRmsResultPage;
 import com.appdoggaebi.megaliferootback.compliance.repository.RmsSChResultQdslRepository;
@@ -26,21 +26,16 @@ import java.util.stream.Collectors;
 public class RmsService {
 
     private final RmsSChResultQdslRepository rmsSChResultQdslRepository;
-    private final OrgFilterService orgFilterService;
+    private final ClosingDataCacheService closingDataCacheService;
     private final SyHRCODERepository syHRCODERepository;
     private final SyClosingEmployeeMasterQdslRepository syClosingEmployeeMasterRepository;
 
     // --- RMS Results (RMS 결과조회 - RMS_산출결과 테이블) ---
 
     public List<RmsSChResult> findRmsResults(String applyMonth, String storeCode, String employeeCode) {
-        List<RmsSChResult> list = rmsSChResultQdslRepository.search(applyMonth, employeeCode, null);
-        // Org filter
-        if (storeCode != null && !storeCode.isEmpty()) {
-            Set<String> empCodes = orgFilterService.resolveEmployeeCodesByStoreCode(storeCode);
-            if (empCodes != null && !empCodes.isEmpty()) {
-                list = list.stream().filter(e -> empCodes.contains(e.getEmployeeCode())).collect(Collectors.toList());
-            }
-        }
+        Set<String> empCodes = (storeCode != null && !storeCode.isEmpty())
+                ? closingDataCacheService.getEmployeeCodes(storeCode) : null;
+        List<RmsSChResult> list = rmsSChResultQdslRepository.search(applyMonth, employeeCode, null, empCodes);
         return list;
     }
 
@@ -173,7 +168,7 @@ public class RmsService {
                 return GenericPageResponse.error("적용월(applyMonth) 파라미터가 필요합니다.");
             }
 
-            List<RmsSChResult> results = rmsSChResultQdslRepository.search(applyMonth, null, null);
+            List<RmsSChResult> results = rmsSChResultQdslRepository.search(applyMonth, null, null, null);
             if (results.isEmpty()) {
                 return GenericPageResponse.success(Collections.emptyList(), 0, 0, size, page);
             }
@@ -244,7 +239,7 @@ public class RmsService {
                 return GenericPageResponse.error("적용월(applyMonth) 파라미터가 필요합니다.");
             }
 
-            List<RmsSChResult> results = rmsSChResultQdslRepository.search(applyMonth, null, evaluationGrade);
+            List<RmsSChResult> results = rmsSChResultQdslRepository.search(applyMonth, null, evaluationGrade, null);
             if (results.isEmpty()) {
                 return GenericPageResponse.success(Collections.emptyList(), 0, 0, size, page);
             }

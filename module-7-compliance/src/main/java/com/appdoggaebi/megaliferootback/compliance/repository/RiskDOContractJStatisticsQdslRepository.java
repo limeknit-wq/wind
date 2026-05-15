@@ -7,6 +7,7 @@ import com.querydsl.jpa.impl.JPAQueryFactory;
 import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;
 
+import java.util.Collection;
 import java.util.List;
 
 import static com.appdoggaebi.megaliferootback.compliance.domain.entity.QRiskDOContractJStatistics.riskDOContractJStatistics;
@@ -21,12 +22,13 @@ public class RiskDOContractJStatisticsQdslRepository {
     }
 
     public List<RiskDOContractJStatistics> search(String baseMonth, String progressStatus,
-            String employeeCode, String category) {
+            String employeeCode, String category, Collection<String> orgEmployeeCodes) {
         BooleanBuilder conditions = new BooleanBuilder()
                 .and(checkBaseMonth(baseMonth))
                 .and(checkProgressStatus(progressStatus))
                 .and(checkEmployeeCode(employeeCode))
-                .and(checkCategory(category));
+                .and(checkCategory(category))
+                .and(checkOrgEmployeeCodes(orgEmployeeCodes));
         return queryFactory.selectFrom(riskDOContractJStatistics)
                 .where(conditions)
                 .fetch();
@@ -46,5 +48,9 @@ public class RiskDOContractJStatisticsQdslRepository {
 
     private BooleanExpression checkCategory(String category) {
         return (category != null && !category.isEmpty()) ? riskDOContractJStatistics.category.equalsIgnoreCase(category) : null;
+    }
+
+    private BooleanExpression checkOrgEmployeeCodes(Collection<String> codes) {
+        return (codes != null && !codes.isEmpty()) ? riskDOContractJStatistics.collectionEmployeeCode.in(codes) : null;
     }
 }

@@ -36,10 +36,12 @@ public class EducationQdslRepository {
                 .fetch();
     }
 
-    /** 마스터일련번호 IN (?) — detail 테이블 조회 */
-    public List<RiskEducationCourseCompletionStatus2Detail> searchDetails(Collection<Integer> masterSerialNumbers) {
+    /** 마스터일련번호 IN (?) — detail 테이블 조회 + 점포코드 IN 조직필터 */
+    public List<RiskEducationCourseCompletionStatus2Detail> searchDetails(
+            Collection<Integer> masterSerialNumbers, Collection<String> storeCodes) {
         BooleanBuilder conditions = new BooleanBuilder()
-                .and(checkMasterSerialNumbers(masterSerialNumbers));
+                .and(checkMasterSerialNumbers(masterSerialNumbers))
+                .and(checkStoreCodes(storeCodes));
         return queryFactory.selectFrom(riskEducationCourseCompletionStatus2Detail)
                 .where(conditions)
                 .fetch();
@@ -63,6 +65,11 @@ public class EducationQdslRepository {
     private BooleanExpression checkMasterSerialNumber(Integer masterSerialNumber) {
         return masterSerialNumber != null
                 ? riskEducationCourseCompletionStatus2Master.masterSerialNumber.eq(masterSerialNumber) : null;
+    }
+
+    private BooleanExpression checkStoreCodes(Collection<String> storeCodes) {
+        return (storeCodes != null && !storeCodes.isEmpty())
+                ? riskEducationCourseCompletionStatus2Detail.storeCode.in(storeCodes) : null;
     }
 
     private BooleanExpression checkMasterSerialNumbers(Collection<Integer> masterSerialNumbers) {

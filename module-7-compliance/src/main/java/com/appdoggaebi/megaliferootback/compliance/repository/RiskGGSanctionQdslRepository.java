@@ -8,6 +8,7 @@ import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -34,12 +35,14 @@ public class RiskGGSanctionQdslRepository {
     }
 
     public List<RiskGGSanctionRegistrationManagement> search(String employeeCode,
-            String sanctionCategory, String startDate, String endDate) {
+            String sanctionCategory, String startDate, String endDate,
+            Collection<String> orgEmployeeCodes) {
         BooleanBuilder conditions = new BooleanBuilder()
                 .and(checkEmployeeCode(employeeCode))
                 .and(checkSanctionCategory(sanctionCategory))
                 .and(checkStartDate(startDate))
-                .and(checkEndDate(endDate));
+                .and(checkEndDate(endDate))
+                .and(checkOrgEmployeeCodes(orgEmployeeCodes));
         return queryFactory.selectFrom(riskGGSanctionRegistrationManagement)
                 .where(conditions)
                 .fetch();
@@ -63,5 +66,10 @@ public class RiskGGSanctionQdslRepository {
     private BooleanExpression checkEndDate(String endDate) {
         return (endDate != null && !endDate.isEmpty())
                 ? riskGGSanctionRegistrationManagement.receptionDate.loe(endDate) : null;
+    }
+
+    private BooleanExpression checkOrgEmployeeCodes(Collection<String> codes) {
+        return (codes != null && !codes.isEmpty())
+                ? riskGGSanctionRegistrationManagement.relatedEmployeeCode.in(codes) : null;
     }
 }

@@ -7,6 +7,7 @@ import com.querydsl.jpa.impl.JPAQueryFactory;
 import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;
 
+import java.util.Collection;
 import java.util.List;
 
 import static com.appdoggaebi.megaliferootback.commission.domain.entity.QCommissionPaymentBranchDetail.commissionPaymentBranchDetail;
@@ -29,10 +30,23 @@ public class CommissionPaymentBranchDetailQdslRepository {
             String headquartersCode,
             String branchCode,
             String subBranchCode) {
+        return search(performanceMonth, employeeCode, headquartersCode, branchCode, subBranchCode, null, null);
+    }
+
+    public List<CommissionPaymentBranchDetail> search(
+            String performanceMonth,
+            String employeeCode,
+            String headquartersCode,
+            String branchCode,
+            String subBranchCode,
+            Collection<String> orgEmployeeCodes,
+            Boolean excludeZeroPayment) {
 
         BooleanBuilder conditions = new BooleanBuilder()
                 .and(checkPerformanceMonth(performanceMonth))
-                .and(checkEmployeeCode(employeeCode));
+                .and(checkEmployeeCode(employeeCode))
+                .and(checkOrgEmployeeCodes(orgEmployeeCodes))
+                .and(checkExcludeZeroPayment(excludeZeroPayment));
 
         // headquartersCode/branchCode/subBranchCode는 employeeCode like prefix 방식
         if (subBranchCode != null && !subBranchCode.isEmpty()) {
@@ -55,5 +69,16 @@ public class CommissionPaymentBranchDetailQdslRepository {
 
     private BooleanExpression checkEmployeeCode(String employeeCode) {
         return (employeeCode != null && !employeeCode.isEmpty()) ? commissionPaymentBranchDetail.employeeCode.eq(employeeCode) : null;
+    }
+
+    private BooleanExpression checkOrgEmployeeCodes(Collection<String> codes) {
+        return (codes != null && !codes.isEmpty()) ? commissionPaymentBranchDetail.employeeCode.in(codes) : null;
+    }
+
+    private BooleanExpression checkExcludeZeroPayment(Boolean exclude) {
+        return Boolean.TRUE.equals(exclude)
+                ? commissionPaymentBranchDetail.actualPayment.isNotNull()
+                    .and(commissionPaymentBranchDetail.actualPayment.ne(0L))
+                : null;
     }
 }

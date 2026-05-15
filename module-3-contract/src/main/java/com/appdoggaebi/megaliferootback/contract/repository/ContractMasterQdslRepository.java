@@ -121,7 +121,8 @@ public class ContractMasterQdslRepository {
                 .and(checkInsuranceTypeCode(insuranceTypeCode))
                 .and(checkPolicyNumber(policyNumber))
                 .and(checkContractorName(contractorName))
-                .and(checkInsuredName(insuredName));
+                .and(checkInsuredName(insuredName))
+                .and(excludeInvalidClosingRecords());
 
         // 조직필터 없음
         if (orgEmployeeCodes == null) {
@@ -452,6 +453,24 @@ public class ContractMasterQdslRepository {
             return contractMaster.lastPaymentInstallment.loe(longTo);
         }
         return null;
+    }
+
+    /**
+     * 신계약마감: 반송+미결/미응답 건 제외 (MegaNet SP 동일 로직)
+     * - 계약상세상태=06(반송) AND (계약상태_원수사=NULL/빈값/미결) → 제외
+     * - 계약상세상태=04(미결) AND 계약상태_원수사=미결 → 제외
+     */
+    private BooleanExpression excludeInvalidClosingRecords() {
+        // 06(반송) + 원수사 미응답/미결 → 제외
+        BooleanExpression reject06 = contractMaster.contractDetailStatus.eq("06")
+                .and(contractMaster.contractStatusInsurer.isNull()
+                        .or(contractMaster.contractStatusInsurer.eq(""))
+                        .or(contractMaster.contractStatusInsurer.eq("미결")));
+        // 04(미결) + 원수사 미결 → 제외
+        BooleanExpression reject04 = contractMaster.contractDetailStatus.eq("04")
+                .and(contractMaster.contractStatusInsurer.isNotNull()
+                        .and(contractMaster.contractStatusInsurer.eq("미결")));
+        return reject06.not().and(reject04.not());
     }
 
     // ======================== 단건 조회 / 저장 / Native Query ========================
