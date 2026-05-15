@@ -60,6 +60,15 @@ export default function LoginPage() {
       {/* 좌측 비주얼 */}
       <div className="login-visual">
         <div className="login-visual-bg" />
+
+        {/* 회사 정보 (토스페이먼츠 가맹점 심사용 — 사업자등록증 기준) */}
+        <div className="login-company">
+          <div className="login-company-name">주식회사 에스비티 (SBT)</div>
+          <div className="login-company-row"><span>대표자</span><span>황옥이</span></div>
+          <div className="login-company-row"><span>사업자등록번호</span><span>487-87-03466</span></div>
+          <div className="login-company-row"><span>통신판매업신고</span><span>제 2025-경기오산-0324 호</span></div>
+          <div className="login-company-row"><span>주소</span><span>경기도 오산시 독산성로 425</span></div>
+        </div>
       </div>
 
       {/* 우측 로그인 폼 */}
