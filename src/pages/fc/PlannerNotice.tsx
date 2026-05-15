@@ -3,9 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
-  FileDocIcon,
-  PenIcon,
-  SearchIcon,
 } from '../../components/shared/icons';
 import { PlannerTopBar, PlannerPageHeader } from '../../components/fc';
 import { useAuth } from '../../contexts/AuthContext';
@@ -117,8 +114,11 @@ export default function PlannerNotice() {
                 style={{ minWidth: 'auto' }}
                 onClick={() => navigate('/planner/notice/write')}
               >
-                <PenIcon />
-                공지 등록
+                <span
+                  className="fcn-register-btn-icon"
+                  style={{ WebkitMaskImage: 'url(/header/plus_button.svg)', maskImage: 'url(/header/plus_button.svg)' }}
+                />
+                공지사항 쓰기
               </button>
             ) : undefined
           }
@@ -161,7 +161,10 @@ export default function PlannerNotice() {
                 />
               </div>
               <button className="fcn-tab-search-btn" aria-label="검색" onClick={handleSearch}>
-                <SearchIcon />
+                <span
+                  className="fcn-tab-search-btn-icon"
+                  style={{ WebkitMaskImage: 'url(/header/search_button.svg)', maskImage: 'url(/header/search_button.svg)' }}
+                />
               </button>
             </div>
           </div>
@@ -211,7 +214,7 @@ export default function PlannerNotice() {
                         {row.isNew && <span className="fcn-new-badge">N</span>}
                       </td>
                       <td className="fcn-td fcn-td--file">
-                        {row.hasFile && <span style={{ color: 'var(--text-muted)', display: 'inline-flex' }}><FileDocIcon /></span>}
+                        {row.hasFile && <img src="/header/file_download.svg" alt="파일" width={24} height={24} />}
                       </td>
                       <td className="fcn-td fcn-td--author">{row.author}</td>
                       <td className="fcn-td fcn-td--date">{row.date}</td>

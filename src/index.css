@@ -7785,11 +7785,11 @@ input.has-value {
   display: flex;
   align-items: center;
   gap: 8px;
-  height: 48px;
-  padding: 0 24px;
+  height: 42px;
+  padding: 0 20px;
   background: #6c72ff;
   border: none;
-  border-radius: 8px;
+  border-radius: 10px;
   color: #ffffff;
   font-family: 'Pretendard', sans-serif;
   font-size: 16px;
@@ -7819,6 +7819,19 @@ input.has-value {
   font-size: 20px;
   font-weight: 400;
   line-height: 1;
+}
+
+.fcn-register-btn-icon {
+  width: 24px;
+  height: 24px;
+  background-color: currentColor;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  pointer-events: none;
 }
 
 /* Header badge (cart count etc.) */
@@ -8122,17 +8135,17 @@ input.has-value {
   align-items: center;
   justify-content: center;
   width: 32px;
-  height: 19px;
+  height: 20px;
   border-radius: 4px;
   font-family: 'Pretendard', sans-serif;
   font-size: 11px;
   font-weight: 700;
-  line-height: 15.4px;
+  line-height: 1;
   white-space: nowrap;
 }
 .fcn-row-badge--urgent {
-  background: #e40000;
-  color: #ffffff;
+  background: #ED0000;
+  color: #FFFFFF;
 }
 .fcn-row-badge--system {
   background: #6c72ff;
@@ -15094,7 +15107,11 @@ input.has-value {
 .fcnd-body {
   line-height: 1.8;
   padding: 24px 0;
-  border-bottom: 1px solid #2c2d33;   /* 본문과 첨부 사이 구분선 */
+  border-bottom: 1px solid #2c2d33;   /* 본문과 첨부 사이 구분선 (첨부 없으면 fcnd-body--no-files로 숨김) */
+}
+.fcnd-body--no-files {
+  border-bottom: none;
+  padding-bottom: 8px;
 }
 .fcnd-line {
   font-size: 14px;
@@ -15106,8 +15123,9 @@ input.has-value {
   display: flex;
   align-items: flex-start;
   gap: 24px;
-  padding: 24px 0;
+  padding: 24px 0 8px;
   /* 위 구분선은 fcnd-body의 border-bottom으로, 아래는 카드 밖 외부 divider */
+  /* 카드 margin-bottom 16px이 아래에 더해져 시각적으로 24px 균형 */
 }
 .fcnd-files-label {
   font-size: 14px;
@@ -15794,7 +15812,7 @@ input.has-value {
 .fcid-back {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 8px;
   margin-bottom: 16px;
   cursor: pointer;
   transition: opacity 0.15s;
@@ -15893,6 +15911,9 @@ input.has-value {
 /* Body */
 .fcid-body {
   padding: 24px 0;
+}
+.fcid-body--last {
+  padding-bottom: 8px;
 }
 .fcid-line {
   margin: 0;
@@ -19325,6 +19346,19 @@ input.has-value {
 }
 .fcn-tab-search-btn:hover { background: rgba(255, 255, 255, 0.15); }
 
+.fcn-tab-search-btn-icon {
+  width: 18px;
+  height: 18px;
+  background-color: currentColor;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  pointer-events: none;
+}
+
 /* Notice — File / Author columns */
 .fcn-th--file { width: 70px; text-align: center; }
 .fcn-th--author { width: 120px; }
@@ -20207,7 +20241,7 @@ input.has-value {
 .fc-topbar-search-input {
   background: var(--fc-surface-overlay-2);
   border: 1px solid var(--fc-surface-overlay-1);
-  border-radius: 8px;
+  border-radius: 20px;
   height: 42px;
   padding: 0 16px 0 40px;
   color: #ffffff;
@@ -20303,7 +20337,7 @@ input.has-value {
 /* === FC Topbar: Light mode overrides ================================ */
 [data-theme="light"] .fc-topbar {
   background: #F8F9FA;
-  border-bottom-color: #E3E3E3;
+  border-bottom-color: transparent;
 }
 
 [data-theme="light"] .fc-topbar-may {
@@ -20392,6 +20426,342 @@ input.has-value {
   font-weight: 400;
   color: var(--text-muted);
   line-height: 24px;
+}
+
+/* === FC Notice: Light mode overrides ================================ */
+[data-theme="light"] .fcn-page {
+  background: #F8F9FA;
+}
+
+[data-theme="light"] .fc-pageheader-title {
+  color: #1C1C1C;
+}
+
+[data-theme="light"] .fc-pageheader-subtitle {
+  color: #989898;
+}
+
+[data-theme="light"] .fcn-tab {
+  background: #FFFFFF;
+  border-color: #E3E3E3;
+  color: #696969;
+  font-weight: 500;
+}
+
+[data-theme="light"] .fcn-tab:hover {
+  background: #F5F5F5;
+  color: #1C1C1C;
+}
+
+[data-theme="light"] .fcn-tab--active {
+  background: #FF7033;
+  border-color: #FF7033;
+  color: #FFFFFF;
+  font-weight: 700;
+}
+
+[data-theme="light"] .fcn-tab-search-select {
+  background-color: #FFFFFF;
+  border-color: #DBDBDE;
+  color: #1C1C1C;
+  font-weight: 400;
+}
+
+[data-theme="light"] .fcn-tab-search-select option {
+  background: #FFFFFF;
+  color: #1C1C1C;
+}
+
+[data-theme="light"] .fcn-tab-search-input-wrap {
+  background: #FFFFFF;
+  border-color: #DBDBDE;
+}
+
+[data-theme="light"] .fcn-tab-search-input {
+  background: #FFFFFF;
+  color: #1C1C1C;
+  font-weight: 400;
+}
+
+[data-theme="light"] .fcn-tab-search-input::placeholder {
+  color: #989898;
+  font-weight: 400;
+}
+
+[data-theme="light"] .fcn-tab-search-btn {
+  background: #E3E3E3;
+  border-color: #E3E3E3;
+  color: #FFFFFF;
+}
+
+[data-theme="light"] .fcn-tab-search-btn:hover {
+  background: #D7D7D7;
+  color: #FFFFFF;
+}
+
+[data-theme="light"] .fcn-table {
+  border-top-color: #FF7033;
+}
+
+[data-theme="light"] .fcn-th {
+  background: rgba(255, 255, 255, 0.1);
+  color: #696969;
+  font-weight: 500;
+  border-bottom-color: #DBDBDE;
+}
+
+[data-theme="light"] .fcn-tr {
+  background: rgba(255, 255, 255, 0.1);
+  border-bottom-color: #DBDBDE;
+}
+
+[data-theme="light"] .fcn-tr:last-child {
+  border-bottom-color: #DBDBDE;
+}
+
+[data-theme="light"] .fcn-tr--pinned {
+  background: rgba(22, 131, 255, 0.03);
+}
+
+[data-theme="light"] .fcn-tr:hover {
+  background: #F5F5F5;
+}
+
+[data-theme="light"] .fcn-tr--pinned:hover {
+  background: rgba(22, 131, 255, 0.06);
+}
+
+[data-theme="light"] .fcn-td,
+[data-theme="light"] .fcn-td--no,
+[data-theme="light"] .fcn-td--author,
+[data-theme="light"] .fcn-td--date,
+[data-theme="light"] .fcn-td--views {
+  color: #696969;
+  font-weight: 400;
+}
+
+[data-theme="light"] .fcn-td--title {
+  color: #1C1C1C;
+  font-weight: 400;
+}
+
+[data-theme="light"] .fcn-td--title-bold {
+  color: #1C1C1C;
+  font-weight: 600;
+}
+
+[data-theme="light"] .fcn-pagination {
+  border-top-color: #DBDBDE;
+}
+
+[data-theme="light"] .fcn-page-btn {
+  color: #696969;
+}
+
+[data-theme="light"] .fcn-page-btn:hover:not(:disabled) {
+  background: #F5F5F5;
+  color: #1C1C1C;
+}
+
+[data-theme="light"] .fcn-page-btn--active {
+  background: #FF7033;
+  color: #FFFFFF;
+}
+
+[data-theme="light"] .fcn-page-btn--nav {
+  color: #696969;
+}
+
+[data-theme="light"] .fcn-page-dots {
+  color: #696969;
+}
+
+[data-theme="light"] .fcn-register-btn,
+[data-theme="light"] .fcc-register-btn {
+  background: #FF7033;
+}
+
+[data-theme="light"] .fcn-register-btn:hover,
+[data-theme="light"] .fcc-register-btn:hover {
+  background: #E55F25;
+  box-shadow: 0 4px 16px rgba(255, 112, 51, 0.35);
+}
+
+/* === FC Notice Detail: Light mode overrides ========================= */
+[data-theme="light"] .fcid-back-icon,
+[data-theme="light"] .fcid-back-text {
+  color: #696969;
+}
+
+[data-theme="light"] .fcid-back:hover .fcid-back-icon,
+[data-theme="light"] .fcid-back:hover .fcid-back-text {
+  color: #1C1C1C;
+}
+
+[data-theme="light"] .fcid-divider {
+  background: #DBDBDE;
+}
+
+[data-theme="light"] .fcid-status-badge--urgent {
+  background: rgba(237, 0, 0, 0.1);
+  color: #ED0000;
+}
+
+[data-theme="light"] .fcid-status-badge--system {
+  background: rgba(255, 112, 51, 0.1);
+  color: #FF7033;
+}
+
+[data-theme="light"] .fcid-status-badge--done {
+  background: rgba(34, 197, 94, 0.12);
+  color: #16a34a;
+}
+
+[data-theme="light"] .fcid-title {
+  color: #1C1C1C;
+}
+
+[data-theme="light"] .fcid-meta-label {
+  color: #989898;
+}
+
+[data-theme="light"] .fcid-meta-value {
+  color: #1C1C1C;
+}
+
+[data-theme="light"] .fcid-meta-sep {
+  color: #E3E3E3;
+}
+
+[data-theme="light"] .fcid-line {
+  color: #1C1C1C;
+}
+
+[data-theme="light"] .fcid-answer {
+  background: rgba(255, 112, 51, 0.05);
+}
+
+[data-theme="light"] .fcid-answer-author {
+  color: #1C1C1C;
+}
+
+[data-theme="light"] .fcid-answer-time {
+  color: #989898;
+}
+
+[data-theme="light"] .fci-status {
+  background: rgba(245, 158, 11, 0.12);
+  color: #d97706;
+}
+
+[data-theme="light"] .fci-status--done {
+  background: rgba(34, 197, 94, 0.12);
+  color: #16a34a;
+}
+
+[data-theme="light"] .fci-reply-count {
+  background: #FF7033;
+  color: #FFFFFF;
+}
+
+[data-theme="light"] .fcnd-back-btn {
+  color: #696969;
+}
+
+[data-theme="light"] .fcnd-back-btn:hover {
+  color: #1C1C1C;
+}
+
+[data-theme="light"] .fcnd-header {
+  border-bottom-color: #DBDBDE;
+}
+
+[data-theme="light"] .fcnd-title {
+  color: #1C1C1C;
+}
+
+[data-theme="light"] .fcnd-meta {
+  color: #1C1C1C;
+}
+
+[data-theme="light"] .fcnd-meta-label {
+  color: #989898;
+}
+
+[data-theme="light"] .fcnd-meta-sep {
+  color: #E3E3E3;
+}
+
+[data-theme="light"] .fcnd-body {
+  border-bottom-color: #DBDBDE;
+  color: #1C1C1C;
+}
+
+[data-theme="light"] .fcnd-body--rich,
+[data-theme="light"] .fcnd-body--rich p,
+[data-theme="light"] .fcnd-body--rich h1,
+[data-theme="light"] .fcnd-body--rich h2,
+[data-theme="light"] .fcnd-body--rich h3,
+[data-theme="light"] .fcnd-body--rich li,
+[data-theme="light"] .fcnd-body--rich strong,
+[data-theme="light"] .fcnd-body--rich em,
+[data-theme="light"] .fcnd-body--rich u,
+[data-theme="light"] .fcnd-body--rich s {
+  color: #1C1C1C;
+}
+
+[data-theme="light"] .fcnd-body--rich code {
+  background: rgba(0, 0, 0, 0.06);
+  color: #1C1C1C;
+}
+
+[data-theme="light"] .fcnd-line {
+  color: #1C1C1C;
+}
+
+[data-theme="light"] .fcnd-files-label {
+  color: #696969;
+}
+
+[data-theme="light"] .fcnd-file-item {
+  color: #1C1C1C;
+}
+
+[data-theme="light"] .fcnd-nav-row:hover {
+  background: #F5F5F5;
+}
+
+[data-theme="light"] .fcnd-nav-row {
+  border-bottom-color: #DBDBDE;
+}
+
+[data-theme="light"] .fcnd-nav-row--prev {
+  background: rgba(22, 131, 255, 0.03);
+}
+
+[data-theme="light"] .fcnd-nav-label {
+  color: #696969;
+}
+
+[data-theme="light"] .fcnd-nav-sep {
+  color: #DBDBDE;
+}
+
+[data-theme="light"] .fcnd-nav-title {
+  color: #1C1C1C;
+}
+
+[data-theme="light"] .fcnd-list-btn {
+  background: rgba(255, 194, 151, 0.2);
+  border-color: transparent;
+  color: #FF7033;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+[data-theme="light"] .fcnd-list-btn:hover {
+  background: rgba(255, 194, 151, 0.32);
+  border-color: transparent;
 }
 
 .fc-pageheader-right {

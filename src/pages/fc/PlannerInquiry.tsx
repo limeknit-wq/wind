@@ -3,8 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
-  PenIcon,
-  SearchIcon,
 } from '../../components/shared/icons';
 import { PlannerTopBar, PlannerPageHeader, FcModal } from '../../components/fc';
 import { useAuth } from '../../contexts/AuthContext';
@@ -258,7 +256,10 @@ export default function PlannerInquiry() {
                 style={{ minWidth: 'auto' }}
                 onClick={() => setModalOpen(true)}
               >
-                <PenIcon />
+                <span
+                  className="fcn-register-btn-icon"
+                  style={{ WebkitMaskImage: 'url(/header/plus_button.svg)', maskImage: 'url(/header/plus_button.svg)' }}
+                />
                 문의하기
               </button>
             )
@@ -302,7 +303,10 @@ export default function PlannerInquiry() {
                 />
               </div>
               <button className="fcn-tab-search-btn" aria-label="검색" onClick={handleSearch}>
-                <SearchIcon />
+                <span
+                  className="fcn-tab-search-btn-icon"
+                  style={{ WebkitMaskImage: 'url(/header/search_button.svg)', maskImage: 'url(/header/search_button.svg)' }}
+                />
               </button>
             </div>
           </div>
@@ -337,7 +341,7 @@ export default function PlannerInquiry() {
                   rows.map((row) => (
                     <tr key={row.id} className="fcn-tr" onClick={() => navigate(`/planner/inquiry/${row.id}`)}>
                       <td className="fcn-td fcn-td--no">{row.id}</td>
-                      <td className="fcn-td" style={{ color: 'var(--text-muted)', fontSize: 13 }}>{row.category}</td>
+                      <td className="fcn-td">{row.category}</td>
                       <td className="fcn-td fcn-td--title">
                         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
                           <span>{row.title}</span>
@@ -347,7 +351,7 @@ export default function PlannerInquiry() {
                         </span>
                       </td>
                       {isAdmin && (
-                        <td className="fcn-td" style={{ color: 'var(--text-muted)', fontSize: 13 }}>{row.author}</td>
+                        <td className="fcn-td">{row.author}</td>
                       )}
                       <td className="fcn-td" style={{ textAlign: 'center' }}>
                         <span className={`fci-status${row.status === '답변완료' ? ' fci-status--done' : ''}`}>
