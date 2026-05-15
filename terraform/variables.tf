@@ -141,5 +141,5 @@ variable "opensearch_master_password" {
 variable "domain_name" {
   description = "도메인 이름"
   type        = string
-  default     = "megalife.kr"
+  default     = "sbt-root.com"
 }

@@ -54,8 +54,8 @@ public class ConfigSecurity {
                 "http://localhost:5175",
                 "http://localhost:5176",
                 "http://localhost:4173",
-                "https://megalife.kr",
-                "https://www.megalife.kr"
+                "https://sbt-root.com",
+                "https://www.sbt-root.com"
         ));
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"));
         config.setAllowedHeaders(List.of("*"));
