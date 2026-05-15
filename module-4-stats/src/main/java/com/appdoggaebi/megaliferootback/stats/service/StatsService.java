@@ -9,8 +9,8 @@ import com.appdoggaebi.megaliferootback.stats.domain.response.*;
 import com.appdoggaebi.megaliferootback.stats.repository.StatsQueryRepository;
 import com.appdoggaebi.megaliferootback.hr.domain.entity.Employee;
 import com.appdoggaebi.megaliferootback.hr.domain.entity.StoreMaster;
-import com.appdoggaebi.megaliferootback.hr.repository.EmployeeRepository;
-import com.appdoggaebi.megaliferootback.hr.repository.StoreMasterRepository;
+import com.appdoggaebi.megaliferootback.hr.repository.EmployeeQdslRepository;
+import com.appdoggaebi.megaliferootback.hr.repository.StoreMasterQdslRepository;
 import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingEmployeeMaster;
 import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingStoreMaster;
 import lombok.RequiredArgsConstructor;
@@ -30,35 +30,14 @@ import java.util.stream.Collectors;
 public class StatsService {
 
     private final StatsQueryRepository statsQueryRepository;
-    private final EmployeeRepository employeeRepository;
-    private final StoreMasterRepository storeMasterRepository;
+    private final EmployeeQdslRepository employeeRepository;
+    private final StoreMasterQdslRepository storeMasterRepository;
     private final OrgFilterService orgFilterService;
 
     private static final int CHUNK_SIZE = 2000;
 
-    @SuppressWarnings("unchecked")
-    private static final Map<String, String> INSURANCE_COMPANY_NAME_MAP = Map.ofEntries(
-            Map.entry("ISR101", "교보생명"), Map.entry("ISR102", "DB생명"),
-            Map.entry("ISR103", "동양생명"), Map.entry("ISR104", "흥국생명"),
-            Map.entry("ISR105", "KDB생명"), Map.entry("ISR106", "미래에셋생명"),
-            Map.entry("ISR107", "한화생명"), Map.entry("ISR108", "삼성생명"),
-            Map.entry("ISR109", "AIA생명"), Map.entry("ISR110", "ABL생명"),
-            Map.entry("ISR111", "(구)신한생명"),
-            Map.entry("ISR112", "메트라이프"), Map.entry("ISR113", "iM라이프"),
-            Map.entry("ISR114", "라이나생명"), Map.entry("ISR115", "PCA생명"),
-            Map.entry("ISR116", "NH생명"), Map.entry("ISR117", "푸본현대생명"),
-            Map.entry("ISR118", "신한라이프"), Map.entry("ISR119", "KB라이프"),
-            Map.entry("ISR120", "처브라이프생명"), Map.entry("ISR121", "푸르덴셜생명"),
-            Map.entry("ISR122", "IBK연금"), Map.entry("ISR124", "카디프생명"),
-            Map.entry("ISR126", "하나생명"),
-            Map.entry("ISR201", "KB손보"), Map.entry("ISR202", "DB손보"),
-            Map.entry("ISR203", "MG손보"), Map.entry("ISR204", "AIG손보"),
-            Map.entry("ISR205", "메리츠화재"), Map.entry("ISR206", "한화손보"),
-            Map.entry("ISR207", "현대해상"), Map.entry("ISR208", "흥국화재"),
-            Map.entry("ISR209", "롯데손보"), Map.entry("ISR210", "삼성화재"),
-            Map.entry("ISR211", "하나손보"), Map.entry("ISR212", "농협손보"),
-            Map.entry("ISR213", "라이나손보")
-    );
+    private static final Map<String, String> INSURANCE_COMPANY_NAME_MAP =
+            com.appdoggaebi.megaliferootback.common.constants.InsuranceConstants.INSURANCE_COMPANY_NAME_MAP;
 
     // ========== Infrastructure Methods ==========
 
@@ -1127,7 +1106,7 @@ public class StatsService {
     private Set<String> resolveEmployeeCodesCurrentOrg(String storeCode) {
         if (!StringUtils.hasText(storeCode)) return null;
 
-        Set<String> descendantStores = orgFilterService.findDescendantStoreCodes(storeCode);
+        Set<String> descendantStores = orgFilterService.findAllChildStoreCodes(storeCode);
         if (descendantStores == null || descendantStores.isEmpty()) return null;
 
         // Employee.directStore + Employee.storeCode 양쪽 검색 (CLAUDE.md 규칙)

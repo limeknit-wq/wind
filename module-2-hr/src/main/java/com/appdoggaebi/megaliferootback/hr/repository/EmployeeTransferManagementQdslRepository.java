@@ -27,7 +27,7 @@ public class EmployeeTransferManagementQdslRepository {
         this.em = em;
     }
 
-    public List<EmployeeTransferManagement> searchAll(
+    public List<EmployeeTransferManagement> search(
             String employeeCode,
             String progressStatus,
             String startDate,

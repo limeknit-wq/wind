@@ -6,7 +6,7 @@ import com.appdoggaebi.megaliferootback.domain.dto.DtoMyCommission;
 import com.appdoggaebi.megaliferootback.domain.dto.DtoMyInfo;
 import com.appdoggaebi.megaliferootback.domain.response.ResponseMyCommissionPage;
 import com.appdoggaebi.megaliferootback.domain.response.ResponseMyInfo;
-import com.appdoggaebi.megaliferootback.hr.repository.EmployeeRepository;
+import com.appdoggaebi.megaliferootback.hr.repository.EmployeeQdslRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -25,7 +25,7 @@ import java.util.Map;
 @Transactional(readOnly = true)
 public class MyPageService {
 
-    private final EmployeeRepository employeeRepository;
+    private final EmployeeQdslRepository employeeRepository;
     private final CommissionSummaryEmployeeQdslRepository commissionSummaryEmployeeRepository;
     private final CommissionDetailEmployeeQdslRepository commissionDetailEmployeeRepository;
 

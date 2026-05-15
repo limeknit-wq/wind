@@ -6,7 +6,7 @@ import com.appdoggaebi.megaliferootback.accounting.domain.response.ResponseSeizu
 import com.appdoggaebi.megaliferootback.accounting.domain.response.ResponseSeizureManagementPage;
 import com.appdoggaebi.megaliferootback.accounting.repository.AccountingExternalBondSeizureManagementQdslRepository;
 import com.appdoggaebi.megaliferootback.hr.domain.entity.Employee;
-import com.appdoggaebi.megaliferootback.hr.repository.EmployeeRepository;
+import com.appdoggaebi.megaliferootback.hr.repository.EmployeeQdslRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -23,7 +23,7 @@ import java.util.stream.Collectors;
 public class HoldPersonService {
 
     private final AccountingExternalBondSeizureManagementQdslRepository seizureRepository;
-    private final EmployeeRepository employeeRepository;
+    private final EmployeeQdslRepository employeeRepository;
 
     /**
      * 보류자 목록 조회 (필터 조건 적용)

@@ -3,15 +3,12 @@ package com.appdoggaebi.megaliferootback.hr.service;
 import com.appdoggaebi.megaliferootback.hr.domain.dto.Dto4_EmployeeSJInsuranceManagement;
 import com.appdoggaebi.megaliferootback.hr.domain.entity.EmployeeSJInsuranceManagement;
 import com.appdoggaebi.megaliferootback.hr.domain.response.ResponseEmployeeSJInsuranceManagementPage;
-import com.appdoggaebi.megaliferootback.hr.repository.EmployeeSJInsuranceManagementRepository;
-import jakarta.persistence.criteria.Predicate;
+import com.appdoggaebi.megaliferootback.hr.repository.EmployeeSJInsuranceManagementQdslRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -20,7 +17,7 @@ import java.util.List;
 @Transactional(readOnly = true)
 public class EmployeeSJInsuranceManagementService {
 
-    private final EmployeeSJInsuranceManagementRepository repository;
+    private final EmployeeSJInsuranceManagementQdslRepository repository;
 
     /**
      * 4대보험관리 목록 조회 (필터 조건 적용)
@@ -28,24 +25,7 @@ public class EmployeeSJInsuranceManagementService {
     public List<EmployeeSJInsuranceManagement> findAll(String employeeCode,
                                                          String category,
                                                          String progressStatus) {
-
-        Specification<EmployeeSJInsuranceManagement> spec = (root, query, cb) -> {
-            List<Predicate> predicates = new ArrayList<>();
-
-            if (employeeCode != null && !employeeCode.isEmpty()) {
-                predicates.add(cb.equal(root.get("employeeCode"), employeeCode));
-            }
-            if (category != null && !category.isEmpty()) {
-                predicates.add(cb.equal(root.get("Category"), category));
-            }
-            if (progressStatus != null && !progressStatus.isEmpty()) {
-                predicates.add(cb.equal(root.get("progressStatus"), progressStatus));
-            }
-
-            return cb.and(predicates.toArray(new Predicate[0]));
-        };
-
-        return repository.findAll(spec);
+        return repository.search(employeeCode, category, progressStatus);
     }
 
     /**

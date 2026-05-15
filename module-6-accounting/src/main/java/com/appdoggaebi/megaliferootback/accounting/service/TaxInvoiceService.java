@@ -9,7 +9,7 @@ import com.appdoggaebi.megaliferootback.accounting.domain.response.ResponseDecla
 import com.appdoggaebi.megaliferootback.accounting.repository.HJDeclarationJOGSSPOQdslRepository;
 import com.appdoggaebi.megaliferootback.accounting.repository.HJDeclarationTaxGSSQdslRepository;
 import com.appdoggaebi.megaliferootback.hr.domain.entity.StoreMaster;
-import com.appdoggaebi.megaliferootback.hr.repository.StoreMasterRepository;
+import com.appdoggaebi.megaliferootback.hr.repository.StoreMasterQdslRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -27,7 +27,7 @@ public class TaxInvoiceService {
 
     private final HJDeclarationTaxGSSQdslRepository taxGssQdslRepository;
     private final HJDeclarationJOGSSPOQdslRepository paperQdslRepository;
-    private final StoreMasterRepository storeMasterRepository;
+    private final StoreMasterQdslRepository storeMasterRepository;
 
     /**
      * 전자(세금)계산서 조회 — 확정신고_세금계산서 테이블

@@ -24,23 +24,6 @@ public class StoreInsuranceCompanyJSApplicationQdslRepository {
         this.em = em;
     }
 
-    public List<StoreInsuranceCompanyJSApplication> findByStoreCodeIn(Collection<String> storeCodes) {
-        if (storeCodes == null || storeCodes.isEmpty()) return Collections.emptyList();
-
-        List<String> codeList = new ArrayList<>(storeCodes);
-        List<StoreInsuranceCompanyJSApplication> result = new ArrayList<>();
-
-        for (int i = 0; i < codeList.size(); i += CHUNK_SIZE) {
-            List<String> chunk = codeList.subList(i, Math.min(i + CHUNK_SIZE, codeList.size()));
-            result.addAll(
-                queryFactory.selectFrom(storeInsuranceCompanyJSApplication)
-                    .where(storeInsuranceCompanyJSApplication.storeCode.in(chunk))
-                    .fetch()
-            );
-        }
-        return result;
-    }
-
     /**
      * Find by serialNumber IN (chunk-aware for MSSQL 2100 limit).
      */

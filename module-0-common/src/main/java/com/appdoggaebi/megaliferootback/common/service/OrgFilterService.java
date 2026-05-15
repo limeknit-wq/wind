@@ -60,7 +60,7 @@ public interface OrgFilterService {
      * @param storeCode 기준 점포코드 (OrgFilter에서 선택된 값)
      * @return 해당 조직 + 하위 조직의 점포코드 Set. storeCode가 null/빈값이면 빈 Set 반환
      */
-    Set<String> findDescendantStoreCodes(String storeCode);
+    Set<String> findAllChildStoreCodes(String storeCode);
 
     /**
      * storeCode 기준 해당 조직 + 모든 하위 조직 소속 사원코드 Set 반환

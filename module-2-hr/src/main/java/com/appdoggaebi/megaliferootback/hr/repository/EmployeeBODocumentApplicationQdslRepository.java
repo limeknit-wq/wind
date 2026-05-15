@@ -27,7 +27,7 @@ public class EmployeeBODocumentApplicationQdslRepository {
         this.em = em;
     }
 
-    public List<EmployeeBODocumentApplication> searchAll(
+    public List<EmployeeBODocumentApplication> search(
             String startDate, String endDate,
             String status, String employeeCode,
             Set<String> orgEmployeeCodes) {
@@ -68,26 +68,26 @@ public class EmployeeBODocumentApplicationQdslRepository {
             String status, String employeeCode) {
 
         BooleanBuilder builder = new BooleanBuilder();
-        builder.and(requestDateGoe(startDate));
-        builder.and(requestDateLoe(endDate));
-        builder.and(processingStatusEq(status));
-        builder.and(applicationEmployeeCodeEq(employeeCode));
+        builder.and(checkRequestDateGoe(startDate));
+        builder.and(checkRequestDateLoe(endDate));
+        builder.and(checkProcessingStatus(status));
+        builder.and(checkApplicationEmployeeCode(employeeCode));
         return builder;
     }
 
-    private BooleanExpression requestDateGoe(String value) {
+    private BooleanExpression checkRequestDateGoe(String value) {
         return StringUtils.hasText(value) ? employeeBODocumentApplication.requestDate.goe(value) : null;
     }
 
-    private BooleanExpression requestDateLoe(String value) {
+    private BooleanExpression checkRequestDateLoe(String value) {
         return StringUtils.hasText(value) ? employeeBODocumentApplication.requestDate.loe(value) : null;
     }
 
-    private BooleanExpression processingStatusEq(String value) {
+    private BooleanExpression checkProcessingStatus(String value) {
         return StringUtils.hasText(value) ? employeeBODocumentApplication.ProcessingStatus.eq(value) : null;
     }
 
-    private BooleanExpression applicationEmployeeCodeEq(String value) {
+    private BooleanExpression checkApplicationEmployeeCode(String value) {
         return StringUtils.hasText(value) ? employeeBODocumentApplication.applicationEmployeeCode.eq(value) : null;
     }
 }

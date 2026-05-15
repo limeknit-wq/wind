@@ -6,19 +6,15 @@ import com.appdoggaebi.megaliferootback.hr.domain.entity.*;
 import com.appdoggaebi.megaliferootback.hr.domain.response.*;
 import com.appdoggaebi.megaliferootback.hr.repository.*;
 import jakarta.persistence.EntityManager;
-import jakarta.persistence.criteria.Predicate;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import java.util.*;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -28,14 +24,14 @@ import java.util.stream.Collectors;
 @Transactional(readOnly = true)
 public class OrganizationService implements OrgFilterService {
 
-    private final StoreMasterRepository storeMasterRepository;
-    private final EmployeeRepository employeeRepository;
-    private final StoreOSSRegistrationBranchCodeRepository insuranceBranchCodeRepository;
-    private final StoreOSSRegistrationBranchCodeBSManagementRepository insuranceBranchCodeBSRepository;
-    private final StoreChangeHistoryRepository storeChangeHistoryRepository;
-    private final StoreDPHistoryRepository storeDPHistoryRepository;
-    private final StoreJMDDORChRepository storeJMDDORChRepository;
-    private final OrganizationSubBranchGSApplicationRepository gsApplicationRepository;
+    private final StoreMasterQdslRepository storeMasterRepository;
+    private final EmployeeQdslRepository employeeRepository;
+    private final StoreOSSRegistrationBranchCodeQdslRepository insuranceBranchCodeRepository;
+    private final StoreOSSRegistrationBranchCodeBSManagementQdslRepository insuranceBranchCodeBSRepository;
+    private final StoreChangeHistoryQdslRepository storeChangeHistoryRepository;
+    private final StoreDPHistoryQdslRepository storeDPHistoryRepository;
+    private final StoreJMDDORChQdslRepository storeJMDDORChRepository;
+    private final OrganizationSubBranchGSApplicationQdslRepository gsApplicationRepository;
     private final EntityManager em;
 
     /** 캐시: 부모점포 → 자식점포 목록 (SY_마감_점포마스터 최신 월도 기준) */
@@ -95,7 +91,7 @@ public class OrganizationService implements OrgFilterService {
      * 자기 자신 포함. 전 모듈에서 조직 필터링 시 사용.
      */
     @Override
-    public Set<String> findDescendantStoreCodes(String storeCode) {
+    public Set<String> findAllChildStoreCodes(String storeCode) {
         if (!StringUtils.hasText(storeCode)) return Collections.emptySet();
 
         Map<String, List<String>> childrenMap = cachedChildrenMap;
@@ -126,7 +122,7 @@ public class OrganizationService implements OrgFilterService {
     public Set<String> resolveEmployeeCodesByStoreCode(String storeCode) {
         if (!StringUtils.hasText(storeCode)) return null;
 
-        Set<String> descendantCodes = findDescendantStoreCodes(storeCode);
+        Set<String> descendantCodes = findAllChildStoreCodes(storeCode);
 
         String latestMonth = cachedLatestMonth;
         if (latestMonth == null) {
@@ -190,7 +186,7 @@ public class OrganizationService implements OrgFilterService {
      */
     public List<StoreMaster> findStores(String storeCode, String storeName, String storeClassification, String companyCode, String channel, String headquartersCode, String businessUnitCode, String branchCode, String useYn) {
 
-        return storeMasterRepository.findAll(buildStoreSpec(storeCode, storeName, storeClassification, companyCode, channel, headquartersCode, businessUnitCode, branchCode, useYn));
+        return storeMasterRepository.search(storeCode, storeName, storeClassification, companyCode, channel, headquartersCode, businessUnitCode, branchCode, useYn);
     }
 
     /**
@@ -239,42 +235,6 @@ public class OrganizationService implements OrgFilterService {
         dto.setSubBranchName(subBranchName);
         dto.setTeamCode(teamCode);
         dto.setTeamName(teamName);
-    }
-
-    private Specification<StoreMaster> buildStoreSpec(String storeCode, String storeName, String storeClassification, String companyCode, String channel, String headquartersCode, String businessUnitCode, String branchCode, String useYn) {
-        return (root, query, cb) -> {
-            List<Predicate> predicates = new ArrayList<>();
-
-            if (storeCode != null && !storeCode.isEmpty()) {
-                predicates.add(cb.equal(root.get("storeCode"), storeCode));
-            }
-            if (storeName != null && !storeName.isEmpty()) {
-                predicates.add(cb.like(root.get("storeName"), "%" + storeName + "%"));
-            }
-            if (storeClassification != null && !storeClassification.isEmpty()) {
-                predicates.add(cb.equal(root.get("storeClassification"), storeClassification));
-            }
-            if (companyCode != null && !companyCode.isEmpty()) {
-                predicates.add(cb.equal(root.get("companyCode"), companyCode));
-            }
-            if (channel != null && !channel.isEmpty()) {
-                predicates.add(cb.equal(root.get("channel"), channel));
-            }
-            if (headquartersCode != null && !headquartersCode.isEmpty()) {
-                predicates.add(cb.equal(root.get("headquartersCode"), headquartersCode));
-            }
-            if (businessUnitCode != null && !businessUnitCode.isEmpty()) {
-                predicates.add(cb.equal(root.get("businessUnitCode"), businessUnitCode));
-            }
-            if (branchCode != null && !branchCode.isEmpty()) {
-                predicates.add(cb.equal(root.get("branchCode"), branchCode));
-            }
-            if (useYn != null && !useYn.isEmpty()) {
-                predicates.add(cb.equal(root.get("useYn"), useYn));
-            }
-
-            return cb.and(predicates.toArray(new Predicate[0]));
-        };
     }
 
     /**
@@ -369,7 +329,7 @@ public class OrganizationService implements OrgFilterService {
         ResponseInsuranceBranchCodePage response = new ResponseInsuranceBranchCodePage();
         try {
             // 1. 하위 점포 코드 BFS 탐색
-            Set<String> descendantCodes = findDescendantStoreCodes(storeCode);
+            Set<String> descendantCodes = findAllChildStoreCodes(storeCode);
 
             // 2. 원수사등록지사코드 테이블 점포코드 IN 쿼리 (MSSQL 2100 파라미터 제한 대응)
             List<StoreOSSRegistrationBranchCode> allResults = new ArrayList<>();
@@ -607,7 +567,7 @@ public class OrganizationService implements OrgFilterService {
             // storeCode가 조직 최상위(사업단 등)이면 BFS로 하위 조직 전체 조회
             Set<String> descendantCodes = null;
             if (StringUtils.hasText(storeCode)) {
-                Set<String> descendants = findDescendantStoreCodes(storeCode);
+                Set<String> descendants = findAllChildStoreCodes(storeCode);
                 if (descendants.size() > 1) {
                     descendantCodes = descendants;
                 }
@@ -645,16 +605,19 @@ public class OrganizationService implements OrgFilterService {
                 response.setSize(dtos.size());
                 response.setCurrentPage(0);
             } else {
-                Specification<StoreMaster> spec = buildStoreSpec(storeCode, storeName, storeClassification, companyCode, channel, headquartersCode, businessUnitCode, branchCode, useYn);
-                Page<StoreMaster> page = storeMasterRepository.findAll(spec, pageable);
-                List<Dto0_StoreMaster> dtos = page.getContent().stream().map(Dto0_StoreMaster::new).toList();
+                List<StoreMaster> allStores = storeMasterRepository.search(storeCode, storeName, storeClassification, companyCode, channel, headquartersCode, businessUnitCode, branchCode, useYn);
+                // 수동 페이지네이션
+                int start = (int) pageable.getOffset();
+                int end = Math.min(start + pageable.getPageSize(), allStores.size());
+                List<StoreMaster> pageContent = (start >= allStores.size()) ? List.of() : allStores.subList(start, end);
+                List<Dto0_StoreMaster> dtos = pageContent.stream().map(Dto0_StoreMaster::new).toList();
                 response.setResult(true);
                 response.setMessage("조회 성공");
                 response.setContent(dtos);
-                response.setTotalElements(page.getTotalElements());
-                response.setTotalPages(page.getTotalPages());
-                response.setSize(page.getSize());
-                response.setCurrentPage(page.getNumber());
+                response.setTotalElements(allStores.size());
+                response.setTotalPages((int) Math.ceil((double) allStores.size() / pageable.getPageSize()));
+                response.setSize(pageable.getPageSize());
+                response.setCurrentPage(pageable.getPageNumber());
             }
         } catch (Exception e) {
             log.error("점포 목록 조회 실패", e);
@@ -671,7 +634,7 @@ public class OrganizationService implements OrgFilterService {
     public ResponseGenericPage<Dto0_ContactNetwork.Branch> findBranchContactNetworkResponse(String storeCode) {
         ResponseGenericPage<Dto0_ContactNetwork.Branch> response = new ResponseGenericPage<>();
         try {
-            Set<String> descendantCodes = findDescendantStoreCodes(storeCode);
+            Set<String> descendantCodes = findAllChildStoreCodes(storeCode);
             if (descendantCodes.isEmpty()) {
                 response.setResult(true);
                 response.setMessage("조회 성공");
@@ -760,33 +723,15 @@ public class OrganizationService implements OrgFilterService {
     public ResponseGenericPage<Dto1_BranchGSApplication> findBranchGSApplicationResponse(String headquartersCode, String branchCode, String applicationYear, String applicationMonth, String applicationInstallment) {
         ResponseGenericPage<Dto1_BranchGSApplication> response = new ResponseGenericPage<>();
         try {
-            Specification<OrganizationSubBranchGSApplication> spec = (root, query, cb) -> {
-                List<Predicate> predicates = new ArrayList<>();
-                if (StringUtils.hasText(headquartersCode)) {
-                    // headquartersCode가 최상위이면 BFS로 하위 조직 조회
-                    Set<String> descendants = findDescendantStoreCodes(headquartersCode);
-                    if (descendants.size() > 1) {
-                        predicates.add(root.get("headquartersCode").in(descendants));
-                    } else {
-                        predicates.add(cb.equal(root.get("headquartersCode"), headquartersCode));
-                    }
-                }
-                if (StringUtils.hasText(branchCode)) {
-                    predicates.add(cb.equal(root.get("branchCode"), branchCode));
-                }
-                if (StringUtils.hasText(applicationYear)) {
-                    predicates.add(cb.equal(root.get("applicationYear"), applicationYear));
-                }
-                if (StringUtils.hasText(applicationMonth)) {
-                    predicates.add(cb.equal(root.get("application"), applicationMonth));
-                }
-                if (StringUtils.hasText(applicationInstallment)) {
-                    predicates.add(cb.equal(root.get("applicationInstallment"), applicationInstallment));
-                }
-                return cb.and(predicates.toArray(new Predicate[0]));
-            };
+            // 조직필터: headquartersCode가 최상위이면 BFS로 하위 조직 코드 Set
+            Set<String> headquartersCodes = null;
+            if (StringUtils.hasText(headquartersCode)) {
+                Set<String> descendants = findAllChildStoreCodes(headquartersCode);
+                headquartersCodes = descendants.size() > 1 ? descendants : Set.of(headquartersCode);
+            }
 
-            List<OrganizationSubBranchGSApplication> entities = gsApplicationRepository.findAll(spec);
+            List<OrganizationSubBranchGSApplication> entities = gsApplicationRepository.search(
+                    headquartersCodes, branchCode, applicationYear, applicationMonth, applicationInstallment);
 
             // StoreMaster enrichment for headquartersName, branchName
             Set<String> storeCodes = new HashSet<>();
@@ -840,7 +785,7 @@ public class OrganizationService implements OrgFilterService {
     public ResponseGenericPage<Dto0_AssociationBranchStatus> findAssociationBranchStatusResponse(String storeCode, String associationRegisteredYn) {
         ResponseGenericPage<Dto0_AssociationBranchStatus> response = new ResponseGenericPage<>();
         try {
-            Set<String> descendantCodes = findDescendantStoreCodes(storeCode);
+            Set<String> descendantCodes = findAllChildStoreCodes(storeCode);
             Map<String, Dto0_StoreMaster> storeMap = buildStoreMap(descendantCodes);
 
             // 소속 설계사수 + 유자격자수 조회

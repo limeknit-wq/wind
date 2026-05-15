@@ -1,6 +1,7 @@
 package com.appdoggaebi.megaliferootback.hr.repository;
 
 import com.appdoggaebi.megaliferootback.hr.domain.entity.EmployeeHChJManagementDetail;
+import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import jakarta.persistence.EntityManager;
 import lombok.extern.slf4j.Slf4j;
@@ -28,7 +29,13 @@ public class EmployeeHChJManagementDetailQdslRepository {
         if (serialNumber == null) return Collections.emptyList();
 
         return queryFactory.selectFrom(employeeHChJManagementDetail)
-                .where(employeeHChJManagementDetail.serialNumber.eq(serialNumber))
+                .where(checkSerialNumber(serialNumber))
                 .fetch();
+    }
+
+    // --- private helpers ---
+
+    private BooleanExpression checkSerialNumber(Integer value) {
+        return value != null ? employeeHChJManagementDetail.serialNumber.eq(value) : null;
     }
 }

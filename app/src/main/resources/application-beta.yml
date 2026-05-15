@@ -1,7 +1,7 @@
 spring:
   # MSSQL (주요 데이터소스 - mega2014)
   datasource:
-    url: jdbc:sqlserver://beta-mssql-web.c74aeios2tah.ap-northeast-2.rds.amazonaws.com:1433;databaseName=mega2014;encrypt=true;trustServerCertificate=true
+    url: jdbc:sqlserver://beta-mssql-rds-public.c74aeios2tah.ap-northeast-2.rds.amazonaws.com:1433;databaseName=mega2014;encrypt=true;trustServerCertificate=true
     username: admin
     password: 11111111
     driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver

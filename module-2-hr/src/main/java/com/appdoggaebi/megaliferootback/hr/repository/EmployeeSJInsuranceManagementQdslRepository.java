@@ -27,7 +27,7 @@ public class EmployeeSJInsuranceManagementQdslRepository {
         this.em = em;
     }
 
-    public List<EmployeeSJInsuranceManagement> searchAll(
+    public List<EmployeeSJInsuranceManagement> search(
             String employeeCode,
             String category,
             String progressStatus) {
@@ -39,14 +39,6 @@ public class EmployeeSJInsuranceManagementQdslRepository {
 
         return queryFactory.selectFrom(employeeSJInsuranceManagement)
                 .where(conditions)
-                .fetch();
-    }
-
-    public List<EmployeeSJInsuranceManagement> findByEmployeeCode(String employeeCode) {
-        if (!StringUtils.hasText(employeeCode)) return Collections.emptyList();
-
-        return queryFactory.selectFrom(employeeSJInsuranceManagement)
-                .where(employeeSJInsuranceManagement.employeeCode.eq(employeeCode))
                 .fetch();
     }
 

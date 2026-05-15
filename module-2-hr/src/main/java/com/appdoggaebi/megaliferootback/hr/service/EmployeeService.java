@@ -1,25 +1,21 @@
 package com.appdoggaebi.megaliferootback.hr.service;
 
 import com.appdoggaebi.megaliferootback.hr.domain.dto.Dto3_Employee;
-import com.appdoggaebi.megaliferootback.hr.domain.dto.Dto0_StoreMaster;
 import com.appdoggaebi.megaliferootback.hr.domain.entity.Employee;
 import com.appdoggaebi.megaliferootback.hr.domain.entity.StoreMaster;
 import com.appdoggaebi.megaliferootback.hr.domain.response.ResponseEmployee;
 import com.appdoggaebi.megaliferootback.hr.domain.response.ResponseEmployeePage;
-import com.appdoggaebi.megaliferootback.hr.repository.EmployeeRepository;
-import com.appdoggaebi.megaliferootback.hr.repository.StoreMasterRepository;
+import com.appdoggaebi.megaliferootback.hr.repository.EmployeeQdslRepository;
+import com.appdoggaebi.megaliferootback.hr.repository.StoreMasterQdslRepository;
 import jakarta.persistence.EntityManager;
-import jakarta.persistence.criteria.Predicate;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
-import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Service
@@ -28,8 +24,8 @@ import java.util.stream.Collectors;
 @Transactional(readOnly = true)
 public class EmployeeService {
 
-    private final EmployeeRepository employeeRepository;
-    private final StoreMasterRepository storeMasterRepository;
+    private final EmployeeQdslRepository employeeRepository;
+    private final StoreMasterQdslRepository storeMasterRepository;
     private final OrganizationService organizationService;
     private final EntityManager entityManager;
 
@@ -42,54 +38,6 @@ public class EmployeeService {
     private static final Map<String, String> EMPLOYEE_TYPE_MAP = Map.of(
             "001", "영업사원", "002", "내근"
     );
-
-    private Specification<Employee> buildEmployeeSpec(String storeCode, String employeeName, String employeeCode,
-                                                       String employmentType, String joinType, String headquartersCode,
-                                                       String businessUnitCode, String branchCode, String channel,
-                                                       String rankCode, String positionCode, String uniqueNumber) {
-        return (root, query, cb) -> {
-            List<Predicate> predicates = new ArrayList<>();
-
-            if (storeCode != null && !storeCode.isEmpty()) {
-                predicates.add(cb.equal(root.get("storeCode"), storeCode));
-            }
-            if (employeeName != null && !employeeName.isEmpty()) {
-                predicates.add(cb.like(root.get("employeeName"), "%" + employeeName + "%"));
-            }
-            if (employeeCode != null && !employeeCode.isEmpty()) {
-                predicates.add(cb.equal(root.get("employeeCode"), employeeCode));
-            }
-            if (employmentType != null && !employmentType.isEmpty()) {
-                predicates.add(cb.equal(root.get("employmentType"), employmentType));
-            }
-            if (joinType != null && !joinType.isEmpty()) {
-                predicates.add(cb.equal(root.get("joinType"), joinType));
-            }
-            if (headquartersCode != null && !headquartersCode.isEmpty()) {
-                predicates.add(cb.equal(root.get("headquartersCode"), headquartersCode));
-            }
-            if (businessUnitCode != null && !businessUnitCode.isEmpty()) {
-                predicates.add(cb.equal(root.get("businessUnitCode"), businessUnitCode));
-            }
-            if (branchCode != null && !branchCode.isEmpty()) {
-                predicates.add(cb.equal(root.get("branchCode"), branchCode));
-            }
-            if (channel != null && !channel.isEmpty()) {
-                predicates.add(cb.equal(root.get("channel"), channel));
-            }
-            if (rankCode != null && !rankCode.isEmpty()) {
-                predicates.add(cb.equal(root.get("rankCode"), rankCode));
-            }
-            if (positionCode != null && !positionCode.isEmpty()) {
-                predicates.add(cb.equal(root.get("positionCode"), positionCode));
-            }
-            if (uniqueNumber != null && !uniqueNumber.isEmpty()) {
-                predicates.add(cb.like(root.get("uniqueNumber"), "%" + uniqueNumber + "%"));
-            }
-
-            return cb.and(predicates.toArray(new Predicate[0]));
-        };
-    }
 
     /**
      * 사원코드로 사원 상세 조회
@@ -109,57 +57,38 @@ public class EmployeeService {
                                                  String closedOrgInclude, Pageable pageable) {
         ResponseEmployeePage response = new ResponseEmployeePage();
         try {
-            // 필터 조건이 있으면 BFS, 없으면 directStore 직속 매칭 (빠름)
-            boolean hasFilters = (employeeName != null && !employeeName.isEmpty())
-                    || (employeeCode != null && !employeeCode.isEmpty())
-                    || (employmentType != null && !employmentType.isEmpty())
-                    || (rankCode != null && !rankCode.isEmpty())
-                    || (positionCode != null && !positionCode.isEmpty())
-                    || (uniqueNumber != null && !uniqueNumber.isEmpty())
-                    || (dateFrom != null && !dateFrom.isEmpty())
-                    || (dateTo != null && !dateTo.isEmpty());
-
-            Specification<Employee> spec;
-            if (storeCode != null && !storeCode.isEmpty() && !hasFilters) {
-                // 트리 클릭: directStore 직속 조회 (BFS 없이 빠름)
-                spec = buildEmployeeSpec(null, null, null,
-                        null, joinType, headquartersCode, businessUnitCode, branchCode, channel,
-                        null, null, null);
-                final String sc = storeCode;
-                spec = spec.and((root, query, cb) -> cb.or(
-                        cb.equal(root.get("directStore"), sc),
-                        cb.equal(root.get("storeCode"), sc)
-                ));
-            } else if (storeCode != null && !storeCode.isEmpty()) {
-                // 검색 버튼: BFS 하위 조직 포함
-                Set<String> descendantCodes = organizationService.findDescendantStoreCodes(storeCode);
-                final Set<String> orgCodes = descendantCodes;
-                spec = buildEmployeeSpec(null, employeeName, employeeCode,
-                        employmentType, joinType, headquartersCode, businessUnitCode, branchCode, channel,
-                        rankCode, positionCode, uniqueNumber);
-                if (!orgCodes.isEmpty()) {
-                    spec = spec.and((root, query, cb) -> cb.or(
-                            root.get("storeCode").in(orgCodes),
-                            root.get("directStore").in(orgCodes)
-                    ));
+            // 조직필터 처리: storeCode → BFS 하위 조직 코드 Set
+            Set<String> orgCodes = null;
+            if (storeCode != null && !storeCode.isEmpty()) {
+                boolean hasFilters = (employeeName != null && !employeeName.isEmpty())
+                        || (employeeCode != null && !employeeCode.isEmpty())
+                        || (employmentType != null && !employmentType.isEmpty())
+                        || (rankCode != null && !rankCode.isEmpty())
+                        || (positionCode != null && !positionCode.isEmpty())
+                        || (uniqueNumber != null && !uniqueNumber.isEmpty())
+                        || (dateFrom != null && !dateFrom.isEmpty())
+                        || (dateTo != null && !dateTo.isEmpty());
+                if (!hasFilters) {
+                    // 트리 클릭: 자기 자신만 orgCodes에 넣어서 directStore/storeCode 양쪽 검색
+                    orgCodes = Set.of(storeCode);
+                } else {
+                    orgCodes = organizationService.findAllChildStoreCodes(storeCode);
                 }
-            } else {
-                spec = buildEmployeeSpec(null, employeeName, employeeCode,
-                        employmentType, joinType, headquartersCode, businessUnitCode, branchCode, channel,
-                        rankCode, positionCode, uniqueNumber);
             }
-            // Add date range filter
-            if (dateFrom != null && !dateFrom.isEmpty()) {
-                String field = "resignation".equals(dateType) ? "resignDate" : "joinDate";
-                final String df = dateFrom;
-                spec = spec.and((root, query, cb) -> cb.greaterThanOrEqualTo(root.get(field), df));
-            }
-            if (dateTo != null && !dateTo.isEmpty()) {
-                String field = "resignation".equals(dateType) ? "resignDate" : "joinDate";
-                final String dt = dateTo;
-                spec = spec.and((root, query, cb) -> cb.lessThanOrEqualTo(root.get(field), dt));
-            }
-            Page<Employee> page = employeeRepository.findAll(spec, pageable);
+
+            String dateField = "resignation".equals(dateType) ? "resignDate" : "joinDate";
+            List<Employee> allResults = employeeRepository.search(
+                    employeeName, employeeCode, employmentType, joinType,
+                    headquartersCode, businessUnitCode, branchCode, channel,
+                    rankCode, positionCode, uniqueNumber, orgCodes,
+                    dateField, dateFrom, dateTo);
+
+            // 수동 페이지네이션
+            int start = (int) pageable.getOffset();
+            int end = Math.min(start + pageable.getPageSize(), allResults.size());
+            List<Employee> pageContent = (start >= allResults.size()) ? List.of() : allResults.subList(start, end);
+            PageImpl<Employee> page = new PageImpl<>(pageContent, pageable, allResults.size());
+
             List<Dto3_Employee> dtos = enrichWithStoreNames(page.getContent());
             response.setResult(true);
             response.setMessage("조회 성공");
@@ -227,61 +156,31 @@ public class EmployeeService {
         ResponseEmployeePage response = new ResponseEmployeePage();
         try {
             // 조직 필터: BFS로 하위 점포 조회
-            Set<String> descendantCodes = null;
+            Set<String> orgCodes = null;
             if (storeCode != null && !storeCode.isEmpty()) {
-                descendantCodes = organizationService.findDescendantStoreCodes(storeCode);
+                orgCodes = organizationService.findAllChildStoreCodes(storeCode);
             }
 
-            final Set<String> orgCodes = descendantCodes;
-            // dateType에 따라 날짜 필드 선택 (기본: joinDate)
-            final String dateField = "resignation".equals(dateType) ? "resignDate" : "joinDate";
-            Specification<Employee> spec = (root, query, cb) -> {
-                List<Predicate> predicates = new ArrayList<>();
+            String dateField = "resignation".equals(dateType) ? "resignDate" : "joinDate";
+            List<Employee> allResults = employeeRepository.search(
+                    employeeName, employeeCode, employmentType, null /*joinType*/,
+                    headquartersCode, null /*businessUnitCode*/, branchCode, null /*channel*/,
+                    null /*rankCode*/, null /*positionCode*/, null /*uniqueNumber*/, orgCodes,
+                    dateField, dateFrom, dateTo);
 
-                // 조직 필터 (BFS 하위 점포)
-                if (orgCodes != null && !orgCodes.isEmpty()) {
-                    predicates.add(root.get("directStore").in(orgCodes));
-                }
-                if (headquartersCode != null && !headquartersCode.isEmpty()) {
-                    predicates.add(cb.equal(root.get("headquartersCode"), headquartersCode));
-                }
-                if (businessUnitCode != null && !businessUnitCode.isEmpty()) {
-                    predicates.add(cb.equal(root.get("businessUnitCode"), businessUnitCode));
-                }
-                if (branchCode != null && !branchCode.isEmpty()) {
-                    predicates.add(cb.equal(root.get("branchCode"), branchCode));
-                }
-                // 사원코드 필터
-                if (employeeCode != null && !employeeCode.isEmpty()) {
-                    predicates.add(cb.equal(root.get("employeeCode"), employeeCode));
-                }
-                // 사원명 필터 (LIKE)
-                if (employeeName != null && !employeeName.isEmpty()) {
-                    predicates.add(cb.like(root.get("employeeName"), "%" + employeeName + "%"));
-                }
-                if (employmentType != null && !employmentType.isEmpty()) {
-                    // 후보자(003)는 내근 후보자(102)도 포함
-                    if ("003".equals(employmentType)) {
-                        predicates.add(root.get("employmentType").in("003", "102"));
-                    } else {
-                        predicates.add(cb.equal(root.get("employmentType"), employmentType));
-                    }
-                }
-                if (resignedYn != null && !resignedYn.isEmpty()) {
-                    predicates.add(cb.equal(root.get("resignedYn"), resignedYn));
-                }
-                // dateType에 따라 날짜 필드 선택 (기본: joinDate)
-                if (dateFrom != null && !dateFrom.isEmpty()) {
-                    predicates.add(cb.greaterThanOrEqualTo(root.get(dateField), dateFrom));
-                }
-                if (dateTo != null && !dateTo.isEmpty()) {
-                    predicates.add(cb.lessThanOrEqualTo(root.get(dateField), dateTo));
-                }
+            // 추가 필터: resignedYn (search에 없으므로 후처리)
+            if (resignedYn != null && !resignedYn.isEmpty()) {
+                allResults = allResults.stream()
+                        .filter(e -> resignedYn.equals(e.getResignedYn()))
+                        .toList();
+            }
 
-                return cb.and(predicates.toArray(new Predicate[0]));
-            };
+            // 수동 페이지네이션
+            int start = (int) pageable.getOffset();
+            int end = Math.min(start + pageable.getPageSize(), allResults.size());
+            List<Employee> pageContent = (start >= allResults.size()) ? List.of() : allResults.subList(start, end);
+            PageImpl<Employee> page = new PageImpl<>(pageContent, pageable, allResults.size());
 
-            Page<Employee> page = employeeRepository.findAll(spec, pageable);
             List<Dto3_Employee> dtos = enrichForStatusGrid(page.getContent());
             response.setResult(true);
             response.setMessage("조회 성공");

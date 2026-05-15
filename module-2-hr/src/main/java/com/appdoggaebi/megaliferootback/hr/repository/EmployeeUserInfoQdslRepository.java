@@ -27,7 +27,7 @@ public class EmployeeUserInfoQdslRepository {
         this.em = em;
     }
 
-    public List<EmployeeUserInfo> searchAll(
+    public List<EmployeeUserInfo> search(
             String employeeCode,
             String insuranceCompanyCode,
             String agentCode,

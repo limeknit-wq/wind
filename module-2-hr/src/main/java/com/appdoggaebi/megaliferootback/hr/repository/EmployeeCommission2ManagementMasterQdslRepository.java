@@ -33,7 +33,7 @@ public class EmployeeCommission2ManagementMasterQdslRepository {
     /**
      * 위촉관리 마스터 검색 (페이징)
      */
-    public Page<EmployeeCommission2ManagementMaster> searchAll(
+    public Page<EmployeeCommission2ManagementMaster> search(
             String insuranceCompanyCode,
             String startDate,
             String endDate,
@@ -66,7 +66,7 @@ public class EmployeeCommission2ManagementMasterQdslRepository {
     public List<EmployeeCommission2ManagementMaster> findBySerialNumber(Integer serialNumber) {
         if (serialNumber == null) return List.of();
         return queryFactory.selectFrom(employeeCommission2ManagementMaster)
-                .where(employeeCommission2ManagementMaster.serialNumber.eq(serialNumber))
+                .where(checkSerialNumber(serialNumber))
                 .fetch();
     }
 
@@ -76,14 +76,14 @@ public class EmployeeCommission2ManagementMasterQdslRepository {
     public List<EmployeeCommission2ManagementMaster> findBySerialNumberIn(java.util.Collection<Integer> serialNumbers) {
         if (serialNumbers == null || serialNumbers.isEmpty()) return List.of();
         return queryFactory.selectFrom(employeeCommission2ManagementMaster)
-                .where(employeeCommission2ManagementMaster.serialNumber.in(serialNumbers))
+                .where(checkSerialNumberIn(serialNumbers))
                 .fetch();
     }
 
     /**
      * 위촉관리 마스터 검색 (리스트, 페이징 없이)
      */
-    public List<EmployeeCommission2ManagementMaster> searchAllList(
+    public List<EmployeeCommission2ManagementMaster> searchList(
             String insuranceCompanyCode,
             String startDate,
             String endDate,
@@ -122,5 +122,13 @@ public class EmployeeCommission2ManagementMasterQdslRepository {
             return employeeCommission2ManagementMaster.insuranceCompanyCode.startsWith("ISR2");
         }
         return null;
+    }
+
+    private BooleanExpression checkSerialNumber(Integer value) {
+        return value != null ? employeeCommission2ManagementMaster.serialNumber.eq(value) : null;
+    }
+
+    private BooleanExpression checkSerialNumberIn(java.util.Collection<Integer> values) {
+        return (values != null && !values.isEmpty()) ? employeeCommission2ManagementMaster.serialNumber.in(values) : null;
     }
 }

@@ -1,6 +1,7 @@
 package com.appdoggaebi.megaliferootback.hr.repository;
 
 import com.appdoggaebi.megaliferootback.hr.domain.entity.EmployeeInsuranceCompanySSODDetail;
+import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import jakarta.persistence.EntityManager;
 import lombok.extern.slf4j.Slf4j;
@@ -28,7 +29,13 @@ public class EmployeeInsuranceCompanySSODDetailQdslRepository {
         if (serialNumber == null) return Collections.emptyList();
 
         return queryFactory.selectFrom(employeeInsuranceCompanySSODDetail)
-                .where(employeeInsuranceCompanySSODDetail.applicationSerialNumber.eq(serialNumber))
+                .where(checkApplicationSerialNumber(serialNumber))
                 .fetch();
+    }
+
+    // --- private helpers ---
+
+    private BooleanExpression checkApplicationSerialNumber(Integer value) {
+        return value != null ? employeeInsuranceCompanySSODDetail.applicationSerialNumber.eq(value) : null;
     }
 }

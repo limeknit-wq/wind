@@ -13,7 +13,7 @@ import com.appdoggaebi.megaliferootback.contract.repository.ContractDOTUploadSta
 import com.appdoggaebi.megaliferootback.contract.repository.ContractMasterGaQueryRepository;
 import com.appdoggaebi.megaliferootback.contract.repository.ContractMasterQdslRepository;
 import com.appdoggaebi.megaliferootback.commission.repository.RichInsuranceCompanyByPaymentStandardQdslRepository;
-import com.appdoggaebi.megaliferootback.hr.repository.EmployeeRepository;
+import com.appdoggaebi.megaliferootback.hr.repository.EmployeeQdslRepository;
 import com.appdoggaebi.megaliferootback.common.service.OrgFilterService;
 
 import com.appdoggaebi.megaliferootback.hr.domain.entity.Employee;
@@ -44,7 +44,7 @@ public class ContractClosingService {
     private final ContractMasterGaQueryRepository contractMasterGaQueryRepository;
     private final ContractDOTUploadStatus2QdslRepository contractDOTUploadStatus2QdslRepository;
     private final RichInsuranceCompanyByPaymentStandardQdslRepository richInsuranceCompanyRepository;
-    private final EmployeeRepository employeeRepository;
+    private final EmployeeQdslRepository employeeRepository;
     /** 조직 필터 공통 서비스 — 사용법은 OrgFilterService 인터페이스 Javadoc 참고 */
     private final OrgFilterService orgFilterService;
     private final SyClosingStoreMasterQdslRepository syClosingStoreMasterRepository;

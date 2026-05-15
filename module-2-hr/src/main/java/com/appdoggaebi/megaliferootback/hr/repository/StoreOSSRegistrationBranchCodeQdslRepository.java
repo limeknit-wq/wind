@@ -2,10 +2,12 @@ package com.appdoggaebi.megaliferootback.hr.repository;
 
 import com.appdoggaebi.megaliferootback.hr.domain.entity.StoreOSSRegistrationBranchCode;
 import com.querydsl.core.BooleanBuilder;
+import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import jakarta.persistence.EntityManager;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
+import org.springframework.util.StringUtils;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -54,7 +56,7 @@ public class StoreOSSRegistrationBranchCodeQdslRepository {
             List<String> chunk = codeList.subList(i, Math.min(i + CHUNK_SIZE, codeList.size()));
             BooleanBuilder builder = new BooleanBuilder();
             builder.and(storeOSSRegistrationBranchCode.storeCode.in(chunk));
-            builder.and(storeOSSRegistrationBranchCode.insuranceCompanyCode.eq(insuranceCompanyCode));
+            builder.and(checkInsuranceCompanyCode(insuranceCompanyCode));
             result.addAll(
                 queryFactory.selectFrom(storeOSSRegistrationBranchCode)
                     .where(builder)
@@ -62,5 +64,11 @@ public class StoreOSSRegistrationBranchCodeQdslRepository {
             );
         }
         return result;
+    }
+
+    // ── private helpers ──
+
+    private BooleanExpression checkInsuranceCompanyCode(String value) {
+        return StringUtils.hasText(value) ? storeOSSRegistrationBranchCode.insuranceCompanyCode.eq(value) : null;
     }
 }

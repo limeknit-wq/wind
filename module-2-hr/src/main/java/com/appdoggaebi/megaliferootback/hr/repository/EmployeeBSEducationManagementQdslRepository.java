@@ -30,7 +30,7 @@ public class EmployeeBSEducationManagementQdslRepository {
     /**
      * 보수교육관리 검색
      */
-    public List<EmployeeBSEducationManagement> searchAll(
+    public List<EmployeeBSEducationManagement> search(
             String employeeCode,
             String startDate,
             String endDate,

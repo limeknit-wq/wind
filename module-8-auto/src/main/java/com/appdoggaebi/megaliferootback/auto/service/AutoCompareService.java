@@ -4,15 +4,12 @@ import com.appdoggaebi.megaliferootback.auto.domain.dto.DtoAutoBGGJ;
 import com.appdoggaebi.megaliferootback.auto.domain.entity.AutoBGGJ;
 import com.appdoggaebi.megaliferootback.auto.domain.response.ResponseAutoBGGJ;
 import com.appdoggaebi.megaliferootback.auto.domain.response.ResponseAutoBGGJPage;
-import com.appdoggaebi.megaliferootback.auto.repository.AutoBGGJRepository;
-import jakarta.persistence.criteria.Predicate;
+import com.appdoggaebi.megaliferootback.auto.repository.AutoBGGJQdslRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -22,30 +19,13 @@ import java.util.stream.Collectors;
 @Transactional(readOnly = true)
 public class AutoCompareService {
 
-    private final AutoBGGJRepository autoBGGJRepository;
+    private final AutoBGGJQdslRepository autoBGGJRepository;
 
     /**
      * 비교견적 목록 조회 (필터 조건 적용)
      */
     public List<AutoBGGJ> findCompareList(String vehicleNumber, String insuredName, String collectionEmployeeCode) {
-
-        Specification<AutoBGGJ> spec = (root, query, cb) -> {
-            List<Predicate> predicates = new ArrayList<>();
-
-            if (vehicleNumber != null && !vehicleNumber.isEmpty()) {
-                predicates.add(cb.equal(root.get("vehicleNumber"), vehicleNumber));
-            }
-            if (insuredName != null && !insuredName.isEmpty()) {
-                predicates.add(cb.like(root.get("insuredName"), "%" + insuredName + "%"));
-            }
-            if (collectionEmployeeCode != null && !collectionEmployeeCode.isEmpty()) {
-                predicates.add(cb.equal(root.get("collectionEmployeeCode"), collectionEmployeeCode));
-            }
-
-            return cb.and(predicates.toArray(new Predicate[0]));
-        };
-
-        return autoBGGJRepository.findAll(spec);
+        return autoBGGJRepository.search(vehicleNumber, insuredName, collectionEmployeeCode);
     }
 
     /**

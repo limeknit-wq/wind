@@ -25,7 +25,7 @@ import com.appdoggaebi.megaliferootback.common.domain.entity.HuPERSON;
 import com.appdoggaebi.megaliferootback.common.repository.HuPERSONRepository;
 import com.appdoggaebi.megaliferootback.common.service.OrgFilterService;
 import com.appdoggaebi.megaliferootback.hr.domain.entity.StoreMaster;
-import com.appdoggaebi.megaliferootback.hr.repository.StoreMasterRepository;
+import com.appdoggaebi.megaliferootback.hr.repository.StoreMasterQdslRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -44,7 +44,7 @@ public class AccountTransferService {
     private final FiFpACCOUNTQdslRepository accountRepository;
     private final FiTRANSFERCLOSEQdslRepository transferCloseRepository;
     private final HuPERSONRepository huPersonRepository;
-    private final StoreMasterRepository storeMasterRepository;
+    private final StoreMasterQdslRepository storeMasterRepository;
     private final CommissionSummaryEmployeeMegaNetQdslRepository commissionSummaryRepository;
     private final PayCommissionAccountTransferMegaNetQdslRepository accountTransferMegaNetRepository;
     private final SyClosingEmployeeMasterQdslRepository closingEmployeeRepository;
@@ -461,6 +461,6 @@ public class AccountTransferService {
      * BFS로 하위 조직 코드 전체 조회 (FP입금계좌 등 기존 메서드용)
      */
     private Set<String> findDescendantStoreCodes(String parentStoreCode) {
-        return orgFilterService.findDescendantStoreCodes(parentStoreCode);
+        return orgFilterService.findAllChildStoreCodes(parentStoreCode);
     }
 }

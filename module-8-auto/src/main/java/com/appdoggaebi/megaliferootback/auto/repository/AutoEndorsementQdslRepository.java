@@ -5,33 +5,37 @@ import com.querydsl.core.BooleanBuilder;
 import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import jakarta.persistence.EntityManager;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
+import org.springframework.util.StringUtils;
 
 import java.util.List;
 
 import static com.appdoggaebi.megaliferootback.auto.domain.entity.QAutoEndorsement.autoEndorsement;
 
+@Slf4j
 @Repository
 public class AutoEndorsementQdslRepository {
 
     private final JPAQueryFactory queryFactory;
+    private final EntityManager em;
 
     public AutoEndorsementQdslRepository(EntityManager em) {
         this.queryFactory = new JPAQueryFactory(em);
+        this.em = em;
     }
 
-    /**
-     * 배서 목록 조회 (필터 조건 적용)
-     */
+    // ======================== Search ========================
+
     public List<AutoEndorsement> search(
-            String receiptDateFrom, String receiptDateTo,
-            String insuranceCompanyCode, String endorsementType) {
+            String insuranceCompanyCode, String endorsementType,
+            String dateFrom, String dateTo) {
 
         BooleanBuilder conditions = new BooleanBuilder()
-                .and(checkReceiptDateFrom(receiptDateFrom))
-                .and(checkReceiptDateTo(receiptDateTo))
                 .and(checkInsuranceCompanyCode(insuranceCompanyCode))
-                .and(checkEndorsementType(endorsementType));
+                .and(checkEndorsementType(endorsementType))
+                .and(checkDateValueGoe(dateFrom))
+                .and(checkDateValueLoe(dateTo));
 
         return queryFactory.selectFrom(autoEndorsement)
                 .where(conditions)
@@ -39,21 +43,38 @@ public class AutoEndorsementQdslRepository {
                 .fetch();
     }
 
-    // --- private null-safe check methods ---
-
-    private BooleanExpression checkReceiptDateFrom(String from) {
-        return (from != null && !from.isEmpty()) ? autoEndorsement.DateValue.goe(from) : null;
+    public List<AutoEndorsement> findByContractNumber(Long contractNumber) {
+        if (contractNumber == null) return List.of();
+        return queryFactory.selectFrom(autoEndorsement)
+                .where(checkContractNumber(contractNumber))
+                .fetch();
     }
 
-    private BooleanExpression checkReceiptDateTo(String to) {
-        return (to != null && !to.isEmpty()) ? autoEndorsement.DateValue.loe(to) : null;
+    // ======================== CRUD ========================
+
+    public AutoEndorsement save(AutoEndorsement entity) {
+        return em.merge(entity);
     }
 
-    private BooleanExpression checkInsuranceCompanyCode(String code) {
-        return (code != null && !code.isEmpty()) ? autoEndorsement.insuranceCompanyCode.eq(code) : null;
+    // ======================== BooleanExpression ========================
+
+    private BooleanExpression checkContractNumber(Long value) {
+        return value != null ? autoEndorsement.contractNumber.eq(value) : null;
     }
 
-    private BooleanExpression checkEndorsementType(String type) {
-        return (type != null && !type.isEmpty()) ? autoEndorsement.endorsementType.eq(type) : null;
+    private BooleanExpression checkInsuranceCompanyCode(String value) {
+        return StringUtils.hasText(value) ? autoEndorsement.insuranceCompanyCode.eq(value) : null;
+    }
+
+    private BooleanExpression checkEndorsementType(String value) {
+        return StringUtils.hasText(value) ? autoEndorsement.endorsementType.eq(value) : null;
+    }
+
+    private BooleanExpression checkDateValueGoe(String value) {
+        return StringUtils.hasText(value) ? autoEndorsement.DateValue.goe(value) : null;
+    }
+
+    private BooleanExpression checkDateValueLoe(String value) {
+        return StringUtils.hasText(value) ? autoEndorsement.DateValue.loe(value) : null;
     }
 }

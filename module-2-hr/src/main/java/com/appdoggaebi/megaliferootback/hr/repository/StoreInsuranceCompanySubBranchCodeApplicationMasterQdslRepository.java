@@ -1,10 +1,12 @@
 package com.appdoggaebi.megaliferootback.hr.repository;
 
 import com.appdoggaebi.megaliferootback.hr.domain.entity.StoreInsuranceCompanySubBranchCodeApplicationMaster;
+import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import jakarta.persistence.EntityManager;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
+import org.springframework.util.StringUtils;
 
 import java.util.*;
 
@@ -62,11 +64,11 @@ public class StoreInsuranceCompanySubBranchCodeApplicationMasterQdslRepository {
      * Simple storeCode eq filter — for insurance-branch-code-hq endpoint.
      */
     public List<StoreInsuranceCompanySubBranchCodeApplicationMaster> searchByStoreCode(String storeCode) {
-        if (storeCode == null || storeCode.isEmpty()) {
+        if (!StringUtils.hasText(storeCode)) {
             return queryFactory.selectFrom(storeInsuranceCompanySubBranchCodeApplicationMaster).fetch();
         }
         return queryFactory.selectFrom(storeInsuranceCompanySubBranchCodeApplicationMaster)
-            .where(storeInsuranceCompanySubBranchCodeApplicationMaster.storeCode.eq(storeCode))
+            .where(checkStoreCode(storeCode))
             .fetch();
     }
 
@@ -85,5 +87,11 @@ public class StoreInsuranceCompanySubBranchCodeApplicationMasterQdslRepository {
             );
         }
         return result;
+    }
+
+    // ── private helpers ──
+
+    private BooleanExpression checkStoreCode(String value) {
+        return StringUtils.hasText(value) ? storeInsuranceCompanySubBranchCodeApplicationMaster.storeCode.eq(value) : null;
     }
 }

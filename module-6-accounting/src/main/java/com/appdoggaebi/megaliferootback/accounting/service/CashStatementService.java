@@ -13,7 +13,7 @@ import com.appdoggaebi.megaliferootback.accounting.repository.CashStatementDGSOO
 import com.appdoggaebi.megaliferootback.accounting.repository.CashStatementEtcQdslRepository;
 import com.appdoggaebi.megaliferootback.accounting.repository.FiCashDAILYQdslRepository;
 import com.appdoggaebi.megaliferootback.hr.domain.entity.StoreMaster;
-import com.appdoggaebi.megaliferootback.hr.repository.StoreMasterRepository;
+import com.appdoggaebi.megaliferootback.hr.repository.StoreMasterQdslRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -34,7 +34,7 @@ public class CashStatementService {
     private final CashStatementEtcQdslRepository cashStatementEtcQdslRepository;
     private final CashStatementDGSOOQdslRepository cashStatementDGSOOQdslRepository;
     private final FiCashDAILYQdslRepository cashDailyQdslRepository;
-    private final StoreMasterRepository storeMasterRepository;
+    private final StoreMasterQdslRepository storeMasterRepository;
 
     // ── Response 메서드 ──
 

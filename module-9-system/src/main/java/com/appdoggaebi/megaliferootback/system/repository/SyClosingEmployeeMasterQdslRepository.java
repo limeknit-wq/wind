@@ -66,6 +66,35 @@ public class SyClosingEmployeeMasterQdslRepository {
                 .where(conditions).fetch();
     }
 
+    /** 사원코드만 프로젝션 조회 (직상점포 IN 조건, 퇴직자 포함/제외) */
+    public List<String> searchEmployeeCodesByDirectStore(
+            String performanceMonth,
+            Collection<String> directStoreCodes,
+            Boolean activeOnly) {
+
+        BooleanBuilder conditions = new BooleanBuilder()
+                .and(checkPerformanceMonth(performanceMonth))
+                .and(checkActive(activeOnly));
+
+        if (directStoreCodes == null || directStoreCodes.isEmpty()) {
+            return queryFactory.select(syClosingEmployeeMaster.employeeCode)
+                    .from(syClosingEmployeeMaster)
+                    .where(conditions).fetch();
+        }
+
+        // IN절 청크 분할
+        List<String> result = new ArrayList<>();
+        List<String> codeList = new ArrayList<>(directStoreCodes);
+        for (int i = 0; i < codeList.size(); i += CHUNK_SIZE) {
+            List<String> chunk = codeList.subList(i, Math.min(i + CHUNK_SIZE, codeList.size()));
+            result.addAll(queryFactory.select(syClosingEmployeeMaster.employeeCode)
+                    .from(syClosingEmployeeMaster)
+                    .where(conditions, syClosingEmployeeMaster.directStoreCode.in(chunk))
+                    .fetch());
+        }
+        return result;
+    }
+
     /** 직상점포별 사원수 GROUP BY COUNT — IN절 자동 청크 분할 */
     public Map<String, Long> countByDirectStore(
             String performanceMonth,

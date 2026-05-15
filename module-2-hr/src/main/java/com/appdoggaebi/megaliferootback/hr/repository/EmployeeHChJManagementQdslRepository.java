@@ -7,9 +7,6 @@ import com.querydsl.core.types.dsl.StringPath;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import jakarta.persistence.EntityManager;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
 import org.springframework.util.StringUtils;
 
@@ -34,7 +31,7 @@ public class EmployeeHChJManagementQdslRepository {
     /**
      * 해촉신청 목록 검색 (보험사해촉신청)
      */
-    public List<EmployeeHChJManagement> searchDismissals(
+    public List<EmployeeHChJManagement> search(
             String employeeCode,
             String processingStatus,
             String startDate,
@@ -67,50 +64,6 @@ public class EmployeeHChJManagementQdslRepository {
     }
 
     /**
-     * 해촉신청 목록 검색 (페이징)
-     */
-    public Page<EmployeeHChJManagement> searchDismissalsPage(
-            String employeeCode,
-            String processingStatus,
-            String startDate,
-            String endDate,
-            Set<String> orgEmployeeCodes,
-            Pageable pageable) {
-
-        BooleanBuilder conditions = new BooleanBuilder()
-                .and(checkEmployeeCode(employeeCode))
-                .and(checkProcessingStatus(processingStatus))
-                .and(checkApplicationGoe(startDate))
-                .and(checkApplicationLoe(endDate));
-
-        if (orgEmployeeCodes != null && !orgEmployeeCodes.isEmpty()) {
-            if (orgEmployeeCodes.size() <= CHUNK_SIZE) {
-                conditions.and(employeeHChJManagement.employeeCode.in(orgEmployeeCodes));
-            } else {
-                BooleanBuilder chunkBuilder = new BooleanBuilder();
-                List<String> codeList = new ArrayList<>(orgEmployeeCodes);
-                for (int i = 0; i < codeList.size(); i += CHUNK_SIZE) {
-                    List<String> chunk = codeList.subList(i, Math.min(i + CHUNK_SIZE, codeList.size()));
-                    chunkBuilder.or(employeeHChJManagement.employeeCode.in(chunk));
-                }
-                conditions.and(chunkBuilder);
-            }
-        }
-
-        long total = queryFactory.selectFrom(employeeHChJManagement)
-                .where(conditions)
-                .fetchCount();
-
-        List<EmployeeHChJManagement> content = queryFactory.selectFrom(employeeHChJManagement)
-                .where(conditions)
-                .offset(pageable.getOffset())
-                .limit(pageable.getPageSize())
-                .fetch();
-
-        return new PageImpl<>(content, pageable, total);
-    }
-
-    /**
      * 퇴사신청관리 검색 — dateField에 따라 동적 날짜 컬럼 선택
      */
     public List<EmployeeHChJManagement> searchResignations(
@@ -140,10 +93,10 @@ public class EmployeeHChJManagementQdslRepository {
             }
 
             if (StringUtils.hasText(startDate)) {
-                conditions.and(datePath.goe(startDate));
+                conditions.and(checkDateGoe(datePath, startDate));
             }
             if (StringUtils.hasText(endDate)) {
-                conditions.and(datePath.loe(endDate));
+                conditions.and(checkDateLoe(datePath, endDate));
             }
         }
 
@@ -159,7 +112,7 @@ public class EmployeeHChJManagementQdslRepository {
         if (serialNumber == null) return Collections.emptyList();
 
         return queryFactory.selectFrom(employeeHChJManagement)
-                .where(employeeHChJManagement.SerialNumber.eq(serialNumber))
+                .where(checkSerialNumber(serialNumber))
                 .fetch();
     }
 
@@ -187,5 +140,17 @@ public class EmployeeHChJManagementQdslRepository {
 
     private BooleanExpression checkCategory(String value) {
         return StringUtils.hasText(value) ? employeeHChJManagement.Category.eq(value) : null;
+    }
+
+    private BooleanExpression checkSerialNumber(Integer value) {
+        return value != null ? employeeHChJManagement.SerialNumber.eq(value) : null;
+    }
+
+    private BooleanExpression checkDateGoe(StringPath field, String from) {
+        return StringUtils.hasText(from) ? field.goe(from) : null;
+    }
+
+    private BooleanExpression checkDateLoe(StringPath field, String to) {
+        return StringUtils.hasText(to) ? field.loe(to) : null;
     }
 }

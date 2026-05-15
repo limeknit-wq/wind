@@ -27,7 +27,7 @@ public class OrganizationSubBranchGSApplicationQdslRepository {
         this.em = em;
     }
 
-    public List<OrganizationSubBranchGSApplication> searchAll(
+    public List<OrganizationSubBranchGSApplication> search(
             Set<String> headquartersCodes,
             String branchCode,
             String year,

@@ -27,7 +27,7 @@ public class EmployeeAgentCodeBusinessDQdslRepository {
         this.em = em;
     }
 
-    public List<EmployeeAgentCodeBusinessD> searchAll(
+    public List<EmployeeAgentCodeBusinessD> search(
             Collection<String> empCodes,
             String agentCode,
             String employeeCode,

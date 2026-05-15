@@ -1,10 +1,12 @@
 package com.appdoggaebi.megaliferootback.hr.repository;
 
 import com.appdoggaebi.megaliferootback.hr.domain.entity.StoreRentMaster;
+import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import jakarta.persistence.EntityManager;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
+import org.springframework.util.StringUtils;
 
 import java.util.*;
 
@@ -24,15 +26,10 @@ public class StoreRentMasterQdslRepository {
         this.em = em;
     }
 
-    public List<StoreRentMaster> findAll() {
-        return queryFactory.selectFrom(storeRentMaster)
-            .fetch();
-    }
-
     /**
      * Search with org filter (storeCode IN descendantCodes) + date range.
      */
-    public List<StoreRentMaster> searchAll(Set<String> descendantCodes, String startDate, String endDate) {
+    public List<StoreRentMaster> search(Set<String> descendantCodes, String startDate, String endDate) {
         var builder = new com.querydsl.core.BooleanBuilder();
         var e = storeRentMaster;
 
@@ -46,9 +43,19 @@ public class StoreRentMasterQdslRepository {
             builder.and(orBuilder);
         }
 
-        if (startDate != null && !startDate.isEmpty()) builder.and(e.contractStartDate.goe(startDate));
-        if (endDate != null && !endDate.isEmpty()) builder.and(e.contractEndDate.loe(endDate));
+        builder.and(checkContractStartDateGoe(startDate));
+        builder.and(checkContractEndDateLoe(endDate));
 
         return queryFactory.selectFrom(e).where(builder).fetch();
+    }
+
+    // ── private helpers ──
+
+    private BooleanExpression checkContractStartDateGoe(String value) {
+        return StringUtils.hasText(value) ? storeRentMaster.contractStartDate.goe(value) : null;
+    }
+
+    private BooleanExpression checkContractEndDateLoe(String value) {
+        return StringUtils.hasText(value) ? storeRentMaster.contractEndDate.loe(value) : null;
     }
 }

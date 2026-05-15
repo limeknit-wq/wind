@@ -27,7 +27,7 @@ public class EmployeeAgentGDJQdslRepository {
         this.em = em;
     }
 
-    public List<EmployeeAgentGDJ> searchAll(
+    public List<EmployeeAgentGDJ> search(
             String registrationCategory, String employeeCode,
             String processingStatus,
             String startDate, String endDate,
@@ -54,7 +54,7 @@ public class EmployeeAgentGDJQdslRepository {
 
         BooleanBuilder builder = buildConditions(registrationCategory, employeeCode, processingStatus, startDate, endDate);
         if (orgEmployeeCodes != null && !orgEmployeeCodes.isEmpty()) {
-            builder.and(employeeAgentGDJ.employeeCode.in(orgEmployeeCodes));
+            builder.and(checkEmployeeCodeIn(orgEmployeeCodes));
         }
 
         return queryFactory.selectFrom(employeeAgentGDJ)
@@ -70,31 +70,35 @@ public class EmployeeAgentGDJQdslRepository {
             String startDate, String endDate) {
 
         BooleanBuilder builder = new BooleanBuilder();
-        builder.and(registrationCategoryEq(registrationCategory));
-        builder.and(employeeCodeEq(employeeCode));
-        builder.and(processingStatusEq(processingStatus));
-        builder.and(dateValueGoe(startDate));
-        builder.and(dateValueLoe(endDate));
+        builder.and(checkRegistrationCategory(registrationCategory));
+        builder.and(checkEmployeeCode(employeeCode));
+        builder.and(checkProcessingStatus(processingStatus));
+        builder.and(checkDateValueGoe(startDate));
+        builder.and(checkDateValueLoe(endDate));
         return builder;
     }
 
-    private BooleanExpression registrationCategoryEq(String value) {
+    private BooleanExpression checkRegistrationCategory(String value) {
         return StringUtils.hasText(value) ? employeeAgentGDJ.registrationCategory.eq(value) : null;
     }
 
-    private BooleanExpression employeeCodeEq(String value) {
+    private BooleanExpression checkEmployeeCode(String value) {
         return StringUtils.hasText(value) ? employeeAgentGDJ.employeeCode.eq(value) : null;
     }
 
-    private BooleanExpression processingStatusEq(String value) {
+    private BooleanExpression checkProcessingStatus(String value) {
         return StringUtils.hasText(value) ? employeeAgentGDJ.processingStatus.eq(value) : null;
     }
 
-    private BooleanExpression dateValueGoe(String value) {
+    private BooleanExpression checkDateValueGoe(String value) {
         return StringUtils.hasText(value) ? employeeAgentGDJ.DateValue.goe(value) : null;
     }
 
-    private BooleanExpression dateValueLoe(String value) {
+    private BooleanExpression checkDateValueLoe(String value) {
         return StringUtils.hasText(value) ? employeeAgentGDJ.DateValue.loe(value) : null;
+    }
+
+    private BooleanExpression checkEmployeeCodeIn(Collection<String> codes) {
+        return (codes != null && !codes.isEmpty()) ? employeeAgentGDJ.employeeCode.in(codes) : null;
     }
 }

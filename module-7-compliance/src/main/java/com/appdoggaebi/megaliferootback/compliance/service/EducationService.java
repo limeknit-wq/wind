@@ -9,7 +9,7 @@ import com.appdoggaebi.megaliferootback.compliance.domain.response.ResponseEduca
 import com.appdoggaebi.megaliferootback.compliance.domain.response.ResponseEducationCompletionPage;
 import com.appdoggaebi.megaliferootback.compliance.repository.EducationQdslRepository;
 import com.appdoggaebi.megaliferootback.hr.domain.entity.StoreMaster;
-import com.appdoggaebi.megaliferootback.hr.repository.StoreMasterRepository;
+import com.appdoggaebi.megaliferootback.hr.repository.StoreMasterQdslRepository;
 import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingStoreMaster;
 import com.appdoggaebi.megaliferootback.system.repository.SyClosingEmployeeMasterQdslRepository;
 import com.appdoggaebi.megaliferootback.system.repository.SyClosingStoreMasterQdslRepository;
@@ -26,7 +26,7 @@ import java.util.stream.Collectors;
 public class EducationService {
 
     private final EducationQdslRepository educationQdslRepository;
-    private final StoreMasterRepository storeMasterRepository;
+    private final StoreMasterQdslRepository storeMasterRepository;
     private final SyClosingStoreMasterQdslRepository syClosingStoreMasterRepository;
     private final SyClosingEmployeeMasterQdslRepository syClosingEmployeeMasterQdslRepository;
 

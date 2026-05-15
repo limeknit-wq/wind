@@ -1,10 +1,12 @@
 package com.appdoggaebi.megaliferootback.hr.repository;
 
 import com.appdoggaebi.megaliferootback.hr.domain.entity.StoreDPHistory;
+import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import jakarta.persistence.EntityManager;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
+import org.springframework.util.StringUtils;
 
 import java.util.*;
 
@@ -25,9 +27,16 @@ public class StoreDPHistoryQdslRepository {
     }
 
     public List<StoreDPHistory> findByStoreCodeOrderBySerialNumberAsc(String storeCode) {
+        if (!StringUtils.hasText(storeCode)) return Collections.emptyList();
         return queryFactory.selectFrom(storeDPHistory)
-            .where(storeDPHistory.storeCode.eq(storeCode))
+            .where(checkStoreCode(storeCode))
             .orderBy(storeDPHistory.serialNumber.asc())
             .fetch();
+    }
+
+    // ── private helpers ──
+
+    private BooleanExpression checkStoreCode(String value) {
+        return StringUtils.hasText(value) ? storeDPHistory.storeCode.eq(value) : null;
     }
 }

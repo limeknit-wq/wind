@@ -27,19 +27,19 @@ public class StoreAssetEquipmentManagementQdslRepository {
         this.em = em;
     }
 
-    public List<StoreAssetEquipmentManagement> searchAll(
+    public List<StoreAssetEquipmentManagement> search(
             String category, String categoryDetail,
             String item,
             String startDate, String endDate,
             String status) {
 
         BooleanBuilder builder = new BooleanBuilder();
-        builder.and(categoryEq(category));
-        builder.and(categoryDetailEq(categoryDetail));
-        builder.and(itemEq(item));
-        builder.and(statusEq(status));
-        builder.and(purchaseMonthGoe(startDate));
-        builder.and(purchaseMonthLoe(endDate));
+        builder.and(checkCategory(category));
+        builder.and(checkCategoryDetail(categoryDetail));
+        builder.and(checkItem(item));
+        builder.and(checkStatus(status));
+        builder.and(checkPurchaseMonthGoe(startDate));
+        builder.and(checkPurchaseMonthLoe(endDate));
 
         return queryFactory.selectFrom(storeAssetEquipmentManagement)
                 .where(builder)
@@ -48,27 +48,27 @@ public class StoreAssetEquipmentManagementQdslRepository {
 
     // ── private helpers ──
 
-    private BooleanExpression categoryEq(String value) {
+    private BooleanExpression checkCategory(String value) {
         return StringUtils.hasText(value) ? storeAssetEquipmentManagement.category.eq(value) : null;
     }
 
-    private BooleanExpression categoryDetailEq(String value) {
+    private BooleanExpression checkCategoryDetail(String value) {
         return StringUtils.hasText(value) ? storeAssetEquipmentManagement.categoryDetail.eq(value) : null;
     }
 
-    private BooleanExpression itemEq(String value) {
+    private BooleanExpression checkItem(String value) {
         return StringUtils.hasText(value) ? storeAssetEquipmentManagement.item.eq(value) : null;
     }
 
-    private BooleanExpression statusEq(String value) {
+    private BooleanExpression checkStatus(String value) {
         return StringUtils.hasText(value) ? storeAssetEquipmentManagement.status.eq(value) : null;
     }
 
-    private BooleanExpression purchaseMonthGoe(String value) {
+    private BooleanExpression checkPurchaseMonthGoe(String value) {
         return StringUtils.hasText(value) ? storeAssetEquipmentManagement.colUnnamed.goe(value) : null;
     }
 
-    private BooleanExpression purchaseMonthLoe(String value) {
+    private BooleanExpression checkPurchaseMonthLoe(String value) {
         return StringUtils.hasText(value) ? storeAssetEquipmentManagement.colUnnamed.loe(value) : null;
     }
 }

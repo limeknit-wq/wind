@@ -5,117 +5,158 @@ import com.querydsl.core.BooleanBuilder;
 import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import jakarta.persistence.EntityManager;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
+import org.springframework.util.StringUtils;
 
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.List;
+import java.util.*;
 
 import static com.appdoggaebi.megaliferootback.auto.domain.entity.QAutoContractMaster.autoContractMaster;
 
+@Slf4j
 @Repository
 public class AutoContractMasterQdslRepository {
 
     private static final int CHUNK_SIZE = 2000;
+
     private final JPAQueryFactory queryFactory;
+    private final EntityManager em;
 
     public AutoContractMasterQdslRepository(EntityManager em) {
         this.queryFactory = new JPAQueryFactory(em);
+        this.em = em;
     }
 
+    // ======================== Search ========================
+
     /**
-     * 자동차 계약 목록 조회 (필터 조건 적용)
+     * 자동차 계약 통합 검색 — 모든 필터 조건을 BooleanExpression으로 조합
      */
     public List<AutoContractMaster> search(
             String contractDateFrom, String contractDateTo,
             String insuranceCompanyCode, String contractStatus,
-            String searchType, String searchValue,
-            Collection<String> collectionEmployeeCodes) {
+            String contractorName, String insuredName,
+            String vehicleNumber, String vehicleCategory,
+            String insuranceType, Long contractNumber,
+            Collection<String> employeeCodes) {
 
-        // collectionEmployeeCodes IN절 → 2000개씩 청크 분할
-        if (collectionEmployeeCodes != null && !collectionEmployeeCodes.isEmpty()) {
-            List<String> codeList = new ArrayList<>(collectionEmployeeCodes);
-            List<AutoContractMaster> result = new ArrayList<>();
+        BooleanBuilder base = new BooleanBuilder()
+                .and(checkContractNumber(contractNumber))
+                .and(checkContractDateGoe(contractDateFrom))
+                .and(checkContractDateLoe(contractDateTo))
+                .and(checkInsuranceCompanyCode(insuranceCompanyCode))
+                .and(checkContractStatus(contractStatus))
+                .and(checkContractorName(contractorName))
+                .and(checkInsuredName(insuredName))
+                .and(checkVehicleNumber(vehicleNumber))
+                .and(checkVehicleCategory(vehicleCategory))
+                .and(checkInsuranceType(insuranceType));
+
+        if (employeeCodes != null && !employeeCodes.isEmpty()) {
+            List<String> codeList = new ArrayList<>(employeeCodes);
+            // 수금사원 + 설계사원 각각 쿼리 후 합집합 (OR 1쿼리는 2100 파라미터 초과)
+            LinkedHashMap<Long, AutoContractMaster> merged = new LinkedHashMap<>();
             for (int i = 0; i < codeList.size(); i += CHUNK_SIZE) {
                 List<String> chunk = codeList.subList(i, Math.min(i + CHUNK_SIZE, codeList.size()));
-                BooleanBuilder conditions = new BooleanBuilder()
-                        .and(checkContractDateFrom(contractDateFrom))
-                        .and(checkContractDateTo(contractDateTo))
-                        .and(checkInsuranceCompanyCode(insuranceCompanyCode))
-                        .and(checkContractStatus(contractStatus))
-                        .and(checkSearch(searchType, searchValue))
-                        .and(autoContractMaster.collectionEmployeeCode.in(chunk));
-                result.addAll(queryFactory.selectFrom(autoContractMaster)
-                        .where(conditions)
-                        .orderBy(autoContractMaster.contractDate.desc())
-                        .fetch());
+                queryFactory.selectFrom(autoContractMaster)
+                        .where(base, autoContractMaster.collectionEmployeeCode.in(chunk))
+                        .fetch()
+                        .forEach(c -> merged.putIfAbsent(c.getContractNumber(), c));
+                queryFactory.selectFrom(autoContractMaster)
+                        .where(base, autoContractMaster.designEmployeeCode.in(chunk))
+                        .fetch()
+                        .forEach(c -> merged.putIfAbsent(c.getContractNumber(), c));
             }
+            // 정렬
+            List<AutoContractMaster> result = new ArrayList<>(merged.values());
+            result.sort((a, b) -> {
+                int d = (b.getContractDate() != null ? b.getContractDate() : "").compareTo(
+                        a.getContractDate() != null ? a.getContractDate() : "");
+                return d != 0 ? d : Long.compare(
+                        b.getContractNumber() != null ? b.getContractNumber() : 0,
+                        a.getContractNumber() != null ? a.getContractNumber() : 0);
+            });
             return result;
         }
 
-        BooleanBuilder conditions = new BooleanBuilder()
-                .and(checkContractDateFrom(contractDateFrom))
-                .and(checkContractDateTo(contractDateTo))
-                .and(checkInsuranceCompanyCode(insuranceCompanyCode))
-                .and(checkContractStatus(contractStatus))
-                .and(checkSearch(searchType, searchValue));
-
         return queryFactory.selectFrom(autoContractMaster)
-                .where(conditions)
-                .orderBy(autoContractMaster.contractDate.desc())
+                .where(base)
+                .orderBy(autoContractMaster.contractDate.desc(), autoContractMaster.contractNumber.desc())
                 .fetch();
     }
 
-    /**
-     * 만기 목록 조회 (보험종료일자 범위)
-     */
     public List<AutoContractMaster> searchByInsuranceEndDate(String from, String to) {
         BooleanBuilder conditions = new BooleanBuilder()
-                .and(checkInsuranceEndDateFrom(from))
-                .and(checkInsuranceEndDateTo(to));
+                .and(checkInsuranceEndDateGoe(from))
+                .and(checkInsuranceEndDateLoe(to));
 
         return queryFactory.selectFrom(autoContractMaster)
                 .where(conditions)
                 .fetch();
     }
 
-    // --- private null-safe check methods ---
+    // ======================== CRUD ========================
 
-    private BooleanExpression checkContractDateFrom(String from) {
-        return (from != null && !from.isEmpty()) ? autoContractMaster.contractDate.goe(from) : null;
+    public Optional<AutoContractMaster> findById(Long contractNumber) {
+        if (contractNumber == null) return Optional.empty();
+        return Optional.ofNullable(em.find(AutoContractMaster.class, contractNumber));
     }
 
-    private BooleanExpression checkContractDateTo(String to) {
-        return (to != null && !to.isEmpty()) ? autoContractMaster.contractDate.loe(to) : null;
+    public AutoContractMaster save(AutoContractMaster entity) {
+        return em.merge(entity);
     }
 
-    private BooleanExpression checkInsuranceCompanyCode(String code) {
-        return (code != null && !code.isEmpty()) ? autoContractMaster.insuranceCompanyCode.eq(code) : null;
+    // ======================== BooleanExpression ========================
+
+    private BooleanExpression checkContractNumber(Long value) {
+        return value != null ? autoContractMaster.contractNumber.eq(value) : null;
     }
 
-    private BooleanExpression checkContractStatus(String status) {
-        return (status != null && !status.isEmpty()) ? autoContractMaster.contractStatus.eq(status) : null;
+    private BooleanExpression checkContractDateGoe(String value) {
+        return StringUtils.hasText(value) ? autoContractMaster.contractDate.goe(value) : null;
     }
 
-    private BooleanExpression checkSearch(String searchType, String searchValue) {
-        if (searchType == null || searchValue == null || searchValue.isEmpty()) {
-            return null;
-        }
-        return switch (searchType) {
-            case "증권번호" -> autoContractMaster.policyNumber.contains(searchValue);
-            case "피보험자번호" -> autoContractMaster.insuredNumber.contains(searchValue);
-            case "피보험자명" -> autoContractMaster.insuredName.contains(searchValue);
-            case "차량번호" -> autoContractMaster.vehicleNumber.contains(searchValue);
-            case "계약자명" -> autoContractMaster.contractorName.contains(searchValue);
-            default -> null;
-        };
+    private BooleanExpression checkContractDateLoe(String value) {
+        return StringUtils.hasText(value) ? autoContractMaster.contractDate.loe(value) : null;
     }
 
-    private BooleanExpression checkInsuranceEndDateFrom(String from) {
-        return (from != null && !from.isEmpty()) ? autoContractMaster.insuranceEndDate.goe(from) : null;
+    private BooleanExpression checkInsuranceCompanyCode(String value) {
+        return StringUtils.hasText(value) ? autoContractMaster.insuranceCompanyCode.eq(value) : null;
     }
 
-    private BooleanExpression checkInsuranceEndDateTo(String to) {
-        return (to != null && !to.isEmpty()) ? autoContractMaster.insuranceEndDate.loe(to) : null;
+    private BooleanExpression checkContractStatus(String value) {
+        return StringUtils.hasText(value) ? autoContractMaster.contractStatus.eq(value) : null;
+    }
+
+    private BooleanExpression checkContractorName(String value) {
+        return StringUtils.hasText(value) ? autoContractMaster.contractorName.contains(value) : null;
+    }
+
+    private BooleanExpression checkInsuredName(String value) {
+        return StringUtils.hasText(value) ? autoContractMaster.insuredName.contains(value) : null;
+    }
+
+    private BooleanExpression checkVehicleNumber(String value) {
+        return StringUtils.hasText(value) ? autoContractMaster.vehicleNumber.contains(value) : null;
+    }
+
+    private BooleanExpression checkVehicleCategory(String value) {
+        return StringUtils.hasText(value) ? autoContractMaster.vehicleCategory.eq(value) : null;
+    }
+
+    private BooleanExpression checkInsuranceType(String value) {
+        return StringUtils.hasText(value) ? autoContractMaster.insuranceType.eq(value) : null;
+    }
+
+    private BooleanExpression checkCollectionEmployeeCodeIn(List<String> codes) {
+        return (codes != null && !codes.isEmpty()) ? autoContractMaster.collectionEmployeeCode.in(codes) : null;
+    }
+
+    private BooleanExpression checkInsuranceEndDateGoe(String value) {
+        return StringUtils.hasText(value) ? autoContractMaster.insuranceEndDate.goe(value) : null;
+    }
+
+    private BooleanExpression checkInsuranceEndDateLoe(String value) {
+        return StringUtils.hasText(value) ? autoContractMaster.insuranceEndDate.loe(value) : null;
     }
 }

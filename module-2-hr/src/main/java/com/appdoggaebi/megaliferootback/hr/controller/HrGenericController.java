@@ -7,12 +7,11 @@ import com.appdoggaebi.megaliferootback.hr.domain.entity.StoreInsuranceCompanySu
 import com.appdoggaebi.megaliferootback.hr.repository.*;
 import com.appdoggaebi.megaliferootback.hr.service.HrGenericService;
 import com.appdoggaebi.megaliferootback.hr.service.OrganizationService;
-import jakarta.persistence.criteria.Predicate;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.data.jpa.domain.Specification;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.*;
@@ -26,13 +25,12 @@ import java.util.stream.Collectors;
 public class HrGenericController {
 
     private final HrGenericService hrGenericService;
-    private final StoreRentMasterRepository rentRepository;
-    private final StoreInsuranceCompanySubBranchCodeApplicationMasterRepository insuranceBranchCodeHqRepository;
-    private final EmployeeOMEducationManagementRepository mandatoryEducationRepository;
-    private final EmployeeBODocumentApplicationRepository corpDocsRepository;
-    private final StoreAssetEquipmentManagementBusinessDRepository equipmentRepository;
-    private final StoreInsuranceCompanyJSApplicationRepository insuranceItRequestRepository;
-    private final StoreInsuranceCompanyJSRequestRepository insuranceItRequestDetailRepository;
+    private final StoreRentMasterQdslRepository rentRepository;
+    private final StoreInsuranceCompanySubBranchCodeApplicationMasterQdslRepository insuranceBranchCodeHqRepository;
+    private final EmployeeOMEducationManagementQdslRepository mandatoryEducationRepository;
+    private final StoreAssetEquipmentManagementBusinessDQdslRepository equipmentRepository;
+    private final StoreInsuranceCompanyJSApplicationQdslRepository insuranceItRequestRepository;
+    private final StoreInsuranceCompanyJSRequestQdslRepository insuranceItRequestDetailRepository;
     private final OrganizationService organizationService;
 
     // ── 사업단(전산,비품)관리 ──
@@ -46,40 +44,12 @@ public class HrGenericController {
             @RequestParam(required = false) String item,
             @RequestParam(required = false) String assetNumber,
             @RequestParam(required = false) String status) {
-        List<StoreAssetEquipmentManagementBusinessD> list;
-        Specification<StoreAssetEquipmentManagementBusinessD> spec = (root, query, cb) -> {
-            List<Predicate> predicates = new ArrayList<>();
-            if (storeCode != null && !storeCode.isEmpty()) {
-                Set<String> descendantCodes = organizationService.findDescendantStoreCodes(storeCode);
-                Set<String> empCodes = organizationService.resolveEmployeeCodesByStoreCode(storeCode);
-                Predicate byAffiliated = root.get("affiliatedBusinessUnit").in(descendantCodes);
-                if (empCodes != null && !empCodes.isEmpty()) {
-                    predicates.add(cb.or(byAffiliated, root.get("managerEmployeeCode").in(empCodes)));
-                } else {
-                    predicates.add(byAffiliated);
-                }
-            }
-            if (category != null && !category.isEmpty()) {
-                predicates.add(cb.equal(root.get("category"), category));
-            }
-            if (categoryDetail != null && !categoryDetail.isEmpty()) {
-                predicates.add(cb.equal(root.get("categoryDetail"), categoryDetail));
-            }
-            if (categoryDetail2 != null && !categoryDetail2.isEmpty()) {
-                predicates.add(cb.equal(root.get("categoryDetail2"), categoryDetail2));
-            }
-            if (item != null && !item.isEmpty()) {
-                predicates.add(cb.equal(root.get("item"), item));
-            }
-            if (assetNumber != null && !assetNumber.isEmpty()) {
-                predicates.add(cb.like(root.get("assetNumber"), "%" + assetNumber + "%"));
-            }
-            if (status != null && !status.isEmpty()) {
-                predicates.add(cb.equal(root.get("status"), status));
-            }
-            return predicates.isEmpty() ? cb.conjunction() : cb.and(predicates.toArray(new Predicate[0]));
-        };
-        list = equipmentRepository.findAll(spec);
+        Set<String> descendantCodes = (storeCode != null && !storeCode.isEmpty())
+                ? organizationService.findAllChildStoreCodes(storeCode) : null;
+        Set<String> empCodes = (storeCode != null && !storeCode.isEmpty())
+                ? organizationService.resolveEmployeeCodesByStoreCode(storeCode) : null;
+        List<StoreAssetEquipmentManagementBusinessD> list = equipmentRepository.search(
+                descendantCodes, empCodes, category, categoryDetail, categoryDetail2, item, assetNumber, status);
         List<Map<String, Object>> enriched = organizationService.enrichEquipmentList(list);
         return GenericPageResponse.success(enriched, (long) enriched.size(), 1, enriched.size(), 0);
     }
@@ -306,22 +276,11 @@ public class HrGenericController {
             @RequestParam(required = false) String storeCode,
             @RequestParam(required = false) String startDate,
             @RequestParam(required = false) String endDate) {
-        Specification<com.appdoggaebi.megaliferootback.hr.domain.entity.StoreRentMaster> spec = Specification.where(null);
-        if (storeCode != null && !storeCode.isEmpty()) {
-            Set<String> descendantCodes = organizationService.findDescendantStoreCodes(storeCode);
-            spec = spec.and((root, query, cb) -> root.get("storeCode").in(descendantCodes));
-        }
+        Set<String> descendantCodes = (storeCode != null && !storeCode.isEmpty())
+                ? organizationService.findAllChildStoreCodes(storeCode) : null;
         String normFrom = startDate != null ? startDate.replace("-", "") : null;
         String normTo = endDate != null ? endDate.replace("-", "") : null;
-        if (normFrom != null && !normFrom.isEmpty()) {
-            final String from = normFrom;
-            spec = spec.and((root, query, cb) -> cb.greaterThanOrEqualTo(root.get("contractStartDate"), from));
-        }
-        if (normTo != null && !normTo.isEmpty()) {
-            final String to = normTo;
-            spec = spec.and((root, query, cb) -> cb.lessThanOrEqualTo(root.get("contractEndDate"), to));
-        }
-        var list = rentRepository.findAll(spec);
+        var list = rentRepository.search(descendantCodes, normFrom, normTo);
         List<Map<String, Object>> enriched = organizationService.enrichRentList(list);
         return GenericPageResponse.success(enriched, (long) enriched.size(), 1, enriched.size(), 0);
     }
@@ -390,15 +349,13 @@ public class HrGenericController {
             @RequestParam(defaultValue = "20") int size,
             @RequestParam(required = false) String storeCode) {
 
-        Specification<StoreInsuranceCompanySubBranchCodeApplicationMaster> spec = (root, query, cb) -> {
-            List<Predicate> predicates = new ArrayList<>();
-            if (storeCode != null && !storeCode.isEmpty()) {
-                predicates.add(cb.equal(root.get("storeCode"), storeCode));
-            }
-            return cb.and(predicates.toArray(new Predicate[0]));
-        };
-
-        return queryPage(insuranceBranchCodeHqRepository.findAll(spec, PageRequest.of(page, size)));
+        List<StoreInsuranceCompanySubBranchCodeApplicationMaster> allResults =
+                insuranceBranchCodeHqRepository.searchByStoreCode(storeCode);
+        int start = page * size;
+        int end = Math.min(start + size, allResults.size());
+        List<StoreInsuranceCompanySubBranchCodeApplicationMaster> pageContent =
+                start < allResults.size() ? allResults.subList(start, end) : List.of();
+        return queryPage(new PageImpl<>(pageContent, PageRequest.of(page, size), allResults.size()));
     }
 
     // ── 의무교육관리 ──
@@ -408,15 +365,21 @@ public class HrGenericController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size,
             @RequestParam(required = false) String storeCode) {
+        List<com.appdoggaebi.megaliferootback.hr.domain.entity.EmployeeOMEducationManagement> allResults;
         if (storeCode != null && !storeCode.isEmpty()) {
             Set<String> empCodes = organizationService.resolveEmployeeCodesByStoreCode(storeCode);
             if (empCodes != null && !empCodes.isEmpty()) {
-                Specification<com.appdoggaebi.megaliferootback.hr.domain.entity.EmployeeOMEducationManagement> spec = (root, query, cb) ->
-                        root.get("employeeCode").in(empCodes);
-                return queryPage(mandatoryEducationRepository.findAll(spec, PageRequest.of(page, size)));
+                allResults = mandatoryEducationRepository.findByEmployeeCodeIn(empCodes);
+            } else {
+                allResults = List.of();
             }
+        } else {
+            allResults = mandatoryEducationRepository.findAll();
         }
-        return queryPage(mandatoryEducationRepository.findAll(PageRequest.of(page, size)));
+        int start = page * size;
+        int end = Math.min(start + size, allResults.size());
+        var pageContent = start < allResults.size() ? allResults.subList(start, end) : List.<com.appdoggaebi.megaliferootback.hr.domain.entity.EmployeeOMEducationManagement>of();
+        return queryPage(new PageImpl<>(pageContent, PageRequest.of(page, size), allResults.size()));
     }
 
     // ── 사용인감대장 ──
@@ -494,22 +457,7 @@ public class HrGenericController {
             @RequestParam(required = false) String endDate) {
 
         // 점포_보험사전산요청 테이블 (블루프린트 ds_list 기준)
-        Specification<com.appdoggaebi.megaliferootback.hr.domain.entity.StoreInsuranceCompanyJSRequest> spec =
-                Specification.where(null);
-
-        if (requestType != null && !requestType.isEmpty()) {
-            spec = spec.and((root, query, cb) -> cb.equal(root.get("requestType"), requestType));
-        }
-        if (startDate != null && !startDate.isEmpty()) {
-            final String from = startDate.replace("-", "");
-            spec = spec.and((root, query, cb) -> cb.greaterThanOrEqualTo(root.get("requestDate"), from));
-        }
-        if (endDate != null && !endDate.isEmpty()) {
-            final String to = endDate.replace("-", "");
-            spec = spec.and((root, query, cb) -> cb.lessThanOrEqualTo(root.get("requestDate"), to));
-        }
-
-        var details = insuranceItRequestDetailRepository.findAll(spec);
+        var details = insuranceItRequestDetailRepository.search(requestType, startDate, endDate);
 
         // 부모(점포_보험사전산신청)에서 점포코드 가져오기 → 조직필터 + StoreMaster enrichment
         Set<Long> parentIds = details.stream()
@@ -520,12 +468,12 @@ public class HrGenericController {
                 ? Map.of()
                 : insuranceItRequestRepository.findAllById(parentIds).stream()
                     .collect(Collectors.toMap(StoreInsuranceCompanyJSApplication::getSerialNumber,
-                            java.util.function.Function.identity(), (a, b) -> a));
+                            Function.identity(), (a, b) -> a));
 
         // 조직필터: storeCode가 있으면 하위 점포 필터
         Set<String> descendantCodes = null;
         if (storeCode != null && !storeCode.isEmpty()) {
-            descendantCodes = organizationService.findDescendantStoreCodes(storeCode);
+            descendantCodes = organizationService.findAllChildStoreCodes(storeCode);
         }
 
         // StoreMaster enrichment

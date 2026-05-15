@@ -27,17 +27,17 @@ public class EmployeeBMManagementQdslRepository {
         this.em = em;
     }
 
-    public List<EmployeeBMManagement> searchAll(
+    public List<EmployeeBMManagement> search(
             String startDate, String endDate,
             String category,
             String searchCondition, String searchKeyword,
             Set<String> descendantCodes) {
 
         BooleanBuilder builder = new BooleanBuilder();
-        builder.and(receptionDateGoe(startDate));
-        builder.and(receptionDateLoe(endDate));
-        builder.and(categoryEq(category));
-        builder.and(buildSearchCondition(searchCondition, searchKeyword));
+        builder.and(checkReceptionDateGoe(startDate));
+        builder.and(checkReceptionDateLoe(endDate));
+        builder.and(checkCategory(category));
+        builder.and(checkSearchCondition(searchCondition, searchKeyword));
 
         if (descendantCodes != null && !descendantCodes.isEmpty()) {
             if (descendantCodes.size() > CHUNK_SIZE) {
@@ -59,7 +59,7 @@ public class EmployeeBMManagementQdslRepository {
                 allResults.removeIf(r -> !seen.add(r.getSerialNumber()));
                 return allResults;
             }
-            builder.and(employeeBMManagement.businessUnitCode2.in(descendantCodes));
+            builder.and(checkBusinessUnitCode2In(descendantCodes));
         }
 
         return queryFactory.selectFrom(employeeBMManagement)
@@ -69,15 +69,19 @@ public class EmployeeBMManagementQdslRepository {
 
     // ── private helpers ──
 
-    private BooleanExpression receptionDateGoe(String value) {
+    private BooleanExpression checkBusinessUnitCode2In(Set<String> values) {
+        return (values != null && !values.isEmpty()) ? employeeBMManagement.businessUnitCode2.in(values) : null;
+    }
+
+    private BooleanExpression checkReceptionDateGoe(String value) {
         return StringUtils.hasText(value) ? employeeBMManagement.colUnnamed.goe(value) : null;
     }
 
-    private BooleanExpression receptionDateLoe(String value) {
+    private BooleanExpression checkReceptionDateLoe(String value) {
         return StringUtils.hasText(value) ? employeeBMManagement.colUnnamed.loe(value) : null;
     }
 
-    private BooleanExpression categoryEq(String value) {
+    private BooleanExpression checkCategory(String value) {
         return StringUtils.hasText(value) ? employeeBMManagement.category.eq(value) : null;
     }
 
@@ -87,7 +91,7 @@ public class EmployeeBMManagementQdslRepository {
      * "2" -> bond contains keyword
      * "3" -> colUnnamed3 (채무자) contains keyword
      */
-    private BooleanExpression buildSearchCondition(String searchCondition, String searchKeyword) {
+    private BooleanExpression checkSearchCondition(String searchCondition, String searchKeyword) {
         if (!StringUtils.hasText(searchCondition) || !StringUtils.hasText(searchKeyword)) {
             return null;
         }

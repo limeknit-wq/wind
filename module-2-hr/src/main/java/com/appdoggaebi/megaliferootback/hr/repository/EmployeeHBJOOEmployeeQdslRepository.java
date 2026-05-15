@@ -34,7 +34,7 @@ public class EmployeeHBJOOEmployeeQdslRepository {
     /**
      * 후보자 영업사원 검색 (페이징)
      */
-    public Page<EmployeeHBJOOEmployee> searchAll(
+    public Page<EmployeeHBJOOEmployee> search(
             String startDate,
             String endDate,
             Set<String> directStoreCodes,
@@ -45,7 +45,7 @@ public class EmployeeHBJOOEmployeeQdslRepository {
                 .and(checkRequestDateLoe(endDate));
 
         if (directStoreCodes != null && !directStoreCodes.isEmpty()) {
-            conditions.and(employeeHBJOOEmployee.directStore.in(directStoreCodes));
+            conditions.and(checkDirectStoreIn(directStoreCodes));
         }
 
         long total = queryFactory.selectFrom(employeeHBJOOEmployee)
@@ -69,5 +69,9 @@ public class EmployeeHBJOOEmployeeQdslRepository {
 
     private BooleanExpression checkRequestDateLoe(String value) {
         return StringUtils.hasText(value) ? employeeHBJOOEmployee.requestDate.loe(value) : null;
+    }
+
+    private BooleanExpression checkDirectStoreIn(Set<String> values) {
+        return (values != null && !values.isEmpty()) ? employeeHBJOOEmployee.directStore.in(values) : null;
     }
 }

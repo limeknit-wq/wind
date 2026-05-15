@@ -17,7 +17,7 @@ import static com.appdoggaebi.megaliferootback.hr.domain.entity.QEmployee.employ
 /**
  * 사원마스터 QueryDSL Repository
  * — MSSQL 2100 파라미터 제한 대응: 청크 분할 (CHUNK_SIZE=2000)
- * — EmployeeRepository(JPA) 동일 시그니처 유지 + searchAll 검색 메서드 추가
+ * — EmployeeRepository(JPA) 동일 시그니처 유지 + search 검색 메서드 추가
  */
 @Slf4j
 @Repository
@@ -93,27 +93,6 @@ public class EmployeeQdslRepository {
         return queryFactory.selectFrom(employee).fetch();
     }
 
-    /** 지사코드 eq */
-    public List<Employee> findByBranchCode(String branchCode) {
-        return queryFactory.selectFrom(employee)
-                .where(employee.branchCode.eq(branchCode))
-                .fetch();
-    }
-
-    /** 사업단코드 eq */
-    public List<Employee> findByBusinessUnitCode(String businessUnitCode) {
-        return queryFactory.selectFrom(employee)
-                .where(employee.businessUnitCode.eq(businessUnitCode))
-                .fetch();
-    }
-
-    /** 본부코드 eq */
-    public List<Employee> findByHeadquartersCode(String headquartersCode) {
-        return queryFactory.selectFrom(employee)
-                .where(employee.headquartersCode.eq(headquartersCode))
-                .fetch();
-    }
-
     // ======================== 검색 메서드 (Specification 대체) ========================
 
     /**
@@ -124,7 +103,7 @@ public class EmployeeQdslRepository {
      * @param dateFrom  날짜 시작값 (YYYYMMDD)
      * @param dateTo    날짜 종료값 (YYYYMMDD)
      */
-    public List<Employee> searchAll(String employeeName, String employeeCode,
+    public List<Employee> search(String employeeName, String employeeCode,
                                      String employmentType, String joinType,
                                      String headquartersCode, String businessUnitCode,
                                      String branchCode, String channel,
@@ -161,7 +140,7 @@ public class EmployeeQdslRepository {
             List<Employee> result = queryFactory.selectFrom(employee)
                     .where(base)
                     .fetch();
-            log.info("[PERF-EMP-QDsl] searchAll 조직필터없음: {}ms, {}건",
+            log.info("[PERF-EMP-QDsl] search 조직필터없음: {}ms, {}건",
                     System.currentTimeMillis() - t0, result.size());
             return result;
         }
@@ -193,11 +172,11 @@ public class EmployeeQdslRepository {
                     .forEach(e -> merged.putIfAbsent(e.getEmployeeCode(), e));
 
             chunkCount++;
-            log.info("[PERF-EMP-QDsl] searchAll org chunk#{} {}건: {}ms",
+            log.info("[PERF-EMP-QDsl] search org chunk#{} {}건: {}ms",
                     chunkCount, chunk.size(), System.currentTimeMillis() - ct0);
         }
 
-        log.info("[PERF-EMP-QDsl] searchAll 전체: {}ms, {}청크, {}건",
+        log.info("[PERF-EMP-QDsl] search 전체: {}ms, {}청크, {}건",
                 System.currentTimeMillis() - t0, chunkCount, merged.size());
         return new ArrayList<>(merged.values());
     }
@@ -206,7 +185,7 @@ public class EmployeeQdslRepository {
     public List<Employee> searchByNameLike(String employeeName) {
         if (!StringUtils.hasText(employeeName)) return Collections.emptyList();
         return queryFactory.selectFrom(employee)
-                .where(employee.employeeName.contains(employeeName))
+                .where(checkEmployeeName(employeeName))
                 .fetch();
     }
 

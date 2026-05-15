@@ -28,19 +28,19 @@ public class EmployeeHChJManagementInsuranceCompanyQdslRepository {
         this.em = em;
     }
 
-    public List<EmployeeHChJManagementInsuranceCompany> searchAll(
+    public List<EmployeeHChJManagementInsuranceCompany> search(
             String startDate, String endDate,
             String registrationCategory, String insuranceCompanyCode,
             String buStatus, String hqStatus, String employeeCode) {
 
         BooleanBuilder builder = new BooleanBuilder();
-        builder.and(requestDateGoe(startDate));
-        builder.and(requestDateLoe(endDate));
-        builder.and(registrationCategoryEq(registrationCategory));
-        builder.and(insuranceCompanyCodeEq(insuranceCompanyCode));
-        builder.and(buStatusEq(buStatus));
-        builder.and(hqStatusEq(hqStatus));
-        builder.and(employeeCodeEq(employeeCode));
+        builder.and(checkRequestDateGoe(startDate));
+        builder.and(checkRequestDateLoe(endDate));
+        builder.and(checkRegistrationCategory(registrationCategory));
+        builder.and(checkInsuranceCompanyCode(insuranceCompanyCode));
+        builder.and(checkBuStatus(buStatus));
+        builder.and(checkHqStatus(hqStatus));
+        builder.and(checkEmployeeCode(employeeCode));
 
         return queryFactory.selectFrom(employeeHChJManagementInsuranceCompany)
                 .where(builder)
@@ -69,37 +69,37 @@ public class EmployeeHChJManagementInsuranceCompanyQdslRepository {
             return Collections.emptyList();
         }
         return queryFactory.selectFrom(employeeHChJManagementInsuranceCompany)
-                .where(employeeHChJManagementInsuranceCompany.EmployeeCode.eq(employeeCode))
+                .where(checkEmployeeCode(employeeCode))
                 .fetch();
     }
 
     // ── private helpers ──
 
-    private BooleanExpression requestDateGoe(String value) {
+    private BooleanExpression checkRequestDateGoe(String value) {
         return StringUtils.hasText(value) ? employeeHChJManagementInsuranceCompany.requestDate.goe(value) : null;
     }
 
-    private BooleanExpression requestDateLoe(String value) {
+    private BooleanExpression checkRequestDateLoe(String value) {
         return StringUtils.hasText(value) ? employeeHChJManagementInsuranceCompany.requestDate.loe(value) : null;
     }
 
-    private BooleanExpression registrationCategoryEq(String value) {
+    private BooleanExpression checkRegistrationCategory(String value) {
         return StringUtils.hasText(value) ? employeeHChJManagementInsuranceCompany.registrationCategory.eq(value) : null;
     }
 
-    private BooleanExpression insuranceCompanyCodeEq(String value) {
+    private BooleanExpression checkInsuranceCompanyCode(String value) {
         return StringUtils.hasText(value) ? employeeHChJManagementInsuranceCompany.InsuranceCompanyCode.eq(value) : null;
     }
 
-    private BooleanExpression buStatusEq(String value) {
+    private BooleanExpression checkBuStatus(String value) {
         return StringUtils.hasText(value) ? employeeHChJManagementInsuranceCompany.businessUnitCode_ProcessingStatus.eq(value) : null;
     }
 
-    private BooleanExpression hqStatusEq(String value) {
+    private BooleanExpression checkHqStatus(String value) {
         return StringUtils.hasText(value) ? employeeHChJManagementInsuranceCompany.ProcessingStatus.eq(value) : null;
     }
 
-    private BooleanExpression employeeCodeEq(String value) {
+    private BooleanExpression checkEmployeeCode(String value) {
         return StringUtils.hasText(value) ? employeeHChJManagementInsuranceCompany.EmployeeCode.eq(value) : null;
     }
 }

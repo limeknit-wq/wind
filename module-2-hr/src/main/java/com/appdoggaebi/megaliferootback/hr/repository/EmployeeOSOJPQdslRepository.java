@@ -27,13 +27,13 @@ public class EmployeeOSOJPQdslRepository {
         this.em = em;
     }
 
-    public List<EmployeeOSOJP> searchTransfers(
+    public List<EmployeeOSOJP> search(
             String insuranceCompanyCode,
             String startDate,
             String endDate) {
 
         BooleanBuilder conditions = new BooleanBuilder()
-                .and(employeeOSOJP.Category.eq("C"))
+                .and(checkCategoryTransfer())
                 .and(checkInsuranceCompanyCode(insuranceCompanyCode))
                 .and(checkStartDate(startDate))
                 .and(checkEndDate(endDate));
@@ -41,6 +41,10 @@ public class EmployeeOSOJPQdslRepository {
         return queryFactory.selectFrom(employeeOSOJP)
                 .where(conditions)
                 .fetch();
+    }
+
+    private BooleanExpression checkCategoryTransfer() {
+        return employeeOSOJP.Category.eq("C");
     }
 
     private BooleanExpression checkInsuranceCompanyCode(String value) {

@@ -776,3 +776,39 @@ Mac은 `python3`. `xadl/analysis/` 디렉토리는 환경 간 git 동기화 필�
 - 사원마스터.재직구분 IN('001','100')으로 하면 319건 (4건 차이 = 덤프 이후 퇴직자)
 - **앞으로 재직/퇴직 필터가 필요한 모든 화면에서 SY_마감_사원마스터 최신 월도를 사용할 것**
 - 최신 월도 조회: `SELECT MAX(업적년월) FROM SY_마감_사원마스터` → 현재 202604
+
+
+### repository QueryDsl 리팩토링 원칙
+- 프론트에서 stream().filter로 필터링하는것은 절대 있게 해서는안되고 무조건 db에서 sql을 통해서 필터링해온다
+- 기본함수를 최대한 search 하나만 쓴다.
+- 나머지는 모두 BooleanExpression 통해서 and를 통해서 search에 결합한다.
+- 그외에 다른 Service 함수는 최소화한다. 
+- 리팩토링이 끝나면 기존과 똑같이 동작하는지 확인한다.(실제 함수 호출)
+- 최대한 QueryDsl repository의 and조건을 활용해서 service의 로직은 최소화한다. 
+- 쿼리 최적화: 수금+설계 2번 쿼리 → OR 1번 쿼리로 라운드트립 절반
+
+
+**캐싱 대상 (앱 시작 시 @PostConstruct)**:
+- `SY_마감_점포마스터` 최신 월도 전체 → `Map<점포코드, 점포정보>` (~6,000건, ~2MB)
+- `SY_마감_사원마스터` 최신 월도 전체 → `Map<사원코드, 사원정보>` (~38,000건, ~15MB)
+- 부모→자식 관계맵 → `Map<점포코드, List<자식점포코드>>` (BFS용)
+- 점포→소속사원 관계맵 → `Map<점포코드, Set<사원코드>>` (조직필터용)
+
+**제공 메서드**:
+- `getStoreName(code)` → 점포명
+- `getEmployeeName(code)` → 사원명
+- `getOrgInfo(empCode)` → {사업단명, 본부명, 지점명, 센터명, 팀명}
+- `getChildStoreCodes(storeCode)` → 하위 점포코드 Set (인메모리 BFS)
+- `getEmployeeCodes(storeCode)` → 하위 조직 소속 사원코드 Set
+- `getEmployeeCodes(storeCode, includeRetired)` → 퇴직 포함/제외
+
+**현재 매 API마다 반복되는 DB 조회 → 캐시 대체 대상**:
+- `syClosingStoreMasterRepository.search(latestMonth)` → 매번 6,000건 로드
+- `syClosingEmployeeMasterRepository.search(...)` → 매번 수만건 로드
+- `employeeRepository.findByEmployeeCodeIn(empCodes)` → enrichment 사원명 조회
+- `storeMasterRepository.findAllById(storeCodes)` → enrichment 점포명 조회
+- `OrganizationService.findDescendantStoreCodes()` → BFS 조직 탐색
+
+**갱신**: 마감 데이터 변경 시(월 1회) `refresh()` 호출 또는 스케줄링
+
+**적용 범위**: module-3-contract, module-4-stats, module-5-commission, module-7-compliance, module-8-auto 전체

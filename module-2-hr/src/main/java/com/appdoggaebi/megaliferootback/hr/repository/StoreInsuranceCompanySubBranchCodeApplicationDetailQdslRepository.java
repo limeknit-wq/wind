@@ -30,7 +30,7 @@ public class StoreInsuranceCompanySubBranchCodeApplicationDetailQdslRepository {
         this.em = em;
     }
 
-    public List<StoreInsuranceCompanySubBranchCodeApplicationDetail> searchAll(
+    public List<StoreInsuranceCompanySubBranchCodeApplicationDetail> search(
             String startDate,
             String endDate,
             String applicationCategory,
@@ -53,7 +53,7 @@ public class StoreInsuranceCompanySubBranchCodeApplicationDetailQdslRepository {
                 .fetch();
     }
 
-    public Page<StoreInsuranceCompanySubBranchCodeApplicationDetail> searchAllPage(
+    public Page<StoreInsuranceCompanySubBranchCodeApplicationDetail> searchPage(
             String startDate,
             String endDate,
             String applicationCategory,

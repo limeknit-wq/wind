@@ -14,7 +14,7 @@ import com.appdoggaebi.megaliferootback.contract.repository.ContractMasterQdslRe
 import com.appdoggaebi.megaliferootback.contract.repository.ContractSGMasterQdslRepository;
 import com.appdoggaebi.megaliferootback.commission.repository.RichInsuranceCompanyByPaymentStandardQdslRepository;
 import com.appdoggaebi.megaliferootback.hr.domain.entity.Employee;
-import com.appdoggaebi.megaliferootback.hr.repository.EmployeeRepository;
+import com.appdoggaebi.megaliferootback.hr.repository.EmployeeQdslRepository;
 import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingEmployeeMaster;
 import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingStoreMaster;
 import com.appdoggaebi.megaliferootback.system.repository.SyClosingEmployeeMasterQdslRepository;
@@ -39,7 +39,7 @@ public class CollectionService {
     private final CollectionNumberManagementQdslRepository collectionNumberManagementQdslRepository;
     private final ContractSGMasterQdslRepository contractSGMasterQdslRepository;
     private final ContractMasterQdslRepository contractMasterQdslRepository;
-    private final EmployeeRepository employeeRepository;
+    private final EmployeeQdslRepository employeeRepository;
     private final SyClosingEmployeeMasterQdslRepository syClosingEmployeeMasterRepository;
     private final SyClosingStoreMasterQdslRepository syClosingStoreMasterRepository;
     private final OrgFilterService orgFilterService;

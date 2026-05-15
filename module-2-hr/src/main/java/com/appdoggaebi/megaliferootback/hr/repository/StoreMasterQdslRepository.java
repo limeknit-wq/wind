@@ -16,7 +16,7 @@ import static com.appdoggaebi.megaliferootback.hr.domain.entity.QStoreMaster.sto
 /**
  * 점포마스터 QueryDSL Repository
  * — MSSQL 2100 파라미터 제한 대응: 청크 분할 (CHUNK_SIZE=2000)
- * — StoreMasterRepository(JPA) 동일 시그니처 유지 + searchAll 검색 메서드 추가
+ * — StoreMasterRepository(JPA) 동일 시그니처 유지 + search 검색 메서드 추가
  */
 @Slf4j
 @Repository
@@ -62,21 +62,21 @@ public class StoreMasterQdslRepository {
     /** 직상점포코드 eq */
     public List<StoreMaster> findByDirectStoreCode(String code) {
         return queryFactory.selectFrom(storeMaster)
-                .where(storeMaster.directStoreCode.eq(code))
+                .where(checkDirectStoreCode(code))
                 .fetch();
     }
 
     /** 점포분류 eq */
     public List<StoreMaster> findByStoreClassification(String code) {
         return queryFactory.selectFrom(storeMaster)
-                .where(storeMaster.storeClassification.eq(code))
+                .where(checkStoreClassification(code))
                 .fetch();
     }
 
     /** 사용여부 eq */
     public List<StoreMaster> findByUseYn(String useYn) {
         return queryFactory.selectFrom(storeMaster)
-                .where(storeMaster.useYn.eq(useYn))
+                .where(checkUseYn(useYn))
                 .fetch();
     }
 
@@ -85,7 +85,7 @@ public class StoreMasterQdslRepository {
     /**
      * 점포 목록 검색 (다중 필터) — null/빈값 파라미터는 조건에서 제외
      */
-    public List<StoreMaster> searchAll(String storeCode, String storeName,
+    public List<StoreMaster> search(String storeCode, String storeName,
                                         String storeClassification, String companyCode,
                                         String channel, String headquartersCode,
                                         String businessUnitCode, String branchCode,
@@ -108,7 +108,7 @@ public class StoreMasterQdslRepository {
                 .where(builder)
                 .fetch();
 
-        log.info("[PERF-STORE-QDsl] searchAll: {}ms, {}건",
+        log.info("[PERF-STORE-QDsl] search: {}ms, {}건",
                 System.currentTimeMillis() - t0, result.size());
         return result;
     }
@@ -158,5 +158,10 @@ public class StoreMasterQdslRepository {
     private BooleanExpression checkUseYn(String useYn) {
         return StringUtils.hasText(useYn)
                 ? storeMaster.useYn.eq(useYn) : null;
+    }
+
+    private BooleanExpression checkDirectStoreCode(String code) {
+        return StringUtils.hasText(code)
+                ? storeMaster.directStoreCode.eq(code) : null;
     }
 }

@@ -40,10 +40,4 @@ public class StoreJMDDORChQdslRepository {
         }
         return result;
     }
-
-    public List<StoreJMDDORCh> findByStoreCode(String storeCode) {
-        return queryFactory.selectFrom(storeJMDDORCh)
-            .where(storeJMDDORCh.storeCode.eq(storeCode))
-            .fetch();
-    }
 }

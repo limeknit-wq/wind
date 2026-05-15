@@ -5,64 +5,60 @@ import com.querydsl.core.BooleanBuilder;
 import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import jakarta.persistence.EntityManager;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
+import org.springframework.util.StringUtils;
 
 import java.util.List;
 
 import static com.appdoggaebi.megaliferootback.auto.domain.entity.QAutoBGGJ.autoBGGJ;
 
+@Slf4j
 @Repository
 public class AutoBGGJQdslRepository {
 
     private final JPAQueryFactory queryFactory;
+    private final EntityManager em;
 
     public AutoBGGJQdslRepository(EntityManager em) {
         this.queryFactory = new JPAQueryFactory(em);
+        this.em = em;
     }
 
-    /**
-     * 비교견적 목록 조회 (필터 조건 적용)
-     */
-    public List<AutoBGGJ> search(
-            String startDate, String endDate,
-            String insuranceType,
-            String searchType, String searchValue) {
+    // ======================== Search ========================
 
+    public List<AutoBGGJ> search(String vehicleNumber, String insuredName, String collectionEmployeeCode) {
         BooleanBuilder conditions = new BooleanBuilder()
-                .and(checkStartDate(startDate))
-                .and(checkEndDate(endDate))
-                .and(checkInsuranceType(insuranceType))
-                .and(checkSearch(searchType, searchValue));
+                .and(checkVehicleNumber(vehicleNumber))
+                .and(checkInsuredNameContains(insuredName))
+                .and(checkCollectionEmployeeCode(collectionEmployeeCode));
 
         return queryFactory.selectFrom(autoBGGJ)
                 .where(conditions)
-                .orderBy(autoBGGJ.DateValue.desc())
                 .fetch();
     }
 
-    // --- private null-safe check methods ---
+    // ======================== CRUD ========================
 
-    private BooleanExpression checkStartDate(String startDate) {
-        return (startDate != null && !startDate.isEmpty()) ? autoBGGJ.DateValue.goe(startDate) : null;
+    public List<AutoBGGJ> findAll() {
+        return queryFactory.selectFrom(autoBGGJ).fetch();
     }
 
-    private BooleanExpression checkEndDate(String endDate) {
-        return (endDate != null && !endDate.isEmpty()) ? autoBGGJ.DateValue.loe(endDate) : null;
+    public AutoBGGJ save(AutoBGGJ entity) {
+        return em.merge(entity);
     }
 
-    private BooleanExpression checkInsuranceType(String insuranceType) {
-        return (insuranceType != null && !insuranceType.isEmpty()) ? autoBGGJ.insurance.eq(insuranceType) : null;
+    // ======================== BooleanExpression ========================
+
+    private BooleanExpression checkVehicleNumber(String value) {
+        return StringUtils.hasText(value) ? autoBGGJ.vehicleNumber.eq(value) : null;
     }
 
-    private BooleanExpression checkSearch(String searchType, String searchValue) {
-        if (searchType == null || searchValue == null || searchValue.isEmpty()) {
-            return null;
-        }
-        return switch (searchType) {
-            case "피보험자번호" -> autoBGGJ.insuredNumber.contains(searchValue);
-            case "피보험자명" -> autoBGGJ.insuredName.contains(searchValue);
-            case "차량번호" -> autoBGGJ.vehicleNumber.contains(searchValue);
-            default -> null;
-        };
+    private BooleanExpression checkInsuredNameContains(String value) {
+        return StringUtils.hasText(value) ? autoBGGJ.insuredName.contains(value) : null;
+    }
+
+    private BooleanExpression checkCollectionEmployeeCode(String value) {
+        return StringUtils.hasText(value) ? autoBGGJ.collectionEmployeeCode.eq(value) : null;
     }
 }

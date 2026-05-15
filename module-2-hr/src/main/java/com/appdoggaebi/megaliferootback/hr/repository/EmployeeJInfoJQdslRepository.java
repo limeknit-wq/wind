@@ -33,7 +33,7 @@ public class EmployeeJInfoJQdslRepository {
      * tab 1: 가입현황 — insuranceContractStatus NOT NULL/blank, colUnnamed IN (A, K)
      * tab 2: 보증청구 — guaranteeInsurance_Yn = 'Y'
      */
-    public List<EmployeeJInfoJ> searchGuarantees(
+    public List<EmployeeJInfoJ> search(
             int tab,
             String startDate, String endDate,
             String status, String contractStatus,
@@ -63,7 +63,7 @@ public class EmployeeJInfoJQdslRepository {
 
         BooleanBuilder builder = buildGuaranteeConditions(tab, startDate, endDate, status, contractStatus, enrollmentMethod, category, employeeCode);
         if (orgEmployeeCodes != null && !orgEmployeeCodes.isEmpty()) {
-            builder.and(employeeJInfoJ.employeeCode.in(orgEmployeeCodes));
+            builder.and(checkEmployeeCodeIn(orgEmployeeCodes));
         }
 
         return queryFactory.selectFrom(employeeJInfoJ)
@@ -102,7 +102,7 @@ public class EmployeeJInfoJQdslRepository {
 
         BooleanBuilder builder = buildHistoryConditions(contractStatus, enrollmentMethod);
         if (orgEmployeeCodes != null && !orgEmployeeCodes.isEmpty()) {
-            builder.and(employeeJInfoJ.employeeCode.in(orgEmployeeCodes));
+            builder.and(checkEmployeeCodeIn(orgEmployeeCodes));
         }
 
         return queryFactory.selectFrom(employeeJInfoJ)
@@ -121,70 +121,93 @@ public class EmployeeJInfoJQdslRepository {
 
         BooleanBuilder builder = new BooleanBuilder();
         addGuaranteeTabFilter(builder, tab, startDate, endDate);
-        builder.and(statusEq(status));
-        builder.and(insuranceContractStatusEq(contractStatus));
-        builder.and(enrollmentMethodEq(enrollmentMethod));
-        builder.and(categoryEq(category));
-        builder.and(employeeCodeEq(employeeCode));
+        builder.and(checkStatus(status));
+        builder.and(checkInsuranceContractStatus(contractStatus));
+        builder.and(checkEnrollmentMethod(enrollmentMethod));
+        builder.and(checkCategory(category));
+        builder.and(checkEmployeeCode(employeeCode));
         return builder;
     }
 
     private void addGuaranteeTabFilter(BooleanBuilder builder, int tab, String startDate, String endDate) {
         switch (tab) {
             case 0: // 심사신청: 신청일자 범위
-                builder.and(requestDateGoe(startDate));
-                builder.and(requestDateLoe(endDate));
+                builder.and(checkRequestDateGoe(startDate));
+                builder.and(checkRequestDateLoe(endDate));
                 break;
             case 1: // 가입현황: 계약 존재하는 건만, 가입방식 A/K만
-                builder.and(employeeJInfoJ.insuranceContractStatus.isNotNull());
-                builder.and(employeeJInfoJ.insuranceContractStatus.ne(""));
-                builder.and(employeeJInfoJ.colUnnamed.in("A", "K"));
+                builder.and(checkInsuranceContractStatusExists());
+                builder.and(checkEnrollmentMethodInAK());
                 break;
             case 2: // 보증청구: 청구여부 Y인 건만
-                builder.and(employeeJInfoJ.guaranteeInsurance_Yn.eq("Y"));
+                builder.and(checkGuaranteeClaimYes());
                 break;
             default: // fallback: 신청일자 범위
-                builder.and(requestDateGoe(startDate));
-                builder.and(requestDateLoe(endDate));
+                builder.and(checkRequestDateGoe(startDate));
+                builder.and(checkRequestDateLoe(endDate));
                 break;
         }
     }
 
     private BooleanBuilder buildHistoryConditions(String contractStatus, String enrollmentMethod) {
         BooleanBuilder builder = new BooleanBuilder();
-        // 보험계약상태 비어있는 건 제외
-        builder.and(employeeJInfoJ.insuranceContractStatus.isNotNull());
-        builder.and(employeeJInfoJ.insuranceContractStatus.trim().ne(""));
-        builder.and(insuranceContractStatusEq(contractStatus));
-        builder.and(enrollmentMethodEq(enrollmentMethod));
+        builder.and(checkInsuranceContractStatusExistsTrimmed());
+        builder.and(checkInsuranceContractStatus(contractStatus));
+        builder.and(checkEnrollmentMethod(enrollmentMethod));
         return builder;
     }
 
-    private BooleanExpression requestDateGoe(String value) {
+    /** insuranceContractStatus IS NOT NULL AND != "" */
+    private BooleanExpression checkInsuranceContractStatusExists() {
+        return employeeJInfoJ.insuranceContractStatus.isNotNull()
+                .and(employeeJInfoJ.insuranceContractStatus.ne(""));
+    }
+
+    /** insuranceContractStatus IS NOT NULL AND trimmed != "" */
+    private BooleanExpression checkInsuranceContractStatusExistsTrimmed() {
+        return employeeJInfoJ.insuranceContractStatus.isNotNull()
+                .and(employeeJInfoJ.insuranceContractStatus.trim().ne(""));
+    }
+
+    /** colUnnamed (가입방식) IN ('A', 'K') */
+    private BooleanExpression checkEnrollmentMethodInAK() {
+        return employeeJInfoJ.colUnnamed.in("A", "K");
+    }
+
+    /** guaranteeInsurance_Yn = 'Y' */
+    private BooleanExpression checkGuaranteeClaimYes() {
+        return employeeJInfoJ.guaranteeInsurance_Yn.eq("Y");
+    }
+
+    private BooleanExpression checkRequestDateGoe(String value) {
         return StringUtils.hasText(value) ? employeeJInfoJ.requestDate.goe(value) : null;
     }
 
-    private BooleanExpression requestDateLoe(String value) {
+    private BooleanExpression checkRequestDateLoe(String value) {
         return StringUtils.hasText(value) ? employeeJInfoJ.requestDate.loe(value) : null;
     }
 
-    private BooleanExpression statusEq(String value) {
+    private BooleanExpression checkStatus(String value) {
         return StringUtils.hasText(value) ? employeeJInfoJ.Status.eq(value) : null;
     }
 
-    private BooleanExpression insuranceContractStatusEq(String value) {
+    private BooleanExpression checkInsuranceContractStatus(String value) {
         return StringUtils.hasText(value) ? employeeJInfoJ.insuranceContractStatus.eq(value) : null;
     }
 
-    private BooleanExpression enrollmentMethodEq(String value) {
+    private BooleanExpression checkEnrollmentMethod(String value) {
         return StringUtils.hasText(value) ? employeeJInfoJ.colUnnamed.eq(value) : null;
     }
 
-    private BooleanExpression categoryEq(String value) {
+    private BooleanExpression checkCategory(String value) {
         return StringUtils.hasText(value) ? employeeJInfoJ.Category.eq(value) : null;
     }
 
-    private BooleanExpression employeeCodeEq(String value) {
+    private BooleanExpression checkEmployeeCode(String value) {
         return StringUtils.hasText(value) ? employeeJInfoJ.employeeCode.eq(value) : null;
+    }
+
+    private BooleanExpression checkEmployeeCodeIn(Collection<String> codes) {
+        return (codes != null && !codes.isEmpty()) ? employeeJInfoJ.employeeCode.in(codes) : null;
     }
 }

@@ -7,8 +7,8 @@ import com.appdoggaebi.megaliferootback.contract.repository.*;
 import com.appdoggaebi.megaliferootback.commission.domain.entity.CommissionShareHolder;
 import com.appdoggaebi.megaliferootback.commission.repository.RichInsuranceCompanyByPaymentStandardQdslRepository;
 import com.appdoggaebi.megaliferootback.common.domain.entity.InsuranceProductBGSNameHOSMR;
-import com.appdoggaebi.megaliferootback.hr.repository.EmployeeRepository;
-import com.appdoggaebi.megaliferootback.hr.repository.StoreMasterRepository;
+import com.appdoggaebi.megaliferootback.hr.repository.EmployeeQdslRepository;
+import com.appdoggaebi.megaliferootback.hr.repository.StoreMasterQdslRepository;
 import com.appdoggaebi.megaliferootback.hr.domain.entity.StoreMaster;
 import com.appdoggaebi.megaliferootback.common.service.OrgFilterService;
 import com.appdoggaebi.megaliferootback.common.repository.CommonCodeRepository;
@@ -62,8 +62,8 @@ public class ContractService {
     private final ContractMaintenanceRate03GOContractQdslRepository contractMaintenanceRate03GOContractQdslRepository;
     private final ContractMaintenanceRateTypeByContractGGQdslRepository contractMaintenanceRateTypeByContractGGQdslRepository;
     private final InsuranceProductComparisonQdslRepository insuranceProductComparisonQdslRepository;
-    private final EmployeeRepository employeeRepository;
-    private final StoreMasterRepository storeMasterRepository;
+    private final EmployeeQdslRepository employeeRepository;
+    private final StoreMasterQdslRepository storeMasterRepository;
     /** 조직 필터 공통 서비스 — 사용법은 OrgFilterService 인터페이스 Javadoc 참고 */
     private final OrgFilterService orgFilterService;
     private final CommonCodeRepository commonCodeRepository;

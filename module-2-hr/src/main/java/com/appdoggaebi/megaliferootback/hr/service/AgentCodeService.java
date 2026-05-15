@@ -6,16 +6,13 @@ import com.appdoggaebi.megaliferootback.hr.domain.entity.EmployeeAgentCodeBusine
 import com.appdoggaebi.megaliferootback.hr.domain.entity.EmployeeUserInfo;
 import com.appdoggaebi.megaliferootback.hr.domain.entity.StoreMaster;
 import com.appdoggaebi.megaliferootback.hr.domain.response.ResponseEmployeeUserInfoPage;
-import com.appdoggaebi.megaliferootback.hr.repository.EmployeeAgentCodeBusinessDRepository;
-import com.appdoggaebi.megaliferootback.hr.repository.EmployeeRepository;
-import com.appdoggaebi.megaliferootback.hr.repository.EmployeeUserInfoRepository;
-import com.appdoggaebi.megaliferootback.hr.repository.StoreMasterRepository;
-import jakarta.persistence.criteria.Predicate;
+import com.appdoggaebi.megaliferootback.hr.repository.EmployeeAgentCodeBusinessDQdslRepository;
+import com.appdoggaebi.megaliferootback.hr.repository.EmployeeQdslRepository;
+import com.appdoggaebi.megaliferootback.hr.repository.EmployeeUserInfoQdslRepository;
+import com.appdoggaebi.megaliferootback.hr.repository.StoreMasterQdslRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,42 +25,11 @@ import java.util.stream.Collectors;
 @Transactional(readOnly = true)
 public class AgentCodeService {
 
-    private final EmployeeUserInfoRepository employeeUserInfoRepository;
-    private final EmployeeAgentCodeBusinessDRepository agentCodeBusinessDRepository;
-    private final EmployeeRepository employeeRepository;
-    private final StoreMasterRepository storeMasterRepository;
+    private final EmployeeUserInfoQdslRepository employeeUserInfoRepository;
+    private final EmployeeAgentCodeBusinessDQdslRepository agentCodeBusinessDRepository;
+    private final EmployeeQdslRepository employeeRepository;
+    private final StoreMasterQdslRepository storeMasterRepository;
     private final OrganizationService organizationService;
-
-    private Specification<EmployeeUserInfo> buildAgentCodeSpec(String employeeCode, String insuranceCompanyCode,
-                                                                String agentCode, String settlementStoreCode) {
-        return buildAgentCodeSpecWithEmpCodes(employeeCode, insuranceCompanyCode, agentCode, settlementStoreCode, null);
-    }
-
-    private Specification<EmployeeUserInfo> buildAgentCodeSpecWithEmpCodes(String employeeCode, String insuranceCompanyCode,
-                                                                            String agentCode, String settlementStoreCode,
-                                                                            List<String> empCodes) {
-        return (root, query, cb) -> {
-            List<Predicate> predicates = new ArrayList<>();
-
-            if (employeeCode != null && !employeeCode.isEmpty()) {
-                predicates.add(cb.equal(root.get("employeeCode"), employeeCode));
-            }
-            if (insuranceCompanyCode != null && !insuranceCompanyCode.isEmpty()) {
-                predicates.add(cb.equal(root.get("insuranceCompanyCode"), insuranceCompanyCode));
-            }
-            if (agentCode != null && !agentCode.isEmpty()) {
-                predicates.add(cb.equal(root.get("agentCode"), agentCode));
-            }
-            if (settlementStoreCode != null && !settlementStoreCode.isEmpty()) {
-                predicates.add(cb.equal(root.get("settlementStoreCode"), settlementStoreCode));
-            }
-            if (empCodes != null && !empCodes.isEmpty()) {
-                predicates.add(root.get("employeeCode").in(empCodes));
-            }
-
-            return cb.and(predicates.toArray(new Predicate[0]));
-        };
-    }
 
     private <T> List<List<T>> partition(Collection<T> collection, int chunkSize) {
         List<T> list = new ArrayList<>(collection);
@@ -86,17 +52,7 @@ public class AgentCodeService {
             // Pre-filter: resolve employee codes matching employeeName/employmentType
             List<String> nameFilteredEmpCodes = null;
             if ((employeeName != null && !employeeName.isEmpty()) || (employmentType != null && !employmentType.isEmpty())) {
-                Specification<Employee> empSpec = (root, query, cb) -> {
-                    List<jakarta.persistence.criteria.Predicate> preds = new ArrayList<>();
-                    if (employeeName != null && !employeeName.isEmpty()) {
-                        preds.add(cb.like(root.get("employeeName"), "%" + employeeName + "%"));
-                    }
-                    if (employmentType != null && !employmentType.isEmpty()) {
-                        preds.add(cb.equal(root.get("employmentType"), employmentType));
-                    }
-                    return cb.and(preds.toArray(new jakarta.persistence.criteria.Predicate[0]));
-                };
-                nameFilteredEmpCodes = employeeRepository.findAll(empSpec).stream()
+                nameFilteredEmpCodes = employeeRepository.searchByNameAndType(employeeName, employmentType).stream()
                         .map(Employee::getEmployeeCode).toList();
                 if (nameFilteredEmpCodes.isEmpty()) {
                     response.setResult(true);
@@ -126,20 +82,10 @@ public class AgentCodeService {
                 effectiveEmpCodes = null;
             }
 
-            List<EmployeeUserInfo> allResults;
-            if (effectiveEmpCodes != null && effectiveEmpCodes.size() > 2000) {
-                allResults = new ArrayList<>();
-                for (List<String> chunk : partition(effectiveEmpCodes, 2000)) {
-                    Specification<EmployeeUserInfo> chunkSpec = buildAgentCodeSpecWithEmpCodes(
-                            employeeCode, insuranceCompanyCode, agentCode, settlementStoreCode, chunk);
-                    allResults.addAll(employeeUserInfoRepository.findAll(chunkSpec));
-                }
-            } else {
-                Specification<EmployeeUserInfo> spec = buildAgentCodeSpecWithEmpCodes(
-                        employeeCode, insuranceCompanyCode, agentCode, settlementStoreCode,
-                        effectiveEmpCodes);
-                allResults = employeeUserInfoRepository.findAll(spec);
-            }
+            // QdslRepository handles chunk splitting internally
+            List<EmployeeUserInfo> allResults = employeeUserInfoRepository.search(
+                    employeeCode, insuranceCompanyCode, agentCode, settlementStoreCode,
+                    effectiveEmpCodes);
 
             long totalElements = allResults.size();
             int start = (int) pageable.getOffset();
@@ -174,9 +120,7 @@ public class AgentCodeService {
 
         // employeeName 사전 필터
         if (employeeName != null && !employeeName.isBlank()) {
-            Specification<Employee> empSpec = (root, query, cb) ->
-                    cb.like(root.get("employeeName"), "%" + employeeName + "%");
-            Set<String> nameMatched = employeeRepository.findAll(empSpec).stream()
+            Set<String> nameMatched = employeeRepository.searchByNameLike(employeeName).stream()
                     .map(Employee::getEmployeeCode).collect(Collectors.toSet());
             if (orgEmployeeCodes != null) {
                 orgEmployeeCodes.retainAll(nameMatched);
@@ -188,21 +132,10 @@ public class AgentCodeService {
 
         final Set<String> effectiveEmpCodes = orgEmployeeCodes;
 
-        // 사용인코드 조회 (청크 분할)
-        List<EmployeeUserInfo> allAgentCodes;
-        if (effectiveEmpCodes != null && effectiveEmpCodes.size() > 2000) {
-            allAgentCodes = new ArrayList<>();
-            for (List<String> chunk : partition(effectiveEmpCodes, 2000)) {
-                Specification<EmployeeUserInfo> spec = buildAgentCodeSpecWithEmpCodes(
-                        employeeCode, null, agentCode, null, chunk);
-                allAgentCodes.addAll(employeeUserInfoRepository.findAll(spec));
-            }
-        } else {
-            Specification<EmployeeUserInfo> spec = buildAgentCodeSpecWithEmpCodes(
-                    employeeCode, null, agentCode, null,
-                    effectiveEmpCodes != null ? new ArrayList<>(effectiveEmpCodes) : null);
-            allAgentCodes = employeeUserInfoRepository.findAll(spec);
-        }
+        // QdslRepository handles chunk splitting internally
+        List<EmployeeUserInfo> allAgentCodes = employeeUserInfoRepository.search(
+                employeeCode, null, agentCode, null,
+                effectiveEmpCodes != null ? new ArrayList<>(effectiveEmpCodes) : null);
 
         // 사원별 그룹 (보험사코드 → 사용인코드)
         Map<String, Map<String, String>> empInsMap = new LinkedHashMap<>();
@@ -260,7 +193,7 @@ public class AgentCodeService {
             if (emp.getDirectStore() != null && !emp.getDirectStore().isBlank()) allStoreCodes.add(emp.getDirectStore());
         }
         if (storeCode != null) {
-            Set<String> descendants = organizationService.findDescendantStoreCodes(storeCode);
+            Set<String> descendants = organizationService.findAllChildStoreCodes(storeCode);
             allStoreCodes.addAll(descendants);
         }
         Map<String, StoreMaster> storeMap = new HashMap<>();
@@ -319,9 +252,7 @@ public class AgentCodeService {
 
         // employeeName으로 사원코드 사전 필터
         if (employeeName != null && !employeeName.isBlank()) {
-            Specification<Employee> empSpec = (root, query, cb) ->
-                    cb.like(root.get("employeeName"), "%" + employeeName + "%");
-            Set<String> nameMatched = employeeRepository.findAll(empSpec).stream()
+            Set<String> nameMatched = employeeRepository.searchByNameLike(employeeName).stream()
                     .map(Employee::getEmployeeCode).collect(Collectors.toSet());
             if (orgEmployeeCodes != null) {
                 orgEmployeeCodes.retainAll(nameMatched);
@@ -333,27 +264,15 @@ public class AgentCodeService {
 
         final Set<String> effectiveEmpCodes = orgEmployeeCodes;
 
-        // Specification 빌드 (agentCode, employeeCode, insuranceCompanyCode, codeType)
-        final String agentCodeF = agentCode;
-        final String employeeCodeF = employeeCode;
-        final String insuranceCompanyCodeF = insuranceCompanyCode;
-        final String codeTypeF = codeType;
-
-        // 사업단 사용인코드 조회 (청크 분할)
-        List<EmployeeAgentCodeBusinessD> allResults;
-        if (effectiveEmpCodes != null && effectiveEmpCodes.size() > 2000) {
-            allResults = new ArrayList<>();
-            for (List<String> chunk : partition(effectiveEmpCodes, 2000)) {
-                Specification<EmployeeAgentCodeBusinessD> spec = buildBusinessDSpec(
-                        chunk, agentCodeF, employeeCodeF, insuranceCompanyCodeF, codeTypeF);
-                allResults.addAll(agentCodeBusinessDRepository.findAll(spec));
-            }
-        } else {
-            Specification<EmployeeAgentCodeBusinessD> spec = buildBusinessDSpec(
-                    effectiveEmpCodes != null ? new ArrayList<>(effectiveEmpCodes) : null,
-                    agentCodeF, employeeCodeF, insuranceCompanyCodeF, codeTypeF);
-            allResults = agentCodeBusinessDRepository.findAll(spec);
+        // QdslRepository handles chunk splitting internally
+        // codeType 변환: "신코드(위촉코드)" → "신코드", "구코드(해촉코드)" → "구코드"
+        String normalizedCodeType = null;
+        if (codeType != null && !codeType.isBlank() && !"전체".equals(codeType)) {
+            if (codeType.contains("신코드")) normalizedCodeType = "신코드";
+            else if (codeType.contains("구코드")) normalizedCodeType = "구코드";
         }
+        List<EmployeeAgentCodeBusinessD> allResults = agentCodeBusinessDRepository.search(
+                effectiveEmpCodes, agentCode, employeeCode, insuranceCompanyCode, normalizedCodeType);
 
         // Employee enrichment
         Set<String> empCodes = allResults.stream()
@@ -449,44 +368,6 @@ public class AgentCodeService {
     }
 
     /**
-     * 사업단(보험사) Specification 빌드 — empCodes, agentCode, employeeCode, insuranceCompanyCode, codeType
-     */
-    private Specification<EmployeeAgentCodeBusinessD> buildBusinessDSpec(
-            Collection<String> empCodes, String agentCode, String employeeCode,
-            String insuranceCompanyCode, String codeType) {
-        return (root, query, cb) -> {
-            List<Predicate> predicates = new ArrayList<>();
-            if (empCodes != null && !empCodes.isEmpty()) {
-                predicates.add(root.get("employeeCode").in(empCodes));
-            }
-            if (agentCode != null && !agentCode.isBlank()) {
-                predicates.add(cb.like(root.get("agentCode"), "%" + agentCode + "%"));
-            }
-            if (employeeCode != null && !employeeCode.isBlank()) {
-                predicates.add(cb.equal(root.get("employeeCode"), employeeCode));
-            }
-            if (insuranceCompanyCode != null && !insuranceCompanyCode.isBlank()) {
-                predicates.add(cb.equal(root.get("insuranceCompanyCode"), insuranceCompanyCode));
-            }
-            // 코드구분: 신코드(위촉코드) = 해촉일자 없음, 구코드(해촉코드) = 해촉일자 있음
-            if (codeType != null && !codeType.isBlank() && !"전체".equals(codeType)) {
-                if (codeType.contains("신코드")) {
-                    predicates.add(cb.or(
-                            cb.isNull(root.get("dismissalDate")),
-                            cb.equal(root.get("dismissalDate"), "")
-                    ));
-                } else if (codeType.contains("구코드")) {
-                    predicates.add(cb.and(
-                            cb.isNotNull(root.get("dismissalDate")),
-                            cb.notEqual(root.get("dismissalDate"), "")
-                    ));
-                }
-            }
-            return cb.and(predicates.toArray(new Predicate[0]));
-        };
-    }
-
-    /**
      * 재직구분 코드 → 한글 매핑
      * 001=재직, 002=퇴직(해촉), 100=위촉
      */
@@ -506,7 +387,7 @@ public class AgentCodeService {
      */
     private Set<String> resolveOrgEmployeeCodesAll(String storeCode) {
         if (storeCode == null || storeCode.isBlank()) return null;
-        Set<String> descendantCodes = organizationService.findDescendantStoreCodes(storeCode);
+        Set<String> descendantCodes = organizationService.findAllChildStoreCodes(storeCode);
         Set<String> codes = new HashSet<>();
         for (List<String> chunk : partition(descendantCodes, 2000)) {
             employeeRepository.findByDirectStoreIn(chunk).forEach(e -> codes.add(e.getEmployeeCode()));
@@ -520,7 +401,7 @@ public class AgentCodeService {
      */
     private Set<String> resolveOrgEmployeeCodes(String storeCode) {
         if (storeCode == null || storeCode.isBlank()) return null;
-        Set<String> descendantCodes = organizationService.findDescendantStoreCodes(storeCode);
+        Set<String> descendantCodes = organizationService.findAllChildStoreCodes(storeCode);
         Set<String> activeDescendants = new HashSet<>();
         for (List<String> chunk : partition(descendantCodes, 2000)) {
             storeMasterRepository.findAllById(chunk).stream()

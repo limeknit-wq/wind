@@ -2,10 +2,12 @@ package com.appdoggaebi.megaliferootback.hr.repository;
 
 import com.appdoggaebi.megaliferootback.hr.domain.entity.EmployeeCommission2ManagementApplication;
 import com.querydsl.core.BooleanBuilder;
+import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import jakarta.persistence.EntityManager;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
+import org.springframework.util.StringUtils;
 
 import java.util.*;
 
@@ -59,7 +61,7 @@ public class EmployeeCommission2ManagementApplicationQdslRepository {
     public List<EmployeeCommission2ManagementApplication> findByEmployeeCode(String employeeCode) {
         if (employeeCode == null || employeeCode.isBlank()) return Collections.emptyList();
         return queryFactory.selectFrom(employeeCommission2ManagementApplication)
-                .where(employeeCommission2ManagementApplication.employeeCode.eq(employeeCode))
+                .where(checkEmployeeCode(employeeCode))
                 .fetch();
     }
 
@@ -100,13 +102,21 @@ public class EmployeeCommission2ManagementApplicationQdslRepository {
         if (applicationSerialNumbers == null || applicationSerialNumbers.isEmpty()) return Collections.emptyList();
 
         BooleanBuilder builder = new BooleanBuilder();
-        builder.and(employeeCommission2ManagementApplication.applicationSerialNumber.in(applicationSerialNumbers));
-        if (employeeCode != null && !employeeCode.isBlank()) {
-            builder.and(employeeCommission2ManagementApplication.employeeCode.eq(employeeCode));
-        }
+        builder.and(checkApplicationSerialNumberIn(applicationSerialNumbers));
+        builder.and(checkEmployeeCode(employeeCode));
 
         return queryFactory.selectFrom(employeeCommission2ManagementApplication)
                 .where(builder)
                 .fetch();
+    }
+
+    // --- private helpers ---
+
+    private BooleanExpression checkEmployeeCode(String value) {
+        return StringUtils.hasText(value) ? employeeCommission2ManagementApplication.employeeCode.eq(value) : null;
+    }
+
+    private BooleanExpression checkApplicationSerialNumberIn(Collection<Integer> values) {
+        return (values != null && !values.isEmpty()) ? employeeCommission2ManagementApplication.applicationSerialNumber.in(values) : null;
     }
 }
