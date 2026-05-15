@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useThemeContext } from '../../contexts/ThemeContext';
+import { useAuth } from '../../contexts/AuthContext';
 
 type Role = 'user' | 'planner' | 'admin';
 
@@ -43,6 +44,9 @@ export default function RoleSelectPage({ onSelect }: Props) {
   const [show, setShow] = useState(false);
   const [hoveredRole, setHoveredRole] = useState<Role | null>(null);
   const { theme } = useThemeContext();
+  const { user } = useAuth();
+  // FC 권한(FC_USER / FC_ADMIN)은 관리자 메뉴 접근 불가
+  const isFcUser = typeof user?.authority === 'string' && user.authority.startsWith('FC_');
 
   useEffect(() => {
     const t = setTimeout(() => setShow(true), 100);
@@ -73,6 +77,10 @@ export default function RoleSelectPage({ onSelect }: Props) {
             onClick={() => {
               if (role.key === 'user') {
                 alert('준비중입니다');
+                return;
+              }
+              if (role.key === 'admin' && isFcUser) {
+                alert('해당 페이지 접속 권한이 없습니다.');
                 return;
               }
               onSelect(role.key);

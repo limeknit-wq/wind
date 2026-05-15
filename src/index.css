@@ -21420,3 +21420,328 @@ input.has-value {
 }
 .fc-modal-actions > button { flex: 1 1 0; }
 
+
+
+/* === FC Dashboard: Light mode overrides ============================== */
+[data-theme="light"] .pd,
+[data-theme="light"] .pd-body {
+  background: #F8F9FA;
+  color: #1C1C1C;
+}
+
+/* 흰 텍스트 → 다크 텍스트 */
+[data-theme="light"] .pd-greet-title,
+[data-theme="light"] .pd-card-h,
+[data-theme="light"] .pd-kpi-val,
+[data-theme="light"] .pd-recent-name,
+[data-theme="light"] .pd-db-num,
+[data-theme="light"] .pd-db-leg-item strong,
+[data-theme="light"] .pd-sched-time .t,
+[data-theme="light"] .pd-sched-title,
+[data-theme="light"] .pd-news-title,
+[data-theme="light"] .pd-prod-name,
+[data-theme="light"] .pd-vid-info h4,
+[data-theme="light"] .pd-st-points-val,
+[data-theme="light"] .pd-st-item-name,
+[data-theme="light"] .pd-st-item-price {
+  color: #1C1C1C;
+}
+
+/* 다크 박스(#0e1117) → 옅은 회색 */
+[data-theme="light"] .pd-card-h-action,
+[data-theme="light"] .pd-kpi,
+[data-theme="light"] .pd-recent-row,
+[data-theme="light"] .pd-db-container,
+[data-theme="light"] .pd-icon-btn,
+[data-theme="light"] .pd-sched:not(.highlight),
+[data-theme="light"] .pd-st-points {
+  background: #F8F9FA;
+  border-color: #DBDBDE;
+}
+
+/* 액션 버튼 액센트 (보라 → 주황) */
+[data-theme="light"] .pd-action-btn {
+  background: rgba(255, 112, 51, 0.08);
+  color: #FF7033;
+}
+
+[data-theme="light"] .pd-action-btn:hover {
+  background: rgba(255, 112, 51, 0.16);
+}
+
+/* 뉴스 태그 — 다크 칩 → 라이트 칩 */
+[data-theme="light"] .pd-news-tag.gray {
+  background: #F1F1F1;
+  color: #696969;
+}
+
+/* 뉴스 featured 카드: 어두운 오버레이를 옅은 흰색 오버레이로 */
+[data-theme="light"] .pd-news-featured {
+  background:
+    linear-gradient(180deg, rgba(0,0,0,0.05) 0%, rgba(0,0,0,0.45) 100%),
+    linear-gradient(135deg, #FFD4B8 0%, #FFE8D5 100%);
+}
+
+/* 상품 카드: 보라/네이비 → 라이트 톤 */
+[data-theme="light"] .pd-prod-card {
+  background: linear-gradient(135deg, #FFE8D5 0%, #FFF5EC 100%);
+  color: #1C1C1C;
+}
+
+[data-theme="light"] .pd-prod-desc {
+  color: #696969;
+}
+
+
+/* === FC DbStore (.fcd-): Light mode overrides ======================== */
+[data-theme="light"] .fcd-topbar {
+  background: #FFFFFF;
+  border-color: #DBDBDE;
+}
+[data-theme="light"] .fcd-search {
+  background: #FFFFFF;
+  border-color: #DBDBDE;
+}
+[data-theme="light"] .fcd-search input {
+  color: #1C1C1C;
+}
+[data-theme="light"] .fcd-search input::placeholder {
+  color: #989898;
+}
+[data-theme="light"] .fcd-icon-btn {
+  background: #F5F5F5;
+  border-color: #DBDBDE;
+  color: #696969;
+}
+[data-theme="light"] .fcd-icon-btn:hover {
+  background: #EEEEEE;
+  color: #1C1C1C;
+}
+[data-theme="light"] .fcd-infocard {
+  border-color: #DBDBDE;
+}
+[data-theme="light"] .fcd-featured-overlay {
+  background: linear-gradient(180deg, transparent 0%, rgba(255,255,255,0.4) 60%, rgba(255,255,255,0.85) 100%);
+}
+[data-theme="light"] .fcd-sort-btn {
+  background: #FFFFFF;
+  border-color: #DBDBDE;
+  color: #1C1C1C;
+}
+[data-theme="light"] .fcd-view-toggle {
+  background: #F5F5F5;
+}
+[data-theme="light"] .fcd-view-btn.active {
+  background: #FFFFFF;
+  color: #1C1C1C;
+}
+
+/* === FC DbProductDetail (.fcdd-): Light mode overrides =============== */
+[data-theme="light"] .fcdd-hero {
+  background-color: #F0F0F3;
+}
+[data-theme="light"] .fcdd-hero-overlay {
+  background: linear-gradient(135deg, rgba(255, 112, 51, 0.15) 0%, rgba(255, 158, 22, 0.15) 100%);
+}
+[data-theme="light"] .fcdd-tabs {
+  border-bottom-color: #DBDBDE;
+}
+[data-theme="light"] .fcdd-section,
+[data-theme="light"] .fcdd-purchase,
+[data-theme="light"] .fcdd-bulk {
+  background: #FFFFFF;
+  border-color: #DBDBDE;
+}
+[data-theme="light"] .fcdd-select,
+[data-theme="light"] .fcdd-select-menu {
+  background: #FFFFFF;
+  border-color: #DBDBDE;
+  color: #1C1C1C;
+}
+
+/* === FC Cart (.fccart-): Light mode overrides ======================== */
+[data-theme="light"] .fccart-section {
+  background: #FFFFFF;
+  border-color: #DBDBDE;
+}
+[data-theme="light"] .fccart-item {
+  border-color: #DBDBDE;
+}
+[data-theme="light"] .fccart-qty-btn {
+  background: #F5F5F5;
+  border-color: #DBDBDE;
+  color: #1C1C1C;
+}
+[data-theme="light"] .fccart-summary-card,
+[data-theme="light"] .fccart-payment-card {
+  background: #FFFFFF;
+  border-color: #DBDBDE;
+}
+[data-theme="light"] .fccart-method-radio {
+  border-color: #DBDBDE;
+}
+
+/* === FC Schedule (.fcs-): Light mode overrides ======================= */
+[data-theme="light"] .fcs {
+  background: #F8F9FA;
+}
+[data-theme="light"] .fcs-topheader {
+  border-bottom-color: #DBDBDE;
+}
+[data-theme="light"] .fcs-breadcrumb-current {
+  color: #1C1C1C;
+}
+[data-theme="light"] .fcs-cal-cell {
+  border-color: #DBDBDE;
+}
+[data-theme="light"] .fcs-cal-cell.other-month .fcs-day-num {
+  color: #989898;
+}
+[data-theme="light"] .fcs-today-btn {
+  background: #FFFFFF;
+  border-color: #DBDBDE;
+  color: #1C1C1C;
+}
+
+/* === FC Education (.fce-): Light mode overrides ====================== */
+[data-theme="light"] .fce-hero {
+  background: #FFFFFF;
+  border-color: #DBDBDE;
+}
+[data-theme="light"] .fce-rec-card {
+  background: #FFFFFF;
+  border-color: #DBDBDE;
+}
+[data-theme="light"] .fce-rec-card:hover {
+  background: #F5F5F5;
+}
+[data-theme="light"] .fce-rec-thumb-overlay {
+  background: rgba(0, 0, 0, 0.08);
+}
+[data-theme="light"] .fce-pop-toolbar,
+[data-theme="light"] .fce-pop-card {
+  background: #FFFFFF;
+  border-color: #DBDBDE;
+}
+[data-theme="light"] .fce-pop-gradient {
+  background: linear-gradient(180deg, rgba(0,0,0,0) 40%, rgba(0,0,0,0.15) 100%);
+}
+
+/* === FC EducationMyClassroom (.fcm-): Light mode overrides =========== */
+[data-theme="light"] .fcm-page {
+  background: #F8F9FA;
+  color: #1C1C1C;
+}
+[data-theme="light"] .fcm-card {
+  background: #FFFFFF;
+  border-color: #DBDBDE;
+}
+[data-theme="light"] .fcm-thumb-d {
+  background: rgba(255, 255, 255, 0.85);
+  color: #1C1C1C;
+}
+[data-theme="light"] .fcm-reco-overlay {
+  background: rgba(0, 0, 0, 0.08);
+}
+
+/* === FC DesignRequest (.fcia-): Light mode overrides ================= */
+[data-theme="light"] .fcia-strategy-card {
+  background: #FFFFFF;
+  background-image: none;
+  border-color: #DBDBDE;
+}
+[data-theme="light"] .fcia-strategy-item {
+  background: #F8F9FA;
+  border-color: #E3E3E3;
+}
+[data-theme="light"] .fcia-strategy-name {
+  color: #1C1C1C;
+}
+[data-theme="light"] .fcia-strategy-desc {
+  color: #696969;
+}
+[data-theme="light"] .fcia-strategy-arrow {
+  background: #F5F5F5;
+  border-color: #DBDBDE;
+  color: #1C1C1C;
+}
+[data-theme="light"] .fcia-chatbot-fab {
+  background: linear-gradient(145deg, #FF7033, #FF9E16);
+}
+
+/* === FC Claim (.fcclm-): Light mode overrides ======================== */
+[data-theme="light"] .fcclm-stat {
+  background: #FFFFFF;
+  border-color: #DBDBDE;
+}
+[data-theme="light"] .fcclm-stat-label {
+  color: #696969;
+}
+[data-theme="light"] .fcclm-stat-value {
+  color: #1C1C1C;
+}
+[data-theme="light"] .fcclm-stat-delta--green {
+  color: #22C584;
+}
+[data-theme="light"] .fcclm-toolbar {
+  background: #FFFFFF;
+  border-color: #DBDBDE;
+}
+[data-theme="light"] .fcclm-select {
+  background: #FFFFFF;
+  border-color: #DBDBDE;
+  color: #1C1C1C;
+}
+
+/* === FC ClaimRequest (.fccl-): Light mode overrides ================== */
+[data-theme="light"] .fccl-step-dot {
+  background: #FFFFFF;
+  border-color: #DBDBDE;
+  color: #1C1C1C;
+}
+[data-theme="light"] .fccl-step-label {
+  color: #696969;
+}
+[data-theme="light"] .fccl-input,
+[data-theme="light"] .fccl-textarea {
+  background: #FFFFFF;
+  border-color: #DBDBDE;
+  color: #1C1C1C;
+}
+[data-theme="light"] .fccl-input::placeholder,
+[data-theme="light"] .fccl-textarea::placeholder {
+  color: #989898;
+}
+
+/* === FC Report (.fcr-): Light mode overrides ========================= */
+[data-theme="light"] .fcr-metric-card {
+  background: #FFFFFF;
+  border-color: #DBDBDE;
+}
+[data-theme="light"] .fcr-metric-card__label {
+  color: #696969;
+}
+[data-theme="light"] .fcr-metric-card__amount {
+  color: #1C1C1C;
+}
+[data-theme="light"] .fcr-progress-track {
+  background: #E8E8E8;
+}
+[data-theme="light"] .fcr-modal {
+  background: #FFFFFF;
+  border-color: #DBDBDE;
+}
+[data-theme="light"] .fcr-modal-input {
+  background: #FFFFFF;
+  border-color: #DBDBDE;
+  color: #1C1C1C;
+}
+
+/* === FC Hero (.fch-): Light mode overrides =========================== */
+[data-theme="light"] .fch-card-title {
+  color: #1C1C1C;
+}
+[data-theme="light"] .fch-breadcrumb-home,
+[data-theme="light"] .fch-breadcrumb-sep {
+  color: #989898;
+}
