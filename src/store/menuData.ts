@@ -457,76 +457,46 @@ export const sideMenuData: Record<string, MenuItem[]> = {
     },
     {
       id: 'edu-operation',
-      label: '교육운영관리',
+      label: '교육운영',
       children: [
-        { id: 'course-completion', label: '교육현황(GA교육이수현황)', path: '/compliance/edu/course-completion' },
-        { id: 'complete-sales-target', label: '교육관리(GA교육이수)', path: '/compliance/edu/complete-sales-target' },
+        { id: 'course-completion', label: '교육과정이수현황', path: '/compliance/edu/course-completion' },
+        { id: 'complete-sales-target', label: '완전판매교육대상자', path: '/compliance/edu/complete-sales-target' },
       ],
     },
     {
-      id: 'complaint-mgmt',
-      label: '민원관리',
+      id: 'complaint-incomplete',
+      label: '민원 및 불완전판매 관리',
       children: [
         { id: 'complaint', label: '고충접수', path: '/compliance/complaint/mgmt' },
         { id: 'insurance-voc', label: '고충접수현황', path: '/compliance/complaint/insurance-voc' },
-      ],
-    },
-    {
-      id: 'incomplete-sales',
-      label: '불완전판매관리',
-      children: [
         { id: 'incomplete-sales-mgmt', label: '불완전판매현황(설계사별)', path: '/compliance/incomplete-sales/mgmt' },
         { id: 'incomplete-sales-stats', label: '불완전판매통계', path: '/compliance/incomplete-sales/stats' },
-      ],
-    },
-    {
-      id: 'realtime-monitoring',
-      label: '상시감시보고',
-      children: [
         { id: 'realtime-report', label: '상시감시보고', path: '/compliance/realtime-monitoring/report' },
       ],
     },
     {
-      id: 'intensive-mgmt',
-      label: '집중관리',
+      id: 'sales-monitoring',
+      label: 'Sales Monitoring',
       children: [
         { id: 'high-amount-lapse', label: '고액계약미유지', path: '/compliance/intensive/high-amount-lapse' },
         { id: 'whole-life-multi', label: '종신계약다건설계사', path: '/compliance/intensive/whole-life-multi' },
         { id: 'inactive-agent', label: '비가동자', path: '/compliance/intensive/inactive-agent' },
         { id: 'duplicate-contract', label: '동일계약분산계약', path: '/compliance/intensive/duplicate-contract' },
-      ],
-    },
-    {
-      id: 'monitoring',
-      label: '모니터링',
-      children: [
         { id: 'month-end-concentrated', label: '월말월초집중계약', path: '/compliance/monitoring/month-end-concentrated' },
         { id: 'recruiter-collector-diff', label: '모집자수금자상이', path: '/compliance/monitoring/recruiter-collector-diff' },
         { id: 'multi-contract-agent', label: '계약다건설계사', path: '/compliance/monitoring/multi-contract-agent' },
         { id: 'self-contract', label: '자기계약', path: '/compliance/monitoring/self-contract' },
         { id: 'retention-detail', label: '유지율상세', path: '/compliance/monitoring/retention-detail' },
         { id: 'overdue-rate', label: '연체율', path: '/compliance/monitoring/overdue-rate' },
-      ],
-    },
-    {
-      id: 'interest-hr-caution',
-      label: '관심계약 및 인사유의자관리',
-      children: [
         { id: 'interest-contract', label: '관심계약유지관리', path: '/compliance/interest-hr/interest-contract' },
         { id: 'hr-caution-person', label: '인사유의자관리', path: '/compliance/interest-hr/hr-caution-person' },
       ],
     },
     {
-      id: 'self-inspection',
-      label: '자체점검관리',
+      id: 'inspection',
+      label: '점검관리',
       children: [
         { id: 'written-inspection-stats', label: '서면점검통계', path: '/compliance/self-inspection/written-stats' },
-      ],
-    },
-    {
-      id: 'field-inspection',
-      label: '현장점검이력',
-      children: [
         { id: 'field-inspection-history', label: '현장점검이력관리', path: '/compliance/field-inspection/history' },
         { id: 'field-inspection-stats', label: '현장점검통계', path: '/compliance/field-inspection/stats' },
       ],
@@ -535,21 +505,15 @@ export const sideMenuData: Record<string, MenuItem[]> = {
       id: 'sanction',
       label: '제재현황',
       children: [
-        { id: 'root-sanction', label: '루트 제재등록관리', path: '/compliance/sanction/root' },
+        { id: 'root-sanction', label: '메가 제재등록관리', path: '/compliance/sanction/root' },
         { id: 'institution-sanction', label: '기관제재등록관리', path: '/compliance/sanction/institution' },
       ],
     },
     {
-      id: 'risk-report',
-      label: 'Risk Report',
+      id: 'report',
+      label: '보고서',
       children: [
         { id: 'realtime-indicator', label: '상시감시지표', path: '/compliance/risk-report/realtime-indicator' },
-      ],
-    },
-    {
-      id: 'periodic-report',
-      label: '정기보고서',
-      children: [
         { id: 'insurance-agency-status', label: '법인보험대리점 현황', path: '/compliance/periodic-report/insurance-agency-status' },
         { id: 'branch-commission-status', label: '지점 보험사별수수료현황', path: '/compliance/periodic-report/branch-commission-status' },
         { id: 'new-contract-life', label: '신계약현황(생보)', path: '/compliance/periodic-report/new-contract-life' },
