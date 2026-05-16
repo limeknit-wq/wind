@@ -789,23 +789,39 @@ public class StatsService {
         String from = performanceMonth + "01";
         String to = calcLastDayOfMonth(performanceMonth);
 
-        // 3. 당월: 계약상태='C01' (계약마스터만 사용 — MegaNet SP InsuranceRank_s는 GA 미사용)
-        List<ContractMaster> currentContracts = fetchContractsForRanking(empCodes, from, to, true);
-        log.info("getInsuranceRanking 당월: 계약마스터 {}건 ({}~{})",
-                currentContracts.size(), from, to);
+        // 3. 당월+전월 한번에 조회 (2회 쿼리 → 1회로 라운드트립 절반)
+        String prevMonth = calcPrevMonth(performanceMonth);
+        String prevFrom = prevMonth + "01";
+        String prevTo = calcLastDayOfMonth(prevMonth);
+
+        // 전월 시작 ~ 당월 끝까지 한번에 (계약상태 필터 없이 — Java에서 분리)
+        List<ContractMaster> allContracts = statsQueryRepository.findContractsForRankingNoStatus(
+                empCodes, prevFrom, to, null);
+        log.info("getInsuranceRanking 당월+전월 통합조회: {}건 ({}~{})", allContracts.size(), prevFrom, to);
+
+        // Java에서 당월/전월 분리 + 계약상태 필터 적용
+        List<ContractMaster> currentContracts = new ArrayList<>();
+        List<ContractMaster> prevContracts = new ArrayList<>();
+        for (ContractMaster cm : allContracts) {
+            String cd = cm.getContractDate();
+            String status = cm.getContractStatus();
+            if (cd != null && cd.compareTo(from) >= 0) {
+                // 당월: 계약상태='C01'
+                if ("C01".equals(status)) currentContracts.add(cm);
+            } else {
+                // 전월: NOT IN ('C02','C04','C09','C11')
+                if (status == null || (!"C02".equals(status) && !"C04".equals(status) &&
+                        !"C09".equals(status) && !"C11".equals(status))) {
+                    prevContracts.add(cm);
+                }
+            }
+        }
+        log.info("getInsuranceRanking 분리: 당월={}건, 전월={}건", currentContracts.size(), prevContracts.size());
 
         // 당월 데이터를 ISR별로 집계
         Map<String, List<ContractMaster>> byIsr = currentContracts.stream()
                 .filter(c -> StringUtils.hasText(c.getInsuranceCompanyCode()))
                 .collect(Collectors.groupingBy(ContractMaster::getInsuranceCompanyCode));
-
-        // 4. 전월 날짜 범위
-        String prevMonth = calcPrevMonth(performanceMonth);
-        String prevFrom = prevMonth + "01";
-        String prevTo = calcLastDayOfMonth(prevMonth);
-
-        // 5. 전월: 계약상태 NOT IN ('C02','C04','C09','C11')
-        List<ContractMaster> prevContracts = fetchContractsForRanking(empCodes, prevFrom, prevTo, false);
 
         Map<String, List<ContractMaster>> prevByIsr = prevContracts.stream()
                 .filter(c -> StringUtils.hasText(c.getInsuranceCompanyCode()))
@@ -1096,9 +1112,24 @@ public class StatsService {
     private Set<String> getOrgEmpCodesCurrent(String storeCode) {
         if (!StringUtils.hasText(storeCode)) return null;
 
+<<<<<<< HEAD
         // 캐시: 인메모리 BFS + storeToEmployeesMap 조회 (DB 없음)
         Set<String> empCodes = closingDataCacheService.getOrgEmployeeCodes(storeCode, true);
         log.info("getOrgEmpCodesCurrent(cache): storeCode={}, total={}", storeCode, empCodes.size());
+=======
+        // 점포 BFS만 캐시 (DB 없음), Employee는 직접 조회 (SP와 동일하게 현재 사원마스터 기준)
+        Set<String> descendantStores = closingDataCacheService.getOrgStoreCodes(storeCode);
+        if (descendantStores == null || descendantStores.isEmpty()) return null;
+
+        Set<String> empCodes = new HashSet<>();
+        List<Employee> byDirectStore = employeeRepository.findByDirectStoreIn(descendantStores);
+        byDirectStore.forEach(e -> empCodes.add(e.getEmployeeCode()));
+        List<Employee> byStoreCode = employeeRepository.findByStoreCodeIn(new ArrayList<>(descendantStores));
+        byStoreCode.forEach(e -> empCodes.add(e.getEmployeeCode()));
+
+        log.info("getOrgEmpCodesCurrent: storeCode={}, descendants={}, total={}",
+                storeCode, descendantStores.size(), empCodes.size());
+>>>>>>> 3d4af7c348df7920d2b6c4bab0bf46ab6ebbe48e
         return empCodes.isEmpty() ? null : empCodes;
     }
 
@@ -1340,6 +1371,22 @@ public class StatsService {
             Set<String> dataEmpCodes = new HashSet<>(empToDetails.keySet());
             dataEmpCodes.addAll(prevEmpToDetails.keySet());
             closingEmpMap = buildClosingEmpMap(perfMonth, dataEmpCodes);
+        }
+
+        // 조직 필터: storeCode 하위 조직에 속하는 사원만 남김 (타 사업단 제거)
+        // MegaNet SP는 storeCode 하위 조직 사원만 결과에 포함
+        if (StringUtils.hasText(storeCode)) {
+            Set<String> orgDescendantStores = closingDataCacheService.getOrgStoreCodesForMonth(storeCode, perfMonth);
+            if (!orgDescendantStores.isEmpty() && !closingEmpMap.isEmpty()) {
+                closingEmpMap.entrySet().removeIf(e -> {
+                    String empStore = e.getValue().getDirectStoreCode();
+                    return empStore == null || !orgDescendantStores.contains(empStore);
+                });
+                empToDetails.entrySet().removeIf(e -> !closingEmpMap.containsKey(e.getKey()));
+                prevEmpToDetails.entrySet().removeIf(e -> !closingEmpMap.containsKey(e.getKey()));
+                log.info("조직 필터(descendants={}): 당월={}명, 전월={}명",
+                        orgDescendantStores.size(), empToDetails.size(), prevEmpToDetails.size());
+            }
         }
 
         // 재적구분 필터 (재직/퇴직/휴직 — 마감 스냅샷 기반)
@@ -3125,13 +3172,25 @@ public class StatsService {
         long t4 = System.currentTimeMillis();
         log.info("[PERF-DeptRank] buildClosingEmpMap: {}ms", t4 - t3);
 
+        // 조직 필터: storeCode 하위 조직 소속 사원만 유지 (타 사업단 제거)
+        if (StringUtils.hasText(storeCode) && !closingEmpMap.isEmpty()) {
+            Set<String> orgDescendants = closingDataCacheService.getOrgStoreCodesForMonth(storeCode, perfMonth);
+            if (!orgDescendants.isEmpty()) {
+                closingEmpMap.entrySet().removeIf(e -> {
+                    String empStore = e.getValue().getDirectStoreCode();
+                    return empStore == null || !orgDescendants.contains(empStore);
+                });
+            }
+        }
+
         Map<String, Employee> empMap = batchFetchEmployees(allEmpCodes);
         long t5 = System.currentTimeMillis();
         log.info("[PERF-DeptRank] batchFetchEmployees: {}ms", t5 - t4);
 
-        // 사원별 그룹핑
+        // 사원별 그룹핑 (조직 필터 후 closingEmpMap에 있는 사원만)
         Map<String, List<CommissionDetailEmployee>> empToDetails = details.stream()
                 .filter(d -> StringUtils.hasText(d.getEmployeeCode()))
+                .filter(d -> closingEmpMap.containsKey(d.getEmployeeCode()))
                 .collect(Collectors.groupingBy(CommissionDetailEmployee::getEmployeeCode));
 
         List<Dto5_DeptRanking> rankings = empToDetails.entrySet().stream()
