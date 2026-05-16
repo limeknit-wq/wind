@@ -1,6 +1,6 @@
 // 테스트 주석 - push 확인용
 import { useState, useRef, useEffect } from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useParams } from 'react-router-dom';
 import { ThemeProvider } from './contexts/ThemeContext';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import MainLayout from './components/layout/MainLayout';
@@ -11,6 +11,8 @@ import SignUpPage from './pages/user/SignUpPage';
 import RoleSelectPage from './pages/user/RoleSelectPage';
 import PlannerDashboard from './pages/fc/PlannerDashboard';
 import PlannerDbStore from './pages/fc/PlannerDbStore';
+import PlannerDbProductDetail, { PRODUCT_DETAILS } from './pages/fc/PlannerDbProductDetail';
+import PlannerPlaceholder from './pages/fc/PlannerPlaceholder';
 import PlannerSchedule from './pages/fc/PlannerSchedule';
 import PlannerClaim from './pages/fc/PlannerClaim';
 import PlannerClaimRequest from './pages/fc/PlannerClaimRequest';
@@ -41,6 +43,13 @@ import PlannerDevTest from './pages/fc/PlannerDevTest';
 import PlannerDevTestJongwan from './pages/fc/PlannerDevTestJongwan';
 import PlannerDevTestConsultation from './pages/fc/PlannerDevTestConsultation';
 
+function PlannerDbProductDetailRoute() {
+  const { slug } = useParams();
+  const data = slug ? PRODUCT_DETAILS[slug] : undefined;
+  if (!data) return <Navigate to="/planner/db-store" replace />;
+  return <PlannerDbProductDetail data={data} />;
+}
+
 function PlannerRoutes() {
   return (
     <Routes>
@@ -54,6 +63,10 @@ function PlannerRoutes() {
         <Route path="/planner/customers" element={<PlannerCustomers />} />
         <Route path="/planner/customers/:id" element={<PlannerCustomerDetail />} />
         <Route path="/planner/db-store" element={<PlannerDbStore />} />
+        <Route path="/planner/db-store/product/:slug" element={<PlannerDbProductDetailRoute />} />
+        <Route path="/planner/db-store/products" element={<PlannerPlaceholder title="상품 관리" />} />
+        <Route path="/planner/db-store/orders" element={<PlannerPlaceholder title="주문 관리" />} />
+        <Route path="/planner/db-store/points" element={<PlannerPlaceholder title="포인트 관리" />} />
         <Route path="/planner/schedule" element={<PlannerSchedule />} />
         <Route path="/planner/education" element={<PlannerEducationLayout />}>
           <Route index element={<PlannerEducation />} />

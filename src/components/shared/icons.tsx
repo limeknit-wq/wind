@@ -557,13 +557,13 @@ export function FileDocIcon({ size = 16 }: IconProps) {
   );
 }
 
-export function CreditCardIcon({ size = 20 }: IconProps) {
+export function CreditCardIcon({ size = 22 }: IconProps) {
   return (
-    <svg width={size} height={size} viewBox="0 0 22 18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
-      <rect x="1" y="1" width="20" height="16" rx="2.5" />
-      <line x1="1" y1="6.5" x2="21" y2="6.5" />
-      <line x1="4" y1="11" x2="10" y2="11" strokeWidth="1.4" />
-      <line x1="4" y1="13.5" x2="7" y2="13.5" strokeWidth="1.4" />
+    <svg width={size} height={(size * 18) / 22} viewBox="0 0 22 18" fill="none" aria-hidden="true">
+      <path
+        d="M2 16C1.45 16 0.979167 15.8042 0.5875 15.4125C0.195833 15.0208 0 14.55 0 14V2C0 1.45 0.195833 0.979167 0.5875 0.5875C0.979167 0.195833 1.45 0 2 0H18C18.55 0 19.0208 0.195833 19.4125 0.5875C19.8042 0.979167 20 1.45 20 2V8H2V14H12V16H2ZM2 4H18V2H2V4ZM17 18V15H14V13H17V10H19V13H22V15H19V18H17ZM2 14V13C2 11.6167 2 10.4375 2 9.4625C2 8.4875 2 8 2 8V2V14Z"
+        fill="currentColor"
+      />
     </svg>
   );
 }
