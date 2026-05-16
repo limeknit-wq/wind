@@ -1,5 +1,7 @@
 package com.appdoggaebi.megaliferootback.common.service;
 
+import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -15,4 +17,7 @@ public interface ClosingDataProvider {
 
     /** 하위 조직 소속 사원코드 Set */
     Set<String> getOrgEmployeeCodes(String storeCode, boolean includeRetired);
+
+    /** 점포 정보변경이력 조회 — List<Map> 형태로 반환 (순환 의존성 회피) */
+    List<Map<String, String>> getStoreInfoChangeHistory(String storeCode);
 }

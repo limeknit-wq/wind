@@ -77,6 +77,15 @@ public class OrganizationController {
     }
 
     /**
+     * 정보변경이력 조회 (SY_점포정보변경이력)
+     */
+    @GetMapping("/info-change-history")
+    public ResponseGenericPage<?> getStoreInfoChangeHistory(
+            @RequestParam String storeCode) {
+        return organizationService.findStoreInfoChangeHistoryResponse(storeCode);
+    }
+
+    /**
      * 조직대표이력 조회
      */
     @GetMapping("/dp-history")

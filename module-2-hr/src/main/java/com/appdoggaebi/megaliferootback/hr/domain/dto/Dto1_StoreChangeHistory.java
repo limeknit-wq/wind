@@ -5,12 +5,25 @@ import lombok.Data;
 
 @Data
 public class Dto1_StoreChangeHistory {
-    private String storeCode;             // StoreChangeHistory.storeCode
-    private String reorganizationDate;     // StoreChangeHistory.DateValue
-    private String reorganizationReason;   // StoreChangeHistory.colUnnamed3
-    private String startYearMonth;         // StoreChangeHistory.colUnnamed
-    private String endYearMonth;           // StoreChangeHistory.colUnnamed2
-    private String orgNameHistory;         // StoreChangeHistory.Category
+    private String storeCode;
+    private String reorganizationDate;     // 개편일자
+    private String reorganizationReason;   // 개편사유
+    private String startYearMonth;         // 시작년월
+    private String endYearMonth;           // 종료년월
+    private String orgNameHistory;         // 조직명(변경이력) — 사업단명/본부명/지점명 조합
+
+    // 조직코드 (enrichment용)
+    private String businessUnitCode;
+    private String headquartersCode;
+    private String subBranchCode;
+    private String teamCode;
+
+    // enrichment 결과
+    private String businessUnitName;
+    private String headquartersName;
+    private String subBranchName;
+    private String teamName;
+    private String registerEmployeeName;   // 작업사원명
 
     public Dto1_StoreChangeHistory(StoreChangeHistory entity) {
         this.storeCode = entity.getStoreCode();
@@ -18,6 +31,28 @@ public class Dto1_StoreChangeHistory {
         this.reorganizationReason = entity.getColUnnamed3();
         this.startYearMonth = entity.getColUnnamed();
         this.endYearMonth = entity.getColUnnamed2();
-        this.orgNameHistory = entity.getCategory();
+        this.businessUnitCode = entity.getBusinessUnitCode();
+        this.headquartersCode = entity.getHeadquartersCode();
+        this.subBranchCode = entity.getSubBranchCode();
+        this.teamCode = entity.getTeamCode();
+    }
+
+    /** 사업단명/본부명/지점명 조합으로 orgNameHistory 생성 */
+    public void buildOrgNameHistory() {
+        StringBuilder sb = new StringBuilder();
+        if (businessUnitName != null && !businessUnitName.isBlank()) sb.append(businessUnitName);
+        if (headquartersName != null && !headquartersName.isBlank()) {
+            if (!sb.isEmpty()) sb.append("/");
+            sb.append(headquartersName);
+        }
+        if (subBranchName != null && !subBranchName.isBlank()) {
+            if (!sb.isEmpty()) sb.append("/");
+            sb.append(subBranchName);
+        }
+        if (teamName != null && !teamName.isBlank()) {
+            if (!sb.isEmpty()) sb.append("/");
+            sb.append(teamName);
+        }
+        this.orgNameHistory = sb.toString();
     }
 }

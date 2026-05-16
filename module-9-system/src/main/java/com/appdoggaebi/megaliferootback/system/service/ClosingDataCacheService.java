@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
 import java.util.stream.Collectors;
+import java.util.LinkedHashMap;
 
 /**
  * 마감 데이터 인메모리 캐시 서비스
@@ -32,6 +33,7 @@ public class ClosingDataCacheService implements ClosingDataProvider {
 
     private final SyClosingStoreMasterQdslRepository closingStoreRepository;
     private final SyClosingEmployeeMasterQdslRepository closingEmployeeRepository;
+    private final com.appdoggaebi.megaliferootback.system.repository.SyStoreInfoChangeHistoryQdslRepository storeInfoChangeHistoryRepository;
 
     // ── 캐시 데이터 ──
     private volatile String latestMonth;
@@ -273,6 +275,25 @@ public class ClosingDataCacheService implements ClosingDataProvider {
             }
         }
         return result;
+    }
+
+    // ── 정보변경이력 (SY_점포정보변경이력) ──
+
+    @Override
+    public List<Map<String, String>> getStoreInfoChangeHistory(String storeCode) {
+        if (storeCode == null) return Collections.emptyList();
+        return storeInfoChangeHistoryRepository.findByStoreCode(storeCode).stream().map(e -> {
+            Map<String, String> m = new LinkedHashMap<>();
+            m.put("changeDate", e.getChangeDateValue());
+            m.put("storeName", e.getChange_BusinessName2());
+            m.put("phoneNumber", e.getChange_PhoneNumber2());
+            m.put("zipCode", e.getChange_ZipCode2());
+            m.put("address", e.getChange4());
+            m.put("branchManager", e.getChange_Name2());
+            m.put("mobile", e.getChange_Number4());
+            m.put("assocManager", e.getChange_RegistrationSubBranchCode2());
+            return m;
+        }).collect(Collectors.toList());
     }
 
     // ── DTO ──

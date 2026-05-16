@@ -420,12 +420,65 @@ public class OrganizationService implements OrgFilterService {
         ResponseStoreChangeHistoryPage response = new ResponseStoreChangeHistoryPage();
         try {
             List<Dto1_StoreChangeHistory> dtos = storeChangeHistoryRepository.findByStoreCodeOrderByColUnnamedAsc(storeCode).stream().map(Dto1_StoreChangeHistory::new).toList();
+            // 조직코드 → 조직명 enrichment
+            Set<String> orgCodes = new HashSet<>();
+            for (Dto1_StoreChangeHistory dto : dtos) {
+                if (StringUtils.hasText(dto.getBusinessUnitCode())) orgCodes.add(dto.getBusinessUnitCode());
+                if (StringUtils.hasText(dto.getHeadquartersCode())) orgCodes.add(dto.getHeadquartersCode());
+                if (StringUtils.hasText(dto.getSubBranchCode())) orgCodes.add(dto.getSubBranchCode());
+                if (StringUtils.hasText(dto.getTeamCode())) orgCodes.add(dto.getTeamCode());
+            }
+            Map<String, String> nameMap = new HashMap<>();
+            if (!orgCodes.isEmpty()) {
+                storeMasterRepository.findAllById(orgCodes).forEach(s -> nameMap.put(s.getStoreCode(), s.getStoreName()));
+            }
+            for (Dto1_StoreChangeHistory dto : dtos) {
+                dto.setBusinessUnitName(nameMap.get(dto.getBusinessUnitCode()));
+                dto.setHeadquartersName(nameMap.get(dto.getHeadquartersCode()));
+                dto.setSubBranchName(nameMap.get(dto.getSubBranchCode()));
+                dto.setTeamName(nameMap.get(dto.getTeamCode()));
+                dto.buildOrgNameHistory();
+            }
             response.setResult(true);
             response.setMessage("조회 성공");
             response.setContent(dtos);
             response.setTotalElements(dtos.size());
         } catch (Exception e) {
             log.error("점포변경이력 조회 실패", e);
+            response.setResult(false);
+            response.setMessage(e.getMessage());
+        }
+        return response;
+    }
+
+    /**
+     * 정보변경이력 조회 (Response) — SY_점포정보변경이력 테이블
+     */
+    public ResponseGenericPage<Dto1_StoreInfoChangeHistory> findStoreInfoChangeHistoryResponse(String storeCode) {
+        ResponseGenericPage<Dto1_StoreInfoChangeHistory> response = new ResponseGenericPage<>();
+        try {
+            List<Dto1_StoreInfoChangeHistory> dtos = closingDataProvider.getStoreInfoChangeHistory(storeCode)
+                    .stream().map(m -> {
+                        Dto1_StoreInfoChangeHistory dto = new Dto1_StoreInfoChangeHistory();
+                        dto.setChangeDate(m.get("changeDate"));
+                        dto.setStoreName(m.get("storeName"));
+                        dto.setPhoneNumber(m.get("phoneNumber"));
+                        dto.setZipCode(m.get("zipCode"));
+                        dto.setAddress(m.get("address"));
+                        dto.setBranchManager(m.get("branchManager"));
+                        dto.setMobile(m.get("mobile"));
+                        dto.setAssocManager(m.get("assocManager"));
+                        return dto;
+                    }).toList();
+            response.setResult(true);
+            response.setMessage("조회 성공");
+            response.setContent(dtos);
+            response.setTotalElements(dtos.size());
+            response.setTotalPages(1);
+            response.setSize(dtos.size());
+            response.setCurrentPage(0);
+        } catch (Exception e) {
+            log.error("정보변경이력 조회 실패", e);
             response.setResult(false);
             response.setMessage(e.getMessage());
         }
