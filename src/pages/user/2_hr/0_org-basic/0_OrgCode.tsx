@@ -195,20 +195,22 @@ export default function OrgCode() {
       if (done === 5) cache.current.set(code, entry);
     };
 
-    hrApi.getStore(code).then((res) => {
+    const sl = { skipLoading: true } as any;
+
+    hrApi.getStore(code, sl).then((res) => {
       const result = res.data as any;
       const detail = result.content ?? result;
       entry.storeDetail = detail;
       setStoreDetail(detail);
     }).catch(() => setStoreDetail(null)).finally(tryFinalize);
 
-    hrApi.getInsuranceBranchCodes({ storeCode: code }).then((res) => {
+    hrApi.getInsuranceBranchCodes({ storeCode: code }, sl).then((res) => {
       const list = extractList(res.data);
       entry.branchCodeData = list;
       setBranchCodeData(list);
     }).catch(() => setBranchCodeData([])).finally(tryFinalize);
 
-    hrApi.getStoreInfoChangeHistory({ storeCode: code }).then((res) => {
+    hrApi.getStoreInfoChangeHistory({ storeCode: code }, sl).then((res) => {
       const list = extractList(res.data).map((r: any) => ({
         ...r,
         changeDate: toDateInput(r.changeDate),
@@ -217,7 +219,7 @@ export default function OrgCode() {
       setInfoChangeData(list);
     }).catch(() => setInfoChangeData([])).finally(tryFinalize);
 
-    hrApi.getStoreChangeHistory({ storeCode: code }).then((res) => {
+    hrApi.getStoreChangeHistory({ storeCode: code }, sl).then((res) => {
       const list = extractList(res.data).map((r: any) => ({
         ...r,
         reorganizationDate: toDateInput(r.reorganizationDate),
@@ -231,7 +233,7 @@ export default function OrgCode() {
       setOrgChangeData([]);
     }).finally(tryFinalize);
 
-    hrApi.getStoreDPHistory({ storeCode: code }).then((res) => {
+    hrApi.getStoreDPHistory({ storeCode: code }, sl).then((res) => {
       const list = extractList(res.data).map((r: any) => ({
         ...r,
         startDate: toDateInput(r.startDate),

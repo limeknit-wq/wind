@@ -1,6 +1,7 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { OrgFilter, getStoreCode } from './FilterField';
 import { hrApi } from '../../api/2_hr';
+import apiClient from '../../api/client';
 
 export interface EmployeeSearchResult {
   employeeCode: string;
@@ -34,7 +35,6 @@ function formatDate(val?: string): string {
 function extractBirthDate(residentNumber?: string): string {
   if (!residentNumber || residentNumber.length < 6) return '';
   const prefix = residentNumber.slice(0, 6);
-  // YYMMDD → 19XX or 20XX
   const yy = parseInt(prefix.slice(0, 2), 10);
   const century = yy > 30 ? '19' : '20';
   return `${century}${prefix.slice(0, 2)}-${prefix.slice(2, 4)}-${prefix.slice(4, 6)}`;
@@ -48,18 +48,23 @@ export default function EmployeeSearchDialog({ open, onClose, onSelect, title = 
   const [includeRetired, setIncludeRetired] = useState(true);
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
+  const [loading, setLoading] = useState(false);
   const [selectedCode, setSelectedCode] = useState<string | null>(null);
+  const prevOpen = useRef(false);
 
-  const handleSearch = useCallback(() => {
-    const storeCode = getStoreCode(orgValues);
-    hrApi.getEmployees({
-      storeCode: storeCode || undefined,
-      employeeName: employeeName || undefined,
-      employeeCode: employeeCode || undefined,
-      employmentType: includeRetired ? undefined : '재직',
-      page: 0,
-      size: 500,
-    }).then((res) => {
+  const doSearch = useCallback((storeCode?: string, empName?: string, empCode?: string, retired?: boolean) => {
+    setLoading(true);
+    apiClient.get('/v1/hr/employees', {
+      params: {
+        storeCode: storeCode || undefined,
+        employeeName: empName || undefined,
+        employeeCode: empCode || undefined,
+        employmentType: retired ? undefined : '재직',
+        page: 0,
+        size: 500,
+      },
+      skipLoading: true,
+    } as any).then((res) => {
       const result = res.data as any;
       const items = (result.content ?? result) as any[];
       setData(Array.isArray(items) ? items : []);
@@ -67,15 +72,20 @@ export default function EmployeeSearchDialog({ open, onClose, onSelect, title = 
     }).catch(() => {
       setData([]);
       setTotalCount(0);
-    });
-  }, [orgValues, employeeName, employeeCode, includeRetired]);
+    }).finally(() => setLoading(false));
+  }, []);
 
-  // 다이얼로그 열릴 때 초기 조회
+  // 다이얼로그 열릴 때 즉시 조회
   useEffect(() => {
-    if (open) {
-      handleSearch();
+    if (open && !prevOpen.current) {
+      doSearch(getStoreCode(orgValues), employeeName, employeeCode, includeRetired);
     }
-  }, [open]);
+    prevOpen.current = open;
+  }, [open, doSearch]);
+
+  const handleSearch = () => {
+    doSearch(getStoreCode(orgValues), employeeName, employeeCode, includeRetired);
+  };
 
   const handleSelect = (emp: any) => {
     onSelect({ employeeCode: emp.employeeCode, employeeName: emp.employeeName });
@@ -140,7 +150,9 @@ export default function EmployeeSearchDialog({ open, onClose, onSelect, title = 
                 </tr>
               </thead>
               <tbody>
-                {data.length === 0 ? (
+                {loading ? (
+                  <tr><td colSpan={COLUMNS.length} style={{ textAlign: 'center', padding: 20 }}>조회 중...</td></tr>
+                ) : data.length === 0 ? (
                   <tr><td colSpan={COLUMNS.length} style={{ textAlign: 'center', padding: 20 }}>데이터 없음</td></tr>
                 ) : (
                   data.map((row) => (

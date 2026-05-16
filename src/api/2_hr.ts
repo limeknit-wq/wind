@@ -79,8 +79,8 @@ export const hrApi = {
   }) => apiClient.get<StoreMaster[]>('/v1/hr/organizations/stores', { params }),
 
   /** 점포 상세 조회 (점포코드) */
-  getStore: (storeCode: string) =>
-    apiClient.get<StoreMaster>(`/v1/hr/organizations/stores/${storeCode}`),
+  getStore: (storeCode: string, config?: any) =>
+    apiClient.get<StoreMaster>(`/v1/hr/organizations/stores/${storeCode}`, config),
 
   // ── Generic HR endpoints (/api/v1/hr/generic) ──
 
@@ -270,16 +270,16 @@ export const hrApi = {
   }) => apiClient.get('/v1/hr/generic/insurance-branch-code-request-by-store', { params }),
 
   /** 점포변경이력(조직변경이력) 조회 */
-  getStoreChangeHistory: (params: { storeCode: string }) =>
-    apiClient.get('/v1/hr/organizations/change-history', { params }),
+  getStoreChangeHistory: (params: { storeCode: string }, config?: any) =>
+    apiClient.get('/v1/hr/organizations/change-history', { params, ...config }),
 
   /** 정보변경이력 조회 (SY_점포정보변경이력) */
-  getStoreInfoChangeHistory: (params: { storeCode: string }) =>
-    apiClient.get('/v1/hr/organizations/info-change-history', { params }),
+  getStoreInfoChangeHistory: (params: { storeCode: string }, config?: any) =>
+    apiClient.get('/v1/hr/organizations/info-change-history', { params, ...config }),
 
   /** 조직대표이력 조회 */
-  getStoreDPHistory: (params: { storeCode: string }) =>
-    apiClient.get('/v1/hr/organizations/dp-history', { params }),
+  getStoreDPHistory: (params: { storeCode: string }, config?: any) =>
+    apiClient.get('/v1/hr/organizations/dp-history', { params, ...config }),
 
   /** 보험사지점코드 조회 (페이지네이션) */
   getInsuranceBranchCodes: (params?: {
@@ -288,7 +288,7 @@ export const hrApi = {
     closedYn?: string;
     page?: number;
     size?: number;
-  }) => apiClient.get('/v1/hr/organizations/insurance-branch-codes', { params }),
+  }, config?: any) => apiClient.get('/v1/hr/organizations/insurance-branch-codes', { params, ...config }),
 
   /** 협회 지점현황 조회 */
   getAssociationBranches: (params?: {

@@ -24,7 +24,7 @@ const apiClient = axios.create({
 
 // 요청 인터셉터: JWT 토큰 자동 주입 + 로딩 시작
 apiClient.interceptors.request.use((config) => {
-  loadingStore.increment();
+  if (!(config as any).skipLoading) loadingStore.increment();
   const token = localStorage.getItem('token');
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
@@ -42,7 +42,7 @@ apiClient.interceptors.request.use((config) => {
 // 백엔드 Response 래핑 자동 언래핑
 // { result, message, content, totalElements, ... } → 페이지네이션이면 { content, totalElements }, 아니면 content 반환
 apiClient.interceptors.response.use((response) => {
-  loadingStore.decrement();
+  if (!(response.config as any).skipLoading) loadingStore.decrement();
   const data = response.data;
   if (data && typeof data === 'object' && 'result' in data && 'content' in data) {
     if (!data.result) {
@@ -61,7 +61,7 @@ apiClient.interceptors.response.use((response) => {
   }
   return response;
 }, (error) => {
-  loadingStore.decrement();
+  if (!(error.config as any)?.skipLoading) loadingStore.decrement();
   return Promise.reject(error);
 });
 
