@@ -273,6 +273,10 @@ export const hrApi = {
   getStoreChangeHistory: (params: { storeCode: string }) =>
     apiClient.get('/v1/hr/organizations/change-history', { params }),
 
+  /** 정보변경이력 조회 (SY_점포정보변경이력) */
+  getStoreInfoChangeHistory: (params: { storeCode: string }) =>
+    apiClient.get('/v1/hr/organizations/info-change-history', { params }),
+
   /** 조직대표이력 조회 */
   getStoreDPHistory: (params: { storeCode: string }) =>
     apiClient.get('/v1/hr/organizations/dp-history', { params }),

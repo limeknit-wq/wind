@@ -24,6 +24,19 @@ function toYearMonth(val?: string): string {
   return `${val.slice(0, 4)}-${val.slice(4, 6)}`;
 }
 
+/** 점포분류코드 → 표시명 */
+const STORE_CLASS_MAP: Record<string, string> = {
+  '01': '사업단', '02': '본부', '04': '지점', '05': '팀', '06': '센터',
+};
+
+/** 지역코드 → 지역명 */
+const REGION_MAP: Record<string, string> = {
+  '01': '서울', '02': '부산', '03': '인천', '04': '대구', '05': '광주',
+  '06': '대전', '07': '울산', '08': '경기', '09': '강원', '10': '충남',
+  '11': '충북', '12': '전남', '15': '전북', '17': '경북', '18': '경남',
+  '19': '제주', '20': '세종',
+};
+
 /* ── 탭별 컬럼 정의 ── */
 
 const branchCodeColumns = [
@@ -38,6 +51,8 @@ const branchCodeColumns = [
   { key: 'fax', label: 'FAX', width: 110 },
   { key: 'userId', label: '아이디', width: 100 },
   { key: 'password', label: '패스워드', width: 100 },
+  { key: 'certificationNumber', label: '인증번호', width: 100 },
+  { key: 'designManager', label: '설계매니저', width: 100 },
   { key: 'remarks', label: '비고', width: 120 },
 ];
 
@@ -73,6 +88,7 @@ const orgChangeColumns = [
   { key: 'startYearMonth', label: '시작년월', width: 100 },
   { key: 'endYearMonth', label: '종료년월', width: 100 },
   { key: 'orgNameHistory', label: '조직명 (변경이력)', width: 200 },
+  { key: 'registerEmployeeName', label: '작업사원명', width: 100 },
 ];
 
 const orgRepColumns = [
@@ -91,8 +107,37 @@ function extractList(data: any): any[] {
 interface OrgCacheEntry {
   storeDetail: any;
   branchCodeData: any[];
+  infoChangeData: any[];
   orgChangeData: any[];
   orgRepData: any[];
+}
+
+/** orgTree 전체에서 storeCode → node 맵 빌드 */
+function buildNodeMap(nodes: OrgTreeNode[]): Map<string, OrgTreeNode> {
+  const map = new Map<string, OrgTreeNode>();
+  const walk = (list: OrgTreeNode[]) => {
+    for (const n of list) {
+      map.set(n.storeCode, n);
+      if (n.children.length) walk(n.children);
+    }
+  };
+  walk(nodes);
+  return map;
+}
+
+/** directStoreCode 체인을 루트까지 올라가며 경로 문자열 생성 */
+function buildParentPath(storeCode: string, nodeMap: Map<string, OrgTreeNode>): string {
+  const path: string[] = [];
+  let cur = nodeMap.get(storeCode);
+  // 자기 자신 제외, 부모부터 시작
+  if (cur) cur = nodeMap.get(cur.directStoreCode);
+  while (cur) {
+    path.unshift(cur.storeName);
+    const parent = nodeMap.get(cur.directStoreCode);
+    if (!parent || parent.storeCode === cur.storeCode) break;
+    cur = parent;
+  }
+  return path.join(' > ');
 }
 
 export default function OrgCode() {
@@ -102,6 +147,7 @@ export default function OrgCode() {
 
   const [storeDetail, setStoreDetail] = useState<any>(null);
   const [branchCodeData, setBranchCodeData] = useState<any[]>([]);
+  const [infoChangeData, setInfoChangeData] = useState<any[]>([]);
   const [orgChangeData, setOrgChangeData] = useState<any[]>([]);
   const [orgRepData, setOrgRepData] = useState<any[]>([]);
 
@@ -119,6 +165,7 @@ export default function OrgCode() {
   const applyCache = useCallback((entry: OrgCacheEntry) => {
     setStoreDetail(entry.storeDetail);
     setBranchCodeData(entry.branchCodeData);
+    setInfoChangeData(entry.infoChangeData);
     setOrgChangeData(entry.orgChangeData);
     setOrgRepData(entry.orgRepData);
   }, []);
@@ -129,6 +176,7 @@ export default function OrgCode() {
     if (!code) {
       setStoreDetail(null);
       setBranchCodeData([]);
+      setInfoChangeData([]);
       setOrgChangeData([]);
       setOrgRepData([]);
       return;
@@ -140,11 +188,11 @@ export default function OrgCode() {
       return;
     }
 
-    const entry: OrgCacheEntry = { storeDetail: null, branchCodeData: [], orgChangeData: [], orgRepData: [] };
+    const entry: OrgCacheEntry = { storeDetail: null, branchCodeData: [], infoChangeData: [], orgChangeData: [], orgRepData: [] };
     let done = 0;
     const tryFinalize = () => {
       done++;
-      if (done === 4) cache.current.set(code, entry);
+      if (done === 5) cache.current.set(code, entry);
     };
 
     hrApi.getStore(code).then((res) => {
@@ -159,6 +207,15 @@ export default function OrgCode() {
       entry.branchCodeData = list;
       setBranchCodeData(list);
     }).catch(() => setBranchCodeData([])).finally(tryFinalize);
+
+    hrApi.getStoreInfoChangeHistory({ storeCode: code }).then((res) => {
+      const list = extractList(res.data).map((r: any) => ({
+        ...r,
+        changeDate: toDateInput(r.changeDate),
+      }));
+      entry.infoChangeData = list;
+      setInfoChangeData(list);
+    }).catch(() => setInfoChangeData([])).finally(tryFinalize);
 
     hrApi.getStoreChangeHistory({ storeCode: code }).then((res) => {
       const list = extractList(res.data).map((r: any) => ({
@@ -194,10 +251,13 @@ export default function OrgCode() {
   };
 
   const raw = storeDetail ?? selectedOrg?.raw;
+  const nodeMap = buildNodeMap(orgTree);
+  const parentPath = selectedOrg ? buildParentPath(selectedOrg.storeCode, nodeMap) : '';
+  const storeClass = raw?.storeClassification || selectedOrg?.storeClassification || '';
 
   const orgInfoFields = [
     [
-      { label: '조직분류', value: <FormSelect defaultValue="전체" options={['전체']} /> },
+      { label: '조직분류', value: <FormInput value={STORE_CLASS_MAP[storeClass] || storeClass} readOnly width={80} /> },
       {
         label: '조직명',
         value: (
@@ -211,7 +271,7 @@ export default function OrgCode() {
     [
       {
         label: '상위점포',
-        value: <FormInput value={raw?.directStoreCode ? `${selectedOrg?.storeName || ''}>>` : ''} readOnly width={300} />,
+        value: <FormInput value={parentPath} readOnly width={300} />,
         span: 3,
       },
     ],
@@ -225,11 +285,16 @@ export default function OrgCode() {
     ],
   ];
 
+  const managerDisplay = raw?.associationBranchManagerCode
+    ? `${raw.associationBranchManagerCode}(${raw.associationBranchManagerName || ''})`
+    : raw?.associationBranchManagerName || '';
+  const regionDisplay = raw?.regionCode ? (REGION_MAP[raw.regionCode] || raw.regionCode) : '';
+
   const assocInfoFields = [
     [
       { label: '협회등록유무', value: <FormSelect value={raw?.associationRegistrationYn === 'T' ? '등록' : raw?.associationRegistrationYn === 'F' ? '미등록' : ''} options={['', '등록', '미등록']} /> },
-      { label: '협회등록지점장', value: <FormInput value={raw?.associationBranchManagerName || ''} readOnly width={120} /> },
-      { label: '지점장휴대폰', value: <FormInput value={raw?.associationBranchManagerMobile || ''} readOnly width={120} /> },
+      { label: '협회등록지점장', value: <FormInput value={managerDisplay} readOnly width={160} /> },
+      { label: '지점장휴대폰', value: <FormInput value={raw?.associationBranchManagerMobile || raw?.branchManagerMobile || ''} readOnly width={120} /> },
     ],
     [
       { label: '협회번호', value: <FormInput value={raw?.associationBranchNumber || ''} readOnly width={120} /> },
@@ -238,7 +303,7 @@ export default function OrgCode() {
     [
       { label: '협회등록일', value: <FormDate value={toDateInput(raw?.associationDeclarationDate)} /> },
       { label: '협회폐점일', value: <FormDate value={toDateInput(raw?.associationCloseDate)} /> },
-      { label: '지역', value: <FormInput value={raw?.regionCode || ''} readOnly width={80} /> },
+      { label: '지역', value: <FormInput value={regionDisplay} readOnly width={80} /> },
     ],
     [
       { label: '전화번호', value: <FormInput value={raw?.phoneNumber || ''} readOnly width={120} /> },
@@ -296,7 +361,7 @@ export default function OrgCode() {
               <DataTable columns={branchCodeColumns} data={branchCodeData} totalCount={branchCodeData.length} />
             )}
             {activeSubTab === '정보변경이력' && (
-              <DataTable columns={infoChangeColumns} data={[]} totalCount={0} title="변경 이력" />
+              <DataTable columns={infoChangeColumns} data={infoChangeData} totalCount={infoChangeData.length} title="변경 이력" />
             )}
             {activeSubTab === '조직변경이력' && (
               <DataTable columns={orgChangeColumns} data={orgChangeData} totalCount={orgChangeData.length} />
