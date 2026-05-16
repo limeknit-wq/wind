@@ -60,6 +60,8 @@ function buildTree(list: OrgStoreItem[]): { roots: OrgTreeNode[]; withRoot: OrgT
 
   for (const item of list) {
     if (!item.storeCode) continue;
+    // 폐쇄 점포(useYn=F) 제외 — MegaNet과 동일
+    if (item.useYn === 'F') continue;
     map.set(item.storeCode, {
       storeCode: item.storeCode,
       storeName: (item.storeName || '').trim(),
