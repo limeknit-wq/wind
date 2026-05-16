@@ -2,11 +2,13 @@ package com.appdoggaebi.megaliferootback.system.repository;
 
 import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingStoreMaster;
 import com.querydsl.core.BooleanBuilder;
+import com.querydsl.core.Tuple;
 import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -29,6 +31,26 @@ public class SyClosingStoreMasterQdslRepository {
                 .and(checkPerformanceMonth(performanceMonth));
         return queryFactory.selectFrom(syClosingStoreMaster)
                 .where(conditions).fetch();
+    }
+
+    /** BFS용 경량 프로젝션 — (storeCode, directStoreCode, useYn)만 조회 */
+    public List<String[]> searchStoreHierarchy(String performanceMonth) {
+        List<Tuple> tuples = queryFactory.select(
+                        syClosingStoreMaster.storeCode,
+                        syClosingStoreMaster.directStoreCode,
+                        syClosingStoreMaster.useYn)
+                .from(syClosingStoreMaster)
+                .where(checkPerformanceMonth(performanceMonth))
+                .fetch();
+        List<String[]> result = new ArrayList<>(tuples.size());
+        for (Tuple t : tuples) {
+            result.add(new String[]{
+                    t.get(syClosingStoreMaster.storeCode),
+                    t.get(syClosingStoreMaster.directStoreCode),
+                    t.get(syClosingStoreMaster.useYn)
+            });
+        }
+        return result;
     }
 
     /** MAX(업적년월) — 최신 마감 월도 */

@@ -211,6 +211,67 @@ public class ClosingDataCacheService {
                 .collect(Collectors.toMap(Map.Entry::getKey, e -> e.getValue().getStoreName(), (a, b) -> a));
     }
 
+    // ── 특정 월도 조회 (캐시 월도와 다를 때 DB 조회) ──
+
+    /**
+     * 특정 월도의 하위 점포코드 (자기 자신 포함, BFS).
+     * 캐시된 월도와 같으면 인메모리 캐시를 그대로 반환 (fast path).
+     */
+    public Set<String> getAllChildStoreCodesForMonth(String storeCode, String performanceMonth) {
+        if (storeCode == null) return Collections.emptySet();
+        if (performanceMonth == null || performanceMonth.equals(latestMonth)) {
+            return getAllChildStoreCodes(storeCode);
+        }
+        // DB 조회 → BFS
+        Map<String, List<String>> ptc = buildParentToChildrenMap(performanceMonth);
+        return bfsFromMap(storeCode, ptc);
+    }
+
+    /**
+     * 특정 월도의 하위 조직 사원코드 Set (DB 조회).
+     * 캐시된 월도와 같으면 인메모리 캐시를 그대로 반환 (fast path).
+     */
+    public Set<String> getEmployeeCodesForMonth(String storeCode, String performanceMonth, boolean includeRetired) {
+        if (storeCode == null) return Collections.emptySet();
+        if (performanceMonth == null || performanceMonth.equals(latestMonth)) {
+            return getEmployeeCodes(storeCode, includeRetired);
+        }
+        Set<String> descendants = getAllChildStoreCodesForMonth(storeCode, performanceMonth);
+        if (descendants.isEmpty()) return Collections.emptySet();
+        List<String> empCodeList = closingEmployeeRepository
+                .searchEmployeeCodesByDirectStore(performanceMonth, descendants, includeRetired ? null : true);
+        return new HashSet<>(empCodeList);
+    }
+
+    /** DB에서 특정 월도의 부모→자식 맵 빌드 (경량 프로젝션) */
+    private Map<String, List<String>> buildParentToChildrenMap(String performanceMonth) {
+        List<String[]> hierarchy = closingStoreRepository.searchStoreHierarchy(performanceMonth);
+        Map<String, List<String>> ptc = new HashMap<>();
+        for (String[] s : hierarchy) {
+            // s[0]=storeCode, s[1]=directStoreCode, s[2]=useYn
+            if (!"F".equals(s[2]) && s[1] != null && !s[1].equals(s[0])) {
+                ptc.computeIfAbsent(s[1], k -> new ArrayList<>()).add(s[0]);
+            }
+        }
+        return ptc;
+    }
+
+    /** 부모→자식 맵 기반 BFS (인메모리) */
+    private Set<String> bfsFromMap(String storeCode, Map<String, List<String>> ptc) {
+        Set<String> result = new HashSet<>();
+        Deque<String> queue = new ArrayDeque<>();
+        queue.add(storeCode);
+        while (!queue.isEmpty()) {
+            String current = queue.poll();
+            if (!result.add(current)) continue;
+            List<String> children = ptc.getOrDefault(current, Collections.emptyList());
+            for (String child : children) {
+                if (!result.contains(child)) queue.add(child);
+            }
+        }
+        return result;
+    }
+
     // ── DTO ──
 
     public record OrgInfo(

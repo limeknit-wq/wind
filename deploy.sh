@@ -11,22 +11,31 @@ SPRING_PROFILE="beta"
 # ──────────────────────────────────────────────────────────────────────
 
 PROJECT_ROOT="$(cd "$(dirname "$0")" && pwd)"
+FRONT_ROOT="/Users/kimkinam/Desktop/megalife/megalife_front"
 PEM_KEY="${PROJECT_ROOT}/beta-ec2-keypair.pem"
 JAR_PATH="${PROJECT_ROOT}/app/build/libs/${JAR_NAME}"
 
-echo "=== [1/3] Gradle 빌드 ==="
+echo "=== [0/4] Front git push ==="
+cd "${FRONT_ROOT}"
+git add -A
+git commit -m "Auto commit" || true
+git push origin main || true
+echo "프론트 push 완료"
+
+echo ""
+echo "=== [1/4] Gradle 빌드 ==="
 cd "${PROJECT_ROOT}"
 ./gradlew :app:bootJar -x test --quiet
 echo "빌드 완료: ${JAR_PATH}"
 
 echo ""
-echo "=== [2/3] EC2로 JAR 전송 ==="
+echo "=== [2/4] EC2로 JAR 전송 ==="
 scp -i "${PEM_KEY}" -o StrictHostKeyChecking=no \
     "${JAR_PATH}" "${EC2_USER}@${EC2_IP}:${REMOTE_DIR}/${JAR_NAME}"
 echo "전송 완료"
 
 echo ""
-echo "=== [3/3] EC2에서 앱 재시작 ==="
+echo "=== [3/4] EC2에서 앱 재시작 ==="
 ssh -i "${PEM_KEY}" -o StrictHostKeyChecking=no "${EC2_USER}@${EC2_IP}" bash << EOF
   set -e
 
@@ -51,6 +60,15 @@ ssh -i "${PEM_KEY}" -o StrictHostKeyChecking=no "${EC2_USER}@${EC2_IP}" bash << 
   echo "앱 시작됨 (PID=\$!)"
   echo "로그: ${REMOTE_DIR}/logs/app.log"
 EOF
+
+echo ""
+echo ""
+echo "=== [4/4] Back git push ==="
+cd "${PROJECT_ROOT}"
+git add -A
+git commit -m "Auto commit" || true
+git push origin main || true
+echo "백엔드 push 완료"
 
 echo ""
 echo "=== 배포 완료 — 로그 스트리밍 시작 (Ctrl+C로 종료) ==="

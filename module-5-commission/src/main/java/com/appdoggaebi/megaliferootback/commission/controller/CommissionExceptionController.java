@@ -3,16 +3,12 @@ package com.appdoggaebi.megaliferootback.commission.controller;
 import com.appdoggaebi.megaliferootback.common.domain.response.GenericPageResponse;
 import com.appdoggaebi.megaliferootback.commission.repository.PayExceptionProcessingPaymentQdslRepository;
 import com.appdoggaebi.megaliferootback.commission.repository.PayExceptionProcessingSOQdslRepository;
-import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingStoreMaster;
-import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingEmployeeMaster;
-import com.appdoggaebi.megaliferootback.system.repository.SyClosingStoreMasterQdslRepository;
-import com.appdoggaebi.megaliferootback.system.repository.SyClosingEmployeeMasterQdslRepository;
+import com.appdoggaebi.megaliferootback.system.service.ClosingDataCacheService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 @RestController
 @RequiredArgsConstructor
@@ -22,8 +18,7 @@ public class CommissionExceptionController {
 
     private final PayExceptionProcessingPaymentQdslRepository paymentRepository;
     private final PayExceptionProcessingSOQdslRepository incomeRepository;
-    private final SyClosingStoreMasterQdslRepository syClosingStoreMasterRepository;
-    private final SyClosingEmployeeMasterQdslRepository syClosingEmployeeMasterRepository;
+    private final ClosingDataCacheService closingDataCacheService;
 
     @GetMapping
     public GenericPageResponse getExceptionProcessing(
@@ -80,35 +75,6 @@ public class CommissionExceptionController {
     }
 
     private Set<String> resolveEmployeeCodesByClosingSnapshot(String storeCode, String performanceMonth) {
-        List<SyClosingStoreMaster> closingStores = syClosingStoreMasterRepository.search(performanceMonth);
-        if (closingStores.isEmpty()) return Collections.emptySet();
-
-        Map<String, String> storeToParent = new HashMap<>();
-        for (SyClosingStoreMaster s : closingStores) {
-            if (!"F".equals(s.getUseYn())) {
-                storeToParent.put(s.getStoreCode(), s.getDirectStoreCode());
-            }
-        }
-
-        Set<String> descendants = new HashSet<>();
-        Deque<String> queue = new ArrayDeque<>();
-        queue.add(storeCode);
-        while (!queue.isEmpty()) {
-            String cur = queue.poll();
-            if (!descendants.add(cur)) continue;
-            for (Map.Entry<String, String> entry : storeToParent.entrySet()) {
-                if (cur.equals(entry.getValue()) && !descendants.contains(entry.getKey())) {
-                    queue.add(entry.getKey());
-                }
-            }
-        }
-
-        if (descendants.isEmpty()) return Collections.emptySet();
-
-        return syClosingEmployeeMasterRepository
-                .search(performanceMonth, descendants, null, null)
-                .stream()
-                .map(SyClosingEmployeeMaster::getEmployeeCode)
-                .collect(Collectors.toSet());
+        return closingDataCacheService.getEmployeeCodesForMonth(storeCode, performanceMonth, true);
     }
 }

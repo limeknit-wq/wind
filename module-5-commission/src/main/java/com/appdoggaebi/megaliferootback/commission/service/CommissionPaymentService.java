@@ -13,10 +13,8 @@ import com.appdoggaebi.megaliferootback.commission.repository.CommissionDetailEm
 import com.appdoggaebi.megaliferootback.commission.repository.CommissionShareHolderQdslRepository;
 import com.appdoggaebi.megaliferootback.commission.repository.PayPaymentCommissionONameByItemQdslRepository;
 import com.appdoggaebi.megaliferootback.commission.repository.PayPaymentCommissionPolicyNumber2ByItemQdslRepository;
-import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingStoreMaster;
 import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingEmployeeMaster;
-import com.appdoggaebi.megaliferootback.system.repository.SyClosingStoreMasterQdslRepository;
-import com.appdoggaebi.megaliferootback.system.repository.SyClosingEmployeeMasterQdslRepository;
+import com.appdoggaebi.megaliferootback.system.service.ClosingDataCacheService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -39,8 +37,7 @@ public class CommissionPaymentService {
     private final PayPaymentCommissionPolicyNumber2ByItemQdslRepository payByPolicyRepository;
     private final CommissionDetailEmployeeQdslRepository commissionDetailEmployeeRepository;
     private final CommissionShareHolderQdslRepository commissionShareHolderRepository;
-    private final SyClosingStoreMasterQdslRepository syClosingStoreMasterRepository;
-    private final SyClosingEmployeeMasterQdslRepository syClosingEmployeeMasterRepository;
+    private final ClosingDataCacheService closingDataCacheService;
 
     // ──────────────────────────────────────────────────
     // 지급수수료(설계사별) - Pay_지급수수료_인명별항목
@@ -230,43 +227,12 @@ public class CommissionPaymentService {
     }
 
     /**
-     * 마감 스냅샷 기반 사원코드 조회
+     * 마감 스냅샷 기반 사원코드 조회 — ClosingDataCacheService 위임
      */
     private Set<String> getSnapshotEmpCodes(String storeCode, String performanceMonth) {
         if (!StringUtils.hasText(storeCode) || !StringUtils.hasText(performanceMonth)) return null;
-
-        List<SyClosingStoreMaster> closingStores = syClosingStoreMasterRepository.search(performanceMonth);
-        if (closingStores.isEmpty()) return null;
-
-        Map<String, String> storeToParent = new HashMap<>();
-        for (SyClosingStoreMaster s : closingStores) {
-            if (!"F".equals(s.getUseYn())) {
-                storeToParent.put(s.getStoreCode(), s.getDirectStoreCode());
-            }
-        }
-
-        Set<String> descendants = new HashSet<>();
-        Deque<String> queue = new ArrayDeque<>();
-        queue.add(storeCode);
-        while (!queue.isEmpty()) {
-            String cur = queue.poll();
-            if (!descendants.add(cur)) continue;
-            for (Map.Entry<String, String> entry : storeToParent.entrySet()) {
-                if (cur.equals(entry.getValue()) && !descendants.contains(entry.getKey())) {
-                    queue.add(entry.getKey());
-                }
-            }
-        }
-
-        if (descendants.isEmpty()) return null;
-
-        List<SyClosingEmployeeMaster> employees =
-                syClosingEmployeeMasterRepository.search(performanceMonth, descendants, null, null);
-        if (employees.isEmpty()) return null;
-
-        return employees.stream()
-                .map(SyClosingEmployeeMaster::getEmployeeCode)
-                .collect(Collectors.toSet());
+        Set<String> result = closingDataCacheService.getEmployeeCodesForMonth(storeCode, performanceMonth, true);
+        return result.isEmpty() ? null : result;
     }
 
     /**
@@ -378,21 +344,8 @@ public class CommissionPaymentService {
 
     private void enrichDetailEmployeeNames(List<Dto1_CommissionDetailEmployee> dtos) {
         if (dtos.isEmpty()) return;
-        String latestMonth = syClosingEmployeeMasterRepository.findMaxPerformanceMonth();
-        if (latestMonth == null) latestMonth = "202604";
-        Set<String> empCodes = dtos.stream()
-                .map(Dto1_CommissionDetailEmployee::getEmployeeCode)
-                .filter(Objects::nonNull)
-                .collect(Collectors.toSet());
-        List<String> codeList = new ArrayList<>(empCodes);
-        Map<String, SyClosingEmployeeMaster> empMap = new HashMap<>();
-        for (int i = 0; i < codeList.size(); i += 2000) {
-            List<String> chunk = codeList.subList(i, Math.min(i + 2000, codeList.size()));
-            syClosingEmployeeMasterRepository.search(latestMonth, null, chunk, null)
-                    .forEach(e -> empMap.put(e.getEmployeeCode(), e));
-        }
         for (Dto1_CommissionDetailEmployee dto : dtos) {
-            SyClosingEmployeeMaster emp = empMap.get(dto.getEmployeeCode());
+            SyClosingEmployeeMaster emp = closingDataCacheService.getEmployee(dto.getEmployeeCode());
             if (emp != null) {
                 dto.setEmployeeName(emp.getEmployeeName());
                 dto.setHeadquartersName(emp.getBusinessUnitName());  // 사업단명
@@ -407,41 +360,21 @@ public class CommissionPaymentService {
     }
 
     /**
-     * 관리자(팀장/센터장/지점장/본부장/유치자) 이름 enrichment
+     * 관리자(팀장/센터장/지점장/본부장/유치자) 이름 enrichment — 인메모리 캐시
      */
     private void enrichManagerNames(List<Dto1_CommissionDetailEmployee> dtos) {
         if (dtos.isEmpty()) return;
-        // 모든 관리자 코드 수집
-        Set<String> mgrCodes = new HashSet<>();
-        for (Dto1_CommissionDetailEmployee dto : dtos) {
-            if (dto.getTeamLeaderCode() != null) mgrCodes.add(dto.getTeamLeaderCode());
-            if (dto.getCenterLeaderCode() != null) mgrCodes.add(dto.getCenterLeaderCode());
-            if (dto.getBranchLeaderCode() != null) mgrCodes.add(dto.getBranchLeaderCode());
-            if (dto.getHeadquartersLeaderCode() != null) mgrCodes.add(dto.getHeadquartersLeaderCode());
-            if (dto.getRecruiterCode() != null) mgrCodes.add(dto.getRecruiterCode());
-        }
-        if (mgrCodes.isEmpty()) return;
-
-        String latestMonth = syClosingEmployeeMasterRepository.findMaxPerformanceMonth();
-        if (latestMonth == null) latestMonth = "202604";
-        List<String> codeList = new ArrayList<>(mgrCodes);
-        Map<String, SyClosingEmployeeMaster> mgrMap = new HashMap<>();
-        for (int i = 0; i < codeList.size(); i += 2000) {
-            List<String> chunk = codeList.subList(i, Math.min(i + 2000, codeList.size()));
-            syClosingEmployeeMasterRepository.search(latestMonth, null, chunk, null)
-                    .forEach(e -> mgrMap.put(e.getEmployeeCode(), e));
-        }
         for (Dto1_CommissionDetailEmployee dto : dtos) {
             SyClosingEmployeeMaster m;
-            m = mgrMap.get(dto.getTeamLeaderCode());
+            m = closingDataCacheService.getEmployee(dto.getTeamLeaderCode());
             if (m != null) dto.setTeamLeaderName(m.getEmployeeName());
-            m = mgrMap.get(dto.getCenterLeaderCode());
+            m = closingDataCacheService.getEmployee(dto.getCenterLeaderCode());
             if (m != null) dto.setCenterLeaderName(m.getEmployeeName());
-            m = mgrMap.get(dto.getBranchLeaderCode());
+            m = closingDataCacheService.getEmployee(dto.getBranchLeaderCode());
             if (m != null) dto.setBranchLeaderName(m.getEmployeeName());
-            m = mgrMap.get(dto.getHeadquartersLeaderCode());
+            m = closingDataCacheService.getEmployee(dto.getHeadquartersLeaderCode());
             if (m != null) dto.setHeadquartersLeaderName(m.getEmployeeName());
-            m = mgrMap.get(dto.getRecruiterCode());
+            m = closingDataCacheService.getEmployee(dto.getRecruiterCode());
             if (m != null) dto.setRecruiterName(m.getEmployeeName());
         }
     }

@@ -8,10 +8,9 @@ import com.appdoggaebi.megaliferootback.commission.domain.response.ResponseCommi
 import com.appdoggaebi.megaliferootback.commission.domain.response.ResponseCommissionSummaryEmployeePage;
 import com.appdoggaebi.megaliferootback.commission.repository.CommissionPaymentBranchDetailQdslRepository;
 import com.appdoggaebi.megaliferootback.commission.repository.CommissionSummaryEmployeeQdslRepository;
-import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingStoreMaster;
 import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingEmployeeMaster;
-import com.appdoggaebi.megaliferootback.system.repository.SyClosingStoreMasterQdslRepository;
 import com.appdoggaebi.megaliferootback.system.repository.SyClosingEmployeeMasterQdslRepository;
+import com.appdoggaebi.megaliferootback.system.service.ClosingDataCacheService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -29,8 +28,8 @@ public class TransferFundStatementService {
 
     private final CommissionSummaryEmployeeQdslRepository summaryRepository;
     private final CommissionPaymentBranchDetailQdslRepository branchDetailRepository;
-    private final SyClosingStoreMasterQdslRepository syClosingStoreMasterRepository;
     private final SyClosingEmployeeMasterQdslRepository syClosingEmployeeMasterRepository;
+    private final ClosingDataCacheService closingDataCacheService;
 
     /**
      * 배치명세 조회 (수수료지급_지사상세)
@@ -295,59 +294,25 @@ public class TransferFundStatementService {
     }
 
     /**
-     * SY_마감_점포마스터 BFS로 하위 점포코드 집합 반환
+     * 하위 점포코드 집합 — ClosingDataCacheService 위임
      */
     private Set<String> getClosingStoreDescendants(String storeCode, String performanceMonth) {
         if (storeCode == null || storeCode.isBlank() || performanceMonth == null) return Collections.emptySet();
-
-        List<SyClosingStoreMaster> closingStores = syClosingStoreMasterRepository.search(performanceMonth);
-        if (closingStores.isEmpty()) {
-            log.debug("마감 점포 스냅샷 없음 (월도={})", performanceMonth);
-            return Collections.emptySet();
-        }
-
-        Map<String, String> storeToParent = new HashMap<>();
-        for (SyClosingStoreMaster s : closingStores) {
-            if (!"F".equals(s.getUseYn())) {
-                storeToParent.put(s.getStoreCode(), s.getDirectStoreCode());
-            }
-        }
-
-        Set<String> descendants = new HashSet<>();
-        Deque<String> queue = new ArrayDeque<>();
-        queue.add(storeCode);
-        while (!queue.isEmpty()) {
-            String cur = queue.poll();
-            if (!descendants.add(cur)) continue;
-            for (Map.Entry<String, String> entry : storeToParent.entrySet()) {
-                if (cur.equals(entry.getValue()) && !descendants.contains(entry.getKey())) {
-                    queue.add(entry.getKey());
-                }
-            }
-        }
-        return descendants;
+        return closingDataCacheService.getAllChildStoreCodesForMonth(storeCode, performanceMonth);
     }
 
     /**
-     * 마감 스냅샷(SY_마감_사원마스터) 기반 사원코드 조회.
+     * 마감 스냅샷 기반 사원코드 조회 — ClosingDataCacheService 위임.
      * 수수료 정산은 퇴직자도 포함 (퇴직 전 수수료 정산 필요)
      */
     private Set<String> getSnapshotEmpCodes(String storeCode, String performanceMonth) {
-        Set<String> descendants = getClosingStoreDescendants(storeCode, performanceMonth);
-        if (descendants.isEmpty()) return null;
-
-        List<SyClosingEmployeeMaster> employees =
-                syClosingEmployeeMasterRepository.search(performanceMonth, descendants, null, null);
-
-        if (employees.isEmpty()) {
-            log.debug("마감 사원 스냅샷 없음 (월도={}, 점포수={}), 폴백", performanceMonth, descendants.size());
+        if (storeCode == null || storeCode.isBlank() || performanceMonth == null) return null;
+        Set<String> result = closingDataCacheService.getEmployeeCodesForMonth(storeCode, performanceMonth, true);
+        if (result.isEmpty()) {
+            log.debug("마감 사원 스냅샷 없음 (월도={}), 폴백", performanceMonth);
             return null;
         }
-
-        Set<String> result = employees.stream()
-                .map(SyClosingEmployeeMaster::getEmployeeCode)
-                .collect(Collectors.toSet());
-        log.info("[PERF-TRANSFER] 마감스냅샷 사원 {}명 (월도={}, 점포수={}, 퇴직포함)", result.size(), performanceMonth, descendants.size());
+        log.info("[PERF-TRANSFER] 마감스냅샷 사원 {}명 (월도={}, 퇴직포함)", result.size(), performanceMonth);
         return result;
     }
 }

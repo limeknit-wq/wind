@@ -13,15 +13,8 @@ import com.appdoggaebi.megaliferootback.auto.domain.response.ResponseAutoEndorse
 import com.appdoggaebi.megaliferootback.auto.repository.AutoContractMasterQdslRepository;
 import com.appdoggaebi.megaliferootback.auto.repository.AutoEndorsementQdslRepository;
 import com.appdoggaebi.megaliferootback.common.constants.InsuranceConstants;
-import com.appdoggaebi.megaliferootback.hr.domain.entity.Employee;
-import com.appdoggaebi.megaliferootback.hr.domain.entity.StoreMaster;
-import com.appdoggaebi.megaliferootback.hr.repository.EmployeeQdslRepository;
-import com.appdoggaebi.megaliferootback.hr.repository.StoreMasterQdslRepository;
-import com.appdoggaebi.megaliferootback.hr.service.OrganizationService;
 import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingEmployeeMaster;
-import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingStoreMaster;
-import com.appdoggaebi.megaliferootback.system.repository.SyClosingEmployeeMasterQdslRepository;
-import com.appdoggaebi.megaliferootback.system.repository.SyClosingStoreMasterQdslRepository;
+import com.appdoggaebi.megaliferootback.system.service.ClosingDataCacheService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -38,11 +31,7 @@ public class AutoContractService {
 
     private final AutoContractMasterQdslRepository autoContractMasterRepository;
     private final AutoEndorsementQdslRepository autoEndorsementRepository;
-    private final StoreMasterQdslRepository storeMasterRepository;
-    private final EmployeeQdslRepository employeeRepository;
-    private final OrganizationService organizationService;
-    private final SyClosingStoreMasterQdslRepository syClosingStoreMasterRepository;
-    private final SyClosingEmployeeMasterQdslRepository syClosingEmployeeMasterRepository;
+    private final ClosingDataCacheService closingDataCacheService;
 
     /**
      * 자동차 계약 목록 조회 (필터 조건 적용)
@@ -54,7 +43,7 @@ public class AutoContractService {
                                                    String contractStatus,
                                                    String contractorName,
                                                    String insuredName) {
-        // 조직필터 → 사원코드 집합
+        // 조직필터 → 사원코드 집합 (인메모리 캐시, 퇴직자 포함)
         Set<String> empCodes = resolveOrgEmployeeCodes(organizationCode);
         return autoContractMasterRepository.search(
                 contractDateFrom, contractDateTo,
@@ -309,7 +298,7 @@ public class AutoContractService {
 
         ResponseAutoContractViewPage response = new ResponseAutoContractViewPage();
         try {
-            // 1) 조직필터 → 사원코드 집합 (수금+설계 양쪽)
+            // 1) 조직필터 → 사원코드 집합 (인메모리 캐시, 퇴직자 포함)
             Set<String> orgEmpCodes = resolveOrgEmployeeCodes(organizationCode);
 
             // 2) QueryDSL 검색 (수금사원 OR 설계사원 양쪽 DB 레벨 필터)
@@ -321,42 +310,11 @@ public class AutoContractService {
                     insuranceType, contractNumber,
                     orgEmpCodes);
 
-            // 4) 사원코드 수집 → Employee 배치 조회
-            Set<String> empCodes = new HashSet<>();
-            for (AutoContractMaster e : entities) {
-                if (e.getCollectionEmployeeCode() != null) empCodes.add(e.getCollectionEmployeeCode());
-                if (e.getDesignEmployeeCode() != null) empCodes.add(e.getDesignEmployeeCode());
-            }
-            Map<String, Employee> empMap = new HashMap<>();
-            if (!empCodes.isEmpty()) {
-                employeeRepository.findByEmployeeCodeIn(empCodes).forEach(
-                        emp -> empMap.put(emp.getEmployeeCode(), emp));
-            }
-
-            // 5) 점포코드 수집 → StoreMaster 배치 조회
-            Set<String> storeCodes = new HashSet<>();
-            for (Employee emp : empMap.values()) {
-                if (emp.getStoreCode() != null) storeCodes.add(emp.getStoreCode());
-            }
-            Map<String, StoreMaster> storeMap = new HashMap<>();
-            if (!storeCodes.isEmpty()) {
-                storeMasterRepository.findAllById(storeCodes).forEach(
-                        s -> storeMap.put(s.getStoreCode(), s));
-            }
-
-            // 6) 보험사명/보험종목 매핑 (공통 상수)
+            // 3) 보험사명/보험종목 매핑 (공통 상수)
             Map<String, String> insurerNameMap = InsuranceConstants.INSURANCE_COMPANY_NAME_MAP;
             Map<String, String> insuranceTypeMap = InsuranceConstants.AUTO_INSURANCE_TYPE_MAP;
 
-            // 8) 조직계층 — SY_마감_사원마스터 최신 월도에서 사업단명/본부명/지점명 조회
-            String latestMonth = syClosingEmployeeMasterRepository.findMaxPerformanceMonth();
-            Map<String, com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingEmployeeMaster> closingEmpMap = new HashMap<>();
-            if (latestMonth != null && !empCodes.isEmpty()) {
-                syClosingEmployeeMasterRepository.search(latestMonth, null, empCodes, null)
-                        .forEach(ce -> closingEmpMap.put(ce.getEmployeeCode(), ce));
-            }
-
-            // 9) DTO 변환 + enrichment
+            // 4) DTO 변환 + enrichment (인메모리 캐시)
             List<DtoAutoContractView> dtoList = entities.stream().map(e -> {
                 DtoAutoContractView dto = DtoAutoContractView.fromEntity(e);
 
@@ -366,10 +324,9 @@ public class AutoContractService {
                 // 보험종목명
                 dto.setInsuranceTypeName(insuranceTypeMap.getOrDefault(e.getInsurance(), e.getInsurance()));
 
-                // 수금사원 enrichment + 조직계층 (마감 스냅샷 우선)
+                // 수금사원 enrichment + 조직계층 (인메모리 캐시)
                 String collCode = e.getCollectionEmployeeCode();
-                var closingColl = closingEmpMap.get(collCode);
-                Employee collEmp = empMap.get(collCode);
+                SyClosingEmployeeMaster closingColl = closingDataCacheService.getEmployee(collCode);
                 if (closingColl != null) {
                     dto.setCollectionEmployeeName(closingColl.getEmployeeName());
                     dto.setBusinessUnitName(closingColl.getBusinessUnitName());
@@ -377,14 +334,13 @@ public class AutoContractService {
                     dto.setBranchName(closingColl.getSubBranchName());
                     dto.setCenterName(closingColl.getName());
                     dto.setTeamName(closingColl.getTeamName());
-                } else if (collEmp != null) {
-                    dto.setCollectionEmployeeName(collEmp.getEmployeeName());
                 }
 
-                // 설계사원 enrichment
-                Employee desEmp = empMap.get(e.getDesignEmployeeCode());
-                if (desEmp != null) {
-                    dto.setDesignEmployeeName(desEmp.getEmployeeName());
+                // 설계사원 enrichment (인메모리 캐시)
+                String desCode = e.getDesignEmployeeCode();
+                SyClosingEmployeeMaster closingDes = closingDataCacheService.getEmployee(desCode);
+                if (closingDes != null) {
+                    dto.setDesignEmployeeName(closingDes.getEmployeeName());
                 }
 
                 return dto;
@@ -411,41 +367,13 @@ public class AutoContractService {
     }
 
     /**
-     * 조직필터 → SY_마감_사원마스터 최신 월도 기준 (퇴직자 포함)
+     * 조직필터 → 인메모리 캐시 기준 (퇴직자 포함)
      * 자동차 계약은 퇴직자 포함 전체가 필요 (퇴직자 제외 시 건수 부족)
      */
     private Set<String> resolveOrgEmployeeCodes(String storeCode) {
         if (storeCode == null || storeCode.isEmpty()) return null;
         try {
-            // 최신 월도
-            String latestMonth = syClosingEmployeeMasterRepository.findMaxPerformanceMonth();
-            if (latestMonth == null) return null;
-
-            // BFS 하위 점포
-            List<SyClosingStoreMaster> closingStores = syClosingStoreMasterRepository.search(latestMonth);
-            Map<String, String> storeToParent = new HashMap<>();
-            for (SyClosingStoreMaster s : closingStores) {
-                if (!"F".equals(s.getUseYn())) {
-                    storeToParent.put(s.getStoreCode(), s.getDirectStoreCode());
-                }
-            }
-            Set<String> descendants = new HashSet<>();
-            Deque<String> queue = new ArrayDeque<>();
-            queue.add(storeCode);
-            while (!queue.isEmpty()) {
-                String cur = queue.poll();
-                if (!descendants.add(cur)) continue;
-                for (Map.Entry<String, String> entry : storeToParent.entrySet()) {
-                    if (cur.equals(entry.getValue()) && !descendants.contains(entry.getKey())) {
-                        queue.add(entry.getKey());
-                    }
-                }
-            }
-
-            // 퇴직자 포함 — 사원코드만 프로젝션 조회 (엔티티 로드 없이 경량)
-            List<String> empCodeList = syClosingEmployeeMasterRepository
-                    .searchEmployeeCodesByDirectStore(latestMonth, descendants, null);
-            return new HashSet<>(empCodeList);
+            return closingDataCacheService.getEmployeeCodes(storeCode, true);
         } catch (Exception e) {
             log.error("resolveOrgEmployeeCodes 실패, 폴백(전체): {}", e.getMessage());
             return null;

@@ -19,9 +19,7 @@ import com.appdoggaebi.megaliferootback.system.service.ClosingDataCacheService;
 import com.appdoggaebi.megaliferootback.hr.domain.entity.Employee;
 
 import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingEmployeeMaster;
-import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingStoreMaster;
 import com.appdoggaebi.megaliferootback.system.repository.SyClosingEmployeeMasterQdslRepository;
-import com.appdoggaebi.megaliferootback.system.repository.SyClosingStoreMasterQdslRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -47,7 +45,6 @@ public class ContractClosingService {
     private final EmployeeQdslRepository employeeRepository;
     /** 조직 필터 공통 서비스 — ClosingDataCacheService (마감 스냅샷 캐시 기반) */
     private final ClosingDataCacheService closingDataCacheService;
-    private final SyClosingStoreMasterQdslRepository syClosingStoreMasterRepository;
     private final SyClosingEmployeeMasterQdslRepository syClosingEmployeeMasterRepository;
 
     /** 보험사명 캐시 (서버 시작 시 1회 로드) */
@@ -299,105 +296,32 @@ public class ContractClosingService {
     }
 
     /**
-     * 마감 스냅샷 테이블을 사용한 조직별 사원코드 조회.
-     * - 점포 계층: SY_마감_점포마스터 (해당 월도, 사용여부='Y')로 BFS
-     * - 사원 매핑: SY_마감_사원마스터 (해당 월도, 퇴직여부≠'Y')
-     * 스냅샷 데이터가 없거나 storeCode가 미지정이면 null 반환 (호출측에서 현재 사원 기준 폴백).
+     * 마감 스냅샷 기반 조직별 사원코드 조회 — ClosingDataCacheService 위임.
+     * contractDateFrom (YYYYMMDD) → performanceMonth (YYYYMM) 도출 후 특정 월도 조회.
+     * 퇴직자 포함 (신계약마감은 퇴직자도 포함해야 건수 일치).
      */
     private Set<String> getSnapshotEmpCodes(String storeCode, String contractDateFrom) {
         if (!StringUtils.hasText(storeCode) || !StringUtils.hasText(contractDateFrom)) return null;
-
-        // contractDateFrom (YYYYMMDD) → performanceMonth (YYYYMM)
         String normDate = contractDateFrom.replace("-", "");
         if (normDate.length() < 6) return null;
         String performanceMonth = normDate.substring(0, 6);
 
-        // 1. 마감 점포 스냅샷으로 BFS (사용여부='Y'인 점포만)
-        List<SyClosingStoreMaster> closingStores = syClosingStoreMasterRepository.search(performanceMonth);
-        if (closingStores.isEmpty()) {
-            log.debug("마감 점포 스냅샷 없음 (월도={}), 현재 사원 기준 폴백", performanceMonth);
+        Set<String> result = closingDataCacheService.getEmployeeCodesForMonth(storeCode, performanceMonth, true);
+        if (result.isEmpty()) {
+            log.debug("마감 스냅샷 사원 없음 (월도={}), 현재 사원 기준 폴백", performanceMonth);
             return null;
         }
-
-        // 점포 맵 구성 (storeCode → directStoreCode). 사용여부 값은 'T'/'F'로 저장됨
-        Map<String, String> storeToParent = new HashMap<>();
-        for (SyClosingStoreMaster s : closingStores) {
-            if (!"F".equals(s.getUseYn())) {
-                storeToParent.put(s.getStoreCode(), s.getDirectStoreCode());
-            }
-        }
-
-        // BFS로 하위 점포 코드 조회
-        Set<String> descendants = new HashSet<>();
-        Deque<String> queue = new ArrayDeque<>();
-        queue.add(storeCode);
-        while (!queue.isEmpty()) {
-            String cur = queue.poll();
-            if (!descendants.add(cur)) continue;
-            for (Map.Entry<String, String> entry : storeToParent.entrySet()) {
-                if (cur.equals(entry.getValue()) && !descendants.contains(entry.getKey())) {
-                    queue.add(entry.getKey());
-                }
-            }
-        }
-
-        if (descendants.isEmpty()) return null;
-
-        // 2. 해당 월도의 마감 사원 스냅샷에서 해당 점포 소속 사원 조회 (퇴직여부≠'Y')
-        List<SyClosingEmployeeMaster> employees =
-                syClosingEmployeeMasterRepository.search(performanceMonth, descendants, null, null);
-
-        if (employees.isEmpty()) {
-            log.debug("마감 사원 스냅샷 없음 (월도={}, 점포수={}), 현재 사원 기준 폴백", performanceMonth, descendants.size());
-            return null;
-        }
-
-        Set<String> result = employees.stream()
-                .map(SyClosingEmployeeMaster::getEmployeeCode)
-                .collect(Collectors.toSet());
-        log.debug("마감 스냅샷 사원 {} 명 (월도={}, 점포수={}, 해당월도 기준)", result.size(), performanceMonth, descendants.size());
+        log.debug("마감 스냅샷 사원 {} 명 (월도={}, 해당월도 기준)", result.size(), performanceMonth);
         return result;
     }
 
     /**
-     * SY_마감_사원마스터 최신 월도 기준으로 사원코드 해석
-     * (기존 Employee 덤프 대신 최신 스냅샷 사용 — CLAUDE.md 규칙)
+     * SY_마감_사원마스터 최신 월도 기준으로 사원코드 해석 — ClosingDataCacheService 인메모리 캐시.
+     * 재직만 (activeOnly=true).
      */
     private Set<String> getCurrentEmpCodes(String storeCode) {
         if (!StringUtils.hasText(storeCode)) return Collections.emptySet();
-        String latestMonth = syClosingEmployeeMasterRepository.findMaxPerformanceMonth();
-        if (latestMonth == null) return Collections.emptySet();
-
-        List<SyClosingStoreMaster> closingStores = syClosingStoreMasterRepository.search(latestMonth);
-        if (closingStores.isEmpty()) return Collections.emptySet();
-
-        Map<String, String> storeToParent = new HashMap<>();
-        for (SyClosingStoreMaster s : closingStores) {
-            if (!"F".equals(s.getUseYn())) {
-                storeToParent.put(s.getStoreCode(), s.getDirectStoreCode());
-            }
-        }
-
-        Set<String> descendants = new HashSet<>();
-        Deque<String> queue = new ArrayDeque<>();
-        queue.add(storeCode);
-        while (!queue.isEmpty()) {
-            String cur = queue.poll();
-            if (!descendants.add(cur)) continue;
-            for (Map.Entry<String, String> entry : storeToParent.entrySet()) {
-                if (cur.equals(entry.getValue()) && !descendants.contains(entry.getKey())) {
-                    queue.add(entry.getKey());
-                }
-            }
-        }
-        if (descendants.isEmpty()) return Collections.emptySet();
-
-        List<SyClosingEmployeeMaster> employees =
-                syClosingEmployeeMasterRepository.search(latestMonth, descendants, null, true);
-
-        return employees.stream()
-                .map(SyClosingEmployeeMaster::getEmployeeCode)
-                .collect(Collectors.toSet());
+        return closingDataCacheService.getEmployeeCodes(storeCode, false);
     }
 
     /**

@@ -10,9 +10,7 @@ import com.appdoggaebi.megaliferootback.compliance.domain.response.ResponseEduca
 import com.appdoggaebi.megaliferootback.compliance.repository.EducationQdslRepository;
 import com.appdoggaebi.megaliferootback.hr.domain.entity.StoreMaster;
 import com.appdoggaebi.megaliferootback.hr.repository.StoreMasterQdslRepository;
-import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingStoreMaster;
 import com.appdoggaebi.megaliferootback.system.repository.SyClosingEmployeeMasterQdslRepository;
-import com.appdoggaebi.megaliferootback.system.repository.SyClosingStoreMasterQdslRepository;
 import com.appdoggaebi.megaliferootback.system.service.ClosingDataCacheService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -28,7 +26,6 @@ public class EducationService {
 
     private final EducationQdslRepository educationQdslRepository;
     private final StoreMasterQdslRepository storeMasterRepository;
-    private final SyClosingStoreMasterQdslRepository syClosingStoreMasterRepository;
     private final ClosingDataCacheService closingDataCacheService;
     private final SyClosingEmployeeMasterQdslRepository syClosingEmployeeMasterQdslRepository;
 
@@ -259,7 +256,7 @@ public class EducationService {
 
     /**
      * 점포코드별 재적인원 계산.
-     * 해당 perfMonth의 SY_마감_점포마스터 BFS + SY_마감_사원마스터 DB GROUP BY COUNT.
+     * ClosingDataCacheService BFS + SY_마감_사원마스터 DB GROUP BY COUNT.
      */
     private Map<String, Long> calcHeadcountByStore(Set<String> branchStoreCodes, String perfMonth) {
         Map<String, Long> result = new HashMap<>();
@@ -267,12 +264,11 @@ public class EducationService {
             return result;
         }
 
-        // 1. 점포 트리 1회 로드 → 각 지점별 BFS (DB 조회 1번)
-        Map<String, List<String>> parentToChildren = buildStoreTree(perfMonth);
+        // 1. 각 지점별 하위 점포코드 (ClosingDataCacheService BFS)
         Map<String, Set<String>> branchDescendantsMap = new HashMap<>();
         Set<String> allDescendants = new HashSet<>();
         for (String branchCode : branchStoreCodes) {
-            Set<String> descendants = bfs(branchCode, parentToChildren);
+            Set<String> descendants = closingDataCacheService.getAllChildStoreCodesForMonth(branchCode, perfMonth);
             branchDescendantsMap.put(branchCode, descendants);
             allDescendants.addAll(descendants);
         }
@@ -296,39 +292,6 @@ public class EducationService {
         }
 
         return result;
-    }
-
-    /** SY_마감_점포마스터에서 해당 월도의 부모→자식 트리 구성 (1회 DB 조회) */
-    private Map<String, List<String>> buildStoreTree(String perfMonth) {
-        List<SyClosingStoreMaster> stores = syClosingStoreMasterRepository.search(perfMonth);
-        Map<String, List<String>> parentToChildren = new HashMap<>();
-        for (SyClosingStoreMaster s : stores) {
-            String parent = s.getDirectStoreCode();
-            if (parent != null && !parent.isEmpty()) {
-                parentToChildren.computeIfAbsent(parent, k -> new ArrayList<>()).add(s.getStoreCode());
-            }
-        }
-        return parentToChildren;
-    }
-
-    /** BFS로 하위 점포 코드 전체 탐색 (자기 자신 포함, DB 조회 없음) */
-    private Set<String> bfs(String root, Map<String, List<String>> parentToChildren) {
-        Set<String> visited = new LinkedHashSet<>();
-        Queue<String> queue = new LinkedList<>();
-        visited.add(root);
-        queue.add(root);
-        while (!queue.isEmpty()) {
-            String current = queue.poll();
-            List<String> children = parentToChildren.get(current);
-            if (children != null) {
-                for (String child : children) {
-                    if (visited.add(child)) {
-                        queue.add(child);
-                    }
-                }
-            }
-        }
-        return visited;
     }
 
     /** StoreMaster 3레벨 로드 (지점 → 본부 → 사업단) */
