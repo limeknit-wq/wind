@@ -51,7 +51,7 @@
 - **결제·포인트** (`fc/payment/*`, `fc/point/*`): 토스페이먼츠 결제위젯 v2 + Core API v1
   - PointCharge 플로우 완성(카드/간편결제/가상계좌/계좌이체), 가상계좌 웹훅 입금 처리 포함
   - 보안: amount 변조 방지(prepare vs confirm 비교), orderId UNIQUE+비관적 락, Idempotency-Key=orderId
-  - 라이브 전환: `secrets-fc.yml` 의 `fc.toss.secret-key` / `fc.toss.webhook-secret-key` + `.env.local` 의 `VITE_TOSS_CLIENT_KEY` 값만 교체
+  - 라이브 전환: 운영은 SSM `/megalife/beta/toss/*` 값만 교체, 로컬은 `secrets-fc.yml` + `.env.local` 의 `VITE_TOSS_CLIENT_KEY` (코드 변경 0건)
   - 자세한 흐름/체크리스트: 메모리 `reference_fc_payment_pattern.md`
 - **공통 인프라**:
   - `fc/security/*` — `@CurrentFcUser` 파라미터 어노테이션 + `FcUserContext`(noEmp, authority, isAdmin) + Resolver
@@ -59,6 +59,7 @@
   - `fc/common/FcS3CommonService` — keyPrefix로 도메인별 S3 분리(`notice/`, `inquiry/`)
 - 엔드포인트 prefix: **`/api/v1/fc/*`** (당초 후보 `/api/v1/planner/*`는 채택 안 함)
 - multipart/S3/권한 함정 메모: `~/.claude/.../memory/reference_fc_multipart_s3.md` 필독
+- **운영 시크릿은 SSM Parameter Store(`/megalife/beta/*`)에 일원화** — CODEF/Gemini/Maps/Toss 모두 SSM. 로컬은 `secrets-fc.yml`(gitignored). 자세한 매핑: 메모리 `reference_ssm_secrets_management.md`
 
 ## 프론트 작업 시 (★ 백엔드 작업 중 프론트도 손대게 될 때 필독)
 - 프론트 프로젝트: `/Users/jongwan/Desktop/my_project/megalife-front`
