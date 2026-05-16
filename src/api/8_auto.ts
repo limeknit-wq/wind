@@ -71,9 +71,12 @@ export const autoApi = {
   /** 비교견적 목록 조회 */
   getCompareList: (params?: {
     storeCode?: string;
+    dateFrom?: string;
+    dateTo?: string;
     vehicleNumber?: string;
     insuredName?: string;
     collectionEmployeeCode?: string;
+    insuranceType?: string;
   }) => apiClient.get<AutoBGGJ[]>('/v1/auto/compare', { params }),
 
   /** 비교견적 등록 */
