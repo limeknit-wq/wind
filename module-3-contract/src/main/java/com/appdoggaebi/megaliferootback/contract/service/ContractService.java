@@ -4,6 +4,7 @@ import com.appdoggaebi.megaliferootback.contract.domain.dto.*;
 import com.appdoggaebi.megaliferootback.contract.domain.entity.*;
 import com.appdoggaebi.megaliferootback.contract.domain.response.*;
 import com.appdoggaebi.megaliferootback.contract.repository.*;
+import com.querydsl.core.BooleanBuilder;
 import com.appdoggaebi.megaliferootback.commission.domain.entity.CommissionShareHolder;
 import com.appdoggaebi.megaliferootback.commission.repository.RichInsuranceCompanyByPaymentStandardQdslRepository;
 import com.appdoggaebi.megaliferootback.common.domain.entity.InsuranceProductBGSNameHOSMR;
@@ -136,27 +137,10 @@ public class ContractService {
     }
 
     /**
-     * 계약마스터 목록 조회 (다중 필터) — 사원코드 자체 해석
-     */
-    public List<ContractMaster> searchContractsAll(
-            String insuranceCompanyCode, String policyNumber,
-            String contractDateFrom, String contractDateTo,
-            String contractStatus, String contractorName, String insuredName,
-            String recruitEmployeeCode, String collectionEmployeeCode,
-            String contractType, String insuranceTypeCode, String productGroup,
-            String storeCode, String collectionStatus, String contractTransferType,
-            String managementMode) {
-        // managementMode 기본값 = "1" (수금사원) — MegaNet 기본 초기관리구분
-        if (!StringUtils.hasText(managementMode)) managementMode = "1";
-        Set<String> orgEmployeeCodes = getOrgEmpCodes(storeCode, contractDateFrom, contractDateTo, managementMode);
-        return searchContractsAll(insuranceCompanyCode, policyNumber,
-                contractDateFrom, contractDateTo, contractStatus, contractorName, insuredName,
-                recruitEmployeeCode, collectionEmployeeCode, contractType, insuranceTypeCode,
-                productGroup, collectionStatus, contractTransferType, null, null, managementMode, orgEmployeeCodes);
-    }
-
-    /**
-     * 계약마스터 목록 조회 (다중 필터) — 사원코드 외부 주입 (중복 해석 방지)
+     * 계약마스터 목록 조회 (다중 필터) — BooleanBuilder를 직접 조립하여 repository.search() 호출.
+     *
+     * @param orgEmployeeCodes null=조직필터 없음(전체), empty=결과없음, non-empty=청크 분할
+     * @param managementMode "1"=수금사원, "2"=모집사원, else=양쪽 OR
      */
     public List<ContractMaster> searchContractsAll(
             String insuranceCompanyCode, String policyNumber,
@@ -168,51 +152,29 @@ public class ContractService {
             String lastPaymentMonthFrom, String lastPaymentMonthTo,
             String managementMode, Set<String> orgEmployeeCodes) {
 
-        return contractMasterQdslRepository.searchAll(
-                insuranceCompanyCode, policyNumber, contractDateFrom, contractDateTo,
-                contractStatus, contractorName, insuredName,
-                recruitEmployeeCode, collectionEmployeeCode,
-                contractType, insuranceTypeCode, productGroup,
-                collectionStatus, contractTransferType,
-                lastPaymentMonthFrom, lastPaymentMonthTo,
-                managementMode, orgEmployeeCodes);
+        BooleanBuilder base = new BooleanBuilder()
+                .and(ContractMasterQdslRepository.insuranceCompanyCodeEq(insuranceCompanyCode))
+                .and(ContractMasterQdslRepository.policyNumberEq(policyNumber))
+                .and(ContractMasterQdslRepository.contractDateGoe(contractDateFrom))
+                .and(ContractMasterQdslRepository.contractDateLoe(contractDateTo))
+                .and(ContractMasterQdslRepository.contractStatusEq(contractStatus))
+                .and(ContractMasterQdslRepository.contractorNameLike(contractorName))
+                .and(ContractMasterQdslRepository.insuredNameLike(insuredName))
+                .and(ContractMasterQdslRepository.recruitEmployeeCodeEq(recruitEmployeeCode))
+                .and(ContractMasterQdslRepository.collectionEmployeeCodeEq(collectionEmployeeCode))
+                .and(ContractMasterQdslRepository.contractTypeEqOrNull(contractType))
+                .and(ContractMasterQdslRepository.insuranceTypeCodeFilter(insuranceTypeCode))
+                .and(ContractMasterQdslRepository.productGroupEq(productGroup))
+                .and(ContractMasterQdslRepository.collectionStatusEq(collectionStatus))
+                .and(ContractMasterQdslRepository.contractTransferTypeEq(contractTransferType))
+                .and(ContractMasterQdslRepository.lastPaymentMonthBetween(lastPaymentMonthFrom, lastPaymentMonthTo));
+
+        return contractMasterQdslRepository.search(base, orgEmployeeCodes, managementMode, 500);
     }
 
     /**
-     * 계약마스터_GA 목록 조회 (다중 필터) — 사원코드 자체 해석
+     * 계약마스터_GA 목록 조회 (다중 필터) — 사원코드 외부 주입.
      */
-    public List<ContractMasterGa> searchContractsGaAll(
-            String partnerCompany, String policyNumber,
-            String contractDateFrom, String contractDateTo,
-            String contractStatus, String contractor, String insured,
-            String recruitEmployeeCode, String collectionEmployeeCode,
-            String contractType, String insuranceTypeCode, String productCategory,
-            String storeCode, String paymentMethod, String managementMode) {
-        // managementMode 기본값 = "1" (수금사원) — MegaNet 기본 초기관리구분
-        if (!StringUtils.hasText(managementMode)) managementMode = "1";
-        Set<String> orgEmployeeCodes = getOrgEmpCodes(storeCode, contractDateFrom, contractDateTo, managementMode);
-        return searchContractsGaAll(partnerCompany, policyNumber,
-                contractDateFrom, contractDateTo, contractStatus, contractor, insured,
-                recruitEmployeeCode, collectionEmployeeCode, contractType, insuranceTypeCode,
-                productCategory, paymentMethod, managementMode, orgEmployeeCodes);
-    }
-
-    /**
-     * 계약마스터_GA 목록 조회 (다중 필터) — 사원코드 외부 주입 (중복 해석 방지)
-     */
-    public List<ContractMasterGa> searchContractsGaAll(
-            String partnerCompany, String policyNumber,
-            String contractDateFrom, String contractDateTo,
-            String contractStatus, String contractor, String insured,
-            String recruitEmployeeCode, String collectionEmployeeCode,
-            String contractType, String insuranceTypeCode, String productCategory,
-            String paymentMethod, String managementMode, Set<String> orgEmployeeCodes) {
-        return searchContractsGaAll(partnerCompany, policyNumber, contractDateFrom, contractDateTo,
-                contractStatus, contractor, insured, recruitEmployeeCode, collectionEmployeeCode,
-                contractType, insuranceTypeCode, productCategory, paymentMethod, managementMode,
-                orgEmployeeCodes, false);
-    }
-
     public List<ContractMasterGa> searchContractsGaAll(
             String partnerCompany, String policyNumber,
             String contractDateFrom, String contractDateTo,
@@ -338,7 +300,7 @@ public class ContractService {
                     contractStatus, contractorName, insuredName,
                     recruitEmployeeCode, collectionEmployeeCode,
                     contractType, insuranceTypeCode, productGroup,
-                    null, managementMode, orgEmpCodes);
+                    null, managementMode, orgEmpCodes, false);
             long t2 = System.currentTimeMillis();
             log.info("[PERF] searchContractsGaAll: {}ms, {}건", t2 - t1, gaResults.size());
 
@@ -1173,15 +1135,23 @@ public class ContractService {
             java.time.LocalDate now = java.time.LocalDate.now();
             String referenceMonth = String.format("%d%02d", now.getYear(), now.getMonthValue());
 
-            // QueryDSL 기반 조회 (Specification 대체)
+            // QueryDSL 기반 조회 — BooleanBuilder 직접 조립
             // contractMonthFrom/To → 계약일자 BETWEEN 필터
             // lastPaymentMonthFrom/To → 최종납입월도 BETWEEN 필터 (SAZ 검증 결과 실제 사용됨)
-            List<ContractMaster> results = contractMasterQdslRepository.searchOverdueLapsed(
-                    insuranceCompanyCode, insuranceTypeCode, policyNumber,
-                    contractMonthFrom, contractMonthTo,
-                    lastPaymentMonthFrom, lastPaymentMonthTo,
-                    contractorName, insuredName, employeeCode,
-                    orgEmployeeCodes);
+            BooleanBuilder base = new BooleanBuilder()
+                    .and(ContractMasterQdslRepository.insuranceCompanyCodeEq(insuranceCompanyCode))
+                    .and(ContractMasterQdslRepository.insuranceTypeCodeFilter(insuranceTypeCode))
+                    .and(ContractMasterQdslRepository.policyNumberEq(policyNumber))
+                    .and(ContractMasterQdslRepository.contractDateMonthBetween(contractMonthFrom, contractMonthTo))
+                    .and(ContractMasterQdslRepository.lastPaymentMonthBetween(lastPaymentMonthFrom, lastPaymentMonthTo))
+                    .and(ContractMasterQdslRepository.contractorNameLike(contractorName))
+                    .and(ContractMasterQdslRepository.insuredNameLike(insuredName))
+                    .and(ContractMasterQdslRepository.collectionEmployeeCodeEq(employeeCode));
+            base.and(ContractMasterQdslRepository.overdueLapsedViewConditions());
+
+            // 미유지: 수금사원코드만 사용 (모집사원코드 미사용) → managementMode="1"
+            List<ContractMaster> results = contractMasterQdslRepository.search(
+                    base, orgEmployeeCodes, "1", 2000);
 
             // 수납상태 계산 + 필터 (MegaNet 계약마스터_통계_미유지V VIEW 로직)
             // computeCollectionStatus() 내부에서 VIEW의 모든 조건 체크:

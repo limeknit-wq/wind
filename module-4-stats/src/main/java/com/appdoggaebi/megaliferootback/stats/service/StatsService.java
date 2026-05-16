@@ -1112,24 +1112,9 @@ public class StatsService {
     private Set<String> getOrgEmpCodesCurrent(String storeCode) {
         if (!StringUtils.hasText(storeCode)) return null;
 
-<<<<<<< HEAD
         // 캐시: 인메모리 BFS + storeToEmployeesMap 조회 (DB 없음)
         Set<String> empCodes = closingDataCacheService.getOrgEmployeeCodes(storeCode, true);
         log.info("getOrgEmpCodesCurrent(cache): storeCode={}, total={}", storeCode, empCodes.size());
-=======
-        // 점포 BFS만 캐시 (DB 없음), Employee는 직접 조회 (SP와 동일하게 현재 사원마스터 기준)
-        Set<String> descendantStores = closingDataCacheService.getOrgStoreCodes(storeCode);
-        if (descendantStores == null || descendantStores.isEmpty()) return null;
-
-        Set<String> empCodes = new HashSet<>();
-        List<Employee> byDirectStore = employeeRepository.findByDirectStoreIn(descendantStores);
-        byDirectStore.forEach(e -> empCodes.add(e.getEmployeeCode()));
-        List<Employee> byStoreCode = employeeRepository.findByStoreCodeIn(new ArrayList<>(descendantStores));
-        byStoreCode.forEach(e -> empCodes.add(e.getEmployeeCode()));
-
-        log.info("getOrgEmpCodesCurrent: storeCode={}, descendants={}, total={}",
-                storeCode, descendantStores.size(), empCodes.size());
->>>>>>> 3d4af7c348df7920d2b6c4bab0bf46ab6ebbe48e
         return empCodes.isEmpty() ? null : empCodes;
     }
 
