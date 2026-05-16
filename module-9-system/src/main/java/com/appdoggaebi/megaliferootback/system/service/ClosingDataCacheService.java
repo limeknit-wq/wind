@@ -21,7 +21,7 @@ import java.util.stream.Collectors;
  * 매 API 호출마다 반복되는 DB 조회를 제거한다.
  *
  * - 점포 ~6,000건, 사원 ~38,000건 (총 ~17MB)
- * - BFS 조직탐색 8곳 중복구현 → 이 서비스의 getAllChildStoreCodes() 하나로 통합
+ * - BFS 조직탐색 8곳 중복구현 → 이 서비스의 getOrgStoreCodes() 하나로 통합
  * - 갱신: 월 1회 마감 데이터 변경 시 refresh() 호출
  */
 @Slf4j
@@ -151,7 +151,8 @@ public class ClosingDataCacheService implements ClosingDataProvider {
      * 하위 점포코드 전체 (BFS) — 자기 자신 포함
      * 기존 8곳 중복 BFS 구현을 대체
      */
-    public Set<String> getAllChildStoreCodes(String storeCode) {
+    @Override
+    public Set<String> getOrgStoreCodes(String storeCode) {
         Set<String> result = new HashSet<>();
         if (storeCode == null) return result;
         Deque<String> queue = new ArrayDeque<>();
@@ -173,8 +174,9 @@ public class ClosingDataCacheService implements ClosingDataProvider {
      * 하위 조직 소속 사원코드 Set
      * @param includeRetired true=퇴직 포함, false=재직만
      */
-    public Set<String> getEmployeeCodes(String storeCode, boolean includeRetired) {
-        Set<String> descendants = getAllChildStoreCodes(storeCode);
+    @Override
+    public Set<String> getOrgEmployeeCodes(String storeCode, boolean includeRetired) {
+        Set<String> descendants = getOrgStoreCodes(storeCode);
         Set<String> result = new HashSet<>();
         for (String sc : descendants) {
             Set<String> emps = storeToEmployeesMap.getOrDefault(sc, Collections.emptySet());
@@ -192,8 +194,8 @@ public class ClosingDataCacheService implements ClosingDataProvider {
     }
 
     /** 하위 조직 소속 사원코드 (재직만) */
-    public Set<String> getEmployeeCodes(String storeCode) {
-        return getEmployeeCodes(storeCode, false);
+    public Set<String> getOrgEmployeeCodes(String storeCode) {
+        return getOrgEmployeeCodes(storeCode, false);
     }
 
     /** 사원 Map 전체 (배치 enrichment용) */
@@ -218,10 +220,10 @@ public class ClosingDataCacheService implements ClosingDataProvider {
      * 특정 월도의 하위 점포코드 (자기 자신 포함, BFS).
      * 캐시된 월도와 같으면 인메모리 캐시를 그대로 반환 (fast path).
      */
-    public Set<String> getAllChildStoreCodesForMonth(String storeCode, String performanceMonth) {
+    public Set<String> getOrgStoreCodesForMonth(String storeCode, String performanceMonth) {
         if (storeCode == null) return Collections.emptySet();
         if (performanceMonth == null || performanceMonth.equals(latestMonth)) {
-            return getAllChildStoreCodes(storeCode);
+            return getOrgStoreCodes(storeCode);
         }
         // DB 조회 → BFS
         Map<String, List<String>> ptc = buildParentToChildrenMap(performanceMonth);
@@ -232,12 +234,12 @@ public class ClosingDataCacheService implements ClosingDataProvider {
      * 특정 월도의 하위 조직 사원코드 Set (DB 조회).
      * 캐시된 월도와 같으면 인메모리 캐시를 그대로 반환 (fast path).
      */
-    public Set<String> getEmployeeCodesForMonth(String storeCode, String performanceMonth, boolean includeRetired) {
+    public Set<String> getOrgEmployeeCodesForMonth(String storeCode, String performanceMonth, boolean includeRetired) {
         if (storeCode == null) return Collections.emptySet();
         if (performanceMonth == null || performanceMonth.equals(latestMonth)) {
-            return getEmployeeCodes(storeCode, includeRetired);
+            return getOrgEmployeeCodes(storeCode, includeRetired);
         }
-        Set<String> descendants = getAllChildStoreCodesForMonth(storeCode, performanceMonth);
+        Set<String> descendants = getOrgStoreCodesForMonth(storeCode, performanceMonth);
         if (descendants.isEmpty()) return Collections.emptySet();
         List<String> empCodeList = closingEmployeeRepository
                 .searchEmployeeCodesByDirectStore(performanceMonth, descendants, includeRetired ? null : true);

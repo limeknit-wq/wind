@@ -298,7 +298,7 @@ public class TransferFundStatementService {
      */
     private Set<String> getClosingStoreDescendants(String storeCode, String performanceMonth) {
         if (storeCode == null || storeCode.isBlank() || performanceMonth == null) return Collections.emptySet();
-        return closingDataCacheService.getAllChildStoreCodesForMonth(storeCode, performanceMonth);
+        return closingDataCacheService.getOrgStoreCodesForMonth(storeCode, performanceMonth);
     }
 
     /**
@@ -307,7 +307,7 @@ public class TransferFundStatementService {
      */
     private Set<String> getSnapshotEmpCodes(String storeCode, String performanceMonth) {
         if (storeCode == null || storeCode.isBlank() || performanceMonth == null) return null;
-        Set<String> result = closingDataCacheService.getEmployeeCodesForMonth(storeCode, performanceMonth, true);
+        Set<String> result = closingDataCacheService.getOrgEmployeeCodesForMonth(storeCode, performanceMonth, true);
         if (result.isEmpty()) {
             log.debug("마감 사원 스냅샷 없음 (월도={}), 폴백", performanceMonth);
             return null;

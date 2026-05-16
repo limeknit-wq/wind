@@ -31,9 +31,9 @@ public class SanctionService {
         return sanctionQdslRepository.findById(serialNumber);
     }
 
-    private Set<String> resolveEmpCodes(String storeCode) {
+    private Set<String> getOrgEmpCodes(String storeCode) {
         if (storeCode == null || storeCode.isEmpty()) return null;
-        return closingDataCacheService.getEmployeeCodes(storeCode);
+        return closingDataCacheService.getOrgEmployeeCodes(storeCode);
     }
 
     public List<RiskGGSanctionRegistrationManagement> searchSanctions(
@@ -42,7 +42,7 @@ public class SanctionService {
         String normStart = startDate != null ? startDate.replace("-", "") : null;
         String normEnd = endDate != null ? endDate.replace("-", "") : null;
 
-        Set<String> empCodes = resolveEmpCodes(storeCode);
+        Set<String> empCodes = getOrgEmpCodes(storeCode);
         List<RiskGGSanctionRegistrationManagement> all = sanctionQdslRepository.search(
                 employeeCode, sanctionCategory, normStart, normEnd, empCodes);
         return all;

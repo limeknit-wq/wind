@@ -44,7 +44,7 @@ public class AutoContractService {
                                                    String contractorName,
                                                    String insuredName) {
         // 조직필터 → 사원코드 집합 (인메모리 캐시, 퇴직자 포함)
-        Set<String> empCodes = resolveOrgEmployeeCodes(organizationCode);
+        Set<String> empCodes = getOrgEmpCodes(organizationCode);
         return autoContractMasterRepository.search(
                 contractDateFrom, contractDateTo,
                 insuranceCompanyCode, contractStatus,
@@ -299,7 +299,7 @@ public class AutoContractService {
         ResponseAutoContractViewPage response = new ResponseAutoContractViewPage();
         try {
             // 1) 조직필터 → 사원코드 집합 (인메모리 캐시, 퇴직자 포함)
-            Set<String> orgEmpCodes = resolveOrgEmployeeCodes(organizationCode);
+            Set<String> orgEmpCodes = getOrgEmpCodes(organizationCode);
 
             // 2) QueryDSL 검색 (수금사원 OR 설계사원 양쪽 DB 레벨 필터)
             List<AutoContractMaster> entities = autoContractMasterRepository.search(
@@ -370,12 +370,12 @@ public class AutoContractService {
      * 조직필터 → 인메모리 캐시 기준 (퇴직자 포함)
      * 자동차 계약은 퇴직자 포함 전체가 필요 (퇴직자 제외 시 건수 부족)
      */
-    private Set<String> resolveOrgEmployeeCodes(String storeCode) {
+    private Set<String> getOrgEmpCodes(String storeCode) {
         if (storeCode == null || storeCode.isEmpty()) return null;
         try {
-            return closingDataCacheService.getEmployeeCodes(storeCode, true);
+            return closingDataCacheService.getOrgEmployeeCodes(storeCode, true);
         } catch (Exception e) {
-            log.error("resolveOrgEmployeeCodes 실패, 폴백(전체): {}", e.getMessage());
+            log.error("getOrgEmpCodes 실패, 폴백(전체): {}", e.getMessage());
             return null;
         }
     }

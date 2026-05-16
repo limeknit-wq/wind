@@ -28,7 +28,7 @@ public class CommissionExceptionController {
         // 조직 필터: SY_마감_사원마스터 기반 사원코드 Set
         Set<String> orgEmployeeCodes = null;
         if (storeCode != null && !storeCode.isEmpty() && performanceMonth != null && !performanceMonth.isEmpty()) {
-            orgEmployeeCodes = resolveEmployeeCodesByClosingSnapshot(storeCode, performanceMonth);
+            orgEmployeeCodes = getEmpCodesBySnapshot(storeCode, performanceMonth);
         }
 
         List<Map<String, Object>> results = new ArrayList<>();
@@ -74,7 +74,7 @@ public class CommissionExceptionController {
         return GenericPageResponse.success(results, (long) results.size(), 1, results.size(), 0);
     }
 
-    private Set<String> resolveEmployeeCodesByClosingSnapshot(String storeCode, String performanceMonth) {
-        return closingDataCacheService.getEmployeeCodesForMonth(storeCode, performanceMonth, true);
+    private Set<String> getEmpCodesBySnapshot(String storeCode, String performanceMonth) {
+        return closingDataCacheService.getOrgEmployeeCodesForMonth(storeCode, performanceMonth, true);
     }
 }

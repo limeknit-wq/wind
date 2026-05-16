@@ -454,6 +454,6 @@ public class AccountTransferService {
      * BFS로 하위 조직 코드 전체 조회 (FP입금계좌 등 기존 메서드용)
      */
     private Set<String> findDescendantStoreCodes(String parentStoreCode) {
-        return closingDataCacheService.getAllChildStoreCodes(parentStoreCode);
+        return closingDataCacheService.getOrgStoreCodes(parentStoreCode);
     }
 }

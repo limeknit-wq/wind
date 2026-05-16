@@ -127,7 +127,7 @@ public class FcNoticeService {
                 req.title().trim(),
                 req.content(),
                 authorEmployeeCode,
-                resolveDepartment(authorEmployeeCode)
+                getDepartment(authorEmployeeCode)
         );
         notice = noticeRepository.save(notice);
         uploadAndSaveFiles(notice.getId(), newFiles);
@@ -207,7 +207,7 @@ public class FcNoticeService {
      * 사원코드 → 표시용 부서명 임시 매핑.
      * 정식 구현은 사원마스터 lookup으로 교체 예정 (현재 사원마스터에 한글성명 컬럼 없음 이슈 있음).
      */
-    private static String resolveDepartment(String noEmp) {
+    private static String getDepartment(String noEmp) {
         if (noEmp == null) return "설계사";
         return switch (noEmp) {
             case "FCADMIN" -> "FC관리팀";

@@ -13,7 +13,7 @@ import java.util.Set;
  * <pre>
  *   1. 프론트: OrgFilter에서 4단계 중 가장 하위의 선택값(storeCode)을 API에 전달
  *   2. 컨트롤러: @RequestParam storeCode를 서비스에 전달
- *   3. 서비스: orgFilterService.resolveEmployeeCodesByStoreCode(storeCode) 호출
+ *   3. 서비스: orgFilterService.getOrgEmployeeCodes(storeCode) 호출
  *   4. JPA Specification에 .and(employeeCodeIn(orgEmployeeCodes)) 추가
  * </pre>
  *
@@ -23,7 +23,7 @@ import java.util.Set;
  *   private final OrgFilterService orgFilterService;
  *
  *   // 2. 조직 필터 적용
- *   Set<String> orgEmployeeCodes = orgFilterService.resolveEmployeeCodesByStoreCode(storeCode);
+ *   Set<String> orgEmployeeCodes = orgFilterService.getOrgEmployeeCodes(storeCode);
  *
  *   Specification<MyEntity> spec = Specification
  *       .where(MySpecification.someFilter(value))
@@ -60,7 +60,7 @@ public interface OrgFilterService {
      * @param storeCode 기준 점포코드 (OrgFilter에서 선택된 값)
      * @return 해당 조직 + 하위 조직의 점포코드 Set. storeCode가 null/빈값이면 빈 Set 반환
      */
-    Set<String> findAllChildStoreCodes(String storeCode);
+    Set<String> getOrgStoreCodes(String storeCode);
 
     /**
      * storeCode 기준 해당 조직 + 모든 하위 조직 소속 사원코드 Set 반환
@@ -82,5 +82,5 @@ public interface OrgFilterService {
      * @param storeCode 기준 점포코드 (OrgFilter에서 선택된 값)
      * @return 사원코드 Set 또는 null (null = 필터 미적용)
      */
-    Set<String> resolveEmployeeCodesByStoreCode(String storeCode);
+    Set<String> getOrgEmployeeCodes(String storeCode);
 }

@@ -76,7 +76,7 @@ public class CollectionService {
             // 마감 스냅샷 + 현재 Employee 합집합 (수금이관 대응 패턴)
             Set<String> orgEmpCodes = null;
             if (StringUtils.hasText(storeCode)) {
-                orgEmpCodes = resolveCollectionOrgEmpCodes(storeCode, dateFrom);
+                orgEmpCodes = getCollectionOrgEmpCodes(storeCode, dateFrom);
                 if (orgEmpCodes != null && orgEmpCodes.isEmpty()) {
                     response.setResult(true);
                     response.setMessage("조회 성공");
@@ -352,7 +352,7 @@ public class CollectionService {
      * 수금계약조회 조직 필터: 마감 스냅샷 + 현재 Employee 합집합 (수금이관 대응)
      * 수금사원은 마감 스냅샷 사원코드 + 현재 closingDataCacheService 사원코드의 합집합 사용
      */
-    private Set<String> resolveCollectionOrgEmpCodes(String storeCode, String dateFrom) {
+    private Set<String> getCollectionOrgEmpCodes(String storeCode, String dateFrom) {
         if (!StringUtils.hasText(storeCode)) return null;
         long t0 = System.currentTimeMillis();
 
@@ -371,7 +371,7 @@ public class CollectionService {
             result = currentCodes;
         }
 
-        log.info("[PERF] resolveCollectionOrgEmpCodes: {}ms, snapshot={}, current={}, merged={}",
+        log.info("[PERF] getCollectionOrgEmpCodes: {}ms, snapshot={}, current={}, merged={}",
                 System.currentTimeMillis() - t0,
                 snapshotCodes != null ? snapshotCodes.size() : "null",
                 currentCodes.size(), result.size());
@@ -389,7 +389,7 @@ public class CollectionService {
         if (normDate.length() < 6) return null;
         String performanceMonth = normDate.substring(0, 6);
 
-        Set<String> result = closingDataCacheService.getEmployeeCodesForMonth(storeCode, performanceMonth, false);
+        Set<String> result = closingDataCacheService.getOrgEmployeeCodesForMonth(storeCode, performanceMonth, false);
         if (result.isEmpty()) {
             log.debug("마감 스냅샷 사원 없음 (월도={}), 현재 사원 기준 폴백", performanceMonth);
             return null;
@@ -404,7 +404,7 @@ public class CollectionService {
      */
     private Set<String> getCurrentEmpCodes(String storeCode) {
         if (!StringUtils.hasText(storeCode)) return Collections.emptySet();
-        return closingDataCacheService.getEmployeeCodes(storeCode, false);
+        return closingDataCacheService.getOrgEmployeeCodes(storeCode, false);
     }
 
     private String firstNonEmpty(String... values) {

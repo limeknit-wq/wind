@@ -45,9 +45,9 @@ public class HrGenericController {
             @RequestParam(required = false) String assetNumber,
             @RequestParam(required = false) String status) {
         Set<String> descendantCodes = (storeCode != null && !storeCode.isEmpty())
-                ? organizationService.findAllChildStoreCodes(storeCode) : null;
+                ? organizationService.getOrgStoreCodes(storeCode) : null;
         Set<String> empCodes = (storeCode != null && !storeCode.isEmpty())
-                ? organizationService.resolveEmployeeCodesByStoreCode(storeCode) : null;
+                ? organizationService.getOrgEmployeeCodes(storeCode) : null;
         List<StoreAssetEquipmentManagementBusinessD> list = equipmentRepository.search(
                 descendantCodes, empCodes, category, categoryDetail, categoryDetail2, item, assetNumber, status);
         List<Map<String, Object>> enriched = organizationService.enrichEquipmentList(list);
@@ -277,7 +277,7 @@ public class HrGenericController {
             @RequestParam(required = false) String startDate,
             @RequestParam(required = false) String endDate) {
         Set<String> descendantCodes = (storeCode != null && !storeCode.isEmpty())
-                ? organizationService.findAllChildStoreCodes(storeCode) : null;
+                ? organizationService.getOrgStoreCodes(storeCode) : null;
         String normFrom = startDate != null ? startDate.replace("-", "") : null;
         String normTo = endDate != null ? endDate.replace("-", "") : null;
         var list = rentRepository.search(descendantCodes, normFrom, normTo);
@@ -367,7 +367,7 @@ public class HrGenericController {
             @RequestParam(required = false) String storeCode) {
         List<com.appdoggaebi.megaliferootback.hr.domain.entity.EmployeeOMEducationManagement> allResults;
         if (storeCode != null && !storeCode.isEmpty()) {
-            Set<String> empCodes = organizationService.resolveEmployeeCodesByStoreCode(storeCode);
+            Set<String> empCodes = organizationService.getOrgEmployeeCodes(storeCode);
             if (empCodes != null && !empCodes.isEmpty()) {
                 allResults = mandatoryEducationRepository.findByEmployeeCodeIn(empCodes);
             } else {
@@ -473,7 +473,7 @@ public class HrGenericController {
         // 조직필터: storeCode가 있으면 하위 점포 필터
         Set<String> descendantCodes = null;
         if (storeCode != null && !storeCode.isEmpty()) {
-            descendantCodes = organizationService.findAllChildStoreCodes(storeCode);
+            descendantCodes = organizationService.getOrgStoreCodes(storeCode);
         }
 
         // StoreMaster enrichment

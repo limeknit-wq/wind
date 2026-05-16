@@ -128,7 +128,7 @@ public class EmployeeQdslRepository {
 
         // 날짜 필터
         if (StringUtils.hasText(dateField)) {
-            StringPath datePath = resolveDatePath(dateField);
+            StringPath datePath = getDatePath(dateField);
             if (datePath != null) {
                 base.and(checkDateGte(datePath, dateFrom));
                 base.and(checkDateLte(datePath, dateTo));
@@ -280,7 +280,7 @@ public class EmployeeQdslRepository {
     // ======================== 유틸 ========================
 
     /** dateField 문자열 → QEmployee StringPath 변환 */
-    private StringPath resolveDatePath(String dateField) {
+    private StringPath getDatePath(String dateField) {
         if (dateField == null) return null;
         return switch (dateField) {
             case "joinDate" -> employee.joinDate;

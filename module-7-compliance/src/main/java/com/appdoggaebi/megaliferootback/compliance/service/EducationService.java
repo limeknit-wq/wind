@@ -129,7 +129,7 @@ public class EducationService {
 
             // 3) 조직 필터: ClosingDataCacheService의 인메모리 BFS → Repository IN절
             if (storeCode != null && !storeCode.isEmpty()) {
-                Set<String> descendantStoreCodes = closingDataCacheService.getAllChildStoreCodes(storeCode);
+                Set<String> descendantStoreCodes = closingDataCacheService.getOrgStoreCodes(storeCode);
                 // 이미 조회된 details를 재조회 (storeCodes IN 조건 추가)
                 List<Integer> masterIds = new ArrayList<>(masterMap.keySet());
                 details = educationQdslRepository.searchDetails(masterIds, descendantStoreCodes);
@@ -268,7 +268,7 @@ public class EducationService {
         Map<String, Set<String>> branchDescendantsMap = new HashMap<>();
         Set<String> allDescendants = new HashSet<>();
         for (String branchCode : branchStoreCodes) {
-            Set<String> descendants = closingDataCacheService.getAllChildStoreCodesForMonth(branchCode, perfMonth);
+            Set<String> descendants = closingDataCacheService.getOrgStoreCodesForMonth(branchCode, perfMonth);
             branchDescendantsMap.put(branchCode, descendants);
             allDescendants.addAll(descendants);
         }

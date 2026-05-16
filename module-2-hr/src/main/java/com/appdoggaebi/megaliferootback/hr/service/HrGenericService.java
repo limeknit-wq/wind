@@ -60,7 +60,7 @@ public class HrGenericService {
             Pageable pageable) {
 
         // 조직필터 → DB 레벨 (registerEmployeeCode IN)
-        Set<String> orgEmpCodes = resolveOrgEmployeeCodes(storeCode);
+        Set<String> orgEmpCodes = getOrgEmpCodes(storeCode);
         List<EmployeeTransferManagement> allResults = transferRepository.search(employeeCode, progressStatus, startDate, endDate, orgEmpCodes);
 
         // 페이징 적용
@@ -135,7 +135,7 @@ public class HrGenericService {
             Pageable pageable) {
 
         // 1) 조직필터 사원코드 → DB 레벨 전달
-        Set<String> orgEmpCodes = resolveOrgEmployeeCodes(storeCode);
+        Set<String> orgEmpCodes = getOrgEmpCodes(storeCode);
         List<EmployeeHChJManagement> allResults = dismissalRepository.search(employeeCode, processingStatus, startDate, endDate, orgEmpCodes);
 
         // 3) 수동 페이징
@@ -162,7 +162,7 @@ public class HrGenericService {
             row.put("employeeCode", d.getEmployeeCode());
             row.put("employeeName", emp != null ? emp.getEmployeeName() : "");
             row.put("rankCode", emp != null ? emp.getRankCode() : "");
-            row.put("storeName", resolveStoreName(storeMap, emp != null ? emp.getStoreCode() : null));
+            row.put("storeName", getStoreName(storeMap, emp != null ? emp.getStoreCode() : null));
             row.put("requestDate", d.getApplication());
             row.put("dismissalDate", d.getColUnnamed2());
             row.put("processingStatus", d.getProcessingStatus());
@@ -252,7 +252,7 @@ public class HrGenericService {
 
         // 3) 조직필터: Java에서 필터링 (BFS + IN절 회피)
         if (isNotBlank(storeCode)) {
-            Set<String> descendantCodes = organizationService.findAllChildStoreCodes(storeCode);
+            Set<String> descendantCodes = organizationService.getOrgStoreCodes(storeCode);
             allResults = allResults.stream().filter(e -> {
                 Employee emp = empMap.get(e.getEmployeeCode());
                 if (emp == null) return false;
@@ -351,7 +351,7 @@ public class HrGenericService {
             String startDate, String endDate, String storeCode,
             Pageable pageable) {
 
-        Page<EmployeeHBJOOEmployee> page = candidateRepository.search(startDate, endDate, isNotBlank(storeCode) ? organizationService.findAllChildStoreCodes(storeCode) : null, pageable);
+        Page<EmployeeHBJOOEmployee> page = candidateRepository.search(startDate, endDate, isNotBlank(storeCode) ? organizationService.getOrgStoreCodes(storeCode) : null, pageable);
 
         Set<String> storeCodes = new HashSet<>();
         Set<String> empCodes2 = new HashSet<>();
@@ -448,7 +448,7 @@ public class HrGenericService {
         // 3) Java 레벨 필터: 조직, 사원구분, 협회고유번호
         Set<String> descendantCodes = null;
         if (isNotBlank(storeCode)) {
-            descendantCodes = organizationService.findAllChildStoreCodes(storeCode);
+            descendantCodes = organizationService.getOrgStoreCodes(storeCode);
         }
         final Set<String> finalDescendantCodes = descendantCodes;
 
@@ -621,7 +621,7 @@ public class HrGenericService {
         String buName = "", hqName = "", brName = "";
         if (dismissedEmp != null && isNotBlank(dismissedEmp.getDirectStore())) {
             Map<String, StoreMaster> storeMap = loadStoresWithAncestors(Set.of(dismissedEmp.getDirectStore()));
-            String[] hierarchy = resolveStoreHierarchy(storeMap, dismissedEmp.getDirectStore());
+            String[] hierarchy = getStoreHierarchy(storeMap, dismissedEmp.getDirectStore());
             buName = hierarchy[0];
             hqName = hierarchy[1];
             brName = hierarchy[2];
@@ -749,7 +749,7 @@ public class HrGenericService {
         // 3) 조직 필터: Java에서 필터링
         final Set<String> descendantCodes;
         if (isNotBlank(storeCode)) {
-            descendantCodes = organizationService.findAllChildStoreCodes(storeCode);
+            descendantCodes = organizationService.getOrgStoreCodes(storeCode);
         } else {
             descendantCodes = null;
         }
@@ -906,7 +906,7 @@ public class HrGenericService {
         List<EmployeeOSOJP> schedules = osojpRepository.search(insuranceCompanyCode, startDate, endDate);
 
         // 2. 조직필터 (storeCode가 있으면 해당 조직 소속 사원만 카운트)
-        Set<String> orgEmpCodes = isNotBlank(storeCode) ? resolveOrgEmployeeCodes(storeCode) : null;
+        Set<String> orgEmpCodes = isNotBlank(storeCode) ? getOrgEmpCodes(storeCode) : null;
 
         // 3. 일련번호로 사원_보험사소속이동상세 COUNT GROUP BY (전체 로드 대신 집계만)
         Set<Integer> serialNumbers = schedules.stream()
@@ -976,7 +976,7 @@ public class HrGenericService {
         // storeCode BFS → 마스터 일련번호→점포코드 매핑 (조직 enrichment용)
         final Map<Integer, String> masterSerialToStoreCode;
         if (isNotBlank(storeCode)) {
-            Set<String> descendantCodes = organizationService.findAllChildStoreCodes(storeCode);
+            Set<String> descendantCodes = organizationService.getOrgStoreCodes(storeCode);
             masterSerialToStoreCode = insuranceBranchCodeMasterRepository.searchByStoreDescendants(descendantCodes).stream()
                     .collect(Collectors.toMap(
                             StoreInsuranceCompanySubBranchCodeApplicationMaster::getSerialNumber,
@@ -1042,9 +1042,9 @@ public class HrGenericService {
             String sc = serialStoreMap.get(d.getApplicationSerialNumber());
             StoreMaster store = isNotBlank(sc) ? storeMap.get(sc) : null;
             if (store != null) {
-                row.put("businessUnitName", resolveStoreName(orgMap, store.getBusinessUnitCode()));
-                row.put("headquartersName", resolveStoreName(orgMap, store.getHeadquartersCode()));
-                row.put("branchName", resolveStoreName(orgMap, store.getBranchCode()));
+                row.put("businessUnitName", getStoreName(orgMap, store.getBusinessUnitCode()));
+                row.put("headquartersName", getStoreName(orgMap, store.getHeadquartersCode()));
+                row.put("branchName", getStoreName(orgMap, store.getBranchCode()));
                 row.put("registrationCode", store.getAssociationBranchNumber());
                 row.put("phoneNumber", store.getPhoneNumber());
                 row.put("faxNumber", store.getFaxNumber());
@@ -1084,7 +1084,7 @@ public class HrGenericService {
             String certificateType, String status,
             String publishedYn, String issueEmployeeCode, String issueEmployeeName) {
 
-        final Set<String> orgEmployeeCodes = resolveOrgEmployeeCodes(storeCode);
+        final Set<String> orgEmployeeCodes = getOrgEmpCodes(storeCode);
 
         List<EmployeeJNameSIssueApplication> allResults = certificateRepository.search(orgEmployeeCodes, startDate, endDate, certificateType, status, publishedYn, issueEmployeeCode, issueEmployeeName);
 
@@ -1158,7 +1158,7 @@ public class HrGenericService {
             String storeCode, String startDate, String endDate,
             String status, String employeeCode) {
 
-        final Set<String> orgEmployeeCodes = resolveOrgEmployeeCodes(storeCode);
+        final Set<String> orgEmployeeCodes = getOrgEmpCodes(storeCode);
 
         List<EmployeeBODocumentApplication> allResults = corpDocsRepository.search(startDate, endDate, status, employeeCode, orgEmployeeCodes);
 
@@ -1232,7 +1232,7 @@ public class HrGenericService {
             String enrollmentMethod, String category,
             String employeeCode, String employeeName) {
 
-        final Set<String> orgEmployeeCodes = resolveOrgEmployeeCodes(storeCode);
+        final Set<String> orgEmployeeCodes = getOrgEmpCodes(storeCode);
         final int tab = parseTabIndex(tabIndex);
 
         List<EmployeeJInfoJ> allResults = guaranteeRepository.search(tab, startDate, endDate, status, contractStatus, enrollmentMethod, category, employeeCode, orgEmployeeCodes);
@@ -1265,7 +1265,7 @@ public class HrGenericService {
                     : null;
 
             // 조직 계층
-            String[] hierarchy = resolveStoreHierarchy(storeMap, empStoreCode);
+            String[] hierarchy = getStoreHierarchy(storeMap, empStoreCode);
             row.put("businessUnitName", hierarchy[0]);
             row.put("headquartersName", hierarchy[1]);
             row.put("branchName", hierarchy[2]);
@@ -1333,7 +1333,7 @@ public class HrGenericService {
             String registrationCategory, String employeeCode, String processingStatus) {
 
         final Set<String> orgEmployeeCodes = (isNotBlank(storeCode) && !"0000000000".equals(storeCode) && !"0000000010".equals(storeCode))
-                ? resolveOrgEmployeeCodes(storeCode) : null;
+                ? getOrgEmpCodes(storeCode) : null;
 
         List<EmployeeAgentGDJ> results = sealLedgerRepository.search(registrationCategory, employeeCode, processingStatus, startDate, endDate, orgEmployeeCodes);
 
@@ -1357,7 +1357,7 @@ public class HrGenericService {
             String empStoreCode = emp != null
                     ? (isNotBlank(emp.getDirectStore()) ? emp.getDirectStore() : emp.getStoreCode())
                     : null;
-            String[] hierarchy = resolveStoreHierarchy(allStores, empStoreCode);
+            String[] hierarchy = getStoreHierarchy(allStores, empStoreCode);
 
             row.put("serialNumber", s.getSerialNumber());
             row.put("registrationCategory", s.getRegistrationCategory());
@@ -1462,7 +1462,7 @@ public class HrGenericService {
         return rows.stream().map(r -> {
             Map<String, Object> row = new LinkedHashMap<>();
             String empStore = r[7] != null ? r[7].toString().trim() : null;
-            String[] hierarchy = resolveStoreHierarchy(allStores, empStore);
+            String[] hierarchy = getStoreHierarchy(allStores, empStore);
             row.put("businessUnitName", hierarchy[0]);
             row.put("headquartersName", hierarchy[1]);
             row.put("branchName", hierarchy[2]);
@@ -1489,7 +1489,7 @@ public class HrGenericService {
         final String dbContractStatus = reverseMapContractStatus(contractStatus);
         final String dbEnrollmentMethod = reverseMapEnrollmentMethod(enrollmentMethod);
 
-        final Set<String> orgEmployeeCodes = resolveOrgEmployeeCodes(storeCode);
+        final Set<String> orgEmployeeCodes = getOrgEmpCodes(storeCode);
 
         List<EmployeeJInfoJ> allResults = guaranteeRepository.searchGuaranteeHistory(dbContractStatus, dbEnrollmentMethod, orgEmployeeCodes);
 
@@ -1525,7 +1525,7 @@ public class HrGenericService {
             String empStoreCode = emp != null
                     ? (isNotBlank(emp.getDirectStore()) ? emp.getDirectStore() : emp.getStoreCode())
                     : null;
-            String[] hierarchy = resolveStoreHierarchy(storeMap, empStoreCode);
+            String[] hierarchy = getStoreHierarchy(storeMap, empStoreCode);
             row.put("insuranceContractStatus", mapInsuranceContractStatus(g.getInsuranceContractStatus()));
             row.put("businessUnitName", hierarchy[0]);
             row.put("headquartersName", hierarchy[1]);
@@ -1578,7 +1578,7 @@ public class HrGenericService {
             String storeCode, String startDate, String endDate,
             String category, String searchCondition, String searchKeyword, String receiverName) {
 
-        Set<String> descendantCodes = isNotBlank(storeCode) ? organizationService.findAllChildStoreCodes(storeCode) : null;
+        Set<String> descendantCodes = isNotBlank(storeCode) ? organizationService.getOrgStoreCodes(storeCode) : null;
         List<EmployeeBMManagement> results = courtDocsRepository.search(startDate, endDate, category, searchCondition, searchKeyword, descendantCodes);
 
         Set<String> empCodes = new HashSet<>();
@@ -1599,7 +1599,7 @@ public class HrGenericService {
             row.put("serialNumber", d.getSerialNumber());
             row.put("receptionDate", d.getColUnnamed());
             row.put("businessUnitCode", d.getBusinessUnitCode2());
-            row.put("businessUnitName", resolveStoreName(storeMap, d.getBusinessUnitCode2()));
+            row.put("businessUnitName", getStoreName(storeMap, d.getBusinessUnitCode2()));
             row.put("receiverCode", d.getColUnnamed2());
             row.put("receiverName", receiver != null ? receiver.getEmployeeName() : "");
             row.put("mobilePhone", receiver != null ? receiver.getMobile() : "");
@@ -1642,7 +1642,7 @@ public class HrGenericService {
                 "LEFT JOIN 사원마스터 e2 ON b.수정사원코드 = e2.사원코드";
         List<String> conditions = new ArrayList<>();
         if (isNotBlank(storeCode) && !"0000000000".equals(storeCode) && !"0000000010".equals(storeCode)) {
-            Set<String> descendantCodes = organizationService.findAllChildStoreCodes(storeCode);
+            Set<String> descendantCodes = organizationService.getOrgStoreCodes(storeCode);
             if (!descendantCodes.isEmpty()) {
                 String inClause = descendantCodes.stream()
                         .map(c -> "'" + c.replace("'", "''") + "'")
@@ -1685,7 +1685,7 @@ public class HrGenericService {
 
         // 1. Master 조회 (storeCode 필터) — 전체 등록된 점포가 base
         List<StoreInsuranceCompanySubBranchCodeApplicationMaster> masters = isNotBlank(storeCode)
-                ? insuranceBranchCodeMasterRepository.searchByStoreDescendants(organizationService.findAllChildStoreCodes(storeCode))
+                ? insuranceBranchCodeMasterRepository.searchByStoreDescendants(organizationService.getOrgStoreCodes(storeCode))
                 : insuranceBranchCodeMasterRepository.findByStoreCodeIn(List.of());
         if (masters.isEmpty()) return List.of();
 
@@ -1766,9 +1766,9 @@ public class HrGenericService {
             row.put("phoneNumber", store != null ? store.getPhoneNumber() : "");
             row.put("registrationYn", isNotBlank(storeRegistrationCode.get(sc)) ? "T" : "F");
             if (store != null) {
-                row.put("headquartersName", resolveStoreName(orgMap, store.getHeadquartersCode()));
-                row.put("businessUnitName", resolveStoreName(orgMap, store.getBusinessUnitCode()));
-                row.put("branchName", resolveStoreName(orgMap, store.getBranchCode()));
+                row.put("headquartersName", getStoreName(orgMap, store.getHeadquartersCode()));
+                row.put("businessUnitName", getStoreName(orgMap, store.getBusinessUnitCode()));
+                row.put("branchName", getStoreName(orgMap, store.getBranchCode()));
             }
             row.put("openApplied", agg.getOrDefault("openApplied", 0L));
             row.put("openCompleted", agg.getOrDefault("openCompleted", 0L));
@@ -1813,7 +1813,7 @@ public class HrGenericService {
 
         // 조직필터
         if (isNotBlank(storeCode)) {
-            Set<String> orgEmpCodes = resolveOrgEmployeeCodes(storeCode);
+            Set<String> orgEmpCodes = getOrgEmpCodes(storeCode);
             if (orgEmpCodes != null) {
                 empCodes.retainAll(orgEmpCodes);
             }
@@ -1906,12 +1906,12 @@ public class HrGenericService {
             // Store enrichment
             if (emp != null) {
                 String sc = isNotBlank(emp.getDirectStore()) ? emp.getDirectStore() : emp.getStoreCode();
-                row.put("storeName", resolveStoreName(orgMap, sc));
+                row.put("storeName", getStoreName(orgMap, sc));
                 StoreMaster empStore = orgMap.get(sc);
                 if (empStore != null) {
-                    row.put("headquartersName", resolveStoreName(orgMap, empStore.getHeadquartersCode()));
-                    row.put("businessUnitName", resolveStoreName(orgMap, empStore.getBusinessUnitCode()));
-                    row.put("branchName", resolveStoreName(orgMap, empStore.getBranchCode()));
+                    row.put("headquartersName", getStoreName(orgMap, empStore.getHeadquartersCode()));
+                    row.put("businessUnitName", getStoreName(orgMap, empStore.getBusinessUnitCode()));
+                    row.put("branchName", getStoreName(orgMap, empStore.getBranchCode()));
                 }
             }
             return row;
@@ -1950,7 +1950,7 @@ public class HrGenericService {
                 .map(EmployeeCommission2ManagementApplication::getEmployeeCode)
                 .filter(this::isNotBlank).collect(Collectors.toSet());
         if (isNotBlank(storeCode)) {
-            Set<String> orgEmpCodes = resolveOrgEmployeeCodes(storeCode);
+            Set<String> orgEmpCodes = getOrgEmpCodes(storeCode);
             if (orgEmpCodes != null) {
                 empCodes.retainAll(orgEmpCodes);
             }
@@ -2028,12 +2028,12 @@ public class HrGenericService {
             // Store enrichment
             if (emp != null) {
                 String sc = isNotBlank(emp.getDirectStore()) ? emp.getDirectStore() : emp.getStoreCode();
-                row.put("storeName", resolveStoreName(orgMap, sc));
+                row.put("storeName", getStoreName(orgMap, sc));
                 StoreMaster empStore = orgMap.get(sc);
                 if (empStore != null) {
-                    row.put("headquartersName", resolveStoreName(orgMap, empStore.getHeadquartersCode()));
-                    row.put("businessUnitName", resolveStoreName(orgMap, empStore.getBusinessUnitCode()));
-                    row.put("branchName", resolveStoreName(orgMap, empStore.getBranchCode()));
+                    row.put("headquartersName", getStoreName(orgMap, empStore.getHeadquartersCode()));
+                    row.put("businessUnitName", getStoreName(orgMap, empStore.getBusinessUnitCode()));
+                    row.put("branchName", getStoreName(orgMap, empStore.getBranchCode()));
                 }
             }
             return row;
@@ -2111,7 +2111,7 @@ public class HrGenericService {
                 .map(EmployeeInsuranceCompanySSODDetail::getEmployeeCode)
                 .filter(this::isNotBlank).collect(Collectors.toSet());
         if (isNotBlank(storeCode)) {
-            Set<String> orgEmpCodes = resolveOrgEmployeeCodes(storeCode);
+            Set<String> orgEmpCodes = getOrgEmpCodes(storeCode);
             if (orgEmpCodes != null) {
                 empCodes.retainAll(orgEmpCodes);
             }
@@ -2161,9 +2161,9 @@ public class HrGenericService {
                 String sc = isNotBlank(emp.getDirectStore()) ? emp.getDirectStore() : emp.getStoreCode();
                 StoreMaster store = storeMap.get(sc);
                 if (store != null) {
-                    row.put("businessUnitName", resolveStoreName(storeMap, store.getBusinessUnitCode()));
-                    row.put("headquartersName", resolveStoreName(storeMap, store.getHeadquartersCode()));
-                    row.put("branchName", resolveStoreName(storeMap, store.getBranchCode()));
+                    row.put("businessUnitName", getStoreName(storeMap, store.getBusinessUnitCode()));
+                    row.put("headquartersName", getStoreName(storeMap, store.getHeadquartersCode()));
+                    row.put("branchName", getStoreName(storeMap, store.getBranchCode()));
                 } else {
                     row.put("businessUnitName", "");
                     row.put("headquartersName", "");
@@ -2181,9 +2181,9 @@ public class HrGenericService {
             row.put("applicationSeq", "");
 
             row.put("currentSubBranchCode", d.getSubBranchCode());
-            row.put("currentSubBranchName", resolveStoreName(storeMap, d.getSubBranchCode()));
+            row.put("currentSubBranchName", getStoreName(storeMap, d.getSubBranchCode()));
             row.put("changeSubBranchCode", d.getChangeSubBranchCode());
-            row.put("changeSubBranchName", resolveStoreName(storeMap, d.getChangeSubBranchCode()));
+            row.put("changeSubBranchName", getStoreName(storeMap, d.getChangeSubBranchCode()));
             row.put("sameBuYn", d.getBusinessUnitCodeYn());
             row.put("sameBuReason", d.getBusinessUnitCode());
             row.put("buProcessingStatus", d.getBusinessUnitCode_ProcessingStatus());
@@ -2200,9 +2200,9 @@ public class HrGenericService {
     /** 0000000010에도 조직필터 적용 (다른 회사 데이터 제외 필요한 경우) */
     // ── 조직필터 공통 헬퍼 ──
 
-    private Set<String> resolveOrgEmployeeCodes(String storeCode) {
+    private Set<String> getOrgEmpCodes(String storeCode) {
         if (!isNotBlank(storeCode) || "0000000000".equals(storeCode)) return null;
-        Set<String> descendantCodes = organizationService.findAllChildStoreCodes(storeCode);
+        Set<String> descendantCodes = organizationService.getOrgStoreCodes(storeCode);
         Set<String> codes = new HashSet<>();
         for (List<String> chunk : partition(descendantCodes, 2000)) {
             employeeRepository.findByStoreCodeIn(chunk).forEach(e -> codes.add(e.getEmployeeCode()));
@@ -2291,7 +2291,7 @@ public class HrGenericService {
         return sb.toString();
     }
 
-    private String resolveStoreName(Map<String, StoreMaster> map, String code) {
+    private String getStoreName(Map<String, StoreMaster> map, String code) {
         if (code == null) return "";
         StoreMaster s = map.get(code);
         return s != null ? s.getStoreName() : "";
@@ -2326,7 +2326,7 @@ public class HrGenericService {
 
     /** 점포코드로부터 루트까지 올라가며 5-level 계층명 배열 반환
      *  [0]=사업단(01), [1]=본부(02), [2]=지점(04), [3]=센터/팀(05), [4]=팀(06) */
-    private String[] resolveStoreHierarchy(Map<String, StoreMaster> storeMap, String storeCode) {
+    private String[] getStoreHierarchy(Map<String, StoreMaster> storeMap, String storeCode) {
         String[] result = {"", "", "", "", ""};
         if (storeCode == null) return result;
         Set<String> visited = new HashSet<>();

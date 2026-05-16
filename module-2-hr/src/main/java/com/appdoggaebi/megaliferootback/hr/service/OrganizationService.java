@@ -39,9 +39,9 @@ public class OrganizationService implements OrgFilterService {
      * 자기 자신 포함. 전 모듈에서 조직 필터링 시 사용.
      */
     @Override
-    public Set<String> findAllChildStoreCodes(String storeCode) {
+    public Set<String> getOrgStoreCodes(String storeCode) {
         if (!StringUtils.hasText(storeCode)) return Collections.emptySet();
-        return closingDataProvider.getAllChildStoreCodes(storeCode);
+        return closingDataProvider.getOrgStoreCodes(storeCode);
     }
 
     /**
@@ -50,9 +50,9 @@ public class OrganizationService implements OrgFilterService {
      * 반환값: null=필터 미적용(storeCode 빈값), 빈Set=소속사원 없음, Set=사원코드 목록.
      */
     @Override
-    public Set<String> resolveEmployeeCodesByStoreCode(String storeCode) {
+    public Set<String> getOrgEmployeeCodes(String storeCode) {
         if (!StringUtils.hasText(storeCode)) return null;
-        return closingDataProvider.getEmployeeCodes(storeCode, false);
+        return closingDataProvider.getOrgEmployeeCodes(storeCode, false);
     }
 
     /**
@@ -224,7 +224,7 @@ public class OrganizationService implements OrgFilterService {
         ResponseInsuranceBranchCodePage response = new ResponseInsuranceBranchCodePage();
         try {
             // 1. 하위 점포 코드 BFS 탐색
-            Set<String> descendantCodes = findAllChildStoreCodes(storeCode);
+            Set<String> descendantCodes = getOrgStoreCodes(storeCode);
 
             // 2. 원수사등록지사코드 테이블 점포코드 IN 쿼리 (MSSQL 2100 파라미터 제한 대응)
             List<StoreOSSRegistrationBranchCode> allResults = new ArrayList<>();
@@ -462,7 +462,7 @@ public class OrganizationService implements OrgFilterService {
             // storeCode가 조직 최상위(사업단 등)이면 BFS로 하위 조직 전체 조회
             Set<String> descendantCodes = null;
             if (StringUtils.hasText(storeCode)) {
-                Set<String> descendants = findAllChildStoreCodes(storeCode);
+                Set<String> descendants = getOrgStoreCodes(storeCode);
                 if (descendants.size() > 1) {
                     descendantCodes = descendants;
                 }
@@ -529,7 +529,7 @@ public class OrganizationService implements OrgFilterService {
     public ResponseGenericPage<Dto0_ContactNetwork.Branch> findBranchContactNetworkResponse(String storeCode) {
         ResponseGenericPage<Dto0_ContactNetwork.Branch> response = new ResponseGenericPage<>();
         try {
-            Set<String> descendantCodes = findAllChildStoreCodes(storeCode);
+            Set<String> descendantCodes = getOrgStoreCodes(storeCode);
             if (descendantCodes.isEmpty()) {
                 response.setResult(true);
                 response.setMessage("조회 성공");
@@ -621,7 +621,7 @@ public class OrganizationService implements OrgFilterService {
             // 조직필터: headquartersCode가 최상위이면 BFS로 하위 조직 코드 Set
             Set<String> headquartersCodes = null;
             if (StringUtils.hasText(headquartersCode)) {
-                Set<String> descendants = findAllChildStoreCodes(headquartersCode);
+                Set<String> descendants = getOrgStoreCodes(headquartersCode);
                 headquartersCodes = descendants.size() > 1 ? descendants : Set.of(headquartersCode);
             }
 
@@ -680,7 +680,7 @@ public class OrganizationService implements OrgFilterService {
     public ResponseGenericPage<Dto0_AssociationBranchStatus> findAssociationBranchStatusResponse(String storeCode, String associationRegisteredYn) {
         ResponseGenericPage<Dto0_AssociationBranchStatus> response = new ResponseGenericPage<>();
         try {
-            Set<String> descendantCodes = findAllChildStoreCodes(storeCode);
+            Set<String> descendantCodes = getOrgStoreCodes(storeCode);
             Map<String, Dto0_StoreMaster> storeMap = buildStoreMap(descendantCodes);
 
             // 소속 설계사수 + 유자격자수 조회

@@ -72,7 +72,7 @@ public class EmployeeService {
                     // 트리 클릭: 자기 자신만 orgCodes에 넣어서 directStore/storeCode 양쪽 검색
                     orgCodes = Set.of(storeCode);
                 } else {
-                    orgCodes = organizationService.findAllChildStoreCodes(storeCode);
+                    orgCodes = organizationService.getOrgStoreCodes(storeCode);
                 }
             }
 
@@ -158,7 +158,7 @@ public class EmployeeService {
             // 조직 필터: BFS로 하위 점포 조회
             Set<String> orgCodes = null;
             if (storeCode != null && !storeCode.isEmpty()) {
-                orgCodes = organizationService.findAllChildStoreCodes(storeCode);
+                orgCodes = organizationService.getOrgStoreCodes(storeCode);
             }
 
             String dateField = "resignation".equals(dateType) ? "resignDate" : "joinDate";
@@ -285,7 +285,7 @@ public class EmployeeService {
                 // 조직명: 직상점포 → 트리 상위 탐색
                 String directStore = dto.getDirectStore();
                 if (directStore != null && !directStore.isBlank()) {
-                    resolveOrgHierarchy(dto, directStore, storeMap);
+                    getOrgHierarchy(dto, directStore, storeMap);
                 }
 
                 // 재직구분 코드→한글명 변환
@@ -339,7 +339,7 @@ public class EmployeeService {
      * 직상점포에서 트리를 타고 올라가며 조직 계층명 (사업단, 본부, 지점, 센터, 팀) 채우기
      * 점포레벨: 0=그룹(메가(주)), 1=사업단(메가라이프), 2=본부(씨제이N본부), 4=지점, 5=센터/팀
      */
-    private void resolveOrgHierarchy(Dto3_Employee dto, String startCode, Map<String, String[]> storeMap) {
+    private void getOrgHierarchy(Dto3_Employee dto, String startCode, Map<String, String[]> storeMap) {
         // 직상점포(센터) 이름
         String[] startStore = storeMap.get(startCode);
         if (startStore == null) return;

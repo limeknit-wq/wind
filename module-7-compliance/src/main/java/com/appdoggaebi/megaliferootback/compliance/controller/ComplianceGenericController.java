@@ -22,9 +22,9 @@ public class ComplianceGenericController {
     private final ClosingDataCacheService closingDataCacheService;
     private final ComplianceGenericQdslRepository complianceGenericQdslRepository;
 
-    private Set<String> resolveEmpCodes(String storeCode) {
+    private Set<String> getOrgEmpCodes(String storeCode) {
         if (storeCode == null || storeCode.isEmpty()) return null;
-        return closingDataCacheService.getEmployeeCodes(storeCode);
+        return closingDataCacheService.getOrgEmployeeCodes(storeCode);
     }
 
     private <T> List<T> filterByEmpCodes(List<T> list, Set<String> empCodes, Function<T, String> codeExtractor) {
@@ -46,7 +46,7 @@ public class ComplianceGenericController {
             @RequestParam(required = false) String progressStatus) {
         List<RiskHJJGHistory> all = complianceGenericQdslRepository.searchFieldInspection(
                 employeeCode, inspectionType, inspectionAgency, progressStatus, startDate, endDate);
-        Set<String> empCodes = resolveEmpCodes(storeCode);
+        Set<String> empCodes = getOrgEmpCodes(storeCode);
         all = filterByEmpCodes(all, empCodes, RiskHJJGHistory::getEmployeeCode);
         return manualPage(all, page, size);
     }
@@ -59,7 +59,7 @@ public class ComplianceGenericController {
             @RequestParam(required = false) String baseMonth,
             @RequestParam(required = false) String employeeCode) {
         List<RiskJSDGSGS> all = complianceGenericQdslRepository.searchWholeLifeMulti(baseMonth, employeeCode);
-        Set<String> empCodes = resolveEmpCodes(storeCode);
+        Set<String> empCodes = getOrgEmpCodes(storeCode);
         all = filterByEmpCodes(all, empCodes, RiskJSDGSGS::getRelatedEmployeeCode);
         return manualPage(all, page, size);
     }
@@ -74,7 +74,7 @@ public class ComplianceGenericController {
             @RequestParam(required = false) String insuranceCompanyCode) {
         List<RiskOChRateDetail> all = complianceGenericQdslRepository.searchRetentionDetail(
                 baseMonth, employeeCode, insuranceCompanyCode);
-        Set<String> empCodes = resolveEmpCodes(storeCode);
+        Set<String> empCodes = getOrgEmpCodes(storeCode);
         all = filterByEmpCodes(all, empCodes, RiskOChRateDetail::getEmployeeCode);
         return manualPage(all, page, size);
     }
@@ -87,7 +87,7 @@ public class ComplianceGenericController {
             @RequestParam(required = false) String baseMonth,
             @RequestParam(required = false) String employeeCode) {
         List<RiskOChRate> all = complianceGenericQdslRepository.searchOverdueRate(baseMonth, employeeCode);
-        Set<String> empCodes = resolveEmpCodes(storeCode);
+        Set<String> empCodes = getOrgEmpCodes(storeCode);
         all = filterByEmpCodes(all, empCodes, RiskOChRate::getEmployeeCode);
         return manualPage(all, page, size);
     }
@@ -101,7 +101,7 @@ public class ComplianceGenericController {
             @RequestParam(required = false) String startDate,
             @RequestParam(required = false) String endDate) {
         List<RmsEmployeeGuarantee> all = complianceGenericQdslRepository.searchGuaranteeHistory(startDate, endDate);
-        Set<String> empCodes = resolveEmpCodes(storeCode);
+        Set<String> empCodes = getOrgEmpCodes(storeCode);
         all = filterByEmpCodes(all, empCodes, RmsEmployeeGuarantee::getEmployeeCode);
         return manualPage(all, page, size);
     }
@@ -116,7 +116,7 @@ public class ComplianceGenericController {
             @RequestParam(required = false) String insuranceCompanyCode) {
         List<RiskGSContract> all = complianceGenericQdslRepository.searchInterestContract(
                 baseMonth, employeeCode, insuranceCompanyCode);
-        Set<String> empCodes = resolveEmpCodes(storeCode);
+        Set<String> empCodes = getOrgEmpCodes(storeCode);
         all = filterByEmpCodes(all, empCodes, RiskGSContract::getEmployeeCode);
         return manualPage(all, page, size);
     }
@@ -129,7 +129,7 @@ public class ComplianceGenericController {
             @RequestParam(required = false) String baseMonth,
             @RequestParam(required = false) String employeeCode) {
         List<RiskOSOOJ> all = complianceGenericQdslRepository.searchHrCautionPerson(baseMonth, employeeCode);
-        Set<String> empCodes = resolveEmpCodes(storeCode);
+        Set<String> empCodes = getOrgEmpCodes(storeCode);
         all = filterByEmpCodes(all, empCodes, RiskOSOOJ::getEmployeeCode);
         return manualPage(all, page, size);
     }
@@ -144,7 +144,7 @@ public class ComplianceGenericController {
             @RequestParam(required = false) String insuranceCompanyCode) {
         List<RiskMJJSGJSO> all = complianceGenericQdslRepository.searchRecruiterCollectorDiff(
                 baseMonth, employeeCode, insuranceCompanyCode);
-        Set<String> empCodes = resolveEmpCodes(storeCode);
+        Set<String> empCodes = getOrgEmpCodes(storeCode);
         all = filterByEmpCodes(all, empCodes, RiskMJJSGJSO::getRelatedEmployeeCode);
         return manualPage(all, page, size);
     }

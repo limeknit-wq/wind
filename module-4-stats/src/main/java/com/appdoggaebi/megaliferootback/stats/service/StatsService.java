@@ -123,13 +123,13 @@ public class StatsService {
     /**
      * storeCode → 사원코드 Set 조회 (마감 스냅샷 우선, 폴백: closingDataCacheService)
      */
-    private Set<String> resolveEmployeeCodes(String storeCode, String performanceMonth) {
+    private Set<String> getOrgEmpCodes(String storeCode, String performanceMonth) {
         Set<String> snapshotCodes = getSnapshotEmpCodes(storeCode, performanceMonth);
         if (snapshotCodes != null) return snapshotCodes;
 
         // 폴백: 현재 사원마스터 기준
         if (StringUtils.hasText(storeCode)) {
-            Set<String> codes = closingDataCacheService.getEmployeeCodes(storeCode);
+            Set<String> codes = closingDataCacheService.getOrgEmployeeCodes(storeCode);
             return codes != null ? codes : Collections.emptySet();
         }
         return null; // storeCode 미지정 → 필터 없음
@@ -271,7 +271,7 @@ public class StatsService {
         if (performanceMonth == null) return List.of();
 
         // 1. 사원코드 조회 (보험사별실적순위와 동일: 현재 org + 마감스냅샷 합집합)
-        Set<String> empCodes = resolveEmployeeCodesCurrentOrg(storeCode);
+        Set<String> empCodes = getOrgEmpCodesCurrent(storeCode);
         Set<String> snapshotCodes = getSnapshotEmpCodes(storeCode, performanceMonth);
         if (snapshotCodes != null) {
             if (empCodes == null) {
@@ -667,7 +667,7 @@ public class StatsService {
         if (perfMonth == null) return List.of();
 
         // 마감스냅샷 사원코드 필터
-        Set<String> empCodes = resolveEmployeeCodes(storeCode, perfMonth);
+        Set<String> empCodes = getOrgEmpCodes(storeCode, perfMonth);
         // DB 레벨 필터: commissionType='FC', contractDate 범위, insurerType(insurerCode 미지정 시), paymentMethod
         String resolvedInsurerType = StringUtils.hasText(insurerCode) ? null : insurerType;
         List<CommissionDetailEmployee> details = fetchCommissionDetails(perfMonth, empCodes,
@@ -783,7 +783,7 @@ public class StatsService {
 
         // 1. 조직 필터: 현재 사원마스터 기준 (SP: 사원마스터V.직상점포코드 JOIN F_ORG_TopDown)
         // + 마감 스냅샷 사원 합집합 (전출/퇴직 사원 포함)
-        Set<String> empCodes = resolveEmployeeCodesCurrentOrg(storeCode);
+        Set<String> empCodes = getOrgEmpCodesCurrent(storeCode);
         Set<String> snapshotCodes = getSnapshotEmpCodes(storeCode, performanceMonth);
         if (snapshotCodes != null) {
             if (empCodes == null) {
@@ -1103,10 +1103,10 @@ public class StatsService {
      * SP는 사원마스터V.직상점포코드로 F_ORG_TopDown JOIN하므로,
      * Employee.directStore 기준으로 조직 필터 적용
      */
-    private Set<String> resolveEmployeeCodesCurrentOrg(String storeCode) {
+    private Set<String> getOrgEmpCodesCurrent(String storeCode) {
         if (!StringUtils.hasText(storeCode)) return null;
 
-        Set<String> descendantStores = closingDataCacheService.getAllChildStoreCodes(storeCode);
+        Set<String> descendantStores = closingDataCacheService.getOrgStoreCodes(storeCode);
         if (descendantStores == null || descendantStores.isEmpty()) return null;
 
         // Employee.directStore + Employee.storeCode 양쪽 검색 (CLAUDE.md 규칙)
@@ -1117,7 +1117,7 @@ public class StatsService {
         List<Employee> byStoreCode = employeeRepository.findByStoreCodeIn(new ArrayList<>(descendantStores));
         byStoreCode.forEach(e -> empCodes.add(e.getEmployeeCode()));
 
-        log.info("resolveEmployeeCodesCurrentOrg: storeCode={}, descendants={}, directStore={}, storeCode={}, total={}",
+        log.info("getOrgEmpCodesCurrent: storeCode={}, descendants={}, directStore={}, storeCode={}, total={}",
                 storeCode, descendantStores.size(), byDirectStore.size(), byStoreCode.size(), empCodes.size());
 
         return empCodes.isEmpty() ? null : empCodes;
@@ -1227,7 +1227,7 @@ public class StatsService {
      * 업적총괄 - CommissionDetailEmployee(수수료상세_사원) 기반, 조직 계층 트리 구조
      * MegaNet TX: Achievement_s
      * 데이터소스: CommissionDetailEmployee (FC + 계약일자 범위)
-     * 조직필터: resolveEmployeeCodesCurrentOrg + getSnapshotEmpCodes 합집합
+     * 조직필터: getOrgEmpCodesCurrent + getSnapshotEmpCodes 합집합
      * 그룹핑: employeeCode
      */
     public List<Dto2_PerformanceOverview> getPerformanceSummary(String storeCode,
@@ -1254,9 +1254,9 @@ public class StatsService {
         String toForContracts = calcLastDayOfMonth(toMonth);
 
         // 1. 사원코드 조회 (현재 org + 마감스냅샷 합집합)
-        Set<String> empCodes = resolveEmployeeCodesCurrentOrg(storeCode);
+        Set<String> empCodes = getOrgEmpCodesCurrent(storeCode);
         long t1 = System.currentTimeMillis();
-        log.info("[PERF] resolveEmployeeCodesCurrentOrg: {}ms", t1 - t0);
+        log.info("[PERF] getOrgEmpCodesCurrent: {}ms", t1 - t0);
         List<SyClosingEmployeeMaster> snapshotEmployees = getSnapshotEmployees(storeCode, perfMonth);
         Map<String, SyClosingEmployeeMaster> allClosingMap = new HashMap<>();
         if (snapshotEmployees != null) {
@@ -2515,7 +2515,7 @@ public class StatsService {
         String to = contractDateTo != null ? contractDateTo.replace("-", "") : null;
 
         // 사원코드: 현재 org + 마감스냅샷 합집합 (업적총괄과 동일)
-        Set<String> empCodes = resolveEmployeeCodesCurrentOrg(storeCode);
+        Set<String> empCodes = getOrgEmpCodesCurrent(storeCode);
         List<SyClosingEmployeeMaster> snapshotEmployees = getSnapshotEmployees(storeCode, perfMonth);
         if (snapshotEmployees != null) {
             Set<String> snapshotCodes = new HashSet<>();
@@ -2550,7 +2550,7 @@ public class StatsService {
                 .filter(Objects::nonNull)
                 .collect(Collectors.toSet());
         Map<String, SyClosingEmployeeMaster> closingEmpMap = buildClosingEmpMap(perfMonth, allEmpCodes);
-        Set<String> snapshotEmpCodes = resolveEmployeeCodes(storeCode, perfMonth);
+        Set<String> snapshotEmpCodes = getOrgEmpCodes(storeCode, perfMonth);
         Map<String, SyClosingEmployeeMaster> allClosingMap = buildClosingEmpMap(perfMonth, snapshotEmpCodes);
 
         // 재적구분 필터 (재직/퇴직/휴직 — 마감 스냅샷 기반)
@@ -2854,7 +2854,7 @@ public class StatsService {
         List<String> months = generateMonthRange(monthFrom, monthTo);
 
         // 현재 조직 사원코드 (루프 밖에서 1회만 조회)
-        Set<String> currentOrgCodes = resolveEmployeeCodesCurrentOrg(storeCode);
+        Set<String> currentOrgCodes = getOrgEmpCodesCurrent(storeCode);
 
         List<Dto4_MonthlyPerformance> result = new ArrayList<>();
         for (String month : months) {
@@ -3099,9 +3099,9 @@ public class StatsService {
         String toForContracts = calcLastDayOfMonth(toMonth);
 
         // 사원코드: 현재 org + 마감스냅샷 합집합 (업적총괄/보험사별현황과 동일)
-        Set<String> empCodes = resolveEmployeeCodesCurrentOrg(storeCode);
+        Set<String> empCodes = getOrgEmpCodesCurrent(storeCode);
         long t1 = System.currentTimeMillis();
-        log.info("[PERF-DeptRank] resolveEmployeeCodesCurrentOrg: {}ms, empCodes={}", t1 - t0,
+        log.info("[PERF-DeptRank] getOrgEmpCodesCurrent: {}ms, empCodes={}", t1 - t0,
                 empCodes != null ? empCodes.size() : "null");
 
         List<SyClosingEmployeeMaster> snapshotEmployees = getSnapshotEmployees(storeCode, perfMonth);
@@ -3271,7 +3271,7 @@ public class StatsService {
         String perfMonth = toPerformanceMonth(from);
         if (perfMonth == null) return List.of();
 
-        Set<String> empCodes = resolveEmployeeCodes(storeCode, perfMonth);
+        Set<String> empCodes = getOrgEmpCodes(storeCode, perfMonth);
         // DB 레벨 필터: commissionType='FC', contractDate 범위, insurerType(insurerCode 미지정 시)
         String resolvedInsurerType = StringUtils.hasText(insuranceCompanyCode) ? null : insuranceType;
         List<CommissionDetailEmployee> details = fetchCommissionDetails(perfMonth, empCodes,

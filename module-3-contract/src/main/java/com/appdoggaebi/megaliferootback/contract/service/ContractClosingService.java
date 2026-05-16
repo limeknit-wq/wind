@@ -107,7 +107,7 @@ public class ContractClosingService {
             if (orgEmployeeCodes.isEmpty()) orgEmployeeCodes = null;
         }
         long s1 = System.currentTimeMillis();
-        log.info("[PERF] resolveEmployeeCodes: {}ms, {}명, managementMode={}", s1 - s0, orgEmployeeCodes != null ? orgEmployeeCodes.size() : 0, managementMode);
+        log.info("[PERF] getOrgEmpCodes: {}ms, {}명, managementMode={}", s1 - s0, orgEmployeeCodes != null ? orgEmployeeCodes.size() : 0, managementMode);
 
         List<ContractMaster> result = contractMasterQdslRepository.searchNewContractClosing(
             insuranceCompanyCode, contractDateFrom, contractDateTo,
@@ -306,7 +306,7 @@ public class ContractClosingService {
         if (normDate.length() < 6) return null;
         String performanceMonth = normDate.substring(0, 6);
 
-        Set<String> result = closingDataCacheService.getEmployeeCodesForMonth(storeCode, performanceMonth, true);
+        Set<String> result = closingDataCacheService.getOrgEmployeeCodesForMonth(storeCode, performanceMonth, true);
         if (result.isEmpty()) {
             log.debug("마감 스냅샷 사원 없음 (월도={}), 현재 사원 기준 폴백", performanceMonth);
             return null;
@@ -321,7 +321,7 @@ public class ContractClosingService {
      */
     private Set<String> getCurrentEmpCodes(String storeCode) {
         if (!StringUtils.hasText(storeCode)) return Collections.emptySet();
-        return closingDataCacheService.getEmployeeCodes(storeCode, false);
+        return closingDataCacheService.getOrgEmployeeCodes(storeCode, false);
     }
 
     /**

@@ -66,7 +66,7 @@ public class AgentCodeService {
                 }
             }
 
-            final Set<String> orgEmployeeCodes = resolveOrgEmployeeCodes(storeCode);
+            final Set<String> orgEmployeeCodes = getOrgEmpCodes(storeCode);
 
             // Combine org filter and name/type filter
             final List<String> effectiveEmpCodes;
@@ -116,7 +116,7 @@ public class AgentCodeService {
     public List<Map<String, Object>> findAgentCodesByEmployee(String storeCode,
                                                                String employeeCode, String employeeName,
                                                                String agentCode, String codeType) {
-        Set<String> orgEmployeeCodes = resolveOrgEmployeeCodesAll(storeCode);
+        Set<String> orgEmployeeCodes = getOrgEmpCodesAll(storeCode);
 
         // employeeName 사전 필터
         if (employeeName != null && !employeeName.isBlank()) {
@@ -193,7 +193,7 @@ public class AgentCodeService {
             if (emp.getDirectStore() != null && !emp.getDirectStore().isBlank()) allStoreCodes.add(emp.getDirectStore());
         }
         if (storeCode != null) {
-            Set<String> descendants = organizationService.findAllChildStoreCodes(storeCode);
+            Set<String> descendants = organizationService.getOrgStoreCodes(storeCode);
             allStoreCodes.addAll(descendants);
         }
         Map<String, StoreMaster> storeMap = new HashMap<>();
@@ -248,7 +248,7 @@ public class AgentCodeService {
                                                               String employeeName, String codeType,
                                                               String insuranceCompanyCode) {
         // org filter + employeeName pre-filter
-        Set<String> orgEmployeeCodes = resolveOrgEmployeeCodes(storeCode);
+        Set<String> orgEmployeeCodes = getOrgEmpCodes(storeCode);
 
         // employeeName으로 사원코드 사전 필터
         if (employeeName != null && !employeeName.isBlank()) {
@@ -385,9 +385,9 @@ public class AgentCodeService {
      * 사용인코드(사원) 전용 조직 필터: useYn 필터 없음 + directStore, storeCode 양쪽 검색
      * 폐점 사원도 포함해야 하므로 useYn 필터를 적용하지 않음
      */
-    private Set<String> resolveOrgEmployeeCodesAll(String storeCode) {
+    private Set<String> getOrgEmpCodesAll(String storeCode) {
         if (storeCode == null || storeCode.isBlank()) return null;
-        Set<String> descendantCodes = organizationService.findAllChildStoreCodes(storeCode);
+        Set<String> descendantCodes = organizationService.getOrgStoreCodes(storeCode);
         Set<String> codes = new HashSet<>();
         for (List<String> chunk : partition(descendantCodes, 2000)) {
             employeeRepository.findByDirectStoreIn(chunk).forEach(e -> codes.add(e.getEmployeeCode()));
@@ -399,9 +399,9 @@ public class AgentCodeService {
     /**
      * 조직 필터 공통 로직: storeCode BFS → useYn='T' → directStore 사원코드
      */
-    private Set<String> resolveOrgEmployeeCodes(String storeCode) {
+    private Set<String> getOrgEmpCodes(String storeCode) {
         if (storeCode == null || storeCode.isBlank()) return null;
-        Set<String> descendantCodes = organizationService.findAllChildStoreCodes(storeCode);
+        Set<String> descendantCodes = organizationService.getOrgStoreCodes(storeCode);
         Set<String> activeDescendants = new HashSet<>();
         for (List<String> chunk : partition(descendantCodes, 2000)) {
             storeMasterRepository.findAllById(chunk).stream()

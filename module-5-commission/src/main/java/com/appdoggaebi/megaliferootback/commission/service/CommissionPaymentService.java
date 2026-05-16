@@ -231,7 +231,7 @@ public class CommissionPaymentService {
      */
     private Set<String> getSnapshotEmpCodes(String storeCode, String performanceMonth) {
         if (!StringUtils.hasText(storeCode) || !StringUtils.hasText(performanceMonth)) return null;
-        Set<String> result = closingDataCacheService.getEmployeeCodesForMonth(storeCode, performanceMonth, true);
+        Set<String> result = closingDataCacheService.getOrgEmployeeCodesForMonth(storeCode, performanceMonth, true);
         return result.isEmpty() ? null : result;
     }
 

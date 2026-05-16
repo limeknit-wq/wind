@@ -11,8 +11,8 @@ import java.util.Set;
 public interface ClosingDataProvider {
 
     /** 하위 점포코드 전체 (BFS, 자기 자신 포함) */
-    Set<String> getAllChildStoreCodes(String storeCode);
+    Set<String> getOrgStoreCodes(String storeCode);
 
     /** 하위 조직 소속 사원코드 Set */
-    Set<String> getEmployeeCodes(String storeCode, boolean includeRetired);
+    Set<String> getOrgEmployeeCodes(String storeCode, boolean includeRetired);
 }

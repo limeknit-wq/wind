@@ -148,7 +148,7 @@ public class ContractService {
             String managementMode) {
         // managementMode 기본값 = "1" (수금사원) — MegaNet 기본 초기관리구분
         if (!StringUtils.hasText(managementMode)) managementMode = "1";
-        Set<String> orgEmployeeCodes = resolveOrgEmpCodes(storeCode, contractDateFrom, contractDateTo, managementMode);
+        Set<String> orgEmployeeCodes = getOrgEmpCodes(storeCode, contractDateFrom, contractDateTo, managementMode);
         return searchContractsAll(insuranceCompanyCode, policyNumber,
                 contractDateFrom, contractDateTo, contractStatus, contractorName, insuredName,
                 recruitEmployeeCode, collectionEmployeeCode, contractType, insuranceTypeCode,
@@ -190,7 +190,7 @@ public class ContractService {
             String storeCode, String paymentMethod, String managementMode) {
         // managementMode 기본값 = "1" (수금사원) — MegaNet 기본 초기관리구분
         if (!StringUtils.hasText(managementMode)) managementMode = "1";
-        Set<String> orgEmployeeCodes = resolveOrgEmpCodes(storeCode, contractDateFrom, contractDateTo, managementMode);
+        Set<String> orgEmployeeCodes = getOrgEmpCodes(storeCode, contractDateFrom, contractDateTo, managementMode);
         return searchContractsGaAll(partnerCompany, policyNumber,
                 contractDateFrom, contractDateTo, contractStatus, contractor, insured,
                 recruitEmployeeCode, collectionEmployeeCode, contractType, insuranceTypeCode,
@@ -316,7 +316,7 @@ public class ContractService {
             long t0 = System.currentTimeMillis();
 
             // 사원코드 해석 1회 — CM/GA 공용
-            Set<String> orgEmpCodes = resolveOrgEmpCodes(storeCode, contractDateFrom, contractDateTo, managementMode);
+            Set<String> orgEmpCodes = getOrgEmpCodes(storeCode, contractDateFrom, contractDateTo, managementMode);
 
             // 1. ContractMaster 조회
             List<ContractMaster> allResults = searchContractsAll(
@@ -413,9 +413,9 @@ public class ContractService {
             if (!StringUtils.hasText(managementMode)) managementMode = "1";
 
             // 전체 조회 (QueryDSL 청크 방식 — 프론트에서 페이지네이션)
-            Set<String> orgEmpCodes = resolveOrgEmpCodes(storeCode, contractDateFrom, contractDateTo, managementMode);
+            Set<String> orgEmpCodes = getOrgEmpCodes(storeCode, contractDateFrom, contractDateTo, managementMode);
             long t1 = System.currentTimeMillis();
-            log.info("[PERF-GA-RESP] resolveOrgEmpCodes: {}ms, {}명", t1 - t0,
+            log.info("[PERF-GA-RESP] getOrgEmpCodes: {}ms, {}명", t1 - t0,
                     orgEmpCodes != null ? orgEmpCodes.size() : -1);
 
             List<ContractMasterGa> allResults = contractMasterGaQueryRepository.searchAll(
@@ -621,7 +621,7 @@ public class ContractService {
      */
     private Set<String> getCurrentEmpCodes(String storeCode) {
         if (!StringUtils.hasText(storeCode)) return Collections.emptySet();
-        return closingDataCacheService.getEmployeeCodes(storeCode, false);
+        return closingDataCacheService.getOrgEmployeeCodes(storeCode, false);
     }
 
     /**
@@ -630,7 +630,7 @@ public class ContractService {
      * 2. 폴백: 최신 월도 인메모리 캐시
      * 3. managementMode=1(수금)이면 최신 스냅샷 사원도 합집합 (수금이관 대응)
      */
-    Set<String> resolveOrgEmpCodes(String storeCode, String contractDateFrom, String contractDateTo, String managementMode) {
+    Set<String> getOrgEmpCodes(String storeCode, String contractDateFrom, String contractDateTo, String managementMode) {
         long t0 = System.currentTimeMillis();
         Set<String> orgEmployeeCodes = getSnapshotEmpCodes(storeCode, contractDateFrom, contractDateTo);
         if (orgEmployeeCodes == null) {
@@ -646,7 +646,7 @@ public class ContractService {
                 orgEmployeeCodes = currentEmpCodes;
             }
         }
-        log.info("[PERF] resolveOrgEmpCodes: {}ms, {}명", System.currentTimeMillis() - t0,
+        log.info("[PERF] getOrgEmpCodes: {}ms, {}명", System.currentTimeMillis() - t0,
                 orgEmployeeCodes != null ? orgEmployeeCodes.size() : 0);
         return orgEmployeeCodes;
     }
@@ -671,7 +671,7 @@ public class ContractService {
         boolean anySnapshotFound = false;
 
         for (String pm : months) {
-            Set<String> empCodes = closingDataCacheService.getEmployeeCodesForMonth(storeCode, pm, false);
+            Set<String> empCodes = closingDataCacheService.getOrgEmployeeCodesForMonth(storeCode, pm, false);
             if (!empCodes.isEmpty()) {
                 anySnapshotFound = true;
                 allEmployeeCodes.addAll(empCodes);
@@ -777,7 +777,7 @@ public class ContractService {
             dto.setCollectionEmployeeName(employeeNameMap.getOrDefault(dto.getCollectionEmployeeCode(), ""));
 
             String iccCode = dto.getInsuranceCompanyCode();
-            dto.setInsuranceCompanyName(resolveInsuranceCompanyName(insuranceNameMap, iccCode));
+            dto.setInsuranceCompanyName(getInsuranceCompanyName(insuranceNameMap, iccCode));
 
             // 조직계층 enrichment (모집사원 기준)
             SyClosingEmployeeMaster ce = closingEmployeeMap.get(dto.getRecruitEmployeeCode());
@@ -859,7 +859,7 @@ public class ContractService {
 
             // GA의 partnerCompany는 보험사코드
             String partnerCode = dto.getPartnerCompany();
-            dto.setInsuranceCompanyName(resolveInsuranceCompanyName(insuranceNameMap, partnerCode));
+            dto.setInsuranceCompanyName(getInsuranceCompanyName(insuranceNameMap, partnerCode));
 
             // 조직계층 enrichment (모집사원 기준)
             SyClosingEmployeeMaster ce = closingEmployeeMap.get(dto.getRecruitEmployeeCode());
@@ -964,7 +964,7 @@ public class ContractService {
         return map;
     }
 
-    private String resolveInsuranceCompanyName(Map<String, String> map, String code) {
+    private String getInsuranceCompanyName(Map<String, String> map, String code) {
         if (code == null) return "";
         String name = map.get(code);
         if (name == null) {
@@ -1005,7 +1005,7 @@ public class ContractService {
             }
             for (Dto1_CommissionShareHolder dto : dtoList) {
                 dto.setEmployeeName(empNameMap.getOrDefault(dto.getEmployeeCode(), ""));
-                dto.setInsuranceCompanyName(resolveInsuranceCompanyName(insuranceNameMap, dto.getInsuranceCompanyCode()));
+                dto.setInsuranceCompanyName(getInsuranceCompanyName(insuranceNameMap, dto.getInsuranceCompanyCode()));
             }
 
             response.setResult(true);
@@ -1110,7 +1110,7 @@ public class ContractService {
             }
             for (Dto1_CommissionShareHolder dto : dtoList) {
                 dto.setEmployeeName(empNameMap.getOrDefault(dto.getEmployeeCode(), ""));
-                dto.setInsuranceCompanyName(resolveInsuranceCompanyName(insuranceNameMap, dto.getInsuranceCompanyCode()));
+                dto.setInsuranceCompanyName(getInsuranceCompanyName(insuranceNameMap, dto.getInsuranceCompanyCode()));
                 String directStore = empDirectStoreMap.get(dto.getEmployeeCode());
                 if (directStore != null) {
                     dto.setBusinessUnitName(storeNameMap.getOrDefault(directStore, ""));
@@ -1255,7 +1255,7 @@ public class ContractService {
 
             for (Dto0_OverdueLapsed dto : dtoList) {
                 dto.setCollectionEmployeeName(empNameMap.getOrDefault(dto.getCollectionEmployeeCode(), ""));
-                dto.setInsuranceCompanyName(resolveInsuranceCompanyName(insuranceNameMap, dto.getInsuranceCompanyCode()));
+                dto.setInsuranceCompanyName(getInsuranceCompanyName(insuranceNameMap, dto.getInsuranceCompanyCode()));
                 dto.setContractStatusName(statusNameMap.getOrDefault(dto.getContractStatus(), dto.getContractStatus()));
 
                 // 수금사원코드 기준으로 조직계층 enrichment (최근 마감 스냅샷 우선, Employee 폴백)
@@ -1460,7 +1460,7 @@ public class ContractService {
             for (Dto2_InsuranceComparison dto : dtoList) {
                 dto.setEmployeeName(empNameMap.getOrDefault(dto.getEmployeeCode(), ""));
                 dto.setRegisterEmployeeName(empNameMap.getOrDefault(dto.getRegisterEmployeeCode(), ""));
-                dto.setInsuranceCompanyName(resolveInsuranceCompanyName(insuranceNameMap, dto.getInsuranceCompanyCode()));
+                dto.setInsuranceCompanyName(getInsuranceCompanyName(insuranceNameMap, dto.getInsuranceCompanyCode()));
 
                 SyClosingEmployeeMaster ce = closingEmpMap.get(dto.getEmployeeCode());
                 if (ce != null) {
@@ -1551,7 +1551,7 @@ public class ContractService {
             for (Dto3_CollectionTransfer dto : dtoList) {
                 dto.setPreviousCollectionEmployeeName(empNameMap.getOrDefault(dto.getPreviousCollectionEmployeeCode(), ""));
                 dto.setCurrentCollectionEmployeeName(empNameMap.getOrDefault(dto.getCurrentCollectionEmployeeCode(), ""));
-                dto.setInsuranceCompanyName(resolveInsuranceCompanyName(insuranceNameMap, dto.getInsuranceCompanyCode()));
+                dto.setInsuranceCompanyName(getInsuranceCompanyName(insuranceNameMap, dto.getInsuranceCompanyCode()));
 
                 ContractMaster cm = contractMap.get(dto.getInsuranceCompanyCode() + "|" + dto.getPolicyNumber());
                 if (cm != null) {
@@ -1606,7 +1606,7 @@ public class ContractService {
             // 조직 필터: ClosingDataCacheService (특정 월도 또는 인메모리 캐시)
             Set<String> orgEmployeeCodes = null;
             if (StringUtils.hasText(storeCode)) {
-                orgEmployeeCodes = closingDataCacheService.getEmployeeCodesForMonth(storeCode, calculationMonth, false);
+                orgEmployeeCodes = closingDataCacheService.getOrgEmployeeCodesForMonth(storeCode, calculationMonth, false);
                 if (orgEmployeeCodes.isEmpty()) {
                     orgEmployeeCodes = getCurrentEmpCodes(storeCode);
                 }
@@ -1693,7 +1693,7 @@ public class ContractService {
             while (it.hasNext()) {
                 Dto0_RetentionRate dto = it.next();
                 Employee emp = empMap.get(dto.getRecruitEmployeeCode());
-                dto.setInsuranceCompanyName(resolveInsuranceCompanyName(insuranceNameMap, dto.getInsuranceCompanyCode()));
+                dto.setInsuranceCompanyName(getInsuranceCompanyName(insuranceNameMap, dto.getInsuranceCompanyCode()));
 
                 if (emp != null) {
                     dto.setRecruitEmployeeName(emp.getEmployeeName());
@@ -1777,7 +1777,7 @@ public class ContractService {
             // 조직 필터: ClosingDataCacheService (유지율(확정)과 동일 로직)
             Set<String> orgEmployeeCodes = null;
             if (StringUtils.hasText(storeCode)) {
-                orgEmployeeCodes = closingDataCacheService.getEmployeeCodesForMonth(storeCode, calculationMonth, false);
+                orgEmployeeCodes = closingDataCacheService.getOrgEmployeeCodesForMonth(storeCode, calculationMonth, false);
                 if (orgEmployeeCodes.isEmpty()) {
                     orgEmployeeCodes = getCurrentEmpCodes(storeCode);
                 }
@@ -1854,7 +1854,7 @@ public class ContractService {
             while (it.hasNext()) {
                 Dto0_RetentionRate dto = it.next();
                 Employee emp = empMap.get(dto.getRecruitEmployeeCode());
-                dto.setInsuranceCompanyName(resolveInsuranceCompanyName(insuranceNameMap, dto.getInsuranceCompanyCode()));
+                dto.setInsuranceCompanyName(getInsuranceCompanyName(insuranceNameMap, dto.getInsuranceCompanyCode()));
 
                 if (emp != null) {
                     dto.setRecruitEmployeeName(emp.getEmployeeName());

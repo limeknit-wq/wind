@@ -34,7 +34,7 @@ public class RmsService {
 
     public List<RmsSChResult> findRmsResults(String applyMonth, String storeCode, String employeeCode) {
         Set<String> empCodes = (storeCode != null && !storeCode.isEmpty())
-                ? closingDataCacheService.getEmployeeCodes(storeCode) : null;
+                ? closingDataCacheService.getOrgEmployeeCodes(storeCode) : null;
         List<RmsSChResult> list = rmsSChResultQdslRepository.search(applyMonth, employeeCode, null, empCodes);
         return list;
     }
@@ -76,7 +76,7 @@ public class RmsService {
                 clCode = "MRM001";
             }
             List<SyHRCODE> list = syHRCODERepository.findByClCodeIgnoreCaseAndCdCodeNot(clCode, "*");
-            String subject = resolveClCodeName(clCode);
+            String subject = getClCodeName(clCode);
 
             final String subjectFinal = subject;
             List<Map<String, Object>> mapList = list.stream()
@@ -113,7 +113,7 @@ public class RmsService {
         }
     }
 
-    private String resolveClCodeName(String clCode) {
+    private String getClCodeName(String clCode) {
         try {
             List<SyHRCODE> mrmCodes = syHRCODERepository.findByClCodeStartingWithOrderByClCodeAscCdCodeAsc("MRM");
             return mrmCodes.stream()

@@ -48,9 +48,9 @@ public class ComplaintService {
         return date == null ? null : date.replace("-", "");
     }
 
-    private Set<String> resolveEmpCodes(String storeCode) {
+    private Set<String> getOrgEmpCodes(String storeCode) {
         if (storeCode == null || storeCode.isEmpty()) return null;
-        return closingDataCacheService.getEmployeeCodes(storeCode);
+        return closingDataCacheService.getOrgEmployeeCodes(storeCode);
     }
 
     // --- Complaint Management (민원관리) ---
@@ -68,7 +68,7 @@ public class ComplaintService {
         String normStart = normalizeDate(startDate);
         String normEnd = normalizeDate(endDate);
 
-        Set<String> empCodes = resolveEmpCodes(storeCode);
+        Set<String> empCodes = getOrgEmpCodes(storeCode);
         List<RiskComplaintManagement> list = riskComplaintManagementQdslRepository.search(
                 status, complaintCategory, employeeCode, normStart, normEnd, keyword, empCodes);
         return list;
@@ -202,7 +202,7 @@ public class ComplaintService {
         String normStart = normalizeDate(startDate);
         String normEnd = normalizeDate(endDate);
 
-        Set<String> empCodes = resolveEmpCodes(storeCode);
+        Set<String> empCodes = getOrgEmpCodes(storeCode);
         List<RiskInsuranceCompanyVOCComplaint> list = riskVOCComplaintQdslRepository.search(
                 employeeCode, insuranceCompanyCode, complaintCategory,
                 processingCategory, normStart, normEnd, keyword, empCodes);
@@ -294,7 +294,7 @@ public class ComplaintService {
         String normStart = normalizeDate(startDate);
         String normEnd = normalizeDate(endDate);
 
-        Set<String> empCodes = resolveEmpCodes(storeCode);
+        Set<String> empCodes = getOrgEmpCodes(storeCode);
         List<RiskImperfectSales> list = riskImperfectSalesQdslRepository.search(
                 employeeCode, insuranceCompanyCode, imperfectType, imperfectStatus,
                 normStart, normEnd, keyword, empCodes);
