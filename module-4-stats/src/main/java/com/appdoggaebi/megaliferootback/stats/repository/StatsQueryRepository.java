@@ -428,9 +428,9 @@ public class StatsQueryRepository {
     }
 
     /**
-     * ContractMaster 수금+모집 사원코드 합집합 조회 — 청크 IN 방식
+     * ContractMaster 수금+모집 사원코드 합집합 조회 — OR 1번 쿼리로 라운드트립 절반
      * 필터가 적은 넓은 쿼리(업적총괄/보험사별현황)용: base 조건만으로는 결과가 너무 많음
-     * CM_CHUNK_SIZE=500: MSSQL 인덱스 시크 유도 (2000일 때 테이블 스캔 발생)
+     * CM_CHUNK_SIZE=500: (수금 IN 500) OR (모집 IN 500) = 1000 파라미터 (MSSQL 2100 안전)
      */
     private List<ContractMaster> searchCmByBothEmpCodesChunked(BooleanBuilder base, Set<String> empCodes) {
         List<String> codeList = new ArrayList<>(empCodes);
@@ -438,26 +438,19 @@ public class StatsQueryRepository {
         long start = System.currentTimeMillis();
         int chunkCount = 0;
 
-        // 수금사원코드 (CM_CHUNK_SIZE=500)
         for (int i = 0; i < codeList.size(); i += CM_CHUNK_SIZE) {
             List<String> chunk = codeList.subList(i, Math.min(i + CM_CHUNK_SIZE, codeList.size()));
+            // OR 1번 쿼리: (수금사원코드 IN chunk) OR (모집사원코드 IN chunk)
+            BooleanExpression orgCondition = contractMaster.collectionEmployeeCode.in(chunk)
+                    .or(contractMaster.recruitEmployeeCode.in(chunk));
             queryFactory.selectFrom(contractMaster)
-                    .where(new BooleanBuilder(base).and(contractMaster.collectionEmployeeCode.in(chunk)))
-                    .fetch()
-                    .forEach(cm -> merged.putIfAbsent(cmKey(cm), cm));
-            chunkCount++;
-        }
-        // 모집사원코드
-        for (int i = 0; i < codeList.size(); i += CM_CHUNK_SIZE) {
-            List<String> chunk = codeList.subList(i, Math.min(i + CM_CHUNK_SIZE, codeList.size()));
-            queryFactory.selectFrom(contractMaster)
-                    .where(new BooleanBuilder(base).and(contractMaster.recruitEmployeeCode.in(chunk)))
+                    .where(new BooleanBuilder(base).and(orgCondition))
                     .fetch()
                     .forEach(cm -> merged.putIfAbsent(cmKey(cm), cm));
             chunkCount++;
         }
 
-        log.info("[PERF-Stats] CM 청크IN: {}건, {}ms (empCodes={}, {}청크)",
+        log.info("[PERF-Stats] CM 청크IN(OR): {}건, {}ms (empCodes={}, {}청크)",
                 merged.size(), System.currentTimeMillis() - start, empCodes.size(), chunkCount);
         return new ArrayList<>(merged.values());
     }

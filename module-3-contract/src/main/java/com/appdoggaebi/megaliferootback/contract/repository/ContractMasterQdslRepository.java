@@ -102,7 +102,7 @@ public class ContractMasterQdslRepository {
     public List<ContractMaster> searchNewContractClosing(
             String insuranceCompanyCode,
             String contractDateFrom, String contractDateTo,
-            String collectionStatus,
+            String contractStatus, String collectionStatus,
             String recruitEmployeeCode, String collectionEmployeeCode,
             String contractType, String insuranceTypeCode,
             String policyNumber, String contractorName, String insuredName,
@@ -114,6 +114,7 @@ public class ContractMasterQdslRepository {
                 .and(checkInsuranceCompanyCode(insuranceCompanyCode))
                 .and(checkContractDateFrom(contractDateFrom))
                 .and(checkContractDateTo(contractDateTo))
+                .and(checkContractStatus(contractStatus))
                 .and(checkCollectionStatus(collectionStatus))
                 .and(checkRecruitEmployeeCode(recruitEmployeeCode))
                 .and(checkCollectionEmployeeCode(collectionEmployeeCode))
@@ -168,7 +169,7 @@ public class ContractMasterQdslRepository {
                 .and(checkLastPaymentMonthRange(lastPaymentMonthFrom, lastPaymentMonthTo))
                 .and(checkContractorName(contractorName))
                 .and(checkInsuredName(insuredName))
-                .and(checkRecruitEmployeeCode(employeeCode));
+                .and(checkCollectionEmployeeCode(employeeCode));
 
         // VIEW 조건 pushdown (계약마스터_통계_미유지V)
         base.and(contractMaster.contractStatus.in("C01", "C06", "C07", "C08"));
@@ -229,7 +230,7 @@ public class ContractMasterQdslRepository {
      * managementMode에 따라 IN절 청크 분할 실행
      * - "1": 수금사원코드 IN
      * - "2": 모집사원코드 IN
-     * - else: 양쪽 각각 쿼리 후 합집합 (composite key 중복제거)
+     * - else: (수금사원코드 IN chunk OR 모집사원코드 IN chunk) — 1번 쿼리로 라운드��립 절반
      */
     private List<ContractMaster> executeChunkedOrgFilter(
             BooleanBuilder baseWhere, Set<String> orgEmployeeCodes,
@@ -244,68 +245,35 @@ public class ContractMasterQdslRepository {
         org.hibernate.Session session = em.unwrap(org.hibernate.Session.class);
         session.setDefaultReadOnly(true);
 
-        if ("2".equals(managementMode)) {
-            // 모집사원코드만
-            for (int i = 0; i < codeList.size(); i += chunkSize) {
-                List<String> chunk = codeList.subList(i, Math.min(i + chunkSize, codeList.size()));
-                long ct0 = System.currentTimeMillis();
-                queryFactory.selectFrom(contractMaster)
-                        .where(baseWhere, contractMaster.recruitEmployeeCode.in(chunk))
-                        .fetch()
-                        .forEach(c -> {
-                            String key = c.getInsuranceCompanyCode() + "|" + c.getPolicyNumber();
-                            merged.putIfAbsent(key, c);
-                        });
-                chunkCount++;
-                log.info("[PERF-CM-QDsl] {} recruit chunk#{} {}건: {}ms",
-                        methodName, chunkCount, chunk.size(), System.currentTimeMillis() - ct0);
+        // OR 모드: 수금+모집 양쪽 IN을 1개 쿼리로 합침 → MSSQL 파라미터 2배이므로 청크 절반
+        int effectiveChunkSize = ("1".equals(managementMode) || "2".equals(managementMode))
+                ? chunkSize : Math.min(chunkSize, 1000);
+
+        for (int i = 0; i < codeList.size(); i += effectiveChunkSize) {
+            List<String> chunk = codeList.subList(i, Math.min(i + effectiveChunkSize, codeList.size()));
+            long ct0 = System.currentTimeMillis();
+
+            BooleanExpression orgCondition;
+            if ("2".equals(managementMode)) {
+                orgCondition = contractMaster.recruitEmployeeCode.in(chunk);
+            } else if ("1".equals(managementMode)) {
+                orgCondition = contractMaster.collectionEmployeeCode.in(chunk);
+            } else {
+                // OR 1번 쿼리: (수금 IN chunk) OR (모집 IN chunk)
+                orgCondition = contractMaster.collectionEmployeeCode.in(chunk)
+                        .or(contractMaster.recruitEmployeeCode.in(chunk));
             }
-        } else if ("1".equals(managementMode)) {
-            // 수금사원코드만
-            for (int i = 0; i < codeList.size(); i += chunkSize) {
-                List<String> chunk = codeList.subList(i, Math.min(i + chunkSize, codeList.size()));
-                long ct0 = System.currentTimeMillis();
-                queryFactory.selectFrom(contractMaster)
-                        .where(baseWhere, contractMaster.collectionEmployeeCode.in(chunk))
-                        .fetch()
-                        .forEach(c -> {
-                            String key = c.getInsuranceCompanyCode() + "|" + c.getPolicyNumber();
-                            merged.putIfAbsent(key, c);
-                        });
-                chunkCount++;
-                log.info("[PERF-CM-QDsl] {} collection chunk#{} {}건: {}ms",
-                        methodName, chunkCount, chunk.size(), System.currentTimeMillis() - ct0);
-            }
-        } else {
-            // 양쪽 OR: 모집 + 수금 각각 청크 분할 후 합집합
-            for (int i = 0; i < codeList.size(); i += chunkSize) {
-                List<String> chunk = codeList.subList(i, Math.min(i + chunkSize, codeList.size()));
-                long ct0 = System.currentTimeMillis();
-                queryFactory.selectFrom(contractMaster)
-                        .where(baseWhere, contractMaster.recruitEmployeeCode.in(chunk))
-                        .fetch()
-                        .forEach(c -> {
-                            String key = c.getInsuranceCompanyCode() + "|" + c.getPolicyNumber();
-                            merged.putIfAbsent(key, c);
-                        });
-                chunkCount++;
-                log.info("[PERF-CM-QDsl] {} recruit(OR) chunk#{} {}건: {}ms",
-                        methodName, chunkCount, chunk.size(), System.currentTimeMillis() - ct0);
-            }
-            for (int i = 0; i < codeList.size(); i += chunkSize) {
-                List<String> chunk = codeList.subList(i, Math.min(i + chunkSize, codeList.size()));
-                long ct0 = System.currentTimeMillis();
-                queryFactory.selectFrom(contractMaster)
-                        .where(baseWhere, contractMaster.collectionEmployeeCode.in(chunk))
-                        .fetch()
-                        .forEach(c -> {
-                            String key = c.getInsuranceCompanyCode() + "|" + c.getPolicyNumber();
-                            merged.putIfAbsent(key, c);
-                        });
-                chunkCount++;
-                log.info("[PERF-CM-QDsl] {} collection(OR) chunk#{} {}건: {}ms",
-                        methodName, chunkCount, chunk.size(), System.currentTimeMillis() - ct0);
-            }
+
+            queryFactory.selectFrom(contractMaster)
+                    .where(baseWhere, orgCondition)
+                    .fetch()
+                    .forEach(c -> {
+                        String key = c.getInsuranceCompanyCode() + "|" + c.getPolicyNumber();
+                        merged.putIfAbsent(key, c);
+                    });
+            chunkCount++;
+            log.info("[PERF-CM-QDsl] {} chunk#{} {}건 mode={}: {}ms",
+                    methodName, chunkCount, chunk.size(), managementMode, System.currentTimeMillis() - ct0);
         }
 
         log.info("[PERF-CM-QDsl] {} 전체: {}ms, {}청크, {}건, mode={}",

@@ -156,3 +156,60 @@ SAZ 응답 분석 결과 (2022년 1월, 메가라이프 루트, 전체 2115건):
 | 확인서출력 | 147 | 147 | 동일 |
 | 유지율 | 5,557 | 5,557 | 동일 (calculationMonth 기준) |
 | 유지율(고액) | 130 | 130 | 동일 |
+
+---
+
+## fiddler_필터변경 SAZ 기반 정합성 검증 (2026-05-17)
+
+### 검증 방법
+- `fiddler_필터변경/2_계약관리(필터변경)/` SAZ 파일에서 필터 조건 ��출
+- 동일 필터로 localhost:8080 API 호출하��� 건수/PK 비교
+- MegaNet 직접 요청 시도 (서버 응답 없어 SAZ 데이터��� 사용)
+
+### 우선순위 A 결과
+
+| 화면 | SAZ 건수 | 로컬 건수 | 차이 | 원인 | 조치 |
+|:---:|:---:|:---:|:---:|:---:|:---:|
+| 미유지(연체,실효) | 1 | 21 | +20 | 데이터 신선도(최종납입월도 업데이트) | 코드 버그 수정 (사원코드→수금사원코드) |
+| 유지율(고액) ISR100 | 48 (24 FP+24 요약행) | 24 | — | 개인 FP 24건 완전일치, 요약행은 프론트 집계 | 기능 미구현(요약행 생성) |
+| 계약등록(사업단) narrow | 22 | 22 | 0 | 완전 일치 | — |
+| 유지율(확정) ISR101 | 41 (32 FP+9 요약행) | 32 | — | 개인 FP 32건 완전일치, 요약행은 프론트 집계 | Google Sheet 확인: "FP사원코드32명 완전일치" |
+
+### 우선순위 B 결과
+
+| 화면 | SAZ 건수 | 로컬 건수 | 차이 | 원인 | 조치 |
+|:---:|:---:|:---:|:---:|:---:|:---:|
+| 수금계약조회 ISR101+202201 | 626 | 627 | +1 | 데이터 신선도 (1건 차이) | 24개 컬럼 매핑 완전 일치 확인 |
+| 신계약마감 ISR101+장기+정상+6개월 | 36 | 39→35 (수정후) | -1 | contractStatus 미적용 ���그 수정 | **코드 수정**: searchNewContractClosing에 contractStatus 추가 |
+
+### 우선순위 C 결과
+
+| 화면 | SAZ 건수 | 로컬 건수 | 차이 | 원인 |
+|:---:|:---:|:---:|:---:|:---:|
+| 계약현황(본사) ISR101+장기+정상+수금정상+재직 | 21 | 22 | +1 | 수금사원재직구분 ���터 미구현 |
+| 계약현황 사업단(조직) 동일 필터 | 19 | 22 | +3 | 수금사원재직구분 필터 미구현 (동일 원인) |
+
+### 수정된 코드
+
+#### 1. ContractMasterQdslRepository.java �� 미유지 사원코드 필터 방향 수정
+- **line 171**: `checkRecruitEmployeeCode(employeeCode)` → `checkCollectionEmployeeCode(employeeCode)`
+- 사유: MegaNet의 `@사원코드` 파라미터는 수금사원코드 기준 필터
+
+#### 2. ContractMasterQdslRepository.java — 신계약마감 contractStatus 누락 수정
+- `searchNewContractClosing()` ��라미터에 `String contractStatus` 추가
+- base 빌더에 `.and(checkContractStatus(contractStatus))` 추가
+- 사유: Controller→Service 경로에서 contractStatus가 전달되지만 Repository 쿼리에 적용 안 됨
+
+#### 3. ContractClosingService.java — 호출부 수정
+- `contractMasterQdslRepository.searchNewContractClosing(...)` 호출에 `contractStatus` 인자 추가
+
+### 미구현 사항 (향후 작업)
+
+1. **수금사원재직구분 필���**: 계약현황(본사/사업단) API에서 수금사원의 퇴직 여부로 필터링
+   - SyClosingEmployeeMaster에서 해당 사원의 resignedYn='T' 체크 필요
+   - 영향 화면: 계약현황(본사), 계약현황 본사(조직), 계약현황 사업단(조직)
+   - 차이: 1~3건 수준
+
+2. **유지율 요약행 생성**: 전체합계/사업단합���/본부합계/지점합계 행을 서버 또는 프론트에서 생성
+   - 영향 화면: 유지율(확정), 유지율(고액)
+   - Google Sheet: "요약행은 프론트집계" 확인됨 → 프론트엔드에서 구현 예정

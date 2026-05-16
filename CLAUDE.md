@@ -471,10 +471,20 @@ orgStore.ts 트리 빌드 수정
   - 납입주기='월납'
   - 계약상세상태 NOT IN ('05','07','08','09','10','11','14','16','17','18','19','20','21','22')
   - 최종납입월도 ISDATE 유효성 검사
-- **미사용 파라미터** (저장 프로시저에서 주석처리됨 — Specification에서 제외):
-  - 계약년월시작/종료 (lastPaymentMonthBetween)
-  - 시작회차/종료회차 (lastPaymentInstallmentBetween)
-  - 상품종류 (productGroupContains)
+- **사용 파라미터** (xfdl blueprint ds_input_OLC 기준):
+  - 점포코드 → storeCode (F_ORG_TopDown JOIN)
+  - 보험사코드 → insuranceCompanyCode (LIKE 매칭)
+  - 수납상태 → collectionStatus (VIEW 계산값 필터, 한글: "연체"/"실효예정"/"실효")
+  - 사원코드 → employeeCode (**수금사원코드** 필터 — 모집사원이 아님!)
+  - 계약년월시작/종료 → contractMonthFrom/To (계약일자 YYYYMM BETWEEN)
+  - 최종납입월도시작/종료 → lastPaymentMonthFrom/To (**실제 사용됨** — SAZ 33건 전부 범위 내 확인)
+  - 계약자명, 피보험자명 → LIKE 필터
+- **미사용 파라미터** (저장 프로시저에서 주석처리됨):
+  - 기준년월 (referenceMonth) → 미사용
+  - 증권번호 (policyNumber) → 미사용 (하지만 로컬에서는 편의상 구현)
+  - 시작회차/종료회차 (lastPaymentInstallmentBetween) → 미사용
+  - 상품종류 (productGroupContains) → 미사용
+- **데이터 정합성 주의**: 미유지는 최종납입월도 기반 동적 계산이므로 DB 덤프 시점과 MegaNet 라이브 간 차이 발생 불가피 (결제 수신 시 최종납입월도 업데이트됨)
 - **Fiddler 비교 시 주의**: getdate() 시점 차이로 수납상태가 변동 → 저장 프로시저 직접 실행으로 비교
 
 ### 신계약 마감조회 반송+미결 건 제외

@@ -111,7 +111,7 @@ public class ContractClosingService {
 
         List<ContractMaster> result = contractMasterQdslRepository.searchNewContractClosing(
             insuranceCompanyCode, contractDateFrom, contractDateTo,
-            collectionStatus, recruitEmployeeCode, collectionEmployeeCode,
+            contractStatus, collectionStatus, recruitEmployeeCode, collectionEmployeeCode,
             contractType, insuranceTypeCode, policyNumber,
             contractorName, insuredName,
             managementMode, orgEmployeeCodes);

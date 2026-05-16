@@ -84,48 +84,33 @@ public class ContractMasterGaQueryRepository {
             return Collections.emptyList();
         }
 
-        // IN절 청크 분할 (MSSQL 2100 제한) — 500건씩
+        // IN절 청크 분할 (MSSQL 2100 제한) — OR모드는 500+500=1000 파라미터(안전)
         List<String> codeList = new ArrayList<>(orgEmployeeCodes);
         LinkedHashMap<Integer, ContractMasterGa> merged = new LinkedHashMap<>();
         int chunkCount = 0;
 
-        StringPath empField = "2".equals(managementMode)
-                ? contractMasterGa.recruitEmployeeCode
-                : contractMasterGa.collectionEmployeeCode;
+        for (int i = 0; i < codeList.size(); i += CHUNK_SIZE) {
+            List<String> chunk = codeList.subList(i, Math.min(i + CHUNK_SIZE, codeList.size()));
+            long ct0 = System.currentTimeMillis();
 
-        if ("1".equals(managementMode) || "2".equals(managementMode)) {
-            for (int i = 0; i < codeList.size(); i += CHUNK_SIZE) {
-                List<String> chunk = codeList.subList(i, Math.min(i + CHUNK_SIZE, codeList.size()));
-                long ct0 = System.currentTimeMillis();
-                queryFactory.selectFrom(contractMasterGa)
-                        .where(baseConditions, empField.in(chunk))
-                        .fetch()
-                        .forEach(c -> merged.putIfAbsent(c.getContractCode(), c));
-                chunkCount++;
-                log.info("[PERF-GA-QDsl] chunk#{} {}건: {}ms", chunkCount, chunk.size(), System.currentTimeMillis() - ct0);
+            BooleanExpression orgCondition;
+            if ("2".equals(managementMode)) {
+                orgCondition = contractMasterGa.recruitEmployeeCode.in(chunk);
+            } else if ("1".equals(managementMode)) {
+                orgCondition = contractMasterGa.collectionEmployeeCode.in(chunk);
+            } else {
+                // OR 1번 쿼리: (수금 IN chunk) OR (모집 IN chunk) — 라운드트립 절반
+                orgCondition = contractMasterGa.collectionEmployeeCode.in(chunk)
+                        .or(contractMasterGa.recruitEmployeeCode.in(chunk));
             }
-        } else {
-            // 양쪽 OR: 모집 + 수금 각각
-            for (int i = 0; i < codeList.size(); i += CHUNK_SIZE) {
-                List<String> chunk = codeList.subList(i, Math.min(i + CHUNK_SIZE, codeList.size()));
-                long ct0 = System.currentTimeMillis();
-                queryFactory.selectFrom(contractMasterGa)
-                        .where(baseConditions, contractMasterGa.recruitEmployeeCode.in(chunk))
-                        .fetch()
-                        .forEach(c -> merged.putIfAbsent(c.getContractCode(), c));
-                chunkCount++;
-                log.info("[PERF-GA-QDsl] chunk#{} 모집 {}건: {}ms", chunkCount, chunk.size(), System.currentTimeMillis() - ct0);
-            }
-            for (int i = 0; i < codeList.size(); i += CHUNK_SIZE) {
-                List<String> chunk = codeList.subList(i, Math.min(i + CHUNK_SIZE, codeList.size()));
-                long ct0 = System.currentTimeMillis();
-                queryFactory.selectFrom(contractMasterGa)
-                        .where(baseConditions, contractMasterGa.collectionEmployeeCode.in(chunk))
-                        .fetch()
-                        .forEach(c -> merged.putIfAbsent(c.getContractCode(), c));
-                chunkCount++;
-                log.info("[PERF-GA-QDsl] chunk#{} 수금 {}건: {}ms", chunkCount, chunk.size(), System.currentTimeMillis() - ct0);
-            }
+
+            queryFactory.selectFrom(contractMasterGa)
+                    .where(baseConditions, orgCondition)
+                    .fetch()
+                    .forEach(c -> merged.putIfAbsent(c.getContractCode(), c));
+            chunkCount++;
+            log.info("[PERF-GA-QDsl] chunk#{} {}건 mode={}: {}ms",
+                    chunkCount, chunk.size(), managementMode, System.currentTimeMillis() - ct0);
         }
 
         log.info("[PERF-GA-QDsl] 전체: {}ms, {}청크, {}건", System.currentTimeMillis() - t0, chunkCount, merged.size());
