@@ -2,6 +2,8 @@ import { useState, useMemo } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
+import EmployeeSearchDialog from '../../../../components/shared/EmployeeSearchDialog';
+import type { EmployeeSearchResult } from '../../../../components/shared/EmployeeSearchDialog';
 import {
   OrgFilter,
   getStoreCode,
@@ -88,7 +90,11 @@ export default function NewContractClosing() {
   // Row 2: 관리구분, 모집사원, 수금사원
   const [managementType, setManagementType] = useState('collection');
   const [recruitEmployee, setRecruitEmployee] = useState('');
+  const [recruitEmployeeName, setRecruitEmployeeName] = useState('');
   const [collectionEmployee, setCollectionEmployee] = useState('');
+  const [collectionEmployeeName, setCollectionEmployeeName] = useState('');
+  const [recruitDialogOpen, setRecruitDialogOpen] = useState(false);
+  const [collectionDialogOpen, setCollectionDialogOpen] = useState(false);
 
   // Row 3: 보험사, 계약일자
   const [insuranceType, setInsuranceType] = useState('all');
@@ -200,14 +206,16 @@ export default function NewContractClosing() {
           />
           <span className="filter-label">모집사원</span>
           <SearchInput
-            value={recruitEmployee}
-            onChange={setRecruitEmployee}
+            value={recruitEmployee ? `${recruitEmployee} ${recruitEmployeeName}` : ''}
+            onChange={(v) => { setRecruitEmployee(v); setRecruitEmployeeName(''); }}
+            onSearch={() => setRecruitDialogOpen(true)}
             placeholder="모집사원"
           />
           <span className="filter-label">수금사원</span>
           <SearchInput
-            value={collectionEmployee}
-            onChange={setCollectionEmployee}
+            value={collectionEmployee ? `${collectionEmployee} ${collectionEmployeeName}` : ''}
+            onChange={(v) => { setCollectionEmployee(v); setCollectionEmployeeName(''); }}
+            onSearch={() => setCollectionDialogOpen(true)}
             placeholder="수금사원"
           />
         </FilterRow>
@@ -312,6 +320,28 @@ export default function NewContractClosing() {
         footerData={computedFooter}
         totalCount={totalCount}
         title="신계약 마감조회(전월)"
+      />
+
+      {/* 모집사원 검색 다이얼로그 */}
+      <EmployeeSearchDialog
+        open={recruitDialogOpen}
+        onClose={() => setRecruitDialogOpen(false)}
+        onSelect={(emp: EmployeeSearchResult) => {
+          setRecruitEmployee(emp.employeeCode);
+          setRecruitEmployeeName(emp.employeeName);
+        }}
+        title="모집사원 선택"
+      />
+
+      {/* 수금사원 검색 다이얼로그 */}
+      <EmployeeSearchDialog
+        open={collectionDialogOpen}
+        onClose={() => setCollectionDialogOpen(false)}
+        onSelect={(emp: EmployeeSearchResult) => {
+          setCollectionEmployee(emp.employeeCode);
+          setCollectionEmployeeName(emp.employeeName);
+        }}
+        title="수금사원 선택"
       />
     </div>
   );

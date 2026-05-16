@@ -1,0 +1,171 @@
+import { useState, useEffect, useCallback } from 'react';
+import { OrgFilter, getStoreCode } from './FilterField';
+import { hrApi } from '../../api/2_hr';
+
+export interface EmployeeSearchResult {
+  employeeCode: string;
+  employeeName: string;
+}
+
+interface Props {
+  open: boolean;
+  onClose: () => void;
+  onSelect: (emp: EmployeeSearchResult) => void;
+  title?: string;
+}
+
+const COLUMNS = [
+  { key: 'employeeCode', label: '사원코드', width: 90 },
+  { key: 'employeeName', label: '사원명', width: 80 },
+  { key: 'rankName', label: '직급', width: 80 },
+  { key: 'employmentType', label: '재직구분', width: 70 },
+  { key: 'joinDate', label: '입사일자', width: 90 },
+  { key: 'storeName', label: '소속조직명', width: 200 },
+  { key: 'birthDate', label: '생년월일', width: 80 },
+];
+
+function formatDate(val?: string): string {
+  if (!val) return '';
+  const d = val.replace(/[^0-9]/g, '');
+  if (d.length === 8) return `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6)}`;
+  return val;
+}
+
+function extractBirthDate(residentNumber?: string): string {
+  if (!residentNumber || residentNumber.length < 6) return '';
+  const prefix = residentNumber.slice(0, 6);
+  // YYMMDD → 19XX or 20XX
+  const yy = parseInt(prefix.slice(0, 2), 10);
+  const century = yy > 30 ? '19' : '20';
+  return `${century}${prefix.slice(0, 2)}-${prefix.slice(2, 4)}-${prefix.slice(4, 6)}`;
+}
+
+export default function EmployeeSearchDialog({ open, onClose, onSelect, title = '사용자 선택' }: Props) {
+  const [orgValues, setOrgValues] = useState<string[]>(['', '', '', '', '']);
+  const [employeeName, setEmployeeName] = useState('');
+  const [employeeCode, setEmployeeCode] = useState('');
+  const [mobile, setMobile] = useState('');
+  const [includeRetired, setIncludeRetired] = useState(true);
+  const [data, setData] = useState<any[]>([]);
+  const [totalCount, setTotalCount] = useState(0);
+  const [selectedCode, setSelectedCode] = useState<string | null>(null);
+
+  const handleSearch = useCallback(() => {
+    const storeCode = getStoreCode(orgValues);
+    hrApi.getEmployees({
+      storeCode: storeCode || undefined,
+      employeeName: employeeName || undefined,
+      employeeCode: employeeCode || undefined,
+      employmentType: includeRetired ? undefined : '재직',
+      page: 0,
+      size: 500,
+    }).then((res) => {
+      const result = res.data as any;
+      const items = (result.content ?? result) as any[];
+      setData(Array.isArray(items) ? items : []);
+      setTotalCount(result.totalElements ?? items?.length ?? 0);
+    }).catch(() => {
+      setData([]);
+      setTotalCount(0);
+    });
+  }, [orgValues, employeeName, employeeCode, includeRetired]);
+
+  // 다이얼로그 열릴 때 초기 조회
+  useEffect(() => {
+    if (open) {
+      handleSearch();
+    }
+  }, [open]);
+
+  const handleSelect = (emp: any) => {
+    onSelect({ employeeCode: emp.employeeCode, employeeName: emp.employeeName });
+    onClose();
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter') handleSearch();
+  };
+
+  if (!open) return null;
+
+  return (
+    <div className="modal-overlay" onClick={onClose}>
+      <div className="modal-dialog modal-lg" onClick={(e) => e.stopPropagation()}>
+        <div className="modal-header">
+          <h3 className="modal-title">{title}</h3>
+          <button type="button" className="modal-close" onClick={onClose}>&times;</button>
+        </div>
+        <div className="modal-body">
+          {/* 필터 영역 */}
+          <div className="dialog-filters">
+            <div className="dialog-filter-row">
+              <span className="filter-label">조직</span>
+              <OrgFilter values={orgValues} onChange={setOrgValues} />
+            </div>
+            <div className="dialog-filter-row">
+              <span className="filter-label">사원</span>
+              <input type="text" className="filter-input" value={employeeName}
+                onChange={(e) => setEmployeeName(e.target.value)} onKeyDown={handleKeyDown}
+                placeholder="사원명" style={{ width: 80 }} />
+              <span className="filter-label">사번</span>
+              <input type="text" className="filter-input" value={employeeCode}
+                onChange={(e) => setEmployeeCode(e.target.value)} onKeyDown={handleKeyDown}
+                placeholder="사번" style={{ width: 80 }} />
+              <span className="filter-label">휴대폰</span>
+              <input type="text" className="filter-input" value={mobile}
+                onChange={(e) => setMobile(e.target.value)} onKeyDown={handleKeyDown}
+                placeholder="" style={{ width: 100 }} />
+              <label className="filter-checkbox" style={{ marginLeft: 8 }}>
+                <input type="checkbox" checked={includeRetired}
+                  onChange={(e) => setIncludeRetired(e.target.checked)} />
+                퇴직자
+              </label>
+              <button type="button" className="btn btn-primary btn-sm" onClick={handleSearch}
+                style={{ marginLeft: 8 }}>조회</button>
+            </div>
+          </div>
+
+          {/* 결과 그리드 */}
+          <div className="dialog-result-header">
+            <span>조회된 사용자</span>
+            <span style={{ float: 'right' }}>[총 {totalCount.toLocaleString()} 건]</span>
+          </div>
+          <div className="dialog-table-wrap">
+            <table className="dialog-table">
+              <thead>
+                <tr>
+                  {COLUMNS.map((col) => (
+                    <th key={col.key} style={{ width: col.width, minWidth: col.width }}>{col.label}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {data.length === 0 ? (
+                  <tr><td colSpan={COLUMNS.length} style={{ textAlign: 'center', padding: 20 }}>데이터 없음</td></tr>
+                ) : (
+                  data.map((row) => (
+                    <tr key={row.employeeCode}
+                      className={selectedCode === row.employeeCode ? 'selected' : ''}
+                      onClick={() => setSelectedCode(row.employeeCode)}
+                      onDoubleClick={() => handleSelect(row)}>
+                      {COLUMNS.map((col) => {
+                        let val = row[col.key] ?? '';
+                        if (col.key === 'joinDate') val = formatDate(val);
+                        if (col.key === 'birthDate') val = extractBirthDate(row.residentNumber);
+                        if (col.key === 'storeName') val = row.storeName || row.orgName || '';
+                        return <td key={col.key}>{val}</td>;
+                      })}
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div className="modal-footer">
+          <button type="button" className="btn btn-secondary" onClick={onClose}>닫기</button>
+        </div>
+      </div>
+    </div>
+  );
+}
