@@ -138,6 +138,33 @@ const fetchData = () => {
 
 ---
 
+## UI 레이아웃 규칙 — Row 정렬 (모든 영역 공통)
+
+**한 줄(row)에 나란히 놓인 요소들은 높이를 반드시 맞춥니다.**
+같은 row에 인풋·버튼·셀렉트·표시 컨테이너 등이 섞여 있으면 시각적 정렬이 깨지지 않도록 모두 같은 height를 명시해야 합니다.
+
+```tsx
+// ❌ 잘못 — 인풋 56, 버튼 50 → 시각적 정렬 깨짐
+<div className="signup-zip-row">
+  <input className="fa-input" />              {/* height: 56 */}
+  <button className="signup-zip-btn">검색</button>  {/* height: 50 (다른 곳에서 상속) */}
+</div>
+
+// ✅ 올바름 — 둘 다 56으로 명시
+.signup-zip-row > input { height: 56px; }
+.signup-zip-btn { height: 56px; }
+```
+
+대표 사례:
+- 우편번호 표시창 + "검색" 버튼 — 둘 다 56
+- 검색 input + 돋보기 버튼 — 동일 height
+- 인라인 select + adjacent input — 동일 height
+- 가입 폼 인풋들 — 페이지 내 모든 인풋 동일 height (보통 56)
+
+새 row 레이아웃 만들 때 항상 같은 row 형제 요소들의 height를 확인하세요.
+
+---
+
 ## 공통 작업 체크리스트
 
 영역과 무관하게 모든 PR에 적용:
@@ -147,6 +174,7 @@ const fetchData = () => {
 - [ ] 다크모드에서도 정상 표시되는가? (헤더 우측 🌙/☀️ 토글로 확인)
 - [ ] 작업 영역의 `CLAUDE.md` 규칙(컴포넌트/레이아웃/패턴)을 따랐는가?
 - [ ] 새 유틸 CSS 클래스를 추가했다면 `index.css` 맨 끝의 Utility 섹션에 넣었는가?
+- [ ] **같은 row의 형제 요소들이 동일한 height를 가지는가?** (인풋↔버튼 등)
 
 ---
 

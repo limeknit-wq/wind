@@ -97,6 +97,7 @@ export default function AddressSearchModal({ open, onClose, onSelect }: Props) {
         </div>
         <input
           ref={inputRef}
+          className="addr-search-input"
           style={inputStyle}
           value={keyword}
           onChange={(e) => setKeyword(e.target.value)}
