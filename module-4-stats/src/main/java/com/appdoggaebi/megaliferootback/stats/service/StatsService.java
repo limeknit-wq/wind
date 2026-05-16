@@ -1367,6 +1367,22 @@ public class StatsService {
             closingEmpMap = buildClosingEmpMap(perfMonth, dataEmpCodes);
         }
 
+        // 조직 필터: storeCode 하위 조직에 속하는 사원만 남김 (타 사업단 제거)
+        // MegaNet SP는 storeCode 하위 조직 사원만 결과에 포함
+        if (StringUtils.hasText(storeCode)) {
+            Set<String> orgDescendantStores = closingDataCacheService.getOrgStoreCodesForMonth(storeCode, perfMonth);
+            if (!orgDescendantStores.isEmpty() && !closingEmpMap.isEmpty()) {
+                closingEmpMap.entrySet().removeIf(e -> {
+                    String empStore = e.getValue().getDirectStoreCode();
+                    return empStore == null || !orgDescendantStores.contains(empStore);
+                });
+                empToDetails.entrySet().removeIf(e -> !closingEmpMap.containsKey(e.getKey()));
+                prevEmpToDetails.entrySet().removeIf(e -> !closingEmpMap.containsKey(e.getKey()));
+                log.info("조직 필터(descendants={}): 당월={}명, 전월={}명",
+                        orgDescendantStores.size(), empToDetails.size(), prevEmpToDetails.size());
+            }
+        }
+
         // 재적구분 필터 (재직/퇴직/휴직 — 마감 스냅샷 기반)
         if (StringUtils.hasText(employmentType)) {
             Set<String> filteredEmpCodes = new HashSet<>();
@@ -3150,13 +3166,25 @@ public class StatsService {
         long t4 = System.currentTimeMillis();
         log.info("[PERF-DeptRank] buildClosingEmpMap: {}ms", t4 - t3);
 
+        // 조직 필터: storeCode 하위 조직 소속 사원만 유지 (타 사업단 제거)
+        if (StringUtils.hasText(storeCode) && !closingEmpMap.isEmpty()) {
+            Set<String> orgDescendants = closingDataCacheService.getOrgStoreCodesForMonth(storeCode, perfMonth);
+            if (!orgDescendants.isEmpty()) {
+                closingEmpMap.entrySet().removeIf(e -> {
+                    String empStore = e.getValue().getDirectStoreCode();
+                    return empStore == null || !orgDescendants.contains(empStore);
+                });
+            }
+        }
+
         Map<String, Employee> empMap = batchFetchEmployees(allEmpCodes);
         long t5 = System.currentTimeMillis();
         log.info("[PERF-DeptRank] batchFetchEmployees: {}ms", t5 - t4);
 
-        // 사원별 그룹핑
+        // 사원별 그룹핑 (조직 필터 후 closingEmpMap에 있는 사원만)
         Map<String, List<CommissionDetailEmployee>> empToDetails = details.stream()
                 .filter(d -> StringUtils.hasText(d.getEmployeeCode()))
+                .filter(d -> closingEmpMap.containsKey(d.getEmployeeCode()))
                 .collect(Collectors.groupingBy(CommissionDetailEmployee::getEmployeeCode));
 
         List<Dto5_DeptRanking> rankings = empToDetails.entrySet().stream()
