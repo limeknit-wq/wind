@@ -33,7 +33,7 @@ public class AutoContractMasterQdslRepository {
      * 자동차 계약 통합 검색 — 모든 필터 조건을 BooleanExpression으로 조합
      */
     public List<AutoContractMaster> search(
-            String contractDateFrom, String contractDateTo,
+            String dateType, String dateFrom, String dateTo,
             String insuranceCompanyCode, String contractStatus,
             String contractorName, String insuredName,
             String vehicleNumber, String vehicleCategory,
@@ -42,8 +42,7 @@ public class AutoContractMasterQdslRepository {
 
         BooleanBuilder base = new BooleanBuilder()
                 .and(checkContractNumber(contractNumber))
-                .and(checkContractDateGoe(contractDateFrom))
-                .and(checkContractDateLoe(contractDateTo))
+                .and(buildDateCondition(dateType, dateFrom, dateTo))
                 .and(checkInsuranceCompanyCode(insuranceCompanyCode))
                 .and(checkContractStatus(contractStatus))
                 .and(checkContractorName(contractorName))
@@ -152,11 +151,40 @@ public class AutoContractMasterQdslRepository {
         return (codes != null && !codes.isEmpty()) ? autoContractMaster.collectionEmployeeCode.in(codes) : null;
     }
 
+    private BooleanExpression checkInsuranceStartDateGoe(String value) {
+        return StringUtils.hasText(value) ? autoContractMaster.insuranceStartDate.goe(value) : null;
+    }
+
+    private BooleanExpression checkInsuranceStartDateLoe(String value) {
+        return StringUtils.hasText(value) ? autoContractMaster.insuranceStartDate.loe(value) : null;
+    }
+
     private BooleanExpression checkInsuranceEndDateGoe(String value) {
         return StringUtils.hasText(value) ? autoContractMaster.insuranceEndDate.goe(value) : null;
     }
 
     private BooleanExpression checkInsuranceEndDateLoe(String value) {
         return StringUtils.hasText(value) ? autoContractMaster.insuranceEndDate.loe(value) : null;
+    }
+
+    /**
+     * dateType에 따라 계약일자/보험시작일자/보험종료일자 범위 조건 생성
+     */
+    private BooleanExpression buildDateCondition(String dateType, String dateFrom, String dateTo) {
+        BooleanExpression goe;
+        BooleanExpression loe;
+        if ("insuranceStartDate".equals(dateType)) {
+            goe = checkInsuranceStartDateGoe(dateFrom);
+            loe = checkInsuranceStartDateLoe(dateTo);
+        } else if ("insuranceEndDate".equals(dateType)) {
+            goe = checkInsuranceEndDateGoe(dateFrom);
+            loe = checkInsuranceEndDateLoe(dateTo);
+        } else {
+            // default: contractDate
+            goe = checkContractDateGoe(dateFrom);
+            loe = checkContractDateLoe(dateTo);
+        }
+        if (goe != null && loe != null) return goe.and(loe);
+        return goe != null ? goe : loe;
     }
 }

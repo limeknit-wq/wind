@@ -43,7 +43,52 @@ public class DtoAutoContractView {
     private String grade;
     private Long vehicleValue;
 
+    // ── 계약자 상세 필드 ──
+    private String contractorResidentNumber;
+    private String contractorHP;
+    private String contractorTEL;
+    private String contractor2;           // 계약자 전자주소(이메일)
+    private String contractorBankCode;
+    private String contractorAccountNumber;
+    private String virtualAccountBankCode;
+    private String virtualAccountNumber;
+    private String contractorZipCode;
+    private String contractor3;           // 계약자 주소
+    private String contractorDetail;      // 계약자 상세주소
+
+    // ── 피보험자 상세 필드 ──
+    private String insuredHP;
+    private String insuredTEL;
+    private String insured;               // 피보험자 전자주소(이메일)
+    private String insuredZipCode;
+    private String insured2;              // 피보험자 주소
+    private String insuredDetail;         // 피보험자 상세주소
+
+    // ── 차량 상세 필드 ──
+    private String vehicleCode;
+    private String vehicleSpecialRate;
+    private Long accessoryValue;
+    private Long vehicleTotal;
+    private Long partialValue;
+    private String vehicleModelCode;
+    private String vehicleQuarter;
+
+    // ── 담보 상세 필드 ──
+    private String ageLimit;
+    private String driverLimit;
+    private String personalInjury2;
+    private String propertyDamage;
+    private String ownInjury;
+    private String uninsured;
+    private String ownVehicle;
+    private String propertySurcharge;
+    private String handwrittenSignatureDate;
+    private String mileageApplyYn;
+    private String mileageDiscount;
+    private String annualMileage;
+
     // ── JOIN / enrichment 필드 ──
+    private String category;             // 구분 (MegaNet 계산: 신계약/이전)
     private String insuranceCompanyName;
     private String insuranceTypeName;    // 보험종목명
     private String collectionEmployeeName;
@@ -96,6 +141,46 @@ public class DtoAutoContractView {
         dto.etcMatter = e.getEtcMatter();
         dto.grade = e.getGrade();
         dto.vehicleValue = e.getVehicleValue();
+        // 계약자 상세
+        dto.contractorResidentNumber = e.getContractorResidentNumber();
+        dto.contractorHP = e.getContractorHP();
+        dto.contractorTEL = e.getContractorTEL();
+        dto.contractor2 = e.getContractor2();
+        dto.contractorBankCode = e.getContractorBankCode();
+        dto.contractorAccountNumber = e.getContractorAccountNumber();
+        dto.virtualAccountBankCode = e.getVirtualAccountBankCode();
+        dto.virtualAccountNumber = e.getVirtualAccountNumber();
+        dto.contractorZipCode = e.getContractorZipCode();
+        dto.contractor3 = e.getContractor3();
+        dto.contractorDetail = e.getContractorDetail();
+        // 피보험자 상세
+        dto.insuredHP = e.getInsuredHP();
+        dto.insuredTEL = e.getInsuredTEL();
+        dto.insured = e.getInsured();
+        dto.insuredZipCode = e.getInsuredZipCode();
+        dto.insured2 = e.getInsured2();
+        dto.insuredDetail = e.getInsuredDetail();
+        // 차량 상세
+        dto.vehicleCode = e.getVehicleCode();
+        dto.vehicleSpecialRate = e.getVehicleSpecialRate();
+        dto.accessoryValue = e.getAccessoryValue();
+        dto.vehicleTotal = e.getVehicleTotal();
+        dto.partialValue = e.getPartialValue();
+        dto.vehicleModelCode = e.getVehicleModelCode();
+        dto.vehicleQuarter = e.getVehicleQuarter();
+        // 담보 상세
+        dto.ageLimit = e.getAgeLimit();
+        dto.driverLimit = e.getDriverLimit();
+        dto.personalInjury2 = e.getPersonalInjury2();
+        dto.propertyDamage = e.getPropertyDamage();
+        dto.ownInjury = e.getOwnInjury();
+        dto.uninsured = e.getUninsured();
+        dto.ownVehicle = e.getOwnVehicle();
+        dto.propertySurcharge = e.getPropertySurcharge();
+        dto.handwrittenSignatureDate = e.getHandwrittenSignatureDate();
+        dto.mileageApplyYn = e.getMileageApplyYn();
+        dto.mileageDiscount = e.getMileageDiscount();
+        dto.annualMileage = e.getAnnualMileage();
         return dto;
     }
 

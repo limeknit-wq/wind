@@ -1,10 +1,7 @@
 spring:
   # MSSQL (주요 데이터소스 - mega2014)
-  # 실값은 SSM Parameter Store(/megalife/beta/datasource/*) 또는 로컬 secrets-app.yml
+  # 실값은 secrets-app.yml (로컬) 또는 환경변수 (운영)
   datasource:
-    url: ${SPRING_DATASOURCE_URL:}
-    username: ${SPRING_DATASOURCE_USERNAME:}
-    password: ${SPRING_DATASOURCE_PASSWORD:}
     driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
   jpa:
     hibernate:
@@ -28,9 +25,6 @@ cloud:
     s3:
       bucket: megalife-beta-media
     region: ap-northeast-2
-    credentials:
-      access-key: ${AWS_S3_ACCESS_KEY:}
-      secret-key: ${AWS_S3_SECRET_KEY:}
 
 # 네이버 클라우드 플랫폼 — SENS(SMS) + 비즈메세지(알림톡)
 # 실키는 ./app/secrets-app.yml (gitignored) 또는 환경변수로 주입

@@ -46,7 +46,7 @@ public class AutoContractService {
         // 조직필터 → 사원코드 집합 (인메모리 캐시, 퇴직자 포함)
         Set<String> empCodes = getOrgEmpCodes(organizationCode);
         return autoContractMasterRepository.search(
-                contractDateFrom, contractDateTo,
+                null, contractDateFrom, contractDateTo,
                 insuranceCompanyCode, contractStatus,
                 contractorName, insuredName,
                 null, null, null, null,
@@ -290,6 +290,7 @@ public class AutoContractService {
     @SuppressWarnings("unchecked")
     public ResponseAutoContractViewPage findContractViewsResponse(
             String organizationCode,
+            String dateType,
             String contractDateFrom, String contractDateTo,
             String insuranceCompanyCode, String contractStatus,
             String contractorName, String insuredName,
@@ -303,7 +304,7 @@ public class AutoContractService {
 
             // 2) QueryDSL 검색 (수금사원 OR 설계사원 양쪽 DB 레벨 필터)
             List<AutoContractMaster> entities = autoContractMasterRepository.search(
-                    contractDateFrom, contractDateTo,
+                    dateType, contractDateFrom, contractDateTo,
                     insuranceCompanyCode, contractStatus,
                     contractorName, insuredName,
                     vehicleNumber, vehicleCategory,
@@ -324,6 +325,9 @@ public class AutoContractService {
                 // 보험종목명
                 dto.setInsuranceTypeName(insuranceTypeMap.getOrDefault(e.getInsurance(), e.getInsurance()));
 
+                // 구분: MegaNet SP는 자동차 계약에서 항상 "신계약" 반환
+                dto.setCategory("신계약");
+
                 // 수금사원 enrichment + 조직계층 (인메모리 캐시)
                 String collCode = e.getCollectionEmployeeCode();
                 SyClosingEmployeeMaster closingColl = closingDataCacheService.getEmployee(collCode);
@@ -336,8 +340,12 @@ public class AutoContractService {
                     dto.setTeamName(closingColl.getTeamName());
                 }
 
-                // 설계사원 enrichment (인메모리 캐시)
+                // 설계사원 enrichment (MegaNet 동일: 설계사원코드 비어있으면 수금사원코드로 대체)
                 String desCode = e.getDesignEmployeeCode();
+                if (desCode == null || desCode.isBlank()) {
+                    desCode = collCode;
+                    dto.setDesignEmployeeCode(desCode);
+                }
                 SyClosingEmployeeMaster closingDes = closingDataCacheService.getEmployee(desCode);
                 if (closingDes != null) {
                     dto.setDesignEmployeeName(closingDes.getEmployeeName());

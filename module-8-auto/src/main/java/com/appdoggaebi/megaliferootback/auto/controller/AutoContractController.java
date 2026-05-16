@@ -46,6 +46,7 @@ public class AutoContractController {
     public ResponseAutoContractViewPage getContractViews(
             @RequestParam(required = false) String storeCode,
             @RequestParam(required = false) String org,
+            @RequestParam(required = false) String dateType,
             @RequestParam(required = false) String contractDateFrom,
             @RequestParam(required = false) String contractDateTo,
             @RequestParam(required = false) String insuranceCompanyCode,
@@ -59,7 +60,7 @@ public class AutoContractController {
 
         String orgCode = (storeCode != null && !storeCode.isEmpty()) ? storeCode : org;
         return autoContractService.findContractViewsResponse(
-                orgCode, contractDateFrom, contractDateTo,
+                orgCode, dateType, contractDateFrom, contractDateTo,
                 insuranceCompanyCode, status, contractor, insured,
                 vehicleNumber, vehicleCategory, insuranceType, contractNumber);
     }
