@@ -84,6 +84,23 @@ public class AutoContractMasterQdslRepository {
                 .fetch();
     }
 
+    /**
+     * 계약번호 목록으로 계약마스터 조회 (CHUNK 분할)
+     */
+    public Map<Long, AutoContractMaster> findByContractNumbers(Collection<Long> contractNumbers) {
+        if (contractNumbers == null || contractNumbers.isEmpty()) return Map.of();
+        Map<Long, AutoContractMaster> result = new LinkedHashMap<>();
+        List<Long> numList = new ArrayList<>(contractNumbers);
+        for (int i = 0; i < numList.size(); i += CHUNK_SIZE) {
+            List<Long> chunk = numList.subList(i, Math.min(i + CHUNK_SIZE, numList.size()));
+            queryFactory.selectFrom(autoContractMaster)
+                    .where(autoContractMaster.contractNumber.in(chunk))
+                    .fetch()
+                    .forEach(c -> result.put(c.getContractNumber(), c));
+        }
+        return result;
+    }
+
     public List<AutoContractMaster> searchByInsuranceEndDate(String from, String to) {
         BooleanBuilder conditions = new BooleanBuilder()
                 .and(checkInsuranceEndDateGoe(from))

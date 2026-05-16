@@ -7,6 +7,7 @@ import com.appdoggaebi.megaliferootback.auto.domain.response.ResponseAutoContrac
 import com.appdoggaebi.megaliferootback.auto.domain.response.ResponseAutoContractViewPage;
 import com.appdoggaebi.megaliferootback.auto.domain.response.ResponseAutoEndorsement;
 import com.appdoggaebi.megaliferootback.auto.domain.response.ResponseAutoEndorsementPage;
+import com.appdoggaebi.megaliferootback.auto.domain.response.ResponseAutoPaymentEndorsementPage;
 import com.appdoggaebi.megaliferootback.auto.service.AutoContractService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -93,7 +94,21 @@ public class AutoContractController {
     }
 
     /**
-     * 배서 전체 목록 조회 (수납,배서현황 페이지)
+     * 수납/배서현황 통합 조회 (수납 + 배서 UNION)
+     */
+    @GetMapping("/payment-endorsements")
+    public ResponseAutoPaymentEndorsementPage getPaymentEndorsements(
+            @RequestParam(required = false) String storeCode,
+            @RequestParam(required = false) String dateFrom,
+            @RequestParam(required = false) String dateTo,
+            @RequestParam(required = false) String insuranceCompanyCode,
+            @RequestParam(required = false) String paymentType) {
+        return autoContractService.findPaymentEndorsementsResponse(
+                storeCode, dateFrom, dateTo, insuranceCompanyCode, paymentType);
+    }
+
+    /**
+     * 배서 전체 목록 조회 (수납,배서현황 페이지 - 구버전)
      */
     @GetMapping("/endorsements")
     public ResponseAutoEndorsementPage getAllEndorsements(

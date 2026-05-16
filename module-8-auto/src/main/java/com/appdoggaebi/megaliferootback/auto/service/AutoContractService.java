@@ -3,6 +3,8 @@ package com.appdoggaebi.megaliferootback.auto.service;
 import com.appdoggaebi.megaliferootback.auto.domain.dto.DtoAutoContractMaster;
 import com.appdoggaebi.megaliferootback.auto.domain.dto.DtoAutoContractView;
 import com.appdoggaebi.megaliferootback.auto.domain.dto.DtoAutoEndorsement;
+import com.appdoggaebi.megaliferootback.auto.domain.dto.DtoAutoPaymentEndorsement;
+import com.appdoggaebi.megaliferootback.auto.domain.entity.AutoCollection;
 import com.appdoggaebi.megaliferootback.auto.domain.entity.AutoContractMaster;
 import com.appdoggaebi.megaliferootback.auto.domain.entity.AutoEndorsement;
 import com.appdoggaebi.megaliferootback.auto.domain.response.ResponseAutoContractMaster;
@@ -10,6 +12,8 @@ import com.appdoggaebi.megaliferootback.auto.domain.response.ResponseAutoContrac
 import com.appdoggaebi.megaliferootback.auto.domain.response.ResponseAutoContractViewPage;
 import com.appdoggaebi.megaliferootback.auto.domain.response.ResponseAutoEndorsement;
 import com.appdoggaebi.megaliferootback.auto.domain.response.ResponseAutoEndorsementPage;
+import com.appdoggaebi.megaliferootback.auto.domain.response.ResponseAutoPaymentEndorsementPage;
+import com.appdoggaebi.megaliferootback.auto.repository.AutoCollectionQdslRepository;
 import com.appdoggaebi.megaliferootback.auto.repository.AutoContractMasterQdslRepository;
 import com.appdoggaebi.megaliferootback.auto.repository.AutoEndorsementQdslRepository;
 import com.appdoggaebi.megaliferootback.common.constants.InsuranceConstants;
@@ -31,6 +35,7 @@ public class AutoContractService {
 
     private final AutoContractMasterQdslRepository autoContractMasterRepository;
     private final AutoEndorsementQdslRepository autoEndorsementRepository;
+    private final AutoCollectionQdslRepository autoCollectionRepository;
     private final ClosingDataCacheService closingDataCacheService;
 
     /**
@@ -372,6 +377,178 @@ public class AutoContractService {
             response.setCurrentPage(0);
         }
         return response;
+    }
+
+    /**
+     * 수납/배서현황 통합 조회
+     * MegaNet select_carSUAndBS_split.jsp 재현:
+     * - 자동차_수납 + 자동차_배서 UNION (영수일자 범위)
+     * - 자동차_계약마스터 JOIN (계약정보 enrichment)
+     * - 조직필터 (수금사원코드 기준)
+     * - 보험사 필터
+     * - 수납/배서구분 필터
+     */
+    public ResponseAutoPaymentEndorsementPage findPaymentEndorsementsResponse(
+            String storeCode, String dateFrom, String dateTo,
+            String insuranceCompanyCode, String paymentType) {
+
+        ResponseAutoPaymentEndorsementPage response = new ResponseAutoPaymentEndorsementPage();
+        try {
+            // 1) 조직필터 → 사원코드 집합
+            Set<String> orgEmpCodes = getOrgEmpCodes(storeCode);
+
+            // 2) 수납 조회 (영수일자 범위)
+            List<AutoCollection> collections = autoCollectionRepository.searchByDateRange(dateFrom, dateTo);
+
+            // 3) 배서 조회 (영수일자 범위)
+            List<AutoEndorsement> endorsements = autoEndorsementRepository.search(
+                    null, null, dateFrom, dateTo);
+
+            // 4) 관련 계약번호 수집 → 계약마스터 일괄 조회
+            Set<Long> allContractNumbers = new HashSet<>();
+            collections.forEach(c -> allContractNumbers.add(c.getContractNumber()));
+            endorsements.forEach(e -> allContractNumbers.add(e.getContractNumber()));
+
+            Map<Long, AutoContractMaster> contractMap = autoContractMasterRepository.findByContractNumbers(allContractNumbers);
+
+            // 5) 매핑 상수
+            Map<String, String> insurerNameMap = InsuranceConstants.INSURANCE_COMPANY_NAME_MAP;
+            Map<String, String> insuranceTypeMap = InsuranceConstants.AUTO_INSURANCE_TYPE_MAP;
+
+            // 6) 수납 → DTO 변환
+            List<DtoAutoPaymentEndorsement> dtoList = new ArrayList<>();
+
+            if (!"배서".equals(paymentType)) {
+                for (AutoCollection coll : collections) {
+                    AutoContractMaster contract = contractMap.get(coll.getContractNumber());
+                    if (contract == null) continue;
+
+                    // 보험사 필터
+                    if (insuranceCompanyCode != null && !insuranceCompanyCode.isEmpty()
+                            && !insuranceCompanyCode.equals(contract.getInsuranceCompanyCode())) {
+                        continue;
+                    }
+
+                    // 조직 필터 (수금사원코드 기준)
+                    if (orgEmpCodes != null && !orgEmpCodes.isEmpty()) {
+                        String collEmp = contract.getCollectionEmployeeCode();
+                        if (collEmp == null || !orgEmpCodes.contains(collEmp)) continue;
+                    }
+
+                    DtoAutoPaymentEndorsement dto = new DtoAutoPaymentEndorsement();
+                    dto.setPaymentType("수납");
+                    dto.setContractNumber(coll.getContractNumber());
+                    dto.setReceiptDate(coll.getDateValue());
+                    dto.setInstallment(coll.getInstallment());
+                    dto.setPremium(coll.getPremium());
+                    dto.setReceiptCategory(coll.getCollectionCategory());
+
+                    enrichFromContract(dto, contract, insurerNameMap, insuranceTypeMap);
+                    dtoList.add(dto);
+                }
+            }
+
+            // 7) 배서 → DTO 변환
+            if (!"수납".equals(paymentType)) {
+                for (AutoEndorsement endo : endorsements) {
+                    AutoContractMaster contract = contractMap.get(endo.getContractNumber());
+                    if (contract == null) continue;
+
+                    // 보험사 필터
+                    if (insuranceCompanyCode != null && !insuranceCompanyCode.isEmpty()
+                            && !insuranceCompanyCode.equals(contract.getInsuranceCompanyCode())) {
+                        continue;
+                    }
+
+                    // 조직 필터 (수금사원코드 기준)
+                    if (orgEmpCodes != null && !orgEmpCodes.isEmpty()) {
+                        String collEmp = contract.getCollectionEmployeeCode();
+                        if (collEmp == null || !orgEmpCodes.contains(collEmp)) continue;
+                    }
+
+                    DtoAutoPaymentEndorsement dto = new DtoAutoPaymentEndorsement();
+                    dto.setPaymentType("배서");
+                    dto.setContractNumber(endo.getContractNumber());
+                    dto.setReceiptDate(endo.getDateValue());
+                    dto.setPremium(endo.getPremium());
+                    dto.setEndorsementCategory(endo.getEndorsementType());
+                    dto.setPolicyNumber(endo.getPolicyNumber());
+
+                    enrichFromContract(dto, contract, insurerNameMap, insuranceTypeMap);
+                    dtoList.add(dto);
+                }
+            }
+
+            // 8) 영수일자 내림차순 정렬
+            dtoList.sort((a, b) -> {
+                String da = a.getReceiptDate() != null ? a.getReceiptDate() : "";
+                String db = b.getReceiptDate() != null ? b.getReceiptDate() : "";
+                return db.compareTo(da);
+            });
+
+            response.setResult(true);
+            response.setMessage("조회 성공");
+            response.setContent(dtoList);
+            response.setTotalElements(dtoList.size());
+            response.setTotalPages(1);
+            response.setSize(dtoList.size());
+            response.setCurrentPage(0);
+        } catch (Exception e) {
+            log.error("수납/배서현황 조회 실패: {}", e.getMessage(), e);
+            response.setResult(false);
+            response.setMessage("조회 실패: " + e.getMessage());
+            response.setContent(List.of());
+            response.setTotalElements(0);
+            response.setTotalPages(0);
+            response.setSize(0);
+            response.setCurrentPage(0);
+        }
+        return response;
+    }
+
+    /**
+     * 계약마스터 정보를 수납/배서 DTO에 enrichment
+     */
+    private void enrichFromContract(DtoAutoPaymentEndorsement dto, AutoContractMaster contract,
+                                     Map<String, String> insurerNameMap, Map<String, String> insuranceTypeMap) {
+        dto.setVehicleNumber(contract.getVehicleNumber());
+        dto.setInsuredName(contract.getInsuredName());
+        dto.setInsuranceCompanyCode(contract.getInsuranceCompanyCode());
+        dto.setInsuranceCompanyName(insurerNameMap.getOrDefault(contract.getInsuranceCompanyCode(), contract.getInsuranceCompanyCode()));
+        dto.setInsuranceType(insuranceTypeMap.getOrDefault(contract.getInsurance(), contract.getInsurance()));
+        dto.setContractorName(contract.getContractorName());
+        // 수납의 policyNumber는 계약마스터에서 (배서는 자체 policyNumber 우선)
+        if (dto.getPolicyNumber() == null || dto.getPolicyNumber().isBlank()) {
+            dto.setPolicyNumber(contract.getPolicyNumber());
+        }
+        dto.setContractDate(contract.getContractDate());
+        dto.setInsuranceStartDate(contract.getInsuranceStartDate());
+        dto.setInsuranceEndDate(contract.getInsuranceEndDate());
+        dto.setObjectCategory(contract.getObjectCategory());
+
+        // 수금사원 enrichment + 조직계층
+        String collCode = contract.getCollectionEmployeeCode();
+        dto.setCollectionEmployeeCode(collCode);
+        SyClosingEmployeeMaster closingColl = closingDataCacheService.getEmployee(collCode);
+        if (closingColl != null) {
+            dto.setCollectionEmployeeName(closingColl.getEmployeeName());
+            dto.setBusinessUnitName(closingColl.getBusinessUnitName());
+            dto.setHeadquartersName(closingColl.getHeadquartersName());
+            dto.setBranchName(closingColl.getSubBranchName());
+            dto.setCenterName(closingColl.getName());
+            dto.setTeamName(closingColl.getTeamName());
+        }
+
+        // 설계사원 enrichment
+        String desCode = contract.getDesignEmployeeCode();
+        if (desCode == null || desCode.isBlank()) {
+            desCode = collCode;
+        }
+        dto.setDesignEmployeeCode(desCode);
+        SyClosingEmployeeMaster closingDes = closingDataCacheService.getEmployee(desCode);
+        if (closingDes != null) {
+            dto.setDesignEmployeeName(closingDes.getEmployeeName());
+        }
     }
 
     /**
