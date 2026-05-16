@@ -17,9 +17,11 @@ export const LIFE_INSURANCE_OPTIONS = [
   { label: '삼성생명', value: 'ISR108' },
   { label: 'AIA생명', value: 'ISR109' },
   { label: 'ABL생명', value: 'ISR110' },
+  { label: '(구)신한생명', value: 'ISR111' },
   { label: '메트라이프', value: 'ISR112' },
   { label: 'iM라이프', value: 'ISR113' },
   { label: '라이나생명', value: 'ISR114' },
+  { label: '휴먼라이프', value: 'ISR115' },
   { label: 'NH생명', value: 'ISR116' },
   { label: '푸본현대생명', value: 'ISR117' },
   { label: '신한라이프', value: 'ISR118' },
@@ -58,15 +60,17 @@ export const ALL_INSURANCE_OPTIONS = [
 // ────────────────────────────────────────
 export const CONTRACT_STATUS_OPTIONS = [
   { label: '-전체-', value: '' },
-  { label: '유지', value: '유지' },
-  { label: '실효', value: '실효' },
-  { label: '해지', value: '해지' },
-  { label: '만기', value: '만기' },
-  { label: '부활', value: '부활' },
-  { label: '청약', value: '청약' },
-  { label: '승낙', value: '승낙' },
+  { label: '정상', value: '정상' },
+  { label: '청약철회', value: '청약철회' },
   { label: '반송', value: '반송' },
-  { label: '철회', value: '철회' },
+  { label: '해지', value: '해지' },
+  { label: '실효', value: '실효' },
+  { label: '해약', value: '해약' },
+  { label: '소멸', value: '소멸' },
+  { label: '휴면', value: '휴면' },
+  { label: '민원해지', value: '민원해지' },
+  { label: '품보해지', value: '품보해지' },
+  { label: '기타', value: '기타' },
 ];
 
 // ────────────────────────────────────────
@@ -98,7 +102,7 @@ export const EMPLOYEE_STATUS_OPTIONS = [
   { label: '-전체-', value: '' },
   { label: '재직', value: '재직' },
   { label: '퇴직', value: '퇴직' },
-  { label: '휴직', value: '휴직' },
+  { label: '후보자', value: '후보자' },
 ];
 
 // ────────────────────────────────────────

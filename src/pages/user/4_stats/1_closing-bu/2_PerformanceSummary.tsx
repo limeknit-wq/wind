@@ -138,8 +138,9 @@ export default function PerformanceSummary() {
 
   // Filter states
   const [orgValues, setOrgValues] = useState<string[]>(['', '', '', '', '']);
-  const [startDate, setStartDate] = useState('2022-01-01');
-  const [endDate, setEndDate] = useState('2022-01-31');
+  const _now = new Date();
+  const [startDate, setStartDate] = useState(`${_now.getFullYear()}-${String(_now.getMonth() + 1).padStart(2, '0')}-01`);
+  const [endDate, setEndDate] = useState(() => { const d = new Date(_now.getFullYear(), _now.getMonth() + 1, 0); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; });
   const [orgLevel, setOrgLevel] = useState('사업단');
   const [contractStatus, setContractStatus] = useState('');
   const [employmentType, setEmploymentType] = useState('');
@@ -232,11 +233,11 @@ export default function PerformanceSummary() {
           <CheckboxFilter label="납입방법" checked={paymentMonthly} onChange={setPaymentMonthly} text="월납" />
         </FilterRow>
         <FilterRow>
-          <RadioFilter label="보험사" name="insurerType" value={insurerType} onChange={setInsurerType} options={INSURER_TYPE_OPTIONS} />
-          <SelectFilter label="" value={insurerCode} onChange={setInsurerCode} options={insurerCompanyOptions} width={140} />
+          <RadioFilter label="보험사" name="insurerType" value={insurerType} onChange={(v) => { setInsurerType(v); setInsurerCode(''); }} options={INSURER_TYPE_OPTIONS} />
+          <SelectFilter label="" value={insurerCode} onChange={setInsurerCode} options={insurerCompanyOptions} width={140} disabled={insurerType === ''} />
           <TextFilter label="사번" value={employeeCode} onChange={setEmployeeCode} width={120} />
           <TextFilter label="" value={employeeName} onChange={setEmployeeName} width={120} />
-          <CheckboxFilter label="" checked={includeSubOrg} onChange={setIncludeSubOrg} text="조직명포함(엑셀다운용)" />
+          <CheckboxFilter label="" checked={includeSubOrg} onChange={setIncludeSubOrg} text="조직명포함(엑셀다운)" />
         </FilterRow>
       </FilterArea>
 

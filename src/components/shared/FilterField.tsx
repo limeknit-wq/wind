@@ -161,8 +161,8 @@ export function DateRangeFilter({
         range = getMonthRange(-2);
         break;
       case '전체':
-        onStartDateChange?.('');
-        onEndDateChange?.('');
+        onStartDateChange?.('2000-01-01');
+        onEndDateChange?.('9999-12-31');
         return;
       default:
         return;

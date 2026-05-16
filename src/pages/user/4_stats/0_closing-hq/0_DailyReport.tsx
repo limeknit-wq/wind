@@ -4,9 +4,11 @@ import { statsApi } from '../../../../api/4_stats';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
+import EmployeeSearchDialog from '../../../../components/shared/EmployeeSearchDialog';
+import type { EmployeeSearchResult } from '../../../../components/shared/EmployeeSearchDialog';
 import {
   OrgFilter, DateRangeFilter, SelectFilter, TextFilter,
-  CheckboxFilter, RadioFilter, getStoreCode,
+  CheckboxFilter, RadioFilter, SearchInput, getStoreCode,
 } from '../../../../components/shared/FilterField';
 import { ALL_INSURANCE_OPTIONS, LIFE_INSURANCE_OPTIONS, NON_LIFE_INSURANCE_OPTIONS } from '../../../../constants/options';
 
@@ -124,8 +126,11 @@ export default function DailyReport() {
 
   // Filter states
   const [orgValues, setOrgValues] = useState<string[]>(['', '', '', '', '']);
-  const [startDate, setStartDate] = useState('2022-01-01');
-  const [endDate, setEndDate] = useState('2022-01-31');
+  const now = new Date();
+  const defaultStart = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`;
+  const defaultEnd = (() => { const d = new Date(now.getFullYear(), now.getMonth() + 1, 0); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; })();
+  const [startDate, setStartDate] = useState(defaultStart);
+  const [endDate, setEndDate] = useState(defaultEnd);
   const [paymentMonthly, setPaymentMonthly] = useState(false);
   const [orgLevel, setOrgLevel] = useState('사업단');
   const [contractType, setContractType] = useState('');
@@ -133,10 +138,12 @@ export default function DailyReport() {
   const [insurerCode, setInsurerCode] = useState('');
   const insurerCompanyOptions = useMemo(() => {
     if (insurerType === '생보') return [{ label: '-전체-', value: '' }, ...LIFE_INSURANCE_OPTIONS];
-    if (insurerType === '손보') return [{ label: '-전체-', value: '' }, ...NON_LIFE_INSURANCE_OPTIONS];
+    if (insurerType === '손���') return [{ label: '-전체-', value: '' }, ...NON_LIFE_INSURANCE_OPTIONS];
     return ALL_INSURANCE_OPTIONS;
   }, [insurerType]);
+  const [employeeCode, setEmployeeCode] = useState('');
   const [employeeName, setEmployeeName] = useState('');
+  const [employeeDialogOpen, setEmployeeDialogOpen] = useState(false);
   const [includeSubOrg, setIncludeSubOrg] = useState(false);
 
   const buildParams = () => ({
@@ -149,6 +156,7 @@ export default function DailyReport() {
     contractType: contractType || undefined,
     insurerType: insurerType || undefined,
     insurerCode: insurerCode || undefined,
+    employeeCode: employeeCode || undefined,
     employeeName: employeeName || undefined,
     includeSubOrg: includeSubOrg ? 'Y' : undefined,
     dataSource: 'bonsa' as const,
@@ -213,10 +221,16 @@ export default function DailyReport() {
           <RadioFilter label="계약구분" name="contractType" value={contractType} onChange={setContractType} options={CONTRACT_TYPE_OPTIONS} />
         </FilterRow>
         <FilterRow>
-          <RadioFilter label="보험사" name="insurerType" value={insurerType} onChange={setInsurerType} options={INSURER_TYPE_OPTIONS} />
-          <SelectFilter label="" value={insurerCode} onChange={setInsurerCode} options={insurerCompanyOptions} width={140} />
-          <TextFilter label="사원" value={employeeName} onChange={setEmployeeName} width={120} />
-          <CheckboxFilter label="" checked={includeSubOrg} onChange={setIncludeSubOrg} text="조직포함(역슬다운)" />
+          <RadioFilter label="보험��" name="insurerType" value={insurerType} onChange={(v) => { setInsurerType(v); setInsurerCode(''); }} options={INSURER_TYPE_OPTIONS} />
+          <SelectFilter label="" value={insurerCode} onChange={setInsurerCode} options={insurerCompanyOptions} width={140} disabled={insurerType === ''} />
+          <span className="filter-label">사원</span>
+          <SearchInput
+            value={employeeCode ? `${employeeCode} ${employeeName}` : ''}
+            onChange={(v) => { setEmployeeCode(v); setEmployeeName(''); }}
+            onSearch={() => setEmployeeDialogOpen(true)}
+            placeholder="사원"
+          />
+          <CheckboxFilter label="" checked={includeSubOrg} onChange={setIncludeSubOrg} text="조직포함(엑셀다운)" />
         </FilterRow>
       </FilterArea>
 
@@ -234,6 +248,16 @@ export default function DailyReport() {
         footerData={detailFooter}
         title="영업일보 상세"
         totalCount={detailTotalCount}
+      />
+
+      <EmployeeSearchDialog
+        open={employeeDialogOpen}
+        onClose={() => setEmployeeDialogOpen(false)}
+        onSelect={(emp: EmployeeSearchResult) => {
+          setEmployeeCode(emp.employeeCode);
+          setEmployeeName(emp.employeeName);
+        }}
+        title="사원 선택"
       />
     </div>
   );

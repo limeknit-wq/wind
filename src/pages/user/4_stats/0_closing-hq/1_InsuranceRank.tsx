@@ -83,7 +83,8 @@ export default function InsuranceRank() {
   const [nonLifeOrgRanking, setNonLifeOrgRanking] = useState<any[]>([]);
   const [nonLifePersonRanking, setNonLifePersonRanking] = useState<any[]>([]);
   const [orgValues, setOrgValues] = useState<string[]>(['0000000010', '', '', '', '']);
-  const [performanceMonth, setPerformanceMonth] = useState('2022-01');
+  const now = new Date();
+  const [performanceMonth, setPerformanceMonth] = useState(`${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`);
   const [rankingCondition, setRankingCondition] = useState('건수');
 
   const fetchData = async () => {
@@ -136,7 +137,7 @@ export default function InsuranceRank() {
             columns={rankingColumns}
             data={lifeData}
             title="생보순위"
-            totalCount={lifeData.length}
+            totalCount={lifeData.length > 1 ? lifeData.length - 1 : 0}
           />
           <div style={{ display: 'flex', gap: 12, marginTop: 12 }}>
             <div style={{ flex: 1, minWidth: 0 }}>
@@ -152,7 +153,7 @@ export default function InsuranceRank() {
             columns={rankingColumns}
             data={nonLifeData}
             title="손보순위"
-            totalCount={nonLifeData.length}
+            totalCount={nonLifeData.length > 1 ? nonLifeData.length - 1 : 0}
           />
           <div style={{ display: 'flex', gap: 12, marginTop: 12 }}>
             <div style={{ flex: 1, minWidth: 0 }}>

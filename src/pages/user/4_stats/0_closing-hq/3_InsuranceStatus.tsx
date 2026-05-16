@@ -4,9 +4,11 @@ import { statsApi } from '../../../../api/4_stats';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
+import EmployeeSearchDialog from '../../../../components/shared/EmployeeSearchDialog';
+import type { EmployeeSearchResult } from '../../../../components/shared/EmployeeSearchDialog';
 import {
-  OrgFilter, DateRangeFilter, SelectFilter, TextFilter,
-  CheckboxFilter, RadioFilter, getStoreCode,
+  OrgFilter, DateRangeFilter, SelectFilter,
+  CheckboxFilter, RadioFilter, SearchInput, getStoreCode,
 } from '../../../../components/shared/FilterField';
 import {
   ALL_INSURANCE_OPTIONS, LIFE_INSURANCE_OPTIONS, NON_LIFE_INSURANCE_OPTIONS,
@@ -91,8 +93,9 @@ export default function InsuranceStatus() {
 
   // Filter states
   const [orgValues, setOrgValues] = useState<string[]>(['', '', '', '', '']);
-  const [startDate, setStartDate] = useState('2022-01-01');
-  const [endDate, setEndDate] = useState('2022-01-31');
+  const _now = new Date();
+  const [startDate, setStartDate] = useState(`${_now.getFullYear()}-${String(_now.getMonth() + 1).padStart(2, '0')}-01`);
+  const [endDate, setEndDate] = useState(() => { const d = new Date(_now.getFullYear(), _now.getMonth() + 1, 0); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; });
   const [orgLevel, setOrgLevel] = useState('사업단');
   const [contractStatus, setContractStatus] = useState('');
   const [employmentType, setEmploymentType] = useState('');
@@ -106,6 +109,8 @@ export default function InsuranceStatus() {
     return ALL_INSURANCE_OPTIONS;
   }, [insurerType]);
   const [employeeCode, setEmployeeCode] = useState('');
+  const [employeeName, setEmployeeName] = useState('');
+  const [employeeDialogOpen, setEmployeeDialogOpen] = useState(false);
   const [includeSubOrg, setIncludeSubOrg] = useState(false);
 
   // 보험사 필터에 따라 고정 보험사 컬럼 결정 (MegaNet: 항상 전체 보험사 컬럼 표시)
@@ -237,16 +242,32 @@ export default function InsuranceStatus() {
           <SelectFilter label="상품구분" value={productType} onChange={setProductType} options={PRODUCT_TYPE_OPTIONS} />
         </FilterRow>
         <FilterRow>
-          <RadioFilter label="보험사" name="insurerType" value={insurerType} onChange={setInsurerType} options={INSURER_TYPE_OPTIONS} />
-          <SelectFilter label="" value={insurerCode} onChange={setInsurerCode} options={insurerCompanyOptions} width={140} />
-          <TextFilter label="사번" value={employeeCode} onChange={setEmployeeCode} width={120} />
-          <CheckboxFilter label="" checked={includeSubOrg} onChange={setIncludeSubOrg} text="조직명포함(엑셀다운용)" />
+          <RadioFilter label="보험사" name="insurerType" value={insurerType} onChange={(v) => { setInsurerType(v); setInsurerCode(''); }} options={INSURER_TYPE_OPTIONS} />
+          <SelectFilter label="" value={insurerCode} onChange={setInsurerCode} options={insurerCompanyOptions} width={140} disabled={insurerType === ''} />
+          <span className="filter-label">사번</span>
+          <SearchInput
+            value={employeeCode ? `${employeeCode} ${employeeName}` : ''}
+            onChange={(v) => { setEmployeeCode(v); setEmployeeName(''); }}
+            onSearch={() => setEmployeeDialogOpen(true)}
+            placeholder="사번"
+          />
+          <CheckboxFilter label="" checked={includeSubOrg} onChange={setIncludeSubOrg} text="조직명포함(엑셀다운)" />
         </FilterRow>
       </FilterArea>
 
       <p className="warning-text">※ 통계관리 메뉴 "월납화보험료" 일시납 합산제외 적용</p>
 
       <DataTable columns={columns} data={filteredData} title="보험사별현황" totalCount={filteredData.length} />
+
+      <EmployeeSearchDialog
+        open={employeeDialogOpen}
+        onClose={() => setEmployeeDialogOpen(false)}
+        onSelect={(emp: EmployeeSearchResult) => {
+          setEmployeeCode(emp.employeeCode);
+          setEmployeeName(emp.employeeName);
+        }}
+        title="사원 선택"
+      />
     </div>
   );
 }

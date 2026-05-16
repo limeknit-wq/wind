@@ -9,6 +9,7 @@ import {
 } from '../../../../components/shared/FilterField';
 import {
   ALL_INSURANCE_OPTIONS, LIFE_INSURANCE_OPTIONS, NON_LIFE_INSURANCE_OPTIONS,
+  CONTRACT_STATUS_OPTIONS as SHARED_CONTRACT_STATUS_OPTIONS,
 } from '../../../../constants/options';
 
 const RANKING_TYPE_OPTIONS = [
@@ -32,20 +33,6 @@ const QUERY_TYPE_OPTIONS = [
   { label: '사원', value: '사원' },
 ];
 
-const CONTRACT_STATUS_OPTIONS = [
-  { label: '-전체-', value: '' },
-  { label: '정상', value: '정상' },
-  { label: '청약철회', value: '청약철회' },
-  { label: '반송', value: '반송' },
-  { label: '해지', value: '해지' },
-  { label: '실효', value: '실효' },
-  { label: '해약', value: '해약' },
-  { label: '소멸', value: '소멸' },
-  { label: '휴면', value: '휴면' },
-  { label: '민원해지', value: '민원해지' },
-  { label: '품보해지', value: '품보해지' },
-  { label: '기타', value: '기타' },
-];
 
 const PAYMENT_METHOD_OPTIONS = [
   { label: '-전체-', value: '' },
@@ -128,8 +115,9 @@ export default function DeptRank() {
 
   // Filter states
   const [orgValues, setOrgValues] = useState<string[]>(['', '', '', '', '']);
-  const [startDate, setStartDate] = useState('2022-01-01');
-  const [endDate, setEndDate] = useState('2022-01-31');
+  const _now = new Date();
+  const [startDate, setStartDate] = useState(`${_now.getFullYear()}-${String(_now.getMonth() + 1).padStart(2, '0')}-01`);
+  const [endDate, setEndDate] = useState(() => { const d = new Date(_now.getFullYear(), _now.getMonth() + 1, 0); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; });
   const [rankingType, setRankingType] = useState('총건수');
   const [queryType, setQueryType] = useState('사원');
   const [contractStatus, setContractStatus] = useState('');
@@ -186,16 +174,16 @@ export default function DeptRank() {
             onEndDateChange={setEndDate}
             quickButtons={['당월', '전월', '전전월', '전체']}
           />
-          <SelectFilter label="순위구분" value={rankingType} onChange={setRankingType} options={RANKING_TYPE_OPTIONS} />
-          <SelectFilter label="조회구분" value={queryType} onChange={setQueryType} options={QUERY_TYPE_OPTIONS} />
         </FilterRow>
         <FilterRow>
-          <SelectFilter label="계약상태" value={contractStatus} onChange={setContractStatus} options={CONTRACT_STATUS_OPTIONS} />
+          <SelectFilter label="순위구분" value={rankingType} onChange={setRankingType} options={RANKING_TYPE_OPTIONS} />
+          <SelectFilter label="조회구분" value={queryType} onChange={setQueryType} options={QUERY_TYPE_OPTIONS} />
+          <SelectFilter label="계약상태" value={contractStatus} onChange={setContractStatus} options={SHARED_CONTRACT_STATUS_OPTIONS} />
           <SelectFilter label="납입방법" value={paymentMethod} onChange={setPaymentMethod} options={PAYMENT_METHOD_OPTIONS} />
         </FilterRow>
         <FilterRow>
-          <RadioFilter label="보험사" name="insurerType" value={insurerType} onChange={setInsurerType} options={INSURER_TYPE_OPTIONS} />
-          <SelectFilter label="" value={insurerCode} onChange={setInsurerCode} options={insurerCompanyOptions} width={140} />
+          <RadioFilter label="보험사" name="insurerType" value={insurerType} onChange={(v) => { setInsurerType(v); setInsurerCode(''); }} options={INSURER_TYPE_OPTIONS} />
+          <SelectFilter label="" value={insurerCode} onChange={setInsurerCode} options={insurerCompanyOptions} width={140} disabled={insurerType === ''} />
           <SelectFilter label="상품구분" value={productType} onChange={setProductType} options={PRODUCT_TYPE_OPTIONS} />
         </FilterRow>
       </FilterArea>

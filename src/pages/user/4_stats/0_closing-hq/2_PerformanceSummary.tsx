@@ -4,9 +4,11 @@ import { statsApi } from '../../../../api/4_stats';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
+import EmployeeSearchDialog from '../../../../components/shared/EmployeeSearchDialog';
+import type { EmployeeSearchResult } from '../../../../components/shared/EmployeeSearchDialog';
 import {
-  OrgFilter, DateRangeFilter, SelectFilter, TextFilter,
-  CheckboxFilter, RadioFilter, getStoreCode,
+  OrgFilter, DateRangeFilter, SelectFilter,
+  CheckboxFilter, RadioFilter, SearchInput, getStoreCode,
 } from '../../../../components/shared/FilterField';
 import {
   ALL_INSURANCE_OPTIONS, LIFE_INSURANCE_OPTIONS, NON_LIFE_INSURANCE_OPTIONS,
@@ -133,13 +135,22 @@ const INSURANCE_COLUMNS = [
   },
 ];
 
+function getCurrentMonthRange() {
+  const now = new Date();
+  const start = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`;
+  const end = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+  const endStr = `${end.getFullYear()}-${String(end.getMonth() + 1).padStart(2, '0')}-${String(end.getDate()).padStart(2, '0')}`;
+  return { start, end: endStr };
+}
+
 export default function PerformanceSummary() {
   const [data, setData] = useState<any[]>([]);
 
   // Filter states
   const [orgValues, setOrgValues] = useState<string[]>(['', '', '', '', '']);
-  const [startDate, setStartDate] = useState('2022-01-01');
-  const [endDate, setEndDate] = useState('2022-01-31');
+  const { start: _ds, end: _de } = getCurrentMonthRange();
+  const [startDate, setStartDate] = useState(_ds);
+  const [endDate, setEndDate] = useState(_de);
   const [orgLevel, setOrgLevel] = useState('사업단');
   const [contractStatus, setContractStatus] = useState('');
   const [employmentType, setEmploymentType] = useState('');
@@ -154,6 +165,7 @@ export default function PerformanceSummary() {
   }, [insurerType]);
   const [employeeCode, setEmployeeCode] = useState('');
   const [employeeName, setEmployeeName] = useState('');
+  const [employeeDialogOpen, setEmployeeDialogOpen] = useState(false);
   const [includeSubOrg, setIncludeSubOrg] = useState(false);
 
   // orgLevel에 따라 동적으로 조직 컬럼 결정
@@ -232,17 +244,32 @@ export default function PerformanceSummary() {
           <CheckboxFilter label="납입방법" checked={paymentMonthly} onChange={setPaymentMonthly} text="월납" />
         </FilterRow>
         <FilterRow>
-          <RadioFilter label="보험사" name="insurerType" value={insurerType} onChange={setInsurerType} options={INSURER_TYPE_OPTIONS} />
-          <SelectFilter label="" value={insurerCode} onChange={setInsurerCode} options={insurerCompanyOptions} width={140} />
-          <TextFilter label="사번" value={employeeCode} onChange={setEmployeeCode} width={120} />
-          <TextFilter label="" value={employeeName} onChange={setEmployeeName} width={120} />
-          <CheckboxFilter label="" checked={includeSubOrg} onChange={setIncludeSubOrg} text="조직명포함(엑셀다운용)" />
+          <RadioFilter label="보험사" name="insurerType" value={insurerType} onChange={(v) => { setInsurerType(v); setInsurerCode(''); }} options={INSURER_TYPE_OPTIONS} />
+          <SelectFilter label="" value={insurerCode} onChange={setInsurerCode} options={insurerCompanyOptions} width={140} disabled={insurerType === ''} />
+          <span className="filter-label">사번</span>
+          <SearchInput
+            value={employeeCode ? `${employeeCode} ${employeeName}` : ''}
+            onChange={(v) => { setEmployeeCode(v); setEmployeeName(''); }}
+            onSearch={() => setEmployeeDialogOpen(true)}
+            placeholder="사번"
+          />
+          <CheckboxFilter label="" checked={includeSubOrg} onChange={setIncludeSubOrg} text="조직명포함(엑셀다운)" />
         </FilterRow>
       </FilterArea>
 
       <p className="warning-text">※ 통계관리 메뉴 "월납화보험료" 일시납 합산제외 적용</p>
 
       <DataTable columns={columns} data={filteredData} title="업적총괄" totalCount={filteredData.length} />
+
+      <EmployeeSearchDialog
+        open={employeeDialogOpen}
+        onClose={() => setEmployeeDialogOpen(false)}
+        onSelect={(emp: EmployeeSearchResult) => {
+          setEmployeeCode(emp.employeeCode);
+          setEmployeeName(emp.employeeName);
+        }}
+        title="사원 선택"
+      />
     </div>
   );
 }
