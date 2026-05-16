@@ -21700,3 +21700,117 @@ input.has-value {
 [data-theme="light"] .fch-breadcrumb-sep {
   color: #989898;
 }
+
+/* ============================================================
+ * Premium Marketplace + 차금차금 + 나의 강의실 — 라이트 추가
+ * ============================================================ */
+
+/* --- DbStore (.fcd-) 프리미엄 마켓 + 카드/배너 디테일 --- */
+[data-theme="light"] .fcd-featured-cta:hover {
+  background: #F5F5F5;
+  border-color: #DBDBDE;
+}
+[data-theme="light"] .fcd-featured--auto {
+  filter: brightness(1.05) contrast(0.97);
+}
+[data-theme="light"] .fcd-filter-item.active {
+  background: #FF7033;
+  border-color: #FF7033;
+  color: #FFFFFF;
+}
+[data-theme="light"] .fcd-filter-item {
+  background: #FFFFFF;
+  border-color: #E3E3E3;
+  color: #696969;
+}
+[data-theme="light"] .fcd-filter-item:hover {
+  background: #F5F5F5;
+  color: #1C1C1C;
+}
+
+/* --- DbProductDetail (.fcdd-) 차금차금 상세 — 보강 --- */
+[data-theme="light"] .fcdd-tab {
+  color: #696969;
+}
+[data-theme="light"] .fcdd-tab.active {
+  color: #FF7033;
+}
+[data-theme="light"] .fcdd-tab.active::after {
+  background: #FF7033;
+}
+[data-theme="light"] .fcdd-section-sub {
+  color: #989898;
+}
+[data-theme="light"] .fcdd-feature {
+  background: #FFFFFF;
+  border-color: #E3E3E3;
+}
+[data-theme="light"] .fcdd-feature-icon--blue {
+  background: rgba(59, 130, 246, 0.1);
+  color: #3B82F6;
+}
+[data-theme="light"] .fcdd-feature-icon--amber {
+  background: rgba(251, 191, 36, 0.12);
+  color: #FBBF24;
+}
+[data-theme="light"] .fcdd-feature-icon--green {
+  background: rgba(34, 197, 132, 0.1);
+  color: #22C584;
+}
+[data-theme="light"] .fcdd-datafield,
+[data-theme="light"] .fcdd-chart-card {
+  background: #FFFFFF;
+  border-color: #E3E3E3;
+}
+[data-theme="light"] .fcdd-donut-hole {
+  background: #F8F9FA;
+}
+[data-theme="light"] .fcdd-bar-label,
+[data-theme="light"] .fcdd-bar-pct {
+  color: #696969;
+}
+[data-theme="light"] .fcdd-select-menu li:hover,
+[data-theme="light"] .fcdd-select-menu .menu-item:hover {
+  background: #F5F5F5;
+}
+
+/* --- 나의 강의실 (.fcm-) 보강 --- */
+[data-theme="light"] .fcm-sort,
+[data-theme="light"] .fcm-search {
+  background: #FFFFFF;
+  border-color: #DBDBDE;
+  color: #1C1C1C;
+}
+[data-theme="light"] .fcm-search-input {
+  color: #1C1C1C;
+  background: transparent;
+}
+[data-theme="light"] .fcm-search-input::placeholder {
+  color: #989898;
+}
+[data-theme="light"] .fcm-card {
+  background: #FFFFFF;
+  border-color: #E3E3E3;
+}
+[data-theme="light"] .fcm-card-title {
+  color: #1C1C1C;
+}
+[data-theme="light"] .fcm-card-meta,
+[data-theme="light"] .fcm-card-desc,
+[data-theme="light"] .fcm-card-instructor {
+  color: #696969;
+}
+[data-theme="light"] .fcm-bar {
+  background: #F1F1F1;
+}
+[data-theme="light"] .fcm-page-btn {
+  color: #696969;
+}
+[data-theme="light"] .fcm-page-btn--active {
+  background: #FF7033;
+  color: #FFFFFF;
+}
+[data-theme="light"] .fcm-page-btn:hover:not(:disabled) {
+  background: #F5F5F5;
+  color: #1C1C1C;
+}
