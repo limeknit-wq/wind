@@ -21814,3 +21814,71 @@ input.has-value {
   background: #F5F5F5;
   color: #1C1C1C;
 }
+
+/* ============================================================
+ * Premium Marketplace + 차금차금 + 나의 강의실 — 라이트 텍스트 가시성 보강 (round 2)
+ * ============================================================ */
+
+/* --- 프리미엄 마켓 플레이스 (.fcd-) 텍스트 가시성 --- */
+[data-theme="light"] .fcd-page-sub,
+[data-theme="light"] .fcd-infocard-label,
+[data-theme="light"] .fcd-filter-group-title,
+[data-theme="light"] .fcd-card-desc,
+[data-theme="light"] .fcd-more-sub {
+  color: #696969;
+}
+[data-theme="light"] .fcd-filter-item {
+  color: #696969;
+}
+[data-theme="light"] .fcd-filter-count {
+  background: #F1F1F1;
+  color: #696969;
+}
+[data-theme="light"] .fcd-sidebar-cta-desc,
+[data-theme="light"] .fcd-card-time,
+[data-theme="light"] .fcd-meta-label,
+[data-theme="light"] .fcd-page-btn--nav {
+  color: #989898;
+}
+[data-theme="light"] .fcd-meta-val {
+  color: #1C1C1C;
+}
+[data-theme="light"] .fcd-featured-desc {
+  color: #1C1C1C;
+}
+
+/* --- 차금차금 상세 (.fcdd-) 추가 텍스트 가시성 --- */
+[data-theme="light"] .fcdd-hero-desc {
+  color: #1C1C1C;
+}
+[data-theme="light"] .fcdd-feature-desc {
+  color: #989898;
+}
+[data-theme="light"] .fcdd-bar-pct {
+  color: #696969;
+}
+[data-theme="light"] .fcdd-warning-header {
+  color: #C41E3A;
+}
+[data-theme="light"] .fcdd-warning-list {
+  color: #1C1C1C;
+}
+
+/* --- 나의 강의실 (.fcm-) 추가 텍스트 가시성 --- */
+[data-theme="light"] .fcm-course-title,
+[data-theme="light"] .fcm-pct,
+[data-theme="light"] .fcm-reco-title {
+  color: #1C1C1C;
+}
+[data-theme="light"] .fcm-meta,
+[data-theme="light"] .fcm-reward,
+[data-theme="light"] .fcm-reco-more,
+[data-theme="light"] .fcm-reco-cat {
+  color: #696969;
+}
+[data-theme="light"] .fcm-last,
+[data-theme="light"] .fcm-reward-sub,
+[data-theme="light"] .fcm-reco-inst,
+[data-theme="light"] .fcm-reco-price {
+  color: #989898;
+}
