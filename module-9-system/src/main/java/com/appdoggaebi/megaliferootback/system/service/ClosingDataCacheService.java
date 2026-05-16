@@ -1,5 +1,6 @@
 package com.appdoggaebi.megaliferootback.system.service;
 
+import com.appdoggaebi.megaliferootback.common.service.ClosingDataProvider;
 import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingEmployeeMaster;
 import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingStoreMaster;
 import com.appdoggaebi.megaliferootback.system.repository.SyClosingEmployeeMasterQdslRepository;
@@ -27,7 +28,7 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
-public class ClosingDataCacheService {
+public class ClosingDataCacheService implements ClosingDataProvider {
 
     private final SyClosingStoreMasterQdslRepository closingStoreRepository;
     private final SyClosingEmployeeMasterQdslRepository closingEmployeeRepository;

@@ -1,0 +1,18 @@
+package com.appdoggaebi.megaliferootback.common.service;
+
+import java.util.Set;
+
+/**
+ * 마감 데이터 캐시 조회 인터페이스.
+ *
+ * <p>module-9-system의 ClosingDataCacheService가 구현체.
+ * module-2-hr 등 순환 의존성 문제로 직접 참조 불가한 모듈에서 사용.</p>
+ */
+public interface ClosingDataProvider {
+
+    /** 하위 점포코드 전체 (BFS, 자기 자신 포함) */
+    Set<String> getAllChildStoreCodes(String storeCode);
+
+    /** 하위 조직 소속 사원코드 Set */
+    Set<String> getEmployeeCodes(String storeCode, boolean includeRetired);
+}
