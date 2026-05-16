@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 
 export interface PlannerPageHeaderProps {
-  title: string;
-  subtitle?: string;
+  title: ReactNode;
+  subtitle?: ReactNode;
   rightAction?: ReactNode;
 }
 

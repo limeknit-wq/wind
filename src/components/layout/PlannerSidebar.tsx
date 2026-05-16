@@ -46,7 +46,7 @@ const menuItems: MenuItem[] = [
     label: '교육/특강',
     path: '/planner/education',
     subItems: [
-      { label: '전체 강의', key: 'all', path: '/planner/education' },
+      { label: '교육/특강', key: 'all', path: '/planner/education' },
       { label: '나의 강의실', key: 'my', path: '/planner/education/my-classroom' },
     ],
   },

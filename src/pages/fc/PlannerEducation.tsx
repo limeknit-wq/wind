@@ -1,15 +1,12 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  ArrowRightIcon,
   ChevronDownIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
-  ClockIcon,
-  PlayIcon,
   SearchIcon,
-  ShieldCheckIcon,
 } from '../../components/shared/icons';
+import { PlannerPageHeader } from '../../components/fc';
 
 /* ── Types ── */
 type Category = '전체' | '상품 교육' | '세무/법인' | '영업 스킬' | 'DB 활용법';
@@ -191,7 +188,7 @@ function PopularCard({ course, onClick }: { course: PopularCourse; onClick: () =
           <h3 className="fce-pop-title">{course.title}</h3>
           <div className="fce-pop-meta">
             <span className="fce-pop-instructor">{course.instructor}</span>
-            <span className="fce-pop-sep">|</span>
+            <span className="fce-pop-sep" />
             <span className="fce-pop-level">{course.level}</span>
           </div>
         </div>
@@ -312,84 +309,46 @@ export default function PlannerEducation() {
   return (
     <div className="fce-page">
       <TicketModal open={ticketOpen} onClose={() => setTicketOpen(false)} />
+
       <div className="fce-content">
-
-        {/* Page header */}
-        <div className="fce-page-header">
-          <div className="fce-page-header-left">
-            <h1 className="fce-title">
-              교육 / 특강 <span className="fce-beta">BETA</span>
-            </h1>
-            <p className="fce-subtitle">보험 전문가를 위한 초격차 프리미엄 강의 콘텐츠</p>
-          </div>
-          <div className="fce-header-btns">
-            <button className="fce-header-btn fce-header-btn--ghost" onClick={() => navigate('/planner/education/my-classroom')}>
-              나의 강의실
-            </button>
-            <button className="fce-header-btn fce-header-btn--primary" onClick={() => setTicketOpen(true)}>
-              수강권 등록
-            </button>
-          </div>
-        </div>
-
-        {/* ── Featured Banner ── */}
-        <div className="fce-hero">
-          <div className="fce-hero-text">
-            <span className="fce-hero-badge">HOT TREND</span>
-            <h2 className="fce-hero-title">
-              2024년 하반기<br />
-              보험 세법 완전 정복 마스터 클래스
-            </h2>
-            <p className="fce-hero-desc">
-              복잡한 세법 개정안을 고객에게 쉽게 설명하는 화법부터,<br />
-              법인 컨설팅 실전 사례까지 한 번에 정리해드립니다.
-            </p>
-            <div className="fce-hero-bottom">
-              <div className="fce-hero-meta">
-                <div className="fce-hero-meta-item">
-                  <span className="fce-hero-meta-icon">
-                    <ShieldCheckIcon />
-                  </span>
-                  <span>김세무사 직강</span>
-                </div>
-                <div className="fce-hero-meta-item">
-                  <span className="fce-hero-meta-icon">
-                    <ClockIcon />
-                  </span>
-                  <span>총 12강 (5시간)</span>
-                </div>
-              </div>
-              <button className="fce-hero-btn">
-                강의 바로가기
-                <ArrowRightIcon />
+        <PlannerPageHeader
+          title={<>교육 / 특강 <span className="fce-beta">BETA</span></>}
+          subtitle="보험 전문가를 위한 초격차 프리미엄 강의 콘텐츠"
+          rightAction={
+            <div className="fce-header-btns">
+              <button className="fce-classroom-btn" onClick={() => navigate('/planner/education/my-classroom')}>
+                <img className="fce-classroom-btn-icon" src="/education/my_class.svg" alt="" />
+                나의 강의실
+              </button>
+              <button className="fcc-register-btn" onClick={() => setTicketOpen(true)}>
+                <span className="fcc-register-btn-plus">+</span>
+                수강권 등록
               </button>
             </div>
-          </div>
-          <div className="fce-hero-img-wrap">
-            <div className="fce-hero-media">
-              <img src="/education/edu_hero.png" alt="추천 강의 썸네일" className="fce-hero-img" />
-              <div className="fce-hero-img-overlay" />
-              <div className="fce-hero-play-badge">
-                <PlayIcon />
-                <span>미리보기 재생</span>
-              </div>
-            </div>
-          </div>
-        </div>
+          }
+        />
+
+        {/* ── Featured Banner ── */}
+        <button type="button" className="fce-banner" aria-label="2026년 하반기 보험 세법 완전 정복 마스터 클래스">
+          <img className="fce-banner-img" src="/education/edu_banner_01.png" alt="" />
+        </button>
 
         {/* ── 맞춤 추천 ── */}
         <div className="fce-rec-section">
           <div className="fce-rec-header">
-            <h2 className="fce-section-title">김설계님을 위한 맞춤 추천</h2>
+            <h2 className="fce-section-title">
+              <img className="fce-rec-star" src="/education/star.svg" alt="" />
+              김설계님을 위한 맞춤 추천
+            </h2>
           </div>
           <div className="fce-rec-cards">
             {RECOMMEND_COURSES.map((c) => <RecommendCard key={c.id} course={c} />)}
           </div>
         </div>
 
-        {/* ── 인기 강의 ── */}
+        {/* ── 전체 강의 ── */}
         <div className="fce-pop-section">
-          <h2 className="fce-section-title">지금 뜨고 있는 인기 강의</h2>
+          <h2 className="fce-section-title">전체 강의</h2>
 
           {/* Filter toolbar */}
           <div className="fce-pop-toolbar">

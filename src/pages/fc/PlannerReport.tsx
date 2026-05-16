@@ -9,7 +9,7 @@ import {
 import { PlannerTopBar } from '../../components/fc';
 
 /* ── Types ────────────────────────────────────────────────── */
-type FilterTab = '전체' | '지급 대기' | '정산 완료';
+type FilterTab = '전체' | '지급대기' | '정산완료';
 
 interface ReportRow {
   no: number;
@@ -72,7 +72,7 @@ const REPORT_ROWS: ReportRow[] = [
   },
 ];
 
-const FILTER_TABS: FilterTab[] = ['전체', '지급 대기', '정산 완료'];
+const FILTER_TABS: FilterTab[] = ['전체', '지급대기', '정산완료'];
 
 type DbTagStyle = { bg: string; fg: string };
 function getDbTagStyle(dbType: string): DbTagStyle {
@@ -192,8 +192,8 @@ export default function PlannerReport() {
         </div>
         <div className="fc-page-header__right">
           <button className="fcr-goal-setting-btn" onClick={() => setShowGoalModal(true)}>
-            <WriteIcon size={24} />
-            목표 설정하기
+            <WriteIcon size={20} />
+            목표 설정
           </button>
         </div>
       </div>
@@ -274,8 +274,6 @@ export default function PlannerReport() {
 
       {/* ── Settlement detail table ───────────────────────── */}
       <div className="fc-table-section">
-        <h2 className="fc-table-section__title">정산금 상세 내역</h2>
-
         {/* Filter bar */}
         <div className="fcr-filter-bar">
           <div className="fcr-filter-tabs" role="tablist">
