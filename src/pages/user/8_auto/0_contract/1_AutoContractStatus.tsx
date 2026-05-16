@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
@@ -17,6 +17,12 @@ const AUTO_INSURER_OPTIONS = [
   { label: '흥국화재', value: 'ISR211' },
   { label: 'MG손보', value: 'ISR213' },
   { label: '하나손보', value: 'ISR215' },
+];
+
+const DATE_TYPE_OPTIONS = [
+  { label: '계약일자', value: '' },
+  { label: '보험시작일자', value: 'insuranceStartDate' },
+  { label: '보험종료일자', value: 'insuranceEndDate' },
 ];
 
 const FC_TYPE_OPTIONS = [
@@ -38,7 +44,7 @@ const columns = [
   { key: 'contractDate', label: '계약일자', width: 90 },
   { key: 'insuranceStartDate', label: '보험시작일자', width: 100 },
   { key: 'insuranceEndDate', label: '보험종료일자', width: 100 },
-  { key: 'insuranceType', label: '보험종목', width: 80 },
+  { key: 'insuranceTypeName', label: '보험종목', width: 80 },
   { key: 'insuranceCompanyName', label: '보험사명', width: 80 },
   { key: 'policyNumber', label: '증권번호', width: 120 },
   { key: 'collectionEmployeeCode', label: '수금사원코드', width: 90 },
@@ -62,6 +68,7 @@ export default function AutoContractStatus() {
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
   const [orgValues, setOrgValues] = useState<string[]>(['', '', '', '', '']);
+  const [dateType, setDateType] = useState('');
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [fcType, setFcType] = useState('');
@@ -72,6 +79,7 @@ export default function AutoContractStatus() {
   const fetchData = () => {
     autoApi.getContractViews({
       storeCode: getStoreCode(orgValues) || undefined,
+      dateType: dateType || undefined,
       contractDateFrom: startDate?.replace(/-/g, '') || undefined,
       contractDateTo: endDate?.replace(/-/g, '') || undefined,
       insuranceCompanyCode: insurerCode || undefined,
@@ -91,8 +99,8 @@ export default function AutoContractStatus() {
           <OrgFilter values={orgValues} onChange={setOrgValues} />
         </FilterRow>
         <FilterRow>
+          <SelectFilter label="조회일자" value={dateType} onChange={setDateType} options={DATE_TYPE_OPTIONS} />
           <DateRangeFilter
-            label="조회일자"
             startDate={startDate}
             endDate={endDate}
             onStartDateChange={setStartDate}
@@ -100,15 +108,29 @@ export default function AutoContractStatus() {
             quickButtons={['당일', '당월', '전월', '전전월', '전체']}
           />
           <SelectFilter label="설계사(FC)" value={fcType} onChange={setFcType} options={FC_TYPE_OPTIONS} />
-          <SelectFilter label="보험사" value={insurerCode} onChange={setInsurerCode} options={AUTO_INSURER_OPTIONS} />
         </FilterRow>
         <FilterRow>
+          <SelectFilter label="보험사" value={insurerCode} onChange={setInsurerCode} options={AUTO_INSURER_OPTIONS} />
           <SelectFilter label="직접입력" value={searchType} onChange={setSearchType} options={SEARCH_TYPE_OPTIONS} />
           <SearchInput value={searchValue} onChange={setSearchValue} placeholder="검색어 입력" />
         </FilterRow>
       </FilterArea>
 
-      <DataTable columns={columns} data={data} title="계약현황" totalCount={totalCount} />
+      <DataTable
+        columns={columns}
+        data={data}
+        title="계약현황"
+        totalCount={totalCount}
+        footerData={useMemo(() => {
+          if (data.length === 0) return undefined;
+          const finalPremiumSum = data.reduce((sum, row) => sum + (row.finalPremium || 0), 0);
+          return {
+            category: '건수',
+            contractDate: data.length,
+            finalPremium: finalPremiumSum,
+          };
+        }, [data])}
+      />
     </div>
   );
 }

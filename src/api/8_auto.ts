@@ -20,6 +20,7 @@ export const autoApi = {
   getContractViews: (params?: {
     storeCode?: string;
     org?: string;
+    dateType?: string;
     contractDateFrom?: string;
     contractDateTo?: string;
     insuranceCompanyCode?: string;
@@ -47,6 +48,15 @@ export const autoApi = {
     status?: string;
     contractor?: string;
   }) => apiClient.get<AutoContractMaster[]>('/v1/auto/contracts/expiry', { params }),
+
+  /** 수납/배서현황 통합 조회 */
+  getPaymentEndorsements: (params?: {
+    storeCode?: string;
+    dateFrom?: string;
+    dateTo?: string;
+    insuranceCompanyCode?: string;
+    paymentType?: string;
+  }) => apiClient.get('/v1/auto/contracts/payment-endorsements', { params }),
 
   /** 배서 목록 조회 (계약ID별) */
   getEndorsements: (contractId: number) =>

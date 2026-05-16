@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
@@ -28,7 +28,7 @@ const FC_TYPE_OPTIONS = [
 const PAYMENT_TYPE_OPTIONS = [
   { label: '전체', value: '' },
   { label: '수납', value: '수납' },
-  { label: '배서', value: '배서' },
+  { label: '배���', value: '배서' },
 ];
 
 const columns = [
@@ -55,7 +55,7 @@ const columns = [
   { key: 'teamName', label: '팀', width: 80 },
   { key: 'collectionEmployeeCode', label: '수금사원코드', width: 90 },
   { key: 'collectionEmployeeName', label: '수금사원명', width: 80 },
-  { key: 'designEmployeeCode', label: '설계사원코드', width: 90 },
+  { key: 'designEmployeeCode', label: '설계사���코드', width: 90 },
   { key: 'designEmployeeName', label: '설계사원명', width: 80 },
 ];
 
@@ -70,12 +70,12 @@ export default function PaymentEndorsement() {
   const [paymentType, setPaymentType] = useState('');
 
   const fetchData = () => {
-    autoApi.getContracts({
+    autoApi.getPaymentEndorsements({
       storeCode: getStoreCode(orgValues) || undefined,
-      contractDateFrom: startDate?.replace(/-/g, '') || undefined,
-      contractDateTo: endDate?.replace(/-/g, '') || undefined,
+      dateFrom: startDate?.replace(/-/g, '') || undefined,
+      dateTo: endDate?.replace(/-/g, '') || undefined,
       insuranceCompanyCode: insurerCode || undefined,
-      status: paymentType || undefined,
+      paymentType: paymentType || undefined,
     }).then((res) => {
       const result = res.data as any;
       const items = Array.isArray(result) ? result : (result.content ?? []);
@@ -101,11 +101,25 @@ export default function PaymentEndorsement() {
           />
           <SelectFilter label="설계사(FC)" value={fcType} onChange={setFcType} options={FC_TYPE_OPTIONS} />
           <SelectFilter label="보험사" value={insurerCode} onChange={setInsurerCode} options={AUTO_INSURER_OPTIONS} />
-          <SelectFilter label="수납/배서구분" value={paymentType} onChange={setPaymentType} options={PAYMENT_TYPE_OPTIONS} />
+          <SelectFilter label="수납/배���구분" value={paymentType} onChange={setPaymentType} options={PAYMENT_TYPE_OPTIONS} />
         </FilterRow>
       </FilterArea>
 
-      <DataTable columns={columns} data={data} title="수납/배서현황" totalCount={totalCount} />
+      <DataTable
+        columns={columns}
+        data={data}
+        title="수납/배서현황"
+        totalCount={totalCount}
+        footerData={useMemo(() => {
+          if (data.length === 0) return undefined;
+          const premiumSum = data.reduce((sum, row) => sum + (row.premium || 0), 0);
+          return {
+            paymentType: '합계',
+            vehicleNumber: `${data.length}건`,
+            premium: premiumSum,
+          };
+        }, [data])}
+      />
     </div>
   );
 }
