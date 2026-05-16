@@ -136,13 +136,18 @@ public class CollectionService {
 
         // QueryDSL 기반 ContractMaster 조회: contractDate BETWEEN dateFrom~dateTo
         // managementMode="1" (수금사원코드 기준 조직필터)
-        List<ContractMaster> cmResults = contractMasterQdslRepository.searchAll(
-                insuranceCompanyCode, policyNumber, dateFrom, dateTo,
-                contractStatus, contractorName, null, // insuredName
-                recruitEmployeeCode, collectionEmployeeCode,
-                null, insuranceTypeCode, null, // contractType, productGroup
-                null, null, null, null, // collectionStatus, contractTransferType, lastPaymentMonth
-                "1", orgEmpCodes);
+        com.querydsl.core.BooleanBuilder base = new com.querydsl.core.BooleanBuilder()
+                .and(ContractMasterQdslRepository.insuranceCompanyCodeEq(insuranceCompanyCode))
+                .and(ContractMasterQdslRepository.policyNumberEq(policyNumber))
+                .and(ContractMasterQdslRepository.contractDateGoe(dateFrom))
+                .and(ContractMasterQdslRepository.contractDateLoe(dateTo))
+                .and(ContractMasterQdslRepository.contractStatusEq(contractStatus))
+                .and(ContractMasterQdslRepository.contractorNameLike(contractorName))
+                .and(ContractMasterQdslRepository.recruitEmployeeCodeEq(recruitEmployeeCode))
+                .and(ContractMasterQdslRepository.collectionEmployeeCodeEq(collectionEmployeeCode))
+                .and(ContractMasterQdslRepository.insuranceTypeCodeFilter(insuranceTypeCode));
+        List<ContractMaster> cmResults = contractMasterQdslRepository.search(
+                base, orgEmpCodes, "1", 500);
 
         // 수금마스터에 이미 있는 건 제외
         List<ContractMaster> supplementary = new ArrayList<>();

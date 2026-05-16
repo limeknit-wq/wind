@@ -12,6 +12,7 @@ import com.appdoggaebi.megaliferootback.contract.domain.response.ResponseContrac
 import com.appdoggaebi.megaliferootback.contract.repository.ContractDOTUploadStatus2QdslRepository;
 import com.appdoggaebi.megaliferootback.contract.repository.ContractMasterGaQueryRepository;
 import com.appdoggaebi.megaliferootback.contract.repository.ContractMasterQdslRepository;
+import com.querydsl.core.BooleanBuilder;
 import com.appdoggaebi.megaliferootback.commission.repository.RichInsuranceCompanyByPaymentStandardQdslRepository;
 import com.appdoggaebi.megaliferootback.hr.repository.EmployeeQdslRepository;
 import com.appdoggaebi.megaliferootback.system.service.ClosingDataCacheService;
@@ -109,15 +110,26 @@ public class ContractClosingService {
         long s1 = System.currentTimeMillis();
         log.info("[PERF] getOrgEmpCodes: {}ms, {}명, managementMode={}", s1 - s0, orgEmployeeCodes != null ? orgEmployeeCodes.size() : 0, managementMode);
 
-        List<ContractMaster> result = contractMasterQdslRepository.searchNewContractClosing(
-            insuranceCompanyCode, contractDateFrom, contractDateTo,
-            contractStatus, collectionStatus, recruitEmployeeCode, collectionEmployeeCode,
-            contractType, insuranceTypeCode, policyNumber,
-            contractorName, insuredName,
-            managementMode, orgEmployeeCodes);
+        BooleanBuilder base = new BooleanBuilder()
+                .and(ContractMasterQdslRepository.insuranceCompanyCodeEq(insuranceCompanyCode))
+                .and(ContractMasterQdslRepository.contractDateGoe(contractDateFrom))
+                .and(ContractMasterQdslRepository.contractDateLoe(contractDateTo))
+                .and(ContractMasterQdslRepository.contractStatusEq(contractStatus))
+                .and(ContractMasterQdslRepository.collectionStatusEq(collectionStatus))
+                .and(ContractMasterQdslRepository.recruitEmployeeCodeEq(recruitEmployeeCode))
+                .and(ContractMasterQdslRepository.collectionEmployeeCodeEq(collectionEmployeeCode))
+                .and(ContractMasterQdslRepository.contractTypeEqOrNull(contractType))
+                .and(ContractMasterQdslRepository.insuranceTypeCodeFilter(insuranceTypeCode))
+                .and(ContractMasterQdslRepository.policyNumberEq(policyNumber))
+                .and(ContractMasterQdslRepository.contractorNameLike(contractorName))
+                .and(ContractMasterQdslRepository.insuredNameLike(insuredName))
+                .and(ContractMasterQdslRepository.excludeInvalidClosingRecords());
+
+        List<ContractMaster> result = contractMasterQdslRepository.search(
+                base, orgEmployeeCodes, managementMode, 2000);
 
         long s2 = System.currentTimeMillis();
-        log.info("[PERF] contractMasterQdslRepository.searchNewContractClosing: {}ms, {}건", s2 - s1, result.size());
+        log.info("[PERF] contractMasterQdslRepository.search (newContractClosing): {}ms, {}건", s2 - s1, result.size());
         return result;
     }
 
