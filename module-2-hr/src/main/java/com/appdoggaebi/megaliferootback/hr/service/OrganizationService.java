@@ -90,6 +90,7 @@ public class OrganizationService implements OrgFilterService {
     private void enrichHierarchy(Dto0_StoreMaster dto, StoreMaster store, Map<String, StoreMaster> storeMap) {
         String hqCode = null, hqName = null;
         String subBranchCode = null, subBranchName = null;
+        String centerCode = null, centerName = null;
         String teamCode = null, teamName = null;
 
         // 자기 자신의 classification부터 체크
@@ -100,6 +101,9 @@ public class OrganizationService implements OrgFilterService {
         } else if ("04".equals(selfClass)) {
             subBranchCode = store.getStoreCode();
             subBranchName = store.getStoreName();
+        } else if ("06".equals(selfClass)) {
+            centerCode = store.getStoreCode();
+            centerName = store.getStoreName();
         } else if ("05".equals(selfClass)) {
             teamCode = store.getStoreCode();
             teamName = store.getStoreName();
@@ -117,6 +121,9 @@ public class OrganizationService implements OrgFilterService {
             } else if ("04".equals(pClass) && subBranchCode == null) {
                 subBranchCode = parent.getStoreCode();
                 subBranchName = parent.getStoreName();
+            } else if ("06".equals(pClass) && centerCode == null) {
+                centerCode = parent.getStoreCode();
+                centerName = parent.getStoreName();
             } else if ("05".equals(pClass) && teamCode == null) {
                 teamCode = parent.getStoreCode();
                 teamName = parent.getStoreName();
@@ -128,6 +135,8 @@ public class OrganizationService implements OrgFilterService {
         dto.setHeadquartersName(hqName);
         dto.setSubBranchCode(subBranchCode);
         dto.setSubBranchName(subBranchName);
+        dto.setCenterCode(centerCode);
+        dto.setCenterName(centerName);
         dto.setTeamCode(teamCode);
         dto.setTeamName(teamName);
     }

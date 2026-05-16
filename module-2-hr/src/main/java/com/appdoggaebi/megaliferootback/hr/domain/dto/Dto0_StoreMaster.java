@@ -110,6 +110,8 @@ public class Dto0_StoreMaster {
     private String headquartersName;       // 본부명 | StoreMaster.storeName (headquartersCode)
     private String subBranchName;          // 지점명 | StoreMaster.storeName (subBranchCode)
     private String teamName;               // 팀명 | StoreMaster.storeName (teamCode)
+    private String centerCode;             // 센터코드 (storeClassification=06)
+    private String centerName;             // 센터명
 
     private String registerEmployeeCode;
     private String registerDate;
