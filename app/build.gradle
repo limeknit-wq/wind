@@ -28,8 +28,8 @@ dependencies {
     runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.12.6'
     runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.12.6'
 
-    // H2
-    runtimeOnly 'com.h2database:h2'
+    // H2 (테스트 전용 — 프로덕션에서 H2 자동설정 방지)
+    testRuntimeOnly 'com.h2database:h2'
 
     // DevTools
     developmentOnly 'org.springframework.boot:spring-boot-devtools'

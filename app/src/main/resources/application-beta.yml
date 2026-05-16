@@ -1,8 +1,11 @@
 spring:
   # MSSQL (주요 데이터소스 - mega2014)
-  # 실값은 secrets-app.yml (로컬) 또는 환경변수 (운영)
+  # 로컬: secrets-app.yml / EC2: start.sh가 SSM→환경변수 export
   datasource:
     driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
+    url: ${SPRING_DATASOURCE_URL:}
+    username: ${SPRING_DATASOURCE_USERNAME:}
+    password: ${SPRING_DATASOURCE_PASSWORD:}
   jpa:
     hibernate:
       ddl-auto: none
