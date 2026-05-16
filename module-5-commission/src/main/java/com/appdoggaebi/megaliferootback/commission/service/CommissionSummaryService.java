@@ -5,7 +5,7 @@ import com.appdoggaebi.megaliferootback.commission.domain.entity.CommissionSumma
 import com.appdoggaebi.megaliferootback.commission.domain.response.ResponseCommissionSummaryEmployeePage;
 import com.appdoggaebi.megaliferootback.commission.repository.CommissionSummaryEmployeeQdslRepository;
 import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingEmployeeMaster;
-import com.appdoggaebi.megaliferootback.system.repository.SyClosingEmployeeMasterQdslRepository;
+import com.appdoggaebi.megaliferootback.system.service.ClosingDataCacheService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -21,7 +21,7 @@ import java.util.stream.Collectors;
 public class CommissionSummaryService {
 
     private final CommissionSummaryEmployeeQdslRepository commissionSummaryEmployeeRepository;
-    private final SyClosingEmployeeMasterQdslRepository syClosingEmployeeMasterRepository;
+    private final ClosingDataCacheService closingDataCacheService;
 
     /**
      * 설계사별현황 - 업적년월 + 조직 필터로 수수료집계 조회
@@ -110,30 +110,19 @@ public class CommissionSummaryService {
     }
 
     /**
-     * SY_마감_사원마스터에서 사원명/조직명 enrichment
+     * SY_마감_사원마스터에서 사원명/조직명 enrichment — 캐시 사용
      */
     private void enrichEmployeeNames(List<Dto1_CommissionSummaryEmployee> dtos) {
         if (dtos.isEmpty()) return;
-        String latestMonth = getLatestClosingMonth();
-        Set<String> empCodes = dtos.stream().map(Dto1_CommissionSummaryEmployee::getEmployeeCode).collect(Collectors.toSet());
-
-        // 2000건씩 청크
-        List<String> codeList = new ArrayList<>(empCodes);
-        Map<String, SyClosingEmployeeMaster> empMap = new HashMap<>();
-        for (int i = 0; i < codeList.size(); i += 2000) {
-            List<String> chunk = codeList.subList(i, Math.min(i + 2000, codeList.size()));
-            syClosingEmployeeMasterRepository.search(latestMonth, null, chunk, null)
-                    .forEach(e -> empMap.put(e.getEmployeeCode(), e));
-        }
-
+        Map<String, SyClosingEmployeeMaster> empMap = closingDataCacheService.getEmployeeMap();
         for (Dto1_CommissionSummaryEmployee dto : dtos) {
             SyClosingEmployeeMaster emp = empMap.get(dto.getEmployeeCode());
             if (emp != null) {
                 dto.setEmployeeName(emp.getEmployeeName());
                 dto.setHeadquartersName(emp.getHeadquartersName());
-                dto.setBranchName(emp.getSubBranchName()); // SY_마감 지점=subBranch
+                dto.setBranchName(emp.getSubBranchName());
                 dto.setSubBranchName(emp.getSubBranchName());
-                dto.setCenterName(emp.getName()); // 센터명
+                dto.setCenterName(emp.getName());
                 dto.setTeamName(emp.getTeamName());
                 dto.setEmploymentStatus("F".equals(emp.getResignedYn()) ? "재직" : "퇴직");
             }
@@ -141,21 +130,17 @@ public class CommissionSummaryService {
     }
 
     /**
-     * SY_마감_사원마스터 최신월도에서 퇴직여부='F'인 재직 사원코드 Set
+     * 최신월도 기준 재직 사원코드 Set — 캐시 사용
      */
     private Set<String> getActiveEmployeeCodes() {
-        List<SyClosingEmployeeMaster> all = syClosingEmployeeMasterRepository.search(getLatestClosingMonth(), null, null, true);
-        return all.stream()
+        Map<String, SyClosingEmployeeMaster> empMap = closingDataCacheService.getEmployeeMap();
+        return empMap.values().stream()
+                .filter(e -> {
+                    String yn = e.getResignedYn();
+                    return !"Y".equals(yn) && !"T".equals(yn);
+                })
                 .map(SyClosingEmployeeMaster::getEmployeeCode)
                 .collect(Collectors.toSet());
-    }
-
-    /**
-     * SY_마감_사원마스터 최신 월도 조회
-     */
-    private String getLatestClosingMonth() {
-        String maxMonth = syClosingEmployeeMasterRepository.findMaxPerformanceMonth();
-        return maxMonth != null ? maxMonth : "202604";
     }
 
     /**

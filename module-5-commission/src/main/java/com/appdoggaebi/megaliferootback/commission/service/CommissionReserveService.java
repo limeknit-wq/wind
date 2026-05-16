@@ -5,14 +5,13 @@ import com.appdoggaebi.megaliferootback.commission.domain.entity.CommissionAccum
 import com.appdoggaebi.megaliferootback.commission.domain.response.ResponseCommissionAccumulationPage;
 import com.appdoggaebi.megaliferootback.commission.repository.CommissionAccumulationQdslRepository;
 import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingEmployeeMaster;
-import com.appdoggaebi.megaliferootback.system.repository.SyClosingEmployeeMasterQdslRepository;
+import com.appdoggaebi.megaliferootback.system.service.ClosingDataCacheService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 @Service
 @Slf4j
@@ -21,7 +20,7 @@ import java.util.stream.Collectors;
 public class CommissionReserveService {
 
     private final CommissionAccumulationQdslRepository commissionAccumulationRepository;
-    private final SyClosingEmployeeMasterQdslRepository syClosingEmployeeMasterRepository;
+    private final ClosingDataCacheService closingDataCacheService;
 
     /**
      * 적립금관리 - 누적 조회 (기준일자 이하 전체 -> 사원별 최신 잔액)
@@ -108,16 +107,7 @@ public class CommissionReserveService {
 
     private void enrichAccumulationNames(List<Dto1_CommissionAccumulation> dtos) {
         if (dtos.isEmpty()) return;
-        String latestMonth = syClosingEmployeeMasterRepository.findMaxPerformanceMonth();
-        if (latestMonth == null) latestMonth = "202604";
-        Set<String> empCodes = dtos.stream().map(Dto1_CommissionAccumulation::getEmployeeCode).collect(Collectors.toSet());
-        List<String> codeList = new ArrayList<>(empCodes);
-        Map<String, SyClosingEmployeeMaster> empMap = new HashMap<>();
-        for (int i = 0; i < codeList.size(); i += 2000) {
-            List<String> chunk = codeList.subList(i, Math.min(i + 2000, codeList.size()));
-            syClosingEmployeeMasterRepository.search(latestMonth, null, chunk, null)
-                    .forEach(e -> empMap.put(e.getEmployeeCode(), e));
-        }
+        Map<String, SyClosingEmployeeMaster> empMap = closingDataCacheService.getEmployeeMap();
         for (Dto1_CommissionAccumulation dto : dtos) {
             SyClosingEmployeeMaster emp = empMap.get(dto.getEmployeeCode());
             if (emp != null) {

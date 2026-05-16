@@ -20,7 +20,6 @@ import com.appdoggaebi.megaliferootback.commission.domain.entity.CommissionSumma
 import com.appdoggaebi.megaliferootback.commission.domain.entity.PayCommissionAccountTransferMegaNet;
 import com.appdoggaebi.megaliferootback.commission.repository.CommissionSummaryEmployeeMegaNetQdslRepository;
 import com.appdoggaebi.megaliferootback.commission.repository.PayCommissionAccountTransferMegaNetQdslRepository;
-import com.appdoggaebi.megaliferootback.system.repository.SyClosingEmployeeMasterQdslRepository;
 import com.appdoggaebi.megaliferootback.common.domain.entity.HuPERSON;
 import com.appdoggaebi.megaliferootback.common.repository.HuPERSONRepository;
 import com.appdoggaebi.megaliferootback.system.service.ClosingDataCacheService;
@@ -47,7 +46,6 @@ public class AccountTransferService {
     private final StoreMasterQdslRepository storeMasterRepository;
     private final CommissionSummaryEmployeeMegaNetQdslRepository commissionSummaryRepository;
     private final PayCommissionAccountTransferMegaNetQdslRepository accountTransferMegaNetRepository;
-    private final SyClosingEmployeeMasterQdslRepository closingEmployeeRepository;
     private final ClosingDataCacheService closingDataCacheService;
 
     /**
@@ -340,16 +338,11 @@ public class AccountTransferService {
                     commissionSummaryRepository.searchForTransfer(
                             performanceMonth, holdStatus, employeeCode, employeeName);
 
-            // 2. 퇴직자 제외 — Java 레벨 (NOT IN 2100 제한 회피)
+            // 2. 퇴직자 제외 — 캐시 사용 (최신월도 기준)
             if ("Y".equals(excludeRetired)) {
-                String latestMonth = closingEmployeeRepository.findMaxPerformanceMonth();
-                if (latestMonth != null) {
-                    Set<String> retiredCodes = new HashSet<>(
-                            closingEmployeeRepository.searchEmployeeCodes(latestMonth, true));
-                    entities = entities.stream()
-                            .filter(e -> !retiredCodes.contains(e.getEmployeeCode()))
-                            .collect(Collectors.toCollection(ArrayList::new));
-                }
+                entities = entities.stream()
+                        .filter(e -> closingDataCacheService.isActive(e.getEmployeeCode()))
+                        .collect(Collectors.toCollection(ArrayList::new));
             }
 
             // 3. 조직 필터 — 선택 조직의 점포분류에 따라 해당 계층 이름 매칭
