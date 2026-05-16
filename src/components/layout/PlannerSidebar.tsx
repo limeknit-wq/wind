@@ -54,12 +54,13 @@ const menuItems: MenuItem[] = [
       { label: '수강 관리', key: 'enrollment', path: '/planner/education/enrollment' },
     ],
   },
-  { icon: '/sidebar/graph.svg', label: '보험 분석', path: '/planner/design-request' },
+  { icon: '/sidebar/graph.svg', label: '설계 요청', path: '/planner/design-request' },
   {
     icon: '/sidebar/claim.svg',
     label: '보험 청구',
     path: '/planner/claim',
     subItems: [
+      { label: 'AI 보험 분석', key: 'ai-analysis', path: '/planner/claim/ai-analysis' },
       { label: '보험청구 요청', key: 'request', path: '/planner/claim/request' },
       { label: '전체 청구 내역', key: 'list', path: '/planner/claim' },
     ],

@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { authApi } from '../../api/auth';
 
 type UserRole = 'admin' | 'fc' | 'general';
 type PasswordStrength = 'weak' | 'medium' | 'strong';
@@ -57,14 +58,85 @@ export default function SignUpPage() {
   const [name, setName] = useState('');
   const [userId, setUserId] = useState('');
   const [idChecked, setIdChecked] = useState(false);
+  const [phoneNo, setPhoneNo] = useState('');
+  const [smsCode, setSmsCode] = useState('');
+  const [smsSent, setSmsSent] = useState(false);
+  const [smsCountdown, setSmsCountdown] = useState(0);
+  const [phoneVerified, setPhoneVerified] = useState(false);
+  const [smsLoading, setSmsLoading] = useState(false);
+  const [smsError, setSmsError] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPw, setConfirmPw] = useState('');
   const [error, setError] = useState('');
 
+  useEffect(() => {
+    if (smsCountdown <= 0) return;
+    const t = setTimeout(() => setSmsCountdown((c) => c - 1), 1000);
+    return () => clearTimeout(t);
+  }, [smsCountdown]);
+
+  const formatCountdown = (s: number) =>
+    `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+
+  const formatPhone = (v: string) => {
+    const d = v.replace(/\D/g, '').slice(0, 11);
+    if (d.length < 4) return d;
+    if (d.length < 8) return `${d.slice(0, 3)}-${d.slice(3)}`;
+    return `${d.slice(0, 3)}-${d.slice(3, 7)}-${d.slice(7)}`;
+  };
+
   const handleCheckDuplicate = () => {
     if (!userId) return;
     setIdChecked(true);
+  };
+
+  const handleSendSms = async () => {
+    setSmsError('');
+    const digits = phoneNo.replace(/\D/g, '');
+    if (digits.length < 10) {
+      setSmsError('휴대폰 번호를 정확히 입력해주세요.');
+      return;
+    }
+    if (smsCountdown > 0) return;
+    try {
+      setSmsLoading(true);
+      const res = await authApi.sendSms(digits);
+      if (!res.data.result) {
+        setSmsError(res.data.message || '인증번호 발송에 실패했습니다.');
+        return;
+      }
+      setSmsSent(true);
+      setSmsCountdown(180);
+      setSmsCode('');
+    } catch (e: any) {
+      setSmsError(e?.response?.data?.message || '인증번호 발송 중 오류가 발생했습니다.');
+    } finally {
+      setSmsLoading(false);
+    }
+  };
+
+  const handleVerifySms = async () => {
+    setSmsError('');
+    if (!smsCode) {
+      setSmsError('인증번호를 입력해주세요.');
+      return;
+    }
+    try {
+      setSmsLoading(true);
+      const digits = phoneNo.replace(/\D/g, '');
+      const res = await authApi.verifySms(digits, smsCode);
+      if (!res.data.result) {
+        setSmsError(res.data.message || '인증번호가 일치하지 않습니다.');
+        return;
+      }
+      setPhoneVerified(true);
+      setSmsCountdown(0);
+    } catch (e: any) {
+      setSmsError(e?.response?.data?.message || '인증 중 오류가 발생했습니다.');
+    } finally {
+      setSmsLoading(false);
+    }
   };
 
   const handleNext = () => {
@@ -81,6 +153,10 @@ export default function SignUpPage() {
     }
     if (!idChecked) {
       setError('아이디 중복 확인을 해주세요.');
+      return;
+    }
+    if (!phoneVerified) {
+      setError('휴대폰 인증을 완료해주세요.');
       return;
     }
     if (password !== confirmPw) {
@@ -191,6 +267,70 @@ export default function SignUpPage() {
                 </div>
                 {idChecked && (
                   <span className="auth-field-success">사용 가능한 아이디입니다.</span>
+                )}
+              </div>
+
+              <div className="auth-field">
+                <label className="auth-label">휴대폰 번호</label>
+                <div className="auth-input-with-btn">
+                  <input
+                    className="auth-input"
+                    type="tel"
+                    value={phoneNo}
+                    onChange={(e) => {
+                      if (phoneVerified) return;
+                      setPhoneNo(formatPhone(e.target.value));
+                      setSmsSent(false);
+                      setSmsError('');
+                    }}
+                    placeholder="010-0000-0000"
+                    disabled={phoneVerified}
+                    inputMode="numeric"
+                  />
+                  <button
+                    type="button"
+                    className="auth-check-btn"
+                    onClick={handleSendSms}
+                    disabled={phoneVerified || smsLoading || smsCountdown > 0}
+                  >
+                    {phoneVerified
+                      ? '인증완료'
+                      : smsCountdown > 0
+                        ? `재발송 ${formatCountdown(smsCountdown)}`
+                        : smsSent
+                          ? '재발송'
+                          : '인증번호 받기'}
+                  </button>
+                </div>
+                {smsSent && !phoneVerified && (
+                  <div className="auth-input-with-btn" style={{ marginTop: 8 }}>
+                    <input
+                      className="auth-input"
+                      type="text"
+                      value={smsCode}
+                      onChange={(e) => {
+                        setSmsCode(e.target.value.replace(/\D/g, '').slice(0, 6));
+                        setSmsError('');
+                      }}
+                      placeholder="인증번호 6자리"
+                      inputMode="numeric"
+                      maxLength={6}
+                    />
+                    <button
+                      type="button"
+                      className="auth-check-btn"
+                      onClick={handleVerifySms}
+                      disabled={smsLoading || smsCode.length < 6}
+                    >
+                      확인
+                    </button>
+                  </div>
+                )}
+                {phoneVerified && (
+                  <span className="auth-field-success">인증이 완료되었습니다.</span>
+                )}
+                {smsError && (
+                  <span className="auth-field-error">{smsError}</span>
                 )}
               </div>
 

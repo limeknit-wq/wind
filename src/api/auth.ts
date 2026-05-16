@@ -43,4 +43,12 @@ export const authApi = {
   /** 아이디 중복 확인 */
   checkIdDuplicate: (idUser: string) =>
     authClient.get<{ result: boolean; duplicate: boolean }>('/v1/auth/check-duplicate', { params: { idUser } }),
+
+  /** SMS 인증번호 발송 (NCP SENS) */
+  sendSms: (phoneNo: string) =>
+    authClient.post<{ result: boolean; message: string }>('/v1/auth/sms/send', { phoneNo }),
+
+  /** SMS 인증번호 검증 */
+  verifySms: (phoneNo: string, code: string) =>
+    authClient.post<{ result: boolean; message: string }>('/v1/auth/sms/verify', { phoneNo, code }),
 };

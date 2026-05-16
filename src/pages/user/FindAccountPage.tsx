@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useThemeContext } from '../../contexts/ThemeContext';
+import { authApi } from '../../api/auth';
 
 type AuthTab = 'find-id' | 'reset-pw';
 type PasswordStrength = 'weak' | 'medium' | 'strong';
@@ -73,6 +74,8 @@ export default function FindAccountPage() {
   const [fiStep, setFiStep] = useState(1);
   const [fiTimer, setFiTimer] = useState(0);
   const [fiResult, setFiResult] = useState('');
+  const [fiSending, setFiSending] = useState(false);
+  const [fiError, setFiError] = useState('');
 
   /* ── 비밀번호 재설정 ── */
   const [rpId, setRpId] = useState('');
@@ -96,15 +99,55 @@ export default function FindAccountPage() {
     return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
   };
 
-  const handleRequestVerification = () => {
-    if (!fiName || !fiPhone) return;
-    setFiStep(2);
-    setFiTimer(179);
+  const handleRequestVerification = async () => {
+    setFiError('');
+    if (!fiName || !fiPhone) {
+      setFiError('이름과 휴대전화 번호를 입력해주세요.');
+      return;
+    }
+    const digits = fiPhone.replace(/\D/g, '');
+    if (digits.length < 10) {
+      setFiError('휴대전화 번호를 정확히 입력해주세요.');
+      return;
+    }
+    if (fiTimer > 0) return;
+    try {
+      setFiSending(true);
+      const res = await authApi.sendSms(digits);
+      if (!res.data.result) {
+        setFiError(res.data.message || '인증번호 발송에 실패했습니다.');
+        return;
+      }
+      setFiStep(2);
+      setFiTimer(180);
+      setFiVerCode('');
+    } catch (e: any) {
+      setFiError(e?.response?.data?.message || '인증번호 발송 중 오류가 발생했습니다.');
+    } finally {
+      setFiSending(false);
+    }
   };
 
-  const handleFindId = () => {
-    if (!fiVerCode) return;
-    setFiResult('root_***');
+  const handleFindId = async () => {
+    setFiError('');
+    if (!fiVerCode) {
+      setFiError('인증번호를 입력해주세요.');
+      return;
+    }
+    try {
+      setFiSending(true);
+      const digits = fiPhone.replace(/\D/g, '');
+      const verifyRes = await authApi.verifySms(digits, fiVerCode);
+      if (!verifyRes.data.result) {
+        setFiError(verifyRes.data.message || '인증번호가 일치하지 않습니다.');
+        return;
+      }
+      setFiResult('root_***');
+    } catch (e: any) {
+      setFiError(e?.response?.data?.message || '인증 중 오류가 발생했습니다.');
+    } finally {
+      setFiSending(false);
+    }
   };
 
   const handleResetPassword = () => {
@@ -261,7 +304,12 @@ export default function FindAccountPage() {
                         )}
                       </div>
                       <div className="fa-timer-row">
-                        <button type="button" className="fa-resend" onClick={handleRequestVerification}>
+                        <button
+                          type="button"
+                          className="fa-resend"
+                          onClick={handleRequestVerification}
+                          disabled={fiSending || fiTimer > 0}
+                        >
                           인증번호 재전송
                         </button>
                         {fiTimer > 0 && <span className="fa-timer">{formatTimer(fiTimer)}</span>}
@@ -269,13 +317,15 @@ export default function FindAccountPage() {
                     </div>
                   )}
 
+                  {fiError && <div className="fa-error">{fiError}</div>}
+
                   {fiStep === 1 ? (
-                    <button className="fa-btn" onClick={handleRequestVerification}>
-                      인증번호 요청하기
+                    <button className="fa-btn" onClick={handleRequestVerification} disabled={fiSending}>
+                      {fiSending ? '발송 중...' : '인증번호 요청하기'}
                     </button>
                   ) : (
-                    <button className="fa-btn" onClick={handleFindId}>
-                      아이디 찾기
+                    <button className="fa-btn" onClick={handleFindId} disabled={fiSending}>
+                      {fiSending ? '확인 중...' : '아이디 찾기'}
                     </button>
                   )}
                 </>
