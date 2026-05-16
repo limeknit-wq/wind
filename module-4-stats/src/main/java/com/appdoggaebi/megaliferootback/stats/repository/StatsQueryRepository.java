@@ -36,7 +36,7 @@ public class StatsQueryRepository {
 
     /** 소형 테이블 (마감스냅샷, Employee 등) — 라운드트립 최소화 */
     private static final int CHUNK_SIZE = 2000;
-    /** 계약마스터 대형 테이블 — MSSQL 옵티마이저가 인덱스 시크 선택하도록 500 */
+    /** 계약마스터 대형 테이블 — 업적총괄/보험사별현황 청크 분할용 */
     private static final int CM_CHUNK_SIZE = 500;
     private static final List<String> RANKING_PAYMENT_CYCLES = List.of("월납", "6월납", "연납", "년납");
     private static final List<String> EXCLUDED_STATUSES = List.of("C02", "C04", "C09", "C11");
@@ -73,7 +73,7 @@ public class StatsQueryRepository {
             base.and(contractMaster.contractDate.loe(cleanTo));
         }
 
-        return searchCmByBothEmpCodesChunked(base, empCodes);
+        return searchCmByBothEmpCodes(base, empCodes);
     }
 
     /**
@@ -107,7 +107,7 @@ public class StatsQueryRepository {
             base.and(contractMaster.contractDate.loe(cleanTo));
         }
 
-        return searchCmByBothEmpCodesChunked(base, empCodes);
+        return searchCmByBothEmpCodes(base, empCodes);
     }
 
     /**
@@ -120,6 +120,24 @@ public class StatsQueryRepository {
             Set<String> empCodes, String dateFrom, String dateTo, boolean isCurrent,
             String insurerCode) {
         return findContractsForRanking(empCodes, dateFrom, dateTo, isCurrent, insurerCode, null, null);
+    }
+
+    /**
+     * 보험사별실적순위 통합조회용 — 계약상태 필터 없이 (Java에서 당월/전월 분리)
+     * 납입주기 IN (월납,6월납,연납,년납)만 적용
+     */
+    public List<ContractMaster> findContractsForRankingNoStatus(
+            Set<String> empCodes, String dateFrom, String dateTo, String insurerCode) {
+
+        BooleanBuilder base = new BooleanBuilder()
+                .and(contractMaster.contractDate.between(dateFrom, dateTo))
+                .and(contractMaster.paymentCycle.in(RANKING_PAYMENT_CYCLES))
+                .and(cmInsurerEq(insurerCode));
+
+        if (empCodes == null) {
+            return queryFactory.selectFrom(contractMaster).where(base).fetch();
+        }
+        return searchCmByBothEmpCodes(base, empCodes);
     }
 
     /**
@@ -399,19 +417,17 @@ public class StatsQueryRepository {
     // ========== 수금+모집 합집합 청크 조회 (공통 패턴) ==========
 
     /**
-     * ContractMaster 수금+모집 사원코드 합집합 조회
-     * 최적화: empCodes IN을 SQL에서 제거 → 단일 쿼리(날짜+필터) 후 Java HashSet 필터
-     * 12회 SQL 라운드트립 → 1회로 감소
+     * ContractMaster 수금+모집 사원코드 합집합 조회 — 단일 쿼리 + Java 필터
+     * 영업일보/보험사별실적순위/부문별업적순위용: 날짜+납입주기+계약상태 조건으로 결과 ~2만건 이하
+     * IN절 12회 라운드트립(각 1~2초)보다 1회 쿼리(~3초)+Java필터가 빠름
      * composite key (보험사코드|증권번호) 기준 중복 제거
      */
     private List<ContractMaster> searchCmByBothEmpCodes(BooleanBuilder base, Set<String> empCodes) {
         long start = System.currentTimeMillis();
 
-        // 단일 쿼리: base 조건만으로 조회 (empCodes 필터 없음)
         List<ContractMaster> all = queryFactory.selectFrom(contractMaster).where(base).fetch();
         long queryTime = System.currentTimeMillis() - start;
 
-        // Java에서 수금 OR 모집 사원코드 매칭 + 중복 제거
         LinkedHashMap<String, ContractMaster> merged = new LinkedHashMap<>();
         for (ContractMaster cm : all) {
             String collEmp = cm.getCollectionEmployeeCode();
@@ -422,15 +438,15 @@ public class StatsQueryRepository {
             }
         }
 
-        log.info("[PERF-Stats] CM 전체조회+Java필터: 쿼리={}건/{}ms, 필터후={}건 (empCodes={})",
+        log.info("[PERF-Stats] CM 단일쿼리+필터: DB={}건/{}ms → 필터후={}건 (empCodes={})",
                 all.size(), queryTime, merged.size(), empCodes.size());
         return new ArrayList<>(merged.values());
     }
 
     /**
      * ContractMaster 수금+모집 사원코드 합집합 조회 — 청크 IN 방식
-     * 필터가 적은 넓은 쿼리(업적총괄/보험사별현황)용: base 조건만으로는 결과가 너무 많음
-     * CM_CHUNK_SIZE=500: MSSQL 인덱스 시크 유도 (2000일 때 테이블 스캔 발생)
+     * 업적총괄/보험사별현황용
+     * CM_CHUNK_SIZE=500: MSSQL 인덱스 시크 유도
      */
     private List<ContractMaster> searchCmByBothEmpCodesChunked(BooleanBuilder base, Set<String> empCodes) {
         List<String> codeList = new ArrayList<>(empCodes);
@@ -438,7 +454,6 @@ public class StatsQueryRepository {
         long start = System.currentTimeMillis();
         int chunkCount = 0;
 
-        // 수금사원코드 (CM_CHUNK_SIZE=500)
         for (int i = 0; i < codeList.size(); i += CM_CHUNK_SIZE) {
             List<String> chunk = codeList.subList(i, Math.min(i + CM_CHUNK_SIZE, codeList.size()));
             queryFactory.selectFrom(contractMaster)
@@ -447,7 +462,6 @@ public class StatsQueryRepository {
                     .forEach(cm -> merged.putIfAbsent(cmKey(cm), cm));
             chunkCount++;
         }
-        // 모집사원코드
         for (int i = 0; i < codeList.size(); i += CM_CHUNK_SIZE) {
             List<String> chunk = codeList.subList(i, Math.min(i + CM_CHUNK_SIZE, codeList.size()));
             queryFactory.selectFrom(contractMaster)
@@ -463,8 +477,8 @@ public class StatsQueryRepository {
     }
 
     /**
-     * ContractMasterGa 수금+모집 사원코드 합집합 조회
-     * 최적화: 단일 쿼리 후 Java HashSet 필터
+     * ContractMasterGa 수금+모집 사원코드 합집합 조회 — 단일 쿼리 + Java 필터
+     * GA 테이블은 소형 → 1회 쿼리가 청크보다 빠름
      * composite key (보험사코드|증권번호|계약코드) 기준 중복 제거
      */
     private List<ContractMasterGa> searchGaByBothEmpCodes(BooleanBuilder base, Set<String> empCodes) {
@@ -483,7 +497,7 @@ public class StatsQueryRepository {
             }
         }
 
-        log.info("[PERF-Stats] GA 전체조회+Java필터: 쿼리={}건/{}ms, 필터후={}건 (empCodes={})",
+        log.info("[PERF-Stats] GA 단일쿼리+필터: DB={}건/{}ms → 필터후={}건 (empCodes={})",
                 all.size(), queryTime, merged.size(), empCodes.size());
         return new ArrayList<>(merged.values());
     }

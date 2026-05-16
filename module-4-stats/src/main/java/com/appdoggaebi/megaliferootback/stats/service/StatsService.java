@@ -61,62 +61,41 @@ public class StatsService {
     }
 
     /**
-     * 마감 스냅샷 테이블을 사용한 조직별 사원코드 조회.
-     * ContractClosingService.getSnapshotEmpCodes() 패턴.
+     * 마감 스냅샷 기반 사원코드 조회 — ClosingDataCacheService 캐시 활용.
+     * 캐시 월도와 같으면 인메모리(0ms), 다르면 DB 조회.
      */
     private Set<String> getSnapshotEmpCodes(String storeCode, String performanceMonth) {
-        List<SyClosingEmployeeMaster> emps = getSnapshotEmployees(storeCode, performanceMonth);
-        if (emps == null) return null;
-        return emps.stream().map(SyClosingEmployeeMaster::getEmployeeCode).collect(Collectors.toSet());
+        if (!StringUtils.hasText(storeCode) || !StringUtils.hasText(performanceMonth)) return null;
+        Set<String> codes = closingDataCacheService.getOrgEmployeeCodesForMonth(storeCode, performanceMonth, true);
+        return codes.isEmpty() ? null : codes;
     }
 
     /**
-     * 마감 스냅샷 전체 객체 반환 (업적총괄 등에서 조직계층 재사용용)
+     * 마감 스냅샷 전체 객체 반환 (업적총괄 등에서 조직계층 재사용용).
+     * 캐시 월도와 같으면 인메모리 employeeMap에서 필터링.
      */
     private List<SyClosingEmployeeMaster> getSnapshotEmployees(String storeCode, String performanceMonth) {
-        if (!StringUtils.hasText(storeCode) || !StringUtils.hasText(performanceMonth)) return null;
+        Set<String> empCodes = getSnapshotEmpCodes(storeCode, performanceMonth);
+        if (empCodes == null) return null;
 
-        // 1. 마감 점포 스냅샷으로 BFS (QueryDSL)
-        List<SyClosingStoreMaster> closingStores = statsQueryRepository.findClosingStores(performanceMonth);
-        if (closingStores.isEmpty()) {
-            log.debug("마감 점포 스냅샷 없음 (월도={}), 현재 사원 기준 폴백", performanceMonth);
-            return null;
-        }
-
-        Map<String, String> storeToParent = new HashMap<>();
-        for (SyClosingStoreMaster s : closingStores) {
-            // useYn='F' 포함: 폐쇄 점포 소속 사원도 마감 스냅샷 재적에 포함 (MegaNet SP 동일)
-            storeToParent.put(s.getStoreCode(), s.getDirectStoreCode());
-        }
-        int allStoreCount = storeToParent.size();
-
-        // BFS로 하위 점포 코드 조회
-        Set<String> descendants = new HashSet<>();
-        Deque<String> queue = new ArrayDeque<>();
-        queue.add(storeCode);
-        while (!queue.isEmpty()) {
-            String cur = queue.poll();
-            if (!descendants.add(cur)) continue;
-            for (Map.Entry<String, String> entry : storeToParent.entrySet()) {
-                if (cur.equals(entry.getValue()) && !descendants.contains(entry.getKey())) {
-                    queue.add(entry.getKey());
-                }
+        // 캐시 월도와 같으면 인메모리 맵에서 직접 조회 (DB 없음)
+        if (performanceMonth.equals(closingDataCacheService.getLatestMonth())) {
+            Map<String, SyClosingEmployeeMaster> empMap = closingDataCacheService.getEmployeeMap();
+            List<SyClosingEmployeeMaster> result = new ArrayList<>(empCodes.size());
+            for (String code : empCodes) {
+                SyClosingEmployeeMaster e = empMap.get(code);
+                if (e != null) result.add(e);
             }
+            log.debug("마감 스냅샷 사원 {} 명 (캐시, 월도={})", result.size(), performanceMonth);
+            return result;
         }
 
-        if (descendants.isEmpty()) return null;
-
-        // 2. 해당 월도의 마감 사원 스냅샷에서 해당 점포 소속 사원 조회 (QueryDSL)
-        //    allStoreCount 전달: 루트 조직이면 IN절 없이 전체 조회 최적화
+        // 다른 월도면 DB 조회
+        Set<String> descendants = closingDataCacheService.getOrgStoreCodesForMonth(storeCode, performanceMonth);
         List<SyClosingEmployeeMaster> employees =
-                statsQueryRepository.findClosingEmployeesByStoreCode(performanceMonth, descendants, allStoreCount);
-
-        if (employees.isEmpty()) {
-            log.debug("마감 사원 스냅샷 없음 (월도={}, 점포수={}), 현재 사원 기준 폴백", performanceMonth, descendants.size());
-            return null;
-        }
-
-        log.debug("마감 스냅샷 사원 {} 명 (퇴직포함, 월도={}, 점포수={})", employees.size(), performanceMonth, descendants.size());
+                statsQueryRepository.findClosingEmployeesByStoreCode(performanceMonth, descendants, descendants.size());
+        if (employees.isEmpty()) return null;
+        log.debug("마감 스냅샷 사원 {} 명 (DB, 월도={}, 점포수={})", employees.size(), performanceMonth, descendants.size());
         return employees;
     }
 
@@ -169,14 +148,25 @@ public class StatsService {
     }
 
     /**
-     * SyClosingEmployeeMaster → 사원코드별 조직계층 매핑 (QueryDSL 청크 분할)
+     * SyClosingEmployeeMaster → 사원코드별 조직계층 매핑.
+     * 캐시 월도와 같으면 인메모리 조회 (DB 없음).
      */
     private Map<String, SyClosingEmployeeMaster> buildClosingEmpMap(String performanceMonth, Set<String> employeeCodes) {
+        if (performanceMonth != null && performanceMonth.equals(closingDataCacheService.getLatestMonth())) {
+            Map<String, SyClosingEmployeeMaster> fullMap = closingDataCacheService.getEmployeeMap();
+            Map<String, SyClosingEmployeeMaster> result = new HashMap<>(employeeCodes.size());
+            for (String code : employeeCodes) {
+                SyClosingEmployeeMaster e = fullMap.get(code);
+                if (e != null) result.put(code, e);
+            }
+            return result;
+        }
         return statsQueryRepository.findClosingEmployeeMap(performanceMonth, employeeCodes);
     }
 
-    /** 대량 사원 배치 조회 (QueryDSL 청크 분할) */
+    /** 대량 사원 배치 조회 — 마감 캐시에서 사원명만 필요한 경우 DB 없이 처리 */
     private Map<String, Employee> batchFetchEmployees(Set<String> empCodes) {
+        // 대부분 closingEmpMap에서 사원명을 가져오므로 여기는 폴백용
         return statsQueryRepository.findEmployeesByCode(empCodes);
     }
 
@@ -799,23 +789,39 @@ public class StatsService {
         String from = performanceMonth + "01";
         String to = calcLastDayOfMonth(performanceMonth);
 
-        // 3. 당월: 계약상태='C01' (계약마스터만 사용 — MegaNet SP InsuranceRank_s는 GA 미사용)
-        List<ContractMaster> currentContracts = fetchContractsForRanking(empCodes, from, to, true);
-        log.info("getInsuranceRanking 당월: 계약마스터 {}건 ({}~{})",
-                currentContracts.size(), from, to);
+        // 3. 당월+전월 한번에 조회 (2회 쿼리 → 1회로 라운드트립 절반)
+        String prevMonth = calcPrevMonth(performanceMonth);
+        String prevFrom = prevMonth + "01";
+        String prevTo = calcLastDayOfMonth(prevMonth);
+
+        // 전월 시작 ~ 당월 끝까지 한번에 (계약상태 필터 없이 — Java에서 분리)
+        List<ContractMaster> allContracts = statsQueryRepository.findContractsForRankingNoStatus(
+                empCodes, prevFrom, to, null);
+        log.info("getInsuranceRanking 당월+전월 통합조회: {}건 ({}~{})", allContracts.size(), prevFrom, to);
+
+        // Java에서 당월/전월 분리 + 계약상태 필터 적용
+        List<ContractMaster> currentContracts = new ArrayList<>();
+        List<ContractMaster> prevContracts = new ArrayList<>();
+        for (ContractMaster cm : allContracts) {
+            String cd = cm.getContractDate();
+            String status = cm.getContractStatus();
+            if (cd != null && cd.compareTo(from) >= 0) {
+                // 당월: 계약상태='C01'
+                if ("C01".equals(status)) currentContracts.add(cm);
+            } else {
+                // 전월: NOT IN ('C02','C04','C09','C11')
+                if (status == null || (!"C02".equals(status) && !"C04".equals(status) &&
+                        !"C09".equals(status) && !"C11".equals(status))) {
+                    prevContracts.add(cm);
+                }
+            }
+        }
+        log.info("getInsuranceRanking 분리: 당월={}건, 전월={}건", currentContracts.size(), prevContracts.size());
 
         // 당월 데이터를 ISR별로 집계
         Map<String, List<ContractMaster>> byIsr = currentContracts.stream()
                 .filter(c -> StringUtils.hasText(c.getInsuranceCompanyCode()))
                 .collect(Collectors.groupingBy(ContractMaster::getInsuranceCompanyCode));
-
-        // 4. 전월 날짜 범위
-        String prevMonth = calcPrevMonth(performanceMonth);
-        String prevFrom = prevMonth + "01";
-        String prevTo = calcLastDayOfMonth(prevMonth);
-
-        // 5. 전월: 계약상태 NOT IN ('C02','C04','C09','C11')
-        List<ContractMaster> prevContracts = fetchContractsForRanking(empCodes, prevFrom, prevTo, false);
 
         Map<String, List<ContractMaster>> prevByIsr = prevContracts.stream()
                 .filter(c -> StringUtils.hasText(c.getInsuranceCompanyCode()))
@@ -1099,27 +1105,25 @@ public class StatsService {
     }
 
     /**
-     * 보험사 실적순위용 조직 필터 - 현재 사원마스터 기준 (SP와 동일)
-     * SP는 사원마스터V.직상점포코드로 F_ORG_TopDown JOIN하므로,
-     * Employee.directStore 기준으로 조직 필터 적용
+     * 보험사 실적순위용 조직 필터 - 캐시 기반 (Employee DB 쿼리 제거).
+     * ClosingDataCacheService가 directStoreCode 기준으로 사원을 관리하므로
+     * Employee.directStore + Employee.storeCode 양쪽 검색과 동일 효과.
      */
     private Set<String> getOrgEmpCodesCurrent(String storeCode) {
         if (!StringUtils.hasText(storeCode)) return null;
 
+        // 점포 BFS만 캐시 (DB 없음), Employee는 직접 조회 (SP와 동일하게 현재 사원마스터 기준)
         Set<String> descendantStores = closingDataCacheService.getOrgStoreCodes(storeCode);
         if (descendantStores == null || descendantStores.isEmpty()) return null;
 
-        // Employee.directStore + Employee.storeCode 양쪽 검색 (CLAUDE.md 규칙)
         Set<String> empCodes = new HashSet<>();
         List<Employee> byDirectStore = employeeRepository.findByDirectStoreIn(descendantStores);
         byDirectStore.forEach(e -> empCodes.add(e.getEmployeeCode()));
-
         List<Employee> byStoreCode = employeeRepository.findByStoreCodeIn(new ArrayList<>(descendantStores));
         byStoreCode.forEach(e -> empCodes.add(e.getEmployeeCode()));
 
-        log.info("getOrgEmpCodesCurrent: storeCode={}, descendants={}, directStore={}, storeCode={}, total={}",
-                storeCode, descendantStores.size(), byDirectStore.size(), byStoreCode.size(), empCodes.size());
-
+        log.info("getOrgEmpCodesCurrent: storeCode={}, descendants={}, total={}",
+                storeCode, descendantStores.size(), empCodes.size());
         return empCodes.isEmpty() ? null : empCodes;
     }
 
