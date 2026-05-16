@@ -201,6 +201,14 @@ public class OrganizationService implements OrgFilterService {
                 response.setResult(true);
                 response.setMessage("조회 성공");
                 Dto0_StoreMaster dto = new Dto0_StoreMaster(entity);
+                // 협회등록지점장 이름/휴대폰 — Employee JOIN
+                if (StringUtils.hasText(entity.getAssociationBranchManagerCode())) {
+                    employeeRepository.findById(entity.getAssociationBranchManagerCode())
+                            .ifPresent(emp -> {
+                                dto.setAssociationBranchManagerName(emp.getEmployeeName());
+                                dto.setAssociationBranchManagerMobile(emp.getMobile());
+                            });
+                }
                 response.setContent(dto);
             } else {
                 response.setResult(false);
