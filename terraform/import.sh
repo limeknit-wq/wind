@@ -22,11 +22,13 @@ terraform import aws_security_group.rds sg-06185c117531b0b33
 
 # --- EC2 ---
 echo "[2/9] EC2 import..."
-terraform import aws_instance.app i-02816d0b1f81bf2b0
+# aws_instance.app (i-02816d0b1f81bf2b0) — terminated, 제거됨
+# aws_instance.app_v2, spot instances는 Terraform이 직접 생성하므로 import 불필요
 
 # --- RDS ---
 echo "[3/9] RDS import..."
 terraform import aws_db_instance.mysql beta-rds-public
+terraform import aws_db_instance.mssql beta-mssql-web
 
 # --- S3 ---
 echo "[4/9] S3 import..."

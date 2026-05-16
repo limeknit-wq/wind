@@ -94,6 +94,16 @@ public class DtoAutoBGGJ {
     private String Yn3;
     private String Rate;
 
+    // ── Enrichment fields (JOIN으로 채워지는 필드) ──
+    private String collectionEmployeeName;
+    private String designEmployeeCode;
+    private String designEmployeeName;
+    private String businessUnitName;
+    private String headquartersName;
+    private String branchName;
+    private String centerName;
+    private String teamName;
+
     public DtoAutoBGGJ(AutoBGGJ entity) {
         this.vehicleNumber = entity.getVehicleNumber();
         this.DateValue = entity.getDateValue();

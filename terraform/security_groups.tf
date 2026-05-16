@@ -5,19 +5,27 @@ resource "aws_security_group" "alb" {
   vpc_id      = var.vpc_id
 
   ingress {
-    description = "HTTP"
     from_port   = 80
     to_port     = 80
     protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
+    cidr_blocks = [
+      "112.186.17.78/32",
+      "183.101.148.8/32",
+      "59.18.238.70/32",
+      "58.79.65.217/32",
+    ]
   }
 
   ingress {
-    description = "HTTPS"
     from_port   = 443
     to_port     = 443
     protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
+    cidr_blocks = [
+      "112.186.17.78/32",
+      "183.101.148.8/32",
+      "59.18.238.70/32",
+      "58.79.65.217/32",
+    ]
   }
 
   egress {

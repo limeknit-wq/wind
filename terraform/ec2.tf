@@ -1,22 +1,4 @@
-# EC2 인스턴스 - On-Demand (기존 import, 2a 서브넷) - 타겟그룹에서 제외됨
-resource "aws_instance" "app" {
-  ami                    = var.ec2_ami
-  instance_type          = var.ec2_instance_type
-  key_name               = var.ec2_key_name
-  subnet_id              = var.ec2_subnet_id
-  vpc_security_group_ids = [aws_security_group.ec2_public.id]
-  iam_instance_profile   = aws_iam_instance_profile.ec2.name
-
-  tags = {
-    Name = "${var.project_name}-ec2-2a"
-  }
-
-  lifecycle {
-    ignore_changes = [ami, user_data]
-  }
-}
-
-# EC2 인스턴스 - On-Demand t3.medium (신규, 퍼블릭 IP, 직접 배포용)
+# EC2 인스턴스 - On-Demand t3.medium (메인 서버, 직접 배포용)
 resource "aws_instance" "app_v2" {
   ami                         = var.ec2_ami
   instance_type               = "t3.medium"

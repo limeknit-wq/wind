@@ -21,12 +21,18 @@ public class AutoCompareController {
      */
     @GetMapping
     public ResponseAutoBGGJPage getCompareList(
+            @RequestParam(required = false) String storeCode,
+            @RequestParam(required = false) String dateFrom,
+            @RequestParam(required = false) String dateTo,
             @RequestParam(required = false) String vehicleNumber,
             @RequestParam(required = false) String insuredName,
-            @RequestParam(required = false) String collectionEmployeeCode) {
+            @RequestParam(required = false) String collectionEmployeeCode,
+            @RequestParam(required = false) String insuranceType) {
 
         return autoCompareService.findCompareListResponse(
-                vehicleNumber, insuredName, collectionEmployeeCode);
+                storeCode, dateFrom, dateTo,
+                vehicleNumber, insuredName, collectionEmployeeCode,
+                insuranceType);
     }
 
     /**

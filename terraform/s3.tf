@@ -25,6 +25,24 @@ resource "aws_s3_bucket" "front" {
   }
 }
 
+# S3 버킷 - 프론트엔드 어드민 호스팅
+resource "aws_s3_bucket" "front_admin" {
+  bucket = "megalife-beta-front-admin"
+
+  tags = {
+    Name = "megalife-beta-front-admin"
+  }
+}
+
+# S3 버킷 - MSSQL 백업
+resource "aws_s3_bucket" "mssql_backup" {
+  bucket = "megalife-mssql-backup"
+
+  tags = {
+    Name = "megalife-mssql-backup"
+  }
+}
+
 # CloudFront OAC가 S3에 접근할 수 있도록 버킷 정책
 resource "aws_s3_bucket_policy" "front" {
   bucket = aws_s3_bucket.front.id

@@ -4,18 +4,7 @@ output "alb_dns_name" {
   value       = aws_lb.app.dns_name
 }
 
-# EC2 (기존 - 타겟그룹 미사용)
-output "ec2_instance_id" {
-  description = "EC2 인스턴스 ID (기존)"
-  value       = aws_instance.app.id
-}
-
-output "ec2_public_ip" {
-  description = "EC2 퍼블릭 IP (기존)"
-  value       = aws_instance.app.public_ip
-}
-
-# EC2 v2 (t3.medium - 신규, 직접 배포용)
+# EC2 (메인 서버 - 직접 배포용)
 output "ec2_v2_instance_id" {
   description = "EC2 v2 인스턴스 ID"
   value       = aws_instance.app_v2.id
@@ -33,9 +22,14 @@ output "vector_db_spot_instance_id" {
 }
 
 # RDS
-output "rds_endpoint" {
-  description = "RDS 엔드포인트"
+output "rds_mysql_endpoint" {
+  description = "RDS MySQL 엔드포인트"
   value       = aws_db_instance.mysql.endpoint
+}
+
+output "rds_mssql_endpoint" {
+  description = "RDS MSSQL 엔드포인트"
+  value       = aws_db_instance.mssql.endpoint
 }
 
 # Route 53

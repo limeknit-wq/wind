@@ -78,13 +78,13 @@ variable "rds_allocated_storage" {
 variable "mssql_rds_identifier" {
   description = "MSSQL RDS 인스턴스 식별자"
   type        = string
-  default     = "beta-mssql-rds-public"
+  default     = "beta-mssql-web"
 }
 
 variable "mssql_rds_instance_class" {
   description = "MSSQL RDS 인스턴스 클래스"
   type        = string
-  default     = "db.r5.xlarge"
+  default     = "db.r5.large"
 }
 
 variable "mssql_rds_username" {
@@ -102,7 +102,7 @@ variable "mssql_rds_password" {
 variable "mssql_rds_allocated_storage" {
   description = "MSSQL RDS 할당 스토리지 (GB)"
   type        = number
-  default     = 2000
+  default     = 1500
 }
 
 # Vector DB (Python FastAPI)
