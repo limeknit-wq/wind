@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { ShieldCrossIcon } from '../../components/shared/icons';
@@ -33,7 +34,7 @@ const GOONGHAP = {
 
 const NEWS_FEATURED = {
   badge: '중요공지',
-  title: '11월 보험 상품 개정 및\n인수 기준 주요 변경 사항',
+  title: '11월 보험 상품 개정 및 인수 기준 주요 변경 사항',
   desc: '개정된 실손보험 요율 조정과 함께 암보험 인수 기준…',
   date: '2023.10.23',
 };
@@ -47,10 +48,30 @@ const NEWS_LIST: { tag: NewsTag; title: string; meta: string }[] = [
 ];
 
 const PRODUCT_CHIPS = ['전체', '암/건강', '운전자', '저축/연금'] as const;
-const FEATURED_PRODUCT = {
-  badge: '판매 1위',
-  title: '시그니처 암보험 (갱신형) Type A',
-  desc: '표적항암 약물허가 치료비\n최대 1억 보장 및 진단비 즉시 지급',
+type ProductChip = typeof PRODUCT_CHIPS[number];
+interface FeaturedProduct { badge: string; title: string; desc: string; }
+
+const FEATURED_PRODUCTS: Record<ProductChip, FeaturedProduct[]> = {
+  '전체': [
+    { badge: '판매 1위', title: '시그니처 암보험 (갱신형) Type A', desc: '표적항암 약물허가 치료비\n최대 1억 보장 및 진단비 즉시 지급' },
+    { badge: '추천', title: '프리미엄 건강케어 종합플랜', desc: '주요 암 진단비·수술비·입원비 포괄\n+ 건강검진 쿠폰 제공' },
+    { badge: '인기', title: '슈퍼드라이버 통합 운전자보험', desc: '교통사고 처리지원금 최대 5천만원\n+ 변호사·벌금·면허정지위로금' },
+  ],
+  '암/건강': [
+    { badge: '추천', title: '프리미엄 건강케어 종합플랜', desc: '주요 암 진단비·수술비·입원비 포괄\n+ 건강검진 쿠폰 제공' },
+    { badge: '신상품', title: '4세대 실손 슬림 Pro', desc: '비급여 본인부담 완화\n+ 통원 한도 최대 30만원' },
+    { badge: '인기', title: '여성건강 토탈케어', desc: '여성 특화 질환 진단비 + 산모 보장\n+ 정기검진 패키지' },
+  ],
+  '운전자': [
+    { badge: '신상품', title: '슈퍼드라이버 통합 운전자보험', desc: '교통사고 처리지원금 최대 5천만원\n+ 변호사·벌금·면허정지위로금' },
+    { badge: '추천', title: '안전운전 ECO 운전자', desc: '무사고 갱신 시 보험료 할인\n+ 교통상해 사망/후유장해 보장' },
+    { badge: '판매 1위', title: '프리미엄 자녀 운전자플랜', desc: '면허 1년 미만 자녀 가입 가능\n+ 부모 명의 합산 할인' },
+  ],
+  '저축/연금': [
+    { badge: '인기', title: '평생연금 라이프 Plus', desc: '월납 보험료 100% 환급 + 연금\n전환 시 비과세 혜택 최대화' },
+    { badge: '추천', title: '변액 골든타임 연금', desc: '시장 변동에 따른 수익률\n+ 최저보증 옵션 선택 가능' },
+    { badge: '신상품', title: '단기납 저축보험 S', desc: '5년·7년 단기납 가입 가능\n+ 가입 5년차 이후 비과세 적용' },
+  ],
 };
 
 const RECOMMENDED_VIDEOS = [
@@ -75,16 +96,28 @@ const RECOMMENDED_VIDEOS = [
 ];
 
 type DBStoreTag = '신규입고' | '업데이트' | '추천' | '결제';
-const DB_STORE_ITEMS: { tag?: DBStoreTag; title: string; desc: string; meta: string }[] = [
-  { tag: '신규입고', title: '다큐상조 DB', desc: '신규 입고 DB를 확인해보세요.', meta: '30분 전' },
-  { tag: '업데이트', title: '차금차금 DB', desc: '새로운 DB 데이터가 추가되었습니다.', meta: '1시간 전' },
-  { tag: '추천', title: '지문적성 DB', desc: '3040\n학부모 타겟팅', meta: '1일 전' },
-  { title: '메가케어 DB', desc: '결제완료 | 35,000원', meta: '12.01' },
+const DB_STORE_ITEMS: { tag?: DBStoreTag; title: string; desc: string; meta: string; logo: string }[] = [
+  { tag: '신규입고', title: '다큐상조 DB', desc: '신규 입고 DB를 확인해보세요.', meta: '30분 전', logo: '/dbstore/logo_docu.png' },
+  { tag: '업데이트', title: '차금차금 DB', desc: '새로운 DB 데이터가 추가되었습니다.', meta: '1시간 전', logo: '/dbstore/logo_cha.png' },
+  { tag: '추천', title: '지문적성 DB', desc: '3040\n학부모 타겟팅', meta: '1일 전', logo: '/dbstore/logo_print.png' },
+  { title: '메가케어 DB', desc: '결제완료 | 35,000원', meta: '12.01', logo: '/dbstore/logo_megacare.png' },
 ];
 
 export default function PlannerDashboard() {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const [activeProductChip, setActiveProductChip] = useState<ProductChip>('전체');
+  const [productPage, setProductPage] = useState(0);
+  const products = FEATURED_PRODUCTS[activeProductChip];
+
+  /* 추천 상품 자동 회전 — 3초 간격 */
+  useEffect(() => {
+    if (products.length <= 1) return;
+    const id = setInterval(() => {
+      setProductPage((p) => (p + 1) % products.length);
+    }, 3000);
+    return () => clearInterval(id);
+  }, [products.length, activeProductChip]);
   const userName = user?.name || '김사라';
   const today = new Date();
   const month = today.getMonth() + 1;
@@ -131,17 +164,25 @@ export default function PlannerDashboard() {
             </div>
 
             {/* 서울시 가산동 */}
-            <div className="pd-hero-stat">
+            <div className="pd-hero-stat pd-hero-stat--weather">
               <div className="pd-hero-stat-label">서울시 가산동</div>
-              <div className="pd-hero-stat-value">
-                <span className="pd-hero-weather-icon">☀️</span>
-                <strong>19.5°</strong>
-                <span className="pd-hero-weather-range">12° / 22°</span>
-              </div>
-              <div className="pd-hero-weather-air">
-                <span className="pd-hero-weather-air-item">미세 <strong>좋음</strong></span>
-                <span className="pd-hero-lucky-divider" />
-                <span className="pd-hero-weather-air-item">초미세 <strong>좋음</strong></span>
+              <div className="pd-weather-row">
+                <span className="pd-weather-icon" aria-hidden>⛅</span>
+                <div className="pd-weather-now">
+                  <div className="pd-weather-temp">19.5°</div>
+                  <div className="pd-weather-cond">맑음</div>
+                </div>
+                <div className="pd-weather-meta">
+                  <div className="pd-weather-range">
+                    <span className="pd-weather-low">10°</span>
+                    <span className="pd-weather-sep">/</span>
+                    <span className="pd-weather-high">20°</span>
+                  </div>
+                  <div className="pd-weather-air">
+                    <span className="pd-weather-air-item">미세 <strong>좋음</strong></span>
+                    <span className="pd-weather-air-item">초미세 <strong>좋음</strong></span>
+                  </div>
+                </div>
               </div>
             </div>
 
@@ -150,7 +191,7 @@ export default function PlannerDashboard() {
               <img className="pd-hero-stat-icon" src="/dashboard/stat-fortune.png" alt="" />
               <div className="pd-hero-stat-label">오늘의 운세</div>
               <div className="pd-hero-insight-text">
-                오늘 <strong>김철수</strong> 님 등의 안부 전화를 하기 좋은 날
+                <strong>김철수</strong> 님께 안부 연락
               </div>
               <div className="pd-hero-lucky">
                 <span className="pd-hero-lucky-item">
@@ -222,9 +263,11 @@ export default function PlannerDashboard() {
                   <circle cx="60" cy="60" r="48" fill="none" stroke="#22C584" strokeWidth="10"
                     strokeDasharray="301.59" strokeDashoffset="54.3"
                     strokeLinecap="round" transform="rotate(-90 60 60)" />
-                  <text x="60" y="55" textAnchor="middle" fontSize="11" fill="#696969">예상 성사율</text>
-                  <text x="60" y="78" textAnchor="middle" fontSize="22" fontWeight="700" fill="#1C1C1C">{GOONGHAP.matchScore}%</text>
                 </svg>
+                <div className="pd-goonghap-donut-center">
+                  <div className="pd-goonghap-donut-label">예상 성사율</div>
+                  <div className="pd-goonghap-donut-value">{GOONGHAP.matchScore}%</div>
+                </div>
               </div>
 
               <div className="pd-goonghap-info">
@@ -293,11 +336,11 @@ export default function PlannerDashboard() {
               <ul className="pd-news-list">
                 {NEWS_LIST.map((item, i) => (
                   <li key={i} className="pd-news-item">
-                    <span className={`pd-news-tag pd-news-tag--${item.tag === '뉴스' ? 'news' : item.tag === '교육' ? 'edu' : item.tag === '이벤트' ? 'event' : 'soft'}`}>{item.tag}</span>
-                    <div className="pd-news-item-body">
-                      <div className="pd-news-item-title">{item.title}</div>
-                      <div className="pd-news-item-meta">{item.meta}</div>
+                    <div className="pd-news-item-top">
+                      <span className={`pd-news-tag pd-news-tag--${item.tag === '뉴스' ? 'news' : item.tag === '교육' ? 'edu' : item.tag === '이벤트' ? 'event' : 'soft'}`}>{item.tag}</span>
+                      <span className="pd-news-item-title">{item.title}</span>
                     </div>
+                    <div className="pd-news-item-meta">{item.meta}</div>
                   </li>
                 ))}
               </ul>
@@ -311,20 +354,24 @@ export default function PlannerDashboard() {
               <span className="material-symbols-rounded pd-card-h-arrow">chevron_right</span>
             </div>
             <div className="pd-db-body">
-              <svg viewBox="0 0 140 140" className="pd-donut-svg">
-                <circle cx="70" cy="70" r="56" fill="none" stroke="#F1F1F1" strokeWidth="12" />
-                <circle cx="70" cy="70" r="56" fill="none" stroke="#FF7033" strokeWidth="12"
-                  strokeDasharray="351.86" strokeDashoffset="77.4"
-                  strokeLinecap="round" transform="rotate(-90 70 70)" />
-                <text x="70" y="66" textAnchor="middle" fontSize="13" fill="#989898">상담률</text>
-                <text x="70" y="92" textAnchor="middle" fontSize="24" fontWeight="700" fill="#1C1C1C">78%</text>
-              </svg>
+              <div className="pd-db-donut">
+                <svg viewBox="0 0 120 120" className="pd-donut-svg">
+                  <circle cx="60" cy="60" r="48" fill="none" className="pd-db-donut-track" strokeWidth="10" />
+                  <circle cx="60" cy="60" r="48" fill="none" className="pd-db-donut-fill" strokeWidth="10"
+                    strokeDasharray="301.59" strokeDashoffset="66.35"
+                    strokeLinecap="round" transform="rotate(-90 60 60)" />
+                </svg>
+                <div className="pd-db-donut-center">
+                  <div className="pd-db-donut-label">상담률</div>
+                  <div className="pd-db-donut-value">78%</div>
+                </div>
+              </div>
               <div className="pd-db-total">
                 <span className="pd-db-total-label">총 할당 DB</span>
                 <div className="pd-db-total-row">
                   <span className="pd-db-total-value">42</span>
                   <span className="pd-db-total-unit">건</span>
-                  <span className="pd-db-total-delta">+5 (신규)</span>
+                  <span className="pd-db-total-delta">↗ +5 (신규)</span>
                 </div>
               </div>
             </div>
@@ -349,18 +396,45 @@ export default function PlannerDashboard() {
               <span className="material-symbols-rounded pd-card-h-arrow">chevron_right</span>
             </div>
             <div className="pd-prod-chips">
-              {PRODUCT_CHIPS.map((c, i) => (
-                <span key={c} className={`pd-prod-chip${i === 0 ? ' is-active' : ''}`}>{c}</span>
+              {PRODUCT_CHIPS.map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  className={`pd-prod-chip${activeProductChip === c ? ' is-active' : ''}`}
+                  onClick={(e) => { e.stopPropagation(); setActiveProductChip(c); setProductPage(0); }}
+                >
+                  {c}
+                </button>
               ))}
             </div>
-            <div className="pd-prod-feature">
-              <div className="pd-prod-feature-icon">
-                <ShieldCrossIcon size={96} />
+            <div className="pd-prod-viewport">
+              <div
+                className="pd-prod-track"
+                style={{ transform: `translateX(calc(-${productPage} * (100% + 20px)))` }}
+              >
+                {products.map((p, i) => (
+                  <div key={i} className="pd-prod-feature" aria-hidden={i !== productPage}>
+                    <div className="pd-prod-feature-icon">
+                      <ShieldCrossIcon size={96} />
+                    </div>
+                    <span className="pd-prod-feature-badge">{p.badge}</span>
+                    <div className="pd-prod-feature-title">{p.title}</div>
+                    <div className="pd-prod-feature-desc">{p.desc}</div>
+                    <button type="button" className="pd-prod-feature-cta">상세 설계 확인 →</button>
+                  </div>
+                ))}
               </div>
-              <span className="pd-prod-feature-badge">{FEATURED_PRODUCT.badge}</span>
-              <div className="pd-prod-feature-title">{FEATURED_PRODUCT.title}</div>
-              <div className="pd-prod-feature-desc">{FEATURED_PRODUCT.desc}</div>
-              <button type="button" className="pd-prod-feature-cta">상세 설계 확인</button>
+            </div>
+            <div className="pd-prod-dots" aria-label="페이지">
+              {products.map((_, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  aria-label={`${i + 1}번째 상품`}
+                  className={`pd-prod-dot${productPage === i ? ' is-active' : ''}`}
+                  onClick={(e) => { e.stopPropagation(); setProductPage(i); }}
+                />
+              ))}
             </div>
           </div>
         </section>
@@ -382,9 +456,15 @@ export default function PlannerDashboard() {
                   </div>
                   <div className="pd-video-info">
                     <div className="pd-video-tags">
-                      {video.tags.map((t) => (
-                        <span key={t} className="pd-video-tag-chip">{t}</span>
-                      ))}
+                      {video.tags.map((t) => {
+                        const tone =
+                          t === '중급' ? 'green'
+                          : t === '입문' ? 'gray'
+                          : 'blue';
+                        return (
+                          <span key={t} className={`pd-video-tag-chip pd-video-tag-chip--${tone}`}>{t}</span>
+                        );
+                      })}
                     </div>
                     <div className="pd-video-title">{video.title}</div>
                     <div className="pd-video-desc">{video.desc}</div>
@@ -411,14 +491,17 @@ export default function PlannerDashboard() {
             <ul className="pd-dbs-list">
               {DB_STORE_ITEMS.map((item, i) => (
                 <li key={i} className="pd-dbs-item">
-                  <div className="pd-dbs-item-row">
-                    <div className="pd-dbs-item-title">
-                      {item.tag && <span className={`pd-dbs-item-tag pd-dbs-item-tag--${item.tag === '신규입고' ? 'new' : item.tag === '업데이트' ? 'update' : 'reco'}`}>[{item.tag}]</span>}
-                      <span>{item.title}</span>
+                  <img className="pd-dbs-item-logo" src={item.logo} alt={item.title} />
+                  <div className="pd-dbs-item-body">
+                    <div className="pd-dbs-item-row">
+                      <div className="pd-dbs-item-title">
+                        {item.tag && <span className={`pd-dbs-item-tag pd-dbs-item-tag--${item.tag === '신규입고' ? 'new' : item.tag === '업데이트' ? 'update' : 'reco'}`}>[{item.tag}]</span>}
+                        <span>{item.title}</span>
+                      </div>
+                      <span className="pd-dbs-item-meta">{item.meta}</span>
                     </div>
-                    <span className="pd-dbs-item-meta">{item.meta}</span>
+                    <div className="pd-dbs-item-desc">{item.desc}</div>
                   </div>
-                  <div className="pd-dbs-item-desc">{item.desc}</div>
                 </li>
               ))}
             </ul>
@@ -427,7 +510,7 @@ export default function PlannerDashboard() {
 
         {/* Chatbot FAB */}
         <button className="pd-chatbot-fab" aria-label="챗봇 열기">
-          <span className="material-symbols-rounded">smart_toy</span>
+          <img src="/dashboard/chatbot.png" alt="" />
         </button>
       </div>
     </div>

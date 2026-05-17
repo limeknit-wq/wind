@@ -4902,11 +4902,14 @@ input.has-value {
   display: flex;
   flex-direction: column;
   gap: 24px;
-  padding: 20px 36px 32px;
+  padding: 20px 36px 96px;
   overflow-y: auto;
+  overflow-x: hidden;
   max-width: 1440px;
   width: 100%;
   box-sizing: border-box;
+  scrollbar-width: thin;
+  scrollbar-color: #DBDBDE transparent;
   align-self: center;
 }
 
@@ -4934,8 +4937,9 @@ input.has-value {
 }
 .pd-hero-sub strong {
   color: #FFFFFF;
-  font-weight: 600;
+  font-weight: 700;
 }
+[data-theme="dark"] .pd-hero-sub strong { color: #6260f6; }
 
 .pd-hero-stats {
   display: grid;
@@ -5078,8 +5082,8 @@ input.has-value {
   font-weight: 700;
 }
 .pd-hero-stat--insight .pd-hero-insight-text {
-  font-size: 14px;
-  font-weight: 500;
+  font-size: 15px;
+  font-weight: 600;
   color: #1C1C1C;
   line-height: 1.5;
   padding-right: 64px;
@@ -5102,10 +5106,44 @@ input.has-value {
 .pd-row--3 .pd-card {
   padding: 20px;
   gap: 16px;
+  /* 카드 높이 300 고정 — 리스트는 minmax(0,1fr) 행에서 남은 공간 채우고 스크롤 */
+  height: 300px;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.pd-row--news { grid-template-columns: repeat(4, 1fr); }
+.pd-row--news > :first-child { grid-column: span 2; }
+.pd-row--news .pd-card {
+  padding: 20px;
+  gap: 16px;
+}
+/* 추천 보험 상품은 캐러셀이라 좌우 10 (슬라이드 사이 20 gap과 합쳐 시각상 20) */
+.pd-row--news .pd-card--prod {
+  padding: 20px 10px;
+}
+.pd-row--news .pd-card--prod .pd-card-h {
+  padding: 0 10px;
+}
+.pd-row--news .pd-card--prod .pd-prod-chips {
+  padding: 0 10px;
+}
+.pd-row--news .pd-card--prod .pd-prod-dots {
+  padding: 0 10px;
+}
+.pd-row--bottom {
+  grid-template-columns: 1.6fr 1fr;
+  align-items: stretch;
+}
+.pd-row--bottom .pd-card {
+  padding: 20px;
+  gap: 16px;
+}
+/* DB 스토어 카드 — 추천 교육 영상 카드 높이에 맞춰 stretch + 리스트 내부 스크롤 */
+.pd-card--db-store {
+  display: flex;
+  flex-direction: column;
   min-height: 0;
 }
-.pd-row--news { grid-template-columns: 1.7fr 1fr 1fr; }
-.pd-row--bottom { grid-template-columns: 1.6fr 1fr; }
 
 /* Card base */
 .pd-card {
@@ -5142,14 +5180,12 @@ input.has-value {
   padding: 0;
   display: flex;
   flex-direction: column;
-  /* 3개 항목 높이로 고정 — 더 많으면 리스트 내부 스크롤 */
-  max-height: calc(3 * 58px);
+  /* grid minmax(0,1fr) 행에서 카드 남은 공간을 채우고 넘치면 스크롤 */
+  min-height: 0;
   overflow-y: auto;
-  flex: none;
 }
-.pd-list::-webkit-scrollbar { width: 4px; }
-.pd-list::-webkit-scrollbar-thumb { background: #DBDBDE; border-radius: 999px; }
-.pd-list::-webkit-scrollbar-track { background: transparent; }
+.pd-list { scrollbar-width: none; }
+.pd-list::-webkit-scrollbar { width: 0; height: 0; display: none; }
 .pd-list-item { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid #F1F1F1; }
 .pd-list-item:last-child { border-bottom: none; }
 .pd-list-time { font-size: 12px; font-weight: 700; color: #FF7033; width: 44px; flex-shrink: 0; }
@@ -5197,21 +5233,12 @@ input.has-value {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  /* 3개 항목 높이로 고정 — 더 많으면 리스트 내부 스크롤 */
-  max-height: calc(3 * 62px + 2 * 10px);
+  /* grid minmax(0,1fr) 행에서 카드 남은 공간을 채우고 넘치면 스크롤 */
+  min-height: 0;
   overflow-y: auto;
-  flex: none;
 }
-.pd-sched-list::-webkit-scrollbar {
-  width: 4px;
-}
-.pd-sched-list::-webkit-scrollbar-thumb {
-  background: #DBDBDE;
-  border-radius: 999px;
-}
-.pd-sched-list::-webkit-scrollbar-track {
-  background: transparent;
-}
+.pd-sched-list { scrollbar-width: none; }
+.pd-sched-list::-webkit-scrollbar { width: 0; height: 0; display: none; }
 .pd-sched-item {
   display: flex;
   align-items: flex-start;
@@ -5255,9 +5282,32 @@ input.has-value {
   align-items: center;
 }
 .pd-goonghap-donut {
-  width: 140px;
-  height: 140px;
+  position: relative;
+  width: 150px;
+  height: 150px;
   flex-shrink: 0;
+}
+.pd-goonghap-donut-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  pointer-events: none;
+}
+.pd-goonghap-donut-label {
+  font-size: 13px;
+  font-weight: 400;
+  color: #696969;
+  line-height: 1;
+}
+.pd-goonghap-donut-value {
+  font-size: 24px;
+  font-weight: 700;
+  color: #1C1C1C;
+  line-height: 1;
 }
 .pd-goonghap-info {
   display: flex;
@@ -5270,44 +5320,44 @@ input.has-value {
   gap: 8px;
 }
 .pd-goonghap-name {
-  font-size: 15px;
-  font-weight: 500;
+  font-size: 16px;
+  font-weight: 600;
   color: #1C1C1C;
 }
-.pd-goonghap-name strong { font-weight: 700; }
+.pd-goonghap-name strong { font-weight: 600; }
 .pd-goonghap-change {
-  padding: 2px 10px;
+  padding: 2px 6px;
   font-size: 12px;
-  font-weight: 500;
-  background: #F1F1F1;
-  border: none;
-  border-radius: 6px;
-  color: #696969;
+  font-weight: 600;
+  background: transparent;
+  border: 1px solid #CACACA;
+  border-radius: 2px;
+  color: #404040;
   cursor: pointer;
 }
-.pd-goonghap-change:hover { background: #E3E3E3; }
+.pd-goonghap-change:hover { background: #F5F5F5; }
 .pd-goonghap-row { display: flex; flex-direction: column; gap: 4px; }
-.pd-goonghap-row-label { font-size: 12px; color: #696969; }
-.pd-goonghap-row-value { font-size: 13px; color: #1C1C1C; font-weight: 500; }
+.pd-goonghap-row-label { font-size: 12px; font-weight: 500; color: #989898; }
+.pd-goonghap-row-value { font-size: 13px; color: #1C1C1C; font-weight: 400; }
 .pd-goonghap-traits { display: flex; gap: 6px; flex-wrap: wrap; }
 .pd-goonghap-trait {
-  font-size: 12px;
-  font-weight: 500;
+  font-size: 11px;
+  font-weight: 600;
   color: #22C584;
-  background: rgba(34, 197, 132, 0.12);
+  background: rgba(75, 185, 130, 0.1);
   padding: 3px 8px;
-  border-radius: 100px;
+  border-radius: 4px;
 }
 .pd-goonghap-strategy {
-  background: rgba(34, 197, 132, 0.06);
-  border-radius: 10px;
+  background: #F8F9FA;
+  border-radius: 12px;
   padding: 14px 16px;
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 .pd-goonghap-headline {
-  font-size: 13px;
+  font-size: 14px;
   color: #22C584;
   font-weight: 600;
   line-height: 1.5;
@@ -5322,8 +5372,8 @@ input.has-value {
   border-top: 1px solid #E3E3E3;
   font-size: 12px;
 }
-.pd-goonghap-meta-label { color: #696969; }
-.pd-goonghap-meta-value { color: #1C1C1C; font-weight: 500; }
+.pd-goonghap-meta-label { color: #989898; font-weight: 400; }
+.pd-goonghap-meta-value { color: #696969; font-weight: 500; }
 .pd-goonghap-meta-divider {
   width: 1px;
   height: 10px;
@@ -5332,12 +5382,11 @@ input.has-value {
 }
 
 /* News card */
-.pd-news-grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: 14px; }
+.pd-news-grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: 18px; }
 .pd-news-featured {
-  background: linear-gradient(135deg, #FFE8D5 0%, #FFD4B8 100%);
-  border-radius: 12px;
-  padding: 18px;
-  min-height: 156px;
+  background: transparent;
+  border-radius: 0;
+  padding: 0;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -5355,7 +5404,8 @@ input.has-value {
 .pd-news-featured-title { font-size: 16px; font-weight: 700; color: #1C1C1C; line-height: 1.4; }
 .pd-news-featured-desc { font-size: 12px; color: #696969; line-height: 1.5; }
 .pd-news-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-.pd-news-item { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.pd-news-item { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; font-size: 13px; }
+.pd-news-item-top { display: flex; align-items: center; gap: 12px; min-width: 0; width: 100%; }
 .pd-news-tag { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 4px; flex-shrink: 0; }
 .pd-news-tag--notice { background: #FFEAE0; color: #FF7033; }
 .pd-news-tag--soft { background: #F1F1F1; color: #696969; }
@@ -5437,27 +5487,32 @@ input.has-value {
 /* Chatbot FAB */
 .pd-chatbot-fab {
   position: fixed;
-  right: 28px;
+  right: 30px;
   bottom: 28px;
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #FF7033 0%, #FF9E16 100%);
+  width: 60px;
+  height: 60px;
+  padding: 0;
   border: none;
-  color: #FFFFFF;
+  border-radius: 50%;
+  background: transparent;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 8px 24px rgba(255, 112, 51, 0.35);
   z-index: 100;
 }
+.pd-chatbot-fab img {
+  width: 60px;
+  height: 60px;
+  object-fit: contain;
+  display: block;
+}
 .pd-chatbot-fab:hover { transform: scale(1.05); transition: transform 0.15s; }
-.pd-chatbot-fab .material-symbols-rounded { font-size: 28px; }
 
 /* Dark mode overrides — minimal */
-[data-theme="dark"] .pd {
-  background: var(--bg-primary);
+[data-theme="dark"] .pd,
+[data-theme="dark"] .pd-body {
+  background: #101015;
   color: #ffffff;
 }
 [data-theme="dark"] .pd-hero-title,
@@ -5465,8 +5520,9 @@ input.has-value {
 [data-theme="dark"] .pd-hero-stat-value strong,
 [data-theme="dark"] .pd-hero-insight-text { color: #ffffff; }
 [data-theme="dark"] .pd-hero-stat {
-  background: rgba(0, 0, 0, 0.45);
-  border-color: rgba(255, 255, 255, 0.12);
+  background: #191c23;
+  border-color: #2c2d33;
+  backdrop-filter: none;
 }
 [data-theme="dark"] .pd-hero-stat-label,
 [data-theme="dark"] .pd-hero-stat-sub { color: rgba(255, 255, 255, 0.7); }
@@ -21957,12 +22013,7 @@ input.has-value {
   color: #696969;
 }
 
-/* 뉴스 featured 카드: 어두운 오버레이를 옅은 흰색 오버레이로 */
-[data-theme="light"] .pd-news-featured {
-  background:
-    linear-gradient(180deg, rgba(0,0,0,0.05) 0%, rgba(0,0,0,0.45) 100%),
-    linear-gradient(135deg, #FFD4B8 0%, #FFE8D5 100%);
-}
+/* (구) 뉴스 featured 카드 그라데이션 오버레이 — 신규 디자인은 썸네일과 본문 분리, 컨테이너 투명 */
 
 /* 상품 카드: 보라/네이비 → 라이트 톤 */
 [data-theme="light"] .pd-prod-card {
@@ -24124,23 +24175,27 @@ input.has-value {
  * 대시보드 5개 섹션 — Figma 매칭 (Row 3 / Row 4)
  * ============================================================ */
 
-/* 주요 소식 & 공지사항 — featured 카드 (썸네일 + 본문) */
-[data-theme="light"] .pd-news-featured {
+/* 주요 소식 & 공지사항 — featured 본문 (카드 스타일 제거, 썸네일만 둥글게) */
+.pd-news-featured {
   display: flex;
   flex-direction: column;
-  background: #FFFFFF;
-  border: 1px solid #E3E3E3;
-  border-radius: 12px;
-  overflow: hidden;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  overflow: visible;
+  box-shadow: none;
+  padding: 0;
 }
-[data-theme="light"] .pd-news-featured-thumb {
+.pd-news-featured-thumb {
   position: relative;
   width: 100%;
   height: 160px;
   background: linear-gradient(135deg, #FFD9C2 0%, #FFA76A 100%);
+  border: none;
+  border-radius: 8px;
+  overflow: hidden;
 }
-[data-theme="light"] .pd-news-featured-badge {
+.pd-news-featured-badge {
   position: absolute;
   top: 12px;
   left: 12px;
@@ -24154,35 +24209,61 @@ input.has-value {
   font-size: 11px;
   font-weight: 700;
 }
-[data-theme="light"] .pd-news-featured-body { padding: 12px; }
-[data-theme="light"] .pd-news-featured-title {
+.pd-news-featured-body {
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.pd-news-featured-title {
   font-size: 16px;
   font-weight: 600;
   color: #1C1C1C;
-  white-space: pre-line;
+  white-space: normal;
   line-height: 22px;
-  margin-bottom: 6px;
+  margin: 0;
 }
-[data-theme="light"] .pd-news-featured-desc {
+.pd-news-featured-desc {
   font-size: 13px;
-  color: #696969;
-  margin-bottom: 8px;
+  font-weight: 500;
+  color: #989898;
+  line-height: 18px;
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-[data-theme="light"] .pd-news-featured-date {
+.pd-news-featured-date {
   font-size: 13px;
+  font-weight: 400;
   color: #989898;
 }
 
 /* News list items */
-[data-theme="light"] .pd-news-item {
+.pd-news-item {
   display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 12px 0;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  margin: 0 -12px;
+  border-radius: 8px;
   border-bottom: 1px solid #F1F1F1;
+  cursor: pointer;
+  transition: background 0.15s;
 }
-[data-theme="light"] .pd-news-item:last-child { border-bottom: none; }
-[data-theme="light"] .pd-news-tag {
+.pd-news-item:hover,
+.pd-news-item:focus-visible,
+.pd-news-item.is-active {
+  background: #F8F9FA;
+}
+.pd-news-item-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.pd-news-item:last-child { border-bottom: none; }
+.pd-news-tag {
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
@@ -24192,18 +24273,13 @@ input.has-value {
   font-size: 11px;
   font-weight: 600;
 }
-[data-theme="light"] .pd-news-tag--news { background: rgba(59, 130, 246, 0.12); color: #3B82F6; }
-[data-theme="light"] .pd-news-tag--edu { background: rgba(34, 197, 94, 0.12); color: #22C55E; }
-[data-theme="light"] .pd-news-tag--event { background: rgba(168, 85, 247, 0.12); color: #A855F7; }
-[data-theme="light"] .pd-news-tag--soft { background: #F1F1F1; color: #696969; }
-[data-theme="light"] .pd-news-item-body {
+.pd-news-tag--news { background: rgba(255, 234, 177, 0.15); color: #FFC11A; }
+.pd-news-tag--edu { background: rgba(166, 191, 255, 0.15); color: #538AFF; }
+.pd-news-tag--soft { background: rgba(207, 207, 207, 0.2); color: #989898; }
+.pd-news-tag--event { background: rgba(181, 129, 255, 0.12); color: #A15EFF; }
+.pd-news-item-title {
   flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
   min-width: 0;
-}
-[data-theme="light"] .pd-news-item-title {
   font-size: 14px;
   font-weight: 500;
   color: #1C1C1C;
@@ -24211,79 +24287,112 @@ input.has-value {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-[data-theme="light"] .pd-news-item-meta {
+.pd-news-item-meta {
   font-size: 12px;
+  font-weight: 400;
   color: #989898;
 }
 
-/* DB 사용 현황 — 도넛 + 총 할당 + 진행 상태 */
-[data-theme="light"] .pd-db-body {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 8px 0 12px;
-}
-[data-theme="light"] .pd-donut-svg {
-  width: 140px;
-  height: 140px;
-  flex-shrink: 0;
-}
-[data-theme="light"] .pd-db-total {
-  flex: 1;
+/* DB 사용 현황 — 도넛 위, 총 할당 DB 아래 (column) */
+.pd-db-body {
   display: flex;
   flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+.pd-db-donut {
+  position: relative;
+  width: 150px;
+  height: 150px;
+  flex-shrink: 0;
+}
+.pd-db-donut .pd-donut-svg {
+  width: 100%;
+  height: 100%;
+}
+.pd-db-donut-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   gap: 4px;
+  pointer-events: none;
 }
-[data-theme="light"] .pd-db-total-label {
+.pd-db-donut-label {
   font-size: 13px;
+  font-weight: 400;
   color: #696969;
+  line-height: 1;
 }
-[data-theme="light"] .pd-db-total-row {
+.pd-db-donut-value {
+  font-size: 24px;
+  font-weight: 700;
+  color: #1C1C1C;
+  line-height: 1;
+}
+.pd-db-total {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.pd-db-total-label {
+  font-size: 13px;
+  font-weight: 400;
+  color: #989898;
+}
+.pd-db-total-row {
   display: flex;
   align-items: baseline;
   gap: 4px;
 }
-[data-theme="light"] .pd-db-total-value {
+.pd-db-total-value {
   font-size: 24px;
   font-weight: 600;
   color: #1C1C1C;
 }
-[data-theme="light"] .pd-db-total-unit {
+.pd-db-total-unit {
   font-size: 16px;
-  color: #1C1C1C;
+  font-weight: 500;
+  color: #404040;
 }
-[data-theme="light"] .pd-db-total-delta {
+.pd-db-total-delta {
   margin-left: 8px;
   display: inline-flex;
   align-items: center;
-  height: 19px;
-  padding: 0 8px;
-  border-radius: 99px;
-  background: rgba(49, 174, 90, 0.15);
+  padding: 2px 10px;
+  border-radius: 100px;
+  background: rgba(34, 197, 132, 0.14);
   color: #22C584;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
 }
-[data-theme="light"] .pd-db-foot {
-  display: flex;
+.pd-db-foot {
+  display: inline-flex;
+  align-self: center;
+  justify-content: center;
   gap: 24px;
-  padding-top: 12px;
-  border-top: 1px solid #F1F1F1;
+  padding: 8px 18px;
+  border-top: none;
+  background: #F8F9FA;
+  border-radius: 100px;
 }
-[data-theme="light"] .pd-db-foot-item {
+.pd-db-foot-item {
   display: flex;
   align-items: center;
   gap: 6px;
 }
-[data-theme="light"] .pd-db-foot-dot {
+.pd-db-foot-dot {
   width: 8px;
   height: 8px;
   border-radius: 99px;
 }
-[data-theme="light"] .pd-db-foot-dot--orange { background: #FF7033; }
-[data-theme="light"] .pd-db-foot-dot--gray { background: #C7C7C7; }
-[data-theme="light"] .pd-db-foot-label { font-size: 13px; color: #696969; }
-[data-theme="light"] .pd-db-foot-value {
+.pd-db-foot-dot--orange { background: #FF7033; }
+.pd-db-foot-dot--gray { background: #C7C7C7; }
+.pd-db-foot-label { font-size: 13px; color: #696969; }
+.pd-db-foot-value {
   margin-left: 4px;
   font-size: 14px;
   font-weight: 500;
@@ -24291,102 +24400,149 @@ input.has-value {
 }
 
 /* 추천 보험 상품 — chips + 강조 카드 */
-[data-theme="light"] .pd-prod-chips {
+.pd-prod-chips {
   display: flex;
   gap: 6px;
-  flex-wrap: wrap;
-  margin-bottom: 12px;
+  flex-wrap: nowrap;
+  margin: 0;
+  width: 100%;
 }
-[data-theme="light"] .pd-prod-chip {
+.pd-prod-chip {
+  flex: 1 1 0;
+  min-width: 0;
   display: inline-flex;
   align-items: center;
-  height: 32px;
-  padding: 0 12px;
+  justify-content: center;
+  height: 28px;
+  padding: 0 8px;
   border-radius: 99px;
   background: #FFFFFF;
   border: 1px solid #E3E3E3;
   color: #696969;
-  font-size: 14px;
+  font-family: inherit;
+  font-size: 12px;
   font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
 }
-[data-theme="light"] .pd-prod-chip.is-active {
+.pd-prod-chip:hover:not(.is-active) {
+  border-color: #FFA448;
+  color: #FF7033;
+}
+.pd-prod-chip.is-active {
   background: #FF7033;
   border-color: #FF7033;
   color: #FFFFFF;
   font-weight: 700;
 }
-[data-theme="light"] .pd-prod-feature {
+.pd-prod-dots {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin: 0;
+}
+.pd-prod-dot {
+  width: 16px;
+  height: 6px;
+  padding: 0;
+  border: none;
+  border-radius: 100px;
+  background: #DBDBDE;
+  cursor: pointer;
+  transition: background 0.15s, width 0.15s;
+}
+.pd-prod-dot.is-active {
+  width: 22px;
+  background: #FF7033;
+}
+
+.pd-prod-viewport {
   position: relative;
-  padding: 20px 18px 16px;
-  border-radius: 12px;
-  background: linear-gradient(180deg, #FFFFFF 0%, #FFF6EF 100%);
-  border: 1px solid #FFE0CB;
   overflow: hidden;
 }
-[data-theme="light"] .pd-prod-feature-icon {
+.pd-prod-track {
+  display: flex;
+  width: 100%;
+  gap: 20px;
+  transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.pd-prod-feature {
+  position: relative;
+  flex: 0 0 100%;
+  min-width: 0;
+  padding: 16px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #312E81 0%, #0F172A 100%);
+  border: none;
+  overflow: hidden;
+}
+.pd-prod-feature-icon {
   position: absolute;
-  right: -10px;
-  top: -22px;
-  color: #FFB582;
-  opacity: 0.45;
+  right: -16px;
+  top: -10px;
+  color: rgba(255, 255, 255, 0.08);
   pointer-events: none;
 }
-[data-theme="light"] .pd-prod-feature-badge {
+.pd-prod-feature-badge {
   position: relative;
   display: inline-flex;
   align-items: center;
-  height: 22px;
-  padding: 0 10px;
-  border-radius: 99px;
-  background: rgba(255, 112, 51, 0.12);
-  color: #FF7033;
-  font-family: 'Noto Sans KR', sans-serif;
+  height: 24px;
+  padding: 0 12px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #FFFFFF;
+  font-family: 'Pretendard', sans-serif;
   font-size: 12px;
   font-weight: 700;
-  margin-bottom: 12px;
-}
-[data-theme="light"] .pd-prod-feature-title {
-  font-family: 'Noto Sans KR', sans-serif;
-  font-size: 18px;
-  font-weight: 700;
-  color: #1C1C1C;
-  line-height: 25px;
-  margin-bottom: 6px;
-}
-[data-theme="light"] .pd-prod-feature-desc {
-  font-size: 12px;
-  color: #696969;
-  line-height: 17px;
-  white-space: pre-line;
   margin-bottom: 14px;
 }
-[data-theme="light"] .pd-prod-feature-cta {
+.pd-prod-feature-title {
+  position: relative;
+  font-family: 'Pretendard', sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: #FFFFFF;
+  line-height: 25px;
+  margin-bottom: 10px;
+}
+.pd-prod-feature-desc {
+  position: relative;
+  font-size: 13px;
+  color: #B0B8C8;
+  line-height: 19px;
+  white-space: pre-line;
+  margin-bottom: 16px;
+}
+.pd-prod-feature-cta {
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 6px;
   height: 36px;
   padding: 0 18px;
   border: none;
-  border-radius: 99px;
-  background: #FFFFFF;
-  border: 1px solid #FFA448;
-  color: #FF7033;
+  border-radius: 16px;
+  background: rgba(0, 0, 0, 0.12);
+  color: #FFFFFF;
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
   transition: background 0.15s;
 }
-[data-theme="light"] .pd-prod-feature-cta:hover { background: rgba(255, 158, 22, 0.08); }
+.pd-prod-feature-cta:hover { background: rgba(0, 0, 0, 0.2); }
 
 /* 추천 교육 영상 — 풀 포스터 썸네일 + 본문 */
-[data-theme="light"] .pd-video-card {
+.pd-video-card {
   background: #FFFFFF;
-  border: 1px solid #E3E3E3;
+  border: 1px solid #DBDBDE;
   border-radius: 12px;
   overflow: hidden;
 }
-[data-theme="light"] .pd-video-thumb {
+.pd-video-thumb {
   position: relative;
   width: 100%;
   height: 210px;
@@ -24394,8 +24550,10 @@ input.has-value {
   flex-direction: column;
   justify-content: center;
   padding: 24px 28px;
+  border-radius: 12px 12px 0 0;
+  border-bottom: 1px solid #DBDBDE;
 }
-[data-theme="light"] .pd-video-poster-eyebrow {
+.pd-video-poster-eyebrow {
   display: inline-block;
   background: #FF7033;
   color: #FFFFFF;
@@ -24407,7 +24565,7 @@ input.has-value {
   width: fit-content;
   margin-bottom: 12px;
 }
-[data-theme="light"] .pd-video-poster-headline {
+.pd-video-poster-headline {
   font-family: 'Paperlogy', 'Pretendard', sans-serif;
   font-size: 30px;
   font-weight: 700;
@@ -24415,68 +24573,83 @@ input.has-value {
   line-height: 1.2;
   white-space: pre-line;
 }
-[data-theme="light"] .pd-video-info {
-  padding: 14px;
+.pd-video-info {
+  padding: 14px 16px 16px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 0;
 }
-[data-theme="light"] .pd-video-tags { display: flex; gap: 6px; margin-bottom: 4px; }
-[data-theme="light"] .pd-video-tag-chip {
+.pd-video-tags {
+  display: flex;
+  gap: 6px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #E3E3E3;
+  margin-bottom: 12px;
+}
+.pd-video-tag-chip {
   display: inline-flex;
   align-items: center;
   height: 19px;
   padding: 0 8px;
   border-radius: 4px;
-  background: rgba(207, 207, 207, 0.2);
-  color: #696969;
   font-size: 11px;
   font-weight: 600;
 }
-[data-theme="light"] .pd-video-title {
+.pd-video-tag-chip--blue  { background: rgba(166, 191, 255, 0.15); color: #538AFF; }
+.pd-video-tag-chip--green { background: rgba(75, 185, 130, 0.1); color: #22C584; }
+.pd-video-tag-chip--gray  { background: rgba(207, 207, 207, 0.2); color: #989898; }
+.pd-video-title {
   font-size: 16px;
   font-weight: 600;
   color: #1C1C1C;
   line-height: 22px;
-}
-[data-theme="light"] .pd-video-desc {
-  font-size: 14px;
-  color: #696969;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  margin: 0 0 6px;
 }
-[data-theme="light"] .pd-video-instructor {
+.pd-video-desc {
   font-size: 14px;
+  font-weight: 400;
+  color: #404040;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin: 0 0 6px;
+}
+.pd-video-instructor {
+  font-size: 14px;
+  font-weight: 400;
   color: #989898;
 }
 
 /* DB 스토어 — 포인트 + 충전 + 4 items */
-[data-theme="light"] .pd-dbs-point {
+.pd-dbs-point {
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 13px 16px;
   background: #F8F9FA;
-  border: 1px solid #E3E3E3;
+  border: none;
   border-radius: 8px;
-  margin-bottom: 16px;
+  margin-bottom: -16px;
 }
-[data-theme="light"] .pd-dbs-point-left {
+.pd-dbs-point-left {
   display: flex;
   align-items: center;
   gap: 12px;
 }
-[data-theme="light"] .pd-dbs-point-label {
+.pd-dbs-point-label {
   font-size: 13px;
-  color: #696969;
+  font-weight: 400;
+  color: #989898;
 }
-[data-theme="light"] .pd-dbs-point-value {
+.pd-dbs-point-value {
   font-size: 14px;
   font-weight: 700;
   color: #1C1C1C;
 }
-[data-theme="light"] .pd-dbs-point-charge {
+.pd-dbs-point-charge {
   display: inline-flex;
   align-items: center;
   height: 26px;
@@ -24489,27 +24662,56 @@ input.has-value {
   font-weight: 700;
   cursor: pointer;
 }
-[data-theme="light"] .pd-dbs-point-charge:hover { background: #E55F25; }
-[data-theme="light"] .pd-dbs-list {
+.pd-dbs-point-charge:hover { background: #E55F25; }
+.pd-dbs-list {
   display: flex;
   flex-direction: column;
   list-style: none;
   margin: 0;
   padding: 0;
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
 }
-[data-theme="light"] .pd-dbs-item {
-  padding: 14px 0;
+.pd-dbs-list { scrollbar-width: none; }
+.pd-dbs-list::-webkit-scrollbar { width: 0; height: 0; display: none; }
+.pd-dbs-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 12px;
+  margin: 0 -12px;
+  border-radius: 8px;
   border-bottom: 1px solid #F1F1F1;
+  cursor: pointer;
+  transition: background 0.15s;
 }
-[data-theme="light"] .pd-dbs-item:last-child { border-bottom: none; }
-[data-theme="light"] .pd-dbs-item-row {
+.pd-dbs-item:hover,
+.pd-dbs-item:focus-visible,
+.pd-dbs-item.is-active {
+  background: #F8F9FA;
+}
+.pd-dbs-item:last-child { border-bottom: none; }
+.pd-dbs-item-logo {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  object-fit: contain;
+  border-radius: 8px;
+}
+.pd-dbs-item-body {
+  flex: 1;
+  min-width: 0;
+}
+.pd-dbs-item-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
   margin-bottom: 4px;
 }
-[data-theme="light"] .pd-dbs-item-title {
+.pd-dbs-item-title {
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -24517,19 +24719,297 @@ input.has-value {
   font-weight: 600;
   color: #1C1C1C;
 }
-[data-theme="light"] .pd-dbs-item-tag {
+.pd-dbs-item-tag {
   font-weight: 600;
 }
-[data-theme="light"] .pd-dbs-item-tag--new { color: #FF7033; }
-[data-theme="light"] .pd-dbs-item-tag--update { color: #3B82F6; }
-[data-theme="light"] .pd-dbs-item-tag--reco { color: #22C55E; }
-[data-theme="light"] .pd-dbs-item-meta {
+.pd-dbs-item-tag--new { color: #FF7033; }
+.pd-dbs-item-tag--update { color: #3B82F6; }
+.pd-dbs-item-tag--reco { color: #22C55E; }
+.pd-dbs-item-meta {
   font-size: 13px;
+  font-weight: 400;
   color: #989898;
   flex-shrink: 0;
 }
-[data-theme="light"] .pd-dbs-item-desc {
+.pd-dbs-item-desc {
   font-size: 13px;
-  color: #696969;
+  font-weight: 400;
+  color: #989898;
   white-space: pre-line;
 }
+
+/* ============================================================
+ * 대시보드 다크 모드 — 프리미엄 마켓 플레이스 스타일 적용
+ * ============================================================ */
+
+/* DB 도넛 — 라이트 주황 / 다크 보라 */
+.pd-db-donut-track { stroke: #F1F1F1; }
+.pd-db-donut-fill  { stroke: #FF7033; }
+[data-theme="dark"] .pd-db-donut-track { stroke: rgba(255, 255, 255, 0.08); }
+[data-theme="dark"] .pd-db-donut-fill  { stroke: #6260f6; }
+
+/* 이번 달 목표 progress bar — 다크에서는 보라 */
+[data-theme="dark"] .pd-hero-stat-bar { background: rgba(255, 255, 255, 0.1); }
+[data-theme="dark"] .pd-hero-stat-fill { background: #6260f6; }
+
+/* 카드 base — DB 스토어 패턴 (#191c23 / #2c2d33) */
+[data-theme="dark"] .pd-card {
+  background: #191c23;
+  border-color: #2c2d33;
+}
+[data-theme="dark"] .pd-card--clickable:hover {
+  border-color: #6260f6;
+  box-shadow: 0 4px 16px rgba(98, 96, 246, 0.15);
+}
+[data-theme="dark"] .pd-card-h { color: #ffffff; }
+[data-theme="dark"] .pd-card-h-arrow { color: #b2b5bd; }
+
+/* News tag — 라이트는 컬러 칩, 다크는 차분한 톤 */
+[data-theme="dark"] .pd-news-tag--news  { background: rgba(255, 193, 26, 0.12); color: #FFD460; }
+[data-theme="dark"] .pd-news-tag--edu   { background: rgba(83, 138, 255, 0.15); color: #8AB1FF; }
+[data-theme="dark"] .pd-news-tag--soft  { background: rgba(255, 255, 255, 0.08); color: #B2B5BD; }
+[data-theme="dark"] .pd-news-tag--event { background: rgba(161, 94, 255, 0.18); color: #C7A2FF; }
+[data-theme="dark"] .pd-news-item { border-bottom-color: rgba(255, 255, 255, 0.06); }
+[data-theme="dark"] .pd-news-item:hover { background: rgba(255, 255, 255, 0.04); }
+[data-theme="dark"] .pd-news-item-title { color: #ffffff; }
+[data-theme="dark"] .pd-news-item-meta { color: #b2b5bd; }
+[data-theme="dark"] .pd-news-featured-title { color: #ffffff; }
+[data-theme="dark"] .pd-news-featured-desc { color: #b2b5bd; }
+[data-theme="dark"] .pd-news-featured-date { color: #b2b5bd; }
+
+/* DB 사용 현황 — 다크 톤 */
+[data-theme="dark"] .pd-db-donut-label { color: #b2b5bd; }
+[data-theme="dark"] .pd-db-donut-value { color: #ffffff; }
+[data-theme="dark"] .pd-db-total-label { color: #b2b5bd; }
+[data-theme="dark"] .pd-db-total-value { color: #ffffff; }
+[data-theme="dark"] .pd-db-total-unit { color: rgba(255, 255, 255, 0.85); }
+[data-theme="dark"] .pd-db-total-delta {
+  background: rgba(34, 197, 132, 0.18);
+  color: #4ADE80;
+}
+[data-theme="dark"] .pd-db-foot {
+  background: rgba(255, 255, 255, 0.05);
+}
+[data-theme="dark"] .pd-db-foot-dot--orange { background: #6260f6; }
+[data-theme="dark"] .pd-db-foot-dot--gray { background: rgba(255, 255, 255, 0.2); }
+[data-theme="dark"] .pd-db-foot-label { color: #b2b5bd; }
+[data-theme="dark"] .pd-db-foot-value { color: #ffffff; }
+
+/* 추천 보험 상품 — 칩 + 강조 카드 */
+[data-theme="dark"] .pd-prod-chip {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #b2b5bd;
+}
+[data-theme="dark"] .pd-prod-chip:hover:not(.is-active) {
+  border-color: #6260f6;
+  color: #ffffff;
+}
+[data-theme="dark"] .pd-prod-chip.is-active {
+  background: #6260f6;
+  border-color: #6260f6;
+  color: #ffffff;
+}
+[data-theme="dark"] .pd-prod-dot { background: rgba(255, 255, 255, 0.18); }
+[data-theme="dark"] .pd-prod-dot.is-active { background: #6260f6; }
+/* 강조 카드: 다크 네이비 (라이트와 동일 — 어차피 다크 톤) */
+[data-theme="dark"] .pd-prod-feature {
+  background: linear-gradient(135deg, #312E81 0%, #0F172A 100%);
+}
+
+/* 일정/리스트/궁합 텍스트 */
+[data-theme="dark"] .pd-sched-title,
+[data-theme="dark"] .pd-list-name,
+[data-theme="dark"] .pd-goonghap-name,
+[data-theme="dark"] .pd-goonghap-row-value { color: #ffffff; }
+[data-theme="dark"] .pd-sched-desc,
+[data-theme="dark"] .pd-list-desc,
+[data-theme="dark"] .pd-goonghap-row-label { color: #b2b5bd; }
+[data-theme="dark"] .pd-goonghap-donut-label { color: #b2b5bd; }
+[data-theme="dark"] .pd-goonghap-donut-value { color: #ffffff; }
+[data-theme="dark"] .pd-goonghap-change {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #d1d5db;
+}
+[data-theme="dark"] .pd-goonghap-change:hover { background: rgba(255, 255, 255, 0.05); }
+[data-theme="dark"] .pd-goonghap-strategy {
+  background: rgba(255, 255, 255, 0.04);
+}
+[data-theme="dark"] .pd-goonghap-meta {
+  border-top-color: rgba(255, 255, 255, 0.06);
+}
+[data-theme="dark"] .pd-goonghap-meta-label { color: #b2b5bd; }
+[data-theme="dark"] .pd-goonghap-meta-value { color: #d1d5db; }
+[data-theme="dark"] .pd-goonghap-meta-divider { background: rgba(255, 255, 255, 0.15); }
+
+/* ============================================================
+ * 대시보드 — 라이트가 기본, 다크는 색상만 다름
+ * 추가 다크 오버라이드 (위 베이스로 옮겨진 라이트 컬러 보정)
+ * ============================================================ */
+
+/* 스크롤바 — 회색 톤 (DBDBDE 라이트 / 흰색 12% 다크) */
+.pd-list::-webkit-scrollbar-thumb { background: #DBDBDE; }
+.pd-sched-list::-webkit-scrollbar-thumb { background: #DBDBDE; }
+[data-theme="dark"] .pd-list::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.12); }
+[data-theme="dark"] .pd-sched-list::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.12); }
+[data-theme="dark"] .pd-list::-webkit-scrollbar-thumb:hover,
+[data-theme="dark"] .pd-sched-list::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.2); }
+
+/* 주요 소식 featured 본문 */
+[data-theme="dark"] .pd-news-featured-thumb {
+  background: linear-gradient(135deg, #FFD9C2 0%, #FFA76A 100%);
+  border: none;
+}
+[data-theme="dark"] .pd-news-featured-badge {
+  background: #FF7033;
+  color: #FFFFFF;
+}
+
+/* 뉴스 리스트 */
+[data-theme="dark"] .pd-news-item {
+  border-bottom-color: rgba(255, 255, 255, 0.06);
+}
+[data-theme="dark"] .pd-news-item:hover,
+[data-theme="dark"] .pd-news-item:focus-visible,
+[data-theme="dark"] .pd-news-item.is-active {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+/* DB 사용 현황 — 도넛 중앙 / 총 할당 / pill */
+[data-theme="dark"] .pd-db-total-delta {
+  background: rgba(34, 197, 132, 0.18);
+  color: #4ADE80;
+}
+[data-theme="dark"] .pd-db-foot {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+/* 추천 보험 상품 — 칩 색상 (이미 위에서 처리) */
+
+/* 추천 교육 영상 */
+[data-theme="dark"] .pd-video-card {
+  background: #191c23;
+  border-color: #2c2d33;
+}
+[data-theme="dark"] .pd-video-thumb { border-bottom-color: #2c2d33; }
+[data-theme="dark"] .pd-video-tags { border-bottom-color: #2c2d33; }
+[data-theme="dark"] .pd-list-item { border-bottom-color: #2c2d33; }
+[data-theme="dark"] .pd-dbs-item { border-bottom-color: #2c2d33; }
+[data-theme="dark"] .pd-video-poster-eyebrow { background: #FF7033; color: #FFFFFF; }
+[data-theme="dark"] .pd-video-poster-headline { color: #1C1C1C; }
+[data-theme="dark"] .pd-video-tag-chip {
+  background: rgba(255, 255, 255, 0.08);
+  color: #b2b5bd;
+}
+[data-theme="dark"] .pd-video-title { color: #ffffff; }
+[data-theme="dark"] .pd-video-desc { color: #b2b5bd; }
+[data-theme="dark"] .pd-video-instructor { color: #8b8e96; }
+
+/* DB 스토어 — 포인트 + 리스트 */
+[data-theme="dark"] .pd-dbs-point {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+[data-theme="dark"] .pd-dbs-point-label { color: #b2b5bd; }
+[data-theme="dark"] .pd-dbs-point-value { color: #ffffff; }
+[data-theme="dark"] .pd-dbs-point-charge {
+  background: #6260f6;
+  color: #ffffff;
+}
+[data-theme="dark"] .pd-dbs-point-charge:hover { background: #7c82ff; }
+[data-theme="dark"] .pd-dbs-item {
+  border-bottom-color: rgba(255, 255, 255, 0.06);
+}
+[data-theme="dark"] .pd-dbs-item-title { color: #ffffff; }
+[data-theme="dark"] .pd-dbs-item-meta { color: #b2b5bd; }
+[data-theme="dark"] .pd-dbs-item-desc { color: #b2b5bd; }
+[data-theme="dark"] .pd-dbs-item-tag--new { color: #FFB582; }
+[data-theme="dark"] .pd-dbs-item-tag--update { color: #8AB1FF; }
+[data-theme="dark"] .pd-dbs-item-tag--reco { color: #4ADE80; }
+
+/* 영업궁합 strategy 박스 — 다크 톤 */
+[data-theme="dark"] .pd-goonghap-strategy {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+/* ============================================================
+ * 대시보드 — 서울시 가산동 날씨 카드 (Row 레이아웃)
+ * ============================================================ */
+.pd-hero-stat--weather {
+  /* 아이콘만 따로 hide — 위에서 absolute icon은 안 쓰니까 */
+}
+.pd-hero-stat--weather .pd-hero-stat-icon { display: none; }
+.pd-weather-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.pd-weather-icon {
+  font-size: 44px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+.pd-weather-now {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex-shrink: 0;
+}
+.pd-weather-temp {
+  font-size: 24px;
+  font-weight: 600;
+  color: #1C1C1C;
+  line-height: 1.1;
+}
+.pd-weather-cond {
+  font-size: 14px;
+  font-weight: 500;
+  color: #1C1C1C;
+}
+.pd-weather-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-left: auto;
+  text-align: right;
+}
+.pd-weather-range {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 500;
+  justify-content: flex-end;
+}
+.pd-weather-low { color: #3B82F6; }
+.pd-weather-high { color: #EF4444; }
+.pd-weather-sep { color: #989898; font-weight: 400; }
+.pd-weather-air {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 400;
+  color: #1C1C1C;
+  justify-content: flex-end;
+}
+.pd-weather-air-item strong { color: #3B82F6; font-weight: 500; margin-left: 2px; }
+
+/* 다크 모드 */
+[data-theme="dark"] .pd-weather-temp { color: #ffffff; }
+[data-theme="dark"] .pd-weather-cond { color: #b2b5bd; }
+[data-theme="dark"] .pd-weather-sep { color: #b2b5bd; }
+[data-theme="dark"] .pd-weather-low { color: #60A5FA; }
+[data-theme="dark"] .pd-weather-high { color: #F87171; }
+[data-theme="dark"] .pd-weather-air { color: #b2b5bd; }
+[data-theme="dark"] .pd-weather-air-item strong { color: #ffffff; }
+
+/* 대시보드 페이지 스크롤바 — 라이트 회색 / 다크 흐린 흰색 */
+.pd-body::-webkit-scrollbar { width: 8px; }
+.pd-body::-webkit-scrollbar-track { background: transparent; }
+.pd-body::-webkit-scrollbar-thumb { background: #DBDBDE; border-radius: 100px; }
+.pd-body::-webkit-scrollbar-thumb:hover { background: #B9B9B9; }
+[data-theme="dark"] .pd-body { scrollbar-color: rgba(255,255,255,0.12) transparent; }
+[data-theme="dark"] .pd-body::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.12); }
+[data-theme="dark"] .pd-body::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.2); }
