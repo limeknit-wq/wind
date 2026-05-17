@@ -6,6 +6,7 @@ import {
   CalendarIcon,
   ChatBubbleIcon,
   ChevronDownIcon as SharedChevronDownIcon,
+  ChevronRightIcon,
   CopyIcon,
   HistoryIcon,
   LightbulbIcon,
@@ -163,7 +164,7 @@ export default function PlannerCustomerDetail() {
       <PlannerTopBar
         breadcrumb={[
           { label: '고객 관리', onClick: () => navigate('/planner/customers') },
-          { label: customer.name },
+          { label: '고객 상세 정보' },
         ]}
         cartCount={2}
         onCartClick={() => navigate('/planner/cart')}
@@ -173,7 +174,7 @@ export default function PlannerCustomerDetail() {
       <div className="fcc-content">
         <div className="fcid-back" onClick={() => navigate('/planner/customers')}>
           <span className="fcid-back-icon"><ArrowLeftIcon /></span>
-          <span className="fcid-back-text">고객 목록</span>
+          <span className="fcid-back-text">뒤로 가기</span>
         </div>
 
         <div className="fcc-modal-body">
@@ -193,7 +194,7 @@ export default function PlannerCustomerDetail() {
             <div className="fcc-modal-kv">
               <div className="fcc-modal-kv-row">
                 <div className="fcc-modal-kv-label">등록일</div>
-                <div className="fcc-modal-kv-input fcc-modal-kv-input--filled">{customer.registeredAt}</div>
+                <div className="fcc-modal-kv-input fcc-modal-kv-input--readonly">{customer.registeredAt}</div>
               </div>
               <div className="fcc-modal-kv-row">
                 <div className="fcc-modal-kv-label">휴대전화</div>
@@ -213,16 +214,20 @@ export default function PlannerCustomerDetail() {
               </div>
             </div>
 
+            <div className="fcc-modal-divider" />
+
             <div className="fcc-modal-contact">
               <button type="button" className="fcc-modal-contact-btn fcc-modal-contact-btn--call">
-                <PhoneCallIcon size={18} />
+                <img src="/customers/call.png" alt="" width={18} height={18} />
                 <span>전화 연결</span>
               </button>
               <button type="button" className="fcc-modal-contact-btn fcc-modal-contact-btn--chat">
-                <ChatBubbleIcon size={18} />
+                <img src="/customers/chat.png" alt="" width={18} height={18} />
                 <span>카톡/문자</span>
               </button>
             </div>
+
+            <div className="fcc-modal-divider" />
 
             <div className="fcc-modal-field">
               <div className="fcc-modal-field-label">차기 상담 일정</div>
@@ -233,6 +238,9 @@ export default function PlannerCustomerDetail() {
                 </span>
               </div>
             </div>
+
+            <div className="fcc-modal-divider" />
+
             <div className="fcc-modal-field">
               <div className="fcc-modal-field-label">변경이력</div>
               <div className="fcc-modal-field-muted">이력이 없습니다.</div>
@@ -271,36 +279,30 @@ export default function PlannerCustomerDetail() {
               </div>
               <button className="fcc-modal-url-btn" type="button">
                 파일 업로드
-                <UploadIcon />
+                <img src="/customers/upload.svg" alt="" width={18} height={18} />
               </button>
             </div>
 
             <div className="fcc-modal-grid">
+              <div className="fcc-modal-grid-row fcc-modal-grid-row--top">
               <div className="fcc-modal-panel-card fcc-modal-panel-card--gradient">
                 <div className="fcc-modal-card-head">
                   <div className="fcc-modal-card-head-left">
                     <span className="fcc-modal-card-icon">
-                      <SparklesIcon size={16} />
+                      <img src="/customers/star.png" alt="" width={22} height={22} />
                     </span>
                     <div className="fcc-modal-card-title">AI 실시간 코칭</div>
                   </div>
-                  <div className="fcc-modal-pill">Live Analysis</div>
                 </div>
 
                 <div className="fcc-modal-coach-list">
                   <div className="fcc-modal-coach-item">
-                    <span className="fcc-modal-coach-dot">
-                      <LightbulbIcon size={18} />
-                    </span>
                     <div>
                       <div className="fcc-modal-coach-title">암보험 니즈 자극 필요</div>
                       <div className="fcc-modal-coach-desc">최근 건강검진 결과에서 <strong>간 수치 상승</strong>이 확인되었습니다. 이를 언급하며 관련 보장을 제안하세요.</div>
                     </div>
                   </div>
                   <div className="fcc-modal-coach-item">
-                    <span className="fcc-modal-coach-dot">
-                      <BrainIcon size={18} />
-                    </span>
                     <div>
                       <div className="fcc-modal-coach-title">가족력 확인</div>
                       <div className="fcc-modal-coach-desc">부모님의 고혈압 이력이 있습니다. 유전적 요인을 강조하여 사전 대비를 유도하세요.</div>
@@ -309,11 +311,11 @@ export default function PlannerCustomerDetail() {
                 </div>
               </div>
 
-              <div className="fcc-modal-panel-card">
+              <div className="fcc-modal-panel-card fcc-modal-panel-card--gradient-line">
                 <div className="fcc-modal-card-head">
                   <div className="fcc-modal-card-head-left">
                     <span className="fcc-modal-card-icon">
-                      <RecommendScriptIcon size={18} />
+                      <img src="/customers/message.png" alt="" width={22} height={22} />
                     </span>
                     <div className="fcc-modal-card-title">추천 스크립트</div>
                   </div>
@@ -322,7 +324,7 @@ export default function PlannerCustomerDetail() {
                     className="fcc-modal-copy-btn"
                     onClick={() => navigator.clipboard?.writeText('고객님, 지난번 건강검진 결과는 확인해보셨나요? ...')}
                   >
-                    <CopyIcon size={16} />
+                    <img src="/customers/copy.svg" alt="" width={9.92} height={11.67} />
                     복사
                   </button>
                 </div>
@@ -331,13 +333,12 @@ export default function PlannerCustomerDetail() {
                   이번 기회에 부족한 보장을 점검해 보시는 건 어떨까요? 제가 준비한 맞춤 플랜을 5분만 설명드리고 싶습니다.
                 </div>
               </div>
+              </div>
 
+              <div className="fcc-modal-grid-row fcc-modal-grid-row--bottom">
               <div className="fcc-modal-panel-card">
                 <div className="fcc-modal-card-head fcc-modal-card-head--spaced">
                   <div className="fcc-modal-card-head-left">
-                    <span className="fcc-modal-card-icon">
-                      <AutoScheduleIcon size={18} />
-                    </span>
                     <div className="fcc-modal-card-title">자동 관리 일정</div>
                   </div>
                   <button type="button" className="fcc-modal-link-btn">
@@ -347,25 +348,31 @@ export default function PlannerCustomerDetail() {
 
                 <div className="fcc-modal-timeline">
                   <div className="fcc-modal-timeline-item fcc-modal-timeline-item--active">
-                    <div className="fcc-modal-timeline-dot" />
+                    <div className="fcc-modal-timeline-pill">
+                      <div className="fcc-modal-timeline-pill-main">오늘 14:00</div>
+                      <div className="fcc-modal-timeline-pill-sub">(예정)</div>
+                    </div>
                     <div className="fcc-modal-timeline-content">
-                      <div className="fcc-modal-timeline-date">오늘 14:00 (예정)</div>
-                      <div className="fcc-modal-timeline-title">정기 안부 전화</div>
+                      <div className="fcc-modal-timeline-title">보장 분석: 종신보험</div>
                       <div className="fcc-modal-timeline-sub">스크립트 #3 활용 권장</div>
                     </div>
                   </div>
                   <div className="fcc-modal-timeline-item">
-                    <div className="fcc-modal-timeline-dot" />
+                    <div className="fcc-modal-timeline-pill">
+                      <div className="fcc-modal-timeline-pill-main">10월 28일</div>
+                      <div className="fcc-modal-timeline-pill-sub">(월)</div>
+                    </div>
                     <div className="fcc-modal-timeline-content">
-                      <div className="fcc-modal-timeline-date">10월 28일 (월)</div>
                       <div className="fcc-modal-timeline-title">보험료 납입 안내 문자 발송</div>
                       <div className="fcc-modal-timeline-sub">시스템 자동 발송 예정</div>
                     </div>
                   </div>
                   <div className="fcc-modal-timeline-item">
-                    <div className="fcc-modal-timeline-dot" />
+                    <div className="fcc-modal-timeline-pill">
+                      <div className="fcc-modal-timeline-pill-main">11월 05일</div>
+                      <div className="fcc-modal-timeline-pill-sub">(화)</div>
+                    </div>
                     <div className="fcc-modal-timeline-content">
-                      <div className="fcc-modal-timeline-date">11월 05일 (화)</div>
                       <div className="fcc-modal-timeline-title">생일 축하 메시지</div>
                       <div className="fcc-modal-timeline-sub">쿠폰 포함 발송</div>
                     </div>
@@ -412,6 +419,7 @@ export default function PlannerCustomerDetail() {
                     </div>
                   )}
                 </div>
+              </div>
               </div>
             </div>
           </section>

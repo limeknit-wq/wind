@@ -8814,12 +8814,13 @@ input.has-value {
 .fcc-modal-name {
   color: #ffffff;
   font-size: 24px;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .fcc-modal-sub {
-  color: #b2b5bd;
+  color: #989898;
   font-size: 13px;
+  font-weight: 500;
   margin-top: 4px;
 }
 
@@ -8849,12 +8850,13 @@ input.has-value {
   display: grid;
   grid-template-columns: 64px 1fr;
   gap: 10px;
-  align-items: start;
+  align-items: center;
 }
 
 .fcc-modal-kv-label {
   color: #b2b5bd;
   font-size: 13px;
+  font-weight: 500;
   display: flex;
   align-items: center;
 }
@@ -8885,10 +8887,15 @@ input.has-value {
   color: #ffffff;
 }
 
+.fcc-modal-kv-input--readonly {
+  background: rgba(255, 255, 255, 0.05);
+  color: #ffffff;
+  font-weight: 500;
+}
+
 .fcc-modal-contact {
   display: flex;
   gap: 16px;
-  margin-top: 20px;
   margin-bottom: 20px;
 }
 
@@ -8923,7 +8930,7 @@ input.has-value {
 .fcc-modal-divider {
   height: 1px;
   background: rgba(255, 255, 255, 0.06);
-  margin: 10px 0 4px;
+  margin: 20px 0;
 }
 
 .fcc-modal-field {
@@ -8936,6 +8943,7 @@ input.has-value {
 .fcc-modal-field-label {
   color: #b2b5bd;
   font-size: 13px;
+  font-weight: 500;
 }
 
 .fcc-modal-field-input {
@@ -8952,6 +8960,7 @@ input.has-value {
 .fcc-modal-field-placeholder {
   color: #ffffff;
   font-size: 14px;
+  font-weight: 400;
 }
 
 .fcc-modal-field-icon {
@@ -8984,7 +8993,7 @@ input.has-value {
 }
 
 .fcc-modal-main {
-  padding: 24px;
+  padding: 0 24px 24px 24px;
   overflow-y: auto;
   min-height: 0;
   display: flex;
@@ -9004,7 +9013,8 @@ input.has-value {
 .fcc-modal-filter-label {
   color: #b2b5bd;
   font-family: 'Noto Sans KR', sans-serif;
-  font-size: 14px;
+  font-size: 13px;
+  font-weight: 400;
   line-height: 20px;
   margin-bottom: 8px;
 }
@@ -9013,9 +9023,13 @@ input.has-value {
   width: 100%;
   height: 42px;
   border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.25);
   background: #0f0f19;
   color: #ffffff;
+  font-family: 'Noto Sans KR', sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
   padding: 0 12px;
   display: flex;
   align-items: center;
@@ -9047,14 +9061,31 @@ input.has-value {
   font-size: 18px;
   color: #b2b5bd;
 }
+.fcc-modal-url-btn img {
+  filter: invert(1);
+}
+[data-theme="light"] .fcc-modal-url-btn img {
+  filter: none;
+}
 
 .fcc-modal-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  grid-template-rows: auto 1fr;
+  display: flex;
+  flex-direction: column;
   gap: 16px;
   flex: 1;
   min-height: 0;
+}
+.fcc-modal-grid-row {
+  display: grid;
+  gap: 16px;
+  min-height: 0;
+}
+.fcc-modal-grid-row--top {
+  grid-template-columns: 4fr 3fr;
+}
+.fcc-modal-grid-row--bottom {
+  grid-template-columns: 2fr 3fr;
+  flex: 1;
 }
 .fcc-modal-panel-card {
   background: #1a1c23;
@@ -9113,10 +9144,9 @@ input.has-value {
 }
 
 .fcc-modal-card-icon {
-  width: 28px;
-  height: 28px;
-  border-radius: 12px;
-  background: linear-gradient(135deg, #6366f1 0%, #9333ea 100%);
+  width: 22px;
+  height: 22px;
+  background: transparent;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -9173,7 +9203,7 @@ input.has-value {
   background: #15161c;
   border: 1px solid rgba(255, 255, 255, 0.05);
   border-radius: 10px;
-  padding: 14px;
+  padding: 12px;
   color: #b2b5bd;
   font-size: 14px;
   line-height: 22.4px;
@@ -9183,8 +9213,12 @@ input.has-value {
   border: none;
   background: transparent;
   color: #b2b5bd;
-  font-size: 12px;
+  font-size: 13px;
+  font-weight: 400;
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
 }
 
 .fcc-modal-link-btn:hover {
@@ -9198,10 +9232,7 @@ input.has-value {
   flex: 1;
 }
 .fcc-modal-coach-item {
-  display: grid;
-  grid-template-columns: 24px 1fr;
-  gap: 10px;
-  align-items: start;
+  display: block;
 }
 
 .fcc-modal-coach-dot {
@@ -9212,93 +9243,105 @@ input.has-value {
 
 .fcc-modal-coach-title {
   color: #ffffff;
-  font-size: 15px;
-  font-weight: 500;
-  line-height: 21px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 19px;
   margin-bottom: 4px;
 }
 
 .fcc-modal-coach-desc {
   color: #b2b5bd;
   font-family: 'Noto Sans KR', sans-serif;
-  font-size: 14px;
-  line-height: 19.6px;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 17px;
 }
 
 .fcc-modal-timeline {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  position: relative;
-  padding-left: 10px;
+  gap: 8px;
   flex: 1;
-}
-.fcc-modal-timeline::before {
-  content: '';
-  position: absolute;
-  left: 14px;
-  top: 6px;
-  bottom: 6px;
-  width: 1px;
-  background: rgba(255, 255, 255, 0.08);
 }
 
 .fcc-modal-timeline-item {
   display: grid;
-  grid-template-columns: 18px 1fr;
-  gap: 10px;
-  align-items: start;
-  padding-left: 2px;
+  grid-template-columns: 72px 1fr;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 12px 10px 10px;
+  border-radius: 4px;
+  background: rgba(195, 197, 202, 0.1);
+  border-left: 2px solid #95999F;
 }
 
-.fcc-modal-timeline-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 999px;
-  background: #475569;
-  margin-top: 4px;
-  box-shadow: 0 0 0 3px rgba(26, 28, 35, 1);
+.fcc-modal-timeline-item--active {
+  background: rgba(134, 199, 251, 0.1);
+  border-left: 2px solid #3B82F6;
 }
 
-.fcc-modal-timeline-item--active .fcc-modal-timeline-dot {
-  background: #6c72ff;
-  box-shadow: 0 0 0 3px rgba(26, 28, 35, 1), 0 0 12px rgba(108, 114, 255, 0.45);
+.fcc-modal-timeline-item--active .fcc-modal-timeline-pill-main,
+.fcc-modal-timeline-item--active .fcc-modal-timeline-pill-sub {
+  color: #3B82F6;
 }
 
-.fcc-modal-timeline-date {
-  color: #b2b5bd;
+.fcc-modal-timeline-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 6px 4px;
+  border-radius: 6px;
+  background: transparent;
+}
+
+.fcc-modal-timeline-item--active .fcc-modal-timeline-pill {
+  background: transparent;
+}
+
+.fcc-modal-timeline-pill-main {
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 500;
+  color: #b2b5bd;
+  line-height: 16px;
 }
 
-.fcc-modal-timeline-item--active .fcc-modal-timeline-date {
-  color: #6c72ff;
+.fcc-modal-timeline-pill-sub {
+  font-size: 12px;
+  font-weight: 500;
+  color: #b2b5bd;
+  line-height: 16px;
+}
+
+.fcc-modal-timeline-content {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
 .fcc-modal-timeline-title {
   color: #cbd5e1;
-  font-size: 14px;
-  line-height: 20px;
-  margin-top: 4px;
-  font-weight: 400;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
 }
 
 .fcc-modal-timeline-item--active .fcc-modal-timeline-title {
-  font-weight: 500;
   color: #ffffff;
 }
 
 .fcc-modal-timeline-sub {
   color: #7e8189;
   font-size: 12px;
-  margin-top: 4px;
+  font-weight: 400;
+  line-height: 16px;
 }
 
 .fcc-modal-consult-box {
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(255, 255, 255, 0.05);
   border-radius: 10px;
-  padding: 14px;
+  padding: 16px;
   flex: 1;
 }
 .fcc-modal-memo-list {
@@ -9349,7 +9392,7 @@ input.has-value {
   align-items: center;
   gap: 18px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-  padding-bottom: 10px;
+  padding-bottom: 8px;
   margin-bottom: 12px;
 }
 
@@ -9358,6 +9401,7 @@ input.has-value {
   border: none;
   color: #b2b5bd;
   font-size: 16px;
+  font-weight: 500;
   line-height: 22.4px;
   cursor: pointer;
   padding: 6px 0;
@@ -9366,7 +9410,7 @@ input.has-value {
 
 .fcc-modal-tab--active {
   color: #ffffff;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .fcc-modal-tab--active::after {
@@ -9374,9 +9418,9 @@ input.has-value {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: -11px;
+  bottom: -9px;
   height: 2px;
-  background: #6c72ff;
+  background: var(--accent);
 }
 
 .fcc-modal-panel {
@@ -9403,6 +9447,7 @@ input.has-value {
 .fcc-modal-card-pre {
   color: #ffffff;
   font-size: 14px;
+  font-weight: 400;
   line-height: 19.6px;
   white-space: pre-wrap;
 }
@@ -9487,7 +9532,7 @@ input.has-value {
   background: #6c72ff;
   border-color: #6c72ff;
   color: #ffffff;
-  font-weight: 700;
+  font-weight: 600;
   font-size: 14px;
   height: 38px;
   padding: 0 16px;
@@ -9557,7 +9602,7 @@ input.has-value {
   line-height: 22.4px;
   padding-bottom: 0;
   border-bottom: none;
-  margin-bottom: 28px;
+  margin-bottom: 14px;
 }
 
 .fcc-reg-grid {
@@ -9575,9 +9620,9 @@ input.has-value {
 
 .fcc-reg-label {
   color: #ffffff;
-  font-size: 15px;
-  font-weight: 400;
-  line-height: 21px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
 }
 
 .fcc-reg-input {
@@ -9617,27 +9662,30 @@ input.has-value {
 
 .fcc-reg-manage-label {
   color: #ffffff;
-  font-size: 15px;
-  font-weight: 400;
-  line-height: 21px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
   white-space: nowrap;
   min-width: 80px;
 }
 
 .fcc-reg-select {
-  height: 36px;
-  border-radius: 4px;
-  border: 1px solid #626468;
+  flex: 1;
+  min-width: 0;
+  height: 42px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
   background: rgba(255, 255, 255, 0.05);
   color: #ffffff;
-  font-size: 15px;
-  padding: 0 36px 0 13px;
+  font-family: 'Noto Sans KR', sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  padding: 0 38px 0 12px;
   appearance: none;
   -webkit-appearance: none;
   cursor: pointer;
   outline: none;
-  min-width: 168px;
-  font-family: inherit;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23b2b5bd' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 12px center;
@@ -9648,7 +9696,7 @@ input.has-value {
 }
 
 .fcc-reg-select--accent {
-  border-color: #6c72ff;
+  border-color: rgba(255, 255, 255, 0.25);
 }
 
 .fcc-reg-select option {
@@ -16706,6 +16754,8 @@ input.has-value {
   margin-bottom: 16px;
   cursor: pointer;
   transition: opacity 0.15s;
+  align-self: flex-start;
+  width: fit-content;
 }
 .fcid-back:hover { opacity: 0.8; }
 .fcid-back-icon {
@@ -23679,10 +23729,12 @@ input.has-value {
 /* Aside (좌측 프로필 컬럼) */
 [data-theme="light"] .fcc-modal-aside {
   background: #FFFFFF;
-  border-color: #E3E3E3;
+  border: 1px solid #E3E3E3;
+  border-radius: 12px;
+  padding: 24px;
 }
 [data-theme="light"] .fcc-modal-name { color: #1C1C1C; }
-[data-theme="light"] .fcc-modal-sub { color: #696969; }
+[data-theme="light"] .fcc-modal-sub { color: #989898; }
 [data-theme="light"] .fcc-modal-tag {
   background: rgba(22, 131, 255, 0.08);
   color: #1683FF;
@@ -23697,6 +23749,14 @@ input.has-value {
   background: #F8F9FA;
   color: #1C1C1C;
 }
+[data-theme="light"] .fcc-modal-kv-input--readonly {
+  background: #F1F1F1;
+  border-color: #E3E3E3;
+  border-radius: 4px;
+  color: #989898;
+  font-size: 14px;
+  font-weight: 500;
+}
 [data-theme="light"] .fcc-modal-contact-btn {
   border-color: #E3E3E3;
   color: #1C1C1C;
@@ -23705,17 +23765,24 @@ input.has-value {
   background: #F5F5F5;
 }
 [data-theme="light"] .fcc-modal-contact-btn--call {
-  background: rgba(255, 112, 51, 0.08);
-  border-color: #FFA448;
-  color: #FF7033;
+  background: rgba(183, 240, 209, 0.5);
+  border-color: rgba(255, 255, 255, 0.1);
+  color: #1C1C1C;
+  font-size: 15px;
+  font-weight: 600;
 }
 [data-theme="light"] .fcc-modal-contact-btn--call:hover {
-  background: rgba(255, 112, 51, 0.15);
+  background: rgba(183, 240, 209, 0.7);
 }
 [data-theme="light"] .fcc-modal-contact-btn--chat {
-  background: #FFFFFF;
-  border-color: #E3E3E3;
+  background: rgba(255, 210, 158, 0.5);
+  border-color: rgba(255, 255, 255, 0.1);
   color: #1C1C1C;
+  font-size: 15px;
+  font-weight: 600;
+}
+[data-theme="light"] .fcc-modal-contact-btn--chat:hover {
+  background: rgba(255, 210, 158, 0.7);
 }
 [data-theme="light"] .fcc-modal-divider { background: #E3E3E3; }
 [data-theme="light"] .fcc-modal-field-label { color: #989898; }
@@ -23723,7 +23790,7 @@ input.has-value {
   background: #F8F9FA;
   border-color: #E3E3E3;
 }
-[data-theme="light"] .fcc-modal-field-placeholder { color: #989898; }
+[data-theme="light"] .fcc-modal-field-placeholder { color: #1C1C1C; }
 [data-theme="light"] .fcc-modal-field-icon { color: #989898; }
 [data-theme="light"] .fcc-modal-field-textarea {
   background: #F8F9FA;
@@ -23733,7 +23800,7 @@ input.has-value {
 [data-theme="light"] .fcc-modal-field-muted {
   background: #F8F9FA;
   border-color: #E3E3E3;
-  color: #989898;
+  color: #1C1C1C;
 }
 
 /* Main (우측 메인 컬럼) */
@@ -23746,7 +23813,7 @@ input.has-value {
   background: #FFFFFF;
   border: 1px solid #E3E3E3;
 }
-[data-theme="light"] .fcc-modal-filter-label { color: #989898; }
+[data-theme="light"] .fcc-modal-filter-label { color: #696969; }
 [data-theme="light"] .fcc-modal-select {
   background: #FFFFFF;
   border-color: #DBDBDE;
@@ -23756,7 +23823,9 @@ input.has-value {
 [data-theme="light"] .fcc-modal-url-btn {
   background: #FFFFFF;
   border: 1px solid #E3E3E3;
-  color: #696969;
+  color: #1C1C1C;
+  font-size: 14px;
+  font-weight: 500;
 }
 [data-theme="light"] .fcc-modal-url-btn:hover {
   background: #F5F5F5;
@@ -23769,13 +23838,25 @@ input.has-value {
   border: 1px solid #E3E3E3;
 }
 [data-theme="light"] .fcc-modal-panel-card--gradient {
-  background: linear-gradient(135deg, rgba(255, 112, 51, 0.04) 0%, rgba(22, 131, 255, 0.04) 100%);
-  border-color: #E3E3E3;
+  background:
+    radial-gradient(85% 70% at 0% 0%, rgba(196, 229, 255, 0.5) 0%, rgba(231, 158, 255, 0.1) 60%, rgba(255, 255, 255, 0) 100%) padding-box,
+    linear-gradient(#FFFFFF, #FFFFFF) padding-box,
+    linear-gradient(138.34deg, #9ABAFF 13.47%, #9EEAFF 46.48%, #E2AAF8 76.46%) border-box;
+  border: 1.5px solid transparent;
+}
+[data-theme="light"] .fcc-modal-panel-card--gradient-line {
+  background:
+    linear-gradient(#FFFFFF, #FFFFFF) padding-box,
+    linear-gradient(138.34deg, #9ABAFF 13.47%, #9EEAFF 46.48%, #E2AAF8 76.46%) border-box;
+  border: 1.5px solid transparent;
+}
+[data-theme="light"] .fcc-modal-panel-card--gradient::before,
+[data-theme="light"] .fcc-modal-panel-card--gradient::after {
+  display: none;
 }
 [data-theme="light"] .fcc-modal-card-title { color: #1C1C1C; }
 [data-theme="light"] .fcc-modal-card-icon {
-  background: rgba(255, 112, 51, 0.12);
-  color: #FF7033;
+  background: transparent;
 }
 [data-theme="light"] .fcc-modal-pill {
   background: rgba(255, 112, 51, 0.12);
@@ -23784,8 +23865,10 @@ input.has-value {
 
 /* AI 실시간 코칭 */
 [data-theme="light"] .fcc-modal-coach-item {
-  background: #FFFFFF;
-  border: 1px solid #E3E3E3;
+  background: rgba(197, 192, 237, 0.15);
+  border: none;
+  border-radius: 0 12px 12px 12px;
+  padding: 14px;
 }
 [data-theme="light"] .fcc-modal-coach-dot {
   background: rgba(255, 112, 51, 0.12);
@@ -23793,54 +23876,56 @@ input.has-value {
 }
 [data-theme="light"] .fcc-modal-coach-title { color: #1C1C1C; }
 [data-theme="light"] .fcc-modal-coach-desc { color: #696969; }
+[data-theme="light"] .fcc-modal-coach-desc strong { color: inherit; font-weight: inherit; }
 [data-theme="light"] .fcc-modal-coach-desc strong { color: #FF7033; }
 
 /* 추천 스크립트 */
 [data-theme="light"] .fcc-modal-copy-btn {
-  background: #FFFFFF;
-  border: 1px solid #E3E3E3;
-  color: #696969;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid #CACACA;
+  color: #989898;
+  font-size: 12px;
+  font-weight: 500;
 }
 [data-theme="light"] .fcc-modal-copy-btn:hover {
-  background: #F5F5F5;
+  background: rgba(255, 255, 255, 0.15);
   color: #1C1C1C;
 }
 [data-theme="light"] .fcc-modal-script-box {
   background: #F8F9FA;
   border: 1px solid #E3E3E3;
+  border-radius: 10px;
   color: #1C1C1C;
+  font-size: 14px;
+  font-weight: 400;
 }
 
 /* 자동 관리 일정 timeline */
 [data-theme="light"] .fcc-modal-link-btn { color: #696969; }
 [data-theme="light"] .fcc-modal-link-btn:hover { color: #FF7033; }
-[data-theme="light"] .fcc-modal-timeline::before { background: #E3E3E3; }
-[data-theme="light"] .fcc-modal-timeline-dot {
-  background: #FFFFFF;
-  border: 2px solid #DBDBDE;
+[data-theme="light"] .fcc-modal-timeline-pill-main { color: #989898; }
+[data-theme="light"] .fcc-modal-timeline-pill-sub { color: #989898; }
+[data-theme="light"] .fcc-modal-timeline-item--active .fcc-modal-timeline-pill-main,
+[data-theme="light"] .fcc-modal-timeline-item--active .fcc-modal-timeline-pill-sub {
+  color: #3B82F6;
 }
-[data-theme="light"] .fcc-modal-timeline-item--active .fcc-modal-timeline-dot {
-  background: #FF7033;
-  border-color: #FF7033;
-}
-[data-theme="light"] .fcc-modal-timeline-date { color: #989898; }
-[data-theme="light"] .fcc-modal-timeline-item--active .fcc-modal-timeline-date { color: #FF7033; }
 [data-theme="light"] .fcc-modal-timeline-title { color: #1C1C1C; }
+[data-theme="light"] .fcc-modal-timeline-item--active .fcc-modal-timeline-title { color: #1C1C1C; }
 [data-theme="light"] .fcc-modal-timeline-sub { color: #696969; }
 
 /* Tabs */
 [data-theme="light"] .fcc-modal-tabs { border-bottom: 1px solid #E3E3E3; }
-[data-theme="light"] .fcc-modal-tab { color: #989898; }
+[data-theme="light"] .fcc-modal-tab { color: #696969; }
 [data-theme="light"] .fcc-modal-tab:hover { color: #1C1C1C; }
-[data-theme="light"] .fcc-modal-tab--active { color: #FF7033; }
-[data-theme="light"] .fcc-modal-tab--active::after { background: #FF7033; }
+[data-theme="light"] .fcc-modal-tab--active { color: #1C1C1C; }
+[data-theme="light"] .fcc-modal-tab--active::after { background: var(--accent); }
 
 /* Tab content */
 [data-theme="light"] .fcc-modal-consult-box {
   background: #F8F9FA;
   border: 1px solid #E3E3E3;
 }
-[data-theme="light"] .fcc-modal-card-pre { color: #1C1C1C; }
+[data-theme="light"] .fcc-modal-card-pre { color: #404040; }
 [data-theme="light"] .fcc-modal-admin-note {
   background: #F8F9FA;
   border: 1px solid #E3E3E3;
@@ -23850,7 +23935,10 @@ input.has-value {
 /* Action buttons */
 [data-theme="light"] .fcc-modal-btn--primary {
   background: #FF7033;
+  border-color: #FF7033;
   color: #FFFFFF;
+  font-size: 14px;
+  font-weight: 600;
 }
 [data-theme="light"] .fcc-modal-btn--primary:hover { background: #E55F25; }
 [data-theme="light"] .fcc-modal-btn--ghost {
@@ -23920,8 +24008,8 @@ input.has-value {
 
 /* 고객 등록 폼 */
 [data-theme="light"] .fcc-reg-section-title { color: #1C1C1C; }
-[data-theme="light"] .fcc-reg-label { color: #1C1C1C; }
-[data-theme="light"] .fcc-reg-manage-label { color: #1C1C1C; }
+[data-theme="light"] .fcc-reg-label { color: #989898; }
+[data-theme="light"] .fcc-reg-manage-label { color: #989898; }
 
 [data-theme="light"] .fcc-reg-input {
   background: #FFFFFF;
@@ -23939,7 +24027,7 @@ input.has-value {
   color: #1C1C1C;
 }
 [data-theme="light"] .fcc-reg-select:focus { border-color: #FF7033; }
-[data-theme="light"] .fcc-reg-select--accent { border-color: #FF7033; }
+[data-theme="light"] .fcc-reg-select--accent { border-color: #E3E3E3; }
 [data-theme="light"] .fcc-reg-select option {
   background: #FFFFFF;
   color: #1C1C1C;
@@ -23959,13 +24047,15 @@ input.has-value {
 
 /* Footer 버튼 — 취소 outline / 등록 주황 */
 [data-theme="light"] .fcc-reg-cancel {
-  background: #FFFFFF;
-  border: 1px solid #E3E3E3;
-  color: #696969;
+  background: rgba(255, 194, 151, 0.2);
+  border: none;
+  color: #FF7033;
+  font-size: 16px;
+  font-weight: 500;
 }
 [data-theme="light"] .fcc-reg-cancel:hover {
-  background: #F5F5F5;
-  color: #1C1C1C;
+  background: rgba(255, 194, 151, 0.35);
+  color: #FF7033;
 }
 [data-theme="light"] .fcc-reg-submit {
   background: #FF7033;
