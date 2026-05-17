@@ -23,88 +23,51 @@ public class UnrecoveredMasterQdslRepository {
     }
 
     /**
-     * 통합 검색 — 동적 조건 처리
+     * 통합 검색 — 모든 조건을 동적 BooleanExpression으로 처리
+     *
+     * @param unrecoveredDateEq  미환수일자 = (exact match, null이면 무시)
+     * @param unrecoveredDateLoe 미환수일자 <= (누적 조회, null이면 무시)
+     * @param startDate          기간 시작 (between, endDate와 함께 사용)
+     * @param endDate            기간 종료 (between, startDate와 함께 사용)
+     * @param employeeCode       사원코드 (null이면 무시)
+     * @param headquartersCode   본부코드 (null이면 무시)
+     * @param latestPerEmployee  true이면 사원별 최신행만 반환 (DB 서브쿼리)
      */
     public List<UnrecoveredMaster> search(
-            String unrecoveredDate,
-            String employeeCode,
-            String headquartersCode) {
-
-        BooleanBuilder conditions = new BooleanBuilder()
-                .and(checkUnrecoveredDate(unrecoveredDate))
-                .and(checkEmployeeCode(employeeCode))
-                .and(checkHeadquartersCode(headquartersCode));
-        return queryFactory.selectFrom(unrecoveredMaster)
-                .where(conditions).fetch();
-    }
-
-    /**
-     * 미환수일자 이하 전체 조회 (누적)
-     */
-    public List<UnrecoveredMaster> searchLoe(
-            String unrecoveredDate,
-            String headquartersCode) {
-
-        BooleanBuilder conditions = new BooleanBuilder()
-                .and(checkUnrecoveredDateLoe(unrecoveredDate))
-                .and(checkHeadquartersCode(headquartersCode));
-        return queryFactory.selectFrom(unrecoveredMaster)
-                .where(conditions).fetch();
-    }
-
-    /**
-     * 사원코드 + 기간 범위 조회
-     */
-    public List<UnrecoveredMaster> searchByRange(
-            String employeeCode,
+            String unrecoveredDateEq,
+            String unrecoveredDateLoe,
             String startDate,
-            String endDate) {
+            String endDate,
+            String employeeCode,
+            String headquartersCode,
+            boolean latestPerEmployee) {
 
         BooleanBuilder conditions = new BooleanBuilder()
+                .and(checkUnrecoveredDateEq(unrecoveredDateEq))
+                .and(checkUnrecoveredDateLoe(unrecoveredDateLoe))
+                .and(checkUnrecoveredDateBetween(startDate, endDate))
                 .and(checkEmployeeCode(employeeCode))
-                .and(checkUnrecoveredDateBetween(startDate, endDate));
-        return queryFactory.selectFrom(unrecoveredMaster)
-                .where(conditions).fetch();
-    }
+                .and(checkHeadquartersCode(headquartersCode));
 
-    /**
-     * 사원별 최신 미환수일자 행만 반환 (DB 서브쿼리)
-     */
-    public List<UnrecoveredMaster> findLatestPerEmployeeLoe(String unrecoveredDate) {
-        QUnrecoveredMaster sub = new QUnrecoveredMaster("sub");
-        BooleanBuilder conditions = new BooleanBuilder()
-                .and(checkUnrecoveredDateLoe(unrecoveredDate))
-                .and(unrecoveredMaster.unrecoveredDate.eq(
-                        JPAExpressions.select(sub.unrecoveredDate.max())
-                                .from(sub)
-                                .where(sub.employeeCode.eq(unrecoveredMaster.employeeCode),
-                                       sub.unrecoveredDate.loe(unrecoveredDate))
-                ));
-        return queryFactory.selectFrom(unrecoveredMaster)
-                .where(conditions).fetch();
-    }
+        if (latestPerEmployee && unrecoveredDateLoe != null) {
+            QUnrecoveredMaster sub = new QUnrecoveredMaster("sub");
+            BooleanBuilder subWhere = new BooleanBuilder()
+                    .and(sub.employeeCode.eq(unrecoveredMaster.employeeCode))
+                    .and(sub.unrecoveredDate.loe(unrecoveredDateLoe));
+            conditions.and(unrecoveredMaster.unrecoveredDate.eq(
+                    JPAExpressions.select(sub.unrecoveredDate.max())
+                            .from(sub)
+                            .where(subWhere)
+            ));
+        }
 
-    /**
-     * 본부코드 + 사원별 최신 미환수일자 행만 반환
-     */
-    public List<UnrecoveredMaster> findLatestPerEmployeeLoeByHq(String headquartersCode, String unrecoveredDate) {
-        QUnrecoveredMaster sub = new QUnrecoveredMaster("sub");
-        BooleanBuilder conditions = new BooleanBuilder()
-                .and(checkHeadquartersCode(headquartersCode))
-                .and(checkUnrecoveredDateLoe(unrecoveredDate))
-                .and(unrecoveredMaster.unrecoveredDate.eq(
-                        JPAExpressions.select(sub.unrecoveredDate.max())
-                                .from(sub)
-                                .where(sub.employeeCode.eq(unrecoveredMaster.employeeCode),
-                                       sub.unrecoveredDate.loe(unrecoveredDate))
-                ));
         return queryFactory.selectFrom(unrecoveredMaster)
                 .where(conditions).fetch();
     }
 
     // ── private null-safe checks ──
 
-    private BooleanExpression checkUnrecoveredDate(String unrecoveredDate) {
+    private BooleanExpression checkUnrecoveredDateEq(String unrecoveredDate) {
         return unrecoveredDate != null ? unrecoveredMaster.unrecoveredDate.eq(unrecoveredDate) : null;
     }
 

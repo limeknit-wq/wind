@@ -59,6 +59,8 @@ public class CommissionSummaryService {
     /**
      * 설계사별현황 / 수당명세서 - Response 래핑
      * activeOnly=true: SY_마감_사원마스터 최신월도 + 퇴직여부='F' 재직자만 반환 (수당명세서용)
+     * 주의: activeOnly는 Java 필터 유지 — 재직 사원코드 8000+건이 MSSQL IN절 2100 제한 초과,
+     *       DB 4청크 쿼리(34초) < Java 필터(1초) 이므로 정당한 예외
      */
     public ResponseCommissionSummaryEmployeePage findByPerformanceMonthResponse(
             String performanceMonth,
@@ -77,6 +79,7 @@ public class CommissionSummaryService {
             List<CommissionSummaryEmployee> results = findByPerformanceMonth(
                     performanceMonth, headquartersCode, branchCode, subBranchCode, centerCode, teamCode, employeeCode);
 
+            // activeOnly: Java 필터 (MSSQL IN절 2100 제한 예외 — 8000+ 재직코드)
             if (activeOnly) {
                 Set<String> activeEmployeeCodes = getActiveEmployeeCodes();
                 results = results.stream()

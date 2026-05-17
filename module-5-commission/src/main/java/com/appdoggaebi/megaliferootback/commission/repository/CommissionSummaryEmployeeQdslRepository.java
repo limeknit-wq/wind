@@ -61,6 +61,7 @@ public class CommissionSummaryEmployeeQdslRepository {
                 .and(checkTeamCode(teamCode))
                 .and(checkOrgFilter(orgEmployeeCodes, headquartersCodes))
                 .and(checkExcludeZeroPayment(excludeZeroPayment));
+
         return queryFactory.selectFrom(commissionSummaryEmployee)
                 .where(conditions).fetch();
     }

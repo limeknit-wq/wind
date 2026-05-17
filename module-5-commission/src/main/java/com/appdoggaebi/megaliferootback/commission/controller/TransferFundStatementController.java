@@ -50,8 +50,10 @@ public class TransferFundStatementController {
             @RequestParam(required = false) String excludePayment,
             @RequestParam(defaultValue = "individual") String displayType) {
 
+        String effectiveHq = (storeCode != null && !storeCode.isBlank() && (headquartersCode == null || headquartersCode.isBlank()))
+                ? storeCode : headquartersCode;
         return transferFundStatementService.findMonthlySettlement(
-                performanceMonth, storeCode, headquartersCode, branchCode, subBranchCode, centerCode, teamCode,
+                performanceMonth, effectiveHq, branchCode, subBranchCode, centerCode, teamCode,
                 commissionGrade, excludePayment, displayType);
     }
 }

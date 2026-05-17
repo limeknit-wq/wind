@@ -23,6 +23,8 @@ import org.springframework.util.StringUtils;
 
 import com.appdoggaebi.megaliferootback.commission.domain.entity.CommissionShareHolder;
 
+import jakarta.annotation.PostConstruct;
+import org.springframework.jdbc.core.JdbcTemplate;
 import java.math.BigDecimal;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -38,6 +40,25 @@ public class CommissionPaymentService {
     private final CommissionDetailEmployeeQdslRepository commissionDetailEmployeeRepository;
     private final CommissionShareHolderQdslRepository commissionShareHolderRepository;
     private final ClosingDataCacheService closingDataCacheService;
+    private final JdbcTemplate jdbcTemplate;
+
+    @PostConstruct
+    void ensureIndexes() {
+        String[][] indexes = {
+            {"idx_수수료상세_사원_업적년월_본부", "수수료상세_사원", "업적년월, 본부코드"},
+            {"idx_수수료상세_사원_업적년월_제휴사", "수수료상세_사원", "업적년월, 제휴사"},
+        };
+        for (String[] idx : indexes) {
+            try {
+                jdbcTemplate.execute(
+                    "IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name='" + idx[0] + "') " +
+                    "CREATE NONCLUSTERED INDEX " + idx[0] + " ON dbo." + idx[1] + " (" + idx[2] + ")");
+                log.info("인덱스 확인/생성 완료: {}", idx[0]);
+            } catch (Exception e) {
+                log.warn("인덱스 생성 실패 {}: {}", idx[0], e.getMessage());
+            }
+        }
+    }
 
     // ──────────────────────────────────────────────────
     // 지급수수료(설계사별) - Pay_지급수수료_인명별항목
@@ -78,14 +99,14 @@ public class CommissionPaymentService {
      * 지급상세내역 - 업적년월 + 사원코드 기준 상세 조회
      */
     public List<CommissionDetailEmployee> findPaymentDetail(String performanceMonth, String employeeCode) {
-        return commissionDetailEmployeeRepository.search(performanceMonth, null, employeeCode, null, null, null);
+        return commissionDetailEmployeeRepository.search(performanceMonth, null, employeeCode, null, null, null, null);
     }
 
     /**
      * 수수료건별리스트 - 업적년월 기준 조회 (조직 필터 포함)
      */
     public List<CommissionDetailEmployee> findCommissionList(String performanceMonth, String headquartersCode) {
-        return commissionDetailEmployeeRepository.search(performanceMonth, headquartersCode, null, null, null, null);
+        return commissionDetailEmployeeRepository.search(performanceMonth, headquartersCode, null, null, null, null, null);
     }
 
     // ──────────────────────────────────────────────────
@@ -187,7 +208,8 @@ public class CommissionPaymentService {
                     StringUtils.hasText(employeeCode) ? employeeCode : null,
                     StringUtils.hasText(insuranceCompanyCode) ? insuranceCompanyCode : null,
                     StringUtils.hasText(insuranceTypeCode) ? insuranceTypeCode : null,
-                    StringUtils.hasText(policyNumber) ? policyNumber : null);
+                    StringUtils.hasText(policyNumber) ? policyNumber : null,
+                    null);
 
             long t1 = System.currentTimeMillis();
             log.info("[PERF-DETAIL-STD] DB조회: {}ms, {}건", t1 - t0, all.size());
@@ -313,6 +335,7 @@ public class CommissionPaymentService {
                     null,
                     StringUtils.hasText(insuranceCompanyCode) ? insuranceCompanyCode : null,
                     StringUtils.hasText(insuranceTypeCode) ? insuranceTypeCode : null,
+                    null,
                     null);
 
             // FC행 + 관리자OV 합치기

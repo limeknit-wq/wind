@@ -84,7 +84,6 @@ public class TransferFundStatementService {
      */
     public ResponseCommissionSummaryEmployeePage findMonthlySettlement(
             String performanceMonth,
-            String storeCode,
             String headquartersCode,
             String branchCode,
             String subBranchCode,
@@ -96,41 +95,23 @@ public class TransferFundStatementService {
 
         ResponseCommissionSummaryEmployeePage response = new ResponseCommissionSummaryEmployeePage();
         try {
-            // 조직필터 + 급별 필터 + 지급제외 → DB 레벨
+            // 급별 필터 + 지급제외 → DB 레벨
             Boolean excludeZero = "Y".equals(excludePayment) ? true : null;
             Set<String> gradedCodes = commissionGrade != null
                     ? getEmployeeCodesByGrade(performanceMonth, commissionGrade) : null;
 
-            List<CommissionSummaryEmployee> summaries;
-            if (storeCode != null && !storeCode.isBlank()) {
-                Set<String> snapshotCodes = getSnapshotEmpCodes(storeCode, performanceMonth);
-                Set<String> descendantCodes = getClosingStoreDescendants(storeCode, performanceMonth);
-                // gradedCodes가 있으면 snapshotCodes와 교집합
-                Set<String> empFilter = snapshotCodes;
-                if (gradedCodes != null && empFilter != null) {
-                    empFilter = new HashSet<>(empFilter);
-                    empFilter.retainAll(gradedCodes);
-                } else if (gradedCodes != null) {
-                    empFilter = gradedCodes;
-                }
-                summaries = summaryRepository.search(performanceMonth, null, null, null, null, null, null,
-                        empFilter, descendantCodes, excludeZero);
-                log.info("[PERF-TRANSFER] 조직필터(DB): 하위점포={}개, 사원={}명, 결과={}건",
-                        descendantCodes.size(), empFilter != null ? empFilter.size() : 0, summaries.size());
-            } else {
-                summaries = findSummaryByOrgHierarchy(
-                        performanceMonth, headquartersCode, branchCode, subBranchCode, centerCode, teamCode);
-                if (gradedCodes != null) {
-                    final Set<String> gc = gradedCodes;
-                    summaries = summaries.stream()
-                            .filter(s -> gc.contains(s.getEmployeeCode()))
-                            .collect(Collectors.toList());
-                }
-                if (Boolean.TRUE.equals(excludeZero)) {
-                    summaries = summaries.stream()
-                            .filter(s -> s.getActualPayment() != null && s.getActualPayment() != 0)
-                            .collect(Collectors.toList());
-                }
+            List<CommissionSummaryEmployee> summaries = findSummaryByOrgHierarchy(
+                    performanceMonth, headquartersCode, branchCode, subBranchCode, centerCode, teamCode);
+            if (gradedCodes != null) {
+                final Set<String> gc = gradedCodes;
+                summaries = summaries.stream()
+                        .filter(s -> gc.contains(s.getEmployeeCode()))
+                        .collect(Collectors.toList());
+            }
+            if (Boolean.TRUE.equals(excludeZero)) {
+                summaries = summaries.stream()
+                        .filter(s -> s.getActualPayment() != null && s.getActualPayment() != 0)
+                        .collect(Collectors.toList());
             }
 
             List<Dto1_CommissionSummaryEmployee> dtos;

@@ -31,13 +31,15 @@ public class CommissionDetailEmployeeQdslRepository {
             String employeeCode,
             String partnerCompany,
             String insuranceTypeCode,
-            String policyNumber) {
+            String policyNumber,
+            String commissionType) {
 
         BooleanBuilder builder = new BooleanBuilder()
                 .and(checkPerformanceMonth(performanceMonth))
                 .and(checkStoreCode(storeCode))
                 .and(checkEmployeeCode(employeeCode))
-                .and(checkPolicyNumber(policyNumber));
+                .and(checkPolicyNumber(policyNumber))
+                .and(checkCommissionType(commissionType));
 
         // partnerCompany vs insuranceTypeCode (partnerCompany 우선)
         if (partnerCompany != null && !partnerCompany.isEmpty()) {
@@ -126,6 +128,10 @@ public class CommissionDetailEmployeeQdslRepository {
 
     private BooleanExpression checkPolicyNumber(String policyNumber) {
         return (policyNumber != null && !policyNumber.isEmpty()) ? commissionDetailEmployee.policyNumber.eq(policyNumber) : null;
+    }
+
+    private BooleanExpression checkCommissionType(String commissionType) {
+        return (commissionType != null && !commissionType.isEmpty()) ? commissionDetailEmployee.commissionType.eq(commissionType) : null;
     }
 
     private BooleanExpression checkPerformanceMonthBetween(String startMonth, String endMonth) {

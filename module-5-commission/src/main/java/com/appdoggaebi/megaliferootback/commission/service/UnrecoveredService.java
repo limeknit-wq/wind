@@ -32,15 +32,12 @@ public class UnrecoveredService {
             String headquartersCode) {
 
         if (employeeCode != null) {
-            return unrecoveredMasterRepository.search(null, employeeCode, null);
-        }
-        if (headquartersCode != null && unrecoveredDate != null) {
-            return unrecoveredMasterRepository.searchLoe(unrecoveredDate, headquartersCode);
+            return unrecoveredMasterRepository.search(null, null, null, null, employeeCode, null, false);
         }
         if (unrecoveredDate != null) {
-            return unrecoveredMasterRepository.searchLoe(unrecoveredDate, null);
+            return unrecoveredMasterRepository.search(null, unrecoveredDate, null, null, null, headquartersCode, false);
         }
-        return unrecoveredMasterRepository.search(null, null, null);
+        return unrecoveredMasterRepository.search(null, null, null, null, null, null, false);
     }
 
     /**
@@ -58,15 +55,15 @@ public class UnrecoveredService {
             long t0 = System.currentTimeMillis();
             List<UnrecoveredMaster> latestRows;
 
-            // 사원별 최신행을 DB 서브쿼리로 직접 조회
             if (employeeCode != null) {
-                latestRows = unrecoveredMasterRepository.search(null, employeeCode, null);
-            } else if (headquartersCode != null && unrecoveredDate != null) {
-                latestRows = unrecoveredMasterRepository.findLatestPerEmployeeLoeByHq(headquartersCode, unrecoveredDate);
+                // 사원 특정 조회 — 전체 이력
+                latestRows = unrecoveredMasterRepository.search(null, null, null, null, employeeCode, null, false);
             } else if (unrecoveredDate != null) {
-                latestRows = unrecoveredMasterRepository.findLatestPerEmployeeLoe(unrecoveredDate);
+                // 누적 조회 — 사원별 최신행 (DB 서브쿼리)
+                latestRows = unrecoveredMasterRepository.search(null, unrecoveredDate, null, null, null, headquartersCode, true);
             } else {
-                List<UnrecoveredMaster> all = unrecoveredMasterRepository.search(null, null, null);
+                // 날짜 없으면 전체 → 사원별 최신 (Java fallback — 서브쿼리용 dateLoe 없음)
+                List<UnrecoveredMaster> all = unrecoveredMasterRepository.search(null, null, null, null, null, null, false);
                 Map<String, UnrecoveredMaster> latestByEmployee = new LinkedHashMap<>();
                 for (UnrecoveredMaster um : all) {
                     String key = um.getEmployeeCode();
