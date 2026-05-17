@@ -18,10 +18,10 @@ import software.amazon.awssdk.services.s3.presigner.S3Presigner;
 @Configuration
 public class FcS3Config {
 
-    @Value("${cloud.aws.credentials.access-key}")
+    @Value("${AWS_S3_ACCESS_KEY:${cloud.aws.credentials.access-key:}}")
     private String accessKey;
 
-    @Value("${cloud.aws.credentials.secret-key}")
+    @Value("${AWS_S3_SECRET_KEY:${cloud.aws.credentials.secret-key:}}")
     private String secretKey;
 
     @Value("${cloud.aws.region}")
