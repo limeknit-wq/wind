@@ -343,5 +343,4 @@ public class Employee {
 
     @Column(name = "구_권한", length = 10)
     private String oldAuthority;
-
 }
