@@ -1,6 +1,7 @@
 package com.appdoggaebi.megaliferootback.config;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
@@ -11,6 +12,7 @@ import software.amazon.awssdk.services.s3.presigner.S3Presigner;
 
 @Configuration
 @Profile("beta")
+@ConditionalOnProperty(name = "cloud.aws.credentials.access-key", matchIfMissing = false)
 public class ConfigS3 {
 
     @Value("${cloud.aws.credentials.access-key}")
@@ -24,6 +26,9 @@ public class ConfigS3 {
 
     @Bean
     public S3Presigner s3Presigner() {
+        if (accessKey == null || accessKey.isBlank()) {
+            return null;
+        }
         return S3Presigner.builder().region(Region.of(region)).credentialsProvider(StaticCredentialsProvider.create(
                 AwsBasicCredentials.create(accessKey, secretKey))).build();
     }

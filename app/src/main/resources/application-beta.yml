@@ -1,6 +1,6 @@
 spring:
   # MSSQL (주요 데이터소스 - mega2014)
-  # 로컬: secrets-app.yml / EC2: start.sh가 SSM→환경변수 export (Spring Boot가 자동 매핑)
+  # 로컬: secrets-app.yml / EC2: 환경변수 (Spring Boot 자동 매핑: SPRING_DATASOURCE_URL → spring.datasource.url)
   datasource:
     driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
   jpa:
