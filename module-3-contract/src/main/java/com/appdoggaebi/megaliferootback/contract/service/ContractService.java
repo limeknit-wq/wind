@@ -1008,10 +1008,10 @@ public class ContractService {
         try {
             long t0 = System.currentTimeMillis();
 
-            // 조직필터 → 사원코드 해석 (최신 스냅샷 기준)
+            // 조직필터 → 사원코드 해석 (퇴직 포함 — MegaNet은 퇴직 사원 쉐어도 표시)
             final Set<String> orgEmployeeCodes;
             if (!StringUtils.hasText(employeeCode) && StringUtils.hasText(storeCode)) {
-                Set<String> empCodes = getCurrentEmpCodes(storeCode);
+                Set<String> empCodes = closingDataCacheService.getOrgEmployeeCodes(storeCode, true);
                 orgEmployeeCodes = empCodes.isEmpty() ? null : empCodes;
             } else {
                 orgEmployeeCodes = null;
