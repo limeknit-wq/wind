@@ -49,6 +49,7 @@ export default function FcSelect({
         type="button"
         className={`fcdd-select${open ? ' open' : ''}`}
         onClick={() => setOpen((v) => !v)}
+        style={{ width: '100%' }}
       >
         <span>{current?.label ?? placeholder ?? ''}</span>
         <span className="material-symbols-rounded">expand_more</span>

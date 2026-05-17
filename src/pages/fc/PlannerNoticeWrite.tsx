@@ -4,6 +4,7 @@ import { useEditor, EditorContent } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import Underline from '@tiptap/extension-underline';
 import { ArrowLeftIcon, XIcon } from '../../components/shared/icons';
+import { FcSelect } from '../../components/fc';
 import { useAuth } from '../../contexts/AuthContext';
 import { plannerApi } from '../../api/100_planner';
 import type { PlannerNoticeWriteRequest } from '../../types';
@@ -294,16 +295,12 @@ export default function PlannerNoticeWrite() {
 
             <div className="fcnw-settings-field">
               <label className="fcnw-settings-label">게시글 분류</label>
-              <select
-                className="fcnw-settings-select"
-                data-placeholder={category === CATEGORY_PLACEHOLDER ? 'true' : 'false'}
+              <FcSelect
+                className="fcnw-settings-select-wrap"
                 value={category}
-                onChange={(e) => setCategory(e.target.value)}
-              >
-                {CATEGORIES.map((c) => (
-                  <option key={c} value={c}>{c}</option>
-                ))}
-              </select>
+                onChange={setCategory}
+                options={[...CATEGORIES]}
+              />
             </div>
 
             <div className="fcnw-settings-field">

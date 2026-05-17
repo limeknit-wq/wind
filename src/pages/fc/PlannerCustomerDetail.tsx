@@ -19,7 +19,7 @@ import {
   UploadIcon,
   XIcon,
 } from '../../components/shared/icons';
-import { PlannerTopBar } from '../../components/fc';
+import { PlannerTopBar, FcSelect } from '../../components/fc';
 import { CUSTOMERS, type CustomerDetailTab, type MemoItem } from './_customersData';
 
 /* ── 메모 슬라이드 패널 ── */
@@ -119,6 +119,9 @@ export default function PlannerCustomerDetail() {
 
   const [activeTab, setActiveTab] = useState<CustomerDetailTab>('consult');
   const [memoPanelOpen, setMemoPanelOpen] = useState(false);
+  const [filterProgress, setFilterProgress] = useState<string>('접수');
+  const [filterDetailStatus, setFilterDetailStatus] = useState<string>('취소');
+  const [filterDbType, setFilterDbType] = useState<string>(customer?.dbType ?? '지문적성 DB');
   const [memos, setMemos] = useState<MemoItem[]>([
     { id: '1', text: '기존 암보험 보장 범위에 대해 문의하심. 표적항암약물 허가 치료비 특약 추가 제안하였고, 긍정적인 반응 보임. 다음 통화 시 상세 견적서 안내하기로 함.', date: '2024. 10. 18 10:15' },
     { id: '2', text: '해피콜 시도, 전화 연결 안됨. 부재중 문자 남김.', date: '2024. 10. 18 10:15' },
@@ -252,30 +255,30 @@ export default function PlannerCustomerDetail() {
             <div className="fcc-modal-filterbar">
               <div className="fcc-modal-filter">
                 <div className="fcc-modal-filter-label">진행 단계</div>
-                <button className="fcc-modal-select" type="button">
-                  <span>접수</span>
-                  <span className="fcc-modal-select-icon">
-                    <SharedChevronDownIcon size={18} />
-                  </span>
-                </button>
+                <FcSelect
+                  className="fcc-modal-select-wrap"
+                  value={filterProgress}
+                  onChange={setFilterProgress}
+                  options={['접수', '진행', '완료', '취소']}
+                />
               </div>
               <div className="fcc-modal-filter">
                 <div className="fcc-modal-filter-label">세부 상태</div>
-                <button className="fcc-modal-select" type="button">
-                  <span>취소</span>
-                  <span className="fcc-modal-select-icon">
-                    <SharedChevronDownIcon size={18} />
-                  </span>
-                </button>
+                <FcSelect
+                  className="fcc-modal-select-wrap"
+                  value={filterDetailStatus}
+                  onChange={setFilterDetailStatus}
+                  options={['상담 예정', '계약 완료', '보류', '취소']}
+                />
               </div>
               <div className="fcc-modal-filter">
                 <div className="fcc-modal-filter-label">DB 유형</div>
-                <button className="fcc-modal-select" type="button">
-                  <span>{customer.dbType}</span>
-                  <span className="fcc-modal-select-icon">
-                    <SharedChevronDownIcon size={18} />
-                  </span>
-                </button>
+                <FcSelect
+                  className="fcc-modal-select-wrap"
+                  value={filterDbType}
+                  onChange={setFilterDbType}
+                  options={['지문적성 DB', '온라인', '암보험', '운전자보험', '종신보험']}
+                />
               </div>
               <button className="fcc-modal-url-btn" type="button">
                 파일 업로드

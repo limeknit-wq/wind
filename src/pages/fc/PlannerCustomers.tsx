@@ -10,7 +10,7 @@ import {
   TrashIcon,
   UploadIcon,
 } from '../../components/shared/icons';
-import { PlannerTopBar, PlannerPageHeader, FcModal } from '../../components/fc';
+import { PlannerTopBar, PlannerPageHeader, FcModal, FcSelect } from '../../components/fc';
 import { CUSTOMERS, type Customer } from './_customersData';
 
 const FILTER_CHIPS = ['전체', '정상 계약', '보상 진행 중', '수납 대기', '가망 고객', '장기 고객'] as const;
@@ -18,8 +18,15 @@ type FilterChip = (typeof FILTER_CHIPS)[number];
 
 const TOTAL_COUNT = 1248;
 
+const DB_TYPE_OPTIONS = ['지문적성 DB', '온라인', '암보험', '운전자보험', '종신보험'] as const;
+const PROGRESS_OPTIONS = ['접수', '진행', '완료', '취소'] as const;
+const DETAIL_STATUS_OPTIONS = ['상담 예정', '계약 완료', '보류'] as const;
+
 /* ── Customer Register Modal ── */
 function CustomerRegisterModal({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const [dbType, setDbType] = useState<string>(DB_TYPE_OPTIONS[0]);
+  const [progress, setProgress] = useState<string>(PROGRESS_OPTIONS[0]);
+  const [detailStatus, setDetailStatus] = useState<string>(DETAIL_STATUS_OPTIONS[0]);
   return (
     <FcModal
       open={open}
@@ -61,28 +68,28 @@ function CustomerRegisterModal({ open, onClose }: { open: boolean; onClose: () =
         <div className="fcc-reg-manage">
           <div className="fcc-reg-manage-row">
             <label className="fcc-reg-manage-label">DB 유형</label>
-            <select className="fcc-reg-select fcc-reg-select--accent">
-              <option>지문적성 DB</option>
-              <option>온라인</option>
-              <option>암보험</option>
-              <option>운전자보험</option>
-              <option>종신보험</option>
-            </select>
+            <FcSelect
+              className="fcc-reg-select-wrap"
+              value={dbType}
+              onChange={setDbType}
+              options={[...DB_TYPE_OPTIONS]}
+            />
           </div>
           <div className="fcc-reg-manage-row">
             <label className="fcc-reg-manage-label">진행상태</label>
-            <select className="fcc-reg-select">
-              <option>접수</option>
-              <option>진행</option>
-              <option>완료</option>
-              <option>취소</option>
-            </select>
+            <FcSelect
+              className="fcc-reg-select-wrap"
+              value={progress}
+              onChange={setProgress}
+              options={[...PROGRESS_OPTIONS]}
+            />
             <label className="fcc-reg-manage-label">세부 상태</label>
-            <select className="fcc-reg-select">
-              <option>상담 예정</option>
-              <option>계약 완료</option>
-              <option>보류</option>
-            </select>
+            <FcSelect
+              className="fcc-reg-select-wrap"
+              value={detailStatus}
+              onChange={setDetailStatus}
+              options={[...DETAIL_STATUS_OPTIONS]}
+            />
           </div>
           <div className="fcc-reg-manage-row">
             <label className="fcc-reg-manage-label">상담 예정일</label>

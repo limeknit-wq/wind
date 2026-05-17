@@ -7477,20 +7477,23 @@ input.has-value {
   justify-content: space-between;
   height: 42px;
   padding: 0 14px;
-  border-radius: 10px;
+  border-radius: 8px;
   border: 1px solid #626468;
   background: #1A1C23;
-  color: #e2e8f0;
+  color: #ffffff;
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 400;
   cursor: pointer;
-  font-family: inherit;
+  font-family: 'Noto Sans KR', 'Pretendard', sans-serif;
 }
 [data-theme="light"] .fcdd-select {
   background: #FFFFFF;
   border-color: #DBDBDE;
-  color: #404040;
+  color: #1C1C1C;
 }
+/* 선호지역 선택 등 .fcdd-field 안에서는 살짝 두꺼운 톤 */
+.fcdd-field .fcdd-select { font-weight: 500; }
+[data-theme="light"] .fcdd-field .fcdd-select { color: #404040; }
 .fcdd-select:hover { border-color: rgba(165, 180, 252, 0.4); }
 .fcdd-select .material-symbols-rounded { font-size: 20px; color: #94a3b8; transition: transform 0.15s; }
 .fcdd-select.open .material-symbols-rounded { transform: rotate(180deg); }
@@ -7504,7 +7507,7 @@ input.has-value {
   padding: 6px;
   background: #1A1C23;
   border: 1px solid #626468;
-  border-radius: 10px;
+  border-radius: 8px;
   box-shadow: 0 12px 32px rgba(0,0,0,0.35);
   z-index: 20;
   display: flex;
@@ -7519,11 +7522,11 @@ input.has-value {
   background: transparent;
   color: #cbd5e1;
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 400;
   cursor: pointer;
-  font-family: inherit;
+  font-family: 'Noto Sans KR', 'Pretendard', sans-serif;
 }
-[data-theme="light"] .fcdd-select-opt { color: #404040; }
+[data-theme="light"] .fcdd-select-opt { color: #1C1C1C; }
 .fcdd-select-opt:hover { background: rgba(255, 255, 255, 0.05); color: #ffffff; }
 .fcdd-select-opt.active { background: var(--accent-light); color: var(--accent); font-weight: 600; }
 [data-theme="light"] .fcdd-select-opt:hover { background: rgba(0, 0, 0, 0.04); color: #1C1C1C; }
@@ -9475,6 +9478,15 @@ input.has-value {
   gap: 12px;
   margin-bottom: 16px;
 }
+.fcc-modal-filterbar .fcc-modal-select-wrap {
+  width: 100%;
+}
+.fcnw-settings-field .fcnw-settings-select-wrap {
+  width: 100%;
+}
+.fci-modal-field .fci-modal-select-wrap {
+  width: 100%;
+}
 
 .fcc-modal-filter-label {
   color: #b2b5bd;
@@ -10124,6 +10136,10 @@ input.has-value {
   display: flex;
   align-items: center;
   gap: 18px;
+}
+.fcc-reg-manage-row .fcc-reg-select-wrap {
+  flex: 1;
+  min-width: 0;
 }
 
 .fcc-reg-manage-label {

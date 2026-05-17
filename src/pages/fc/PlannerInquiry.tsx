@@ -100,17 +100,15 @@ function InquiryModal({ open, onClose, onCreated }: { open: boolean; onClose: ()
     >
       <div className="fci-modal-field">
         <label className="fci-modal-label">문의 유형</label>
-        <select
-          className="fci-modal-select"
-          data-placeholder={category === '' ? 'true' : 'false'}
+        <FcSelect
+          className="fci-modal-select-wrap"
           value={category}
-          onChange={(e) => setCategory(e.target.value)}
-        >
-          <option value="">문의 유형을 선택해주세요.</option>
-          {INQUIRY_CATEGORIES.map((c) => (
-            <option key={c} value={c}>{c}</option>
-          ))}
-        </select>
+          onChange={setCategory}
+          options={[
+            { value: '', label: '문의 유형을 선택해주세요.' },
+            ...INQUIRY_CATEGORIES.map((c) => ({ value: c, label: c })),
+          ]}
+        />
       </div>
 
       <div className="fci-modal-field">
