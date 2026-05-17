@@ -1,9 +1,11 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { PlannerTopBar } from '../../components/fc';
+import { ChevronLeftIcon, ChevronRightIcon } from '../../components/shared/icons';
 
 interface Feature {
   icon: string;
+  image?: string;
   title: string;
   desc: string;
   tone: 'blue' | 'amber' | 'green';
@@ -11,6 +13,7 @@ interface Feature {
 
 interface DataField {
   icon: string;
+  image?: string;
   label: string;
 }
 
@@ -34,6 +37,16 @@ export interface ProductDetailData {
   genderRatio: { male: number; female: number };
   analysisSummary: string;
   cautions: string[];
+  reviews?: Review[];
+  reviewAverage?: number;
+  reviewCount?: number;
+}
+
+interface Review {
+  rating: number;
+  date: string;
+  author: string;
+  content: string;
 }
 
 export const PRODUCT_DETAILS: Record<string, ProductDetailData> = {
@@ -197,32 +210,35 @@ export const PRODUCT_DETAILS: Record<string, ProductDetailData> = {
     features: [
       {
         icon: 'directions_car',
+        image: '/dbstore/chr_car.png',
         title: '자동차 보험 특화',
         desc: '만기 1~2개월 전 갱신 시점이\n임박한 고객 집중 타겟팅',
         tone: 'blue',
       },
       {
         icon: 'account_balance',
+        image: '/dbstore/chr_needs.png',
         title: '금융 니즈 보유',
         desc: '미지급금 및 숨은 보험금 조회\n이력이 있는 자산 관심군',
         tone: 'amber',
       },
       {
         icon: 'autorenew',
+        image: '/dbstore/chr_real.png',
         title: '실시간 업데이트',
         desc: '최근 24시간 이내 유입된 최신\nDB만 선별하여 제공',
         tone: 'green',
       },
     ],
     dataFields: [
-      { icon: 'person', label: '고객명' },
-      { icon: 'phone_iphone', label: '휴대전화' },
-      { icon: 'cake', label: '생년월일' },
-      { icon: 'location_on', label: '거주 지역' },
-      { icon: 'directions_car', label: '소유 차종' },
-      { icon: 'event_available', label: '보험 만기일' },
-      { icon: 'business_center', label: '기존 보험사' },
-      { icon: 'schedule', label: '상담 신청일' },
+      { icon: 'person', image: '/dbstore/df_user.svg', label: '고객명' },
+      { icon: 'phone_iphone', image: '/dbstore/df_phone.svg', label: '휴대전화' },
+      { icon: 'cake', image: '/dbstore/df_cake.svg', label: '생년월일' },
+      { icon: 'location_on', image: '/dbstore/df_pin.svg', label: '거주 지역' },
+      { icon: 'directions_car', image: '/dbstore/df_car.svg', label: '소유 차종' },
+      { icon: 'event_available', image: '/dbstore/df_expiry.svg', label: '보험 만기일' },
+      { icon: 'business_center', image: '/dbstore/df_original.svg', label: '기존 보험사' },
+      { icon: 'schedule', image: '/dbstore/df_clock.svg', label: '상담 신청일' },
     ],
     ageDistribution: [
       { label: '30대', pct: 35 },
@@ -236,6 +252,16 @@ export const PRODUCT_DETAILS: Record<string, ProductDetailData> = {
       '가망 고객의 개인정보 보호를 위해 마케팅 활용 동의가 완료된 데이터만 제공됩니다.',
       '결번이나 중복 DB의 경우 3일 이내 신고 시 100% 포인트로 환급해 드립니다.',
       '구매한 데이터의 제3자 양도 및 재판매는 법적으로 금지되어 있습니다.',
+    ],
+    reviewAverage: 4.5,
+    reviewCount: 128,
+    reviews: [
+      { rating: 5, date: '2025.12.24', author: '박○○', content: '막연하게 "써니계"라고만 해왔는데, 이번 강의를 통해 비교어 자동차 구조와 그게 유리한 지점을 수치로 설명할 수 있게 되었습니다. 교육 ...' },
+      { rating: 4, date: '2025.07.13', author: '이○○', content: '활용된다는 말에 거부감을 느끼는 고객분들에게 어떻게 접근해야 할지 막막했는데, 강사님이 알려주신 "보험료 자족형 화법"이 신의 한 수였습니다. 자신감이 생겼어요.' },
+      { rating: 5, date: '2025.04.07', author: '김○○', content: '팀원분 교육 자료 점말랑가 막막했는데, 강의에서 제공된 비교 표와 시나리오 덕분에 지점 조회 시간이 형성하됐습니다. 실무자라면 꼭꼭 강의입니다.' },
+      { rating: 5, date: '2025.02.12', author: '이○○', content: '최근 도수치료시 비급여 항목 때문에 보상 분쟁이 많아 고민이었는데, 개정 약관의 정확한 가이드라인을 배우고 나니 고객에게 확실한 기준을 안내할 수 있게 되었습니다. 단순히 상품을 파는 사람이 아니라 "전문가라는 인상을 심어주기에 충분한 강의였습니다.' },
+      { rating: 3, date: '2024.12.05', author: '정○○', content: '기존 1, 2세대 유지가 무조건 답이라고 생각하던 고정관념이 깨졌어요. 연한대형 보험료 시뮬레이션은 정말 새로워했지만, 파트별 효율, 강의에서 다소 한정한 적기적인 논리력으로 설득하는 법을 배웠습니다.' },
+      { rating: 5, date: '2024.08.01', author: '신○○', content: '개정 소식을 듣을 때마다 약관이 어려워서 회피하곤 했는데, 3D 구조도와 비교 표로 설명해주셔서 어떻게에 쏙쏙 들어왔습니다.' },
     ],
   },
 };
@@ -262,6 +288,22 @@ export default function PlannerDbProductDetail({ data }: { data: ProductDetailDa
   const [region, setRegion] = useState(REGION_OPTIONS[0]);
   const [activeTab, setActiveTab] = useState<TabName>('상품 상세');
   const [regionOpen, setRegionOpen] = useState(false);
+  const [reviewPage, setReviewPage] = useState(1);
+
+  const REVIEW_PAGE_SIZE = 6;
+  const reviewTotalPages = useMemo(() => {
+    return Math.max(1, Math.ceil((data?.reviewCount ?? 0) / REVIEW_PAGE_SIZE));
+  }, [data?.reviewCount]);
+  const reviewPaginationPages = useMemo((): (number | '...')[] => {
+    const total = reviewTotalPages;
+    const current = reviewPage;
+    if (total <= 5) return Array.from({ length: total }, (_, i) => i + 1);
+    const pages: (number | '...')[] = [];
+    if (current <= 3) pages.push(1, 2, 3, '...', total);
+    else if (current >= total - 2) pages.push(1, '...', total - 2, total - 1, total);
+    else pages.push(1, '...', current, '...', total);
+    return pages;
+  }, [reviewPage, reviewTotalPages]);
 
   const total = useMemo(() => data.price * quantity, [data.price, quantity]);
 
@@ -269,7 +311,7 @@ export default function PlannerDbProductDetail({ data }: { data: ProductDetailDa
     const { male, female } = data.genderRatio;
     const malePct = male / (male + female);
     const maleDeg = malePct * 360;
-    return `conic-gradient(var(--product-edu) 0 ${maleDeg}deg, #ec4899 ${maleDeg}deg 360deg)`;
+    return `conic-gradient(#3B82F6 0 ${maleDeg}deg, #EC4899 ${maleDeg}deg 360deg)`;
   }, [data.genderRatio]);
 
   return (
@@ -277,6 +319,7 @@ export default function PlannerDbProductDetail({ data }: { data: ProductDetailDa
       <PlannerTopBar
         breadcrumb={[
           { label: 'DB 스토어', onClick: () => navigate('/planner/db-store') },
+          { label: '프리미엄 마켓 플레이스', onClick: () => navigate('/planner/db-store') },
           { label: data.breadcrumbName },
         ]}
         cartCount={2}
@@ -287,9 +330,9 @@ export default function PlannerDbProductDetail({ data }: { data: ProductDetailDa
       <div className="fcdd-wrap">
         <div className="fcdd-main">
           <section
-            className="fcdd-hero"
+            className={`fcdd-hero fcdd-hero--${data.slug}`}
             style={
-              data.heroImage
+              data.heroImage && data.slug !== 'charge'
                 ? { backgroundImage: `url(${data.heroImage})` }
                 : undefined
             }
@@ -306,6 +349,9 @@ export default function PlannerDbProductDetail({ data }: { data: ProductDetailDa
               <h1 className="fcdd-hero-title">{data.title}</h1>
               <p className="fcdd-hero-desc">{data.description}</p>
             </div>
+            {data.slug === 'charge' && (
+              <img className="fcdd-hero-logo" src="/dbstore/logo_cha.png" alt="" />
+            )}
           </section>
 
           <div className="fcdd-tabs">
@@ -326,15 +372,21 @@ export default function PlannerDbProductDetail({ data }: { data: ProductDetailDa
             <div className="fcdd-features">
               {data.features.map((f) => (
                 <div key={f.title} className="fcdd-feature">
-                  <div className={`fcdd-feature-icon fcdd-feature-icon--${f.tone}`}>
-                    <span className="material-symbols-rounded">{f.icon}</span>
-                  </div>
+                  {f.image ? (
+                    <img className="fcdd-feature-img" src={f.image} alt="" />
+                  ) : (
+                    <div className={`fcdd-feature-icon fcdd-feature-icon--${f.tone}`}>
+                      <span className="material-symbols-rounded">{f.icon}</span>
+                    </div>
+                  )}
                   <div className="fcdd-feature-title">{f.title}</div>
                   <div className="fcdd-feature-desc">{f.desc}</div>
                 </div>
               ))}
             </div>
           </section>
+
+          <hr className="fcdd-section-divider" />
 
           <section className="fcdd-section">
             <h2 className="fcdd-section-title">제공 데이터 항목</h2>
@@ -344,12 +396,18 @@ export default function PlannerDbProductDetail({ data }: { data: ProductDetailDa
             <div className="fcdd-datagrid">
               {data.dataFields.map((f) => (
                 <div key={f.label} className="fcdd-datafield">
-                  <span className="material-symbols-rounded">{f.icon}</span>
-                  <span>{f.label}</span>
+                  {f.image ? (
+                    <img className="fcdd-datafield-icon" src={f.image} alt="" />
+                  ) : (
+                    <span className="material-symbols-rounded">{f.icon}</span>
+                  )}
+                  <span className="fcdd-datafield-label">{f.label}</span>
                 </div>
               ))}
             </div>
           </section>
+
+          <hr className="fcdd-section-divider" />
 
           <section className="fcdd-section">
             <h2 className="fcdd-section-title">타겟 고객 분석</h2>
@@ -407,9 +465,88 @@ export default function PlannerDbProductDetail({ data }: { data: ProductDetailDa
             </div>
           </section>
 
+          {data.reviews && data.reviews.length > 0 && (
+            <section className="fcdd-section">
+              <h2 className="fcdd-section-title">이용자 후기</h2>
+              <div className="fcdd-reviews-header">
+                <div className="fcdd-reviews-rating">
+                  <img className="fcdd-reviews-star" src="/dbstore/star_ac.svg" alt="" />
+                  <span className="fcdd-reviews-avg">{data.reviewAverage?.toFixed(1)}</span>
+                  <span className="fcdd-reviews-sep" aria-hidden="true" />
+                  <span className="fcdd-reviews-total">전체 {data.reviewCount}개</span>
+                </div>
+                <button type="button" className="fcdd-reviews-sort">
+                  추천순
+                  <span className="material-symbols-rounded">expand_more</span>
+                </button>
+              </div>
+              <div className="fcdd-reviews-grid">
+                {/* prettier-ignore */}
+                {data.reviews.map((r, idx) => (
+                  <div key={idx} className="fcdd-review-card">
+                    <div className="fcdd-review-head">
+                      <span className="fcdd-review-stars" aria-hidden="true">
+                        {Array.from({ length: 5 }).map((_, i) => (
+                          <img
+                            key={i}
+                            className="fcdd-review-star"
+                            src={i < r.rating ? '/dbstore/star_ac.svg' : '/dbstore/star_un.svg'}
+                            alt=""
+                          />
+                        ))}
+                      </span>
+                      <span className="fcdd-review-rating-num">{r.rating}</span>
+                    </div>
+                    <div className="fcdd-review-meta">
+                      <span className="fcdd-review-author">{r.author}</span>
+                      <span className="fcdd-review-date">{r.date}</span>
+                    </div>
+                    <p className="fcdd-review-content">{r.content}</p>
+                    <button type="button" className="fcdd-review-more">더보기</button>
+                  </div>
+                ))}
+              </div>
+
+              {reviewTotalPages > 1 && (
+                <div className="fcn-pagination fcdd-reviews-pagination">
+                  <button
+                    className="fcn-page-btn fcn-page-btn--nav"
+                    onClick={() => setReviewPage((p) => Math.max(1, p - 1))}
+                    disabled={reviewPage === 1}
+                  >
+                    <ChevronLeftIcon />
+                  </button>
+                  {reviewPaginationPages.map((page, idx) =>
+                    page === '...' ? (
+                      <span key={`dots-${idx}`} className="fcn-page-btn fcn-page-dots">...</span>
+                    ) : (
+                      <button
+                        key={page}
+                        className={`fcn-page-btn${reviewPage === page ? ' fcn-page-btn--active' : ''}`}
+                        onClick={() => setReviewPage(page)}
+                      >
+                        {page}
+                      </button>
+                    )
+                  )}
+                  <button
+                    className="fcn-page-btn fcn-page-btn--nav"
+                    onClick={() => setReviewPage((p) => Math.min(reviewTotalPages, p + 1))}
+                    disabled={reviewPage === reviewTotalPages}
+                  >
+                    <ChevronRightIcon />
+                  </button>
+                </div>
+              )}
+            </section>
+          )}
+
+          <hr className="fcdd-section-divider" />
+
+          <h2 className="fcdd-section-title">취소 · 환불 정책</h2>
+
           <section className="fcdd-warning">
             <div className="fcdd-warning-header">
-              <span className="material-symbols-rounded">warning</span>
               구매 시 유의사항
             </div>
             <ul className="fcdd-warning-list">
@@ -433,6 +570,8 @@ export default function PlannerDbProductDetail({ data }: { data: ProductDetailDa
                 <span className="material-symbols-rounded">favorite_border</span>
               </button>
             </div>
+
+            <hr className="fcdd-purchase-divider" />
 
             <div className="fcdd-field">
               <label className="fcdd-field-label">선호 지역 선택 (옵션)</label>
@@ -484,6 +623,8 @@ export default function PlannerDbProductDetail({ data }: { data: ProductDetailDa
               <div className="fcdd-min-note">* 최소 10건부터 구매 가능</div>
             </div>
 
+            <hr className="fcdd-purchase-divider" />
+
             <div className="fcdd-total-row">
               <span className="fcdd-total-label">총 결제 금액</span>
               <span className="fcdd-total-val">{formatPrice(total)} 원</span>
@@ -492,17 +633,15 @@ export default function PlannerDbProductDetail({ data }: { data: ProductDetailDa
 
             <button className="fcdd-buy-btn" onClick={() => navigate('/planner/point-charge')}>
               바로 결제하기
-              <span className="material-symbols-rounded">arrow_forward</span>
             </button>
             <button className="fcdd-cart-btn" onClick={() => { alert('장바구니에 담았습니다.'); navigate('/planner/cart'); }}>
-              <span className="material-symbols-rounded">shopping_cart</span>
               장바구니 담기
             </button>
           </div>
 
           <div className="fcdd-bulk">
             <div className="fcdd-bulk-icon">
-              <span className="material-symbols-rounded">support_agent</span>
+              <img src="/dbstore/cs.svg" alt="" />
             </div>
             <div className="fcdd-bulk-body">
               <div className="fcdd-bulk-title">대량 구매 문의</div>
@@ -510,8 +649,7 @@ export default function PlannerDbProductDetail({ data }: { data: ProductDetailDa
                 500건 이상 구매 시 기업 할인율이 적용됩니다.
               </div>
               <button className="fcdd-bulk-link" onClick={() => navigate('/planner/inquiry')}>
-                영업팀 상담하기
-                <span className="material-symbols-rounded">arrow_forward</span>
+                영업팀 상담하기 →
               </button>
             </div>
           </div>

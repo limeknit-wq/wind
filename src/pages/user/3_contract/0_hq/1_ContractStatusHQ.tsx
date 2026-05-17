@@ -13,9 +13,6 @@ import {
 } from '../../../../components/shared/FilterField';
 import { contractApi } from '../../../../api/3_contract';
 import {
-import EmployeeSearchDialog from '../../../../components/shared/EmployeeSearchDialog';
-import type { EmployeeSearchResult } from '../../../../components/shared/EmployeeSearchDialog';
-
   LIFE_INSURANCE_OPTIONS,
   NON_LIFE_INSURANCE_OPTIONS,
   CONTRACT_STATUS_OPTIONS,
@@ -23,6 +20,8 @@ import type { EmployeeSearchResult } from '../../../../components/shared/Employe
   MANAGEMENT_TRANSFER_OPTIONS,
   EMPLOYEE_STATUS_OPTIONS,
 } from '../../../../constants/options';
+import EmployeeSearchDialog from '../../../../components/shared/EmployeeSearchDialog';
+import type { EmployeeSearchResult } from '../../../../components/shared/EmployeeSearchDialog';
 
 const SUB_TABS = ['보유계약'] as const;
 

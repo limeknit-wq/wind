@@ -108,7 +108,43 @@ useEffect(() => {
 
 응답 인터셉터가 backend wrapper를 자동 언래핑하므로 `res.data`만 사용 (루트 가이드 §API 패턴).
 
-### 4-4. 거대 페이지 분리
+### 4-4. 드롭다운 표준 (확정)
+
+FC 영역 모든 드롭다운/select는 `.fcdd-select` 스타일을 따른다 (`PlannerDbProductDetail`의 선호 지역 선택 드롭다운이 표준).
+
+**스펙:**
+- height 42, border-radius 10, padding `0 14px`
+- font: 14px / weight 500
+- 라이트: bg `#FFFFFF`, border `#DBDBDE`, text `#404040`
+- 다크: bg `#1A1C23`, border `#626468`, text `#e2e8f0`
+- 우측에 chevron-down 아이콘, 열렸을 때 180도 회전
+- 메뉴: 부모와 같은 bg/border, 4px gap below trigger, `box-shadow: 0 12px 32px rgba(0,0,0,0.35)`
+- 메뉴 옵션: 14/500, hover bg 살짝, active = `var(--accent-light)` bg + `var(--accent)` text + weight 600
+
+```tsx
+// ✅ FC 드롭다운 사용 패턴
+<button className={`fcdd-select${open ? ' open' : ''}`} onClick={() => setOpen(v => !v)}>
+  <span>{value}</span>
+  <span className="material-symbols-rounded">expand_more</span>
+</button>
+{open && (
+  <div className="fcdd-select-menu">
+    {options.map(opt => (
+      <button
+        key={opt}
+        className={`fcdd-select-opt${opt === value ? ' active' : ''}`}
+        onClick={() => { setValue(opt); setOpen(false); }}
+      >
+        {opt}
+      </button>
+    ))}
+  </div>
+)}
+```
+
+기존에 native `<select>` 또는 다른 커스텀 드롭다운을 쓰는 FC 화면은 점진적으로 이 패턴으로 교체할 것.
+
+### 4-5. 거대 페이지 분리
 한 파일이 ~500줄을 넘으면 모달/패널/카드를 별도 파일로 추출하세요. 권장 위치:
 
 ```
