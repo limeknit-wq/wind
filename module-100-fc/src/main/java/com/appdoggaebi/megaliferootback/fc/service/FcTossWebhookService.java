@@ -4,8 +4,8 @@ import com.appdoggaebi.megaliferootback.fc.domain.entity.FcPayment;
 import com.appdoggaebi.megaliferootback.fc.domain.entity.FcPaymentPurpose;
 import com.appdoggaebi.megaliferootback.fc.domain.entity.FcPaymentStatus;
 import com.appdoggaebi.megaliferootback.fc.domain.entity.FcWebhookHistory;
-import com.appdoggaebi.megaliferootback.fc.repository.FcPaymentRepository;
-import com.appdoggaebi.megaliferootback.fc.repository.FcWebhookHistoryRepository;
+import com.appdoggaebi.megaliferootback.fc.repository.FcPaymentQdslRepository;
+import com.appdoggaebi.megaliferootback.fc.repository.FcWebhookHistoryQdslRepository;
 import com.appdoggaebi.megaliferootback.fc.domain.entity.FcPointLedgerType;
 import com.appdoggaebi.megaliferootback.fc.repository.FcPointLedgerQdslRepository;
 import com.appdoggaebi.megaliferootback.fc.service.FcPointService;
@@ -42,8 +42,8 @@ public class FcTossWebhookService {
 
     private static final Logger log = LoggerFactory.getLogger(FcTossWebhookService.class);
 
-    private final FcPaymentRepository paymentRepository;
-    private final FcWebhookHistoryRepository historyRepository;
+    private final FcPaymentQdslRepository paymentRepository;
+    private final FcWebhookHistoryQdslRepository historyRepository;
     private final FcPointService pointService;
     private final FcPointLedgerQdslRepository ledgerRepository;
     private final ObjectMapper mapper = new ObjectMapper();
