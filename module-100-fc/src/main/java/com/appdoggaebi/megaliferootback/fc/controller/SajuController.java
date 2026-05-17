@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/api/v1/planner/ai/saju")
+@RequestMapping("/api/v1/fc/ai/saju")
 public class SajuController {
 
     private final SajuService service;

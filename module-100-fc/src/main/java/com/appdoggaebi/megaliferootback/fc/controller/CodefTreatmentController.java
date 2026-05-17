@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/api/v1/planner/codef/treatment")
+@RequestMapping("/api/v1/fc/codef/treatment")
 public class CodefTreatmentController {
 
     private final CodefTreatmentService service;

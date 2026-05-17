@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/api/v1/planner/route")
+@RequestMapping("/api/v1/fc/route")
 public class RouteOptimizeController {
 
     private final RouteOptimizeService service;

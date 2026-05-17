@@ -18,7 +18,7 @@ import java.util.Map;
  * NHIS 묶음 호출 컨트롤러 — 진료/투약 + 건강검진 + 건강나이를 한 번 인증으로.
  */
 @RestController
-@RequestMapping("/api/v1/planner/codef/nhis-bundle")
+@RequestMapping("/api/v1/fc/codef/nhis-bundle")
 public class CodefNhisBundleController {
 
     private final CodefNhisBundleService service;
