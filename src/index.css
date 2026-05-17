@@ -17467,20 +17467,38 @@ input.has-value {
  * Education Detail (fced-)
  * ============================================================ */
 .fced-page {
-  padding: 24px 36px 40px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
 }
 .fced-layout {
-  display: flex;
-  gap: 32px;
-  max-width: 1098px;
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 36px;
+  padding: 28px 32px 96px;
+  align-items: start;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
 }
 .fced-main {
-  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
   min-width: 0;
+  align-self: start;
 }
 .fced-sidebar {
-  width: 345px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 340px;
   flex-shrink: 0;
+  position: sticky;
+  top: 28px;
+  align-self: start;
 }
 
 /* Hero */
@@ -25587,7 +25605,7 @@ input.has-value {
  * 대시보드 — 서울시 가산동 날씨 카드 (Row 레이아웃)
  * ============================================================ */
 .pd-hero-stat--weather {
-  /* 아이콘만 따로 hide — 위에서 absolute icon은 안 쓰니까 */
+  gap: 12px;
 }
 .pd-hero-stat--weather .pd-hero-stat-icon { display: none; }
 .pd-weather-row {
