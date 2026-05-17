@@ -16833,19 +16833,19 @@ input.has-value {
  * Education Detail (fced-)
  * ============================================================ */
 .fced-page {
-  padding: 36px 45px;
+  padding: 24px 36px 40px;
 }
 .fced-layout {
   display: flex;
   gap: 32px;
-  max-width: 1080px;
+  max-width: 1098px;
 }
 .fced-main {
   flex: 1;
   min-width: 0;
 }
 .fced-sidebar {
-  width: 339px;
+  width: 345px;
   flex-shrink: 0;
 }
 
@@ -17502,7 +17502,7 @@ input.has-value {
 
 /* ── 비슷한 강의 ── */
 .fced-similar {
-  max-width: 1080px;
+  max-width: 1098px;
   margin-top: 40px;
   padding-bottom: 40px;
 }
@@ -22875,7 +22875,8 @@ input.has-value {
 [data-theme="light"] .fced-tab { color: #696969; }
 [data-theme="light"] .fced-tab:hover { color: #1C1C1C; }
 [data-theme="light"] .fced-tab--active {
-  color: #FF7033;
+  color: #1C1C1C;
+  font-weight: 600;
   border-bottom-color: #FF7033;
 }
 [data-theme="light"] .fced-tab-badge {
@@ -22978,13 +22979,13 @@ input.has-value {
 }
 [data-theme="light"] .fced-btn-buy:hover { background: #E55F25; }
 [data-theme="light"] .fced-btn-cart {
-  background: #FFFFFF;
+  background: rgba(255, 194, 151, 0.2);
   color: #FF7033;
-  border: 1px solid #FFA448;
+  border: none;
+  font-weight: 500;
 }
 [data-theme="light"] .fced-btn-cart:hover {
-  background: rgba(255, 158, 22, 0.08);
-  border-color: #FF7033;
+  background: rgba(255, 194, 151, 0.32);
 }
 [data-theme="light"] .fced-divider { background: #E3E3E3; }
 [data-theme="light"] .fced-action-btn {
@@ -23038,9 +23039,10 @@ input.has-value {
   background: #F1F1F1;
   color: #696969;
 }
-[data-theme="light"] .fced-enterprise-title { color: #1C1C1C; }
+[data-theme="light"] .fced-enterprise-title { color: #404040; }
 [data-theme="light"] .fced-enterprise-desc { color: #989898; }
-[data-theme="light"] .fced-enterprise-cta { color: #FF7033; }
+[data-theme="light"] .fced-enterprise-cta { color: #989898; }
+[data-theme="light"] .fced-enterprise-cta:hover { color: #1C1C1C; text-decoration: underline; }
 
 /* 비슷한 강의 */
 [data-theme="light"] .fced-similar-title { color: #1C1C1C; }
@@ -24116,4 +24118,418 @@ input.has-value {
 [data-theme="light"] .fcs-sidebar-toggle:hover {
   background: #F5F5F5;
   color: #1C1C1C;
+}
+
+/* ============================================================
+ * 대시보드 5개 섹션 — Figma 매칭 (Row 3 / Row 4)
+ * ============================================================ */
+
+/* 주요 소식 & 공지사항 — featured 카드 (썸네일 + 본문) */
+[data-theme="light"] .pd-news-featured {
+  display: flex;
+  flex-direction: column;
+  background: #FFFFFF;
+  border: 1px solid #E3E3E3;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+[data-theme="light"] .pd-news-featured-thumb {
+  position: relative;
+  width: 100%;
+  height: 160px;
+  background: linear-gradient(135deg, #FFD9C2 0%, #FFA76A 100%);
+}
+[data-theme="light"] .pd-news-featured-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: inline-flex;
+  align-items: center;
+  height: 19px;
+  padding: 0 8px;
+  border-radius: 4px;
+  background: #FF7033;
+  color: #FFFFFF;
+  font-size: 11px;
+  font-weight: 700;
+}
+[data-theme="light"] .pd-news-featured-body { padding: 12px; }
+[data-theme="light"] .pd-news-featured-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #1C1C1C;
+  white-space: pre-line;
+  line-height: 22px;
+  margin-bottom: 6px;
+}
+[data-theme="light"] .pd-news-featured-desc {
+  font-size: 13px;
+  color: #696969;
+  margin-bottom: 8px;
+}
+[data-theme="light"] .pd-news-featured-date {
+  font-size: 13px;
+  color: #989898;
+}
+
+/* News list items */
+[data-theme="light"] .pd-news-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid #F1F1F1;
+}
+[data-theme="light"] .pd-news-item:last-child { border-bottom: none; }
+[data-theme="light"] .pd-news-tag {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  height: 19px;
+  padding: 0 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+}
+[data-theme="light"] .pd-news-tag--news { background: rgba(59, 130, 246, 0.12); color: #3B82F6; }
+[data-theme="light"] .pd-news-tag--edu { background: rgba(34, 197, 94, 0.12); color: #22C55E; }
+[data-theme="light"] .pd-news-tag--event { background: rgba(168, 85, 247, 0.12); color: #A855F7; }
+[data-theme="light"] .pd-news-tag--soft { background: #F1F1F1; color: #696969; }
+[data-theme="light"] .pd-news-item-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+[data-theme="light"] .pd-news-item-title {
+  font-size: 14px;
+  font-weight: 500;
+  color: #1C1C1C;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+[data-theme="light"] .pd-news-item-meta {
+  font-size: 12px;
+  color: #989898;
+}
+
+/* DB 사용 현황 — 도넛 + 총 할당 + 진행 상태 */
+[data-theme="light"] .pd-db-body {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 0 12px;
+}
+[data-theme="light"] .pd-donut-svg {
+  width: 140px;
+  height: 140px;
+  flex-shrink: 0;
+}
+[data-theme="light"] .pd-db-total {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+[data-theme="light"] .pd-db-total-label {
+  font-size: 13px;
+  color: #696969;
+}
+[data-theme="light"] .pd-db-total-row {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+}
+[data-theme="light"] .pd-db-total-value {
+  font-size: 24px;
+  font-weight: 600;
+  color: #1C1C1C;
+}
+[data-theme="light"] .pd-db-total-unit {
+  font-size: 16px;
+  color: #1C1C1C;
+}
+[data-theme="light"] .pd-db-total-delta {
+  margin-left: 8px;
+  display: inline-flex;
+  align-items: center;
+  height: 19px;
+  padding: 0 8px;
+  border-radius: 99px;
+  background: rgba(49, 174, 90, 0.15);
+  color: #22C584;
+  font-size: 11px;
+  font-weight: 600;
+}
+[data-theme="light"] .pd-db-foot {
+  display: flex;
+  gap: 24px;
+  padding-top: 12px;
+  border-top: 1px solid #F1F1F1;
+}
+[data-theme="light"] .pd-db-foot-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+[data-theme="light"] .pd-db-foot-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 99px;
+}
+[data-theme="light"] .pd-db-foot-dot--orange { background: #FF7033; }
+[data-theme="light"] .pd-db-foot-dot--gray { background: #C7C7C7; }
+[data-theme="light"] .pd-db-foot-label { font-size: 13px; color: #696969; }
+[data-theme="light"] .pd-db-foot-value {
+  margin-left: 4px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #1C1C1C;
+}
+
+/* 추천 보험 상품 — chips + 강조 카드 */
+[data-theme="light"] .pd-prod-chips {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+[data-theme="light"] .pd-prod-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 99px;
+  background: #FFFFFF;
+  border: 1px solid #E3E3E3;
+  color: #696969;
+  font-size: 14px;
+  font-weight: 500;
+}
+[data-theme="light"] .pd-prod-chip.is-active {
+  background: #FF7033;
+  border-color: #FF7033;
+  color: #FFFFFF;
+  font-weight: 700;
+}
+[data-theme="light"] .pd-prod-feature {
+  position: relative;
+  padding: 20px 18px 16px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #FFFFFF 0%, #FFF6EF 100%);
+  border: 1px solid #FFE0CB;
+  overflow: hidden;
+}
+[data-theme="light"] .pd-prod-feature-icon {
+  position: absolute;
+  right: -10px;
+  top: -22px;
+  color: #FFB582;
+  opacity: 0.45;
+  pointer-events: none;
+}
+[data-theme="light"] .pd-prod-feature-badge {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 10px;
+  border-radius: 99px;
+  background: rgba(255, 112, 51, 0.12);
+  color: #FF7033;
+  font-family: 'Noto Sans KR', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+[data-theme="light"] .pd-prod-feature-title {
+  font-family: 'Noto Sans KR', sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: #1C1C1C;
+  line-height: 25px;
+  margin-bottom: 6px;
+}
+[data-theme="light"] .pd-prod-feature-desc {
+  font-size: 12px;
+  color: #696969;
+  line-height: 17px;
+  white-space: pre-line;
+  margin-bottom: 14px;
+}
+[data-theme="light"] .pd-prod-feature-cta {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  padding: 0 18px;
+  border: none;
+  border-radius: 99px;
+  background: #FFFFFF;
+  border: 1px solid #FFA448;
+  color: #FF7033;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+[data-theme="light"] .pd-prod-feature-cta:hover { background: rgba(255, 158, 22, 0.08); }
+
+/* 추천 교육 영상 — 풀 포스터 썸네일 + 본문 */
+[data-theme="light"] .pd-video-card {
+  background: #FFFFFF;
+  border: 1px solid #E3E3E3;
+  border-radius: 12px;
+  overflow: hidden;
+}
+[data-theme="light"] .pd-video-thumb {
+  position: relative;
+  width: 100%;
+  height: 210px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 24px 28px;
+}
+[data-theme="light"] .pd-video-poster-eyebrow {
+  display: inline-block;
+  background: #FF7033;
+  color: #FFFFFF;
+  font-family: 'Paperlogy', 'Pretendard', sans-serif;
+  font-size: 17px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 4px;
+  width: fit-content;
+  margin-bottom: 12px;
+}
+[data-theme="light"] .pd-video-poster-headline {
+  font-family: 'Paperlogy', 'Pretendard', sans-serif;
+  font-size: 30px;
+  font-weight: 700;
+  color: #1C1C1C;
+  line-height: 1.2;
+  white-space: pre-line;
+}
+[data-theme="light"] .pd-video-info {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+[data-theme="light"] .pd-video-tags { display: flex; gap: 6px; margin-bottom: 4px; }
+[data-theme="light"] .pd-video-tag-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 19px;
+  padding: 0 8px;
+  border-radius: 4px;
+  background: rgba(207, 207, 207, 0.2);
+  color: #696969;
+  font-size: 11px;
+  font-weight: 600;
+}
+[data-theme="light"] .pd-video-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #1C1C1C;
+  line-height: 22px;
+}
+[data-theme="light"] .pd-video-desc {
+  font-size: 14px;
+  color: #696969;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+[data-theme="light"] .pd-video-instructor {
+  font-size: 14px;
+  color: #989898;
+}
+
+/* DB 스토어 — 포인트 + 충전 + 4 items */
+[data-theme="light"] .pd-dbs-point {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 16px;
+  background: #F8F9FA;
+  border: 1px solid #E3E3E3;
+  border-radius: 8px;
+  margin-bottom: 16px;
+}
+[data-theme="light"] .pd-dbs-point-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+[data-theme="light"] .pd-dbs-point-label {
+  font-size: 13px;
+  color: #696969;
+}
+[data-theme="light"] .pd-dbs-point-value {
+  font-size: 14px;
+  font-weight: 700;
+  color: #1C1C1C;
+}
+[data-theme="light"] .pd-dbs-point-charge {
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 99px;
+  background: #FF7033;
+  color: #FFFFFF;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+[data-theme="light"] .pd-dbs-point-charge:hover { background: #E55F25; }
+[data-theme="light"] .pd-dbs-list {
+  display: flex;
+  flex-direction: column;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+[data-theme="light"] .pd-dbs-item {
+  padding: 14px 0;
+  border-bottom: 1px solid #F1F1F1;
+}
+[data-theme="light"] .pd-dbs-item:last-child { border-bottom: none; }
+[data-theme="light"] .pd-dbs-item-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+[data-theme="light"] .pd-dbs-item-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #1C1C1C;
+}
+[data-theme="light"] .pd-dbs-item-tag {
+  font-weight: 600;
+}
+[data-theme="light"] .pd-dbs-item-tag--new { color: #FF7033; }
+[data-theme="light"] .pd-dbs-item-tag--update { color: #3B82F6; }
+[data-theme="light"] .pd-dbs-item-tag--reco { color: #22C55E; }
+[data-theme="light"] .pd-dbs-item-meta {
+  font-size: 13px;
+  color: #989898;
+  flex-shrink: 0;
+}
+[data-theme="light"] .pd-dbs-item-desc {
+  font-size: 13px;
+  color: #696969;
+  white-space: pre-line;
 }

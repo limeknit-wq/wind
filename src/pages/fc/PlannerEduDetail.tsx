@@ -404,7 +404,7 @@ export default function PlannerEduDetail() {
             </div>
 
             <div className="fced-purchase-btns">
-              <button className="fced-btn-buy" onClick={() => navigate('/planner/cart')}>바로 구매하기</button>
+              <button className="fced-btn-buy" onClick={() => navigate('/planner/cart')}>바로 결제하기</button>
               <button className="fced-btn-cart">장바구니 담기</button>
             </div>
 
