@@ -45,18 +45,37 @@
 - 도메인 모듈 의존성(`module-2-hr`, `module-3-contract`, `module-5-commission` 등)은 **필요 시점에 추가**
 - 패키지 베이스: `com.appdoggaebi.megaliferootback.fc.*`
 
+## 폴더 구조 (2026-05-17 hr식 레이어 우선 평탄화)
+```
+fc/
+├── controller/     (모든 @RestController)
+├── service/        (모든 @Service + *Specifications)
+├── repository/     (JpaRepository 인터페이스, 현재 9개 — Qdsl 전환 예정)
+├── external/       (외부 API 클라이언트: Toss/Codef/Kakao/Tmap/Juso/Gemini)
+├── domain/
+│   ├── entity/     (JPA Entity + 도메인 enum, 도메인명 접두사: FcNotice, FcInquiry, FcPayment, FcPoint*)
+│   ├── dto/        (Request/Input/Context — 입력 측)
+│   └── response/   (Response/Result/Detail/Item — 출력 측)
+├── config/         (@Configuration + *Properties)
+├── security/       (@CurrentFcUser/@CurrentEmployeeCode + Resolver + FcJwtParser)
+└── common/         (FcApiResponse, FcExceptionHandler, FcS3CommonService)
+```
+- **도메인별 하위 폴더 없음** — 클래스명 접두사(`FcNotice*`, `FcInquiry*` 등)로 도메인 구분
+- 외부 API 도메인(Codef*/Address*/Route*/Saju*)은 `Fc` 접두사 미사용 — 외부 시스템임을 명시
+- 컨벤션 참조: `module-2-hr` (레이어 우선, 평탄)
+
 ## 구현 현황
-- **공지사항** (`fc/notice/*`): CRUD + multipart 첨부 (S3) + 개별/zip 다운로드, fc-admin만 쓰기
-- **1:1 문의** (`fc/inquiry/*`): CRUD + multipart 이미지 + admin 답변 (POST/PUT/DELETE) + 다운로드. 일반 FC는 본인 글만, 권한 없을 땐 **404로 존재 자체 은닉**
-- **결제·포인트** (`fc/payment/*`, `fc/point/*`): 토스페이먼츠 결제위젯 v2 + Core API v1
+- **공지사항** (`FcNotice*`): CRUD + multipart 첨부 (S3) + 개별/zip 다운로드, fc-admin만 쓰기
+- **1:1 문의** (`FcInquiry*`): CRUD + multipart 이미지 + admin 답변 (POST/PUT/DELETE) + 다운로드. 일반 FC는 본인 글만, 권한 없을 땐 **404로 존재 자체 은닉**
+- **결제·포인트** (`FcPayment*`, `FcPoint*`): 토스페이먼츠 결제위젯 v2 + Core API v1
   - PointCharge 플로우 완성(카드/간편결제/가상계좌/계좌이체), 가상계좌 웹훅 입금 처리 포함
   - 보안: amount 변조 방지(prepare vs confirm 비교), orderId UNIQUE+비관적 락, Idempotency-Key=orderId
   - 라이브 전환: 운영은 SSM `/megalife/beta/toss/*` 값만 교체, 로컬은 `secrets-fc.yml` + `.env.local` 의 `VITE_TOSS_CLIENT_KEY` (코드 변경 0건)
   - 자세한 흐름/체크리스트: 메모리 `reference_fc_payment_pattern.md`
 - **공통 인프라**:
-  - `fc/security/*` — `@CurrentFcUser` 파라미터 어노테이션 + `FcUserContext`(noEmp, authority, isAdmin) + Resolver
-  - `fc/common/FcApiResponse` — `{result, message, content, totalElements?, totalPages?, currentPage?}` 래퍼 (프론트 인터셉터가 언래핑)
-  - `fc/common/FcS3CommonService` — keyPrefix로 도메인별 S3 분리(`notice/`, `inquiry/`)
+  - `security/` — `@CurrentFcUser` 파라미터 어노테이션 + `FcUserContext`(noEmp, authority, isAdmin) + Resolver
+  - `common/FcApiResponse` — `{result, message, content, totalElements?, totalPages?, currentPage?}` 래퍼 (프론트 인터셉터가 언래핑)
+  - `common/FcS3CommonService` — keyPrefix로 도메인별 S3 분리(`notice/`, `inquiry/`)
 - 엔드포인트 prefix: **`/api/v1/fc/*`** (당초 후보 `/api/v1/planner/*`는 채택 안 함)
 - multipart/S3/권한 함정 메모: `~/.claude/.../memory/reference_fc_multipart_s3.md` 필독
 - **운영 시크릿은 SSM Parameter Store(`/megalife/beta/*`)에 일원화** — CODEF/Gemini/Maps/Toss 모두 SSM. 로컬은 `secrets-fc.yml`(gitignored). 자세한 매핑: 메모리 `reference_ssm_secrets_management.md`
