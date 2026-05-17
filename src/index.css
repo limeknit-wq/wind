@@ -15478,6 +15478,198 @@ input.has-value {
 .fcst-fontsize-label--md { font-size: 18px; font-weight: 600; }
 .fcst-fontsize-label--lg { font-size: 22px; font-weight: 400; }
 
+/* ============================================================
+ * 환경 설정 — 라이트 모드 (Figma 매칭)
+ * ============================================================ */
+[data-theme="light"] .fcst-page { background: #F8F9FA; }
+[data-theme="light"] .fcst-content { background: #F8F9FA; }
+
+[data-theme="light"] .fcst-title { color: #1C1C1C; }
+[data-theme="light"] .fcst-subtitle { color: #989898; font-family: 'Pretendard', sans-serif; font-size: 16px; font-weight: 400; }
+
+[data-theme="light"] .fcst-tabs { border-bottom-color: #E3E3E3; gap: 24px; }
+[data-theme="light"] .fcst-tab { color: #989898; font-weight: 500; padding: 6px 8px; }
+[data-theme="light"] .fcst-tab:hover { color: #1C1C1C; }
+[data-theme="light"] .fcst-tab--active { color: #1C1C1C; font-weight: 700; border-bottom-color: #FF7033; }
+
+[data-theme="light"] .fcst-cards { gap: 24px; }
+[data-theme="light"] .fcst-card {
+  background: #FFFFFF;
+  border: 1px solid #E3E3E3;
+  border-radius: 16px;
+  padding: 24px;
+  gap: 24px;
+}
+[data-theme="light"] .fcst-card-title { color: #1C1C1C; font-size: 18px; font-weight: 600; line-height: 25px; }
+
+[data-theme="light"] .fcst-profile-header { gap: 28px; }
+[data-theme="light"] .fcst-profile-name { color: #1C1C1C; font-size: 18px; font-weight: 700; line-height: 21px; }
+[data-theme="light"] .fcst-profile-dept { color: #404040; font-size: 14px; font-weight: 400; }
+[data-theme="light"] .fcst-profile-bio { color: #1C1C1C; font-size: 15px; font-weight: 400; line-height: 21px; margin-top: 22px; }
+[data-theme="light"] .fcst-avatar-edit { background: #FF7033; border-color: #FFFFFF; }
+
+[data-theme="light"] .fcst-form-label { color: #696969; font-size: 14px; font-weight: 500; }
+[data-theme="light"] .fcst-form-input {
+  background: #FFFFFF;
+  border: 1px solid #E3E3E3;
+  border-radius: 6px;
+  color: #1C1C1C;
+  height: 40px;
+  font-size: 15px;
+  font-weight: 500;
+  padding: 0 14px;
+}
+[data-theme="light"] .fcst-form-input::placeholder { color: #989898; font-weight: 400; }
+[data-theme="light"] .fcst-form-input:focus {
+  border-color: #FF7033;
+  box-shadow: 0 0 0 3px rgba(255, 112, 51, 0.12);
+}
+[data-theme="light"] .fcst-form-textarea {
+  height: auto;
+  min-height: 40px;
+  padding: 10px 14px;
+  line-height: 20px;
+}
+
+[data-theme="light"] .fcst-btn-cancel {
+  background: rgba(255, 194, 151, 0.2);
+  color: #FF7033;
+  font-size: 16px;
+  font-weight: 500;
+  border-radius: 10px;
+}
+[data-theme="light"] .fcst-btn-cancel:hover { background: rgba(255, 194, 151, 0.35); }
+[data-theme="light"] .fcst-btn-save {
+  background: #FF7033;
+  color: #FFFFFF;
+  font-size: 16px;
+  font-weight: 700;
+  border-radius: 10px;
+}
+[data-theme="light"] .fcst-btn-save:hover { background: #E55F25; }
+
+/* 비밀번호 변경 카드의 input — Figma에서 placeholder bg가 살짝 회색 */
+[data-theme="light"] .fcst-card--password .fcst-form-input { background: #F8F9FA; }
+
+/* ── 결제 및 자산 관리 라이트 모드 ── */
+[data-theme="light"] .fcst-left-col { gap: 24px; }
+[data-theme="light"] .fcst-balance-amount { color: #1C1C1C; font-size: 36px; font-weight: 600; }
+[data-theme="light"] .fcst-btn-charge {
+  background: #FF7033;
+  color: #FFFFFF;
+  font-size: 16px;
+  font-weight: 700;
+  border-radius: 8px;
+}
+[data-theme="light"] .fcst-btn-charge:hover { background: #E55F25; }
+[data-theme="light"] .fcst-btn-history {
+  background: transparent;
+  color: #FF7033;
+  font-size: 16px;
+  font-weight: 500;
+  border: none;
+}
+[data-theme="light"] .fcst-btn-history:hover { background: rgba(255, 112, 51, 0.08); }
+[data-theme="light"] .fcst-btn-outline-sm {
+  background: #FFFFFF;
+  border: 1px solid #E3E3E3;
+  color: #1C1C1C;
+  font-size: 15px;
+  font-weight: 500;
+}
+[data-theme="light"] .fcst-btn-outline-sm:hover { background: #F5F5F5; }
+[data-theme="light"] .fcst-icon-btn-sm {
+  background: #F8F9FA;
+  color: #696969;
+}
+[data-theme="light"] .fcst-icon-btn-sm:hover { background: #EDEEEF; color: #1C1C1C; }
+
+/* 카드는 다크 그라디언트 유지 (Figma 동일) */
+[data-theme="light"] .fcst-creditcard-add {
+  border: 1px dashed #DBDBDE;
+  color: #989898;
+}
+[data-theme="light"] .fcst-creditcard-add:hover { border-color: #FF7033; color: #FF7033; }
+
+/* 결제 내역 chips */
+[data-theme="light"] .fcst-pay-chip {
+  background: #FFFFFF;
+  border: 1px solid #E3E3E3;
+  color: #404040;
+  font-size: 16px;
+  font-weight: 500;
+}
+[data-theme="light"] .fcst-pay-chip:hover { background: #F5F5F5; color: #1C1C1C; }
+[data-theme="light"] .fcst-pay-chip--active {
+  background: #1C1C1C;
+  border-color: #1C1C1C;
+  color: #FFFFFF;
+  font-weight: 700;
+}
+[data-theme="light"] .fcst-pay-chip--active:hover { background: #333333; }
+
+/* 결제 내역 item */
+[data-theme="light"] .fcst-pay-item {
+  background: #FFFFFF;
+  border: 1px solid #E3E3E3;
+}
+[data-theme="light"] .fcst-pay-item:hover { background: #F8F9FA; }
+[data-theme="light"] .fcst-pay-name { color: #1C1C1C; font-weight: 400; }
+[data-theme="light"] .fcst-pay-date { color: #404040; }
+[data-theme="light"] .fcst-pay-status { color: #404040; }
+[data-theme="light"] .fcst-pay-amount { color: #1C1C1C; font-weight: 600; }
+[data-theme="light"] .fcst-pay-arrow { color: #696969; }
+[data-theme="light"] .fcst-pay-more button { color: #1C1C1C; font-size: 16px; font-weight: 500; }
+[data-theme="light"] .fcst-pay-more button:hover { background: #F5F5F5; }
+
+/* ── 앱 환경 설정 라이트 모드 ── */
+[data-theme="light"] .fcst-notif-item {
+  background: #F8F9FA;
+  border: 1px solid #E3E3E3;
+}
+[data-theme="light"] .fcst-notif-title { color: #404040; font-size: 16px; font-weight: 500; }
+[data-theme="light"] .fcst-notif-desc { color: #989898; font-size: 14px; font-weight: 400; }
+
+/* Toggle: ON = 테마 컬러 (FF7033 in light) */
+[data-theme="light"] .fcst-toggle-track { background: #DBDBDE; }
+[data-theme="light"] .fcst-toggle input:checked + .fcst-toggle-track { background: #FF7033; }
+
+/* 화면 설정 섹션 */
+[data-theme="light"] .fcst-display-section {
+  background: #F8F9FA;
+  border: 1px solid #E3E3E3;
+}
+[data-theme="light"] .fcst-display-label { color: #404040; font-size: 16px; font-weight: 500; }
+
+/* 테마 옵션 카드 */
+[data-theme="light"] .fcst-theme-opt {
+  background: #FFFFFF;
+  border: 1px solid #E3E3E3;
+}
+[data-theme="light"] .fcst-theme-opt:hover { border-color: #FF7033; }
+[data-theme="light"] .fcst-theme-opt--active {
+  background: rgba(255, 112, 51, 0.06);
+  border-color: #FF7033;
+}
+[data-theme="light"] .fcst-theme-opt-name { color: #1C1C1C; font-size: 16px; font-weight: 500; }
+[data-theme="light"] .fcst-theme-opt-desc { color: #989898; font-size: 14px; font-weight: 400; }
+[data-theme="light"] .fcst-theme-radio { border-color: #DBDBDE; }
+[data-theme="light"] .fcst-theme-radio--checked { border-color: #FF7033; }
+[data-theme="light"] .fcst-theme-radio--checked::after { background: #FF7033; }
+
+/* 글자 크기 슬라이더 */
+[data-theme="light"] .fcst-fontsize-icon { color: #1C1C1C; }
+[data-theme="light"] .fcst-fontsize-slider { background: #E3E3E3; }
+[data-theme="light"] .fcst-fontsize-slider::-webkit-slider-thumb {
+  background: #FF7033;
+  border-color: #FFFFFF;
+}
+[data-theme="light"] .fcst-fontsize-slider::-moz-range-thumb {
+  background: #FF7033;
+  border-color: #FFFFFF;
+}
+[data-theme="light"] .fcst-fontsize-labels { color: #1C1C1C; }
+
 /* Responsive */
 @media (max-width: 860px) {
   .fcst-cards { grid-template-columns: 1fr; }
