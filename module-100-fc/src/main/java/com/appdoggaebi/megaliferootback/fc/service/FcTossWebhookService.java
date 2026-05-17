@@ -7,7 +7,7 @@ import com.appdoggaebi.megaliferootback.fc.domain.entity.FcWebhookHistory;
 import com.appdoggaebi.megaliferootback.fc.repository.FcPaymentRepository;
 import com.appdoggaebi.megaliferootback.fc.repository.FcWebhookHistoryRepository;
 import com.appdoggaebi.megaliferootback.fc.domain.entity.FcPointLedgerType;
-import com.appdoggaebi.megaliferootback.fc.repository.FcPointLedgerRepository;
+import com.appdoggaebi.megaliferootback.fc.repository.FcPointLedgerQdslRepository;
 import com.appdoggaebi.megaliferootback.fc.service.FcPointService;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -45,7 +45,7 @@ public class FcTossWebhookService {
     private final FcPaymentRepository paymentRepository;
     private final FcWebhookHistoryRepository historyRepository;
     private final FcPointService pointService;
-    private final FcPointLedgerRepository ledgerRepository;
+    private final FcPointLedgerQdslRepository ledgerRepository;
     private final ObjectMapper mapper = new ObjectMapper();
 
     /**
