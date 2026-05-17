@@ -5331,7 +5331,7 @@ input.has-value {
   font-weight: 600;
   background: transparent;
   border: 1px solid #CACACA;
-  border-radius: 2px;
+  border-radius: 3px;
   color: #404040;
   cursor: pointer;
 }
@@ -21233,7 +21233,7 @@ input.has-value {
   border-bottom: 1px solid var(--fc-border-divider);
   flex-shrink: 0;
   position: relative;
-  overflow: hidden;
+  overflow: visible;
 }
 
 .fc-topbar-breadcrumb {
@@ -21304,7 +21304,7 @@ input.has-value {
   align-items: center;
   position: relative;
   z-index: 1;
-  gap: 16px;
+  gap: 8px;
 }
 
 .fc-topbar-search-wrap {
@@ -21382,7 +21382,7 @@ input.has-value {
 }
 
 .fc-topbar-icon-btn + .fc-topbar-icon-btn {
-  margin-left: -8px;
+  margin-left: 0;
 }
 
 .fc-topbar-icon-btn:hover {
@@ -21913,12 +21913,17 @@ input.has-value {
 .fc-modal--lg { width: 720px; }
 .fc-modal--xl { width: 1080px; }
 
+/* ── FC 공통 팝업/모달 헤더 (모든 팝업에서 동일 포맷 사용) ──
+ * - 패딩: 20 (위/아래) · 24 (좌/우)
+ * - 타이틀: 20 Bold, 라이트 #1C1C1C / 다크 #FFFFFF
+ * - X 닫기: 24×24, 라이트 #1C1C1C / 다크 #FFFFFF
+ * - 디바이더(border-bottom): 라이트 #E3E3E3 / 다크 #2c2d33 */
 .fc-modal-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 18px 24px;
-  border-bottom: 1px solid #464651;     /* 풀너비 구분선 */
+  padding: 20px 24px;
+  border-bottom: 1px solid #2c2d33;
   flex-shrink: 0;
 }
 
@@ -21938,13 +21943,13 @@ input.has-value {
   border: none;
   border-radius: 6px;
   background: transparent;
-  color: var(--text-muted);
+  color: #ffffff;
   cursor: pointer;
   padding: 0;
   transition: background 0.15s;
 }
 
-.fc-modal-close:hover { background: var(--fc-surface-overlay-1); }
+.fc-modal-close:hover { background: rgba(255, 255, 255, 0.06); }
 
 .fc-modal-body {
   padding: 24px;
@@ -23908,10 +23913,9 @@ input.has-value {
   border-bottom-color: #E3E3E3;
 }
 [data-theme="light"] .fc-modal-title { color: #1C1C1C; }
-[data-theme="light"] .fc-modal-close { color: #696969; }
+[data-theme="light"] .fc-modal-close { color: #1C1C1C; }
 [data-theme="light"] .fc-modal-close:hover {
   background: #F5F5F5;
-  color: #1C1C1C;
 }
 
 /* 고객 등록 폼 */
@@ -25013,3 +25017,226 @@ input.has-value {
 [data-theme="dark"] .pd-body { scrollbar-color: rgba(255,255,255,0.12) transparent; }
 [data-theme="dark"] .pd-body::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.12); }
 [data-theme="dark"] .pd-body::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.2); }
+
+/* ============================================================
+ * 알림 팝업 (fc-notif-) — 헤더 알림 버튼 클릭 시 스택 애니메이션
+ * ============================================================ */
+.fc-topbar-notif-wrap {
+  position: relative;
+  display: inline-flex;
+}
+.fc-notif-popup {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: 440px;
+  max-height: 540px;
+  background: #FFFFFF;
+  border: 1px solid #E3E3E3;
+  border-radius: 16px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.12);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  z-index: 1000;
+  transform-origin: top right;
+  animation: fcNotifIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes fcNotifIn {
+  from { opacity: 0; transform: translateY(-8px) scale(0.96); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+.fc-notif-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px;
+  border-bottom: 1px solid #E3E3E3;
+}
+.fc-notif-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: #1C1C1C;
+  margin: 0;
+}
+.fc-notif-close {
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  font-size: 24px;
+  line-height: 1;
+  color: #1C1C1C;
+  cursor: pointer;
+  border-radius: 6px;
+  padding: 0;
+}
+.fc-notif-close:hover { background: #F5F5F5; }
+.fc-notif-filterbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 18px;
+  border-bottom: 1px solid #F1F1F1;
+}
+.fc-notif-chips {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.fc-notif-chip {
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 9999px;
+  background: #FFFFFF;
+  border: 1px solid #E3E3E3;
+  color: #696969;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  font-family: inherit;
+}
+.fc-notif-chip.is-active {
+  background: #FF7033;
+  border-color: #FF7033;
+  color: #FFFFFF;
+  font-weight: 700;
+}
+[data-theme="dark"] .fc-notif-chip.is-active {
+  background: #6260f6;
+  border-color: #6260f6;
+  color: #FFFFFF;
+  font-weight: 700;
+}
+.fc-notif-checkall {
+  background: transparent;
+  border: none;
+  color: #1C1C1C;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  font-family: inherit;
+}
+.fc-notif-checkall:hover { color: #FF7033; text-decoration: underline; }
+[data-theme="dark"] .fc-notif-checkall { color: #FFFFFF; }
+[data-theme="dark"] .fc-notif-checkall:hover { color: #6260f6; }
+.fc-notif-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
+  scrollbar-width: thin;
+  scrollbar-color: #DBDBDE transparent;
+}
+.fc-notif-list::-webkit-scrollbar { width: 8px; }
+.fc-notif-list::-webkit-scrollbar-track { background: transparent; }
+.fc-notif-list::-webkit-scrollbar-thumb { background: #DBDBDE; border-radius: 100px; }
+.fc-notif-list::-webkit-scrollbar-thumb:hover { background: #B9B9B9; }
+[data-theme="dark"] .fc-notif-list { scrollbar-color: rgba(255,255,255,0.12) transparent; }
+[data-theme="dark"] .fc-notif-list::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.12); }
+[data-theme="dark"] .fc-notif-list::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.2); }
+.fc-notif-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px;
+  border-bottom: 1px solid #F1F1F1;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(-6px);
+  animation: fcNotifItemIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  transition: background 0.15s;
+}
+.fc-notif-item.is-unread { background: rgba(22, 131, 255, 0.04); }
+.fc-notif-icon {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+.fc-notif-unread-dot {
+  position: absolute;
+  top: 14px;
+  right: 18px;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #FF7033;
+}
+@keyframes fcNotifItemIn {
+  to { opacity: 1; transform: translateY(0); }
+}
+.fc-notif-item:last-child { border-bottom: none; }
+.fc-notif-item:hover { background: #F8F9FA; }
+.fc-notif-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.fc-notif-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-right: 18px;
+}
+.fc-notif-name {
+  font-size: 16px;
+  font-weight: 600;
+  color: #1C1C1C;
+}
+.fc-notif-time {
+  font-size: 14px;
+  font-weight: 400;
+  color: #696969;
+}
+.fc-notif-desc {
+  font-size: 14px;
+  font-weight: 400;
+  color: #989898;
+  line-height: 20px;
+  margin: 0;
+}
+
+/* 다크 모드 */
+[data-theme="dark"] .fc-notif-popup {
+  background: #191c23;
+  border-color: #2c2d33;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+}
+[data-theme="dark"] .fc-notif-header { border-bottom-color: #2c2d33; }
+[data-theme="dark"] .fc-notif-title { color: #ffffff; }
+[data-theme="dark"] .fc-notif-close { color: #ffffff; }
+[data-theme="dark"] .fc-notif-close:hover { background: rgba(255, 255, 255, 0.06); }
+[data-theme="dark"] .fc-notif-filterbar { border-bottom-color: #2c2d33; }
+[data-theme="dark"] .fc-notif-chip {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #b2b5bd;
+}
+[data-theme="dark"] .fc-notif-chip.is-active {
+  background: #6260f6;
+  border-color: #6260f6;
+  color: #ffffff;
+}
+[data-theme="dark"] .fc-notif-checkall { color: #b2b5bd; }
+[data-theme="dark"] .fc-notif-checkall:hover { color: #6260f6; }
+[data-theme="dark"] .fc-notif-item { border-bottom-color: #2c2d33; }
+[data-theme="dark"] .fc-notif-item:hover { background: rgba(255, 255, 255, 0.04); }
+[data-theme="dark"] .fc-notif-name { color: #ffffff; }
+[data-theme="dark"] .fc-notif-time { color: #8b8e96; }
+[data-theme="dark"] .fc-notif-desc { color: #b2b5bd; }
+[data-theme="dark"] .fc-notif-item.is-unread { background: rgba(98, 96, 246, 0.08); }
+[data-theme="dark"] .fc-notif-unread-dot { background: #6260f6; }
+[data-theme="dark"] .fc-notif-item { border-bottom-color: #2c2d33; }

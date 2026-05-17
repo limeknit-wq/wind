@@ -1,5 +1,75 @@
-import { Fragment } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { useThemeContext } from '../../contexts/ThemeContext';
+import { XIcon } from '../shared/icons';
+
+/* ── 알림 팝업 ── */
+type NotifTag = '공지' | '일정' | '결제';
+type NotifIcon = 'notice' | 'calendar' | 'point' | 'db';
+interface Notif { id: string; tag: NotifTag; icon: NotifIcon; title: string; desc: string; time: string; unread?: boolean; }
+const NOTIFICATIONS: Notif[] = [
+  { id: 'n1', tag: '공지', icon: 'notice', title: '중요 공지사항', desc: '차주 일요일(26일) AM 02:00~06:00, 시스템 고도화를 위한 서버 점검이 예정되어 있습니다.', time: '오전 09:00', unread: true },
+  { id: 'n2', tag: '일정', icon: 'calendar', title: '상담 일정', desc: '잠시 후 14:00, 김철수 고객님 보험 보장 분석 상담이 예정되어 있습니다.', time: '10분 전', unread: true },
+  { id: 'n3', tag: '일정', icon: 'calendar', title: '회의 일정', desc: '금일 16:30, 2분기 실적 분석 및 전략 수립 팀 회의가 진행됩니다.', time: '30분 전' },
+  { id: 'n4', tag: '결제', icon: 'point', title: '포인트 충전', desc: '포인트 50,000원이 충전되었습니다. (잔액: 124,500P)', time: '어제 오후 10:50' },
+  { id: 'n5', tag: '결제', icon: 'db', title: 'DB 결제 완료', desc: '신규 가망 고객 DB 20건의 결제가 정상 완료되었습니다.', time: '어제 오후 4:00' },
+];
+const NOTIF_FILTERS: ('전체' | '중요알림' | '일정' | '결제')[] = ['전체', '중요알림', '일정', '결제'];
+
+function NotificationPopup({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const [filter, setFilter] = useState<typeof NOTIF_FILTERS[number]>('전체');
+  if (!open) return null;
+  const list = NOTIFICATIONS.filter((n) => {
+    if (filter === '전체') return true;
+    if (filter === '중요알림') return n.tag === '공지';
+    if (filter === '일정') return n.tag === '일정';
+    if (filter === '결제') return n.tag === '결제';
+    return true;
+  });
+  return (
+    <div className="fc-notif-popup" role="dialog" aria-label="알림">
+      <div className="fc-modal-header">
+        <h2 className="fc-modal-title">알림</h2>
+        <button className="fc-modal-close" type="button" onClick={onClose} aria-label="닫기">
+          <XIcon size={24} />
+        </button>
+      </div>
+      <div className="fc-notif-filterbar">
+        <div className="fc-notif-chips">
+          {NOTIF_FILTERS.map((f) => (
+            <button
+              key={f}
+              type="button"
+              className={`fc-notif-chip${filter === f ? ' is-active' : ''}`}
+              onClick={() => setFilter(f)}
+            >
+              {f}
+            </button>
+          ))}
+        </div>
+        <button type="button" className="fc-notif-checkall">모두 확인</button>
+      </div>
+      <ul className="fc-notif-list">
+        {list.map((n, i) => (
+          <li
+            key={n.id}
+            className={`fc-notif-item${n.unread ? ' is-unread' : ''}`}
+            style={{ animationDelay: `${i * 50}ms` }}
+          >
+            <img className="fc-notif-icon" src={`/notif/noti_${n.icon}.png`} alt="" />
+            <div className="fc-notif-body">
+              <div className="fc-notif-row">
+                <span className="fc-notif-name">{n.title}</span>
+                <span className="fc-notif-time">{n.time}</span>
+              </div>
+              <p className="fc-notif-desc">{n.desc}</p>
+            </div>
+            {n.unread && <span className="fc-notif-unread-dot" aria-hidden />}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
 function SunIcon() {
   return (
@@ -202,6 +272,19 @@ export default function PlannerTopBar({
 }: PlannerTopBarProps) {
   const isMay = new Date().getMonth() === 4;
   const { theme, toggleTheme } = useThemeContext();
+  const [notifOpen, setNotifOpen] = useState(false);
+  const notifWrapRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!notifOpen) return;
+    const handler = (e: MouseEvent) => {
+      if (notifWrapRef.current && !notifWrapRef.current.contains(e.target as Node)) {
+        setNotifOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handler);
+    return () => document.removeEventListener('mousedown', handler);
+  }, [notifOpen]);
   return (
     <div className="fc-topbar">
       {isMay && <MayFamilyMonthDecoration />}
@@ -265,16 +348,20 @@ export default function PlannerTopBar({
           </button>
         )}
         {showNotification && (
-          <button
-            className="fc-topbar-icon-btn"
-            aria-label="알림"
-            onClick={onNotificationClick}
-          >
-            <span
-              className="fc-topbar-icon-img"
-              style={{ WebkitMaskImage: 'url(/header/header_notification.svg)', maskImage: 'url(/header/header_notification.svg)' }}
-            />
-          </button>
+          <div className="fc-topbar-notif-wrap" ref={notifWrapRef}>
+            <button
+              className={`fc-topbar-icon-btn${notifOpen ? ' is-active' : ''}`}
+              aria-label="알림"
+              aria-expanded={notifOpen}
+              onClick={() => setNotifOpen((v) => !v)}
+            >
+              <span
+                className="fc-topbar-icon-img"
+                style={{ WebkitMaskImage: 'url(/header/header_notification.svg)', maskImage: 'url(/header/header_notification.svg)' }}
+              />
+            </button>
+            <NotificationPopup open={notifOpen} onClose={() => setNotifOpen(false)} />
+          </div>
         )}
       </div>
     </div>
