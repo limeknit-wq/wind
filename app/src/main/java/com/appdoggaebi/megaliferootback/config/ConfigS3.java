@@ -13,21 +13,19 @@ import software.amazon.awssdk.services.s3.presigner.S3Presigner;
 @Profile("beta")
 public class ConfigS3 {
 
-    // EC2: 환경변수 AWS_S3_ACCESS_KEY 직접 사용
-    // 로컬: secrets-app.yml의 cloud.aws.credentials.access-key 사용
-    @Value("${AWS_S3_ACCESS_KEY:${cloud.aws.credentials.access-key:}}")
+    @Value("${cloud.aws.credentials.access-key}")
     private String accessKey;
 
-    @Value("${AWS_S3_SECRET_KEY:${cloud.aws.credentials.secret-key:}}")
+    @Value("${cloud.aws.credentials.secret-key}")
     private String secretKey;
 
-    @Value("${cloud.aws.region:ap-northeast-2}")
+    @Value("${cloud.aws.region}")
     private String region;
 
     @Bean
     public S3Presigner s3Presigner() {
-        if (accessKey == null || accessKey.isBlank()) {
-            // S3 credentials 미설정 시 빈 생성 건너뜀 (로컬 개발 환경)
+        if (accessKey == null || accessKey.isBlank() || "placeholder".equals(accessKey)) {
+            // credentials 미설정 시 default provider chain 사용
             return S3Presigner.builder().region(Region.of(region)).build();
         }
         return S3Presigner.builder().region(Region.of(region)).credentialsProvider(StaticCredentialsProvider.create(

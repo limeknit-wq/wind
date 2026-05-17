@@ -18,32 +18,36 @@ import software.amazon.awssdk.services.s3.presigner.S3Presigner;
 @Configuration
 public class FcS3Config {
 
-    @Value("${cloud.aws.credentials.access-key}")
+    @Value("${cloud.aws.credentials.access-key:placeholder}")
     private String accessKey;
 
-    @Value("${cloud.aws.credentials.secret-key}")
+    @Value("${cloud.aws.credentials.secret-key:placeholder}")
     private String secretKey;
 
-    @Value("${cloud.aws.region}")
+    @Value("${cloud.aws.region:ap-northeast-2}")
     private String region;
 
     @Bean(name = "fcS3Client")
     public S3Client fcS3Client() {
+        if (accessKey == null || accessKey.isBlank() || "placeholder".equals(accessKey)) {
+            return S3Client.builder().region(Region.of(region)).build();
+        }
         return S3Client.builder()
                 .region(Region.of(region))
                 .credentialsProvider(StaticCredentialsProvider.create(
-                        AwsBasicCredentials.create(accessKey, secretKey)
-                ))
+                        AwsBasicCredentials.create(accessKey, secretKey)))
                 .build();
     }
 
     @Bean(name = "fcS3Presigner")
     public S3Presigner fcS3Presigner() {
+        if (accessKey == null || accessKey.isBlank() || "placeholder".equals(accessKey)) {
+            return S3Presigner.builder().region(Region.of(region)).build();
+        }
         return S3Presigner.builder()
                 .region(Region.of(region))
                 .credentialsProvider(StaticCredentialsProvider.create(
-                        AwsBasicCredentials.create(accessKey, secretKey)
-                ))
+                        AwsBasicCredentials.create(accessKey, secretKey)))
                 .build();
     }
 }
