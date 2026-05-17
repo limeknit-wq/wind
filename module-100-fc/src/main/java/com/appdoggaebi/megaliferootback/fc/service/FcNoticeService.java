@@ -6,12 +6,11 @@ import com.appdoggaebi.megaliferootback.fc.domain.response.FcNoticeDetail;
 import com.appdoggaebi.megaliferootback.fc.domain.response.FcNoticeFileDownloadResponse;
 import com.appdoggaebi.megaliferootback.fc.domain.response.FcNoticeListItem;
 import com.appdoggaebi.megaliferootback.fc.domain.dto.FcNoticeWriteRequest;
-import com.appdoggaebi.megaliferootback.fc.repository.FcNoticeFileRepository;
-import com.appdoggaebi.megaliferootback.fc.repository.FcNoticeRepository;
+import com.appdoggaebi.megaliferootback.fc.repository.FcNoticeFileQdslRepository;
+import com.appdoggaebi.megaliferootback.fc.repository.FcNoticeQdslRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -43,8 +42,8 @@ public class FcNoticeService {
     private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("yyyy-MM-dd");
     private static final DateTimeFormatter DATETIME_FMT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
-    private final FcNoticeRepository noticeRepository;
-    private final FcNoticeFileRepository fileRepository;
+    private final FcNoticeQdslRepository noticeRepository;
+    private final FcNoticeFileQdslRepository fileRepository;
     private final FcNoticeS3Service s3Service;
 
     /**
@@ -56,12 +55,7 @@ public class FcNoticeService {
      */
     @Transactional(readOnly = true)
     public Page<FcNoticeListItem> listNotices(String category, String searchField, String keyword, Pageable pageable) {
-        Specification<FcNotice> spec = Specification.where(FcNoticeSpecifications.notDeleted())
-                .and(FcNoticeSpecifications.categoryEquals(category))
-                .and(FcNoticeSpecifications.keywordContains(searchField, keyword))
-                .and(FcNoticeSpecifications.pinnedImportantThenLatest());
-
-        Page<FcNotice> page = noticeRepository.findAll(spec, pageable);
+        Page<FcNotice> page = noticeRepository.search(category, searchField, keyword, pageable);
         if (page.isEmpty()) {
             return page.map(n -> null);
         }
@@ -91,10 +85,10 @@ public class FcNoticeService {
 
         List<FcNoticeFile> files = fileRepository.findByNoticeIdOrderByIdAsc(noticeId);
 
-        var prev = noticeRepository.findFirstByIdLessThanAndDeletedYnOrderByIdDesc(noticeId, "F")
+        var prev = noticeRepository.findPrev(noticeId, "F")
                 .map(p -> new FcNoticeDetail.NoticeNav(p.getId(), p.getTitle()))
                 .orElse(null);
-        var next = noticeRepository.findFirstByIdGreaterThanAndDeletedYnOrderByIdAsc(noticeId, "F")
+        var next = noticeRepository.findNext(noticeId, "F")
                 .map(n -> new FcNoticeDetail.NoticeNav(n.getId(), n.getTitle()))
                 .orElse(null);
 
