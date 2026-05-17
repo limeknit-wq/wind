@@ -220,7 +220,7 @@ public class AuthService {
 
     private String getEmployeeName(String noEmp) {
         try {
-            String sql = "SELECT 한글성명 FROM [사원마스터$$] WHERE 사원코드 = :noEmp";
+            String sql = "SELECT 사원명 FROM [사원마스터$$] WHERE 사원코드 = :noEmp";
             Query query = entityManager.createNativeQuery(sql);
             query.setParameter("noEmp", noEmp);
 
