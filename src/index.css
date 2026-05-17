@@ -6096,8 +6096,8 @@ input.has-value {
 }
 
 .fcd-filter-item.active .fcd-filter-check {
-  background: #FF7033;
-  border-color: #FF7033;
+  background: var(--accent);
+  border-color: var(--accent);
 }
 
 .fcd-filter-label {
@@ -6107,8 +6107,8 @@ input.has-value {
 .fcd-filter-count {
   font-size: 12px;
   font-weight: 400;
-  color: #FFA448;
-  background: rgba(255, 158, 22, 0.15);
+  color: var(--accent);
+  background: var(--accent-subtle);
   border-radius: 100px;
   padding: 2px 10px;
   min-width: 32px;
@@ -6303,8 +6303,8 @@ input.has-value {
 }
 
 .fcd-view-btn.active {
-  background: #2d2d44;
-  color: #fff;
+  background: transparent;
+  color: var(--accent);
 }
 
 .fcd-view-btn .material-symbols-rounded { font-size: 18px; }
@@ -6314,6 +6314,143 @@ input.has-value {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 16px;
+}
+
+.fcd-product-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.fcd-listitem {
+  display: grid;
+  grid-template-columns: 62px minmax(0, 1fr) 132px 132px 140px 40px;
+  align-items: center;
+  gap: 20px;
+  padding: 20px;
+  background: #1a1c23;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 16px;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.fcd-listitem--clickable { cursor: pointer; }
+.fcd-listitem--clickable:hover {
+  border: 2px solid #FFA448;
+  box-shadow: 0px 0px 12px 0px #FF9E1640;
+}
+
+.fcd-listitem-logo {
+  width: 62px;
+  height: 62px;
+  border-radius: 12px;
+  object-fit: cover;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.fcd-listitem-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.fcd-listitem-titlerow {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.fcd-listitem-name {
+  font-size: 15px;
+  font-weight: 700;
+  color: #ffffff;
+}
+.fcd-listitem-time {
+  font-size: 12px;
+  font-weight: 400;
+  color: #b2b5bd;
+}
+.fcd-listitem-desc {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 18px;
+  color: #b2b5bd;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.fcd-listitem-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 14px;
+  background: rgba(255, 255, 255, 0.05);
+  border: none;
+  border-radius: 6px;
+}
+.fcd-listitem-info + .fcd-listitem-meta {
+  margin-left: -8px;
+}
+.fcd-listitem-meta-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: #b2b5bd;
+}
+.fcd-listitem-meta-val {
+  font-size: 14px;
+  font-weight: 400;
+  color: #ffffff;
+}
+
+.fcd-listitem-price {
+  text-align: right;
+  font-size: 18px;
+  font-weight: 700;
+  color: #ffffff;
+  white-space: nowrap;
+  margin-left: 25px;
+  margin-right: 25px;
+}
+.fcd-listitem-price span {
+  font-size: 12px;
+  font-weight: 400;
+  color: #b2b5bd;
+  margin-left: 6px;
+}
+
+.fcd-listitem-arrow {
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #cbd5e1;
+}
+
+[data-theme="light"] .fcd-listitem {
+  background: #FFFFFF;
+  border: 1px solid #E3E3E3;
+}
+[data-theme="light"] .fcd-listitem--clickable:hover {
+  border: 2px solid #FFA448;
+  box-shadow: 0px 0px 12px 0px #FF9E1640;
+}
+[data-theme="light"] .fcd-listitem-logo { background: #F4F4F5; }
+[data-theme="light"] .fcd-listitem-name { color: #1C1C1C; }
+[data-theme="light"] .fcd-listitem-time { color: #989898; }
+[data-theme="light"] .fcd-listitem-desc { color: #696969; }
+[data-theme="light"] .fcd-listitem-meta { background: #F8F9FA; }
+[data-theme="light"] .fcd-listitem-meta-label { color: #696969; }
+[data-theme="light"] .fcd-listitem-meta-val { color: #1C1C1C; }
+[data-theme="light"] .fcd-listitem-price { color: #1C1C1C; }
+[data-theme="light"] .fcd-listitem-price span { color: #989898; }
+[data-theme="light"] .fcd-listitem-arrow {
+  background: #F8F9FA;
+  color: #989898;
 }
 
 /* ── Product card (Figma: 280x274) ── */
@@ -22727,6 +22864,14 @@ input.has-value {
 }
 [data-theme="light"] .fcd-filter-check {
   border-color: #DBDBDE;
+}
+[data-theme="light"] .fcd-filter-item.active .fcd-filter-check {
+  background: #FF7033;
+  border-color: #FF7033;
+}
+[data-theme="light"] .fcd-filter-count {
+  color: #FFA448;
+  background: rgba(255, 158, 22, 0.15);
 }
 
 /* --- DbProductDetail (.fcdd-) 차금차금 상세 — 보강 --- */

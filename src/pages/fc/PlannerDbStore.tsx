@@ -146,6 +146,36 @@ function FeaturedCard({ item, onClick }: { item: FeaturedProduct; onClick?: () =
   );
 }
 
+function ProductListItem({ product, onClick }: { product: Product; onClick?: () => void }) {
+  return (
+    <div className={`fcd-listitem${onClick ? ' fcd-listitem--clickable' : ''}`} onClick={onClick}>
+      <img className="fcd-listitem-logo" src={product.logo} alt={product.name} />
+      <div className="fcd-listitem-info">
+        <div className="fcd-listitem-titlerow">
+          <span className="fcd-listitem-name">{product.name}</span>
+          <span className="fcd-listitem-time">{product.timeAgo}</span>
+        </div>
+        <p className="fcd-listitem-desc">{product.desc}</p>
+      </div>
+      <div className="fcd-listitem-meta">
+        <span className="fcd-listitem-meta-label">지역</span>
+        <span className="fcd-listitem-meta-val">{product.region}</span>
+      </div>
+      <div className="fcd-listitem-meta">
+        <span className="fcd-listitem-meta-label">출처</span>
+        <span className="fcd-listitem-meta-val">{product.source}</span>
+      </div>
+      <div className="fcd-listitem-price">
+        ₩ {product.price.toLocaleString('ko-KR')}
+        <span>(건당)</span>
+      </div>
+      <span className="fcd-listitem-arrow" aria-hidden="true">
+        <ArrowRightIcon size={18} />
+      </span>
+    </div>
+  );
+}
+
 function ProductCard({ product, onClick }: { product: Product; onClick?: () => void }) {
   return (
     <div className={`fcd-card${onClick ? ' fcd-card--clickable' : ''}`} onClick={onClick}>
@@ -384,20 +414,32 @@ export default function PlannerDbStore() {
               </div>
             </div>
 
-            <div className="fcd-product-grid">
-              {PRODUCTS.map((p) => (
-                <ProductCard
-                  key={p.id}
-                  product={p}
-                  onClick={() => goToDetail(p.slug)}
-                />
-              ))}
-              <button type="button" className="fcd-more-card" aria-label="전체 상품 보기">
-                <span className="fcd-more-icon"><ArrowRightIcon size={28} /></span>
-                <span className="fcd-more-title">전체 상품 보기</span>
-                <span className="fcd-more-sub">100여 개 이상의 DB 더보기</span>
-              </button>
-            </div>
+            {viewMode === 'grid' ? (
+              <div className="fcd-product-grid">
+                {PRODUCTS.map((p) => (
+                  <ProductCard
+                    key={p.id}
+                    product={p}
+                    onClick={() => goToDetail(p.slug)}
+                  />
+                ))}
+                <button type="button" className="fcd-more-card" aria-label="전체 상품 보기">
+                  <span className="fcd-more-icon"><ArrowRightIcon size={28} /></span>
+                  <span className="fcd-more-title">전체 상품 보기</span>
+                  <span className="fcd-more-sub">100여 개 이상의 DB 더보기</span>
+                </button>
+              </div>
+            ) : (
+              <div className="fcd-product-list">
+                {PRODUCTS.map((p) => (
+                  <ProductListItem
+                    key={p.id}
+                    product={p}
+                    onClick={() => goToDetail(p.slug)}
+                  />
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </div>
