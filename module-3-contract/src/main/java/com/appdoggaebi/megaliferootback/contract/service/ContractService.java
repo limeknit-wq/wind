@@ -87,6 +87,8 @@ public class ContractService {
             {"idx_계약마스터_계약일자_모집사원", "계약마스터", "계약일자, 모집사원코드"},
             // 보험상품비교설명확인서 — 날짜+사원 필터 최적화
             {"idx_확인서목록_신청일자_사원", "보험상품비교설명확인서_목록", "신청일자, 설계사원코드"},
+            // 보험상품비교설명확인서 — 사원코드 IN절 조회 최적화 (사원코드 선행)
+            {"idx_확인서목록_사원_신청일자", "보험상품비교설명확인서_목록", "설계사원코드, 신청일자"},
             // 계약마스터 — 최종납입월도 (미유지 조회용)
             {"idx_계약마스터_최종납입월도", "계약마스터", "최종납입월도"},
             // 계약상태이력 — 환산P 복원 쿼리 최적화
@@ -1006,10 +1008,10 @@ public class ContractService {
         try {
             long t0 = System.currentTimeMillis();
 
-            // 조직필터 → 사원코드 해석 (최신 스냅샷 기준)
+            // 조직필터 → 사원코드 해석 (퇴직 포함 — MegaNet은 퇴직 사원 쉐어도 표시)
             final Set<String> orgEmployeeCodes;
             if (!StringUtils.hasText(employeeCode) && StringUtils.hasText(storeCode)) {
-                Set<String> empCodes = getCurrentEmpCodes(storeCode);
+                Set<String> empCodes = closingDataCacheService.getOrgEmployeeCodes(storeCode, true);
                 orgEmployeeCodes = empCodes.isEmpty() ? null : empCodes;
             } else {
                 orgEmployeeCodes = null;
@@ -1382,44 +1384,17 @@ public class ContractService {
                     .map(Dto2_InsuranceComparison::new)
                     .collect(Collectors.toList());
 
-            // enrichment
+            // enrichment — 인메모리 캐시 사용 (DB 조회 제거)
             Map<String, String> insuranceNameMap = insuranceNameCache;
-            Set<String> empCodes = new HashSet<>();
-            for (Dto2_InsuranceComparison dto : dtoList) {
-                if (dto.getEmployeeCode() != null) empCodes.add(dto.getEmployeeCode());
-                if (dto.getRegisterEmployeeCode() != null) empCodes.add(dto.getRegisterEmployeeCode());
-            }
-            Map<String, String> empNameMap = new HashMap<>();
-            if (!empCodes.isEmpty()) {
-                List<String> empCodeList = new ArrayList<>(empCodes);
-                for (int i = 0; i < empCodeList.size(); i += 2000) {
-                    List<String> chunk = empCodeList.subList(i, Math.min(i + 2000, empCodeList.size()));
-                    employeeRepository.findByEmployeeCodeIn(new HashSet<>(chunk)).forEach(e ->
-                            empNameMap.put(e.getEmployeeCode(), e.getEmployeeName()));
-                }
-            }
-
-            // 마감 스냅샷 조직계층
-            Map<String, SyClosingEmployeeMaster> closingEmpMap = new HashMap<>();
-            if (StringUtils.hasText(startDate) && !empCodes.isEmpty()) {
-                String normDate = startDate.replace("-", "");
-                if (normDate.length() >= 6) {
-                    String pm = normDate.substring(0, 6);
-                    List<String> codeList = new ArrayList<>(empCodes);
-                    for (int i = 0; i < codeList.size(); i += 2000) {
-                        List<String> chunk = codeList.subList(i, Math.min(i + 2000, codeList.size()));
-                        syClosingEmployeeMasterRepository.search(pm, null, chunk, null)
-                                .forEach(ce -> closingEmpMap.put(ce.getEmployeeCode(), ce));
-                    }
-                }
-            }
 
             for (Dto2_InsuranceComparison dto : dtoList) {
-                dto.setEmployeeName(empNameMap.getOrDefault(dto.getEmployeeCode(), ""));
-                dto.setRegisterEmployeeName(empNameMap.getOrDefault(dto.getRegisterEmployeeCode(), ""));
+                String empName = closingDataCacheService.getEmployeeName(dto.getEmployeeCode());
+                String regName = closingDataCacheService.getEmployeeName(dto.getRegisterEmployeeCode());
+                dto.setEmployeeName(empName != null ? empName : "");
+                dto.setRegisterEmployeeName(regName != null ? regName : "");
                 dto.setInsuranceCompanyName(getInsuranceCompanyName(insuranceNameMap, dto.getInsuranceCompanyCode()));
 
-                SyClosingEmployeeMaster ce = closingEmpMap.get(dto.getEmployeeCode());
+                SyClosingEmployeeMaster ce = closingDataCacheService.getEmployee(dto.getEmployeeCode());
                 if (ce != null) {
                     dto.setBusinessUnitName(ce.getBusinessUnitName());
                     dto.setHeadquartersName(ce.getHeadquartersName());
