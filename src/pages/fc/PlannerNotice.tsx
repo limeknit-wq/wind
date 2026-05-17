@@ -111,13 +111,9 @@ export default function PlannerNotice() {
             isAdmin ? (
               <button
                 className="fcn-register-btn"
-                style={{ minWidth: 'auto' }}
                 onClick={() => navigate('/planner/notice/write')}
               >
-                <span
-                  className="fcn-register-btn-icon"
-                  style={{ WebkitMaskImage: 'url(/header/plus_button.svg)', maskImage: 'url(/header/plus_button.svg)' }}
-                />
+                <span className="fcn-register-btn-plus">+</span>
                 공지사항 쓰기
               </button>
             ) : undefined

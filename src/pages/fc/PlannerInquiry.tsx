@@ -253,13 +253,9 @@ export default function PlannerInquiry() {
             isAdmin ? undefined : (
               <button
                 className="fcn-register-btn"
-                style={{ minWidth: 'auto' }}
                 onClick={() => setModalOpen(true)}
               >
-                <span
-                  className="fcn-register-btn-icon"
-                  style={{ WebkitMaskImage: 'url(/header/plus_button.svg)', maskImage: 'url(/header/plus_button.svg)' }}
-                />
+                <span className="fcn-register-btn-plus">+</span>
                 문의하기
               </button>
             )

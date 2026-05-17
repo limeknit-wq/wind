@@ -7896,7 +7896,7 @@ input.has-value {
 }
 
 .fcn-register-btn {
-  min-width: 155px;
+  min-width: 132px;
 }
 
 .fcc-register-btn {
@@ -25240,3 +25240,52 @@ input.has-value {
 [data-theme="dark"] .fc-notif-item.is-unread { background: rgba(98, 96, 246, 0.08); }
 [data-theme="dark"] .fc-notif-unread-dot { background: #6260f6; }
 [data-theme="dark"] .fc-notif-item { border-bottom-color: #2c2d33; }
+
+/* ============================================================
+ * 1:1 문의 모달 (.fci-modal-*) — 라이트 모드 오버라이드
+ * ============================================================ */
+[data-theme="light"] .fci-modal-label { color: #1C1C1C; }
+[data-theme="light"] .fci-modal-input,
+[data-theme="light"] .fci-modal-select,
+[data-theme="light"] .fci-modal-textarea {
+  background-color: #FFFFFF;
+  border-color: #E3E3E3;
+  color: #1C1C1C;
+}
+[data-theme="light"] .fci-modal-input::placeholder,
+[data-theme="light"] .fci-modal-textarea::placeholder { color: #989898; }
+[data-theme="light"] .fci-modal-input:focus,
+[data-theme="light"] .fci-modal-select:focus,
+[data-theme="light"] .fci-modal-textarea:focus { border-color: #FF7033; }
+[data-theme="light"] .fci-modal-select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23696969' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+[data-theme="light"] .fci-modal-select option {
+  background: #FFFFFF;
+  color: #1C1C1C;
+}
+[data-theme="light"] .fci-modal-select[data-placeholder="true"] { color: #989898; }
+
+/* 체크박스 */
+[data-theme="light"] .fci-modal-checkbox { color: #696969; }
+[data-theme="light"] .fci-check-box { border-color: #DBDBDE; }
+[data-theme="light"] .fci-check-box--checked {
+  background: #FF7033;
+  border-color: #FF7033;
+}
+
+/* Footer 버튼 */
+[data-theme="light"] .fci-modal-cancel {
+  background: #FFFFFF;
+  border: 1px solid #E3E3E3;
+  color: #696969;
+}
+[data-theme="light"] .fci-modal-cancel:hover {
+  background: #F5F5F5;
+  color: #1C1C1C;
+}
+[data-theme="light"] .fci-modal-submit {
+  background: #FF7033;
+  color: #FFFFFF;
+}
+[data-theme="light"] .fci-modal-submit:hover { background: #E55F25; }
