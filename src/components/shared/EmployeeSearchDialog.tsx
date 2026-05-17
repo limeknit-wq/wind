@@ -75,13 +75,14 @@ export default function EmployeeSearchDialog({ open, onClose, onSelect, title = 
     }).finally(() => setLoading(false));
   }, []);
 
-  // 다이얼로그 열릴 때 즉시 조회
+  // 다이얼로그 열릴 때 상태 초기화 (자동 조회 안 함 — 조회 버튼 클릭 시만)
   useEffect(() => {
     if (open && !prevOpen.current) {
-      doSearch(getStoreCode(orgValues), employeeName, employeeCode, includeRetired);
+      setData([]);
+      setTotalCount(0);
     }
     prevOpen.current = open;
-  }, [open, doSearch]);
+  }, [open]);
 
   const handleSearch = () => {
     doSearch(getStoreCode(orgValues), employeeName, employeeCode, includeRetired);
