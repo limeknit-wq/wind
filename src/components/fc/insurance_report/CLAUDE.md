@@ -165,13 +165,13 @@ if (typeof g.Buffer === 'undefined') g.Buffer = Buffer
 모든 외부 API 호출은 **백엔드 module-100-fc 프록시 경유**. 클라이언트는 키/시크릿/RSA 암호화/프롬프트/폴백 로직을 알 필요 없음.
 
 ### Codef (백엔드 프록시)
-- **NHIS 건강검진**: `POST /api/v1/planner/codef/health/{start,resume}`
-- **credit4u 계약정보**: `POST /api/v1/planner/codef/contract/{start,resume}`
+- **NHIS 건강검진**: `POST /api/v1/fc/codef/health/{start,resume}`
+- **credit4u 계약정보**: `POST /api/v1/fc/codef/contract/{start,resume}`
 - 응답 body 는 CODEF 원본(`{result, data}`) 그대로 — `api/codef.ts` 의 `isSuccess`/`isContinue2Way` 그대로 사용
 - 비밀번호는 평문으로 보내고 백엔드가 RSA 암호화 (jsencrypt 제거됨)
 
 ### Gemini 사주풀이 (백엔드 프록시)
-- **엔드포인트**: `POST /api/v1/planner/ai/saju`
+- **엔드포인트**: `POST /api/v1/fc/ai/saju`
 - **입력**: `engines/saju-engine.ts` 의 `buildPromptContext()` 결과 (검진/위험도/보장갭 요약 JSON)
 - 백엔드 책임: 프롬프트 텍스트 조립, `gemini-2.5-flash → flash 재시도 → pro` 폴백, JSON 응답 파싱, 한자 제거 후처리
 - API 키는 백엔드 `secrets-fc.yml` 에 격리 (`VITE_GEMINI_API_KEY` 제거됨)

@@ -16,7 +16,7 @@ import { computeRecommendations } from '../coverage-recommend';
 import { COVERAGE_MATRIX, computeJoinedAmounts } from '../coverage-matrix';
 import apiClient from '../../../../api/client';
 
-const SAJU_PATH = '/v1/planner/ai/saju';
+const SAJU_PATH = '/v1/fc/ai/saju';
 
 interface SajuPromptContext {
   customer: { name?: string; gender?: string; birthDate?: string };

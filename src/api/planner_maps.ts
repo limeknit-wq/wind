@@ -26,7 +26,7 @@ export interface AddressSearchResult {
 
 export const addressApi = {
   search: async (keyword: string, currentPage = 1, countPerPage = 10): Promise<AddressSearchResult> => {
-    const res = await apiClient.get<AddressSearchResult>('/v1/planner/address/search', {
+    const res = await apiClient.get<AddressSearchResult>('/v1/fc/address/search', {
       params: { keyword, currentPage, countPerPage },
     });
     return res.data;
@@ -34,7 +34,7 @@ export const addressApi = {
 
   /** 사용자가 선택한 주소에 좌표 부여 */
   geocode: async (address: string): Promise<AddressItem> => {
-    const res = await apiClient.get<AddressItem>('/v1/planner/address/geocode', {
+    const res = await apiClient.get<AddressItem>('/v1/fc/address/geocode', {
       params: { address },
     });
     return res.data;
@@ -81,7 +81,7 @@ export interface RouteOptimizeResult {
 
 export const routeApi = {
   optimize: async (req: RouteOptimizeRequest): Promise<RouteOptimizeResult> => {
-    const res = await apiClient.post<RouteOptimizeResult>('/v1/planner/route/optimize', req);
+    const res = await apiClient.post<RouteOptimizeResult>('/v1/fc/route/optimize', req);
     return res.data;
   },
 };

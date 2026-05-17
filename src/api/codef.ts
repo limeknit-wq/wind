@@ -8,10 +8,10 @@
 
 import apiClient from './client';
 
-const HEALTH_START_PATH = '/v1/planner/codef/health/start';
-const HEALTH_RESUME_PATH = '/v1/planner/codef/health/resume';
-const CONTRACT_START_PATH = '/v1/planner/codef/contract/start';
-const CONTRACT_RESUME_PATH = '/v1/planner/codef/contract/resume';
+const HEALTH_START_PATH = '/v1/fc/codef/health/start';
+const HEALTH_RESUME_PATH = '/v1/fc/codef/health/resume';
+const CONTRACT_START_PATH = '/v1/fc/codef/contract/start';
+const CONTRACT_RESUME_PATH = '/v1/fc/codef/contract/resume';
 
 async function callBackend<T>(path: string, body: unknown): Promise<T> {
   // axios 인터셉터가 {result, content} 를 언래핑해서 content 만 data 에 담음.
