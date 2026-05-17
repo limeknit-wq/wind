@@ -89,6 +89,8 @@ public class ContractService {
             {"idx_확인서목록_신청일자_사원", "보험상품비교설명확인서_목록", "신청일자, 설계사원코드"},
             // 계약마스터 — 최종납입월도 (미유지 조회용)
             {"idx_계약마스터_최종납입월도", "계약마스터", "최종납입월도"},
+            // 계약상태이력 — 환산P 복원 쿼리 최적화
+            {"idx_계약상태이력_보험사_증권", "계약상태이력", "보험사코드, 증권번호, 일련번호"},
         };
         for (String[] idx : indexes) {
             try {
@@ -672,77 +674,41 @@ public class ContractService {
      */
     private void enrichDtoList(List<Dto0_ContractMaster> dtoList, String contractDateFrom) {
         if (dtoList == null || dtoList.isEmpty()) return;
+        long enrichT0 = System.currentTimeMillis();
 
-        // 사원코드 수집
-        Set<String> employeeCodes = new HashSet<>();
-        for (Dto0_ContractMaster dto : dtoList) {
-            if (dto.getRecruitEmployeeCode() != null) employeeCodes.add(dto.getRecruitEmployeeCode());
-            if (dto.getCollectionEmployeeCode() != null) employeeCodes.add(dto.getCollectionEmployeeCode());
-        }
-
-        // 사원명 일괄 조회 (2000개씩 청크 분할 — MSSQL IN절 2100 제한 대응)
-        Map<String, String> employeeNameMap = new HashMap<>();
-        if (!employeeCodes.isEmpty()) {
-            List<String> empCodeList = new ArrayList<>(employeeCodes);
-            for (int i = 0; i < empCodeList.size(); i += 2000) {
-                List<String> chunk = empCodeList.subList(i, Math.min(i + 2000, empCodeList.size()));
-                employeeRepository.findByEmployeeCodeIn(new HashSet<>(chunk)).forEach(e ->
-                        employeeNameMap.put(e.getEmployeeCode(), e.getEmployeeName()));
-            }
-        }
-
-        // 보험사명 조회 (리치_보험사별지급기준 우선)
+        // 사원명 + 조직계층: ClosingDataCacheService 인메���리 캐시 사용 (DB 조회 제거)
         Map<String, String> insuranceNameMap = insuranceNameCache;
 
-        // 마감 사원마스터에서 조직계층 조회
-        Map<String, SyClosingEmployeeMaster> closingEmployeeMap = new HashMap<>();
-        if (StringUtils.hasText(contractDateFrom) && !employeeCodes.isEmpty()) {
-            String normDate = contractDateFrom.replace("-", "");
-            if (normDate.length() >= 6) {
-                String performanceMonth = normDate.substring(0, 6);
-                List<String> codeList = new ArrayList<>(employeeCodes);
-                int chunkSize = 2000;
-                for (int i = 0; i < codeList.size(); i += chunkSize) {
-                    List<String> chunk = codeList.subList(i, Math.min(i + chunkSize, codeList.size()));
-                    List<SyClosingEmployeeMaster> closingEmployees =
-                            syClosingEmployeeMasterRepository.search(performanceMonth, null, chunk, null);
-                    for (SyClosingEmployeeMaster ce : closingEmployees) {
-                        closingEmployeeMap.put(ce.getEmployeeCode(), ce);
-                    }
-                }
-            }
-        }
-
-        // 환산P 복원: convertedP1stYear=0(또는 null)인 건 → 계약상태이력에서 최초 정상 이력의 환산P 사용
-        // (해약/실효 시 계약마스터의 환산P가 0으로 초기화되지만, MegaNet SP는 이력에서 원래 값을 복원)
-        // N+1 방지: 키를 수집하여 일괄 조회
-        List<String> keysNeedingHistory = new ArrayList<>();
+        // ��산P 복원: convertedP1stYear=0(또는 null)인 건 → 계약상태이력에서 최초 정상 이력의 환산P 사용
+        // JDBC 네이티브 쿼리로 보험사코드별 그룹 분할 (OR 500개 패턴 제거)
+        List<Dto0_ContractMaster> needsHistory = new ArrayList<>();
         for (Dto0_ContractMaster dto : dtoList) {
-            if (dto.getConvertedP1stYear() != null && dto.getConvertedP1stYear() != 0) continue;
-            if (dto.getInsuranceCompanyCode() == null || dto.getPolicyNumber() == null) continue;
-            keysNeedingHistory.add(dto.getInsuranceCompanyCode() + "|" + dto.getPolicyNumber());
-        }
-        Map<String, ContractStatusHistory> firstHistoryMap = new HashMap<>();
-        if (!keysNeedingHistory.isEmpty()) {
-            List<ContractStatusHistory> allHistories = contractStatusHistoryQdslRepository
-                    .searchByKeysWithConvertedPremium(keysNeedingHistory);
-            // serialNumber ASC 정렬 상태 → 키별 첫 번째(가장 작은 serialNumber)만 유지
-            for (ContractStatusHistory h : allHistories) {
-                String key = h.getInsuranceCompanyCode() + "|" + h.getPolicyNumber();
-                firstHistoryMap.putIfAbsent(key, h);
+            if ((dto.getConvertedP1stYear() == null || dto.getConvertedP1stYear() == 0)
+                    && dto.getInsuranceCompanyCode() != null && dto.getPolicyNumber() != null) {
+                needsHistory.add(dto);
             }
         }
+        Map<String, long[]> convertedPMap = Collections.emptyMap();
+        if (!needsHistory.isEmpty()) {
+            convertedPMap = fetchConvertedPremiumByJdbc(needsHistory);
+        }
+        long enrichT1 = System.currentTimeMillis();
+        log.info("[PERF-ENRICH] 환산P복원 JDBC: {}ms, 대상 {}건, 결과 {}건",
+                enrichT1 - enrichT0, needsHistory.size(), convertedPMap.size());
 
         // DTO enrichment
         for (Dto0_ContractMaster dto : dtoList) {
-            dto.setRecruitEmployeeName(employeeNameMap.getOrDefault(dto.getRecruitEmployeeCode(), ""));
-            dto.setCollectionEmployeeName(employeeNameMap.getOrDefault(dto.getCollectionEmployeeCode(), ""));
+            // 사원명 (인메모리 캐시)
+            String recruitName = closingDataCacheService.getEmployeeName(dto.getRecruitEmployeeCode());
+            String collectionName = closingDataCacheService.getEmployeeName(dto.getCollectionEmployeeCode());
+            dto.setRecruitEmployeeName(recruitName != null ? recruitName : "");
+            dto.setCollectionEmployeeName(collectionName != null ? collectionName : "");
 
-            String iccCode = dto.getInsuranceCompanyCode();
-            dto.setInsuranceCompanyName(getInsuranceCompanyName(insuranceNameMap, iccCode));
+            // 보험사명
+            dto.setInsuranceCompanyName(getInsuranceCompanyName(insuranceNameMap, dto.getInsuranceCompanyCode()));
 
-            // 조직계층 enrichment (모집사원 기준)
-            SyClosingEmployeeMaster ce = closingEmployeeMap.get(dto.getRecruitEmployeeCode());
+            // 조직계층 (인메모리 캐시 — 모집사원 기준)
+            SyClosingEmployeeMaster ce = closingDataCacheService.getEmployee(dto.getRecruitEmployeeCode());
             if (ce != null) {
                 dto.setBusinessUnitName(ce.getBusinessUnitName());
                 dto.setHeadquartersName(ce.getHeadquartersName());
@@ -754,18 +720,76 @@ public class ContractService {
             // 환산P 복원 (계약마스터가 0이면 상태이력에서 복원)
             if (dto.getConvertedP1stYear() == null || dto.getConvertedP1stYear() == 0) {
                 String key = dto.getInsuranceCompanyCode() + "|" + dto.getPolicyNumber();
-                ContractStatusHistory h = firstHistoryMap.get(key);
-                if (h != null) {
-                    dto.setConvertedP1stYear(h.getConvertedP1stYear());
+                long[] cp = convertedPMap.get(key);
+                if (cp != null) {
+                    dto.setConvertedP1stYear(cp[0]);
                     if (dto.getConvertedP2ndYear() == null || dto.getConvertedP2ndYear() == 0) {
-                        dto.setConvertedP2ndYear(h.getConvertedP2ndYear());
+                        dto.setConvertedP2ndYear(cp[1]);
                     }
                     if (dto.getConvertedP3rdYear() == null || dto.getConvertedP3rdYear() == 0) {
-                        dto.setConvertedP3rdYear(h.getConvertedP3rdYear());
+                        dto.setConvertedP3rdYear(cp[2]);
                     }
                 }
             }
         }
+        log.info("[PERF-ENRICH] enrichDtoList 전체: {}ms, {}건", System.currentTimeMillis() - enrichT0, dtoList.size());
+    }
+
+    /**
+     * 환산P 복원 — JDBC 네이티브 쿼리 (보험사코드별 IN절 그룹화)
+     * OR 500개 패턴 대신, 보험사코드 그룹별로 증권번호 IN절 사용 → 인덱스 활용 가능
+     * 반환: "보험사코드|증권번호" → [환산P1년차, 환산P2년차, 환산P3년차]
+     */
+    private Map<String, long[]> fetchConvertedPremiumByJdbc(List<Dto0_ContractMaster> needsHistory) {
+        // 보험사코드별 그룹화
+        Map<String, List<String>> byInsurer = new HashMap<>();
+        for (Dto0_ContractMaster dto : needsHistory) {
+            byInsurer.computeIfAbsent(dto.getInsuranceCompanyCode(), k -> new ArrayList<>())
+                    .add(dto.getPolicyNumber());
+        }
+
+        Map<String, long[]> result = new HashMap<>();
+
+        for (Map.Entry<String, List<String>> entry : byInsurer.entrySet()) {
+            String insurerCode = entry.getKey();
+            List<String> policyNumbers = entry.getValue();
+
+            // 2000건씩 청크 (MSSQL 2100 제한)
+            for (int i = 0; i < policyNumbers.size(); i += 2000) {
+                List<String> chunk = policyNumbers.subList(i, Math.min(i + 2000, policyNumbers.size()));
+                String placeholders = String.join(",", Collections.nCopies(chunk.size(), "?"));
+
+                // MIN(일련번호) 기준 첫 이력의 환산P 가져오기 (서브쿼리)
+                String sql = "SELECT h.보험사코드, h.증권번호, h.환산P_1차년도, h.환산P_2차년도, h.환산P_3차년도 "
+                        + "FROM dbo.계약상태이력 h "
+                        + "INNER JOIN ("
+                        + "  SELECT 보험사코드, 증권번호, MIN(일련번호) as min_sn "
+                        + "  FROM dbo.계약상태이력 "
+                        + "  WHERE 보험사코드 = ? AND 증권번호 IN (" + placeholders + ") "
+                        + "  AND 환산P_1차년도 > 0 "
+                        + "  GROUP BY 보험사코드, 증권번호"
+                        + ") sub ON h.보험사코드 = sub.보험사코드 AND h.증권번호 = sub.증권번호 AND h.일련번호 = sub.min_sn";
+
+                Object[] params = new Object[1 + chunk.size()];
+                params[0] = insurerCode;
+                for (int j = 0; j < chunk.size(); j++) {
+                    params[j + 1] = chunk.get(j);
+                }
+
+                try {
+                    jdbcTemplate.query(sql, params, rs -> {
+                        String key = rs.getString(1) + "|" + rs.getString(2);
+                        long p1 = rs.getLong(3);
+                        long p2 = rs.getLong(4);
+                        long p3 = rs.getLong(5);
+                        result.put(key, new long[]{p1, p2, p3});
+                    });
+                } catch (Exception e) {
+                    log.warn("[PERF-ENRICH] 환산P JDBC 쿼리 실패 (insurerCode={}): {}", insurerCode, e.getMessage());
+                }
+            }
+        }
+        return result;
     }
 
     /**
@@ -774,57 +798,20 @@ public class ContractService {
     private void enrichDtoGaList(List<Dto0_ContractMasterGa> dtoList, String contractDateFrom) {
         if (dtoList == null || dtoList.isEmpty()) return;
 
-        // 사원코드 수집
-        Set<String> employeeCodes = new HashSet<>();
-        for (Dto0_ContractMasterGa dto : dtoList) {
-            if (dto.getRecruitEmployeeCode() != null) employeeCodes.add(dto.getRecruitEmployeeCode());
-            if (dto.getCollectionEmployeeCode() != null) employeeCodes.add(dto.getCollectionEmployeeCode());
-        }
-
-        // 사원명 일괄 조회 (2000개씩 청크 분할 — MSSQL IN절 2100 제한 대응)
-        Map<String, String> employeeNameMap = new HashMap<>();
-        if (!employeeCodes.isEmpty()) {
-            List<String> empCodeList = new ArrayList<>(employeeCodes);
-            for (int i = 0; i < empCodeList.size(); i += 2000) {
-                List<String> chunk = empCodeList.subList(i, Math.min(i + 2000, empCodeList.size()));
-                employeeRepository.findByEmployeeCodeIn(new HashSet<>(chunk)).forEach(e ->
-                        employeeNameMap.put(e.getEmployeeCode(), e.getEmployeeName()));
-            }
-        }
-
-        // 보험사명 조회 (리치_보험사별지급기준 우선)
         Map<String, String> insuranceNameMap = insuranceNameCache;
 
-        // 마감 사원마스터에서 조직계층 조회
-        Map<String, SyClosingEmployeeMaster> closingEmployeeMap = new HashMap<>();
-        if (StringUtils.hasText(contractDateFrom) && !employeeCodes.isEmpty()) {
-            String normDate = contractDateFrom.replace("-", "");
-            if (normDate.length() >= 6) {
-                String performanceMonth = normDate.substring(0, 6);
-                List<String> codeList = new ArrayList<>(employeeCodes);
-                int chunkSize = 2000;
-                for (int i = 0; i < codeList.size(); i += chunkSize) {
-                    List<String> chunk = codeList.subList(i, Math.min(i + chunkSize, codeList.size()));
-                    List<SyClosingEmployeeMaster> closingEmployees =
-                            syClosingEmployeeMasterRepository.search(performanceMonth, null, chunk, null);
-                    for (SyClosingEmployeeMaster ce : closingEmployees) {
-                        closingEmployeeMap.put(ce.getEmployeeCode(), ce);
-                    }
-                }
-            }
-        }
-
-        // DTO enrichment
+        // DTO enrichment — 사원명/조직계층은 인메모리 캐시 사용
         for (Dto0_ContractMasterGa dto : dtoList) {
-            dto.setRecruitEmployeeName(employeeNameMap.getOrDefault(dto.getRecruitEmployeeCode(), ""));
-            dto.setCollectionEmployeeName(employeeNameMap.getOrDefault(dto.getCollectionEmployeeCode(), ""));
+            String recruitName = closingDataCacheService.getEmployeeName(dto.getRecruitEmployeeCode());
+            String collectionName = closingDataCacheService.getEmployeeName(dto.getCollectionEmployeeCode());
+            dto.setRecruitEmployeeName(recruitName != null ? recruitName : "");
+            dto.setCollectionEmployeeName(collectionName != null ? collectionName : "");
 
             // GA의 partnerCompany는 보험사코드
-            String partnerCode = dto.getPartnerCompany();
-            dto.setInsuranceCompanyName(getInsuranceCompanyName(insuranceNameMap, partnerCode));
+            dto.setInsuranceCompanyName(getInsuranceCompanyName(insuranceNameMap, dto.getPartnerCompany()));
 
             // 조직계층 enrichment (모집사원 기준)
-            SyClosingEmployeeMaster ce = closingEmployeeMap.get(dto.getRecruitEmployeeCode());
+            SyClosingEmployeeMaster ce = closingDataCacheService.getEmployee(dto.getRecruitEmployeeCode());
             if (ce != null) {
                 dto.setBusinessUnitName(ce.getBusinessUnitName());
                 dto.setHeadquartersName(ce.getHeadquartersName());
