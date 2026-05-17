@@ -9,13 +9,12 @@ import com.appdoggaebi.megaliferootback.fc.domain.response.FcInquiryFileDownload
 import com.appdoggaebi.megaliferootback.fc.domain.response.FcInquiryListItem;
 import com.appdoggaebi.megaliferootback.fc.domain.dto.FcInquiryReplyWriteRequest;
 import com.appdoggaebi.megaliferootback.fc.domain.dto.FcInquiryWriteRequest;
-import com.appdoggaebi.megaliferootback.fc.repository.FcInquiryImageRepository;
-import com.appdoggaebi.megaliferootback.fc.repository.FcInquiryReplyRepository;
-import com.appdoggaebi.megaliferootback.fc.repository.FcInquiryRepository;
+import com.appdoggaebi.megaliferootback.fc.repository.FcInquiryImageQdslRepository;
+import com.appdoggaebi.megaliferootback.fc.repository.FcInquiryQdslRepository;
+import com.appdoggaebi.megaliferootback.fc.repository.FcInquiryReplyQdslRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -44,9 +43,9 @@ public class FcInquiryService {
     private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("yyyy-MM-dd");
     private static final DateTimeFormatter DATETIME_FMT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
-    private final FcInquiryRepository inquiryRepository;
-    private final FcInquiryReplyRepository replyRepository;
-    private final FcInquiryImageRepository imageRepository;
+    private final FcInquiryQdslRepository inquiryRepository;
+    private final FcInquiryReplyQdslRepository replyRepository;
+    private final FcInquiryImageQdslRepository imageRepository;
     private final FcS3CommonService s3Service;
 
     // ── 조회 ──
@@ -54,12 +53,7 @@ public class FcInquiryService {
     @Transactional(readOnly = true)
     public Page<FcInquiryListItem> list(String category, String searchField, String keyword,
                                         boolean isAdmin, String noEmp, Pageable pageable) {
-        Specification<FcInquiry> spec = Specification.where(FcInquirySpecifications.notDeleted())
-                .and(FcInquirySpecifications.visibleTo(isAdmin, noEmp))
-                .and(FcInquirySpecifications.categoryEquals(category))
-                .and(FcInquirySpecifications.keywordContains(searchField, keyword));
-
-        Page<FcInquiry> page = inquiryRepository.findAll(spec, pageable);
+        Page<FcInquiry> page = inquiryRepository.search(isAdmin, noEmp, category, searchField, keyword, pageable);
         if (page.isEmpty()) return page.map(x -> null);
 
         List<Long> ids = page.getContent().stream().map(FcInquiry::getId).toList();
@@ -88,13 +82,13 @@ public class FcInquiryService {
 
         // 이전/다음글: admin은 전체 범위, 일반 FC는 본인 글 범위로 제한
         FcInquiryDetail.InquiryNav prev = (isAdmin
-                ? inquiryRepository.findFirstByIdLessThanAndDeletedYnOrderByIdDesc(id, "F")
-                : inquiryRepository.findFirstByIdLessThanAndAuthorEmployeeCodeAndDeletedYnOrderByIdDesc(id, noEmp, "F"))
+                ? inquiryRepository.findPrev(id, "F")
+                : inquiryRepository.findPrevForAuthor(id, noEmp, "F"))
                 .map(p -> new FcInquiryDetail.InquiryNav(p.getId(), p.getTitle()))
                 .orElse(null);
         FcInquiryDetail.InquiryNav next = (isAdmin
-                ? inquiryRepository.findFirstByIdGreaterThanAndDeletedYnOrderByIdAsc(id, "F")
-                : inquiryRepository.findFirstByIdGreaterThanAndAuthorEmployeeCodeAndDeletedYnOrderByIdAsc(id, noEmp, "F"))
+                ? inquiryRepository.findNext(id, "F")
+                : inquiryRepository.findNextForAuthor(id, noEmp, "F"))
                 .map(n -> new FcInquiryDetail.InquiryNav(n.getId(), n.getTitle()))
                 .orElse(null);
 
