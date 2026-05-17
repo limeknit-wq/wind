@@ -297,9 +297,10 @@ export default function PlannerNoticeWrite() {
               <label className="fcnw-settings-label">게시글 분류</label>
               <FcSelect
                 className="fcnw-settings-select-wrap"
-                value={category}
+                value={category === CATEGORY_PLACEHOLDER ? '' : category}
                 onChange={setCategory}
-                options={[...CATEGORIES]}
+                options={CATEGORIES.filter((c) => c !== CATEGORY_PLACEHOLDER).map((c) => c)}
+                placeholder={CATEGORY_PLACEHOLDER}
               />
             </div>
 

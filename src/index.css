@@ -6800,7 +6800,7 @@ input.has-value {
   display: grid;
   grid-template-columns: 1fr 340px;
   gap: 36px;
-  padding: 28px 32px 48px;
+  padding: 28px 32px 96px;
   align-items: start;
   flex: 1;
   min-height: 0;
@@ -7051,6 +7051,10 @@ input.has-value {
 }
 .fcdd-section-divider--summary {
   margin-top: 20px;
+}
+.fcdd-section-divider--reviews {
+  margin-top: 20px;
+  margin-bottom: 4px;
 }
 
 /* Reviews */
@@ -7494,6 +7498,11 @@ input.has-value {
 /* 선호지역 선택 등 .fcdd-field 안에서는 살짝 두꺼운 톤 */
 .fcdd-field .fcdd-select { font-weight: 500; }
 [data-theme="light"] .fcdd-field .fcdd-select { color: #404040; }
+/* 아무것도 선택 안 됐을 때 placeholder hint */
+.fcdd-select--placeholder { color: #989898; font-weight: 400; }
+[data-theme="light"] .fcdd-select--placeholder { color: #989898; font-weight: 400; }
+.fcdd-field .fcdd-select--placeholder { font-weight: 400; }
+[data-theme="light"] .fcdd-field .fcdd-select--placeholder { color: #989898; font-weight: 400; }
 .fcdd-select:hover { border-color: rgba(165, 180, 252, 0.4); }
 .fcdd-select .material-symbols-rounded { font-size: 20px; color: #94a3b8; transition: transform 0.15s; }
 .fcdd-select.open .material-symbols-rounded { transform: rotate(180deg); }
@@ -7562,7 +7571,15 @@ input.has-value {
   font-size: 14px;
   font-weight: 400;
   color: #ffffff;
+  background: transparent;
+  border: none;
+  outline: none;
+  min-width: 0;
+  width: 100%;
+  font-family: inherit;
+  padding: 0;
 }
+.fcdd-stepper button:disabled { opacity: 0.4; cursor: not-allowed; }
 [data-theme="light"] .fcdd-stepper {
   background: #FFFFFF;
   border-color: #E3E3E3;
@@ -9487,6 +9504,30 @@ input.has-value {
 .fci-modal-field .fci-modal-select-wrap {
   width: 100%;
 }
+/* 1:1 문의하기 모달: 드롭다운 선택 후 텍스트 톤 (placeholder는 #989898) */
+.fci-modal-field .fcdd-select {
+  color: #ffffff;
+  font-weight: 400;
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+[data-theme="light"] .fci-modal-field .fcdd-select {
+  color: #1C1C1C;
+  font-weight: 400;
+  background-color: #FFFFFF;
+  border-color: #E3E3E3;
+}
+.fci-modal-field .fcdd-select--placeholder,
+[data-theme="light"] .fci-modal-field .fcdd-select--placeholder { color: #989898; font-weight: 400; }
+/* 메뉴 — 다크모드는 solid bg (모달 배경 위 살짝 떠보이는 톤) */
+.fci-modal-field .fcdd-select-menu {
+  background: #26282B;
+  border-color: rgba(255, 255, 255, 0.12);
+}
+[data-theme="light"] .fci-modal-field .fcdd-select-menu {
+  background: #FFFFFF;
+  border-color: #E3E3E3;
+}
 
 .fcc-modal-filter-label {
   color: #b2b5bd;
@@ -10104,13 +10145,15 @@ input.has-value {
 }
 
 .fcc-reg-input {
-  height: 36px;
-  border-radius: 4px;
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  background: rgba(255, 255, 255, 0.05);
+  height: 42px;
+  border-radius: 8px;
+  border: 1px solid #626468;
+  background: #1A1C23;
   color: #ffffff;
-  font-size: 15px;
-  padding: 0 12px;
+  font-family: 'Noto Sans KR', 'Pretendard', sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  padding: 0 14px;
   outline: none;
   width: 100%;
   min-width: 0;
@@ -17110,7 +17153,7 @@ input.has-value {
   border-radius: 8px;
   background: rgba(255, 255, 255, 0.05);
   color: #ffffff;
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 400;
   font-family: inherit;
   outline: none;
@@ -17140,7 +17183,7 @@ input.has-value {
   border-radius: 8px;
   background: rgba(255, 255, 255, 0.05);
   color: #ffffff;
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 400;
   font-family: inherit;
   line-height: 1.6;
@@ -17151,8 +17194,8 @@ input.has-value {
 .fci-modal-textarea:focus { border-color: #6c72ff; }
 .fci-modal-input::placeholder,
 .fci-modal-textarea::placeholder {
-  color: #B2B5BD;
-  font-size: 16px;
+  color: #989898;
+  font-size: 14px;
   font-weight: 400;
 }
 /* select가 placeholder option(value="")을 가리킬 때 같은 회색으로 */
@@ -24526,7 +24569,7 @@ input.has-value {
 
 [data-theme="light"] .fcc-reg-input {
   background: #FFFFFF;
-  border-color: #E3E3E3;
+  border-color: #DBDBDE;
   color: #1C1C1C;
 }
 [data-theme="light"] .fcc-reg-input::placeholder { color: #989898; }
@@ -25854,6 +25897,8 @@ input.has-value {
   background-color: #FFFFFF;
   border-color: #E3E3E3;
   color: #1C1C1C;
+  font-size: 14px;
+  font-weight: 400;
 }
 [data-theme="light"] .fci-modal-input::placeholder,
 [data-theme="light"] .fci-modal-textarea::placeholder { color: #989898; }
@@ -25879,13 +25924,15 @@ input.has-value {
 
 /* Footer 버튼 */
 [data-theme="light"] .fci-modal-cancel {
-  background: #FFFFFF;
-  border: 1px solid #E3E3E3;
-  color: #696969;
+  background: rgba(255, 194, 151, 0.2);
+  border: none;
+  color: #FF7033;
+  font-size: 16px;
+  font-weight: 500;
 }
 [data-theme="light"] .fci-modal-cancel:hover {
-  background: #F5F5F5;
-  color: #1C1C1C;
+  background: rgba(255, 194, 151, 0.35);
+  color: #FF7033;
 }
 [data-theme="light"] .fci-modal-submit {
   background: #FF7033;

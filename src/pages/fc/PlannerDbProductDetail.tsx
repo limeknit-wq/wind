@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { PlannerTopBar } from '../../components/fc';
 import { ChevronLeftIcon, ChevronRightIcon } from '../../components/shared/icons';
@@ -287,6 +287,49 @@ export default function PlannerDbProductDetail({ data }: { data: ProductDetailDa
   const [quantity, setQuantity] = useState(10);
   const [region, setRegion] = useState(REGION_OPTIONS[0]);
   const [activeTab, setActiveTab] = useState<TabName>('상품 상세');
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+  const tabsRef = useRef<HTMLDivElement | null>(null);
+  const sectionRefs = useRef<Record<TabName, HTMLElement | null>>({
+    '상품 상세': null,
+    '데이터 구성': null,
+    '타겟 분석': null,
+    '이용 후기': null,
+    '취소 · 환불 정책': null,
+  });
+
+  const isScrollingByClickRef = useRef(false);
+
+  const scrollToTab = (t: TabName) => {
+    const target = sectionRefs.current[t];
+    const wrap = scrollRef.current;
+    if (!target || !wrap) return;
+    const tabsHeight = tabsRef.current?.offsetHeight ?? 0;
+    const targetTop = target.offsetTop - tabsHeight - 24;
+    isScrollingByClickRef.current = true;
+    setActiveTab(t);
+    wrap.scrollTo({ top: targetTop, behavior: 'smooth' });
+    window.setTimeout(() => { isScrollingByClickRef.current = false; }, 600);
+  };
+
+  useEffect(() => {
+    const wrap = scrollRef.current;
+    if (!wrap) return;
+    const onScroll = () => {
+      if (isScrollingByClickRef.current) return;
+      const tabsHeight = tabsRef.current?.offsetHeight ?? 0;
+      const triggerLine = wrap.scrollTop + tabsHeight + 40;
+      const order: TabName[] = ['상품 상세', '데이터 구성', '타겟 분석', '이용 후기', '취소 · 환불 정책'];
+      let current: TabName = order[0];
+      for (const name of order) {
+        const el = sectionRefs.current[name];
+        if (!el) continue;
+        if (el.offsetTop <= triggerLine) current = name;
+      }
+      setActiveTab((prev) => (prev === current ? prev : current));
+    };
+    wrap.addEventListener('scroll', onScroll, { passive: true });
+    return () => wrap.removeEventListener('scroll', onScroll);
+  }, []);
   const [regionOpen, setRegionOpen] = useState(false);
   const [reviewPage, setReviewPage] = useState(1);
 
@@ -327,7 +370,7 @@ export default function PlannerDbProductDetail({ data }: { data: ProductDetailDa
         onNotificationClick={() => navigate('/planner/notice')}
       />
 
-      <div className="fcdd-wrap">
+      <div className="fcdd-wrap" ref={scrollRef}>
         <div className="fcdd-main">
           <section
             className={`fcdd-hero fcdd-hero--${data.slug}`}
@@ -354,12 +397,12 @@ export default function PlannerDbProductDetail({ data }: { data: ProductDetailDa
             )}
           </section>
 
-          <div className="fcdd-tabs">
+          <div className="fcdd-tabs" ref={tabsRef}>
             {TABS.map((t) => (
               <button
                 key={t}
                 className={`fcdd-tab${activeTab === t ? ' active' : ''}`}
-                onClick={() => setActiveTab(t)}
+                onClick={() => scrollToTab(t)}
               >
                 {t}
                 {t === '이용 후기' && <span className="fcdd-tab-badge">128</span>}
@@ -367,7 +410,10 @@ export default function PlannerDbProductDetail({ data }: { data: ProductDetailDa
             ))}
           </div>
 
-          <section className="fcdd-section">
+          <section
+            className="fcdd-section"
+            ref={(el) => { sectionRefs.current['상품 상세'] = el; }}
+          >
             <h2 className="fcdd-section-title">주요 특징</h2>
             <div className="fcdd-features">
               {data.features.map((f) => (
@@ -388,7 +434,10 @@ export default function PlannerDbProductDetail({ data }: { data: ProductDetailDa
 
           <hr className="fcdd-section-divider" />
 
-          <section className="fcdd-section">
+          <section
+            className="fcdd-section"
+            ref={(el) => { sectionRefs.current['데이터 구성'] = el; }}
+          >
             <h2 className="fcdd-section-title">제공 데이터 항목</h2>
             <p className="fcdd-section-sub">
               구매 시 엑셀 파일 형태로 다운로드 가능하며, CRM에 자동 연동됩니다.
@@ -409,7 +458,10 @@ export default function PlannerDbProductDetail({ data }: { data: ProductDetailDa
 
           <hr className="fcdd-section-divider" />
 
-          <section className="fcdd-section">
+          <section
+            className="fcdd-section"
+            ref={(el) => { sectionRefs.current['타겟 분석'] = el; }}
+          >
             <h2 className="fcdd-section-title">타겟 고객 분석</h2>
             <div className="fcdd-charts">
               <div className="fcdd-chart-card">
@@ -466,7 +518,12 @@ export default function PlannerDbProductDetail({ data }: { data: ProductDetailDa
           </section>
 
           {data.reviews && data.reviews.length > 0 && (
-            <section className="fcdd-section">
+            <>
+            <hr className="fcdd-section-divider fcdd-section-divider--reviews" />
+            <section
+              className="fcdd-section"
+              ref={(el) => { sectionRefs.current['이용 후기'] = el; }}
+            >
               <h2 className="fcdd-section-title">이용자 후기</h2>
               <div className="fcdd-reviews-header">
                 <div className="fcdd-reviews-rating">
@@ -539,11 +596,15 @@ export default function PlannerDbProductDetail({ data }: { data: ProductDetailDa
                 </div>
               )}
             </section>
+            </>
           )}
 
           <hr className="fcdd-section-divider" />
 
-          <h2 className="fcdd-section-title">취소 · 환불 정책</h2>
+          <h2
+            className="fcdd-section-title"
+            ref={(el) => { sectionRefs.current['취소 · 환불 정책'] = el; }}
+          >취소 · 환불 정책</h2>
 
           <section className="fcdd-warning">
             <div className="fcdd-warning-header">
@@ -608,13 +669,25 @@ export default function PlannerDbProductDetail({ data }: { data: ProductDetailDa
                   type="button"
                   onClick={() => setQuantity((q) => Math.max(10, q - 1))}
                   aria-label="수량 감소"
+                  disabled={quantity <= 10}
                 >
                   <span className="material-symbols-rounded">remove</span>
                 </button>
-                <span className="fcdd-stepper-val">{quantity}</span>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  className="fcdd-stepper-val"
+                  value={quantity}
+                  onChange={(e) => {
+                    const v = e.target.value.replace(/[^0-9]/g, '');
+                    setQuantity(v === '' ? 0 : parseInt(v, 10));
+                  }}
+                  onBlur={() => { if (quantity < 10) setQuantity(10); }}
+                  aria-label="수량 입력"
+                />
                 <button
                   type="button"
-                  onClick={() => setQuantity((q) => q + 1)}
+                  onClick={() => setQuantity((q) => Math.max(10, q) + 1)}
                   aria-label="수량 증가"
                 >
                   <span className="material-symbols-rounded">add</span>

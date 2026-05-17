@@ -47,7 +47,7 @@ export default function FcSelect({
     >
       <button
         type="button"
-        className={`fcdd-select${open ? ' open' : ''}`}
+        className={`fcdd-select${open ? ' open' : ''}${!current ? ' fcdd-select--placeholder' : ''}`}
         onClick={() => setOpen((v) => !v)}
         style={{ width: '100%' }}
       >
