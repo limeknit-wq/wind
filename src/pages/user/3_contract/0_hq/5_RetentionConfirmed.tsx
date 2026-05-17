@@ -14,6 +14,9 @@ import { contractApi } from '../../../../api/3_contract';
 import { ALL_INSURANCE_OPTIONS } from '../../../../constants/options';
 import { getStoreCode } from '../../../../components/shared/FilterField';
 
+import EmployeeSearchDialog from '../../../../components/shared/EmployeeSearchDialog';
+import type { EmployeeSearchResult } from '../../../../components/shared/EmployeeSearchDialog';
+
 const columns = [
   {
     key: 'relatedEmployee',
@@ -91,6 +94,7 @@ const footerData: Record<string, any> = { businessUnitName: '합계' };
 
 export default function RetentionConfirmed() {
   const [orgValues, setOrgValues] = useState<string[]>(['0000000010', '', '', '', '']);
+  const [employeeDialogOpen, setEmployeeDialogOpen] = useState(false);
   const [targetMonth, setTargetMonth] = useState('2022-01');
   const [employee, setEmployee] = useState('');
   const [insuranceType, setInsuranceType] = useState('all');
@@ -133,7 +137,7 @@ export default function RetentionConfirmed() {
             value={employee}
             onChange={setEmployee}
             placeholder="사원"
-          />
+          onSearch={() => setEmployeeDialogOpen(true)} />
         </FilterRow>
         <FilterRow>
           <RadioFilter
@@ -189,6 +193,16 @@ export default function RetentionConfirmed() {
         footerData={footerData}
         totalCount={totalCount}
         title="유지율(확정)"
+      />
+
+      <EmployeeSearchDialog
+        open={employeeDialogOpen}
+        onClose={() => setEmployeeDialogOpen(false)}
+        onSelect={(emp: EmployeeSearchResult) => {
+          setEmployeeCode(emp.employeeCode);
+          setEmployeeName(emp.employeeName);
+        }}
+        title="사원 선택"
       />
     </div>
   );

@@ -14,6 +14,9 @@ import { contractApi } from '../../../../api/3_contract';
 import { ALL_INSURANCE_OPTIONS } from '../../../../constants/options';
 import { getStoreCode } from '../../../../components/shared/FilterField';
 
+import EmployeeSearchDialog from '../../../../components/shared/EmployeeSearchDialog';
+import type { EmployeeSearchResult } from '../../../../components/shared/EmployeeSearchDialog';
+
 const columns = [
   { key: 'no', label: 'NO', width: 50 },
   {
@@ -72,6 +75,7 @@ const footerData: Record<string, any> = {
 
 export default function NonMaintained() {
   const [orgValues, setOrgValues] = useState<string[]>(['0000000010', '', '', '', '']);
+  const [employeeDialogOpen, setEmployeeDialogOpen] = useState(false);
   const [insuranceType, setInsuranceType] = useState('all');
   const [insuranceCompany, setInsuranceCompany] = useState('ISR101');
   const [collectionStatusVal, setCollectionStatusVal] = useState('연체');
@@ -160,7 +164,7 @@ export default function NonMaintained() {
             value={collectionEmployeeCode}
             onChange={setCollectionEmployeeCode}
             placeholder="수금사원코드"
-          />
+          onSearch={() => setEmployeeDialogOpen(true)} />
           <TextFilter
             label="계약자"
             value={contractor}
@@ -192,6 +196,16 @@ export default function NonMaintained() {
         footerData={footerData}
         totalCount={totalCount}
         title="미유지(연체,실효)"
+      />
+
+      <EmployeeSearchDialog
+        open={employeeDialogOpen}
+        onClose={() => setEmployeeDialogOpen(false)}
+        onSelect={(emp: EmployeeSearchResult) => {
+          setEmployeeCode(emp.employeeCode);
+          setEmployeeName(emp.employeeName);
+        }}
+        title="사원 선택"
       />
     </div>
   );

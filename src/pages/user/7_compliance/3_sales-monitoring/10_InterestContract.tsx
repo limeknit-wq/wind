@@ -7,6 +7,9 @@ import { OrgFilter, DateRangeFilter, SelectFilter, SearchInput , getStoreCode } 
 import { ALL_INSURANCE_OPTIONS } from '../../../../constants/options';
 import { complianceApi } from '../../../../api/7_compliance';
 
+import EmployeeSearchDialog from '../../../../components/shared/EmployeeSearchDialog';
+import type { EmployeeSearchResult } from '../../../../components/shared/EmployeeSearchDialog';
+
 const columns = [
   { key: 'baseMonth', label: '기준년월', width: 90 },
   { key: 'employeeCode', label: '사원코드', width: 100 },
@@ -23,6 +26,7 @@ const columns = [
 
 export default function InterestContract() {
   const [orgValues, setOrgValues] = useState<string[]>(['', '', '', '', '']);
+  const [employeeDialogOpen, setEmployeeDialogOpen] = useState(false);
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
   const [currentPage, setCurrentPage] = useState(0);
@@ -52,7 +56,7 @@ export default function InterestContract() {
           <SelectFilter label="보험사" options={ALL_INSURANCE_OPTIONS} />
         </FilterRow>
         <FilterRow>
-          <SearchInput placeholder="사원명" />
+          <SearchInput placeholder="사원명" onSearch={() => setEmployeeDialogOpen(true)} />
           <SearchInput placeholder="계약자" />
         </FilterRow>
       </FilterArea>
@@ -64,6 +68,16 @@ export default function InterestContract() {
         currentPage={currentPage}
         totalPages={totalPages}
         onPageChange={handlePageChange}
+      />
+
+      <EmployeeSearchDialog
+        open={employeeDialogOpen}
+        onClose={() => setEmployeeDialogOpen(false)}
+        onSelect={(emp: EmployeeSearchResult) => {
+          setEmployeeCode(emp.employeeCode);
+          setEmployeeName(emp.employeeName);
+        }}
+        title="사원 선택"
       />
     </div>
   );

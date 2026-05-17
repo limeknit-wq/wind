@@ -5,6 +5,9 @@ import DataTable from '../../../../components/shared/DataTable';
 import { OrgFilter, TextFilter, getStoreCode } from '../../../../components/shared/FilterField';
 import { hrApi } from '../../../../api/2_hr';
 
+import EmployeeSearchDialog from '../../../../components/shared/EmployeeSearchDialog';
+import type { EmployeeSearchResult } from '../../../../components/shared/EmployeeSearchDialog';
+
 const columns = [
   { key: 'businessUnitName', label: '사업단', width: 90 },
   { key: 'headquartersName', label: '본부', width: 90 },
@@ -22,6 +25,7 @@ const columns = [
 
 export default function FcIncomeList() {
   const [data, setData] = useState<any[]>([]);
+  const [employeeDialogOpen, setEmployeeDialogOpen] = useState(false);
   const [totalCount, setTotalCount] = useState(0);
   const [orgValues, setOrgValues] = useState<string[]>(['0000000010', '', '', '', '']);
   const [startMonth, setStartMonth] = useState('2022-01');
@@ -85,7 +89,7 @@ export default function FcIncomeList() {
               <button key={btn} type="button" className="btn-quick" onClick={() => handleQuick(btn)}>{btn}</button>
             ))}
           </div>
-          <TextFilter label="사원" value={employeeSearch} onChange={setEmployeeSearch} width={100} />
+          <SearchInput value={employeeSearch} onChange={setEmployeeSearch} placeholder="사원" onSearch={() => setEmployeeDialogOpen(true)} />
         </FilterRow>
       </FilterArea>
       <DataTable
@@ -94,6 +98,16 @@ export default function FcIncomeList() {
         title="사업소득신고"
         totalCount={totalCount}
         scrollable
+      />
+
+      <EmployeeSearchDialog
+        open={employeeDialogOpen}
+        onClose={() => setEmployeeDialogOpen(false)}
+        onSelect={(emp: EmployeeSearchResult) => {
+          setEmployeeCode(emp.employeeCode);
+          setEmployeeName(emp.employeeName);
+        }}
+        title="사원 선택"
       />
     </div>
   );

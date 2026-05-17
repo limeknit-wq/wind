@@ -7,6 +7,9 @@ import { OrgFilter, DateRangeFilter, SelectFilter, SearchInput , getStoreCode } 
 import { EDUCATION_TYPE_OPTIONS, COMPLETION_STATUS_OPTIONS } from '../../../../constants/options';
 import { hrApi } from '../../../../api/2_hr';
 
+import EmployeeSearchDialog from '../../../../components/shared/EmployeeSearchDialog';
+import type { EmployeeSearchResult } from '../../../../components/shared/EmployeeSearchDialog';
+
 const columns = [
   { key: 'empCode', label: '사원코드' },
   { key: 'empName', label: '사원명' },
@@ -18,6 +21,7 @@ const columns = [
 
 export default function AgentMandatoryEdu() {
   const [orgValues, setOrgValues] = useState<string[]>(['', '', '', '', '']);
+  const [employeeDialogOpen, setEmployeeDialogOpen] = useState(false);
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
   const [currentPage, setCurrentPage] = useState(0);
@@ -48,7 +52,7 @@ export default function AgentMandatoryEdu() {
           <SelectFilter label="이수여부" options={COMPLETION_STATUS_OPTIONS} />
         </FilterRow>
         <FilterRow>
-          <SearchInput placeholder="사원명" />
+          <SearchInput placeholder="사원명" onSearch={() => setEmployeeDialogOpen(true)} />
         </FilterRow>
       </FilterArea>
       <DataTable
@@ -59,6 +63,16 @@ export default function AgentMandatoryEdu() {
         currentPage={currentPage}
         totalPages={totalPages}
         onPageChange={handlePageChange}
+      />
+
+      <EmployeeSearchDialog
+        open={employeeDialogOpen}
+        onClose={() => setEmployeeDialogOpen(false)}
+        onSelect={(emp: EmployeeSearchResult) => {
+          setEmployeeCode(emp.employeeCode);
+          setEmployeeName(emp.employeeName);
+        }}
+        title="사원 선택"
       />
     </div>
   );

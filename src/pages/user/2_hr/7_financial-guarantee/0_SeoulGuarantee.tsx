@@ -5,6 +5,9 @@ import DataTable from '../../../../components/shared/DataTable';
 import { OrgFilter, SelectFilter, TextFilter, DateRangeFilter, getStoreCode } from '../../../../components/shared/FilterField';
 import { hrApi } from '../../../../api/2_hr';
 
+import EmployeeSearchDialog from '../../../../components/shared/EmployeeSearchDialog';
+import type { EmployeeSearchResult } from '../../../../components/shared/EmployeeSearchDialog';
+
 const SUB_TABS = ['심사신청', '가입현황', '보증청구'] as const;
 
 /* ── 탭별 컬럼 정의 ── */
@@ -136,6 +139,7 @@ export default function SeoulGuarantee() {
   const [enrollmentMethod, setEnrollmentMethod] = useState('');
   const [reviewStatus, setReviewStatus] = useState('');
   const [employeeName, setEmployeeName] = useState('');
+  const [employeeDialogOpen, setEmployeeDialogOpen] = useState(false);
 
   const getTabIndex = () => {
     switch (activeSubTab) {
@@ -198,7 +202,7 @@ export default function SeoulGuarantee() {
         <FilterRow>
           <SelectFilter label="심사상태" value={reviewStatus} onChange={setReviewStatus} options={REVIEW_STATUS_OPTIONS} />
           <SelectFilter label="가입방식" value={enrollmentMethod} onChange={setEnrollmentMethod} options={ENROLLMENT_METHOD_OPTIONS} />
-          <TextFilter label="사원명" value={employeeName} onChange={setEmployeeName} width={120} />
+          <SearchInput value={employeeName} onChange={setEmployeeName} placeholder="사원명" onSearch={() => setEmployeeDialogOpen(true)} />
         </FilterRow>
       </FilterArea>
 
@@ -224,6 +228,16 @@ export default function SeoulGuarantee() {
           scrollable
         />
       </div>
+
+      <EmployeeSearchDialog
+        open={employeeDialogOpen}
+        onClose={() => setEmployeeDialogOpen(false)}
+        onSelect={(emp: EmployeeSearchResult) => {
+          setEmployeeCode(emp.employeeCode);
+          setEmployeeName(emp.employeeName);
+        }}
+        title="사원 선택"
+      />
     </div>
   );
 }

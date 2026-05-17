@@ -6,6 +6,9 @@ import { SelectFilter, TextFilter } from '../../../../components/shared/FilterFi
 import { commissionApi } from '../../../../api/5_commission';
 import { generateYearMonthOptions } from '../../../../constants/options';
 
+import EmployeeSearchDialog from '../../../../components/shared/EmployeeSearchDialog';
+import type { EmployeeSearchResult } from '../../../../components/shared/EmployeeSearchDialog';
+
 const columns = [
   { key: 'performanceMonth', label: '업적년월', width: 80 },
   { key: 'employeeCode', label: '사원코드', width: 80 },
@@ -28,6 +31,7 @@ export default function CommissionPaymentStatus() {
   const [totalCount, setTotalCount] = useState(0);
   const [performanceMonth, setPerformanceMonth] = useState('');
   const [employeeCode, setEmployeeCode] = useState('');
+  const [employeeDialogOpen, setEmployeeDialogOpen] = useState(false);
   const yearMonthOptions = generateYearMonthOptions();
 
   const fetchData = () => {
@@ -51,10 +55,20 @@ export default function CommissionPaymentStatus() {
       <FilterArea onSearch={handleSearch} showExcel showCsv>
         <FilterRow>
           <SelectFilter label="업적년월" value={performanceMonth} onChange={setPerformanceMonth} options={yearMonthOptions} />
-          <TextFilter label="사원코드" value={employeeCode} onChange={setEmployeeCode} />
+          <SearchInput value={employeeCode} onChange={setEmployeeCode} placeholder="사원코드" onSearch={() => setEmployeeDialogOpen(true)} />
         </FilterRow>
       </FilterArea>
       <DataTable columns={columns} data={data} title="수수료지급현황" totalCount={totalCount} />
+
+      <EmployeeSearchDialog
+        open={employeeDialogOpen}
+        onClose={() => setEmployeeDialogOpen(false)}
+        onSelect={(emp: EmployeeSearchResult) => {
+          setEmployeeCode(emp.employeeCode);
+          setEmployeeName(emp.employeeName);
+        }}
+        title="사원 선택"
+      />
     </div>
   );
 }

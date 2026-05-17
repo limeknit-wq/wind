@@ -13,6 +13,9 @@ import { contractApi } from '../../../../api/3_contract';
 import { TRANSFER_REASON_OPTIONS } from '../../../../constants/options';
 import { getStoreCode } from '../../../../components/shared/FilterField';
 
+import EmployeeSearchDialog from '../../../../components/shared/EmployeeSearchDialog';
+import type { EmployeeSearchResult } from '../../../../components/shared/EmployeeSearchDialog';
+
 const columns = [
   { key: 'no', label: 'No', width: 50 },
   {
@@ -73,6 +76,7 @@ const footerData: Record<string, any> = {
 
 export default function CollectionTransferInquiry() {
   const [orgValues, setOrgValues] = useState<string[]>(['0000000010', '', '', '', '']);
+  const [employeeDialogOpen, setEmployeeDialogOpen] = useState(false);
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [orgCriteria, setOrgCriteria] = useState('received');
@@ -135,13 +139,13 @@ export default function CollectionTransferInquiry() {
             value={receivedEmployee}
             onChange={setReceivedEmployee}
             placeholder="이관받은사원"
-          />
+          onSearch={() => setEmployeeDialogOpen(true)} />
           <span className="filter-label">이관보낸사원</span>
           <SearchInput
             value={sentEmployee}
             onChange={setSentEmployee}
             placeholder="이관보낸사원"
-          />
+          onSearch={() => setEmployeeDialogOpen(true)} />
           <RadioFilter
             label="이관구분"
             name="transferType"
@@ -167,6 +171,16 @@ export default function CollectionTransferInquiry() {
         footerData={footerData}
         totalCount={totalCount}
         title="이관 수금사원 조회"
+      />
+
+      <EmployeeSearchDialog
+        open={employeeDialogOpen}
+        onClose={() => setEmployeeDialogOpen(false)}
+        onSelect={(emp: EmployeeSearchResult) => {
+          setEmployeeCode(emp.employeeCode);
+          setEmployeeName(emp.employeeName);
+        }}
+        title="사원 선택"
       />
     </div>
   );

@@ -5,6 +5,9 @@ import DataTable from '../../../../components/shared/DataTable';
 import { TextFilter, SelectFilter } from '../../../../components/shared/FilterField';
 import { hrApi } from '../../../../api/2_hr';
 
+import EmployeeSearchDialog from '../../../../components/shared/EmployeeSearchDialog';
+import type { EmployeeSearchResult } from '../../../../components/shared/EmployeeSearchDialog';
+
 const CATEGORY_OPTIONS = [
   { label: '-전체-', value: '' },
   { label: '산재', value: '산재' },
@@ -37,6 +40,7 @@ export default function InsuranceManagement() {
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
   const [employeeCode, setEmployeeCode] = useState('');
+  const [employeeDialogOpen, setEmployeeDialogOpen] = useState(false);
   const [category, setCategory] = useState('');
   const [progressStatus, setProgressStatus] = useState('');
 
@@ -61,12 +65,22 @@ export default function InsuranceManagement() {
     <div className="page-content">
       <FilterArea onSearch={handleSearch} showExcel showCsv>
         <FilterRow>
-          <TextFilter label="사원코드" value={employeeCode} onChange={setEmployeeCode} />
+          <SearchInput value={employeeCode} onChange={setEmployeeCode} placeholder="사원코드" onSearch={() => setEmployeeDialogOpen(true)} />
           <SelectFilter label="산재구분" value={category} onChange={setCategory} options={CATEGORY_OPTIONS} />
           <SelectFilter label="진행상태" value={progressStatus} onChange={setProgressStatus} options={PROGRESS_STATUS_OPTIONS} />
         </FilterRow>
       </FilterArea>
       <DataTable columns={columns} data={data} title="4대보험관리" totalCount={totalCount} />
+
+      <EmployeeSearchDialog
+        open={employeeDialogOpen}
+        onClose={() => setEmployeeDialogOpen(false)}
+        onSelect={(emp: EmployeeSearchResult) => {
+          setEmployeeCode(emp.employeeCode);
+          setEmployeeName(emp.employeeName);
+        }}
+        title="사원 선택"
+      />
     </div>
   );
 }

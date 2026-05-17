@@ -5,6 +5,9 @@ import DataTable from '../../../../components/shared/DataTable';
 import { OrgFilter, SearchInput, getStoreCode } from '../../../../components/shared/FilterField';
 import { contractApi } from '../../../../api/3_contract';
 
+import EmployeeSearchDialog from '../../../../components/shared/EmployeeSearchDialog';
+import type { EmployeeSearchResult } from '../../../../components/shared/EmployeeSearchDialog';
+
 const columns = [
   { key: 'businessUnitName', label: '사업단명', width: 100 },
   { key: 'insuranceCompanyName', label: '보험사명', width: 120 },
@@ -30,6 +33,7 @@ const footerData: Record<string, any> = {
 export default function ShareStatus() {
   const [orgValues, setOrgValues] = useState<string[]>(['0000000010', '', '', '', '']);
   const [employeeCode, setEmployeeCode] = useState('');
+  const [employeeDialogOpen, setEmployeeDialogOpen] = useState(false);
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
 
@@ -59,7 +63,7 @@ export default function ShareStatus() {
             value={employeeCode}
             onChange={setEmployeeCode}
             placeholder="사원코드"
-          />
+          onSearch={() => setEmployeeDialogOpen(true)} />
         </FilterRow>
       </FilterArea>
 
@@ -69,6 +73,16 @@ export default function ShareStatus() {
         footerData={footerData}
         totalCount={totalCount}
         title="쉐어(공유)현황"
+      />
+
+      <EmployeeSearchDialog
+        open={employeeDialogOpen}
+        onClose={() => setEmployeeDialogOpen(false)}
+        onSelect={(emp: EmployeeSearchResult) => {
+          setEmployeeCode(emp.employeeCode);
+          setEmployeeName(emp.employeeName);
+        }}
+        title="사원 선택"
       />
     </div>
   );

@@ -7,6 +7,9 @@ import { OrgFilter, DateRangeFilter, SelectFilter, SearchInput , getStoreCode } 
 import { ALL_INSURANCE_OPTIONS } from '../../../../constants/options';
 import { complianceApi } from '../../../../api/7_compliance';
 
+import EmployeeSearchDialog from '../../../../components/shared/EmployeeSearchDialog';
+import type { EmployeeSearchResult } from '../../../../components/shared/EmployeeSearchDialog';
+
 const columns = [
   { key: 'baseMonth', label: '기준년월' },
   { key: 'relatedEmployeeCode', label: '관련사원코드' },
@@ -25,6 +28,7 @@ const columns = [
 
 export default function RecruiterCollectorDiff() {
   const [orgValues, setOrgValues] = useState<string[]>(['', '', '', '', '']);
+  const [employeeDialogOpen, setEmployeeDialogOpen] = useState(false);
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
   const [currentPage, setCurrentPage] = useState(0);
@@ -53,11 +57,21 @@ export default function RecruiterCollectorDiff() {
           <SelectFilter label="보험사" options={ALL_INSURANCE_OPTIONS} />
         </FilterRow>
         <FilterRow>
-          <SearchInput placeholder="모집사원" />
-          <SearchInput placeholder="수금사원" />
+          <SearchInput placeholder="모집사원" onSearch={() => setEmployeeDialogOpen(true)} />
+          <SearchInput placeholder="수금사원" onSearch={() => setEmployeeDialogOpen(true)} />
         </FilterRow>
       </FilterArea>
       <DataTable columns={columns} data={data} title="모집자수금자상이" totalCount={totalCount} currentPage={currentPage} totalPages={totalPages} onPageChange={handlePageChange} />
+
+      <EmployeeSearchDialog
+        open={employeeDialogOpen}
+        onClose={() => setEmployeeDialogOpen(false)}
+        onSelect={(emp: EmployeeSearchResult) => {
+          setEmployeeCode(emp.employeeCode);
+          setEmployeeName(emp.employeeName);
+        }}
+        title="사원 선택"
+      />
     </div>
   );
 }
