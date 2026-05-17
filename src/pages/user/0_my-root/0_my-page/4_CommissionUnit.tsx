@@ -5,6 +5,9 @@ import FilterRow from '../../../../components/shared/FilterRow';
 import { OrgFilter, DateRangeFilter, SearchInput, CheckboxFilter , getStoreCode } from '../../../../components/shared/FilterField';
 import DataTable from '../../../../components/shared/DataTable';
 
+import EmployeeSearchDialog from '../../../../components/shared/EmployeeSearchDialog';
+import type { EmployeeSearchResult } from '../../../../components/shared/EmployeeSearchDialog';
+
 const columns = [
   { key: 'performMonth', label: '업적월', width: 90 },
   { key: 'empCode', label: '사원코드', width: 90 },
@@ -57,6 +60,7 @@ const footerData: Record<string, any> = {
 
 export default function CommissionUnit() {
   const [orgValues, setOrgValues] = useState<string[]>(['', '', '', '', '']);
+  const [employeeDialogOpen, setEmployeeDialogOpen] = useState(false);
   const [startDate, setStartDate] = useState('2022-01-01');
   const [endDate, setEndDate] = useState('2022-01-31');
   const [empSearch, setEmpSearch] = useState('');
@@ -109,7 +113,7 @@ export default function CommissionUnit() {
             onChange={setEmpSearch}
             placeholder="사원명 검색"
             width={140}
-          />
+          onSearch={() => setEmployeeDialogOpen(true)} />
           <CheckboxFilter
             label=""
             checked={excludeRetired}
@@ -128,6 +132,16 @@ export default function CommissionUnit() {
         currentPage={currentPage}
         totalPages={totalPages}
         onPageChange={handlePageChange}
+      />
+
+      <EmployeeSearchDialog
+        open={employeeDialogOpen}
+        onClose={() => setEmployeeDialogOpen(false)}
+        onSelect={(emp: EmployeeSearchResult) => {
+          setEmployeeCode(emp.employeeCode);
+          setEmployeeName(emp.employeeName);
+        }}
+        title="사원 선택"
       />
     </div>
   );

@@ -13,6 +13,9 @@ import { contractApi } from '../../../../api/3_contract';
 import { ALL_INSURANCE_OPTIONS } from '../../../../constants/options';
 import { getStoreCode } from '../../../../components/shared/FilterField';
 
+import EmployeeSearchDialog from '../../../../components/shared/EmployeeSearchDialog';
+import type { EmployeeSearchResult } from '../../../../components/shared/EmployeeSearchDialog';
+
 const SUB_TABS = [
   '# 상품비교공시 생보',
   '# 상품비교공시 손보',
@@ -65,6 +68,7 @@ const footerData: Record<string, any> = {
 
 export default function ConfirmationPrint() {
   const [orgValues, setOrgValues] = useState<string[]>(['0000000010', '', '', '', '']);
+  const [employeeDialogOpen, setEmployeeDialogOpen] = useState(false);
   const [activeSubTab, setActiveSubTab] = useState<string>(SUB_TABS[0]);
   const [startDate, setStartDate] = useState('2022-01-01');
   const [endDate, setEndDate] = useState('2022-01-31');
@@ -114,7 +118,7 @@ export default function ConfirmationPrint() {
             value={employee}
             onChange={setEmployee}
             placeholder="사원"
-          />
+          onSearch={() => setEmployeeDialogOpen(true)} />
         </FilterRow>
         <FilterRow>
           <SelectFilter
@@ -157,6 +161,16 @@ export default function ConfirmationPrint() {
         footerData={footerData}
         totalCount={totalCount}
         title="확인서출력"
+      />
+
+      <EmployeeSearchDialog
+        open={employeeDialogOpen}
+        onClose={() => setEmployeeDialogOpen(false)}
+        onSelect={(emp: EmployeeSearchResult) => {
+          setEmployeeCode(emp.employeeCode);
+          setEmployeeName(emp.employeeName);
+        }}
+        title="사원 선택"
       />
     </div>
   );

@@ -6,6 +6,9 @@ import { OrgFilter, SelectFilter, TextFilter, DateRangeFilter, RadioFilter, getS
 import { FC_HR_FORM_TYPE_OPTIONS } from '../../../../constants/options';
 import { hrApi } from '../../../../api/2_hr';
 
+import EmployeeSearchDialog from '../../../../components/shared/EmployeeSearchDialog';
+import type { EmployeeSearchResult } from '../../../../components/shared/EmployeeSearchDialog';
+
 const columns = [
   { key: 'no', label: 'NO', width: 40 },
   { key: 'category', label: '구분', width: 80 },
@@ -26,6 +29,7 @@ export default function FcHrForm() {
   const [endDate, setEndDate] = useState('');
   const [hqStatus, setHqStatus] = useState('');
   const [employeeCode, setEmployeeCode] = useState('');
+  const [employeeDialogOpen, setEmployeeDialogOpen] = useState(false);
   const [employeeName, setEmployeeName] = useState('');
   const [dateType, setDateType] = useState('신청일');
 
@@ -57,12 +61,22 @@ export default function FcHrForm() {
           <SelectFilter label="본사진행상태" value={hqStatus} onChange={setHqStatus} options={['- 전체 -', '진행중', '완료', '반려']} width={100} />
         </FilterRow>
         <FilterRow>
-          <TextFilter label="사원코드" value={employeeCode} onChange={setEmployeeCode} width={100} />
-          <TextFilter label="사원명" value={employeeName} onChange={setEmployeeName} width={100} />
+          <SearchInput value={employeeCode} onChange={setEmployeeCode} placeholder="사원코드" onSearch={() => setEmployeeDialogOpen(true)} />
+          <SearchInput value={employeeName} onChange={setEmployeeName} placeholder="사원명" onSearch={() => setEmployeeDialogOpen(true)} />
           <TextFilter label="양식명" value={searchValue} onChange={setSearchValue} width={200} />
         </FilterRow>
       </FilterArea>
       <DataTable columns={columns} data={data} title="FC인사양식" totalCount={totalCount} />
+
+      <EmployeeSearchDialog
+        open={employeeDialogOpen}
+        onClose={() => setEmployeeDialogOpen(false)}
+        onSelect={(emp: EmployeeSearchResult) => {
+          setEmployeeCode(emp.employeeCode);
+          setEmployeeName(emp.employeeName);
+        }}
+        title="사원 선택"
+      />
     </div>
   );
 }

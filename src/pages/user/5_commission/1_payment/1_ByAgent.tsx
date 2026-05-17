@@ -11,6 +11,9 @@ import {
 } from '../../../../components/shared/FilterField';
 import { commissionApi } from '../../../../api/5_commission';
 
+import EmployeeSearchDialog from '../../../../components/shared/EmployeeSearchDialog';
+import type { EmployeeSearchResult } from '../../../../components/shared/EmployeeSearchDialog';
+
 const columns = [
   { key: 'employeeCode', label: '사원코드', width: 80 },
   { key: 'employeeName', label: '사원명', width: 65 },
@@ -45,6 +48,7 @@ export default function ByAgent() {
   const [orgValues, setOrgValues] = useState<string[]>(['', '', '', '', '']);
   const [performanceMonth, setPerformanceMonth] = useState('');
   const [employeeCode, setEmployeeCode] = useState('');
+  const [employeeDialogOpen, setEmployeeDialogOpen] = useState(false);
 
   const handleMonthQuick = (type: string) => {
     const d = new Date();
@@ -81,7 +85,7 @@ export default function ByAgent() {
           <button type="button" className="btn btn-sm" onClick={() => handleMonthQuick('전월')}>전월</button>
           <button type="button" className="btn btn-sm" onClick={() => handleMonthQuick('전전월')}>전전월</button>
           <span className="filter-label">사원</span>
-          <SearchInput value={employeeCode} onChange={setEmployeeCode} placeholder="사원코드" />
+          <SearchInput value={employeeCode} onChange={setEmployeeCode} placeholder="사원코드" onSearch={() => setEmployeeDialogOpen(true)} />
         </FilterRow>
       </FilterArea>
 
@@ -91,6 +95,16 @@ export default function ByAgent() {
         totalCount={totalCount}
         title="지급수수료설계사별현황"
         pageSize={10000}
+      />
+
+      <EmployeeSearchDialog
+        open={employeeDialogOpen}
+        onClose={() => setEmployeeDialogOpen(false)}
+        onSelect={(emp: EmployeeSearchResult) => {
+          setEmployeeCode(emp.employeeCode);
+          setEmployeeName(emp.employeeName);
+        }}
+        title="사원 선택"
       />
     </div>
   );

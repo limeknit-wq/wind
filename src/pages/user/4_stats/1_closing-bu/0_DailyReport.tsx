@@ -10,6 +10,9 @@ import {
 } from '../../../../components/shared/FilterField';
 import { ALL_INSURANCE_OPTIONS, LIFE_INSURANCE_OPTIONS, NON_LIFE_INSURANCE_OPTIONS } from '../../../../constants/options';
 
+import EmployeeSearchDialog from '../../../../components/shared/EmployeeSearchDialog';
+import type { EmployeeSearchResult } from '../../../../components/shared/EmployeeSearchDialog';
+
 const ORG_LEVEL_OPTIONS = [
   { label: '사업단', value: '사업단' },
   { label: '본부', value: '본부' },
@@ -138,6 +141,7 @@ export default function DailyReport() {
     return ALL_INSURANCE_OPTIONS;
   }, [insurerType]);
   const [employeeName, setEmployeeName] = useState('');
+  const [employeeDialogOpen, setEmployeeDialogOpen] = useState(false);
   const [includeSubOrg, setIncludeSubOrg] = useState(false);
 
   const buildParams = () => ({
@@ -216,7 +220,7 @@ export default function DailyReport() {
         <FilterRow>
           <RadioFilter label="보험사" name="insurerType" value={insurerType} onChange={(v) => { setInsurerType(v); setInsurerCode(''); }} options={INSURER_TYPE_OPTIONS} />
           <SelectFilter label="" value={insurerCode} onChange={setInsurerCode} options={insurerCompanyOptions} width={140} disabled={insurerType === ''} />
-          <TextFilter label="사원" value={employeeName} onChange={setEmployeeName} width={120} />
+          <SearchInput value={employeeName} onChange={setEmployeeName} placeholder="사원" onSearch={() => setEmployeeDialogOpen(true)} />
           <CheckboxFilter label="" checked={includeSubOrg} onChange={setIncludeSubOrg} text="조직포함(엑셀다운)" />
         </FilterRow>
       </FilterArea>
@@ -235,6 +239,16 @@ export default function DailyReport() {
         footerData={detailFooter}
         title="영업일보 상세"
         totalCount={detailTotalCount}
+      />
+
+      <EmployeeSearchDialog
+        open={employeeDialogOpen}
+        onClose={() => setEmployeeDialogOpen(false)}
+        onSelect={(emp: EmployeeSearchResult) => {
+          setEmployeeCode(emp.employeeCode);
+          setEmployeeName(emp.employeeName);
+        }}
+        title="사원 선택"
       />
     </div>
   );

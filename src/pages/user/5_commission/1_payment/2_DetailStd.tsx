@@ -14,6 +14,9 @@ import {
 import { commissionApi } from '../../../../api/5_commission';
 import { ALL_INSURANCE_OPTIONS } from '../../../../constants/options';
 
+import EmployeeSearchDialog from '../../../../components/shared/EmployeeSearchDialog';
+import type { EmployeeSearchResult } from '../../../../components/shared/EmployeeSearchDialog';
+
 /* ── 상단 그리드: 조회 (txt/스크린샷 기준 60개 컬럼) ── */
 const columns = [
   { key: 'performanceMonth', label: '업적일자', width: 70 },
@@ -120,6 +123,7 @@ export default function DetailStd() {
   const [endMonth, setEndMonth] = useState('');
   const [contractType, setContractType] = useState('');
   const [employeeCode, setEmployeeCode] = useState('');
+  const [employeeDialogOpen, setEmployeeDialogOpen] = useState(false);
   const [policyNumber, setPolicyNumber] = useState('');
   const [insuranceType, setInsuranceType] = useState('');
   const [insuranceCompanyCode, setInsuranceCompanyCode] = useState('');
@@ -170,7 +174,7 @@ export default function DetailStd() {
           <button type="button" className="btn btn-sm" onClick={() => handleMonthQuick('전전월')}>전전월</button>
           <button type="button" className="btn btn-sm" onClick={() => handleMonthQuick('전체')}>전체</button>
           <span className="filter-label">사원</span>
-          <SearchInput value={employeeCode} onChange={setEmployeeCode} placeholder="사원코드" />
+          <SearchInput value={employeeCode} onChange={setEmployeeCode} placeholder="사원코드" onSearch={() => setEmployeeDialogOpen(true)} />
         </FilterRow>
         <FilterRow>
           <RadioFilter
@@ -240,6 +244,16 @@ export default function DetailStd() {
         data={[]}
         totalCount={0}
         pageSize={50}
+      />
+
+      <EmployeeSearchDialog
+        open={employeeDialogOpen}
+        onClose={() => setEmployeeDialogOpen(false)}
+        onSelect={(emp: EmployeeSearchResult) => {
+          setEmployeeCode(emp.employeeCode);
+          setEmployeeName(emp.employeeName);
+        }}
+        title="사원 선택"
       />
     </div>
   );

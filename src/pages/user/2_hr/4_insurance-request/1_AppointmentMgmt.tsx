@@ -6,6 +6,9 @@ import { OrgFilter, TextFilter, SelectFilter, getStoreCode } from '../../../../c
 import { ALL_INSURANCE_OPTIONS } from '../../../../constants/options';
 import { hrApi } from '../../../../api/2_hr';
 
+import EmployeeSearchDialog from '../../../../components/shared/EmployeeSearchDialog';
+import type { EmployeeSearchResult } from '../../../../components/shared/EmployeeSearchDialog';
+
 /* ========== 상단: 위촉 관리 리스트 컬럼 ========== */
 const managementColumns = [
   { key: 'commission2', label: '위촉년월', width: 80 },
@@ -78,6 +81,7 @@ const applicationColumns = [
 
 export default function AppointmentMgmt() {
   const [orgValues, setOrgValues] = useState<string[]>(['0000000010', '', '', '', '']);
+  const [employeeDialogOpen, setEmployeeDialogOpen] = useState(false);
   const [employeeSearch, setEmployeeSearch] = useState('');
   const [insuranceCompany, setInsuranceCompany] = useState('');
   const [startMonth, setStartMonth] = useState('2022-01');
@@ -149,7 +153,7 @@ export default function AppointmentMgmt() {
           <OrgFilter values={orgValues} onChange={setOrgValues} />
         </FilterRow>
         <FilterRow>
-          <TextFilter label="사원" value={employeeSearch} onChange={setEmployeeSearch} width={100} />
+          <SearchInput value={employeeSearch} onChange={setEmployeeSearch} placeholder="사원" onSearch={() => setEmployeeDialogOpen(true)} />
           <SelectFilter
             label="보험사"
             value={insuranceCompany}
@@ -202,6 +206,16 @@ export default function AppointmentMgmt() {
         title="위촉 신청 리스트"
         totalCount={appCount}
         scrollable
+      />
+
+      <EmployeeSearchDialog
+        open={employeeDialogOpen}
+        onClose={() => setEmployeeDialogOpen(false)}
+        onSelect={(emp: EmployeeSearchResult) => {
+          setEmployeeCode(emp.employeeCode);
+          setEmployeeName(emp.employeeName);
+        }}
+        title="사원 선택"
       />
     </div>
   );

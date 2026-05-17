@@ -7,6 +7,9 @@ import { OrgFilter, DateRangeFilter, SelectFilter, SearchInput , getStoreCode } 
 import { complianceApi } from '../../../../api/7_compliance';
 import { SANCTION_TYPE_OPTIONS, SANCTION_STATUS_OPTIONS } from '../../../../constants/options';
 
+import EmployeeSearchDialog from '../../../../components/shared/EmployeeSearchDialog';
+import type { EmployeeSearchResult } from '../../../../components/shared/EmployeeSearchDialog';
+
 const columns = [
   { key: 'serialNumber', label: '일련번호' },
   { key: 'receptionDate', label: '접수일' },
@@ -21,6 +24,7 @@ const columns = [
 
 export default function RootSanction() {
   const [orgValues, setOrgValues] = useState<string[]>(['', '', '', '', '']);
+  const [employeeDialogOpen, setEmployeeDialogOpen] = useState(false);
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
   const [page, setPage] = useState(0);
@@ -67,10 +71,20 @@ export default function RootSanction() {
           <SelectFilter label="상태" options={SANCTION_STATUS_OPTIONS} value={sanctionStatus} onChange={setSanctionStatus} />
         </FilterRow>
         <FilterRow>
-          <SearchInput placeholder="사원명" />
+          <SearchInput placeholder="사원명" onSearch={() => setEmployeeDialogOpen(true)} />
         </FilterRow>
       </FilterArea>
       <DataTable columns={columns} data={data} title="루트 제재등록관리" totalCount={totalCount} currentPage={page} totalPages={totalPages} onPageChange={(p: number) => { setPage(p); }} />
+
+      <EmployeeSearchDialog
+        open={employeeDialogOpen}
+        onClose={() => setEmployeeDialogOpen(false)}
+        onSelect={(emp: EmployeeSearchResult) => {
+          setEmployeeCode(emp.employeeCode);
+          setEmployeeName(emp.employeeName);
+        }}
+        title="사원 선택"
+      />
     </div>
   );
 }

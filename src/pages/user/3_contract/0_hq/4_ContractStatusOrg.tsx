@@ -22,6 +22,9 @@ import {
 } from '../../../../constants/options';
 import { useOrgTreeWithRoot, orgStore, type OrgTreeNode } from '../../../../store/orgStore';
 
+import EmployeeSearchDialog from '../../../../components/shared/EmployeeSearchDialog';
+import type { EmployeeSearchResult } from '../../../../components/shared/EmployeeSearchDialog';
+
 const SUB_TABS = ['보유계약'] as const;
 
 const columns = [
@@ -92,6 +95,7 @@ const SUM_FIELDS = [
 export default function ContractStatusOrg() {
   const orgTreeWithRoot = useOrgTreeWithRoot();
   const [activeSubTab, setActiveSubTab] = useState<string>(SUB_TABS[0]);
+  const [employeeDialogOpen, setEmployeeDialogOpen] = useState(false);
   const [orgValues, setOrgValues] = useState<string[]>(['0000000010', '', '', '', '']);
   const [managementType, setManagementType] = useState('collection');
   const [insuranceType, setInsuranceType] = useState('all');
@@ -184,13 +188,13 @@ export default function ContractStatusOrg() {
             value={recruitEmployee}
             onChange={setRecruitEmployee}
             placeholder="모집사원"
-          />
+          onSearch={() => setEmployeeDialogOpen(true)} />
           <span className="filter-label">수금사원</span>
           <SearchInput
             value={collectionEmployee}
             onChange={setCollectionEmployee}
             placeholder="수금사원"
-          />
+          onSearch={() => setEmployeeDialogOpen(true)} />
         </FilterRow>
         <FilterRow>
           <RadioFilter
@@ -340,6 +344,16 @@ export default function ContractStatusOrg() {
           />
         </div>
       </div>
+
+      <EmployeeSearchDialog
+        open={employeeDialogOpen}
+        onClose={() => setEmployeeDialogOpen(false)}
+        onSelect={(emp: EmployeeSearchResult) => {
+          setEmployeeCode(emp.employeeCode);
+          setEmployeeName(emp.employeeName);
+        }}
+        title="사원 선택"
+      />
     </div>
   );
 }

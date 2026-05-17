@@ -6,6 +6,9 @@ import DataTable from '../../../../components/shared/DataTable';
 import { OrgFilter, DateRangeFilter, RadioFilter, SelectFilter, TextFilter, getStoreCode } from '../../../../components/shared/FilterField';
 import { hrApi } from '../../../../api/2_hr';
 
+import EmployeeSearchDialog from '../../../../components/shared/EmployeeSearchDialog';
+import type { EmployeeSearchResult } from '../../../../components/shared/EmployeeSearchDialog';
+
 // 신청 탭 컬럼
 const requestColumns = [
   { key: '_rowNum', label: 'NO', width: 40 },
@@ -54,6 +57,7 @@ const processingStatusOptions = [
 
 export default function SealLedger() {
   const [data, setData] = useState<any[]>([]);
+  const [employeeDialogOpen, setEmployeeDialogOpen] = useState(false);
   const [totalCount, setTotalCount] = useState(0);
   const [orgValues, setOrgValues] = useState<string[]>(['0000000010', '', '', '', '']);
   const [startDate, setStartDate] = useState('2000-01-01');
@@ -131,7 +135,7 @@ export default function SealLedger() {
               <button key={btn} type="button" className="btn-quick" onClick={() => handleQuick(btn)}>{btn}</button>
             ))}
           </div>
-          <TextFilter label="사원" value={employeeSearch} onChange={setEmployeeSearch} width={100} />
+          <SearchInput value={employeeSearch} onChange={setEmployeeSearch} placeholder="사원" onSearch={() => setEmployeeDialogOpen(true)} />
           <SelectFilter label="처리상태" value={processingStatus} onChange={setProcessingStatus} options={processingStatusOptions} width={80} />
           <RadioFilter
             label="등록구분"
@@ -194,6 +198,16 @@ export default function SealLedger() {
         title="사용인감대장"
         totalCount={totalCount}
         scrollable
+      />
+
+      <EmployeeSearchDialog
+        open={employeeDialogOpen}
+        onClose={() => setEmployeeDialogOpen(false)}
+        onSelect={(emp: EmployeeSearchResult) => {
+          setEmployeeCode(emp.employeeCode);
+          setEmployeeName(emp.employeeName);
+        }}
+        title="사원 선택"
       />
     </div>
   );

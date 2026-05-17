@@ -16,6 +16,9 @@ import { contractApi } from '../../../../api/3_contract';
 import { ALL_INSURANCE_OPTIONS, CONTRACT_STATUS_OPTIONS, COLLECTION_STATUS_OPTIONS } from '../../../../constants/options';
 import { useOrgTreeWithRoot, orgStore, type OrgTreeNode } from '../../../../store/orgStore';
 
+import EmployeeSearchDialog from '../../../../components/shared/EmployeeSearchDialog';
+import type { EmployeeSearchResult } from '../../../../components/shared/EmployeeSearchDialog';
+
 const columns = [
   { key: 'no', label: 'NO', width: 50 },
   { key: 'collectionEmployeeCode', label: '수금사원코드', width: 100 },
@@ -70,6 +73,7 @@ const PAGE_SIZE = 20;
 export default function ContractStatusBUOrg() {
   const orgTreeWithRoot = useOrgTreeWithRoot();
   const [orgValues, setOrgValues] = useState<string[]>(['0000000010', '', '', '', '']);
+  const [employeeDialogOpen, setEmployeeDialogOpen] = useState(false);
   const [insuranceType, setInsuranceType] = useState('all');
   const [insuranceCompany, setInsuranceCompany] = useState('');
   const [startDate, setStartDate] = useState('2022-01-01');
@@ -145,13 +149,13 @@ export default function ContractStatusBUOrg() {
             value={collectionEmployee}
             onChange={setCollectionEmployee}
             placeholder="수금사원"
-          />
+          onSearch={() => setEmployeeDialogOpen(true)} />
           <span className="filter-label">모집사원</span>
           <SearchInput
             value={recruitEmployee}
             onChange={setRecruitEmployee}
             placeholder="모집사원"
-          />
+          onSearch={() => setEmployeeDialogOpen(true)} />
         </FilterRow>
         <FilterRow>
           <DateRangeFilter
@@ -310,6 +314,16 @@ export default function ContractStatusBUOrg() {
           폐쇄,해촉자 포함
         </label>
       </div>
+
+      <EmployeeSearchDialog
+        open={employeeDialogOpen}
+        onClose={() => setEmployeeDialogOpen(false)}
+        onSelect={(emp: EmployeeSearchResult) => {
+          setEmployeeCode(emp.employeeCode);
+          setEmployeeName(emp.employeeName);
+        }}
+        title="사원 선택"
+      />
     </div>
   );
 }

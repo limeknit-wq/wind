@@ -5,6 +5,9 @@ import DataTable from '../../../../components/shared/DataTable';
 import { OrgFilter, RadioFilter, SelectFilter, DateRangeFilter, TextFilter, getStoreCode } from '../../../../components/shared/FilterField';
 import { hrApi } from '../../../../api/2_hr';
 
+import EmployeeSearchDialog from '../../../../components/shared/EmployeeSearchDialog';
+import type { EmployeeSearchResult } from '../../../../components/shared/EmployeeSearchDialog';
+
 const TRANSFER_DIRECTION_OPTIONS = [
   { label: '전입기준', value: 'in' },
   { label: '전출기준', value: 'out' },
@@ -48,6 +51,7 @@ const columns = [
 
 export default function RejoinTransfer() {
   const [data, setData] = useState<any[]>([]);
+  const [employeeDialogOpen, setEmployeeDialogOpen] = useState(false);
   const [totalCount, setTotalCount] = useState(0);
   const [currentPage, setCurrentPage] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
@@ -90,7 +94,7 @@ export default function RejoinTransfer() {
         <FilterRow>
           <RadioFilter label="" value={transferDirection} onChange={setTransferDirection} options={TRANSFER_DIRECTION_OPTIONS} />
           <SelectFilter label="진행상태" value={progressStatus} onChange={setProgressStatus} options={PROGRESS_OPTIONS} width={100} />
-          <TextFilter label="사원" value={searchCode} onChange={setSearchCode} width={100} placeholder="사원코드" />
+          <SearchInput value={searchCode} onChange={setSearchCode} placeholder="사원" onSearch={() => setEmployeeDialogOpen(true)} />
           <TextFilter label="" value={searchName} onChange={setSearchName} width={100} placeholder="사원명" />
         </FilterRow>
         <FilterRow>
@@ -105,6 +109,16 @@ export default function RejoinTransfer() {
         currentPage={currentPage}
         totalPages={totalPages}
         onPageChange={(p) => fetchData(p)}
+      />
+
+      <EmployeeSearchDialog
+        open={employeeDialogOpen}
+        onClose={() => setEmployeeDialogOpen(false)}
+        onSelect={(emp: EmployeeSearchResult) => {
+          setEmployeeCode(emp.employeeCode);
+          setEmployeeName(emp.employeeName);
+        }}
+        title="사원 선택"
       />
     </div>
   );

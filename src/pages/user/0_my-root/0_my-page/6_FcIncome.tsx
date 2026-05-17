@@ -5,6 +5,9 @@ import FilterRow from '../../../../components/shared/FilterRow';
 import { OrgFilter, DateRangeFilter, SearchInput , getStoreCode } from '../../../../components/shared/FilterField';
 import DataTable from '../../../../components/shared/DataTable';
 
+import EmployeeSearchDialog from '../../../../components/shared/EmployeeSearchDialog';
+import type { EmployeeSearchResult } from '../../../../components/shared/EmployeeSearchDialog';
+
 const columns = [
   { key: 'bizUnit', label: '사업단', width: 80 },
   { key: 'hq', label: '본부', width: 80 },
@@ -22,6 +25,7 @@ const columns = [
 
 export default function FcIncome() {
   const [orgValues, setOrgValues] = useState<string[]>(['', '', '', '', '']);
+  const [employeeDialogOpen, setEmployeeDialogOpen] = useState(false);
   const [startDate, setStartDate] = useState('2022-01-01');
   const [endDate, setEndDate] = useState('2022-01-31');
   const [empSearch, setEmpSearch] = useState('');
@@ -74,7 +78,7 @@ export default function FcIncome() {
             onChange={setEmpSearch}
             placeholder="사원 검색"
             width={140}
-          />
+          onSearch={() => setEmployeeDialogOpen(true)} />
         </FilterRow>
       </FilterArea>
 
@@ -83,6 +87,16 @@ export default function FcIncome() {
         data={data}
         title="사업소득신고"
         totalCount={totalCount}
+      />
+
+      <EmployeeSearchDialog
+        open={employeeDialogOpen}
+        onClose={() => setEmployeeDialogOpen(false)}
+        onSelect={(emp: EmployeeSearchResult) => {
+          setEmployeeCode(emp.employeeCode);
+          setEmployeeName(emp.employeeName);
+        }}
+        title="사원 선택"
       />
     </div>
   );

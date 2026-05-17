@@ -5,6 +5,9 @@ import DataTable from '../../../../components/shared/DataTable';
 import { OrgFilter, TextFilter, getStoreCode } from '../../../../components/shared/FilterField';
 import { complianceApi } from '../../../../api/7_compliance';
 
+import EmployeeSearchDialog from '../../../../components/shared/EmployeeSearchDialog';
+import type { EmployeeSearchResult } from '../../../../components/shared/EmployeeSearchDialog';
+
 /* ── 탭1: 대상사원 조회 컬럼 (txt 기준) ── */
 const targetEmployeeColumns = [
   { key: 'checkbox', label: '', width: 40 },
@@ -141,6 +144,7 @@ type TabType = 'target' | 'unmatched' | 'rate';
 
 export default function CompleteSalesTarget() {
   const [orgValues, setOrgValues] = useState<string[]>(['', '', '', '', '']);
+  const [employeeDialogOpen, setEmployeeDialogOpen] = useState(false);
   const [employeeKeyword, setEmployeeKeyword] = useState('');
   const [targetYear, setTargetYear] = useState('2022');
   const [activeTab, setActiveTab] = useState<TabType>('target');
@@ -238,6 +242,16 @@ export default function CompleteSalesTarget() {
           setPage(p);
           fetchData(p);
         }}
+      />
+
+      <EmployeeSearchDialog
+        open={employeeDialogOpen}
+        onClose={() => setEmployeeDialogOpen(false)}
+        onSelect={(emp: EmployeeSearchResult) => {
+          setEmployeeCode(emp.employeeCode);
+          setEmployeeName(emp.employeeName);
+        }}
+        title="사원 선택"
       />
     </div>
   );

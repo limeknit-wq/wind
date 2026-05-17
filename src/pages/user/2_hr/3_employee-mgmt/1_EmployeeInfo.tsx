@@ -11,6 +11,9 @@ import { useOrgTree } from '../../../../store/orgStore';
 import type { OrgTreeNode } from '../../../../store/orgStore';
 import type { Employee } from '../../../../types';
 
+import EmployeeSearchDialog from '../../../../components/shared/EmployeeSearchDialog';
+import type { EmployeeSearchResult } from '../../../../components/shared/EmployeeSearchDialog';
+
 const SUB_TABS = ['사용인코드', '보험사위촉이력', '경력사항', '자격사항'] as const;
 
 const agentCodeColumns = [
@@ -81,6 +84,7 @@ const POSITION_FILTER_OPTIONS = [
 
 export default function EmployeeInfo() {
   const [activeSubTab, setActiveSubTab] = useState<string>(SUB_TABS[0]);
+  const [employeeDialogOpen, setEmployeeDialogOpen] = useState(false);
   const [orgValues, setOrgValues] = useState<string[]>(['0000000010', '', '', '', '']);
   const [filterName, setFilterName] = useState('');
   const [filterCode, setFilterCode] = useState('');
@@ -282,8 +286,8 @@ export default function EmployeeInfo() {
           <OrgFilter values={orgValues} onChange={setOrgValues} />
         </FilterRow>
         <FilterRow>
-          <TextFilter label="사원" value={filterName} onChange={setFilterName} width={120} />
-          <TextFilter label="사번" value={filterCode} onChange={setFilterCode} width={120} />
+          <SearchInput value={filterName} onChange={setFilterName} placeholder="사원" onSearch={() => setEmployeeDialogOpen(true)} />
+          <SearchInput value={filterCode} onChange={setFilterCode} placeholder="사번" onSearch={() => setEmployeeDialogOpen(true)} />
           <SelectFilter label="직급" value={filterRank} onChange={setFilterRank} options={RANK_FILTER_OPTIONS} width={100} />
           <SelectFilter label="직책" value={filterPosition} onChange={setFilterPosition} options={POSITION_FILTER_OPTIONS} width={120} />
           <TextFilter label="고유번호" value={filterUniqueNumber} onChange={setFilterUniqueNumber} width={120} />
@@ -343,6 +347,16 @@ export default function EmployeeInfo() {
           </div>
         </div>
       </div>
+
+      <EmployeeSearchDialog
+        open={employeeDialogOpen}
+        onClose={() => setEmployeeDialogOpen(false)}
+        onSelect={(emp: EmployeeSearchResult) => {
+          setEmployeeCode(emp.employeeCode);
+          setEmployeeName(emp.employeeName);
+        }}
+        title="사원 선택"
+      />
     </div>
   );
 }
