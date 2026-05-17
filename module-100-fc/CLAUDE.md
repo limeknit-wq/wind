@@ -45,12 +45,12 @@
 - 도메인 모듈 의존성(`module-2-hr`, `module-3-contract`, `module-5-commission` 등)은 **필요 시점에 추가**
 - 패키지 베이스: `com.appdoggaebi.megaliferootback.fc.*`
 
-## 폴더 구조 (2026-05-17 hr식 레이어 우선 평탄화)
+## 폴더 구조 (2026-05-17 hr식 레이어 우선 평탄화 + Qdsl 통일)
 ```
 fc/
 ├── controller/     (모든 @RestController)
 ├── service/        (모든 @Service + *Specifications)
-├── repository/     (JpaRepository 인터페이스, 현재 9개 — Qdsl 전환 예정)
+├── repository/     (전부 *QdslRepository 클래스 — 9개, hr 패턴)
 ├── external/       (외부 API 클라이언트: Toss/Codef/Kakao/Tmap/Juso/Gemini)
 ├── domain/
 │   ├── entity/     (JPA Entity + 도메인 enum, 도메인명 접두사: FcNotice, FcInquiry, FcPayment, FcPoint*)
@@ -62,7 +62,12 @@ fc/
 ```
 - **도메인별 하위 폴더 없음** — 클래스명 접두사(`FcNotice*`, `FcInquiry*` 등)로 도메인 구분
 - 외부 API 도메인(Codef*/Address*/Route*/Saju*)은 `Fc` 접두사 미사용 — 외부 시스템임을 명시
-- 컨벤션 참조: `module-2-hr` (레이어 우선, 평탄)
+- 컨벤션 참조: `module-2-hr` (레이어 우선, 평탄, QueryDSL-only)
+- **Repository 패턴**: `extends JpaRepository` 없음 — 모두 `@Repository` 클래스 + `JPAQueryFactory` 사용
+  - 옛 Specifications 헬퍼는 각 `*QdslRepository`에 `public static BooleanExpression` 정적 메서드로 흡수
+  - 비관적 락: `setLockMode(LockModeType.PESSIMISTIC_WRITE)` (Payment confirm/cancel, PointBalance 충전/사용)
+  - 페이징: `fetchCount()` + `offset/limit` + `new PageImpl<>` 수동 구성
+  - CRUD: `EntityManager.persist/merge/find/remove` 직접 호출 (save 메서드는 ID null이면 persist, else merge)
 
 ## 구현 현황
 - **공지사항** (`FcNotice*`): CRUD + multipart 첨부 (S3) + 개별/zip 다운로드, fc-admin만 쓰기
