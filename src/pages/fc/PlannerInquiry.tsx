@@ -4,7 +4,7 @@ import {
   ChevronLeftIcon,
   ChevronRightIcon,
 } from '../../components/shared/icons';
-import { PlannerTopBar, PlannerPageHeader, FcModal } from '../../components/fc';
+import { PlannerTopBar, PlannerPageHeader, FcModal, FcSelect } from '../../components/fc';
 import { useAuth } from '../../contexts/AuthContext';
 import { plannerApi } from '../../api/100_planner';
 import type { PlannerInquiryListItem } from '../../types';
@@ -280,14 +280,13 @@ export default function PlannerInquiry() {
               ))}
             </div>
             <div className="fcn-tab-search">
-              <select
-                className="fcn-tab-search-select"
+              <FcSelect
+                className="fcn-tab-search-select-wrap"
                 value={searchField}
-                onChange={(e) => setSearchField(e.target.value)}
-              >
-                <option value="제목+내용">제목+내용</option>
-                {isAdmin && <option value="작성자">작성자</option>}
-              </select>
+                onChange={setSearchField}
+                options={isAdmin ? ['제목+내용', '작성자'] : ['제목+내용']}
+                width={140}
+              />
               <div className="fcn-tab-search-input-wrap">
                 <input
                   type="text"

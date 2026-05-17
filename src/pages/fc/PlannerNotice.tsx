@@ -4,7 +4,7 @@ import {
   ChevronLeftIcon,
   ChevronRightIcon,
 } from '../../components/shared/icons';
-import { PlannerTopBar, PlannerPageHeader } from '../../components/fc';
+import { PlannerTopBar, PlannerPageHeader, FcSelect } from '../../components/fc';
 import { useAuth } from '../../contexts/AuthContext';
 import { plannerApi } from '../../api/100_planner';
 import type { PlannerNoticeListItem } from '../../types';
@@ -139,13 +139,13 @@ export default function PlannerNotice() {
               ))}
             </div>
             <div className="fcn-tab-search">
-              <select
-                className="fcn-tab-search-select"
+              <FcSelect
+                className="fcn-tab-search-select-wrap"
                 value={searchField}
-                onChange={(e) => setSearchField(e.target.value)}
-              >
-                <option value="제목+내용">제목+내용</option>
-              </select>
+                onChange={setSearchField}
+                options={['제목+내용']}
+                width={140}
+              />
               <div className="fcn-tab-search-input-wrap">
                 <input
                   type="text"

@@ -11,3 +11,6 @@ export type { PlannerPageHeaderProps } from './PlannerPageHeader';
 
 export { default as FcModal } from './FcModal';
 export type { FcModalProps } from './FcModal';
+
+export { default as FcSelect } from './FcSelect';
+export type { FcSelectProps, FcSelectOption } from './FcSelect';
