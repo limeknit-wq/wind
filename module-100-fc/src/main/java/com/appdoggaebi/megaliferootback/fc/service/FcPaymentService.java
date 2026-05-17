@@ -12,7 +12,7 @@ import com.appdoggaebi.megaliferootback.fc.domain.response.FcPaymentDetail;
 import com.appdoggaebi.megaliferootback.fc.domain.response.FcPaymentListItem;
 import com.appdoggaebi.megaliferootback.fc.domain.dto.FcPaymentPrepareRequest;
 import com.appdoggaebi.megaliferootback.fc.domain.response.FcPaymentPrepareResponse;
-import com.appdoggaebi.megaliferootback.fc.repository.FcPaymentRepository;
+import com.appdoggaebi.megaliferootback.fc.repository.FcPaymentQdslRepository;
 import com.appdoggaebi.megaliferootback.fc.service.FcPointService;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -21,8 +21,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.jpa.domain.Specification;
-import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -56,7 +54,7 @@ public class FcPaymentService {
     private static final Logger log = LoggerFactory.getLogger(FcPaymentService.class);
     private static final DateTimeFormatter DATETIME_FMT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
-    private final FcPaymentRepository paymentRepository;
+    private final FcPaymentQdslRepository paymentRepository;
     private final TossPaymentClient tossClient;
     private final OrderIdGenerator orderIdGenerator;
     private final FcPointService pointService;
@@ -236,15 +234,8 @@ public class FcPaymentService {
     @Transactional(readOnly = true)
     public Page<FcPaymentListItem> list(String employeeCode, FcPaymentPurpose purpose,
                                         FcPaymentStatus status, Pageable pageable) {
-        Specification<FcPayment> spec = Specification.where(FcPaymentSpecifications.ownedBy(employeeCode))
-                .and(FcPaymentSpecifications.purposeEquals(purpose))
-                .and(FcPaymentSpecifications.statusEquals(status));
-        // 최신순 정렬 — pageable 의 sort 보장
-        Pageable sorted = pageable.getSort().isUnsorted()
-                ? org.springframework.data.domain.PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(),
-                        Sort.by(Sort.Direction.DESC, "id"))
-                : pageable;
-        return paymentRepository.findAll(spec, sorted).map(this::toListItem);
+        // 정렬은 Qdsl 내부에서 ID DESC 고정
+        return paymentRepository.search(employeeCode, purpose, status, pageable).map(this::toListItem);
     }
 
     // ── 헬퍼 ──────────────────────────────────────────────────────────────

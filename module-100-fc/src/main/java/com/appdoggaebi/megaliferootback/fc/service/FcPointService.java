@@ -5,8 +5,8 @@ import com.appdoggaebi.megaliferootback.fc.domain.entity.FcPointLedger;
 import com.appdoggaebi.megaliferootback.fc.domain.entity.FcPointLedgerType;
 import com.appdoggaebi.megaliferootback.fc.domain.response.FcPointBalanceResponse;
 import com.appdoggaebi.megaliferootback.fc.domain.response.FcPointLedgerItem;
-import com.appdoggaebi.megaliferootback.fc.repository.FcPointBalanceRepository;
-import com.appdoggaebi.megaliferootback.fc.repository.FcPointLedgerRepository;
+import com.appdoggaebi.megaliferootback.fc.repository.FcPointBalanceQdslRepository;
+import com.appdoggaebi.megaliferootback.fc.repository.FcPointLedgerQdslRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -27,8 +27,8 @@ public class FcPointService {
 
     private static final DateTimeFormatter DATETIME_FMT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
-    private final FcPointBalanceRepository balanceRepository;
-    private final FcPointLedgerRepository ledgerRepository;
+    private final FcPointBalanceQdslRepository balanceRepository;
+    private final FcPointLedgerQdslRepository ledgerRepository;
 
     /** 충전 (결제 승인 성공 시). */
     @Transactional
