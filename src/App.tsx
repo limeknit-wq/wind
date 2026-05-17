@@ -39,6 +39,7 @@ import PlannerPaymentComplete from './pages/fc/PlannerPaymentComplete';
 import PlannerPaymentSuccess from './pages/fc/PlannerPaymentSuccess';
 import PlannerPaymentFail from './pages/fc/PlannerPaymentFail';
 import PlannerInsuranceAnalysis from './pages/fc/PlannerInsuranceAnalysis';
+import PlannerInsuranceDesign from './pages/fc/PlannerInsuranceDesign';
 import PlannerDevTest from './pages/fc/PlannerDevTest';
 import PlannerDevTestJongwan from './pages/fc/PlannerDevTestJongwan';
 import PlannerDevTestConsultation from './pages/fc/PlannerDevTestConsultation';
@@ -76,6 +77,8 @@ function PlannerRoutes() {
         </Route>
         <Route path="/planner/design-request" element={<PlannerDesignRequest />} />
         <Route path="/planner/claim" element={<PlannerClaim />} />
+        <Route path="/planner/claim/ai-analysis" element={<PlannerInsuranceAnalysis />} />
+        <Route path="/planner/claim/ai-analysis/design" element={<PlannerInsuranceDesign />} />
         <Route path="/planner/claim/request" element={<PlannerClaimRequest />} />
         <Route path="/planner/report" element={<PlannerReport />} />
         <Route path="/planner/hero" element={<PlannerHero />} />
@@ -88,7 +91,7 @@ function PlannerRoutes() {
         <Route path="/planner/payment-complete" element={<PlannerPaymentComplete />} />
         <Route path="/planner/payment-success" element={<PlannerPaymentSuccess />} />
         <Route path="/planner/payment-fail" element={<PlannerPaymentFail />} />
-        <Route path="/planner/insurance-analysis" element={<PlannerInsuranceAnalysis />} />
+        <Route path="/planner/insurance-analysis" element={<Navigate to="/planner/claim/ai-analysis" replace />} />
         <Route path="/planner/settings" element={<PlannerSettings />} />
         <Route path="*" element={<Navigate to="/planner/dashboard" replace />} />
       </Route>

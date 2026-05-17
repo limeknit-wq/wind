@@ -274,7 +274,7 @@ export default function PlannerReport() {
 
       {/* ── Settlement detail table ───────────────────────── */}
       <div className="fc-table-section">
-        {/* Filter bar */}
+        {/* Filter card */}
         <div className="fcr-filter-bar">
           <div className="fcr-filter-tabs" role="tablist">
             {FILTER_TABS.map((tab) => (
@@ -317,7 +317,8 @@ export default function PlannerReport() {
           </div>
         </div>
 
-        {/* Table */}
+        {/* Table card */}
+        <div className="fcr-table-card">
         <div className="fc-table-wrap">
           <table className="fc-table fcr-table">
             <thead>
@@ -394,6 +395,7 @@ export default function PlannerReport() {
             <button className="fcr-page-btn">5</button>
             <button className="fcr-page-nav" aria-label="다음 페이지">&#8250;</button>
           </div>
+        </div>
         </div>
       </div>
 

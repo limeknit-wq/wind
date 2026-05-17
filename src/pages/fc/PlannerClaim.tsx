@@ -36,10 +36,10 @@ interface StatCard {
 }
 
 const STAT_CARDS: StatCard[] = [
-  { label: '접수 완료',     value: '142',   delta: '+ 12%', tone: 'green',   deltaDir: 'up',   icon: '/icons/claim/save_regular.svg' },
-  { label: '심사 중',       value: '86',    delta: '- 3%',  tone: 'neutral', deltaDir: 'down', icon: '/icons/claim/quarter_circle_dash_regular.svg' },
-  { label: '지급 완료',     value: '1,204', delta: '+ 8%',  tone: 'green',   deltaDir: 'up',   icon: '/icons/claim/check_circle_dash_regular.svg' },
-  { label: '추가 서류 필요', value: '28',    delta: '5',     tone: 'red',     deltaDir: 'up',   icon: '/icons/claim/file_new_regular.svg' },
+  { label: '접수 완료',     value: '142',   delta: '+ 12%', tone: 'green',   deltaDir: 'up',   icon: '/claim/tick.png' },
+  { label: '심사 중',       value: '86',    delta: '- 3%',  tone: 'neutral', deltaDir: 'down', icon: '/claim/hourglass.png' },
+  { label: '지급 완료',     value: '1,204', delta: '+ 8%',  tone: 'green',   deltaDir: 'up',   icon: '/claim/shield.png' },
+  { label: '추가 서류 필요', value: '28',    delta: '5',     tone: 'red',     deltaDir: 'up',   icon: '/claim/add-doc.png' },
 ];
 
 /* ── Status Badge ── */
@@ -47,6 +47,8 @@ function StatusBadge({ status }: { status: ClaimStatus }) {
   const toneClass =
     status === '추가 서류 필요' ? 'fcclm-badge--red'
     : status === '지급 완료'     ? 'fcclm-badge--green'
+    : status === '심사 중'       ? 'fcclm-badge--amber'
+    : status === '접수 완료'     ? 'fcclm-badge--blue'
     : 'fcclm-badge--gray';
   return (
     <span className={`fcclm-badge ${toneClass}`}>
@@ -133,13 +135,19 @@ export default function PlannerClaim() {
             <ToolbarSelect value={typeFilter}   options={['사고 유형', '교통사고', '질병/상해', '화재/재물', '배상책임']} onChange={setTypeFilter} />
           </div>
           <div className="fcclm-toolbar-right">
-            <span className="material-symbols-rounded fcclm-toolbar-search-icon">search</span>
-            <input
-              className="fcclm-toolbar-search"
-              placeholder="청구 내역 검색..."
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-            />
+            <div className="fcclm-toolbar-search-wrap">
+              <span className="material-symbols-rounded fcclm-toolbar-search-icon">search</span>
+              <input
+                className="fcclm-toolbar-search"
+                placeholder="청구 내역 검색..."
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+              />
+            </div>
+            <button className="fcclm-excel-btn" type="button">
+              <span className="material-symbols-rounded">file_download</span>
+              엑셀 다운로드
+            </button>
           </div>
         </div>
 

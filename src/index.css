@@ -15026,11 +15026,11 @@ input.has-value {
 }
 .fcclm-stat-icon {
   position: absolute;
-  right: 14px;
+  right: 18px;
   top: 50%;
   transform: translateY(-50%);
-  width: 56px;
-  height: 56px;
+  width: 52px;
+  height: 52px;
   object-fit: contain;
   pointer-events: none;
   user-select: none;
@@ -15145,10 +15145,17 @@ input.has-value {
   pointer-events: none;
 }
 .fcclm-toolbar-right {
-  position: relative;
-  width: 400px;
-  max-width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
   height: 42px;
+}
+.fcclm-toolbar-search-wrap {
+  position: relative;
+  width: 240px;
+  height: 100%;
+  display: flex;
+  align-items: center;
 }
 .fcclm-toolbar-search-icon {
   position: absolute;
@@ -15176,6 +15183,26 @@ input.has-value {
 }
 .fcclm-toolbar-search::placeholder { color: #b2b5bd; }
 .fcclm-toolbar-search:focus { border-color: #6c72ff; }
+
+.fcclm-excel-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 42px;
+  padding: 0 16px;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 8px;
+  color: #ffffff;
+  font-family: 'Pretendard', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.fcclm-excel-btn:hover { background: rgba(255, 255, 255, 0.05); }
+.fcclm-excel-btn .material-symbols-rounded { font-size: 16px; }
 
 /* Table */
 .fcclm-table {
@@ -16109,6 +16136,7 @@ input.has-value {
 [data-theme="light"] .fccart-page,
 [data-theme="light"] .fcs,
 [data-theme="light"] .fce-page,
+[data-theme="light"] .fced-page,
 [data-theme="light"] .fcia-page,
 [data-theme="light"] .fcclm-page,
 [data-theme="light"] .fccl-page,
@@ -18717,7 +18745,7 @@ input.has-value {
   letter-spacing: -0.6px;
 }
 .fcia-hero-sub {
-  font-size: 14px;
+  font-size: 16px;
   color: var(--text-muted);
   margin: 0;
 }
@@ -18732,31 +18760,41 @@ input.has-value {
 .fcia-features {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 24px;
-  padding: 0 24px 40px;
+  gap: 36px;
+  padding: 0 0 40px;
+  max-width: 840px;
+  margin: 0 auto;
 }
 .fcia-feature {
-  text-align: center;
-  padding: 8px;
+  text-align: left;
+  padding: 24px;
 }
 .fcia-feature-icon {
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
+  width: 64px;
+  height: 64px;
+  border-radius: 10px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  margin: 0 auto 16px;
+  margin: 0 0 24px;
 }
 .fcia-feature-icon .material-symbols-rounded {
-  font-size: 28px;
+  font-size: 36px;
 }
-.fcia-feature-icon--purple { background: rgba(168, 85, 247, 0.12); color: #A855F7; }
-.fcia-feature-icon--blue   { background: rgba(59, 130, 246, 0.12); color: #3B82F6; }
-.fcia-feature-icon--orange { background: rgba(255, 112, 51, 0.12); color: #FF7033; }
+.fcia-feature-icon--purple { background: rgba(234, 214, 255, 0.3); color: #8B5CF6; }
+.fcia-feature-icon--blue   { background: rgba(167, 205, 255, 0.3); color: #3B82F6; }
+.fcia-feature-icon--orange { background: rgba(255, 216, 191, 0.3); color: #FF7033; }
+
+.fcia-feature-img {
+  width: 64px;
+  height: 64px;
+  display: block;
+  margin: 0 0 24px;
+  object-fit: contain;
+}
 .fcia-feature-title {
-  font-size: 16px;
-  font-weight: 700;
+  font-size: 18px;
+  font-weight: 600;
   color: var(--text-primary);
   margin: 0 0 8px;
 }
@@ -18764,14 +18802,16 @@ input.has-value {
   font-size: 13px;
   font-weight: 400;
   color: var(--text-muted);
-  line-height: 20px;
+  line-height: 18px;
   margin: 0;
 }
 
 .fcia-bottom {
   display: grid;
-  grid-template-columns: 1fr 1.6fr;
-  gap: 16px;
+  grid-template-columns: 276fr 540fr;
+  gap: 24px;
+  max-width: 840px;
+  margin: 0 auto;
 }
 .fcia-bottom-card {
   background: var(--bg-secondary);
@@ -18784,8 +18824,8 @@ input.has-value {
   border-color: #E3E3E3;
 }
 .fcia-bottom-title {
-  font-size: 16px;
-  font-weight: 700;
+  font-size: 18px;
+  font-weight: 600;
   color: var(--text-primary);
   margin: 0 0 8px;
 }
@@ -18793,19 +18833,20 @@ input.has-value {
   font-size: 13px;
   color: var(--text-muted);
   margin: 0 0 20px;
-  line-height: 20px;
+  line-height: 18px;
 }
 .fcia-analyze-btn {
-  display: inline-flex;
+  display: flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
-  padding: 0 24px;
-  height: 44px;
-  background: linear-gradient(135deg, #7B61FF 0%, #4F46E5 100%);
+  width: 100%;
+  height: 48px;
+  background: linear-gradient(135deg, #438DFD 0%, #7B4EFF 42%, #91BDFF 100%);
   border: none;
   border-radius: 8px;
   color: #FFFFFF;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 700;
   cursor: pointer;
   font-family: inherit;
@@ -18815,51 +18856,69 @@ input.has-value {
 .fcia-strategy-options {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 12px;
+  gap: 16px;
 }
 .fcia-strategy-opt {
+  position: relative;
   display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 16px;
-  background: transparent;
+  flex-direction: column;
+  gap: 6px;
+  padding: 18px;
+  background: rgba(255, 244, 244, 0.05);
   border: 1px solid var(--border-primary);
-  border-radius: 12px;
+  border-radius: 10px;
   cursor: pointer;
   font-family: inherit;
   text-align: left;
   transition: border-color 0.15s, background 0.15s;
 }
+.fcia-strategy-opt-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
 [data-theme="light"] .fcia-strategy-opt {
+  background: rgba(255, 244, 244, 0.05);
   border-color: #E3E3E3;
 }
+/* 활성 옵션 — 그라데이션 보더 (blue→purple→orange) */
 .fcia-strategy-opt.is-active {
-  border-color: #FF7033;
-  background: rgba(255, 112, 51, 0.06);
+  background: rgba(255, 244, 244, 0.05);
+  border: 1px solid transparent;
+  background-image:
+    linear-gradient(rgba(255, 244, 244, 0.05), rgba(255, 244, 244, 0.05)),
+    linear-gradient(135deg, #8EBBFF 0%, #87ADFF 40%, #FFBB4D 100%);
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+}
+[data-theme="light"] .fcia-strategy-opt.is-active {
+  background-image:
+    linear-gradient(#FFFFFF, #FFFFFF),
+    linear-gradient(135deg, #8EBBFF 0%, #87ADFF 40%, #FFBB4D 100%);
 }
 .fcia-strategy-opt-icon {
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
+  width: 20px;
+  height: 20px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  margin-top: 1px;
+  background: transparent;
 }
 .fcia-strategy-opt-icon .material-symbols-rounded { font-size: 20px; }
-.fcia-strategy-opt-icon--blue { background: rgba(59,130,246,0.15); color: #3B82F6; }
-.fcia-strategy-opt-icon--yellow { background: rgba(234, 179, 8, 0.18); color: #EAB308; }
-.fcia-strategy-opt-text { min-width: 0; }
+.fcia-strategy-opt-icon--blue { color: #3B82F6; }
+.fcia-strategy-opt-icon--yellow { color: #EAB308; }
 .fcia-strategy-opt-name {
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 700;
   color: var(--text-primary);
-  margin-bottom: 4px;
+  line-height: 22px;
 }
 .fcia-strategy-opt-desc {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-muted);
-  line-height: 18px;
+  line-height: 17px;
 }
 
 /* === Insurance Analysis legacy (fcia-banner/main) === */
@@ -18991,13 +19050,6 @@ input.has-value {
   background: url('/planner/sparkle.png') center / contain no-repeat;
   opacity: 0.6;
   pointer-events: none;
-}
-
-.fcia-strategy-options {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-  margin-top: 24px;
 }
 
 .fcia-strategy-item {
@@ -22135,27 +22187,155 @@ input.has-value {
 }
 
 /* === FC Claim (.fcclm-): Light mode overrides ======================== */
+
+/* Page header */
+[data-theme="light"] .fcclm-title { color: #1C1C1C; }
+[data-theme="light"] .fcclm-subtitle { color: #989898; }
+
+/* CTA — 신규 보험청구 신청 (오렌지) */
+[data-theme="light"] .fcclm-cta {
+  background: #FF7033;
+  color: #FFFFFF;
+  border-radius: 10px;
+  height: 42px;
+  padding: 0 24px;
+  font-size: 16px;
+  font-weight: 700;
+}
+[data-theme="light"] .fcclm-cta:hover { background: #E55F25; }
+
+/* Stat cards */
 [data-theme="light"] .fcclm-stat {
   background: #FFFFFF;
-  border-color: #DBDBDE;
+  border-color: #E3E3E3;
 }
-[data-theme="light"] .fcclm-stat-label {
-  color: #696969;
-}
-[data-theme="light"] .fcclm-stat-value {
-  color: #1C1C1C;
-}
+[data-theme="light"] .fcclm-stat-label { color: #989898; }
+[data-theme="light"] .fcclm-stat-value { color: #1C1C1C; }
 [data-theme="light"] .fcclm-stat-delta--green {
+  background: rgba(49, 174, 90, 0.15);
+  border: none;
   color: #22C584;
+  font-weight: 600;
 }
+[data-theme="light"] .fcclm-stat-delta--red {
+  background: rgba(255, 101, 101, 0.07);
+  border: none;
+  color: #F03D3D;
+  font-weight: 500;
+}
+[data-theme="light"] .fcclm-stat-delta--neutral {
+  background: rgba(255, 101, 101, 0.07);
+  border: none;
+  color: #F03D3D;
+  font-weight: 500;
+}
+
+/* Toolbar 카드 */
 [data-theme="light"] .fcclm-toolbar {
   background: #FFFFFF;
-  border-color: #DBDBDE;
+  border-color: #E3E3E3;
 }
 [data-theme="light"] .fcclm-select {
   background: #FFFFFF;
   border-color: #DBDBDE;
   color: #1C1C1C;
+  border-radius: 6px;
+  height: 40px;
+}
+[data-theme="light"] .fcclm-select-caret { color: #1C1C1C; }
+
+/* Toolbar 우측 검색 + 엑셀 */
+[data-theme="light"] .fcclm-toolbar-right {
+  gap: 12px;
+}
+[data-theme="light"] .fcclm-toolbar-search-icon { color: #989898; }
+[data-theme="light"] .fcclm-toolbar-search {
+  background: #FFFFFF;
+  border-color: #E3E3E3;
+  color: #1C1C1C;
+}
+[data-theme="light"] .fcclm-toolbar-search::placeholder { color: #989898; }
+[data-theme="light"] .fcclm-toolbar-search:focus { border-color: #FF7033; }
+
+/* 엑셀 다운로드 — outline 그린 */
+[data-theme="light"] .fcclm-excel-btn {
+  background: #FFFFFF;
+  border-color: #22C584;
+  color: #22C584;
+  font-size: 15px;
+  font-weight: 600;
+}
+[data-theme="light"] .fcclm-excel-btn:hover {
+  background: rgba(34, 197, 132, 0.08);
+}
+
+/* Table 카드 */
+[data-theme="light"] .fcclm-table {
+  background: #FFFFFF;
+  border-color: #E3E3E3;
+}
+
+/* Table header row */
+[data-theme="light"] .fcclm-thead {
+  background: rgba(22, 131, 255, 0.03);
+  border-bottom-color: #E3E3E3;
+  height: 42px;
+}
+[data-theme="light"] .fcclm-th { color: #989898; }
+
+/* Data rows */
+[data-theme="light"] .fcclm-tr {
+  background: #FFFFFF;
+  border-bottom-color: #E3E3E3;
+  min-height: 100px;
+}
+[data-theme="light"] .fcclm-tr:hover { background: #F8F9FA; }
+[data-theme="light"] .fcclm-td { color: #1C1C1C; }
+[data-theme="light"] .fcclm-col-date span:last-child { color: #989898; font-size: 13px; }
+
+/* Status badges */
+[data-theme="light"] .fcclm-badge--blue {
+  background: rgba(59, 130, 246, 0.1);
+  color: #3B82F6;
+}
+[data-theme="light"] .fcclm-badge--blue .fcclm-badge-dot { background: #3B82F6; }
+[data-theme="light"] .fcclm-badge--green {
+  background: rgba(34, 197, 94, 0.2);
+  color: #22C55E;
+}
+[data-theme="light"] .fcclm-badge--green .fcclm-badge-dot { background: #22C55E; }
+[data-theme="light"] .fcclm-badge--red {
+  background: rgba(239, 68, 68, 0.2);
+  color: #EF4444;
+}
+[data-theme="light"] .fcclm-badge--red .fcclm-badge-dot { background: #EF4444; }
+[data-theme="light"] .fcclm-badge--amber {
+  background: rgba(245, 158, 11, 0.15);
+  color: #F59E0B;
+}
+[data-theme="light"] .fcclm-badge--amber .fcclm-badge-dot { background: #F59E0B; }
+[data-theme="light"] .fcclm-badge--gray {
+  background: rgba(150, 150, 150, 0.15);
+  color: #696969;
+}
+[data-theme="light"] .fcclm-badge--gray .fcclm-badge-dot { background: #696969; }
+
+/* More button */
+[data-theme="light"] .fcclm-more-btn { color: #696969; }
+[data-theme="light"] .fcclm-more-btn:hover { background: #F5F5F5; color: #1C1C1C; }
+
+/* Pagination */
+[data-theme="light"] .fcclm-pagination {
+  background: #FFFFFF;
+  border-top-color: #E3E3E3;
+}
+[data-theme="light"] .fcclm-pagination-info { color: #696969; }
+[data-theme="light"] .fcclm-pagination-info strong { color: #1C1C1C; }
+[data-theme="light"] .fcclm-page-btn { color: #696969; }
+[data-theme="light"] .fcclm-page-btn:hover { background: #F5F5F5; color: #1C1C1C; }
+[data-theme="light"] .fcclm-page-btn.active {
+  background: #FF7033;
+  color: #FFFFFF;
 }
 
 /* === FC ClaimRequest (.fccl-): Light mode overrides ================== */
@@ -22179,26 +22359,229 @@ input.has-value {
 }
 
 /* === FC Report (.fcr-): Light mode overrides ========================= */
+
+/* Shared shell (.fc-page is used by PlannerReport) */
+[data-theme="light"] .fc-page { background: #F8F9FA; color: #1C1C1C; }
+[data-theme="light"] .fc-page-header__left h1 { color: #1C1C1C; }
+[data-theme="light"] .fc-page-header__left p { color: #989898; }
+
+/* fc-table-section 은 라이트 모드에서 카드가 아니라 컨테이너로 동작 — 필터/테이블 별도 카드 */
+[data-theme="light"] .fc-table-section {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  overflow: visible;
+}
+[data-theme="light"] .fc-table-section__header {
+  border-bottom-color: #E3E3E3;
+}
+[data-theme="light"] .fc-table-section__title { color: #1C1C1C; }
+
+/* 필터 카드 */
+[data-theme="light"] .fcr-filter-bar {
+  background: #FFFFFF;
+  border: 1px solid #E3E3E3;
+  border-radius: 12px;
+}
+
+/* 테이블 카드 (table + pagination 묶음) */
+[data-theme="light"] .fcr-table-card {
+  background: #FFFFFF;
+  border: 1px solid #E3E3E3;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+/* Page header */
+[data-theme="light"] .fcr-page-title { color: #1C1C1C; }
+[data-theme="light"] .fcr-page-desc { color: #989898; }
+
+/* Goal setting button (오렌지 CTA) */
+[data-theme="light"] .fcr-goal-setting-btn {
+  background: #FF7033;
+  color: #FFFFFF;
+}
+[data-theme="light"] .fcr-goal-setting-btn:hover {
+  background: #E55F25;
+}
+
+/* Avatar */
+[data-theme="light"] .fcr-avatar {
+  background: rgba(255, 112, 51, 0.1);
+  border-color: rgba(255, 112, 51, 0.3);
+  color: #FF7033;
+}
+
+/* Metric cards */
 [data-theme="light"] .fcr-metric-card {
   background: #FFFFFF;
-  border-color: #DBDBDE;
+  border-color: #E3E3E3;
+  box-shadow: none;
 }
-[data-theme="light"] .fcr-metric-card__label {
-  color: #696969;
+[data-theme="light"] .fcr-metric-card__icon-wrap {
+  background: #F1F1F1;
 }
-[data-theme="light"] .fcr-metric-card__amount {
+[data-theme="light"] .fcr-metric-card__label { color: #989898; }
+[data-theme="light"] .fcr-metric-card__amount { color: #1C1C1C; }
+[data-theme="light"] .fcr-metric-card__unit { color: #404040; }
+
+/* Trend pill — green (전월 대비) */
+[data-theme="light"] .fcr-trend-pill {
+  background: rgba(49, 174, 90, 0.15);
+  color: #22C55E;
+}
+[data-theme="light"] .fcr-trend-label { color: #989898; }
+
+/* Goal badge */
+[data-theme="light"] .fcr-goal-badge {
+  background: rgba(255, 175, 64, 0.15);
+  color: #FF7033;
+}
+
+/* Progress bar */
+[data-theme="light"] .fcr-progress-label { color: #989898; }
+[data-theme="light"] .fcr-progress-value { color: #1C1C1C; }
+[data-theme="light"] .fcr-progress-track { background: rgba(142, 142, 142, 0.1); }
+[data-theme="light"] .fcr-progress-fill { background: #FF7033; }
+
+/* Filter bar (외곽) */
+[data-theme="light"] .fcr-filter-bar {
+  border-bottom-color: #E3E3E3;
+}
+
+/* Filter month selector */
+[data-theme="light"] .fcr-filter-month {
+  background: #FFFFFF;
+  border-color: #E3E3E3;
+}
+[data-theme="light"] .fcr-filter-month-icon { color: #989898; }
+[data-theme="light"] .fcr-filter-select { color: #989898; }
+[data-theme="light"] .fcr-filter-select option {
+  background: #FFFFFF;
   color: #1C1C1C;
 }
-[data-theme="light"] .fcr-progress-track {
-  background: #E8E8E8;
+
+/* Filter chips — pill 그룹 배경 제거 */
+[data-theme="light"] .fcr-filter-tabs {
+  background: transparent;
+  padding: 0;
+  height: auto;
+  gap: 8px;
 }
+[data-theme="light"] .fcr-filter-tab {
+  background: #FFFFFF;
+  border: 1px solid #E3E3E3;
+  color: #696969;
+  height: 34px;
+  padding: 0 16px;
+}
+[data-theme="light"] .fcr-filter-tab:hover {
+  background: #F8F9FA;
+  color: #1C1C1C;
+}
+[data-theme="light"] .fcr-filter-tab--active {
+  background: #FF7033;
+  border-color: #FF7033;
+  color: #FFFFFF;
+  font-weight: 700;
+}
+
+/* Filter search */
+[data-theme="light"] .fcr-filter-search {
+  background: #FFFFFF;
+  border-color: #E3E3E3;
+}
+[data-theme="light"] .fcr-filter-search input {
+  color: #1C1C1C;
+}
+[data-theme="light"] .fcr-filter-search input::placeholder {
+  color: #989898;
+}
+[data-theme="light"] .fcr-filter-search svg { color: #989898; }
+
+/* Excel 다운로드 버튼 — outline green */
+[data-theme="light"] .fcr-excel-btn {
+  background: #FFFFFF;
+  border-color: #22C584;
+  color: #22C584;
+}
+[data-theme="light"] .fcr-excel-btn:hover {
+  background: rgba(34, 197, 132, 0.08);
+  border-color: #22C584;
+}
+
+/* Table — header / body */
+[data-theme="light"] .fc-table thead tr {
+  background: transparent;
+}
+[data-theme="light"] .fcr-table th {
+  background: rgba(22, 131, 255, 0.03);
+  border-top: none;
+  border-bottom: 1px solid #DBDBDE;
+  color: #989898;
+  font-size: 13px;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
+  padding: 12px 16px;
+}
+[data-theme="light"] .fcr-table td {
+  background: #FFFFFF;
+  border-bottom-color: #E3E3E3;
+  color: #1C1C1C;
+}
+[data-theme="light"] .fcr-table tbody tr:last-child td {
+  border-bottom: none;
+}
+[data-theme="light"] .fcr-table tr:hover td {
+  background: #F8F9FA;
+}
+
+/* Contract cell */
+[data-theme="light"] .fcr-contract-avatar {
+  background: rgba(22, 131, 255, 0.1);
+  border-color: rgba(22, 131, 255, 0.2);
+  color: #1683FF;
+}
+[data-theme="light"] .fcr-contract-info__name { color: #1C1C1C; }
+[data-theme="light"] .fcr-contract-info__meta { color: #989898; }
+
+/* Product cell */
+[data-theme="light"] .fcr-product-info__name { color: #1C1C1C; }
+[data-theme="light"] .fcr-product-info__sub { color: #989898; }
+
+/* Amount / Date / Center */
+[data-theme="light"] .fcr-amount,
+[data-theme="light"] .fcr-date,
+[data-theme="light"] .fcr-td-center {
+  color: #1C1C1C;
+}
+
+/* More button */
+[data-theme="light"] .fcr-more-btn { color: #696969; }
+[data-theme="light"] .fcr-more-btn:hover {
+  background: #F5F5F5;
+  color: #1C1C1C;
+}
+
+/* Pagination */
+[data-theme="light"] .fcr-pagination {
+  border-top-color: #E3E3E3;
+}
+[data-theme="light"] .fcr-pagination__info { color: #696969; }
+[data-theme="light"] .fcr-pagination__info strong { color: #1C1C1C; }
+
+/* Modal */
 [data-theme="light"] .fcr-modal {
   background: #FFFFFF;
-  border-color: #DBDBDE;
+  border-color: #E3E3E3;
 }
 [data-theme="light"] .fcr-modal-input {
   background: #FFFFFF;
-  border-color: #DBDBDE;
+  border-color: #E3E3E3;
   color: #1C1C1C;
 }
 
@@ -22480,3 +22863,1257 @@ input.has-value {
 .dialog-table tr:hover { background: #f0f4ff; cursor: pointer; }
 .dialog-table tr.selected { background: #0056b3; color: #fff; }
 .dialog-table tr.selected:hover { background: #004494; }
+
+/* ============================================================
+ * 강의 상세 (.fced-) — 라이트 모드 오버라이드
+ * ============================================================ */
+
+/* Tabs */
+[data-theme="light"] .fced-tabs {
+  border-bottom-color: #E3E3E3;
+}
+[data-theme="light"] .fced-tab { color: #696969; }
+[data-theme="light"] .fced-tab:hover { color: #1C1C1C; }
+[data-theme="light"] .fced-tab--active {
+  color: #FF7033;
+  border-bottom-color: #FF7033;
+}
+[data-theme="light"] .fced-tab-badge {
+  background: #FF7033;
+  color: #FFFFFF;
+}
+
+/* Section title */
+[data-theme="light"] .fced-section-title { color: #1C1C1C; }
+[data-theme="light"] .fced-curriculum-count { color: #696969; }
+
+/* 강의 소개 — quote / desc / feature */
+[data-theme="light"] .fced-quote-card {
+  background: rgba(22, 131, 255, 0.06);
+}
+[data-theme="light"] .fced-quote-text { color: #1683FF; }
+[data-theme="light"] .fced-desc-note { color: #696969; }
+[data-theme="light"] .fced-desc-highlight { color: #1C1C1C; }
+[data-theme="light"] .fced-feature-card {
+  background: #FFFFFF;
+  border-color: #E3E3E3;
+}
+[data-theme="light"] .fced-feature-title { color: #1C1C1C; }
+[data-theme="light"] .fced-feature-item { color: #696969; }
+[data-theme="light"] .fced-feature-key { color: #1C1C1C; }
+
+/* 강의 목차 */
+[data-theme="light"] .fced-curriculum {
+  background: #FFFFFF;
+  border-color: #E3E3E3;
+}
+[data-theme="light"] .fced-curr-wrap { border-bottom-color: #E3E3E3; }
+[data-theme="light"] .fced-curr-item:hover { background: #F8F9FA; }
+[data-theme="light"] .fced-curr-item--open { background: rgba(255, 112, 51, 0.04); }
+[data-theme="light"] .fced-curr-toggle { color: #696969; }
+[data-theme="light"] .fced-curr-title { color: #1C1C1C; }
+[data-theme="light"] .fced-curr-preview-tag {
+  color: #FF7033;
+  border-color: #FFA448;
+  background: rgba(255, 175, 64, 0.12);
+}
+[data-theme="light"] .fced-curr-dur { color: #1C1C1C; }
+[data-theme="light"] .fced-curr-desc { color: #696969; }
+
+/* 추천 대상 */
+[data-theme="light"] .fced-target-card {
+  background: #FFFFFF;
+  border: 1px solid #E3E3E3;
+}
+[data-theme="light"] .fced-target-icon { color: #FF7033; }
+[data-theme="light"] .fced-target-text { color: #1C1C1C; }
+
+/* 수강자 후기 */
+[data-theme="light"] .fced-rating-card {
+  background: #F8F9FA;
+}
+[data-theme="light"] .fced-rating-score { color: #1C1C1C; }
+[data-theme="light"] .fced-rating-dot { background: #989898; }
+[data-theme="light"] .fced-rating-total { color: #696969; }
+[data-theme="light"] .fced-rating-sort {
+  background: #FFFFFF;
+  border-color: #DBDBDE;
+  color: #1C1C1C;
+}
+[data-theme="light"] .fced-review-card {
+  background: #FFFFFF;
+  border-color: #E3E3E3;
+}
+[data-theme="light"] .fced-review-rating-num { color: #1C1C1C; }
+[data-theme="light"] .fced-review-author { color: #1C1C1C; font-weight: 500; }
+[data-theme="light"] .fced-review-date { color: #989898; }
+[data-theme="light"] .fced-review-text { color: #1C1C1C; }
+[data-theme="light"] .fced-review-more,
+[data-theme="light"] .fced-review-collapse { color: #FF7033; }
+[data-theme="light"] .fced-review-like {
+  color: #696969;
+  border-color: #E3E3E3;
+}
+
+/* 취소 · 환불 정책 */
+[data-theme="light"] .fced-policy-card {
+  background: #FFFFFF;
+  border-color: #E3E3E3;
+}
+[data-theme="light"] .fced-policy-label { color: #1C1C1C; }
+[data-theme="light"] .fced-policy-text { color: #696969; }
+
+/* 사이드바 가격 카드 */
+[data-theme="light"] .fced-price-card {
+  background: #FFFFFF;
+  border-color: #E3E3E3;
+}
+[data-theme="light"] .fced-discount { color: #FF7033; }
+[data-theme="light"] .fced-original-price { color: #989898; }
+[data-theme="light"] .fced-current-amount { color: #1C1C1C; }
+[data-theme="light"] .fced-current-unit { color: #1C1C1C; }
+[data-theme="light"] .fced-btn-buy {
+  background: #FF7033;
+  color: #FFFFFF;
+}
+[data-theme="light"] .fced-btn-buy:hover { background: #E55F25; }
+[data-theme="light"] .fced-btn-cart {
+  background: #FFFFFF;
+  color: #FF7033;
+  border: 1px solid #FFA448;
+}
+[data-theme="light"] .fced-btn-cart:hover {
+  background: rgba(255, 158, 22, 0.08);
+  border-color: #FF7033;
+}
+[data-theme="light"] .fced-divider { background: #E3E3E3; }
+[data-theme="light"] .fced-action-btn {
+  background: #F8F9FA;
+  color: #1C1C1C;
+}
+[data-theme="light"] .fced-action-btn:hover { background: #EEEEEE; }
+[data-theme="light"] .fced-info-label { color: #696969; }
+[data-theme="light"] .fced-info-value { color: #1C1C1C; }
+
+/* 쿠폰 섹션 */
+[data-theme="light"] .fced-coupon-section {
+  background: #F8F9FA;
+  border-color: #E3E3E3;
+}
+[data-theme="light"] .fced-coupon-section h4 { color: #1C1C1C; }
+[data-theme="light"] .fced-coupon-type-btn {
+  background: #FFFFFF;
+  border-color: #DBDBDE;
+  color: #696969;
+}
+[data-theme="light"] .fced-coupon-type-btn:hover { border-color: #FFA448; }
+[data-theme="light"] .fced-coupon-type-btn--active,
+[data-theme="light"] .fced-coupon-type-btn.active {
+  background: #FF7033;
+  border-color: #FF7033;
+  color: #FFFFFF;
+}
+[data-theme="light"] .fced-coupon-input input {
+  background: #FFFFFF;
+  border-color: #DBDBDE;
+  color: #1C1C1C;
+}
+[data-theme="light"] .fced-coupon-input input::placeholder { color: #989898; }
+[data-theme="light"] .fced-coupon-input input:focus { border-color: #FF7033; }
+[data-theme="light"] .fced-coupon-input button,
+[data-theme="light"] .fced-coupon-apply {
+  background: #FF7033;
+  color: #FFFFFF;
+}
+[data-theme="light"] .fced-coupon-input button:hover,
+[data-theme="light"] .fced-coupon-apply:hover { background: #E55F25; }
+[data-theme="light"] .fced-coupon-applied { color: #16A34A; }
+
+/* 기업 교육 카드 */
+[data-theme="light"] .fced-enterprise {
+  background: #FFFFFF;
+  border: 1px solid #E3E3E3;
+}
+[data-theme="light"] .fced-enterprise-icon {
+  background: #F1F1F1;
+  color: #696969;
+}
+[data-theme="light"] .fced-enterprise-title { color: #1C1C1C; }
+[data-theme="light"] .fced-enterprise-desc { color: #989898; }
+[data-theme="light"] .fced-enterprise-cta { color: #FF7033; }
+
+/* 비슷한 강의 */
+[data-theme="light"] .fced-similar-title { color: #1C1C1C; }
+[data-theme="light"] .fced-similar-subtitle { color: #696969; }
+[data-theme="light"] .fced-similar-arrow {
+  background: #FFFFFF;
+  border-color: #E3E3E3;
+  color: #696969;
+}
+[data-theme="light"] .fced-similar-arrow:hover { background: #F5F5F5; }
+[data-theme="light"] .fced-similar-card {
+  background: #FFFFFF;
+  border-color: #E3E3E3;
+}
+[data-theme="light"] .fced-similar-card:hover {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+}
+[data-theme="light"] .fced-similar-card-title { color: #1C1C1C; }
+[data-theme="light"] .fced-similar-meta { color: #696969; }
+[data-theme="light"] .fced-similar-sep { color: #989898; }
+[data-theme="light"] .fced-similar-price { color: #1C1C1C; }
+
+/* ============================================================
+ * 설계 진행 (.fcid-) — AI 보험 분석 > 분석 시작 진입 페이지
+ * ============================================================ */
+.fcid-page {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg-primary);
+}
+.fcid-content {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 24px 36px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+}
+
+/* ── 상단 카드 ── */
+.fcid-top-card {
+  display: grid;
+  grid-template-columns: 1fr 379px;
+  gap: 24px;
+  padding: 24px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-primary);
+  border-radius: 16px;
+}
+[data-theme="light"] .fcid-top-card {
+  background: #FFFFFF;
+  border-color: #E3E3E3;
+}
+
+/* 검색 영역 */
+.fcid-search-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.fcid-search-title {
+  font-family: 'Pretendard', sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0;
+}
+[data-theme="light"] .fcid-search-title { color: #1C1C1C; }
+
+.fcid-search-area { position: relative; }
+.fcid-search-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 42px;
+  background: rgba(164, 164, 164, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 8px;
+}
+[data-theme="light"] .fcid-search-bar {
+  background: #F8F9FA;
+  border-color: #E3E3E3;
+}
+.fcid-search-icon {
+  position: absolute;
+  left: 14px;
+  color: var(--text-muted);
+  font-size: 20px;
+  pointer-events: none;
+}
+[data-theme="light"] .fcid-search-icon { color: #989898; }
+.fcid-search-input {
+  flex: 1;
+  height: 100%;
+  padding: 0 14px 0 44px;
+  background: transparent;
+  border: none;
+  outline: none;
+  font-family: 'Pretendard', sans-serif;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+.fcid-search-input::placeholder { color: var(--text-muted); }
+[data-theme="light"] .fcid-search-input { color: #1C1C1C; }
+[data-theme="light"] .fcid-search-input::placeholder { color: #989898; }
+
+.fcid-search-results {
+  margin-top: 12px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-primary);
+  border-radius: 12px;
+  overflow: hidden;
+}
+[data-theme="light"] .fcid-search-results {
+  background: #FFFFFF;
+  border-color: #E3E3E3;
+}
+.fcid-search-item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 45px;
+  padding: 0 16px;
+  background: transparent;
+  border: none;
+  font-family: 'Pretendard', sans-serif;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text-primary);
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.12s;
+}
+.fcid-search-item:hover { background: rgba(22, 131, 255, 0.05); }
+.fcid-search-item.is-active { background: rgba(22, 131, 255, 0.05); }
+[data-theme="light"] .fcid-search-item { color: #1C1C1C; }
+[data-theme="light"] .fcid-search-item:hover,
+[data-theme="light"] .fcid-search-item.is-active {
+  background: rgba(22, 131, 255, 0.05);
+}
+
+/* 인증 버튼 카드 */
+.fcid-auth-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.fcid-auth-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 97.5px;
+  padding: 0 24px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-primary);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+  font-family: 'Pretendard', sans-serif;
+  text-align: left;
+}
+.fcid-auth-card:hover {
+  border-color: #FFA448;
+  background: rgba(255, 158, 22, 0.04);
+}
+[data-theme="light"] .fcid-auth-card {
+  background: #FFFFFF;
+  border-color: #E3E3E3;
+}
+[data-theme="light"] .fcid-auth-card:hover {
+  border-color: #FFA448;
+  background: rgba(255, 158, 22, 0.04);
+}
+.fcid-auth-icon {
+  width: 48px;
+  height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: rgba(255, 112, 51, 0.1);
+  border-radius: 10px;
+  color: #FF7033;
+}
+.fcid-auth-icon .material-symbols-rounded { font-size: 28px; }
+.fcid-auth-label {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+[data-theme="light"] .fcid-auth-label { color: #1C1C1C; }
+
+/* ── 하단 2-Column ── */
+.fcid-bottom-row {
+  display: grid;
+  grid-template-columns: 646fr 434fr;
+  gap: 18px;
+}
+
+/* PDF Preview placeholder */
+.fcid-pdf-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 423px;
+  padding: 24px;
+  background: transparent;
+  border: 1px solid var(--border-primary);
+  border-radius: 16px;
+}
+[data-theme="light"] .fcid-pdf-card { border-color: #E3E3E3; }
+.fcid-pdf-icon {
+  font-size: 90px;
+  color: var(--text-muted);
+}
+[data-theme="light"] .fcid-pdf-icon { color: #989898; }
+.fcid-pdf-title {
+  font-family: 'Pretendard', sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin: 0;
+  text-align: center;
+}
+[data-theme="light"] .fcid-pdf-title { color: #989898; }
+.fcid-pdf-desc {
+  font-family: 'Pretendard', sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--text-muted);
+  line-height: 1.4;
+  margin: 0;
+  text-align: center;
+}
+[data-theme="light"] .fcid-pdf-desc { color: #989898; }
+
+/* 확인 방법 카드 */
+.fcid-how-card {
+  padding: 24px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-primary);
+  border-radius: 16px;
+}
+[data-theme="light"] .fcid-how-card {
+  background: #FFFFFF;
+  border-color: #E3E3E3;
+}
+.fcid-how-title {
+  font-family: 'Pretendard', sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0 0 28px;
+}
+[data-theme="light"] .fcid-how-title { color: #1C1C1C; }
+
+.fcid-how-list {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.fcid-how-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 149.5px;
+  padding: 28px 20px;
+  background: transparent;
+  border: 1px solid var(--border-primary);
+  border-radius: 16px;
+  cursor: pointer;
+  font-family: 'Pretendard', sans-serif;
+  text-align: left;
+  transition: border-color 0.15s, background 0.15s;
+}
+.fcid-how-item:hover {
+  border-color: #FF7033;
+  background: rgba(255, 112, 51, 0.04);
+}
+[data-theme="light"] .fcid-how-item {
+  background: #FFFFFF;
+  border-color: #E3E3E3;
+}
+[data-theme="light"] .fcid-how-item:hover {
+  border-color: #FF7033;
+  background: rgba(255, 112, 51, 0.04);
+}
+.fcid-how-item-icon {
+  width: 42px;
+  height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: #FF7033;
+}
+.fcid-how-item-icon .material-symbols-rounded { font-size: 36px; }
+.fcid-how-item-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.fcid-how-item-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+[data-theme="light"] .fcid-how-item-title { color: #1C1C1C; }
+.fcid-how-item-desc {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+[data-theme="light"] .fcid-how-item-desc { color: #989898; }
+.fcid-how-item-arrow {
+  width: 48px;
+  height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 9999px;
+  color: var(--text-primary);
+}
+[data-theme="light"] .fcid-how-item-arrow {
+  background: #F8F9FA;
+  color: #696969;
+}
+.fcid-how-item-arrow .material-symbols-rounded { font-size: 22px; }
+
+[data-theme="light"] .fcid-page {
+  background: #F8F9FA;
+}
+
+/* ============================================================
+ * 보험청구 요청 (.fccl-) — 라이트 모드 종합 오버라이드 (3-step)
+ * ============================================================ */
+
+/* Page shell / Header */
+[data-theme="light"] .fccl-page {
+  background: #F8F9FA;
+}
+[data-theme="light"] .fccl-content {
+  background: #F8F9FA;
+}
+[data-theme="light"] .fccl-section-title { color: #1C1C1C; }
+[data-theme="light"] .fccl-section-desc { color: #989898; }
+
+/* Stepper — 활성 주황, 비활성 회색 */
+[data-theme="light"] .fccl-step-dot {
+  background: #FFFFFF;
+  border: 1px solid #E3E3E3;
+  color: #989898;
+}
+[data-theme="light"] .fccl-step-dot.active {
+  background: #FF7033;
+  border-color: #FF7033;
+  color: #FFFFFF;
+}
+[data-theme="light"] .fccl-step-label { color: #989898; }
+[data-theme="light"] .fccl-step-label.active { color: #1C1C1C; font-weight: 600; }
+[data-theme="light"] .fccl-step-divider {
+  background: #E3E3E3;
+}
+
+/* Card */
+[data-theme="light"] .fccl-card {
+  background: #FFFFFF;
+  border-color: #E3E3E3;
+}
+
+/* 조회하기 버튼 */
+[data-theme="light"] .fccl-lookup-btn {
+  background: #FFFFFF;
+  border: 1px solid #FFA448;
+  color: #FF7033;
+}
+[data-theme="light"] .fccl-lookup-btn:hover {
+  background: rgba(255, 158, 22, 0.08);
+}
+
+/* Form fields */
+[data-theme="light"] .fccl-label { color: #1C1C1C; }
+[data-theme="light"] .fccl-input,
+[data-theme="light"] .fccl-textarea,
+[data-theme="light"] .fccl-select {
+  background: #FFFFFF;
+  border-color: #E3E3E3;
+  color: #1C1C1C;
+}
+[data-theme="light"] .fccl-input::placeholder,
+[data-theme="light"] .fccl-textarea::placeholder { color: #989898; }
+[data-theme="light"] .fccl-input:focus,
+[data-theme="light"] .fccl-textarea:focus,
+[data-theme="light"] .fccl-select:focus {
+  border-color: #FF7033;
+}
+[data-theme="light"] .fccl-select option {
+  background: #FFFFFF;
+  color: #1C1C1C;
+}
+
+/* Radio toggle 남성/여성 */
+[data-theme="light"] .fccl-radio-btn {
+  background: #FFFFFF;
+  border: 1px solid #E3E3E3;
+  color: #696969;
+}
+[data-theme="light"] .fccl-radio-btn.selected {
+  background: rgba(255, 112, 51, 0.08);
+  border-color: #FF7033;
+  color: #FF7033;
+}
+
+/* SSN row */
+[data-theme="light"] .fccl-ssn-sep { color: #696969; }
+[data-theme="light"] .fccl-ssn-back {
+  background: #F8F9FA;
+  border-color: #E3E3E3;
+  color: #696969;
+}
+
+/* Date input */
+[data-theme="light"] .fccl-date-input {
+  background: #FFFFFF;
+  border-color: #E3E3E3;
+  color: #1C1C1C;
+}
+[data-theme="light"] .fccl-date-input::-webkit-calendar-picker-indicator {
+  filter: invert(0.4);
+}
+
+/* Sticky bottom nav */
+[data-theme="light"] .fccl-sticky-nav {
+  background: #FFFFFF;
+  border-top: 1px solid #E3E3E3;
+}
+[data-theme="light"] .fccl-btn-save {
+  background: transparent;
+  color: #696969;
+}
+[data-theme="light"] .fccl-btn-save:hover { background: #F5F5F5; color: #1C1C1C; }
+[data-theme="light"] .fccl-btn-primary {
+  background: #FF7033;
+  color: #FFFFFF;
+}
+[data-theme="light"] .fccl-btn-primary:hover { background: #E55F25; }
+[data-theme="light"] .fccl-btn-secondary {
+  background: #FFFFFF;
+  border: 1px solid #E3E3E3;
+  color: #696969;
+}
+[data-theme="light"] .fccl-btn-secondary:hover {
+  background: #F5F5F5;
+  color: #1C1C1C;
+}
+
+/* ── Step 2: Dropzone ── */
+[data-theme="light"] .fccl-dropzone {
+  background: #FFFFFF;
+  border: 2px dashed #E3E3E3;
+}
+[data-theme="light"] .fccl-dropzone:hover {
+  border-color: #FF7033;
+  background: rgba(255, 112, 51, 0.03);
+}
+[data-theme="light"] .fccl-dropzone-title { color: #1C1C1C; }
+[data-theme="light"] .fccl-dropzone-sub { color: #696969; }
+[data-theme="light"] .fccl-dropzone-limit {
+  background: #F8F9FA;
+  color: #696969;
+}
+
+/* Uploaded files */
+[data-theme="light"] .fccl-uploaded-title { color: #1C1C1C; }
+[data-theme="light"] .fccl-uploaded-badge {
+  background: rgba(255, 112, 51, 0.1);
+  color: #FF7033;
+}
+[data-theme="light"] .fccl-uploaded-item {
+  background: #FFFFFF;
+  border: 1px solid #E3E3E3;
+}
+[data-theme="light"] .fccl-file-thumb {
+  background: #F8F9FA;
+}
+[data-theme="light"] .fccl-file-thumb--pdf .material-symbols-rounded { color: #EF4444; }
+[data-theme="light"] .fccl-file-thumb--image .material-symbols-rounded { color: #3B82F6; }
+[data-theme="light"] .fccl-file-name { color: #1C1C1C; }
+[data-theme="light"] .fccl-file-meta { color: #989898; }
+[data-theme="light"] .fccl-file-remove { color: #989898; }
+[data-theme="light"] .fccl-file-remove:hover {
+  background: #F5F5F5;
+  color: #EF4444;
+}
+
+/* Guide panel */
+[data-theme="light"] .fccl-upload-guide {
+  background: #FFFFFF;
+  border: 1px solid #E3E3E3;
+}
+[data-theme="light"] .fccl-guide-ico { filter: invert(0.4); }
+[data-theme="light"] .fccl-guide-title { color: #1C1C1C; }
+[data-theme="light"] .fccl-guide-category { color: #1C1C1C; }
+[data-theme="light"] .fccl-guide-item--check { color: #1C1C1C; }
+[data-theme="light"] .fccl-guide-item--help { color: #989898; }
+[data-theme="light"] .fccl-guide-help { filter: invert(0.5); }
+[data-theme="light"] .fccl-guide-link {
+  background: #F8F9FA;
+  border: 1px solid #E3E3E3;
+  color: #FF7033;
+}
+[data-theme="light"] .fccl-guide-link:hover {
+  background: rgba(255, 112, 51, 0.06);
+  border-color: #FFA448;
+}
+
+/* ── Step 3: 완료 카드 ── */
+[data-theme="light"] .fccl-complete-card {
+  background: #FFFFFF;
+  border: 1px solid #E3E3E3;
+}
+[data-theme="light"] .fccl-complete-title { color: #1C1C1C; }
+[data-theme="light"] .fccl-complete-desc { color: #696969; }
+[data-theme="light"] .fccl-summary {
+  background: #F8F9FA;
+  border: 1px solid #E3E3E3;
+}
+[data-theme="light"] .fccl-summary-title { color: #1C1C1C; }
+[data-theme="light"] .fccl-summary-key { color: #989898; }
+[data-theme="light"] .fccl-summary-val { color: #1C1C1C; font-weight: 500; }
+[data-theme="light"] .fccl-complete-btn--ghost {
+  background: #FFFFFF;
+  border: 1px solid #E3E3E3;
+  color: #696969;
+}
+[data-theme="light"] .fccl-complete-btn--ghost:hover {
+  background: #F5F5F5;
+  border-color: #DBDBDE;
+  color: #1C1C1C;
+}
+[data-theme="light"] .fccl-complete-btn--primary {
+  background: #FF7033;
+  border-color: #FF7033;
+  color: #FFFFFF;
+}
+[data-theme="light"] .fccl-complete-btn--primary:hover {
+  background: #E55F25;
+  border-color: #E55F25;
+}
+
+/* 문서 리스트 (Step 1에 한해서 쓰는 fccl-doc-* 가 있다면 보강) */
+[data-theme="light"] .fccl-doc-item {
+  background: #FFFFFF;
+  border: 1px solid #E3E3E3;
+}
+[data-theme="light"] .fccl-doc-item.uploaded {
+  background: rgba(34, 197, 94, 0.06);
+  border-color: rgba(34, 197, 94, 0.3);
+}
+[data-theme="light"] .fccl-doc-icon { color: #989898; }
+[data-theme="light"] .fccl-doc-item.uploaded .fccl-doc-icon { color: #22C55E; }
+[data-theme="light"] .fccl-doc-name { color: #1C1C1C; }
+
+/* ============================================================
+ * 고객 상세 (.fcc-modal-*) — 라이트 모드 종합 오버라이드
+ * ============================================================ */
+
+/* Aside (좌측 프로필 컬럼) */
+[data-theme="light"] .fcc-modal-aside {
+  background: #FFFFFF;
+  border-color: #E3E3E3;
+}
+[data-theme="light"] .fcc-modal-name { color: #1C1C1C; }
+[data-theme="light"] .fcc-modal-sub { color: #696969; }
+[data-theme="light"] .fcc-modal-tag {
+  background: rgba(22, 131, 255, 0.08);
+  color: #1683FF;
+}
+[data-theme="light"] .fcc-modal-kv-label { color: #989898; }
+[data-theme="light"] .fcc-modal-kv-input {
+  background: #F8F9FA;
+  border-color: #E3E3E3;
+  color: #1C1C1C;
+}
+[data-theme="light"] .fcc-modal-kv-input--filled {
+  background: #F8F9FA;
+  color: #1C1C1C;
+}
+[data-theme="light"] .fcc-modal-contact-btn {
+  border-color: #E3E3E3;
+  color: #1C1C1C;
+}
+[data-theme="light"] .fcc-modal-contact-btn:hover {
+  background: #F5F5F5;
+}
+[data-theme="light"] .fcc-modal-contact-btn--call {
+  background: rgba(255, 112, 51, 0.08);
+  border-color: #FFA448;
+  color: #FF7033;
+}
+[data-theme="light"] .fcc-modal-contact-btn--call:hover {
+  background: rgba(255, 112, 51, 0.15);
+}
+[data-theme="light"] .fcc-modal-contact-btn--chat {
+  background: #FFFFFF;
+  border-color: #E3E3E3;
+  color: #1C1C1C;
+}
+[data-theme="light"] .fcc-modal-divider { background: #E3E3E3; }
+[data-theme="light"] .fcc-modal-field-label { color: #989898; }
+[data-theme="light"] .fcc-modal-field-input {
+  background: #F8F9FA;
+  border-color: #E3E3E3;
+}
+[data-theme="light"] .fcc-modal-field-placeholder { color: #989898; }
+[data-theme="light"] .fcc-modal-field-icon { color: #989898; }
+[data-theme="light"] .fcc-modal-field-textarea {
+  background: #F8F9FA;
+  border-color: #E3E3E3;
+  color: #1C1C1C;
+}
+[data-theme="light"] .fcc-modal-field-muted {
+  background: #F8F9FA;
+  border-color: #E3E3E3;
+  color: #989898;
+}
+
+/* Main (우측 메인 컬럼) */
+[data-theme="light"] .fcc-modal-main {
+  background: transparent;
+}
+
+/* Filter bar */
+[data-theme="light"] .fcc-modal-filterbar {
+  background: #FFFFFF;
+  border: 1px solid #E3E3E3;
+}
+[data-theme="light"] .fcc-modal-filter-label { color: #989898; }
+[data-theme="light"] .fcc-modal-select {
+  background: #FFFFFF;
+  border-color: #DBDBDE;
+  color: #1C1C1C;
+}
+[data-theme="light"] .fcc-modal-select-icon { color: #696969; }
+[data-theme="light"] .fcc-modal-url-btn {
+  background: #FFFFFF;
+  border: 1px solid #E3E3E3;
+  color: #696969;
+}
+[data-theme="light"] .fcc-modal-url-btn:hover {
+  background: #F5F5F5;
+  color: #1C1C1C;
+}
+
+/* Panel cards (4 카드 그리드) */
+[data-theme="light"] .fcc-modal-panel-card {
+  background: #FFFFFF;
+  border: 1px solid #E3E3E3;
+}
+[data-theme="light"] .fcc-modal-panel-card--gradient {
+  background: linear-gradient(135deg, rgba(255, 112, 51, 0.04) 0%, rgba(22, 131, 255, 0.04) 100%);
+  border-color: #E3E3E3;
+}
+[data-theme="light"] .fcc-modal-card-title { color: #1C1C1C; }
+[data-theme="light"] .fcc-modal-card-icon {
+  background: rgba(255, 112, 51, 0.12);
+  color: #FF7033;
+}
+[data-theme="light"] .fcc-modal-pill {
+  background: rgba(255, 112, 51, 0.12);
+  color: #FF7033;
+}
+
+/* AI 실시간 코칭 */
+[data-theme="light"] .fcc-modal-coach-item {
+  background: #FFFFFF;
+  border: 1px solid #E3E3E3;
+}
+[data-theme="light"] .fcc-modal-coach-dot {
+  background: rgba(255, 112, 51, 0.12);
+  color: #FF7033;
+}
+[data-theme="light"] .fcc-modal-coach-title { color: #1C1C1C; }
+[data-theme="light"] .fcc-modal-coach-desc { color: #696969; }
+[data-theme="light"] .fcc-modal-coach-desc strong { color: #FF7033; }
+
+/* 추천 스크립트 */
+[data-theme="light"] .fcc-modal-copy-btn {
+  background: #FFFFFF;
+  border: 1px solid #E3E3E3;
+  color: #696969;
+}
+[data-theme="light"] .fcc-modal-copy-btn:hover {
+  background: #F5F5F5;
+  color: #1C1C1C;
+}
+[data-theme="light"] .fcc-modal-script-box {
+  background: #F8F9FA;
+  border: 1px solid #E3E3E3;
+  color: #1C1C1C;
+}
+
+/* 자동 관리 일정 timeline */
+[data-theme="light"] .fcc-modal-link-btn { color: #696969; }
+[data-theme="light"] .fcc-modal-link-btn:hover { color: #FF7033; }
+[data-theme="light"] .fcc-modal-timeline::before { background: #E3E3E3; }
+[data-theme="light"] .fcc-modal-timeline-dot {
+  background: #FFFFFF;
+  border: 2px solid #DBDBDE;
+}
+[data-theme="light"] .fcc-modal-timeline-item--active .fcc-modal-timeline-dot {
+  background: #FF7033;
+  border-color: #FF7033;
+}
+[data-theme="light"] .fcc-modal-timeline-date { color: #989898; }
+[data-theme="light"] .fcc-modal-timeline-item--active .fcc-modal-timeline-date { color: #FF7033; }
+[data-theme="light"] .fcc-modal-timeline-title { color: #1C1C1C; }
+[data-theme="light"] .fcc-modal-timeline-sub { color: #696969; }
+
+/* Tabs */
+[data-theme="light"] .fcc-modal-tabs { border-bottom: 1px solid #E3E3E3; }
+[data-theme="light"] .fcc-modal-tab { color: #989898; }
+[data-theme="light"] .fcc-modal-tab:hover { color: #1C1C1C; }
+[data-theme="light"] .fcc-modal-tab--active { color: #FF7033; }
+[data-theme="light"] .fcc-modal-tab--active::after { background: #FF7033; }
+
+/* Tab content */
+[data-theme="light"] .fcc-modal-consult-box {
+  background: #F8F9FA;
+  border: 1px solid #E3E3E3;
+}
+[data-theme="light"] .fcc-modal-card-pre { color: #1C1C1C; }
+[data-theme="light"] .fcc-modal-admin-note {
+  background: #F8F9FA;
+  border: 1px solid #E3E3E3;
+  color: #1C1C1C;
+}
+
+/* Action buttons */
+[data-theme="light"] .fcc-modal-btn--primary {
+  background: #FF7033;
+  color: #FFFFFF;
+}
+[data-theme="light"] .fcc-modal-btn--primary:hover { background: #E55F25; }
+[data-theme="light"] .fcc-modal-btn--ghost {
+  background: #FFFFFF;
+  border: 1px solid #E3E3E3;
+  color: #696969;
+}
+[data-theme="light"] .fcc-modal-btn--ghost:hover {
+  background: #F5F5F5;
+  color: #1C1C1C;
+}
+
+/* Memo panel slide-in */
+[data-theme="light"] .fcc-memo-panel {
+  background: #FFFFFF;
+  border-left: 1px solid #E3E3E3;
+}
+[data-theme="light"] .fcc-memo-panel-title { color: #1C1C1C; }
+[data-theme="light"] .fcc-memo-panel-close { color: #696969; }
+[data-theme="light"] .fcc-memo-panel-close:hover {
+  background: #F5F5F5;
+  color: #1C1C1C;
+}
+[data-theme="light"] .fcc-memo-panel-search {
+  background: #F8F9FA;
+  border: 1px solid #E3E3E3;
+}
+[data-theme="light"] .fcc-memo-panel-search-input { color: #1C1C1C; }
+[data-theme="light"] .fcc-memo-panel-search-input::placeholder { color: #989898; }
+[data-theme="light"] .fcc-memo-empty { color: #989898; }
+[data-theme="light"] .fcc-modal-memo-row {
+  background: #FFFFFF;
+  border: 1px solid #E3E3E3;
+}
+[data-theme="light"] .fcc-modal-memo-text { color: #1C1C1C; }
+[data-theme="light"] .fcc-modal-memo-date { color: #989898; }
+[data-theme="light"] .fcc-modal-trash { color: #989898; }
+[data-theme="light"] .fcc-modal-trash:hover {
+  background: #F5F5F5;
+  color: #EF4444;
+}
+[data-theme="light"] .fcc-memo-panel-textarea {
+  background: #F8F9FA;
+  border: 1px solid #E3E3E3;
+  color: #1C1C1C;
+}
+[data-theme="light"] .fcc-memo-panel-textarea::placeholder { color: #989898; }
+
+/* ============================================================
+ * 고객 등록 모달 (FcModal + .fcc-reg-) — 라이트 모드
+ * ============================================================ */
+
+/* Shared FcModal shell */
+[data-theme="light"] .fc-modal {
+  background: #FFFFFF;
+  border-color: #E3E3E3;
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.12);
+}
+[data-theme="light"] .fc-modal-header {
+  border-bottom-color: #E3E3E3;
+}
+[data-theme="light"] .fc-modal-title { color: #1C1C1C; }
+[data-theme="light"] .fc-modal-close { color: #696969; }
+[data-theme="light"] .fc-modal-close:hover {
+  background: #F5F5F5;
+  color: #1C1C1C;
+}
+
+/* 고객 등록 폼 */
+[data-theme="light"] .fcc-reg-section-title { color: #1C1C1C; }
+[data-theme="light"] .fcc-reg-label { color: #1C1C1C; }
+[data-theme="light"] .fcc-reg-manage-label { color: #1C1C1C; }
+
+[data-theme="light"] .fcc-reg-input {
+  background: #FFFFFF;
+  border-color: #E3E3E3;
+  color: #1C1C1C;
+}
+[data-theme="light"] .fcc-reg-input::placeholder { color: #989898; }
+[data-theme="light"] .fcc-reg-input:focus { border-color: #FF7033; }
+
+[data-theme="light"] .fcc-reg-select {
+  background: #FFFFFF
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23696969' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+    no-repeat right 12px center;
+  border-color: #E3E3E3;
+  color: #1C1C1C;
+}
+[data-theme="light"] .fcc-reg-select:focus { border-color: #FF7033; }
+[data-theme="light"] .fcc-reg-select--accent { border-color: #FF7033; }
+[data-theme="light"] .fcc-reg-select option {
+  background: #FFFFFF;
+  color: #1C1C1C;
+}
+
+[data-theme="light"] .fcc-reg-datetime-icon { color: #989898; }
+
+[data-theme="light"] .fcc-reg-textarea {
+  background: #FFFFFF;
+  border-color: #E3E3E3;
+  color: #1C1C1C;
+}
+[data-theme="light"] .fcc-reg-textarea::placeholder { color: #989898; }
+[data-theme="light"] .fcc-reg-textarea:focus { border-color: #FF7033; }
+
+[data-theme="light"] .fcc-reg-divider { background: #E3E3E3; }
+
+/* Footer 버튼 — 취소 outline / 등록 주황 */
+[data-theme="light"] .fcc-reg-cancel {
+  background: #FFFFFF;
+  border: 1px solid #E3E3E3;
+  color: #696969;
+}
+[data-theme="light"] .fcc-reg-cancel:hover {
+  background: #F5F5F5;
+  color: #1C1C1C;
+}
+[data-theme="light"] .fcc-reg-submit {
+  background: #FF7033;
+  color: #FFFFFF;
+}
+[data-theme="light"] .fcc-reg-submit:hover { background: #E55F25; }
+
+/* ============================================================
+ * 일정 관리 (.fcs-) — 라이트 모드 종합 오버라이드
+ * ============================================================ */
+
+/* Page header */
+[data-theme="light"] .fcs-page-title { color: #1C1C1C; }
+[data-theme="light"] .fcs-page-sub { color: #989898; }
+
+/* CTA 신규 일정 등록 */
+[data-theme="light"] .fcs-add-btn {
+  background: #FF7033;
+  color: #FFFFFF;
+}
+[data-theme="light"] .fcs-add-btn:hover { background: #E55F25; }
+
+/* Toolbar */
+[data-theme="light"] .fcs-toolbar { border-color: #E3E3E3; }
+[data-theme="light"] .fcs-month-nav-btn { color: #696969; }
+[data-theme="light"] .fcs-month-nav-btn:hover { color: #1C1C1C; }
+[data-theme="light"] .fcs-month-label { color: #1C1C1C; }
+[data-theme="light"] .fcs-today-btn {
+  background: #FFFFFF;
+  border-color: #E3E3E3;
+  color: #1C1C1C;
+}
+[data-theme="light"] .fcs-today-btn:hover { background: #F5F5F5; }
+
+/* Filter tabs */
+[data-theme="light"] .fcs-filter-tab {
+  background: #FFFFFF;
+  border-color: #E3E3E3;
+  color: #696969;
+}
+[data-theme="light"] .fcs-filter-tab:hover {
+  background: #F5F5F5;
+  color: #1C1C1C;
+}
+[data-theme="light"] .fcs-filter-tab.active {
+  background: #FF7033;
+  border-color: #FF7033;
+  color: #FFFFFF;
+}
+
+/* View toggle (월간/주간) */
+[data-theme="light"] .fcs-view-toggle {
+  background: #FFFFFF;
+  border: 1px solid #E3E3E3;
+}
+[data-theme="light"] .fcs-view-btn { color: #696969; }
+[data-theme="light"] .fcs-view-btn:not(:last-child) {
+  border-right-color: #E3E3E3;
+}
+[data-theme="light"] .fcs-view-btn.active {
+  background: #FF7033;
+  color: #FFFFFF;
+}
+[data-theme="light"] .fcs-view-btn:hover:not(.active) {
+  background: #F5F5F5;
+  color: #1C1C1C;
+}
+
+/* Calendar panel */
+[data-theme="light"] .fcs-cal-panel {
+  background: #FFFFFF;
+  border: 1px solid #E3E3E3;
+}
+[data-theme="light"] .fcs-cal-toolbar { border-bottom-color: #E3E3E3; }
+[data-theme="light"] .fcs-cal-dow-header { border-bottom-color: #E3E3E3; }
+[data-theme="light"] .fcs-cal-dow-cell {
+  background: #F8F9FA;
+  border-color: #E3E3E3;
+  color: #696969;
+}
+[data-theme="light"] .fcs-cal-dow-cell.sun { color: #EF4444; }
+[data-theme="light"] .fcs-cal-dow-cell.sat { color: #3B82F6; }
+
+[data-theme="light"] .fcs-cal-cell {
+  background: #FFFFFF;
+  border-color: #E3E3E3;
+}
+[data-theme="light"] .fcs-cal-cell:hover { background: #F8F9FA; }
+[data-theme="light"] .fcs-cal-cell.other-month {
+  background: #FAFAFA;
+}
+[data-theme="light"] .fcs-cal-cell.today {
+  background: rgba(255, 112, 51, 0.05);
+}
+[data-theme="light"] .fcs-cal-cell.today .fcs-day-num {
+  background: #FF7033;
+  color: #FFFFFF;
+}
+[data-theme="light"] .fcs-cal-cell.holiday {
+  background: rgba(239, 68, 68, 0.05);
+}
+[data-theme="light"] .fcs-day-num { color: #1C1C1C; }
+[data-theme="light"] .fcs-day-num.sun { color: #EF4444; }
+[data-theme="light"] .fcs-day-num.sat { color: #3B82F6; }
+[data-theme="light"] .fcs-holiday-label { color: #EF4444; }
+
+/* Events — dot dark variant 그대로, all-day chip 텍스트는 흰색이지만 background 강조 그대로 */
+[data-theme="light"] .fcs-event-time { color: #696969; }
+[data-theme="light"] .fcs-event-title { color: #1C1C1C; }
+[data-theme="light"] .fcs-event-more {
+  color: #696969;
+}
+[data-theme="light"] .fcs-event-more:hover {
+  background: #F5F5F5;
+  color: #1C1C1C;
+}
+
+/* Weekly view */
+[data-theme="light"] .fcs-weekly { background: #FFFFFF; }
+[data-theme="light"] .fcs-weekly-header { border-bottom-color: #E3E3E3; }
+[data-theme="light"] .fcs-weekly-time-gutter { border-color: #E3E3E3; }
+[data-theme="light"] .fcs-weekly-dow { color: #696969; }
+[data-theme="light"] .fcs-weekly-dow.sun { color: #EF4444; }
+[data-theme="light"] .fcs-weekly-dow.sat { color: #3B82F6; }
+[data-theme="light"] .fcs-weekly-dow.today .fcs-weekly-dow-name { color: #FF7033; }
+[data-theme="light"] .fcs-weekly-dow-name { color: #1C1C1C; }
+[data-theme="light"] .fcs-weekly-dow-date { color: #696969; }
+[data-theme="light"] .fcs-weekly-dow-date.today {
+  background: #FF7033;
+  color: #FFFFFF;
+}
+[data-theme="light"] .fcs-weekly-row { border-bottom-color: #E3E3E3; }
+[data-theme="light"] .fcs-weekly-time-label { color: #989898; }
+[data-theme="light"] .fcs-weekly-cell {
+  background: #FFFFFF;
+  border-color: #E3E3E3;
+}
+[data-theme="light"] .fcs-weekly-cell:hover { background: #F8F9FA; }
+
+/* Weekly events — pastel 베이스, 컬러 강조 텍스트 */
+[data-theme="light"] .fcs-weekly-event.fcs-ev-blue   { background: rgba(59, 130, 246, 0.12); color: #1E40AF; border-left-color: #3B82F6; }
+[data-theme="light"] .fcs-weekly-event.fcs-ev-green  { background: rgba(16, 185, 129, 0.12); color: #047857; border-left-color: #10B981; }
+[data-theme="light"] .fcs-weekly-event.fcs-ev-purple { background: rgba(168, 85, 247, 0.12); color: #6D28D9; border-left-color: #A855F7; }
+[data-theme="light"] .fcs-weekly-event.fcs-ev-orange { background: rgba(251, 146, 60, 0.12); color: #C2410C; border-left-color: #F97316; }
+[data-theme="light"] .fcs-weekly-event.fcs-ev-gray   { background: rgba(122, 130, 142, 0.12); color: #475569; border-left-color: #7A828E; }
+
+/* Sidebar (좌측 미니 캘린더 + 카테고리 + 오늘 일정) */
+[data-theme="light"] .fcs-sidebar {
+  background: #FFFFFF;
+  border-right: 1px solid #E3E3E3;
+}
+[data-theme="light"] .fcs-sidebar-section { border-bottom-color: #E3E3E3; }
+[data-theme="light"] .fcs-sidebar-title { color: #1C1C1C; }
+[data-theme="light"] .fcs-sidebar-section-header { color: #1C1C1C; }
+
+/* Mini calendar */
+[data-theme="light"] .fcs-mini-cal-label { color: #1C1C1C; }
+[data-theme="light"] .fcs-mini-cal-nav { color: #696969; }
+[data-theme="light"] .fcs-mini-cal-nav:hover {
+  background: #F5F5F5;
+  color: #1C1C1C;
+}
+[data-theme="light"] .fcs-mini-cal-dow { color: #989898; }
+[data-theme="light"] .fcs-mini-cal-day { color: #1C1C1C; }
+[data-theme="light"] .fcs-mini-cal-day:hover {
+  background: #F5F5F5;
+}
+[data-theme="light"] .fcs-mini-cal-day.other { color: #C7C7C7; }
+[data-theme="light"] .fcs-mini-cal-day.today {
+  background: #FF7033;
+  color: #FFFFFF;
+}
+
+/* Sidebar checkbox (카테고리 필터) */
+[data-theme="light"] .fcs-sidebar-check-label { color: #1C1C1C; }
+[data-theme="light"] .fcs-sidebar-check input[type="checkbox"] {
+  accent-color: #FF7033;
+}
+
+/* Google 연동 링크 */
+[data-theme="light"] .fcs-google-link {
+  background: #FFFFFF;
+  border-color: #E3E3E3;
+  color: #1C1C1C;
+}
+[data-theme="light"] .fcs-google-link:hover {
+  background: #F5F5F5;
+  border-color: #DBDBDE;
+}
+
+/* Sidebar 오늘 일정 칩 (pastel) */
+[data-theme="light"] .fcs-sidebar-empty { color: #989898; }
+[data-theme="light"] .fcs-sidebar-event.fcs-ev-blue   { background: rgba(59, 130, 246, 0.1); color: #1E40AF; }
+[data-theme="light"] .fcs-sidebar-event.fcs-ev-green  { background: rgba(16, 185, 129, 0.1); color: #047857; }
+[data-theme="light"] .fcs-sidebar-event.fcs-ev-purple { background: rgba(168, 85, 247, 0.1); color: #6D28D9; }
+[data-theme="light"] .fcs-sidebar-event.fcs-ev-orange { background: rgba(251, 146, 60, 0.1); color: #C2410C; }
+[data-theme="light"] .fcs-sidebar-event.fcs-ev-gray   { background: rgba(122, 130, 142, 0.1); color: #475569; }
+
+/* Sidebar collapse toggle */
+[data-theme="light"] .fcs-sidebar-toggle {
+  background: #FFFFFF;
+  border: 1px solid #E3E3E3;
+  color: #696969;
+}
+[data-theme="light"] .fcs-sidebar-toggle:hover {
+  background: #F5F5F5;
+  color: #1C1C1C;
+}

@@ -68,7 +68,7 @@ function Step1Form({
       <div className="fccl-section">
         <div className="fccl-section-header">
           <h3 className="fccl-section-title">고객 정보</h3>
-          <button className="fccl-lookup-btn">조회</button>
+          <button className="fccl-lookup-btn">조회하기</button>
         </div>
         <div className="fccl-fields-grid">
           <div className="fccl-field">
@@ -174,7 +174,7 @@ function Step1Form({
         임시저장
       </button>
       <button className="fccl-btn-primary" onClick={onNext}>
-        다음 단계
+        다음 단계로
         <span className="material-symbols-rounded">arrow_forward</span>
       </button>
     </div>
@@ -317,7 +317,7 @@ function Step2Form({ onNext, onBack }: { onNext: () => void; onBack: () => void 
       </button>
       <div className="fccl-sticky-nav-right">
         <button className="fccl-btn-secondary" onClick={onBack}>
-          이전 단계
+          이전 단계로
         </button>
         <button className="fccl-btn-primary" onClick={onNext}>
           서류 제출
@@ -373,7 +373,7 @@ function Step3Complete({ onHome }: { onHome: () => void }) {
             홈으로 이동
           </button>
           <button className="fccl-complete-btn fccl-complete-btn--primary">
-            청구 내역 확인
+            청구내역 확인
           </button>
         </div>
       </div>
