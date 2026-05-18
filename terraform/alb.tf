@@ -37,7 +37,7 @@ resource "aws_lb_target_group" "app" {
   }
 }
 
-# EC2 v2 (t3.medium)를 타겟그룹에 등록
+# EC2 v2 (t3.large)를 타겟그룹에 등록
 resource "aws_lb_target_group_attachment" "app_v2" {
   target_group_arn = aws_lb_target_group.app.arn
   target_id        = aws_instance.app_v2.id

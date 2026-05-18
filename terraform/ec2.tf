@@ -1,7 +1,7 @@
-# EC2 인스턴스 - On-Demand t3.medium (메인 서버, 직접 배포용)
+# EC2 인스턴스 - On-Demand t3.large (메인 서버, 직접 배포용)
 resource "aws_instance" "app_v2" {
   ami                         = var.ec2_ami
-  instance_type               = "t3.medium"
+  instance_type               = "t3.large"
   key_name                    = var.ec2_key_name
   subnet_id                   = var.ec2_subnet_id
   vpc_security_group_ids      = [aws_security_group.ec2_public.id]

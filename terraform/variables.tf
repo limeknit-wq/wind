@@ -35,7 +35,7 @@ variable "ec2_ami" {
 variable "ec2_instance_type" {
   description = "EC2 스팟 인스턴스 타입"
   type        = string
-  default     = "t3.small"
+  default     = "t3.large"
 }
 
 variable "ec2_key_name" {

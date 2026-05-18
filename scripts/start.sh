@@ -46,6 +46,6 @@ echo "[start] Secrets loaded. Starting application..."
 
 cd /home/ec2-user/app
 
-nohup java -Xms256m -Xmx512m -jar -Dspring.profiles.active=beta app.jar > /home/ec2-user/app/app.log 2>&1 &
+nohup java -Xms512m -Xmx1024m -jar -Dspring.profiles.active=beta app.jar > /home/ec2-user/app/app.log 2>&1 &
 
 echo "[start] Application started with PID: $!"
