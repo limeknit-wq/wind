@@ -8,6 +8,7 @@ import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Set;
 
 import static com.appdoggaebi.megaliferootback.commission.domain.entity.QPayExceptionProcessingSO.payExceptionProcessingSO;
 
@@ -23,9 +24,19 @@ public class PayExceptionProcessingSOQdslRepository {
     /**
      * 통합 검색 — 동적 조건 처리
      */
-    public List<PayExceptionProcessingSO> search(String performanceMonth) {
+    public List<PayExceptionProcessingSO> search(String performanceMonth,
+                                                  String collectionEmployee,
+                                                  String insuranceCompanyCode,
+                                                  String paymentDeductionItem,
+                                                  String exceptionType,
+                                                  Set<String> employeeCodes) {
         BooleanBuilder conditions = new BooleanBuilder()
-                .and(checkPerformanceMonth(performanceMonth));
+                .and(checkPerformanceMonth(performanceMonth))
+                .and(checkCollectionEmployee(collectionEmployee))
+                .and(checkInsuranceCompanyCode(insuranceCompanyCode))
+                .and(checkPaymentDeductionItem(paymentDeductionItem))
+                .and(checkExceptionType(exceptionType))
+                .and(checkEmployeeCodes(employeeCodes));
         return queryFactory.selectFrom(payExceptionProcessingSO)
                 .where(conditions).fetch();
     }
@@ -34,5 +45,30 @@ public class PayExceptionProcessingSOQdslRepository {
 
     private BooleanExpression checkPerformanceMonth(String performanceMonth) {
         return performanceMonth != null ? payExceptionProcessingSO.performanceMonth.eq(performanceMonth) : null;
+    }
+
+    private BooleanExpression checkCollectionEmployee(String collectionEmployee) {
+        return collectionEmployee != null && !collectionEmployee.isEmpty()
+                ? payExceptionProcessingSO.collectionEmployee.eq(collectionEmployee) : null;
+    }
+
+    private BooleanExpression checkInsuranceCompanyCode(String insuranceCompanyCode) {
+        return insuranceCompanyCode != null && !insuranceCompanyCode.isEmpty()
+                ? payExceptionProcessingSO.insuranceCompanyCode.eq(insuranceCompanyCode) : null;
+    }
+
+    private BooleanExpression checkPaymentDeductionItem(String paymentDeductionItem) {
+        return paymentDeductionItem != null && !paymentDeductionItem.isEmpty()
+                ? payExceptionProcessingSO.paymentDeductionItem.contains(paymentDeductionItem) : null;
+    }
+
+    private BooleanExpression checkExceptionType(String exceptionType) {
+        return exceptionType != null && !exceptionType.isEmpty()
+                ? payExceptionProcessingSO.exceptionType.eq(exceptionType) : null;
+    }
+
+    private BooleanExpression checkEmployeeCodes(Set<String> employeeCodes) {
+        return employeeCodes != null && !employeeCodes.isEmpty()
+                ? payExceptionProcessingSO.collectionEmployee.in(employeeCodes) : null;
     }
 }

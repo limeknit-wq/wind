@@ -23,22 +23,25 @@ public class CommissionExceptionController {
     @GetMapping
     public GenericPageResponse getExceptionProcessing(
             @RequestParam(required = false) String performanceMonth,
-            @RequestParam(required = false) String storeCode) {
+            @RequestParam(required = false) String storeCode,
+            @RequestParam(required = false) String collectionEmployee,
+            @RequestParam(required = false) String insuranceCompanyCode,
+            @RequestParam(required = false) String paymentDeductionItem,
+            @RequestParam(required = false) String exceptionType) {
 
-        // 조직 필터: SY_마감_사원마스터 기반 사원코드 Set
+        String month = (performanceMonth != null && !performanceMonth.isEmpty()) ? performanceMonth : null;
+
+        // 조직 필터: SY_마감_사원마스터 기반 사원코드 Set → DB 레벨 필터
         Set<String> orgEmployeeCodes = null;
-        if (storeCode != null && !storeCode.isEmpty() && performanceMonth != null && !performanceMonth.isEmpty()) {
-            orgEmployeeCodes = getEmpCodesBySnapshot(storeCode, performanceMonth);
+        if (storeCode != null && !storeCode.isEmpty() && month != null) {
+            orgEmployeeCodes = getEmpCodesBySnapshot(storeCode, month);
         }
 
         List<Map<String, Object>> results = new ArrayList<>();
 
         // 지급 데이터
-        var payments = paymentRepository.search(
-                (performanceMonth != null && !performanceMonth.isEmpty()) ? performanceMonth : null);
-        final Set<String> employeeFilter = orgEmployeeCodes;
+        var payments = paymentRepository.search(month, collectionEmployee, orgEmployeeCodes);
         for (var p : payments) {
-            if (employeeFilter != null && !employeeFilter.contains(p.getEmployeeCode())) continue;
             Map<String, Object> row = new LinkedHashMap<>();
             row.put("category", "지급");
             row.put("serialNumber", p.getSerialNumber());
@@ -52,10 +55,9 @@ public class CommissionExceptionController {
         }
 
         // 수입 데이터
-        var incomes = incomeRepository.search(
-                (performanceMonth != null && !performanceMonth.isEmpty()) ? performanceMonth : null);
+        var incomes = incomeRepository.search(month, collectionEmployee,
+                insuranceCompanyCode, paymentDeductionItem, exceptionType, orgEmployeeCodes);
         for (var i : incomes) {
-            if (employeeFilter != null && !employeeFilter.contains(i.getCollectionEmployee())) continue;
             Map<String, Object> row = new LinkedHashMap<>();
             row.put("category", "수입");
             row.put("serialNumber", i.getSerialNumber());
@@ -66,6 +68,7 @@ public class CommissionExceptionController {
             row.put("deductionAmount", i.getDeductionAmount());
             row.put("paymentDeductionItem", i.getPaymentDeductionItem());
             row.put("insuranceCompanyName", i.getInsuranceCompanyName());
+            row.put("insuranceCompanyCode", i.getInsuranceCompanyCode());
             row.put("policyNumber", i.getPolicyNumber());
             row.put("remarks", i.getRemarks());
             results.add(row);
