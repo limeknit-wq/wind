@@ -77,6 +77,7 @@ export default function OrgStatus() {
         title="조직현황"
         totalCount={totalCount}
         pageSize={10000}
+        scrollable
       />
     </div>
   );

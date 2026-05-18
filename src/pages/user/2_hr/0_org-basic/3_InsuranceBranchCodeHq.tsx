@@ -26,22 +26,16 @@ const columns = [
   { key: 'registrationBranchCode', label: '지점코드', width: 90 },
   { key: 'managementSubBranchName', label: '관리지점명', width: 120 },
   { key: 'insuranceCompanySubBranchName', label: '보험사지점명', width: 120 },
+  { key: 'useYn', label: '지점상태', width: 80 },
   { key: 'managementSubBranchManager', label: '지점장명', width: 100 },
   { key: 'mobile', label: '지점장연락처', width: 120 },
-  { key: 'useYn', label: '지점상태', width: 80 },
   { key: 'personInCharge', label: '총무', width: 100 },
-  { key: 'contactNumber', label: '지점전화', width: 110 },
-  { key: 'fax', label: 'FAX', width: 110 },
-  { key: 'userId', label: '아이디', width: 100 },
-  { key: 'password', label: '패스워드', width: 100 },
-  { key: 'certificationNumber', label: '인증번호', width: 100 },
-  { key: 'remarks', label: '비고', width: 150 },
 ];
 
-const SUB_TABS = ['본사', '금감원'] as const;
+const SUB_TABS = ['조회', '업로드'] as const;
 
 export default function InsuranceBranchCodeHq() {
-  const [activeTab, setActiveTab] = useState<string>('본사');
+  const [activeTab, setActiveTab] = useState<string>('조회');
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
   const [orgValues, setOrgValues] = useState<string[]>(['0000000010', '', '', '', '']);
@@ -59,9 +53,13 @@ export default function InsuranceBranchCodeHq() {
       size: 10000,
     }).then((res) => {
       const result = res.data as any;
-      const items = result.content ?? result;
-      setData(Array.isArray(items) ? items : []);
-      setTotalCount(result.totalElements ?? (Array.isArray(items) ? items.length : 0));
+      const items = (result.content ?? result) as any[];
+      const mapped = Array.isArray(items) ? items.map((row: any) => ({
+        ...row,
+        useYn: row.useYn === 'T' ? '정상' : '폐쇄',
+      })) : [];
+      setData(mapped);
+      setTotalCount(result.totalElements ?? mapped.length);
     });
   };
 
@@ -73,7 +71,7 @@ export default function InsuranceBranchCodeHq() {
     <div className="page-content">
       <FilterArea onSearch={handleSearch} showExcel>
         <FilterRow>
-          <OrgFilter values={orgValues} onChange={setOrgValues} />
+          <OrgFilter values={orgValues} onChange={setOrgValues} maxLevel={3} />
           <SelectFilter label="보험사" value={insuranceCompany} onChange={setInsuranceCompany} options={ALL_INSURANCE_OPTIONS} width={140} />
         </FilterRow>
         <FilterRow>
@@ -94,20 +92,20 @@ export default function InsuranceBranchCodeHq() {
           </button>
         ))}
       </div>
-      {activeTab === '본사' && (
+      {activeTab === '조회' && (
         <DataTable
           columns={columns}
           data={data}
-          title="관현현황"
+          title="보험사지점코드관리"
           totalCount={totalCount}
           pageSize={10000}
         />
       )}
-      {activeTab === '금감원' && (
+      {activeTab === '업로드' && (
         <DataTable
           columns={columns}
           data={[]}
-          title="금감원현황"
+          title="업로드"
           totalCount={0}
           pageSize={10000}
         />
