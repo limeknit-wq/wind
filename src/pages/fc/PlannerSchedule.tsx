@@ -147,6 +147,31 @@ const WEEKLY_TIME_SLOTS = [
   { hour: 19, label: '오후 7시' },
   { hour: 20, label: '오후 8시' },
   { hour: 21, label: '오후 9시' },
+  { hour: 22, label: '' },
+];
+
+/* ─── 주간 뷰 샘플 일정 (day: 0=일, 1=월, ..., 6=토) ─── */
+interface WeeklyEventSample {
+  day: number;
+  startH: number;
+  startM: number;
+  durationMin: number;
+  title: string;
+  color: 'blue' | 'green' | 'purple' | 'orange' | 'gray';
+}
+const WEEKLY_SAMPLE_EVENTS: WeeklyEventSample[] = [
+  { day: 1, startH: 9, startM: 30, durationMin: 60, title: '보장 분석: 종신보험', color: 'blue' },
+  { day: 1, startH: 14, startM: 0, durationMin: 90, title: '지점 전략 회의', color: 'green' },
+  { day: 2, startH: 10, startM: 0, durationMin: 30, title: '신규 고객 상담', color: 'blue' },
+  { day: 2, startH: 13, startM: 0, durationMin: 60, title: '치아보험 약관 교육', color: 'purple' },
+  { day: 2, startH: 18, startM: 0, durationMin: 60, title: '헬스장', color: 'gray' },
+  { day: 3, startH: 11, startM: 30, durationMin: 30, title: '본부 회의', color: 'green' },
+  { day: 3, startH: 15, startM: 0, durationMin: 60, title: '고객 미팅: 김철수', color: 'blue' },
+  { day: 4, startH: 9, startM: 0, durationMin: 120, title: '제휴 워크숍', color: 'orange' },
+  { day: 4, startH: 14, startM: 30, durationMin: 60, title: '신상품 교육', color: 'purple' },
+  { day: 5, startH: 10, startM: 0, durationMin: 60, title: '주간 정산', color: 'green' },
+  { day: 5, startH: 16, startM: 0, durationMin: 90, title: '실적 리포트 작성', color: 'orange' },
+  { day: 5, startH: 19, startM: 0, durationMin: 60, title: '저녁 식사 미팅', color: 'gray' },
 ];
 
 /* ─── Build grid cells ─── */
@@ -424,8 +449,16 @@ export default function PlannerSchedule() {
                   const isToday2 = date.getFullYear() === now.getFullYear()
                     && date.getMonth() === now.getMonth()
                     && date.getDate() === now.getDate();
+                  const isSelected2 = selectedDate?.year === date.getFullYear()
+                    && selectedDate?.month === date.getMonth() + 1
+                    && selectedDate?.day === date.getDate();
                   return (
-                    <div key={i} className={`fcs-weekly-dow${isToday2 ? ' today' : ''}${i === 0 ? ' sun' : i === 6 ? ' sat' : ''}`}>
+                    <div
+                      key={i}
+                      className={`fcs-weekly-dow${isToday2 ? ' today' : ''}${isSelected2 ? ' selected' : ''}${i === 0 ? ' sun' : i === 6 ? ' sat' : ''}`}
+                      onClick={() => setSelectedDate({ year: date.getFullYear(), month: date.getMonth() + 1, day: date.getDate() })}
+                      style={{ cursor: 'pointer' }}
+                    >
                       <span className="fcs-weekly-dow-num">{date.getDate()}</span>
                       <span className={`fcs-weekly-dow-name${isToday2 ? ' today' : ''}`}>{DOW_LABELS[date.getDay()]}</span>
                     </div>
@@ -438,20 +471,36 @@ export default function PlannerSchedule() {
                   <div key={slot.hour} className="fcs-weekly-row">
                     <div className="fcs-weekly-time-label">{slot.label}</div>
                     {weekDays.map((date, di) => {
-                      const events = getEventsForDate(date).filter(isEventVisible);
-                      const matchedEvents = events.filter((ev) => {
-                        if (!ev.time) return slot.hour === 7;
-                        const h = parseInt(ev.time.split(':')[0], 10);
-                        return h === slot.hour;
-                      });
+                      const dow = date.getDay();
+                      const cellEvents = WEEKLY_SAMPLE_EVENTS.filter(
+                        (ev) => ev.day === dow && ev.startH === slot.hour
+                      );
                       return (
                         <div key={di} className="fcs-weekly-cell">
-                          {matchedEvents.map((ev, ei) => (
-                            <div key={ei} className={`fcs-weekly-event fcs-ev-${ev.color}`}>
-                              <span className="fcs-weekly-event-time">{ev.time ?? '종일'}</span>
-                              <span className="fcs-weekly-event-title">{ev.title}</span>
-                            </div>
-                          ))}
+                          {cellEvents.map((ev, ei) => {
+                            const endMin = ev.startH * 60 + ev.startM + ev.durationMin;
+                            const endH = Math.floor(endMin / 60);
+                            const endM = endMin % 60;
+                            const startLabel = `${String(ev.startH).padStart(2, '0')}:${String(ev.startM).padStart(2, '0')}`;
+                            const endLabel = `${String(endH).padStart(2, '0')}:${String(endM).padStart(2, '0')}`;
+                            return (
+                              <div
+                                key={ei}
+                                className={`fcs-weekly-event fcs-ev-${ev.color}`}
+                                style={{
+                                  position: 'absolute',
+                                  top: `calc(${(ev.startM / 60) * 100}% + 2px)`,
+                                  left: 4,
+                                  right: 4,
+                                  height: `calc(${(ev.durationMin / 60) * 100}% - 4px)`,
+                                  zIndex: 2,
+                                }}
+                              >
+                                <span className="fcs-weekly-event-time">{startLabel}~{endLabel}</span>
+                                <span className="fcs-weekly-event-title">{ev.title}</span>
+                              </div>
+                            );
+                          })}
                         </div>
                       );
                     })}
@@ -498,7 +547,12 @@ export default function PlannerSchedule() {
                       className={`fcs-mini-cal-day${!cell.isCurrentMonth ? ' other' : ''}${isToday3 ? ' today' : ''}${isSelected3 ? ' selected' : ''}`}
                       onClick={() => {
                         if (cell.isCurrentMonth) {
+                          const target = new Date(currentMonth.year, currentMonth.month - 1, cell.day);
                           setSelectedDate({ year: currentMonth.year, month: currentMonth.month, day: cell.day });
+                          setWeekStart(getWeekStart(target));
+                          if (viewMode === 'monthly') {
+                            setCurrentMonth({ year: currentMonth.year, month: currentMonth.month });
+                          }
                         }
                       }}
                     >
