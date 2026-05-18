@@ -5,6 +5,7 @@ import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
 import { OrgFilter, DateFilter, getStoreCode } from '../../../../components/shared/FilterField';
 import { commissionApi } from '../../../../api/5_commission';
+import { exportToExcel, exportToCsv } from '../../../../utils/exportUtils';
 
 const summaryColumns = [
   { key: 'headquartersName', label: '사업단명', width: 90 },
@@ -62,15 +63,32 @@ export default function ReserveMgmt() {
     fetchData();
   };
 
+  const handleRowClick = (row: any) => {
+    if (!row.employeeCode) return;
+    commissionApi.getReserve({
+      employeeCode: row.employeeCode,
+      page: 0,
+      size: 10000,
+    }).then((res) => {
+      const result = res.data?.content ?? res.data ?? [];
+      const items = Array.isArray(result) ? result : [];
+      setDetailData(items);
+      setDetailTotalCount(items.length);
+    });
+  };
+
   return (
     <div className="page-content">
-      <FilterArea onSearch={handleSearch} showExcel showCsv>
+      <FilterArea onSearch={handleSearch} showExcel showCsv
+        onCsvDownload={() => exportToCsv(summaryData, summaryColumns, '적립금관리')}
+        onExcelDownload={() => exportToExcel(summaryData, summaryColumns, '적립금관리')}
+      >
         <FilterRow>
           <OrgFilter values={orgValues} onChange={setOrgValues} />
           <DateFilter label="기준일자" value={baseDate} onChange={setBaseDate} />
         </FilterRow>
       </FilterArea>
-      <DataTable columns={summaryColumns} data={summaryData} title="적립금관리(요약)" totalCount={summaryTotalCount} />
+      <DataTable columns={summaryColumns} data={summaryData} title="적립금관리(요약)" totalCount={summaryTotalCount} onRowClick={handleRowClick} />
       <DataTable columns={detailColumns} data={detailData} title="적립금관리(상세)" totalCount={detailTotalCount} />
     </div>
   );

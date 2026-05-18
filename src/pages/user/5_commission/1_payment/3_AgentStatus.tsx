@@ -5,6 +5,7 @@ import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
 import { OrgFilter, MonthFilter, getStoreCode } from '../../../../components/shared/FilterField';
 import { commissionApi } from '../../../../api/5_commission';
+import { exportToExcel, exportToCsv } from '../../../../utils/exportUtils';
 
 const columns = [
   { key: 'performanceMonth', label: '업적일자', width: 70 },
@@ -89,7 +90,10 @@ export default function AgentStatus() {
 
   return (
     <div className="page-content">
-      <FilterArea onSearch={handleSearch} showExcel showCsv>
+      <FilterArea onSearch={handleSearch} showExcel showCsv
+        onCsvDownload={() => exportToCsv(data, columns, '설계사별현황')}
+        onExcelDownload={() => exportToExcel(data, columns, '설계사별현황')}
+      >
         <FilterRow>
           <OrgFilter values={orgValues} onChange={setOrgValues} />
         </FilterRow>

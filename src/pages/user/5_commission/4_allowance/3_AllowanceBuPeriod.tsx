@@ -3,8 +3,9 @@ import { useState } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
-import { OrgFilter, MonthFilter, getStoreCode } from '../../../../components/shared/FilterField';
+import { OrgFilter, MonthFilter, CheckboxFilter, getStoreCode } from '../../../../components/shared/FilterField';
 import { commissionApi } from '../../../../api/5_commission';
+import { exportToExcel, exportToCsv } from '../../../../utils/exportUtils';
 
 const columns = [
   { key: 'performanceMonth', label: '업적월', width: 70 },
@@ -31,13 +32,14 @@ export default function AllowanceBuPeriod() {
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
   const [viewMonth, setViewMonth] = useState('');
+  const [excludeRetired, setExcludeRetired] = useState(true);
 
   const handleSearch = async () => {
     const storeCode = getStoreCode(orgValues);
     const res = await commissionApi.getSummary({
-      performanceMonth: viewMonth.replace('-', ''),
+      performanceMonth: viewMonth.replace(/-/g, ''),
       storeCode: storeCode || undefined,
-      activeOnly: 'Y',
+      activeOnly: excludeRetired ? 'Y' : undefined,
       size: 10000,
     });
     setData(res.data.content || []);
@@ -46,12 +48,16 @@ export default function AllowanceBuPeriod() {
 
   return (
     <div className="page-content">
-      <FilterArea onSearch={handleSearch} showExcel showCsv>
+      <FilterArea onSearch={handleSearch} showExcel showCsv
+        onCsvDownload={() => exportToCsv(data, columns, '수당명세서_사업단_시점별')}
+        onExcelDownload={() => exportToExcel(data, columns, '수당명세서_사업단_시점별')}
+      >
         <FilterRow>
           <OrgFilter values={orgValues} onChange={setOrgValues} />
         </FilterRow>
         <FilterRow>
           <MonthFilter label="조회시점반영" value={viewMonth} onChange={setViewMonth} />
+          <CheckboxFilter label="퇴직자 제외" checked={excludeRetired} onChange={setExcludeRetired} />
         </FilterRow>
       </FilterArea>
       <DataTable columns={columns} data={data} title="수당명세서(사업단)_시점별" totalCount={totalCount} />

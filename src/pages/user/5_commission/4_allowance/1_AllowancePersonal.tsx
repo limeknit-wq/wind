@@ -5,6 +5,7 @@ import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
 import { MonthFilter } from '../../../../components/shared/FilterField';
 import { commissionApi } from '../../../../api/5_commission';
+import { exportToExcel, exportToCsv } from '../../../../utils/exportUtils';
 
 const columns = [
   { key: 'performanceMonth', label: '업적월', width: 70 },
@@ -31,10 +32,19 @@ export default function AllowancePersonal() {
   const [startMonth, setStartMonth] = useState('');
   const [endMonth, setEndMonth] = useState('');
 
+  const handleMonthQuick = (type: string) => {
+    const d = new Date();
+    const fmt = (dt: Date) => `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}`;
+    if (type === '당월') { setStartMonth(fmt(d)); setEndMonth(fmt(d)); }
+    else if (type === '전월') { d.setMonth(d.getMonth() - 1); setStartMonth(fmt(d)); setEndMonth(fmt(d)); }
+    else if (type === '전전월') { d.setMonth(d.getMonth() - 2); setStartMonth(fmt(d)); setEndMonth(fmt(d)); }
+    else if (type === '전체') { setStartMonth(''); setEndMonth(''); }
+  };
+
   const handleSearch = async () => {
     const res = await commissionApi.getPersonalSummary({
-      startMonth: startMonth.replace('-', ''),
-      endMonth: endMonth.replace('-', ''),
+      startMonth: startMonth.replace(/-/g, ''),
+      endMonth: endMonth.replace(/-/g, ''),
     });
     setData(res.data.content || []);
     setTotalCount(res.data.totalElements || 0);
@@ -42,11 +52,18 @@ export default function AllowancePersonal() {
 
   return (
     <div className="page-content">
-      <FilterArea onSearch={handleSearch} showExcel showCsv>
+      <FilterArea onSearch={handleSearch} showExcel showCsv
+        onCsvDownload={() => exportToCsv(data, columns, '수당명세서_본인')}
+        onExcelDownload={() => exportToExcel(data, columns, '수당명세서_본인')}
+      >
         <FilterRow>
           <MonthFilter label="업적년월" value={startMonth} onChange={setStartMonth} />
           <span style={{ margin: '0 4px' }}>~</span>
           <MonthFilter label="" value={endMonth} onChange={setEndMonth} />
+          <button type="button" className="btn btn-sm" onClick={() => handleMonthQuick('당월')}>당월</button>
+          <button type="button" className="btn btn-sm" onClick={() => handleMonthQuick('전월')}>전월</button>
+          <button type="button" className="btn btn-sm" onClick={() => handleMonthQuick('전전월')}>전전월</button>
+          <button type="button" className="btn btn-sm" onClick={() => handleMonthQuick('전체')}>전체</button>
         </FilterRow>
       </FilterArea>
       <DataTable columns={columns} data={data} title="수당명세서(본인)" totalCount={totalCount} />
