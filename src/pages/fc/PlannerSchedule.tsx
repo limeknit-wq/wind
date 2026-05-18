@@ -106,7 +106,13 @@ const TODAY_SCHEDULES: TodaySchedule[] = [
     title: '신규 고객 상담',
     subtitle: '소개: 김철수 팀장님',
     color: 'blue',
-    avatar: '/icons/avatar_1.png',
+  },
+  {
+    time: '13:00',
+    ampm: 'PM',
+    title: '신상품 교육 수강',
+    subtitle: '치아보험 약관 변경 사항',
+    color: 'purple',
   },
   {
     time: '14:00',
@@ -114,7 +120,13 @@ const TODAY_SCHEDULES: TodaySchedule[] = [
     title: '지점 전략 회의',
     subtitle: '11월 목표 달성 전략 공유',
     color: 'green',
-    avatar: '/icons/avatar_2.png',
+  },
+  {
+    time: '17:30',
+    ampm: 'PM',
+    title: '개인 일정: 헬스장',
+    subtitle: '주 3회 운동',
+    color: 'gray',
   },
 ];
 
