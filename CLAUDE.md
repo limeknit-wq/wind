@@ -822,3 +822,13 @@ Mac은 `python3`. `xadl/analysis/` 디렉토리는 환경 간 git 동기화 필�
 **갱신**: 마감 데이터 변경 시(월 1회) `refresh()` 호출 또는 스케줄링
 
 **적용 범위**: module-3-contract, module-4-stats, module-5-commission, module-7-compliance, module-8-auto 전체
+
+**백엔드 기능 테스트**
+1. 리팩토링 규칙에 맞는지 확인
+2. fiddler에 있는 필터조건으로 조회
+3. fiddler에 있는 조건이 아닌 다른조건으로 조회
+4. 조회시 쿼리 중복이나 최적회될 수 있는 부분들 체크
+5. 기존 코드와 똑같이 결과가 나오는지 확인
+6. 확인해서 기존 코드가 충분하면 굳이 변경 X
+7. 시간 단축여부 가능여부 확인
+

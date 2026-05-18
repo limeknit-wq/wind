@@ -85,9 +85,11 @@ public class OrganizationService implements OrgFilterService {
     }
 
     /**
-     * directStoreCode 계층을 따라 올라가며 본부(02)/지점(04)/팀(05) 코드/이름을 DTO에 설정
+     * directStoreCode 계층을 따라 올라가며 사업단(01)/본부(02)/지점(04)/센터(05)/팀(06) 코드/이름을 DTO에 설정
+     * MegaNet 기준: 05=센터, 06=팀
      */
     private void enrichHierarchy(Dto0_StoreMaster dto, StoreMaster store, Map<String, StoreMaster> storeMap) {
+        String buCode = null, buName = null;
         String hqCode = null, hqName = null;
         String subBranchCode = null, subBranchName = null;
         String centerCode = null, centerName = null;
@@ -95,16 +97,19 @@ public class OrganizationService implements OrgFilterService {
 
         // 자기 자신의 classification부터 체크
         String selfClass = store.getStoreClassification();
-        if ("02".equals(selfClass)) {
+        if ("01".equals(selfClass)) {
+            buCode = store.getStoreCode();
+            buName = store.getStoreName();
+        } else if ("02".equals(selfClass)) {
             hqCode = store.getStoreCode();
             hqName = store.getStoreName();
         } else if ("04".equals(selfClass)) {
             subBranchCode = store.getStoreCode();
             subBranchName = store.getStoreName();
-        } else if ("06".equals(selfClass)) {
+        } else if ("05".equals(selfClass)) {
             centerCode = store.getStoreCode();
             centerName = store.getStoreName();
-        } else if ("05".equals(selfClass)) {
+        } else if ("06".equals(selfClass)) {
             teamCode = store.getStoreCode();
             teamName = store.getStoreName();
         }
@@ -115,22 +120,27 @@ public class OrganizationService implements OrgFilterService {
             StoreMaster parent = storeMap.get(parentCode);
             if (parent == null) break;
             String pClass = parent.getStoreClassification();
-            if ("02".equals(pClass) && hqCode == null) {
+            if ("01".equals(pClass) && buCode == null) {
+                buCode = parent.getStoreCode();
+                buName = parent.getStoreName();
+            } else if ("02".equals(pClass) && hqCode == null) {
                 hqCode = parent.getStoreCode();
                 hqName = parent.getStoreName();
             } else if ("04".equals(pClass) && subBranchCode == null) {
                 subBranchCode = parent.getStoreCode();
                 subBranchName = parent.getStoreName();
-            } else if ("06".equals(pClass) && centerCode == null) {
+            } else if ("05".equals(pClass) && centerCode == null) {
                 centerCode = parent.getStoreCode();
                 centerName = parent.getStoreName();
-            } else if ("05".equals(pClass) && teamCode == null) {
+            } else if ("06".equals(pClass) && teamCode == null) {
                 teamCode = parent.getStoreCode();
                 teamName = parent.getStoreName();
             }
             parentCode = parent.getDirectStoreCode();
         }
 
+        if (buCode != null) dto.setBusinessUnitCode(buCode);
+        if (buName != null) dto.setBusinessUnitName(buName);
         dto.setHeadquartersCode(hqCode);
         dto.setHeadquartersName(hqName);
         dto.setSubBranchCode(subBranchCode);
