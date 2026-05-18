@@ -121,7 +121,7 @@ export default function TransferFundStatement() {
         onExcelDownload={() => exportToExcel(rows.map(r => ({ label: r.label, value: r.value })), [{ key: 'label', label: '항목명' }, { key: 'value', label: '금액' }], '이전자금명세서')}
       >
         <FilterRow>
-          <OrgFilter values={orgValues} onChange={setOrgValues} />
+          <OrgFilter values={orgValues} onChange={setOrgValues} maxLevel={4} />
         </FilterRow>
         <FilterRow>
           <MonthFilter

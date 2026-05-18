@@ -64,6 +64,14 @@ interface DataTableProps {
   currentPage?: number;
   totalPages?: number;
   onPageChange?: (page: number) => void;
+  /** 체크박스 선택 모드 */
+  selectable?: boolean;
+  selectedRows?: number[];
+  onSelectedRowsChange?: (indices: number[]) => void;
+  /** 행추가/행삭제 버튼 표시 */
+  showRowActions?: boolean;
+  onAddRow?: () => void;
+  onDeleteRows?: (indices: number[]) => void;
 }
 
 export default function DataTable({
@@ -80,9 +88,35 @@ export default function DataTable({
   currentPage: serverPage,
   totalPages: serverTotalPages,
   onPageChange,
+  selectable,
+  selectedRows: externalSelectedRows,
+  onSelectedRowsChange,
+  showRowActions,
+  onAddRow,
+  onDeleteRows,
 }: DataTableProps) {
   const safeData: any[] = Array.isArray(data) ? data : (data as any)?.content ?? [];
   const count = totalCount !== undefined ? totalCount : safeData.length;
+
+  // Checkbox selection state
+  const [internalSelected, setInternalSelected] = useState<number[]>([]);
+  const checkedRows = externalSelectedRows ?? internalSelected;
+  const setCheckedRows = onSelectedRowsChange ?? setInternalSelected;
+
+  const handleToggleRow = (idx: number) => {
+    const next = checkedRows.includes(idx)
+      ? checkedRows.filter((i) => i !== idx)
+      : [...checkedRows, idx];
+    setCheckedRows(next);
+  };
+
+  const handleToggleAll = () => {
+    if (checkedRows.length === safeData.length) {
+      setCheckedRows([]);
+    } else {
+      setCheckedRows(safeData.map((_, i) => i));
+    }
+  };
 
   // Server-side pagination mode when onPageChange is provided
   const isServerPagination = !!onPageChange;
@@ -125,6 +159,11 @@ export default function DataTable({
     if (maxDepth === 1) {
       return (
         <tr>
+          {selectable && (
+            <th style={{ width: 36 }}>
+              <input type="checkbox" checked={safeData.length > 0 && checkedRows.length === safeData.length} onChange={handleToggleAll} />
+            </th>
+          )}
           {columns.map((col) => (
             <th key={col.key} style={col.width ? { width: col.width } : undefined}>
               {col.label}
@@ -178,6 +217,11 @@ export default function DataTable({
       <>
         {headerRows.map((cells, rowIdx) => (
           <tr key={rowIdx}>
+            {selectable && rowIdx === 0 && (
+              <th style={{ width: 36 }} rowSpan={maxDepth}>
+                <input type="checkbox" checked={safeData.length > 0 && checkedRows.length === safeData.length} onChange={handleToggleAll} />
+              </th>
+            )}
             {cells.map((cell) => (
               <th
                 key={cell.key}
@@ -204,10 +248,18 @@ export default function DataTable({
 
   return (
     <div className="data-table-section">
-      {(title || count !== undefined) && (
+      {(title || count !== undefined || showRowActions) && (
         <div className="section-title">
-          {title && <span>{title}</span>}
-          <span className="record-count">[총 {(count ?? 0).toLocaleString()} 건]</span>
+          <div>
+            {title && <span>{title}</span>}
+            <span className="record-count">[총 {(count ?? 0).toLocaleString()} 건]</span>
+          </div>
+          {showRowActions && (
+            <div style={{ display: 'flex', gap: 4 }}>
+              <button type="button" className="btn btn-primary btn-sm" onClick={onAddRow}>행추가</button>
+              <button type="button" className="btn btn-danger btn-sm" onClick={() => onDeleteRows?.(checkedRows)}>행삭제</button>
+            </div>
+          )}
         </div>
       )}
       <div className="data-table-wrapper" style={scrollable ? { maxHeight: 'calc(100vh - 260px)', overflow: 'auto' } : undefined}>
@@ -216,7 +268,7 @@ export default function DataTable({
           <tbody>
             {displayData.length === 0 ? (
               <tr>
-                <td colSpan={leafColumns.length}>
+                <td colSpan={leafColumns.length + (selectable ? 1 : 0)}>
                   <div className="no-data">{noDataText}</div>
                 </td>
               </tr>
@@ -230,6 +282,11 @@ export default function DataTable({
                     onClick={() => onRowClick?.(row, globalIndex)}
                     style={onRowClick ? { cursor: 'pointer' } : undefined}
                   >
+                    {selectable && (
+                      <td style={{ width: 36, textAlign: 'center' }}>
+                        <input type="checkbox" checked={checkedRows.includes(globalIndex)} onChange={() => handleToggleRow(globalIndex)} />
+                      </td>
+                    )}
                     {leafColumns.map((col) => (
                       <td
                         key={col.key}
@@ -249,6 +306,7 @@ export default function DataTable({
           {computedFooter && safeData.length > 0 && (
             <tfoot style={scrollable ? { position: 'sticky', bottom: 0, zIndex: 1 } : undefined}>
               <tr>
+                {selectable && <td style={{ width: 36 }} />}
                 {leafColumns.map((col) => (
                   <td key={col.key}>
                     {formatCellValue(computedFooter[col.key])}

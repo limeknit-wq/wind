@@ -1,11 +1,13 @@
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
-import { OrgFilter, MonthFilter, getStoreCode } from '../../../../components/shared/FilterField';
+import OrgTree from '../../../../components/shared/OrgTree';
+import { MonthFilter } from '../../../../components/shared/FilterField';
 import { commissionApi } from '../../../../api/5_commission';
 import { exportToExcel, exportToCsv } from '../../../../utils/exportUtils';
+import { useOrgTreeWithRoot, orgStore, type OrgTreeNode } from '../../../../store/orgStore';
 
 const columns = [
   { key: 'performanceMonth', label: '업적월', width: 70 },
@@ -28,22 +30,31 @@ const columns = [
 ];
 
 export default function AllowanceOrg() {
-  const [orgValues, setOrgValues] = useState<string[]>(['', '', '', '', '']);
+  const orgTreeWithRoot = useOrgTreeWithRoot();
+  const [selectedOrgCode, setSelectedOrgCode] = useState('');
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
   const [startMonth, setStartMonth] = useState('');
   const [endMonth, setEndMonth] = useState('');
 
+  useEffect(() => {
+    orgStore.fetch();
+  }, []);
+
   const handleSearch = async () => {
-    const storeCode = getStoreCode(orgValues);
+    const storeCode = selectedOrgCode || undefined;
     const res = await commissionApi.getSummary({
-      performanceMonth: startMonth.replace('-', ''),
-      storeCode: storeCode || undefined,
+      performanceMonth: startMonth.replace(/-/g, ''),
+      storeCode,
       activeOnly: 'Y',
       size: 10000,
     });
     setData(res.data.content || []);
     setTotalCount(res.data.totalElements || 0);
+  };
+
+  const handleTreeSelect = (node: OrgTreeNode) => {
+    setSelectedOrgCode(node.storeCode);
   };
 
   return (
@@ -53,15 +64,47 @@ export default function AllowanceOrg() {
         onExcelDownload={() => exportToExcel(data, columns, '수당명세서_조직')}
       >
         <FilterRow>
-          <OrgFilter values={orgValues} onChange={setOrgValues} />
-        </FilterRow>
-        <FilterRow>
           <MonthFilter label="업적년월" value={startMonth} onChange={setStartMonth} />
           <span style={{ margin: '0 4px' }}>~</span>
           <MonthFilter label="" value={endMonth} onChange={setEndMonth} />
         </FilterRow>
       </FilterArea>
-      <DataTable columns={columns} data={data} title="수당명세서(조직)" totalCount={totalCount} />
+
+      <div style={{ display: 'flex', gap: 16, marginTop: 8 }}>
+        {/* Left: Organization Tree */}
+        <div
+          style={{
+            width: 220,
+            minWidth: 220,
+            border: '1px solid var(--border-primary)',
+            borderRadius: 4,
+            overflow: 'auto',
+            maxHeight: 600,
+          }}
+        >
+          <div
+            style={{
+              padding: '8px 12px',
+              backgroundColor: 'var(--bg-secondary)',
+              borderBottom: '1px solid var(--border-primary)',
+              fontWeight: 600,
+              fontSize: 13,
+            }}
+          >
+            조직
+          </div>
+          <OrgTree
+            nodes={orgTreeWithRoot}
+            selectedCode={selectedOrgCode}
+            onSelect={handleTreeSelect}
+          />
+        </div>
+
+        {/* Right: Table area */}
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <DataTable columns={columns} data={data} title="수당명세서(조직)" totalCount={totalCount} />
+        </div>
+      </div>
     </div>
   );
 }
