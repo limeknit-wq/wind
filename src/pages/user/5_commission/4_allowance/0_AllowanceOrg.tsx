@@ -5,6 +5,7 @@ import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
 import { OrgFilter, MonthFilter, getStoreCode } from '../../../../components/shared/FilterField';
 import { commissionApi } from '../../../../api/5_commission';
+import { exportToExcel, exportToCsv } from '../../../../utils/exportUtils';
 
 const columns = [
   { key: 'performanceMonth', label: '업적월', width: 70 },
@@ -47,7 +48,10 @@ export default function AllowanceOrg() {
 
   return (
     <div className="page-content">
-      <FilterArea onSearch={handleSearch} showExcel showCsv>
+      <FilterArea onSearch={handleSearch} showExcel showCsv
+        onCsvDownload={() => exportToCsv(data, columns, '수당명세서_조직')}
+        onExcelDownload={() => exportToExcel(data, columns, '수당명세서_조직')}
+      >
         <FilterRow>
           <OrgFilter values={orgValues} onChange={setOrgValues} />
         </FilterRow>

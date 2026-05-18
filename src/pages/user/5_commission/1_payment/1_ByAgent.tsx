@@ -10,6 +10,7 @@ import {
   getStoreCode,
 } from '../../../../components/shared/FilterField';
 import { commissionApi } from '../../../../api/5_commission';
+import { exportToExcel, exportToCsv } from '../../../../utils/exportUtils';
 
 import EmployeeSearchDialog from '../../../../components/shared/EmployeeSearchDialog';
 import type { EmployeeSearchResult } from '../../../../components/shared/EmployeeSearchDialog';
@@ -48,6 +49,7 @@ export default function ByAgent() {
   const [orgValues, setOrgValues] = useState<string[]>(['', '', '', '', '']);
   const [performanceMonth, setPerformanceMonth] = useState('');
   const [employeeCode, setEmployeeCode] = useState('');
+  const [employeeName, setEmployeeName] = useState('');
   const [employeeDialogOpen, setEmployeeDialogOpen] = useState(false);
 
   const handleMonthQuick = (type: string) => {
@@ -75,7 +77,10 @@ export default function ByAgent() {
 
   return (
     <div className="page-content">
-      <FilterArea onSearch={fetchData} showExcel showCsv>
+      <FilterArea onSearch={fetchData} showExcel showCsv
+        onCsvDownload={() => exportToCsv(data, columns, '지급수수료_설계사별')}
+        onExcelDownload={() => exportToExcel(data, columns, '지급수수료_설계사별')}
+      >
         <FilterRow>
           <OrgFilter values={orgValues} onChange={setOrgValues} />
         </FilterRow>

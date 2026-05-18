@@ -103,7 +103,12 @@ export default function BuItEquipment() {
     }).then((res) => {
       const result = res.data as any;
       const items = result.content ?? result;
-      setData(Array.isArray(items) ? items : []);
+      const mapped = (Array.isArray(items) ? items : []).map((row: any) => ({
+        ...row,
+        registerDate: row.registerDate?.slice(0, 10) ?? '',
+        modifyDate: row.modifyDate?.slice(0, 10) ?? '',
+      }));
+      setData(mapped);
     });
   };
 
@@ -111,7 +116,7 @@ export default function BuItEquipment() {
     <div className="page-content">
       <FilterArea onSearch={fetchData} showExcel>
         <FilterRow>
-          <OrgFilter values={orgValues} onChange={setOrgValues} maxLevel={3} />
+          <OrgFilter values={orgValues} onChange={setOrgValues} />
         </FilterRow>
         <FilterRow>
           <TextFilter label="자산번호" value={assetNumberFilter} onChange={setAssetNumberFilter} width={120} />

@@ -8,6 +8,7 @@ import {
 } from '../../../../components/shared/FilterField';
 import { commissionApi } from '../../../../api/5_commission';
 import { ALL_INSURANCE_OPTIONS, LIFE_INSURANCE_OPTIONS, NON_LIFE_INSURANCE_OPTIONS } from '../../../../constants/options';
+import { exportToExcel, exportToCsv } from '../../../../utils/exportUtils';
 
 const INSURER_TYPE_OPTIONS = [
   { label: '전체', value: '' },
@@ -91,7 +92,10 @@ export default function ListStd() {
 
   return (
     <div className="page-content">
-      <FilterArea onSearch={handleSearch} showExcel showCsv>
+      <FilterArea onSearch={handleSearch} showExcel showCsv
+        onCsvDownload={() => exportToCsv(data, columns, '수수료건별리스트_표준')}
+        onExcelDownload={() => exportToExcel(data, columns, '수수료건별리스트_표준')}
+      >
         <FilterRow>
           <OrgFilter values={orgValues} onChange={setOrgValues} />
         </FilterRow>

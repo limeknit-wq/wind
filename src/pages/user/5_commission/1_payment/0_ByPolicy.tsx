@@ -10,6 +10,7 @@ import {
   OrgFilter,
 } from '../../../../components/shared/FilterField';
 import { commissionApi } from '../../../../api/5_commission';
+import { exportToExcel, exportToCsv } from '../../../../utils/exportUtils';
 
 /* ── 증번별 지급수수료 그리드 (txt 기준 35개 컬럼) ── */
 const columns = [
@@ -79,7 +80,10 @@ export default function ByPolicy() {
 
   return (
     <div className="page-content">
-      <FilterArea onSearch={fetchData} showExcel showCsv>
+      <FilterArea onSearch={fetchData} showExcel showCsv
+        onCsvDownload={() => exportToCsv(data, columns, '지급수수료_증번별')}
+        onExcelDownload={() => exportToExcel(data, columns, '지급수수료_증번별')}
+      >
         <FilterRow>
           <MonthFilter label="업적년월" value={performanceMonth} onChange={setPerformanceMonth} />
           <button type="button" className="btn btn-sm" onClick={() => handleMonthQuick('당월')}>당월</button>

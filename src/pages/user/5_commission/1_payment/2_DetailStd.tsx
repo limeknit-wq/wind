@@ -13,6 +13,7 @@ import {
 } from '../../../../components/shared/FilterField';
 import { commissionApi } from '../../../../api/5_commission';
 import { ALL_INSURANCE_OPTIONS } from '../../../../constants/options';
+import { exportToExcel, exportToCsv } from '../../../../utils/exportUtils';
 
 import EmployeeSearchDialog from '../../../../components/shared/EmployeeSearchDialog';
 import type { EmployeeSearchResult } from '../../../../components/shared/EmployeeSearchDialog';
@@ -117,12 +118,15 @@ const detailColumns = [
 export default function DetailStd() {
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
+  const [detailData, setDetailData] = useState<any[]>([]);
+  const [detailTotalCount, setDetailTotalCount] = useState(0);
 
   const [orgValues, setOrgValues] = useState<string[]>(['', '', '', '', '']);
   const [startMonth, setStartMonth] = useState('');
   const [endMonth, setEndMonth] = useState('');
   const [contractType, setContractType] = useState('');
   const [employeeCode, setEmployeeCode] = useState('');
+  const [employeeName, setEmployeeName] = useState('');
   const [employeeDialogOpen, setEmployeeDialogOpen] = useState(false);
   const [policyNumber, setPolicyNumber] = useState('');
   const [insuranceType, setInsuranceType] = useState('');
@@ -156,12 +160,35 @@ export default function DetailStd() {
       const items = result?.content ?? result ?? [];
       setData(Array.isArray(items) ? items : []);
       setTotalCount(result?.totalElements ?? (Array.isArray(items) ? items.length : 0));
+      setDetailData([]);
+      setDetailTotalCount(0);
+    });
+  };
+
+  const handleRowClick = (row: any) => {
+    if (!row.policyNumber) return;
+    commissionApi.getPaymentDetail({
+      performanceMonth: startMonth?.replace(/-/g, '') || undefined,
+      policyNumber: row.policyNumber,
+      page: 0,
+      size: 10000,
+    } as any).then((res) => {
+      const result = res.data as any;
+      const items = result?.content ?? result ?? [];
+      const filtered = commissionFilter
+        ? (Array.isArray(items) ? items : []).filter((r: any) => r.commissionType === commissionFilter)
+        : (Array.isArray(items) ? items : []);
+      setDetailData(filtered);
+      setDetailTotalCount(filtered.length);
     });
   };
 
   return (
     <div className="page-content">
-      <FilterArea onSearch={fetchData} showExcel showCsv>
+      <FilterArea onSearch={fetchData} showExcel showCsv
+        onCsvDownload={() => exportToCsv(data, columns, '지급상세내역_표준')}
+        onExcelDownload={() => exportToExcel(data, columns, '지급상세내역_표준')}
+      >
         <FilterRow>
           <OrgFilter values={orgValues} onChange={setOrgValues} />
         </FilterRow>
@@ -219,12 +246,13 @@ export default function DetailStd() {
         data={data}
         totalCount={totalCount}
         pageSize={50}
+        onRowClick={handleRowClick}
       />
 
       <div className="page-top-bar" style={{ marginTop: 16 }}>
         <div className="section-title">
           <span>증번별 지급내역</span>
-          <span className="record-count">[총 0 건]</span>
+          <span className="record-count">[총 {detailTotalCount} 건]</span>
         </div>
         <div className="page-actions">
           <RadioFilter
@@ -241,8 +269,8 @@ export default function DetailStd() {
       </div>
       <DataTable
         columns={detailColumns}
-        data={[]}
-        totalCount={0}
+        data={detailData}
+        totalCount={detailTotalCount}
         pageSize={50}
       />
 
