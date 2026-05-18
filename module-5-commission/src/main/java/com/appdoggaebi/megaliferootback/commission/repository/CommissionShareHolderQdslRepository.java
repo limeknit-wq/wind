@@ -49,6 +49,13 @@ public class CommissionShareHolderQdslRepository {
         return result;
     }
 
+    /**
+     * 전체 조회 — 수수료공유자 테이블이 ~57K건으로 소량이므로 전체 로드 가능
+     */
+    public List<CommissionShareHolder> findAll() {
+        return queryFactory.selectFrom(commissionShareHolder).fetch();
+    }
+
     // ── private null-safe checks ──
 
     private BooleanExpression checkInsuranceCompanyCode(String insuranceCompanyCode) {

@@ -15,6 +15,7 @@ import static com.appdoggaebi.megaliferootback.commission.domain.entity.QCommiss
 public class CommissionDetailEmployeeQdslRepository {
 
     private static final int CHUNK_SIZE = 2000;
+    private static final int QUERY_TIMEOUT_SECONDS = 30;
 
     private final JPAQueryFactory queryFactory;
 
@@ -54,6 +55,7 @@ public class CommissionDetailEmployeeQdslRepository {
 
         return queryFactory.selectFrom(commissionDetailEmployee)
                 .where(builder)
+                .setHint("jakarta.persistence.query.timeout", QUERY_TIMEOUT_SECONDS * 1000)
                 .fetch();
     }
 
@@ -73,12 +75,15 @@ public class CommissionDetailEmployeeQdslRepository {
     }
 
     /**
-     * 업적년월 + 사원코드 IN절 + partnerCompany (CHUNK 대응)
+     * 업적년월 + 사원코드 IN절 + 추가 필터 (CHUNK 대응)
      */
     public List<CommissionDetailEmployee> searchByEmployeeCodes(
             String performanceMonth,
             Collection<String> employeeCodes,
-            String partnerCompany) {
+            String partnerCompany,
+            String insuranceTypeCode,
+            String policyNumber,
+            String commissionType) {
 
         if (employeeCodes == null || employeeCodes.isEmpty()) return Collections.emptyList();
 
@@ -89,9 +94,22 @@ public class CommissionDetailEmployeeQdslRepository {
             BooleanBuilder builder = new BooleanBuilder()
                     .and(checkPerformanceMonth(performanceMonth))
                     .and(commissionDetailEmployee.employeeCode.in(chunk))
-                    .and(checkPartnerCompany(partnerCompany));
+                    .and(checkPolicyNumber(policyNumber))
+                    .and(checkCommissionType(commissionType));
+            // partnerCompany vs insuranceTypeCode (partnerCompany 우선)
+            if (partnerCompany != null && !partnerCompany.isEmpty()) {
+                builder.and(commissionDetailEmployee.partnerCompany.eq(partnerCompany));
+            } else if (insuranceTypeCode != null && !insuranceTypeCode.isEmpty()) {
+                if ("life".equals(insuranceTypeCode)) {
+                    builder.and(commissionDetailEmployee.partnerCompany.startsWith("ISR1"));
+                } else if ("nonlife".equals(insuranceTypeCode)) {
+                    builder.and(commissionDetailEmployee.partnerCompany.startsWith("ISR2"));
+                }
+            }
             result.addAll(queryFactory.selectFrom(commissionDetailEmployee)
-                    .where(builder).fetch());
+                    .where(builder)
+                    .setHint("jakarta.persistence.query.timeout", QUERY_TIMEOUT_SECONDS * 1000)
+                    .fetch());
         }
         return result;
     }

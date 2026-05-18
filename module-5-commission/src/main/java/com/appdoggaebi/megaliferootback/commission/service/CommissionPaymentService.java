@@ -201,15 +201,54 @@ public class CommissionPaymentService {
                 return response;
             }
 
-            // 모든 필터를 DB 레벨에서 처리 (stream 필터 제거)
-            List<CommissionDetailEmployee> all = commissionDetailEmployeeRepository.search(
-                    performanceMonth,
-                    StringUtils.hasText(storeCode) ? storeCode : null,
-                    StringUtils.hasText(employeeCode) ? employeeCode : null,
-                    StringUtils.hasText(insuranceCompanyCode) ? insuranceCompanyCode : null,
-                    StringUtils.hasText(insuranceTypeCode) ? insuranceTypeCode : null,
-                    StringUtils.hasText(policyNumber) ? policyNumber : null,
-                    null);
+            // 조직 필터 최적화: 사원 수 ≤ CHUNK_SIZE → 사원코드 IN절, 초과 → headquartersCode eq
+            List<CommissionDetailEmployee> all;
+            if (StringUtils.hasText(storeCode)) {
+                Set<String> empCodes = closingDataCacheService.getOrgEmployeeCodes(storeCode);
+                if (StringUtils.hasText(employeeCode)) {
+                    empCodes = empCodes.contains(employeeCode) ? Set.of(employeeCode) : Collections.emptySet();
+                }
+                if (empCodes.isEmpty()) {
+                    response.setResult(true);
+                    response.setMessage("해당 조직에 사원이 없습니다");
+                    response.setContent(Collections.emptyList());
+                    response.setTotalElements(0);
+                    return response;
+                }
+                if (empCodes.size() <= 2000) {
+                    // 소규모 조직: 사원코드 IN절 1청크로 빠르게
+                    all = commissionDetailEmployeeRepository.searchByEmployeeCodes(
+                            performanceMonth, empCodes,
+                            StringUtils.hasText(insuranceCompanyCode) ? insuranceCompanyCode : null,
+                            StringUtils.hasText(insuranceTypeCode) ? insuranceTypeCode : null,
+                            StringUtils.hasText(policyNumber) ? policyNumber : null,
+                            null);
+                } else {
+                    // 대규모/루트 조직: headquartersCode eq 또는 전체 (IN절 다수 청크보다 빠름)
+                    all = commissionDetailEmployeeRepository.search(
+                            performanceMonth, storeCode,
+                            StringUtils.hasText(employeeCode) ? employeeCode : null,
+                            StringUtils.hasText(insuranceCompanyCode) ? insuranceCompanyCode : null,
+                            StringUtils.hasText(insuranceTypeCode) ? insuranceTypeCode : null,
+                            StringUtils.hasText(policyNumber) ? policyNumber : null,
+                            null);
+                }
+            } else if (StringUtils.hasText(employeeCode) || StringUtils.hasText(policyNumber)
+                    || StringUtils.hasText(insuranceCompanyCode)) {
+                all = commissionDetailEmployeeRepository.search(
+                        performanceMonth, null,
+                        StringUtils.hasText(employeeCode) ? employeeCode : null,
+                        StringUtils.hasText(insuranceCompanyCode) ? insuranceCompanyCode : null,
+                        StringUtils.hasText(insuranceTypeCode) ? insuranceTypeCode : null,
+                        StringUtils.hasText(policyNumber) ? policyNumber : null,
+                        null);
+            } else {
+                response.setResult(false);
+                response.setMessage("조직, 사원코드, 증권번호, 보험사 중 하나 이상 필터를 지정하세요");
+                response.setContent(Collections.emptyList());
+                response.setTotalElements(0);
+                return response;
+            }
 
             long t1 = System.currentTimeMillis();
             log.info("[PERF-DETAIL-STD] DB조회: {}ms, {}건", t1 - t0, all.size());
@@ -328,15 +367,43 @@ public class CommissionPaymentService {
             int page, int size) {
         ResponseCommissionDetailEmployeePage response = new ResponseCommissionDetailEmployeePage();
         try {
-            // 모든 필터를 DB 레벨에서 처리
-            List<CommissionDetailEmployee> all = commissionDetailEmployeeRepository.search(
-                    performanceMonth,
-                    StringUtils.hasText(headquartersCode) ? headquartersCode : null,
-                    null,
-                    StringUtils.hasText(insuranceCompanyCode) ? insuranceCompanyCode : null,
-                    StringUtils.hasText(insuranceTypeCode) ? insuranceTypeCode : null,
-                    null,
-                    null);
+            // 조직 필터 최적화: 사원 수 ≤ CHUNK_SIZE → 사원코드 IN절, 초과 → headquartersCode eq
+            List<CommissionDetailEmployee> all;
+            if (StringUtils.hasText(headquartersCode)) {
+                Set<String> empCodes = closingDataCacheService.getOrgEmployeeCodes(headquartersCode);
+                if (empCodes.isEmpty()) {
+                    response.setResult(true);
+                    response.setMessage("해당 조직에 사원이 없습니다");
+                    response.setContent(Collections.emptyList());
+                    response.setTotalElements(0);
+                    return response;
+                }
+                if (empCodes.size() <= 2000) {
+                    all = commissionDetailEmployeeRepository.searchByEmployeeCodes(
+                            performanceMonth, empCodes,
+                            StringUtils.hasText(insuranceCompanyCode) ? insuranceCompanyCode : null,
+                            StringUtils.hasText(insuranceTypeCode) ? insuranceTypeCode : null,
+                            null, null);
+                } else {
+                    all = commissionDetailEmployeeRepository.search(
+                            performanceMonth, headquartersCode, null,
+                            StringUtils.hasText(insuranceCompanyCode) ? insuranceCompanyCode : null,
+                            StringUtils.hasText(insuranceTypeCode) ? insuranceTypeCode : null,
+                            null, null);
+                }
+            } else if (StringUtils.hasText(insuranceCompanyCode)) {
+                all = commissionDetailEmployeeRepository.search(
+                        performanceMonth, null, null,
+                        insuranceCompanyCode,
+                        StringUtils.hasText(insuranceTypeCode) ? insuranceTypeCode : null,
+                        null, null);
+            } else {
+                response.setResult(false);
+                response.setMessage("조직 또는 보험사 필터를 지정하세요");
+                response.setContent(Collections.emptyList());
+                response.setTotalElements(0);
+                return response;
+            }
 
             // FC행 + 관리자OV 합치기
             List<Dto1_CommissionDetailEmployee> dtos = mergeManagerOvIntoFcRows(all);
@@ -403,31 +470,22 @@ public class CommissionPaymentService {
     }
 
     /**
-     * 공유율 enrichment - 수수료공유자 테이블에서 조회
+     * 공유율 enrichment - 수수료공유자 전체 조회 + HashMap 매핑
+     * 수수료공유자 테이블은 ~57K건으로 소량 → 전체 1회 조회(0.3s)가 증권번호 IN절 N청크(N×11s)보다 훨씬 빠름
      */
     private void enrichShareRate(List<Dto1_CommissionDetailEmployee> dtos) {
         if (dtos.isEmpty()) return;
         long st0 = System.currentTimeMillis();
-        // 증권번호 수집
-        Set<String> policyNumbers = dtos.stream()
-                .map(Dto1_CommissionDetailEmployee::getPolicyNumber)
-                .filter(Objects::nonNull)
-                .collect(Collectors.toSet());
-        if (policyNumbers.isEmpty()) return;
 
-        // 증권번호+사원코드 → 공유율 매핑
-        List<String> pnList = new ArrayList<>(policyNumbers);
+        // 수수료공유자 전체 조회 → HashMap
         Map<String, BigDecimal> shareMap = new HashMap<>();
-        for (int i = 0; i < pnList.size(); i += 2000) {
-            List<String> chunk = pnList.subList(i, Math.min(i + 2000, pnList.size()));
-            long ct0 = System.currentTimeMillis();
-            commissionShareHolderRepository.search(null, chunk)
-                    .forEach(sh -> {
-                        String key = sh.getPolicyNumber() + "|" + sh.getEmployeeCode();
-                        shareMap.put(key, sh.getShareRate());
-                    });
-            log.info("[PERF-SHARE] chunk {}건: {}ms", chunk.size(), System.currentTimeMillis() - ct0);
-        }
+        commissionShareHolderRepository.findAll()
+                .forEach(sh -> {
+                    String key = sh.getPolicyNumber() + "|" + sh.getEmployeeCode();
+                    shareMap.put(key, sh.getShareRate());
+                });
+        long st1 = System.currentTimeMillis();
+
         for (Dto1_CommissionDetailEmployee dto : dtos) {
             String key = dto.getPolicyNumber() + "|" + dto.getEmployeeCode();
             BigDecimal rate = shareMap.get(key);
@@ -435,6 +493,6 @@ public class CommissionPaymentService {
                 dto.setShareRate(rate.toPlainString());
             }
         }
-        log.info("[PERF-SHARE] 총: {}ms, 증권{}건, 공유율{}건", System.currentTimeMillis() - st0, pnList.size(), shareMap.size());
+        log.info("[PERF-SHARE] 전체조회: {}ms, 공유율{}건, DTO{}건", st1 - st0, shareMap.size(), dtos.size());
     }
 }
