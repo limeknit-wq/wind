@@ -94,7 +94,7 @@ export default function PlannerNotice() {
       {/* ── Top Header ── */}
       <PlannerTopBar
         breadcrumb={[
-          { label: '공지사항 & 1:1 문의', onClick: () => navigate('/planner/notice') },
+          { label: '주요 소식 & 공지사항', onClick: () => navigate('/planner/notice') },
           { label: '공지사항' },
         ]}
         cartCount={2}

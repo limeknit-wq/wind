@@ -17,8 +17,7 @@ export default function PlannerInsuranceDesign() {
     <div className="fcid-page">
       <PlannerTopBar
         breadcrumb={[
-          { label: '보험 청구', onClick: () => navigate('/planner/claim') },
-          { label: 'AI 보험 분석', onClick: () => navigate('/planner/claim/ai-analysis') },
+          { label: '설계 요청', onClick: () => navigate('/planner/claim/ai-analysis') },
           { label: '설계 진행' },
         ]}
         cartCount={2}

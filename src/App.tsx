@@ -24,7 +24,6 @@ import PlannerEducation from './pages/fc/PlannerEducation';
 import PlannerEducationMyClassroom from './pages/fc/PlannerEducationMyClassroom';
 import PlannerEducationLayout from './components/layout/PlannerEducationLayout';
 import PlannerDesignRequest from './pages/fc/PlannerDesignRequest';
-import PlannerHero from './pages/fc/PlannerHero';
 import PlannerSettings from './pages/fc/PlannerSettings';
 import PlannerNoticeDetail from './pages/fc/PlannerNoticeDetail';
 import PlannerNoticeWrite from './pages/fc/PlannerNoticeWrite';
@@ -81,7 +80,6 @@ function PlannerRoutes() {
         <Route path="/planner/claim/ai-analysis/design" element={<PlannerInsuranceDesign />} />
         <Route path="/planner/claim/request" element={<PlannerClaimRequest />} />
         <Route path="/planner/report" element={<PlannerReport />} />
-        <Route path="/planner/hero" element={<PlannerHero />} />
         <Route path="/planner/dev-test" element={<PlannerDevTest />} />
         <Route path="/planner/dev-test/jongwan" element={<PlannerDevTestJongwan />} />
         <Route path="/planner/dev-test/consultation" element={<PlannerDevTestConsultation />} />

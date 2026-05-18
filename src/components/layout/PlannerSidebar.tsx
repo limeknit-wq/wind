@@ -21,7 +21,7 @@ const menuItems: MenuItem[] = [
   { icon: '/sidebar/dashboard.svg', label: '대시보드', path: '/planner/dashboard' },
   {
     icon: '/sidebar/notice.svg',
-    label: '공지사항 & 1:1 문의',
+    label: '주요 소식 & 공지사항',
     path: '/planner/notice',
     subItems: [
       { label: '공지사항', key: 'notice', path: '/planner/notice' },
@@ -50,19 +50,17 @@ const menuItems: MenuItem[] = [
       { label: '나의 강의실', key: 'my', path: '/planner/education/my-classroom' },
     ],
   },
-  { icon: '/sidebar/graph.svg', label: '설계 요청', path: '/planner/design-request' },
+  { icon: '/sidebar/graph.svg', label: '설계 요청', path: '/planner/claim/ai-analysis' },
   {
     icon: '/sidebar/claim.svg',
     label: '보험 청구',
     path: '/planner/claim',
     subItems: [
-      { label: 'AI 보험 분석', key: 'ai-analysis', path: '/planner/claim/ai-analysis' },
-      { label: '보험청구 요청', key: 'request', path: '/planner/claim/request' },
+      { label: '보험금 청구', key: 'request', path: '/planner/claim/request' },
       { label: '전체 청구 내역', key: 'list', path: '/planner/claim' },
     ],
   },
   { icon: '/sidebar/report.svg', label: '실적 리포트', path: '/planner/report' },
-  { icon: '/sidebar/hero.svg', label: '보험히어로', path: '/planner/hero' },
   {
     icon: '/sidebar/ex.svg',
     label: '실험실',
@@ -88,7 +86,11 @@ export default function PlannerSidebar() {
     for (const m of menuItems) {
       if (!m.subItems) continue;
       const allPaths = [m.path, ...m.subItems.map((s) => s.path).filter((p): p is string => !!p)];
-      if (allPaths.some((p) => location.pathname.startsWith(p))) {
+      const otherExactPaths = menuItems.filter((mm) => mm.path !== m.path).map((mm) => mm.path);
+      const isPathClaimedByOther = otherExactPaths.some(
+        (op) => location.pathname === op || location.pathname.startsWith(op + '/')
+      );
+      if (allPaths.some((p) => location.pathname.startsWith(p)) && !isPathClaimedByOther) {
         next[m.path] = true;
       }
     }
@@ -176,8 +178,15 @@ export default function PlannerSidebar() {
           const hasSub = !!item.subItems;
           const subPaths = item.subItems?.map((s) => s.path).filter((p): p is string => !!p) ?? [];
           const allPaths = [item.path, ...subPaths];
+
+          // 다른 top-level item의 정확한 path는 isOnPath 매칭에서 제외 (예: /planner/claim 이 /planner/claim/ai-analysis 까지 매칭하지 않도록).
+          const otherExactPaths = menuItems
+            .filter((m) => m.path !== item.path)
+            .map((m) => m.path);
+          const isPathClaimedByOther = otherExactPaths.some((op) => location.pathname === op || location.pathname.startsWith(op + '/'));
+
           const isOnPath = hasSub
-            ? allPaths.some((p) => location.pathname.startsWith(p))
+            ? allPaths.some((p) => location.pathname.startsWith(p)) && !isPathClaimedByOther
             : location.pathname.startsWith(item.path);
           const isActive = hasSub ? isOnPath : location.pathname === item.path;
           const isOpen = hasSub && (openMenus[item.path] ?? isOnPath);
@@ -229,7 +238,7 @@ export default function PlannerSidebar() {
                 );
               })()}
 
-              {(item.path === '/planner/db-store' || item.path === '/planner/hero') && <div className="ps-divider" />}
+              {item.path === '/planner/db-store' && <div className="ps-divider" />}
             </div>
           );
         })}

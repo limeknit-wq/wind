@@ -357,7 +357,7 @@ export default function PlannerInquiryDetail() {
 
       <PlannerTopBar
         breadcrumb={[
-          { label: '공지사항 & 1:1 문의', onClick: () => navigate('/planner/notice') },
+          { label: '주요 소식 & 공지사항', onClick: () => navigate('/planner/notice') },
           { label: '1 : 1 문의', onClick: () => navigate('/planner/inquiry') },
           { label: '문의 상세' },
         ]}

@@ -10855,10 +10855,10 @@ input.has-value {
   margin: 0;
 }
 
-/* standalone title (without header wrapper) gets its own divider */
+/* standalone title (without header wrapper) — divider 제거 (별도 .fccl-section-divider 사용) */
 .fccl-section > .fccl-section-title {
-  padding-bottom: 14px;
-  border-bottom: 1px solid #282839;
+  padding-bottom: 0;
+  border-bottom: none;
 }
 
 .fccl-section-desc {
@@ -19692,7 +19692,8 @@ input.has-value {
 }
 .fcia-bottom-desc {
   font-size: 13px;
-  color: var(--text-muted);
+  font-weight: 400;
+  color: #989898;
   margin: 0 0 20px;
   line-height: 18px;
 }
@@ -24366,8 +24367,8 @@ input.has-value {
   border-color: #FF7033;
   color: #FFFFFF;
 }
-[data-theme="light"] .fccl-step-label { color: #989898; }
-[data-theme="light"] .fccl-step-label.active { color: #1C1C1C; font-weight: 600; }
+[data-theme="light"] .fccl-step-label { color: #696969; font-size: 14px; font-weight: 400; }
+[data-theme="light"] .fccl-step-item.active .fccl-step-label { color: #1C1C1C; font-weight: 600; }
 [data-theme="light"] .fccl-step-divider {
   background: #E3E3E3;
 }
@@ -24389,7 +24390,7 @@ input.has-value {
 }
 
 /* Form fields */
-[data-theme="light"] .fccl-label { color: #1C1C1C; }
+[data-theme="light"] .fccl-label { color: #696969; font-size: 14px; font-weight: 400; letter-spacing: 0; }
 [data-theme="light"] .fccl-input,
 [data-theme="light"] .fccl-textarea,
 [data-theme="light"] .fccl-select {
@@ -24570,6 +24571,681 @@ input.has-value {
 [data-theme="light"] .fccl-doc-icon { color: #989898; }
 [data-theme="light"] .fccl-doc-item.uploaded .fccl-doc-icon { color: #22C55E; }
 [data-theme="light"] .fccl-doc-name { color: #1C1C1C; }
+
+/* ============================================================
+ * 보험금 청구 (.fccl-) — Figma 매칭 신규 레이아웃
+ * ============================================================ */
+.fccl-content {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 28px 36px 96px;
+  scrollbar-width: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.fccl-content::-webkit-scrollbar { display: none; }
+
+/* Tabs (차금차금 DB 상품 상세 탭 스타일과 동일) */
+.fccl-tabs {
+  display: flex;
+  gap: 24px;
+  border-bottom: 1px solid #E3E3E3;
+  padding: 0;
+  margin-top: 0;
+  margin-bottom: 16px;
+}
+.fccl-tab {
+  position: relative;
+  border: none;
+  background: transparent;
+  color: #989898;
+  font-size: 16px;
+  font-weight: 500;
+  padding: 12px 6px;
+  cursor: pointer;
+  font-family: inherit;
+  line-height: 24px;
+}
+.fccl-tab:hover { color: #1C1C1C; }
+.fccl-tab.active { color: #1C1C1C; font-weight: 600; }
+.fccl-tab.active::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--accent);
+}
+
+.fccl-layout {
+  display: grid;
+  grid-template-columns: 296px 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.fccl-side-col {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  position: sticky;
+  top: 0;
+  align-self: start;
+}
+
+/* Step nav (left) */
+.fccl-step-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px;
+  background: #FFFFFF;
+  border: 1px solid #E3E3E3;
+  border-radius: 16px;
+}
+.fccl-step-nav-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #989898;
+  margin-bottom: 8px;
+}
+.fccl-step-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.fccl-step-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 12px;
+  border: none;
+  background: transparent;
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: inherit;
+  text-align: left;
+  color: #696969;
+  font-size: 14px;
+  font-weight: 400;
+}
+.fccl-step-item:hover { background: #F8F9FA; }
+.fccl-step-item.active {
+  background: #F8F9FA;
+  color: #1C1C1C;
+  font-weight: 600;
+}
+.fccl-step-item.warn { color: #696969; font-weight: 400; }
+.fccl-step-no {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(142, 142, 142, 0.1);
+  color: #696969;
+  font-size: 12px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+.fccl-step-item.active .fccl-step-no {
+  background: #696969;
+  color: #FFFFFF;
+}
+.fccl-step-divider {
+  height: 1px;
+  background: #E3E3E3;
+  margin: 12px 0;
+}
+.fccl-step-group-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: #989898;
+  padding: 0 12px;
+  margin-bottom: 4px;
+}
+.fccl-step-cta {
+  margin-top: 0;
+  height: 42px;
+  border: none;
+  border-radius: 8px;
+  background: rgba(255, 194, 151, 0.2);
+  color: #FF7033;
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+  font-family: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.fccl-step-cta-icon {
+  font-size: 20px !important;
+  color: #FF7033;
+}
+.fccl-step-cta:hover { background: rgba(255, 194, 151, 0.35); }
+
+/* Main column */
+.fccl-main {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.fccl-bottom-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.fccl-bottom-card-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: #1C1C1C;
+  line-height: 1;
+}
+.fccl-bottom-card-desc {
+  margin: 12px 0 0;
+  font-size: 13px;
+  font-weight: 400;
+  color: #989898;
+  line-height: 1.5;
+}
+.fccl-bottom-card-actions {
+  margin-top: 12px;
+  display: flex;
+  justify-content: flex-end;
+}
+.fccl-bottom-card-cta {
+  height: 40px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 8px;
+  background: #FF7033;
+  color: #FFFFFF;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+}
+.fccl-section {
+  display: block !important;
+  background: #FFFFFF;
+  border: 1px solid #E3E3E3;
+  border-radius: 16px;
+  padding: 20px;
+  gap: 0 !important;
+}
+.fccl-section-title {
+  margin: 0 !important;
+  padding: 0 !important;
+  font-size: 18px;
+  font-weight: 600;
+  color: #1C1C1C;
+  line-height: 1;
+}
+.fccl-section > .fccl-section-title,
+.fccl-main .fccl-section > .fccl-section-title {
+  margin: 0 !important;
+  padding: 0 !important;
+  border-bottom: none !important;
+}
+.fccl-section-sub {
+  margin: 12px 0 0 !important;
+  padding: 0 !important;
+  font-size: 13px;
+  font-weight: 400;
+  color: #989898;
+  line-height: 1;
+}
+.fccl-section-divider {
+  display: block;
+  width: 100%;
+  height: 1px;
+  background: #F1F1F1;
+  border: none !important;
+  margin: 12px 0 20px !important;
+  padding: 0 !important;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+.fccl-section-divider.fccl-section-divider--mb16 {
+  margin: 12px 0 16px !important;
+}
+
+/* 고객 선택 + 청구 유형: 가로 배치 */
+.fccl-form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+/* Form */
+.fccl-form { display: flex; flex-direction: column; gap: 20px; }
+.fccl-field { display: flex; flex-direction: column; gap: 8px; }
+.fccl-label {
+  font-size: 14px;
+  font-weight: 400;
+  color: #696969;
+}
+.fccl-required { color: #F03D3D; }
+.fccl-input {
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 6px;
+  border: 1px solid #E3E3E3;
+  background: #FFFFFF;
+  color: #1C1C1C;
+  font-size: 14px;
+  font-family: inherit;
+  outline: none;
+}
+.fccl-input::placeholder { color: #989898; }
+.fccl-input:focus { border-color: #FF7033; }
+
+.fccl-form-actions { display: flex; gap: 8px; margin-top: 32px !important; padding-top: 0 !important; border-top: none !important; justify-content: flex-end; align-items: center; }
+.fccl-form-actions .fccl-btn--ghost:first-child { margin-right: auto; }
+.fccl-btn {
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  white-space: nowrap;
+}
+.fccl-btn--ghost {
+  background: transparent;
+  border: 1px solid #CACACA;
+  border-radius: 8px;
+  color: #1C1C1C;
+  font-size: 14px;
+  font-weight: 600;
+}
+.fccl-btn--ghost:hover { background: rgba(0, 0, 0, 0.04); }
+.fccl-btn--primary {
+  background: var(--accent);
+  border: none;
+  border-radius: 8px;
+  color: #FFFFFF;
+  font-size: 14px;
+  font-weight: 600;
+}
+.fccl-btn--primary:hover { background: var(--accent-hover); }
+.fccl-btn--accent-ghost {
+  background: rgba(255, 194, 151, 0.2);
+  border: none;
+  border-radius: 8px;
+  color: #FF7033;
+  font-size: 14px;
+  font-weight: 600;
+}
+.fccl-btn--accent-ghost:hover { background: rgba(255, 194, 151, 0.35); }
+.fccl-btn--outline {
+  background: #FFFFFF;
+  border-color: #FF7033;
+  color: #FF7033;
+}
+.fccl-btn--outline:hover { background: rgba(255, 112, 51, 0.06); }
+.fccl-btn--lg { height: 48px; padding: 0 24px; font-size: 16px; }
+
+/* Result section */
+.fccl-result-head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.fccl-result-meta {
+  font-size: 13px;
+  font-weight: 400;
+  color: #989898;
+}
+.fccl-result-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.fccl-result-card {
+  background: #F8F9FA;
+  border: 1px solid #E3E3E3;
+  border-radius: 12px;
+  padding: 20px;
+}
+.fccl-result-row > .fccl-result-card { margin-bottom: 0; }
+.fccl-result-card--accent {
+  background: transparent;
+  border: 1px solid #22C584;
+  border-radius: 0 12px 12px 12px;
+}
+.fccl-result-card--accent .fccl-result-card-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: #1C1C1C;
+}
+.fccl-result-card--accent .fccl-result-gauge-fill {
+  background: #22C584 !important;
+}
+.fccl-result-card--accent .fccl-result-gauge-bar {
+  height: 8px;
+}
+.fccl-result-card--accent .fccl-result-card-desc {
+  font-size: 12px;
+  font-weight: 400;
+  color: #696969;
+}
+.fccl-result-card--summary {
+  background:
+    linear-gradient(#FFFFFF, #FFFFFF) padding-box,
+    linear-gradient(138.34deg, #9ABAFF 13.47%, #9EEAFF 46.48%, #E2AAF8 76.46%) border-box;
+  border: 2px solid transparent;
+  border-radius: 0 12px 12px 12px;
+  padding: 18px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.fccl-result-card--summary .fccl-result-card-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.fccl-result-card-icon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+.fccl-result-card--summary .fccl-result-card-desc {
+  font-size: 13px;
+  font-weight: 400;
+  color: #696969;
+}
+.fccl-result-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.fccl-result-card-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: #1C1C1C;
+}
+.fccl-result-card-desc {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 400;
+  color: #696969;
+  line-height: 20px;
+}
+.fccl-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.fccl-tag--green {
+  background: #D8F3D9;
+  color: #3C885E;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.fccl-result-gauge { margin: 12px 0 16px; }
+.fccl-result-gauge-bar {
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(142, 142, 142, 0.1);
+  overflow: hidden;
+}
+.fccl-result-gauge-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #FF7033 0%, #3C885E 100%);
+  border-radius: 999px;
+}
+
+/* Filter chips */
+.fccl-result-filters {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  border-bottom: 1px solid #E3E3E3;
+  margin-bottom: 16px;
+}
+.fccl-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: none;
+  background: transparent;
+  padding: 12px 6px;
+  color: #989898;
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+  font-family: inherit;
+  line-height: 24px;
+}
+.fccl-chip:hover { color: #1C1C1C; }
+.fccl-chip.active { color: #1C1C1C; font-weight: 600; }
+.fccl-chip.active::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: #1C1C1C;
+}
+.fccl-chip-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: rgba(142, 142, 142, 0.1);
+  font-size: 12px;
+  font-weight: 700;
+  color: #696969;
+}
+.fccl-chip.active .fccl-chip-count {
+  background: #121212;
+  color: #FFFFFF;
+}
+.fccl-result-sort {
+  margin-left: auto;
+  font-size: 14px;
+  font-weight: 400;
+  color: #1C1C1C;
+}
+
+/* Review cards (list) */
+.fccl-result-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.fccl-review-card {
+  background: #FFFFFF;
+  border: 1px solid #E3E3E3;
+  border-radius: 12px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.fccl-review-card--warn {
+  background: #FFFFFF;
+  border-color: #E3E3E3;
+}
+.fccl-review-head { display: flex; align-items: center; gap: 8px; }
+.fccl-review-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.fccl-review-tag--clause { background: #D8ECFF; color: #3B5086; }
+.fccl-review-tag--case { background: #E7E2F6; color: #6F6486; }
+.fccl-review-tag--mediation { background: #D8F3D9; color: #3C885E; }
+.fccl-review-warn-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: #FFDBDB;
+  color: #CC4040;
+  font-size: 11px;
+  font-weight: 600;
+}
+.fccl-review-relevance {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: #FFF6E4;
+  font-size: 11px;
+  font-weight: 600;
+  color: #7E6C5A;
+}
+.fccl-review-source {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 400;
+  color: #989898;
+}
+.fccl-review-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: #1C1C1C;
+}
+.fccl-review-excerpt {
+  font-size: 13px;
+  font-weight: 400;
+  color: #989898;
+  line-height: 18px;
+}
+.fccl-review-note {
+  font-size: 12px;
+  font-weight: 400;
+  color: #989898;
+}
+.fccl-review-divider {
+  margin: 4px 0;
+  border: none;
+  height: 1px;
+  background: #E3E3E3;
+}
+.fccl-review-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.fccl-review-footer .fccl-review-note {
+  flex: 1;
+  min-width: 0;
+}
+.fccl-review-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  flex-shrink: 0;
+}
+.fccl-review-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 100px;
+  border: 1px solid transparent;
+  background: #FF7033;
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-family: inherit;
+}
+.fccl-review-action-icon {
+  font-size: 16px !important;
+}
+.fccl-review-action--ghost {
+  min-width: 0;
+}
+.fccl-review-action.saved {
+  background: rgba(255, 194, 151, 0.2);
+  border-color: #FF7033;
+  color: #FF7033;
+}
+.fccl-review-action--ghost {
+  background: transparent;
+  border: 1px solid #CACACA;
+  color: #696969;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.fccl-more-btn {
+  margin-top: 16px;
+  width: 100%;
+  height: 44px;
+  border: none;
+  background: transparent;
+  color: #989898;
+  font-size: 13px;
+  font-weight: 400;
+  cursor: pointer;
+  font-family: inherit;
+}
+.fccl-more-btn:hover { color: #1C1C1C; }
+
+/* Next actions */
+.fccl-next-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.fccl-next-note-wrap { display: flex; flex-direction: column; gap: 8px; }
+.fccl-next-note {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 400;
+  color: #989898;
+  line-height: 18px;
+}
+
+.fccl-disclaimer {
+  margin: 0;
+  padding: 8px 12px;
+  background: transparent;
+  border: none;
+  font-size: 13px;
+  font-weight: 400;
+  color: #989898;
+  line-height: 1.5;
+}
 
 /* ============================================================
  * 고객 상세 (.fcc-modal-*) — 라이트 모드 종합 오버라이드
