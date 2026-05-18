@@ -8,6 +8,7 @@ import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Set;
 
 import static com.appdoggaebi.megaliferootback.commission.domain.entity.QPayExceptionProcessingPayment.payExceptionProcessingPayment;
 
@@ -23,9 +24,13 @@ public class PayExceptionProcessingPaymentQdslRepository {
     /**
      * 통합 검색 — 동적 조건 처리
      */
-    public List<PayExceptionProcessingPayment> search(String performanceMonth) {
+    public List<PayExceptionProcessingPayment> search(String performanceMonth,
+                                                       String employeeCode,
+                                                       Set<String> employeeCodes) {
         BooleanBuilder conditions = new BooleanBuilder()
-                .and(checkPerformanceMonth(performanceMonth));
+                .and(checkPerformanceMonth(performanceMonth))
+                .and(checkEmployeeCode(employeeCode))
+                .and(checkEmployeeCodes(employeeCodes));
         return queryFactory.selectFrom(payExceptionProcessingPayment)
                 .where(conditions).fetch();
     }
@@ -34,5 +39,15 @@ public class PayExceptionProcessingPaymentQdslRepository {
 
     private BooleanExpression checkPerformanceMonth(String performanceMonth) {
         return performanceMonth != null ? payExceptionProcessingPayment.performanceMonth.eq(performanceMonth) : null;
+    }
+
+    private BooleanExpression checkEmployeeCode(String employeeCode) {
+        return employeeCode != null && !employeeCode.isEmpty()
+                ? payExceptionProcessingPayment.employeeCode.eq(employeeCode) : null;
+    }
+
+    private BooleanExpression checkEmployeeCodes(Set<String> employeeCodes) {
+        return employeeCodes != null && !employeeCodes.isEmpty()
+                ? payExceptionProcessingPayment.employeeCode.in(employeeCodes) : null;
     }
 }

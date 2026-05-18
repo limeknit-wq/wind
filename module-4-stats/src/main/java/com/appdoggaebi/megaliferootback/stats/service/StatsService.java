@@ -234,18 +234,6 @@ public class StatsService {
 
     // ========== Screen 1: 영업일보 ==========
 
-    /**
-     * 영업일보(인별) - CommissionDetailEmployee 기반
-     */
-    public List<Dto0_DailyReport> getDailyReportByPerson(String storeCode,
-                                                                String contractDateFrom, String contractDateTo,
-                                                                String paymentMethod, String orgLevel,
-                                                                String contractType, String insurerType,
-                                                                String insurerCode, String employeeName,
-                                                                String includeSubOrg) {
-        return getDailyReportByPerson(storeCode, contractDateFrom, contractDateTo, paymentMethod, orgLevel,
-                contractType, insurerType, insurerCode, employeeName, includeSubOrg, null);
-    }
 
     public List<Dto0_DailyReport> getDailyReportByPerson(String storeCode,
                                                                 String contractDateFrom, String contractDateTo,
