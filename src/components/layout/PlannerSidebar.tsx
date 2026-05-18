@@ -70,7 +70,7 @@ const menuItems: MenuItem[] = [
       { label: '상담 경로 최적화', key: 'consultation', path: '/planner/dev-test/consultation' },
     ],
   },
-  { icon: '/sidebar/settings.svg', label: '설정', path: '/planner/settings' },
+  { icon: '/sidebar/settings.svg', label: '환경 설정', path: '/planner/settings' },
 ];
 
 export default function PlannerSidebar() {

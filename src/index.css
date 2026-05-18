@@ -7520,6 +7520,9 @@ input.has-value {
   display: flex;
   flex-direction: column;
   gap: 2px;
+  max-height: 240px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 .fcdd-select-opt {
   text-align: left;
@@ -26991,3 +26994,37 @@ input.has-value {
   color: #FFFFFF;
 }
 [data-theme="light"] .fci-modal-submit:hover { background: #E55F25; }
+
+/* PlannerSettings — 생년월일 / 태어난 시간·도시 picker (palette inherits .fcst-form-input) */
+.fcst-form-input--picker {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+}
+.fcst-form-input--picker.is-placeholder { color: #989898; font-weight: 400; }
+[data-theme="light"] .fcst-form-input--picker.is-placeholder { color: #989898; }
+.fcst-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+.fcst-picker-grid--2 { grid-template-columns: repeat(2, 1fr); }
+.fcst-picker-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.fcst-picker-field--mt12 { margin-top: 12px; }
+.fcst-picker-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 20px;
+  justify-content: flex-end;
+}
+
+/* picker modal: allow dropdown menus to overflow modal body (no scroll on open) */
+.fcst-picker-modal .fc-modal-body { overflow: visible; }
+.fcst-picker-modal { overflow: visible !important; }
+.fcst-picker-modal--narrow { width: 420px !important; }
