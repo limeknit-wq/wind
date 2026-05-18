@@ -88,7 +88,7 @@ prevMonthDayMap.set(31, DAYS_DATA[0]);
 
 const DOW_LABELS = ['일', '월', '화', '수', '목', '금', '토'];
 
-const MAX_VISIBLE_EVENTS = 3;
+const MAX_VISIBLE_EVENTS = 4;
 
 /* ─── 오늘의 일정 (사이드바) ─── */
 const TODAY_SCHEDULES: TodaySchedule[] = [
@@ -169,7 +169,8 @@ export default function PlannerSchedule() {
   const navigate = useNavigate();
   const now = new Date();
   const [viewMode, setViewMode] = useState<ViewMode>('monthly');
-  const [currentMonth, setCurrentMonth] = useState({ year: 2026, month: 4 });
+  const [currentMonth, setCurrentMonth] = useState({ year: now.getFullYear(), month: now.getMonth() + 1 });
+  const [selectedDate, setSelectedDate] = useState<{ year: number; month: number; day: number } | null>(null);
   const [weekStart, setWeekStart] = useState<Date>(() => getWeekStart(now));
   const [showModal, setShowModal] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(true);
@@ -182,6 +183,7 @@ export default function PlannerSchedule() {
     meeting: true,
     education: true,
     internal: true,
+    other: true,
   });
 
   const todayDay = currentMonth.year === now.getFullYear() && currentMonth.month === now.getMonth() + 1
@@ -341,10 +343,15 @@ export default function PlannerSchedule() {
                     ? dayMap.get(cell.day)
                     : prevMonthDayMap.get(cell.day);
                   const isToday = cell.isCurrentMonth && cell.day === todayDay;
+                  const isSelected = cell.isCurrentMonth
+                    && selectedDate?.year === currentMonth.year
+                    && selectedDate?.month === currentMonth.month
+                    && selectedDate?.day === cell.day;
 
                   let cellCls = 'fcs-cal-cell';
                   if (!cell.isCurrentMonth) cellCls += ' other-month';
                   if (isToday) cellCls += ' today';
+                  if (isSelected) cellCls += ' selected';
 
                   let numCls = 'fcs-day-num';
                   if (col === 0) numCls += ' sun';
@@ -357,7 +364,16 @@ export default function PlannerSchedule() {
                   const moreCount = visibleEvents.length - MAX_VISIBLE_EVENTS;
 
                   return (
-                    <div key={idx} className={cellCls}>
+                    <div
+                      key={idx}
+                      className={cellCls}
+                      onClick={() => {
+                        if (cell.isCurrentMonth) {
+                          setSelectedDate({ year: currentMonth.year, month: currentMonth.month, day: cell.day });
+                        }
+                      }}
+                      style={{ cursor: cell.isCurrentMonth ? 'pointer' : 'default' }}
+                    >
                       <span className={numCls}>{cell.day}</span>
 
                       {displayEvents.map((ev, ei) => (
@@ -460,10 +476,19 @@ export default function PlannerSchedule() {
                 ))}
                 {GRID_CELLS.map((cell, idx) => {
                   const isToday3 = cell.isCurrentMonth && cell.day === todayDay;
+                  const isSelected3 = cell.isCurrentMonth
+                    && selectedDate?.year === currentMonth.year
+                    && selectedDate?.month === currentMonth.month
+                    && selectedDate?.day === cell.day;
                   return (
                     <span
                       key={idx}
-                      className={`fcs-mini-cal-day${!cell.isCurrentMonth ? ' other' : ''}${isToday3 ? ' today' : ''}`}
+                      className={`fcs-mini-cal-day${!cell.isCurrentMonth ? ' other' : ''}${isToday3 ? ' today' : ''}${isSelected3 ? ' selected' : ''}`}
+                      onClick={() => {
+                        if (cell.isCurrentMonth) {
+                          setSelectedDate({ year: currentMonth.year, month: currentMonth.month, day: cell.day });
+                        }
+                      }}
                     >
                       {cell.day}
                     </span>
@@ -471,6 +496,8 @@ export default function PlannerSchedule() {
                 })}
               </div>
             </div>
+
+            <hr className="fcs-sidebar-divider" />
 
             {/* 캘린더 표시 내용 */}
             <div className="fcs-sidebar-section">
@@ -502,9 +529,16 @@ export default function PlannerSchedule() {
                     <span className="fcs-sidebar-check-dot" style={{ background: 'var(--event-green)' }} />
                     <span className="fcs-sidebar-check-label">내부 일정</span>
                   </label>
+                  <label className="fcs-sidebar-check">
+                    <input type="checkbox" checked={filters.other} onChange={(e) => setFilters({ ...filters, other: e.target.checked })} />
+                    <span className="fcs-sidebar-check-dot" style={{ background: '#FB923C' }} />
+                    <span className="fcs-sidebar-check-label">기타</span>
+                  </label>
                 </div>
               )}
             </div>
+
+            <hr className="fcs-sidebar-divider" />
 
             {/* 오늘의 일정 */}
             <div className="fcs-sidebar-section">
@@ -528,11 +562,6 @@ export default function PlannerSchedule() {
                           <span className="fcs-today-card-sub">{item.subtitle}</span>
                         </div>
                       </div>
-                      {item.avatar && (
-                        <div className="fcs-today-card-avatar">
-                          <div className="fcs-today-card-avatar-circle" />
-                        </div>
-                      )}
                     </div>
                   ))}
                 </div>
