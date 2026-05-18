@@ -2,7 +2,7 @@ import { useState } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
-import { OrgFilter, RadioFilter, SelectFilter, DateRangeFilter, TextFilter, getStoreCode } from '../../../../components/shared/FilterField';
+import { OrgFilter, RadioFilter, SelectFilter, DateRangeFilter, TextFilter, SearchInput, getStoreCode } from '../../../../components/shared/FilterField';
 import { hrApi } from '../../../../api/2_hr';
 
 import EmployeeSearchDialog from '../../../../components/shared/EmployeeSearchDialog';
@@ -115,8 +115,8 @@ export default function RejoinTransfer() {
         open={employeeDialogOpen}
         onClose={() => setEmployeeDialogOpen(false)}
         onSelect={(emp: EmployeeSearchResult) => {
-          setEmployeeCode(emp.employeeCode);
-          setEmployeeName(emp.employeeName);
+          setSearchCode(emp.employeeCode);
+          setSearchName(emp.employeeName);
         }}
         title="사원 선택"
       />

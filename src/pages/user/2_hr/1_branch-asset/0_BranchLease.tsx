@@ -41,7 +41,6 @@ const statsColumns = [
   { key: 'availableLoanBalance', label: '대출가능잔액', width: 110, align: 'right' as const },
   { key: 'totalLeaseCount', label: '총임차건수', width: 90, align: 'right' as const },
   { key: 'remarks', label: '비고', width: 200 },
-  { key: 'calculationMonth', label: '산출년월', width: 90 },
 ];
 
 export default function BranchLease() {
@@ -75,7 +74,7 @@ export default function BranchLease() {
     <div className="page-content">
       <FilterArea onSearch={fetchData} showExcel>
         <FilterRow>
-          <OrgFilter values={orgValues} onChange={setOrgValues} maxLevel={3} />
+          <OrgFilter values={orgValues} onChange={setOrgValues} />
         </FilterRow>
         <FilterRow>
           <DateRangeFilter label="계약기간" startDate={startDate} endDate={endDate} onStartDateChange={setStartDate} onEndDateChange={setEndDate} quickButtons={['당일', '당월', '전월', '전전월', '전체']} />

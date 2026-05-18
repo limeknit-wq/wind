@@ -4,7 +4,7 @@ import FilterRow from '../../../../components/shared/FilterRow';
 import FormTable from '../../../../components/shared/FormTable';
 import DataTable from '../../../../components/shared/DataTable';
 import OrgTree from '../../../../components/shared/OrgTree';
-import { OrgFilter, SelectFilter, TextFilter, getStoreCode } from '../../../../components/shared/FilterField';
+import { OrgFilter, SelectFilter, TextFilter, SearchInput, getStoreCode } from '../../../../components/shared/FilterField';
 import { FormInput } from '../../../../components/shared/FormField';
 import { hrApi } from '../../../../api/2_hr';
 import { useOrgTree } from '../../../../store/orgStore';
@@ -352,8 +352,8 @@ export default function EmployeeInfoAdmin() {
         open={employeeDialogOpen}
         onClose={() => setEmployeeDialogOpen(false)}
         onSelect={(emp: EmployeeSearchResult) => {
-          setEmployeeCode(emp.employeeCode);
-          setEmployeeName(emp.employeeName);
+          setFilterCode(emp.employeeCode);
+          setFilterName(emp.employeeName);
         }}
         title="사원 선택"
       />
