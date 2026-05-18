@@ -2,7 +2,7 @@ import { useState } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
-import { OrgFilter, TextFilter, SelectFilter, getStoreCode } from '../../../../components/shared/FilterField';
+import { OrgFilter, TextFilter, SelectFilter, SearchInput, getStoreCode } from '../../../../components/shared/FilterField';
 import { ALL_INSURANCE_OPTIONS } from '../../../../constants/options';
 import { hrApi } from '../../../../api/2_hr';
 
@@ -212,8 +212,7 @@ export default function AppointmentMgmt() {
         open={employeeDialogOpen}
         onClose={() => setEmployeeDialogOpen(false)}
         onSelect={(emp: EmployeeSearchResult) => {
-          setEmployeeCode(emp.employeeCode);
-          setEmployeeName(emp.employeeName);
+          setEmployeeSearch(emp.employeeName);
         }}
         title="사원 선택"
       />

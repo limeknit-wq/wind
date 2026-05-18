@@ -17,7 +17,7 @@ const BRANCH_SEARCH_OPTIONS = [
   { label: '지점코드', value: 'branchCode' },
 ];
 
-const columns = [
+const searchColumns = [
   { key: 'businessUnitName', label: '사업단', width: 100 },
   { key: 'headquartersName', label: '본부', width: 100 },
   { key: 'branchName', label: '지점', width: 100 },
@@ -30,6 +30,26 @@ const columns = [
   { key: 'managementSubBranchManager', label: '지점장명', width: 100 },
   { key: 'mobile', label: '지점장연락처', width: 120 },
   { key: 'personInCharge', label: '총무', width: 100 },
+];
+
+const uploadColumns = [
+  { key: 'businessUnitName', label: '사업단', width: 100 },
+  { key: 'headquartersName', label: '본부', width: 100 },
+  { key: 'branchName', label: '지점', width: 100 },
+  { key: 'insuranceCompanyName', label: '보험사', width: 100 },
+  { key: 'registrationBranchCode', label: '지점코드', width: 90 },
+  { key: 'managementSubBranchName', label: '관리지점명', width: 120 },
+  { key: 'insuranceCompanySubBranchName', label: '보험사지점명', width: 120 },
+  { key: 'managementSubBranchManager', label: '지점장명', width: 100 },
+  { key: 'mobile', label: '지점장연락처', width: 120 },
+  { key: 'personInCharge', label: '총무', width: 100 },
+  { key: 'contactNumber', label: '지점전화', width: 110 },
+  { key: 'fax', label: 'FAX', width: 110 },
+  { key: 'userId', label: '아이디', width: 100 },
+  { key: 'password', label: '패스워드', width: 100 },
+  { key: 'certificationNumber', label: '인증번호', width: 100 },
+  { key: 'designManager', label: '설계매니저', width: 100 },
+  { key: 'remarks', label: '비고', width: 150 },
 ];
 
 const SUB_TABS = ['조회', '업로드'] as const;
@@ -94,21 +114,26 @@ export default function InsuranceBranchCodeHq() {
       </div>
       {activeTab === '조회' && (
         <DataTable
-          columns={columns}
+          columns={searchColumns}
           data={data}
-          title="보험사지점코드관리"
+          title="신청현황"
           totalCount={totalCount}
           pageSize={10000}
         />
       )}
       {activeTab === '업로드' && (
-        <DataTable
-          columns={columns}
-          data={[]}
-          title="업로드"
-          totalCount={0}
-          pageSize={10000}
-        />
+        <>
+          <DataTable
+            columns={uploadColumns}
+            data={[]}
+            totalCount={0}
+            pageSize={10000}
+          />
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 8 }}>
+            <button type="button" className="btn btn-primary btn-sm">보험사지점코드관리(본사) 엑셀파일 업로드</button>
+            <button type="button" className="btn btn-secondary btn-sm">엑셀양식 다운로드</button>
+          </div>
+        </>
       )}
     </div>
   );

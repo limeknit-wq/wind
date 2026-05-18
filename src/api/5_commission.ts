@@ -179,5 +179,9 @@ export const commissionApi = {
   getException: (params?: {
     performanceMonth?: string;
     storeCode?: string;
+    collectionEmployee?: string;
+    insuranceCompanyCode?: string;
+    paymentDeductionItem?: string;
+    exceptionType?: string;
   }) => apiClient.get('/v1/commission/exception', { params }),
 };

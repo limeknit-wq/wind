@@ -70,6 +70,7 @@ export default function AssocBranchRequest() {
   const [data, setData] = useState<any[]>([]);
   const [orgValues, setOrgValues] = useState<string[]>(['0000000010', '', '', '', '']);
   const [activeTab, setActiveTab] = useState<string>(SUB_TABS[0]);
+  const [selectedRows, setSelectedRows] = useState<number[]>([]);
 
   // 백엔드 필터
   const [applicationYear, setApplicationYear] = useState('2022');
@@ -150,7 +151,18 @@ export default function AssocBranchRequest() {
         ))}
       </div>
 
-      <DataTable columns={columns} data={filteredData} title="협회_개설,변경,폐점 신청" totalCount={filteredData.length} />
+      <DataTable
+        columns={columns}
+        data={filteredData}
+        title="협회_개설,변경,폐점 신청"
+        totalCount={filteredData.length}
+        selectable
+        selectedRows={selectedRows}
+        onSelectedRowsChange={setSelectedRows}
+        showRowActions
+        onAddRow={() => {}}
+        onDeleteRows={() => {}}
+      />
     </div>
   );
 }

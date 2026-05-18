@@ -37,9 +37,11 @@ const columns = [
   { key: 'requestGroup', label: '보험사 전산신청', children: [
     { key: 'requestManager', label: '요청담당자', width: 90 },
     { key: 'requestManagerPhone', label: '요청담당자 전화번호', width: 120 },
-    { key: 'requestZipCode', label: '우편번호', width: 70 },
-    { key: 'requestAddress', label: '주소', width: 200 },
-    { key: 'requestAddressDetail', label: '상세주소', width: 200 },
+    { key: 'requestAddressGroup', label: '기본주소', children: [
+      { key: 'requestZipCode', label: '우편번호', width: 70 },
+      { key: 'requestAddress', label: '주소', width: 200 },
+      { key: 'requestAddressDetail', label: '상세주소', width: 200 },
+    ]},
   ]},
   { key: 'changedGroup', label: '변경주소', children: [
     { key: 'changedZipCode', label: '우편번호', width: 70 },

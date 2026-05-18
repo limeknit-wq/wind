@@ -4,15 +4,17 @@ import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
 import {
-  OrgFilter, MonthFilter, RadioFilter, getStoreCode,
+  OrgFilter, MonthFilter, RadioFilter, SearchInput, getStoreCode,
 } from '../../../../components/shared/FilterField';
 import { commissionApi } from '../../../../api/5_commission';
 import { exportToExcel, exportToCsv } from '../../../../utils/exportUtils';
+import EmployeeSearchDialog from '../../../../components/shared/EmployeeSearchDialog';
+import type { EmployeeSearchResult } from '../../../../components/shared/EmployeeSearchDialog';
 
-const INSURER_TYPE_OPTIONS = [
+const EXCEPTION_TYPE_OPTIONS = [
   { label: '전체', value: '' },
-  { label: '생보', value: '생보' },
-  { label: '손보', value: '손보' },
+  { label: '수입', value: '수입' },
+  { label: '지급', value: '지급' },
 ];
 
 const columns = [
@@ -35,14 +37,20 @@ export default function IncomePayment() {
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
   const [performanceMonth, setPerformanceMonth] = useState('');
-  const [insurerType, setInsurerType] = useState('');
-  const [rangeStartMonth, setRangeStartMonth] = useState('');
-  const [rangeEndMonth, setRangeEndMonth] = useState('');
+  const [exceptionType, setExceptionType] = useState('');
+  const [collectionEmployee, setCollectionEmployee] = useState('');
+  const [insuranceCompanyCode, setInsuranceCompanyCode] = useState('');
+  const [paymentDeductionItem, setPaymentDeductionItem] = useState('');
+  const [employeeDialogOpen, setEmployeeDialogOpen] = useState(false);
 
   const handleSearch = () => {
     commissionApi.getException({
       performanceMonth: performanceMonth?.replace(/-/g, '') || undefined,
       storeCode: getStoreCode(orgValues) || undefined,
+      collectionEmployee: collectionEmployee || undefined,
+      insuranceCompanyCode: insuranceCompanyCode || undefined,
+      paymentDeductionItem: paymentDeductionItem || undefined,
+      exceptionType: exceptionType || undefined,
     }).then((res) => {
       const raw = res.data as any;
       const items = raw?.content ?? raw ?? [];
@@ -59,19 +67,31 @@ export default function IncomePayment() {
         onExcelDownload={() => exportToExcel(data, columns, '예외처리_수입_지급')}
       >
         <FilterRow>
-          <OrgFilter values={orgValues} onChange={setOrgValues} />
+          <OrgFilter values={orgValues} onChange={setOrgValues} maxLevel={4} />
         </FilterRow>
         <FilterRow>
           <MonthFilter label="업적년월" value={performanceMonth} onChange={setPerformanceMonth} />
-          <RadioFilter label="보험사" name="insurerType" value={insurerType} onChange={setInsurerType} options={INSURER_TYPE_OPTIONS} />
+          <RadioFilter label="예외구분" name="exceptionType" value={exceptionType} onChange={setExceptionType} options={EXCEPTION_TYPE_OPTIONS} />
         </FilterRow>
         <FilterRow>
-          <MonthFilter label="구간조회년월" value={rangeStartMonth} onChange={setRangeStartMonth} />
-          <span style={{ margin: '0 4px' }}>~</span>
-          <MonthFilter label="" value={rangeEndMonth} onChange={setRangeEndMonth} />
+          <span className="filter-label">수금사원</span>
+          <SearchInput value={collectionEmployee} onChange={setCollectionEmployee} placeholder="사원코드" onSearch={() => setEmployeeDialogOpen(true)} />
+          <span className="filter-label">보험사코드</span>
+          <SearchInput value={insuranceCompanyCode} onChange={setInsuranceCompanyCode} placeholder="보험사코드" />
+          <span className="filter-label">공제항목</span>
+          <SearchInput value={paymentDeductionItem} onChange={setPaymentDeductionItem} placeholder="공제항목" />
         </FilterRow>
       </FilterArea>
       <DataTable columns={columns} data={data} title="예외처리[수입_지급]" totalCount={totalCount} />
+
+      <EmployeeSearchDialog
+        open={employeeDialogOpen}
+        onClose={() => setEmployeeDialogOpen(false)}
+        onSelect={(emp: EmployeeSearchResult) => {
+          setCollectionEmployee(emp.employeeCode);
+        }}
+        title="수금사원 선택"
+      />
     </div>
   );
 }
