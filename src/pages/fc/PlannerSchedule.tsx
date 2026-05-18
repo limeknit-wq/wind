@@ -279,17 +279,18 @@ export default function PlannerSchedule() {
         onNotificationClick={() => navigate('/planner/notice')}
       />
 
-      {/* ── Page header ── */}
-      <div className="fcs-page-header">
-        <h1 className="fcs-page-title">일정 관리</h1>
-        <button className="fcs-add-btn" onClick={() => setShowModal(true)}>
-          <CalendarPlusIcon size={20} />
-          일정 추가
-        </button>
-      </div>
-
-      {/* ── Main content: calendar + sidebar ── */}
+      {/* ── Main content: left (header + calendar) | right (sidebar) ── */}
       <div className={`fcs-main-layout${sidebarOpen ? '' : ' fcs-main-layout--collapsed'}`}>
+
+        <div className="fcs-left-section">
+        {/* ── Page header ── */}
+        <div className="fcs-page-header">
+          <h1 className="fcs-page-title">일정 관리</h1>
+          <button className="fcs-add-btn" onClick={() => setShowModal(true)}>
+            <CalendarPlusIcon size={20} />
+            일정 추가
+          </button>
+        </div>
 
         {/* ── Calendar panel ── */}
         <div className="fcs-cal-panel">
@@ -317,9 +318,6 @@ export default function PlannerSchedule() {
               </button>
             </div>
 
-            <button className="fcs-google-link">
-              구글 캘린더 연동하기 ↗
-            </button>
           </div>
 
           {/* ── Monthly View ── */}
@@ -434,6 +432,7 @@ export default function PlannerSchedule() {
               </div>
             </div>
           )}
+        </div>
         </div>
 
         {/* ── Sidebar toggle button ── */}
