@@ -33,7 +33,7 @@ variable "ec2_ami" {
 }
 
 variable "ec2_instance_type" {
-  description = "EC2 인스턴스 타입"
+  description = "EC2 스팟 인스턴스 타입"
   type        = string
   default     = "t3.small"
 }
@@ -41,37 +41,6 @@ variable "ec2_instance_type" {
 variable "ec2_key_name" {
   description = "EC2 SSH 키페어 이름"
   type        = string
-}
-
-# RDS
-variable "rds_identifier" {
-  description = "RDS 인스턴스 식별자"
-  type        = string
-  default     = "beta-rds-public"
-}
-
-variable "rds_instance_class" {
-  description = "RDS 인스턴스 클래스"
-  type        = string
-  default     = "db.t3.micro"
-}
-
-variable "rds_username" {
-  description = "RDS 마스터 사용자 이름"
-  type        = string
-  sensitive   = true
-}
-
-variable "rds_password" {
-  description = "RDS 마스터 비밀번호"
-  type        = string
-  sensitive   = true
-}
-
-variable "rds_allocated_storage" {
-  description = "RDS 할당 스토리지 (GB)"
-  type        = number
-  default     = 20
 }
 
 # MSSQL RDS
@@ -139,7 +108,7 @@ variable "opensearch_master_password" {
 
 # Domain
 variable "domain_name" {
-  description = "도메인 이름"
+  description = "도메인 이름 (Route53 호스팅 영역)"
   type        = string
   default     = "sbt-root.com"
 }

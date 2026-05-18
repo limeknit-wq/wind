@@ -1,14 +1,14 @@
-# CodeDeploy 애플리케이션 (기존 import)
+# CodeDeploy 애플리케이션
 resource "aws_codedeploy_app" "app" {
   name             = "megalife-beta"
   compute_platform = "Server"
 }
 
-# CodeDeploy 배포그룹 (기존 import)
+# CodeDeploy 배포그룹
 resource "aws_codedeploy_deployment_group" "app" {
-  app_name              = aws_codedeploy_app.app.name
-  deployment_group_name = "megalife-beta-dg"
-  service_role_arn      = aws_iam_role.codedeploy.arn
+  app_name               = aws_codedeploy_app.app.name
+  deployment_group_name  = "megalife-beta-dg"
+  service_role_arn       = aws_iam_role.codedeploy.arn
   deployment_config_name = "CodeDeployDefault.OneAtATime"
 
   ec2_tag_set {

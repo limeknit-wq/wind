@@ -1,4 +1,4 @@
-# Application Load Balancer (기존 import)
+# Application Load Balancer
 resource "aws_lb" "app" {
   name               = "${var.project_name}-alb"
   internal           = false
@@ -11,7 +11,7 @@ resource "aws_lb" "app" {
   }
 }
 
-# 타겟그룹 (기존 import)
+# 타겟그룹 (Spring Boot 8080)
 resource "aws_lb_target_group" "app" {
   name     = "${var.project_name}-tg-8080"
   port     = 8080
@@ -26,10 +26,10 @@ resource "aws_lb_target_group" "app" {
     port                = "8080"
     protocol            = "HTTP"
     healthy_threshold   = 2
-    unhealthy_threshold = 3
-    timeout             = 5
-    interval            = 30
-    matcher             = "200"
+    unhealthy_threshold = 5
+    timeout             = 10
+    interval            = 15
+    matcher             = "200-399"
   }
 
   tags = {
@@ -44,7 +44,7 @@ resource "aws_lb_target_group_attachment" "app_v2" {
   port             = 8080
 }
 
-# HTTP 리스너 (80 → 8080)
+# HTTP 리스너 (80 → default forward)
 resource "aws_lb_listener" "http" {
   load_balancer_arn = aws_lb.app.arn
   port              = 80

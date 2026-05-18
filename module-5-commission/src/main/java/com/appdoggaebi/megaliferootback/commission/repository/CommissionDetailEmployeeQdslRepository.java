@@ -115,6 +115,45 @@ public class CommissionDetailEmployeeQdslRepository {
     }
 
     /**
+     * 업적년월 + 본부코드 IN절 + 추가 필터 (대규모 조직용 — 하위점포코드 Set 기반)
+     */
+    public List<CommissionDetailEmployee> searchByHqCodes(
+            String performanceMonth,
+            Collection<String> headquartersCodes,
+            String partnerCompany,
+            String insuranceTypeCode,
+            String policyNumber,
+            String commissionType) {
+
+        if (headquartersCodes == null || headquartersCodes.isEmpty()) return Collections.emptyList();
+
+        List<String> codeList = new ArrayList<>(headquartersCodes);
+        List<CommissionDetailEmployee> result = new ArrayList<>();
+        for (int i = 0; i < codeList.size(); i += CHUNK_SIZE) {
+            List<String> chunk = codeList.subList(i, Math.min(i + CHUNK_SIZE, codeList.size()));
+            BooleanBuilder builder = new BooleanBuilder()
+                    .and(checkPerformanceMonth(performanceMonth))
+                    .and(commissionDetailEmployee.headquartersCode.in(chunk))
+                    .and(checkPolicyNumber(policyNumber))
+                    .and(checkCommissionType(commissionType));
+            if (partnerCompany != null && !partnerCompany.isEmpty()) {
+                builder.and(commissionDetailEmployee.partnerCompany.eq(partnerCompany));
+            } else if (insuranceTypeCode != null && !insuranceTypeCode.isEmpty()) {
+                if ("life".equals(insuranceTypeCode)) {
+                    builder.and(commissionDetailEmployee.partnerCompany.startsWith("ISR1"));
+                } else if ("nonlife".equals(insuranceTypeCode)) {
+                    builder.and(commissionDetailEmployee.partnerCompany.startsWith("ISR2"));
+                }
+            }
+            result.addAll(queryFactory.selectFrom(commissionDetailEmployee)
+                    .where(builder)
+                    .setHint("jakarta.persistence.query.timeout", QUERY_TIMEOUT_SECONDS * 1000)
+                    .fetch());
+        }
+        return result;
+    }
+
+    /**
      * 업적년월의 distinct 증권번호 목록
      */
     public List<String> findDistinctPolicyNumbersByPerformanceMonth(String month) {
