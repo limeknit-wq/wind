@@ -3,7 +3,7 @@ import { useState } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
-import { OrgFilter, DateRangeFilter, RadioFilter, SelectFilter, TextFilter, getStoreCode } from '../../../../components/shared/FilterField';
+import { OrgFilter, DateRangeFilter, RadioFilter, SelectFilter, TextFilter, SearchInput, getStoreCode } from '../../../../components/shared/FilterField';
 import { hrApi } from '../../../../api/2_hr';
 
 import EmployeeSearchDialog from '../../../../components/shared/EmployeeSearchDialog';
@@ -14,18 +14,24 @@ const requestColumns = [
   { key: '_rowNum', label: 'NO', width: 40 },
   { key: 'registrationCategory', label: '등록구분', width: 60 },
   { key: 'usageDate', label: '사용일자', width: 85 },
-  { key: 'businessUnitName', label: '사업단', width: 80, group: '사용자' },
-  { key: 'headquartersName', label: '본부', width: 70, group: '사용자' },
-  { key: 'branchName', label: '지점', width: 80, group: '사용자' },
-  { key: 'employeeCode', label: '사원코드', width: 80, group: '사용자' },
-  { key: 'employeeName', label: '사원명', width: 65, group: '사용자' },
-  { key: 'submissionType', label: '제출처구분', width: 75, group: '사용처' },
-  { key: 'documentNumber', label: '문서번호', width: 90, group: '사용처' },
-  { key: 'category', label: '항목', width: 60, group: '사용처' },
-  { key: 'submission', label: '제출처', width: 90, group: '사용처' },
-  { key: 'submissionDetail', label: '제출처상세', width: 100, group: '사용처' },
-  { key: 'processingStatus', label: '처리상태', width: 65, group: '승인' },
-  { key: 'processingDetail', label: '처리상세', width: 100, group: '승인' },
+  { key: 'userGroup', label: '사용자', children: [
+    { key: 'businessUnitName', label: '사업단', width: 80 },
+    { key: 'headquartersName', label: '본부', width: 70 },
+    { key: 'branchName', label: '지점', width: 80 },
+    { key: 'employeeCode', label: '사원코드', width: 80 },
+    { key: 'employeeName', label: '사원명', width: 65 },
+  ]},
+  { key: 'usageGroup', label: '사용처', children: [
+    { key: 'submissionType', label: '제출처구분', width: 75 },
+    { key: 'documentNumber', label: '문서번호', width: 90 },
+    { key: 'category', label: '항목', width: 60 },
+    { key: 'submission', label: '제출처', width: 90 },
+    { key: 'submissionDetail', label: '제출처상세', width: 100 },
+  ]},
+  { key: 'approvalGroup', label: '승인', children: [
+    { key: 'processingStatus', label: '처리상태', width: 65 },
+    { key: 'processingDetail', label: '처리상세', width: 100 },
+  ]},
 ];
 
 // 승인 탭 컬럼
@@ -33,20 +39,26 @@ const approvalColumns = [
   { key: '_rowNum', label: 'NO', width: 40 },
   { key: 'registrationCategory', label: '등록구분', width: 60 },
   { key: 'usageDate', label: '사용일자', width: 85 },
-  { key: 'businessUnitName', label: '사업단', width: 80, group: '사용자' },
-  { key: 'headquartersName', label: '본부', width: 70, group: '사용자' },
-  { key: 'branchName', label: '지사', width: 80, group: '사용자' },
-  { key: 'employeeCode', label: '사원코드', width: 80, group: '사용자' },
-  { key: 'employeeName', label: '사원명', width: 65, group: '사용자' },
-  { key: 'submissionType', label: '제출처구분', width: 75, group: '사용처' },
-  { key: 'documentNumber', label: '문서번호', width: 90, group: '사용처' },
-  { key: 'category', label: '항목', width: 60, group: '사용처' },
-  { key: 'submission', label: '제출처', width: 90, group: '사용처' },
-  { key: 'submissionDetail', label: '제출처상세', width: 100, group: '사용처' },
-  { key: 'processingStatus', label: '처리상태', width: 65, group: '승인' },
-  { key: 'processingDetail', label: '처리상세', width: 100, group: '승인' },
-  { key: 'approverCode', label: '사원코드', width: 80, group: '승인' },
-  { key: 'approverName', label: '사원명', width: 65, group: '승인' },
+  { key: 'userGroup', label: '사용자', children: [
+    { key: 'businessUnitName', label: '사업단', width: 80 },
+    { key: 'headquartersName', label: '본부', width: 70 },
+    { key: 'branchName', label: '지사', width: 80 },
+    { key: 'employeeCode', label: '사원코드', width: 80 },
+    { key: 'employeeName', label: '사원명', width: 65 },
+  ]},
+  { key: 'usageGroup', label: '사용처', children: [
+    { key: 'submissionType', label: '제출처구분', width: 75 },
+    { key: 'documentNumber', label: '문서번호', width: 90 },
+    { key: 'category', label: '항목', width: 60 },
+    { key: 'submission', label: '제출처', width: 90 },
+    { key: 'submissionDetail', label: '제출처상세', width: 100 },
+  ]},
+  { key: 'approvalGroup', label: '승인', children: [
+    { key: 'processingStatus', label: '처리상태', width: 65 },
+    { key: 'processingDetail', label: '처리상세', width: 100 },
+    { key: 'approverCode', label: '사원코드', width: 80 },
+    { key: 'approverName', label: '사원명', width: 65 },
+  ]},
 ];
 
 const processingStatusOptions = [
@@ -204,8 +216,7 @@ export default function SealLedger() {
         open={employeeDialogOpen}
         onClose={() => setEmployeeDialogOpen(false)}
         onSelect={(emp: EmployeeSearchResult) => {
-          setEmployeeCode(emp.employeeCode);
-          setEmployeeName(emp.employeeName);
+          setEmployeeSearch(emp.employeeName);
         }}
         title="사원 선택"
       />
