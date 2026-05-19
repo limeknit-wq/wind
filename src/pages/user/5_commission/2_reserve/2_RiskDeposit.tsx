@@ -5,6 +5,7 @@ import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
 import { OrgFilter, MonthFilter, getStoreCode } from '../../../../components/shared/FilterField';
 import { commissionApi } from '../../../../api/5_commission';
+import { exportToExcel, exportToCsv } from '../../../../utils/exportUtils';
 
 const summaryColumns = [
   { key: 'employeeCode', label: '사원코드', width: 80 },
@@ -64,9 +65,26 @@ export default function RiskDeposit() {
     fetchData();
   };
 
+  const handleRowClick = (row: any) => {
+    if (!row.employeeCode) return;
+    commissionApi.getReserve({
+      employeeCode: row.employeeCode,
+      page: 0,
+      size: 10000,
+    }).then((res) => {
+      const result = res.data?.content ?? res.data ?? [];
+      const items = Array.isArray(result) ? result : [];
+      setDetailData(items);
+      setDetailTotalCount(items.length);
+    });
+  };
+
   return (
     <div className="page-content">
-      <FilterArea onSearch={handleSearch} showExcel showCsv>
+      <FilterArea onSearch={handleSearch} showExcel showCsv
+        onCsvDownload={() => exportToCsv(summaryData, summaryColumns, '위험예치준비금_리치')}
+        onExcelDownload={() => exportToExcel(summaryData, summaryColumns, '위험예치준비금_리치')}
+      >
         <FilterRow>
           <OrgFilter values={orgValues} onChange={setOrgValues} />
         </FilterRow>
@@ -76,7 +94,7 @@ export default function RiskDeposit() {
           <MonthFilter label="" value={endMonth} onChange={setEndMonth} />
         </FilterRow>
       </FilterArea>
-      <DataTable columns={summaryColumns} data={summaryData} title="위험예치준비금(리치) 요약" totalCount={summaryTotalCount} />
+      <DataTable columns={summaryColumns} data={summaryData} title="위험예치준비금(리치) 요약" totalCount={summaryTotalCount} onRowClick={handleRowClick} />
       <DataTable columns={detailColumns} data={detailData} title="위험예치준비금(리치) 상세" totalCount={detailTotalCount} />
     </div>
   );

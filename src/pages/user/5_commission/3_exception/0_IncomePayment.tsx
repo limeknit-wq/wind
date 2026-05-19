@@ -4,43 +4,32 @@ import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
 import {
-  OrgFilter, MonthFilter, RadioFilter, getStoreCode,
+  OrgFilter, MonthFilter, RadioFilter, SearchInput, getStoreCode,
 } from '../../../../components/shared/FilterField';
 import { commissionApi } from '../../../../api/5_commission';
+import { exportToExcel, exportToCsv } from '../../../../utils/exportUtils';
+import EmployeeSearchDialog from '../../../../components/shared/EmployeeSearchDialog';
+import type { EmployeeSearchResult } from '../../../../components/shared/EmployeeSearchDialog';
 
-const INSURER_TYPE_OPTIONS = [
+const EXCEPTION_TYPE_OPTIONS = [
   { label: '전체', value: '' },
-  { label: '생보', value: '생보' },
-  { label: '손보', value: '손보' },
+  { label: '수입', value: '수입' },
+  { label: '지급', value: '지급' },
 ];
 
 const columns = [
-  { key: 'checkbox', label: '', width: 35 },
   { key: 'performanceMonth', label: '업적년월', width: 70 },
+  { key: 'category', label: '구분', width: 50 },
   { key: 'exceptionType', label: '예외구분', width: 65 },
-  { key: 'collectionEmployeeCode', label: '수금사원코드', width: 85 },
-  { key: 'collectionEmployeeName', label: '수금사원명', width: 75 },
-  { key: 'divisionLeaderCode', label: '사업단장코드', width: 85 },
-  { key: 'divisionLeaderName', label: '사업단장명', width: 75 },
-  { key: 'paymentAmount', label: '지급액', width: 80, align: 'right' as const },
+  { key: 'employeeCode', label: '사원코드', width: 85 },
+  { key: 'amount', label: '지급액', width: 80, align: 'right' as const },
   { key: 'deductionAmount', label: '공제액', width: 80, align: 'right' as const },
-  { key: 'taxableYn', label: '과표여부', width: 60 },
-  { key: 'prePaidDeductionYn', label: '기지급공제여부', width: 95 },
-  { key: 'withholdingTaxDeductionYn', label: '원천세(기)공제여부', width: 110 },
   { key: 'paymentDeductionItem', label: '지급공제항목', width: 85 },
-  { key: 'remarks', label: '비고', width: 100 },
-  { key: 'directReflectionYn', label: '해당사원직접반영', width: 105 },
-  { key: 'contributionReflectionYn', label: '분담금반영여부', width: 95 },
-  { key: 'incentiveYn', label: '시책여부', width: 60 },
+  { key: 'insuranceCompanyName', label: '보험사', width: 85 },
   { key: 'policyNumber', label: '증권번호', width: 115 },
-  { key: 'partnerCompany', label: '보험사', width: 85 },
-  { key: 'headquartersName', label: '사업단', width: 85 },
-  { key: 'branchName', label: '본부', width: 85 },
-  { key: 'subBranchName', label: '지점', width: 85 },
-  { key: 'centerName', label: '센터(팀)', width: 85 },
-  { key: 'teamName', label: '팀', width: 70 },
-  { key: 'registerEmployee', label: '등록사원', width: 70 },
-  { key: 'workDate', label: '작업일', width: 80 },
+  { key: 'registrationCategory', label: '등록구분', width: 70 },
+  { key: 'remarks', label: '비고', width: 120 },
+  { key: 'serialNumber', label: '일련번호', width: 80 },
 ];
 
 export default function IncomePayment() {
@@ -48,31 +37,61 @@ export default function IncomePayment() {
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
   const [performanceMonth, setPerformanceMonth] = useState('');
-  const [insurerType, setInsurerType] = useState('');
-  const [rangeStartMonth, setRangeStartMonth] = useState('');
-  const [rangeEndMonth, setRangeEndMonth] = useState('');
+  const [exceptionType, setExceptionType] = useState('');
+  const [collectionEmployee, setCollectionEmployee] = useState('');
+  const [insuranceCompanyCode, setInsuranceCompanyCode] = useState('');
+  const [paymentDeductionItem, setPaymentDeductionItem] = useState('');
+  const [employeeDialogOpen, setEmployeeDialogOpen] = useState(false);
 
   const handleSearch = () => {
-    // TODO: connect to commission exception API when available
+    commissionApi.getException({
+      performanceMonth: performanceMonth?.replace(/-/g, '') || undefined,
+      storeCode: getStoreCode(orgValues) || undefined,
+      collectionEmployee: collectionEmployee || undefined,
+      insuranceCompanyCode: insuranceCompanyCode || undefined,
+      paymentDeductionItem: paymentDeductionItem || undefined,
+      exceptionType: exceptionType || undefined,
+    }).then((res) => {
+      const raw = res.data as any;
+      const items = raw?.content ?? raw ?? [];
+      const list = Array.isArray(items) ? items : [];
+      setData(list);
+      setTotalCount(raw?.totalElements ?? list.length);
+    });
   };
 
   return (
     <div className="page-content">
-      <FilterArea onSearch={handleSearch} showExcel showCsv>
+      <FilterArea onSearch={handleSearch} showExcel showCsv
+        onCsvDownload={() => exportToCsv(data, columns, '예외처리_수입_지급')}
+        onExcelDownload={() => exportToExcel(data, columns, '예외처리_수입_지급')}
+      >
         <FilterRow>
-          <OrgFilter values={orgValues} onChange={setOrgValues} />
+          <OrgFilter values={orgValues} onChange={setOrgValues} maxLevel={4} />
         </FilterRow>
         <FilterRow>
           <MonthFilter label="업적년월" value={performanceMonth} onChange={setPerformanceMonth} />
-          <RadioFilter label="보험사" name="insurerType" value={insurerType} onChange={setInsurerType} options={INSURER_TYPE_OPTIONS} />
+          <RadioFilter label="예외구분" name="exceptionType" value={exceptionType} onChange={setExceptionType} options={EXCEPTION_TYPE_OPTIONS} />
         </FilterRow>
         <FilterRow>
-          <MonthFilter label="구간조회년월" value={rangeStartMonth} onChange={setRangeStartMonth} />
-          <span style={{ margin: '0 4px' }}>~</span>
-          <MonthFilter label="" value={rangeEndMonth} onChange={setRangeEndMonth} />
+          <span className="filter-label">수금사원</span>
+          <SearchInput value={collectionEmployee} onChange={setCollectionEmployee} placeholder="사원코드" onSearch={() => setEmployeeDialogOpen(true)} />
+          <span className="filter-label">보험사코드</span>
+          <SearchInput value={insuranceCompanyCode} onChange={setInsuranceCompanyCode} placeholder="보험사코드" />
+          <span className="filter-label">공제항목</span>
+          <SearchInput value={paymentDeductionItem} onChange={setPaymentDeductionItem} placeholder="공제항목" />
         </FilterRow>
       </FilterArea>
       <DataTable columns={columns} data={data} title="예외처리[수입_지급]" totalCount={totalCount} />
+
+      <EmployeeSearchDialog
+        open={employeeDialogOpen}
+        onClose={() => setEmployeeDialogOpen(false)}
+        onSelect={(emp: EmployeeSearchResult) => {
+          setCollectionEmployee(emp.employeeCode);
+        }}
+        title="수금사원 선택"
+      />
     </div>
   );
 }

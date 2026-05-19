@@ -22,9 +22,16 @@ const apiClient = axios.create({
   },
 });
 
-// 요청 인터셉터: JWT 토큰 자동 주입 + 로딩 시작
+// 요청 인터셉터: JWT 토큰 자동 주입 + 로딩 시작 + AbortController 등록
 apiClient.interceptors.request.use((config) => {
   if (!(config as any).skipLoading) loadingStore.increment();
+  // AbortController: 요청 취소 지원
+  if (!config.signal) {
+    const controller = new AbortController();
+    config.signal = controller.signal;
+    (config as any)._abortController = controller;
+    loadingStore.registerController(controller);
+  }
   const token = localStorage.getItem('token');
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
@@ -42,6 +49,8 @@ apiClient.interceptors.request.use((config) => {
 // 백엔드 Response 래핑 자동 언래핑
 // { result, message, content, totalElements, ... } → 페이지네이션이면 { content, totalElements }, 아니면 content 반환
 apiClient.interceptors.response.use((response) => {
+  const ctrl = (response.config as any)._abortController;
+  if (ctrl) loadingStore.unregisterController(ctrl);
   if (!(response.config as any).skipLoading) loadingStore.decrement();
   const data = response.data;
   if (data && typeof data === 'object' && 'result' in data && 'content' in data) {
@@ -61,6 +70,8 @@ apiClient.interceptors.response.use((response) => {
   }
   return response;
 }, (error) => {
+  const ctrl = (error.config as any)?._abortController;
+  if (ctrl) loadingStore.unregisterController(ctrl);
   if (!(error.config as any)?.skipLoading) loadingStore.decrement();
   return Promise.reject(error);
 });

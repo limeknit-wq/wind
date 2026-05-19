@@ -3,8 +3,9 @@ import { useState } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
-import { OrgFilter, MonthFilter, getStoreCode } from '../../../../components/shared/FilterField';
+import { OrgFilter, MonthFilter, SearchInput, getStoreCode } from '../../../../components/shared/FilterField';
 import { commissionApi } from '../../../../api/5_commission';
+import { exportToExcel, exportToCsv } from '../../../../utils/exportUtils';
 
 const columns = [
   { key: 'performanceMonth', label: '업적월', width: 70 },
@@ -32,12 +33,23 @@ export default function AllowanceBu() {
   const [totalCount, setTotalCount] = useState(0);
   const [startMonth, setStartMonth] = useState('');
   const [endMonth, setEndMonth] = useState('');
+  const [employeeCode, setEmployeeCode] = useState('');
+
+  const handleMonthQuick = (type: string) => {
+    const d = new Date();
+    const fmt = (dt: Date) => `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}`;
+    if (type === '당월') { setStartMonth(fmt(d)); setEndMonth(fmt(d)); }
+    else if (type === '전월') { d.setMonth(d.getMonth() - 1); setStartMonth(fmt(d)); setEndMonth(fmt(d)); }
+    else if (type === '전전월') { d.setMonth(d.getMonth() - 2); setStartMonth(fmt(d)); setEndMonth(fmt(d)); }
+    else if (type === '전체') { setStartMonth(''); setEndMonth(''); }
+  };
 
   const handleSearch = async () => {
     const storeCode = getStoreCode(orgValues);
     const res = await commissionApi.getSummary({
-      performanceMonth: startMonth.replace('-', ''),
+      performanceMonth: startMonth.replace(/-/g, ''),
       storeCode: storeCode || undefined,
+      employeeCode: employeeCode || undefined,
       activeOnly: 'Y',
       size: 10000,
     });
@@ -47,7 +59,10 @@ export default function AllowanceBu() {
 
   return (
     <div className="page-content">
-      <FilterArea onSearch={handleSearch} showExcel showCsv>
+      <FilterArea onSearch={handleSearch} showExcel showCsv
+        onCsvDownload={() => exportToCsv(data, columns, '수당명세서_사업단')}
+        onExcelDownload={() => exportToExcel(data, columns, '수당명세서_사업단')}
+      >
         <FilterRow>
           <OrgFilter values={orgValues} onChange={setOrgValues} />
         </FilterRow>
@@ -55,6 +70,12 @@ export default function AllowanceBu() {
           <MonthFilter label="업적년월" value={startMonth} onChange={setStartMonth} />
           <span style={{ margin: '0 4px' }}>~</span>
           <MonthFilter label="" value={endMonth} onChange={setEndMonth} />
+          <button type="button" className="btn btn-sm" onClick={() => handleMonthQuick('당월')}>당월</button>
+          <button type="button" className="btn btn-sm" onClick={() => handleMonthQuick('전월')}>전월</button>
+          <button type="button" className="btn btn-sm" onClick={() => handleMonthQuick('전전월')}>전전월</button>
+          <button type="button" className="btn btn-sm" onClick={() => handleMonthQuick('전체')}>전체</button>
+          <span className="filter-label">사원</span>
+          <SearchInput value={employeeCode} onChange={setEmployeeCode} placeholder="사원코드" />
         </FilterRow>
       </FilterArea>
       <DataTable columns={columns} data={data} title="수당명세서(사업단)" totalCount={totalCount} />

@@ -37,9 +37,11 @@ const columns = [
   { key: 'requestGroup', label: '보험사 전산신청', children: [
     { key: 'requestManager', label: '요청담당자', width: 90 },
     { key: 'requestManagerPhone', label: '요청담당자 전화번호', width: 120 },
-    { key: 'requestZipCode', label: '우편번호', width: 70 },
-    { key: 'requestAddress', label: '주소', width: 200 },
-    { key: 'requestAddressDetail', label: '상세주소', width: 200 },
+    { key: 'requestAddressGroup', label: '기본주소', children: [
+      { key: 'requestZipCode', label: '우편번호', width: 70 },
+      { key: 'requestAddress', label: '주소', width: 200 },
+      { key: 'requestAddressDetail', label: '상세주소', width: 200 },
+    ]},
   ]},
   { key: 'changedGroup', label: '변경주소', children: [
     { key: 'changedZipCode', label: '우편번호', width: 70 },
@@ -103,7 +105,12 @@ export default function BuItEquipment() {
     }).then((res) => {
       const result = res.data as any;
       const items = result.content ?? result;
-      setData(Array.isArray(items) ? items : []);
+      const mapped = (Array.isArray(items) ? items : []).map((row: any) => ({
+        ...row,
+        registerDate: row.registerDate?.slice(0, 10) ?? '',
+        modifyDate: row.modifyDate?.slice(0, 10) ?? '',
+      }));
+      setData(mapped);
     });
   };
 
@@ -111,7 +118,7 @@ export default function BuItEquipment() {
     <div className="page-content">
       <FilterArea onSearch={fetchData} showExcel>
         <FilterRow>
-          <OrgFilter values={orgValues} onChange={setOrgValues} maxLevel={3} />
+          <OrgFilter values={orgValues} onChange={setOrgValues} />
         </FilterRow>
         <FilterRow>
           <TextFilter label="자산번호" value={assetNumberFilter} onChange={setAssetNumberFilter} width={120} />

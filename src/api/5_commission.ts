@@ -174,4 +174,14 @@ export const commissionApi = {
     storeCode?: string;
     payment?: string;
   }) => apiClient.get('/v1/commission/business-income/declaration', { params }),
+
+  /** 예외처리[수입_지급] 조회 */
+  getException: (params?: {
+    performanceMonth?: string;
+    storeCode?: string;
+    collectionEmployee?: string;
+    insuranceCompanyCode?: string;
+    paymentDeductionItem?: string;
+    exceptionType?: string;
+  }) => apiClient.get('/v1/commission/exception', { params }),
 };

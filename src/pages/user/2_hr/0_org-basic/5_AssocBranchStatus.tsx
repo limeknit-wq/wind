@@ -7,6 +7,7 @@ import { ASSOC_BRANCH_STATUS_OPTIONS } from '../../../../constants/options';
 import { hrApi } from '../../../../api/2_hr';
 
 const columns = [
+  { key: '_no', label: 'No', width: 40 },
   { key: 'businessUnitName', label: '사업단', width: 80 },
   { key: 'headquartersName', label: '본부', width: 80 },
   { key: 'branchName', label: '지점', width: 100 },
@@ -54,13 +55,14 @@ export default function AssocBranchStatus() {
       return true;
     });
     let prevHq = '';
-    return filtered.map(row => {
+    return filtered.map((row, idx) => {
       const hq = row.headquartersName || '';
+      const newRow = { ...row, _no: idx + 1 };
       if (hq === prevHq) {
-        return { ...row, headquartersName: '' };
+        newRow.headquartersName = '';
       }
       prevHq = hq;
-      return row;
+      return newRow;
     });
   }, [data, branchNameFilter]);
 
@@ -73,7 +75,7 @@ export default function AssocBranchStatus() {
           <TextFilter label="지점명" value={branchNameFilter} onChange={setBranchNameFilter} width={120} />
         </FilterRow>
       </FilterArea>
-      <DataTable columns={columns} data={displayData} title="협회_지점현황" totalCount={displayData.length} pageSize={9999} />
+      <DataTable columns={columns} data={displayData} title="협회등록점포현황" totalCount={displayData.length} pageSize={9999} />
     </div>
   );
 }

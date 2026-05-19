@@ -4,6 +4,7 @@ import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import { OrgFilter, MonthFilter, CheckboxFilter, getStoreCode } from '../../../../components/shared/FilterField';
 import { commissionApi } from '../../../../api/5_commission';
+import { exportToExcel, exportToCsv } from '../../../../utils/exportUtils';
 import type { CommissionSummaryEmployee } from '../../../../types';
 
 function formatAmount(value: number | undefined | null): string {
@@ -112,9 +113,15 @@ export default function TransferFundStatement() {
 
   return (
     <div className="page-content">
-      <FilterArea onSearch={handleSearch} showExcel showCsv>
+      <FilterArea
+        onSearch={handleSearch}
+        showExcel
+        showCsv
+        onCsvDownload={() => exportToCsv(rows.map(r => ({ label: r.label, value: r.value })), [{ key: 'label', label: '항목명' }, { key: 'value', label: '금액' }], '이전자금명세서')}
+        onExcelDownload={() => exportToExcel(rows.map(r => ({ label: r.label, value: r.value })), [{ key: 'label', label: '항목명' }, { key: 'value', label: '금액' }], '이전자금명세서')}
+      >
         <FilterRow>
-          <OrgFilter values={orgValues} onChange={setOrgValues} />
+          <OrgFilter values={orgValues} onChange={setOrgValues} maxLevel={4} />
         </FilterRow>
         <FilterRow>
           <MonthFilter

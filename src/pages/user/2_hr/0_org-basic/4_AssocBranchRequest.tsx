@@ -2,18 +2,19 @@ import { useState } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
-import { OrgFilter, SelectFilter, TextFilter, getStoreCode } from '../../../../components/shared/FilterField';
+import { OrgFilter, SelectFilter, TextFilter, SearchInput, getStoreCode } from '../../../../components/shared/FilterField';
 import {
   generateYearOptions,
   MONTH_OPTIONS,
   ASSOC_INSTALLMENT_OPTIONS,
-  ASSOC_REQUEST_TYPE_OPTIONS,
   ASSOC_PROCESSING_DETAIL_OPTIONS,
   ASSOC_HEAD_OFFICE_STATUS_OPTIONS,
   ASSOC_REGISTRATION_STATUS_OPTIONS,
   ASSOC_ASSOCIATION_STATUS_OPTIONS,
 } from '../../../../constants/options';
 import { hrApi } from '../../../../api/2_hr';
+
+const SUB_TABS = ['개설', '변경', '폐점'] as const;
 
 const columns = [
   { key: 'applicationInstallment', label: '신청차수', children: [
@@ -32,7 +33,7 @@ const columns = [
   { key: 'branchInfo', label: '지점정보', children: [
     { key: 'applicationSubBranchName', label: '신청지점명', width: 120 },
     { key: 'managerName', label: '지점장', width: 80 },
-    { key: 'residentNumber', label: '주민번호', width: 100 },
+    { key: 'residentNumber', label: '주민번호', width: 110 },
     { key: 'managerMobile', label: '지점장휴대전화', width: 120 },
     { key: 'phoneNumber', label: '전화번호', width: 100 },
     { key: 'fax', label: 'FAX', width: 100 },
@@ -56,21 +57,30 @@ const columns = [
   ]},
 ];
 
+function formatResidentNumber(val?: string): string {
+  if (!val) return '';
+  const digits = val.replace(/[^0-9]/g, '');
+  if (digits.length === 13) return `${digits.slice(0, 6)}-${digits.slice(6)}`;
+  return val;
+}
+
 const yearOptions = generateYearOptions();
 
 export default function AssocBranchRequest() {
   const [data, setData] = useState<any[]>([]);
   const [orgValues, setOrgValues] = useState<string[]>(['0000000010', '', '', '', '']);
+  const [activeTab, setActiveTab] = useState<string>(SUB_TABS[0]);
+  const [selectedRows, setSelectedRows] = useState<number[]>([]);
 
   // 백엔드 필터
   const [applicationYear, setApplicationYear] = useState('2022');
   const [applicationMonth, setApplicationMonth] = useState('01');
   const [applicationInstallment, setApplicationInstallment] = useState('');
+  const [applicationDate, setApplicationDate] = useState('');
 
   // 클라이언트 필터
   const [branchNameFilter, setBranchNameFilter] = useState('');
   const [managerFilter, setManagerFilter] = useState('');
-  const [processingCategoryFilter, setProcessingCategoryFilter] = useState('');
   const [processingDetailFilter, setProcessingDetailFilter] = useState('');
   const [headOfficeStatusFilter, setHeadOfficeStatusFilter] = useState('');
   const [registrationStatusFilter, setRegistrationStatusFilter] = useState('');
@@ -84,15 +94,20 @@ export default function AssocBranchRequest() {
       applicationInstallment: applicationInstallment || undefined,
     }).then((res) => {
       const result = res.data as any;
-      const items = result.content ?? result;
-      setData(Array.isArray(items) ? items : []);
+      const items = (result.content ?? result) as any[];
+      const mapped = Array.isArray(items) ? items.map((row: any) => ({
+        ...row,
+        residentNumber: formatResidentNumber(row.residentNumber),
+      })) : [];
+      setData(mapped);
     });
   };
 
   const filteredData = data.filter(row => {
+    // 탭으로 처리구분 필터 (개설/변경/폐점)
+    if (activeTab && row.processingCategory !== activeTab) return false;
     if (branchNameFilter && !row.applicationSubBranchName?.includes(branchNameFilter)) return false;
     if (managerFilter && !row.managerName?.includes(managerFilter)) return false;
-    if (processingCategoryFilter && row.processingCategory !== processingCategoryFilter) return false;
     if (processingDetailFilter && row.processingDetail !== processingDetailFilter) return false;
     if (headOfficeStatusFilter && row.headOfficeStatus !== headOfficeStatusFilter) return false;
     if (registrationStatusFilter && row.registrationStatus !== registrationStatusFilter) return false;
@@ -104,24 +119,50 @@ export default function AssocBranchRequest() {
     <div className="page-content">
       <FilterArea onSearch={fetchData} showExcel>
         <FilterRow>
-          <OrgFilter values={orgValues} onChange={setOrgValues} />
-        </FilterRow>
-        <FilterRow>
-          <SelectFilter label="신청년도" value={applicationYear} onChange={setApplicationYear} options={yearOptions} width={100} />
-          <SelectFilter label="월" value={applicationMonth} onChange={setApplicationMonth} options={MONTH_OPTIONS} width={80} />
-          <SelectFilter label="차수" value={applicationInstallment} onChange={setApplicationInstallment} options={ASSOC_INSTALLMENT_OPTIONS} width={80} />
+          <OrgFilter values={orgValues} onChange={setOrgValues} maxLevel={2} label="소속" />
           <TextFilter label="지점명" value={branchNameFilter} onChange={setBranchNameFilter} width={120} />
-          <TextFilter label="지점장" value={managerFilter} onChange={setManagerFilter} width={100} />
         </FilterRow>
         <FilterRow>
-          <SelectFilter label="처리구분" value={processingCategoryFilter} onChange={setProcessingCategoryFilter} options={ASSOC_REQUEST_TYPE_OPTIONS} width={100} />
-          <SelectFilter label="처리상세" value={processingDetailFilter} onChange={setProcessingDetailFilter} options={ASSOC_PROCESSING_DETAIL_OPTIONS} width={140} />
+          <SelectFilter label="기간" value={applicationYear} onChange={setApplicationYear} options={yearOptions} width={100} />
+          <SelectFilter label="월" value={applicationMonth} onChange={setApplicationMonth} options={MONTH_OPTIONS} width={80} />
+          <SelectFilter label="신청차수" value={applicationInstallment} onChange={setApplicationInstallment} options={ASSOC_INSTALLMENT_OPTIONS} width={80} />
+          <SelectFilter label="신청일자" value={applicationDate} onChange={setApplicationDate} options={[{ label: '-전체-', value: '' }]} width={100} />
+          <span className="filter-label">지점장</span>
+          <SearchInput value={managerFilter} onChange={setManagerFilter} placeholder="지점장" onSearch={() => {}} />
+        </FilterRow>
+        <FilterRow>
+          <SelectFilter label="처리구분" value={processingDetailFilter} onChange={setProcessingDetailFilter} options={ASSOC_PROCESSING_DETAIL_OPTIONS} width={140} />
           <SelectFilter label="상태(본사)" value={headOfficeStatusFilter} onChange={setHeadOfficeStatusFilter} options={ASSOC_HEAD_OFFICE_STATUS_OPTIONS} width={100} />
           <SelectFilter label="상태(등기)" value={registrationStatusFilter} onChange={setRegistrationStatusFilter} options={ASSOC_REGISTRATION_STATUS_OPTIONS} width={100} />
           <SelectFilter label="상태(협회)" value={associationStatusFilter} onChange={setAssociationStatusFilter} options={ASSOC_ASSOCIATION_STATUS_OPTIONS} width={100} />
         </FilterRow>
       </FilterArea>
-      <DataTable columns={columns} data={filteredData} title="협회_개설,변경,폐점 신청" totalCount={filteredData.length} />
+
+      <div className="sub-tabs">
+        {SUB_TABS.map((tab) => (
+          <button
+            key={tab}
+            type="button"
+            className={`sub-tab${activeTab === tab ? ' active' : ''}`}
+            onClick={() => setActiveTab(tab)}
+          >
+            {tab}
+          </button>
+        ))}
+      </div>
+
+      <DataTable
+        columns={columns}
+        data={filteredData}
+        title="협회_개설,변경,폐점 신청"
+        totalCount={filteredData.length}
+        selectable
+        selectedRows={selectedRows}
+        onSelectedRowsChange={setSelectedRows}
+        showRowActions
+        onAddRow={() => {}}
+        onDeleteRows={() => {}}
+      />
     </div>
   );
 }

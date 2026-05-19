@@ -28,12 +28,12 @@ const columns = [
   { key: 'registrationBranchCode', label: '지점코드', width: 100 },
   { key: 'managementSubBranchName', label: '관리지점명', width: 120 },
   { key: 'insuranceCompanySubBranchName', label: '보험사지점명', width: 120 },
+  { key: 'useYn', label: '지점상태', width: 80 },
   { key: 'managementSubBranchManager', label: '지점장명', width: 80 },
   { key: 'mobile', label: '지점장연락처', width: 120 },
   { key: 'personInCharge', label: '총무', width: 100 },
   { key: 'contactNumber', label: '지점전화', width: 120 },
   { key: 'fax', label: 'FAX', width: 120 },
-  { key: 'useYn', label: '지점상태', width: 80 },
   { key: 'userId', label: '아이디', width: 100 },
   { key: 'password', label: '패스워드', width: 100 },
   { key: 'certificationNumber', label: '인증번호', width: 100 },
@@ -58,9 +58,13 @@ export default function InsuranceBranchCode() {
       size: 10000,
     }).then((res) => {
       const result = res.data as any;
-      const items = result.content ?? result;
-      setData(Array.isArray(items) ? items : []);
-      setTotalCount(result.totalElements ?? (Array.isArray(items) ? items.length : 0));
+      const items = (result.content ?? result) as any[];
+      const mapped = Array.isArray(items) ? items.map((row: any) => ({
+        ...row,
+        useYn: row.useYn === 'T' ? '정상' : '폐쇄',
+      })) : [];
+      setData(mapped);
+      setTotalCount(result.totalElements ?? mapped.length);
     });
   };
 
@@ -72,7 +76,7 @@ export default function InsuranceBranchCode() {
     <div className="page-content">
       <FilterArea onSearch={handleSearch} showExcel>
         <FilterRow>
-          <OrgFilter values={orgValues} onChange={setOrgValues} />
+          <OrgFilter values={orgValues} onChange={setOrgValues} maxLevel={3} />
           <SelectFilter label="보험사" value={insuranceCompany} onChange={setInsuranceCompany} options={ALL_INSURANCE_OPTIONS} width={140} />
         </FilterRow>
         <FilterRow>

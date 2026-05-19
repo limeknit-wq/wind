@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { PlannerTopBar } from '../../components/fc';
+import { PlannerTopBar, FcModal, FcSelect } from '../../components/fc';
 
 /* ── Types ── */
 type SettingsTab = '프로필 관리' | '결제 및 자산 관리' | '앱 환경 설정';
@@ -13,8 +13,25 @@ interface ProfileForm {
   deptPosition: string;
   phone: string;
   email: string;
+  birthDate: string;
+  birthTimeCity: string;
   bio: string;
 }
+
+const BIRTH_YEARS = Array.from({ length: 76 }, (_, i) => String(2025 - i));
+const BIRTH_MONTHS = Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2, '0'));
+
+function daysInMonth(year: string, month: string): number {
+  return new Date(Number(year), Number(month), 0).getDate();
+}
+function buildBirthDays(year: string, month: string): string[] {
+  return Array.from({ length: daysInMonth(year, month) }, (_, i) =>
+    String(i + 1).padStart(2, '0'),
+  );
+}
+const BIRTH_HOURS = Array.from({ length: 24 }, (_, i) => `${String(i).padStart(2, '0')}시`);
+const BIRTH_MINUTES = Array.from({ length: 60 }, (_, i) => `${String(i).padStart(2, '0')}분`);
+const BIRTH_CITIES = ['서울', '부산', '인천', '대구', '대전', '광주', '울산', '세종', '수원', '청주', '전주', '제주', '춘천', '강릉', '포항', '창원'];
 
 interface PaymentItem {
   iconSrc: string;
@@ -47,10 +64,36 @@ export default function PlannerSettings() {
     deptPosition: '영업 1팀 / 팀장',
     phone: '010-1238-7856',
     email: 'sarakim@megalife.co.kr',
+    birthDate: '',
+    birthTimeCity: '',
     bio: '결과로 증명하는 영업 전문가, 김사라입니다.',
   });
   const [currentPw, setCurrentPw] = useState('');
   const [newPw, setNewPw] = useState('');
+
+  /* 생년월일 팝업 state */
+  const [birthDateOpen, setBirthDateOpen] = useState(false);
+  const [bdYear, setBdYear] = useState('1990');
+  const [bdMonth, setBdMonth] = useState('01');
+  const [bdDay, setBdDay] = useState('01');
+
+  const bdDayOptions = buildBirthDays(bdYear, bdMonth);
+  const handleBdYearChange = (v: string) => {
+    setBdYear(v);
+    const max = daysInMonth(v, bdMonth);
+    if (Number(bdDay) > max) setBdDay(String(max).padStart(2, '0'));
+  };
+  const handleBdMonthChange = (v: string) => {
+    setBdMonth(v);
+    const max = daysInMonth(bdYear, v);
+    if (Number(bdDay) > max) setBdDay(String(max).padStart(2, '0'));
+  };
+
+  /* 태어난 시간/도시 팝업 state */
+  const [birthTimeOpen, setBirthTimeOpen] = useState(false);
+  const [btHour, setBtHour] = useState('12시');
+  const [btMinute, setBtMinute] = useState('00분');
+  const [btCity, setBtCity] = useState('서울');
 
   /* 결제 및 자산 관리 state */
   const [paymentFilter, setPaymentFilter] = useState<PaymentFilter>('전체');
@@ -141,6 +184,28 @@ export default function PlannerSettings() {
                   <div className="fcst-form-field">
                     <label className="fcst-form-label">이메일</label>
                     <input type="email" className="fcst-form-input" value={profileForm.email} placeholder="이메일 주소를 입력하세요" onChange={(e) => handleProfileChange('email', e.target.value)} />
+                  </div>
+                </div>
+                <div className="fcst-form-section">
+                  <div className="fcst-form-field">
+                    <label className="fcst-form-label">생년월일</label>
+                    <button
+                      type="button"
+                      className={`fcst-form-input fcst-form-input--picker${profileForm.birthDate ? '' : ' is-placeholder'}`}
+                      onClick={() => setBirthDateOpen(true)}
+                    >
+                      {profileForm.birthDate || '생년월일을 선택해주세요'}
+                    </button>
+                  </div>
+                  <div className="fcst-form-field">
+                    <label className="fcst-form-label">태어난 시간/도시</label>
+                    <button
+                      type="button"
+                      className={`fcst-form-input fcst-form-input--picker${profileForm.birthTimeCity ? '' : ' is-placeholder'}`}
+                      onClick={() => setBirthTimeOpen(true)}
+                    >
+                      {profileForm.birthTimeCity || '태어난 시간/도시를 선택해주세요'}
+                    </button>
                   </div>
                 </div>
                 <div className="fcst-form-section">
@@ -391,6 +456,80 @@ export default function PlannerSettings() {
           </div>
         )}
       </div>
+
+      {/* 생년월일 선택 팝업 */}
+      <FcModal
+        open={birthDateOpen}
+        onClose={() => setBirthDateOpen(false)}
+        title="생년월일 선택"
+        size="md"
+        className="fcst-picker-modal"
+      >
+        <div className="fcst-picker-grid">
+          <div className="fcst-picker-field">
+            <label className="fcst-form-label">년</label>
+            <FcSelect value={bdYear} options={BIRTH_YEARS} onChange={handleBdYearChange} />
+          </div>
+          <div className="fcst-picker-field">
+            <label className="fcst-form-label">월</label>
+            <FcSelect value={bdMonth} options={BIRTH_MONTHS} onChange={handleBdMonthChange} />
+          </div>
+          <div className="fcst-picker-field">
+            <label className="fcst-form-label">일</label>
+            <FcSelect value={bdDay} options={bdDayOptions} onChange={setBdDay} />
+          </div>
+        </div>
+        <div className="fcst-picker-actions">
+          <button type="button" className="fcst-btn-cancel" onClick={() => setBirthDateOpen(false)}>취소</button>
+          <button
+            type="button"
+            className="fcst-btn-save"
+            onClick={() => {
+              handleProfileChange('birthDate', `${bdYear}.${bdMonth}.${bdDay}`);
+              setBirthDateOpen(false);
+            }}
+          >
+            확인
+          </button>
+        </div>
+      </FcModal>
+
+      {/* 태어난 시간/도시 선택 팝업 */}
+      <FcModal
+        open={birthTimeOpen}
+        onClose={() => setBirthTimeOpen(false)}
+        title="태어난 시간/도시 선택"
+        size="md"
+        className="fcst-picker-modal fcst-picker-modal--narrow"
+      >
+        <div className="fcst-picker-grid fcst-picker-grid--2">
+          <div className="fcst-picker-field">
+            <label className="fcst-form-label">시</label>
+            <FcSelect value={btHour} options={BIRTH_HOURS} onChange={setBtHour} />
+          </div>
+          <div className="fcst-picker-field">
+            <label className="fcst-form-label">분</label>
+            <FcSelect value={btMinute} options={BIRTH_MINUTES} onChange={setBtMinute} />
+          </div>
+        </div>
+        <div className="fcst-picker-field fcst-picker-field--mt12">
+          <label className="fcst-form-label">도시</label>
+          <FcSelect value={btCity} options={BIRTH_CITIES} onChange={setBtCity} />
+        </div>
+        <div className="fcst-picker-actions">
+          <button type="button" className="fcst-btn-cancel" onClick={() => setBirthTimeOpen(false)}>취소</button>
+          <button
+            type="button"
+            className="fcst-btn-save"
+            onClick={() => {
+              handleProfileChange('birthTimeCity', `${btHour} ${btMinute} · ${btCity}`);
+              setBirthTimeOpen(false);
+            }}
+          >
+            확인
+          </button>
+        </div>
+      </FcModal>
     </div>
   );
 }
