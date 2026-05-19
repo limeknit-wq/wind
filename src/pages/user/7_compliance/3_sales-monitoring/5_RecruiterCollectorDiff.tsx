@@ -1,12 +1,10 @@
-
-import { useState} from 'react';
+import { useState, useCallback } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
-import { OrgFilter, DateRangeFilter, SelectFilter, SearchInput , getStoreCode } from '../../../../components/shared/FilterField';
+import { OrgFilter, MonthFilter, SelectFilter, SearchInput, getStoreCode } from '../../../../components/shared/FilterField';
 import { ALL_INSURANCE_OPTIONS } from '../../../../constants/options';
 import { complianceApi } from '../../../../api/7_compliance';
-
 import EmployeeSearchDialog from '../../../../components/shared/EmployeeSearchDialog';
 import type { EmployeeSearchResult } from '../../../../components/shared/EmployeeSearchDialog';
 
@@ -28,40 +26,57 @@ const columns = [
 
 export default function RecruiterCollectorDiff() {
   const [orgValues, setOrgValues] = useState<string[]>(['', '', '', '', '']);
+  const [baseMonth, setBaseMonth] = useState('2022-01');
+  const [insuranceCompany, setInsuranceCompany] = useState('');
+  const [employeeCode, setEmployeeCode] = useState('');
+  const [employeeName, setEmployeeName] = useState('');
   const [employeeDialogOpen, setEmployeeDialogOpen] = useState(false);
+
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
-  const [currentPage, setCurrentPage] = useState(0);
+  const [page, setPage] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
 
-  const fetchData = (page = 0) => {
-    complianceApi.getRecruiterCollectorDiff({
-      storeCode: getStoreCode(orgValues), page, size: 20 }).then((res) => {
+  const fetchData = useCallback(async (fetchPage?: number) => {
+    try {
+      const res = await complianceApi.getRecruiterCollectorDiff({
+        storeCode: getStoreCode(orgValues),
+        baseMonth: baseMonth ? baseMonth.replace('-', '') : undefined,
+        employeeCode: employeeCode || undefined,
+        insuranceCompanyCode: insuranceCompany || undefined,
+        page: fetchPage ?? page,
+        size: 20,
+      });
       const result = res.data as any;
-      setData(result.content ?? result);
-      setTotalCount(result.totalElements ?? (result.content ?? result).length);
-      setTotalPages(Math.ceil((result.totalElements ?? (result.content ?? result).length) / 20));
-      setCurrentPage(page);
-    });
-  };
+      const content = result?.content ?? result ?? [];
+      setData(Array.isArray(content) ? content : []);
+      setTotalCount(result?.totalElements ?? (Array.isArray(content) ? content.length : 0));
+      setTotalPages(result?.totalPages ?? 1);
+    } catch {
+      setData([]);
+      setTotalCount(0);
+      setTotalPages(0);
+    }
+  }, [orgValues, baseMonth, insuranceCompany, employeeCode, page]);
 
-  const handleSearch = () => { fetchData(0); };
-  const handlePageChange = (page: number) => { fetchData(page); };
+  const handleSearch = () => {
+    setPage(0);
+    fetchData(0);
+  };
 
   return (
     <div className="page-content">
       <FilterArea onSearch={handleSearch} showExcel>
         <FilterRow>
           <OrgFilter values={orgValues} onChange={setOrgValues} />
-          <DateRangeFilter label="조회기간" />
-          <SelectFilter label="보험사" options={ALL_INSURANCE_OPTIONS} />
+          <MonthFilter label="기준년월" value={baseMonth} onChange={setBaseMonth} />
+          <SelectFilter label="보험사" options={ALL_INSURANCE_OPTIONS} value={insuranceCompany} onChange={setInsuranceCompany} />
         </FilterRow>
         <FilterRow>
-          <SearchInput placeholder="모집사원" onSearch={() => setEmployeeDialogOpen(true)} />
-          <SearchInput placeholder="수금사원" onSearch={() => setEmployeeDialogOpen(true)} />
+          <SearchInput value={employeeName} onChange={setEmployeeName} placeholder="사원명" onSearch={() => setEmployeeDialogOpen(true)} />
         </FilterRow>
       </FilterArea>
-      <DataTable columns={columns} data={data} title="모집자수금자상이" totalCount={totalCount} currentPage={currentPage} totalPages={totalPages} onPageChange={handlePageChange} />
+      <DataTable columns={columns} data={data} title="모집자수금자상이" totalCount={totalCount} currentPage={page} totalPages={totalPages} onPageChange={(p: number) => { setPage(p); fetchData(p); }} />
 
       <EmployeeSearchDialog
         open={employeeDialogOpen}

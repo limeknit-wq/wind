@@ -1,12 +1,10 @@
-
-import { useState, useEffect, useCallback} from 'react';
+import { useState, useCallback } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
-import { OrgFilter, DateRangeFilter, SelectFilter, SearchInput , getStoreCode } from '../../../../components/shared/FilterField';
+import { OrgFilter, DateRangeFilter, SelectFilter, SearchInput, getStoreCode } from '../../../../components/shared/FilterField';
 import { complianceApi } from '../../../../api/7_compliance';
 import { SANCTION_TYPE_OPTIONS, SANCTION_STATUS_OPTIONS } from '../../../../constants/options';
-
 import EmployeeSearchDialog from '../../../../components/shared/EmployeeSearchDialog';
 import type { EmployeeSearchResult } from '../../../../components/shared/EmployeeSearchDialog';
 
@@ -24,19 +22,27 @@ const columns = [
 
 export default function RootSanction() {
   const [orgValues, setOrgValues] = useState<string[]>(['', '', '', '', '']);
+  const [startDate, setStartDate] = useState('');
+  const [endDate, setEndDate] = useState('');
+  const [sanctionType, setSanctionType] = useState('');
+  const [sanctionStatus, setSanctionStatus] = useState('');
+  const [employeeCode, setEmployeeCode] = useState('');
+  const [employeeName, setEmployeeName] = useState('');
   const [employeeDialogOpen, setEmployeeDialogOpen] = useState(false);
+
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
   const [page, setPage] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
-  const [sanctionType, setSanctionType] = useState('');
-  const [sanctionStatus, setSanctionStatus] = useState('');
 
   const fetchData = useCallback(async (fetchPage?: number) => {
     try {
       const res = await complianceApi.getSanctions({
-      storeCode: getStoreCode(orgValues),
+        storeCode: getStoreCode(orgValues),
         sanctionCategory: sanctionType || undefined,
+        startDate: startDate ? startDate.replace(/-/g, '') : undefined,
+        endDate: endDate ? endDate.replace(/-/g, '') : undefined,
+        employeeCode: employeeCode || undefined,
         page: fetchPage ?? page,
         size: 20,
       });
@@ -50,11 +56,7 @@ export default function RootSanction() {
       setTotalCount(0);
       setTotalPages(0);
     }
-  }, [page, sanctionType]);
-
-  useEffect(() => {
-    fetchData();
-  }, [fetchData]);
+  }, [orgValues, sanctionType, startDate, endDate, employeeCode, page]);
 
   const handleSearch = () => {
     setPage(0);
@@ -66,15 +68,15 @@ export default function RootSanction() {
       <FilterArea onSearch={handleSearch} showExcel>
         <FilterRow>
           <OrgFilter values={orgValues} onChange={setOrgValues} />
-          <DateRangeFilter label="제재기간" />
+          <DateRangeFilter label="제재기간" startDate={startDate} endDate={endDate} onStartDateChange={setStartDate} onEndDateChange={setEndDate} />
           <SelectFilter label="제재종류" options={SANCTION_TYPE_OPTIONS} value={sanctionType} onChange={setSanctionType} />
           <SelectFilter label="상태" options={SANCTION_STATUS_OPTIONS} value={sanctionStatus} onChange={setSanctionStatus} />
         </FilterRow>
         <FilterRow>
-          <SearchInput placeholder="사원명" onSearch={() => setEmployeeDialogOpen(true)} />
+          <SearchInput value={employeeName} onChange={setEmployeeName} placeholder="사원명" onSearch={() => setEmployeeDialogOpen(true)} />
         </FilterRow>
       </FilterArea>
-      <DataTable columns={columns} data={data} title="루트 제재등록관리" totalCount={totalCount} currentPage={page} totalPages={totalPages} onPageChange={(p: number) => { setPage(p); }} />
+      <DataTable columns={columns} data={data} title="루트 제재등록관리" totalCount={totalCount} currentPage={page} totalPages={totalPages} onPageChange={(p: number) => { setPage(p); fetchData(p); }} />
 
       <EmployeeSearchDialog
         open={employeeDialogOpen}

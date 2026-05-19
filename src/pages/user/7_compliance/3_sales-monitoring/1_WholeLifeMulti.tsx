@@ -4,6 +4,8 @@ import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
 import { OrgFilter, MonthFilter, SelectFilter, SearchInput, getStoreCode } from '../../../../components/shared/FilterField';
 import { complianceApi } from '../../../../api/7_compliance';
+import EmployeeSearchDialog from '../../../../components/shared/EmployeeSearchDialog';
+import type { EmployeeSearchResult } from '../../../../components/shared/EmployeeSearchDialog';
 
 const PROGRESS_STATUS_OPTIONS = [
   { value: '', label: '전체' },
@@ -80,9 +82,11 @@ export default function WholeLifeMulti() {
   const [orgValues, setOrgValues] = useState<string[]>(['', '', '', '', '']);
   const [baseMonth, setBaseMonth] = useState('2022-01');
   const [progressStatus, setProgressStatus] = useState('');
-  const [relatedEmployee, setRelatedEmployee] = useState('');
+  const [employeeCode, setEmployeeCode] = useState('');
+  const [employeeName, setEmployeeName] = useState('');
   const [reasonDocYn, setReasonDocYn] = useState('');
   const [hrCautionYn, setHrCautionYn] = useState('미등록');
+  const [employeeDialogOpen, setEmployeeDialogOpen] = useState(false);
 
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
@@ -94,6 +98,8 @@ export default function WholeLifeMulti() {
       try {
         const res = await complianceApi.getWholeLifeMulti({
           storeCode: getStoreCode(orgValues),
+          baseMonth: baseMonth ? baseMonth.replace('-', '') : undefined,
+          employeeCode: employeeCode || undefined,
           page: fetchPage ?? page,
           size: 20,
         });
@@ -108,7 +114,7 @@ export default function WholeLifeMulti() {
         setTotalPages(0);
       }
     },
-    [orgValues, page],
+    [orgValues, baseMonth, employeeCode, page],
   );
 
   const handleSearch = () => {
@@ -128,7 +134,7 @@ export default function WholeLifeMulti() {
             종신다건 추출
           </button>
           <SelectFilter label="진행상태" options={PROGRESS_STATUS_OPTIONS} value={progressStatus} onChange={setProgressStatus} />
-          <SearchInput value={relatedEmployee} onChange={setRelatedEmployee} placeholder="관련임직원" />
+          <SearchInput value={employeeName} onChange={setEmployeeName} placeholder="관련임직원" onSearch={() => setEmployeeDialogOpen(true)} />
         </FilterRow>
         <FilterRow>
           <SelectFilter label="사유서" options={REASON_DOC_OPTIONS} value={reasonDocYn} onChange={setReasonDocYn} />
@@ -147,6 +153,16 @@ export default function WholeLifeMulti() {
           setPage(p);
           fetchData(p);
         }}
+      />
+
+      <EmployeeSearchDialog
+        open={employeeDialogOpen}
+        onClose={() => setEmployeeDialogOpen(false)}
+        onSelect={(emp: EmployeeSearchResult) => {
+          setEmployeeCode(emp.employeeCode);
+          setEmployeeName(emp.employeeName);
+        }}
+        title="사원 선택"
       />
     </div>
   );

@@ -136,6 +136,8 @@ export const complianceApi = {
     storeCode?: string;
     baseMonth?: string;
     employeeCode?: string;
+    progressStatus?: string;
+    category?: string;
     page?: number;
     size?: number;
   }) => apiClient.get<RiskDuplicateContract[]>('/v1/compliance/monitoring/duplicate-contracts', { params }),
@@ -222,36 +224,53 @@ export const complianceApi = {
   // ── Generic Compliance endpoints (/api/v1/compliance/generic) ──
 
   /** 현장점검이력 조회 */
-  getFieldInspectionHistory: (params?: { storeCode?: string; page?: number; size?: number }) =>
-    apiClient.get('/v1/compliance/generic/field-inspection-history', { params }),
+  getFieldInspectionHistory: (params?: {
+    storeCode?: string; startDate?: string; endDate?: string;
+    inspectionType?: string; inspectionAgency?: string; progressStatus?: string;
+    employeeCode?: string; page?: number; size?: number;
+  }) => apiClient.get('/v1/compliance/generic/field-inspection-history', { params }),
 
   /** 종신계약다건설계사 조회 */
-  getWholeLifeMulti: (params?: { storeCode?: string; page?: number; size?: number }) =>
-    apiClient.get('/v1/compliance/generic/whole-life-multi', { params }),
+  getWholeLifeMulti: (params?: {
+    storeCode?: string; baseMonth?: string; employeeCode?: string;
+    page?: number; size?: number;
+  }) => apiClient.get('/v1/compliance/generic/whole-life-multi', { params }),
 
   /** 유지율상세 조회 */
-  getRetentionDetail: (params?: { storeCode?: string; page?: number; size?: number }) =>
-    apiClient.get('/v1/compliance/generic/retention-detail', { params }),
+  getRetentionDetail: (params?: {
+    storeCode?: string; baseMonth?: string; employeeCode?: string;
+    insuranceCompanyCode?: string; page?: number; size?: number;
+  }) => apiClient.get('/v1/compliance/generic/retention-detail', { params }),
 
   /** 연체율 조회 */
-  getOverdueRate: (params?: { storeCode?: string; page?: number; size?: number }) =>
-    apiClient.get('/v1/compliance/generic/overdue-rate', { params }),
+  getOverdueRate: (params?: {
+    storeCode?: string; baseMonth?: string; employeeCode?: string;
+    page?: number; size?: number;
+  }) => apiClient.get('/v1/compliance/generic/overdue-rate', { params }),
 
   /** 재정보증이력 조회 */
-  getGuaranteeHistory: (params?: { storeCode?: string; page?: number; size?: number }) =>
-    apiClient.get('/v1/compliance/generic/guarantee-history', { params }),
+  getGuaranteeHistory: (params?: {
+    storeCode?: string; employeeName?: string; startDate?: string; endDate?: string;
+    page?: number; size?: number;
+  }) => apiClient.get('/v1/compliance/generic/guarantee-history', { params }),
 
   /** 이해관계계약 조회 */
-  getInterestContract: (params?: { storeCode?: string; page?: number; size?: number }) =>
-    apiClient.get('/v1/compliance/generic/interest-contract', { params }),
+  getInterestContract: (params?: {
+    storeCode?: string; baseMonth?: string; employeeCode?: string;
+    insuranceCompanyCode?: string; page?: number; size?: number;
+  }) => apiClient.get('/v1/compliance/generic/interest-contract', { params }),
 
   /** 모집자수금자상이 조회 */
-  getRecruiterCollectorDiff: (params?: { storeCode?: string; insuranceCompanyCode?: string; page?: number; size?: number }) =>
-    apiClient.get('/v1/compliance/generic/recruiter-collector-diff', { params }),
+  getRecruiterCollectorDiff: (params?: {
+    storeCode?: string; baseMonth?: string; employeeCode?: string;
+    insuranceCompanyCode?: string; page?: number; size?: number;
+  }) => apiClient.get('/v1/compliance/generic/recruiter-collector-diff', { params }),
 
   /** 인사유의자 조회 */
-  getHrCautionPerson: (params?: { storeCode?: string; page?: number; size?: number }) =>
-    apiClient.get('/v1/compliance/generic/hr-caution-person', { params }),
+  getHrCautionPerson: (params?: {
+    storeCode?: string; baseMonth?: string; employeeCode?: string;
+    page?: number; size?: number;
+  }) => apiClient.get('/v1/compliance/generic/hr-caution-person', { params }),
 
   /** 계약다건설계사 조회 */
   getContractMulti: (params?: { storeCode?: string; baseMonth?: string; employeeCode?: string; page?: number; size?: number }) =>

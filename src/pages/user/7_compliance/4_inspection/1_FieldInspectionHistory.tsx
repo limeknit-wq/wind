@@ -1,11 +1,18 @@
-
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
-import { OrgFilter, DateRangeFilter, SelectFilter, SearchInput , getStoreCode } from '../../../../components/shared/FilterField';
+import { OrgFilter, DateRangeFilter, SelectFilter, SearchInput, getStoreCode } from '../../../../components/shared/FilterField';
 import { INSPECTION_TYPE_OPTIONS } from '../../../../constants/options';
 import { complianceApi } from '../../../../api/7_compliance';
+import EmployeeSearchDialog from '../../../../components/shared/EmployeeSearchDialog';
+import type { EmployeeSearchResult } from '../../../../components/shared/EmployeeSearchDialog';
+
+const PROGRESS_STATUS_OPTIONS = [
+  { value: '', label: '전체' },
+  { value: '진행', label: '진행' },
+  { value: '완료', label: '완료' },
+];
 
 const columns = [
   { key: 'serialNumber', label: '일련번호' },
@@ -26,46 +33,71 @@ const columns = [
 
 export default function FieldInspectionHistory() {
   const [orgValues, setOrgValues] = useState<string[]>(['', '', '', '', '']);
+  const [startDate, setStartDate] = useState('');
+  const [endDate, setEndDate] = useState('');
+  const [inspectionType, setInspectionType] = useState('');
+  const [progressStatus, setProgressStatus] = useState('');
+  const [employeeCode, setEmployeeCode] = useState('');
+  const [employeeName, setEmployeeName] = useState('');
+  const [employeeDialogOpen, setEmployeeDialogOpen] = useState(false);
+
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
-  const [currentPage, setCurrentPage] = useState(0);
+  const [page, setPage] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
 
-  const fetchData = async (page: number) => {
+  const fetchData = useCallback(async (fetchPage?: number) => {
     try {
-      const res = await complianceApi.getFieldInspectionHistory({ storeCode: getStoreCode(orgValues), page, size: 20 });
-      setData(res.data.content || []);
-      setTotalCount(res.data.totalElements || 0);
-      setTotalPages(res.data.totalPages || 0);
-      setCurrentPage(page);
-    } catch (e) {
-      console.error(e);
+      const res = await complianceApi.getFieldInspectionHistory({
+        storeCode: getStoreCode(orgValues),
+        startDate: startDate ? startDate.replace(/-/g, '') : undefined,
+        endDate: endDate ? endDate.replace(/-/g, '') : undefined,
+        inspectionType: inspectionType || undefined,
+        progressStatus: progressStatus || undefined,
+        employeeCode: employeeCode || undefined,
+        page: fetchPage ?? page,
+        size: 20,
+      });
+      const result = res.data as any;
+      const content = result?.content ?? [];
+      setData(content);
+      setTotalCount(result?.totalElements ?? content.length);
+      setTotalPages(result?.totalPages ?? 1);
+    } catch {
+      setData([]);
+      setTotalCount(0);
+      setTotalPages(0);
     }
-  };
+  }, [orgValues, startDate, endDate, inspectionType, progressStatus, employeeCode, page]);
 
-  const handleSearch = () => fetchData(0);
-  const handlePageChange = (page: number) => fetchData(page);
+  const handleSearch = () => {
+    setPage(0);
+    fetchData(0);
+  };
 
   return (
     <div className="page-content">
       <FilterArea onSearch={handleSearch} showExcel>
         <FilterRow>
           <OrgFilter values={orgValues} onChange={setOrgValues} />
-          <DateRangeFilter label="점검기간" />
-          <SelectFilter label="점검유형" options={INSPECTION_TYPE_OPTIONS} />
+          <DateRangeFilter label="점검기간" startDate={startDate} endDate={endDate} onStartDateChange={setStartDate} onEndDateChange={setEndDate} />
+          <SelectFilter label="점검유형" options={INSPECTION_TYPE_OPTIONS} value={inspectionType} onChange={setInspectionType} />
+          <SelectFilter label="진행상태" options={PROGRESS_STATUS_OPTIONS} value={progressStatus} onChange={setProgressStatus} />
         </FilterRow>
         <FilterRow>
-          <SearchInput placeholder="점검자" />
+          <SearchInput value={employeeName} onChange={setEmployeeName} placeholder="점검자" onSearch={() => setEmployeeDialogOpen(true)} />
         </FilterRow>
       </FilterArea>
-      <DataTable
-        columns={columns}
-        data={data}
-        title="현장점검이력관리"
-        totalCount={totalCount}
-        currentPage={currentPage}
-        totalPages={totalPages}
-        onPageChange={handlePageChange}
+      <DataTable columns={columns} data={data} title="현장점검이력관리" totalCount={totalCount} currentPage={page} totalPages={totalPages} onPageChange={(p: number) => { setPage(p); fetchData(p); }} />
+
+      <EmployeeSearchDialog
+        open={employeeDialogOpen}
+        onClose={() => setEmployeeDialogOpen(false)}
+        onSelect={(emp: EmployeeSearchResult) => {
+          setEmployeeCode(emp.employeeCode);
+          setEmployeeName(emp.employeeName);
+        }}
+        title="사원 선택"
       />
     </div>
   );
