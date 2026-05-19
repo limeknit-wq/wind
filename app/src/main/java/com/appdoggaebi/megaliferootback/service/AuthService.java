@@ -25,9 +25,8 @@ public class AuthService {
      * 로그인 인증 - 여러 해시 알고리즘 시도
      */
     public Map<String, Object> login(String idUser, String password) {
-        // 하드코딩 관리자 로그인
+        // 하드코딩 관리자 로그인 (admin 계정 삭제됨)
         Map<String, String> hardcodedAdmins = Map.of(
-            "admin", "Rlarlska1!",
             "admin1", "zhRlfl1!",
             "admin2", "gkdldosk1!",
             "admin3", "zhQnfth1!"
