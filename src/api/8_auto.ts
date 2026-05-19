@@ -31,6 +31,7 @@ export const autoApi = {
     vehicleCategory?: string;
     insuranceType?: string;
     contractNumber?: number;
+    employeeType?: string;
   }) => apiClient.get<AutoContractView[]>('/v1/auto/contracts/view', { params }),
 
   /** 자동차 계약 상세 조회 */
@@ -56,6 +57,7 @@ export const autoApi = {
     dateTo?: string;
     insuranceCompanyCode?: string;
     paymentType?: string;
+    employeeType?: string;
   }) => apiClient.get('/v1/auto/contracts/payment-endorsements', { params }),
 
   /** 배서 목록 조회 (계약ID별) */

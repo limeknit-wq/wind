@@ -1,12 +1,9 @@
-
-import { useState, useEffect, useCallback} from 'react';
+import { useState, useCallback } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
-import { OrgFilter, DateRangeFilter, SelectFilter, SearchInput , getStoreCode } from '../../../../components/shared/FilterField';
+import { OrgFilter, MonthFilter, SearchInput, getStoreCode } from '../../../../components/shared/FilterField';
 import { complianceApi } from '../../../../api/7_compliance';
-import { ALL_INSURANCE_OPTIONS } from '../../../../constants/options';
-
 import EmployeeSearchDialog from '../../../../components/shared/EmployeeSearchDialog';
 import type { EmployeeSearchResult } from '../../../../components/shared/EmployeeSearchDialog';
 
@@ -35,17 +32,22 @@ const columns = [
 
 export default function SelfContract() {
   const [orgValues, setOrgValues] = useState<string[]>(['', '', '', '', '']);
+  const [baseMonth, setBaseMonth] = useState('2022-01');
+  const [employeeCode, setEmployeeCode] = useState('');
+  const [employeeName, setEmployeeName] = useState('');
   const [employeeDialogOpen, setEmployeeDialogOpen] = useState(false);
+
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
   const [page, setPage] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
-  const [insuranceCompany, setInsuranceCompany] = useState('ISR101');
 
   const fetchData = useCallback(async (fetchPage?: number) => {
     try {
       const res = await complianceApi.getSelfContracts({
-      storeCode: getStoreCode(orgValues),
+        storeCode: getStoreCode(orgValues),
+        baseMonth: baseMonth ? baseMonth.replace('-', '') : undefined,
+        employeeCode: employeeCode || undefined,
         page: fetchPage ?? page,
         size: 20,
       });
@@ -59,11 +61,7 @@ export default function SelfContract() {
       setTotalCount(0);
       setTotalPages(0);
     }
-  }, [page]);
-
-  useEffect(() => {
-    fetchData();
-  }, [fetchData]);
+  }, [orgValues, baseMonth, employeeCode, page]);
 
   const handleSearch = () => {
     setPage(0);
@@ -75,14 +73,13 @@ export default function SelfContract() {
       <FilterArea onSearch={handleSearch} showExcel>
         <FilterRow>
           <OrgFilter values={orgValues} onChange={setOrgValues} />
-          <DateRangeFilter label="조회기간" />
-          <SelectFilter label="보험사" options={ALL_INSURANCE_OPTIONS} value={insuranceCompany} onChange={setInsuranceCompany} />
+          <MonthFilter label="기준년월" value={baseMonth} onChange={setBaseMonth} />
         </FilterRow>
         <FilterRow>
-          <SearchInput placeholder="사원명" onSearch={() => setEmployeeDialogOpen(true)} />
+          <SearchInput value={employeeName} onChange={setEmployeeName} placeholder="사원명" onSearch={() => setEmployeeDialogOpen(true)} />
         </FilterRow>
       </FilterArea>
-      <DataTable columns={columns} data={data} title="자기계약" totalCount={totalCount} currentPage={page} totalPages={totalPages} onPageChange={(p: number) => { setPage(p); }} />
+      <DataTable columns={columns} data={data} title="자기계약" totalCount={totalCount} currentPage={page} totalPages={totalPages} onPageChange={(p: number) => { setPage(p); fetchData(p); }} />
 
       <EmployeeSearchDialog
         open={employeeDialogOpen}

@@ -84,6 +84,7 @@ export default function AutoContractRegister() {
       contractDateFrom: startDate?.replace(/-/g, '') || undefined,
       contractDateTo: endDate?.replace(/-/g, '') || undefined,
       insuranceCompanyCode: insurerCode || undefined,
+      employeeType: fcType || undefined,
       ...(searchValue ? { [searchType]: searchValue } : {}),
     }).then((res) => {
       const result = res.data as any;

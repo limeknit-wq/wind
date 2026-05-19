@@ -76,6 +76,7 @@ export default function PaymentEndorsement() {
       dateTo: endDate?.replace(/-/g, '') || undefined,
       insuranceCompanyCode: insurerCode || undefined,
       paymentType: paymentType || undefined,
+      employeeType: fcType || undefined,
     }).then((res) => {
       const result = res.data as any;
       const items = Array.isArray(result) ? result : (result.content ?? []);

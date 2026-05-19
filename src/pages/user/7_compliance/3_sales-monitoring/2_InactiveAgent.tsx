@@ -1,13 +1,21 @@
-
-import { useState, useEffect, useCallback} from 'react';
+import { useState, useCallback } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
-import { OrgFilter, DateRangeFilter, SearchInput , getStoreCode } from '../../../../components/shared/FilterField';
+import { OrgFilter, MonthFilter, SelectFilter, SearchInput, getStoreCode } from '../../../../components/shared/FilterField';
 import { complianceApi } from '../../../../api/7_compliance';
-
 import EmployeeSearchDialog from '../../../../components/shared/EmployeeSearchDialog';
 import type { EmployeeSearchResult } from '../../../../components/shared/EmployeeSearchDialog';
+
+const PROGRESS_STATUS_OPTIONS = [
+  { value: '', label: '전체' },
+  { value: '본사승인제외', label: '본사승인제외' },
+  { value: '지점처리', label: '지점처리' },
+  { value: '사업단처리', label: '사업단처리' },
+  { value: '본사검토', label: '본사검토' },
+  { value: '본사승인', label: '본사승인' },
+  { value: '반려', label: '반려' },
+];
 
 const columns = [
   { key: 'baseMonth', label: '기준년월' },
@@ -32,7 +40,12 @@ const columns = [
 
 export default function InactiveAgent() {
   const [orgValues, setOrgValues] = useState<string[]>(['', '', '', '', '']);
+  const [baseMonth, setBaseMonth] = useState('2022-01');
+  const [progressStatus, setProgressStatus] = useState('');
+  const [employeeCode, setEmployeeCode] = useState('');
+  const [employeeName, setEmployeeName] = useState('');
   const [employeeDialogOpen, setEmployeeDialogOpen] = useState(false);
+
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
   const [page, setPage] = useState(0);
@@ -41,7 +54,10 @@ export default function InactiveAgent() {
   const fetchData = useCallback(async (fetchPage?: number) => {
     try {
       const res = await complianceApi.getInactiveAgents({
-      storeCode: getStoreCode(orgValues),
+        storeCode: getStoreCode(orgValues),
+        baseMonth: baseMonth ? baseMonth.replace('-', '') : undefined,
+        progressStatus: progressStatus || undefined,
+        employeeCode: employeeCode || undefined,
         page: fetchPage ?? page,
         size: 20,
       });
@@ -55,11 +71,7 @@ export default function InactiveAgent() {
       setTotalCount(0);
       setTotalPages(0);
     }
-  }, [page]);
-
-  useEffect(() => {
-    fetchData();
-  }, [fetchData]);
+  }, [orgValues, baseMonth, progressStatus, employeeCode, page]);
 
   const handleSearch = () => {
     setPage(0);
@@ -71,13 +83,14 @@ export default function InactiveAgent() {
       <FilterArea onSearch={handleSearch} showExcel>
         <FilterRow>
           <OrgFilter values={orgValues} onChange={setOrgValues} />
-          <DateRangeFilter label="조회기간" />
+          <MonthFilter label="기준년월" value={baseMonth} onChange={setBaseMonth} />
+          <SelectFilter label="진행상태" options={PROGRESS_STATUS_OPTIONS} value={progressStatus} onChange={setProgressStatus} />
         </FilterRow>
         <FilterRow>
-          <SearchInput placeholder="사원명" onSearch={() => setEmployeeDialogOpen(true)} />
+          <SearchInput value={employeeName} onChange={setEmployeeName} placeholder="사원명" onSearch={() => setEmployeeDialogOpen(true)} />
         </FilterRow>
       </FilterArea>
-      <DataTable columns={columns} data={data} title="비가동자" totalCount={totalCount} currentPage={page} totalPages={totalPages} onPageChange={(p: number) => { setPage(p); }} />
+      <DataTable columns={columns} data={data} title="비가동자" totalCount={totalCount} currentPage={page} totalPages={totalPages} onPageChange={(p: number) => { setPage(p); fetchData(p); }} />
 
       <EmployeeSearchDialog
         open={employeeDialogOpen}
