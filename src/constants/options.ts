@@ -62,13 +62,15 @@ export const CONTRACT_STATUS_OPTIONS = [
   { label: '-전체-', value: '' },
   { label: '정상', value: 'C01' },
   { label: '청약철회', value: 'C02' },
-  { label: '해지', value: 'C04' },
-  { label: '미결', value: 'C05' },
-  { label: '반송', value: 'C06' },
+  { label: '반송', value: 'C04' },
+  { label: '해지', value: 'C05' },
   { label: '실효', value: 'C07' },
   { label: '해약', value: 'C08' },
   { label: '소멸', value: 'C09' },
-  { label: '휴면', value: 'C11' },
+  { label: '휴면', value: 'C10' },
+  { label: '민원해지', value: 'C11' },
+  { label: '품보해지', value: 'C12' },
+  { label: '기타', value: 'C99' },
 ];
 
 // ────────────────────────────────────────

@@ -14,6 +14,7 @@ const CATEGORY_OPTIONS = [
 ];
 
 const columns = [
+  { key: '_no', label: 'NO', width: 45 },
   { key: 'category', label: '구분', width: 80 },
   { key: 'categoryDetail', label: '구분상세', width: 100 },
   { key: 'categoryDetail2', label: '구분상세2', width: 80 },
@@ -68,6 +69,7 @@ export default function BuItEquipment() {
     { label: '-전체-', value: '' },
     { label: '사용중', value: '사용중' },
     { label: '미사용', value: '미사용' },
+    { label: '반납', value: '반납' },
     { label: '분실', value: '분실' },
     { label: '폐기', value: '폐기' },
     { label: '기타', value: '기타' },
@@ -105,8 +107,12 @@ export default function BuItEquipment() {
     }).then((res) => {
       const result = res.data as any;
       const items = result.content ?? result;
-      const mapped = (Array.isArray(items) ? items : []).map((row: any) => ({
+      const mapped = (Array.isArray(items) ? items : []).map((row: any, idx: number) => ({
         ...row,
+        _no: idx + 1,
+        purchaseYearMonth: row.purchaseYearMonth && row.purchaseYearMonth.length === 6
+          ? `${row.purchaseYearMonth.slice(0, 4)}-${row.purchaseYearMonth.slice(4, 6)}`
+          : row.purchaseYearMonth ?? '',
         registerDate: row.registerDate?.slice(0, 10) ?? '',
         modifyDate: row.modifyDate?.slice(0, 10) ?? '',
       }));

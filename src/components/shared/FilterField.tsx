@@ -302,9 +302,39 @@ interface MonthFilterProps {
   label: string;
   value?: string;
   onChange?: (value: string) => void;
+  showQuickButtons?: boolean;
+  quickButtons?: string[];
 }
 
-export function MonthFilter({ label, value = '', onChange }: MonthFilterProps) {
+function getMonthValue(offset: number): string {
+  const now = new Date();
+  const d = new Date(now.getFullYear(), now.getMonth() + offset, 1);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  return `${y}-${m}`;
+}
+
+export function MonthFilter({ label, value = '', onChange, showQuickButtons = false, quickButtons }: MonthFilterProps) {
+  const [activeQuick, setActiveQuick] = useState<string>('');
+  const btnLabels = quickButtons || ['당월', '전월', '전전월'];
+
+  const handleQuick = (type: string) => {
+    setActiveQuick(type);
+    switch (type) {
+      case '당월':
+        onChange?.(getMonthValue(0));
+        break;
+      case '전월':
+        onChange?.(getMonthValue(-1));
+        break;
+      case '전전월':
+        onChange?.(getMonthValue(-2));
+        break;
+      default:
+        break;
+    }
+  };
+
   return (
     <>
       <span className="filter-label">{label}</span>
@@ -313,8 +343,25 @@ export function MonthFilter({ label, value = '', onChange }: MonthFilterProps) {
         className="filter-date"
         value={value}
         max="9999-12"
-        onChange={(e) => onChange?.(e.target.value)}
+        onChange={(e) => {
+          setActiveQuick('');
+          onChange?.(e.target.value);
+        }}
       />
+      {showQuickButtons && (
+        <div className="filter-quick-btns">
+          {btnLabels.map((btnLabel) => (
+            <button
+              key={btnLabel}
+              type="button"
+              className={`filter-quick-btn${activeQuick === btnLabel ? ' active' : ''}`}
+              onClick={() => handleQuick(btnLabel)}
+            >
+              {btnLabel}
+            </button>
+          ))}
+        </div>
+      )}
     </>
   );
 }

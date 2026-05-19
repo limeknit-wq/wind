@@ -12,6 +12,7 @@ import {
   ALL_INSURANCE_OPTIONS, LIFE_INSURANCE_OPTIONS, NON_LIFE_INSURANCE_OPTIONS,
   CONTRACT_STATUS_OPTIONS, EMPLOYEE_STATUS_OPTIONS, PAYMENT_CYCLE_OPTIONS,
 } from '../../../../constants/options';
+import { exportToExcel, exportToCsv, flattenColumns } from '../../../../utils/exportUtils';
 
 const PRODUCT_TYPE_OPTIONS = [
   { label: '-전체-', value: '' },
@@ -154,9 +155,18 @@ export default function MonthlyPerformance() {
     fetchData();
   };
 
+  const handleCsvDownload = () => {
+    const flatCols = flattenColumns(columns);
+    exportToCsv(flatData, flatCols, '월별업적현황');
+  };
+  const handleExcelDownload = () => {
+    const flatCols = flattenColumns(columns);
+    exportToExcel(flatData, flatCols, '월별업적현황');
+  };
+
   return (
     <div className="page-content">
-      <FilterArea onSearch={handleSearch} showExcel showCsv>
+      <FilterArea onSearch={handleSearch} showExcel showCsv onCsvDownload={handleCsvDownload} onExcelDownload={handleExcelDownload}>
         <FilterRow>
           <OrgFilter values={orgValues} onChange={setOrgValues} />
         </FilterRow>

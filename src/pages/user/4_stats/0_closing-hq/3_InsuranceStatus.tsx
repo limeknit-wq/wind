@@ -14,6 +14,7 @@ import {
   ALL_INSURANCE_OPTIONS, LIFE_INSURANCE_OPTIONS, NON_LIFE_INSURANCE_OPTIONS,
   CONTRACT_STATUS_OPTIONS, EMPLOYEE_STATUS_OPTIONS, PAYMENT_CYCLE_OPTIONS,
 } from '../../../../constants/options';
+import { exportToExcel, exportToCsv, flattenColumns } from '../../../../utils/exportUtils';
 
 const ORG_LEVEL_OPTIONS = [
   { label: '사업단', value: '사업단' },
@@ -113,12 +114,26 @@ export default function InsuranceStatus() {
   const [employeeDialogOpen, setEmployeeDialogOpen] = useState(false);
   const [includeSubOrg, setIncludeSubOrg] = useState(false);
 
-  // 보험사 필터에 따라 고정 보험사 컬럼 결정 (MegaNet: 항상 전체 보험사 컬럼 표시)
+  const [hideEmptyColumns, setHideEmptyColumns] = useState(true);
+
+  // 보험사 필터에 따라 고정 보험사 컬럼 결정 + 실적없는 보험사 컬럼 숨기기
   const isrColumns = useMemo(() => {
     let codes: string[];
     if (insurerType === '생보') codes = LIFE_ISR_ORDER;
     else if (insurerType === '손보') codes = NON_LIFE_ISR_ORDER;
     else codes = ISR_DISPLAY_ORDER;
+
+    // 실적 있는 보험사만 필터링
+    if (hideEmptyColumns && flatData.length > 0) {
+      codes = codes.filter((code) => {
+        const countKey = `isr_${code}_count`;
+        const premiumKey = `isr_${code}_firstPremium`;
+        return flatData.some((row) =>
+          (row[countKey] && row[countKey] > 0) || (row[premiumKey] && row[premiumKey] > 0)
+        );
+      });
+    }
+
     return codes.map((code) => ({
       key: `isr_${code}`,
       label: INSURANCE_COMPANY_NAMES[code] || code,
@@ -129,7 +144,7 @@ export default function InsuranceStatus() {
         { key: `isr_${code}_converted`, label: '환산1', width: 70, align: 'right' as const },
       ],
     }));
-  }, [insurerType]);
+  }, [insurerType, hideEmptyColumns, flatData]);
 
   // orgLevel에 따라 동적 조직 컬럼 + 생보합계 + 고정 보험사 컬럼
   const columns = useMemo(() => {
@@ -218,9 +233,18 @@ export default function InsuranceStatus() {
     fetchData();
   };
 
+  const handleCsvDownload = () => {
+    const flatCols = flattenColumns(columns);
+    exportToCsv(filteredData, flatCols, '보험사별현황');
+  };
+  const handleExcelDownload = () => {
+    const flatCols = flattenColumns(columns);
+    exportToExcel(filteredData, flatCols, '보험사별현황');
+  };
+
   return (
     <div className="page-content">
-      <FilterArea onSearch={handleSearch} showExcel showCsv>
+      <FilterArea onSearch={handleSearch} showExcel showCsv onCsvDownload={handleCsvDownload} onExcelDownload={handleExcelDownload}>
         <FilterRow>
           <OrgFilter values={orgValues} onChange={setOrgValues} />
         </FilterRow>
@@ -252,6 +276,7 @@ export default function InsuranceStatus() {
             placeholder="사번"
           />
           <CheckboxFilter label="" checked={includeSubOrg} onChange={setIncludeSubOrg} text="조직명포함(엑셀다운)" />
+          <CheckboxFilter label="" checked={hideEmptyColumns} onChange={setHideEmptyColumns} text="빈 컬럼 숨기기" />
         </FilterRow>
       </FilterArea>
 

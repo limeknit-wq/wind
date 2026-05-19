@@ -5,6 +5,7 @@ import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
 import { OrgFilter, MonthFilter, RadioFilter, getStoreCode } from '../../../../components/shared/FilterField';
+import { exportToExcel, exportToCsv, flattenColumns } from '../../../../utils/exportUtils';
 
 const RANKING_CONDITION_OPTIONS = [
   { label: '건수', value: '건수' },
@@ -120,12 +121,21 @@ export default function InsuranceRank() {
     };
   }, [data]);
 
+  const handleCsvDownload = () => {
+    const flatCols = flattenColumns(rankingColumns);
+    exportToCsv([...lifeData, ...nonLifeData], flatCols, '보험사별_실적순위');
+  };
+  const handleExcelDownload = () => {
+    const flatCols = flattenColumns(rankingColumns);
+    exportToExcel([...lifeData, ...nonLifeData], flatCols, '보험사별_실적순위');
+  };
+
   return (
     <div className="page-content">
-      <FilterArea onSearch={fetchData} showExcel showCsv>
+      <FilterArea onSearch={fetchData} showExcel showCsv onCsvDownload={handleCsvDownload} onExcelDownload={handleExcelDownload}>
         <FilterRow>
           <OrgFilter values={orgValues} onChange={setOrgValues} />
-          <MonthFilter label="조회년월" value={performanceMonth} onChange={setPerformanceMonth} />
+          <MonthFilter label="조회년월" value={performanceMonth} onChange={setPerformanceMonth} showQuickButtons />
           <RadioFilter label="순위조건" name="rankingCondition" value={rankingCondition} onChange={setRankingCondition} options={RANKING_CONDITION_OPTIONS} />
         </FilterRow>
       </FilterArea>

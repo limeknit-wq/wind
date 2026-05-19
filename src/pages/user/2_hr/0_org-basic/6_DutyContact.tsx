@@ -65,7 +65,15 @@ export default function DutyContact() {
     apiCall.then((res) => {
       const result = res.data as any;
       const items = result.content ?? result;
-      setData(Array.isArray(items) ? items : []);
+      const mapped = (Array.isArray(items) ? items : []).map((row: any) => ({
+        ...row,
+        modifyDate: row.modifyDate
+          ? (row.modifyDate.length === 8
+              ? `${row.modifyDate.slice(0, 4)}-${row.modifyDate.slice(4, 6)}-${row.modifyDate.slice(6, 8)}`
+              : row.modifyDate.slice(0, 10))
+          : '',
+      }));
+      setData(mapped);
     });
   };
 

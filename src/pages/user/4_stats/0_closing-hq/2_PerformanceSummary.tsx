@@ -14,6 +14,7 @@ import {
   ALL_INSURANCE_OPTIONS, LIFE_INSURANCE_OPTIONS, NON_LIFE_INSURANCE_OPTIONS,
   CONTRACT_STATUS_OPTIONS, EMPLOYEE_STATUS_OPTIONS,
 } from '../../../../constants/options';
+import { exportToExcel, exportToCsv, flattenColumns } from '../../../../utils/exportUtils';
 
 const ORG_LEVEL_OPTIONS = [
   { label: '사업단', value: '사업단' },
@@ -220,9 +221,18 @@ export default function PerformanceSummary() {
     fetchData();
   };
 
+  const handleCsvDownload = () => {
+    const flatCols = flattenColumns(columns);
+    exportToCsv(filteredData, flatCols, '업적총괄');
+  };
+  const handleExcelDownload = () => {
+    const flatCols = flattenColumns(columns);
+    exportToExcel(filteredData, flatCols, '업적총괄');
+  };
+
   return (
     <div className="page-content">
-      <FilterArea onSearch={handleSearch} showExcel showCsv>
+      <FilterArea onSearch={handleSearch} showExcel showCsv onCsvDownload={handleCsvDownload} onExcelDownload={handleExcelDownload}>
         <FilterRow>
           <OrgFilter values={orgValues} onChange={setOrgValues} />
         </FilterRow>

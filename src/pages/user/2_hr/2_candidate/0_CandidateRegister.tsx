@@ -2,17 +2,11 @@ import { useState } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
-import { OrgFilter, DateRangeFilter, SelectFilter, TextFilter, SearchInput, getStoreCode } from '../../../../components/shared/FilterField';
+import { OrgFilter, DateRangeFilter, SelectFilter, SearchInput, TextFilter, CheckboxFilter, getStoreCode } from '../../../../components/shared/FilterField';
 import { hrApi } from '../../../../api/2_hr';
 
 import EmployeeSearchDialog from '../../../../components/shared/EmployeeSearchDialog';
 import type { EmployeeSearchResult } from '../../../../components/shared/EmployeeSearchDialog';
-
-const JOIN_TYPE_OPTIONS = [
-  { label: '전체', value: '' },
-  { label: '신규', value: '0' },
-  { label: '재위촉', value: '1' },
-];
 
 const BU_STATUS_OPTIONS = [
   { label: '전체', value: '' },
@@ -27,12 +21,26 @@ const HQ_STATUS_OPTIONS = [
   { label: '본사반려', value: '본사반려' },
 ];
 
+/** 직급코드 → 직급명 */
+const RANK_MAP: Record<string, string> = {
+  FC: 'FC', OM: 'OM', SM: 'SM', FM: 'FM', TM: 'TM', BM: 'BM',
+};
+
+/** 재직구분코드 → 한글명 */
+const EMPLOYMENT_TYPE_MAP: Record<string, string> = {
+  '001': '재직', '100': '후보자', '002': '퇴직', '003': '휴직',
+  재직: '재직', 퇴직: '퇴직', 후보자: '후보자',
+};
+
 const columns = [
+  { key: '_no', label: 'NO', width: 45 },
   { key: 'requestDate', label: '신청일자', width: 90 },
   { key: 'g_basic', label: '후보자 기본정보', children: [
     { key: 'businessUnitName', label: '사업단', width: 100 },
     { key: 'headquartersName', label: '본부', width: 80 },
     { key: 'branchName', label: '지점', width: 80 },
+    { key: 'centerName', label: '센터', width: 80 },
+    { key: 'teamName', label: '팀', width: 80 },
     { key: 'name', label: '후보자명', width: 80 },
     { key: 'employeeCode', label: '사원코드', width: 80 },
     { key: 'residentNumber', label: '주민번호', width: 110 },
@@ -77,23 +85,34 @@ export default function CandidateRegister() {
   const [orgValues, setOrgValues] = useState<string[]>(['0000000010', '', '', '', '']);
   const [startDate, setStartDate] = useState('2022-01-01');
   const [endDate, setEndDate] = useState('2022-01-31');
-  const [joinType, setJoinType] = useState('');
   const [buStatus, setBuStatus] = useState('');
   const [hqStatus, setHqStatus] = useState('');
   const [searchCode, setSearchCode] = useState('');
   const [searchName, setSearchName] = useState('');
+  const [excludeHqApproval, setExcludeHqApproval] = useState(false);
 
   const fetchData = (page = 0) => {
     hrApi.getCandidates({
       storeCode: getStoreCode(orgValues),
       startDate: startDate ? startDate.replace(/-/g, '') : undefined,
       endDate: endDate ? endDate.replace(/-/g, '') : undefined,
+      buProgressStatus: buStatus || undefined,
+      hqProgressStatus: hqStatus || undefined,
+      employeeCode: searchCode || undefined,
+      employeeName: searchName || undefined,
+      excludeHqApproval: excludeHqApproval ? 'Y' : undefined,
       page,
       size: 100,
     }).then((res) => {
       const result = res.data as any;
       const items = result.content ?? result;
-      setData(Array.isArray(items) ? items : []);
+      const mapped = (Array.isArray(items) ? items : []).map((row: any, idx: number) => ({
+        ...row,
+        _no: page * 100 + idx + 1,
+        positionGradeCode: RANK_MAP[row.positionGradeCode] ?? row.positionGradeCode ?? '',
+        employmentType: EMPLOYMENT_TYPE_MAP[row.employmentType] ?? row.employmentType ?? '',
+      }));
+      setData(mapped);
       setTotalCount(result.totalElements ?? (Array.isArray(items) ? items.length : 0));
       setTotalPages(result.totalPages ?? 1);
       setCurrentPage(page);
@@ -108,12 +127,12 @@ export default function CandidateRegister() {
         </FilterRow>
         <FilterRow>
           <DateRangeFilter label="신청일자" startDate={startDate} endDate={endDate} onStartDateChange={setStartDate} onEndDateChange={setEndDate} />
-          <SelectFilter label="입사구분" value={joinType} onChange={setJoinType} options={JOIN_TYPE_OPTIONS} width={90} />
         </FilterRow>
         <FilterRow>
           <SelectFilter label="승인상태" value={buStatus} onChange={setBuStatus} options={BU_STATUS_OPTIONS} width={110} />
           <SelectFilter label="" value={hqStatus} onChange={setHqStatus} options={HQ_STATUS_OPTIONS} width={100} />
-          <SearchInput value={searchCode} onChange={setSearchCode} placeholder="사원" onSearch={() => setEmployeeDialogOpen(true)} />
+          <CheckboxFilter label="" checked={excludeHqApproval} onChange={setExcludeHqApproval} text="본사승인제외" />
+          <SearchInput value={searchCode} onChange={setSearchCode} placeholder="사번/성명" onSearch={() => setEmployeeDialogOpen(true)} />
           <TextFilter label="" value={searchName} onChange={setSearchName} width={100} placeholder="사원명" />
         </FilterRow>
       </FilterArea>

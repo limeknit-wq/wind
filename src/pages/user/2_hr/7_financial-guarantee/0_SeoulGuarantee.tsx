@@ -2,7 +2,7 @@ import { useState } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
-import { OrgFilter, SelectFilter, TextFilter, DateRangeFilter, SearchInput, getStoreCode } from '../../../../components/shared/FilterField';
+import { OrgFilter, SelectFilter, TextFilter, DateRangeFilter, MonthFilter, SearchInput, CheckboxFilter, getStoreCode } from '../../../../components/shared/FilterField';
 import { hrApi } from '../../../../api/2_hr';
 
 import EmployeeSearchDialog from '../../../../components/shared/EmployeeSearchDialog';
@@ -139,6 +139,9 @@ export default function SeoulGuarantee() {
   const [enrollmentMethod, setEnrollmentMethod] = useState('');
   const [reviewStatus, setReviewStatus] = useState('');
   const [employeeName, setEmployeeName] = useState('');
+  const [renewalTarget, setRenewalTarget] = useState('');
+  const [useRenewalTarget, setUseRenewalTarget] = useState(false);
+  const [billBaseMonth, setBillBaseMonth] = useState('');
   const [employeeDialogOpen, setEmployeeDialogOpen] = useState(false);
 
   const getTabIndex = () => {
@@ -160,6 +163,8 @@ export default function SeoulGuarantee() {
       enrollmentMethod: enrollmentMethod || undefined,
       status: reviewStatus || undefined,
       employeeName: employeeName || undefined,
+      renewalTarget: useRenewalTarget && renewalTarget ? renewalTarget.replace(/-/g, '') : undefined,
+      billBaseMonth: billBaseMonth ? billBaseMonth.replace(/-/g, '') : undefined,
     }).then((res) => {
       const result = res.data as any;
       const list = result.content ?? result;
@@ -204,6 +209,17 @@ export default function SeoulGuarantee() {
           <SelectFilter label="가입방식" value={enrollmentMethod} onChange={setEnrollmentMethod} options={ENROLLMENT_METHOD_OPTIONS} />
           <SearchInput value={employeeName} onChange={setEmployeeName} placeholder="사원명" onSearch={() => setEmployeeDialogOpen(true)} />
         </FilterRow>
+        {(activeSubTab === '가입현황' || activeSubTab === '보증청구') && (
+          <FilterRow>
+            <CheckboxFilter label="갱신대상" checked={useRenewalTarget} onChange={setUseRenewalTarget} text="사용" />
+            {useRenewalTarget && (
+              <MonthFilter label="" value={renewalTarget} onChange={setRenewalTarget} />
+            )}
+            {activeSubTab === '보증청구' && (
+              <MonthFilter label="청구기준년월" value={billBaseMonth} onChange={setBillBaseMonth} />
+            )}
+          </FilterRow>
+        )}
       </FilterArea>
 
       <div className="sub-tabs">

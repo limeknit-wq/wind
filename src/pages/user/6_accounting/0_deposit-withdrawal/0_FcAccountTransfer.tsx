@@ -41,6 +41,7 @@ export default function FcAccountTransfer() {
   const [holdStatus, setHoldStatus] = useState('');
   const [excludeRetired, setExcludeRetired] = useState(true);
   const [employeeName, setEmployeeName] = useState('');
+  const [employeeCode, setEmployeeCode] = useState('');
 
   const fetchData = () => {
     accountingApi.getFcTransfer({
@@ -49,6 +50,7 @@ export default function FcAccountTransfer() {
       holdStatus: holdStatus || undefined,
       excludeRetired: excludeRetired ? 'Y' : undefined,
       employeeName: employeeName || undefined,
+      employeeCode: employeeCode || undefined,
     }).then((res) => {
       const result = res.data as any;
       const items = result.content ?? [];
@@ -65,7 +67,9 @@ export default function FcAccountTransfer() {
         </FilterRow>
         <FilterRow>
           <MonthFilter label="지급년월" value={performanceMonth} onChange={setPerformanceMonth} />
-          <span className="filter-label">사원</span>
+          <span className="filter-label">사원코드</span>
+          <SearchInput value={employeeCode} onChange={setEmployeeCode} placeholder="" />
+          <span className="filter-label">사원명</span>
           <SearchInput value={employeeName} onChange={setEmployeeName} placeholder="" />
           <CheckboxFilter label="퇴직자 제외" checked={excludeRetired} onChange={setExcludeRetired} />
           <SelectFilter label="보류여부" value={holdStatus} onChange={setHoldStatus} options={HOLD_STATUS_OPTIONS} />

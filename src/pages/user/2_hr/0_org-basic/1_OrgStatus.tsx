@@ -45,6 +45,14 @@ export default function OrgStatus() {
   const [includeClosed, setIncludeClosed] = useState(false);
   const [orgValues, setOrgValues] = useState<string[]>(['0000000010', '', '', '', '']);
 
+  /** "YYYYMMDD" → "YYYY-MM-DD" */
+  const fmtDate = (v?: string) => {
+    if (!v) return '';
+    const d = v.replace(/[^0-9]/g, '');
+    if (d.length === 8) return `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6, 8)}`;
+    return v;
+  };
+
   const fetchData = () => {
     hrApi.getStores({
       storeCode: getStoreCode(orgValues),
@@ -54,7 +62,16 @@ export default function OrgStatus() {
     }).then((res) => {
       const result = res.data as any;
       const items = result.content ?? result;
-      setData(Array.isArray(items) ? items : []);
+      const mapped = (Array.isArray(items) ? items : []).map((row: any) => ({
+        ...row,
+        openDate: fmtDate(row.openDate),
+        closedDate: fmtDate(row.closedDate),
+        associationDeclarationDate: fmtDate(row.associationDeclarationDate),
+        associationCloseDate: fmtDate(row.associationCloseDate),
+        registerDate: row.registerDate?.slice(0, 10) ?? '',
+        modifyDate: row.modifyDate?.slice(0, 10) ?? '',
+      }));
+      setData(mapped);
       setTotalCount(result.totalElements ?? (Array.isArray(items) ? items.length : 0));
     });
   };

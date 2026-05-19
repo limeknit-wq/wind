@@ -161,6 +161,8 @@ export const hrApi = {
     category?: string;
     employeeCode?: string;
     employeeName?: string;
+    renewalTarget?: string;
+    billBaseMonth?: string;
   }) => apiClient.get('/v1/hr/generic/guarantees', { params }),
 
   /** 증명서발급 조회 */
@@ -365,6 +367,11 @@ export const hrApi = {
     storeCode?: string;
     startDate?: string;
     endDate?: string;
+    buProgressStatus?: string;
+    hqProgressStatus?: string;
+    employeeCode?: string;
+    employeeName?: string;
+    excludeHqApproval?: string;
     page?: number;
     size?: number;
   }) => apiClient.get('/v1/hr/generic/candidates', { params }),

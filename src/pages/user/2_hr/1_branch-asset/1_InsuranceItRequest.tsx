@@ -15,6 +15,7 @@ const REQUEST_TYPE_OPTIONS = [
 ];
 
 const columns = [
+  { key: '_no', label: 'NO', width: 45 },
   { key: 'businessUnitName', label: '사업단', width: 100 },
   { key: 'headquartersName', label: '본부', width: 100 },
   { key: 'branchName', label: '지점', width: 100 },
@@ -60,7 +61,11 @@ export default function InsuranceItRequest() {
     }).then((res) => {
       const result = res.data as any;
       const items = result.content ?? result;
-      setData(Array.isArray(items) ? items : []);
+      const mapped = (Array.isArray(items) ? items : []).map((row: any, idx: number) => ({
+        ...row,
+        _no: idx + 1,
+      }));
+      setData(mapped);
     });
   };
 

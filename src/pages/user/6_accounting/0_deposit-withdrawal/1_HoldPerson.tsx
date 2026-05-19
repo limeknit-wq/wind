@@ -7,8 +7,8 @@ import { accountingApi } from '../../../../api/6_accounting';
 
 const HOLD_TYPE_OPTIONS = [
   { label: '-전체-', value: '' },
-  { label: '수수료보류', value: '수수료보류' },
-  { label: '시책보류', value: '시책보류' },
+  { label: '수수료보류', value: '01' },
+  { label: '시책보류', value: '02' },
 ];
 
 const columns = [

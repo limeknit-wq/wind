@@ -101,7 +101,6 @@ const orgChangeColumns = [
   { key: 'startYearMonth', label: '시작년월', width: 100 },
   { key: 'endYearMonth', label: '종료년월', width: 100 },
   { key: 'orgNameHistory', label: '조직명 (변경이력)', width: 200 },
-  { key: 'registerEmployeeName', label: '작업사원명', width: 100 },
 ];
 
 const orgRepColumns = [
@@ -325,8 +324,8 @@ export default function OrgCode() {
       { label: '지역', value: <FormInput value={regionDisplay} readOnly width={80} /> },
     ],
     [
-      { label: '전화번호', value: <FormInput value={raw?.phoneNumber || ''} readOnly width={120} /> },
-      { label: '팩스번호', value: <FormInput value={raw?.faxNumber || ''} readOnly width={120} /> },
+      { label: '전화번호', value: <FormInput value={formatPhone(raw?.phoneNumber)} readOnly width={120} /> },
+      { label: '팩스번호', value: <FormInput value={formatPhone(raw?.faxNumber)} readOnly width={120} /> },
       { label: '면적 ㎡', value: <FormInput value={raw?.floorArea || ''} readOnly width={120} /> },
     ],
     [

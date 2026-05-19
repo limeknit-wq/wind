@@ -11,6 +11,7 @@ import {
   ALL_INSURANCE_OPTIONS, LIFE_INSURANCE_OPTIONS, NON_LIFE_INSURANCE_OPTIONS,
   CONTRACT_STATUS_OPTIONS as SHARED_CONTRACT_STATUS_OPTIONS,
 } from '../../../../constants/options';
+import { exportToExcel, exportToCsv, flattenColumns } from '../../../../utils/exportUtils';
 
 const RANKING_TYPE_OPTIONS = [
   { label: '총건수', value: '총건수' },
@@ -159,9 +160,18 @@ export default function DeptRank() {
     fetchData();
   };
 
+  const handleCsvDownload = () => {
+    const flatCols = flattenColumns(columns);
+    exportToCsv(data, flatCols, '부문별업적순위');
+  };
+  const handleExcelDownload = () => {
+    const flatCols = flattenColumns(columns);
+    exportToExcel(data, flatCols, '부문별업적순위');
+  };
+
   return (
     <div className="page-content">
-      <FilterArea onSearch={handleSearch} showExcel showCsv>
+      <FilterArea onSearch={handleSearch} showExcel showCsv onCsvDownload={handleCsvDownload} onExcelDownload={handleExcelDownload}>
         <FilterRow>
           <OrgFilter values={orgValues} onChange={setOrgValues} />
         </FilterRow>

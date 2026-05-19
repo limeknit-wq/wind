@@ -11,6 +11,7 @@ import {
   CheckboxFilter, RadioFilter, SearchInput, getStoreCode,
 } from '../../../../components/shared/FilterField';
 import { ALL_INSURANCE_OPTIONS, LIFE_INSURANCE_OPTIONS, NON_LIFE_INSURANCE_OPTIONS } from '../../../../constants/options';
+import { exportToExcel, exportToCsv, flattenColumns } from '../../../../utils/exportUtils';
 
 const ORG_LEVEL_OPTIONS = [
   { label: '사업단', value: '사업단' },
@@ -193,15 +194,49 @@ export default function DailyReport() {
     return sums;
   }, [detailData]);
 
+  const handleRowClick = async (row: any) => {
+    const params: any = {
+      storeCode: getStoreCode(orgValues),
+      contractDateFrom: startDate || undefined,
+      contractDateTo: endDate || undefined,
+      paymentMethod: paymentMonthly ? '월납' : undefined,
+      contractType: contractType || undefined,
+      insurerType: insurerType || undefined,
+      insurerCode: insurerCode || undefined,
+      includeSubOrg: includeSubOrg ? 'Y' : undefined,
+    };
+    // FC 행 클릭 시 해당 사원코드로 필터
+    if (row.employeeCode) {
+      params.employeeCode = row.employeeCode;
+    }
+    try {
+      const res = await statsApi.getDailyReportDetail(params);
+      const list = extractList(res.data);
+      setDetailData(list);
+      setDetailTotalCount(list.length);
+    } catch (error) {
+      console.error('Failed to fetch daily report detail:', error);
+    }
+  };
+
   const handleSearch = () => {
     setDetailData([]);
     setDetailTotalCount(0);
     fetchData();
   };
 
+  const handleCsvDownload = () => {
+    const flatCols = flattenColumns(orgColumns);
+    exportToCsv(upperData, flatCols, '영업일보');
+  };
+  const handleExcelDownload = () => {
+    const flatCols = flattenColumns(orgColumns);
+    exportToExcel(upperData, flatCols, '영업일보');
+  };
+
   return (
     <div className="page-content">
-      <FilterArea onSearch={handleSearch} showExcel showCsv>
+      <FilterArea onSearch={handleSearch} showExcel showCsv onCsvDownload={handleCsvDownload} onExcelDownload={handleExcelDownload}>
         <FilterRow>
           <OrgFilter values={orgValues} onChange={setOrgValues} />
         </FilterRow>
@@ -241,6 +276,7 @@ export default function DailyReport() {
         data={upperData}
         title="영업일보(인별,조직)"
         totalCount={upperTotalCount}
+        onRowClick={(row) => handleRowClick(row)}
       />
       <DataTable
         columns={detailColumns}

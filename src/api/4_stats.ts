@@ -70,6 +70,7 @@ export const statsApi = {
     insurerType?: string;
     insurerCode?: string;
     employeeName?: string;
+    employeeCode?: string;
     includeSubOrg?: string;
   }) => apiClient.get<DailyReportDetail[]>('/v1/stats/daily-report/detail', { params }),
 

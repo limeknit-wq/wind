@@ -6,6 +6,27 @@ interface ExportColumn {
   label: string;
 }
 
+/** DataTable의 중첩 columns 구조를 평탄화 (그룹헤더의 children → leaf columns) */
+export function flattenColumns(columns: any[]): ExportColumn[] {
+  const result: ExportColumn[] = [];
+  for (const col of columns) {
+    if (col.children && Array.isArray(col.children)) {
+      for (const child of col.children) {
+        if (child.children && Array.isArray(child.children)) {
+          for (const gc of child.children) {
+            result.push({ key: gc.key, label: `${col.label}_${child.label}_${gc.label}` });
+          }
+        } else {
+          result.push({ key: child.key, label: `${col.label}_${child.label}` });
+        }
+      }
+    } else {
+      result.push({ key: col.key, label: col.label });
+    }
+  }
+  return result;
+}
+
 export function exportToExcel(
   data: Record<string, any>[],
   columns: ExportColumn[],

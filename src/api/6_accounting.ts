@@ -66,6 +66,7 @@ export const accountingApi = {
     storeCode?: string;
     baseMonth?: string;
     employeeCode?: string;
+    employeeName?: string;
     holdType?: string;
   }) => apiClient.get('/v1/accounting/hold-persons', { params }),
 
