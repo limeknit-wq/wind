@@ -81,6 +81,31 @@ public class CommissionSummaryEmployeeQdslRepository {
                 .where(conditions).fetch();
     }
 
+    /**
+     * 업적년월 범위 + 조직 필터 조회
+     */
+    public List<CommissionSummaryEmployee> searchByRange(
+            String startMonth,
+            String endMonth,
+            String employeeCode,
+            String headquartersCode,
+            String branchCode,
+            String subBranchCode,
+            String centerCode,
+            String teamCode) {
+
+        BooleanBuilder conditions = new BooleanBuilder()
+                .and(checkPerformanceMonthBetween(startMonth, endMonth))
+                .and(checkEmployeeCode(employeeCode))
+                .and(checkHeadquartersCode(headquartersCode))
+                .and(checkBranchCode(branchCode))
+                .and(checkSubBranchCode(subBranchCode))
+                .and(checkCenterCode(centerCode))
+                .and(checkTeamCode(teamCode));
+        return queryFactory.selectFrom(commissionSummaryEmployee)
+                .where(conditions).fetch();
+    }
+
     // ── private null-safe checks ──
 
     private BooleanExpression checkPerformanceMonth(String performanceMonth) {

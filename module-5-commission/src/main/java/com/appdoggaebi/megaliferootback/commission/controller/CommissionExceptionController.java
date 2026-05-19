@@ -23,13 +23,16 @@ public class CommissionExceptionController {
     @GetMapping
     public GenericPageResponse getExceptionProcessing(
             @RequestParam(required = false) String performanceMonth,
+            @RequestParam(required = false) String performanceMonthTo,
             @RequestParam(required = false) String storeCode,
             @RequestParam(required = false) String collectionEmployee,
+            @RequestParam(required = false) String processingEmployee,
             @RequestParam(required = false) String insuranceCompanyCode,
             @RequestParam(required = false) String paymentDeductionItem,
             @RequestParam(required = false) String exceptionType) {
 
         String month = (performanceMonth != null && !performanceMonth.isEmpty()) ? performanceMonth : null;
+        String monthTo = (performanceMonthTo != null && !performanceMonthTo.isEmpty()) ? performanceMonthTo : null;
 
         // 조직 필터: SY_마감_사원마스터 기반 사원코드 Set → DB 레벨 필터
         Set<String> orgEmployeeCodes = null;
@@ -40,7 +43,7 @@ public class CommissionExceptionController {
         List<Map<String, Object>> results = new ArrayList<>();
 
         // 지급 데이터
-        var payments = paymentRepository.search(month, collectionEmployee, orgEmployeeCodes);
+        var payments = paymentRepository.search(month, monthTo, collectionEmployee, processingEmployee, orgEmployeeCodes);
         for (var p : payments) {
             Map<String, Object> row = new LinkedHashMap<>();
             row.put("category", "지급");
@@ -55,7 +58,7 @@ public class CommissionExceptionController {
         }
 
         // 수입 데이터
-        var incomes = incomeRepository.search(month, collectionEmployee,
+        var incomes = incomeRepository.search(month, monthTo, collectionEmployee,
                 insuranceCompanyCode, paymentDeductionItem, exceptionType, orgEmployeeCodes);
         for (var i : incomes) {
             Map<String, Object> row = new LinkedHashMap<>();

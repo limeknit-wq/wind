@@ -447,12 +447,14 @@ public class OrganizationService implements OrgFilterService {
         ResponseStoreChangeHistoryPage response = new ResponseStoreChangeHistoryPage();
         try {
             List<Dto1_StoreChangeHistory> dtos = storeChangeHistoryRepository.findByStoreCodeOrderByColUnnamedAsc(storeCode).stream().map(Dto1_StoreChangeHistory::new).toList();
-            // 조직코드 → 조직명 enrichment
+            // 조직코드 → 조직명 enrichment (사업단/본부/지사/지점/센터/팀)
             Set<String> orgCodes = new HashSet<>();
             for (Dto1_StoreChangeHistory dto : dtos) {
                 if (StringUtils.hasText(dto.getBusinessUnitCode())) orgCodes.add(dto.getBusinessUnitCode());
                 if (StringUtils.hasText(dto.getHeadquartersCode())) orgCodes.add(dto.getHeadquartersCode());
+                if (StringUtils.hasText(dto.getBranchCode())) orgCodes.add(dto.getBranchCode());
                 if (StringUtils.hasText(dto.getSubBranchCode())) orgCodes.add(dto.getSubBranchCode());
+                if (StringUtils.hasText(dto.getCenterCode())) orgCodes.add(dto.getCenterCode());
                 if (StringUtils.hasText(dto.getTeamCode())) orgCodes.add(dto.getTeamCode());
             }
             Map<String, String> nameMap = new HashMap<>();
@@ -462,7 +464,9 @@ public class OrganizationService implements OrgFilterService {
             for (Dto1_StoreChangeHistory dto : dtos) {
                 dto.setBusinessUnitName(nameMap.get(dto.getBusinessUnitCode()));
                 dto.setHeadquartersName(nameMap.get(dto.getHeadquartersCode()));
+                dto.setBranchName(nameMap.get(dto.getBranchCode()));
                 dto.setSubBranchName(nameMap.get(dto.getSubBranchCode()));
+                dto.setCenterName(nameMap.get(dto.getCenterCode()));
                 dto.setTeamName(nameMap.get(dto.getTeamCode()));
                 dto.buildOrgNameHistory();
             }
@@ -494,6 +498,12 @@ public class OrganizationService implements OrgFilterService {
                         dto.setAddress(m.get("address"));
                         dto.setBranchManager(m.get("branchManager"));
                         dto.setMobile(m.get("mobile"));
+                        // 협회등록정보
+                        dto.setRegistrationYn(m.get("registrationYn"));
+                        dto.setAssocNumber(m.get("assocNumber"));
+                        dto.setAssocBranchName(m.get("assocBranchName"));
+                        dto.setAssocRegDate(m.get("assocRegDate"));
+                        dto.setAssocCancelDate(m.get("assocCancelDate"));
                         dto.setAssocManager(m.get("assocManager"));
                         return dto;
                     }).toList();

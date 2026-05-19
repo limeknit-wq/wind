@@ -42,6 +42,12 @@ public class UnrecoveredService {
 
     /**
      * 미환수관리 - Response 래핑 (사원별 최신 행만 반환)
+     *
+     * MegaNet SP는 점포코드를 기준으로 F_ORG_TopDown 함수로 하위 조직 사원을 구하고,
+     * 미환수마스터.본부코드 컬럼을 직접 필터하지 않는다.
+     * 따라서 headquartersCode 파라미터는 ClosingDataCacheService의 조직 트리 BFS로
+     * 사원코드 Set을 구한 뒤, 미환수마스터 조회 결과에서 Java 필터한다.
+     * (MSSQL IN절 2100 파라미터 제한으로 DB 레벨 IN절 사용 대신 Java 필터 사용)
      */
     public ResponseUnrecoveredMasterPage searchResponse(
             String unrecoveredDate,
@@ -55,14 +61,23 @@ public class UnrecoveredService {
             long t0 = System.currentTimeMillis();
             List<UnrecoveredMaster> latestRows;
 
+            // 조직 트리 기반 사원코드 Set 구하기 (headquartersCode가 있으면)
+            Set<String> orgEmployeeCodes = null;
+            if (headquartersCode != null && !headquartersCode.isBlank() && employeeCode == null) {
+                // 미환수는 퇴직자 포함 (includeRetired=true)
+                orgEmployeeCodes = closingDataCacheService.getOrgEmployeeCodes(headquartersCode, true);
+                log.debug("[UNRETURNED] org filter: storeCode={}, empCodes={}", headquartersCode, orgEmployeeCodes.size());
+            }
+
             if (employeeCode != null) {
-                // 사원 특정 조회 — 전체 이력
+                // 사원 특정 조회 — 전체 이력 (org filter 불필요)
                 latestRows = unrecoveredMasterRepository.search(null, null, null, null, employeeCode, null, false);
             } else if (unrecoveredDate != null) {
                 // 누적 조회 — 사원별 최신행 (DB 서브쿼리)
-                latestRows = unrecoveredMasterRepository.search(null, unrecoveredDate, null, null, null, headquartersCode, true);
+                // headquartersCode 필터는 DB에서 안 함 (org 트리 기반 → Java 필터)
+                latestRows = unrecoveredMasterRepository.search(null, unrecoveredDate, null, null, null, null, true);
             } else {
-                // 날짜 없으면 전체 → 사원별 최신 (Java fallback — 서브쿼리용 dateLoe 없음)
+                // 날짜 없으면 전체 → 사원별 최신 (Java fallback)
                 List<UnrecoveredMaster> all = unrecoveredMasterRepository.search(null, null, null, null, null, null, false);
                 Map<String, UnrecoveredMaster> latestByEmployee = new LinkedHashMap<>();
                 for (UnrecoveredMaster um : all) {
@@ -73,6 +88,14 @@ public class UnrecoveredService {
                     }
                 }
                 latestRows = new ArrayList<>(latestByEmployee.values());
+            }
+
+            // 조직 트리 기반 사원코드 필터 (Java 레벨)
+            final Set<String> finalOrgEmpCodes = orgEmployeeCodes;
+            if (finalOrgEmpCodes != null) {
+                latestRows = latestRows.stream()
+                        .filter(um -> finalOrgEmpCodes.contains(um.getEmployeeCode()))
+                        .toList();
             }
 
             List<Dto2_UnrecoveredMaster> dtos = latestRows.stream()

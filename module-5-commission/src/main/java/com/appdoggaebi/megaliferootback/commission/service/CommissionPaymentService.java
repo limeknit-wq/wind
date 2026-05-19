@@ -105,14 +105,14 @@ public class CommissionPaymentService {
      * 지급상세내역 - 업적년월 + 사원코드 기준 상세 조회
      */
     public List<CommissionDetailEmployee> findPaymentDetail(String performanceMonth, String employeeCode) {
-        return commissionDetailEmployeeRepository.search(performanceMonth, null, employeeCode, null, null, null, null);
+        return commissionDetailEmployeeRepository.search(performanceMonth, null, null, employeeCode, null, null, null, null, null);
     }
 
     /**
      * 수수료건별리스트 - 업적년월 기준 조회 (조직 필터 포함)
      */
     public List<CommissionDetailEmployee> findCommissionList(String performanceMonth, String headquartersCode) {
-        return commissionDetailEmployeeRepository.search(performanceMonth, headquartersCode, null, null, null, null, null);
+        return commissionDetailEmployeeRepository.search(performanceMonth, null, headquartersCode, null, null, null, null, null, null);
     }
 
     // ──────────────────────────────────────────────────
@@ -194,7 +194,8 @@ public class CommissionPaymentService {
             String performanceMonth, String performanceMonthTo,
             String storeCode, String employeeCode,
             String policyNumber, String contractType, String insuranceTypeCode,
-            String insuranceCompanyCode, int page, int size) {
+            String insuranceCompanyCode, String commissionType,
+            int page, int size) {
 
         ResponseCommissionDetailEmployeePage response = new ResponseCommissionDetailEmployeePage();
         try {
@@ -207,10 +208,19 @@ public class CommissionPaymentService {
                 return response;
             }
 
+            // effective filter values
+            String effCommType = StringUtils.hasText(commissionType) ? commissionType : null;
+            String effContractType = StringUtils.hasText(contractType) ? contractType : null;
+            String effInsCompany = StringUtils.hasText(insuranceCompanyCode) ? insuranceCompanyCode : null;
+            String effInsType = StringUtils.hasText(insuranceTypeCode) ? insuranceTypeCode : null;
+            String effPolicy = StringUtils.hasText(policyNumber) ? policyNumber : null;
+            String effMonthTo = StringUtils.hasText(performanceMonthTo) ? performanceMonthTo : null;
+
             // 조직 필터 최적화: 사원 수 ≤ CHUNK_SIZE → 사원코드 IN절, 초과 → headquartersCode eq
+            // 수수료는 퇴직사원도 포함 (MegaNet 동일)
             List<CommissionDetailEmployee> all;
             if (StringUtils.hasText(storeCode)) {
-                Set<String> empCodes = closingDataCacheService.getOrgEmployeeCodes(storeCode);
+                Set<String> empCodes = closingDataCacheService.getOrgEmployeeCodes(storeCode, true);
                 if (StringUtils.hasText(employeeCode)) {
                     empCodes = empCodes.contains(employeeCode) ? Set.of(employeeCode) : Collections.emptySet();
                 }
@@ -224,40 +234,32 @@ public class CommissionPaymentService {
                 if (empCodes.size() <= 2000) {
                     // 소규모 조직: 사원코드 IN절 1청크로 빠르게
                     all = commissionDetailEmployeeRepository.searchByEmployeeCodes(
-                            performanceMonth, empCodes,
-                            StringUtils.hasText(insuranceCompanyCode) ? insuranceCompanyCode : null,
-                            StringUtils.hasText(insuranceTypeCode) ? insuranceTypeCode : null,
-                            StringUtils.hasText(policyNumber) ? policyNumber : null,
-                            null);
+                            performanceMonth, effMonthTo, empCodes,
+                            effInsCompany, effInsType, effPolicy,
+                            effCommType, effContractType);
                 } else {
                     // 대규모/루트 조직: 하위 점포코드 IN절 (headquartersCode eq 단건은 하위조직 누락)
                     Set<String> storeCodes = closingDataCacheService.getOrgStoreCodes(storeCode);
                     if (StringUtils.hasText(employeeCode)) {
                         // 사원코드 지정 시: 사원코드 1건 IN으로 축소
                         all = commissionDetailEmployeeRepository.searchByEmployeeCodes(
-                                performanceMonth, Set.of(employeeCode),
-                                StringUtils.hasText(insuranceCompanyCode) ? insuranceCompanyCode : null,
-                                StringUtils.hasText(insuranceTypeCode) ? insuranceTypeCode : null,
-                                StringUtils.hasText(policyNumber) ? policyNumber : null,
-                                null);
+                                performanceMonth, effMonthTo, Set.of(employeeCode),
+                                effInsCompany, effInsType, effPolicy,
+                                effCommType, effContractType);
                     } else {
                         all = commissionDetailEmployeeRepository.searchByHqCodes(
-                                performanceMonth, storeCodes,
-                                StringUtils.hasText(insuranceCompanyCode) ? insuranceCompanyCode : null,
-                                StringUtils.hasText(insuranceTypeCode) ? insuranceTypeCode : null,
-                                StringUtils.hasText(policyNumber) ? policyNumber : null,
-                                null);
+                                performanceMonth, effMonthTo, storeCodes,
+                                effInsCompany, effInsType, effPolicy,
+                                effCommType, effContractType);
                     }
                 }
             } else if (StringUtils.hasText(employeeCode) || StringUtils.hasText(policyNumber)
                     || StringUtils.hasText(insuranceCompanyCode)) {
                 all = commissionDetailEmployeeRepository.search(
-                        performanceMonth, null,
+                        performanceMonth, effMonthTo, null,
                         StringUtils.hasText(employeeCode) ? employeeCode : null,
-                        StringUtils.hasText(insuranceCompanyCode) ? insuranceCompanyCode : null,
-                        StringUtils.hasText(insuranceTypeCode) ? insuranceTypeCode : null,
-                        StringUtils.hasText(policyNumber) ? policyNumber : null,
-                        null);
+                        effInsCompany, effInsType, effPolicy,
+                        effCommType, effContractType);
             } else {
                 response.setResult(false);
                 response.setMessage("조직, 사원코드, 증권번호, 보험사 중 하나 이상 필터를 지정하세요");
@@ -270,14 +272,22 @@ public class CommissionPaymentService {
             log.info("[PERF-DETAIL-STD] DB조회: {}ms, {}건", t1 - t0, all.size());
 
             // 4) FC행 + 관리자OV 합치기 (MegaNet 방식)
-            List<Dto1_CommissionDetailEmployee> dtos = mergeManagerOvIntoFcRows(all);
+            // commissionType 지정 시 (detail grid): merge 건너뛰고 raw 행 반환
+            List<Dto1_CommissionDetailEmployee> dtos;
+            if (StringUtils.hasText(commissionType)) {
+                dtos = all.stream().map(Dto1_CommissionDetailEmployee::new).collect(Collectors.toList());
+            } else {
+                dtos = mergeManagerOvIntoFcRows(all);
+            }
 
             long t2 = System.currentTimeMillis();
             log.info("[PERF-DETAIL-STD] merge후: {}ms, FC={}건", t2 - t1, dtos.size());
 
             // 5) 사원명/조직명/관리자명/공유율 enrichment
             enrichDetailEmployeeNames(dtos);
-            enrichManagerNames(dtos);
+            if (!StringUtils.hasText(commissionType)) {
+                enrichManagerNames(dtos);
+            }
             enrichShareRate(dtos);
 
             long t3 = System.currentTimeMillis();
@@ -380,13 +390,24 @@ public class CommissionPaymentService {
     public ResponseCommissionDetailEmployeePage findCommissionListResponse(
             String performanceMonth, String headquartersCode,
             String insuranceTypeCode, String insuranceCompanyCode,
+            String policyNumber, String employeeCode,
             int page, int size) {
         ResponseCommissionDetailEmployeePage response = new ResponseCommissionDetailEmployeePage();
         try {
+            String effPolicy = StringUtils.hasText(policyNumber) ? policyNumber : null;
+            String effEmployee = StringUtils.hasText(employeeCode) ? employeeCode : null;
+
+            String effInsCompany = StringUtils.hasText(insuranceCompanyCode) ? insuranceCompanyCode : null;
+            String effInsType = StringUtils.hasText(insuranceTypeCode) ? insuranceTypeCode : null;
+
             // 조직 필터 최적화: 사원 수 ≤ CHUNK_SIZE → 사원코드 IN절, 초과 → headquartersCode eq
+            // 수수료는 퇴직사원도 포함 (MegaNet 동일)
             List<CommissionDetailEmployee> all;
             if (StringUtils.hasText(headquartersCode)) {
-                Set<String> empCodes = closingDataCacheService.getOrgEmployeeCodes(headquartersCode);
+                Set<String> empCodes = closingDataCacheService.getOrgEmployeeCodes(headquartersCode, true);
+                if (effEmployee != null) {
+                    empCodes = empCodes.contains(effEmployee) ? Set.of(effEmployee) : Collections.emptySet();
+                }
                 if (empCodes.isEmpty()) {
                     response.setResult(true);
                     response.setMessage("해당 조직에 사원이 없습니다");
@@ -396,25 +417,29 @@ public class CommissionPaymentService {
                 }
                 if (empCodes.size() <= 2000) {
                     all = commissionDetailEmployeeRepository.searchByEmployeeCodes(
-                            performanceMonth, empCodes,
-                            StringUtils.hasText(insuranceCompanyCode) ? insuranceCompanyCode : null,
-                            StringUtils.hasText(insuranceTypeCode) ? insuranceTypeCode : null,
+                            performanceMonth, null, empCodes,
+                            effInsCompany, effInsType, effPolicy,
                             null, null);
                 } else {
                     // 대규모/루트 조직: 하위 점포코드 IN절
                     Set<String> storeCodes = closingDataCacheService.getOrgStoreCodes(headquartersCode);
-                    all = commissionDetailEmployeeRepository.searchByHqCodes(
-                            performanceMonth, storeCodes,
-                            StringUtils.hasText(insuranceCompanyCode) ? insuranceCompanyCode : null,
-                            StringUtils.hasText(insuranceTypeCode) ? insuranceTypeCode : null,
-                            null, null);
+                    if (effEmployee != null) {
+                        all = commissionDetailEmployeeRepository.searchByEmployeeCodes(
+                                performanceMonth, null, Set.of(effEmployee),
+                                effInsCompany, effInsType, effPolicy,
+                                null, null);
+                    } else {
+                        all = commissionDetailEmployeeRepository.searchByHqCodes(
+                                performanceMonth, null, storeCodes,
+                                effInsCompany, effInsType, effPolicy,
+                                null, null);
+                    }
                 }
-            } else if (StringUtils.hasText(insuranceCompanyCode)) {
+            } else if (StringUtils.hasText(insuranceCompanyCode) || effEmployee != null || effPolicy != null) {
                 all = commissionDetailEmployeeRepository.search(
                         performanceMonth, null, null,
-                        insuranceCompanyCode,
-                        StringUtils.hasText(insuranceTypeCode) ? insuranceTypeCode : null,
-                        null, null);
+                        effEmployee, effInsCompany, effInsType,
+                        effPolicy, null, null);
             } else {
                 response.setResult(false);
                 response.setMessage("조직 또는 보험사 필터를 지정하세요");

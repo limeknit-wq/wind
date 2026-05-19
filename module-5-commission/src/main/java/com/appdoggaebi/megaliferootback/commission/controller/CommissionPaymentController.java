@@ -61,13 +61,14 @@ public class CommissionPaymentController {
             @RequestParam(required = false) String contractType,
             @RequestParam(required = false) String insuranceTypeCode,
             @RequestParam(required = false) String insuranceCompanyCode,
+            @RequestParam(required = false) String commissionType,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10000") int size) {
 
         return commissionPaymentService.findPaymentDetailResponse(
                 performanceMonth, performanceMonthTo, storeCode,
                 employeeCode, policyNumber, contractType, insuranceTypeCode,
-                insuranceCompanyCode, page, size);
+                insuranceCompanyCode, commissionType, page, size);
     }
 
     /**
@@ -81,12 +82,15 @@ public class CommissionPaymentController {
             @RequestParam(required = false) String headquartersCode,
             @RequestParam(required = false) String insuranceTypeCode,
             @RequestParam(required = false) String insuranceCompanyCode,
+            @RequestParam(required = false) String policyNumber,
+            @RequestParam(required = false) String employeeCode,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10000") int size) {
 
         String effectiveHq = (storeCode != null && !storeCode.isBlank() && (headquartersCode == null || headquartersCode.isBlank()))
                 ? storeCode : headquartersCode;
         return commissionPaymentService.findCommissionListResponse(
-                performanceMonth, effectiveHq, insuranceTypeCode, insuranceCompanyCode, page, size);
+                performanceMonth, effectiveHq, insuranceTypeCode, insuranceCompanyCode,
+                policyNumber, employeeCode, page, size);
     }
 }

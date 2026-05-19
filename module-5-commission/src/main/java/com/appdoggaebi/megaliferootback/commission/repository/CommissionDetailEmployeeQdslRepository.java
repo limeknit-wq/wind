@@ -28,19 +28,22 @@ public class CommissionDetailEmployeeQdslRepository {
      */
     public List<CommissionDetailEmployee> search(
             String performanceMonth,
+            String performanceMonthTo,
             String storeCode,
             String employeeCode,
             String partnerCompany,
             String insuranceTypeCode,
             String policyNumber,
-            String commissionType) {
+            String commissionType,
+            String contractType) {
 
         BooleanBuilder builder = new BooleanBuilder()
-                .and(checkPerformanceMonth(performanceMonth))
+                .and(checkPerformanceMonthRange(performanceMonth, performanceMonthTo))
                 .and(checkStoreCode(storeCode))
                 .and(checkEmployeeCode(employeeCode))
                 .and(checkPolicyNumber(policyNumber))
-                .and(checkCommissionType(commissionType));
+                .and(checkCommissionType(commissionType))
+                .and(checkContractType(contractType));
 
         // partnerCompany vs insuranceTypeCode (partnerCompany 우선)
         if (partnerCompany != null && !partnerCompany.isEmpty()) {
@@ -79,11 +82,13 @@ public class CommissionDetailEmployeeQdslRepository {
      */
     public List<CommissionDetailEmployee> searchByEmployeeCodes(
             String performanceMonth,
+            String performanceMonthTo,
             Collection<String> employeeCodes,
             String partnerCompany,
             String insuranceTypeCode,
             String policyNumber,
-            String commissionType) {
+            String commissionType,
+            String contractType) {
 
         if (employeeCodes == null || employeeCodes.isEmpty()) return Collections.emptyList();
 
@@ -92,10 +97,11 @@ public class CommissionDetailEmployeeQdslRepository {
         for (int i = 0; i < codeList.size(); i += CHUNK_SIZE) {
             List<String> chunk = codeList.subList(i, Math.min(i + CHUNK_SIZE, codeList.size()));
             BooleanBuilder builder = new BooleanBuilder()
-                    .and(checkPerformanceMonth(performanceMonth))
+                    .and(checkPerformanceMonthRange(performanceMonth, performanceMonthTo))
                     .and(commissionDetailEmployee.employeeCode.in(chunk))
                     .and(checkPolicyNumber(policyNumber))
-                    .and(checkCommissionType(commissionType));
+                    .and(checkCommissionType(commissionType))
+                    .and(checkContractType(contractType));
             // partnerCompany vs insuranceTypeCode (partnerCompany 우선)
             if (partnerCompany != null && !partnerCompany.isEmpty()) {
                 builder.and(commissionDetailEmployee.partnerCompany.eq(partnerCompany));
@@ -119,11 +125,13 @@ public class CommissionDetailEmployeeQdslRepository {
      */
     public List<CommissionDetailEmployee> searchByHqCodes(
             String performanceMonth,
+            String performanceMonthTo,
             Collection<String> headquartersCodes,
             String partnerCompany,
             String insuranceTypeCode,
             String policyNumber,
-            String commissionType) {
+            String commissionType,
+            String contractType) {
 
         if (headquartersCodes == null || headquartersCodes.isEmpty()) return Collections.emptyList();
 
@@ -132,10 +140,11 @@ public class CommissionDetailEmployeeQdslRepository {
         for (int i = 0; i < codeList.size(); i += CHUNK_SIZE) {
             List<String> chunk = codeList.subList(i, Math.min(i + CHUNK_SIZE, codeList.size()));
             BooleanBuilder builder = new BooleanBuilder()
-                    .and(checkPerformanceMonth(performanceMonth))
+                    .and(checkPerformanceMonthRange(performanceMonth, performanceMonthTo))
                     .and(commissionDetailEmployee.headquartersCode.in(chunk))
                     .and(checkPolicyNumber(policyNumber))
-                    .and(checkCommissionType(commissionType));
+                    .and(checkCommissionType(commissionType))
+                    .and(checkContractType(contractType));
             if (partnerCompany != null && !partnerCompany.isEmpty()) {
                 builder.and(commissionDetailEmployee.partnerCompany.eq(partnerCompany));
             } else if (insuranceTypeCode != null && !insuranceTypeCode.isEmpty()) {
@@ -169,6 +178,24 @@ public class CommissionDetailEmployeeQdslRepository {
 
     private BooleanExpression checkPerformanceMonth(String performanceMonth) {
         return performanceMonth != null ? commissionDetailEmployee.performanceMonth.eq(performanceMonth) : null;
+    }
+
+    /**
+     * 업적년월 범위 조회: performanceMonthTo가 있으면 between, 없으면 eq
+     */
+    private BooleanExpression checkPerformanceMonthRange(String performanceMonth, String performanceMonthTo) {
+        if (performanceMonth == null) return null;
+        if (performanceMonthTo != null && !performanceMonthTo.isEmpty()) {
+            return commissionDetailEmployee.performanceMonth.between(performanceMonth, performanceMonthTo);
+        }
+        return commissionDetailEmployee.performanceMonth.eq(performanceMonth);
+    }
+
+    /**
+     * 계약구분 필터 (상품종류 컬럼 매핑: 장기/일반 등)
+     */
+    private BooleanExpression checkContractType(String contractType) {
+        return (contractType != null && !contractType.isEmpty()) ? commissionDetailEmployee.productCategory.eq(contractType) : null;
     }
 
     private BooleanExpression checkStoreCode(String storeCode) {

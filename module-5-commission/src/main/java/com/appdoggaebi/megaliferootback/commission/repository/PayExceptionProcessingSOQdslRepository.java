@@ -25,13 +25,14 @@ public class PayExceptionProcessingSOQdslRepository {
      * 통합 검색 — 동적 조건 처리
      */
     public List<PayExceptionProcessingSO> search(String performanceMonth,
+                                                  String performanceMonthTo,
                                                   String collectionEmployee,
                                                   String insuranceCompanyCode,
                                                   String paymentDeductionItem,
                                                   String exceptionType,
                                                   Set<String> employeeCodes) {
         BooleanBuilder conditions = new BooleanBuilder()
-                .and(checkPerformanceMonth(performanceMonth))
+                .and(checkPerformanceMonthRange(performanceMonth, performanceMonthTo))
                 .and(checkCollectionEmployee(collectionEmployee))
                 .and(checkInsuranceCompanyCode(insuranceCompanyCode))
                 .and(checkPaymentDeductionItem(paymentDeductionItem))
@@ -43,8 +44,11 @@ public class PayExceptionProcessingSOQdslRepository {
 
     // ── private null-safe checks ──
 
-    private BooleanExpression checkPerformanceMonth(String performanceMonth) {
-        return performanceMonth != null ? payExceptionProcessingSO.performanceMonth.eq(performanceMonth) : null;
+    private BooleanExpression checkPerformanceMonthRange(String from, String to) {
+        if (from != null && to != null && !to.isEmpty() && !to.equals(from)) {
+            return payExceptionProcessingSO.performanceMonth.between(from, to);
+        }
+        return from != null ? payExceptionProcessingSO.performanceMonth.eq(from) : null;
     }
 
     private BooleanExpression checkCollectionEmployee(String collectionEmployee) {

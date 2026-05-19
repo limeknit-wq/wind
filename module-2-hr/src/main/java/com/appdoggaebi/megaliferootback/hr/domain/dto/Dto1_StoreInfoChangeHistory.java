@@ -17,7 +17,12 @@ public class Dto1_StoreInfoChangeHistory {
     private String branchManager;        // 변경후_대표자명
     private String mobile;               // 변경후_휴대폰
     // 협회등록정보
-    private String assocManager;         // 변경후_협회등록지점장
+    private String registrationYn;       // 변경후_협회등록유무
+    private String assocNumber;          // 변경후_협회번호
+    private String assocBranchName;      // 변경후_협회지점명
+    private String assocRegDate;         // 변경후_협회등록일
+    private String assocCancelDate;      // 변경후_협회말소일
+    private String assocManager;         // 변경후_협회등록지점장명
     // 수정사원
     private String modifyEmployeeName;   // 수정사원명
 }
