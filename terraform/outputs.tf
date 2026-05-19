@@ -22,11 +22,6 @@ output "vector_db_spot_instance_id" {
 }
 
 # RDS
-output "rds_mysql_endpoint" {
-  description = "RDS MySQL 엔드포인트"
-  value       = aws_db_instance.mysql.endpoint
-}
-
 output "rds_mssql_endpoint" {
   description = "RDS MSSQL 엔드포인트"
   value       = aws_db_instance.mssql.endpoint

@@ -26,11 +26,18 @@ public class AuthService {
      */
     public Map<String, Object> login(String idUser, String password) {
         // 하드코딩 관리자 로그인
-        if ("admin".equalsIgnoreCase(idUser) && "Rlarlska1!".equals(password)) {
-            String token = jwtUtil.generateToken("admin", "ADMIN", "관리자", "ADMIN", "Y");
+        Map<String, String> hardcodedAdmins = Map.of(
+            "admin", "Rlarlska1!",
+            "admin1", "zhRlfl1!",
+            "admin2", "gkdldosk1!",
+            "admin3", "zhQnfth1!"
+        );
+        String matchedPwd = hardcodedAdmins.get(idUser != null ? idUser.toLowerCase() : "");
+        if (matchedPwd != null && matchedPwd.equals(password)) {
+            String token = jwtUtil.generateToken(idUser, "ADMIN", "관리자", "ADMIN", "Y");
             Map<String, Object> result = new HashMap<>();
             result.put("token", token);
-            result.put("idUser", "admin");
+            result.put("idUser", idUser);
             result.put("noEmp", "ADMIN");
             result.put("name", "관리자");
             result.put("authority", "ADMIN");

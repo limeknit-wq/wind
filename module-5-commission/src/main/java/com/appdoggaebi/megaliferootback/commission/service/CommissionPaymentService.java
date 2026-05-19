@@ -230,14 +230,24 @@ public class CommissionPaymentService {
                             StringUtils.hasText(policyNumber) ? policyNumber : null,
                             null);
                 } else {
-                    // 대규모/루트 조직: headquartersCode eq 또는 전체 (IN절 다수 청크보다 빠름)
-                    all = commissionDetailEmployeeRepository.search(
-                            performanceMonth, storeCode,
-                            StringUtils.hasText(employeeCode) ? employeeCode : null,
-                            StringUtils.hasText(insuranceCompanyCode) ? insuranceCompanyCode : null,
-                            StringUtils.hasText(insuranceTypeCode) ? insuranceTypeCode : null,
-                            StringUtils.hasText(policyNumber) ? policyNumber : null,
-                            null);
+                    // 대규모/루트 조직: 하위 점포코드 IN절 (headquartersCode eq 단건은 하위조직 누락)
+                    Set<String> storeCodes = closingDataCacheService.getOrgStoreCodes(storeCode);
+                    if (StringUtils.hasText(employeeCode)) {
+                        // 사원코드 지정 시: 사원코드 1건 IN으로 축소
+                        all = commissionDetailEmployeeRepository.searchByEmployeeCodes(
+                                performanceMonth, Set.of(employeeCode),
+                                StringUtils.hasText(insuranceCompanyCode) ? insuranceCompanyCode : null,
+                                StringUtils.hasText(insuranceTypeCode) ? insuranceTypeCode : null,
+                                StringUtils.hasText(policyNumber) ? policyNumber : null,
+                                null);
+                    } else {
+                        all = commissionDetailEmployeeRepository.searchByHqCodes(
+                                performanceMonth, storeCodes,
+                                StringUtils.hasText(insuranceCompanyCode) ? insuranceCompanyCode : null,
+                                StringUtils.hasText(insuranceTypeCode) ? insuranceTypeCode : null,
+                                StringUtils.hasText(policyNumber) ? policyNumber : null,
+                                null);
+                    }
                 }
             } else if (StringUtils.hasText(employeeCode) || StringUtils.hasText(policyNumber)
                     || StringUtils.hasText(insuranceCompanyCode)) {
@@ -391,8 +401,10 @@ public class CommissionPaymentService {
                             StringUtils.hasText(insuranceTypeCode) ? insuranceTypeCode : null,
                             null, null);
                 } else {
-                    all = commissionDetailEmployeeRepository.search(
-                            performanceMonth, headquartersCode, null,
+                    // 대규모/루트 조직: 하위 점포코드 IN절
+                    Set<String> storeCodes = closingDataCacheService.getOrgStoreCodes(headquartersCode);
+                    all = commissionDetailEmployeeRepository.searchByHqCodes(
+                            performanceMonth, storeCodes,
                             StringUtils.hasText(insuranceCompanyCode) ? insuranceCompanyCode : null,
                             StringUtils.hasText(insuranceTypeCode) ? insuranceTypeCode : null,
                             null, null);

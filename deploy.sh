@@ -2,7 +2,7 @@
 set -e
 
 # ── 설정 ──────────────────────────────────────────────────────────────
-EC2_IP="43.201.146.60"
+EC2_IP="13.124.88.220"
 EC2_USER="ec2-user"
 APP_NAME="app"
 JAR_NAME="app-0.0.1.jar"
@@ -90,9 +90,9 @@ ssh -i "${PEM_KEY}" -o StrictHostKeyChecking=no "${EC2_USER}@${EC2_IP}" bash << 
   # 새 앱 시작
   nohup java -jar \
     -Dspring.profiles.active=beta \
-    -Xms512m -Xmx1024m \
+    -Xms1g -Xmx5g \
     /home/ec2-user/app-0.0.1.jar \
-    > /home/ec2-user/logs/app.log 2>&1 &
+    >> /home/ec2-user/logs/app.log 2>&1 &
 
   echo "앱 시작됨 (PID=$!)"
   echo "로그: /home/ec2-user/logs/app.log"
