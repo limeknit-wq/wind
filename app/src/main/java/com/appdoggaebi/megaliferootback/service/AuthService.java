@@ -25,21 +25,26 @@ public class AuthService {
      * 로그인 인증 - 여러 해시 알고리즘 시도
      */
     public Map<String, Object> login(String idUser, String password) {
-        // 하드코딩 관리자 로그인 (admin 계정 삭제됨)
+        // 하드코딩 관리자 로그인
+        // admin: 관리자+FC 모두 접근 가능 (SUPER_ADMIN)
+        // admin1/2/3: 관리자만 접근 가능 (ADMIN)
         Map<String, String> hardcodedAdmins = Map.of(
-            "admin1", "zhRlfl1!",
-            "admin2", "gkdldosk1!",
-            "admin3", "zhQnfth1!"
+                "admin", "dkrnahs1!",
+                "admin1", "zhRlfl1!",
+                "admin2", "gkdldosk1!",
+                "admin3", "zhQnfth1!"
         );
         String matchedPwd = hardcodedAdmins.get(idUser != null ? idUser.toLowerCase() : "");
         if (matchedPwd != null && matchedPwd.equals(password)) {
-            String token = jwtUtil.generateToken(idUser, "ADMIN", "관리자", "ADMIN", "Y");
+            String lowerUser = idUser.toLowerCase();
+            String authority = "admin".equals(lowerUser) ? "SUPER_ADMIN" : "ADMIN";
+            String token = jwtUtil.generateToken(idUser, "ADMIN", "관리자", authority, "Y");
             Map<String, Object> result = new HashMap<>();
             result.put("token", token);
             result.put("idUser", idUser);
             result.put("noEmp", "ADMIN");
             result.put("name", "관리자");
-            result.put("authority", "ADMIN");
+            result.put("authority", authority);
             result.put("admin", true);
             return result;
         }
@@ -183,13 +188,13 @@ public class AuthService {
             if (!allUsers.isEmpty()) {
                 Object[] first = allUsers.get(0);
                 debug.put("sampleUser", Map.of(
-                    "idUser", first[0] != null ? first[0].toString() : "null",
-                    "noEmp", first[1] != null ? first[1].toString() : "null",
-                    "ynAdmin", first[2] != null ? first[2].toString() : "null",
-                    "ynUse", first[3] != null ? first[3].toString() : "null",
-                    "cdAuthority", first[4] != null ? first[4].toString() : "null",
-                    "pwdHex", first[5] != null ? first[5].toString() : "null",
-                    "pwdBytes", first[6] != null ? first[6].toString() : "null"
+                        "idUser", first[0] != null ? first[0].toString() : "null",
+                        "noEmp", first[1] != null ? first[1].toString() : "null",
+                        "ynAdmin", first[2] != null ? first[2].toString() : "null",
+                        "ynUse", first[3] != null ? first[3].toString() : "null",
+                        "cdAuthority", first[4] != null ? first[4].toString() : "null",
+                        "pwdHex", first[5] != null ? first[5].toString() : "null",
+                        "pwdBytes", first[6] != null ? first[6].toString() : "null"
                 ));
             }
 
@@ -206,15 +211,15 @@ public class AuthService {
             if (!userResults.isEmpty()) {
                 Object[] u = userResults.get(0);
                 debug.put("targetUser", Map.of(
-                    "idUser", u[0] != null ? u[0].toString() : "null",
-                    "noEmp", u[1] != null ? u[1].toString() : "null",
-                    "ynAdmin", u[2] != null ? u[2].toString() : "null",
-                    "ynUse", u[3] != null ? u[3].toString() : "null",
-                    "cdAuthority", u[4] != null ? u[4].toString() : "null",
-                    "pwdHex", u[5] != null ? u[5].toString() : "null",
-                    "pwdBytes", u[6] != null ? u[6].toString() : "null",
-                    "imsiPwd", u[7] != null ? u[7].toString() : "null",
-                    "ynImsi", u[8] != null ? u[8].toString() : "null"
+                        "idUser", u[0] != null ? u[0].toString() : "null",
+                        "noEmp", u[1] != null ? u[1].toString() : "null",
+                        "ynAdmin", u[2] != null ? u[2].toString() : "null",
+                        "ynUse", u[3] != null ? u[3].toString() : "null",
+                        "cdAuthority", u[4] != null ? u[4].toString() : "null",
+                        "pwdHex", u[5] != null ? u[5].toString() : "null",
+                        "pwdBytes", u[6] != null ? u[6].toString() : "null",
+                        "imsiPwd", u[7] != null ? u[7].toString() : "null",
+                        "ynImsi", u[8] != null ? u[8].toString() : "null"
                 ));
             }
         } catch (Exception e) {
