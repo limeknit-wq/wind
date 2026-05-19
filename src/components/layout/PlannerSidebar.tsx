@@ -215,8 +215,17 @@ export default function PlannerSidebar() {
                 // 가장 구체적(긴 path)인 sub-item 하나만 활성으로 처리.
                 // 예: /planner/education/my-classroom 에서 /planner/education 으로 시작하는 '전체 강의'와
                 // /planner/education/my-classroom 으로 시작하는 '나의 강의실'이 동시에 startsWith 매칭되는 것을 방지.
+                // 또한 현재 경로가 다른 top-level 메뉴에 의해 점유된 경우(예: /planner/claim/ai-analysis는
+                // '설계 요청'이 점유) sub-item을 활성화하지 않음.
                 const longestMatchKey = subItems
-                  .filter((s) => s.path && location.pathname.startsWith(s.path))
+                  .filter((s) => {
+                    if (!s.path) return false;
+                    if (!location.pathname.startsWith(s.path)) return false;
+                    const claimedByOther = otherExactPaths.some(
+                      (op) => op !== s.path && (location.pathname === op || location.pathname.startsWith(op + '/')),
+                    );
+                    return !claimedByOther;
+                  })
                   .sort((a, b) => (b.path?.length ?? 0) - (a.path?.length ?? 0))[0]?.key;
                 return (
                   <div className="ps-submenu">
