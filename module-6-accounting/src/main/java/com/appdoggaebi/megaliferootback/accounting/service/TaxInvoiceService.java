@@ -8,8 +8,7 @@ import com.appdoggaebi.megaliferootback.accounting.domain.response.ResponseDecla
 import com.appdoggaebi.megaliferootback.accounting.domain.response.ResponseDeclarationTaxGSSPage;
 import com.appdoggaebi.megaliferootback.accounting.repository.HJDeclarationJOGSSPOQdslRepository;
 import com.appdoggaebi.megaliferootback.accounting.repository.HJDeclarationTaxGSSQdslRepository;
-import com.appdoggaebi.megaliferootback.hr.domain.entity.StoreMaster;
-import com.appdoggaebi.megaliferootback.hr.repository.StoreMasterQdslRepository;
+import com.appdoggaebi.megaliferootback.system.service.ClosingDataCacheService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -17,7 +16,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 @Service
 @Slf4j
@@ -27,7 +25,7 @@ public class TaxInvoiceService {
 
     private final HJDeclarationTaxGSSQdslRepository taxGssQdslRepository;
     private final HJDeclarationJOGSSPOQdslRepository paperQdslRepository;
-    private final StoreMasterQdslRepository storeMasterRepository;
+    private final ClosingDataCacheService closingDataCacheService;
 
     /**
      * 전자(세금)계산서 조회 — 확정신고_세금계산서 테이블
@@ -42,8 +40,7 @@ public class TaxInvoiceService {
      * 사업단명 enrichment — 점포코드 → StoreMaster.storeName
      */
     private void enrichBusinessUnitName(List<Dto1_DeclarationTaxGSS> dtos) {
-        Map<String, String> storeNameMap = storeMasterRepository.findAll().stream()
-                .collect(Collectors.toMap(StoreMaster::getStoreCode, StoreMaster::getStoreName, (a, b) -> a));
+        Map<String, String> storeNameMap = closingDataCacheService.getStoreNameMap();
         for (Dto1_DeclarationTaxGSS dto : dtos) {
             if (dto.getStoreCode() != null) {
                 dto.setBusinessUnitName(storeNameMap.getOrDefault(dto.getStoreCode(), ""));
@@ -97,8 +94,7 @@ public class TaxInvoiceService {
                     .search(confirmedMonth, storeCode)
                     .stream().map(Dto1_DeclarationJOGSSPO::new).toList();
             // enrichment: storeCode → 사업단명
-            Map<String, String> storeNameMap = storeMasterRepository.findAll().stream()
-                    .collect(Collectors.toMap(StoreMaster::getStoreCode, StoreMaster::getStoreName, (a, b) -> a));
+            Map<String, String> storeNameMap = closingDataCacheService.getStoreNameMap();
             for (Dto1_DeclarationJOGSSPO dto : dtos) {
                 if (dto.getStoreCode() != null) {
                     dto.setBusinessUnitName(storeNameMap.getOrDefault(dto.getStoreCode(), ""));

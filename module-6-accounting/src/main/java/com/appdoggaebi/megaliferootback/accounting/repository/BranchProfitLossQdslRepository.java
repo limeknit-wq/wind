@@ -20,9 +20,12 @@ public class BranchProfitLossQdslRepository {
         this.queryFactory = new JPAQueryFactory(em);
     }
 
-    public List<BranchProfitLossProfitLoss2> search(String performanceMonth, String branchCode) {
+    public List<BranchProfitLossProfitLoss2> search(String performanceMonth,
+                                                      String startDate, String endDate, String branchCode) {
         BooleanBuilder conditions = new BooleanBuilder()
                 .and(checkPerformanceMonth(performanceMonth))
+                .and(checkStartDate(startDate))
+                .and(checkEndDate(endDate))
                 .and(checkBranchCode(branchCode));
         return queryFactory.selectFrom(branchProfitLossProfitLoss2)
                 .where(conditions)
@@ -30,7 +33,15 @@ public class BranchProfitLossQdslRepository {
     }
 
     private BooleanExpression checkPerformanceMonth(String performanceMonth) {
-        return performanceMonth != null ? branchProfitLossProfitLoss2.performanceMonth.eq(performanceMonth) : null;
+        return (performanceMonth != null && !performanceMonth.isEmpty()) ? branchProfitLossProfitLoss2.performanceMonth.eq(performanceMonth) : null;
+    }
+
+    private BooleanExpression checkStartDate(String startDate) {
+        return (startDate != null && !startDate.isEmpty()) ? branchProfitLossProfitLoss2.performanceMonth.goe(startDate) : null;
+    }
+
+    private BooleanExpression checkEndDate(String endDate) {
+        return (endDate != null && !endDate.isEmpty()) ? branchProfitLossProfitLoss2.performanceMonth.loe(endDate) : null;
     }
 
     private BooleanExpression checkBranchCode(String branchCode) {

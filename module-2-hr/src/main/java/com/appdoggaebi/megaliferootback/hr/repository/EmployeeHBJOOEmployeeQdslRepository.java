@@ -38,11 +38,21 @@ public class EmployeeHBJOOEmployeeQdslRepository {
             String startDate,
             String endDate,
             Set<String> directStoreCodes,
+            String buProgressStatus,
+            String hqProgressStatus,
+            String employeeCode,
+            String employeeName,
+            String excludeHqApproval,
             Pageable pageable) {
 
         BooleanBuilder conditions = new BooleanBuilder()
                 .and(checkRequestDateGoe(startDate))
-                .and(checkRequestDateLoe(endDate));
+                .and(checkRequestDateLoe(endDate))
+                .and(buProgressStatusEq(buProgressStatus))
+                .and(hqProgressStatusEq(hqProgressStatus))
+                .and(employeeCodeEq(employeeCode))
+                .and(employeeNameContains(employeeName))
+                .and(excludeHqApproval(excludeHqApproval));
 
         if (directStoreCodes != null && !directStoreCodes.isEmpty()) {
             conditions.and(checkDirectStoreIn(directStoreCodes));
@@ -73,5 +83,26 @@ public class EmployeeHBJOOEmployeeQdslRepository {
 
     private BooleanExpression checkDirectStoreIn(Set<String> values) {
         return (values != null && !values.isEmpty()) ? employeeHBJOOEmployee.directStore.in(values) : null;
+    }
+
+    private BooleanExpression buProgressStatusEq(String value) {
+        return StringUtils.hasText(value) ? employeeHBJOOEmployee.businessUnitCode_ProgressStatus.eq(value) : null;
+    }
+
+    private BooleanExpression hqProgressStatusEq(String value) {
+        return StringUtils.hasText(value) ? employeeHBJOOEmployee.ProgressStatus.eq(value) : null;
+    }
+
+    private BooleanExpression employeeCodeEq(String value) {
+        return StringUtils.hasText(value) ? employeeHBJOOEmployee.employeeCode.eq(value) : null;
+    }
+
+    private BooleanExpression employeeNameContains(String value) {
+        return StringUtils.hasText(value) ? employeeHBJOOEmployee.Name.contains(value) : null;
+    }
+
+    /** 본사승인제외: "Y"일 때 본사_진행상태 != '본사승인' */
+    private BooleanExpression excludeHqApproval(String value) {
+        return "Y".equals(value) ? employeeHBJOOEmployee.ProgressStatus.ne("본사승인") : null;
     }
 }

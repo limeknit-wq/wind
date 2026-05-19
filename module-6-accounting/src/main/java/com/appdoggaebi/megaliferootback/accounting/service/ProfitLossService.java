@@ -48,10 +48,11 @@ public class ProfitLossService {
     private final BrDIVISIONDEDUCTACCOUNTQdslRepository divisionDeductAccountRepository;
 
     /**
-     * 사업단 손익 조회 (업적년월 + 지사코드)
+     * 사업단 손익 조회 (업적년월 범위 + 지사코드)
      */
-    public List<BranchProfitLossProfitLoss2> findProfitLoss(String performanceMonth, String branchCode) {
-        return profitLossRepository.search(performanceMonth, branchCode);
+    public List<BranchProfitLossProfitLoss2> findProfitLoss(String performanceMonth,
+                                                              String startDate, String endDate, String branchCode) {
+        return profitLossRepository.search(performanceMonth, startDate, endDate, branchCode);
     }
 
     /**
@@ -99,10 +100,11 @@ public class ProfitLossService {
     /**
      * 사업단 손익 조회 (Response)
      */
-    public ResponseProfitLossPage findProfitLossResponse(String performanceMonth, String branchCode) {
+    public ResponseProfitLossPage findProfitLossResponse(String performanceMonth,
+                                                          String startDate, String endDate, String branchCode) {
         ResponseProfitLossPage response = new ResponseProfitLossPage();
         try {
-            List<Dto1_ProfitLoss> dtos = findProfitLoss(performanceMonth, branchCode)
+            List<Dto1_ProfitLoss> dtos = findProfitLoss(performanceMonth, startDate, endDate, branchCode)
                     .stream().map(Dto1_ProfitLoss::new).toList();
             response.setResult(true);
             response.setMessage("조회 성공");

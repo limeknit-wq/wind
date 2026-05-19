@@ -38,14 +38,15 @@ public class EmployeeJInfoJQdslRepository {
             String startDate, String endDate,
             String status, String contractStatus,
             String enrollmentMethod, String category,
-            String employeeCode, Set<String> orgEmployeeCodes) {
+            String employeeCode, Set<String> orgEmployeeCodes,
+            String renewalTarget, String billBaseMonth) {
 
         if (orgEmployeeCodes != null && orgEmployeeCodes.size() > CHUNK_SIZE) {
             List<EmployeeJInfoJ> allResults = new ArrayList<>();
             List<String> codeList = new ArrayList<>(orgEmployeeCodes);
             for (int i = 0; i < codeList.size(); i += CHUNK_SIZE) {
                 List<String> chunk = codeList.subList(i, Math.min(i + CHUNK_SIZE, codeList.size()));
-                BooleanBuilder builder = buildGuaranteeConditions(tab, startDate, endDate, status, contractStatus, enrollmentMethod, category, employeeCode);
+                BooleanBuilder builder = buildGuaranteeConditions(tab, startDate, endDate, status, contractStatus, enrollmentMethod, category, employeeCode, renewalTarget, billBaseMonth);
                 builder.and(employeeJInfoJ.employeeCode.in(chunk));
                 allResults.addAll(
                         queryFactory.selectFrom(employeeJInfoJ)
@@ -61,7 +62,7 @@ public class EmployeeJInfoJQdslRepository {
             return allResults;
         }
 
-        BooleanBuilder builder = buildGuaranteeConditions(tab, startDate, endDate, status, contractStatus, enrollmentMethod, category, employeeCode);
+        BooleanBuilder builder = buildGuaranteeConditions(tab, startDate, endDate, status, contractStatus, enrollmentMethod, category, employeeCode, renewalTarget, billBaseMonth);
         if (orgEmployeeCodes != null && !orgEmployeeCodes.isEmpty()) {
             builder.and(checkEmployeeCodeIn(orgEmployeeCodes));
         }
@@ -117,7 +118,8 @@ public class EmployeeJInfoJQdslRepository {
             String startDate, String endDate,
             String status, String contractStatus,
             String enrollmentMethod, String category,
-            String employeeCode) {
+            String employeeCode,
+            String renewalTarget, String billBaseMonth) {
 
         BooleanBuilder builder = new BooleanBuilder();
         addGuaranteeTabFilter(builder, tab, startDate, endDate);
@@ -126,6 +128,8 @@ public class EmployeeJInfoJQdslRepository {
         builder.and(checkEnrollmentMethod(enrollmentMethod));
         builder.and(checkCategory(category));
         builder.and(checkEmployeeCode(employeeCode));
+        builder.and(checkRenewalTarget(renewalTarget));
+        builder.and(checkBillBaseMonth(billBaseMonth));
         return builder;
     }
 
@@ -209,5 +213,15 @@ public class EmployeeJInfoJQdslRepository {
 
     private BooleanExpression checkEmployeeCodeIn(Collection<String> codes) {
         return (codes != null && !codes.isEmpty()) ? employeeJInfoJ.employeeCode.in(codes) : null;
+    }
+
+    /** 갱신대상: 갱신일자가 해당 월도(YYYYMM)로 시작하는 건 */
+    private BooleanExpression checkRenewalTarget(String value) {
+        return StringUtils.hasText(value) ? employeeJInfoJ.DateValue.startsWith(value) : null;
+    }
+
+    /** 청구기준년월: 보증보험_발생년월이 해당 월도(YYYYMM) 이하인 건 */
+    private BooleanExpression checkBillBaseMonth(String value) {
+        return StringUtils.hasText(value) ? employeeJInfoJ.guaranteeInsurance.loe(value) : null;
     }
 }

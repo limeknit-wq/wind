@@ -12,8 +12,7 @@ import com.appdoggaebi.megaliferootback.accounting.repository.CashStatementBankQ
 import com.appdoggaebi.megaliferootback.accounting.repository.CashStatementDGSOOQdslRepository;
 import com.appdoggaebi.megaliferootback.accounting.repository.CashStatementEtcQdslRepository;
 import com.appdoggaebi.megaliferootback.accounting.repository.FiCashDAILYQdslRepository;
-import com.appdoggaebi.megaliferootback.hr.domain.entity.StoreMaster;
-import com.appdoggaebi.megaliferootback.hr.repository.StoreMasterQdslRepository;
+import com.appdoggaebi.megaliferootback.system.service.ClosingDataCacheService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -22,7 +21,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
-import java.util.stream.Collectors;
 
 @Service
 @Slf4j
@@ -34,19 +32,22 @@ public class CashStatementService {
     private final CashStatementEtcQdslRepository cashStatementEtcQdslRepository;
     private final CashStatementDGSOOQdslRepository cashStatementDGSOOQdslRepository;
     private final FiCashDAILYQdslRepository cashDailyQdslRepository;
-    private final StoreMasterQdslRepository storeMasterRepository;
+    private final ClosingDataCacheService closingDataCacheService;
 
     // ── Response 메서드 ──
 
     public ResponseCashStatementPage findCashStatementsResponse(
-            String accyymm, String storeCode, String transactionCategory) {
+            String accyymm, String storeCode, String transactionCategory,
+            String startDate, String endDate, String accountNumber,
+            String accountSubject, String voucherType) {
         ResponseCashStatementPage response = new ResponseCashStatementPage();
         try {
             List<Dto1_CashStatement> dtos = cashStatementBankQdslRepository
-                    .search(accyymm, storeCode, transactionCategory)
+                    .search(accyymm, storeCode, transactionCategory,
+                            startDate, endDate, accountNumber, accountSubject, voucherType)
                     .stream().map(Dto1_CashStatement::new).toList();
             // 점포코드 → 사업단명 enrichment
-            Map<String, String> storeNameMap = buildStoreNameMap();
+            Map<String, String> storeNameMap = closingDataCacheService.getStoreNameMap();
             for (Dto1_CashStatement dto : dtos) {
                 dto.setBusinessUnitName(storeNameMap.getOrDefault(dto.getStoreCode(), dto.getStoreCode()));
             }
@@ -72,8 +73,8 @@ public class CashStatementService {
     public ResponseCashStatementPage findCashStatementUploadStatsResponse(String accyymm) {
         ResponseCashStatementPage response = new ResponseCashStatementPage();
         try {
-            List<CashStatementBankTransactionDetail2> all = cashStatementBankQdslRepository.search(accyymm, null, null);
-            Map<String, String> storeNameMap = buildStoreNameMap();
+            List<CashStatementBankTransactionDetail2> all = cashStatementBankQdslRepository.search(accyymm, null, null, null, null, null, null, null);
+            Map<String, String> storeNameMap = closingDataCacheService.getStoreNameMap();
 
             Map<String, List<CashStatementBankTransactionDetail2>> grouped = new LinkedHashMap<>();
             for (CashStatementBankTransactionDetail2 item : all) {
@@ -119,7 +120,7 @@ public class CashStatementService {
                     .search(accyymm, storeCode, startDate, endDate, accountSubject)
                     .stream().map(Dto1_CashStatement.Etc::new).toList();
             // 점포코드 → 사업단명 enrichment
-            Map<String, String> storeNameMap = buildStoreNameMap();
+            Map<String, String> storeNameMap = closingDataCacheService.getStoreNameMap();
             for (Dto1_CashStatement.Etc dto : dtos) {
                 dto.setBusinessUnitName(storeNameMap.getOrDefault(dto.getStoreCode(), dto.getStoreCode()));
             }
@@ -145,7 +146,7 @@ public class CashStatementService {
         ResponseCashStatementEtcPage response = new ResponseCashStatementEtcPage();
         try {
             List<CashStatementEtcTransactionDetail2> all = cashStatementEtcQdslRepository.search(accyymm, null, null, null, null);
-            Map<String, String> storeNameMap = buildStoreNameMap();
+            Map<String, String> storeNameMap = closingDataCacheService.getStoreNameMap();
 
             Map<String, List<CashStatementEtcTransactionDetail2>> grouped = new LinkedHashMap<>();
             for (CashStatementEtcTransactionDetail2 item : all) {
@@ -225,8 +226,4 @@ public class CashStatementService {
         return response;
     }
 
-    private Map<String, String> buildStoreNameMap() {
-        return storeMasterRepository.findAll().stream()
-                .collect(Collectors.toMap(StoreMaster::getStoreCode, StoreMaster::getStoreName, (a, b) -> a));
-    }
 }

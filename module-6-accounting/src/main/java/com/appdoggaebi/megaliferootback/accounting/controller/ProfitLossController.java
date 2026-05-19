@@ -21,14 +21,19 @@ public class ProfitLossController {
     private final ProfitLossService profitLossService;
 
     /**
-     * 사업단 손익 조회 (업적년월 + 지사코드)
+     * 사업단 손익 조회 (업적년월 범위 + 지사코드)
      */
     @GetMapping
     public ResponseProfitLossPage getProfitLoss(
-            @RequestParam String performanceMonth,
+            @RequestParam(required = false) String performanceMonth,
+            @RequestParam(required = false) String startDate,
+            @RequestParam(required = false) String endDate,
+            @RequestParam(required = false) String businessUnit,
             @RequestParam(required = false) String branchCode) {
 
-        return profitLossService.findProfitLossResponse(performanceMonth, branchCode);
+        // businessUnit은 branchCode의 프론트 alias
+        String effectiveBranch = (branchCode != null && !branchCode.isEmpty()) ? branchCode : businessUnit;
+        return profitLossService.findProfitLossResponse(performanceMonth, startDate, endDate, effectiveBranch);
     }
 
     /**

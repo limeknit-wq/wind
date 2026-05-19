@@ -5,16 +5,14 @@ import com.appdoggaebi.megaliferootback.accounting.domain.entity.AccountingExter
 import com.appdoggaebi.megaliferootback.accounting.domain.response.ResponseSeizureManagement;
 import com.appdoggaebi.megaliferootback.accounting.domain.response.ResponseSeizureManagementPage;
 import com.appdoggaebi.megaliferootback.accounting.repository.AccountingExternalBondSeizureManagementQdslRepository;
-import com.appdoggaebi.megaliferootback.hr.domain.entity.Employee;
-import com.appdoggaebi.megaliferootback.hr.repository.EmployeeQdslRepository;
+import com.appdoggaebi.megaliferootback.system.service.ClosingDataCacheService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
+import java.util.Set;
 
 @Service
 @Slf4j
@@ -23,30 +21,58 @@ import java.util.stream.Collectors;
 public class HoldPersonService {
 
     private final AccountingExternalBondSeizureManagementQdslRepository seizureRepository;
-    private final EmployeeQdslRepository employeeRepository;
+    private final ClosingDataCacheService closingDataCacheService;
 
     /**
      * 보류자 목록 조회 (필터 조건 적용)
      */
-    public List<AccountingExternalBondSeizureManagement> findAll(String baseMonth,
-                                                                  String employeeCode,
+    public List<AccountingExternalBondSeizureManagement> findAll(String storeCode, String baseMonth,
+                                                                  String employeeCode, String employeeName,
                                                                   String seizureStatus,
                                                                   String seizureType) {
-        return seizureRepository.search(baseMonth, employeeCode, seizureStatus, seizureType);
+        // 조직 필터: storeCode → 하위 사원코드 조회
+        Set<String> orgEmployeeCodes = null;
+        if (storeCode != null && !storeCode.isEmpty()) {
+            orgEmployeeCodes = closingDataCacheService.getOrgEmployeeCodes(storeCode, true);
+            if (orgEmployeeCodes.isEmpty()) return List.of();
+        }
+
+        List<AccountingExternalBondSeizureManagement> results =
+                seizureRepository.search(baseMonth, employeeCode, employeeName, seizureStatus, seizureType);
+
+        // Java filter for org (MSSQL IN절 2100 제한 예외)
+        if (orgEmployeeCodes != null) {
+            Set<String> codes = orgEmployeeCodes;
+            results = results.stream()
+                    .filter(e -> e.getEmployeeCode() != null && codes.contains(e.getEmployeeCode()))
+                    .toList();
+        }
+
+        // employeeName filter (테이블에 사원명 컬럼 없으므로 캐시 조회 후 Java 필터)
+        if (employeeName != null && !employeeName.isEmpty()) {
+            String nameFilter = employeeName;
+            results = results.stream()
+                    .filter(e -> {
+                        String name = closingDataCacheService.getEmployeeName(e.getEmployeeCode());
+                        return name != null && name.contains(nameFilter);
+                    })
+                    .toList();
+        }
+        return results;
     }
 
     /**
      * 보류자 기준년월별 조회
      */
     public List<AccountingExternalBondSeizureManagement> findByBaseMonth(String baseMonth) {
-        return seizureRepository.search(baseMonth, null, null, null);
+        return seizureRepository.search(baseMonth, null, null, null, null);
     }
 
     /**
      * 보류자 사원코드별 조회
      */
     public List<AccountingExternalBondSeizureManagement> findByEmployeeCode(String employeeCode) {
-        return seizureRepository.search(null, employeeCode, null, null);
+        return seizureRepository.search(null, employeeCode, null, null, null);
     }
 
     /**
@@ -128,27 +154,17 @@ public class HoldPersonService {
     /**
      * 보류자 목록 조회 (Response)
      */
-    public ResponseSeizureManagementPage findAllResponse(String baseMonth, String employeeCode,
-                                                          String seizureStatus, String seizureType) {
+    public ResponseSeizureManagementPage findAllResponse(String storeCode, String baseMonth, String employeeCode,
+                                                          String employeeName, String seizureStatus, String seizureType) {
         ResponseSeizureManagementPage response = new ResponseSeizureManagementPage();
         try {
             List<AccountingExternalBondSeizureManagement> entities =
-                    findAll(baseMonth, employeeCode, seizureStatus, seizureType);
-
-            // Batch fetch Employee data for employee name
-            List<String> empCodes = entities.stream()
-                    .map(AccountingExternalBondSeizureManagement::getEmployeeCode)
-                    .filter(c -> c != null && !c.isEmpty())
-                    .distinct()
-                    .toList();
-            Map<String, Employee> employeeMap = empCodes.isEmpty() ? Map.of() :
-                    employeeRepository.findByEmployeeCodeIn(empCodes).stream()
-                            .collect(Collectors.toMap(Employee::getEmployeeCode, e -> e, (a, b) -> a));
+                    findAll(storeCode, baseMonth, employeeCode, employeeName, seizureStatus, seizureType);
 
             List<Dto5_SeizureManagement> dtos = entities.stream().map(e -> {
-                Employee emp = employeeMap.get(e.getEmployeeCode());
-                if (emp != null) {
-                    return new Dto5_SeizureManagement(e, emp.getEmployeeName());
+                String empName = closingDataCacheService.getEmployeeName(e.getEmployeeCode());
+                if (empName != null) {
+                    return new Dto5_SeizureManagement(e, empName);
                 }
                 return new Dto5_SeizureManagement(e);
             }).toList();

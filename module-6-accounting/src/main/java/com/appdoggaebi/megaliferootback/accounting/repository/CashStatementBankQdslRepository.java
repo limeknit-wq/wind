@@ -21,11 +21,18 @@ public class CashStatementBankQdslRepository {
     }
 
     public List<CashStatementBankTransactionDetail2> search(
-            String month, String storeCode, String transactionCategory) {
+            String month, String storeCode, String transactionCategory,
+            String startDate, String endDate, String accountNumber,
+            String accountSubject, String voucherType) {
         BooleanBuilder conditions = new BooleanBuilder()
                 .and(checkMonth(month))
                 .and(checkStoreCode(storeCode))
-                .and(checkTransactionCategory(transactionCategory));
+                .and(checkTransactionCategory(transactionCategory))
+                .and(checkStartDate(startDate))
+                .and(checkEndDate(endDate))
+                .and(checkAccountNumber(accountNumber))
+                .and(checkAccountSubject(accountSubject))
+                .and(checkVoucherType(voucherType));
         return queryFactory.selectFrom(cashStatementBankTransactionDetail2)
                 .where(conditions)
                 .fetch();
@@ -41,5 +48,25 @@ public class CashStatementBankQdslRepository {
 
     private BooleanExpression checkTransactionCategory(String transactionCategory) {
         return (transactionCategory != null && !transactionCategory.isEmpty()) ? cashStatementBankTransactionDetail2.transactionCategory.eq(transactionCategory) : null;
+    }
+
+    private BooleanExpression checkStartDate(String startDate) {
+        return (startDate != null && !startDate.isEmpty()) ? cashStatementBankTransactionDetail2.transaction.goe(startDate) : null;
+    }
+
+    private BooleanExpression checkEndDate(String endDate) {
+        return (endDate != null && !endDate.isEmpty()) ? cashStatementBankTransactionDetail2.transaction.loe(endDate + "9") : null;
+    }
+
+    private BooleanExpression checkAccountNumber(String accountNumber) {
+        return (accountNumber != null && !accountNumber.isEmpty()) ? cashStatementBankTransactionDetail2.Code.contains(accountNumber) : null;
+    }
+
+    private BooleanExpression checkAccountSubject(String accountSubject) {
+        return (accountSubject != null && !accountSubject.isEmpty()) ? cashStatementBankTransactionDetail2.colUnnamed2.eq(accountSubject) : null;
+    }
+
+    private BooleanExpression checkVoucherType(String voucherType) {
+        return (voucherType != null && !voucherType.isEmpty()) ? cashStatementBankTransactionDetail2.colUnnamed5.eq(voucherType) : null;
     }
 }

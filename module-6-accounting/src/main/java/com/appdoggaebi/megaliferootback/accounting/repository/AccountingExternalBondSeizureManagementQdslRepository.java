@@ -24,12 +24,13 @@ public class AccountingExternalBondSeizureManagementQdslRepository {
     }
 
     public List<AccountingExternalBondSeizureManagement> search(String baseMonth, String employeeCode,
-                                                                 String seizureStatus, String seizureType) {
+                                                                 String employeeName, String seizureStatus, String seizureType) {
         BooleanBuilder conditions = new BooleanBuilder()
                 .and(checkBaseMonth(baseMonth))
                 .and(checkEmployeeCode(employeeCode))
                 .and(checkSeizureStatus(seizureStatus))
                 .and(checkSeizureType(seizureType));
+        // employeeName is filtered in service (this table has no name column)
         return queryFactory.selectFrom(accountingExternalBondSeizureManagement)
                 .where(conditions)
                 .fetch();

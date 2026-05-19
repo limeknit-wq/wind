@@ -32,7 +32,8 @@ public class CashStatementController {
             @RequestParam(required = false) String transactionCategory) {
 
         return cashStatementService.findCashStatementsResponse(
-                accyymm, storeCode, transactionCategory);
+                accyymm, storeCode, transactionCategory,
+                startDate, endDate, accountNumber, accountSubject, voucherType);
     }
 
     /**

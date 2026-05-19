@@ -21,13 +21,15 @@ public class HoldPersonController {
      */
     @GetMapping
     public ResponseSeizureManagementPage getHoldPersons(
+            @RequestParam(required = false) String storeCode,
             @RequestParam(required = false) String baseMonth,
             @RequestParam(required = false) String employeeCode,
+            @RequestParam(required = false) String employeeName,
             @RequestParam(required = false) String seizureStatus,
-            @RequestParam(required = false) String seizureType) {
+            @RequestParam(required = false, name = "holdType") String seizureType) {
 
         return holdPersonService.findAllResponse(
-                baseMonth, employeeCode, seizureStatus, seizureType);
+                storeCode, baseMonth, employeeCode, employeeName, seizureStatus, seizureType);
     }
 
     /**

@@ -349,9 +349,17 @@ public class HrGenericService {
 
     public Page<Map<String, Object>> getCandidates(
             String startDate, String endDate, String storeCode,
+            String buProgressStatus, String hqProgressStatus,
+            String employeeCode, String employeeName,
+            String excludeHqApproval,
             Pageable pageable) {
 
-        Page<EmployeeHBJOOEmployee> page = candidateRepository.search(startDate, endDate, isNotBlank(storeCode) ? organizationService.getOrgStoreCodes(storeCode) : null, pageable);
+        Page<EmployeeHBJOOEmployee> page = candidateRepository.search(
+                startDate, endDate,
+                isNotBlank(storeCode) ? organizationService.getOrgStoreCodes(storeCode) : null,
+                buProgressStatus, hqProgressStatus, employeeCode, employeeName,
+                excludeHqApproval,
+                pageable);
 
         Set<String> storeCodes = new HashSet<>();
         Set<String> empCodes2 = new HashSet<>();
@@ -375,9 +383,17 @@ public class HrGenericService {
             row.put("businessUnitName", store != null ? store.getBusinessUnitName() : null);
             row.put("headquartersName", store != null ? store.getHeadquartersName() : null);
             row.put("branchName", store != null ? store.getStoreName() : null);
+            row.put("centerName", store != null ? store.getCenterName() : null);
+            row.put("teamName", store != null ? store.getTeamName() : null);
             row.put("name", c.getName());
             row.put("employeeCode", c.getEmployeeCode());
-            row.put("residentNumber", c.getResidentNumber() != null ? c.getResidentNumber() + "-*******" : "");
+            // 주민번호 마스킹: 앞자리-뒷자리첫자리+****** (예: 880101-1******)
+            String maskedRrn = "";
+            if (isNotBlank(c.getResidentNumber())) {
+                String back = c.getResidentNumber2();
+                maskedRrn = c.getResidentNumber() + "-" + (isNotBlank(back) ? back.charAt(0) + "******" : "*******");
+            }
+            row.put("residentNumber", maskedRrn);
             row.put("positionGradeCode", c.getPositionGradeCode());
             row.put("employmentType", c.getYn());
             // 전자서명/문자발송
@@ -1230,12 +1246,13 @@ public class HrGenericService {
             String storeCode, String tabIndex, String startDate, String endDate,
             String status, String contractStatus,
             String enrollmentMethod, String category,
-            String employeeCode, String employeeName) {
+            String employeeCode, String employeeName,
+            String renewalTarget, String billBaseMonth) {
 
         final Set<String> orgEmployeeCodes = getOrgEmpCodes(storeCode);
         final int tab = parseTabIndex(tabIndex);
 
-        List<EmployeeJInfoJ> allResults = guaranteeRepository.search(tab, startDate, endDate, status, contractStatus, enrollmentMethod, category, employeeCode, orgEmployeeCodes);
+        List<EmployeeJInfoJ> allResults = guaranteeRepository.search(tab, startDate, endDate, status, contractStatus, enrollmentMethod, category, employeeCode, orgEmployeeCodes, renewalTarget, billBaseMonth);
 
         Set<String> empCodes = allResults.stream()
                 .map(EmployeeJInfoJ::getEmployeeCode)

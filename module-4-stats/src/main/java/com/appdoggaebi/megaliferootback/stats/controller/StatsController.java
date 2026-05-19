@@ -92,11 +92,12 @@ public class StatsController {
             @RequestParam(required = false) String insurerType,
             @RequestParam(required = false) String insurerCode,
             @RequestParam(required = false) String employeeName,
+            @RequestParam(required = false) String employeeCode,
             @RequestParam(required = false) String includeSubOrg) {
 
         return statsService.getDailyReportDetailResponse(
                 storeCode, contractDateFrom, contractDateTo, paymentMethod,
-                contractType, insurerType, insurerCode, employeeName, includeSubOrg);
+                contractType, insurerType, insurerCode, employeeName, employeeCode, includeSubOrg);
     }
 
     /**

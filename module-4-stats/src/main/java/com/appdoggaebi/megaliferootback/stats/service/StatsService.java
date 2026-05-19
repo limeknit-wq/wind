@@ -248,6 +248,8 @@ public class StatsService {
         String performanceMonth = toPerformanceMonth(from);
         if (performanceMonth == null) return List.of();
 
+        long t0 = System.currentTimeMillis();
+
         // 1. 사원코드 조회 (보험사별실적순위와 동일: 현재 org + 마감스냅샷 합집합)
         Set<String> empCodes = getOrgEmpCodesCurrent(storeCode);
         Set<String> snapshotCodes = getSnapshotEmpCodes(storeCode, performanceMonth);
@@ -258,6 +260,8 @@ public class StatsService {
                 empCodes.addAll(snapshotCodes);
             }
         }
+        long t1 = System.currentTimeMillis();
+        log.info("[PERF-DailyReport] 사원코드 조회: {}ms, {}명", t1 - t0, empCodes != null ? empCodes.size() : 0);
 
         // 2. 계약마스터 조회 — 납입주기 필터 없이 (MegaNet: 일시납도 건수 포함, 월납화=0)
         String to = contractDateTo != null ? contractDateTo.replace("-", "") : null;
@@ -267,21 +271,30 @@ public class StatsService {
                 empCodes, from, toForContracts,
                 StringUtils.hasText(insurerCode) ? insurerCode : null,
                 resolvedInsurerType, "C01", contractType, null, null);
-        log.info("영업일보 계약마스터: {}건 (납입주기 필터 없음, 일시납 포함)", validContracts.size());
+        long t2 = System.currentTimeMillis();
+        log.info("[PERF-DailyReport] 계약마스터 조회: {}ms, {}건", t2 - t1, validContracts.size());
 
         // 3. 사원별 그룹핑: 본사DATA=수금사원 우선, 사업단DATA=모집사원 우선
         boolean collFirst = isBonsa(dataSource);
         Map<String, List<ContractMaster>> empToContracts = groupContractsByEmployee(validContracts, empCodes, collFirst);
-        log.info("계약마스터 기반 사원 그룹핑: {}명, 총 {}건 (dataSource={})", empToContracts.size(), validContracts.size(), dataSource);
+        long t3 = System.currentTimeMillis();
+        log.info("[PERF-DailyReport] 사원 그룹핑: {}ms, {}명, {}건", t3 - t2, empToContracts.size(), validContracts.size());
 
         // 4. (수수료상세 조회 제거 — 계약마스터만으로 건수/보험료 계산, 성능 최적화)
 
         // 5. 마감 스냅샷에서 조직계층 조회
         Map<String, SyClosingEmployeeMaster> closingEmpMap = buildClosingEmpMap(performanceMonth, empToContracts.keySet());
+        long t4 = System.currentTimeMillis();
+        log.info("[PERF-DailyReport] 마감스냅샷: {}ms, {}명", t4 - t3, closingEmpMap.size());
 
-        // 폴백: Employee + StoreMaster
-        Map<String, Employee> empMap = batchFetchEmployees(empToContracts.keySet());
+        // 폴백: closingEmpMap에 없는 사원만 Employee에서 조회 (DB 라운드트립 최소화)
+        Set<String> missingEmpCodes = new HashSet<>(empToContracts.keySet());
+        missingEmpCodes.removeAll(closingEmpMap.keySet());
+        Map<String, Employee> empMap = missingEmpCodes.isEmpty()
+                ? Collections.emptyMap() : batchFetchEmployees(missingEmpCodes);
         Map<String, OrgInfo> storeOrgMap = closingEmpMap.isEmpty() ? buildStoreOrgMap() : null;
+        long t5 = System.currentTimeMillis();
+        log.info("[PERF-DailyReport] Employee 폴백: {}ms, 누락 {}명", t5 - t4, missingEmpCodes.size());
 
         // 6. 사원명 필터
         if (StringUtils.hasText(employeeName)) {
@@ -639,14 +652,21 @@ public class StatsService {
                                                             String contractDateFrom, String contractDateTo,
                                                             String paymentMethod, String contractType,
                                                             String insurerType, String insurerCode,
-                                                            String employeeName, String includeSubOrg) {
-        log.debug("getDailyReportDetail - storeCode: {}, from: {}, to: {}", storeCode, contractDateFrom, contractDateTo);
+                                                            String employeeName, String employeeCode,
+                                                            String includeSubOrg) {
+        log.debug("getDailyReportDetail - storeCode: {}, from: {}, to: {}, employeeCode: {}",
+                storeCode, contractDateFrom, contractDateTo, employeeCode);
 
         String perfMonth = toPerformanceMonth(contractDateFrom);
         if (perfMonth == null) return List.of();
 
-        // 마감스냅샷 사원코드 필터
-        Set<String> empCodes = getOrgEmpCodes(storeCode, perfMonth);
+        // 특정 사원코드 지정 시 해당 사원만 필터
+        Set<String> empCodes;
+        if (StringUtils.hasText(employeeCode)) {
+            empCodes = Set.of(employeeCode);
+        } else {
+            empCodes = getOrgEmpCodes(storeCode, perfMonth);
+        }
         // DB 레벨 필터: commissionType='FC', contractDate 범위, insurerType(insurerCode 미지정 시), paymentMethod
         String resolvedInsurerType = StringUtils.hasText(insurerCode) ? null : insurerType;
         List<CommissionDetailEmployee> details = fetchCommissionDetails(perfMonth, empCodes,
@@ -654,14 +674,17 @@ public class StatsService {
                 contractDateFrom, contractDateTo,
                 resolvedInsurerType, paymentMethod);
 
-        // 사원마스터 + 마감스냅샷 배치 조회
+        // 마감스냅샷 + 사원마스터 배치 조회 (캐시 우선, 누락분만 DB)
         Set<String> allEmpCodes = new HashSet<>();
         details.forEach(d -> {
             if (d.getEmployeeCode() != null) allEmpCodes.add(d.getEmployeeCode());
             if (d.getCollectionEmployeeCode() != null) allEmpCodes.add(d.getCollectionEmployeeCode());
         });
-        Map<String, Employee> empMap = batchFetchEmployees(allEmpCodes);
         Map<String, SyClosingEmployeeMaster> closingEmpMap = buildClosingEmpMap(perfMonth, allEmpCodes);
+        Set<String> missingEmpCodes = new HashSet<>(allEmpCodes);
+        missingEmpCodes.removeAll(closingEmpMap.keySet());
+        Map<String, Employee> empMap = missingEmpCodes.isEmpty()
+                ? Collections.emptyMap() : batchFetchEmployees(missingEmpCodes);
 
         // 사원명 필터
         if (StringUtils.hasText(employeeName)) {
@@ -2532,14 +2555,22 @@ public class StatsService {
         }
         log.info("getInsuranceStatus 전체필터 후: {}건", details.size());
 
+        long t0 = System.currentTimeMillis();
         // 마감스냅샷 조직 매핑
         Set<String> allEmpCodes = details.stream()
                 .map(CommissionDetailEmployee::getEmployeeCode)
                 .filter(Objects::nonNull)
                 .collect(Collectors.toSet());
         Map<String, SyClosingEmployeeMaster> closingEmpMap = buildClosingEmpMap(perfMonth, allEmpCodes);
+        long t1 = System.currentTimeMillis();
+        log.info("[PERF-InsStatus] closingEmpMap: {}ms, {}명", t1 - t0, closingEmpMap.size());
+
+        // allClosingMap: 재적구분 필터 또는 트리 구성에 필요 — 항상 필요 (buildInsuranceStatusTree에서 사용)
         Set<String> snapshotEmpCodes = getOrgEmpCodes(storeCode, perfMonth);
         Map<String, SyClosingEmployeeMaster> allClosingMap = buildClosingEmpMap(perfMonth, snapshotEmpCodes);
+        long t2 = System.currentTimeMillis();
+        log.info("[PERF-InsStatus] allClosingMap: {}ms, snapshot={}명", t2 - t1,
+                snapshotEmpCodes != null ? snapshotEmpCodes.size() : 0);
 
         // 재적구분 필터 (재직/퇴직/휴직 — 마감 스냅샷 기반)
         if (StringUtils.hasText(employmentType)) {
@@ -3497,12 +3528,13 @@ public class StatsService {
                                                                       String contractDateFrom, String contractDateTo,
                                                                       String paymentMethod, String contractType,
                                                                       String insurerType, String insurerCode,
-                                                                      String employeeName, String includeSubOrg) {
+                                                                      String employeeName, String employeeCode,
+                                                                      String includeSubOrg) {
         ResponseDailyReportDetailPage response = new ResponseDailyReportDetailPage();
         try {
             List<Dto0_DailyReport.Detail> list = getDailyReportDetail(
                     storeCode, contractDateFrom, contractDateTo, paymentMethod,
-                    contractType, insurerType, insurerCode, employeeName, includeSubOrg);
+                    contractType, insurerType, insurerCode, employeeName, employeeCode, includeSubOrg);
             response.setResult(true);
             response.setMessage("영업일보 상세 조회 성공");
             response.setContent(list);

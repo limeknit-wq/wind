@@ -316,10 +316,13 @@ public class HrGenericController {
             @RequestParam(required = false) String enrollmentMethod,
             @RequestParam(required = false) String category,
             @RequestParam(required = false) String employeeCode,
-            @RequestParam(required = false) String employeeName) {
+            @RequestParam(required = false) String employeeName,
+            @RequestParam(required = false) String renewalTarget,
+            @RequestParam(required = false) String billBaseMonth) {
         List<Map<String, Object>> list = hrGenericService.getGuarantees(
                 storeCode, tabIndex, startDate, endDate, status, contractStatus,
-                enrollmentMethod, category, employeeCode, employeeName);
+                enrollmentMethod, category, employeeCode, employeeName,
+                renewalTarget, billBaseMonth);
         return GenericPageResponse.success(list, (long) list.size(), 1, list.size(), 0);
     }
 
@@ -405,10 +408,17 @@ public class HrGenericController {
             @RequestParam(defaultValue = "100") int size,
             @RequestParam(required = false) String startDate,
             @RequestParam(required = false) String endDate,
-            @RequestParam(required = false) String storeCode) {
+            @RequestParam(required = false) String storeCode,
+            @RequestParam(required = false) String buProgressStatus,
+            @RequestParam(required = false) String hqProgressStatus,
+            @RequestParam(required = false) String employeeCode,
+            @RequestParam(required = false) String employeeName,
+            @RequestParam(required = false) String excludeHqApproval) {
 
         Page<Map<String, Object>> result = hrGenericService.getCandidates(
                 startDate, endDate, storeCode,
+                buProgressStatus, hqProgressStatus, employeeCode, employeeName,
+                excludeHqApproval,
                 PageRequest.of(page, size));
         return queryPage(result);
     }
