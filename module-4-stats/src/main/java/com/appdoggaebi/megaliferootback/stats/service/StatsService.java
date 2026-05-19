@@ -2513,20 +2513,8 @@ public class StatsService {
         String from = contractDateFrom != null ? contractDateFrom.replace("-", "") : null;
         String to = contractDateTo != null ? contractDateTo.replace("-", "") : null;
 
-        // 사원코드: 현재 org + 마감스냅샷 합집합 (업적총괄과 동일)
+        // 사원코드: 최신 캐시 월도 기준 (과거 월도 스냅샷은 데이터 불완전 → 점포미배정 사원 폭발 방지)
         Set<String> empCodes = getOrgEmpCodesCurrent(storeCode);
-        List<SyClosingEmployeeMaster> snapshotEmployees = getSnapshotEmployees(storeCode, perfMonth);
-        if (snapshotEmployees != null) {
-            Set<String> snapshotCodes = new HashSet<>();
-            for (SyClosingEmployeeMaster se : snapshotEmployees) {
-                snapshotCodes.add(se.getEmployeeCode());
-            }
-            if (empCodes == null) {
-                empCodes = snapshotCodes;
-            } else {
-                empCodes.addAll(snapshotCodes);
-            }
-        }
 
         // ContractMaster 기반 조회 — DB 레벨 필터: insurerType, contractStatus, productType
         List<ContractMaster> currentCM = statsQueryRepository.findContractsForPerformance(
