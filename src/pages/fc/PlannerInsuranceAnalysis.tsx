@@ -30,8 +30,7 @@ export default function PlannerInsuranceAnalysis() {
     <div className="fcia-page">
       <PlannerTopBar
         breadcrumb={[
-          { label: '보험 청구', onClick: () => navigate('/planner/claim') },
-          { label: 'AI 보험 분석' },
+          { label: '설계 요청' },
         ]}
         cartCount={2}
         onCartClick={() => navigate('/planner/cart')}
@@ -40,7 +39,7 @@ export default function PlannerInsuranceAnalysis() {
       <div className="fcia-content">
         {/* Hero */}
         <div className="fcia-hero">
-          <h1 className="fcia-hero-title">AI 보험 분석</h1>
+          <h1 className="fcia-hero-title">설계 요청</h1>
           <p className="fcia-hero-sub">
             <span className="fcia-hero-sparkle">✨</span>
             지능형 설계 요청으로 <strong>AI 기반 보험 설계</strong>를 시작하세요.

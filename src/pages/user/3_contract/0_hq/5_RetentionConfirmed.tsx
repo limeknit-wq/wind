@@ -110,6 +110,7 @@ export default function RetentionConfirmed() {
       storeCode: getStoreCode(orgValues),
       calculationMonth: month,
       insuranceCompanyCode: insuranceCompany || undefined,
+      insuranceTypeCode: insuranceType !== 'all' ? insuranceType : undefined,
       employeeCode: employee || undefined,
       searchCriteria: searchCriteria || undefined,
     }).then((res) => {

@@ -1,437 +1,351 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { PlannerTopBar } from '../../components/fc';
+import { PlannerTopBar, FcSelect, PlannerPageHeader } from '../../components/fc';
 
 /* ── Types ── */
-type Step = 1 | 2 | 3;
+type ClaimStep = 1 | 2 | 3 | 4;
+type FilterTab = 'all' | 'clause' | 'case' | 'mediation';
 
-interface ClaimForm {
-  customerName: string;
-  gender: '남성' | '여성' | '';
-  ssn1: string;
-  policyNumber: string;
-  claimReason: string;
-  accidentDate: string;
-  accidentDetail: string;
+const CLAIM_TYPE_OPTIONS = ['입원', '수술', '통원', '진단', '사망', '기타'];
+
+interface ReviewItem {
+  kind: 'clause' | 'case' | 'mediation' | 'warning';
+  relevance: number;
+  source: string;
+  title: string;
+  excerpt: string;
+  note?: string;
+  saved?: boolean;
 }
 
-const CLAIM_REASON_OPTIONS = [
-  '선택해주세요',
-  '질병 입원',
-  '질병 수술',
-  '상해 입원',
-  '상해 수술',
-  '교통사고',
-  '화재/재물 피해',
-  '사망',
-  '기타',
-];
-
-/* ── Step indicator (Linear Stepper, 피그마 Header 우측) ── */
-const STEPS = ['기본 정보', '서류 제출', '최종 확인'] as const;
-
-function Stepper({ current }: { current: Step }) {
-  return (
-    <div className="fccl-stepper">
-      {STEPS.map((label, i) => {
-        const step = (i + 1) as Step;
-        const active = step === current;
-        return (
-          <div key={label} className="fccl-step-row">
-            <div className="fccl-step-item">
-              <div className={`fccl-step-dot${active ? ' active' : ''}`}>{step}</div>
-              <span className={`fccl-step-label${active ? ' active' : ''}`}>{label}</span>
-            </div>
-            {i < STEPS.length - 1 && <span className="fccl-step-divider" />}
-          </div>
-        );
-      })}
-    </div>
-  );
-}
-
-/* ── Step 1: 기본 정보 ── */
-function Step1Form({
-  form,
-  onChange,
-  onNext,
-}: {
-  form: ClaimForm;
-  onChange: (k: keyof ClaimForm, v: string) => void;
-  onNext: () => void;
-}) {
-  return (
-    <>
-    <div className="fccl-card">
-    <div className="fccl-form-body">
-      {/* 고객 정보 */}
-      <div className="fccl-section">
-        <div className="fccl-section-header">
-          <h3 className="fccl-section-title">고객 정보</h3>
-          <button className="fccl-lookup-btn">조회하기</button>
-        </div>
-        <div className="fccl-fields-grid">
-          <div className="fccl-field">
-            <label className="fccl-label">고객명</label>
-            <input
-              className="fccl-input"
-              placeholder="이름을 입력하세요"
-              value={form.customerName}
-              onChange={(e) => onChange('customerName', e.target.value)}
-            />
-          </div>
-          <div className="fccl-field">
-            <label className="fccl-label">성별</label>
-            <div className="fccl-radio-group">
-              {(['남성', '여성'] as const).map((g) => (
-                <label key={g} className={`fccl-radio-btn${form.gender === g ? ' selected' : ''}`}>
-                  <input
-                    type="radio"
-                    name="gender"
-                    value={g}
-                    checked={form.gender === g}
-                    onChange={() => onChange('gender', g)}
-                  />
-                  {g}
-                </label>
-              ))}
-            </div>
-          </div>
-          <div className="fccl-field fccl-field--half-row">
-            <label className="fccl-label">주민등록번호</label>
-            <div className="fccl-ssn-row">
-              <input
-                className="fccl-input fccl-ssn-front"
-                placeholder="생년월일 6자리 (YYMMDD)"
-                maxLength={6}
-                value={form.ssn1}
-                onChange={(e) => onChange('ssn1', e.target.value)}
-              />
-              <span className="fccl-ssn-sep">-</span>
-              <div className="fccl-ssn-back">●●●●●●●</div>
-            </div>
-          </div>
-          <div className="fccl-field fccl-field--half-row">
-            <label className="fccl-label">증권번호</label>
-            <input
-              className="fccl-input"
-              placeholder="증권번호를 입력하세요 (예: 1234567890)"
-              value={form.policyNumber}
-              onChange={(e) => onChange('policyNumber', e.target.value)}
-            />
-          </div>
-        </div>
-      </div>
-
-      {/* 청구 상세내역 */}
-      <div className="fccl-section">
-        <h3 className="fccl-section-title">청구 상세내역</h3>
-        <div className="fccl-fields-grid">
-          <div className="fccl-field">
-            <label className="fccl-label">청구 사유</label>
-            <select
-              className="fccl-select"
-              value={form.claimReason}
-              onChange={(e) => onChange('claimReason', e.target.value)}
-            >
-              {CLAIM_REASON_OPTIONS.map((opt) => (
-                <option key={opt} value={opt === '선택해주세요' ? '' : opt}>
-                  {opt}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="fccl-field">
-            <label className="fccl-label">사고/발병 일자</label>
-            <div className="fccl-date-input-wrap">
-              <input
-                type="date"
-                className="fccl-input fccl-date-input"
-                placeholder="mm/dd/yyyy"
-                value={form.accidentDate}
-                onChange={(e) => onChange('accidentDate', e.target.value)}
-              />
-            </div>
-          </div>
-          <div className="fccl-field fccl-field--wide">
-            <label className="fccl-label">상세 사고 경위</label>
-            <textarea
-              className="fccl-textarea"
-              placeholder="사고 경위 및 증상에 대해 상세히 기재해 주세요."
-              value={form.accidentDetail}
-              onChange={(e) => onChange('accidentDetail', e.target.value)}
-              rows={4}
-            />
-          </div>
-        </div>
-      </div>
-    </div>
-    </div>
-
-    <div className="fccl-sticky-nav">
-      <button className="fccl-btn-save">
-        <span className="material-symbols-rounded">save</span>
-        임시저장
-      </button>
-      <button className="fccl-btn-primary" onClick={onNext}>
-        다음 단계로
-        <span className="material-symbols-rounded">arrow_forward</span>
-      </button>
-    </div>
-    </>
-  );
-}
-
-
-/* ── Step 2: 서류 제출 ── */
-interface UploadedFile { name: string; size: string; kind: 'pdf' | 'image'; }
-
-/* 필수 제출 서류 안내 (피그마 142:5194 · 스샷 기준) */
-interface GuideItem { label: string; kind: 'check' | 'help'; }
-interface GuideSection { category: string; items: GuideItem[]; }
-const GUIDE_SECTIONS: GuideSection[] = [
+const SAMPLE_REVIEW_ITEMS: ReviewItem[] = [
   {
-    category: '입원/수술 청구 시',
-    items: [
-      { label: '진단서 (질병분류코드 포함)', kind: 'check' },
-      { label: '진료비 계산서 (영수증)', kind: 'check' },
-      { label: '진료비 세부내역서', kind: 'check' },
-    ],
+    kind: 'clause',
+    relevance: 98,
+    source: '[상품명] · 제[N]조',
+    title: '질병입원의료비 보장 조항 — 입원 일당 및 비급여 보장 범위',
+    excerpt: '[ 약관 본문 발췌 — 가입 상품에서 자동 추출된 핵심 문장 1~2줄 ]',
+    note: '본 진단이 보장 대상에 포함됨을 뒷받침',
+    saved: true,
   },
   {
-    category: '실손 의료비 (통원)',
-    items: [
-      { label: '진료비 영수증', kind: 'check' },
-      { label: '약제비 영수증 (처방 시)', kind: 'help' },
-    ],
+    kind: 'case',
+    relevance: 92,
+    source: '대법원 YYYY-MM-DD · YYYY다XXXXX',
+    title: '[유사 진단] 질병입원의료비 지급 판결 — 보험사 책임 인정 사례',
+    excerpt: '[ 판결 요지 1줄 — 어떤 쟁점에서 어떻게 결정되었는지 ]',
+    note: '유사 진단명 + 동일 담보 + 면책 쟁점 일치',
+  },
+  {
+    kind: 'mediation',
+    relevance: 89,
+    source: '금감원 분쟁조정위원회 · YYYY-XXXX호',
+    title: '[유사 케이스] 보험금 지급 조정 결정 — 신청인 일부 인용',
+    excerpt: '[ 조정 결과 요지 1줄 — 어떤 사실관계에서 어떻게 결정되었는지 ]',
+  },
+  {
+    kind: 'warning',
+    relevance: 0,
+    source: '주의 — 쟁점 조항',
+    title: '면책 조항 — 보장 제외 사유',
+    excerpt: '[ 약관 본문 발췌 — 이 조항이 본 케이스에 적용될 경우 거절 사유가 될 수 있어 미리 검토 필요 ]',
   },
 ];
 
-function Step2Form({ onNext, onBack }: { onNext: () => void; onBack: () => void }) {
-  const [files, setFiles] = useState<UploadedFile[]>([
-    { name: '김철수_진단서_20231024.pdf', size: '2.4 MB', kind: 'pdf' },
-    { name: '진료비영수증_스캔본.jpg',    size: '1.1 MB', kind: 'image' },
-  ]);
-
-  function removeFile(name: string) {
-    setFiles((prev) => prev.filter((f) => f.name !== name));
-  }
-
-  return (
-    <>
-    <div className="fccl-card">
-    <div className="fccl-form-body">
-      <div className="fccl-upload-bento">
-        {/* Left: dropzone + uploaded list */}
-        <div className="fccl-upload-main">
-          {/* Dropzone */}
-          <div className="fccl-dropzone">
-            <img
-              src="/icons/claim/upload_container.svg"
-              alt=""
-              className="fccl-dropzone-icon-img"
-              aria-hidden="true"
-            />
-            <p className="fccl-dropzone-title">클릭하거나 파일을 여기로 드래그하세요</p>
-            <p className="fccl-dropzone-sub">
-              진단서, 진료비 영수증, 진료 세부내역서 등을 한 번에 업로드할 수 있습니다.
-            </p>
-            <div className="fccl-dropzone-limits">
-              <span className="fccl-dropzone-limit">최대 50MB</span>
-              <span className="fccl-dropzone-limit">PDF, JPG, PNG</span>
-            </div>
-          </div>
-
-          {/* Uploaded files */}
-          <div className="fccl-uploaded-section">
-            <div className="fccl-uploaded-header">
-              <span className="fccl-uploaded-title">첨부된 파일</span>
-              <span className="fccl-uploaded-badge">{files.length}</span>
-            </div>
-            <div className="fccl-uploaded-list">
-              {files.map((f) => (
-                <div key={f.name} className="fccl-uploaded-item">
-                  <span className={`fccl-file-thumb fccl-file-thumb--${f.kind}`}>
-                    <span className="material-symbols-rounded">
-                      {f.kind === 'pdf' ? 'picture_as_pdf' : 'image'}
-                    </span>
-                  </span>
-                  <div className="fccl-file-info">
-                    <span className="fccl-file-name">{f.name}</span>
-                    <span className="fccl-file-meta">{f.size} • 업로드 완료</span>
-                  </div>
-                  <button
-                    className="fccl-file-remove"
-                    onClick={() => removeFile(f.name)}
-                    aria-label="삭제"
-                  >
-                    <span className="material-symbols-rounded">delete</span>
-                  </button>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* Right: guide panel */}
-        <div className="fccl-upload-guide">
-          <div className="fccl-guide-header">
-            <img src="/icons/claim/info_circle.svg" alt="" className="fccl-guide-ico" width="20" height="20" aria-hidden="true" />
-            <h3 className="fccl-guide-title">필수 제출 서류 안내</h3>
-          </div>
-
-          {GUIDE_SECTIONS.map((section) => (
-            <div key={section.category} className="fccl-guide-section">
-              <div className="fccl-guide-category">{section.category}</div>
-              <ul className="fccl-guide-list">
-                {section.items.map((it) => (
-                  <li key={it.label} className={`fccl-guide-item fccl-guide-item--${it.kind}`}>
-                    <img
-                      src={it.kind === 'check' ? '/icons/claim/check_circle.svg' : '/icons/claim/help_circle.svg'}
-                      alt=""
-                      className={it.kind === 'check' ? 'fccl-guide-check' : 'fccl-guide-help'}
-                      width="16"
-                      height="16"
-                      aria-hidden="true"
-                    />
-                    <span>{it.label}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-
-          <a className="fccl-guide-link" href="#">
-            <span>상세 서류 가이드 보기</span>
-            <img src="/icons/claim/chevron_right.svg" alt="" width="14" height="14" aria-hidden="true" />
-          </a>
-        </div>
-      </div>
-    </div>
-    </div>
-
-    <div className="fccl-sticky-nav">
-      <button className="fccl-btn-save">
-        <span className="material-symbols-rounded">save</span>
-        임시저장
-      </button>
-      <div className="fccl-sticky-nav-right">
-        <button className="fccl-btn-secondary" onClick={onBack}>
-          이전 단계로
-        </button>
-        <button className="fccl-btn-primary" onClick={onNext}>
-          서류 제출
-          <span className="material-symbols-rounded">arrow_forward</span>
-        </button>
-      </div>
-    </div>
-    </>
-  );
+/* ─── Sidebar steps ─── */
+interface StepDef {
+  no: string;
+  label: string;
+  divider?: boolean;
+  groupLabel?: string;
 }
-
-
-/* ── Step 3: 완료 (피그마 142:5381 ─ 1080x713 센터 카드) ── */
-interface SummaryItem { key: string; val: string; }
-const SUMMARY_ITEMS: SummaryItem[] = [
-  { key: '청구 번호', val: 'CLM-20241024-001' },
-  { key: '접수 일시', val: '2024년 10월 24일' },
-  { key: '보험 종류', val: '실손의료보험' },
-  { key: '팩스 번호', val: '02-123-4567' },
+const STEPS: StepDef[] = [
+  { no: '1', label: '청구 가능성 검토' },
+  { no: '2', label: '원수사별 가이드' },
+  { no: '3', label: '필요 서류 체크리스트' },
+  { no: '4', label: '청구 사례·FAQ' },
+  { no: '!', label: '이의제기·근거자료', divider: true, groupLabel: '거절 시 대응' },
 ];
 
-function Step3Complete({ onHome }: { onHome: () => void }) {
-  return (
-    <div className="fccl-complete-card">
-      <div className="fccl-complete-inner">
-        <div className="fccl-complete-icon">
-          <img src="/icons/claim/complete_check.svg" alt="" className="fccl-complete-check" width="71" height="71" aria-hidden="true" />
-        </div>
-
-        <div className="fccl-complete-text">
-          <h2 className="fccl-complete-title">보험금 청구가 완료되었습니다.</h2>
-          <p className="fccl-complete-desc">
-            팩스 전송이 성공적으로 완료되었으며, 심사가 시작될 예정입니다.
-          </p>
-        </div>
-
-        <div className="fccl-summary">
-          <div className="fccl-summary-head">
-            <h3 className="fccl-summary-title">청구 내역 요약</h3>
-          </div>
-          <div className="fccl-summary-list">
-            {SUMMARY_ITEMS.map((it) => (
-              <div key={it.key} className="fccl-summary-row">
-                <span className="fccl-summary-key">{it.key}</span>
-                <span className="fccl-summary-val">{it.val}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="fccl-complete-actions">
-          <button className="fccl-complete-btn fccl-complete-btn--ghost" onClick={onHome}>
-            홈으로 이동
-          </button>
-          <button className="fccl-complete-btn fccl-complete-btn--primary">
-            청구내역 확인
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/* ── Main Component ── */
 export default function PlannerClaimRequest() {
   const navigate = useNavigate();
-  const [step, setStep] = useState<Step>(1);
-  const [form, setForm] = useState<ClaimForm>({
-    customerName: '',
-    gender: '',
-    ssn1: '',
-    policyNumber: '',
-    claimReason: '',
-    accidentDate: '',
-    accidentDetail: '',
-  });
+  const [activeStep, setActiveStep] = useState<ClaimStep>(1);
+  const [customer, setCustomer] = useState('');
+  const [claimType, setClaimType] = useState('');
+  const [diagnosis, setDiagnosis] = useState('');
+  const [filterTab, setFilterTab] = useState<FilterTab>('all');
+  const [sortOrder, setSortOrder] = useState('관련도순');
+  const [savedSet, setSavedSet] = useState<Set<number>>(
+    () => new Set(SAMPLE_REVIEW_ITEMS.map((it, i) => (it.saved ? i : -1)).filter((i) => i >= 0)),
+  );
 
-  function handleChange(key: keyof ClaimForm, value: string) {
-    setForm((prev) => ({ ...prev, [key]: value }));
-  }
+  const toggleSaved = (idx: number) => {
+    setSavedSet((prev) => {
+      const next = new Set(prev);
+      if (next.has(idx)) next.delete(idx);
+      else next.add(idx);
+      return next;
+    });
+  };
+
+  const resetForm = () => {
+    setCustomer('');
+    setClaimType('');
+    setDiagnosis('');
+  };
+
+  const visibleItems = SAMPLE_REVIEW_ITEMS
+    .map((item, idx) => ({ item, idx }))
+    .filter(({ item }) => {
+      if (filterTab === 'all') return true;
+      if (filterTab === 'clause') return item.kind === 'clause' || item.kind === 'warning';
+      if (filterTab === 'case') return item.kind === 'case';
+      if (filterTab === 'mediation') return item.kind === 'mediation';
+      return true;
+    });
 
   return (
     <div className="fccl-page">
       <PlannerTopBar
         breadcrumb={[
           { label: '보험 청구', onClick: () => navigate('/planner/claim') },
-          { label: '보험 청구 요청' },
+          { label: '보험금 청구' },
         ]}
         cartCount={2}
         onCartClick={() => navigate('/planner/cart')}
         onNotificationClick={() => navigate('/planner/notice')}
       />
 
-      {/* ── Content ── */}
       <div className="fccl-content">
-        {/* Page header — 좌 타이틀 / 우 Linear Stepper */}
-        <div className="fccl-page-header">
-          <div className="fccl-page-header-title">
-            <h1 className="fccl-title">보험청구 요청</h1>
-            <p className="fccl-subtitle">정확한 서류를 첨부하시면 심사가 빠르게 진행됩니다.</p>
-          </div>
-          <Stepper current={step} />
+        <PlannerPageHeader
+          title="보험금 청구"
+          subtitle="청구 전 가능성을 검토하고, 거절 시 근거 자료로 이의제기하세요."
+        />
+
+        <div className="fccl-tabs">
+          <button type="button" className="fccl-tab active">청구 전 참고</button>
+          <button type="button" className="fccl-tab">온라인 팩스</button>
         </div>
 
-        {/* Form card + Sticky bottom nav (각 Step이 직접 렌더) */}
-        {step === 1 && (
-          <Step1Form form={form} onChange={handleChange} onNext={() => setStep(2)} />
-        )}
-        {step === 2 && (
-          <Step2Form onNext={() => setStep(3)} onBack={() => setStep(1)} />
-        )}
-        {step === 3 && (
-          <Step3Complete onHome={() => setStep(1)} />
-        )}
+        <div className="fccl-layout">
+          {/* Left Sidebar — Step nav + 거절 시 대응 */}
+          <div className="fccl-side-col">
+            <aside className="fccl-step-nav">
+              <div className="fccl-step-nav-label">청구단계</div>
+              <ul className="fccl-step-list">
+                {STEPS.filter((s) => s.no !== '!').map((s, i) => {
+                  const stepNum = (i + 1) as ClaimStep;
+                  const isActive = activeStep === stepNum;
+                  return (
+                    <li key={s.no}>
+                      <button
+                        type="button"
+                        className={`fccl-step-item${isActive ? ' active' : ''}`}
+                        onClick={() => setActiveStep(stepNum)}
+                      >
+                        <span className="fccl-step-no">{s.no}</span>
+                        <span className="fccl-step-label">{s.label}</span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </aside>
+
+            <aside className="fccl-step-nav">
+              <div className="fccl-step-nav-label">거절 시 대응</div>
+              <ul className="fccl-step-list">
+                {STEPS.filter((s) => s.no === '!').map((s) => (
+                  <li key={s.no}>
+                    <button type="button" className="fccl-step-item warn">
+                      <span className="fccl-step-no">{s.no}</span>
+                      <span className="fccl-step-label">{s.label}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </aside>
+
+            <button type="button" className="fccl-step-cta">
+              바로 팩스 보내기
+              <span className="material-symbols-rounded fccl-step-cta-icon">arrow_forward</span>
+            </button>
+          </div>
+
+          {/* Main */}
+          <div className="fccl-main">
+            {/* Section 1: 청구 가능성 검토 (form) */}
+            <section className="fccl-section">
+              <h2 className="fccl-section-title">청구 가능성 검토</h2>
+              <p className="fccl-section-sub">
+                고객의 가입 상품과 진단을 입력하면, 보장 여부를 가늠할 수 있는 약관 조항·관련 판례·분쟁 조정례를 참고용으로 검색해드려요.
+              </p>
+              <hr className="fccl-section-divider" />
+
+              <div className="fccl-form">
+                <div className="fccl-form-row">
+                  <div className="fccl-field">
+                    <label className="fccl-label">고객 선택 <span className="fccl-required">*</span></label>
+                    <input
+                      type="text"
+                      className="fccl-input"
+                      placeholder="이름·휴대전화로 검색…"
+                      value={customer}
+                      onChange={(e) => setCustomer(e.target.value)}
+                    />
+                  </div>
+
+                  <div className="fccl-field">
+                    <label className="fccl-label">청구 유형 <span className="fccl-required">*</span></label>
+                    <FcSelect
+                      value={claimType}
+                      onChange={setClaimType}
+                      options={[...CLAIM_TYPE_OPTIONS]}
+                      placeholder="청구 유형 선택"
+                    />
+                  </div>
+                </div>
+
+                <div className="fccl-field">
+                  <label className="fccl-label">진단명·질병코드(KCD)·증상 키워드 <span className="fccl-required">*</span></label>
+                  <input
+                    type="text"
+                    className="fccl-input"
+                    placeholder="예) 갑상선암 C73 / 협심증 I20 / 추간판탈출증 M51…"
+                    value={diagnosis}
+                    onChange={(e) => setDiagnosis(e.target.value)}
+                  />
+                </div>
+              </div>
+
+              <div className="fccl-form-actions">
+                <button type="button" className="fccl-btn fccl-btn--ghost" onClick={resetForm}>초기화</button>
+                <button type="button" className="fccl-btn fccl-btn--primary">청구 가능성 검토</button>
+                <button type="button" className="fccl-btn fccl-btn--accent-ghost">검토 없이 바로 청구</button>
+              </div>
+            </section>
+
+            {/* Section 2: 검토 결과 */}
+            <section className="fccl-section">
+              <h2 className="fccl-section-title">검토 결과</h2>
+              <p className="fccl-section-sub">[고객명] · [진단명] · 청구 유형 [입원] · 가입 상품 [상품명]</p>
+              <hr className="fccl-section-divider fccl-section-divider--mb16" />
+
+              <div className="fccl-result-row">
+                <div className="fccl-result-card fccl-result-card--accent">
+                  <div className="fccl-result-card-head">
+                    <h3 className="fccl-result-card-title">보장 가능성 — 참고 지표</h3>
+                    <span className="fccl-tag fccl-tag--green">근거자료 풍부</span>
+                  </div>
+                  <div className="fccl-result-gauge">
+                    <div className="fccl-result-gauge-bar"><div className="fccl-result-gauge-fill" style={{ width: '72%' }} /></div>
+                  </div>
+                  <p className="fccl-result-card-desc">
+                    본 지표는 가입 상품 약관과 유사 판례·조정례의 일치도를 종합한 참고용 추정치입니다. 실제 지급 여부는 원수사 심사로 결정되며, 이 수치는 청구 가부를 보장하지 않습니다.
+                  </p>
+                </div>
+
+                <div className="fccl-result-card fccl-result-card--summary">
+                  <h3 className="fccl-result-card-title">
+                    <img src="/star.svg" alt="" className="fccl-result-card-icon" />
+                    AI 케이스 요약
+                  </h3>
+                  <p className="fccl-result-card-desc">
+                    고객의 가입 상품 약관상 본 진단은 ①번 조항의 보장 대상에 해당할 가능성이 큽니다. 다만 ②번 면책 조항이 쟁점이 될 수 있어, 청구 시 ③④번 판례와 ⑤번 분쟁 조정례를 참고하시면 도움이 됩니다. 거절될 경우 동일 자료를 이의제기 근거로 활용할 수 있습니다.
+                  </p>
+                </div>
+              </div>
+
+              <div className="fccl-result-filters">
+                <button type="button" className={`fccl-chip${filterTab === 'all' ? ' active' : ''}`} onClick={() => setFilterTab('all')}>
+                  전체 <span className="fccl-chip-count">9</span>
+                </button>
+                <button type="button" className={`fccl-chip${filterTab === 'clause' ? ' active' : ''}`} onClick={() => setFilterTab('clause')}>
+                  약관조항 <span className="fccl-chip-count">3</span>
+                </button>
+                <button type="button" className={`fccl-chip${filterTab === 'case' ? ' active' : ''}`} onClick={() => setFilterTab('case')}>
+                  판례 <span className="fccl-chip-count">4</span>
+                </button>
+                <button type="button" className={`fccl-chip${filterTab === 'mediation' ? ' active' : ''}`} onClick={() => setFilterTab('mediation')}>
+                  분쟁 조정례 <span className="fccl-chip-count">2</span>
+                </button>
+                <div className="fccl-result-sort">
+                  <FcSelect
+                    value={sortOrder}
+                    options={['관련도순', '최신순', '가나다순']}
+                    onChange={setSortOrder}
+                    width={140}
+                  />
+                </div>
+              </div>
+
+              <div className="fccl-result-list">
+                {visibleItems.map(({ item, idx }) => {
+                  const isSaved = savedSet.has(idx);
+                  return (
+                    <div key={idx} className={`fccl-review-card${item.kind === 'warning' ? ' fccl-review-card--warn' : ''}`}>
+                      <div className="fccl-review-head">
+                        <span className={`fccl-review-tag fccl-review-tag--${item.kind}`}>
+                          {item.kind === 'clause' ? '약관조항' : item.kind === 'case' ? '판례' : item.kind === 'mediation' ? '분쟁 조정례' : '약관조항'}
+                        </span>
+                        {item.kind === 'warning' ? (
+                          <span className="fccl-review-warn-tag">주의 — 쟁점 조항</span>
+                        ) : (
+                          <span className="fccl-review-relevance">관련도 {item.relevance}%</span>
+                        )}
+                        {item.kind !== 'warning' && <span className="fccl-review-source">{item.source}</span>}
+                      </div>
+                      <div className="fccl-review-title">{item.title}</div>
+                      <div className="fccl-review-excerpt">{item.excerpt}</div>
+                      <hr className="fccl-review-divider" />
+                      <div className="fccl-review-footer">
+                        {item.note ? <div className="fccl-review-note">{item.note}</div> : <span />}
+                        <div className="fccl-review-actions">
+                          <button
+                            type="button"
+                            className={`fccl-review-action${isSaved ? ' saved' : ''}`}
+                            onClick={() => toggleSaved(idx)}
+                          >
+                            {isSaved && <span className="material-symbols-rounded fccl-review-action-icon">check</span>}
+                            {isSaved ? '담기 완료' : '메모 담기'}
+                          </button>
+                          <button type="button" className="fccl-review-action fccl-review-action--ghost">원문 보기</button>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <button type="button" className="fccl-more-btn">남은 5건 더보기 ↓</button>
+            </section>
+
+            {/* Section 3: 근거 자료 메모 + 다음 단계 안내 (가로 2칸) */}
+            <div className="fccl-bottom-row">
+              <section className="fccl-section fccl-bottom-card">
+                <h3 className="fccl-bottom-card-title">근거 자료 메모</h3>
+                <p className="fccl-bottom-card-desc">
+                  검토한 자료는 고객 메모에 저장됩니다.<br />
+                  거절 시 이의제기에서 바로 불러올 수 있어요.
+                </p>
+              </section>
+              <section className="fccl-section fccl-bottom-card">
+                <h3 className="fccl-bottom-card-title">다음 단계 안내</h3>
+                <p className="fccl-bottom-card-desc">
+                  검토 결과 보장 가능성이 충분하면, 일반 청구 서류만 준비해 팩스로 전송하세요.
+                </p>
+                <div className="fccl-bottom-card-actions">
+                  <button type="button" className="fccl-bottom-card-cta">청구 팩스 작성</button>
+                </div>
+              </section>
+            </div>
+
+            {/* Footer disclaimer */}
+            <p className="fccl-disclaimer">
+              ⚠ 참고용 안내: 본 검토 결과는 청구 전 참고용으로 제공되며, 최종 보험금 지급 여부는 원수사의 심사 결과에 따라 결정됩니다. 본 화면의 내용은 법률 자문이 아니며, 구체적인 법률적 판단이 필요한 경우 전문가와 상의하세요.
+            </p>
+          </div>
+        </div>
       </div>
     </div>
   );
