@@ -47,8 +47,8 @@ export default function RoleSelectPage({ onSelect }: Props) {
   const { user } = useAuth();
   // FC 권한(FC_USER / FC_ADMIN)은 관리자 메뉴 접근 불가
   const isFcUser = typeof user?.authority === 'string' && user.authority.startsWith('FC_');
-  // 관리자 계정(admin1/2/3)은 FC 화면 접근 불가
-  const isAdminUser = user?.admin === true;
+  // 관리자 계정(admin1/2/3)은 FC 화면 접근 불가 (SUPER_ADMIN은 둘 다 가능)
+  const isAdminOnly = user?.admin === true && user?.authority !== 'SUPER_ADMIN';
 
   useEffect(() => {
     const t = setTimeout(() => setShow(true), 100);
@@ -85,7 +85,7 @@ export default function RoleSelectPage({ onSelect }: Props) {
                 alert('해당 페이지 접속 권한이 없습니다.');
                 return;
               }
-              if (role.key === 'planner' && isAdminUser) {
+              if (role.key === 'planner' && isAdminOnly) {
                 alert('관리자 계정은 FC 화면에 접근할 수 없습니다.');
                 return;
               }
