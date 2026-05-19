@@ -104,13 +104,14 @@ public class ContractSubController {
             @RequestParam(required = false) String employeeName,
             @RequestParam(required = false) String calculationMonth,
             @RequestParam(required = false) String insuranceCompanyCode,
+            @RequestParam(required = false) String insuranceTypeCode,
             @RequestParam(required = false) String employmentStatus,
             @RequestParam(required = false) String personnelAttentionStatus,
             @RequestParam(required = false) String searchCriteria) {
 
         return contractService.searchRetentionRateResponse(
                 storeCode, employeeCode, employeeName,
-                calculationMonth, insuranceCompanyCode,
+                calculationMonth, insuranceCompanyCode, insuranceTypeCode,
                 employmentStatus, personnelAttentionStatus, searchCriteria);
     }
 
@@ -124,13 +125,14 @@ public class ContractSubController {
             @RequestParam(required = false) String employeeName,
             @RequestParam(required = false) String calculationMonth,
             @RequestParam(required = false) String insuranceCompanyCode,
+            @RequestParam(required = false) String insuranceTypeCode,
             @RequestParam(required = false) String employmentStatus,
             @RequestParam(required = false) String personnelAttentionStatus,
             @RequestParam(required = false) String searchCriteria) {
 
         return contractService.searchRetentionRateHighResponse(
                 storeCode, employeeCode, employeeName,
-                calculationMonth, insuranceCompanyCode,
+                calculationMonth, insuranceCompanyCode, insuranceTypeCode,
                 employmentStatus, personnelAttentionStatus, searchCriteria);
     }
 }

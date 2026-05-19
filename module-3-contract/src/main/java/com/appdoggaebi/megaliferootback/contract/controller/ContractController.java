@@ -43,6 +43,8 @@ public class ContractController {
             @RequestParam(required = false) String lastPaymentMonthFrom,
             @RequestParam(required = false) String lastPaymentMonthTo,
             @RequestParam(required = false) String managementMode,
+            @RequestParam(required = false) String employeeStatus,
+            @RequestParam(required = false, defaultValue = "false") boolean includeClosedDismissed,
             @PageableDefault(size = 20) Pageable pageable) {
 
         return contractService.searchContractsResponse(
@@ -53,7 +55,7 @@ public class ContractController {
                 contractType, insuranceTypeCode, productGroup,
                 storeCode, collectionStatus, contractTransferType,
                 paymentMethod, lastPaymentMonthFrom, lastPaymentMonthTo,
-                managementMode, pageable);
+                managementMode, employeeStatus, includeClosedDismissed, pageable);
     }
 
     /**
@@ -76,6 +78,8 @@ public class ContractController {
             @RequestParam(required = false) String storeCode,
             @RequestParam(required = false) String paymentMethod,
             @RequestParam(required = false) String managementMode,
+            @RequestParam(required = false) String collectionStatus,
+            @RequestParam(required = false, defaultValue = "false") boolean includeClosedDismissed,
             @RequestParam(required = false, defaultValue = "false") boolean simpleRegistrationOnly,
             @PageableDefault(size = 20) Pageable pageable) {
 
@@ -86,7 +90,7 @@ public class ContractController {
                 recruitEmployeeCode, collectionEmployeeCode,
                 contractType, insuranceTypeCode, productCategory,
                 storeCode, paymentMethod, managementMode,
-                simpleRegistrationOnly, pageable);
+                includeClosedDismissed, simpleRegistrationOnly, pageable);
     }
 
     /**

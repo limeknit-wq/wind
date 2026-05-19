@@ -101,7 +101,8 @@ public class ContractClosingService {
         managementMode = "2";
 
         long s0 = System.currentTimeMillis();
-        Set<String> orgEmployeeCodes = getSnapshotEmpCodes(storeCode, contractDateFrom);
+        // 날짜 범위 내 모든 월도의 스냅샷에서 사원코드 합집합 조회
+        Set<String> orgEmployeeCodes = getSnapshotEmpCodesRange(storeCode, contractDateFrom, contractDateTo);
         if (orgEmployeeCodes == null) {
             // 폴백: 최신 월도 스냅샷 사용 (Employee 덤프 대신)
             orgEmployeeCodes = getCurrentEmpCodes(storeCode);
@@ -110,11 +111,14 @@ public class ContractClosingService {
         long s1 = System.currentTimeMillis();
         log.info("[PERF] getOrgEmpCodes: {}ms, {}명, managementMode={}", s1 - s0, orgEmployeeCodes != null ? orgEmployeeCodes.size() : 0, managementMode);
 
+        // 신계약마감: contractStatus 필터 미적용 — DB는 현재 상태만 저장하지만,
+        // MegaNet 마감 SP는 마감 시점의 상태를 사용하므로 현재 해지/실효된 건도 포함해야 함.
+        // C04(철회), C02(미성립) 건은 MegaNet에서도 제외.
         BooleanBuilder base = new BooleanBuilder()
                 .and(ContractMasterQdslRepository.insuranceCompanyCodeEq(insuranceCompanyCode))
                 .and(ContractMasterQdslRepository.contractDateGoe(contractDateFrom))
                 .and(ContractMasterQdslRepository.contractDateLoe(contractDateTo))
-                .and(ContractMasterQdslRepository.contractStatusEq(contractStatus))
+                .and(ContractMasterQdslRepository.contractStatusNotIn("C04", "C02"))
                 .and(ContractMasterQdslRepository.collectionStatusEq(collectionStatus))
                 .and(ContractMasterQdslRepository.recruitEmployeeCodeEq(recruitEmployeeCode))
                 .and(ContractMasterQdslRepository.collectionEmployeeCodeEq(collectionEmployeeCode))
@@ -313,18 +317,47 @@ public class ContractClosingService {
      * 퇴직자 포함 (신계약마감은 퇴직자도 포함해야 건수 일치).
      */
     private Set<String> getSnapshotEmpCodes(String storeCode, String contractDateFrom) {
-        if (!StringUtils.hasText(storeCode) || !StringUtils.hasText(contractDateFrom)) return null;
-        String normDate = contractDateFrom.replace("-", "");
-        if (normDate.length() < 6) return null;
-        String performanceMonth = normDate.substring(0, 6);
+        return getSnapshotEmpCodesRange(storeCode, contractDateFrom, null);
+    }
 
-        Set<String> result = closingDataCacheService.getOrgEmployeeCodesForMonth(storeCode, performanceMonth, true);
-        if (result.isEmpty()) {
-            log.debug("마감 스냅샷 사원 없음 (월도={}), 현재 사원 기준 폴백", performanceMonth);
+    /**
+     * 날짜 범위 내 모든 월도의 스냅샷에서 사원코드 합집합 조회.
+     * 퇴직자 포함 (신계약마감은 퇴직자도 포함해야 건수 일치).
+     */
+    private Set<String> getSnapshotEmpCodesRange(String storeCode, String contractDateFrom, String contractDateTo) {
+        if (!StringUtils.hasText(storeCode) || !StringUtils.hasText(contractDateFrom)) return null;
+        String normFrom = contractDateFrom.replace("-", "");
+        String normTo = StringUtils.hasText(contractDateTo) ? contractDateTo.replace("-", "") : normFrom;
+        if (normFrom.length() < 6 || normTo.length() < 6) return null;
+
+        String monthFrom = normFrom.substring(0, 6);
+        String monthTo = normTo.substring(0, 6);
+
+        Set<String> allEmployeeCodes = new HashSet<>();
+        boolean anyFound = false;
+
+        // 월도별 순회 (YYYYMM)
+        String current = monthFrom;
+        while (current.compareTo(monthTo) <= 0) {
+            Set<String> empCodes = closingDataCacheService.getOrgEmployeeCodesForMonth(storeCode, current, true);
+            if (!empCodes.isEmpty()) {
+                anyFound = true;
+                allEmployeeCodes.addAll(empCodes);
+            }
+            // 다음 월도 계산
+            int y = Integer.parseInt(current.substring(0, 4));
+            int m = Integer.parseInt(current.substring(4, 6));
+            m++;
+            if (m > 12) { m = 1; y++; }
+            current = String.format("%d%02d", y, m);
+        }
+
+        if (!anyFound) {
+            log.debug("마감 스냅샷 사원 없음 ({}~{}), 현재 사원 기준 폴백", monthFrom, monthTo);
             return null;
         }
-        log.debug("마감 스냅샷 사원 {} 명 (월도={}, 해당월도 기준)", result.size(), performanceMonth);
-        return result;
+        log.info("[PERF] 마감 스냅샷 사원 합집합: {} 명 ({}~{})", allEmployeeCodes.size(), monthFrom, monthTo);
+        return allEmployeeCodes;
     }
 
     /**

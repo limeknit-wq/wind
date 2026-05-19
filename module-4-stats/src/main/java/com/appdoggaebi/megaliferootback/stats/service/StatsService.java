@@ -1265,7 +1265,7 @@ public class StatsService {
         List<ContractMaster> currentCM = statsQueryRepository.findContractsForPerformance(
                 empCodes, from, toForContracts,
                 StringUtils.hasText(insurerCode) ? insurerCode : null,
-                insurerType, contractStatus, productType, null, null);
+                insurerType, contractStatus, productType, paymentMethod, null);
         List<CommissionDetailEmployee> currentDetails = convertCMtoCDE(currentCM, empCodes, dataSource);
         long t3 = System.currentTimeMillis();
         log.info("[PERF] findContractsForPerformance 당월: CM={}건→CDE={}건, {}ms (dataSource={})", currentCM.size(), currentDetails.size(), t3 - t2, dataSource);
@@ -2532,7 +2532,7 @@ public class StatsService {
         List<ContractMaster> currentCM = statsQueryRepository.findContractsForPerformance(
                 empCodes, from, to,
                 StringUtils.hasText(insurerCode) ? insurerCode : null,
-                insurerType, contractStatus, productType, null, null);
+                insurerType, contractStatus, productType, paymentMethod, null);
         List<CommissionDetailEmployee> details = convertCMtoCDE(currentCM, empCodes, dataSource);
         log.info("getInsuranceStatus CM→CDE: CM={}건→CDE={}건 (dataSource={})", currentCM.size(), details.size(), dataSource);
         // 사번 필터 (convertCMtoCDE의 사원코드 배정 로직 의존 → Java 필터 유지)
@@ -2992,8 +2992,10 @@ public class StatsService {
                 } else if (StringUtils.hasText(secondary) && empCodes.contains(secondary)) {
                     empCode = secondary;
                 }
-            }
-            if (empCode == null) {
+                // empCodes에 매칭 안 되면 제외 (조직 외부 사원의 계약 배제)
+                if (empCode == null) continue;
+            } else {
+                // empCodes=null (전체 조회) → primary 우선 배정
                 empCode = StringUtils.hasText(primary) ? primary : secondary;
             }
             if (empCode == null || empCode.isEmpty()) continue;

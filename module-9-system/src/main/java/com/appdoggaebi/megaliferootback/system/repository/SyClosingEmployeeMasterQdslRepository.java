@@ -124,6 +124,19 @@ public class SyClosingEmployeeMasterQdslRepository {
         return result;
     }
 
+    /** directStoreCode가 빈값/null인 사원코드 조회 (점포 미배정 사원) */
+    public List<String> searchEmployeeCodesWithEmptyDirectStore(
+            String performanceMonth, Boolean activeOnly) {
+        BooleanBuilder conditions = new BooleanBuilder()
+                .and(checkPerformanceMonth(performanceMonth))
+                .and(checkActive(activeOnly))
+                .and(syClosingEmployeeMaster.directStoreCode.isNull()
+                        .or(syClosingEmployeeMaster.directStoreCode.eq("")));
+        return queryFactory.select(syClosingEmployeeMaster.employeeCode)
+                .from(syClosingEmployeeMaster)
+                .where(conditions).fetch();
+    }
+
     /** 직상점포별 사원수 GROUP BY COUNT — IN절 자동 청크 분할 */
     public Map<String, Long> countByDirectStore(
             String performanceMonth,

@@ -275,14 +275,19 @@ public class ContractService {
             String lastPaymentMonthFrom,
             String lastPaymentMonthTo,
             String managementMode,
+            String employeeStatus,
+            boolean includeClosedDismissed,
             Pageable pageable) {
 
         ResponseContractMasterPage response = new ResponseContractMasterPage();
         try {
             long t0 = System.currentTimeMillis();
 
+            // 재직구분에 따라 사원코드 해석: "퇴직" → 퇴직 포함, "재직" → 재직만 (기본값)
+            // includeClosedDismissed=true → 폐쇄/해촉자도 포함
+            boolean includeRetired = includeClosedDismissed || "퇴직".equals(employeeStatus) || !StringUtils.hasText(employeeStatus);
             // 사원코드 해석 1회 — CM/GA 공용
-            Set<String> orgEmpCodes = getOrgEmpCodes(storeCode, contractDateFrom, contractDateTo, managementMode);
+            Set<String> orgEmpCodes = getOrgEmpCodes(storeCode, contractDateFrom, contractDateTo, managementMode, includeRetired);
 
             // 1. ContractMaster 조회
             List<ContractMaster> allResults = searchContractsAll(
@@ -370,6 +375,7 @@ public class ContractService {
             String storeCode,
             String paymentMethod,
             String managementMode,
+            boolean includeClosedDismissed,
             boolean simpleRegistrationOnly,
             Pageable pageable) {
 
@@ -379,7 +385,7 @@ public class ContractService {
             if (!StringUtils.hasText(managementMode)) managementMode = "1";
 
             // 전체 조회 (QueryDSL 청크 방식 — 프론트에서 페이지네이션)
-            Set<String> orgEmpCodes = getOrgEmpCodes(storeCode, contractDateFrom, contractDateTo, managementMode);
+            Set<String> orgEmpCodes = getOrgEmpCodes(storeCode, contractDateFrom, contractDateTo, managementMode, includeClosedDismissed);
             long t1 = System.currentTimeMillis();
             log.info("[PERF-GA-RESP] getOrgEmpCodes: {}ms, {}명", t1 - t0,
                     orgEmpCodes != null ? orgEmpCodes.size() : -1);
@@ -586,8 +592,12 @@ public class ContractService {
      * 재직만 (activeOnly=true).
      */
     private Set<String> getCurrentEmpCodes(String storeCode) {
+        return getCurrentEmpCodes(storeCode, false);
+    }
+
+    private Set<String> getCurrentEmpCodes(String storeCode, boolean includeRetired) {
         if (!StringUtils.hasText(storeCode)) return Collections.emptySet();
-        return closingDataCacheService.getOrgEmployeeCodes(storeCode, false);
+        return closingDataCacheService.getOrgEmployeeCodes(storeCode, includeRetired);
     }
 
     /**
@@ -597,14 +607,18 @@ public class ContractService {
      * 3. managementMode=1(수금)이면 최신 스냅샷 사원도 합집합 (수금이관 대응)
      */
     Set<String> getOrgEmpCodes(String storeCode, String contractDateFrom, String contractDateTo, String managementMode) {
+        return getOrgEmpCodes(storeCode, contractDateFrom, contractDateTo, managementMode, false);
+    }
+
+    Set<String> getOrgEmpCodes(String storeCode, String contractDateFrom, String contractDateTo, String managementMode, boolean includeRetired) {
         long t0 = System.currentTimeMillis();
-        Set<String> orgEmployeeCodes = getSnapshotEmpCodes(storeCode, contractDateFrom, contractDateTo);
+        Set<String> orgEmployeeCodes = getSnapshotEmpCodes(storeCode, contractDateFrom, contractDateTo, includeRetired);
         if (orgEmployeeCodes == null) {
-            orgEmployeeCodes = getCurrentEmpCodes(storeCode);
+            orgEmployeeCodes = getCurrentEmpCodes(storeCode, includeRetired);
             if (orgEmployeeCodes.isEmpty()) orgEmployeeCodes = null;
         }
         if ("1".equals(managementMode) && StringUtils.hasText(storeCode)) {
-            Set<String> currentEmpCodes = getCurrentEmpCodes(storeCode);
+            Set<String> currentEmpCodes = getCurrentEmpCodes(storeCode, includeRetired);
             if (orgEmployeeCodes != null) {
                 orgEmployeeCodes = new HashSet<>(orgEmployeeCodes);
                 orgEmployeeCodes.addAll(currentEmpCodes);
@@ -612,8 +626,8 @@ public class ContractService {
                 orgEmployeeCodes = currentEmpCodes;
             }
         }
-        log.info("[PERF] getOrgEmpCodes: {}ms, {}명", System.currentTimeMillis() - t0,
-                orgEmployeeCodes != null ? orgEmployeeCodes.size() : 0);
+        log.info("[PERF] getOrgEmpCodes: {}ms, {}명, includeRetired={}", System.currentTimeMillis() - t0,
+                orgEmployeeCodes != null ? orgEmployeeCodes.size() : 0, includeRetired);
         return orgEmployeeCodes;
     }
 
@@ -622,6 +636,10 @@ public class ContractService {
      * 재직만 (activeOnly=true).
      */
     private Set<String> getSnapshotEmpCodes(String storeCode, String contractDateFrom, String contractDateTo) {
+        return getSnapshotEmpCodes(storeCode, contractDateFrom, contractDateTo, false);
+    }
+
+    private Set<String> getSnapshotEmpCodes(String storeCode, String contractDateFrom, String contractDateTo, boolean includeRetired) {
         if (!StringUtils.hasText(storeCode) || !StringUtils.hasText(contractDateFrom)) return null;
 
         String normFrom = contractDateFrom.replace("-", "");
@@ -637,7 +655,7 @@ public class ContractService {
         boolean anySnapshotFound = false;
 
         for (String pm : months) {
-            Set<String> empCodes = closingDataCacheService.getOrgEmployeeCodesForMonth(storeCode, pm, false);
+            Set<String> empCodes = closingDataCacheService.getOrgEmployeeCodesForMonth(storeCode, pm, includeRetired);
             if (!empCodes.isEmpty()) {
                 anySnapshotFound = true;
                 allEmployeeCodes.addAll(empCodes);
@@ -856,6 +874,11 @@ public class ContractService {
     }
 
     // ========== 보험사명 조회 ���통 ==========
+
+    /** 0 또는 null 체크 (유지율 모집고/유지고 전부 0인 행 제거용) */
+    private static boolean isZeroOrNull(Double v) {
+        return v == null || v == 0.0;
+    }
 
     private Map<String, String> loadInsuranceNameMap() {
         Map<String, String> map = new HashMap<>();
@@ -1523,7 +1546,7 @@ public class ContractService {
 
     public ResponseRetentionRatePage searchRetentionRateResponse(
             String storeCode, String employeeCode, String employeeName,
-            String calculationMonth, String insuranceCompanyCode,
+            String calculationMonth, String insuranceCompanyCode, String insuranceTypeCode,
             String employmentStatus, String personnelAttentionStatus, String searchCriteria) {
 
         ResponseRetentionRatePage response = new ResponseRetentionRatePage();
@@ -1550,24 +1573,28 @@ public class ContractService {
             // 유지율 03 조회 — 월별 캐시 사용 (유지율 테이블은 월별 스냅샷, 변경 불가)
             Map<String, List<ContractMaintenanceRate03InsuranceCompanyBy>> cache = getRetentionRate03Cache(calculationMonth);
             List<ContractMaintenanceRate03InsuranceCompanyBy> rateList;
+            // 보험사 필터: 특정 보험사코드 또는 생보/손보 유형코드
+            java.util.function.Predicate<ContractMaintenanceRate03InsuranceCompanyBy> insurerFilter = r -> true;
+            if (StringUtils.hasText(insuranceCompanyCode)) {
+                insurerFilter = r -> insuranceCompanyCode.equals(r.getInsuranceCompanyCode());
+            } else if (StringUtils.hasText(insuranceTypeCode)) {
+                String prefix = "life".equals(insuranceTypeCode) ? "ISR1" : "nonlife".equals(insuranceTypeCode) ? "ISR2" : null;
+                if (prefix != null) {
+                    final String p = prefix;
+                    insurerFilter = r -> r.getInsuranceCompanyCode() != null && r.getInsuranceCompanyCode().startsWith(p);
+                }
+            }
+
             if (StringUtils.hasText(employeeCode)) {
                 rateList = new ArrayList<>(cache.getOrDefault(employeeCode, Collections.emptyList()));
-                if (StringUtils.hasText(insuranceCompanyCode)) {
-                    rateList = rateList.stream()
-                            .filter(r -> insuranceCompanyCode.equals(r.getInsuranceCompanyCode()))
-                            .collect(Collectors.toList());
-                }
+                rateList = rateList.stream().filter(insurerFilter).collect(Collectors.toList());
             } else if (orgEmployeeCodes != null && !orgEmployeeCodes.isEmpty()) {
                 rateList = new ArrayList<>();
                 for (String code : orgEmployeeCodes) {
                     List<ContractMaintenanceRate03InsuranceCompanyBy> empRates = cache.get(code);
                     if (empRates != null) rateList.addAll(empRates);
                 }
-                if (StringUtils.hasText(insuranceCompanyCode)) {
-                    rateList = rateList.stream()
-                            .filter(r -> insuranceCompanyCode.equals(r.getInsuranceCompanyCode()))
-                            .collect(Collectors.toList());
-                }
+                rateList = rateList.stream().filter(insurerFilter).collect(Collectors.toList());
             } else if (orgEmployeeCodes != null) {
                 rateList = Collections.emptyList();
             } else {
@@ -1632,15 +1659,8 @@ public class ContractService {
                     dto.setHireDate(emp.getJoinDate());
                     dto.setResignDate(emp.getResignDate());
 
-                    // 퇴직일 필터: 산출년월 이전 또는 산출년월 중 퇴직한 사원 제외
-                    if (StringUtils.hasText(emp.getResignDate())) {
-                        String rd = emp.getResignDate().replace("-", "");
-                        String rdMonth = rd.length() >= 6 ? rd.substring(0, 6) : rd;
-                        if (rdMonth.compareTo(calculationMonth) <= 0) {
-                            it.remove();
-                            continue;
-                        }
-                    }
+                    // 퇴직일 필터 제거: MegaNet은 퇴직 전 유지율 데이터가 유효하면 표시.
+                    // DB 계약_유지율_03_보험사별 테이블에 데이터가 있으면 퇴직 여부와 무관하게 포함.
 
                     // 재직구분 필터
                     if (StringUtils.hasText(employmentStatus) && !employmentStatus.equals(emp.getEmploymentType())) {
@@ -1666,11 +1686,24 @@ public class ContractService {
                 }
             }
 
+            // MegaNet 기준: 개별 회차(2~25) 모집고/유지고 전부 0인 사원 제외
+            // 누적(col2_6 등)은 개별 회차의 합산이므로 개별이 전부 0이면 제외
+            dtoList.removeIf(dto ->
+                    isZeroOrNull(dto.getCol2()) && isZeroOrNull(dto.getCol2_Maintenance())
+                 && isZeroOrNull(dto.getCol4()) && isZeroOrNull(dto.getCol4_Maintenance())
+                 && isZeroOrNull(dto.getCol7()) && isZeroOrNull(dto.getCol7_Maintenance())
+                 && isZeroOrNull(dto.getCol13()) && isZeroOrNull(dto.getCol13_Maintenance())
+                 && isZeroOrNull(dto.getCol14()) && isZeroOrNull(dto.getCol14_Maintenance())
+                 && isZeroOrNull(dto.getCol18()) && isZeroOrNull(dto.getCol18_Maintenance())
+                 && isZeroOrNull(dto.getCol19()) && isZeroOrNull(dto.getCol19_Maintenance())
+                 && isZeroOrNull(dto.getCol24()) && isZeroOrNull(dto.getCol24_Maintenance())
+                 && isZeroOrNull(dto.getCol25()) && isZeroOrNull(dto.getCol25_Maintenance()));
+
             // 유지율 구분별 계약기간 조회
             List<ContractMaintenanceRateTypeByContractGG> termList = contractMaintenanceRateTypeByContractGGQdslRepository.search(calculationMonth);
             long t5 = System.currentTimeMillis();
             log.info("[PERF-RR] filter+term조회: {}ms", t5 - t4);
-            log.info("[PERF-RR] 전체: {}ms, {}건", t5 - t0, dtoList.size());
+            log.info("[PERF-RR] 전체: {}ms, {}건 (0값 제거 후)", t5 - t0, dtoList.size());
             List<Dto0_RetentionRate.Term> termDtoList = termList.stream()
                     .map(Dto0_RetentionRate.Term::new)
                     .collect(Collectors.toList());
@@ -1695,7 +1728,7 @@ public class ContractService {
 
     public ResponseRetentionRatePage searchRetentionRateHighResponse(
             String storeCode, String employeeCode, String employeeName,
-            String calculationMonth, String insuranceCompanyCode,
+            String calculationMonth, String insuranceCompanyCode, String insuranceTypeCode,
             String employmentStatus, String personnelAttentionStatus, String searchCriteria) {
 
         ResponseRetentionRatePage response = new ResponseRetentionRatePage();
@@ -1718,25 +1751,28 @@ public class ContractService {
 
             // 고액계약 유지율 03 조회 — 월별 캐시 사용
             Map<String, List<ContractMaintenanceRate03InsuranceCompanyByGOContract>> goCache = getRetentionRate03GOCache(calculationMonth);
+            // 보험사 필터: 특정 보험사코드 또는 생보/손보 유형코드
+            java.util.function.Predicate<ContractMaintenanceRate03InsuranceCompanyByGOContract> goInsurerFilter = r -> true;
+            if (StringUtils.hasText(insuranceCompanyCode)) {
+                goInsurerFilter = r -> insuranceCompanyCode.equals(r.getInsuranceCompanyCode());
+            } else if (StringUtils.hasText(insuranceTypeCode)) {
+                String prefix = "life".equals(insuranceTypeCode) ? "ISR1" : "nonlife".equals(insuranceTypeCode) ? "ISR2" : null;
+                if (prefix != null) {
+                    final String p = prefix;
+                    goInsurerFilter = r -> r.getInsuranceCompanyCode() != null && r.getInsuranceCompanyCode().startsWith(p);
+                }
+            }
             List<ContractMaintenanceRate03InsuranceCompanyByGOContract> rateList;
             if (StringUtils.hasText(employeeCode)) {
                 rateList = new ArrayList<>(goCache.getOrDefault(employeeCode, Collections.emptyList()));
-                if (StringUtils.hasText(insuranceCompanyCode)) {
-                    rateList = rateList.stream()
-                            .filter(r -> insuranceCompanyCode.equals(r.getInsuranceCompanyCode()))
-                            .collect(Collectors.toList());
-                }
+                rateList = rateList.stream().filter(goInsurerFilter).collect(Collectors.toList());
             } else if (orgEmployeeCodes != null && !orgEmployeeCodes.isEmpty()) {
                 rateList = new ArrayList<>();
                 for (String code : orgEmployeeCodes) {
                     List<ContractMaintenanceRate03InsuranceCompanyByGOContract> empRates = goCache.get(code);
                     if (empRates != null) rateList.addAll(empRates);
                 }
-                if (StringUtils.hasText(insuranceCompanyCode)) {
-                    rateList = rateList.stream()
-                            .filter(r -> insuranceCompanyCode.equals(r.getInsuranceCompanyCode()))
-                            .collect(Collectors.toList());
-                }
+                rateList = rateList.stream().filter(goInsurerFilter).collect(Collectors.toList());
             } else if (orgEmployeeCodes != null) {
                 rateList = Collections.emptyList();
             } else {
@@ -1793,14 +1829,7 @@ public class ContractService {
                     dto.setHireDate(emp.getJoinDate());
                     dto.setResignDate(emp.getResignDate());
 
-                    if (StringUtils.hasText(emp.getResignDate())) {
-                        String rd = emp.getResignDate().replace("-", "");
-                        String rdMonth = rd.length() >= 6 ? rd.substring(0, 6) : rd;
-                        if (rdMonth.compareTo(calculationMonth) <= 0) {
-                            it.remove();
-                            continue;
-                        }
-                    }
+                    // 퇴직일 필터 제거: MegaNet은 퇴직 전 유지율 데이터가 유효하면 표시.
 
                     if (StringUtils.hasText(employmentStatus) && !employmentStatus.equals(emp.getEmploymentType())) {
                         it.remove();
@@ -1823,6 +1852,22 @@ public class ContractService {
                     dto.setTeamName(ce.getTeamName());
                 }
             }
+
+            // MegaNet 기준 모집고/유지고 (2~25회) 전부 0인 사원 제외
+            dtoList.removeIf(dto ->
+                    isZeroOrNull(dto.getCol2()) && isZeroOrNull(dto.getCol2_Maintenance())
+                 && isZeroOrNull(dto.getCol4()) && isZeroOrNull(dto.getCol4_Maintenance())
+                 && isZeroOrNull(dto.getCol7()) && isZeroOrNull(dto.getCol7_Maintenance())
+                 && isZeroOrNull(dto.getCol13()) && isZeroOrNull(dto.getCol13_Maintenance())
+                 && isZeroOrNull(dto.getCol14()) && isZeroOrNull(dto.getCol14_Maintenance())
+                 && isZeroOrNull(dto.getCol18()) && isZeroOrNull(dto.getCol18_Maintenance())
+                 && isZeroOrNull(dto.getCol19()) && isZeroOrNull(dto.getCol19_Maintenance())
+                 && isZeroOrNull(dto.getCol24()) && isZeroOrNull(dto.getCol24_Maintenance())
+                 && isZeroOrNull(dto.getCol25()) && isZeroOrNull(dto.getCol25_Maintenance())
+                 && isZeroOrNull(dto.getCol2_6()) && isZeroOrNull(dto.getCol2_6_Maintenance())
+                 && isZeroOrNull(dto.getCol2_13()) && isZeroOrNull(dto.getCol2_13_Maintenance())
+                 && isZeroOrNull(dto.getCol2_19()) && isZeroOrNull(dto.getCol2_19_Maintenance())
+                 && isZeroOrNull(dto.getCol2_25()) && isZeroOrNull(dto.getCol2_25_Maintenance()));
 
             List<ContractMaintenanceRateTypeByContractGG> termList = contractMaintenanceRateTypeByContractGGQdslRepository.search(calculationMonth);
             List<Dto0_RetentionRate.Term> termDtoList = termList.stream()
