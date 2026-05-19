@@ -20,6 +20,7 @@ public class CommissionSummaryController {
     @GetMapping
     public ResponseCommissionSummaryEmployeePage getCommissionSummary(
             @RequestParam String performanceMonth,
+            @RequestParam(required = false) String performanceMonthTo,
             @RequestParam(required = false) String storeCode,
             @RequestParam(required = false) String headquartersCode,
             @RequestParam(required = false) String branchCode,
@@ -36,7 +37,7 @@ public class CommissionSummaryController {
                 ? storeCode : headquartersCode;
 
         return commissionSummaryService.findByPerformanceMonthResponse(
-                performanceMonth, effectiveHqCode, branchCode, subBranchCode, centerCode, teamCode, employeeCode,
+                performanceMonth, performanceMonthTo, effectiveHqCode, branchCode, subBranchCode, centerCode, teamCode, employeeCode,
                 "Y".equals(activeOnly), page, size);
     }
 

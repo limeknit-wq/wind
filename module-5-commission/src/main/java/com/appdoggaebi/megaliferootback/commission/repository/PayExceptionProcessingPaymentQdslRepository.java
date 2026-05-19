@@ -25,11 +25,14 @@ public class PayExceptionProcessingPaymentQdslRepository {
      * 통합 검색 — 동적 조건 처리
      */
     public List<PayExceptionProcessingPayment> search(String performanceMonth,
+                                                       String performanceMonthTo,
                                                        String employeeCode,
+                                                       String processingEmployee,
                                                        Set<String> employeeCodes) {
         BooleanBuilder conditions = new BooleanBuilder()
-                .and(checkPerformanceMonth(performanceMonth))
+                .and(checkPerformanceMonthRange(performanceMonth, performanceMonthTo))
                 .and(checkEmployeeCode(employeeCode))
+                .and(checkProcessingEmployee(processingEmployee))
                 .and(checkEmployeeCodes(employeeCodes));
         return queryFactory.selectFrom(payExceptionProcessingPayment)
                 .where(conditions).fetch();
@@ -37,13 +40,21 @@ public class PayExceptionProcessingPaymentQdslRepository {
 
     // ── private null-safe checks ──
 
-    private BooleanExpression checkPerformanceMonth(String performanceMonth) {
-        return performanceMonth != null ? payExceptionProcessingPayment.performanceMonth.eq(performanceMonth) : null;
+    private BooleanExpression checkPerformanceMonthRange(String from, String to) {
+        if (from != null && to != null && !to.isEmpty() && !to.equals(from)) {
+            return payExceptionProcessingPayment.performanceMonth.between(from, to);
+        }
+        return from != null ? payExceptionProcessingPayment.performanceMonth.eq(from) : null;
     }
 
     private BooleanExpression checkEmployeeCode(String employeeCode) {
         return employeeCode != null && !employeeCode.isEmpty()
                 ? payExceptionProcessingPayment.employeeCode.eq(employeeCode) : null;
+    }
+
+    private BooleanExpression checkProcessingEmployee(String processingEmployee) {
+        return processingEmployee != null && !processingEmployee.isEmpty()
+                ? payExceptionProcessingPayment.registerEmployeeCode.eq(processingEmployee) : null;
     }
 
     private BooleanExpression checkEmployeeCodes(Set<String> employeeCodes) {

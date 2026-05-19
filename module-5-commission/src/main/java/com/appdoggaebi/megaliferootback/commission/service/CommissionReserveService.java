@@ -33,12 +33,12 @@ public class CommissionReserveService {
             String headquartersCode) {
 
         if (employeeCode != null) {
-            return commissionAccumulationRepository.search(null, null, null, null, employeeCode, null, null, false);
+            return commissionAccumulationRepository.search(null, null, null, null, employeeCode, accumulationType, null, false);
         }
         if (accumulationDate != null) {
-            return commissionAccumulationRepository.search(null, accumulationDate, null, null, null, null, headquartersCode, false);
+            return commissionAccumulationRepository.search(null, accumulationDate, null, null, null, accumulationType, headquartersCode, false);
         }
-        return commissionAccumulationRepository.search(null, null, null, null, null, null, null, false);
+        return commissionAccumulationRepository.search(null, null, null, null, null, accumulationType, null, false);
     }
 
     /**
@@ -59,13 +59,13 @@ public class CommissionReserveService {
 
             if (employeeCode != null) {
                 // 사원 특정 조회 — 전체 이력
-                latestRows = commissionAccumulationRepository.search(null, null, null, null, employeeCode, null, null, false);
+                latestRows = commissionAccumulationRepository.search(null, null, null, null, employeeCode, accumulationType, null, false);
             } else if (accumulationDate != null) {
                 // 누적 조회 — 사원별 최신행 (DB 서브쿼리)
-                latestRows = commissionAccumulationRepository.search(null, accumulationDate, null, null, null, null, headquartersCode, true);
+                latestRows = commissionAccumulationRepository.search(null, accumulationDate, null, null, null, accumulationType, headquartersCode, true);
             } else {
                 // 날짜 없으면 전체 → 사원별 최신 (Java fallback — 서브쿼리용 dateLoe 없음)
-                List<CommissionAccumulation> all = commissionAccumulationRepository.search(null, null, null, null, null, null, null, false);
+                List<CommissionAccumulation> all = commissionAccumulationRepository.search(null, null, null, null, null, accumulationType, null, false);
                 Map<String, CommissionAccumulation> latestByEmployee = new LinkedHashMap<>();
                 for (CommissionAccumulation ca : all) {
                     String key = ca.getEmployeeCode();

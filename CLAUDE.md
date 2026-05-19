@@ -832,3 +832,26 @@ Mac은 `python3`. `xadl/analysis/` 디렉토리는 환경 간 git 동기화 필�
 6. 확인해서 기존 코드가 충분하면 굳이 변경 X
 7. 시간 단축여부 가능여부 확인
 
+**필터 기능 테스트**
+1. 현재 구현되어 있는 필터가 파라미터로 front에 구현되어 있는지 확인(특히 블루 프린트와 매칭!!!)
+2. 만약 미구현되어 있으면 /Users/kimkinam/Desktop/megalife/megalife_back/module 디렉토리에서 png파일 ocr해서 직접 확인  
+3. /Users/kimkinam/Desktop/megalife/megalife_back/module-2-hr
+   /Users/kimkinam/Desktop/megalife/megalife_back/module-3-contract
+   /Users/kimkinam/Desktop/megalife/megalife_back/module-4-stats
+   /Users/kimkinam/Desktop/megalife/megalife_back/module-5-commission
+   /Users/kimkinam/Desktop/megalife/megalife_back/module-6-accounting
+   /Users/kimkinam/Desktop/megalife/megalife_back/module-7-compliance
+   /Users/kimkinam/Desktop/megalife/megalife_back/module-8-auto
+   /Users/kimkinam/Desktop/megalife/megalife_back/module-9-system 
+   여기 내부의 txt파일에 필터 목록이 있는 경우가 있음 그거 활용해서 작업하도록
+4. 백엔드에 해당 파라미터가 controller, service, repository에 제대로 구현되어 있는지 확인
+5. 실제 기능 동작 확인
+6. 검증하지 않은 필터가 있는경우 saz, blueprint 에 있는 request 정보를 이용해서
+   megant에 직접 서버요청을 해서 local과 meganet의 결과를 비교할것, baseurl이 mega.megafn.com:4050
+7. 속도가 오래걸리는 지 확인(index 생성 필요여부, stream.filter() 로 프론트에서 구현되어 있는지)
+8. 개선 가능한 부분 개선 
+9. 블루프린트(xadl) ds_input 파라미터 ↔ 프론트 fetchData params ↔ 백엔드 Controller/Service/Repository 전달 체인 매칭 확인 (프론트에만 있고 API로 안 보내는 필터, 백엔드에서 null로 무시하는 필터 점검)
+10. SAZ 바이너리의 필터값(날짜 등)을 변경하며 mega.megafn.com:4050에 직접 요청 → Local API 동일 조건 결과와 건수 비교 — 날짜 범위를 점진적으로 넓혀가며 차이 추세로 로직 정합성 검증
+    조직필터 스냅샷: 시작월도만 사용 → 날짜 범위 전체 월도의 사원 합집합 사용으로 변경 
+    점포 미배정 사원 누락: directStoreCode가 빈값인 사원이 조직 조회에서 빠짐 → 빈값 사원도 포함     
+    (전체 모듈 공통 적용)      

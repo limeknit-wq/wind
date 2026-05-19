@@ -33,7 +33,7 @@ public class ClosingDataCacheService implements ClosingDataProvider {
 
     private final SyClosingStoreMasterQdslRepository closingStoreRepository;
     private final SyClosingEmployeeMasterQdslRepository closingEmployeeRepository;
-    private final com.appdoggaebi.megaliferootback.system.repository.SyStoreInfoChangeHistoryQdslRepository storeInfoChangeHistoryRepository;
+    private final com.appdoggaebi.megaliferootback.system.repository.SyStoreInfoChangeHistoryNEWQdslRepository storeInfoChangeHistoryRepository;
 
     // ── 캐시 데이터 ──
     private volatile String latestMonth;
@@ -277,7 +277,7 @@ public class ClosingDataCacheService implements ClosingDataProvider {
         return result;
     }
 
-    // ── 정보변경이력 (SY_점포정보변경이력) ──
+    // ── 정보변경이력 (SY_점포정보변경이력_NEW) ──
 
     @Override
     public List<Map<String, String>> getStoreInfoChangeHistory(String storeCode) {
@@ -285,13 +285,23 @@ public class ClosingDataCacheService implements ClosingDataProvider {
         return storeInfoChangeHistoryRepository.findByStoreCode(storeCode).stream().map(e -> {
             Map<String, String> m = new LinkedHashMap<>();
             m.put("changeDate", e.getChangeDateValue());
-            m.put("storeName", e.getChange_BusinessName2());
+            // 기본정보
+            m.put("storeName", e.getChange_StoreName2());
             m.put("phoneNumber", e.getChange_PhoneNumber2());
             m.put("zipCode", e.getChange_ZipCode2());
-            m.put("address", e.getChange4());
-            m.put("branchManager", e.getChange_Name2());
-            m.put("mobile", e.getChange_Number4());
-            m.put("assocManager", e.getChange_RegistrationSubBranchCode2());
+            m.put("address", e.getChange_Detail2());
+            // 변경후_점포장코드 → 사원명 변환
+            String managerCode = e.getChange_StoreCode4();
+            String managerName = managerCode != null ? getEmployeeName(managerCode) : null;
+            m.put("branchManager", managerName != null ? managerName : managerCode);
+            m.put("mobile", e.getChange_Mobile2());
+            // 협회등록정보
+            m.put("registrationYn", e.getChange_Registration3());              // 변경후_협회등록유무
+            m.put("assocNumber", e.getChange_Number2());                       // 변경후_협회번호
+            m.put("assocBranchName", e.getChange_SubBranchName2());            // 변경후_협회지점명
+            m.put("assocRegDate", e.getChange_Registration4());                // 변경후_협회등록일
+            m.put("assocCancelDate", e.getChange6());                          // 변경후_협회말소일
+            m.put("assocManager", e.getChange_RegistrationSubBranchCodeName2()); // 변경후_협회등록지점장명
             return m;
         }).collect(Collectors.toList());
     }

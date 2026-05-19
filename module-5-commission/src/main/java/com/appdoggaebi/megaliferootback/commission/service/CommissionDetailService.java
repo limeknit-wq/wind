@@ -19,28 +19,28 @@ public class CommissionDetailService {
      * 지급상세내역 - 사원코드 + 업적년월 기준 수수료상세 조회
      */
     public List<CommissionDetailEmployee> findByEmployeeAndPerformanceMonth(String performanceMonth, String employeeCode) {
-        return commissionDetailEmployeeRepository.search(performanceMonth, null, employeeCode, null, null, null, null);
+        return commissionDetailEmployeeRepository.search(performanceMonth, null, null, employeeCode, null, null, null, null, null);
     }
 
     /**
      * 수수료건별리스트 - 업적년월 기준 전체 수수료상세 조회
      */
     public List<CommissionDetailEmployee> findByPerformanceMonth(String performanceMonth) {
-        return commissionDetailEmployeeRepository.search(performanceMonth, null, null, null, null, null, null);
+        return commissionDetailEmployeeRepository.search(performanceMonth, null, null, null, null, null, null, null, null);
     }
 
     /**
      * 수수료건별리스트 - 본부코드 필터
      */
     public List<CommissionDetailEmployee> findByPerformanceMonthAndHeadquarters(String performanceMonth, String headquartersCode) {
-        return commissionDetailEmployeeRepository.search(performanceMonth, headquartersCode, null, null, null, null, null);
+        return commissionDetailEmployeeRepository.search(performanceMonth, null, headquartersCode, null, null, null, null, null, null);
     }
 
     /**
      * 증권번호로 수수료상세 조회
      */
     public List<CommissionDetailEmployee> findByPerformanceMonthAndPolicyNumber(String performanceMonth, String policyNumber) {
-        return commissionDetailEmployeeRepository.search(performanceMonth, null, null, null, null, policyNumber, null);
+        return commissionDetailEmployeeRepository.search(performanceMonth, null, null, null, null, null, policyNumber, null, null);
     }
 
     /**
@@ -49,14 +49,14 @@ public class CommissionDetailService {
     public List<CommissionDetailEmployee> findByPerformanceMonthAndCommissionType(
             String performanceMonth, String employeeCode, String commissionType) {
         return commissionDetailEmployeeRepository.search(
-                performanceMonth, null, employeeCode, null, null, null, commissionType);
+                performanceMonth, null, null, employeeCode, null, null, null, commissionType, null);
     }
 
     /**
      * 제휴사별 조회
      */
     public List<CommissionDetailEmployee> findByPerformanceMonthAndPartnerCompany(String performanceMonth, String partnerCompany) {
-        return commissionDetailEmployeeRepository.search(performanceMonth, null, null, partnerCompany, null, null, null);
+        return commissionDetailEmployeeRepository.search(performanceMonth, null, null, null, partnerCompany, null, null, null, null);
     }
 
     /**

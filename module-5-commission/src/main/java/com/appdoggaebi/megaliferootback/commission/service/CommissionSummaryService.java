@@ -25,9 +25,11 @@ public class CommissionSummaryService {
 
     /**
      * 설계사별현황 - 업적년월 + 조직 필터로 수수료집계 조회
+     * performanceMonthTo가 있으면 범위 조회 (performanceMonth ~ performanceMonthTo)
      */
     public List<CommissionSummaryEmployee> findByPerformanceMonth(
             String performanceMonth,
+            String performanceMonthTo,
             String headquartersCode,
             String branchCode,
             String subBranchCode,
@@ -35,6 +37,12 @@ public class CommissionSummaryService {
             String teamCode,
             String employeeCode) {
 
+        if (performanceMonthTo != null && !performanceMonthTo.isEmpty()
+                && !performanceMonthTo.equals(performanceMonth)) {
+            return commissionSummaryEmployeeRepository.searchByRange(
+                    performanceMonth, performanceMonthTo,
+                    employeeCode, headquartersCode, branchCode, subBranchCode, centerCode, teamCode);
+        }
         return commissionSummaryEmployeeRepository.search(
                 performanceMonth, employeeCode, headquartersCode, branchCode, subBranchCode, centerCode, teamCode);
     }
@@ -64,6 +72,7 @@ public class CommissionSummaryService {
      */
     public ResponseCommissionSummaryEmployeePage findByPerformanceMonthResponse(
             String performanceMonth,
+            String performanceMonthTo,
             String headquartersCode,
             String branchCode,
             String subBranchCode,
@@ -77,7 +86,7 @@ public class CommissionSummaryService {
         ResponseCommissionSummaryEmployeePage response = new ResponseCommissionSummaryEmployeePage();
         try {
             List<CommissionSummaryEmployee> results = findByPerformanceMonth(
-                    performanceMonth, headquartersCode, branchCode, subBranchCode, centerCode, teamCode, employeeCode);
+                    performanceMonth, performanceMonthTo, headquartersCode, branchCode, subBranchCode, centerCode, teamCode, employeeCode);
 
             // activeOnly: Java 필터 (MSSQL IN절 2100 제한 예외 — 8000+ 재직코드)
             if (activeOnly) {
