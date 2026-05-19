@@ -49,13 +49,18 @@ public class MonitoringService {
 
     private Set<String> getOrgEmpCodes(String storeCode) {
         if (storeCode == null || storeCode.isEmpty()) return null;
-        return closingDataCacheService.getOrgEmployeeCodes(storeCode);
+        return closingDataCacheService.getOrgEmployeeCodes(storeCode, true);
+    }
+
+    private Set<String> getOrgEmpCodesForMonth(String storeCode, String baseMonth) {
+        if (storeCode == null || storeCode.isEmpty()) return null;
+        return closingDataCacheService.getOrgEmployeeCodesForMonth(storeCode, baseMonth, true);
     }
 
     // --- High Amount Lapse / Non-Maintenance (고액계약미유지) ---
 
     public List<RiskGOContractMMaintenance> findHighAmountLapse(String storeCode, String baseMonth, String progressStatus, String employeeCode) {
-        Set<String> empCodes = getOrgEmpCodes(storeCode);
+        Set<String> empCodes = getOrgEmpCodesForMonth(storeCode, baseMonth);
         return riskGOContractMMaintenanceQdslRepository.search(baseMonth, progressStatus, employeeCode, empCodes);
     }
 
@@ -87,7 +92,7 @@ public class MonitoringService {
     // --- Duplicate Contracts / 동일계약자분산계약 (리스크_동일계약자_통계) ---
 
     public List<RiskDOContractJStatistics> findDuplicateContracts(String storeCode, String baseMonth, String employeeCode, String progressStatus, String category) {
-        Set<String> empCodes = getOrgEmpCodes(storeCode);
+        Set<String> empCodes = getOrgEmpCodesForMonth(storeCode, baseMonth);
         return riskDOContractJStatisticsQdslRepository.search(baseMonth, progressStatus, employeeCode, category, empCodes);
     }
 
@@ -148,7 +153,7 @@ public class MonitoringService {
     // --- Self Contracts / 자기계약 (리스크_자기계약_마스터) ---
 
     public List<RiskJGContractMaster> findSelfContracts(String storeCode, String baseMonth, String employeeCode) {
-        Set<String> empCodes = getOrgEmpCodes(storeCode);
+        Set<String> empCodes = getOrgEmpCodesForMonth(storeCode, baseMonth);
         return riskJGContractMasterQdslRepository.search(baseMonth, employeeCode, empCodes);
     }
 
@@ -205,7 +210,7 @@ public class MonitoringService {
     // --- Inactive Agents (비활동설계사 / 비가동) ---
 
     public List<RiskBGD> findInactiveAgents(String storeCode, String baseMonth, String progressStatus, String employeeCode) {
-        Set<String> empCodes = getOrgEmpCodes(storeCode);
+        Set<String> empCodes = getOrgEmpCodesForMonth(storeCode, baseMonth);
         return riskBGDQdslRepository.search(baseMonth, progressStatus, employeeCode, empCodes);
     }
 
@@ -237,7 +242,7 @@ public class MonitoringService {
     // --- Month-End Concentrated Contracts (월말월초집중계약) ---
 
     public List<RiskOMOChJJContract> findMonthEndConcentrated(String storeCode, String performanceMonth, String category, String employeeCode) {
-        Set<String> empCodes = getOrgEmpCodes(storeCode);
+        Set<String> empCodes = getOrgEmpCodesForMonth(storeCode, performanceMonth);
         return riskOMOChJJContractQdslRepository.search(performanceMonth, category, employeeCode, empCodes);
     }
 
@@ -270,7 +275,7 @@ public class MonitoringService {
 
     public GenericPageResponse findContractMultiResponse(String storeCode, String baseMonth, String employeeCode, int page, int size) {
         try {
-            Set<String> empCodes = getOrgEmpCodes(storeCode);
+            Set<String> empCodes = getOrgEmpCodesForMonth(storeCode, baseMonth);
             List<RiskContractDGSGSCurrentMonth> list = riskContractDGSGSCurrentMonthQdslRepository.search(baseMonth, employeeCode, empCodes);
             int totalElements = list.size();
             int totalPages = (int) Math.ceil((double) totalElements / size);
@@ -284,3 +289,4 @@ public class MonitoringService {
         }
     }
 }
+

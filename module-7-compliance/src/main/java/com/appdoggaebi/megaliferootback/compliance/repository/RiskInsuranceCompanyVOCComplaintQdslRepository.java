@@ -24,7 +24,7 @@ public class RiskInsuranceCompanyVOCComplaintQdslRepository {
     public List<RiskInsuranceCompanyVOCComplaint> search(String employeeCode,
             String insuranceCompanyCode, String complaintCategory,
             String processingCategory, String startDate, String endDate, String keyword,
-            Collection<String> orgEmployeeCodes) {
+            Collection<String> orgEmployeeCodes, Boolean unmatchedOnly) {
         BooleanBuilder conditions = new BooleanBuilder()
                 .and(checkEmployeeCode(employeeCode))
                 .and(checkInsuranceCompanyCode(insuranceCompanyCode))
@@ -33,10 +33,16 @@ public class RiskInsuranceCompanyVOCComplaintQdslRepository {
                 .and(checkStartDate(startDate))
                 .and(checkEndDate(endDate))
                 .and(checkKeyword(keyword))
-                .and(checkOrgEmployeeCodes(orgEmployeeCodes));
+                .and(checkOrgEmployeeCodes(orgEmployeeCodes))
+                .and(checkUnmatchedOnly(unmatchedOnly));
         return queryFactory.selectFrom(riskInsuranceCompanyVOCComplaint)
                 .where(conditions)
                 .fetch();
+    }
+
+    private BooleanExpression checkUnmatchedOnly(Boolean unmatchedOnly) {
+        return (unmatchedOnly != null && unmatchedOnly)
+                ? riskInsuranceCompanyVOCComplaint.Yn.eq("N") : null;
     }
 
     private BooleanExpression checkEmployeeCode(String employeeCode) {

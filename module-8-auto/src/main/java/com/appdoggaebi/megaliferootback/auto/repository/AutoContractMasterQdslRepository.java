@@ -38,7 +38,7 @@ public class AutoContractMasterQdslRepository {
             String contractorName, String insuredName,
             String vehicleNumber, String vehicleCategory,
             String insuranceType, Long contractNumber,
-            Collection<String> employeeCodes) {
+            Collection<String> employeeCodes, String employeeType) {
 
         BooleanBuilder base = new BooleanBuilder()
                 .and(checkContractNumber(contractNumber))
@@ -53,18 +53,23 @@ public class AutoContractMasterQdslRepository {
 
         if (employeeCodes != null && !employeeCodes.isEmpty()) {
             List<String> codeList = new ArrayList<>(employeeCodes);
-            // 수금사원 + 설계사원 각각 쿼리 후 합집합 (OR 1쿼리는 2100 파라미터 초과)
+            boolean collectionOnly = "collection".equals(employeeType);
+            boolean designOnly = "design".equals(employeeType);
             LinkedHashMap<Long, AutoContractMaster> merged = new LinkedHashMap<>();
             for (int i = 0; i < codeList.size(); i += CHUNK_SIZE) {
                 List<String> chunk = codeList.subList(i, Math.min(i + CHUNK_SIZE, codeList.size()));
-                queryFactory.selectFrom(autoContractMaster)
-                        .where(base, autoContractMaster.collectionEmployeeCode.in(chunk))
-                        .fetch()
-                        .forEach(c -> merged.putIfAbsent(c.getContractNumber(), c));
-                queryFactory.selectFrom(autoContractMaster)
-                        .where(base, autoContractMaster.designEmployeeCode.in(chunk))
-                        .fetch()
-                        .forEach(c -> merged.putIfAbsent(c.getContractNumber(), c));
+                if (!designOnly) {
+                    queryFactory.selectFrom(autoContractMaster)
+                            .where(base, autoContractMaster.collectionEmployeeCode.in(chunk))
+                            .fetch()
+                            .forEach(c -> merged.putIfAbsent(c.getContractNumber(), c));
+                }
+                if (!collectionOnly) {
+                    queryFactory.selectFrom(autoContractMaster)
+                            .where(base, autoContractMaster.designEmployeeCode.in(chunk))
+                            .fetch()
+                            .forEach(c -> merged.putIfAbsent(c.getContractNumber(), c));
+                }
             }
             // 정렬
             List<AutoContractMaster> result = new ArrayList<>(merged.values());

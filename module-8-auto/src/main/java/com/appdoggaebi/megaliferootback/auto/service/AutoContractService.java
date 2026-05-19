@@ -55,7 +55,7 @@ public class AutoContractService {
                 insuranceCompanyCode, contractStatus,
                 contractorName, insuredName,
                 null, null, null, null,
-                empCodes);
+                empCodes, null);
     }
 
     /**
@@ -300,21 +300,22 @@ public class AutoContractService {
             String insuranceCompanyCode, String contractStatus,
             String contractorName, String insuredName,
             String vehicleNumber, String vehicleCategory,
-            String insuranceType, Long contractNumber) {
+            String insuranceType, Long contractNumber,
+            String employeeType) {
 
         ResponseAutoContractViewPage response = new ResponseAutoContractViewPage();
         try {
             // 1) 조직필터 → 사원코드 집합 (인메모리 캐시, 퇴직자 포함)
             Set<String> orgEmpCodes = getOrgEmpCodes(organizationCode);
 
-            // 2) QueryDSL 검색 (수금사원 OR 설계사원 양쪽 DB 레벨 필터)
+            // 2) QueryDSL 검색 (employeeType에 따라 수금/설계/양쪽 DB 레벨 필터)
             List<AutoContractMaster> entities = autoContractMasterRepository.search(
                     dateType, contractDateFrom, contractDateTo,
                     insuranceCompanyCode, contractStatus,
                     contractorName, insuredName,
                     vehicleNumber, vehicleCategory,
                     insuranceType, contractNumber,
-                    orgEmpCodes);
+                    orgEmpCodes, employeeType);
 
             // 3) 보험사명/보험종목 매핑 (공통 상수)
             Map<String, String> insurerNameMap = InsuranceConstants.INSURANCE_COMPANY_NAME_MAP;
@@ -390,7 +391,8 @@ public class AutoContractService {
      */
     public ResponseAutoPaymentEndorsementPage findPaymentEndorsementsResponse(
             String storeCode, String dateFrom, String dateTo,
-            String insuranceCompanyCode, String paymentType) {
+            String insuranceCompanyCode, String paymentType,
+            String employeeType) {
 
         ResponseAutoPaymentEndorsementPage response = new ResponseAutoPaymentEndorsementPage();
         try {
@@ -429,10 +431,9 @@ public class AutoContractService {
                         continue;
                     }
 
-                    // 조직 필터 (수금사원코드 기준)
+                    // 조직 필터 (employeeType에 따라 수금/설계/양쪽)
                     if (orgEmpCodes != null && !orgEmpCodes.isEmpty()) {
-                        String collEmp = contract.getCollectionEmployeeCode();
-                        if (collEmp == null || !orgEmpCodes.contains(collEmp)) continue;
+                        if (!matchesEmployeeType(contract, orgEmpCodes, employeeType)) continue;
                     }
 
                     DtoAutoPaymentEndorsement dto = new DtoAutoPaymentEndorsement();
@@ -460,10 +461,9 @@ public class AutoContractService {
                         continue;
                     }
 
-                    // 조직 필터 (수금사원코드 기준)
+                    // 조직 필터 (employeeType에 따라 수금/설계/양쪽)
                     if (orgEmpCodes != null && !orgEmpCodes.isEmpty()) {
-                        String collEmp = contract.getCollectionEmployeeCode();
-                        if (collEmp == null || !orgEmpCodes.contains(collEmp)) continue;
+                        if (!matchesEmployeeType(contract, orgEmpCodes, employeeType)) continue;
                     }
 
                     DtoAutoPaymentEndorsement dto = new DtoAutoPaymentEndorsement();
@@ -549,6 +549,22 @@ public class AutoContractService {
         if (closingDes != null) {
             dto.setDesignEmployeeName(closingDes.getEmployeeName());
         }
+    }
+
+    /**
+     * employeeType에 따라 수금사원/설계사원/양쪽으로 조직 매칭
+     * - "collection" → 수금사원코드만 체크
+     * - "design" → 설계사원코드만 체크
+     * - null/빈값 → 수금사원코드 기준 (기존 동작)
+     */
+    private boolean matchesEmployeeType(AutoContractMaster contract, Set<String> orgEmpCodes, String employeeType) {
+        if ("design".equals(employeeType)) {
+            String desEmp = contract.getDesignEmployeeCode();
+            return desEmp != null && orgEmpCodes.contains(desEmp);
+        }
+        // "collection" 또는 기본: 수금사원코드 기준
+        String collEmp = contract.getCollectionEmployeeCode();
+        return collEmp != null && orgEmpCodes.contains(collEmp);
     }
 
     /**

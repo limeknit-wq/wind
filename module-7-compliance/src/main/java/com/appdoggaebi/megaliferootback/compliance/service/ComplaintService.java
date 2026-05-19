@@ -199,14 +199,21 @@ public class ComplaintService {
     public List<RiskInsuranceCompanyVOCComplaint> searchVOCComplaints(String storeCode,
             String employeeCode, String insuranceCompanyCode, String complaintCategory,
             String processingCategory, String startDate, String endDate, String keyword) {
+        return searchVOCComplaints(storeCode, employeeCode, insuranceCompanyCode,
+                complaintCategory, processingCategory, startDate, endDate, keyword, null);
+    }
+
+    public List<RiskInsuranceCompanyVOCComplaint> searchVOCComplaints(String storeCode,
+            String employeeCode, String insuranceCompanyCode, String complaintCategory,
+            String processingCategory, String startDate, String endDate, String keyword,
+            Boolean unmatchedOnly) {
         String normStart = normalizeDate(startDate);
         String normEnd = normalizeDate(endDate);
 
         Set<String> empCodes = getOrgEmpCodes(storeCode);
-        List<RiskInsuranceCompanyVOCComplaint> list = riskVOCComplaintQdslRepository.search(
+        return riskVOCComplaintQdslRepository.search(
                 employeeCode, insuranceCompanyCode, complaintCategory,
-                processingCategory, normStart, normEnd, keyword, empCodes);
-        return list;
+                processingCategory, normStart, normEnd, keyword, empCodes, unmatchedOnly);
     }
 
     private Map<String, Object> vocToMap(RiskInsuranceCompanyVOCComplaint e) {
@@ -240,17 +247,11 @@ public class ComplaintService {
             boolean unmatchedOnly, int page, int size) {
         ResponseInsuranceCompanyComplaintPage response = new ResponseInsuranceCompanyComplaintPage();
         try {
-            List<RiskInsuranceCompanyVOCComplaint> entities;
-            if (unmatchedOnly) {
-                entities = searchVOCComplaints(null, employeeCode, insuranceCompanyCode,
-                        complaintCategory, processingCategory, startDate, endDate, keyword)
-                        .stream()
-                        .filter(e -> "N".equals(e.getYn()))
-                        .collect(Collectors.toList());
-            } else {
-                entities = searchVOCComplaints(storeCode, employeeCode, insuranceCompanyCode,
-                        complaintCategory, processingCategory, startDate, endDate, keyword);
-            }
+            String effectiveStoreCode = unmatchedOnly ? null : storeCode;
+            List<RiskInsuranceCompanyVOCComplaint> entities = searchVOCComplaints(
+                    effectiveStoreCode, employeeCode, insuranceCompanyCode,
+                    complaintCategory, processingCategory, startDate, endDate, keyword,
+                    unmatchedOnly ? Boolean.TRUE : null);
             List<Map<String, Object>> mapList = entities.stream()
                     .map(this::vocToMap)
                     .collect(Collectors.toList());

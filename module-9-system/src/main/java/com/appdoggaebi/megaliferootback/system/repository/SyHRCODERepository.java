@@ -10,4 +10,8 @@ public interface SyHRCODERepository extends JpaRepository<SyHRCODE, SyHRCODE.Id>
     List<SyHRCODE> findByClCodeIgnoreCaseAndCdCodeNot(String clCode, String cdCode);
 
     List<SyHRCODE> findByClCodeStartingWithOrderByClCodeAscCdCodeAsc(String prefix);
+
+    List<SyHRCODE> findByClCodeStartingWithAndCdCodeOrderByClCodeAsc(String prefix, String cdCode);
+
+    java.util.Optional<SyHRCODE> findByClCodeIgnoreCaseAndCdCode(String clCode, String cdCode);
 }

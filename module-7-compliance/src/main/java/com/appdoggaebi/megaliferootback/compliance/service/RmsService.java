@@ -97,9 +97,8 @@ public class RmsService {
 
     public GenericPageResponse findRmsWeightCodes() {
         try {
-            List<SyHRCODE> mrmCodes = syHRCODERepository.findByClCodeStartingWithOrderByClCodeAscCdCodeAsc("MRM");
+            List<SyHRCODE> mrmCodes = syHRCODERepository.findByClCodeStartingWithAndCdCodeOrderByClCodeAsc("MRM", "*");
             List<Map<String, Object>> mapList = mrmCodes.stream()
-                    .filter(e -> "*".equals(e.getCdCode()))
                     .map(e -> {
                         Map<String, Object> map = new HashMap<>();
                         map.put("clCode", e.getClCode());
@@ -115,11 +114,8 @@ public class RmsService {
 
     private String getClCodeName(String clCode) {
         try {
-            List<SyHRCODE> mrmCodes = syHRCODERepository.findByClCodeStartingWithOrderByClCodeAscCdCodeAsc("MRM");
-            return mrmCodes.stream()
-                    .filter(e -> "*".equals(e.getCdCode()) && e.getClCode().equalsIgnoreCase(clCode))
+            return syHRCODERepository.findByClCodeIgnoreCaseAndCdCode(clCode, "*")
                     .map(SyHRCODE::getNmCode)
-                    .findFirst()
                     .orElse(clCode);
         } catch (Exception e) {
             return clCode;

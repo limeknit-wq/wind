@@ -57,13 +57,15 @@ public class AutoContractController {
             @RequestParam(required = false) String vehicleNumber,
             @RequestParam(required = false) String vehicleCategory,
             @RequestParam(required = false) String insuranceType,
-            @RequestParam(required = false) Long contractNumber) {
+            @RequestParam(required = false) Long contractNumber,
+            @RequestParam(required = false) String employeeType) {
 
         String orgCode = (storeCode != null && !storeCode.isEmpty()) ? storeCode : org;
         return autoContractService.findContractViewsResponse(
                 orgCode, dateType, contractDateFrom, contractDateTo,
                 insuranceCompanyCode, status, contractor, insured,
-                vehicleNumber, vehicleCategory, insuranceType, contractNumber);
+                vehicleNumber, vehicleCategory, insuranceType, contractNumber,
+                employeeType);
     }
 
     /**
@@ -102,9 +104,10 @@ public class AutoContractController {
             @RequestParam(required = false) String dateFrom,
             @RequestParam(required = false) String dateTo,
             @RequestParam(required = false) String insuranceCompanyCode,
-            @RequestParam(required = false) String paymentType) {
+            @RequestParam(required = false) String paymentType,
+            @RequestParam(required = false) String employeeType) {
         return autoContractService.findPaymentEndorsementsResponse(
-                storeCode, dateFrom, dateTo, insuranceCompanyCode, paymentType);
+                storeCode, dateFrom, dateTo, insuranceCompanyCode, paymentType, employeeType);
     }
 
     /**
