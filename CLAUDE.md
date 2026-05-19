@@ -20,6 +20,14 @@ fiddler를 이용해서 request, response 정보를 이용해 복구할것이다
   - Python 라이브러리: `gspread` + `google-auth` (--break-system-packages로 설치됨)
 서버 실행: `cd /Users/kimkinam/Desktop/megalife/megalife_back && ./gradlew :app:bootRun` (포트 8080)
 
+### EC2 베타 서버
+- **인스턴스**: `beta-ec2-v2` (i-044307de8350b8066)
+- **Elastic IP**: `3.36.250.153` (eipalloc-02cf527abf16b7f24, 고정)
+- **SSH**: `ssh -i /Users/kimkinam/Desktop/megalife/megalife_back/beta-ec2-keypair.pem ec2-user@3.36.250.153`
+- **실행 중인 jar**: `/home/ec2-user/app-0.0.1.jar` (멀티모듈 `megaliferootback`, 101MB, `-Xms1g -Xmx5g`)
+- **구 jar (미사용)**: `/home/ec2-user/app/app.jar` (구 프로젝트 `megalifeback`, 76MB, 3월 9일)
+- **기타 인스턴스**: `beta-vector-db` (52.79.197.220), 무명 (15.164.96.64)
+
 ### 개발 시 핫 리로드 (서버 재시작 없이 코드 반영)
 - Spring Boot DevTools가 설정되어 있음 (`app/build.gradle`에 `developmentOnly 'org.springframework.boot:spring-boot-devtools'`)
 - `bootRun`은 처음 한 번만 실행 (서버 띄우기)
@@ -845,7 +853,7 @@ Mac은 `python3`. `xadl/analysis/` 디렉토리는 환경 간 git 동기화 필�
    /Users/kimkinam/Desktop/megalife/megalife_back/module-7-compliance
    /Users/kimkinam/Desktop/megalife/megalife_back/module-8-auto
    /Users/kimkinam/Desktop/megalife/megalife_back/module-9-system 
-   여기 내부의 txt파일에 필터 목록이 있는 경우가 있음 그거 활용해서 작업하도록
+   여기 내부의 txt파일에 필터 목록이 있는 경우가 있음 그거 활용해서 작업하도록ㅇ
 4. 백엔드에 해당 파라미터가 controller, service, repository에 제대로 구현되어 있는지 확인
 5. 실제 기능 동작 확인
 6. 검증하지 않은 필터가 있는경우 saz, blueprint 에 있는 request 정보를 이용해서

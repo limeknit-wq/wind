@@ -124,6 +124,47 @@ public class SyClosingEmployeeMasterQdslRepository {
         return result;
     }
 
+    /** 사원코드만 프로젝션 조회 (월도 범위, 직상점포 IN 조건) — DISTINCT로 중복 제거 */
+    public List<String> searchEmployeeCodesByDirectStoreRange(
+            String monthFrom, String monthTo,
+            Collection<String> directStoreCodes,
+            Boolean activeOnly) {
+
+        BooleanBuilder conditions = new BooleanBuilder()
+                .and(syClosingEmployeeMaster.performanceMonth.between(monthFrom, monthTo))
+                .and(checkActive(activeOnly));
+
+        if (directStoreCodes == null || directStoreCodes.isEmpty()) {
+            return queryFactory.select(syClosingEmployeeMaster.employeeCode).distinct()
+                    .from(syClosingEmployeeMaster)
+                    .where(conditions).fetch();
+        }
+
+        Set<String> result = new HashSet<>();
+        List<String> codeList = new ArrayList<>(directStoreCodes);
+        for (int i = 0; i < codeList.size(); i += CHUNK_SIZE) {
+            List<String> chunk = codeList.subList(i, Math.min(i + CHUNK_SIZE, codeList.size()));
+            result.addAll(queryFactory.select(syClosingEmployeeMaster.employeeCode)
+                    .from(syClosingEmployeeMaster)
+                    .where(conditions, syClosingEmployeeMaster.directStoreCode.in(chunk))
+                    .fetch());
+        }
+        return new ArrayList<>(result);
+    }
+
+    /** directStoreCode가 빈값/null인 사원코드 조회 (월도 범위) */
+    public List<String> searchEmployeeCodesWithEmptyDirectStoreRange(
+            String monthFrom, String monthTo, Boolean activeOnly) {
+        BooleanBuilder conditions = new BooleanBuilder()
+                .and(syClosingEmployeeMaster.performanceMonth.between(monthFrom, monthTo))
+                .and(checkActive(activeOnly))
+                .and(syClosingEmployeeMaster.directStoreCode.isNull()
+                        .or(syClosingEmployeeMaster.directStoreCode.eq("")));
+        return queryFactory.select(syClosingEmployeeMaster.employeeCode).distinct()
+                .from(syClosingEmployeeMaster)
+                .where(conditions).fetch();
+    }
+
     /** directStoreCode가 빈값/null인 사원코드 조회 (점포 미배정 사원) */
     public List<String> searchEmployeeCodesWithEmptyDirectStore(
             String performanceMonth, Boolean activeOnly) {

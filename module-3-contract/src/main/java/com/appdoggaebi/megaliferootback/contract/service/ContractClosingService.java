@@ -101,15 +101,14 @@ public class ContractClosingService {
         managementMode = "2";
 
         long s0 = System.currentTimeMillis();
-        // 날짜 범위 내 모든 월도의 스냅샷에서 사원코드 합집합 조회
-        Set<String> orgEmployeeCodes = getSnapshotEmpCodesRange(storeCode, contractDateFrom, contractDateTo);
-        if (orgEmployeeCodes == null) {
-            // 폴백: 최신 월도 스냅샷 사용 (Employee 덤프 대신)
-            orgEmployeeCodes = getCurrentEmpCodes(storeCode);
+        // 202604 캐시만 사용 (퇴직포함=true → 역대 전 사원, DB 0회)
+        Set<String> orgEmployeeCodes = null;
+        if (StringUtils.hasText(storeCode)) {
+            orgEmployeeCodes = new HashSet<>(closingDataCacheService.getOrgEmployeeCodes(storeCode, true));
             if (orgEmployeeCodes.isEmpty()) orgEmployeeCodes = null;
         }
         long s1 = System.currentTimeMillis();
-        log.info("[PERF] getOrgEmpCodes: {}ms, {}명, managementMode={}", s1 - s0, orgEmployeeCodes != null ? orgEmployeeCodes.size() : 0, managementMode);
+        log.info("[PERF] getOrgEmpCodes: {}ms, {}명 (캐시)", s1 - s0, orgEmployeeCodes != null ? orgEmployeeCodes.size() : 0);
 
         // 신계약마감: contractStatus 필터 미적용 — DB는 현재 상태만 저장하지만,
         // MegaNet 마감 SP는 마감 시점의 상태를 사용하므로 현재 해지/실효된 건도 포함해야 함.

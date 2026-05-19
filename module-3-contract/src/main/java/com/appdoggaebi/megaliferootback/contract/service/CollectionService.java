@@ -360,26 +360,9 @@ public class CollectionService {
     private Set<String> getCollectionOrgEmpCodes(String storeCode, String dateFrom) {
         if (!StringUtils.hasText(storeCode)) return null;
         long t0 = System.currentTimeMillis();
-
-        // 1. 마감 스냅샷에서 사원코드 조회
-        Set<String> snapshotCodes = getSnapshotEmpCodes(storeCode, dateFrom);
-
-        // 2. 현재 Employee 테이블에서도 사원코드 조회 (수금이관 대응)
-        Set<String> currentCodes = getCurrentEmpCodes(storeCode);
-
-        Set<String> result;
-        if (snapshotCodes != null) {
-            result = new HashSet<>(snapshotCodes);
-            result.addAll(currentCodes);
-        } else {
-            // 스냅샷 없으면 현재 사원 기준만
-            result = currentCodes;
-        }
-
-        log.info("[PERF] getCollectionOrgEmpCodes: {}ms, snapshot={}, current={}, merged={}",
-                System.currentTimeMillis() - t0,
-                snapshotCodes != null ? snapshotCodes.size() : "null",
-                currentCodes.size(), result.size());
+        // 202604 캐시만 사용 (퇴직포함=true → 역대 전 사원, DB 0회)
+        Set<String> result = new HashSet<>(closingDataCacheService.getOrgEmployeeCodes(storeCode, true));
+        log.info("[PERF] getCollectionOrgEmpCodes: {}ms, {}명 (캐시)", System.currentTimeMillis() - t0, result.size());
         return result.isEmpty() ? result : result;
     }
 

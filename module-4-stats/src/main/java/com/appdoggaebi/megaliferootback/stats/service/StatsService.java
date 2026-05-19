@@ -250,18 +250,11 @@ public class StatsService {
 
         long t0 = System.currentTimeMillis();
 
-        // 1. 사원코드 조회 (보험사별실적순위와 동일: 현재 org + 마감스냅샷 합집합)
+        // 1. 사원코드: 현재 캐시만 (인메모리, DB 0회)
         Set<String> empCodes = getOrgEmpCodesCurrent(storeCode);
-        Set<String> snapshotCodes = getSnapshotEmpCodes(storeCode, performanceMonth);
-        if (snapshotCodes != null) {
-            if (empCodes == null) {
-                empCodes = new HashSet<>(snapshotCodes);
-            } else {
-                empCodes.addAll(snapshotCodes);
-            }
-        }
         long t1 = System.currentTimeMillis();
-        log.info("[PERF-DailyReport] 사원코드 조회: {}ms, {}명", t1 - t0, empCodes != null ? empCodes.size() : 0);
+        log.info("[PERF-DailyReport] 사원코드 조회: {}ms, {}명", t1 - t0,
+                empCodes != null ? empCodes.size() : 0);
 
         // 2. 계약마스터 조회 — 납입주기 필터 없이 (MegaNet: 일시납도 건수 포함, 월납화=0)
         String to = contractDateTo != null ? contractDateTo.replace("-", "") : null;
@@ -783,26 +776,17 @@ public class StatsService {
 
         if (!StringUtils.hasText(performanceMonth)) return result;
 
-        // 1. 조직 필터: 현재 사원마스터 기준 (SP: 사원마스터V.직상점포코드 JOIN F_ORG_TopDown)
-        // + 마감 스냅샷 사원 합집합 (전출/퇴직 사원 포함)
+        // 1. 날짜 범위 계산 (전월+당월)
+        String from = performanceMonth + "01";
+        String to = calcLastDayOfMonth(performanceMonth);
+        String prevMonth = calcPrevMonth(performanceMonth);
+
+        // 2. 조직 필터: 현재 캐시만 (인메모리, DB 0회)
         Set<String> empCodes = getOrgEmpCodesCurrent(storeCode);
-        Set<String> snapshotCodes = getSnapshotEmpCodes(storeCode, performanceMonth);
-        if (snapshotCodes != null) {
-            if (empCodes == null) {
-                empCodes = snapshotCodes;
-            } else {
-                empCodes.addAll(snapshotCodes);
-            }
-        }
         log.info("getInsuranceRanking empCodes: {} (storeCode={}, month={})",
                 empCodes != null ? empCodes.size() : "null(전체)", storeCode, performanceMonth);
 
-        // 2. 당월 날짜 범위
-        String from = performanceMonth + "01";
-        String to = calcLastDayOfMonth(performanceMonth);
-
         // 3. 당월+전월 한번에 조회 (2회 쿼리 → 1회로 라운드트립 절반)
-        String prevMonth = calcPrevMonth(performanceMonth);
         String prevFrom = prevMonth + "01";
         String prevTo = calcLastDayOfMonth(prevMonth);
 
@@ -1117,16 +1101,11 @@ public class StatsService {
     }
 
     /**
-     * 보험사 실적순위용 조직 필터 - 캐시 기반 (Employee DB 쿼리 제거).
-     * ClosingDataCacheService가 directStoreCode 기준으로 사원을 관리하므로
-     * Employee.directStore + Employee.storeCode 양쪽 검색과 동일 효과.
+     * 현재(최신월도) 캐시 기반 조직 사원코드 조회 — DB 쿼리 없음 (인메모리 BFS)
      */
     private Set<String> getOrgEmpCodesCurrent(String storeCode) {
         if (!StringUtils.hasText(storeCode)) return null;
-
-        // 캐시: 인메모리 BFS + storeToEmployeesMap 조회 (DB 없음)
         Set<String> empCodes = closingDataCacheService.getOrgEmployeeCodes(storeCode, true);
-        log.info("getOrgEmpCodesCurrent(cache): storeCode={}, total={}", storeCode, empCodes.size());
         return empCodes.isEmpty() ? null : empCodes;
     }
 
@@ -1234,7 +1213,7 @@ public class StatsService {
      * 업적총괄 - CommissionDetailEmployee(수수료상세_사원) 기반, 조직 계층 트리 구조
      * MegaNet TX: Achievement_s
      * 데이터소스: CommissionDetailEmployee (FC + 계약일자 범위)
-     * 조직필터: getOrgEmpCodesCurrent + getSnapshotEmpCodes 합집합
+     * 조직필터: getSnapshotEmpCodes + getOrgEmpCodesCurrent 합집합
      * 그룹핑: employeeCode
      */
     public List<Dto2_PerformanceOverview> getPerformanceSummary(String storeCode,
@@ -1260,26 +1239,20 @@ public class StatsService {
         String toMonth = StringUtils.hasText(to) ? (to.length() == 6 ? to : to.substring(0, 6)) : perfMonth;
         String toForContracts = calcLastDayOfMonth(toMonth);
 
-        // 1. 사원코드 조회 (현재 org + 마감스냅샷 합집합)
+        // 1. 사원코드: 현재 캐시만 (인메모리, DB 0회)
         Set<String> empCodes = getOrgEmpCodesCurrent(storeCode);
-        long t1 = System.currentTimeMillis();
-        log.info("[PERF] getOrgEmpCodesCurrent: {}ms", t1 - t0);
+
+        // allClosingMap: 조직 트리 구성용 (perfMonth 기준)
         List<SyClosingEmployeeMaster> snapshotEmployees = getSnapshotEmployees(storeCode, perfMonth);
         Map<String, SyClosingEmployeeMaster> allClosingMap = new HashMap<>();
         if (snapshotEmployees != null) {
-            Set<String> snapshotCodes = new HashSet<>();
             for (SyClosingEmployeeMaster se : snapshotEmployees) {
-                snapshotCodes.add(se.getEmployeeCode());
                 allClosingMap.put(se.getEmployeeCode(), se);
-            }
-            if (empCodes == null) {
-                empCodes = snapshotCodes;
-            } else {
-                empCodes.addAll(snapshotCodes);
             }
         }
         long t2 = System.currentTimeMillis();
-        log.info("[PERF] getSnapshotEmployees + map build: {}ms", t2 - t1);
+        log.info("[PERF] empCodes: {}ms, {}명", t2 - t0,
+                empCodes != null ? empCodes.size() : 0);
         List<SyClosingStoreMaster> closingStores = statsQueryRepository.findClosingStores(perfMonth);
         log.info("getPerformanceSummary empCodes: {}, snapshotMap: {}, closingStores: {} (storeCode={}, month={})",
                 empCodes != null ? empCodes.size() : "null(전체)", allClosingMap.size(), closingStores.size(), storeCode, perfMonth);
@@ -2537,7 +2510,7 @@ public class StatsService {
         String from = contractDateFrom != null ? contractDateFrom.replace("-", "") : null;
         String to = contractDateTo != null ? contractDateTo.replace("-", "") : null;
 
-        // 사원코드: 최신 캐시 월도 기준 (과거 월도 스냅샷은 데이터 불완전 → 점포미배정 사원 폭발 방지)
+        // 사원코드: 현재 캐시만 (인메모리, DB 0회)
         Set<String> empCodes = getOrgEmpCodesCurrent(storeCode);
 
         // ContractMaster 기반 조회 — DB 레벨 필터: insurerType, contractStatus, productType
@@ -2872,65 +2845,70 @@ public class StatsService {
         String monthTo = to.length() >= 6 ? to.substring(0, 6) : monthFrom;
         List<String> months = generateMonthRange(monthFrom, monthTo);
 
-        // 현재 조직 사원코드 (루프 밖에서 1회만 조회)
-        Set<String> currentOrgCodes = getOrgEmpCodesCurrent(storeCode);
+        // 사원코드: 현재 캐시만 (인메모리, DB 0회)
+        Set<String> empCodes = getOrgEmpCodesCurrent(storeCode);
+        if (empCodes == null) empCodes = new HashSet<>();
+        log.info("[PERF-MonthlyPerf] empCodes: {}명", empCodes.size());
 
-        List<Dto4_MonthlyPerformance> result = new ArrayList<>();
-        for (String month : months) {
-            // empCodes = 현재org + 월도별 스냅샷 합집합
-            Set<String> empCodes = new HashSet<>(currentOrgCodes != null ? currentOrgCodes : Collections.emptySet());
-            Set<String> snapshotCodes = getSnapshotEmpCodes(storeCode, month);
-            if (snapshotCodes != null) empCodes.addAll(snapshotCodes);
-
-            // 재적구분 필터 (재직/퇴직/휴직 — 마감 스냅샷 기반)
-            if (StringUtils.hasText(employmentType)) {
-                Map<String, SyClosingEmployeeMaster> monthClosingMap = buildClosingEmpMap(month, empCodes);
-                Set<String> filteredEmpCodes = new HashSet<>();
-                for (Map.Entry<String, SyClosingEmployeeMaster> entry : monthClosingMap.entrySet()) {
-                    SyClosingEmployeeMaster ce = entry.getValue();
-                    String resigned = ce.getResignedYn();
-                    boolean isResigned = "Y".equals(resigned) || "T".equals(resigned);
-                    if ("퇴직".equals(employmentType) && isResigned) {
+        // 재적구분 필터 (최신 월도 스냅샷 기준 1회)
+        if (StringUtils.hasText(employmentType)) {
+            String latestMonth = months.get(months.size() - 1);
+            Map<String, SyClosingEmployeeMaster> closingMap = buildClosingEmpMap(latestMonth, empCodes);
+            Set<String> filteredEmpCodes = new HashSet<>();
+            for (Map.Entry<String, SyClosingEmployeeMaster> entry : closingMap.entrySet()) {
+                SyClosingEmployeeMaster ce = entry.getValue();
+                String resigned = ce.getResignedYn();
+                boolean isResigned = "Y".equals(resigned) || "T".equals(resigned);
+                if ("퇴직".equals(employmentType) && isResigned) {
+                    filteredEmpCodes.add(entry.getKey());
+                } else if ("재직".equals(employmentType) && !isResigned) {
+                    filteredEmpCodes.add(entry.getKey());
+                } else if ("휴직".equals(employmentType)) {
+                    String empType = ce.getEmploymentTypeName();
+                    if (empType != null && empType.contains("휴직")) {
                         filteredEmpCodes.add(entry.getKey());
-                    } else if ("재직".equals(employmentType) && !isResigned) {
-                        filteredEmpCodes.add(entry.getKey());
-                    } else if ("휴직".equals(employmentType)) {
-                        String empType = ce.getEmploymentTypeName();
-                        if (empType != null && empType.contains("휴직")) {
-                            filteredEmpCodes.add(entry.getKey());
-                        }
                     }
                 }
-                empCodes = filteredEmpCodes;
             }
+            empCodes = filteredEmpCodes;
+        }
 
-            // 월도별 날짜 범위 계산
-            String mFrom = month + "01";
-            String mTo = calcLastDayOfMonth(month);
-            // contractDateFrom/To 범위와 교차
-            String effectiveFrom = mFrom.compareTo(from) >= 0 ? mFrom : from;
-            String effectiveTo = mTo.compareTo(to) <= 0 ? mTo : to;
+        // 전체 기간 1회 쿼리
+        long queryStart = System.currentTimeMillis();
+        List<ContractMaster> allCM = statsQueryRepository.findContractsForPerformance(
+                empCodes, from, to,
+                StringUtils.hasText(insurerCode) ? insurerCode : null,
+                insurerType, contractStatus, productType, paymentMethod, employeeCode);
+        log.info("[PERF-MonthlyPerf] 전체 기간 1회 쿼리: {}건, {}ms (empCodes={})",
+                allCM.size(), System.currentTimeMillis() - queryStart, empCodes.size());
 
-            // ContractMaster에서 직접 조회 — DB 레벨 필터: insurerType, contractStatus, productType, paymentCycle, employeeCode
-            List<ContractMaster> currentCM = statsQueryRepository.findContractsForPerformance(
-                    empCodes, effectiveFrom, effectiveTo,
-                    StringUtils.hasText(insurerCode) ? insurerCode : null,
-                    insurerType, contractStatus, productType, paymentMethod, employeeCode);
-
-            // contractMap 직접 생성 (월납화 계산용)
-            Map<String, ContractMaster> contractMap = new HashMap<>();
-            for (ContractMaster cm : currentCM) {
-                if (cm.getPolicyNumber() != null && !cm.getPolicyNumber().isEmpty()) {
-                    contractMap.putIfAbsent(cm.getPolicyNumber(), cm);
-                }
+        // contractDate 기준 월별 분류
+        Map<String, List<ContractMaster>> cmByMonth = new HashMap<>();
+        for (ContractMaster cm : allCM) {
+            String cd = cm.getContractDate();
+            if (cd != null && cd.length() >= 6) {
+                cmByMonth.computeIfAbsent(cd.substring(0, 6), k -> new ArrayList<>()).add(cm);
             }
+        }
 
-            // CDE로 변환 (기존 집계 로직 재사용, dataSource 분기)
-            List<CommissionDetailEmployee> details = convertCMtoCDE(currentCM, empCodes, dataSource);
+        // contractMap 전체 생성 (월납화 계산용)
+        Map<String, ContractMaster> contractMap = new HashMap<>();
+        for (ContractMaster cm : allCM) {
+            if (cm.getPolicyNumber() != null && !cm.getPolicyNumber().isEmpty()) {
+                contractMap.putIfAbsent(cm.getPolicyNumber(), cm);
+            }
+        }
+
+        // 월별 집계
+        List<Dto4_MonthlyPerformance> result = new ArrayList<>();
+        for (String month : months) {
+            List<ContractMaster> monthCM = cmByMonth.getOrDefault(month, Collections.emptyList());
+
+            // CDE로 변환
+            List<CommissionDetailEmployee> details = convertCMtoCDE(monthCM, empCodes, dataSource);
 
             Dto4_MonthlyPerformance dto = new Dto4_MonthlyPerformance();
             dto.setPerformanceMonth(month);
-            // label: YYYY-MM 형식 (프론트 구분 컬럼용)
             dto.setLabel(month.substring(0, 4) + "-" + month.substring(4, 6));
 
             // 전체 합계
@@ -3119,34 +3097,18 @@ public class StatsService {
         String toMonth = to.length() == 6 ? to : to.substring(0, 6);
         String toForContracts = calcLastDayOfMonth(toMonth);
 
-        // 사원코드: 현재 org + 마감스냅샷 합집합 (업적총괄/보험사별현황과 동일)
+        // 사원코드: 현재 캐시만 (인메모리, DB 0회)
         Set<String> empCodes = getOrgEmpCodesCurrent(storeCode);
         long t1 = System.currentTimeMillis();
-        log.info("[PERF-DeptRank] getOrgEmpCodesCurrent: {}ms, empCodes={}", t1 - t0,
-                empCodes != null ? empCodes.size() : "null");
-
-        List<SyClosingEmployeeMaster> snapshotEmployees = getSnapshotEmployees(storeCode, perfMonth);
-        if (snapshotEmployees != null) {
-            Set<String> snapshotCodes = new HashSet<>();
-            for (SyClosingEmployeeMaster se : snapshotEmployees) {
-                snapshotCodes.add(se.getEmployeeCode());
-            }
-            if (empCodes == null) {
-                empCodes = snapshotCodes;
-            } else {
-                empCodes.addAll(snapshotCodes);
-            }
-        }
-        long t2 = System.currentTimeMillis();
-        log.info("[PERF-DeptRank] getSnapshotEmployees: {}ms, total empCodes={}", t2 - t1,
-                empCodes != null ? empCodes.size() : "null");
+        log.info("[PERF-DeptRank] empCodes: {}ms, {}명",
+                t1 - t0, empCodes != null ? empCodes.size() : "null(전체)");
 
         // ContractMaster 기반 조회 — DB 레벨 필터: insurerCode, insurerType, productType
         String resolvedInsurerType = StringUtils.hasText(insurerCode) ? null : insurerType;
         List<ContractMaster> currentCM = statsQueryRepository.findContractsForRanking(empCodes, from, toForContracts, true,
                 StringUtils.hasText(insurerCode) ? insurerCode : null, resolvedInsurerType, productType);
         long t3 = System.currentTimeMillis();
-        log.info("[PERF-DeptRank] findContractsForRanking: {}ms, CM={}건", t3 - t2, currentCM.size());
+        log.info("[PERF-DeptRank] findContractsForRanking: {}ms, CM={}건", t3 - t1, currentCM.size());
         List<CommissionDetailEmployee> details = convertCMtoCDE(currentCM, empCodes, dataSource);
         log.info("[PERF-DeptRank] 필터+변환: CM→CDE {}건→{}건 (dataSource={})", currentCM.size(), details.size(), dataSource);
 
@@ -3285,8 +3247,8 @@ public class StatsService {
         AtomicInteger rankCounter = new AtomicInteger(1);
         rankings.forEach(dto -> dto.setRank(rankCounter.getAndIncrement()));
 
-        log.info("[PERF-DeptRank] 총={}ms, empResolve={}ms, snapshot={}ms, CM={}ms, closingMap={}ms, empMap={}ms, 결과={}행",
-                System.currentTimeMillis() - t0, t1 - t0, t2 - t1, t3 - t2, t4 - t3, t5 - t4, rankings.size());
+        log.info("[PERF-DeptRank] 총={}ms, empResolve={}ms, CM={}ms, closingMap={}ms, empMap={}ms, 결과={}행",
+                System.currentTimeMillis() - t0, t1 - t0, t3 - t1, t4 - t3, t5 - t4, rankings.size());
         return rankings;
     }
 

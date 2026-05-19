@@ -612,22 +612,14 @@ public class ContractService {
 
     Set<String> getOrgEmpCodes(String storeCode, String contractDateFrom, String contractDateTo, String managementMode, boolean includeRetired) {
         long t0 = System.currentTimeMillis();
-        Set<String> orgEmployeeCodes = getSnapshotEmpCodes(storeCode, contractDateFrom, contractDateTo, includeRetired);
-        if (orgEmployeeCodes == null) {
-            orgEmployeeCodes = getCurrentEmpCodes(storeCode, includeRetired);
+        // 202604 캐시만 사용 (퇴직포함=true → 역대 전 사원, DB 0회)
+        Set<String> orgEmployeeCodes = null;
+        if (StringUtils.hasText(storeCode)) {
+            orgEmployeeCodes = new HashSet<>(closingDataCacheService.getOrgEmployeeCodes(storeCode, true));
             if (orgEmployeeCodes.isEmpty()) orgEmployeeCodes = null;
         }
-        if ("1".equals(managementMode) && StringUtils.hasText(storeCode)) {
-            Set<String> currentEmpCodes = getCurrentEmpCodes(storeCode, includeRetired);
-            if (orgEmployeeCodes != null) {
-                orgEmployeeCodes = new HashSet<>(orgEmployeeCodes);
-                orgEmployeeCodes.addAll(currentEmpCodes);
-            } else {
-                orgEmployeeCodes = currentEmpCodes;
-            }
-        }
-        log.info("[PERF] getOrgEmpCodes: {}ms, {}명, includeRetired={}", System.currentTimeMillis() - t0,
-                orgEmployeeCodes != null ? orgEmployeeCodes.size() : 0, includeRetired);
+        log.info("[PERF] getOrgEmpCodes: {}ms, {}명 (캐시, includeRetired=true)", System.currentTimeMillis() - t0,
+                orgEmployeeCodes != null ? orgEmployeeCodes.size() : 0);
         return orgEmployeeCodes;
     }
 
@@ -1383,12 +1375,8 @@ public class ContractService {
             // 조직 필터 (마감 스냅샷 우선 + 폴백)
             Set<String> orgEmployeeCodes = null;
             if (StringUtils.hasText(storeCode) && !StringUtils.hasText(employeeCode)) {
-                orgEmployeeCodes = getSnapshotEmpCodes(storeCode, startDate, endDate);
-                if (orgEmployeeCodes == null) {
-                    // 폴백: 최신 월도 스냅샷 사용 (Employee 덤프 대신)
-                    orgEmployeeCodes = getCurrentEmpCodes(storeCode);
-                    if (orgEmployeeCodes.isEmpty()) orgEmployeeCodes = null;
-                }
+                orgEmployeeCodes = new HashSet<>(closingDataCacheService.getOrgEmployeeCodes(storeCode, true));
+                if (orgEmployeeCodes.isEmpty()) orgEmployeeCodes = null;
                 if (orgEmployeeCodes != null && orgEmployeeCodes.isEmpty()) {
                     response.setResult(true);
                     response.setMessage("조회 성공");
@@ -1561,14 +1549,11 @@ public class ContractService {
             // 조직 필터: ClosingDataCacheService (특정 월도 또는 인메모리 캐시)
             Set<String> orgEmployeeCodes = null;
             if (StringUtils.hasText(storeCode)) {
-                orgEmployeeCodes = closingDataCacheService.getOrgEmployeeCodesForMonth(storeCode, calculationMonth, false);
-                if (orgEmployeeCodes.isEmpty()) {
-                    orgEmployeeCodes = getCurrentEmpCodes(storeCode);
-                }
-                log.debug("유지율 마감 스냅샷 월도={}: 사원 {} 명", calculationMonth, orgEmployeeCodes.size());
+                orgEmployeeCodes = new HashSet<>(closingDataCacheService.getOrgEmployeeCodes(storeCode, true));
+                log.debug("유지율(확정) 캐시 사원: {} 명", orgEmployeeCodes.size());
             }
             long t1 = System.currentTimeMillis();
-            log.info("[PERF-RR] orgFilter: {}ms, {}명", t1 - t0, orgEmployeeCodes != null ? orgEmployeeCodes.size() : 0);
+            log.info("[PERF-RR] orgFilter: {}ms, {}명 (캐시)", t1 - t0, orgEmployeeCodes != null ? orgEmployeeCodes.size() : 0);
 
             // 유지율 03 조회 — 월별 캐시 사용 (유지율 테이블은 월별 스냅샷, 변경 불가)
             Map<String, List<ContractMaintenanceRate03InsuranceCompanyBy>> cache = getRetentionRate03Cache(calculationMonth);
@@ -1742,11 +1727,8 @@ public class ContractService {
             // 조직 필터: ClosingDataCacheService (유지율(확정)과 동일 로직)
             Set<String> orgEmployeeCodes = null;
             if (StringUtils.hasText(storeCode)) {
-                orgEmployeeCodes = closingDataCacheService.getOrgEmployeeCodesForMonth(storeCode, calculationMonth, false);
-                if (orgEmployeeCodes.isEmpty()) {
-                    orgEmployeeCodes = getCurrentEmpCodes(storeCode);
-                }
-                log.debug("유지율(고액) 마감 스냅샷 월도={}: 사원 {} 명", calculationMonth, orgEmployeeCodes.size());
+                orgEmployeeCodes = new HashSet<>(closingDataCacheService.getOrgEmployeeCodes(storeCode, true));
+                log.debug("유지율(고액) 캐시 사원: {} 명", orgEmployeeCodes.size());
             }
 
             // 고액계약 유지율 03 조회 — 월별 캐시 사용

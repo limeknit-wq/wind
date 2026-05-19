@@ -256,6 +256,58 @@ public class ClosingDataCacheService implements ClosingDataProvider {
         return result;
     }
 
+    /**
+     * 월도 범위의 하위 조직 사원코드 합집합 (1회 쿼리).
+     * 캐시된 월도가 범위 내에 포함되면 캐시 결과와 DB 결과를 합산.
+     */
+    public Set<String> getOrgEmployeeCodesForMonthRange(String storeCode, String monthFrom, String monthTo, boolean includeRetired) {
+        if (storeCode == null) return Collections.emptySet();
+
+        // 캐시 월도가 범위 내이면 캐시 활용
+        Set<String> result = new HashSet<>();
+        if (latestMonth != null && latestMonth.compareTo(monthFrom) >= 0 && latestMonth.compareTo(monthTo) <= 0) {
+            result.addAll(getOrgEmployeeCodes(storeCode, includeRetired));
+        }
+
+        // 전체 월도의 점포 계층 합집합 (조직 변경 반영)
+        Set<String> allDescendants = new HashSet<>();
+        List<String> months = generateMonthRange(monthFrom, monthTo);
+        for (String month : months) {
+            allDescendants.addAll(getOrgStoreCodesForMonth(storeCode, month));
+        }
+
+        // DB에서 범위 전체 조회 (DISTINCT로 중복 제거됨)
+        List<String> dbCodes = closingEmployeeRepository
+                .searchEmployeeCodesByDirectStoreRange(monthFrom, monthTo, allDescendants, includeRetired ? null : true);
+        result.addAll(dbCodes);
+
+        // 루트 조직이면 점포 미배정 사원도 포함
+        if ("0000000010".equals(storeCode)) {
+            List<String> unassigned = closingEmployeeRepository
+                    .searchEmployeeCodesWithEmptyDirectStoreRange(monthFrom, monthTo, includeRetired ? null : true);
+            result.addAll(unassigned);
+        }
+
+        log.info("[ClosingDataCache] getOrgEmployeeCodesForMonthRange: {}-{}, 점포={}개, 사원={}명",
+                monthFrom, monthTo, allDescendants.size(), result.size());
+        return result;
+    }
+
+    /** 월도 범위 생성 (YYYYMM) */
+    private List<String> generateMonthRange(String from, String to) {
+        List<String> months = new ArrayList<>();
+        int y = Integer.parseInt(from.substring(0, 4));
+        int m = Integer.parseInt(from.substring(4, 6));
+        while (true) {
+            String month = String.format("%04d%02d", y, m);
+            if (month.compareTo(to) > 0) break;
+            months.add(month);
+            m++;
+            if (m > 12) { m = 1; y++; }
+        }
+        return months;
+    }
+
     /** DB에서 특정 월도의 부모→자식 맵 빌드 (경량 프로젝션) */
     private Map<String, List<String>> buildParentToChildrenMap(String performanceMonth) {
         List<String[]> hierarchy = closingStoreRepository.searchStoreHierarchy(performanceMonth);

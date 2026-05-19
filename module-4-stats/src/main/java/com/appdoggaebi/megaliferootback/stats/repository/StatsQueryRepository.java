@@ -37,7 +37,7 @@ public class StatsQueryRepository {
     /** 소형 테이블 (마감스냅샷, Employee 등) — 라운드트립 최소화 */
     private static final int CHUNK_SIZE = 2000;
     /** 계약마스터 대형 테이블 — 업적총괄/보험사별현황 청크 분할용 */
-    private static final int CM_CHUNK_SIZE = 500;
+    private static final int CM_CHUNK_SIZE = 2000;
     private static final List<String> RANKING_PAYMENT_CYCLES = List.of("월납", "6월납", "연납", "년납");
     private static final List<String> EXCLUDED_STATUSES = List.of("C02", "C04", "C09", "C11");
 
@@ -73,7 +73,7 @@ public class StatsQueryRepository {
             base.and(contractMaster.contractDate.loe(cleanTo));
         }
 
-        return searchCmByBothEmpCodes(base, empCodes);
+        return searchCmByBothEmpCodesChunked(base, empCodes);
     }
 
     /**
@@ -107,7 +107,7 @@ public class StatsQueryRepository {
             base.and(contractMaster.contractDate.loe(cleanTo));
         }
 
-        return searchCmByBothEmpCodes(base, empCodes);
+        return searchCmByBothEmpCodesChunked(base, empCodes);
     }
 
     /**
@@ -137,7 +137,7 @@ public class StatsQueryRepository {
         if (empCodes == null) {
             return queryFactory.selectFrom(contractMaster).where(base).fetch();
         }
-        return searchCmByBothEmpCodes(base, empCodes);
+        return searchCmByBothEmpCodesChunked(base, empCodes);
     }
 
     /**
@@ -159,7 +159,7 @@ public class StatsQueryRepository {
             return queryFactory.selectFrom(contractMaster).where(base).fetch();
         }
 
-        return searchCmByBothEmpCodes(base, empCodes);
+        return searchCmByBothEmpCodesChunked(base, empCodes);
     }
 
     /**
@@ -422,31 +422,10 @@ public class StatsQueryRepository {
      * IN절 12회 라운드트립(각 1~2초)보다 1회 쿼리(~3초)+Java필터가 빠름
      * composite key (보험사코드|증권번호) 기준 중복 제거
      */
-    private List<ContractMaster> searchCmByBothEmpCodes(BooleanBuilder base, Set<String> empCodes) {
-        long start = System.currentTimeMillis();
-
-        List<ContractMaster> all = queryFactory.selectFrom(contractMaster).where(base).fetch();
-        long queryTime = System.currentTimeMillis() - start;
-
-        LinkedHashMap<String, ContractMaster> merged = new LinkedHashMap<>();
-        for (ContractMaster cm : all) {
-            String collEmp = cm.getCollectionEmployeeCode();
-            String recEmp = cm.getRecruitEmployeeCode();
-            if ((collEmp != null && empCodes.contains(collEmp)) ||
-                    (recEmp != null && empCodes.contains(recEmp))) {
-                merged.putIfAbsent(cmKey(cm), cm);
-            }
-        }
-
-        log.info("[PERF-Stats] CM 단일쿼리+필터: DB={}건/{}ms → 필터후={}건 (empCodes={})",
-                all.size(), queryTime, merged.size(), empCodes.size());
-        return new ArrayList<>(merged.values());
-    }
-
     /**
-     * ContractMaster 수금+모집 사원코드 합집합 조회 — OR 1번 쿼리로 라운드트립 절반
-     * 필터가 적은 넓은 쿼리(업적총괄/보험사별현황)용: base 조건만으로는 결과가 너무 많음
-     * CM_CHUNK_SIZE=500: (수금 IN 500) OR (모집 IN 500) = 1000 파라미터 (MSSQL 2100 안전)
+     * ContractMaster 수금+모집 사원코드 합집합 조회 — 수금/모집 각각 별도 쿼리로 compound index 활용
+     * OR 패턴은 MSSQL이 compound index(계약일자+수금사원, 계약일자+모집사원) 사용 불가 → 분리
+     * CM_CHUNK_SIZE=2000: 단일 IN절만 사용하므로 2100 제한 안전
      */
     private List<ContractMaster> searchCmByBothEmpCodesChunked(BooleanBuilder base, Set<String> empCodes) {
         List<String> codeList = new ArrayList<>(empCodes);
@@ -454,20 +433,32 @@ public class StatsQueryRepository {
         long start = System.currentTimeMillis();
         int chunkCount = 0;
 
+        // 1) 수금사원코드 IN — idx_계약마스터_계약일자_수금사원 활용
         for (int i = 0; i < codeList.size(); i += CM_CHUNK_SIZE) {
             List<String> chunk = codeList.subList(i, Math.min(i + CM_CHUNK_SIZE, codeList.size()));
-            // OR 1번 쿼리: (수금사원코드 IN chunk) OR (모집사원코드 IN chunk)
-            BooleanExpression orgCondition = contractMaster.collectionEmployeeCode.in(chunk)
-                    .or(contractMaster.recruitEmployeeCode.in(chunk));
             queryFactory.selectFrom(contractMaster)
-                    .where(new BooleanBuilder(base).and(orgCondition))
+                    .where(new BooleanBuilder(base).and(contractMaster.collectionEmployeeCode.in(chunk)))
+                    .fetch()
+                    .forEach(cm -> merged.putIfAbsent(cmKey(cm), cm));
+            chunkCount++;
+        }
+        long collTime = System.currentTimeMillis() - start;
+        int collCount = merged.size();
+
+        // 2) 모집사원코드 IN — idx_계약마스터_계약일자_모집사원 활용
+        long start2 = System.currentTimeMillis();
+        for (int i = 0; i < codeList.size(); i += CM_CHUNK_SIZE) {
+            List<String> chunk = codeList.subList(i, Math.min(i + CM_CHUNK_SIZE, codeList.size()));
+            queryFactory.selectFrom(contractMaster)
+                    .where(new BooleanBuilder(base).and(contractMaster.recruitEmployeeCode.in(chunk)))
                     .fetch()
                     .forEach(cm -> merged.putIfAbsent(cmKey(cm), cm));
             chunkCount++;
         }
 
-        log.info("[PERF-Stats] CM 청크IN(OR): {}건, {}ms (empCodes={}, {}청크)",
-                merged.size(), System.currentTimeMillis() - start, empCodes.size(), chunkCount);
+        log.info("[PERF-Stats] CM 수금/모집 분리쿼리: 수금={}건/{}ms, 합계={}건/{}ms (empCodes={}, {}청크)",
+                collCount, collTime, merged.size(),
+                System.currentTimeMillis() - start, empCodes.size(), chunkCount);
         return new ArrayList<>(merged.values());
     }
 
