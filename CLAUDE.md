@@ -831,4 +831,6 @@ Mac은 `python3`. `xadl/analysis/` 디렉토리는 환경 간 git 동기화 필�
 5. 기존 코드와 똑같이 결과가 나오는지 확인
 6. 확인해서 기존 코드가 충분하면 굳이 변경 X
 7. 시간 단축여부 가능여부 확인
+8. 블루프린트(xadl) ds_input 파라미터 ↔ 프론트 fetchData params ↔ 백엔드 Controller/Service/Repository 전달 체인 매칭 확인 (프론트에만 있고 API로 안 보내는 필터, 백엔드에서 null로 무시하는 필터 점검)
+9. SAZ 바이너리의 필터값(날짜 등)을 변경하며 mega.megafn.com:4050에 직접 요청 → Local API 동일 조건 결과와 건수 비교 — 날짜 범위를 점진적으로 넓혀가며 차이 추세로 로직 정합성 검증
 

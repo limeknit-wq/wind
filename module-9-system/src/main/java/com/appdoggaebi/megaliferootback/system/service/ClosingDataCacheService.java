@@ -245,7 +245,15 @@ public class ClosingDataCacheService implements ClosingDataProvider {
         if (descendants.isEmpty()) return Collections.emptySet();
         List<String> empCodeList = closingEmployeeRepository
                 .searchEmployeeCodesByDirectStore(performanceMonth, descendants, includeRetired ? null : true);
-        return new HashSet<>(empCodeList);
+        Set<String> result = new HashSet<>(empCodeList);
+        // directStoreCode가 빈값인 사원 포함 (점포 미배정 상태지만 해당 월도에 존재하는 사원)
+        // 루트 조직(0000000010) 조회 시에만 적용 — 하위 조직 조회 시에는 소속 불명이므로 제외
+        if ("0000000010".equals(storeCode)) {
+            List<String> unassigned = closingEmployeeRepository
+                    .searchEmployeeCodesWithEmptyDirectStore(performanceMonth, includeRetired ? null : true);
+            result.addAll(unassigned);
+        }
+        return result;
     }
 
     /** DB에서 특정 월도의 부모→자식 맵 빌드 (경량 프로젝션) */

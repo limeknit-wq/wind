@@ -142,6 +142,18 @@ public class ContractMasterQdslRepository {
                 ? contractMaster.contractStatus.eq(contractStatus) : null;
     }
 
+    /** 특정 계약상태 제외 (예: C04 철회) */
+    public static BooleanExpression contractStatusNe(String contractStatus) {
+        return StringUtils.hasText(contractStatus)
+                ? contractMaster.contractStatus.ne(contractStatus) : null;
+    }
+
+    /** 여러 계약상태 제외 (예: C04 철회, C02 미성립) */
+    public static BooleanExpression contractStatusNotIn(String... statuses) {
+        if (statuses == null || statuses.length == 0) return null;
+        return contractMaster.contractStatus.notIn(statuses);
+    }
+
     public static BooleanExpression contractorNameLike(String contractorName) {
         return StringUtils.hasText(contractorName)
                 ? contractMaster.contractorName.contains(contractorName) : null;
