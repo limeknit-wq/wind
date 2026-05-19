@@ -48,6 +48,7 @@ export default function AllowanceBu() {
     const storeCode = getStoreCode(orgValues);
     const res = await commissionApi.getSummary({
       performanceMonth: startMonth.replace(/-/g, ''),
+      performanceMonthTo: endMonth.replace(/-/g, '') || undefined,
       storeCode: storeCode || undefined,
       employeeCode: employeeCode || undefined,
       activeOnly: 'Y',

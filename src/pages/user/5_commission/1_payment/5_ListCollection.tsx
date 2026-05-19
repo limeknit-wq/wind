@@ -4,11 +4,13 @@ import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
 import {
-  OrgFilter, MonthFilter, RadioFilter, SelectFilter, getStoreCode,
+  OrgFilter, MonthFilter, RadioFilter, SelectFilter, SearchInput, getStoreCode,
 } from '../../../../components/shared/FilterField';
 import { commissionApi } from '../../../../api/5_commission';
 import { ALL_INSURANCE_OPTIONS, LIFE_INSURANCE_OPTIONS, NON_LIFE_INSURANCE_OPTIONS } from '../../../../constants/options';
 import { exportToExcel, exportToCsv } from '../../../../utils/exportUtils';
+import EmployeeSearchDialog from '../../../../components/shared/EmployeeSearchDialog';
+import type { EmployeeSearchResult } from '../../../../components/shared/EmployeeSearchDialog';
 
 const INSURER_TYPE_OPTIONS = [
   { label: '전체', value: '' },
@@ -59,6 +61,9 @@ export default function ListCollection() {
   const [performanceMonth, setPerformanceMonth] = useState('');
   const [insurerType, setInsurerType] = useState('');
   const [insurerCode, setInsurerCode] = useState('');
+  const [policyNumber, setPolicyNumber] = useState('');
+  const [employeeCode, setEmployeeCode] = useState('');
+  const [employeeDialogOpen, setEmployeeDialogOpen] = useState(false);
 
   const insurerCompanyOptions = useMemo(() => {
     if (insurerType === '생보') return [{ label: '-전체-', value: '' }, ...LIFE_INSURANCE_OPTIONS];
@@ -72,6 +77,8 @@ export default function ListCollection() {
       performanceMonth: performanceMonth?.replace(/-/g, '') || undefined,
       insuranceTypeCode: insurerType || undefined,
       insuranceCompanyCode: insurerCode || undefined,
+      policyNumber: policyNumber || undefined,
+      employeeCode: employeeCode || undefined,
       page,
       size: 10000,
     }).then((res) => {
@@ -105,8 +112,23 @@ export default function ListCollection() {
           <RadioFilter label="보험사" name="insurerType" value={insurerType} onChange={(v) => { setInsurerType(v); if (v) setInsurerCode(''); }} options={INSURER_TYPE_OPTIONS} />
           <SelectFilter label="" value={insurerCode} onChange={(v) => { setInsurerCode(v); if (v) setInsurerType(''); }} options={insurerCompanyOptions} width={140} />
         </FilterRow>
+        <FilterRow>
+          <span className="filter-label">증권번호</span>
+          <SearchInput value={policyNumber} onChange={setPolicyNumber} placeholder="증권번호" />
+          <span className="filter-label">사원</span>
+          <SearchInput value={employeeCode} onChange={setEmployeeCode} placeholder="사원코드" onSearch={() => setEmployeeDialogOpen(true)} />
+        </FilterRow>
       </FilterArea>
       <DataTable columns={columns} data={data} title="수수료건별리스트(표준)_수금조직" totalCount={totalCount} currentPage={currentPage} totalPages={totalPages} onPageChange={handlePageChange} />
+
+      <EmployeeSearchDialog
+        open={employeeDialogOpen}
+        onClose={() => setEmployeeDialogOpen(false)}
+        onSelect={(emp: EmployeeSearchResult) => {
+          setEmployeeCode(emp.employeeCode);
+        }}
+        title="사원 선택"
+      />
     </div>
   );
 }

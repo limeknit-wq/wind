@@ -3,9 +3,11 @@ import { useState } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
-import { OrgFilter, MonthFilter, getStoreCode } from '../../../../components/shared/FilterField';
+import { OrgFilter, MonthFilter, SearchInput, getStoreCode } from '../../../../components/shared/FilterField';
 import { commissionApi } from '../../../../api/5_commission';
 import { exportToExcel, exportToCsv } from '../../../../utils/exportUtils';
+import EmployeeSearchDialog from '../../../../components/shared/EmployeeSearchDialog';
+import type { EmployeeSearchResult } from '../../../../components/shared/EmployeeSearchDialog';
 
 const columns = [
   { key: 'performanceMonth', label: '업적일자', width: 70 },
@@ -55,6 +57,8 @@ export default function AgentStatus() {
   const [currentPage, setCurrentPage] = useState(0);
   const [startMonth, setStartMonth] = useState('');
   const [endMonth, setEndMonth] = useState('');
+  const [employeeCode, setEmployeeCode] = useState('');
+  const [employeeDialogOpen, setEmployeeDialogOpen] = useState(false);
 
   const handleMonthQuick = (type: string) => {
     const d = new Date();
@@ -69,6 +73,8 @@ export default function AgentStatus() {
     commissionApi.getSummary({
       storeCode: getStoreCode(orgValues),
       performanceMonth: startMonth?.replace(/-/g, '') || undefined,
+      performanceMonthTo: endMonth?.replace(/-/g, '') || undefined,
+      employeeCode: employeeCode || undefined,
       page,
       size: 20,
     } as any).then((res) => {
@@ -105,9 +111,20 @@ export default function AgentStatus() {
           <button type="button" className="btn btn-sm" onClick={() => handleMonthQuick('전월')}>전월</button>
           <button type="button" className="btn btn-sm" onClick={() => handleMonthQuick('전전월')}>전전월</button>
           <button type="button" className="btn btn-sm" onClick={() => handleMonthQuick('전체')}>전체</button>
+          <span className="filter-label">사원</span>
+          <SearchInput value={employeeCode} onChange={setEmployeeCode} placeholder="사원코드" onSearch={() => setEmployeeDialogOpen(true)} />
         </FilterRow>
       </FilterArea>
       <DataTable columns={columns} data={data} title="설계사별현황" totalCount={totalCount} currentPage={currentPage} totalPages={totalPages} onPageChange={handlePageChange} />
+
+      <EmployeeSearchDialog
+        open={employeeDialogOpen}
+        onClose={() => setEmployeeDialogOpen(false)}
+        onSelect={(emp: EmployeeSearchResult) => {
+          setEmployeeCode(emp.employeeCode);
+        }}
+        title="사원 선택"
+      />
     </div>
   );
 }

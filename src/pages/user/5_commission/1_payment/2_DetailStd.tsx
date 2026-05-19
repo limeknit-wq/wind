@@ -170,16 +170,14 @@ export default function DetailStd() {
     commissionApi.getPaymentDetail({
       performanceMonth: startMonth?.replace(/-/g, '') || undefined,
       policyNumber: row.policyNumber,
+      commissionType: commissionFilter || undefined,
       page: 0,
       size: 10000,
     } as any).then((res) => {
       const result = res.data as any;
       const items = result?.content ?? result ?? [];
-      const filtered = commissionFilter
-        ? (Array.isArray(items) ? items : []).filter((r: any) => r.commissionType === commissionFilter)
-        : (Array.isArray(items) ? items : []);
-      setDetailData(filtered);
-      setDetailTotalCount(filtered.length);
+      setDetailData(Array.isArray(items) ? items : []);
+      setDetailTotalCount(result?.totalElements ?? (Array.isArray(items) ? items.length : 0));
     });
   };
 

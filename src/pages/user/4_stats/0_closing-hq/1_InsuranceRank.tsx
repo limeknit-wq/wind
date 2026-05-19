@@ -92,6 +92,7 @@ export default function InsuranceRank() {
       const res = await statsApi.getInsuranceRanking({
         storeCode: getStoreCode(orgValues),
         performanceMonth: performanceMonth?.replace('-', '') || undefined,
+        rankingType: rankingCondition || undefined,
         dataSource: 'bonsa',
       });
       const d = res.data as any;

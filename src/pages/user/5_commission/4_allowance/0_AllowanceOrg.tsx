@@ -4,10 +4,12 @@ import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
 import OrgTree from '../../../../components/shared/OrgTree';
-import { MonthFilter } from '../../../../components/shared/FilterField';
+import { MonthFilter, SearchInput, CheckboxFilter } from '../../../../components/shared/FilterField';
 import { commissionApi } from '../../../../api/5_commission';
 import { exportToExcel, exportToCsv } from '../../../../utils/exportUtils';
 import { useOrgTreeWithRoot, orgStore, type OrgTreeNode } from '../../../../store/orgStore';
+import EmployeeSearchDialog from '../../../../components/shared/EmployeeSearchDialog';
+import type { EmployeeSearchResult } from '../../../../components/shared/EmployeeSearchDialog';
 
 const columns = [
   { key: 'performanceMonth', label: '업적월', width: 70 },
@@ -36,6 +38,9 @@ export default function AllowanceOrg() {
   const [totalCount, setTotalCount] = useState(0);
   const [startMonth, setStartMonth] = useState('');
   const [endMonth, setEndMonth] = useState('');
+  const [employeeCode, setEmployeeCode] = useState('');
+  const [employeeDialogOpen, setEmployeeDialogOpen] = useState(false);
+  const [activeOnly, setActiveOnly] = useState(true);
 
   useEffect(() => {
     orgStore.fetch();
@@ -45,8 +50,10 @@ export default function AllowanceOrg() {
     const storeCode = selectedOrgCode || undefined;
     const res = await commissionApi.getSummary({
       performanceMonth: startMonth.replace(/-/g, ''),
+      performanceMonthTo: endMonth.replace(/-/g, '') || undefined,
       storeCode,
-      activeOnly: 'Y',
+      employeeCode: employeeCode || undefined,
+      activeOnly: activeOnly ? 'Y' : undefined,
       size: 10000,
     });
     setData(res.data.content || []);
@@ -67,6 +74,9 @@ export default function AllowanceOrg() {
           <MonthFilter label="업적년월" value={startMonth} onChange={setStartMonth} />
           <span style={{ margin: '0 4px' }}>~</span>
           <MonthFilter label="" value={endMonth} onChange={setEndMonth} />
+          <span className="filter-label">사원</span>
+          <SearchInput value={employeeCode} onChange={setEmployeeCode} placeholder="사원코드" onSearch={() => setEmployeeDialogOpen(true)} />
+          <CheckboxFilter label="퇴직자 제외" checked={activeOnly} onChange={setActiveOnly} />
         </FilterRow>
       </FilterArea>
 
@@ -105,6 +115,15 @@ export default function AllowanceOrg() {
           <DataTable columns={columns} data={data} title="수당명세서(조직)" totalCount={totalCount} />
         </div>
       </div>
+
+      <EmployeeSearchDialog
+        open={employeeDialogOpen}
+        onClose={() => setEmployeeDialogOpen(false)}
+        onSelect={(emp: EmployeeSearchResult) => {
+          setEmployeeCode(emp.employeeCode);
+        }}
+        title="사원 선택"
+      />
     </div>
   );
 }

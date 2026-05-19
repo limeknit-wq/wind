@@ -24,6 +24,19 @@ function toYearMonth(val?: string): string {
   return `${val.slice(0, 4)}-${val.slice(4, 6)}`;
 }
 
+/** 전화번호 하이픈 포맷: "01012345678" → "010-1234-5678" */
+function formatPhone(val?: string): string {
+  if (!val) return '';
+  const v = val.replace(/[^0-9]/g, '');
+  if (v.startsWith('02')) {
+    if (v.length === 9) return `${v.slice(0, 2)}-${v.slice(2, 5)}-${v.slice(5)}`;
+    if (v.length === 10) return `${v.slice(0, 2)}-${v.slice(2, 6)}-${v.slice(6)}`;
+  }
+  if (v.length === 11) return `${v.slice(0, 3)}-${v.slice(3, 7)}-${v.slice(7)}`;
+  if (v.length === 10) return `${v.slice(0, 3)}-${v.slice(3, 6)}-${v.slice(6)}`;
+  return val;
+}
+
 /** 점포분류코드 → 표시명 */
 const STORE_CLASS_MAP: Record<string, string> = {
   '01': '사업단', '02': '본부', '04': '지점', '05': '팀', '06': '센터',
@@ -214,6 +227,10 @@ export default function OrgCode() {
       const list = extractList(res.data).map((r: any) => ({
         ...r,
         changeDate: toDateInput(r.changeDate),
+        phoneNumber: formatPhone(r.phoneNumber),
+        mobile: formatPhone(r.mobile),
+        assocRegDate: toDateInput(r.assocRegDate),
+        assocCancelDate: toDateInput(r.assocCancelDate),
       }));
       entry.infoChangeData = list;
       setInfoChangeData(list);

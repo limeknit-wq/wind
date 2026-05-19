@@ -35,6 +35,8 @@ export const contractApi = {
     lastPaymentMonthFrom?: string;
     lastPaymentMonthTo?: string;
     managementMode?: string;
+    employeeStatus?: string;
+    includeClosedDismissed?: boolean;
     page?: number;
     size?: number;
   }) => apiClient.get<PageResponse<ContractMaster>>('/v1/contract/contracts', { params }),
@@ -54,6 +56,9 @@ export const contractApi = {
     insuranceTypeCode?: string;
     productCategory?: string;
     storeCode?: string;
+    paymentMethod?: string;
+    collectionStatus?: string;
+    includeClosedDismissed?: boolean;
     simpleRegistrationOnly?: boolean;
     page?: number;
     size?: number;
@@ -231,6 +236,7 @@ export const contractApi = {
     employeeName?: string;
     calculationMonth?: string;
     insuranceCompanyCode?: string;
+    insuranceTypeCode?: string;
     employmentStatus?: string;
     personnelAttentionStatus?: string;
     searchCriteria?: string;
@@ -243,6 +249,7 @@ export const contractApi = {
     employeeName?: string;
     calculationMonth?: string;
     insuranceCompanyCode?: string;
+    insuranceTypeCode?: string;
     employmentStatus?: string;
     personnelAttentionStatus?: string;
     searchCriteria?: string;
