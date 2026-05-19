@@ -178,6 +178,7 @@ public class ClosingDataCacheService implements ClosingDataProvider {
      */
     @Override
     public Set<String> getOrgEmployeeCodes(String storeCode, boolean includeRetired) {
+        // 루트 조직이면 활성 점포 BFS 결과 사용 (비활성 점포 소속 퇴직자는 계약이 수금이관됨)
         Set<String> descendants = getOrgStoreCodes(storeCode);
         Set<String> result = new HashSet<>();
         for (String sc : descendants) {
@@ -193,6 +194,13 @@ public class ClosingDataCacheService implements ClosingDataProvider {
             }
         }
         return result;
+    }
+
+    /** 루트 조직 여부 (메가라이프 최상위) */
+    private boolean isRootStore(String storeCode) {
+        if (storeCode == null) return false;
+        // 0000000010 = 메가라이프 루트, 0000000009 = 구 루트
+        return "0000000010".equals(storeCode) || "0000000009".equals(storeCode);
     }
 
     /** 하위 조직 소속 사원코드 (재직만) */
