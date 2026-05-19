@@ -259,14 +259,15 @@ public class StatsService {
             }
         }
 
-        // 2. 보험사별실적순위와 동일한 계약마스터 조회 → 유효 증권번호 set 확보
+        // 2. 계약마스터 조회 — 납입주기 필터 없이 (MegaNet: 일시납도 건수 포함, 월납화=0)
         String to = contractDateTo != null ? contractDateTo.replace("-", "") : null;
         String toForContracts = StringUtils.hasText(to) ? to : calcLastDayOfMonth(performanceMonth);
-        // DB 레벨 필터: insurerCode, insurerType
         String resolvedInsurerType = StringUtils.hasText(insurerCode) ? null : insurerType;
-        List<ContractMaster> validContracts = statsQueryRepository.findContractsForRanking(empCodes, from, toForContracts, true,
-                StringUtils.hasText(insurerCode) ? insurerCode : null, resolvedInsurerType, null);
-        log.info("유효 계약마스터: {}건 (보험사별실적순위 동일 로직)", validContracts.size());
+        List<ContractMaster> validContracts = statsQueryRepository.findContractsForPerformance(
+                empCodes, from, toForContracts,
+                StringUtils.hasText(insurerCode) ? insurerCode : null,
+                resolvedInsurerType, "C01", contractType, null, null);
+        log.info("영업일보 계약마스터: {}건 (납입주기 필터 없음, 일시납 포함)", validContracts.size());
 
         // 3. 사원별 그룹핑: 본사DATA=수금사원 우선, 사업단DATA=모집사원 우선
         boolean collFirst = isBonsa(dataSource);
