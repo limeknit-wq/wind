@@ -60,17 +60,15 @@ export const ALL_INSURANCE_OPTIONS = [
 // ────────────────────────────────────────
 export const CONTRACT_STATUS_OPTIONS = [
   { label: '-전체-', value: '' },
-  { label: '정상', value: '정상' },
-  { label: '청약철회', value: '청약철회' },
-  { label: '반송', value: '반송' },
-  { label: '해지', value: '해지' },
-  { label: '실효', value: '실효' },
-  { label: '해약', value: '해약' },
-  { label: '소멸', value: '소멸' },
-  { label: '휴면', value: '휴면' },
-  { label: '민원해지', value: '민원해지' },
-  { label: '품보해지', value: '품보해지' },
-  { label: '기타', value: '기타' },
+  { label: '정상', value: 'C01' },
+  { label: '청약철회', value: 'C02' },
+  { label: '해지', value: 'C04' },
+  { label: '미결', value: 'C05' },
+  { label: '반송', value: 'C06' },
+  { label: '실효', value: 'C07' },
+  { label: '해약', value: 'C08' },
+  { label: '소멸', value: 'C09' },
+  { label: '휴면', value: 'C11' },
 ];
 
 // ────────────────────────────────────────

@@ -126,10 +126,12 @@ export default function ContractRegister() {
     contractApi.getContractsGa({
       storeCode: getStoreCode(orgValues),
       partnerCompany: insuranceCompany || undefined,
+      insuranceTypeCode: insuranceType !== 'all' ? insuranceType : undefined,
       contractDateFrom: startDate || undefined,
       contractDateTo: endDate || undefined,
       contractStatus: contractStatus || undefined,
       contractType: contractType !== 'all' ? contractType : undefined,
+      paymentMethod: paymentCycle || undefined,
       contractor: contractorName,
       insured: insuredName,
       policyNumber,

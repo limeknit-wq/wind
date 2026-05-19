@@ -107,9 +107,11 @@ export default function ContractStatusBUOrg() {
       contractDateTo: endDate || undefined,
       contractType: contractType !== 'all' ? contractType : undefined,
       contractStatus: contractStatus || undefined,
+      collectionStatus: collectionStatus || undefined,
       collectionEmployeeCode: collectionEmployee || undefined,
       recruitEmployeeCode: recruitEmployee || undefined,
       storeCode: getStoreCode(orgValues),
+      includeClosedDismissed: includeClosedDismissed || undefined,
       size: 99999,
     }).then((res) => {
       const result = res.data as any;

@@ -158,6 +158,8 @@ export default function ContractStatusHQ() {
       recruitEmployeeCode: recruitEmployee || undefined,
       collectionEmployeeCode: collectionEmployee || undefined,
       storeCode: getStoreCode(orgValues),
+      contractTransferType: maGwanType || undefined,
+      employeeStatus: employeeStatus || undefined,
       managementMode: managementType === 'recruit' ? '2' : '1',
       page,
     }).then((res) => {
