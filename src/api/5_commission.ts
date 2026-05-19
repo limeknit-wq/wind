@@ -17,6 +17,7 @@ export const commissionApi = {
   getSummary: (params?: {
     storeCode?: string;
     performanceMonth?: string;
+    performanceMonthTo?: string;
     headquartersCode?: string;
     branchCode?: string;
     subBranchCode?: string;
@@ -71,6 +72,7 @@ export const commissionApi = {
     contractType?: string;
     insuranceTypeCode?: string;
     insuranceCompanyCode?: string;
+    commissionType?: string;
     page?: number;
     size?: number;
   }) => apiClient.get<PageResponse<CommissionDetailEmployee>>('/v1/commission/payment/detail', { params }),
@@ -82,6 +84,8 @@ export const commissionApi = {
     headquartersCode?: string;
     insuranceTypeCode?: string;
     insuranceCompanyCode?: string;
+    policyNumber?: string;
+    employeeCode?: string;
     page?: number;
     size?: number;
   }) => apiClient.get<PageResponse<CommissionDetailEmployee>>('/v1/commission/payment/list', { params }),
@@ -178,8 +182,10 @@ export const commissionApi = {
   /** 예외처리[수입_지급] 조회 */
   getException: (params?: {
     performanceMonth?: string;
+    performanceMonthTo?: string;
     storeCode?: string;
     collectionEmployee?: string;
+    processingEmployee?: string;
     insuranceCompanyCode?: string;
     paymentDeductionItem?: string;
     exceptionType?: string;

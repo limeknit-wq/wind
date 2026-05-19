@@ -4,7 +4,7 @@ import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
 import {
-  OrgFilter, MonthFilter, RadioFilter, SearchInput, getStoreCode,
+  OrgFilter, MonthFilter, RadioFilter, SearchInput, SelectFilter, getStoreCode,
 } from '../../../../components/shared/FilterField';
 import { commissionApi } from '../../../../api/5_commission';
 import { exportToExcel, exportToCsv } from '../../../../utils/exportUtils';
@@ -37,17 +37,22 @@ export default function IncomePayment() {
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
   const [performanceMonth, setPerformanceMonth] = useState('');
+  const [performanceMonthTo, setPerformanceMonthTo] = useState('');
   const [exceptionType, setExceptionType] = useState('');
   const [collectionEmployee, setCollectionEmployee] = useState('');
+  const [processingEmployee, setProcessingEmployee] = useState('');
   const [insuranceCompanyCode, setInsuranceCompanyCode] = useState('');
   const [paymentDeductionItem, setPaymentDeductionItem] = useState('');
   const [employeeDialogOpen, setEmployeeDialogOpen] = useState(false);
+  const [processingDialogOpen, setProcessingDialogOpen] = useState(false);
 
   const handleSearch = () => {
     commissionApi.getException({
       performanceMonth: performanceMonth?.replace(/-/g, '') || undefined,
+      performanceMonthTo: performanceMonthTo?.replace(/-/g, '') || undefined,
       storeCode: getStoreCode(orgValues) || undefined,
       collectionEmployee: collectionEmployee || undefined,
+      processingEmployee: processingEmployee || undefined,
       insuranceCompanyCode: insuranceCompanyCode || undefined,
       paymentDeductionItem: paymentDeductionItem || undefined,
       exceptionType: exceptionType || undefined,
@@ -71,11 +76,15 @@ export default function IncomePayment() {
         </FilterRow>
         <FilterRow>
           <MonthFilter label="업적년월" value={performanceMonth} onChange={setPerformanceMonth} />
+          <span style={{ margin: '0 4px' }}>~</span>
+          <MonthFilter label="" value={performanceMonthTo} onChange={setPerformanceMonthTo} />
           <RadioFilter label="예외구분" name="exceptionType" value={exceptionType} onChange={setExceptionType} options={EXCEPTION_TYPE_OPTIONS} />
         </FilterRow>
         <FilterRow>
           <span className="filter-label">수금사원</span>
           <SearchInput value={collectionEmployee} onChange={setCollectionEmployee} placeholder="사원코드" onSearch={() => setEmployeeDialogOpen(true)} />
+          <span className="filter-label">처리사원</span>
+          <SearchInput value={processingEmployee} onChange={setProcessingEmployee} placeholder="사원코드" onSearch={() => setProcessingDialogOpen(true)} />
           <span className="filter-label">보험사코드</span>
           <SearchInput value={insuranceCompanyCode} onChange={setInsuranceCompanyCode} placeholder="보험사코드" />
           <span className="filter-label">공제항목</span>
@@ -91,6 +100,14 @@ export default function IncomePayment() {
           setCollectionEmployee(emp.employeeCode);
         }}
         title="수금사원 선택"
+      />
+      <EmployeeSearchDialog
+        open={processingDialogOpen}
+        onClose={() => setProcessingDialogOpen(false)}
+        onSelect={(emp: EmployeeSearchResult) => {
+          setProcessingEmployee(emp.employeeCode);
+        }}
+        title="처리사원 선택"
       />
     </div>
   );
