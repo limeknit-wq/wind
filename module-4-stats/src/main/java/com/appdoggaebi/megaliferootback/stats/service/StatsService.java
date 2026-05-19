@@ -60,59 +60,6 @@ public class StatsService {
         return partnerCompany != null && partnerCompany.startsWith("ISR2");
     }
 
-    /**
-     * 마감 스냅샷 기반 사원코드 조회 — ClosingDataCacheService 캐시 활용.
-     * 캐시 월도와 같으면 인메모리(0ms), 다르면 DB 조회.
-     */
-    private Set<String> getSnapshotEmpCodes(String storeCode, String performanceMonth) {
-        if (!StringUtils.hasText(storeCode) || !StringUtils.hasText(performanceMonth)) return null;
-        Set<String> codes = closingDataCacheService.getOrgEmployeeCodesForMonth(storeCode, performanceMonth, true);
-        return codes.isEmpty() ? null : codes;
-    }
-
-    /**
-     * 마감 스냅샷 전체 객체 반환 (업적총괄 등에서 조직계층 재사용용).
-     * 캐시 월도와 같으면 인메모리 employeeMap에서 필터링.
-     */
-    private List<SyClosingEmployeeMaster> getSnapshotEmployees(String storeCode, String performanceMonth) {
-        Set<String> empCodes = getSnapshotEmpCodes(storeCode, performanceMonth);
-        if (empCodes == null) return null;
-
-        // 캐시 월도와 같으면 인메모리 맵에서 직접 조회 (DB 없음)
-        if (performanceMonth.equals(closingDataCacheService.getLatestMonth())) {
-            Map<String, SyClosingEmployeeMaster> empMap = closingDataCacheService.getEmployeeMap();
-            List<SyClosingEmployeeMaster> result = new ArrayList<>(empCodes.size());
-            for (String code : empCodes) {
-                SyClosingEmployeeMaster e = empMap.get(code);
-                if (e != null) result.add(e);
-            }
-            log.debug("마감 스냅샷 사원 {} 명 (캐시, 월도={})", result.size(), performanceMonth);
-            return result;
-        }
-
-        // 다른 월도면 DB 조회
-        Set<String> descendants = closingDataCacheService.getOrgStoreCodesForMonth(storeCode, performanceMonth);
-        List<SyClosingEmployeeMaster> employees =
-                statsQueryRepository.findClosingEmployeesByStoreCode(performanceMonth, descendants, descendants.size());
-        if (employees.isEmpty()) return null;
-        log.debug("마감 스냅샷 사원 {} 명 (DB, 월도={}, 점포수={})", employees.size(), performanceMonth, descendants.size());
-        return employees;
-    }
-
-    /**
-     * storeCode → 사원코드 Set 조회 (마감 스냅샷 우선, 폴백: closingDataCacheService)
-     */
-    private Set<String> getOrgEmpCodes(String storeCode, String performanceMonth) {
-        Set<String> snapshotCodes = getSnapshotEmpCodes(storeCode, performanceMonth);
-        if (snapshotCodes != null) return snapshotCodes;
-
-        // 폴백: 현재 사원마스터 기준
-        if (StringUtils.hasText(storeCode)) {
-            Set<String> codes = closingDataCacheService.getOrgEmployeeCodes(storeCode);
-            return codes != null ? codes : Collections.emptySet();
-        }
-        return null; // storeCode 미지정 → 필터 없음
-    }
 
     /**
      * CommissionDetailEmployee 조회 (QueryDSL 청크 분할)
@@ -658,7 +605,7 @@ public class StatsService {
         if (StringUtils.hasText(employeeCode)) {
             empCodes = Set.of(employeeCode);
         } else {
-            empCodes = getOrgEmpCodes(storeCode, perfMonth);
+            empCodes = getOrgEmpCodesCurrent(storeCode);
         }
         // DB 레벨 필터: commissionType='FC', contractDate 범위, insurerType(insurerCode 미지정 시), paymentMethod
         String resolvedInsurerType = StringUtils.hasText(insurerCode) ? null : insurerType;
@@ -823,8 +770,13 @@ public class StatsService {
                 .filter(c -> StringUtils.hasText(c.getInsuranceCompanyCode()))
                 .collect(Collectors.groupingBy(ContractMaster::getInsuranceCompanyCode));
 
-        // 6. 당월 전체 월초보험료 합계 (점유율 계산용)
-        long totalFirstPAll = currentContracts.stream()
+        // 6. 당월 생보/손보 카테고리별 월초보험료 합계 (점유율 계산용 — MegaNet은 카테고리 소계를 분모로 사용)
+        long lifeFirstPTotal = currentContracts.stream()
+                .filter(c -> isLifeInsurance(c.getInsuranceCompanyCode()))
+                .mapToLong(c -> c.getOriginalPremium() != null ? c.getOriginalPremium() : 0L)
+                .sum();
+        long nonLifeFirstPTotal = currentContracts.stream()
+                .filter(c -> isNonLifeInsurance(c.getInsuranceCompanyCode()))
                 .mapToLong(c -> c.getOriginalPremium() != null ? c.getOriginalPremium() : 0L)
                 .sum();
 
@@ -833,7 +785,8 @@ public class StatsService {
         allIsrs.addAll(byIsr.keySet());
         allIsrs.addAll(prevByIsr.keySet());
 
-        final long finalTotalFirstPAll = totalFirstPAll;
+        final long finalLifeFirstPTotal = lifeFirstPTotal;
+        final long finalNonLifeFirstPTotal = nonLifeFirstPTotal;
         List<Dto1_InsuranceRanking> rankings = allIsrs.stream()
                 .map(isr -> {
                     List<ContractMaster> isrContracts = byIsr.getOrDefault(isr, Collections.emptyList());
@@ -854,8 +807,9 @@ public class StatsService {
                     dto.setMonthlyPremium(monthlyP);
                     dto.setFirstPremium(firstP);
                     dto.setTotalPremium(firstP);
-                    dto.setShareRate(finalTotalFirstPAll > 0
-                            ? Math.floor((double) firstP / finalTotalFirstPAll * 1000.0) / 10.0 : 0.0);
+                    long categoryTotal = isLifeInsurance(isr) ? finalLifeFirstPTotal : finalNonLifeFirstPTotal;
+                    dto.setShareRate(categoryTotal > 0
+                            ? Math.floor((double) firstP / categoryTotal * 1000.0) / 10.0 : 0.0);
 
                     // 전월
                     int prevCount = isrPrev.size();
@@ -902,7 +856,7 @@ public class StatsService {
         lifeSummary.setMonthlyPremium(lifeRankings.stream().mapToLong(d -> d.getMonthlyPremium() != null ? d.getMonthlyPremium() : 0L).sum());
         lifeSummary.setFirstPremium(lifeRankings.stream().mapToLong(d -> d.getFirstPremium() != null ? d.getFirstPremium() : 0L).sum());
         lifeSummary.setTotalPremium(lifeSummary.getFirstPremium());
-        lifeSummary.setShareRate(totalFirstPAll > 0 ? Math.floor((double) lifeSummary.getFirstPremium() / totalFirstPAll * 1000.0) / 10.0 : 0.0);
+        lifeSummary.setShareRate(lifeFirstPTotal > 0 ? Math.floor((double) lifeSummary.getFirstPremium() / lifeFirstPTotal * 1000.0) / 10.0 : 0.0);
         lifeSummary.setPrevContractCount(lifeRankings.stream().mapToInt(d -> d.getPrevContractCount() != null ? d.getPrevContractCount() : 0).sum());
         lifeSummary.setPrevMonthlyPremium(lifeRankings.stream().mapToLong(d -> d.getPrevMonthlyPremium() != null ? d.getPrevMonthlyPremium() : 0L).sum());
         lifeSummary.setPrevFirstPremium(lifeRankings.stream().mapToLong(d -> d.getPrevFirstPremium() != null ? d.getPrevFirstPremium() : 0L).sum());
@@ -919,7 +873,7 @@ public class StatsService {
         nonLifeSummary.setMonthlyPremium(nonLifeRankings.stream().mapToLong(d -> d.getMonthlyPremium() != null ? d.getMonthlyPremium() : 0L).sum());
         nonLifeSummary.setFirstPremium(nonLifeRankings.stream().mapToLong(d -> d.getFirstPremium() != null ? d.getFirstPremium() : 0L).sum());
         nonLifeSummary.setTotalPremium(nonLifeSummary.getFirstPremium());
-        nonLifeSummary.setShareRate(totalFirstPAll > 0 ? Math.floor((double) nonLifeSummary.getFirstPremium() / totalFirstPAll * 1000.0) / 10.0 : 0.0);
+        nonLifeSummary.setShareRate(nonLifeFirstPTotal > 0 ? Math.floor((double) nonLifeSummary.getFirstPremium() / nonLifeFirstPTotal * 1000.0) / 10.0 : 0.0);
         nonLifeSummary.setPrevContractCount(nonLifeRankings.stream().mapToInt(d -> d.getPrevContractCount() != null ? d.getPrevContractCount() : 0).sum());
         nonLifeSummary.setPrevMonthlyPremium(nonLifeRankings.stream().mapToLong(d -> d.getPrevMonthlyPremium() != null ? d.getPrevMonthlyPremium() : 0L).sum());
         nonLifeSummary.setPrevFirstPremium(nonLifeRankings.stream().mapToLong(d -> d.getPrevFirstPremium() != null ? d.getPrevFirstPremium() : 0L).sum());
@@ -1242,14 +1196,8 @@ public class StatsService {
         // 1. 사원코드: 현재 캐시만 (인메모리, DB 0회)
         Set<String> empCodes = getOrgEmpCodesCurrent(storeCode);
 
-        // allClosingMap: 조직 트리 구성용 (perfMonth 기준)
-        List<SyClosingEmployeeMaster> snapshotEmployees = getSnapshotEmployees(storeCode, perfMonth);
-        Map<String, SyClosingEmployeeMaster> allClosingMap = new HashMap<>();
-        if (snapshotEmployees != null) {
-            for (SyClosingEmployeeMaster se : snapshotEmployees) {
-                allClosingMap.put(se.getEmployeeCode(), se);
-            }
-        }
+        // allClosingMap: 조직 트리 구성용 — 캐시 기반 (DB 0회)
+        Map<String, SyClosingEmployeeMaster> allClosingMap = buildClosingEmpMap(perfMonth, empCodes);
         long t2 = System.currentTimeMillis();
         log.info("[PERF] empCodes: {}ms, {}명", t2 - t0,
                 empCodes != null ? empCodes.size() : 0);
@@ -2538,8 +2486,8 @@ public class StatsService {
         long t1 = System.currentTimeMillis();
         log.info("[PERF-InsStatus] closingEmpMap: {}ms, {}명", t1 - t0, closingEmpMap.size());
 
-        // allClosingMap: 재적구분 필터 또는 트리 구성에 필요 — 항상 필요 (buildInsuranceStatusTree에서 사용)
-        Set<String> snapshotEmpCodes = getOrgEmpCodes(storeCode, perfMonth);
+        // allClosingMap: 재적구분 필터 또는 트리 구성에 필요 — 캐시 기반 (DB 0회)
+        Set<String> snapshotEmpCodes = getOrgEmpCodesCurrent(storeCode);
         Map<String, SyClosingEmployeeMaster> allClosingMap = buildClosingEmpMap(perfMonth, snapshotEmpCodes);
         long t2 = System.currentTimeMillis();
         log.info("[PERF-InsStatus] allClosingMap: {}ms, snapshot={}명", t2 - t1,
@@ -3047,7 +2995,7 @@ public class StatsService {
             case "2월납": return 2;
             case "3월납": return 3;
             case "6월납": return 6;
-            case "연납": return 12;
+            case "연납": case "년납": return 12;
             case "일시납": return 0;
             default: return 1;
         }
@@ -3266,7 +3214,7 @@ public class StatsService {
         String perfMonth = toPerformanceMonth(from);
         if (perfMonth == null) return List.of();
 
-        Set<String> empCodes = getOrgEmpCodes(storeCode, perfMonth);
+        Set<String> empCodes = getOrgEmpCodesCurrent(storeCode);
         // DB 레벨 필터: commissionType='FC', contractDate 범위, insurerType(insurerCode 미지정 시)
         String resolvedInsurerType = StringUtils.hasText(insuranceCompanyCode) ? null : insuranceType;
         List<CommissionDetailEmployee> details = fetchCommissionDetails(perfMonth, empCodes,

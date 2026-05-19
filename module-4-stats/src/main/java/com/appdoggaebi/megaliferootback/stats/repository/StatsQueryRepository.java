@@ -57,8 +57,6 @@ public class StatsQueryRepository {
     public List<ContractMaster> findContractsForPerformance(
             Set<String> empCodes, String dateFrom, String dateTo, String insurerCode) {
 
-        if (empCodes == null || empCodes.isEmpty()) return Collections.emptyList();
-
         // REPLACE() 대신 between 직접 비교 → 복합 인덱스 (계약일자, 사원코드) 활용
         String cleanFrom = dateFrom != null ? dateFrom.replace("-", "") : null;
         String cleanTo = dateTo != null ? dateTo.replace("-", "") : null;
@@ -73,6 +71,11 @@ public class StatsQueryRepository {
             base.and(contractMaster.contractDate.loe(cleanTo));
         }
 
+        // empCodes가 null이면 사원 필터 없이 전체 조회
+        if (empCodes == null) {
+            return queryFactory.selectFrom(contractMaster).where(base).fetch();
+        }
+        if (empCodes.isEmpty()) return Collections.emptyList();
         return searchCmByBothEmpCodesChunked(base, empCodes);
     }
 
@@ -86,8 +89,6 @@ public class StatsQueryRepository {
             Set<String> empCodes, String dateFrom, String dateTo, String insurerCode,
             String insurerType, String contractStatus, String productType,
             String paymentCycle, String employeeCode) {
-
-        if (empCodes == null || empCodes.isEmpty()) return Collections.emptyList();
 
         String cleanFrom = dateFrom != null ? dateFrom.replace("-", "") : null;
         String cleanTo = dateTo != null ? dateTo.replace("-", "") : null;
@@ -107,6 +108,11 @@ public class StatsQueryRepository {
             base.and(contractMaster.contractDate.loe(cleanTo));
         }
 
+        // empCodes가 null이면 사원 필터 없이 전체 조회
+        if (empCodes == null) {
+            return queryFactory.selectFrom(contractMaster).where(base).fetch();
+        }
+        if (empCodes.isEmpty()) return Collections.emptyList();
         return searchCmByBothEmpCodesChunked(base, empCodes);
     }
 
@@ -556,20 +562,16 @@ public class StatsQueryRepository {
         return val != null && !val.isBlank() ? commissionDetailEmployee.paymentMethod.eq(val) : null;
     }
 
-    /** CDE 계약일자 >= (REPLACE로 하이픈 정규화) */
+    /** CDE 계약일자 >= (DB 데이터가 YYYYMMDD 고정이므로 직접 비교 — 인덱스 사용 가능) */
     private static BooleanExpression cdeDateGoe(String date) {
         if (date == null || date.isBlank()) return null;
-        StringExpression dateNorm = Expressions.stringTemplate("REPLACE({0}, '-', '')",
-                commissionDetailEmployee.contractDate);
-        return dateNorm.goe(date.replace("-", ""));
+        return commissionDetailEmployee.contractDate.goe(date.replace("-", ""));
     }
 
-    /** CDE 계약일자 <= (REPLACE로 하이픈 정규화) */
+    /** CDE 계약일자 <= (DB 데이터가 YYYYMMDD 고정이므로 직접 비교 — 인덱스 사용 가능) */
     private static BooleanExpression cdeDateLoe(String date) {
         if (date == null || date.isBlank()) return null;
-        StringExpression dateNorm = Expressions.stringTemplate("REPLACE({0}, '-', '')",
-                commissionDetailEmployee.contractDate);
-        return dateNorm.loe(date.replace("-", ""));
+        return commissionDetailEmployee.contractDate.loe(date.replace("-", ""));
     }
 
     // ========== ContractMaster 추가 필터 조건 ==========
