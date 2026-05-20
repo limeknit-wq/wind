@@ -18,6 +18,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 import static com.appdoggaebi.megaliferootback.commission.domain.entity.QCommissionDetailEmployee.commissionDetailEmployee;
 import static com.appdoggaebi.megaliferootback.contract.domain.entity.QContractMaster.contractMaster;
@@ -43,8 +44,10 @@ public class StatsQueryRepository {
     private static final List<String> EXCLUDED_STATUSES = List.of("C02", "C04", "C09", "C11");
 
     private final JPAQueryFactory queryFactory;
+    private final EntityManager em;
 
     public StatsQueryRepository(EntityManager em) {
+        this.em = em;
         this.queryFactory = new JPAQueryFactory(em);
     }
 
@@ -239,7 +242,7 @@ public class StatsQueryRepository {
         for (int i = 0; i < codeList.size(); i += CHUNK_SIZE) {
             List<String> chunk = codeList.subList(i, Math.min(i + CHUNK_SIZE, codeList.size()));
             result.addAll(queryFactory.selectFrom(commissionDetailEmployee)
-                    .where(new BooleanBuilder(base).and(commissionDetailEmployee.employeeCode.in(chunk)))
+                    .where(new BooleanBuilder(base).and(buildLiteralIn(commissionDetailEmployee.employeeCode, chunk)))
                     .fetch());
         }
 
@@ -279,7 +282,7 @@ public class StatsQueryRepository {
         for (int i = 0; i < codeList.size(); i += CHUNK_SIZE) {
             List<String> chunk = codeList.subList(i, Math.min(i + CHUNK_SIZE, codeList.size()));
             result.addAll(queryFactory.selectFrom(commissionDetailEmployee)
-                    .where(new BooleanBuilder(base).and(commissionDetailEmployee.employeeCode.in(chunk)))
+                    .where(new BooleanBuilder(base).and(buildLiteralIn(commissionDetailEmployee.employeeCode, chunk)))
                     .fetch());
         }
 
@@ -355,7 +358,7 @@ public class StatsQueryRepository {
                             commissionDetailEmployee.policyNumber,
                             commissionDetailEmployee.paidPremium)
                     .from(commissionDetailEmployee)
-                    .where(new BooleanBuilder(base).and(commissionDetailEmployee.employeeCode.in(chunk)))
+                    .where(new BooleanBuilder(base).and(buildLiteralIn(commissionDetailEmployee.employeeCode, chunk)))
                     .fetch();
 
             for (Tuple t : tuples) {
@@ -455,7 +458,7 @@ public class StatsQueryRepository {
             List<String> chunk = codeList.subList(i, Math.min(i + CHUNK_SIZE, codeList.size()));
             result.addAll(queryFactory.selectFrom(syClosingEmployeeMaster)
                     .where(syClosingEmployeeMaster.performanceMonth.eq(performanceMonth),
-                            syClosingEmployeeMaster.directStoreCode.in(chunk))
+                            buildLiteralIn(syClosingEmployeeMaster.directStoreCode, chunk))
                     .fetch());
         }
 
@@ -480,7 +483,7 @@ public class StatsQueryRepository {
             List<String> chunk = codeList.subList(i, Math.min(i + CHUNK_SIZE, codeList.size()));
             queryFactory.selectFrom(syClosingEmployeeMaster)
                     .where(syClosingEmployeeMaster.performanceMonth.eq(performanceMonth),
-                            syClosingEmployeeMaster.employeeCode.in(chunk))
+                            buildLiteralIn(syClosingEmployeeMaster.employeeCode, chunk))
                     .fetch()
                     .forEach(e -> result.putIfAbsent(e.getEmployeeCode(), e));
         }
@@ -506,7 +509,7 @@ public class StatsQueryRepository {
         for (int i = 0; i < codeList.size(); i += CHUNK_SIZE) {
             List<String> chunk = codeList.subList(i, Math.min(i + CHUNK_SIZE, codeList.size()));
             queryFactory.selectFrom(employee)
-                    .where(employee.employeeCode.in(chunk))
+                    .where(buildLiteralIn(employee.employeeCode, chunk))
                     .fetch()
                     .forEach(e -> result.putIfAbsent(e.getEmployeeCode(), e));
         }
@@ -519,48 +522,33 @@ public class StatsQueryRepository {
     // ========== 수금+모집 합집합 청크 조회 (공통 패턴) ==========
 
     /**
-     * ContractMaster 수금+모집 사원코드 합집합 조회 — 단일 쿼리 + Java 필터
-     * 영업일보/보험사별실적순위/부문별업적순위용: 날짜+납입주기+계약상태 조건으로 결과 ~2만건 이하
-     * IN절 12회 라운드트립(각 1~2초)보다 1회 쿼리(~3초)+Java필터가 빠름
-     * composite key (보험사코드|증권번호) 기준 중복 제거
-     */
-    /**
-     * ContractMaster 수금+모집 사원코드 합집합 조회 — 수금/모집 각각 별도 쿼리로 compound index 활용
-     * OR 패턴은 MSSQL이 compound index(계약일자+수금사원, 계약일자+모집사원) 사용 불가 → 분리
-     * CM_CHUNK_SIZE=2000: 단일 IN절만 사용하므로 2100 제한 안전
+     * ContractMaster 수금+모집 사원코드 합집합 조회 — OR 기반 단일 쿼리
+     * (collectionEmployeeCode IN chunk OR recruitEmployeeCode IN chunk) → 라운드트립 절반
+     * MSSQL literal IN 사용 → parameterized 대비 100x 빠름
+     * empCodes는 캐시에서 온 시스템 생성 알파벳+숫자 코드 → SQL injection 위험 없음
      */
     private List<ContractMaster> searchCmByBothEmpCodesChunked(BooleanBuilder base, Set<String> empCodes) {
-        List<String> codeList = new ArrayList<>(empCodes);
         LinkedHashMap<String, ContractMaster> merged = new LinkedHashMap<>();
         long start = System.currentTimeMillis();
+
+        List<String> codeList = new ArrayList<>(empCodes);
         int chunkCount = 0;
 
-        // 1) 수금사원코드 IN — idx_계약마스터_계약일자_수금사원 활용
+        // OR 기반 단일 루프: (수금 IN chunk OR 모집 IN chunk) → 2×N → 1×N 라운드트립
         for (int i = 0; i < codeList.size(); i += CM_CHUNK_SIZE) {
             List<String> chunk = codeList.subList(i, Math.min(i + CM_CHUNK_SIZE, codeList.size()));
+            BooleanExpression collIn = buildLiteralIn(contractMaster.collectionEmployeeCode, chunk);
+            BooleanExpression recIn = buildLiteralIn(contractMaster.recruitEmployeeCode, chunk);
             queryFactory.selectFrom(contractMaster)
-                    .where(new BooleanBuilder(base).and(contractMaster.collectionEmployeeCode.in(chunk)))
+                    .where(new BooleanBuilder(base).and(collIn.or(recIn)))
                     .fetch()
                     .forEach(cm -> merged.putIfAbsent(cmKey(cm), cm));
             chunkCount++;
-        }
-        long collTime = System.currentTimeMillis() - start;
-        int collCount = merged.size();
-
-        // 2) 모집사원코드 IN — idx_계약마스터_계약일자_모집사원 활용
-        long start2 = System.currentTimeMillis();
-        for (int i = 0; i < codeList.size(); i += CM_CHUNK_SIZE) {
-            List<String> chunk = codeList.subList(i, Math.min(i + CM_CHUNK_SIZE, codeList.size()));
-            queryFactory.selectFrom(contractMaster)
-                    .where(new BooleanBuilder(base).and(contractMaster.recruitEmployeeCode.in(chunk)))
-                    .fetch()
-                    .forEach(cm -> merged.putIfAbsent(cmKey(cm), cm));
-            chunkCount++;
+            em.clear(); // 1차 캐시 비움 — 수만 엔티티 축적 방지
         }
 
-        log.info("[PERF-Stats] CM 수금/모집 분리쿼리: 수금={}건/{}ms, 합계={}건/{}ms (empCodes={}, {}청크)",
-                collCount, collTime, merged.size(),
-                System.currentTimeMillis() - start, empCodes.size(), chunkCount);
+        log.info("[PERF-Stats] CM 수금|모집 OR 리터럴IN: {}건/{}ms (empCodes={}, {}청크)",
+                merged.size(), System.currentTimeMillis() - start, empCodes.size(), chunkCount);
         return new ArrayList<>(merged.values());
     }
 
@@ -700,5 +688,38 @@ public class StatsQueryRepository {
         if (val == null || val.isBlank()) return null;
         return contractMaster.collectionEmployeeCode.eq(val)
                 .or(contractMaster.recruitEmployeeCode.eq(val));
+    }
+
+    // ========== Literal IN절 헬퍼 (MSSQL parameterized IN 100x 성능 문제 해결) ==========
+
+    /**
+     * QueryDSL literal IN절 생성 — MSSQL 파라미터 바인딩 우회
+     * Parameterized: WHERE col IN (?,?,?...) → 2000개 ? → 56s (MSSQL 옵티마이저 실패)
+     * Literal:       WHERE col IN ('M4001','M4002'...) → 0.5s (100x 빠름)
+     *
+     * empCodes는 ClosingDataCacheService에서 생성한 알파벳+숫자 사원코드 → SQL injection 위험 없음
+     * 안전 검증: [A-Za-z0-9_] 패턴만 허용, 위반 시 즉시 예외
+     */
+    private static BooleanExpression buildLiteralIn(StringPath column, List<String> values) {
+        if (values == null || values.isEmpty()) return Expressions.FALSE;
+        String inClause = values.stream()
+                .peek(StatsQueryRepository::validateEmpCode)
+                .map(v -> "'" + v + "'")
+                .collect(Collectors.joining(","));
+        return Expressions.booleanTemplate("{0} IN (" + inClause + ")", column);
+    }
+
+    /** 사원코드/점포코드 안전 검증 — 알파벳+숫자+밑줄만 허용 (regex 회피, O(n) 문자 검사) */
+    private static void validateEmpCode(String code) {
+        if (code == null || code.isEmpty()) {
+            throw new IllegalArgumentException("Null or empty code for literal IN");
+        }
+        for (int i = 0; i < code.length(); i++) {
+            char c = code.charAt(i);
+            if (!((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') ||
+                    (c >= '0' && c <= '9') || c == '_')) {
+                throw new IllegalArgumentException("Invalid code for literal IN: " + code);
+            }
+        }
     }
 }

@@ -99,6 +99,7 @@ public class StatsService {
      * 캐시 월도와 같으면 인메모리 조회 (DB 없음).
      */
     private Map<String, SyClosingEmployeeMaster> buildClosingEmpMap(String performanceMonth, Set<String> employeeCodes) {
+        if (employeeCodes == null || employeeCodes.isEmpty()) return Collections.emptyMap();
         if (performanceMonth != null && performanceMonth.equals(closingDataCacheService.getLatestMonth())) {
             Map<String, SyClosingEmployeeMaster> fullMap = closingDataCacheService.getEmployeeMap();
             Map<String, SyClosingEmployeeMaster> result = new HashMap<>(employeeCodes.size());
@@ -1056,14 +1057,12 @@ public class StatsService {
 
     /**
      * 현재(최신월도) 캐시 기반 조직 사원코드 조회 — DB 쿼리 없음 (인메모리 BFS)
+     * 0000000010=메가라이프(28개 회사 중 하나, 2700명), 전체조직 루트=0000000000
      */
     private Set<String> getOrgEmpCodesCurrent(String storeCode) {
         if (!StringUtils.hasText(storeCode)) return null;
         Set<String> empCodes = closingDataCacheService.getOrgEmployeeCodes(storeCode, true);
-        if (empCodes.isEmpty()) return null;
-        // Root org 최적화: 전체 사원과 동일한 크기면 IN절 불필요 (전체 스캔이 더 빠름)
-        if (empCodes.size() >= closingDataCacheService.getEmployeeMap().size()) return null;
-        return empCodes;
+        return empCodes.isEmpty() ? null : empCodes;
     }
 
     /**
@@ -1214,42 +1213,89 @@ public class StatsService {
         log.info("getPerformanceSummary empCodes: {}, snapshotMap: {}, closingStores: {} (storeCode={}, month={})",
                 empCodes != null ? empCodes.size() : "null(전체)", allClosingMap.size(), closingStores.size(), storeCode, perfMonth);
 
-        // 2. 당월: ContractMaster 기반 조회 (MegaNet SP와 동일하게 계약마스터 사용)
-        // DB 레벨 필터: insurerType, contractStatus, productType
-        List<ContractMaster> currentCM = statsQueryRepository.findContractsForPerformance(
-                empCodes, from, toForContracts,
-                StringUtils.hasText(insurerCode) ? insurerCode : null,
-                insurerType, contractStatus, productType, paymentMethod, null);
-        List<CommissionDetailEmployee> currentDetails = convertCMtoCDE(currentCM, empCodes, dataSource);
+        // 2-3. 당월+전월 통합 쿼리 최적화
+        // skipPrev=false일 때 2번 DB 라운드트립 → 1번으로 합침
+        boolean skipPrev = StringUtils.hasText(insurerCode);
+        List<ContractMaster> currentCM;
+        List<CommissionDetailEmployee> currentDetails;
+        List<CommissionDetailEmployee> prevDetails;
+        Map<String, ContractMaster> contractMap = new HashMap<>();
+
+        if (skipPrev) {
+            // 보험사코드 지정 시: 당월만 조회, 전월 skip (MegaNet SP 동일)
+            currentCM = statsQueryRepository.findContractsForPerformance(
+                    empCodes, from, toForContracts, insurerCode,
+                    insurerType, contractStatus, productType, paymentMethod, null);
+            currentDetails = convertCMtoCDE(currentCM, empCodes, dataSource);
+            prevDetails = Collections.emptyList();
+        } else {
+            // 당월+전월 통합: 전월1일~당월말일로 한 번만 쿼리 (insurerType만 DB 필터)
+            // 당월 전용 필터(contractStatus/productType/paymentMethod)는 Java에서 적용
+            String prevMonth = calcPrevMonth(perfMonth);
+            String prevFrom = prevMonth + "01";
+            List<ContractMaster> allCM = statsQueryRepository.findContractsForPerformance(
+                    empCodes, prevFrom, toForContracts, null,
+                    insurerType, null, null, null, null);
+            long t3a = System.currentTimeMillis();
+            log.info("[PERF] findContractsForPerformance 통합: {}건, {}ms (date={}-{})",
+                    allCM.size(), t3a - t2, prevFrom, toForContracts);
+
+            // contractDate 기준 당월/전월 분리
+            List<ContractMaster> prevCMList = new ArrayList<>();
+            List<ContractMaster> currentCMRaw = new ArrayList<>();
+            for (ContractMaster cm : allCM) {
+                String cd = cm.getContractDate();
+                if (cd != null && cd.compareTo(from) >= 0) {
+                    currentCMRaw.add(cm);
+                } else {
+                    prevCMList.add(cm);
+                }
+            }
+
+            // 당월: Java에서 contractStatus/productType/paymentMethod 적용
+            currentCM = currentCMRaw;
+            if (StringUtils.hasText(contractStatus)) {
+                currentCM = currentCM.stream()
+                        .filter(cm -> contractStatus.equals(cm.getContractStatus()))
+                        .collect(Collectors.toList());
+            }
+            if (StringUtils.hasText(productType)) {
+                currentCM = currentCM.stream()
+                        .filter(cm -> productType.equals(cm.getContractType()))
+                        .collect(Collectors.toList());
+            }
+            if (StringUtils.hasText(paymentMethod)) {
+                currentCM = currentCM.stream()
+                        .filter(cm -> paymentMethod.equals(cm.getPaymentCycle()))
+                        .collect(Collectors.toList());
+            }
+            currentDetails = convertCMtoCDE(currentCM, empCodes, dataSource);
+
+            // 전월: insurerType만 적용됨 (DB에서 이미 필터)
+            prevDetails = convertCMtoCDE(prevCMList, empCodes, dataSource);
+
+            // contractMap: 당월+전월 CM 모두 포함 (월납화 계산용, 추가 DB 조회 불요)
+            for (ContractMaster cm : allCM) {
+                if (cm.getPolicyNumber() != null && !cm.getPolicyNumber().isEmpty()) {
+                    contractMap.putIfAbsent(cm.getPolicyNumber(), cm);
+                }
+            }
+        }
+
         long t3 = System.currentTimeMillis();
-        log.info("[PERF] findContractsForPerformance 당월: CM={}건→CDE={}건, {}ms (dataSource={})", currentCM.size(), currentDetails.size(), t3 - t2, dataSource);
+        log.info("[PERF] findContractsForPerformance: 당월CM={}건→CDE={}건, {}ms (dataSource={})",
+                currentCM.size(), currentDetails.size(), t3 - t2, dataSource);
+
         // 사번 필터 (convertCMtoCDE의 사원코드 배정 로직 의존 → Java 필터 유지)
         if (StringUtils.hasText(employeeCode)) {
             currentDetails = currentDetails.stream()
                     .filter(d -> employeeCode.equals(d.getEmployeeCode()))
                     .collect(Collectors.toList());
+            prevDetails = prevDetails.stream()
+                    .filter(d -> employeeCode.equals(d.getEmployeeCode()))
+                    .collect(Collectors.toList());
         }
-        log.info("getPerformanceSummary 당월: 전체 필터 후 {}건", currentDetails.size());
-
-        // 3. 전월: 보험사코드 필터 시 전월 데이터 미표시 (MegaNet SP 동일)
-        List<CommissionDetailEmployee> prevDetails;
-        boolean skipPrev = StringUtils.hasText(insurerCode);
-        if (skipPrev) {
-            prevDetails = Collections.emptyList();
-        } else {
-            String prevMonth = calcPrevMonth(perfMonth);
-            String prevFrom = prevMonth + "01";
-            String prevTo = calcLastDayOfMonth(prevMonth);
-            // DB 레벨 필터: insurerType (contractStatus/productType은 전월에 미적용)
-            List<ContractMaster> prevCM = statsQueryRepository.findContractsForPerformance(
-                    empCodes, prevFrom, prevTo, null, insurerType, null, null, null, null);
-            prevDetails = convertCMtoCDE(prevCM, empCodes, dataSource);
-            if (StringUtils.hasText(employeeCode)) {
-                prevDetails = prevDetails.stream()
-                        .filter(d -> employeeCode.equals(d.getEmployeeCode()))
-                        .collect(Collectors.toList());
-            }
-        }
+        log.info("getPerformanceSummary 당월: {}건, 전월: {}건", currentDetails.size(), prevDetails.size());
 
         // 4. 사원별 그룹핑
         Map<String, List<CommissionDetailEmployee>> empToDetails = currentDetails.stream()
@@ -1259,28 +1305,12 @@ public class StatsService {
                 .filter(d -> StringUtils.hasText(d.getEmployeeCode()))
                 .collect(Collectors.groupingBy(CommissionDetailEmployee::getEmployeeCode));
 
-        // 5. 월납화 계산용 contractMap — CM 기반이므로 currentCM에서 직접 생성
-        Map<String, ContractMaster> contractMap = new HashMap<>();
-        for (ContractMaster cm : currentCM) {
-            if (cm.getPolicyNumber() != null && !cm.getPolicyNumber().isEmpty()) {
-                contractMap.putIfAbsent(cm.getPolicyNumber(), cm);
-            }
-        }
-        // 전월 CM의 contractMap 보충 (전월 데이터의 월납화 계산용)
-        // prevDetails는 convertCMtoCDE로 생성했으므로, 원본 CM 정보가 필요하면 별도 조회
-        // 단, CM 기반이므로 paymentCycle 정보는 contractMap에 있는 CM에서 직접 사용 가능
-        // 전월 증권번호 중 contractMap에 없는 것만 추가 조회
-        if (!skipPrev) {
-            Set<String> missingPolicyNos = new HashSet<>();
-            for (CommissionDetailEmployee d : prevDetails) {
-                if (d.getPolicyNumber() != null && !d.getPolicyNumber().isEmpty()
-                        && !contractMap.containsKey(d.getPolicyNumber())) {
-                    missingPolicyNos.add(d.getPolicyNumber());
+        // 5. 월납화 계산용 contractMap — skipPrev일 때만 여기서 생성
+        if (skipPrev) {
+            for (ContractMaster cm : currentCM) {
+                if (cm.getPolicyNumber() != null && !cm.getPolicyNumber().isEmpty()) {
+                    contractMap.putIfAbsent(cm.getPolicyNumber(), cm);
                 }
-            }
-            if (!missingPolicyNos.isEmpty()) {
-                Map<String, ContractMaster> prevCMMap = batchFetchContracts(missingPolicyNos);
-                contractMap.putAll(prevCMMap);
             }
         }
 
@@ -3220,6 +3250,11 @@ public class StatsService {
         String to = contractDateTo != null ? contractDateTo.replace("-", "") : null;
         if (from == null || to == null) return List.of();
 
+        // YYYYMM → YYYYMMDD 변환
+        if (from.length() == 6) from = from + "01";
+        String toMonth = to.length() == 6 ? to : to.substring(0, 6);
+        String toFull = calcLastDayOfMonth(toMonth);
+
         String perfMonth = toPerformanceMonth(from);
         if (perfMonth == null) return List.of();
 
@@ -3231,7 +3266,7 @@ public class StatsService {
         List<Object[]> aggregated = statsQueryRepository.findDailyReportAggregated(
                 perfMonth, empCodes,
                 StringUtils.hasText(insuranceCompanyCode) ? insuranceCompanyCode : null,
-                from, to, resolvedInsurerType);
+                from, toFull, resolvedInsurerType);
 
         return aggregated.stream()
                 .map(row -> {
