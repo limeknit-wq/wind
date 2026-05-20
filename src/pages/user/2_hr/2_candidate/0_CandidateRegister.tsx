@@ -24,12 +24,14 @@ const HQ_STATUS_OPTIONS = [
 /** 직급코드 → 직급명 */
 const RANK_MAP: Record<string, string> = {
   FC: 'FC', OM: 'OM', SM: 'SM', FM: 'FM', TM: 'TM', BM: 'BM',
+  F01: 'FC', F02: 'OM', F03: 'SM', F04: 'FM', F05: 'TM', F06: 'BM',
 };
 
 /** 재직구분코드 → 한글명 */
 const EMPLOYMENT_TYPE_MAP: Record<string, string> = {
   '001': '재직', '100': '후보자', '002': '퇴직', '003': '휴직',
   재직: '재직', 퇴직: '퇴직', 후보자: '후보자',
+  F: '위촉', T: '해촉', Y: '해촉', N: '위촉',
 };
 
 const columns = [
@@ -132,10 +134,15 @@ export default function CandidateRegister() {
           <SelectFilter label="승인상태" value={buStatus} onChange={setBuStatus} options={BU_STATUS_OPTIONS} width={110} />
           <SelectFilter label="" value={hqStatus} onChange={setHqStatus} options={HQ_STATUS_OPTIONS} width={100} />
           <CheckboxFilter label="" checked={excludeHqApproval} onChange={setExcludeHqApproval} text="본사승인제외" />
+          <span className="filter-label">사원</span>
           <SearchInput value={searchCode} onChange={setSearchCode} placeholder="사번/성명" onSearch={() => setEmployeeDialogOpen(true)} />
           <TextFilter label="" value={searchName} onChange={setSearchName} width={100} placeholder="사원명" />
         </FilterRow>
       </FilterArea>
+      <div style={{ display: 'flex', gap: 8, marginBottom: 4 }}>
+        <button type="button" className="btn btn-primary btn-sm">후보자등록</button>
+        <button type="button" className="btn btn-sm">위촉신청자 심사현황</button>
+      </div>
       <DataTable
         columns={columns}
         data={data}

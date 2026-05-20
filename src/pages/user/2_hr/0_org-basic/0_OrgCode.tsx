@@ -46,8 +46,8 @@ const STORE_CLASS_MAP: Record<string, string> = {
 const REGION_MAP: Record<string, string> = {
   '01': '서울', '02': '부산', '03': '인천', '04': '대구', '05': '광주',
   '06': '대전', '07': '울산', '08': '경기', '09': '강원', '10': '충남',
-  '11': '충북', '12': '전남', '15': '전북', '17': '경북', '18': '경남',
-  '19': '제주', '20': '세종',
+  '11': '충북', '12': '전남', '13': '전북', '14': '경북', '15': '전북',
+  '16': '경북', '17': '경북', '18': '경남', '19': '제주', '20': '세종',
 };
 
 /* ── 탭별 컬럼 정의 ── */
@@ -91,8 +91,10 @@ const infoChangeColumns = [
       { key: 'assocRegDate', label: '협회등록일', width: 90 },
       { key: 'assocCancelDate', label: '협회말소일', width: 90 },
       { key: 'assocRegStatus', label: '협회등록', width: 70 },
+      { key: 'assocBranchManager', label: '협회등록지점장', width: 100 },
     ],
   },
+  { key: 'modifyEmployeeName', label: '수정사원명', width: 90 },
 ];
 
 const orgChangeColumns = [
@@ -236,12 +238,19 @@ export default function OrgCode() {
     }).catch(() => setInfoChangeData([])).finally(tryFinalize);
 
     hrApi.getStoreChangeHistory({ storeCode: code }, sl).then((res) => {
-      const list = extractList(res.data).map((r: any) => ({
-        ...r,
-        reorganizationDate: toDateInput(r.reorganizationDate),
-        startYearMonth: toYearMonth(r.startYearMonth),
-        endYearMonth: toYearMonth(r.endYearMonth),
-      }));
+      const nm = buildNodeMap(orgTree);
+      const list = extractList(res.data).map((r: any) => {
+        const sc = r.storeCode || code;
+        const parentPath = buildParentPath(sc, nm);
+        const orgName = r.orgNameHistory || r.storeName || '';
+        return {
+          ...r,
+          reorganizationDate: toDateInput(r.reorganizationDate),
+          startYearMonth: toYearMonth(r.startYearMonth),
+          endYearMonth: toYearMonth(r.endYearMonth),
+          orgNameHistory: parentPath ? `${parentPath} > ${orgName}` : orgName,
+        };
+      });
       entry.orgChangeData = list;
       setOrgChangeData(list);
     }).catch((e) => {
@@ -312,7 +321,7 @@ export default function OrgCode() {
     [
       { label: '협회등록유무', value: <FormSelect value={raw?.associationRegistrationYn === 'T' ? '등록' : raw?.associationRegistrationYn === 'F' ? '미등록' : ''} options={['', '등록', '미등록']} /> },
       { label: '협회등록지점장', value: <FormInput value={managerDisplay} readOnly width={160} /> },
-      { label: '지점장휴대폰', value: <FormInput value={raw?.associationBranchManagerMobile || raw?.branchManagerMobile || ''} readOnly width={120} /> },
+      { label: '지점장휴대폰', value: <FormInput value={formatPhone(raw?.associationBranchManagerMobile || raw?.branchManagerMobile)} readOnly width={120} /> },
     ],
     [
       { label: '협회번호', value: <FormInput value={raw?.associationBranchNumber || ''} readOnly width={120} /> },
@@ -379,7 +388,7 @@ export default function OrgCode() {
               <DataTable columns={branchCodeColumns} data={branchCodeData} totalCount={branchCodeData.length} />
             )}
             {activeSubTab === '정보변경이력' && (
-              <DataTable columns={infoChangeColumns} data={infoChangeData} totalCount={infoChangeData.length} title="변경 이력" />
+              <DataTable columns={infoChangeColumns} data={infoChangeData} totalCount={infoChangeData.length} title="변경 이력" scrollable />
             )}
             {activeSubTab === '조직변경이력' && (
               <DataTable columns={orgChangeColumns} data={orgChangeData} totalCount={orgChangeData.length} />

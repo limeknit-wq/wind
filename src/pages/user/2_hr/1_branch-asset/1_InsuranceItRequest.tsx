@@ -80,7 +80,12 @@ export default function InsuranceItRequest() {
           <DateRangeFilter label="신청일" startDate={startDate} endDate={endDate} onStartDateChange={setStartDate} onEndDateChange={setEndDate} />
         </FilterRow>
       </FilterArea>
-      <DataTable columns={columns} data={data} title="신청현황" totalCount={data.length} pageSize={9999} />
+      <div style={{ display: 'flex', gap: 8, marginBottom: 4 }}>
+        <button type="button" className="btn btn-sm">행추가</button>
+        <button type="button" className="btn btn-sm">행삭제</button>
+        <button type="button" className="btn btn-primary btn-sm">승인저장</button>
+      </div>
+      <DataTable columns={columns} data={data} title="신청현황" totalCount={data.length} pageSize={9999} scrollable />
     </div>
   );
 }

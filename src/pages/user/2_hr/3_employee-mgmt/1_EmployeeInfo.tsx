@@ -97,6 +97,7 @@ export default function EmployeeInfo() {
   const [totalCount, setTotalCount] = useState(0);
   const [loading, setLoading] = useState(false);
   const [agentCodes, setAgentCodes] = useState<any[]>([]);
+  const [renderError, setRenderError] = useState<string | null>(null);
   const orgTree = useOrgTree();
 
   // 조직트리 클릭 시 해당 조직 직속 사원만 조회 (directStore 기준, BFS 없이 빠름)
@@ -279,6 +280,16 @@ export default function EmployeeInfo() {
     ],
   ];
 
+  if (renderError) {
+    return (
+      <div className="page-content" style={{ padding: 20, color: '#ff6b6b' }}>
+        <h3>렌더링 오류</h3>
+        <pre>{renderError}</pre>
+        <button type="button" className="btn btn-sm" onClick={() => setRenderError(null)}>다시 시도</button>
+      </div>
+    );
+  }
+
   return (
     <div className="page-content">
       <FilterArea onSearch={handleSearch}>
@@ -297,7 +308,7 @@ export default function EmployeeInfo() {
       <div className="split-layout">
         <div className="split-left">
           <OrgTree
-            nodes={orgTree}
+            nodes={orgTree ?? []}
             selectedCode={selectedOrg?.storeCode}
             onSelect={handleOrgSelect}
             employees={employees.map((e) => ({
@@ -312,7 +323,6 @@ export default function EmployeeInfo() {
         </div>
 
         <div className="split-right">
-          {/* 기본항목: 항상 표시 (사원 미선택 시 빈칸) */}
           <FormTable title="◈ 기본항목" fields={basicInfoFields} />
 
           <div className="mt-2">

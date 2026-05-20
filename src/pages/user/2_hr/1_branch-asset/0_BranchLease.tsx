@@ -5,6 +5,8 @@ import DataTable from '../../../../components/shared/DataTable';
 import { OrgFilter, DateRangeFilter, getStoreCode } from '../../../../components/shared/FilterField';
 import { hrApi } from '../../../../api/2_hr';
 
+const SUB_TABS = ['지점임차관리', '임차보증통계'] as const;
+
 const leaseColumns = [
   { key: 'businessUnitName', label: '사업단명', width: 80 },
   { key: 'headquartersName', label: '본부명', width: 100 },
@@ -49,6 +51,7 @@ export default function BranchLease() {
   const [orgValues, setOrgValues] = useState<string[]>(['0000000010', '', '', '', '']);
   const [startDate, setStartDate] = useState('2022-01-01');
   const [endDate, setEndDate] = useState('2022-01-31');
+  const [activeTab, setActiveTab] = useState<string>(SUB_TABS[0]);
 
   const fetchData = () => {
     const params = {
@@ -74,14 +77,30 @@ export default function BranchLease() {
     <div className="page-content">
       <FilterArea onSearch={fetchData} showExcel>
         <FilterRow>
-          <OrgFilter values={orgValues} onChange={setOrgValues} />
+          <OrgFilter values={orgValues} onChange={setOrgValues} maxLevel={3} />
         </FilterRow>
         <FilterRow>
           <DateRangeFilter label="계약기간" startDate={startDate} endDate={endDate} onStartDateChange={setStartDate} onEndDateChange={setEndDate} quickButtons={['당일', '당월', '전월', '전전월', '전체']} />
         </FilterRow>
       </FilterArea>
-      <DataTable columns={leaseColumns} data={leaseData} title="지점임차관리" totalCount={leaseData.length} pageSize={9999} />
-      <DataTable columns={statsColumns} data={statsData} title="임차보증통계" totalCount={statsData.length} pageSize={9999} />
+      <div className="sub-tabs">
+        {SUB_TABS.map((tab) => (
+          <button
+            key={tab}
+            type="button"
+            className={`sub-tab${activeTab === tab ? ' active' : ''}`}
+            onClick={() => setActiveTab(tab)}
+          >
+            {tab}
+          </button>
+        ))}
+      </div>
+      {activeTab === '지점임차관리' && (
+        <DataTable columns={leaseColumns} data={leaseData} title="지점임차관리" totalCount={leaseData.length} pageSize={9999} scrollable />
+      )}
+      {activeTab === '임차보증통계' && (
+        <DataTable columns={statsColumns} data={statsData} title="임차보증통계" totalCount={statsData.length} pageSize={9999} />
+      )}
     </div>
   );
 }

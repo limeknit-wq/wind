@@ -26,9 +26,9 @@ const searchColumns = [
   { key: 'registrationBranchCode', label: '지점코드', width: 90 },
   { key: 'managementSubBranchName', label: '관리지점명', width: 120 },
   { key: 'insuranceCompanySubBranchName', label: '보험사지점명', width: 120 },
-  { key: 'useYn', label: '지점상태', width: 80 },
   { key: 'managementSubBranchManager', label: '지점장명', width: 100 },
   { key: 'mobile', label: '지점장연락처', width: 120 },
+  { key: 'useYn', label: '지점상태', width: 80 },
   { key: 'personInCharge', label: '총무', width: 100 },
 ];
 

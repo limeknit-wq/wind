@@ -68,8 +68,8 @@ export default function OrgStatus() {
         closedDate: fmtDate(row.closedDate),
         associationDeclarationDate: fmtDate(row.associationDeclarationDate),
         associationCloseDate: fmtDate(row.associationCloseDate),
-        registerDate: row.registerDate?.slice(0, 10) ?? '',
-        modifyDate: row.modifyDate?.slice(0, 10) ?? '',
+        registerDate: fmtDate(row.registerDate?.replace(/[^0-9]/g, '')?.slice(0, 8)) || row.registerDate?.slice(0, 10) || '',
+        modifyDate: fmtDate(row.modifyDate?.replace(/[^0-9]/g, '')?.slice(0, 8)) || row.modifyDate?.slice(0, 10) || '',
       }));
       setData(mapped);
       setTotalCount(result.totalElements ?? (Array.isArray(items) ? items.length : 0));

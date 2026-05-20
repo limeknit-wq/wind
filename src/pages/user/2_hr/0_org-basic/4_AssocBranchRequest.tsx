@@ -16,7 +16,8 @@ import { hrApi } from '../../../../api/2_hr';
 
 const SUB_TABS = ['개설', '변경', '폐점'] as const;
 
-const columns = [
+/* 개설 탭 컬럼 (기존) */
+const openColumns = [
   { key: 'applicationInstallment', label: '신청차수', children: [
     { key: 'applicationYear', label: '년도', width: 60 },
     { key: 'applicationMonth', label: '월', width: 40 },
@@ -38,7 +39,7 @@ const columns = [
     { key: 'phoneNumber', label: '전화번호', width: 100 },
     { key: 'fax', label: 'FAX', width: 100 },
     { key: 'region', label: '지역', width: 60 },
-    { key: 'floorArea', label: '면적', width: 50 },
+    { key: 'floorArea', label: '면적㎡', width: 50 },
     { key: 'zipCode', label: '우편번호', width: 70 },
     { key: 'address', label: '주소', width: 180 },
     { key: 'detailAddress', label: '상세주소', width: 150 },
@@ -55,6 +56,81 @@ const columns = [
     { key: 'associationRegistrationCode', label: '협회등록코드', width: 100 },
     { key: 'associationRegistrationDate', label: '협회등록일', width: 90 },
   ]},
+];
+
+/* 변경 탭 컬럼 — TXT 기준: 신청지점/협회등록코드 + 변경지점정보 */
+const changeColumns = [
+  { key: 'applicationInstallment', label: '신청차수', children: [
+    { key: 'applicationYear', label: '년도', width: 60 },
+    { key: 'applicationMonth', label: '월', width: 40 },
+    { key: 'applicationInstallment', label: '회차', width: 50 },
+  ]},
+  { key: 'processingGroup', label: '작업구분', children: [
+    { key: 'processingCategory', label: '처리구분', width: 100 },
+    { key: 'processingDetail', label: '처리상세', width: 100 },
+  ]},
+  { key: 'selectGroup', label: '선택지점정보', children: [
+    { key: 'applicationSubBranchName', label: '신청지점', width: 100 },
+    { key: 'associationRegistrationCode', label: '협회등록코드', width: 100 },
+  ]},
+  { key: 'applicationBranchName', label: '신청지점명', width: 120 },
+  { key: 'changeBranchInfo', label: '변경지점정보', children: [
+    { key: 'managerName', label: '지점장', width: 80 },
+    { key: 'residentNumber', label: '주민번호', width: 110 },
+    { key: 'managerMobile', label: '지점장휴대전화', width: 120 },
+    { key: 'phoneNumber', label: '전화번호', width: 100 },
+    { key: 'fax', label: 'FAX', width: 100 },
+    { key: 'region', label: '지역', width: 60 },
+    { key: 'floorArea', label: '면적㎡', width: 50 },
+    { key: 'zipCode', label: '우편번호', width: 70 },
+    { key: 'address', label: '주소', width: 180 },
+    { key: 'detailAddress', label: '상세주소', width: 150 },
+  ]},
+  { key: 'fileName', label: '첨부파일', width: 100 },
+  { key: 'statusGroup', label: '진행상태', children: [
+    { key: 'requestDate', label: '신청일자', width: 90 },
+    { key: 'headOfficeStatus', label: '본사', width: 70 },
+    { key: 'registrationStatus', label: '등기', width: 70 },
+    { key: 'associationStatus', label: '협회', width: 70 },
+  ]},
+  { key: 'remarks', label: '진행내용', width: 150 },
+];
+
+/* 폐점 탭 컬럼 — TXT 기준: 신청지점 + 지점정보(지점장협회상태 추가) + 신청사유 + 폐점일자 */
+const closeColumns = [
+  { key: 'applicationInstallment', label: '신청차수', children: [
+    { key: 'applicationYear', label: '년도', width: 60 },
+    { key: 'applicationMonth', label: '월', width: 40 },
+    { key: 'applicationInstallment', label: '회차', width: 50 },
+  ]},
+  { key: 'processingGroup', label: '작업구분', children: [
+    { key: 'processingCategory', label: '처리구분', width: 100 },
+    { key: 'processingDetail', label: '처리상세', width: 100 },
+  ]},
+  { key: 'applicationSubBranchName', label: '신청지점', width: 100 },
+  { key: 'branchInfo', label: '지점정보', children: [
+    { key: 'associationRegistrationCode', label: '협회등록코드', width: 100 },
+    { key: 'managerName', label: '지점장', width: 80 },
+    { key: 'residentNumber', label: '주민번호', width: 110 },
+    { key: 'managerMobile', label: '지점장휴대전화', width: 120 },
+    { key: 'managerAssocStatus', label: '지점장협회상태', width: 90 },
+    { key: 'phoneNumber', label: '전화번호', width: 100 },
+    { key: 'fax', label: 'FAX', width: 100 },
+    { key: 'region', label: '지역', width: 60 },
+    { key: 'floorArea', label: '면적㎡', width: 50 },
+    { key: 'zipCode', label: '우편번호', width: 70 },
+    { key: 'address', label: '주소', width: 180 },
+    { key: 'detailAddress', label: '상세주소', width: 150 },
+  ]},
+  { key: 'applicationReason', label: '신청사유', width: 120 },
+  { key: 'statusGroup', label: '진행상태', children: [
+    { key: 'requestDate', label: '신청일자', width: 90 },
+    { key: 'headOfficeStatus', label: '본사', width: 70 },
+    { key: 'registrationStatus', label: '등기', width: 70 },
+    { key: 'closeDate', label: '폐점일자', width: 90 },
+    { key: 'associationStatus', label: '협회', width: 70 },
+  ]},
+  { key: 'remarks', label: '진행내용', width: 150 },
 ];
 
 function formatResidentNumber(val?: string): string {
@@ -152,9 +228,9 @@ export default function AssocBranchRequest() {
       </div>
 
       <DataTable
-        columns={columns}
+        columns={activeTab === '개설' ? openColumns : activeTab === '변경' ? changeColumns : closeColumns}
         data={filteredData}
-        title="협회_개설,변경,폐점 신청"
+        title={activeTab === '개설' ? '지점개설 리스트' : activeTab === '변경' ? '지점변경 리스트' : '지점폐점 리스트'}
         totalCount={filteredData.length}
         selectable
         selectedRows={selectedRows}

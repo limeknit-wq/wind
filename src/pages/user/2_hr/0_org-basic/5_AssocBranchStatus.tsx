@@ -75,7 +75,7 @@ export default function AssocBranchStatus() {
           <TextFilter label="지점명" value={branchNameFilter} onChange={setBranchNameFilter} width={120} />
         </FilterRow>
       </FilterArea>
-      <DataTable columns={columns} data={displayData} title="협회등록점포현황" totalCount={displayData.length} pageSize={9999} />
+      <DataTable columns={columns} data={displayData} title="협회등록점포현황" totalCount={displayData.length} pageSize={9999} scrollable />
     </div>
   );
 }

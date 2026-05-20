@@ -29,23 +29,18 @@ const branchColumns = [
 
 const buColumns = [
   { key: 'businessUnitName', label: '사업단', width: 80 },
-  { key: 'department', label: '부서', width: 80 },
+  { key: 'headquartersName', label: '본부', width: 80 },
+  { key: 'branchName', label: '지점', width: 100 },
+  { key: 'employeeCode', label: '사원코드', width: 90 },
   { key: 'name', label: '성명', width: 80 },
-  { key: 'positionDuty', label: '직급/직위', width: 100 },
-  { key: 'mobile', label: 'HP', width: 110 },
+  { key: 'employmentStatus', label: '재직구분', width: 70 },
+  { key: 'mobile', label: 'H.P', width: 110 },
   { key: 'phoneNumber', label: '직통TEL', width: 110 },
   { key: 'fax', label: 'FAX', width: 110 },
-  { key: 'email', label: '이메일(네이트온연락처)', width: 180 },
-  { key: 'dutyArea', label: '담당업무영역', children: [
-    { key: 'accounting', label: '회계', width: 40 },
-    { key: 'hr', label: '인사', width: 40 },
-    { key: 'commission', label: '수수료', width: 50 },
-    { key: 'contract', label: '계약', width: 40 },
-    { key: 'complaint', label: '민원', width: 40 },
-    { key: 'compliance', label: '준법', width: 40 },
-    { key: 'guarantee', label: '보증', width: 40 },
-  ]},
-  { key: 'modifyDate', label: '수정일', width: 90 },
+  { key: 'email', label: '이메일(네이트온메신저)', width: 180 },
+  { key: 'dutySelection', label: '직무선택(중복가능)', width: 120 },
+  { key: 'remarks', label: '비고', width: 150 },
+  { key: 'modifyDate', label: '최종수정일', width: 90 },
 ];
 
 export default function DutyContact() {
@@ -67,11 +62,12 @@ export default function DutyContact() {
       const items = result.content ?? result;
       const mapped = (Array.isArray(items) ? items : []).map((row: any) => ({
         ...row,
-        modifyDate: row.modifyDate
-          ? (row.modifyDate.length === 8
-              ? `${row.modifyDate.slice(0, 4)}-${row.modifyDate.slice(4, 6)}-${row.modifyDate.slice(6, 8)}`
-              : row.modifyDate.slice(0, 10))
-          : '',
+        modifyDate: (() => {
+          if (!row.modifyDate) return '';
+          const d = row.modifyDate.replace(/[^0-9]/g, '').slice(0, 8);
+          if (d.length === 8) return `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6, 8)}`;
+          return row.modifyDate.slice(0, 10);
+        })(),
       }));
       setData(mapped);
     });

@@ -93,7 +93,15 @@ export default function BuItEquipment() {
     if (categoryFilter === '보험사') return ALL_INSURANCE_OPTIONS;
     return [{ label: '-전체-', value: '' }];
   }, [categoryFilter]);
-  const categoryDetail2Options = [{ label: '-전체-', value: '' }];
+  const categoryDetail2Options = [
+    { label: '-전체-', value: '' },
+    { label: '신규', value: '신규' },
+    { label: '교체', value: '교체' },
+    { label: '추가', value: '추가' },
+    { label: '반납', value: '반납' },
+    { label: '폐기', value: '폐기' },
+    { label: '분실', value: '분실' },
+  ];
 
   const fetchData = () => {
     hrApi.getEquipment({
@@ -110,9 +118,11 @@ export default function BuItEquipment() {
       const mapped = (Array.isArray(items) ? items : []).map((row: any, idx: number) => ({
         ...row,
         _no: idx + 1,
-        purchaseYearMonth: row.purchaseYearMonth && row.purchaseYearMonth.length === 6
-          ? `${row.purchaseYearMonth.slice(0, 4)}-${row.purchaseYearMonth.slice(4, 6)}`
-          : row.purchaseYearMonth ?? '',
+        purchaseYearMonth: (() => {
+          const v = row.purchaseYearMonth?.replace(/[^0-9]/g, '') ?? '';
+          if (v.length >= 6) return `${v.slice(0, 4)}-${v.slice(4, 6)}`;
+          return row.purchaseYearMonth ?? '';
+        })(),
         registerDate: row.registerDate?.slice(0, 10) ?? '',
         modifyDate: row.modifyDate?.slice(0, 10) ?? '',
       }));
@@ -137,7 +147,12 @@ export default function BuItEquipment() {
           <SelectFilter label="상태" value={statusFilter} onChange={setStatusFilter} options={statusOptions} width={100} />
         </FilterRow>
       </FilterArea>
-      <DataTable columns={columns} data={data} title="사업단(전산,비품)관리" totalCount={data.length} pageSize={9999} />
+      <div style={{ display: 'flex', gap: 8, marginBottom: 4 }}>
+        <button type="button" className="btn btn-sm">행추가</button>
+        <button type="button" className="btn btn-sm">행삭제</button>
+        <button type="button" className="btn btn-primary btn-sm">보험사 전산신청</button>
+      </div>
+      <DataTable columns={columns} data={data} title="사업단(전산,비품)관리" totalCount={data.length} pageSize={9999} scrollable />
     </div>
   );
 }
