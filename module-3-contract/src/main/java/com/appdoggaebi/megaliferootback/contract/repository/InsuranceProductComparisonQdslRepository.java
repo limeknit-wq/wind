@@ -23,9 +23,11 @@ public class InsuranceProductComparisonQdslRepository {
     private static final int CHUNK_SIZE = 2000;
 
     private final JPAQueryFactory queryFactory;
+    private final EntityManager em;
 
     public InsuranceProductComparisonQdslRepository(EntityManager em) {
         this.queryFactory = new JPAQueryFactory(em);
+        this.em = em;
     }
 
     /**
@@ -58,16 +60,20 @@ public class InsuranceProductComparisonQdslRepository {
             return result;
         }
 
-        // IN절 청크 분할 (MSSQL 2100 제한) — 2000건씩
+        // IN절 청크 분할 (MSSQL 2100 제한)
         List<String> codeList = new ArrayList<>(orgEmployeeCodes);
         LinkedHashMap<String, InsuranceProductBGSNameHOSMR> merged = new LinkedHashMap<>();
         int chunkCount = 0;
+
+        em.clear();
+        org.hibernate.Session session = em.unwrap(org.hibernate.Session.class);
+        session.setDefaultReadOnly(true);
 
         for (int i = 0; i < codeList.size(); i += CHUNK_SIZE) {
             List<String> chunk = codeList.subList(i, Math.min(i + CHUNK_SIZE, codeList.size()));
             long ct0 = System.currentTimeMillis();
             queryFactory.selectFrom(insuranceProductBGSNameHOSMR)
-                    .where(base.and(insuranceProductBGSNameHOSMR.EmployeeCode.in(chunk)))
+                    .where(base, insuranceProductBGSNameHOSMR.EmployeeCode.in(chunk))
                     .fetch()
                     .forEach(r -> {
                         String key = r.getApplication() + "|" + r.getApplicationSerialNumber();
