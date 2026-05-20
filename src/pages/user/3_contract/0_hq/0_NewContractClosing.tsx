@@ -30,7 +30,7 @@ const detailColumns = [
   { key: 'recruitEmployeeCode', label: '모집사원코드', width: 100 },
   { key: 'recruitEmployeeName', label: '모집사원명', width: 80 },
   { key: 'insuranceCompanyName', label: '보험사명', width: 100 },
-  { key: 'contractType', label: '생손보구분', width: 80 },
+  { key: 'insurerType', label: '생손보구분', width: 80 },
   { key: 'policyNumber', label: '증권번호', width: 120 },
   { key: 'contractorName', label: '계약자', width: 80 },
   { key: 'insuredName', label: '피보험자', width: 80 },
@@ -81,14 +81,22 @@ const detailColumns = [
 
 const SUM_FIELDS = ['monthlyPremium', 'actualPremium', 'convertedP1stYear', 'totalConvertedPremium'];
 
+/** 보험사코드 → 생보/손보 구분 */
+function getInsurerType(code?: string): string {
+  if (!code) return '';
+  if (code.startsWith('ISR1')) return '생보';
+  if (code.startsWith('ISR2')) return '손보';
+  return '';
+}
+
 export default function NewContractClosing() {
   const [activeSubTab, setActiveSubTab] = useState<string>(SUB_TABS[0]);
 
   // Row 1: 조직
   const [orgValues, setOrgValues] = useState<string[]>(['0000000010', '', '', '', '']);
 
-  // Row 2: 관리구분, 모집사원, 수금사원
-  const [managementType, setManagementType] = useState('collection');
+  // Row 2: 관리구분 (비활성화 — 신계약마스터에 수금사원코드 없음), 모집사원, 수금사원
+  const [managementType] = useState('recruit');
   const [recruitEmployee, setRecruitEmployee] = useState('');
   const [recruitEmployeeName, setRecruitEmployeeName] = useState('');
   const [collectionEmployee, setCollectionEmployee] = useState('');
@@ -142,10 +150,17 @@ export default function NewContractClosing() {
       recruitEmployeeCode: recruitEmployee || undefined,
       collectionEmployeeCode: collectionEmployee || undefined,
       storeCode: getStoreCode(orgValues),
-      managementMode: managementType === 'collection' ? '1' : managementType === 'recruit' ? '2' : undefined,
       size: 100000,
     }).then((res) => {
-      setData((res.data?.content ?? []).map((item: any, idx: number) => ({ ...item, no: idx + 1 })));
+      setData((res.data?.content ?? []).map((item: any, idx: number) => ({
+        ...item,
+        no: idx + 1,
+        // 수금사원코드/명 = 모집사원코드/명 (신계약마스터에 수금사원코드 없음)
+        collectionEmployeeCode: item.recruitEmployeeCode,
+        collectionEmployeeName: item.recruitEmployeeName,
+        // 생손보구분: 보험사코드 기준
+        insurerType: getInsurerType(item.insuranceCompanyCode),
+      })));
       setTotalCount(res.data?.totalElements ?? 0);
     });
   };
@@ -198,11 +213,12 @@ export default function NewContractClosing() {
             label="관리구분"
             name="managementType"
             value={managementType}
-            onChange={setManagementType}
+            onChange={() => {}}
             options={[
               { label: '모집사원', value: 'recruit' },
               { label: '수금사원', value: 'collection' },
             ]}
+            disabled
           />
           <span className="filter-label">모집사원</span>
           <SearchInput
@@ -217,6 +233,7 @@ export default function NewContractClosing() {
             onChange={(v) => { setCollectionEmployee(v); setCollectionEmployeeName(''); }}
             onSearch={() => setCollectionDialogOpen(true)}
             placeholder="수금사원"
+            disabled
           />
         </FilterRow>
         <FilterRow>

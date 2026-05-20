@@ -6,29 +6,27 @@ import { DateFilter, SelectFilter } from '../../../../components/shared/FilterFi
 import { contractApi } from '../../../../api/3_contract';
 
 const columns = [
-  { key: 'category', label: '구분', width: 60 },
+  { key: 'insuranceCompanyCode', label: '보험사코드', width: 100 },
   { key: 'insuranceCompanyName', label: '보험사명', width: 120 },
-  { key: 'newContractUploadDate', label: '신계약업로드작업일자', width: 160 },
   {
     key: 'collection',
     label: '수금',
     children: [
-      { key: 'collectionReflectionDate', label: '수금반영일자', width: 120 },
-      { key: 'collectionUploadDate', label: '업로드작업일자', width: 120 },
+      { key: 'dateValue', label: '수금반영일자', width: 120 },
     ],
   },
   {
     key: 'retention',
     label: '보유',
     children: [
-      { key: 'retentionBaseMonth', label: '반영기준월', width: 120 },
-      { key: 'retentionUploadDate', label: '업로드작업일자', width: 120 },
+      { key: 'retentionStandard', label: '반영기준월', width: 120 },
+      { key: 'retentionUploadDateValue', label: '업로드작업일자', width: 120 },
     ],
   },
   { key: 'remarks', label: '비고', width: 200 },
 ];
 
-const footerData: Record<string, any> = { category: '합계' };
+const footerData: Record<string, any> = { insuranceCompanyCode: '합계' };
 
 export default function DataUpload() {
   const [writeDate, setWriteDate] = useState('');
@@ -38,8 +36,9 @@ export default function DataUpload() {
 
   const fetchData = () => {
     contractApi.getUploadStatus().then((res) => {
-      setData(res.data);
-      setTotalCount(res.data.length);
+      const content = res.data?.content ?? res.data ?? [];
+      setData(Array.isArray(content) ? content : []);
+      setTotalCount(Array.isArray(content) ? content.length : 0);
     });
   };
 
