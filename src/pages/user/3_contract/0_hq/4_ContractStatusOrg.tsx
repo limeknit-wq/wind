@@ -99,7 +99,7 @@ export default function ContractStatusOrg() {
   const [orgValues, setOrgValues] = useState<string[]>(['0000000010', '', '', '', '']);
   const [managementType, setManagementType] = useState('collection');
   const [insuranceType, setInsuranceType] = useState('all');
-  const [insuranceCompany, setInsuranceCompany] = useState('ISR101');
+  const [insuranceCompany, setInsuranceCompany] = useState('');
   const [startDate, setStartDate] = useState('2022-01-01');
   const [endDate, setEndDate] = useState('2022-01-31');
   const [contractType, setContractType] = useState('장기');
@@ -123,7 +123,7 @@ export default function ContractStatusOrg() {
   const fetchData = () => {
     contractApi.getContracts({
       insuranceTypeCode: insuranceType === 'all' ? undefined : insuranceType,
-      insuranceCompanyCode: insuranceCompany || undefined,
+      insuranceCompanyCode: insuranceType === 'all' ? undefined : (insuranceCompany || undefined),
       contractType: contractType === 'all' ? undefined : contractType,
       contractStatus: contractStatus || undefined,
       collectionStatus: collectionStatus || undefined,
