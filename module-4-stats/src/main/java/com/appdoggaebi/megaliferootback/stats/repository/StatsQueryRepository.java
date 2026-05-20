@@ -309,19 +309,14 @@ public class StatsQueryRepository {
                 .and(cdeDateLoe(contractDateTo))
                 .and(cdeInsurerType(insurerType));
 
-        // composite key for COUNT(DISTINCT): partnerCompany|policyNumber
-        StringExpression compositeKey = Expressions.stringTemplate(
-                "CONCAT(ISNULL({0},''), '|', ISNULL({1},''))",
-                commissionDetailEmployee.partnerCompany,
-                commissionDetailEmployee.policyNumber);
-
         long start = System.currentTimeMillis();
 
         if (empCodes == null) {
-            // 전체 조직 (root) — 단일 GROUP BY 쿼리
+            // 전체 조직 (root) — 단일 GROUP BY 쿼리 (커버링 인덱스 활용)
+            // 증권번호는 보험사 간 고유 → COUNT(DISTINCT 증권번호) = COUNT(DISTINCT 제휴사|증권번호)
             List<Tuple> tuples = queryFactory
                     .select(commissionDetailEmployee.contractDate,
-                            compositeKey.countDistinct(),
+                            commissionDetailEmployee.policyNumber.countDistinct(),
                             commissionDetailEmployee.paidPremium.sum())
                     .from(commissionDetailEmployee)
                     .where(base)
@@ -333,7 +328,7 @@ public class StatsQueryRepository {
             for (Tuple t : tuples) {
                 result.add(new Object[]{
                         t.get(commissionDetailEmployee.contractDate),
-                        t.get(compositeKey.countDistinct()),
+                        t.get(commissionDetailEmployee.policyNumber.countDistinct()),
                         t.get(commissionDetailEmployee.paidPremium.sum())
                 });
             }
