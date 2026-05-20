@@ -133,24 +133,6 @@ public class StatsQueryRepository {
     }
 
     /**
-     * 보험사별실적순위 통합조회용 — 계약상태 필터 없이 (Java에서 당월/전월 분리)
-     * 납입주기 IN (월납,6월납,연납,년납)만 적용
-     */
-    public List<ContractMaster> findContractsForRankingNoStatus(
-            Set<String> empCodes, String dateFrom, String dateTo, String insurerCode) {
-
-        BooleanBuilder base = new BooleanBuilder()
-                .and(contractMaster.contractDate.between(padDateFrom(dateFrom), padDateTo(dateTo)))
-                .and(contractMaster.paymentCycle.in(RANKING_PAYMENT_CYCLES))
-                .and(cmInsurerEq(insurerCode));
-
-        if (empCodes == null) {
-            return queryFactory.selectFrom(contractMaster).where(base).fetch();
-        }
-        return searchCmByBothEmpCodesChunked(base, empCodes);
-    }
-
-    /**
      * 영업일보/보험사별실적순위/부문별업적순위용 계약마스터 조회 — 확장 필터
      */
     public List<ContractMaster> findContractsForRanking(
@@ -196,23 +178,6 @@ public class StatsQueryRepository {
     }
 
     // ========== ContractMasterGa 조회 ==========
-
-    /**
-     * GA 계약마스터 조회 (수금/모집 사원코드 합집합, 청크 분할)
-     */
-    public List<ContractMasterGa> findGaContractsForRanking(
-            Set<String> empCodes, String dateFrom, String dateTo, boolean isCurrent) {
-
-        BooleanBuilder base = new BooleanBuilder()
-                .and(contractMasterGa.contractDate.between(padDateFrom(dateFrom), padDateTo(dateTo)))
-                .and(gaStatusFilter(isCurrent));
-
-        if (empCodes == null) {
-            return queryFactory.selectFrom(contractMasterGa).where(base).fetch();
-        }
-
-        return searchGaByBothEmpCodes(base, empCodes);
-    }
 
     // ========== CommissionDetailEmployee 조회 ==========
 

@@ -3,6 +3,7 @@ package com.appdoggaebi.megaliferootback.contract.repository;
 import com.appdoggaebi.megaliferootback.contract.domain.entity.NewContractMaster;
 import com.querydsl.core.BooleanBuilder;
 import com.querydsl.core.types.dsl.BooleanExpression;
+import com.querydsl.jpa.JPAExpressions;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import jakarta.persistence.EntityManager;
 import lombok.extern.slf4j.Slf4j;
@@ -11,6 +12,7 @@ import org.springframework.stereotype.Repository;
 import java.util.*;
 
 import static com.appdoggaebi.megaliferootback.contract.domain.entity.QNewContractMaster.newContractMaster;
+import static com.appdoggaebi.megaliferootback.system.domain.entity.QSyClosingEmployeeMaster.syClosingEmployeeMaster;
 
 @Repository
 @Slf4j
@@ -23,9 +25,17 @@ public class NewContractMasterQdslRepository {
     }
 
     /**
-     * 신계약마감 조회 — 신계약마스터 기반
-     * 조직필터: 신계약마스터.모집인사원코드 IN (orgEmployeeCodes)
-     * (신계약마스터에 수금사원코드 컬럼 없음 — 계약마스터 EXISTS 서브쿼리 불필요)
+     * 신계약마감 조회 — 서브쿼리 방식 (chunk 불필요)
+     * <p>
+     * 조직필터:
+     * WHERE 모집인사원코드 IN (
+     * SELECT 사원코드 FROM SY_마감_사원마스터
+     * WHERE 업적년월 = :latestMonth
+     * AND 직상점포코드 IN (:storeCodes)
+     * )
+     * <p>
+     * storeCodes = BFS로 수집된 하위 점포코드 목록 (수십~수백 개)
+     * DB 내부 서브쿼리이므로 MSSQL 2100 파라미터 제한과 무관
      */
     public List<NewContractMaster> search(
             String receptionStatus,
@@ -37,8 +47,8 @@ public class NewContractMasterQdslRepository {
             String policyNumber,
             String contractorName,
             String insuredName,
-            Collection<String> orgEmployeeCodes,
-            int chunkSize) {
+            Collection<String> orgStoreCodes,
+            String latestMonth) {
 
         BooleanBuilder base = new BooleanBuilder()
                 .and(receptionStatusEq(receptionStatus))
@@ -51,34 +61,26 @@ public class NewContractMasterQdslRepository {
                 .and(contractorNameLike(contractorName))
                 .and(insuredNameLike(insuredName));
 
-        if (orgEmployeeCodes == null || orgEmployeeCodes.isEmpty()) {
-            return queryFactory.selectFrom(newContractMaster)
-                    .where(base)
-                    .fetch();
+        // 조직 필터: 서브쿼리로 1회 처리
+        if (orgStoreCodes != null && !orgStoreCodes.isEmpty()) {
+            base.and(newContractMaster.recruitEmployeeCode.in(
+                    JPAExpressions.select(syClosingEmployeeMaster.employeeCode)
+                            .from(syClosingEmployeeMaster)
+                            .where(syClosingEmployeeMaster.performanceMonth.eq(latestMonth)
+                                    .and(syClosingEmployeeMaster.directStoreCode.in(orgStoreCodes)))
+            ));
         }
 
-        List<String> codeList = new ArrayList<>(orgEmployeeCodes);
-        LinkedHashMap<String, NewContractMaster> merged = new LinkedHashMap<>();
         long t0 = System.currentTimeMillis();
+        List<NewContractMaster> result = queryFactory.selectFrom(newContractMaster)
+                .where(base)
+                .fetch();
 
-        for (int i = 0; i < codeList.size(); i += chunkSize) {
-            List<String> chunk = codeList.subList(i, Math.min(i + chunkSize, codeList.size()));
-            BooleanBuilder chunkCondition = new BooleanBuilder(base);
-            chunkCondition.and(newContractMaster.recruitEmployeeCode.in(chunk));
-
-            List<NewContractMaster> results = queryFactory.selectFrom(newContractMaster)
-                    .where(chunkCondition)
-                    .fetch();
-            for (NewContractMaster r : results) {
-                merged.putIfAbsent(r.getInsuranceCompanyCode() + "|" + r.getPolicyNumber(), r);
-            }
-        }
-
-        log.info("[PERF] NewContractMaster search(모집사원): {}ms, {}청크, {}건",
+        log.info("[PERF] NewContractMaster search(서브쿼리): {}ms, 점포{}개, {}건",
                 System.currentTimeMillis() - t0,
-                (codeList.size() + chunkSize - 1) / chunkSize,
-                merged.size());
-        return new ArrayList<>(merged.values());
+                orgStoreCodes != null ? orgStoreCodes.size() : 0,
+                result.size());
+        return result;
     }
 
     // ── BooleanExpression ──

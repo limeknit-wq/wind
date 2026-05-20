@@ -3,6 +3,7 @@ package com.appdoggaebi.megaliferootback.contract.repository;
 import com.appdoggaebi.megaliferootback.common.domain.entity.InsuranceProductBGSNameHOSMR;
 import com.querydsl.core.BooleanBuilder;
 import com.querydsl.core.types.dsl.BooleanExpression;
+import com.querydsl.jpa.JPAExpressions;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import jakarta.persistence.EntityManager;
 import lombok.extern.slf4j.Slf4j;
@@ -11,33 +12,31 @@ import org.springframework.stereotype.Repository;
 import java.util.*;
 
 import static com.appdoggaebi.megaliferootback.common.domain.entity.QInsuranceProductBGSNameHOSMR.insuranceProductBGSNameHOSMR;
+import static com.appdoggaebi.megaliferootback.system.domain.entity.QSyClosingEmployeeMaster.syClosingEmployeeMaster;
 
 /**
  * 보험상품비교설명확인서(확인서출력) QueryDSL Repository
- * — MSSQL 2100 파라미터 제한 대응: 2000건씩 청크 분할
+ * — 조직필터: SY_마감_사원마스터 서브쿼리 방식 (점포코드 수십개 → DB 서브쿼리 1회)
  */
 @Slf4j
 @Repository
 public class InsuranceProductComparisonQdslRepository {
 
-    private static final int CHUNK_SIZE = 2000;
-
     private final JPAQueryFactory queryFactory;
-    private final EntityManager em;
 
     public InsuranceProductComparisonQdslRepository(EntityManager em) {
         this.queryFactory = new JPAQueryFactory(em);
-        this.em = em;
     }
 
     /**
-     * 확인서출력 조회 — null 파라미터는 조건에서 제외, orgEmployeeCodes는 자동 청크 분할
+     * 확인서출력 조회 — null 파라미터는 조건에서 제외
+     * 조직필터: orgStoreCodes(BFS 하위 점포코드) + latestMonth → DB 서브쿼리 1회
      */
     public List<InsuranceProductBGSNameHOSMR> searchAll(
             String startDate, String endDate,
             String insuranceCompanyCode, String contractorName,
             String productName, String employeeCode,
-            Set<String> orgEmployeeCodes) {
+            Collection<String> orgStoreCodes, String latestMonth) {
 
         long t0 = System.currentTimeMillis();
 
@@ -49,44 +48,25 @@ public class InsuranceProductComparisonQdslRepository {
                 .and(checkProductName(productName))
                 .and(checkEmployeeCode(employeeCode));
 
-        // 사원코드 단건 지정 또는 조직필터 없음
-        if (orgEmployeeCodes == null || orgEmployeeCodes.isEmpty()) {
-            List<InsuranceProductBGSNameHOSMR> result = queryFactory
-                    .selectFrom(insuranceProductBGSNameHOSMR)
-                    .where(base)
-                    .fetch();
-            log.info("[PERF-CONFIRM-QDsl] 조회: {}ms, {}건",
-                    System.currentTimeMillis() - t0, result.size());
-            return result;
+        // 조직 필터: 서브쿼리 방식
+        if (orgStoreCodes != null && !orgStoreCodes.isEmpty()) {
+            base.and(insuranceProductBGSNameHOSMR.EmployeeCode.in(
+                    JPAExpressions.select(syClosingEmployeeMaster.employeeCode)
+                            .from(syClosingEmployeeMaster)
+                            .where(syClosingEmployeeMaster.performanceMonth.eq(latestMonth)
+                                    .and(syClosingEmployeeMaster.directStoreCode.in(orgStoreCodes)))
+            ));
         }
 
-        // IN절 청크 분할 (MSSQL 2100 제한)
-        List<String> codeList = new ArrayList<>(orgEmployeeCodes);
-        LinkedHashMap<String, InsuranceProductBGSNameHOSMR> merged = new LinkedHashMap<>();
-        int chunkCount = 0;
-
-        em.clear();
-        org.hibernate.Session session = em.unwrap(org.hibernate.Session.class);
-        session.setDefaultReadOnly(true);
-
-        for (int i = 0; i < codeList.size(); i += CHUNK_SIZE) {
-            List<String> chunk = codeList.subList(i, Math.min(i + CHUNK_SIZE, codeList.size()));
-            long ct0 = System.currentTimeMillis();
-            queryFactory.selectFrom(insuranceProductBGSNameHOSMR)
-                    .where(base, insuranceProductBGSNameHOSMR.EmployeeCode.in(chunk))
-                    .fetch()
-                    .forEach(r -> {
-                        String key = r.getApplication() + "|" + r.getApplicationSerialNumber();
-                        merged.putIfAbsent(key, r);
-                    });
-            chunkCount++;
-            log.info("[PERF-CONFIRM-QDsl] chunk#{} {}건: {}ms",
-                    chunkCount, chunk.size(), System.currentTimeMillis() - ct0);
-        }
-
-        log.info("[PERF-CONFIRM-QDsl] 전체: {}ms, {}청크, {}건",
-                System.currentTimeMillis() - t0, chunkCount, merged.size());
-        return new ArrayList<>(merged.values());
+        List<InsuranceProductBGSNameHOSMR> result = queryFactory
+                .selectFrom(insuranceProductBGSNameHOSMR)
+                .where(base)
+                .fetch();
+        log.info("[PERF-CONFIRM-QDsl] search(서브쿼리): {}ms, 점포{}개, {}건",
+                System.currentTimeMillis() - t0,
+                orgStoreCodes != null ? orgStoreCodes.size() : 0,
+                result.size());
+        return result;
     }
 
     // ── BooleanExpression (private, null -> skip) ──

@@ -72,12 +72,12 @@ public class CollectionService {
                 }
             }
 
-            // 조직 필터: 수금사원코드(colUnnamed4) 기준
-            // 마감 스냅샷 + 현재 Employee 합집합 (수금이관 대응 패턴)
-            Set<String> orgEmpCodes = null;
+            // 조직필터: BFS 하위 점포코드 + 최신 마감 월도 → DB 서브쿼리
+            Set<String> orgStoreCodes = null;
+            String latestMonth = closingDataCacheService.getLatestMonth();
             if (StringUtils.hasText(storeCode)) {
-                orgEmpCodes = getCollectionOrgEmpCodes(storeCode, dateFrom);
-                if (orgEmpCodes != null && orgEmpCodes.isEmpty()) {
+                orgStoreCodes = closingDataCacheService.getOrgStoreCodes(storeCode);
+                if (orgStoreCodes.isEmpty()) {
                     response.setResult(true);
                     response.setMessage("조회 성공");
                     response.setContent(Collections.emptyList());
@@ -86,21 +86,21 @@ public class CollectionService {
                 }
             }
 
-            // QueryDSL 기반 수금마스터 조회 (청크 분할 + 중복 제거 내장)
+            // QueryDSL 기반 수금마스터 조회 (서브쿼리 방식)
             List<ContractSGMaster> sgResults = contractSGMasterQdslRepository.search(
                     dateFrom, dateTo,
                     insuranceCompanyCode, policyNumber,
                     contractStatus, contractorName,
                     insuranceTypeCode,
                     recruitEmployeeCode, collectionEmployeeCode,
-                    orgEmpCodes);
+                    orgStoreCodes, latestMonth);
 
             // 보충 쿼리: ContractMaster에서 contractDate 범위에 해당하지만
             // ContractSGMaster에 없는 레코드 (MegaNet SP의 UNION 패턴)
             List<ContractMaster> supplementaryCm = findSupplementaryContractMasterRecords(
                     sgResults, dateFrom, dateTo, insuranceCompanyCode, insuranceTypeCode,
                     policyNumber, contractStatus, contractorName,
-                    recruitEmployeeCode, collectionEmployeeCode, orgEmpCodes);
+                    recruitEmployeeCode, collectionEmployeeCode, orgStoreCodes, latestMonth);
 
             return buildCollectionResponse(response, sgResults, supplementaryCm,
                     lastPaymentMonth, insuredName);
@@ -122,7 +122,7 @@ public class CollectionService {
             String insuranceCompanyCode, String insuranceTypeCode,
             String policyNumber, String contractStatus, String contractorName,
             String recruitEmployeeCode, String collectionEmployeeCode,
-            Set<String> orgEmpCodes) {
+            Set<String> orgStoreCodes, String latestMonth) {
 
         if (!StringUtils.hasText(dateFrom)) return Collections.emptyList();
 
@@ -135,7 +135,7 @@ public class CollectionService {
         }
 
         // QueryDSL 기반 ContractMaster 조회: contractDate BETWEEN dateFrom~dateTo
-        // managementMode="1" (수금사원코드 기준 조직필터)
+        // managementMode="1" (수금사원코드 기준 조직필터) — 서브쿼리 방식
         List<ContractMaster> cmResults = contractMasterQdslRepository.search(
                 insuranceCompanyCode, policyNumber, dateFrom, dateTo,
                 contractStatus, contractorName, null /*insuredName*/,
@@ -143,7 +143,7 @@ public class CollectionService {
                 null /*contractType*/, insuranceTypeCode, null /*productGroup*/,
                 null /*collectionStatus*/, null /*contractTransferType*/,
                 null /*lastPaymentMonthFrom*/, null /*lastPaymentMonthTo*/,
-                "1", orgEmpCodes, 500);
+                "1", orgStoreCodes, latestMonth);
 
         // 수금마스터에 이미 있는 건 제외
         List<ContractMaster> supplementary = new ArrayList<>();
@@ -347,28 +347,6 @@ public class CollectionService {
         response.setSize(dtoList.size());
         response.setCurrentPage(0);
         return response;
-    }
-
-    /**
-     * 수금계약조회 조직 필터: 마감 스냅샷 + 현재 Employee 합집합 (수금이관 대응)
-     * 수금사원은 마감 스냅샷 사원코드 + 현재 closingDataCacheService 사원코드의 합집합 사용
-     */
-    private Set<String> getCollectionOrgEmpCodes(String storeCode, String dateFrom) {
-        if (!StringUtils.hasText(storeCode)) return null;
-        long t0 = System.currentTimeMillis();
-        // 202604 캐시만 사용 (퇴직포함=true → 역대 전 사원, DB 0회)
-        Set<String> result = new HashSet<>(closingDataCacheService.getOrgEmployeeCodes(storeCode, true));
-        log.info("[PERF] getCollectionOrgEmpCodes: {}ms, {}명 (캐시)", System.currentTimeMillis() - t0, result.size());
-        return result.isEmpty() ? result : result;
-    }
-
-    /**
-     * SY_마감_사원마스터 최신 월도 기준으로 사원코드 해석 — ClosingDataCacheService 인메모리 캐시.
-     * 재직만 (activeOnly=true).
-     */
-    private Set<String> getCurrentEmpCodes(String storeCode) {
-        if (!StringUtils.hasText(storeCode)) return Collections.emptySet();
-        return closingDataCacheService.getOrgEmployeeCodes(storeCode, false);
     }
 
     private String firstNonEmpty(String... values) {

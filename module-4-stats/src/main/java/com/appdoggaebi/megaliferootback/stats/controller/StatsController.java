@@ -145,21 +145,62 @@ public class StatsController {
                 insurerType, rankingType, queryType, contractStatus, paymentMethod, productType, dataSource);
     }
 
+
     /**
-     * 보험사별 순위 - Insurance company ranking
+     * 보험사별 실적순위 - ContractService 위임, 집계는 프론트에서 처리
+     * performanceMonth(YYYYMM) → 전월01~당월말 범위로 계약 조회 (contractStatus=null, 프론트에서 분리)
      */
-    @GetMapping("/insurance-ranking")
-    public ResponseInsuranceRankingPage getInsuranceRanking(
+    @GetMapping("/insurance-ranking/contracts")
+    public List<Dto0_ContractMaster> getInsuranceRankingContracts(
             @RequestParam(required = false) String storeCode,
             @RequestParam(required = false) String performanceMonth,
-            @RequestParam(required = false) String rankingType,
-            @RequestParam(required = false) String registrationType,
-            @RequestParam(required = false) String insurerCode,
-            @RequestParam(required = false) String viewType,
             @RequestParam(required = false) String dataSource) {
 
-        return statsService.getInsuranceRankingResponse(storeCode, performanceMonth,
-                rankingType, registrationType, insurerCode, viewType, dataSource);
+        if (performanceMonth == null || performanceMonth.length() < 6) return Collections.emptyList();
+
+        // performanceMonth=YYYYMM → 전월01~당월말
+        int year = Integer.parseInt(performanceMonth.substring(0, 4));
+        int month = Integer.parseInt(performanceMonth.substring(4, 6));
+
+        // 전월 계산
+        int prevYear = month == 1 ? year - 1 : year;
+        int prevMonth = month == 1 ? 12 : month - 1;
+        String prevFrom = String.format("%04d%02d01", prevYear, prevMonth);
+
+        // 당월 마지막 날
+        java.time.YearMonth ym = java.time.YearMonth.of(year, month);
+        String currentTo = performanceMonth + String.format("%02d", ym.lengthOfMonth());
+
+        // 수금사원(1) 기본
+        String managementMode = "1";
+
+        Pageable pageable = PageRequest.of(0, Integer.MAX_VALUE);
+
+        ResponseContractMasterPage resp = contractService.searchContractsResponse(
+                null,               // insuranceCompanyCode (전체)
+                null,               // policyNumber
+                prevFrom,           // contractDateFrom (전월 1일)
+                currentTo,          // contractDateTo (당월 말일)
+                null,               // contractStatus (전체 — 프론트에서 당월/전월 분리)
+                null,               // contractorName
+                null,               // insuredName
+                null,               // recruitEmployeeCode
+                null,               // collectionEmployeeCode
+                null,               // contractType
+                null,               // insuranceTypeCode
+                null,               // productGroup
+                storeCode,          // storeCode
+                null,               // collectionStatus
+                null,               // contractTransferType
+                null,               // paymentMethod
+                null,               // lastPaymentMonthFrom
+                null,               // lastPaymentMonthTo
+                managementMode,     // managementMode
+                null,               // employeeStatus
+                false,              // includeClosedDismissed
+                pageable);
+
+        return resp.getContent() != null ? resp.getContent() : Collections.emptyList();
     }
 
     /**

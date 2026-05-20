@@ -37,14 +37,21 @@ echo "전송 완료"
 echo ""
 echo "=== [3/4] EC2에서 앱 재시작 ==="
 ssh -i "${PEM_KEY}" -o StrictHostKeyChecking=no "${EC2_USER}@${EC2_IP}" bash << 'ENDSSH'
-  set -e
+  # set -e 사용하지 않음 — kill/pgrep/read 등이 non-zero 반환 시 스크립트 중단 방지
 
-  # 기존 프로세스 종료
-  OLD_PID=$(pgrep -f "app-0.0.1.jar" || true)
-  if [ -n "$OLD_PID" ]; then
-    echo "기존 프로세스 종료 (PID=$OLD_PID)"
-    sudo kill "$OLD_PID"
+  # 기존 프로세스 종료 (여러 PID 대응)
+  OLD_PIDS=$(pgrep -f "app-0.0.1.jar" || true)
+  if [ -n "$OLD_PIDS" ]; then
+    echo "기존 프로세스 종료 (PIDs: $(echo $OLD_PIDS | tr '\n' ' '))"
+    echo "$OLD_PIDS" | xargs sudo kill 2>/dev/null || true
     sleep 3
+    # 아직 살아있으면 강제 종료
+    REMAINING=$(pgrep -f "app-0.0.1.jar" || true)
+    if [ -n "$REMAINING" ]; then
+      echo "강제 종료 (PIDs: $(echo $REMAINING | tr '\n' ' '))"
+      echo "$REMAINING" | xargs sudo kill -9 2>/dev/null || true
+      sleep 1
+    fi
   fi
 
   # SSM Parameter Store에서 시크릿 로드
@@ -52,9 +59,13 @@ ssh -i "${PEM_KEY}" -o StrictHostKeyChecking=no "${EC2_USER}@${EC2_IP}" bash << 
   REGION=ap-northeast-2
   PREFIX=/megalife/beta
   TMP=$(mktemp)
-  aws ssm get-parameters-by-path \
+  if ! aws ssm get-parameters-by-path \
     --region "$REGION" --path "$PREFIX" --recursive --with-decryption \
-    --query 'Parameters[].[Name,Value]' --output text > "$TMP"
+    --query 'Parameters[].[Name,Value]' --output text > "$TMP"; then
+    echo "ERROR: SSM 파라미터 로드 실패!"
+    rm -f "$TMP"
+    exit 1
+  fi
 
   while IFS=$'\t' read -r name value; do
     case "$name" in
@@ -80,7 +91,7 @@ ssh -i "${PEM_KEY}" -o StrictHostKeyChecking=no "${EC2_USER}@${EC2_IP}" bash << 
       "$PREFIX/toss/secret-key")      export TOSS_SECRET_KEY="$value" ;;
       "$PREFIX/toss/webhook-secret-key") export TOSS_WEBHOOK_SECRET_KEY="$value" ;;
     esac
-  done < "$TMP"
+  done < "$TMP" || true
   rm -f "$TMP"
   echo "시크릿 로드 완료 (URL=${SPRING_DATASOURCE_URL:0:30}...)"
 
@@ -93,9 +104,18 @@ ssh -i "${PEM_KEY}" -o StrictHostKeyChecking=no "${EC2_USER}@${EC2_IP}" bash << 
     -Xms1g -Xmx5g \
     /home/ec2-user/app-0.0.1.jar \
     >> /home/ec2-user/logs/app.log 2>&1 &
+  NEW_PID=$!
 
-  echo "앱 시작됨 (PID=$!)"
-  echo "로그: /home/ec2-user/logs/app.log"
+  # 프로세스 기동 확인
+  sleep 2
+  if kill -0 "$NEW_PID" 2>/dev/null; then
+    echo "앱 시작됨 (PID=$NEW_PID)"
+    echo "로그: /home/ec2-user/logs/app.log"
+  else
+    echo "ERROR: 앱 시작 실패! 로그 확인:"
+    tail -20 /home/ec2-user/logs/app.log
+    exit 1
+  fi
 ENDSSH
 
 echo ""

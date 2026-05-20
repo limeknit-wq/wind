@@ -3,6 +3,7 @@ package com.appdoggaebi.megaliferootback.contract.repository;
 import com.appdoggaebi.megaliferootback.contract.domain.entity.ContractMasterGa;
 import com.querydsl.core.BooleanBuilder;
 import com.querydsl.core.types.dsl.BooleanExpression;
+import com.querydsl.jpa.JPAExpressions;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import jakarta.persistence.EntityManager;
 import lombok.extern.slf4j.Slf4j;
@@ -12,16 +13,15 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.*;
 
 import static com.appdoggaebi.megaliferootback.contract.domain.entity.QContractMasterGa.contractMasterGa;
+import static com.appdoggaebi.megaliferootback.system.domain.entity.QSyClosingEmployeeMaster.syClosingEmployeeMaster;
 
 /**
  * 계약마스터_GA QueryDSL Repository
- * — MSSQL 2100 파라미터 제한 대응: 500건씩 청크 분할
+ * — 조직필터: SY_마감_사원마스터 서브쿼리 방식 (점포코드 수십개 → DB 서브쿼리 1회)
  */
 @Slf4j
 @Repository
 public class ContractMasterGaQdslRepository {
-
-    private static final int CHUNK_SIZE = 500;
 
     private final JPAQueryFactory queryFactory;
     private final EntityManager em;
@@ -32,7 +32,8 @@ public class ContractMasterGaQdslRepository {
     }
 
     /**
-     * 계약현황 전체 조회 — null 파라미터는 조건에서 제외, orgEmployeeCodes는 자동 청크 분할
+     * 계약현황 전체 조회 — null 파라미터는 조건에서 제외
+     * 조직필터: orgStoreCodes(BFS 하위 점포코드) + latestMonth → DB 서브쿼리 1회
      */
     public List<ContractMasterGa> search(
             String partnerCompany, String policyNumber,
@@ -41,7 +42,7 @@ public class ContractMasterGaQdslRepository {
             String recruitEmployeeCode, String collectionEmployeeCode,
             String contractType, String insuranceTypeCode, String productCategory,
             String paymentMethod, String managementMode,
-            Set<String> orgEmployeeCodes, boolean simpleRegistrationOnly) {
+            Collection<String> orgStoreCodes, String latestMonth, boolean simpleRegistrationOnly) {
 
         long t0 = System.currentTimeMillis();
 
@@ -64,58 +65,30 @@ public class ContractMasterGaQdslRepository {
                     .and(contractMasterGa.RegisterDate.ne("")));
         }
 
-        // 조직필터 없음 → 단일 쿼리
-        if (orgEmployeeCodes == null) {
-            List<ContractMasterGa> result = queryFactory
-                    .selectFrom(contractMasterGa).where(base).fetch();
-            log.info("[PERF-GA-QDsl] search 조직필터없음: {}ms, {}건",
-                    System.currentTimeMillis() - t0, result.size());
-            return result;
-        }
-        if (orgEmployeeCodes.isEmpty()) {
-            return Collections.emptyList();
-        }
+        // 조직 필터: 서브쿼리 방식
+        if (orgStoreCodes != null && !orgStoreCodes.isEmpty()) {
+            var subquery = JPAExpressions.select(syClosingEmployeeMaster.employeeCode)
+                    .from(syClosingEmployeeMaster)
+                    .where(syClosingEmployeeMaster.performanceMonth.eq(latestMonth)
+                            .and(syClosingEmployeeMaster.directStoreCode.in(orgStoreCodes)));
 
-        // IN절 청크 분할 (MSSQL 2100 제한)
-        List<String> codeList = new ArrayList<>(orgEmployeeCodes);
-        LinkedHashMap<Integer, ContractMasterGa> merged = new LinkedHashMap<>();
-        int chunkCount = 0;
-
-        // Hibernate persistence context clear + read-only mode
-        em.clear();
-        org.hibernate.Session session = em.unwrap(org.hibernate.Session.class);
-        session.setDefaultReadOnly(true);
-
-        // OR 모드: 수금+모집 양쪽 IN → 파라미터 2배이므로 청크 절반
-        int effectiveChunkSize = ("1".equals(managementMode) || "2".equals(managementMode))
-                ? CHUNK_SIZE : Math.min(CHUNK_SIZE, 250);
-
-        for (int i = 0; i < codeList.size(); i += effectiveChunkSize) {
-            List<String> chunk = codeList.subList(i, Math.min(i + effectiveChunkSize, codeList.size()));
-            long ct0 = System.currentTimeMillis();
-
-            BooleanExpression orgCondition;
             if ("2".equals(managementMode)) {
-                orgCondition = contractMasterGa.recruitEmployeeCode.in(chunk);
+                base.and(contractMasterGa.recruitEmployeeCode.in(subquery));
             } else if ("1".equals(managementMode)) {
-                orgCondition = contractMasterGa.collectionEmployeeCode.in(chunk);
+                base.and(contractMasterGa.collectionEmployeeCode.in(subquery));
             } else {
-                orgCondition = contractMasterGa.collectionEmployeeCode.in(chunk)
-                        .or(contractMasterGa.recruitEmployeeCode.in(chunk));
+                base.and(contractMasterGa.collectionEmployeeCode.in(subquery)
+                        .or(contractMasterGa.recruitEmployeeCode.in(subquery)));
             }
-
-            queryFactory.selectFrom(contractMasterGa)
-                    .where(base, orgCondition)
-                    .fetch()
-                    .forEach(c -> merged.putIfAbsent(c.getContractCode(), c));
-            chunkCount++;
-            log.info("[PERF-GA-QDsl] chunk#{} {}건 mode={}: {}ms",
-                    chunkCount, chunk.size(), managementMode, System.currentTimeMillis() - ct0);
         }
 
-        log.info("[PERF-GA-QDsl] 전체: {}ms, {}청크, {}건, mode={}",
-                System.currentTimeMillis() - t0, chunkCount, merged.size(), managementMode);
-        return new ArrayList<>(merged.values());
+        List<ContractMasterGa> result = queryFactory
+                .selectFrom(contractMasterGa).where(base).fetch();
+        log.info("[PERF-GA-QDsl] search(서브쿼리): {}ms, 점포{}개, {}건, mode={}",
+                System.currentTimeMillis() - t0,
+                orgStoreCodes != null ? orgStoreCodes.size() : 0,
+                result.size(), managementMode);
+        return result;
     }
 
     @Transactional
@@ -143,10 +116,11 @@ public class ContractMasterGaQdslRepository {
         return contractMasterGa.contractType.eq(val).or(contractMasterGa.contractType.isNull());
     }
 
+    /** 생손보구분: "life"->'생%', "nonlife"->'손%' (보종코드 = 생CI, 생변저, 손연 등) */
     private BooleanExpression checkInsuranceTypeCode(String val) {
         if (val == null || val.isBlank()) return null;
-        if ("life".equals(val)) return contractMasterGa.insuranceTypeCode.startsWith("ISR1");
-        if ("nonlife".equals(val)) return contractMasterGa.insuranceTypeCode.startsWith("ISR2");
+        if ("life".equals(val)) return contractMasterGa.insuranceTypeCode.startsWith("생");
+        if ("nonlife".equals(val)) return contractMasterGa.insuranceTypeCode.startsWith("손");
         return null;
     }
 

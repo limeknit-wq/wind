@@ -79,13 +79,15 @@ public class ContractClosingService {
     }
 
     /**
-     * 신계약마감 조회 - 계약마스터 기준
-     * managementMode에 따라 조직 필터 사원코드 매칭 필드 결정:
-     * "1"(수금사원, 기본값) → collectionEmployeeCodeIn
-     * "2"(모집사원) → recruitEmployeeCodeIn
-     * 그 외 → 양쪽 OR 합집합
-     * 마감 스냅샷(SY_마감_사원마스터)이 존재하면 해당 월도의 사원→점포 매핑을 사용 (전출/퇴직 사원 누락 방지)
-     * 계약상세상태='06'(반송) AND 계약상태_원수사='미결' 건은 제외 (실질 무효 건)
+     * 신계약마감 조회 - 서브쿼리 방식 (chunk 제거)
+     *
+     * 기존: storeCode → 사원코드 수만건 수집 → 2000개씩 chunk → 여러번 쿼리
+     * 변경: storeCode → BFS로 하위 점포코드 수십개 수집 → DB 서브쿼리 1회
+     *
+     * WHERE 모집인사원코드 IN (
+     *     SELECT 사원코드 FROM SY_마감_사원마스터
+     *     WHERE 업적년월 = :latestMonth AND 직상점포코드 IN (:storeCodes)
+     * )
      */
     public List<NewContractMaster> searchNewContractClosingAll(
             String insuranceCompanyCode,
@@ -104,21 +106,22 @@ public class ContractClosingService {
             String managementMode) {
 
         long s0 = System.currentTimeMillis();
-        // 조직필터: 모집인사원코드 기준 (MegaNet 동일)
-        Set<String> orgEmployeeCodes = null;
+        // 조직필터: BFS로 하위 점포코드만 수집 (사원코드 수집 불필요)
+        Set<String> orgStoreCodes = null;
+        String latestMonth = closingDataCacheService.getLatestMonth();
         if (StringUtils.hasText(storeCode)) {
-            orgEmployeeCodes = new HashSet<>(closingDataCacheService.getOrgEmployeeCodes(storeCode, true));
-            if (orgEmployeeCodes.isEmpty()) orgEmployeeCodes = null;
+            orgStoreCodes = closingDataCacheService.getOrgStoreCodes(storeCode);
+            if (orgStoreCodes.isEmpty()) orgStoreCodes = null;
         }
         long s1 = System.currentTimeMillis();
-        log.info("[PERF] getOrgEmpCodes: {}ms, {}명 (캐시)", s1 - s0, orgEmployeeCodes != null ? orgEmployeeCodes.size() : 0);
+        log.info("[PERF] getOrgStoreCodes: {}ms, {}개 점포 (캐시BFS)", s1 - s0, orgStoreCodes != null ? orgStoreCodes.size() : 0);
 
-        // 신계약마스터 조회 — 접수상태='정산' 고정, 조건 조립은 Repository 내부
+        // 신계약마스터 조회 — 서브쿼리 1회, chunk 불필요
         List<NewContractMaster> result = newContractMasterQdslRepository.search(
                 "정산", contractDateFrom, contractDateTo,
                 insuranceCompanyCode, insuranceTypeCode, contractType,
                 policyNumber, contractorName, insuredName,
-                orgEmployeeCodes, 2000);
+                orgStoreCodes, latestMonth);
 
         long s2 = System.currentTimeMillis();
         log.info("[PERF] newContractMaster.search: {}ms, {}건", s2 - s1, result.size());

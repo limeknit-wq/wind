@@ -182,14 +182,9 @@ public class ContractService {
         return map;
     }
 
-    /**
-     * 계약마스터 목록 조회 (다중 필터) — BooleanBuilder를 직접 조립하여 repository.search() 호출.
-     *
-     * @param orgEmployeeCodes null=조직필터 없음(전체), empty=결과없음, non-empty=청크 분할
-     * @param managementMode "1"=수금사원, "2"=모집사원, else=양쪽 OR
-     */
     // searchContractsAll / searchContractsGaAll 래퍼 제거
     // → Repository.search() 직접 호출 (BooleanBuilder 조립은 Repository 내부)
+    // 조직필터: getOrgStoreCodes() + latestMonth → DB 서브쿼리 방식
 
     /**
      * 계약마스터 단건 조회 (보험사코드 + 증권번호)
@@ -257,11 +252,9 @@ public class ContractService {
         try {
             long t0 = System.currentTimeMillis();
 
-            // 재직구분에 따라 사원코드 해석: "퇴직" → 퇴직 포함, "재직" → 재직만 (기본값)
-            // includeClosedDismissed=true → 폐쇄/해촉자도 포함
-            boolean includeRetired = includeClosedDismissed || "퇴직".equals(employeeStatus) || !StringUtils.hasText(employeeStatus);
-            // 사원코드 해석 1회 — CM/GA 공용
-            Set<String> orgEmpCodes = getOrgEmpCodes(storeCode, contractDateFrom, contractDateTo, managementMode, includeRetired);
+            // 조직필터: BFS 하위 점포코드 + 최신 마감 월도 → DB 서브쿼리
+            Set<String> orgStoreCodes = getOrgStoreCodes(storeCode);
+            String latestMonth = closingDataCacheService.getLatestMonth();
 
             // 1+2. ContractMaster + ContractMasterGa 병렬 조회
             TransactionTemplate txTemplate = new TransactionTemplate(transactionManager);
@@ -276,7 +269,7 @@ public class ContractService {
                                     contractType, insuranceTypeCode, productGroup,
                                     collectionStatus, contractTransferType,
                                     lastPaymentMonthFrom, lastPaymentMonthTo,
-                                    managementMode, orgEmpCodes, 500)),
+                                    managementMode, orgStoreCodes, latestMonth)),
                     parallelQueryExecutor);
 
             CompletableFuture<List<ContractMasterGa>> gaFuture = CompletableFuture.supplyAsync(() ->
@@ -286,7 +279,7 @@ public class ContractService {
                                     contractStatus, contractorName, insuredName,
                                     recruitEmployeeCode, collectionEmployeeCode,
                                     contractType, insuranceTypeCode, productGroup,
-                                    null, managementMode, orgEmpCodes, false)),
+                                    null, managementMode, orgStoreCodes, latestMonth, false)),
                     parallelQueryExecutor);
 
             List<ContractMaster> allResults = cmFuture.join();
@@ -364,11 +357,12 @@ public class ContractService {
             long t0 = System.currentTimeMillis();
             if (!StringUtils.hasText(managementMode)) managementMode = "1";
 
-            // 전체 조회 (QueryDSL 청크 방식 — 프론트에서 페이지네이션)
-            Set<String> orgEmpCodes = getOrgEmpCodes(storeCode, contractDateFrom, contractDateTo, managementMode, includeClosedDismissed);
+            // 조직필터: BFS 하위 점포코드 + 최신 마감 월도 → DB 서브쿼리
+            Set<String> orgStoreCodes = getOrgStoreCodes(storeCode);
+            String latestMonth = closingDataCacheService.getLatestMonth();
             long t1 = System.currentTimeMillis();
-            log.info("[PERF-GA-RESP] getOrgEmpCodes: {}ms, {}명", t1 - t0,
-                    orgEmpCodes != null ? orgEmpCodes.size() : -1);
+            log.info("[PERF-GA-RESP] getOrgStoreCodes: {}ms, {}개 점포", t1 - t0,
+                    orgStoreCodes != null ? orgStoreCodes.size() : 0);
 
             List<ContractMasterGa> allResults = contractMasterGaQueryRepository.search(
                     partnerCompany, policyNumber,
@@ -376,7 +370,7 @@ public class ContractService {
                     contractStatus, contractor, insured,
                     recruitEmployeeCode, collectionEmployeeCode,
                     contractType, insuranceTypeCode, productCategory,
-                    paymentMethod, managementMode, orgEmpCodes, simpleRegistrationOnly);
+                    paymentMethod, managementMode, orgStoreCodes, latestMonth, simpleRegistrationOnly);
 
             long t2 = System.currentTimeMillis();
             log.info("[PERF-GA-RESP] QueryDSL searchAll: {}ms, {}건", t2 - t1, allResults.size());
@@ -494,39 +488,13 @@ public class ContractService {
 
 
     /**
-     * SY_마감_사원마스터 최신 월도 기준으로 사원코드 해석 — ClosingDataCacheService 인메모리 캐시.
-     * 재직만 (activeOnly=true).
+     * 조직 필터용 하위 점포코드 조회 (BFS) — ClosingDataCacheService 인메모리 캐시.
+     * @return null=조직필터 없음(전체), non-empty=하위 점포코드 Set
      */
-    private Set<String> getCurrentEmpCodes(String storeCode) {
-        return getCurrentEmpCodes(storeCode, false);
-    }
-
-    private Set<String> getCurrentEmpCodes(String storeCode, boolean includeRetired) {
-        if (!StringUtils.hasText(storeCode)) return Collections.emptySet();
-        return closingDataCacheService.getOrgEmployeeCodes(storeCode, includeRetired);
-    }
-
-    /**
-     * 조직 필터용 사원코드 해석 (1회 호출용 공통 메서드) — ClosingDataCacheService 위임.
-     * 1. 계약일자 기준 월도의 마감 스냅샷 우선
-     * 2. 폴백: 최신 월도 인메모리 캐시
-     * 3. managementMode=1(수금)이면 최신 스냅샷 사원도 합집합 (수금이관 대응)
-     */
-    Set<String> getOrgEmpCodes(String storeCode, String contractDateFrom, String contractDateTo, String managementMode) {
-        return getOrgEmpCodes(storeCode, contractDateFrom, contractDateTo, managementMode, false);
-    }
-
-    Set<String> getOrgEmpCodes(String storeCode, String contractDateFrom, String contractDateTo, String managementMode, boolean includeRetired) {
-        long t0 = System.currentTimeMillis();
-        // 202604 캐시만 사용 (퇴직포함=true → 역대 전 사원, DB 0회)
-        Set<String> orgEmployeeCodes = null;
-        if (StringUtils.hasText(storeCode)) {
-            orgEmployeeCodes = new HashSet<>(closingDataCacheService.getOrgEmployeeCodes(storeCode, true));
-            if (orgEmployeeCodes.isEmpty()) orgEmployeeCodes = null;
-        }
-        log.info("[PERF] getOrgEmpCodes: {}ms, {}명 (캐시, includeRetired=true)", System.currentTimeMillis() - t0,
-                orgEmployeeCodes != null ? orgEmployeeCodes.size() : 0);
-        return orgEmployeeCodes;
+    Set<String> getOrgStoreCodes(String storeCode) {
+        if (!StringUtils.hasText(storeCode)) return null;
+        Set<String> storeCodes = closingDataCacheService.getOrgStoreCodes(storeCode);
+        return storeCodes.isEmpty() ? null : storeCodes;
     }
 
     /**
@@ -876,18 +844,19 @@ public class ContractService {
         try {
             long t0 = System.currentTimeMillis();
 
-            // 조직필터 → 사원코드 해석 (퇴직 포함 — MegaNet은 퇴직 사원 쉐어도 표시)
-            final Set<String> orgEmployeeCodes;
+            // 조직필터: BFS 하위 점포코드 + 최신 마감 월도 → DB 서브쿼리
+            final Set<String> orgStoreCodes;
+            final String latestMonth = closingDataCacheService.getLatestMonth();
             if (!StringUtils.hasText(employeeCode) && StringUtils.hasText(storeCode)) {
-                Set<String> empCodes = closingDataCacheService.getOrgEmployeeCodes(storeCode, true);
-                orgEmployeeCodes = empCodes.isEmpty() ? null : empCodes;
+                Set<String> storeCodes = closingDataCacheService.getOrgStoreCodes(storeCode);
+                orgStoreCodes = storeCodes.isEmpty() ? null : storeCodes;
             } else {
-                orgEmployeeCodes = null;
+                orgStoreCodes = null;
             }
 
-            // QueryDSL 조회 (청크 분할 내부 처리)
+            // QueryDSL 조회 (서브쿼리 방식)
             List<CommissionShareHolder> shares = commissionShareHolderQdslRepository.searchAll(
-                    employeeCode, orgEmployeeCodes);
+                    employeeCode, orgStoreCodes, latestMonth);
             long t3 = System.currentTimeMillis();
             log.info("[PERF-SHARE] QueryDSL searchAll: {}ms, {}건", t3 - t0, shares.size());
 
@@ -981,12 +950,9 @@ public class ContractService {
             //   @기준년월, @증권번호 → 미사용
             // collectionStatus = 연체/실효 → VIEW(계약마스터_통계_미유지V)가 getdate() 기준 계산
 
-            // 조직 필터: 현재 Employee 테이블 기준 (사원마스터V INNER JOIN → 직상점포코드 기반)
-            // MegaNet: INNER JOIN F_ORG_TopDown(@점포코드) ON 수금_직상점포 = 점포코드
-            Set<String> orgEmployeeCodes = null;
-            if (StringUtils.hasText(storeCode)) {
-                orgEmployeeCodes = getCurrentEmpCodes(storeCode);
-            }
+            // 조직필터: BFS 하위 점포코드 + 최신 마감 월도 → DB 서브쿼리
+            Set<String> orgStoreCodes = getOrgStoreCodes(storeCode);
+            String latestMonth = closingDataCacheService.getLatestMonth();
 
             // 수납상태 필터용 기준월도: 현재 월도 (MegaNet은 getdate() 기준 연체/실효 판정)
             java.time.LocalDate now = java.time.LocalDate.now();
@@ -998,7 +964,7 @@ public class ContractService {
                     policyNumber, contractMonthFrom, contractMonthTo,
                     lastPaymentMonthFrom, lastPaymentMonthTo,
                     contractorName, insuredName, employeeCode,
-                    orgEmployeeCodes);
+                    orgStoreCodes, latestMonth);
 
             // 수납상태 계산 + 필터 (MegaNet 계약마스터_통계_미유지V VIEW 로직)
             // computeCollectionStatus() 내부에서 VIEW의 모든 조건 체크:
@@ -1194,24 +1160,18 @@ public class ContractService {
 
         ResponseInsuranceComparisonPage response = new ResponseInsuranceComparisonPage();
         try {
-            // 조직 필터 (마감 스냅샷 우선 + 폴백)
-            Set<String> orgEmployeeCodes = null;
+            // 조직필터: BFS 하위 점포코드 + 최신 마감 월도 → DB 서브쿼리
+            Set<String> orgStoreCodes = null;
+            String latestMonth = closingDataCacheService.getLatestMonth();
             if (StringUtils.hasText(storeCode) && !StringUtils.hasText(employeeCode)) {
-                orgEmployeeCodes = new HashSet<>(closingDataCacheService.getOrgEmployeeCodes(storeCode, true));
-                if (orgEmployeeCodes.isEmpty()) orgEmployeeCodes = null;
-                if (orgEmployeeCodes != null && orgEmployeeCodes.isEmpty()) {
-                    response.setResult(true);
-                    response.setMessage("조회 성공");
-                    response.setContent(Collections.emptyList());
-                    response.setTotalElements(0);
-                    return response;
-                }
+                orgStoreCodes = closingDataCacheService.getOrgStoreCodes(storeCode);
+                if (orgStoreCodes.isEmpty()) orgStoreCodes = null;
             }
 
-            // QueryDSL 조회 (청크 분할 포함)
+            // QueryDSL 조회 (서브쿼리 방식)
             List<InsuranceProductBGSNameHOSMR> results = insuranceProductComparisonQdslRepository.searchAll(
                     startDate, endDate, insuranceCompanyCode,
-                    contractorName, productName, employeeCode, orgEmployeeCodes);
+                    contractorName, productName, employeeCode, orgStoreCodes, latestMonth);
 
             List<Dto2_InsuranceComparison> dtoList = results.stream()
                     .map(Dto2_InsuranceComparison::new)

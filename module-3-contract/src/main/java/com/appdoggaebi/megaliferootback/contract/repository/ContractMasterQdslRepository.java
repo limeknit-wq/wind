@@ -4,6 +4,7 @@ import com.appdoggaebi.megaliferootback.contract.domain.entity.ContractMaster;
 import com.querydsl.core.BooleanBuilder;
 import com.querydsl.core.Tuple;
 import com.querydsl.core.types.dsl.BooleanExpression;
+import com.querydsl.jpa.JPAExpressions;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import jakarta.persistence.EntityManager;
 import lombok.extern.slf4j.Slf4j;
@@ -15,11 +16,11 @@ import java.util.*;
 import static com.appdoggaebi.megaliferootback.contract.domain.entity.QCollectionNumberManagement.collectionNumberManagement;
 import static com.appdoggaebi.megaliferootback.contract.domain.entity.QCollectionNumberManagement2.collectionNumberManagement2;
 import static com.appdoggaebi.megaliferootback.contract.domain.entity.QContractMaster.contractMaster;
+import static com.appdoggaebi.megaliferootback.system.domain.entity.QSyClosingEmployeeMaster.syClosingEmployeeMaster;
 
 /**
  * 계약마스터 QueryDSL Repository
- * — MSSQL 2100 파라미터 제한 대응: 청크 분할
- * — composite key 중복 제거: insuranceCompanyCode + "|" + policyNumber
+ * — 조직필터: SY_마감_사원마스터 서브쿼리 방식 (점포코드 수십개 → DB 서브쿼리 1회)
  */
 @Slf4j
 @Repository
@@ -36,7 +37,8 @@ public class ContractMasterQdslRepository {
     // ======================== 메인 조회 ========================
 
     /**
-     * 계약마스터 목록 조회 (통합) — null 파라미터는 조건에서 제외, orgEmployeeCodes는 자동 청크 분할
+     * 계약마스터 목록 조회 (통합) — null 파라미터는 조건에서 제외
+     * 조직필터: orgStoreCodes(BFS 하위 점포코드) + latestMonth → DB 서브쿼리 1회
      */
     public List<ContractMaster> search(
             String insuranceCompanyCode, String policyNumber,
@@ -46,7 +48,7 @@ public class ContractMasterQdslRepository {
             String contractType, String insuranceTypeCode, String productGroup,
             String collectionStatus, String contractTransferType,
             String lastPaymentMonthFrom, String lastPaymentMonthTo,
-            String managementMode, Set<String> orgEmployeeCodes, int chunkSize) {
+            String managementMode, Collection<String> orgStoreCodes, String latestMonth) {
 
         BooleanBuilder base = new BooleanBuilder()
                 .and(checkInsuranceCompanyCode(insuranceCompanyCode))
@@ -64,7 +66,16 @@ public class ContractMasterQdslRepository {
                 .and(checkContractTransferType(contractTransferType))
                 .and(checkLastPaymentMonthRange(lastPaymentMonthFrom, lastPaymentMonthTo));
 
-        return executeChunkedSearch(base, orgEmployeeCodes, managementMode, chunkSize);
+        applyOrgSubquery(base, orgStoreCodes, latestMonth, managementMode);
+
+        long t0 = System.currentTimeMillis();
+        List<ContractMaster> result = queryFactory.selectFrom(contractMaster)
+                .where(base).fetch();
+        log.info("[PERF-CM-QDsl] search(서브쿼리): {}ms, 점포{}개, {}건, mode={}",
+                System.currentTimeMillis() - t0,
+                orgStoreCodes != null ? orgStoreCodes.size() : 0,
+                result.size(), managementMode);
+        return result;
     }
 
     /**
@@ -75,7 +86,7 @@ public class ContractMasterQdslRepository {
             String policyNumber, String contractMonthFrom, String contractMonthTo,
             String lastPaymentMonthFrom, String lastPaymentMonthTo,
             String contractorName, String insuredName, String employeeCode,
-            Set<String> orgEmployeeCodes) {
+            Collection<String> orgStoreCodes, String latestMonth) {
 
         BooleanBuilder base = new BooleanBuilder()
                 .and(checkInsuranceCompanyCode(insuranceCompanyCode))
@@ -89,7 +100,16 @@ public class ContractMasterQdslRepository {
         base.and(overdueLapsedViewConditions());
 
         // 미유지: 수금사원코드만 사용 → managementMode="1"
-        return executeChunkedSearch(base, orgEmployeeCodes, "1", 2000);
+        applyOrgSubquery(base, orgStoreCodes, latestMonth, "1");
+
+        long t0 = System.currentTimeMillis();
+        List<ContractMaster> result = queryFactory.selectFrom(contractMaster)
+                .where(base).fetch();
+        log.info("[PERF-CM-QDsl] searchOverdueLapsed(서브쿼리): {}ms, 점포{}개, {}건",
+                System.currentTimeMillis() - t0,
+                orgStoreCodes != null ? orgStoreCodes.size() : 0,
+                result.size());
+        return result;
     }
 
     // ======================== 단건 조회 / 저장 ========================
@@ -137,6 +157,30 @@ public class ContractMasterQdslRepository {
                 .where(collectionNumberManagement2.insuranceCompanyCode.isNotNull(),
                        collectionNumberManagement2.insuranceCompanyName.isNotNull())
                 .fetch();
+    }
+
+    // ── 조직필터 서브쿼리 (공통) ──
+
+    /**
+     * 조직 필터 서브쿼리 적용 — orgStoreCodes(BFS 하위 점포코드) + latestMonth
+     * WHERE 사원코드 IN (SELECT 사원코드 FROM SY_마감_사원마스터 WHERE 업적년월=:latestMonth AND 직상점포코드 IN (:orgStoreCodes))
+     */
+    private void applyOrgSubquery(BooleanBuilder base, Collection<String> orgStoreCodes, String latestMonth, String managementMode) {
+        if (orgStoreCodes == null || orgStoreCodes.isEmpty()) return;
+
+        var subquery = JPAExpressions.select(syClosingEmployeeMaster.employeeCode)
+                .from(syClosingEmployeeMaster)
+                .where(syClosingEmployeeMaster.performanceMonth.eq(latestMonth)
+                        .and(syClosingEmployeeMaster.directStoreCode.in(orgStoreCodes)));
+
+        if ("2".equals(managementMode)) {
+            base.and(contractMaster.recruitEmployeeCode.in(subquery));
+        } else if ("1".equals(managementMode)) {
+            base.and(contractMaster.collectionEmployeeCode.in(subquery));
+        } else {
+            base.and(contractMaster.collectionEmployeeCode.in(subquery)
+                    .or(contractMaster.recruitEmployeeCode.in(subquery)));
+        }
     }
 
     // ── BooleanExpression (private, null -> skip) ──
@@ -277,74 +321,5 @@ public class ContractMasterQdslRepository {
                 .or(contractMaster.contractDate.isNotNull().and(contractMaster.contractDate.ne("")))
         );
         return b;
-    }
-
-    // ── private 청크 실행 ──
-
-    private List<ContractMaster> executeChunkedSearch(
-            BooleanBuilder baseConditions,
-            Set<String> orgEmployeeCodes,
-            String managementMode,
-            int chunkSize) {
-
-        long t0 = System.currentTimeMillis();
-
-        // 조직필터 없음 → 단일 쿼리
-        if (orgEmployeeCodes == null) {
-            List<ContractMaster> result = queryFactory
-                    .selectFrom(contractMaster)
-                    .where(baseConditions)
-                    .fetch();
-            log.info("[PERF-CM-QDsl] search 조직필터없음: {}ms, {}건",
-                    System.currentTimeMillis() - t0, result.size());
-            return result;
-        }
-        if (orgEmployeeCodes.isEmpty()) {
-            return Collections.emptyList();
-        }
-
-        // IN절 청크 분할 (MSSQL 2100 제한)
-        List<String> codeList = new ArrayList<>(orgEmployeeCodes);
-        LinkedHashMap<String, ContractMaster> merged = new LinkedHashMap<>();
-        int chunkCount = 0;
-
-        // Hibernate persistence context clear + read-only mode
-        em.clear();
-        org.hibernate.Session session = em.unwrap(org.hibernate.Session.class);
-        session.setDefaultReadOnly(true);
-
-        // OR 모드: 수금+모집 양쪽 IN → 파라미터 2배이므로 청크 절반
-        int effectiveChunkSize = ("1".equals(managementMode) || "2".equals(managementMode))
-                ? chunkSize : Math.min(chunkSize, 1000);
-
-        for (int i = 0; i < codeList.size(); i += effectiveChunkSize) {
-            List<String> chunk = codeList.subList(i, Math.min(i + effectiveChunkSize, codeList.size()));
-            long ct0 = System.currentTimeMillis();
-
-            BooleanExpression orgCondition;
-            if ("2".equals(managementMode)) {
-                orgCondition = contractMaster.recruitEmployeeCode.in(chunk);
-            } else if ("1".equals(managementMode)) {
-                orgCondition = contractMaster.collectionEmployeeCode.in(chunk);
-            } else {
-                orgCondition = contractMaster.collectionEmployeeCode.in(chunk)
-                        .or(contractMaster.recruitEmployeeCode.in(chunk));
-            }
-
-            queryFactory.selectFrom(contractMaster)
-                    .where(baseConditions, orgCondition)
-                    .fetch()
-                    .forEach(c -> {
-                        String key = c.getInsuranceCompanyCode() + "|" + c.getPolicyNumber();
-                        merged.putIfAbsent(key, c);
-                    });
-            chunkCount++;
-            log.info("[PERF-CM-QDsl] chunk#{} {}건 mode={}: {}ms",
-                    chunkCount, chunk.size(), managementMode, System.currentTimeMillis() - ct0);
-        }
-
-        log.info("[PERF-CM-QDsl] 전체: {}ms, {}청크, {}건, mode={}",
-                System.currentTimeMillis() - t0, chunkCount, merged.size(), managementMode);
-        return new ArrayList<>(merged.values());
     }
 }
