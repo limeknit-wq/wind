@@ -263,38 +263,30 @@ public class ContractService {
             // 사원코드 해석 1회 — CM/GA 공용
             Set<String> orgEmpCodes = getOrgEmpCodes(storeCode, contractDateFrom, contractDateTo, managementMode, includeRetired);
 
-            // 1+2. ContractMaster + ContractMasterGa 병렬 조회
-            TransactionTemplate txTemplate = new TransactionTemplate(transactionManager);
-            txTemplate.setReadOnly(true);
-
-            CompletableFuture<List<ContractMaster>> cmFuture = CompletableFuture.supplyAsync(() ->
-                            txTemplate.execute(status -> contractMasterQdslRepository.search(
-                                    insuranceCompanyCode, policyNumber,
-                                    contractDateFrom, contractDateTo,
-                                    contractStatus, contractorName, insuredName,
-                                    recruitEmployeeCode, collectionEmployeeCode,
-                                    contractType, insuranceTypeCode, productGroup,
-                                    collectionStatus, contractTransferType,
-                                    lastPaymentMonthFrom, lastPaymentMonthTo,
-                                    managementMode, orgEmpCodes, 2000)),
-                    parallelQueryExecutor);
-
-            CompletableFuture<List<ContractMasterGa>> gaFuture = CompletableFuture.supplyAsync(() ->
-                            txTemplate.execute(status -> contractMasterGaQueryRepository.search(
-                                    insuranceCompanyCode, policyNumber,
-                                    contractDateFrom, contractDateTo,
-                                    contractStatus, contractorName, insuredName,
-                                    recruitEmployeeCode, collectionEmployeeCode,
-                                    contractType, insuranceTypeCode, productGroup,
-                                    null, managementMode, orgEmpCodes, false)),
-                    parallelQueryExecutor);
-
-            List<ContractMaster> allResults = cmFuture.join();
-            List<ContractMasterGa> gaResults = gaFuture.join();
-
+            // 1. ContractMaster 조회
+            List<ContractMaster> allResults = contractMasterQdslRepository.search(
+                    insuranceCompanyCode, policyNumber,
+                    contractDateFrom, contractDateTo,
+                    contractStatus, contractorName, insuredName,
+                    recruitEmployeeCode, collectionEmployeeCode,
+                    contractType, insuranceTypeCode, productGroup,
+                    collectionStatus, contractTransferType,
+                    lastPaymentMonthFrom, lastPaymentMonthTo,
+                    managementMode, orgEmpCodes, 500);
             long t1 = System.currentTimeMillis();
-            log.info("[PERF] searchContractsAll+GaAll 병렬: {}ms, CM={}건, GA={}건",
-                    t1 - t0, allResults.size(), gaResults.size());
+            log.info("[PERF] searchContractsAll(CM): {}ms, {}건", t1 - t0, allResults.size());
+
+            // 2. ContractMasterGa 조회
+            List<ContractMasterGa> gaResults = contractMasterGaQueryRepository.search(
+                    insuranceCompanyCode, policyNumber,
+                    contractDateFrom, contractDateTo,
+                    contractStatus, contractorName, insuredName,
+                    recruitEmployeeCode, collectionEmployeeCode,
+                    contractType, insuranceTypeCode, productGroup,
+                    null, managementMode, orgEmpCodes, false);
+            long t2 = System.currentTimeMillis();
+            log.info("[PERF] searchContractsAll(GA): {}ms, {}건, 합계: {}ms, CM={}건, GA={}건",
+                    t2 - t1, gaResults.size(), t2 - t0, allResults.size(), gaResults.size());
 
             // 3. DTO 변환 + UNION 합침 (ContractMaster 우선, composite key로 중복 제거)
             LinkedHashMap<String, Dto0_ContractMaster> merged = new LinkedHashMap<>();
@@ -315,9 +307,9 @@ public class ContractService {
                     .collect(Collectors.toList());
 
             enrichDtoList(dtoList, contractDateFrom);
-            long t2 = System.currentTimeMillis();
-            log.info("[PERF] enrichDtoList: {}ms, 총 {}건", t2 - t1, dtoList.size());
-            log.info("[PERF] searchContractsResponse 전체: {}ms", t2 - t0);
+            long t3 = System.currentTimeMillis();
+            log.info("[PERF] enrichDtoList: {}ms, 총 {}건", t3 - t2, dtoList.size());
+            log.info("[PERF] searchContractsResponse 전체: {}ms", t3 - t0);
 
             response.setResult(true);
             response.setMessage("조회 성공");

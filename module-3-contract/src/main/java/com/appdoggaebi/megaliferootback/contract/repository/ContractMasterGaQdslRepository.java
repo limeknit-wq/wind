@@ -81,6 +81,11 @@ public class ContractMasterGaQdslRepository {
         LinkedHashMap<Integer, ContractMasterGa> merged = new LinkedHashMap<>();
         int chunkCount = 0;
 
+        // Hibernate persistence context clear + read-only mode
+        em.clear();
+        org.hibernate.Session session = em.unwrap(org.hibernate.Session.class);
+        session.setDefaultReadOnly(true);
+
         // OR 모드: 수금+모집 양쪽 IN → 파라미터 2배이므로 청크 절반
         int effectiveChunkSize = ("1".equals(managementMode) || "2".equals(managementMode))
                 ? CHUNK_SIZE : Math.min(CHUNK_SIZE, 250);
