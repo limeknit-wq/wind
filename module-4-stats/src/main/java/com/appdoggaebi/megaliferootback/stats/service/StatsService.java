@@ -1060,7 +1060,10 @@ public class StatsService {
     private Set<String> getOrgEmpCodesCurrent(String storeCode) {
         if (!StringUtils.hasText(storeCode)) return null;
         Set<String> empCodes = closingDataCacheService.getOrgEmployeeCodes(storeCode, true);
-        return empCodes.isEmpty() ? null : empCodes;
+        if (empCodes.isEmpty()) return null;
+        // Root org 최적화: 전체 사원과 동일한 크기면 IN절 불필요 (전체 스캔이 더 빠름)
+        if (empCodes.size() >= closingDataCacheService.getEmployeeMap().size()) return null;
+        return empCodes;
     }
 
     /**
@@ -1201,7 +1204,13 @@ public class StatsService {
         long t2 = System.currentTimeMillis();
         log.info("[PERF] empCodes: {}ms, {}명", t2 - t0,
                 empCodes != null ? empCodes.size() : 0);
-        List<SyClosingStoreMaster> closingStores = statsQueryRepository.findClosingStores(perfMonth);
+        // closingStores: 캐시 월도와 같으면 인메모리 캐시 사용 (DB 0회)
+        List<SyClosingStoreMaster> closingStores;
+        if (perfMonth.equals(closingDataCacheService.getLatestMonth())) {
+            closingStores = new ArrayList<>(closingDataCacheService.getStoreMap().values());
+        } else {
+            closingStores = statsQueryRepository.findClosingStores(perfMonth);
+        }
         log.info("getPerformanceSummary empCodes: {}, snapshotMap: {}, closingStores: {} (storeCode={}, month={})",
                 empCodes != null ? empCodes.size() : "null(전체)", allClosingMap.size(), closingStores.size(), storeCode, perfMonth);
 
@@ -3217,22 +3226,19 @@ public class StatsService {
         Set<String> empCodes = getOrgEmpCodesCurrent(storeCode);
         // DB 레벨 필터: commissionType='FC', contractDate 범위, insurerType(insurerCode 미지정 시)
         String resolvedInsurerType = StringUtils.hasText(insuranceCompanyCode) ? null : insuranceType;
-        List<CommissionDetailEmployee> details = fetchCommissionDetails(perfMonth, empCodes,
-                StringUtils.hasText(insuranceCompanyCode) ? insuranceCompanyCode : null,
-                from, to, resolvedInsurerType, null);
 
-        // contractDate별 그룹핑
-        return details.stream()
-                .collect(Collectors.groupingBy(d -> d.getContractDate() != null ? d.getContractDate() : ""))
-                .entrySet().stream()
-                .sorted(Map.Entry.comparingByKey())
-                .map(entry -> {
+        // DB-level GROUP BY 집계 — 268K 엔티티 로드 대신 ~31행 반환
+        List<Object[]> aggregated = statsQueryRepository.findDailyReportAggregated(
+                perfMonth, empCodes,
+                StringUtils.hasText(insuranceCompanyCode) ? insuranceCompanyCode : null,
+                from, to, resolvedInsurerType);
+
+        return aggregated.stream()
+                .map(row -> {
                     Map<String, Object> map = new HashMap<>();
-                    map.put("reportDate", entry.getKey());
-                    map.put("totalContracts", countDistinctPolicies(entry.getValue()));
-                    map.put("totalPremium", entry.getValue().stream()
-                            .mapToLong(d -> d.getPaidPremium() != null ? d.getPaidPremium() : 0L)
-                            .sum());
+                    map.put("reportDate", row[0]);
+                    map.put("totalContracts", ((Long) row[1]).intValue());
+                    map.put("totalPremium", row[2] != null ? row[2] : 0L);
                     return map;
                 })
                 .toList();
