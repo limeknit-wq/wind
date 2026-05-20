@@ -75,7 +75,7 @@ export const statsApi = {
 
   // ── 보험사별 순위 (Insurance Ranking) ──
 
-  /** 보험사별 순위 */
+  /** 보험사별 순위 (legacy) */
   getInsuranceRanking: (params?: {
     storeCode?: string;
     performanceMonth?: string;
@@ -85,6 +85,13 @@ export const statsApi = {
     viewType?: string;
     dataSource?: string;
   }) => apiClient.get<InsuranceRanking[]>('/v1/stats/insurance-ranking', { params }),
+
+  /** 보험사별 실적순위 - ContractService 위임, 집계는 프론트 */
+  getInsuranceRankingContracts: (params?: {
+    storeCode?: string;
+    performanceMonth?: string;
+    dataSource?: string;
+  }) => apiClient.get<ContractMaster[]>('/v1/stats/insurance-ranking/contracts', { params }),
 
   // ── 월별 실적 (Monthly Performance) ──
 
