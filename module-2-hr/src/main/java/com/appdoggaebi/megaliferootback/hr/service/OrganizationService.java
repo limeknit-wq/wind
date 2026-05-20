@@ -888,6 +888,12 @@ public class OrganizationService implements OrgFilterService {
     /**
      * 사업단(전산,비품) 목록에 사원명/본부명/지점명 enrichment 추가
      */
+    // HU91 구분상세2 코드 → 표시명 매핑
+    private static final Map<String, String> CATEGORY_DETAIL2_MAP = Map.ofEntries(
+            Map.entry("0", "신규"), Map.entry("1", "교체"), Map.entry("2", "추가"),
+            Map.entry("3", "반납"), Map.entry("4", "폐기"), Map.entry("5", "분실")
+    );
+
     // SY68 항목코드 → 항목명 매핑
     private static final Map<String, String> ITEM_CODE_MAP = Map.ofEntries(
             Map.entry("A", "PC"), Map.entry("B", "모니터"), Map.entry("C", "노트북"),
@@ -949,7 +955,7 @@ public class OrganizationService implements OrgFilterService {
                 map.put("categoryDetail", detailCode);
             }
             map.put("categoryDetailCode", detailCode);
-            map.put("categoryDetail2", item.getCategoryDetail2());
+            map.put("categoryDetail2", CATEGORY_DETAIL2_MAP.getOrDefault(item.getCategoryDetail2(), item.getCategoryDetail2()));
             // 항목: 코드→명칭 변환
             map.put("item", ITEM_CODE_MAP.getOrDefault(item.getItem(), item.getItem()));
             map.put("assetNumber", item.getAssetNumber());
