@@ -28,15 +28,6 @@ fiddler를 이용해서 request, response 정보를 이용해 복구할것이다
 - **구 jar (미사용)**: `/home/ec2-user/app/app.jar` (구 프로젝트 `megalifeback`, 76MB, 3월 9일)
 - **기타 인스턴스**: `beta-vector-db` (52.79.197.220), 무명 (15.164.96.64)
 
-### 개발 시 핫 리로드 (서버 재시작 없이 코드 반영)
-- Spring Boot DevTools가 설정되어 있음 (`app/build.gradle`에 `developmentOnly 'org.springframework.boot:spring-boot-devtools'`)
-- `bootRun`은 처음 한 번만 실행 (서버 띄우기)
-- 코드 수정 후에는 **`./gradlew classes`** 만 실행하면 DevTools가 변경된 class 파일을 감지해서 자동 재시작 (2~3초)
-- `bootRun`을 매번 다시 할 필요 없음
-- 포트 매핑: 프론트 5173↔백엔드 8080, 프론트 5174↔백엔드 8081 (자동 매핑, `src/api/client.ts`)
-
----
-
 ## 자율 작업 가이드 (이 파일만으로 작업 가능하도록)
 
 이 CLAUDE.md를 읽는 것만으로 다음 클로드 세션이 자율적으로 작업할 수 있어야 한다.
@@ -133,8 +124,6 @@ fiddler/
 ### 작업 완료 후 기록
 - 작업한 내용을 `meganet_clone_history/` 해당 모듈 파일에 기록
 - 이 CLAUDE.md에 새로 발견한 필터 규칙/주의사항 추가
-
----
 
 ## 화면 구현 실전 워크플로우 (본사(전산,비품)관리 기준 검증 완료)
 
@@ -387,6 +376,17 @@ orgStore.ts 트리 빌드 수정
 - 계약마스터에 인덱스 추가됨: `idx_계약마스터_수금사원코드`, `idx_계약마스터_모집사원코드`, `idx_계약마스터_계약일자_수금사원`, `idx_계약마스터_계약일자_모집사원`, `idx_계약마스터_최종납입월도`
 - **주의**: 500↔2000 변경 시 반드시 실측 벤치마크로 확인할 것 (MSSQL 쿼리 플랜이 청크 사이즈에 따라 극적으로 달라짐)
 
+### MSSQL JDBC sendStringParametersAsUnicode=false (필수)
+- **MSSQL JDBC 드라이버**는 기본적으로 Java String을 **nvarchar**로 전송함
+- DB 컬럼이 **varchar**인 경우 implicit conversion 발생 → **인덱스 무효화** → 60배 느려짐
+- 예: varchar IN 절 89ms vs nvarchar IN 절 5,396ms (동일 데이터)
+- **해결**: JDBC URL에 `sendStringParametersAsUnicode=false` 추가 → varchar 컬럼에 varchar 파라미터 전달
+- 적용 위치: `app/secrets-app.yml` JDBC URL
+- **영향 범위**: 계약마스터_GA(수금사원코드=varchar), 확인서출력(설계사원코드=varchar) 등 varchar 컬럼 전체
+- **실측 결과**: GA 조회 12.4s → 2.3s, 확인서출력 4.3s → 1.6s
+- **주의**: nvarchar 컬럼(계약마스터.수금사원코드 등)은 원래부터 매칭되므로 영향 없음
+- 새 테이블 작업 시 컬럼이 varchar인지 nvarchar인지 확인 필요 — `sys.columns`에서 `type_name` 체크
+
 ### ⚠️ 필터는 반드시 DB 레벨에서 처리 (원칙)
 - **모든 필터 조건은 기본적으로 DB 쿼리(QueryDSL WHERE절)로 처리한다**
 - Java stream().filter()로 데이터를 전부 메모리에 올린 뒤 걸러내는 방식 금지
@@ -512,23 +512,6 @@ orgStore.ts 트리 빌드 수정
 - 문자열 값: 4바이트 헤더 `00 15 00 [LEN]` + UTF-8 데이터 (빈 문자열 = LEN=0)
 - 열 순서는 ColumnInfo 섹션의 Column 정의 순서와 동일
 
-### 통계 화면 보험료 필드 매핑 규칙
-
-수수료상세_사원(CommissionDetailEmployee) 필드와 MegaNet 통계 화면 컬럼 매핑:
-- **월초보험료(초회보험료)** = `paidPremium` (납입보험료) — 그대로 합산
-- **월납화보험료** = `paidPremium / 납입주기계수` — 계약마스터(ContractMaster.paymentCycle) 조회 필요
-  - 월납: ÷1, 2월납: ÷2, 3월납: ÷3, 6월납: ÷6, 연납: ÷12, 일시납: 0 (제외)
-  - 구현: `StatsService.calcMonthlyNormalized()` + `getPaymentCycleDivisor()`
-- **환산보험료** = `convertedPremium` (DB 환산보험료) — 사업단DATA에서 실제값 사용 확인 (본사DATA에서는 0이었으나 사업단DATA에서 DB값 확인)
-- **총보험료** = 월초보험료와 동일
-- `settlementMonthPremium` (정산월초): 항상 0
-
-### 통계 검증 공통 잔여 차이 (본사DATA, ISR101 기준)
-- **이은경(M430069) ↔ 이호문(M430540)**: 2건/56,545원 귀속 차이 — MegaNet SP 내부 사원 귀속 로직
-- **김미화(M432117)**: 1건/20,000,000원 추가 — MegaNet SP 내부 제외 조건 추정
-- 위 2건 차이는 #1 영업일보, #3 업적총괄, #4 보험사별현황, #6 부문별업적순위에서 동일하게 나타남
-- #5 월별업적현황은 김미화 포함(6건) → 건수/월초 완전일치 (월납화는 일시납=0 처리)
-
 ## Fiddler 검증 완료 목록
 
 ### Fiddler 디렉토리 구조
@@ -548,74 +531,6 @@ orgStore.ts 트리 빌드 수정
 - **계약관리 (module-3-contract)**: `meganet_clone_history/3_contract.md`
 - **통계관리 (module-4-stats)**: `meganet_clone_history/4_statistics.md`
 - **준법감시 (module-7-compliance)**: `meganet_clone_history/7_compliance.md`
-
-## Fiddler 참조 파일 인벤토리
-
-총 158개 파일 (29 txt, 65 saz, 64 png) — 아래는 화면별 매핑
-
-### 1_인사조직 (44 png, 42 saz, 17 txt)
-| 화면 | png | txt | saz | 프론트 페이지 경로 |
-|------|-----|-----|-----|-------------------|
-| 조직(지점코드) 관리 | O | - | O | `2_hr/0_org-basic/` |
-| 조직현황 | O | - | O | `2_hr/0_org-basic/` |
-| 보험사지점코드조회 | O | - | O | `2_hr/0_org-basic/` |
-| 보험사지점코드관리(본사) | O | - | O | `2_hr/0_org-basic/` |
-| 협회_개설,변경,폐점 신청 | O | - | O | `2_hr/0_org-basic/` |
-| 협회_지점현황 | O | - | O | `2_hr/0_org-basic/` |
-| 직무담당 연락망 (사업단/지점) | O×2 | - | O | `2_hr/0_org-basic/` |
-| 보험사전산신청 | O | - | O | `2_hr/1_branch-asset/` |
-| 사업단(전산,비품)관리 | O | - | O | `2_hr/1_branch-asset/` |
-| 후보자등록 | O | - | O | `2_hr/2_candidate/` |
-| 재입사(전출입)신청 | O | - | O | `2_hr/2_candidate/` |
-| 사원정보(관리자) | O | - | O | `2_hr/3_employee/` |
-| 사원정보 | O | - | O | `2_hr/3_employee/` |
-| 사원현황조회 | O | - | O | `2_hr/3_employee/` |
-| 지점별 재적 | O | - | O | `2_hr/3_employee/` |
-| 사용인코드(사업단/보험사/사원) | O×3 | - | O | `2_hr/3_employee/` |
-| 보수교육관리 | O | - | O | `2_hr/3_employee/` |
-| 위촉신청(지점) | O | **O** | O | `2_hr/4_insurance-app/` |
-| 위촉신청관리(사업단,본사) | O | **O** | O | `2_hr/4_insurance-app/` |
-| 보험사해촉신청 | O | **O** | O | `2_hr/4_insurance-app/` |
-| 보험사소속이동신청 | O | **O** | O | `2_hr/4_insurance-app/` |
-| 보험사지점코드신청 | O×2 | **O** | O | `2_hr/4_insurance-app/` |
-| FC인사양식 | O | **O** | O | `2_hr/4_insurance-app/` |
-| 퇴사신청관리 | O | **O** | O | `2_hr/5_resignation/` |
-| 증명서발급관리 | O | **O** | O | `2_hr/6_certificate/` |
-| FC소득신고리스트 | O | **O** | O | `2_hr/6_certificate/` |
-| 서울보증보험관리 | O×3 | **O** | O | `2_hr/7_financial-guarantee/` |
-| 재정보증이력조회 | O | **O** | O | `2_hr/7_financial-guarantee/` |
-| 법원서류관리 | O | **O** | O | `2_hr/7_financial-guarantee/` |
-| 본사(전산,비품)관리 | O | **O** | O | `2_hr/8_office-staff/` |
-| 법인서류신청 | O | **O** | O | `2_hr/9_business-support/` |
-| 사용인감대장 | O×2 | **O** | O | `2_hr/9_business-support/` |
-| 사업단비번관리 | O | **O** | O | `2_hr/9_business-support/` |
-
-### 2_계약관리 (13 png, 15 saz, 0 txt)
-| 화면 | png | txt | saz | 프론트 페이지 경로 |
-|------|-----|-----|-----|-------------------|
-| 신계약 마감조회(전월) | O | - | O | `3_contract/0_contract-hq/` |
-| 계약현황(본사) | O | - | O | `3_contract/0_contract-hq/` |
-| 계약현황 본사(조직) | O | - | O | `3_contract/0_contract-hq/` |
-| 미유지(연체,실효) | O | - | O | `3_contract/0_contract-hq/` |
-| 유지율(확정) | O | - | O | `3_contract/0_contract-hq/` |
-| 유지율(고액) | O | - | O | `3_contract/0_contract-hq/` |
-| 계약등록(사업단) | O | - | O | `3_contract/1_contract-bu/` |
-| 계약현황 사업단(조직) | O | - | O | `3_contract/1_contract-bu/` |
-| 계약간편등록(사업단) | O | - | O | `3_contract/1_contract-bu/` |
-| 쉐어현황 | O | - | O | `3_contract/1_contract-bu/` |
-| 확인서출력 | O | - | O | `3_contract/2_product-compare/` |
-| 수금이관 조회 | O | - | O | `3_contract/3_collection-transfer/` |
-
-### 3_통계관리 (12 png, 8 saz, 12 txt)
-본사DATA와 사업단DATA 각각 동일 6개 화면
-| 화면 | png | txt | saz | 프론트 페이지 경로 |
-|------|-----|-----|-----|-------------------|
-| 영업일보(인별,조직) | O×2 | **O×2** | O | `4_stats/` |
-| 보험사별 실적순위 | O×2 | **O×2** | O | `4_stats/` |
-| 업적총괄 | O×2 | **O×2** | O | `4_stats/` |
-| 보험사별현황 | O×2 | **O×2** | O | `4_stats/` |
-| 월별업적현황 | O×2 | **O×2** | O | `4_stats/` |
-| 부문별업적순위 | O×2 | **O×2** | O | `4_stats/` |
 
 ### 프론트↔Fiddler 매핑 규칙
 - 프론트 `src/pages/` 번호 = Fiddler 디렉토리 번호와 1칸 차이
@@ -650,19 +565,6 @@ orgStore.ts 트리 빌드 수정
 
 원본: `xadl/source/{Domain}/*.xfdl` (459개) + typedef.xml + globalvars.xml + MegaNet.xadl
 
-### 재실행 (xadl 추출 갱신 시)
-
-```powershell
-# Windows
-$py = "C:\Users\SBT\AppData\Local\Programs\Python\Python312\python.exe"
-& $py xadl/parse_xadl.py xadl/source xadl/analysis    # API/Dataset/Script
-& $py xadl/extract_all.py                              # UI 요소 (label/control/grid 등)
-& $py xadl/translate_diff.py                           # 갭 리포트
-& $py xadl/generate_blueprints.py                      # 화면별 blueprint
-```
-
-Mac은 `python3`. `xadl/analysis/` 디렉토리는 환경 간 git 동기화 필수.
-
 ### 특이사항
 
 - **transaction wrapper** = `fsp_callService(svcID, url, inDs, outDs, args, callback, async)` — XPlatform `transaction()`의 프로젝트 래퍼. svcID/url 거의 빈 값 (서버가 form context로 자동 결정).
@@ -672,7 +574,6 @@ Mac은 `python3`. `xadl/analysis/` 디렉토리는 환경 간 git 동기화 필�
 - **자동화 한계**: Service 메서드 본문 / 저장 프로시저 동작은 xadl로 못 얻음 → fiddler+DB 그대로 필요.
 
 ### 환경
-
 - xadl 분석은 **Windows** (`C:\Users\SBT\Desktop\megalife\megalife-back`)에서 진행됨
 - 실제 코드 작업은 **Mac** (`/Users/kimkinam/Desktop/megalife/megalife-{back,front}`)
 
@@ -777,7 +678,7 @@ Mac은 `python3`. `xadl/analysis/` 디렉토리는 환경 간 git 동기화 필�
 - 프론트 변경 불필요 (동일 API 응답 구조)
 
 ### 기존 테이블과의 차이
-- 본부코드: 기존=회사루트(0000000010), 메가넷=실제본부(0000000036)
+- 본부코드: 메가넷=실제본부(0000000036)
 - 환수수수료: 기존에만 있음 (메가넷 API에서 미제공)
 - 부가세, 기타건수, 비고: 기존에만 있으나 전부 0/빈값
 - 사원명, 본부명 등 조직명: 메가넷에만 있음 (JOIN 불필요)
@@ -796,82 +697,41 @@ Mac은 `python3`. `xadl/analysis/` 디렉토리는 환경 간 git 동기화 필�
 - 최신 월도 조회: `SELECT MAX(업적년월) FROM SY_마감_사원마스터` → 현재 202604
 
 
-### repository QueryDsl 리팩토링 원칙
-- 프론트에서 stream().filter로 필터링하는것은 절대 있게 해서는안되고 무조건 db에서 sql을 통해서 필터링해온다
-- 기본함수를 최대한 search 하나만 쓴다.
-- 나머지는 모두 BooleanExpression 통해서 and를 통해서 search에 결합한다.
-- 그외에 다른 Service 함수는 최소화한다. 
-- 리팩토링이 끝나면 기존과 똑같이 동작하는지 확인한다.(실제 함수 호출)
-- 최대한 QueryDsl repository의 and조건을 활용해서 service의 로직은 최소화한다. 
-- 쿼리 최적화: 수금+설계 2번 쿼리 → OR 1번 쿼리로 라운드트립 절반
+### QueryDSL Repository 리팩토링 원칙
+- 모든 필터는 DB WHERE절에서 처리 (stream().filter() 금지, MSSQL IN 2100 제한 예외만 허용)
+- Repository는 `search()` 하나를 메인으로, 나머지 필터는 `BooleanExpression`으로 조합
+- Service 로직 최소화 — QueryDSL에서 최대한 처리
+- 수금+모집 2번 쿼리 → OR 1번 쿼리로 라운드트립 절반
+- 리팩토링 후 반드시 기존과 동일 결과 검증 (실제 API 호출)
 
-
-**캐싱 대상 (앱 시작 시 @PostConstruct)**:
+### 캐싱 대상 (앱 시작 시 @PostConstruct)
 - `SY_마감_점포마스터` 최신 월도 전체 → `Map<점포코드, 점포정보>` (~6,000건, ~2MB)
 - `SY_마감_사원마스터` 최신 월도 전체 → `Map<사원코드, 사원정보>` (~38,000건, ~15MB)
 - 부모→자식 관계맵 → `Map<점포코드, List<자식점포코드>>` (BFS용)
 - 점포→소속사원 관계맵 → `Map<점포코드, Set<사원코드>>` (조직필터용)
 
-**제공 메서드**:
-- `getStoreName(code)` → 점포명
-- `getEmployeeName(code)` → 사원명
-- `getOrgInfo(empCode)` → {사업단명, 본부명, 지점명, 센터명, 팀명}
-- `getChildStoreCodes(storeCode)` → 하위 점포코드 Set (인메모리 BFS)
-- `getEmployeeCodes(storeCode)` → 하위 조직 소속 사원코드 Set
-- `getEmployeeCodes(storeCode, includeRetired)` → 퇴직 포함/제외
+### 캐싱 최적화 리팩토링 계획
+- 계약 조회 시 과거 스냅샷 불필요 — 최신 스냅샷 + includeRetired=true로 전체 사원코드 조회 가능
+- 수금사원코드는 현재 재직 사원이 물려받으므로 최신 스냅샷만으로 충분
+- 과거 스냅샷 조회 로직 제거 → 코드 단순화
 
-**현재 매 API마다 반복되는 DB 조회 → 캐시 대체 대상**:
-- `syClosingStoreMasterRepository.search(latestMonth)` → 매번 6,000건 로드
-- `syClosingEmployeeMasterRepository.search(...)` → 매번 수만건 로드
-- `employeeRepository.findByEmployeeCodeIn(empCodes)` → enrichment 사원명 조회
-- `storeMasterRepository.findAllById(storeCodes)` → enrichment 점포명 조회
-- `OrganizationService.findDescendantStoreCodes()` → BFS 조직 탐색
+### 작업 검증 절차 (백엔드 + 필터 통합)
 
-**갱신**: 마감 데이터 변경 시(월 1회) `refresh()` 호출 또는 스케줄링
+**1. 필터 파라미터 체인 검증**
+- 블루프린트(xadl) ds_input ↔ 프론트 fetchData params ↔ 백엔드 Controller/Service/Repository 전달 체인 매칭 확인
+- 프론트에만 있고 API로 안 보내는 필터, 백엔드에서 null로 무시하는 필터 점검
+- 미구현 필터는 각 모듈 디렉토리 내부 txt/png 파일로 확인 (`module-{2~9}-*/`)
 
-**적용 범위**: module-3-contract, module-4-stats, module-5-commission, module-7-compliance, module-8-auto 전체
+**2. MegaNet 서버 비교 검증**
+- SAZ 바이너리의 필터값을 변경하며 `mega.megafn.com:4050`에 직접 요청
+- Local API 동일 조건 결과와 건수 비교
+- 날짜 범위를 점진적으로 변경하며 검증 (1개월, 6개월, 12개월, 2023~2025년)
 
-**백엔드 기능 테스트**
-1. 리팩토링 규칙에 맞는지 확인
-2. fiddler에 있는 필터조건으로 조회
-3. fiddler에 있는 조건이 아닌 다른조건으로 조회
-4. 조회시 쿼리 중복이나 최적회될 수 있는 부분들 체크
-5. 기존 코드와 똑같이 결과가 나오는지 확인
-6. 확인해서 기존 코드가 충분하면 굳이 변경 X
-7. 시간 단축여부 가능여부 확인
-8. 블루프린트(xadl) ds_input 파라미터 ↔ 프론트 fetchData params ↔ 백엔드 Controller/Service/Repository 전달 체인 매칭 확인 (프론트에만 있고 API로 안 보내는 필터, 백엔드에서 null로 무시하는 필터 점검)
-9. SAZ 바이너리의 필터값(날짜 등)을 변경하며 mega.megafn.com:4050에 직접 요청 → Local API 동일 조건 결과와 건수 비교 — 날짜 범위를 점진적으로 넓혀가며 차이 추세로 로직 정합성 검증
+**3. 성능 확인**
+- 쿼리 중복/최적화 가능 여부 체크, index 필요 여부 확인
+- stream.filter()가 프론트/백엔드에 있으면 DB 레벨로 이동
+- 기존 코드가 충분하면 변경하지 않음
 
-**필터 기능 테스트**
-1. 현재 구현되어 있는 필터가 파라미터로 front에 구현되어 있는지 확인(특히 블루 프린트와 매칭!!!)
-2. 만약 미구현되어 있으면 /Users/kimkinam/Desktop/megalife/megalife_back/module 디렉토리에서 png파일 ocr해서 직접 확인  
-3. /Users/kimkinam/Desktop/megalife/megalife_back/module-2-hr
-   /Users/kimkinam/Desktop/megalife/megalife_back/module-3-contract
-   /Users/kimkinam/Desktop/megalife/megalife_back/module-4-stats
-   /Users/kimkinam/Desktop/megalife/megalife_back/module-5-commission
-   /Users/kimkinam/Desktop/megalife/megalife_back/module-6-accounting
-   /Users/kimkinam/Desktop/megalife/megalife_back/module-7-compliance
-   /Users/kimkinam/Desktop/megalife/megalife_back/module-8-auto
-   /Users/kimkinam/Desktop/megalife/megalife_back/module-9-system 
-   여기 내부의 txt파일에 필터 목록이 있는 경우가 있음 그거 활용해서 작업하도록ㅇ
-4. 백엔드에 해당 파라미터가 controller, service, repository에 제대로 구현되어 있는지 확인
-5. 실제 기능 동작 확인
-6. 검증하지 않은 필터가 있는경우 saz, blueprint 에 있는 request 정보를 이용해서
-   megant에 직접 서버요청을 해서 local과 meganet의 결과를 비교할것, baseurl이 mega.megafn.com:4050
-7. 속도가 오래걸리는 지 확인(index 생성 필요여부, stream.filter() 로 프론트에서 구현되어 있는지)
-8. 개선 가능한 부분 개선 
-9. 블루프린트(xadl) ds_input 파라미터 ↔ 프론트 fetchData params ↔ 백엔드 Controller/Service/Repository 전달 체인 매칭 확인 (프론트에만 있고 API로 안 보내는 필터, 백엔드에서 null로 무시하는 필터 점검)
-10. SAZ 바이너리의 필터값(날짜 등)을 변경하며 mega.megafn.com:4050에 직접 요청 → Local API 동일 조건 결과와 건수 비교 — 날짜 범위를 점진적으로 넓혀가며 차이 추세로 로직 정합성 검증
-    조직필터 스냅샷: 시작월도만 사용 → 날짜 범위 전체 월도의 사원 합집합 사용으로 변경 
-    점포 미배정 사원 누락: directStoreCode가 빈값인 사원이 조직 조회에서 빠짐 → 빈값 사원도 포함     
-    (전체 모듈 공통 적용)
-11. 현재의 필터에서 시간범위를 다르게 하며(메가넷 서버에 요청하여 baseurl mega.megafn.com:4050,saz파일에서 request 정보 참고) 현재 로직이 더 확실하게 맞는지 검증해봐(1개월 6개월 12개월, 2023년, 2024년 2025년)
-
-**캐싱 최적화 리팩토링 계획**
-1. 계약관련 데이터를 조회함에 있어서 과거 직원의 스냅샷을 사용할 필요가 없다.
-2. 왜냐하면 최신 스냅샷에서 includeRetired = true를 하고 getEmpOrgCodes하게 되면 
-3. 계약마스터 데이터는 어차피 수금사원코드에서 현재 재직중인 사원이 물려받았기 때문에 다 조회가 된다.
-4. 그래서 과거 스냅샷에서 사원코들 받아오는 것을 없애면 코드를 훨씬 단순화 시킬 수 있다. 
-5. saz과 데이터 비교하며 검증
-6. 현재의 필터에서 시간범위를 다르게 하며(메가넷 서버에 요청하여 baseurl mega.megafn.com:4050,saz파일에서 request 정보 참고) 현재 로직이 더 확실하게 맞는지 검증해봐(1개월 6개월 12개월, 2023년, 2024년 2025년)
-7. 시간단축여부 검토 
+**4. 조직필터 주의사항**
+- 조직필터 스냅샷: 시작월도만 사용 → 날짜 범위 전체 월도의 사원 합집합 사용으로 변경
+- 점포 미배정 사원 누락: directStoreCode 빈값 사원도 포함 (전체 모듈 공통 적용)

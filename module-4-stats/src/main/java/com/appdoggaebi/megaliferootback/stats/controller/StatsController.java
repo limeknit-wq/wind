@@ -1,13 +1,21 @@
 package com.appdoggaebi.megaliferootback.stats.controller;
 
+import com.appdoggaebi.megaliferootback.contract.domain.dto.Dto0_ContractMaster;
+import com.appdoggaebi.megaliferootback.contract.domain.response.ResponseContractMasterPage;
+import com.appdoggaebi.megaliferootback.contract.service.ContractService;
 import com.appdoggaebi.megaliferootback.stats.domain.response.*;
 import com.appdoggaebi.megaliferootback.stats.service.StatsService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.Collections;
+import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
@@ -16,6 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class StatsController {
 
     private final StatsService statsService;
+    private final ContractService contractService;
 
     /**
      * 영업일보 (본사/사업단) - Daily sales report (legacy)
@@ -34,70 +43,62 @@ public class StatsController {
     }
 
     /**
-     * 마감현황 - 영업일보(인별)
+     * 영업일보(인별,조직) - ContractService 위임, 집계는 프론트에서 처리
+     * bonsa(본사DATA) → managementMode='1'(수금사원), saeobdan(사업단DATA) → managementMode='2'(모집사원)
      */
-    @GetMapping("/daily-report/by-person")
-    public ResponseDailyReportByPersonPage getDailyReportByPerson(
+    @GetMapping("/daily-report/contracts")
+    public List<Dto0_ContractMaster> getDailyReportContracts(
             @RequestParam(required = false) String storeCode,
             @RequestParam(required = false) String contractDateFrom,
             @RequestParam(required = false) String contractDateTo,
-            @RequestParam(required = false) String paymentMethod,
-            @RequestParam(required = false) String orgLevel,
             @RequestParam(required = false) String contractType,
             @RequestParam(required = false) String insurerType,
             @RequestParam(required = false) String insurerCode,
-            @RequestParam(required = false) String employeeName,
+            @RequestParam(required = false) String paymentMethod,
             @RequestParam(required = false) String employeeCode,
-            @RequestParam(required = false) String includeSubOrg,
             @RequestParam(required = false) String dataSource) {
 
-        return statsService.getDailyReportByPersonResponse(
-                storeCode, contractDateFrom, contractDateTo, paymentMethod, orgLevel,
-                contractType, insurerType, insurerCode, employeeName, employeeCode, includeSubOrg, dataSource);
-    }
+        // 수금사원(1) 고정
+        String managementMode = "1";
 
-    /**
-     * 마감현황 - 영업일보(조직)
-     */
-    @GetMapping("/daily-report/by-org")
-    public ResponseDailyReportByOrgPage getDailyReportByOrg(
-            @RequestParam(required = false) String storeCode,
-            @RequestParam(required = false) String contractDateFrom,
-            @RequestParam(required = false) String contractDateTo,
-            @RequestParam(required = false) String paymentMethod,
-            @RequestParam(required = false) String orgLevel,
-            @RequestParam(required = false) String contractType,
-            @RequestParam(required = false) String insurerType,
-            @RequestParam(required = false) String insurerCode,
-            @RequestParam(required = false) String employeeName,
-            @RequestParam(required = false) String employeeCode,
-            @RequestParam(required = false) String includeSubOrg,
-            @RequestParam(required = false) String dataSource) {
+        // insurerType → insurerCode prefix 변환 (생보=ISR1, 손보=ISR2)
+        String resolvedInsurerCode = insurerCode;
+        if ((resolvedInsurerCode == null || resolvedInsurerCode.isEmpty()) && insurerType != null) {
+            if ("생보".equals(insurerType)) resolvedInsurerCode = "ISR1";
+            else if ("손보".equals(insurerType)) resolvedInsurerCode = "ISR2";
+        }
 
-        return statsService.getDailyReportByOrgResponse(
-                storeCode, contractDateFrom, contractDateTo, paymentMethod, orgLevel,
-                contractType, insurerType, insurerCode, employeeName, employeeCode, includeSubOrg, dataSource);
-    }
+        // employeeCode → 본사DATA=수금사원, 사업단DATA=모집사원
+        String recruitEmpCode = "saeobdan".equals(dataSource) ? employeeCode : null;
+        String collectionEmpCode = "saeobdan".equals(dataSource) ? null : employeeCode;
 
-    /**
-     * 마감현황 - 영업일보 상세(하단 테이블)
-     */
-    @GetMapping("/daily-report/detail")
-    public ResponseDailyReportDetailPage getDailyReportDetail(
-            @RequestParam(required = false) String storeCode,
-            @RequestParam(required = false) String contractDateFrom,
-            @RequestParam(required = false) String contractDateTo,
-            @RequestParam(required = false) String paymentMethod,
-            @RequestParam(required = false) String contractType,
-            @RequestParam(required = false) String insurerType,
-            @RequestParam(required = false) String insurerCode,
-            @RequestParam(required = false) String employeeName,
-            @RequestParam(required = false) String employeeCode,
-            @RequestParam(required = false) String includeSubOrg) {
+        Pageable pageable = PageRequest.of(0, Integer.MAX_VALUE);
 
-        return statsService.getDailyReportDetailResponse(
-                storeCode, contractDateFrom, contractDateTo, paymentMethod,
-                contractType, insurerType, insurerCode, employeeName, employeeCode, includeSubOrg);
+        ResponseContractMasterPage resp = contractService.searchContractsResponse(
+                resolvedInsurerCode,    // insuranceCompanyCode
+                null,                   // policyNumber
+                contractDateFrom,       // contractDateFrom
+                contractDateTo,         // contractDateTo
+                "C01",                  // contractStatus (유지 계약만)
+                null,                   // contractorName
+                null,                   // insuredName
+                recruitEmpCode,         // recruitEmployeeCode
+                collectionEmpCode,      // collectionEmployeeCode
+                contractType,           // contractType (장기/일반)
+                null,                   // insuranceTypeCode
+                null,                   // productGroup
+                storeCode,              // storeCode
+                null,                   // collectionStatus
+                null,                   // contractTransferType
+                paymentMethod,          // paymentMethod
+                null,                   // lastPaymentMonthFrom
+                null,                   // lastPaymentMonthTo
+                managementMode,         // managementMode
+                null,                   // employeeStatus
+                false,                  // includeClosedDismissed
+                pageable);
+
+        return resp.getContent() != null ? resp.getContent() : Collections.emptyList();
     }
 
     /**

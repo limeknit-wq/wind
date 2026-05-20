@@ -315,7 +315,8 @@ public class ContractService {
                     })
                     .collect(Collectors.toList());
 
-            enrichDtoList(dtoList, contractDateFrom);
+            boolean useRecruitForOrg = "2".equals(managementMode);
+            enrichDtoList(dtoList, contractDateFrom, useRecruitForOrg);
             long t3 = System.currentTimeMillis();
             log.info("[PERF] enrichDtoList: {}ms, 총 {}건", t3 - t2, dtoList.size());
             log.info("[PERF] searchContractsResponse 전체: {}ms", t3 - t0);
@@ -531,7 +532,7 @@ public class ContractService {
     /**
      * Dto0_ContractMaster 리스트에 사원명, 보험사명, 조직계층을 일괄 설정 (JOIN-like enrichment)
      */
-    private void enrichDtoList(List<Dto0_ContractMaster> dtoList, String contractDateFrom) {
+    private void enrichDtoList(List<Dto0_ContractMaster> dtoList, String contractDateFrom, boolean useRecruitForOrg) {
         if (dtoList == null || dtoList.isEmpty()) return;
         long enrichT0 = System.currentTimeMillis();
 
@@ -566,8 +567,9 @@ public class ContractService {
             // 보험사명
             dto.setInsuranceCompanyName(getInsuranceCompanyName(insuranceNameMap, dto.getInsuranceCompanyCode()));
 
-            // 조직계층 (인메모리 캐시 — 모집사원 기준)
-            SyClosingEmployeeMaster ce = closingDataCacheService.getEmployee(dto.getRecruitEmployeeCode());
+            // 조직계층 (인메모리 캐시 — 기본 수금사원, useRecruitForOrg=true면 모집사원 기준)
+            String orgEmpCode = useRecruitForOrg ? dto.getRecruitEmployeeCode() : dto.getCollectionEmployeeCode();
+            SyClosingEmployeeMaster ce = closingDataCacheService.getEmployee(orgEmpCode);
             if (ce != null) {
                 dto.setBusinessUnitName(ce.getBusinessUnitName());
                 dto.setHeadquartersName(ce.getHeadquartersName());
