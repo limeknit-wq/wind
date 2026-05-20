@@ -38,7 +38,7 @@ public class StatsQueryRepository {
 
     /** 소형 테이블 (마감스냅샷, Employee 등) — 라운드트립 최소화 */
     private static final int CHUNK_SIZE = 2000;
-    /** 계약마스터 대형 테이블 — 업적총괄/보험사별현황 청크 분할용 */
+    /** 계약마스터 대형 테이블 — 라운드트립 최소화 (500일 때 더 느림 확인) */
     private static final int CM_CHUNK_SIZE = 2000;
     private static final List<String> RANKING_PAYMENT_CYCLES = List.of("월납", "6월납", "연납", "년납");
     private static final List<String> EXCLUDED_STATUSES = List.of("C02", "C04", "C09", "C11");
@@ -61,9 +61,9 @@ public class StatsQueryRepository {
     public List<ContractMaster> findContractsForPerformance(
             Set<String> empCodes, String dateFrom, String dateTo, String insurerCode) {
 
-        // REPLACE() 대신 between 직접 비교 → 복합 인덱스 (계약일자, 사원코드) 활용
-        String cleanFrom = dateFrom != null ? dateFrom.replace("-", "") : null;
-        String cleanTo = dateTo != null ? dateTo.replace("-", "") : null;
+        // YYYYMM → YYYYMMDD 패딩 + between 직접 비교 → 복합 인덱스 활용
+        String cleanFrom = padDateFrom(dateFrom);
+        String cleanTo = padDateTo(dateTo);
 
         BooleanBuilder base = new BooleanBuilder()
                 .and(cmInsurerEq(insurerCode));
@@ -94,8 +94,8 @@ public class StatsQueryRepository {
             String insurerType, String contractStatus, String productType,
             String paymentCycle, String employeeCode) {
 
-        String cleanFrom = dateFrom != null ? dateFrom.replace("-", "") : null;
-        String cleanTo = dateTo != null ? dateTo.replace("-", "") : null;
+        String cleanFrom = padDateFrom(dateFrom);
+        String cleanTo = padDateTo(dateTo);
 
         BooleanBuilder base = new BooleanBuilder()
                 .and(cmInsurerEq(insurerCode))
@@ -140,7 +140,7 @@ public class StatsQueryRepository {
             Set<String> empCodes, String dateFrom, String dateTo, String insurerCode) {
 
         BooleanBuilder base = new BooleanBuilder()
-                .and(contractMaster.contractDate.between(dateFrom, dateTo))
+                .and(contractMaster.contractDate.between(padDateFrom(dateFrom), padDateTo(dateTo)))
                 .and(contractMaster.paymentCycle.in(RANKING_PAYMENT_CYCLES))
                 .and(cmInsurerEq(insurerCode));
 
@@ -158,7 +158,7 @@ public class StatsQueryRepository {
             String insurerCode, String insurerType, String productType) {
 
         BooleanBuilder base = new BooleanBuilder()
-                .and(contractMaster.contractDate.between(dateFrom, dateTo))
+                .and(contractMaster.contractDate.between(padDateFrom(dateFrom), padDateTo(dateTo)))
                 .and(contractMaster.paymentCycle.in(RANKING_PAYMENT_CYCLES))
                 .and(cmStatusFilter(isCurrent))
                 .and(cmInsurerEq(insurerCode))
@@ -204,7 +204,7 @@ public class StatsQueryRepository {
             Set<String> empCodes, String dateFrom, String dateTo, boolean isCurrent) {
 
         BooleanBuilder base = new BooleanBuilder()
-                .and(contractMasterGa.contractDate.between(dateFrom, dateTo))
+                .and(contractMasterGa.contractDate.between(padDateFrom(dateFrom), padDateTo(dateTo)))
                 .and(gaStatusFilter(isCurrent));
 
         if (empCodes == null) {
@@ -544,10 +544,10 @@ public class StatsQueryRepository {
                     .fetch()
                     .forEach(cm -> merged.putIfAbsent(cmKey(cm), cm));
             chunkCount++;
-            em.clear(); // 1차 캐시 비움 — 수만 엔티티 축적 방지
+            em.clear();
         }
 
-        log.info("[PERF-Stats] CM 수금|모집 OR 리터럴IN: {}건/{}ms (empCodes={}, {}청크)",
+        log.info("[PERF-Stats] CM 프로젝션 수금|모집 OR 리터럴IN: {}건/{}ms (empCodes={}, {}청크)",
                 merged.size(), System.currentTimeMillis() - start, empCodes.size(), chunkCount);
         return new ArrayList<>(merged.values());
     }
@@ -589,6 +589,21 @@ public class StatsQueryRepository {
         return (ga.getPartnerCompany() != null ? ga.getPartnerCompany() : "") + "|" +
                 (ga.getPolicyNumber() != null ? ga.getPolicyNumber() : "") + "|" +
                 (ga.getContractCode() != null ? ga.getContractCode().toString() : "");
+    }
+
+    // ========== 날짜 유틸 ==========
+
+    /** YYYYMM → YYYYMMDD 패딩 (from은 01, to는 31 사용) */
+    private static String padDateFrom(String date) {
+        if (date == null) return null;
+        String clean = date.replace("-", "");
+        return clean.length() == 6 ? clean + "01" : clean;
+    }
+
+    private static String padDateTo(String date) {
+        if (date == null) return null;
+        String clean = date.replace("-", "");
+        return clean.length() == 6 ? clean + "31" : clean;
     }
 
     // ========== ContractMaster 필터 조건 ==========

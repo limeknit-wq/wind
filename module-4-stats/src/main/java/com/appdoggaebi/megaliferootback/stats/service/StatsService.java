@@ -2501,10 +2501,13 @@ public class StatsService {
         Set<String> empCodes = getOrgEmpCodesCurrent(storeCode);
 
         // ContractMaster 기반 조회 — DB 레벨 필터: insurerType, contractStatus, productType
+        long dbStart = System.currentTimeMillis();
         List<ContractMaster> currentCM = statsQueryRepository.findContractsForPerformance(
                 empCodes, from, to,
                 StringUtils.hasText(insurerCode) ? insurerCode : null,
                 insurerType, contractStatus, productType, paymentMethod, null);
+        long dbEnd = System.currentTimeMillis();
+        log.info("[PERF-InsStatus] DB쿼리: {}ms, CM={}건", dbEnd - dbStart, currentCM.size());
         List<CommissionDetailEmployee> details = convertCMtoCDE(currentCM, empCodes, dataSource);
         log.info("getInsuranceStatus CM→CDE: CM={}건→CDE={}건 (dataSource={})", currentCM.size(), details.size(), dataSource);
         // 사번 필터 (convertCMtoCDE의 사원코드 배정 로직 의존 → Java 필터 유지)
@@ -2565,7 +2568,11 @@ public class StatsService {
         }
 
         // 조직 계층 트리 구성 (보험사별현황용)
-        return buildInsuranceStatusTree(empToDetails, closingEmpMap, allClosingMap, storeCode, contractMap);
+        long treeStart = System.currentTimeMillis();
+        List<Dto3_InsuranceStatus> treeResult = buildInsuranceStatusTree(empToDetails, closingEmpMap, allClosingMap, storeCode, contractMap);
+        long treeEnd = System.currentTimeMillis();
+        log.info("[PERF-InsStatus] 트리빌드: {}ms, 결과={}행", treeEnd - treeStart, treeResult.size());
+        return treeResult;
     }
 
     /**
