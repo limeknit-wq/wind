@@ -64,6 +64,8 @@ function classifyProduct(c: ContractMaster): ProductCategory {
 
 // ── 집계 행 타입 ──
 interface AggRow {
+  buName: string;
+  hqName: string;
   storeName: string;
   storeLevel?: number;
   employeeCode?: string;
@@ -75,10 +77,10 @@ interface AggRow {
   longTermCount: number; longTermMonthlyPremium: number; longTermPremium: number;
   generalCount: number; generalMonthlyPremium: number; generalPremium: number;
   etcCount: number; etcMonthlyPremium: number; etcPremium: number;
-  _contracts?: ContractMaster[]; // 클릭 시 하단 상세용
+  _contracts?: ContractMaster[];
 }
 
-function emptyAgg(): Omit<AggRow, 'storeName'> {
+function emptyAgg(): Omit<AggRow, 'storeName' | 'buName' | 'hqName'> {
   return {
     headCount: 0,
     totalCount: 0, totalMonthlyPremium: 0, totalPremium: 0, totalConverted: 0, totalAdjusted: 0,
@@ -90,7 +92,7 @@ function emptyAgg(): Omit<AggRow, 'storeName'> {
   };
 }
 
-function addContract(agg: Omit<AggRow, 'storeName'>, c: ContractMaster, isBonsa: boolean) {
+function addContract(agg: Omit<AggRow, 'storeName' | 'buName' | 'hqName'>, c: ContractMaster, isBonsa: boolean) {
   const premium = c.originalPremium ?? 0;
   const monthlyP = calcMonthlyPremium(c);
   const converted = isBonsa ? 0 : (c.totalConvertedPremium ?? 0);
@@ -108,7 +110,7 @@ function addContract(agg: Omit<AggRow, 'storeName'>, c: ContractMaster, isBonsa:
   if (cat === 'etc') { agg.etcCount++; agg.etcMonthlyPremium += monthlyP; agg.etcPremium += premium; }
 }
 
-function mergeAgg(target: Omit<AggRow, 'storeName'>, source: Omit<AggRow, 'storeName'>) {
+function mergeAgg(target: Omit<AggRow, 'storeName' | 'buName' | 'hqName'>, source: Omit<AggRow, 'storeName' | 'buName' | 'hqName'>) {
   target.totalCount += source.totalCount; target.totalMonthlyPremium += source.totalMonthlyPremium; target.totalPremium += source.totalPremium;
   target.totalConverted += source.totalConverted; target.totalAdjusted += source.totalAdjusted;
   target.protectionCount += source.protectionCount; target.protectionMonthlyPremium += source.protectionMonthlyPremium; target.protectionPremium += source.protectionPremium;
@@ -151,7 +153,7 @@ function buildOrgRows(empMap: Map<string, { agg: ReturnType<typeof emptyAgg>; na
   if (orgLevel === 'FC') {
     const rows: AggRow[] = [];
     for (const [code, e] of empMap) {
-      rows.push({ storeName: e.name, storeLevel: 10, employeeCode: code, employeeName: e.name, ...e.agg, headCount: 1, _contracts: e.contracts });
+      rows.push({ buName: e.bu, hqName: e.hq, storeName: e.name, storeLevel: 10, employeeCode: code, employeeName: e.name, ...e.agg, headCount: 1, _contracts: e.contracts });
     }
     rows.sort((a, b) => (a.storeName ?? '').localeCompare(b.storeName ?? ''));
     return rows;
@@ -167,9 +169,13 @@ function buildOrgRows(empMap: Map<string, { agg: ReturnType<typeof emptyAgg>; na
     return e.bu || '(미분류)';
   };
 
-  const nameFromKey = (key: string): string => {
+  const parseKey = (key: string): { buName: string; hqName: string; storeName: string } => {
     const parts = key.split('|');
-    return parts[parts.length - 1] || '(미분류)';
+    return {
+      buName: parts[0] || '',
+      hqName: parts[1] || '',
+      storeName: parts[parts.length - 1] || '(미분류)',
+    };
   };
 
   const grouped = new Map<string, { agg: ReturnType<typeof emptyAgg>; headCount: number; contracts: ContractMaster[] }>();
@@ -187,10 +193,11 @@ function buildOrgRows(empMap: Map<string, { agg: ReturnType<typeof emptyAgg>; na
 
   const rows: AggRow[] = [];
   for (const [key, g] of grouped) {
-    rows.push({ storeName: nameFromKey(key), ...g.agg, headCount: g.headCount, _contracts: g.contracts });
+    const { buName, hqName, storeName } = parseKey(key);
+    rows.push({ buName, hqName, storeName, ...g.agg, headCount: g.headCount, _contracts: g.contracts });
   }
 
-  // 사업단 레벨에서 미분류/타사업단 병합: 백엔드가 이미 조직 필터로 걸러주므로 반환된 계약은 모두 같은 사업단 소속
+  // 사업단 레벨에서 미분류/타사업단 병합
   if (orgLevel === '사업단' && rows.length > 1) {
     const maxRow = rows.reduce((a, b) => a.totalCount > b.totalCount ? a : b);
     for (const row of rows) {
@@ -202,7 +209,7 @@ function buildOrgRows(empMap: Map<string, { agg: ReturnType<typeof emptyAgg>; na
     return [maxRow];
   }
 
-  rows.sort((a, b) => a.storeName.localeCompare(b.storeName));
+  rows.sort((a, b) => a.buName.localeCompare(b.buName) || a.hqName.localeCompare(b.hqName) || a.storeName.localeCompare(b.storeName));
   return rows;
 }
 
@@ -264,8 +271,8 @@ const dataGroups = [
 ];
 
 const orgColumns = [
-  { key: 'storeName', label: '사업단', width: 120 },
-  { key: 'headCount', label: '인원', width: 50, align: 'right' as const },
+  { key: 'buName', label: '사업단', width: 120 },
+  { key: 'hqName', label: '본부', width: 120 },
   ...dataGroups,
 ];
 

@@ -64,6 +64,8 @@ function classifyProduct(c: ContractMaster): ProductCategory {
 
 // ── 집계 행 타입 ──
 interface AggRow {
+  buName: string;
+  hqName: string;
   storeName: string;
   storeLevel?: number;
   employeeCode?: string;
@@ -148,7 +150,7 @@ function buildOrgRows(empMap: ReturnType<typeof groupByEmployee>, orgLevel: stri
   if (orgLevel === 'FC') {
     const rows: AggRow[] = [];
     for (const [code, e] of empMap) {
-      rows.push({ storeName: e.name, storeLevel: 10, employeeCode: code, employeeName: e.name, ...e.agg, headCount: 1, _contracts: e.contracts });
+      rows.push({ buName: e.bu, hqName: e.hq, storeName: e.name, storeLevel: 10, employeeCode: code, employeeName: e.name, ...e.agg, headCount: 1, _contracts: e.contracts });
     }
     rows.sort((a, b) => (a.storeName ?? '').localeCompare(b.storeName ?? ''));
     return rows;
@@ -162,7 +164,14 @@ function buildOrgRows(empMap: ReturnType<typeof groupByEmployee>, orgLevel: stri
     if (orgLevel === '팀') return `${e.bu}|${e.hq}|${e.br}|${e.ct}|${e.tm || '(미분류)'}`;
     return e.bu || '(미분류)';
   };
-  const nameFromKey = (key: string): string => { const parts = key.split('|'); return parts[parts.length - 1] || '(미분류)'; };
+  const parseKey = (key: string): { buName: string; hqName: string; storeName: string } => {
+    const parts = key.split('|');
+    return {
+      buName: parts[0] || '',
+      hqName: parts[1] || '',
+      storeName: parts[parts.length - 1] || '(미분류)',
+    };
+  };
 
   const grouped = new Map<string, { agg: ReturnType<typeof emptyAgg>; headCount: number; contracts: ContractMaster[] }>();
   for (const [, e] of empMap) {
@@ -175,7 +184,10 @@ function buildOrgRows(empMap: ReturnType<typeof groupByEmployee>, orgLevel: stri
   }
 
   const rows: AggRow[] = [];
-  for (const [key, g] of grouped) { rows.push({ storeName: nameFromKey(key), ...g.agg, headCount: g.headCount, _contracts: g.contracts }); }
+  for (const [key, g] of grouped) {
+    const { buName, hqName, storeName } = parseKey(key);
+    rows.push({ buName, hqName, storeName, ...g.agg, headCount: g.headCount, _contracts: g.contracts });
+  }
 
   // 사업단 레벨에서 미분류/타사업단 병합
   if (orgLevel === '사업단' && rows.length > 1) {
@@ -189,7 +201,7 @@ function buildOrgRows(empMap: ReturnType<typeof groupByEmployee>, orgLevel: stri
     return [maxRow];
   }
 
-  rows.sort((a, b) => a.storeName.localeCompare(b.storeName));
+  rows.sort((a, b) => a.buName.localeCompare(b.buName) || a.hqName.localeCompare(b.hqName) || a.storeName.localeCompare(b.storeName));
   return rows;
 }
 
@@ -247,8 +259,8 @@ const dataGroups = [
 ];
 
 const orgColumns = [
-  { key: 'storeName', label: '사업단', width: 120 },
-  { key: 'headCount', label: '인원', width: 50, align: 'right' as const },
+  { key: 'buName', label: '사업단', width: 120 },
+  { key: 'hqName', label: '본부', width: 120 },
   ...dataGroups,
 ];
 
