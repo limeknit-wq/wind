@@ -80,7 +80,7 @@ interface AggRow {
   _contracts?: ContractMaster[];
 }
 
-function emptyAgg(): Omit<AggRow, 'storeName'> {
+function emptyAgg(): Omit<AggRow, 'storeName' | 'buName' | 'hqName'> {
   return {
     headCount: 0,
     totalCount: 0, totalMonthlyPremium: 0, totalPremium: 0, totalConverted: 0, totalAdjusted: 0,
@@ -92,7 +92,7 @@ function emptyAgg(): Omit<AggRow, 'storeName'> {
   };
 }
 
-function addContract(agg: Omit<AggRow, 'storeName'>, c: ContractMaster, isBonsa: boolean) {
+function addContract(agg: Omit<AggRow, 'storeName' | 'buName' | 'hqName'>, c: ContractMaster, isBonsa: boolean) {
   const premium = c.originalPremium ?? 0;
   const monthlyP = calcMonthlyPremium(c);
   const converted = isBonsa ? 0 : (c.totalConvertedPremium ?? 0);
@@ -110,7 +110,7 @@ function addContract(agg: Omit<AggRow, 'storeName'>, c: ContractMaster, isBonsa:
   if (cat === 'etc') { agg.etcCount++; agg.etcMonthlyPremium += monthlyP; agg.etcPremium += premium; }
 }
 
-function mergeAgg(target: Omit<AggRow, 'storeName'>, source: Omit<AggRow, 'storeName'>) {
+function mergeAgg(target: Omit<AggRow, 'storeName' | 'buName' | 'hqName'>, source: Omit<AggRow, 'storeName' | 'buName' | 'hqName'>) {
   target.totalCount += source.totalCount; target.totalMonthlyPremium += source.totalMonthlyPremium; target.totalPremium += source.totalPremium;
   target.totalConverted += source.totalConverted; target.totalAdjusted += source.totalAdjusted;
   target.protectionCount += source.protectionCount; target.protectionMonthlyPremium += source.protectionMonthlyPremium; target.protectionPremium += source.protectionPremium;
