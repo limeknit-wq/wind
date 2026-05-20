@@ -113,7 +113,7 @@ export const statsApi = {
 
   // ── 업적총괄 (Performance Summary) ──
 
-  /** 업적총괄 */
+  /** 업적총괄 - ContractService 위임, 집계는 프론트 */
   getPerformanceSummary: (params?: {
     storeCode?: string;
     contractDateFrom?: string;
@@ -129,5 +129,12 @@ export const statsApi = {
     employeeName?: string;
     includeSubOrg?: string;
     dataSource?: string;
-  }) => apiClient.get<PerformanceSummary[]>('/v1/stats/performance-summary', { params }),
+  }) => apiClient.get<ContractMaster[]>('/v1/stats/performance-summary', { params }),
+
+  // ── 조직 사원 목록 (재적인원 계산용) ──
+
+  /** 조직 소속 재직 사원 목록 (SY_마감_사원마스터 캐시) */
+  getOrgEmployees: (params?: {
+    storeCode?: string;
+  }) => apiClient.get<{ employeeCode: string; employeeName: string; buName: string; hqName: string; brName: string; ctName: string; tmName: string }[]>('/v1/stats/org-employees', { params }),
 };
