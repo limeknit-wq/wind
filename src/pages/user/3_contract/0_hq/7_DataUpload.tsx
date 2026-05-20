@@ -1,55 +1,95 @@
 import { useState } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
-import DataTable from '../../../../components/shared/DataTable';
 import { DateFilter, SelectFilter } from '../../../../components/shared/FilterField';
 import { contractApi } from '../../../../api/3_contract';
+import { INSURANCE_NAME_MAP } from '../../../../constants/options';
 
-const columns = [
-  { key: 'insuranceCompanyCode', label: '보험사코드', width: 100 },
-  { key: 'insuranceCompanyName', label: '보험사명', width: 120 },
-  {
-    key: 'collection',
-    label: '수금',
-    children: [
-      { key: 'dateValue', label: '수금반영일자', width: 120 },
-    ],
-  },
-  {
-    key: 'retention',
-    label: '보유',
-    children: [
-      { key: 'retentionStandard', label: '반영기준월', width: 120 },
-      { key: 'retentionUploadDateValue', label: '업로드작업일자', width: 120 },
-    ],
-  },
-  { key: 'remarks', label: '비고', width: 200 },
-];
+/** 한글→영어 순 정렬 */
+function koFirstCompare(a: string, b: string): number {
+  const aKo = /^[가-힣(]/.test(a);
+  const bKo = /^[가-힣(]/.test(b);
+  if (aKo && !bKo) return -1;
+  if (!aKo && bKo) return 1;
+  return a.localeCompare(b, 'ko');
+}
 
-const footerData: Record<string, any> = { insuranceCompanyCode: '합계' };
+/** YYYYMMDD → YYYY-MM-DD */
+function formatDateStr(v: string): string {
+  if (!v || v.length !== 8) return v;
+  return `${v.slice(0, 4)}-${v.slice(4, 6)}-${v.slice(6, 8)}`;
+}
+
+interface UploadRow {
+  insuranceCompanyCode: string;
+  insuranceCompanyName: string;
+  insuranceType: string;
+  dateValue: string;
+  retentionStandard: string;
+  retentionUploadDateValue: string;
+  remarks: string;
+  modifyDate: string;
+}
 
 export default function DataUpload() {
-  const [writeDate, setWriteDate] = useState('');
+  const [writeDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [dateCycle, setDateCycle] = useState('15');
-  const [data, setData] = useState<any[]>([]);
-  const [totalCount, setTotalCount] = useState(0);
+  const [data, setData] = useState<UploadRow[]>([]);
 
   const fetchData = () => {
     contractApi.getUploadStatus().then((res) => {
       const content = res.data?.content ?? res.data ?? [];
-      setData(Array.isArray(content) ? content : []);
-      setTotalCount(Array.isArray(content) ? content.length : 0);
+      const list = Array.isArray(content) ? content : [];
+      const enriched: UploadRow[] = list
+        .map((row: any) => ({
+          insuranceCompanyCode: row.insuranceCompanyCode || '',
+          insuranceCompanyName: row.insuranceCompanyName || INSURANCE_NAME_MAP[row.insuranceCompanyCode] || row.insuranceCompanyCode || '',
+          insuranceType: row.insuranceCompanyCode?.startsWith('ISR1') ? '생보' : '손보',
+          dateValue: row.dateValue || '',
+          retentionStandard: row.retentionStandard || '',
+          retentionUploadDateValue: row.retentionUploadDateValue || '',
+          remarks: row.remarks || '',
+          modifyDate: row.modifyDate || '',
+        }))
+        .sort((a, b) => {
+          const aLife = a.insuranceType === '생보' ? 0 : 1;
+          const bLife = b.insuranceType === '생보' ? 0 : 1;
+          if (aLife !== bLife) return aLife - bLife;
+          return koFirstCompare(a.insuranceCompanyName, b.insuranceCompanyName);
+        });
+      setData(enriched);
     });
   };
 
-  const handleSearch = () => {
-    fetchData();
+  // 생보/손보 그룹 분리
+  const lifeRows = data.filter((r) => r.insuranceType === '생보');
+  const nonLifeRows = data.filter((r) => r.insuranceType === '손보');
+
+  const renderGroupRows = (rows: UploadRow[], groupLabel: string, isLife: boolean) => {
+    if (rows.length === 0) return null;
+    const rowClass = isLife ? 'row-life' : 'row-nonlife';
+    return rows.map((row, idx) => (
+      <tr key={row.insuranceCompanyCode} className={rowClass}>
+        {idx === 0 && (
+          <td rowSpan={rows.length} className={`cell-group ${isLife ? 'cell-group-life' : 'cell-group-nonlife'}`}>
+            {groupLabel}
+          </td>
+        )}
+        <td>{row.insuranceCompanyName}</td>
+        <td>{row.modifyDate}</td>
+        <td>{row.dateValue}</td>
+        <td>{row.modifyDate}</td>
+        <td>{row.retentionStandard}</td>
+        <td>{formatDateStr(row.retentionUploadDateValue)}</td>
+        <td className="cell-left">{row.remarks}</td>
+      </tr>
+    ));
   };
 
   return (
     <div className="page-content">
       <FilterArea
-        onSearch={handleSearch}
+        onSearch={fetchData}
         extraButtons={
           <>
             <button type="button" className="btn btn-outline-primary">
@@ -65,7 +105,7 @@ export default function DataUpload() {
         }
       >
         <FilterRow>
-          <DateFilter label="작성일자" value={writeDate} onChange={setWriteDate} />
+          <DateFilter label="작성일자" value={writeDate} onChange={() => {}} disabled />
           <SelectFilter
             label="15일자"
             value={dateCycle}
@@ -93,13 +133,45 @@ export default function DataUpload() {
         ※ 동양생명, DB생명, 라이나생명, 삼성생명, DB손보,메리츠화재, MG손보 의 경우 원수사 최종 수금 반영 시점이 D+3일 입니다.
       </div>
 
-      <DataTable
-        columns={columns}
-        data={data}
-        footerData={footerData}
-        totalCount={totalCount}
-        title="메가넷업로드현황"
-      />
+      <div className="table-header-bar">
+        <span className="table-title">메가넷업로드현황</span>
+        <span className="table-count">
+          [총 <b>{data.length}</b> 건]
+        </span>
+      </div>
+
+      <div className="data-table-wrapper">
+        <table className="data-table">
+          <thead>
+            <tr>
+              <th rowSpan={2} style={{ width: 60 }}>구분</th>
+              <th rowSpan={2} style={{ width: 120 }}>보험사명</th>
+              <th rowSpan={2} style={{ width: 140 }}>신계약<br />업로드작업일자</th>
+              <th colSpan={2}>수금</th>
+              <th colSpan={2}>보유</th>
+              <th rowSpan={2} style={{ width: 200 }}>비고</th>
+            </tr>
+            <tr>
+              <th style={{ width: 110 }}>수금반영일자</th>
+              <th style={{ width: 140 }}>업로드작업일자</th>
+              <th style={{ width: 110 }}>반영기준월</th>
+              <th style={{ width: 140 }}>업로드작업일자</th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.length === 0 ? (
+              <tr>
+                <td colSpan={8} className="no-data">조회된 데이터가 없습니다.</td>
+              </tr>
+            ) : (
+              <>
+                {renderGroupRows(lifeRows, '생보', true)}
+                {renderGroupRows(nonLifeRows, '손보', false)}
+              </>
+            )}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

@@ -1,9 +1,7 @@
 import apiClient from './client';
 import type {
   DailyReport,
-  DailyReportByPerson,
-  DailyReportByOrg,
-  DailyReportDetail,
+  ContractMaster,
   InsuranceStatus,
   DeptRanking,
   InsuranceRanking,
@@ -25,54 +23,18 @@ export const statsApi = {
     orgLevel?: string;
   }) => apiClient.get<DailyReport[]>('/v1/stats/daily-report', { params }),
 
-  /** 마감현황 - 영업일보(인별) */
-  getDailyReportByPerson: (params?: {
+  /** 영업일보(인별,조직) - ContractService 위임, 집계는 프론트 */
+  getDailyReportContracts: (params?: {
     storeCode?: string;
-    org?: string;
     contractDateFrom?: string;
     contractDateTo?: string;
-    paymentMethod?: string;
-    orgLevel?: string;
     contractType?: string;
     insurerType?: string;
     insurerCode?: string;
-    employeeName?: string;
+    paymentMethod?: string;
     employeeCode?: string;
-    includeSubOrg?: string;
     dataSource?: string;
-  }) => apiClient.get<DailyReportByPerson[]>('/v1/stats/daily-report/by-person', { params }),
-
-  /** 마감현황 - 영업일보(조직) */
-  getDailyReportByOrg: (params?: {
-    storeCode?: string;
-    org?: string;
-    contractDateFrom?: string;
-    contractDateTo?: string;
-    paymentMethod?: string;
-    orgLevel?: string;
-    contractType?: string;
-    insurerType?: string;
-    insurerCode?: string;
-    employeeName?: string;
-    employeeCode?: string;
-    includeSubOrg?: string;
-    dataSource?: string;
-  }) => apiClient.get<DailyReportByOrg[]>('/v1/stats/daily-report/by-org', { params }),
-
-  /** 마감현황 - 영업일보 상세(하단 테이블) */
-  getDailyReportDetail: (params?: {
-    storeCode?: string;
-    org?: string;
-    contractDateFrom?: string;
-    contractDateTo?: string;
-    paymentMethod?: string;
-    contractType?: string;
-    insurerType?: string;
-    insurerCode?: string;
-    employeeName?: string;
-    employeeCode?: string;
-    includeSubOrg?: string;
-  }) => apiClient.get<DailyReportDetail[]>('/v1/stats/daily-report/detail', { params }),
+  }) => apiClient.get<ContractMaster[]>('/v1/stats/daily-report/contracts', { params }),
 
   // ── 보험사별 현황 (Insurance Status) ──
 

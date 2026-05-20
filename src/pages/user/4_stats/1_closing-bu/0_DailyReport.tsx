@@ -1,18 +1,20 @@
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useCallback } from 'react';
 import { statsApi } from '../../../../api/4_stats';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
 import {
-  OrgFilter, DateRangeFilter, SelectFilter, TextFilter,
+  OrgFilter, DateRangeFilter, SelectFilter,
   CheckboxFilter, RadioFilter, SearchInput, getStoreCode,
 } from '../../../../components/shared/FilterField';
 import { ALL_INSURANCE_OPTIONS, LIFE_INSURANCE_OPTIONS, NON_LIFE_INSURANCE_OPTIONS } from '../../../../constants/options';
 import { exportToExcel, exportToCsv, flattenColumns } from '../../../../utils/exportUtils';
-
 import EmployeeSearchDialog from '../../../../components/shared/EmployeeSearchDialog';
 import type { EmployeeSearchResult } from '../../../../components/shared/EmployeeSearchDialog';
+import type { ContractMaster } from '../../../../types';
+
+const DATA_SOURCE = 'saeobdan';
 
 const ORG_LEVEL_OPTIONS = [
   { label: '사업단', value: '사업단' },
@@ -35,6 +37,161 @@ const INSURER_TYPE_OPTIONS = [
   { label: '손보', value: '손보' },
 ];
 
+// ── 월납화보험료 계산 ──
+const PAYMENT_CYCLE_DIVISOR: Record<string, number> = {
+  '월납': 1, '2월납': 2, '3월납': 3, '6월납': 6,
+  '연납': 12, '년납': 12, '일시납': 0,
+};
+
+function calcMonthlyPremium(c: ContractMaster): number {
+  const premium = c.originalPremium ?? 0;
+  const cycle = c.paymentCycle ?? '';
+  const divisor = PAYMENT_CYCLE_DIVISOR[cycle];
+  if (divisor === 0 || divisor === undefined) return 0;
+  return Math.round(premium / divisor);
+}
+
+// ── 상품분류 ──
+type ProductCategory = 'protection' | 'savings' | 'longTerm' | 'general' | 'etc';
+function classifyProduct(c: ContractMaster): ProductCategory {
+  const pg = c.productGroup ?? '';
+  const ct = c.contractType ?? '';
+  if (pg.includes('보장')) return 'protection';
+  if (pg.includes('저축') || pg.includes('변액')) return 'savings';
+  if (ct === '일반' || ct === '자동차') return 'general';
+  return 'longTerm';
+}
+
+// ── 집계 행 타입 ──
+interface AggRow {
+  storeName: string;
+  storeLevel?: number;
+  employeeCode?: string;
+  employeeName?: string;
+  headCount: number;
+  totalCount: number; totalMonthlyPremium: number; totalPremium: number; totalConverted: number; totalAdjusted: number;
+  protectionCount: number; protectionMonthlyPremium: number; protectionPremium: number;
+  savingsCount: number; savingsMonthlyPremium: number; savingsPremium: number;
+  longTermCount: number; longTermMonthlyPremium: number; longTermPremium: number;
+  generalCount: number; generalMonthlyPremium: number; generalPremium: number;
+  etcCount: number; etcMonthlyPremium: number; etcPremium: number;
+  _contracts?: ContractMaster[];
+}
+
+function emptyAgg(): Omit<AggRow, 'storeName'> {
+  return {
+    headCount: 0,
+    totalCount: 0, totalMonthlyPremium: 0, totalPremium: 0, totalConverted: 0, totalAdjusted: 0,
+    protectionCount: 0, protectionMonthlyPremium: 0, protectionPremium: 0,
+    savingsCount: 0, savingsMonthlyPremium: 0, savingsPremium: 0,
+    longTermCount: 0, longTermMonthlyPremium: 0, longTermPremium: 0,
+    generalCount: 0, generalMonthlyPremium: 0, generalPremium: 0,
+    etcCount: 0, etcMonthlyPremium: 0, etcPremium: 0,
+  };
+}
+
+function addContract(agg: Omit<AggRow, 'storeName'>, c: ContractMaster, isBonsa: boolean) {
+  const premium = c.originalPremium ?? 0;
+  const monthlyP = calcMonthlyPremium(c);
+  const converted = isBonsa ? 0 : (c.totalConvertedPremium ?? 0);
+
+  agg.totalCount++;
+  agg.totalPremium += premium;
+  agg.totalMonthlyPremium += monthlyP;
+  agg.totalConverted += converted;
+
+  const cat = classifyProduct(c);
+  if (cat === 'protection') { agg.protectionCount++; agg.protectionMonthlyPremium += monthlyP; agg.protectionPremium += premium; }
+  if (cat === 'savings') { agg.savingsCount++; agg.savingsMonthlyPremium += monthlyP; agg.savingsPremium += premium; }
+  if (cat === 'longTerm') { agg.longTermCount++; agg.longTermMonthlyPremium += monthlyP; agg.longTermPremium += premium; }
+  if (cat === 'general') { agg.generalCount++; agg.generalMonthlyPremium += monthlyP; agg.generalPremium += premium; }
+  if (cat === 'etc') { agg.etcCount++; agg.etcMonthlyPremium += monthlyP; agg.etcPremium += premium; }
+}
+
+function mergeAgg(target: Omit<AggRow, 'storeName'>, source: Omit<AggRow, 'storeName'>) {
+  target.totalCount += source.totalCount; target.totalMonthlyPremium += source.totalMonthlyPremium; target.totalPremium += source.totalPremium;
+  target.totalConverted += source.totalConverted; target.totalAdjusted += source.totalAdjusted;
+  target.protectionCount += source.protectionCount; target.protectionMonthlyPremium += source.protectionMonthlyPremium; target.protectionPremium += source.protectionPremium;
+  target.savingsCount += source.savingsCount; target.savingsMonthlyPremium += source.savingsMonthlyPremium; target.savingsPremium += source.savingsPremium;
+  target.longTermCount += source.longTermCount; target.longTermMonthlyPremium += source.longTermMonthlyPremium; target.longTermPremium += source.longTermPremium;
+  target.generalCount += source.generalCount; target.generalMonthlyPremium += source.generalMonthlyPremium; target.generalPremium += source.generalPremium;
+  target.etcCount += source.etcCount; target.etcMonthlyPremium += source.etcMonthlyPremium; target.etcPremium += source.etcPremium;
+}
+
+function groupByEmployee(contracts: ContractMaster[], isBonsa: boolean) {
+  const map = new Map<string, { agg: ReturnType<typeof emptyAgg>; name: string; bu: string; hq: string; br: string; ct: string; tm: string; contracts: ContractMaster[] }>();
+  for (const c of contracts) {
+    const empCode = isBonsa ? (c.collectionEmployeeCode ?? '') : (c.recruitEmployeeCode ?? '');
+    if (!empCode) continue;
+    let entry = map.get(empCode);
+    if (!entry) {
+      const empName = isBonsa ? (c.collectionEmployeeName ?? '') : (c.recruitEmployeeName ?? '');
+      entry = {
+        agg: emptyAgg(),
+        name: empName,
+        bu: c.businessUnitName ?? '',
+        hq: c.headquartersName ?? '',
+        br: c.subBranchName ?? '',
+        ct: c.centerName ?? '',
+        tm: c.teamName ?? '',
+        contracts: [],
+      };
+      map.set(empCode, entry);
+    }
+    addContract(entry.agg, c, isBonsa);
+    entry.contracts.push(c);
+  }
+  return map;
+}
+
+function buildOrgRows(empMap: ReturnType<typeof groupByEmployee>, orgLevel: string): AggRow[] {
+  if (orgLevel === 'FC') {
+    const rows: AggRow[] = [];
+    for (const [code, e] of empMap) {
+      rows.push({ storeName: e.name, storeLevel: 10, employeeCode: code, employeeName: e.name, ...e.agg, headCount: 1, _contracts: e.contracts });
+    }
+    rows.sort((a, b) => (a.storeName ?? '').localeCompare(b.storeName ?? ''));
+    return rows;
+  }
+
+  const keyFn = (e: { bu: string; hq: string; br: string; ct: string; tm: string }): string => {
+    if (orgLevel === '사업단') return e.bu || '(미분류)';
+    if (orgLevel === '본부') return `${e.bu}|${e.hq || '(미분류)'}`;
+    if (orgLevel === '지점') return `${e.bu}|${e.hq}|${e.br || '(미분류)'}`;
+    if (orgLevel === '센터') return `${e.bu}|${e.hq}|${e.br}|${e.ct || '(미분류)'}`;
+    if (orgLevel === '팀') return `${e.bu}|${e.hq}|${e.br}|${e.ct}|${e.tm || '(미분류)'}`;
+    return e.bu || '(미분류)';
+  };
+  const nameFromKey = (key: string): string => { const parts = key.split('|'); return parts[parts.length - 1] || '(미분류)'; };
+
+  const grouped = new Map<string, { agg: ReturnType<typeof emptyAgg>; headCount: number; contracts: ContractMaster[] }>();
+  for (const [, e] of empMap) {
+    const key = keyFn(e);
+    let g = grouped.get(key);
+    if (!g) { g = { agg: emptyAgg(), headCount: 0, contracts: [] }; grouped.set(key, g); }
+    mergeAgg(g.agg, e.agg);
+    g.headCount++;
+    g.contracts.push(...e.contracts);
+  }
+
+  const rows: AggRow[] = [];
+  for (const [key, g] of grouped) { rows.push({ storeName: nameFromKey(key), ...g.agg, headCount: g.headCount, _contracts: g.contracts }); }
+
+  // 사업단 레벨에서 미분류/타사업단 병합
+  if (orgLevel === '사업단' && rows.length > 1) {
+    const maxRow = rows.reduce((a, b) => a.totalCount > b.totalCount ? a : b);
+    for (const row of rows) {
+      if (row === maxRow) continue;
+      mergeAgg(maxRow, row);
+      maxRow.headCount += row.headCount;
+      maxRow._contracts = [...(maxRow._contracts ?? []), ...(row._contracts ?? [])];
+    }
+    return [maxRow];
+  }
+
+  rows.sort((a, b) => a.storeName.localeCompare(b.storeName));
+  return rows;
+}
 
 const dataGroups = [
   {
@@ -91,42 +248,38 @@ const dataGroups = [
 
 const orgColumns = [
   { key: 'storeName', label: '사업단', width: 120 },
+  { key: 'headCount', label: '인원', width: 50, align: 'right' as const },
   ...dataGroups,
 ];
 
 const detailColumns = [
-  { key: 'policyNo', label: '증권번호', width: 110 },
-  { key: 'collectorName', label: '수금사원명', width: 90 },
-  { key: 'insurerName', label: '보험사명', width: 90 },
+  { key: 'policyNumber', label: '증권번호', width: 110 },
+  { key: 'recruitEmployeeName', label: '모집사원명', width: 90 },
+  { key: 'insuranceCompanyName', label: '보험사명', width: 90 },
   { key: 'productName', label: '상품명', width: 140 },
-  { key: 'productType', label: '상품종류', width: 80 },
-  { key: 'monthlyPremium', label: '월납화보험료', width: 100, align: 'right' as const },
-  { key: 'paidPremium', label: '납입보험료', width: 100, align: 'right' as const },
-  { key: 'convertedPremium', label: '환산보험료', width: 100, align: 'right' as const },
-  { key: 'adjustedConverted', label: '조정환산액', width: 90, align: 'right' as const },
-  { key: 'paymentMethod', label: '납입방법', width: 80 },
+  { key: 'productGroup', label: '상품종류', width: 80 },
+  { key: '_monthlyPremium', label: '월납화보험료', width: 100, align: 'right' as const },
+  { key: 'originalPremium', label: '납입보험료', width: 100, align: 'right' as const },
+  { key: 'totalConvertedPremium', label: '환산보험료', width: 100, align: 'right' as const },
+  { key: '_adjustedConverted', label: '조정환산액', width: 90, align: 'right' as const },
+  { key: 'paymentCycle', label: '납입방법', width: 80 },
   { key: 'contractDate', label: '계약일자', width: 90 },
-  { key: 'expiryDate', label: '만기일자', width: 90 },
+  { key: 'maturityDate', label: '만기일자', width: 90 },
   { key: 'contractStatus', label: '계약상태', width: 80 },
-  { key: 'contractor', label: '계약자', width: 80 },
-  { key: 'division', label: '사업단', width: 80 },
-  { key: 'headquarters', label: '본부', width: 80 },
-  { key: 'branch', label: '지점', width: 80 },
-  { key: 'center', label: '센터', width: 80 },
-  { key: 'team', label: '팀', width: 80 },
+  { key: 'contractorName', label: '계약자', width: 80 },
+  { key: 'businessUnitName', label: '사업단', width: 80 },
+  { key: 'headquartersName', label: '본부', width: 80 },
+  { key: 'subBranchName', label: '지점', width: 80 },
+  { key: 'centerName', label: '센터', width: 80 },
+  { key: 'teamName', label: '팀', width: 80 },
 ];
 
-const detailSumFields = [
-  'monthlyPremium', 'paidPremium', 'convertedPremium', 'adjustedConverted',
-];
+const detailSumFields = ['_monthlyPremium', 'originalPremium', 'totalConvertedPremium', '_adjustedConverted'];
 
 export default function DailyReport() {
-  const [upperData, setUpperData] = useState<any[]>([]);
-  const [upperTotalCount, setUpperTotalCount] = useState(0);
-  const [detailData, setDetailData] = useState<any[]>([]);
-  const [detailTotalCount, setDetailTotalCount] = useState(0);
+  const [rawContracts, setRawContracts] = useState<ContractMaster[]>([]);
+  const [detailContracts, setDetailContracts] = useState<(ContractMaster & { _monthlyPremium: number; _adjustedConverted: number })[]>([]);
 
-  // Filter states
   const [orgValues, setOrgValues] = useState<string[]>(['', '', '', '', '']);
   const _now = new Date();
   const [startDate, setStartDate] = useState(`${_now.getFullYear()}-${String(_now.getMonth() + 1).padStart(2, '0')}-01`);
@@ -146,55 +299,46 @@ export default function DailyReport() {
   const [employeeDialogOpen, setEmployeeDialogOpen] = useState(false);
   const [includeSubOrg, setIncludeSubOrg] = useState(false);
 
-  const buildParams = () => ({
-    storeCode: getStoreCode(orgValues),
-    org: orgValues.filter(Boolean).join(',') || undefined,
-    contractDateFrom: startDate || undefined,
-    contractDateTo: endDate || undefined,
-    paymentMethod: paymentMonthly ? '월납' : undefined,
-    orgLevel: orgLevel || undefined,
-    contractType: contractType || undefined,
-    insurerType: insurerType || undefined,
-    insurerCode: insurerCode || undefined,
-    employeeCode: employeeCode || undefined,
-    employeeName: employeeName || undefined,
-    includeSubOrg: includeSubOrg ? 'Y' : undefined,
-    dataSource: 'saeobdan' as const,
-  });
+  const isBonsa = DATA_SOURCE === 'bonsa';
 
-  const extractList = (data: any): any[] => {
-    if (Array.isArray(data)) return data;
-    if (data?.content && Array.isArray(data.content)) return data.content;
-    return [];
-  };
-
-  const fetchData = async () => {
-    const params = buildParams();
-    if (!params.contractDateFrom) return;
-
-    try {
-      const res = await statsApi.getDailyReportByOrg(params);
-      const list = extractList(res.data);
-      setUpperData(list);
-      setUpperTotalCount(list.length);
-    } catch (error) {
-      console.error('Failed to fetch daily report:', error);
+  const upperData = useMemo(() => {
+    if (rawContracts.length === 0) return [];
+    let filtered = rawContracts;
+    // 보험사 필터 (클라이언트)
+    if (insurerCode) {
+      filtered = filtered.filter((c) => c.insuranceCompanyCode === insurerCode);
+    } else if (insurerType === '생보') {
+      filtered = filtered.filter((c) => (c.insuranceCompanyCode ?? '').startsWith('ISR1'));
+    } else if (insurerType === '손보') {
+      filtered = filtered.filter((c) => (c.insuranceCompanyCode ?? '').startsWith('ISR2'));
     }
-  };
+    // 계약구분 필터 (클라이언트)
+    if (contractType) {
+      filtered = filtered.filter((c) => c.contractType === contractType || (!c.contractType && contractType === '장기'));
+    }
+    // 사원명 필터 (클라이언트)
+    if (employeeName) {
+      filtered = filtered.filter((c) => {
+        const name = isBonsa ? c.collectionEmployeeName : c.recruitEmployeeName;
+        return name?.includes(employeeName);
+      });
+    }
+    const empMap = groupByEmployee(filtered, isBonsa);
+    return buildOrgRows(empMap, orgLevel);
+  }, [rawContracts, orgLevel, insurerType, insurerCode, contractType, employeeName, isBonsa]);
 
-  // 하단 상세 그리드 합계 (footer)
   const detailFooter = useMemo(() => {
-    if (detailData.length === 0) return undefined;
-    const sums: Record<string, any> = {};
+    if (detailContracts.length === 0) return undefined;
+    const sums: Record<string, number> = {};
     detailSumFields.forEach((f) => { sums[f] = 0; });
-    detailData.forEach((row) => {
+    detailContracts.forEach((row: any) => {
       detailSumFields.forEach((f) => { sums[f] += (row[f] || 0); });
     });
     return sums;
-  }, [detailData]);
+  }, [detailContracts]);
 
-  const handleRowClick = async (row: any) => {
-    const params: any = {
+  const fetchData = async () => {
+    const params = {
       storeCode: getStoreCode(orgValues),
       contractDateFrom: startDate || undefined,
       contractDateTo: endDate || undefined,
@@ -202,24 +346,33 @@ export default function DailyReport() {
       contractType: contractType || undefined,
       insurerType: insurerType || undefined,
       insurerCode: insurerCode || undefined,
-      includeSubOrg: includeSubOrg ? 'Y' : undefined,
+      employeeCode: employeeCode || undefined,
+      dataSource: DATA_SOURCE,
     };
-    if (row.employeeCode) {
-      params.employeeCode = row.employeeCode;
-    }
+    if (!params.contractDateFrom) return;
+
     try {
-      const res = await statsApi.getDailyReportDetail(params);
-      const list = extractList(res.data);
-      setDetailData(list);
-      setDetailTotalCount(list.length);
+      const res = await statsApi.getDailyReportContracts(params);
+      const data = res.data;
+      const list: ContractMaster[] = Array.isArray(data) ? data : (data as any)?.content ?? [];
+      setRawContracts(list);
     } catch (error) {
-      console.error('Failed to fetch daily report detail:', error);
+      console.error('Failed to fetch daily report contracts:', error);
     }
   };
 
+  const handleRowClick = useCallback((row: AggRow) => {
+    const contracts = row._contracts ?? [];
+    const enriched = contracts.map((c) => ({
+      ...c,
+      _monthlyPremium: calcMonthlyPremium(c),
+      _adjustedConverted: Math.round((c.totalConvertedPremium ?? 0) * (c.adjustmentRate ?? 1)),
+    }));
+    setDetailContracts(enriched);
+  }, []);
+
   const handleSearch = () => {
-    setDetailData([]);
-    setDetailTotalCount(0);
+    setDetailContracts([]);
     fetchData();
   };
 
@@ -267,15 +420,15 @@ export default function DailyReport() {
         columns={orgColumns}
         data={upperData}
         title="영업일보(인별,조직)"
-        totalCount={upperTotalCount}
-        onRowClick={(row) => handleRowClick(row)}
+        totalCount={upperData.length}
+        onRowClick={(row) => handleRowClick(row as AggRow)}
       />
       <DataTable
         columns={detailColumns}
-        data={detailData}
+        data={detailContracts}
         footerData={detailFooter}
         title="영업일보 상세"
-        totalCount={detailTotalCount}
+        totalCount={detailContracts.length}
       />
 
       <EmployeeSearchDialog

@@ -4,6 +4,10 @@ import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
 import { RadioFilter, SelectFilter, MonthFilter } from '../../../../components/shared/FilterField';
 import { hrApi } from '../../../../api/2_hr';
+import {
+  LIFE_INSURANCE_OPTIONS,
+  NON_LIFE_INSURANCE_OPTIONS,
+} from '../../../../constants/options';
 
 // ─── 월 유틸 ───
 function formatMonth(date: Date): string {
@@ -26,43 +30,8 @@ const CATEGORY_RADIO_OPTIONS = [
 const CATEGORY_DETAIL_OPTIONS = [
   { value: '', label: '전체' },
   { value: '본사', label: '본사' },
-  { value: 'ISR101', label: '교보생명' },
-  { value: 'ISR103', label: '동양생명' },
-  { value: 'ISR114', label: '라이나생명' },
-  { value: 'ISR112', label: '메트라이프' },
-  { value: 'ISR106', label: '미래에셋생명' },
-  { value: 'ISR108', label: '삼성생명' },
-  { value: 'ISR111', label: '(구)신한생명' },
-  { value: 'ISR118', label: '신한라이프' },
-  { value: 'ISR120', label: '처브라이프생명' },
-  { value: 'ISR124', label: '카디프생명' },
-  { value: 'ISR121', label: '푸르덴셜생명' },
-  { value: 'ISR117', label: '푸본현대생명' },
-  { value: 'ISR107', label: '한화생명' },
-  { value: 'ISR125', label: '휴먼라이프' },
-  { value: 'ISR104', label: '흥국생명' },
-  { value: 'ISR110', label: 'ABL생명' },
-  { value: 'ISR109', label: 'AIA생명' },
-  { value: 'ISR102', label: 'DB생명' },
-  { value: 'ISR113', label: 'iM라이프' },
-  { value: 'ISR122', label: 'IBK연금' },
-  { value: 'ISR119', label: 'KB라이프' },
-  { value: 'ISR105', label: 'KDB생명' },
-  { value: 'ISR116', label: 'NH생명' },
-  { value: 'ISR126', label: '하나생명' },
-  { value: 'ISR212', label: '농협손보' },
-  { value: 'ISR209', label: '롯데손보' },
-  { value: 'ISR205', label: '메리츠화재' },
-  { value: 'ISR210', label: '삼성화재' },
-  { value: 'ISR213', label: '라이나손보' },
-  { value: 'ISR211', label: '하나손보' },
-  { value: 'ISR206', label: '한화손보' },
-  { value: 'ISR207', label: '현대해상' },
-  { value: 'ISR208', label: '흥국화재' },
-  { value: 'ISR204', label: 'AIG손보' },
-  { value: 'ISR202', label: 'DB손보' },
-  { value: 'ISR201', label: 'KB손보' },
-  { value: 'ISR203', label: 'MG손보' },
+  ...LIFE_INSURANCE_OPTIONS.map((o) => ({ value: o.value, label: o.label })),
+  ...NON_LIFE_INSURANCE_OPTIONS.map((o) => ({ value: o.value, label: o.label })),
 ];
 
 const ITEM_OPTIONS = [

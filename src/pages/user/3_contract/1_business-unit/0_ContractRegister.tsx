@@ -3,6 +3,8 @@ import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
 import FormTable from '../../../../components/shared/FormTable';
+import EmployeeSearchDialog, { type EmployeeSearchResult } from '../../../../components/shared/EmployeeSearchDialog';
+import ProductSearchDialog, { type ProductSearchResult } from '../../../../components/shared/ProductSearchDialog';
 import {
   OrgFilter,
   DateRangeFilter,
@@ -23,8 +25,9 @@ import {
   CONTRACT_STATUS_OPTIONS,
   PAYMENT_CYCLE_OPTIONS,
 } from '../../../../constants/options';
+import { openAddressSearch, type AddressResult } from '../../../../utils/addressSearch';
 
-const SUB_TABS = ['생보,장기', '일 반'] as const;
+const SUB_TABS = ['생보,손보', '일반'] as const;
 
 const topColumns = [
   { key: 'contractDate', label: '계약일자', width: 90 },
@@ -86,7 +89,9 @@ export default function ContractRegister() {
 
   // Detail form states
   const [recruitEmployeeCode, setRecruitEmployeeCode] = useState('');
+  const [recruitEmployeeName, setRecruitEmployeeName] = useState('');
   const [collectionEmployeeCode, setCollectionEmployeeCode] = useState('');
+  const [collectionEmployeeName, setCollectionEmployeeName] = useState('');
   const [formContractorName, setFormContractorName] = useState('');
   const [formContractorBirth, setFormContractorBirth] = useState('');
   const [formContractorPhone, setFormContractorPhone] = useState('');
@@ -112,8 +117,48 @@ export default function ContractRegister() {
   const [shareData, setShareData] = useState<any[]>([]);
   const [paymentData, setPaymentData] = useState<any[]>([]);
 
+  // Employee search dialog state
+  const [empDialogOpen, setEmpDialogOpen] = useState(false);
+  const [empDialogTarget, setEmpDialogTarget] = useState<'recruit' | 'collection'>('recruit');
+
+  // Share employee add dialog
+  const [shareDialogOpen, setShareDialogOpen] = useState(false);
+  const [shareSelectedRows, setShareSelectedRows] = useState<number[]>([]);
+
+  // Product search dialog
+  const [productDialogOpen, setProductDialogOpen] = useState(false);
+
+  const resetForm = () => {
+    setSelectedRowIndex(undefined);
+    setRecruitEmployeeCode('');
+    setRecruitEmployeeName('');
+    setCollectionEmployeeCode('');
+    setCollectionEmployeeName('');
+    setFormContractorName('');
+    setFormContractorBirth('');
+    setFormContractorPhone('');
+    setFormContractorAddress('');
+    setFormInsuredName('');
+    setFormInsuredBirth('');
+    setFormInsuredPhone('');
+    setFormProductName('');
+    setFormPolicyNumber('');
+    setFormContractDate('');
+    setFormMonthlyPremium('');
+    setFormConverted1st('');
+    setFormConverted2nd('');
+    setFormConverted3rd('');
+    setFormPaymentCycle('');
+    setFormCollectionMethod('');
+    setFormPaymentPeriod('');
+    setFormContractStatus('');
+    setFormLastPaymentDate('');
+    setFormInstallment('');
+    setShareData([]);
+    setPaymentData([]);
+  };
+
   const fetchData = () => {
-    // 검색조건에 따라 파라미터 분기
     let contractorName: string | undefined;
     let insuredName: string | undefined;
     let policyNumber: string | undefined;
@@ -149,8 +194,82 @@ export default function ContractRegister() {
     fetchData();
   };
 
+  const handleNew = () => {
+    resetForm();
+  };
+
   const handleSave = () => {
-    // Save logic
+    // TODO: Save logic
+  };
+
+  const handleDelete = () => {
+    if (selectedRowIndex == null) {
+      alert('삭제할 계약을 선택하세요.');
+      return;
+    }
+    if (!confirm('선택한 계약을 삭제하시겠습니까?')) return;
+    // TODO: Delete API call
+  };
+
+  // Employee search dialog handlers
+  const openRecruitSearch = () => {
+    setEmpDialogTarget('recruit');
+    setEmpDialogOpen(true);
+  };
+
+  const openCollectionSearch = () => {
+    setEmpDialogTarget('collection');
+    setEmpDialogOpen(true);
+  };
+
+  const handleEmployeeSelect = (emp: EmployeeSearchResult) => {
+    if (empDialogTarget === 'recruit') {
+      setRecruitEmployeeCode(emp.employeeCode);
+      setRecruitEmployeeName(emp.employeeName);
+    } else {
+      setCollectionEmployeeCode(emp.employeeCode);
+      setCollectionEmployeeName(emp.employeeName);
+    }
+  };
+
+  // Share employee handlers
+  const handleAddShare = () => {
+    setShareDialogOpen(true);
+  };
+
+  const handleShareEmployeeSelect = (emp: EmployeeSearchResult) => {
+    setShareData((prev) => [
+      ...prev,
+      {
+        policyNumber: selectedRow?.policyNumber ?? '',
+        employeeCode: emp.employeeCode,
+        employeeName: emp.employeeName,
+        shareType: '',
+        shareRate: '',
+      },
+    ]);
+  };
+
+  const handleDeleteShare = () => {
+    if (shareSelectedRows.length === 0) {
+      alert('삭제할 공유사원을 선택하세요.');
+      return;
+    }
+    const toRemove = new Set(shareSelectedRows);
+    setShareData((prev) => prev.filter((_, i) => !toRemove.has(i)));
+    setShareSelectedRows([]);
+  };
+
+  // Product search handler
+  const handleProductSelect = (p: ProductSearchResult) => {
+    setFormProductName(p.productName);
+  };
+
+  // Address search handler (다음 우편번호 API)
+  const handleAddressSearch = () => {
+    openAddressSearch((result: AddressResult) => {
+      setFormContractorAddress(result.address);
+    });
   };
 
   const selectedRow = selectedRowIndex != null ? data[selectedRowIndex] : null;
@@ -176,6 +295,12 @@ export default function ContractRegister() {
       } else {
         setPaymentData([]);
       }
+
+      // Populate form fields from selected row
+      setRecruitEmployeeCode(selectedRow.recruitEmployeeCode ?? '');
+      setRecruitEmployeeName(selectedRow.recruitEmployeeName ?? '');
+      setCollectionEmployeeCode(selectedRow.collectionEmployeeCode ?? '');
+      setCollectionEmployeeName(selectedRow.collectionEmployeeName ?? '');
     } else {
       setShareData([]);
       setPaymentData([]);
@@ -190,8 +315,8 @@ export default function ContractRegister() {
           <FormSearchField
             codeValue={selectedRow?.recruitEmployeeCode ?? recruitEmployeeCode}
             onCodeChange={setRecruitEmployeeCode}
-            nameValue={selectedRow?.recruitEmployeeName ?? ''}
-            onSearch={() => {}}
+            nameValue={selectedRow?.recruitEmployeeName ?? recruitEmployeeName}
+            onSearch={openRecruitSearch}
             codeWidth={100}
             nameWidth={120}
           />
@@ -203,8 +328,8 @@ export default function ContractRegister() {
           <FormSearchField
             codeValue={selectedRow?.collectionEmployeeCode ?? collectionEmployeeCode}
             onCodeChange={setCollectionEmployeeCode}
-            nameValue={selectedRow?.collectionEmployeeName ?? ''}
-            onSearch={() => {}}
+            nameValue={selectedRow?.collectionEmployeeName ?? collectionEmployeeName}
+            onSearch={openCollectionSearch}
             codeWidth={100}
             nameWidth={120}
           />
@@ -256,7 +381,20 @@ export default function ContractRegister() {
       { label: '피보험자 휴대폰', value: <FormInput value={selectedRow?.insuredMobile ?? formInsuredPhone} onChange={setFormInsuredPhone} width={140} /> },
     ],
     [
-      { label: '계약자 주소', value: <FormInput value={selectedRow?.contractorAddress1 ?? formContractorAddress} onChange={setFormContractorAddress} width={300} />, span: 3 },
+      {
+        label: '계약자 주소',
+        value: (
+          <FormSearchField
+            codeValue={selectedRow?.contractorAddress1 ?? formContractorAddress}
+            onCodeChange={setFormContractorAddress}
+            onSearch={handleAddressSearch}
+            codeWidth={300}
+            showName={false}
+            placeholder="주소 검색"
+          />
+        ),
+        span: 3,
+      },
     ],
     [
       { label: '피보험자 주소', value: <FormInput value={selectedRow?.insuredAddress ?? ''} width={300} readOnly />, span: 3 },
@@ -275,7 +413,14 @@ export default function ContractRegister() {
           <div className="flex-row">
             <FormInput value={selectedRow?.insuranceTypeCode === '1' ? '생보' : selectedRow?.insuranceTypeCode === '2' ? '손보' : selectedRow?.insuranceTypeCode ?? ''} width={60} readOnly />
             <FormInput value={selectedRow?.insuranceCompanyName ?? ''} width={100} readOnly />
-            <FormInput value={selectedRow?.productName ?? formProductName} onChange={setFormProductName} width={200} />
+            <FormSearchField
+              codeValue={selectedRow?.productName ?? formProductName}
+              onCodeChange={setFormProductName}
+              onSearch={() => setProductDialogOpen(true)}
+              codeWidth={200}
+              showName={false}
+              placeholder="상품명 검색"
+            />
           </div>
         ),
         span: 3,
@@ -378,9 +523,17 @@ export default function ContractRegister() {
         showExcel
         showCsv
         extraButtons={
-          <button type="button" className="btn btn-primary" onClick={handleSave}>
-            저장
-          </button>
+          <>
+            <button type="button" className="btn btn-outline-primary" onClick={handleNew}>
+              신규
+            </button>
+            <button type="button" className="btn btn-primary" onClick={handleSave}>
+              저장
+            </button>
+            <button type="button" className="btn btn-danger" onClick={handleDelete}>
+              삭제
+            </button>
+          </>
         }
       >
         <FilterRow>
@@ -457,7 +610,7 @@ export default function ContractRegister() {
         </FilterRow>
       </FilterArea>
 
-      {/* Top DataTable: contract list - flex:none prevents collapse when detail forms below take space */}
+      {/* Top DataTable: contract list */}
       <div style={{ flex: 'none' }}>
         <DataTable
           columns={topColumns}
@@ -477,7 +630,7 @@ export default function ContractRegister() {
         />
       </div>
 
-      {/* Sub-tabs: detail section header */}
+      {/* Sub-tabs */}
       <div className="sub-tabs mt-2">
         {SUB_TABS.map((tab) => (
           <button
@@ -500,6 +653,12 @@ export default function ContractRegister() {
           data={shareData}
           totalCount={shareData.length}
           title="공유사원"
+          selectable
+          selectedRows={shareSelectedRows}
+          onSelectedRowsChange={setShareSelectedRows}
+          showRowActions
+          onAddRow={handleAddShare}
+          onDeleteRows={() => handleDeleteShare()}
         />
 
         <DataTable
@@ -509,6 +668,30 @@ export default function ContractRegister() {
           title="수납이력(본사관리)"
         />
       </div>
+
+      {/* 사원검색 다이얼로그 (모집/수금) */}
+      <EmployeeSearchDialog
+        open={empDialogOpen}
+        onClose={() => setEmpDialogOpen(false)}
+        onSelect={handleEmployeeSelect}
+        title={empDialogTarget === 'recruit' ? '모집사원 검색' : '수금사원 검색'}
+      />
+
+      {/* 공유사원 추가용 다이얼로그 */}
+      <EmployeeSearchDialog
+        open={shareDialogOpen}
+        onClose={() => setShareDialogOpen(false)}
+        onSelect={handleShareEmployeeSelect}
+        title="공유사원 검색"
+      />
+
+      {/* 상품검색 다이얼로그 */}
+      <ProductSearchDialog
+        open={productDialogOpen}
+        onClose={() => setProductDialogOpen(false)}
+        onSelect={handleProductSelect}
+        defaultInsuranceCode={selectedRow?.partnerCompany ?? selectedRow?.insuranceCompanyCode}
+      />
     </div>
   );
 }

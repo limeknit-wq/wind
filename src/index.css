@@ -1096,6 +1096,36 @@ a {
   white-space: nowrap;
 }
 
+.data-table tbody td.cell-group {
+  font-weight: 600;
+  vertical-align: middle;
+}
+.data-table tbody td.cell-group-life {
+  background: rgba(59, 130, 246, 0.15);
+  color: #93bbfc;
+}
+.data-table tbody td.cell-group-nonlife {
+  background: rgba(245, 158, 11, 0.15);
+  color: #f5c872;
+}
+
+.data-table tbody tr.row-life td {
+  background: rgba(59, 130, 246, 0.05);
+}
+.data-table tbody tr.row-life:hover td {
+  background: rgba(59, 130, 246, 0.12);
+}
+.data-table tbody tr.row-nonlife td {
+  background: rgba(245, 158, 11, 0.05);
+}
+.data-table tbody tr.row-nonlife:hover td {
+  background: rgba(245, 158, 11, 0.12);
+}
+
+.data-table tbody td.cell-left {
+  text-align: left;
+}
+
 .data-table tbody tr:hover { background: var(--accent-subtle); }
 .data-table tbody tr.selected { background: var(--bg-selected); }
 
@@ -1400,20 +1430,26 @@ a {
   padding: 6px 16px;
   border: 1px solid var(--border-input);
   border-bottom: none;
-  background: #0e1117;
+  background: var(--bg-secondary, #0e1117);
   cursor: pointer;
   font-size: 11.5px;
   border-radius: 6px 6px 0 0;
   margin-bottom: -2px;
-  color: #ffffff;
+  color: var(--text-muted);
   font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
   transition: var(--transition-theme);
 }
+.sub-tab:hover {
+  color: #ffffff;
+  background: var(--bg-tertiary, #1a1f2b);
+}
 
 .sub-tab.active {
-  background: var(--bg-primary);
+  background: var(--accent-hover);
+  color: #ffffff;
   font-weight: 600;
-  border-bottom: 2px solid var(--bg-primary);
+  border-color: var(--accent-hover);
+  border-bottom: 2px solid var(--accent-hover);
 }
 
 /* === Page Actions === */

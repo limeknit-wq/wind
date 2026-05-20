@@ -4,31 +4,17 @@ import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
 import { OrgFilter, DateRangeFilter, SelectFilter, getStoreCode } from '../../../../components/shared/FilterField';
 import { complianceApi } from '../../../../api/7_compliance';
+import { INSURANCE_NAME_MAP } from '../../../../constants/options';
 
-/* ── 접수처 (보험사 목록) ── */
+/* ── 접수처 (보험사 목록 — VOC에서 사용하는 보험사 서브셋) ── */
+const RECEPTION_ISR_CODES = [
+  'ISR101', 'ISR102', 'ISR103', 'ISR104', 'ISR106', 'ISR107', 'ISR108', 'ISR109',
+  'ISR112', 'ISR114', 'ISR116', 'ISR117', 'ISR118', 'ISR121',
+  'ISR201', 'ISR202', 'ISR205', 'ISR206', 'ISR207', 'ISR210', 'ISR212',
+];
 const RECEPTION_OPTIONS = [
   { value: '', label: '전체' },
-  { value: 'ISR101', label: '교보생명' },
-  { value: 'ISR102', label: 'DB생명' },
-  { value: 'ISR103', label: '동양생명' },
-  { value: 'ISR104', label: '흥국생명' },
-  { value: 'ISR106', label: '미래에셋생명' },
-  { value: 'ISR107', label: '한화생명' },
-  { value: 'ISR108', label: '삼성생명' },
-  { value: 'ISR109', label: 'AIA생명' },
-  { value: 'ISR112', label: '메트라이프' },
-  { value: 'ISR114', label: '라이나생명' },
-  { value: 'ISR116', label: 'NH생명' },
-  { value: 'ISR117', label: '푸본현대생명' },
-  { value: 'ISR118', label: '신한라이프' },
-  { value: 'ISR121', label: '푸르덴셜생명' },
-  { value: 'ISR201', label: 'KB손보' },
-  { value: 'ISR202', label: 'DB손보' },
-  { value: 'ISR205', label: '메리츠화재' },
-  { value: 'ISR206', label: '한화손보' },
-  { value: 'ISR207', label: '현대해상' },
-  { value: 'ISR210', label: '삼성화재' },
-  { value: 'ISR212', label: '농협손보' },
+  ...RECEPTION_ISR_CODES.map((code) => ({ value: code, label: INSURANCE_NAME_MAP[code] ?? code })),
 ];
 
 /* ── 처리결과 ── */

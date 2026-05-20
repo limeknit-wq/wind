@@ -130,6 +130,7 @@ export interface ContractMaster {
   businessUnitName?: string;
   headquartersName?: string;
   branchName?: string;
+  subBranchName?: string; // Java DTO: Dto0_ContractMaster.subBranchName
   centerName?: string;
   teamName?: string;
   // 최초업로드 정보

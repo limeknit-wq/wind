@@ -110,18 +110,12 @@ export default function NewContractClosing() {
   const [startDate, setStartDate] = useState('2022-01-01');
   const [endDate, setEndDate] = useState('2022-01-31');
 
-  // 보험사 라디오에 따라 드롭다운 옵션 결정
+  // 보험사 라디오에 따라 드롭다운 옵션 필터 (전체 선택 시 생보+손보 모두 표시)
   const insuranceDropdownOptions = useMemo(() => {
     if (insuranceType === 'life') return [{ label: '-전체-', value: '' }, ...LIFE_INSURANCE_OPTIONS];
     if (insuranceType === 'nonlife') return [{ label: '-전체-', value: '' }, ...NON_LIFE_INSURANCE_OPTIONS];
-    return [{ label: '-전체-', value: '' }];
+    return [{ label: '-전체-', value: '' }, ...LIFE_INSURANCE_OPTIONS, ...NON_LIFE_INSURANCE_OPTIONS];
   }, [insuranceType]);
-
-  // 보험사 라디오 변경 시 드롭다운 초기화
-  const handleInsuranceTypeChange = (v: string) => {
-    setInsuranceType(v);
-    setInsuranceCompany('');
-  };
 
   // Row 4: 계약구분, 계약상태, 마감구분
   const [contractType, setContractType] = useState('all');
@@ -241,7 +235,7 @@ export default function NewContractClosing() {
             label="보험사"
             name="insuranceType"
             value={insuranceType}
-            onChange={handleInsuranceTypeChange}
+            onChange={setInsuranceType}
             options={[
               { label: '전체', value: 'all' },
               { label: '생보', value: 'life' },
@@ -253,7 +247,6 @@ export default function NewContractClosing() {
             value={insuranceCompany}
             onChange={setInsuranceCompany}
             options={insuranceDropdownOptions}
-            disabled={insuranceType === 'all'}
           />
           <DateRangeFilter
             label="계약일자"

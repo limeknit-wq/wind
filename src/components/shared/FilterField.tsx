@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useId } from 'react';
 import { SearchIcon } from './icons';
 import { orgStore, useOrgTree, type OrgTreeNode } from '../../store/orgStore';
 
@@ -280,9 +280,10 @@ interface DateFilterProps {
   label: string;
   value?: string;
   onChange?: (value: string) => void;
+  disabled?: boolean;
 }
 
-export function DateFilter({ label, value = '', onChange }: DateFilterProps) {
+export function DateFilter({ label, value = '', onChange, disabled }: DateFilterProps) {
   return (
     <>
       <span className="filter-label">{label}</span>
@@ -292,6 +293,7 @@ export function DateFilter({ label, value = '', onChange }: DateFilterProps) {
         value={value}
         max="9999-12-31"
         onChange={(e) => onChange?.(e.target.value)}
+        disabled={disabled}
       />
     </>
   );
@@ -377,7 +379,8 @@ interface RadioFilterProps {
 
 export function RadioFilter({ label, name, value = '', onChange, options }: RadioFilterProps) {
   const normalized = normalizeOptions(options);
-  const radioName = name || label;
+  const uniqueId = useId();
+  const radioName = (name || label) + uniqueId;
   return (
     <>
       <span className="filter-label">{label}</span>

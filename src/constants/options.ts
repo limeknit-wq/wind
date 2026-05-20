@@ -6,47 +6,48 @@
 // ────────────────────────────────────────
 // 보험사 목록 (InsuranceCompanyCode 엔티티 기반)
 // ────────────────────────────────────────
+// 생보 — 이름 오름차순 (가나다→영문)
 export const LIFE_INSURANCE_OPTIONS = [
-  { label: '교보생명', value: 'ISR101' },
-  { label: 'DB생명', value: 'ISR102' },
-  { label: '동양생명', value: 'ISR103' },
-  { label: '흥국생명', value: 'ISR104' },
-  { label: 'KDB생명', value: 'ISR105' },
-  { label: '미래에셋생명', value: 'ISR106' },
-  { label: '한화생명', value: 'ISR107' },
-  { label: '삼성생명', value: 'ISR108' },
-  { label: 'AIA생명', value: 'ISR109' },
-  { label: 'ABL생명', value: 'ISR110' },
   { label: '(구)신한생명', value: 'ISR111' },
-  { label: '메트라이프', value: 'ISR112' },
-  { label: 'iM라이프', value: 'ISR113' },
+  { label: '교보생명', value: 'ISR101' },
   { label: '라이나생명', value: 'ISR114' },
-  { label: '휴먼라이프', value: 'ISR115' },
-  { label: 'NH생명', value: 'ISR116' },
-  { label: '푸본현대생명', value: 'ISR117' },
+  { label: '메트라이프', value: 'ISR112' },
+  { label: '미래에셋생명', value: 'ISR106' },
+  { label: '삼성생명', value: 'ISR108' },
   { label: '신한라이프', value: 'ISR118' },
-  { label: 'KB라이프', value: 'ISR119' },
+  { label: '동양생명', value: 'ISR103' },
   { label: '처브라이프생명', value: 'ISR120' },
-  { label: '푸르덴셜생명', value: 'ISR121' },
-  { label: 'IBK연금', value: 'ISR122' },
   { label: '카디프생명', value: 'ISR124' },
+  { label: '푸르덴셜생명', value: 'ISR121' },
+  { label: '푸본현대생명', value: 'ISR117' },
   { label: '하나생명', value: 'ISR126' },
+  { label: '한화생명', value: 'ISR107' },
+  { label: '흥국생명', value: 'ISR104' },
+  { label: '휴먼라이프', value: 'ISR115' },
+  { label: 'ABL생명', value: 'ISR110' },
+  { label: 'AIA생명', value: 'ISR109' },
+  { label: 'DB생명', value: 'ISR102' },
+  { label: 'IBK연금', value: 'ISR122' },
+  { label: 'iM라이프', value: 'ISR113' },
+  { label: 'KB라이프', value: 'ISR119' },
+  { label: 'KDB생명', value: 'ISR105' },
+  { label: 'NH생명', value: 'ISR116' },
 ];
 
+// 손보 — 이름 오름차순 (가나다→영문)
 export const NON_LIFE_INSURANCE_OPTIONS = [
-  { label: 'KB손보', value: 'ISR201' },
-  { label: 'DB손보', value: 'ISR202' },
-  { label: 'MG손보', value: 'ISR203' },
-  { label: 'AIG손보', value: 'ISR204' },
+  { label: '농협손보', value: 'ISR212' },
+  { label: '라이나손보', value: 'ISR213' },
+  { label: '롯데손보', value: 'ISR209' },
   { label: '메리츠화재', value: 'ISR205' },
+  { label: '삼성화재', value: 'ISR210' },
   { label: '한화손보', value: 'ISR206' },
   { label: '현대해상', value: 'ISR207' },
   { label: '흥국화재', value: 'ISR208' },
-  { label: '롯데손보', value: 'ISR209' },
-  { label: '삼성화재', value: 'ISR210' },
-  { label: '하나손보', value: 'ISR211' },
-  { label: '농협손보', value: 'ISR212' },
-  { label: '라이나손보', value: 'ISR213' },
+  { label: 'AIG손보', value: 'ISR204' },
+  { label: 'DB손보', value: 'ISR202' },
+  { label: 'KB손보', value: 'ISR201' },
+  { label: 'MG손보', value: 'ISR203' },
 ];
 
 export const ALL_INSURANCE_OPTIONS = [
@@ -54,6 +55,12 @@ export const ALL_INSURANCE_OPTIONS = [
   ...LIFE_INSURANCE_OPTIONS,
   ...NON_LIFE_INSURANCE_OPTIONS,
 ];
+
+// 보험사코드 → 보험사명 매핑 (앱 전체 공통 — 하드코딩 금지, 여기서 import할 것)
+export const INSURANCE_NAME_MAP: Record<string, string> = Object.fromEntries([
+  ...LIFE_INSURANCE_OPTIONS.map((o) => [o.value, o.label]),
+  ...NON_LIFE_INSURANCE_OPTIONS.map((o) => [o.value, o.label]),
+]);
 
 // ────────────────────────────────────────
 // 계약상태 (ContractMaster.contractStatus 기반)

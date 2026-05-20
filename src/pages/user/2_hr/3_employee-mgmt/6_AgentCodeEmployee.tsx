@@ -5,6 +5,7 @@ import DataTable from '../../../../components/shared/DataTable';
 import { OrgFilter, RadioFilter, getStoreCode } from '../../../../components/shared/FilterField';
 import { SearchIcon } from '../../../../components/shared/icons';
 import { hrApi } from '../../../../api/2_hr';
+import { INSURANCE_NAME_MAP } from '../../../../constants/options';
 
 // 기본 사원정보 컬럼
 const baseColumns = [
@@ -23,45 +24,20 @@ const baseColumns = [
   { key: 'resignDate', label: '퇴사일', width: 85 },
 ];
 
-// 보험사별 사용인코드 컬럼 (ISR코드 → 보험사명 순서)
-const insuranceColumns = [
-  { key: 'ISR101_CODE', label: '교보생명', width: 90 },
-  { key: 'ISR103_CODE', label: '동양생명', width: 90 },
-  { key: 'ISR114_CODE', label: '라이나생명', width: 90 },
-  { key: 'ISR112_CODE', label: '메트라이프', width: 90 },
-  { key: 'ISR106_CODE', label: '미래에셋생명', width: 95 },
-  { key: 'ISR108_CODE', label: '삼성생명', width: 90 },
-  { key: 'ISR111_CODE', label: '(구)신한생명', width: 95 },
-  { key: 'ISR118_CODE', label: '신한라이프', width: 90 },
-  { key: 'ISR120_CODE', label: '처브라이프', width: 90 },
-  { key: 'ISR124_CODE', label: '카디프생명', width: 90 },
-  { key: 'ISR121_CODE', label: '푸르덴셜생명', width: 95 },
-  { key: 'ISR117_CODE', label: '푸본현대생명', width: 95 },
-  { key: 'ISR107_CODE', label: '한화생명', width: 90 },
-  { key: 'ISR115_CODE', label: '휴먼라이프', width: 90 },
-  { key: 'ISR104_CODE', label: '흥국생명', width: 90 },
-  { key: 'ISR110_CODE', label: 'ABL생명', width: 80 },
-  { key: 'ISR109_CODE', label: 'AIA생명', width: 80 },
-  { key: 'ISR102_CODE', label: 'DB생명', width: 80 },
-  { key: 'ISR113_CODE', label: 'iM라이프', width: 80 },
-  { key: 'ISR119_CODE', label: 'KB생명', width: 80 },
-  { key: 'ISR122_CODE', label: 'IBK연금', width: 80 },
-  { key: 'ISR105_CODE', label: 'KDB생명', width: 80 },
-  { key: 'ISR116_CODE', label: 'NH생명', width: 80 },
-  { key: 'ISR126_CODE', label: '하나생명', width: 80 },
-  { key: 'ISR212_CODE', label: '농협손보', width: 80 },
-  { key: 'ISR209_CODE', label: '롯데손보', width: 80 },
-  { key: 'ISR205_CODE', label: '메리츠화재', width: 90 },
-  { key: 'ISR210_CODE', label: '삼성화재', width: 80 },
-  { key: 'ISR213_CODE', label: '라이나손보', width: 90 },
-  { key: 'ISR206_CODE', label: '한화손보', width: 80 },
-  { key: 'ISR208_CODE', label: '흥국화재', width: 80 },
-  { key: 'ISR204_CODE', label: 'AIG손보', width: 80 },
-  { key: 'ISR202_CODE', label: 'DB손보', width: 80 },
-  { key: 'ISR201_CODE', label: 'KB손보', width: 80 },
-  { key: 'ISR203_CODE', label: 'MG손보', width: 80 },
-  { key: 'ISR211_CODE', label: '하나손보', width: 80 },
+// 보험사별 사용인코드 컬럼 — 표시 순서 유지, label은 공통 INSURANCE_NAME_MAP에서 참조
+// (INSURANCE_NAME_MAP에 없는 코드는 하드코딩 label을 폴백)
+const AGENT_CODE_ISR_ORDER = [
+  'ISR101', 'ISR103', 'ISR114', 'ISR112', 'ISR106', 'ISR108', 'ISR111', 'ISR118',
+  'ISR120', 'ISR124', 'ISR121', 'ISR117', 'ISR107', 'ISR115', 'ISR104',
+  'ISR110', 'ISR109', 'ISR102', 'ISR113', 'ISR119', 'ISR122', 'ISR105', 'ISR116', 'ISR126',
+  'ISR212', 'ISR209', 'ISR205', 'ISR210', 'ISR213', 'ISR206', 'ISR208',
+  'ISR204', 'ISR202', 'ISR201', 'ISR203', 'ISR211',
 ];
+const insuranceColumns = AGENT_CODE_ISR_ORDER.map((code) => ({
+  key: `${code}_CODE`,
+  label: INSURANCE_NAME_MAP[code] ?? code,
+  width: (INSURANCE_NAME_MAP[code]?.length ?? 0) > 5 ? 95 : 80,
+}));
 
 const columns = [...baseColumns, ...insuranceColumns];
 

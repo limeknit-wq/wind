@@ -11,6 +11,7 @@ import {
 import {
   ALL_INSURANCE_OPTIONS, LIFE_INSURANCE_OPTIONS, NON_LIFE_INSURANCE_OPTIONS,
   CONTRACT_STATUS_OPTIONS, EMPLOYEE_STATUS_OPTIONS, PAYMENT_CYCLE_OPTIONS,
+  INSURANCE_NAME_MAP,
 } from '../../../../constants/options';
 import { exportToExcel, exportToCsv, flattenColumns } from '../../../../utils/exportUtils';
 
@@ -26,19 +27,6 @@ const INSURER_TYPE_OPTIONS = [
   { label: '생보', value: '생보' },
   { label: '손보', value: '손보' },
 ];
-
-const INSURANCE_COMPANY_NAMES: Record<string, string> = {
-  ISR101: '교보생명', ISR102: 'DB생명', ISR103: '동양생명', ISR104: '흥국생명',
-  ISR105: 'KDB생명', ISR106: '미래에셋생명', ISR107: '한화생명', ISR108: '삼성생명',
-  ISR109: 'AIA생명', ISR110: 'ABL생명', ISR111: '(구)신한생명', ISR112: '메트라이프',
-  ISR113: 'iM라이프', ISR114: '라이나생명', ISR116: 'NH생명', ISR117: '푸본현대생명',
-  ISR118: '신한라이프', ISR119: 'KB생명', ISR120: '처브라이프생명', ISR121: '푸르덴셜생명',
-  ISR122: 'IBK연금', ISR124: '카디프생명', ISR126: '하나생명',
-  ISR201: 'KB손보', ISR202: 'DB손보', ISR203: 'MG손보', ISR204: 'AIG손보',
-  ISR205: '메리츠화재', ISR206: '한화손보', ISR207: '현대해상', ISR208: '흥국화재',
-  ISR209: '롯데손보', ISR210: '삼성화재', ISR211: '하나손보', ISR212: '농협손보',
-  ISR213: '라이나손보',
-};
 
 /** txt 기준 생보 보험사 표시 순서 (22개, 하나생명 없음) */
 const LIFE_ISR_ORDER = [
@@ -86,7 +74,7 @@ export default function MonthlyPerformance() {
     else codes = ISR_DISPLAY_ORDER;
     return codes.map((code) => ({
       key: `isr_${code}`,
-      label: INSURANCE_COMPANY_NAMES[code] || code,
+      label: INSURANCE_NAME_MAP[code] || code,
       children: [
         { key: `isr_${code}_count`, label: '건수', width: 45, align: 'right' as const },
         { key: `isr_${code}_monthlyPremium`, label: '월납화보험료', width: 80, align: 'right' as const },
