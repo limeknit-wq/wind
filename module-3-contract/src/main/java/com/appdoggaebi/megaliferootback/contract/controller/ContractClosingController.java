@@ -48,30 +48,5 @@ public class ContractClosingController {
                 pageable);
     }
 
-    /**
-     * 신계약마감 조회 - 계약마스터_GA 기준
-     */
-    @GetMapping("/new-contract/ga")
-    public ResponseContractMasterGaPage getNewContractClosingGa(
-            @RequestParam(required = false) String partnerCompany,
-            @RequestParam(required = false) String contractDateFrom,
-            @RequestParam(required = false) String contractDateTo,
-            @RequestParam(required = false) String contractStatus,
-            @RequestParam(required = false) String recruitEmployeeCode,
-            @RequestParam(required = false) String contractType,
-            @RequestParam(required = false) String insuranceTypeCode,
-            @RequestParam(required = false) String policyNumber,
-            @RequestParam(required = false) String contractorName,
-            @RequestParam(required = false) String insuredName,
-            @RequestParam(required = false) String storeCode,
-            @PageableDefault(size = 20) Pageable pageable) {
 
-        return contractClosingService.searchNewContractClosingGaResponse(
-                partnerCompany, contractDateFrom, contractDateTo,
-                contractStatus, recruitEmployeeCode,
-                contractType, insuranceTypeCode,
-                policyNumber, contractorName, insuredName,
-                storeCode,
-                pageable);
-    }
 }

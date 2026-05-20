@@ -4,30 +4,33 @@ import com.appdoggaebi.megaliferootback.contract.domain.dto.*;
 import com.appdoggaebi.megaliferootback.contract.domain.entity.*;
 import com.appdoggaebi.megaliferootback.contract.domain.response.*;
 import com.appdoggaebi.megaliferootback.contract.repository.*;
-import com.querydsl.core.BooleanBuilder;
 import com.appdoggaebi.megaliferootback.commission.domain.entity.CommissionShareHolder;
 import com.appdoggaebi.megaliferootback.commission.repository.RichInsuranceCompanyByPaymentStandardQdslRepository;
 import com.appdoggaebi.megaliferootback.common.domain.entity.InsuranceProductBGSNameHOSMR;
 import com.appdoggaebi.megaliferootback.hr.repository.EmployeeQdslRepository;
 import com.appdoggaebi.megaliferootback.hr.repository.StoreMasterQdslRepository;
-import com.appdoggaebi.megaliferootback.hr.domain.entity.StoreMaster;
 import com.appdoggaebi.megaliferootback.system.service.ClosingDataCacheService;
 import com.appdoggaebi.megaliferootback.common.repository.CommonCodeRepository;
-import com.appdoggaebi.megaliferootback.hr.domain.entity.Employee;
-import com.appdoggaebi.megaliferootback.common.domain.entity.CommonCode;
 import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingEmployeeMaster;
 import com.appdoggaebi.megaliferootback.system.repository.SyClosingEmployeeMasterQdslRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.util.StringUtils;
 
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
 import jakarta.annotation.PostConstruct;
+import jakarta.annotation.PreDestroy;
+
 import java.util.stream.Collectors;
 
 
@@ -37,21 +40,26 @@ import java.util.stream.Collectors;
 @Transactional(readOnly = true)
 public class ContractService {
 
-    /** 보험사명 캐시 (서버 시작 시 1회 로드) */
+    /**
+     * 보험사명 캐시 (서버 시작 시 1회 로드)
+     */
     private volatile Map<String, String> insuranceNameCache;
 
-    /** 유지율03 월별 캐시 — key: 산출년월, value: recruitEmployeeCode → List<Entity> */
+    /**
+     * 유지율03 월별 캐시 — key: 산출년월, value: recruitEmployeeCode → List<Entity>
+     */
     private volatile String retentionRate03CachedMonth;
     private volatile Map<String, List<ContractMaintenanceRate03InsuranceCompanyBy>> retentionRate03Cache;
 
-    /** 유지율03 고액계약 월별 캐시 */
+    /**
+     * 유지율03 고액계약 월별 캐시
+     */
     private volatile String retentionRate03GOCachedMonth;
     private volatile Map<String, List<ContractMaintenanceRate03InsuranceCompanyByGOContract>> retentionRate03GOCache;
 
     private final ContractMasterQdslRepository contractMasterQdslRepository;
-    private final ContractMasterGaQueryRepository contractMasterGaQueryRepository;
+    private final ContractMasterGaQdslRepository contractMasterGaQueryRepository;
     private final ContractStatusHistoryQdslRepository contractStatusHistoryQdslRepository;
-    private final ContractMasterEndorsementQdslRepository contractMasterEndorsementQdslRepository;
     private final CollectionInfoQdslRepository collectionInfoQdslRepository;
     private final CommissionShareHolderQdslRepository commissionShareHolderQdslRepository;
     private final ContractMaintenanceRate03QdslRepository contractMaintenanceRate03QdslRepository;
@@ -60,13 +68,25 @@ public class ContractService {
     private final InsuranceProductComparisonQdslRepository insuranceProductComparisonQdslRepository;
     private final EmployeeQdslRepository employeeRepository;
     private final StoreMasterQdslRepository storeMasterRepository;
-    /** 조직 필터 공통 서비스 — ClosingDataCacheService (마감 스냅샷 캐시 기반) */
+    /**
+     * 조직 필터 공통 서비스 — ClosingDataCacheService (마감 스냅샷 캐시 기반)
+     */
     private final ClosingDataCacheService closingDataCacheService;
-    private final CommonCodeRepository commonCodeRepository;
     private final RichInsuranceCompanyByPaymentStandardQdslRepository richInsuranceCompanyRepository;
     private final SyClosingEmployeeMasterQdslRepository syClosingEmployeeMasterRepository;
     private final CollectionTransferHistoryQdslRepository collectionTransferHistoryQdslRepository;
     private final JdbcTemplate jdbcTemplate;
+    private final PlatformTransactionManager transactionManager;
+
+    /**
+     * CM/GA 병렬 조회용 스레드풀 (2스레드)
+     */
+    private final ExecutorService parallelQueryExecutor = Executors.newFixedThreadPool(2);
+
+    @PreDestroy
+    void shutdownExecutor() {
+        parallelQueryExecutor.shutdownNow();
+    }
 
     @PostConstruct
     void initCaches() {
@@ -75,39 +95,61 @@ public class ContractService {
         ensurePerformanceIndexes();
     }
 
-    /** 성능 최적화 인덱스 생성 (이미 존재하면 무시) */
+    /**
+     * 성능 최적화 인덱스 생성 (이미 존재하면 무시)
+     */
     private void ensurePerformanceIndexes() {
         String[][] indexes = {
-            {"idx_유지율03_산출년월_모집사원", "계약_유지율_03_보험사별", "산출년월, 모집사원코드"},
-            {"idx_유지율03GO_산출년월_모집사원", "계약_유지율_03_보험사별_고액계약", "산출년월, 모집사원코드"},
-            // 계약마스터 — 조직필터 IN절 성능 최적화
-            {"idx_계약마스터_수금사원코드", "계약마스터", "수금사원코드"},
-            {"idx_계약마스터_모집사원코드", "계약마스터", "모집사원코드"},
-            {"idx_계약마스터_계약일자_수금사원", "계약마스터", "계약일자, 수금사원코드"},
-            {"idx_계약마스터_계약일자_모집사원", "계약마스터", "계약일자, 모집사원코드"},
-            // 보험상품비교설명확인서 — 날짜+사원 필터 최적화
-            {"idx_확인서목록_신청일자_사원", "보험상품비교설명확인서_목록", "신청일자, 설계사원코드"},
-            // 보험상품비교설명확인서 — 사원코드 IN절 조회 최적화 (사원코드 선행)
-            {"idx_확인서목록_사원_신청일자", "보험상품비교설명확인서_목록", "설계사원코드, 신청일자"},
-            // 계약마스터 — 최종납입월도 (미유지 조회용)
-            {"idx_계약마스터_최종납입월도", "계약마스터", "최종납입월도"},
-            // 계약상태이력 — 환산P 복원 쿼리 최적화
-            {"idx_계약상태이력_보험사_증권", "계약상태이력", "보험사코드, 증권번호, 일련번호"},
+                {"idx_유지율03_산출년월_모집사원", "계약_유지율_03_보험사별", "산출년월, 모집사원코드"},
+                {"idx_유지율03GO_산출년월_모집사원", "계약_유지율_03_보험사별_고액계약", "산출년월, 모집사원코드"},
+                // 계약마스터 — 조직필터 IN절 성능 최적화
+                {"idx_계약마스터_수금사원코드", "계약마스터", "수금사원코드"},
+                {"idx_계약마스터_모집사원코드", "계약마스터", "모집사원코드"},
+                {"idx_계약마스터_계약일자_수금사원", "계약마스터", "계약일자, 수금사원코드"},
+                {"idx_계약마스터_계약일자_모집사원", "계약마스터", "계약일자, 모집사원코드"},
+                // 보험상품비교설명확인서 — 날짜+사원 필터 최적화
+                {"idx_확인서목록_신청일자_사원", "보험상품비교설명확인서_목록", "신청일자, 설계사원코드"},
+                // 보험상품비교설명확인서 — 사원코드 IN절 조회 최적화 (사원코드 선행)
+                {"idx_확인서목록_사원_신청일자", "보험상품비교설명확인서_목록", "설계사원코드, 신청일자"},
+                // 계약마스터 — 최종납입월도 (미유지 조회용)
+                {"idx_계약마스터_최종납입월도", "계약마스터", "최종납입월도"},
+                // 계약마스터_GA — 조직필터 IN절 성능 최적화
+                {"idx_계약마스터GA_수금사원코드", "계약마스터_GA", "수금사원코드"},
+                {"idx_계약마스터GA_모집사원코드", "계약마스터_GA", "모집사원코드"},
+                {"idx_계약마스터GA_계약일자_수금사원", "계약마스터_GA", "계약일자, 수금사원코드"},
+                {"idx_계약마스터GA_계약일자_모집사원", "계약마스터_GA", "계약일자, 모집사원코드"},
+                // 계약상태이력 — 환산P 복원 쿼리 최적화
+                {"idx_계약상태이력_보험사_증권", "계약상태이력", "보험사코드, 증권번호, 일련번호"},
         };
         for (String[] idx : indexes) {
             try {
                 jdbcTemplate.execute(
-                    "IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = '" + idx[0] + "') " +
-                    "CREATE NONCLUSTERED INDEX " + idx[0] + " ON dbo." + idx[1] + " (" + idx[2] + ")"
+                        "IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = '" + idx[0] + "') " +
+                                "CREATE NONCLUSTERED INDEX " + idx[0] + " ON dbo." + idx[1] + " (" + idx[2] + ")"
                 );
                 log.info("인덱스 확인/생성 완료: {}", idx[0]);
             } catch (Exception e) {
                 log.warn("인덱스 생성 실패 (무시): {} — {}", idx[0], e.getMessage());
             }
         }
+        // 계약마스터_GA: 31컬럼/24컬럼짜리 비정상 커버링 인덱스 제거
+        // 테이블(87컬럼)과 거의 같은 크기의 인덱스 → 버퍼 풀 오염 + I/O 낭비
+        for (String badIdx : new String[]{"idx_계약마스터_GA_계약일자", "idx_계약마스터_GA_계약일자_0211"}) {
+            try {
+                jdbcTemplate.execute(
+                        "IF EXISTS (SELECT 1 FROM sys.indexes WHERE name = '" + badIdx + "' AND object_id = OBJECT_ID('계약마스터_GA')) " +
+                                "DROP INDEX " + badIdx + " ON dbo.계약마스터_GA"
+                );
+                log.info("비정상 인덱스 삭제 완료: {}", badIdx);
+            } catch (Exception e) {
+                log.warn("인덱스 삭제 실패 (무시): {} — {}", badIdx, e.getMessage());
+            }
+        }
     }
 
-    /** 유지율03 캐시 조회 — 월도별 전체 로딩 + employeeCode 기준 Map 캐시 */
+    /**
+     * 유지율03 캐시 조회 — 월도별 전체 로딩 + employeeCode 기준 Map 캐시
+     */
     private Map<String, List<ContractMaintenanceRate03InsuranceCompanyBy>> getRetentionRate03Cache(String month) {
         if (month.equals(retentionRate03CachedMonth) && retentionRate03Cache != null) {
             return retentionRate03Cache;
@@ -146,55 +188,8 @@ public class ContractService {
      * @param orgEmployeeCodes null=조직필터 없음(전체), empty=결과없음, non-empty=청크 분할
      * @param managementMode "1"=수금사원, "2"=모집사원, else=양쪽 OR
      */
-    public List<ContractMaster> searchContractsAll(
-            String insuranceCompanyCode, String policyNumber,
-            String contractDateFrom, String contractDateTo,
-            String contractStatus, String contractorName, String insuredName,
-            String recruitEmployeeCode, String collectionEmployeeCode,
-            String contractType, String insuranceTypeCode, String productGroup,
-            String collectionStatus, String contractTransferType,
-            String lastPaymentMonthFrom, String lastPaymentMonthTo,
-            String managementMode, Set<String> orgEmployeeCodes) {
-
-        BooleanBuilder base = new BooleanBuilder()
-                .and(ContractMasterQdslRepository.insuranceCompanyCodeEq(insuranceCompanyCode))
-                .and(ContractMasterQdslRepository.policyNumberEq(policyNumber))
-                .and(ContractMasterQdslRepository.contractDateGoe(contractDateFrom))
-                .and(ContractMasterQdslRepository.contractDateLoe(contractDateTo))
-                .and(ContractMasterQdslRepository.contractStatusEq(contractStatus))
-                .and(ContractMasterQdslRepository.contractorNameLike(contractorName))
-                .and(ContractMasterQdslRepository.insuredNameLike(insuredName))
-                .and(ContractMasterQdslRepository.recruitEmployeeCodeEq(recruitEmployeeCode))
-                .and(ContractMasterQdslRepository.collectionEmployeeCodeEq(collectionEmployeeCode))
-                .and(ContractMasterQdslRepository.contractTypeEqOrNull(contractType))
-                .and(ContractMasterQdslRepository.insuranceTypeCodeFilter(insuranceTypeCode))
-                .and(ContractMasterQdslRepository.productGroupEq(productGroup))
-                .and(ContractMasterQdslRepository.collectionStatusEq(collectionStatus))
-                .and(ContractMasterQdslRepository.contractTransferTypeEq(contractTransferType))
-                .and(ContractMasterQdslRepository.lastPaymentMonthBetween(lastPaymentMonthFrom, lastPaymentMonthTo));
-
-        return contractMasterQdslRepository.search(base, orgEmployeeCodes, managementMode, 500);
-    }
-
-    /**
-     * 계약마스터_GA 목록 조회 (다중 필터) — 사원코드 외부 주입.
-     */
-    public List<ContractMasterGa> searchContractsGaAll(
-            String partnerCompany, String policyNumber,
-            String contractDateFrom, String contractDateTo,
-            String contractStatus, String contractor, String insured,
-            String recruitEmployeeCode, String collectionEmployeeCode,
-            String contractType, String insuranceTypeCode, String productCategory,
-            String paymentMethod, String managementMode, Set<String> orgEmployeeCodes,
-            boolean simpleRegistrationOnly) {
-
-        return contractMasterGaQueryRepository.searchAll(
-                partnerCompany, policyNumber, contractDateFrom, contractDateTo,
-                contractStatus, contractor, insured,
-                recruitEmployeeCode, collectionEmployeeCode,
-                contractType, insuranceTypeCode, productCategory,
-                paymentMethod, managementMode, orgEmployeeCodes, simpleRegistrationOnly);
-    }
+    // searchContractsAll / searchContractsGaAll 래퍼 제거
+    // → Repository.search() 직접 호출 (BooleanBuilder 조립은 Repository 내부)
 
     /**
      * 계약마스터 단건 조회 (보험사코드 + 증권번호)
@@ -204,12 +199,6 @@ public class ContractService {
         return contractMasterQdslRepository.findById(id);
     }
 
-    /**
-     * 계약마스터_GA 단건 조회 (계약코드)
-     */
-    public Optional<ContractMasterGa> findGaByContractCode(Integer contractCode) {
-        return contractMasterGaQueryRepository.findById(contractCode);
-    }
 
     /**
      * 계약 등록
@@ -233,21 +222,6 @@ public class ContractService {
     public List<ContractStatusHistory> findStatusHistories(String insuranceCompanyCode, String policyNumber) {
         return contractStatusHistoryQdslRepository
                 .search(insuranceCompanyCode, policyNumber);
-    }
-
-    /**
-     * 계약마스터_배서_GA 조회
-     */
-    public List<ContractMasterEndorsement> findEndorsements(String insuranceCompanyCode, String policyNumber) {
-        return contractMasterEndorsementQdslRepository
-                .search(null, insuranceCompanyCode, policyNumber);
-    }
-
-    /**
-     * 계약마스터_배서_GA 단건 조회 (계약코드)
-     */
-    public List<ContractMasterEndorsement> findEndorsementsByContractCode(Integer contractCode) {
-        return contractMasterEndorsementQdslRepository.search(contractCode, null, null);
     }
 
     // ========== Response 반환 메서드 ==========
@@ -289,29 +263,38 @@ public class ContractService {
             // 사원코드 해석 1회 — CM/GA 공용
             Set<String> orgEmpCodes = getOrgEmpCodes(storeCode, contractDateFrom, contractDateTo, managementMode, includeRetired);
 
-            // 1. ContractMaster 조회
-            List<ContractMaster> allResults = searchContractsAll(
-                    insuranceCompanyCode, policyNumber,
-                    contractDateFrom, contractDateTo,
-                    contractStatus, contractorName, insuredName,
-                    recruitEmployeeCode, collectionEmployeeCode,
-                    contractType, insuranceTypeCode, productGroup,
-                    collectionStatus, contractTransferType,
-                    lastPaymentMonthFrom, lastPaymentMonthTo,
-                    managementMode, orgEmpCodes);
-            long t1 = System.currentTimeMillis();
-            log.info("[PERF] searchContractsAll: {}ms, {}건", t1 - t0, allResults.size());
+            // 1+2. ContractMaster + ContractMasterGa 병렬 조회
+            TransactionTemplate txTemplate = new TransactionTemplate(transactionManager);
+            txTemplate.setReadOnly(true);
 
-            // 2. ContractMasterGa UNION 조회 (MegaNet SQL과 동일)
-            List<ContractMasterGa> gaResults = searchContractsGaAll(
-                    insuranceCompanyCode, policyNumber,
-                    contractDateFrom, contractDateTo,
-                    contractStatus, contractorName, insuredName,
-                    recruitEmployeeCode, collectionEmployeeCode,
-                    contractType, insuranceTypeCode, productGroup,
-                    null, managementMode, orgEmpCodes, false);
-            long t2 = System.currentTimeMillis();
-            log.info("[PERF] searchContractsGaAll: {}ms, {}건", t2 - t1, gaResults.size());
+            CompletableFuture<List<ContractMaster>> cmFuture = CompletableFuture.supplyAsync(() ->
+                            txTemplate.execute(status -> contractMasterQdslRepository.search(
+                                    insuranceCompanyCode, policyNumber,
+                                    contractDateFrom, contractDateTo,
+                                    contractStatus, contractorName, insuredName,
+                                    recruitEmployeeCode, collectionEmployeeCode,
+                                    contractType, insuranceTypeCode, productGroup,
+                                    collectionStatus, contractTransferType,
+                                    lastPaymentMonthFrom, lastPaymentMonthTo,
+                                    managementMode, orgEmpCodes, 2000)),
+                    parallelQueryExecutor);
+
+            CompletableFuture<List<ContractMasterGa>> gaFuture = CompletableFuture.supplyAsync(() ->
+                            txTemplate.execute(status -> contractMasterGaQueryRepository.search(
+                                    insuranceCompanyCode, policyNumber,
+                                    contractDateFrom, contractDateTo,
+                                    contractStatus, contractorName, insuredName,
+                                    recruitEmployeeCode, collectionEmployeeCode,
+                                    contractType, insuranceTypeCode, productGroup,
+                                    null, managementMode, orgEmpCodes, false)),
+                    parallelQueryExecutor);
+
+            List<ContractMaster> allResults = cmFuture.join();
+            List<ContractMasterGa> gaResults = gaFuture.join();
+
+            long t1 = System.currentTimeMillis();
+            log.info("[PERF] searchContractsAll+GaAll 병렬: {}ms, CM={}건, GA={}건",
+                    t1 - t0, allResults.size(), gaResults.size());
 
             // 3. DTO 변환 + UNION 합침 (ContractMaster 우선, composite key로 중복 제거)
             LinkedHashMap<String, Dto0_ContractMaster> merged = new LinkedHashMap<>();
@@ -332,9 +315,9 @@ public class ContractService {
                     .collect(Collectors.toList());
 
             enrichDtoList(dtoList, contractDateFrom);
-            long t3 = System.currentTimeMillis();
-            log.info("[PERF] enrichDtoList: {}ms, 총 {}건", t3 - t2, dtoList.size());
-            log.info("[PERF] searchContractsResponse 전체: {}ms", t3 - t0);
+            long t2 = System.currentTimeMillis();
+            log.info("[PERF] enrichDtoList: {}ms, 총 {}건", t2 - t1, dtoList.size());
+            log.info("[PERF] searchContractsResponse 전체: {}ms", t2 - t0);
 
             response.setResult(true);
             response.setMessage("조회 성공");
@@ -385,7 +368,7 @@ public class ContractService {
             log.info("[PERF-GA-RESP] getOrgEmpCodes: {}ms, {}명", t1 - t0,
                     orgEmpCodes != null ? orgEmpCodes.size() : -1);
 
-            List<ContractMasterGa> allResults = contractMasterGaQueryRepository.searchAll(
+            List<ContractMasterGa> allResults = contractMasterGaQueryRepository.search(
                     partnerCompany, policyNumber,
                     contractDateFrom, contractDateTo,
                     contractStatus, contractor, insured,
@@ -437,29 +420,6 @@ public class ContractService {
             }
         } catch (Exception e) {
             log.error("계약마스터 단건 조회 실패", e);
-            response.setResult(false);
-            response.setMessage("조회 실패: " + e.getMessage());
-        }
-        return response;
-    }
-
-    /**
-     * 계약마스터_GA 단건 조회 - Response 반환
-     */
-    public ResponseContractMasterGa findGaByContractCodeResponse(Integer contractCode) {
-        ResponseContractMasterGa response = new ResponseContractMasterGa();
-        try {
-            Optional<ContractMasterGa> optional = findGaByContractCode(contractCode);
-            if (optional.isPresent()) {
-                response.setResult(true);
-                response.setMessage("조회 성공");
-                response.setContent(new Dto0_ContractMasterGa(optional.get()));
-            } else {
-                response.setResult(false);
-                response.setMessage("데이터를 찾을 수 없습니다.");
-            }
-        } catch (Exception e) {
-            log.error("계약마스터_GA 단건 조회 실패", e);
             response.setResult(false);
             response.setMessage("조회 실패: " + e.getMessage());
         }
@@ -530,57 +490,6 @@ public class ContractService {
         return response;
     }
 
-    /**
-     * 계약마스터_배서_GA 조회 - Response 반환
-     */
-    public ResponseContractMasterEndorsementPage findEndorsementsResponse(String insuranceCompanyCode, String policyNumber) {
-        ResponseContractMasterEndorsementPage response = new ResponseContractMasterEndorsementPage();
-        try {
-            List<ContractMasterEndorsement> endorsements = findEndorsements(insuranceCompanyCode, policyNumber);
-            List<Dto0_ContractMasterEndorsement> dtoList = endorsements.stream()
-                    .map(Dto0_ContractMasterEndorsement::new)
-                    .collect(Collectors.toList());
-
-            response.setResult(true);
-            response.setMessage("조회 성공");
-            response.setContent(dtoList);
-            response.setTotalElements(dtoList.size());
-            response.setTotalPages(1);
-            response.setSize(dtoList.size());
-            response.setCurrentPage(0);
-        } catch (Exception e) {
-            log.error("계약마스터_배서_GA 조회 실패", e);
-            response.setResult(false);
-            response.setMessage("조회 실패: " + e.getMessage());
-        }
-        return response;
-    }
-
-    /**
-     * 계약마스터_배서_GA 조회 (계약코드) - Response 반환
-     */
-    public ResponseContractMasterEndorsementPage findEndorsementsByContractCodeResponse(Integer contractCode) {
-        ResponseContractMasterEndorsementPage response = new ResponseContractMasterEndorsementPage();
-        try {
-            List<ContractMasterEndorsement> endorsements = findEndorsementsByContractCode(contractCode);
-            List<Dto0_ContractMasterEndorsement> dtoList = endorsements.stream()
-                    .map(Dto0_ContractMasterEndorsement::new)
-                    .collect(Collectors.toList());
-
-            response.setResult(true);
-            response.setMessage("조회 성공");
-            response.setContent(dtoList);
-            response.setTotalElements(dtoList.size());
-            response.setTotalPages(1);
-            response.setSize(dtoList.size());
-            response.setCurrentPage(0);
-        } catch (Exception e) {
-            log.error("계약마스터_배서_GA 조회(계약코드) 실패", e);
-            response.setResult(false);
-            response.setMessage("조회 실패: " + e.getMessage());
-        }
-        return response;
-    }
 
     /**
      * SY_마감_사원마스터 최신 월도 기준으로 사원코드 해석 — ClosingDataCacheService 인메모리 캐시.
@@ -804,7 +713,9 @@ public class ContractService {
 
     // ========== 보험사명 조회 ���통 ==========
 
-    /** 0 또는 null 체크 (유지율 모집고/유지고 전부 0인 행 제거용) */
+    /**
+     * 0 또는 null 체크 (유지율 모집고/유지고 전부 0인 행 제거용)
+     */
     private static boolean isZeroOrNull(Double v) {
         return v == null || v == 0.0;
     }
@@ -825,12 +736,13 @@ public class ContractService {
         // 폴백: 증번관리 테이블
         if (map.isEmpty()) {
             try {
-                List<Object[]> insuranceNames = contractMasterQdslRepository.findDistinctInsuranceCompanyNames();
-                for (Object[] row : insuranceNames) {
-                    if (row[0] != null && row[1] != null) {
-                        map.put(row[0].toString().trim(), row[1].toString().trim());
-                    }
-                }
+                contractMasterQdslRepository.findDistinctInsuranceCompanyNames()
+                        .forEach(t -> {
+                            String code = t.get(0, String.class);
+                            String name = t.get(1, String.class);
+                            if (code != null && name != null)
+                                map.put(code.trim(), name.trim());
+                        });
             } catch (Exception e) {
                 log.debug("증번관리 보험사명 조회 실패: {}", e.getMessage());
             }
@@ -838,12 +750,13 @@ public class ContractService {
         // 폴백: 증번관리2 테이블
         if (map.isEmpty()) {
             try {
-                List<Object[]> names2 = contractMasterQdslRepository.findDistinctInsuranceCompanyNames2();
-                for (Object[] row : names2) {
-                    if (row[0] != null && row[1] != null) {
-                        map.put(row[0].toString().trim(), row[1].toString().trim());
-                    }
-                }
+                contractMasterQdslRepository.findDistinctInsuranceCompanyNames2()
+                        .forEach(t -> {
+                            String code = t.get(0, String.class);
+                            String name = t.get(1, String.class);
+                            if (code != null && name != null)
+                                map.put(code.trim(), name.trim());
+                        });
             } catch (Exception e) {
                 log.debug("증번관리2 보험사명 조회 실패: {}", e.getMessage());
             }
@@ -1076,23 +989,13 @@ public class ContractService {
             java.time.LocalDate now = java.time.LocalDate.now();
             String referenceMonth = String.format("%d%02d", now.getYear(), now.getMonthValue());
 
-            // QueryDSL 기반 조회 — BooleanBuilder 직접 조립
-            // contractMonthFrom/To → 계약일자 BETWEEN 필터
-            // lastPaymentMonthFrom/To → 최종납입월도 BETWEEN 필터 (SAZ 검증 결과 실제 사용됨)
-            BooleanBuilder base = new BooleanBuilder()
-                    .and(ContractMasterQdslRepository.insuranceCompanyCodeEq(insuranceCompanyCode))
-                    .and(ContractMasterQdslRepository.insuranceTypeCodeFilter(insuranceTypeCode))
-                    .and(ContractMasterQdslRepository.policyNumberEq(policyNumber))
-                    .and(ContractMasterQdslRepository.contractDateMonthBetween(contractMonthFrom, contractMonthTo))
-                    .and(ContractMasterQdslRepository.lastPaymentMonthBetween(lastPaymentMonthFrom, lastPaymentMonthTo))
-                    .and(ContractMasterQdslRepository.contractorNameLike(contractorName))
-                    .and(ContractMasterQdslRepository.insuredNameLike(insuredName))
-                    .and(ContractMasterQdslRepository.collectionEmployeeCodeEq(employeeCode));
-            base.and(ContractMasterQdslRepository.overdueLapsedViewConditions());
-
             // 미유지: 수금사원코드만 사용 (모집사원코드 미사용) → managementMode="1"
-            List<ContractMaster> results = contractMasterQdslRepository.search(
-                    base, orgEmployeeCodes, "1", 2000);
+            List<ContractMaster> results = contractMasterQdslRepository.searchOverdueLapsed(
+                    insuranceCompanyCode, insuranceTypeCode,
+                    policyNumber, contractMonthFrom, contractMonthTo,
+                    lastPaymentMonthFrom, lastPaymentMonthTo,
+                    contractorName, insuredName, employeeCode,
+                    orgEmployeeCodes);
 
             // 수납상태 계산 + 필터 (MegaNet 계약마스터_통계_미유지V VIEW 로직)
             // computeCollectionStatus() 내부에서 VIEW의 모든 조건 체크:
@@ -1172,17 +1075,17 @@ public class ContractService {
 
     /**
      * 수납상태 계산 — MegaNet 계약마스터_통계_미유지V VIEW 로직 정밀 재현
-     *
+     * <p>
      * MegaNet VIEW 조건:
-     *   계약상태 = 'C01', 계약구분 NOT IN ('자동차','일반'), 납입주기 = '월납',
-     *   ISDATE(최종납입월도+'01')=1, 계약일자 비어있지 않음,
-     *   계약상세상태 NOT IN ('05','07','08','09','10','11','14','16','17','18','19','20','21','22')
-     *
+     * 계약상태 = 'C01', 계약구분 NOT IN ('자동차','일반'), 납입주기 = '월납',
+     * ISDATE(최종납입월도+'01')=1, 계약일자 비어있지 않음,
+     * 계약상세상태 NOT IN ('05','07','08','09','10','11','14','16','17','18','19','20','21','22')
+     * <p>
      * 수납상태 계산 (datediff month 기준):
-     *   ISR116/ISR212(농협): gap=3→연체, gap=4→실효예정, gap>4→실효
-     *   기타 보험사:        gap=2→연체, gap=3→실효예정, gap>3→실효
-     *   그 외: 정상
-     *
+     * ISR116/ISR212(농협): gap=3→연체, gap=4→실효예정, gap>4→실효
+     * 기타 보험사:        gap=2→연체, gap=3→실효예정, gap>3→실효
+     * 그 외: 정상
+     * <p>
      * 계약상태가 C01 아닌 경우: 계약상태명 표시 (C07→실효 등)
      */
     private String computeCollectionStatus(ContractMaster c, String referenceMonth) {
@@ -1235,9 +1138,20 @@ public class ContractService {
         String cds = c.getContractDetailStatus();
         if (cds != null) {
             switch (cds) {
-                case "05": case "07": case "08": case "09": case "10":
-                case "11": case "14": case "16": case "17": case "18":
-                case "19": case "20": case "21": case "22":
+                case "05":
+                case "07":
+                case "08":
+                case "09":
+                case "10":
+                case "11":
+                case "14":
+                case "16":
+                case "17":
+                case "18":
+                case "19":
+                case "20":
+                case "21":
+                case "22":
                     return "";
             }
         }
@@ -1362,8 +1276,10 @@ public class ContractService {
             Set<String> uniqueIsrCodes = new HashSet<>();
             Map<String, Set<String>> isrToPolicies = new HashMap<>();
             for (Dto3_CollectionTransfer dto : dtoList) {
-                if (dto.getPreviousCollectionEmployeeCode() != null) empCodes.add(dto.getPreviousCollectionEmployeeCode());
-                if (dto.getCurrentCollectionEmployeeCode() != null) empCodes.add(dto.getCurrentCollectionEmployeeCode());
+                if (dto.getPreviousCollectionEmployeeCode() != null)
+                    empCodes.add(dto.getPreviousCollectionEmployeeCode());
+                if (dto.getCurrentCollectionEmployeeCode() != null)
+                    empCodes.add(dto.getCurrentCollectionEmployeeCode());
                 if (dto.getInsuranceCompanyCode() != null && dto.getPolicyNumber() != null) {
                     isrToPolicies.computeIfAbsent(dto.getInsuranceCompanyCode(), k -> new HashSet<>())
                             .add(dto.getPolicyNumber());
@@ -1538,14 +1454,14 @@ public class ContractService {
             // 누적(col2_6 등)은 개별 회차의 합산이므로 개별이 전부 0이면 제외
             dtoList.removeIf(dto ->
                     isZeroOrNull(dto.getCol2()) && isZeroOrNull(dto.getCol2_Maintenance())
-                 && isZeroOrNull(dto.getCol4()) && isZeroOrNull(dto.getCol4_Maintenance())
-                 && isZeroOrNull(dto.getCol7()) && isZeroOrNull(dto.getCol7_Maintenance())
-                 && isZeroOrNull(dto.getCol13()) && isZeroOrNull(dto.getCol13_Maintenance())
-                 && isZeroOrNull(dto.getCol14()) && isZeroOrNull(dto.getCol14_Maintenance())
-                 && isZeroOrNull(dto.getCol18()) && isZeroOrNull(dto.getCol18_Maintenance())
-                 && isZeroOrNull(dto.getCol19()) && isZeroOrNull(dto.getCol19_Maintenance())
-                 && isZeroOrNull(dto.getCol24()) && isZeroOrNull(dto.getCol24_Maintenance())
-                 && isZeroOrNull(dto.getCol25()) && isZeroOrNull(dto.getCol25_Maintenance()));
+                            && isZeroOrNull(dto.getCol4()) && isZeroOrNull(dto.getCol4_Maintenance())
+                            && isZeroOrNull(dto.getCol7()) && isZeroOrNull(dto.getCol7_Maintenance())
+                            && isZeroOrNull(dto.getCol13()) && isZeroOrNull(dto.getCol13_Maintenance())
+                            && isZeroOrNull(dto.getCol14()) && isZeroOrNull(dto.getCol14_Maintenance())
+                            && isZeroOrNull(dto.getCol18()) && isZeroOrNull(dto.getCol18_Maintenance())
+                            && isZeroOrNull(dto.getCol19()) && isZeroOrNull(dto.getCol19_Maintenance())
+                            && isZeroOrNull(dto.getCol24()) && isZeroOrNull(dto.getCol24_Maintenance())
+                            && isZeroOrNull(dto.getCol25()) && isZeroOrNull(dto.getCol25_Maintenance()));
 
             // 유지율 구분별 계약기간 조회
             List<ContractMaintenanceRateTypeByContractGG> termList = contractMaintenanceRateTypeByContractGGQdslRepository.search(calculationMonth);
@@ -1664,18 +1580,18 @@ public class ContractService {
             // MegaNet 기준 모집고/유지고 (2~25회) 전부 0인 사원 제외
             dtoList.removeIf(dto ->
                     isZeroOrNull(dto.getCol2()) && isZeroOrNull(dto.getCol2_Maintenance())
-                 && isZeroOrNull(dto.getCol4()) && isZeroOrNull(dto.getCol4_Maintenance())
-                 && isZeroOrNull(dto.getCol7()) && isZeroOrNull(dto.getCol7_Maintenance())
-                 && isZeroOrNull(dto.getCol13()) && isZeroOrNull(dto.getCol13_Maintenance())
-                 && isZeroOrNull(dto.getCol14()) && isZeroOrNull(dto.getCol14_Maintenance())
-                 && isZeroOrNull(dto.getCol18()) && isZeroOrNull(dto.getCol18_Maintenance())
-                 && isZeroOrNull(dto.getCol19()) && isZeroOrNull(dto.getCol19_Maintenance())
-                 && isZeroOrNull(dto.getCol24()) && isZeroOrNull(dto.getCol24_Maintenance())
-                 && isZeroOrNull(dto.getCol25()) && isZeroOrNull(dto.getCol25_Maintenance())
-                 && isZeroOrNull(dto.getCol2_6()) && isZeroOrNull(dto.getCol2_6_Maintenance())
-                 && isZeroOrNull(dto.getCol2_13()) && isZeroOrNull(dto.getCol2_13_Maintenance())
-                 && isZeroOrNull(dto.getCol2_19()) && isZeroOrNull(dto.getCol2_19_Maintenance())
-                 && isZeroOrNull(dto.getCol2_25()) && isZeroOrNull(dto.getCol2_25_Maintenance()));
+                            && isZeroOrNull(dto.getCol4()) && isZeroOrNull(dto.getCol4_Maintenance())
+                            && isZeroOrNull(dto.getCol7()) && isZeroOrNull(dto.getCol7_Maintenance())
+                            && isZeroOrNull(dto.getCol13()) && isZeroOrNull(dto.getCol13_Maintenance())
+                            && isZeroOrNull(dto.getCol14()) && isZeroOrNull(dto.getCol14_Maintenance())
+                            && isZeroOrNull(dto.getCol18()) && isZeroOrNull(dto.getCol18_Maintenance())
+                            && isZeroOrNull(dto.getCol19()) && isZeroOrNull(dto.getCol19_Maintenance())
+                            && isZeroOrNull(dto.getCol24()) && isZeroOrNull(dto.getCol24_Maintenance())
+                            && isZeroOrNull(dto.getCol25()) && isZeroOrNull(dto.getCol25_Maintenance())
+                            && isZeroOrNull(dto.getCol2_6()) && isZeroOrNull(dto.getCol2_6_Maintenance())
+                            && isZeroOrNull(dto.getCol2_13()) && isZeroOrNull(dto.getCol2_13_Maintenance())
+                            && isZeroOrNull(dto.getCol2_19()) && isZeroOrNull(dto.getCol2_19_Maintenance())
+                            && isZeroOrNull(dto.getCol2_25()) && isZeroOrNull(dto.getCol2_25_Maintenance()));
 
             List<ContractMaintenanceRateTypeByContractGG> termList = contractMaintenanceRateTypeByContractGGQdslRepository.search(calculationMonth);
             List<Dto0_RetentionRate.Term> termDtoList = termList.stream()

@@ -2,36 +2,29 @@ package com.appdoggaebi.megaliferootback.contract.service;
 
 import com.appdoggaebi.megaliferootback.contract.domain.dto.Dto0_ContractDOTUploadStatus2;
 import com.appdoggaebi.megaliferootback.contract.domain.dto.Dto0_ContractMaster;
-import com.appdoggaebi.megaliferootback.contract.domain.dto.Dto0_ContractMasterGa;
 import com.appdoggaebi.megaliferootback.contract.domain.entity.ContractDOTUploadStatus2;
-import com.appdoggaebi.megaliferootback.contract.domain.entity.ContractMaster;
-import com.appdoggaebi.megaliferootback.contract.domain.entity.ContractMasterGa;
 import com.appdoggaebi.megaliferootback.contract.domain.response.ResponseContractDOTUploadStatus2Page;
-import com.appdoggaebi.megaliferootback.contract.domain.response.ResponseContractMasterGaPage;
 import com.appdoggaebi.megaliferootback.contract.domain.response.ResponseContractMasterPage;
 import com.appdoggaebi.megaliferootback.contract.repository.ContractDOTUploadStatus2QdslRepository;
-import com.appdoggaebi.megaliferootback.contract.repository.ContractMasterGaQueryRepository;
+import com.appdoggaebi.megaliferootback.contract.repository.ContractMasterGaQdslRepository;
 import com.appdoggaebi.megaliferootback.contract.repository.ContractMasterQdslRepository;
 import com.appdoggaebi.megaliferootback.contract.repository.NewContractMasterQdslRepository;
 import com.appdoggaebi.megaliferootback.contract.domain.entity.NewContractMaster;
-import com.querydsl.core.BooleanBuilder;
 import com.appdoggaebi.megaliferootback.commission.repository.RichInsuranceCompanyByPaymentStandardQdslRepository;
 import com.appdoggaebi.megaliferootback.hr.repository.EmployeeQdslRepository;
 import com.appdoggaebi.megaliferootback.system.service.ClosingDataCacheService;
-
-import com.appdoggaebi.megaliferootback.hr.domain.entity.Employee;
 
 import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingEmployeeMaster;
 import com.appdoggaebi.megaliferootback.system.repository.SyClosingEmployeeMasterQdslRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import jakarta.annotation.PostConstruct;
+
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -42,16 +35,18 @@ import java.util.stream.Collectors;
 public class ContractClosingService {
 
     private final ContractMasterQdslRepository contractMasterQdslRepository;
-    private final ContractMasterGaQueryRepository contractMasterGaQueryRepository;
     private final ContractDOTUploadStatus2QdslRepository contractDOTUploadStatus2QdslRepository;
     private final RichInsuranceCompanyByPaymentStandardQdslRepository richInsuranceCompanyRepository;
     private final EmployeeQdslRepository employeeRepository;
-    /** 조직 필터 공통 서비스 — ClosingDataCacheService (마감 스냅샷 캐시 기반) */
+    /**
+     * 조직 필터 공통 서비스 — ClosingDataCacheService (마감 스냅샷 캐시 기반)
+     */
     private final ClosingDataCacheService closingDataCacheService;
-    private final SyClosingEmployeeMasterQdslRepository syClosingEmployeeMasterRepository;
     private final NewContractMasterQdslRepository newContractMasterQdslRepository;
 
-    /** 보험사명 캐시 (서버 시작 시 1회 로드) */
+    /**
+     * 보험사명 캐시 (서버 시작 시 1회 로드)
+     */
     private volatile Map<String, String> insuranceNameCache;
 
     @PostConstruct
@@ -59,14 +54,22 @@ public class ContractClosingService {
         Map<String, String> map = new HashMap<>();
         try {
             richInsuranceCompanyRepository.findDistinctInsuranceCodeAndName()
-                    .forEach(row -> { if (row[0] != null && row[1] != null) map.put(row[0].toString().trim(), row[1].toString().trim()); });
+                    .forEach(row -> {
+                        if (row[0] != null && row[1] != null)
+                            map.put(row[0].toString().trim(), row[1].toString().trim());
+                    });
         } catch (Exception e) {
             log.warn("보험사명 캐시 초기화 실패: {}", e.getMessage());
         }
         if (map.isEmpty()) {
             try {
                 contractMasterQdslRepository.findDistinctInsuranceCompanyNames()
-                        .forEach(row -> { if (row[0] != null && row[1] != null) map.put(row[0].toString().trim(), row[1].toString().trim()); });
+                        .forEach(t -> {
+                            String code = t.get(0, String.class);
+                            String name = t.get(1, String.class);
+                            if (code != null && name != null)
+                                map.put(code.trim(), name.trim());
+                        });
             } catch (Exception e) {
                 log.warn("보험사명 캐시 폴백 실패: {}", e.getMessage());
             }
@@ -78,9 +81,9 @@ public class ContractClosingService {
     /**
      * 신계약마감 조회 - 계약마스터 기준
      * managementMode에 따라 조직 필터 사원코드 매칭 필드 결정:
-     *   "1"(수금사원, 기본값) → collectionEmployeeCodeIn
-     *   "2"(모집사원) → recruitEmployeeCodeIn
-     *   그 외 → 양쪽 OR 합집합
+     * "1"(수금사원, 기본값) → collectionEmployeeCodeIn
+     * "2"(모집사원) → recruitEmployeeCodeIn
+     * 그 외 → 양쪽 OR 합집합
      * 마감 스냅샷(SY_마감_사원마스터)이 존재하면 해당 월도의 사원→점포 매핑을 사용 (전출/퇴직 사원 누락 방지)
      * 계약상세상태='06'(반송) AND 계약상태_원수사='미결' 건은 제외 (실질 무효 건)
      */
@@ -110,53 +113,16 @@ public class ContractClosingService {
         long s1 = System.currentTimeMillis();
         log.info("[PERF] getOrgEmpCodes: {}ms, {}명 (캐시)", s1 - s0, orgEmployeeCodes != null ? orgEmployeeCodes.size() : 0);
 
-        // 신계약마스터 조회 — 접수상태='정산' 고정
-        BooleanBuilder base = new BooleanBuilder()
-                .and(NewContractMasterQdslRepository.receptionStatusEq("정산"))
-                .and(NewContractMasterQdslRepository.contractDateGoe(contractDateFrom))
-                .and(NewContractMasterQdslRepository.contractDateLoe(contractDateTo))
-                .and(NewContractMasterQdslRepository.insuranceCompanyCodeEq(insuranceCompanyCode))
-                .and(NewContractMasterQdslRepository.insuranceTypeCodeFilter(insuranceTypeCode))
-                .and(NewContractMasterQdslRepository.contractTypeEq(contractType))
-                .and(NewContractMasterQdslRepository.policyNumberEq(policyNumber))
-                .and(NewContractMasterQdslRepository.contractorNameLike(contractorName))
-                .and(NewContractMasterQdslRepository.insuredNameLike(insuredName));
-
+        // 신계약마스터 조회 — 접수상태='정산' 고정, 조건 조립은 Repository 내부
         List<NewContractMaster> result = newContractMasterQdslRepository.search(
-                base, orgEmployeeCodes, 2000);
+                "정산", contractDateFrom, contractDateTo,
+                insuranceCompanyCode, insuranceTypeCode, contractType,
+                policyNumber, contractorName, insuredName,
+                orgEmployeeCodes, 2000);
 
         long s2 = System.currentTimeMillis();
         log.info("[PERF] newContractMaster.search: {}ms, {}건", s2 - s1, result.size());
         return result;
-    }
-
-    /**
-     * 신계약마감 조회 - 계약마스터_GA 기준
-     */
-    public Page<ContractMasterGa> searchNewContractClosingGa(
-            String partnerCompany,
-            String contractDateFrom,
-            String contractDateTo,
-            String contractStatus,
-            String recruitEmployeeCode,
-            String contractType,
-            String insuranceTypeCode,
-            String policyNumber,
-            String contractorName,
-            String insuredName,
-            String storeCode,
-            Pageable pageable) {
-
-        // 최신 스냅샷 기준 사원코드 해석
-        Set<String> orgEmployeeCodes = getCurrentEmpCodes(storeCode);
-        if (orgEmployeeCodes.isEmpty()) orgEmployeeCodes = null;
-
-        return contractMasterGaQueryRepository.searchNewContractClosingGaPaged(
-                partnerCompany, contractDateFrom, contractDateTo,
-                contractStatus, recruitEmployeeCode,
-                contractType, insuranceTypeCode,
-                policyNumber, contractorName, insuredName,
-                orgEmployeeCodes, pageable);
     }
 
     /**
@@ -225,52 +191,6 @@ public class ContractClosingService {
     }
 
     /**
-     * 신계약마감 조회 - 계약마스터_GA 기준 - Response 반환
-     */
-    public ResponseContractMasterGaPage searchNewContractClosingGaResponse(
-            String partnerCompany,
-            String contractDateFrom,
-            String contractDateTo,
-            String contractStatus,
-            String recruitEmployeeCode,
-            String contractType,
-            String insuranceTypeCode,
-            String policyNumber,
-            String contractorName,
-            String insuredName,
-            String storeCode,
-            Pageable pageable) {
-
-        ResponseContractMasterGaPage response = new ResponseContractMasterGaPage();
-        try {
-            Page<ContractMasterGa> page = searchNewContractClosingGa(
-                    partnerCompany, contractDateFrom, contractDateTo,
-                    contractStatus, recruitEmployeeCode,
-                    contractType, insuranceTypeCode,
-                    policyNumber, contractorName, insuredName,
-                    storeCode,
-                    pageable);
-
-            List<Dto0_ContractMasterGa> dtoList = page.getContent().stream()
-                    .map(Dto0_ContractMasterGa::new)
-                    .collect(Collectors.toList());
-
-            response.setResult(true);
-            response.setMessage("조회 성공");
-            response.setContent(dtoList);
-            response.setTotalElements(page.getTotalElements());
-            response.setTotalPages(page.getTotalPages());
-            response.setSize(page.getSize());
-            response.setCurrentPage(page.getNumber());
-        } catch (Exception e) {
-            log.error("신계약마감_GA 조회 실패", e);
-            response.setResult(false);
-            response.setMessage("조회 실패: " + e.getMessage());
-        }
-        return response;
-    }
-
-    /**
      * 데이터 업로드 현황 조회 - Response 반환
      */
     public ResponseContractDOTUploadStatus2Page findAllUploadStatusResponse() {
@@ -305,7 +225,7 @@ public class ContractClosingService {
 
     /**
      * 마감 스냅샷 기반 조직별 사원코드 조회 — ClosingDataCacheService 위임.
-    /**
+     * /**
      * SY_마감_사원마스터 최신 월도 기준으로 사원코드 해석 — ClosingDataCacheService 인메모리 캐시.
      * 재직만 (activeOnly=true).
      */

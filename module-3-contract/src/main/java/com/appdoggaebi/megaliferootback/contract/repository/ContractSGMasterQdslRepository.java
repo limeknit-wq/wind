@@ -23,7 +23,7 @@ import static com.appdoggaebi.megaliferootback.contract.domain.entity.QContractS
 @Repository
 public class ContractSGMasterQdslRepository {
 
-    private static final int CHUNK_SIZE = 2000;
+    private static final int CHUNK_SIZE = 500;
 
     private final JPAQueryFactory queryFactory;
 
@@ -36,7 +36,7 @@ public class ContractSGMasterQdslRepository {
     /**
      * 수금마스터 전체 조회 (수금계약조회용) — null 파라미터는 조건에서 제외, orgEmployeeCodes는 자동 청크 분할
      */
-    public List<ContractSGMaster> searchAll(
+    public List<ContractSGMaster> search(
             String dateFrom, String dateTo,
             String insuranceCompanyCode, String policyNumber,
             String contractStatus, String contractorName,

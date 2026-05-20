@@ -87,7 +87,7 @@ public class CollectionService {
             }
 
             // QueryDSL 기반 수금마스터 조회 (청크 분할 + 중복 제거 내장)
-            List<ContractSGMaster> sgResults = contractSGMasterQdslRepository.searchAll(
+            List<ContractSGMaster> sgResults = contractSGMasterQdslRepository.search(
                     dateFrom, dateTo,
                     insuranceCompanyCode, policyNumber,
                     contractStatus, contractorName,
@@ -136,18 +136,14 @@ public class CollectionService {
 
         // QueryDSL 기반 ContractMaster 조회: contractDate BETWEEN dateFrom~dateTo
         // managementMode="1" (수금사원코드 기준 조직필터)
-        com.querydsl.core.BooleanBuilder base = new com.querydsl.core.BooleanBuilder()
-                .and(ContractMasterQdslRepository.insuranceCompanyCodeEq(insuranceCompanyCode))
-                .and(ContractMasterQdslRepository.policyNumberEq(policyNumber))
-                .and(ContractMasterQdslRepository.contractDateGoe(dateFrom))
-                .and(ContractMasterQdslRepository.contractDateLoe(dateTo))
-                .and(ContractMasterQdslRepository.contractStatusEq(contractStatus))
-                .and(ContractMasterQdslRepository.contractorNameLike(contractorName))
-                .and(ContractMasterQdslRepository.recruitEmployeeCodeEq(recruitEmployeeCode))
-                .and(ContractMasterQdslRepository.collectionEmployeeCodeEq(collectionEmployeeCode))
-                .and(ContractMasterQdslRepository.insuranceTypeCodeFilter(insuranceTypeCode));
         List<ContractMaster> cmResults = contractMasterQdslRepository.search(
-                base, orgEmpCodes, "1", 500);
+                insuranceCompanyCode, policyNumber, dateFrom, dateTo,
+                contractStatus, contractorName, null /*insuredName*/,
+                recruitEmployeeCode, collectionEmployeeCode,
+                null /*contractType*/, insuranceTypeCode, null /*productGroup*/,
+                null /*collectionStatus*/, null /*contractTransferType*/,
+                null /*lastPaymentMonthFrom*/, null /*lastPaymentMonthTo*/,
+                "1", orgEmpCodes, 500);
 
         // 수금마스터에 이미 있는 건 제외
         List<ContractMaster> supplementary = new ArrayList<>();
@@ -398,7 +394,11 @@ public class CollectionService {
         if (map.isEmpty()) {
             try {
                 contractMasterQdslRepository.findDistinctInsuranceCompanyNames()
-                        .forEach(row -> { if (row[0] != null && row[1] != null) map.put(row[0].toString().trim(), row[1].toString().trim()); });
+                        .forEach(t -> {
+                            String code = t.get(0, String.class);
+                            String name = t.get(1, String.class);
+                            if (code != null && name != null) map.put(code.trim(), name.trim());
+                        });
             } catch (Exception e) {
                 log.debug("증번관리 보험사명 조회 실패: {}", e.getMessage());
             }
