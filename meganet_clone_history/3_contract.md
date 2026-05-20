@@ -214,6 +214,71 @@ SAZ 응답 분석 결과 (2022년 1월, 메가라이프 루트, 전체 2115건):
    - 영향 화면: 유지율(확정), 유지율(고액)
    - Google Sheet: "요약행은 프론트집계" 확인됨 → 프론트엔드에서 구현 예정
 
+
+
+## 조직필터 캐시 전환 + MegaNet 검증 (2026-05-20)
+
+### 변경 내용: 과거 스냅샷 → 202604 캐시 전용
+
+모든 조직필터를 `closingDataCacheService.getOrgEmployeeCodes(storeCode, true)` (인메모리 캐시, includeRetired=true)로 통일.
+과거 월도별 스냅샷 DB 조회 제거 → DB 라운드트립 0회.
+
+**변경 파일**:
+| 파일 | 변경 메서드 | 이전 방식 |
+|---|---|---|
+| ContractService.java | getOrgEmpCodes() | 스냅샷 + 폴백 + 수금이관 merge |
+| ContractService.java | 유지율(확정) | getOrgEmployeeCodesForMonth() |
+| ContractService.java | 유지율(고액) | getOrgEmployeeCodesForMonth() |
+| ContractService.java | 확인서비교 | getSnapshotEmpCodes() |
+| ContractClosingService.java | searchNewContractClosing() | getSnapshotEmpCodesRange() + 폴백 |
+| CollectionService.java | getCollectionOrgEmpCodes() | 스냅샷 + current merge |
+
+**근거**: SY_마감_사원마스터는 누적 구조 — 202604 월도에 역대 전체 사원 38,307명 포함 (재직 6,800 + 퇴직 31,507). 과거 어떤 월도의 사원이든 202604에 전부 포함되어 있으므로 과거 조회 불필요.
+
+### MegaNet 검증: 계약현황(본사) 20220101~20220630
+
+| 구분 | 건수 |
+|---|---|
+| MegaNet (mega.megafn.com:4050) | 13,371 |
+| 로컬 (캐시 전환 후) | 13,378 |
+| 공통 PK | 13,360 |
+| 로컬만 (초과) | 18 |
+| MegaNet만 (부족) | 11 |
+| 차이 | +7 |
+
+### 로컬 초과 18건 원인: 원수사 빈값 필터 범위 부족
+
+**100% `계약상태_원수사(contractStatusInsurer)`가 NULL/빈값**.
+
+| 계약상태 | 계약상세상태 | 건수 |
+|---|---|---|
+| C08 (반송) | 03 (취소) | 9 |
+| C02 (실효) | 04 (청약철회) | 6 |
+| C04 (해약) | 02 (불완전판매) | 2 |
+| C05 (기타) | 05 (기타) | 1 |
+
+현재 코드는 상세상태='01'(미결) 또는 '06'(반송)일 때만 원수사 빈값을 제외.
+**MegaNet은 원수사가 빈값이면 상세상태와 무관하게 전부 제외**.
+
+→ **수정 제안**: contractStatusInsurer 빈값 레코드를 상세상태 관계없이 전부 제외
+
+### MegaNet 초과 11건 원인: DB 동기화 차이 (코드 수정 불가)
+
+- **8건**: 수금이관으로 사원코드 변경 (DB 덤프 이후)
+- **3건**: DB 덤프 이후 신규 등록된 계약 (로컬 DB에 미존재)
+
+### 여러 기간 교차 검증
+
+| 기간 | Local | MegaNet | 차이 | 로컬초과 | MegaNet초과 |
+|---|---|---|---|---|---|
+| 2022.01 | 2,116 | 2,116 | 0 | 2 | 2 |
+| 2022 Q1 | 6,304 | 6,304 | 0 | 7 | 7 |
+| 2022 H1 | 13,378 | 13,371 | +7 | 18 | 11 |
+| 2023 전체 | 35,493 | 35,502 | -9 | 17 | 26 |
+| 2024 전체 | 39,016 | 39,033 | -17 | 27 | 44 |
+
+로컬초과는 항상 원수사 빈값 패턴, MegaNet초과는 시간 경과에 따라 증가 (DB 덤프 이후 데이터 변경 누적).
+=======
 ## 신계약마감 59건 차이 분석 (2026-05-20)
 
 ### 원인 1: C04/C02 제외 로직 (57건)
