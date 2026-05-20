@@ -2,6 +2,7 @@ package com.appdoggaebi.megaliferootback.contract.domain.dto;
 
 import com.appdoggaebi.megaliferootback.contract.domain.entity.ContractMaster;
 import com.appdoggaebi.megaliferootback.contract.domain.entity.ContractMasterGa;
+import com.appdoggaebi.megaliferootback.contract.domain.entity.NewContractMaster;
 import lombok.Data;
 
 @Data
@@ -139,6 +140,41 @@ public class Dto0_ContractMaster {
     private String subBranchName;                     // 지점 | SyClosingEmployeeMaster.subBranchName
     private String centerName;                        // 센터(팀) | SyClosingEmployeeMaster.name
     private String teamName;                          // 팀 | SyClosingEmployeeMaster.teamName
+
+    public Dto0_ContractMaster(NewContractMaster n) {
+        this.insuranceCompanyCode = n.getInsuranceCompanyCode();
+        this.policyNumber = n.getPolicyNumber();
+        this.contractDate = n.getContractDate();
+        this.contractType = n.getContractType();
+        this.insuranceTypeCode = n.getInsuranceTypeCode();
+        this.insuranceTypeDetail = n.getInsuranceTypeDetail();
+        this.productName = n.getProductName();
+        this.paymentCycle = n.getPaymentMethod();
+        this.collectionMethod = n.getCollectionMethod();
+        this.insurancePeriod = n.getInsurancePeriod();
+        this.lastPaymentDate = n.getLastPaymentDate();
+        this.lastPaymentMonth = n.getLastPaymentMonth();
+        this.contractStatus = n.getContractStatus();
+        this.contractStatusInsurer = n.getContractStatusInsurer();
+        this.contractDetailStatus = n.getContractDetailStatus();
+        this.originalPremium = n.getOriginalPremium() != null ? n.getOriginalPremium().longValue() : null;
+        this.monthlyPremium = n.getMonthlyPremium() != null ? n.getMonthlyPremium().longValue() : null;
+        this.monthlyConvertedPremium = n.getMonthlyConvertedPremium() != null ? n.getMonthlyConvertedPremium().longValue() : null;
+        this.convertedP1stYear = n.getConvertedP1stYear() != null ? n.getConvertedP1stYear().longValue() : null;
+        this.convertedP2ndYear = n.getConvertedP2ndYear() != null ? n.getConvertedP2ndYear().longValue() : null;
+        this.convertedP3rdYear = n.getConvertedP3rdYear() != null ? n.getConvertedP3rdYear().longValue() : null;
+        this.insurerConvertedP1stYear = n.getInsurerConvertedP1stYear() != null ? n.getInsurerConvertedP1stYear().longValue() : null;
+        this.mc1stYear = n.getMc1stYear() != null ? n.getMc1stYear().longValue() : null;
+        this.insuranceAmount = n.getInsuranceAmount() != null ? n.getInsuranceAmount().longValue() : null;
+        this.recruitEmployeeCode = n.getRecruitEmployeeCode();
+        this.recruitEmployeeName = n.getRecruitEmployeeName();
+        this.contractorName = n.getContractorName();
+        this.insuredName = n.getInsuredName();
+        this.expiryDate = n.getExpiryDate();
+        this.remarks = n.getRemarks();
+        this.lastPaymentInstallment = n.getLastInstallment() != null ? Long.parseLong(n.getLastInstallment().replaceAll("[^0-9]", "").isEmpty() ? "0" : n.getLastInstallment().replaceAll("[^0-9]", "")) : null;
+        this.paymentDueName = n.getPaymentPeriod();
+    }
 
     public Dto0_ContractMaster(ContractMaster entity) {
         this.insuranceCompanyCode = entity.getInsuranceCompanyCode();

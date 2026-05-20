@@ -44,5 +44,5 @@ jar {
 // 상대 경로 import 가 무성공으로 무시되는 문제를 막는다.
 bootRun {
     workingDir = rootProject.projectDir
-    jvmArgs = ['-Xms512m', '-Xmx2g']
+    jvmArgs = ['-Xms1g', '-Xmx4g']
 }

@@ -322,17 +322,12 @@ public class ContractService {
                 String key = ga.getPartnerCompany() + "|" + ga.getPolicyNumber();
                 merged.putIfAbsent(key, new Dto0_ContractMaster(ga));
             }
-            // 4. DTO 레벨 필터: GA 레코드의 원수사 미응답 건 제외
-            // contractDetailStatus=01(미결) + contractStatusInsurer 빈값/null → 제외
-            // contractDetailStatus=06(반송) + contractStatusInsurer 빈값/null → 제외
+            // 4. DTO 레벨 필터: 원수사 미응답 건 제외
+            // MegaNet은 contractStatusInsurer(계약상태_원수사)가 빈값이면 상세상태 무관하게 전부 제외
             List<Dto0_ContractMaster> dtoList = merged.values().stream()
                     .filter(dto -> {
-                        String detail = dto.getContractDetailStatus() != null ? dto.getContractDetailStatus().trim() : "";
                         String insurer = dto.getContractStatusInsurer() != null ? dto.getContractStatusInsurer().trim() : "";
-                        if (("01".equals(detail) || "06".equals(detail)) && insurer.isEmpty()) {
-                            return false;
-                        }
-                        return true;
+                        return !insurer.isEmpty();
                     })
                     .collect(Collectors.toList());
 
@@ -621,64 +616,6 @@ public class ContractService {
         log.info("[PERF] getOrgEmpCodes: {}ms, {}명 (캐시, includeRetired=true)", System.currentTimeMillis() - t0,
                 orgEmployeeCodes != null ? orgEmployeeCodes.size() : 0);
         return orgEmployeeCodes;
-    }
-
-    /**
-     * 날짜 범위에 포함되는 모든 월도의 마감 스냅샷에서 사원코드 합집합 조회 — ClosingDataCacheService 위임.
-     * 재직만 (activeOnly=true).
-     */
-    private Set<String> getSnapshotEmpCodes(String storeCode, String contractDateFrom, String contractDateTo) {
-        return getSnapshotEmpCodes(storeCode, contractDateFrom, contractDateTo, false);
-    }
-
-    private Set<String> getSnapshotEmpCodes(String storeCode, String contractDateFrom, String contractDateTo, boolean includeRetired) {
-        if (!StringUtils.hasText(storeCode) || !StringUtils.hasText(contractDateFrom)) return null;
-
-        String normFrom = contractDateFrom.replace("-", "");
-        String normTo = StringUtils.hasText(contractDateTo) ? contractDateTo.replace("-", "") : normFrom;
-        if (normFrom.length() < 6 || normTo.length() < 6) return null;
-
-        // 월도 목록 생성 (YYYYMM)
-        List<String> months = buildMonthList(normFrom, normTo);
-        if (months.isEmpty()) return null;
-
-        long snapT0 = System.currentTimeMillis();
-        Set<String> allEmployeeCodes = new HashSet<>();
-        boolean anySnapshotFound = false;
-
-        for (String pm : months) {
-            Set<String> empCodes = closingDataCacheService.getOrgEmployeeCodesForMonth(storeCode, pm, includeRetired);
-            if (!empCodes.isEmpty()) {
-                anySnapshotFound = true;
-                allEmployeeCodes.addAll(empCodes);
-            }
-        }
-
-        log.info("[PERF-SNAP] ClosingDataCache사원: {}ms, {}월도, 결과 사원 {}명",
-                System.currentTimeMillis() - snapT0, months.size(), allEmployeeCodes.size());
-
-        if (!anySnapshotFound) {
-            log.debug("마감 스냅샷 없음 (월도 범위={}~{}), 현재 사원 기준 폴백", months.get(0), months.get(months.size() - 1));
-            return null;
-        }
-
-        return allEmployeeCodes;
-    }
-
-    /** YYYYMM 월도 목록 생성 */
-    private List<String> buildMonthList(String normFrom, String normTo) {
-        List<String> months = new ArrayList<>();
-        if (normFrom == null || normFrom.length() < 6) return months;
-        if (normTo == null || normTo.length() < 6) normTo = normFrom;
-        int cur = Integer.parseInt(normFrom.substring(0, 4)) * 100 + Integer.parseInt(normFrom.substring(4, 6));
-        int end = Integer.parseInt(normTo.substring(0, 4)) * 100 + Integer.parseInt(normTo.substring(4, 6));
-        while (cur <= end) {
-            months.add(String.format("%06d", cur));
-            int y = cur / 100, m = cur % 100;
-            if (++m > 12) { m = 1; y++; }
-            cur = y * 100 + m;
-        }
-        return months;
     }
 
     /**
@@ -1196,44 +1133,13 @@ public class ContractService {
             // 계약상태명 매핑 (MegaNet 표준 코드)
             Map<String, String> statusNameMap = loadContractStatusNameMap();
 
-            // 조직계층 enrichment — 미유지는 현재 담당자 기준이므로 최근 마감 스냅샷 사용
-            // 최근 마감 스냅샷 (referenceMonth - 1 month) → 폴백으로 더 이전 월도 시도
-            String snapshotMonth;
-            {
-                int sYear = Integer.parseInt(referenceMonth.substring(0, 4));
-                int sMon = Integer.parseInt(referenceMonth.substring(4, 6)) - 1;
-                if (sMon < 1) { sMon = 12; sYear--; }
-                snapshotMonth = String.format("%d%02d", sYear, sMon);
-            }
-            Map<String, SyClosingEmployeeMaster> closingEmpMap = new HashMap<>();
-            if (!empCodes.isEmpty()) {
-                List<String> codeList2 = new ArrayList<>(empCodes);
-                for (int i = 0; i < codeList2.size(); i += 2000) {
-                    List<String> chunk = codeList2.subList(i, Math.min(i + 2000, codeList2.size()));
-                    syClosingEmployeeMasterRepository.search(snapshotMonth, null, chunk, null)
-                            .forEach(ce -> closingEmpMap.put(ce.getEmployeeCode(), ce));
-                }
-                // 스냅샷에 없는 사원은 이전 월도로 폴백
-                if (closingEmpMap.isEmpty()) {
-                    int sYear = Integer.parseInt(snapshotMonth.substring(0, 4));
-                    int sMon = Integer.parseInt(snapshotMonth.substring(4, 6)) - 1;
-                    if (sMon < 1) { sMon = 12; sYear--; }
-                    String fallbackMonth = String.format("%d%02d", sYear, sMon);
-                    for (int i = 0; i < codeList2.size(); i += 2000) {
-                        List<String> chunk = codeList2.subList(i, Math.min(i + 2000, codeList2.size()));
-                        syClosingEmployeeMasterRepository.search(fallbackMonth, null, chunk, null)
-                                .forEach(ce -> closingEmpMap.put(ce.getEmployeeCode(), ce));
-                    }
-                }
-            }
-
+            // 조직계층 enrichment — 최신 마감 스냅샷 인메모리 캐시 사용 (DB 조회 불필요)
             for (Dto0_OverdueLapsed dto : dtoList) {
                 dto.setCollectionEmployeeName(empNameMap.getOrDefault(dto.getCollectionEmployeeCode(), ""));
                 dto.setInsuranceCompanyName(getInsuranceCompanyName(insuranceNameMap, dto.getInsuranceCompanyCode()));
                 dto.setContractStatusName(statusNameMap.getOrDefault(dto.getContractStatus(), dto.getContractStatus()));
 
-                // 수금사원코드 기준으로 조직계층 enrichment (최근 마감 스냅샷 우선, Employee 폴백)
-                SyClosingEmployeeMaster ce = closingEmpMap.get(dto.getCollectionEmployeeCode());
+                SyClosingEmployeeMaster ce = closingDataCacheService.getEmployee(dto.getCollectionEmployeeCode());
                 if (ce != null) {
                     dto.setCollectionDirectStoreCode(ce.getDirectStoreCode());
                     dto.setBusinessUnitName(ce.getBusinessUnitName());
@@ -1242,7 +1148,6 @@ public class ContractService {
                     dto.setCenterName(ce.getName());
                     dto.setTeamName(ce.getTeamName());
                 } else {
-                    // 스냅샷에 없는 사원은 현재 Employee.directStore 사용
                     String directStore = empDirectStoreMap.get(dto.getCollectionEmployeeCode());
                     if (StringUtils.hasText(directStore)) {
                         dto.setCollectionDirectStoreCode(directStore);
@@ -1600,74 +1505,32 @@ public class ContractService {
                     .map(Dto0_RetentionRate::new)
                     .collect(Collectors.toList());
 
-            // enrichment: 사원정보 + 보험사명
+            // enrichment: 사원정보 + 보험사명 — 인메모리 캐시 사용 (DB 조회 0회)
             Map<String, String> insuranceNameMap = insuranceNameCache;
-            Set<String> empCodes = dtoList.stream()
-                    .map(Dto0_RetentionRate::getRecruitEmployeeCode)
-                    .filter(Objects::nonNull)
-                    .collect(Collectors.toSet());
-
-            Map<String, Employee> empMap = new HashMap<>();
-            if (!empCodes.isEmpty()) {
-                List<String> codeList = new ArrayList<>(empCodes);
-                for (int i = 0; i < codeList.size(); i += 2000) {
-                    List<String> chunk = codeList.subList(i, Math.min(i + 2000, codeList.size()));
-                    employeeRepository.findByEmployeeCodeIn(new HashSet<>(chunk)).forEach(e ->
-                            empMap.put(e.getEmployeeCode(), e));
-                }
-            }
             long t3 = System.currentTimeMillis();
-            log.info("[PERF-RR] empMap enrichment: {}ms, {}명", t3 - t2, empMap.size());
+            log.info("[PERF-RR] enrichment setup: {}ms (캐시, DB 0회)", t3 - t2);
 
-            // 마감 스냅샷 조직계층
-            Map<String, SyClosingEmployeeMaster> closingEmpMap = new HashMap<>();
-            if (!empCodes.isEmpty()) {
-                List<String> codeList = new ArrayList<>(empCodes);
-                for (int i = 0; i < codeList.size(); i += 2000) {
-                    List<String> chunk = codeList.subList(i, Math.min(i + 2000, codeList.size()));
-                    syClosingEmployeeMasterRepository.search(calculationMonth, null, chunk, null)
-                            .forEach(ce -> closingEmpMap.put(ce.getEmployeeCode(), ce));
-                }
-            }
-            long t4 = System.currentTimeMillis();
-            log.info("[PERF-RR] closingEmpMap enrichment: {}ms, {}명", t4 - t3, closingEmpMap.size());
-
-            // 사원명 필터
+            // 사원 enrichment — 인메모리 캐시 직접 사용
             Iterator<Dto0_RetentionRate> it = dtoList.iterator();
             while (it.hasNext()) {
                 Dto0_RetentionRate dto = it.next();
-                Employee emp = empMap.get(dto.getRecruitEmployeeCode());
                 dto.setInsuranceCompanyName(getInsuranceCompanyName(insuranceNameMap, dto.getInsuranceCompanyCode()));
 
-                if (emp != null) {
-                    dto.setRecruitEmployeeName(emp.getEmployeeName());
-                    dto.setHireDate(emp.getJoinDate());
-                    dto.setResignDate(emp.getResignDate());
-
-                    // 퇴직일 필터 제거: MegaNet은 퇴직 전 유지율 데이터가 유효하면 표시.
-                    // DB 계약_유지율_03_보험사별 테이블에 데이터가 있으면 퇴직 여부와 무관하게 포함.
-
-                    // 재직구분 필터
-                    if (StringUtils.hasText(employmentStatus) && !employmentStatus.equals(emp.getEmploymentType())) {
-                        it.remove();
-                        continue;
-                    }
-
-                    // 사원명 필터
-                    if (StringUtils.hasText(employeeName) && (emp.getEmployeeName() == null || !emp.getEmployeeName().contains(employeeName))) {
-                        it.remove();
-                        continue;
-                    }
-                }
-
-                SyClosingEmployeeMaster ce = closingEmpMap.get(dto.getRecruitEmployeeCode());
+                SyClosingEmployeeMaster ce = closingDataCacheService.getEmployee(dto.getRecruitEmployeeCode());
                 if (ce != null) {
+                    dto.setRecruitEmployeeName(ce.getEmployeeName());
                     dto.setPositionName(ce.getColUnnamed());
                     dto.setBusinessUnitName(ce.getBusinessUnitName());
                     dto.setHeadquartersName(ce.getHeadquartersName());
                     dto.setSubBranchName(ce.getSubBranchName());
                     dto.setCenterName(ce.getName());
                     dto.setTeamName(ce.getTeamName());
+
+                    // 사원명 필터
+                    if (StringUtils.hasText(employeeName) && (ce.getEmployeeName() == null || !ce.getEmployeeName().contains(employeeName))) {
+                        it.remove();
+                        continue;
+                    }
                 }
             }
 
@@ -1687,7 +1550,7 @@ public class ContractService {
             // 유지율 구분별 계약기간 조회
             List<ContractMaintenanceRateTypeByContractGG> termList = contractMaintenanceRateTypeByContractGGQdslRepository.search(calculationMonth);
             long t5 = System.currentTimeMillis();
-            log.info("[PERF-RR] filter+term조회: {}ms", t5 - t4);
+            log.info("[PERF-RR] filter+term조회: {}ms", t5 - t3);
             log.info("[PERF-RR] 전체: {}ms, {}건 (0값 제거 후)", t5 - t0, dtoList.size());
             List<Dto0_RetentionRate.Term> termDtoList = termList.stream()
                     .map(Dto0_RetentionRate.Term::new)
@@ -1773,65 +1636,28 @@ public class ContractService {
                     .map(Dto0_RetentionRate::new)
                     .collect(Collectors.toList());
 
-            // enrichment: 사원정보 + 보험사명 (유지율(확정)과 동일)
+            // enrichment — 인메모리 캐시 직접 사용 (DB 조회 0회)
             Map<String, String> insuranceNameMap = insuranceNameCache;
-            Set<String> empCodes = dtoList.stream()
-                    .map(Dto0_RetentionRate::getRecruitEmployeeCode)
-                    .filter(Objects::nonNull)
-                    .collect(Collectors.toSet());
-
-            Map<String, Employee> empMap = new HashMap<>();
-            if (!empCodes.isEmpty()) {
-                List<String> codeList = new ArrayList<>(empCodes);
-                for (int i = 0; i < codeList.size(); i += 2000) {
-                    List<String> chunk = codeList.subList(i, Math.min(i + 2000, codeList.size()));
-                    employeeRepository.findByEmployeeCodeIn(new HashSet<>(chunk)).forEach(e ->
-                            empMap.put(e.getEmployeeCode(), e));
-                }
-            }
-
-            Map<String, SyClosingEmployeeMaster> closingEmpMap = new HashMap<>();
-            if (!empCodes.isEmpty()) {
-                List<String> codeList = new ArrayList<>(empCodes);
-                for (int i = 0; i < codeList.size(); i += 2000) {
-                    List<String> chunk = codeList.subList(i, Math.min(i + 2000, codeList.size()));
-                    syClosingEmployeeMasterRepository.search(calculationMonth, null, chunk, null)
-                            .forEach(ce -> closingEmpMap.put(ce.getEmployeeCode(), ce));
-                }
-            }
 
             Iterator<Dto0_RetentionRate> it = dtoList.iterator();
             while (it.hasNext()) {
                 Dto0_RetentionRate dto = it.next();
-                Employee emp = empMap.get(dto.getRecruitEmployeeCode());
                 dto.setInsuranceCompanyName(getInsuranceCompanyName(insuranceNameMap, dto.getInsuranceCompanyCode()));
 
-                if (emp != null) {
-                    dto.setRecruitEmployeeName(emp.getEmployeeName());
-                    dto.setHireDate(emp.getJoinDate());
-                    dto.setResignDate(emp.getResignDate());
-
-                    // 퇴직일 필터 제거: MegaNet은 퇴직 전 유지율 데이터가 유효하면 표시.
-
-                    if (StringUtils.hasText(employmentStatus) && !employmentStatus.equals(emp.getEmploymentType())) {
-                        it.remove();
-                        continue;
-                    }
-
-                    if (StringUtils.hasText(employeeName) && (emp.getEmployeeName() == null || !emp.getEmployeeName().contains(employeeName))) {
-                        it.remove();
-                        continue;
-                    }
-                }
-
-                SyClosingEmployeeMaster ce = closingEmpMap.get(dto.getRecruitEmployeeCode());
+                SyClosingEmployeeMaster ce = closingDataCacheService.getEmployee(dto.getRecruitEmployeeCode());
                 if (ce != null) {
+                    dto.setRecruitEmployeeName(ce.getEmployeeName());
                     dto.setPositionName(ce.getColUnnamed());
                     dto.setBusinessUnitName(ce.getBusinessUnitName());
                     dto.setHeadquartersName(ce.getHeadquartersName());
                     dto.setSubBranchName(ce.getSubBranchName());
                     dto.setCenterName(ce.getName());
                     dto.setTeamName(ce.getTeamName());
+
+                    if (StringUtils.hasText(employeeName) && (ce.getEmployeeName() == null || !ce.getEmployeeName().contains(employeeName))) {
+                        it.remove();
+                        continue;
+                    }
                 }
             }
 
@@ -1872,3 +1698,4 @@ public class ContractService {
         return response;
     }
 }
+

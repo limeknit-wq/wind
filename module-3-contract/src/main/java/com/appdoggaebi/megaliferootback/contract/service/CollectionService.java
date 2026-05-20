@@ -367,26 +367,6 @@ public class CollectionService {
     }
 
     /**
-     * 마감 스냅샷 기반 사원코드 조회 — ClosingDataCacheService 위임.
-     * dateFrom(YYYYMMDD) → performanceMonth(YYYYMM) 도출.
-     * 재직만 (activeOnly=true).
-     */
-    private Set<String> getSnapshotEmpCodes(String storeCode, String dateFrom) {
-        if (!StringUtils.hasText(storeCode) || !StringUtils.hasText(dateFrom)) return null;
-        String normDate = dateFrom.replace("-", "");
-        if (normDate.length() < 6) return null;
-        String performanceMonth = normDate.substring(0, 6);
-
-        Set<String> result = closingDataCacheService.getOrgEmployeeCodesForMonth(storeCode, performanceMonth, false);
-        if (result.isEmpty()) {
-            log.debug("마감 스냅샷 사원 없음 (월도={}), 현재 사원 기준 폴백", performanceMonth);
-            return null;
-        }
-        log.debug("마감 스냅샷 사원 {} 명 (월도={})", result.size(), performanceMonth);
-        return result;
-    }
-
-    /**
      * SY_마감_사원마스터 최신 월도 기준으로 사원코드 해석 — ClosingDataCacheService 인메모리 캐시.
      * 재직만 (activeOnly=true).
      */

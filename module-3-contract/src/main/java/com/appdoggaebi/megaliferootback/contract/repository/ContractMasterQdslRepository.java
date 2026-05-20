@@ -254,19 +254,14 @@ public class ContractMasterQdslRepository {
     }
 
     /**
-     * 신계약마감: 반송+미결/미응답 건 제외 (MegaNet SP 동일 로직)
-     * - 계약상세상태=06(반송) AND (계약상태_원수사=NULL/빈값/미결) → 제외
-     * - 계약상세상태=04(미결) AND 계약상태_원수사=미결 → 제외
+     * 신계약마감: C04/C02이면서 원수사에 값이 있는 건만 제외.
+     * 원수사=빈값인 C04/C02는 포함 (마감 시점에 아직 원수사 미확정).
      */
-    public static BooleanExpression excludeInvalidClosingRecords() {
-        BooleanExpression reject06 = contractMaster.contractDetailStatus.eq("06")
-                .and(contractMaster.contractStatusInsurer.isNull()
-                        .or(contractMaster.contractStatusInsurer.eq(""))
-                        .or(contractMaster.contractStatusInsurer.eq("미결")));
-        BooleanExpression reject04 = contractMaster.contractDetailStatus.eq("04")
-                .and(contractMaster.contractStatusInsurer.isNotNull()
-                        .and(contractMaster.contractStatusInsurer.eq("미결")));
-        return reject06.not().and(reject04.not());
+    public static BooleanExpression excludeClosedWithInsurerResponse() {
+        BooleanExpression isClosedStatus = contractMaster.contractStatus.in("C04", "C02");
+        BooleanExpression hasInsurerResponse = contractMaster.contractStatusInsurer.isNotNull()
+                .and(contractMaster.contractStatusInsurer.ne(""));
+        return isClosedStatus.and(hasInsurerResponse).not();
     }
 
     /**
@@ -332,3 +327,4 @@ public class ContractMasterQdslRepository {
         ).getResultList();
     }
 }
+
