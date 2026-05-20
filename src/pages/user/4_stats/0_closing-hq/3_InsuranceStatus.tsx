@@ -67,13 +67,11 @@ const LIFE_ISR_ORDER = [
   'ISR126', 'ISR113', 'ISR122', 'ISR119', 'ISR118', 'ISR121', 'ISR120', 'ISR124', 'ISR117',
 ];
 
-/** 손보 보험사 표시 순서 */
+/** 손보 보험사 표시 순서 (MegaNet 원본 기준) */
 const NON_LIFE_ISR_ORDER = [
-  'ISR201', 'ISR202', 'ISR203', 'ISR204', 'ISR205', 'ISR206', 'ISR207',
-  'ISR208', 'ISR209', 'ISR210', 'ISR211', 'ISR212', 'ISR213',
+  'ISR205', 'ISR207', 'ISR201', 'ISR206', 'ISR210', 'ISR202', 'ISR208',
+  'ISR203', 'ISR209', 'ISR204', 'ISR212', 'ISR213', 'ISR211',
 ];
-
-const ISR_DISPLAY_ORDER = [...LIFE_ISR_ORDER, ...NON_LIFE_ISR_ORDER];
 
 const INSURANCE_COMPANY_NAMES: Record<string, string> = {
   ISR101: '교보생명', ISR102: 'DB생명', ISR103: '동양생명', ISR104: '흥국생명',
@@ -116,37 +114,98 @@ export default function InsuranceStatus() {
 
   const [hideEmptyColumns, setHideEmptyColumns] = useState(true);
 
-  // 보험사 필터에 따라 고정 보험사 컬럼 결정 + 실적없는 보험사 컬럼 숨기기
-  const isrColumns = useMemo(() => {
-    let codes: string[];
-    if (insurerType === '생보') codes = LIFE_ISR_ORDER;
-    else if (insurerType === '손보') codes = NON_LIFE_ISR_ORDER;
-    else codes = ISR_DISPLAY_ORDER;
+  /** 손보 보험사인지 판별 */
+  const isNonLife = (code: string) => code.startsWith('ISR2');
 
-    // 실적 있는 보험사만 필터링
-    if (hideEmptyColumns && flatData.length > 0) {
-      codes = codes.filter((code) => {
-        const countKey = `isr_${code}_count`;
-        const premiumKey = `isr_${code}_firstPremium`;
-        return flatData.some((row) =>
-          (row[countKey] && row[countKey] > 0) || (row[premiumKey] && row[premiumKey] > 0)
-        );
-      });
-    }
-
-    return codes.map((code) => ({
+  /** 보험사 코드 배열 → 컬럼 정의 (손보는 4번째 메트릭 "수정보험료") */
+  const buildIsrColumns = (codes: string[]) =>
+    codes.map((code) => ({
       key: `isr_${code}`,
       label: INSURANCE_COMPANY_NAMES[code] || code,
       children: [
         { key: `isr_${code}_count`, label: '건수', width: 45, align: 'right' as const },
         { key: `isr_${code}_monthlyPremium`, label: '월납화보험료', width: 80, align: 'right' as const },
         { key: `isr_${code}_firstPremium`, label: '월초보험료', width: 80, align: 'right' as const },
-        { key: `isr_${code}_converted`, label: '환산1', width: 70, align: 'right' as const },
+        { key: `isr_${code}_converted`, label: isNonLife(code) ? '수정보험료' : '환산1', width: 70, align: 'right' as const },
       ],
     }));
+
+  // 보험사 필터에 따라 컬럼 구성 (합계 + 개별 보험사)
+  const isrColumns = useMemo(() => {
+    const filterCodes = (codes: string[]) => {
+      if (!hideEmptyColumns || flatData.length === 0) return codes;
+      return codes.filter((code) => {
+        const countKey = `isr_${code}_count`;
+        const premiumKey = `isr_${code}_firstPremium`;
+        return flatData.some((row) =>
+          (row[countKey] && row[countKey] > 0) || (row[premiumKey] && row[premiumKey] > 0)
+        );
+      });
+    };
+
+    const result: any[] = [];
+
+    if (insurerType === '' || insurerType === '전체') {
+      // 전체: 실적합계 + 생보합계 + 생보회사 + 손보합계 + 손보회사
+      result.push({
+        key: 'totalSummary', label: '생손보 장기 실적합계',
+        children: [
+          { key: 'totalCount', label: '건수', width: 50, align: 'right' as const },
+          { key: 'totalMonthlyPremium', label: '월납화보험료', width: 90, align: 'right' as const },
+          { key: 'totalFirstPremium', label: '월초보험료', width: 90, align: 'right' as const },
+          { key: 'totalConverted', label: '환산1', width: 80, align: 'right' as const },
+        ],
+      });
+      result.push({
+        key: 'lifeSummary', label: '생보합계',
+        children: [
+          { key: 'lifeCount', label: '건수', width: 50, align: 'right' as const },
+          { key: 'lifeMonthlyPremium', label: '월납화보험료', width: 90, align: 'right' as const },
+          { key: 'lifeFirstPremium', label: '월초보험료', width: 90, align: 'right' as const },
+          { key: 'lifeConverted', label: '환산1', width: 80, align: 'right' as const },
+        ],
+      });
+      result.push(...buildIsrColumns(filterCodes(LIFE_ISR_ORDER)));
+      result.push({
+        key: 'nonLifeSummary', label: '손보합계',
+        children: [
+          { key: 'nonLifeCount', label: '건수', width: 50, align: 'right' as const },
+          { key: 'nonLifeMonthlyPremium', label: '월납화보험료', width: 90, align: 'right' as const },
+          { key: 'nonLifeFirstPremium', label: '월초보험료', width: 90, align: 'right' as const },
+          { key: 'nonLifeConverted', label: '환산1', width: 80, align: 'right' as const },
+        ],
+      });
+      result.push(...buildIsrColumns(filterCodes(NON_LIFE_ISR_ORDER)));
+    } else if (insurerType === '생보') {
+      // 생보: 생보합계 + 생보회사
+      result.push({
+        key: 'lifeSummary', label: '생보합계',
+        children: [
+          { key: 'lifeCount', label: '건수', width: 50, align: 'right' as const },
+          { key: 'lifeMonthlyPremium', label: '월납화보험료', width: 90, align: 'right' as const },
+          { key: 'lifeFirstPremium', label: '월초보험료', width: 90, align: 'right' as const },
+          { key: 'lifeConverted', label: '환산1', width: 80, align: 'right' as const },
+        ],
+      });
+      result.push(...buildIsrColumns(filterCodes(LIFE_ISR_ORDER)));
+    } else if (insurerType === '손보') {
+      // 손보: 손보합계 + 손보회사
+      result.push({
+        key: 'nonLifeSummary', label: '손보합계',
+        children: [
+          { key: 'nonLifeCount', label: '건수', width: 50, align: 'right' as const },
+          { key: 'nonLifeMonthlyPremium', label: '월납화보험료', width: 90, align: 'right' as const },
+          { key: 'nonLifeFirstPremium', label: '월초보험료', width: 90, align: 'right' as const },
+          { key: 'nonLifeConverted', label: '환산1', width: 80, align: 'right' as const },
+        ],
+      });
+      result.push(...buildIsrColumns(filterCodes(NON_LIFE_ISR_ORDER)));
+    }
+
+    return result;
   }, [insurerType, hideEmptyColumns, flatData]);
 
-  // orgLevel에 따라 동적 조직 컬럼 + 생보합계 + 고정 보험사 컬럼
+  // orgLevel에 따라 동적 조직 컬럼 + 합계/보험사 컬럼 (isrColumns에 합계 포함)
   const columns = useMemo(() => {
     const orgCols: any[] = [];
     for (const oc of ALL_ORG_COLS) {
@@ -158,19 +217,7 @@ export default function InsuranceStatus() {
       if (oc.level === orgLevel && oc.key !== 'employeeCode') break;
     }
 
-    const summaryColumns = [
-      {
-        key: 'lifeSummary', label: '생보합계',
-        children: [
-          { key: 'lifeCount', label: '건수', width: 50, align: 'right' as const },
-          { key: 'lifeMonthlyPremium', label: '월납화보험료', width: 90, align: 'right' as const },
-          { key: 'lifeFirstPremium', label: '월초보험료', width: 90, align: 'right' as const },
-          { key: 'lifeConverted', label: '환산1', width: 80, align: 'right' as const },
-        ],
-      },
-    ];
-
-    return [...orgCols, ...summaryColumns, ...isrColumns];
+    return [...orgCols, ...isrColumns];
   }, [isrColumns, orgLevel]);
 
   // orgLevel에 따라 해당 storeLevel만 표시
