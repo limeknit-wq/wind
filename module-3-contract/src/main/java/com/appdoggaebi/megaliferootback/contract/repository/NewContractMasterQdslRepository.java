@@ -66,9 +66,7 @@ public class NewContractMasterQdslRepository {
             base.and(newContractMaster.recruitEmployeeCode.in(
                     JPAExpressions.select(syClosingEmployeeMaster.employeeCode)
                             .from(syClosingEmployeeMaster)
-                            .where(syClosingEmployeeMaster.performanceMonth.eq(latestMonth)
-                                    .and(syClosingEmployeeMaster.directStoreCode.in(orgStoreCodes)))
-            ));
+                            .where(syClosingEmployeeMaster.performanceMonth.eq(latestMonth).and(syClosingEmployeeMaster.directStoreCode.in(orgStoreCodes)))));
         }
 
         long t0 = System.currentTimeMillis();

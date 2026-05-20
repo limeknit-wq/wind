@@ -5,6 +5,8 @@ import com.appdoggaebi.megaliferootback.contract.domain.response.ResponseContrac
 import com.appdoggaebi.megaliferootback.contract.service.ContractService;
 import com.appdoggaebi.megaliferootback.stats.domain.response.*;
 import com.appdoggaebi.megaliferootback.stats.service.StatsService;
+import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingEmployeeMaster;
+import com.appdoggaebi.megaliferootback.system.service.ClosingDataCacheService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.PageRequest;
@@ -14,8 +16,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.Collections;
-import java.util.List;
+import java.util.*;;
 
 @RestController
 @RequiredArgsConstructor
@@ -25,6 +26,7 @@ public class StatsController {
 
     private final StatsService statsService;
     private final ContractService contractService;
+    private final ClosingDataCacheService closingDataCacheService;
 
     /**
      * 영업일보 (본사/사업단) - Daily sales report (legacy)
@@ -225,10 +227,11 @@ public class StatsController {
     }
 
     /**
-     * 업적총괄 - Performance overview
+     * 업적총괄 - ContractService 위임, 집계는 프론트에서 처리
+     * bonsa(본사DATA) → managementMode='1'(수금사원), saeobdan(사업단DATA) → managementMode='2'(모집사원)
      */
     @GetMapping("/performance-summary")
-    public ResponsePerformanceOverviewPage getPerformanceSummary(
+    public List<Dto0_ContractMaster> getPerformanceSummary(
             @RequestParam(required = false) String storeCode,
             @RequestParam(required = false) String contractDateFrom,
             @RequestParam(required = false) String contractDateTo,
@@ -244,8 +247,85 @@ public class StatsController {
             @RequestParam(required = false) String includeSubOrg,
             @RequestParam(required = false) String dataSource) {
 
-        return statsService.getPerformanceSummaryResponse(storeCode, contractDateFrom, contractDateTo,
-                insurerCode, insurerType, contractStatus, paymentMethod, productType, employeeCode, employeeName,
-                employmentType, orgLevel, includeSubOrg, dataSource);
+        // insurerType → insurerCode prefix 변환 (생보=ISR1, 손보=ISR2)
+        String resolvedInsurerCode = insurerCode;
+        if ((resolvedInsurerCode == null || resolvedInsurerCode.isEmpty()) && insurerType != null) {
+            if ("생보".equals(insurerType)) resolvedInsurerCode = "ISR1";
+            else if ("손보".equals(insurerType)) resolvedInsurerCode = "ISR2";
+        }
+
+        // managementMode: bonsa=수금(1), saeobdan=모집(2)
+        String managementMode = "saeobdan".equals(dataSource) ? "2" : "1";
+
+        // employeeCode → 본사DATA=수금사원, 사업단DATA=모집사원
+        String recruitEmpCode = "saeobdan".equals(dataSource) ? employeeCode : null;
+        String collectionEmpCode = "saeobdan".equals(dataSource) ? null : employeeCode;
+
+        Pageable pageable = PageRequest.of(0, Integer.MAX_VALUE);
+
+        ResponseContractMasterPage resp = contractService.searchContractsResponse(
+                resolvedInsurerCode,    // insuranceCompanyCode
+                null,                   // policyNumber
+                contractDateFrom,       // contractDateFrom
+                contractDateTo,         // contractDateTo
+                contractStatus,         // contractStatus
+                null,                   // contractorName
+                null,                   // insuredName
+                recruitEmpCode,         // recruitEmployeeCode
+                collectionEmpCode,      // collectionEmployeeCode
+                productType,            // contractType
+                null,                   // insuranceTypeCode
+                null,                   // productGroup
+                storeCode,              // storeCode
+                null,                   // collectionStatus
+                null,                   // contractTransferType
+                paymentMethod,          // paymentMethod
+                null,                   // lastPaymentMonthFrom
+                null,                   // lastPaymentMonthTo
+                managementMode,         // managementMode
+                null,                   // employeeStatus
+                false,                  // includeClosedDismissed
+                pageable);
+
+        return resp.getContent() != null ? resp.getContent() : Collections.emptyList();
+    }
+
+    /**
+     * 조직 소속 사원 목록 (재적인원 계산용)
+     * SY_마감_사원마스터 캐시에서 조직 하위 재직 사원의 코드+조직명을 반환.
+     * 프론트에서 계약 데이터와 크로스체크하여 가동인원/가동율 계산.
+     */
+    @GetMapping("/org-employees")
+    public List<Map<String, String>> getOrgEmployees(
+            @RequestParam(required = false) String storeCode) {
+
+        Set<String> empCodes;
+        if (storeCode != null && !storeCode.isEmpty()) {
+            empCodes = closingDataCacheService.getOrgEmployeeCodes(storeCode, false);
+        } else {
+            // storeCode 없으면 전체 재직 사원
+            empCodes = new HashSet<>();
+            for (Map.Entry<String, SyClosingEmployeeMaster> entry : closingDataCacheService.getEmployeeMap().entrySet()) {
+                if (closingDataCacheService.isActive(entry.getKey())) {
+                    empCodes.add(entry.getKey());
+                }
+            }
+        }
+
+        List<Map<String, String>> result = new ArrayList<>(empCodes.size());
+        for (String code : empCodes) {
+            SyClosingEmployeeMaster e = closingDataCacheService.getEmployee(code);
+            if (e == null) continue;
+            Map<String, String> m = new LinkedHashMap<>(7);
+            m.put("employeeCode", code);
+            m.put("employeeName", e.getEmployeeName());
+            m.put("buName", e.getBusinessUnitName());
+            m.put("hqName", e.getHeadquartersName());
+            m.put("brName", e.getSubBranchName());
+            m.put("ctName", e.getName());      // 센터명
+            m.put("tmName", e.getTeamName());
+            result.add(m);
+        }
+        return result;
     }
 }

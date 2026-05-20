@@ -10,9 +10,9 @@ import com.appdoggaebi.megaliferootback.common.domain.entity.InsuranceProductBGS
 import com.appdoggaebi.megaliferootback.hr.repository.EmployeeQdslRepository;
 import com.appdoggaebi.megaliferootback.hr.repository.StoreMasterQdslRepository;
 import com.appdoggaebi.megaliferootback.system.service.ClosingDataCacheService;
-import com.appdoggaebi.megaliferootback.common.repository.CommonCodeRepository;
+
 import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingEmployeeMaster;
-import com.appdoggaebi.megaliferootback.system.repository.SyClosingEmployeeMasterQdslRepository;
+
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Pageable;
@@ -73,7 +73,6 @@ public class ContractService {
      */
     private final ClosingDataCacheService closingDataCacheService;
     private final RichInsuranceCompanyByPaymentStandardQdslRepository richInsuranceCompanyRepository;
-    private final SyClosingEmployeeMasterQdslRepository syClosingEmployeeMasterRepository;
     private final CollectionTransferHistoryQdslRepository collectionTransferHistoryQdslRepository;
     private final JdbcTemplate jdbcTemplate;
     private final PlatformTransactionManager transactionManager;
@@ -185,39 +184,6 @@ public class ContractService {
     // searchContractsAll / searchContractsGaAll 래퍼 제거
     // → Repository.search() 직접 호출 (BooleanBuilder 조립은 Repository 내부)
     // 조직필터: getOrgStoreCodes() + latestMonth → DB 서브쿼리 방식
-
-    /**
-     * 계약마스터 단건 조회 (보험사코드 + 증권번호)
-     */
-    public Optional<ContractMaster> findByContractId(String insuranceCompanyCode, String policyNumber) {
-        ContractMaster.Id id = new ContractMaster.Id(insuranceCompanyCode, policyNumber);
-        return contractMasterQdslRepository.findById(id);
-    }
-
-
-    /**
-     * 계약 등록
-     */
-    @Transactional
-    public ContractMaster registerContract(ContractMaster contractMaster) {
-        return contractMasterQdslRepository.save(contractMaster);
-    }
-
-    /**
-     * 계약_GA 등록
-     */
-    @Transactional
-    public ContractMasterGa registerContractGa(ContractMasterGa contractMasterGa) {
-        return contractMasterGaQueryRepository.save(contractMasterGa);
-    }
-
-    /**
-     * 계약상태이력 조회
-     */
-    public List<ContractStatusHistory> findStatusHistories(String insuranceCompanyCode, String policyNumber) {
-        return contractStatusHistoryQdslRepository
-                .search(insuranceCompanyCode, policyNumber);
-    }
 
     // ========== Response 반환 메서드 ==========
 
@@ -405,7 +371,8 @@ public class ContractService {
     public ResponseContractMaster findByContractIdResponse(String insuranceCompanyCode, String policyNumber) {
         ResponseContractMaster response = new ResponseContractMaster();
         try {
-            Optional<ContractMaster> optional = findByContractId(insuranceCompanyCode, policyNumber);
+            ContractMaster.Id id = new ContractMaster.Id(insuranceCompanyCode, policyNumber);
+            Optional<ContractMaster> optional = contractMasterQdslRepository.findById(id);
             if (optional.isPresent()) {
                 response.setResult(true);
                 response.setMessage("조회 성공");
@@ -429,7 +396,7 @@ public class ContractService {
     public ResponseContractMaster registerContractResponse(ContractMaster contractMaster) {
         ResponseContractMaster response = new ResponseContractMaster();
         try {
-            ContractMaster saved = registerContract(contractMaster);
+            ContractMaster saved = contractMasterQdslRepository.save(contractMaster);
             response.setResult(true);
             response.setMessage("등록 성공");
             response.setContent(new Dto0_ContractMaster(saved));
@@ -448,7 +415,7 @@ public class ContractService {
     public ResponseContractMasterGa registerContractGaResponse(ContractMasterGa contractMasterGa) {
         ResponseContractMasterGa response = new ResponseContractMasterGa();
         try {
-            ContractMasterGa saved = registerContractGa(contractMasterGa);
+            ContractMasterGa saved = contractMasterGaQueryRepository.save(contractMasterGa);
             response.setResult(true);
             response.setMessage("등록 성공");
             response.setContent(new Dto0_ContractMasterGa(saved));
@@ -466,7 +433,8 @@ public class ContractService {
     public ResponseContractStatusHistoryPage findStatusHistoriesResponse(String insuranceCompanyCode, String policyNumber) {
         ResponseContractStatusHistoryPage response = new ResponseContractStatusHistoryPage();
         try {
-            List<ContractStatusHistory> histories = findStatusHistories(insuranceCompanyCode, policyNumber);
+            List<ContractStatusHistory> histories = contractStatusHistoryQdslRepository
+                    .search(insuranceCompanyCode, policyNumber);
             List<Dto0_ContractStatusHistory> dtoList = histories.stream()
                     .map(Dto0_ContractStatusHistory::new)
                     .collect(Collectors.toList());
@@ -651,38 +619,7 @@ public class ContractService {
         }
     }
 
-    // ===== 임시 디버그 메서드 (분석 ��� 삭제) =====
-    public List<Map<String, Object>> debugGetClosingEmployees(String performanceMonth, List<String> employeeCodes) {
-        List<Map<String, Object>> result = new ArrayList<>();
-        List<SyClosingEmployeeMaster> employees =
-                syClosingEmployeeMasterRepository.search(performanceMonth, null, employeeCodes, null);
-
-        Set<String> foundCodes = new HashSet<>();
-        for (SyClosingEmployeeMaster e : employees) {
-            foundCodes.add(e.getEmployeeCode());
-            Map<String, Object> m = new LinkedHashMap<>();
-            m.put("employeeCode", e.getEmployeeCode());
-            m.put("directStoreCode", e.getDirectStoreCode());
-            m.put("resignedYn", e.getResignedYn());
-            m.put("businessUnitName", e.getBusinessUnitName());
-            m.put("headquartersName", e.getHeadquartersName());
-            m.put("subBranchName", e.getSubBranchName());
-            result.add(m);
-        }
-
-        // 스냅샷에 없는 사원 표시
-        for (String code : employeeCodes) {
-            if (!foundCodes.contains(code)) {
-                Map<String, Object> m = new LinkedHashMap<>();
-                m.put("employeeCode", code);
-                m.put("status", "NOT_IN_SNAPSHOT");
-                result.add(m);
-            }
-        }
-        return result;
-    }
-
-    // ========== 보험사명 조회 ���통 ==========
+    // ========== 보험사명 조회 공통 ==========
 
     /**
      * 0 또는 null 체크 (유지율 모집고/유지고 전부 0인 행 제거용)
