@@ -3,6 +3,7 @@ package com.appdoggaebi.megaliferootback.commission.repository;
 import com.appdoggaebi.megaliferootback.commission.domain.entity.CommissionSummaryEmployeeMegaNet;
 import com.querydsl.core.BooleanBuilder;
 import com.querydsl.core.types.dsl.BooleanExpression;
+import com.querydsl.jpa.JPAExpressions;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;
@@ -10,6 +11,7 @@ import org.springframework.stereotype.Repository;
 import java.util.*;
 
 import static com.appdoggaebi.megaliferootback.commission.domain.entity.QCommissionSummaryEmployeeMegaNet.commissionSummaryEmployeeMegaNet;
+import static com.appdoggaebi.megaliferootback.system.domain.entity.QSyClosingEmployeeMaster.syClosingEmployeeMaster;
 
 @Repository
 public class CommissionSummaryEmployeeMegaNetQdslRepository {
@@ -88,6 +90,56 @@ public class CommissionSummaryEmployeeMegaNetQdslRepository {
 
         return queryFactory.selectFrom(commissionSummaryEmployeeMegaNet)
                 .where(builder).fetch();
+    }
+
+    /**
+     * 조직 서브쿼리 기반 검색 — BFS 점포코드 + 급별 필터를 DB 서브쿼리 1회로 처리
+     */
+    public List<CommissionSummaryEmployeeMegaNet> searchWithOrgSubquery(
+            String performanceMonth,
+            Collection<String> orgStoreCodes,
+            Integer commissionGrade,
+            Boolean excludeZeroPayment) {
+
+        BooleanBuilder conditions = new BooleanBuilder()
+                .and(checkPerformanceMonth(performanceMonth))
+                .and(checkExcludeZeroPayment(excludeZeroPayment));
+        applyOrgSubquery(conditions, orgStoreCodes, performanceMonth, commissionGrade);
+
+        return queryFactory.selectFrom(commissionSummaryEmployeeMegaNet)
+                .where(conditions).fetch();
+    }
+
+    /**
+     * 조직 필터 서브쿼리 적용 — orgStoreCodes(BFS 하위 점포코드) + performanceMonth
+     */
+    private void applyOrgSubquery(BooleanBuilder base,
+                                  Collection<String> orgStoreCodes, String performanceMonth,
+                                  Integer commissionGrade) {
+        boolean hasOrg = orgStoreCodes != null && !orgStoreCodes.isEmpty();
+        boolean hasGrade = commissionGrade != null;
+        if (!hasOrg && !hasGrade) return;
+
+        BooleanBuilder subCond = new BooleanBuilder()
+                .and(syClosingEmployeeMaster.performanceMonth.eq(performanceMonth));
+        if (hasOrg) {
+            subCond.and(syClosingEmployeeMaster.directStoreCode.in(orgStoreCodes));
+        }
+        if (hasGrade) {
+            subCond.and(syClosingEmployeeMaster.commissionGrade.eq(commissionGrade));
+        }
+
+        base.and(commissionSummaryEmployeeMegaNet.employeeCode.in(
+                JPAExpressions.select(syClosingEmployeeMaster.employeeCode)
+                        .from(syClosingEmployeeMaster)
+                        .where(subCond)));
+    }
+
+    private BooleanExpression checkExcludeZeroPayment(Boolean exclude) {
+        return Boolean.TRUE.equals(exclude)
+                ? commissionSummaryEmployeeMegaNet.actualPayment.isNotNull()
+                    .and(commissionSummaryEmployeeMegaNet.actualPayment.ne(0L))
+                : null;
     }
 
     // ── private null-safe checks ──
