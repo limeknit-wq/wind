@@ -2,9 +2,14 @@ package com.appdoggaebi.megaliferootback.commission.controller;
 
 import com.appdoggaebi.megaliferootback.commission.domain.response.ResponseCommissionPaymentBranchDetailPage;
 import com.appdoggaebi.megaliferootback.commission.domain.response.ResponseCommissionSummaryEmployeePage;
+import com.appdoggaebi.megaliferootback.commission.service.MegaNetTransferFundClient;
 import com.appdoggaebi.megaliferootback.commission.service.TransferFundStatementService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequiredArgsConstructor
@@ -12,6 +17,7 @@ import org.springframework.web.bind.annotation.*;
 public class TransferFundStatementController {
 
     private final TransferFundStatementService transferFundStatementService;
+    private final MegaNetTransferFundClient megaNetTransferFundClient;
 
     /**
      * 배치명세 조회 (수수료지급_지사상세 + SY_마감_사원마스터 조인)
@@ -60,5 +66,30 @@ public class TransferFundStatementController {
         return transferFundStatementService.findMonthlySettlement(
                 performanceMonth, effectiveHq, branchCode, subBranchCode, centerCode, teamCode,
                 commissionGrade, excludePayment, displayType);
+    }
+
+    /**
+     * MegaNet 이전자금명세서 직접 조회 (PayJungSanF_s SP 결과)
+     * GET /api/v1/commission/transfer-fund/summary?performanceMonth=202601&storeCode=0000000010
+     */
+    @GetMapping("/summary")
+    public Map<String, Object> getMegaNetSummary(
+            @RequestParam String performanceMonth,
+            @RequestParam(required = false) String storeCode) {
+
+        Map<String, Object> response = new LinkedHashMap<>();
+        try {
+            List<Map<String, String>> rows = megaNetTransferFundClient.fetchTransferFundSummary(
+                    performanceMonth, storeCode);
+            response.put("result", true);
+            response.put("message", "조회 성공");
+            response.put("content", rows);
+            response.put("totalElements", rows.size());
+        } catch (Exception e) {
+            response.put("result", false);
+            response.put("message", e.getMessage());
+            response.put("content", List.of());
+        }
+        return response;
     }
 }
