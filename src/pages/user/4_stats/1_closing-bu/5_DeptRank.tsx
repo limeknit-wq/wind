@@ -252,7 +252,7 @@ export default function DeptRank() {
   const [endDate, setEndDate] = useState(() => { const d = new Date(_now.getFullYear(), _now.getMonth() + 1, 0); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; });
   const [rankingType, setRankingType] = useState('총건수');
   const [queryType, setQueryType] = useState('사원');
-  const [contractStatus, setContractStatus] = useState('');
+  const [contractStatus, setContractStatus] = useState('C01');
   const [paymentMethod, setPaymentMethod] = useState('');
   const [insurerType, setInsurerType] = useState('');
   const [insurerCode, setInsurerCode] = useState('');
