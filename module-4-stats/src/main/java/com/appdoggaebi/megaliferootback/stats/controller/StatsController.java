@@ -199,27 +199,9 @@ public class StatsController {
                 false,                  // includeClosedDismissed
                 pageable);
 
-        List<Dto0_ContractMaster> contracts = resp.getContent() != null ? resp.getContent() : Collections.emptyList();
-
-        // 영업사원만 포함 (업적총괄과 동일 — MegaNet: 사원구분='영업사원' + 집계대상='Y')
-        String resolvedStore = (storeCode != null && !storeCode.isEmpty()) ? storeCode : "0000000010";
-        String dateToClean = contractDateTo != null ? contractDateTo.replace("-", "") : null;
-        String monthTo = (dateToClean != null && dateToClean.length() >= 6) ? dateToClean.substring(0, 6) : null;
-        Set<String> salesEmpCodes;
-        if (monthTo != null) {
-            List<SyClosingEmployeeMaster> salesEmps = closingDataCacheService.getOrgEmployeesForMonth(resolvedStore, monthTo, "영업사원");
-            salesEmpCodes = salesEmps.stream().map(SyClosingEmployeeMaster::getEmployeeCode).collect(Collectors.toSet());
-        } else {
-            salesEmpCodes = closingDataCacheService.getOrgEmployeeCodes(resolvedStore, false);
-        }
-        contracts = contracts.stream()
-                .filter(c -> {
-                    String empCode = c.getCollectionEmployeeCode();
-                    return empCode != null && salesEmpCodes.contains(empCode);
-                })
-                .collect(Collectors.toList());
-
-        return contracts;
+        // MegaNet 부문별업적순위는 사원구분 필터 없음 (영업사원+임직원 모두 포함)
+        // searchContractsResponse가 이미 조직필터(storeCode) 처리하므로 추가 필터 불필요
+        return resp.getContent() != null ? resp.getContent() : Collections.emptyList();
     }
 
     /**
