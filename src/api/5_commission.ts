@@ -119,6 +119,12 @@ export const commissionApi = {
     displayType?: string;
   }) => apiClient.get<CommissionSummaryEmployee[]>('/v1/commission/transfer-fund/monthly', { params }),
 
+  /** MegaNet 이전자금명세서 직접 조회 (PayJungSanF_s SP 결과) */
+  getTransferFundSummary: (params: {
+    performanceMonth: string;
+    storeCode?: string;
+  }) => apiClient.get<any>('/v1/commission/transfer-fund/summary', { params }),
+
   // ── Reserve endpoints (/api/v1/commission/reserve) ──
 
   /** 적립금관리 - 적립금 목록 조회 (필터 지원) */
