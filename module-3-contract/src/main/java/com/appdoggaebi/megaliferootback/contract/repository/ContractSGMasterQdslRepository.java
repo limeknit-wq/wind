@@ -43,7 +43,8 @@ public class ContractSGMasterQdslRepository {
             String contractStatus, String contractorName,
             String insuranceTypeCode,
             String recruitEmployeeCode, String collectionEmployeeCode,
-            Collection<String> orgStoreCodes, String latestMonth) {
+            Collection<String> orgStoreCodes, String latestMonth,
+            String lastPaymentMonth) {
 
         long t0 = System.currentTimeMillis();
 
@@ -55,7 +56,8 @@ public class ContractSGMasterQdslRepository {
                 .and(checkContractorName(contractorName))
                 .and(checkInsuranceType(insuranceTypeCode))
                 .and(checkRecruitEmployeeCode(recruitEmployeeCode))
-                .and(checkCollectionEmployeeCode(collectionEmployeeCode));
+                .and(checkCollectionEmployeeCode(collectionEmployeeCode))
+                .and(checkLastPaymentMonth(lastPaymentMonth));
 
         // 조직 필터: 서브쿼리 방식 — 수금인사번(colUnnamed4) 기준
         if (orgStoreCodes != null && !orgStoreCodes.isEmpty()) {
@@ -164,6 +166,16 @@ public class ContractSGMasterQdslRepository {
             return contractSGMaster.insuranceCompanyCode.like("ISR1%");
         } else if ("L".equals(insuranceTypeCode) || "nonlife".equals(insuranceTypeCode)) {
             return contractSGMaster.insuranceCompanyCode.like("ISR2%");
+        }
+        return null;
+    }
+
+    /** 최종월도(colUnnamed) 필터 — YYYYMM 형식으로 startsWith 비교 */
+    private BooleanExpression checkLastPaymentMonth(String lastPaymentMonth) {
+        if (lastPaymentMonth == null || lastPaymentMonth.isBlank()) return null;
+        String norm = lastPaymentMonth.replace("-", "");
+        if (norm.length() >= 6) {
+            return contractSGMaster.colUnnamed.startsWith(norm.substring(0, 6));
         }
         return null;
     }

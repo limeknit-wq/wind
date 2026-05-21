@@ -207,4 +207,48 @@ public class CommissionSummaryEmployeeQdslRepository {
         return queryFactory.selectFrom(commissionSummaryEmployee)
                 .where(conditions).fetch();
     }
+
+    /**
+     * 재직 필터 서브쿼리 — SY_마감_사원마스터 최신월도 + 퇴직여부 NOT IN ('Y','T')
+     */
+    private void applyActiveOnlySubquery(BooleanBuilder base, String latestMonth) {
+        if (latestMonth == null) return;
+
+        base.and(commissionSummaryEmployee.employeeCode.in(
+                JPAExpressions.select(syClosingEmployeeMaster.employeeCode)
+                        .from(syClosingEmployeeMaster)
+                        .where(syClosingEmployeeMaster.performanceMonth.eq(latestMonth)
+                                .and(syClosingEmployeeMaster.resignedYn.notIn("Y", "T")))));
+    }
+
+    /**
+     * 통합 검색 + activeOnly 서브쿼리
+     */
+    public List<CommissionSummaryEmployee> searchWithActiveFilter(
+            String performanceMonth, String performanceMonthTo,
+            String employeeCode,
+            String headquartersCode, String branchCode,
+            String subBranchCode, String centerCode, String teamCode,
+            String latestMonth) {
+
+        BooleanBuilder conditions = new BooleanBuilder()
+                .and(checkEmployeeCode(employeeCode))
+                .and(checkHeadquartersCode(headquartersCode))
+                .and(checkBranchCode(branchCode))
+                .and(checkSubBranchCode(subBranchCode))
+                .and(checkCenterCode(centerCode))
+                .and(checkTeamCode(teamCode));
+
+        if (performanceMonthTo != null && !performanceMonthTo.isEmpty()
+                && !performanceMonthTo.equals(performanceMonth)) {
+            conditions.and(checkPerformanceMonthBetween(performanceMonth, performanceMonthTo));
+        } else {
+            conditions.and(checkPerformanceMonth(performanceMonth));
+        }
+
+        applyActiveOnlySubquery(conditions, latestMonth);
+
+        return queryFactory.selectFrom(commissionSummaryEmployee)
+                .where(conditions).fetch();
+    }
 }

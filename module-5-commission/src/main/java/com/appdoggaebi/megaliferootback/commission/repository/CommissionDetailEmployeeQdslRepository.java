@@ -14,7 +14,6 @@ import static com.appdoggaebi.megaliferootback.commission.domain.entity.QCommiss
 @Repository
 public class CommissionDetailEmployeeQdslRepository {
 
-    private static final int CHUNK_SIZE = 2000;
     private static final int QUERY_TIMEOUT_SECONDS = 30;
 
     private final JPAQueryFactory queryFactory;
@@ -78,91 +77,6 @@ public class CommissionDetailEmployeeQdslRepository {
     }
 
     /**
-     * 업적년월 + 사원코드 IN절 + 추가 필터 (CHUNK 대응)
-     */
-    public List<CommissionDetailEmployee> searchByEmployeeCodes(
-            String performanceMonth,
-            String performanceMonthTo,
-            Collection<String> employeeCodes,
-            String partnerCompany,
-            String insuranceTypeCode,
-            String policyNumber,
-            String commissionType,
-            String contractType) {
-
-        if (employeeCodes == null || employeeCodes.isEmpty()) return Collections.emptyList();
-
-        List<String> codeList = new ArrayList<>(employeeCodes);
-        List<CommissionDetailEmployee> result = new ArrayList<>();
-        for (int i = 0; i < codeList.size(); i += CHUNK_SIZE) {
-            List<String> chunk = codeList.subList(i, Math.min(i + CHUNK_SIZE, codeList.size()));
-            BooleanBuilder builder = new BooleanBuilder()
-                    .and(checkPerformanceMonthRange(performanceMonth, performanceMonthTo))
-                    .and(commissionDetailEmployee.employeeCode.in(chunk))
-                    .and(checkPolicyNumber(policyNumber))
-                    .and(checkCommissionType(commissionType))
-                    .and(checkContractType(contractType));
-            // partnerCompany vs insuranceTypeCode (partnerCompany 우선)
-            if (partnerCompany != null && !partnerCompany.isEmpty()) {
-                builder.and(commissionDetailEmployee.partnerCompany.eq(partnerCompany));
-            } else if (insuranceTypeCode != null && !insuranceTypeCode.isEmpty()) {
-                if ("life".equals(insuranceTypeCode)) {
-                    builder.and(commissionDetailEmployee.partnerCompany.startsWith("ISR1"));
-                } else if ("nonlife".equals(insuranceTypeCode)) {
-                    builder.and(commissionDetailEmployee.partnerCompany.startsWith("ISR2"));
-                }
-            }
-            result.addAll(queryFactory.selectFrom(commissionDetailEmployee)
-                    .where(builder)
-                    .setHint("jakarta.persistence.query.timeout", QUERY_TIMEOUT_SECONDS * 1000)
-                    .fetch());
-        }
-        return result;
-    }
-
-    /**
-     * 업적년월 + 본부코드 IN절 + 추가 필터 (대규모 조직용 — 하위점포코드 Set 기반)
-     */
-    public List<CommissionDetailEmployee> searchByHqCodes(
-            String performanceMonth,
-            String performanceMonthTo,
-            Collection<String> headquartersCodes,
-            String partnerCompany,
-            String insuranceTypeCode,
-            String policyNumber,
-            String commissionType,
-            String contractType) {
-
-        if (headquartersCodes == null || headquartersCodes.isEmpty()) return Collections.emptyList();
-
-        List<String> codeList = new ArrayList<>(headquartersCodes);
-        List<CommissionDetailEmployee> result = new ArrayList<>();
-        for (int i = 0; i < codeList.size(); i += CHUNK_SIZE) {
-            List<String> chunk = codeList.subList(i, Math.min(i + CHUNK_SIZE, codeList.size()));
-            BooleanBuilder builder = new BooleanBuilder()
-                    .and(checkPerformanceMonthRange(performanceMonth, performanceMonthTo))
-                    .and(commissionDetailEmployee.headquartersCode.in(chunk))
-                    .and(checkPolicyNumber(policyNumber))
-                    .and(checkCommissionType(commissionType))
-                    .and(checkContractType(contractType));
-            if (partnerCompany != null && !partnerCompany.isEmpty()) {
-                builder.and(commissionDetailEmployee.partnerCompany.eq(partnerCompany));
-            } else if (insuranceTypeCode != null && !insuranceTypeCode.isEmpty()) {
-                if ("life".equals(insuranceTypeCode)) {
-                    builder.and(commissionDetailEmployee.partnerCompany.startsWith("ISR1"));
-                } else if ("nonlife".equals(insuranceTypeCode)) {
-                    builder.and(commissionDetailEmployee.partnerCompany.startsWith("ISR2"));
-                }
-            }
-            result.addAll(queryFactory.selectFrom(commissionDetailEmployee)
-                    .where(builder)
-                    .setHint("jakarta.persistence.query.timeout", QUERY_TIMEOUT_SECONDS * 1000)
-                    .fetch());
-        }
-        return result;
-    }
-
-    /**
      * 업적년월의 distinct 증권번호 목록
      */
     public List<String> findDistinctPolicyNumbersByPerformanceMonth(String month) {
@@ -171,6 +85,49 @@ public class CommissionDetailEmployeeQdslRepository {
         return queryFactory.select(commissionDetailEmployee.policyNumber).distinct()
                 .from(commissionDetailEmployee)
                 .where(conditions)
+                .fetch();
+    }
+
+    /**
+     * 조직 필터 기반 검색 — BFS 하위 점포코드를 headquartersCode IN 절로 처리
+     *
+     * 수수료상세_사원.본부코드는 수수료가 귀속된 조직코드 (사원의 현재 소속이 아님).
+     * 따라서 SY_마감_사원마스터 서브쿼리가 아닌, 엔티티의 headquartersCode 직접 매칭이 올바름.
+     * orgStoreCodes ~558건 < MSSQL 2100 제한이므로 청크 불필요.
+     */
+    public List<CommissionDetailEmployee> searchWithOrgFilter(
+            String performanceMonth, String performanceMonthTo,
+            Collection<String> orgStoreCodes,
+            String employeeCode,
+            String partnerCompany, String insuranceTypeCode,
+            String policyNumber, String commissionType, String contractType) {
+
+        BooleanBuilder builder = new BooleanBuilder()
+                .and(checkPerformanceMonthRange(performanceMonth, performanceMonthTo))
+                .and(checkEmployeeCode(employeeCode))
+                .and(checkPolicyNumber(policyNumber))
+                .and(checkCommissionType(commissionType))
+                .and(checkContractType(contractType));
+
+        // partnerCompany vs insuranceTypeCode (partnerCompany 우선)
+        if (partnerCompany != null && !partnerCompany.isEmpty()) {
+            builder.and(commissionDetailEmployee.partnerCompany.eq(partnerCompany));
+        } else if (insuranceTypeCode != null && !insuranceTypeCode.isEmpty()) {
+            if ("life".equals(insuranceTypeCode)) {
+                builder.and(commissionDetailEmployee.partnerCompany.startsWith("ISR1"));
+            } else if ("nonlife".equals(insuranceTypeCode)) {
+                builder.and(commissionDetailEmployee.partnerCompany.startsWith("ISR2"));
+            }
+        }
+
+        // 조직 필터: headquartersCode IN (BFS 하위 점포코드)
+        if (orgStoreCodes != null && !orgStoreCodes.isEmpty()) {
+            builder.and(commissionDetailEmployee.headquartersCode.in(orgStoreCodes));
+        }
+
+        return queryFactory.selectFrom(commissionDetailEmployee)
+                .where(builder)
+                .setHint("jakarta.persistence.query.timeout", QUERY_TIMEOUT_SECONDS * 1000)
                 .fetch();
     }
 

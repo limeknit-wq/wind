@@ -216,43 +216,15 @@ public class CommissionPaymentService {
             String effPolicy = StringUtils.hasText(policyNumber) ? policyNumber : null;
             String effMonthTo = StringUtils.hasText(performanceMonthTo) ? performanceMonthTo : null;
 
-            // 조직 필터 최적화: 사원 수 ≤ CHUNK_SIZE → 사원코드 IN절, 초과 → headquartersCode eq
-            // 수수료는 퇴직사원도 포함 (MegaNet 동일)
+            // 조직 필터: 수수료상세_사원.본부코드 = storeCode (단일 값 eq)
+            // 수수료상세_사원.본부코드는 수수료 귀속 조직(최상위)이므로 eq 매칭이 올바름
             List<CommissionDetailEmployee> all;
             if (StringUtils.hasText(storeCode)) {
-                Set<String> empCodes = closingDataCacheService.getOrgEmployeeCodes(storeCode, true);
-                if (StringUtils.hasText(employeeCode)) {
-                    empCodes = empCodes.contains(employeeCode) ? Set.of(employeeCode) : Collections.emptySet();
-                }
-                if (empCodes.isEmpty()) {
-                    response.setResult(true);
-                    response.setMessage("해당 조직에 사원이 없습니다");
-                    response.setContent(Collections.emptyList());
-                    response.setTotalElements(0);
-                    return response;
-                }
-                if (empCodes.size() <= 2000) {
-                    // 소규모 조직: 사원코드 IN절 1청크로 빠르게
-                    all = commissionDetailEmployeeRepository.searchByEmployeeCodes(
-                            performanceMonth, effMonthTo, empCodes,
-                            effInsCompany, effInsType, effPolicy,
-                            effCommType, effContractType);
-                } else {
-                    // 대규모/루트 조직: 하위 점포코드 IN절 (headquartersCode eq 단건은 하위조직 누락)
-                    Set<String> storeCodes = closingDataCacheService.getOrgStoreCodes(storeCode);
-                    if (StringUtils.hasText(employeeCode)) {
-                        // 사원코드 지정 시: 사원코드 1건 IN으로 축소
-                        all = commissionDetailEmployeeRepository.searchByEmployeeCodes(
-                                performanceMonth, effMonthTo, Set.of(employeeCode),
-                                effInsCompany, effInsType, effPolicy,
-                                effCommType, effContractType);
-                    } else {
-                        all = commissionDetailEmployeeRepository.searchByHqCodes(
-                                performanceMonth, effMonthTo, storeCodes,
-                                effInsCompany, effInsType, effPolicy,
-                                effCommType, effContractType);
-                    }
-                }
+                all = commissionDetailEmployeeRepository.search(
+                        performanceMonth, effMonthTo, storeCode,
+                        StringUtils.hasText(employeeCode) ? employeeCode : null,
+                        effInsCompany, effInsType, effPolicy,
+                        effCommType, effContractType);
             } else if (StringUtils.hasText(employeeCode) || StringUtils.hasText(policyNumber)
                     || StringUtils.hasText(insuranceCompanyCode)) {
                 all = commissionDetailEmployeeRepository.search(
@@ -311,15 +283,6 @@ public class CommissionPaymentService {
             response.setMessage(e.getMessage());
         }
         return response;
-    }
-
-    /**
-     * 마감 스냅샷 기반 사원코드 조회 — ClosingDataCacheService 위임
-     */
-    private Set<String> getSnapshotEmpCodes(String storeCode, String performanceMonth) {
-        if (!StringUtils.hasText(storeCode) || !StringUtils.hasText(performanceMonth)) return null;
-        Set<String> result = closingDataCacheService.getOrgEmployeeCodesForMonth(storeCode, performanceMonth, true);
-        return result.isEmpty() ? null : result;
     }
 
     /**
@@ -400,41 +363,14 @@ public class CommissionPaymentService {
             String effInsCompany = StringUtils.hasText(insuranceCompanyCode) ? insuranceCompanyCode : null;
             String effInsType = StringUtils.hasText(insuranceTypeCode) ? insuranceTypeCode : null;
 
-            // 조직 필터 최적화: 사원 수 ≤ CHUNK_SIZE → 사원코드 IN절, 초과 → headquartersCode eq
-            // 수수료는 퇴직사원도 포함 (MegaNet 동일)
+            // 조직 필터: 수수료상세_사원.본부코드 = headquartersCode (eq 매칭)
             List<CommissionDetailEmployee> all;
             if (StringUtils.hasText(headquartersCode)) {
-                Set<String> empCodes = closingDataCacheService.getOrgEmployeeCodes(headquartersCode, true);
-                if (effEmployee != null) {
-                    empCodes = empCodes.contains(effEmployee) ? Set.of(effEmployee) : Collections.emptySet();
-                }
-                if (empCodes.isEmpty()) {
-                    response.setResult(true);
-                    response.setMessage("해당 조직에 사원이 없습니다");
-                    response.setContent(Collections.emptyList());
-                    response.setTotalElements(0);
-                    return response;
-                }
-                if (empCodes.size() <= 2000) {
-                    all = commissionDetailEmployeeRepository.searchByEmployeeCodes(
-                            performanceMonth, null, empCodes,
-                            effInsCompany, effInsType, effPolicy,
-                            null, null);
-                } else {
-                    // 대규모/루트 조직: 하위 점포코드 IN절
-                    Set<String> storeCodes = closingDataCacheService.getOrgStoreCodes(headquartersCode);
-                    if (effEmployee != null) {
-                        all = commissionDetailEmployeeRepository.searchByEmployeeCodes(
-                                performanceMonth, null, Set.of(effEmployee),
-                                effInsCompany, effInsType, effPolicy,
-                                null, null);
-                    } else {
-                        all = commissionDetailEmployeeRepository.searchByHqCodes(
-                                performanceMonth, null, storeCodes,
-                                effInsCompany, effInsType, effPolicy,
-                                null, null);
-                    }
-                }
+                all = commissionDetailEmployeeRepository.search(
+                        performanceMonth, null, headquartersCode,
+                        effEmployee,
+                        effInsCompany, effInsType, effPolicy,
+                        null, null);
             } else if (StringUtils.hasText(insuranceCompanyCode) || effEmployee != null || effPolicy != null) {
                 all = commissionDetailEmployeeRepository.search(
                         performanceMonth, null, null,

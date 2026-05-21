@@ -2,8 +2,7 @@ package com.appdoggaebi.megaliferootback.stats.controller;
 
 import com.appdoggaebi.megaliferootback.contract.domain.dto.Dto0_ContractMaster;
 import com.appdoggaebi.megaliferootback.contract.domain.response.ResponseContractMasterPage;
-import com.appdoggaebi.megaliferootback.contract.service.ContractService;
-import com.appdoggaebi.megaliferootback.stats.domain.response.*;
+import com.appdoggaebi.megaliferootback.stats.service.StatsService;
 import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingEmployeeMaster;
 import com.appdoggaebi.megaliferootback.system.service.ClosingDataCacheService;
 import lombok.RequiredArgsConstructor;
@@ -24,7 +23,7 @@ import java.util.stream.Collectors;
 @Slf4j
 public class StatsController {
 
-    private final ContractService contractService;
+    private final StatsService statsService;
     private final ClosingDataCacheService closingDataCacheService;
 
 
@@ -60,7 +59,7 @@ public class StatsController {
 
         Pageable pageable = PageRequest.of(0, Integer.MAX_VALUE);
 
-        ResponseContractMasterPage resp = contractService.searchContractsResponse(
+        ResponseContractMasterPage resp = statsService.searchContractsResponse(
                 resolvedInsurerCode,    // insuranceCompanyCode
                 null,                   // policyNumber
                 contractDateFrom,       // contractDateFrom
@@ -120,7 +119,7 @@ public class StatsController {
 
         Pageable pageable = PageRequest.of(0, Integer.MAX_VALUE);
 
-        ResponseContractMasterPage resp = contractService.searchContractsResponse(
+        ResponseContractMasterPage resp = statsService.searchContractsResponse(
                 resolvedInsurerCode,    // insuranceCompanyCode
                 null,                   // policyNumber
                 contractDateFrom,       // contractDateFrom
@@ -175,7 +174,7 @@ public class StatsController {
 
         Pageable pageable = PageRequest.of(0, Integer.MAX_VALUE);
 
-        ResponseContractMasterPage resp = contractService.searchContractsResponse(
+        ResponseContractMasterPage resp = statsService.searchContractsResponse(
                 resolvedInsurerCode,    // insuranceCompanyCode
                 null,                   // policyNumber
                 contractDateFrom,       // contractDateFrom
@@ -234,7 +233,7 @@ public class StatsController {
 
         Pageable pageable = PageRequest.of(0, Integer.MAX_VALUE);
 
-        ResponseContractMasterPage resp = contractService.searchContractsResponse(
+        ResponseContractMasterPage resp = statsService.searchContractsResponse(
                 null,               // insuranceCompanyCode (전체)
                 null,               // policyNumber
                 prevFrom,           // contractDateFrom (전월 1일)
@@ -294,7 +293,7 @@ public class StatsController {
 
         Pageable pageable = PageRequest.of(0, Integer.MAX_VALUE);
 
-        ResponseContractMasterPage resp = contractService.searchContractsResponse(
+        ResponseContractMasterPage resp = statsService.searchContractsResponse(
                 resolvedInsurerCode,    // insuranceCompanyCode
                 null,                   // policyNumber
                 contractDateFrom,       // contractDateFrom
@@ -354,7 +353,7 @@ public class StatsController {
         String managementMode = "1"; // 수금사원 기준 (MegaNet 동일)
         String collectionEmpCode = employeeCode; // 수금사원코드로 필터
         Pageable pageable = PageRequest.of(0, Integer.MAX_VALUE);
-        ResponseContractMasterPage resp = contractService.searchContractsResponse(
+        ResponseContractMasterPage resp = statsService.searchContractsResponse(
                 resolvedInsurerCode, null, contractDateFrom, contractDateTo,
                 contractStatus, null, null, null, collectionEmpCode,
                 productType, null, null, storeCode, null, null,
@@ -455,17 +454,27 @@ public class StatsController {
 
     /** 조직키 생성 — orgLevel에 따라 조직 계층 깊이 결정 */
     private String empOrgKey(SyClosingEmployeeMaster e, String orgLevel) {
-        String bu = e.getBusinessUnitName() != null ? e.getBusinessUnitName() : "";
-        String hq = e.getHeadquartersName() != null ? e.getHeadquartersName() : "";
-        String br = e.getSubBranchName() != null ? e.getSubBranchName() : "";
-        String ct = e.getName() != null ? e.getName() : "";        // 센터명
-        String tm = e.getTeamName() != null ? e.getTeamName() : "";
+        String bu = e.getBusinessUnitName() != null ? e.getBusinessUnitName().trim() : "";
+        String hq = e.getHeadquartersName() != null ? e.getHeadquartersName().trim() : "";
+        String br = e.getSubBranchName() != null ? e.getSubBranchName().trim() : "";
+        String ct = e.getName() != null ? e.getName().trim() : "";        // 센터명
+        String tm = e.getTeamName() != null ? e.getTeamName().trim() : "";
+
+        // 사업단이 비어있으면 직상점포코드로 점포명 조회하여 대체
+        if (bu.isEmpty()) {
+            String directStore = e.getDirectStoreCode();
+            if (directStore != null && !directStore.isEmpty()) {
+                String storeName = closingDataCacheService.getStoreName(directStore);
+                if (storeName != null && !storeName.isEmpty()) bu = storeName;
+            }
+        }
+
         switch (orgLevel) {
             case "사업단": return bu.isEmpty() ? "(미분류)" : bu;
-            case "본부": return bu + "|" + (hq.isEmpty() ? "(미분류)" : hq);
-            case "지점": return bu + "|" + hq + "|" + (br.isEmpty() ? "(미분류)" : br);
-            case "센터": return bu + "|" + hq + "|" + br + "|" + (ct.isEmpty() ? "(미분류)" : ct);
-            case "팀": return bu + "|" + hq + "|" + br + "|" + ct + "|" + (tm.isEmpty() ? "(미분류)" : tm);
+            case "본부": return (bu.isEmpty() ? "(미분류)" : bu) + "|" + (hq.isEmpty() ? bu : hq);
+            case "지점": return (bu.isEmpty() ? "(미분류)" : bu) + "|" + hq + "|" + (br.isEmpty() ? hq : br);
+            case "센터": return bu + "|" + hq + "|" + br + "|" + (ct.isEmpty() ? br : ct);
+            case "팀": return bu + "|" + hq + "|" + br + "|" + ct + "|" + (tm.isEmpty() ? ct : tm);
             default: return bu.isEmpty() ? "(미분류)" : bu;
         }
     }

@@ -66,9 +66,7 @@ public class CommissionSummaryService {
 
     /**
      * 설계사별현황 / 수당명세서 - Response 래핑
-     * activeOnly=true: SY_마감_사원마스터 최신월도 + 퇴직여부='F' 재직자만 반환 (수당명세서용)
-     * 주의: activeOnly는 Java 필터 유지 — 재직 사원코드 8000+건이 MSSQL IN절 2100 제한 초과,
-     *       DB 4청크 쿼리(34초) < Java 필터(1초) 이므로 정당한 예외
+     * activeOnly=true: SY_마감_사원마스터 서브쿼리로 재직자만 반환 (수당명세서용)
      */
     public ResponseCommissionSummaryEmployeePage findByPerformanceMonthResponse(
             String performanceMonth,
@@ -85,15 +83,19 @@ public class CommissionSummaryService {
 
         ResponseCommissionSummaryEmployeePage response = new ResponseCommissionSummaryEmployeePage();
         try {
-            List<CommissionSummaryEmployee> results = findByPerformanceMonth(
-                    performanceMonth, performanceMonthTo, headquartersCode, branchCode, subBranchCode, centerCode, teamCode, employeeCode);
+            List<CommissionSummaryEmployee> results;
 
-            // activeOnly: Java 필터 (MSSQL IN절 2100 제한 예외 — 8000+ 재직코드)
             if (activeOnly) {
-                Set<String> activeEmployeeCodes = getActiveEmployeeCodes();
-                results = results.stream()
-                        .filter(s -> activeEmployeeCodes.contains(s.getEmployeeCode()))
-                        .collect(Collectors.toList());
+                // DB 서브쿼리: WHERE employeeCode IN (SELECT ... WHERE 퇴직여부 NOT IN ('Y','T'))
+                String latestMonth = closingDataCacheService.getLatestMonth();
+                results = commissionSummaryEmployeeRepository.searchWithActiveFilter(
+                        performanceMonth, performanceMonthTo, employeeCode,
+                        headquartersCode, branchCode, subBranchCode, centerCode, teamCode,
+                        latestMonth);
+            } else {
+                results = findByPerformanceMonth(
+                        performanceMonth, performanceMonthTo, headquartersCode, branchCode,
+                        subBranchCode, centerCode, teamCode, employeeCode);
             }
 
             List<Dto1_CommissionSummaryEmployee> dtos = results.stream()
@@ -139,20 +141,6 @@ public class CommissionSummaryService {
                 dto.setEmploymentStatus("F".equals(emp.getResignedYn()) ? "재직" : "퇴직");
             }
         }
-    }
-
-    /**
-     * 최신월도 기준 재직 사원코드 Set — 캐시 사용
-     */
-    private Set<String> getActiveEmployeeCodes() {
-        Map<String, SyClosingEmployeeMaster> empMap = closingDataCacheService.getEmployeeMap();
-        return empMap.values().stream()
-                .filter(e -> {
-                    String yn = e.getResignedYn();
-                    return !"Y".equals(yn) && !"T".equals(yn);
-                })
-                .map(SyClosingEmployeeMaster::getEmployeeCode)
-                .collect(Collectors.toSet());
     }
 
     /**

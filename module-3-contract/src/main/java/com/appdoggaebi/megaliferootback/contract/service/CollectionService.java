@@ -62,14 +62,19 @@ public class CollectionService {
 
         ResponseCollectionInfoPage response = new ResponseCollectionInfoPage();
         try {
-            // lastPaymentMonth(업적년월) → 수금반영일자 범위 변환
-            String dateFrom = null, dateTo = null;
+            // lastPaymentMonth → 정규화 (YYYYMM)
+            String normalizedMonth = null;
             if (StringUtils.hasText(lastPaymentMonth)) {
                 String norm = lastPaymentMonth.replace("-", "");
                 if (norm.length() >= 6) {
-                    dateFrom = norm.substring(0, 6) + "01";
-                    dateTo = norm.substring(0, 6) + "31"; // 31일로 설정 (BETWEEN에서 안전)
+                    normalizedMonth = norm.substring(0, 6);
                 }
+            }
+            // 수금반영일자 범위 변환 (dateFrom/dateTo는 수금반영일자 필터용)
+            String dateFrom = null, dateTo = null;
+            if (normalizedMonth != null) {
+                dateFrom = normalizedMonth + "01";
+                dateTo = normalizedMonth + "31";
             }
 
             // 조직필터: BFS 하위 점포코드 + 최신 마감 월도 → DB 서브쿼리
@@ -93,7 +98,8 @@ public class CollectionService {
                     contractStatus, contractorName,
                     insuranceTypeCode,
                     recruitEmployeeCode, collectionEmployeeCode,
-                    orgStoreCodes, latestMonth);
+                    orgStoreCodes, latestMonth,
+                    normalizedMonth);
 
             // 보충 쿼리: ContractMaster에서 contractDate 범위에 해당하지만
             // ContractSGMaster에 없는 레코드 (MegaNet SP의 UNION 패턴)
