@@ -3,6 +3,7 @@ package com.appdoggaebi.megaliferootback.commission.repository;
 import com.appdoggaebi.megaliferootback.commission.domain.entity.CommissionSummaryEmployee;
 import com.querydsl.core.BooleanBuilder;
 import com.querydsl.core.types.dsl.BooleanExpression;
+import com.querydsl.jpa.JPAExpressions;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;
@@ -11,6 +12,7 @@ import java.util.Collection;
 import java.util.List;
 
 import static com.appdoggaebi.megaliferootback.commission.domain.entity.QCommissionSummaryEmployee.commissionSummaryEmployee;
+import static com.appdoggaebi.megaliferootback.system.domain.entity.QSyClosingEmployeeMaster.syClosingEmployeeMaster;
 
 @Repository
 public class CommissionSummaryEmployeeQdslRepository {
@@ -159,5 +161,50 @@ public class CommissionSummaryEmployeeQdslRepository {
             return commissionSummaryEmployee.performanceMonth.between(startMonth, endMonth);
         }
         return null;
+    }
+
+    /**
+     * 조직 필터 서브쿼리 적용 — orgStoreCodes(BFS 하위 점포코드) + performanceMonth
+     * WHERE 사원코드 IN (SELECT 사원코드 FROM SY_마감_사원마스터
+     *   WHERE 업적년월=:month AND 직상점포코드 IN (:orgStoreCodes) [AND 수수료급수=:grade])
+     */
+    private void applyOrgSubquery(BooleanBuilder base,
+                                  Collection<String> orgStoreCodes, String performanceMonth,
+                                  Integer commissionGrade) {
+        boolean hasOrg = orgStoreCodes != null && !orgStoreCodes.isEmpty();
+        boolean hasGrade = commissionGrade != null;
+        if (!hasOrg && !hasGrade) return;
+
+        BooleanBuilder subCond = new BooleanBuilder()
+                .and(syClosingEmployeeMaster.performanceMonth.eq(performanceMonth));
+        if (hasOrg) {
+            subCond.and(syClosingEmployeeMaster.directStoreCode.in(orgStoreCodes));
+        }
+        if (hasGrade) {
+            subCond.and(syClosingEmployeeMaster.commissionGrade.eq(commissionGrade));
+        }
+
+        base.and(commissionSummaryEmployee.employeeCode.in(
+                JPAExpressions.select(syClosingEmployeeMaster.employeeCode)
+                        .from(syClosingEmployeeMaster)
+                        .where(subCond)));
+    }
+
+    /**
+     * 조직 서브쿼리 기반 검색 — BFS 점포코드 + 급별 필터를 DB 서브쿼리 1회로 처리
+     */
+    public List<CommissionSummaryEmployee> searchWithOrgSubquery(
+            String performanceMonth,
+            Collection<String> orgStoreCodes,
+            Integer commissionGrade,
+            Boolean excludeZeroPayment) {
+
+        BooleanBuilder conditions = new BooleanBuilder()
+                .and(checkPerformanceMonth(performanceMonth))
+                .and(checkExcludeZeroPayment(excludeZeroPayment));
+        applyOrgSubquery(conditions, orgStoreCodes, performanceMonth, commissionGrade);
+
+        return queryFactory.selectFrom(commissionSummaryEmployee)
+                .where(conditions).fetch();
     }
 }
