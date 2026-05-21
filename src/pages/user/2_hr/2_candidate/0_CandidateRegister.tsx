@@ -35,7 +35,6 @@ const EMPLOYMENT_TYPE_MAP: Record<string, string> = {
 };
 
 const columns = [
-  { key: '_no', label: 'NO', width: 45 },
   { key: 'requestDate', label: '신청일자', width: 90 },
   { key: 'g_basic', label: '후보자 기본정보', children: [
     { key: 'businessUnitName', label: '사업단', width: 100 },
@@ -108,11 +107,11 @@ export default function CandidateRegister() {
     }).then((res) => {
       const result = res.data as any;
       const items = result.content ?? result;
-      const mapped = (Array.isArray(items) ? items : []).map((row: any, idx: number) => ({
+      const mapped = (Array.isArray(items) ? items : []).map((row: any) => ({
         ...row,
-        _no: page * 100 + idx + 1,
         positionGradeCode: RANK_MAP[row.positionGradeCode] ?? row.positionGradeCode ?? '',
         employmentType: EMPLOYMENT_TYPE_MAP[row.employmentType] ?? row.employmentType ?? '',
+        signSmsSentDate: row.signSmsSentDate ? String(row.signSmsSentDate).slice(0, 19) : '',
       }));
       setData(mapped);
       setTotalCount(result.totalElements ?? (Array.isArray(items) ? items.length : 0));

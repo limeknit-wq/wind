@@ -90,7 +90,6 @@ const infoChangeColumns = [
       { key: 'assocBranchName', label: '협회지점명', width: 100 },
       { key: 'assocRegDate', label: '협회등록일', width: 90 },
       { key: 'assocCancelDate', label: '협회말소일', width: 90 },
-      { key: 'assocRegStatus', label: '협회등록', width: 70 },
       { key: 'assocBranchManager', label: '협회등록지점장', width: 100 },
     ],
   },

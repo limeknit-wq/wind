@@ -14,7 +14,6 @@ const CATEGORY_OPTIONS = [
 ];
 
 const columns = [
-  { key: '_no', label: 'NO', width: 45 },
   { key: 'category', label: '구분', width: 80 },
   { key: 'categoryDetail', label: '구분상세', width: 100 },
   { key: 'categoryDetail2', label: '구분상세2', width: 80 },
@@ -57,6 +56,7 @@ const columns = [
 
 export default function BuItEquipment() {
   const [data, setData] = useState<any[]>([]);
+  const [selectedRows, setSelectedRows] = useState<number[]>([]);
   const [orgValues, setOrgValues] = useState<string[]>(['0000000010', '', '', '', '']);
   const [assetNumberFilter, setAssetNumberFilter] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('');
@@ -115,9 +115,8 @@ export default function BuItEquipment() {
     }).then((res) => {
       const result = res.data as any;
       const items = result.content ?? result;
-      const mapped = (Array.isArray(items) ? items : []).map((row: any, idx: number) => ({
+      const mapped = (Array.isArray(items) ? items : []).map((row: any) => ({
         ...row,
-        _no: idx + 1,
         purchaseYearMonth: (() => {
           const v = row.purchaseYearMonth?.replace(/[^0-9]/g, '') ?? '';
           if (v.length >= 6) return `${v.slice(0, 4)}-${v.slice(4, 6)}`;
@@ -152,7 +151,7 @@ export default function BuItEquipment() {
         <button type="button" className="btn btn-sm">행삭제</button>
         <button type="button" className="btn btn-primary btn-sm">보험사 전산신청</button>
       </div>
-      <DataTable columns={columns} data={data} title="사업단(전산,비품)관리" totalCount={data.length} pageSize={9999} scrollable />
+      <DataTable columns={columns} data={data} title="사업단(전산,비품)관리" totalCount={data.length} pageSize={9999} scrollable selectable selectedRows={selectedRows} onSelectedRowsChange={setSelectedRows} />
     </div>
   );
 }

@@ -10,7 +10,7 @@ import {
 } from '../../../../components/shared/FilterField';
 import {
   ALL_INSURANCE_OPTIONS, LIFE_INSURANCE_OPTIONS, NON_LIFE_INSURANCE_OPTIONS,
-  CONTRACT_STATUS_OPTIONS, EMPLOYEE_STATUS_OPTIONS, PAYMENT_CYCLE_OPTIONS,
+  CONTRACT_STATUS_OPTIONS, PAYMENT_CYCLE_OPTIONS,
   INSURANCE_NAME_MAP,
 } from '../../../../constants/options';
 import { exportToExcel, exportToCsv, flattenColumns } from '../../../../utils/exportUtils';
@@ -44,7 +44,6 @@ const NON_LIFE_ISR_ORDER = [
 const ISR_DISPLAY_ORDER = [...LIFE_ISR_ORDER, ...NON_LIFE_ISR_ORDER];
 
 export default function MonthlyPerformance() {
-  const [rawData, setRawData] = useState<any[]>([]);
   const [flatData, setFlatData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
 
@@ -55,7 +54,6 @@ export default function MonthlyPerformance() {
   const [endDate, setEndDate] = useState(() => { const d = new Date(_now.getFullYear(), _now.getMonth() + 1, 0); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; });
   const [productType, setProductType] = useState('');
   const [contractStatus, setContractStatus] = useState('');
-  const [employmentType, setEmploymentType] = useState('');
   const [paymentMethod, setPaymentMethod] = useState('');
   const [insurerType, setInsurerType] = useState('');
   const [insurerCode, setInsurerCode] = useState('');
@@ -88,7 +86,7 @@ export default function MonthlyPerformance() {
     const baseColumns = [
       { key: 'label', label: '구분', width: 90 },
       {
-        key: 'totalGroup', label: '생보합계',
+        key: 'totalGroup', label: '합계',
         children: [
           { key: 'totalCount', label: '건수', width: 50, align: 'right' as const },
           { key: 'totalMonthlyPremium', label: '월납화보험료', width: 90, align: 'right' as const },
@@ -102,38 +100,50 @@ export default function MonthlyPerformance() {
 
   const fetchData = async () => {
     try {
-      const res = await statsApi.getMonthlyPerformance({
+      const res = await statsApi.getMonthlyPerformanceAggregated({
         storeCode: getStoreCode(orgValues),
-        org: orgValues.filter(Boolean).join(',') || undefined,
         contractDateFrom: startDate || undefined,
         contractDateTo: endDate || undefined,
         insurerCode: insurerCode || undefined,
         insurerType: insurerType || undefined,
-        productType: productType || undefined,
         contractStatus: contractStatus || undefined,
-        employmentType: employmentType || undefined,
         paymentMethod: paymentMethod || undefined,
+        productType: productType || undefined,
         employeeCode: employeeCode || undefined,
         dataSource: 'saeobdan',
       });
-      const d = res.data as any;
-      const list = Array.isArray(d) ? d : Array.isArray(d?.content) ? d.content : [];
-      setRawData(list);
-
-      const flat = list.map((row: any) => {
-        const base = { ...row };
+      const aggregatedRows: any[] = Array.isArray(res.data) ? res.data : [];
+      const rows = aggregatedRows.map((row) => {
+        const flat: Record<string, any> = {
+          performanceMonth: row.performanceMonth,
+          label: row.label,
+          totalCount: row.totalCount,
+          totalFirstPremium: row.totalFirstPremium,
+          totalMonthlyPremium: row.totalMonthlyPremium,
+          totalConverted: row.totalConverted,
+          lifeCount: row.lifeCount,
+          lifeFirstPremium: row.lifeFirstPremium,
+          lifeMonthlyPremium: row.lifeMonthlyPremium,
+          lifeConverted: row.lifeConverted,
+          nonLifeCount: row.nonLifeCount,
+          nonLifeFirstPremium: row.nonLifeFirstPremium,
+          nonLifeMonthlyPremium: row.nonLifeMonthlyPremium,
+          nonLifeConverted: row.nonLifeConverted,
+        };
+        // Flatten insuranceData map into isr_${code}_* columns
         if (row.insuranceData) {
-          Object.entries(row.insuranceData).forEach(([code, metrics]: [string, any]) => {
-            base[`isr_${code}_count`] = metrics?.count;
-            base[`isr_${code}_monthlyPremium`] = metrics?.monthlyPremium;
-            base[`isr_${code}_firstPremium`] = metrics?.firstPremium;
-            base[`isr_${code}_converted`] = metrics?.converted;
-          });
+          for (const [code, data] of Object.entries(row.insuranceData)) {
+            const d = data as any;
+            flat[`isr_${code}_count`] = d.count || 0;
+            flat[`isr_${code}_firstPremium`] = d.firstPremium || 0;
+            flat[`isr_${code}_monthlyPremium`] = d.monthlyPremium || 0;
+            flat[`isr_${code}_converted`] = d.converted || 0;
+          }
         }
-        return base;
+        return flat;
       });
-      setFlatData(flat);
-      setTotalCount(flat.length);
+      setFlatData(rows);
+      setTotalCount(rows.length);
     } catch (error) {
       console.error('Failed to fetch monthly performance:', error);
     }
@@ -171,7 +181,6 @@ export default function MonthlyPerformance() {
         </FilterRow>
         <FilterRow>
           <SelectFilter label="계약상태" value={contractStatus} onChange={setContractStatus} options={CONTRACT_STATUS_OPTIONS} />
-          <SelectFilter label="재직구분" value={employmentType} onChange={setEmploymentType} options={EMPLOYEE_STATUS_OPTIONS} />
           <SelectFilter label="납입방법" value={paymentMethod} onChange={setPaymentMethod} options={PAYMENT_CYCLE_OPTIONS} />
         </FilterRow>
         <FilterRow>

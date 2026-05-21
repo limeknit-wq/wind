@@ -14,7 +14,6 @@ import {
   INSURANCE_NAME_MAP,
 } from '../../../../constants/options';
 import { exportToExcel, exportToCsv, flattenColumns } from '../../../../utils/exportUtils';
-import type { ContractMaster } from '../../../../types/contract';
 
 const DATA_SOURCE = 'saeobdan';
 
@@ -67,114 +66,65 @@ const NON_LIFE_ISR_ORDER = [
 
 const ISR_DISPLAY_ORDER = [...LIFE_ISR_ORDER, ...NON_LIFE_ISR_ORDER];
 
-/** 납입주기 → 월납화 제수 */
-const PAYMENT_DIVISOR: Record<string, number> = {
-  '월납': 1, '2월납': 2, '3월납': 3, '6월납': 6, '연납': 12, '년납': 12,
+/** storeLevel → orgLevel 매핑 */
+const STORE_LEVEL_TO_ORG: Record<number, string> = {
+  1: '사업단', 2: '본부', 4: '지점', 5: '센터', 7: 'FC',
 };
 
-function calcMonthlyPremium(c: ContractMaster): number {
-  const premium = c.originalPremium || 0;
-  const divisor = PAYMENT_DIVISOR[c.paymentCycle || ''];
-  if (!divisor) return 0;
-  return Math.round(premium / divisor);
-}
+/** orgLevel → storeLevel 매핑 */
+const ORG_TO_STORE_LEVEL: Record<string, number> = {
+  '사업단': 1, '본부': 2, '지점': 4, '센터': 5, '팀': 5, 'FC': 7,
+};
 
-/** 사업단DATA: 모집사원 기준 */
-function getEmpCode(c: ContractMaster): string {
-  return c.recruitEmployeeCode || '';
-}
-function getEmpName(c: ContractMaster): string {
-  return c.recruitEmployeeName || '';
-}
+/** 서버 응답 행 → 프론트 flat row 변환 */
+function flattenServerRow(row: any): Record<string, any> {
+  const level = row.storeLevel as number;
+  const orgType = STORE_LEVEL_TO_ORG[level] || '';
 
-function getOrgKey(c: ContractMaster, orgLevel: string): string {
-  switch (orgLevel) {
-    case 'FC': return getEmpCode(c);
-    case '팀': return `${c.businessUnitName || ''}|${c.headquartersName || ''}|${c.subBranchName || ''}|${c.centerName || ''}|${c.teamName || '(미분류)'}`;
-    case '센터': return `${c.businessUnitName || ''}|${c.headquartersName || ''}|${c.subBranchName || ''}|${c.centerName || '(미분류)'}`;
-    case '지점': return `${c.businessUnitName || ''}|${c.headquartersName || ''}|${c.subBranchName || '(미분류)'}`;
-    case '본부': return `${c.businessUnitName || ''}|${c.headquartersName || '(미분류)'}`;
-    case '사업단': default: return c.businessUnitName || '(미분류)';
-  }
-}
+  let orgName = '';
+  if (level === 7) orgName = row.employeeName || '';
+  else if (level === 5) orgName = row.centerName || '';
+  else if (level === 4) orgName = row.branchName || '';
+  else if (level === 2) orgName = row.headquartersName || '';
+  else if (level === 1) orgName = row.businessUnit || '';
 
-function getOrgName(c: ContractMaster, orgLevel: string): string {
-  switch (orgLevel) {
-    case 'FC': return getEmpName(c);
-    case '팀': return c.teamName || '(미분류)';
-    case '센터': return c.centerName || '(미분류)';
-    case '지점': return c.subBranchName || '(미분류)';
-    case '본부': return c.headquartersName || '(미분류)';
-    case '사업단': default: return c.businessUnitName || '(미분류)';
-  }
-}
+  const flat: Record<string, any> = {
+    storeLevel: level,
+    orgType,
+    orgName,
+    businessUnit: row.businessUnit || '',
+    headquartersName: row.headquartersName || '',
+    branchName: row.branchName || '',
+    centerName: row.centerName || '',
+    teamName: row.centerName || '',
+    employeeCode: level === 7 ? (row.employeeCode || '') : '',
+    employeeName: level === 7 ? (row.employeeName || '') : '',
+    totalCount: row.totalCount || 0,
+    totalMonthlyPremium: row.totalMonthlyPremium || 0,
+    totalFirstPremium: row.totalFirstPremium || 0,
+    totalConverted: row.totalConverted || 0,
+    lifeCount: row.lifeCount || 0,
+    lifeMonthlyPremium: row.lifeMonthlyPremium || 0,
+    lifeFirstPremium: row.lifeFirstPremium || 0,
+    lifeConverted: row.lifeConverted || 0,
+    nonLifeCount: row.nonLifeCount || 0,
+    nonLifeMonthlyPremium: row.nonLifeMonthlyPremium || 0,
+    nonLifeFirstPremium: row.nonLifeFirstPremium || 0,
+    nonLifeConverted: row.nonLifeConverted || 0,
+  };
 
-function aggregateContracts(contracts: ContractMaster[], orgLevel: string) {
-  const groups = new Map<string, ContractMaster[]>();
-  for (const c of contracts) {
-    if (!getEmpCode(c)) continue;
-    const key = getOrgKey(c, orgLevel);
-    if (!key) continue;
-    if (!groups.has(key)) groups.set(key, []);
-    groups.get(key)!.push(c);
-  }
-
-  const rows: any[] = [];
-  for (const [, list] of groups) {
-    const first = list[0];
-    const isrMap: Record<string, { count: number; monthlyPremium: number; firstPremium: number; converted: number }> = {};
-    let lifeCount = 0, lifeMonthly = 0, lifeFirst = 0, lifeConverted = 0;
-    let nonLifeCount = 0, nonLifeMonthly = 0, nonLifeFirst = 0, nonLifeConverted = 0;
-
-    for (const c of list) {
-      const isr = c.insuranceCompanyCode || '';
-      const monthly = calcMonthlyPremium(c);
-      const firstP = c.originalPremium || 0;
-      const converted = c.totalConvertedPremium || 0; // saeobdan: 환산P 표시
-
-      if (!isrMap[isr]) isrMap[isr] = { count: 0, monthlyPremium: 0, firstPremium: 0, converted: 0 };
-      isrMap[isr].count++;
-      isrMap[isr].monthlyPremium += monthly;
-      isrMap[isr].firstPremium += firstP;
-      isrMap[isr].converted += converted;
-
-      if (isr.startsWith('ISR1')) {
-        lifeCount++; lifeMonthly += monthly; lifeFirst += firstP; lifeConverted += converted;
-      } else if (isr.startsWith('ISR2')) {
-        nonLifeCount++; nonLifeMonthly += monthly; nonLifeFirst += firstP; nonLifeConverted += converted;
-      }
+  // Flatten insuranceData map into isr_${code}_* columns
+  if (row.insuranceData) {
+    for (const [code, data] of Object.entries(row.insuranceData)) {
+      const d = data as any;
+      flat[`isr_${code}_count`] = d.count || 0;
+      flat[`isr_${code}_monthlyPremium`] = d.monthlyPremium || 0;
+      flat[`isr_${code}_firstPremium`] = d.firstPremium || 0;
+      flat[`isr_${code}_converted`] = d.converted || 0;
     }
-
-    const row: any = {
-      orgName: getOrgName(first, orgLevel),
-      businessUnit: first.businessUnitName || '',
-      headquartersName: first.headquartersName || '',
-      branchName: first.subBranchName || '',
-      centerName: first.centerName || '',
-      teamName: first.teamName || '',
-      employeeCode: orgLevel === 'FC' ? getEmpCode(first) : '',
-      employeeName: orgLevel === 'FC' ? getEmpName(first) : '',
-      lifeCount, lifeMonthlyPremium: lifeMonthly, lifeFirstPremium: lifeFirst, lifeConverted,
-      nonLifeCount, nonLifeMonthlyPremium: nonLifeMonthly, nonLifeFirstPremium: nonLifeFirst, nonLifeConverted,
-    };
-
-    for (const [code, metrics] of Object.entries(isrMap)) {
-      row[`isr_${code}_count`] = metrics.count;
-      row[`isr_${code}_monthlyPremium`] = metrics.monthlyPremium;
-      row[`isr_${code}_firstPremium`] = metrics.firstPremium;
-      row[`isr_${code}_converted`] = metrics.converted;
-    }
-
-    rows.push(row);
   }
 
-  rows.sort((a, b) =>
-    (a.businessUnit || '').localeCompare(b.businessUnit || '') ||
-    (a.headquartersName || '').localeCompare(b.headquartersName || '') ||
-    (a.orgName || '').localeCompare(b.orgName || '')
-  );
-
-  return rows;
+  return flat;
 }
 
 export default function InsuranceStatus() {
@@ -257,7 +207,8 @@ export default function InsuranceStatus() {
 
   const fetchData = async () => {
     try {
-      const res = await statsApi.getInsuranceStatusContracts({
+      const targetLevel = ORG_TO_STORE_LEVEL[orgLevel] ?? 1;
+      const res = await statsApi.getInsuranceStatusAggregated({
         storeCode: getStoreCode(orgValues),
         contractDateFrom: startDate || undefined,
         contractDateTo: endDate || undefined,
@@ -267,10 +218,20 @@ export default function InsuranceStatus() {
         paymentMethod: paymentMethod || undefined,
         productType: productType || undefined,
         employeeCode: employeeCode || undefined,
+        employmentType: employmentType || undefined,
         dataSource: DATA_SOURCE,
       });
-      const contracts: ContractMaster[] = res.data || [];
-      const rows = aggregateContracts(contracts, orgLevel);
+      const aggregatedRows: any[] = Array.isArray(res.data) ? res.data : [];
+      // Filter to selected orgLevel and flatten
+      const rows = aggregatedRows
+        .filter((row) => row.storeLevel === targetLevel)
+        .map(flattenServerRow);
+      // Sort: 사업단 > 본부 > orgName
+      rows.sort((a, b) =>
+        (a.businessUnit || '').localeCompare(b.businessUnit || '') ||
+        (a.headquartersName || '').localeCompare(b.headquartersName || '') ||
+        (a.orgName || '').localeCompare(b.orgName || '')
+      );
       setFlatData(rows);
     } catch (error) {
       console.error('Failed to fetch insurance status:', error);

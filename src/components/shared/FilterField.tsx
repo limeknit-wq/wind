@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useId } from 'react';
+import React, { useState, useEffect, useRef, useId } from 'react';
 import { SearchIcon } from './icons';
 import { orgStore, useOrgTree, type OrgTreeNode } from '../../store/orgStore';
 
@@ -401,34 +401,84 @@ export function RadioFilter({ label, name, value = '', onChange, options }: Radi
 }
 
 /* ========== SearchInput ========== */
+let _lastSearchInputValue = '';
+export function getLastSearchInputValue(): string {
+  const v = _lastSearchInputValue;
+  _lastSearchInputValue = '';
+  return v;
+}
+
 interface SearchInputProps {
   value?: string;
   onChange?: (value: string) => void;
   onSearch?: () => void;
+  onClear?: () => void;
   placeholder?: string;
   width?: number;
 }
 
-export function SearchInput({ value = '', onChange, onSearch, placeholder, width }: SearchInputProps) {
+export function SearchInput({ value = '', onChange, onSearch, onClear, placeholder, width }: SearchInputProps) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const pendingSearchRef = useRef(false);
+
+  // 외부에서 value가 바뀔 때 DOM 반영 (클리어, 사원선택 등)
+  useEffect(() => {
+    if (inputRef.current && inputRef.current.value !== value) {
+      inputRef.current.value = value;
+    }
+  }, [value]);
+
+  const triggerSearch = () => {
+    const val = (inputRef.current?.value ?? '').trim();
+    if (inputRef.current) inputRef.current.value = val;
+    _lastSearchInputValue = val;
+    onChange?.(val);
+    onSearch?.();
+  };
+
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter') {
-      onSearch?.();
+      if (e.nativeEvent.isComposing) {
+        pendingSearchRef.current = true;
+      } else {
+        triggerSearch();
+      }
+    }
+  };
+
+  const handleCompositionEnd = () => {
+    if (pendingSearchRef.current) {
+      pendingSearchRef.current = false;
+      triggerSearch();
+    }
+  };
+
+  const handleClear = () => {
+    if (inputRef.current) inputRef.current.value = '';
+    if (onClear) {
+      onClear();
+    } else {
+      onChange?.('');
     }
   };
 
   return (
     <>
       <input
+        ref={inputRef}
         type="text"
         className="filter-input"
-        value={value}
-        onChange={(e) => onChange?.(e.target.value)}
+        defaultValue={value}
         onKeyDown={handleKeyDown}
+        onCompositionEnd={handleCompositionEnd}
         placeholder={placeholder}
         style={width ? { width } : undefined}
       />
-      <button type="button" className="filter-search-btn" onClick={onSearch}>
+      <button type="button" className="filter-search-btn" onClick={() => triggerSearch()}>
         <SearchIcon />
+      </button>
+      <button type="button" className="filter-clear-btn" onClick={handleClear}>
+        ✕
       </button>
     </>
   );

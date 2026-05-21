@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { OrgFilter, getStoreCode } from './FilterField';
+import { OrgFilter, getStoreCode, getLastSearchInputValue } from './FilterField';
 import { hrApi } from '../../api/2_hr';
 import apiClient from '../../api/client';
 
@@ -75,17 +75,38 @@ export default function EmployeeSearchDialog({ open, onClose, onSelect, title = 
     }).finally(() => setLoading(false));
   }, []);
 
-  // 다이얼로그 열릴 때 상태 초기화 (자동 조회 안 함 — 조회 버튼 클릭 시만)
+  // 다이얼로그 열릴 때: SearchInput에서 입력한 값이 있으면 자동 검색
   useEffect(() => {
     if (open && !prevOpen.current) {
       setData([]);
       setTotalCount(0);
+      setSelectedCode(null);
+      const term = getLastSearchInputValue().trim();
+      if (term) {
+        const isCode = /\d/.test(term);
+        if (isCode) {
+          setEmployeeCode(term);
+          setEmployeeName('');
+          doSearch(undefined, undefined, term, includeRetired);
+        } else {
+          setEmployeeName(term);
+          setEmployeeCode('');
+          doSearch(undefined, term, undefined, includeRetired);
+        }
+      } else {
+        setEmployeeName('');
+        setEmployeeCode('');
+      }
     }
     prevOpen.current = open;
-  }, [open]);
+  }, [open, doSearch, includeRetired]);
 
   const handleSearch = () => {
-    doSearch(getStoreCode(orgValues), employeeName, employeeCode, includeRetired);
+    const trimmedName = employeeName.trim();
+    const trimmedCode = employeeCode.trim();
+    if (trimmedName !== employeeName) setEmployeeName(trimmedName);
+    if (trimmedCode !== employeeCode) setEmployeeCode(trimmedCode);
+    doSearch(getStoreCode(orgValues), trimmedName, trimmedCode, includeRetired);
   };
 
   const handleSelect = (emp: any) => {

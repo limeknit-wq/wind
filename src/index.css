@@ -1011,6 +1011,24 @@ a {
   flex-shrink: 0;
 }
 
+.filter-clear-btn {
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--border-input);
+  background: var(--bg-input);
+  border-radius: 6px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #aaa;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+.filter-clear-btn:hover {
+  color: #ff6b6b;
+}
+
 /* === Data Table === */
 .data-table-section {
   flex: 1;
