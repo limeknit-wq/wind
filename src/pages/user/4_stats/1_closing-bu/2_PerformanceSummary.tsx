@@ -36,23 +36,13 @@ const INSURER_TYPE_OPTIONS = [
   { label: '손보', value: '손보' },
 ];
 
-/** orgLevel → 백엔드 storeLevel 매핑 */
-const ORG_LEVEL_STORE_MAP: Record<string, number> = {
-  '사업단': 1,
-  '본부': 2,
-  '지점': 4,
-  '센터': 5,
-  '팀': 6,
-  'FC': 99,
-};
-
 /** orgLevel에 따라 표시할 조직 컬럼 정의 */
 const ALL_ORG_COLS = [
-  { key: 'businessUnit', label: '사업단', level: '사업단' },
-  { key: 'headquartersName', label: '본부', level: '본부' },
-  { key: 'branchName', label: '지점', level: '지점' },
-  { key: 'centerName', label: '센터(팀)', level: '센터' },
-  { key: 'teamName', label: '팀', level: '팀' },
+  { key: 'buName', label: '사업단', level: '사업단' },
+  { key: 'hqName', label: '본부', level: '본부' },
+  { key: 'brName', label: '지점', level: '지점' },
+  { key: 'ctName', label: '센터(팀)', level: '센터' },
+  { key: 'tmName', label: '팀', level: '팀' },
   { key: 'employeeName', label: '사원', level: 'FC' },
 ];
 
@@ -168,12 +158,8 @@ export default function PerformanceSummary() {
     return [...orgCols, ...INSURANCE_COLUMNS];
   }, [orgLevel]);
 
-  // orgLevel에 따라 해당 storeLevel만 표시
-  const filteredData = useMemo(() => {
-    const targetLevel = ORG_LEVEL_STORE_MAP[orgLevel];
-    if (!targetLevel) return data;
-    return data.filter((row) => row.storeLevel === targetLevel);
-  }, [data, orgLevel]);
+  // 백엔드가 orgLevel 파라미터로 이미 해당 레벨만 집계 → 프론트 필터 불필요
+  const filteredData = data;
 
   const extractList = (data: any): any[] => {
     if (Array.isArray(data)) return data;

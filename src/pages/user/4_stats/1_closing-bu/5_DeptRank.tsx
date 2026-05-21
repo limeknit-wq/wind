@@ -9,8 +9,12 @@ import {
 } from '../../../../components/shared/FilterField';
 import {
   ALL_INSURANCE_OPTIONS, LIFE_INSURANCE_OPTIONS, NON_LIFE_INSURANCE_OPTIONS,
+  CONTRACT_STATUS_OPTIONS as SHARED_CONTRACT_STATUS_OPTIONS,
 } from '../../../../constants/options';
 import { exportToExcel, exportToCsv, flattenColumns } from '../../../../utils/exportUtils';
+import type { ContractMaster } from '../../../../types';
+
+const DATA_SOURCE = 'saeobdan';
 
 const RANKING_TYPE_OPTIONS = [
   { label: '총건수', value: '총건수' },
@@ -31,21 +35,6 @@ const QUERY_TYPE_OPTIONS = [
   { label: '센터(팀)', value: '센터' },
   { label: '팀', value: '팀' },
   { label: '사원', value: '사원' },
-];
-
-const CONTRACT_STATUS_OPTIONS = [
-  { label: '-전체-', value: '' },
-  { label: '정상', value: '정상' },
-  { label: '청약철회', value: '청약철회' },
-  { label: '반송', value: '반송' },
-  { label: '해지', value: '해지' },
-  { label: '실효', value: '실효' },
-  { label: '해약', value: '해약' },
-  { label: '소멸', value: '소멸' },
-  { label: '휴면', value: '휴면' },
-  { label: '민원해지', value: '민원해지' },
-  { label: '품보해지', value: '품보해지' },
-  { label: '기타', value: '기타' },
 ];
 
 const PAYMENT_METHOD_OPTIONS = [
@@ -69,6 +58,133 @@ const INSURER_TYPE_OPTIONS = [
   { label: '손보', value: '손보' },
 ];
 
+/* ── 월납화보험료 계산 (일시납 = 0 제외) ── */
+const PAYMENT_DIVISOR: Record<string, number> = {
+  '월납': 1, '2월납': 2, '3월납': 3, '6월납': 6, '연납': 12, '년납': 12,
+};
+function calcMonthlyPremium(c: ContractMaster): number {
+  const premium = c.originalPremium || 0;
+  const divisor = PAYMENT_DIVISOR[c.paymentCycle || ''];
+  if (!divisor) return 0;
+  return Math.round(premium / divisor);
+}
+
+/* ── 집계 행 타입 ── */
+interface AggRow {
+  rank: number;
+  businessUnit: string; headquarters: string; branch: string; center: string; team: string;
+  employeeCode: string; employeeName: string;
+  // 생손보 장기업적
+  totalCount: number; totalMonthlyPremium: number; totalFirstPremium: number; totalOrigPremium: number; totalConverted: number;
+  // 생보업적
+  lifeCount: number; lifeMonthlyPremium: number; lifeFirstPremium: number; lifeMonthlyInsurance: number; lifeConverted: number;
+  lifeOrigPremium: number;
+  // 손보(장기)업적
+  nonLifeCount: number; nonLifeMonthlyPremium: number; nonLifeFirstPremium: number; nonLifeMonthlyInsurance: number; nonLifeConverted: number;
+  nonLifeOrigPremium: number;
+  // 자동차
+  autoCount: number; autoMonthlyPremium: number; autoFirstPremium: number;
+  // 일반
+  generalCount: number; generalMonthlyPremium: number; generalFirstPremium: number;
+}
+
+function groupKey(c: ContractMaster, queryType: string): string {
+  if (queryType === '사원') return c.collectionEmployeeCode || '';
+  const bu = c.businessUnitName || '';
+  const hq = c.headquartersName || '';
+  const br = c.subBranchName || '';
+  const ct = c.centerName || '';
+  const tm = c.teamName || '';
+  switch (queryType) {
+    case '사업단': return bu;
+    case '본부': return `${bu}|${hq}`;
+    case '지점': return `${bu}|${hq}|${br}`;
+    case '센터': return `${bu}|${hq}|${br}|${ct}`;
+    case '팀': return `${bu}|${hq}|${br}|${ct}|${tm}`;
+    default: return bu;
+  }
+}
+
+function getSortValue(r: AggRow, rankingType: string): number {
+  switch (rankingType) {
+    case '총건수': return r.totalCount;
+    case '생보건수': return r.lifeCount;
+    case '손보건수': return r.nonLifeCount;
+    case '총보험료': return r.totalOrigPremium;
+    case '생보보험료': return r.lifeOrigPremium;
+    case '손보보험료': return r.nonLifeOrigPremium;
+    case '총월납화보험료': return r.totalMonthlyPremium;
+    case '생보월납화보험료': return r.lifeMonthlyPremium;
+    case '손보월납화보험료': return r.nonLifeMonthlyPremium;
+    default: return r.totalCount;
+  }
+}
+
+function aggregateContracts(contracts: ContractMaster[], queryType: string, rankingType: string): AggRow[] {
+  const groups = new Map<string, { list: ContractMaster[]; first: ContractMaster }>();
+
+  // 사업단 미배정 사원(본부 직속 등) 제외 — MegaNet 동일
+  for (const c of contracts) {
+    if (!c.businessUnitName) continue;
+    const k = groupKey(c, queryType);
+    if (!groups.has(k)) groups.set(k, { list: [], first: c });
+    groups.get(k)!.list.push(c);
+  }
+
+  const rows: AggRow[] = [];
+  for (const [, g] of groups) {
+    const row: AggRow = {
+      rank: 0,
+      businessUnit: g.first.businessUnitName || '', headquarters: g.first.headquartersName || '',
+      branch: g.first.subBranchName || '', center: g.first.centerName || '', team: g.first.teamName || '',
+      employeeCode: '', employeeName: '',
+      totalCount: 0, totalMonthlyPremium: 0, totalFirstPremium: 0, totalOrigPremium: 0, totalConverted: 0,
+      lifeCount: 0, lifeMonthlyPremium: 0, lifeFirstPremium: 0, lifeMonthlyInsurance: 0, lifeConverted: 0, lifeOrigPremium: 0,
+      nonLifeCount: 0, nonLifeMonthlyPremium: 0, nonLifeFirstPremium: 0, nonLifeMonthlyInsurance: 0, nonLifeConverted: 0, nonLifeOrigPremium: 0,
+      autoCount: 0, autoMonthlyPremium: 0, autoFirstPremium: 0,
+      generalCount: 0, generalMonthlyPremium: 0, generalFirstPremium: 0,
+    };
+
+    if (queryType === '사원') {
+      row.employeeCode = g.first.collectionEmployeeCode || '';
+      row.employeeName = g.first.collectionEmployeeName || '';
+    }
+
+    for (const c of g.list) {
+      const isr = c.insuranceCompanyCode || '';
+      const ct = c.contractType || '';
+      const firstP = c.firstPremium || 0;
+      const monthlyP = calcMonthlyPremium(c);
+      const monthlyIns = c.monthlyPremium || 0;
+      const origP = c.originalPremium || 0;
+
+      if (ct === '자동차') {
+        row.autoCount++; row.autoMonthlyPremium += monthlyP; row.autoFirstPremium += firstP;
+      } else if (ct === '일반') {
+        row.generalCount++; row.generalMonthlyPremium += monthlyP; row.generalFirstPremium += firstP;
+      } else if (isr.startsWith('ISR1')) {
+        row.lifeCount++; row.lifeMonthlyPremium += monthlyP; row.lifeFirstPremium += firstP;
+        row.lifeMonthlyInsurance += monthlyIns; row.lifeOrigPremium += origP;
+      } else if (isr.startsWith('ISR2')) {
+        row.nonLifeCount++; row.nonLifeMonthlyPremium += monthlyP; row.nonLifeFirstPremium += firstP;
+        row.nonLifeMonthlyInsurance += monthlyIns; row.nonLifeOrigPremium += origP;
+      }
+    }
+
+    // 생손보 장기업적 합계 (생보 + 손보, 자동차/일반 제외)
+    row.totalCount = row.lifeCount + row.nonLifeCount;
+    row.totalMonthlyPremium = row.lifeMonthlyPremium + row.nonLifeMonthlyPremium;
+    row.totalFirstPremium = row.lifeFirstPremium + row.nonLifeFirstPremium;
+    row.totalOrigPremium = row.lifeOrigPremium + row.nonLifeOrigPremium;
+    // bonsa: 환산 = 0
+    rows.push(row);
+  }
+
+  rows.sort((a, b) => getSortValue(b, rankingType) - getSortValue(a, rankingType));
+  return rows.map((r, i) => ({ ...r, rank: i + 1 }));
+}
+
+/* ── 컬럼 정의 ── */
 const columns = [
   { key: 'rank', label: '순위', width: 50, align: 'center' as const },
   { key: 'businessUnit', label: '사업단', width: 80 },
@@ -81,8 +197,11 @@ const columns = [
   {
     key: 'totalGroup', label: '생손보 장기업적',
     children: [
-      { key: 'totalPremium', label: '보험료', width: 100, align: 'right' as const },
-      { key: 'totalConverted', label: '환산', width: 100, align: 'right' as const },
+      { key: 'totalCount', label: '건수', width: 50, align: 'right' as const },
+      { key: 'totalMonthlyPremium', label: '월납화보험료', width: 90, align: 'right' as const },
+      { key: 'totalFirstPremium', label: '초회보험료', width: 90, align: 'right' as const },
+      { key: 'totalOrigPremium', label: '보험료', width: 90, align: 'right' as const },
+      { key: 'totalConverted', label: '환산', width: 90, align: 'right' as const },
     ],
   },
   {
@@ -124,10 +243,9 @@ const columns = [
 ];
 
 export default function DeptRank() {
-  const [data, setData] = useState<any[]>([]);
+  const [data, setData] = useState<AggRow[]>([]);
   const [totalCount, setTotalCount] = useState(0);
 
-  // Filter states
   const [orgValues, setOrgValues] = useState<string[]>(['', '', '', '', '']);
   const _now = new Date();
   const [startDate, setStartDate] = useState(`${_now.getFullYear()}-${String(_now.getMonth() + 1).padStart(2, '0')}-01`);
@@ -143,44 +261,33 @@ export default function DeptRank() {
     if (insurerType === '손보') return [{ label: '-전체-', value: '' }, ...NON_LIFE_INSURANCE_OPTIONS];
     return ALL_INSURANCE_OPTIONS;
   }, [insurerType]);
-  const [productType, setProductType] = useState('');
+  const [productType, setProductType] = useState('장기');
 
   const fetchData = async () => {
     try {
-      const res = await statsApi.getDeptRanking({
+      const res = await statsApi.getDeptRankingContracts({
         storeCode: getStoreCode(orgValues),
         contractDateFrom: startDate || undefined,
         contractDateTo: endDate || undefined,
         insurerCode: insurerCode || undefined,
         insurerType: insurerType || undefined,
-        rankingType: rankingType || undefined,
-        queryType: queryType || undefined,
         contractStatus: contractStatus || undefined,
         paymentMethod: paymentMethod || undefined,
         productType: productType || undefined,
-        dataSource: 'saeobdan',
+        dataSource: DATA_SOURCE,
       });
-      const d = res.data as any;
-      const list = Array.isArray(d) ? d : Array.isArray(d?.content) ? d.content : [];
-      setData(list);
-      setTotalCount(list.length);
+      const contracts: ContractMaster[] = Array.isArray(res.data) ? res.data : [];
+      const aggregated = aggregateContracts(contracts, queryType, rankingType);
+      setData(aggregated);
+      setTotalCount(aggregated.length);
     } catch (error) {
       console.error('Failed to fetch dept ranking:', error);
     }
   };
 
-  const handleSearch = () => {
-    fetchData();
-  };
-
-  const handleCsvDownload = () => {
-    const flatCols = flattenColumns(columns);
-    exportToCsv(data, flatCols, '부문별업적순위');
-  };
-  const handleExcelDownload = () => {
-    const flatCols = flattenColumns(columns);
-    exportToExcel(data, flatCols, '부문별업적순위');
-  };
+  const handleSearch = () => { fetchData(); };
+  const handleCsvDownload = () => { exportToCsv(data, flattenColumns(columns), '부문별업적순위'); };
+  const handleExcelDownload = () => { exportToExcel(data, flattenColumns(columns), '부문별업적순위'); };
 
   return (
     <div className="page-content">
@@ -197,11 +304,11 @@ export default function DeptRank() {
             onEndDateChange={setEndDate}
             quickButtons={['당월', '전월', '전전월', '전체']}
           />
-          <SelectFilter label="순위구분" value={rankingType} onChange={setRankingType} options={RANKING_TYPE_OPTIONS} />
-          <SelectFilter label="조회구분" value={queryType} onChange={setQueryType} options={QUERY_TYPE_OPTIONS} />
         </FilterRow>
         <FilterRow>
-          <SelectFilter label="계약상태" value={contractStatus} onChange={setContractStatus} options={CONTRACT_STATUS_OPTIONS} />
+          <SelectFilter label="순위구분" value={rankingType} onChange={setRankingType} options={RANKING_TYPE_OPTIONS} />
+          <SelectFilter label="조회구분" value={queryType} onChange={setQueryType} options={QUERY_TYPE_OPTIONS} />
+          <SelectFilter label="계약상태" value={contractStatus} onChange={setContractStatus} options={SHARED_CONTRACT_STATUS_OPTIONS} />
           <SelectFilter label="납입방법" value={paymentMethod} onChange={setPaymentMethod} options={PAYMENT_METHOD_OPTIONS} />
         </FilterRow>
         <FilterRow>
@@ -213,7 +320,7 @@ export default function DeptRank() {
 
       <p className="warning-text">※ 통계관리 메뉴 "월납화보험료" 일시납 합산제외 적용</p>
 
-      <DataTable columns={columns} data={data} title="부문별업적순위" totalCount={totalCount} />
+      <DataTable columns={columns} data={data} title="부문별업적순위" totalCount={totalCount} scrollable />
     </div>
   );
 }

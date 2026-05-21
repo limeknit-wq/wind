@@ -1,132 +1,54 @@
 import apiClient from './client';
-import type {
-  DailyReport,
-  DailyReportByPerson,
-  DailyReportByOrg,
-  DailyReportDetail,
-  InsuranceStatus,
-  DeptRanking,
-  InsuranceRanking,
-  MonthlyPerformance,
-  PerformanceSummary,
-} from '../types';
 
 export const statsApi = {
-  // ── 영업일보 (Daily Report) ──
-
-  /** 영업일보 (본사/사업단) - legacy */
-  getDailyReport: (params?: {
+  /** 영업일보 — raw 계약 데이터 (프론트에서 집계) */
+  getDailyReportContracts: (params?: {
     storeCode?: string;
-    org?: string;
     contractDateFrom?: string;
     contractDateTo?: string;
-    insuranceType?: string;
-    insuranceCompanyCode?: string;
-    orgLevel?: string;
-  }) => apiClient.get<DailyReport[]>('/v1/stats/daily-report', { params }),
-
-  /** 마감현황 - 영업일보(인별) */
-  getDailyReportByPerson: (params?: {
-    storeCode?: string;
-    org?: string;
-    contractDateFrom?: string;
-    contractDateTo?: string;
-    paymentMethod?: string;
-    orgLevel?: string;
     contractType?: string;
     insurerType?: string;
     insurerCode?: string;
-    employeeName?: string;
+    paymentMethod?: string;
     employeeCode?: string;
-    includeSubOrg?: string;
     dataSource?: string;
-  }) => apiClient.get<DailyReportByPerson[]>('/v1/stats/daily-report/by-person', { params }),
+  }) => apiClient.get<any[]>('/v1/stats/daily-report/contracts', { params }),
 
-  /** 마감현황 - 영업일보(조직) */
-  getDailyReportByOrg: (params?: {
+  /** 보험사별현황 — raw 계약 데이터 (프론트에서 집계) */
+  getInsuranceStatusContracts: (params?: {
     storeCode?: string;
-    org?: string;
-    contractDateFrom?: string;
-    contractDateTo?: string;
-    paymentMethod?: string;
-    orgLevel?: string;
-    contractType?: string;
-    insurerType?: string;
-    insurerCode?: string;
-    employeeName?: string;
-    employeeCode?: string;
-    includeSubOrg?: string;
-    dataSource?: string;
-  }) => apiClient.get<DailyReportByOrg[]>('/v1/stats/daily-report/by-org', { params }),
-
-  /** 마감현황 - 영업일보 상세(하단 테이블) */
-  getDailyReportDetail: (params?: {
-    storeCode?: string;
-    org?: string;
-    contractDateFrom?: string;
-    contractDateTo?: string;
-    paymentMethod?: string;
-    contractType?: string;
-    insurerType?: string;
-    insurerCode?: string;
-    employeeName?: string;
-    employeeCode?: string;
-    includeSubOrg?: string;
-  }) => apiClient.get<DailyReportDetail[]>('/v1/stats/daily-report/detail', { params }),
-
-  // ── 보험사별 현황 (Insurance Status) ──
-
-  /** 보험사별 현황 */
-  getInsuranceStatus: (params?: {
-    storeCode?: string;
-    org?: string;
     contractDateFrom?: string;
     contractDateTo?: string;
     insurerCode?: string;
     insurerType?: string;
-    orgLevel?: string;
     contractStatus?: string;
-    employmentType?: string;
     paymentMethod?: string;
     productType?: string;
     employeeCode?: string;
-    includeSubOrg?: string;
     dataSource?: string;
-  }) => apiClient.get<InsuranceStatus[]>('/v1/stats/insurance-status', { params }),
+  }) => apiClient.get<any[]>('/v1/stats/insurance-status/contracts', { params }),
 
-  // ── 부서별 순위 (Department Ranking) ──
-
-  /** 부서별 순위 */
-  getDeptRanking: (params?: {
+  /** 부서별순위 — raw 계약 데이터 (프론트에서 집계) */
+  getDeptRankingContracts: (params?: {
     storeCode?: string;
     contractDateFrom?: string;
     contractDateTo?: string;
     insurerCode?: string;
     insurerType?: string;
-    rankingType?: string;
-    queryType?: string;
     contractStatus?: string;
     paymentMethod?: string;
     productType?: string;
     dataSource?: string;
-  }) => apiClient.get<DeptRanking[]>('/v1/stats/dept-ranking', { params }),
+  }) => apiClient.get<any[]>('/v1/stats/dept-ranking/contracts', { params }),
 
-  // ── 보험사별 순위 (Insurance Ranking) ──
-
-  /** 보험사별 순위 */
-  getInsuranceRanking: (params?: {
+  /** 보험사별순위 — raw 계약 데이터 (프론트에서 집계) */
+  getInsuranceRankingContracts: (params?: {
     storeCode?: string;
     performanceMonth?: string;
-    rankingType?: string;
-    registrationType?: string;
-    insurerCode?: string;
-    viewType?: string;
     dataSource?: string;
-  }) => apiClient.get<InsuranceRanking[]>('/v1/stats/insurance-ranking', { params }),
+  }) => apiClient.get<any[]>('/v1/stats/insurance-ranking/contracts', { params }),
 
-  // ── 월별 실적 (Monthly Performance) ──
-
-  /** 월별업적현황 - raw contracts, 프론트에서 업적년월 기준 집계 */
+  /** 월별업적현황 — raw 계약 데이터 (프론트에서 집계) */
   getMonthlyPerformanceContracts: (params?: {
     storeCode?: string;
     contractDateFrom?: string;
@@ -138,11 +60,9 @@ export const statsApi = {
     paymentMethod?: string;
     employeeCode?: string;
     dataSource?: string;
-  }) => apiClient.get('/v1/stats/monthly-performance/contracts', { params }),
+  }) => apiClient.get<any[]>('/v1/stats/monthly-performance/contracts', { params }),
 
-  // ── 업적총괄 (Performance Summary) ──
-
-  /** 업적총괄 */
+  /** 업적총괄 — 서버 집계 완료 데이터 */
   getPerformanceSummary: (params?: {
     storeCode?: string;
     contractDateFrom?: string;
@@ -158,5 +78,5 @@ export const statsApi = {
     employeeName?: string;
     includeSubOrg?: string;
     dataSource?: string;
-  }) => apiClient.get<PerformanceSummary[]>('/v1/stats/performance-summary', { params }),
+  }) => apiClient.get<any[]>('/v1/stats/performance-summary', { params }),
 };
