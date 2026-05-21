@@ -30,8 +30,8 @@ public class MegaNetTransferFundClient {
     // 업적년월: offset 349, 6바이트 UTF-8
     private static final int PERF_MONTH_OFFSET = 349;
     private static final int PERF_MONTH_LEN = 6;
-    // 본부코드: offset 363, 10바이트 UTF-8 (빈값=전체조회 시 길이 변경 필요)
-    private static final int STORE_CODE_OFFSET = 363;
+    // 본부코드: offset 359, 10바이트 UTF-8 (빈값=전체조회 시 길이 변경 필요)
+    private static final int STORE_CODE_OFFSET = 359;
     private static final int STORE_CODE_LEN = 10;
 
     private final byte[] templateBody;
