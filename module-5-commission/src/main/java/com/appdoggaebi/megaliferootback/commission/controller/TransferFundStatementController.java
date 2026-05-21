@@ -50,8 +50,13 @@ public class TransferFundStatementController {
             @RequestParam(required = false) String excludePayment,
             @RequestParam(defaultValue = "individual") String displayType) {
 
-        String effectiveHq = (storeCode != null && !storeCode.isBlank() && (headquartersCode == null || headquartersCode.isBlank()))
-                ? storeCode : headquartersCode;
+        // storeCode가 있고 하위 조직 계층이 없으면 storeCode를 최상위 조직으로 사용 (BFS 탐색)
+        String effectiveHq = headquartersCode;
+        if (storeCode != null && !storeCode.isBlank()) {
+            if (headquartersCode == null || headquartersCode.isBlank()) {
+                effectiveHq = storeCode;
+            }
+        }
         return transferFundStatementService.findMonthlySettlement(
                 performanceMonth, effectiveHq, branchCode, subBranchCode, centerCode, teamCode,
                 commissionGrade, excludePayment, displayType);
