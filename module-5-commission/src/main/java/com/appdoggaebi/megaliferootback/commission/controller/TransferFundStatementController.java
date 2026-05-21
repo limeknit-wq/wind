@@ -2,7 +2,6 @@ package com.appdoggaebi.megaliferootback.commission.controller;
 
 import com.appdoggaebi.megaliferootback.commission.domain.response.ResponseCommissionPaymentBranchDetailPage;
 import com.appdoggaebi.megaliferootback.commission.domain.response.ResponseCommissionSummaryEmployeePage;
-import com.appdoggaebi.megaliferootback.commission.service.MegaNetTransferFundClient;
 import com.appdoggaebi.megaliferootback.commission.service.TransferFundStatementService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
@@ -17,7 +16,6 @@ import java.util.Map;
 public class TransferFundStatementController {
 
     private final TransferFundStatementService transferFundStatementService;
-    private final MegaNetTransferFundClient megaNetTransferFundClient;
 
     /**
      * 배치명세 조회 (수수료지급_지사상세 + SY_마감_사원마스터 조인)
@@ -69,17 +67,17 @@ public class TransferFundStatementController {
     }
 
     /**
-     * MegaNet 이전자금명세서 직접 조회 (PayJungSanF_s SP 결과)
+     * 이전자금명세서 요약 조회 (로컬 DB 기반 — Pay_증권번호별수수료 + Pay_수수료_예외처리2)
      * GET /api/v1/commission/transfer-fund/summary?performanceMonth=202601&storeCode=0000000010
      */
     @GetMapping("/summary")
-    public Map<String, Object> getMegaNetSummary(
+    public Map<String, Object> getTransferFundSummary(
             @RequestParam String performanceMonth,
             @RequestParam(required = false) String storeCode) {
 
         Map<String, Object> response = new LinkedHashMap<>();
         try {
-            List<Map<String, String>> rows = megaNetTransferFundClient.fetchTransferFundSummary(
+            List<Map<String, String>> rows = transferFundStatementService.findTransferFundSummary(
                     performanceMonth, storeCode);
             response.put("result", true);
             response.put("message", "조회 성공");

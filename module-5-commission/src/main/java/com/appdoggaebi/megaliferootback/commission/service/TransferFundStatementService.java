@@ -10,6 +10,7 @@ import com.appdoggaebi.megaliferootback.commission.domain.response.ResponseCommi
 import com.appdoggaebi.megaliferootback.commission.repository.CommissionPaymentBranchDetailQdslRepository;
 import com.appdoggaebi.megaliferootback.commission.repository.CommissionSummaryEmployeeQdslRepository;
 import com.appdoggaebi.megaliferootback.commission.repository.CommissionSummaryEmployeeMegaNetQdslRepository;
+import com.appdoggaebi.megaliferootback.commission.repository.TransferFundSummaryQdslRepository;
 import com.appdoggaebi.megaliferootback.system.service.ClosingDataCacheService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -18,7 +19,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
 import java.util.function.Function;
-import java.util.stream.Collectors;
 
 @Service
 @Slf4j
@@ -29,6 +29,7 @@ public class TransferFundStatementService {
     private final CommissionSummaryEmployeeQdslRepository summaryRepository;
     private final CommissionSummaryEmployeeMegaNetQdslRepository megaNetSummaryRepository;
     private final CommissionPaymentBranchDetailQdslRepository branchDetailRepository;
+    private final TransferFundSummaryQdslRepository transferFundSummaryRepository;
     private final ClosingDataCacheService closingDataCacheService;
 
     /**
@@ -235,6 +236,84 @@ public class TransferFundStatementService {
         agg.setCurrentMonthRefundAmount(sumLong(list, CommissionSummaryEmployeeMegaNet::getCurrentMonthRefundAmount));
         agg.setCurrentMonthUnrecoveredBalance(sumLong(list, CommissionSummaryEmployeeMegaNet::getCurrentMonthUnrecoveredBalance));
         return agg;
+    }
+
+    /**
+     * 이전자금명세서 요약 15행 조회 (로컬 DB 기반)
+     * Pay_증권번호별수수료 + Pay_수수료_예외처리2 에서 계산
+     */
+    public List<Map<String, String>> findTransferFundSummary(String performanceMonth, String storeCode) {
+        String effectiveStore = (storeCode != null && !storeCode.isBlank()) ? storeCode : "0000000010";
+
+        // ① 수입수수료
+        long r1 = transferFundSummaryRepository.sumIncomeCommission(performanceMonth, effectiveStore);
+
+        // ② 분담금 반영
+        long[] r2Detail = transferFundSummaryRepository.sumContributionReflectedDetail(performanceMonth, effectiveStore);
+        long r2_pay = r2Detail[0];
+        long r2_ded = r2Detail[1];
+        long r2 = r2_pay - r2_ded;
+
+        // ③ 분담금 미반영
+        long[] r3Detail = transferFundSummaryRepository.sumContributionUnreflectedDetail(performanceMonth, effectiveStore);
+        long r3_pay = r3Detail[0];
+        long r3_ded = r3Detail[1];
+        long r3 = r3_pay - r3_ded;
+
+        // ④ 과표액 합계
+        long r4 = r1 + r2 + r3;
+
+        // ⑤ 세액 (소득세 + 주민세, 10원 미만 절사)
+        long incomeTax = (r4 * 3 / 100 / 10) * 10;
+        long residentTax = (incomeTax * 10 / 100 / 10) * 10;
+        long r5 = incomeTax + residentTax;
+
+        // ⑥ (기)공제 세액
+        long r6 = 0;
+
+        // ⑦ 세후지급액
+        long r7 = r4 - r5 + r6;
+
+        // ⑧ (기)지급정산금
+        long r8 = transferFundSummaryRepository.sumPreviousPayment(performanceMonth, effectiveStore);
+
+        // ⑨ 최종세후지급액
+        long r9 = r7 - r8;
+
+        // ⑩ 세후공제액
+        long r10 = transferFundSummaryRepository.sumAfterTaxDeduction(performanceMonth, effectiveStore);
+
+        // ⑪ 최종지급액
+        long r11 = r9 - r10;
+
+        // 15행 구성
+        List<Map<String, String>> rows = new ArrayList<>();
+        rows.add(row("수입수수료", "\u2460 수입수수료", r1, ""));
+        rows.add(row("분담금반영", "\u2461 분담금 반영", r2, "과표"));
+        rows.add(row("분담금반영_지급", "          지급", r2_pay, "과표"));
+        rows.add(row("분담금반영_공제", "          공제", r2_ded, "과표"));
+        rows.add(row("분담금미반영", "\u2462 분담금 미반영", r3, "과표"));
+        rows.add(row("분담금미반영_지급", "          지급", r3_pay, "과표"));
+        rows.add(row("분담금미반영_공제", "          공제", r3_ded, "과표"));
+        rows.add(row("과표액합계", "(\u2460+\u2461+\u2462)\u2463 과표액 합계", r4, ""));
+        rows.add(row("소득세_주민세", "          \u2464 세액", r5, "세액"));
+        rows.add(row("기공제_소득세_주민세", "       \u2465 (기)공제 세액", r6, "세액"));
+        rows.add(row("세후지급액", "(\u2463-\u2464+\u2465)\u2466 세후지급액", r7, ""));
+        rows.add(row("기지급정산금", "\u2467 (기)지급정산금", r8, "세후"));
+        rows.add(row("최종세후지급액", "(\u2466-\u2467)\u2468 최종세후지급액", r9, "세후"));
+        rows.add(row("세후공제액", "\u2469 세후공제액", r10, "세후"));
+        rows.add(row("최종지급액", "(\u2468-\u2469)\u246A 최종지급액", r11, "세후"));
+
+        return rows;
+    }
+
+    private Map<String, String> row(String name, String detail, long amount, String category) {
+        Map<String, String> m = new LinkedHashMap<>();
+        m.put("항목명", name);
+        m.put("항목상세", detail);
+        m.put("금액", String.valueOf(amount));
+        if (!category.isEmpty()) m.put("구분", category);
+        return m;
     }
 
     private <T> Long sumLong(List<T> list, Function<T, Long> getter) {
