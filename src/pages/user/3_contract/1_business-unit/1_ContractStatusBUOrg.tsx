@@ -6,6 +6,7 @@ import OrgTree from '../../../../components/shared/OrgTree';
 import {
   OrgFilter,
   getStoreCode,
+  getMonthRange,
   DateRangeFilter,
   RadioFilter,
   SelectFilter,
@@ -13,7 +14,7 @@ import {
   SearchInput,
 } from '../../../../components/shared/FilterField';
 import { contractApi } from '../../../../api/3_contract';
-import { ALL_INSURANCE_OPTIONS, CONTRACT_STATUS_OPTIONS, COLLECTION_STATUS_OPTIONS } from '../../../../constants/options';
+import { ALL_INSURANCE_OPTIONS, CONTRACT_STATUS_OPTIONS, COLLECTION_STATUS_OPTIONS, INSURANCE_NAME_MAP } from '../../../../constants/options';
 import { useOrgTreeWithRoot, orgStore, type OrgTreeNode } from '../../../../store/orgStore';
 
 import EmployeeSearchDialog from '../../../../components/shared/EmployeeSearchDialog';
@@ -56,7 +57,7 @@ const columns = [
   { key: 'statusChangeDate', label: '상태변경일', width: 90 },
   { key: 'businessUnitName', label: '사업단', width: 100 },
   { key: 'headquartersName', label: '본부', width: 100 },
-  { key: 'branchName', label: '지점', width: 100 },
+  { key: 'subBranchName', label: '지점', width: 100 },
   { key: 'centerName', label: '센터(팀)', width: 80 },
   { key: 'remarks', label: '비고', width: 100 },
   { key: 'dbContractYn', label: 'DB계약여부', width: 90 },
@@ -76,8 +77,8 @@ export default function ContractStatusBUOrg() {
   const [employeeDialogOpen, setEmployeeDialogOpen] = useState(false);
   const [insuranceType, setInsuranceType] = useState('all');
   const [insuranceCompany, setInsuranceCompany] = useState('');
-  const [startDate, setStartDate] = useState('2022-01-01');
-  const [endDate, setEndDate] = useState('2022-01-31');
+  const [startDate, setStartDate] = useState(() => getMonthRange(0).start);
+  const [endDate, setEndDate] = useState(() => getMonthRange(0).end);
   const [contractType, setContractType] = useState('all');
   const [contractStatus, setContractStatus] = useState('');
   const [collectionStatus, setCollectionStatus] = useState('');
@@ -118,6 +119,7 @@ export default function ContractStatusBUOrg() {
       const items = (result?.content ?? []).map((item: any, idx: number) => ({
         ...item,
         no: idx + 1,
+        insuranceCompanyName: INSURANCE_NAME_MAP[item.partnerCompany] || item.insuranceCompanyName || item.partnerCompany,
       }));
       setAllData(items);
       setTotalCount(result?.totalElements ?? items.length);

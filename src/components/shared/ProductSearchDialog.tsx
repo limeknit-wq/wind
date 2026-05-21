@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { SelectFilter } from './FilterField';
 import { commonApi } from '../../api/common';
-import { ALL_INSURANCE_OPTIONS } from '../../constants/options';
+import { ALL_INSURANCE_OPTIONS, INSURANCE_NAME_MAP } from '../../constants/options';
 
 export interface ProductSearchResult {
   productCode: string;
@@ -20,7 +20,7 @@ interface Props {
 }
 
 const COLUMNS = [
-  { key: 'partnerCompanyCode', label: '보험사코드', width: 90 },
+  { key: 'insuranceCompanyName', label: '보험사', width: 100 },
   { key: 'productCode', label: '상품코드', width: 100 },
   { key: 'productName', label: '상품명', width: 260 },
   { key: 'productType', label: '상품구분', width: 70 },
@@ -64,7 +64,10 @@ export default function ProductSearchDialog({
       .then((res) => {
         const result = res.data as any;
         const items = (result.content ?? result) as any[];
-        setData(Array.isArray(items) ? items : []);
+        setData(Array.isArray(items) ? items.map((item: any) => ({
+          ...item,
+          insuranceCompanyName: INSURANCE_NAME_MAP[item.partnerCompanyCode] || item.partnerCompanyCode,
+        })) : []);
         setTotalCount(result.totalElements ?? items?.length ?? 0);
       })
       .catch(() => {

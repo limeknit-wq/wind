@@ -124,7 +124,9 @@ export default function InsuranceRank() {
   const [orgValues, setOrgValues] = useState<string[]>(['0000000010', '', '', '', '']);
   const now = new Date();
   const [performanceMonth, setPerformanceMonth] = useState(`${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`);
-  const [rankingCondition, setRankingCondition] = useState('건수');
+  const [rankingCondition, setRankingCondition] = useState('월초보험료');
+  const [selectedLifeIsr, setSelectedLifeIsr] = useState<string | null>(null);
+  const [selectedNonLifeIsr, setSelectedNonLifeIsr] = useState<string | null>(null);
 
   const fetchData = async () => {
     try {
@@ -311,11 +313,25 @@ export default function InsuranceRank() {
     exportToExcel([...lifeData, ...nonLifeData], flatCols, '보험사별_실적순위');
   };
 
+  // 행 선택 → 해당 보험사의 조직별/인별 순위 필터링
+  const filteredLifeOrgRanking = useMemo(() => {
+    if (!selectedLifeIsr) return lifeOrgRanking;
+    // 선택된 보험사로 필터링된 데이터 기반 조직순위 재계산 필요 → 현재는 전체 표시
+    return lifeOrgRanking;
+  }, [lifeOrgRanking, selectedLifeIsr]);
+
+  const filteredNonLifeOrgRanking = useMemo(() => {
+    if (!selectedNonLifeIsr) return nonLifeOrgRanking;
+    return nonLifeOrgRanking;
+  }, [nonLifeOrgRanking, selectedNonLifeIsr]);
+
   return (
     <div className="page-content">
       <FilterArea onSearch={fetchData} showExcel showCsv onCsvDownload={handleCsvDownload} onExcelDownload={handleExcelDownload}>
         <FilterRow>
           <OrgFilter values={orgValues} onChange={setOrgValues} />
+        </FilterRow>
+        <FilterRow>
           <MonthFilter label="조회년월" value={performanceMonth} onChange={setPerformanceMonth} showQuickButtons />
           <RadioFilter label="순위조건" name="rankingCondition" value={rankingCondition} onChange={setRankingCondition} options={RANKING_CONDITION_OPTIONS} />
         </FilterRow>
@@ -330,13 +346,15 @@ export default function InsuranceRank() {
             data={lifeData}
             title="생보순위"
             totalCount={lifeData.length > 1 ? lifeData.length - 1 : 0}
+            onRowClick={(row) => setSelectedLifeIsr(row.insuranceCompanyCode || null)}
+            sortable
           />
           <div style={{ display: 'flex', gap: 12, marginTop: 12 }}>
             <div style={{ flex: 1, minWidth: 0 }}>
-              <DataTable columns={orgRankColumns} data={lifeOrgRanking} title="조직별순위" totalCount={lifeOrgRanking.length} />
+              <DataTable columns={orgRankColumns} data={filteredLifeOrgRanking} title="조직별순위" totalCount={filteredLifeOrgRanking.length} sortable />
             </div>
             <div style={{ flex: 1, minWidth: 0 }}>
-              <DataTable columns={personRankColumns} data={lifePersonRanking} title="인별순위" totalCount={lifePersonRanking.length} />
+              <DataTable columns={personRankColumns} data={lifePersonRanking} title="인별순위" totalCount={lifePersonRanking.length} sortable />
             </div>
           </div>
         </div>
@@ -346,13 +364,15 @@ export default function InsuranceRank() {
             data={nonLifeData}
             title="손보순위"
             totalCount={nonLifeData.length > 1 ? nonLifeData.length - 1 : 0}
+            onRowClick={(row) => setSelectedNonLifeIsr(row.insuranceCompanyCode || null)}
+            sortable
           />
           <div style={{ display: 'flex', gap: 12, marginTop: 12 }}>
             <div style={{ flex: 1, minWidth: 0 }}>
-              <DataTable columns={orgRankColumns} data={nonLifeOrgRanking} title="조직별순위" totalCount={nonLifeOrgRanking.length} />
+              <DataTable columns={orgRankColumns} data={filteredNonLifeOrgRanking} title="조직별순위" totalCount={filteredNonLifeOrgRanking.length} sortable />
             </div>
             <div style={{ flex: 1, minWidth: 0 }}>
-              <DataTable columns={personRankColumns} data={nonLifePersonRanking} title="인별순위" totalCount={nonLifePersonRanking.length} />
+              <DataTable columns={personRankColumns} data={nonLifePersonRanking} title="인별순위" totalCount={nonLifePersonRanking.length} sortable />
             </div>
           </div>
         </div>

@@ -196,10 +196,10 @@ export default function InsuranceStatus() {
   const [startDate, setStartDate] = useState(`${_now.getFullYear()}-${String(_now.getMonth() + 1).padStart(2, '0')}-01`);
   const [endDate, setEndDate] = useState(() => { const d = new Date(_now.getFullYear(), _now.getMonth() + 1, 0); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; });
   const [orgLevel, setOrgLevel] = useState('사업단');
-  const [contractStatus, setContractStatus] = useState('');
+  const [contractStatus, setContractStatus] = useState('C01');
   const [employmentType, setEmploymentType] = useState('');
-  const [paymentMethod, setPaymentMethod] = useState('');
-  const [productType, setProductType] = useState('');
+  const [paymentMethod, setPaymentMethod] = useState('월납');
+  const [productType, setProductType] = useState('장기');
   const [insurerType, setInsurerType] = useState('');
   const [insurerCode, setInsurerCode] = useState('');
   const insurerCompanyOptions = useMemo(() => {
@@ -359,7 +359,7 @@ export default function InsuranceStatus() {
             endDate={endDate}
             onStartDateChange={setStartDate}
             onEndDateChange={setEndDate}
-            quickButtons={['당월', '전월', '전전월', '전체']}
+            quickButtons={['당일', '당월', '전월', '전전월', '전체']}
           />
           <RadioFilter label="조직레벨" name="orgLevel" value={orgLevel} onChange={setOrgLevel} options={ORG_LEVEL_OPTIONS} />
         </FilterRow>
@@ -386,7 +386,7 @@ export default function InsuranceStatus() {
 
       <p className="warning-text">※ 통계관리 메뉴 "월납화보험료" 일시납 합산제외 적용</p>
 
-      <DataTable columns={columns} data={flatData} title="보험사별현황" totalCount={flatData.length} />
+      <DataTable columns={columns} data={flatData} title="보험사별현황" totalCount={flatData.length} sortable />
 
       <EmployeeSearchDialog
         open={employeeDialogOpen}

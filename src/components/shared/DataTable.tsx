@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 
 /** 숫자 값을 콤마 포맷으로 변환 (number 타입만) */
 function formatCellValue(value: any): string {
@@ -72,6 +72,8 @@ interface DataTableProps {
   showRowActions?: boolean;
   onAddRow?: () => void;
   onDeleteRows?: (indices: number[]) => void;
+  /** 컬럼 헤더 클릭 정렬 활성화 */
+  sortable?: boolean;
 }
 
 export default function DataTable({
@@ -94,8 +96,49 @@ export default function DataTable({
   showRowActions,
   onAddRow,
   onDeleteRows,
+  sortable,
 }: DataTableProps) {
   const safeData: any[] = Array.isArray(data) ? data : (data as any)?.content ?? [];
+
+  // Sort state
+  const [sortKey, setSortKey] = useState<string | null>(null);
+  const [sortDir, setSortDir] = useState<'asc' | 'desc' | null>(null);
+
+  // Reset sort when data changes
+  useEffect(() => {
+    setSortKey(null);
+    setSortDir(null);
+  }, [data]);
+
+  const handleSort = (key: string) => {
+    if (!sortable) return;
+    if (sortKey === key) {
+      if (sortDir === 'asc') setSortDir('desc');
+      else if (sortDir === 'desc') { setSortKey(null); setSortDir(null); }
+      else setSortDir('asc');
+    } else {
+      setSortKey(key);
+      setSortDir('asc');
+    }
+  };
+
+  const sortedData = useMemo(() => {
+    if (!sortable || !sortKey || !sortDir) return safeData;
+    return [...safeData].sort((a, b) => {
+      const va = a[sortKey];
+      const vb = b[sortKey];
+      if (va == null && vb == null) return 0;
+      if (va == null) return 1;
+      if (vb == null) return -1;
+      if (typeof va === 'number' && typeof vb === 'number') {
+        return sortDir === 'asc' ? va - vb : vb - va;
+      }
+      const sa = String(va);
+      const sb = String(vb);
+      return sortDir === 'asc' ? sa.localeCompare(sb, 'ko') : sb.localeCompare(sa, 'ko');
+    });
+  }, [safeData, sortKey, sortDir, sortable]);
+
   const count = totalCount !== undefined ? totalCount : safeData.length;
 
   // Checkbox selection state
@@ -111,10 +154,10 @@ export default function DataTable({
   };
 
   const handleToggleAll = () => {
-    if (checkedRows.length === safeData.length) {
+    if (checkedRows.length === sortedData.length) {
       setCheckedRows([]);
     } else {
-      setCheckedRows(safeData.map((_, i) => i));
+      setCheckedRows(sortedData.map((_, i) => i));
     }
   };
 
@@ -123,7 +166,7 @@ export default function DataTable({
 
   // Client-side pagination state
   const [clientPage, setClientPage] = useState(1);
-  const clientTotalPages = Math.max(1, Math.ceil(safeData.length / pageSize));
+  const clientTotalPages = Math.max(1, Math.ceil(sortedData.length / pageSize));
 
   useEffect(() => {
     setClientPage(1);
@@ -136,7 +179,7 @@ export default function DataTable({
   // For client-side, slice the data; for server-side, use data as-is (already paginated)
   // scrollable 모드에서는 전체 데이터 표시
   const startIdx = scrollable ? 0 : (isServerPagination ? 0 : (clientPage - 1) * pageSize);
-  const displayData = scrollable ? safeData : (isServerPagination ? safeData : safeData.slice(startIdx, startIdx + pageSize));
+  const displayData = scrollable ? sortedData : (isServerPagination ? sortedData : sortedData.slice(startIdx, startIdx + pageSize));
 
   const handlePageChange = (page: number) => {
     if (isServerPagination) {
@@ -155,18 +198,30 @@ export default function DataTable({
   const renderHeaderRows = () => {
     const maxDepth = getMaxDepth(columns);
 
+    const sortIndicator = (key: string) => {
+      if (!sortable) return null;
+      if (sortKey !== key) return <span style={{ opacity: 0.3, marginLeft: 2 }}>↕</span>;
+      return <span style={{ marginLeft: 2 }}>{sortDir === 'asc' ? '▲' : '▼'}</span>;
+    };
+
+    const leafThStyle = (col: { key: string; width?: number }): React.CSSProperties => ({
+      ...(col.width ? { width: col.width } : {}),
+      ...(sortable ? { cursor: 'pointer', userSelect: 'none' as const } : {}),
+    });
+
     // Simple case: no grouping at all
     if (maxDepth === 1) {
       return (
         <tr>
           {selectable && (
             <th style={{ width: 36 }}>
-              <input type="checkbox" checked={safeData.length > 0 && checkedRows.length === safeData.length} onChange={handleToggleAll} />
+              <input type="checkbox" checked={sortedData.length > 0 && checkedRows.length === sortedData.length} onChange={handleToggleAll} />
             </th>
           )}
           {columns.map((col) => (
-            <th key={col.key} style={col.width ? { width: col.width } : undefined}>
+            <th key={col.key} style={leafThStyle(col)} onClick={() => handleSort(col.key)}>
               {col.label}
+              {sortIndicator(col.key)}
               {col.subLabel && (
                 <>
                   <br />
@@ -180,7 +235,7 @@ export default function DataTable({
     }
 
     // Generic multi-level header: gather cells for each row
-    type HeaderCell = { key: string; label: string; subLabel?: string; colSpan: number; rowSpan: number; width?: number };
+    type HeaderCell = { key: string; label: string; subLabel?: string; colSpan: number; rowSpan: number; width?: number; isLeaf: boolean };
     const headerRows: HeaderCell[][] = Array.from({ length: maxDepth }, () => []);
 
     function traverse(col: DataTableColumn, depth: number) {
@@ -193,6 +248,7 @@ export default function DataTable({
           colSpan: 1,
           rowSpan: maxDepth - depth,
           width: col.width,
+          isLeaf: true,
         });
       } else {
         // Non-leaf node: span across leaf children
@@ -202,6 +258,7 @@ export default function DataTable({
           subLabel: col.subLabel,
           colSpan: getLeafCount(col),
           rowSpan: 1,
+          isLeaf: false,
         });
         for (const child of col.children) {
           traverse(child, depth + 1);
@@ -219,7 +276,7 @@ export default function DataTable({
           <tr key={rowIdx}>
             {selectable && rowIdx === 0 && (
               <th style={{ width: 36 }} rowSpan={maxDepth}>
-                <input type="checkbox" checked={safeData.length > 0 && checkedRows.length === safeData.length} onChange={handleToggleAll} />
+                <input type="checkbox" checked={sortedData.length > 0 && checkedRows.length === sortedData.length} onChange={handleToggleAll} />
               </th>
             )}
             {cells.map((cell) => (
@@ -227,9 +284,11 @@ export default function DataTable({
                 key={cell.key}
                 colSpan={cell.colSpan > 1 ? cell.colSpan : undefined}
                 rowSpan={cell.rowSpan > 1 ? cell.rowSpan : undefined}
-                style={cell.width ? { width: cell.width } : undefined}
+                style={cell.isLeaf ? leafThStyle(cell) : (cell.width ? { width: cell.width } : undefined)}
+                onClick={cell.isLeaf ? () => handleSort(cell.key) : undefined}
               >
                 {cell.label}
+                {cell.isLeaf && sortIndicator(cell.key)}
                 {cell.subLabel && (
                   <>
                     <br />
@@ -287,17 +346,22 @@ export default function DataTable({
                         <input type="checkbox" checked={checkedRows.includes(globalIndex)} onChange={() => handleToggleRow(globalIndex)} />
                       </td>
                     )}
-                    {leafColumns.map((col) => (
-                      <td
-                        key={col.key}
-                        style={{
-                          width: col.width || undefined,
-                          textAlign: col.align || 'center',
-                        }}
-                      >
-                        {formatCellValue(row[col.key])}
-                      </td>
-                    ))}
+                    {leafColumns.map((col) => {
+                      const val = row[col.key];
+                      const isNeg = typeof val === 'number' && val < 0;
+                      return (
+                        <td
+                          key={col.key}
+                          style={{
+                            width: col.width || undefined,
+                            textAlign: col.align || 'center',
+                            ...(isNeg ? { color: '#e53935' } : {}),
+                          }}
+                        >
+                          {formatCellValue(val)}
+                        </td>
+                      );
+                    })}
                   </tr>
                 );
               })

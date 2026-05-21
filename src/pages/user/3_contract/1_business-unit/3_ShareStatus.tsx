@@ -10,6 +10,7 @@ import type { EmployeeSearchResult } from '../../../../components/shared/Employe
 
 const columns = [
   { key: 'businessUnitName', label: '사업단명', width: 100 },
+  { key: 'subBranchName', label: '지점명', width: 100 },
   { key: 'insuranceCompanyName', label: '보험사명', width: 120 },
   { key: 'policyNumber', label: '증권번호', width: 130 },
   { key: 'employeeCode', label: '공유사원코드', width: 110 },
@@ -21,6 +22,7 @@ const columns = [
 
 const footerData: Record<string, any> = {
   businessUnitName: '합계',
+  subBranchName: '',
   insuranceCompanyName: '',
   policyNumber: '',
   employeeCode: '',
@@ -80,7 +82,6 @@ export default function ShareStatus() {
         onClose={() => setEmployeeDialogOpen(false)}
         onSelect={(emp: EmployeeSearchResult) => {
           setEmployeeCode(emp.employeeCode);
-          setEmployeeName(emp.employeeName);
         }}
         title="사원 선택"
       />

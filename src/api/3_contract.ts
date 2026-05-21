@@ -161,6 +161,7 @@ export const contractApi = {
     insuredName?: string;
     storeCode?: string;
     managementMode?: string;
+    closingType?: string;
     page?: number;
     size?: number;
   }) => apiClient.get<PageResponse<ContractMaster>>('/v1/contract/closing/new-contract', { params }),

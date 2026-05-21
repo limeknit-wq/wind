@@ -4,9 +4,11 @@ import { statsApi } from '../../../../api/4_stats';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
+import EmployeeSearchDialog from '../../../../components/shared/EmployeeSearchDialog';
+import type { EmployeeSearchResult } from '../../../../components/shared/EmployeeSearchDialog';
 import {
-  OrgFilter, DateRangeFilter, SelectFilter, TextFilter,
-  RadioFilter, getStoreCode,
+  OrgFilter, DateRangeFilter, SelectFilter,
+  RadioFilter, SearchInput, getStoreCode,
 } from '../../../../components/shared/FilterField';
 import {
   ALL_INSURANCE_OPTIONS, LIFE_INSURANCE_OPTIONS, NON_LIFE_INSURANCE_OPTIONS,
@@ -127,7 +129,7 @@ export default function MonthlyPerformance() {
   const _now = new Date();
   const [startDate, setStartDate] = useState(`${_now.getFullYear()}-${String(_now.getMonth() + 1).padStart(2, '0')}-01`);
   const [endDate, setEndDate] = useState(() => { const d = new Date(_now.getFullYear(), _now.getMonth() + 1, 0); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; });
-  const [productType, setProductType] = useState('');
+  const [productType, setProductType] = useState('장기');
   const [contractStatus, setContractStatus] = useState('');
   const [employmentType, setEmploymentType] = useState('');
   const [paymentMethod, setPaymentMethod] = useState('');
@@ -139,6 +141,8 @@ export default function MonthlyPerformance() {
     return ALL_INSURANCE_OPTIONS;
   }, [insurerType]);
   const [employeeCode, setEmployeeCode] = useState('');
+  const [employeeName, setEmployeeName] = useState('');
+  const [employeeDialogOpen, setEmployeeDialogOpen] = useState(false);
 
   // 보험사 필터에 따라 고정 보험사 컬럼 결정
   const isrColumns = useMemo(() => {
@@ -158,11 +162,17 @@ export default function MonthlyPerformance() {
     }));
   }, [insurerType]);
 
+  const totalLabel = useMemo(() => {
+    if (insurerType === '생보') return '생보합계';
+    if (insurerType === '손보') return '손보합계';
+    return '생손보합계';
+  }, [insurerType]);
+
   const columns = useMemo(() => {
     const baseColumns = [
       { key: 'label', label: '구분', width: 90 },
       {
-        key: 'totalGroup', label: '생보합계',
+        key: 'totalGroup', label: totalLabel,
         children: [
           { key: 'totalCount', label: '건수', width: 50, align: 'right' as const },
           { key: 'totalMonthlyPremium', label: '월납화보험료', width: 90, align: 'right' as const },
@@ -172,7 +182,7 @@ export default function MonthlyPerformance() {
       },
     ];
     return [...baseColumns, ...isrColumns];
-  }, [isrColumns]);
+  }, [isrColumns, totalLabel]);
 
   const fetchData = async () => {
     try {
@@ -224,7 +234,7 @@ export default function MonthlyPerformance() {
             endDate={endDate}
             onStartDateChange={setStartDate}
             onEndDateChange={setEndDate}
-            quickButtons={['당월', '전월', '전전월', '전체']}
+            quickButtons={['당일', '당월', '전월', '전전월', '전체']}
           />
           <SelectFilter label="상품구분" value={productType} onChange={setProductType} options={PRODUCT_TYPE_OPTIONS} />
         </FilterRow>
@@ -236,13 +246,29 @@ export default function MonthlyPerformance() {
         <FilterRow>
           <RadioFilter label="보험사" name="insurerType" value={insurerType} onChange={(v) => { setInsurerType(v); setInsurerCode(''); }} options={INSURER_TYPE_OPTIONS} />
           <SelectFilter label="" value={insurerCode} onChange={setInsurerCode} options={insurerCompanyOptions} width={140} disabled={insurerType === ''} />
-          <TextFilter label="사번" value={employeeCode} onChange={setEmployeeCode} width={120} />
+          <span className="filter-label">사번</span>
+          <SearchInput
+            value={employeeCode ? `${employeeCode} ${employeeName}` : ''}
+            onChange={(v) => { setEmployeeCode(v); setEmployeeName(''); }}
+            onSearch={() => setEmployeeDialogOpen(true)}
+            placeholder="사원"
+          />
         </FilterRow>
       </FilterArea>
 
       <p className="warning-text">※ 통계관리 메뉴 "월납화보험료" 일시납 합산제외 적용</p>
 
-      <DataTable columns={columns} data={flatData} title="월별업적현황" totalCount={totalCount} />
+      <DataTable columns={columns} data={flatData} title="월별업적현황" totalCount={totalCount} sortable />
+
+      <EmployeeSearchDialog
+        open={employeeDialogOpen}
+        onClose={() => setEmployeeDialogOpen(false)}
+        onSelect={(emp: EmployeeSearchResult) => {
+          setEmployeeCode(emp.employeeCode);
+          setEmployeeName(emp.employeeName);
+        }}
+        title="사원 선택"
+      />
     </div>
   );
 }

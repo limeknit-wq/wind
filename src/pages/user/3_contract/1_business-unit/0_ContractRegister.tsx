@@ -5,6 +5,7 @@ import DataTable from '../../../../components/shared/DataTable';
 import FormTable from '../../../../components/shared/FormTable';
 import EmployeeSearchDialog, { type EmployeeSearchResult } from '../../../../components/shared/EmployeeSearchDialog';
 import ProductSearchDialog, { type ProductSearchResult } from '../../../../components/shared/ProductSearchDialog';
+import { INSURANCE_NAME_MAP } from '../../../../constants/options';
 import {
   OrgFilter,
   DateRangeFilter,
@@ -12,6 +13,7 @@ import {
   SelectFilter,
   TextFilter,
   getStoreCode,
+  getMonthRange,
 } from '../../../../components/shared/FilterField';
 import {
   FormInput,
@@ -76,8 +78,8 @@ const paymentHistoryColumns = [
 export default function ContractRegister() {
   const [orgValues, setOrgValues] = useState<string[]>(['0000000010', '', '', '', '']);
   const [activeSubTab, setActiveSubTab] = useState<string>(SUB_TABS[0]);
-  const [startDate, setStartDate] = useState('2022-01-01');
-  const [endDate, setEndDate] = useState('2022-01-31');
+  const [startDate, setStartDate] = useState(() => getMonthRange(0).start);
+  const [endDate, setEndDate] = useState(() => getMonthRange(0).end);
   const [contractType, setContractType] = useState('all');
   const [insuranceType, setInsuranceType] = useState('all');
   const [insuranceCompany, setInsuranceCompany] = useState('ISR101');
@@ -100,6 +102,9 @@ export default function ContractRegister() {
   const [formInsuredBirth, setFormInsuredBirth] = useState('');
   const [formInsuredPhone, setFormInsuredPhone] = useState('');
   const [formProductName, setFormProductName] = useState('');
+  const [formProductCode, setFormProductCode] = useState('');
+  const [formProductType, setFormProductType] = useState('');
+  const [formInsuranceCompanyName, setFormInsuranceCompanyName] = useState('');
   const [formPolicyNumber, setFormPolicyNumber] = useState('');
   const [formContractDate, setFormContractDate] = useState('');
   const [formMonthlyPremium, setFormMonthlyPremium] = useState('');
@@ -142,6 +147,9 @@ export default function ContractRegister() {
     setFormInsuredBirth('');
     setFormInsuredPhone('');
     setFormProductName('');
+    setFormProductCode('');
+    setFormProductType('');
+    setFormInsuranceCompanyName('');
     setFormPolicyNumber('');
     setFormContractDate('');
     setFormMonthlyPremium('');
@@ -260,9 +268,12 @@ export default function ContractRegister() {
     setShareSelectedRows([]);
   };
 
-  // Product search handler
+  // Product search handler — 상품선택 시 상품종류/보험사명/상품코드 자동입력
   const handleProductSelect = (p: ProductSearchResult) => {
     setFormProductName(p.productName);
+    setFormProductCode(p.productCode);
+    setFormProductType(p.productType || '');
+    setFormInsuranceCompanyName(INSURANCE_NAME_MAP[p.partnerCompanyCode] || p.partnerCompanyCode || '');
   };
 
   // Address search handler (다음 우편번호 API)
@@ -412,7 +423,7 @@ export default function ContractRegister() {
         value: (
           <div className="flex-row">
             <FormInput value={selectedRow?.insuranceTypeCode === '1' ? '생보' : selectedRow?.insuranceTypeCode === '2' ? '손보' : selectedRow?.insuranceTypeCode ?? ''} width={60} readOnly />
-            <FormInput value={selectedRow?.insuranceCompanyName ?? ''} width={100} readOnly />
+            <FormInput value={selectedRow?.insuranceCompanyName ?? formInsuranceCompanyName} width={100} readOnly />
             <FormSearchField
               codeValue={selectedRow?.productName ?? formProductName}
               onCodeChange={setFormProductName}
@@ -425,14 +436,14 @@ export default function ContractRegister() {
         ),
         span: 3,
       },
-      { label: '상품종류', value: <FormInput value={selectedRow?.productCategory ?? ''} width={100} readOnly /> },
+      { label: '상품종류', value: <FormInput value={selectedRow?.productCategory ?? formProductType} width={100} readOnly /> },
     ],
     [
       {
         label: '계약구분',
         value: <FormInput value={selectedRow?.contractType ?? ''} width={80} readOnly />,
       },
-      { label: '상품코드', value: <FormInput value={selectedRow?.productCode ?? ''} width={120} readOnly /> },
+      { label: '상품코드', value: <FormInput value={selectedRow?.productCode ?? formProductCode} width={120} readOnly /> },
     ],
     [
       { label: '증권번호', value: <FormInput value={selectedRow?.policyNumber ?? formPolicyNumber} onChange={setFormPolicyNumber} width={140} /> },

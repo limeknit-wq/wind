@@ -120,7 +120,7 @@ function formatDate(date: Date): string {
   return `${y}-${m}-${d}`;
 }
 
-function getMonthRange(offset: number): { start: string; end: string } {
+export function getMonthRange(offset: number): { start: string; end: string } {
   const now = new Date();
   const year = now.getFullYear();
   const month = now.getMonth() + offset;

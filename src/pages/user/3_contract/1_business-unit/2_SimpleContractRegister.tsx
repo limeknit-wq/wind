@@ -6,8 +6,10 @@ import {
   OrgFilter,
   DateRangeFilter,
   getStoreCode,
+  getMonthRange,
 } from '../../../../components/shared/FilterField';
 import { contractApi } from '../../../../api/3_contract';
+import { INSURANCE_NAME_MAP } from '../../../../constants/options';
 
 const columns = [
   {
@@ -45,7 +47,7 @@ const columns = [
       { key: 'insuredMobile', label: '휴대폰', width: 120 },
     ],
   },
-  { key: 'partnerCompany', label: '보험사', width: 100 },
+  { key: 'insuranceCompanyName', label: '보험사', width: 100 },
   { key: 'productName', label: '상품명', width: 140 },
   { key: 'blank', label: '', width: 30 },
   { key: 'policyNumber', label: '증권번호', width: 120 },
@@ -77,8 +79,8 @@ const columns = [
 
 export default function SimpleContractRegister() {
   const [orgValues, setOrgValues] = useState<string[]>(['0000000010', '', '', '', '']);
-  const [startDate, setStartDate] = useState('2022-01-01');
-  const [endDate, setEndDate] = useState('2022-01-31');
+  const [startDate, setStartDate] = useState(() => getMonthRange(0).start);
+  const [endDate, setEndDate] = useState(() => getMonthRange(0).end);
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
 
@@ -97,7 +99,10 @@ export default function SimpleContractRegister() {
       const result = res.data as any;
       const items = result.content ?? result;
       console.log('[SimpleContractRegister] items:', Array.isArray(items) ? items.length : items, 'totalElements:', result.totalElements);
-      setData(Array.isArray(items) ? items : []);
+      setData(Array.isArray(items) ? items.map((item: any) => ({
+        ...item,
+        insuranceCompanyName: INSURANCE_NAME_MAP[item.partnerCompany] || item.partnerCompany,
+      })) : []);
       setTotalCount(result.totalElements ?? (Array.isArray(items) ? items.length : 0));
     }).catch((err) => {
       console.error('[SimpleContractRegister] 조회 에러:', err);

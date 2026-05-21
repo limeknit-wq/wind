@@ -5,6 +5,7 @@ import DataTable from '../../../../components/shared/DataTable';
 import {
   OrgFilter,
   getStoreCode,
+  getMonthRange,
   DateRangeFilter,
   RadioFilter,
   SelectFilter,
@@ -60,7 +61,7 @@ const columns = [
   { key: 'statusChangeDate', label: '상태변경일', width: 90 },
   { key: 'businessUnitName', label: '사업단', width: 100 },
   { key: 'headquartersName', label: '본부', width: 100 },
-  { key: 'branchName', label: '지점', width: 100 },
+  { key: 'subBranchName', label: '지점', width: 100 },
   { key: 'centerName', label: '센터(팀)', width: 80 },
   { key: 'teamName', label: '팀', width: 80 },
   {
@@ -112,8 +113,8 @@ export default function ContractStatusHQ() {
   // Row 2: 보험사, 보험사 select, 계약일자
   const [insuranceType, setInsuranceType] = useState('all');
   const [insuranceCompany, setInsuranceCompany] = useState('');
-  const [startDate, setStartDate] = useState('2022-01-01');
-  const [endDate, setEndDate] = useState('2022-01-31');
+  const [startDate, setStartDate] = useState(() => getMonthRange(0).start);
+  const [endDate, setEndDate] = useState(() => getMonthRange(0).end);
 
   // 보험사 라디오에 따라 드롭다운 옵션 결정
   const insuranceDropdownOptions = useMemo(() => {
@@ -335,8 +336,11 @@ export default function ContractStatusHQ() {
         open={employeeDialogOpen}
         onClose={() => setEmployeeDialogOpen(false)}
         onSelect={(emp: EmployeeSearchResult) => {
-          setEmployeeCode(emp.employeeCode);
-          setEmployeeName(emp.employeeName);
+          if (managementType === 'recruit') {
+            setRecruitEmployee(emp.employeeCode);
+          } else {
+            setCollectionEmployee(emp.employeeCode);
+          }
         }}
         title="사원 선택"
       />

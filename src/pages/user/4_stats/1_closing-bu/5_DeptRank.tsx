@@ -243,8 +243,7 @@ const columns = [
 ];
 
 export default function DeptRank() {
-  const [data, setData] = useState<AggRow[]>([]);
-  const [totalCount, setTotalCount] = useState(0);
+  const [rawContracts, setRawContracts] = useState<ContractMaster[]>([]);
 
   const [orgValues, setOrgValues] = useState<string[]>(['', '', '', '', '']);
   const _now = new Date();
@@ -263,6 +262,12 @@ export default function DeptRank() {
   }, [insurerType]);
   const [productType, setProductType] = useState('장기');
 
+  // queryType/rankingType 변경 시 기존 데이터로 즉시 재집계
+  const data = useMemo(() => {
+    if (rawContracts.length === 0) return [];
+    return aggregateContracts(rawContracts, queryType, rankingType);
+  }, [rawContracts, queryType, rankingType]);
+
   const fetchData = async () => {
     try {
       const res = await statsApi.getDeptRankingContracts({
@@ -277,9 +282,7 @@ export default function DeptRank() {
         dataSource: DATA_SOURCE,
       });
       const contracts: ContractMaster[] = Array.isArray(res.data) ? res.data : [];
-      const aggregated = aggregateContracts(contracts, queryType, rankingType);
-      setData(aggregated);
-      setTotalCount(aggregated.length);
+      setRawContracts(contracts);
     } catch (error) {
       console.error('Failed to fetch dept ranking:', error);
     }
@@ -320,7 +323,7 @@ export default function DeptRank() {
 
       <p className="warning-text">※ 통계관리 메뉴 "월납화보험료" 일시납 합산제외 적용</p>
 
-      <DataTable columns={columns} data={data} title="부문별업적순위" totalCount={totalCount} scrollable />
+      <DataTable columns={columns} data={data} title="부문별업적순위" totalCount={data.length} scrollable sortable />
     </div>
   );
 }

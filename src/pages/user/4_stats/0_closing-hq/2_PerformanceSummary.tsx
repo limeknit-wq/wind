@@ -229,7 +229,7 @@ export default function PerformanceSummary() {
             endDate={endDate}
             onStartDateChange={setStartDate}
             onEndDateChange={setEndDate}
-            quickButtons={['당월', '전월', '전전월', '전체']}
+            quickButtons={['당일', '당월', '전월', '전전월', '전체']}
           />
           <RadioFilter label="조직레벨" name="orgLevel" value={orgLevel} onChange={setOrgLevel} options={ORG_LEVEL_OPTIONS} />
         </FilterRow>
@@ -255,7 +255,7 @@ export default function PerformanceSummary() {
 
       <p className="warning-text">※ 통계관리 메뉴 "월납화보험료" 일시납 합산제외 적용</p>
 
-      <DataTable columns={columns} data={filteredData} title="업적총괄" totalCount={filteredData.length} />
+      <DataTable columns={columns} data={filteredData} title="업적총괄" totalCount={filteredData.length} sortable />
 
       <EmployeeSearchDialog
         open={employeeDialogOpen}

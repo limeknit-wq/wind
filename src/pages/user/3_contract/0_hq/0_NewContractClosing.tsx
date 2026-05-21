@@ -7,6 +7,7 @@ import type { EmployeeSearchResult } from '../../../../components/shared/Employe
 import {
   OrgFilter,
   getStoreCode,
+  getMonthRange,
   DateRangeFilter,
   RadioFilter,
   SelectFilter,
@@ -52,7 +53,7 @@ const detailColumns = [
   { key: 'statusChangeDate', label: '상태변경일', width: 90 },
   { key: 'businessUnitName', label: '사업단', width: 100 },
   { key: 'headquartersName', label: '본부', width: 100 },
-  { key: 'branchName', label: '지점', width: 100 },
+  { key: 'subBranchName', label: '지점', width: 100 },
   { key: 'centerName', label: '센터(팀)', width: 80 },
   { key: 'teamName', label: '팀', width: 80 },
   {
@@ -107,8 +108,8 @@ export default function NewContractClosing() {
   // Row 3: 보험사, 계약일자
   const [insuranceType, setInsuranceType] = useState('all');
   const [insuranceCompany, setInsuranceCompany] = useState('');
-  const [startDate, setStartDate] = useState('2022-01-01');
-  const [endDate, setEndDate] = useState('2022-01-31');
+  const [startDate, setStartDate] = useState(() => getMonthRange(0).start);
+  const [endDate, setEndDate] = useState(() => getMonthRange(0).end);
 
   // 보험사 라디오에 따라 드롭다운 옵션 필터 (전체 선택 시 생보+손보 모두 표시)
   const insuranceDropdownOptions = useMemo(() => {
@@ -136,6 +137,7 @@ export default function NewContractClosing() {
       insuranceCompanyCode: insuranceCompany || undefined,
       contractType: contractType === 'all' ? undefined : contractType,
       contractStatus: contractStatus || undefined,
+      closingType: closingType === 'settlement' ? '정산' : closingType || undefined,
       contractDateFrom: startDate || undefined,
       contractDateTo: endDate || undefined,
       policyNumber: policyNumber || undefined,

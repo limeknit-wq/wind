@@ -11,7 +11,7 @@ import {
 } from '../../../../components/shared/FilterField';
 import { contractApi } from '../../../../api/3_contract';
 import { ALL_INSURANCE_OPTIONS } from '../../../../constants/options';
-import { getStoreCode } from '../../../../components/shared/FilterField';
+import { getStoreCode, getMonthRange } from '../../../../components/shared/FilterField';
 
 import EmployeeSearchDialog from '../../../../components/shared/EmployeeSearchDialog';
 import type { EmployeeSearchResult } from '../../../../components/shared/EmployeeSearchDialog';
@@ -70,14 +70,15 @@ export default function ConfirmationPrint() {
   const [orgValues, setOrgValues] = useState<string[]>(['0000000010', '', '', '', '']);
   const [employeeDialogOpen, setEmployeeDialogOpen] = useState(false);
   const [activeSubTab, setActiveSubTab] = useState<string>(SUB_TABS[0]);
-  const [startDate, setStartDate] = useState('2022-01-01');
-  const [endDate, setEndDate] = useState('2022-01-31');
+  const [startDate, setStartDate] = useState(() => getMonthRange(0).start);
+  const [endDate, setEndDate] = useState(() => getMonthRange(0).end);
   const [employee, setEmployee] = useState('');
-  const [insuranceCompany, setInsuranceCompany] = useState('ISR101');
+  const [insuranceCompany, setInsuranceCompany] = useState('');
   const [contractorName, setContractorName] = useState('');
   const [productName, setProductName] = useState('');
-  const [data, setData] = useState<any[]>([]);
-  const [totalCount, setTotalCount] = useState(0);
+  // data/totalCount는 allData + 탭 필터링으로 대체
+
+  const [allData, setAllData] = useState<any[]>([]);
 
   const fetchData = () => {
     contractApi.getInsuranceComparison({
@@ -91,10 +92,21 @@ export default function ConfirmationPrint() {
     }).then((res) => {
       const result = res.data as any;
       const items = result.content ?? result;
-      setData(Array.isArray(items) ? items : []);
-      setTotalCount(result.totalElements ?? (Array.isArray(items) ? items.length : 0));
+      const list = Array.isArray(items) ? items : [];
+      setAllData(list);
     });
   };
+
+  // 생손보 탭에 따라 데이터 필터링
+  const filteredData = activeSubTab === SUB_TABS[0]
+    ? allData.filter((r: any) => r.insuranceCompanyCode?.startsWith('ISR1'))
+    : activeSubTab === SUB_TABS[1]
+      ? allData.filter((r: any) => r.insuranceCompanyCode?.startsWith('ISR2'))
+      : allData;
+
+  // filteredData를 data/totalCount에 반영
+  const displayData = filteredData;
+  const displayCount = filteredData.length;
 
   const handleSearch = () => {
     fetchData();
@@ -157,9 +169,9 @@ export default function ConfirmationPrint() {
 
       <DataTable
         columns={columns}
-        data={data}
+        data={displayData}
         footerData={footerData}
-        totalCount={totalCount}
+        totalCount={displayCount}
         title="확인서출력"
       />
 
@@ -167,8 +179,7 @@ export default function ConfirmationPrint() {
         open={employeeDialogOpen}
         onClose={() => setEmployeeDialogOpen(false)}
         onSelect={(emp: EmployeeSearchResult) => {
-          setEmployeeCode(emp.employeeCode);
-          setEmployeeName(emp.employeeName);
+          setEmployee(emp.employeeCode);
         }}
         title="사원 선택"
       />

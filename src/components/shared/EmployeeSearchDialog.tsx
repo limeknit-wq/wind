@@ -45,6 +45,8 @@ export default function EmployeeSearchDialog({ open, onClose, onSelect, title = 
   const [employeeName, setEmployeeName] = useState('');
   const [employeeCode, setEmployeeCode] = useState('');
   const [mobile, setMobile] = useState('');
+  const [residentNumber, setResidentNumber] = useState('');
+  const [uniqueNumber, setUniqueNumber] = useState('');
   const [includeRetired, setIncludeRetired] = useState(true);
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
@@ -52,7 +54,7 @@ export default function EmployeeSearchDialog({ open, onClose, onSelect, title = 
   const [selectedCode, setSelectedCode] = useState<string | null>(null);
   const prevOpen = useRef(false);
 
-  const doSearch = useCallback((storeCode?: string, empName?: string, empCode?: string, retired?: boolean) => {
+  const doSearch = useCallback((storeCode?: string, empName?: string, empCode?: string, retired?: boolean, resNum?: string, uniNum?: string) => {
     setLoading(true);
     apiClient.get('/v1/hr/employees', {
       params: {
@@ -60,6 +62,8 @@ export default function EmployeeSearchDialog({ open, onClose, onSelect, title = 
         employeeName: empName || undefined,
         employeeCode: empCode || undefined,
         employmentType: retired ? undefined : '재직',
+        residentNumber: resNum || undefined,
+        uniqueNumber: uniNum || undefined,
         page: 0,
         size: 500,
       },
@@ -106,7 +110,7 @@ export default function EmployeeSearchDialog({ open, onClose, onSelect, title = 
     const trimmedCode = employeeCode.trim();
     if (trimmedName !== employeeName) setEmployeeName(trimmedName);
     if (trimmedCode !== employeeCode) setEmployeeCode(trimmedCode);
-    doSearch(getStoreCode(orgValues), trimmedName, trimmedCode, includeRetired);
+    doSearch(getStoreCode(orgValues), trimmedName, trimmedCode, includeRetired, residentNumber.trim(), uniqueNumber.trim());
   };
 
   const handleSelect = (emp: any) => {
@@ -147,6 +151,16 @@ export default function EmployeeSearchDialog({ open, onClose, onSelect, title = 
               <input type="text" className="filter-input" value={mobile}
                 onChange={(e) => setMobile(e.target.value)} onKeyDown={handleKeyDown}
                 placeholder="" style={{ width: 100 }} />
+            </div>
+            <div className="dialog-filter-row">
+              <span className="filter-label">주민번호</span>
+              <input type="text" className="filter-input" value={residentNumber}
+                onChange={(e) => setResidentNumber(e.target.value)} onKeyDown={handleKeyDown}
+                placeholder="" style={{ width: 120 }} />
+              <span className="filter-label">고유번호</span>
+              <input type="text" className="filter-input" value={uniqueNumber}
+                onChange={(e) => setUniqueNumber(e.target.value)} onKeyDown={handleKeyDown}
+                placeholder="" style={{ width: 120 }} />
               <label className="filter-checkbox" style={{ marginLeft: 8 }}>
                 <input type="checkbox" checked={includeRetired}
                   onChange={(e) => setIncludeRetired(e.target.checked)} />

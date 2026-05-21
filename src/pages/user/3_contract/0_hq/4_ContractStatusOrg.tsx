@@ -6,6 +6,7 @@ import OrgTree from '../../../../components/shared/OrgTree';
 import {
   OrgFilter,
   getStoreCode,
+  getMonthRange,
   DateRangeFilter,
   RadioFilter,
   SelectFilter,
@@ -61,7 +62,7 @@ const columns = [
   { key: 'statusChangeDate', label: '상태변경일', width: 90 },
   { key: 'businessUnitName', label: '사업단', width: 100 },
   { key: 'headquartersName', label: '본부', width: 100 },
-  { key: 'branchName', label: '지점', width: 100 },
+  { key: 'subBranchName', label: '지점', width: 100 },
   { key: 'centerName', label: '센터(팀)', width: 80 },
   { key: 'teamName', label: '팀', width: 80 },
   {
@@ -100,8 +101,8 @@ export default function ContractStatusOrg() {
   const [managementType, setManagementType] = useState('collection');
   const [insuranceType, setInsuranceType] = useState('all');
   const [insuranceCompany, setInsuranceCompany] = useState('');
-  const [startDate, setStartDate] = useState('2022-01-01');
-  const [endDate, setEndDate] = useState('2022-01-31');
+  const [startDate, setStartDate] = useState(() => getMonthRange(0).start);
+  const [endDate, setEndDate] = useState(() => getMonthRange(0).end);
   const [contractType, setContractType] = useState('장기');
   const [contractStatus, setContractStatus] = useState('');
   const [collectionStatus, setCollectionStatus] = useState('');
@@ -351,8 +352,11 @@ export default function ContractStatusOrg() {
         open={employeeDialogOpen}
         onClose={() => setEmployeeDialogOpen(false)}
         onSelect={(emp: EmployeeSearchResult) => {
-          setEmployeeCode(emp.employeeCode);
-          setEmployeeName(emp.employeeName);
+          if (managementType === 'recruit') {
+            setRecruitEmployee(emp.employeeCode);
+          } else {
+            setCollectionEmployee(emp.employeeCode);
+          }
         }}
         title="사원 선택"
       />
