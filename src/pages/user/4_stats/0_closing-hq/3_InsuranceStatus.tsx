@@ -13,11 +13,8 @@ import {
 import {
   ALL_INSURANCE_OPTIONS, LIFE_INSURANCE_OPTIONS, NON_LIFE_INSURANCE_OPTIONS,
   CONTRACT_STATUS_OPTIONS, EMPLOYEE_STATUS_OPTIONS, PAYMENT_CYCLE_OPTIONS,
-  INSURANCE_NAME_MAP,
 } from '../../../../constants/options';
 import { exportToExcel, exportToCsv, flattenColumns } from '../../../../utils/exportUtils';
-
-const DATA_SOURCE = 'bonsa';
 
 const ORG_LEVEL_OPTIONS = [
   { label: '사업단', value: '사업단' },
@@ -41,6 +38,16 @@ const INSURER_TYPE_OPTIONS = [
   { label: '손보', value: '손보' },
 ];
 
+/** orgLevel → 백엔드 storeLevel 매핑 */
+const ORG_LEVEL_STORE_MAP: Record<string, number> = {
+  '사업단': 1,
+  '본부': 2,
+  '지점': 4,
+  '센터': 5,
+  '팀': 6,
+  'FC': 7,
+};
+
 /** txt 기준 조직 컬럼: 조직, 사업단, 본부, 지점, 센터(팀), 팀, 사원코드, 사원명 */
 const ALL_ORG_COLS = [
   { key: 'orgName', label: '조직', level: '*' },
@@ -53,7 +60,7 @@ const ALL_ORG_COLS = [
   { key: 'employeeName', label: '사원명', level: 'FC' },
 ];
 
-/** txt 기준 생보 보험사 표시 순서 */
+/** txt 기준 생보 보험사 표시 순서 (23개, 하나생명 포함) */
 const LIFE_ISR_ORDER = [
   'ISR107', 'ISR106', 'ISR102', 'ISR103', 'ISR111', 'ISR108', 'ISR101',
   'ISR105', 'ISR112', 'ISR109', 'ISR104', 'ISR114', 'ISR110', 'ISR116',
@@ -66,69 +73,21 @@ const NON_LIFE_ISR_ORDER = [
   'ISR203', 'ISR209', 'ISR204', 'ISR212', 'ISR213', 'ISR211',
 ];
 
-/** storeLevel → orgLevel 매핑 */
-const STORE_LEVEL_TO_ORG: Record<number, string> = {
-  1: '사업단', 2: '본부', 4: '지점', 5: '센터', 7: 'FC',
+const INSURANCE_COMPANY_NAMES: Record<string, string> = {
+  ISR101: '교보생명', ISR102: 'DB생명', ISR103: '동양생명', ISR104: '흥국생명',
+  ISR105: 'KDB생명', ISR106: '미래에셋생명', ISR107: '한화생명', ISR108: '삼성생명',
+  ISR109: 'AIA생명', ISR110: 'ABL생명', ISR111: '(구)신한생명', ISR112: '메트라이프',
+  ISR113: 'iM라이프', ISR114: '라이나생명', ISR116: 'NH생명', ISR117: '푸본현대생명',
+  ISR118: '신한라이프', ISR119: 'KB생명', ISR120: '처브라이프생명', ISR121: '푸르덴셜생명',
+  ISR122: 'IBK연금', ISR124: '카디프생명', ISR126: '하나생명',
+  ISR201: 'KB손보', ISR202: 'DB손보', ISR203: 'MG손보', ISR204: 'AIG손보',
+  ISR205: '메리츠화재', ISR206: '한화손보', ISR207: '현대해상', ISR208: '흥국화재',
+  ISR209: '롯데손보', ISR210: '삼성화재', ISR211: '하나손보', ISR212: '농협손보',
+  ISR213: '라이나손보',
 };
-
-/** orgLevel → storeLevel 매핑 */
-const ORG_TO_STORE_LEVEL: Record<string, number> = {
-  '사업단': 1, '본부': 2, '지점': 4, '센터': 5, '팀': 5, 'FC': 7,
-};
-
-/** 서버 응답 행 → 프론트 flat row 변환 */
-function flattenServerRow(row: any): Record<string, any> {
-  const level = row.storeLevel as number;
-  const orgType = STORE_LEVEL_TO_ORG[level] || '';
-
-  // orgName: FC면 사원명, 아니면 해당 조직레벨 명
-  let orgName = '';
-  if (level === 7) orgName = row.employeeName || '';
-  else if (level === 5) orgName = row.centerName || '';
-  else if (level === 4) orgName = row.branchName || '';
-  else if (level === 2) orgName = row.headquartersName || '';
-  else if (level === 1) orgName = row.businessUnit || '';
-
-  const flat: Record<string, any> = {
-    storeLevel: level,
-    orgType,
-    orgName,
-    businessUnit: row.businessUnit || '',
-    headquartersName: row.headquartersName || '',
-    branchName: row.branchName || '',
-    centerName: row.centerName || '',
-    teamName: row.centerName || '', // 팀=센터 in current data
-    employeeCode: level === 7 ? (row.employeeCode || '') : '',
-    employeeName: level === 7 ? (row.employeeName || '') : '',
-    totalCount: row.totalCount || 0,
-    totalMonthlyPremium: row.totalMonthlyPremium || 0,
-    totalFirstPremium: row.totalFirstPremium || 0,
-    totalConverted: row.totalConverted || 0,
-    lifeCount: row.lifeCount || 0,
-    lifeMonthlyPremium: row.lifeMonthlyPremium || 0,
-    lifeFirstPremium: row.lifeFirstPremium || 0,
-    lifeConverted: row.lifeConverted || 0,
-    nonLifeCount: row.nonLifeCount || 0,
-    nonLifeMonthlyPremium: row.nonLifeMonthlyPremium || 0,
-    nonLifeFirstPremium: row.nonLifeFirstPremium || 0,
-    nonLifeConverted: row.nonLifeConverted || 0,
-  };
-
-  // Flatten insuranceData map into isr_${code}_* columns
-  if (row.insuranceData) {
-    for (const [code, data] of Object.entries(row.insuranceData)) {
-      const d = data as any;
-      flat[`isr_${code}_count`] = d.count || 0;
-      flat[`isr_${code}_monthlyPremium`] = d.monthlyPremium || 0;
-      flat[`isr_${code}_firstPremium`] = d.firstPremium || 0;
-      flat[`isr_${code}_converted`] = d.converted || 0;
-    }
-  }
-
-  return flat;
-}
 
 export default function InsuranceStatus() {
+  const [rawData, setRawData] = useState<any[]>([]);
   const [flatData, setFlatData] = useState<any[]>([]);
 
   // Filter states
@@ -152,16 +111,17 @@ export default function InsuranceStatus() {
   const [employeeName, setEmployeeName] = useState('');
   const [employeeDialogOpen, setEmployeeDialogOpen] = useState(false);
   const [includeSubOrg, setIncludeSubOrg] = useState(false);
+
   const [hideEmptyColumns, setHideEmptyColumns] = useState(true);
 
   /** 손보 보험사인지 판별 */
   const isNonLife = (code: string) => code.startsWith('ISR2');
 
-  /** 보험사 코드 배열 → 컬럼 정의 */
+  /** 보험사 코드 배열 → 컬럼 정의 (손보는 4번째 메트릭 "수정보험료") */
   const buildIsrColumns = (codes: string[]) =>
     codes.map((code) => ({
       key: `isr_${code}`,
-      label: INSURANCE_NAME_MAP[code] || code,
+      label: INSURANCE_COMPANY_NAMES[code] || code,
       children: [
         { key: `isr_${code}_count`, label: '건수', width: 45, align: 'right' as const },
         { key: `isr_${code}_monthlyPremium`, label: '월납화보험료', width: 80, align: 'right' as const },
@@ -170,6 +130,7 @@ export default function InsuranceStatus() {
       ],
     }));
 
+  // 보험사 필터에 따라 컬럼 구성 (합계 + 개별 보험사)
   const isrColumns = useMemo(() => {
     const filterCodes = (codes: string[]) => {
       if (!hideEmptyColumns || flatData.length === 0) return codes;
@@ -185,6 +146,7 @@ export default function InsuranceStatus() {
     const result: any[] = [];
 
     if (insurerType === '' || insurerType === '전체') {
+      // 전체: 실적합계 + 생보합계 + 생보회사 + 손보합계 + 손보회사
       result.push({
         key: 'totalSummary', label: '생손보 장기 실적합계',
         children: [
@@ -215,6 +177,7 @@ export default function InsuranceStatus() {
       });
       result.push(...buildIsrColumns(filterCodes(NON_LIFE_ISR_ORDER)));
     } else if (insurerType === '생보') {
+      // 생보: 생보합계 + 생보회사
       result.push({
         key: 'lifeSummary', label: '생보합계',
         children: [
@@ -226,6 +189,7 @@ export default function InsuranceStatus() {
       });
       result.push(...buildIsrColumns(filterCodes(LIFE_ISR_ORDER)));
     } else if (insurerType === '손보') {
+      // 손보: 손보합계 + 손보회사
       result.push({
         key: 'nonLifeSummary', label: '손보합계',
         children: [
@@ -241,6 +205,7 @@ export default function InsuranceStatus() {
     return result;
   }, [insurerType, hideEmptyColumns, flatData]);
 
+  // orgLevel에 따라 동적 조직 컬럼 + 합계/보험사 컬럼 (isrColumns에 합계 포함)
   const columns = useMemo(() => {
     const orgCols: any[] = [];
     for (const oc of ALL_ORG_COLS) {
@@ -251,51 +216,77 @@ export default function InsuranceStatus() {
       orgCols.push({ key: oc.key, label: oc.label, width: oc.key === 'employeeCode' ? 80 : 90 });
       if (oc.level === orgLevel && oc.key !== 'employeeCode') break;
     }
+
     return [...orgCols, ...isrColumns];
   }, [isrColumns, orgLevel]);
 
+  // orgLevel에 따라 해당 storeLevel만 표시
+  const filteredData = useMemo(() => {
+    const targetLevel = ORG_LEVEL_STORE_MAP[orgLevel];
+    if (!targetLevel) return flatData;
+    return flatData.filter((row) => row.storeLevel === targetLevel);
+  }, [flatData, orgLevel]);
+
   const fetchData = async () => {
     try {
-      const targetLevel = ORG_TO_STORE_LEVEL[orgLevel] ?? 1;
-      const res = await statsApi.getInsuranceStatusAggregated({
+      const res = await statsApi.getInsuranceStatus({
         storeCode: getStoreCode(orgValues),
+        org: orgValues.filter(Boolean).join(',') || undefined,
         contractDateFrom: startDate || undefined,
         contractDateTo: endDate || undefined,
         insurerCode: insurerCode || undefined,
         insurerType: insurerType || undefined,
+        orgLevel: orgLevel || undefined,
         contractStatus: contractStatus || undefined,
+        employmentType: employmentType || undefined,
         paymentMethod: paymentMethod || undefined,
         productType: productType || undefined,
         employeeCode: employeeCode || undefined,
-        employmentType: employmentType || undefined,
-        dataSource: DATA_SOURCE,
+        includeSubOrg: includeSubOrg ? 'Y' : undefined,
+        dataSource: 'bonsa',
       });
-      const aggregatedRows: any[] = Array.isArray(res.data) ? res.data : [];
-      // Filter to selected orgLevel and flatten
-      const rows = aggregatedRows
-        .filter((row) => row.storeLevel === targetLevel)
-        .map(flattenServerRow);
-      // Sort: 사업단 > 본부 > orgName
-      rows.sort((a, b) =>
-        (a.businessUnit || '').localeCompare(b.businessUnit || '') ||
-        (a.headquartersName || '').localeCompare(b.headquartersName || '') ||
-        (a.orgName || '').localeCompare(b.orgName || '')
-      );
-      setFlatData(rows);
+      const list = res.data?.content || res.data || [];
+      setRawData(list);
+
+      const flat = list.map((row: any) => {
+        const base = { ...row };
+        // orgName: storeLevel에 따라 해당 레벨 조직명 표시
+        const sl = row.storeLevel;
+        if (sl === 7) base.orgName = row.employeeName || '';
+        else if (sl === 6) base.orgName = row.teamName || '';
+        else if (sl === 5) base.orgName = row.centerName || '';
+        else if (sl === 4) base.orgName = row.branchName || '';
+        else if (sl === 2) base.orgName = row.headquartersName || '';
+        else if (sl === 1) base.orgName = row.businessUnit || '';
+        else base.orgName = '';
+        // 보험사별 데이터 플래튼
+        if (row.insuranceData) {
+          Object.entries(row.insuranceData).forEach(([code, metrics]: [string, any]) => {
+            base[`isr_${code}_count`] = metrics?.count;
+            base[`isr_${code}_monthlyPremium`] = metrics?.monthlyPremium;
+            base[`isr_${code}_firstPremium`] = metrics?.firstPremium;
+            base[`isr_${code}_converted`] = metrics?.converted;
+          });
+        }
+        return base;
+      });
+      setFlatData(flat);
     } catch (error) {
       console.error('Failed to fetch insurance status:', error);
     }
   };
 
-  const handleSearch = () => { fetchData(); };
+  const handleSearch = () => {
+    fetchData();
+  };
 
   const handleCsvDownload = () => {
     const flatCols = flattenColumns(columns);
-    exportToCsv(flatData, flatCols, '보험사별현황');
+    exportToCsv(filteredData, flatCols, '보험사별현황');
   };
   const handleExcelDownload = () => {
     const flatCols = flattenColumns(columns);
-    exportToExcel(flatData, flatCols, '보험사별현황');
+    exportToExcel(filteredData, flatCols, '보험사별현황');
   };
 
   return (
@@ -338,7 +329,7 @@ export default function InsuranceStatus() {
 
       <p className="warning-text">※ 통계관리 메뉴 "월납화보험료" 일시납 합산제외 적용</p>
 
-      <DataTable columns={columns} data={flatData} title="보험사별현황" totalCount={flatData.length} />
+      <DataTable columns={columns} data={filteredData} title="보험사별현황" totalCount={filteredData.length} />
 
       <EmployeeSearchDialog
         open={employeeDialogOpen}

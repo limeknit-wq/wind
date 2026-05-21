@@ -7,14 +7,11 @@ import DataTable from '../../../../components/shared/DataTable';
 import { OrgFilter, MonthFilter, RadioFilter, getStoreCode } from '../../../../components/shared/FilterField';
 import { exportToExcel, exportToCsv, flattenColumns } from '../../../../utils/exportUtils';
 
-const DATA_SOURCE = 'bonsa';
-
 const RANKING_CONDITION_OPTIONS = [
   { label: '건수', value: '건수' },
   { label: '월초보험료', value: '월초보험료' },
 ];
 
-/* ── 테이블 컬럼 ── */
 const rankingColumns = [
   { key: 'rank', label: '순위', width: 50, align: 'center' as const },
   { key: 'insuranceCompanyName', label: '보험사명', width: 110 },
@@ -63,56 +60,29 @@ const personRankColumns = [
   { key: 'shareRate', label: '점유율', width: 70, align: 'right' as const },
 ];
 
-/* ── 서버 ISR 행 → 프론트 테이블 행 변환 ── */
-function toIsrTableRows(isrRows: any[], category: string, rankingCondition: string) {
-  const filtered = isrRows.filter((r: any) => r.category === category);
-  const sortKey = rankingCondition === '건수' ? 'currentCount' : 'currentFirstPremium';
-  const sorted = [...filtered].sort((a, b) => (b[sortKey] || 0) - (a[sortKey] || 0));
-
-  const rows = sorted.map((r: any, i: number) => ({
-    rank: i + 1,
-    insuranceCompanyName: r.insurerName || r.insurerCode || '',
-    contractCount: r.currentCount || 0,
-    monthlyPremium: r.currentMonthlyPremium || 0,
-    firstPremium: r.currentFirstPremium || 0,
-    shareRate: r.shareRate != null ? Number(r.shareRate).toFixed(1) : '0.0',
-    prevContractCount: r.prevCount || 0,
-    prevMonthlyPremium: r.prevMonthlyPremium || 0,
-    prevFirstPremium: r.prevFirstPremium || 0,
-    countChange: r.diffCount || 0,
-    monthlyPremiumChange: r.diffMonthlyPremium || 0,
-    firstPremiumChange: r.diffFirstPremium || 0,
-  }));
-
-  const summary = {
+function buildSummaryRow(label: string, rows: any[]) {
+  return {
     rank: 0,
-    insuranceCompanyName: category === '생보' ? '생보합계' : '손보합계',
-    contractCount: rows.reduce((s, r) => s + r.contractCount, 0),
-    monthlyPremium: rows.reduce((s, r) => s + r.monthlyPremium, 0),
-    firstPremium: rows.reduce((s, r) => s + r.firstPremium, 0),
+    insuranceCompanyName: label,
+    contractCount: rows.reduce((s, r) => s + (r.contractCount || 0), 0),
+    monthlyPremium: rows.reduce((s, r) => s + (r.monthlyPremium || 0), 0),
+    firstPremium: rows.reduce((s, r) => s + (r.firstPremium || 0), 0),
     shareRate: '',
-    prevContractCount: rows.reduce((s, r) => s + r.prevContractCount, 0),
-    prevMonthlyPremium: rows.reduce((s, r) => s + r.prevMonthlyPremium, 0),
-    prevFirstPremium: rows.reduce((s, r) => s + r.prevFirstPremium, 0),
-    countChange: rows.reduce((s, r) => s + r.countChange, 0),
-    monthlyPremiumChange: rows.reduce((s, r) => s + r.monthlyPremiumChange, 0),
-    firstPremiumChange: rows.reduce((s, r) => s + r.firstPremiumChange, 0),
+    prevContractCount: rows.reduce((s, r) => s + (r.prevContractCount || 0), 0),
+    prevMonthlyPremium: rows.reduce((s, r) => s + (r.prevMonthlyPremium || 0), 0),
+    prevFirstPremium: rows.reduce((s, r) => s + (r.prevFirstPremium || 0), 0),
+    countChange: rows.reduce((s, r) => s + (r.countChange || 0), 0),
+    monthlyPremiumChange: rows.reduce((s, r) => s + (r.monthlyPremiumChange || 0), 0),
+    firstPremiumChange: rows.reduce((s, r) => s + (r.firstPremiumChange || 0), 0),
   };
-  return [summary, ...rows];
-}
-
-/* ── 조직/인별 행에 순위+contractCount 매핑 ── */
-function mapRankingRows(rows: any[]) {
-  return rows.map((r: any, i: number) => ({
-    ...r,
-    rank: i + 1,
-    contractCount: r.count || 0,
-    shareRate: r.shareRate != null ? Number(r.shareRate).toFixed(1) : '0.0',
-  }));
 }
 
 export default function InsuranceRank() {
-  const [serverResult, setServerResult] = useState<any>(null);
+  const [data, setData] = useState<any[]>([]);
+  const [lifeOrgRanking, setLifeOrgRanking] = useState<any[]>([]);
+  const [lifePersonRanking, setLifePersonRanking] = useState<any[]>([]);
+  const [nonLifeOrgRanking, setNonLifeOrgRanking] = useState<any[]>([]);
+  const [nonLifePersonRanking, setNonLifePersonRanking] = useState<any[]>([]);
   const [orgValues, setOrgValues] = useState<string[]>(['0000000010', '', '', '', '']);
   const now = new Date();
   const [performanceMonth, setPerformanceMonth] = useState(`${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`);
@@ -120,31 +90,36 @@ export default function InsuranceRank() {
 
   const fetchData = async () => {
     try {
-      const res = await statsApi.getInsuranceRankingAggregated({
+      const res = await statsApi.getInsuranceRanking({
         storeCode: getStoreCode(orgValues),
         performanceMonth: performanceMonth?.replace('-', '') || undefined,
-        dataSource: DATA_SOURCE,
         rankingType: rankingCondition || undefined,
+        dataSource: 'bonsa',
       });
-      const data = Array.isArray(res.data) && res.data.length > 0 ? res.data[0] : null;
-      setServerResult(data);
+      const d = res.data as any;
+      const list = Array.isArray(d) ? d : Array.isArray(d?.content) ? d.content : [];
+      setData(list);
+      setLifeOrgRanking(Array.isArray(d?.lifeOrgRanking) ? d.lifeOrgRanking : []);
+      setLifePersonRanking(Array.isArray(d?.lifePersonRanking) ? d.lifePersonRanking : []);
+      setNonLifeOrgRanking(Array.isArray(d?.nonLifeOrgRanking) ? d.nonLifeOrgRanking : []);
+      setNonLifePersonRanking(Array.isArray(d?.nonLifePersonRanking) ? d.nonLifePersonRanking : []);
     } catch (error) {
       console.error('Failed to fetch insurance ranking:', error);
     }
   };
 
-  const { lifeData, nonLifeData, lifeOrgRanking, lifePersonRanking, nonLifeOrgRanking, nonLifePersonRanking } = useMemo(() => {
-    if (!serverResult) return { lifeData: [], nonLifeData: [], lifeOrgRanking: [], lifePersonRanking: [], nonLifeOrgRanking: [], nonLifePersonRanking: [] };
-    const isrRows = serverResult.insuranceRanking || [];
+  const { lifeData, nonLifeData } = useMemo(() => {
+    const life = data.filter((r) => (r.insuranceCompanyCode || '').startsWith('ISR1'));
+    const nonLife = data.filter((r) => (r.insuranceCompanyCode || '').startsWith('ISR2'));
+
+    const lifeSummary = buildSummaryRow('생보합계', life);
+    const nonLifeSummary = buildSummaryRow('손보합계', nonLife);
+
     return {
-      lifeData: toIsrTableRows(isrRows, '생보', rankingCondition),
-      nonLifeData: toIsrTableRows(isrRows, '손보', rankingCondition),
-      lifeOrgRanking: mapRankingRows(serverResult.lifeOrgRanking || []),
-      lifePersonRanking: mapRankingRows(serverResult.lifePersonRanking || []),
-      nonLifeOrgRanking: mapRankingRows(serverResult.nonLifeOrgRanking || []),
-      nonLifePersonRanking: mapRankingRows(serverResult.nonLifePersonRanking || []),
+      lifeData: [lifeSummary, ...life],
+      nonLifeData: [nonLifeSummary, ...nonLife],
     };
-  }, [serverResult, rankingCondition]);
+  }, [data]);
 
   const handleCsvDownload = () => {
     const flatCols = flattenColumns(rankingColumns);

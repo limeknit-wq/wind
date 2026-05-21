@@ -13,9 +13,6 @@ import {
   CONTRACT_STATUS_OPTIONS, EMPLOYEE_STATUS_OPTIONS,
 } from '../../../../constants/options';
 import { exportToExcel, exportToCsv, flattenColumns } from '../../../../utils/exportUtils';
-import type { PerformanceSummaryRow } from '../../../../types';
-
-const DATA_SOURCE = 'saeobdan';
 
 const ORG_LEVEL_OPTIONS = [
   { label: '사업단', value: '사업단' },
@@ -39,20 +36,30 @@ const INSURER_TYPE_OPTIONS = [
   { label: '손보', value: '손보' },
 ];
 
+/** orgLevel → 백엔드 storeLevel 매핑 */
+const ORG_LEVEL_STORE_MAP: Record<string, number> = {
+  '사업단': 1,
+  '본부': 2,
+  '지점': 4,
+  '센터': 5,
+  '팀': 6,
+  'FC': 99,
+};
+
 /** orgLevel에 따라 표시할 조직 컬럼 정의 */
 const ALL_ORG_COLS = [
-  { key: 'buName', label: '사업단', level: '사업단' },
-  { key: 'hqName', label: '본부', level: '본부' },
-  { key: 'brName', label: '지점', level: '지점' },
-  { key: 'ctName', label: '센터(팀)', level: '센터' },
-  { key: 'tmName', label: '팀', level: '팀' },
+  { key: 'businessUnit', label: '사업단', level: '사업단' },
+  { key: 'headquartersName', label: '본부', level: '본부' },
+  { key: 'branchName', label: '지점', level: '지점' },
+  { key: 'centerName', label: '센터(팀)', level: '센터' },
+  { key: 'teamName', label: '팀', level: '팀' },
   { key: 'employeeName', label: '사원', level: 'FC' },
 ];
 
 /** 보험료 컬럼 정의 (3단계 계층 헤더) */
 const INSURANCE_COLUMNS = [
   {
-    key: 'headCountGroup', label: '재적 및 가동',
+    key: 'headCount', label: '재적 및 가동',
     children: [
       { key: 'headCountTotal', label: '인원', width: 55, align: 'right' as const },
       { key: 'headCountActive', label: '가동', width: 55, align: 'right' as const },
@@ -71,6 +78,21 @@ const INSURANCE_COLUMNS = [
           { key: 'lifeMonthlyInsurance', label: '월납보험료', width: 85, align: 'right' as const },
         ],
       },
+      {
+        key: 'lifeDetail', label: '보종(장기)',
+        children: [
+          { key: 'lifeWholeLife', label: '종신', width: 65, align: 'right' as const },
+          { key: 'lifeProtection', label: '보장', width: 65, align: 'right' as const },
+          { key: 'lifeCi', label: 'CI', width: 55, align: 'right' as const },
+          { key: 'lifeExecutive', label: '경영인정기', width: 75, align: 'right' as const },
+          { key: 'lifeTerm', label: '정기', width: 55, align: 'right' as const },
+          { key: 'lifeAnnuity', label: '연금', width: 55, align: 'right' as const },
+          { key: 'lifeAnnuitySavings', label: '연금저축', width: 65, align: 'right' as const },
+          { key: 'lifeVariableWholeLife', label: '변액종신', width: 65, align: 'right' as const },
+          { key: 'lifeVul', label: 'VUL', width: 55, align: 'right' as const },
+          { key: 'lifeVa', label: 'VA', width: 55, align: 'right' as const },
+        ],
+      },
     ],
   },
   {
@@ -83,6 +105,15 @@ const INSURANCE_COLUMNS = [
           { key: 'nonLifeMonthlyPremium', label: '월납화보험료', width: 85, align: 'right' as const },
           { key: 'nonLifeFirstPremium', label: '초회보험료', width: 85, align: 'right' as const },
           { key: 'nonLifeMonthlyInsurance', label: '월납보험료', width: 85, align: 'right' as const },
+        ],
+      },
+      {
+        key: 'nonLifeDetail', label: '보종(장기)',
+        children: [
+          { key: 'nonLifeProtection', label: '보장', width: 65, align: 'right' as const },
+          { key: 'nonLifeAnnuity', label: '연금', width: 55, align: 'right' as const },
+          { key: 'nonLifeProperty', label: '재물', width: 55, align: 'right' as const },
+          { key: 'nonLifeSavings', label: '저축', width: 55, align: 'right' as const },
         ],
       },
       {
@@ -103,22 +134,14 @@ const INSURANCE_COLUMNS = [
   },
 ];
 
-function getCurrentMonthRange() {
-  const now = new Date();
-  const start = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`;
-  const end = new Date(now.getFullYear(), now.getMonth() + 1, 0);
-  const endStr = `${end.getFullYear()}-${String(end.getMonth() + 1).padStart(2, '0')}-${String(end.getDate()).padStart(2, '0')}`;
-  return { start, end: endStr };
-}
-
 export default function PerformanceSummary() {
-  const [data, setData] = useState<PerformanceSummaryRow[]>([]);
+  const [data, setData] = useState<any[]>([]);
 
   // Filter states
   const [orgValues, setOrgValues] = useState<string[]>(['', '', '', '', '']);
-  const { start: _ds, end: _de } = getCurrentMonthRange();
-  const [startDate, setStartDate] = useState(_ds);
-  const [endDate, setEndDate] = useState(_de);
+  const _now = new Date();
+  const [startDate, setStartDate] = useState(`${_now.getFullYear()}-${String(_now.getMonth() + 1).padStart(2, '0')}-01`);
+  const [endDate, setEndDate] = useState(() => { const d = new Date(_now.getFullYear(), _now.getMonth() + 1, 0); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; });
   const [orgLevel, setOrgLevel] = useState('사업단');
   const [contractStatus, setContractStatus] = useState('');
   const [employmentType, setEmploymentType] = useState('');
@@ -145,16 +168,28 @@ export default function PerformanceSummary() {
     return [...orgCols, ...INSURANCE_COLUMNS];
   }, [orgLevel]);
 
+  // orgLevel에 따라 해당 storeLevel만 표시
+  const filteredData = useMemo(() => {
+    const targetLevel = ORG_LEVEL_STORE_MAP[orgLevel];
+    if (!targetLevel) return data;
+    return data.filter((row) => row.storeLevel === targetLevel);
+  }, [data, orgLevel]);
+
+  const extractList = (data: any): any[] => {
+    if (Array.isArray(data)) return data;
+    if (data?.content && Array.isArray(data.content)) return data.content;
+    return [];
+  };
+
   const fetchData = async () => {
     try {
-      const sc = getStoreCode(orgValues);
       const res = await statsApi.getPerformanceSummary({
-        storeCode: sc,
+        storeCode: getStoreCode(orgValues),
         contractDateFrom: startDate || undefined,
         contractDateTo: endDate || undefined,
         insurerCode: insurerCode || undefined,
         insurerType: insurerType || undefined,
-        orgLevel,
+        orgLevel: orgLevel || undefined,
         contractStatus: contractStatus || undefined,
         employmentType: employmentType || undefined,
         productType: productType || undefined,
@@ -162,18 +197,27 @@ export default function PerformanceSummary() {
         employeeCode: employeeCode || undefined,
         employeeName: employeeName || undefined,
         includeSubOrg: includeSubOrg ? 'Y' : undefined,
-        dataSource: DATA_SOURCE,
+        dataSource: 'saeobdan',
       });
-      const list = Array.isArray(res.data) ? res.data : [];
+      const list = extractList(res.data);
       setData(list);
     } catch (error) {
       console.error('Failed to fetch performance summary:', error);
     }
   };
 
-  const handleSearch = () => { fetchData(); };
-  const handleCsvDownload = () => { exportToCsv(data, flattenColumns(columns), '업적총괄'); };
-  const handleExcelDownload = () => { exportToExcel(data, flattenColumns(columns), '업적총괄'); };
+  const handleSearch = () => {
+    fetchData();
+  };
+
+  const handleCsvDownload = () => {
+    const flatCols = flattenColumns(columns);
+    exportToCsv(filteredData, flatCols, '업적총괄');
+  };
+  const handleExcelDownload = () => {
+    const flatCols = flattenColumns(columns);
+    exportToExcel(filteredData, flatCols, '업적총괄');
+  };
 
   return (
     <div className="page-content">
@@ -209,7 +253,7 @@ export default function PerformanceSummary() {
 
       <p className="warning-text">※ 통계관리 메뉴 "월납화보험료" 일시납 합산제외 적용</p>
 
-      <DataTable columns={columns} data={data} title="업적총괄" totalCount={data.length} />
+      <DataTable columns={columns} data={filteredData} title="업적총괄" totalCount={filteredData.length} />
     </div>
   );
 }
