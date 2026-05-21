@@ -7,6 +7,7 @@ import type {
   InsuranceRanking,
   MonthlyPerformance,
   PerformanceSummary,
+  PerformanceSummaryRow,
 } from '../types';
 
 export const statsApi = {
@@ -56,6 +57,20 @@ export const statsApi = {
     dataSource?: string;
   }) => apiClient.get<InsuranceStatus[]>('/v1/stats/insurance-status', { params }),
 
+  /** 보험사별 현황 — ContractService 위임, 집계는 프론트에서 처리 */
+  getInsuranceStatusContracts: (params?: {
+    storeCode?: string;
+    contractDateFrom?: string;
+    contractDateTo?: string;
+    insurerCode?: string;
+    insurerType?: string;
+    contractStatus?: string;
+    paymentMethod?: string;
+    productType?: string;
+    employeeCode?: string;
+    dataSource?: string;
+  }) => apiClient.get<ContractMaster[]>('/v1/stats/insurance-status/contracts', { params }),
+
   // ── 부서별 순위 (Department Ranking) ──
 
   /** 부서별 순위 */
@@ -72,6 +87,19 @@ export const statsApi = {
     productType?: string;
     dataSource?: string;
   }) => apiClient.get<DeptRanking[]>('/v1/stats/dept-ranking', { params }),
+
+  /** 부서별 업적순위 — ContractService 위임, 집계는 프론트에서 처리 */
+  getDeptRankingContracts: (params?: {
+    storeCode?: string;
+    contractDateFrom?: string;
+    contractDateTo?: string;
+    insurerCode?: string;
+    insurerType?: string;
+    contractStatus?: string;
+    paymentMethod?: string;
+    productType?: string;
+    dataSource?: string;
+  }) => apiClient.get<ContractMaster[]>('/v1/stats/dept-ranking/contracts', { params }),
 
   // ── 보험사별 순위 (Insurance Ranking) ──
 
@@ -113,7 +141,7 @@ export const statsApi = {
 
   // ── 업적총괄 (Performance Summary) ──
 
-  /** 업적총괄 - ContractService 위임, 집계는 프론트 */
+  /** 업적총괄 - 서버 집계 (계약+재적사원 → 조직별 집계 행) */
   getPerformanceSummary: (params?: {
     storeCode?: string;
     contractDateFrom?: string;
@@ -129,12 +157,13 @@ export const statsApi = {
     employeeName?: string;
     includeSubOrg?: string;
     dataSource?: string;
-  }) => apiClient.get<ContractMaster[]>('/v1/stats/performance-summary', { params }),
+  }) => apiClient.get<PerformanceSummaryRow[]>('/v1/stats/performance-summary', { params }),
 
   // ── 조직 사원 목록 (재적인원 계산용) ──
 
-  /** 조직 소속 재직 사원 목록 (SY_마감_사원마스터 캐시) */
+  /** 조직 소속 재직 사원 목록 (SY_마감_사원마스터, performanceMonth 지정 시 해당 월도 DB 조회) */
   getOrgEmployees: (params?: {
     storeCode?: string;
+    performanceMonth?: string;
   }) => apiClient.get<{ employeeCode: string; employeeName: string; buName: string; hqName: string; brName: string; ctName: string; tmName: string }[]>('/v1/stats/org-employees', { params }),
 };

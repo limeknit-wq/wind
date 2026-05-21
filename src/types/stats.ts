@@ -170,6 +170,25 @@ export interface MonthlyPerformance {
   insuranceData?: Record<string, InsuranceMetrics>;
 }
 
+/** 업적총괄 서버 집계 행 */
+export interface PerformanceSummaryRow {
+  buName: string;
+  hqName: string;
+  brName: string;
+  ctName: string;
+  tmName: string;
+  storeName: string;
+  employeeCode?: string;
+  employeeName?: string;
+  headCountTotal: number;
+  headCountActive: number;
+  activeRate: string;
+  lifeCount: number; lifeMonthlyPremium: number; lifeFirstPremium: number; lifeMonthlyInsurance: number;
+  nonLifeCount: number; nonLifeMonthlyPremium: number; nonLifeFirstPremium: number; nonLifeMonthlyInsurance: number;
+  autoCount: number; autoPremium: number;
+  generalCount: number; generalPremium: number;
+}
+
 export interface PerformanceSummary {
   businessUnit?: string;
   headCountTotal?: number;
