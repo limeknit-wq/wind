@@ -367,6 +367,18 @@ orgStore.ts 트리 빌드 수정
   - 반드시 `!"Y".equals(e.getResignedYn()) && !"T".equals(e.getResignedYn())` 으로 양쪽 체크
   - Employee(사원마스터)는 'Y'/'N' 사용, SyClosingEmployeeMaster(마감사원마스터)는 'T'/'F' 사용
 
+### 업적총괄(PerformanceSummary) 재적인원 필터 규칙
+- **사원구분='영업사원'** 필터 필수 — MegaNet은 재적인원 계산 시 임직원(32명) 제외
+- MegaNet 저장 프로시저: `statics:Achievement_s` → `F_ORG_TopDown_과거시점조직연동` + `사원구분='영업사원'`
+- 구현: `StatsController.getPerformanceSummary()`에서 `empTypeFilter = "영업사원"` 전달
+
+### SY_마감_점포마스터 BFS 시작년월 필터
+- `SY_마감_점포마스터`에는 `시작년월` 컬럼이 있음 (entity field: `colUnnamed3`)
+- MegaNet의 `F_ORG_TopDown_과거시점조직연동`은 `점포마스터_시점별V` 뷰를 사용하여 `@기준년월 BETWEEN 시작년월 AND 종료년월` 조건 적용
+- 우리의 BFS에서도 `시작년월 <= 조회월도` 조건을 적용해야 미래 시점에 생성된 점포가 제외됨
+- 적용 위치: `SyClosingStoreMasterQdslRepository.searchStoreHierarchy()` + `ClosingDataCacheService.refresh()`
+- 예: 202201 조회 시 시작년월=202202인 점포 7개 제외 → 565점포 → 558점포 (MegaNet과 일치)
+
 ### MSSQL IN절 청크 사이즈 정책
 - **ContractService 계약마스터/GA 메인 쿼리**: `500` 청크 (대형 테이블 → MSSQL 옵티마이저가 인덱스 시크 선택)
 - **ContractClosingService 신계약마감 쿼리**: `2000` 청크 (500일 때 33.3s → 2000일 때 ~1s)

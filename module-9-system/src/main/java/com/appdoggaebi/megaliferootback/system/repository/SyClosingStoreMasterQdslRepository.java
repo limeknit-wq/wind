@@ -33,14 +33,23 @@ public class SyClosingStoreMasterQdslRepository {
                 .where(conditions).fetch();
     }
 
-    /** BFS용 경량 프로젝션 — (storeCode, directStoreCode, useYn)만 조회 */
+    /** BFS용 경량 프로젝션 — (storeCode, directStoreCode, useYn)만 조회.
+     *  시작년월 <= 업적년월 조건으로 미래 시점에 생성된 점포를 제외한다.
+     *  (MegaNet의 F_ORG_TopDown_과거시점조직연동 함수와 동일한 동작) */
     public List<String[]> searchStoreHierarchy(String performanceMonth) {
+        BooleanBuilder where = new BooleanBuilder()
+                .and(checkPerformanceMonth(performanceMonth));
+        // 시작년월이 조회 월도 이후인 점포는 해당 시점에 아직 미존재
+        if (performanceMonth != null) {
+            where.and(syClosingStoreMaster.colUnnamed3.isNull()
+                    .or(syClosingStoreMaster.colUnnamed3.loe(performanceMonth)));
+        }
         List<Tuple> tuples = queryFactory.select(
                         syClosingStoreMaster.storeCode,
                         syClosingStoreMaster.directStoreCode,
                         syClosingStoreMaster.useYn)
                 .from(syClosingStoreMaster)
-                .where(checkPerformanceMonth(performanceMonth))
+                .where(where)
                 .fetch();
         List<String[]> result = new ArrayList<>(tuples.size());
         for (Tuple t : tuples) {

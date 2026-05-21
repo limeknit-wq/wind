@@ -81,6 +81,38 @@ public class SyClosingEmployeeMasterQdslRepository {
                 .where(base).fetch();
     }
 
+    /** 월도 범위 + 직상점포 기반 엔티티 조회 (재적인원 계산용, 복수 월도 사원 반환) */
+    public List<SyClosingEmployeeMaster> searchByMonthRange(
+            String monthFrom, String monthTo,
+            Collection<String> directStoreCodes,
+            Boolean activeOnly) {
+        return searchByMonthRange(monthFrom, monthTo, directStoreCodes, activeOnly, null);
+    }
+
+    /** 월도 범위 + 직상점포 + 사원구분 기반 엔티티 조회 */
+    public List<SyClosingEmployeeMaster> searchByMonthRange(
+            String monthFrom, String monthTo,
+            Collection<String> directStoreCodes,
+            Boolean activeOnly,
+            String employeeType) {
+
+        BooleanBuilder base = new BooleanBuilder()
+                .and(syClosingEmployeeMaster.performanceMonth.between(monthFrom, monthTo))
+                .and(checkActive(activeOnly))
+                .and(checkEmployeeType(employeeType));
+
+        if (directStoreCodes != null && !directStoreCodes.isEmpty()) {
+            if (directStoreCodes.size() > CHUNK_SIZE) {
+                return chunkedSearch(base, new ArrayList<>(directStoreCodes),
+                        syClosingEmployeeMaster.directStoreCode);
+            }
+            base.and(checkDirectStoreCodes(directStoreCodes));
+        }
+
+        return queryFactory.selectFrom(syClosingEmployeeMaster)
+                .where(base).fetch();
+    }
+
     /** 사원코드만 프로젝션 조회 */
     public List<String> searchEmployeeCodes(
             String performanceMonth,
@@ -287,6 +319,12 @@ public class SyClosingEmployeeMasterQdslRepository {
     /** 수수료등급 = ? */
     private BooleanExpression checkCommissionGrade(Integer grade) {
         return grade != null ? syClosingEmployeeMaster.commissionGrade.eq(grade) : null;
+    }
+
+    /** 사원구분 = ? (영업사원/임직원) */
+    private BooleanExpression checkEmployeeType(String employeeType) {
+        return (employeeType != null && !employeeType.isEmpty())
+                ? syClosingEmployeeMaster.employeeType.eq(employeeType) : null;
     }
 
     /** 재직: 퇴직여부 NOT IN ('Y','T') OR IS NULL */

@@ -67,6 +67,10 @@ public class ClosingDataCacheService implements ClosingDataProvider {
         Map<String, SyClosingStoreMaster> newStoreMap = new HashMap<>(stores.size());
         Map<String, List<String>> newParentToChildren = new HashMap<>();
         for (SyClosingStoreMaster s : stores) {
+            // 시작년월이 업적년월 이후인 점포는 해당 시점에 아직 미존재 → BFS에서 제외
+            String startMonth = s.getColUnnamed3();
+            if (startMonth != null && startMonth.compareTo(month) > 0) continue;
+
             newStoreMap.put(s.getStoreCode(), s);
             if (s.getDirectStoreCode() != null && !s.getDirectStoreCode().equals(s.getStoreCode())) {
                 newParentToChildren.computeIfAbsent(s.getDirectStoreCode(), k -> new ArrayList<>())
@@ -238,6 +242,73 @@ public class ClosingDataCacheService implements ClosingDataProvider {
         // DB 조회 → BFS
         Map<String, List<String>> ptc = buildParentToChildrenMap(performanceMonth);
         return bfsFromMap(storeCode, ptc);
+    }
+
+    /**
+     * 특정 월도의 하위 조직 소속 재직 사원 엔티티 목록 (DB 조회).
+     * 재적인원 계산용 — 사원코드 + 조직정보(사업단명, 본부명 등) 포함.
+     */
+    public List<SyClosingEmployeeMaster> getOrgEmployeesForMonth(String storeCode, String performanceMonth) {
+        return getOrgEmployeesForMonth(storeCode, performanceMonth, null);
+    }
+
+    /**
+     * 특정 월도의 하위 조직 소속 재직 사원 엔티티 목록 (DB 조회).
+     * @param employeeType 사원구분 필터 (예: "영업사원") — null이면 전체
+     */
+    public List<SyClosingEmployeeMaster> getOrgEmployeesForMonth(String storeCode, String performanceMonth, String employeeType) {
+        if (storeCode == null || performanceMonth == null) return Collections.emptyList();
+        Set<String> storeCodes = getOrgStoreCodesForMonth(storeCode, performanceMonth);
+        if (storeCodes.isEmpty()) return Collections.emptyList();
+        List<SyClosingEmployeeMaster> result = closingEmployeeRepository.search(performanceMonth, storeCodes, null, true);
+        if (employeeType != null && !employeeType.isEmpty()) {
+            result = result.stream()
+                    .filter(e -> employeeType.equals(e.getEmployeeType()))
+                    .collect(java.util.stream.Collectors.toList());
+        }
+        return result;
+    }
+
+    /**
+     * 월도 범위의 하위 조직 소속 재직 사원 엔티티 목록 (DISTINCT by employeeCode).
+     * 복수 월도에 걸친 재적인원 계산용 — 1회 DB 쿼리 후 사원코드 기준 중복 제거.
+     * 동일 사원이 여러 월도에 존재하면 마지막 월도의 엔티티(최신 조직정보)를 사용.
+     */
+    public List<SyClosingEmployeeMaster> getOrgEmployeesForMonthRange(
+            String storeCode, String monthFrom, String monthTo) {
+        return getOrgEmployeesForMonthRange(storeCode, monthFrom, monthTo, null);
+    }
+
+    /**
+     * 월도 범위의 하위 조직 소속 재직 사원 엔티티 목록 (DISTINCT by employeeCode).
+     * @param employeeType 사원구분 필터 (예: "영업사원") — null이면 전체
+     */
+    public List<SyClosingEmployeeMaster> getOrgEmployeesForMonthRange(
+            String storeCode, String monthFrom, String monthTo, String employeeType) {
+        if (storeCode == null || monthFrom == null || monthTo == null) return Collections.emptyList();
+
+        // 전체 월도의 점포 계층 합집합 (조직 변경 반영)
+        Set<String> allDescendants = new HashSet<>();
+        List<String> months = generateMonthRange(monthFrom, monthTo);
+        for (String month : months) {
+            allDescendants.addAll(getOrgStoreCodesForMonth(storeCode, month));
+        }
+        if (allDescendants.isEmpty()) return Collections.emptyList();
+
+        // 1회 DB 쿼리: 월도 범위 + 점포 IN + 사원구분
+        List<SyClosingEmployeeMaster> all = closingEmployeeRepository
+                .searchByMonthRange(monthFrom, monthTo, allDescendants, true, employeeType);
+
+        // 사원코드 기준 DISTINCT (마지막 월도 = 최신 조직정보 우선)
+        Map<String, SyClosingEmployeeMaster> distinct = new LinkedHashMap<>();
+        for (SyClosingEmployeeMaster e : all) {
+            distinct.merge(e.getEmployeeCode(), e, (old, nw) ->
+                    nw.getPerformanceMonth().compareTo(old.getPerformanceMonth()) >= 0 ? nw : old);
+        }
+
+        log.info("[ClosingDataCache] getOrgEmployeesForMonthRange: {}-{}, 점포={}개, DB={}건, DISTINCT={}명, 사원구분={}",
+                monthFrom, monthTo, allDescendants.size(), all.size(), distinct.size(), employeeType);
+        return new ArrayList<>(distinct.values());
     }
 
     /**
