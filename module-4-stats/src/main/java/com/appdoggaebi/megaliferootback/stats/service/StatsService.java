@@ -2,9 +2,11 @@ package com.appdoggaebi.megaliferootback.stats.service;
 
 import com.appdoggaebi.megaliferootback.commission.domain.entity.CommissionDetailEmployee;
 import com.appdoggaebi.megaliferootback.system.service.ClosingDataCacheService;
+import com.appdoggaebi.megaliferootback.contract.domain.dto.Dto0_ContractMaster;
 import com.appdoggaebi.megaliferootback.contract.domain.entity.ContractMaster;
+import com.appdoggaebi.megaliferootback.contract.domain.response.ResponseContractMasterPage;
+import com.appdoggaebi.megaliferootback.contract.service.ContractService;
 import com.appdoggaebi.megaliferootback.stats.domain.dto.*;
-import com.appdoggaebi.megaliferootback.stats.domain.response.*;
 import com.appdoggaebi.megaliferootback.stats.repository.StatsQueryRepository;
 import com.appdoggaebi.megaliferootback.hr.domain.entity.Employee;
 import com.appdoggaebi.megaliferootback.hr.repository.EmployeeQdslRepository;
@@ -15,6 +17,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
+
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -29,6 +34,7 @@ public class StatsService {
     private final StatsQueryRepository statsQueryRepository;
     private final EmployeeQdslRepository employeeRepository;
     private final ClosingDataCacheService closingDataCacheService;
+    private final ContractService contractService;
 
     private static final int CHUNK_SIZE = 2000;
 
@@ -177,650 +183,249 @@ public class StatsService {
                 .count();
     }
 
-    // ========== Screen 3: 업적총괄 ==========
+    // ========== 업적총괄 (Controller에서 이관) ==========
+
+    // 메트릭 인덱스 상수
+    private static final int L_CNT = 0, L_MO = 1, L_FI = 2, L_MI = 3;
+    private static final int N_CNT = 4, N_MO = 5, N_FI = 6, N_MI = 7;
+    private static final int A_CNT = 8, A_PRM = 9, G_CNT = 10, G_PRM = 11;
+
+    /** 월납화보험료 계산 (Dto0_ContractMaster용) */
+    private long calcMonthlyPremiumDto(Dto0_ContractMaster c) {
+        long premium = c.getOriginalPremium() != null ? c.getOriginalPremium() : 0;
+        String cycle = c.getPaymentCycle() != null ? c.getPaymentCycle() : "";
+        int divisor = getPaymentCycleDivisor(cycle);
+        if (divisor == 0) return 0;
+        return Math.round((double) premium / divisor);
+    }
+
+    /** 계약 1건 → 메트릭 배열에 누적 */
+    private void addContractMetrics(long[] m, Dto0_ContractMaster c) {
+        String isr = c.getInsuranceCompanyCode() != null ? c.getInsuranceCompanyCode() : "";
+        String ct = c.getContractType() != null ? c.getContractType() : "";
+        long premium = c.getFirstPremium() != null ? c.getFirstPremium() : 0;
+        long monthlyP = calcMonthlyPremiumDto(c);
+        long monthlyIns = c.getMonthlyPremium() != null ? c.getMonthlyPremium() : 0;
+
+        if ("자동차".equals(ct)) {
+            m[A_CNT]++; m[A_PRM] += premium;
+        } else if ("일반".equals(ct)) {
+            m[G_CNT]++; m[G_PRM] += premium;
+        } else if (isr.startsWith("ISR1")) {
+            m[L_CNT]++; m[L_FI] += premium; m[L_MO] += monthlyP; m[L_MI] += monthlyIns;
+        } else if (isr.startsWith("ISR2")) {
+            m[N_CNT]++; m[N_FI] += premium; m[N_MO] += monthlyP; m[N_MI] += monthlyIns;
+        }
+    }
+
+    /** 메트릭 배열 합산 */
+    private void addArrays(long[] target, long[] source) {
+        for (int i = 0; i < target.length; i++) target[i] += source[i];
+    }
+
+    /** Map에 메트릭 필드 삽입 */
+    private void putMetrics(Map<String, Object> row, long[] m) {
+        row.put("lifeCount", m[L_CNT]); row.put("lifeMonthlyPremium", m[L_MO]);
+        row.put("lifeFirstPremium", m[L_FI]); row.put("lifeMonthlyInsurance", m[L_MI]);
+        row.put("nonLifeCount", m[N_CNT]); row.put("nonLifeMonthlyPremium", m[N_MO]);
+        row.put("nonLifeFirstPremium", m[N_FI]); row.put("nonLifeMonthlyInsurance", m[N_MI]);
+        row.put("autoCount", m[A_CNT]); row.put("autoPremium", m[A_PRM]);
+        row.put("generalCount", m[G_CNT]); row.put("generalPremium", m[G_PRM]);
+    }
+
+    /** 조직키 생성 — orgLevel에 따라 조직 계층 깊이 결정 */
+    private String empOrgKey(SyClosingEmployeeMaster e, String orgLevel) {
+        String bu = e.getBusinessUnitName() != null ? e.getBusinessUnitName() : "";
+        String hq = e.getHeadquartersName() != null ? e.getHeadquartersName() : "";
+        String br = e.getSubBranchName() != null ? e.getSubBranchName() : "";
+        String ct = e.getName() != null ? e.getName() : "";
+        String tm = e.getTeamName() != null ? e.getTeamName() : "";
+        switch (orgLevel) {
+            case "사업단": return bu.isEmpty() ? "(미분류)" : bu;
+            case "본부": return bu + "|" + (hq.isEmpty() ? "(미분류)" : hq);
+            case "지점": return bu + "|" + hq + "|" + (br.isEmpty() ? "(미분류)" : br);
+            case "센터": return bu + "|" + hq + "|" + br + "|" + (ct.isEmpty() ? "(미분류)" : ct);
+            case "팀": return bu + "|" + hq + "|" + br + "|" + ct + "|" + (tm.isEmpty() ? "(미분류)" : tm);
+            default: return bu.isEmpty() ? "(미분류)" : bu;
+        }
+    }
+
+    /** 조직그룹 — 재적/가동 Set + 메트릭 */
+    private static class OrgGroup {
+        final Set<String> total = new HashSet<>();
+        final Set<String> active = new HashSet<>();
+        final long[] metrics = new long[12];
+    }
+
+    private String str(Map<String, Object> m, String key) {
+        Object v = m.get(key);
+        return v != null ? v.toString() : "";
+    }
 
     /**
-     * 업적총괄 - CommissionDetailEmployee(수수료상세_사원) 기반, 조직 계층 트리 구조
-     * MegaNet TX: Achievement_s
-     * 데이터소스: CommissionDetailEmployee (FC + 계약일자 범위)
-     * 조직필터: getSnapshotEmpCodes + getOrgEmpCodesCurrent 합집합
-     * 그룹핑: employeeCode
+     * 업적총괄 — ContractService 기반 서버 집계 (Controller에서 이관)
      */
-    public List<Dto2_PerformanceOverview> getPerformanceSummary(String storeCode,
-                                                               String contractDateFrom, String contractDateTo,
-                                                               String insurerCode, String insurerType,
-                                                               String contractStatus, String paymentMethod,
-                                                               String productType, String employeeCode,
-                                                               String employeeName, String employmentType,
-                                                               String dataSource) {
-        log.debug("getPerformanceSummary - storeCode: {}, from: {}, to: {}, insurer: {}, insurerType: {}, " +
-                        "contractStatus: {}, paymentMethod: {}, productType: {}, employeeCode: {}, employeeName: {}, employmentType: {}",
-                storeCode, contractDateFrom, contractDateTo, insurerCode, insurerType,
-                contractStatus, paymentMethod, productType, employeeCode, employeeName, employmentType);
+    public List<Map<String, Object>> aggregatePerformanceSummaryFromContracts(
+            String storeCode, String contractDateFrom, String contractDateTo,
+            String insurerCode, String insurerType, String orgLevel,
+            String contractStatus, String employmentType, String productType,
+            String paymentMethod, String employeeCode, String employeeName,
+            String includeSubOrg, String dataSource) {
 
-        long t0 = System.currentTimeMillis();
-        String perfMonth = toPerformanceMonth(contractDateFrom);
-        if (perfMonth == null) return List.of();
-
-        String from = contractDateFrom != null ? contractDateFrom.replace("-", "") : null;
-        String to = contractDateTo != null ? contractDateTo.replace("-", "") : null;
-        // YYYYMM → YYYYMMDD 변환 (6자리면 01 / 말일 붙이기)
-        if (from != null && from.length() == 6) from = from + "01";
-        String toMonth = StringUtils.hasText(to) ? (to.length() == 6 ? to : to.substring(0, 6)) : perfMonth;
-        String toForContracts = calcLastDayOfMonth(toMonth);
-
-        // 1. 사원코드: 현재 캐시만 (인메모리, DB 0회)
-        Set<String> empCodes = getOrgEmpCodesCurrent(storeCode);
-
-        // allClosingMap: 조직 트리 구성용 — 캐시 기반 (DB 0회)
-        Map<String, SyClosingEmployeeMaster> allClosingMap = buildClosingEmpMap(perfMonth, empCodes);
-        long t2 = System.currentTimeMillis();
-        log.info("[PERF] empCodes: {}ms, {}명", t2 - t0,
-                empCodes != null ? empCodes.size() : 0);
-        // closingStores: 캐시 월도와 같으면 인메모리 캐시 사용 (DB 0회)
-        List<SyClosingStoreMaster> closingStores;
-        if (perfMonth.equals(closingDataCacheService.getLatestMonth())) {
-            closingStores = new ArrayList<>(closingDataCacheService.getStoreMap().values());
-        } else {
-            closingStores = statsQueryRepository.findClosingStores(perfMonth);
+        // --- 1. 계약 조회 ---
+        String resolvedInsurerCode = insurerCode;
+        if ((resolvedInsurerCode == null || resolvedInsurerCode.isEmpty()) && insurerType != null) {
+            if ("생보".equals(insurerType)) resolvedInsurerCode = "ISR1";
+            else if ("손보".equals(insurerType)) resolvedInsurerCode = "ISR2";
         }
-        log.info("getPerformanceSummary empCodes: {}, snapshotMap: {}, closingStores: {} (storeCode={}, month={})",
-                empCodes != null ? empCodes.size() : "null(전체)", allClosingMap.size(), closingStores.size(), storeCode, perfMonth);
+        boolean bonsa = !"saeobdan".equals(dataSource);
+        String managementMode = "1"; // 수금사원 기준 (MegaNet 동일)
+        String collectionEmpCode = employeeCode;
+        Pageable pageable = PageRequest.of(0, Integer.MAX_VALUE);
+        ResponseContractMasterPage resp = contractService.searchContractsResponse(
+                resolvedInsurerCode, null, contractDateFrom, contractDateTo,
+                contractStatus, null, null, null, collectionEmpCode,
+                productType, null, null, storeCode, null, null,
+                paymentMethod, null, null, managementMode, null, false, pageable);
 
-        // 2-3. 당월+전월 통합 쿼리 최적화
-        // skipPrev=false일 때 2번 DB 라운드트립 → 1번으로 합침
-        boolean skipPrev = StringUtils.hasText(insurerCode);
-        List<ContractMaster> currentCM;
-        List<CommissionDetailEmployee> currentDetails;
-        List<CommissionDetailEmployee> prevDetails;
-        Map<String, ContractMaster> contractMap = new HashMap<>();
+        List<Dto0_ContractMaster> contracts = resp.getContent() != null ? resp.getContent() : Collections.emptyList();
 
-        if (skipPrev) {
-            // 보험사코드 지정 시: 당월만 조회, 전월 skip (MegaNet SP 동일)
-            currentCM = statsQueryRepository.findContractsForPerformance(
-                    empCodes, from, toForContracts, insurerCode,
-                    insurerType, contractStatus, productType, paymentMethod, null);
-            currentDetails = convertCMtoCDE(currentCM, empCodes, dataSource);
-            prevDetails = Collections.emptyList();
+        // 사원명 필터 (수금사원 기준)
+        if (employeeName != null && !employeeName.isEmpty()) {
+            final String nameFilter = employeeName;
+            contracts = contracts.stream().filter(c -> {
+                String n = c.getCollectionEmployeeName();
+                return n != null && n.contains(nameFilter);
+            }).collect(Collectors.toList());
+        }
+
+        // --- 2. 재직 사원 조회 ---
+        String resolvedStore = (storeCode != null && !storeCode.isEmpty()) ? storeCode : "0000000010";
+        String dateToClean = contractDateTo != null ? contractDateTo.replace("-", "") : null;
+        String monthTo = (dateToClean != null && dateToClean.length() >= 6) ? dateToClean.substring(0, 6) : null;
+
+        List<SyClosingEmployeeMaster> orgEmployees;
+        String empTypeFilter = "영업사원";
+        if (monthTo != null) {
+            orgEmployees = closingDataCacheService.getOrgEmployeesForMonth(resolvedStore, monthTo, empTypeFilter);
         } else {
-            // 당월+전월 통합: 전월1일~당월말일로 한 번만 쿼리 (insurerType만 DB 필터)
-            // 당월 전용 필터(contractStatus/productType/paymentMethod)는 Java에서 적용
-            String prevMonth = calcPrevMonth(perfMonth);
-            String prevFrom = prevMonth + "01";
-            List<ContractMaster> allCM = statsQueryRepository.findContractsForPerformance(
-                    empCodes, prevFrom, toForContracts, null,
-                    insurerType, null, null, null, null);
-            long t3a = System.currentTimeMillis();
-            log.info("[PERF] findContractsForPerformance 통합: {}건, {}ms (date={}-{})",
-                    allCM.size(), t3a - t2, prevFrom, toForContracts);
+            Set<String> empCodes = closingDataCacheService.getOrgEmployeeCodes(resolvedStore, false);
+            orgEmployees = new ArrayList<>();
+            for (String code : empCodes) {
+                SyClosingEmployeeMaster e = closingDataCacheService.getEmployee(code);
+                if (e != null) orgEmployees.add(e);
+            }
+        }
 
-            // contractDate 기준 당월/전월 분리
-            List<ContractMaster> prevCMList = new ArrayList<>();
-            List<ContractMaster> currentCMRaw = new ArrayList<>();
-            for (ContractMaster cm : allCM) {
-                String cd = cm.getContractDate();
-                if (cd != null && cd.compareTo(from) >= 0) {
-                    currentCMRaw.add(cm);
+        // --- 3. 집계 ---
+        String level = (orgLevel != null && !orgLevel.isEmpty()) ? orgLevel : "사업단";
+        return aggregatePerformanceSummary(contracts, orgEmployees, level, bonsa);
+    }
+
+    /** 계약 + 사원 → 조직별 집계 행 */
+    private List<Map<String, Object>> aggregatePerformanceSummary(
+            List<Dto0_ContractMaster> contracts,
+            List<SyClosingEmployeeMaster> orgEmployees,
+            String orgLevel, boolean bonsa) {
+
+        // 1. 사원별 계약 메트릭 (수금사원코드 기준 — MegaNet 동일)
+        Map<String, long[]> contractEmpMap = new HashMap<>();
+        for (Dto0_ContractMaster c : contracts) {
+            String empCode = c.getCollectionEmployeeCode();
+            if (empCode == null || empCode.isEmpty()) continue;
+            long[] m = contractEmpMap.computeIfAbsent(empCode, k -> new long[12]);
+            addContractMetrics(m, c);
+        }
+
+        // FC 레벨: 사원별 1행
+        if ("FC".equals(orgLevel)) {
+            List<Map<String, Object>> rows = new ArrayList<>();
+            for (SyClosingEmployeeMaster emp : orgEmployees) {
+                long[] m = contractEmpMap.getOrDefault(emp.getEmployeeCode(), new long[12]);
+                boolean isActive = contractEmpMap.containsKey(emp.getEmployeeCode());
+                Map<String, Object> row = new LinkedHashMap<>();
+                row.put("buName", emp.getBusinessUnitName());
+                row.put("hqName", emp.getHeadquartersName());
+                row.put("brName", emp.getSubBranchName());
+                row.put("ctName", emp.getName());
+                row.put("tmName", emp.getTeamName());
+                row.put("storeName", emp.getEmployeeName());
+                row.put("employeeCode", emp.getEmployeeCode());
+                row.put("employeeName", emp.getEmployeeName());
+                row.put("headCountTotal", 1);
+                row.put("headCountActive", isActive ? 1 : 0);
+                row.put("activeRate", isActive ? "100.0" : "0.0");
+                putMetrics(row, m);
+                rows.add(row);
+            }
+            rows.sort(Comparator.comparing((Map<String, Object> r) -> str(r, "buName"))
+                    .thenComparing(r -> str(r, "hqName"))
+                    .thenComparing(r -> str(r, "employeeName")));
+            return rows;
+        }
+
+        // 2. 조직 레벨 집계
+        Map<String, OrgGroup> orgGrouped = new LinkedHashMap<>();
+
+        // 재직 사원 → 재적인원
+        for (SyClosingEmployeeMaster emp : orgEmployees) {
+            String key = empOrgKey(emp, orgLevel);
+            OrgGroup g = orgGrouped.computeIfAbsent(key, k -> new OrgGroup());
+            g.total.add(emp.getEmployeeCode());
+            long[] empMetrics = contractEmpMap.get(emp.getEmployeeCode());
+            if (empMetrics != null) {
+                g.active.add(emp.getEmployeeCode());
+                addArrays(g.metrics, empMetrics);
+            }
+        }
+
+        // orgEmployees(재적)에 없는 계약 사원 → 캐시에서 조직정보 조회 후 해당 조직에 배정
+        Set<String> allOrgEmpCodes = new HashSet<>();
+        for (OrgGroup g : orgGrouped.values()) {
+            allOrgEmpCodes.addAll(g.total);
+        }
+        for (Map.Entry<String, long[]> entry : contractEmpMap.entrySet()) {
+            if (!allOrgEmpCodes.contains(entry.getKey())) {
+                SyClosingEmployeeMaster cachedEmp = closingDataCacheService.getEmployee(entry.getKey());
+                String key;
+                if (cachedEmp != null) {
+                    key = empOrgKey(cachedEmp, orgLevel);
                 } else {
-                    prevCMList.add(cm);
+                    key = "(미분류)";
                 }
-            }
-
-            // 당월: Java에서 contractStatus/productType/paymentMethod 적용
-            currentCM = currentCMRaw;
-            if (StringUtils.hasText(contractStatus)) {
-                currentCM = currentCM.stream()
-                        .filter(cm -> contractStatus.equals(cm.getContractStatus()))
-                        .collect(Collectors.toList());
-            }
-            if (StringUtils.hasText(productType)) {
-                currentCM = currentCM.stream()
-                        .filter(cm -> productType.equals(cm.getContractType()))
-                        .collect(Collectors.toList());
-            }
-            if (StringUtils.hasText(paymentMethod)) {
-                currentCM = currentCM.stream()
-                        .filter(cm -> paymentMethod.equals(cm.getPaymentCycle()))
-                        .collect(Collectors.toList());
-            }
-            currentDetails = convertCMtoCDE(currentCM, empCodes, dataSource);
-
-            // 전월: insurerType만 적용됨 (DB에서 이미 필터)
-            prevDetails = convertCMtoCDE(prevCMList, empCodes, dataSource);
-
-            // contractMap: 당월+전월 CM 모두 포함 (월납화 계산용, 추가 DB 조회 불요)
-            for (ContractMaster cm : allCM) {
-                if (cm.getPolicyNumber() != null && !cm.getPolicyNumber().isEmpty()) {
-                    contractMap.putIfAbsent(cm.getPolicyNumber(), cm);
-                }
+                OrgGroup g = orgGrouped.computeIfAbsent(key, k -> new OrgGroup());
+                g.active.add(entry.getKey());
+                addArrays(g.metrics, entry.getValue());
             }
         }
 
-        long t3 = System.currentTimeMillis();
-        log.info("[PERF] findContractsForPerformance: 당월CM={}건→CDE={}건, {}ms (dataSource={})",
-                currentCM.size(), currentDetails.size(), t3 - t2, dataSource);
+        // 3. 결과 행 생성
+        List<Map<String, Object>> rows = new ArrayList<>();
+        for (Map.Entry<String, OrgGroup> entry : orgGrouped.entrySet()) {
+            String key = entry.getKey();
+            OrgGroup g = entry.getValue();
+            String[] parts = key.split("\\|", -1);
+            int total = g.total.size();
+            int active = g.active.size();
 
-        // 사번 필터 (convertCMtoCDE의 사원코드 배정 로직 의존 → Java 필터 유지)
-        if (StringUtils.hasText(employeeCode)) {
-            currentDetails = currentDetails.stream()
-                    .filter(d -> employeeCode.equals(d.getEmployeeCode()))
-                    .collect(Collectors.toList());
-            prevDetails = prevDetails.stream()
-                    .filter(d -> employeeCode.equals(d.getEmployeeCode()))
-                    .collect(Collectors.toList());
-        }
-        log.info("getPerformanceSummary 당월: {}건, 전월: {}건", currentDetails.size(), prevDetails.size());
-
-        // 4. 사원별 그룹핑
-        Map<String, List<CommissionDetailEmployee>> empToDetails = currentDetails.stream()
-                .filter(d -> StringUtils.hasText(d.getEmployeeCode()))
-                .collect(Collectors.groupingBy(CommissionDetailEmployee::getEmployeeCode));
-        Map<String, List<CommissionDetailEmployee>> prevEmpToDetails = prevDetails.stream()
-                .filter(d -> StringUtils.hasText(d.getEmployeeCode()))
-                .collect(Collectors.groupingBy(CommissionDetailEmployee::getEmployeeCode));
-
-        // 5. 월납화 계산용 contractMap — skipPrev일 때만 여기서 생성
-        if (skipPrev) {
-            for (ContractMaster cm : currentCM) {
-                if (cm.getPolicyNumber() != null && !cm.getPolicyNumber().isEmpty()) {
-                    contractMap.putIfAbsent(cm.getPolicyNumber(), cm);
-                }
-            }
+            Map<String, Object> row = new LinkedHashMap<>();
+            row.put("buName", parts.length > 0 ? parts[0] : "");
+            row.put("hqName", parts.length > 1 ? parts[1] : "");
+            row.put("brName", parts.length > 2 ? parts[2] : "");
+            row.put("ctName", parts.length > 3 ? parts[3] : "");
+            row.put("tmName", parts.length > 4 ? parts[4] : "");
+            row.put("storeName", parts[parts.length - 1]);
+            row.put("headCountTotal", total);
+            row.put("headCountActive", active);
+            row.put("activeRate", total > 0 ? String.format("%.1f", (double) active / total * 100) : "0.0");
+            putMetrics(row, g.metrics);
+            rows.add(row);
         }
 
-        // 6. closingEmpMap = allClosingMap에서 실적 있는 사원만 서브셋
-        Map<String, SyClosingEmployeeMaster> closingEmpMap;
-        if (!allClosingMap.isEmpty()) {
-            closingEmpMap = new HashMap<>();
-            Set<String> dataEmpCodes = new HashSet<>(empToDetails.keySet());
-            dataEmpCodes.addAll(prevEmpToDetails.keySet());
-            for (String ec : dataEmpCodes) {
-                SyClosingEmployeeMaster ce = allClosingMap.get(ec);
-                if (ce != null) closingEmpMap.put(ec, ce);
-            }
-        } else {
-            Set<String> dataEmpCodes = new HashSet<>(empToDetails.keySet());
-            dataEmpCodes.addAll(prevEmpToDetails.keySet());
-            closingEmpMap = buildClosingEmpMap(perfMonth, dataEmpCodes);
-        }
-
-        // 조직 필터: storeCode 하위 조직에 속하는 사원만 남김 (타 사업단 제거)
-        // MegaNet SP는 storeCode 하위 조직 사원만 결과에 포함
-        if (StringUtils.hasText(storeCode)) {
-            Set<String> orgDescendantStores = closingDataCacheService.getOrgStoreCodesForMonth(storeCode, perfMonth);
-            if (!orgDescendantStores.isEmpty() && !closingEmpMap.isEmpty()) {
-                closingEmpMap.entrySet().removeIf(e -> {
-                    String empStore = e.getValue().getDirectStoreCode();
-                    return empStore == null || !orgDescendantStores.contains(empStore);
-                });
-                empToDetails.entrySet().removeIf(e -> !closingEmpMap.containsKey(e.getKey()));
-                prevEmpToDetails.entrySet().removeIf(e -> !closingEmpMap.containsKey(e.getKey()));
-                log.info("조직 필터(descendants={}): 당월={}명, 전월={}명",
-                        orgDescendantStores.size(), empToDetails.size(), prevEmpToDetails.size());
-            }
-        }
-
-        // 재적구분 필터 (재직/퇴직/휴직 — 마감 스냅샷 기반)
-        if (StringUtils.hasText(employmentType)) {
-            Set<String> filteredEmpCodes = new HashSet<>();
-            for (Map.Entry<String, SyClosingEmployeeMaster> entry : allClosingMap.entrySet()) {
-                SyClosingEmployeeMaster ce = entry.getValue();
-                String resigned = ce.getResignedYn();
-                boolean isResigned = "Y".equals(resigned) || "T".equals(resigned);
-                if ("퇴직".equals(employmentType) && isResigned) {
-                    filteredEmpCodes.add(entry.getKey());
-                } else if ("재직".equals(employmentType) && !isResigned) {
-                    filteredEmpCodes.add(entry.getKey());
-                } else if ("휴직".equals(employmentType)) {
-                    String empType = ce.getEmploymentTypeName();
-                    if (empType != null && empType.contains("휴직")) {
-                        filteredEmpCodes.add(entry.getKey());
-                    }
-                }
-            }
-            empToDetails.entrySet().removeIf(e -> !filteredEmpCodes.contains(e.getKey()));
-            prevEmpToDetails.entrySet().removeIf(e -> !filteredEmpCodes.contains(e.getKey()));
-        }
-
-        // 사원명 필터 (마감 스냅샷 기반 이름 매칭)
-        if (StringUtils.hasText(employeeName)) {
-            Set<String> nameMatchedEmpCodes = new HashSet<>();
-            for (Map.Entry<String, SyClosingEmployeeMaster> entry : closingEmpMap.entrySet()) {
-                SyClosingEmployeeMaster ce = entry.getValue();
-                if (ce != null && ce.getEmployeeName() != null && ce.getEmployeeName().contains(employeeName)) {
-                    nameMatchedEmpCodes.add(entry.getKey());
-                }
-            }
-            empToDetails.entrySet().removeIf(e -> !nameMatchedEmpCodes.contains(e.getKey()));
-            prevEmpToDetails.entrySet().removeIf(e -> !nameMatchedEmpCodes.contains(e.getKey()));
-        }
-
-        // 7. 조직 계층 트리 구성 (CDE 버전)
-        long t4 = System.currentTimeMillis();
-        log.info("[PERF] 필터/그룹핑: {}ms", t4 - t3);
-        List<Dto2_PerformanceOverview> result = buildOrgTreeCDE(empToDetails, prevEmpToDetails, closingEmpMap, allClosingMap, storeCode, closingStores, contractMap);
-        long t5 = System.currentTimeMillis();
-        log.info("[PERF] buildOrgTreeCDE: {}ms, result: {}행", t5 - t4, result.size());
-        log.info("[PERF] getPerformanceSummary 총: {}ms", t5 - t0);
-        return result;
-    }
-
-    /**
-     * 조직 계층 트리 빌드: 사업단 → 본부 → 지점 → 센터 → 사원 (ContractMaster 기반)
-     * 성능 최적화: allClosingMap을 한 번 순회하여 조직별 인원수를 미리 집계
-     */
-    private List<Dto2_PerformanceOverview> buildOrgTree(
-            Map<String, List<ContractMaster>> empToContracts,
-            Map<String, List<ContractMaster>> prevEmpToContracts,
-            Map<String, SyClosingEmployeeMaster> closingEmpMap,
-            Map<String, SyClosingEmployeeMaster> allClosingMap,
-            String storeCode,
-            List<SyClosingStoreMaster> closingStores) {
-
-        // === F_ORG_TopDown: 직상점포코드 트리 탐색으로 본부/지점/센터 결정 ===
-        // 1) Store map + child→parent + parent→children 빌드
-        Map<String, SyClosingStoreMaster> storeMap = new HashMap<>();
-        Map<String, String> childToParent = new HashMap<>();
-        Map<String, Set<String>> parentToChildren = new HashMap<>();
-        for (SyClosingStoreMaster s : closingStores) {
-            storeMap.put(s.getStoreCode(), s);
-            // useYn='F' 포함: 폐쇄 점포도 계층 트리에 포함 (MegaNet F_ORG_TopDown 동일)
-            childToParent.put(s.getStoreCode(), s.getDirectStoreCode());
-            parentToChildren.computeIfAbsent(s.getDirectStoreCode(), k -> new HashSet<>())
-                    .add(s.getStoreCode());
-        }
-
-        // 2) BFS from root storeCode → depth assignment (0=사업단, 1=본부, 2=지점, 3=센터, 4=팀)
-        Map<String, Integer> storeDepth = new HashMap<>();
-        Deque<String> bfsQ = new ArrayDeque<>();
-        bfsQ.add(storeCode);
-        storeDepth.put(storeCode, 0);
-        while (!bfsQ.isEmpty()) {
-            String cur = bfsQ.poll();
-            int depth = storeDepth.get(cur);
-            for (String child : parentToChildren.getOrDefault(cur, Collections.emptySet())) {
-                if (!storeDepth.containsKey(child)) {
-                    storeDepth.put(child, depth + 1);
-                    bfsQ.add(child);
-                }
-            }
-        }
-
-        // 3) 각 store의 ancestor path: walk up → [본부(depth1), 지점(depth2), 센터(depth3)]
-        Map<String, String[]> storeAncestors = new HashMap<>();
-        for (String sc : storeDepth.keySet()) {
-            String hq = null, br = null, ct = null;
-            String cur = sc;
-            Set<String> visited = new HashSet<>();
-            while (cur != null && visited.add(cur)) {
-                Integer depth = storeDepth.get(cur);
-                if (depth != null) {
-                    if (depth == 1) { hq = cur; break; }
-                    else if (depth == 2) br = cur;
-                    else if (depth == 3) ct = cur;
-                    else if (depth == 0) break;
-                }
-                cur = childToParent.get(cur);
-            }
-            storeAncestors.put(sc, new String[]{hq, br, ct});
-        }
-        // 4) 사원별 org path: directStoreCode → storeAncestors lookup (fallback: employee denormalized fields)
-        Set<String> allEmpCodes = new HashSet<>(allClosingMap.keySet());
-        allEmpCodes.addAll(closingEmpMap.keySet());
-        Map<String, String[]> empOrgPath = new HashMap<>(); // empCode → [hqCode, brCode, ctCode]
-        for (String empCode : allEmpCodes) {
-            SyClosingEmployeeMaster ce = allClosingMap.get(empCode);
-            if (ce == null) ce = closingEmpMap.get(empCode);
-            if (ce == null) continue;
-            String directStore = ce.getDirectStoreCode();
-            String[] ancestors = StringUtils.hasText(directStore) ? storeAncestors.get(directStore) : null;
-            if (ancestors != null) {
-                empOrgPath.put(empCode, ancestors);
-            } else {
-                // Fallback: employee denormalized fields (directStoreCode가 점포마스터에 없는 경우)
-                empOrgPath.put(empCode, new String[]{
-                    ce.getHeadquartersCode(), ce.getSubBranchCode(), ce.getColUnnamed2()
-                });
-            }
-        }
-
-        // === 사전 인덱싱: allClosingMap을 한 번만 순회하여 조직별 인원수 미리 집계 ===
-        // 조직키 = "hqCode" / "hqCode|brCode" / "hqCode|brCode|ctCode"
-        int totalHeadCount = 0;
-        Map<String, Integer> hqHeadCounts = new HashMap<>();
-        Map<String, Integer> brHeadCounts = new HashMap<>();
-        Map<String, Integer> ctHeadCounts = new HashMap<>();
-
-        for (Map.Entry<String, SyClosingEmployeeMaster> entry : allClosingMap.entrySet()) {
-            SyClosingEmployeeMaster ce = entry.getValue();
-            boolean isResigned = "Y".equals(ce.getResignedYn()) || "T".equals(ce.getResignedYn());
-            if (isResigned) continue;
-            // 재적 인원은 영업사원만 카운트 (임직원 제외 — MegaNet SP 동일)
-            if (!"영업사원".equals(ce.getEmployeeType())) continue;
-            totalHeadCount++;
-
-            String[] org = empOrgPath.get(entry.getKey());
-            if (org == null) continue;
-            String hqCd = org[0];
-            String brCd = org[1];
-            String ctCd = org[2];
-
-            if (StringUtils.hasText(hqCd)) {
-                hqHeadCounts.merge(hqCd, 1, Integer::sum);
-                if (StringUtils.hasText(brCd)) {
-                    brHeadCounts.merge(hqCd + "|" + brCd, 1, Integer::sum);
-                    if (StringUtils.hasText(ctCd)) {
-                        ctHeadCounts.merge(hqCd + "|" + brCd + "|" + ctCd, 1, Integer::sum);
-                    }
-                }
-            }
-        }
-        log.debug("재적 인원 집계: total={}, 본부수={}", totalHeadCount, hqHeadCounts.size());
-
-        // === 사전 인덱싱: closingEmpMap을 조직코드별로 미리 그룹핑 ===
-        Map<String, Set<String>> empsByHq = new HashMap<>();      // hqCode → empCodes
-        Map<String, Set<String>> empsByBranch = new HashMap<>();   // hqCode|brCode → empCodes
-        Map<String, Set<String>> empsByCenter = new HashMap<>();   // hqCode|brCode|ctCode → empCodes
-
-        for (Map.Entry<String, SyClosingEmployeeMaster> ceEntry : closingEmpMap.entrySet()) {
-            String ec = ceEntry.getKey();
-            String[] org = empOrgPath.get(ec);
-            if (org == null) continue;
-            String hqCd = org[0];
-            if (!StringUtils.hasText(hqCd)) continue;
-            empsByHq.computeIfAbsent(hqCd, k -> new LinkedHashSet<>()).add(ec);
-            String brCd = org[1];
-            if (StringUtils.hasText(brCd)) {
-                empsByBranch.computeIfAbsent(hqCd + "|" + brCd, k -> new LinkedHashSet<>()).add(ec);
-                String ctCd = org[2];
-                if (StringUtils.hasText(ctCd)) {
-                    empsByCenter.computeIfAbsent(hqCd + "|" + brCd + "|" + ctCd, k -> new LinkedHashSet<>()).add(ec);
-                }
-            }
-        }
-
-        // 1. 실적 있는 사원의 최하위 소속 분류 (사원행 배치용)
-        Map<String, Set<String>> buEmps = new LinkedHashMap<>();       // 본부 직할 사원
-        Map<String, Set<String>> branchEmps = new LinkedHashMap<>();   // 지점 직할 사원
-        Map<String, Set<String>> centerEmps = new LinkedHashMap<>();   // 센터 소속 사원
-
-        for (String ec : empToContracts.keySet()) {
-            String[] org = empOrgPath.get(ec);
-            if (org == null) continue;
-            String hqCd = org[0];
-            String brCd = org[1];
-            String ctCd = org[2];
-
-            if (StringUtils.hasText(ctCd) && !ctCd.equals(brCd)) {
-                centerEmps.computeIfAbsent(ctCd, k -> new LinkedHashSet<>()).add(ec);
-            } else if (StringUtils.hasText(brCd) && !brCd.equals(hqCd)) {
-                branchEmps.computeIfAbsent(brCd, k -> new LinkedHashSet<>()).add(ec);
-            } else if (StringUtils.hasText(hqCd)) {
-                buEmps.computeIfAbsent(hqCd, k -> new LinkedHashSet<>()).add(ec);
-            }
-        }
-
-        List<Dto2_PerformanceOverview> result = new ArrayList<>();
-
-        // 2. 사업단 합계 (레벨 1)
-        List<ContractMaster> allContracts = empToContracts.values().stream()
-                .flatMap(Collection::stream).collect(Collectors.toList());
-        List<ContractMaster> allPrevContracts = prevEmpToContracts.values().stream()
-                .flatMap(Collection::stream).collect(Collectors.toList());
-
-        int totalActive = (int) empToContracts.keySet().stream()
-                .filter(ec -> !empToContracts.get(ec).isEmpty()).count();
-        int prevActive = (int) prevEmpToContracts.keySet().stream()
-                .filter(ec -> !prevEmpToContracts.get(ec).isEmpty()).count();
-
-        String buName = allClosingMap.values().stream()
-                .filter(ce -> storeCode.equals(ce.getBusinessUnitCode()))
-                .map(SyClosingEmployeeMaster::getBusinessUnitName)
-                .filter(Objects::nonNull).findFirst().orElse(storeCode);
-
-        Dto2_PerformanceOverview buTotal = new Dto2_PerformanceOverview();
-        buTotal.setStoreLevel(1);
-        buTotal.setSortOrder4(1);
-        buTotal.setBusinessUnitCode(storeCode);
-        buTotal.setBusinessUnit(buName);
-        buTotal.setStoreCode(storeCode);
-        buTotal.setHeadCountTotal(totalHeadCount);
-        buTotal.setHeadCountActive(totalActive);
-        buTotal.setPrevHeadCountActive(prevActive);
-        buTotal.setActiveRate(totalHeadCount > 0 ? Math.round((double) totalActive / totalHeadCount * 1000.0) / 10.0 : 0.0);
-        aggregatePerformanceOverviewCM(buTotal, allContracts);
-        aggregatePrevPerformanceOverviewCM(buTotal, allPrevContracts);
-        result.add(buTotal);
-
-        // 3. 본부별 → 지점별 → 센터별 → 사원별 트리 전개 (사전 인덱스 사용)
-        Map<String, String> hqNames = new LinkedHashMap<>();
-        for (Map.Entry<String, SyClosingEmployeeMaster> ceEntry : closingEmpMap.entrySet()) {
-            String[] org = empOrgPath.get(ceEntry.getKey());
-            if (org != null && StringUtils.hasText(org[0])) {
-                if (!hqNames.containsKey(org[0])) {
-                    SyClosingStoreMaster hqStore = storeMap.get(org[0]);
-                    String name = hqStore != null ? hqStore.getStoreName() : ceEntry.getValue().getHeadquartersName();
-                    hqNames.put(org[0], name);
-                }
-            }
-        }
-
-        for (Map.Entry<String, String> hqEntry : hqNames.entrySet()) {
-            String hqCode = hqEntry.getKey();
-            String hqName = hqEntry.getValue();
-
-            Set<String> hqAllEmps = empsByHq.getOrDefault(hqCode, Collections.emptySet());
-
-            List<ContractMaster> hqContracts = hqAllEmps.stream()
-                    .flatMap(ec -> empToContracts.getOrDefault(ec, Collections.emptyList()).stream())
-                    .collect(Collectors.toList());
-            if (hqContracts.isEmpty()) continue;
-
-            List<ContractMaster> hqPrevContracts = hqAllEmps.stream()
-                    .flatMap(ec -> prevEmpToContracts.getOrDefault(ec, Collections.emptyList()).stream())
-                    .collect(Collectors.toList());
-
-            // 본부 직할 사원
-            Set<String> hqDirectEmps = buEmps.getOrDefault(hqCode, Collections.emptySet());
-            for (String ec : hqDirectEmps) {
-                Dto2_PerformanceOverview empDto = buildEmployeeRowCM(ec, empToContracts, prevEmpToContracts,
-                        closingEmpMap, storeCode, hqCode, hqName, null, null, null, null);
-                if (empDto != null) result.add(empDto);
-            }
-
-            // 본부 합계 (레벨 2)
-            int hqHeadTotal = hqHeadCounts.getOrDefault(hqCode, 0);
-            int hqActive = (int) hqAllEmps.stream()
-                    .filter(ec -> empToContracts.containsKey(ec) && !empToContracts.get(ec).isEmpty()).count();
-            int hqPrevActive = (int) hqAllEmps.stream()
-                    .filter(ec -> prevEmpToContracts.containsKey(ec) && !prevEmpToContracts.get(ec).isEmpty()).count();
-
-            Dto2_PerformanceOverview hqTotal = new Dto2_PerformanceOverview();
-            hqTotal.setStoreLevel(2);
-            hqTotal.setSortOrder4(2);
-            hqTotal.setBusinessUnitCode(storeCode);
-            hqTotal.setBusinessUnit(buName);
-            hqTotal.setHeadquartersCode(hqCode);
-            hqTotal.setHeadquartersName(hqName);
-            hqTotal.setStoreCode(hqCode);
-            hqTotal.setHeadCountTotal(hqHeadTotal);
-            hqTotal.setHeadCountActive(hqActive);
-            hqTotal.setPrevHeadCountActive(hqPrevActive);
-            hqTotal.setActiveRate(hqHeadTotal > 0 ? Math.round((double) hqActive / hqHeadTotal * 1000.0) / 10.0 : 0.0);
-            aggregatePerformanceOverviewCM(hqTotal, hqContracts);
-            aggregatePrevPerformanceOverviewCM(hqTotal, hqPrevContracts);
-            result.add(hqTotal);
-
-            // 지점 목록 (이 본부 하위 — store-based org path 사용)
-            Map<String, String> branchNames = new LinkedHashMap<>();
-            for (Map.Entry<String, SyClosingEmployeeMaster> ceEntry : closingEmpMap.entrySet()) {
-                String[] org = empOrgPath.get(ceEntry.getKey());
-                if (org != null && hqCode.equals(org[0]) && StringUtils.hasText(org[1])
-                        && !org[1].equals(hqCode)) {
-                    if (!branchNames.containsKey(org[1])) {
-                        SyClosingStoreMaster brStore = storeMap.get(org[1]);
-                        String name = brStore != null ? brStore.getStoreName() : ceEntry.getValue().getSubBranchName();
-                        branchNames.put(org[1], name);
-                    }
-                }
-            }
-
-            for (Map.Entry<String, String> brEntry : branchNames.entrySet()) {
-                String brCode = brEntry.getKey();
-                String brName = brEntry.getValue();
-                String brKey = hqCode + "|" + brCode;
-
-                Set<String> brAllEmps = empsByBranch.getOrDefault(brKey, Collections.emptySet());
-
-                List<ContractMaster> brContracts = brAllEmps.stream()
-                        .flatMap(ec -> empToContracts.getOrDefault(ec, Collections.emptyList()).stream())
-                        .collect(Collectors.toList());
-                if (brContracts.isEmpty()) continue;
-
-                List<ContractMaster> brPrevContracts = brAllEmps.stream()
-                        .flatMap(ec -> prevEmpToContracts.getOrDefault(ec, Collections.emptyList()).stream())
-                        .collect(Collectors.toList());
-
-                // 지점 합계 (레벨 4)
-                int brHeadTotal = brHeadCounts.getOrDefault(brKey, 0);
-                int brActive = (int) brAllEmps.stream()
-                        .filter(ec -> empToContracts.containsKey(ec) && !empToContracts.get(ec).isEmpty()).count();
-
-                Dto2_PerformanceOverview brTotal = new Dto2_PerformanceOverview();
-                brTotal.setStoreLevel(4);
-                brTotal.setSortOrder4(3);
-                brTotal.setBusinessUnitCode(storeCode);
-                brTotal.setBusinessUnit(buName);
-                brTotal.setHeadquartersCode(hqCode);
-                brTotal.setHeadquartersName(hqName);
-                brTotal.setBranchCode(brCode);
-                brTotal.setBranchName(brName);
-                brTotal.setStoreCode(brCode);
-                int brPrevActive = (int) brAllEmps.stream()
-                        .filter(ec -> prevEmpToContracts.containsKey(ec) && !prevEmpToContracts.get(ec).isEmpty()).count();
-                brTotal.setHeadCountTotal(brHeadTotal);
-                brTotal.setHeadCountActive(brActive);
-                brTotal.setPrevHeadCountActive(brPrevActive);
-                brTotal.setActiveRate(brHeadTotal > 0 ? Math.round((double) brActive / brHeadTotal * 1000.0) / 10.0 : 0.0);
-                aggregatePerformanceOverviewCM(brTotal, brContracts);
-                aggregatePrevPerformanceOverviewCM(brTotal, brPrevContracts);
-                result.add(brTotal);
-
-                // 센터 목록 (이 지점 하위 — store-based org path 사용)
-                Map<String, String> centerNames = new LinkedHashMap<>();
-                for (Map.Entry<String, SyClosingEmployeeMaster> ceEntry : closingEmpMap.entrySet()) {
-                    String[] org = empOrgPath.get(ceEntry.getKey());
-                    if (org != null && hqCode.equals(org[0]) && brCode.equals(org[1])
-                            && StringUtils.hasText(org[2]) && !org[2].equals(brCode)) {
-                        if (!centerNames.containsKey(org[2])) {
-                            SyClosingStoreMaster ctStore = storeMap.get(org[2]);
-                            String name = ctStore != null ? ctStore.getStoreName() : ceEntry.getValue().getName();
-                            centerNames.put(org[2], name);
-                        }
-                    }
-                }
-
-                for (Map.Entry<String, String> ctEntry : centerNames.entrySet()) {
-                    String ctCode = ctEntry.getKey();
-                    String ctName = ctEntry.getValue();
-                    String ctKey = hqCode + "|" + brCode + "|" + ctCode;
-
-                    Set<String> ctAllEmps = empsByCenter.getOrDefault(ctKey, Collections.emptySet());
-
-                    List<ContractMaster> ctContracts = ctAllEmps.stream()
-                            .flatMap(ec -> empToContracts.getOrDefault(ec, Collections.emptyList()).stream())
-                            .collect(Collectors.toList());
-                    if (ctContracts.isEmpty()) continue;
-
-                    List<ContractMaster> ctPrevContracts = ctAllEmps.stream()
-                            .flatMap(ec -> prevEmpToContracts.getOrDefault(ec, Collections.emptyList()).stream())
-                            .collect(Collectors.toList());
-
-                    // 센터 합계 (레벨 5)
-                    int ctHeadTotal = ctHeadCounts.getOrDefault(ctKey, 0);
-                    int ctActive = (int) ctAllEmps.stream()
-                            .filter(ec -> empToContracts.containsKey(ec) && !empToContracts.get(ec).isEmpty()).count();
-
-                    Dto2_PerformanceOverview ctTotal = new Dto2_PerformanceOverview();
-                    ctTotal.setStoreLevel(5);
-                    ctTotal.setSortOrder4(4);
-                    ctTotal.setBusinessUnitCode(storeCode);
-                    ctTotal.setBusinessUnit(buName);
-                    ctTotal.setHeadquartersCode(hqCode);
-                    ctTotal.setHeadquartersName(hqName);
-                    ctTotal.setBranchCode(brCode);
-                    ctTotal.setBranchName(brName);
-                    ctTotal.setCenterCode(ctCode);
-                    ctTotal.setCenterName(ctName);
-                    ctTotal.setStoreCode(ctCode);
-                    int ctPrevActive = (int) ctAllEmps.stream()
-                            .filter(ec -> prevEmpToContracts.containsKey(ec) && !prevEmpToContracts.get(ec).isEmpty()).count();
-                    ctTotal.setHeadCountTotal(ctHeadTotal);
-                    ctTotal.setHeadCountActive(ctActive);
-                    ctTotal.setPrevHeadCountActive(ctPrevActive);
-                    ctTotal.setActiveRate(ctHeadTotal > 0 ? Math.round((double) ctActive / ctHeadTotal * 1000.0) / 10.0 : 0.0);
-                    aggregatePerformanceOverviewCM(ctTotal, ctContracts);
-                    aggregatePrevPerformanceOverviewCM(ctTotal, ctPrevContracts);
-                    result.add(ctTotal);
-
-                    // 센터 소속 사원 (레벨 99)
-                    Set<String> ctDirectEmps = centerEmps.getOrDefault(ctCode, Collections.emptySet());
-                    for (String ec : ctDirectEmps) {
-                        Dto2_PerformanceOverview empDto = buildEmployeeRowCM(ec, empToContracts, prevEmpToContracts,
-                                closingEmpMap, storeCode,
-                                hqCode, hqName, brCode, brName, ctCode, ctName);
-                        if (empDto != null) result.add(empDto);
-                    }
-                }
-
-                // 지점 직할 사원
-                Set<String> brDirectEmps = branchEmps.getOrDefault(brCode, Collections.emptySet());
-                for (String ec : brDirectEmps) {
-                    Dto2_PerformanceOverview empDto = buildEmployeeRowCM(ec, empToContracts, prevEmpToContracts,
-                            closingEmpMap, storeCode, hqCode, hqName, brCode, brName, null, null);
-                    if (empDto != null) result.add(empDto);
-                }
-            }
-        }
-
-        return result;
-    }
-
-    private Dto2_PerformanceOverview buildEmployeeRowCM(String empCode,
-                                                     Map<String, List<ContractMaster>> empToContracts,
-                                                     Map<String, List<ContractMaster>> prevEmpToContracts,
-                                                     Map<String, SyClosingEmployeeMaster> closingEmpMap,
-                                                     String buCode,
-                                                     String hqCode, String hqName,
-                                                     String brCode, String brName,
-                                                     String ctCode, String ctName) {
-        List<ContractMaster> empContracts = empToContracts.getOrDefault(empCode, Collections.emptyList());
-        if (empContracts.isEmpty()) return null;
-
-        SyClosingEmployeeMaster ce = closingEmpMap.get(empCode);
-        Dto2_PerformanceOverview dto = new Dto2_PerformanceOverview();
-        dto.setStoreLevel(99);
-        dto.setSortOrder4(10);
-        dto.setBusinessUnitCode(buCode);
-        dto.setBusinessUnit(ce != null ? ce.getBusinessUnitName() : null);
-        dto.setHeadquartersCode(hqCode);
-        dto.setHeadquartersName(hqName);
-        dto.setBranchCode(brCode);
-        dto.setBranchName(brName);
-        dto.setCenterCode(ctCode);
-        dto.setCenterName(ctName);
-        dto.setStoreCode(ce != null ? ce.getDirectStoreCode() : null);
-        dto.setEmployeeCode(empCode);
-        dto.setEmployeeName(ce != null ? ce.getEmployeeName() + "[" + empCode + "]" : empCode);
-        dto.setHeadCountTotal(0);
-        dto.setHeadCountActive(1);
-        dto.setPrevHeadCountActive(prevEmpToContracts.containsKey(empCode) && !prevEmpToContracts.get(empCode).isEmpty() ? 1 : 0);
-        dto.setActiveRate(0.0);
-
-        aggregatePerformanceOverviewCM(dto, empContracts);
-        List<ContractMaster> prevEmpContracts = prevEmpToContracts.getOrDefault(empCode, Collections.emptyList());
-        aggregatePrevPerformanceOverviewCM(dto, prevEmpContracts);
-        return dto;
+        rows.sort(Comparator.comparing((Map<String, Object> r) -> str(r, "buName"))
+                .thenComparing(r -> str(r, "hqName"))
+                .thenComparing(r -> str(r, "storeName")));
+        return rows;
     }
 
     private String getStoreNameFromClosing(Map<String, SyClosingEmployeeMaster> closingMap, String storeCode) {
@@ -830,661 +435,6 @@ public class StatsService {
                 .filter(Objects::nonNull)
                 .findFirst()
                 .orElse(storeCode);
-    }
-
-    /**
-     * 업적총괄 집계: ContractMaster 기반 (영업일보와 동일 데이터 소스)
-     * 각 ContractMaster = 1 계약 = 1 건 (중복 없음)
-     */
-    private void aggregatePerformanceOverviewCM(Dto2_PerformanceOverview dto, List<ContractMaster> contracts) {
-        int lifeCount = 0, nonLifeCount = 0, autoCount = 0, generalCount = 0;
-        long lifeMonthlyP = 0, lifeFirstP = 0, lifeMonthlyIns = 0;
-        long nonLifeMonthlyP = 0, nonLifeFirstP = 0, nonLifeMonthlyIns = 0;
-        long autoPremium = 0, generalPremium = 0;
-
-        // 보종별 (생보)
-        long wholeLife = 0, protection = 0, ci = 0, executive = 0, term = 0;
-        long annuity = 0, annuitySavings = 0, variableWholeLife = 0, vul = 0, va = 0;
-        // 보종별 (손보)
-        long nlProtection = 0, nlAnnuity = 0, nlProperty = 0, nlSavings = 0;
-
-        for (ContractMaster c : contracts) {
-            String isr = c.getInsuranceCompanyCode();
-            String cType = c.getContractType(); // 장기, 일반, 자동차
-            String insTypeCode = c.getInsuranceTypeCode(); // 보종코드 (생종, 생보장, 손보장 등)
-            long monthlyP = calcMonthlyNormalizedContract(c);
-            long firstP = c.getOriginalPremium() != null ? c.getOriginalPremium() : 0L;
-
-            boolean isAuto = "자동차".equals(cType);
-            boolean isGen = "일반".equals(cType);
-
-            if (isAuto) {
-                autoPremium += firstP;
-                autoCount++;
-            } else if (isGen) {
-                generalPremium += firstP;
-                generalCount++;
-            } else if (isLifeInsurance(isr)) {
-                lifeMonthlyP += monthlyP;
-                lifeFirstP += firstP;
-                lifeCount++;
-
-                // 보종 분류 (insuranceTypeCode 기반)
-                if (insTypeCode != null) {
-                    switch (insTypeCode) {
-                        case "생변종": variableWholeLife += monthlyP; break;
-                        case "생종": wholeLife += monthlyP; break;
-                        case "생CI": ci += monthlyP; break;
-                        case "생보장": protection += monthlyP; break;
-                        case "생경정": executive += monthlyP; break;
-                        case "생정": term += monthlyP; break;
-                        case "생연저": annuitySavings += monthlyP; break;
-                        case "생연": annuity += monthlyP; break;
-                        case "생VUL": case "생변종신": vul += monthlyP; break;
-                        case "생변연": case "생VA": va += monthlyP; break;
-                        default: break;
-                    }
-                }
-            } else if (isNonLifeInsurance(isr)) {
-                nonLifeMonthlyP += monthlyP;
-                nonLifeFirstP += firstP;
-                nonLifeCount++;
-
-                if (insTypeCode != null) {
-                    switch (insTypeCode) {
-                        case "손보장": nlProtection += monthlyP; break;
-                        case "손연": nlAnnuity += monthlyP; break;
-                        case "손재": nlProperty += monthlyP; break;
-                        case "손저": nlSavings += monthlyP; break;
-                        default: break;
-                    }
-                }
-            }
-        }
-
-        dto.setLifeCount(lifeCount);
-        dto.setLifeMonthlyPremium(lifeMonthlyP);
-        dto.setLifeFirstPremium(lifeFirstP);
-        dto.setLifeMonthlyInsurance(lifeMonthlyP); // 월납보험료 = 월납화보험료 (MegaNet 동일)
-
-        dto.setLifeWholeLife(wholeLife);
-        dto.setLifeProtection(protection);
-        dto.setLifeCi(ci);
-        dto.setLifeExecutive(executive);
-        dto.setLifeTerm(term);
-        dto.setLifeAnnuity(annuity);
-        dto.setLifeAnnuitySavings(annuitySavings);
-        dto.setLifeVariableWholeLife(variableWholeLife);
-        dto.setLifeVul(vul);
-        dto.setLifeVa(va);
-
-        dto.setNonLifeCount(nonLifeCount);
-        dto.setNonLifeMonthlyPremium(nonLifeMonthlyP);
-        dto.setNonLifeFirstPremium(nonLifeFirstP);
-        dto.setNonLifeMonthlyInsurance(nonLifeMonthlyP); // 월납보험료 = 월납화보험료
-
-        dto.setNonLifeProtection(nlProtection);
-        dto.setNonLifeAnnuity(nlAnnuity);
-        dto.setNonLifeProperty(nlProperty);
-        dto.setNonLifeSavings(nlSavings);
-
-        dto.setAutoCount(autoCount);
-        dto.setAutoPremium(autoPremium);
-
-        dto.setGeneralCount(generalCount);
-        dto.setGeneralPremium(generalPremium);
-    }
-
-    private void aggregatePrevPerformanceOverviewCM(Dto2_PerformanceOverview dto, List<ContractMaster> contracts) {
-        int lifeCount = 0, nonLifeCount = 0, autoCount = 0, generalCount = 0;
-        long lifeFirstP = 0, nonLifeFirstP = 0, autoPremium = 0, generalPremium = 0;
-
-        for (ContractMaster c : contracts) {
-            String isr = c.getInsuranceCompanyCode();
-            String cType = c.getContractType();
-            long firstP = c.getOriginalPremium() != null ? c.getOriginalPremium() : 0L;
-
-            boolean isAuto = "자동차".equals(cType);
-            boolean isGen = "일반".equals(cType);
-
-            if (isAuto) {
-                autoPremium += firstP;
-                autoCount++;
-            } else if (isGen) {
-                generalPremium += firstP;
-                generalCount++;
-            } else if (isLifeInsurance(isr)) {
-                lifeFirstP += firstP;
-                lifeCount++;
-            } else if (isNonLifeInsurance(isr)) {
-                nonLifeFirstP += firstP;
-                nonLifeCount++;
-            }
-        }
-
-        dto.setPrevLifeCount(lifeCount);
-        dto.setPrevLifeFirstPremium(lifeFirstP);
-        dto.setPrevNonLifeCount(nonLifeCount);
-        dto.setPrevNonLifeFirstPremium(nonLifeFirstP);
-        dto.setPrevAutoCount(autoCount);
-        dto.setPrevAutoPremium(autoPremium);
-        dto.setPrevGeneralCount(generalCount);
-        dto.setPrevGeneralPremium(generalPremium);
-    }
-
-    // ========== CDE-based aggregation for 업적총괄 ==========
-
-    /**
-     * 업적총괄 집계: CommissionDetailEmployee 기반
-     * CDE 레코드별로 보험사/보종 분류 후 건수(distinct policy)/보험료 집계
-     */
-    private void aggregatePerformanceOverviewCDE(Dto2_PerformanceOverview dto,
-            List<CommissionDetailEmployee> details, Map<String, ContractMaster> contractMap) {
-        long lifeMonthlyP = 0, lifeFirstP = 0;
-        long nonLifeMonthlyP = 0, nonLifeFirstP = 0;
-        long autoPremium = 0, generalPremium = 0;
-        // 보종별 (생보)
-        long wholeLife = 0, protection = 0, ci = 0, executive = 0, term = 0;
-        long annuity = 0, annuitySavings = 0, variableWholeLife = 0, vul = 0, va = 0;
-        // 보종별 (손보)
-        long nlProtection = 0, nlAnnuity = 0, nlProperty = 0, nlSavings = 0;
-
-        for (CommissionDetailEmployee d : details) {
-            String isr = d.getPartnerCompany();
-            String pType = d.getProductCategory();
-            String insTypeCode = d.getProductInsuranceType();
-            long monthlyP = calcMonthlyNormalized(d, contractMap);
-            long firstP = d.getPaidPremium() != null ? d.getPaidPremium() : 0L;
-
-            boolean isAuto = "자동차".equals(pType);
-            boolean isGen = "일반".equals(pType);
-
-            if (isAuto) {
-                autoPremium += firstP;
-            } else if (isGen) {
-                generalPremium += firstP;
-            } else if (isLifeInsurance(isr)) {
-                lifeMonthlyP += monthlyP;
-                lifeFirstP += firstP;
-                if (insTypeCode != null) {
-                    switch (insTypeCode) {
-                        case "생변종": variableWholeLife += monthlyP; break;
-                        case "생종": wholeLife += monthlyP; break;
-                        case "생CI": ci += monthlyP; break;
-                        case "생보장": protection += monthlyP; break;
-                        case "생경정": executive += monthlyP; break;
-                        case "생정": term += monthlyP; break;
-                        case "생연저": annuitySavings += monthlyP; break;
-                        case "생연": annuity += monthlyP; break;
-                        case "생VUL": case "생변종신": vul += monthlyP; break;
-                        case "생변연": case "생VA": va += monthlyP; break;
-                        default: break;
-                    }
-                }
-            } else if (isNonLifeInsurance(isr)) {
-                nonLifeMonthlyP += monthlyP;
-                nonLifeFirstP += firstP;
-                if (insTypeCode != null) {
-                    switch (insTypeCode) {
-                        case "손보장": nlProtection += monthlyP; break;
-                        case "손연": nlAnnuity += monthlyP; break;
-                        case "손재": nlProperty += monthlyP; break;
-                        case "손저": nlSavings += monthlyP; break;
-                        default: break;
-                    }
-                }
-            }
-        }
-
-        // 건수: distinct(partnerCompany + policyNumber) per category
-        List<CommissionDetailEmployee> autoList = details.stream().filter(d -> "자동차".equals(d.getProductCategory())).collect(Collectors.toList());
-        List<CommissionDetailEmployee> genList = details.stream().filter(d -> "일반".equals(d.getProductCategory())).collect(Collectors.toList());
-        List<CommissionDetailEmployee> lifeList = details.stream()
-                .filter(d -> !"자동차".equals(d.getProductCategory()) && !"일반".equals(d.getProductCategory()) && isLifeInsurance(d.getPartnerCompany()))
-                .collect(Collectors.toList());
-        List<CommissionDetailEmployee> nlList = details.stream()
-                .filter(d -> !"자동차".equals(d.getProductCategory()) && !"일반".equals(d.getProductCategory()) && isNonLifeInsurance(d.getPartnerCompany()))
-                .collect(Collectors.toList());
-
-        dto.setLifeCount(countDistinctPolicies(lifeList));
-        dto.setLifeMonthlyPremium(lifeMonthlyP);
-        dto.setLifeFirstPremium(lifeFirstP);
-        dto.setLifeMonthlyInsurance(lifeMonthlyP);
-
-        dto.setLifeWholeLife(wholeLife);
-        dto.setLifeProtection(protection);
-        dto.setLifeCi(ci);
-        dto.setLifeExecutive(executive);
-        dto.setLifeTerm(term);
-        dto.setLifeAnnuity(annuity);
-        dto.setLifeAnnuitySavings(annuitySavings);
-        dto.setLifeVariableWholeLife(variableWholeLife);
-        dto.setLifeVul(vul);
-        dto.setLifeVa(va);
-
-        dto.setNonLifeCount(countDistinctPolicies(nlList));
-        dto.setNonLifeMonthlyPremium(nonLifeMonthlyP);
-        dto.setNonLifeFirstPremium(nonLifeFirstP);
-        dto.setNonLifeMonthlyInsurance(nonLifeMonthlyP);
-
-        dto.setNonLifeProtection(nlProtection);
-        dto.setNonLifeAnnuity(nlAnnuity);
-        dto.setNonLifeProperty(nlProperty);
-        dto.setNonLifeSavings(nlSavings);
-
-        dto.setAutoCount(countDistinctPolicies(autoList));
-        dto.setAutoPremium(autoPremium);
-
-        dto.setGeneralCount(countDistinctPolicies(genList));
-        dto.setGeneralPremium(generalPremium);
-    }
-
-    private void aggregatePrevPerformanceOverviewCDE(Dto2_PerformanceOverview dto,
-            List<CommissionDetailEmployee> details, Map<String, ContractMaster> contractMap) {
-        long lifeFirstP = 0, nonLifeFirstP = 0, autoPremium = 0, generalPremium = 0;
-
-        for (CommissionDetailEmployee d : details) {
-            String isr = d.getPartnerCompany();
-            String pType = d.getProductCategory();
-            long firstP = d.getPaidPremium() != null ? d.getPaidPremium() : 0L;
-
-            boolean isAuto = "자동차".equals(pType);
-            boolean isGen = "일반".equals(pType);
-
-            if (isAuto) { autoPremium += firstP; }
-            else if (isGen) { generalPremium += firstP; }
-            else if (isLifeInsurance(isr)) { lifeFirstP += firstP; }
-            else if (isNonLifeInsurance(isr)) { nonLifeFirstP += firstP; }
-        }
-
-        List<CommissionDetailEmployee> autoList = details.stream().filter(d -> "자동차".equals(d.getProductCategory())).collect(Collectors.toList());
-        List<CommissionDetailEmployee> genList = details.stream().filter(d -> "일반".equals(d.getProductCategory())).collect(Collectors.toList());
-        List<CommissionDetailEmployee> lifeList = details.stream()
-                .filter(d -> !"자동차".equals(d.getProductCategory()) && !"일반".equals(d.getProductCategory()) && isLifeInsurance(d.getPartnerCompany()))
-                .collect(Collectors.toList());
-        List<CommissionDetailEmployee> nlList = details.stream()
-                .filter(d -> !"자동차".equals(d.getProductCategory()) && !"일반".equals(d.getProductCategory()) && isNonLifeInsurance(d.getPartnerCompany()))
-                .collect(Collectors.toList());
-
-        dto.setPrevLifeCount(countDistinctPolicies(lifeList));
-        dto.setPrevLifeFirstPremium(lifeFirstP);
-        dto.setPrevNonLifeCount(countDistinctPolicies(nlList));
-        dto.setPrevNonLifeFirstPremium(nonLifeFirstP);
-        dto.setPrevAutoCount(countDistinctPolicies(autoList));
-        dto.setPrevAutoPremium(autoPremium);
-        dto.setPrevGeneralCount(countDistinctPolicies(genList));
-        dto.setPrevGeneralPremium(generalPremium);
-    }
-
-    /**
-     * CDE 기반 조직 계층 트리 빌드: 사업단 → 본부 → 지점 → 센터 → 사원
-     * buildOrgTree()의 CDE 버전 (CommissionDetailEmployee + contractMap 사용)
-     */
-    private List<Dto2_PerformanceOverview> buildOrgTreeCDE(
-            Map<String, List<CommissionDetailEmployee>> empToDetails,
-            Map<String, List<CommissionDetailEmployee>> prevEmpToDetails,
-            Map<String, SyClosingEmployeeMaster> closingEmpMap,
-            Map<String, SyClosingEmployeeMaster> allClosingMap,
-            String storeCode,
-            List<SyClosingStoreMaster> closingStores,
-            Map<String, ContractMaster> contractMap) {
-
-        // === F_ORG_TopDown: 직상점포코드 트리 탐색으로 본부/지점/센터 결정 ===
-        Map<String, SyClosingStoreMaster> storeMap = new HashMap<>();
-        Map<String, String> childToParent = new HashMap<>();
-        Map<String, Set<String>> parentToChildren = new HashMap<>();
-        for (SyClosingStoreMaster s : closingStores) {
-            storeMap.put(s.getStoreCode(), s);
-            childToParent.put(s.getStoreCode(), s.getDirectStoreCode());
-            parentToChildren.computeIfAbsent(s.getDirectStoreCode(), k -> new HashSet<>())
-                    .add(s.getStoreCode());
-        }
-
-        // BFS depth assignment
-        Map<String, Integer> storeDepth = new HashMap<>();
-        Deque<String> bfsQ = new ArrayDeque<>();
-        bfsQ.add(storeCode);
-        storeDepth.put(storeCode, 0);
-        while (!bfsQ.isEmpty()) {
-            String cur = bfsQ.poll();
-            int depth = storeDepth.get(cur);
-            for (String child : parentToChildren.getOrDefault(cur, Collections.emptySet())) {
-                if (!storeDepth.containsKey(child)) {
-                    storeDepth.put(child, depth + 1);
-                    bfsQ.add(child);
-                }
-            }
-        }
-
-        // Ancestor paths
-        Map<String, String[]> storeAncestors = new HashMap<>();
-        for (String sc : storeDepth.keySet()) {
-            String hq = null, br = null, ct = null;
-            String cur = sc;
-            Set<String> visited = new HashSet<>();
-            while (cur != null && visited.add(cur)) {
-                Integer depth = storeDepth.get(cur);
-                if (depth != null) {
-                    if (depth == 1) { hq = cur; break; }
-                    else if (depth == 2) br = cur;
-                    else if (depth == 3) ct = cur;
-                    else if (depth == 0) break;
-                }
-                cur = childToParent.get(cur);
-            }
-            storeAncestors.put(sc, new String[]{hq, br, ct});
-        }
-
-        // Employee org paths
-        Set<String> allEmpCodes = new HashSet<>(allClosingMap.keySet());
-        allEmpCodes.addAll(closingEmpMap.keySet());
-        Map<String, String[]> empOrgPath = new HashMap<>();
-        for (String empCode : allEmpCodes) {
-            SyClosingEmployeeMaster ce = allClosingMap.get(empCode);
-            if (ce == null) ce = closingEmpMap.get(empCode);
-            if (ce == null) continue;
-            String directStore = ce.getDirectStoreCode();
-            String[] ancestors = StringUtils.hasText(directStore) ? storeAncestors.get(directStore) : null;
-            if (ancestors != null) {
-                empOrgPath.put(empCode, ancestors);
-            } else {
-                empOrgPath.put(empCode, new String[]{
-                    ce.getHeadquartersCode(), ce.getSubBranchCode(), ce.getColUnnamed2()
-                });
-            }
-        }
-
-        // === 사전 인덱싱: 조직별 인원수 집계 ===
-        int totalHeadCount = 0;
-        Map<String, Integer> hqHeadCounts = new HashMap<>();
-        Map<String, Integer> brHeadCounts = new HashMap<>();
-        Map<String, Integer> ctHeadCounts = new HashMap<>();
-
-        for (Map.Entry<String, SyClosingEmployeeMaster> entry : allClosingMap.entrySet()) {
-            SyClosingEmployeeMaster ce = entry.getValue();
-            boolean isResigned = "Y".equals(ce.getResignedYn()) || "T".equals(ce.getResignedYn());
-            if (isResigned) continue;
-            if (!"영업사원".equals(ce.getEmployeeType())) continue;
-            totalHeadCount++;
-            String[] org = empOrgPath.get(entry.getKey());
-            if (org == null) continue;
-            String hqCd = org[0]; String brCd = org[1]; String ctCd = org[2];
-            if (StringUtils.hasText(hqCd)) {
-                hqHeadCounts.merge(hqCd, 1, Integer::sum);
-                if (StringUtils.hasText(brCd)) {
-                    brHeadCounts.merge(hqCd + "|" + brCd, 1, Integer::sum);
-                    if (StringUtils.hasText(ctCd)) {
-                        ctHeadCounts.merge(hqCd + "|" + brCd + "|" + ctCd, 1, Integer::sum);
-                    }
-                }
-            }
-        }
-
-        // 조직코드별 사원 인덱싱
-        Map<String, Set<String>> empsByHq = new HashMap<>();
-        Map<String, Set<String>> empsByBranch = new HashMap<>();
-        Map<String, Set<String>> empsByCenter = new HashMap<>();
-        for (Map.Entry<String, SyClosingEmployeeMaster> ceEntry : closingEmpMap.entrySet()) {
-            String ec = ceEntry.getKey();
-            String[] org = empOrgPath.get(ec);
-            if (org == null) continue;
-            String hqCd = org[0];
-            if (!StringUtils.hasText(hqCd)) continue;
-            empsByHq.computeIfAbsent(hqCd, k -> new LinkedHashSet<>()).add(ec);
-            String brCd = org[1];
-            if (StringUtils.hasText(brCd)) {
-                empsByBranch.computeIfAbsent(hqCd + "|" + brCd, k -> new LinkedHashSet<>()).add(ec);
-                String ctCd = org[2];
-                if (StringUtils.hasText(ctCd)) {
-                    empsByCenter.computeIfAbsent(hqCd + "|" + brCd + "|" + ctCd, k -> new LinkedHashSet<>()).add(ec);
-                }
-            }
-        }
-
-        // 실적 있는 사원의 최하위 소속 분류
-        Map<String, Set<String>> buEmps = new LinkedHashMap<>();
-        Map<String, Set<String>> branchEmps = new LinkedHashMap<>();
-        Map<String, Set<String>> centerEmps = new LinkedHashMap<>();
-        for (String ec : empToDetails.keySet()) {
-            String[] org = empOrgPath.get(ec);
-            if (org == null) continue;
-            String hqCd = org[0]; String brCd = org[1]; String ctCd = org[2];
-            if (StringUtils.hasText(ctCd) && !ctCd.equals(brCd)) {
-                centerEmps.computeIfAbsent(ctCd, k -> new LinkedHashSet<>()).add(ec);
-            } else if (StringUtils.hasText(brCd) && !brCd.equals(hqCd)) {
-                branchEmps.computeIfAbsent(brCd, k -> new LinkedHashSet<>()).add(ec);
-            } else if (StringUtils.hasText(hqCd)) {
-                buEmps.computeIfAbsent(hqCd, k -> new LinkedHashSet<>()).add(ec);
-            }
-        }
-
-        List<Dto2_PerformanceOverview> result = new ArrayList<>();
-
-        // 사업단 합계 (레벨 1)
-        List<CommissionDetailEmployee> allDetails = empToDetails.values().stream()
-                .flatMap(Collection::stream).collect(Collectors.toList());
-        List<CommissionDetailEmployee> allPrevDetails = prevEmpToDetails.values().stream()
-                .flatMap(Collection::stream).collect(Collectors.toList());
-        int totalActive = (int) empToDetails.keySet().stream()
-                .filter(ec -> !empToDetails.get(ec).isEmpty()).count();
-        int prevActive = (int) prevEmpToDetails.keySet().stream()
-                .filter(ec -> !prevEmpToDetails.get(ec).isEmpty()).count();
-        String buName = allClosingMap.values().stream()
-                .filter(ce -> storeCode.equals(ce.getBusinessUnitCode()))
-                .map(SyClosingEmployeeMaster::getBusinessUnitName)
-                .filter(Objects::nonNull).findFirst().orElse(storeCode);
-
-        Dto2_PerformanceOverview buTotal = new Dto2_PerformanceOverview();
-        buTotal.setStoreLevel(1);
-        buTotal.setSortOrder4(1);
-        buTotal.setBusinessUnitCode(storeCode);
-        buTotal.setBusinessUnit(buName);
-        buTotal.setStoreCode(storeCode);
-        buTotal.setHeadCountTotal(totalHeadCount);
-        buTotal.setHeadCountActive(totalActive);
-        buTotal.setPrevHeadCountActive(prevActive);
-        buTotal.setActiveRate(totalHeadCount > 0 ? Math.round((double) totalActive / totalHeadCount * 1000.0) / 10.0 : 0.0);
-        aggregatePerformanceOverviewCDE(buTotal, allDetails, contractMap);
-        aggregatePrevPerformanceOverviewCDE(buTotal, allPrevDetails, contractMap);
-        result.add(buTotal);
-
-        // 본부별 → 지점별 → 센터별 → 사원별 트리
-        Map<String, String> hqNames = new LinkedHashMap<>();
-        for (Map.Entry<String, SyClosingEmployeeMaster> ceEntry : closingEmpMap.entrySet()) {
-            String[] org = empOrgPath.get(ceEntry.getKey());
-            if (org != null && StringUtils.hasText(org[0])) {
-                if (!hqNames.containsKey(org[0])) {
-                    SyClosingStoreMaster hqStore = storeMap.get(org[0]);
-                    String name = hqStore != null ? hqStore.getStoreName() : ceEntry.getValue().getHeadquartersName();
-                    hqNames.put(org[0], name);
-                }
-            }
-        }
-
-        for (Map.Entry<String, String> hqEntry : hqNames.entrySet()) {
-            String hqCode = hqEntry.getKey();
-            String hqName = hqEntry.getValue();
-            Set<String> hqAllEmps = empsByHq.getOrDefault(hqCode, Collections.emptySet());
-
-            List<CommissionDetailEmployee> hqDetails = hqAllEmps.stream()
-                    .flatMap(ec -> empToDetails.getOrDefault(ec, Collections.emptyList()).stream())
-                    .collect(Collectors.toList());
-            if (hqDetails.isEmpty()) continue;
-            List<CommissionDetailEmployee> hqPrevDetails = hqAllEmps.stream()
-                    .flatMap(ec -> prevEmpToDetails.getOrDefault(ec, Collections.emptyList()).stream())
-                    .collect(Collectors.toList());
-
-            // 본부 직할 사원
-            for (String ec : buEmps.getOrDefault(hqCode, Collections.emptySet())) {
-                Dto2_PerformanceOverview empDto = buildEmployeeRowCDE(ec, empToDetails, prevEmpToDetails,
-                        closingEmpMap, storeCode, hqCode, hqName, null, null, null, null, contractMap);
-                if (empDto != null) result.add(empDto);
-            }
-
-            // 본부 합계 (레벨 2)
-            int hqHeadTotal = hqHeadCounts.getOrDefault(hqCode, 0);
-            int hqActive = (int) hqAllEmps.stream()
-                    .filter(ec -> empToDetails.containsKey(ec) && !empToDetails.get(ec).isEmpty()).count();
-            int hqPrevActive = (int) hqAllEmps.stream()
-                    .filter(ec -> prevEmpToDetails.containsKey(ec) && !prevEmpToDetails.get(ec).isEmpty()).count();
-
-            Dto2_PerformanceOverview hqTotal = new Dto2_PerformanceOverview();
-            hqTotal.setStoreLevel(2); hqTotal.setSortOrder4(2);
-            hqTotal.setBusinessUnitCode(storeCode); hqTotal.setBusinessUnit(buName);
-            hqTotal.setHeadquartersCode(hqCode); hqTotal.setHeadquartersName(hqName);
-            hqTotal.setStoreCode(hqCode);
-            hqTotal.setHeadCountTotal(hqHeadTotal); hqTotal.setHeadCountActive(hqActive);
-            hqTotal.setPrevHeadCountActive(hqPrevActive);
-            hqTotal.setActiveRate(hqHeadTotal > 0 ? Math.round((double) hqActive / hqHeadTotal * 1000.0) / 10.0 : 0.0);
-            aggregatePerformanceOverviewCDE(hqTotal, hqDetails, contractMap);
-            aggregatePrevPerformanceOverviewCDE(hqTotal, hqPrevDetails, contractMap);
-            result.add(hqTotal);
-
-            // 지점 목록
-            Map<String, String> branchNames = new LinkedHashMap<>();
-            for (Map.Entry<String, SyClosingEmployeeMaster> ceEntry : closingEmpMap.entrySet()) {
-                String[] org = empOrgPath.get(ceEntry.getKey());
-                if (org != null && hqCode.equals(org[0]) && StringUtils.hasText(org[1]) && !org[1].equals(hqCode)) {
-                    if (!branchNames.containsKey(org[1])) {
-                        SyClosingStoreMaster brStore = storeMap.get(org[1]);
-                        String name = brStore != null ? brStore.getStoreName() : ceEntry.getValue().getSubBranchName();
-                        branchNames.put(org[1], name);
-                    }
-                }
-            }
-
-            for (Map.Entry<String, String> brEntry : branchNames.entrySet()) {
-                String brCode = brEntry.getKey();
-                String brName = brEntry.getValue();
-                String brKey = hqCode + "|" + brCode;
-                Set<String> brAllEmps = empsByBranch.getOrDefault(brKey, Collections.emptySet());
-
-                List<CommissionDetailEmployee> brDetails = brAllEmps.stream()
-                        .flatMap(ec -> empToDetails.getOrDefault(ec, Collections.emptyList()).stream())
-                        .collect(Collectors.toList());
-                if (brDetails.isEmpty()) continue;
-                List<CommissionDetailEmployee> brPrevDetails = brAllEmps.stream()
-                        .flatMap(ec -> prevEmpToDetails.getOrDefault(ec, Collections.emptyList()).stream())
-                        .collect(Collectors.toList());
-
-                // 지점 합계 (레벨 4)
-                int brHeadTotal = brHeadCounts.getOrDefault(brKey, 0);
-                int brActive = (int) brAllEmps.stream()
-                        .filter(ec -> empToDetails.containsKey(ec) && !empToDetails.get(ec).isEmpty()).count();
-                int brPrevActive = (int) brAllEmps.stream()
-                        .filter(ec -> prevEmpToDetails.containsKey(ec) && !prevEmpToDetails.get(ec).isEmpty()).count();
-
-                Dto2_PerformanceOverview brTotal = new Dto2_PerformanceOverview();
-                brTotal.setStoreLevel(4); brTotal.setSortOrder4(3);
-                brTotal.setBusinessUnitCode(storeCode); brTotal.setBusinessUnit(buName);
-                brTotal.setHeadquartersCode(hqCode); brTotal.setHeadquartersName(hqName);
-                brTotal.setBranchCode(brCode); brTotal.setBranchName(brName);
-                brTotal.setStoreCode(brCode);
-                brTotal.setHeadCountTotal(brHeadTotal); brTotal.setHeadCountActive(brActive);
-                brTotal.setPrevHeadCountActive(brPrevActive);
-                brTotal.setActiveRate(brHeadTotal > 0 ? Math.round((double) brActive / brHeadTotal * 1000.0) / 10.0 : 0.0);
-                aggregatePerformanceOverviewCDE(brTotal, brDetails, contractMap);
-                aggregatePrevPerformanceOverviewCDE(brTotal, brPrevDetails, contractMap);
-                result.add(brTotal);
-
-                // 센터 목록
-                Map<String, String> centerNames = new LinkedHashMap<>();
-                for (Map.Entry<String, SyClosingEmployeeMaster> ceEntry : closingEmpMap.entrySet()) {
-                    String[] org = empOrgPath.get(ceEntry.getKey());
-                    if (org != null && hqCode.equals(org[0]) && brCode.equals(org[1])
-                            && StringUtils.hasText(org[2]) && !org[2].equals(brCode)) {
-                        if (!centerNames.containsKey(org[2])) {
-                            SyClosingStoreMaster ctStore = storeMap.get(org[2]);
-                            String name = ctStore != null ? ctStore.getStoreName() : ceEntry.getValue().getName();
-                            centerNames.put(org[2], name);
-                        }
-                    }
-                }
-
-                for (Map.Entry<String, String> ctEntry : centerNames.entrySet()) {
-                    String ctCode = ctEntry.getKey();
-                    String ctName = ctEntry.getValue();
-                    String ctKey = hqCode + "|" + brCode + "|" + ctCode;
-                    Set<String> ctAllEmps = empsByCenter.getOrDefault(ctKey, Collections.emptySet());
-
-                    List<CommissionDetailEmployee> ctDetails = ctAllEmps.stream()
-                            .flatMap(ec -> empToDetails.getOrDefault(ec, Collections.emptyList()).stream())
-                            .collect(Collectors.toList());
-                    if (ctDetails.isEmpty()) continue;
-                    List<CommissionDetailEmployee> ctPrevDetails = ctAllEmps.stream()
-                            .flatMap(ec -> prevEmpToDetails.getOrDefault(ec, Collections.emptyList()).stream())
-                            .collect(Collectors.toList());
-
-                    // 센터 합계 (레벨 5)
-                    int ctHeadTotal = ctHeadCounts.getOrDefault(ctKey, 0);
-                    int ctActive = (int) ctAllEmps.stream()
-                            .filter(ec -> empToDetails.containsKey(ec) && !empToDetails.get(ec).isEmpty()).count();
-                    int ctPrevActive = (int) ctAllEmps.stream()
-                            .filter(ec -> prevEmpToDetails.containsKey(ec) && !prevEmpToDetails.get(ec).isEmpty()).count();
-
-                    Dto2_PerformanceOverview ctTotal = new Dto2_PerformanceOverview();
-                    ctTotal.setStoreLevel(5); ctTotal.setSortOrder4(4);
-                    ctTotal.setBusinessUnitCode(storeCode); ctTotal.setBusinessUnit(buName);
-                    ctTotal.setHeadquartersCode(hqCode); ctTotal.setHeadquartersName(hqName);
-                    ctTotal.setBranchCode(brCode); ctTotal.setBranchName(brName);
-                    ctTotal.setCenterCode(ctCode); ctTotal.setCenterName(ctName);
-                    ctTotal.setStoreCode(ctCode);
-                    ctTotal.setHeadCountTotal(ctHeadTotal); ctTotal.setHeadCountActive(ctActive);
-                    ctTotal.setPrevHeadCountActive(ctPrevActive);
-                    ctTotal.setActiveRate(ctHeadTotal > 0 ? Math.round((double) ctActive / ctHeadTotal * 1000.0) / 10.0 : 0.0);
-                    aggregatePerformanceOverviewCDE(ctTotal, ctDetails, contractMap);
-                    aggregatePrevPerformanceOverviewCDE(ctTotal, ctPrevDetails, contractMap);
-                    result.add(ctTotal);
-
-                    // 센터 소속 사원 (레벨 99)
-                    for (String ec : centerEmps.getOrDefault(ctCode, Collections.emptySet())) {
-                        Dto2_PerformanceOverview empDto = buildEmployeeRowCDE(ec, empToDetails, prevEmpToDetails,
-                                closingEmpMap, storeCode, hqCode, hqName, brCode, brName, ctCode, ctName, contractMap);
-                        if (empDto != null) result.add(empDto);
-                    }
-                }
-
-                // 지점 직할 사원
-                for (String ec : branchEmps.getOrDefault(brCode, Collections.emptySet())) {
-                    Dto2_PerformanceOverview empDto = buildEmployeeRowCDE(ec, empToDetails, prevEmpToDetails,
-                            closingEmpMap, storeCode, hqCode, hqName, brCode, brName, null, null, contractMap);
-                    if (empDto != null) result.add(empDto);
-                }
-            }
-        }
-
-        return result;
-    }
-
-    private Dto2_PerformanceOverview buildEmployeeRowCDE(String empCode,
-            Map<String, List<CommissionDetailEmployee>> empToDetails,
-            Map<String, List<CommissionDetailEmployee>> prevEmpToDetails,
-            Map<String, SyClosingEmployeeMaster> closingEmpMap,
-            String buCode, String hqCode, String hqName,
-            String brCode, String brName, String ctCode, String ctName,
-            Map<String, ContractMaster> contractMap) {
-        List<CommissionDetailEmployee> empDetails = empToDetails.getOrDefault(empCode, Collections.emptyList());
-        if (empDetails.isEmpty()) return null;
-
-        SyClosingEmployeeMaster ce = closingEmpMap.get(empCode);
-        Dto2_PerformanceOverview dto = new Dto2_PerformanceOverview();
-        dto.setStoreLevel(99); dto.setSortOrder4(10);
-        dto.setBusinessUnitCode(buCode);
-        dto.setBusinessUnit(ce != null ? ce.getBusinessUnitName() : null);
-        dto.setHeadquartersCode(hqCode); dto.setHeadquartersName(hqName);
-        dto.setBranchCode(brCode); dto.setBranchName(brName);
-        dto.setCenterCode(ctCode); dto.setCenterName(ctName);
-        dto.setStoreCode(ce != null ? ce.getDirectStoreCode() : null);
-        dto.setEmployeeCode(empCode);
-        dto.setEmployeeName(ce != null ? ce.getEmployeeName() + "[" + empCode + "]" : empCode);
-        dto.setHeadCountTotal(0); dto.setHeadCountActive(1);
-        dto.setPrevHeadCountActive(prevEmpToDetails.containsKey(empCode) && !prevEmpToDetails.get(empCode).isEmpty() ? 1 : 0);
-        dto.setActiveRate(0.0);
-
-        aggregatePerformanceOverviewCDE(dto, empDetails, contractMap);
-        List<CommissionDetailEmployee> prevEmpDetails = prevEmpToDetails.getOrDefault(empCode, Collections.emptyList());
-        aggregatePrevPerformanceOverviewCDE(dto, prevEmpDetails, contractMap);
-        return dto;
     }
 
     // ========== Screen 4: 보험사별현황 ==========
@@ -2356,185 +1306,405 @@ public class StatsService {
         return rankings;
     }
 
-    // ========== Legacy: 영업일보 (본사/사업단) ==========
 
-    public List<Map<String, Object>> getDailyReport(String storeCode, String contractDateFrom, String contractDateTo,
-                                                     String insuranceType, String insuranceCompanyCode,
-                                                     String orgLevel) {
-        log.debug("getDailyReport - storeCode: {}, from: {}, to: {}", storeCode, contractDateFrom, contractDateTo);
+    // ========== 보험사별 실적순위 (서버 집계) ==========
 
-        String from = contractDateFrom != null ? contractDateFrom.replace("-", "") : null;
-        String to = contractDateTo != null ? contractDateTo.replace("-", "") : null;
-        if (from == null || to == null) return List.of();
+    private static final List<String> VALID_PAYMENT_CYCLES = List.of("월납", "6월납", "연납", "년납");
+    private static final List<String> EXCLUDED_CONTRACT_STATUSES = List.of("C02", "C04", "C09", "C11");
 
-        // YYYYMM → YYYYMMDD 변환
-        if (from.length() == 6) from = from + "01";
-        String toMonth = to.length() == 6 ? to : to.substring(0, 6);
-        String toFull = calcLastDayOfMonth(toMonth);
+    /**
+     * 보험사별 실적순위 — 3개 테이블(보험사별/조직별/인별)을 한 번에 반환
+     * 프론트 InsuranceRank.tsx의 useMemo 집계 로직을 서버로 이관
+     */
+    public List<Map<String, Object>> aggregateInsuranceRanking(
+            String storeCode, String performanceMonth, String dataSource, String rankingType) {
 
-        String perfMonth = toPerformanceMonth(from);
-        if (perfMonth == null) return List.of();
+        if (performanceMonth == null || performanceMonth.length() < 6) return Collections.emptyList();
 
-        Set<String> empCodes = getOrgEmpCodesCurrent(storeCode);
-        // DB 레벨 필터: commissionType='FC', contractDate 범위, insurerType(insurerCode 미지정 시)
-        String resolvedInsurerType = StringUtils.hasText(insuranceCompanyCode) ? null : insuranceType;
+        int year = Integer.parseInt(performanceMonth.substring(0, 4));
+        int month = Integer.parseInt(performanceMonth.substring(4, 6));
 
-        // DB-level GROUP BY 집계 — 268K 엔티티 로드 대신 ~31행 반환
-        List<Object[]> aggregated = statsQueryRepository.findDailyReportAggregated(
-                perfMonth, empCodes,
-                StringUtils.hasText(insuranceCompanyCode) ? insuranceCompanyCode : null,
-                from, toFull, resolvedInsurerType);
+        // 전월 계산
+        int prevYear = month == 1 ? year - 1 : year;
+        int prevMonth = month == 1 ? 12 : month - 1;
+        String prevFrom = String.format("%04d%02d01", prevYear, prevMonth);
+        String currentMonthFrom = performanceMonth + "01";
 
-        return aggregated.stream()
-                .map(row -> {
-                    Map<String, Object> map = new HashMap<>();
-                    map.put("reportDate", row[0]);
-                    map.put("totalContracts", ((Long) row[1]).intValue());
-                    map.put("totalPremium", row[2] != null ? row[2] : 0L);
-                    return map;
-                })
-                .toList();
+        java.time.YearMonth ym = java.time.YearMonth.of(year, month);
+        String currentTo = performanceMonth + String.format("%02d", ym.lengthOfMonth());
+
+        boolean bonsa = isBonsa(dataSource);
+
+        // 계약 조회 (전월01~당월말, contractStatus=전체)
+        String managementMode = "1";
+        Pageable pageable = PageRequest.of(0, Integer.MAX_VALUE);
+        ResponseContractMasterPage resp = contractService.searchContractsResponse(
+                null, null, prevFrom, currentTo,
+                null, null, null, null, null,
+                null, null, null, storeCode, null, null,
+                null, null, null, managementMode, null, false, pageable);
+
+        List<Dto0_ContractMaster> allContracts = resp.getContent() != null ? resp.getContent() : Collections.emptyList();
+
+        // 납입주기 필터
+        allContracts = allContracts.stream()
+                .filter(c -> c.getPaymentCycle() != null && VALID_PAYMENT_CYCLES.contains(c.getPaymentCycle()))
+                .collect(Collectors.toList());
+
+        // 당월/전월 분리
+        List<Dto0_ContractMaster> currentContracts = new ArrayList<>();
+        List<Dto0_ContractMaster> prevContracts = new ArrayList<>();
+        for (Dto0_ContractMaster c : allContracts) {
+            String cd = c.getContractDate();
+            if (cd == null) continue;
+            if (cd.compareTo(currentMonthFrom) >= 0) {
+                // 당월: C01만
+                if ("C01".equals(c.getContractStatus())) currentContracts.add(c);
+            } else {
+                // 전월: EXCLUDED 제외
+                if (c.getContractStatus() != null && !EXCLUDED_CONTRACT_STATUSES.contains(c.getContractStatus())) {
+                    prevContracts.add(c);
+                }
+            }
+        }
+
+        // === 1. 보험사별 집계 ===
+        Map<String, long[]> isrCurrent = new LinkedHashMap<>(); // [count, monthlyP, firstP]
+        Map<String, long[]> isrPrev = new LinkedHashMap<>();
+        Map<String, Set<String>> isrCurrentPolicies = new LinkedHashMap<>();
+        Map<String, Set<String>> isrPrevPolicies = new LinkedHashMap<>();
+
+        for (Dto0_ContractMaster c : currentContracts) {
+            String isr = c.getInsuranceCompanyCode();
+            if (isr == null || isr.isEmpty()) continue;
+            long monthlyP = calcMonthlyPremiumDto(c);
+            long firstP = c.getOriginalPremium() != null ? c.getOriginalPremium() : 0;
+            String policyKey = isr + "|" + (c.getPolicyNumber() != null ? c.getPolicyNumber() : "");
+
+            isrCurrentPolicies.computeIfAbsent(isr, k -> new HashSet<>()).add(policyKey);
+            long[] agg = isrCurrent.computeIfAbsent(isr, k -> new long[3]);
+            agg[1] += monthlyP;
+            agg[2] += firstP;
+        }
+        for (Map.Entry<String, Set<String>> e : isrCurrentPolicies.entrySet()) {
+            isrCurrent.get(e.getKey())[0] = e.getValue().size();
+        }
+
+        for (Dto0_ContractMaster c : prevContracts) {
+            String isr = c.getInsuranceCompanyCode();
+            if (isr == null || isr.isEmpty()) continue;
+            long monthlyP = calcMonthlyPremiumDto(c);
+            long firstP = c.getOriginalPremium() != null ? c.getOriginalPremium() : 0;
+            String policyKey = isr + "|" + (c.getPolicyNumber() != null ? c.getPolicyNumber() : "");
+
+            isrPrevPolicies.computeIfAbsent(isr, k -> new HashSet<>()).add(policyKey);
+            long[] agg = isrPrev.computeIfAbsent(isr, k -> new long[3]);
+            agg[1] += monthlyP;
+            agg[2] += firstP;
+        }
+        for (Map.Entry<String, Set<String>> e : isrPrevPolicies.entrySet()) {
+            isrPrev.get(e.getKey())[0] = e.getValue().size();
+        }
+
+        // 보험사별 → 생보/손보 분류
+        long lifeCurrentFirstP = 0, nonLifeCurrentFirstP = 0;
+        for (Map.Entry<String, long[]> e : isrCurrent.entrySet()) {
+            if (isLifeInsurance(e.getKey())) lifeCurrentFirstP += e.getValue()[2];
+            else if (isNonLifeInsurance(e.getKey())) nonLifeCurrentFirstP += e.getValue()[2];
+        }
+
+        // 보험사별 행 생성
+        List<Map<String, Object>> isrRows = new ArrayList<>();
+        Set<String> allIsrCodes = new TreeSet<>(isrCurrent.keySet());
+        allIsrCodes.addAll(isrPrev.keySet());
+        for (String isr : allIsrCodes) {
+            long[] cur = isrCurrent.getOrDefault(isr, new long[3]);
+            long[] prev = isrPrev.getOrDefault(isr, new long[3]);
+            String isrName = INSURANCE_COMPANY_NAME_MAP.getOrDefault(isr, isr);
+            boolean isLife = isLifeInsurance(isr);
+            long categoryTotal = isLife ? lifeCurrentFirstP : nonLifeCurrentFirstP;
+            double shareRate = categoryTotal > 0 ? Math.floor((double) cur[2] / categoryTotal * 1000) / 10 : 0;
+
+            Map<String, Object> row = new LinkedHashMap<>();
+            row.put("insurerCode", isr);
+            row.put("insurerName", isrName);
+            row.put("category", isLife ? "생보" : "손보");
+            row.put("currentCount", cur[0]);
+            row.put("currentMonthlyPremium", cur[1]);
+            row.put("currentFirstPremium", cur[2]);
+            row.put("prevCount", prev[0]);
+            row.put("prevMonthlyPremium", prev[1]);
+            row.put("prevFirstPremium", prev[2]);
+            row.put("diffCount", cur[0] - prev[0]);
+            row.put("diffMonthlyPremium", cur[1] - prev[1]);
+            row.put("diffFirstPremium", cur[2] - prev[2]);
+            row.put("shareRate", shareRate);
+            isrRows.add(row);
+        }
+        // 보험사별 정렬 (count 또는 firstPremium)
+        boolean sortByCount = rankingType == null || rankingType.contains("건수");
+        isrRows.sort(Comparator.comparing((Map<String, Object> r) -> (String) r.get("category"))
+                .thenComparing(r -> sortByCount ? -((Number) r.get("currentCount")).longValue() : -((Number) r.get("currentFirstPremium")).longValue()));
+
+        // 당월 계약을 생보/손보로 분리 (조직별/인별 순위에 사용)
+        List<Dto0_ContractMaster> lifeCurrentContracts = currentContracts.stream()
+                .filter(c -> isLifeInsurance(c.getInsuranceCompanyCode())).collect(Collectors.toList());
+        List<Dto0_ContractMaster> nonLifeCurrentContracts = currentContracts.stream()
+                .filter(c -> isNonLifeInsurance(c.getInsuranceCompanyCode())).collect(Collectors.toList());
+
+        // === 2. 조직별 집계 (당월, 생보/손보 분리) ===
+        List<Map<String, Object>> lifeOrgRows = buildOrgRankingRows(lifeCurrentContracts, bonsa);
+        List<Map<String, Object>> nonLifeOrgRows = buildOrgRankingRows(nonLifeCurrentContracts, bonsa);
+
+        // === 3. 인별 집계 (당월, 생보/손보 분리) ===
+        List<Map<String, Object>> lifePersonRows = buildPersonRankingRows(lifeCurrentContracts, bonsa);
+        List<Map<String, Object>> nonLifePersonRows = buildPersonRankingRows(nonLifeCurrentContracts, bonsa);
+
+        // 복합 응답
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("_type", "insuranceRankingResult");
+        result.put("insuranceRanking", isrRows);
+        result.put("lifeOrgRanking", lifeOrgRows);
+        result.put("nonLifeOrgRanking", nonLifeOrgRows);
+        result.put("lifePersonRanking", lifePersonRows);
+        result.put("nonLifePersonRanking", nonLifePersonRows);
+        result.put("lifeCurrentFirstPremium", lifeCurrentFirstP);
+        result.put("nonLifeCurrentFirstPremium", nonLifeCurrentFirstP);
+        return List.of(result);
     }
 
-    // ========== Response Methods ==========
-
-    public ResponseDailyReportPage getDailyReportResponse(String storeCode, String contractDateFrom, String contractDateTo,
-                                                          String insuranceType, String insuranceCompanyCode,
-                                                          String orgLevel) {
-        ResponseDailyReportPage response = new ResponseDailyReportPage();
-        try {
-            List<Map<String, Object>> reports = getDailyReport(storeCode, contractDateFrom, contractDateTo,
-                    insuranceType, insuranceCompanyCode, orgLevel);
-            List<Dto0_DailyReport> dtoList = reports.stream()
-                    .map(map -> {
-                        Dto0_DailyReport dto = new Dto0_DailyReport();
-                        dto.setEmployeeName((String) map.getOrDefault("reportDate", null));
-                        dto.setTotalCount((Integer) map.getOrDefault("totalContracts", null));
-                        dto.setTotalPremium((Long) map.getOrDefault("totalPremium", null));
-                        return dto;
-                    })
-                    .toList();
-            response.setResult(true);
-            response.setMessage("영업일보 조회 성공");
-            response.setContent(dtoList);
-            response.setTotalElements(dtoList.size());
-            response.setTotalPages(1);
-            response.setSize(dtoList.size());
-            response.setCurrentPage(0);
-        } catch (Exception e) {
-            log.error("영업일보 조회 실패", e);
-            response.setResult(false);
-            response.setMessage("영업일보 조회 실패: " + e.getMessage());
-            response.setContent(List.of());
+    private List<Map<String, Object>> buildOrgRankingRows(List<Dto0_ContractMaster> contracts, boolean bonsa) {
+        Map<String, long[]> orgAgg = new LinkedHashMap<>();
+        Map<String, Set<String>> orgPolicies = new LinkedHashMap<>();
+        long orgTotal = 0;
+        for (Dto0_ContractMaster c : contracts) {
+            String empCode = bonsa ? c.getCollectionEmployeeCode() : c.getRecruitEmployeeCode();
+            if (empCode == null || empCode.isEmpty()) continue;
+            SyClosingEmployeeMaster ce = closingDataCacheService.getEmployee(empCode);
+            String orgName;
+            if (ce != null) {
+                orgName = ce.getHeadquartersName();
+                if (orgName == null || orgName.isEmpty()) orgName = ce.getBusinessUnitName();
+            } else {
+                orgName = "(미분류)";
+            }
+            if (orgName == null || orgName.isEmpty()) orgName = "(미분류)";
+            long monthlyP = calcMonthlyPremiumDto(c);
+            long firstP = c.getOriginalPremium() != null ? c.getOriginalPremium() : 0;
+            String policyKey = (c.getInsuranceCompanyCode() != null ? c.getInsuranceCompanyCode() : "") + "|" + (c.getPolicyNumber() != null ? c.getPolicyNumber() : "");
+            orgPolicies.computeIfAbsent(orgName, k -> new HashSet<>()).add(policyKey);
+            long[] agg = orgAgg.computeIfAbsent(orgName, k -> new long[3]);
+            agg[1] += monthlyP;
+            agg[2] += firstP;
+            orgTotal += firstP;
         }
-        return response;
+        for (Map.Entry<String, Set<String>> e : orgPolicies.entrySet()) {
+            orgAgg.get(e.getKey())[0] = e.getValue().size();
+        }
+        List<Map<String, Object>> rows = new ArrayList<>();
+        final long total = orgTotal;
+        orgAgg.entrySet().stream()
+                .sorted(Comparator.comparingLong((Map.Entry<String, long[]> e) -> e.getValue()[2]).reversed())
+                .forEach(e -> {
+                    Map<String, Object> row = new LinkedHashMap<>();
+                    row.put("orgName", e.getKey());
+                    row.put("count", e.getValue()[0]);
+                    row.put("monthlyPremium", e.getValue()[1]);
+                    row.put("firstPremium", e.getValue()[2]);
+                    row.put("shareRate", total > 0 ? Math.floor((double) e.getValue()[2] / total * 1000) / 10 : 0);
+                    rows.add(row);
+                });
+        return rows;
     }
 
-    public ResponseInsuranceStatusPage getInsuranceStatusResponse(String storeCode,
-                                                                  String contractDateFrom, String contractDateTo,
-                                                                  String insurerCode, String insurerType,
-                                                                  String orgLevel, String contractStatus,
-                                                                  String employmentType, String paymentMethod,
-                                                                  String productType, String employeeCode,
-                                                                  String includeSubOrg, String dataSource) {
-        ResponseInsuranceStatusPage response = new ResponseInsuranceStatusPage();
-        try {
-            List<Dto3_InsuranceStatus> list = getInsuranceStatus(storeCode, contractDateFrom, contractDateTo, insurerCode,
-                    insurerType, contractStatus, paymentMethod, productType, employeeCode, employmentType, dataSource);
-            response.setResult(true);
-            response.setMessage("보험사별 현황 조회 성공");
-            response.setContent(list);
-            response.setTotalElements(list.size());
-            response.setTotalPages(1);
-            response.setSize(list.size());
-            response.setCurrentPage(0);
-        } catch (Exception e) {
-            log.error("보험사별 현황 조회 실패", e);
-            response.setResult(false);
-            response.setMessage("보험사별 현황 조회 실패: " + e.getMessage());
-            response.setContent(List.of());
+    private List<Map<String, Object>> buildPersonRankingRows(List<Dto0_ContractMaster> contracts, boolean bonsa) {
+        Map<String, long[]> personAgg = new LinkedHashMap<>();
+        Map<String, Set<String>> personPolicies = new LinkedHashMap<>();
+        Map<String, String> personNames = new LinkedHashMap<>();
+        long personTotal = 0;
+        for (Dto0_ContractMaster c : contracts) {
+            String empCode = bonsa ? c.getCollectionEmployeeCode() : c.getRecruitEmployeeCode();
+            if (empCode == null || empCode.isEmpty()) continue;
+            String empName = bonsa ? c.getCollectionEmployeeName() : c.getRecruitEmployeeName();
+            personNames.putIfAbsent(empCode, empName != null ? empName : empCode);
+            long monthlyP = calcMonthlyPremiumDto(c);
+            long firstP = c.getOriginalPremium() != null ? c.getOriginalPremium() : 0;
+            String policyKey = (c.getInsuranceCompanyCode() != null ? c.getInsuranceCompanyCode() : "") + "|" + (c.getPolicyNumber() != null ? c.getPolicyNumber() : "");
+            personPolicies.computeIfAbsent(empCode, k -> new HashSet<>()).add(policyKey);
+            long[] agg = personAgg.computeIfAbsent(empCode, k -> new long[3]);
+            agg[1] += monthlyP;
+            agg[2] += firstP;
+            personTotal += firstP;
         }
-        return response;
+        for (Map.Entry<String, Set<String>> e : personPolicies.entrySet()) {
+            personAgg.get(e.getKey())[0] = e.getValue().size();
+        }
+        List<Map<String, Object>> rows = new ArrayList<>();
+        final long total = personTotal;
+        personAgg.entrySet().stream()
+                .sorted(Comparator.comparingLong((Map.Entry<String, long[]> e) -> e.getValue()[2]).reversed())
+                .forEach(e -> {
+                    Map<String, Object> row = new LinkedHashMap<>();
+                    row.put("employeeCode", e.getKey());
+                    row.put("employeeName", personNames.getOrDefault(e.getKey(), e.getKey()));
+                    row.put("count", e.getValue()[0]);
+                    row.put("monthlyPremium", e.getValue()[1]);
+                    row.put("firstPremium", e.getValue()[2]);
+                    row.put("shareRate", total > 0 ? Math.floor((double) e.getValue()[2] / total * 1000) / 10 : 0);
+                    rows.add(row);
+                });
+        return rows;
     }
 
-    public ResponseDeptRankingPage getDeptRankingResponse(String storeCode, String contractDateFrom,
-                                                          String contractDateTo, String insurerCode,
-                                                          String insurerType, String rankingType,
-                                                          String queryType, String contractStatus,
-                                                          String paymentMethod, String productType,
-                                                          String dataSource) {
-        ResponseDeptRankingPage response = new ResponseDeptRankingPage();
-        try {
-            List<Dto5_DeptRanking> list = getDeptRanking(storeCode, contractDateFrom, contractDateTo, insurerCode,
-                    insurerType, contractStatus, paymentMethod, productType, dataSource);
-            response.setResult(true);
-            response.setMessage("부서별 순위 조회 성공");
-            response.setContent(list);
-            response.setTotalElements(list.size());
-            response.setTotalPages(1);
-            response.setSize(list.size());
-            response.setCurrentPage(0);
-        } catch (Exception e) {
-            log.error("부서별 순위 조회 실패", e);
-            response.setResult(false);
-            response.setMessage("부서별 순위 조회 실패: " + e.getMessage());
-            response.setContent(List.of());
+    // ========== 영업일보 (서버 집계) ==========
+
+    /**
+     * 영업일보 서버 집계 — 사원별 그룹핑 + 상품분류 + 조직 롤업
+     * 프론트 DailyReport.tsx의 groupByEmployee + buildOrgRows 로직 이관
+     */
+    public List<Map<String, Object>> aggregateDailyReport(
+            String storeCode, String contractDateFrom, String contractDateTo,
+            String contractType, String insurerType, String insurerCode,
+            String paymentMethod, String employeeCode, String dataSource) {
+
+        boolean bonsa = isBonsa(dataSource);
+        String managementMode = "1";
+
+        // insurerType → insurerCode prefix 변환
+        String resolvedInsurerCode = insurerCode;
+        if ((resolvedInsurerCode == null || resolvedInsurerCode.isEmpty()) && insurerType != null) {
+            if ("생보".equals(insurerType)) resolvedInsurerCode = "ISR1";
+            else if ("손보".equals(insurerType)) resolvedInsurerCode = "ISR2";
         }
-        return response;
+
+        // employeeCode → 본사DATA=수금사원, 사업단DATA=모집사원
+        String recruitEmpCode = bonsa ? null : employeeCode;
+        String collectionEmpCode = bonsa ? employeeCode : null;
+
+        Pageable pageable = PageRequest.of(0, Integer.MAX_VALUE);
+        ResponseContractMasterPage resp = contractService.searchContractsResponse(
+                resolvedInsurerCode, null, contractDateFrom, contractDateTo,
+                "C01", null, null, recruitEmpCode, collectionEmpCode,
+                contractType, null, null, storeCode, null, null,
+                paymentMethod, null, null, managementMode, null, false, pageable);
+
+        List<Dto0_ContractMaster> contracts = resp.getContent() != null ? resp.getContent() : Collections.emptyList();
+
+        // 사원별 그룹핑
+        Map<String, DailyReportEmpAgg> empMap = new LinkedHashMap<>();
+        for (Dto0_ContractMaster c : contracts) {
+            String empCode2 = bonsa ? c.getCollectionEmployeeCode() : c.getRecruitEmployeeCode();
+            if (empCode2 == null || empCode2.isEmpty()) continue;
+
+            DailyReportEmpAgg emp = empMap.computeIfAbsent(empCode2, k -> {
+                DailyReportEmpAgg a = new DailyReportEmpAgg();
+                a.employeeCode = k;
+                a.employeeName = bonsa ? c.getCollectionEmployeeName() : c.getRecruitEmployeeName();
+                a.buName = c.getBusinessUnitName();
+                a.hqName = c.getHeadquartersName();
+                a.brName = c.getSubBranchName();
+                a.ctName = c.getCenterName();
+                a.tmName = c.getTeamName();
+                return a;
+            });
+
+            long premium = c.getOriginalPremium() != null ? c.getOriginalPremium() : 0;
+            long monthlyP = calcMonthlyPremiumDto(c);
+            long converted = bonsa ? 0 : (c.getTotalConvertedPremium() != null ? c.getTotalConvertedPremium() : 0);
+
+            emp.totalCount++;
+            emp.totalPremium += premium;
+            emp.totalMonthlyPremium += monthlyP;
+            emp.totalConverted += converted;
+
+            // 상품분류
+            String category = classifyProduct(c);
+            switch (category) {
+                case "protection":
+                    emp.protectionCount++; emp.protectionPremium += premium; emp.protectionMonthlyP += monthlyP; break;
+                case "savings":
+                    emp.savingsCount++; emp.savingsPremium += premium; emp.savingsMonthlyP += monthlyP; break;
+                case "general":
+                    emp.generalCount++; emp.generalPremium += premium; emp.generalMonthlyP += monthlyP; break;
+                case "auto":
+                    emp.autoCount++; emp.autoPremium += premium; emp.autoMonthlyP += monthlyP; break;
+                case "etc":
+                    emp.etcCount++; emp.etcPremium += premium; emp.etcMonthlyP += monthlyP; break;
+                default: // longTerm
+                    emp.longTermCount++; emp.longTermPremium += premium; emp.longTermMonthlyP += monthlyP; break;
+            }
+        }
+
+        // FC 레벨 행 생성
+        List<Map<String, Object>> rows = new ArrayList<>();
+        for (DailyReportEmpAgg emp : empMap.values()) {
+            rows.add(empAggToMap(emp));
+        }
+
+        rows.sort(Comparator.comparing((Map<String, Object> r) -> str(r, "buName"))
+                .thenComparing(r -> str(r, "hqName"))
+                .thenComparing(r -> str(r, "employeeName")));
+        return rows;
     }
 
+    /** 상품분류 — 프론트 classifyProduct() 이관 */
+    private String classifyProduct(Dto0_ContractMaster c) {
+        String productGroup = c.getProductGroup();
+        String ct = c.getContractType();
 
-    public ResponseMonthlyPerformancePage getMonthlyPerformanceResponse(String storeCode,
-                                                                       String contractDateFrom, String contractDateTo,
-                                                                       String insurerCode, String insurerType,
-                                                                       String productType, String contractStatus,
-                                                                       String employmentType, String paymentMethod,
-                                                                       String employeeCode, String dataSource) {
-        ResponseMonthlyPerformancePage response = new ResponseMonthlyPerformancePage();
-        try {
-            List<Dto4_MonthlyPerformance> list = getMonthlyPerformance(storeCode, contractDateFrom, contractDateTo, insurerCode,
-                    insurerType, productType, contractStatus, employmentType, paymentMethod, employeeCode, dataSource);
-            response.setResult(true);
-            response.setMessage("월별 실적 조회 성공");
-            response.setContent(list);
-            response.setTotalElements(list.size());
-            response.setTotalPages(1);
-            response.setSize(list.size());
-            response.setCurrentPage(0);
-        } catch (Exception e) {
-            log.error("월별 실적 조회 실패", e);
-            response.setResult(false);
-            response.setMessage("월별 실적 조회 실패: " + e.getMessage());
-            response.setContent(List.of());
+        if (productGroup != null) {
+            if (productGroup.contains("보장")) return "protection";
+            if (productGroup.contains("저축") || productGroup.contains("변액")) return "savings";
         }
-        return response;
+        if ("자동차".equals(ct)) return "auto";
+        if ("일반".equals(ct)) return "general";
+        return "longTerm";
     }
 
-    public ResponsePerformanceOverviewPage getPerformanceSummaryResponse(String storeCode,
-                                                                         String contractDateFrom, String contractDateTo,
-                                                                         String insurerCode, String insurerType,
-                                                                         String contractStatus, String paymentMethod,
-                                                                         String productType, String employeeCode,
-                                                                         String employeeName, String employmentType,
-                                                                         String orgLevel, String includeSubOrg,
-                                                                         String dataSource) {
-        ResponsePerformanceOverviewPage response = new ResponsePerformanceOverviewPage();
-        try {
-            List<Dto2_PerformanceOverview> list = getPerformanceSummary(storeCode, contractDateFrom, contractDateTo,
-                    insurerCode, insurerType, contractStatus, paymentMethod, productType, employeeCode, employeeName, employmentType, dataSource);
-            response.setResult(true);
-            response.setMessage("업적총괄 조회 성공");
-            response.setContent(list);
-            response.setTotalElements(list.size());
-            response.setTotalPages(1);
-            response.setSize(list.size());
-            response.setCurrentPage(0);
-        } catch (Exception e) {
-            log.error("업적총괄 조회 실패", e);
-            response.setResult(false);
-            response.setMessage("업적총괄 조회 실패: " + e.getMessage());
-            response.setContent(List.of());
-        }
-        return response;
+    /** 영업일보 사원별 집계 내부 클래스 */
+    private static class DailyReportEmpAgg {
+        String employeeCode, employeeName;
+        String buName, hqName, brName, ctName, tmName;
+        int totalCount; long totalPremium, totalMonthlyPremium, totalConverted;
+        int protectionCount; long protectionPremium, protectionMonthlyP;
+        int savingsCount; long savingsPremium, savingsMonthlyP;
+        int longTermCount; long longTermPremium, longTermMonthlyP;
+        int generalCount; long generalPremium, generalMonthlyP;
+        int autoCount; long autoPremium, autoMonthlyP;
+        int etcCount; long etcPremium, etcMonthlyP;
+    }
+
+    private Map<String, Object> empAggToMap(DailyReportEmpAgg e) {
+        Map<String, Object> row = new LinkedHashMap<>();
+        row.put("employeeCode", e.employeeCode);
+        row.put("employeeName", e.employeeName);
+        row.put("buName", e.buName);
+        row.put("hqName", e.hqName);
+        row.put("brName", e.brName);
+        row.put("ctName", e.ctName);
+        row.put("tmName", e.tmName);
+        row.put("totalCount", e.totalCount);
+        row.put("totalMonthlyPremium", e.totalMonthlyPremium);
+        row.put("totalPremium", e.totalPremium);
+        row.put("totalConverted", e.totalConverted);
+        row.put("protectionCount", e.protectionCount);
+        row.put("protectionMonthlyPremium", e.protectionMonthlyP);
+        row.put("protectionPremium", e.protectionPremium);
+        row.put("savingsCount", e.savingsCount);
+        row.put("savingsMonthlyPremium", e.savingsMonthlyP);
+        row.put("savingsPremium", e.savingsPremium);
+        row.put("longTermCount", e.longTermCount);
+        row.put("longTermMonthlyPremium", e.longTermMonthlyP);
+        row.put("longTermPremium", e.longTermPremium);
+        row.put("generalCount", e.generalCount);
+        row.put("generalMonthlyPremium", e.generalMonthlyP);
+        row.put("generalPremium", e.generalPremium);
+        row.put("autoCount", e.autoCount);
+        row.put("autoMonthlyPremium", e.autoMonthlyP);
+        row.put("autoPremium", e.autoPremium);
+        row.put("etcCount", e.etcCount);
+        row.put("etcMonthlyPremium", e.etcMonthlyP);
+        row.put("etcPremium", e.etcPremium);
+        return row;
     }
 }

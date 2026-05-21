@@ -208,7 +208,7 @@ public class EmployeeQdslRepository {
 
     private BooleanExpression checkEmployeeCode(String code) {
         return StringUtils.hasText(code)
-                ? employee.employeeCode.eq(code) : null;
+                ? employee.employeeCode.contains(code) : null;
     }
 
     /** 재직구분 eq — "003"(후보자)은 "102"(내근후보자)도 포함 */
