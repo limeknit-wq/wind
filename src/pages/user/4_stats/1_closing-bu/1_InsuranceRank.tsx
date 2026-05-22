@@ -5,7 +5,7 @@ import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
 import { OrgFilter, MonthFilter, RadioFilter, getStoreCode } from '../../../../components/shared/FilterField';
-import { exportToExcel, exportToCsv, flattenColumns } from '../../../../utils/exportUtils';
+import { exportToExcel, flattenColumns } from '../../../../utils/exportUtils';
 import type { ContractMaster } from '../../../../types';
 
 const DATA_SOURCE = 'saeobdan';
@@ -119,6 +119,59 @@ function shareRate(value: number, total: number): string {
   return (Math.floor((value / total) * 1000) / 10).toFixed(1);
 }
 
+/* ── 조직별 순위 생성 ── */
+function buildOrgRanking(
+  contracts: ContractMaster[],
+  rankingCondition: string,
+): { rank: number; orgName: string; contractCount: number; monthlyPremium: number; firstPremium: number; shareRate: string }[] {
+  const byOrg = new Map<string, OrgAgg>();
+  for (const c of contracts) {
+    const orgName = c.headquartersName || c.businessUnitName || '미분류';
+    let agg = byOrg.get(orgName);
+    if (!agg) { agg = { orgName, count: 0, monthlyPremium: 0, firstPremium: 0 }; byOrg.set(orgName, agg); }
+    agg.count++;
+    agg.monthlyPremium += calcMonthlyPremium(c);
+    agg.firstPremium += c.originalPremium ?? 0;
+  }
+  const totalFP = contracts.reduce((s, c) => s + (c.originalPremium ?? 0), 0);
+  const sortKey = rankingCondition === '건수' ? 'count' : 'firstPremium';
+  return [...byOrg.values()]
+    .sort((a, b) => (b[sortKey] as number) - (a[sortKey] as number))
+    .map((a, i) => ({
+      rank: i + 1, orgName: a.orgName,
+      contractCount: a.count, monthlyPremium: a.monthlyPremium, firstPremium: a.firstPremium,
+      shareRate: shareRate(a.firstPremium, totalFP),
+    }));
+}
+
+/* ── 인별 순위 생성 ── */
+function buildPersonRanking(
+  contracts: ContractMaster[],
+  rankingCondition: string,
+  isBonsa: boolean,
+): { rank: number; employeeName: string; contractCount: number; monthlyPremium: number; firstPremium: number; shareRate: string }[] {
+  const byPerson = new Map<string, PersonAgg>();
+  for (const c of contracts) {
+    const empCode = isBonsa ? (c.collectionEmployeeCode || '') : (c.recruitEmployeeCode || '');
+    const empName = isBonsa ? (c.collectionEmployeeName || empCode) : (c.recruitEmployeeName || empCode);
+    if (!empCode) continue;
+    let agg = byPerson.get(empCode);
+    if (!agg) { agg = { employeeCode: empCode, employeeName: empName, count: 0, monthlyPremium: 0, firstPremium: 0 }; byPerson.set(empCode, agg); }
+    agg.count++;
+    agg.monthlyPremium += calcMonthlyPremium(c);
+    agg.firstPremium += c.originalPremium ?? 0;
+  }
+  const totalFP = contracts.reduce((s, c) => s + (c.originalPremium ?? 0), 0);
+  const sortKey = rankingCondition === '건수' ? 'count' : 'firstPremium';
+  return [...byPerson.values()]
+    .sort((a, b) => (b[sortKey] as number) - (a[sortKey] as number))
+    .map((a, i) => ({
+      rank: i + 1, employeeName: a.employeeName,
+      contractCount: a.count, monthlyPremium: a.monthlyPremium, firstPremium: a.firstPremium,
+      shareRate: shareRate(a.firstPremium, totalFP),
+    }));
+}
+
 export default function InsuranceRank() {
   const [rawContracts, setRawContracts] = useState<ContractMaster[]>([]);
   const [orgValues, setOrgValues] = useState<string[]>(['0000000010', '', '', '', '']);
@@ -129,6 +182,8 @@ export default function InsuranceRank() {
   const [selectedNonLifeIsr, setSelectedNonLifeIsr] = useState<string | null>(null);
 
   const fetchData = async () => {
+    setSelectedLifeIsr(null);
+    setSelectedNonLifeIsr(null);
     try {
       const res = await statsApi.getInsuranceRankingContracts({
         storeCode: getStoreCode(orgValues),
@@ -141,8 +196,8 @@ export default function InsuranceRank() {
     }
   };
 
-  /* ── 당월/전월 분리 + ISR 집계 ── */
-  const { lifeData, nonLifeData, lifeOrgRanking, lifePersonRanking, nonLifeOrgRanking, nonLifePersonRanking } = useMemo(() => {
+  /* ── Phase 1: 당월/전월 분리 + ISR 집계 + 당월 계약 보존 ── */
+  const { lifeData, nonLifeData, lifeCurrentContracts, nonLifeCurrentContracts } = useMemo(() => {
     const monthStr = performanceMonth.replace('-', ''); // YYYYMM
     const currentMonthFrom = monthStr + '01';
 
@@ -196,14 +251,12 @@ export default function InsuranceRank() {
     const lifeIsrs = allIsrs.filter(a => isLife(a.insuranceCompanyCode));
     const nonLifeIsrs = allIsrs.filter(a => isNonLife(a.insuranceCompanyCode));
 
-    // 카테고리별 당월 월초보험료 합계 (점유율 분모)
     const lifeTotal = lifeIsrs.reduce((s, a) => s + a.firstPremium, 0);
     const nonLifeTotal = nonLifeIsrs.reduce((s, a) => s + a.firstPremium, 0);
 
-    // 정렬 기준
     const sortKey = rankingCondition === '건수' ? 'count' : 'firstPremium';
 
-    function toRows(isrs: IsrAgg[], categoryTotal: number) {
+    function toRows(isrs: IsrAgg[], categoryTotal: number, isLifeCategory: boolean) {
       const sorted = [...isrs].sort((a, b) => (b[sortKey] as number) - (a[sortKey] as number));
       const rows = sorted.map((a, i) => ({
         rank: i + 1,
@@ -220,11 +273,10 @@ export default function InsuranceRank() {
         monthlyPremiumChange: a.monthlyPremium - a.prevMonthlyPremium,
         firstPremiumChange: a.firstPremium - a.prevFirstPremium,
       }));
-      // 합계행
       const summary = {
         rank: 0,
         insuranceCompanyCode: '',
-        insuranceCompanyName: categoryTotal === lifeTotal ? '생보합계' : '손보합계',
+        insuranceCompanyName: isLifeCategory ? '생보합계' : '손보합계',
         contractCount: rows.reduce((s, r) => s + r.contractCount, 0),
         monthlyPremium: rows.reduce((s, r) => s + r.monthlyPremium, 0),
         firstPremium: rows.reduce((s, r) => s + r.firstPremium, 0),
@@ -239,95 +291,79 @@ export default function InsuranceRank() {
       return [summary, ...rows];
     }
 
-    // ── 조직별/인별 순위 (당월 기준, 생보/손보 분리) ──
-    const isBonsa = DATA_SOURCE === 'bonsa';
-
-    function buildOrgRanking(contracts: ContractMaster[]): typeof lifeOrgData {
-      const byOrg = new Map<string, OrgAgg>();
-      for (const c of contracts) {
-        // 본사=수금사원 기준 조직, 사업단=모집사원 기준 조직
-        const orgName = c.headquartersName || c.businessUnitName || '미분류';
-        let agg = byOrg.get(orgName);
-        if (!agg) { agg = { orgName, count: 0, monthlyPremium: 0, firstPremium: 0 }; byOrg.set(orgName, agg); }
-        agg.count++;
-        agg.monthlyPremium += calcMonthlyPremium(c);
-        agg.firstPremium += c.originalPremium ?? 0;
-      }
-      const totalFP = contracts.reduce((s, c) => s + (c.originalPremium ?? 0), 0);
-      return [...byOrg.values()]
-        .sort((a, b) => b.firstPremium - a.firstPremium)
-        .map((a, i) => ({
-          rank: i + 1, orgName: a.orgName,
-          contractCount: a.count, monthlyPremium: a.monthlyPremium, firstPremium: a.firstPremium,
-          shareRate: shareRate(a.firstPremium, totalFP),
-        }));
-    }
-
-    function buildPersonRanking(contracts: ContractMaster[]): typeof lifePersonData {
-      const byPerson = new Map<string, PersonAgg>();
-      for (const c of contracts) {
-        const empCode = isBonsa ? (c.collectionEmployeeCode || '') : (c.recruitEmployeeCode || '');
-        const empName = isBonsa ? (c.collectionEmployeeName || empCode) : (c.recruitEmployeeName || empCode);
-        if (!empCode) continue;
-        let agg = byPerson.get(empCode);
-        if (!agg) { agg = { employeeCode: empCode, employeeName: empName, count: 0, monthlyPremium: 0, firstPremium: 0 }; byPerson.set(empCode, agg); }
-        agg.count++;
-        agg.monthlyPremium += calcMonthlyPremium(c);
-        agg.firstPremium += c.originalPremium ?? 0;
-      }
-      const totalFP = contracts.reduce((s, c) => s + (c.originalPremium ?? 0), 0);
-      return [...byPerson.values()]
-        .sort((a, b) => b.firstPremium - a.firstPremium)
-        .map((a, i) => ({
-          rank: i + 1, employeeName: a.employeeName,
-          contractCount: a.count, monthlyPremium: a.monthlyPremium, firstPremium: a.firstPremium,
-          shareRate: shareRate(a.firstPremium, totalFP),
-        }));
-    }
-
-    // 생보/손보 당월 계약 분리
-    const lifeCurrentContracts = currentContracts.filter(c => isLife(c.insuranceCompanyCode || ''));
-    const nonLifeCurrentContracts = currentContracts.filter(c => isNonLife(c.insuranceCompanyCode || ''));
-
-    const lifeOrgData = buildOrgRanking(lifeCurrentContracts);
-    const lifePersonData = buildPersonRanking(lifeCurrentContracts);
-    const nonLifeOrgData = buildOrgRanking(nonLifeCurrentContracts);
-    const nonLifePersonData = buildPersonRanking(nonLifeCurrentContracts);
+    // 생보/손보 당월 계약 분리 (조직별/인별 순위 계산용)
+    const _lifeCurrentContracts = currentContracts.filter(c => isLife(c.insuranceCompanyCode || ''));
+    const _nonLifeCurrentContracts = currentContracts.filter(c => isNonLife(c.insuranceCompanyCode || ''));
 
     return {
-      lifeData: toRows(lifeIsrs, lifeTotal),
-      nonLifeData: toRows(nonLifeIsrs, nonLifeTotal),
-      lifeOrgRanking: lifeOrgData,
-      lifePersonRanking: lifePersonData,
-      nonLifeOrgRanking: nonLifeOrgData,
-      nonLifePersonRanking: nonLifePersonData,
+      lifeData: toRows(lifeIsrs, lifeTotal, true),
+      nonLifeData: toRows(nonLifeIsrs, nonLifeTotal, false),
+      lifeCurrentContracts: _lifeCurrentContracts,
+      nonLifeCurrentContracts: _nonLifeCurrentContracts,
     };
   }, [rawContracts, performanceMonth, rankingCondition]);
 
-  const handleCsvDownload = () => {
+  /* ── Phase 2: 생보 조직별/인별 순위 (선택된 보험사 기준) ── */
+  const { filteredLifeOrgRanking, filteredLifePersonRanking } = useMemo(() => {
+    if (!selectedLifeIsr) return { filteredLifeOrgRanking: [], filteredLifePersonRanking: [] };
+    const contracts = lifeCurrentContracts.filter(c => c.insuranceCompanyCode === selectedLifeIsr);
+    return {
+      filteredLifeOrgRanking: buildOrgRanking(contracts, rankingCondition),
+      filteredLifePersonRanking: buildPersonRanking(contracts, rankingCondition, DATA_SOURCE === 'bonsa'),
+    };
+  }, [lifeCurrentContracts, selectedLifeIsr, rankingCondition]);
+
+  /* ── Phase 3: 손보 조직별/인별 순위 (선택된 보험사 기준) ── */
+  const { filteredNonLifeOrgRanking, filteredNonLifePersonRanking } = useMemo(() => {
+    if (!selectedNonLifeIsr) return { filteredNonLifeOrgRanking: [], filteredNonLifePersonRanking: [] };
+    const contracts = nonLifeCurrentContracts.filter(c => c.insuranceCompanyCode === selectedNonLifeIsr);
+    return {
+      filteredNonLifeOrgRanking: buildOrgRanking(contracts, rankingCondition),
+      filteredNonLifePersonRanking: buildPersonRanking(contracts, rankingCondition, DATA_SOURCE === 'bonsa'),
+    };
+  }, [nonLifeCurrentContracts, selectedNonLifeIsr, rankingCondition]);
+
+  /* ── 선택 행 인덱스 (하이라이트용) ── */
+  const selectedLifeIdx = useMemo(() => {
+    if (!selectedLifeIsr) return undefined;
+    return lifeData.findIndex(r => r.insuranceCompanyCode === selectedLifeIsr);
+  }, [lifeData, selectedLifeIsr]);
+
+  const selectedNonLifeIdx = useMemo(() => {
+    if (!selectedNonLifeIsr) return undefined;
+    return nonLifeData.findIndex(r => r.insuranceCompanyCode === selectedNonLifeIsr);
+  }, [nonLifeData, selectedNonLifeIsr]);
+
+  /* ── 엑셀 다운로드 ── */
+  const handleLifeExcelDownload = () => {
     const flatCols = flattenColumns(rankingColumns);
-    exportToCsv([...lifeData, ...nonLifeData], flatCols, '보험사별_실적순위');
+    exportToExcel(lifeData, flatCols, '생보_실적순위');
   };
-  const handleExcelDownload = () => {
+  const handleNonLifeExcelDownload = () => {
+    const flatCols = flattenColumns(rankingColumns);
+    exportToExcel(nonLifeData, flatCols, '손보_실적순위');
+  };
+  const handleAllExcelDownload = () => {
     const flatCols = flattenColumns(rankingColumns);
     exportToExcel([...lifeData, ...nonLifeData], flatCols, '보험사별_실적순위');
   };
 
-  // 행 선택 → 해당 보험사의 조직별/인별 순위 필터링
-  const filteredLifeOrgRanking = useMemo(() => {
-    if (!selectedLifeIsr) return lifeOrgRanking;
-    // 선택된 보험사로 필터링된 데이터 기반 조직순위 재계산 필요 → 현재는 전체 표시
-    return lifeOrgRanking;
-  }, [lifeOrgRanking, selectedLifeIsr]);
+  /* ── 행 클릭 핸들러 (같은 행 재클릭 시 선택 해제) ── */
+  const handleLifeRowClick = (row: any) => {
+    const isr = row.insuranceCompanyCode || null;
+    setSelectedLifeIsr(prev => prev === isr ? null : isr);
+  };
+  const handleNonLifeRowClick = (row: any) => {
+    const isr = row.insuranceCompanyCode || null;
+    setSelectedNonLifeIsr(prev => prev === isr ? null : isr);
+  };
 
-  const filteredNonLifeOrgRanking = useMemo(() => {
-    if (!selectedNonLifeIsr) return nonLifeOrgRanking;
-    return nonLifeOrgRanking;
-  }, [nonLifeOrgRanking, selectedNonLifeIsr]);
+  /* ── 서브 테이블 최소 높이 ── */
+  const subTableStyle: React.CSSProperties = { flex: 1, minWidth: 0, minHeight: 200 };
 
   return (
     <div className="page-content">
-      <FilterArea onSearch={fetchData} showExcel showCsv onCsvDownload={handleCsvDownload} onExcelDownload={handleExcelDownload}>
+      <FilterArea onSearch={fetchData} showExcel onExcelDownload={handleAllExcelDownload}>
         <FilterRow>
           <OrgFilter values={orgValues} onChange={setOrgValues} />
         </FilterRow>
@@ -340,39 +376,66 @@ export default function InsuranceRank() {
       <p className="warning-text">※ 통계관리 메뉴 "월납화보험료" 일시납 합산제외 적용</p>
 
       <div style={{ display: 'flex', gap: 12 }}>
+        {/* ── 생보 영역 ── */}
         <div style={{ flex: 1, minWidth: 0 }}>
-          <DataTable
-            columns={rankingColumns}
-            data={lifeData}
-            title="생보순위"
-            totalCount={lifeData.length > 1 ? lifeData.length - 1 : 0}
-            onRowClick={(row) => setSelectedLifeIsr(row.insuranceCompanyCode || null)}
-            sortable
-          />
+          <div style={{ position: 'relative' }}>
+            <DataTable
+              columns={rankingColumns}
+              data={lifeData}
+              title="생보순위"
+              totalCount={lifeData.length > 1 ? lifeData.length - 1 : 0}
+              onRowClick={handleLifeRowClick}
+              selectedIndex={selectedLifeIdx}
+              pageSize={100}
+              sortable
+            />
+            <button
+              type="button"
+              className="btn btn-sm"
+              style={{ position: 'absolute', top: 2, right: 0, fontSize: '11px', padding: '2px 10px', zIndex: 1 }}
+              onClick={handleLifeExcelDownload}
+            >
+              엑셀
+            </button>
+          </div>
           <div style={{ display: 'flex', gap: 12, marginTop: 12 }}>
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <DataTable columns={orgRankColumns} data={filteredLifeOrgRanking} title="조직별순위" totalCount={filteredLifeOrgRanking.length} sortable />
+            <div style={subTableStyle}>
+              <DataTable columns={orgRankColumns} data={filteredLifeOrgRanking} title="조직별순위" totalCount={filteredLifeOrgRanking.length} pageSize={100} sortable />
             </div>
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <DataTable columns={personRankColumns} data={lifePersonRanking} title="인별순위" totalCount={lifePersonRanking.length} sortable />
+            <div style={subTableStyle}>
+              <DataTable columns={personRankColumns} data={filteredLifePersonRanking} title="인별순위" totalCount={filteredLifePersonRanking.length} pageSize={100} sortable />
             </div>
           </div>
         </div>
+
+        {/* ── 손보 영역 ── */}
         <div style={{ flex: 1, minWidth: 0 }}>
-          <DataTable
-            columns={rankingColumns}
-            data={nonLifeData}
-            title="손보순위"
-            totalCount={nonLifeData.length > 1 ? nonLifeData.length - 1 : 0}
-            onRowClick={(row) => setSelectedNonLifeIsr(row.insuranceCompanyCode || null)}
-            sortable
-          />
+          <div style={{ position: 'relative' }}>
+            <DataTable
+              columns={rankingColumns}
+              data={nonLifeData}
+              title="손보순위"
+              totalCount={nonLifeData.length > 1 ? nonLifeData.length - 1 : 0}
+              onRowClick={handleNonLifeRowClick}
+              selectedIndex={selectedNonLifeIdx}
+              pageSize={100}
+              sortable
+            />
+            <button
+              type="button"
+              className="btn btn-sm"
+              style={{ position: 'absolute', top: 2, right: 0, fontSize: '11px', padding: '2px 10px', zIndex: 1 }}
+              onClick={handleNonLifeExcelDownload}
+            >
+              엑셀
+            </button>
+          </div>
           <div style={{ display: 'flex', gap: 12, marginTop: 12 }}>
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <DataTable columns={orgRankColumns} data={filteredNonLifeOrgRanking} title="조직별순위" totalCount={filteredNonLifeOrgRanking.length} sortable />
+            <div style={subTableStyle}>
+              <DataTable columns={orgRankColumns} data={filteredNonLifeOrgRanking} title="조직별순위" totalCount={filteredNonLifeOrgRanking.length} pageSize={100} sortable />
             </div>
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <DataTable columns={personRankColumns} data={nonLifePersonRanking} title="인별순위" totalCount={nonLifePersonRanking.length} sortable />
+            <div style={subTableStyle}>
+              <DataTable columns={personRankColumns} data={filteredNonLifePersonRanking} title="인별순위" totalCount={filteredNonLifePersonRanking.length} pageSize={100} sortable />
             </div>
           </div>
         </div>
