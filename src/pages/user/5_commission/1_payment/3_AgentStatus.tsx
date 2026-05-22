@@ -43,6 +43,10 @@ const columns = [
   { key: 'afterTaxPayment', label: '세후지급액', width: 85, align: 'right' as const },
   { key: 'otherDeductionAfterTax', label: '기타공제세후', width: 90, align: 'right' as const },
   { key: 'otherPaymentAfterTax', label: '기타지급세후', width: 90, align: 'right' as const },
+  { key: 'withholdingTaxDeduction', label: '원천세기공제', width: 85, align: 'right' as const },
+  { key: 'previousPaymentDeduction', label: '기지급공제', width: 80, align: 'right' as const },
+  { key: 'unrecoveredMonthlyRefund', label: '미환수수수료당월환수액', width: 130, align: 'right' as const },
+  { key: 'monthlyAccumulation', label: '적립금당월적립액', width: 100, align: 'right' as const },
   { key: 'holdPayment', label: '지급보류액', width: 80, align: 'right' as const },
   { key: 'heldPayment', label: '보류지급액', width: 80, align: 'right' as const },
   { key: 'actualPayment', label: '실지급액', width: 80, align: 'right' as const },
@@ -72,30 +76,47 @@ export default function AgentStatus() {
     else if (type === '전체') { setStartMonth('2014-01'); setEndMonth(fmt(new Date())); }
   };
 
-  const fetchData = (page = 0) => {
+  const pageSize = 50;
+
+  const fetchData = () => {
     commissionApi.getSummary({
       storeCode: getStoreCode(orgValues),
       performanceMonth: startMonth?.replace(/-/g, '') || undefined,
       performanceMonthTo: endMonth?.replace(/-/g, '') || undefined,
       employeeCode: employeeCode || undefined,
-      page,
-      size: 20,
     } as any).then((res) => {
       const result = res.data?.content ?? res.data ?? [];
-      setData(Array.isArray(result) ? result : []);
-      setTotalCount(res.data?.totalElements ?? (Array.isArray(result) ? result.length : 0));
-      setTotalPages(res.data?.totalPages ?? 1);
-      setCurrentPage(res.data?.currentPage ?? page);
+      const items = Array.isArray(result) ? result : [];
+
+      // 합계 행 계산
+      if (items.length > 0) {
+        const numKeys = [
+          'newContractCount', 'newContractPremium', 'maintenanceContractCount', 'maintenanceContractPremium',
+          'cancellationCount', 'recruitmentCommission', 'overrideCommission', 'otherCommission', 'totalCommission',
+          'otherPaymentPreTax', 'otherPaymentPreTaxGoods', 'otherDeductionPreTax', 'preTaxPayment',
+          'incomeTax', 'residentTax', 'afterTaxPayment', 'otherDeductionAfterTax', 'otherPaymentAfterTax',
+          'holdPayment', 'heldPayment', 'actualPayment', 'monthlyAccumulation',
+          'previousMonthUnrecoveredBalance', 'currentMonthRefundAmount', 'currentMonthUnrecoveredBalance',
+          'paidCommission', 'refundCommission',
+        ];
+        const totalRow: any = { employeeCode: '합계', _isSummary: true };
+        for (const key of numKeys) {
+          totalRow[key] = items.reduce((sum: number, r: any) => sum + (r[key] || 0), 0);
+        }
+        setData([...items, totalRow]);
+      } else {
+        setData(items);
+      }
+
+      setTotalCount(items.length);
+      setTotalPages(Math.ceil(items.length / pageSize));
+      setCurrentPage(0);
     });
   };
 
-  const handleSearch = () => {
-    fetchData(0);
-  };
+  const handleSearch = () => fetchData();
 
-  const handlePageChange = (page: number) => {
-    fetchData(page);
-  };
+  const handlePageChange = (page: number) => setCurrentPage(page);
 
   return (
     <div className="page-content">
@@ -118,7 +139,7 @@ export default function AgentStatus() {
           <SearchInput value={employeeCode} onChange={setEmployeeCode} placeholder="사원코드" onSearch={() => setEmployeeDialogOpen(true)} />
         </FilterRow>
       </FilterArea>
-      <DataTable columns={columns} data={data} title="설계사별현황" totalCount={totalCount} currentPage={currentPage} totalPages={totalPages} onPageChange={handlePageChange} />
+      <DataTable columns={columns} data={data.slice(currentPage * pageSize, (currentPage + 1) * pageSize).concat(data.length > 0 && data[data.length - 1]?._isSummary ? [data[data.length - 1]] : [])} title="설계사별현황" totalCount={totalCount} currentPage={currentPage} totalPages={totalPages} onPageChange={handlePageChange} />
 
       <EmployeeSearchDialog
         open={employeeDialogOpen}
