@@ -4,7 +4,7 @@ import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
 import {
-  OrgFilter, InsurerFilter, MonthFilter, SearchInput, getStoreCode,
+  OrgFilter, InsurerFilter, MonthFilter, SearchInput, SelectFilter, getStoreCode,
 } from '../../../../components/shared/FilterField';
 import { commissionApi } from '../../../../api/5_commission';
 import { exportToExcel, exportToCsv } from '../../../../utils/exportUtils';
@@ -68,15 +68,13 @@ export default function ListStd() {
   const [orgValues, setOrgValues] = useState<string[]>(['', '', '', '', '']);
   const [allData, setAllData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
-  const [currentPage, setCurrentPage] = useState(0);
   const [performanceMonth, setPerformanceMonth] = useState(getLastMonth);
   const [insurerType, setInsurerType] = useState('');
   const [insurerCode, setInsurerCode] = useState('');
   const [policyNumber, setPolicyNumber] = useState('');
   const [employeeCode, setEmployeeCode] = useState('');
   const [employeeDialogOpen, setEmployeeDialogOpen] = useState(false);
-
-  const pageSize = 50;
+  const [commissionName, setCommissionName] = useState('전체');
 
   const fetchData = () => {
     commissionApi.getPaymentList({
@@ -86,6 +84,7 @@ export default function ListStd() {
       insuranceCompanyCode: insurerCode || undefined,
       policyNumber: policyNumber || undefined,
       employeeCode: employeeCode || undefined,
+      commissionName: commissionName || undefined,
     }).then((res) => {
       const result = res.data?.content ?? res.data ?? [];
       const items = Array.isArray(result) ? result : [];
@@ -107,31 +106,20 @@ export default function ListStd() {
 
       setAllData(items);
       setTotalCount(items.length);
-      setCurrentPage(0);
     });
   };
 
-  // [9] 합계 행
-  const totalRow = useMemo(() => {
-    if (allData.length === 0) return null;
-    const row: any = { employeeCode: '합계', _isSummary: true };
+  // [9] 합계 행 → footerData로 전달
+  const footerRow = useMemo(() => {
+    if (allData.length === 0) return undefined;
+    const row: Record<string, any> = { employeeCode: '합계' };
     for (const key of NUM_KEYS) {
       row[key] = allData.reduce((sum: number, r: any) => sum + (Number(r[key]) || 0), 0);
     }
     return row;
   }, [allData]);
 
-  // 프론트 페이지네이션
-  const totalPages = Math.ceil(allData.length / pageSize);
-  const pageData = useMemo(() => {
-    const start = currentPage * pageSize;
-    const slice = allData.slice(start, start + pageSize);
-    if (totalRow) slice.push(totalRow);
-    return slice;
-  }, [allData, currentPage, totalRow]);
-
   const handleSearch = () => fetchData();
-  const handlePageChange = (page: number) => setCurrentPage(page);
 
   const handleMonthQuick = (type: string) => {
     const d = new Date();
@@ -154,6 +142,13 @@ export default function ListStd() {
           <button type="button" className="btn btn-sm" onClick={() => handleMonthQuick('당월')}>당월</button>
           <button type="button" className="btn btn-sm" onClick={() => handleMonthQuick('전월')}>전월</button>
           <button type="button" className="btn btn-sm" onClick={() => handleMonthQuick('전전월')}>전전월</button>
+          <SelectFilter label="조회구분" value={commissionName} onChange={setCommissionName}
+            options={[
+              { value: '전체', label: '전체' },
+              { value: '정상', label: '정상' },
+              { value: '예외', label: '예외' },
+              { value: '시책제외', label: '시책제외' },
+            ]} />
           <InsurerFilter typeValue={insurerType} companyValue={insurerCode} onTypeChange={setInsurerType} onCompanyChange={setInsurerCode} />
         </FilterRow>
         <FilterRow>
@@ -163,7 +158,7 @@ export default function ListStd() {
           <SearchInput value={employeeCode} onChange={setEmployeeCode} placeholder="사원코드" onSearch={() => setEmployeeDialogOpen(true)} />
         </FilterRow>
       </FilterArea>
-      <DataTable columns={columns} data={pageData} title="수수료건별리스트(표준)" totalCount={totalCount} currentPage={currentPage} totalPages={totalPages} onPageChange={handlePageChange} />
+      <DataTable columns={columns} data={allData} title="수수료건별리스트(표준)" totalCount={totalCount} scrollable footerData={footerRow} />
 
       <EmployeeSearchDialog
         open={employeeDialogOpen}

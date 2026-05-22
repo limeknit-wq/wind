@@ -1,5 +1,5 @@
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect, useRef } from 'react';
 import { statsApi } from '../../../../api/4_stats';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
@@ -8,7 +8,7 @@ import EmployeeSearchDialog from '../../../../components/shared/EmployeeSearchDi
 import type { EmployeeSearchResult } from '../../../../components/shared/EmployeeSearchDialog';
 import {
   OrgFilter, InsurerFilter, DateRangeFilter, SelectFilter,
-  RadioFilter, SearchInput, getStoreCode,
+  RadioFilter, getStoreCode,
 } from '../../../../components/shared/FilterField';
 import {
   CONTRACT_STATUS_OPTIONS, EMPLOYEE_STATUS_OPTIONS, PAYMENT_CYCLE_OPTIONS,
@@ -20,12 +20,6 @@ const PRODUCT_TYPE_OPTIONS = [
   { label: '장기', value: '장기' },
   { label: '일반', value: '일반' },
   { label: '자동차', value: '자동차' },
-];
-
-const INSURER_TYPE_OPTIONS = [
-  { label: '전체', value: '' },
-  { label: '생보', value: '생보' },
-  { label: '손보', value: '손보' },
 ];
 
 const INSURANCE_COMPANY_NAMES: Record<string, string> = {
@@ -41,7 +35,7 @@ const INSURANCE_COMPANY_NAMES: Record<string, string> = {
   ISR213: '라이나손보',
 };
 
-/** txt 기준 생보 보험사 표시 순서 (22개, 하나생명 없음) */
+/** txt 기준 생보 보험사 표시 순서 (22개) */
 const LIFE_ISR_ORDER = [
   'ISR107', 'ISR106', 'ISR102', 'ISR103', 'ISR111', 'ISR108', 'ISR101',
   'ISR105', 'ISR112', 'ISR109', 'ISR104', 'ISR114', 'ISR110', 'ISR116',
@@ -156,6 +150,7 @@ export default function MonthlyPerformance() {
     }));
   }, [insurerType]);
 
+  // Issue 5: 합계 라벨 — 보험사 라디오에 따라 변경
   const totalLabel = useMemo(() => {
     if (insurerType === '생보') return '생보합계';
     if (insurerType === '손보') return '손보합계';
@@ -202,6 +197,15 @@ export default function MonthlyPerformance() {
     }
   };
 
+  // Issue 1: 페이지 마운트 시 기본 필터로 자동 조회
+  const initialLoad = useRef(false);
+  useEffect(() => {
+    if (!initialLoad.current) {
+      initialLoad.current = true;
+      fetchData();
+    }
+  }, []);
+
   const handleSearch = () => {
     fetchData();
   };
@@ -239,13 +243,30 @@ export default function MonthlyPerformance() {
         </FilterRow>
         <FilterRow>
           <InsurerFilter typeValue={insurerType} companyValue={insurerCode} onTypeChange={setInsurerType} onCompanyChange={setInsurerCode} />
+          {/* Issue 2: MegaNet 스타일 사번 — [코드입력] [돋보기] [..] [이름표시] */}
           <span className="filter-label">사번</span>
-          <SearchInput
-            value={employeeCode ? `${employeeCode} ${employeeName}` : ''}
-            onChange={(v) => { setEmployeeCode(v); setEmployeeName(''); }}
-            onSearch={() => setEmployeeDialogOpen(true)}
-            placeholder="사원"
+          <input
+            type="text"
+            className="filter-input"
+            style={{ width: 80 }}
+            value={employeeCode}
+            onChange={(e) => { setEmployeeCode(e.target.value); setEmployeeName(''); }}
+            placeholder=""
           />
+          <input
+            type="text"
+            className="filter-input"
+            style={{ width: 80 }}
+            value={employeeName}
+            readOnly
+            placeholder=""
+          />
+          <button type="button" className="filter-search-btn" onClick={() => setEmployeeDialogOpen(true)}>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          </button>
+          <button type="button" className="filter-search-btn" onClick={() => setEmployeeDialogOpen(true)} style={{ minWidth: 24 }}>
+            ..
+          </button>
         </FilterRow>
       </FilterArea>
 

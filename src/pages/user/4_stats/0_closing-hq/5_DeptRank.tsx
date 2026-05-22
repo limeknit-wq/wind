@@ -51,12 +51,6 @@ const PRODUCT_TYPE_OPTIONS = [
   { label: '자동차', value: '자동차' },
 ];
 
-const INSURER_TYPE_OPTIONS = [
-  { label: '전체', value: '' },
-  { label: '생보', value: '생보' },
-  { label: '손보', value: '손보' },
-];
-
 /* ── 월납화보험료 계산 (일시납 = 0 제외) ── */
 const PAYMENT_DIVISOR: Record<string, number> = {
   '월납': 1, '2월납': 2, '3월납': 3, '6월납': 6, '연납': 12, '년납': 12,
@@ -126,17 +120,24 @@ function aggregateContracts(contracts: ContractMaster[], queryType: string, rank
   for (const c of contracts) {
     if (!c.businessUnitName) continue;
     const k = groupKey(c, queryType);
+    if (!k) continue;
     if (!groups.has(k)) groups.set(k, { list: [], first: c });
     groups.get(k)!.list.push(c);
   }
 
   const rows: AggRow[] = [];
   for (const [, g] of groups) {
+    const f = g.first;
     const row: AggRow = {
       rank: 0,
-      businessUnit: g.first.businessUnitName || '', headquarters: g.first.headquartersName || '',
-      branch: g.first.subBranchName || '', center: g.first.centerName || '', team: g.first.teamName || '',
-      employeeCode: '', employeeName: '',
+      // 조회구분에 따라 해당 레벨까지만 조직명 표시, 나머지는 빈값
+      businessUnit: f.businessUnitName || '',
+      headquarters: '',
+      branch: '',
+      center: '',
+      team: '',
+      employeeCode: '',
+      employeeName: '',
       totalCount: 0, totalMonthlyPremium: 0, totalFirstPremium: 0, totalOrigPremium: 0, totalConverted: 0,
       lifeCount: 0, lifeMonthlyPremium: 0, lifeFirstPremium: 0, lifeMonthlyInsurance: 0, lifeConverted: 0, lifeOrigPremium: 0,
       nonLifeCount: 0, nonLifeMonthlyPremium: 0, nonLifeFirstPremium: 0, nonLifeMonthlyInsurance: 0, nonLifeConverted: 0, nonLifeOrigPremium: 0,
@@ -144,9 +145,35 @@ function aggregateContracts(contracts: ContractMaster[], queryType: string, rank
       generalCount: 0, generalMonthlyPremium: 0, generalFirstPremium: 0,
     };
 
-    if (queryType === '사원') {
-      row.employeeCode = g.first.collectionEmployeeCode || '';
-      row.employeeName = g.first.collectionEmployeeName || '';
+    // queryType 레벨에 맞춰 조직 필드 채움 (하위 레벨은 빈값 유지)
+    switch (queryType) {
+      case '사원':
+        row.headquarters = f.headquartersName || '';
+        row.branch = f.subBranchName || '';
+        row.center = f.centerName || '';
+        row.team = f.teamName || '';
+        row.employeeCode = f.collectionEmployeeCode || '';
+        row.employeeName = f.collectionEmployeeName || '';
+        break;
+      case '팀':
+        row.headquarters = f.headquartersName || '';
+        row.branch = f.subBranchName || '';
+        row.center = f.centerName || '';
+        row.team = f.teamName || '';
+        break;
+      case '센터':
+        row.headquarters = f.headquartersName || '';
+        row.branch = f.subBranchName || '';
+        row.center = f.centerName || '';
+        break;
+      case '지점':
+        row.headquarters = f.headquartersName || '';
+        row.branch = f.subBranchName || '';
+        break;
+      case '본부':
+        row.headquarters = f.headquartersName || '';
+        break;
+      // '사업단': businessUnit만 (이미 설정됨)
     }
 
     for (const c of g.list) {
@@ -183,16 +210,8 @@ function aggregateContracts(contracts: ContractMaster[], queryType: string, rank
   return rows.map((r, i) => ({ ...r, rank: i + 1 }));
 }
 
-/* ── 컬럼 정의 ── */
-const columns = [
-  { key: 'rank', label: '순위', width: 50, align: 'center' as const },
-  { key: 'businessUnit', label: '사업단', width: 80 },
-  { key: 'headquarters', label: '본부', width: 80 },
-  { key: 'branch', label: '지점', width: 80 },
-  { key: 'center', label: '센터(팀)', width: 80 },
-  { key: 'team', label: '팀', width: 80 },
-  { key: 'employeeCode', label: '사원코드', width: 80 },
-  { key: 'employeeName', label: '사원명', width: 80 },
+/* ── 메트릭 컬럼 (queryType 무관) ── */
+const METRIC_COLUMNS = [
   {
     key: 'totalGroup', label: '생손보 장기업적',
     children: [
@@ -241,6 +260,27 @@ const columns = [
   },
 ];
 
+/** 조회구분에 따라 표시할 조직 컬럼 결정 */
+function buildOrgColumns(queryType: string) {
+  const cols: { key: string; label: string; width: number }[] = [
+    { key: 'rank', label: '순위', width: 50 },
+  ];
+  cols.push({ key: 'businessUnit', label: '사업단', width: 80 });
+  if (['본부', '지점', '센터', '팀', '사원'].includes(queryType))
+    cols.push({ key: 'headquarters', label: '본부', width: 80 });
+  if (['지점', '센터', '팀', '사원'].includes(queryType))
+    cols.push({ key: 'branch', label: '지점', width: 80 });
+  if (['센터', '팀', '사원'].includes(queryType))
+    cols.push({ key: 'center', label: '센터(팀)', width: 80 });
+  if (['팀', '사원'].includes(queryType))
+    cols.push({ key: 'team', label: '팀', width: 80 });
+  if (queryType === '사원') {
+    cols.push({ key: 'employeeCode', label: '사원코드', width: 80 });
+    cols.push({ key: 'employeeName', label: '사원명', width: 80 });
+  }
+  return cols;
+}
+
 export default function DeptRank() {
   const [rawContracts, setRawContracts] = useState<ContractMaster[]>([]);
 
@@ -261,6 +301,12 @@ export default function DeptRank() {
     if (rawContracts.length === 0) return [];
     return aggregateContracts(rawContracts, queryType, rankingType);
   }, [rawContracts, queryType, rankingType]);
+
+  // 조회구분에 따라 동적 컬럼
+  const columns = useMemo(() => {
+    const orgCols = buildOrgColumns(queryType);
+    return [...orgCols, ...METRIC_COLUMNS];
+  }, [queryType]);
 
   const fetchData = async () => {
     try {
