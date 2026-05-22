@@ -50,7 +50,7 @@ const columns = [
   { key: 'holdPayment', label: '지급보류액', width: 80, align: 'right' as const },
   { key: 'heldPayment', label: '보류지급액', width: 80, align: 'right' as const },
   { key: 'actualPayment', label: '실지급액', width: 80, align: 'right' as const },
-  { key: 'monthlyAccumulation', label: '당월예치액', width: 80, align: 'right' as const },
+  { key: 'monthlyDeposit', label: '당월예치액', width: 80, align: 'right' as const },
   { key: 'previousMonthUnrecoveredBalance', label: '전월미환수잔액', width: 100, align: 'right' as const },
   { key: 'currentMonthRefundAmount', label: '당월환수금액', width: 90, align: 'right' as const },
   { key: 'currentMonthUnrecoveredBalance', label: '당월미환수잔액', width: 100, align: 'right' as const },
@@ -95,8 +95,9 @@ export default function AgentStatus() {
           'cancellationCount', 'recruitmentCommission', 'overrideCommission', 'otherCommission', 'totalCommission',
           'otherPaymentPreTax', 'otherPaymentPreTaxGoods', 'otherDeductionPreTax', 'preTaxPayment',
           'incomeTax', 'residentTax', 'afterTaxPayment', 'otherDeductionAfterTax', 'otherPaymentAfterTax',
-          'holdPayment', 'heldPayment', 'actualPayment', 'monthlyAccumulation',
+          'holdPayment', 'heldPayment', 'actualPayment', 'monthlyAccumulation', 'monthlyDeposit',
           'previousMonthUnrecoveredBalance', 'currentMonthRefundAmount', 'currentMonthUnrecoveredBalance',
+          'withholdingTaxDeduction', 'previousPaymentDeduction', 'unrecoveredMonthlyRefund',
           'paidCommission', 'refundCommission',
         ];
         const totalRow: any = { employeeCode: '합계', _isSummary: true };
