@@ -100,18 +100,31 @@ public class CommissionPaymentController {
         String effectiveHq = (storeCode != null && !storeCode.isBlank() && (headquartersCode == null || headquartersCode.isBlank()))
                 ? storeCode : headquartersCode;
 
-        // 사업단(레벨1) → 본부코드 eq (인덱스 활용, 0초) / 하위 조직 → 5레벨 OR eq
-        String orgHqCode = null;   // 사업단 레벨: 본부코드 eq
-        String orgStoreCode = null; // 하위 레벨: 5레벨 OR eq
+        // 조직필터: 트리를 올라가 사업단(레벨1) 찾아서 본부코드 eq (인덱스 활용)
+        // 하위 조직이면 사원코드로 추가 후처리 필터 (테이블에 하위 조직코드 없음)
+        String buCode = null;            // 사업단 코드 → 본부코드 eq
+        Set<String> subOrgEmpCodes = null; // 하위 조직이면 소속 사원코드 (후처리용)
         if (effectiveHq != null && !effectiveHq.isBlank()) {
-            var storeInfo = closingDataCacheService.getStoreMap().get(effectiveHq);
-            boolean isBuLevel = storeInfo != null && "1".equals(storeInfo.getStore());
-            if (isBuLevel) {
-                orgHqCode = effectiveHq;
-                log.info("[수수료건별리스트] 사업단 본부코드 eq: {}", effectiveHq);
-            } else {
-                orgStoreCode = effectiveHq;
-                log.info("[수수료건별리스트] 하위조직 5레벨 OR: {}", effectiveHq);
+            // 트리를 올라가며 사업단(레벨1) 찾기
+            String current = effectiveHq;
+            var storeMap = closingDataCacheService.getStoreMap();
+            for (int depth = 0; depth < 10; depth++) {
+                var info = storeMap.get(current);
+                if (info == null) break;
+                if ("1".equals(info.getStore())) {
+                    buCode = current;
+                    break;
+                }
+                current = info.getDirectStoreCode();
+                if (current == null || current.isBlank()) break;
+            }
+            // 선택한 조직이 사업단 자체가 아니면 → 사원코드 후처리 필터
+            if (buCode != null && !buCode.equals(effectiveHq)) {
+                subOrgEmpCodes = closingDataCacheService.getOrgEmployeeCodes(effectiveHq, true);
+                log.info("[수수료건별리스트] 사업단={}, 하위조직={}, 사원={}명",
+                        buCode, effectiveHq, subOrgEmpCodes.size());
+            } else if (buCode != null) {
+                log.info("[수수료건별리스트] 사업단 본부코드 eq: {}", buCode);
             }
         }
 
@@ -121,11 +134,20 @@ public class CommissionPaymentController {
 
             var q = com.appdoggaebi.megaliferootback.commission.domain.entity.QPayPolicyNumberCommission.payPolicyNumberCommission;
 
-            // Tuple 프로젝션 — Entity 하이드레이션 없이 25개 컬럼만 SELECT
+            // Tuple 프로젝션 — 사업단 본부코드 eq + Entity 하이드레이션 제거
             var tuples = transferFundSummaryRepository.searchTuples(
-                    performanceMonth, orgHqCode, orgStoreCode,
+                    performanceMonth, buCode, null,
                     null, insuranceTypeCode, insuranceCompanyCode, policyNumber, employeeCode);
             long t1 = System.currentTimeMillis();
+
+            // 하위 조직 필터: 사원코드 기반 후처리 (테이블에 하위 조직코드 없음)
+            if (subOrgEmpCodes != null && !subOrgEmpCodes.isEmpty()) {
+                final Set<String> empFilter = subOrgEmpCodes;
+                tuples = tuples.stream()
+                        .filter(t -> empFilter.contains(t.get(q.employeeCode)))
+                        .toList();
+                log.info("[수수료건별리스트] 사원필터 후: {}건", tuples.size());
+            }
 
             // 보험사명 매핑 + 상품명 enrichment
             Map<String, String> insurerNameMap = closingDataCacheService.getInsurerNameMap();
