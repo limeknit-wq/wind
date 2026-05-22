@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { PlannerTopBar, FcModal, FcSelect } from '../../components/fc';
+import { useThemeContext } from '../../contexts/ThemeContext';
 
 /* ── Types ── */
 type SettingsTab = '프로필 관리' | '결제 및 자산 관리' | '앱 환경 설정';
@@ -104,7 +105,11 @@ export default function PlannerSettings() {
   const [pushNotif, setPushNotif] = useState(true);
   const [emailNotif, setEmailNotif] = useState(true);
   const [marketingNotif, setMarketingNotif] = useState(false);
-  const [themeMode, setThemeMode] = useState<ThemeMode>('light');
+  const { theme, toggleTheme } = useThemeContext();
+  const themeMode: ThemeMode = theme;
+  const setThemeMode = (next: ThemeMode) => {
+    if (next !== theme) toggleTheme();
+  };
   const [fontSize, setFontSize] = useState<FontSize>('medium');
 
   const handleProfileChange = (key: keyof ProfileForm, value: string) => {

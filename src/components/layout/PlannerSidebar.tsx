@@ -25,6 +25,7 @@ const menuItems: MenuItem[] = [
     path: '/planner/notice',
     subItems: [
       { label: '공지사항', key: 'notice', path: '/planner/notice' },
+      { label: '뉴스', key: 'news', path: '/planner/news' },
       { label: '1:1 문의', key: 'inquiry', path: '/planner/inquiry' },
     ],
   },

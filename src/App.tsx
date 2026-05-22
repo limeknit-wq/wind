@@ -18,6 +18,7 @@ import PlannerClaim from './pages/fc/PlannerClaim';
 import PlannerClaimRequest from './pages/fc/PlannerClaimRequest';
 import PlannerReport from './pages/fc/PlannerReport';
 import PlannerNotice from './pages/fc/PlannerNotice';
+import PlannerNews from './pages/fc/PlannerNews';
 import PlannerCustomers from './pages/fc/PlannerCustomers';
 import PlannerCustomerDetail from './pages/fc/PlannerCustomerDetail';
 import PlannerEducation from './pages/fc/PlannerEducation';
@@ -56,6 +57,7 @@ function PlannerRoutes() {
       <Route element={<PlannerLayout />}>
         <Route path="/planner/dashboard" element={<PlannerDashboard />} />
         <Route path="/planner/notice" element={<PlannerNotice />} />
+        <Route path="/planner/news" element={<PlannerNews />} />
         <Route path="/planner/notice/write" element={<PlannerNoticeWrite />} />
         <Route path="/planner/notice/:id" element={<PlannerNoticeDetail />} />
         <Route path="/planner/inquiry" element={<PlannerInquiry />} />
