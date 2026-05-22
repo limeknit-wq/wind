@@ -10,6 +10,7 @@ import com.appdoggaebi.megaliferootback.contract.repository.ContractMasterGaQdsl
 import com.appdoggaebi.megaliferootback.contract.repository.ContractMasterQdslRepository;
 import com.appdoggaebi.megaliferootback.contract.repository.NewContractMasterQdslRepository;
 import com.appdoggaebi.megaliferootback.contract.domain.entity.NewContractMaster;
+import com.appdoggaebi.megaliferootback.common.constants.InsuranceConstants;
 import com.appdoggaebi.megaliferootback.commission.repository.RichInsuranceCompanyByPaymentStandardQdslRepository;
 import com.appdoggaebi.megaliferootback.hr.repository.EmployeeQdslRepository;
 import com.appdoggaebi.megaliferootback.system.service.ClosingDataCacheService;
@@ -74,6 +75,8 @@ public class ContractClosingService {
                 log.warn("보험사명 캐시 폴백 실패: {}", e.getMessage());
             }
         }
+        // 최신 명칭 오버라이드 (DB에 구 명칭이 남아있는 경우 대응)
+        map.putAll(InsuranceConstants.INSURANCE_COMPANY_NAME_MAP);
         insuranceNameCache = Collections.unmodifiableMap(map);
         log.info("보험사명 캐시 초기화 완료 (ClosingService): {}건", map.size());
     }

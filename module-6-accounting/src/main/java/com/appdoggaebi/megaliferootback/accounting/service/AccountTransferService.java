@@ -16,10 +16,11 @@ import com.appdoggaebi.megaliferootback.accounting.domain.response.ResponseTrans
 import com.appdoggaebi.megaliferootback.accounting.repository.FiFPPREMIUMTRANSFERQdslRepository;
 import com.appdoggaebi.megaliferootback.accounting.repository.FiFpACCOUNTQdslRepository;
 import com.appdoggaebi.megaliferootback.accounting.repository.FiTRANSFERCLOSEQdslRepository;
-import com.appdoggaebi.megaliferootback.commission.domain.entity.CommissionSummaryEmployeeMegaNet;
+import com.appdoggaebi.megaliferootback.commission.domain.entity.CommissionSummaryEmployee;
 import com.appdoggaebi.megaliferootback.commission.domain.entity.PayCommissionAccountTransferMegaNet;
-import com.appdoggaebi.megaliferootback.commission.repository.CommissionSummaryEmployeeMegaNetQdslRepository;
+import com.appdoggaebi.megaliferootback.commission.repository.CommissionSummaryEmployeeQdslRepository;
 import com.appdoggaebi.megaliferootback.commission.repository.PayCommissionAccountTransferMegaNetQdslRepository;
+import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingEmployeeMaster;
 import com.appdoggaebi.megaliferootback.common.domain.entity.HuPERSON;
 import com.appdoggaebi.megaliferootback.common.repository.HuPERSONRepository;
 import com.appdoggaebi.megaliferootback.system.service.ClosingDataCacheService;
@@ -44,7 +45,7 @@ public class AccountTransferService {
     private final FiTRANSFERCLOSEQdslRepository transferCloseRepository;
     private final HuPERSONRepository huPersonRepository;
     private final StoreMasterQdslRepository storeMasterRepository;
-    private final CommissionSummaryEmployeeMegaNetQdslRepository commissionSummaryRepository;
+    private final CommissionSummaryEmployeeQdslRepository commissionSummaryRepository;
     private final PayCommissionAccountTransferMegaNetQdslRepository accountTransferMegaNetRepository;
     private final ClosingDataCacheService closingDataCacheService;
 
@@ -317,7 +318,7 @@ public class AccountTransferService {
 
     /**
      * FC계좌이체 (PayGrpListF_banking 화면) — 최종 인별 지급 파일
-     * 베이스: 수수료집계_사원_메가넷 (실지급액!=0 + 퇴직자 제외)
+     * 베이스: 수수료집계_사원 (실지급액!=0 + 퇴직자 제외)
      * 보강: Pay_수수료계좌이체_메가넷 (은행 정보, 주민번호, 재직구분)
      */
     public ResponseFcAccountTransferPage findFcAccountTransferResponse(
@@ -333,10 +334,20 @@ public class AccountTransferService {
                 return response;
             }
 
-            // 1. DB 레벨 통합 검색 (실지급액!=0 + 보류 + 사원코드/사원명)
-            List<CommissionSummaryEmployeeMegaNet> entities =
+            // 1. DB 레벨 통합 검색 (실지급액!=0 + 보류 + 사원코드)
+            List<CommissionSummaryEmployee> entities =
                     commissionSummaryRepository.searchForTransfer(
-                            performanceMonth, holdStatus, employeeCode, employeeName);
+                            performanceMonth, holdStatus, employeeCode);
+
+            // 사원명 필터 (캐시 기반)
+            if (employeeName != null && !employeeName.isEmpty()) {
+                entities = entities.stream()
+                        .filter(e -> {
+                            SyClosingEmployeeMaster emp = closingDataCacheService.getEmployee(e.getEmployeeCode());
+                            return emp != null && emp.getEmployeeName() != null && emp.getEmployeeName().contains(employeeName);
+                        })
+                        .collect(Collectors.toCollection(ArrayList::new));
+            }
 
             // 2. 퇴직자 제외 — 캐시 사용 (최신월도 기준)
             if ("Y".equals(excludeRetired)) {
@@ -345,41 +356,28 @@ public class AccountTransferService {
                         .collect(Collectors.toCollection(ArrayList::new));
             }
 
-            // 3. 조직 필터 — 선택 조직의 점포분류에 따라 해당 계층 이름 매칭
+            // 3. 조직 필터 — 캐시 enrichment 후 조직명 매칭
             if (storeCode != null && !storeCode.isEmpty()) {
                 StoreMaster selectedStore = storeMasterRepository.findById(storeCode).orElse(null);
                 if (selectedStore != null) {
                     String storeName = selectedStore.getStoreName();
                     String cls = selectedStore.getStoreClassification();
-                    if ("01".equals(cls)) {
-                        entities = entities.stream()
-                                .filter(e -> storeName.equals(e.getBusinessUnitName()))
-                                .collect(Collectors.toCollection(ArrayList::new));
-                    } else if ("02".equals(cls)) {
-                        entities = entities.stream()
-                                .filter(e -> storeName.equals(e.getHeadquartersName()))
-                                .collect(Collectors.toCollection(ArrayList::new));
-                    } else if ("04".equals(cls)) {
-                        StoreMaster parentStore = storeMasterRepository.findById(selectedStore.getDirectStoreCode()).orElse(null);
-                        String parentName = parentStore != null ? parentStore.getStoreName() : null;
-                        entities = entities.stream()
-                                .filter(e -> storeName.equals(e.getSubBranchName())
-                                        && (parentName == null || parentName.equals(e.getHeadquartersName())))
-                                .collect(Collectors.toCollection(ArrayList::new));
-                    } else {
-                        StoreMaster parentStore = storeMasterRepository.findById(selectedStore.getDirectStoreCode()).orElse(null);
-                        String parentName = parentStore != null ? parentStore.getStoreName() : null;
-                        entities = entities.stream()
-                                .filter(e -> storeName.equals(e.getCenterName())
-                                        && (parentName == null || parentName.equals(e.getSubBranchName())))
-                                .collect(Collectors.toCollection(ArrayList::new));
-                    }
+                    entities = entities.stream()
+                            .filter(e -> {
+                                SyClosingEmployeeMaster emp = closingDataCacheService.getEmployee(e.getEmployeeCode());
+                                if (emp == null) return false;
+                                if ("01".equals(cls)) return storeName.equals(emp.getBusinessUnitName());
+                                if ("02".equals(cls)) return storeName.equals(emp.getHeadquartersName());
+                                if ("04".equals(cls)) return storeName.equals(emp.getSubBranchName());
+                                return storeName.equals(emp.getName()); // 센터명
+                            })
+                            .collect(Collectors.toCollection(ArrayList::new));
                 }
             }
 
             // 6. 은행 정보 보강 — 필터 후 사원코드로만 조회
             Set<String> empCodes = entities.stream()
-                    .map(CommissionSummaryEmployeeMegaNet::getEmployeeCode)
+                    .map(CommissionSummaryEmployee::getEmployeeCode)
                     .collect(Collectors.toSet());
             Map<String, PayCommissionAccountTransferMegaNet> bankMap;
             if (empCodes.isEmpty()) {
@@ -415,21 +413,21 @@ public class AccountTransferService {
         return response;
     }
 
-    private Dto0_FcAccountTransfer toFcAccountTransferDto(CommissionSummaryEmployeeMegaNet e,
+    private Dto0_FcAccountTransfer toFcAccountTransferDto(CommissionSummaryEmployee e,
                                                            PayCommissionAccountTransferMegaNet bank) {
+        SyClosingEmployeeMaster emp = closingDataCacheService.getEmployee(e.getEmployeeCode());
         Dto0_FcAccountTransfer dto = new Dto0_FcAccountTransfer();
         dto.setPerformanceDate(e.getPerformanceMonth());
-        dto.setPaymentDate(e.getPaymentDate());
         dto.setEmployeeCode(e.getEmployeeCode());
-        dto.setEmployeeName(e.getEmployeeName());
+        dto.setEmployeeName(emp != null ? emp.getEmployeeName() : null);
         dto.setPreTaxPayment(e.getPreTaxPayment());
         dto.setIncomeTax(e.getIncomeTax());
         dto.setResidentTax(e.getResidentTax());
         dto.setAmount(e.getActualPayment());
-        dto.setBusinessUnitName(e.getBusinessUnitName());
-        dto.setHeadquartersName(e.getHeadquartersName());
-        dto.setBranchName(e.getSubBranchName());
-        dto.setCenterName(e.getCenterName());
+        dto.setBusinessUnitName(emp != null ? emp.getBusinessUnitName() : null);
+        dto.setHeadquartersName(emp != null ? emp.getHeadquartersName() : null);
+        dto.setBranchName(emp != null ? emp.getSubBranchName() : null);
+        dto.setCenterName(emp != null ? emp.getName() : null);
         dto.setHoldStatus(e.getHoldPayment() != null && e.getHoldPayment() > 0 ? "1" : "0");
         // 은행 정보: Pay_수수료계좌이체_메가넷에 있으면 사용
         if (bank != null) {

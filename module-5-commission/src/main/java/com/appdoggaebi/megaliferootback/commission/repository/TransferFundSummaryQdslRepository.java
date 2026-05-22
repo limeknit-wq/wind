@@ -1,6 +1,7 @@
 package com.appdoggaebi.megaliferootback.commission.repository;
 
 import com.appdoggaebi.megaliferootback.commission.domain.entity.PayPolicyNumberCommission;
+import com.appdoggaebi.megaliferootback.commission.domain.entity.UnrecoveredMaster;
 import com.querydsl.core.Tuple;
 import com.querydsl.core.types.dsl.NumberExpression;
 import com.querydsl.jpa.impl.JPAQueryFactory;
@@ -12,6 +13,7 @@ import java.util.*;
 
 import static com.appdoggaebi.megaliferootback.commission.domain.entity.QPayPolicyNumberCommission.payPolicyNumberCommission;
 import static com.appdoggaebi.megaliferootback.commission.domain.entity.QPayCommissionException2.payCommissionException2;
+import static com.appdoggaebi.megaliferootback.commission.domain.entity.QUnrecoveredMaster.unrecoveredMaster;
 
 /**
  * 이전자금명세서 전용 Repository
@@ -25,6 +27,68 @@ public class TransferFundSummaryQdslRepository {
 
     public TransferFundSummaryQdslRepository(EntityManager em) {
         this.queryFactory = new JPAQueryFactory(em);
+    }
+
+    // ── 사원별 크로스테이블 집계 (설계사별현황 enrichment 용) ──
+
+    /**
+     * 원천세기공제: 사원별 SUM(지급액) WHERE 원천세공제여부='Y'
+     */
+    public Map<String, Long> sumWithholdingTaxByEmployee(String performanceMonth, String storeCode) {
+        var q = payCommissionException2;
+        List<Tuple> rows = queryFactory
+                .select(q.collectionEmployee, q.paymentAmount.coalesce(0L).sum())
+                .from(q)
+                .where(q.performanceMonth.eq(performanceMonth),
+                        q.headquartersCode.eq(storeCode),
+                        q.withholdingTaxDeductionYn.eq("Y"))
+                .groupBy(q.collectionEmployee)
+                .fetch();
+        Map<String, Long> result = new HashMap<>();
+        for (Tuple t : rows) {
+            result.put(t.get(q.collectionEmployee), t.get(1, Long.class));
+        }
+        return result;
+    }
+
+    /**
+     * 기지급공제: 사원별 SUM(지급액) WHERE 기지급공제여부='Y'
+     */
+    public Map<String, Long> sumPreviousPaymentByEmployee(String performanceMonth, String storeCode) {
+        var q = payCommissionException2;
+        List<Tuple> rows = queryFactory
+                .select(q.collectionEmployee, q.paymentAmount.coalesce(0L).sum())
+                .from(q)
+                .where(q.performanceMonth.eq(performanceMonth),
+                        q.headquartersCode.eq(storeCode),
+                        q.previousPaymentDeductionYn.eq("Y"))
+                .groupBy(q.collectionEmployee)
+                .fetch();
+        Map<String, Long> result = new HashMap<>();
+        for (Tuple t : rows) {
+            result.put(t.get(q.collectionEmployee), t.get(1, Long.class));
+        }
+        return result;
+    }
+
+    /**
+     * 미환수수수료당월환수액: 사원별 SUM(환수금액) WHERE 미환수일자 LIKE :YYYYMM%
+     */
+    public Map<String, Long> sumUnrecoveredRefundByEmployee(String performanceMonth) {
+        // performanceMonth = "202201" → 미환수일자 BETWEEN "20220101" AND "20220131"
+        String dateFrom = performanceMonth + "01";
+        String dateTo = performanceMonth + "31";
+        List<Tuple> rows = queryFactory
+                .select(unrecoveredMaster.employeeCode, unrecoveredMaster.refundAmount.coalesce(0L).sum())
+                .from(unrecoveredMaster)
+                .where(unrecoveredMaster.unrecoveredDate.between(dateFrom, dateTo))
+                .groupBy(unrecoveredMaster.employeeCode)
+                .fetch();
+        Map<String, Long> result = new HashMap<>();
+        for (Tuple t : rows) {
+            result.put(t.get(unrecoveredMaster.employeeCode), t.get(1, Long.class));
+        }
+        return result;
     }
 
     /**

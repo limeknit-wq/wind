@@ -1,7 +1,6 @@
 package com.appdoggaebi.megaliferootback.commission.domain.dto;
 
 import com.appdoggaebi.megaliferootback.commission.domain.entity.CommissionSummaryEmployee;
-import com.appdoggaebi.megaliferootback.commission.domain.entity.CommissionSummaryEmployeeMegaNet;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -9,6 +8,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class Dto1_CommissionSummaryEmployee {
 
+    private String paymentDate;              // 지급일자 (메가넷 테이블에만 있음)
     private String performanceMonth;         // CommissionSummaryEmployee.performanceMonth
     private String employeeCode;             // CommissionSummaryEmployee.employeeCode
     private String employeeName;             // 사원명 | SyClosingEmployeeMaster.employeeName
@@ -51,8 +51,30 @@ public class Dto1_CommissionSummaryEmployee {
     private Long currentMonthUnrecoveredBalance; // CommissionSummaryEmployee.currentMonthUnrecoveredBalance
     private String remarks;                  // CommissionSummaryEmployee.remarks
 
+    // 메가넷 전용 필드 (MegaNet txt 컬럼 매핑)
+    private Long recruitmentCommission;      // 모집고객관리수수료 (모집고)
+    private Long overrideCommission;         // 오버라이드 (OV)
+    private Long otherCommission;            // 기타수수료
+    private Long totalCommission;            // 수수료총계(1)
+    private Long monthlyAccumulation;        // 적립금당월적립액 (당월적립액)
+
+    // 크로스테이블 집계 필드 (설계사별현황 txt 전용)
+    private Long withholdingTaxDeduction;    // 원천세기공제 (Pay_수수료_예외처리2 → 원천세공제여부='Y')
+    private Long previousPaymentDeduction;   // 기지급공제 (Pay_수수료_예외처리2 → 기지급공제여부='Y')
+    private Long unrecoveredMonthlyRefund;   // 미환수수수료당월환수액 (미환수마스터)
+
     public Dto1_CommissionSummaryEmployee(CommissionSummaryEmployee entity) {
         this.performanceMonth = entity.getPerformanceMonth();
+        // 지급일자 = 업적년월 다음월 1일 (YYYYMMDD)
+        if (entity.getPerformanceMonth() != null && entity.getPerformanceMonth().length() == 6) {
+            try {
+                int y = Integer.parseInt(entity.getPerformanceMonth().substring(0, 4));
+                int m = Integer.parseInt(entity.getPerformanceMonth().substring(4, 6));
+                m++;
+                if (m > 12) { m = 1; y++; }
+                this.paymentDate = String.format("%04d%02d01", y, m);
+            } catch (NumberFormatException ignored) {}
+        }
         this.employeeCode = entity.getEmployeeCode();
         this.headquartersCode = entity.getHeadquartersCode();
         this.branchCode = entity.getBranchCode();
@@ -88,44 +110,4 @@ public class Dto1_CommissionSummaryEmployee {
         this.remarks = entity.getRemarks();
     }
 
-    /** 수수료집계_사원_메가넷 엔티티 → DTO (조직명 이미 포함) */
-    public Dto1_CommissionSummaryEmployee(CommissionSummaryEmployeeMegaNet mn) {
-        this.performanceMonth = mn.getPerformanceMonth();
-        this.employeeCode = mn.getEmployeeCode();
-        this.employeeName = mn.getEmployeeName();
-        this.headquartersCode = mn.getHeadquartersCode();
-        this.headquartersName = mn.getHeadquartersName();
-        this.branchCode = null;
-        this.branchName = null;
-        this.subBranchCode = mn.getSubBranchCode();
-        this.subBranchName = mn.getSubBranchName();
-        this.centerCode = mn.getCenterCode();
-        this.centerName = mn.getCenterName();
-        this.teamCode = mn.getTeamCode();
-        this.teamName = mn.getTeamName();
-        this.paymentType = mn.getPaymentType();
-        this.newContractCount = mn.getNewContractCount();
-        this.newContractPremium = mn.getNewContractPremium();
-        this.maintenanceContractCount = mn.getMaintenanceContractCount();
-        this.maintenanceContractPremium = mn.getMaintenanceContractPremium();
-        this.cancellationCount = mn.getCancellationCount();
-        this.paidCommission = mn.getPaidCommission();
-        this.refundCommission = null; // 메가넷 테이블에 없음
-        this.otherPaymentPreTax = mn.getOtherPaymentPreTax();
-        this.otherDeductionPreTax = mn.getOtherDeductionPreTax();
-        this.otherPaymentPreTaxGoods = mn.getOtherPaymentPreTaxGoods();
-        this.preTaxPayment = mn.getPreTaxPayment();
-        this.incomeTax = mn.getIncomeTax();
-        this.residentTax = mn.getResidentTax();
-        this.vatTax = null; // 메가넷 테이블에 없음
-        this.afterTaxPayment = mn.getAfterTaxPayment();
-        this.otherPaymentAfterTax = mn.getOtherPaymentAfterTax();
-        this.otherDeductionAfterTax = mn.getOtherDeductionAfterTax();
-        this.holdPayment = mn.getHoldPayment();
-        this.heldPayment = mn.getHeldPayment();
-        this.actualPayment = mn.getActualPayment();
-        this.previousMonthUnrecoveredBalance = mn.getPreviousMonthUnrecoveredBalance();
-        this.currentMonthRefundAmount = mn.getCurrentMonthRefundAmount();
-        this.currentMonthUnrecoveredBalance = mn.getCurrentMonthUnrecoveredBalance();
-    }
 }

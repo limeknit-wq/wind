@@ -12,6 +12,7 @@ import com.appdoggaebi.megaliferootback.contract.domain.response.ResponseContrac
 import com.appdoggaebi.megaliferootback.contract.repository.CollectionNumberManagementQdslRepository;
 import com.appdoggaebi.megaliferootback.contract.repository.ContractMasterQdslRepository;
 import com.appdoggaebi.megaliferootback.contract.repository.ContractSGMasterQdslRepository;
+import com.appdoggaebi.megaliferootback.common.constants.InsuranceConstants;
 import com.appdoggaebi.megaliferootback.commission.repository.RichInsuranceCompanyByPaymentStandardQdslRepository;
 import com.appdoggaebi.megaliferootback.hr.domain.entity.Employee;
 import com.appdoggaebi.megaliferootback.hr.repository.EmployeeQdslRepository;
@@ -41,6 +42,14 @@ public class CollectionService {
     private final SyClosingEmployeeMasterQdslRepository syClosingEmployeeMasterRepository;
     private final ClosingDataCacheService closingDataCacheService;
     private final RichInsuranceCompanyByPaymentStandardQdslRepository richInsuranceCompanyRepository;
+
+    private Map<String, String> insuranceNameCache = Collections.emptyMap();
+
+    @jakarta.annotation.PostConstruct
+    void initInsuranceNameCache() {
+        insuranceNameCache = loadInsuranceNameMap();
+        log.info("보험사명 캐시 초기화 완료 (CollectionService): {}건", insuranceNameCache.size());
+    }
 
     /**
      * 수금계약조회 - 계약_수금마스터(ContractSGMaster) 기반 조회
@@ -101,14 +110,8 @@ public class CollectionService {
                     orgStoreCodes, latestMonth,
                     normalizedMonth);
 
-            // 보충 쿼리: ContractMaster에서 contractDate 범위에 해당하지만
-            // ContractSGMaster에 없는 레코드 (MegaNet SP의 UNION 패턴)
-            List<ContractMaster> supplementaryCm = findSupplementaryContractMasterRecords(
-                    sgResults, dateFrom, dateTo, insuranceCompanyCode, insuranceTypeCode,
-                    policyNumber, contractStatus, contractorName,
-                    recruitEmployeeCode, collectionEmployeeCode, orgStoreCodes, latestMonth);
-
-            return buildCollectionResponse(response, sgResults, supplementaryCm,
+            // MegaNet SP(P_CollectionList_수금리스트)는 수금마스터만 조회 (UNION 없음)
+            return buildCollectionResponse(response, sgResults, Collections.emptyList(),
                     lastPaymentMonth, insuredName);
         } catch (Exception e) {
             log.error("수금계약조회 실패", e);
@@ -116,54 +119,6 @@ public class CollectionService {
             response.setMessage("조회 실패: " + e.getMessage());
         }
         return response;
-    }
-
-    /**
-     * 보충 쿼리: ContractMaster에서 contractDate가 날짜범위에 해당하지만
-     * ContractSGMaster에 없는 레코드 조회 (MegaNet SP UNION 패턴)
-     */
-    private List<ContractMaster> findSupplementaryContractMasterRecords(
-            List<ContractSGMaster> sgResults,
-            String dateFrom, String dateTo,
-            String insuranceCompanyCode, String insuranceTypeCode,
-            String policyNumber, String contractStatus, String contractorName,
-            String recruitEmployeeCode, String collectionEmployeeCode,
-            Set<String> orgStoreCodes, String latestMonth) {
-
-        if (!StringUtils.hasText(dateFrom)) return Collections.emptyList();
-
-        // 수금마스터에 있는 키 수집 (중복 제외용)
-        Set<String> sgKeys = new HashSet<>();
-        for (ContractSGMaster sg : sgResults) {
-            String ic = sg.getInsuranceCompanyCode() != null ? sg.getInsuranceCompanyCode().trim() : "";
-            String pn = sg.getPolicyNumber() != null ? sg.getPolicyNumber().trim() : "";
-            sgKeys.add(ic + "|" + pn);
-        }
-
-        // QueryDSL 기반 ContractMaster 조회: contractDate BETWEEN dateFrom~dateTo
-        // managementMode="1" (수금사원코드 기준 조직필터) — 서브쿼리 방식
-        List<ContractMaster> cmResults = contractMasterQdslRepository.search(
-                insuranceCompanyCode, policyNumber, dateFrom, dateTo,
-                contractStatus, contractorName, null /*insuredName*/,
-                recruitEmployeeCode, collectionEmployeeCode,
-                null /*contractType*/, insuranceTypeCode, null /*productGroup*/,
-                null /*collectionStatus*/, null /*contractTransferType*/,
-                null /*lastPaymentMonthFrom*/, null /*lastPaymentMonthTo*/,
-                "1", orgStoreCodes, latestMonth);
-
-        // 수금마스터에 이미 있는 건 제외
-        List<ContractMaster> supplementary = new ArrayList<>();
-        for (ContractMaster cm : cmResults) {
-            String key = (cm.getInsuranceCompanyCode() != null ? cm.getInsuranceCompanyCode().trim() : "")
-                    + "|" + (cm.getPolicyNumber() != null ? cm.getPolicyNumber().trim() : "");
-            if (!sgKeys.contains(key)) {
-                supplementary.add(cm);
-            }
-        }
-
-        log.info("보충 ContractMaster 쿼리: CM조회={}건, SG중복제외 후={}건",
-                cmResults.size(), supplementary.size());
-        return supplementary;
     }
 
     private ResponseCollectionInfoPage buildCollectionResponse(
@@ -182,19 +137,16 @@ public class CollectionService {
         }
         Map<String, ContractMaster> contractMap = new HashMap<>();
         if (!contractKeys.isEmpty()) {
-            List<String> keyList = new ArrayList<>(contractKeys);
-            for (int i = 0; i < keyList.size(); i += 500) {
-                List<String> chunk = keyList.subList(i, Math.min(i + 500, keyList.size()));
-                for (String key : chunk) {
-                    String[] parts = key.split("\\|", 2);
-                    contractMasterQdslRepository.findById(new ContractMaster.Id(parts[0], parts[1]))
-                            .ifPresent(cm -> contractMap.put(key, cm));
-                }
+            List<ContractMaster> cmList = contractMasterQdslRepository.findByCompositeKeys(contractKeys);
+            for (ContractMaster cm : cmList) {
+                String key = (cm.getInsuranceCompanyCode() != null ? cm.getInsuranceCompanyCode().trim() : "")
+                        + "|" + (cm.getPolicyNumber() != null ? cm.getPolicyNumber().trim() : "");
+                contractMap.put(key, cm);
             }
         }
 
-        // 보험사명 매핑
-        Map<String, String> insuranceNameMap = loadInsuranceNameMap();
+        // 보험사명 매핑 (캐시)
+        Map<String, String> insuranceNameMap = insuranceNameCache;
 
         // 사원코드 수집 (수금마스터 + 계약마스터 + 보충 계약마스터)
         Set<String> empCodes = new HashSet<>();
@@ -387,6 +339,8 @@ public class CollectionService {
                 log.debug("증번관리 보험사명 조회 실패: {}", e.getMessage());
             }
         }
+        // 최신 명칭 오버라이드 (DB에 구 명칭이 남아있는 경우 대응)
+        map.putAll(InsuranceConstants.INSURANCE_COMPANY_NAME_MAP);
         return map;
     }
 

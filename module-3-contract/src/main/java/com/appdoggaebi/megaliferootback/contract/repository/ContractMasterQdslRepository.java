@@ -120,6 +120,32 @@ public class ContractMasterQdslRepository {
         return Optional.ofNullable(found);
     }
 
+    /** 복합키(보험사코드+증권번호) 배치 조회 — 보험사코드별 그룹핑 후 IN 조회 (N+1 방지) */
+    public List<ContractMaster> findByCompositeKeys(Set<String> compositeKeys) {
+        if (compositeKeys == null || compositeKeys.isEmpty()) return Collections.emptyList();
+        // 보험사코드별로 증권번호 그룹핑
+        Map<String, List<String>> grouped = new HashMap<>();
+        for (String key : compositeKeys) {
+            String[] parts = key.split("\\|", 2);
+            if (parts.length == 2 && !parts[0].isEmpty()) {
+                grouped.computeIfAbsent(parts[0], k -> new ArrayList<>()).add(parts[1]);
+            }
+        }
+        List<ContractMaster> result = new ArrayList<>();
+        for (Map.Entry<String, List<String>> entry : grouped.entrySet()) {
+            List<String> pnList = entry.getValue();
+            // 증권번호도 2000개씩 chunk
+            for (int i = 0; i < pnList.size(); i += 2000) {
+                List<String> chunk = pnList.subList(i, Math.min(i + 2000, pnList.size()));
+                result.addAll(queryFactory.selectFrom(contractMaster)
+                        .where(contractMaster.insuranceCompanyCode.eq(entry.getKey()),
+                               contractMaster.policyNumber.in(chunk))
+                        .fetch());
+            }
+        }
+        return result;
+    }
+
     /** 보험사코드 + 증권번호 목록 배치 조회 (N+1 방지) */
     public List<ContractMaster> findByInsuranceCompanyCodeAndPolicyNumberIn(String insuranceCompanyCode, List<String> policyNumbers) {
         if (policyNumbers == null || policyNumbers.isEmpty()) return Collections.emptyList();
