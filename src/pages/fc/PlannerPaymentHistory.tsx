@@ -48,7 +48,7 @@ export default function PlannerPaymentHistory() {
   useEffect(() => {
     setLoading(true);
     plannerApi.payment.getList({ purpose: 'POINT_CHARGE', page: 0, size: 50 })
-      .then((res) => { setItems(res.content); setError(null); })
+      .then((res) => { setItems(res.data.content); setError(null); })
       .catch((err) => setError(err?.response?.data?.message || '결제 내역을 불러오지 못했습니다.'))
       .finally(() => setLoading(false));
   }, []);

@@ -104,7 +104,7 @@ export default function PlannerSettings() {
   const [pushNotif, setPushNotif] = useState(true);
   const [emailNotif, setEmailNotif] = useState(true);
   const [marketingNotif, setMarketingNotif] = useState(false);
-  const [themeMode, setThemeMode] = useState<ThemeMode>('dark');
+  const [themeMode, setThemeMode] = useState<ThemeMode>('light');
   const [fontSize, setFontSize] = useState<FontSize>('medium');
 
   const handleProfileChange = (key: keyof ProfileForm, value: string) => {
@@ -255,8 +255,13 @@ export default function PlannerSettings() {
               <div className="fcst-card">
                 <div className="fcst-card-header-row">
                   <h2 className="fcst-card-title">현재 충전 금액</h2>
-                  <button className="fcst-icon-btn-sm" type="button" aria-label="지갑">
-                    <img src="/settings/icon-wallet-btn.png" alt="지갑" width={36} height={36} />
+                  <button
+                    className="fcst-icon-btn-sm"
+                    type="button"
+                    aria-label="지갑"
+                    style={{ width: 52, height: 52, background: 'transparent', padding: 0 }}
+                  >
+                    <img src="/dashboard/stat-revenue.png" alt="지갑" width={52} height={52} />
                   </button>
                 </div>
                 <div className="fcst-balance-amount">250,000 원</div>
@@ -394,35 +399,31 @@ export default function PlannerSettings() {
               <div className="fcst-display-section">
                 <div className="fcst-display-header">
                   <h3 className="fcst-display-label">화면 표시 모드</h3>
-                  <label className="fcst-toggle">
-                    <input type="checkbox" checked={themeMode === 'dark'} onChange={(e) => setThemeMode(e.target.checked ? 'dark' : 'light')} />
-                    <span className="fcst-toggle-track" />
-                  </label>
                 </div>
                 <div className="fcst-theme-options">
-                  <button
-                    className={`fcst-theme-opt${themeMode === 'dark' ? ' fcst-theme-opt--active' : ''}`}
-                    onClick={() => setThemeMode('dark')}
-                    type="button"
-                  >
-                    <div className="fcst-theme-opt-header">
-                      <span className="fcst-theme-opt-name">다크 모드(기본)</span>
-                      <span className={`fcst-theme-radio${themeMode === 'dark' ? ' fcst-theme-radio--checked' : ''}`} />
-                    </div>
-                    <span className="fcst-theme-opt-desc">야간 환경에 최적화된 테마 사용</span>
-                    <img className="fcst-theme-preview" src="/settings/preview-dark.png" alt="다크 모드 미리보기" />
-                  </button>
                   <button
                     className={`fcst-theme-opt${themeMode === 'light' ? ' fcst-theme-opt--active' : ''}`}
                     onClick={() => setThemeMode('light')}
                     type="button"
                   >
                     <div className="fcst-theme-opt-header">
-                      <span className="fcst-theme-opt-name">라이트 모드</span>
+                      <span className="fcst-theme-opt-name">라이트 모드(기본)</span>
                       <span className={`fcst-theme-radio${themeMode === 'light' ? ' fcst-theme-radio--checked' : ''}`} />
                     </div>
                     <span className="fcst-theme-opt-desc">밝은 화면의 테마 사용</span>
                     <img className="fcst-theme-preview" src="/settings/preview-light.png" alt="라이트 모드 미리보기" />
+                  </button>
+                  <button
+                    className={`fcst-theme-opt${themeMode === 'dark' ? ' fcst-theme-opt--active' : ''}`}
+                    onClick={() => setThemeMode('dark')}
+                    type="button"
+                  >
+                    <div className="fcst-theme-opt-header">
+                      <span className="fcst-theme-opt-name">다크 모드</span>
+                      <span className={`fcst-theme-radio${themeMode === 'dark' ? ' fcst-theme-radio--checked' : ''}`} />
+                    </div>
+                    <span className="fcst-theme-opt-desc">야간 환경에 최적화된 테마 사용</span>
+                    <img className="fcst-theme-preview" src="/settings/preview-dark.png" alt="다크 모드 미리보기" />
                   </button>
                 </div>
               </div>

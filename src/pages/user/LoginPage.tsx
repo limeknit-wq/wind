@@ -154,19 +154,6 @@ export default function LoginPage() {
               >
                 개발로그인 mp4
               </button>
-              <button
-                type="button"
-                className="login-btn login-btn-dev"
-                onClick={() => {
-                  const devUser = { idUser: 'dev', noEmp: 'DEV001', name: '개발자', authority: 'ADMIN', admin: true };
-                  localStorage.setItem('token', 'dev-token');
-                  localStorage.setItem('user', JSON.stringify(devUser));
-                  localStorage.setItem('splashType', 'anim');
-                  window.location.href = '/';
-                }}
-              >
-                개발로그인 splash
-              </button>
             </div>
           )}
 

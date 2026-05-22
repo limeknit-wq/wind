@@ -84,7 +84,7 @@ export default function PlannerPaymentComplete() {
     }
     if (!orderId) { setError('주문번호가 없습니다.'); setLoading(false); return; }
     plannerApi.payment.getDetail(orderId)
-      .then((d) => { setPayment(d); setLoading(false); })
+      .then((d) => { setPayment(d.data); setLoading(false); })
       .catch((err) => { setError(err?.response?.data?.message || '결제 정보를 불러오지 못했습니다.'); setLoading(false); });
   }, [orderId, isTest, testAmount]);
 
