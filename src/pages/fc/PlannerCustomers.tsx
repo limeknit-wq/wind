@@ -49,6 +49,7 @@ function CustomerRegisterModal({ open, onClose }: { open: boolean; onClose: () =
   const [tagInput, setTagInput] = useState('');
   const [tags, setTags] = useState<string[]>([]);
   const [gender, setGender] = useState('');
+  const [occupation, setOccupation] = useState('');
   const [birthDateValue, setBirthDateValue] = useState('');
   const [birthPickerOpen, setBirthPickerOpen] = useState(false);
   const [bdYear, setBdYear] = useState(() => String(new Date().getFullYear() - 30));
@@ -173,6 +174,16 @@ function CustomerRegisterModal({ open, onClose }: { open: boolean; onClose: () =
               onChange={setGender}
               options={[...GENDER_OPTIONS]}
               placeholder="성별 선택"
+            />
+          </div>
+          <div className="fcc-reg-field fcc-reg-field--full">
+            <label className="fcc-reg-label">직업</label>
+            <input
+              className="fcc-reg-input"
+              type="text"
+              value={occupation}
+              onChange={(e) => setOccupation(e.target.value)}
+              placeholder="직업을 입력해주세요"
             />
           </div>
           <div className="fcc-reg-field fcc-reg-field--full">
