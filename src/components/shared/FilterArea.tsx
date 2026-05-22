@@ -37,9 +37,11 @@ export default function FilterArea({
               </button>
             )}
             {extraButtons}
-            <button className="btn btn-primary" type="button" onClick={onSearch}>
-              조회
-            </button>
+            {showSearch && (
+              <button className="btn btn-primary" type="button" onClick={onSearch}>
+                조회
+              </button>
+            )}
             {showCsv && (
               <button className="btn" type="button" onClick={onCsvDownload}>
                 CSV

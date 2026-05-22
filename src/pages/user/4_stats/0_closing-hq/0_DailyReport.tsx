@@ -154,9 +154,9 @@ function buildOrgRows(empMap: Map<string, { agg: ReturnType<typeof emptyAgg>; na
   if (orgLevel === 'FC') {
     const rows: AggRow[] = [];
     for (const [code, e] of empMap) {
-      rows.push({ buName: e.bu, hqName: e.hq, storeName: e.name, storeLevel: 10, employeeCode: code, employeeName: e.name, ...e.agg, headCount: 1, _contracts: e.contracts });
+      rows.push({ buName: e.bu, hqName: e.hq, storeName: e.br, ctName: e.ct, tmName: e.tm, storeLevel: 10, employeeCode: code, employeeName: e.name, ...e.agg, headCount: 1, _contracts: e.contracts });
     }
-    rows.sort((a, b) => naturalCompare(a.storeName ?? '', b.storeName ?? ''));
+    rows.sort((a, b) => naturalCompare(a.buName ?? '', b.buName ?? '') || naturalCompare(a.hqName ?? '', b.hqName ?? '') || naturalCompare(a.employeeName ?? '', b.employeeName ?? ''));
     return rows;
   }
 
@@ -501,7 +501,7 @@ export default function DailyReport() {
         sortable
       />
 
-      <FilterArea showExcel showCsv onCsvDownload={handleDetailCsvDownload} onExcelDownload={handleDetailExcelDownload}>
+      <FilterArea showSearch={false} showExcel showCsv onCsvDownload={handleDetailCsvDownload} onExcelDownload={handleDetailExcelDownload}>
         <span />
       </FilterArea>
       <DataTable
