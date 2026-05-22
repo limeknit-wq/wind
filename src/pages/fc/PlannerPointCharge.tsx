@@ -39,7 +39,7 @@ export default function PlannerPointCharge() {
   // 잔액 조회
   useEffect(() => {
     plannerApi.points.getBalance()
-      .then((res) => setCurrentBalance(res.balance ?? 0))
+      .then((res) => setCurrentBalance(res.data.balance ?? 0))
       .catch(() => setCurrentBalance(0));
   }, []);
 
@@ -92,8 +92,8 @@ export default function PlannerPointCharge() {
       });
       // 2) 토스 위젯 결제창 호출
       await requestPayment(widgetsRef.current, {
-        orderId: prep.orderId,
-        orderName: prep.orderName,
+        orderId: prep.data.orderId,
+        orderName: prep.data.orderName,
         successUrl: `${window.location.origin}/planner/payment-success`,
         failUrl: `${window.location.origin}/planner/payment-fail`,
         customerName: user?.name,
@@ -187,10 +187,18 @@ export default function PlannerPointCharge() {
           )}
 
           <button
+            className="fccart-pay-btn fcpc-test-btn"
+            onClick={() => navigate(`/planner/payment-complete?test=1&amount=${chargeAmount}`)}
+            disabled={chargeAmount < 10000}
+            style={{ marginTop: 16 }}
+          >
+            테스트 결제하기
+          </button>
+
+          <button
             className="fccart-pay-btn"
             onClick={handleSubmit}
             disabled={!widgetReady || submitting || chargeAmount < 10000}
-            style={{ marginTop: 16 }}
           >
             {submitting ? '결제 진행 중...' : '결제하기'}
           </button>

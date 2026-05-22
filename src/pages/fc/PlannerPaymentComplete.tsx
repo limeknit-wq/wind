@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { plannerApi } from '../../api/100_planner';
+import { useAuth } from '../../contexts/AuthContext';
 import type { PlannerPaymentDetail } from '../../types';
+import { PlannerTopBar } from '../../components/fc';
 
 /**
  * 결제 완료 화면. PlannerPaymentSuccess 에서 confirm 후 orderId 와 함께 navigate.
@@ -13,10 +15,11 @@ import type { PlannerPaymentDetail } from '../../types';
  */
 function CheckCircleIcon() {
   return (
-    <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
-      <circle cx="32" cy="32" r="30" fill="var(--product-edu)" />
-      <path d="M20 32l8 8 16-16" stroke="var(--text-on-accent)" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
+    <div className="fcpay-check-circle">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none">
+        <path d="M5 12l5 5 9-9" stroke="#FFFFFF" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    </div>
   );
 }
 
@@ -52,42 +55,91 @@ function bankName(code: string | null | undefined): string {
 
 export default function PlannerPaymentComplete() {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [params] = useSearchParams();
   const orderId = params.get('orderId');
+  const isTest = params.get('test') === '1';
+  const testAmount = Number(params.get('amount')) || 0;
   const [payment, setPayment] = useState<PlannerPaymentDetail | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!isTest);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (isTest) {
+      const now = new Date().toISOString().slice(0, 19).replace('T', ' ');
+      setPayment({
+        id: 0,
+        orderId: `TEST-${Date.now()}`,
+        paymentKey: 'TEST',
+        purpose: 'POINT_CHARGE',
+        orderName: `포인트 ${testAmount.toLocaleString()}원 충전 (테스트)`,
+        method: 'CARD',
+        status: 'DONE',
+        requestedAmount: testAmount,
+        approvedAmount: testAmount,
+        requestedAt: now,
+        approvedAt: now,
+      } as PlannerPaymentDetail);
+      return;
+    }
     if (!orderId) { setError('주문번호가 없습니다.'); setLoading(false); return; }
     plannerApi.payment.getDetail(orderId)
       .then((d) => { setPayment(d); setLoading(false); })
       .catch((err) => { setError(err?.response?.data?.message || '결제 정보를 불러오지 못했습니다.'); setLoading(false); });
-  }, [orderId]);
+  }, [orderId, isTest, testAmount]);
+
+  const topBar = (
+    <PlannerTopBar
+      breadcrumb={[
+        { label: '환경 설정', onClick: () => navigate('/planner/settings') },
+        { label: '포인트 충전', onClick: () => navigate('/planner/point-charge') },
+        { label: '결제 완료' },
+      ]}
+      cartCount={2}
+      onCartClick={() => navigate('/planner/cart')}
+      onNotificationClick={() => navigate('/planner/notice')}
+    />
+  );
 
   if (loading) {
-    return <div style={{ textAlign: 'center', padding: 80, color: 'var(--text-muted)' }}>결제 정보를 불러오는 중...</div>;
+    return (
+      <div className="fcpay-page">
+        {topBar}
+        <div className="fcpay-content">
+          <div style={{ textAlign: 'center', padding: 80, color: 'var(--text-muted)' }}>결제 정보를 불러오는 중...</div>
+        </div>
+      </div>
+    );
   }
   if (error || !payment) {
     return (
-      <div style={{ textAlign: 'center', padding: 80 }}>
-        <p style={{ marginBottom: 16, color: 'var(--text-default)' }}>{error || '결제 정보가 없습니다.'}</p>
-        <button onClick={() => navigate('/planner/payment-history')}
-          style={{ padding: '10px 20px', borderRadius: 8, background: 'var(--accent)', color: 'var(--text-on-accent)', border: 'none', fontWeight: 600, cursor: 'pointer' }}>
-          결제 내역으로
-        </button>
+      <div className="fcpay-page">
+        {topBar}
+        <div className="fcpay-content">
+          <div style={{ textAlign: 'center', padding: 80 }}>
+            <p style={{ marginBottom: 16, color: 'var(--text-default)' }}>{error || '결제 정보가 없습니다.'}</p>
+            <button onClick={() => navigate('/planner/payment-history')}
+              style={{ padding: '10px 20px', borderRadius: 8, background: 'var(--accent)', color: 'var(--text-on-accent)', border: 'none', fontWeight: 600, cursor: 'pointer' }}>
+              결제 내역으로
+            </button>
+          </div>
+        </div>
       </div>
     );
   }
 
   const isVirtual = payment.status === 'WAITING_FOR_DEPOSIT' && payment.virtualAccount;
   const methodLabel = METHOD_LABELS[payment.method ?? ''] || payment.method || '';
+  const paidAmount = payment.approvedAmount ?? payment.requestedAmount;
 
   return (
     <div className="fcpay-page">
+      {topBar}
+      <div className="fcpay-content">
       <h1 className="fcpay-page-title">{isVirtual ? '입금 안내' : '결제 완료'}</h1>
 
       <div className="fcpay-layout">
+        {/* ── Left: 결제 완료 카드 ── */}
         <div className="fcpay-left">
           <div className="fcpay-complete-card">
             <div className="fcpay-check-icon">
@@ -97,7 +149,7 @@ export default function PlannerPaymentComplete() {
               {isVirtual ? '입금 대기 중입니다.' : '결제가 정상적으로 완료되었습니다.'}
             </h2>
 
-            <div className="fcpay-divider" />
+            <div className="fcpay-complete-divider" />
 
             <div className="fcpay-info-grid">
               <div className="fcpay-info-item">
@@ -105,55 +157,32 @@ export default function PlannerPaymentComplete() {
                 <span className="fcpay-info-value" style={{ fontFamily: 'ui-monospace, monospace', fontSize: 13 }}>{payment.orderId}</span>
               </div>
               <div className="fcpay-info-item">
-                <span className="fcpay-info-label">주문명</span>
-                <span className="fcpay-info-value">{payment.orderName}</span>
+                <span className="fcpay-info-label">주문일</span>
+                <span className="fcpay-info-value">{payment.approvedAt || payment.requestedAt}</span>
               </div>
               <div className="fcpay-info-item">
-                <span className="fcpay-info-label">결제 수단</span>
-                <span className="fcpay-info-value">{methodLabel}</span>
+                <span className="fcpay-info-label">이름</span>
+                <span className="fcpay-info-value">{user?.name ?? '-'}</span>
               </div>
               <div className="fcpay-info-item">
-                <span className="fcpay-info-label">결제 금액</span>
-                <span className="fcpay-info-value">{(payment.approvedAmount ?? payment.requestedAmount).toLocaleString()} 원</span>
+                <span className="fcpay-info-label">휴대폰번호</span>
+                <span className="fcpay-info-value">010-1238-7856</span>
               </div>
-              {isVirtual && payment.virtualAccount && (
-                <>
-                  <div className="fcpay-info-item">
-                    <span className="fcpay-info-label">입금 계좌</span>
-                    <div className="fcpay-info-value">
-                      <div>{bankName(payment.virtualAccount.bankCode)}</div>
-                      <div style={{ fontFamily: 'ui-monospace, monospace', fontSize: 15, fontWeight: 700, marginTop: 4 }}>
-                        {payment.virtualAccount.accountNumber}
-                      </div>
-                      <button
-                        onClick={() => navigator.clipboard.writeText(payment.virtualAccount?.accountNumber ?? '')}
-                        style={{ marginTop: 6, padding: '4px 10px', borderRadius: 6, background: 'transparent', color: 'var(--accent)', border: '1px solid var(--accent)', fontSize: 12, cursor: 'pointer' }}
-                      >
-                        계좌번호 복사
-                      </button>
-                    </div>
-                  </div>
-                  <div className="fcpay-info-item">
-                    <span className="fcpay-info-label">입금자명</span>
-                    <span className="fcpay-info-value">{payment.virtualAccount.depositorName}</span>
-                  </div>
-                  <div className="fcpay-info-item">
-                    <span className="fcpay-info-label">입금 기한</span>
-                    <span className="fcpay-info-value">{payment.virtualAccount.dueDate}</span>
-                  </div>
-                </>
-              )}
               <div className="fcpay-info-item">
-                <span className="fcpay-info-label">{isVirtual ? '요청일시' : '승인일시'}</span>
-                <span className="fcpay-info-value">{isVirtual ? payment.requestedAt : (payment.approvedAt || payment.requestedAt)}</span>
+                <span className="fcpay-info-label">이메일</span>
+                <span className="fcpay-info-value">sarakim@megalife.co.kr</span>
+              </div>
+              <div className="fcpay-info-item">
+                <span className="fcpay-info-label">결제 정보</span>
+                <span className="fcpay-info-value">{methodLabel} · {paidAmount.toLocaleString()}원</span>
               </div>
             </div>
 
-            <div className="fcpay-divider" />
+            <div className="fcpay-actions-divider" />
 
             <div className="fcpay-action-btns">
-              <button className="fcpay-btn fcpay-btn--ghost" onClick={() => navigate('/planner/payment-history')}>
-                결제 내역 보기
+              <button className="fcpay-btn fcpay-btn--ghost" onClick={() => navigate('/planner/settings', { state: { tab: '결제 및 자산 관리' } })}>
+                구매 내역 보기
               </button>
               <button className="fcpay-btn fcpay-btn--primary" onClick={() => navigate('/planner/db-store')}>
                 DB 스토어 가기
@@ -161,6 +190,39 @@ export default function PlannerPaymentComplete() {
             </div>
           </div>
         </div>
+
+        {/* ── Right: 결제 정보 ── */}
+        <div className="fcpay-right">
+          <div className="fcpay-summary-card">
+            <h3 className="fcpay-summary-title">결제 정보</h3>
+            <div className="fcpay-price-row">
+              <span className="fcpay-price-label">포인트</span>
+              <span className="fcpay-price-value">{paidAmount.toLocaleString()} P</span>
+            </div>
+            <div className="fcpay-price-divider" />
+            <div className="fcpay-price-row">
+              <span className="fcpay-price-label">총 상품 금액</span>
+              <span className="fcpay-price-value">{paidAmount.toLocaleString()} 원</span>
+            </div>
+            <div className="fcpay-price-row">
+              <span className="fcpay-price-label">할인금액</span>
+              <span className="fcpay-price-value fcpay-price-value--discount">0 원</span>
+            </div>
+            <div className="fcpay-price-row">
+              <span className="fcpay-price-label">포인트</span>
+              <span className="fcpay-price-value">0 원</span>
+            </div>
+            <div className="fcpay-price-row">
+              <span className="fcpay-price-label">쿠폰할인</span>
+              <span className="fcpay-price-value">0 원</span>
+            </div>
+            <div className="fcpay-total-row">
+              <span className="fcpay-total-label">결제 금액</span>
+              <span className="fcpay-total-value">{paidAmount.toLocaleString()} 원</span>
+            </div>
+          </div>
+        </div>
+      </div>
       </div>
     </div>
   );
