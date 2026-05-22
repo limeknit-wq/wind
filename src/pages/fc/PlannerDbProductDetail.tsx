@@ -362,7 +362,6 @@ export default function PlannerDbProductDetail({ data }: { data: ProductDetailDa
       <PlannerTopBar
         breadcrumb={[
           { label: 'DB 스토어', onClick: () => navigate('/planner/db-store') },
-          { label: '프리미엄 마켓 플레이스', onClick: () => navigate('/planner/db-store') },
           { label: data.breadcrumbName },
         ]}
         cartCount={2}

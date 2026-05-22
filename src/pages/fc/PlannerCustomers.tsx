@@ -290,8 +290,8 @@ function CustomerRegisterModal({ open, onClose }: { open: boolean; onClose: () =
         </div>
 
         <div className="fcc-reg-note">
-          <label className="fcc-reg-label">상담노트</label>
-          <textarea className="fcc-reg-textarea" placeholder="노트를 입력하세요" rows={4} />
+          <label className="fcc-reg-label">메모</label>
+          <textarea className="fcc-reg-textarea" placeholder="메모를 입력하세요" rows={4} />
         </div>
       </div>
     </FcModal>
@@ -509,16 +509,15 @@ export default function PlannerCustomers() {
           <div className="fcc-table-scroll">
           <table className="fcc-table">
             <colgroup>
-              <col style={{ width: '8%' }} />
-              <col style={{ width: '11%' }} />
-              <col style={{ width: '11%' }} />
-              <col style={{ width: '8%' }} />
-              <col style={{ width: '18%' }} />
-              <col style={{ width: '8%' }} />
-              <col style={{ width: '7%' }} />
-              <col style={{ width: '7%' }} />
+              <col style={{ width: '9%' }} />
               <col style={{ width: '12%' }} />
-              <col style={{ width: '6%' }} />
+              <col style={{ width: '12%' }} />
+              <col style={{ width: '9%' }} />
+              <col style={{ width: '20%' }} />
+              <col style={{ width: '9%' }} />
+              <col style={{ width: '7%' }} />
+              <col style={{ width: '7%' }} />
+              <col style={{ width: '11%' }} />
               <col style={{ width: '4%' }} />
             </colgroup>
             <thead>
@@ -532,7 +531,6 @@ export default function PlannerCustomers() {
                 <th className="fcc-th">상태</th>
                 <th className="fcc-th">오늘 연락</th>
                 <th className="fcc-th">최근 접촉일</th>
-                <th className="fcc-th">담당자</th>
                 <th className="fcc-th">관리</th>
               </tr>
             </thead>
@@ -586,7 +584,6 @@ export default function PlannerCustomers() {
                     )}
                   </td>
                   <td className="fcc-td fcc-td--mono">{customer.consultDate}</td>
-                  <td className="fcc-td">{customer.manager}</td>
                   <td className="fcc-td fcc-td--center">
                     <div className="fcc-row-actions" onClick={(e) => e.stopPropagation()}>
                       <button className="fcc-delete-btn" type="button" aria-label="삭제">
