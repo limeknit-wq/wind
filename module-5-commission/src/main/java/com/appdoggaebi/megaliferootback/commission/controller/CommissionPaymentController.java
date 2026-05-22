@@ -95,10 +95,13 @@ public class CommissionPaymentController {
             @RequestParam(required = false) String insuranceTypeCode,
             @RequestParam(required = false) String insuranceCompanyCode,
             @RequestParam(required = false) String policyNumber,
-            @RequestParam(required = false) String employeeCode) {
+            @RequestParam(required = false) String employeeCode,
+            @RequestParam(required = false) String managementMode) {
 
         String effectiveHq = (storeCode != null && !storeCode.isBlank() && (headquartersCode == null || headquartersCode.isBlank()))
                 ? storeCode : headquartersCode;
+
+        boolean isCollection = "collection".equals(managementMode);
 
         // 조직필터: 트리를 올라가 사업단(레벨1) 찾아서 본부코드 eq (인덱스 활용)
         // 하위 조직이면 사원코드로 추가 후처리 필터 (테이블에 하위 조직코드 없음)
@@ -121,10 +124,11 @@ public class CommissionPaymentController {
             // 선택한 조직이 사업단 자체가 아니면 → 사원코드 후처리 필터
             if (buCode != null && !buCode.equals(effectiveHq)) {
                 subOrgEmpCodes = closingDataCacheService.getOrgEmployeeCodes(effectiveHq, true);
-                log.info("[수수료건별리스트] 사업단={}, 하위조직={}, 사원={}명",
-                        buCode, effectiveHq, subOrgEmpCodes.size());
+                log.info("[수수료건별리스트] mode={}, 사업단={}, 하위조직={}, 사원={}명",
+                        isCollection ? "수금" : "모집", buCode, effectiveHq, subOrgEmpCodes.size());
             } else if (buCode != null) {
-                log.info("[수수료건별리스트] 사업단 본부코드 eq: {}", buCode);
+                log.info("[수수료건별리스트] mode={}, 사업단 본부코드 eq: {}",
+                        isCollection ? "수금" : "모집", buCode);
             }
         }
 
@@ -141,13 +145,17 @@ public class CommissionPaymentController {
             long t1 = System.currentTimeMillis();
 
             // 하위 조직 필터: 사원코드 기반 후처리 (테이블에 하위 조직코드 없음)
+            // 수금 모드: 수금사원코드 기준 / 모집 모드: 모집사원코드 기준
             if (subOrgEmpCodes != null) {
                 if (subOrgEmpCodes.isEmpty()) {
-                    tuples = List.of(); // 소속 사원 없으면 0건
+                    tuples = List.of();
                 } else {
                     final Set<String> empFilter = subOrgEmpCodes;
                     tuples = tuples.stream()
-                            .filter(t -> empFilter.contains(t.get(q.employeeCode)))
+                            .filter(t -> {
+                                String code = isCollection ? t.get(q.collectionEmployeeCode) : t.get(q.employeeCode);
+                                return empFilter.contains(code);
+                            })
                             .toList();
                 }
                 log.info("[수수료건별리스트] 사원필터 후: {}건", tuples.size());
@@ -220,6 +228,18 @@ public class CommissionPaymentController {
                 m.put("autoPerformance", t.get(q.autoPerformanceCommission));
                 m.put("partnerType", pc != null && pc.startsWith("ISR1") ? "생보" : pc != null && pc.startsWith("ISR2") ? "손보" : "");
                 m.put("insuranceType", t.get(q.insuranceType));
+
+                // 수금사원 정보
+                String collEmpCode = t.get(q.collectionEmployeeCode);
+                var collEmp = empMap.get(collEmpCode);
+                m.put("collectionEmployeeCode", collEmpCode);
+                m.put("collectionEmployeeName", collEmp != null ? collEmp.getEmployeeName() : collEmpCode != null ? collEmpCode : "");
+                m.put("collectionHeadquartersName", collEmp != null ? collEmp.getBusinessUnitName() : "");
+                m.put("collectionBranchName", collEmp != null ? collEmp.getHeadquartersName() : "");
+                m.put("collectionSubBranchName", collEmp != null ? collEmp.getSubBranchName() : "");
+                m.put("collectionCenterName", collEmp != null ? collEmp.getName() : "");
+                m.put("collectionTeamName", collEmp != null ? collEmp.getTeamName() : "");
+
                 rows.add(m);
             }
 
