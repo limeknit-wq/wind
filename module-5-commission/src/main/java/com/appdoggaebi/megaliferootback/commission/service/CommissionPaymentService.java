@@ -214,29 +214,12 @@ public class CommissionPaymentService {
             String effPolicy = StringUtils.hasText(policyNumber) ? policyNumber : null;
             String effMonthTo = StringUtils.hasText(performanceMonthTo) ? performanceMonthTo : null;
 
-            // 조직 필터: 수수료상세_사원.본부코드 = storeCode (단일 값 eq)
-            // 수수료상세_사원.본부코드는 수수료 귀속 조직(최상위)이므로 eq 매칭이 올바름
-            List<CommissionDetailEmployee> all;
-            if (StringUtils.hasText(storeCode)) {
-                all = commissionDetailEmployeeRepository.search(
-                        performanceMonth, effMonthTo, storeCode,
-                        StringUtils.hasText(employeeCode) ? employeeCode : null,
-                        effInsCompany, effInsType, effPolicy,
-                        effCommType, effContractType);
-            } else if (StringUtils.hasText(employeeCode) || StringUtils.hasText(policyNumber)
-                    || StringUtils.hasText(insuranceCompanyCode)) {
-                all = commissionDetailEmployeeRepository.search(
-                        performanceMonth, effMonthTo, null,
-                        StringUtils.hasText(employeeCode) ? employeeCode : null,
-                        effInsCompany, effInsType, effPolicy,
-                        effCommType, effContractType);
-            } else {
-                response.setResult(false);
-                response.setMessage("조직, 사원코드, 증권번호, 보험사 중 하나 이상 필터를 지정하세요");
-                response.setContent(Collections.emptyList());
-                response.setTotalElements(0);
-                return response;
-            }
+            List<CommissionDetailEmployee> all = commissionDetailEmployeeRepository.search(
+                    performanceMonth, effMonthTo,
+                    StringUtils.hasText(storeCode) ? storeCode : null,
+                    StringUtils.hasText(employeeCode) ? employeeCode : null,
+                    effInsCompany, effInsType, effPolicy,
+                    effCommType, effContractType);
 
             long t1 = System.currentTimeMillis();
             log.info("[PERF-DETAIL-STD] DB조회: {}ms, {}건", t1 - t0, all.size());
@@ -363,26 +346,11 @@ public class CommissionPaymentService {
             String effInsCompany = StringUtils.hasText(insuranceCompanyCode) ? insuranceCompanyCode : null;
             String effInsType = StringUtils.hasText(insuranceTypeCode) ? insuranceTypeCode : null;
 
-            // 조직 필터: 수수료상세_사원.본부코드 = headquartersCode (eq 매칭)
-            List<CommissionDetailEmployee> all;
-            if (StringUtils.hasText(headquartersCode)) {
-                all = commissionDetailEmployeeRepository.search(
-                        performanceMonth, null, headquartersCode,
-                        effEmployee,
-                        effInsCompany, effInsType, effPolicy,
-                        null, null);
-            } else if (StringUtils.hasText(insuranceCompanyCode) || effEmployee != null || effPolicy != null) {
-                all = commissionDetailEmployeeRepository.search(
-                        performanceMonth, null, null,
-                        effEmployee, effInsCompany, effInsType,
-                        effPolicy, null, null);
-            } else {
-                response.setResult(false);
-                response.setMessage("조직 또는 보험사 필터를 지정하세요");
-                response.setContent(Collections.emptyList());
-                response.setTotalElements(0);
-                return response;
-            }
+            List<CommissionDetailEmployee> all = commissionDetailEmployeeRepository.search(
+                    performanceMonth, null,
+                    StringUtils.hasText(headquartersCode) ? headquartersCode : null,
+                    effEmployee, effInsCompany, effInsType, effPolicy,
+                    null, null);
 
             // FC행 + 관리자OV 합치기
             List<Dto1_CommissionDetailEmployee> dtos = mergeManagerOvIntoFcRows(all);

@@ -263,6 +263,45 @@ public class TransferFundSummaryQdslRepository {
                 .fetch();
     }
 
+    // ── 수수료건별리스트 (Pay_증권번호별수수료 전체 행 조회) ──
+
+    /**
+     * 수수료건별리스트 — Pay_증권번호별수수료에서 필터 조건에 맞는 전체 행 반환
+     */
+    public List<PayPolicyNumberCommission> searchCommissionList(
+            String performanceMonth, String storeCode,
+            String insuranceTypeCode, String insuranceCompanyCode,
+            String policyNumber, String employeeCode) {
+
+        var q = payPolicyNumberCommission;
+        var builder = new com.querydsl.core.BooleanBuilder()
+                .and(q.performanceMonth.eq(performanceMonth));
+
+        if (storeCode != null && !storeCode.isBlank()) {
+            builder.and(q.headquartersCode.eq(storeCode));
+        }
+        if (insuranceCompanyCode != null && !insuranceCompanyCode.isBlank()) {
+            builder.and(q.partnerCompany.eq(insuranceCompanyCode));
+        } else if (insuranceTypeCode != null && !insuranceTypeCode.isBlank()) {
+            if ("생보".equals(insuranceTypeCode) || "life".equals(insuranceTypeCode)) {
+                builder.and(q.partnerCompany.startsWith("ISR1"));
+            } else if ("손보".equals(insuranceTypeCode) || "nonlife".equals(insuranceTypeCode)) {
+                builder.and(q.partnerCompany.startsWith("ISR2"));
+            }
+        }
+        if (policyNumber != null && !policyNumber.isBlank()) {
+            builder.and(q.policyNumber.eq(policyNumber));
+        }
+        if (employeeCode != null && !employeeCode.isBlank()) {
+            builder.and(q.employeeCode.eq(employeeCode)
+                    .or(q.collectionEmployeeCode.eq(employeeCode)));
+        }
+
+        return queryFactory.selectFrom(q).where(builder)
+                .orderBy(q.employeeCode.asc(), q.policyNumber.asc())
+                .fetch();
+    }
+
     /**
      * ⑩ 세후공제액 = -(SUM(지급액) - SUM(공제액)) WHERE 예외처리구분='지급' AND 과표여부='N'
      */

@@ -34,6 +34,7 @@ public class ClosingDataCacheService implements ClosingDataProvider {
     private final SyClosingStoreMasterQdslRepository closingStoreRepository;
     private final SyClosingEmployeeMasterQdslRepository closingEmployeeRepository;
     private final com.appdoggaebi.megaliferootback.system.repository.SyStoreInfoChangeHistoryNEWQdslRepository storeInfoChangeHistoryRepository;
+    private final jakarta.persistence.EntityManager entityManager;
 
     // ── 캐시 데이터 ──
     private volatile String latestMonth;
@@ -226,6 +227,23 @@ public class ClosingDataCacheService implements ClosingDataProvider {
     public Map<String, String> getStoreNameMap() {
         return storeMap.entrySet().stream()
                 .collect(Collectors.toMap(Map.Entry::getKey, e -> e.getValue().getStoreName(), (a, b) -> a));
+    }
+
+    /** 보험사코드 → 보험사명 Map (SY_HRCODE CL_CODE='IS01') */
+    public Map<String, String> getInsurerNameMap() {
+        try {
+            @SuppressWarnings("unchecked")
+            List<Object[]> rows = entityManager.createNativeQuery(
+                    "SELECT CD_CODE, NM_CODE FROM SY_HRCODE WITH (NOLOCK) WHERE CL_CODE = 'IS01' AND CD_CODE != '*'")
+                    .getResultList();
+            Map<String, String> map = new java.util.HashMap<>();
+            for (Object[] r : rows) {
+                map.put((String) r[0], (String) r[1]);
+            }
+            return map;
+        } catch (Exception e) {
+            return java.util.Collections.emptyMap();
+        }
     }
 
     // ── 특정 월도 조회 (캐시 월도와 다를 때 DB 조회) ──
