@@ -13,16 +13,14 @@ const columns = [
   { key: 'employeeName', label: '사원명', width: 70 },
   { key: 'employmentStatus', label: '재직', width: 50 },
   { key: 'newContractCount', label: '건(신계약)', width: 75, align: 'right' as const },
-  { key: 'newContractPremium', label: '보험료(신계약)', width: 100, align: 'right' as const },
+  { key: 'newContractPremium', label: '월보험료(신계약)', width: 110, align: 'right' as const },
   { key: 'maintenanceContractCount', label: '건(유지계약)', width: 80, align: 'right' as const },
-  { key: 'maintenanceContractPremium', label: '보험료(유지계약)', width: 105, align: 'right' as const },
+  { key: 'maintenanceContractPremium', label: '월보험료(유지계약)', width: 115, align: 'right' as const },
   { key: 'cancellationCount', label: '해약건수', width: 65, align: 'right' as const },
-  { key: 'paidCommission', label: '지급수수료', width: 85, align: 'right' as const },
   { key: 'preTaxPayment', label: '세전지급액', width: 85, align: 'right' as const },
-  { key: 'incomeTax', label: '소득세', width: 70, align: 'right' as const },
-  { key: 'residentTax', label: '주민세', width: 70, align: 'right' as const },
-  { key: 'afterTaxPayment', label: '세후지급액', width: 85, align: 'right' as const },
-  { key: 'actualPayment', label: '실지급', width: 75, align: 'right' as const },
+  { key: 'tax', label: '세금', width: 75, align: 'right' as const },
+  { key: 'actualPayment', label: '실지급', width: 80, align: 'right' as const },
+  { key: 'otherDeductionAfterTax', label: '세후지급공제', width: 90, align: 'right' as const },
   { key: 'currentMonthRefundAmount', label: '당월환수액', width: 85, align: 'right' as const },
   { key: 'currentMonthUnrecoveredBalance', label: '환수잔액', width: 80, align: 'right' as const },
 ];
@@ -42,7 +40,11 @@ export default function AllowanceBuPeriod() {
       activeOnly: excludeRetired ? 'Y' : undefined,
       size: 10000,
     });
-    setData(res.data.content || []);
+    const content = (res.data.content || []).map((row: any) => ({
+      ...row,
+      tax: (row.incomeTax || 0) + (row.residentTax || 0),
+    }));
+    setData(content);
     setTotalCount(res.data.totalElements || 0);
   };
 

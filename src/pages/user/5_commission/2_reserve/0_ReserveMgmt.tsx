@@ -18,11 +18,8 @@ const summaryColumns = [
   { key: 'employeeCode', label: '사원코드', width: 80 },
   { key: 'employeeName', label: '사원명', width: 70 },
   { key: 'accumulationType', label: '적립구분', width: 65 },
-  { key: 'accumulationDate', label: '적립일자', width: 80 },
-  { key: 'preTaxTotalPayment', label: '세전지급액', width: 85, align: 'right' as const },
-  { key: 'accumulationTargetAmount', label: '적립대상액', width: 85, align: 'right' as const },
-  { key: 'amount', label: '적립금액', width: 85, align: 'right' as const },
-  { key: 'remarks', label: '비고', width: 120 },
+  { key: 'previousMonthBalance', label: '전월잔액', width: 85, align: 'right' as const },
+  { key: 'currentMonthBalance', label: '당월잔액', width: 85, align: 'right' as const },
 ];
 
 const detailColumns = [

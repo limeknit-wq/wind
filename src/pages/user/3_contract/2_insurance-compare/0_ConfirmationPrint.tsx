@@ -123,7 +123,7 @@ export default function ConfirmationPrint() {
             endDate={endDate}
             onStartDateChange={setStartDate}
             onEndDateChange={setEndDate}
-            quickButtons={['당월', '당월말', '전월', '전전월', '전체']}
+            quickButtons={['당일', '당월', '당월말', '전월', '전전월', '전체']}
           />
           <span className="filter-label">사원</span>
           <SearchInput

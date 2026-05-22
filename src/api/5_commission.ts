@@ -125,6 +125,26 @@ export const commissionApi = {
     storeCode?: string;
   }) => apiClient.get<any>('/v1/commission/transfer-fund/summary', { params }),
 
+  /** 수수료 명세표 — 보험사+분류별 집계 */
+  getTransferFundSpecTable: (params: {
+    performanceMonth: string;
+    storeCode?: string;
+  }) => apiClient.get<any>('/v1/commission/transfer-fund/spec-table', { params }),
+
+  /** 보험사 급여 상세 — 선택 보험사의 수수료 구분별 초회/유지 집계 */
+  getTransferFundInsurerDetail: (params: {
+    performanceMonth: string;
+    storeCode?: string;
+    partnerCompany: string;
+  }) => apiClient.get<any>('/v1/commission/transfer-fund/insurer-detail', { params }),
+
+  /** 수수료 명세 상세 — 선택 보험사의 개별 계약 내역 */
+  getTransferFundPolicyDetail: (params: {
+    performanceMonth: string;
+    storeCode?: string;
+    partnerCompany: string;
+  }) => apiClient.get<any>('/v1/commission/transfer-fund/policy-detail', { params }),
+
   // ── Reserve endpoints (/api/v1/commission/reserve) ──
 
   /** 적립금관리 - 적립금 목록 조회 (필터 지원) */

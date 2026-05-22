@@ -64,6 +64,7 @@ export default function EmployeeSearchDialog({ open, onClose, onSelect, title = 
         employmentType: retired ? undefined : '재직',
         residentNumber: resNum || undefined,
         uniqueNumber: uniNum || undefined,
+        includeSubOrg: storeCode ? 'Y' : undefined,
         page: 0,
         size: 500,
       },
@@ -136,7 +137,7 @@ export default function EmployeeSearchDialog({ open, onClose, onSelect, title = 
           <div className="dialog-filters">
             <div className="dialog-filter-row">
               <span className="filter-label">조직</span>
-              <OrgFilter values={orgValues} onChange={setOrgValues} />
+              <OrgFilter values={orgValues} onChange={setOrgValues} maxLevel={3} />
             </div>
             <div className="dialog-filter-row">
               <span className="filter-label">사원</span>

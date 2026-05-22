@@ -158,7 +158,7 @@ export default function BranchCodeRequest() {
             endDate={endDate}
             onStartDateChange={setStartDate}
             onEndDateChange={setEndDate}
-            quickButtons={['당월', '전월', '전전월', '전체']}
+            quickButtons={['당일', '당월', '전월', '전전월', '전체']}
           />
         </FilterRow>
         <FilterRow>

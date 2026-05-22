@@ -152,7 +152,7 @@ export default function NonMaintained() {
             endDate={endDate}
             onStartDateChange={setStartDate}
             onEndDateChange={setEndDate}
-            quickButtons={['당월', '전월', '전전월', '전체']}
+            quickButtons={['당일', '당월', '전월', '전전월', '전체']}
           />
           <span style={{ fontSize: 12, color: 'var(--color-danger)', marginLeft: 4 }}>
             (기간은 가능하면 1개월씩)

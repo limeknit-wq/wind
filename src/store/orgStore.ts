@@ -62,6 +62,8 @@ function buildTree(list: OrgStoreItem[]): { roots: OrgTreeNode[]; withRoot: OrgT
     if (!item.storeCode) continue;
     // 폐쇄 점포(useYn=F) 제외 — MegaNet과 동일
     if (item.useYn === 'F') continue;
+    // 존재하지 않는 본부 제외
+    if (item.storeName?.trim() === '씨제이13본부') continue;
     map.set(item.storeCode, {
       storeCode: item.storeCode,
       storeName: (item.storeName || '').trim(),
