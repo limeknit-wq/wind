@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { useThemeContext } from '../../contexts/ThemeContext';
-import { XIcon } from '../shared/icons';
+import { XIcon, LayoutGridIcon } from '../shared/icons';
 
 /* ── 알림 팝업 ── */
 type NotifTag = '공지' | '일정' | '결제';
@@ -320,6 +320,19 @@ export default function PlannerTopBar({
             />
           </div>
         )}
+        <button
+          className="fc-topbar-icon-btn"
+          aria-label="화면 선택으로"
+          title="화면 선택으로"
+          onClick={() => {
+            if (window.confirm('화면 선택으로 돌아가시겠습니까?')) {
+              localStorage.removeItem('selectedRole');
+              window.location.reload();
+            }
+          }}
+        >
+          <LayoutGridIcon size={18} />
+        </button>
         <button
           className="fc-topbar-icon-btn"
           aria-label={theme === 'light' ? '다크 모드' : '라이트 모드'}

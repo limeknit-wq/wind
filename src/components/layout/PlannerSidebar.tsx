@@ -25,6 +25,7 @@ const menuItems: MenuItem[] = [
     path: '/planner/notice',
     subItems: [
       { label: '공지사항', key: 'notice', path: '/planner/notice' },
+      { label: '뉴스', key: 'news', path: '/planner/news' },
       { label: '1:1 문의', key: 'inquiry', path: '/planner/inquiry' },
     ],
   },
@@ -252,7 +253,13 @@ export default function PlannerSidebar() {
             <span className="ps-user-name">{user?.name || '김사라'}</span>
             <span className="ps-user-role">영업 1팀</span>
           </div>
-          <button className="ps-logout-btn" onClick={logout} title="로그아웃">
+          <button
+            className="ps-logout-btn"
+            onClick={() => {
+              if (window.confirm('로그아웃 하시겠습니까?')) logout();
+            }}
+            title="로그아웃"
+          >
             <span
               className="ps-logout-icon"
               style={{ WebkitMaskImage: 'url(/sidebar/logout.svg)', maskImage: 'url(/sidebar/logout.svg)' }}

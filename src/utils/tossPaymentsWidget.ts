@@ -40,6 +40,24 @@ export function getTossPayments() {
  *
  * @returns widgets 인스턴스. setAmount 재호출 / requestPayment 호출에 사용.
  */
+/**
+ * 마운트 결과 캐시 (customerKey + paymentMethodSelector 단위).
+ *
+ * React StrictMode (dev)는 effect를 cleanup→재실행해서 mountPaymentWidgets가 두 번 호출됨.
+ * 매번 새 widgets 인스턴스를 만들면 ① 토스 SDK가 "하나의 결제수단 위젯만 사용 가능" throw,
+ * ② 사용자가 첫 인스턴스에 선택한 결제수단을 두 번째 인스턴스가 모르는 상태로 requestPayment 호출됨.
+ *
+ * 해결: 같은 customerKey면 첫 번째 mount의 Promise를 그대로 재사용 → 양쪽이 동일 인스턴스를 받음.
+ * 네비게이션 등으로 DOM이 비워졌으면 캐시 무효화 후 재마운트.
+ */
+type MountCache = {
+  customerKey: string;
+  paymentSelector: string;
+  paymentElement: Element;
+  promise: Promise<TossPaymentsWidgets>;
+};
+let mountCache: MountCache | null = null;
+
 export async function mountPaymentWidgets(opts: {
   customerKey: string;
   amount: number;
@@ -48,20 +66,50 @@ export async function mountPaymentWidgets(opts: {
   paymentMethodVariantKey?: string;
   agreementVariantKey?: string;
 }): Promise<TossPaymentsWidgets> {
-  const toss = await getTossPayments();
-  const widgets = toss.widgets({ customerKey: opts.customerKey });
-  await widgets.setAmount({ currency: 'KRW', value: opts.amount });
-  await Promise.all([
-    widgets.renderPaymentMethods({
-      selector: opts.paymentMethodSelector,
-      variantKey: opts.paymentMethodVariantKey ?? 'DEFAULT',
-    }),
-    widgets.renderAgreement({
-      selector: opts.agreementSelector,
-      variantKey: opts.agreementVariantKey ?? 'AGREEMENT',
-    }),
-  ]);
-  return widgets;
+  // 캐시 재사용 조건: 같은 customerKey/selector + 캐시에 잡힌 DOM 엘리먼트가 여전히 document에 살아있음.
+  // StrictMode 이중 실행 사이엔 DOM이 유지되므로 hit, 페이지 재방문 시엔 엘리먼트가 제거되어 miss.
+  // (render 진행 중이라 childElementCount==0인 race condition도 안전하게 hit 처리됨)
+  if (
+    mountCache &&
+    mountCache.customerKey === opts.customerKey &&
+    mountCache.paymentSelector === opts.paymentMethodSelector &&
+    document.contains(mountCache.paymentElement)
+  ) {
+    return mountCache.promise;
+  }
+  mountCache = null;
+
+  const paymentEl = document.querySelector(opts.paymentMethodSelector);
+  if (!paymentEl) {
+    throw new Error(`결제수단 위젯 마운트 대상 DOM(${opts.paymentMethodSelector})이 없습니다.`);
+  }
+
+  const promise = (async () => {
+    const toss = await getTossPayments();
+    const widgets = toss.widgets({ customerKey: opts.customerKey });
+    await widgets.setAmount({ currency: 'KRW', value: opts.amount });
+    await Promise.all([
+      widgets.renderPaymentMethods({
+        selector: opts.paymentMethodSelector,
+        variantKey: opts.paymentMethodVariantKey ?? 'DEFAULT',
+      }),
+      widgets.renderAgreement({
+        selector: opts.agreementSelector,
+        variantKey: opts.agreementVariantKey ?? 'AGREEMENT',
+      }),
+    ]);
+    return widgets;
+  })();
+  mountCache = {
+    customerKey: opts.customerKey,
+    paymentSelector: opts.paymentMethodSelector,
+    paymentElement: paymentEl,
+    promise,
+  };
+  promise.catch(() => {
+    if (mountCache?.promise === promise) mountCache = null;
+  });
+  return promise;
 }
 
 /**

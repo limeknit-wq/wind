@@ -18,6 +18,7 @@ import PlannerClaim from './pages/fc/PlannerClaim';
 import PlannerClaimRequest from './pages/fc/PlannerClaimRequest';
 import PlannerReport from './pages/fc/PlannerReport';
 import PlannerNotice from './pages/fc/PlannerNotice';
+import PlannerNews from './pages/fc/PlannerNews';
 import PlannerCustomers from './pages/fc/PlannerCustomers';
 import PlannerCustomerDetail from './pages/fc/PlannerCustomerDetail';
 import PlannerEducation from './pages/fc/PlannerEducation';
@@ -56,6 +57,7 @@ function PlannerRoutes() {
       <Route element={<PlannerLayout />}>
         <Route path="/planner/dashboard" element={<PlannerDashboard />} />
         <Route path="/planner/notice" element={<PlannerNotice />} />
+        <Route path="/planner/news" element={<PlannerNews />} />
         <Route path="/planner/notice/write" element={<PlannerNoticeWrite />} />
         <Route path="/planner/notice/:id" element={<PlannerNoticeDetail />} />
         <Route path="/planner/inquiry" element={<PlannerInquiry />} />
@@ -121,8 +123,6 @@ export default function App() {
   );
 }
 
-const SPLASH_SLICE_COUNT = 15;
-
 function SplashVideo({ onEnd }: { onEnd: () => void }) {
   return (
     <div className="splash-video-overlay">
@@ -133,39 +133,23 @@ function SplashVideo({ onEnd }: { onEnd: () => void }) {
   );
 }
 
-function SplashAnim({ onEnd }: { onEnd: () => void }) {
-  useEffect(() => {
-    const timer = setTimeout(onEnd, 2500);
-    return () => clearTimeout(timer);
-  }, [onEnd]);
-
-  return (
-    <div className="splash-video-overlay">
-      <div className="splash-screen splash-screen-fullscreen">
-        <div className="splash-stack">
-          <span className="splash-text splash-warp">ROOT</span>
-          {Array.from({ length: SPLASH_SLICE_COUNT }, (_, i) => (
-            <span key={i} className={`splash-text splash-slice splash-s${i + 1}`} aria-hidden="true">
-              ROOT
-            </span>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
-
 function AppRouter() {
   const { isLoggedIn } = useAuth();
-  const [splashType, setSplashType] = useState<'video' | 'anim' | null>(null);
+  const [splashType, setSplashType] = useState<'video' | null>(null);
   const [roleSelected, setRoleSelected] = useState<boolean>(
     () => localStorage.getItem('selectedRole') !== null
   );
-  const prevLoggedIn = useRef(false);
+  // 최초 마운트는 "복원된 세션"일 수 있으므로 새 로그인 전이로 오인하지 않도록 null 센티넬 사용.
+  // 새로고침/redirect 시 isLoggedIn=true 인 채로 시작 → 역할 선택 초기화/스플래시 발동되면 안 됨.
+  const prevLoggedIn = useRef<boolean | null>(null);
 
   useEffect(() => {
+    if (prevLoggedIn.current === null) {
+      prevLoggedIn.current = isLoggedIn;
+      return;
+    }
     if (isLoggedIn && !prevLoggedIn.current) {
-      const type = localStorage.getItem('splashType') as 'video' | 'anim' | null;
+      const type = localStorage.getItem('splashType') as 'video' | null;
       localStorage.removeItem('splashType');
       setSplashType(type);
       // 새 로그인이면 역할 선택 초기화
@@ -187,9 +171,6 @@ function AppRouter() {
 
   if (splashType === 'video') {
     return <SplashVideo onEnd={() => setSplashType(null)} />;
-  }
-  if (splashType === 'anim') {
-    return <SplashAnim onEnd={() => setSplashType(null)} />;
   }
 
   if (!roleSelected) {

@@ -43,8 +43,9 @@ export default function PlannerPointCharge() {
       .catch(() => setCurrentBalance(0));
   }, []);
 
-  // 위젯 마운트 (최초 1회)
+  // 위젯 마운트 (user 로딩 완료 후 1회)
   useEffect(() => {
+    if (!user) return;
     let cancelled = false;
     (async () => {
       try {
@@ -63,9 +64,9 @@ export default function PlannerPointCharge() {
       }
     })();
     return () => { cancelled = true; };
-    // customerKey 가 바뀌면 사실상 다른 사용자라 새 위젯이 필요 — 마운트 시점에만 결정
+    // user 로딩 후 customerKey 고정 → 1회만 마운트
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [customerKey]);
+  }, [user?.noEmp]);
 
   // 금액 변경 시 위젯 갱신
   useEffect(() => {
@@ -75,7 +76,10 @@ export default function PlannerPointCharge() {
   }, [chargeAmount, widgetReady]);
 
   const handleSubmit = async () => {
-    if (!widgetsRef.current) return;
+    if (!widgetsRef.current) {
+      setError('결제 위젯이 아직 준비되지 않았습니다.');
+      return;
+    }
     if (chargeAmount < 10000) {
       setError('충전 금액은 10,000원 이상이어야 합니다.');
       return;
@@ -83,14 +87,12 @@ export default function PlannerPointCharge() {
     setError(null);
     setSubmitting(true);
     try {
-      // 1) prepare: orderId 생성 + 금액 서버 보관
       const orderName = `포인트 ${chargeAmount.toLocaleString()}원 충전`;
       const prep = await plannerApi.payment.prepare({
         purpose: 'POINT_CHARGE',
         amount: chargeAmount,
         orderName,
       });
-      // 2) 토스 위젯 결제창 호출
       await requestPayment(widgetsRef.current, {
         orderId: prep.data.orderId,
         orderName: prep.data.orderName,
