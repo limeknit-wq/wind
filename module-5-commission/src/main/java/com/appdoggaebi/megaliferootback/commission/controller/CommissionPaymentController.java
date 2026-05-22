@@ -141,11 +141,15 @@ public class CommissionPaymentController {
             long t1 = System.currentTimeMillis();
 
             // 하위 조직 필터: 사원코드 기반 후처리 (테이블에 하위 조직코드 없음)
-            if (subOrgEmpCodes != null && !subOrgEmpCodes.isEmpty()) {
-                final Set<String> empFilter = subOrgEmpCodes;
-                tuples = tuples.stream()
-                        .filter(t -> empFilter.contains(t.get(q.employeeCode)))
-                        .toList();
+            if (subOrgEmpCodes != null) {
+                if (subOrgEmpCodes.isEmpty()) {
+                    tuples = List.of(); // 소속 사원 없으면 0건
+                } else {
+                    final Set<String> empFilter = subOrgEmpCodes;
+                    tuples = tuples.stream()
+                            .filter(t -> empFilter.contains(t.get(q.employeeCode)))
+                            .toList();
+                }
                 log.info("[수수료건별리스트] 사원필터 후: {}건", tuples.size());
             }
 
