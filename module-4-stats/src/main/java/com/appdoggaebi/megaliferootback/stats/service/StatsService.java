@@ -42,6 +42,11 @@ public class StatsService {
      */
     private volatile Map<String, String> insuranceNameCache;
 
+    /**
+     * 보종코드 → 상품종류 캐시 (SY_HRCODE CL_CODE='IS22', STR_RELATION5)
+     */
+    private volatile Map<String, String> productTypeCache;
+
     private final ContractMasterQdslRepository contractMasterQdslRepository;
     private final ContractMasterGaQdslRepository contractMasterGaQueryRepository;
     /**
@@ -66,6 +71,8 @@ public class StatsService {
     void initCaches() {
         insuranceNameCache = Collections.unmodifiableMap(loadInsuranceNameMap());
         log.info("보험사명 캐시 초기화 완료: {}건", insuranceNameCache.size());
+        productTypeCache = Collections.unmodifiableMap(loadProductTypeMap());
+        log.info("상품종류 캐시 초기화 완료: {}건", productTypeCache.size());
         ensurePerformanceIndexes();
     }
 
@@ -281,6 +288,13 @@ public class StatsService {
             // 보험사명
             dto.setInsuranceCompanyName(getInsuranceCompanyName(insuranceNameMap, dto.getInsuranceCompanyCode()));
 
+            // 상품종류 (보종코드 → SY_HRCODE IS22 STR_RELATION5)
+            if ((dto.getProductGroup() == null || dto.getProductGroup().isBlank())
+                    && dto.getInsuranceTypeCode() != null) {
+                String pt = productTypeCache.get(dto.getInsuranceTypeCode().trim());
+                if (pt != null) dto.setProductGroup(pt);
+            }
+
             // 조직계층 (인메모리 캐시 — 기본 수금사원, useRecruitForOrg=true면 모집사원 기준)
             String orgEmpCode = useRecruitForOrg ? dto.getRecruitEmployeeCode() : dto.getCollectionEmployeeCode();
             SyClosingEmployeeMaster ce = closingDataCacheService.getEmployee(orgEmpCode);
@@ -425,5 +439,22 @@ public class StatsService {
             return code;
         }
         return name;
+    }
+
+    /**
+     * 보종코드 → 상품종류 맵 로드 (SY_HRCODE CL_CODE='IS22', STR_RELATION5)
+     */
+    private Map<String, String> loadProductTypeMap() {
+        Map<String, String> map = new HashMap<>();
+        try {
+            jdbcTemplate.query(
+                    "SELECT CD_CODE, STR_RELATION5 FROM SY_HRCODE WHERE CL_CODE = 'IS22' AND STR_RELATION5 IS NOT NULL AND STR_RELATION5 <> ''",
+                    rs -> {
+                        map.put(rs.getString(1).trim(), rs.getString(2).trim());
+                    });
+        } catch (Exception e) {
+            log.warn("상품종류 캐시 로드 실패: {}", e.getMessage());
+        }
+        return map;
     }
 }

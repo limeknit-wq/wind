@@ -212,7 +212,10 @@ public class ContractMasterQdslRepository {
     // ── BooleanExpression (private, null -> skip) ──
 
     private BooleanExpression checkInsuranceCompanyCode(String val) {
-        return (val != null && !val.isBlank()) ? contractMaster.insuranceCompanyCode.eq(val) : null;
+        if (val == null || val.isBlank()) return null;
+        // 생보/손보 prefix (ISR1, ISR2) → startsWith, 개별 코드 (ISR101 등) → eq
+        if (val.length() <= 4) return contractMaster.insuranceCompanyCode.startsWith(val);
+        return contractMaster.insuranceCompanyCode.eq(val);
     }
 
     private BooleanExpression checkPolicyNumber(String val) {

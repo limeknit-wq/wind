@@ -98,10 +98,11 @@ public class EmployeeQdslRepository {
     /**
      * 사원 목록 검색 (다중 필터) — null/빈값 파라미터는 조건에서 제외
      *
-     * @param orgCodes  조직필터 (storeCode OR directStore IN) — null=전체, empty=결과없음
-     * @param dateField 날짜 필터 대상 필드명 ("joinDate", "resignDate" 등) — null이면 날짜 필터 무시
-     * @param dateFrom  날짜 시작값 (YYYYMMDD)
-     * @param dateTo    날짜 종료값 (YYYYMMDD)
+     * @param orgCodes      조직필터 (storeCode OR directStore IN) — null=전체, empty=결과없음
+     * @param empCodeFilter 사원코드 필터 (마감 스냅샷 기반) — non-null이면 orgCodes 무시
+     * @param dateField     날짜 필터 대상 필드명 ("joinDate", "resignDate" 등) — null이면 날짜 필터 무시
+     * @param dateFrom      날짜 시작값 (YYYYMMDD)
+     * @param dateTo        날짜 종료값 (YYYYMMDD)
      */
     public List<Employee> search(String employeeName, String employeeCode,
                                      String employmentType, String joinType,
@@ -109,6 +110,7 @@ public class EmployeeQdslRepository {
                                      String branchCode, String channel,
                                      String rankCode, String positionCode,
                                      String uniqueNumber, Set<String> orgCodes,
+                                     Set<String> empCodeFilter,
                                      String dateField, String dateFrom, String dateTo) {
 
         long t0 = System.currentTimeMillis();
@@ -133,6 +135,12 @@ public class EmployeeQdslRepository {
                 base.and(checkDateGte(datePath, dateFrom));
                 base.and(checkDateLte(datePath, dateTo));
             }
+        }
+
+        // 사원코드 필터 (마감 스냅샷 기반) — orgCodes보다 우선
+        if (empCodeFilter != null) {
+            if (empCodeFilter.isEmpty()) return Collections.emptyList();
+            return searchByEmployeeCodes(base, empCodeFilter, t0);
         }
 
         // 조직필터 없음 -> 단일 쿼리
@@ -181,6 +189,31 @@ public class EmployeeQdslRepository {
         return new ArrayList<>(merged.values());
     }
 
+    /** 사원코드 IN 필터 (마감 스냅샷 기반) — 청크 분할 */
+    private List<Employee> searchByEmployeeCodes(BooleanBuilder base, Set<String> empCodes, long t0) {
+        List<String> codeList = new ArrayList<>(empCodes);
+        LinkedHashMap<String, Employee> merged = new LinkedHashMap<>();
+        int chunkCount = 0;
+
+        for (int i = 0; i < codeList.size(); i += CHUNK_SIZE) {
+            List<String> chunk = codeList.subList(i, Math.min(i + CHUNK_SIZE, codeList.size()));
+            long ct0 = System.currentTimeMillis();
+
+            queryFactory.selectFrom(employee)
+                    .where(base, employee.employeeCode.in(chunk))
+                    .fetch()
+                    .forEach(e -> merged.putIfAbsent(e.getEmployeeCode(), e));
+
+            chunkCount++;
+            log.info("[PERF-EMP-QDsl] searchByEmpCodes chunk#{} {}건: {}ms",
+                    chunkCount, chunk.size(), System.currentTimeMillis() - ct0);
+        }
+
+        log.info("[PERF-EMP-QDsl] searchByEmpCodes 전체: {}ms, {}청크, {}건",
+                System.currentTimeMillis() - t0, chunkCount, merged.size());
+        return new ArrayList<>(merged.values());
+    }
+
     /** 사원명 LIKE 검색 (AgentCodeService용) */
     public List<Employee> searchByNameLike(String employeeName) {
         if (!StringUtils.hasText(employeeName)) return Collections.emptyList();
@@ -211,9 +244,27 @@ public class EmployeeQdslRepository {
                 ? employee.employeeCode.contains(code) : null;
     }
 
-    /** 재직구분 eq — "003"(후보자)은 "102"(내근후보자)도 포함 */
+    /**
+     * 재직구분 필터 — 코드("001") 또는 한글명("재직") 모두 지원.
+     * "재직" = 현재 활동 중인 사원 (위촉 001 + 재직 100 + 후보자 003,102)
+     * "003"(후보자) = "102"(내근후보자)도 포함
+     */
+    private static final Map<String, List<String>> EMPLOYMENT_NAME_TO_CODES = Map.of(
+            "재직", List.of("001", "100", "003", "102"),  // 퇴직자 제외 = 활동중 전체
+            "위촉", List.of("001"),
+            "해촉", List.of("002"),
+            "후보자", List.of("003", "102"),
+            "퇴직", List.of("101")
+    );
+
     private BooleanExpression checkEmploymentType(String type) {
         if (!StringUtils.hasText(type)) return null;
+        // 한글명이면 대응하는 코드 목록으로 변환
+        List<String> codes = EMPLOYMENT_NAME_TO_CODES.get(type);
+        if (codes != null) {
+            return employee.employmentType.in(codes);
+        }
+        // 코드 직접 전달
         if ("003".equals(type)) {
             return employee.employmentType.in("003", "102");
         }

@@ -1,5 +1,6 @@
 package com.appdoggaebi.megaliferootback.hr.service;
 
+import com.appdoggaebi.megaliferootback.common.service.ClosingDataProvider;
 import com.appdoggaebi.megaliferootback.hr.domain.dto.Dto3_Employee;
 import com.appdoggaebi.megaliferootback.hr.domain.entity.Employee;
 import com.appdoggaebi.megaliferootback.hr.domain.entity.StoreMaster;
@@ -27,6 +28,7 @@ public class EmployeeService {
     private final EmployeeQdslRepository employeeRepository;
     private final StoreMasterQdslRepository storeMasterRepository;
     private final OrganizationService organizationService;
+    private final ClosingDataProvider closingDataProvider;
     private final EntityManager entityManager;
 
     /** 재직구분 코드→한글명 매핑 (FC: 위촉/해촉, 내근: 재직/퇴직) */
@@ -57,17 +59,18 @@ public class EmployeeService {
                                                  String closedOrgInclude, Pageable pageable) {
         ResponseEmployeePage response = new ResponseEmployeePage();
         try {
-            // 조직필터 처리: storeCode → BFS 하위 조직 코드 Set (항상 하위 포함)
-            Set<String> orgCodes = null;
+            // 조직필터: SY_마감_사원마스터 스냅샷 기반 사원코드 필터 (MegaNet 동일)
+            Set<String> empCodeFilter = null;
             if (storeCode != null && !storeCode.isEmpty()) {
-                orgCodes = organizationService.getOrgStoreCodes(storeCode);
+                empCodeFilter = closingDataProvider.getOrgEmployeeCodes(storeCode, true); // 퇴직자 포함 전체
             }
 
             String dateField = "resignation".equals(dateType) ? "resignDate" : "joinDate";
             List<Employee> allResults = employeeRepository.search(
                     employeeName, employeeCode, employmentType, joinType,
                     headquartersCode, businessUnitCode, branchCode, channel,
-                    rankCode, positionCode, uniqueNumber, orgCodes,
+                    rankCode, positionCode, uniqueNumber, null /*orgCodes*/,
+                    empCodeFilter,
                     dateField, dateFrom, dateTo);
 
             // 수동 페이지네이션
@@ -142,17 +145,18 @@ public class EmployeeService {
                                                             String dateType, Pageable pageable) {
         ResponseEmployeePage response = new ResponseEmployeePage();
         try {
-            // 조직 필터: BFS로 하위 점포 조회
-            Set<String> orgCodes = null;
+            // 조직필터: SY_마감_사원마스터 스냅샷 기반 사원코드 필터 (MegaNet 동일)
+            Set<String> empCodeFilter = null;
             if (storeCode != null && !storeCode.isEmpty()) {
-                orgCodes = organizationService.getOrgStoreCodes(storeCode);
+                empCodeFilter = closingDataProvider.getOrgEmployeeCodes(storeCode, true);
             }
 
             String dateField = "resignation".equals(dateType) ? "resignDate" : "joinDate";
             List<Employee> allResults = employeeRepository.search(
                     employeeName, employeeCode, employmentType, null /*joinType*/,
                     headquartersCode, null /*businessUnitCode*/, branchCode, null /*channel*/,
-                    null /*rankCode*/, null /*positionCode*/, null /*uniqueNumber*/, orgCodes,
+                    null /*rankCode*/, null /*positionCode*/, null /*uniqueNumber*/, null /*orgCodes*/,
+                    empCodeFilter,
                     dateField, dateFrom, dateTo);
 
             // 추가 필터: resignedYn (search에 없으므로 후처리)
