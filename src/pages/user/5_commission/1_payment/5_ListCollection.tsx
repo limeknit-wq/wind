@@ -1,13 +1,12 @@
 
-import { useState, useMemo } from 'react';
+import { useState } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
 import {
-  OrgFilter, MonthFilter, RadioFilter, SelectFilter, SearchInput, getStoreCode,
+  OrgFilter, InsurerFilter, MonthFilter, RadioFilter, SelectFilter, SearchInput, getStoreCode,
 } from '../../../../components/shared/FilterField';
 import { commissionApi } from '../../../../api/5_commission';
-import { ALL_INSURANCE_OPTIONS, LIFE_INSURANCE_OPTIONS, NON_LIFE_INSURANCE_OPTIONS } from '../../../../constants/options';
 import { exportToExcel, exportToCsv } from '../../../../utils/exportUtils';
 import EmployeeSearchDialog from '../../../../components/shared/EmployeeSearchDialog';
 import type { EmployeeSearchResult } from '../../../../components/shared/EmployeeSearchDialog';
@@ -73,12 +72,6 @@ export default function ListCollection() {
   const [employeeCode, setEmployeeCode] = useState('');
   const [employeeDialogOpen, setEmployeeDialogOpen] = useState(false);
 
-  const insurerCompanyOptions = useMemo(() => {
-    if (insurerType === '생보') return [{ label: '-전체-', value: '' }, ...LIFE_INSURANCE_OPTIONS];
-    if (insurerType === '손보') return [{ label: '-전체-', value: '' }, ...NON_LIFE_INSURANCE_OPTIONS];
-    return ALL_INSURANCE_OPTIONS;
-  }, [insurerType]);
-
   const fetchData = (page = 0) => {
     commissionApi.getPaymentList({
       storeCode: getStoreCode(orgValues),
@@ -117,8 +110,7 @@ export default function ListCollection() {
         </FilterRow>
         <FilterRow>
           <MonthFilter label="업적년월" value={performanceMonth} onChange={setPerformanceMonth} />
-          <RadioFilter label="보험사" name="insurerType" value={insurerType} onChange={(v) => { setInsurerType(v); if (v) setInsurerCode(''); }} options={INSURER_TYPE_OPTIONS} />
-          <SelectFilter label="" value={insurerCode} onChange={(v) => { setInsurerCode(v); if (v) setInsurerType(''); }} options={insurerCompanyOptions} width={140} />
+          <InsurerFilter typeValue={insurerType} companyValue={insurerCode} onTypeChange={setInsurerType} onCompanyChange={setInsurerCode} />
         </FilterRow>
         <FilterRow>
           <span className="filter-label">증권번호</span>

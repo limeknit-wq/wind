@@ -5,10 +5,9 @@ import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
 import {
-  OrgFilter, DateRangeFilter, SelectFilter, RadioFilter, getStoreCode,
+  OrgFilter, InsurerFilter, DateRangeFilter, SelectFilter, RadioFilter, getStoreCode,
 } from '../../../../components/shared/FilterField';
 import {
-  ALL_INSURANCE_OPTIONS, LIFE_INSURANCE_OPTIONS, NON_LIFE_INSURANCE_OPTIONS,
   CONTRACT_STATUS_OPTIONS as SHARED_CONTRACT_STATUS_OPTIONS,
 } from '../../../../constants/options';
 import { exportToExcel, exportToCsv, flattenColumns } from '../../../../utils/exportUtils';
@@ -255,11 +254,6 @@ export default function DeptRank() {
   const [paymentMethod, setPaymentMethod] = useState('');
   const [insurerType, setInsurerType] = useState('');
   const [insurerCode, setInsurerCode] = useState('');
-  const insurerCompanyOptions = useMemo(() => {
-    if (insurerType === '생보') return [{ label: '-전체-', value: '' }, ...LIFE_INSURANCE_OPTIONS];
-    if (insurerType === '손보') return [{ label: '-전체-', value: '' }, ...NON_LIFE_INSURANCE_OPTIONS];
-    return ALL_INSURANCE_OPTIONS;
-  }, [insurerType]);
   const [productType, setProductType] = useState('장기');
 
   // queryType/rankingType 변경 시 기존 데이터로 즉시 재집계
@@ -315,8 +309,7 @@ export default function DeptRank() {
           <SelectFilter label="납입방법" value={paymentMethod} onChange={setPaymentMethod} options={PAYMENT_METHOD_OPTIONS} />
         </FilterRow>
         <FilterRow>
-          <RadioFilter label="보험사" name="insurerType" value={insurerType} onChange={(v) => { setInsurerType(v); setInsurerCode(''); }} options={INSURER_TYPE_OPTIONS} />
-          <SelectFilter label="" value={insurerCode} onChange={setInsurerCode} options={insurerCompanyOptions} width={140} disabled={insurerType === ''} />
+          <InsurerFilter typeValue={insurerType} companyValue={insurerCode} onTypeChange={setInsurerType} onCompanyChange={setInsurerCode} />
           <SelectFilter label="상품구분" value={productType} onChange={setProductType} options={PRODUCT_TYPE_OPTIONS} />
         </FilterRow>
       </FilterArea>

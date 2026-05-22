@@ -2,10 +2,8 @@ import { useState, useCallback } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
-import { OrgFilter, DateRangeFilter, SelectFilter, RadioFilter, TextFilter, SearchInput, getStoreCode } from '../../../../components/shared/FilterField';
+import { OrgFilter, InsurerFilter, DateRangeFilter, SelectFilter, RadioFilter, TextFilter, SearchInput, getStoreCode } from '../../../../components/shared/FilterField';
 import { complianceApi } from '../../../../api/7_compliance';
-import { LIFE_INSURANCE_OPTIONS, NON_LIFE_INSURANCE_OPTIONS } from '../../../../constants/options';
-
 /* ── 불완전판매사유 ── */
 const INCOMPLETE_REASON_OPTIONS = [
   { value: '', label: '전체' },
@@ -88,18 +86,6 @@ export default function IncompleteSalesMgmt() {
   const [page, setPage] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
 
-  // 보험사 라디오에 따라 드롭다운 옵션 결정
-  const insurerDropdownOptions = insurerType === '생보'
-    ? LIFE_INSURANCE_OPTIONS
-    : insurerType === '손보'
-      ? NON_LIFE_INSURANCE_OPTIONS
-      : [];
-
-  const handleInsurerTypeChange = (v: string) => {
-    setInsurerType(v);
-    setInsurerCode('');
-  };
-
   const fetchData = useCallback(
     async (fetchPage?: number) => {
       try {
@@ -152,10 +138,7 @@ export default function IncompleteSalesMgmt() {
           <SearchInput value={relatedEmployee} onChange={setRelatedEmployee} placeholder="관련임직원" />
         </FilterRow>
         <FilterRow>
-          <RadioFilter label="보험사" options={INSURER_TYPE_OPTIONS} value={insurerType} onChange={handleInsurerTypeChange} />
-          {insurerDropdownOptions.length > 0 && (
-            <SelectFilter label="" options={insurerDropdownOptions} value={insurerCode} onChange={setInsurerCode} />
-          )}
+          <InsurerFilter typeValue={insurerType} companyValue={insurerCode} onTypeChange={setInsurerType} onCompanyChange={setInsurerCode} />
           <TextFilter label="증권번호" value={policyNumber} onChange={setPolicyNumber} placeholder="" />
           <SelectFilter label="불완전판매사유" options={INCOMPLETE_REASON_OPTIONS} value={incompleteReason} onChange={setIncompleteReason} />
           <SelectFilter label="매칭여부" options={MATCHING_OPTIONS} value={matchingYn} onChange={setMatchingYn} />

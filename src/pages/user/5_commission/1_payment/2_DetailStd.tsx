@@ -5,6 +5,7 @@ import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
 import {
   OrgFilter,
+  InsurerFilter,
   MonthFilter,
   RadioFilter,
   SelectFilter,
@@ -12,7 +13,6 @@ import {
   getStoreCode,
 } from '../../../../components/shared/FilterField';
 import { commissionApi } from '../../../../api/5_commission';
-import { ALL_INSURANCE_OPTIONS } from '../../../../constants/options';
 import { exportToExcel, exportToCsv } from '../../../../utils/exportUtils';
 
 import EmployeeSearchDialog from '../../../../components/shared/EmployeeSearchDialog';
@@ -214,22 +214,7 @@ export default function DetailStd() {
           />
           <span className="filter-label">증권번호</span>
           <SearchInput value={policyNumber} onChange={setPolicyNumber} placeholder="" />
-          <RadioFilter
-            label="보험사"
-            value={insuranceType}
-            onChange={(v) => { setInsuranceType(v); if (v) setInsuranceCompanyCode(''); }}
-            options={[
-              { label: '전체', value: '' },
-              { label: '생보', value: 'life' },
-              { label: '손보', value: 'nonlife' },
-            ]}
-          />
-          <SelectFilter
-            label=""
-            value={insuranceCompanyCode}
-            onChange={(v) => { setInsuranceCompanyCode(v); if (v) setInsuranceType(''); }}
-            options={[{ label: '전체', value: '' }, ...ALL_INSURANCE_OPTIONS]}
-          />
+          <InsurerFilter typeValue={insuranceType} companyValue={insuranceCompanyCode} onTypeChange={setInsuranceType} onCompanyChange={setInsuranceCompanyCode} />
         </FilterRow>
       </FilterArea>
 

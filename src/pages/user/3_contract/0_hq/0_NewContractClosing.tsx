@@ -6,6 +6,7 @@ import EmployeeSearchDialog from '../../../../components/shared/EmployeeSearchDi
 import type { EmployeeSearchResult } from '../../../../components/shared/EmployeeSearchDialog';
 import {
   OrgFilter,
+  InsurerFilter,
   getStoreCode,
   getMonthRange,
   DateRangeFilter,
@@ -16,8 +17,6 @@ import {
 } from '../../../../components/shared/FilterField';
 import { contractApi } from '../../../../api/3_contract';
 import {
-  LIFE_INSURANCE_OPTIONS,
-  NON_LIFE_INSURANCE_OPTIONS,
   CONTRACT_STATUS_OPTIONS,
 } from '../../../../constants/options';
 
@@ -110,13 +109,6 @@ export default function NewContractClosing() {
   const [insuranceCompany, setInsuranceCompany] = useState('');
   const [startDate, setStartDate] = useState(() => getMonthRange(0).start);
   const [endDate, setEndDate] = useState(() => getMonthRange(0).end);
-
-  // 보험사 라디오에 따라 드롭다운 옵션 필터 (전체 선택 시 생보+손보 모두 표시)
-  const insuranceDropdownOptions = useMemo(() => {
-    if (insuranceType === 'life') return [{ label: '-전체-', value: '' }, ...LIFE_INSURANCE_OPTIONS];
-    if (insuranceType === 'nonlife') return [{ label: '-전체-', value: '' }, ...NON_LIFE_INSURANCE_OPTIONS];
-    return [{ label: '-전체-', value: '' }, ...LIFE_INSURANCE_OPTIONS, ...NON_LIFE_INSURANCE_OPTIONS];
-  }, [insuranceType]);
 
   // Row 4: 계약구분, 계약상태, 마감구분
   const [contractType, setContractType] = useState('all');
@@ -233,23 +225,7 @@ export default function NewContractClosing() {
           />
         </FilterRow>
         <FilterRow>
-          <RadioFilter
-            label="보험사"
-            name="insuranceType"
-            value={insuranceType}
-            onChange={setInsuranceType}
-            options={[
-              { label: '전체', value: 'all' },
-              { label: '생보', value: 'life' },
-              { label: '손보', value: 'nonlife' },
-            ]}
-          />
-          <SelectFilter
-            label=""
-            value={insuranceCompany}
-            onChange={setInsuranceCompany}
-            options={insuranceDropdownOptions}
-          />
+          <InsurerFilter mode="contract" typeValue={insuranceType} companyValue={insuranceCompany} onTypeChange={setInsuranceType} onCompanyChange={setInsuranceCompany} />
           <DateRangeFilter
             label="계약일자"
             startDate={startDate}

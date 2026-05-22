@@ -8,6 +8,7 @@ import ProductSearchDialog, { type ProductSearchResult } from '../../../../compo
 import { INSURANCE_NAME_MAP } from '../../../../constants/options';
 import {
   OrgFilter,
+  InsurerFilter,
   DateRangeFilter,
   RadioFilter,
   SelectFilter,
@@ -23,7 +24,6 @@ import {
 } from '../../../../components/shared/FormField';
 import { contractApi } from '../../../../api/3_contract';
 import {
-  ALL_INSURANCE_OPTIONS,
   CONTRACT_STATUS_OPTIONS,
   PAYMENT_CYCLE_OPTIONS,
 } from '../../../../constants/options';
@@ -570,23 +570,7 @@ export default function ContractRegister() {
               { label: '일반', value: '일반' },
             ]}
           />
-          <RadioFilter
-            label="보험사"
-            name="insuranceType"
-            value={insuranceType}
-            onChange={setInsuranceType}
-            options={[
-              { label: '전체', value: 'all' },
-              { label: '생보', value: 'life' },
-              { label: '손보', value: 'nonlife' },
-            ]}
-          />
-          <SelectFilter
-            label=""
-            value={insuranceCompany}
-            onChange={setInsuranceCompany}
-            options={ALL_INSURANCE_OPTIONS}
-          />
+          <InsurerFilter mode="contract" typeValue={insuranceType} companyValue={insuranceCompany} onTypeChange={setInsuranceType} onCompanyChange={setInsuranceCompany} />
           <SelectFilter
             label="계약상태"
             value={contractStatus}

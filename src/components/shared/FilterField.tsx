@@ -1,6 +1,10 @@
-import React, { useState, useEffect, useRef, useId } from 'react';
+import React, { useState, useEffect, useRef, useId, useMemo } from 'react';
 import { SearchIcon } from './icons';
 import { orgStore, useOrgTree, type OrgTreeNode } from '../../store/orgStore';
+import {
+  LIFE_INSURANCE_OPTIONS,
+  NON_LIFE_INSURANCE_OPTIONS,
+} from '../../constants/options';
 
 type OptionInput = string | { label: string; value: string };
 
@@ -504,6 +508,117 @@ export function CheckboxFilter({ label, checked = false, onChange, text }: Check
         />
         {text || label}
       </label>
+    </>
+  );
+}
+
+/* ========== InsurerFilter (보험사 라디오 + 드롭다운 통합) ========== */
+
+/** 기본 라디오 옵션: ''=전체, '생보', '손보' */
+const DEFAULT_INSURER_TYPE_OPTIONS = [
+  { label: '전체', value: '', life: false, nonlife: false },
+  { label: '생보', value: '생보', life: true, nonlife: false },
+  { label: '손보', value: '손보', life: false, nonlife: true },
+];
+/** 계약 모듈용: 'all'=전체, 'life', 'nonlife' */
+const CONTRACT_INSURER_TYPE_OPTIONS = [
+  { label: '전체', value: 'all', life: false, nonlife: false },
+  { label: '생보', value: 'life', life: true, nonlife: false },
+  { label: '손보', value: 'nonlife', life: false, nonlife: true },
+];
+
+interface InsurerFilterProps {
+  /** 라디오 값 */
+  typeValue: string;
+  /** 드롭다운 값: '' (전체) | 'ISRxxx' */
+  companyValue: string;
+  onTypeChange: (value: string) => void;
+  onCompanyChange: (value: string) => void;
+  /** 라디오 라벨 (기본: '보험사') */
+  label?: string;
+  /** 드롭다운 너비 (기본: 150) */
+  dropdownWidth?: number;
+  /** 전체 옵션 포함 여부 (기본: true) */
+  showAll?: boolean;
+  /** 'contract' = all/life/nonlife 값 사용, 기본 = ''/생보/손보 */
+  mode?: 'default' | 'contract';
+}
+
+/**
+ * 보험사 필터 공통 컴포넌트
+ * - 생보/손보 라디오 선택 시 드롭다운이 자동 필터링
+ * - 라디오 변경 시 드롭다운 자동 초기화
+ *
+ * 사용 예 (통계/수수료/준법):
+ * ```tsx
+ * const [insurerType, setInsurerType] = useState('');
+ * const [insurerCode, setInsurerCode] = useState('');
+ * <InsurerFilter typeValue={insurerType} companyValue={insurerCode}
+ *   onTypeChange={setInsurerType} onCompanyChange={setInsurerCode} />
+ * ```
+ *
+ * 사용 예 (계약 모듈):
+ * ```tsx
+ * const [insuranceType, setInsuranceType] = useState('all');
+ * const [insuranceCompany, setInsuranceCompany] = useState('');
+ * <InsurerFilter mode="contract" typeValue={insuranceType} companyValue={insuranceCompany}
+ *   onTypeChange={setInsuranceType} onCompanyChange={setInsuranceCompany} />
+ * ```
+ */
+export function InsurerFilter({
+  typeValue,
+  companyValue,
+  onTypeChange,
+  onCompanyChange,
+  label = '보험사',
+  dropdownWidth = 150,
+  showAll = true,
+  mode = 'default',
+}: InsurerFilterProps) {
+  const uniqueId = useId();
+  const typeOptions = mode === 'contract' ? CONTRACT_INSURER_TYPE_OPTIONS : DEFAULT_INSURER_TYPE_OPTIONS;
+  const selected = typeOptions.find((o) => o.value === typeValue);
+
+  const dropdownOptions = useMemo(() => {
+    const base = [{ label: '-전체-', value: '' }];
+    if (selected?.life) return [...base, ...LIFE_INSURANCE_OPTIONS];
+    if (selected?.nonlife) return [...base, ...NON_LIFE_INSURANCE_OPTIONS];
+    if (showAll) return [...base, ...LIFE_INSURANCE_OPTIONS, ...NON_LIFE_INSURANCE_OPTIONS];
+    return base;
+  }, [typeValue, showAll, selected]);
+
+  const handleTypeChange = (v: string) => {
+    onTypeChange(v);
+    onCompanyChange('');
+  };
+
+  const radioOpts = showAll ? typeOptions : typeOptions.filter((o) => o.life || o.nonlife);
+
+  return (
+    <>
+      <span className="filter-label">{label}</span>
+      {radioOpts.map((opt) => (
+        <label key={opt.value} className="filter-radio">
+          <input
+            type="radio"
+            name={`insurer-type-${uniqueId}`}
+            value={opt.value}
+            checked={typeValue === opt.value}
+            onChange={(e) => handleTypeChange(e.target.value)}
+          />
+          {opt.label}
+        </label>
+      ))}
+      <select
+        className="filter-select"
+        value={companyValue}
+        onChange={(e) => onCompanyChange(e.target.value)}
+        style={{ width: dropdownWidth }}
+      >
+        {dropdownOptions.map((opt) => (
+          <option key={opt.value} value={opt.value}>{opt.label}</option>
+        ))}
+      </select>
     </>
   );
 }

@@ -30,12 +30,14 @@ const columns = [
   { key: 'maintenanceContractCount', label: '유지계약건수', width: 80, align: 'right' as const },
   { key: 'maintenanceContractPremium', label: '유지계약보험료', width: 95, align: 'right' as const },
   { key: 'cancellationCount', label: '해약건수', width: 65, align: 'right' as const },
-  { key: 'paidCommission', label: '지급수수료', width: 90, align: 'right' as const },
-  { key: 'refundCommission', label: '환수수수료', width: 80, align: 'right' as const },
-  { key: 'otherPaymentPreTax', label: '기타지급세전', width: 90, align: 'right' as const },
-  { key: 'otherPaymentPreTaxGoods', label: '기타지급세전물품', width: 105, align: 'right' as const },
-  { key: 'otherDeductionPreTax', label: '기타공제세전', width: 90, align: 'right' as const },
-  { key: 'preTaxPayment', label: '세전지급액', width: 85, align: 'right' as const },
+  { key: 'recruitmentCommission', label: '모집고객관리수수료', width: 110, align: 'right' as const },
+  { key: 'overrideCommission', label: '오버라이드', width: 85, align: 'right' as const },
+  { key: 'otherCommission', label: '기타수수료', width: 80, align: 'right' as const },
+  { key: 'totalCommission', label: '수수료총계(1)', width: 95, align: 'right' as const },
+  { key: 'otherPaymentPreTax', label: '기타지급세전(예외과표)', width: 125, align: 'right' as const },
+  { key: 'otherPaymentPreTaxGoods', label: '기타지급세전물품(예외과표)', width: 140, align: 'right' as const },
+  { key: 'otherDeductionPreTax', label: '기타공제세전(예외과표)', width: 125, align: 'right' as const },
+  { key: 'preTaxPayment', label: '세전지급액(과표합계)', width: 120, align: 'right' as const },
   { key: 'incomeTax', label: '소득세', width: 70, align: 'right' as const },
   { key: 'residentTax', label: '주민세', width: 70, align: 'right' as const },
   { key: 'afterTaxPayment', label: '세후지급액', width: 85, align: 'right' as const },
@@ -44,6 +46,7 @@ const columns = [
   { key: 'holdPayment', label: '지급보류액', width: 80, align: 'right' as const },
   { key: 'heldPayment', label: '보류지급액', width: 80, align: 'right' as const },
   { key: 'actualPayment', label: '실지급액', width: 80, align: 'right' as const },
+  { key: 'monthlyAccumulation', label: '당월예치액', width: 80, align: 'right' as const },
   { key: 'previousMonthUnrecoveredBalance', label: '전월미환수잔액', width: 100, align: 'right' as const },
   { key: 'currentMonthRefundAmount', label: '당월환수금액', width: 90, align: 'right' as const },
   { key: 'currentMonthUnrecoveredBalance', label: '당월미환수잔액', width: 100, align: 'right' as const },
@@ -66,7 +69,7 @@ export default function AgentStatus() {
     if (type === '당월') { setStartMonth(fmt(d)); setEndMonth(fmt(d)); }
     else if (type === '전월') { d.setMonth(d.getMonth() - 1); setStartMonth(fmt(d)); setEndMonth(fmt(d)); }
     else if (type === '전전월') { d.setMonth(d.getMonth() - 2); setStartMonth(fmt(d)); setEndMonth(fmt(d)); }
-    else if (type === '전체') { setStartMonth(''); setEndMonth(''); }
+    else if (type === '전체') { setStartMonth('2014-01'); setEndMonth(fmt(new Date())); }
   };
 
   const fetchData = (page = 0) => {

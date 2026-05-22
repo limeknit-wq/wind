@@ -5,6 +5,7 @@ import DataTable from '../../../../components/shared/DataTable';
 import OrgTree from '../../../../components/shared/OrgTree';
 import {
   OrgFilter,
+  InsurerFilter,
   getStoreCode,
   getMonthRange,
   DateRangeFilter,
@@ -14,7 +15,7 @@ import {
   SearchInput,
 } from '../../../../components/shared/FilterField';
 import { contractApi } from '../../../../api/3_contract';
-import { ALL_INSURANCE_OPTIONS, CONTRACT_STATUS_OPTIONS, COLLECTION_STATUS_OPTIONS, INSURANCE_NAME_MAP } from '../../../../constants/options';
+import { CONTRACT_STATUS_OPTIONS, COLLECTION_STATUS_OPTIONS, INSURANCE_NAME_MAP } from '../../../../constants/options';
 import { useOrgTreeWithRoot, orgStore, type OrgTreeNode } from '../../../../store/orgStore';
 
 import EmployeeSearchDialog from '../../../../components/shared/EmployeeSearchDialog';
@@ -170,23 +171,7 @@ export default function ContractStatusBUOrg() {
             onEndDateChange={setEndDate}
             quickButtons={['당일', '당월', '전월', '전전월', '전체']}
           />
-          <RadioFilter
-            label="보험사"
-            name="insuranceType"
-            value={insuranceType}
-            onChange={setInsuranceType}
-            options={[
-              { label: '전체', value: 'all' },
-              { label: '생보', value: 'life' },
-              { label: '손보', value: 'nonlife' },
-            ]}
-          />
-          <SelectFilter
-            label="보험사"
-            value={insuranceCompany}
-            onChange={setInsuranceCompany}
-            options={ALL_INSURANCE_OPTIONS}
-          />
+          <InsurerFilter mode="contract" typeValue={insuranceType} companyValue={insuranceCompany} onTypeChange={setInsuranceType} onCompanyChange={setInsuranceCompany} />
         </FilterRow>
         <FilterRow>
           <RadioFilter

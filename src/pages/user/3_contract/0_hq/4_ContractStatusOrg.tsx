@@ -5,6 +5,7 @@ import DataTable from '../../../../components/shared/DataTable';
 import OrgTree from '../../../../components/shared/OrgTree';
 import {
   OrgFilter,
+  InsurerFilter,
   getStoreCode,
   getMonthRange,
   DateRangeFilter,
@@ -16,7 +17,6 @@ import {
 } from '../../../../components/shared/FilterField';
 import { contractApi } from '../../../../api/3_contract';
 import {
-  ALL_INSURANCE_OPTIONS,
   CONTRACT_STATUS_OPTIONS,
   COLLECTION_STATUS_OPTIONS,
   EMPLOYEE_STATUS_OPTIONS,
@@ -200,23 +200,7 @@ export default function ContractStatusOrg() {
           onSearch={() => setEmployeeDialogOpen(true)} />
         </FilterRow>
         <FilterRow>
-          <RadioFilter
-            label="보험사"
-            name="insuranceType"
-            value={insuranceType}
-            onChange={setInsuranceType}
-            options={[
-              { label: '전체', value: 'all' },
-              { label: '생보', value: 'life' },
-              { label: '손보', value: 'nonlife' },
-            ]}
-          />
-          <SelectFilter
-            label="보험사"
-            value={insuranceCompany}
-            onChange={setInsuranceCompany}
-            options={ALL_INSURANCE_OPTIONS}
-          />
+          <InsurerFilter mode="contract" typeValue={insuranceType} companyValue={insuranceCompany} onTypeChange={setInsuranceType} onCompanyChange={setInsuranceCompany} />
           <DateRangeFilter
             label="계약일자"
             startDate={startDate}

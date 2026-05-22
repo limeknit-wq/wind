@@ -4,6 +4,7 @@ import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
 import {
   OrgFilter,
+  InsurerFilter,
   MonthFilter,
   RadioFilter,
   SelectFilter,
@@ -11,7 +12,6 @@ import {
   CheckboxFilter,
 } from '../../../../components/shared/FilterField';
 import { contractApi } from '../../../../api/3_contract';
-import { ALL_INSURANCE_OPTIONS } from '../../../../constants/options';
 import { getStoreCode } from '../../../../components/shared/FilterField';
 
 import EmployeeSearchDialog from '../../../../components/shared/EmployeeSearchDialog';
@@ -141,23 +141,7 @@ export default function RetentionConfirmed() {
           onSearch={() => setEmployeeDialogOpen(true)} />
         </FilterRow>
         <FilterRow>
-          <RadioFilter
-            label="보험사"
-            name="insuranceType"
-            value={insuranceType}
-            onChange={setInsuranceType}
-            options={[
-              { label: '전체', value: 'all' },
-              { label: '생보', value: 'life' },
-              { label: '손보', value: 'nonlife' },
-            ]}
-          />
-          <SelectFilter
-            label="보험사"
-            value={insuranceCompany}
-            onChange={setInsuranceCompany}
-            options={ALL_INSURANCE_OPTIONS}
-          />
+          <InsurerFilter mode="contract" typeValue={insuranceType} companyValue={insuranceCompany} onTypeChange={setInsuranceType} onCompanyChange={setInsuranceCompany} />
           <RadioFilter
             label="조회기준"
             name="searchCriteria"

@@ -4,6 +4,7 @@ import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
 import {
   OrgFilter,
+  InsurerFilter,
   getStoreCode,
   MonthFilter,
   RadioFilter,
@@ -13,7 +14,6 @@ import {
 } from '../../../../components/shared/FilterField';
 import { contractApi } from '../../../../api/3_contract';
 import {
-  ALL_INSURANCE_OPTIONS,
   CONTRACT_STATUS_OPTIONS,
 } from '../../../../constants/options';
 
@@ -132,23 +132,7 @@ export default function CollectionContract() {
             value={lastPaymentMonth}
             onChange={setLastPaymentMonth}
           />
-          <RadioFilter
-            label="보험사"
-            name="insuranceType"
-            value={insuranceType}
-            onChange={setInsuranceType}
-            options={[
-              { label: '전체', value: 'all' },
-              { label: '생보', value: 'life' },
-              { label: '손보', value: 'nonlife' },
-            ]}
-          />
-          <SelectFilter
-            label=""
-            value={insuranceCompany}
-            onChange={setInsuranceCompany}
-            options={ALL_INSURANCE_OPTIONS}
-          />
+          <InsurerFilter mode="contract" typeValue={insuranceType} companyValue={insuranceCompany} onTypeChange={setInsuranceType} onCompanyChange={setInsuranceCompany} />
           <span style={{ fontSize: 12, color: 'var(--color-danger)', marginLeft: 8 }}>
             * 수금 조회시 보험사를 필수로 선택하세요
           </span>
