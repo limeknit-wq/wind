@@ -68,6 +68,7 @@ export default function ListStd() {
   const [orgValues, setOrgValues] = useState<string[]>(['', '', '', '', '']);
   const [allData, setAllData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
+  const [currentPage, setCurrentPage] = useState(0);
   const [performanceMonth, setPerformanceMonth] = useState(getLastMonth);
   const [insurerType, setInsurerType] = useState('');
   const [insurerCode, setInsurerCode] = useState('');
@@ -106,10 +107,18 @@ export default function ListStd() {
 
       setAllData(items);
       setTotalCount(items.length);
+      setCurrentPage(0);
     });
   };
 
-  // [9] 합계 행 → footerData로 전달
+  const pageSize = 100;
+  const totalPages = Math.ceil(allData.length / pageSize);
+  const pageData = useMemo(() => {
+    const start = currentPage * pageSize;
+    return allData.slice(start, start + pageSize);
+  }, [allData, currentPage]);
+
+  // [9] 합계 행 → footerData로 전달 (전체 데이터 기준)
   const footerRow = useMemo(() => {
     if (allData.length === 0) return undefined;
     const row: Record<string, any> = { employeeCode: '합계' };
@@ -158,7 +167,7 @@ export default function ListStd() {
           <SearchInput value={employeeCode} onChange={setEmployeeCode} placeholder="사원코드" onSearch={() => setEmployeeDialogOpen(true)} />
         </FilterRow>
       </FilterArea>
-      <DataTable columns={columns} data={allData} title="수수료건별리스트(표준)" totalCount={totalCount} scrollable footerData={footerRow} />
+      <DataTable columns={columns} data={pageData} title="수수료건별리스트(표준)" totalCount={totalCount} currentPage={currentPage} totalPages={totalPages} onPageChange={setCurrentPage} footerData={footerRow} />
 
       <EmployeeSearchDialog
         open={employeeDialogOpen}
