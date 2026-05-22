@@ -381,6 +381,37 @@ public class StatsController {
         String empTypeFilter = "영업사원";
         if (monthTo != null) {
             orgEmployees = closingDataCacheService.getOrgEmployeesForMonth(resolvedStore, monthTo, empTypeFilter);
+            // MegaNet F_재적기준 동일 필터 적용:
+            // 1) 입사일자 > 기준년월(YYYYMM) → 제외 (문자열 비교 — 당월 중간 입사자 제외)
+            // 2) 퇴직일자가 있으면서 < 다음달 1일 → 제외 (해촉기준일자 미달)
+            //    반대로 퇴직여부='T'라도 퇴직일자 >= 다음달 1일이면 포함
+            final String refMonth = monthTo;
+            final String cutoffDate = nextMonthFirstDay(monthTo); // 해촉기준일자
+            orgEmployees = orgEmployees.stream().filter(e -> {
+                String joinDt = e.getJoinDate();
+                if (joinDt != null && !joinDt.isEmpty() && joinDt.compareTo(refMonth) > 0) {
+                    return false; // 입사일자 > 기준년월 → 제외
+                }
+                return true;
+            }).collect(Collectors.toList());
+            // 퇴직여부='T'이지만 퇴직일자 >= 해촉기준일자인 사원 추가 포함
+            List<SyClosingEmployeeMaster> allForMonth = closingDataCacheService.getOrgEmployeesForMonth(resolvedStore, monthTo, empTypeFilter);
+            // 위 쿼리는 activeOnly=true로 퇴직자 제외. 별도로 퇴직자 중 해당월 재적자 조회 필요.
+            // → ClosingDataCacheService에서 전체(퇴직 포함) 조회 후 날짜 기반 필터
+            Set<String> existingCodes = orgEmployees.stream()
+                    .map(SyClosingEmployeeMaster::getEmployeeCode).collect(Collectors.toSet());
+            List<SyClosingEmployeeMaster> allIncRetired = closingDataCacheService.getOrgEmployeesForMonthIncludeRetired(resolvedStore, monthTo, empTypeFilter);
+            for (SyClosingEmployeeMaster e : allIncRetired) {
+                if (existingCodes.contains(e.getEmployeeCode())) continue;
+                String resignDt = e.getResignDate();
+                String joinDt = e.getJoinDate();
+                // 입사일자 > 기준년월 → 제외
+                if (joinDt != null && !joinDt.isEmpty() && joinDt.compareTo(refMonth) > 0) continue;
+                // 퇴직일자 >= 해촉기준일자 → 포함 (해당 월에는 아직 재적)
+                if (resignDt != null && !resignDt.isEmpty() && resignDt.compareTo(cutoffDate) >= 0) {
+                    orgEmployees.add(e);
+                }
+            }
         } else {
             Set<String> empCodes = closingDataCacheService.getOrgEmployeeCodes(resolvedStore, false);
             orgEmployees = new ArrayList<>();
@@ -417,6 +448,12 @@ public class StatsController {
     private static final int L_CNT = 0, L_MO = 1, L_FI = 2, L_MI = 3;
     private static final int N_CNT = 4, N_MO = 5, N_FI = 6, N_MI = 7;
     private static final int A_CNT = 8, A_PRM = 9, G_CNT = 10, G_PRM = 11;
+    // 생보 보종별 초회보험료 (12~21)
+    private static final int LPT_WHOLE = 12, LPT_PROTECT = 13, LPT_CI = 14, LPT_EXEC = 15, LPT_TERM = 16;
+    private static final int LPT_ANNUITY = 17, LPT_ANN_SAV = 18, LPT_VAR_WHOLE = 19, LPT_VUL = 20, LPT_VA = 21;
+    // 손보 보종별 초회보험료 (22~25)
+    private static final int NPT_PROTECT = 22, NPT_ANNUITY = 23, NPT_PROPERTY = 24, NPT_SAVINGS = 25;
+    private static final int METRICS_LEN = 26;
 
     /** 계약 1건 → 메트릭 배열에 누적 */
     private void addContractMetrics(long[] m, Dto0_ContractMaster c) {
@@ -425,6 +462,7 @@ public class StatsController {
         long premium = c.getFirstPremium() != null ? c.getFirstPremium() : 0;
         long monthlyP = calcMonthlyPremium(c);
         long monthlyIns = c.getMonthlyPremium() != null ? c.getMonthlyPremium() : 0;
+        String pg = c.getProductGroup() != null ? c.getProductGroup().trim() : "";
 
         if ("자동차".equals(ct)) {
             m[A_CNT]++; m[A_PRM] += premium;
@@ -432,8 +470,28 @@ public class StatsController {
             m[G_CNT]++; m[G_PRM] += premium;
         } else if (isr.startsWith("ISR1")) {
             m[L_CNT]++; m[L_FI] += premium; m[L_MO] += monthlyP; m[L_MI] += monthlyIns;
+            // 생보 보종별 초회보험료
+            switch (pg) {
+                case "종신": m[LPT_WHOLE] += premium; break;
+                case "보장": m[LPT_PROTECT] += premium; break;
+                case "CI": m[LPT_CI] += premium; break;
+                case "경영인정기": m[LPT_EXEC] += premium; break;
+                case "정기": m[LPT_TERM] += premium; break;
+                case "연금": m[LPT_ANNUITY] += premium; break;
+                case "연금저축": m[LPT_ANN_SAV] += premium; break;
+                case "변액종신": m[LPT_VAR_WHOLE] += premium; break;
+                case "VUL": m[LPT_VUL] += premium; break;
+                case "VA": m[LPT_VA] += premium; break;
+            }
         } else if (isr.startsWith("ISR2")) {
             m[N_CNT]++; m[N_FI] += premium; m[N_MO] += monthlyP; m[N_MI] += monthlyIns;
+            // 손보 보종별 초회보험료
+            switch (pg) {
+                case "보장": m[NPT_PROTECT] += premium; break;
+                case "연금": m[NPT_ANNUITY] += premium; break;
+                case "재물": m[NPT_PROPERTY] += premium; break;
+                case "저축": m[NPT_SAVINGS] += premium; break;
+            }
         }
     }
 
@@ -446,8 +504,24 @@ public class StatsController {
     private void putMetrics(Map<String, Object> row, long[] m) {
         row.put("lifeCount", m[L_CNT]); row.put("lifeMonthlyPremium", m[L_MO]);
         row.put("lifeFirstPremium", m[L_FI]); row.put("lifeMonthlyInsurance", m[L_MI]);
+        // 생보 보종별 초회보험료
+        row.put("lifeWholeLife", m[LPT_WHOLE]);
+        row.put("lifeProtection", m[LPT_PROTECT]);
+        row.put("lifeCi", m[LPT_CI]);
+        row.put("lifeExecutive", m[LPT_EXEC]);
+        row.put("lifeTerm", m[LPT_TERM]);
+        row.put("lifeAnnuity", m[LPT_ANNUITY]);
+        row.put("lifeAnnuitySavings", m[LPT_ANN_SAV]);
+        row.put("lifeVariableWholeLife", m[LPT_VAR_WHOLE]);
+        row.put("lifeVul", m[LPT_VUL]);
+        row.put("lifeVa", m[LPT_VA]);
         row.put("nonLifeCount", m[N_CNT]); row.put("nonLifeMonthlyPremium", m[N_MO]);
         row.put("nonLifeFirstPremium", m[N_FI]); row.put("nonLifeMonthlyInsurance", m[N_MI]);
+        // 손보 보종별 초회보험료
+        row.put("nonLifeProtection", m[NPT_PROTECT]);
+        row.put("nonLifeAnnuity", m[NPT_ANNUITY]);
+        row.put("nonLifeProperty", m[NPT_PROPERTY]);
+        row.put("nonLifeSavings", m[NPT_SAVINGS]);
         row.put("autoCount", m[A_CNT]); row.put("autoPremium", m[A_PRM]);
         row.put("generalCount", m[G_CNT]); row.put("generalPremium", m[G_PRM]);
     }
@@ -483,7 +557,7 @@ public class StatsController {
     private static class OrgGroup {
         final Set<String> total = new HashSet<>();
         final Set<String> active = new HashSet<>();
-        final long[] metrics = new long[12];
+        final long[] metrics = new long[METRICS_LEN];
     }
 
     /** 계약 + 사원 → 조직별 집계 행 */
@@ -497,7 +571,7 @@ public class StatsController {
         for (Dto0_ContractMaster c : contracts) {
             String empCode = c.getCollectionEmployeeCode();
             if (empCode == null || empCode.isEmpty()) continue;
-            long[] m = contractEmpMap.computeIfAbsent(empCode, k -> new long[12]);
+            long[] m = contractEmpMap.computeIfAbsent(empCode, k -> new long[METRICS_LEN]);
             addContractMetrics(m, c);
         }
 
@@ -505,14 +579,14 @@ public class StatsController {
         if ("FC".equals(orgLevel)) {
             List<Map<String, Object>> rows = new ArrayList<>();
             for (SyClosingEmployeeMaster emp : orgEmployees) {
-                long[] m = contractEmpMap.getOrDefault(emp.getEmployeeCode(), new long[12]);
+                long[] m = contractEmpMap.getOrDefault(emp.getEmployeeCode(), new long[METRICS_LEN]);
                 boolean isActive = contractEmpMap.containsKey(emp.getEmployeeCode());
                 Map<String, Object> row = new LinkedHashMap<>();
-                row.put("buName", emp.getBusinessUnitName());
-                row.put("hqName", emp.getHeadquartersName());
-                row.put("brName", emp.getSubBranchName());
-                row.put("ctName", emp.getName());
-                row.put("tmName", emp.getTeamName());
+                row.put("buName", safe(emp.getBusinessUnitName()));
+                row.put("hqName", safe(emp.getHeadquartersName()));
+                row.put("brName", safe(emp.getSubBranchName()));
+                row.put("ctName", safe(emp.getName()));
+                row.put("tmName", safe(emp.getTeamName()));
                 row.put("storeName", emp.getEmployeeName());
                 row.put("employeeCode", emp.getEmployeeCode());
                 row.put("employeeName", emp.getEmployeeName());
@@ -543,9 +617,8 @@ public class StatsController {
             }
         }
 
-        // orgEmployees(재적)에 없는 계약 사원 → 캐시에서 조직정보 조회 후 해당 조직에 배정
-        // MegaNet은 계약 레코드의 현재 조직정보(수금_직상점포→F_ORG_TopDown)로 그룹핑하므로
-        // 재적 스냅샷에 없는 사원도 현재 조직 기준으로 가동에 포함된다.
+        // orgEmployees(재적)에 없는 계약 사원 → 메트릭만 기존 조직그룹에 배분 (인원수 미포함)
+        // MegaNet F_재적기준은 재적 스냅샷 사원만 인원수에 포함하므로 비스냅샷 사원은 제외
         Set<String> allOrgEmpCodes = new HashSet<>();
         for (OrgGroup g : orgGrouped.values()) {
             allOrgEmpCodes.addAll(g.total);
@@ -553,15 +626,14 @@ public class StatsController {
         for (Map.Entry<String, long[]> entry : contractEmpMap.entrySet()) {
             if (!allOrgEmpCodes.contains(entry.getKey())) {
                 SyClosingEmployeeMaster cachedEmp = closingDataCacheService.getEmployee(entry.getKey());
-                String key;
                 if (cachedEmp != null) {
-                    key = empOrgKey(cachedEmp, orgLevel);
-                } else {
-                    key = "(미분류)";
+                    String key = empOrgKey(cachedEmp, orgLevel);
+                    OrgGroup g = orgGrouped.get(key);
+                    if (g != null) {
+                        addArrays(g.metrics, entry.getValue());
+                    }
                 }
-                OrgGroup g = orgGrouped.computeIfAbsent(key, k -> new OrgGroup());
-                g.active.add(entry.getKey());
-                addArrays(g.metrics, entry.getValue());
+                // cachedEmp==null 또는 key에 해당 그룹 없으면 무시 (미분류 그룹 생성 안 함)
             }
         }
 
@@ -601,6 +673,20 @@ public class StatsController {
     private String str(Map<String, Object> m, String key) {
         Object v = m.get(key);
         return v != null ? v.toString() : "";
+    }
+
+    /** null → 빈문자열 변환 (UI에 "null" 텍스트 표시 방지) */
+    private String safe(String v) {
+        return v != null ? v.trim() : "";
+    }
+
+    /** 해촉기준일자 계산: YYYYMM → 다음달 1일 YYYYMMDD */
+    private String nextMonthFirstDay(String yyyymm) {
+        int y = Integer.parseInt(yyyymm.substring(0, 4));
+        int m = Integer.parseInt(yyyymm.substring(4, 6));
+        m++;
+        if (m > 12) { m = 1; y++; }
+        return String.format("%04d%02d01", y, m);
     }
 
     /** 자연정렬 — 숫자 부분을 수치 비교 (씨제이1본부 < 씨제이2본부 < 씨제이11본부) */

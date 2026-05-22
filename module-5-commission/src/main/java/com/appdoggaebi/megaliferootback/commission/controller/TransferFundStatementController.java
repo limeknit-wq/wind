@@ -136,8 +136,27 @@ public class TransferFundStatementController {
             @RequestParam String partnerCompany) {
         Map<String, Object> response = new LinkedHashMap<>();
         try {
-            List<Map<String, Object>> rows = transferFundSummaryRepository.findInsurerDetail(
-                    performanceMonth, storeCode, partnerCompany);
+            List<PayPolicyNumberCommission> entities = transferFundSummaryRepository.search(
+                    performanceMonth, storeCode, null, null, partnerCompany, null, null, null, null);
+            // category별 초회/유지 수수료 집계 (TreeMap → 알파벳 정렬)
+            Map<String, long[]> grouped = new java.util.TreeMap<>();
+            for (var e : entities) {
+                String cat = e.getCategory();
+                long[] sums = grouped.computeIfAbsent(cat != null ? cat : "", k -> new long[2]);
+                sums[0] += e.getFirstCommission() != null ? e.getFirstCommission() : 0L;
+                sums[1] += e.getMaintenanceCommission() != null ? e.getMaintenanceCommission() : 0L;
+            }
+            List<Map<String, Object>> rows = new java.util.ArrayList<>();
+            for (var entry : grouped.entrySet()) {
+                Map<String, Object> m = new LinkedHashMap<>();
+                m.put("commissionName", entry.getKey());
+                long first = entry.getValue()[0];
+                long maint = entry.getValue()[1];
+                m.put("firstCommission", first);
+                m.put("maintenanceCommission", maint);
+                m.put("total", first + maint);
+                rows.add(m);
+            }
             response.put("result", true);
             response.put("content", rows);
             response.put("totalElements", rows.size());
@@ -160,8 +179,8 @@ public class TransferFundStatementController {
             @RequestParam String partnerCompany) {
         Map<String, Object> response = new LinkedHashMap<>();
         try {
-            List<PayPolicyNumberCommission> entities = transferFundSummaryRepository.findPolicyDetail(
-                    performanceMonth, storeCode, partnerCompany);
+            List<PayPolicyNumberCommission> entities = transferFundSummaryRepository.search(
+                    performanceMonth, storeCode, null, null, partnerCompany, null, null, null, null);
             List<Map<String, Object>> rows = new java.util.ArrayList<>();
             for (var e : entities) {
                 Map<String, Object> m = new LinkedHashMap<>();

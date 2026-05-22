@@ -131,9 +131,11 @@ public class CommissionSummaryService {
                                          String performanceMonth, String storeCode) {
         if (dtos.isEmpty() || performanceMonth == null) return;
 
-        // 기존 3개
-        Map<String, Long> withholdingMap = transferFundSummaryRepository.sumWithholdingTaxByEmployee(performanceMonth, storeCode);
-        Map<String, Long> prevPaymentMap = transferFundSummaryRepository.sumPreviousPaymentByEmployee(performanceMonth, storeCode);
+        // 원천세기공제 + 기지급공제: 1회 쿼리로 통합
+        @SuppressWarnings("unchecked")
+        Map<String, Long>[] exceptionMaps = transferFundSummaryRepository.sumExceptionAmountsByEmployee(performanceMonth, storeCode);
+        Map<String, Long> withholdingMap = exceptionMaps[0];
+        Map<String, Long> prevPaymentMap = exceptionMaps[1];
         Map<String, Long> unrecoveredMap = transferFundSummaryRepository.sumUnrecoveredRefundByEmployee(performanceMonth);
 
         // 신규 5개

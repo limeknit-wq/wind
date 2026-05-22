@@ -208,14 +208,9 @@ public class StatsService {
                 String key = ga.getPartnerCompany() + "|" + ga.getPolicyNumber();
                 merged.putIfAbsent(key, new Dto0_ContractMaster(ga));
             }
-            // 4. DTO 레벨 필터: 원수사 미응답 건 제외
-            // MegaNet은 contractStatusInsurer(계약상태_원수사)가 빈값이면 상세상태 무관하게 전부 제외
-            List<Dto0_ContractMaster> dtoList = merged.values().stream()
-                    .filter(dto -> {
-                        String insurer = dto.getContractStatusInsurer() != null ? dto.getContractStatusInsurer().trim() : "";
-                        return !insurer.isEmpty();
-                    })
-                    .collect(Collectors.toList());
+            // 통계 모듈에서는 contractStatusInsurer 빈값 필터 미적용
+            // (계약현황 모듈에서만 적용 — MegaNet 통계 SP는 전체 계약 포함)
+            List<Dto0_ContractMaster> dtoList = new ArrayList<>(merged.values());
 
             boolean useRecruitForOrg = "2".equals(managementMode);
             enrichDtoList(dtoList, contractDateFrom, useRecruitForOrg);

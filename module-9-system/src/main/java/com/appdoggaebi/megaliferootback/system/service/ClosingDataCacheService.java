@@ -288,6 +288,23 @@ public class ClosingDataCacheService implements ClosingDataProvider {
     }
 
     /**
+     * 특정 월도의 하위 조직 소속 사원 엔티티 목록 — 퇴직자 포함 (DB 조회).
+     * F_재적기준 퇴직일자 기반 필터용 — 퇴직여부='T'인 사원도 포함하여 반환.
+     */
+    public List<SyClosingEmployeeMaster> getOrgEmployeesForMonthIncludeRetired(String storeCode, String performanceMonth, String employeeType) {
+        if (storeCode == null || performanceMonth == null) return Collections.emptyList();
+        Set<String> storeCodes = getOrgStoreCodesForMonth(storeCode, performanceMonth);
+        if (storeCodes.isEmpty()) return Collections.emptyList();
+        List<SyClosingEmployeeMaster> result = closingEmployeeRepository.search(performanceMonth, storeCodes, null, null); // activeOnly=null → 전체
+        if (employeeType != null && !employeeType.isEmpty()) {
+            result = result.stream()
+                    .filter(e -> employeeType.equals(e.getEmployeeType()))
+                    .collect(java.util.stream.Collectors.toList());
+        }
+        return result;
+    }
+
+    /**
      * 월도 범위의 하위 조직 소속 재직 사원 엔티티 목록 (DISTINCT by employeeCode).
      * 복수 월도에 걸친 재적인원 계산용 — 1회 DB 쿼리 후 사원코드 기준 중복 제거.
      * 동일 사원이 여러 월도에 존재하면 마지막 월도의 엔티티(최신 조직정보)를 사용.

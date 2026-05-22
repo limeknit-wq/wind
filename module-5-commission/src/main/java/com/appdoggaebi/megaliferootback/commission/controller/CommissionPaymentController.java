@@ -100,8 +100,9 @@ public class CommissionPaymentController {
         String effectiveHq = (storeCode != null && !storeCode.isBlank() && (headquartersCode == null || headquartersCode.isBlank()))
                 ? storeCode : headquartersCode;
 
-        // 조직필터: 본부코드 IN (BFS 하위 점포코드)
+        // BFS 하위 조직 점포코드 조회 (조직필터)
         Set<String> orgStoreCodes = null;
+        String latestMonth = closingDataCacheService.getLatestMonth();
         if (effectiveHq != null && !effectiveHq.isBlank()) {
             orgStoreCodes = closingDataCacheService.getOrgStoreCodes(effectiveHq);
             log.info("[수수료건별리스트] org={}, storeCodes={}개", effectiveHq, orgStoreCodes.size());
@@ -111,10 +112,10 @@ public class CommissionPaymentController {
         try {
             long t0 = System.currentTimeMillis();
 
-            // QueryDSL로 조회
-            var entities = transferFundSummaryRepository.searchCommissionList(
-                    performanceMonth, orgStoreCodes, insuranceTypeCode, insuranceCompanyCode,
-                    policyNumber, employeeCode);
+            // QueryDSL 통합 search() — headquartersCode=null, partnerCompany=null (건별리스트는 org 서브쿼리 사용)
+            var entities = transferFundSummaryRepository.search(
+                    performanceMonth, null, orgStoreCodes, latestMonth,
+                    null, insuranceTypeCode, insuranceCompanyCode, policyNumber, employeeCode);
             long t1 = System.currentTimeMillis();
 
             // 보험사명 매핑 + 상품명 enrichment
