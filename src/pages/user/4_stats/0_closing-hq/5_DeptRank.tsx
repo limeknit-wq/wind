@@ -215,47 +215,47 @@ const METRIC_COLUMNS = [
   {
     key: 'totalGroup', label: '생손보 장기업적',
     children: [
-      { key: 'totalCount', label: '건수', width: 50, align: 'right' as const },
-      { key: 'totalMonthlyPremium', label: '월납화보험료', width: 90, align: 'right' as const },
-      { key: 'totalFirstPremium', label: '초회보험료', width: 90, align: 'right' as const },
-      { key: 'totalOrigPremium', label: '보험료', width: 90, align: 'right' as const },
-      { key: 'totalConverted', label: '환산', width: 90, align: 'right' as const },
+      { key: 'totalCount', label: '건수', width: 40, align: 'right' as const },
+      { key: 'totalMonthlyPremium', label: '월납화보험료', width: 75, align: 'right' as const },
+      { key: 'totalFirstPremium', label: '초회보험료', width: 75, align: 'right' as const },
+      { key: 'totalOrigPremium', label: '보험료', width: 75, align: 'right' as const },
+      { key: 'totalConverted', label: '환산', width: 60, align: 'right' as const },
     ],
   },
   {
     key: 'life', label: '생보업적',
     children: [
-      { key: 'lifeCount', label: '건수', width: 50, align: 'right' as const },
-      { key: 'lifeMonthlyPremium', label: '월납화보험료', width: 90, align: 'right' as const },
-      { key: 'lifeFirstPremium', label: '초회보험료', width: 90, align: 'right' as const },
-      { key: 'lifeMonthlyInsurance', label: '월납보험료', width: 90, align: 'right' as const },
-      { key: 'lifeConverted', label: '환산', width: 90, align: 'right' as const },
+      { key: 'lifeCount', label: '건수', width: 40, align: 'right' as const },
+      { key: 'lifeMonthlyPremium', label: '월납화보험료', width: 75, align: 'right' as const },
+      { key: 'lifeFirstPremium', label: '초회보험료', width: 75, align: 'right' as const },
+      { key: 'lifeMonthlyInsurance', label: '월납보험료', width: 75, align: 'right' as const },
+      { key: 'lifeConverted', label: '환산', width: 60, align: 'right' as const },
     ],
   },
   {
     key: 'nonLife', label: '손보(장기)업적',
     children: [
-      { key: 'nonLifeCount', label: '건수', width: 50, align: 'right' as const },
-      { key: 'nonLifeMonthlyPremium', label: '월납화보험료', width: 90, align: 'right' as const },
-      { key: 'nonLifeFirstPremium', label: '초회보험료', width: 90, align: 'right' as const },
-      { key: 'nonLifeMonthlyInsurance', label: '월납보험료', width: 90, align: 'right' as const },
-      { key: 'nonLifeConverted', label: '환산', width: 90, align: 'right' as const },
+      { key: 'nonLifeCount', label: '건수', width: 40, align: 'right' as const },
+      { key: 'nonLifeMonthlyPremium', label: '월납화보험료', width: 75, align: 'right' as const },
+      { key: 'nonLifeFirstPremium', label: '초회보험료', width: 75, align: 'right' as const },
+      { key: 'nonLifeMonthlyInsurance', label: '월납보험료', width: 75, align: 'right' as const },
+      { key: 'nonLifeConverted', label: '환산', width: 60, align: 'right' as const },
     ],
   },
   {
     key: 'auto', label: '자동차',
     children: [
-      { key: 'autoCount', label: '건수', width: 50, align: 'right' as const },
-      { key: 'autoMonthlyPremium', label: '월납화보험료', width: 90, align: 'right' as const },
-      { key: 'autoFirstPremium', label: '초회보험료', width: 90, align: 'right' as const },
+      { key: 'autoCount', label: '건수', width: 40, align: 'right' as const },
+      { key: 'autoMonthlyPremium', label: '월납화보험료', width: 75, align: 'right' as const },
+      { key: 'autoFirstPremium', label: '초회보험료', width: 75, align: 'right' as const },
     ],
   },
   {
     key: 'general', label: '일반',
     children: [
-      { key: 'generalCount', label: '건수', width: 50, align: 'right' as const },
-      { key: 'generalMonthlyPremium', label: '월납화보험료', width: 90, align: 'right' as const },
-      { key: 'generalFirstPremium', label: '초회보험료', width: 90, align: 'right' as const },
+      { key: 'generalCount', label: '건수', width: 40, align: 'right' as const },
+      { key: 'generalMonthlyPremium', label: '월납화보험료', width: 75, align: 'right' as const },
+      { key: 'generalFirstPremium', label: '초회보험료', width: 75, align: 'right' as const },
     ],
   },
 ];
@@ -263,20 +263,20 @@ const METRIC_COLUMNS = [
 /** 조회구분에 따라 표시할 조직 컬럼 결정 */
 function buildOrgColumns(queryType: string) {
   const cols: { key: string; label: string; width: number }[] = [
-    { key: 'rank', label: '순위', width: 50 },
+    { key: 'rank', label: '순위', width: 35 },
   ];
-  cols.push({ key: 'businessUnit', label: '사업단', width: 80 });
+  cols.push({ key: 'businessUnit', label: '사업단', width: 70 });
   if (['본부', '지점', '센터', '팀', '사원'].includes(queryType))
-    cols.push({ key: 'headquarters', label: '본부', width: 80 });
+    cols.push({ key: 'headquarters', label: '본부', width: 70 });
   if (['지점', '센터', '팀', '사원'].includes(queryType))
-    cols.push({ key: 'branch', label: '지점', width: 80 });
+    cols.push({ key: 'branch', label: '지점', width: 70 });
   if (['센터', '팀', '사원'].includes(queryType))
-    cols.push({ key: 'center', label: '센터(팀)', width: 80 });
+    cols.push({ key: 'center', label: '센터(팀)', width: 70 });
   if (['팀', '사원'].includes(queryType))
-    cols.push({ key: 'team', label: '팀', width: 80 });
+    cols.push({ key: 'team', label: '팀', width: 70 });
   if (queryType === '사원') {
-    cols.push({ key: 'employeeCode', label: '사원코드', width: 80 });
-    cols.push({ key: 'employeeName', label: '사원명', width: 80 });
+    cols.push({ key: 'employeeCode', label: '사원코드', width: 65 });
+    cols.push({ key: 'employeeName', label: '사원명', width: 65 });
   }
   return cols;
 }
