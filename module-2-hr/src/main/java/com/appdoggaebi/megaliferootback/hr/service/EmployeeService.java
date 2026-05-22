@@ -57,23 +57,10 @@ public class EmployeeService {
                                                  String closedOrgInclude, Pageable pageable) {
         ResponseEmployeePage response = new ResponseEmployeePage();
         try {
-            // 조직필터 처리: storeCode → BFS 하위 조직 코드 Set
+            // 조직필터 처리: storeCode → BFS 하위 조직 코드 Set (항상 하위 포함)
             Set<String> orgCodes = null;
             if (storeCode != null && !storeCode.isEmpty()) {
-                boolean hasFilters = (employeeName != null && !employeeName.isEmpty())
-                        || (employeeCode != null && !employeeCode.isEmpty())
-                        || (employmentType != null && !employmentType.isEmpty())
-                        || (rankCode != null && !rankCode.isEmpty())
-                        || (positionCode != null && !positionCode.isEmpty())
-                        || (uniqueNumber != null && !uniqueNumber.isEmpty())
-                        || (dateFrom != null && !dateFrom.isEmpty())
-                        || (dateTo != null && !dateTo.isEmpty());
-                if (!hasFilters) {
-                    // 트리 클릭: 자기 자신만 orgCodes에 넣어서 directStore/storeCode 양쪽 검색
-                    orgCodes = Set.of(storeCode);
-                } else {
-                    orgCodes = organizationService.getOrgStoreCodes(storeCode);
-                }
+                orgCodes = organizationService.getOrgStoreCodes(storeCode);
             }
 
             String dateField = "resignation".equals(dateType) ? "resignDate" : "joinDate";

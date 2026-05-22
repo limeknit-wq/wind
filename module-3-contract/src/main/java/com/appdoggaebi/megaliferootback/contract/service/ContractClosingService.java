@@ -103,8 +103,7 @@ public class ContractClosingService {
             String contractorName,
             String insuredName,
             String storeCode,
-            String managementMode,
-            String closingType) {
+            String managementMode) {
 
         long s0 = System.currentTimeMillis();
         // 조직필터: BFS로 하위 점포코드만 수집 (사원코드 수집 불필요)
@@ -117,12 +116,9 @@ public class ContractClosingService {
         long s1 = System.currentTimeMillis();
         log.info("[PERF] getOrgStoreCodes: {}ms, {}개 점포 (캐시BFS)", s1 - s0, orgStoreCodes != null ? orgStoreCodes.size() : 0);
 
-        // closingType(마감구분) — null이면 기본값 "정산"
-        String receptionStatus = StringUtils.hasText(closingType) ? closingType : "정산";
-
         // 신계약마스터 조회 — 서브쿼리 1회, chunk 불필요
         List<NewContractMaster> result = newContractMasterQdslRepository.search(
-                receptionStatus, contractDateFrom, contractDateTo,
+                "정산", contractDateFrom, contractDateTo,
                 insuranceCompanyCode, insuranceTypeCode, contractType,
                 policyNumber, contractorName, insuredName,
                 orgStoreCodes, latestMonth);
@@ -159,7 +155,6 @@ public class ContractClosingService {
             String insuredName,
             String storeCode,
             String managementMode,
-            String closingType,
             Pageable pageable) {
 
         ResponseContractMasterPage response = new ResponseContractMasterPage();
@@ -171,7 +166,7 @@ public class ContractClosingService {
                     recruitEmployeeCode, collectionEmployeeCode,
                     contractType, insuranceTypeCode,
                     policyNumber, contractorName, insuredName,
-                    storeCode, managementMode, closingType);
+                    storeCode, managementMode);
             long t1 = System.currentTimeMillis();
             log.info("[PERF] searchNewContractClosingAll: {}ms, {}건", t1 - t0, allResults.size());
 

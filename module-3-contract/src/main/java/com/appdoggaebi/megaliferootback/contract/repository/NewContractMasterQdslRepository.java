@@ -61,12 +61,30 @@ public class NewContractMasterQdslRepository {
                 .and(contractorNameLike(contractorName))
                 .and(insuredNameLike(insuredName));
 
-        // 조직 필터: 서브쿼리로 1회 처리
+        // 조직 필터: 서브쿼리 — MSSQL IN절 2100 파라미터 제한 대응 (2000개씩 chunk)
         if (orgStoreCodes != null && !orgStoreCodes.isEmpty()) {
-            base.and(newContractMaster.recruitEmployeeCode.in(
-                    JPAExpressions.select(syClosingEmployeeMaster.employeeCode)
-                            .from(syClosingEmployeeMaster)
-                            .where(syClosingEmployeeMaster.performanceMonth.eq(latestMonth).and(syClosingEmployeeMaster.directStoreCode.in(orgStoreCodes)))));
+            List<String> storeList = new ArrayList<>(orgStoreCodes);
+            int chunkSize = 2000;
+            if (storeList.size() <= chunkSize) {
+                // 2000개 이하면 1회 서브쿼리
+                base.and(newContractMaster.recruitEmployeeCode.in(
+                        JPAExpressions.select(syClosingEmployeeMaster.employeeCode)
+                                .from(syClosingEmployeeMaster)
+                                .where(syClosingEmployeeMaster.performanceMonth.eq(latestMonth)
+                                        .and(syClosingEmployeeMaster.directStoreCode.in(storeList)))));
+            } else {
+                // 2000개 초과면 chunk별 서브쿼리 OR 결합
+                BooleanBuilder orgFilter = new BooleanBuilder();
+                for (int i = 0; i < storeList.size(); i += chunkSize) {
+                    List<String> chunk = storeList.subList(i, Math.min(i + chunkSize, storeList.size()));
+                    orgFilter.or(newContractMaster.recruitEmployeeCode.in(
+                            JPAExpressions.select(syClosingEmployeeMaster.employeeCode)
+                                    .from(syClosingEmployeeMaster)
+                                    .where(syClosingEmployeeMaster.performanceMonth.eq(latestMonth)
+                                            .and(syClosingEmployeeMaster.directStoreCode.in(chunk)))));
+                }
+                base.and(orgFilter);
+            }
         }
 
         long t0 = System.currentTimeMillis();

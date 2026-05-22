@@ -298,7 +298,7 @@ SAZ 바이너리 바디의 파라미터를 수정하여 다른 조건으로 테�
 - **올바른 테이블**: `리스크_보험사VOC민원` (RiskInsuranceCompanyVOCComplaint) — PK=접수번호, 관련사원코드=M4xxxxx
 - **구형 테이블**: `리스크_보험사민원` (RiskInsuranceCompanyComplaint) — 사용 금지, 사원코드 옛 포맷
 - VOC 비매칭 탭: `unmatchedOnly=true` → 매칭여부='N' 필터, org 필터 skip (관련사원 미지정)
-- SAZ storeCode: `0000000010` (메가라이프 root) — `0000000009` 아님
+- SAZ storeCode: `0000000010` (메가라이프, 사업단 최상위) — `0000000009` 아님
 
 ### OrgFilterService 직상점포 병행 검색
 - `resolveEmployeeCodesByStoreCode()`에서 점포코드 + 직상점포 양쪽 검색 필수

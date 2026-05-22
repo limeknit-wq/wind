@@ -255,11 +255,13 @@ public class CommissionPaymentService {
             long t2 = System.currentTimeMillis();
             log.info("[PERF-DETAIL-STD] merge후: {}ms, FC={}건", t2 - t1, dtos.size());
 
-            // 5) 사원명/조직명/관리자명/공유율 enrichment
+            // 5) 사원명/조직명/관리자명/수금사원/공유율/보험사구분 enrichment
             enrichDetailEmployeeNames(dtos);
             if (!StringUtils.hasText(commissionType)) {
                 enrichManagerNames(dtos);
             }
+            enrichCollectionEmployeeNames(dtos);
+            enrichInsurerType(dtos);
             enrichShareRate(dtos);
 
             long t3 = System.currentTimeMillis();
@@ -387,9 +389,11 @@ public class CommissionPaymentService {
             // FC행 + 관리자OV 합치기
             List<Dto1_CommissionDetailEmployee> dtos = mergeManagerOvIntoFcRows(all);
 
-            // 사원명/조직명/관리자명/공유율 enrichment
+            // 사원명/조직명/관리자명/수금사원/공유율/보험사구분 enrichment
             enrichDetailEmployeeNames(dtos);
             enrichManagerNames(dtos);
+            enrichCollectionEmployeeNames(dtos);
+            enrichInsurerType(dtos);
             enrichShareRate(dtos);
 
             int totalElements = dtos.size();
@@ -473,5 +477,38 @@ public class CommissionPaymentService {
             }
         }
         log.info("[PERF-SHARE] 전체조회: {}ms, 공유율{}건, DTO{}건", st1 - st0, shareMap.size(), dtos.size());
+    }
+
+    /**
+     * 수금사원 enrichment — 수금사원코드로 사원명/조직명 조회 (인메모리 캐시)
+     */
+    private void enrichCollectionEmployeeNames(List<Dto1_CommissionDetailEmployee> dtos) {
+        if (dtos.isEmpty()) return;
+        for (Dto1_CommissionDetailEmployee dto : dtos) {
+            if (dto.getCollectionEmployeeCode() == null || dto.getCollectionEmployeeCode().isEmpty()) continue;
+            SyClosingEmployeeMaster emp = closingDataCacheService.getEmployee(dto.getCollectionEmployeeCode());
+            if (emp != null) {
+                dto.setCollectionEmployeeName(emp.getEmployeeName());
+                dto.setCollectionHeadquartersName(emp.getBusinessUnitName());
+                dto.setCollectionBranchName(emp.getHeadquartersName());
+                dto.setCollectionSubBranchName(emp.getSubBranchName());
+                dto.setCollectionCenterName(emp.getName());
+                dto.setCollectionTeamName(emp.getTeamName());
+            }
+        }
+    }
+
+    /**
+     * 보험사구분 enrichment — 제휴사코드 접두사로 생보/손보 구분
+     */
+    private void enrichInsurerType(List<Dto1_CommissionDetailEmployee> dtos) {
+        if (dtos.isEmpty()) return;
+        for (Dto1_CommissionDetailEmployee dto : dtos) {
+            String pc = dto.getPartnerCompany();
+            if (pc != null) {
+                if (pc.startsWith("ISR1")) dto.setInsurerType("생보");
+                else if (pc.startsWith("ISR2")) dto.setInsurerType("손보");
+            }
+        }
     }
 }

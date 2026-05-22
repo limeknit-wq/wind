@@ -588,14 +588,38 @@ public class StatsController {
             rows.add(row);
         }
 
-        rows.sort(Comparator.comparing((Map<String, Object> r) -> str(r, "buName"))
-                .thenComparing(r -> str(r, "hqName"))
-                .thenComparing(r -> str(r, "storeName")));
+        rows.sort((a, b) -> {
+            int c = naturalCompare(str(a, "buName"), str(b, "buName"));
+            if (c != 0) return c;
+            c = naturalCompare(str(a, "hqName"), str(b, "hqName"));
+            if (c != 0) return c;
+            return naturalCompare(str(a, "storeName"), str(b, "storeName"));
+        });
         return rows;
     }
 
     private String str(Map<String, Object> m, String key) {
         Object v = m.get(key);
         return v != null ? v.toString() : "";
+    }
+
+    /** 자연정렬 — 숫자 부분을 수치 비교 (씨제이1본부 < 씨제이2본부 < 씨제이11본부) */
+    private int naturalCompare(String a, String b) {
+        if (a == null) a = "";
+        if (b == null) b = "";
+        int i = 0, j = 0;
+        while (i < a.length() && j < b.length()) {
+            char ca = a.charAt(i), cb = b.charAt(j);
+            if (Character.isDigit(ca) && Character.isDigit(cb)) {
+                long numA = 0, numB = 0;
+                while (i < a.length() && Character.isDigit(a.charAt(i))) { numA = numA * 10 + (a.charAt(i) - '0'); i++; }
+                while (j < b.length() && Character.isDigit(b.charAt(j))) { numB = numB * 10 + (b.charAt(j) - '0'); j++; }
+                if (numA != numB) return Long.compare(numA, numB);
+            } else {
+                if (ca != cb) return Character.compare(ca, cb);
+                i++; j++;
+            }
+        }
+        return Integer.compare(a.length(), b.length());
     }
 }

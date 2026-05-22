@@ -72,15 +72,36 @@ public class CommissionExceptionController {
             row.put("category", "수입");
             row.put("serialNumber", i.getSerialNumber());
             row.put("performanceMonth", i.getPerformanceMonth());
-            row.put("employeeCode", i.getCollectionEmployee());
             row.put("exceptionType", i.getExceptionType());
+            row.put("employeeCode", i.getCollectionEmployee());
+            // 수금사원명 enrichment
+            var collEmp = closingDataCacheService.getEmployee(i.getCollectionEmployee());
+            row.put("employeeName", collEmp != null ? collEmp.getEmployeeName() : null);
+            // 사업단장 enrichment
+            row.put("branchManagerCode", i.getBranchManagerCode());
+            var mgrEmp = closingDataCacheService.getEmployee(i.getBranchManagerCode());
+            row.put("branchManagerName", mgrEmp != null ? mgrEmp.getEmployeeName() : null);
             row.put("amount", i.getPaymentAmount());
             row.put("deductionAmount", i.getDeductionAmount());
+            row.put("taxBaseYn", i.getTaxBaseYn());
+            row.put("previousPaymentDeductionYn", i.getPreviousPaymentDeductionYn());
+            row.put("withholdingTaxDeductionYn", i.getWithholdingTaxDeductionYn());
             row.put("paymentDeductionItem", i.getPaymentDeductionItem());
-            row.put("insuranceCompanyName", i.getInsuranceCompanyName());
-            row.put("insuranceCompanyCode", i.getInsuranceCompanyCode());
-            row.put("policyNumber", i.getPolicyNumber());
             row.put("remarks", i.getRemarks());
+            row.put("directReflection", i.getDirectReflection());
+            row.put("contributionReflectionYn", i.getContributionReflectionYn());
+            row.put("policyYn", i.getPolicyYn());
+            row.put("policyNumber", i.getPolicyNumber());
+            row.put("insuranceCompanyName", i.getInsuranceCompanyName());
+            // 조직명 enrichment (코드 → 이름)
+            row.put("headquartersName", closingDataCacheService.getStoreName(i.getHeadquartersCode()));
+            row.put("branchName", closingDataCacheService.getStoreName(i.getBranchCode()));
+            row.put("subBranchName", closingDataCacheService.getStoreName(i.getSubBranchCode()));
+            row.put("teamName", closingDataCacheService.getStoreName(i.getTeamCode()));
+            // 등록사원 enrichment
+            var regEmp = closingDataCacheService.getEmployee(i.getRegisterEmployeeCode());
+            row.put("registerEmployeeName", regEmp != null ? regEmp.getEmployeeName() : i.getRegisterEmployeeCode());
+            row.put("registerDate", i.getRegisterDate());
             results.add(row);
         }
 

@@ -182,7 +182,7 @@ public class ClosingDataCacheService implements ClosingDataProvider {
      */
     @Override
     public Set<String> getOrgEmployeeCodes(String storeCode, boolean includeRetired) {
-        // 루트 조직이면 활성 점포 BFS 결과 사용 (비활성 점포 소속 퇴직자는 계약이 수금이관됨)
+        // 메가라이프(사업단 최상위)이면 활성 점포 BFS 결과 사용 (비활성 점포 소속 퇴직자는 계약이 수금이관됨)
         Set<String> descendants = getOrgStoreCodes(storeCode);
         Set<String> result = new HashSet<>();
         for (String sc : descendants) {
@@ -200,10 +200,10 @@ public class ClosingDataCacheService implements ClosingDataProvider {
         return result;
     }
 
-    /** 루트 조직 여부 (메가라이프 최상위) */
-    private boolean isRootStore(String storeCode) {
+    /** 메가라이프(사업단 최상위) 여부 — 점포 미배정 사원 포함 등 특수 처리용 */
+    private boolean isMegalife(String storeCode) {
         if (storeCode == null) return false;
-        // 0000000010 = 메가라이프 루트, 0000000009 = 구 루트
+        // 0000000010 = 메가라이프, 0000000009 = 비즈앤파트너스
         return "0000000010".equals(storeCode) || "0000000009".equals(storeCode);
     }
 
@@ -326,7 +326,7 @@ public class ClosingDataCacheService implements ClosingDataProvider {
                 .searchEmployeeCodesByDirectStore(performanceMonth, descendants, includeRetired ? null : true);
         Set<String> result = new HashSet<>(empCodeList);
         // directStoreCode가 빈값인 사원 포함 (점포 미배정 상태지만 해당 월도에 존재하는 사원)
-        // 루트 조직(0000000010) 조회 시에만 적용 — 하위 조직 조회 시에는 소속 불명이므로 제외
+        // 메가라이프(0000000010) 조회 시에만 적용 — 하위 조직 조회 시에는 소속 불명이므로 제외
         if ("0000000010".equals(storeCode)) {
             List<String> unassigned = closingEmployeeRepository
                     .searchEmployeeCodesWithEmptyDirectStore(performanceMonth, includeRetired ? null : true);
@@ -360,7 +360,7 @@ public class ClosingDataCacheService implements ClosingDataProvider {
                 .searchEmployeeCodesByDirectStoreRange(monthFrom, monthTo, allDescendants, includeRetired ? null : true);
         result.addAll(dbCodes);
 
-        // 루트 조직이면 점포 미배정 사원도 포함
+        // 메가라이프(사업단 최상위)이면 점포 미배정 사원도 포함
         if ("0000000010".equals(storeCode)) {
             List<String> unassigned = closingEmployeeRepository
                     .searchEmployeeCodesWithEmptyDirectStoreRange(monthFrom, monthTo, includeRetired ? null : true);

@@ -1,5 +1,6 @@
 package com.appdoggaebi.megaliferootback.commission.repository;
 
+import com.appdoggaebi.megaliferootback.commission.domain.entity.PayPolicyNumberCommission;
 import com.querydsl.core.Tuple;
 import com.querydsl.core.types.dsl.NumberExpression;
 import com.querydsl.jpa.impl.JPAQueryFactory;
@@ -111,6 +112,91 @@ public class TransferFundSummaryQdslRepository {
                         payCommissionException2.previousPaymentDeductionYn.eq("Y"))
                 .fetchOne();
         return result != null ? result : 0L;
+    }
+
+    // ── 수수료 명세표 (패널 2): 보험사+분류별 집계 ──
+
+    /**
+     * 수수료 명세표 — 보험사+상세구분별 건수/보험료/환산/수수료 집계
+     * GROUP BY partnerCompany, detailType
+     */
+    public List<Map<String, Object>> findSpecTable(String performanceMonth, String storeCode) {
+        var q = payPolicyNumberCommission;
+        List<Tuple> rows = queryFactory
+                .select(q.partnerCompany, q.detailType,
+                        q.policyNumber.countDistinct(),
+                        q.premium.coalesce(0L).sum(),
+                        q.convertedPremium.coalesce(0L).sum(),
+                        q.firstCommission.coalesce(0L).sum().add(q.maintenanceCommission.coalesce(0L).sum()))
+                .from(q)
+                .where(q.performanceMonth.eq(performanceMonth),
+                        q.headquartersCode.eq(storeCode))
+                .groupBy(q.partnerCompany, q.detailType)
+                .orderBy(q.partnerCompany.asc(), q.detailType.asc())
+                .fetch();
+
+        List<Map<String, Object>> result = new ArrayList<>();
+        for (Tuple t : rows) {
+            Map<String, Object> m = new LinkedHashMap<>();
+            String pc = t.get(q.partnerCompany);
+            m.put("partnerCompany", pc);
+            m.put("insurerType", pc != null && pc.startsWith("ISR1") ? "생보" : "손보");
+            m.put("detailType", t.get(q.detailType));
+            m.put("count", t.get(2, Long.class));
+            m.put("premium", t.get(3, Long.class));
+            m.put("convertedPremium", t.get(4, Long.class));
+            m.put("commission", t.get(5, Long.class));
+            result.add(m);
+        }
+        return result;
+    }
+
+    // ── 보험사 급여 상세 (패널 3): 선택 보험사의 수수료 구분별 집계 ──
+
+    /**
+     * 보험사 급여 상세 — 구분(category)별 초회/유지 수수료 집계
+     */
+    public List<Map<String, Object>> findInsurerDetail(String performanceMonth, String storeCode, String partnerCompany) {
+        var q = payPolicyNumberCommission;
+        List<Tuple> rows = queryFactory
+                .select(q.category,
+                        q.firstCommission.coalesce(0L).sum(),
+                        q.maintenanceCommission.coalesce(0L).sum())
+                .from(q)
+                .where(q.performanceMonth.eq(performanceMonth),
+                        q.headquartersCode.eq(storeCode),
+                        q.partnerCompany.eq(partnerCompany))
+                .groupBy(q.category)
+                .orderBy(q.category.asc())
+                .fetch();
+
+        List<Map<String, Object>> result = new ArrayList<>();
+        for (Tuple t : rows) {
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("commissionName", t.get(q.category));
+            long first = t.get(1, Long.class) != null ? t.get(1, Long.class) : 0L;
+            long maint = t.get(2, Long.class) != null ? t.get(2, Long.class) : 0L;
+            m.put("firstCommission", first);
+            m.put("maintenanceCommission", maint);
+            m.put("total", first + maint);
+            result.add(m);
+        }
+        return result;
+    }
+
+    // ── 수수료 명세 상세 (패널 4): 선택 보험사의 개별 계약 내역 ──
+
+    /**
+     * 수수료 명세 상세 — 보험사별 개별 계약 내역 (raw rows)
+     */
+    public List<PayPolicyNumberCommission> findPolicyDetail(String performanceMonth, String storeCode, String partnerCompany) {
+        var q = payPolicyNumberCommission;
+        return queryFactory.selectFrom(q)
+                .where(q.performanceMonth.eq(performanceMonth),
+                        q.headquartersCode.eq(storeCode),
+                        q.partnerCompany.eq(partnerCompany))
+                .orderBy(q.policyNumber.asc(), q.paymentInstallment.asc())
+                .fetch();
     }
 
     /**

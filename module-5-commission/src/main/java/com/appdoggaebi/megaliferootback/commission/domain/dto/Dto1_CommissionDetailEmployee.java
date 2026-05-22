@@ -73,15 +73,27 @@ public class Dto1_CommissionDetailEmployee {
     private Long recruiterOvAmount;          // 관리자행(수수료명 contains '유치').paymentAmount (지급액)
     private BigDecimal recruiterOvRate;      // 관리자행(수수료명 contains '유치').paymentRate (지급율)
 
+    // 모집사원 enrichment (SyClosingEmployeeMaster 기반)
     private String employeeName;             // 사원명 | SyClosingEmployeeMaster.employeeName
     private String positionName;             // 직급 | SyClosingEmployeeMaster.positionGradeName
     private String employmentStatus;         // 재직구분 | SyClosingEmployeeMaster.resignedYn → 재직/퇴직
-    private String headquartersName;         // 사업단명 | SyClosingEmployeeMaster.headquartersName
-    private String branchName;               // 본부명 | SyClosingEmployeeMaster.subBranchName
+    private String headquartersName;         // 사업단명 | SyClosingEmployeeMaster.businessUnitName
+    private String branchName;               // 본부명 | SyClosingEmployeeMaster.headquartersName
     private String subBranchName;            // 지점명 | SyClosingEmployeeMaster.subBranchName
     private String centerName;               // 센터(팀)명 | SyClosingEmployeeMaster.name
     private String teamName;                 // 팀명 | SyClosingEmployeeMaster.teamName
     private String shareRate;                // 공유율 | CommissionShareHolder.shareRate
+
+    // 수금사원 enrichment (SyClosingEmployeeMaster 기반)
+    private String collectionEmployeeName;   // 수금사원명
+    private String collectionHeadquartersName; // 수금사업단명
+    private String collectionBranchName;     // 수금본부명
+    private String collectionSubBranchName;  // 수금지점명
+    private String collectionCenterName;     // 수금센터(팀)명
+    private String collectionTeamName;       // 수금팀명
+
+    // 보험사구분 (제휴사코드 기반 파생)
+    private String insurerType;              // 생보/손보 (partnerCompany 접두사 ISR1=생보, ISR2=손보)
 
     public Dto1_CommissionDetailEmployee(CommissionDetailEmployee entity) {
         this.performanceMonth = entity.getPerformanceMonth();
