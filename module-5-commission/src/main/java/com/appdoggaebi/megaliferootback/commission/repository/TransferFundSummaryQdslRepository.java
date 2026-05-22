@@ -50,10 +50,23 @@ public class TransferFundSummaryQdslRepository {
             String partnerCompany,
             String insuranceTypeCode, String insuranceCompanyCode,
             String policyNumber, String employeeCode) {
+        return search(performanceMonth, headquartersCode, orgStoreCode,
+                partnerCompany, insuranceTypeCode, insuranceCompanyCode, policyNumber, employeeCode, null);
+    }
+
+    public List<PayPolicyNumberCommission> search(
+            String performanceMonth,
+            String headquartersCode,
+            String orgStoreCode,
+            String partnerCompany,
+            String insuranceTypeCode, String insuranceCompanyCode,
+            String policyNumber, String employeeCode,
+            String commissionName) {
 
         return queryFactory.selectFrom(payPolicyNumberCommission)
                 .where(buildWhere(performanceMonth, headquartersCode, orgStoreCode,
-                        partnerCompany, insuranceTypeCode, insuranceCompanyCode, policyNumber, employeeCode))
+                        partnerCompany, insuranceTypeCode, insuranceCompanyCode, policyNumber, employeeCode,
+                        commissionName))
                 .orderBy(payPolicyNumberCommission.employeeCode.asc(), payPolicyNumberCommission.policyNumber.asc())
                 .fetch();
     }
@@ -67,7 +80,8 @@ public class TransferFundSummaryQdslRepository {
             String orgStoreCode,
             String partnerCompany,
             String insuranceTypeCode, String insuranceCompanyCode,
-            String policyNumber, String employeeCode) {
+            String policyNumber, String employeeCode,
+            String commissionName) {
 
         var q = payPolicyNumberCommission;
         return queryFactory
@@ -80,7 +94,8 @@ public class TransferFundSummaryQdslRepository {
                         q.insuranceType)
                 .from(q)
                 .where(buildWhere(performanceMonth, headquartersCode, orgStoreCode,
-                        partnerCompany, insuranceTypeCode, insuranceCompanyCode, policyNumber, employeeCode))
+                        partnerCompany, insuranceTypeCode, insuranceCompanyCode, policyNumber, employeeCode,
+                        commissionName))
                 .orderBy(q.employeeCode.asc(), q.policyNumber.asc())
                 .fetch();
     }
@@ -90,7 +105,8 @@ public class TransferFundSummaryQdslRepository {
             String performanceMonth, String headquartersCode,
             String orgStoreCode,
             String partnerCompany, String insuranceTypeCode, String insuranceCompanyCode,
-            String policyNumber, String employeeCode) {
+            String policyNumber, String employeeCode,
+            String commissionName) {
         return new BooleanBuilder()
                 .and(payPolicyNumberCommission.performanceMonth.eq(performanceMonth))
                 .and(checkHeadquartersCode(headquartersCode))
@@ -99,7 +115,8 @@ public class TransferFundSummaryQdslRepository {
                 .and(checkInsuranceCompanyCode(insuranceCompanyCode))
                 .and(checkInsuranceType(insuranceCompanyCode, insuranceTypeCode))
                 .and(checkPolicyNumber(policyNumber))
-                .and(checkEmployeeCode(employeeCode));
+                .and(checkEmployeeCode(employeeCode))
+                .and(checkCommissionName(commissionName));
     }
 
     /**
@@ -405,5 +422,11 @@ public class TransferFundSummaryQdslRepository {
         if (employeeCode == null || employeeCode.isBlank()) return null;
         return payPolicyNumberCommission.employeeCode.eq(employeeCode)
                 .or(payPolicyNumberCommission.collectionEmployeeCode.eq(employeeCode));
+    }
+
+    /** 조회구분(구분) 필터: 정상/예외/시책제외 — "전체"이면 필터 없음 */
+    private BooleanExpression checkCommissionName(String commissionName) {
+        if (commissionName == null || commissionName.isBlank() || "전체".equals(commissionName)) return null;
+        return payPolicyNumberCommission.category.eq(commissionName);
     }
 }

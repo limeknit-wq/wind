@@ -95,7 +95,8 @@ public class CommissionPaymentController {
             @RequestParam(required = false) String insuranceTypeCode,
             @RequestParam(required = false) String insuranceCompanyCode,
             @RequestParam(required = false) String policyNumber,
-            @RequestParam(required = false) String employeeCode) {
+            @RequestParam(required = false) String employeeCode,
+            @RequestParam(required = false) String commissionName) {
 
         String effectiveHq = (storeCode != null && !storeCode.isBlank() && (headquartersCode == null || headquartersCode.isBlank()))
                 ? storeCode : headquartersCode;
@@ -137,7 +138,8 @@ public class CommissionPaymentController {
             // Tuple 프로젝션 — 사업단 본부코드 eq + Entity 하이드레이션 제거
             var tuples = transferFundSummaryRepository.searchTuples(
                     performanceMonth, buCode, null,
-                    null, insuranceTypeCode, insuranceCompanyCode, policyNumber, employeeCode);
+                    null, insuranceTypeCode, insuranceCompanyCode, policyNumber, employeeCode,
+                    commissionName);
             long t1 = System.currentTimeMillis();
 
             // 하위 조직 필터: 사원코드 기반 후처리 (테이블에 하위 조직코드 없음)
