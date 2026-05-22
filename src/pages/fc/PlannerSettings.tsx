@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { PlannerTopBar, FcModal, FcSelect } from '../../components/fc';
 
 /* ── Types ── */
@@ -56,7 +56,9 @@ const PAYMENT_ITEMS: PaymentItem[] = [
 /* ── Component ── */
 export default function PlannerSettings() {
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState<SettingsTab>('프로필 관리');
+  const location = useLocation();
+  const initialTab = (location.state as { tab?: SettingsTab } | null)?.tab ?? '프로필 관리';
+  const [activeTab, setActiveTab] = useState<SettingsTab>(initialTab);
 
   /* 프로필 관리 state */
   const [profileForm, setProfileForm] = useState<ProfileForm>({
@@ -259,7 +261,7 @@ export default function PlannerSettings() {
                 </div>
                 <div className="fcst-balance-amount">250,000 원</div>
                 <div className="fcst-balance-actions">
-                  <button className="fcst-btn-charge" type="button">
+                  <button className="fcst-btn-charge" type="button" onClick={() => navigate('/planner/point-charge')}>
                     <img src="/settings/icon-credit.png" alt="" width={16} height={16} /> 충전하기
                   </button>
                   <button className="fcst-btn-history" type="button">충전 이력 확인하기</button>

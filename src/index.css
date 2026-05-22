@@ -9590,6 +9590,94 @@ input.has-value {
   background: #1C1C1C;
 }
 
+/* 접촉 타임라인 탭 컨텐츠 */
+.fcid-contact {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 16px;
+}
+.fcid-contact-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 320px;
+  overflow-y: auto;
+}
+.fcid-contact-item {
+  align-self: flex-start;
+  max-width: 100%;
+  padding: 12px 14px;
+  background: #F8F9FA;
+  border: 1px solid #F1F1F1;
+  border-radius: 0 12px 12px 12px;
+}
+.fcid-contact-date {
+  font-size: 12px;
+  color: #989898;
+  margin-bottom: 6px;
+}
+.fcid-contact-content {
+  font-size: 14px;
+  color: #1C1C1C;
+  line-height: 1.5;
+}
+.fcid-contact-input {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid #E3E3E3;
+}
+.fcid-contact-text {
+  flex: 1;
+  height: 40px;
+  padding: 0 18px;
+  border: none;
+  border-radius: 100px;
+  background: #F8F9FA;
+  font-family: 'Pretendard', sans-serif;
+  font-size: 14px;
+  color: #1C1C1C;
+  outline: none;
+}
+.fcid-contact-text::placeholder { color: #989898; }
+.fcid-contact-attach {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid #6959F4;
+  border-radius: 50%;
+  background: #FFFFFF;
+  color: #6959F4;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.15s;
+}
+.fcid-contact-attach:hover { background: #F5F4FF; }
+.fcid-contact-send {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: #6260F6;
+  color: #FFFFFF;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.15s;
+}
+.fcid-contact-send:hover { background: #5552ee; }
+.fcid-contact-attached {
+  font-size: 12px;
+  color: #696969;
+}
+
 /* 음성분석 탭 컨텐츠 */
 .fcid-voice {
   display: grid;
@@ -17572,6 +17660,7 @@ input.has-value {
 [data-theme="light"] .fcc-page,
 [data-theme="light"] .fcd,
 [data-theme="light"] .fccart-page,
+[data-theme="light"] .fcpc-page,
 [data-theme="light"] .fcs,
 [data-theme="light"] .fce-page,
 [data-theme="light"] .fced-page,
@@ -17591,6 +17680,8 @@ input.has-value {
 [data-theme="light"] .fcd-infocard,
 [data-theme="light"] .fcdd-card,
 [data-theme="light"] .fccart-card,
+[data-theme="light"] .fcpc-summary-card,
+[data-theme="light"] .fcpc-payment-card,
 [data-theme="light"] .fcs-card,
 [data-theme="light"] .fce-card,
 [data-theme="light"] .fced-card,
@@ -19564,7 +19655,7 @@ input.has-value {
   height: 52px;
   border: none;
   border-radius: 12px;
-  background: #6260f6;
+  background: #6c72ff;
   color: #ffffff;
   font-family: 'Noto Sans KR', sans-serif;
   font-size: 16px;
@@ -19573,7 +19664,9 @@ input.has-value {
   transition: background 0.15s;
   margin-bottom: 12px;
 }
-.fccart-pay-btn:hover { background: #5452d6; }
+.fccart-pay-btn:hover { background: #5a60e6; }
+[data-theme="light"] .fccart-pay-btn { background: #FF7033; }
+[data-theme="light"] .fccart-pay-btn:hover { background: #E55F25; }
 .fccart-agree-text {
   font-size: 12px;
   color: #7e8189;
@@ -19588,8 +19681,16 @@ input.has-value {
 
 /* ── Point Charge Page ── */
 .fcpc-page {
-  padding: 36px 45px;
-  max-width: 1170px;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+.fcpc-content {
+  padding: 36px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
 }
 .fcpc-page-title {
   font-size: 28px;
@@ -19603,7 +19704,7 @@ input.has-value {
   align-items: flex-start;
 }
 .fcpc-left { flex: 1; min-width: 0; }
-.fcpc-right { width: 339px; flex-shrink: 0; }
+.fcpc-right { width: 540px; flex-shrink: 0; }
 
 /* Options card */
 .fcpc-options-card {
@@ -19617,21 +19718,21 @@ input.has-value {
   align-items: center;
   gap: 12px;
   padding: 18px 24px;
-  border-bottom: 1px solid #2d2d44;
   cursor: pointer;
 }
-.fcpc-option:last-child { border-bottom: none; }
-.fcpc-option input { display: none; }
+.fcpc-option input[type="radio"] { display: none; }
 .fcpc-option-radio {
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  border: 2px solid #464651;
+  border: 2px solid #E3E3E3;
+  background: rgba(142, 142, 142, 0.1);
   flex-shrink: 0;
   position: relative;
 }
 .fcpc-option--active .fcpc-option-radio {
-  border-color: #6260f6;
+  border-color: #6c72ff;
+  background: transparent;
 }
 .fcpc-option--active .fcpc-option-radio::after {
   content: '';
@@ -19641,7 +19742,7 @@ input.has-value {
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: #6260f6;
+  background: #6c72ff;
 }
 .fcpc-option-label {
   flex: 1;
@@ -19663,10 +19764,10 @@ input.has-value {
 .fcpc-custom-input {
   width: 200px;
   height: 36px;
-  border: 1px solid #464651;
+  border: 1px solid #E3E3E3;
   border-radius: 6px;
-  background: transparent;
-  color: #ffffff;
+  background: #FFFFFF;
+  color: #1C1C1C;
   font-family: inherit;
   font-size: 14px;
   padding: 0 12px;
@@ -19719,14 +19820,16 @@ input.has-value {
   background: #191c23;
   border: 1px solid #2d2d44;
   border-radius: 16px;
-  padding: 24px;
+  padding: 20px 24px 0;
   margin-bottom: 20px;
 }
 .fcpc-payment-title {
-  font-size: 18px;
-  font-weight: 700;
-  color: #ffffff;
-  margin: 0 0 20px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #1C1C1C;
+  margin: 0 0 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #E3E3E3;
 }
 .fcpc-payment-methods {
   display: flex;
@@ -23597,6 +23700,29 @@ input.has-value {
 [data-theme="light"] .fccart-method-radio {
   border-color: #DBDBDE;
 }
+
+/* === FC Point Charge (.fcpc-): Light mode overrides ================== */
+[data-theme="light"] .fcpc-page-title { color: #1C1C1C; }
+[data-theme="light"] .fcpc-options-card {
+  background: #FFFFFF;
+  border-color: #E3E3E3;
+}
+[data-theme="light"] .fcpc-option--active .fcpc-option-radio { border-color: #FF7033; }
+[data-theme="light"] .fcpc-option--active .fcpc-option-radio::after { background: #FF7033; }
+[data-theme="light"] .fcpc-option-label { color: #1C1C1C; }
+[data-theme="light"] .fcpc-option-price { color: #1C1C1C; }
+[data-theme="light"] .fcpc-custom-input {
+  border-color: #E3E3E3;
+  color: #1C1C1C;
+  background: #FFFFFF;
+}
+[data-theme="light"] .fcpc-custom-input:focus { border-color: #FF7033; }
+[data-theme="light"] .fcpc-custom-input::placeholder { color: #989898; }
+[data-theme="light"] .fcpc-custom-unit { color: #626468; }
+[data-theme="light"] .fcpc-summary-row { color: #626468; }
+[data-theme="light"] .fcpc-summary-total { border-top-color: #E3E3E3; }
+[data-theme="light"] .fcpc-summary-total > span:first-child { color: #1C1C1C; }
+[data-theme="light"] .fcpc-summary-total-price { color: #1C1C1C; }
 
 /* === FC Schedule (.fcs-): Light mode overrides ======================= */
 [data-theme="light"] .fcs {
@@ -27612,3 +27738,191 @@ input.has-value {
 .fcst-picker-modal { overflow: visible !important; }
 .fcst-picker-modal--narrow { width: 420px !important; }
 .fcc-consult-picker { width: 480px !important; }
+
+/* ============================================================
+   Dark mode 보정 — 고객 관리 / 고객 상세 (최근 추가 스타일)
+   base 가 라이트 톤이라 다크 테마(default) 에서 어색하던 부분 보정
+   ============================================================ */
+
+/* ── 고객 관리 ── */
+[data-theme="dark"] .fcc-excel-btn {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #e2e8f0;
+}
+[data-theme="dark"] .fcc-excel-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+[data-theme="dark"] .fcc-tag {
+  background: rgba(255, 255, 255, 0.06);
+  color: #94a3b8;
+}
+[data-theme="dark"] .fcc-name-sub {
+  color: #94a3b8;
+}
+[data-theme="dark"] .fcc-th {
+  background: rgba(22, 131, 255, 0.10);
+}
+[data-theme="dark"] .fcc-today-call-empty {
+  color: #94a3b8;
+}
+[data-theme="dark"] .fcc-status-tabs-end .fcc-ai-hint {
+  color: #94a3b8;
+}
+
+/* ── 고객 상세 — 사이드 패널 ── */
+[data-theme="dark"] .fcid-aside-title {
+  color: #FFFFFF;
+}
+[data-theme="dark"] .fcid-aside-head {
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+[data-theme="dark"] .fcid-aside-edit {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #b2b5bd;
+}
+[data-theme="dark"] .fcid-aside-edit:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+[data-theme="dark"] .fcc-modal-tag {
+  background: rgba(255, 255, 255, 0.06);
+  color: #94a3b8;
+}
+[data-theme="dark"] .fcc-modal-name {
+  color: #FFFFFF;
+}
+[data-theme="dark"] .fcc-modal-sub {
+  color: #94a3b8;
+}
+[data-theme="dark"] .fcc-modal-kv-label {
+  color: #94a3b8;
+}
+[data-theme="dark"] .fcc-modal-kv-input,
+[data-theme="dark"] .fcc-modal-kv-input--filled,
+[data-theme="dark"] .fcc-modal-kv-input--readonly {
+  background: transparent;
+  border: none;
+  color: #e2e8f0;
+}
+[data-theme="dark"] .fcc-modal-avatar {
+  background: rgba(255, 255, 255, 0.08);
+  color: #b2b5bd;
+}
+
+/* ── 고객 상세 — 메인 패널 카드 ── */
+[data-theme="dark"] .fcid-status-card {
+  background: #1A1C23;
+  border-color: rgba(255, 255, 255, 0.06);
+}
+[data-theme="dark"] .fcid-status-card-title {
+  color: #FFFFFF;
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+[data-theme="dark"] .fcid-status-card-body .fcc-modal-filter-label,
+[data-theme="dark"] .fcid-status-card-body .fcc-modal-filter-label {
+  color: #94a3b8;
+}
+
+/* AI 인사이트 카드: 그라데이션 테두리 유지, 배경만 다크 */
+[data-theme="dark"] .fcc-modal-panel-card--gradient {
+  background:
+    linear-gradient(#1A1C23, #1A1C23) padding-box,
+    linear-gradient(138.34deg, #9ABAFF 13.47%, #9EEAFF 46.48%, #E2AAF8 76.46%) border-box;
+}
+
+/* 접촉 타임라인/음성분석 탭 active 라인 — 다크에선 흰색이 보임 */
+[data-theme="dark"] .fcid-detail-tabs .fcdd-tab.active::after {
+  background: #FFFFFF;
+}
+
+/* 메모 카드 */
+[data-theme="dark"] .fcid-memo-head {
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+[data-theme="dark"] .fcid-memo-head-title {
+  color: #FFFFFF;
+}
+[data-theme="dark"] .fcid-memo-save {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #b2b5bd;
+}
+[data-theme="dark"] .fcid-memo-save:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+[data-theme="dark"] .fcid-memo-textarea {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.08);
+  color: #e2e8f0;
+}
+[data-theme="dark"] .fcid-memo-textarea::placeholder {
+  color: #94a3b8;
+}
+
+/* 접촉 타임라인 */
+[data-theme="dark"] .fcid-contact-item {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+[data-theme="dark"] .fcid-contact-date {
+  color: #94a3b8;
+}
+[data-theme="dark"] .fcid-contact-content {
+  color: #e2e8f0;
+}
+[data-theme="dark"] .fcid-contact-input {
+  border-top-color: rgba(255, 255, 255, 0.08);
+}
+[data-theme="dark"] .fcid-contact-text {
+  background: rgba(255, 255, 255, 0.06);
+  color: #e2e8f0;
+}
+[data-theme="dark"] .fcid-contact-text::placeholder {
+  color: #94a3b8;
+}
+[data-theme="dark"] .fcid-contact-attach {
+  background: transparent;
+}
+[data-theme="dark"] .fcid-contact-attach:hover {
+  background: rgba(105, 89, 244, 0.12);
+}
+
+/* 음성분석 */
+[data-theme="dark"] .fcid-voice-upload {
+  background: rgba(255, 255, 255, 0.08);
+  color: #e2e8f0;
+}
+[data-theme="dark"] .fcid-voice-upload:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+[data-theme="dark"] .fcid-voice-upload-hint {
+  color: #94a3b8;
+}
+[data-theme="dark"] .fcid-voice-files {
+  background: rgba(255, 255, 255, 0.04);
+}
+[data-theme="dark"] .fcid-voice-files-empty {
+  color: #94a3b8;
+}
+[data-theme="dark"] .fcid-voice-file {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+[data-theme="dark"] .fcid-voice-file-name {
+  color: #e2e8f0;
+}
+[data-theme="dark"] .fcid-voice-file-meta {
+  color: #94a3b8;
+}
+[data-theme="dark"] .fcid-voice-script {
+  background:
+    linear-gradient(#1A1C23, #1A1C23) padding-box,
+    linear-gradient(138.34deg, #9ABAFF 13.47%, #9EEAFF 46.48%, #E2AAF8 76.46%) border-box;
+}
+[data-theme="dark"] .fcid-voice-script-title {
+  color: #FFFFFF;
+}
+[data-theme="dark"] .fcid-voice-script-body {
+  color: #e2e8f0;
+}

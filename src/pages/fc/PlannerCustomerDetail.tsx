@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowLeftIcon,
@@ -29,6 +29,27 @@ import mailIconUrl from '../../assets/mail.svg';
 import aiInsightIconUrl from '../../assets/ai_insight.png';
 import cloudUploadIconUrl from '../../assets/cloud_upload.svg';
 import trashIconUrl from '../../assets/trash.svg';
+import sendIconUrl from '../../assets/send.svg';
+import voiceIconUrl from '../../assets/voice.svg';
+
+interface ContactTimelineItem { id: string; date: string; content: string }
+const INITIAL_TIMELINE: ContactTimelineItem[] = [
+  { id: 't1', date: '2025-12-01 11:43', content: '계약 갱신 안내 통화 — 다음 주 방문 일정 협의' },
+  { id: 't2', date: '2025-11-28 09:15', content: '청구서류 작성 가이드 발송' },
+  { id: 't3', date: '2025-11-22 14:20', content: '자택 방문 상담 — 종신보험 리뉴얼 제안' },
+  { id: 't4', date: '2025-11-15 10:08', content: '해피콜 부재중 → 콜백 예약' },
+  { id: 't5', date: '2025-11-10 16:32', content: '맞춤 보장 분석 리포트 PDF 전송' },
+  { id: 't6', date: '2025-11-05 09:50', content: '간 수치 검진 결과 공유 — 암보험 특약 관심 표명' },
+  { id: 't7', date: '2025-10-30 13:05', content: '사무실 내방 상담 — 자녀 어린이보험 견적 안내' },
+  { id: 't8', date: '2025-10-22 11:12', content: '생일 축하 메시지 + 쿠폰 발송' },
+  { id: 't9', date: '2025-10-15 15:48', content: '갱신형 vs 비갱신형 차이 설명 — 자료 추가 요청' },
+  { id: 't10', date: '2025-10-08 10:25', content: '보험료 자동이체 등록 안내' },
+];
+function formatTimelineNow(): string {
+  const d = new Date();
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
 
 /* ── 메모 슬라이드 패널 ── */
 function MemoPanel({
@@ -127,6 +148,28 @@ export default function PlannerCustomerDetail() {
 
   const [activeTab, setActiveTab] = useState<CustomerDetailTab>('consult');
   const [timelineTab, setTimelineTab] = useState<'contact' | 'voice'>('contact');
+  const [contactInput, setContactInput] = useState('');
+  const [contactAttachment, setContactAttachment] = useState<string | null>(null);
+  const contactFileRef = useRef<HTMLInputElement | null>(null);
+  const contactTimelineRef = useRef<HTMLDivElement | null>(null);
+  const [timeline, setTimeline] = useState<ContactTimelineItem[]>(INITIAL_TIMELINE);
+  const sortedTimeline = [...timeline].sort((a, b) => a.date.localeCompare(b.date));
+  const submitContact = () => {
+    const v = contactInput.trim();
+    if (!v) return;
+    setTimeline((prev) => [
+      ...prev,
+      { id: `t-${Date.now()}`, date: formatTimelineNow(), content: v },
+    ]);
+    setContactInput('');
+    setContactAttachment(null);
+  };
+  useEffect(() => {
+    if (timelineTab !== 'contact') return;
+    const el = contactTimelineRef.current;
+    if (!el) return;
+    el.scrollTop = el.scrollHeight;
+  }, [timelineTab, timeline.length]);
   const [mp3Files, setMp3Files] = useState<{ id: string; name: string; size: number; duration?: number }[]>([]);
   const [aiScript, setAiScript] = useState('');
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -379,6 +422,58 @@ export default function PlannerCustomerDetail() {
                     음성분석
                   </button>
                 </div>
+
+                {timelineTab === 'contact' && (
+                  <div className="fcid-contact">
+                    <div className="fcid-contact-timeline" ref={contactTimelineRef}>
+                      {sortedTimeline.map((it) => (
+                        <div key={it.id} className="fcid-contact-item">
+                          <div className="fcid-contact-date">{it.date}</div>
+                          <div className="fcid-contact-content">{it.content}</div>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="fcid-contact-input">
+                      <input
+                        type="text"
+                        className="fcid-contact-text"
+                        value={contactInput}
+                        onChange={(e) => setContactInput(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
+                            e.preventDefault();
+                            submitContact();
+                          }
+                        }}
+                        placeholder="내용을 입력하세요"
+                      />
+                      <input
+                        ref={contactFileRef}
+                        type="file"
+                        hidden
+                        onChange={(e) => {
+                          const f = e.target.files?.[0];
+                          if (f) setContactAttachment(f.name);
+                          e.target.value = '';
+                        }}
+                      />
+                      <button
+                        type="button"
+                        className="fcid-contact-attach"
+                        aria-label="파일 첨부"
+                        onClick={() => contactFileRef.current?.click()}
+                      >
+                        <img src={voiceIconUrl} alt="" width={18} height={18} />
+                      </button>
+                      <button type="button" className="fcid-contact-send" aria-label="보내기" onClick={submitContact}>
+                        <img src={sendIconUrl} alt="" width={16} height={16} />
+                      </button>
+                    </div>
+                    {contactAttachment && (
+                      <div className="fcid-contact-attached">첨부: {contactAttachment}</div>
+                    )}
+                  </div>
+                )}
 
                 {timelineTab === 'voice' && (
                   <div className="fcid-voice">

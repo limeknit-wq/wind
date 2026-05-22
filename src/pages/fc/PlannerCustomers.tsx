@@ -50,6 +50,7 @@ function CustomerRegisterModal({ open, onClose }: { open: boolean; onClose: () =
   const [tags, setTags] = useState<string[]>([]);
   const [gender, setGender] = useState('');
   const [occupation, setOccupation] = useState('');
+  const [email, setEmail] = useState('');
   const [birthDateValue, setBirthDateValue] = useState('');
   const [birthPickerOpen, setBirthPickerOpen] = useState(false);
   const [bdYear, setBdYear] = useState(() => String(new Date().getFullYear() - 30));
@@ -116,6 +117,10 @@ function CustomerRegisterModal({ open, onClose }: { open: boolean; onClose: () =
       alert('DB 유형을 선택해주세요.');
       return;
     }
+    if (email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      alert('올바른 이메일 형식이 아닙니다.');
+      return;
+    }
     onClose();
   };
   return (
@@ -176,7 +181,7 @@ function CustomerRegisterModal({ open, onClose }: { open: boolean; onClose: () =
               placeholder="성별 선택"
             />
           </div>
-          <div className="fcc-reg-field fcc-reg-field--full">
+          <div className="fcc-reg-field">
             <label className="fcc-reg-label">직업</label>
             <input
               className="fcc-reg-input"
@@ -184,6 +189,16 @@ function CustomerRegisterModal({ open, onClose }: { open: boolean; onClose: () =
               value={occupation}
               onChange={(e) => setOccupation(e.target.value)}
               placeholder="직업을 입력해주세요"
+            />
+          </div>
+          <div className="fcc-reg-field">
+            <label className="fcc-reg-label">이메일</label>
+            <input
+              className="fcc-reg-input"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="이메일을 입력해주세요"
             />
           </div>
           <div className="fcc-reg-field fcc-reg-field--full">

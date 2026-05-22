@@ -4,6 +4,7 @@ import type { TossPaymentsWidgets } from '@tosspayments/tosspayments-sdk';
 import { useAuth } from '../../contexts/AuthContext';
 import { plannerApi } from '../../api/100_planner';
 import { mountPaymentWidgets, requestPayment, ANONYMOUS } from '../../utils/tossPaymentsWidget';
+import { PlannerTopBar } from '../../components/fc';
 
 /* ── Types ── */
 type ChargeOption = 10000 | 30000 | 50000 | 100000 | 500000 | 'custom';
@@ -75,8 +76,8 @@ export default function PlannerPointCharge() {
 
   const handleSubmit = async () => {
     if (!widgetsRef.current) return;
-    if (chargeAmount < 1000) {
-      setError('충전 금액은 1,000원 이상이어야 합니다.');
+    if (chargeAmount < 10000) {
+      setError('충전 금액은 10,000원 이상이어야 합니다.');
       return;
     }
     setError(null);
@@ -106,6 +107,17 @@ export default function PlannerPointCharge() {
 
   return (
     <div className="fcpc-page">
+      <PlannerTopBar
+        breadcrumb={[
+          { label: '환경 설정', onClick: () => navigate('/planner/settings') },
+          { label: '포인트 충전' },
+        ]}
+        cartCount={2}
+        onCartClick={() => navigate('/planner/cart')}
+        onNotificationClick={() => navigate('/planner/notice')}
+      />
+
+      <div className="fcpc-content">
       <h1 className="fcpc-page-title">포인트 충전</h1>
 
       <div className="fcpc-layout">
@@ -128,10 +140,15 @@ export default function PlannerPointCharge() {
                 <input
                   type="text"
                   className="fcpc-custom-input"
-                  placeholder="1,000원 이상 입력"
-                  value={customAmount}
+                  placeholder="10,000원 이상 입력"
+                  value={customAmount ? Number(customAmount).toLocaleString() : ''}
                   onChange={(e) => { setCustomAmount(e.target.value.replace(/[^0-9]/g, '')); setSelected('custom'); }}
                   onFocus={() => setSelected('custom')}
+                  onBlur={() => {
+                    if (selected === 'custom' && (Number(customAmount) || 0) < 10000) {
+                      setCustomAmount('10000');
+                    }
+                  }}
                 />
                 <span className="fcpc-custom-unit">원</span>
               </div>
@@ -158,7 +175,7 @@ export default function PlannerPointCharge() {
 
           {/* 토스 결제위젯 — 결제수단 + 약관 */}
           <div className="fcpc-payment-card">
-            <h3 className="fcpc-payment-title">결제 수단</h3>
+            <h3 className="fcpc-payment-title">결제 방법</h3>
             <div id="payment-method-widget" />
             <div id="agreement-widget" />
           </div>
@@ -172,7 +189,7 @@ export default function PlannerPointCharge() {
           <button
             className="fccart-pay-btn"
             onClick={handleSubmit}
-            disabled={!widgetReady || submitting || chargeAmount < 1000}
+            disabled={!widgetReady || submitting || chargeAmount < 10000}
             style={{ marginTop: 16 }}
           >
             {submitting ? '결제 진행 중...' : '결제하기'}
@@ -180,7 +197,7 @@ export default function PlannerPointCharge() {
 
           <button
             type="button"
-            onClick={() => navigate('/planner/payment-history')}
+            onClick={() => navigate('/planner/settings', { state: { tab: '결제 및 자산 관리' } })}
             style={{
               marginTop: 12,
               padding: '8px 0',
@@ -195,6 +212,7 @@ export default function PlannerPointCharge() {
             결제 내역 보기 →
           </button>
         </div>
+      </div>
       </div>
     </div>
   );
