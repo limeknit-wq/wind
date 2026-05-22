@@ -3,6 +3,8 @@ package com.appdoggaebi.megaliferootback.commission.service;
 import com.appdoggaebi.megaliferootback.commission.domain.dto.Dto1_CommissionSummaryEmployee;
 import com.appdoggaebi.megaliferootback.commission.domain.entity.CommissionSummaryEmployee;
 import com.appdoggaebi.megaliferootback.commission.domain.response.ResponseCommissionSummaryEmployeePage;
+import com.appdoggaebi.megaliferootback.commission.repository.CommissionAccumulationQdslRepository;
+import com.appdoggaebi.megaliferootback.commission.repository.CommissionDetailEmployeeQdslRepository;
 import com.appdoggaebi.megaliferootback.commission.repository.CommissionSummaryEmployeeQdslRepository;
 import com.appdoggaebi.megaliferootback.commission.repository.TransferFundSummaryQdslRepository;
 import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingEmployeeMaster;
@@ -23,56 +25,9 @@ public class CommissionSummaryService {
 
     private final CommissionSummaryEmployeeQdslRepository commissionSummaryEmployeeRepository;
     private final TransferFundSummaryQdslRepository transferFundSummaryRepository;
+    private final CommissionDetailEmployeeQdslRepository commissionDetailEmployeeRepository;
+    private final CommissionAccumulationQdslRepository commissionAccumulationRepository;
     private final ClosingDataCacheService closingDataCacheService;
-
-    /**
-     * 설계사별현황 - 업적년월 + 조직 필터로 수수료집계 조회
-     * storeCode → BFS 하위 점포코드 → 수수료집계_사원의 본부/지사/지점/센터/팀 컬럼 직접 필터
-     */
-    public List<CommissionSummaryEmployee> findByPerformanceMonth(
-            String performanceMonth,
-            String performanceMonthTo,
-            String headquartersCode,
-            String branchCode,
-            String subBranchCode,
-            String centerCode,
-            String teamCode,
-            String employeeCode) {
-
-        // 가장 깊은 조직코드로 BFS 하위 점포코드 조회
-        String targetStoreCode = teamCode != null ? teamCode
-                : centerCode != null ? centerCode
-                : subBranchCode != null ? subBranchCode
-                : branchCode != null ? branchCode
-                : headquartersCode;
-
-        Set<String> orgStoreCodes = null;
-        if (targetStoreCode != null && !targetStoreCode.isBlank()) {
-            orgStoreCodes = closingDataCacheService.getOrgStoreCodesForMonth(targetStoreCode, performanceMonth);
-        }
-
-        if (performanceMonthTo != null && !performanceMonthTo.isEmpty()
-                && !performanceMonthTo.equals(performanceMonth)) {
-            // 범위 조회 + 조직 필터
-            List<CommissionSummaryEmployee> results = commissionSummaryEmployeeRepository.searchByRange(
-                    performanceMonth, performanceMonthTo,
-                    employeeCode, null, null, null, null, null);
-            if (orgStoreCodes != null && !orgStoreCodes.isEmpty()) {
-                final Set<String> codes = orgStoreCodes;
-                results = results.stream()
-                        .filter(e -> codes.contains(e.getHeadquartersCode())
-                                || codes.contains(e.getBranchCode())
-                                || codes.contains(e.getSubBranchCode())
-                                || codes.contains(e.getCenterCode())
-                                || codes.contains(e.getTeamCode()))
-                        .collect(java.util.stream.Collectors.toList());
-            }
-            return results;
-        }
-
-        return commissionSummaryEmployeeRepository.searchWithOrgSubquery(
-                performanceMonth, orgStoreCodes, null, null);
-    }
 
     /**
      * 수수료내역조회(본인) - 사원코드 기준 기간별 수수료집계 조회
@@ -84,12 +39,6 @@ public class CommissionSummaryService {
         return commissionSummaryEmployeeRepository.search(null, employeeCode, null, null, null, null, null);
     }
 
-    /**
-     * 수수료내역조회(사업단) - 본부코드 기준 업적년월별 수수료집계 조회
-     */
-    public List<CommissionSummaryEmployee> findByHeadquarters(String performanceMonth, String headquartersCode) {
-        return commissionSummaryEmployeeRepository.search(performanceMonth, null, headquartersCode, null, null, null, null);
-    }
 
     /**
      * 설계사별현황 / 수당명세서 - Response 래핑
@@ -175,23 +124,50 @@ public class CommissionSummaryService {
     }
 
     /**
-     * 크로스테이블 enrichment: 원천세기공제, 기지급공제, 미환수수수료당월환수액
+     * 크로스테이블 enrichment: 원천세기공제, 기지급공제, 미환수수수료당월환수액,
+     * 모집고/OV/기타수수료/수수료총계, 당월적립액, 당월예치액
      */
     private void enrichCrossTableFields(List<Dto1_CommissionSummaryEmployee> dtos,
                                          String performanceMonth, String storeCode) {
         if (dtos.isEmpty() || performanceMonth == null) return;
 
+        // 기존 3개
         Map<String, Long> withholdingMap = transferFundSummaryRepository.sumWithholdingTaxByEmployee(performanceMonth, storeCode);
         Map<String, Long> prevPaymentMap = transferFundSummaryRepository.sumPreviousPaymentByEmployee(performanceMonth, storeCode);
         Map<String, Long> unrecoveredMap = transferFundSummaryRepository.sumUnrecoveredRefundByEmployee(performanceMonth);
 
+        // 신규 5개
+        Map<String, Long> recruitMap = commissionDetailEmployeeRepository.sumRecruitmentCommissionByEmployee(performanceMonth);
+        Map<String, Long> ovMap = commissionDetailEmployeeRepository.sumOverrideCommissionByEmployee(performanceMonth);
+        Map<String, Long> otherMap = commissionDetailEmployeeRepository.sumOtherCommissionByEmployee(performanceMonth);
+        Map<String, Long> accumMap = commissionAccumulationRepository.sumMonthlyAccumulationByEmployee(performanceMonth);
+        Map<String, Long> depositMap = transferFundSummaryRepository.sumMonthlyDepositByEmployee(performanceMonth);
+
         for (Dto1_CommissionSummaryEmployee dto : dtos) {
             String ec = dto.getEmployeeCode();
             if (ec == null) continue;
-            dto.setWithholdingTaxDeduction(withholdingMap.getOrDefault(ec, null));
-            dto.setPreviousPaymentDeduction(prevPaymentMap.getOrDefault(ec, null));
-            dto.setUnrecoveredMonthlyRefund(unrecoveredMap.getOrDefault(ec, null));
+            // 기존
+            dto.setWithholdingTaxDeduction(withholdingMap.get(ec));
+            dto.setPreviousPaymentDeduction(prevPaymentMap.get(ec));
+            dto.setUnrecoveredMonthlyRefund(unrecoveredMap.get(ec));
+            // 신규
+            dto.setRecruitmentCommission(recruitMap.get(ec));
+            dto.setOverrideCommission(ovMap.get(ec));
+            dto.setOtherCommission(otherMap.get(ec));
+            dto.setTotalCommission(sumNullable(recruitMap.get(ec), ovMap.get(ec), otherMap.get(ec)));
+            dto.setMonthlyAccumulation(accumMap.get(ec));
+            dto.setMonthlyDeposit(depositMap.get(ec));
         }
+    }
+
+    private Long sumNullable(Long... values) {
+        Long sum = null;
+        for (Long v : values) {
+            if (v != null) {
+                sum = (sum == null ? 0L : sum) + v;
+            }
+        }
+        return sum;
     }
 
     /**

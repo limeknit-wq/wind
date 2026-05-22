@@ -3,6 +3,7 @@ package com.appdoggaebi.megaliferootback.commission.repository;
 import com.appdoggaebi.megaliferootback.commission.domain.entity.CommissionAccumulation;
 import com.appdoggaebi.megaliferootback.commission.domain.entity.QCommissionAccumulation;
 import com.querydsl.core.BooleanBuilder;
+import com.querydsl.core.Tuple;
 import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.jpa.JPAExpressions;
 import com.querydsl.jpa.impl.JPAQueryFactory;
@@ -64,6 +65,32 @@ public class CommissionAccumulationQdslRepository {
 
         return queryFactory.selectFrom(commissionAccumulation)
                 .where(conditions).fetch();
+    }
+
+    // ── 설계사별현황 enrichment: 당월적립액 ──
+
+    /**
+     * 당월적립액: 적립일자 BETWEEN YYYYMM01~YYYYMM31 → GROUP BY 사원코드 SUM(금액)
+     */
+    public Map<String, Long> sumMonthlyAccumulationByEmployee(String performanceMonth) {
+        String dateFrom = performanceMonth + "01";
+        String dateTo = performanceMonth + "31";
+        List<Tuple> rows = queryFactory
+                .select(commissionAccumulation.employeeCode,
+                        commissionAccumulation.amount.sum())
+                .from(commissionAccumulation)
+                .where(commissionAccumulation.accumulationDate.between(dateFrom, dateTo))
+                .groupBy(commissionAccumulation.employeeCode)
+                .fetch();
+        Map<String, Long> result = new HashMap<>();
+        for (Tuple t : rows) {
+            String emp = t.get(commissionAccumulation.employeeCode);
+            Integer sum = t.get(1, Integer.class);
+            if (emp != null && sum != null) {
+                result.put(emp, sum.longValue());
+            }
+        }
+        return result;
     }
 
     // ── private null-safe checks ──

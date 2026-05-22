@@ -11,7 +11,7 @@ SPRING_PROFILE="beta"
 # ──────────────────────────────────────────────────────────────────────
 
 PROJECT_ROOT="$(cd "$(dirname "$0")" && pwd)"
-FRONT_ROOT="/Users/kimkinam/Desktop/megalife/megalife-front"
+FRONT_ROOT="/Users/kimkinam/Desktop/megalife/megalife_front"
 PEM_KEY="${PROJECT_ROOT}/beta-ec2-keypair.pem"
 JAR_PATH="${PROJECT_ROOT}/app/build/libs/${JAR_NAME}"
 

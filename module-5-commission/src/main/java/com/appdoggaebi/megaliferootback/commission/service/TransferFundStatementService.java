@@ -213,19 +213,17 @@ public class TransferFundStatementService {
     public List<Map<String, String>> findTransferFundSummary(String performanceMonth, String storeCode) {
         String effectiveStore = (storeCode != null && !storeCode.isBlank()) ? storeCode : "0000000010";
 
-        // ① 수입수수료
+        // ① 수입수수료 (Pay_증권번호별수수료 — 1회 쿼리)
         long r1 = transferFundSummaryRepository.sumIncomeCommission(performanceMonth, effectiveStore);
 
-        // ② 분담금 반영
-        long[] r2Detail = transferFundSummaryRepository.sumContributionReflectedDetail(performanceMonth, effectiveStore);
-        long r2_pay = r2Detail[0];
-        long r2_ded = r2Detail[1];
+        // ②③⑧⑩ Pay_수수료_예외처리2 통합 쿼리 (기존 4회 → 1회)
+        long[] ex = transferFundSummaryRepository.sumAllExceptionAmounts(performanceMonth, effectiveStore);
+        // ex = {r2_pay, r2_ded, r3_pay, r3_ded, r8, r10_pay, r10_ded}
+        long r2_pay = ex[0];
+        long r2_ded = ex[1];
         long r2 = r2_pay - r2_ded;
-
-        // ③ 분담금 미반영
-        long[] r3Detail = transferFundSummaryRepository.sumContributionUnreflectedDetail(performanceMonth, effectiveStore);
-        long r3_pay = r3Detail[0];
-        long r3_ded = r3Detail[1];
+        long r3_pay = ex[2];
+        long r3_ded = ex[3];
         long r3 = r3_pay - r3_ded;
 
         // ④ 과표액 합계
@@ -243,13 +241,15 @@ public class TransferFundStatementService {
         long r7 = r4 - r5 + r6;
 
         // ⑧ (기)지급정산금
-        long r8 = transferFundSummaryRepository.sumPreviousPayment(performanceMonth, effectiveStore);
+        long r8 = ex[4];
 
         // ⑨ 최종세후지급액
         long r9 = r7 - r8;
 
         // ⑩ 세후공제액
-        long r10 = transferFundSummaryRepository.sumAfterTaxDeduction(performanceMonth, effectiveStore);
+        long r10_pay = ex[5];
+        long r10_ded = ex[6];
+        long r10 = -(r10_pay - r10_ded);
 
         // ⑪ 최종지급액
         long r11 = r9 - r10;

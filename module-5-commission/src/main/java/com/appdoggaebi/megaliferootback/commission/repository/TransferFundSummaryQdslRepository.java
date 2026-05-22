@@ -24,9 +24,11 @@ import static com.appdoggaebi.megaliferootback.commission.domain.entity.QUnrecov
 public class TransferFundSummaryQdslRepository {
 
     private final JPAQueryFactory queryFactory;
+    private final EntityManager em;
 
     public TransferFundSummaryQdslRepository(EntityManager em) {
         this.queryFactory = new JPAQueryFactory(em);
+        this.em = em;
     }
 
     // ── 사원별 크로스테이블 집계 (설계사별현황 enrichment 용) ──
@@ -87,6 +89,27 @@ public class TransferFundSummaryQdslRepository {
         Map<String, Long> result = new HashMap<>();
         for (Tuple t : rows) {
             result.put(t.get(unrecoveredMaster.employeeCode), t.get(1, Long.class));
+        }
+        return result;
+    }
+
+    /**
+     * 당월예치액: 위험예치준비금 테이블에서 업적년월 기준 사원별 SUM(당월적립액)
+     * module-6-accounting 순환의존 회피를 위해 native SQL 사용
+     */
+    @SuppressWarnings("unchecked")
+    public Map<String, Long> sumMonthlyDepositByEmployee(String performanceMonth) {
+        String sql = "SELECT 사원코드, SUM(당월적립액) FROM 위험예치준비금 WHERE 업적년월 = :month GROUP BY 사원코드";
+        List<Object[]> rows = em.createNativeQuery(sql)
+                .setParameter("month", performanceMonth)
+                .getResultList();
+        Map<String, Long> result = new HashMap<>();
+        for (Object[] row : rows) {
+            String emp = (String) row[0];
+            Number sum = (Number) row[1];
+            if (emp != null && sum != null) {
+                result.put(emp, sum.longValue());
+            }
         }
         return result;
     }
@@ -176,6 +199,70 @@ public class TransferFundSummaryQdslRepository {
                         payCommissionException2.previousPaymentDeductionYn.eq("Y"))
                 .fetchOne();
         return result != null ? result : 0L;
+    }
+
+    /**
+     * Pay_수수료_예외처리2 통합 집계 (②③⑧⑩을 CASE WHEN 단일 쿼리로)
+     * 기존 4회 DB 라운드트립 → 1회로 통합
+     *
+     * @return long[7]: {r2_pay, r2_ded, r3_pay, r3_ded, r8, r10_pay, r10_ded}
+     */
+    public long[] sumAllExceptionAmounts(String performanceMonth, String storeCode) {
+        var q = payCommissionException2;
+
+        // ② 분담금 반영: 분담금반영여부='Y'
+        var r2Pay = new com.querydsl.core.types.dsl.CaseBuilder()
+                .when(q.contributionReflectionYn.eq("Y")).then(q.paymentAmount.coalesce(0L))
+                .otherwise(0L).sum();
+        var r2Ded = new com.querydsl.core.types.dsl.CaseBuilder()
+                .when(q.contributionReflectionYn.eq("Y")).then(q.deductionAmount.coalesce(0L))
+                .otherwise(0L).sum();
+
+        // ③ 분담금 미반영: 예외처리구분='지급' AND 과표여부='Y' AND 분담금반영여부 IS NOT NULL AND !='Y'
+        var r3Pay = new com.querydsl.core.types.dsl.CaseBuilder()
+                .when(q.exceptionType.eq("지급")
+                        .and(q.taxBaseYn.eq("Y"))
+                        .and(q.contributionReflectionYn.isNotNull())
+                        .and(q.contributionReflectionYn.ne("Y")))
+                .then(q.paymentAmount.coalesce(0L))
+                .otherwise(0L).sum();
+        var r3Ded = new com.querydsl.core.types.dsl.CaseBuilder()
+                .when(q.exceptionType.eq("지급")
+                        .and(q.taxBaseYn.eq("Y"))
+                        .and(q.contributionReflectionYn.isNotNull())
+                        .and(q.contributionReflectionYn.ne("Y")))
+                .then(q.deductionAmount.coalesce(0L))
+                .otherwise(0L).sum();
+
+        // ⑧ (기)지급정산금: 기지급공제여부='Y'
+        var r8 = new com.querydsl.core.types.dsl.CaseBuilder()
+                .when(q.previousPaymentDeductionYn.eq("Y")).then(q.paymentAmount.coalesce(0L))
+                .otherwise(0L).sum();
+
+        // ⑩ 세후공제액: 예외처리구분='지급' AND 과표여부='N'
+        var r10Pay = new com.querydsl.core.types.dsl.CaseBuilder()
+                .when(q.exceptionType.eq("지급").and(q.taxBaseYn.eq("N")))
+                .then(q.paymentAmount.coalesce(0L))
+                .otherwise(0L).sum();
+        var r10Ded = new com.querydsl.core.types.dsl.CaseBuilder()
+                .when(q.exceptionType.eq("지급").and(q.taxBaseYn.eq("N")))
+                .then(q.deductionAmount.coalesce(0L))
+                .otherwise(0L).sum();
+
+        Tuple result = queryFactory
+                .select(r2Pay, r2Ded, r3Pay, r3Ded, r8, r10Pay, r10Ded)
+                .from(q)
+                .where(q.performanceMonth.eq(performanceMonth),
+                        q.headquartersCode.eq(storeCode))
+                .fetchOne();
+
+        if (result == null) return new long[]{0L, 0L, 0L, 0L, 0L, 0L, 0L};
+        long[] out = new long[7];
+        for (int i = 0; i < 7; i++) {
+            Long v = result.get(i, Long.class);
+            out[i] = v != null ? v : 0L;
+        }
+        return out;
     }
 
     // ── 수수료 명세표 (패널 2): 보험사+분류별 집계 ──

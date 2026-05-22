@@ -57,6 +57,7 @@ public class Dto1_CommissionSummaryEmployee {
     private Long otherCommission;            // 기타수수료
     private Long totalCommission;            // 수수료총계(1)
     private Long monthlyAccumulation;        // 적립금당월적립액 (당월적립액)
+    private Long monthlyDeposit;             // 당월예치액 (위험예치준비금)
 
     // 크로스테이블 집계 필드 (설계사별현황 txt 전용)
     private Long withholdingTaxDeduction;    // 원천세기공제 (Pay_수수료_예외처리2 → 원천세공제여부='Y')
