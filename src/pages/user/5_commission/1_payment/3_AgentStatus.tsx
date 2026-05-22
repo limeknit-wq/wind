@@ -56,14 +56,21 @@ const columns = [
   { key: 'currentMonthUnrecoveredBalance', label: '당월미환수잔액', width: 100, align: 'right' as const },
 ];
 
+function getPrevMonth(): string {
+  const d = new Date();
+  d.setMonth(d.getMonth() - 1);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+}
+
 export default function AgentStatus() {
   const [orgValues, setOrgValues] = useState<string[]>(['', '', '', '', '']);
   const [data, setData] = useState<any[]>([]);
+  const [footerRow, setFooterRow] = useState<Record<string, any> | undefined>(undefined);
   const [totalCount, setTotalCount] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
   const [currentPage, setCurrentPage] = useState(0);
-  const [startMonth, setStartMonth] = useState('');
-  const [endMonth, setEndMonth] = useState('');
+  const [startMonth, setStartMonth] = useState(getPrevMonth);
+  const [endMonth, setEndMonth] = useState(getPrevMonth);
   const [employeeCode, setEmployeeCode] = useState('');
   const [employeeDialogOpen, setEmployeeDialogOpen] = useState(false);
 
@@ -88,7 +95,7 @@ export default function AgentStatus() {
       const result = res.data?.content ?? res.data ?? [];
       const items = Array.isArray(result) ? result : [];
 
-      // 합계 행 계산
+      // 합계 행 계산 → footerData로 전달
       if (items.length > 0) {
         const numKeys = [
           'newContractCount', 'newContractPremium', 'maintenanceContractCount', 'maintenanceContractPremium',
@@ -100,15 +107,16 @@ export default function AgentStatus() {
           'withholdingTaxDeduction', 'previousPaymentDeduction', 'unrecoveredMonthlyRefund',
           'paidCommission', 'refundCommission',
         ];
-        const totalRow: any = { employeeCode: '합계', _isSummary: true };
+        const totalRow: Record<string, any> = { employeeCode: '합계' };
         for (const key of numKeys) {
           totalRow[key] = items.reduce((sum: number, r: any) => sum + (r[key] || 0), 0);
         }
-        setData([...items, totalRow]);
+        setFooterRow(totalRow);
       } else {
-        setData(items);
+        setFooterRow(undefined);
       }
 
+      setData(items);
       setTotalCount(items.length);
       setTotalPages(Math.ceil(items.length / pageSize));
       setCurrentPage(0);
@@ -140,7 +148,7 @@ export default function AgentStatus() {
           <SearchInput value={employeeCode} onChange={setEmployeeCode} placeholder="사원코드" onSearch={() => setEmployeeDialogOpen(true)} />
         </FilterRow>
       </FilterArea>
-      <DataTable columns={columns} data={data.slice(currentPage * pageSize, (currentPage + 1) * pageSize).concat(data.length > 0 && data[data.length - 1]?._isSummary ? [data[data.length - 1]] : [])} title="설계사별현황" totalCount={totalCount} currentPage={currentPage} totalPages={totalPages} onPageChange={handlePageChange} />
+      <DataTable columns={columns} data={data.slice(currentPage * pageSize, (currentPage + 1) * pageSize)} footerData={footerRow} title="설계사별현황" totalCount={totalCount} currentPage={currentPage} totalPages={totalPages} onPageChange={handlePageChange} scrollable />
 
       <EmployeeSearchDialog
         open={employeeDialogOpen}
