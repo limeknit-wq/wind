@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { addressApi, type AddressItem } from '../../../api/planner_maps';
+import FcModal from '../FcModal';
 
 interface Props {
   open: boolean;
@@ -61,8 +62,6 @@ export default function AddressSearchModal({ open, onClose, onSelect }: Props) {
     };
   }, [keyword, open]);
 
-  if (!open) return null;
-
   async function handlePick(addr: AddressItem) {
     if (!addr.roadAddr) return;
     setGeocoding(true);
@@ -73,7 +72,6 @@ export default function AddressSearchModal({ open, onClose, onSelect }: Props) {
         setError('좌표를 찾을 수 없습니다. 다른 주소를 선택해주세요.');
         return;
       }
-      // 검색결과의 부가정보(우편번호/건물명) 보존
       onSelect({
         ...addr,
         lng: withCoord.lng,
@@ -89,12 +87,8 @@ export default function AddressSearchModal({ open, onClose, onSelect }: Props) {
   }
 
   return (
-    <div style={overlayStyle} onClick={onClose}>
-      <div style={modalStyle} onClick={(e) => e.stopPropagation()}>
-        <div style={headerStyle}>
-          <h2 style={titleStyle}>주소 검색</h2>
-          <button type="button" style={closeBtnStyle} onClick={onClose} aria-label="닫기">✕</button>
-        </div>
+    <FcModal open={open} onClose={onClose} title="주소 검색" className="addr-search-modal">
+      <div style={bodyStyle}>
         <input
           ref={inputRef}
           className="addr-search-input"
@@ -131,25 +125,11 @@ export default function AddressSearchModal({ open, onClose, onSelect }: Props) {
           ))}
         </div>
       </div>
-    </div>
+    </FcModal>
   );
 }
 
-const overlayStyle: React.CSSProperties = {
-  position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 1000,
-  display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16,
-};
-const modalStyle: React.CSSProperties = {
-  width: '100%', maxWidth: 560, maxHeight: '80vh', overflow: 'hidden',
-  background: 'var(--bg-primary)', border: '1px solid var(--border-primary)',
-  borderRadius: 12, padding: 20, display: 'flex', flexDirection: 'column', gap: 12,
-};
-const headerStyle: React.CSSProperties = { display: 'flex', justifyContent: 'space-between', alignItems: 'center' };
-const titleStyle: React.CSSProperties = { fontSize: 18, fontWeight: 600, color: 'var(--text-primary)', margin: 0 };
-const closeBtnStyle: React.CSSProperties = {
-  width: 30, height: 30, border: 'none', background: 'transparent',
-  color: 'var(--text-secondary)', cursor: 'pointer', fontSize: 16,
-};
+const bodyStyle: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: 12, flex: 1, minHeight: 0 };
 const inputStyle: React.CSSProperties = {
   height: 40, padding: '0 12px', fontSize: 14,
   background: 'var(--bg-input)', color: 'var(--text-primary)',
