@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowLeftIcon,
+  ArrowRightIcon,
   BrainIcon,
   CalendarIcon,
   ChatBubbleIcon,
@@ -10,6 +11,7 @@ import {
   CopyIcon,
   HistoryIcon,
   LightbulbIcon,
+  PersonIcon,
   PhoneCallIcon,
   RecommendScriptIcon,
   SearchIcon,
@@ -21,6 +23,12 @@ import {
 } from '../../components/shared/icons';
 import { PlannerTopBar, FcSelect } from '../../components/fc';
 import { CUSTOMERS, type CustomerDetailTab, type MemoItem } from './_customersData';
+import editIconUrl from '../../assets/edit.svg';
+import phoneIconUrl from '../../assets/phone.svg';
+import mailIconUrl from '../../assets/mail.svg';
+import aiInsightIconUrl from '../../assets/ai_insight.png';
+import cloudUploadIconUrl from '../../assets/cloud_upload.svg';
+import trashIconUrl from '../../assets/trash.svg';
 
 /* ── 메모 슬라이드 패널 ── */
 function MemoPanel({
@@ -118,14 +126,80 @@ export default function PlannerCustomerDetail() {
   const customer = CUSTOMERS.find((c) => c.id === Number(id));
 
   const [activeTab, setActiveTab] = useState<CustomerDetailTab>('consult');
+  const [timelineTab, setTimelineTab] = useState<'contact' | 'voice'>('contact');
+  const [mp3Files, setMp3Files] = useState<{ id: string; name: string; size: number; duration?: number }[]>([]);
+  const [aiScript, setAiScript] = useState('');
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const handleMp3Upload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files ?? []);
+    if (files.length === 0) return;
+    const items = files.map((f) => ({
+      id: `${Date.now()}-${f.name}-${Math.random().toString(36).slice(2, 8)}`,
+      name: f.name,
+      size: f.size,
+    }));
+    setMp3Files((prev) => [...prev, ...items]);
+    items.forEach((item, idx) => {
+      const file = files[idx];
+      const url = URL.createObjectURL(file);
+      const audio = new Audio();
+      audio.preload = 'metadata';
+      let settled = false;
+      const finish = (duration: number | undefined) => {
+        if (settled) return;
+        settled = true;
+        setMp3Files((prev) => prev.map((f) => (f.id === item.id ? { ...f, duration } : f)));
+        URL.revokeObjectURL(url);
+      };
+      audio.addEventListener('loadedmetadata', () => {
+        if (isFinite(audio.duration) && audio.duration > 0) {
+          finish(audio.duration);
+        } else {
+          // m4a 등 streaming container 워크어라운드: 끝까지 seek → durationchange 후 진짜 값 획득
+          audio.currentTime = 1e10;
+          audio.addEventListener('durationchange', () => {
+            if (isFinite(audio.duration) && audio.duration > 0) {
+              finish(audio.duration);
+              audio.currentTime = 0;
+            }
+          });
+        }
+      });
+      audio.addEventListener('error', () => finish(undefined));
+      audio.src = url;
+    });
+    e.target.value = '';
+  };
+  const removeMp3 = (id: string) => setMp3Files((prev) => prev.filter((f) => f.id !== id));
+  const formatFileSize = (bytes: number) => {
+    const mb = bytes / (1024 * 1024);
+    if (mb >= 1) return `${mb.toFixed(1)} MB`;
+    const kb = bytes / 1024;
+    return `${kb.toFixed(0)} KB`;
+  };
+  const formatDuration = (seconds?: number) => {
+    if (seconds == null || !isFinite(seconds)) return '--';
+    const m = Math.floor(seconds / 60);
+    const s = Math.floor(seconds % 60);
+    return `${m}분 ${s}초`;
+  };
+  const handleAnalyze = () => {
+    if (mp3Files.length === 0) {
+      alert('분석할 음성 파일을 업로드해주세요.');
+      return;
+    }
+    setAiScript(
+      '고객님, 지난 통화에서 자녀 교육비 부담에 대해 말씀하신 부분이 인상 깊었습니다. ' +
+        '말씀해주신 상황을 토대로 어린이 교육·의료비 보장을 함께 준비할 수 있는 플랜을 정리해두었는데요, ' +
+        '5분만 시간을 내주시면 핵심 포인트만 빠르게 안내드리겠습니다.',
+    );
+  };
   const [memoPanelOpen, setMemoPanelOpen] = useState(false);
-  const [filterProgress, setFilterProgress] = useState<string>('접수');
+  const [filterProgress, setFilterProgress] = useState<string>('대기');
   const [filterDetailStatus, setFilterDetailStatus] = useState<string>('취소');
-  const [filterDbType, setFilterDbType] = useState<string>(customer?.dbType ?? '지문적성 DB');
-  const [memos, setMemos] = useState<MemoItem[]>([
-    { id: '1', text: '기존 암보험 보장 범위에 대해 문의하심. 표적항암약물 허가 치료비 특약 추가 제안하였고, 긍정적인 반응 보임. 다음 통화 시 상세 견적서 안내하기로 함.', date: '2024. 10. 18 10:15' },
-    { id: '2', text: '해피콜 시도, 전화 연결 안됨. 부재중 문자 남김.', date: '2024. 10. 18 10:15' },
-  ]);
+  const [filterDbType, setFilterDbType] = useState<string>('지문적성 DB');
+  const [memos, setMemos] = useState<MemoItem[]>([]);
+  const [newMemo, setNewMemo] = useState('');
 
   if (!customer) {
     return (
@@ -182,16 +256,27 @@ export default function PlannerCustomerDetail() {
 
         <div className="fcc-modal-body">
           <aside className="fcc-modal-aside">
+            <div className="fcid-aside-head">
+              <h2 className="fcid-aside-title">기본 정보</h2>
+              <button type="button" className="fcid-aside-edit">
+                <img src={editIconUrl} alt="" className="fcid-aside-edit-icon" />
+                수정
+              </button>
+            </div>
             <div className="fcc-modal-profile">
-              <div className="fcc-modal-avatar" aria-hidden="true" />
+              <div className="fcc-modal-avatar" aria-hidden="true">
+                <PersonIcon size={32} />
+              </div>
               <div className="fcc-modal-profile-text">
                 <div className="fcc-modal-name">{customer.name}</div>
-                <div className="fcc-modal-sub">42세 (남성) • 대기업 직장인</div>
-                <div className="fcc-modal-tags">
-                  <span className="fcc-modal-tag">#건강관심</span>
-                  <span className="fcc-modal-tag">#자녀2명</span>
-                </div>
+                <div className="fcc-modal-sub">{customer.age}세 ({customer.gender})</div>
               </div>
+            </div>
+
+            <div className="fcid-aside-tags">
+              {customer.tags.map((t) => (
+                <span key={t} className="fcc-modal-tag">#{t}</span>
+              ))}
             </div>
 
             <div className="fcc-modal-kv">
@@ -208,12 +293,12 @@ export default function PlannerCustomerDetail() {
                 <div className="fcc-modal-kv-input fcc-modal-kv-input--filled">kim.cs@example.com</div>
               </div>
               <div className="fcc-modal-kv-row">
-                <div className="fcc-modal-kv-label">주소</div>
-                <div className="fcc-modal-kv-input fcc-modal-kv-input--filled">{customer.address}</div>
+                <div className="fcc-modal-kv-label">직업</div>
+                <div className="fcc-modal-kv-input fcc-modal-kv-input--filled">{customer.occupation}</div>
               </div>
               <div className="fcc-modal-kv-row">
-                <div className="fcc-modal-kv-label">상담사</div>
-                <div className="fcc-modal-kv-input fcc-modal-kv-input--filled">{customer.manager} FC</div>
+                <div className="fcc-modal-kv-label">주소</div>
+                <div className="fcc-modal-kv-input fcc-modal-kv-input--filled">{customer.address}</div>
               </div>
             </div>
 
@@ -221,208 +306,170 @@ export default function PlannerCustomerDetail() {
 
             <div className="fcc-modal-contact">
               <button type="button" className="fcc-modal-contact-btn fcc-modal-contact-btn--call">
-                <img src="/customers/call.png" alt="" width={18} height={18} />
-                <span>전화 연결</span>
+                <img src={phoneIconUrl} alt="" width={18} height={18} />
+                <span>전화하기</span>
               </button>
               <button type="button" className="fcc-modal-contact-btn fcc-modal-contact-btn--chat">
-                <img src="/customers/chat.png" alt="" width={18} height={18} />
-                <span>카톡/문자</span>
+                <img src={mailIconUrl} alt="" width={19.44} height={19.44} />
+                <span>문자하기</span>
               </button>
             </div>
 
-            <div className="fcc-modal-divider" />
-
-            <div className="fcc-modal-field">
-              <div className="fcc-modal-field-label">차기 상담 일정</div>
-              <div className="fcc-modal-field-input">
-                <span className="fcc-modal-field-placeholder">연도-월-일 -- --:--</span>
-                <span className="fcc-modal-field-icon">
-                  <CalendarIcon size={18} />
-                </span>
-              </div>
-            </div>
-
-            <div className="fcc-modal-divider" />
-
-            <div className="fcc-modal-field">
-              <div className="fcc-modal-field-label">변경이력</div>
-              <div className="fcc-modal-field-muted">이력이 없습니다.</div>
-            </div>
           </aside>
 
           <section className="fcc-modal-main">
-            {/* Top filter row */}
-            <div className="fcc-modal-filterbar">
-              <div className="fcc-modal-filter">
-                <div className="fcc-modal-filter-label">진행 단계</div>
-                <FcSelect
-                  className="fcc-modal-select-wrap"
-                  value={filterProgress}
-                  onChange={setFilterProgress}
-                  options={['접수', '진행', '완료', '취소']}
-                />
+            <div className="fcid-status-card">
+              <div className="fcid-status-card-title">상태 관리</div>
+              <div className="fcid-status-card-body">
+                <div className="fcc-modal-filter">
+                  <div className="fcc-modal-filter-label">진행 상태</div>
+                  <FcSelect
+                    className="fcc-modal-select-wrap"
+                    value={filterProgress}
+                    onChange={setFilterProgress}
+                    options={['대기', '진행', '계약', '취소']}
+                  />
+                </div>
+                <div className="fcc-modal-filter">
+                  <div className="fcc-modal-filter-label">DB 유형</div>
+                  <FcSelect
+                    className="fcc-modal-select-wrap"
+                    value={filterDbType}
+                    onChange={setFilterDbType}
+                    options={['지문적성 DB', '환급금 DB', '차금차금 DB']}
+                  />
+                </div>
               </div>
-              <div className="fcc-modal-filter">
-                <div className="fcc-modal-filter-label">세부 상태</div>
-                <FcSelect
-                  className="fcc-modal-select-wrap"
-                  value={filterDetailStatus}
-                  onChange={setFilterDetailStatus}
-                  options={['상담 예정', '계약 완료', '보류', '취소']}
-                />
-              </div>
-              <div className="fcc-modal-filter">
-                <div className="fcc-modal-filter-label">DB 유형</div>
-                <FcSelect
-                  className="fcc-modal-select-wrap"
-                  value={filterDbType}
-                  onChange={setFilterDbType}
-                  options={['지문적성 DB', '온라인', '암보험', '운전자보험', '종신보험']}
-                />
-              </div>
-              <button className="fcc-modal-url-btn" type="button">
-                파일 업로드
-                <img src="/customers/upload.svg" alt="" width={18} height={18} />
-              </button>
             </div>
 
             <div className="fcc-modal-grid">
-              <div className="fcc-modal-grid-row fcc-modal-grid-row--top">
+              <div className="fcc-modal-grid-row fcc-modal-grid-row--single">
               <div className="fcc-modal-panel-card fcc-modal-panel-card--gradient">
                 <div className="fcc-modal-card-head">
                   <div className="fcc-modal-card-head-left">
                     <span className="fcc-modal-card-icon">
-                      <img src="/customers/star.png" alt="" width={22} height={22} />
+                      <img src={aiInsightIconUrl} alt="" width={22} height={22} />
                     </span>
-                    <div className="fcc-modal-card-title">AI 실시간 코칭</div>
+                    <div className="fcc-modal-card-title">AI 인사이트</div>
                   </div>
                 </div>
 
                 <div className="fcc-modal-coach-list">
                   <div className="fcc-modal-coach-item">
                     <div>
-                      <div className="fcc-modal-coach-title">암보험 니즈 자극 필요</div>
+                      <div className="fcc-modal-coach-title">오늘의 액션</div>
                       <div className="fcc-modal-coach-desc">최근 건강검진 결과에서 <strong>간 수치 상승</strong>이 확인되었습니다. 이를 언급하며 관련 보장을 제안하세요.</div>
                     </div>
                   </div>
-                  <div className="fcc-modal-coach-item">
-                    <div>
-                      <div className="fcc-modal-coach-title">가족력 확인</div>
-                      <div className="fcc-modal-coach-desc">부모님의 고혈압 이력이 있습니다. 유전적 요인을 강조하여 사전 대비를 유도하세요.</div>
-                    </div>
-                  </div>
                 </div>
-              </div>
 
-              <div className="fcc-modal-panel-card fcc-modal-panel-card--gradient-line">
-                <div className="fcc-modal-card-head">
-                  <div className="fcc-modal-card-head-left">
-                    <span className="fcc-modal-card-icon">
-                      <img src="/customers/message.png" alt="" width={22} height={22} />
-                    </span>
-                    <div className="fcc-modal-card-title">추천 스크립트</div>
-                  </div>
+                <div className="fcdd-tabs fcid-detail-tabs">
                   <button
                     type="button"
-                    className="fcc-modal-copy-btn"
-                    onClick={() => navigator.clipboard?.writeText('고객님, 지난번 건강검진 결과는 확인해보셨나요? ...')}
+                    className={`fcdd-tab${timelineTab === 'contact' ? ' active' : ''}`}
+                    onClick={() => setTimelineTab('contact')}
                   >
-                    <img src="/customers/copy.svg" alt="" width={9.92} height={11.67} />
-                    복사
+                    접촉 타임라인
                   </button>
-                </div>
-                <div className="fcc-modal-script-box">
-                  고객님, 지난번 건강검진 결과는 확인해보셨나요? 특히 40대부터는 간 건강 관리가 필수적인데,
-                  이번 기회에 부족한 보장을 점검해 보시는 건 어떨까요? 제가 준비한 맞춤 플랜을 5분만 설명드리고 싶습니다.
-                </div>
-              </div>
-              </div>
-
-              <div className="fcc-modal-grid-row fcc-modal-grid-row--bottom">
-              <div className="fcc-modal-panel-card">
-                <div className="fcc-modal-card-head fcc-modal-card-head--spaced">
-                  <div className="fcc-modal-card-head-left">
-                    <div className="fcc-modal-card-title">자동 관리 일정</div>
-                  </div>
-                  <button type="button" className="fcc-modal-link-btn">
-                    전체보기
+                  <button
+                    type="button"
+                    className={`fcdd-tab${timelineTab === 'voice' ? ' active' : ''}`}
+                    onClick={() => setTimelineTab('voice')}
+                  >
+                    음성분석
                   </button>
                 </div>
 
-                <div className="fcc-modal-timeline">
-                  <div className="fcc-modal-timeline-item fcc-modal-timeline-item--active">
-                    <div className="fcc-modal-timeline-pill">
-                      <div className="fcc-modal-timeline-pill-main">오늘 14:00</div>
-                      <div className="fcc-modal-timeline-pill-sub">(예정)</div>
+                {timelineTab === 'voice' && (
+                  <div className="fcid-voice">
+                    <div className="fcid-voice-left">
+                      <input
+                        ref={fileInputRef}
+                        type="file"
+                        accept="audio/mpeg,audio/mp3,audio/wav,audio/x-wav,audio/mp4,audio/x-m4a,audio/m4a,.mp3,.wav,.m4a"
+                        multiple
+                        hidden
+                        onChange={handleMp3Upload}
+                      />
+                      <div className="fcid-voice-upload-row">
+                        <button
+                          type="button"
+                          className="fcid-voice-upload"
+                          onClick={() => fileInputRef.current?.click()}
+                        >
+                          <img src={cloudUploadIconUrl} alt="" className="fcid-voice-upload-icon" />
+                          직접 업로드
+                        </button>
+                        <span className="fcid-voice-upload-hint">MP3, WAV, M4A 확장자, 최대 10MB</span>
+                      </div>
+                      <div className="fcid-voice-files">
+                        {mp3Files.length === 0 ? (
+                          <div className="fcid-voice-files-empty">업로드된 파일이 없습니다.</div>
+                        ) : (
+                          mp3Files.map((f) => (
+                            <div key={f.id} className="fcid-voice-file">
+                              <div className="fcid-voice-file-info">
+                                <div className="fcid-voice-file-name" title={f.name}>{f.name}</div>
+                                <div className="fcid-voice-file-meta">
+                                  {formatFileSize(f.size)} • {formatDuration(f.duration)}
+                                </div>
+                              </div>
+                              <button
+                                type="button"
+                                className="fcid-voice-file-remove"
+                                aria-label="삭제"
+                                onClick={() => removeMp3(f.id)}
+                              >
+                                <img src={trashIconUrl} alt="" width={32} height={32} />
+                              </button>
+                            </div>
+                          ))
+                        )}
+                      </div>
+                      <button type="button" className="fcid-voice-analyze" onClick={handleAnalyze}>
+                        <span>음성 분석하기</span>
+                        <ArrowRightIcon size={16} />
+                      </button>
                     </div>
-                    <div className="fcc-modal-timeline-content">
-                      <div className="fcc-modal-timeline-title">보장 분석: 종신보험</div>
-                      <div className="fcc-modal-timeline-sub">스크립트 #3 활용 권장</div>
-                    </div>
-                  </div>
-                  <div className="fcc-modal-timeline-item">
-                    <div className="fcc-modal-timeline-pill">
-                      <div className="fcc-modal-timeline-pill-main">10월 28일</div>
-                      <div className="fcc-modal-timeline-pill-sub">(월)</div>
-                    </div>
-                    <div className="fcc-modal-timeline-content">
-                      <div className="fcc-modal-timeline-title">보험료 납입 안내 문자 발송</div>
-                      <div className="fcc-modal-timeline-sub">시스템 자동 발송 예정</div>
-                    </div>
-                  </div>
-                  <div className="fcc-modal-timeline-item">
-                    <div className="fcc-modal-timeline-pill">
-                      <div className="fcc-modal-timeline-pill-main">11월 05일</div>
-                      <div className="fcc-modal-timeline-pill-sub">(화)</div>
-                    </div>
-                    <div className="fcc-modal-timeline-content">
-                      <div className="fcc-modal-timeline-title">생일 축하 메시지</div>
-                      <div className="fcc-modal-timeline-sub">쿠폰 포함 발송</div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="fcc-modal-panel-card">
-                <div className="fcc-modal-tabs" role="tablist" aria-label="고객 상세 탭">
-                  <button type="button" className={tabBtnClass('consult')} role="tab" aria-selected={activeTab === 'consult'} onClick={() => setActiveTab('consult')}>
-                    상담 이력
-                  </button>
-                  <button type="button" className={tabBtnClass('memo')} role="tab" aria-selected={activeTab === 'memo'} onClick={() => { setMemoPanelOpen(true); }}>
-                    메모
-                  </button>
-                  <button type="button" className={tabBtnClass('admin')} role="tab" aria-selected={activeTab === 'admin'} onClick={() => setActiveTab('admin')}>
-                    관리자 코멘트
-                  </button>
-                </div>
-
-                <div className="fcc-modal-panel" role="tabpanel">
-                  {activeTab === 'consult' ? (
-                    <div className="fcc-modal-panel-inner">
-                      <div className="fcc-modal-consult-box">
-                        <div className="fcc-modal-card-pre">
-                          {'<환급금 DB > \n\n2025-11-10\n\n■ 이 름 : 김철수\n■ 연락처 : 010-2278-5410\n■ 나이 : 40대\n■ 보혐료 : \n■ 방문주소: 경기도 안산시 감골2로 12 \n■ 특이사항: 날짜는 상관없고 오후 자택근처카페 방문 희망 / 담당자 일정 조율차 연락드리겠다 함 / 발바닥 염증 치료중'}
+                    <div className="fcid-voice-right">
+                      <div className={`fcid-voice-script${aiScript ? '' : ' is-empty'}`}>
+                        <div className="fcid-voice-script-title">
+                          <img src={aiInsightIconUrl} alt="" className="fcid-voice-script-icon" />
+                          추천 스크립트
+                        </div>
+                        <div className="fcid-voice-script-body">
+                          {aiScript || '음성분석을 시작하면 추천 스크립트가 표시됩니다.'}
                         </div>
                       </div>
-                      <div className="fcc-modal-actions">
-                        <button type="button" className="fcc-modal-btn fcc-modal-btn--ghost">
-                          <HistoryIcon size={18} />
-                          타임스탬프 추가
-                        </button>
-                        <button type="button" className="fcc-modal-btn fcc-modal-btn--primary">
-                          저장
-                        </button>
-                      </div>
                     </div>
-                  ) : (
-                    <div className="fcc-modal-panel-inner">
-                      <div className="fcc-modal-admin-note">
-                        &lt;지문적성 DB&gt;{'\n\n'}2025-12-01{'\n'}관리자 코멘트(조회전용)
-                      </div>
-                    </div>
-                  )}
-                </div>
+                  </div>
+                )}
               </div>
+              </div>
+
+              <div className="fcid-status-card">
+                <div className="fcid-memo-head">
+                  <div className="fcid-memo-head-title">메모</div>
+                  <button
+                    type="button"
+                    className="fcid-memo-save"
+                    onClick={() => {
+                      const v = newMemo.trim();
+                      if (!v) return;
+                      addMemo(v);
+                      setNewMemo('');
+                    }}
+                  >
+                    저장
+                  </button>
+                </div>
+                <textarea
+                  className="fcid-memo-textarea"
+                  value={newMemo}
+                  onChange={(e) => setNewMemo(e.target.value)}
+                  placeholder="메모를 작성해 주세요."
+                  rows={4}
+                />
               </div>
             </div>
           </section>

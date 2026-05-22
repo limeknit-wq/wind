@@ -292,8 +292,7 @@ export default function PlannerDbStore() {
 
       <PlannerTopBar
         breadcrumb={[
-          { label: 'DB 스토어', onClick: () => navigate('/planner/db-store') },
-          { label: '프리미엄 마켓 플레이스' },
+          { label: 'DB 스토어' },
         ]}
         cartCount={2}
         onCartClick={() => navigate('/planner/cart')}

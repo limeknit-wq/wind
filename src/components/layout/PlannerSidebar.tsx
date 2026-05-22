@@ -29,17 +29,7 @@ const menuItems: MenuItem[] = [
     ],
   },
   { icon: '/sidebar/customer.svg', label: '고객 관리', path: '/planner/customers' },
-  {
-    icon: '/sidebar/db.svg',
-    label: 'DB 스토어',
-    path: '/planner/db-store',
-    subItems: [
-      { label: '프리미엄 마켓 플레이스', key: 'market', path: '/planner/db-store' },
-      { label: '상품 관리', key: 'products', path: '/planner/db-store/products' },
-      { label: '주문 관리', key: 'orders', path: '/planner/db-store/orders' },
-      { label: '포인트 관리', key: 'points', path: '/planner/db-store/points' },
-    ],
-  },
+  { icon: '/sidebar/db.svg', label: 'DB 스토어', path: '/planner/db-store' },
   { icon: '/sidebar/calendar.svg', label: '일정 관리', path: '/planner/schedule', badge: 3 },
   {
     icon: '/sidebar/edu.svg',
