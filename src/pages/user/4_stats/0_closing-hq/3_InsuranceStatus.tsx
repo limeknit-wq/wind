@@ -1,5 +1,5 @@
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect, useRef } from 'react';
 import { statsApi } from '../../../../api/4_stats';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
@@ -99,14 +99,14 @@ function getOrgKey(c: ContractMaster, orgLevel: string): string {
   }
 }
 
-/** orgLevel별 표시명 결정 */
+/** orgLevel별 "조직" 컬럼 표시명 — MegaNet은 현재 레벨의 부모 레벨명을 표시 */
 function getOrgName(c: ContractMaster, orgLevel: string): string {
   switch (orgLevel) {
-    case 'FC': return getEmpName(c);
-    case '팀': return c.teamName || '(미분류)';
-    case '센터': return c.centerName || '(미분류)';
-    case '지점': return c.subBranchName || '(미분류)';
-    case '본부': return c.headquartersName || '(미분류)';
+    case 'FC': return c.teamName || c.centerName || c.subBranchName || '(미분류)';
+    case '팀': return c.centerName || c.subBranchName || '(미분류)';
+    case '센터': return c.subBranchName || '(미분류)';
+    case '지점': return c.headquartersName || '(미분류)';
+    case '본부': return c.businessUnitName || '(미분류)';
     case '사업단': default: return c.businessUnitName || '(미분류)';
   }
 }
@@ -296,17 +296,14 @@ export default function InsuranceStatus() {
   }, [insurerType, hideEmptyColumns, flatData]);
 
   const columns = useMemo(() => {
-    const orgCols: any[] = [];
-    for (const oc of ALL_ORG_COLS) {
-      if (oc.level === '*') {
-        orgCols.push({ key: oc.key, label: oc.label, width: 90 });
-        continue;
-      }
-      orgCols.push({ key: oc.key, label: oc.label, width: oc.key === 'employeeCode' ? 80 : 90 });
-      if (oc.level === orgLevel && oc.key !== 'employeeCode') break;
-    }
+    // MegaNet: 모든 조직 컬럼 항상 표시 (하위 레벨은 빈값)
+    const orgCols = ALL_ORG_COLS.map((oc) => ({
+      key: oc.key,
+      label: oc.label,
+      width: oc.key === 'employeeCode' ? 80 : 90,
+    }));
     return [...orgCols, ...isrColumns];
-  }, [isrColumns, orgLevel]);
+  }, [isrColumns]);
 
   const fetchData = async () => {
     try {
@@ -329,6 +326,12 @@ export default function InsuranceStatus() {
       console.error('Failed to fetch insurance status:', error);
     }
   };
+
+  // 페이지 진입 시 기본 필터로 자동 조회 (MegaNet 동작)
+  const initialLoad = useRef(false);
+  useEffect(() => {
+    if (!initialLoad.current) { initialLoad.current = true; fetchData(); }
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleSearch = () => { fetchData(); };
 
