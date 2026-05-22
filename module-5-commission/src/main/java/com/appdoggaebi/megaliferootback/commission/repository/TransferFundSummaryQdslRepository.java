@@ -58,6 +58,33 @@ public class TransferFundSummaryQdslRepository {
                 .fetch();
     }
 
+    /**
+     * 수수료건별리스트용 Tuple 프로젝션 — Entity 하이드레이션 없이 필요 컬럼만 SELECT.
+     */
+    public List<Tuple> searchTuples(
+            String performanceMonth,
+            String headquartersCode,
+            String orgStoreCode,
+            String partnerCompany,
+            String insuranceTypeCode, String insuranceCompanyCode,
+            String policyNumber, String employeeCode) {
+
+        var q = payPolicyNumberCommission;
+        return queryFactory
+                .select(q.employeeCode, q.policyNumber, q.productType, q.productName,
+                        q.contractDate, q.partnerCompany, q.contractorName, q.paymentMethod,
+                        q.paymentInstallment, q.category, q.vehicleNumber, q.detailType,
+                        q.lastPaymentDate, q.status, q.premium, q.convertedPremium, q.oaConversion,
+                        q.firstCommission, q.maintenanceCommission, q.refundCommission, q.otherCommission,
+                        q.collectionCommission, q.autoProportionalCommission, q.autoPerformanceCommission,
+                        q.insuranceType)
+                .from(q)
+                .where(buildWhere(performanceMonth, headquartersCode, orgStoreCode,
+                        partnerCompany, insuranceTypeCode, insuranceCompanyCode, policyNumber, employeeCode))
+                .orderBy(q.employeeCode.asc(), q.policyNumber.asc())
+                .fetch();
+    }
+
     /** 공통 WHERE 절 빌더 */
     private BooleanBuilder buildWhere(
             String performanceMonth, String headquartersCode,
@@ -339,7 +366,7 @@ public class TransferFundSummaryQdslRepository {
                 ? payPolicyNumberCommission.partnerCompany.eq(partnerCompany) : null;
     }
 
-    /** 조직필터: 테이블 자체 조직코드 5레벨 중 하나 eq (BFS/서브쿼리 불필요, 파라미터 5개) */
+    /** 조직필터: 테이블 자체 조직코드 5레벨 중 하나 eq (BFS/서브쿼리 불필요) */
     private BooleanExpression orgFilter(String orgStoreCode) {
         if (orgStoreCode == null || orgStoreCode.isBlank()) return null;
         var q = payPolicyNumberCommission;
