@@ -5,7 +5,6 @@ import com.querydsl.core.BooleanBuilder;
 import com.querydsl.core.Tuple;
 import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.core.types.dsl.NumberExpression;
-import com.querydsl.jpa.JPAExpressions;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import jakarta.persistence.EntityManager;
 import lombok.extern.slf4j.Slf4j;
@@ -16,7 +15,6 @@ import java.util.*;
 import static com.appdoggaebi.megaliferootback.commission.domain.entity.QPayPolicyNumberCommission.payPolicyNumberCommission;
 import static com.appdoggaebi.megaliferootback.commission.domain.entity.QPayCommissionException2.payCommissionException2;
 import static com.appdoggaebi.megaliferootback.commission.domain.entity.QUnrecoveredMaster.unrecoveredMaster;
-import static com.appdoggaebi.megaliferootback.system.domain.entity.QSyClosingEmployeeMaster.syClosingEmployeeMaster;
 
 /**
  * 이전자금명세서 + 수수료건별리스트 전용 Repository
@@ -39,62 +37,37 @@ public class TransferFundSummaryQdslRepository {
     // ═══════════════════════════════════════════════════
 
     /**
-     * 통합 엔티티 검색 (수수료명세상세 + 보험사급여상세 등 Entity 필요한 곳용).
-     * 대량 조회(수수료건별리스트)는 searchTuples() 사용 권장.
+     * 통합 엔티티 검색 (수수료건별리스트 + 수수료명세상세 + 보험사급여상세 공통).
+     * null 파라미터는 조건에서 제외.
+     *
+     * @param headquartersCode 이전자금명세서용 본부코드 (본부코드 eq)
+     * @param orgStoreCode     수수료건별리스트용 조직코드 (5레벨 중 하나 eq — BFS 불필요)
      */
     public List<PayPolicyNumberCommission> search(
             String performanceMonth,
             String headquartersCode,
-            Collection<String> orgStoreCodes, String latestMonth,
+            String orgStoreCode,
             String partnerCompany,
             String insuranceTypeCode, String insuranceCompanyCode,
             String policyNumber, String employeeCode) {
 
         return queryFactory.selectFrom(payPolicyNumberCommission)
-                .where(buildWhere(performanceMonth, headquartersCode, orgStoreCodes, latestMonth,
+                .where(buildWhere(performanceMonth, headquartersCode, orgStoreCode,
                         partnerCompany, insuranceTypeCode, insuranceCompanyCode, policyNumber, employeeCode))
                 .orderBy(payPolicyNumberCommission.employeeCode.asc(), payPolicyNumberCommission.policyNumber.asc())
-                .fetch();
-    }
-
-    /**
-     * 수수료건별리스트용 Tuple 프로젝션 — Entity 하이드레이션 없이 필요한 컬럼만 SELECT.
-     * 9개 복합 PK Entity 로딩 오버헤드 제거 (181초 → ~2초).
-     */
-    public List<Tuple> searchTuples(
-            String performanceMonth,
-            String headquartersCode,
-            Collection<String> orgStoreCodes, String latestMonth,
-            String partnerCompany,
-            String insuranceTypeCode, String insuranceCompanyCode,
-            String policyNumber, String employeeCode) {
-
-        var q = payPolicyNumberCommission;
-        return queryFactory
-                .select(q.employeeCode, q.policyNumber, q.productType, q.productName,
-                        q.contractDate, q.partnerCompany, q.contractorName, q.paymentMethod,
-                        q.paymentInstallment, q.category, q.vehicleNumber, q.detailType,
-                        q.lastPaymentDate, q.status, q.premium, q.convertedPremium, q.oaConversion,
-                        q.firstCommission, q.maintenanceCommission, q.refundCommission, q.otherCommission,
-                        q.collectionCommission, q.autoProportionalCommission, q.autoPerformanceCommission,
-                        q.insuranceType)
-                .from(q)
-                .where(buildWhere(performanceMonth, headquartersCode, orgStoreCodes, latestMonth,
-                        partnerCompany, insuranceTypeCode, insuranceCompanyCode, policyNumber, employeeCode))
-                .orderBy(q.employeeCode.asc(), q.policyNumber.asc())
                 .fetch();
     }
 
     /** 공통 WHERE 절 빌더 */
     private BooleanBuilder buildWhere(
             String performanceMonth, String headquartersCode,
-            Collection<String> orgStoreCodes, String latestMonth,
+            String orgStoreCode,
             String partnerCompany, String insuranceTypeCode, String insuranceCompanyCode,
             String policyNumber, String employeeCode) {
         return new BooleanBuilder()
                 .and(payPolicyNumberCommission.performanceMonth.eq(performanceMonth))
                 .and(checkHeadquartersCode(headquartersCode))
-                .and(orgFilter(orgStoreCodes, latestMonth))
+                .and(orgFilter(orgStoreCode))
                 .and(checkPartnerCompany(partnerCompany))
                 .and(checkInsuranceCompanyCode(insuranceCompanyCode))
                 .and(checkInsuranceType(insuranceCompanyCode, insuranceTypeCode))
@@ -366,15 +339,15 @@ public class TransferFundSummaryQdslRepository {
                 ? payPolicyNumberCommission.partnerCompany.eq(partnerCompany) : null;
     }
 
-    /** 조직필터: 사원코드 IN (SELECT FROM SY_마감_사원마스터 WHERE 직상점포코드 IN orgStoreCodes) */
-    private BooleanExpression orgFilter(Collection<String> orgStoreCodes, String latestMonth) {
-        if (orgStoreCodes == null || orgStoreCodes.isEmpty()) return null;
-        return payPolicyNumberCommission.employeeCode.in(
-                JPAExpressions.select(syClosingEmployeeMaster.employeeCode)
-                        .from(syClosingEmployeeMaster)
-                        .where(syClosingEmployeeMaster.performanceMonth.eq(latestMonth)
-                                .and(syClosingEmployeeMaster.directStoreCode.in(orgStoreCodes)))
-        );
+    /** 조직필터: 테이블 자체 조직코드 5레벨 중 하나 eq (BFS/서브쿼리 불필요, 파라미터 5개) */
+    private BooleanExpression orgFilter(String orgStoreCode) {
+        if (orgStoreCode == null || orgStoreCode.isBlank()) return null;
+        var q = payPolicyNumberCommission;
+        return q.headquartersCode.eq(orgStoreCode)
+                .or(q.branchCode.eq(orgStoreCode))
+                .or(q.subBranchCode.eq(orgStoreCode))
+                .or(q.centerCode.eq(orgStoreCode))
+                .or(q.teamCode.eq(orgStoreCode));
     }
 
     /** 보험사코드 정확 매칭 (수수료건별리스트용 insuranceCompanyCode) */

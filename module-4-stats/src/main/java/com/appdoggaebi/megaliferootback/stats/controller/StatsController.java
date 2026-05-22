@@ -381,37 +381,10 @@ public class StatsController {
         String empTypeFilter = "영업사원";
         if (monthTo != null) {
             orgEmployees = closingDataCacheService.getOrgEmployeesForMonth(resolvedStore, monthTo, empTypeFilter);
-            // MegaNet F_재적기준 동일 필터 적용:
-            // 1) 입사일자 > 기준년월(YYYYMM) → 제외 (문자열 비교 — 당월 중간 입사자 제외)
-            // 2) 퇴직일자가 있으면서 < 다음달 1일 → 제외 (해촉기준일자 미달)
-            //    반대로 퇴직여부='T'라도 퇴직일자 >= 다음달 1일이면 포함
-            final String refMonth = monthTo;
-            final String cutoffDate = nextMonthFirstDay(monthTo); // 해촉기준일자
-            orgEmployees = orgEmployees.stream().filter(e -> {
-                String joinDt = e.getJoinDate();
-                if (joinDt != null && !joinDt.isEmpty() && joinDt.compareTo(refMonth) > 0) {
-                    return false; // 입사일자 > 기준년월 → 제외
-                }
-                return true;
-            }).collect(Collectors.toList());
-            // 퇴직여부='T'이지만 퇴직일자 >= 해촉기준일자인 사원 추가 포함
-            List<SyClosingEmployeeMaster> allForMonth = closingDataCacheService.getOrgEmployeesForMonth(resolvedStore, monthTo, empTypeFilter);
-            // 위 쿼리는 activeOnly=true로 퇴직자 제외. 별도로 퇴직자 중 해당월 재적자 조회 필요.
-            // → ClosingDataCacheService에서 전체(퇴직 포함) 조회 후 날짜 기반 필터
-            Set<String> existingCodes = orgEmployees.stream()
-                    .map(SyClosingEmployeeMaster::getEmployeeCode).collect(Collectors.toSet());
-            List<SyClosingEmployeeMaster> allIncRetired = closingDataCacheService.getOrgEmployeesForMonthIncludeRetired(resolvedStore, monthTo, empTypeFilter);
-            for (SyClosingEmployeeMaster e : allIncRetired) {
-                if (existingCodes.contains(e.getEmployeeCode())) continue;
-                String resignDt = e.getResignDate();
-                String joinDt = e.getJoinDate();
-                // 입사일자 > 기준년월 → 제외
-                if (joinDt != null && !joinDt.isEmpty() && joinDt.compareTo(refMonth) > 0) continue;
-                // 퇴직일자 >= 해촉기준일자 → 포함 (해당 월에는 아직 재적)
-                if (resignDt != null && !resignDt.isEmpty() && resignDt.compareTo(cutoffDate) >= 0) {
-                    orgEmployees.add(e);
-                }
-            }
+            // MegaNet 업적총괄: 후보자(재직구분명='후보자') 제외 — 재적인원에 포함하지 않음
+            orgEmployees = orgEmployees.stream()
+                    .filter(e -> !"후보자".equals(e.getEmploymentTypeName()))
+                    .collect(Collectors.toList());
         } else {
             Set<String> empCodes = closingDataCacheService.getOrgEmployeeCodes(resolvedStore, false);
             orgEmployees = new ArrayList<>();
@@ -678,15 +651,6 @@ public class StatsController {
     /** null → 빈문자열 변환 (UI에 "null" 텍스트 표시 방지) */
     private String safe(String v) {
         return v != null ? v.trim() : "";
-    }
-
-    /** 해촉기준일자 계산: YYYYMM → 다음달 1일 YYYYMMDD */
-    private String nextMonthFirstDay(String yyyymm) {
-        int y = Integer.parseInt(yyyymm.substring(0, 4));
-        int m = Integer.parseInt(yyyymm.substring(4, 6));
-        m++;
-        if (m > 12) { m = 1; y++; }
-        return String.format("%04d%02d01", y, m);
     }
 
     /** 자연정렬 — 숫자 부분을 수치 비교 (씨제이1본부 < 씨제이2본부 < 씨제이11본부) */

@@ -100,35 +100,23 @@ public class CommissionPaymentController {
         String effectiveHq = (storeCode != null && !storeCode.isBlank() && (headquartersCode == null || headquartersCode.isBlank()))
                 ? storeCode : headquartersCode;
 
-        // BFS 하위 조직 점포코드 조회 (조직필터)
-        Set<String> orgStoreCodes = null;
-        String latestMonth = closingDataCacheService.getLatestMonth();
-        if (effectiveHq != null && !effectiveHq.isBlank()) {
-            orgStoreCodes = closingDataCacheService.getOrgStoreCodes(effectiveHq);
-            log.info("[수수료건별리스트] org={}, storeCodes={}개", effectiveHq, orgStoreCodes.size());
-        }
-
         Map<String, Object> response = new LinkedHashMap<>();
         try {
             long t0 = System.currentTimeMillis();
 
-            // Tuple 프로젝션 — Entity 하이드레이션 없이 필요 컬럼만 SELECT (9개 복합PK 오버헤드 제거)
-            var tuples = transferFundSummaryRepository.searchTuples(
-                    performanceMonth, null, orgStoreCodes, latestMonth,
+            // 조직코드 5레벨 직접 eq 필터 (BFS/서브쿼리 불필요)
+            var entities = transferFundSummaryRepository.search(
+                    performanceMonth, null, effectiveHq,
                     null, insuranceTypeCode, insuranceCompanyCode, policyNumber, employeeCode);
             long t1 = System.currentTimeMillis();
-
-            var q = com.appdoggaebi.megaliferootback.commission.domain.entity.QPayPolicyNumberCommission.payPolicyNumberCommission;
 
             // 보험사명 매핑 + 상품명 enrichment
             Map<String, String> insurerNameMap = closingDataCacheService.getInsurerNameMap();
             Set<String> missingProductKeys = new LinkedHashSet<>();
-            for (var t : tuples) {
-                String prodName = t.get(q.productName);
-                String partner = t.get(q.partnerCompany);
-                String pn = t.get(q.policyNumber);
-                if ((prodName == null || prodName.isBlank()) && partner != null && pn != null) {
-                    missingProductKeys.add(partner + "|" + pn);
+            for (var e : entities) {
+                if ((e.getProductName() == null || e.getProductName().isBlank())
+                        && e.getPartnerCompany() != null && e.getPolicyNumber() != null) {
+                    missingProductKeys.add(e.getPartnerCompany() + "|" + e.getPolicyNumber());
                 }
             }
             Map<String, String> productNameMap = missingProductKeys.isEmpty()
@@ -138,10 +126,10 @@ public class CommissionPaymentController {
 
             // DTO 변환 — employeeMap 1회 조회
             var empMap = closingDataCacheService.getEmployeeMap();
-            List<Map<String, Object>> rows = new ArrayList<>(tuples.size());
-            for (var t : tuples) {
+            List<Map<String, Object>> rows = new ArrayList<>(entities.size());
+            for (var e : entities) {
                 Map<String, Object> m = new LinkedHashMap<>();
-                String empCode = t.get(q.employeeCode);
+                String empCode = e.getEmployeeCode();
                 var emp = empMap.get(empCode);
                 m.put("employeeCode", empCode);
                 m.put("employeeName", emp != null ? emp.getEmployeeName() : empCode);
@@ -150,43 +138,42 @@ public class CommissionPaymentController {
                 m.put("subBranchName", emp != null ? emp.getSubBranchName() : "");
                 m.put("centerName", emp != null ? emp.getName() : "");
                 m.put("teamName", emp != null ? emp.getTeamName() : "");
-                m.put("policyNumber", t.get(q.policyNumber));
-                m.put("productInsuranceType", t.get(q.productType));
+                m.put("policyNumber", e.getPolicyNumber());
+                m.put("productInsuranceType", e.getProductType());
 
-                String productName = t.get(q.productName);
-                String pc = t.get(q.partnerCompany);
-                String pn2 = t.get(q.policyNumber);
-                if ((productName == null || productName.isBlank()) && pc != null && pn2 != null) {
-                    productName = productNameMap.get(pc + "|" + pn2);
+                String productName = e.getProductName();
+                String pc = e.getPartnerCompany();
+                if ((productName == null || productName.isBlank()) && pc != null && e.getPolicyNumber() != null) {
+                    productName = productNameMap.get(pc + "|" + e.getPolicyNumber());
                 }
                 m.put("productName", productName != null ? productName : "");
-                m.put("contractDate", t.get(q.contractDate));
+                m.put("contractDate", e.getContractDate());
                 m.put("partnerCompanyName", pc != null ? insurerNameMap.getOrDefault(pc, pc) : "");
-                m.put("contractor", t.get(q.contractorName));
-                m.put("paymentMethod", t.get(q.paymentMethod));
-                m.put("installment", t.get(q.paymentInstallment));
-                m.put("productCategory", t.get(q.category));
-                m.put("vehicleNumber", t.get(q.vehicleNumber));
-                m.put("detailType", t.get(q.detailType));
-                m.put("lastPaymentDate", t.get(q.lastPaymentDate));
-                m.put("contractStatus", t.get(q.status));
-                m.put("paidPremium", t.get(q.premium));
-                m.put("convertedPremium", t.get(q.convertedPremium));
-                m.put("oaConversion", t.get(q.oaConversion));
-                m.put("recruitCommission", t.get(q.firstCommission));
+                m.put("contractor", e.getContractorName());
+                m.put("paymentMethod", e.getPaymentMethod());
+                m.put("installment", e.getPaymentInstallment());
+                m.put("productCategory", e.getCategory());
+                m.put("vehicleNumber", e.getVehicleNumber());
+                m.put("detailType", e.getDetailType());
+                m.put("lastPaymentDate", e.getLastPaymentDate());
+                m.put("contractStatus", e.getStatus());
+                m.put("paidPremium", e.getPremium());
+                m.put("convertedPremium", e.getConvertedPremium());
+                m.put("oaConversion", e.getOaConversion());
+                m.put("recruitCommission", e.getFirstCommission());
                 m.put("oaCommission", 0L);
-                m.put("maintenanceCommission", t.get(q.maintenanceCommission));
-                m.put("refundCommission", t.get(q.refundCommission));
-                m.put("otherCommission", t.get(q.otherCommission));
-                long total = toLong(t.get(q.firstCommission)) + toLong(t.get(q.maintenanceCommission))
-                        + toLong(t.get(q.refundCommission)) + toLong(t.get(q.otherCommission));
+                m.put("maintenanceCommission", e.getMaintenanceCommission());
+                m.put("refundCommission", e.getRefundCommission());
+                m.put("otherCommission", e.getOtherCommission());
+                long total = toLong(e.getFirstCommission()) + toLong(e.getMaintenanceCommission())
+                        + toLong(e.getRefundCommission()) + toLong(e.getOtherCommission());
                 m.put("totalCommission", total);
                 m.put("totalExcludeOA", total);
-                m.put("collectionCommission", t.get(q.collectionCommission));
-                m.put("autoProportional", t.get(q.autoProportionalCommission));
-                m.put("autoPerformance", t.get(q.autoPerformanceCommission));
+                m.put("collectionCommission", e.getCollectionCommission());
+                m.put("autoProportional", e.getAutoProportionalCommission());
+                m.put("autoPerformance", e.getAutoPerformanceCommission());
                 m.put("partnerType", pc != null && pc.startsWith("ISR1") ? "생보" : pc != null && pc.startsWith("ISR2") ? "손보" : "");
-                m.put("insuranceType", t.get(q.insuranceType));
+                m.put("insuranceType", e.getInsuranceType());
                 rows.add(m);
             }
 

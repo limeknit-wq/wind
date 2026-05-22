@@ -137,7 +137,7 @@ public class TransferFundStatementController {
         Map<String, Object> response = new LinkedHashMap<>();
         try {
             List<PayPolicyNumberCommission> entities = transferFundSummaryRepository.search(
-                    performanceMonth, storeCode, null, null, partnerCompany, null, null, null, null);
+                    performanceMonth, storeCode, null, partnerCompany, null, null, null, null);
             // category별 초회/유지 수수료 집계 (TreeMap → 알파벳 정렬)
             Map<String, long[]> grouped = new java.util.TreeMap<>();
             for (var e : entities) {
@@ -180,7 +180,7 @@ public class TransferFundStatementController {
         Map<String, Object> response = new LinkedHashMap<>();
         try {
             List<PayPolicyNumberCommission> entities = transferFundSummaryRepository.search(
-                    performanceMonth, storeCode, null, null, partnerCompany, null, null, null, null);
+                    performanceMonth, storeCode, null, partnerCompany, null, null, null, null);
             List<Map<String, Object>> rows = new java.util.ArrayList<>();
             for (var e : entities) {
                 Map<String, Object> m = new LinkedHashMap<>();
