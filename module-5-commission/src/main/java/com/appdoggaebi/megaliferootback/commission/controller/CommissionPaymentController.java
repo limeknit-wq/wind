@@ -100,8 +100,7 @@ public class CommissionPaymentController {
         String effectiveHq = (storeCode != null && !storeCode.isBlank() && (headquartersCode == null || headquartersCode.isBlank()))
                 ? storeCode : headquartersCode;
 
-        // 조직필터: Pay_증권번호별수수료.본부코드 IN (BFS 하위 점포코드)
-        // 사원코드 IN절(3만건) 대신 본부코드 IN절(~20건)이 훨씬 빠름
+        // 조직필터: 본부코드 IN (BFS 하위 점포코드)
         Set<String> orgStoreCodes = null;
         if (effectiveHq != null && !effectiveHq.isBlank()) {
             orgStoreCodes = closingDataCacheService.getOrgStoreCodes(effectiveHq);
@@ -111,44 +110,33 @@ public class CommissionPaymentController {
         Map<String, Object> response = new LinkedHashMap<>();
         try {
             long t0 = System.currentTimeMillis();
-            // Native SQL로 조회 — 본부코드 IN절 기반 조직필터
-            List<Object[]> rawRows = transferFundSummaryRepository.searchCommissionListNative(
+
+            // QueryDSL로 조회
+            var entities = transferFundSummaryRepository.searchCommissionList(
                     performanceMonth, orgStoreCodes, insuranceTypeCode, insuranceCompanyCode,
                     policyNumber, employeeCode);
             long t1 = System.currentTimeMillis();
 
-            // 보험사코드→보험사명 매핑
+            // 보험사명 매핑 + 상품명 enrichment
             Map<String, String> insurerNameMap = closingDataCacheService.getInsurerNameMap();
-
-            // 상품명 enrichment: Pay_증권번호별수수료.상품명이 비어있으면 계약마스터에서 보충
             Set<String> missingProductKeys = new LinkedHashSet<>();
-            for (Object[] r : rawRows) {
-                String prodName = (String) r[3];
-                String partner = (String) r[5];
-                String pn = (String) r[1];
-                if ((prodName == null || prodName.isBlank()) && partner != null && pn != null) {
-                    missingProductKeys.add(partner + "|" + pn);
+            for (var e : entities) {
+                if ((e.getProductName() == null || e.getProductName().isBlank())
+                        && e.getPartnerCompany() != null && e.getPolicyNumber() != null) {
+                    missingProductKeys.add(e.getPartnerCompany() + "|" + e.getPolicyNumber());
                 }
             }
             Map<String, String> productNameMap = missingProductKeys.isEmpty()
                     ? Map.of()
                     : transferFundSummaryRepository.findProductNamesByPolicyKeys(missingProductKeys);
-            long t2c = System.currentTimeMillis();
+            long t2 = System.currentTimeMillis();
 
-            // Native SQL 컬럼 인덱스:
-            // 0:사원코드 1:증권번호 2:상품구분 3:상품명 4:계약일자 5:제휴사
-            // 6:계약자명 7:납입방법 8:납입회차 9:구분 10:차량번호 11:상세구분
-            // 12:최종납입일 13:상태 14:보험료 15:환산보험료 16:OA환산
-            // 17:초회수수료 18:유지수수료 19:환수수수료 20:기타수수료
-            // 21:수금수수료 22:자동차비례수수료 23:자동차성과수수료 24:보종
-            // employeeMap을 한 번만 가져와서 Spring proxy 오버헤드 회피
-            // (ClosingDataCacheService가 @Transactional → 매 호출마다 트랜잭션 생성 방지)
+            // DTO 변환 — employeeMap 1회 조회로 Spring proxy 오버헤드 회피
             var empMap = closingDataCacheService.getEmployeeMap();
-
-            List<Map<String, Object>> rows = new ArrayList<>(rawRows.size());
-            for (Object[] r : rawRows) {
+            List<Map<String, Object>> rows = new ArrayList<>(entities.size());
+            for (var e : entities) {
                 Map<String, Object> m = new LinkedHashMap<>();
-                String empCode = (String) r[0];
+                String empCode = e.getEmployeeCode();
                 var emp = empMap.get(empCode);
                 m.put("employeeCode", empCode);
                 m.put("employeeName", emp != null ? emp.getEmployeeName() : empCode);
@@ -157,53 +145,48 @@ public class CommissionPaymentController {
                 m.put("subBranchName", emp != null ? emp.getSubBranchName() : "");
                 m.put("centerName", emp != null ? emp.getName() : "");
                 m.put("teamName", emp != null ? emp.getTeamName() : "");
-                m.put("policyNumber", r[1]);
-                m.put("productInsuranceType", r[2]);
+                m.put("policyNumber", e.getPolicyNumber());
+                m.put("productInsuranceType", e.getProductType());
 
-                // 상품명: Pay 테이블에 있으면 사용, 없으면 계약마스터에서 보충
-                String productName = (String) r[3];
-                String pc = (String) r[5];
-                String pn2 = (String) r[1];
-                if ((productName == null || productName.isBlank()) && pc != null && pn2 != null) {
-                    productName = productNameMap.get(pc + "|" + pn2);
+                String productName = e.getProductName();
+                String pc = e.getPartnerCompany();
+                if ((productName == null || productName.isBlank()) && pc != null && e.getPolicyNumber() != null) {
+                    productName = productNameMap.get(pc + "|" + e.getPolicyNumber());
                 }
                 m.put("productName", productName != null ? productName : "");
-                m.put("contractDate", r[4]);
+                m.put("contractDate", e.getContractDate());
                 m.put("partnerCompanyName", pc != null ? insurerNameMap.getOrDefault(pc, pc) : "");
-                m.put("contractor", r[6]);
-                m.put("paymentMethod", r[7]);
-                m.put("installment", r[8]);
-                m.put("productCategory", r[9]);
-                m.put("vehicleNumber", r[10]);
-                m.put("detailType", r[11]);
-                m.put("lastPaymentDate", r[12]);
-                m.put("contractStatus", r[13]);
-                m.put("paidPremium", r[14]);
-                m.put("convertedPremium", r[15]);
-                m.put("oaConversion", r[16]);
-                m.put("recruitCommission", r[17]);
+                m.put("contractor", e.getContractorName());
+                m.put("paymentMethod", e.getPaymentMethod());
+                m.put("installment", e.getPaymentInstallment());
+                m.put("productCategory", e.getCategory());
+                m.put("vehicleNumber", e.getVehicleNumber());
+                m.put("detailType", e.getDetailType());
+                m.put("lastPaymentDate", e.getLastPaymentDate());
+                m.put("contractStatus", e.getStatus());
+                m.put("paidPremium", e.getPremium());
+                m.put("convertedPremium", e.getConvertedPremium());
+                m.put("oaConversion", e.getOaConversion());
+                m.put("recruitCommission", e.getFirstCommission());
                 m.put("oaCommission", 0L);
-                m.put("maintenanceCommission", r[18]);
-                m.put("refundCommission", r[19]);
-                m.put("otherCommission", r[20]);
-                long first = toLong(r[17]);
-                long maint = toLong(r[18]);
-                long refund = toLong(r[19]);
-                long other = toLong(r[20]);
-                long total = first + maint + refund + other;
+                m.put("maintenanceCommission", e.getMaintenanceCommission());
+                m.put("refundCommission", e.getRefundCommission());
+                m.put("otherCommission", e.getOtherCommission());
+                long total = toLong(e.getFirstCommission()) + toLong(e.getMaintenanceCommission())
+                        + toLong(e.getRefundCommission()) + toLong(e.getOtherCommission());
                 m.put("totalCommission", total);
                 m.put("totalExcludeOA", total);
-                m.put("collectionCommission", r[21]);
-                m.put("autoProportional", r[22]);
-                m.put("autoPerformance", r[23]);
+                m.put("collectionCommission", e.getCollectionCommission());
+                m.put("autoProportional", e.getAutoProportionalCommission());
+                m.put("autoPerformance", e.getAutoPerformanceCommission());
                 m.put("partnerType", pc != null && pc.startsWith("ISR1") ? "생보" : pc != null && pc.startsWith("ISR2") ? "손보" : "");
-                m.put("insuranceType", r[24]);
+                m.put("insuranceType", e.getInsuranceType());
                 rows.add(m);
             }
 
             long t3 = System.currentTimeMillis();
-            log.info("[수수료건별리스트] query={}ms, enrichPrep={}ms, mapLoop={}ms, total={}ms, rows={}, rawRows={}",
-                    t1 - t0, t2c - t1, t3 - t2c, t3 - t0, rows.size(), rawRows.size());
+            log.info("[수수료건별리스트] query={}ms, enrich={}ms, map={}ms, total={}ms, rows={}",
+                    t1 - t0, t2 - t1, t3 - t2, t3 - t0, rows.size());
 
             response.put("result", true);
             response.put("message", "조회 성공");

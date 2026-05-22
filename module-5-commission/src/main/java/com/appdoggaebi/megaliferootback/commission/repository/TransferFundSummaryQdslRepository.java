@@ -2,6 +2,7 @@ package com.appdoggaebi.megaliferootback.commission.repository;
 
 import com.appdoggaebi.megaliferootback.commission.domain.entity.PayPolicyNumberCommission;
 import com.appdoggaebi.megaliferootback.commission.domain.entity.UnrecoveredMaster;
+import com.querydsl.core.BooleanBuilder;
 import com.querydsl.core.Tuple;
 import com.querydsl.core.types.dsl.NumberExpression;
 import com.querydsl.jpa.impl.JPAQueryFactory;
@@ -350,65 +351,52 @@ public class TransferFundSummaryQdslRepository {
                 .fetch();
     }
 
-    // ── 수수료건별리스트 (Pay_증권번호별수수료 전체 행 조회) ──
+    // ── 수수료건별리스트 (Pay_증권번호별수수료 조회) ──
 
     /**
-     * 수수료건별리스트 — Native SQL로 Pay_증권번호별수수료 조회.
-     * orgStoreCodes: BFS 하위 조직 점포코드 — 본부코드 IN절로 필터 (사원코드보다 훨씬 적은 수).
-     * SQL 리터럴 인라인 (MSSQL 2100 파라미터 제한 회피).
+     * 수수료건별리스트 — QueryDSL로 Pay_증권번호별수수료 조회.
+     * orgStoreCodes: BFS 하위 조직 점포코드 → 본부코드 IN절 필터.
      */
-    @SuppressWarnings("unchecked")
-    public List<Object[]> searchCommissionListNative(
+    public List<PayPolicyNumberCommission> searchCommissionList(
             String performanceMonth, Collection<String> orgStoreCodes,
             String insuranceTypeCode, String insuranceCompanyCode,
             String policyNumber, String employeeCode) {
 
-        StringBuilder sql = new StringBuilder(
-            "SELECT 사원코드, 증권번호, 상품구분, 상품명, 계약일자, 제휴사, " +
-            "계약자명, 납입방법, 납입회차, 구분, 차량번호, 상세구분, " +
-            "최종납입일, 상태, 보험료, 환산보험료, OA환산, " +
-            "초회수수료, 유지수수료, 환수수수료, 기타수수료, " +
-            "수금수수료, 자동차비례수수료, 자동차성과수수료, 보종 " +
-            "FROM Pay_증권번호별수수료 WITH (NOLOCK) WHERE 업적년월 = :month");
+        var q = payPolicyNumberCommission;
+        BooleanBuilder base = new BooleanBuilder()
+                .and(q.performanceMonth.eq(performanceMonth));
 
-        Map<String, Object> params = new LinkedHashMap<>();
-        params.put("month", performanceMonth);
-
+        // 조직 필터: 본부코드 IN
         if (orgStoreCodes != null && !orgStoreCodes.isEmpty()) {
-            // 본부코드 IN절 — 리터럴 인라인 (BFS 점포코드, ~20건으로 매우 적음)
-            String inLiteral = orgStoreCodes.stream()
-                    .map(c -> "'" + c + "'")
-                    .collect(java.util.stream.Collectors.joining(","));
-            sql.append(" AND 본부코드 IN (").append(inLiteral).append(")");
+            base.and(q.headquartersCode.in(orgStoreCodes));
         }
 
+        // 보험사 필터
         if (insuranceCompanyCode != null && !insuranceCompanyCode.isBlank()) {
-            sql.append(" AND 제휴사 = :insurer");
-            params.put("insurer", insuranceCompanyCode);
+            if (insuranceCompanyCode.length() <= 4) {
+                base.and(q.partnerCompany.startsWith(insuranceCompanyCode));
+            } else {
+                base.and(q.partnerCompany.eq(insuranceCompanyCode));
+            }
         } else if (insuranceTypeCode != null && !insuranceTypeCode.isBlank()) {
             if ("생보".equals(insuranceTypeCode) || "life".equals(insuranceTypeCode)) {
-                sql.append(" AND 제휴사 LIKE 'ISR1%'");
+                base.and(q.partnerCompany.startsWith("ISR1"));
             } else if ("손보".equals(insuranceTypeCode) || "nonlife".equals(insuranceTypeCode)) {
-                sql.append(" AND 제휴사 LIKE 'ISR2%'");
+                base.and(q.partnerCompany.startsWith("ISR2"));
             }
         }
+
         if (policyNumber != null && !policyNumber.isBlank()) {
-            sql.append(" AND 증권번호 = :pn");
-            params.put("pn", policyNumber);
+            base.and(q.policyNumber.eq(policyNumber));
         }
         if (employeeCode != null && !employeeCode.isBlank()) {
-            sql.append(" AND (사원코드 = :emp OR 수금사원코드 = :emp2)");
-            params.put("emp", employeeCode);
-            params.put("emp2", employeeCode);
+            base.and(q.employeeCode.eq(employeeCode).or(q.collectionEmployeeCode.eq(employeeCode)));
         }
 
-        sql.append(" ORDER BY 사원코드, 증권번호");
-
-        var query = em.createNativeQuery(sql.toString());
-        for (var entry : params.entrySet()) {
-            query.setParameter(entry.getKey(), entry.getValue());
-        }
-        return query.getResultList();
+        return queryFactory.selectFrom(q)
+                .where(base)
+                .orderBy(q.employeeCode.asc(), q.policyNumber.asc())
+                .fetch();
     }
 
     /**
