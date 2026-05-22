@@ -390,6 +390,52 @@ public class TransferFundSummaryQdslRepository {
     }
 
     /**
+     * 계약마스터에서 (보험사코드+증권번호) → 상품명 벌크 조회.
+     * Pay_증권번호별수수료.상품명이 비어있는 건에 대해 enrichment용으로 사용.
+     * MSSQL IN절 2100 제한 회피를 위해 2000건씩 청크 분할.
+     */
+    @SuppressWarnings("unchecked")
+    public Map<String, String> findProductNamesByPolicyKeys(Set<String> policyKeys) {
+        // policyKeys = "ISR107|205468348" 형태의 Set
+        Map<String, String> result = new HashMap<>();
+        if (policyKeys == null || policyKeys.isEmpty()) return result;
+
+        // 보험사코드별로 그룹핑하여 IN절 최적화
+        Map<String, List<String>> byInsurer = new HashMap<>();
+        for (String key : policyKeys) {
+            int sep = key.indexOf('|');
+            if (sep < 0) continue;
+            String insurer = key.substring(0, sep);
+            String policy = key.substring(sep + 1);
+            byInsurer.computeIfAbsent(insurer, k -> new ArrayList<>()).add(policy);
+        }
+
+        for (var entry : byInsurer.entrySet()) {
+            String insurerCode = entry.getKey();
+            List<String> policies = entry.getValue();
+
+            // 2000건씩 청크 분할
+            for (int i = 0; i < policies.size(); i += 2000) {
+                List<String> chunk = policies.subList(i, Math.min(i + 2000, policies.size()));
+                List<Object[]> rows = em.createNativeQuery(
+                        "SELECT 증권번호, 상품명 FROM 계약마스터 WITH (NOLOCK) " +
+                        "WHERE 보험사코드 = :insurer AND 증권번호 IN :policies AND 상품명 IS NOT NULL AND 상품명 != ''")
+                        .setParameter("insurer", insurerCode)
+                        .setParameter("policies", chunk)
+                        .getResultList();
+                for (Object[] row : rows) {
+                    String pn = (String) row[0];
+                    String name = (String) row[1];
+                    if (pn != null && name != null) {
+                        result.put(insurerCode + "|" + pn, name);
+                    }
+                }
+            }
+        }
+        return result;
+    }
+
+    /**
      * ⑩ 세후공제액 = -(SUM(지급액) - SUM(공제액)) WHERE 예외처리구분='지급' AND 과표여부='N'
      */
     public long sumAfterTaxDeduction(String performanceMonth, String storeCode) {

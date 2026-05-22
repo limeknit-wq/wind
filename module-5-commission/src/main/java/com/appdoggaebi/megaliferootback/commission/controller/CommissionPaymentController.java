@@ -15,6 +15,7 @@ import java.util.*;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/v1/commission/payment")
+@lombok.extern.slf4j.Slf4j
 public class CommissionPaymentController {
 
     private final CommissionPaymentService commissionPaymentService;
@@ -97,12 +98,28 @@ public class CommissionPaymentController {
 
         Map<String, Object> response = new LinkedHashMap<>();
         try {
+            long t0 = System.currentTimeMillis();
             List<PayPolicyNumberCommission> entities = transferFundSummaryRepository.searchCommissionList(
                     performanceMonth, effectiveHq, insuranceTypeCode, insuranceCompanyCode,
                     policyNumber, employeeCode);
+            long t1 = System.currentTimeMillis();
 
             // 보험사코드→보험사명 매핑 (SY_HRCODE IS01)
             Map<String, String> insurerNameMap = closingDataCacheService.getInsurerNameMap();
+            long t2 = System.currentTimeMillis();
+
+            // 상품명 enrichment: Pay_증권번호별수수료.상품명이 비어있으면 계약마스터에서 보충
+            Set<String> missingProductKeys = new LinkedHashSet<>();
+            for (var e : entities) {
+                if (e.getProductName() == null || e.getProductName().isBlank()) {
+                    if (e.getPartnerCompany() != null && e.getPolicyNumber() != null) {
+                        missingProductKeys.add(e.getPartnerCompany() + "|" + e.getPolicyNumber());
+                    }
+                }
+            }
+            Map<String, String> productNameMap = missingProductKeys.isEmpty()
+                    ? Map.of()
+                    : transferFundSummaryRepository.findProductNamesByPolicyKeys(missingProductKeys);
 
             List<Map<String, Object>> rows = new ArrayList<>();
             for (var e : entities) {
@@ -118,7 +135,12 @@ public class CommissionPaymentController {
                 m.put("teamName", emp != null ? emp.getTeamName() : "");
                 m.put("policyNumber", e.getPolicyNumber());
                 m.put("productInsuranceType", e.getProductType());
-                m.put("productName", e.getProductName());
+                // 상품명: Pay 테이블에 있으면 사용, 없으면 계약마스터에서 보충
+                String productName = e.getProductName();
+                if ((productName == null || productName.isBlank()) && e.getPartnerCompany() != null && e.getPolicyNumber() != null) {
+                    productName = productNameMap.get(e.getPartnerCompany() + "|" + e.getPolicyNumber());
+                }
+                m.put("productName", productName != null ? productName : "");
                 m.put("contractDate", e.getContractDate());
                 String pc = e.getPartnerCompany();
                 m.put("partnerCompanyName", pc != null ? insurerNameMap.getOrDefault(pc, pc) : "");
@@ -151,6 +173,10 @@ public class CommissionPaymentController {
                 m.put("insuranceType", e.getInsuranceType());
                 rows.add(m);
             }
+
+            long t3 = System.currentTimeMillis();
+            log.info("[수수료건별리스트] query={}ms, insurerMap={}ms, enrichment={}ms, total={}ms, rows={}",
+                    t1 - t0, t2 - t1, t3 - t2, t3 - t0, rows.size());
 
             response.put("result", true);
             response.put("message", "조회 성공");
