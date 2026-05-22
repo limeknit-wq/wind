@@ -353,40 +353,62 @@ public class TransferFundSummaryQdslRepository {
     // ── 수수료건별리스트 (Pay_증권번호별수수료 전체 행 조회) ──
 
     /**
-     * 수수료건별리스트 — Pay_증권번호별수수료에서 필터 조건에 맞는 전체 행 반환
+     * 수수료건별리스트 — Native SQL로 Pay_증권번호별수수료 조회.
+     * orgEmployeeCodes: BFS 하위 조직의 소속 사원코드 — 사원코드 IN절로 필터.
+     * SQL 리터럴 인라인 (MSSQL 2100 파라미터 제한 회피).
      */
-    public List<PayPolicyNumberCommission> searchCommissionList(
-            String performanceMonth, String storeCode,
+    @SuppressWarnings("unchecked")
+    public List<Object[]> searchCommissionListNative(
+            String performanceMonth, Collection<String> orgEmployeeCodes,
             String insuranceTypeCode, String insuranceCompanyCode,
             String policyNumber, String employeeCode) {
 
-        var q = payPolicyNumberCommission;
-        var builder = new com.querydsl.core.BooleanBuilder()
-                .and(q.performanceMonth.eq(performanceMonth));
+        StringBuilder sql = new StringBuilder(
+            "SELECT 사원코드, 증권번호, 상품구분, 상품명, 계약일자, 제휴사, " +
+            "계약자명, 납입방법, 납입회차, 구분, 차량번호, 상세구분, " +
+            "최종납입일, 상태, 보험료, 환산보험료, OA환산, " +
+            "초회수수료, 유지수수료, 환수수수료, 기타수수료, " +
+            "수금수수료, 자동차비례수수료, 자동차성과수수료, 보종 " +
+            "FROM Pay_증권번호별수수료 WITH (NOLOCK) WHERE 업적년월 = :month");
 
-        if (storeCode != null && !storeCode.isBlank()) {
-            builder.and(q.headquartersCode.eq(storeCode));
+        Map<String, Object> params = new LinkedHashMap<>();
+        params.put("month", performanceMonth);
+
+        if (orgEmployeeCodes != null && !orgEmployeeCodes.isEmpty()) {
+            // 사원코드 IN절 — 리터럴 인라인 (BFS 내부 코드, injection 무관)
+            String inLiteral = orgEmployeeCodes.stream()
+                    .map(c -> "'" + c + "'")
+                    .collect(java.util.stream.Collectors.joining(","));
+            sql.append(" AND 사원코드 IN (").append(inLiteral).append(")");
         }
+
         if (insuranceCompanyCode != null && !insuranceCompanyCode.isBlank()) {
-            builder.and(q.partnerCompany.eq(insuranceCompanyCode));
+            sql.append(" AND 제휴사 = :insurer");
+            params.put("insurer", insuranceCompanyCode);
         } else if (insuranceTypeCode != null && !insuranceTypeCode.isBlank()) {
             if ("생보".equals(insuranceTypeCode) || "life".equals(insuranceTypeCode)) {
-                builder.and(q.partnerCompany.startsWith("ISR1"));
+                sql.append(" AND 제휴사 LIKE 'ISR1%'");
             } else if ("손보".equals(insuranceTypeCode) || "nonlife".equals(insuranceTypeCode)) {
-                builder.and(q.partnerCompany.startsWith("ISR2"));
+                sql.append(" AND 제휴사 LIKE 'ISR2%'");
             }
         }
         if (policyNumber != null && !policyNumber.isBlank()) {
-            builder.and(q.policyNumber.eq(policyNumber));
+            sql.append(" AND 증권번호 = :pn");
+            params.put("pn", policyNumber);
         }
         if (employeeCode != null && !employeeCode.isBlank()) {
-            builder.and(q.employeeCode.eq(employeeCode)
-                    .or(q.collectionEmployeeCode.eq(employeeCode)));
+            sql.append(" AND (사원코드 = :emp OR 수금사원코드 = :emp2)");
+            params.put("emp", employeeCode);
+            params.put("emp2", employeeCode);
         }
 
-        return queryFactory.selectFrom(q).where(builder)
-                .orderBy(q.employeeCode.asc(), q.policyNumber.asc())
-                .fetch();
+        sql.append(" ORDER BY 사원코드, 증권번호");
+
+        var query = em.createNativeQuery(sql.toString());
+        for (var entry : params.entrySet()) {
+            query.setParameter(entry.getKey(), entry.getValue());
+        }
+        return query.getResultList();
     }
 
     /**
