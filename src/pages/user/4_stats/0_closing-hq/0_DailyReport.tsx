@@ -10,8 +10,9 @@ import {
   OrgFilter, InsurerFilter, DateRangeFilter, SelectFilter,
   CheckboxFilter, RadioFilter, SearchInput, getStoreCode,
 } from '../../../../components/shared/FilterField';
-import { CONTRACT_STATUS_OPTIONS } from '../../../../constants/options';
+import { CONTRACT_STATUS_OPTIONS, INSURANCE_NAME_MAP } from '../../../../constants/options';
 import { exportToExcel, exportToCsv, flattenColumns } from '../../../../utils/exportUtils';
+import { naturalCompare } from '../../../../utils/naturalCompare';
 import type { ContractMaster } from '../../../../types';
 
 const DATA_SOURCE = 'bonsa';
@@ -155,7 +156,7 @@ function buildOrgRows(empMap: Map<string, { agg: ReturnType<typeof emptyAgg>; na
     for (const [code, e] of empMap) {
       rows.push({ buName: e.bu, hqName: e.hq, storeName: e.name, storeLevel: 10, employeeCode: code, employeeName: e.name, ...e.agg, headCount: 1, _contracts: e.contracts });
     }
-    rows.sort((a, b) => (a.storeName ?? '').localeCompare(b.storeName ?? ''));
+    rows.sort((a, b) => naturalCompare(a.storeName ?? '', b.storeName ?? ''));
     return rows;
   }
 
@@ -211,7 +212,7 @@ function buildOrgRows(empMap: Map<string, { agg: ReturnType<typeof emptyAgg>; na
     return [maxRow];
   }
 
-  rows.sort((a, b) => a.buName.localeCompare(b.buName) || a.hqName.localeCompare(b.hqName) || a.storeName.localeCompare(b.storeName));
+  rows.sort((a, b) => naturalCompare(a.buName, b.buName) || naturalCompare(a.hqName, b.hqName) || naturalCompare(a.storeName, b.storeName));
   return rows;
 }
 
@@ -419,6 +420,7 @@ export default function DailyReport() {
     const contracts = row._contracts ?? [];
     const enriched = contracts.map((c) => ({
       ...c,
+      insuranceCompanyName: INSURANCE_NAME_MAP[c.insuranceCompanyCode ?? ''] ?? c.insuranceCompanyName ?? '',
       _monthlyPremium: calcMonthlyPremium(c),
       _adjustedConverted: Math.round((c.totalConvertedPremium ?? 0) * (c.adjustmentRate ?? 1)),
       _contractStatusName: STATUS_MAP[c.contractStatus ?? ''] ?? c.contractStatus ?? '',

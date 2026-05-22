@@ -16,6 +16,7 @@ import {
   INSURANCE_NAME_MAP,
 } from '../../../../constants/options';
 import { exportToExcel, exportToCsv, flattenColumns } from '../../../../utils/exportUtils';
+import { naturalCompare } from '../../../../utils/naturalCompare';
 import type { ContractMaster } from '../../../../types/contract';
 
 const DATA_SOURCE = 'saeobdan';
@@ -179,9 +180,9 @@ function aggregateContracts(contracts: ContractMaster[], orgLevel: string) {
 
   // 정렬: 사업단 > 본부 > 조직명
   rows.sort((a, b) =>
-    (a.businessUnit || '').localeCompare(b.businessUnit || '') ||
-    (a.headquartersName || '').localeCompare(b.headquartersName || '') ||
-    (a.orgName || '').localeCompare(b.orgName || '')
+    naturalCompare(a.businessUnit || '', b.businessUnit || '') ||
+    naturalCompare(a.headquartersName || '', b.headquartersName || '') ||
+    naturalCompare(a.orgName || '', b.orgName || '')
   );
 
   return rows;

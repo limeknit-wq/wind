@@ -136,8 +136,7 @@ export default function EmployeeSearchDialog({ open, onClose, onSelect, title = 
           {/* 필터 영역 */}
           <div className="dialog-filters">
             <div className="dialog-filter-row">
-              <span className="filter-label">조직</span>
-              <OrgFilter values={orgValues} onChange={setOrgValues} maxLevel={3} />
+              <OrgFilter values={orgValues} onChange={setOrgValues} />
             </div>
             <div className="dialog-filter-row">
               <span className="filter-label">사원</span>

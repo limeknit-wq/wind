@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import apiClient from '../api/client';
+import { naturalCompare } from '../utils/naturalCompare';
 
 export interface OrgStoreItem {
   storeCode: string;
@@ -30,29 +31,6 @@ let loaded = false;
 
 function notify() {
   listeners.forEach((l) => l());
-}
-
-/** 숫자가 포함된 문자열을 자연 정렬 (씨제이1본부 < 씨제이2본부 < 씨제이11본부) */
-function naturalCompare(a: string, b: string): number {
-  let i = 0, j = 0;
-  while (i < a.length && j < b.length) {
-    const ca = a.charCodeAt(i), cb = b.charCodeAt(j);
-    const aDigit = ca >= 48 && ca <= 57, bDigit = cb >= 48 && cb <= 57;
-    if (aDigit && bDigit) {
-      let numA = 0, numB = 0;
-      while (i < a.length && a.charCodeAt(i) >= 48 && a.charCodeAt(i) <= 57) {
-        numA = numA * 10 + (a.charCodeAt(i) - 48); i++;
-      }
-      while (j < b.length && b.charCodeAt(j) >= 48 && b.charCodeAt(j) <= 57) {
-        numB = numB * 10 + (b.charCodeAt(j) - 48); j++;
-      }
-      if (numA !== numB) return numA - numB;
-    } else {
-      if (ca !== cb) return ca - cb;
-      i++; j++;
-    }
-  }
-  return a.length - b.length;
 }
 
 function buildTree(list: OrgStoreItem[]): { roots: OrgTreeNode[]; withRoot: OrgTreeNode[] } {
