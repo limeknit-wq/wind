@@ -436,14 +436,17 @@ public class TransferFundSummaryQdslRepository {
             String insurerCode = entry.getKey();
             List<String> policies = entry.getValue();
 
-            // 2000건씩 청크 분할
+            // 2000건씩 청크 분할 — SQL 리터럴 인라인 (MSSQL 2100 파라미터 제한 회피 + nvarchar 변환 방지)
             for (int i = 0; i < policies.size(); i += 2000) {
                 List<String> chunk = policies.subList(i, Math.min(i + 2000, policies.size()));
+                String inLiteral = chunk.stream()
+                        .map(p -> "'" + p.replace("'", "''") + "'")
+                        .collect(java.util.stream.Collectors.joining(","));
+                @SuppressWarnings("unchecked")
                 List<Object[]> rows = em.createNativeQuery(
                         "SELECT 증권번호, 상품명 FROM 계약마스터 WITH (NOLOCK) " +
-                        "WHERE 보험사코드 = :insurer AND 증권번호 IN :policies AND 상품명 IS NOT NULL AND 상품명 != ''")
-                        .setParameter("insurer", insurerCode)
-                        .setParameter("policies", chunk)
+                        "WHERE 보험사코드 = '" + insurerCode.replace("'", "''") + "' " +
+                        "AND 증권번호 IN (" + inLiteral + ") AND 상품명 IS NOT NULL AND 상품명 != ''")
                         .getResultList();
                 for (Object[] row : rows) {
                     String pn = (String) row[0];

@@ -207,8 +207,8 @@ public class CommissionPaymentController {
             }
 
             long t3 = System.currentTimeMillis();
-            log.debug("[수수료건별리스트] query={}ms, enrichPrep={}ms, mapLoop={}ms, total={}ms, rows={}",
-                    t1 - t0, t2c - t1, t3 - t2c, t3 - t0, rows.size());
+            log.info("[수수료건별리스트] query={}ms, enrichPrep={}ms, mapLoop={}ms, total={}ms, rows={}, rawRows={}",
+                    t1 - t0, t2c - t1, t3 - t2c, t3 - t0, rows.size(), rawRows.size());
 
             response.put("result", true);
             response.put("message", "조회 성공");
