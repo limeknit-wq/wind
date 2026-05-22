@@ -2,10 +2,8 @@ package com.appdoggaebi.megaliferootback.stats.service;
 
 import com.appdoggaebi.megaliferootback.contract.domain.dto.Dto0_ContractMaster;
 import com.appdoggaebi.megaliferootback.contract.domain.entity.ContractMaster;
-import com.appdoggaebi.megaliferootback.contract.domain.entity.ContractMasterGa;
 import com.appdoggaebi.megaliferootback.contract.domain.response.ResponseContractMasterPage;
 import com.appdoggaebi.megaliferootback.contract.repository.ContractMasterQdslRepository;
-import com.appdoggaebi.megaliferootback.contract.repository.ContractMasterGaQdslRepository;
 import com.appdoggaebi.megaliferootback.commission.repository.RichInsuranceCompanyByPaymentStandardQdslRepository;
 import com.appdoggaebi.megaliferootback.system.service.ClosingDataCacheService;
 import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingEmployeeMaster;
@@ -15,18 +13,11 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.util.StringUtils;
 
 import java.util.*;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-
 import jakarta.annotation.PostConstruct;
-import jakarta.annotation.PreDestroy;
 
 import java.util.stream.Collectors;
 
@@ -48,24 +39,12 @@ public class StatsService {
     private volatile Map<String, String> productTypeCache;
 
     private final ContractMasterQdslRepository contractMasterQdslRepository;
-    private final ContractMasterGaQdslRepository contractMasterGaQueryRepository;
     /**
      * 조직 필터 공통 서비스 — ClosingDataCacheService (마감 스냅샷 캐시 기반)
      */
     private final ClosingDataCacheService closingDataCacheService;
     private final RichInsuranceCompanyByPaymentStandardQdslRepository richInsuranceCompanyRepository;
     private final JdbcTemplate jdbcTemplate;
-    private final PlatformTransactionManager transactionManager;
-
-    /**
-     * CM/GA 병렬 조회용 스레드풀 (2스레드)
-     */
-    private final ExecutorService parallelQueryExecutor = Executors.newFixedThreadPool(2);
-
-    @PreDestroy
-    void shutdownExecutor() {
-        parallelQueryExecutor.shutdownNow();
-    }
 
     @PostConstruct
     void initCaches() {
@@ -165,52 +144,26 @@ public class StatsService {
             Set<String> orgStoreCodes = getOrgStoreCodes(storeCode);
             String latestMonth = closingDataCacheService.getLatestMonth();
 
-            // 1+2. ContractMaster + ContractMasterGa 병렬 조회
-            TransactionTemplate txTemplate = new TransactionTemplate(transactionManager);
-            txTemplate.setReadOnly(true);
-
-            CompletableFuture<List<ContractMaster>> cmFuture = CompletableFuture.supplyAsync(() ->
-                            txTemplate.execute(status -> contractMasterQdslRepository.search(
-                                    insuranceCompanyCode, policyNumber,
-                                    contractDateFrom, contractDateTo,
-                                    contractStatus, contractorName, insuredName,
-                                    recruitEmployeeCode, collectionEmployeeCode,
-                                    contractType, insuranceTypeCode, productGroup,
-                                    collectionStatus, contractTransferType,
-                                    lastPaymentMonthFrom, lastPaymentMonthTo,
-                                    managementMode, orgStoreCodes, latestMonth)),
-                    parallelQueryExecutor);
-
-            CompletableFuture<List<ContractMasterGa>> gaFuture = CompletableFuture.supplyAsync(() ->
-                            txTemplate.execute(status -> contractMasterGaQueryRepository.search(
-                                    insuranceCompanyCode, policyNumber,
-                                    contractDateFrom, contractDateTo,
-                                    contractStatus, contractorName, insuredName,
-                                    recruitEmployeeCode, collectionEmployeeCode,
-                                    contractType, insuranceTypeCode, productGroup,
-                                    null, managementMode, orgStoreCodes, latestMonth, false)),
-                    parallelQueryExecutor);
-
-            List<ContractMaster> allResults = cmFuture.join();
-            List<ContractMasterGa> gaResults = gaFuture.join();
+            // ContractMaster만 조회 (GA 제외 — MegaNet 통계 SP는 계약마스터만 사용, GA는 100% 원수사미응답)
+            List<ContractMaster> allResults = contractMasterQdslRepository.search(
+                    insuranceCompanyCode, policyNumber,
+                    contractDateFrom, contractDateTo,
+                    contractStatus, contractorName, insuredName,
+                    recruitEmployeeCode, collectionEmployeeCode,
+                    contractType, insuranceTypeCode, productGroup,
+                    collectionStatus, contractTransferType,
+                    lastPaymentMonthFrom, lastPaymentMonthTo,
+                    managementMode, orgStoreCodes, latestMonth);
 
             long t1 = System.currentTimeMillis();
-            log.info("[PERF] searchContractsAll+GaAll 병렬: {}ms, CM={}건, GA={}건",
-                    t1 - t0, allResults.size(), gaResults.size());
+            log.info("[PERF] searchContractsAll (CM only): {}ms, {}건", t1 - t0, allResults.size());
             long t2 = t1;
 
-            // 3. DTO 변환 + UNION 합침 (ContractMaster 우선, composite key로 중복 제거)
-            LinkedHashMap<String, Dto0_ContractMaster> merged = new LinkedHashMap<>();
+            // DTO 변환
+            List<Dto0_ContractMaster> dtoList = new ArrayList<>(allResults.size());
             for (ContractMaster cm : allResults) {
-                merged.put(cm.getInsuranceCompanyCode() + "|" + cm.getPolicyNumber(), new Dto0_ContractMaster(cm));
+                dtoList.add(new Dto0_ContractMaster(cm));
             }
-            for (ContractMasterGa ga : gaResults) {
-                String key = ga.getPartnerCompany() + "|" + ga.getPolicyNumber();
-                merged.putIfAbsent(key, new Dto0_ContractMaster(ga));
-            }
-            // 통계 모듈에서는 contractStatusInsurer 빈값 필터 미적용
-            // (계약현황 모듈에서만 적용 — MegaNet 통계 SP는 전체 계약 포함)
-            List<Dto0_ContractMaster> dtoList = new ArrayList<>(merged.values());
 
             boolean useRecruitForOrg = "2".equals(managementMode);
             enrichDtoList(dtoList, contractDateFrom, useRecruitForOrg);

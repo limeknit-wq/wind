@@ -91,7 +91,7 @@ public class TransferFundSummaryQdslRepository {
                         q.lastPaymentDate, q.status, q.premium, q.convertedPremium, q.oaConversion,
                         q.firstCommission, q.maintenanceCommission, q.refundCommission, q.otherCommission,
                         q.collectionCommission, q.autoProportionalCommission, q.autoPerformanceCommission,
-                        q.insuranceType)
+                        q.insuranceType, q.collectionEmployeeCode, q.collectionHeadquartersCode)
                 .from(q)
                 .where(buildWhere(performanceMonth, headquartersCode, orgStoreCode,
                         partnerCompany, insuranceTypeCode, insuranceCompanyCode, policyNumber, employeeCode,
