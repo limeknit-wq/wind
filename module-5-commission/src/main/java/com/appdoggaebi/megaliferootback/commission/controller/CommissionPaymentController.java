@@ -100,25 +100,20 @@ public class CommissionPaymentController {
         String effectiveHq = (storeCode != null && !storeCode.isBlank() && (headquartersCode == null || headquartersCode.isBlank()))
                 ? storeCode : headquartersCode;
 
-        // BFS 하위 조직 → 소속 사원코드 조회 (조직필터)
-        // 루트 조직(메가라이프/비즈앤파트너스)이면 전체 조회이므로 필터 생략
-        Set<String> orgEmployeeCodes = null;
-        boolean isRoot = "0000000010".equals(effectiveHq) || "0000000009".equals(effectiveHq);
-        if (effectiveHq != null && !effectiveHq.isBlank() && !isRoot) {
-            Set<String> resolved = closingDataCacheService.getOrgEmployeeCodesForMonth(effectiveHq, performanceMonth, true);
-            if (resolved != null && !resolved.isEmpty() && resolved.size() <= 5000) {
-                orgEmployeeCodes = resolved;
-            }
-            log.info("[수수료건별리스트] org={}, empCodes={}, applied={}", effectiveHq,
-                    resolved != null ? resolved.size() : 0, orgEmployeeCodes != null);
+        // 조직필터: Pay_증권번호별수수료.본부코드 IN (BFS 하위 점포코드)
+        // 사원코드 IN절(3만건) 대신 본부코드 IN절(~20건)이 훨씬 빠름
+        Set<String> orgStoreCodes = null;
+        if (effectiveHq != null && !effectiveHq.isBlank()) {
+            orgStoreCodes = closingDataCacheService.getOrgStoreCodes(effectiveHq);
+            log.info("[수수료건별리스트] org={}, storeCodes={}개", effectiveHq, orgStoreCodes.size());
         }
 
         Map<String, Object> response = new LinkedHashMap<>();
         try {
             long t0 = System.currentTimeMillis();
-            // Native SQL로 조회 — 사원코드 IN절 기반 조직필터
+            // Native SQL로 조회 — 본부코드 IN절 기반 조직필터
             List<Object[]> rawRows = transferFundSummaryRepository.searchCommissionListNative(
-                    performanceMonth, orgEmployeeCodes, insuranceTypeCode, insuranceCompanyCode,
+                    performanceMonth, orgStoreCodes, insuranceTypeCode, insuranceCompanyCode,
                     policyNumber, employeeCode);
             long t1 = System.currentTimeMillis();
 

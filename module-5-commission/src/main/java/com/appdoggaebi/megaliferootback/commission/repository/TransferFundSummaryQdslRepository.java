@@ -354,12 +354,12 @@ public class TransferFundSummaryQdslRepository {
 
     /**
      * 수수료건별리스트 — Native SQL로 Pay_증권번호별수수료 조회.
-     * orgEmployeeCodes: BFS 하위 조직의 소속 사원코드 — 사원코드 IN절로 필터.
+     * orgStoreCodes: BFS 하위 조직 점포코드 — 본부코드 IN절로 필터 (사원코드보다 훨씬 적은 수).
      * SQL 리터럴 인라인 (MSSQL 2100 파라미터 제한 회피).
      */
     @SuppressWarnings("unchecked")
     public List<Object[]> searchCommissionListNative(
-            String performanceMonth, Collection<String> orgEmployeeCodes,
+            String performanceMonth, Collection<String> orgStoreCodes,
             String insuranceTypeCode, String insuranceCompanyCode,
             String policyNumber, String employeeCode) {
 
@@ -374,12 +374,12 @@ public class TransferFundSummaryQdslRepository {
         Map<String, Object> params = new LinkedHashMap<>();
         params.put("month", performanceMonth);
 
-        if (orgEmployeeCodes != null && !orgEmployeeCodes.isEmpty()) {
-            // 사원코드 IN절 — 리터럴 인라인 (BFS 내부 코드, injection 무관)
-            String inLiteral = orgEmployeeCodes.stream()
+        if (orgStoreCodes != null && !orgStoreCodes.isEmpty()) {
+            // 본부코드 IN절 — 리터럴 인라인 (BFS 점포코드, ~20건으로 매우 적음)
+            String inLiteral = orgStoreCodes.stream()
                     .map(c -> "'" + c + "'")
                     .collect(java.util.stream.Collectors.joining(","));
-            sql.append(" AND 사원코드 IN (").append(inLiteral).append(")");
+            sql.append(" AND 본부코드 IN (").append(inLiteral).append(")");
         }
 
         if (insuranceCompanyCode != null && !insuranceCompanyCode.isBlank()) {
