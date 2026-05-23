@@ -41,7 +41,15 @@ const menuItems: MenuItem[] = [
       { label: '나의 강의실', key: 'my', path: '/planner/education/my-classroom' },
     ],
   },
-  { icon: '/sidebar/graph.svg', label: '설계 요청', path: '/planner/claim/ai-analysis' },
+  {
+    icon: '/sidebar/graph.svg',
+    label: '설계 요청',
+    path: '/planner/claim/ai-analysis',
+    subItems: [
+      { label: 'AI 보험 분석', key: 'ai-analysis', path: '/planner/claim/ai-analysis' },
+      { label: '보험료 비교', key: 'premium-compare', path: '/planner/claim/premium-compare' },
+    ],
+  },
   {
     icon: '/sidebar/claim.svg',
     label: '보험 청구',
@@ -79,7 +87,7 @@ export default function PlannerSidebar() {
       const allPaths = [m.path, ...m.subItems.map((s) => s.path).filter((p): p is string => !!p)];
       const otherExactPaths = menuItems.filter((mm) => mm.path !== m.path).map((mm) => mm.path);
       const isPathClaimedByOther = otherExactPaths.some(
-        (op) => location.pathname === op || location.pathname.startsWith(op + '/')
+        (op) => op.length > m.path.length && (location.pathname === op || location.pathname.startsWith(op + '/'))
       );
       if (allPaths.some((p) => location.pathname.startsWith(p)) && !isPathClaimedByOther) {
         next[m.path] = true;
@@ -174,7 +182,18 @@ export default function PlannerSidebar() {
           const otherExactPaths = menuItems
             .filter((m) => m.path !== item.path)
             .map((m) => m.path);
-          const isPathClaimedByOther = otherExactPaths.some((op) => location.pathname === op || location.pathname.startsWith(op + '/'));
+          // 다른 메뉴의 top-level path + sub-item path 모두 비교 대상에 포함
+          const otherAllPaths: string[] = [];
+          for (const m of menuItems) {
+            if (m.path === item.path) continue;
+            otherAllPaths.push(m.path);
+            for (const s of m.subItems ?? []) {
+              if (s.path) otherAllPaths.push(s.path);
+            }
+          }
+          const isPathClaimedByOther = otherAllPaths.some(
+            (op) => op.length > item.path.length && (location.pathname === op || location.pathname.startsWith(op + '/'))
+          );
 
           const isOnPath = hasSub
             ? allPaths.some((p) => location.pathname.startsWith(p)) && !isPathClaimedByOther
@@ -212,8 +231,17 @@ export default function PlannerSidebar() {
                   .filter((s) => {
                     if (!s.path) return false;
                     if (!location.pathname.startsWith(s.path)) return false;
-                    const claimedByOther = otherExactPaths.some(
-                      (op) => op !== s.path && (location.pathname === op || location.pathname.startsWith(op + '/')),
+                    const sPath = s.path;
+                    // 모든 다른 menu의 path + sub path 중 더 구체적인 매칭이 있으면 양보
+                    const allOtherPaths: string[] = [];
+                    for (const m of menuItems) {
+                      if (m.path !== item.path) allOtherPaths.push(m.path);
+                      for (const ss of m.subItems ?? []) {
+                        if (ss.path && ss.path !== sPath) allOtherPaths.push(ss.path);
+                      }
+                    }
+                    const claimedByOther = allOtherPaths.some(
+                      (op) => op.length > sPath.length && (location.pathname === op || location.pathname.startsWith(op + '/')),
                     );
                     return !claimedByOther;
                   })

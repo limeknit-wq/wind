@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { PlannerTopBar } from '../../components/fc';
+import { PlannerTopBar, FcModal } from '../../components/fc';
+import { ArrowRightIcon, XIcon } from '../../components/shared/icons';
 
 type StrategyKey = 'customer' | 'planner';
+type AnalysisKey = 'basic' | 'advanced';
 
 const FEATURES: { title: string; desc: string; img: string }[] = [
   {
@@ -25,12 +27,30 @@ const FEATURES: { title: string; desc: string; img: string }[] = [
 export default function PlannerInsuranceAnalysis() {
   const navigate = useNavigate();
   const [strategy, setStrategy] = useState<StrategyKey>('customer');
+  const [analysis, setAnalysis] = useState<AnalysisKey>('basic');
+  const [strategyOpen, setStrategyOpen] = useState(false);
+  const [step, setStep] = useState<1 | 2>(1);
+
+  const openModal = () => {
+    setStep(1);
+    setStrategyOpen(true);
+  };
+  const closeModal = () => {
+    setStrategyOpen(false);
+  };
+  const handleNext = () => setStep(2);
+  const handleBack = () => setStep(1);
+  const confirmStrategy = () => {
+    setStrategyOpen(false);
+    navigate(`/planner/claim/ai-analysis/design?strategy=${strategy}&analysis=${analysis}`);
+  };
 
   return (
     <div className="fcia-page">
       <PlannerTopBar
         breadcrumb={[
-          { label: '설계 요청' },
+          { label: '설계 요청', onClick: () => navigate('/planner/claim/ai-analysis') },
+          { label: 'AI 보험 분석' },
         ]}
         cartCount={2}
         onCartClick={() => navigate('/planner/cart')}
@@ -39,7 +59,7 @@ export default function PlannerInsuranceAnalysis() {
       <div className="fcia-content">
         {/* Hero */}
         <div className="fcia-hero">
-          <h1 className="fcia-hero-title">설계 요청</h1>
+          <h1 className="fcia-hero-title">AI 보험 분석</h1>
           <p className="fcia-hero-sub">
             <span className="fcia-hero-sparkle">✨</span>
             지능형 설계 요청으로 <strong>AI 기반 보험 설계</strong>를 시작하세요.
@@ -57,26 +77,60 @@ export default function PlannerInsuranceAnalysis() {
           ))}
         </div>
 
-        {/* Bottom 2-column */}
-        <div className="fcia-bottom">
-          <div className="fcia-bottom-card">
-            <h3 className="fcia-bottom-title">맞춤형 고객 분석</h3>
-            <p className="fcia-bottom-desc">
-              ROOT AI가 보유 고객 데이터를 정밀 분석하여 최적화된 전략을 소개합니다.
-            </p>
+        {/* Bottom — 맞춤형 고객 분석 (full width) */}
+        <div className="fcia-bottom fcia-bottom--single">
+          <div className="fcia-bottom-card fcia-bottom-card--gradient">
+            <div className="fcia-bottom-info">
+              <h3 className="fcia-bottom-title">맞춤형 고객 분석</h3>
+              <p className="fcia-bottom-desc">
+                ROOT AI가 보유 고객 데이터를 정밀 분석하여 최적화된 전략을 소개합니다.
+              </p>
+            </div>
             <button
               className="fcia-analyze-btn"
               type="button"
-              onClick={() => navigate('/planner/claim/ai-analysis/design')}
+              onClick={openModal}
             >
               분석 시작
-              <span className="material-symbols-rounded" style={{ fontSize: 18 }}>arrow_forward</span>
+              <ArrowRightIcon size={16} />
             </button>
           </div>
+        </div>
+      </div>
 
-          <div className="fcia-bottom-card">
-            <h3 className="fcia-bottom-title">최종설계 제안 / 설계 전략 선택</h3>
-            <div className="fcia-strategy-options">
+      {/* 설계 전략 선택 / 분석 종류 선택 팝업 */}
+      <FcModal
+        open={strategyOpen}
+        onClose={closeModal}
+        size="lg"
+        className="fcia-strategy-modal"
+        footer={
+          step === 1 ? (
+            <>
+              <button type="button" className="fcia-modal-cancel" onClick={closeModal}>닫기</button>
+              <button type="button" className="fcia-modal-confirm" onClick={handleNext}>다음</button>
+            </>
+          ) : (
+            <>
+              <button type="button" className="fcia-modal-cancel" onClick={closeModal}>닫기</button>
+              <div className="fcia-modal-actions-right">
+                <button type="button" className="fcia-modal-cancel" onClick={handleBack}>이전 단계</button>
+                <button type="button" className="fcia-modal-confirm" onClick={confirmStrategy}>분석하기</button>
+              </div>
+            </>
+          )
+        }
+      >
+        <button type="button" className="fcia-modal-x" onClick={closeModal} aria-label="닫기">
+          <XIcon size={24} />
+        </button>
+        {step === 1 ? (
+          <div className="fcia-modal-split">
+            <div className="fcia-modal-step">
+              <span className="fcia-modal-step-num">STEP 1.</span>
+              <span className="fcia-modal-step-desc">원하시는 설계 전략을 선택해 주세요.</span>
+            </div>
+            <div className="fcia-strategy-options fcia-strategy-options--vertical">
               <button
                 type="button"
                 className={`fcia-strategy-opt${strategy === 'customer' ? ' is-active' : ''}`}
@@ -105,8 +159,38 @@ export default function PlannerInsuranceAnalysis() {
               </button>
             </div>
           </div>
-        </div>
-      </div>
+        ) : (
+          <div className="fcia-modal-split">
+            <div className="fcia-modal-step">
+              <span className="fcia-modal-step-num">STEP 2.</span>
+              <span className="fcia-modal-step-desc">원하시는 분석 종류를 선택해 주세요.</span>
+            </div>
+            <div className="fcia-strategy-options fcia-strategy-options--vertical">
+              <button
+                type="button"
+                className={`fcia-strategy-opt${analysis === 'basic' ? ' is-active' : ''}`}
+                onClick={() => setAnalysis('basic')}
+              >
+                <div className="fcia-strategy-opt-header">
+                  <div className="fcia-strategy-opt-name">일반 분석</div>
+                </div>
+                <div className="fcia-strategy-opt-desc">기본 보장과 보험 현황을 빠르게 분석합니다.</div>
+              </button>
+              <button
+                type="button"
+                className={`fcia-strategy-opt${analysis === 'advanced' ? ' is-active' : ''}`}
+                onClick={() => setAnalysis('advanced')}
+              >
+                <div className="fcia-strategy-opt-header">
+                  <img src="/insurance-analysis/union.svg" alt="" className="fcia-strategy-opt-img" />
+                  <div className="fcia-strategy-opt-name">고급 분석</div>
+                </div>
+                <div className="fcia-strategy-opt-desc">AI 기반 비교·추천으로 고객 정보를 심층 분석합니다.</div>
+              </button>
+            </div>
+          </div>
+        )}
+      </FcModal>
     </div>
   );
 }
