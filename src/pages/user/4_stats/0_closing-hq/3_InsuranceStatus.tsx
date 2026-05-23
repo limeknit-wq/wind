@@ -153,13 +153,16 @@ function aggregateContracts(contracts: ContractMaster[], orgLevel: string) {
       }
     }
 
+    // 조직레벨에 따라 하위 레벨 필드는 빈값 처리 (MegaNet 동일)
+    const levels = ['사업단', '본부', '지점', '센터', '팀', 'FC'];
+    const currentIdx = levels.indexOf(orgLevel);
     const row: any = {
       orgName: getOrgName(first, orgLevel),
       businessUnit: first.businessUnitName || '',
-      headquartersName: first.headquartersName || '',
-      branchName: first.subBranchName || '',
-      centerName: first.centerName || '',
-      teamName: first.teamName || '',
+      headquartersName: currentIdx >= 1 ? (first.headquartersName || '') : '',
+      branchName: currentIdx >= 2 ? (first.subBranchName || '') : '',
+      centerName: currentIdx >= 3 ? (first.centerName || '') : '',
+      teamName: currentIdx >= 4 ? (first.teamName || '') : '',
       employeeCode: orgLevel === 'FC' ? getEmpCode(first) : '',
       employeeName: orgLevel === 'FC' ? getEmpName(first) : '',
       totalCount, totalMonthlyPremium: totalMonthly, totalFirstPremium: totalFirst, totalConverted,
@@ -196,6 +199,7 @@ export default function InsuranceStatus() {
   const [startDate, setStartDate] = useState(`${_now.getFullYear()}-${String(_now.getMonth() + 1).padStart(2, '0')}-01`);
   const [endDate, setEndDate] = useState(() => { const d = new Date(_now.getFullYear(), _now.getMonth() + 1, 0); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; });
   const [orgLevel, setOrgLevel] = useState('사업단');
+  const [rawContracts, setRawContracts] = useState<ContractMaster[]>([]);
   const [contractStatus, setContractStatus] = useState('C01');
   const [employmentType, setEmploymentType] = useState('');
   const [paymentMethod, setPaymentMethod] = useState('월납');
@@ -320,7 +324,10 @@ export default function InsuranceStatus() {
         dataSource: DATA_SOURCE,
       });
       const contracts: ContractMaster[] = res.data || [];
+      console.log('[InsuranceStatus] contracts:', contracts.length, 'sample:', contracts[0]);
+      setRawContracts(contracts);
       const rows = aggregateContracts(contracts, orgLevel);
+      console.log('[InsuranceStatus] aggregated rows:', rows.length, 'sample:', rows[0]);
       setFlatData(rows);
     } catch (error) {
       console.error('Failed to fetch insurance status:', error);
@@ -332,6 +339,14 @@ export default function InsuranceStatus() {
   useEffect(() => {
     if (!initialLoad.current) { initialLoad.current = true; fetchData(); }
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // orgLevel 변경 시 재집계 (API 재호출 없이)
+  useEffect(() => {
+    if (rawContracts.length > 0) {
+      const rows = aggregateContracts(rawContracts, orgLevel);
+      setFlatData(rows);
+    }
+  }, [orgLevel, rawContracts]);
 
   const handleSearch = () => { fetchData(); };
 

@@ -291,7 +291,7 @@ function buildOrgColumns(level: string) {
 
 const detailColumns = [
   { key: 'policyNumber', label: '증권번호', width: 110 },
-  { key: 'recruitEmployeeName', label: '모집사원명', width: 90 },
+  { key: 'collectionEmployeeName', label: '수금사원명', width: 90 },
   { key: 'insuranceCompanyName', label: '보험사명', width: 90 },
   { key: 'productName', label: '상품명', width: 140 },
   { key: 'productGroup', label: '상품종류', width: 80 },
