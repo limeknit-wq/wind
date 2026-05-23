@@ -2857,12 +2857,14 @@ input.has-value {
 }
 .signup-btn-secondary:hover { background: rgba(255, 194, 151, 0.32); }
 
-/* 우편번호 row의 검색 버튼, 휴대전화 인증요청 버튼 — 인풋과 높이를 맞추기 위해 56 (secondary 50 override) */
+/* 우편번호 검색 / 인증요청 / 인증번호 확인 버튼 — 인풋과 높이를 맞추기 위해 56 (secondary 50 override).
+   라벨 길이("주소 검색"/"인증요청"/"확인"/"확인완료")가 변해도 너비 동일하도록 고정. */
 .signup-zip-btn {
   flex-shrink: 0;
-  min-width: 64px;
+  width: 100px;
   height: 56px;
-  padding: 0 18px;
+  padding: 0;
+  text-align: center;
 }
 
 /* 휴대전화 인증요청 row */
@@ -8211,8 +8213,8 @@ input.has-value {
 
 .fcn-search-input,
 .fcc-search-input {
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  background: #1A1C23;
+  border: 1px solid #626468;
   border-radius: 8px;
   height: 42px;
   padding: 0 38px 0 16px;
@@ -20592,8 +20594,9 @@ input.has-value {
   border-radius: 8px;
   z-index: 2;
 }
-.fcia-modal-x:hover { background: rgba(0, 0, 0, 0.05); }
+.fcia-modal-x:hover { background: rgba(255, 255, 255, 0.08); }
 [data-theme="light"] .fcia-modal-x { color: #1C1C1C; }
+[data-theme="light"] .fcia-modal-x:hover { background: rgba(0, 0, 0, 0.05); }
 .fcia-modal-split {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -20606,9 +20609,10 @@ input.has-value {
 }
 .fcia-strategy-modal .fc-modal-actions {
   padding: 16px 24px;
-  border-top: 1px solid #E3E3E3;
+  border-top: 1px solid var(--border-primary);
   justify-content: space-between;
 }
+[data-theme="light"] .fcia-strategy-modal .fc-modal-actions { border-top-color: #E3E3E3; }
 .fcia-strategy-modal .fc-modal-actions > button { flex: 0 0 auto; }
 .fcia-strategy-modal .fcia-modal-actions-right { display: flex; gap: 8px; }
 .fcia-strategy-opt-img { width: 20px; height: 20px; display: block; }
@@ -20719,10 +20723,10 @@ input.has-value {
 }
 /* 활성 옵션 — 그라데이션 보더 (blue→purple→orange) */
 .fcia-strategy-opt.is-active {
-  background: rgba(255, 244, 244, 0.05);
+  background: #1E1F22;
   border: 1.5px solid transparent;
   background-image:
-    linear-gradient(rgba(255, 244, 244, 0.05), rgba(255, 244, 244, 0.05)),
+    linear-gradient(#1E1F22, #1E1F22),
     linear-gradient(135deg, #8EBBFF 0%, #87ADFF 40%, #FFBB4D 100%);
   background-origin: border-box;
   background-clip: padding-box, border-box;
@@ -25450,7 +25454,7 @@ input.has-value {
   font-family: 'Pretendard', sans-serif;
   font-size: 18px;
   font-weight: 700;
-  color: #1C1C1C;
+  color: var(--text-primary);
   margin: 0;
   line-height: 25px;
 }
@@ -25506,8 +25510,8 @@ input.has-value {
 .fcid-form-input:focus { border-color: #FF7033; }
 .fcid-form-input::placeholder { color: #989898; }
 [data-theme="dark"] .fcid-form-input {
-  background: rgba(255,255,255,0.05);
-  border-color: var(--border-primary);
+  background: #1A1C23;
+  border-color: #626468;
   color: var(--text-primary);
 }
 [data-theme="dark"] .fcid-form-input::placeholder { color: var(--text-muted); }
@@ -25600,7 +25604,16 @@ input.has-value {
   color: #696969;
   line-height: 18px;
 }
-.fcid-health-item-arrow { width: 16px; height: 16px; flex-shrink: 0; display: block; }
+.fcid-health-item-arrow {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  display: block;
+  background-color: #1C1C1C;
+  -webkit-mask: url(/insurance-analysis/right_arrow.svg) center / contain no-repeat;
+  mask: url(/insurance-analysis/right_arrow.svg) center / contain no-repeat;
+}
+[data-theme="dark"] .fcid-health-item-arrow { background-color: var(--text-primary); }
 [data-theme="dark"] .fcid-health-item {
   background: rgba(255,255,255,0.03);
   border-color: var(--border-primary);
@@ -25725,6 +25738,9 @@ input.has-value {
 }
 .fcid-credit-right { display: flex; flex-direction: column; gap: 12px; }
 [data-theme="dark"] .fcid-credit-card { background: rgba(255,255,255,0.05); border-color: var(--border-primary); }
+[data-theme="dark"] .fcid-credit-badge { background: rgba(255,255,255,0.1); color: var(--text-muted); }
+[data-theme="dark"] .fcid-credit-title { color: var(--text-primary); }
+[data-theme="dark"] .fcid-credit-desc { color: var(--text-muted); }
 
 .fcid-right-col { display: flex; flex-direction: column; gap: 24px; align-items: flex-end; }
 .fcid-right-col .fcid-card { width: 100%; }
@@ -25736,14 +25752,16 @@ input.has-value {
   padding: 0 24px;
   border-radius: 8px;
   border: none;
-  background: #FF7033;
+  background: #6c72ff;
   color: #FFFFFF;
   font-family: 'Pretendard', sans-serif;
   font-size: 16px;
   font-weight: 700;
   cursor: pointer;
 }
-.fcid-generate-btn:hover { background: #E55F25; }
+.fcid-generate-btn:hover { background: #5a60e6; }
+[data-theme="light"] .fcid-generate-btn { background: #FF7033; }
+[data-theme="light"] .fcid-generate-btn:hover { background: #E55F25; }
 .fcid-generate-btn-icon { width: 24px; height: 24px; display: block; }
 .fcid-generate-btn-text { transform: translateY(1px); display: inline-block; }
 
@@ -25754,11 +25772,37 @@ input.has-value {
   background: #CACACA;
   border-radius: 8px;
 }
+[data-theme="dark"] .fcid-pdf-placeholder { background: rgba(255, 255, 255, 0.06); }
 .fcid-report-actions {
   margin-top: 16px;
   display: flex;
   justify-content: flex-end;
 }
+.fcid-download-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 18px;
+  border: none;
+  border-radius: 10px;
+  background: #6c72ff;
+  color: #FFFFFF;
+  font-family: 'Pretendard', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.fcid-download-btn:hover { background: #5a60e6; }
+.fcid-download-btn-icon {
+  width: 14px;
+  height: 14px;
+  background-color: #FFFFFF;
+  -webkit-mask: url(/insurance-analysis/download.svg) center / contain no-repeat;
+  mask: url(/insurance-analysis/download.svg) center / contain no-repeat;
+}
+[data-theme="light"] .fcid-download-btn { background: #FF7033; }
+[data-theme="light"] .fcid-download-btn:hover { background: #E55F25; }
 
 /* 본인인증 모달 */
 .fcid-auth-section + .fcid-auth-section { margin-top: 24px; }
@@ -26057,7 +26101,7 @@ input.has-value {
 }
 [data-theme="light"] .fccl-doc-icon { color: #989898; }
 [data-theme="light"] .fccl-doc-item.uploaded .fccl-doc-icon { color: #22C55E; }
-[data-theme="light"] .fccl-doc-name { color: #1C1C1C; }
+.fccl-doc-name { color: #1C1C1C; }
 
 /* ============================================================
  * 보험금 청구 (.fccl-) — Figma 매칭 신규 레이아웃
@@ -26733,6 +26777,85 @@ input.has-value {
   color: #989898;
   line-height: 1.5;
 }
+
+/* ============================================================
+ * 보험금 청구 (.fccl-) — 다크 모드 오버라이드
+ * ============================================================ */
+[data-theme="dark"] .fccl-tabs { border-bottom-color: var(--border-primary); }
+[data-theme="dark"] .fccl-tab { color: var(--text-muted); }
+[data-theme="dark"] .fccl-tab:hover { color: var(--text-primary); }
+[data-theme="dark"] .fccl-tab.active { color: var(--text-primary); }
+
+[data-theme="dark"] .fccl-step-nav,
+[data-theme="dark"] .fccl-section,
+[data-theme="dark"] .fccl-result-card,
+[data-theme="dark"] .fccl-review-card {
+  background: #1E1F22;
+  border-color: var(--border-primary);
+}
+[data-theme="dark"] .fccl-step-nav-label,
+[data-theme="dark"] .fccl-step-group-label,
+[data-theme="dark"] .fccl-section-sub,
+[data-theme="dark"] .fccl-bottom-card-desc,
+[data-theme="dark"] .fccl-result-card-desc,
+[data-theme="dark"] .fccl-result-meta,
+[data-theme="dark"] .fccl-review-excerpt,
+[data-theme="dark"] .fccl-review-source,
+[data-theme="dark"] .fccl-review-note,
+[data-theme="dark"] .fccl-next-note,
+[data-theme="dark"] .fccl-disclaimer { color: var(--text-muted); }
+
+[data-theme="dark"] .fccl-section-title,
+[data-theme="dark"] .fccl-bottom-card-title,
+[data-theme="dark"] .fccl-result-card-title,
+[data-theme="dark"] .fccl-review-title,
+[data-theme="dark"] .fccl-doc-name { color: var(--text-primary); }
+
+[data-theme="dark"] .fccl-step-item { color: var(--text-muted); }
+[data-theme="dark"] .fccl-step-item:hover { background: rgba(255, 255, 255, 0.04); }
+[data-theme="dark"] .fccl-step-item.active {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-primary);
+}
+[data-theme="dark"] .fccl-step-no { background: rgba(255, 255, 255, 0.08); color: var(--text-muted); }
+[data-theme="dark"] .fccl-step-item.active .fccl-step-no { background: var(--text-muted); color: #1E1F22; }
+[data-theme="dark"] .fccl-step-divider,
+[data-theme="dark"] .fccl-section-divider,
+[data-theme="dark"] .fccl-review-divider { background: var(--border-primary); }
+
+[data-theme="dark"] .fccl-label { color: var(--text-muted); }
+[data-theme="dark"] .fccl-input,
+[data-theme="dark"] .fccl-textarea {
+  background: #1A1C23;
+  border-color: #626468;
+  color: var(--text-primary);
+}
+[data-theme="dark"] .fccl-input::placeholder,
+[data-theme="dark"] .fccl-textarea::placeholder { color: var(--text-muted); }
+
+[data-theme="dark"] .fccl-btn--ghost {
+  border-color: #626468;
+  color: var(--text-primary);
+}
+[data-theme="dark"] .fccl-btn--ghost:hover { background: rgba(255, 255, 255, 0.06); }
+[data-theme="dark"] .fccl-btn--outline {
+  background: transparent;
+}
+
+[data-theme="dark"] .fccl-result-filters { border-bottom-color: var(--border-primary); }
+[data-theme="dark"] .fccl-chip { color: var(--text-muted); }
+[data-theme="dark"] .fccl-chip:hover { color: var(--text-primary); }
+[data-theme="dark"] .fccl-chip.active { color: var(--text-primary); }
+[data-theme="dark"] .fccl-chip.active::after { background: var(--text-primary); }
+[data-theme="dark"] .fccl-chip-count { background: rgba(255, 255, 255, 0.08); color: var(--text-muted); }
+
+[data-theme="dark"] .fccl-more-btn {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-muted);
+}
+[data-theme="dark"] .fccl-more-btn:hover { background: rgba(255, 255, 255, 0.08); }
+
+[data-theme="dark"] .fccl-tag { background: rgba(255, 255, 255, 0.06); color: var(--text-muted); }
 
 /* ============================================================
  * 고객 상세 (.fcc-modal-*) — 라이트 모드 종합 오버라이드
@@ -28521,6 +28644,16 @@ input.has-value {
 [data-theme="dark"] .fcc-excel-btn:hover {
   background: rgba(255, 255, 255, 0.12);
 }
+[data-theme="dark"] .fcc-excel-btn-icon { filter: invert(1); }
+[data-theme="dark"] .fcc-today-call--call {
+  background: rgba(105, 89, 244, 0.22);
+  color: #B7B0FF;
+}
+[data-theme="dark"] .fcc-today-call--schedule {
+  background: rgba(177, 162, 226, 0.18);
+  color: #C7BFE5;
+}
+[data-theme="dark"] .fcc-reg-label { color: #b2b5bd; }
 [data-theme="dark"] .fcc-tag {
   background: rgba(255, 255, 255, 0.06);
   color: #94a3b8;

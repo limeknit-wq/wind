@@ -1,6 +1,5 @@
 import { useNavigate } from 'react-router-dom';
 import { PlannerTopBar, PlannerPageHeader } from '../../components/fc';
-import downloadIconUrl from '../../assets/download.svg';
 
 export default function PlannerInsuranceReport() {
   const navigate = useNavigate();
@@ -28,8 +27,8 @@ export default function PlannerInsuranceReport() {
           <h2 className="fcid-card-title">미리보기</h2>
           <div className="fcid-pdf-placeholder" />
           <div className="fcid-report-actions">
-            <button type="button" className="fcc-excel-btn fcc-excel-btn--download">
-              <img src={downloadIconUrl} alt="" className="fcc-excel-btn-icon" />
+            <button type="button" className="fcid-download-btn">
+              <span className="fcid-download-btn-icon" />
               다운로드
             </button>
           </div>

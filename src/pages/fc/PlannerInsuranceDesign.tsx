@@ -160,7 +160,7 @@ export default function PlannerInsuranceDesign() {
                   <div className="fcid-health-item-title">건강검진 파일 업로드</div>
                   <div className="fcid-health-item-desc">고객의 건강검진 파일을 직접 업로드합니다.<br />(PDF · JPG · PNG · 최대 20MB)</div>
                 </div>
-                <img src="/insurance-analysis/right_arrow.svg" alt="" className="fcid-health-item-arrow" />
+                <span className="fcid-health-item-arrow" />
               </button>
               <input
                 ref={fileInputRef}
@@ -176,7 +176,7 @@ export default function PlannerInsuranceDesign() {
                   <div className="fcid-health-item-title">국민건강공단 본인인증</div>
                   <div className="fcid-health-item-desc">네이버, 카카오, 또는 금융기관 등으로 간편 인증을 진행합니다.</div>
                 </div>
-                <img src="/insurance-analysis/right_arrow.svg" alt="" className="fcid-health-item-arrow" />
+                <span className="fcid-health-item-arrow" />
               </button>
             </div>
 

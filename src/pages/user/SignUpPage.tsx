@@ -71,6 +71,8 @@ export default function SignUpPage() {
   const [verTimer, setVerTimer] = useState(0);
   const [verSending, setVerSending] = useState(false);
   const [verSent, setVerSent] = useState(false);
+  const [verVerifying, setVerVerifying] = useState(false);
+  const [verVerified, setVerVerified] = useState(false);
 
   const [error, setError] = useState('');
 
@@ -149,8 +151,8 @@ export default function SignUpPage() {
         setError('휴대전화 번호를 입력해주세요.');
         return;
       }
-      if (!verCode) {
-        setError('인증번호를 입력해주세요.');
+      if (!verVerified) {
+        setError('인증번호 확인을 완료해주세요.');
         return;
       }
       setStep(6);
@@ -175,10 +177,34 @@ export default function SignUpPage() {
       setVerSent(true);
       setVerTimer(179);
       setVerCode('');
+      setVerVerified(false);
     } catch (e: any) {
       setError(e?.response?.data?.message || '인증번호 발송 중 오류가 발생했습니다.');
     } finally {
       setVerSending(false);
+    }
+  };
+
+  const handleVerifyCode = async () => {
+    setError('');
+    const digits = phone.replace(/\D/g, '');
+    if (!verCode || verCode.length < 4) {
+      setError('인증번호를 정확히 입력해주세요.');
+      return;
+    }
+    try {
+      setVerVerifying(true);
+      const res = await authApi.verifySms(digits, verCode);
+      if (!res.data.result) {
+        setError(res.data.message || '인증번호가 일치하지 않습니다.');
+        return;
+      }
+      setVerVerified(true);
+      setVerTimer(0);
+    } catch (e: any) {
+      setError(e?.response?.data?.message || '인증번호 검증 중 오류가 발생했습니다.');
+    } finally {
+      setVerVerifying(false);
     }
   };
 
@@ -205,7 +231,7 @@ export default function SignUpPage() {
     confirmPw.length > 0 &&
     password === confirmPw;
   const step4Valid = !!zipcode && !!mainAddress;
-  const step5Valid = !!phone && !!verCode && verSent;
+  const step5Valid = !!phone && verVerified;
 
   return (
     <div className="auth-page">
@@ -519,25 +545,6 @@ export default function SignUpPage() {
               <h1 className="signup-title signup-title--solo">휴대전화 번호를<br />인증해 주세요.</h1>
 
               <div className="fa-field">
-                <div className="fa-input-wrap">
-                  <input
-                    id="su-email-ref"
-                    className="fa-input"
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder=" "
-                  />
-                  <label htmlFor="su-email-ref" className="fa-input-label">이메일(선택)</label>
-                  {email && (
-                    <button type="button" className="fa-input-clear" onClick={() => setEmail('')}>
-                      <span className="material-symbols-rounded">cancel</span>
-                    </button>
-                  )}
-                </div>
-              </div>
-
-              <div className="fa-field">
                 <div className="signup-phone-row">
                   <div className="fa-input-wrap" style={{ flex: 1 }}>
                     <input
@@ -545,12 +552,31 @@ export default function SignUpPage() {
                       className="fa-input"
                       type="tel"
                       value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
+                      onChange={(e) => {
+                        setPhone(e.target.value);
+                        // 폰 번호가 바뀌면 이전 인증은 무효 — 인증요청부터 다시
+                        if (verSent || verVerified) {
+                          setVerSent(false);
+                          setVerVerified(false);
+                          setVerCode('');
+                          setVerTimer(0);
+                        }
+                      }}
                       placeholder=" "
                     />
                     <label htmlFor="su-phone" className="fa-input-label">휴대전화 번호</label>
                     {phone && (
-                      <button type="button" className="fa-input-clear" onClick={() => setPhone('')}>
+                      <button
+                        type="button"
+                        className="fa-input-clear"
+                        onClick={() => {
+                          setPhone('');
+                          setVerSent(false);
+                          setVerVerified(false);
+                          setVerCode('');
+                          setVerTimer(0);
+                        }}
+                      >
                         <span className="material-symbols-rounded">cancel</span>
                       </button>
                     )}
@@ -568,27 +594,40 @@ export default function SignUpPage() {
 
               {verSent && (
                 <div className="fa-field">
-                  <div className="fa-input-wrap">
-                    <input
-                      id="su-vercode"
-                      className="fa-input"
-                      type="text"
-                      value={verCode}
-                      onChange={(e) => setVerCode(e.target.value)}
-                      placeholder=" "
-                      maxLength={6}
-                    />
-                    <label htmlFor="su-vercode" className="fa-input-label">인증번호</label>
-                    {verCode && (
-                      <button type="button" className="fa-input-clear" onClick={() => setVerCode('')}>
-                        <span className="material-symbols-rounded">cancel</span>
-                      </button>
-                    )}
+                  <div className="signup-phone-row">
+                    <div className="fa-input-wrap" style={{ flex: 1 }}>
+                      <input
+                        id="su-vercode"
+                        className="fa-input"
+                        type="text"
+                        value={verCode}
+                        onChange={(e) => { setVerCode(e.target.value); if (verVerified) setVerVerified(false); }}
+                        placeholder=" "
+                        maxLength={6}
+                        disabled={verVerified}
+                      />
+                      <label htmlFor="su-vercode" className="fa-input-label">인증번호</label>
+                      {verCode && !verVerified && (
+                        <button type="button" className="fa-input-clear" onClick={() => setVerCode('')}>
+                          <span className="material-symbols-rounded">cancel</span>
+                        </button>
+                      )}
+                    </div>
+                    <button
+                      type="button"
+                      className="signup-btn-secondary signup-zip-btn"
+                      onClick={handleVerifyCode}
+                      disabled={verVerifying || verVerified || !verCode}
+                    >
+                      {verVerified ? '확인완료' : verVerifying ? '확인중' : '확인'}
+                    </button>
                   </div>
-                  <div className="fa-timer-row">
-                    <button type="button" className="fa-resend" onClick={handleSendCode}>인증번호 재전송</button>
-                    {verTimer > 0 && <span className="fa-timer">{formatTimer(verTimer)}</span>}
-                  </div>
+                  {!verVerified && (
+                    <div className="fa-timer-row">
+                      <button type="button" className="fa-resend" onClick={handleSendCode}>인증번호 재전송</button>
+                      {verTimer > 0 && <span className="fa-timer">{formatTimer(verTimer)}</span>}
+                    </div>
+                  )}
                 </div>
               )}
 
