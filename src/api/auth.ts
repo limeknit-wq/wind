@@ -37,8 +37,18 @@ export const authApi = {
     authClient.post<{ result: boolean; message: string }>('/v1/auth/reset-password', { idUser, newPassword }),
 
   /** 회원가입 */
-  signUp: (data: { name: string; idUser: string; email: string; password: string; role: string }) =>
-    authClient.post<{ result: boolean; message: string }>('/v1/auth/sign-up', data),
+  signUp: (data: {
+    name: string;
+    idUser: string;
+    email: string;
+    password: string;
+    role: string;
+    phone: string;
+    zipcode: string;
+    mainAddress: string;
+    detailAddress?: string;
+  }) =>
+    authClient.post<{ result: boolean; message: string; noEmp?: string }>('/v1/auth/sign-up', data),
 
   /** 아이디 중복 확인 */
   checkIdDuplicate: (idUser: string) =>

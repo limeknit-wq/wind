@@ -54,7 +54,7 @@ export default function PlannerPaymentFail() {
               <button
                 type="button"
                 className="fcpay-status-btn fcpay-status-btn--ghost"
-                onClick={() => navigate('/planner/payment-history', { replace: true })}
+                onClick={() => navigate('/planner/settings', { replace: true, state: { tab: '결제 및 자산 관리' } })}
               >
                 결제 내역 보기
               </button>

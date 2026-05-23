@@ -118,7 +118,7 @@ export default function PlannerPaymentComplete() {
         <div className="fcpay-content">
           <div style={{ textAlign: 'center', padding: 80 }}>
             <p style={{ marginBottom: 16, color: 'var(--text-default)' }}>{error || '결제 정보가 없습니다.'}</p>
-            <button onClick={() => navigate('/planner/payment-history')}
+            <button onClick={() => navigate('/planner/settings', { state: { tab: '결제 및 자산 관리' } })}
               style={{ padding: '10px 20px', borderRadius: 8, background: 'var(--accent)', color: 'var(--text-on-accent)', border: 'none', fontWeight: 600, cursor: 'pointer' }}>
               결제 내역으로
             </button>

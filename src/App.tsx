@@ -35,7 +35,6 @@ import PlannerEduDetail from './pages/fc/PlannerEduDetail';
 import PlannerEduPlayer from './pages/fc/PlannerEduPlayer';
 import PlannerCart from './pages/fc/PlannerCart';
 import PlannerPointCharge from './pages/fc/PlannerPointCharge';
-import PlannerPaymentHistory from './pages/fc/PlannerPaymentHistory';
 import PlannerPaymentComplete from './pages/fc/PlannerPaymentComplete';
 import PlannerPaymentSuccess from './pages/fc/PlannerPaymentSuccess';
 import PlannerPaymentFail from './pages/fc/PlannerPaymentFail';
@@ -91,7 +90,6 @@ function PlannerRoutes() {
         <Route path="/planner/dev-test/consultation" element={<PlannerDevTestConsultation />} />
         <Route path="/planner/cart" element={<PlannerCart />} />
         <Route path="/planner/point-charge" element={<PlannerPointCharge />} />
-        <Route path="/planner/payment-history" element={<PlannerPaymentHistory />} />
         <Route path="/planner/payment-complete" element={<PlannerPaymentComplete />} />
         <Route path="/planner/payment-success" element={<PlannerPaymentSuccess />} />
         <Route path="/planner/payment-fail" element={<PlannerPaymentFail />} />

@@ -114,7 +114,9 @@ export default function SignUpPage() {
     };
   }, [userId]);
 
-  const handleNext = () => {
+  const [submitting, setSubmitting] = useState(false);
+
+  const handleNext = async () => {
     setError('');
     if (step === 1) {
       if (!selectedRole) return;
@@ -146,7 +148,7 @@ export default function SignUpPage() {
       }
       setStep(5);
     } else {
-      // Step 5 — 최종 회원가입 처리 (휴대전화 인증 검증 + signUp)
+      // Step 5 — 최종 회원가입 처리 (휴대전화 인증 검증 + signUp API 호출)
       if (!phone) {
         setError('휴대전화 번호를 입력해주세요.');
         return;
@@ -155,7 +157,29 @@ export default function SignUpPage() {
         setError('인증번호 확인을 완료해주세요.');
         return;
       }
-      setStep(6);
+      try {
+        setSubmitting(true);
+        const res = await authApi.signUp({
+          name,
+          idUser: userId,
+          email,
+          password,
+          role: selectedRole || 'fc',
+          phone: phone.replace(/\D/g, ''),
+          zipcode,
+          mainAddress,
+          detailAddress: detailAddress || undefined,
+        });
+        if (!res.data.result) {
+          setError(res.data.message || '회원가입에 실패했습니다.');
+          return;
+        }
+        setStep(6);
+      } catch (e: any) {
+        setError(e?.response?.data?.message || '회원가입 중 오류가 발생했습니다.');
+      } finally {
+        setSubmitting(false);
+      }
     }
   };
 
@@ -634,20 +658,24 @@ export default function SignUpPage() {
               {error && <div className="signup-error">{error}</div>}
               <div className="signup-actions">
                 <button className="signup-btn-secondary" onClick={() => setStep(4)}>이전으로</button>
-                <button className="signup-btn-primary" onClick={handleNext} disabled={!step5Valid}>가입하기</button>
+                <button className="signup-btn-primary" onClick={handleNext} disabled={!step5Valid || submitting}>
+                  {submitting ? '가입 중...' : '가입하기'}
+                </button>
               </div>
             </>
           )}
 
-          {/* Step 6: 가입 완료 */}
+          {/* Step 6: 가입 완료 — 결제 완료(.fcpay-check-circle)와 동일한 체크 원 사용 */}
           {step === 6 && (
             <div className="fa-result">
               <div className="fa-result-icon">
-                <span className="material-symbols-rounded">check_circle</span>
+                <svg width="45" height="45" viewBox="0 0 24 24" fill="none">
+                  <path d="M5 12l5 5 9-9" stroke="#FFFFFF" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
               </div>
               <h2 className="fa-result-title">회원가입을 환영합니다.</h2>
               <p className="signup-complete-desc">
-                ROOT 가입이 성공적으로 완료되었습니다.<br />
+                ROOT 가입이 성공적으로 완료되었습니다!<br />
                 로그인 후 서비스를 이용해주세요.
               </p>
               <button className="fa-btn signup-btn-full" onClick={() => navigate('/')}>로그인하기</button>
