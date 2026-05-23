@@ -1,27 +1,53 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { PlannerTopBar, PlannerPageHeader } from '../../components/fc';
+import { ChevronLeftIcon, ChevronRightIcon } from '../../components/shared/icons';
 import { plannerApi } from '../../api/100_planner';
 import type { PlannerNewsListItem } from '../../types';
+
+const PAGE_SIZE = 12;
+const CHUNK_SIZE = 10;     // 페이지네이션에 한 번에 보이는 페이지 버튼 개수
 
 function formatDate(iso: string | null): string {
   if (!iso) return '';
   return iso.slice(0, 10).replace(/-/g, '.');
 }
 
+/** ChevronLeftIcon path 2개를 한 SVG에 — << 모양, 단일 chevron과 동일 크기/굵기 */
+function DoubleChevronLeftIcon() {
+  return (
+    <svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+      <path d="m18 18-6-6 6-6" />
+      <path d="m12 18-6-6 6-6" />
+    </svg>
+  );
+}
+
+function DoubleChevronRightIcon() {
+  return (
+    <svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+      <path d="m6 18 6-6-6-6" />
+      <path d="m12 18 6-6-6-6" />
+    </svg>
+  );
+}
+
 export default function PlannerNews() {
   const navigate = useNavigate();
   const [items, setItems] = useState<PlannerNewsListItem[]>([]);
+  const [page, setPage] = useState(0);          // 0-based
+  const [totalPages, setTotalPages] = useState(1);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
     setIsLoading(true);
-    plannerApi.news.getList({ page: 0, size: 20 })
+    plannerApi.news.getList({ page, size: PAGE_SIZE })
       .then((res) => {
         if (cancelled) return;
         setItems(res.data.content);
+        setTotalPages(Math.max(1, res.data.totalPages));
         setError(null);
       })
       .catch((err) => {
@@ -33,7 +59,18 @@ export default function PlannerNews() {
         setIsLoading(false);
       });
     return () => { cancelled = true; };
-  }, []);
+  }, [page]);
+
+  const currentPage1 = page + 1;
+  const chunkStart = Math.floor(page / CHUNK_SIZE) * CHUNK_SIZE;        // 0-based 청크 첫 페이지
+  const chunkEnd = Math.min(chunkStart + CHUNK_SIZE - 1, totalPages - 1); // 0-based 청크 끝 페이지
+  const showChunkNav = totalPages > CHUNK_SIZE;
+  const hasPrevChunk = chunkStart > 0;
+  const hasNextChunk = chunkEnd + 1 < totalPages;
+  const isFirstPage = page === 0;
+  const isLastPage = page === totalPages - 1;
+  const displayPages: number[] = [];
+  for (let p = chunkStart; p <= chunkEnd; p++) displayPages.push(p + 1);
 
   return (
     <div className="fcn-page">
@@ -50,7 +87,7 @@ export default function PlannerNews() {
       <div className="fcn-content">
         <PlannerPageHeader
           title="뉴스"
-          subtitle="보험·금융 관련 주요 뉴스를 모아 확인하세요."
+          subtitle="보험 관련 주요 뉴스를 모아 확인하세요."
         />
 
         <div className="fcnews-list">
@@ -70,9 +107,17 @@ export default function PlannerNews() {
               }}
               style={item.externalUrl ? { cursor: 'pointer' } : undefined}
             >
+              <div
+                className="fcnews-thumb"
+                style={
+                  item.thumbnailUrl
+                    ? { backgroundImage: `url(${item.thumbnailUrl})` }
+                    : { background: 'linear-gradient(135deg, #e2e8f0, #cbd5e1)' }
+                }
+                aria-hidden="true"
+              />
               <div className="fcnews-body">
                 <div className="fcnews-meta">
-                  <span className="fcnews-cat">{item.keyword}</span>
                   {item.source && <span className="fcnews-source">{item.source}</span>}
                   <span className="fcnews-date">{formatDate(item.publishedAt ?? item.registeredAt)}</span>
                 </div>
@@ -81,6 +126,65 @@ export default function PlannerNews() {
             </article>
           ))}
         </div>
+
+        {!isLoading && !error && totalPages > 1 && (
+          <div className="fce-pagination">
+            {showChunkNav && (
+              <>
+                <button
+                  type="button"
+                  className="fce-page-btn fce-page-btn--nav"
+                  disabled={isFirstPage}
+                  onClick={() => setPage(0)}
+                  aria-label="첫 페이지"
+                >
+                  <DoubleChevronLeftIcon />
+                </button>
+                <button
+                  type="button"
+                  className="fce-page-btn fce-page-btn--nav"
+                  disabled={!hasPrevChunk}
+                  onClick={() => setPage(Math.max(0, chunkStart - CHUNK_SIZE))}
+                  aria-label="이전 10 페이지"
+                >
+                  <ChevronLeftIcon />
+                </button>
+              </>
+            )}
+            {displayPages.map((p) => (
+              <button
+                key={p}
+                type="button"
+                className={`fce-page-btn${p === currentPage1 ? ' fce-page-btn--active' : ''}`}
+                onClick={() => setPage(p - 1)}
+              >
+                {p}
+              </button>
+            ))}
+            {showChunkNav && (
+              <>
+                <button
+                  type="button"
+                  className="fce-page-btn fce-page-btn--nav"
+                  disabled={!hasNextChunk}
+                  onClick={() => setPage(chunkEnd + 1)}
+                  aria-label="다음 10 페이지"
+                >
+                  <ChevronRightIcon />
+                </button>
+                <button
+                  type="button"
+                  className="fce-page-btn fce-page-btn--nav"
+                  disabled={isLastPage}
+                  onClick={() => setPage(totalPages - 1)}
+                  aria-label="마지막 페이지"
+                >
+                  <DoubleChevronRightIcon />
+                </button>
+              </>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

@@ -229,6 +229,7 @@ export interface PlannerNewsListItem {
   source: string | null;
   keyword: string;
   externalUrl: string | null;
+  thumbnailUrl: string | null;
   publishedAt: string | null;
   registeredAt: string;
 }
