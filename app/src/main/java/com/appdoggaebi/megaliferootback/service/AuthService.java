@@ -7,7 +7,10 @@ import jakarta.persistence.Query;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -248,5 +251,93 @@ public class AuthService {
 
     private String idToDisplayName(String noEmp) {
         return noEmp != null && !noEmp.isEmpty() ? noEmp : "사용자";
+    }
+
+    // ── 회원가입 ─────────────────────────────────────────────────────────
+
+    /** idUser 중복 검사. true=이미 존재. */
+    public boolean isIdDuplicated(String idUser) {
+        String sql = "SELECT 1 FROM [SY_SYSUSER$$] WHERE UPPER(ID_USER) = UPPER(:idUser)";
+        Query q = entityManager.createNativeQuery(sql);
+        q.setParameter("idUser", idUser);
+        return !q.getResultList().isEmpty();
+    }
+
+    /**
+     * FC 회원가입 — 사원마스터$$ + SY_SYSUSER$$ 두 테이블에 INSERT.
+     *
+     * 사원코드 채번: max(M으로 시작하는 사원코드)+1 → M + 6자리 zero-pad.
+     * 사원구분=001(영업사원/FC), 재직구분=001(위촉), 입사일자=오늘.
+     * 권한=FC_USER, YN_ADMIN=F, YN_USE=T.
+     * 비밀번호는 DB의 HASHBYTES('SHA2_512', :pwd) 로 해시 (로그인 verifyPassword 와 동일 알고리즘).
+     */
+    @Transactional
+    public Map<String, Object> signUp(String idUser, String password, String name, String email,
+                                      String phone, String zipcode, String mainAddress, String detailAddress) {
+        if (isIdDuplicated(idUser)) {
+            return Map.of("result", false, "message", "이미 사용 중인 아이디입니다.");
+        }
+
+        String noEmp = generateNextEmployeeCode();
+        String today = LocalDate.now().format(DateTimeFormatter.ofPattern("yyyyMMdd"));
+        String fullAddress = (mainAddress == null ? "" : mainAddress)
+                + ((detailAddress == null || detailAddress.isBlank()) ? "" : " " + detailAddress.trim());
+
+        // 1) 사원마스터 INSERT — 등록일자/수정일자는 default getdate() 자동
+        String empSql = "INSERT INTO [사원마스터$$] " +
+                "(사원코드, 사원명, 이메일, 휴대폰, 현주소우편번호, 현주소1, 입사일자, " +
+                "사원구분, 재직구분, 등록사원코드, 수정사원코드) " +
+                "VALUES (:noEmp, :name, :email, :phone, :zipcode, :addr, :joinDate, " +
+                "'001', '001', 'SYSTEM', 'SYSTEM')";
+        Query empQ = entityManager.createNativeQuery(empSql);
+        empQ.setParameter("noEmp", noEmp);
+        empQ.setParameter("name", name);
+        empQ.setParameter("email", email);
+        empQ.setParameter("phone", phone);
+        empQ.setParameter("zipcode", zipcode);
+        empQ.setParameter("addr", fullAddress);
+        empQ.setParameter("joinDate", today);
+        empQ.executeUpdate();
+
+        // 2) SY_SYSUSER$$ INSERT — rowid 는 IDENTITY 라 컬럼 목록에서 제외
+        String userSql = "INSERT INTO [SY_SYSUSER$$] " +
+                "(ID_USER, NO_EMP, NO_PASSWORD, CD_AUTHORITY, YN_ADMIN, YN_USE, " +
+                "NO_REGIST, DT_REGIST, NO_MODIST, DT_MODIFY) " +
+                "VALUES (:idUser, :noEmp, HASHBYTES('SHA2_512', :pwd), 'FC_USER', 'F', 'T', " +
+                "'SYSTEM', GETDATE(), 'SYSTEM', GETDATE())";
+        Query userQ = entityManager.createNativeQuery(userSql);
+        userQ.setParameter("idUser", idUser);
+        userQ.setParameter("noEmp", noEmp);
+        userQ.setParameter("pwd", password);
+        userQ.executeUpdate();
+
+        log.info("[SignUp] idUser={} noEmp={} email={} phone={}", idUser, noEmp, email, mask(phone));
+
+        Map<String, Object> result = new HashMap<>();
+        result.put("result", true);
+        result.put("message", "회원가입이 완료되었습니다.");
+        result.put("noEmp", noEmp);
+        return result;
+    }
+
+    /** M+6자리 패턴 중 최대값 +1. 없으면 M000001. */
+    private String generateNextEmployeeCode() {
+        String sql = "SELECT MAX(사원코드) FROM [사원마스터$$] " +
+                "WHERE 사원코드 LIKE 'M[0-9][0-9][0-9][0-9][0-9][0-9]'";
+        Query q = entityManager.createNativeQuery(sql);
+        Object max = q.getSingleResult();
+        long next = 1L;
+        if (max != null) {
+            String s = max.toString().trim();
+            if (s.length() == 7 && s.startsWith("M")) {
+                try { next = Long.parseLong(s.substring(1)) + 1; } catch (NumberFormatException ignored) {}
+            }
+        }
+        return String.format("M%06d", next);
+    }
+
+    private String mask(String phone) {
+        if (phone == null || phone.length() < 8) return phone;
+        return phone.substring(0, 3) + "****" + phone.substring(phone.length() - 4);
     }
 }

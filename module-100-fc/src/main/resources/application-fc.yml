@@ -1,36 +1,38 @@
+# Chain placeholder: env var 우선, 미지정 시 secrets-fc.yml 의 secrets.fc.* 값을 fallback 으로 사용.
+# 운영(SSM env var) 영향 없음. ConfigurationProperties 바인딩에서 안전하게 작동 (SpEL 비의존).
 fc:
   codef:
     base-url:
       oauth: https://oauth.codef.io
       api: https://development.codef.io
-    client-id: ${FC_CODEF_CLIENT_ID:}
-    client-secret: ${FC_CODEF_CLIENT_SECRET:}
-    public-key: ${FC_CODEF_PUBLIC_KEY:}
+    client-id: ${FC_CODEF_CLIENT_ID:${secrets.fc.codef.client-id:}}
+    client-secret: ${FC_CODEF_CLIENT_SECRET:${secrets.fc.codef.client-secret:}}
+    public-key: ${FC_CODEF_PUBLIC_KEY:${secrets.fc.codef.public-key:}}
     timeout-seconds: 300
   gemini:
     base-url: https://generativelanguage.googleapis.com/v1beta/models
-    api-key: ${FC_GEMINI_API_KEY:}
+    api-key: ${FC_GEMINI_API_KEY:${secrets.fc.gemini.api-key:}}
     flash-model: gemini-2.5-flash
     pro-model: gemini-2.5-pro
     retry-delay-ms: 1500
   maps:
     juso:
-      confm-key: ${FC_JUSO_CONFM_KEY:}
-      coord-confm-key: ${FC_JUSO_COORD_CONFM_KEY:}
+      confm-key: ${FC_JUSO_CONFM_KEY:${secrets.fc.maps.juso.confm-key:}}
+      coord-confm-key: ${FC_JUSO_COORD_CONFM_KEY:${secrets.fc.maps.juso.coord-confm-key:}}
       base-url: https://business.juso.go.kr
     kakao:
-      rest-api-key: ${FC_KAKAO_REST_API_KEY:}
+      rest-api-key: ${FC_KAKAO_REST_API_KEY:${secrets.fc.maps.kakao.rest-api-key:}}
       base-url: https://dapi.kakao.com
     tmap:
-      app-key: ${FC_TMAP_APP_KEY:}
+      app-key: ${FC_TMAP_APP_KEY:${secrets.fc.maps.tmap.app-key:}}
       base-url: https://apis.openapi.sk.com
   toss:
     # 토스페이먼츠 — 결제위젯 v2 + Core API v1
     # 라이브 전환 시 secrets-fc.yml 의 키 값만 live_* 로 교체 (코드 변경 0건)
     api-base-url: https://api.tosspayments.com
-    client-key: ${TOSS_CLIENT_KEY:}
-    secret-key: ${TOSS_SECRET_KEY:}
-    webhook-secret-key: ${TOSS_WEBHOOK_SECRET_KEY:}
+    client-key: ${TOSS_CLIENT_KEY:${secrets.fc.toss.client-key:}}
+    secret-key: ${TOSS_SECRET_KEY:${secrets.fc.toss.secret-key:}}
+    webhook-secret-key: ${TOSS_WEBHOOK_SECRET_KEY:${secrets.fc.toss.webhook-secret-key:}}
     # 결제 prepare 후 confirm 까지 유지되는 시간(분) — 토스 결제 세션은 30분 만료
     prepare-ttl-minutes: 30
     # 가상계좌 입금기한(시간) — 기본 168h(7일), 최대 720h(30일)
