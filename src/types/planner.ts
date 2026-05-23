@@ -220,3 +220,38 @@ export interface PlannerPointLedgerItem {
   memo: string | null;
   registeredAt: string;
 }
+
+// ── 뉴스 (root-common-back proxy) ──
+
+export interface PlannerNewsListItem {
+  id: number;
+  title: string;
+  source: string | null;
+  keyword: string;
+  externalUrl: string | null;
+  publishedAt: string | null;
+  registeredAt: string;
+}
+
+/** GET /v1/fc/me — 본인 프로필 (1차). 사원마스터$$ + SY_HRCODE 매핑. */
+export interface PlannerProfile {
+  employeeCode: string;
+  name: string;
+  email: string;
+  phone: string;
+  birthDate: string;       // YYYYMMDD 또는 빈문자
+  position: string;        // 직책명 (없으면 "-")
+  joinDate: string;        // YYYYMMDD
+  employeeType: string;    // "영업사원"/"내근"/"-"
+  employmentType: string;  // "위촉"/"재직"/.../"-"
+  zipcode: string;
+  address: string;
+}
+
+/** PUT /v1/fc/me/profile — 본인 프로필 수정 (1차 범위). */
+export interface PlannerProfileUpdateRequest {
+  name: string;
+  email: string;
+  phone: string;
+  birthDate?: string;      // 비워서 지우기 허용
+}

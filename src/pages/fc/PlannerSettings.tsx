@@ -1,11 +1,14 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { PlannerTopBar, FcModal, FcSelect } from '../../components/fc';
+import { ChevronLeftIcon, ChevronRightIcon } from '../../components/shared/icons';
 import { useThemeContext } from '../../contexts/ThemeContext';
+import { plannerApi } from '../../api/100_planner';
+import type { PlannerProfile } from '../../types';
 
 /* ── Types ── */
 type SettingsTab = '프로필 관리' | '결제 및 자산 관리' | '앱 환경 설정';
-type PaymentFilter = '전체' | '포인트 사용' | 'DB 스토어' | '교육/특강';
+type PaymentFilter = '전체' | '충전' | 'DB 스토어' | '교육/특강';
 type ThemeMode = 'dark' | 'light';
 type FontSize = 'small' | 'medium' | 'large';
 
@@ -31,6 +34,21 @@ function buildBirthDays(year: string, month: string): string[] {
   );
 }
 const BIRTH_HOURS = Array.from({ length: 24 }, (_, i) => `${String(i).padStart(2, '0')}시`);
+
+/** 백엔드의 휴대폰(숫자만) → "010-XXXX-XXXX" 표시용. 길이 안 맞으면 원본 반환. */
+function formatPhoneHyphen(raw: string | null | undefined): string {
+  if (!raw) return '';
+  const d = raw.replace(/\D/g, '');
+  if (d.length === 11) return `${d.slice(0, 3)}-${d.slice(3, 7)}-${d.slice(7)}`;
+  if (d.length === 10) return `${d.slice(0, 3)}-${d.slice(3, 6)}-${d.slice(6)}`;
+  return raw;
+}
+
+/** 백엔드의 YYYYMMDD → "YYYY.MM.DD" 표시용. 형식 안 맞으면 빈문자. */
+function formatBirthDate(raw: string | null | undefined): string {
+  if (!raw || !/^\d{8}$/.test(raw)) return '';
+  return `${raw.slice(0, 4)}.${raw.slice(4, 6)}.${raw.slice(6, 8)}`;
+}
 const BIRTH_MINUTES = Array.from({ length: 60 }, (_, i) => `${String(i).padStart(2, '0')}분`);
 const BIRTH_CITIES = ['서울', '부산', '인천', '대구', '대전', '광주', '울산', '세종', '수원', '청주', '전주', '제주', '춘천', '강릉', '포항', '창원'];
 
@@ -38,20 +56,23 @@ interface PaymentItem {
   iconSrc: string;
   name: string;
   date: string;
+  method: string;
   status: string;
   statusType: 'pending' | 'completed';
   amount: string;
 }
 
 const SETTINGS_TABS: SettingsTab[] = ['프로필 관리', '결제 및 자산 관리', '앱 환경 설정'];
-const PAYMENT_FILTERS: PaymentFilter[] = ['전체', '포인트 사용', 'DB 스토어', '교육/특강'];
+const PAYMENT_FILTERS: PaymentFilter[] = ['전체', '충전', 'DB 스토어', '교육/특강'];
 
 const PAYMENT_ITEMS: PaymentItem[] = [
-  { iconSrc: '/settings/icon-megacare.png', name: '메가케어 DB', date: '2025.12.06', status: '입금대기', statusType: 'pending', amount: '120,000 원' },
-  { iconSrc: '/settings/icon-chageum.png', name: '차금차금 DB', date: '2025.12.01', status: '결제완료', statusType: 'completed', amount: '6,300,000 원' },
-  { iconSrc: '/settings/icon-dacu.png', name: '다큐상조 DB', date: '2025.11.14', status: '결제완료', statusType: 'completed', amount: '350,000 원' },
-  { iconSrc: '/settings/icon-megacare.png', name: '메가케어 DB', date: '2025.12.06', status: '입금대기', statusType: 'pending', amount: '120,000 원' },
-  { iconSrc: '/settings/icon-chageum.png', name: '차금차금 DB', date: '2025.12.01', status: '결제완료', statusType: 'completed', amount: '6,300,000 원' },
+  { iconSrc: '/settings/icon-megacare.png', name: '메가케어 DB', date: '2026.05.22 14:32', method: 'DB 스토어', status: '입금대기', statusType: 'pending', amount: '120,000 원' },
+  { iconSrc: '/settings/icon-charge.png', name: '포인트 100,000P 충전', date: '2026.05.21 10:05', method: '충전', status: '결제완료', statusType: 'completed', amount: '100,000 원' },
+  { iconSrc: '/settings/icon-chageum.png', name: '차금차금 DB', date: '2026.05.20 09:18', method: 'DB 스토어', status: '결제완료', statusType: 'completed', amount: '6,300,000 원' },
+  { iconSrc: '/dbstore/logo_docu.png', name: '다큐상조 DB', date: '2026.05.14 21:05', method: 'DB 스토어', status: '결제완료', statusType: 'completed', amount: '350,000 원' },
+  { iconSrc: '/settings/icon-edu.png', name: '2024년 실손보험 개정 약관 완벽 분석', date: '2026.05.12 18:40', method: '교육/특강', status: '결제완료', statusType: 'completed', amount: '77,000 원' },
+  { iconSrc: '/settings/icon-megacare.png', name: '메가케어 DB', date: '2026.05.10 11:47', method: 'DB 스토어', status: '입금대기', statusType: 'pending', amount: '120,000 원' },
+  { iconSrc: '/settings/icon-chageum.png', name: '차금차금 DB', date: '2026.05.06 16:22', method: 'DB 스토어', status: '결제완료', statusType: 'completed', amount: '6,300,000 원' },
 ];
 
 /* ── Component ── */
@@ -61,18 +82,72 @@ export default function PlannerSettings() {
   const initialTab = (location.state as { tab?: SettingsTab } | null)?.tab ?? '프로필 관리';
   const [activeTab, setActiveTab] = useState<SettingsTab>(initialTab);
 
-  /* 프로필 관리 state */
+  /* 프로필 관리 state (1차: 사원마스터 연동) */
+  const [profile, setProfile] = useState<PlannerProfile | null>(null);
   const [profileForm, setProfileForm] = useState<ProfileForm>({
-    name: '김사라',
-    deptPosition: '영업 1팀 / 팀장',
-    phone: '010-1238-7856',
-    email: 'sarakim@megalife.co.kr',
+    name: '',
+    deptPosition: '-',
+    phone: '',
+    email: '',
     birthDate: '',
-    birthTimeCity: '',
-    bio: '결과로 증명하는 영업 전문가, 김사라입니다.',
+    birthTimeCity: '',  // 2차: 사주용, 사원마스터 아님
+    bio: '',            // 2차: 별도 테이블 필요
   });
+  const [profileSaving, setProfileSaving] = useState(false);
+  const [profileError, setProfileError] = useState<string | null>(null);
   const [currentPw, setCurrentPw] = useState('');
   const [newPw, setNewPw] = useState('');
+
+  // 마운트 시 본인 프로필 조회 → form 초기화
+  useEffect(() => {
+    plannerApi.profile.get()
+      .then((res) => {
+        const p = res.data;
+        setProfile(p);
+        setProfileForm({
+          name: p.name || '',
+          deptPosition: p.position || '-',
+          phone: formatPhoneHyphen(p.phone),
+          email: p.email || '',
+          birthDate: formatBirthDate(p.birthDate),
+          birthTimeCity: '',
+          bio: '',
+        });
+        if (p.birthDate && /^\d{8}$/.test(p.birthDate)) {
+          setBdYear(p.birthDate.slice(0, 4));
+          setBdMonth(p.birthDate.slice(4, 6));
+          setBdDay(p.birthDate.slice(6, 8));
+        }
+      })
+      .catch((err) => setProfileError(err?.response?.data?.message || '프로필 조회에 실패했습니다.'));
+  }, []);
+
+  const handleProfileSave = async () => {
+    setProfileError(null);
+    setProfileSaving(true);
+    try {
+      const res = await plannerApi.profile.update({
+        name: profileForm.name.trim(),
+        email: profileForm.email.trim(),
+        phone: profileForm.phone.replace(/\D/g, ''),
+        birthDate: profileForm.birthDate ? profileForm.birthDate.replace(/\D/g, '') : '',
+      });
+      const p = res.data;
+      setProfile(p);
+      setProfileForm((prev) => ({
+        ...prev,
+        name: p.name || '',
+        phone: formatPhoneHyphen(p.phone),
+        email: p.email || '',
+        birthDate: formatBirthDate(p.birthDate),
+      }));
+      alert('프로필이 저장되었습니다.');
+    } catch (e: any) {
+      setProfileError(e?.response?.data?.message || '프로필 저장에 실패했습니다.');
+    } finally {
+      setProfileSaving(false);
+    }
+  };
 
   /* 생년월일 팝업 state */
   const [birthDateOpen, setBirthDateOpen] = useState(false);
@@ -166,9 +241,13 @@ export default function PlannerSettings() {
                   </button>
                 </div>
                 <div className="fcst-profile-info">
-                  <h3 className="fcst-profile-name">김사라 팀장</h3>
-                  <p className="fcst-profile-dept">메가라이프 / 영업 1팀</p>
-                  <p className="fcst-profile-bio">결과로 증명하는 영업 전문가, 김사라입니다.</p>
+                  <h3 className="fcst-profile-name">
+                    {profile?.name || profileForm.name || '-'}
+                    {profile?.position && profile.position !== '-' ? ` ${profile.position}` : ''}
+                  </h3>
+                  <p className="fcst-profile-dept">
+                    메가라이프{profile?.position && profile.position !== '-' ? ` / ${profile.position}` : ''}
+                  </p>
                 </div>
               </div>
 
@@ -180,7 +259,13 @@ export default function PlannerSettings() {
                   </div>
                   <div className="fcst-form-field">
                     <label className="fcst-form-label">부서/직급</label>
-                    <input type="text" className="fcst-form-input" value={profileForm.deptPosition} placeholder="부서와 직급을 입력하세요" onChange={(e) => handleProfileChange('deptPosition', e.target.value)} />
+                    <input
+                      type="text"
+                      className="fcst-form-input"
+                      value={profileForm.deptPosition}
+                      readOnly
+                      title="부서/직급은 관리자만 변경할 수 있습니다."
+                    />
                   </div>
                 </div>
                 <div className="fcst-form-section">
@@ -223,9 +308,33 @@ export default function PlannerSettings() {
                 </div>
               </div>
 
+              {profileError && (
+                <p style={{ color: 'var(--text-danger, #e57373)', fontSize: 13, margin: '8px 0 0' }}>
+                  {profileError}
+                </p>
+              )}
               <div className="fcst-form-actions">
-                <button className="fcst-btn-cancel" type="button">취소</button>
-                <button className="fcst-btn-save" type="button">수정사항 저장</button>
+                <button
+                  className="fcst-btn-cancel"
+                  type="button"
+                  onClick={() => {
+                    if (!profile) return;
+                    setProfileForm((prev) => ({
+                      ...prev,
+                      name: profile.name || '',
+                      deptPosition: profile.position || '-',
+                      phone: formatPhoneHyphen(profile.phone),
+                      email: profile.email || '',
+                      birthDate: formatBirthDate(profile.birthDate),
+                    }));
+                    setProfileError(null);
+                  }}
+                >
+                  취소
+                </button>
+                <button className="fcst-btn-save" type="button" onClick={handleProfileSave} disabled={profileSaving}>
+                  {profileSaving ? '저장 중...' : '수정사항 저장'}
+                </button>
               </div>
             </div>
 
@@ -274,7 +383,7 @@ export default function PlannerSettings() {
                   <button className="fcst-btn-charge" type="button" onClick={() => navigate('/planner/point-charge')}>
                     <img src="/settings/icon-credit.png" alt="" width={16} height={16} /> 충전하기
                   </button>
-                  <button className="fcst-btn-history" type="button">충전 이력 확인하기</button>
+                  <button className="fcst-btn-history" type="button" onClick={() => setPaymentFilter('충전')}>충전 이력 확인하기</button>
                 </div>
               </div>
 
@@ -337,17 +446,25 @@ export default function PlannerSettings() {
                 {PAYMENT_ITEMS.map((item, i) => (
                   <button key={i} className="fcst-pay-item" type="button">
                     <span className="fcst-pay-icon"><img src={item.iconSrc} alt={item.name} width={40} height={40} /></span>
-                    <span className="fcst-pay-name">{item.name}</span>
-                    <span className="fcst-pay-date">{item.date}</span>
-                    <span className={`fcst-pay-status fcst-pay-status--${item.statusType}`}>{item.status}</span>
+                    <span className="fcst-pay-name">
+                      {item.name}
+                      <span className={`fcst-pay-status fcst-pay-status--${item.statusType}`}>{item.status}</span>
+                    </span>
+                    <span className="fcst-pay-date">{item.date} | {item.method}</span>
                     <span className="fcst-pay-amount">{item.amount}</span>
                     <span className="fcst-pay-arrow"><img src="/settings/icon-chevron-right.png" alt="" width={16} height={16} /></span>
                   </button>
                 ))}
               </div>
 
-              <div className="fcst-pay-more">
-                <button type="button">내역 전체 보기 <img src="/settings/icon-right-arrow.png" alt="" width={14} height={14} /></button>
+              <div className="fce-pagination">
+                <button className="fce-page-btn fce-page-btn--nav" type="button"><ChevronLeftIcon /></button>
+                {[1, 2, 3, '...', 12].map((p, i) => (
+                  <button key={i} className={`fce-page-btn${p === 1 ? ' fce-page-btn--active' : ''}`} type="button">
+                    {p}
+                  </button>
+                ))}
+                <button className="fce-page-btn fce-page-btn--nav" type="button"><ChevronRightIcon /></button>
               </div>
             </div>
           </div>

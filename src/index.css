@@ -15333,7 +15333,11 @@ input.has-value {
 
 .fcst-card--profile { gap: 36px; }
 .fcst-card--password { gap: 32px; }
-.fcst-card--payhistory { gap: 16px; }
+.fcst-card--payhistory { gap: 0 !important; padding-top: 24px !important; padding-bottom: 24px !important; }
+.fcst-card--payhistory > * { margin-top: 0 !important; margin-bottom: 0 !important; }
+.fcst-card--payhistory > .fcst-pay-filters { padding-top: 0 !important; padding-bottom: 16px !important; }
+.fcst-card--payhistory > .fcst-pay-list { padding-top: 0 !important; padding-bottom: 0 !important; margin-top: 0 !important; }
+.fcst-card--payhistory > .fcst-card-header-row { padding-top: 0 !important; padding-bottom: 16px !important; }
 
 /* Card title — Figma: Pretendard SemiBold 20px */
 .fcst-card-title {
@@ -15749,7 +15753,10 @@ input.has-value {
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #F1F1F1;
 }
+[data-theme="dark"] .fcst-pay-filters { border-bottom-color: var(--border-primary); }
 
 .fcst-pay-chip {
   padding: 7px 14px;
@@ -15780,21 +15787,22 @@ input.has-value {
 .fcst-pay-list {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 0;
+  margin: 0;
+  padding: 0;
 }
 
-/* Payment item — Figma: fill rgba(50,53,58,0.3), stroke #2d2d44, radius 12, 487x72 */
 .fcst-pay-item {
   display: grid;
   grid-template-columns: 40px minmax(0, 1fr) auto auto;
   grid-template-rows: auto auto;
   column-gap: 12px;
-  row-gap: 4px;
+  row-gap: 6px;
   align-items: center;
-  padding: 14px 16px;
-  border: 1px solid #2d2d44;
-  background: rgba(50, 53, 58, 0.3);
-  border-radius: 12px;
+  padding: 16px 0;
+  margin: 0;
+  border: none;
+  background: transparent;
   cursor: pointer;
   font-family: inherit;
   width: 100%;
@@ -15802,6 +15810,9 @@ input.has-value {
   transition: background 0.12s;
   box-sizing: border-box;
 }
+.fcst-pay-item * { margin: 0; padding: 0; }
+.fcst-pay-item + .fcst-pay-item { border-top: 1px solid #F1F1F1; }
+[data-theme="dark"] .fcst-pay-item + .fcst-pay-item { border-top-color: var(--border-primary); }
 
 .fcst-pay-item:hover { background: rgba(50, 53, 58, 0.5); }
 
@@ -15823,57 +15834,68 @@ input.has-value {
   width: 40px;
   height: 40px;
   border-radius: 8px;
-  object-fit: cover;
+  object-fit: contain;
   display: block;
+  image-rendering: -webkit-optimize-contrast;
+  image-rendering: crisp-edges;
 }
 
 /* Figma: Regular 15px #ffffff */
 .fcst-pay-name {
   grid-row: 1;
   grid-column: 2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
   font-family: 'Pretendard', sans-serif;
   font-size: 15px;
   font-weight: 400;
   color: #ffffff;
-  overflow: hidden;
-  text-overflow: ellipsis;
   white-space: nowrap;
+  line-height: 1;
 }
 
 /* Figma: Regular 15px #b2b5bd, center */
 .fcst-pay-date {
-  grid-row: 1;
-  grid-column: 3;
-  font-family: 'Pretendard', sans-serif;
-  font-size: 15px;
-  font-weight: 400;
-  color: #b2b5bd;
-  text-align: right;
-  white-space: nowrap;
-}
-
-/* Figma: Regular 15px #b2b5bd, center */
-.fcst-pay-status {
   grid-row: 2;
   grid-column: 2;
   font-family: 'Pretendard', sans-serif;
-  font-size: 15px;
+  font-size: 13px;
   font-weight: 400;
-  color: #b2b5bd;
+  color: #989898;
   white-space: nowrap;
+  line-height: 1;
 }
 
-/* Figma: SemiBold 15px #ffffff, right */
+/* Status chip — inline with name */
+.fcst-pay-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 4.5px 8px 3.5px;
+  border-radius: 4px;
+  font-family: 'Pretendard', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.fcst-pay-status--pending { background: rgba(206, 206, 206, 0.4); color: #696969; }
+.fcst-pay-status--completed { background: rgba(216, 243, 217, 0.4); color: #3C885E; }
+
 .fcst-pay-amount {
-  grid-row: 2;
+  grid-row: 1 / span 2;
   grid-column: 3;
+  align-self: center;
   font-family: 'Pretendard', sans-serif;
   font-size: 15px;
-  font-weight: 600;
-  color: #ffffff;
+  font-weight: 700;
+  color: #1C1C1C;
   text-align: right;
   white-space: nowrap;
 }
+[data-theme="dark"] .fcst-pay-amount { color: var(--text-primary); }
 
 .fcst-pay-arrow {
   grid-row: 1 / span 2;
@@ -16269,6 +16291,7 @@ input.has-value {
   font-weight: 500;
 }
 [data-theme="light"] .fcst-btn-outline-sm:hover { background: #F5F5F5; }
+[data-theme="light"] .fcst-btn-outline-sm img { filter: invert(1); }
 [data-theme="light"] .fcst-icon-btn-sm {
   background: #F8F9FA;
   color: #696969;
@@ -16290,25 +16313,26 @@ input.has-value {
   font-size: 16px;
   font-weight: 500;
 }
+.fcst-pay-chip { padding-top: 8px; padding-bottom: 6px; }
 [data-theme="light"] .fcst-pay-chip:hover { background: #F5F5F5; color: #1C1C1C; }
 [data-theme="light"] .fcst-pay-chip--active {
-  background: #1C1C1C;
-  border-color: #1C1C1C;
+  background: #FF7033;
+  border-color: #FF7033;
   color: #FFFFFF;
   font-weight: 700;
 }
-[data-theme="light"] .fcst-pay-chip--active:hover { background: #333333; }
+[data-theme="light"] .fcst-pay-chip--active:hover { background: #E55F25; border-color: #E55F25; color: #FFFFFF; }
 
 /* 결제 내역 item */
-[data-theme="light"] .fcst-pay-item {
-  background: #FFFFFF;
-  border: 1px solid #E3E3E3;
-}
-[data-theme="light"] .fcst-pay-item:hover { background: #F8F9FA; }
+[data-theme="light"] .fcst-pay-item { background: transparent; border: none; }
+[data-theme="light"] .fcst-pay-item + .fcst-pay-item { border-top: 1px solid #F1F1F1; }
+[data-theme="light"] .fcst-pay-icon img { border: none; }
+[data-theme="light"] .fcst-pay-item:hover { background: rgba(0, 0, 0, 0.02); }
 [data-theme="light"] .fcst-pay-name { color: #1C1C1C; font-weight: 400; }
-[data-theme="light"] .fcst-pay-date { color: #404040; }
-[data-theme="light"] .fcst-pay-status { color: #404040; }
-[data-theme="light"] .fcst-pay-amount { color: #1C1C1C; font-weight: 600; }
+[data-theme="light"] .fcst-pay-date { color: #989898; }
+[data-theme="light"] .fcst-pay-status--pending { background: rgba(206, 206, 206, 0.4); color: #696969; }
+[data-theme="light"] .fcst-pay-status--completed { background: rgba(216, 243, 217, 0.4); color: #3C885E; }
+[data-theme="light"] .fcst-pay-amount { color: #1C1C1C; font-weight: 700; }
 [data-theme="light"] .fcst-pay-arrow { color: #696969; }
 [data-theme="light"] .fcst-pay-more button { color: #1C1C1C; font-size: 16px; font-weight: 500; }
 [data-theme="light"] .fcst-pay-more button:hover { background: #F5F5F5; }

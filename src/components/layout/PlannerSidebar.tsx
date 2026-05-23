@@ -279,7 +279,7 @@ export default function PlannerSidebar() {
           </div>
           <div className="ps-user-info">
             <span className="ps-user-name">{user?.name || '김사라'}</span>
-            <span className="ps-user-role">영업 1팀</span>
+            <span className="ps-user-role">{user?.position || '-'}</span>
           </div>
           <button
             className="ps-logout-btn"

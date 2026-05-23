@@ -7,6 +7,7 @@ export interface UserInfo {
   name: string;
   authority: string;
   admin: boolean;
+  position: string;
 }
 
 // FC 테스트 계정 표시명 매핑.
@@ -69,6 +70,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         name: data.name,
         authority: data.authority,
         admin: data.admin,
+        position: data.position ?? '-',
       };
       const user = applyDisplayName(baseUser);
       localStorage.setItem('token', data.token);

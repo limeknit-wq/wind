@@ -19,6 +19,9 @@ import type {
   PlannerPaymentStatus,
   PlannerPointBalance,
   PlannerPointLedgerItem,
+  PlannerNewsListItem,
+  PlannerProfile,
+  PlannerProfileUpdateRequest,
 } from '../types';
 
 /** metadata(JSON) + files(File[])를 multipart FormData로 묶음. */
@@ -172,5 +175,22 @@ export const plannerApi = {
     /** 거래 이력 (페이지네이션, 최신순). */
     getLedger: (params?: { page?: number; size?: number }) =>
       apiClient.get<PageResponse<PlannerPointLedgerItem>>('/v1/fc/points/ledger', { params }),
+  },
+
+  // ── 뉴스 (root-common-back proxy via /api/v1/news) ──
+  news: {
+    /** 뉴스 리스트 (페이지네이션). 키워드 필터 옵션. */
+    getList: (params?: { keyword?: string; page?: number; size?: number }) =>
+      apiClient.get<PageResponse<PlannerNewsListItem>>('/v1/news', { params }),
+  },
+
+  // ── 본인 프로필 (환경설정 > 프로필 관리) ──
+  profile: {
+    /** 본인 프로필 조회 (사원마스터$$). */
+    get: () => apiClient.get<PlannerProfile>('/v1/fc/me'),
+
+    /** 본인 프로필 수정 — 이름/이메일/휴대폰/생년월일. 응답에 업데이트된 프로필 동봉. */
+    update: (body: PlannerProfileUpdateRequest) =>
+      apiClient.put<PlannerProfile>('/v1/fc/me/profile', body),
   },
 };

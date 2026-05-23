@@ -18,6 +18,7 @@ export interface LoginResponse {
   name: string;
   authority: string;
   admin: boolean;
+  position: string;
 }
 
 export const authApi = {
