@@ -2,6 +2,7 @@ spring:
   config:
     import:
       - "classpath:application-fc.yml"
+      - "classpath:application-rcproxy.yml"
       - "optional:file:./module-100-fc/secrets-fc.yml"
       - "optional:file:./app/secrets-app.yml"
   profiles:

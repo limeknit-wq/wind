@@ -1,0 +1,13 @@
+plugins {
+    id 'java-library'
+}
+
+dependencies {
+    api project(':module-0-common')
+
+    // Spring Web
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+
+    // WebClient (root-common-back 호출)
+    implementation 'org.springframework.boot:spring-boot-starter-webflux'
+}

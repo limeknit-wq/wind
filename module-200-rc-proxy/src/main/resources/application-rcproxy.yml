@@ -1,0 +1,6 @@
+root:
+  common:
+    # 로컬 개발: ROOT_COMMON_BASE_URL=http://54.116.155.213:8080 (EIP)
+    # EC2 beta:  ROOT_COMMON_BASE_URL=http://10.0.1.210:8080 (VPC private)
+    base-url: ${ROOT_COMMON_BASE_URL:http://10.0.1.210:8080}
+    timeout-seconds: 10
