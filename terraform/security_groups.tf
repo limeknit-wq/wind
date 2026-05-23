@@ -2,7 +2,7 @@
 resource "aws_security_group" "alb" {
   name        = "${var.project_name}-sg-alb"
   description = "${var.project_name}-sg-alb"
-  vpc_id      = var.vpc_id
+  vpc_id      = aws_vpc.main.id
 
   ingress {
     from_port   = 80
@@ -10,13 +10,17 @@ resource "aws_security_group" "alb" {
     protocol    = "tcp"
     cidr_blocks = [
       "1.218.91.226/32",
-      "59.18.238.70/32",
+      "1.218.149.165/32",
       "58.79.65.217/32",
+      "59.18.238.70/32",
       "112.186.17.78/32",
       "121.172.237.106/32",
       "183.99.198.208/32",
       "183.101.148.8/32",
       "211.48.66.52/32",
+      "211.234.200.242/32",
+      "211.234.201.206/32",
+      "211.234.226.84/32",
       "219.240.9.131/32",
     ]
   }
@@ -27,13 +31,17 @@ resource "aws_security_group" "alb" {
     protocol    = "tcp"
     cidr_blocks = [
       "1.218.91.226/32",
-      "59.18.238.70/32",
+      "1.218.149.165/32",
       "58.79.65.217/32",
+      "59.18.238.70/32",
       "112.186.17.78/32",
       "121.172.237.106/32",
       "183.99.198.208/32",
       "183.101.148.8/32",
       "211.48.66.52/32",
+      "211.234.200.242/32",
+      "211.234.201.206/32",
+      "211.234.226.84/32",
       "219.240.9.131/32",
     ]
   }
@@ -54,7 +62,7 @@ resource "aws_security_group" "alb" {
 resource "aws_security_group" "ec2_public" {
   name        = "${var.project_name}-sg-public-ec2"
   description = "${var.project_name}-sg-public-ec2"
-  vpc_id      = var.vpc_id
+  vpc_id      = aws_vpc.main.id
 
   ingress {
     description = "SSH"
@@ -104,7 +112,7 @@ resource "aws_security_group" "ec2_public" {
 resource "aws_security_group" "ec2" {
   name        = "${var.project_name}-sg-ec2"
   description = "${var.project_name}-sg-ec2"
-  vpc_id      = var.vpc_id
+  vpc_id      = aws_vpc.main.id
 
   ingress {
     description = "SSH"
@@ -138,7 +146,7 @@ resource "aws_security_group" "ec2" {
 resource "aws_security_group" "mssql_rds" {
   name        = "${var.project_name}-sg-mssql-rds"
   description = "MSSQL RDS Security Group"
-  vpc_id      = var.vpc_id
+  vpc_id      = aws_vpc.main.id
 
   ingress {
     description     = "MSSQL from EC2"
@@ -156,9 +164,15 @@ resource "aws_security_group" "mssql_rds" {
     cidr_blocks = [
       "1.218.91.226/32",
       "1.218.91.227/32",
+      "1.218.149.165/32",
+      "58.79.65.217/32",
+      "59.18.238.70/32",
       "112.186.17.78/32",
       "183.101.148.8/32",
       "211.48.66.52/32",
+      "211.234.200.242/32",
+      "211.234.201.206/32",
+      "211.234.226.84/32",
       "219.240.9.131/32",
     ]
   }

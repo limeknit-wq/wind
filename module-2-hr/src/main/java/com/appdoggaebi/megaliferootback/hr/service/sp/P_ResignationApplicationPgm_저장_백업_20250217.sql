@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/P_ResignationApplicationPgm_저장_백업_20250217.sql

@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/P_FpNewMember_executives_입사신청서_승인.sql

@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/P_JisaOrJijumDeductMaking_지사지점별기본공제_자료생성.sql

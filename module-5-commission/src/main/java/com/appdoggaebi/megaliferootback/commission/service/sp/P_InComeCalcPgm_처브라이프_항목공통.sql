@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/P_InComeCalcPgm_처브라이프_항목공통.sql

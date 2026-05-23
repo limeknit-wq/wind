@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/P_OrgCmpPgm_지사코드_본사_삭제.sql

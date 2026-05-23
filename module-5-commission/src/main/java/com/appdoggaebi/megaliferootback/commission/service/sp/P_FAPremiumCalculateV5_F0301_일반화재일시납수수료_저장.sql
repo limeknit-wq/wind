@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/P_FAPremiumCalculateV5_F0301_일반화재일시납수수료_저장.sql

@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/P_ContCancelNoticeMag_위촉계약해지통보서.sql

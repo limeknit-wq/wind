@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/P_FPBosuEducationRenewal_보수교육현황_조회.sql

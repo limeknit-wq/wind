@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/P_이관_수수료_01_GA규정_수수료시책기준지급율.sql

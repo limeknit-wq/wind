@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/P_FPInComeCalcDataPgm_알리안츠생명_조회.sql

@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/P_NewReceiptionProgress_장기신계약세부순증_조회.sql

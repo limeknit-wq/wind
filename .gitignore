@@ -1,3 +1,6 @@
+# SP 덤프 (56MB, git에 올리지 않음)
+docs/stored_procedures/
+
 build/
 .gradle/
 .idea/

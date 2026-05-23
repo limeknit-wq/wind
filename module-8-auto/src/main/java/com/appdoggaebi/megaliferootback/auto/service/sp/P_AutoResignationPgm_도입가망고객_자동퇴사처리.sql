@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/P_AutoResignationPgm_도입가망고객_자동퇴사처리.sql

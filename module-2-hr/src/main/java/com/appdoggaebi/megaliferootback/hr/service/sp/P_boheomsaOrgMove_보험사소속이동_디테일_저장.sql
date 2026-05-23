@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/P_boheomsaOrgMove_보험사소속이동_디테일_저장.sql

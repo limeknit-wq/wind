@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/P_FAPremiumConfigurationV5_신규지사지점_수수료자동생성.sql

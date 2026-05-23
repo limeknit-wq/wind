@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/P_FPInComeCalcDataPgm_흥국화재_기초생성.sql

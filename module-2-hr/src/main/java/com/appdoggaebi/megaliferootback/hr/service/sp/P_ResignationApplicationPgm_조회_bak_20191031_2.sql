@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/P_ResignationApplicationPgm_조회_bak_20191031_2.sql

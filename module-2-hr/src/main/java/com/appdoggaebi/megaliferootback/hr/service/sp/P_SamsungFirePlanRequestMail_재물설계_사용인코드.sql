@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/P_SamsungFirePlanRequestMail_재물설계_사용인코드.sql

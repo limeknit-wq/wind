@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/P_OrgRecuritRul_점포_경과차별리쿠르팅비율.sql

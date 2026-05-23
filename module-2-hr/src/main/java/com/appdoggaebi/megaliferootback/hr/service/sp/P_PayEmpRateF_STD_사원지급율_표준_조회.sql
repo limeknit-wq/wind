@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/P_PayEmpRateF_STD_사원지급율_표준_조회.sql

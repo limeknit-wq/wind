@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/P_InsureOverlapSum_option_계약_신계약중복계산패턴.sql

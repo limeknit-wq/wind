@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/P_FPCreditInquiryPgm_설계사신용정보_조회.sql

@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/P_ScoreKeepRatePer_성적및유지율_전체_집계.sql

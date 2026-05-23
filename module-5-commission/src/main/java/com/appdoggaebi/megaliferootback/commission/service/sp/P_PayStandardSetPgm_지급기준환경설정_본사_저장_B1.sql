@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/P_PayStandardSetPgm_지급기준환경설정_본사_저장_B1.sql

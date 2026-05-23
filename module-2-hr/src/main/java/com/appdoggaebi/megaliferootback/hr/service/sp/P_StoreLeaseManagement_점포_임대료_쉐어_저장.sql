@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/P_StoreLeaseManagement_점포_임대료_쉐어_저장.sql

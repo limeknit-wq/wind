@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/P_OrgCmpPgm_점포폐쇄적용_하위일괄.sql

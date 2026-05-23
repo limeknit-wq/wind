@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/P_InComeCalcPgm_동부생명_항목_판매촉진_검증용.sql

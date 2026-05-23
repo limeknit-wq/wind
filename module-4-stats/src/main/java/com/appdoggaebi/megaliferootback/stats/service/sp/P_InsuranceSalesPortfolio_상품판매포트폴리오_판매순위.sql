@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/P_InsuranceSalesPortfolio_상품판매포트폴리오_판매순위.sql

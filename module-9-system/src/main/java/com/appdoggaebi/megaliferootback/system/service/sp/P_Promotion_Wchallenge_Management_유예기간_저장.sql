@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/P_Promotion_Wchallenge_Management_유예기간_저장.sql

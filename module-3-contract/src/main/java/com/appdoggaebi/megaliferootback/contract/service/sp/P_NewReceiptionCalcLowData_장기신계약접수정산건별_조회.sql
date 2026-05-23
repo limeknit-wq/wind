@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/P_NewReceiptionCalcLowData_장기신계약접수정산건별_조회.sql

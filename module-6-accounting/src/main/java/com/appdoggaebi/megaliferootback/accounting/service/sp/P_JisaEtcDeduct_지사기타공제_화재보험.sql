@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/P_JisaEtcDeduct_지사기타공제_화재보험.sql

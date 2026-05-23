@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/P_PrivacyPolicyDisAgree_금융상품미동의_조회_TEST.sql

@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/P_ScoreKeepRatePer_계약_랭킹성적재마감.sql

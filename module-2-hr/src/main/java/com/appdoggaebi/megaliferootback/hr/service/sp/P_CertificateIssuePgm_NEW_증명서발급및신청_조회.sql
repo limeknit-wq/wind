@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/P_CertificateIssuePgm_NEW_증명서발급및신청_조회.sql

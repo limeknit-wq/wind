@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/P_PayRuleRegDefaultData_STD_p01_사원지급율_저장.sql

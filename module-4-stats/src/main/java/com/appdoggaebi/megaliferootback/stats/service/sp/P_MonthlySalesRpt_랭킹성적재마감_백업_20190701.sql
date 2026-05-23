@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/P_MonthlySalesRpt_랭킹성적재마감_백업_20190701.sql

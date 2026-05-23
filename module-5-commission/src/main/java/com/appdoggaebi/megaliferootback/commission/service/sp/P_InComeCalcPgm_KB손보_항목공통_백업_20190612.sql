@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/P_InComeCalcPgm_KB손보_항목공통_백업_20190612.sql

@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/P_AffiliateCompanyFire_제휴사해촉_저장.sql

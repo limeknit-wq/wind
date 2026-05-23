@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/P_ContractContinueRatePerV3_보유계약유지율_집계_통합.sql

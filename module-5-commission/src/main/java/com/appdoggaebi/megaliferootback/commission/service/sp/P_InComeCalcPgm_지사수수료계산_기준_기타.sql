@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/P_InComeCalcPgm_지사수수료계산_기준_기타.sql

@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/P_BcmCollectEscalation_BCN수금이관현황_조회_bak2.sql

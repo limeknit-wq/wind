@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/P_FPInComeCalcDataPgm_신한생명_건별생성_환산.sql

@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/P_이관_수수료_31_증권번호별_인명별항목_백업_20190512.sql

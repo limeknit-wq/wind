@@ -10,22 +10,6 @@ variable "project_name" {
   default     = "beta"
 }
 
-# VPC / Subnet
-variable "vpc_id" {
-  description = "VPC ID"
-  type        = string
-}
-
-variable "public_subnet_ids" {
-  description = "퍼블릭 서브넷 ID 목록 (ALB용)"
-  type        = list(string)
-}
-
-variable "ec2_subnet_id" {
-  description = "EC2가 위치한 서브넷 ID"
-  type        = string
-}
-
 # EC2
 variable "ec2_ami" {
   description = "EC2 AMI ID"

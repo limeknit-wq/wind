@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/P_NewReceiptionCalc_자동차신계약접수정산총괄_조회.sql

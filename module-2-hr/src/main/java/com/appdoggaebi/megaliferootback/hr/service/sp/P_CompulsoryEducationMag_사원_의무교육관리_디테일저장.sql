@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/P_CompulsoryEducationMag_사원_의무교육관리_디테일저장.sql

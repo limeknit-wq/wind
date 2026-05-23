@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/P_제휴사_기초자료프로시저생성_백업_20200312.sql

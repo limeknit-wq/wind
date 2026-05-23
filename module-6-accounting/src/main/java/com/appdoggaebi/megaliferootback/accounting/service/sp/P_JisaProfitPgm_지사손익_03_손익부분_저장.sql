@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/P_JisaProfitPgm_지사손익_03_손익부분_저장.sql

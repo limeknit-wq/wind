@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/P_수입지급대차_MCB_조회_보험사별_백업_20210811.sql

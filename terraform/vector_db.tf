@@ -10,7 +10,7 @@
 resource "aws_security_group" "vector_db" {
   name        = "${var.project_name}-sg-vector-db"
   description = "${var.project_name}-sg-vector-db"
-  vpc_id      = var.vpc_id
+  vpc_id      = aws_vpc.main.id
 
   ingress {
     description = "SSH"
@@ -46,7 +46,7 @@ resource "aws_spot_instance_request" "vector_db" {
   ami                         = var.ec2_ami
   instance_type               = var.vector_db_instance_type
   key_name                    = var.ec2_key_name
-  subnet_id                   = var.public_subnet_ids[1] # 2c 서브넷
+  subnet_id                   = aws_subnet.public_2c.id # 2c 서브넷
   vpc_security_group_ids      = [aws_security_group.vector_db.id]
   iam_instance_profile        = aws_iam_instance_profile.ec2.name
   associate_public_ip_address = true
@@ -113,7 +113,7 @@ resource "aws_lb_target_group" "vector_db" {
   name     = "${var.project_name}-tg-8000"
   port     = 8000
   protocol = "HTTP"
-  vpc_id   = var.vpc_id
+  vpc_id   = aws_vpc.main.id
 
   deregistration_delay = 30
 

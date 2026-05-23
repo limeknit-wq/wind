@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/P_FAPremiumLongShortInsDataV5_당월환수부활제외.sql

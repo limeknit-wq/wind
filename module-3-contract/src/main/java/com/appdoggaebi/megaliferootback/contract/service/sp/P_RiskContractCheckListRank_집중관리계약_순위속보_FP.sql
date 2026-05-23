@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/P_RiskContractCheckListRank_집중관리계약_순위속보_FP.sql

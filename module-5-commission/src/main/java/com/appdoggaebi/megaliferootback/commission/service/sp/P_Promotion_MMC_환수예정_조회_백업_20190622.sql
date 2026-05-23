@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/P_Promotion_MMC_환수예정_조회_백업_20190622.sql

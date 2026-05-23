@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/P_CollectionUploadWorkState_수금업로드작업상태_저장.sql

@@ -2,13 +2,15 @@ package com.appdoggaebi.megaliferootback.stats.service;
 
 import com.appdoggaebi.megaliferootback.contract.domain.dto.Dto0_ContractMaster;
 import com.appdoggaebi.megaliferootback.contract.domain.entity.ContractMaster;
+import com.appdoggaebi.megaliferootback.contract.domain.entity.ContractMasterGa;
 import com.appdoggaebi.megaliferootback.contract.domain.response.ResponseContractMasterPage;
 import com.appdoggaebi.megaliferootback.contract.repository.ContractMasterQdslRepository;
+import com.appdoggaebi.megaliferootback.contract.repository.ContractMasterGaQdslRepository;
 import com.appdoggaebi.megaliferootback.commission.repository.RichInsuranceCompanyByPaymentStandardQdslRepository;
 import com.appdoggaebi.megaliferootback.system.service.ClosingDataCacheService;
 import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingEmployeeMaster;
 
-import org.springframework.data.domain.Pageable;
+
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -39,6 +41,7 @@ public class StatsService {
     private volatile Map<String, String> productTypeCache;
 
     private final ContractMasterQdslRepository contractMasterQdslRepository;
+    private final ContractMasterGaQdslRepository contractMasterGaQdslRepository;
     /**
      * 조직 필터 공통 서비스 — ClosingDataCacheService (마감 스냅샷 캐시 기반)
      */
@@ -133,8 +136,7 @@ public class StatsService {
             String lastPaymentMonthTo,
             String managementMode,
             String employeeStatus,
-            boolean includeClosedDismissed,
-            Pageable pageable) {
+            boolean includeClosedDismissed) {
 
         ResponseContractMasterPage response = new ResponseContractMasterPage();
         try {
@@ -186,13 +188,50 @@ public class StatsService {
         return response;
     }
 
+    /**
+     * 사업단 모드: 계약마스터_GA 원본 테이블 조회 (GA_2V 뷰 대신 — 5개 JOIN 제거로 성능 개선)
+     */
+    public List<Dto0_ContractMaster> searchGaContracts(
+            String insuranceCompanyCode,
+            String contractDateFrom, String contractDateTo,
+            String employeeCode, String contractType,
+            String paymentMethod, String storeCode) {
+
+        long t0 = System.currentTimeMillis();
+
+        Set<String> orgStoreCodes = getOrgStoreCodes(storeCode);
+        String latestMonth = closingDataCacheService.getLatestMonth();
+        String managementMode = "1"; // 수금사원 기준
+
+        List<ContractMasterGa> gaResults = contractMasterGaQdslRepository.search(
+                insuranceCompanyCode, null,
+                contractDateFrom, contractDateTo,
+                null, null, null,   // contractStatus, contractor, insured
+                null,               // recruitEmployeeCode
+                employeeCode,       // collectionEmployeeCode
+                contractType, null, null, // insuranceTypeCode, productCategory
+                paymentMethod, managementMode,
+                orgStoreCodes, latestMonth, false);
+
+        List<Dto0_ContractMaster> dtoList = gaResults.stream()
+                .map(Dto0_ContractMaster::new)
+                .collect(Collectors.toList());
+
+        // 조직 정보 enrichment (사업단DATA = 모집사원 기준)
+        enrichDtoList(dtoList, contractDateFrom, true);
+
+        long t1 = System.currentTimeMillis();
+        log.info("[PERF] searchGaContracts: {}ms, {}건", t1 - t0, dtoList.size());
+        return dtoList;
+    }
+
     // ========== Private helper methods ==========
 
     /**
      * 조직 필터용 하위 점포코드 조회 (BFS) — ClosingDataCacheService 인메모리 캐시.
      * @return null=조직필터 없음(전체), non-empty=하위 점포코드 Set
      */
-    Set<String> getOrgStoreCodes(String storeCode) {
+    public Set<String> getOrgStoreCodes(String storeCode) {
         if (!StringUtils.hasText(storeCode)) return null;
         Set<String> storeCodes = closingDataCacheService.getOrgStoreCodes(storeCode);
         return storeCodes.isEmpty() ? null : storeCodes;
@@ -201,7 +240,7 @@ public class StatsService {
     /**
      * Dto0_ContractMaster 리스트에 사원명, 보험사명, 조직계층을 일괄 설정 (JOIN-like enrichment)
      */
-    private void enrichDtoList(List<Dto0_ContractMaster> dtoList, String contractDateFrom, boolean useRecruitForOrg) {
+    public void enrichDtoList(List<Dto0_ContractMaster> dtoList, String contractDateFrom, boolean useRecruitForOrg) {
         if (dtoList == null || dtoList.isEmpty()) return;
         long enrichT0 = System.currentTimeMillis();
 

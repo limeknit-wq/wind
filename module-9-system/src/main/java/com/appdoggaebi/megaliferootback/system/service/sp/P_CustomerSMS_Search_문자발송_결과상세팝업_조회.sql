@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/P_CustomerSMS_Search_문자발송_결과상세팝업_조회.sql

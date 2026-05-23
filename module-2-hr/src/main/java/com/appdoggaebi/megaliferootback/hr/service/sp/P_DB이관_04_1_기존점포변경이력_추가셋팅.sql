@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/P_DB이관_04_1_기존점포변경이력_추가셋팅.sql

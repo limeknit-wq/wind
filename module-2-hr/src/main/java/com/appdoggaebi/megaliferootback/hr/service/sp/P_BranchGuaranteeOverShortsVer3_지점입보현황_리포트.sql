@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/P_BranchGuaranteeOverShortsVer3_지점입보현황_리포트.sql

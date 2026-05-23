@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/P_이관_지급수수료자료통합_메가리치_매월작업.sql

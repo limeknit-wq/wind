@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/P_이관_수수료_01_GA규정_수수료기준유지율.sql

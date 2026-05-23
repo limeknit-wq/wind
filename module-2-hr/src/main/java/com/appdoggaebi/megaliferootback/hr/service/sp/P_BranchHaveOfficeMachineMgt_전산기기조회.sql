@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/P_BranchHaveOfficeMachineMgt_전산기기조회.sql

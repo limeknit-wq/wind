@@ -1,9 +1,9 @@
 package com.appdoggaebi.megaliferootback.commission.service;
 
-import com.appdoggaebi.megaliferootback.commission.domain.dto.Dto0_PaySettlementOCh;
-import com.appdoggaebi.megaliferootback.commission.domain.entity.PaySettlementOCh;
-import com.appdoggaebi.megaliferootback.commission.domain.response.ResponsePaySettlementOChPage;
-import com.appdoggaebi.megaliferootback.commission.repository.PaySettlementOChQdslRepository;
+import com.appdoggaebi.megaliferootback.commission.domain.dto.Dto0_PayCommissionException2;
+import com.appdoggaebi.megaliferootback.commission.domain.entity.PayCommissionException2;
+import com.appdoggaebi.megaliferootback.commission.domain.response.ResponsePayCommissionException2Page;
+import com.appdoggaebi.megaliferootback.commission.repository.PayCommissionException2QdslRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -11,30 +11,32 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
+/**
+ * 예외처리(기타지급,공제) — Pay_수수료_예외처리2 테이블 기준
+ * SP/인라인 SQL(PayEtcDeductIncome_MegaNet_s)과 동일 테이블
+ */
 @Service
 @Slf4j
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class PaySettlementOChService {
 
-    private final PaySettlementOChQdslRepository repository;
+    private final PayCommissionException2QdslRepository repository;
 
     /**
-     * 소득정산 목록 조회 (필터 조건 적용)
+     * 예외처리 목록 조회
      */
-    public List<PaySettlementOCh> findAll(String performanceMonth, String storeCode) {
-        return repository.search(performanceMonth, storeCode);
-    }
+    public ResponsePayCommissionException2Page findResponse(
+            String performanceMonth, String storeCode,
+            int page, int size) {
 
-    /**
-     * 소득정산 목록 조회 (Response)
-     */
-    public ResponsePaySettlementOChPage findResponse(String performanceMonth, String storeCode,
-                                                       int page, int size) {
-        ResponsePaySettlementOChPage response = new ResponsePaySettlementOChPage();
+        ResponsePayCommissionException2Page response = new ResponsePayCommissionException2Page();
         try {
-            List<Dto0_PaySettlementOCh> dtos = findAll(performanceMonth, storeCode)
-                    .stream().map(Dto0_PaySettlementOCh::new).toList();
+            List<PayCommissionException2> entities = repository.search(
+                    performanceMonth, storeCode, null, null, null);
+
+            List<Dto0_PayCommissionException2> dtos = entities.stream()
+                    .map(Dto0_PayCommissionException2::new).toList();
 
             int totalElements = dtos.size();
             int totalPages = (int) Math.ceil((double) totalElements / size);
@@ -49,7 +51,7 @@ public class PaySettlementOChService {
             response.setSize(size);
             response.setCurrentPage(page);
         } catch (Exception e) {
-            log.error("소득정산 목록 조회 실패", e);
+            log.error("예외처리 목록 조회 실패", e);
             response.setResult(false);
             response.setMessage(e.getMessage());
         }

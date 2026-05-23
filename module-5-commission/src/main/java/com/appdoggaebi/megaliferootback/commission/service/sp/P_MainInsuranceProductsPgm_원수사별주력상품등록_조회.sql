@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/P_MainInsuranceProductsPgm_원수사별주력상품등록_조회.sql

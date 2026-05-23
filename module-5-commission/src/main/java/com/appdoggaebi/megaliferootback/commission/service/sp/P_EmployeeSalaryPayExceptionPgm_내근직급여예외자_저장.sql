@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/P_EmployeeSalaryPayExceptionPgm_내근직급여예외자_저장.sql

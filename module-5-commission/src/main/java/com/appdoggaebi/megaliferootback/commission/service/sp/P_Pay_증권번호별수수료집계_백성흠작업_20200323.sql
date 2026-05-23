@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/P_Pay_증권번호별수수료집계_백성흠작업_20200323.sql

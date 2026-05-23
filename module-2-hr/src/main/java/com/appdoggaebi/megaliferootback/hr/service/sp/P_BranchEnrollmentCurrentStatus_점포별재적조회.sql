@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/P_BranchEnrollmentCurrentStatus_점포별재적조회.sql

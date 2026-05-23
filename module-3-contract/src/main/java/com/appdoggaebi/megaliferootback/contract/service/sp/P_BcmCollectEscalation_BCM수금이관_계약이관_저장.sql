@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/P_BcmCollectEscalation_BCM수금이관_계약이관_저장.sql

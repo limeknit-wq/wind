@@ -4,15 +4,21 @@ output "alb_dns_name" {
   value       = aws_lb.app.dns_name
 }
 
+# VPC
+output "vpc_id" {
+  description = "VPC ID"
+  value       = aws_vpc.main.id
+}
+
 # EC2 (메인 서버 - 직접 배포용)
 output "ec2_v2_instance_id" {
   description = "EC2 v2 인스턴스 ID"
   value       = aws_instance.app_v2.id
 }
 
-output "ec2_v2_public_ip" {
-  description = "EC2 v2 퍼블릭 IP (SSH 접속 및 직접 배포용)"
-  value       = aws_instance.app_v2.public_ip
+output "ec2_v2_elastic_ip" {
+  description = "EC2 v2 Elastic IP (고정)"
+  value       = aws_eip.ec2_v2.public_ip
 }
 
 # Vector DB

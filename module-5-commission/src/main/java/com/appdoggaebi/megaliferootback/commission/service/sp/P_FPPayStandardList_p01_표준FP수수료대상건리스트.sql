@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/P_FPPayStandardList_p01_표준FP수수료대상건리스트.sql

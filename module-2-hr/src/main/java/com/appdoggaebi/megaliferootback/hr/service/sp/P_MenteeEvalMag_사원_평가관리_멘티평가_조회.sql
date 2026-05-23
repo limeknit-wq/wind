@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/P_MenteeEvalMag_사원_평가관리_멘티평가_조회.sql

@@ -1,6 +1,6 @@
 package com.appdoggaebi.megaliferootback.commission.controller;
 
-import com.appdoggaebi.megaliferootback.commission.domain.response.ResponsePaySettlementOChPage;
+import com.appdoggaebi.megaliferootback.commission.domain.response.ResponsePayCommissionException2Page;
 import com.appdoggaebi.megaliferootback.commission.service.PaySettlementOChService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -15,10 +15,10 @@ public class PaySettlementOChController {
     private final PaySettlementOChService paySettlementOChService;
 
     /**
-     * 소득정산 목록 조회
+     * 예외처리(기타지급,공제) 목록 조회 — Pay_수수료_예외처리2 기준
      */
     @GetMapping
-    public ResponsePaySettlementOChPage getList(
+    public ResponsePayCommissionException2Page getList(
             @RequestParam(required = false) String performanceMonth,
             @RequestParam(required = false) String storeCode,
             @RequestParam(defaultValue = "0") int page,

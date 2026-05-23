@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/P_EduBoardRequest_선택교육관리_마스터_저장.sql

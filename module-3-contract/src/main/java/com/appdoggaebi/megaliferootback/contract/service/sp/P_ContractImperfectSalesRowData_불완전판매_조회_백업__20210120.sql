@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/P_ContractImperfectSalesRowData_불완전판매_조회_백업__20210120.sql

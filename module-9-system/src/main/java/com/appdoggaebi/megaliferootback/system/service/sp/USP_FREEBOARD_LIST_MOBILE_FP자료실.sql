@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/USP_FREEBOARD_LIST_MOBILE_FP자료실.sql

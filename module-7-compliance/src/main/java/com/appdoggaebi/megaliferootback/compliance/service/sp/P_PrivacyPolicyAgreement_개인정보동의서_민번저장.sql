@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/P_PrivacyPolicyAgreement_개인정보동의서_민번저장.sql

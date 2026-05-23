@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/P_LawRiskInfoProCheckList_정보보호체크_조회.sql

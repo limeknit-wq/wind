@@ -13,21 +13,34 @@ public class UnrecoveredController {
     private final UnrecoveredService unrecoveredService;
 
     /**
-     * 미환수관리 - 미환수 목록 조회 (필터 지원)
-     * GET /api/v1/commission/unreturned?unrecoveredDate=...&employeeCode=...&headquartersCode=...
+     * 미환수 요약 조회 (사원별 최신행 + 건수/전월금액/당월환수금액/당월미환수잔액)
      */
     @GetMapping
-    public ResponseUnrecoveredMasterPage getUnrecoveredList(
+    public ResponseUnrecoveredMasterPage getSummary(
+            @RequestParam(required = false) String paymentMonth,
             @RequestParam(required = false) String unrecoveredDate,
             @RequestParam(required = false) String storeCode,
             @RequestParam(required = false) String employeeCode,
-            @RequestParam(required = false) String headquartersCode,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10000") int size) {
 
-        String effectiveHq = (storeCode != null && !storeCode.isBlank() && (headquartersCode == null || headquartersCode.isBlank()))
-                ? storeCode : headquartersCode;
-        return unrecoveredService.searchResponse(
-                unrecoveredDate, employeeCode, effectiveHq, page, size);
+        String effectivePayment = paymentMonth != null ? paymentMonth : unrecoveredDate;
+        return unrecoveredService.searchSummaryResponse(
+                effectivePayment, storeCode, employeeCode, page, size);
+    }
+
+    /**
+     * 미환수 상세 조회 (특정 사원 전체 이력, 내림차순)
+     */
+    @GetMapping("/detail")
+    public ResponseUnrecoveredMasterPage getDetail(
+            @RequestParam String employeeCode,
+            @RequestParam(required = false) String startDate,
+            @RequestParam(required = false) String endDate,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10000") int size) {
+
+        return unrecoveredService.searchDetailResponse(
+                employeeCode, startDate, endDate, page, size);
     }
 }

@@ -14,7 +14,9 @@ resource "aws_db_instance" "mssql" {
 
   license_model = "license-included"
 
-  db_subnet_group_name   = "beta-rds-public-subnet-group"
+  backup_retention_period = 7
+
+  db_subnet_group_name   = aws_db_subnet_group.public.name
   vpc_security_group_ids = [aws_security_group.mssql_rds.id]
   publicly_accessible    = true
   skip_final_snapshot    = true

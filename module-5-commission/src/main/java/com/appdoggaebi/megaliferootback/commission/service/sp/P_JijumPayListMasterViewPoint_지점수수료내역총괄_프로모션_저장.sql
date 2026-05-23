@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/P_JijumPayListMasterViewPoint_지점수수료내역총괄_프로모션_저장.sql

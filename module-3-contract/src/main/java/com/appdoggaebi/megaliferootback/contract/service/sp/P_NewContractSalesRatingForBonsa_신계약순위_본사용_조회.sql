@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/P_NewContractSalesRatingForBonsa_신계약순위_본사용_조회.sql

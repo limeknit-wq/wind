@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/P_GeneralInsurMonthlyReport_일반보험월별현황_지사별.sql

@@ -2,6 +2,7 @@ package com.appdoggaebi.megaliferootback.contract.domain.dto;
 
 import com.appdoggaebi.megaliferootback.contract.domain.entity.ContractMaster;
 import com.appdoggaebi.megaliferootback.contract.domain.entity.ContractMasterGa;
+import com.appdoggaebi.megaliferootback.contract.domain.entity.ContractMasterGa2V;
 import com.appdoggaebi.megaliferootback.contract.domain.entity.NewContractMaster;
 import lombok.Data;
 
@@ -334,6 +335,10 @@ public class Dto0_ContractMaster {
         this.convertedP1stYear = ga.getConvertedPremium() != null ? ga.getConvertedPremium().longValue() : null;
         this.convertedP2ndYear = ga.getConvertedPremium2() != null ? ga.getConvertedPremium2().longValue() : null;
         this.convertedP3rdYear = ga.getConvertedPremium3() != null ? ga.getConvertedPremium3().longValue() : null;
+        // 환산(전체) = 환산보험료 1차+2차+3차 합산 (사업단DATA 영업일보에서 사용)
+        this.totalConvertedPremium = (this.convertedP1stYear != null ? this.convertedP1stYear : 0)
+                + (this.convertedP2ndYear != null ? this.convertedP2ndYear : 0)
+                + (this.convertedP3rdYear != null ? this.convertedP3rdYear : 0);
         this.recruitEmployeeCode = ga.getRecruitEmployeeCode();
         this.collectionEmployeeCode = ga.getCollectionEmployeeCode();
         this.contractorType = ga.getContractorType();
@@ -357,5 +362,37 @@ public class Dto0_ContractMaster {
         this.transferDate = ga.getTransferDate();
         this.statusChangeDate = ga.getStatusChangeDate();
         this.remarks = ga.getRemarks();
+    }
+
+    /**
+     * ContractMasterGa2V(계약마스터_GA_2V 뷰)로부터 생성 — 영업일보 사업단 모드용
+     */
+    public Dto0_ContractMaster(ContractMasterGa2V ga) {
+        this.insuranceCompanyCode = ga.getInsuranceCompanyCode();
+        this.insuranceCompanyName = ga.getInsuranceCompanyName();
+        this.insuranceTypeCode = ga.getInsurerType();
+        this.policyNumber = ga.getPolicyNumber();
+        this.contractCode = ga.getContractCode();
+        this.contractDate = ga.getContractDate();
+        this.contractStatus = ga.getContractStatus();
+        this.contractType = ga.getContractType();
+        this.contractorName = ga.getContractorName();
+        this.insuredName = ga.getInsuredName();
+        this.productGroup = ga.getProductGroup();
+        this.productCode = ga.getProductCode();
+        this.productName = ga.getProductName();
+        this.paymentCycle = ga.getPaymentMethod();
+        this.originalPremium = ga.getPaidPremium() != null ? ga.getPaidPremium().longValue() : null;
+        this.convertedP1stYear = ga.getConvertedPremium() != null ? ga.getConvertedPremium().longValue() : null;
+        this.monthlyConvertedPremium = ga.getMonthlyConvertedPremium();
+        this.recruitEmployeeCode = ga.getRecruitEmployeeCode();
+        this.recruitEmployeeName = ga.getRecruitEmployeeName();
+        this.collectionEmployeeCode = ga.getCollectionEmployeeCode();
+        this.collectionEmployeeName = ga.getCollectionEmployeeName();
+        this.businessUnitName = ga.getBusinessUnitName();
+        this.headquartersName = ga.getHeadquartersName();
+        this.subBranchName = ga.getBranchName();
+        this.lastPaymentMonth = ga.getLastPaymentMonth();
+        this.vehicleNumber = ga.getVehicleNumber();
     }
 }

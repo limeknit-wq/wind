@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/P_SpecialContractContinueRate_보유계약유지율_보종별_집계.sql

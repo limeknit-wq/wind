@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/P_EtcDeduct02_Pgm_기타공제2_지사간대체_전월복사.sql

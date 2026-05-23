@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/P_AuthEmpPgm_사용자메뉴_사원리스트.sql

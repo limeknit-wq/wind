@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/P_SocietyHYList_협회등록점포현황_백업_20200630.sql

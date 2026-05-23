@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/P_DivisionGuaranteeOverShortsVer3_팝업_조회1.sql

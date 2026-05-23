@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/P_FSSOffSiteSurveillanceContractReport_상시감시지표_보험모집_자료생성.sql

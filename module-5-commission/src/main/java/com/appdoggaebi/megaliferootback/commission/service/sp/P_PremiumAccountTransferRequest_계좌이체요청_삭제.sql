@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/P_PremiumAccountTransferRequest_계좌이체요청_삭제.sql

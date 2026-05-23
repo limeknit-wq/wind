@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/USP_InsuranceContractLedgerMgt_Mobile_Sel03.sql

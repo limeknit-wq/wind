@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/P_PrivacyPolicyAgreeMaturity_개인정보동의만기_조회.sql

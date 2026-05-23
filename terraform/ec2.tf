@@ -3,7 +3,7 @@ resource "aws_instance" "app_v2" {
   ami                         = var.ec2_ami
   instance_type               = "t3.large"
   key_name                    = var.ec2_key_name
-  subnet_id                   = var.ec2_subnet_id
+  subnet_id                   = aws_subnet.public_2a.id
   vpc_security_group_ids      = [aws_security_group.ec2_public.id]
   iam_instance_profile        = aws_iam_instance_profile.ec2.name
   associate_public_ip_address = true

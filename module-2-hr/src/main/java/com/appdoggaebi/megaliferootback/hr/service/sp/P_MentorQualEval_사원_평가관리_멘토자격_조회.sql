@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/P_MentorQualEval_사원_평가관리_멘토자격_조회.sql

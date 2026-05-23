@@ -4,7 +4,7 @@ resource "aws_lb" "app" {
   internal           = false
   load_balancer_type = "application"
   security_groups    = [aws_security_group.alb.id]
-  subnets            = var.public_subnet_ids
+  subnets            = [aws_subnet.public_2a.id, aws_subnet.public_2c.id]
 
   tags = {
     Name = "${var.project_name}-alb"
@@ -16,7 +16,7 @@ resource "aws_lb_target_group" "app" {
   name     = "${var.project_name}-tg-8080"
   port     = 8080
   protocol = "HTTP"
-  vpc_id   = var.vpc_id
+  vpc_id   = aws_vpc.main.id
 
   deregistration_delay = 30
 

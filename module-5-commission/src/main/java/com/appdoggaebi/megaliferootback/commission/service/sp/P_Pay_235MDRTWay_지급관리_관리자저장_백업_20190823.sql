@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/P_Pay_235MDRTWay_지급관리_관리자저장_백업_20190823.sql

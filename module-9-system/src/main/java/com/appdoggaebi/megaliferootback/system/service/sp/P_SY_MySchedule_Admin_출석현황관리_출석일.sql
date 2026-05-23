@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/P_SY_MySchedule_Admin_출석현황관리_출석일.sql

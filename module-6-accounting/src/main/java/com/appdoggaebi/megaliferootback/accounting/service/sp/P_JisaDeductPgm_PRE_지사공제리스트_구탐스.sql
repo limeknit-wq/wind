@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/P_JisaDeductPgm_PRE_지사공제리스트_구탐스.sql

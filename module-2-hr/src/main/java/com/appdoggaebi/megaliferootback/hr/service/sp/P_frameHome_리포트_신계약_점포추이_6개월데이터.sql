@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/P_frameHome_리포트_신계약_점포추이_6개월데이터.sql

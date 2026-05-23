@@ -1,0 +1,1 @@
+/Users/kimkinam/Desktop/megalife/megalife-back/docs/stored_procedures/procedures/P_JisaCalcPayRateExPgm_지사정산지급율예시표_저장.sql
