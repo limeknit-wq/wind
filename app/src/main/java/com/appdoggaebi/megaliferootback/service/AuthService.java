@@ -49,6 +49,7 @@ public class AuthService {
             result.put("name", "관리자");
             result.put("authority", authority);
             result.put("admin", true);
+            result.put("position", "관리자");
             return result;
         }
 
@@ -69,8 +70,9 @@ public class AuthService {
         String ynAdmin = user[2] != null ? user[2].toString().trim() : "N";
         String cdAuthority = user[4] != null ? user[4].toString().trim() : "";
 
-        // 3. 사원마스터에서 이름 조회
+        // 3. 사원마스터에서 이름 + 직책명 조회 (사원마스터 row 없거나 직책코드 없으면 "-")
         String nmKorname = getEmployeeName(noEmp);
+        String position = getPositionName(noEmp);
 
         // 4. JWT 토큰 생성
         String token = jwtUtil.generateToken(idUser, noEmp, nmKorname, cdAuthority, ynAdmin);
@@ -82,6 +84,7 @@ public class AuthService {
         result.put("name", nmKorname);
         result.put("authority", cdAuthority);
         result.put("admin", "Y".equals(ynAdmin) || "T".equals(ynAdmin));
+        result.put("position", position);
         return result;
     }
 
@@ -251,6 +254,26 @@ public class AuthService {
 
     private String idToDisplayName(String noEmp) {
         return noEmp != null && !noEmp.isEmpty() ? noEmp : "사용자";
+    }
+
+    /** 사원의 직책명 — 사원마스터.직책코드 → SY_HRCODE(CL_CODE='IS10') 매핑. 없으면 "-". */
+    private String getPositionName(String noEmp) {
+        try {
+            String sql = "SELECT h.NM_CODE FROM [사원마스터$$] e " +
+                    "LEFT JOIN SY_HRCODE h ON h.CL_CODE = 'IS10' AND h.CD_CODE = e.직책코드 " +
+                    "WHERE e.사원코드 = :noEmp";
+            Query q = entityManager.createNativeQuery(sql);
+            q.setParameter("noEmp", noEmp);
+            @SuppressWarnings("unchecked")
+            List<Object> results = q.getResultList();
+            if (!results.isEmpty() && results.get(0) != null) {
+                String name = results.get(0).toString().trim();
+                if (!name.isEmpty()) return name;
+            }
+        } catch (Exception e) {
+            log.warn("Position lookup failed for {}: {}", noEmp, e.getMessage());
+        }
+        return "-";
     }
 
     // ── 회원가입 ─────────────────────────────────────────────────────────
