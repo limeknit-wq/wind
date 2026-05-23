@@ -189,18 +189,10 @@ export default function PlannerPointCharge() {
           )}
 
           <button
-            className="fccart-pay-btn fcpc-test-btn"
-            onClick={() => navigate(`/planner/payment-complete?test=1&amount=${chargeAmount}`)}
-            disabled={chargeAmount < 10000}
-            style={{ marginTop: 16 }}
-          >
-            테스트 결제하기
-          </button>
-
-          <button
             className="fccart-pay-btn"
             onClick={handleSubmit}
             disabled={!widgetReady || submitting || chargeAmount < 10000}
+            style={{ marginTop: 16 }}
           >
             {submitting ? '결제 진행 중...' : '결제하기'}
           </button>

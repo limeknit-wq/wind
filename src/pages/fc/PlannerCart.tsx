@@ -1,6 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import type { TossPaymentsWidgets } from '@tosspayments/tosspayments-sdk';
 import { MinusIcon, PlusIcon, XIcon } from '../../components/shared/icons';
+import { PlannerTopBar } from '../../components/fc';
+import { useAuth } from '../../contexts/AuthContext';
+import { plannerApi } from '../../api/100_planner';
+import { mountPaymentWidgets, requestPayment, ANONYMOUS } from '../../utils/tossPaymentsWidget';
 
 /* ── Types ── */
 interface DbItem {
@@ -27,8 +32,6 @@ interface EduItem {
   originalPrice?: number;
 }
 
-type PaymentMethod = 'point' | 'naver' | 'toss' | 'kakao' | 'card' | 'etc';
-
 /* ── Static Data ── */
 const DB_ITEMS: DbItem[] = [
   { id: 1, name: '메가케어 DB', option: '지역 무관 (전국)', iconBg: 'var(--product-megacare)', iconLabel: '메가', qty: 10, unitPrice: 15000, discount: 20, originalPrice: 150000 },
@@ -44,11 +47,16 @@ const EDU_ITEMS: EduItem[] = [
 /* ── Main ── */
 export default function PlannerCart() {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [dbItems, setDbItems] = useState(DB_ITEMS);
   const [eduItems, setEduItems] = useState(EDU_ITEMS);
   const [selectedDb, setSelectedDb] = useState<Set<number>>(new Set([1, 2]));
   const [selectedEdu, setSelectedEdu] = useState<Set<number>>(new Set());
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('point');
+  const [widgetReady, setWidgetReady] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const widgetsRef = useRef<TossPaymentsWidgets | null>(null);
+  const customerKey = user?.noEmp ?? ANONYMOUS;
 
   /* DB helpers */
   const toggleDb = (id: number) => {
@@ -98,8 +106,83 @@ export default function PlannerCart() {
 
   const dbPrice = (item: DbItem) => item.qty * item.unitPrice;
 
+  /* Toss 결제위젯 마운트 */
+  useEffect(() => {
+    if (!user) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const widgets = await mountPaymentWidgets({
+          customerKey,
+          amount: totalPrice > 0 ? totalPrice : 100,
+          paymentMethodSelector: '#payment-method-widget',
+          agreementSelector: '#agreement-widget',
+        });
+        if (cancelled) return;
+        widgetsRef.current = widgets;
+        setWidgetReady(true);
+      } catch (e) {
+        const message = e instanceof Error ? e.message : '결제 모듈 로드 실패';
+        if (!cancelled) setError(message);
+      }
+    })();
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.noEmp]);
+
+  useEffect(() => {
+    if (!widgetReady || !widgetsRef.current) return;
+    if (totalPrice < 100) return;
+    widgetsRef.current.setAmount({ currency: 'KRW', value: totalPrice }).catch(() => {});
+  }, [totalPrice, widgetReady]);
+
+  const handleCheckout = async () => {
+    if (!widgetsRef.current) {
+      setError('결제 위젯이 아직 준비되지 않았습니다.');
+      return;
+    }
+    if (totalPrice < 100) {
+      setError('결제할 상품이 없습니다.');
+      return;
+    }
+    setError(null);
+    setSubmitting(true);
+    try {
+      const orderName = totalCount > 1
+        ? `${selectedDbItems[0]?.name ?? selectedEduItems[0]?.name} 외 ${totalCount - 1}건`
+        : (selectedDbItems[0]?.name ?? selectedEduItems[0]?.name ?? '장바구니 결제');
+      const prep = await plannerApi.payment.prepare({
+        purpose: 'POINT_CHARGE',
+        amount: totalPrice,
+        orderName,
+      });
+      await requestPayment(widgetsRef.current, {
+        orderId: prep.data.orderId,
+        orderName: prep.data.orderName,
+        successUrl: `${window.location.origin}/planner/payment-success`,
+        failUrl: `${window.location.origin}/planner/payment-fail`,
+        customerName: user?.name,
+      });
+    } catch (e) {
+      const message = e instanceof Error ? e.message : '결제 요청 실패';
+      setError(message);
+      setSubmitting(false);
+    }
+  };
+
   return (
     <div className="fccart-page">
+      <PlannerTopBar
+        breadcrumb={[
+          { label: '환경 설정', onClick: () => navigate('/planner/settings') },
+          { label: '장바구니' },
+        ]}
+        cartCount={totalCount}
+        onCartClick={() => navigate('/planner/cart')}
+        onNotificationClick={() => navigate('/planner/notice')}
+      />
+
+      <div className="fccart-content">
       <h1 className="fccart-page-title">장바구니</h1>
 
       <div className="fccart-layout">
@@ -111,7 +194,11 @@ export default function PlannerCart() {
               <label className="fccart-check-label">
                 <input type="checkbox" className="fccart-checkbox" checked={selectedDb.size === dbItems.length && dbItems.length > 0} onChange={toggleAllDb} />
                 <span className="fccart-section-name">DB 스토어</span>
-                <span className="fccart-section-count">{selectedDb.size} / {dbItems.length}</span>
+                <span className="fccart-section-count">
+                  <span className="fccart-section-count-sel">{selectedDb.size}</span>
+                  {' / '}
+                  <span className="fccart-section-count-total">{dbItems.length}</span>
+                </span>
               </label>
               <button className="fccart-select-delete" onClick={deleteSelectedDb}>선택삭제</button>
             </div>
@@ -151,7 +238,11 @@ export default function PlannerCart() {
               <label className="fccart-check-label">
                 <input type="checkbox" className="fccart-checkbox" checked={selectedEdu.size === eduItems.length && eduItems.length > 0} onChange={toggleAllEdu} />
                 <span className="fccart-section-name">교육 / 특강</span>
-                <span className="fccart-section-count">{selectedEdu.size} / {eduItems.length}</span>
+                <span className="fccart-section-count">
+                  <span className="fccart-section-count-sel">{selectedEdu.size}</span>
+                  {' / '}
+                  <span className="fccart-section-count-total">{eduItems.length}</span>
+                </span>
               </label>
               <button className="fccart-select-delete" onClick={deleteSelectedEdu}>선택삭제</button>
             </div>
@@ -205,59 +296,32 @@ export default function PlannerCart() {
             </div>
           </div>
 
-          {/* 결제 수단 */}
-          <div className="fccart-payment-card">
-            <h3 className="fccart-payment-title">결제 수단</h3>
-            <div className="fccart-payment-methods">
-              <label className={`fccart-method${paymentMethod === 'point' ? ' fccart-method--active' : ''}`}>
-                <input type="radio" name="pay" checked={paymentMethod === 'point'} onChange={() => setPaymentMethod('point')} />
-                <span className="fccart-method-radio" />
-                <span className="fccart-method-label">충전 포인트 사용</span>
-              </label>
-              <label className={`fccart-method${paymentMethod === 'naver' ? ' fccart-method--active' : ''}`}>
-                <input type="radio" name="pay" checked={paymentMethod === 'naver'} onChange={() => setPaymentMethod('naver')} />
-                <span className="fccart-method-radio" />
-                <span className="fccart-method-icon fccart-method-icon--naver">pay</span>
-                <span className="fccart-method-label">네이버페이</span>
-              </label>
-              <label className={`fccart-method${paymentMethod === 'toss' ? ' fccart-method--active' : ''}`}>
-                <input type="radio" name="pay" checked={paymentMethod === 'toss'} onChange={() => setPaymentMethod('toss')} />
-                <span className="fccart-method-radio" />
-                <span className="fccart-method-icon fccart-method-icon--toss">T</span>
-                <span className="fccart-method-label">토스페이</span>
-              </label>
-              <label className={`fccart-method${paymentMethod === 'kakao' ? ' fccart-method--active' : ''}`}>
-                <input type="radio" name="pay" checked={paymentMethod === 'kakao'} onChange={() => setPaymentMethod('kakao')} />
-                <span className="fccart-method-radio" />
-                <span className="fccart-method-icon fccart-method-icon--kakao">pay</span>
-                <span className="fccart-method-label">카카오페이</span>
-              </label>
-              <label className={`fccart-method${paymentMethod === 'card' ? ' fccart-method--active' : ''}`}>
-                <input type="radio" name="pay" checked={paymentMethod === 'card'} onChange={() => setPaymentMethod('card')} />
-                <span className="fccart-method-radio" />
-                <div className="fccart-method-text-group">
-                  <span className="fccart-method-label">카드 간편 결제</span>
-                  <span className="fccart-method-desc">카드 정보를 등록하고 빠르게 결제하기</span>
-                </div>
-              </label>
-              <label className={`fccart-method${paymentMethod === 'etc' ? ' fccart-method--active' : ''}`}>
-                <input type="radio" name="pay" checked={paymentMethod === 'etc'} onChange={() => setPaymentMethod('etc')} />
-                <span className="fccart-method-radio" />
-                <div className="fccart-method-text-group">
-                  <span className="fccart-method-label">기타 결제 수단</span>
-                  <span className="fccart-method-desc">신용카드 / 법인카드 / 퀵계좌이체 / 가상계좌</span>
-                </div>
-              </label>
-            </div>
+          {/* 토스 결제위젯 — 결제수단 + 약관 */}
+          <div className="fcpc-payment-card">
+            <h3 className="fcpc-payment-title">결제 방법</h3>
+            <div id="payment-method-widget" />
+            <div id="agreement-widget" />
           </div>
 
-          <button className="fccart-pay-btn" onClick={() => navigate('/planner/payment-complete')}>
-            결제하기
+          {error && (
+            <p style={{ color: 'var(--text-danger, #e57373)', fontSize: 13, marginTop: 8 }}>
+              {error}
+            </p>
+          )}
+
+          <button
+            className="fccart-pay-btn"
+            onClick={handleCheckout}
+            disabled={!widgetReady || submitting || totalPrice < 100}
+            style={{ marginTop: 16 }}
+          >
+            {submitting ? '결제 진행 중...' : '결제하기'}
           </button>
           <p className="fccart-agree-text">
             회원 본인은 주문내용을 확인했으며, <span className="fccart-agree-link">구매조건</span> 및 <span className="fccart-agree-link">개인정보처리방침</span>과 결제에 동의합니다.
           </p>
         </div>
+      </div>
       </div>
     </div>
   );

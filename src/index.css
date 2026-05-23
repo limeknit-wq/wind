@@ -19321,14 +19321,26 @@ input.has-value {
 
 /* ── Cart Page ── */
 .fccart-page {
-  padding: 36px 45px;
-  max-width: 1170px;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+.fccart-content {
+  padding: 28px 36px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
 }
 .fccart-page-title {
-  font-size: 28px;
+  font-family: 'Pretendard', sans-serif;
+  font-size: 32px;
   font-weight: 700;
   color: #ffffff;
-  margin: 0 0 32px;
+  line-height: 44.8px;
+  letter-spacing: -0.6px;
+  margin: 0 0 24px;
 }
 .fccart-layout {
   display: flex;
@@ -19336,14 +19348,14 @@ input.has-value {
   align-items: flex-start;
 }
 .fccart-left { flex: 1; min-width: 0; }
-.fccart-right { width: 339px; flex-shrink: 0; }
+.fccart-right { width: 540px; flex-shrink: 0; }
 
 /* Section */
 .fccart-section {
   background: #191c23;
   border: 1px solid #2d2d44;
   border-radius: 16px;
-  padding: 0;
+  padding: 20px;
   margin-bottom: 20px;
   overflow: hidden;
 }
@@ -19351,20 +19363,43 @@ input.has-value {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 16px 24px;
+  padding: 0 0 16px;
+  margin-bottom: 24px;
   border-bottom: 1px solid #2d2d44;
 }
+.fccart-section-header + .fccart-item { padding-top: 0; }
 .fccart-check-label {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   cursor: pointer;
 }
 .fccart-checkbox {
+  appearance: none;
+  -webkit-appearance: none;
   width: 18px;
   height: 18px;
-  accent-color: #6260f6;
+  border: 1px solid #E3E3E3;
+  background: rgba(142, 142, 142, 0.1);
+  border-radius: 4px;
   cursor: pointer;
+  position: relative;
+  flex-shrink: 0;
+}
+.fccart-checkbox:checked {
+  background: #FF7033;
+  border-color: #FF7033;
+}
+.fccart-checkbox:checked::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 5px;
+  width: 5px;
+  height: 9px;
+  border: solid #ffffff;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
 }
 .fccart-section-name {
   font-size: 16px;
@@ -19393,9 +19428,9 @@ input.has-value {
   display: flex;
   align-items: center;
   gap: 16px;
-  padding: 20px 24px;
-  border-bottom: 1px solid #2d2d44;
+  padding: 14px 0;
 }
+.fccart-item + .fccart-item { margin-top: 8px; }
 .fccart-item:last-child { border-bottom: none; }
 .fccart-item-thumb {
   width: 56px;
@@ -19456,13 +19491,11 @@ input.has-value {
 }
 .fccart-qty-btn:hover { background: rgba(255,255,255,0.05); color: #ffffff; }
 .fccart-qty-val {
-  width: 48px;
+  width: 72px;
   text-align: center;
   font-size: 14px;
   font-weight: 500;
   color: #ffffff;
-  border-left: 1px solid #464651;
-  border-right: 1px solid #464651;
   height: 32px;
   line-height: 32px;
 }
@@ -19813,10 +19846,14 @@ input.has-value {
 .fcpc-payment-title {
   font-size: 16px;
   font-weight: 600;
-  color: #1C1C1C;
+  color: #ffffff;
   margin: 0 0 10px;
   padding-bottom: 10px;
-  border-bottom: 1px solid #E3E3E3;
+  border-bottom: 1px solid #2d2d44;
+}
+[data-theme="light"] .fcpc-payment-title {
+  color: #1C1C1C;
+  border-bottom-color: #E3E3E3;
 }
 .fcpc-payment-methods {
   display: flex;
@@ -20284,6 +20321,127 @@ input.has-value {
   font-size: 20px;
   font-weight: 400;
   color: #ffffff;
+}
+
+/* Status (processing / fail) — 결제 처리 중/실패 화면 공용 카드 */
+.fcpay-status-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(100vh - 200px);
+  padding: 40px 20px;
+}
+.fcpay-status-card {
+  background: #191c23;
+  border: 1px solid #2d2d44;
+  border-radius: 20px;
+  padding: 56px 48px;
+  text-align: center;
+  max-width: 480px;
+  width: 100%;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+}
+.fcpay-status-icon {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 28px;
+  color: #ffffff;
+}
+.fcpay-status-icon--loading {
+  background: linear-gradient(155.1deg, #7a83ff 8.49%, #4a52d8 91.51%);
+  box-shadow: 0 4px 24px rgba(122, 131, 255, 0.4);
+}
+.fcpay-status-icon--loading svg {
+  animation: fcpay-spin 0.9s linear infinite;
+}
+.fcpay-status-icon--fail {
+  background: linear-gradient(155.1deg, #FF6B6B 8.49%, #C92A2A 91.51%);
+  box-shadow: 0 4px 24px rgba(255, 107, 107, 0.4);
+}
+@keyframes fcpay-spin {
+  to { transform: rotate(360deg); }
+}
+.fcpay-status-title {
+  font-size: 24px;
+  font-weight: 700;
+  color: #ffffff;
+  margin: 0 0 12px;
+  letter-spacing: -0.4px;
+}
+.fcpay-status-desc {
+  font-size: 14px;
+  color: #b2b5bd;
+  margin: 0 0 32px;
+  line-height: 1.5;
+}
+.fcpay-status-errorbox {
+  background: rgba(255, 107, 107, 0.08);
+  border: 1px solid rgba(255, 107, 107, 0.25);
+  border-radius: 12px;
+  padding: 16px 20px;
+  margin: 0 0 28px;
+  text-align: left;
+}
+.fcpay-status-errorbox-msg {
+  font-size: 14px;
+  color: #ffffff;
+  margin: 0 0 6px;
+  word-break: break-word;
+}
+.fcpay-status-errorbox-code {
+  font-size: 12px;
+  color: #b2b5bd;
+  margin: 0;
+  font-family: ui-monospace, monospace;
+}
+.fcpay-status-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+.fcpay-status-btn {
+  flex: 1;
+  padding: 14px 20px;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: background 0.15s;
+}
+.fcpay-status-btn--primary {
+  background: #6c72ff;
+  color: #ffffff;
+}
+.fcpay-status-btn--primary:hover { background: #5a60e6; }
+.fcpay-status-btn--ghost {
+  background: transparent;
+  color: #b2b5bd;
+  border: 1px solid #2d2d44;
+}
+.fcpay-status-btn--ghost:hover {
+  background: rgba(255, 255, 255, 0.04);
+  color: #ffffff;
+}
+.fcpay-status-dots {
+  display: inline-block;
+  width: 24px;
+  text-align: left;
+}
+.fcpay-status-dots::after {
+  content: '';
+  animation: fcpay-dots 1.4s steps(4, end) infinite;
+}
+@keyframes fcpay-dots {
+  0%   { content: ''; }
+  25%  { content: '.'; }
+  50%  { content: '..'; }
+  75%  { content: '...'; }
+  100% { content: ''; }
 }
 
 /* ============================================================
@@ -22970,18 +23128,18 @@ input.has-value {
 
 .fc-topbar-badge {
   position: absolute;
-  top: -2px;
-  right: -2px;
-  min-width: 12px;
-  height: 12px;
-  padding: 0 2px;
+  top: 2px;
+  right: 2px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
   border-radius: 9999px;
   background: var(--color-danger);
   color: #fff;
   font-family: 'Pretendard', sans-serif;
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 700;
-  line-height: 10.74px;
+  line-height: 1;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -23702,26 +23860,51 @@ input.has-value {
 }
 
 /* === FC Cart (.fccart-): Light mode overrides ======================== */
+[data-theme="light"] .fccart-page-title { color: #1C1C1C; }
 [data-theme="light"] .fccart-section {
   background: #FFFFFF;
-  border-color: #DBDBDE;
+  border-color: #E3E3E3;
 }
-[data-theme="light"] .fccart-item {
-  border-color: #DBDBDE;
+[data-theme="light"] .fccart-section-name { color: #1C1C1C; font-size: 16px; font-weight: 600; }
+[data-theme="light"] .fccart-section-count { font-size: 14px; font-weight: 400; color: #1C1C1C; }
+[data-theme="light"] .fccart-section-count-sel { color: #FF7033; }
+[data-theme="light"] .fccart-section-count-total { color: #1C1C1C; }
+[data-theme="light"] .fccart-select-delete {
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #1C1C1C;
+  font-size: 12px;
+  font-weight: 400;
 }
+[data-theme="light"] .fccart-select-delete:hover { color: #FF7033; }
+[data-theme="light"] .fccart-section-header { border-bottom-color: #E3E3E3; }
+[data-theme="light"] .fccart-item-name { color: #1C1C1C; font-size: 16px; font-weight: 400; }
+[data-theme="light"] .fccart-item-option { color: #989898; font-size: 13px; font-weight: 400; }
+[data-theme="light"] .fccart-item-qty { border-color: #F1F1F1; }
 [data-theme="light"] .fccart-qty-btn {
-  background: #F5F5F5;
-  border-color: #DBDBDE;
+  background: rgba(136, 136, 145, 0.05);
+  border-color: #F1F1F1;
   color: #1C1C1C;
 }
+[data-theme="light"] .fccart-qty-btn:hover { background: rgba(136, 136, 145, 0.12); color: #1C1C1C; }
+[data-theme="light"] .fccart-qty-val { color: #1C1C1C; }
+[data-theme="light"] .fccart-final-price { color: #1C1C1C; }
+[data-theme="light"] .fccart-original-price { color: #989898; }
+[data-theme="light"] .fccart-remove-btn { color: #989898; }
+[data-theme="light"] .fccart-remove-btn:hover { color: #1C1C1C; }
 [data-theme="light"] .fccart-summary-card,
 [data-theme="light"] .fccart-payment-card {
   background: #FFFFFF;
-  border-color: #DBDBDE;
+  border-color: #E3E3E3;
 }
-[data-theme="light"] .fccart-method-radio {
-  border-color: #DBDBDE;
-}
+[data-theme="light"] .fccart-summary-title { color: #1C1C1C; }
+[data-theme="light"] .fccart-summary-row { color: #626468; }
+[data-theme="light"] .fccart-summary-total-row { border-top-color: #E3E3E3; }
+[data-theme="light"] .fccart-summary-total-row > span:first-child { color: #1C1C1C; }
+[data-theme="light"] .fccart-method-radio { border-color: #E3E3E3; }
+[data-theme="light"] .fccart-agree-text { color: #626468; }
+[data-theme="light"] .fccart-agree-link { color: #1C1C1C; }
 
 /* === FC Point Charge (.fcpc-): Light mode overrides ================== */
 [data-theme="light"] .fcpc-page-title { color: #1C1C1C; }
@@ -23745,17 +23928,6 @@ input.has-value {
 [data-theme="light"] .fcpc-summary-charge { color: #404040; }
 [data-theme="light"] .fcpc-summary-total { border-top-color: #E3E3E3; }
 [data-theme="light"] .fcpc-summary-total > span:first-child { color: #1C1C1C; }
-.fcpc-test-btn {
-  background: transparent !important;
-  color: #6c72ff !important;
-  border: 1px solid #6c72ff !important;
-}
-.fcpc-test-btn:hover { background: rgba(108, 114, 255, 0.08) !important; }
-[data-theme="light"] .fcpc-test-btn {
-  color: #FF7033 !important;
-  border-color: #FF7033 !important;
-}
-[data-theme="light"] .fcpc-test-btn:hover { background: rgba(255, 112, 51, 0.08) !important; }
 [data-theme="light"] .fcpc-summary-total-price { color: #1C1C1C; }
 
 /* === FC Payment Complete (.fcpay-): Light mode overrides ============= */
@@ -23785,6 +23957,33 @@ input.has-value {
 [data-theme="light"] .fcpay-btn--ghost:hover { background: rgba(255, 194, 151, 0.32); }
 [data-theme="light"] .fcpay-btn--primary { background: #FF7033; }
 [data-theme="light"] .fcpay-btn--primary:hover { background: #E55F25; }
+[data-theme="light"] .fcpay-status-card {
+  background: #FFFFFF;
+  border-color: #E3E3E3;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+}
+[data-theme="light"] .fcpay-status-icon--loading {
+  background: linear-gradient(155.1deg, #FF9E16 8.49%, #DB3B00 91.51%);
+  box-shadow: 0 4px 24px rgba(255, 158, 22, 0.4);
+}
+[data-theme="light"] .fcpay-status-title { color: #1C1C1C; }
+[data-theme="light"] .fcpay-status-desc { color: #626468; }
+[data-theme="light"] .fcpay-status-errorbox {
+  background: rgba(201, 42, 42, 0.06);
+  border-color: rgba(201, 42, 42, 0.2);
+}
+[data-theme="light"] .fcpay-status-errorbox-msg { color: #1C1C1C; }
+[data-theme="light"] .fcpay-status-errorbox-code { color: #626468; }
+[data-theme="light"] .fcpay-status-btn--primary { background: #FF7033; }
+[data-theme="light"] .fcpay-status-btn--primary:hover { background: #E55F25; }
+[data-theme="light"] .fcpay-status-btn--ghost {
+  color: #626468;
+  border-color: #E3E3E3;
+}
+[data-theme="light"] .fcpay-status-btn--ghost:hover {
+  background: #F5F5F5;
+  color: #1C1C1C;
+}
 
 /* === FC Schedule (.fcs-): Light mode overrides ======================= */
 [data-theme="light"] .fcs {

@@ -356,7 +356,7 @@ export default function PlannerTopBar({
               style={{ WebkitMaskImage: 'url(/header/header_cart.svg)', maskImage: 'url(/header/header_cart.svg)' }}
             />
             {cartCount !== undefined && (
-              <span className="fc-topbar-badge">{cartCount}</span>
+              <span className="fc-topbar-badge">{cartCount > 9 ? '9+' : cartCount}</span>
             )}
           </button>
         )}

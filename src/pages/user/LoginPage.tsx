@@ -34,10 +34,6 @@ export default function LoginPage() {
         authority: data.authority,
         admin: data.admin,
       }));
-      // FC 계정(authority가 FC_*)이면 역할 선택 건너뛰고 바로 planner 진입
-      if (typeof data.authority === 'string' && data.authority.startsWith('FC_')) {
-        localStorage.setItem('selectedRole', 'planner');
-      }
       localStorage.setItem('splashType', 'video');
       window.location.href = '/';
     } catch (err: any) {
