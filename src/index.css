@@ -18195,11 +18195,8 @@ input.has-value {
   color: #b2b5bd;
 }
 
-/* Card container */
-/* 박스 X — divider line으로 섹션 분리하는 흐름형 디자인 */
-.fcid-card {
-  background: transparent;
-}
+/* (구) 1:1 문의 상세 카드 클래스는 .fcid-card 에서 .fcnd-card 로 통합됨
+   — .fcid-card 는 PlannerInsuranceReport 의 카드 스타일로 재사용 중 */
 
 /* Divider */
 .fcid-divider {
@@ -18277,8 +18274,8 @@ input.has-value {
 .fcid-body {
   padding: 24px 0;
 }
-/* inquiry detail의 첨부파일 박스: .fcid-card 안에 들어 있을 땐 카드 margin이 없으므로 padding-bottom 8 → 24로 복원 */
-.fcid-card .fcnd-files {
+/* inquiry detail의 첨부파일 박스: .fcnd-card 안에 들어 있을 땐 카드 margin이 없으므로 padding-bottom 8 → 24로 복원 */
+.fcnd-card .fcnd-files {
   padding-bottom: 24px;
 }
 .fcid-line {
@@ -18301,7 +18298,9 @@ input.has-value {
 /* Answer card */
 .fcid-answer {
   padding: 24px;
-  margin: 24px 0;
+  /* 위 여백 24px = divider 와 동일.
+     아래는 8px → 카드 margin-bottom 16px 와 합쳐 총 24px 로 위쪽 여백과 일치 */
+  margin: 24px 0 8px;
   background: rgba(255, 255, 255, 0.05);
   border-radius: 12px;
 }

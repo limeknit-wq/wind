@@ -413,7 +413,7 @@ export default function PlannerInquiryDetail() {
           </div>
         </div>
 
-        <div className="fcid-card">
+        <div className="fcnd-card">
           <div className="fcid-divider" />
 
           <div className="fcid-heading">
@@ -530,15 +530,14 @@ export default function PlannerInquiryDetail() {
                   </div>
                 )}
               </div>
-              <div className="fcid-divider" />
             </>
           ) : null}
         </div>
 
         {(inquiry.next || inquiry.prev) && (
           <>
-            {/* 답변이 있을 땐 카드 안의 fcid-divider(answer 직후)가 이미 분리 역할을 하므로 외부 디바이더 생략 */}
-            {!inquiry.reply && <div className="fcid-divider" />}
+            {/* 카드 아래 구분선 — 공지 상세와 동일 패턴 */}
+            <div className="fcid-divider" />
 
             {/* Prev / Next Navigation — 다음글이 위, 이전글이 아래 (공지 상세와 동일 패턴) */}
             <div className="fcnd-nav">
