@@ -1,5 +1,5 @@
 
-import { useState, useMemo, useEffect, useRef } from 'react';
+import { useState, useMemo } from 'react';
 import { statsApi } from '../../../../api/4_stats';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
@@ -143,8 +143,52 @@ function getCurrentMonthRange() {
   return { start, end: endStr };
 }
 
+// ── 숫자 필드 목록 (롤업 시 합산) ──
+const NUMERIC_KEYS = [
+  'headCountTotal', 'headCountActive', 'prevActive',
+  'lifeCount', 'lifeMonthlyPremium', 'lifeFirstPremium', 'lifeMonthlyInsurance',
+  'lifeWholeLife', 'lifeProtection', 'lifeCi', 'lifeExecutive', 'lifeTerm',
+  'lifeAnnuity', 'lifeAnnuitySavings', 'lifeVariableWholeLife', 'lifeVul', 'lifeVa',
+  'nonLifeCount', 'nonLifeMonthlyPremium', 'nonLifeFirstPremium', 'nonLifeMonthlyInsurance',
+  'nonLifeProtection', 'nonLifeAnnuity', 'nonLifeProperty', 'nonLifeSavings',
+  'autoCount', 'autoPremium', 'generalCount', 'generalPremium',
+  'prevLifeCount', 'prevLifeFirstPremium', 'prevNonLifeCount', 'prevNonLifeFirstPremium',
+  'prevAutoCount', 'prevAutoPremium', 'prevGeneralCount', 'prevGeneralPremium',
+];
+const ORG_KEY_FIELDS = ['buName', 'hqName', 'brName', 'ctName', 'tmName'];
+const ORG_LEVEL_DEPTH: Record<string, number> = { '사업단': 1, '본부': 2, '지점': 3, '센터': 4, '팀': 5 };
+
+function rollUpByOrgLevel(fcRows: any[], level: string): any[] {
+  if (level === 'FC') return fcRows;
+  const depth = ORG_LEVEL_DEPTH[level] ?? 1;
+  const groups = new Map<string, any>();
+  for (const row of fcRows) {
+    const keyParts = ORG_KEY_FIELDS.slice(0, depth).map(k => row[k] || '');
+    const key = keyParts.join('|');
+    if (!groups.has(key)) {
+      const base: any = {};
+      for (let i = 0; i < depth; i++) base[ORG_KEY_FIELDS[i]] = row[ORG_KEY_FIELDS[i]] || '';
+      base.storeName = keyParts[depth - 1];
+      for (const k of NUMERIC_KEYS) base[k] = 0;
+      for (const k of Object.keys(row)) {
+        if (k.includes('_') && k.endsWith('보험료') && !(k in base)) base[k] = 0;
+      }
+      groups.set(key, base);
+    }
+    const g = groups.get(key)!;
+    for (const k of NUMERIC_KEYS) g[k] = (g[k] || 0) + (row[k] || 0);
+    for (const k of Object.keys(row)) {
+      if (k.includes('_') && k.endsWith('보험료')) g[k] = (g[k] || 0) + (row[k] || 0);
+    }
+  }
+  return [...groups.values()].map(r => ({
+    ...r,
+    activeRate: r.headCountTotal > 0 ? (r.headCountActive / r.headCountTotal * 100).toFixed(1) : '0.0',
+  }));
+}
+
 export default function PerformanceSummary() {
-  const [data, setData] = useState<any[]>([]);
+  const [rawData, setRawData] = useState<any[]>([]); // FC 레벨 원본
 
   // Filter states
   const [orgValues, setOrgValues] = useState<string[]>(['', '', '', '', '']);
@@ -172,12 +216,15 @@ export default function PerformanceSummary() {
   const INSURER_SUFFIX_LIFE = ['종신보험료','보장보험료','CI보험료','경영인정기보험료','정기보험료','연금보험료','연금저축보험료','변액종신보험료','VUL보험료','VA보험료'];
   const INSURER_SUFFIX_NONLIFE = ['연금보험료','저축보험료','보장보험료','재물보험료'];
 
+  // orgLevel별 롤업 집계 (FC 원본 → 선택 레벨)
+  const data = useMemo(() => rollUpByOrgLevel(rawData, orgLevel), [rawData, orgLevel]);
+
   // 데이터에서 보험사별 동적 컬럼 추출
   const insurerColumns = useMemo(() => {
-    if (data.length === 0) return [];
+    if (rawData.length === 0) return [];
     // 모든 행에서 보험사_보종보험료 키 수집
     const insurerSet = new Map<string, Set<string>>();
-    for (const row of data) {
+    for (const row of rawData) {
       for (const key of Object.keys(row)) {
         const idx = key.lastIndexOf('_');
         if (idx < 0) continue;
@@ -203,7 +250,7 @@ export default function PerformanceSummary() {
       }
     }
     return cols;
-  }, [data]);
+  }, [rawData]);
 
   // orgLevel에 따라 동적으로 조직 컬럼 결정
   const columns = useMemo(() => {
@@ -215,7 +262,6 @@ export default function PerformanceSummary() {
     return [...orgCols, ...INSURANCE_COLUMNS, ...insurerColumns];
   }, [orgLevel, insurerColumns]);
 
-  // 백엔드가 orgLevel 파라미터로 이미 해당 레벨만 집계 → 프론트 필터 불필요
   const filteredData = data;
 
   const extractList = (data: any): any[] => {
@@ -232,7 +278,7 @@ export default function PerformanceSummary() {
         contractDateTo: endDate || undefined,
         insurerCode: insurerCode || undefined,
         insurerType: insurerType || undefined,
-        orgLevel: orgLevel || undefined,
+        orgLevel: 'FC',  // 항상 FC 레벨로 요청, 프론트에서 orgLevel별 롤업
         contractStatus: contractStatus || undefined,
         employmentType: employmentType || undefined,
         productType: productType || undefined,
@@ -243,20 +289,13 @@ export default function PerformanceSummary() {
         dataSource: 'saeobdan',
       });
       const list = extractList(res.data);
-      setData(list);
+      setRawData(list);
     } catch (error) {
       console.error('Failed to fetch performance summary:', error);
     }
   };
 
-  // orgLevel 변경 시 데이터 있으면 자동 재조회
-  const hasFetched = useRef(false);
-  useEffect(() => {
-    if (hasFetched.current) fetchData();
-  }, [orgLevel]);
-
   const handleSearch = () => {
-    hasFetched.current = true;
     fetchData();
   };
 

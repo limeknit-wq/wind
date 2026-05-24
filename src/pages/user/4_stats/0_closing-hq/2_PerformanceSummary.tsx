@@ -1,5 +1,5 @@
 
-import { useState, useMemo, useEffect, useRef } from 'react';
+import { useState, useMemo } from 'react';
 import { statsApi } from '../../../../api/4_stats';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
@@ -142,8 +142,46 @@ function getCurrentMonthRange() {
   return { start, end: endStr };
 }
 
+// ── 숫자 필드 목록 (롤업 시 합산) ──
+const NUMERIC_KEYS = [
+  'headCountTotal', 'headCountActive', 'prevActive',
+  'lifeCount', 'lifeMonthlyPremium', 'lifeFirstPremium', 'lifeMonthlyInsurance',
+  'lifeWholeLife', 'lifeProtection', 'lifeCi', 'lifeExecutive', 'lifeTerm',
+  'lifeAnnuity', 'lifeAnnuitySavings', 'lifeVariableWholeLife', 'lifeVul', 'lifeVa',
+  'nonLifeCount', 'nonLifeMonthlyPremium', 'nonLifeFirstPremium', 'nonLifeMonthlyInsurance',
+  'nonLifeProtection', 'nonLifeAnnuity', 'nonLifeProperty', 'nonLifeSavings',
+  'autoCount', 'autoPremium', 'generalCount', 'generalPremium',
+  'prevLifeCount', 'prevLifeFirstPremium', 'prevNonLifeCount', 'prevNonLifeFirstPremium',
+  'prevAutoCount', 'prevAutoPremium', 'prevGeneralCount', 'prevGeneralPremium',
+];
+const ORG_KEY_FIELDS = ['buName', 'hqName', 'brName', 'ctName', 'tmName'];
+const ORG_LEVEL_DEPTH: Record<string, number> = { '사업단': 1, '본부': 2, '지점': 3, '센터': 4, '팀': 5 };
+
+function rollUpByOrgLevel(fcRows: any[], level: string): any[] {
+  if (level === 'FC') return fcRows;
+  const depth = ORG_LEVEL_DEPTH[level] ?? 1;
+  const groups = new Map<string, any>();
+  for (const row of fcRows) {
+    const keyParts = ORG_KEY_FIELDS.slice(0, depth).map(k => row[k] || '');
+    const key = keyParts.join('|');
+    if (!groups.has(key)) {
+      const base: any = {};
+      for (let i = 0; i < depth; i++) base[ORG_KEY_FIELDS[i]] = row[ORG_KEY_FIELDS[i]] || '';
+      base.storeName = keyParts[depth - 1];
+      for (const k of NUMERIC_KEYS) base[k] = 0;
+      groups.set(key, base);
+    }
+    const g = groups.get(key)!;
+    for (const k of NUMERIC_KEYS) g[k] = (g[k] || 0) + (row[k] || 0);
+  }
+  return [...groups.values()].map(r => ({
+    ...r,
+    activeRate: r.headCountTotal > 0 ? (r.headCountActive / r.headCountTotal * 100).toFixed(1) : '0.0',
+  }));
+}
+
 export default function PerformanceSummary() {
-  const [data, setData] = useState<any[]>([]);
+  const [rawData, setRawData] = useState<any[]>([]);
 
   // Filter states
   const [orgValues, setOrgValues] = useState<string[]>(['', '', '', '', '']);
@@ -162,6 +200,9 @@ export default function PerformanceSummary() {
   const [employeeDialogOpen, setEmployeeDialogOpen] = useState(false);
   const [includeSubOrg, setIncludeSubOrg] = useState(false);
 
+  // orgLevel별 롤업 집계 (FC 원본 → 선택 레벨)
+  const data = useMemo(() => rollUpByOrgLevel(rawData, orgLevel), [rawData, orgLevel]);
+
   // orgLevel에 따라 동적으로 조직 컬럼 결정
   const columns = useMemo(() => {
     const orgCols: any[] = [];
@@ -172,7 +213,6 @@ export default function PerformanceSummary() {
     return [...orgCols, ...INSURANCE_COLUMNS];
   }, [orgLevel]);
 
-  // 백엔드가 orgLevel 파라미터로 이미 해당 레벨만 집계 → 프론트 필터 불필요
   const filteredData = data;
 
   const extractList = (data: any): any[] => {
@@ -189,7 +229,7 @@ export default function PerformanceSummary() {
         contractDateTo: endDate || undefined,
         insurerCode: insurerCode || undefined,
         insurerType: insurerType || undefined,
-        orgLevel: orgLevel || undefined,
+        orgLevel: 'FC',  // 항상 FC 레벨로 요청, 프론트에서 orgLevel별 롤업
         contractStatus: contractStatus || undefined,
         employmentType: employmentType || undefined,
         productType: productType || undefined,
@@ -200,19 +240,13 @@ export default function PerformanceSummary() {
         dataSource: 'bonsa',
       });
       const list = extractList(res.data);
-      setData(list);
+      setRawData(list);
     } catch (error) {
       console.error('Failed to fetch performance summary:', error);
     }
   };
 
-  const hasFetched = useRef(false);
-  useEffect(() => {
-    if (hasFetched.current) fetchData();
-  }, [orgLevel]);
-
   const handleSearch = () => {
-    hasFetched.current = true;
     fetchData();
   };
 
