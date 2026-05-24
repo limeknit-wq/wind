@@ -160,10 +160,11 @@ export const commissionApi = {
     size?: number;
   }) => apiClient.get<PageResponse<CommissionAccumulation>>('/v1/commission/reserve', { params }),
 
-  /** 적립금관리 - 상세 조회 (사원별 이력 + 행별 전월잔액/당월잔액) */
+  /** 적립금관리 - 상세 조회 (사원별 이력 + 행별 전월잔액/당월잔액, 전체사원조회 지원) */
   getReserveDetail: (params: {
-    employeeCode: string;
+    employeeCode?: string;
     accumulationType?: string;
+    storeCode?: string;
     startDate?: string;
     endDate?: string;
     page?: number;
@@ -181,15 +182,6 @@ export const commissionApi = {
     page?: number;
     size?: number;
   }) => apiClient.get<PageResponse<UnrecoveredMaster>>('/v1/commission/unreturned', { params }),
-
-  /** 미환수관리 - 상세 조회 (사원별 이력, 내림차순) */
-  getUnreturnedDetail: (params: {
-    employeeCode: string;
-    startDate?: string;
-    endDate?: string;
-    page?: number;
-    size?: number;
-  }) => apiClient.get<PageResponse<UnrecoveredMaster>>('/v1/commission/unreturned/detail', { params }),
 
   // ── Branch Detail / Summary endpoints ──
 

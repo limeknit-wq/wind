@@ -6,6 +6,7 @@ import DataTable from '../../../../components/shared/DataTable';
 import { OrgFilter, MonthFilter, CheckboxFilter, getStoreCode } from '../../../../components/shared/FilterField';
 import { commissionApi } from '../../../../api/5_commission';
 import { exportToExcel, exportToCsv } from '../../../../utils/exportUtils';
+import { INSURANCE_NAME_MAP } from '../../../../constants/options';
 
 function formatAmount(value: number | undefined | null): string {
   if (value == null) return '0';
@@ -17,7 +18,7 @@ type RowDef = { label: string; value: number; labelRed?: boolean };
 // 수수료 명세표 컬럼
 const specTableColumns = [
   { key: 'insurerType', label: '구분', width: 50 },
-  { key: 'partnerCompany', label: '보험사', width: 80 },
+  { key: 'insurerName', label: '보험사', width: 100 },
   { key: 'detailType', label: '분류', width: 50 },
   { key: 'count', label: '건수', width: 60, align: 'right' as const },
   { key: 'premium', label: '월보험료', width: 100, align: 'right' as const },
@@ -96,7 +97,12 @@ export default function TransferFundStatement() {
     // 패널 2: 수수료 명세표
     commissionApi.getTransferFundSpecTable({ performanceMonth: apiMonth, storeCode })
       .then((res) => {
-        setSpecData((res.data as any)?.content ?? []);
+        const data = (res.data as any)?.content ?? [];
+        // 보험사코드 → 보험사명 변환
+        setSpecData(data.map((r: any) => ({
+          ...r,
+          insurerName: INSURANCE_NAME_MAP[r.partnerCompany] ?? r.partnerCompany ?? '',
+        })));
       }).catch(() => setSpecData([]));
 
     // 패널 3, 4 초기화

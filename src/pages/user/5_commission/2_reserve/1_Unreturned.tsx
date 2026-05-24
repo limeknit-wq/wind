@@ -2,8 +2,8 @@
 import { useState, useMemo } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
-import DataTable from '../../../../components/shared/DataTable';
-import { OrgFilter, DateFilter, SearchInput, getStoreCode } from '../../../../components/shared/FilterField';
+import BasicTable from '../../../../components/shared/BasicTable';
+import { OrgFilter, DateFilter, DateRangeFilter, SearchInput, getStoreCode } from '../../../../components/shared/FilterField';
 import { commissionApi } from '../../../../api/5_commission';
 import { exportToExcel, exportToCsv } from '../../../../utils/exportUtils';
 import EmployeeSearchDialog from '../../../../components/shared/EmployeeSearchDialog';
@@ -38,27 +38,10 @@ function getToday(): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
-function getDatePreset(preset: string): [string, string] {
-  const now = new Date();
-  const fmt = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-  const monthStart = (d: Date) => new Date(d.getFullYear(), d.getMonth(), 1);
-  const monthEnd = (d: Date) => new Date(d.getFullYear(), d.getMonth() + 1, 0);
-  switch (preset) {
-    case '당일': return [fmt(now), fmt(now)];
-    case '당월': return [fmt(monthStart(now)), fmt(monthEnd(now))];
-    case '전월': { const p = new Date(now.getFullYear(), now.getMonth() - 1, 1); return [fmt(p), fmt(monthEnd(p))]; }
-    case '전전월': { const pp = new Date(now.getFullYear(), now.getMonth() - 2, 1); return [fmt(pp), fmt(monthEnd(pp))]; }
-    case '전체': return ['', ''];
-    default: return ['', ''];
-  }
-}
-
 export default function Unreturned() {
   const [orgValues, setOrgValues] = useState<string[]>(['', '', '', '', '']);
   const [summaryData, setSummaryData] = useState<any[]>([]);
-  const [summaryTotalCount, setSummaryTotalCount] = useState(0);
-  const [detailData, setDetailData] = useState<any[]>([]);
-  const [detailTotalCount, setDetailTotalCount] = useState(0);
+  const [allDetails, setAllDetails] = useState<any[]>([]); // summary와 함께 받아온 전체 상세 row
   const [baseDate, setBaseDate] = useState(getToday());
   const [employeeCode, setEmployeeCode] = useState('');
   const [employeeDialogOpen, setEmployeeDialogOpen] = useState(false);
@@ -68,8 +51,6 @@ export default function Unreturned() {
   const [selectedEmployeeCode, setSelectedEmployeeCode] = useState<string | null>(null);
 
   const fetchData = () => {
-    setDetailData([]);
-    setDetailTotalCount(0);
     setSelectedEmployeeCode(null);
     commissionApi.getUnreturned({
       storeCode: getStoreCode(orgValues),
@@ -78,57 +59,53 @@ export default function Unreturned() {
       page: 0,
       size: 10000,
     }).then((res) => {
-      const result = res.data?.content ?? res.data ?? [];
-      const items = Array.isArray(result) ? result : [];
+      const data = res.data as any;
+      const items = Array.isArray(data?.content) ? data.content : Array.isArray(data) ? data : [];
       setSummaryData(items);
-      setSummaryTotalCount(res.data?.totalElements ?? items.length);
-    });
-  };
-
-  const fetchDetail = (empCode: string, start?: string, end?: string) => {
-    commissionApi.getUnreturnedDetail({
-      employeeCode: empCode,
-      startDate: start?.replace(/-/g, '') || undefined,
-      endDate: end?.replace(/-/g, '') || undefined,
-      page: 0,
-      size: 10000,
-    }).then((res) => {
-      const result = res.data?.content ?? res.data ?? [];
-      const items = Array.isArray(result) ? result : [];
-      setDetailData(items);
-      setDetailTotalCount(res.data?.totalElements ?? items.length);
+      // 상세 row도 함께 저장
+      console.log('[미환수] res.data keys:', Object.keys(data || {}));
+      console.log('[미환수] res.data.details type:', typeof data?.details, 'isArray:', Array.isArray(data?.details), 'length:', data?.details?.length);
+      const details = Array.isArray(data?.details) ? data.details : [];
+      console.log('[미환수] summary:', items.length, '건, details:', details.length, '건');
+      setAllDetails(details);
     });
   };
 
   const handleSearch = () => fetchData();
 
   const handleRowClick = (row: any) => {
+    console.log('[미환수] 행 클릭:', row.employeeCode, row.employeeName, 'allDetails:', allDetails.length);
     if (!row.employeeCode) return;
     setSelectedEmployeeCode(row.employeeCode);
     setDetailStartDate('');
     setDetailEndDate('');
-    fetchDetail(row.employeeCode);
   };
 
-  const handleDetailSearch = () => {
-    if (!selectedEmployeeCode) return;
-    fetchDetail(selectedEmployeeCode, detailStartDate, detailEndDate);
-  };
-
-  const handleDetailPreset = (preset: string) => {
-    const [start, end] = getDatePreset(preset);
-    setDetailStartDate(start);
-    setDetailEndDate(end);
+  // 사원 클릭 또는 기간 필터에 따라 상세 데이터 필터링 (API 호출 없음)
+  const detailData = useMemo(() => {
+    console.log('[미환수] detailData 계산 - selected:', selectedEmployeeCode, 'allDetails:', allDetails.length);
+    if (!selectedEmployeeCode && !detailStartDate) return [];
+    let filtered = allDetails;
     if (selectedEmployeeCode) {
-      fetchDetail(selectedEmployeeCode, start || undefined, end || undefined);
+      filtered = filtered.filter((r: any) => r.employeeCode === selectedEmployeeCode);
     }
-  };
+    if (detailStartDate) {
+      const start = detailStartDate.replace(/-/g, '');
+      filtered = filtered.filter((r: any) => (r.unrecoveredDate || '') >= start);
+    }
+    if (detailEndDate) {
+      const end = detailEndDate.replace(/-/g, '');
+      filtered = filtered.filter((r: any) => (r.unrecoveredDate || '') <= end);
+    }
+    return filtered;
+  }, [allDetails, selectedEmployeeCode, detailStartDate, detailEndDate]);
 
+  // 요약 합계
   const summaryFooter = useMemo(() => {
     if (summaryData.length === 0) return undefined;
     return {
       headquartersName: '', branchName: '', subBranchName: '',
-      employeeCode: '', employeeName: '', businessType: '',
+      employeeCode: '합계', employeeName: '', businessType: '',
       count: summaryData.reduce((s: number, r: any) => s + (r.count || 0), 0),
       previousDayAmount: summaryData.reduce((s: number, r: any) => s + (r.previousDayAmount || 0), 0),
       refundAmount: summaryData.reduce((s: number, r: any) => s + (r.refundAmount || 0), 0),
@@ -136,16 +113,23 @@ export default function Unreturned() {
     };
   }, [summaryData]);
 
+  // 상세 합계
   const detailFooter = useMemo(() => {
     if (detailData.length === 0) return undefined;
     return {
-      unrecoveredDate: '', employeeCode: '', employeeName: '', businessType: '',
+      unrecoveredDate: '합계', employeeCode: '', employeeName: '', businessType: '',
       previousDayAmount: detailData.reduce((s: number, r: any) => s + (r.previousDayAmount || 0), 0),
       refundAmount: detailData.reduce((s: number, r: any) => s + (r.refundAmount || 0), 0),
       currentDayAmount: detailData.reduce((s: number, r: any) => s + (r.currentDayAmount || 0), 0),
       remarks: '',
     };
   }, [detailData]);
+
+  // 전체사원조회: 선택 해제 + 기간 필터만 적용
+  const handleAllEmployeeSearch = () => {
+    if (!detailStartDate || !detailEndDate) { alert('기간을 선택해주세요.'); return; }
+    setSelectedEmployeeCode(null);
+  };
 
   return (
     <div className="page-content">
@@ -161,46 +145,35 @@ export default function Unreturned() {
         </FilterRow>
       </FilterArea>
 
-      <DataTable
+      <BasicTable
         columns={summaryColumns}
         data={summaryData}
         title="미환수 내역"
-        totalCount={summaryTotalCount}
+        height={200}
         onRowClick={handleRowClick}
         footerData={summaryFooter}
-        maxHeight={320}
       />
 
-      {/* 상세 필터 */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', margin: '12px 0 4px', flexWrap: 'wrap' }}>
-        <span style={{ fontWeight: 'bold', fontSize: '14px' }}>미환수 상세내역</span>
-        <span style={{ fontSize: '12px', color: '#666' }}>[총 {detailTotalCount} 건]</span>
+      <div className="filter-area" style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', padding: '8px 12px', marginTop: '12px' }}>
+        <DateRangeFilter
+          startDate={detailStartDate}
+          endDate={detailEndDate}
+          onStartDateChange={setDetailStartDate}
+          onEndDateChange={setDetailEndDate}
+          quickButtons={['당일', '당월', '전월', '전전월', '전체']}
+        />
         <div style={{ flex: 1 }} />
-        <input type="date" value={detailStartDate} onChange={(e) => setDetailStartDate(e.target.value)}
-          style={{ padding: '4px 6px', fontSize: '12px', border: '1px solid #ccc', borderRadius: '3px' }} />
-        <span>~</span>
-        <input type="date" value={detailEndDate} onChange={(e) => setDetailEndDate(e.target.value)}
-          style={{ padding: '4px 6px', fontSize: '12px', border: '1px solid #ccc', borderRadius: '3px' }} />
-        {['당일', '당월', '전월', '전전월', '전체'].map((preset) => (
-          <button key={preset} onClick={() => handleDetailPreset(preset)}
-            style={{ padding: '3px 8px', fontSize: '11px', cursor: 'pointer', border: '1px solid #aaa', borderRadius: '3px', background: '#f5f5f5' }}>
-            {preset}
-          </button>
-        ))}
-        <button onClick={handleDetailSearch} disabled={!selectedEmployeeCode}
-          style={{ padding: '3px 10px', fontSize: '11px', cursor: 'pointer', border: '1px solid #aaa', borderRadius: '3px', background: '#e8e8e8' }}>
-          조회
-        </button>
-        <button onClick={() => { if (detailData.length > 0) exportToExcel(detailData, detailColumns, '미환수상세'); }}
-          style={{ padding: '3px 10px', fontSize: '11px', cursor: 'pointer', border: '1px solid #aaa', borderRadius: '3px', background: '#f5f5f5' }}>
-          엑셀다운로드
-        </button>
+        <button className="btn-sm btn-outline-secondary" onClick={handleAllEmployeeSearch}>전체사원조회</button>
+        <button className="btn-sm btn-outline-secondary" onClick={() => {
+          if (detailData.length > 0) exportToExcel(detailData, detailColumns, '미환수상세');
+        }}>엑셀다운로드</button>
       </div>
 
-      <DataTable
+      <BasicTable
         columns={detailColumns}
         data={detailData}
-        totalCount={detailTotalCount}
+        title="미환수 상세내역"
+        height={300}
         footerData={detailFooter}
       />
 

@@ -341,18 +341,82 @@ export function MonthFilter({ label, value = '', onChange, showQuickButtons = fa
     }
   };
 
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Backspace') {
+      e.preventDefault();
+      const prev = (value || '').replace(/[^0-9]/g, '');
+      if (prev.length === 0) return;
+      const trimmed = prev.substring(0, prev.length - 1);
+      setActiveQuick('');
+      if (trimmed.length > 4) {
+        onChange?.(trimmed.substring(0, 4) + '-' + trimmed.substring(4));
+      } else {
+        onChange?.(trimmed);
+      }
+    }
+  };
+
+  const handleInput = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const raw = e.target.value.replace(/[^0-9]/g, '');
+    const prev = (value || '').replace(/[^0-9]/g, '');
+
+    // 이미 YYYYMM(6자리) 완성 상태에서 숫자 추가 입력 → 월 부분 교체
+    if (prev.length === 6 && raw.length >= 7) {
+      const newDigit = raw.charAt(raw.length - 1);
+      const oldMonth = prev.substring(4, 6);
+      let newMonth: string;
+      if (oldMonth.startsWith('0')) {
+        newMonth = oldMonth.charAt(1) + newDigit;
+        const nm = parseInt(newMonth, 10);
+        if (nm > 12) newMonth = '0' + newDigit;
+      } else {
+        newMonth = '0' + newDigit;
+      }
+      setActiveQuick('');
+      onChange?.(prev.substring(0, 4) + '-' + newMonth);
+      return;
+    }
+
+    // 5자리(YYYYM) → 자동으로 YYYY-0M 완성
+    if (raw.length === 5 && prev.length < 5) {
+      setActiveQuick('');
+      onChange?.(raw.substring(0, 4) + '-0' + raw.charAt(4));
+      return;
+    }
+
+    let v = raw;
+    if (v.length > 6) v = v.substring(0, 6);
+    if (v.length > 4) {
+      v = v.substring(0, 4) + '-' + v.substring(4);
+    }
+    setActiveQuick('');
+    onChange?.(v);
+  };
+
+  const handleBlur = () => {
+    if (!value) return;
+    const digits = (value || '').replace(/[^0-9]/g, '');
+    if (digits.length >= 6) {
+      const y = digits.substring(0, 4);
+      let m = parseInt(digits.substring(4, 6), 10);
+      if (m < 1) m = 1;
+      if (m > 12) m = 12;
+      onChange?.(`${y}-${String(m).padStart(2, '0')}`);
+    }
+  };
+
   return (
     <>
       <span className="filter-label">{label}</span>
       <input
-        type="month"
+        type="text"
         className="filter-date"
         value={value}
-        max="9999-12"
-        onChange={(e) => {
-          setActiveQuick('');
-          onChange?.(e.target.value);
-        }}
+        placeholder="YYYY-MM"
+        maxLength={8}
+        onChange={handleInput}
+        onKeyDown={handleKeyDown}
+        onBlur={handleBlur}
       />
       {showQuickButtons && (
         <div className="filter-quick-btns">
@@ -424,67 +488,215 @@ interface SearchInputProps {
 export function SearchInput({ value = '', onChange, onSearch, onClear, placeholder, width }: SearchInputProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const pendingSearchRef = useRef(false);
+  const selectingRef = useRef(false);
+  const selectedCodeRef = useRef('');  // 선택된 사원코드 추적
+  const [suggestions, setSuggestions] = useState<any[]>([]);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const [highlightIdx, setHighlightIdx] = useState(-1);
+  const [searchText, setSearchText] = useState('');
+  const [selectedLabel, setSelectedLabel] = useState('');
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
 
-  // 외부에서 value가 바뀔 때 DOM 반영 (클리어, 사원선택 등)
+  // 외부에서 value가 변경될 때 (사원 선택 다이얼로그 등)
   useEffect(() => {
-    if (inputRef.current && inputRef.current.value !== value) {
-      inputRef.current.value = value;
+    if (selectingRef.current) return;
+    if (!value) {
+      setSelectedLabel(''); selectedCodeRef.current = '';
+      return;
+    }
+    // 이미 '이름(코드)' 형태면 그대로
+    if (selectedLabel.includes('(') && selectedLabel.includes(value)) return;
+    // 사원코드로 보이면 suggest API로 이름 조회 → '이름(코드)' 표시
+    if (/^[A-Za-z]/.test(value)) {
+      selectedCodeRef.current = value;
+      import('../../api/client').then(({ default: apiClient }) => {
+        apiClient.get('/v1/system/generic/employees/suggest', { params: { term: value }, skipLoading: true } as any)
+          .then((res) => {
+            const items = Array.isArray(res.data) ? res.data : [];
+            const match = items.find((e: any) => e.employeeCode === value);
+            if (match) {
+              setSelectedLabel(`${match.employeeName}(${value})`);
+            } else {
+              setSelectedLabel(value);
+            }
+          }).catch(() => setSelectedLabel(value));
+      });
+    } else {
+      setSelectedLabel(value);
     }
   }, [value]);
 
+  useEffect(() => {
+    const handle = (e: MouseEvent) => {
+      if (wrapperRef.current && !wrapperRef.current.contains(e.target as Node)) {
+        setShowSuggestions(false);
+        setHighlightIdx(-1);
+      }
+    };
+    document.addEventListener('mousedown', handle);
+    return () => document.removeEventListener('mousedown', handle);
+  }, []);
+
+  const handleSelect = (emp: any) => {
+    selectingRef.current = true;
+    const code = (emp.employeeCode || '').trim();
+    const name = (emp.employeeName || '').trim();
+    const display = `${name}(${code})`;
+    selectedCodeRef.current = code;
+    setSelectedLabel(display);
+    setSearchText('');
+    setSuggestions([]); setShowSuggestions(false); setHighlightIdx(-1);
+    _lastSearchInputValue = code;
+    onChange?.(code);
+    inputRef.current?.blur();
+    setTimeout(() => { selectingRef.current = false; }, 50);
+  };
+
   const triggerSearch = () => {
-    const val = (inputRef.current?.value ?? '').trim();
-    if (inputRef.current) inputRef.current.value = val;
+    const raw = inputRef.current?.value ?? '';
+    const val = raw.trim();
     _lastSearchInputValue = val;
+    setSelectedLabel(val);
+    setSearchText('');
     onChange?.(val);
-    onSearch?.();
+    setShowSuggestions(false); setHighlightIdx(-1);
+  };
+
+  const fetchSuggestions = (term: string) => {
+    if (term.length < 2) { setSuggestions([]); setShowSuggestions(false); return; }
+    import('../../api/client').then(({ default: apiClient }) => {
+      apiClient.get('/v1/system/generic/employees/suggest', { params: { term }, skipLoading: true } as any)
+        .then((res) => {
+          const items = Array.isArray(res.data) ? res.data : [];
+          setSuggestions(items);
+          setShowSuggestions(items.length > 0);
+          setHighlightIdx(-1);
+        }).catch(() => { setSuggestions([]); setShowSuggestions(false); });
+    });
+  };
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const val = e.target.value;
+    setSearchText(val);
+    setShowSuggestions(true);
+    setHighlightIdx(-1);
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    const trimmed = val.trim();
+    if (trimmed.length >= 2) {
+      debounceRef.current = setTimeout(() => fetchSuggestions(trimmed), 300);
+    } else {
+      setSuggestions([]);
+    }
+  };
+
+  const handleFocus = () => {
+    if (!selectingRef.current) {
+      setSearchText('');
+      setHighlightIdx(-1);
+    }
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter') {
-      if (e.nativeEvent.isComposing) {
-        pendingSearchRef.current = true;
-      } else {
-        triggerSearch();
+    if (showSuggestions && suggestions.length > 0) {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        setHighlightIdx((prev) => {
+          const next = prev < suggestions.length - 1 ? prev + 1 : 0;
+          listRef.current?.children[next]?.scrollIntoView?.({ block: 'nearest' });
+          return next;
+        });
+        return;
+      }
+      if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        setHighlightIdx((prev) => {
+          const next = prev > 0 ? prev - 1 : suggestions.length - 1;
+          listRef.current?.children[next]?.scrollIntoView?.({ block: 'nearest' });
+          return next;
+        });
+        return;
+      }
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        if (highlightIdx >= 0) {
+          handleSelect(suggestions[highlightIdx]);
+        }
+        return;
       }
     }
+    if (e.key === 'Enter') {
+      if (e.nativeEvent.isComposing) { pendingSearchRef.current = true; }
+      else { triggerSearch(); }
+    }
+    if (e.key === 'Escape') { setShowSuggestions(false); setHighlightIdx(-1); }
   };
 
   const handleCompositionEnd = () => {
-    if (pendingSearchRef.current) {
-      pendingSearchRef.current = false;
-      triggerSearch();
-    }
+    if (pendingSearchRef.current) { pendingSearchRef.current = false; triggerSearch(); }
   };
 
   const handleClear = () => {
-    if (inputRef.current) inputRef.current.value = '';
-    if (onClear) {
-      onClear();
-    } else {
-      onChange?.('');
-    }
+    setSearchText(''); setSelectedLabel(''); selectedCodeRef.current = '';
+    setSuggestions([]); setShowSuggestions(false); setHighlightIdx(-1);
+    if (onClear) { onClear(); } else { onChange?.(''); }
   };
 
+  // 보험사 드롭다운 패턴: 열려있으면 searchText, 닫혀있으면 selectedLabel
+  const displayValue = showSuggestions && !selectingRef.current ? searchText : selectedLabel;
+
   return (
-    <>
+    <div ref={wrapperRef} style={{ position: 'relative', display: 'inline-flex', alignItems: 'center', gap: 0 }}>
       <input
         ref={inputRef}
         type="text"
         className="filter-input"
-        defaultValue={value}
+        value={displayValue}
+        onChange={handleInputChange}
+        onFocus={handleFocus}
         onKeyDown={handleKeyDown}
         onCompositionEnd={handleCompositionEnd}
         placeholder={placeholder}
         style={width ? { width } : undefined}
+        autoComplete="off"
       />
-      <button type="button" className="filter-search-btn" onClick={() => triggerSearch()}>
+      <button type="button" className="filter-search-btn" onClick={() => {
+        // 선택된 사원코드가 있으면 그걸 다이얼로그 초기값으로 전달
+        _lastSearchInputValue = selectedCodeRef.current || (inputRef.current?.value ?? '').trim();
+        onSearch?.();
+      }}>
         <SearchIcon />
       </button>
       <button type="button" className="filter-clear-btn" onClick={handleClear}>
         ✕
       </button>
-    </>
+      {showSuggestions && suggestions.length > 0 && (
+        <div ref={listRef} style={{
+          position: 'absolute', top: '100%', left: 0, zIndex: 9999,
+          minWidth: 320, maxHeight: 240, overflowY: 'auto',
+          background: 'var(--bg-secondary)', border: '1px solid var(--border-input)',
+          borderRadius: 4, boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
+        }}>
+          {suggestions.map((emp, i) => (
+            <div key={emp.employeeCode || i}
+              style={{
+                padding: '7px 10px', cursor: 'pointer', fontSize: 12,
+                borderBottom: '1px solid var(--border-subtle)',
+                display: 'flex', gap: 8, alignItems: 'center',
+                background: i === highlightIdx ? 'var(--bg-hover, #f0f0f0)' : 'transparent',
+              }}
+              onMouseEnter={() => setHighlightIdx(i)}
+              onMouseDown={(e) => { e.preventDefault(); handleSelect(emp); }}
+            >
+              <span style={{ fontWeight: 600 }}>{emp.employeeName}</span>
+              <span style={{ opacity: 0.6 }}>({emp.employeeCode})</span>
+              <span style={{ opacity: 0.4, fontSize: 11, marginLeft: 'auto' }}>{emp.orgName || ''}</span>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -590,9 +802,78 @@ export function InsurerFilter({
   const handleTypeChange = (v: string) => {
     onTypeChange(v);
     onCompanyChange('');
+    setSearchText('');
   };
 
   const radioOpts = showAll ? typeOptions : typeOptions.filter((o) => o.life || o.nonlife);
+
+  // 콤보박스 상태
+  const [searchText, setSearchText] = useState('');
+  const [isOpen, setIsOpen] = useState(false);
+  const [highlightIdx, setHighlightIdx] = useState(-1);
+  const comboRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
+
+  // 현재 선택된 보험사 라벨
+  const selectedLabel = dropdownOptions.find(o => o.value === companyValue)?.label || '';
+
+  // 검색 필터링
+  const filteredOptions = useMemo(() => {
+    if (!searchText) return dropdownOptions;
+    const q = searchText.toLowerCase();
+    return dropdownOptions.filter(o => o.label.toLowerCase().includes(q) || o.value.toLowerCase().includes(q));
+  }, [dropdownOptions, searchText]);
+
+  // 외부 클릭 시 닫기
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (comboRef.current && !comboRef.current.contains(e.target as Node)) setIsOpen(false);
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  const inputRef = useRef<HTMLInputElement>(null);
+  const selectingRef = useRef(false);
+  const handleSelect = (val: string) => {
+    selectingRef.current = true;
+    onCompanyChange(val);
+    setSearchText('');
+    setIsOpen(false);
+    setHighlightIdx(-1);
+    inputRef.current?.blur();
+    setTimeout(() => { selectingRef.current = false; }, 50);
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (!isOpen) {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { setIsOpen(true); setHighlightIdx(0); e.preventDefault(); }
+      return;
+    }
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setHighlightIdx(prev => {
+        const next = Math.min(prev + 1, filteredOptions.length - 1);
+        listRef.current?.children[next]?.scrollIntoView({ block: 'nearest' });
+        return next;
+      });
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setHighlightIdx(prev => {
+        const next = Math.max(prev - 1, 0);
+        listRef.current?.children[next]?.scrollIntoView({ block: 'nearest' });
+        return next;
+      });
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      if (highlightIdx >= 0 && highlightIdx < filteredOptions.length) {
+        handleSelect(filteredOptions[highlightIdx].value);
+      }
+    } else if (e.key === 'Escape') {
+      setIsOpen(false);
+      setHighlightIdx(-1);
+    }
+  };
 
   return (
     <>
@@ -609,16 +890,45 @@ export function InsurerFilter({
           {opt.label}
         </label>
       ))}
-      <select
-        className="filter-select"
-        value={companyValue}
-        onChange={(e) => onCompanyChange(e.target.value)}
-        style={{ width: dropdownWidth }}
-      >
-        {dropdownOptions.map((opt) => (
-          <option key={opt.value} value={opt.value}>{opt.label}</option>
-        ))}
-      </select>
+      <div ref={comboRef} style={{ position: 'relative', display: 'inline-flex', width: dropdownWidth, flexShrink: 0 }}>
+          <input
+            ref={inputRef}
+            type="text"
+            className="filter-input"
+            value={isOpen && !selectingRef.current ? searchText : selectedLabel || ''}
+            placeholder="-전체-"
+            onChange={(e) => { setSearchText(e.target.value); setIsOpen(true); setHighlightIdx(0); }}
+            onFocus={() => { if (!selectingRef.current) { setIsOpen(true); setSearchText(''); setHighlightIdx(-1); } }}
+            onKeyDown={handleKeyDown}
+            style={{ width: '100%' }}
+          />
+        {isOpen && (
+          <ul ref={listRef} style={{
+            position: 'absolute', top: '100%', left: 0, right: 0, zIndex: 100,
+            maxHeight: 200, overflowY: 'auto', margin: 0, padding: 0, listStyle: 'none',
+            border: '1px solid var(--border-color, #d1d5db)',
+            background: 'var(--bg-primary, #fff)', borderRadius: 4, boxShadow: '0 2px 8px rgba(0,0,0,0.15)',
+          }}>
+            {filteredOptions.map((opt, idx) => {
+              const isSelected = opt.value === companyValue;
+              const isHighlight = idx === highlightIdx;
+              return (
+                <li
+                  key={opt.value}
+                  onMouseDown={(e) => { e.preventDefault(); handleSelect(opt.value); }}
+                  onMouseEnter={() => setHighlightIdx(idx)}
+                  style={{
+                    padding: '4px 8px', cursor: 'pointer', fontSize: 13,
+                    background: isSelected ? 'var(--accent-color, #6c72ff)' : isHighlight ? 'var(--bg-hover, #f0f0f0)' : undefined,
+                    color: isSelected ? '#fff' : undefined,
+                  }}
+                >{opt.label}</li>
+              );
+            })}
+            {filteredOptions.length === 0 && <li style={{ padding: '4px 8px', color: '#999', fontSize: 13 }}>결과 없음</li>}
+          </ul>
+        )}
+      </div>
     </>
   );
 }

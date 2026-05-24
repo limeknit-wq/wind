@@ -111,6 +111,7 @@ export default function ListStd() {
     });
   };
 
+
   const pageSize = 100;
   const totalPages = Math.ceil(allData.length / pageSize);
   const pageData = useMemo(() => {

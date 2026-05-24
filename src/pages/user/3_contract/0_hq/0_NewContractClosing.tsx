@@ -210,14 +210,14 @@ export default function NewContractClosing() {
           />
           <span className="filter-label">모집사원</span>
           <SearchInput
-            value={recruitEmployee ? `${recruitEmployee} ${recruitEmployeeName}` : ''}
+            value={recruitEmployee || ''}
             onChange={(v) => { setRecruitEmployee(v); setRecruitEmployeeName(''); }}
             onSearch={() => setRecruitDialogOpen(true)}
             placeholder="모집사원"
           />
           <span className="filter-label">수금사원</span>
           <SearchInput
-            value={collectionEmployee ? `${collectionEmployee} ${collectionEmployeeName}` : ''}
+            value={collectionEmployee || ''}
             onChange={(v) => { setCollectionEmployee(v); setCollectionEmployeeName(''); }}
             onSearch={() => setCollectionDialogOpen(true)}
             placeholder="수금사원"

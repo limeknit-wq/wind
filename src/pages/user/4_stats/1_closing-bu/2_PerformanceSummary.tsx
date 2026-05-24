@@ -54,7 +54,8 @@ const INSURANCE_COLUMNS = [
     key: 'headCount', label: '재적 및 가동',
     children: [
       { key: 'headCountTotal', label: '인원', width: 55, align: 'right' as const },
-      { key: 'headCountActive', label: '가동', width: 55, align: 'right' as const },
+      { key: 'headCountActive', label: '당월가동', width: 55, align: 'right' as const },
+      { key: 'prevActive', label: '전월가동', width: 55, align: 'right' as const },
       { key: 'activeRate', label: '가동율', width: 55, align: 'right' as const },
     ],
   },
@@ -68,6 +69,8 @@ const INSURANCE_COLUMNS = [
           { key: 'lifeMonthlyPremium', label: '월납화보험료', width: 85, align: 'right' as const },
           { key: 'lifeFirstPremium', label: '초회보험료', width: 85, align: 'right' as const },
           { key: 'lifeMonthlyInsurance', label: '월납보험료', width: 85, align: 'right' as const },
+          { key: 'prevLifeCount', label: '전월건수', width: 55, align: 'right' as const },
+          { key: 'prevLifeFirstPremium', label: '전월초회', width: 75, align: 'right' as const },
         ],
       },
       {
@@ -97,6 +100,8 @@ const INSURANCE_COLUMNS = [
           { key: 'nonLifeMonthlyPremium', label: '월납화보험료', width: 85, align: 'right' as const },
           { key: 'nonLifeFirstPremium', label: '초회보험료', width: 85, align: 'right' as const },
           { key: 'nonLifeMonthlyInsurance', label: '월납보험료', width: 85, align: 'right' as const },
+          { key: 'prevNonLifeCount', label: '전월건수', width: 55, align: 'right' as const },
+          { key: 'prevNonLifeFirstPremium', label: '전월초회', width: 75, align: 'right' as const },
         ],
       },
       {
@@ -113,6 +118,8 @@ const INSURANCE_COLUMNS = [
         children: [
           { key: 'autoCount', label: '건수', width: 45, align: 'right' as const },
           { key: 'autoPremium', label: '원수보험료', width: 85, align: 'right' as const },
+          { key: 'prevAutoCount', label: '전월건수', width: 55, align: 'right' as const },
+          { key: 'prevAutoPremium', label: '전월보험료', width: 75, align: 'right' as const },
         ],
       },
       {
@@ -120,6 +127,8 @@ const INSURANCE_COLUMNS = [
         children: [
           { key: 'generalCount', label: '건수', width: 45, align: 'right' as const },
           { key: 'generalPremium', label: '원수보험료', width: 85, align: 'right' as const },
+          { key: 'prevGeneralCount', label: '전월건수', width: 55, align: 'right' as const },
+          { key: 'prevGeneralPremium', label: '전월보험료', width: 75, align: 'right' as const },
         ],
       },
     ],
@@ -159,6 +168,43 @@ export default function PerformanceSummary() {
   const [employeeDialogOpen, setEmployeeDialogOpen] = useState(false);
   const [includeSubOrg, setIncludeSubOrg] = useState(false);
 
+  // 보험사별 보종 초회보험료 키 패턴 (백엔드에서 "교보생명_종신보험료" 형태)
+  const INSURER_SUFFIX_LIFE = ['종신보험료','보장보험료','CI보험료','경영인정기보험료','정기보험료','연금보험료','연금저축보험료','변액종신보험료','VUL보험료','VA보험료'];
+  const INSURER_SUFFIX_NONLIFE = ['연금보험료','저축보험료','보장보험료','재물보험료'];
+
+  // 데이터에서 보험사별 동적 컬럼 추출
+  const insurerColumns = useMemo(() => {
+    if (data.length === 0) return [];
+    // 모든 행에서 보험사_보종보험료 키 수집
+    const insurerSet = new Map<string, Set<string>>();
+    for (const row of data) {
+      for (const key of Object.keys(row)) {
+        const idx = key.lastIndexOf('_');
+        if (idx < 0) continue;
+        const suffix = key.substring(idx + 1);
+        if (!suffix.endsWith('보험료')) continue;
+        const insurerName = key.substring(0, idx);
+        if (!insurerSet.has(insurerName)) insurerSet.set(insurerName, new Set());
+        insurerSet.get(insurerName)!.add(suffix);
+      }
+    }
+    const cols: any[] = [];
+    for (const [insurerName, suffixes] of insurerSet) {
+      const children: any[] = [];
+      // 생보는 10개, 손보는 4개
+      const suffixOrder = suffixes.size > 4 ? INSURER_SUFFIX_LIFE : INSURER_SUFFIX_NONLIFE;
+      for (const s of suffixOrder) {
+        if (suffixes.has(s)) {
+          children.push({ key: `${insurerName}_${s}`, label: s.replace('보험료',''), width: 65, align: 'right' as const });
+        }
+      }
+      if (children.length > 0) {
+        cols.push({ key: `insurer_${insurerName}`, label: insurerName, children });
+      }
+    }
+    return cols;
+  }, [data]);
+
   // orgLevel에 따라 동적으로 조직 컬럼 결정
   const columns = useMemo(() => {
     const orgCols: any[] = [];
@@ -166,8 +212,8 @@ export default function PerformanceSummary() {
       orgCols.push({ key: oc.key, label: oc.label, width: 90 });
       if (oc.level === orgLevel) break;
     }
-    return [...orgCols, ...INSURANCE_COLUMNS];
-  }, [orgLevel]);
+    return [...orgCols, ...INSURANCE_COLUMNS, ...insurerColumns];
+  }, [orgLevel, insurerColumns]);
 
   // 백엔드가 orgLevel 파라미터로 이미 해당 레벨만 집계 → 프론트 필터 불필요
   const filteredData = data;
@@ -194,7 +240,7 @@ export default function PerformanceSummary() {
         employeeCode: employeeCode || undefined,
         employeeName: employeeName || undefined,
         includeSubOrg: includeSubOrg ? 'Y' : undefined,
-        dataSource: 'bonsa',
+        dataSource: 'saeobdan',
       });
       const list = extractList(res.data);
       setData(list);

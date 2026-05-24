@@ -28855,3 +28855,25 @@ input.has-value {
 [data-theme="dark"] .fcid-voice-script-body {
   color: #e2e8f0;
 }
+
+/* 합계 푸터 바 */
+.summary-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 20px;
+  padding: 6px 16px;
+  font-size: 13px;
+  color: var(--text-secondary, #64748b);
+  border-top: 1px solid var(--border-color, #e2e8f0);
+}
+.summary-footer b {
+  color: var(--text-primary, #1e293b);
+  margin-left: 4px;
+}
+[data-theme="dark"] .summary-footer {
+  color: #94a3b8;
+  border-top-color: #334155;
+}
+[data-theme="dark"] .summary-footer b {
+  color: #e2e8f0;
+}

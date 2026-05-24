@@ -60,6 +60,8 @@ interface DataTableProps {
   pageSize?: number;
   /** 스크롤 모드: 페이지네이션 대신 그리드 영역을 스크롤 (CSS max-height) */
   scrollable?: boolean;
+  /** scrollable 모드에서 테이블 본문 영역 최대 높이 (기본: calc(100vh - 260px)) */
+  scrollMaxHeight?: number | string;
   // Server-side pagination props
   currentPage?: number;
   totalPages?: number;
@@ -74,6 +76,10 @@ interface DataTableProps {
   onDeleteRows?: (indices: number[]) => void;
   /** 컬럼 헤더 클릭 정렬 활성화 */
   sortable?: boolean;
+  /** 루트 div에 적용할 인라인 스타일 */
+  style?: React.CSSProperties;
+  /** table 태그에 적용할 인라인 스타일 */
+  tableStyle?: React.CSSProperties;
 }
 
 export default function DataTable({
@@ -87,6 +93,7 @@ export default function DataTable({
   selectedIndex,
   pageSize = 20,
   scrollable,
+  scrollMaxHeight,
   currentPage: serverPage,
   totalPages: serverTotalPages,
   onPageChange,
@@ -97,6 +104,8 @@ export default function DataTable({
   onAddRow,
   onDeleteRows,
   sortable,
+  style,
+  tableStyle,
 }: DataTableProps) {
   const safeData: any[] = Array.isArray(data) ? data : (data as any)?.content ?? [];
 
@@ -306,7 +315,7 @@ export default function DataTable({
   const showPagination = !scrollable && displayTotalPages > 1;
 
   return (
-    <div className="data-table-section">
+    <div className="data-table-section" style={style}>
       {(title || count !== undefined || showRowActions) && (
         <div className="section-title">
           <div>
@@ -321,8 +330,8 @@ export default function DataTable({
           )}
         </div>
       )}
-      <div className="data-table-wrapper" style={scrollable ? { maxHeight: 'calc(100vh - 260px)', overflow: 'auto' } : undefined}>
-        <table className="data-table" style={scrollable ? { position: 'relative' } : undefined}>
+      <div className="data-table-wrapper" style={scrollable ? { maxHeight: scrollMaxHeight ?? 'calc(100vh - 260px)', overflow: 'auto' } : undefined}>
+        <table className="data-table" style={{ ...(scrollable ? { position: 'relative' } : {}), ...tableStyle }}>
           <thead style={scrollable ? { position: 'sticky', top: 0, zIndex: 1 } : undefined}>{renderHeaderRows()}</thead>
           <tbody>
             {displayData.length === 0 ? (
@@ -368,7 +377,7 @@ export default function DataTable({
             )}
           </tbody>
           {computedFooter && safeData.length > 0 && (
-            <tfoot style={scrollable ? { position: 'sticky', bottom: 0, zIndex: 1 } : undefined}>
+            <tfoot style={scrollable ? { position: 'sticky', bottom: -2, zIndex: 1 } : undefined}>
               <tr>
                 {selectable && <td style={{ width: 36 }} />}
                 {leafColumns.map((col) => (

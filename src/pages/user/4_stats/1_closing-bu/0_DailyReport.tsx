@@ -52,15 +52,21 @@ function calcMonthlyPremium(c: ContractMaster): number {
   return Math.round(premium / divisor);
 }
 
-// ── 상품분류 ──
+// ── 상품분류 (SP P_통계_영업일보_총괄 기준) ──
+// SP: 계약구분 기준으로 자동차/일반 분리, 나머지는 장기
+// SP: 보종상세(=상품종류) 기준으로 보장/저축/연금/종신/변액/기타 세분화
 type ProductCategory = 'protection' | 'savings' | 'longTerm' | 'general' | 'etc';
 function classifyProduct(c: ContractMaster): ProductCategory {
-  const pg = c.productGroup ?? '';
   const ct = c.contractType ?? '';
-  if (pg.includes('보장')) return 'protection';
-  if (pg.includes('저축') || pg.includes('변액')) return 'savings';
+  const pg = c.productGroup ?? '';
+  // 계약구분 우선 (SP: DELETE WHERE 계약구분 IN ('자동차','일반'))
   if (ct === '일반' || ct === '자동차') return 'general';
-  return 'longTerm'; // 장기 (기본)
+  // 상품종류(보종상세) 기준 분류
+  if (pg.includes('보장') || pg === 'CI' || pg === '정기') return 'protection';
+  if (pg.includes('저축') || pg.includes('변액') || pg === 'VUL' || pg === 'VA') return 'savings';
+  // 빈값이거나 분류 안 되는 것 → 기타
+  if (!pg || pg === '일반' || pg === '기타') return 'etc';
+  return 'longTerm'; // 장기 (연금, 종신 등 나머지)
 }
 
 // ── 집계 행 타입 ──

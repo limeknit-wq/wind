@@ -2,8 +2,8 @@
 import { useState, useMemo } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
-import DataTable from '../../../../components/shared/DataTable';
-import { OrgFilter, DateFilter, SearchInput, getStoreCode } from '../../../../components/shared/FilterField';
+import BasicTable from '../../../../components/shared/BasicTable';
+import { OrgFilter, DateFilter, DateRangeFilter, SearchInput, getStoreCode } from '../../../../components/shared/FilterField';
 import { commissionApi } from '../../../../api/5_commission';
 import { exportToExcel, exportToCsv } from '../../../../utils/exportUtils';
 import EmployeeSearchDialog from '../../../../components/shared/EmployeeSearchDialog';
@@ -41,30 +41,6 @@ function getToday(): string {
   const mm = String(d.getMonth() + 1).padStart(2, '0');
   const dd = String(d.getDate()).padStart(2, '0');
   return `${yyyy}-${mm}-${dd}`;
-}
-
-function getDatePreset(preset: string): [string, string] {
-  const now = new Date();
-  const fmt = (d: Date) => {
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-  };
-  const monthStart = (d: Date) => new Date(d.getFullYear(), d.getMonth(), 1);
-  const monthEnd = (d: Date) => new Date(d.getFullYear(), d.getMonth() + 1, 0);
-
-  switch (preset) {
-    case '당일': return [fmt(now), fmt(now)];
-    case '당월': return [fmt(monthStart(now)), fmt(monthEnd(now))];
-    case '전월': {
-      const prev = new Date(now.getFullYear(), now.getMonth() - 1, 1);
-      return [fmt(prev), fmt(monthEnd(prev))];
-    }
-    case '전전월': {
-      const pprev = new Date(now.getFullYear(), now.getMonth() - 2, 1);
-      return [fmt(pprev), fmt(monthEnd(pprev))];
-    }
-    case '전체': return ['', ''];
-    default: return ['', ''];
-  }
 }
 
 export default function ReserveMgmt() {
@@ -111,6 +87,8 @@ export default function ReserveMgmt() {
     }).then((res) => {
       const result = res.data?.content ?? res.data ?? [];
       const items = Array.isArray(result) ? result : [];
+      // SP: 적립일자 내림차순 정렬
+      items.sort((a: any, b: any) => (b.accumulationDate || '').localeCompare(a.accumulationDate || ''));
       setDetailData(items);
       setDetailTotalCount(res.data?.totalElements ?? items.length);
     });
@@ -131,17 +109,6 @@ export default function ReserveMgmt() {
   const handleDetailSearch = () => {
     if (!selectedEmployee) return;
     fetchDetail(selectedEmployee.code, selectedEmployee.type, detailStartDate, detailEndDate);
-  };
-
-  const handleDetailPreset = (preset: string) => {
-    const [start, end] = getDatePreset(preset);
-    setDetailStartDate(start);
-    setDetailEndDate(end);
-    if (selectedEmployee) {
-      fetchDetail(selectedEmployee.code, selectedEmployee.type,
-        start?.replace(/-/g, '') ? start : undefined,
-        end?.replace(/-/g, '') ? end : undefined);
-    }
   };
 
   // 요약 합계행
@@ -196,48 +163,50 @@ export default function ReserveMgmt() {
         ※ 상세내역 - "전체사원조회"는 상단의 선택한 조직과 하단의 기간을 기준으로 상세내역이 모두 조회됩니다.
       </p>
 
-      <DataTable
+      <BasicTable
         columns={summaryColumns}
         data={summaryData}
         title="적립금 내역"
-        totalCount={summaryTotalCount}
+        height={200}
         onRowClick={handleRowClick}
         footerData={summaryFooter}
-        maxHeight={320}
       />
 
-      {/* 상세 필터 */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', margin: '12px 0 4px', flexWrap: 'wrap' }}>
-        <span style={{ fontWeight: 'bold', fontSize: '14px' }}>적립금 상세내역</span>
-        <span style={{ fontSize: '12px', color: '#666' }}>[총 {detailTotalCount} 건]</span>
+      <div className="filter-area" style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', padding: '8px 12px', marginTop: '12px' }}>
+        <DateRangeFilter
+          startDate={detailStartDate}
+          endDate={detailEndDate}
+          onStartDateChange={setDetailStartDate}
+          onEndDateChange={setDetailEndDate}
+          quickButtons={['당일', '당월', '전월', '전전월', '전체']}
+        />
         <div style={{ flex: 1 }} />
-        <input type="date" value={detailStartDate} onChange={(e) => setDetailStartDate(e.target.value)}
-          style={{ padding: '4px 6px', fontSize: '12px', border: '1px solid #ccc', borderRadius: '3px' }} />
-        <span>~</span>
-        <input type="date" value={detailEndDate} onChange={(e) => setDetailEndDate(e.target.value)}
-          style={{ padding: '4px 6px', fontSize: '12px', border: '1px solid #ccc', borderRadius: '3px' }} />
-        {['당일', '당월', '전월', '전전월', '전체'].map((preset) => (
-          <button key={preset} onClick={() => handleDetailPreset(preset)}
-            style={{ padding: '3px 8px', fontSize: '11px', cursor: 'pointer', border: '1px solid #aaa', borderRadius: '3px', background: '#f5f5f5' }}>
-            {preset}
-          </button>
-        ))}
-        <button onClick={handleDetailSearch} disabled={!selectedEmployee}
-          style={{ padding: '3px 10px', fontSize: '11px', cursor: 'pointer', border: '1px solid #aaa', borderRadius: '3px', background: '#e8e8e8' }}>
-          조회
-        </button>
-        <button onClick={() => {
+        <button className="btn-sm btn-outline-secondary" onClick={() => {
+          const sc = getStoreCode(orgValues);
+          if (!detailStartDate || !detailEndDate) { alert('기간을 선택해주세요.'); return; }
+          commissionApi.getReserveDetail({
+            storeCode: sc || undefined,
+            startDate: detailStartDate.replace(/-/g, ''),
+            endDate: detailEndDate.replace(/-/g, ''),
+            page: 0, size: 10000,
+          }).then((res) => {
+            const result = res.data?.content ?? res.data ?? [];
+            const items = Array.isArray(result) ? result : [];
+            items.sort((a: any, b: any) => (b.accumulationDate || '').localeCompare(a.accumulationDate || ''));
+            setDetailData(items);
+            setDetailTotalCount(res.data?.totalElements ?? items.length);
+          });
+        }}>전체사원조회</button>
+        <button className="btn-sm btn-outline-secondary" onClick={() => {
           if (detailData.length > 0) exportToExcel(detailData, detailColumns, '적립금상세');
-        }}
-          style={{ padding: '3px 10px', fontSize: '11px', cursor: 'pointer', border: '1px solid #aaa', borderRadius: '3px', background: '#f5f5f5' }}>
-          엑셀다운로드
-        </button>
+        }}>엑셀다운로드</button>
       </div>
 
-      <DataTable
+      <BasicTable
         columns={detailColumns}
         data={detailData}
-        totalCount={detailTotalCount}
+        title="적립금 상세내역"
+        height={300}
         footerData={detailFooter}
       />
 
