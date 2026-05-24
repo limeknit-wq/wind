@@ -1,5 +1,5 @@
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { statsApi } from '../../../../api/4_stats';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
@@ -314,6 +314,15 @@ export default function InsuranceStatus() {
     return [...orgCols, ...isrColumns];
   }, [isrColumns, orgLevel]);
 
+  const [rawContracts, setRawContracts] = useState<ContractMaster[]>([]);
+
+  // orgLevel 변경 시 rawContracts 재집계 → flatData 업데이트
+  useEffect(() => {
+    if (rawContracts.length > 0) {
+      setFlatData(aggregateContracts(rawContracts, orgLevel));
+    }
+  }, [rawContracts, orgLevel]);
+
   const fetchData = async () => {
     try {
       const res = await statsApi.getInsuranceStatusContracts({
@@ -329,8 +338,7 @@ export default function InsuranceStatus() {
         dataSource: DATA_SOURCE,
       });
       const contracts: ContractMaster[] = res.data || [];
-      const rows = aggregateContracts(contracts, orgLevel);
-      setFlatData(rows);
+      setRawContracts(contracts);
     } catch (error) {
       console.error('Failed to fetch insurance status:', error);
     }

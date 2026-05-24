@@ -54,8 +54,7 @@ const INSURANCE_COLUMNS = [
     key: 'headCount', label: '재적 및 가동',
     children: [
       { key: 'headCountTotal', label: '인원', width: 55, align: 'right' as const },
-      { key: 'headCountActive', label: '당월가동', width: 55, align: 'right' as const },
-      { key: 'prevActive', label: '전월가동', width: 55, align: 'right' as const },
+      { key: 'headCountActive', label: '가동', width: 55, align: 'right' as const },
       { key: 'activeRate', label: '가동율', width: 55, align: 'right' as const },
     ],
   },
@@ -69,8 +68,6 @@ const INSURANCE_COLUMNS = [
           { key: 'lifeMonthlyPremium', label: '월납화보험료', width: 85, align: 'right' as const },
           { key: 'lifeFirstPremium', label: '초회보험료', width: 85, align: 'right' as const },
           { key: 'lifeMonthlyInsurance', label: '월납보험료', width: 85, align: 'right' as const },
-          { key: 'prevLifeCount', label: '전월건수', width: 55, align: 'right' as const },
-          { key: 'prevLifeFirstPremium', label: '전월초회', width: 75, align: 'right' as const },
         ],
       },
       {
@@ -100,8 +97,6 @@ const INSURANCE_COLUMNS = [
           { key: 'nonLifeMonthlyPremium', label: '월납화보험료', width: 85, align: 'right' as const },
           { key: 'nonLifeFirstPremium', label: '초회보험료', width: 85, align: 'right' as const },
           { key: 'nonLifeMonthlyInsurance', label: '월납보험료', width: 85, align: 'right' as const },
-          { key: 'prevNonLifeCount', label: '전월건수', width: 55, align: 'right' as const },
-          { key: 'prevNonLifeFirstPremium', label: '전월초회', width: 75, align: 'right' as const },
         ],
       },
       {
@@ -118,8 +113,6 @@ const INSURANCE_COLUMNS = [
         children: [
           { key: 'autoCount', label: '건수', width: 45, align: 'right' as const },
           { key: 'autoPremium', label: '원수보험료', width: 85, align: 'right' as const },
-          { key: 'prevAutoCount', label: '전월건수', width: 55, align: 'right' as const },
-          { key: 'prevAutoPremium', label: '전월보험료', width: 75, align: 'right' as const },
         ],
       },
       {
@@ -127,8 +120,6 @@ const INSURANCE_COLUMNS = [
         children: [
           { key: 'generalCount', label: '건수', width: 45, align: 'right' as const },
           { key: 'generalPremium', label: '원수보험료', width: 85, align: 'right' as const },
-          { key: 'prevGeneralCount', label: '전월건수', width: 55, align: 'right' as const },
-          { key: 'prevGeneralPremium', label: '전월보험료', width: 75, align: 'right' as const },
         ],
       },
     ],
@@ -145,15 +136,13 @@ function getCurrentMonthRange() {
 
 // ── 숫자 필드 목록 (롤업 시 합산) ──
 const NUMERIC_KEYS = [
-  'headCountTotal', 'headCountActive', 'prevActive',
+  'headCountTotal', 'headCountActive',
   'lifeCount', 'lifeMonthlyPremium', 'lifeFirstPremium', 'lifeMonthlyInsurance',
   'lifeWholeLife', 'lifeProtection', 'lifeCi', 'lifeExecutive', 'lifeTerm',
   'lifeAnnuity', 'lifeAnnuitySavings', 'lifeVariableWholeLife', 'lifeVul', 'lifeVa',
   'nonLifeCount', 'nonLifeMonthlyPremium', 'nonLifeFirstPremium', 'nonLifeMonthlyInsurance',
   'nonLifeProtection', 'nonLifeAnnuity', 'nonLifeProperty', 'nonLifeSavings',
   'autoCount', 'autoPremium', 'generalCount', 'generalPremium',
-  'prevLifeCount', 'prevLifeFirstPremium', 'prevNonLifeCount', 'prevNonLifeFirstPremium',
-  'prevAutoCount', 'prevAutoPremium', 'prevGeneralCount', 'prevGeneralPremium',
 ];
 const ORG_KEY_FIELDS = ['buName', 'hqName', 'brName', 'ctName', 'tmName'];
 const ORG_LEVEL_DEPTH: Record<string, number> = { '사업단': 1, '본부': 2, '지점': 3, '센터': 4, '팀': 5 };
