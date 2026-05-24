@@ -47,6 +47,8 @@ public class NewContractMasterQdslRepository {
             String policyNumber,
             String contractorName,
             String insuredName,
+            String recruitEmployeeCode,
+            String contractStatus,
             Collection<String> orgStoreCodes,
             String latestMonth) {
 
@@ -59,7 +61,9 @@ public class NewContractMasterQdslRepository {
                 .and(contractTypeEq(contractType))
                 .and(policyNumberEq(policyNumber))
                 .and(contractorNameLike(contractorName))
-                .and(insuredNameLike(insuredName));
+                .and(insuredNameLike(insuredName))
+                .and(recruitEmployeeCodeEq(recruitEmployeeCode))
+                .and(contractStatusEq(contractStatus));
 
         // 조직 필터: 서브쿼리 — MSSQL IN절 2100 파라미터 제한 대응 (2000개씩 chunk)
         if (orgStoreCodes != null && !orgStoreCodes.isEmpty()) {
@@ -150,5 +154,15 @@ public class NewContractMasterQdslRepository {
     private BooleanExpression insuredNameLike(String name) {
         return (name != null && !name.isEmpty())
                 ? newContractMaster.insuredName.contains(name) : null;
+    }
+
+    private BooleanExpression recruitEmployeeCodeEq(String code) {
+        return (code != null && !code.isEmpty())
+                ? newContractMaster.recruitEmployeeCode.eq(code) : null;
+    }
+
+    private BooleanExpression contractStatusEq(String status) {
+        return (status != null && !status.isEmpty())
+                ? newContractMaster.contractStatus.eq(status) : null;
     }
 }

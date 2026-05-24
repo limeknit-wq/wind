@@ -28,7 +28,6 @@ import java.util.LinkedHashMap;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-@Transactional(readOnly = true)
 public class ClosingDataCacheService implements ClosingDataProvider {
 
     private final SyClosingStoreMasterQdslRepository closingStoreRepository;
@@ -54,6 +53,7 @@ public class ClosingDataCacheService implements ClosingDataProvider {
     /**
      * 캐시 전체 갱신 — 마감 데이터 변경 시 호출
      */
+    @Transactional(readOnly = true)
     public synchronized void refresh() {
         // 1. 최신 월도 조회
         String month = closingStoreRepository.findLatestPerformanceMonth().orElse(null);
@@ -199,13 +199,6 @@ public class ClosingDataCacheService implements ClosingDataProvider {
             }
         }
         return result;
-    }
-
-    /** 메가라이프(사업단 최상위) 여부 — 점포 미배정 사원 포함 등 특수 처리용 */
-    private boolean isMegalife(String storeCode) {
-        if (storeCode == null) return false;
-        // 0000000010 = 메가라이프, 0000000009 = 비즈앤파트너스
-        return "0000000010".equals(storeCode) || "0000000009".equals(storeCode);
     }
 
     /** 하위 조직 소속 사원코드 (재직만) */

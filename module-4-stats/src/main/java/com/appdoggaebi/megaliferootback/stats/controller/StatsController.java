@@ -55,10 +55,15 @@ public class StatsController {
 
         // ── SP 로직: 사업단 → 계약마스터_GA, 본사 → 계약마스터 ──
         if (isSaeobdan) {
-            // 사업단 모드: 계약마스터_GA 원본 테이블 조회 (GA_2V 뷰 대신 — 5개 JOIN 제거로 성능 개선)
-            return statsService.searchGaContracts(
-                    resolvedInsurerCode, contractDateFrom, contractDateTo,
-                    employeeCode, contractType, paymentMethod, storeCode);
+            // 사업단 모드: 계약마스터_GA 원본 테이블 조회
+            ResponseContractMasterPage gaResp = statsService.searchGaContracts(
+                    resolvedInsurerCode, null,
+                    contractDateFrom, contractDateTo,
+                    null, null, null,
+                    null, employeeCode,
+                    contractType, null, null,
+                    paymentMethod, storeCode, "1");
+            return gaResp.getContent() != null ? gaResp.getContent() : Collections.emptyList();
         } else {
             // ── 본사 모드: 기존 계약마스터 조회 (SP L146-178) ──
             String managementMode = "1"; // 수금사원
@@ -109,57 +114,37 @@ public class StatsController {
             @RequestParam(required = false) String employeeCode,
             @RequestParam(required = false) String dataSource) {
 
-        // ── SP: P_MonthlyAchievementStatus_보험사월별매출 ──
-        // SP는 신계약마스터v + 접수상태='정산' + 조직필터 없음 (전사 데이터)
-        // SP 파라미터: @업적년도 (년도만) — 조직/사원/계약상태 필터 없음
-        log.info("getInsuranceStatusContracts - dateFrom={}, dateTo={}, insurerCode={}, insurerType={}, productType={}, storeCode={}",
-                contractDateFrom, contractDateTo, insurerCode, insurerType, productType, storeCode);
+        // ── SP: P_통계_보험사별실적 ──
+        // 사업단 → 계약마스터_GA_2V, 본사 → 계약마스터_통계V (=계약마스터 원본)
+        // 수금사원 기준 + F_ORG_TopDown 조직필터
 
-        // insurerType → insurerCode prefix 변환
         String resolvedInsurerCode = insurerCode;
         if ((resolvedInsurerCode == null || resolvedInsurerCode.isEmpty()) && insurerType != null) {
             if ("생보".equals(insurerType)) resolvedInsurerCode = "ISR1";
             else if ("손보".equals(insurerType)) resolvedInsurerCode = "ISR2";
         }
 
-        // 날짜 하이픈 제거 (프론트: 2026-03-01 → DB: 20260301)
-        String dateFrom = contractDateFrom != null ? contractDateFrom.replace("-", "") : null;
-        String dateTo = contractDateTo != null ? contractDateTo.replace("-", "") : null;
+        boolean isSaeobdan = "saeobdan".equals(dataSource);
 
-        // 조직필터 적용 (프론트 조직 선택 기준으로 필터링)
-        Set<String> orgStoreCodes = statsService.getOrgStoreCodes(storeCode);
-        String latestMonth = closingDataCacheService.getLatestMonth();
-
-        // 신계약마스터 조회 (접수상태='정산' + 조직필터)
-        List<NewContractMaster> results = newContractMasterRepository.search(
-                "정산",                  // receptionStatus
-                dateFrom,               // contractDateFrom (하이픈 제거)
-                dateTo,                 // contractDateTo (하이픈 제거)
-                resolvedInsurerCode,    // insuranceCompanyCode
-                null,                   // insuranceTypeCode
-                null,                   // contractType — 신계약마스터는 계약구분이 전부 NULL
-                null,                   // policyNumber
-                null,                   // contractorName
-                null,                   // insuredName
-                orgStoreCodes,          // orgStoreCodes — 조직필터 적용
-                latestMonth);           // latestMonth
-
-        // NewContractMaster → Dto0_ContractMaster 변환 + 조직 enrichment
-        List<Dto0_ContractMaster> dtoList = results.stream()
-                .map(Dto0_ContractMaster::new)
-                .collect(Collectors.toList());
-
-        // 신계약마스터는 수금사원코드가 없음 → 모집사원코드를 수금사원코드에 복사 (프론트 호환)
-        for (Dto0_ContractMaster dto : dtoList) {
-            if ((dto.getCollectionEmployeeCode() == null || dto.getCollectionEmployeeCode().isBlank())
-                    && dto.getRecruitEmployeeCode() != null) {
-                dto.setCollectionEmployeeCode(dto.getRecruitEmployeeCode());
-                dto.setCollectionEmployeeName(dto.getRecruitEmployeeName());
-            }
+        if (isSaeobdan) {
+            // 사업단: 계약마스터_GA + 수금사원 기준
+            ResponseContractMasterPage gaResp = statsService.searchGaContracts(
+                    resolvedInsurerCode, null,
+                    contractDateFrom, contractDateTo,
+                    contractStatus, null, null,
+                    null, employeeCode,
+                    productType, null, null,
+                    paymentMethod, storeCode, "1");
+            return gaResp.getContent() != null ? gaResp.getContent() : Collections.emptyList();
         }
-        // 모집사원코드 기준으로 조직 정보 enrichment
-        statsService.enrichDtoList(dtoList, dateFrom, true);
-        return dtoList;
+
+        // 본사: 계약마스터 + 수금사원 기준
+        ResponseContractMasterPage resp = statsService.searchContractsResponse(
+                resolvedInsurerCode, null, contractDateFrom, contractDateTo,
+                contractStatus, null, null, null, employeeCode,
+                productType, null, null, storeCode, null, null,
+                paymentMethod, null, null, "1", null, false);
+        return resp.getContent() != null ? resp.getContent() : Collections.emptyList();
     }
 
 
@@ -274,9 +259,14 @@ public class StatsController {
 
         if (isSaeobdan) {
             // ── 사업단 모드: 계약마스터_GA (SP @등록구분=1) ──
-            List<Dto0_ContractMaster> gaResults = statsService.searchGaContracts(
-                    null, prevFrom, currentTo,
-                    null, null, null, storeCode);
+            ResponseContractMasterPage gaResp = statsService.searchGaContracts(
+                    null, null,
+                    prevFrom, currentTo,
+                    null, null, null,
+                    null, null,
+                    null, null, null,
+                    null, storeCode, "1");
+            List<Dto0_ContractMaster> gaResults = gaResp.getContent() != null ? gaResp.getContent() : Collections.emptyList();
             return gaResults.stream()
                     .filter(c -> c.getPaymentCycle() != null && allowedCycles.contains(c.getPaymentCycle()))
                     .collect(Collectors.toList());
@@ -380,52 +370,33 @@ public class StatsController {
             @RequestParam(required = false) String dataSource) {
 
         // --- 1. 계약 조회 ---
-        // MegaNet은 본사DATA/사업단DATA 모두 수금사원코드 기준으로 조회
+        // 본사DATA → 계약마스터(수금사원 기준), 사업단DATA → 계약마스터_GA(수금사원 기준)
         String resolvedInsurerCode = insurerCode;
         if ((resolvedInsurerCode == null || resolvedInsurerCode.isEmpty()) && insurerType != null) {
             if ("생보".equals(insurerType)) resolvedInsurerCode = "ISR1";
             else if ("손보".equals(insurerType)) resolvedInsurerCode = "ISR2";
         }
         boolean isBonsa = !"saeobdan".equals(dataSource);
-        // SP는 모집사원코드만 있는 테이블(계약_장기신계약업로드) 사용 → 모집 기준
-        // Java는 계약마스터 사용(수금+모집 둘 다 있음) → 본사=수금, 사업단=모집 분기
-        String managementMode = isBonsa ? "1" : "2"; // 본사=수금사원, 사업단=모집사원
-        String recruitEmpCode = isBonsa ? null : employeeCode;
-        String collectionEmpCode = isBonsa ? employeeCode : null;
-        ResponseContractMasterPage resp = statsService.searchContractsResponse(
-                resolvedInsurerCode, null, contractDateFrom, contractDateTo,
-                contractStatus, null, null, recruitEmpCode, collectionEmpCode,
-                productType, null, null, storeCode, null, null,
-                paymentMethod, null, null, managementMode, null, false);
 
-        List<Dto0_ContractMaster> contracts = resp.getContent() != null ? resp.getContent() : Collections.emptyList();
-
-        // 사원명 필터 (수금사원 기준)
-        if (employeeName != null && !employeeName.isEmpty()) {
-            final String nameFilter = employeeName;
-            contracts = contracts.stream().filter(c -> {
-                String n = c.getCollectionEmployeeName();
-                return n != null && n.contains(nameFilter);
-            }).collect(Collectors.toList());
-        }
-
-        // --- 1-2. 전월 계약 조회 (SP: UFN_GET_SALES_RESULT_ONLYLONG 전월='정산') ---
-        List<Dto0_ContractMaster> prevContracts = Collections.emptyList();
-        String[] prevDates = calcPrevMonthDates(contractDateFrom);
-        if (prevDates != null) {
-            ResponseContractMasterPage prevResp = statsService.searchContractsResponse(
-                    resolvedInsurerCode, null, prevDates[0], prevDates[1],
-                    contractStatus, null, null, recruitEmpCode, collectionEmpCode,
+        List<Dto0_ContractMaster> contracts;
+        if (isBonsa) {
+            // 본사: 계약마스터 + 수금사원 기준
+            ResponseContractMasterPage resp = statsService.searchContractsResponse(
+                    resolvedInsurerCode, null, contractDateFrom, contractDateTo,
+                    contractStatus, null, null, null, employeeCode,
                     productType, null, null, storeCode, null, null,
-                    paymentMethod, null, null, managementMode, null, false);
-            prevContracts = prevResp.getContent() != null ? prevResp.getContent() : Collections.emptyList();
-            if (employeeName != null && !employeeName.isEmpty()) {
-                final String nf = employeeName;
-                prevContracts = prevContracts.stream().filter(c -> {
-                    String n = c.getCollectionEmployeeName();
-                    return n != null && n.contains(nf);
-                }).collect(Collectors.toList());
-            }
+                    paymentMethod, null, null, "1", null, false);
+            contracts = resp.getContent() != null ? resp.getContent() : Collections.emptyList();
+        } else {
+            // 사업단: 계약마스터_GA + 수금사원 기준 (보험사실적순위 SP와 동일)
+            ResponseContractMasterPage gaResp = statsService.searchGaContracts(
+                    resolvedInsurerCode, null,
+                    contractDateFrom, contractDateTo,
+                    contractStatus, null, null,
+                    null, employeeCode,
+                    productType, null, null,
+                    paymentMethod, storeCode, "1");
+            contracts = gaResp.getContent() != null ? gaResp.getContent() : Collections.emptyList();
         }
 
         // --- 2. 재직 사원 조회 ---
@@ -454,7 +425,7 @@ public class StatsController {
 
         // --- 3. 집계 ---
         String level = (orgLevel != null && !orgLevel.isEmpty()) ? orgLevel : "사업단";
-        return aggregatePerformanceSummary(contracts, prevContracts, orgEmployees, level, isBonsa);
+        return aggregatePerformanceSummary(contracts, orgEmployees, level, isBonsa);
     }
 
     // ── 업적총괄 서버 집계 ──
@@ -619,18 +590,6 @@ public class StatsController {
         row.put("generalPremium", m[G_PRM]);
     }
 
-    /** 전월 메트릭 필드 삽입 */
-    private void putPrevMetrics(Map<String, Object> row, long[] m) {
-        row.put("prevLifeCount", m[L_CNT]);
-        row.put("prevLifeFirstPremium", m[L_FI]);
-        row.put("prevNonLifeCount", m[N_CNT]);
-        row.put("prevNonLifeFirstPremium", m[N_FI]);
-        row.put("prevAutoCount", m[A_CNT]);
-        row.put("prevAutoPremium", m[A_PRM]);
-        row.put("prevGeneralCount", m[G_CNT]);
-        row.put("prevGeneralPremium", m[G_PRM]);
-    }
-
     /** 보험사별 breakdown 필드 삽입 (사업단 전용) */
     private void putInsurerBreakdown(Map<String, Object> row, Map<String, Long> breakdown) {
         if (breakdown == null || breakdown.isEmpty()) return;
@@ -676,25 +635,6 @@ public class StatsController {
         map.merge(insurerName + "_" + suffix, premium, Long::sum);
     }
 
-    /** 전월 날짜 범위 계산 */
-    private String[] calcPrevMonthDates(String contractDateFrom) {
-        if (contractDateFrom == null) return null;
-        String clean = contractDateFrom.replace("-", "");
-        if (clean.length() < 6) return null;
-        try {
-            int year = Integer.parseInt(clean.substring(0, 4));
-            int month = Integer.parseInt(clean.substring(4, 6));
-            month--;
-            if (month < 1) { month = 12; year--; }
-            java.time.YearMonth ym = java.time.YearMonth.of(year, month);
-            String prevFrom = String.format("%04d%02d01", year, month);
-            String prevTo = String.format("%04d%02d%02d", year, month, ym.lengthOfMonth());
-            return new String[]{prevFrom, prevTo};
-        } catch (Exception e) {
-            return null;
-        }
-    }
-
     /**
      * 조직키 생성 — orgLevel에 따라 조직 계층 깊이 결정
      */
@@ -737,8 +677,6 @@ public class StatsController {
         final Set<String> total = new HashSet<>();
         final Set<String> active = new HashSet<>();
         final long[] metrics = new long[METRICS_LEN];
-        final Set<String> prevActive = new HashSet<>();
-        final long[] prevMetrics = new long[METRICS_LEN];
         final Map<String, Long> insurerBreakdown = new LinkedHashMap<>();
     }
 
@@ -747,11 +685,10 @@ public class StatsController {
      */
     private List<Map<String, Object>> aggregatePerformanceSummary(
             List<Dto0_ContractMaster> contracts,
-            List<Dto0_ContractMaster> prevContracts,
             List<SyClosingEmployeeMaster> orgEmployees,
             String orgLevel, boolean isBonsa) {
 
-        // 1. 당월 사원별 계약 메트릭 (수금사원코드 기준 — MegaNet 동일)
+        // 1. 사원별 계약 메트릭 (수금사원코드 기준)
         Map<String, long[]> contractEmpMap = new HashMap<>();
         Map<String, Map<String, Long>> empInsurerMap = new HashMap<>();
         for (Dto0_ContractMaster c : contracts) {
@@ -764,23 +701,12 @@ public class StatsController {
             }
         }
 
-        // 전월 사원별 계약 메트릭
-        Map<String, long[]> prevContractEmpMap = new HashMap<>();
-        for (Dto0_ContractMaster c : prevContracts) {
-            String empCode = c.getCollectionEmployeeCode();
-            if (empCode == null || empCode.isEmpty()) continue;
-            long[] m = prevContractEmpMap.computeIfAbsent(empCode, k -> new long[METRICS_LEN]);
-            addContractMetrics(m, c);
-        }
-
         // FC 레벨: 사원별 1행
         if ("FC".equals(orgLevel)) {
             List<Map<String, Object>> rows = new ArrayList<>();
             for (SyClosingEmployeeMaster emp : orgEmployees) {
                 long[] m = contractEmpMap.getOrDefault(emp.getEmployeeCode(), new long[METRICS_LEN]);
-                long[] pm = prevContractEmpMap.getOrDefault(emp.getEmployeeCode(), new long[METRICS_LEN]);
                 boolean isActive = contractEmpMap.containsKey(emp.getEmployeeCode());
-                boolean isPrevActive = prevContractEmpMap.containsKey(emp.getEmployeeCode());
                 Map<String, Object> row = new LinkedHashMap<>();
                 row.put("buName", safe(emp.getBusinessUnitName()));
                 row.put("hqName", safe(emp.getHeadquartersName()));
@@ -792,10 +718,8 @@ public class StatsController {
                 row.put("employeeName", emp.getEmployeeName());
                 row.put("headCountTotal", 1);
                 row.put("headCountActive", isActive ? 1 : 0);
-                row.put("prevActive", isPrevActive ? 1 : 0);
                 row.put("activeRate", isActive ? "100.0" : "0.0");
                 putMetrics(row, m);
-                putPrevMetrics(row, pm);
                 putInsurerBreakdown(row, empInsurerMap.get(emp.getEmployeeCode()));
                 rows.add(row);
             }
@@ -808,7 +732,6 @@ public class StatsController {
         // 2. 조직 레벨 집계
         Map<String, OrgGroup> orgGrouped = new LinkedHashMap<>();
 
-        // 재직 사원 → 재적인원
         for (SyClosingEmployeeMaster emp : orgEmployees) {
             String key = empOrgKey(emp, orgLevel);
             OrgGroup g = orgGrouped.computeIfAbsent(key, k -> new OrgGroup());
@@ -818,11 +741,6 @@ public class StatsController {
                 g.active.add(emp.getEmployeeCode());
                 addArrays(g.metrics, empMetrics);
             }
-            long[] prevEmpMetrics = prevContractEmpMap.get(emp.getEmployeeCode());
-            if (prevEmpMetrics != null) {
-                g.prevActive.add(emp.getEmployeeCode());
-                addArrays(g.prevMetrics, prevEmpMetrics);
-            }
             Map<String, Long> empInsurer = empInsurerMap.get(emp.getEmployeeCode());
             if (empInsurer != null) {
                 for (Map.Entry<String, Long> ie : empInsurer.entrySet()) {
@@ -831,8 +749,7 @@ public class StatsController {
             }
         }
 
-        // orgEmployees(재적)에 없는 계약 사원 → 메트릭만 기존 조직그룹에 배분 (인원수 미포함)
-        // MegaNet F_재적기준은 재적 스냅샷 사원만 인원수에 포함하므로 비스냅샷 사원은 제외
+        // 비스냅샷 사원: 메트릭만 배분 (인원수 미포함)
         Set<String> allOrgEmpCodes = new HashSet<>();
         for (OrgGroup g : orgGrouped.values()) {
             allOrgEmpCodes.addAll(g.total);
@@ -855,18 +772,6 @@ public class StatsController {
                 }
             }
         }
-        for (Map.Entry<String, long[]> entry : prevContractEmpMap.entrySet()) {
-            if (!allOrgEmpCodes.contains(entry.getKey())) {
-                SyClosingEmployeeMaster cachedEmp = closingDataCacheService.getEmployee(entry.getKey());
-                if (cachedEmp != null) {
-                    String key = empOrgKey(cachedEmp, orgLevel);
-                    OrgGroup g = orgGrouped.get(key);
-                    if (g != null) {
-                        addArrays(g.prevMetrics, entry.getValue());
-                    }
-                }
-            }
-        }
 
         // 3. 결과 행 생성
         List<Map<String, Object>> rows = new ArrayList<>();
@@ -885,12 +790,9 @@ public class StatsController {
             row.put("tmName", parts.length > 4 ? parts[4] : "");
             row.put("storeName", parts[parts.length - 1]);
             row.put("headCountTotal", total);
-            int prevActiveCount = g.prevActive.size();
             row.put("headCountActive", active);
-            row.put("prevActive", prevActiveCount);
             row.put("activeRate", total > 0 ? String.format("%.1f", (double) active / total * 100) : "0.0");
             putMetrics(row, g.metrics);
-            putPrevMetrics(row, g.prevMetrics);
             putInsurerBreakdown(row, g.insurerBreakdown);
             rows.add(row);
         }

@@ -3,8 +3,8 @@ package com.appdoggaebi.megaliferootback.commission.controller;
 import com.appdoggaebi.megaliferootback.common.domain.response.GenericPageResponse;
 import com.appdoggaebi.megaliferootback.commission.domain.entity.PayPolicyNumberCommission;
 import com.appdoggaebi.megaliferootback.commission.domain.response.*;
+import com.appdoggaebi.megaliferootback.commission.repository.PayCommissionException2QdslRepository;
 import com.appdoggaebi.megaliferootback.commission.repository.PayExceptionProcessingPaymentQdslRepository;
-import com.appdoggaebi.megaliferootback.commission.repository.PayExceptionProcessingSOQdslRepository;
 import com.appdoggaebi.megaliferootback.commission.repository.TransferFundSummaryQdslRepository;
 import com.appdoggaebi.megaliferootback.commission.service.*;
 import com.appdoggaebi.megaliferootback.system.service.ClosingDataCacheService;
@@ -31,11 +31,11 @@ public class CommissionController {
     private final CommissionReserveService commissionReserveService;
     private final UnrecoveredService unrecoveredService;
     private final TransferFundStatementService transferFundStatementService;
-    private final PaySettlementOChService paySettlementOChService;
+
     private final PayBusinessSDDeclarationService payBusinessSDDeclarationService;
     private final TransferFundSummaryQdslRepository transferFundSummaryRepository;
     private final PayExceptionProcessingPaymentQdslRepository paymentRepository;
-    private final PayExceptionProcessingSOQdslRepository incomeRepository;
+    private final PayCommissionException2QdslRepository commissionException2Repository;
     private final ClosingDataCacheService closingDataCacheService;
 
     private static long toLong(Object v) {
@@ -324,20 +324,8 @@ public class CommissionController {
     }
 
     // ═══════════════════════════════════════════════════════════
-    // 예외처리(기타지급,공제) (/settlement)
     // ═══════════════════════════════════════════════════════════
-
-    @GetMapping("/settlement")
-    public ResponsePayCommissionException2Page getSettlement(
-            @RequestParam(required = false) String performanceMonth,
-            @RequestParam(required = false) String storeCode,
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int size) {
-        return paySettlementOChService.findResponse(performanceMonth, storeCode, page, size);
-    }
-
-    // ═══════════════════════════════════════════════════════════
-    // 예외처리 상세 (/exception)
+    // 예외처리 (/exception) — Pay_수수료_예외처리2 테이블 (SP 정합)
     // ═══════════════════════════════════════════════════════════
 
     @GetMapping("/exception")
@@ -354,17 +342,12 @@ public class CommissionController {
         String month = (performanceMonth != null && !performanceMonth.isEmpty()) ? performanceMonth : null;
         String monthTo = (performanceMonthTo != null && !performanceMonthTo.isEmpty()) ? performanceMonthTo : null;
 
-        Set<String> orgStoreCodes = null; String latestMonth = null;
-        if (storeCode != null && !storeCode.isEmpty()) {
-            orgStoreCodes = closingDataCacheService.getOrgStoreCodes(storeCode);
-            latestMonth = closingDataCacheService.getLatestMonth();
-        }
-
         List<Map<String, Object>> results = new ArrayList<>();
 
-        var payments = (orgStoreCodes != null)
-                ? paymentRepository.searchWithOrgSubquery(month, monthTo, collectionEmployee, processingEmployee, orgStoreCodes, latestMonth)
-                : paymentRepository.search(month, monthTo, collectionEmployee, processingEmployee, null);
+        long t0 = System.currentTimeMillis();
+        var payments = paymentRepository.search(month, monthTo, collectionEmployee, processingEmployee, storeCode);
+        long t1 = System.currentTimeMillis();
+        log.info("[exception] 지급 쿼리: {}ms, {}건", t1 - t0, payments.size());
         for (var p : payments) {
             Map<String, Object> row = new LinkedHashMap<>();
             row.put("category", "지급"); row.put("serialNumber", p.getSerialNumber()); row.put("performanceMonth", p.getPerformanceMonth());
@@ -372,17 +355,24 @@ public class CommissionController {
             row.put("registrationCategory", p.getRegistrationCategory()); row.put("remarks", p.getRemarks()); results.add(row);
         }
 
-        var incomes = (orgStoreCodes != null)
-                ? incomeRepository.searchWithOrgSubquery(month, monthTo, collectionEmployee, insuranceCompanyCode, paymentDeductionItem, exceptionType, orgStoreCodes, latestMonth)
-                : incomeRepository.search(month, monthTo, collectionEmployee, insuranceCompanyCode, paymentDeductionItem, exceptionType, null);
+        // 수입: Pay_수수료_예외처리2 WHERE 예외처리구분='수입' (기존 Pay_예외처리_수입 테이블은 비어있음)
+        String incomeExceptionType = (exceptionType != null && !exceptionType.isEmpty()) ? exceptionType : "수입";
+        long t2 = System.currentTimeMillis();
+        var incomes = commissionException2Repository.searchForExceptionTab(
+                month, monthTo, collectionEmployee, processingEmployee,
+                insuranceCompanyCode, paymentDeductionItem, incomeExceptionType, storeCode);
+        long t3 = System.currentTimeMillis();
+        log.info("[exception] 수입 쿼리: {}ms, {}건", t3 - t2, incomes.size());
+        var empMap = closingDataCacheService.getEmployeeMap();
+        var storeNameMap = closingDataCacheService.getStoreNameMap();
         for (var i : incomes) {
             Map<String, Object> row = new LinkedHashMap<>();
             row.put("category", "수입"); row.put("serialNumber", i.getSerialNumber()); row.put("performanceMonth", i.getPerformanceMonth());
             row.put("exceptionType", i.getExceptionType()); row.put("employeeCode", i.getCollectionEmployee());
-            var collEmp = closingDataCacheService.getEmployee(i.getCollectionEmployee());
+            var collEmp = empMap.get(i.getCollectionEmployee());
             row.put("employeeName", collEmp != null ? collEmp.getEmployeeName() : null);
             row.put("branchManagerCode", i.getBranchManagerCode());
-            var mgrEmp = closingDataCacheService.getEmployee(i.getBranchManagerCode());
+            var mgrEmp = empMap.get(i.getBranchManagerCode());
             row.put("branchManagerName", mgrEmp != null ? mgrEmp.getEmployeeName() : null);
             row.put("amount", i.getPaymentAmount()); row.put("deductionAmount", i.getDeductionAmount());
             row.put("taxBaseYn", i.getTaxBaseYn()); row.put("previousPaymentDeductionYn", i.getPreviousPaymentDeductionYn());
@@ -390,16 +380,23 @@ public class CommissionController {
             row.put("remarks", i.getRemarks()); row.put("directReflection", i.getDirectReflection());
             row.put("contributionReflectionYn", i.getContributionReflectionYn()); row.put("policyYn", i.getPolicyYn());
             row.put("policyNumber", i.getPolicyNumber()); row.put("insuranceCompanyName", i.getInsuranceCompanyName());
-            row.put("headquartersName", closingDataCacheService.getStoreName(i.getHeadquartersCode()));
-            row.put("branchName", closingDataCacheService.getStoreName(i.getBranchCode()));
-            row.put("subBranchName", closingDataCacheService.getStoreName(i.getSubBranchCode()));
-            row.put("teamName", closingDataCacheService.getStoreName(i.getTeamCode()));
-            var regEmp = closingDataCacheService.getEmployee(i.getRegisterEmployeeCode());
+            row.put("headquartersName", storeNameMap.get(i.getHeadquartersCode()));
+            row.put("branchName", storeNameMap.get(i.getBranchCode()));
+            row.put("subBranchName", storeNameMap.get(i.getSubBranchCode()));
+            row.put("centerName", storeNameMap.get(i.getCenterCode()));
+            row.put("teamName", storeNameMap.get(i.getTeamCode()));
+            var regEmp = empMap.get(i.getRegisterEmployeeCode());
             row.put("registerEmployeeName", regEmp != null ? regEmp.getEmployeeName() : i.getRegisterEmployeeCode());
             row.put("registerDate", i.getRegisterDate()); results.add(row);
         }
 
-        return GenericPageResponse.success(results, (long) results.size(), 1, results.size(), 0);
+        long t4 = System.currentTimeMillis();
+        log.info("[exception] 지급={}ms({}건), 수입={}ms({}건), 매핑={}ms, 총={}ms",
+                t1 - t0, payments.size(), t3 - t2, incomes.size(), t4 - t3, t4 - t0);
+        var resp = GenericPageResponse.success(results, (long) results.size(), 1, results.size(), 0);
+        resp.setMessage(String.format("지급=%dms(%d건), 수입=%dms(%d건), 매핑=%dms, 총=%dms",
+                t1 - t0, payments.size(), t3 - t2, incomes.size(), t4 - t3, t4 - t0));
+        return resp;
     }
 
     // ═══════════════════════════════════════════════════════════

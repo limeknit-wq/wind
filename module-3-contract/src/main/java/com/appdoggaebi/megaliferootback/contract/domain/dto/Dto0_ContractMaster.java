@@ -331,6 +331,7 @@ public class Dto0_ContractMaster {
         this.contractStatus = ga.getContractStatus();
         this.contractDetailStatus = ga.getContractDetailStatus();
         this.originalPremium = ga.getPaidPremium() != null ? ga.getPaidPremium().longValue() : null;
+        this.firstPremium = this.originalPremium; // GA: 납입보험료 = 초회보험료 (보종별 집계용)
         this.actualPremium = ga.getAmount();
         this.convertedP1stYear = ga.getConvertedPremium() != null ? ga.getConvertedPremium().longValue() : null;
         this.convertedP2ndYear = ga.getConvertedPremium2() != null ? ga.getConvertedPremium2().longValue() : null;

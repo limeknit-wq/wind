@@ -191,38 +191,59 @@ public class StatsService {
     /**
      * 사업단 모드: 계약마스터_GA 원본 테이블 조회 (GA_2V 뷰 대신 — 5개 JOIN 제거로 성능 개선)
      */
-    public List<Dto0_ContractMaster> searchGaContracts(
+    public ResponseContractMasterPage searchGaContracts(
             String insuranceCompanyCode,
+            String policyNumber,
             String contractDateFrom, String contractDateTo,
-            String employeeCode, String contractType,
-            String paymentMethod, String storeCode) {
+            String contractStatus,
+            String contractorName, String insuredName,
+            String recruitEmployeeCode, String collectionEmployeeCode,
+            String contractType, String insuranceTypeCode, String productGroup,
+            String paymentMethod,
+            String storeCode,
+            String managementMode) {
 
-        long t0 = System.currentTimeMillis();
+        ResponseContractMasterPage response = new ResponseContractMasterPage();
+        try {
+            long t0 = System.currentTimeMillis();
 
-        Set<String> orgStoreCodes = getOrgStoreCodes(storeCode);
-        String latestMonth = closingDataCacheService.getLatestMonth();
-        String managementMode = "1"; // 수금사원 기준
+            Set<String> orgStoreCodes = getOrgStoreCodes(storeCode);
+            String latestMonth = closingDataCacheService.getLatestMonth();
+            String resolvedMode = (managementMode != null && !managementMode.isEmpty()) ? managementMode : "1";
+            String resolvedStatus = (contractStatus != null && !contractStatus.isEmpty()) ? contractStatus : "C01";
 
-        List<ContractMasterGa> gaResults = contractMasterGaQdslRepository.search(
-                insuranceCompanyCode, null,
-                contractDateFrom, contractDateTo,
-                "C01", null, null,  // contractStatus=C01(정상), contractor, insured
-                null,               // recruitEmployeeCode
-                employeeCode,       // collectionEmployeeCode
-                contractType, null, null, // insuranceTypeCode, productCategory
-                paymentMethod, managementMode,
-                orgStoreCodes, latestMonth, false);
+            List<ContractMasterGa> gaResults = contractMasterGaQdslRepository.search(
+                    insuranceCompanyCode, policyNumber,
+                    contractDateFrom, contractDateTo,
+                    resolvedStatus, contractorName, insuredName,
+                    recruitEmployeeCode, collectionEmployeeCode,
+                    contractType, insuranceTypeCode, productGroup,
+                    paymentMethod, resolvedMode,
+                    orgStoreCodes, latestMonth, false);
 
-        List<Dto0_ContractMaster> dtoList = gaResults.stream()
-                .map(Dto0_ContractMaster::new)
-                .collect(Collectors.toList());
+            List<Dto0_ContractMaster> dtoList = gaResults.stream()
+                    .map(Dto0_ContractMaster::new)
+                    .collect(Collectors.toList());
 
-        // 조직 정보 enrichment (사업단DATA = 모집사원 기준)
-        enrichDtoList(dtoList, contractDateFrom, true);
+            boolean useRecruitForOrg = "2".equals(resolvedMode);
+            enrichDtoList(dtoList, contractDateFrom, useRecruitForOrg);
 
-        long t1 = System.currentTimeMillis();
-        log.info("[PERF] searchGaContracts: {}ms, {}건", t1 - t0, dtoList.size());
-        return dtoList;
+            long t1 = System.currentTimeMillis();
+            log.info("[PERF] searchGaContracts: {}ms, {}건", t1 - t0, dtoList.size());
+
+            response.setResult(true);
+            response.setMessage("조회 성공");
+            response.setContent(dtoList);
+            response.setTotalElements(dtoList.size());
+            response.setTotalPages(1);
+            response.setSize(dtoList.size());
+            response.setCurrentPage(0);
+        } catch (Exception e) {
+            log.error("계약마스터_GA 목록 조회 실패", e);
+            response.setResult(false);
+            response.setMessage("조회 실패: " + e.getMessage());
+        }
+        return response;
     }
 
     // ========== Private helper methods ==========

@@ -124,6 +124,7 @@ public class ContractClosingService {
                 "정산", contractDateFrom, contractDateTo,
                 insuranceCompanyCode, insuranceTypeCode, contractType,
                 policyNumber, contractorName, insuredName,
+                recruitEmployeeCode, contractStatus,
                 orgStoreCodes, latestMonth);
 
         long s2 = System.currentTimeMillis();
