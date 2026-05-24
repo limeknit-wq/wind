@@ -13,6 +13,9 @@ import com.appdoggaebi.megaliferootback.commission.repository.CommissionDetailEm
 import com.appdoggaebi.megaliferootback.commission.repository.CommissionShareHolderQdslRepository;
 import com.appdoggaebi.megaliferootback.commission.repository.PayPaymentCommissionONameByItemQdslRepository;
 import com.appdoggaebi.megaliferootback.commission.repository.PayPaymentCommissionPolicyNumber2ByItemQdslRepository;
+import com.appdoggaebi.megaliferootback.commission.repository.TransferFundSummaryQdslRepository;
+import com.querydsl.core.Tuple;
+import static com.appdoggaebi.megaliferootback.commission.domain.entity.QPayPolicyNumberCommission.payPolicyNumberCommission;
 import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingEmployeeMaster;
 import com.appdoggaebi.megaliferootback.system.service.ClosingDataCacheService;
 import lombok.RequiredArgsConstructor;
@@ -39,6 +42,7 @@ public class CommissionPaymentService {
     private final PayPaymentCommissionPolicyNumber2ByItemQdslRepository payByPolicyRepository;
     private final CommissionDetailEmployeeQdslRepository commissionDetailEmployeeRepository;
     private final CommissionShareHolderQdslRepository commissionShareHolderRepository;
+    private final TransferFundSummaryQdslRepository transferFundSummaryRepository;
     private final ClosingDataCacheService closingDataCacheService;
     private final JdbcTemplate jdbcTemplate;
 
@@ -330,57 +334,6 @@ public class CommissionPaymentService {
         return result;
     }
 
-    /**
-     * 수수료건별리스트 - Response 래핑
-     */
-    public ResponseCommissionDetailEmployeePage findCommissionListResponse(
-            String performanceMonth, String headquartersCode,
-            String insuranceTypeCode, String insuranceCompanyCode,
-            String policyNumber, String employeeCode,
-            int page, int size) {
-        ResponseCommissionDetailEmployeePage response = new ResponseCommissionDetailEmployeePage();
-        try {
-            String effPolicy = StringUtils.hasText(policyNumber) ? policyNumber : null;
-            String effEmployee = StringUtils.hasText(employeeCode) ? employeeCode : null;
-
-            String effInsCompany = StringUtils.hasText(insuranceCompanyCode) ? insuranceCompanyCode : null;
-            String effInsType = StringUtils.hasText(insuranceTypeCode) ? insuranceTypeCode : null;
-
-            List<CommissionDetailEmployee> all = commissionDetailEmployeeRepository.search(
-                    performanceMonth, null,
-                    StringUtils.hasText(headquartersCode) ? headquartersCode : null,
-                    effEmployee, effInsCompany, effInsType, effPolicy,
-                    null, null);
-
-            // FC행 + 관리자OV 합치기
-            List<Dto1_CommissionDetailEmployee> dtos = mergeManagerOvIntoFcRows(all);
-
-            // 사원명/조직명/관리자명/수금사원/공유율/보험사구분 enrichment
-            enrichDetailEmployeeNames(dtos);
-            enrichManagerNames(dtos);
-            enrichCollectionEmployeeNames(dtos);
-            enrichInsurerType(dtos);
-            enrichShareRate(dtos);
-
-            int totalElements = dtos.size();
-            int totalPages = (int) Math.ceil((double) totalElements / size);
-            int fromIndex = Math.min(page * size, totalElements);
-            int toIndex = Math.min(fromIndex + size, totalElements);
-            response.setResult(true);
-            response.setMessage("조회 성공");
-            response.setContent(dtos.subList(fromIndex, toIndex));
-            response.setTotalElements(totalElements);
-            response.setTotalPages(totalPages);
-            response.setSize(size);
-            response.setCurrentPage(page);
-        } catch (Exception e) {
-            log.error("수수료건별리스트 조회 실패", e);
-            response.setResult(false);
-            response.setMessage(e.getMessage());
-        }
-        return response;
-    }
-
     private void enrichDetailEmployeeNames(List<Dto1_CommissionDetailEmployee> dtos) {
         if (dtos.isEmpty()) return;
         for (Dto1_CommissionDetailEmployee dto : dtos) {
@@ -476,5 +429,286 @@ public class CommissionPaymentService {
                 else if (pc.startsWith("ISR2")) dto.setInsurerType("손보");
             }
         }
+    }
+
+    // ═══════════════════════════════════════════════════
+    // 수수료건별리스트 (표준 + 수금조직)
+    // SP: P_Pay_증권번호별수수료 / P_Pay_증권번호별수수료_표준_조직
+    // ═══════════════════════════════════════════════════
+
+    /**
+     * 수수료건별리스트 조회 — SP 로직 일치:
+     * 1. 구분 필터 3-way (정상/예외/시책제외)
+     * 2. 수금조직 모드: 수금사원코드 기준 조직필터
+     * 3. 예외/전체: Pay_수수료_예외처리2 UNION
+     */
+    public Map<String, Object> searchCommissionList(
+            String performanceMonth, String effectiveHq,
+            String insuranceTypeCode, String insuranceCompanyCode,
+            String policyNumber, String employeeCode,
+            String commissionName, String managementMode) {
+
+        Map<String, Object> response = new LinkedHashMap<>();
+        boolean isCollection = "collection".equals(managementMode);
+
+        // SP 로직: 수수료 테이블의 조직코드 컬럼으로 직접 WHERE
+        // 점포레벨에 따라 해당 컬럼만 eq, 하위 레벨은 필터 안 걸어서 전부 포함
+        //   예: 씨제이2본부(레벨2) 선택 → 지사코드='0000000037' 만 걸고 지점/센터/팀은 전체
+        String buCode = null;
+        String orgStoreCode = null;
+        String orgStoreLevel = null;
+        if (effectiveHq != null && !effectiveHq.isBlank()) {
+            var storeMap = closingDataCacheService.getStoreMap();
+            var selectedStore = storeMap.get(effectiveHq);
+            if (selectedStore != null) {
+                orgStoreLevel = selectedStore.getStore(); // 점포레벨: "1","2","4","5","6"
+            }
+            // 사업단(레벨1) 탐색
+            String current = effectiveHq;
+            for (int depth = 0; depth < 10; depth++) {
+                var info = storeMap.get(current);
+                if (info == null) break;
+                if ("1".equals(info.getStore())) { buCode = current; break; }
+                current = info.getDirectStoreCode();
+                if (current == null || current.isBlank()) break;
+            }
+            // 사업단보다 하위 조직 선택 시 → 해당 레벨 컬럼으로 직접 필터
+            if (buCode != null && !buCode.equals(effectiveHq)) {
+                orgStoreCode = effectiveHq;
+            }
+        }
+
+        try {
+            long t0 = System.currentTimeMillis();
+            var q = payPolicyNumberCommission;
+
+            // DB 조회 — 표준: 모집 조직코드, 수금조직: 수금 조직코드로 필터
+            List<Tuple> tuples = transferFundSummaryRepository.searchTuples(
+                    performanceMonth, buCode, orgStoreCode, orgStoreLevel,
+                    null, insuranceTypeCode, insuranceCompanyCode,
+                    policyNumber, employeeCode, commissionName, isCollection);
+
+            // enrichment
+            Map<String, String> insurerNameMap = closingDataCacheService.getInsurerNameMap();
+            Set<String> missingProductKeys = new LinkedHashSet<>();
+            for (var t : tuples) {
+                String prodName = t.get(q.productName); String partner = t.get(q.partnerCompany); String pn = t.get(q.policyNumber);
+                if ((prodName == null || prodName.isBlank()) && partner != null && pn != null) missingProductKeys.add(partner + "|" + pn);
+            }
+            Map<String, String> productNameMap = missingProductKeys.isEmpty() ? Map.of() : transferFundSummaryRepository.findProductNamesByPolicyKeys(missingProductKeys);
+
+            var empMap = closingDataCacheService.getEmployeeMap();
+            List<Map<String, Object>> rows = new ArrayList<>(tuples.size());
+            for (var t : tuples) {
+                rows.add(buildRow(t, q, empMap, insurerNameMap, productNameMap, isCollection));
+            }
+
+            // SP: 구분='예외' or '전체' → Pay_수수료_예외처리2 (예외처리구분='수입') UNION
+            if ("예외".equals(commissionName) || "전체".equals(commissionName) || commissionName == null || commissionName.isBlank()) {
+                List<Map<String, Object>> exceptionRows = findException2Rows(performanceMonth, buCode, employeeCode, insuranceCompanyCode, policyNumber, isCollection);
+                rows.addAll(exceptionRows);
+            }
+
+            // SP GROUP BY 재현 (23키): 생보+손보비장기만, 손보장기는 raw
+            rows = mergeBySpGroupBy(rows);
+
+            log.info("[수수료건별리스트] {}ms, {}건", System.currentTimeMillis() - t0, rows.size());
+            response.put("result", true); response.put("message", "조회 성공"); response.put("content", rows); response.put("totalElements", rows.size());
+        } catch (Exception e) {
+            log.error("[수수료건별리스트] error", e);
+            response.put("result", false); response.put("message", e.getMessage()); response.put("content", List.of()); response.put("totalElements", 0);
+        }
+        return response;
+    }
+
+    private Map<String, Object> buildRow(Tuple t,
+            com.appdoggaebi.megaliferootback.commission.domain.entity.QPayPolicyNumberCommission q,
+            Map<String, SyClosingEmployeeMaster> empMap,
+            Map<String, String> insurerNameMap,
+            Map<String, String> productNameMap,
+            boolean isCollection) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        String empCode = t.get(q.employeeCode);
+        var emp = empMap.get(empCode);
+        m.put("employeeCode", empCode);
+        m.put("employeeName", emp != null ? emp.getEmployeeName() : empCode);
+        m.put("headquartersName", emp != null ? emp.getBusinessUnitName() : "");
+        m.put("branchName", emp != null ? emp.getHeadquartersName() : "");
+        m.put("subBranchName", emp != null ? emp.getSubBranchName() : "");
+        m.put("centerName", emp != null ? emp.getName() : "");
+        m.put("teamName", emp != null ? emp.getTeamName() : "");
+        m.put("policyNumber", t.get(q.policyNumber));
+        m.put("productInsuranceType", t.get(q.productType));
+        String productName = t.get(q.productName); String pc = t.get(q.partnerCompany); String pn = t.get(q.policyNumber);
+        if ((productName == null || productName.isBlank()) && pc != null && pn != null) productName = productNameMap.get(pc + "|" + pn);
+        m.put("productName", productName != null ? productName : "");
+        m.put("contractDate", t.get(q.contractDate));
+        m.put("partnerCompanyName", pc != null ? insurerNameMap.getOrDefault(pc, pc) : "");
+        m.put("contractor", t.get(q.contractorName)); m.put("paymentMethod", t.get(q.paymentMethod));
+        m.put("installment", t.get(q.paymentInstallment)); m.put("productCategory", t.get(q.category));
+        m.put("vehicleNumber", t.get(q.vehicleNumber)); m.put("detailType", t.get(q.detailType));
+        m.put("lastPaymentDate", t.get(q.lastPaymentDate)); m.put("contractStatus", t.get(q.status));
+        m.put("paidPremium", t.get(q.premium)); m.put("convertedPremium", t.get(q.convertedPremium));
+        m.put("oaConversion", t.get(q.oaConversion));
+        m.put("recruitCommission", t.get(q.firstCommission)); m.put("oaCommission", 0L);
+        m.put("maintenanceCommission", t.get(q.maintenanceCommission));
+        m.put("refundCommission", t.get(q.refundCommission)); m.put("otherCommission", t.get(q.otherCommission));
+        long total = toLong(t.get(q.firstCommission)) + toLong(t.get(q.maintenanceCommission)) + toLong(t.get(q.refundCommission)) + toLong(t.get(q.otherCommission));
+        m.put("totalCommission", total); m.put("totalExcludeOA", total);
+        m.put("collectionCommission", t.get(q.collectionCommission));
+        m.put("autoProportional", t.get(q.autoProportionalCommission)); m.put("autoPerformance", t.get(q.autoPerformanceCommission));
+        m.put("partnerType", pc != null && pc.startsWith("ISR1") ? "생보" : pc != null && pc.startsWith("ISR2") ? "손보" : "");
+        m.put("insuranceType", t.get(q.insuranceType));
+        if (isCollection) {
+            String collEmpCode = t.get(q.collectionEmployeeCode); var collEmp = empMap.get(collEmpCode);
+            m.put("collectionEmployeeCode", collEmpCode);
+            m.put("collectionEmployeeName", collEmp != null ? collEmp.getEmployeeName() : collEmpCode != null ? collEmpCode : "");
+            m.put("collectionHeadquartersName", collEmp != null ? collEmp.getBusinessUnitName() : "");
+            m.put("collectionBranchName", collEmp != null ? collEmp.getHeadquartersName() : "");
+            m.put("collectionSubBranchName", collEmp != null ? collEmp.getSubBranchName() : "");
+            m.put("collectionCenterName", collEmp != null ? collEmp.getName() : "");
+            m.put("collectionTeamName", collEmp != null ? collEmp.getTeamName() : "");
+        }
+        return m;
+    }
+
+    /**
+     * Pay_수수료_예외처리2에서 예외처리구분='수입' 건 조회 — SP UNION 로직
+     */
+    private List<Map<String, Object>> findException2Rows(
+            String performanceMonth, String buCode, String employeeCode,
+            String insuranceCompanyCode, String policyNumber, boolean isCollection) {
+        String sql = "SELECT 수금사원, 지급_공제항목, 지급액, 공제액, 증권번호, 보험사코드, 보험사명, 본부코드 " +
+                "FROM Pay_수수료_예외처리2 WITH(NOLOCK) " +
+                "WHERE 업적년월 = ? AND 예외처리구분 = '수입'";
+        List<Object> params = new ArrayList<>();
+        params.add(performanceMonth);
+        if (buCode != null && !buCode.isBlank()) { sql += " AND 본부코드 = ?"; params.add(buCode); }
+        if (employeeCode != null && !employeeCode.isBlank()) { sql += " AND 수금사원 LIKE ?"; params.add(employeeCode + "%"); }
+        if (insuranceCompanyCode != null && !insuranceCompanyCode.isBlank()) { sql += " AND 보험사코드 = ?"; params.add(insuranceCompanyCode); }
+        if (policyNumber != null && !policyNumber.isBlank()) { sql += " AND 증권번호 = ?"; params.add(policyNumber); }
+
+        var empMap = closingDataCacheService.getEmployeeMap();
+        List<Map<String, Object>> rows = new ArrayList<>();
+        jdbcTemplate.query(sql, params.toArray(), rs -> {
+            Map<String, Object> m = new LinkedHashMap<>();
+            String empCode = rs.getString("수금사원");
+            var emp = empMap.get(empCode);
+            m.put("employeeCode", empCode);
+            m.put("employeeName", emp != null ? emp.getEmployeeName() : empCode);
+            m.put("headquartersName", emp != null ? emp.getBusinessUnitName() : "");
+            m.put("branchName", emp != null ? emp.getHeadquartersName() : "");
+            m.put("subBranchName", emp != null ? emp.getSubBranchName() : "");
+            m.put("centerName", emp != null ? emp.getName() : "");
+            m.put("teamName", emp != null ? emp.getTeamName() : "");
+            m.put("policyNumber", rs.getString("증권번호"));
+            m.put("productCategory", "예외");
+            m.put("detailType", rs.getString("지급_공제항목"));
+            m.put("partnerCompanyName", rs.getString("보험사명"));
+            m.put("recruitCommission", rs.getLong("지급액"));
+            m.put("refundCommission", rs.getLong("공제액"));
+            long total = rs.getLong("지급액") + rs.getLong("공제액");
+            m.put("totalCommission", total); m.put("totalExcludeOA", total);
+            m.put("partnerType", "");
+            if (isCollection) {
+                m.put("collectionEmployeeCode", empCode);
+                m.put("collectionEmployeeName", emp != null ? emp.getEmployeeName() : "");
+                m.put("collectionHeadquartersName", emp != null ? emp.getBusinessUnitName() : "");
+                m.put("collectionBranchName", emp != null ? emp.getHeadquartersName() : "");
+                m.put("collectionSubBranchName", emp != null ? emp.getSubBranchName() : "");
+                m.put("collectionCenterName", emp != null ? emp.getName() : "");
+                m.put("collectionTeamName", emp != null ? emp.getTeamName() : "");
+            }
+            rows.add(m);
+        });
+        return rows;
+    }
+
+    /**
+     * SP GROUP BY 재현:
+     * - 생보 + 손보(비장기): 동일 키(사원+증번+상세구분+납입회차+상태+보험료)로 합산 (수수료=SUM, 보험료=MAX)
+     * - 손보(장기): raw rows 그대로 (SP "2. 손보[장기] : 원장 그대로 저장")
+     */
+    /**
+     * SP P_Pay_증권번호별수수료 GROUP BY 정확 재현.
+     * - 생보 + 손보(비장기): 23개 키로 GROUP BY, 수수료=SUM, 보험료=MAX
+     * - 손보(장기): raw rows 그대로
+     *
+     * SP GROUP BY 키 (L129-130):
+     * 수령사원코드, 수령사원명, 본부명, 지사명, 지점명, 센터명, 팀명,
+     * 증권번호, 상품구분, 상품명, 계약일자, 제휴사명, 계약자명, 납입방법, 납입회차,
+     * 최종납입일, 구분, 상세구분, 상태, 차량번호, 환산보험료, 제휴사구분, 보종
+     */
+    private List<Map<String, Object>> mergeBySpGroupBy(List<Map<String, Object>> rows) {
+        List<Map<String, Object>> result = new ArrayList<>();
+        Map<String, Map<String, Object>> mergeMap = new LinkedHashMap<>();
+        String[] sumKeys = {"recruitCommission", "oaCommission", "maintenanceCommission", "refundCommission",
+                "otherCommission", "totalCommission", "totalExcludeOA", "collectionCommission",
+                "autoProportional", "autoPerformance"};
+        String[] maxKeys = {"paidPremium", "convertedPremium", "oaConversion"};
+
+        for (Map<String, Object> row : rows) {
+            String partnerType = str(row, "partnerType");
+            String prod = str(row, "productInsuranceType");
+
+            // SP: 손보(장기) → raw 그대로
+            if ("손보".equals(partnerType) && "장기".equals(prod)) {
+                result.add(row);
+                continue;
+            }
+
+            // SP GROUP BY 23개 키 재현
+            // 사원명/조직명은 enrichment 결과라 동일 사원이면 같으므로 생략 가능
+            String key = str(row, "employeeCode")           // 수령사원코드
+                    + "\t" + str(row, "employeeName")        // 수령사원명
+                    + "\t" + str(row, "headquartersName")    // 본부명(=사업단명)
+                    + "\t" + str(row, "branchName")          // 지사명(=본부명)
+                    + "\t" + str(row, "subBranchName")       // 지점명
+                    + "\t" + str(row, "centerName")          // 센터명
+                    + "\t" + str(row, "teamName")            // 팀명
+                    + "\t" + str(row, "policyNumber")        // 증권번호
+                    + "\t" + str(row, "productInsuranceType")// 상품구분
+                    + "\t" + str(row, "productName")         // 상품명
+                    + "\t" + str(row, "contractDate")        // 계약일자
+                    + "\t" + str(row, "partnerCompanyName")  // 제휴사명
+                    + "\t" + str(row, "contractor")          // 계약자명
+                    + "\t" + str(row, "paymentMethod")       // 납입방법
+                    + "\t" + str(row, "installment")         // 납입회차
+                    + "\t" + str(row, "lastPaymentDate")     // 최종납입일
+                    + "\t" + str(row, "productCategory")     // 구분
+                    + "\t" + str(row, "detailType")          // 상세구분
+                    + "\t" + str(row, "contractStatus")      // 상태
+                    + "\t" + str(row, "vehicleNumber")       // 차량번호
+                    + "\t" + toLong(row.get("convertedPremium")) // 환산보험료
+                    + "\t" + str(row, "partnerType")         // 제휴사구분
+                    + "\t" + str(row, "insuranceType");      // 보종
+
+            if (mergeMap.containsKey(key)) {
+                Map<String, Object> existing = mergeMap.get(key);
+                for (String k : sumKeys) {
+                    existing.put(k, toLong(existing.get(k)) + toLong(row.get(k)));
+                }
+                for (String k : maxKeys) {
+                    long ev = toLong(existing.get(k));
+                    long rv = toLong(row.get(k));
+                    if (rv > ev) existing.put(k, rv);
+                }
+            } else {
+                mergeMap.put(key, new LinkedHashMap<>(row));
+            }
+        }
+        result.addAll(mergeMap.values());
+        return result;
+    }
+
+    private static long toLong(Object v) {
+        if (v == null) return 0L;
+        if (v instanceof Number) return ((Number) v).longValue();
+        try { return Long.parseLong(v.toString()); } catch (Exception e) { return 0L; }
+    }
+
+    private String str(Map<String, Object> m, String key) {
+        Object v = m.get(key);
+        return v != null ? v.toString() : "";
     }
 }

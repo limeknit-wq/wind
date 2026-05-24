@@ -64,7 +64,7 @@ public class TransferFundSummaryQdslRepository {
             String commissionName) {
 
         return queryFactory.selectFrom(payPolicyNumberCommission)
-                .where(buildWhere(performanceMonth, headquartersCode, orgStoreCode,
+                .where(buildWhere(performanceMonth, headquartersCode, orgStoreCode, null,
                         partnerCompany, insuranceTypeCode, insuranceCompanyCode, policyNumber, employeeCode,
                         commissionName))
                 .orderBy(payPolicyNumberCommission.employeeCode.asc(), payPolicyNumberCommission.policyNumber.asc())
@@ -72,16 +72,18 @@ public class TransferFundSummaryQdslRepository {
     }
 
     /**
-     * 수수료건별리스트용 Tuple 프로젝션 — Entity 하이드레이션 없이 필요 컬럼만 SELECT.
+     * 수수료건별리스트용 Tuple 프로젝션 — raw rows 반환.
+     * SP GROUP BY는 키 23개라 실질 합산 거의 없음 (162,493→162,491 = 2건만 합산).
+     * 서비스에서 mergeBySpGroupBy로 후처리.
      */
     public List<Tuple> searchTuples(
             String performanceMonth,
             String headquartersCode,
-            String orgStoreCode,
+            String orgStoreCode, String orgStoreLevel,
             String partnerCompany,
             String insuranceTypeCode, String insuranceCompanyCode,
             String policyNumber, String employeeCode,
-            String commissionName) {
+            String commissionName, boolean isCollection) {
 
         var q = payPolicyNumberCommission;
         return queryFactory
@@ -93,9 +95,9 @@ public class TransferFundSummaryQdslRepository {
                         q.collectionCommission, q.autoProportionalCommission, q.autoPerformanceCommission,
                         q.insuranceType, q.collectionEmployeeCode, q.collectionHeadquartersCode)
                 .from(q)
-                .where(buildWhere(performanceMonth, headquartersCode, orgStoreCode,
+                .where(buildWhere(performanceMonth, headquartersCode, orgStoreCode, orgStoreLevel,
                         partnerCompany, insuranceTypeCode, insuranceCompanyCode, policyNumber, employeeCode,
-                        commissionName))
+                        commissionName, isCollection))
                 .orderBy(q.employeeCode.asc(), q.policyNumber.asc())
                 .fetch();
     }
@@ -103,20 +105,38 @@ public class TransferFundSummaryQdslRepository {
     /** 공통 WHERE 절 빌더 */
     private BooleanBuilder buildWhere(
             String performanceMonth, String headquartersCode,
-            String orgStoreCode,
+            String orgStoreCode, String orgStoreLevel,
             String partnerCompany, String insuranceTypeCode, String insuranceCompanyCode,
             String policyNumber, String employeeCode,
-            String commissionName) {
+            String commissionName, boolean isCollection) {
         return new BooleanBuilder()
                 .and(payPolicyNumberCommission.performanceMonth.eq(performanceMonth))
-                .and(checkHeadquartersCode(headquartersCode))
-                .and(orgFilter(orgStoreCode))
+                .and(isCollection ? checkCollectionHeadquartersCode(headquartersCode) : checkHeadquartersCode(headquartersCode))
+                .and(orgFilter(orgStoreCode, orgStoreLevel, isCollection))
                 .and(checkPartnerCompany(partnerCompany))
                 .and(checkInsuranceCompanyCode(insuranceCompanyCode))
                 .and(checkInsuranceType(insuranceCompanyCode, insuranceTypeCode))
                 .and(checkPolicyNumber(policyNumber))
                 .and(checkEmployeeCode(employeeCode))
                 .and(checkCommissionName(commissionName));
+    }
+
+    /** 기존 호환: isCollection 없는 버전 */
+    private BooleanBuilder buildWhere(
+            String performanceMonth, String headquartersCode,
+            String orgStoreCode, String orgStoreLevel,
+            String partnerCompany, String insuranceTypeCode, String insuranceCompanyCode,
+            String policyNumber, String employeeCode,
+            String commissionName) {
+        return buildWhere(performanceMonth, headquartersCode, orgStoreCode, orgStoreLevel,
+                partnerCompany, insuranceTypeCode, insuranceCompanyCode, policyNumber, employeeCode,
+                commissionName, false);
+    }
+
+    /** 수금본부코드 매칭 */
+    private BooleanExpression checkCollectionHeadquartersCode(String headquartersCode) {
+        return (headquartersCode != null && !headquartersCode.isBlank())
+                ? payPolicyNumberCommission.collectionHeadquartersCode.eq(headquartersCode) : null;
     }
 
     /**
@@ -155,7 +175,8 @@ public class TransferFundSummaryQdslRepository {
     }
 
     /**
-     * ① 수입수수료 = SUM(초회수수료 + 유지수수료) FROM Pay_증권번호별수수료
+     * ① 수입수수료 = SUM(초회수수료 + 유지수수료) FROM Pay_증권번호별수수료 WHERE 구분='정상'
+     * SP: P_시재표_당기순이익계산_이전자금 — "and 구분 = '정상'"
      */
     public long sumIncomeCommission(String performanceMonth, String storeCode) {
         NumberExpression<Long> sum = payPolicyNumberCommission.firstCommission.coalesce(0L)
@@ -165,6 +186,7 @@ public class TransferFundSummaryQdslRepository {
                 .select(sum.sum())
                 .from(payPolicyNumberCommission)
                 .where(payPolicyNumberCommission.performanceMonth.eq(performanceMonth),
+                        payPolicyNumberCommission.category.eq("정상"),
                         checkHeadquartersCode(storeCode))
                 .fetchOne();
         return result != null ? result : 0L;
@@ -175,63 +197,70 @@ public class TransferFundSummaryQdslRepository {
     // ═══════════════════════════════════════════════════
 
     /**
-     * Pay_수수료_예외처리2 통합 집계 (②③⑧⑩을 CASE WHEN 단일 쿼리로)
-     * 기존 4회 DB 라운드트립 → 1회로 통합
+     * Pay_수수료_예외처리2 통합 집계 (②③⑥⑧⑩을 CASE WHEN 단일 쿼리로)
+     * SP: P_시재표_당기순이익계산_이전자금 기준
      *
-     * @return long[7]: {r2_pay, r2_ded, r3_pay, r3_ded, r8, r10_pay, r10_ded}
+     * @return long[8]: {r2_pay, r2_ded, r3_pay, r3_ded, r6_sum, r8, r10_pay, r10_ded}
      */
     public long[] sumAllExceptionAmounts(String performanceMonth, String storeCode) {
         var q = payCommissionException2;
 
-        // ② 분담금 반영: 분담금반영여부='Y'
+        // ② 분담금 반영: 분담금반영여부='Y' AND 과표여부='Y' (SP 정합)
         var r2Pay = new com.querydsl.core.types.dsl.CaseBuilder()
-                .when(q.contributionReflectionYn.eq("Y")).then(q.paymentAmount.coalesce(0L))
-                .otherwise(0L).sum();
-        var r2Ded = new com.querydsl.core.types.dsl.CaseBuilder()
-                .when(q.contributionReflectionYn.eq("Y")).then(q.deductionAmount.coalesce(0L))
-                .otherwise(0L).sum();
-
-        // ③ 분담금 미반영: 예외처리구분='지급' AND 과표여부='Y' AND 분담금반영여부 IS NOT NULL AND !='Y'
-        var r3Pay = new com.querydsl.core.types.dsl.CaseBuilder()
-                .when(q.exceptionType.eq("지급")
-                        .and(q.taxBaseYn.eq("Y"))
-                        .and(q.contributionReflectionYn.isNotNull())
-                        .and(q.contributionReflectionYn.ne("Y")))
+                .when(q.contributionReflectionYn.eq("Y").and(q.taxBaseYn.eq("Y")))
                 .then(q.paymentAmount.coalesce(0L))
                 .otherwise(0L).sum();
-        var r3Ded = new com.querydsl.core.types.dsl.CaseBuilder()
-                .when(q.exceptionType.eq("지급")
-                        .and(q.taxBaseYn.eq("Y"))
-                        .and(q.contributionReflectionYn.isNotNull())
-                        .and(q.contributionReflectionYn.ne("Y")))
+        var r2Ded = new com.querydsl.core.types.dsl.CaseBuilder()
+                .when(q.contributionReflectionYn.eq("Y").and(q.taxBaseYn.eq("Y")))
                 .then(q.deductionAmount.coalesce(0L))
                 .otherwise(0L).sum();
 
-        // ⑧ (기)지급정산금: 기지급공제여부='Y'
-        var r8 = new com.querydsl.core.types.dsl.CaseBuilder()
-                .when(q.previousPaymentDeductionYn.eq("Y")).then(q.paymentAmount.coalesce(0L))
+        // ③ 분담금 미반영: 분담금반영여부 NOT IN ('Y') AND 과표여부='Y' (SP 정합)
+        var r3Pay = new com.querydsl.core.types.dsl.CaseBuilder()
+                .when(q.contributionReflectionYn.ne("Y")
+                        .and(q.taxBaseYn.eq("Y")))
+                .then(q.paymentAmount.coalesce(0L))
+                .otherwise(0L).sum();
+        var r3Ded = new com.querydsl.core.types.dsl.CaseBuilder()
+                .when(q.contributionReflectionYn.ne("Y")
+                        .and(q.taxBaseYn.eq("Y")))
+                .then(q.deductionAmount.coalesce(0L))
                 .otherwise(0L).sum();
 
-        // ⑩ 세후공제액: 예외처리구분='지급' AND 과표여부='N'
+        // ⑥ (기)공제세액 대상 지급액합계: 기지급공제여부='Y' AND 과표여부='Y' AND 원천세공제여부='Y' (SP 정합)
+        var r6Sum = new com.querydsl.core.types.dsl.CaseBuilder()
+                .when(q.previousPaymentDeductionYn.eq("Y")
+                        .and(q.taxBaseYn.eq("Y"))
+                        .and(q.withholdingTaxDeductionYn.eq("Y")))
+                .then(q.paymentAmount.coalesce(0L))
+                .otherwise(0L).sum();
+
+        // ⑧ (기)지급정산금: 기지급공제여부='Y' AND 과표여부='Y' (SP 정합)
+        var r8 = new com.querydsl.core.types.dsl.CaseBuilder()
+                .when(q.previousPaymentDeductionYn.eq("Y").and(q.taxBaseYn.eq("Y")))
+                .then(q.paymentAmount.coalesce(0L))
+                .otherwise(0L).sum();
+
+        // ⑩ 세후공제액: 과표여부 NOT IN ('Y') (SP 정합 — 과표여부가 'N', NULL, 빈값 모두 포함)
         var r10Pay = new com.querydsl.core.types.dsl.CaseBuilder()
-                .when(q.exceptionType.eq("지급").and(q.taxBaseYn.eq("N")))
+                .when(q.taxBaseYn.ne("Y"))
                 .then(q.paymentAmount.coalesce(0L))
                 .otherwise(0L).sum();
         var r10Ded = new com.querydsl.core.types.dsl.CaseBuilder()
-                .when(q.exceptionType.eq("지급").and(q.taxBaseYn.eq("N")))
+                .when(q.taxBaseYn.ne("Y"))
                 .then(q.deductionAmount.coalesce(0L))
                 .otherwise(0L).sum();
 
         Tuple result = queryFactory
-                .select(r2Pay, r2Ded, r3Pay, r3Ded, r8, r10Pay, r10Ded)
+                .select(r2Pay, r2Ded, r3Pay, r3Ded, r6Sum, r8, r10Pay, r10Ded)
                 .from(q)
                 .where(q.performanceMonth.eq(performanceMonth),
                         q.headquartersCode.eq(storeCode))
                 .fetchOne();
 
-        if (result == null) return new long[]{0L, 0L, 0L, 0L, 0L, 0L, 0L};
-        long[] out = new long[7];
-        for (int i = 0; i < 7; i++) {
+        if (result == null) return new long[]{0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L};
+        long[] out = new long[8];
+        for (int i = 0; i < 8; i++) {
             Long v = result.get(i, Long.class);
             out[i] = v != null ? v : 0L;
         }
@@ -383,15 +412,57 @@ public class TransferFundSummaryQdslRepository {
                 ? payPolicyNumberCommission.partnerCompany.eq(partnerCompany) : null;
     }
 
-    /** 조직필터: 테이블 자체 조직코드 5레벨 중 하나 eq (BFS/서브쿼리 불필요) */
-    private BooleanExpression orgFilter(String orgStoreCode) {
+    /**
+     * 조직필터: 수수료 테이블의 조직코드 컬럼으로 직접 필터.
+     * SP 로직: 선택한 레벨의 컬럼만 eq, 하위 레벨은 필터 안 걸어서 전부 포함.
+     *
+     * 표준 모드 → 모집 조직코드 (본부코드/지사코드/지점코드/센터코드/팀코드)
+     * 수금 모드 → 수금 조직코드 (수금본부코드/수금지사코드/수금지점코드/수금센터코드/수금팀코드)
+     */
+    public BooleanExpression orgFilter(String orgStoreCode, String storeLevel, boolean isCollection) {
         if (orgStoreCode == null || orgStoreCode.isBlank()) return null;
         var q = payPolicyNumberCommission;
-        return q.headquartersCode.eq(orgStoreCode)
-                .or(q.branchCode.eq(orgStoreCode))
-                .or(q.subBranchCode.eq(orgStoreCode))
-                .or(q.centerCode.eq(orgStoreCode))
-                .or(q.teamCode.eq(orgStoreCode));
+        if (storeLevel == null) storeLevel = "";
+
+        if (isCollection) {
+            switch (storeLevel) {
+                case "1": return q.collectionHeadquartersCode.eq(orgStoreCode);
+                case "2": return q.collectionBranchCode.eq(orgStoreCode);
+                case "4": return q.collectionSubBranchCode.eq(orgStoreCode);
+                case "5": return q.collectionCenterCode.eq(orgStoreCode);
+                case "6": return q.collectionTeamCode.eq(orgStoreCode);
+                default:
+                    return q.collectionHeadquartersCode.eq(orgStoreCode)
+                        .or(q.collectionBranchCode.eq(orgStoreCode))
+                        .or(q.collectionSubBranchCode.eq(orgStoreCode))
+                        .or(q.collectionCenterCode.eq(orgStoreCode))
+                        .or(q.collectionTeamCode.eq(orgStoreCode));
+            }
+        } else {
+            switch (storeLevel) {
+                case "1": return q.headquartersCode.eq(orgStoreCode);
+                case "2": return q.branchCode.eq(orgStoreCode);
+                case "4": return q.subBranchCode.eq(orgStoreCode);
+                case "5": return q.centerCode.eq(orgStoreCode);
+                case "6": return q.teamCode.eq(orgStoreCode);
+                default:
+                    return q.headquartersCode.eq(orgStoreCode)
+                        .or(q.branchCode.eq(orgStoreCode))
+                        .or(q.subBranchCode.eq(orgStoreCode))
+                        .or(q.centerCode.eq(orgStoreCode))
+                        .or(q.teamCode.eq(orgStoreCode));
+            }
+        }
+    }
+
+    /** 기존 호환: 모집 모드 기본 */
+    private BooleanExpression orgFilter(String orgStoreCode, String storeLevel) {
+        return orgFilter(orgStoreCode, storeLevel, false);
+    }
+
+    /** 기존 호환: 레벨 없이 호출 시 5레벨 OR 폴백 */
+    private BooleanExpression orgFilter(String orgStoreCode) {
+        return orgFilter(orgStoreCode, null, false);
     }
 
     /** 보험사코드 정확 매칭 (수수료건별리스트용 insuranceCompanyCode) */
@@ -417,16 +488,41 @@ public class TransferFundSummaryQdslRepository {
                 ? payPolicyNumberCommission.policyNumber.eq(policyNumber) : null;
     }
 
-    /** 사원코드 또는 수금사원코드 매칭 */
+    /**
+     * 사원코드 필터 — SP: 수령사원코드 LIKE @사원코드+'%'
+     * 모집(수령)사원코드 OR 수금사원코드 prefix match
+     */
     private BooleanExpression checkEmployeeCode(String employeeCode) {
         if (employeeCode == null || employeeCode.isBlank()) return null;
-        return payPolicyNumberCommission.employeeCode.eq(employeeCode)
-                .or(payPolicyNumberCommission.collectionEmployeeCode.eq(employeeCode));
+        return payPolicyNumberCommission.employeeCode.startsWith(employeeCode)
+                .or(payPolicyNumberCommission.collectionEmployeeCode.startsWith(employeeCode));
     }
 
-    /** 조회구분(구분) 필터: 정상/예외/시책제외 — "전체"이면 필터 없음 */
-    private BooleanExpression checkCommissionName(String commissionName) {
+    /**
+     * 조회구분(구분) 필터 — SP P_Pay_증권번호별수수료 로직 일치:
+     *   정상: 구분 LIKE '정상%'
+     *   예외: 구분 <> '정상' (Pay_증권번호별수수료에서만, 예외처리2 UNION은 Controller에서)
+     *   시책제외: 구분 NOT IN ('비과표') AND 상태 <> '시책'
+     *   전체: 필터 없음
+     */
+    private BooleanBuilder checkCommissionName(String commissionName) {
         if (commissionName == null || commissionName.isBlank() || "전체".equals(commissionName)) return null;
-        return payPolicyNumberCommission.category.eq(commissionName);
+        BooleanBuilder b = new BooleanBuilder();
+        switch (commissionName) {
+            case "정상":
+                b.and(payPolicyNumberCommission.category.startsWith("정상"));
+                break;
+            case "예외":
+                b.and(payPolicyNumberCommission.category.ne("정상"));
+                break;
+            case "시책제외":
+                b.and(payPolicyNumberCommission.category.notIn("비과표"));
+                b.and(payPolicyNumberCommission.status.ne("시책"));
+                break;
+            default:
+                b.and(payPolicyNumberCommission.category.eq(commissionName));
+                break;
+        }
+        return b;
     }
 }

@@ -1,8 +1,10 @@
 package com.appdoggaebi.megaliferootback.system.controller;
 
 import com.appdoggaebi.megaliferootback.common.domain.response.GenericPageResponse;
+import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingEmployeeMaster;
 import com.appdoggaebi.megaliferootback.system.repository.SyBusinessDBBManagementRepository;
 import com.appdoggaebi.megaliferootback.system.repository.SyClosingStoreMasterQdslRepository;
+import com.appdoggaebi.megaliferootback.system.service.ClosingDataCacheService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
@@ -18,6 +20,7 @@ public class SystemGenericController {
 
     private final SyBusinessDBBManagementRepository buPasswordRepository;
     private final SyClosingStoreMasterQdslRepository closingStoreMasterRepository;
+    private final ClosingDataCacheService closingDataCacheService;
 
     @GetMapping("/bu-password")
     public GenericPageResponse getBuPassword(
@@ -57,5 +60,41 @@ public class SystemGenericController {
             return m;
         }).collect(Collectors.toList());
         return GenericPageResponse.success(result, (long) result.size(), 1, result.size(), 0);
+    }
+
+    /**
+     * 사원 자동완성 검색 — 캐시 기반, 최대 10건
+     * GET /api/v1/system/generic/employees/suggest?term=김
+     */
+    @GetMapping("/employees/suggest")
+    public List<Map<String, String>> suggestEmployees(@RequestParam String term) {
+        if (term == null || term.trim().length() < 2) return Collections.emptyList();
+        String t = term.trim();
+        // 사원코드는 M으로 시작하는 영숫자, 그 외(한글 등)는 이름 검색
+        boolean isCode = t.charAt(0) <= 127 && Character.isLetter(t.charAt(0));
+
+        Map<String, SyClosingEmployeeMaster> empMap = closingDataCacheService.getEmployeeMap();
+        List<Map<String, String>> result = new ArrayList<>();
+        for (SyClosingEmployeeMaster e : empMap.values()) {
+            boolean match;
+            if (isCode) {
+                match = e.getEmployeeCode() != null && e.getEmployeeCode().toUpperCase().startsWith(t.toUpperCase());
+            } else {
+                match = e.getEmployeeName() != null && e.getEmployeeName().contains(t);
+            }
+            if (match) {
+                Map<String, String> m = new LinkedHashMap<>();
+                m.put("employeeCode", e.getEmployeeCode());
+                m.put("employeeName", e.getEmployeeName());
+                StringBuilder org = new StringBuilder();
+                if (e.getBusinessUnitName() != null && !e.getBusinessUnitName().isBlank()) org.append(e.getBusinessUnitName());
+                if (e.getHeadquartersName() != null && !e.getHeadquartersName().isBlank()) { if (org.length() > 0) org.append(" "); org.append(e.getHeadquartersName()); }
+                if (e.getSubBranchName() != null && !e.getSubBranchName().isBlank()) { if (org.length() > 0) org.append(" "); org.append(e.getSubBranchName()); }
+                m.put("orgName", org.toString());
+                result.add(m);
+                if (result.size() >= 10) break;
+            }
+        }
+        return result;
     }
 }

@@ -46,6 +46,7 @@ public class CommissionAccumulationQdslRepository {
             boolean latestPerEmployee) {
 
         BooleanBuilder conditions = new BooleanBuilder()
+                .and(commissionAccumulation.amount.ne(0))  // SP 뷰: 금액 <> 0
                 .and(checkAccumulationDateEq(accumulationDateEq))
                 .and(checkAccumulationDateLoe(accumulationDateLoe))
                 .and(checkAccumulationDateBetween(startDate, endDate))

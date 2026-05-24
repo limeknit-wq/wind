@@ -5,6 +5,7 @@ import com.appdoggaebi.megaliferootback.commission.domain.entity.UnrecoveredMast
 import lombok.Data;
 
 @Data
+@lombok.NoArgsConstructor
 public class Dto2_UnrecoveredMaster {
 
     private String unrecoveredDate;          // 지급년월 (Pay_미환수마스터.지급년월)

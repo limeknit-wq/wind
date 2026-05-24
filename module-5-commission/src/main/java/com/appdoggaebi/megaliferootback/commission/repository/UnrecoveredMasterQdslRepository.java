@@ -34,6 +34,8 @@ public class UnrecoveredMasterQdslRepository {
      * @param employeeCode       사원코드 (null이면 무시)
      * @param headquartersCode   본부코드 (null이면 무시)
      * @param latestPerEmployee  true이면 사원별 최신행만 반환 (DB 서브쿼리)
+     * @param orgStoreCodes      조직필터 BFS 하위 점포코드 (null이면 무시)
+     * @param latestMonth        조직필터용 마감 월도 (orgStoreCodes와 함께 사용)
      */
     public List<UnrecoveredMaster> search(
             String unrecoveredDateEq,
@@ -42,7 +44,9 @@ public class UnrecoveredMasterQdslRepository {
             String endDate,
             String employeeCode,
             String headquartersCode,
-            boolean latestPerEmployee) {
+            boolean latestPerEmployee,
+            Collection<String> orgStoreCodes,
+            String latestMonth) {
 
         BooleanBuilder conditions = new BooleanBuilder()
                 .and(checkUnrecoveredDateEq(unrecoveredDateEq))
@@ -50,6 +54,9 @@ public class UnrecoveredMasterQdslRepository {
                 .and(checkUnrecoveredDateBetween(startDate, endDate))
                 .and(checkEmployeeCode(employeeCode))
                 .and(checkHeadquartersCode(headquartersCode));
+
+        // 조직 서브쿼리 필터
+        conditions.and(checkOrgSubquery(orgStoreCodes, latestMonth));
 
         if (latestPerEmployee && unrecoveredDateLoe != null) {
             QUnrecoveredMaster sub = new QUnrecoveredMaster("sub");
@@ -67,51 +74,16 @@ public class UnrecoveredMasterQdslRepository {
                 .where(conditions).fetch();
     }
 
-    /**
-     * 조직 서브쿼리 기반 검색 — BFS 점포코드 + 사원별 최신행
-     * WHERE 사원코드 IN (SELECT 사원코드 FROM SY_마감_사원마스터
-     *   WHERE 업적년월=:latestMonth AND 직상점포코드 IN (:orgStoreCodes))
-     */
-    public List<UnrecoveredMaster> searchWithOrgSubquery(
-            String unrecoveredDateLoe,
-            Collection<String> orgStoreCodes, String latestMonth,
-            boolean latestPerEmployee) {
+    // ── private null-safe checks ──
 
-        BooleanBuilder conditions = new BooleanBuilder()
-                .and(checkUnrecoveredDateLoe(unrecoveredDateLoe));
-
-        applyOrgSubquery(conditions, orgStoreCodes, latestMonth);
-
-        if (latestPerEmployee && unrecoveredDateLoe != null) {
-            QUnrecoveredMaster sub = new QUnrecoveredMaster("sub");
-            BooleanBuilder subWhere = new BooleanBuilder()
-                    .and(sub.employeeCode.eq(unrecoveredMaster.employeeCode))
-                    .and(sub.unrecoveredDate.loe(unrecoveredDateLoe));
-            conditions.and(unrecoveredMaster.unrecoveredDate.eq(
-                    JPAExpressions.select(sub.unrecoveredDate.max())
-                            .from(sub)
-                            .where(subWhere)));
-        }
-
-        return queryFactory.selectFrom(unrecoveredMaster)
-                .where(conditions).fetch();
-    }
-
-    /**
-     * 조직 필터 서브쿼리 적용 — orgStoreCodes(BFS 하위 점포코드) + latestMonth
-     */
-    private void applyOrgSubquery(BooleanBuilder base,
-                                  Collection<String> orgStoreCodes, String latestMonth) {
-        if (orgStoreCodes == null || orgStoreCodes.isEmpty()) return;
-
-        base.and(unrecoveredMaster.employeeCode.in(
+    private BooleanExpression checkOrgSubquery(Collection<String> orgStoreCodes, String latestMonth) {
+        if (orgStoreCodes == null || orgStoreCodes.isEmpty() || latestMonth == null) return null;
+        return unrecoveredMaster.employeeCode.in(
                 JPAExpressions.select(syClosingEmployeeMaster.employeeCode)
                         .from(syClosingEmployeeMaster)
                         .where(syClosingEmployeeMaster.performanceMonth.eq(latestMonth)
-                                .and(syClosingEmployeeMaster.directStoreCode.in(orgStoreCodes)))));
+                                .and(syClosingEmployeeMaster.directStoreCode.in(orgStoreCodes))));
     }
-
-    // ── private null-safe checks ──
 
     private BooleanExpression checkUnrecoveredDateEq(String unrecoveredDate) {
         return unrecoveredDate != null ? unrecoveredMaster.unrecoveredDate.eq(unrecoveredDate) : null;

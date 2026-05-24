@@ -208,17 +208,18 @@ public class TransferFundStatementService {
 
     /**
      * 이전자금명세서 요약 15행 조회 (로컬 DB 기반)
-     * Pay_증권번호별수수료 + Pay_수수료_예외처리2 에서 계산
+     * SP: P_시재표_당기순이익계산_이전자금 기준 정합
+     * Pay_증권번호별수수료 (구분='정상') + Pay_수수료_예외처리2 에서 계산
      */
     public List<Map<String, String>> findTransferFundSummary(String performanceMonth, String storeCode) {
         String effectiveStore = (storeCode != null && !storeCode.isBlank()) ? storeCode : "0000000010";
 
-        // ① 수입수수료 (Pay_증권번호별수수료 — 1회 쿼리)
+        // ① 수입수수료 (Pay_증권번호별수수료 WHERE 구분='정상' — SP 정합)
         long r1 = transferFundSummaryRepository.sumIncomeCommission(performanceMonth, effectiveStore);
 
-        // ②③⑧⑩ Pay_수수료_예외처리2 통합 쿼리 (기존 4회 → 1회)
+        // ②③⑥⑧⑩ Pay_수수료_예외처리2 통합 쿼리
         long[] ex = transferFundSummaryRepository.sumAllExceptionAmounts(performanceMonth, effectiveStore);
-        // ex = {r2_pay, r2_ded, r3_pay, r3_ded, r8, r10_pay, r10_ded}
+        // ex = {r2_pay, r2_ded, r3_pay, r3_ded, r6_sum, r8, r10_pay, r10_ded}
         long r2_pay = ex[0];
         long r2_ded = ex[1];
         long r2 = r2_pay - r2_ded;
@@ -229,27 +230,30 @@ public class TransferFundStatementService {
         // ④ 과표액 합계
         long r4 = r1 + r2 + r3;
 
-        // ⑤ 세액 (소득세 + 주민세, 10원 미만 절사)
-        long incomeTax = (r4 * 3 / 100 / 10) * 10;
-        long residentTax = (incomeTax * 10 / 100 / 10) * 10;
+        // ⑤ 세액 — SP: FLOOR(금액*3/1000)*10 (소득세), FLOOR(금액*3/10000)*10 (주민세)
+        long incomeTax = (long)(Math.floor(r4 * 3.0 / 1000)) * 10;
+        long residentTax = (long)(Math.floor(r4 * 3.0 / 10000)) * 10;
         long r5 = incomeTax + residentTax;
 
-        // ⑥ (기)공제 세액
-        long r6 = 0;
+        // ⑥ (기)공제 세액 — SP: 기지급공제여부='Y' AND 과표여부='Y' AND 원천세공제여부='Y'인 지급액 → 세액 재계산
+        long r6_sum = ex[4]; // 원천세공제 대상 지급액 합계
+        long r6_incomeTax = (long)(Math.floor(r6_sum * 3.0 / 1000)) * 10;
+        long r6_residentTax = (long)(Math.floor(r6_sum * 3.0 / 10000)) * 10;
+        long r6 = r6_incomeTax + r6_residentTax;
 
         // ⑦ 세후지급액
         long r7 = r4 - r5 + r6;
 
-        // ⑧ (기)지급정산금
-        long r8 = ex[4];
+        // ⑧ (기)지급정산금 — SP: 기지급공제여부='Y' AND 과표여부='Y'
+        long r8 = ex[5];
 
         // ⑨ 최종세후지급액
         long r9 = r7 - r8;
 
-        // ⑩ 세후공제액
-        long r10_pay = ex[5];
-        long r10_ded = ex[6];
-        long r10 = -(r10_pay - r10_ded);
+        // ⑩ 세후공제액 — SP: 과표여부 NOT IN ('Y') → 공제액 - 지급액
+        long r10_pay = ex[6];
+        long r10_ded = ex[7];
+        long r10 = r10_ded - r10_pay; // SP: isnull(sum(공제액),0) - isnull(sum(지급액),0)
 
         // ⑪ 최종지급액
         long r11 = r9 - r10;

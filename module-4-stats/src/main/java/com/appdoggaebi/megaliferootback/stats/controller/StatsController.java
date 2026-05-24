@@ -387,11 +387,14 @@ public class StatsController {
             else if ("손보".equals(insurerType)) resolvedInsurerCode = "ISR2";
         }
         boolean isBonsa = !"saeobdan".equals(dataSource);
-        String managementMode = "1"; // 수금사원 기준 (MegaNet 동일)
-        String collectionEmpCode = employeeCode; // 수금사원코드로 필터
+        // SP는 모집사원코드만 있는 테이블(계약_장기신계약업로드) 사용 → 모집 기준
+        // Java는 계약마스터 사용(수금+모집 둘 다 있음) → 본사=수금, 사업단=모집 분기
+        String managementMode = isBonsa ? "1" : "2"; // 본사=수금사원, 사업단=모집사원
+        String recruitEmpCode = isBonsa ? null : employeeCode;
+        String collectionEmpCode = isBonsa ? employeeCode : null;
         ResponseContractMasterPage resp = statsService.searchContractsResponse(
                 resolvedInsurerCode, null, contractDateFrom, contractDateTo,
-                contractStatus, null, null, null, collectionEmpCode,
+                contractStatus, null, null, recruitEmpCode, collectionEmpCode,
                 productType, null, null, storeCode, null, null,
                 paymentMethod, null, null, managementMode, null, false);
 
@@ -404,6 +407,25 @@ public class StatsController {
                 String n = c.getCollectionEmployeeName();
                 return n != null && n.contains(nameFilter);
             }).collect(Collectors.toList());
+        }
+
+        // --- 1-2. 전월 계약 조회 (SP: UFN_GET_SALES_RESULT_ONLYLONG 전월='정산') ---
+        List<Dto0_ContractMaster> prevContracts = Collections.emptyList();
+        String[] prevDates = calcPrevMonthDates(contractDateFrom);
+        if (prevDates != null) {
+            ResponseContractMasterPage prevResp = statsService.searchContractsResponse(
+                    resolvedInsurerCode, null, prevDates[0], prevDates[1],
+                    contractStatus, null, null, recruitEmpCode, collectionEmpCode,
+                    productType, null, null, storeCode, null, null,
+                    paymentMethod, null, null, managementMode, null, false);
+            prevContracts = prevResp.getContent() != null ? prevResp.getContent() : Collections.emptyList();
+            if (employeeName != null && !employeeName.isEmpty()) {
+                final String nf = employeeName;
+                prevContracts = prevContracts.stream().filter(c -> {
+                    String n = c.getCollectionEmployeeName();
+                    return n != null && n.contains(nf);
+                }).collect(Collectors.toList());
+            }
         }
 
         // --- 2. 재직 사원 조회 ---
@@ -432,7 +454,7 @@ public class StatsController {
 
         // --- 3. 집계 ---
         String level = (orgLevel != null && !orgLevel.isEmpty()) ? orgLevel : "사업단";
-        return aggregatePerformanceSummary(contracts, orgEmployees, level, isBonsa);
+        return aggregatePerformanceSummary(contracts, prevContracts, orgEmployees, level, isBonsa);
     }
 
     // ── 업적총괄 서버 집계 ──
@@ -597,6 +619,82 @@ public class StatsController {
         row.put("generalPremium", m[G_PRM]);
     }
 
+    /** 전월 메트릭 필드 삽입 */
+    private void putPrevMetrics(Map<String, Object> row, long[] m) {
+        row.put("prevLifeCount", m[L_CNT]);
+        row.put("prevLifeFirstPremium", m[L_FI]);
+        row.put("prevNonLifeCount", m[N_CNT]);
+        row.put("prevNonLifeFirstPremium", m[N_FI]);
+        row.put("prevAutoCount", m[A_CNT]);
+        row.put("prevAutoPremium", m[A_PRM]);
+        row.put("prevGeneralCount", m[G_CNT]);
+        row.put("prevGeneralPremium", m[G_PRM]);
+    }
+
+    /** 보험사별 breakdown 필드 삽입 (사업단 전용) */
+    private void putInsurerBreakdown(Map<String, Object> row, Map<String, Long> breakdown) {
+        if (breakdown == null || breakdown.isEmpty()) return;
+        for (Map.Entry<String, Long> e : breakdown.entrySet()) {
+            row.put(e.getKey(), e.getValue());
+        }
+    }
+
+    /** 보험사별 보종 초회보험료 누적 */
+    private void addInsurerBreakdown(Map<String, Long> map, Dto0_ContractMaster c) {
+        String insurerName = c.getInsuranceCompanyName();
+        if (insurerName == null || insurerName.isEmpty()) return;
+        String isr = c.getInsuranceCompanyCode() != null ? c.getInsuranceCompanyCode() : "";
+        String pg = c.getProductGroup() != null ? c.getProductGroup().trim() : "";
+        long premium = c.getFirstPremium() != null ? c.getFirstPremium() : 0;
+        if (premium == 0) return;
+        String suffix;
+        if (isr.startsWith("ISR1")) {
+            switch (pg) {
+                case "종신": suffix = "종신보험료"; break;
+                case "보장": suffix = "보장보험료"; break;
+                case "CI": suffix = "CI보험료"; break;
+                case "경영인정기": suffix = "경영인정기보험료"; break;
+                case "정기": suffix = "정기보험료"; break;
+                case "연금": suffix = "연금보험료"; break;
+                case "연금저축": suffix = "연금저축보험료"; break;
+                case "변액종신": suffix = "변액종신보험료"; break;
+                case "VUL": suffix = "VUL보험료"; break;
+                case "VA": suffix = "VA보험료"; break;
+                default: return;
+            }
+        } else if (isr.startsWith("ISR2")) {
+            switch (pg) {
+                case "연금": suffix = "연금보험료"; break;
+                case "저축": suffix = "저축보험료"; break;
+                case "보장": suffix = "보장보험료"; break;
+                case "재물": suffix = "재물보험료"; break;
+                default: return;
+            }
+        } else {
+            return;
+        }
+        map.merge(insurerName + "_" + suffix, premium, Long::sum);
+    }
+
+    /** 전월 날짜 범위 계산 */
+    private String[] calcPrevMonthDates(String contractDateFrom) {
+        if (contractDateFrom == null) return null;
+        String clean = contractDateFrom.replace("-", "");
+        if (clean.length() < 6) return null;
+        try {
+            int year = Integer.parseInt(clean.substring(0, 4));
+            int month = Integer.parseInt(clean.substring(4, 6));
+            month--;
+            if (month < 1) { month = 12; year--; }
+            java.time.YearMonth ym = java.time.YearMonth.of(year, month);
+            String prevFrom = String.format("%04d%02d01", year, month);
+            String prevTo = String.format("%04d%02d%02d", year, month, ym.lengthOfMonth());
+            return new String[]{prevFrom, prevTo};
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
     /**
      * 조직키 생성 — orgLevel에 따라 조직 계층 깊이 결정
      */
@@ -639,6 +737,9 @@ public class StatsController {
         final Set<String> total = new HashSet<>();
         final Set<String> active = new HashSet<>();
         final long[] metrics = new long[METRICS_LEN];
+        final Set<String> prevActive = new HashSet<>();
+        final long[] prevMetrics = new long[METRICS_LEN];
+        final Map<String, Long> insurerBreakdown = new LinkedHashMap<>();
     }
 
     /**
@@ -646,15 +747,29 @@ public class StatsController {
      */
     private List<Map<String, Object>> aggregatePerformanceSummary(
             List<Dto0_ContractMaster> contracts,
+            List<Dto0_ContractMaster> prevContracts,
             List<SyClosingEmployeeMaster> orgEmployees,
             String orgLevel, boolean isBonsa) {
 
-        // 1. 사원별 계약 메트릭 (수금사원코드 기준 — MegaNet 동일)
+        // 1. 당월 사원별 계약 메트릭 (수금사원코드 기준 — MegaNet 동일)
         Map<String, long[]> contractEmpMap = new HashMap<>();
+        Map<String, Map<String, Long>> empInsurerMap = new HashMap<>();
         for (Dto0_ContractMaster c : contracts) {
             String empCode = c.getCollectionEmployeeCode();
             if (empCode == null || empCode.isEmpty()) continue;
             long[] m = contractEmpMap.computeIfAbsent(empCode, k -> new long[METRICS_LEN]);
+            addContractMetrics(m, c);
+            if (!isBonsa) {
+                addInsurerBreakdown(empInsurerMap.computeIfAbsent(empCode, k -> new LinkedHashMap<>()), c);
+            }
+        }
+
+        // 전월 사원별 계약 메트릭
+        Map<String, long[]> prevContractEmpMap = new HashMap<>();
+        for (Dto0_ContractMaster c : prevContracts) {
+            String empCode = c.getCollectionEmployeeCode();
+            if (empCode == null || empCode.isEmpty()) continue;
+            long[] m = prevContractEmpMap.computeIfAbsent(empCode, k -> new long[METRICS_LEN]);
             addContractMetrics(m, c);
         }
 
@@ -663,7 +778,9 @@ public class StatsController {
             List<Map<String, Object>> rows = new ArrayList<>();
             for (SyClosingEmployeeMaster emp : orgEmployees) {
                 long[] m = contractEmpMap.getOrDefault(emp.getEmployeeCode(), new long[METRICS_LEN]);
+                long[] pm = prevContractEmpMap.getOrDefault(emp.getEmployeeCode(), new long[METRICS_LEN]);
                 boolean isActive = contractEmpMap.containsKey(emp.getEmployeeCode());
+                boolean isPrevActive = prevContractEmpMap.containsKey(emp.getEmployeeCode());
                 Map<String, Object> row = new LinkedHashMap<>();
                 row.put("buName", safe(emp.getBusinessUnitName()));
                 row.put("hqName", safe(emp.getHeadquartersName()));
@@ -675,8 +792,11 @@ public class StatsController {
                 row.put("employeeName", emp.getEmployeeName());
                 row.put("headCountTotal", 1);
                 row.put("headCountActive", isActive ? 1 : 0);
+                row.put("prevActive", isPrevActive ? 1 : 0);
                 row.put("activeRate", isActive ? "100.0" : "0.0");
                 putMetrics(row, m);
+                putPrevMetrics(row, pm);
+                putInsurerBreakdown(row, empInsurerMap.get(emp.getEmployeeCode()));
                 rows.add(row);
             }
             rows.sort(Comparator.comparing((Map<String, Object> r) -> str(r, "buName"))
@@ -698,6 +818,17 @@ public class StatsController {
                 g.active.add(emp.getEmployeeCode());
                 addArrays(g.metrics, empMetrics);
             }
+            long[] prevEmpMetrics = prevContractEmpMap.get(emp.getEmployeeCode());
+            if (prevEmpMetrics != null) {
+                g.prevActive.add(emp.getEmployeeCode());
+                addArrays(g.prevMetrics, prevEmpMetrics);
+            }
+            Map<String, Long> empInsurer = empInsurerMap.get(emp.getEmployeeCode());
+            if (empInsurer != null) {
+                for (Map.Entry<String, Long> ie : empInsurer.entrySet()) {
+                    g.insurerBreakdown.merge(ie.getKey(), ie.getValue(), Long::sum);
+                }
+            }
         }
 
         // orgEmployees(재적)에 없는 계약 사원 → 메트릭만 기존 조직그룹에 배분 (인원수 미포함)
@@ -714,9 +845,26 @@ public class StatsController {
                     OrgGroup g = orgGrouped.get(key);
                     if (g != null) {
                         addArrays(g.metrics, entry.getValue());
+                        Map<String, Long> ei = empInsurerMap.get(entry.getKey());
+                        if (ei != null) {
+                            for (Map.Entry<String, Long> ie : ei.entrySet()) {
+                                g.insurerBreakdown.merge(ie.getKey(), ie.getValue(), Long::sum);
+                            }
+                        }
                     }
                 }
-                // cachedEmp==null 또는 key에 해당 그룹 없으면 무시 (미분류 그룹 생성 안 함)
+            }
+        }
+        for (Map.Entry<String, long[]> entry : prevContractEmpMap.entrySet()) {
+            if (!allOrgEmpCodes.contains(entry.getKey())) {
+                SyClosingEmployeeMaster cachedEmp = closingDataCacheService.getEmployee(entry.getKey());
+                if (cachedEmp != null) {
+                    String key = empOrgKey(cachedEmp, orgLevel);
+                    OrgGroup g = orgGrouped.get(key);
+                    if (g != null) {
+                        addArrays(g.prevMetrics, entry.getValue());
+                    }
+                }
             }
         }
 
@@ -737,9 +885,13 @@ public class StatsController {
             row.put("tmName", parts.length > 4 ? parts[4] : "");
             row.put("storeName", parts[parts.length - 1]);
             row.put("headCountTotal", total);
+            int prevActiveCount = g.prevActive.size();
             row.put("headCountActive", active);
+            row.put("prevActive", prevActiveCount);
             row.put("activeRate", total > 0 ? String.format("%.1f", (double) active / total * 100) : "0.0");
             putMetrics(row, g.metrics);
+            putPrevMetrics(row, g.prevMetrics);
+            putInsurerBreakdown(row, g.insurerBreakdown);
             rows.add(row);
         }
 

@@ -2,8 +2,10 @@ package com.appdoggaebi.megaliferootback.commission.domain.dto;
 
 import com.appdoggaebi.megaliferootback.commission.domain.entity.CommissionAccumulation;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 @Data
+@NoArgsConstructor
 public class Dto1_CommissionAccumulation {
 
     private String accumulationDate;         // CommissionAccumulation.accumulationDate

@@ -14,4 +14,6 @@ public class ResponseUnrecoveredMasterPage {
     private int totalPages;
     private int size;
     private int currentPage;
+    /** 전체 개별 row (프론트에서 사원 클릭 시 필터링용) */
+    private List<Dto2_UnrecoveredMaster> details;
 }

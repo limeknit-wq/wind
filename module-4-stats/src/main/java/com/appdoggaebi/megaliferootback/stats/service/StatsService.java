@@ -206,7 +206,7 @@ public class StatsService {
         List<ContractMasterGa> gaResults = contractMasterGaQdslRepository.search(
                 insuranceCompanyCode, null,
                 contractDateFrom, contractDateTo,
-                null, null, null,   // contractStatus, contractor, insured
+                "C01", null, null,  // contractStatus=C01(정상), contractor, insured
                 null,               // recruitEmployeeCode
                 employeeCode,       // collectionEmployeeCode
                 contractType, null, null, // insuranceTypeCode, productCategory
