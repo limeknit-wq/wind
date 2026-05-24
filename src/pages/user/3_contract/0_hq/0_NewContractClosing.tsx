@@ -95,8 +95,8 @@ export default function NewContractClosing() {
   // Row 1: 조직
   const [orgValues, setOrgValues] = useState<string[]>(['0000000010', '', '', '', '']);
 
-  // Row 2: 관리구분 (비활성화 — 신계약마스터에 수금사원코드 없음), 모집사원, 수금사원
-  const [managementType] = useState('recruit');
+  // Row 2: 관리구분, 모집사원, 수금사원
+  const [managementType, setManagementType] = useState('recruit');
   const [recruitEmployee, setRecruitEmployee] = useState('');
   const [recruitEmployeeName, setRecruitEmployeeName] = useState('');
   const [collectionEmployee, setCollectionEmployee] = useState('');
@@ -137,6 +137,7 @@ export default function NewContractClosing() {
       insuredName: insuredName || undefined,
       recruitEmployeeCode: recruitEmployee || undefined,
       collectionEmployeeCode: collectionEmployee || undefined,
+      managementMode: managementType === 'collection' ? '2' : '1',
       storeCode: getStoreCode(orgValues),
       size: 100000,
     }).then((res) => {
@@ -201,12 +202,11 @@ export default function NewContractClosing() {
             label="관리구분"
             name="managementType"
             value={managementType}
-            onChange={() => {}}
+            onChange={setManagementType}
             options={[
               { label: '모집사원', value: 'recruit' },
               { label: '수금사원', value: 'collection' },
             ]}
-            disabled
           />
           <span className="filter-label">모집사원</span>
           <SearchInput
@@ -221,7 +221,6 @@ export default function NewContractClosing() {
             onChange={(v) => { setCollectionEmployee(v); setCollectionEmployeeName(''); }}
             onSearch={() => setCollectionDialogOpen(true)}
             placeholder="수금사원"
-            disabled
           />
         </FilterRow>
         <FilterRow>

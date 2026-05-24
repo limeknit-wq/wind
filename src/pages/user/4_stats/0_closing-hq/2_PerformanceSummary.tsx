@@ -1,5 +1,5 @@
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect, useRef } from 'react';
 import { statsApi } from '../../../../api/4_stats';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
@@ -206,7 +206,13 @@ export default function PerformanceSummary() {
     }
   };
 
+  const hasFetched = useRef(false);
+  useEffect(() => {
+    if (hasFetched.current) fetchData();
+  }, [orgLevel]);
+
   const handleSearch = () => {
+    hasFetched.current = true;
     fetchData();
   };
 
