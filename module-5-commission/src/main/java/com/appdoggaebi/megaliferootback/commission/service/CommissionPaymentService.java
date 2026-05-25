@@ -219,19 +219,31 @@ public class CommissionPaymentService {
             String effPolicy = StringUtils.hasText(policyNumber) ? policyNumber : null;
             String effMonthTo = StringUtils.hasText(performanceMonthTo) ? performanceMonthTo : null;
 
-            // SP: 조직필터 = 본부코드/지사코드/지점코드/센터코드/팀코드 각각 직접 비교
-            // Java: storeCode → BFS 하위 점포코드 → headquartersCode IN (orgStoreCodes)
+            // SP 방식: 수수료상세_사원의 본부코드/지사코드/지점코드/센터코드/팀코드 직접 매칭
+            // 사업단 루트 → BFS 하위 점포코드 → 본부코드 IN (orgStoreCodes)
+            // 본부 이하 → storeCode 직접 전달 → 5개 컬럼 OR 매칭
             List<CommissionDetailEmployee> all;
             if (StringUtils.hasText(storeCode) && !StringUtils.hasText(employeeCode)) {
+                // 사업단 루트 여부 판별: 직접 자식이 있으면 루트 → BFS
                 Set<String> orgStoreCodes = closingDataCacheService.getOrgStoreCodes(storeCode);
-                all = commissionDetailEmployeeRepository.searchWithOrgFilter(
-                        performanceMonth, effMonthTo, orgStoreCodes,
-                        null, effInsCompany, effInsType, effPolicy,
-                        effCommType, effContractType);
+                boolean isRoot = orgStoreCodes != null && orgStoreCodes.size() > 10;
+                if (isRoot) {
+                    all = commissionDetailEmployeeRepository.searchWithOrgFilter(
+                            performanceMonth, effMonthTo, orgStoreCodes,
+                            null, effInsCompany, effInsType, effPolicy,
+                            effCommType, effContractType);
+                } else {
+                    // 본부 이하: storeCode 직접 전달
+                    all = commissionDetailEmployeeRepository.search(
+                            performanceMonth, effMonthTo,
+                            storeCode,
+                            null, effInsCompany, effInsType, effPolicy,
+                            effCommType, effContractType);
+                }
             } else {
                 all = commissionDetailEmployeeRepository.search(
                         performanceMonth, effMonthTo,
-                        null,  // storeCode는 org filter로 이미 처리
+                        null,
                         StringUtils.hasText(employeeCode) ? employeeCode : null,
                         effInsCompany, effInsType, effPolicy,
                         effCommType, effContractType);
