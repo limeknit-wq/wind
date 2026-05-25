@@ -87,6 +87,11 @@ export const commissionApi = {
   /** 지급상세내역(표준) - 수수료상세_사원 다중 필터 조회 */
   getPaymentDetail: (params?: {
     storeCode?: string;
+    headquartersCode?: string;
+    branchCode?: string;
+    subBranchCode?: string;
+    centerCode?: string;
+    teamCode?: string;
     performanceMonth?: string;
     performanceMonthTo?: string;
     employeeCode?: string;
