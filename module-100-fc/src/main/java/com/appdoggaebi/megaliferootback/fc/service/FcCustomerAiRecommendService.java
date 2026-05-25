@@ -102,10 +102,14 @@ public class FcCustomerAiRecommendService {
         String prompt = buildPrompt(targets, contactsByCustomer);
         log.info("[ai-recommend] batch={} chars, customers={}", prompt.length(), targets.size());
 
-        // 4) Gemini 호출
+        // 4) Gemini 호출 — 실패 시 fail-cache (오늘 재시도 안 함, 새로고침 버튼으로만 강제 재시도)
         GeminiClient.Result result = geminiClient.generate(prompt);
         if (result == null) {
-            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "AI 호출 실패");
+            log.warn("[ai-recommend] Gemini 호출 실패 → fail-cache 적용 (대상 {}명)", targets.size());
+            for (FcCustomer c : targets) {
+                c.applyTodayRecommendation("-", FAIL_ACTION_MSG);
+            }
+            return List.of();  // 200 응답으로 빈 배열 (프론트는 캐시값 그대로 표시)
         }
 
         // 5) 응답 파싱
@@ -119,12 +123,13 @@ public class FcCustomerAiRecommendService {
             byId.put(id, new FcCustomerAiRecommendation(id, contact, action));
         }
 
-        // 6) DB 저장
+        // 6) DB 저장 — 응답 누락된 고객도 fail-cache 처리
         List<FcCustomerAiRecommendation> out = new ArrayList<>();
         for (FcCustomer c : targets) {
             FcCustomerAiRecommendation r = byId.get(c.getId());
             if (r == null) {
-                log.warn("[ai-recommend] 응답 누락 customerId={}", c.getId());
+                log.warn("[ai-recommend] 응답 누락 customerId={} → fail-cache", c.getId());
+                c.applyTodayRecommendation("-", FAIL_ACTION_MSG);
                 continue;
             }
             c.applyTodayRecommendation(r.recommendedContact(), r.todayAction());
@@ -132,6 +137,8 @@ public class FcCustomerAiRecommendService {
         }
         return out;
     }
+
+    private static final String FAIL_ACTION_MSG = "AI 분석에 실패했습니다. '다시 분석' 버튼으로 재시도하거나 내일 다시 시도해주세요.";
 
     // ─────────── 프롬프트 빌드 ───────────
 

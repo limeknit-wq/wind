@@ -109,8 +109,9 @@ ssh -i "${PEM_KEY}" -o StrictHostKeyChecking=no "${EC2_USER}@${EC2_IP}" bash << 
   # 로그 디렉토리
   mkdir -p /home/ec2-user/logs
 
-  # 새 앱 시작
+  # 새 앱 시작 — JVM timezone을 KST 고정 (EC2 OS는 UTC이지만 DB·도메인 로직은 한국 시간 기준)
   nohup java -jar \
+    -Duser.timezone=Asia/Seoul \
     -Dspring.profiles.active=beta \
     -Xms1g -Xmx5g \
     /home/ec2-user/app-0.0.1.jar \
