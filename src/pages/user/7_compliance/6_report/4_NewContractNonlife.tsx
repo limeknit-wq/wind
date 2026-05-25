@@ -3,8 +3,7 @@ import { useState } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
-import { OrgFilter, DateRangeFilter, SelectFilter , getStoreCode } from '../../../../components/shared/FilterField';
-import { ALL_INSURANCE_OPTIONS } from '../../../../constants/options';
+import { OrgFilter, DateRangeFilter, InsurerFilter, getStoreCode } from '../../../../components/shared/FilterField';
 import { complianceApi } from '../../../../api/7_compliance';
 
 const columns = [
@@ -16,6 +15,8 @@ const columns = [
 
 export default function NewContractNonlife() {
   const [orgValues, setOrgValues] = useState<string[]>(['', '', '', '', '']);
+  const [insurerType, setInsurerType] = useState('');
+  const [insurerCode, setInsurerCode] = useState('');
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
   const [currentPage, setCurrentPage] = useState(0);
@@ -40,7 +41,7 @@ export default function NewContractNonlife() {
         <FilterRow>
           <OrgFilter values={orgValues} onChange={setOrgValues} />
           <DateRangeFilter label="조회기간" />
-          <SelectFilter label="보험사" options={ALL_INSURANCE_OPTIONS} />
+          <InsurerFilter typeValue={insurerType} companyValue={insurerCode} onTypeChange={setInsurerType} onCompanyChange={setInsurerCode} />
         </FilterRow>
       </FilterArea>
       <DataTable columns={columns} data={data} title="신계약현황(손보)" totalCount={totalCount} currentPage={currentPage} totalPages={totalPages} onPageChange={handlePageChange} />

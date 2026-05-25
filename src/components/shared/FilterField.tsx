@@ -550,8 +550,7 @@ export function SearchInput({ value = '', onChange, onSearch, onClear, placehold
     setSuggestions([]); setShowSuggestions(false); setHighlightIdx(-1);
     _lastSearchInputValue = code;
     onChange?.(code);
-    inputRef.current?.blur();
-    setTimeout(() => { selectingRef.current = false; }, 50);
+    setTimeout(() => { selectingRef.current = false; inputRef.current?.focus(); }, 50);
   };
 
   const triggerSearch = () => {
@@ -627,10 +626,16 @@ export function SearchInput({ value = '', onChange, onSearch, onClear, placehold
       }
     }
     if (e.key === 'Enter') {
+      e.preventDefault();
       if (e.nativeEvent.isComposing) { pendingSearchRef.current = true; }
+      else if (selectedCodeRef.current || selectedLabel) { inputRef.current?.blur(); }
       else { triggerSearch(); }
     }
-    if (e.key === 'Escape') { setShowSuggestions(false); setHighlightIdx(-1); }
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      if (showSuggestions) { setShowSuggestions(false); setHighlightIdx(-1); }
+      else { handleClear(); }
+    }
   };
 
   const handleCompositionEnd = () => {
@@ -655,6 +660,7 @@ export function SearchInput({ value = '', onChange, onSearch, onClear, placehold
         value={displayValue}
         onChange={handleInputChange}
         onFocus={handleFocus}
+        onBlur={() => { if (!selectingRef.current) { setShowSuggestions(false); setHighlightIdx(-1); } }}
         onKeyDown={handleKeyDown}
         onCompositionEnd={handleCompositionEnd}
         placeholder={placeholder}
@@ -841,13 +847,14 @@ export function InsurerFilter({
     setSearchText('');
     setIsOpen(false);
     setHighlightIdx(-1);
-    inputRef.current?.blur();
-    setTimeout(() => { selectingRef.current = false; }, 50);
+    setTimeout(() => { selectingRef.current = false; inputRef.current?.focus(); }, 50);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (!isOpen) {
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { setIsOpen(true); setHighlightIdx(0); e.preventDefault(); }
+      if (e.key === 'Escape') { e.preventDefault(); handleSelect(''); }
+      if (e.key === 'Enter') { e.preventDefault(); inputRef.current?.blur(); }
       return;
     }
     if (e.key === 'ArrowDown') {
@@ -870,6 +877,9 @@ export function InsurerFilter({
         handleSelect(filteredOptions[highlightIdx].value);
       }
     } else if (e.key === 'Escape') {
+      e.preventDefault();
+      onCompanyChange('');
+      setSearchText('');
       setIsOpen(false);
       setHighlightIdx(-1);
     }
@@ -899,6 +909,7 @@ export function InsurerFilter({
             placeholder="-전체-"
             onChange={(e) => { setSearchText(e.target.value); setIsOpen(true); setHighlightIdx(0); }}
             onFocus={() => { if (!selectingRef.current) { setIsOpen(true); setSearchText(''); setHighlightIdx(-1); } }}
+            onBlur={() => { if (!selectingRef.current) { setIsOpen(false); setHighlightIdx(-1); } }}
             onKeyDown={handleKeyDown}
             style={{ width: '100%' }}
           />
@@ -915,6 +926,130 @@ export function InsurerFilter({
               return (
                 <li
                   key={opt.value}
+                  onMouseDown={(e) => { e.preventDefault(); handleSelect(opt.value); }}
+                  onMouseEnter={() => setHighlightIdx(idx)}
+                  style={{
+                    padding: '4px 8px', cursor: 'pointer', fontSize: 13,
+                    background: isSelected ? 'var(--accent-color, #6c72ff)' : isHighlight ? 'var(--bg-hover, #f0f0f0)' : undefined,
+                    color: isSelected ? '#fff' : undefined,
+                  }}
+                >{opt.label}</li>
+              );
+            })}
+            {filteredOptions.length === 0 && <li style={{ padding: '4px 8px', color: '#999', fontSize: 13 }}>결과 없음</li>}
+          </ul>
+        )}
+      </div>
+    </>
+  );
+}
+
+/* ========== ComboFilter (검색 가능한 드롭다운) ========== */
+
+interface ComboFilterProps {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  options: { label: string; value: string }[];
+  width?: number;
+  placeholder?: string;
+}
+
+export function ComboFilter({ label, value, onChange, options, width = 180, placeholder = '-전체-' }: ComboFilterProps) {
+  const [searchText, setSearchText] = useState('');
+  const [isOpen, setIsOpen] = useState(false);
+  const [highlightIdx, setHighlightIdx] = useState(-1);
+  const comboRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const selectingRef = useRef(false);
+
+  const selectedLabel = options.find(o => o.value === value)?.label || '';
+
+  const filteredOptions = useMemo(() => {
+    if (!searchText) return options;
+    const q = searchText.toLowerCase();
+    return options.filter(o => o.label.toLowerCase().includes(q) || o.value.toLowerCase().includes(q));
+  }, [options, searchText]);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (comboRef.current && !comboRef.current.contains(e.target as Node)) setIsOpen(false);
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  const handleSelect = (val: string) => {
+    selectingRef.current = true;
+    onChange(val);
+    setSearchText('');
+    setIsOpen(false);
+    setHighlightIdx(-1);
+    setTimeout(() => { selectingRef.current = false; inputRef.current?.focus(); }, 50);
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (!isOpen) {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { setIsOpen(true); setHighlightIdx(0); e.preventDefault(); }
+      if (e.key === 'Escape') { e.preventDefault(); handleSelect(''); }
+      if (e.key === 'Enter') { e.preventDefault(); inputRef.current?.blur(); }
+      return;
+    }
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setHighlightIdx(prev => {
+        const next = Math.min(prev + 1, filteredOptions.length - 1);
+        listRef.current?.children[next]?.scrollIntoView({ block: 'nearest' });
+        return next;
+      });
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setHighlightIdx(prev => {
+        const next = Math.max(prev - 1, 0);
+        listRef.current?.children[next]?.scrollIntoView({ block: 'nearest' });
+        return next;
+      });
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      if (highlightIdx >= 0 && highlightIdx < filteredOptions.length) {
+        handleSelect(filteredOptions[highlightIdx].value);
+      }
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      handleSelect('');
+    }
+  };
+
+  return (
+    <>
+      <span className="filter-label">{label}</span>
+      <div ref={comboRef} style={{ position: 'relative', display: 'inline-flex', width, flexShrink: 0 }}>
+        <input
+          ref={inputRef}
+          type="text"
+          className="filter-input"
+          value={isOpen && !selectingRef.current ? searchText : selectedLabel || ''}
+          placeholder={placeholder}
+          onChange={(e) => { setSearchText(e.target.value); setIsOpen(true); setHighlightIdx(0); }}
+          onFocus={() => { if (!selectingRef.current) { setIsOpen(true); setSearchText(''); setHighlightIdx(-1); } }}
+          onBlur={() => { if (!selectingRef.current) { setIsOpen(false); setHighlightIdx(-1); } }}
+          onKeyDown={handleKeyDown}
+          style={{ width: '100%' }}
+        />
+        {isOpen && (
+          <ul ref={listRef} style={{
+            position: 'absolute', top: '100%', left: 0, right: 0, zIndex: 100,
+            maxHeight: 200, overflowY: 'auto', margin: 0, padding: 0, listStyle: 'none',
+            border: '1px solid var(--border-color, #d1d5db)',
+            background: 'var(--bg-primary, #fff)', borderRadius: 4, boxShadow: '0 2px 8px rgba(0,0,0,0.15)',
+          }}>
+            {filteredOptions.map((opt, idx) => {
+              const isSelected = opt.value === value;
+              const isHighlight = idx === highlightIdx;
+              return (
+                <li
+                  key={`${opt.value}-${idx}`}
                   onMouseDown={(e) => { e.preventDefault(); handleSelect(opt.value); }}
                   onMouseEnter={() => setHighlightIdx(idx)}
                   style={{

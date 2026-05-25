@@ -2,8 +2,7 @@ import { useState } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
-import { OrgFilter, TextFilter, SelectFilter, SearchInput, getStoreCode } from '../../../../components/shared/FilterField';
-import { ALL_INSURANCE_OPTIONS } from '../../../../constants/options';
+import { OrgFilter, InsurerFilter, TextFilter, SearchInput, getStoreCode } from '../../../../components/shared/FilterField';
 import { hrApi } from '../../../../api/2_hr';
 
 import EmployeeSearchDialog from '../../../../components/shared/EmployeeSearchDialog';
@@ -83,7 +82,8 @@ export default function AppointmentMgmt() {
   const [orgValues, setOrgValues] = useState<string[]>(['0000000010', '', '', '', '']);
   const [employeeDialogOpen, setEmployeeDialogOpen] = useState(false);
   const [employeeSearch, setEmployeeSearch] = useState('');
-  const [insuranceCompany, setInsuranceCompany] = useState('');
+  const [insurerType, setInsurerType] = useState('');
+  const [insurerCode, setInsurerCode] = useState('');
   const [startMonth, setStartMonth] = useState('2022-01');
   const [endMonth, setEndMonth] = useState('2022-01');
   const [commissionName, setCommissionName] = useState('');
@@ -109,7 +109,7 @@ export default function AppointmentMgmt() {
   const fetchData = () => {
     hrApi.getAppointments({
       storeCode: getStoreCode(orgValues),
-      insuranceCompanyCode: insuranceCompany || undefined,
+      insuranceCompanyCode: insurerCode || undefined,
       startDate: startMonth ? startMonth.replace('-', '') : undefined,
       endDate: endMonth ? endMonth.replace('-', '') : undefined,
       size: 9999,
@@ -154,13 +154,7 @@ export default function AppointmentMgmt() {
         </FilterRow>
         <FilterRow>
           <SearchInput value={employeeSearch} onChange={setEmployeeSearch} placeholder="사원" onSearch={() => setEmployeeDialogOpen(true)} />
-          <SelectFilter
-            label="보험사"
-            value={insuranceCompany}
-            onChange={setInsuranceCompany}
-            options={ALL_INSURANCE_OPTIONS}
-            width={140}
-          />
+          <InsurerFilter typeValue={insurerType} companyValue={insurerCode} onTypeChange={setInsurerType} onCompanyChange={setInsurerCode} />
         </FilterRow>
         <FilterRow>
           <span className="filter-label">위촉년월</span>

@@ -15,6 +15,12 @@ interface Props {
   title?: string;
 }
 
+/** 재직구분 코드→한글명 매핑 (EmployeeService.EMPLOYMENT_TYPE_MAP 동일) */
+const EMPLOYMENT_TYPE_MAP: Record<string, string> = {
+  '001': '위촉', '002': '해촉', '003': '후보자',
+  '100': '재직', '101': '퇴직', '102': '후보자',
+};
+
 const COLUMNS = [
   { key: 'employeeCode', label: '사원코드', width: 90 },
   { key: 'employeeName', label: '사원명', width: 80 },
@@ -199,7 +205,11 @@ export default function EmployeeSearchDialog({ open, onClose, onSelect, title = 
                       {COLUMNS.map((col) => {
                         let val = row[col.key] ?? '';
                         if (col.key === 'joinDate') val = formatDate(val);
-                        if (col.key === 'birthDate') val = extractBirthDate(row.residentNumber);
+                        if (col.key === 'employmentType') val = EMPLOYMENT_TYPE_MAP[val] ?? val;
+                        if (col.key === 'birthDate') {
+                          // actualBirthday(실제생일) 우선, 없으면 residentNumber 앞6자리에서 추출
+                          val = row.actualBirthday ? formatDate(row.actualBirthday) : extractBirthDate(row.residentNumber);
+                        }
                         if (col.key === 'storeName') val = row.storeName || row.orgName || '';
                         return <td key={col.key}>{val}</td>;
                       })}

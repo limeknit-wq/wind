@@ -24,11 +24,18 @@ const columns = [
   { key: 'currentMonthUnrecoveredBalance', label: '환수잔액', width: 80, align: 'right' as const },
 ];
 
+function getLastMonth(): string {
+  const d = new Date();
+  d.setMonth(d.getMonth() - 1);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+}
+
 export default function AllowancePersonal() {
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
-  const [startMonth, setStartMonth] = useState('');
-  const [endMonth, setEndMonth] = useState('');
+  const lastMonth = getLastMonth();
+  const [startMonth, setStartMonth] = useState(lastMonth);
+  const [endMonth, setEndMonth] = useState(lastMonth);
 
   const handleMonthQuick = (type: string) => {
     const d = new Date();

@@ -2,9 +2,8 @@ import { useState } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
-import { OrgFilter, TextFilter, SelectFilter, MonthFilter, getStoreCode } from '../../../../components/shared/FilterField';
+import { OrgFilter, InsurerFilter, TextFilter, MonthFilter, getStoreCode } from '../../../../components/shared/FilterField';
 import { hrApi } from '../../../../api/2_hr';
-import { ALL_INSURANCE_OPTIONS } from '../../../../constants/options';
 
 import EmployeeSearchDialog from '../../../../components/shared/EmployeeSearchDialog';
 import type { EmployeeSearchResult } from '../../../../components/shared/EmployeeSearchDialog';
@@ -73,7 +72,8 @@ export default function AppointmentBranch() {
   const [employeeCode, setEmployeeCode] = useState('');
   const [employeeDialogOpen, setEmployeeDialogOpen] = useState(false);
   const [employeeName, setEmployeeName] = useState('');
-  const [insuranceCompanyCode, setInsuranceCompanyCode] = useState('');
+  const [insurerType, setInsurerType] = useState('');
+  const [insurerCode, setInsurerCode] = useState('');
   const [startMonth, setStartMonth] = useState('2022-01');
   const [endMonth, setEndMonth] = useState('2022-01');
   const [commission2Name, setCommission2Name] = useState('');
@@ -97,7 +97,7 @@ export default function AppointmentBranch() {
       storeCode: getStoreCode(orgValues),
       startMonth: sm,
       endMonth: em,
-      insuranceCompanyCode: insuranceCompanyCode || undefined,
+      insuranceCompanyCode: insurerCode || undefined,
       employeeCode: employeeCode || undefined,
       employeeName: employeeName || undefined,
     }).then((res) => {
@@ -148,7 +148,7 @@ export default function AppointmentBranch() {
         <FilterRow>
           <SearchInput value={employeeCode} onChange={setEmployeeCode} placeholder="사원코드" onSearch={() => setEmployeeDialogOpen(true)} />
           <SearchInput value={employeeName} onChange={setEmployeeName} placeholder="사원명" onSearch={() => setEmployeeDialogOpen(true)} />
-          <SelectFilter label="보험사" value={insuranceCompanyCode} onChange={setInsuranceCompanyCode} options={ALL_INSURANCE_OPTIONS} width={150} />
+          <InsurerFilter typeValue={insurerType} companyValue={insurerCode} onTypeChange={setInsurerType} onCompanyChange={setInsurerCode} />
         </FilterRow>
         <FilterRow>
           <MonthFilter label="위촉년월(시작)" value={startMonth} onChange={setStartMonth} />

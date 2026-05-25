@@ -2,9 +2,8 @@ import { useState, useCallback } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
-import { OrgFilter, MonthFilter, SelectFilter, TextFilter, SearchInput, getStoreCode } from '../../../../components/shared/FilterField';
+import { OrgFilter, MonthFilter, InsurerFilter, SelectFilter, TextFilter, SearchInput, getStoreCode } from '../../../../components/shared/FilterField';
 import { complianceApi } from '../../../../api/7_compliance';
-import { ALL_INSURANCE_OPTIONS } from '../../../../constants/options';
 
 /* ── 진행상태 ── */
 const PROGRESS_STATUS_OPTIONS = [
@@ -108,7 +107,8 @@ export default function HighAmountLapse() {
   const [relatedEmployee, setRelatedEmployee] = useState('');
   const [interestContractReg, setInterestContractReg] = useState('');
   const [hrCautionReg, setHrCautionReg] = useState('');
-  const [insuranceCompany, setInsuranceCompany] = useState('');
+  const [insurerType, setInsurerType] = useState('');
+  const [insurerCode, setInsurerCode] = useState('');
   const [policyNumber, setPolicyNumber] = useState('');
   const [reasonDoc, setReasonDoc] = useState('');
   const [selfContract, setSelfContract] = useState('');
@@ -159,7 +159,8 @@ export default function HighAmountLapse() {
           employeeCode: relatedEmployee || undefined,
           interestContractReg: interestContractReg || undefined,
           hrCautionReg: hrCautionReg || undefined,
-          insuranceCompanyCode: insuranceCompany || undefined,
+          insurerType: insurerType || undefined,
+          insuranceCompanyCode: insurerCode || undefined,
           policyNumber: policyNumber || undefined,
           reasonDoc: reasonDoc || undefined,
           selfContract: selfContract || undefined,
@@ -179,7 +180,7 @@ export default function HighAmountLapse() {
       }
     },
     [orgValues, baseMonth, expirationStartMonth, expirationEndMonth, progressStatus, relatedEmployee,
-     interestContractReg, hrCautionReg, insuranceCompany, policyNumber, reasonDoc, selfContract, penaltyFilter, page],
+     interestContractReg, hrCautionReg, insurerType, insurerCode, policyNumber, reasonDoc, selfContract, penaltyFilter, page],
   );
 
   const handleSearch = () => {
@@ -213,7 +214,7 @@ export default function HighAmountLapse() {
           <SelectFilter label="인사유의자 등록여부" options={REGISTRATION_OPTIONS} value={hrCautionReg} onChange={setHrCautionReg} />
         </FilterRow>
         <FilterRow>
-          <SelectFilter label="보험사" options={ALL_INSURANCE_OPTIONS} value={insuranceCompany} onChange={setInsuranceCompany} />
+          <InsurerFilter typeValue={insurerType} companyValue={insurerCode} onTypeChange={setInsurerType} onCompanyChange={setInsurerCode} />
           <TextFilter label="증권번호" value={policyNumber} onChange={setPolicyNumber} placeholder="" />
           <SelectFilter label="사유서" options={REASON_DOC_OPTIONS} value={reasonDoc} onChange={setReasonDoc} />
           <SelectFilter label="사업단 자기계약" options={YN_OPTIONS} value={selfContract} onChange={setSelfContract} />

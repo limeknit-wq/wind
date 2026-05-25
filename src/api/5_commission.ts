@@ -13,7 +13,7 @@ import type {
 export const commissionApi = {
   // ── Summary endpoints (/api/v1/commission/summary) ──
 
-  /** 설계사별현황 / 수당명세서 - 수수료집계 조회 (업적년월 + 조직 필터) */
+  /** 설계사별현황 - 수수료집계 조회 (enrichCrossTableFields 포함) */
   getSummary: (params?: {
     storeCode?: string;
     performanceMonth?: string;
@@ -25,9 +25,31 @@ export const commissionApi = {
     teamCode?: string;
     employeeCode?: string;
     activeOnly?: string;
+    pointInTime?: string;
     page?: number;
     size?: number;
   }) => apiClient.get<PageResponse<CommissionSummaryEmployee>>('/v1/commission/summary', { params }),
+
+  /** 수당명세서(조직/사업단) - 크로스테이블 없이 빠른 조회 */
+  getAllowanceSummary: (params?: {
+    storeCode?: string;
+    performanceMonth?: string;
+    performanceMonthTo?: string;
+    employeeCode?: string;
+    activeOnly?: string;
+    page?: number;
+    size?: number;
+  }) => apiClient.get<PageResponse<CommissionSummaryEmployee>>('/v1/commission/summary/allowance', { params }),
+
+  /** 수당명세서(사업단)_시점별 - 사원점포변경이력 기반 소속 필터 */
+  getAllowancePointInTime: (params?: {
+    storeCode?: string;
+    performanceMonth?: string;
+    employeeCode?: string;
+    activeOnly?: string;
+    page?: number;
+    size?: number;
+  }) => apiClient.get<PageResponse<CommissionSummaryEmployee>>('/v1/commission/summary/allowance/point-in-time', { params }),
 
   /** 수수료내역조회(본인) - 사원코드 기준 개인 수수료 이력 조회 */
   getPersonalSummary: (params?: {

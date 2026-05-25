@@ -1,5 +1,5 @@
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { statsApi } from '../../../../api/4_stats';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
@@ -8,10 +8,9 @@ import EmployeeSearchDialog from '../../../../components/shared/EmployeeSearchDi
 import type { EmployeeSearchResult } from '../../../../components/shared/EmployeeSearchDialog';
 import {
   OrgFilter, DateRangeFilter, SelectFilter,
-  CheckboxFilter, RadioFilter, SearchInput, getStoreCode,
+  CheckboxFilter, RadioFilter, SearchInput, getStoreCode, InsurerFilter,
 } from '../../../../components/shared/FilterField';
 import {
-  ALL_INSURANCE_OPTIONS, LIFE_INSURANCE_OPTIONS, NON_LIFE_INSURANCE_OPTIONS,
   CONTRACT_STATUS_OPTIONS, EMPLOYEE_STATUS_OPTIONS,
 } from '../../../../constants/options';
 import { exportToExcel, exportToCsv, flattenColumns } from '../../../../utils/exportUtils';
@@ -30,12 +29,6 @@ const PRODUCT_TYPE_OPTIONS = [
   { label: '장기', value: '장기' },
   { label: '일반', value: '일반' },
   { label: '자동차', value: '자동차' },
-];
-
-const INSURER_TYPE_OPTIONS = [
-  { label: '전체', value: '' },
-  { label: '생보', value: '생보' },
-  { label: '손보', value: '손보' },
 ];
 
 /** orgLevel에 따라 표시할 조직 컬럼 정의 */
@@ -191,11 +184,6 @@ export default function PerformanceSummary() {
   const [paymentMonthly, setPaymentMonthly] = useState(true);
   const [insurerType, setInsurerType] = useState('');
   const [insurerCode, setInsurerCode] = useState('');
-  const insurerCompanyOptions = useMemo(() => {
-    if (insurerType === '생보') return [{ label: '-전체-', value: '' }, ...LIFE_INSURANCE_OPTIONS];
-    if (insurerType === '손보') return [{ label: '-전체-', value: '' }, ...NON_LIFE_INSURANCE_OPTIONS];
-    return ALL_INSURANCE_OPTIONS;
-  }, [insurerType]);
   const [employeeCode, setEmployeeCode] = useState('');
   const [employeeName, setEmployeeName] = useState('');
   const [employeeDialogOpen, setEmployeeDialogOpen] = useState(false);
@@ -205,8 +193,8 @@ export default function PerformanceSummary() {
   const INSURER_SUFFIX_LIFE = ['종신보험료','보장보험료','CI보험료','경영인정기보험료','정기보험료','연금보험료','연금저축보험료','변액종신보험료','VUL보험료','VA보험료'];
   const INSURER_SUFFIX_NONLIFE = ['연금보험료','저축보험료','보장보험료','재물보험료'];
 
-  // orgLevel별 롤업 집계 (FC 원본 → 선택 레벨)
-  const data = useMemo(() => rollUpByOrgLevel(rawData, orgLevel), [rawData, orgLevel]);
+  // 서버에서 orgLevel별 집계 완료 → 그대로 사용
+  const data = rawData;
 
   // 데이터에서 보험사별 동적 컬럼 추출
   const insurerColumns = useMemo(() => {
@@ -261,13 +249,13 @@ export default function PerformanceSummary() {
 
   const fetchData = async () => {
     try {
-      const res = await statsApi.getPerformanceSummary({
+      const params = {
         storeCode: getStoreCode(orgValues),
         contractDateFrom: startDate || undefined,
         contractDateTo: endDate || undefined,
         insurerCode: insurerCode || undefined,
         insurerType: insurerType || undefined,
-        orgLevel: 'FC',  // 항상 FC 레벨로 요청, 프론트에서 orgLevel별 롤업
+        orgLevel: orgLevel || '사업단',
         contractStatus: contractStatus || undefined,
         employmentType: employmentType || undefined,
         productType: productType || undefined,
@@ -276,13 +264,36 @@ export default function PerformanceSummary() {
         employeeName: employeeName || undefined,
         includeSubOrg: includeSubOrg ? 'Y' : undefined,
         dataSource: 'saeobdan',
-      });
+      };
+      console.log('[업적총괄 사업단] 요청 파라미터:', JSON.stringify(params));
+      const res = await statsApi.getPerformanceSummary(params);
       const list = extractList(res.data);
+      console.log('[업적총괄 사업단] API 응답 행수:', list.length);
+      if (list.length > 0) {
+        const sample = list.find((r: any) => r.lifeCount > 0 || r.nonLifeCount > 0);
+        if (sample) {
+          console.log('[업적총괄 사업단] 샘플행:', {
+            name: sample.employeeName, lifeCount: sample.lifeCount,
+            lifeMonthlyPremium: sample.lifeMonthlyPremium,
+            lifeFirstPremium: sample.lifeFirstPremium,
+            originalPremium: sample.originalPremium,
+            paymentCycle: sample.paymentCycle,
+          });
+        }
+        const totalLife = list.reduce((s: number, r: any) => s + (r.lifeCount || 0), 0);
+        const totalMP = list.reduce((s: number, r: any) => s + (r.lifeMonthlyPremium || 0), 0);
+        console.log('[업적총괄 사업단] 생보합계: 건수=', totalLife, '월납화=', totalMP);
+      }
       setRawData(list);
     } catch (error) {
       console.error('Failed to fetch performance summary:', error);
     }
   };
+
+  // orgLevel 변경 시 서버 재조회
+  useEffect(() => {
+    if (rawData.length > 0 || orgLevel !== '사업단') fetchData();
+  }, [orgLevel]);
 
   const handleSearch = () => {
     fetchData();
@@ -321,8 +332,7 @@ export default function PerformanceSummary() {
           <CheckboxFilter label="납입방법" checked={paymentMonthly} onChange={setPaymentMonthly} text="월납" />
         </FilterRow>
         <FilterRow>
-          <RadioFilter label="보험사" name="insurerType" value={insurerType} onChange={(v) => { setInsurerType(v); setInsurerCode(''); }} options={INSURER_TYPE_OPTIONS} />
-          <SelectFilter label="" value={insurerCode} onChange={setInsurerCode} options={insurerCompanyOptions} width={140} disabled={insurerType === ''} />
+          <InsurerFilter typeValue={insurerType} companyValue={insurerCode} onTypeChange={setInsurerType} onCompanyChange={setInsurerCode} />
           <span className="filter-label">사번</span>
           <SearchInput
             value={employeeCode ? `${employeeCode} ${employeeName}` : ''}

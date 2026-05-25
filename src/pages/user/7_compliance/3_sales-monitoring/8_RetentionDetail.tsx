@@ -2,8 +2,7 @@ import { useState, useCallback } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
-import { OrgFilter, MonthFilter, SelectFilter, SearchInput, getStoreCode } from '../../../../components/shared/FilterField';
-import { ALL_INSURANCE_OPTIONS } from '../../../../constants/options';
+import { OrgFilter, MonthFilter, InsurerFilter, SearchInput, getStoreCode } from '../../../../components/shared/FilterField';
 import { complianceApi } from '../../../../api/7_compliance';
 import EmployeeSearchDialog from '../../../../components/shared/EmployeeSearchDialog';
 import type { EmployeeSearchResult } from '../../../../components/shared/EmployeeSearchDialog';
@@ -27,7 +26,8 @@ const columns = [
 export default function RetentionDetail() {
   const [orgValues, setOrgValues] = useState<string[]>(['', '', '', '', '']);
   const [baseMonth, setBaseMonth] = useState('2021-03');
-  const [insuranceCompany, setInsuranceCompany] = useState('');
+  const [insurerType, setInsurerType] = useState('');
+  const [insurerCode, setInsurerCode] = useState('');
   const [employeeCode, setEmployeeCode] = useState('');
   const [employeeName, setEmployeeName] = useState('');
   const [employeeDialogOpen, setEmployeeDialogOpen] = useState(false);
@@ -43,7 +43,8 @@ export default function RetentionDetail() {
         storeCode: getStoreCode(orgValues),
         baseMonth: baseMonth ? baseMonth.replace('-', '') : undefined,
         employeeCode: employeeCode || undefined,
-        insuranceCompanyCode: insuranceCompany || undefined,
+        insurerType: insurerType || undefined,
+        insuranceCompanyCode: insurerCode || undefined,
         page: fetchPage ?? page,
         size: 20,
       });
@@ -57,7 +58,7 @@ export default function RetentionDetail() {
       setTotalCount(0);
       setTotalPages(0);
     }
-  }, [orgValues, baseMonth, insuranceCompany, employeeCode, page]);
+  }, [orgValues, baseMonth, insurerType, insurerCode, employeeCode, page]);
 
   const handleSearch = () => {
     setPage(0);
@@ -70,7 +71,7 @@ export default function RetentionDetail() {
         <FilterRow>
           <OrgFilter values={orgValues} onChange={setOrgValues} />
           <MonthFilter label="산출년월" value={baseMonth} onChange={setBaseMonth} />
-          <SelectFilter label="보험사" options={ALL_INSURANCE_OPTIONS} value={insuranceCompany} onChange={setInsuranceCompany} />
+          <InsurerFilter typeValue={insurerType} companyValue={insurerCode} onTypeChange={setInsurerType} onCompanyChange={setInsurerCode} />
         </FilterRow>
         <FilterRow>
           <SearchInput value={employeeName} onChange={setEmployeeName} placeholder="사원명" onSearch={() => setEmployeeDialogOpen(true)} />

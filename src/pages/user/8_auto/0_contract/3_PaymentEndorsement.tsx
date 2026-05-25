@@ -2,22 +2,8 @@ import { useState, useMemo } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
-import { OrgFilter, DateRangeFilter, SelectFilter, getStoreCode } from '../../../../components/shared/FilterField';
+import { OrgFilter, DateRangeFilter, InsurerFilter, SelectFilter, getStoreCode } from '../../../../components/shared/FilterField';
 import { autoApi } from '../../../../api/8_auto';
-
-const AUTO_INSURER_OPTIONS = [
-  { label: '전체', value: '' },
-  { label: 'DB손보', value: 'ISR201' },
-  { label: '롯데손보', value: 'ISR203' },
-  { label: '메리츠화재', value: 'ISR204' },
-  { label: '현대해상', value: 'ISR205' },
-  { label: 'KB손보', value: 'ISR206' },
-  { label: '한화손보', value: 'ISR207' },
-  { label: '삼성화재', value: 'ISR210' },
-  { label: '흥국화재', value: 'ISR211' },
-  { label: 'MG손보', value: 'ISR213' },
-  { label: '하나손보', value: 'ISR215' },
-];
 
 const FC_TYPE_OPTIONS = [
   { label: '전체', value: '' },
@@ -66,6 +52,7 @@ export default function PaymentEndorsement() {
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [fcType, setFcType] = useState('');
+  const [insurerType, setInsurerType] = useState('');
   const [insurerCode, setInsurerCode] = useState('');
   const [paymentType, setPaymentType] = useState('');
 
@@ -101,7 +88,7 @@ export default function PaymentEndorsement() {
             quickButtons={['당일', '당월', '전월', '전전월', '전체']}
           />
           <SelectFilter label="설계사(FC)" value={fcType} onChange={setFcType} options={FC_TYPE_OPTIONS} />
-          <SelectFilter label="보험사" value={insurerCode} onChange={setInsurerCode} options={AUTO_INSURER_OPTIONS} />
+          <InsurerFilter typeValue={insurerType} companyValue={insurerCode} onTypeChange={setInsurerType} onCompanyChange={setInsurerCode} />
           <SelectFilter label="수납/배���구분" value={paymentType} onChange={setPaymentType} options={PAYMENT_TYPE_OPTIONS} />
         </FilterRow>
       </FilterArea>

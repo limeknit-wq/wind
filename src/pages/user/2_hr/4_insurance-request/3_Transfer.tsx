@@ -2,10 +2,9 @@ import { useState } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
-import { OrgFilter, SelectFilter, TextFilter, getStoreCode } from '../../../../components/shared/FilterField';
+import { OrgFilter, InsurerFilter, TextFilter, getStoreCode } from '../../../../components/shared/FilterField';
 import { SearchIcon } from '../../../../components/shared/icons';
 import { hrApi } from '../../../../api/2_hr';
-import { ALL_INSURANCE_OPTIONS } from '../../../../constants/options';
 
 // ─── 월 유틸 ───
 function formatMonth(date: Date): string {
@@ -84,7 +83,8 @@ export default function Transfer() {
   // ─── 필터 상태 ───
   const [orgValues, setOrgValues] = useState<string[]>(['0000000010', '', '', '', '']);
   const [employeeCode, setEmployeeCode] = useState('');
-  const [insuranceCompany, setInsuranceCompany] = useState('');
+  const [insurerType, setInsurerType] = useState('');
+  const [insurerCode, setInsurerCode] = useState('');
   const [startMonth, setStartMonth] = useState('2022-01');
   const [endMonth, setEndMonth] = useState('2022-01');
   const [acceptanceName, setAcceptanceName] = useState('');
@@ -115,7 +115,7 @@ export default function Transfer() {
   const fetchList = () => {
     hrApi.getInsuranceTransfers({
       storeCode: getStoreCode(orgValues),
-      insuranceCompanyCode: insuranceCompany || undefined,
+      insuranceCompanyCode: insurerCode || undefined,
       startDate: startMonth ? startMonth.replace('-', '') : undefined,
       endDate: endMonth ? endMonth.replace('-', '') : undefined,
     }).then((res) => {
@@ -167,7 +167,7 @@ export default function Transfer() {
             <SearchIcon />
           </button>
           <button type="button" className="filter-search-btn" onClick={() => {}}>...</button>
-          <SelectFilter label="보험사" value={insuranceCompany} onChange={setInsuranceCompany} options={ALL_INSURANCE_OPTIONS} width={150} />
+          <InsurerFilter typeValue={insurerType} companyValue={insurerCode} onTypeChange={setInsurerType} onCompanyChange={setInsurerCode} />
         </FilterRow>
         <FilterRow>
           <span className="filter-label">신청년월</span>

@@ -8,10 +8,9 @@ import EmployeeSearchDialog from '../../../../components/shared/EmployeeSearchDi
 import type { EmployeeSearchResult } from '../../../../components/shared/EmployeeSearchDialog';
 import {
   OrgFilter, DateRangeFilter, SelectFilter,
-  CheckboxFilter, RadioFilter, SearchInput, getStoreCode,
+  CheckboxFilter, RadioFilter, SearchInput, getStoreCode, InsurerFilter,
 } from '../../../../components/shared/FilterField';
 import {
-  ALL_INSURANCE_OPTIONS, LIFE_INSURANCE_OPTIONS, NON_LIFE_INSURANCE_OPTIONS,
   CONTRACT_STATUS_OPTIONS, EMPLOYEE_STATUS_OPTIONS, PAYMENT_CYCLE_OPTIONS,
   INSURANCE_NAME_MAP,
 } from '../../../../constants/options';
@@ -35,12 +34,6 @@ const PRODUCT_TYPE_OPTIONS = [
   { label: '장기', value: '장기' },
   { label: '일반', value: '일반' },
   { label: '자동차', value: '자동차' },
-];
-
-const INSURER_TYPE_OPTIONS = [
-  { label: '전체', value: '' },
-  { label: '생보', value: '생보' },
-  { label: '손보', value: '손보' },
 ];
 
 /** txt 기준 조직 컬럼: 조직, 사업단, 본부, 지점, 센터(팀), 팀, 사원코드, 사원명 */
@@ -203,11 +196,6 @@ export default function InsuranceStatus() {
   const [productType, setProductType] = useState('장기');
   const [insurerType, setInsurerType] = useState('');
   const [insurerCode, setInsurerCode] = useState('');
-  const insurerCompanyOptions = useMemo(() => {
-    if (insurerType === '생보') return [{ label: '-전체-', value: '' }, ...LIFE_INSURANCE_OPTIONS];
-    if (insurerType === '손보') return [{ label: '-전체-', value: '' }, ...NON_LIFE_INSURANCE_OPTIONS];
-    return ALL_INSURANCE_OPTIONS;
-  }, [insurerType]);
   const [employeeCode, setEmployeeCode] = useState('');
   const [employeeName, setEmployeeName] = useState('');
   const [employeeDialogOpen, setEmployeeDialogOpen] = useState(false);
@@ -335,6 +323,7 @@ export default function InsuranceStatus() {
         paymentMethod: paymentMethod || undefined,
         productType: productType || undefined,
         employeeCode: employeeCode || undefined,
+        employmentType: employmentType || undefined,
         dataSource: DATA_SOURCE,
       });
       const contracts: ContractMaster[] = res.data || [];
@@ -379,8 +368,7 @@ export default function InsuranceStatus() {
           <SelectFilter label="상품구분" value={productType} onChange={setProductType} options={PRODUCT_TYPE_OPTIONS} />
         </FilterRow>
         <FilterRow>
-          <RadioFilter label="보험사" name="insurerType" value={insurerType} onChange={(v) => { setInsurerType(v); setInsurerCode(''); }} options={INSURER_TYPE_OPTIONS} />
-          <SelectFilter label="" value={insurerCode} onChange={setInsurerCode} options={insurerCompanyOptions} width={140} disabled={insurerType === ''} />
+          <InsurerFilter typeValue={insurerType} companyValue={insurerCode} onTypeChange={setInsurerType} onCompanyChange={setInsurerCode} />
           <span className="filter-label">사번</span>
           <SearchInput
             value={employeeCode ? `${employeeCode} ${employeeName}` : ''}

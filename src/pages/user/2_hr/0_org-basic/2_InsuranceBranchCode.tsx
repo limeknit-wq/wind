@@ -2,11 +2,8 @@ import { useState } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
-import { OrgFilter, SelectFilter, TextFilter, getStoreCode } from '../../../../components/shared/FilterField';
+import { OrgFilter, InsurerFilter, SelectFilter, TextFilter, getStoreCode } from '../../../../components/shared/FilterField';
 import { hrApi } from '../../../../api/2_hr';
-import {
-  ALL_INSURANCE_OPTIONS,
-} from '../../../../constants/options';
 
 const CLOSED_OPTIONS = [
   { label: '유지지점', value: 'N' },
@@ -44,7 +41,8 @@ export default function InsuranceBranchCode() {
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
   const [orgValues, setOrgValues] = useState<string[]>(['0000000010', '', '', '', '']);
-  const [insuranceCompany, setInsuranceCompany] = useState('ISR101');
+  const [insurerType, setInsurerType] = useState('');
+  const [insurerCode, setInsurerCode] = useState('ISR101');
   const [branchSearchType, setBranchSearchType] = useState('branchName');
   const [branchSearchText, setBranchSearchText] = useState('');
   const [closedYn, setClosedYn] = useState('N');
@@ -53,7 +51,7 @@ export default function InsuranceBranchCode() {
     hrApi.getInsuranceBranchCodes({
       storeCode: getStoreCode(orgValues),
       closedYn,
-      insuranceCompanyCode: insuranceCompany || undefined,
+      insuranceCompanyCode: insurerCode || undefined,
       page: 0,
       size: 10000,
     }).then((res) => {
@@ -77,7 +75,7 @@ export default function InsuranceBranchCode() {
       <FilterArea onSearch={handleSearch} showExcel>
         <FilterRow>
           <OrgFilter values={orgValues} onChange={setOrgValues} maxLevel={3} />
-          <SelectFilter label="보험사" value={insuranceCompany} onChange={setInsuranceCompany} options={ALL_INSURANCE_OPTIONS} width={140} />
+          <InsurerFilter typeValue={insurerType} companyValue={insurerCode} onTypeChange={setInsurerType} onCompanyChange={setInsurerCode} />
         </FilterRow>
         <FilterRow>
           <SelectFilter label="지점구분" value={branchSearchType} onChange={setBranchSearchType} options={BRANCH_SEARCH_OPTIONS} width={100} />

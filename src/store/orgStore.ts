@@ -157,6 +157,22 @@ export const orgStore = {
       return fetching;
     };
   })(),
+
+  /** 특정 월도 기준 조직 트리 로드 (시점별 조직 반영) */
+  fetchByMonth: async (performanceMonth: string) => {
+    try {
+      const res = await apiClient.get(`/v1/system/generic/closing-stores?performanceMonth=${performanceMonth}`);
+      const data: any = res.data;
+      orgList = Array.isArray(data) ? data : (data?.content ?? []);
+      const built = buildTree(orgList);
+      orgTree = built.roots;
+      orgTreeWithRoot = built.withRoot;
+      loaded = true;
+      notify();
+    } catch (e) {
+      console.error('Failed to fetch organizations by month:', e);
+    }
+  },
 };
 
 export function useOrgTree() {

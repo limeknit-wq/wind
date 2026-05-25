@@ -2,9 +2,8 @@ import { useState } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
-import { OrgFilter, SelectFilter, DateRangeFilter, CheckboxFilter, getStoreCode } from '../../../../components/shared/FilterField';
+import { OrgFilter, InsurerFilter, SelectFilter, DateRangeFilter, CheckboxFilter, getStoreCode } from '../../../../components/shared/FilterField';
 import { hrApi } from '../../../../api/2_hr';
-import { ALL_INSURANCE_OPTIONS } from '../../../../constants/options';
 
 // ─── 소속별 조회 컬럼 ───
 const storeColumns = [
@@ -92,7 +91,8 @@ export default function BranchCodeRequest() {
   const [applicationCategory, setApplicationCategory] = useState('');
   const [startDate, setStartDate] = useState('2022-01-01');
   const [endDate, setEndDate] = useState('2022-01-31');
-  const [insuranceCompany, setInsuranceCompany] = useState('');
+  const [insurerType, setInsurerType] = useState('');
+  const [insurerCode, setInsurerCode] = useState('');
   const [hqUnprocessedOnly, setHqUnprocessedOnly] = useState(false);
 
   // ─── 탭 상태 ───
@@ -125,7 +125,7 @@ export default function BranchCodeRequest() {
         startDate: startDate ? startDate.replace(/-/g, '') : undefined,
         endDate: endDate ? endDate.replace(/-/g, '') : undefined,
         applicationCategory: applicationCategory || undefined,
-        insuranceCompanyCode: insuranceCompany || undefined,
+        insuranceCompanyCode: insurerCode || undefined,
       }).then((res) => {
         const result = res.data as any;
         const items = result.content ?? result;
@@ -162,7 +162,7 @@ export default function BranchCodeRequest() {
           />
         </FilterRow>
         <FilterRow>
-          <SelectFilter label="보험사" value={insuranceCompany} onChange={setInsuranceCompany} options={ALL_INSURANCE_OPTIONS} width={150} />
+          <InsurerFilter typeValue={insurerType} companyValue={insurerCode} onTypeChange={setInsurerType} onCompanyChange={setInsurerCode} />
           <CheckboxFilter label="" checked={hqUnprocessedOnly} onChange={setHqUnprocessedOnly} text="본사 미처리 건만 조회" />
         </FilterRow>
       </FilterArea>

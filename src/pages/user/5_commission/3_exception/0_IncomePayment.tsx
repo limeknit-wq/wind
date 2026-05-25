@@ -4,7 +4,7 @@ import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
 import {
-  OrgFilter, MonthFilter, InsurerFilter, RadioFilter, SearchInput, DateRangeFilter, getStoreCode,
+  OrgFilter, MonthFilter, InsurerFilter, RadioFilter, ComboFilter, SearchInput, DateRangeFilter, getStoreCode,
 } from '../../../../components/shared/FilterField';
 import { commissionApi } from '../../../../api/5_commission';
 import { exportToExcel, exportToCsv } from '../../../../utils/exportUtils';
@@ -16,6 +16,22 @@ const EXCEPTION_TYPE_OPTIONS = [
   { label: '수입', value: '수입' },
   { label: '지급', value: '지급' },
 ];
+
+const DEDUCTION_ITEM_OPTIONS = [
+  { label: '-전체-', value: '' },
+  '위험적립금','본사운영비','생손보장기공제금','친목회비','세무용역비용','메가오토',
+  '메가ERP(구시스템)','메가넷(신시스템)','본사임차(집기/비품)','본사임차','콜비용','약속공증',
+  '산재보험','인감&등기등본','지점설치','보장분석','지원금상환(이자포함)','교보연금',
+  '원천세(당월)','원천세(익월)','기타환수(테스트)','대출수수료','대출상환','수익/퇴직',
+  '등록/응시/변액','GA관리수수료','행낭환수','2차재정산환수','운영지원환수',
+  '타GA유지계약/오버/퀄리티','사무지원','운영지원','성과환수','시책환수','임차환수','임차지원',
+  '기타지급','분할상환','기타환수','선지급회수재지급','기타공제','사업단유치','협회비용',
+  '운영비상한선차감액','AIG수수료','경조비','세무조정료','법인세','연말정산','유치공제',
+  '휴먼라이프','FC당월미환수정산','예치금','기본성과수당(생보)','기본성과수당(손보)','기타정산',
+  '시책(현금)','관리자수수료','기본성과수당','수수료-지급','수수료-환수','수수료-임차환수',
+  '수수료-임차지급','기타지급','기타환수','기타공제','추가','■대여금[실지급]','수수료-공제',
+  'FC당월환입정산','수수료-지급','기타정산','기타수수료','시책(현금)','증원수당',
+].map(v => typeof v === 'string' ? { label: v, value: v } : v);
 
 const columns = [
   { key: 'performanceMonth', label: '업적년월', width: 70 },
@@ -39,7 +55,8 @@ const columns = [
   { key: 'headquartersName', label: '사업단', width: 80 },
   { key: 'branchName', label: '본부', width: 80 },
   { key: 'subBranchName', label: '지점', width: 80 },
-  { key: 'teamName', label: '센터(팀)', width: 80 },
+  { key: 'centerName', label: '센터(팀)', width: 80 },
+  { key: 'teamName', label: '팀', width: 80 },
   { key: 'registerEmployeeName', label: '등록사원', width: 70 },
   { key: 'registerDate', label: '작업일', width: 80 },
 ];
@@ -124,6 +141,16 @@ export default function IncomePayment() {
 
   return (
     <div className="page-content">
+      <div style={{ position: 'relative' }}>
+        <button type="button" className="btn" style={{
+          position: 'absolute', top: 8, right: 8, zIndex: 10,
+          padding: '10px 14px', whiteSpace: 'nowrap', fontSize: 13,
+          display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2,
+          border: '1px solid var(--border-color, #d1d5db)', borderRadius: 4,
+        }}>
+          <span style={{ fontSize: 20 }}>&#x1F4CA;</span>
+          수수료집계
+        </button>
       <FilterArea onSearch={handleSearch} showExcel showCsv
         onCsvDownload={() => exportToCsv(data, columns, '예외처리_수입_지급')}
         onExcelDownload={() => exportToExcel(data, columns, '예외처리_수입_지급')}
@@ -133,13 +160,16 @@ export default function IncomePayment() {
         </FilterRow>
         <FilterRow>
           <MonthFilter label="업적년월" value={performanceMonth} onChange={setPerformanceMonth} showQuickButtons />
-          <RadioFilter label="예외구분" name="exceptionType" value={exceptionType} onChange={setExceptionType} options={EXCEPTION_TYPE_OPTIONS} />
+          <span className="filter-label">수금사원</span>
+          <SearchInput value={collectionEmployee} onChange={setCollectionEmployee} placeholder="사원코드" onSearch={() => setEmployeeDialogOpen(true)} />
+          <span className="filter-label">처리사원</span>
+          <SearchInput value={processingEmployee} onChange={setProcessingEmployee} placeholder="사원코드" onSearch={() => setProcessingDialogOpen(true)} />
         </FilterRow>
         <FilterRow>
           <InsurerFilter typeValue={insurerType} companyValue={insurerCode}
             onTypeChange={setInsurerType} onCompanyChange={setInsurerCode} />
-          <span className="filter-label">공제항목</span>
-          <SearchInput value={paymentDeductionItem} onChange={setPaymentDeductionItem} placeholder="공제항목 입력" />
+          <ComboFilter label="공제항목" value={paymentDeductionItem} onChange={setPaymentDeductionItem} options={DEDUCTION_ITEM_OPTIONS} width={200} />
+          <RadioFilter label="예외구분" name="exceptionType" value={exceptionType} onChange={setExceptionType} options={EXCEPTION_TYPE_OPTIONS} />
         </FilterRow>
         <FilterRow>
           <span className="filter-label">구간조회년월</span>
@@ -148,13 +178,10 @@ export default function IncomePayment() {
             onStartDateChange={setRangeStartDate} onEndDateChange={setRangeEndDate}
             quickButtons={['당월', '전월', '전전월', '전체']}
           />
-          <span className="filter-label">수금사원</span>
-          <SearchInput value={collectionEmployee} onChange={setCollectionEmployee} placeholder="사원코드" onSearch={() => setEmployeeDialogOpen(true)} />
-          <span className="filter-label">처리사원</span>
-          <SearchInput value={processingEmployee} onChange={setProcessingEmployee} placeholder="사원코드" onSearch={() => setProcessingDialogOpen(true)} />
           <button type="button" className="btn btn-sm" onClick={handleRangeSearch}>(사원)구간조회</button>
         </FilterRow>
       </FilterArea>
+      </div>
 
       <p style={{ fontSize: '11px', color: '#999', margin: '2px 0 6px 4px' }}>
         ※ 구간조회가 필요한 경우 수금사원 또는 처리사원 선택 후 [(사원)구간조회] 버튼을 클릭 바랍니다.

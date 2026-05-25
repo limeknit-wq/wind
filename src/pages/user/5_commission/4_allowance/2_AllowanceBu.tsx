@@ -1,11 +1,13 @@
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
-import { OrgFilter, MonthFilter, SearchInput, getStoreCode } from '../../../../components/shared/FilterField';
+import { OrgFilter, MonthFilter, SearchInput, CheckboxFilter, getStoreCode } from '../../../../components/shared/FilterField';
 import { commissionApi } from '../../../../api/5_commission';
 import { exportToExcel, exportToCsv } from '../../../../utils/exportUtils';
+import EmployeeSearchDialog from '../../../../components/shared/EmployeeSearchDialog';
+import type { EmployeeSearchResult } from '../../../../components/shared/EmployeeSearchDialog';
 
 const columns = [
   { key: 'performanceMonth', label: '업적월', width: 70 },
@@ -25,13 +27,22 @@ const columns = [
   { key: 'currentMonthUnrecoveredBalance', label: '환수잔액', width: 80, align: 'right' as const },
 ];
 
+function getLastMonth(): string {
+  const d = new Date();
+  d.setMonth(d.getMonth() - 1);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+}
+
 export default function AllowanceBu() {
   const [orgValues, setOrgValues] = useState<string[]>(['', '', '', '', '']);
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
-  const [startMonth, setStartMonth] = useState('');
-  const [endMonth, setEndMonth] = useState('');
+  const lastMonth = getLastMonth();
+  const [startMonth, setStartMonth] = useState(lastMonth);
+  const [endMonth, setEndMonth] = useState(lastMonth);
   const [employeeCode, setEmployeeCode] = useState('');
+  const [employeeDialogOpen, setEmployeeDialogOpen] = useState(false);
+  const [activeOnly, setActiveOnly] = useState(true);
 
   const handleMonthQuick = (type: string) => {
     const d = new Date();
@@ -44,12 +55,12 @@ export default function AllowanceBu() {
 
   const handleSearch = async () => {
     const storeCode = getStoreCode(orgValues);
-    const res = await commissionApi.getSummary({
+    const res = await commissionApi.getAllowanceSummary({
       performanceMonth: startMonth.replace(/-/g, ''),
       performanceMonthTo: endMonth.replace(/-/g, '') || undefined,
       storeCode: storeCode || undefined,
       employeeCode: employeeCode || undefined,
-      activeOnly: 'Y',
+      activeOnly: activeOnly ? 'Y' : undefined,
       size: 10000,
     });
     const content = (res.data.content || []).map((row: any) => ({
@@ -59,6 +70,24 @@ export default function AllowanceBu() {
     setData(content);
     setTotalCount(res.data.totalElements || 0);
   };
+
+  const footerData = useMemo(() => {
+    if (data.length === 0) return undefined;
+    return {
+      performanceMonth: '합계',
+      newContractCount: data.reduce((s: number, r: any) => s + (Number(r.newContractCount) || 0), 0),
+      newContractPremium: data.reduce((s: number, r: any) => s + (Number(r.newContractPremium) || 0), 0),
+      maintenanceContractCount: data.reduce((s: number, r: any) => s + (Number(r.maintenanceContractCount) || 0), 0),
+      maintenanceContractPremium: data.reduce((s: number, r: any) => s + (Number(r.maintenanceContractPremium) || 0), 0),
+      cancellationCount: data.reduce((s: number, r: any) => s + (Number(r.cancellationCount) || 0), 0),
+      preTaxPayment: data.reduce((s: number, r: any) => s + (Number(r.preTaxPayment) || 0), 0),
+      tax: data.reduce((s: number, r: any) => s + (Number(r.tax) || 0), 0),
+      actualPayment: data.reduce((s: number, r: any) => s + (Number(r.actualPayment) || 0), 0),
+      otherDeductionAfterTax: data.reduce((s: number, r: any) => s + (Number(r.otherDeductionAfterTax) || 0), 0),
+      currentMonthRefundAmount: data.reduce((s: number, r: any) => s + (Number(r.currentMonthRefundAmount) || 0), 0),
+      currentMonthUnrecoveredBalance: data.reduce((s: number, r: any) => s + (Number(r.currentMonthUnrecoveredBalance) || 0), 0),
+    };
+  }, [data]);
 
   return (
     <div className="page-content">
@@ -70,18 +99,22 @@ export default function AllowanceBu() {
           <OrgFilter values={orgValues} onChange={setOrgValues} />
         </FilterRow>
         <FilterRow>
-          <MonthFilter label="업적년월" value={startMonth} onChange={setStartMonth} />
+          <MonthFilter label="업적년월" value={startMonth} onChange={setStartMonth} showQuickButtons />
           <span style={{ margin: '0 4px' }}>~</span>
           <MonthFilter label="" value={endMonth} onChange={setEndMonth} />
-          <button type="button" className="btn btn-sm" onClick={() => handleMonthQuick('당월')}>당월</button>
-          <button type="button" className="btn btn-sm" onClick={() => handleMonthQuick('전월')}>전월</button>
-          <button type="button" className="btn btn-sm" onClick={() => handleMonthQuick('전전월')}>전전월</button>
-          <button type="button" className="btn btn-sm" onClick={() => handleMonthQuick('전체')}>전체</button>
           <span className="filter-label">사원</span>
-          <SearchInput value={employeeCode} onChange={setEmployeeCode} placeholder="사원코드" />
+          <SearchInput value={employeeCode} onChange={setEmployeeCode} placeholder="사원코드" onSearch={() => setEmployeeDialogOpen(true)} />
+          <CheckboxFilter label="퇴직자 제외" checked={activeOnly} onChange={setActiveOnly} />
         </FilterRow>
       </FilterArea>
-      <DataTable columns={columns} data={data} title="수당명세서(사업단)" totalCount={totalCount} />
+      <DataTable columns={columns} data={data} title="수당명세서(사업단)" totalCount={totalCount} footerData={footerData} />
+
+      <EmployeeSearchDialog
+        open={employeeDialogOpen}
+        onClose={() => setEmployeeDialogOpen(false)}
+        onSelect={(emp: EmployeeSearchResult) => setEmployeeCode(emp.employeeCode)}
+        title="사원 선택"
+      />
     </div>
   );
 }

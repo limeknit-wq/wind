@@ -2,9 +2,8 @@ import { useState } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import DataTable from '../../../../components/shared/DataTable';
-import { OrgFilter, DateRangeFilter, SelectFilter, getStoreCode } from '../../../../components/shared/FilterField';
+import { OrgFilter, InsurerFilter, DateRangeFilter, SelectFilter, getStoreCode } from '../../../../components/shared/FilterField';
 import { SearchIcon } from '../../../../components/shared/icons';
-import { ALL_INSURANCE_OPTIONS } from '../../../../constants/options';
 import { hrApi } from '../../../../api/2_hr';
 
 const columns = [
@@ -70,7 +69,8 @@ export default function Dismissal() {
   const [totalCount, setTotalCount] = useState(0);
   const [startDate, setStartDate] = useState('2022-01-01');
   const [endDate, setEndDate] = useState('2022-01-31');
-  const [insuranceCompanyCode, setInsuranceCompanyCode] = useState('');
+  const [insurerType, setInsurerType] = useState('');
+  const [insurerCode, setInsurerCode] = useState('');
   const [registrationCategory, setRegistrationCategory] = useState('');
   const [employeeCode, setEmployeeCode] = useState('');
   const [hqUnprocessedOnly, setHqUnprocessedOnly] = useState(false);
@@ -83,7 +83,7 @@ export default function Dismissal() {
       startDate: startDate ? startDate.replace(/-/g, '') : undefined,
       endDate: endDate ? endDate.replace(/-/g, '') : undefined,
       registrationCategory: registrationCategory || undefined,
-      insuranceCompanyCode: insuranceCompanyCode || undefined,
+      insuranceCompanyCode: insurerCode || undefined,
       employeeCode: employeeCode || undefined,
       buStatus: undefined,
       hqStatus: hqUnprocessedOnly ? '미처리' : undefined,
@@ -122,7 +122,7 @@ export default function Dismissal() {
           />
           <button type="button" className="btn btn-sm" onClick={handleSearch}><SearchIcon /></button>
           <button type="button" className="btn btn-sm">..</button>
-          <SelectFilter label="보험사" value={insuranceCompanyCode} onChange={setInsuranceCompanyCode} options={ALL_INSURANCE_OPTIONS} width={120} />
+          <InsurerFilter typeValue={insurerType} companyValue={insurerCode} onTypeChange={setInsurerType} onCompanyChange={setInsurerCode} />
         </FilterRow>
         <FilterRow>
           <DateRangeFilter label="신청일자" startDate={startDate} endDate={endDate} onStartDateChange={setStartDate} onEndDateChange={setEndDate} quickButtons={['당월', '당분기', '전체']} />

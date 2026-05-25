@@ -25,6 +25,7 @@ export const statsApi = {
     paymentMethod?: string;
     productType?: string;
     employeeCode?: string;
+    employmentType?: string;
     dataSource?: string;
   }) => apiClient.get<any[]>('/v1/stats/insurance-status/contracts', { params }),
 
@@ -59,6 +60,7 @@ export const statsApi = {
     contractStatus?: string;
     paymentMethod?: string;
     employeeCode?: string;
+    employmentType?: string;
     dataSource?: string;
   }) => apiClient.get<any[]>('/v1/stats/monthly-performance/contracts', { params }),
 

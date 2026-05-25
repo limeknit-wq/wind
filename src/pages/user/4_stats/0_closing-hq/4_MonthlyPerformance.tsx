@@ -185,6 +185,7 @@ export default function MonthlyPerformance() {
         contractStatus: contractStatus || undefined,
         paymentMethod: paymentMethod || undefined,
         employeeCode: employeeCode || undefined,
+        employmentType: employmentType || undefined,
         dataSource: 'bonsa',
       });
       const contracts = Array.isArray(res.data) ? res.data : [];
