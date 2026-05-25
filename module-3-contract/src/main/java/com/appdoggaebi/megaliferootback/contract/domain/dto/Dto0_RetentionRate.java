@@ -72,7 +72,18 @@ public class Dto0_RetentionRate {
     private String centerName;                   // 센터(팀) | SyClosingEmployeeMaster.name
     private String teamName;                     // 팀 | SyClosingEmployeeMaster.teamName
 
+    // SP P_계약_유지율_01_조회 요약행 필드
+    private Integer sortOrder3;                  // 순서3 (정렬용)
+    private Integer sortOrder4;                  // 순서4: 0=전체합계, 1=사업단합계, 2=본부합계, 3=지점합계, null=개인FP
+    private Double dropRate13_14;                // 낙폭_13_14 = 당월14회차유지율 - 전월13회차유지율
+    private Double dropRate18_19;                // 낙폭_18_19
+    private Double dropRate24_25;                // 낙폭_24_25
+    private String businessUnitCode;             // 사업단코드 (요약행 GROUP BY용)
+    private String headquartersCode;             // 본부코드
+    private String subBranchCode;                // 지점코드
+
     public Dto0_RetentionRate(ContractMaintenanceRate03InsuranceCompanyBy entity) {
+        if (entity == null) return; // 요약행 생성용
         this.calculationMonth = entity.getColUnnamed();
         this.insuranceCompanyCode = entity.getInsuranceCompanyCode();
         this.recruitEmployeeCode = entity.getRecruitEmployeeCode();

@@ -629,6 +629,221 @@ public class ContractService {
         return v == null || v == 0.0;
     }
 
+    /**
+     * searchCriteria(조회기준)에 따라 요약행/FP행 필터링.
+     * SP @조회화면구분: 사업단별→요약만, 본부별→요약+본부까지, 지점별→전부, FP별→전부(기본)
+     */
+    private List<Dto0_RetentionRate> filterBySearchCriteria(List<Dto0_RetentionRate> allRows, String searchCriteria) {
+        if (!StringUtils.hasText(searchCriteria) || "FP별".equals(searchCriteria)) {
+            return allRows; // 기본: 요약행 + 개인FP 전부
+        }
+        int maxSortOrder4;
+        boolean includeFP;
+        switch (searchCriteria) {
+            case "사업단별":
+                maxSortOrder4 = 1; includeFP = false; break;
+            case "본부별":
+                maxSortOrder4 = 2; includeFP = false; break;
+            case "지점별":
+                maxSortOrder4 = 3; includeFP = false; break;
+            default:
+                return allRows;
+        }
+        final int max = maxSortOrder4;
+        return allRows.stream()
+                .filter(d -> {
+                    Integer so4 = d.getSortOrder4();
+                    if (so4 != null && so4 <= max) return true; // 요약행
+                    if (includeFP && so4 == null) return true;   // 개인FP
+                    return false;
+                })
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * SP P_계약_유지율_01_조회 기준: 요약행 4단계 생성 + 낙폭차 계산
+     * 순서4=0: 전체합계, 1: 사업단합계, 2: 본부합계, 3: 지점합계
+     */
+    private List<Dto0_RetentionRate> buildRetentionRateSummaryRows(
+            List<Dto0_RetentionRate> fpList, String calculationMonth) {
+
+        List<Dto0_RetentionRate> summaries = new ArrayList<>();
+
+        // 전체합계 (순서4=0)
+        Dto0_RetentionRate total = aggregateGroup(fpList, "", "회사전체", "", "", "", "전체합계", 1, 0);
+        if (total != null) summaries.add(total);
+
+        // 사업단합계 (순서4=1): GROUP BY 사업단코드
+        Map<String, List<Dto0_RetentionRate>> byBu = fpList.stream()
+                .filter(d -> d.getBusinessUnitCode() != null)
+                .collect(Collectors.groupingBy(d -> nvl(d.getBusinessUnitCode())));
+        for (var entry : byBu.entrySet()) {
+            String buName = entry.getValue().stream().map(Dto0_RetentionRate::getBusinessUnitName)
+                    .filter(n -> n != null && !n.isEmpty()).findFirst().orElse("");
+            Dto0_RetentionRate buRow = aggregateGroup(entry.getValue(),
+                    entry.getKey(), buName, "", "", "", "사업단합계", 1, 1);
+            if (buRow != null) summaries.add(buRow);
+        }
+
+        // 본부합계 (순서4=2): GROUP BY 사업단+본부
+        Map<String, List<Dto0_RetentionRate>> byHq = fpList.stream()
+                .filter(d -> d.getHeadquartersCode() != null)
+                .collect(Collectors.groupingBy(d -> nvl(d.getBusinessUnitCode()) + "|" + nvl(d.getHeadquartersCode())));
+        for (var entry : byHq.entrySet()) {
+            List<Dto0_RetentionRate> group = entry.getValue();
+            String buName = group.stream().map(Dto0_RetentionRate::getBusinessUnitName)
+                    .filter(n -> n != null && !n.isEmpty()).findFirst().orElse("");
+            String hqName = group.stream().map(Dto0_RetentionRate::getHeadquartersName)
+                    .filter(n -> n != null && !n.isEmpty()).findFirst().orElse("");
+            String[] keys = entry.getKey().split("\\|", -1);
+            Dto0_RetentionRate hqRow = aggregateGroup(group,
+                    keys[0], buName, keys[1], hqName, "", "본부합계", 1, 2);
+            if (hqRow != null) summaries.add(hqRow);
+        }
+
+        // 지점합계 (순서4=3): GROUP BY 사업단+본부+지점
+        Map<String, List<Dto0_RetentionRate>> byBr = fpList.stream()
+                .filter(d -> d.getSubBranchCode() != null)
+                .collect(Collectors.groupingBy(d -> nvl(d.getBusinessUnitCode()) + "|" + nvl(d.getHeadquartersCode()) + "|" + nvl(d.getSubBranchCode())));
+        for (var entry : byBr.entrySet()) {
+            List<Dto0_RetentionRate> group = entry.getValue();
+            String buName = group.stream().map(Dto0_RetentionRate::getBusinessUnitName)
+                    .filter(n -> n != null && !n.isEmpty()).findFirst().orElse("");
+            String hqName = group.stream().map(Dto0_RetentionRate::getHeadquartersName)
+                    .filter(n -> n != null && !n.isEmpty()).findFirst().orElse("");
+            String brName = group.stream().map(Dto0_RetentionRate::getSubBranchName)
+                    .filter(n -> n != null && !n.isEmpty()).findFirst().orElse("");
+            String[] keys = entry.getKey().split("\\|", -1);
+            Dto0_RetentionRate brRow = aggregateGroup(group,
+                    keys[0], buName, keys.length > 1 ? keys[1] : "", hqName, brName, "지점합계", 1, 3);
+            if (brRow != null) summaries.add(brRow);
+        }
+
+        // 낙폭차 계산: 전월 데이터와 비교 (전체합계에만 적용, SP 기준)
+        if (total != null) {
+            try {
+                String prevMonth = calcPrevMonth(calculationMonth);
+                Map<String, List<ContractMaintenanceRate03InsuranceCompanyBy>> prevCache = getRetentionRate03Cache(prevMonth);
+                // 전월 전체 합산
+                List<ContractMaintenanceRate03InsuranceCompanyBy> allPrev = new ArrayList<>();
+                for (List<ContractMaintenanceRate03InsuranceCompanyBy> v : prevCache.values()) {
+                    allPrev.addAll(v);
+                }
+                double prevSum13Recruit = allPrev.stream().mapToDouble(r -> r.getCol13() != null ? r.getCol13() : 0).sum();
+                double prevSum13Maint = allPrev.stream().mapToDouble(r -> r.getCol13_Maintenance() != null ? r.getCol13_Maintenance() : 0).sum();
+                double prevRate13 = calcRate(prevSum13Maint, prevSum13Recruit);
+
+                double prevSum18Recruit = allPrev.stream().mapToDouble(r -> r.getCol18() != null ? r.getCol18() : 0).sum();
+                double prevSum18Maint = allPrev.stream().mapToDouble(r -> r.getCol18_Maintenance() != null ? r.getCol18_Maintenance() : 0).sum();
+                double prevRate18 = calcRate(prevSum18Maint, prevSum18Recruit);
+
+                double prevSum24Recruit = allPrev.stream().mapToDouble(r -> r.getCol24() != null ? r.getCol24() : 0).sum();
+                double prevSum24Maint = allPrev.stream().mapToDouble(r -> r.getCol24_Maintenance() != null ? r.getCol24_Maintenance() : 0).sum();
+                double prevRate24 = calcRate(prevSum24Maint, prevSum24Recruit);
+
+                total.setDropRate13_14(total.getCol14_MaintenanceRate() != null ? truncate1(total.getCol14_MaintenanceRate() - prevRate13) : 0.0);
+                total.setDropRate18_19(total.getCol19_MaintenanceRate() != null ? truncate1(total.getCol19_MaintenanceRate() - prevRate18) : 0.0);
+                total.setDropRate24_25(total.getCol25_MaintenanceRate() != null ? truncate1(total.getCol25_MaintenanceRate() - prevRate24) : 0.0);
+            } catch (Exception e) {
+                log.warn("낙폭차 계산 실패 (전월 데이터 없음): {}", e.getMessage());
+            }
+        }
+
+        return summaries;
+    }
+
+    /** 그룹 집계 → 요약 DTO 생성. SP 유지율 공식: ROUND(((SUM(유지고)/1000) / (SUM(모집고)/1000)) * 100, 1, 1) */
+    private Dto0_RetentionRate aggregateGroup(List<Dto0_RetentionRate> group,
+            String buCode, String buName, String hqCode, String hqName, String brName,
+            String positionLabel, int sortOrder3, int sortOrder4) {
+        if (group == null || group.isEmpty()) return null;
+
+        Dto0_RetentionRate r = new Dto0_RetentionRate((ContractMaintenanceRate03InsuranceCompanyBy) null);
+        r.setBusinessUnitCode(buCode);
+        r.setBusinessUnitName(buName);
+        r.setHeadquartersCode(hqCode);
+        r.setHeadquartersName(hqName);
+        r.setSubBranchName(brName);
+        r.setPositionName(positionLabel);
+        r.setSortOrder3(sortOrder3);
+        r.setSortOrder4(sortOrder4);
+        r.setRecruitEmployeeCode("");
+        r.setRecruitEmployeeName("");
+
+        // 각 회차별 SUM
+        double s2r = 0, s2m = 0, s4r = 0, s4m = 0, s7r = 0, s7m = 0;
+        double s13r = 0, s13m = 0, s14r = 0, s14m = 0, s18r = 0, s18m = 0;
+        double s19r = 0, s19m = 0, s24r = 0, s24m = 0, s25r = 0, s25m = 0;
+        double s26r = 0, s26m = 0, s213r = 0, s213m = 0, s219r = 0, s219m = 0, s225r = 0, s225m = 0;
+
+        for (Dto0_RetentionRate d : group) {
+            s2r += d.getCol2() != null ? d.getCol2() : 0;
+            s2m += d.getCol2_Maintenance() != null ? d.getCol2_Maintenance() : 0;
+            s4r += d.getCol4() != null ? d.getCol4() : 0;
+            s4m += d.getCol4_Maintenance() != null ? d.getCol4_Maintenance() : 0;
+            s7r += d.getCol7() != null ? d.getCol7() : 0;
+            s7m += d.getCol7_Maintenance() != null ? d.getCol7_Maintenance() : 0;
+            s13r += d.getCol13() != null ? d.getCol13() : 0;
+            s13m += d.getCol13_Maintenance() != null ? d.getCol13_Maintenance() : 0;
+            s14r += d.getCol14() != null ? d.getCol14() : 0;
+            s14m += d.getCol14_Maintenance() != null ? d.getCol14_Maintenance() : 0;
+            s18r += d.getCol18() != null ? d.getCol18() : 0;
+            s18m += d.getCol18_Maintenance() != null ? d.getCol18_Maintenance() : 0;
+            s19r += d.getCol19() != null ? d.getCol19() : 0;
+            s19m += d.getCol19_Maintenance() != null ? d.getCol19_Maintenance() : 0;
+            s24r += d.getCol24() != null ? d.getCol24() : 0;
+            s24m += d.getCol24_Maintenance() != null ? d.getCol24_Maintenance() : 0;
+            s25r += d.getCol25() != null ? d.getCol25() : 0;
+            s25m += d.getCol25_Maintenance() != null ? d.getCol25_Maintenance() : 0;
+            s26r += d.getCol2_6() != null ? d.getCol2_6() : 0;
+            s26m += d.getCol2_6_Maintenance() != null ? d.getCol2_6_Maintenance() : 0;
+            s213r += d.getCol2_13() != null ? d.getCol2_13() : 0;
+            s213m += d.getCol2_13_Maintenance() != null ? d.getCol2_13_Maintenance() : 0;
+            s219r += d.getCol2_19() != null ? d.getCol2_19() : 0;
+            s219m += d.getCol2_19_Maintenance() != null ? d.getCol2_19_Maintenance() : 0;
+            s225r += d.getCol2_25() != null ? d.getCol2_25() : 0;
+            s225m += d.getCol2_25_Maintenance() != null ? d.getCol2_25_Maintenance() : 0;
+        }
+
+        r.setCol2(s2r); r.setCol2_Maintenance(s2m); r.setCol2_MaintenanceRate(calcRate(s2m, s2r));
+        r.setCol4(s4r); r.setCol4_Maintenance(s4m); r.setCol4_MaintenanceRate(calcRate(s4m, s4r));
+        r.setCol7(s7r); r.setCol7_Maintenance(s7m); r.setCol7_MaintenanceRate(calcRate(s7m, s7r));
+        r.setCol13(s13r); r.setCol13_Maintenance(s13m); r.setCol13_MaintenanceRate(calcRate(s13m, s13r));
+        r.setCol14(s14r); r.setCol14_Maintenance(s14m); r.setCol14_MaintenanceRate(calcRate(s14m, s14r));
+        r.setCol18(s18r); r.setCol18_Maintenance(s18m); r.setCol18_MaintenanceRate(calcRate(s18m, s18r));
+        r.setCol19(s19r); r.setCol19_Maintenance(s19m); r.setCol19_MaintenanceRate(calcRate(s19m, s19r));
+        r.setCol24(s24r); r.setCol24_Maintenance(s24m); r.setCol24_MaintenanceRate(calcRate(s24m, s24r));
+        r.setCol25(s25r); r.setCol25_Maintenance(s25m); r.setCol25_MaintenanceRate(calcRate(s25m, s25r));
+        r.setCol2_6(s26r); r.setCol2_6_Maintenance(s26m); r.setCol2_6_MaintenanceRate(calcRate(s26m, s26r));
+        r.setCol2_13(s213r); r.setCol2_13_Maintenance(s213m); r.setCol2_13_MaintenanceRate(calcRate(s213m, s213r));
+        r.setCol2_19(s219r); r.setCol2_19_Maintenance(s219m); r.setCol2_19_MaintenanceRate(calcRate(s219m, s219r));
+        r.setCol2_25(s225r); r.setCol2_25_Maintenance(s225m); r.setCol2_25_MaintenanceRate(calcRate(s225m, s225r));
+
+        return r;
+    }
+
+    /** SP ROUND(((유지고/1000) / (모집고/1000)) * 100, 1, 1) — truncate 모드 */
+    private static double calcRate(double maintenance, double recruit) {
+        if (recruit == 0 || maintenance == 0) return 0.0;
+        return truncate1(((maintenance / 1000.0) / (recruit / 1000.0)) * 100.0);
+    }
+
+    /** MSSQL ROUND(x, 1, 1) = truncate to 1 decimal place */
+    private static double truncate1(double v) {
+        return Math.floor(v * 10.0) / 10.0;
+    }
+
+    private static String nvl(String s) { return s != null ? s : ""; }
+
+    /** 전월 월도 계산: YYYYMM → 전월 YYYYMM */
+    private static String calcPrevMonth(String yyyymm) {
+        int year = Integer.parseInt(yyyymm.substring(0, 4));
+        int month = Integer.parseInt(yyyymm.substring(4, 6));
+        month--;
+        if (month == 0) { month = 12; year--; }
+        return String.format("%04d%02d", year, month);
+    }
+
     private Map<String, String> loadInsuranceNameMap() {
         Map<String, String> map = new HashMap<>();
         // 리치_보험사별지급기준 테이블에서 ISR코드→보험사명 매핑 (가장 완전한 소스)
@@ -881,12 +1096,12 @@ public class ContractService {
             //   @보험사코드 → insuranceCompanyCode (LIKE 매칭)
             //   @수납상태 → collectionStatus (VIEW 계산값 필터)
             //   @사원코드 → employeeCode (수금사원코드 필터)
-            //   @최종납입월도시작/종료 → contractMonthFrom/To (계약일자 BETWEEN 필터)
+            //   @최종납입월도시작/종료 → lastPaymentMonthFrom/To (최종납입월도 BETWEEN 필터, DB 적용됨)
+            //   @계약년월시작/종료 → contractMonthFrom/To (계약일자 BETWEEN 필터, DB 적용됨)
             //   @계약자명, @피보험자명 → LIKE 필터
-            // 실제 사용하지 않는 파라미터 (주석처리됨):
-            //   @계약년월시작/종료 (lastPaymentMonthFrom/To) → 미사용
-            //   @시작회차/종료회차 → 미사용
-            //   @상품종류 → 미사용
+            // SP에서 주석처리된 파라미터 (미사용):
+            //   @시작회차/종료회차 → 미사용 (SP line 115 주석처리)
+            //   @상품종류 → 미사용 (SP line 124 주석처리)
             //   @기준년월, @증권번호 → 미사용
             // collectionStatus = 연체/실효 → VIEW(계약마스터_통계_미유지V)가 getdate() 기준 계산
 
@@ -1344,6 +1559,10 @@ public class ContractService {
                     dto.setSubBranchName(ce.getSubBranchName());
                     dto.setCenterName(ce.getName());
                     dto.setTeamName(ce.getTeamName());
+                    // 요약행 GROUP BY용 조직 코드
+                    dto.setBusinessUnitCode(ce.getBusinessUnitCode());
+                    dto.setHeadquartersCode(ce.getHeadquartersCode());
+                    dto.setSubBranchCode(ce.getSubBranchCode());
 
                     // 사원명 필터
                     if (StringUtils.hasText(employeeName) && (ce.getEmployeeName() == null || !ce.getEmployeeName().contains(employeeName))) {
@@ -1366,22 +1585,34 @@ public class ContractService {
                             && isZeroOrNull(dto.getCol24()) && isZeroOrNull(dto.getCol24_Maintenance())
                             && isZeroOrNull(dto.getCol25()) && isZeroOrNull(dto.getCol25_Maintenance()));
 
+            // SP P_계약_유지율_01_조회 기준: 요약행 4단계 생성
+            // 순서4=0: 전체합계, 1: 사업단합계, 2: 본부합계, 3: 지점합계
+            List<Dto0_RetentionRate> summaryRows = buildRetentionRateSummaryRows(dtoList, calculationMonth);
+            List<Dto0_RetentionRate> allRows = new ArrayList<>(summaryRows);
+            allRows.addAll(dtoList);
+            // searchCriteria에 따라 요약행/FP행 필터링
+            allRows = filterBySearchCriteria(allRows, searchCriteria);
+            // SP ORDER BY 순서3, 순서4 — 요약행이 앞에, 개인FP가 뒤에
+            allRows.sort(Comparator
+                    .comparing((Dto0_RetentionRate d) -> d.getSortOrder3() != null ? d.getSortOrder3() : Integer.MAX_VALUE)
+                    .thenComparing(d -> d.getSortOrder4() != null ? d.getSortOrder4() : Integer.MAX_VALUE));
+
             // 유지율 구분별 계약기간 조회
             List<ContractMaintenanceRateTypeByContractGG> termList = contractMaintenanceRateTypeByContractGGQdslRepository.search(calculationMonth);
             long t5 = System.currentTimeMillis();
             log.info("[PERF-RR] filter+term조회: {}ms", t5 - t3);
-            log.info("[PERF-RR] 전체: {}ms, {}건 (0값 제거 후)", t5 - t0, dtoList.size());
+            log.info("[PERF-RR] 전체: {}ms, FP={}건, 요약={}건", t5 - t0, dtoList.size(), summaryRows.size());
             List<Dto0_RetentionRate.Term> termDtoList = termList.stream()
                     .map(Dto0_RetentionRate.Term::new)
                     .collect(Collectors.toList());
 
             response.setResult(true);
             response.setMessage("조회 성공");
-            response.setContent(dtoList);
+            response.setContent(allRows);
             response.setTermContent(termDtoList);
-            response.setTotalElements(dtoList.size());
+            response.setTotalElements(allRows.size());
             response.setTotalPages(1);
-            response.setSize(dtoList.size());
+            response.setSize(allRows.size());
             response.setCurrentPage(0);
         } catch (Exception e) {
             log.error("유지율(확정) FP별 조회 실패", e);
@@ -1472,6 +1703,10 @@ public class ContractService {
                     dto.setSubBranchName(ce.getSubBranchName());
                     dto.setCenterName(ce.getName());
                     dto.setTeamName(ce.getTeamName());
+                    // 요약행 GROUP BY용 조직 코드
+                    dto.setBusinessUnitCode(ce.getBusinessUnitCode());
+                    dto.setHeadquartersCode(ce.getHeadquartersCode());
+                    dto.setSubBranchCode(ce.getSubBranchCode());
 
                     if (StringUtils.hasText(employeeName) && (ce.getEmployeeName() == null || !ce.getEmployeeName().contains(employeeName))) {
                         it.remove();
@@ -1496,6 +1731,16 @@ public class ContractService {
                             && isZeroOrNull(dto.getCol2_19()) && isZeroOrNull(dto.getCol2_19_Maintenance())
                             && isZeroOrNull(dto.getCol2_25()) && isZeroOrNull(dto.getCol2_25_Maintenance()));
 
+            // SP P_계약_유지율_01_고액계약_조회 기준: 요약행 4단계 생성 (유지율(확정)과 동일)
+            List<Dto0_RetentionRate> summaryRows = buildRetentionRateSummaryRows(dtoList, calculationMonth);
+            List<Dto0_RetentionRate> allRows = new ArrayList<>(summaryRows);
+            allRows.addAll(dtoList);
+            // searchCriteria에 따라 요약행/FP행 필터링
+            allRows = filterBySearchCriteria(allRows, searchCriteria);
+            allRows.sort(Comparator
+                    .comparing((Dto0_RetentionRate d) -> d.getSortOrder3() != null ? d.getSortOrder3() : Integer.MAX_VALUE)
+                    .thenComparing(d -> d.getSortOrder4() != null ? d.getSortOrder4() : Integer.MAX_VALUE));
+
             List<ContractMaintenanceRateTypeByContractGG> termList = contractMaintenanceRateTypeByContractGGQdslRepository.search(calculationMonth);
             List<Dto0_RetentionRate.Term> termDtoList = termList.stream()
                     .map(Dto0_RetentionRate.Term::new)
@@ -1503,11 +1748,11 @@ public class ContractService {
 
             response.setResult(true);
             response.setMessage("조회 성공");
-            response.setContent(dtoList);
+            response.setContent(allRows);
             response.setTermContent(termDtoList);
-            response.setTotalElements(dtoList.size());
+            response.setTotalElements(allRows.size());
             response.setTotalPages(1);
-            response.setSize(dtoList.size());
+            response.setSize(allRows.size());
             response.setCurrentPage(0);
         } catch (Exception e) {
             log.error("유지율(고액) FP별 조회 실패", e);

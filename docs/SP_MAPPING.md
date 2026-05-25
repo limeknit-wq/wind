@@ -93,12 +93,28 @@ SAZ 파일(`fiddler/`, `fiddler_미흡부분/`, `fiddler_필터변경/`)에서 �
 
 ## 계약관리
 
+### SP 정합성 검증 결과 (2026-05-25)
+
+| 화면 | SP | 주 테이블 | 보조 테이블 | 정합성 | 비고 |
+|---|---|---|---|---|---|
+| 신계약마감 | 인라인 SQL | 신계약마스터 | SY_마감_사원마스터, SY_마감_점포마스터 | ✅ 완전일치 | NewContractMaster 기반 전환 완료 |
+| 계약현황(본사) | P_계약현황_사업단 | 계약마스터, 계약마스터_GA | SY_마감_사원마스터, SY_마감_점포마스터 | ✅ -2~11건(DB동기화) | CM+GA 병렬 UNION |
+| 계약현황(조직) | P_계약현황_사업단 | 계약마스터, 계약마스터_GA | SY_마감_사원마스터, SY_마감_점포마스터 | ✅ -2~11건(DB동기화) | 동일 로직 |
+| 미유지(연체/실효) | P_OverdueORLapsedContract_미유지_연체실효 | 계약마스터 | SY_마감_사원마스터, SY_마감_점포마스터 | ✅ 로직 일치 | VIEW 조건 Java 재현 |
+| 유지율(확정) | P_계약_유지율_01_조회 | 계약_유지율_03_보험사별 | SY_마감_사원마스터, SY_마감_점포마스터, 계약_유지율_구분별계약기간 | ✅ FP+요약행 구현 | 4단계 요약행+낙폭차 |
+| 유지율(고액) | P_계약_유지율_01_고액계약_조회 | 계약_유지율_03_보험사별_고액계약 | SY_마감_사원마스터, SY_마감_점포마스터 | ⚠️ 요약행 미구현 | |
+| 쉐어현황 | P_쉐어현황_조회 | 수수료공유자 | SY_마감_사원마스터, SY_마감_점포마스터 | ✅ 완전일치 | 10,672건 |
+| 확인서출력 | P_보험상품비교설명확인서_조회 | 보험상품비교설명확인서_목록 | SY_마감_사원마스터, SY_마감_점포마스터 | ✅ 완전일치 | NULL contractor 제외+정렬 추가 |
+| 수금이관 | P_BcmCollectEscalation_수금이관_조회 | 계약마스터_수금이관이력 | 계약마스터 | ✅ 완전일치 | |
+
+### SQL_ID 매핑
+
 | SQL_ID | SP Name | Blueprint | 프론트 페이지 | SAZ 소스 |
 |--------|---------|-----------|-------------|---------|
 | `10.metlife/contract:CollectionList_s` | `P_CollectionList_수금리스트` | Contract__CollectionList.md | 0_contract-hq/3_CollectionContract | .../3_수금계약조회/계약관리_계약관리(본사)_수금계약조회_필터_조직메가라이프_최종납입월분 202201_보험사생보교보생명_계약상태전체.saz |
-| `10.metlife/contract:ContractKeepRatePer_hs` | `P_ContractKeepRatePer_유지율상세_조회_백업_20190722` | Contract__ContractKeepRatePer.md | 0_contract-hq/6_RetentionRateHigh | .../5_유지율(고액)/5_계약관리_계약관리(본사)_유지율(고액)_필터_조직메가라이프_보험사생보_드롭다운교보생명_조회기준FP별_해당월202201.saz |
-| `10.metlife/contract:ContractKeepRatePer_s` | `P_ContractKeepRatePer_유지율_조회` | Contract__ContractKeepRatePer.md | 0_contract-hq/5_RetentionRate | .../4_유지율(확정)/4_계약관리_계약관리(본사)_유지율(확정)_필터_조직메가라이프_보험사생보_드롭다운교보생명_조회기준FP별_해당월202201.saz |
-| `10.metlife/contract:ContractKeepRatePer_term_s` | `P_ContractKeepRatePer_유지율_조회` | Contract__ContractKeepRatePer.md | 0_contract-hq/5_RetentionRate | .../4_유지율(확정)/4_계약관리_계약관리(본사)_유지율(확정)_필터_조직메가라이프_보험사생보_드롭다운교보생명_조회기준FP별_해당월202201.saz |
+| `10.metlife/contract:ContractKeepRatePer_hs` | `P_계약_유지율_01_고액계약_조회` | Contract__ContractKeepRatePer.md | 0_contract-hq/6_RetentionRateHigh | .../5_유지율(고액)/5_계약관리_계약관리(본사)_유지율(고액)_필터_조직메가라이프_보험사생보_드롭다운교보생명_조회기준FP별_해당월202201.saz |
+| `10.metlife/contract:ContractKeepRatePer_s` | `P_계약_유지율_01_조회` | Contract__ContractKeepRatePer.md | 0_contract-hq/5_RetentionRate | .../4_유지율(확정)/4_계약관리_계약관리(본사)_유지율(확정)_필터_조직메가라이프_보험사생보_드롭다운교보생명_조회기준FP별_해당월202201.saz |
+| `10.metlife/contract:ContractKeepRatePer_term_s` | `P_계약_유지율_01_조회` | Contract__ContractKeepRatePer.md | 0_contract-hq/5_RetentionRate | .../4_유지율(확정)/4_계약관리_계약관리(본사)_유지율(확정)_필터_조직메가라이프_보험사생보_드롭다운교보생명_조회기준FP별_해당월202201.saz |
 | `10.metlife/contract:ContractSimpleJisa_s` | ❓ 미확인 | Contract__ContractSimpleJisa.md |  | .../2_계약간편등록(사업단)/2_계약관리_계약관리(사업단)_계약간편등록(사업단)_필터_조직메가라이프_계약일자20220101~20220131.saz |
 | `10.metlife/contract:ShareStatusF_s` | ❓ 미확인 | Contract__ShareStatusF.md |  | fiddler/2_계약관리/1_계약관리(사업단)/3_쉐어현황/3_계약관리_계약관리(사업단)_쉐어현황_필터_조직메가라이프.saz |
 | `10.metlife/contract:TranContractFList_01_s` | `P_TranContractFList_수금이관현황_조회` | Contract__TranContractFList.md | 3_collection-transfer/1_CollectionTransfer | .../0_계약관리_수금이관 관리_수금이관 조회_필터_조직메가라이프_이관일자20220101~20220131_이관구분본사Data_조직기준_이관받은사원조직(현)_이관사유전체 |

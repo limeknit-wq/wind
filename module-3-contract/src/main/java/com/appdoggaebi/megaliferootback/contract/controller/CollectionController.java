@@ -33,6 +33,7 @@ public class CollectionController {
             @RequestParam(required = false) String insuredName,
             @RequestParam(required = false) String recruitEmployeeCode,
             @RequestParam(required = false) String collectionEmployeeCode,
+            @RequestParam(required = false) String managementMode,
             @PageableDefault(size = 20) Pageable pageable) {
 
         return collectionService.searchCollectionsResponse(
@@ -41,6 +42,7 @@ public class CollectionController {
                 policyNumber, contractStatus,
                 contractorName, insuredName,
                 recruitEmployeeCode, collectionEmployeeCode,
+                managementMode,
                 pageable);
     }
 

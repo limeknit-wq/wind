@@ -44,7 +44,7 @@ public class ContractSGMasterQdslRepository {
             String insuranceTypeCode,
             String recruitEmployeeCode, String collectionEmployeeCode,
             Collection<String> orgStoreCodes, String latestMonth,
-            String lastPaymentMonth) {
+            String lastPaymentMonth, String managementMode) {
 
         long t0 = System.currentTimeMillis();
 
@@ -59,9 +59,14 @@ public class ContractSGMasterQdslRepository {
                 .and(checkCollectionEmployeeCode(collectionEmployeeCode))
                 .and(checkLastPaymentMonth(lastPaymentMonth));
 
-        // 조직 필터: 서브쿼리 방식 — 수금인사번(colUnnamed4) 기준
+        // 조직 필터: SP P_CollectionList_수금리스트 기준
+        // @관리구분='O'(모집사원) → 모집인사번(colUnnamed3) 기준
+        // 그 외(수금사원, 기본값) → 수금인사번(colUnnamed4) 기준
         if (orgStoreCodes != null && !orgStoreCodes.isEmpty()) {
-            base.and(contractSGMaster.colUnnamed4.in(
+            var empCodePath = "O".equals(managementMode)
+                    ? contractSGMaster.colUnnamed3   // 모집인사번
+                    : contractSGMaster.colUnnamed4;  // 수금인사번 (기본)
+            base.and(empCodePath.in(
                     JPAExpressions.select(syClosingEmployeeMaster.employeeCode)
                             .from(syClosingEmployeeMaster)
                             .where(syClosingEmployeeMaster.performanceMonth.eq(latestMonth)

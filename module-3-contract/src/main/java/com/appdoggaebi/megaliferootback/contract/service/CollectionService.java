@@ -67,6 +67,7 @@ public class CollectionService {
             String insuredName,
             String recruitEmployeeCode,
             String collectionEmployeeCode,
+            String managementMode,
             Pageable pageable) {
 
         ResponseCollectionInfoPage response = new ResponseCollectionInfoPage();
@@ -101,6 +102,7 @@ public class CollectionService {
             }
 
             // QueryDSL 기반 수금마스터 조회 (서브쿼리 방식)
+            // SP P_CollectionList_수금리스트: @관리구분='O'→모집조직, 그 외→수금조직 기준 필터
             List<ContractSGMaster> sgResults = contractSGMasterQdslRepository.search(
                     dateFrom, dateTo,
                     insuranceCompanyCode, policyNumber,
@@ -108,7 +110,7 @@ public class CollectionService {
                     insuranceTypeCode,
                     recruitEmployeeCode, collectionEmployeeCode,
                     orgStoreCodes, latestMonth,
-                    normalizedMonth);
+                    normalizedMonth, managementMode);
 
             // MegaNet SP(P_CollectionList_수금리스트)는 수금마스터만 조회 (UNION 없음)
             return buildCollectionResponse(response, sgResults, Collections.emptyList(),

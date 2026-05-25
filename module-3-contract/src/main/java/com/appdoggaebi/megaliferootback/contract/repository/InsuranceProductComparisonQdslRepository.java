@@ -40,8 +40,12 @@ public class InsuranceProductComparisonQdslRepository {
 
         long t0 = System.currentTimeMillis();
 
+        // SP P_보험상품비교설명확인서_조회 기준:
+        // - 보험상품 IS NOT NULL (기존)
+        // - 계약자 IS NOT NULL (SP: NULL LIKE '%' = FALSE → 제외)
         BooleanBuilder base = new BooleanBuilder()
                 .and(insuranceProductBGSNameHOSMR.insuranceProduct.isNotNull())
+                .and(insuranceProductBGSNameHOSMR.contractor.isNotNull())
                 .and(checkDateRange(startDate, endDate))
                 .and(checkInsuranceCompanyCode(insuranceCompanyCode))
                 .and(checkContractorName(contractorName))
@@ -61,6 +65,7 @@ public class InsuranceProductComparisonQdslRepository {
         List<InsuranceProductBGSNameHOSMR> result = queryFactory
                 .selectFrom(insuranceProductBGSNameHOSMR)
                 .where(base)
+                .orderBy(insuranceProductBGSNameHOSMR.modifyDate.desc())
                 .fetch();
         log.info("[PERF-CONFIRM-QDsl] search(서브쿼리): {}ms, 점포{}개, {}건",
                 System.currentTimeMillis() - t0,
