@@ -82,16 +82,13 @@ public class CommissionDetailEmployeeQdslRepository {
             else
                 sql.append(" AND 업적년월='").append(esc(performanceMonth)).append("'");
         }
-        // SP: 본부코드/지사코드/지점코드/센터코드/팀코드 각각 별도 필터
-        // storeCode → 해당 컬럼에 매칭 (OR로 5개 컬럼 검색)
+        // SP 방식: 본부코드/지사코드/지점코드/센터코드/팀코드 각각 별도 WHERE
+        // orgStoreCodes가 들어오면 BFS 결과 → 본부코드 IN 또는 개별 컬럼 매칭
         if (orgStoreCodes != null && !orgStoreCodes.isEmpty()) {
-            String inSql = inClause(orgStoreCodes);
-            sql.append(" AND (본부코드 IN(").append(inSql).append(")")
-               .append(" OR 지사코드 IN(").append(inSql).append(")")
-               .append(" OR 지점코드 IN(").append(inSql).append(")")
-               .append(" OR 센터코드 IN(").append(inSql).append(")")
-               .append(" OR 팀코드 IN(").append(inSql).append("))");
+            // BFS 결과 전체 → 본부코드 IN (사업단 루트에서 호출 시)
+            sql.append(" AND 본부코드 IN(").append(inClause(orgStoreCodes)).append(")");
         } else if (storeCode != null && !storeCode.isEmpty()) {
+            // 개별 점포코드 → 본부/지사/지점/센터/팀 어디든 매칭
             String s = esc(storeCode);
             sql.append(" AND (본부코드='").append(s).append("'")
                .append(" OR 지사코드='").append(s).append("'")
