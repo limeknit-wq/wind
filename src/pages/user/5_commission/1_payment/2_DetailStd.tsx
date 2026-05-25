@@ -14,6 +14,7 @@ import {
 } from '../../../../components/shared/FilterField';
 import { commissionApi } from '../../../../api/5_commission';
 import { exportToExcel, exportToCsv } from '../../../../utils/exportUtils';
+import { INSURANCE_NAME_MAP } from '../../../../constants/options';
 
 import EmployeeSearchDialog from '../../../../components/shared/EmployeeSearchDialog';
 import type { EmployeeSearchResult } from '../../../../components/shared/EmployeeSearchDialog';
@@ -42,7 +43,7 @@ const columns = [
   { key: 'productName', label: '상품명', width: 140 },
   { key: 'productInsuranceType', label: '상품종류', width: 65 },
   { key: 'installment', label: '회차', width: 45 },
-  { key: 'commissionAggregationType', label: '분급구분', width: 60 },
+  // { key: 'commissionAggregationType', label: '분급구분', width: 60 }, // [5] MegaNet 미표시
   { key: 'commissionName', label: '수수료명', width: 110 },
   { key: 'commissionType', label: '수수료구분', width: 70 },
   { key: 'paymentType', label: '지급구분', width: 60 },
@@ -104,7 +105,7 @@ const detailColumns = [
   { key: 'productName', label: '상품명', width: 140 },
   { key: 'productInsuranceType', label: '상품종류', width: 65 },
   { key: 'installment', label: '회차', width: 45 },
-  { key: 'commissionAggregationType', label: '분급구분', width: 60 },
+  // { key: 'commissionAggregationType', label: '분급구분', width: 60 }, // [5] MegaNet 미표시
   { key: 'commissionName', label: '수수료명', width: 110 },
   { key: 'commissionType', label: '수수료구분', width: 70 },
   { key: 'paymentType', label: '지급구분', width: 60 },
@@ -147,7 +148,7 @@ export default function DetailStd() {
     if (type === '당월') { setStartMonth(fmt(d)); setEndMonth(fmt(d)); }
     else if (type === '전월') { d.setMonth(d.getMonth() - 1); setStartMonth(fmt(d)); setEndMonth(fmt(d)); }
     else if (type === '전전월') { d.setMonth(d.getMonth() - 2); setStartMonth(fmt(d)); setEndMonth(fmt(d)); }
-    else if (type === '전체') { setStartMonth(''); setEndMonth(''); }
+    else if (type === '전체') { setStartMonth('2014-01'); setEndMonth(fmt(new Date())); }
   };
 
   const fetchData = () => {
@@ -170,8 +171,13 @@ export default function DetailStd() {
     };
     commissionApi.getPaymentDetail(params as any).then((res) => {
       const result = res.data as any;
-      const items = result?.content ?? result ?? [];
-      setData(Array.isArray(items) ? items : []);
+      const items = (result?.content ?? result ?? []) as any[];
+      // [4] 보험사코드 → 보험사명 매핑
+      setData(Array.isArray(items) ? items.map((r: any) => ({
+        ...r,
+        partnerCompany: INSURANCE_NAME_MAP[r.partnerCompany] || r.partnerCompany,
+        _rawPartnerCompany: r.partnerCompany, // 원본 코드 보존 (상세 조회용)
+      })) : []);
       setTotalCount(result?.totalElements ?? (Array.isArray(items) ? items.length : 0));
       setDetailData([]);
       setDetailTotalCount(0);
@@ -183,13 +189,17 @@ export default function DetailStd() {
     // SP fn_afterSearch2: 증번별 전체 이력 (업적년월 필터 없음, GROUP BY 없음)
     commissionApi.getPaymentDetail({
       policyNumber: row.policyNumber,
-      insuranceCompanyCode: row.partnerCompany || undefined,
+      insuranceCompanyCode: row._rawPartnerCompany || row.partnerCompany || undefined,
       page: 0,
       size: 10000,
     } as any).then((res) => {
       const result = res.data as any;
-      const items = result?.content ?? result ?? [];
-      setDetailData(Array.isArray(items) ? items : []);
+      const items = (result?.content ?? result ?? []) as any[];
+      // [4] 보험사코드 → 보험사명 매핑
+      setDetailData(Array.isArray(items) ? items.map((r: any) => ({
+        ...r,
+        partnerCompany: INSURANCE_NAME_MAP[r.partnerCompany] || r.partnerCompany,
+      })) : []);
       setDetailTotalCount(result?.totalElements ?? (Array.isArray(items) ? items.length : 0));
     });
   };
@@ -204,9 +214,9 @@ export default function DetailStd() {
           <OrgFilter values={orgValues} onChange={setOrgValues} />
         </FilterRow>
         <FilterRow>
-          <MonthFilter label="기간" value={startMonth} onChange={setStartMonth} />
+          <MonthFilter label="기간" value={startMonth} onChange={(v) => { setStartMonth(v); if (!endMonth) setEndMonth(v); }} />
           <span style={{ margin: '0 4px' }}>~</span>
-          <MonthFilter label="" value={endMonth} onChange={setEndMonth} />
+          <MonthFilter label="" value={endMonth} onChange={(v) => { setEndMonth(v); if (!startMonth) setStartMonth(v); }} />
           <button type="button" className="btn btn-sm" onClick={() => handleMonthQuick('당월')}>당월</button>
           <button type="button" className="btn btn-sm" onClick={() => handleMonthQuick('전월')}>전월</button>
           <button type="button" className="btn btn-sm" onClick={() => handleMonthQuick('전전월')}>전전월</button>
@@ -251,6 +261,10 @@ export default function DetailStd() {
           <span className="record-count">[총 {detailTotalCount} 건]</span>
         </div>
         <div className="page-actions">
+          <button type="button" className="btn btn-outline-success btn-sm" style={{ marginRight: 8 }}
+            onClick={() => exportToExcel(detailData, detailColumns, '증번별_지급내역')}
+            disabled={detailData.length === 0}
+          >증번별 엑셀</button>
           <RadioFilter
             label="수수료구분"
             value={commissionFilter}
