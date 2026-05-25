@@ -206,7 +206,8 @@ public class CommissionPaymentService {
         ResponseCommissionDetailEmployeePage response = new ResponseCommissionDetailEmployeePage();
         try {
             long t0 = System.currentTimeMillis();
-            if (!StringUtils.hasText(performanceMonth)) {
+            // 증번별 상세 조회 시 업적년월 없이 호출 가능
+            if (!StringUtils.hasText(performanceMonth) && !StringUtils.hasText(policyNumber)) {
                 response.setResult(true);
                 response.setMessage("업적년월을 입력하세요");
                 response.setContent(Collections.emptyList());
