@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
-import DataTable from '../../../components/shared/DataTable';
+import BasicTable from '../../../components/shared/BasicTable';
 import { DateRangeFilter, SelectFilter, SearchInput } from '../../../components/shared/FilterField';
 import { POINT_TYPE_OPTIONS } from '../../../constants/options';
 
@@ -40,7 +40,7 @@ export default function PointPayment() {
           <SearchInput placeholder="설계사명" value={plannerName} onChange={setPlannerName} />
         </FilterRow>
       </FilterArea>
-      <DataTable columns={columns} data={data} title="포인트 지급내역" totalCount={totalCount} />
+      <BasicTable columns={columns} data={data} title="포인트 지급내역" totalCount={totalCount} />
     </div>
   );
 }

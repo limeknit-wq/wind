@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
-import DataTable from '../../../../components/shared/DataTable';
+import BasicTable from '../../../../components/shared/BasicTable';
 import { OrgFilter, DateRangeFilter, SelectFilter } from '../../../../components/shared/FilterField';
 import { INSPECTION_RESULT_OPTIONS } from '../../../../constants/options';
 
@@ -26,7 +26,7 @@ export default function InternalControlCheck() {
           <SelectFilter label="점검결과" options={INSPECTION_RESULT_OPTIONS} />
         </FilterRow>
       </FilterArea>
-      <DataTable columns={columns} data={[]} title="내부통제기준준수여부점검실적" totalCount={0} />
+      <BasicTable columns={columns} data={[]} title="내부통제기준준수여부점검실적" totalCount={0} />
     </div>
   );
 }

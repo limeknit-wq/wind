@@ -3,7 +3,7 @@ import { mypageApi } from '../../../../api/0_mypage';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import { OrgFilter, DateRangeFilter, SearchInput, CheckboxFilter , getStoreCode } from '../../../../components/shared/FilterField';
-import DataTable from '../../../../components/shared/DataTable';
+import BasicTable from '../../../../components/shared/BasicTable';
 
 import EmployeeSearchDialog from '../../../../components/shared/EmployeeSearchDialog';
 import type { EmployeeSearchResult } from '../../../../components/shared/EmployeeSearchDialog';
@@ -123,7 +123,7 @@ export default function CommissionUnit() {
         </FilterRow>
       </FilterArea>
 
-      <DataTable
+      <BasicTable
         columns={columns}
         data={data}
         footerData={footerData}

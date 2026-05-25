@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
-import DataTable from '../../../../components/shared/DataTable';
+import BasicTable from '../../../../components/shared/BasicTable';
 import { TextFilter, SelectFilter } from '../../../../components/shared/FilterField';
 import { hrApi } from '../../../../api/2_hr';
 
@@ -70,7 +70,7 @@ export default function InsuranceManagement() {
           <SelectFilter label="진행상태" value={progressStatus} onChange={setProgressStatus} options={PROGRESS_STATUS_OPTIONS} />
         </FilterRow>
       </FilterArea>
-      <DataTable columns={columns} data={data} title="4대보험관리" totalCount={totalCount} />
+      <BasicTable columns={columns} data={data} title="4대보험관리" totalCount={totalCount} />
 
       <EmployeeSearchDialog
         open={employeeDialogOpen}

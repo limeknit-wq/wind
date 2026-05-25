@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
-import DataTable from '../../../components/shared/DataTable';
+import BasicTable from '../../../components/shared/BasicTable';
 import { DateRangeFilter, SelectFilter, SearchInput } from '../../../components/shared/FilterField';
 import { LOG_ACTION_OPTIONS } from '../../../constants/options';
 
@@ -42,7 +42,7 @@ export default function SystemLog() {
           <SearchInput placeholder="관리자ID" value={adminId} onChange={setAdminId} />
         </FilterRow>
       </FilterArea>
-      <DataTable columns={columns} data={data} title="시스템 로그" totalCount={totalCount} />
+      <BasicTable columns={columns} data={data} title="시스템 로그" totalCount={totalCount} />
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
-import DataTable from '../../../../components/shared/DataTable';
+import BasicTable from '../../../../components/shared/BasicTable';
 import { OrgFilter, MonthFilter, RadioFilter, getStoreCode } from '../../../../components/shared/FilterField';
 import { hrApi } from '../../../../api/2_hr';
 
@@ -73,7 +73,7 @@ export default function BranchHeadcount() {
           <RadioFilter label="조회기준" value={searchLevel} onChange={setSearchLevel} options={['사업단', '본부', '지점']} />
         </FilterRow>
       </FilterArea>
-      <DataTable columns={columns} data={filteredData} title="점포별 재적현황 리스트" totalCount={filteredData.length} />
+      <BasicTable columns={columns} data={filteredData} title="점포별 재적현황 리스트" totalCount={filteredData.length} />
     </div>
   );
 }

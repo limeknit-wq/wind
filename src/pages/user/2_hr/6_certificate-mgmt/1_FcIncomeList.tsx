@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
-import DataTable from '../../../../components/shared/DataTable';
+import BasicTable from '../../../../components/shared/BasicTable';
 import { OrgFilter, TextFilter, SearchInput, getStoreCode } from '../../../../components/shared/FilterField';
 import { hrApi } from '../../../../api/2_hr';
 
@@ -92,7 +92,7 @@ export default function FcIncomeList() {
           <SearchInput value={employeeSearch} onChange={setEmployeeSearch} placeholder="사원" onSearch={() => setEmployeeDialogOpen(true)} />
         </FilterRow>
       </FilterArea>
-      <DataTable
+      <BasicTable
         columns={columns}
         data={data}
         title="사업소득신고"

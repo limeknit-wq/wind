@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
-import DataTable from '../../../../components/shared/DataTable';
+import BasicTable from '../../../../components/shared/BasicTable';
 import { OrgFilter, InsurerFilter, TextFilter, MonthFilter, getStoreCode } from '../../../../components/shared/FilterField';
 import { hrApi } from '../../../../api/2_hr';
 
@@ -157,7 +157,7 @@ export default function AppointmentBranch() {
         </FilterRow>
       </FilterArea>
 
-      <DataTable
+      <BasicTable
         columns={employeeColumns}
         data={employees}
         title="위촉 사원 리스트"
@@ -167,7 +167,7 @@ export default function AppointmentBranch() {
       />
 
       <div className="mt-2">
-        <DataTable
+        <BasicTable
           columns={detailColumns}
           data={details}
           title={`위촉 신청 리스트${selectedEmployeeCode ? ` (${selectedEmployeeCode})` : ''}`}

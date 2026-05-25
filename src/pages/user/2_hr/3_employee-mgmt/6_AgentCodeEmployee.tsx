@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
-import DataTable from '../../../../components/shared/DataTable';
+import BasicTable from '../../../../components/shared/BasicTable';
 import { OrgFilter, RadioFilter, getStoreCode } from '../../../../components/shared/FilterField';
 import { SearchIcon } from '../../../../components/shared/icons';
 import { hrApi } from '../../../../api/2_hr';
@@ -116,7 +116,7 @@ export default function AgentCodeEmployee() {
           />
         </FilterRow>
       </FilterArea>
-      <DataTable
+      <BasicTable
         columns={columns}
         data={data}
         title="사용인코드현황"

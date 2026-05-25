@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
-import DataTable from '../../../../components/shared/DataTable';
+import BasicTable from '../../../../components/shared/BasicTable';
 import { OrgFilter, MonthFilter, SearchInput, SelectFilter, getStoreCode } from '../../../../components/shared/FilterField';
 import { accountingApi } from '../../../../api/6_accounting';
 
@@ -61,7 +61,7 @@ export default function HoldPerson() {
         </FilterRow>
       </FilterArea>
 
-      <DataTable columns={columns} data={data} title="보류자 내역" totalCount={totalCount} />
+      <BasicTable columns={columns} data={data} title="보류자 내역" totalCount={totalCount} />
     </div>
   );
 }

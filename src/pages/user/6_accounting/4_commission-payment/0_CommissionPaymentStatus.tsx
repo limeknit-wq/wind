@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
-import DataTable from '../../../../components/shared/DataTable';
+import BasicTable from '../../../../components/shared/BasicTable';
 import { SelectFilter, TextFilter } from '../../../../components/shared/FilterField';
 import { commissionApi } from '../../../../api/5_commission';
 import { generateYearMonthOptions } from '../../../../constants/options';
@@ -58,7 +58,7 @@ export default function CommissionPaymentStatus() {
           <SearchInput value={employeeCode} onChange={setEmployeeCode} placeholder="사원코드" onSearch={() => setEmployeeDialogOpen(true)} />
         </FilterRow>
       </FilterArea>
-      <DataTable columns={columns} data={data} title="수수료지급현황" totalCount={totalCount} />
+      <BasicTable columns={columns} data={data} title="수수료지급현황" totalCount={totalCount} />
 
       <EmployeeSearchDialog
         open={employeeDialogOpen}

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
-import DataTable from '../../../../components/shared/DataTable';
+import BasicTable from '../../../../components/shared/BasicTable';
 import { OrgFilter, SelectFilter, TextFilter, SearchInput, getStoreCode } from '../../../../components/shared/FilterField';
 import {
   generateYearOptions,
@@ -227,7 +227,7 @@ export default function AssocBranchRequest() {
         ))}
       </div>
 
-      <DataTable
+      <BasicTable
         columns={activeTab === '개설' ? openColumns : activeTab === '변경' ? changeColumns : closeColumns}
         data={filteredData}
         title={activeTab === '개설' ? '지점개설 리스트' : activeTab === '변경' ? '지점변경 리스트' : '지점폐점 리스트'}

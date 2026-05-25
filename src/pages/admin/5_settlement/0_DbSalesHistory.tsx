@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
-import DataTable from '../../../components/shared/DataTable';
+import BasicTable from '../../../components/shared/BasicTable';
 import { DateRangeFilter, SelectFilter, SearchInput } from '../../../components/shared/FilterField';
 import { PROCESSING_STATUS_OPTIONS } from '../../../constants/options';
 
@@ -41,7 +41,7 @@ export default function DbSalesHistory() {
           <SelectFilter label="상태" options={PROCESSING_STATUS_OPTIONS} value={status} onChange={setStatus} />
         </FilterRow>
       </FilterArea>
-      <DataTable columns={columns} data={data} title="DB매출 내역" totalCount={totalCount} />
+      <BasicTable columns={columns} data={data} title="DB매출 내역" totalCount={totalCount} />
     </div>
   );
 }

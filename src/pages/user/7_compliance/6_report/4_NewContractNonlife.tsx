@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
-import DataTable from '../../../../components/shared/DataTable';
+import BasicTable from '../../../../components/shared/BasicTable';
 import { OrgFilter, DateRangeFilter, InsurerFilter, getStoreCode } from '../../../../components/shared/FilterField';
 import { complianceApi } from '../../../../api/7_compliance';
 
@@ -44,7 +44,7 @@ export default function NewContractNonlife() {
           <InsurerFilter typeValue={insurerType} companyValue={insurerCode} onTypeChange={setInsurerType} onCompanyChange={setInsurerCode} />
         </FilterRow>
       </FilterArea>
-      <DataTable columns={columns} data={data} title="신계약현황(손보)" totalCount={totalCount} currentPage={currentPage} totalPages={totalPages} onPageChange={handlePageChange} />
+      <BasicTable columns={columns} data={data} title="신계약현황(손보)" totalCount={totalCount} currentPage={currentPage} totalPages={totalPages} onPageChange={handlePageChange} />
     </div>
   );
 }

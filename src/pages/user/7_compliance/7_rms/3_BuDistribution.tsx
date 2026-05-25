@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
-import DataTable from '../../../../components/shared/DataTable';
+import BasicTable from '../../../../components/shared/BasicTable';
 import { OrgFilter, DateRangeFilter } from '../../../../components/shared/FilterField';
 
 const columns = [
@@ -27,7 +27,7 @@ export default function BuDistribution() {
           <DateRangeFilter label="기준년월" />
         </FilterRow>
       </FilterArea>
-      <DataTable columns={columns} data={[]} title="사업단별분포(월별)" totalCount={0} />
+      <BasicTable columns={columns} data={[]} title="사업단별분포(월별)" totalCount={0} />
     </div>
   );
 }

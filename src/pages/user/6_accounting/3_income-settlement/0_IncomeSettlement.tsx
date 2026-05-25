@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
-import DataTable from '../../../../components/shared/DataTable';
+import BasicTable from '../../../../components/shared/BasicTable';
 import { SelectFilter, TextFilter } from '../../../../components/shared/FilterField';
 import { commissionApi } from '../../../../api/5_commission';
 import { generateYearMonthOptions } from '../../../../constants/options';
@@ -51,7 +51,7 @@ export default function IncomeSettlement() {
           <TextFilter label="점포코드" value={storeCode} onChange={setStoreCode} />
         </FilterRow>
       </FilterArea>
-      <DataTable columns={columns} data={data} title="소득정산" totalCount={totalCount} />
+      <BasicTable columns={columns} data={data} title="소득정산" totalCount={totalCount} />
     </div>
   );
 }

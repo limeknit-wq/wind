@@ -1,7 +1,7 @@
 
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
-import DataTable from '../../../../components/shared/DataTable';
+import BasicTable from '../../../../components/shared/BasicTable';
 import { DateRangeFilter, SelectFilter } from '../../../../components/shared/FilterField';
 import { RMS_STATUS_OPTIONS } from '../../../../constants/options';
 
@@ -24,7 +24,7 @@ export default function DataUpload() {
           <SelectFilter label="상태" options={RMS_STATUS_OPTIONS} />
         </FilterRow>
       </FilterArea>
-      <DataTable columns={columns} data={[]} title="데이터업로드" totalCount={0} />
+      <BasicTable columns={columns} data={[]} title="데이터업로드" totalCount={0} />
     </div>
   );
 }

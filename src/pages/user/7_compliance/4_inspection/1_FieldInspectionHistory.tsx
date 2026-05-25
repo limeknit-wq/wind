@@ -1,7 +1,7 @@
 import { useState, useCallback } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
-import DataTable from '../../../../components/shared/DataTable';
+import BasicTable from '../../../../components/shared/BasicTable';
 import { OrgFilter, DateRangeFilter, SelectFilter, SearchInput, getStoreCode } from '../../../../components/shared/FilterField';
 import { INSPECTION_TYPE_OPTIONS } from '../../../../constants/options';
 import { complianceApi } from '../../../../api/7_compliance';
@@ -88,7 +88,7 @@ export default function FieldInspectionHistory() {
           <SearchInput value={employeeName} onChange={setEmployeeName} placeholder="점검자" onSearch={() => setEmployeeDialogOpen(true)} />
         </FilterRow>
       </FilterArea>
-      <DataTable columns={columns} data={data} title="현장점검이력관리" totalCount={totalCount} currentPage={page} totalPages={totalPages} onPageChange={(p: number) => { setPage(p); fetchData(p); }} />
+      <BasicTable columns={columns} data={data} title="현장점검이력관리" totalCount={totalCount} currentPage={page} totalPages={totalPages} onPageChange={(p: number) => { setPage(p); fetchData(p); }} />
 
       <EmployeeSearchDialog
         open={employeeDialogOpen}

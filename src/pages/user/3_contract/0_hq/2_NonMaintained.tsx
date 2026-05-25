@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
-import DataTable from '../../../../components/shared/DataTable';
+import BasicTable from '../../../../components/shared/BasicTable';
 import {
   OrgFilter,
   InsurerFilter,
@@ -174,7 +174,7 @@ export default function NonMaintained() {
         ※ 계약상태가 정상이고 수납상태가 실효,실효예정인 경우 수납반영이 되지 않았거나 이관 또는 미성립계약일 수 있습니다.
       </div>
 
-      <DataTable
+      <BasicTable
         columns={columns}
         data={data}
         footerData={footerData}

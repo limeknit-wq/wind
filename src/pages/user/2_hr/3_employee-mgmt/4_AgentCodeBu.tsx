@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
-import DataTable from '../../../../components/shared/DataTable';
+import BasicTable from '../../../../components/shared/BasicTable';
 import { OrgFilter, SelectFilter, RadioFilter, getStoreCode } from '../../../../components/shared/FilterField';
 import { ALL_INSURANCE_OPTIONS } from '../../../../constants/options';
 import { hrApi } from '../../../../api/2_hr';
@@ -101,7 +101,7 @@ export default function AgentCodeBu() {
           />
         </FilterRow>
       </FilterArea>
-      <DataTable
+      <BasicTable
         columns={columns}
         data={data}
         title="사용인코드_사업단(보험사)"

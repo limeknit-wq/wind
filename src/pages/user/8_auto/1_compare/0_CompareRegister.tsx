@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
-import DataTable from '../../../../components/shared/DataTable';
+import BasicTable from '../../../../components/shared/BasicTable';
 import FormTable from '../../../../components/shared/FormTable';
 import { OrgFilter, DateRangeFilter, SelectFilter, SearchInput, getStoreCode } from '../../../../components/shared/FilterField';
 import { FormInput, FormSearchField, FormCheckbox } from '../../../../components/shared/FormField';
@@ -356,7 +356,7 @@ export default function CompareRegister() {
       </FilterArea>
 
       {/* 상단 그리드 */}
-      <DataTable
+      <BasicTable
         columns={columns}
         data={data}
         title="비교견적 등록"

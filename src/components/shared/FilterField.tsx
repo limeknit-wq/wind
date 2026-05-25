@@ -598,6 +598,15 @@ export function SearchInput({ value = '', onChange, onSearch, onClear, placehold
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    // 백스페이스 → 기존 선택 사원 초기화
+    if (e.key === 'Backspace' && selectedCodeRef.current) {
+      selectedCodeRef.current = '';
+      setSelectedLabel('');
+      setSearchText('');
+      setSuggestions([]); setShowSuggestions(false); setHighlightIdx(-1);
+      onChange?.('');
+      return;
+    }
     if (showSuggestions && suggestions.length > 0) {
       if (e.key === 'ArrowDown') {
         e.preventDefault();
@@ -667,9 +676,11 @@ export function SearchInput({ value = '', onChange, onSearch, onClear, placehold
         style={width ? { width } : undefined}
         autoComplete="off"
       />
-      <button type="button" className="filter-search-btn" onClick={() => {
-        // 선택된 사원코드가 있으면 그걸 다이얼로그 초기값으로 전달
+      <button type="button" className="filter-search-btn" onMouseDown={() => {
+        // mousedown은 blur보다 먼저 발생 → input 값이 아직 살아있음
         _lastSearchInputValue = selectedCodeRef.current || (inputRef.current?.value ?? '').trim();
+        setSuggestions([]); setShowSuggestions(false); setHighlightIdx(-1);
+      }} onClick={() => {
         onSearch?.();
       }}>
         <SearchIcon />

@@ -1,7 +1,7 @@
 import { useState, useCallback } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
-import DataTable from '../../../../components/shared/DataTable';
+import BasicTable from '../../../../components/shared/BasicTable';
 import { OrgFilter, MonthFilter, SelectFilter, SearchInput, getStoreCode } from '../../../../components/shared/FilterField';
 import { complianceApi } from '../../../../api/7_compliance';
 import EmployeeSearchDialog from '../../../../components/shared/EmployeeSearchDialog';
@@ -142,7 +142,7 @@ export default function WholeLifeMulti() {
         </FilterRow>
       </FilterArea>
 
-      <DataTable
+      <BasicTable
         columns={columns}
         data={data}
         title="종신 계약"

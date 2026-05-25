@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
-import DataTable from '../../../../components/shared/DataTable';
+import BasicTable from '../../../../components/shared/BasicTable';
 import EmployeeSearchDialog from '../../../../components/shared/EmployeeSearchDialog';
 import type { EmployeeSearchResult } from '../../../../components/shared/EmployeeSearchDialog';
 import {
@@ -301,7 +301,7 @@ export default function NewContractClosing() {
       </div>
 
       {/* 상세 계약 리스트 */}
-      <DataTable
+      <BasicTable
         columns={detailColumns}
         data={data}
         footerData={computedFooter}

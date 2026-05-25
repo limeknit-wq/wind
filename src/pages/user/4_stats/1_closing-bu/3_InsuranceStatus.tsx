@@ -3,7 +3,7 @@ import { useState, useMemo, useEffect } from 'react';
 import { statsApi } from '../../../../api/4_stats';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
-import DataTable from '../../../../components/shared/DataTable';
+import BasicTable from '../../../../components/shared/BasicTable';
 import EmployeeSearchDialog from '../../../../components/shared/EmployeeSearchDialog';
 import type { EmployeeSearchResult } from '../../../../components/shared/EmployeeSearchDialog';
 import {
@@ -383,7 +383,7 @@ export default function InsuranceStatus() {
 
       <p className="warning-text">※ 통계관리 메뉴 "월납화보험료" 일시납 합산제외 적용</p>
 
-      <DataTable columns={columns} data={flatData} title="보험사별현황" totalCount={flatData.length} sortable />
+      <BasicTable columns={columns} data={flatData} title="보험사별현황" totalCount={flatData.length} sortable />
 
       <EmployeeSearchDialog
         open={employeeDialogOpen}

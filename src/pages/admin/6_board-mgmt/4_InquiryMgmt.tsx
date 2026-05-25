@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
-import DataTable from '../../../components/shared/DataTable';
+import BasicTable from '../../../components/shared/BasicTable';
 import { FormTextarea } from '../../../components/shared/FormField';
 import { DateRangeFilter, SelectFilter, SearchInput } from '../../../components/shared/FilterField';
 import { PROCESSING_STATUS_OPTIONS } from '../../../constants/options';
@@ -57,7 +57,7 @@ export default function InquiryMgmt() {
           <SearchInput placeholder="작성자" value={searchAuthor} onChange={setSearchAuthor} />
         </FilterRow>
       </FilterArea>
-      <DataTable
+      <BasicTable
         columns={columns}
         data={data}
         title="1:1 문의 관리"

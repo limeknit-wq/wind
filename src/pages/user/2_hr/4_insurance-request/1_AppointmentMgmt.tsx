@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
-import DataTable from '../../../../components/shared/DataTable';
+import BasicTable from '../../../../components/shared/BasicTable';
 import { OrgFilter, InsurerFilter, TextFilter, SearchInput, getStoreCode } from '../../../../components/shared/FilterField';
 import { hrApi } from '../../../../api/2_hr';
 
@@ -183,7 +183,7 @@ export default function AppointmentMgmt() {
       </FilterArea>
 
       {/* 상단 그리드: 위촉 관리 리스트 */}
-      <DataTable
+      <BasicTable
         columns={managementColumns}
         data={mgmtData}
         title="위촉 관리 리스트"
@@ -194,7 +194,7 @@ export default function AppointmentMgmt() {
       />
 
       {/* 하단 그리드: 위촉 신청 리스트 */}
-      <DataTable
+      <BasicTable
         columns={applicationColumns}
         data={appData}
         title="위촉 신청 리스트"

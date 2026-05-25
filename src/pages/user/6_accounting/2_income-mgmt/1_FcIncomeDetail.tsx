@@ -1,7 +1,7 @@
 import { useState} from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
-import DataTable from '../../../../components/shared/DataTable';
+import BasicTable from '../../../../components/shared/BasicTable';
 import { OrgFilter, SelectFilter , getStoreCode } from '../../../../components/shared/FilterField';
 import { accountingApi } from '../../../../api/6_accounting';
 import { generateYearMonthOptions } from '../../../../constants/options';
@@ -61,7 +61,7 @@ export default function FcIncomeDetail() {
           <SelectFilter label="급여년월" value={payYymm} onChange={setPayYymm} options={yearMonthOptions} />
         </FilterRow>
       </FilterArea>
-      <DataTable columns={columns} data={data} title="FC소득내역" totalCount={totalCount} />
+      <BasicTable columns={columns} data={data} title="FC소득내역" totalCount={totalCount} />
     </div>
   );
 }

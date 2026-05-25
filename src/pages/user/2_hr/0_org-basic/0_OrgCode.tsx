@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import FormTable from '../../../../components/shared/FormTable';
-import DataTable from '../../../../components/shared/DataTable';
+import BasicTable from '../../../../components/shared/BasicTable';
 import OrgTree from '../../../../components/shared/OrgTree';
 import { OrgFilter, TextFilter, CheckboxFilter } from '../../../../components/shared/FilterField';
 import { FormInput, FormSelect, FormDate } from '../../../../components/shared/FormField';
@@ -384,16 +384,16 @@ export default function OrgCode() {
               ))}
             </div>
             {activeSubTab === '지점코드' && (
-              <DataTable columns={branchCodeColumns} data={branchCodeData} totalCount={branchCodeData.length} />
+              <BasicTable columns={branchCodeColumns} data={branchCodeData} totalCount={branchCodeData.length} />
             )}
             {activeSubTab === '정보변경이력' && (
-              <DataTable columns={infoChangeColumns} data={infoChangeData} totalCount={infoChangeData.length} title="변경 이력" scrollable />
+              <BasicTable columns={infoChangeColumns} data={infoChangeData} totalCount={infoChangeData.length} title="변경 이력" scrollable />
             )}
             {activeSubTab === '조직변경이력' && (
-              <DataTable columns={orgChangeColumns} data={orgChangeData} totalCount={orgChangeData.length} />
+              <BasicTable columns={orgChangeColumns} data={orgChangeData} totalCount={orgChangeData.length} />
             )}
             {activeSubTab === '조직대표이력' && (
-              <DataTable columns={orgRepColumns} data={orgRepData} totalCount={orgRepData.length} title="조직 대표 이력관리 (점포별 1명)" />
+              <BasicTable columns={orgRepColumns} data={orgRepData} totalCount={orgRepData.length} title="조직 대표 이력관리 (점포별 1명)" />
             )}
           </div>
         </div>

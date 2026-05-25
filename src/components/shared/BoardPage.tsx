@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import FilterArea from './FilterArea';
 import FilterRow from './FilterRow';
 import { SelectFilter, TextFilter } from './FilterField';
-import DataTable from './DataTable';
+import BasicTable from './BasicTable';
 import FormTable from './FormTable';
 import { boardApi } from '../../api/1_board';
 
@@ -162,7 +162,7 @@ export default function BoardPage({ title, boardId }: BoardPageProps) {
           </FilterRow>
         </FilterArea>
 
-        <DataTable
+        <BasicTable
           columns={listColumns}
           data={data}
           title={title}

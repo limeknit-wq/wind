@@ -2,7 +2,7 @@ import { useState, useCallback } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import FormTable from '../../../../components/shared/FormTable';
-import DataTable from '../../../../components/shared/DataTable';
+import BasicTable from '../../../../components/shared/BasicTable';
 import OrgTree from '../../../../components/shared/OrgTree';
 import { OrgFilter, SelectFilter, TextFilter, SearchInput, getStoreCode } from '../../../../components/shared/FilterField';
 import { FormInput } from '../../../../components/shared/FormField';
@@ -339,20 +339,20 @@ export default function EmployeeInfo() {
               ))}
             </div>
             {activeSubTab === '사용인코드' && (
-              <DataTable
+              <BasicTable
                 columns={agentCodeColumns}
                 data={agentCodes}
                 totalCount={agentCodes.length}
               />
             )}
             {activeSubTab === '보험사위촉이력' && (
-              <DataTable columns={[]} data={[]} totalCount={0} />
+              <BasicTable columns={[]} data={[]} totalCount={0} />
             )}
             {activeSubTab === '경력사항' && (
-              <DataTable columns={[]} data={[]} totalCount={0} />
+              <BasicTable columns={[]} data={[]} totalCount={0} />
             )}
             {activeSubTab === '자격사항' && (
-              <DataTable columns={[]} data={[]} totalCount={0} />
+              <BasicTable columns={[]} data={[]} totalCount={0} />
             )}
           </div>
         </div>

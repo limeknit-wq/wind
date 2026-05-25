@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
-import DataTable from '../../../components/shared/DataTable';
+import BasicTable from '../../../components/shared/BasicTable';
 import { SelectFilter, SearchInput } from '../../../components/shared/FilterField';
 import { LECTURE_CATEGORY_OPTIONS, COURSE_STATUS_OPTIONS } from '../../../constants/options';
 
@@ -44,7 +44,7 @@ export default function LectureList() {
           <SearchInput placeholder="강의명" value={lectureName} onChange={setLectureName} />
         </FilterRow>
       </FilterArea>
-      <DataTable columns={columns} data={data} title="강의 목록" totalCount={totalCount} />
+      <BasicTable columns={columns} data={data} title="강의 목록" totalCount={totalCount} />
     </div>
   );
 }

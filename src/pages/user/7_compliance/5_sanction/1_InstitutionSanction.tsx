@@ -2,7 +2,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
-import DataTable from '../../../../components/shared/DataTable';
+import BasicTable from '../../../../components/shared/BasicTable';
 import { DateRangeFilter, SelectFilter, SearchInput } from '../../../../components/shared/FilterField';
 import { complianceApi } from '../../../../api/7_compliance';
 import { SANCTION_INSTITUTION_OPTIONS, SANCTION_TYPE_OPTIONS, SANCTION_STATUS_OPTIONS } from '../../../../constants/options';
@@ -69,7 +69,7 @@ export default function InstitutionSanction() {
           <SearchInput placeholder="대상자" />
         </FilterRow>
       </FilterArea>
-      <DataTable columns={columns} data={data} title="기관제재등록관리" totalCount={totalCount} currentPage={page} totalPages={totalPages} onPageChange={(p: number) => { setPage(p); }} />
+      <BasicTable columns={columns} data={data} title="기관제재등록관리" totalCount={totalCount} currentPage={page} totalPages={totalPages} onPageChange={(p: number) => { setPage(p); }} />
     </div>
   );
 }

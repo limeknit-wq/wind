@@ -2,7 +2,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
-import DataTable from '../../../../components/shared/DataTable';
+import BasicTable from '../../../../components/shared/BasicTable';
 import { SelectFilter } from '../../../../components/shared/FilterField';
 import { complianceApi } from '../../../../api/7_compliance';
 import { INDICATOR_GROUP_OPTIONS } from '../../../../constants/options';
@@ -60,7 +60,7 @@ export default function Weight() {
       <div className="page-actions">
         <button type="button" className="btn btn-primary" onClick={handleSave}>저장</button>
       </div>
-      <DataTable columns={columns} data={data} title="가중치설정" totalCount={totalCount} currentPage={page} totalPages={totalPages} onPageChange={(p: number) => { setPage(p); }} />
+      <BasicTable columns={columns} data={data} title="가중치설정" totalCount={totalCount} currentPage={page} totalPages={totalPages} onPageChange={(p: number) => { setPage(p); }} />
     </div>
   );
 }

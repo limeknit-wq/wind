@@ -1,7 +1,7 @@
 import { useState, useCallback } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
-import DataTable from '../../../../components/shared/DataTable';
+import BasicTable from '../../../../components/shared/BasicTable';
 import { OrgFilter, InsurerFilter, DateRangeFilter, SelectFilter, RadioFilter, TextFilter, SearchInput, getStoreCode } from '../../../../components/shared/FilterField';
 import { complianceApi } from '../../../../api/7_compliance';
 /* ── 불완전판매사유 ── */
@@ -145,7 +145,7 @@ export default function IncompleteSalesMgmt() {
         </FilterRow>
       </FilterArea>
 
-      <DataTable
+      <BasicTable
         columns={columns}
         data={data}
         title="업로드건수"

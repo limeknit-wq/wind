@@ -1,7 +1,7 @@
 import { useState, useCallback } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
-import DataTable from '../../../../components/shared/DataTable';
+import BasicTable from '../../../../components/shared/BasicTable';
 import { OrgFilter, MonthFilter, InsurerFilter, SelectFilter, TextFilter, SearchInput, getStoreCode } from '../../../../components/shared/FilterField';
 import { complianceApi } from '../../../../api/7_compliance';
 
@@ -222,7 +222,7 @@ export default function HighAmountLapse() {
         </FilterRow>
       </FilterArea>
 
-      <DataTable
+      <BasicTable
         columns={columns}
         data={data}
         title="고액계약미유지"

@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-import DataTable from '../../../../components/shared/DataTable';
+import BasicTable from '../../../../components/shared/BasicTable';
 import { SelectFilter, MonthFilter, DateRangeFilter } from '../../../../components/shared/FilterField';
 import { accountingApi } from '../../../../api/6_accounting';
 import { useBuOptions } from '../../../../store/storeStore';
@@ -118,7 +118,7 @@ export default function CashReportEtc() {
         <button className={`sub-tab ${activeTab === 'upload' ? 'active' : ''}`} onClick={() => handleTabChange('upload')}>업로드통계</button>
       </div>
 
-      <DataTable
+      <BasicTable
         columns={activeTab === 'etc' ? etcColumns : uploadColumns}
         data={data}
         footerData={footerData}

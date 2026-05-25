@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
-import DataTable from '../../../../components/shared/DataTable';
+import BasicTable from '../../../../components/shared/BasicTable';
 import {
   OrgFilter,
   DateRangeFilter,
@@ -165,7 +165,7 @@ export default function CollectionTransferInquiry() {
         </FilterRow>
       </FilterArea>
 
-      <DataTable
+      <BasicTable
         columns={columns}
         data={data}
         footerData={footerData}

@@ -1,7 +1,7 @@
 import { useState, useCallback } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
-import DataTable from '../../../../components/shared/DataTable';
+import BasicTable from '../../../../components/shared/BasicTable';
 import { OrgFilter, DateRangeFilter, TextFilter, getStoreCode } from '../../../../components/shared/FilterField';
 import { complianceApi } from '../../../../api/7_compliance';
 
@@ -159,7 +159,7 @@ export default function CourseCompletion() {
       </FilterArea>
 
       {/* ── 상단: 교육일정 리스트 ── */}
-      <DataTable
+      <BasicTable
         columns={scheduleColumns}
         data={schedules}
         title="교육일정 리스트"
@@ -175,7 +175,7 @@ export default function CourseCompletion() {
       />
 
       {/* ── 하단: 사업단/지점 정보 ── */}
-      <DataTable
+      <BasicTable
         columns={branchColumns}
         data={branches}
         title="사업단/지점 정보"

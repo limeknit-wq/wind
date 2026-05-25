@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
-import DataTable from '../../../../components/shared/DataTable';
+import BasicTable from '../../../../components/shared/BasicTable';
 import { OrgFilter, SelectFilter, TextFilter, getStoreCode } from '../../../../components/shared/FilterField';
 import { hrApi } from '../../../../api/2_hr';
 
@@ -105,7 +105,7 @@ export default function DutyContact() {
         <button className={`sub-tab ${activeTab === 'branch' ? 'active' : ''}`} onClick={() => handleTabChange('branch')}>지점연락망</button>
         <button className={`sub-tab ${activeTab === 'bu' ? 'active' : ''}`} onClick={() => handleTabChange('bu')}>사업단연락망</button>
       </div>
-      <DataTable
+      <BasicTable
         columns={activeTab === 'branch' ? branchColumns : buColumns}
         data={filteredData}
         title={activeTab === 'branch' ? '지점연락망' : '사업단연락망'}

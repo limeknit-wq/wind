@@ -2,7 +2,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
-import DataTable from '../../../../components/shared/DataTable';
+import BasicTable from '../../../../components/shared/BasicTable';
 import OrgTree from '../../../../components/shared/OrgTree';
 import { OrgFilter, MonthFilter, SearchInput, CheckboxFilter, getStoreCode } from '../../../../components/shared/FilterField';
 import { commissionApi } from '../../../../api/5_commission';
@@ -129,7 +129,7 @@ export default function AllowanceOrg() {
           <OrgTree nodes={orgTreeWithRoot} selectedCode={selectedOrgCode} onSelect={handleTreeSelect} />
         </div>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <DataTable columns={columns} data={data} title="수당명세서(조직)" totalCount={totalCount} footerData={footerData} />
+          <BasicTable columns={columns} data={data} title="수당명세서(조직)" totalCount={totalCount} footerData={footerData} />
         </div>
       </div>
 

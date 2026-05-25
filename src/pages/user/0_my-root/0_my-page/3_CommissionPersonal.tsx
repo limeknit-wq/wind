@@ -3,7 +3,7 @@ import { mypageApi } from '../../../../api/0_mypage';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import { DateRangeFilter } from '../../../../components/shared/FilterField';
-import DataTable from '../../../../components/shared/DataTable';
+import BasicTable from '../../../../components/shared/BasicTable';
 
 const columns = [
   { key: 'performMonth', label: '업적월', width: 90 },
@@ -97,7 +97,7 @@ export default function CommissionPersonal() {
         </FilterRow>
       </FilterArea>
 
-      <DataTable
+      <BasicTable
         columns={columns}
         data={data}
         footerData={footerData}

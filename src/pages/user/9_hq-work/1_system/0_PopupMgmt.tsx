@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
-import DataTable from '../../../../components/shared/DataTable';
+import BasicTable from '../../../../components/shared/BasicTable';
 import FormTable from '../../../../components/shared/FormTable';
 import { SelectFilter, DateRangeFilter, TextFilter } from '../../../../components/shared/FilterField';
 import { systemApi } from '../../../../api/9_system';
@@ -80,7 +80,7 @@ export default function PopupMgmt() {
 
       <div className="split-layout" style={{ marginTop: 8 }}>
         <div className="split-left" style={{ width: 400 }}>
-          <DataTable columns={listColumns} data={data} title="팝업 목록" totalCount={totalCount} />
+          <BasicTable columns={listColumns} data={data} title="팝업 목록" totalCount={totalCount} />
         </div>
 
         <div className="split-right">

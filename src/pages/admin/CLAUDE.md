@@ -54,9 +54,9 @@ import {
 ### 데이터 테이블
 
 ```tsx
-import DataTable from '../../../components/shared/DataTable';
+import BasicTable from '../../../components/shared/BasicTable';
 
-<DataTable
+<BasicTable
   columns={columns}      // { key, label, width?, align? }[]
   data={data}
   totalCount={count}
@@ -181,7 +181,7 @@ import { SearchIcon } from '../../../components/shared/icons';
 ```tsx
 <div className="page-content">
   <FilterArea ...>...</FilterArea>          {/* 자동 10px 하단 간격 */}
-  <DataTable ... />                          {/* 자동 16px 상단 간격 (연속 시) */}
+  <BasicTable ... />                          {/* 자동 16px 상단 간격 (연속 시) */}
 </div>
 ```
 

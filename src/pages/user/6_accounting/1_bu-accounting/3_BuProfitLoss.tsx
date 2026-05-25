@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
-import DataTable from '../../../../components/shared/DataTable';
+import BasicTable from '../../../../components/shared/BasicTable';
 import { SelectFilter, MonthFilter, DateRangeFilter } from '../../../../components/shared/FilterField';
 import { accountingApi } from '../../../../api/6_accounting';
 import { useBuOptions } from '../../../../store/storeStore';
@@ -76,7 +76,7 @@ export default function BuProfitLoss() {
         </FilterRow>
       </FilterArea>
 
-      <DataTable columns={profitLossColumns} data={data} title="손익관리" totalCount={totalCount} />
+      <BasicTable columns={profitLossColumns} data={data} title="손익관리" totalCount={totalCount} />
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
-import DataTable from '../../../../components/shared/DataTable';
+import BasicTable from '../../../../components/shared/BasicTable';
 import { OrgFilter, MonthFilter, SearchInput, CheckboxFilter, SelectFilter, getStoreCode } from '../../../../components/shared/FilterField';
 import { accountingApi } from '../../../../api/6_accounting';
 
@@ -76,7 +76,7 @@ export default function FcAccountTransfer() {
         </FilterRow>
       </FilterArea>
 
-      <DataTable columns={columns} data={data} title="최종 인별 지급 파일" totalCount={totalCount} />
+      <BasicTable columns={columns} data={data} title="최종 인별 지급 파일" totalCount={totalCount} />
     </div>
   );
 }

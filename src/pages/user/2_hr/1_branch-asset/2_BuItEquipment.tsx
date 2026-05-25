@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
-import DataTable from '../../../../components/shared/DataTable';
+import BasicTable from '../../../../components/shared/BasicTable';
 import { OrgFilter, TextFilter, SelectFilter, RadioFilter, getStoreCode } from '../../../../components/shared/FilterField';
 import { hrApi } from '../../../../api/2_hr';
 import { ALL_INSURANCE_OPTIONS } from '../../../../constants/options';
@@ -151,7 +151,7 @@ export default function BuItEquipment() {
         <button type="button" className="btn btn-sm">행삭제</button>
         <button type="button" className="btn btn-primary btn-sm">보험사 전산신청</button>
       </div>
-      <DataTable columns={columns} data={data} title="사업단(전산,비품)관리" totalCount={data.length} pageSize={9999} scrollable selectable selectedRows={selectedRows} onSelectedRowsChange={setSelectedRows} />
+      <BasicTable columns={columns} data={data} title="사업단(전산,비품)관리" totalCount={data.length} pageSize={9999} scrollable selectable selectedRows={selectedRows} onSelectedRowsChange={setSelectedRows} />
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 
 /** 숫자 값을 콤마 포맷으로 변환 (number 타입만) */
 function formatCellValue(value: any): string {
@@ -149,6 +149,18 @@ export default function DataTable({
   }, [safeData, sortKey, sortDir, sortable]);
 
   const count = totalCount !== undefined ? totalCount : safeData.length;
+
+  // Cell double-click copy toast
+  const [toastVisible, setToastVisible] = useState(false);
+  const toastTimer = useRef<ReturnType<typeof setTimeout>>();
+  const handleCellDoubleClick = useCallback((val: any) => {
+    const text = formatCellValue(val);
+    if (!text) return;
+    navigator.clipboard.writeText(text);
+    clearTimeout(toastTimer.current);
+    setToastVisible(true);
+    toastTimer.current = setTimeout(() => setToastVisible(false), 1500);
+  }, []);
 
   // Checkbox selection state
   const [internalSelected, setInternalSelected] = useState<number[]>([]);
@@ -361,6 +373,7 @@ export default function DataTable({
                       return (
                         <td
                           key={col.key}
+                          onDoubleClick={() => handleCellDoubleClick(val)}
                           style={{
                             width: col.width || undefined,
                             textAlign: col.align || 'center',
@@ -435,6 +448,15 @@ export default function DataTable({
           >
             {'>>'}
           </button>
+        </div>
+      )}
+      {toastVisible && (
+        <div style={{
+          position: 'fixed', bottom: 32, left: '50%', transform: 'translateX(-50%)',
+          background: '#323232', color: '#fff', padding: '8px 20px',
+          borderRadius: 6, fontSize: 13, zIndex: 9999, pointerEvents: 'none',
+        }}>
+          복사되었습니다
         </div>
       )}
     </div>

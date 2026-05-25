@@ -3,7 +3,7 @@ import { useState, useMemo } from 'react';
 import { statsApi } from '../../../../api/4_stats';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
-import DataTable from '../../../../components/shared/DataTable';
+import BasicTable from '../../../../components/shared/BasicTable';
 import EmployeeSearchDialog from '../../../../components/shared/EmployeeSearchDialog';
 import type { EmployeeSearchResult } from '../../../../components/shared/EmployeeSearchDialog';
 import {
@@ -286,7 +286,7 @@ export default function PerformanceSummary() {
 
       <p className="warning-text">※ 통계관리 메뉴 "월납화보험료" 일시납 합산제외 적용</p>
 
-      <DataTable columns={columns} data={filteredData} title="업적총괄" totalCount={filteredData.length} sortable />
+      <BasicTable columns={columns} data={filteredData} title="업적총괄" totalCount={filteredData.length} sortable />
 
       <EmployeeSearchDialog
         open={employeeDialogOpen}

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
-import DataTable from '../../../../components/shared/DataTable';
+import BasicTable from '../../../../components/shared/BasicTable';
 import { RadioFilter, SelectFilter, MonthFilter } from '../../../../components/shared/FilterField';
 import { hrApi } from '../../../../api/2_hr';
 import {
@@ -181,7 +181,7 @@ export default function HqItEquipment() {
         </FilterRow>
       </FilterArea>
 
-      <DataTable
+      <BasicTable
         columns={columns}
         data={data}
         title="본사(전산,비품)관리"

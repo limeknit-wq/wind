@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
-import DataTable from '../../../../components/shared/DataTable';
+import BasicTable from '../../../../components/shared/BasicTable';
 import { OrgFilter, InsurerFilter, SelectFilter, DateRangeFilter, CheckboxFilter, getStoreCode } from '../../../../components/shared/FilterField';
 import { hrApi } from '../../../../api/2_hr';
 
@@ -172,7 +172,7 @@ export default function BranchCodeRequest() {
         <button className={`sub-tab ${activeTab === 'insurer' ? 'active' : ''}`} onClick={() => handleTabChange('insurer')}>보험사별 조회</button>
       </div>
 
-      <DataTable
+      <BasicTable
         columns={activeTab === 'store' ? storeColumns : insurerColumns}
         data={activeTab === 'store' ? storeData : insurerData}
         title={activeTab === 'store' ? '소속별 보험사지점코드신청' : '보험사별 보험사지점코드신청'}

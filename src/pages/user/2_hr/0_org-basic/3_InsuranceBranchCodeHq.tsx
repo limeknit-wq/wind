@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
-import DataTable from '../../../../components/shared/DataTable';
+import BasicTable from '../../../../components/shared/BasicTable';
 import { OrgFilter, InsurerFilter, SelectFilter, TextFilter, getStoreCode } from '../../../../components/shared/FilterField';
 import { hrApi } from '../../../../api/2_hr';
 
@@ -113,7 +113,7 @@ export default function InsuranceBranchCodeHq() {
         ))}
       </div>
       {activeTab === '조회' && (
-        <DataTable
+        <BasicTable
           columns={searchColumns}
           data={data}
           title="신청현황"
@@ -123,7 +123,7 @@ export default function InsuranceBranchCodeHq() {
       )}
       {activeTab === '업로드' && (
         <>
-          <DataTable
+          <BasicTable
             columns={uploadColumns}
             data={[]}
             totalCount={0}

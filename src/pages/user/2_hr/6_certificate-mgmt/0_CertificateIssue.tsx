@@ -1,7 +1,7 @@
 import { useState} from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
-import DataTable from '../../../../components/shared/DataTable';
+import BasicTable from '../../../../components/shared/BasicTable';
 import { OrgFilter, DateRangeFilter, SelectFilter, TextFilter, getStoreCode } from '../../../../components/shared/FilterField';
 import { CERTIFICATE_TYPE_OPTIONS, CERTIFICATE_STATUS_OPTIONS, CERTIFICATE_PUBLISH_OPTIONS } from '../../../../constants/options';
 import { hrApi } from '../../../../api/2_hr';
@@ -100,7 +100,7 @@ export default function CertificateIssue() {
           <SelectFilter label="발행여부" value={publishedYn} onChange={setPublishedYn} options={CERTIFICATE_PUBLISH_OPTIONS} />
         </FilterRow>
       </FilterArea>
-      <DataTable columns={columns} data={data} title="증명서발급관리" totalCount={totalCount} currentPage={currentPage} totalPages={totalPages} onPageChange={handlePageChange} />
+      <BasicTable columns={columns} data={data} title="증명서발급관리" totalCount={totalCount} currentPage={currentPage} totalPages={totalPages} onPageChange={handlePageChange} />
     </div>
   );
 }

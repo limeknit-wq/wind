@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
-import DataTable from '../../../../components/shared/DataTable';
+import BasicTable from '../../../../components/shared/BasicTable';
 import { SelectFilter } from '../../../../components/shared/FilterField';
 import { commissionApi } from '../../../../api/5_commission';
 import { generateYearMonthOptions } from '../../../../constants/options';
@@ -50,7 +50,7 @@ export default function BusinessIncomeDeclaration() {
           <SelectFilter label="지급년월" value={payment} onChange={setPayment} options={yearMonthOptions} />
         </FilterRow>
       </FilterArea>
-      <DataTable columns={columns} data={data} title="사업소득 지급명세서제출" totalCount={totalCount} />
+      <BasicTable columns={columns} data={data} title="사업소득 지급명세서제출" totalCount={totalCount} />
     </div>
   );
 }

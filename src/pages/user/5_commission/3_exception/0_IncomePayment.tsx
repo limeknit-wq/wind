@@ -2,7 +2,7 @@
 import { useState, useMemo } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
-import DataTable from '../../../../components/shared/DataTable';
+import BasicTable from '../../../../components/shared/BasicTable';
 import {
   OrgFilter, MonthFilter, InsurerFilter, RadioFilter, ComboFilter, SearchInput, DateRangeFilter, getStoreCode,
 } from '../../../../components/shared/FilterField';
@@ -187,7 +187,7 @@ export default function IncomePayment() {
         ※ 구간조회가 필요한 경우 수금사원 또는 처리사원 선택 후 [(사원)구간조회] 버튼을 클릭 바랍니다.
       </p>
 
-      <DataTable columns={columns} data={data} title="예외처리[수입_지급]" totalCount={totalCount} footerData={footerData} />
+      <BasicTable columns={columns} data={data} title="예외처리[수입_지급]" totalCount={totalCount} footerData={footerData} />
 
       <EmployeeSearchDialog
         open={employeeDialogOpen}

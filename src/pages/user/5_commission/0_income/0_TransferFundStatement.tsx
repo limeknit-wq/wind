@@ -1,9 +1,9 @@
 
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
-import DataTable from '../../../../components/shared/DataTable';
-import { OrgFilter, MonthFilter, CheckboxFilter, getStoreCode } from '../../../../components/shared/FilterField';
+import BasicTable from '../../../../components/shared/BasicTable';
+import { OrgFilter, MonthFilter, CheckboxFilter } from '../../../../components/shared/FilterField';
 import { commissionApi } from '../../../../api/5_commission';
 import { exportToExcel, exportToCsv } from '../../../../utils/exportUtils';
 import { INSURANCE_NAME_MAP } from '../../../../constants/options';
@@ -13,9 +13,9 @@ function formatAmount(value: number | undefined | null): string {
   return value.toLocaleString();
 }
 
-type RowDef = { label: string; value: number; labelRed?: boolean };
+type RowDef = { label: string; value: number; labelRed?: boolean; itemName?: string };
 
-// 수수료 명세표 컬럼
+// 수수료 명세표 컬럼 (스크린샷: 구분, 보험사, 분류, 건수, 월보험료, 환산, 수수료)
 const specTableColumns = [
   { key: 'insurerType', label: '구분', width: 50 },
   { key: 'insurerName', label: '보험사', width: 100 },
@@ -26,114 +26,232 @@ const specTableColumns = [
   { key: 'commission', label: '수수료', width: 100, align: 'right' as const },
 ];
 
-// 보험사 급여 상세 컬럼
+// 보험사 급여 상세 컬럼 (스크린샷: 수수료명, 초회지급금액, 유지지급금액, 합계)
 const insurerDetailColumns = [
-  { key: 'commissionName', label: '수수료명', width: 130 },
-  { key: 'firstCommission', label: '초회지급금액', width: 110, align: 'right' as const },
-  { key: 'maintenanceCommission', label: '유지지급금액', width: 110, align: 'right' as const },
-  { key: 'total', label: '합계', width: 110, align: 'right' as const },
+  { key: 'commissionName', label: '수수료명', width: 150 },
+  { key: 'firstCommission', label: '초회지급금액', width: 120, align: 'right' as const },
+  { key: 'maintenanceCommission', label: '유지지급금액', width: 120, align: 'right' as const },
+  { key: 'total', label: '합계', width: 120, align: 'right' as const },
 ];
 
-// 수수료 명세 상세 컬럼
+// 수수료 명세 상세(증권별) 컬럼 (스크린샷 기준)
 const policyDetailColumns = [
   { key: 'employeeName', label: '사원명', width: 70 },
   { key: 'branchName', label: '지사명', width: 90 },
   { key: 'subBranchName', label: '지점명', width: 90 },
   { key: 'performanceMonth', label: '업적년월', width: 70 },
-  { key: 'policyNumber', label: '증권번호', width: 115 },
+  { key: 'policyNumber', label: '증권번호', width: 110 },
   { key: 'contractCode', label: '계약코드', width: 70 },
-  { key: 'paymentInstallment', label: '일련번호', width: 60, align: 'right' as const },
+  { key: 'paymentInstallment', label: '일련번호', width: 60 },
   { key: 'status', label: '상태', width: 50 },
   { key: 'monthStartType', label: '납입회차', width: 60 },
   { key: 'detailType', label: '초회구분', width: 60 },
-  { key: 'category', label: '조정구분', width: 70 },
+  { key: 'category', label: '조정명', width: 60 },
   { key: 'recruitEmployee', label: '모집사원', width: 80 },
   { key: 'collectionEmployee', label: '수금사원', width: 80 },
-  { key: 'contractDate', label: '계약일자', width: 75 },
+  { key: 'contractDate', label: '계약일자', width: 80 },
   { key: 'contractorName', label: '계약자명', width: 70 },
   { key: 'paymentMethod', label: '납입방법', width: 60 },
-  { key: 'productName', label: '상품명', width: 140 },
-  { key: 'insuranceType', label: '보종', width: 60 },
-  { key: 'premium', label: '보험료', width: 85, align: 'right' as const },
-  { key: 'convertedPremium', label: '환산보험료', width: 85, align: 'right' as const },
-  { key: 'firstCommission', label: '초회수수료', width: 85, align: 'right' as const },
-  { key: 'maintenanceCommission', label: '유지수수료', width: 85, align: 'right' as const },
+  { key: 'productType', label: '상품종류', width: 70 },
+  { key: 'vehicleNumber', label: '차량번호', width: 80 },
+  { key: 'premium', label: '보험료', width: 90, align: 'right' as const },
+  { key: 'convertedPremium', label: '환산보험료', width: 90, align: 'right' as const },
+  { key: 'firstCommission', label: '초회수수료', width: 90, align: 'right' as const },
+  { key: 'maintenanceCommission', label: '유지수수료', width: 90, align: 'right' as const },
 ];
 
+// 예외처리 항목 상세 컬럼
+const exceptionDetailColumns = [
+  { key: 'employeeName', label: '사원명', width: 80 },
+  { key: 'paymentDeductionItem', label: '지급_공제항목', width: 150 },
+  { key: 'paymentAmount', label: '지급액', width: 100, align: 'right' as const },
+  { key: 'deductionAmount', label: '공제액', width: 100, align: 'right' as const },
+  { key: 'remarks', label: '비고', width: 150 },
+  { key: 'policyNumber', label: '증권번호', width: 120 },
+  { key: 'insuranceCompanyName', label: '보험사명', width: 100 },
+  { key: 'branchName', label: '지사명', width: 80 },
+  { key: 'subBranchName', label: '지점명', width: 80 },
+];
+
+// 클릭 가능한 예외처리 항목 행들 (idx → itemName 매핑)
+const EXCEPTION_ITEM_MAP: Record<number, string> = {
+  1: '분담금반영',
+  2: '분담금반영_지급',
+  3: '분담금반영_공제',
+  4: '분담금미반영',
+  5: '분담금미반영_지급',
+  6: '분담금미반영_공제',
+  9: '기공제_소득세_주민세',
+  11: '기지급정산금',
+  13: '세후공제액',
+};
+
+// 계산행 (클릭 무시)
+const CALC_ROWS = new Set([7, 8, 10, 12, 14]);
+
 export default function TransferFundStatement() {
-  // 패널 1: 정산표
+  const [toastVisible, setToastVisible] = useState(false);
+  const toastTimer = useRef<ReturnType<typeof setTimeout>>();
+  const copyCell = (text: string) => {
+    if (!text) return;
+    navigator.clipboard.writeText(text);
+    clearTimeout(toastTimer.current);
+    setToastVisible(true);
+    toastTimer.current = setTimeout(() => setToastVisible(false), 1500);
+  };
+
+  // 정산표
   const [rows, setRows] = useState<RowDef[]>([]);
-  // 패널 2: 수수료 명세표
+  // 명세표 (백그라운드 로드)
   const [specData, setSpecData] = useState<any[]>([]);
-  // 패널 3: 보험사 급여 상세
-  const [insurerData, setInsurerData] = useState<any[]>([]);
-  const [selectedInsurer, setSelectedInsurer] = useState('');
-  // 패널 4: 수수료 명세 상세
-  const [policyData, setPolicyData] = useState<any[]>([]);
+  const [specLoading, setSpecLoading] = useState(false);
+
+  // 드릴다운 상태
+  const [selectedRowIdx, setSelectedRowIdx] = useState<number | null>(null);
+  const [selectedInsurer, setSelectedInsurer] = useState<string | null>(null);
+  const [selectedInsurerName, setSelectedInsurerName] = useState('');
+  const [insurerDetail, setInsurerDetail] = useState<any[]>([]);
+  const [policyDetail, setPolicyDetail] = useState<any[]>([]);
+  const [exceptionDetail, setExceptionDetail] = useState<any[]>([]);
+  const [detailLoading, setDetailLoading] = useState(false);
+  const [selectedRowLabel, setSelectedRowLabel] = useState('');
 
   const [orgValues, setOrgValues] = useState<string[]>(['', '', '', '', '']);
-  const [performanceMonth, setPerformanceMonth] = useState('');
+  const [performanceMonth, setPerformanceMonth] = useState(() => {
+    const d = new Date();
+    d.setMonth(d.getMonth() - 1);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  });
   const [excludePayment, setExcludePayment] = useState(false);
+
+  const buildOrgParams = () => {
+    const params: { headquartersCode?: string; branchCode?: string; subBranchCode?: string } = {};
+    if (orgValues[0]) params.headquartersCode = orgValues[0];
+    if (orgValues[1]) params.branchCode = orgValues[1];
+    if (orgValues[2]) params.subBranchCode = orgValues[2];
+    return params;
+  };
+
+  const getApiMonth = () => performanceMonth.replace(/-/g, '');
+
+  const applyExcludePayment = (rows: RowDef[]): RowDef[] => {
+    const r = rows.map(r => ({ ...r }));
+    const r1 = r[0].value;
+    for (let i = 1; i <= 6; i++) r[i].value = 0;
+    r[7].value = r1;
+    const incomeTax = Math.floor(r1 * 3 / 1000) * 10;
+    const residentTax = Math.floor(r1 * 3 / 10000) * 10;
+    r[8].value = incomeTax + residentTax;
+    r[9].value = 0;
+    r[10].value = r[7].value - r[8].value + r[9].value;
+    r[11].value = 0;
+    r[12].value = r[10].value - r[11].value;
+    r[13].value = 0;
+    r[14].value = r[12].value - r[13].value;
+    return r;
+  };
+
+  const resetDrilldown = () => {
+    setSelectedRowIdx(null);
+    setSelectedRowLabel('');
+    setSelectedInsurer(null);
+    setSelectedInsurerName('');
+    setInsurerDetail([]);
+    setPolicyDetail([]);
+    setExceptionDetail([]);
+  };
 
   const fetchData = (month?: string) => {
     const targetMonth = month ?? performanceMonth;
     if (!targetMonth) return;
-
     const apiMonth = targetMonth.replace(/-/g, '');
-    const storeCode = getStoreCode(orgValues) || '0000000010';
+    const orgParams = buildOrgParams();
+    resetDrilldown();
 
-    // 패널 1: 정산표
-    commissionApi.getTransferFundSummary({ performanceMonth: apiMonth, storeCode })
+    // 정산표
+    commissionApi.getTransferFundSummary({ performanceMonth: apiMonth, ...orgParams })
       .then((res) => {
         const content = (res.data as any)?.content ?? [];
         if (!Array.isArray(content) || content.length === 0) { setRows([]); return; }
-        setRows(content.map((item: any) => ({
+        let mapped = content.map((item: any) => ({
           label: (item['항목상세'] || item['항목명'] || '').trim(),
           value: parseInt(item['금액'] || '0', 10),
           labelRed: (item['항목명'] || '').includes('최종지급액'),
-        })));
+          itemName: item['항목명'] || '',
+        }));
+        if (excludePayment && mapped.length === 15) {
+          mapped = applyExcludePayment(mapped);
+        }
+        setRows(mapped);
       }).catch(() => setRows([]));
 
-    // 패널 2: 수수료 명세표
-    commissionApi.getTransferFundSpecTable({ performanceMonth: apiMonth, storeCode })
+    // 명세표 프리로드
+    setSpecLoading(true);
+    setSpecData([]);
+    commissionApi.getTransferFundSpecTable({ performanceMonth: apiMonth, ...orgParams })
       .then((res) => {
         const data = (res.data as any)?.content ?? [];
-        // 보험사코드 → 보험사명 변환
         setSpecData(data.map((r: any) => ({
           ...r,
           insurerName: INSURANCE_NAME_MAP[r.partnerCompany] ?? r.partnerCompany ?? '',
         })));
-      }).catch(() => setSpecData([]));
-
-    // 패널 3, 4 초기화
-    setInsurerData([]);
-    setPolicyData([]);
-    setSelectedInsurer('');
+      })
+      .catch(() => setSpecData([]))
+      .finally(() => setSpecLoading(false));
   };
 
+  // 정산표 행 클릭
+  const handleSettlementRowClick = (idx: number) => {
+    if (CALC_ROWS.has(idx)) return;
+    if (idx === 0) {
+      setSelectedRowIdx(0);
+      setSelectedRowLabel('수입수수료');
+      setSelectedInsurer(null);
+      setSelectedInsurerName('');
+      setInsurerDetail([]);
+      setPolicyDetail([]);
+      setExceptionDetail([]);
+    } else if (EXCEPTION_ITEM_MAP[idx]) {
+      const itemName = EXCEPTION_ITEM_MAP[idx];
+      setSelectedRowIdx(idx);
+      setSelectedRowLabel(rows[idx]?.label || itemName);
+      setSelectedInsurer(null);
+      setInsurerDetail([]);
+      setPolicyDetail([]);
+      setDetailLoading(true);
+      commissionApi.getTransferFundExceptionDetail({
+        performanceMonth: getApiMonth(),
+        ...buildOrgParams(),
+        itemName,
+      }).then((res) => {
+        setExceptionDetail((res.data as any)?.content ?? []);
+      }).catch(() => setExceptionDetail([]))
+        .finally(() => setDetailLoading(false));
+    }
+  };
+
+  // 명세표 행 클릭 → 보험사 상세 + 증권별 상세
   const handleSpecRowClick = (row: any) => {
-    if (!row.partnerCompany) return;
-    const apiMonth = performanceMonth.replace(/-/g, '');
-    const storeCode = getStoreCode(orgValues) || '0000000010';
-    setSelectedInsurer(row.partnerCompany);
-
-    // 패널 3: 보험사 급여 상세
-    commissionApi.getTransferFundInsurerDetail({
-      performanceMonth: apiMonth, storeCode, partnerCompany: row.partnerCompany,
-    }).then((res) => {
-      setInsurerData((res.data as any)?.content ?? []);
-    }).catch(() => setInsurerData([]));
-
-    // 패널 4: 수수료 명세 상세
-    commissionApi.getTransferFundPolicyDetail({
-      performanceMonth: apiMonth, storeCode, partnerCompany: row.partnerCompany,
-    }).then((res) => {
-      setPolicyData((res.data as any)?.content ?? []);
-    }).catch(() => setPolicyData([]));
+    const pc = row.partnerCompany;
+    if (!pc) return;
+    setSelectedInsurer(pc);
+    setSelectedInsurerName(INSURANCE_NAME_MAP[pc] ?? pc);
+    setDetailLoading(true);
+    const apiMonth = getApiMonth();
+    const orgParams = buildOrgParams();
+    Promise.all([
+      commissionApi.getTransferFundInsurerDetail({ performanceMonth: apiMonth, ...orgParams, partnerCompany: pc }),
+      commissionApi.getTransferFundPolicyDetail({ performanceMonth: apiMonth, ...orgParams, partnerCompany: pc }),
+    ]).then(([insurerRes, policyRes]) => {
+      setInsurerDetail((insurerRes.data as any)?.content ?? []);
+      setPolicyDetail((policyRes.data as any)?.content ?? []);
+    }).catch(() => {
+      setInsurerDetail([]);
+      setPolicyDetail([]);
+    }).finally(() => setDetailLoading(false));
   };
 
   const handleSearch = () => fetchData();
-
   const handleMonthQuick = (offset: number) => {
     const d = new Date();
     d.setMonth(d.getMonth() - offset);
@@ -141,6 +259,13 @@ export default function TransferFundStatement() {
     setPerformanceMonth(month);
     fetchData(month);
   };
+
+  const isClickableRow = (idx: number) => idx === 0 || !!EXCEPTION_ITEM_MAP[idx];
+
+  // ① 클릭 상태인지
+  const showSpecMode = selectedRowIdx === 0;
+  // 예외처리 클릭 상태인지
+  const showExceptionMode = selectedRowIdx !== null && EXCEPTION_ITEM_MAP[selectedRowIdx] !== undefined;
 
   return (
     <div className="page-content">
@@ -162,9 +287,9 @@ export default function TransferFundStatement() {
         </FilterRow>
       </FilterArea>
 
-      {/* 상단: 정산표(좌) + 명세표(우) */}
+      {/* 상단: 정산표(좌) + 명세표/보험사상세(우) */}
       <div style={{ display: 'flex', gap: 16, marginTop: 8 }}>
-        {/* 패널 1: 수수료 정산 금액 계산 */}
+        {/* 좌: 수수료 정산 금액 계산 */}
         <div style={{ flex: '0 0 500px' }}>
           <div className="page-top-bar"><h3>수수료 정산 금액 계산</h3></div>
           <div className="settlement-table-wrapper">
@@ -177,9 +302,17 @@ export default function TransferFundStatement() {
               </thead>
               <tbody>
                 {rows.map((row, idx) => (
-                  <tr key={idx} className={idx % 2 === 1 ? 'stripe-row' : ''}>
-                    <td className={row.labelRed ? 'right label-red' : 'right'}>{row.label}</td>
-                    <td className="right">{formatAmount(row.value)}</td>
+                  <tr
+                    key={idx}
+                    className={
+                      (idx % 2 === 1 ? 'stripe-row ' : '') +
+                      (selectedRowIdx === idx ? 'selected-row ' : '') +
+                      (isClickableRow(idx) ? 'clickable-row' : '')
+                    }
+                    onClick={() => isClickableRow(idx) && handleSettlementRowClick(idx)}
+                  >
+                    <td className={row.labelRed ? 'right label-red' : 'right'} onDoubleClick={() => copyCell(row.label)}>{row.label}</td>
+                    <td className="right" onDoubleClick={() => copyCell(formatAmount(row.value))}>{formatAmount(row.value)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -187,36 +320,80 @@ export default function TransferFundStatement() {
           </div>
         </div>
 
-        {/* 우측: 명세표 + 보험사 급여 상세 */}
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <DataTable
-            columns={specTableColumns}
-            data={specData}
-            title={`수수료 명세표`}
-            totalCount={specData.length}
-            onRowClick={handleSpecRowClick}
-          />
-          {selectedInsurer && (
-            <div style={{ marginTop: 12 }}>
-              <DataTable
-                columns={insurerDetailColumns}
-                data={insurerData}
-                title={`보험사 급여 상세 (${selectedInsurer})`}
-                totalCount={insurerData.length}
+        {/* 우: ① 클릭 → 명세표 + 보험사 급여 상세 / ②~⑩ 클릭 → 예외처리 상세 */}
+        {showSpecMode && (
+          <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>
+            {specLoading ? (
+              <div className="spec-loading-area">
+                <div className="page-top-bar"><h3>수수료 명세표</h3></div>
+                <div className="spec-spinner-wrap">
+                  <div className="spec-spinner" />
+                  <span>조회 중...</span>
+                </div>
+              </div>
+            ) : (
+              <BasicTable
+                columns={specTableColumns}
+                data={specData}
+                title="수수료 명세표"
+                totalCount={specData.length}
+                height={300}
+                onRowClick={handleSpecRowClick}
               />
-            </div>
-          )}
-        </div>
+            )}
+            {selectedInsurer && (
+              detailLoading ? (
+                <div className="spec-loading-area">
+                  <div className="spec-spinner-wrap">
+                    <div className="spec-spinner" />
+                    <span>상세 조회 중...</span>
+                  </div>
+                </div>
+              ) : (
+                <BasicTable
+                  columns={insurerDetailColumns}
+                  data={insurerDetail}
+                  title={`보험사 급여 상세 [총 ${insurerDetail.length} 건]`}
+                  totalCount={insurerDetail.length}
+                  height={250}
+                />
+              )
+            )}
+          </div>
+        )}
+
+        {showExceptionMode && (
+          <div style={{ flex: 1, minWidth: 0 }}>
+            {detailLoading ? (
+              <div className="spec-loading-area">
+                <div className="page-top-bar"><h3>{selectedRowLabel} 상세</h3></div>
+                <div className="spec-spinner-wrap">
+                  <div className="spec-spinner" />
+                  <span>조회 중...</span>
+                </div>
+              </div>
+            ) : (
+              <BasicTable
+                columns={exceptionDetailColumns}
+                data={exceptionDetail}
+                title={`${selectedRowLabel} 상세 [총 ${exceptionDetail.length} 건]`}
+                totalCount={exceptionDetail.length}
+                height={500}
+              />
+            )}
+          </div>
+        )}
       </div>
 
-      {/* 하단: 수수료 명세 상세 */}
-      {policyData.length > 0 && (
+      {/* 하단: 수수료 명세 상세 (전체 폭, 보험사 선택 시에만) */}
+      {showSpecMode && selectedInsurer && !detailLoading && (
         <div style={{ marginTop: 12 }}>
-          <DataTable
+          <BasicTable
             columns={policyDetailColumns}
-            data={policyData}
-            title={`수수료 명세 상세 (${selectedInsurer})`}
-            totalCount={policyData.length}
+            data={policyDetail}
+            title={`수수료 명세 상세 [총 ${policyDetail.length} 건]`}
+            totalCount={policyDetail.length}
+            height={350}
           />
         </div>
       )}
@@ -229,7 +406,31 @@ export default function TransferFundStatement() {
         .settlement-table td.right { text-align: right; font-variant-numeric: tabular-nums; }
         .settlement-table .stripe-row { background: var(--bg-secondary); }
         .settlement-table td.label-red { color: var(--color-danger); }
+        .settlement-table .clickable-row { cursor: pointer; }
+        .settlement-table .clickable-row:hover { background: var(--bg-hover, #f0f4ff); }
+        .settlement-table .selected-row { background: var(--bg-selected, #dbeafe) !important; }
+        .spec-loading-area { border: 1px solid var(--border-table); border-radius: 4px; }
+        .spec-spinner-wrap {
+          display: flex; align-items: center; justify-content: center; gap: 10px;
+          padding: 32px 0; color: var(--text-secondary); font-size: 13px;
+        }
+        .spec-spinner {
+          width: 20px; height: 20px;
+          border: 3px solid #e5e7eb; border-top-color: #3b82f6;
+          border-radius: 50%;
+          animation: spec-spin 0.8s linear infinite;
+        }
+        @keyframes spec-spin { to { transform: rotate(360deg); } }
       `}</style>
+      {toastVisible && (
+        <div style={{
+          position: 'fixed', bottom: 32, left: '50%', transform: 'translateX(-50%)',
+          background: '#323232', color: '#fff', padding: '8px 20px',
+          borderRadius: 6, fontSize: 13, zIndex: 9999, pointerEvents: 'none',
+        }}>
+          복사되었습니다
+        </div>
+      )}
     </div>
   );
 }

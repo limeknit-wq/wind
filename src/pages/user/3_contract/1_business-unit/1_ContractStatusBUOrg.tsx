@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
-import DataTable from '../../../../components/shared/DataTable';
+import BasicTable from '../../../../components/shared/BasicTable';
 import OrgTree from '../../../../components/shared/OrgTree';
 import {
   OrgFilter,
@@ -257,7 +257,7 @@ export default function ContractStatusBUOrg() {
 
         {/* Right: Table area */}
         <div style={{ flex: 1, minWidth: 0 }}>
-          <DataTable
+          <BasicTable
             columns={columns}
             data={pagedData}
             footerData={summaryFooter}

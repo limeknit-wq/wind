@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
-import DataTable from '../../../../components/shared/DataTable';
+import BasicTable from '../../../../components/shared/BasicTable';
 import { OrgFilter, DateRangeFilter, SelectFilter } from '../../../../components/shared/FilterField';
 import { ACTION_TYPE_OPTIONS } from '../../../../constants/options';
 
@@ -27,7 +27,7 @@ export default function SelfActionResult() {
           <SelectFilter label="조치유형" options={ACTION_TYPE_OPTIONS} />
         </FilterRow>
       </FilterArea>
-      <DataTable columns={columns} data={[]} title="자체조치실적" totalCount={0} />
+      <BasicTable columns={columns} data={[]} title="자체조치실적" totalCount={0} />
     </div>
   );
 }

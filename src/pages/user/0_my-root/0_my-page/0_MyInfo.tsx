@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { mypageApi } from '../../../../api/0_mypage';
 import FormTable from '../../../../components/shared/FormTable';
-import DataTable from '../../../../components/shared/DataTable';
+import BasicTable from '../../../../components/shared/BasicTable';
 
 const SUB_TABS = [
   '재정보증(서울보증보험)',
@@ -314,7 +314,7 @@ export default function MyInfo() {
 
         <div className="mt-1">
           {activeSubTab === '사용연코드(사업단)' && (
-            <DataTable
+            <BasicTable
               columns={insuranceColumns}
               data={insuranceData}
               title="보험사별 사용연코드"
@@ -323,7 +323,7 @@ export default function MyInfo() {
           )}
 
           {activeSubTab === '재정보증(서울보증보험)' && (
-            <DataTable
+            <BasicTable
               columns={[
                 { key: 'guaranteeType', label: '보증종류', width: 120 },
                 { key: 'guaranteeNo', label: '보증번호', width: 140 },
@@ -340,7 +340,7 @@ export default function MyInfo() {
           )}
 
           {activeSubTab === '재재이력' && (
-            <DataTable
+            <BasicTable
               columns={[
                 { key: 'seq', label: '순번', width: 60 },
                 { key: 'type', label: '구분', width: 100 },
@@ -355,7 +355,7 @@ export default function MyInfo() {
           )}
 
           {activeSubTab === '상벌사항' && (
-            <DataTable
+            <BasicTable
               columns={[
                 { key: 'seq', label: '순번', width: 60 },
                 { key: 'type', label: '구분', width: 100 },
@@ -370,7 +370,7 @@ export default function MyInfo() {
           )}
 
           {activeSubTab === '민원(VOC)' && (
-            <DataTable
+            <BasicTable
               columns={[
                 { key: 'seq', label: '순번', width: 60 },
                 { key: 'receiveDate', label: '접수일자', width: 110 },
@@ -387,7 +387,7 @@ export default function MyInfo() {
           )}
 
           {activeSubTab === '보수교육이력' && (
-            <DataTable
+            <BasicTable
               columns={[
                 { key: 'seq', label: '순번', width: 60 },
                 { key: 'eduType', label: '교육종류', width: 120 },
@@ -404,7 +404,7 @@ export default function MyInfo() {
           )}
 
           {activeSubTab === '계좌정보' && (
-            <DataTable
+            <BasicTable
               columns={[
                 { key: 'seq', label: '순번', width: 60 },
                 { key: 'bank', label: '은행', width: 100 },
@@ -420,7 +420,7 @@ export default function MyInfo() {
           )}
 
           {activeSubTab === '가족' && (
-            <DataTable
+            <BasicTable
               columns={[
                 { key: 'seq', label: '순번', width: 60 },
                 { key: 'relation', label: '관계', width: 80 },
@@ -436,7 +436,7 @@ export default function MyInfo() {
           )}
 
           {activeSubTab === '조직변경이력' && (
-            <DataTable
+            <BasicTable
               columns={[
                 { key: 'seq', label: '순번', width: 60 },
                 { key: 'changeDate', label: '변경일자', width: 110 },
@@ -451,7 +451,7 @@ export default function MyInfo() {
           )}
 
           {activeSubTab === '직급변경' && (
-            <DataTable
+            <BasicTable
               columns={[
                 { key: 'seq', label: '순번', width: 60 },
                 { key: 'changeDate', label: '변경일자', width: 110 },

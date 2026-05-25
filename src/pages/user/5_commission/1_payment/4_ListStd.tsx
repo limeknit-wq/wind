@@ -2,7 +2,7 @@
 import { useState, useMemo } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
-import DataTable from '../../../../components/shared/DataTable';
+import BasicTable from '../../../../components/shared/BasicTable';
 import {
   OrgFilter, InsurerFilter, MonthFilter, SearchInput, SelectFilter, getStoreCode,
 } from '../../../../components/shared/FilterField';
@@ -168,7 +168,7 @@ export default function ListStd() {
           <SearchInput value={employeeCode} onChange={setEmployeeCode} placeholder="사원코드" onSearch={() => setEmployeeDialogOpen(true)} />
         </FilterRow>
       </FilterArea>
-      <DataTable columns={columns} data={pageData} title="수수료건별리스트(표준)" totalCount={totalCount} currentPage={currentPage} totalPages={totalPages} onPageChange={setCurrentPage} footerData={footerRow} />
+      <BasicTable columns={columns} data={pageData} title="수수료건별리스트(표준)" totalCount={totalCount} currentPage={currentPage} totalPages={totalPages} onPageChange={setCurrentPage} footerData={footerRow} />
 
       <EmployeeSearchDialog
         open={employeeDialogOpen}

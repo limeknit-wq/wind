@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
-import DataTable from '../../../../components/shared/DataTable';
+import BasicTable from '../../../../components/shared/BasicTable';
 import { DateRangeFilter } from '../../../../components/shared/FilterField';
 import { complianceApi } from '../../../../api/7_compliance';
 
@@ -37,7 +37,7 @@ export default function InsuranceAgencyStatus() {
           <DateRangeFilter label="기준기간" />
         </FilterRow>
       </FilterArea>
-      <DataTable columns={columns} data={data} title="법인보험대리점 현황" totalCount={totalCount} currentPage={currentPage} totalPages={totalPages} onPageChange={handlePageChange} />
+      <BasicTable columns={columns} data={data} title="법인보험대리점 현황" totalCount={totalCount} currentPage={currentPage} totalPages={totalPages} onPageChange={handlePageChange} />
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
-import DataTable from '../../../../components/shared/DataTable';
+import BasicTable from '../../../../components/shared/BasicTable';
 import { OrgFilter, DateRangeFilter, InsurerFilter, SelectFilter, SearchInput, getStoreCode } from '../../../../components/shared/FilterField';
 import { autoApi } from '../../../../api/8_auto';
 
@@ -104,7 +104,7 @@ export default function AutoContractStatus() {
         </FilterRow>
       </FilterArea>
 
-      <DataTable
+      <BasicTable
         columns={columns}
         data={data}
         title="계약현황"

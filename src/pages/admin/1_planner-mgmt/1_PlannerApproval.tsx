@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
-import DataTable from '../../../components/shared/DataTable';
+import BasicTable from '../../../components/shared/BasicTable';
 import { SelectFilter, SearchInput } from '../../../components/shared/FilterField';
 import { REQUEST_TYPE_OPTIONS, APPROVAL_STATUS_OPTIONS } from '../../../constants/options';
 
@@ -57,7 +57,7 @@ export default function PlannerApproval() {
           <SearchInput placeholder="설계사명" value={searchName} onChange={setSearchName} />
         </FilterRow>
       </FilterArea>
-      <DataTable
+      <BasicTable
         columns={columns}
         data={data}
         title="설계사 승인 관리"

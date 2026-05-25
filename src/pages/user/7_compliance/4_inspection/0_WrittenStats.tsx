@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
-import DataTable from '../../../../components/shared/DataTable';
+import BasicTable from '../../../../components/shared/BasicTable';
 import { OrgFilter, DateRangeFilter, SelectFilter } from '../../../../components/shared/FilterField';
 import { INSPECTION_ITEM_OPTIONS } from '../../../../constants/options';
 
@@ -28,7 +28,7 @@ export default function WrittenStats() {
           <SelectFilter label="점검항목" options={INSPECTION_ITEM_OPTIONS} />
         </FilterRow>
       </FilterArea>
-      <DataTable columns={columns} data={[]} title="서면점검통계" totalCount={0} />
+      <BasicTable columns={columns} data={[]} title="서면점검통계" totalCount={0} />
     </div>
   );
 }

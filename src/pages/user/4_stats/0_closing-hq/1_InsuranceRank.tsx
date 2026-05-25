@@ -3,7 +3,6 @@ import { useState, useMemo } from 'react';
 import { statsApi } from '../../../../api/4_stats';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
-import DataTable from '../../../../components/shared/DataTable';
 import BasicTable from '../../../../components/shared/BasicTable';
 import { OrgFilter, MonthFilter, RadioFilter, getStoreCode } from '../../../../components/shared/FilterField';
 import { exportToExcel, flattenColumns } from '../../../../utils/exportUtils';
@@ -389,7 +388,7 @@ export default function InsuranceRank() {
         {/* ── 생보 영역 ── */}
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ position: 'relative' }}>
-            <DataTable
+            <BasicTable
               columns={rankingColumns}
               data={lifeData}
               title="생보순위"
@@ -424,7 +423,7 @@ export default function InsuranceRank() {
         {/* ── 손보 영역 ── */}
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ position: 'relative' }}>
-            <DataTable
+            <BasicTable
               columns={rankingColumns}
               data={nonLifeData}
               title="손보순위"

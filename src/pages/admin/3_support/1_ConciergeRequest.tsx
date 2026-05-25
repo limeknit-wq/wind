@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
-import DataTable from '../../../components/shared/DataTable';
+import BasicTable from '../../../components/shared/BasicTable';
 import { DateRangeFilter, SelectFilter } from '../../../components/shared/FilterField';
 import { SERVICE_TYPE_OPTIONS, PROCESSING_STATUS_OPTIONS } from '../../../constants/options';
 
@@ -42,7 +42,7 @@ export default function ConciergeRequest() {
           <SelectFilter label="상태" options={PROCESSING_STATUS_OPTIONS} value={status} onChange={setStatus} />
         </FilterRow>
       </FilterArea>
-      <DataTable columns={columns} data={data} title="컨시어지 요청관리" totalCount={totalCount} />
+      <BasicTable columns={columns} data={data} title="컨시어지 요청관리" totalCount={totalCount} />
     </div>
   );
 }

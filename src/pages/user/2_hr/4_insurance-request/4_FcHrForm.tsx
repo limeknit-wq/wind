@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import DataTable from '../../../../components/shared/DataTable';
+import BasicTable from '../../../../components/shared/BasicTable';
 import { LIFE_INSURANCE_OPTIONS, NON_LIFE_INSURANCE_OPTIONS } from '../../../../constants/options';
 
 /* ── 당사 양식 옵션 ── */
@@ -109,7 +109,7 @@ export default function FcHrForm() {
       </fieldset>
 
       {/* 파일 목록 그리드 */}
-      <DataTable
+      <BasicTable
         columns={columns}
         data={numberedData}
         title={`파일목록`}

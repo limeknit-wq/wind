@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
-import DataTable from '../../../../components/shared/DataTable';
+import BasicTable from '../../../../components/shared/BasicTable';
 import {
   MonthFilter,
   RadioFilter,
@@ -109,7 +109,7 @@ export default function ByPolicy() {
         <span className="record-count">[총 {totalCount} 건]</span>
       </div>
 
-      <DataTable
+      <BasicTable
         columns={columns}
         data={data}
         totalCount={totalCount}

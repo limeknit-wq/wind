@@ -1,51 +1,46 @@
 import DataTable from './DataTable';
 
-const DEFAULT_HEIGHT = 320;
+type DataTableProps = React.ComponentProps<typeof DataTable>;
 
-interface BasicTableProps {
-  columns: { key: string; label: string; width?: number; align?: 'left' | 'center' | 'right'; children?: any[] }[];
-  data: any[];
-  title?: string;
+interface BasicTableProps extends Omit<DataTableProps, 'scrollMaxHeight'> {
+  /** 고정 높이 (지정 시 자동으로 scrollable 모드) */
   height?: number;
-  pageSize?: number;
-  sortable?: boolean;
-  onRowClick?: (row: any, index: number) => void;
-  selectedIndex?: number;
-  /** 테이블 마지막 합계행 — 컬럼 key에 맞춰 값 전달 */
-  footerData?: Record<string, any>;
 }
 
-/** 고정 높이 테이블 (데이터 많으면 스크롤, 적어도 높이 유지) + 합계행 */
+const DEFAULT_HEIGHT = 320;
+
 export default function BasicTable({
   columns,
   data,
-  title,
-  height = DEFAULT_HEIGHT,
+  height,
+  scrollable: scrollableProp,
   pageSize = 100,
   sortable = true,
-  onRowClick,
-  selectedIndex,
-  footerData,
+  style,
+  tableStyle,
+  ...rest
 }: BasicTableProps) {
-  // 컬럼 width 합계로 테이블 최소 너비 고정 — 내용에 따라 컬럼 크기 변동 방지
-  const flatCols = columns.flatMap(c => c.children ? c.children : [c]);
-  const totalWidth = flatCols.reduce((sum, c) => sum + (c.width || 100), 0);
+  const flatCols = columns.flatMap((c: any) => c.children ? c.children : [c]);
+  const totalWidth = flatCols.reduce((sum: number, c: any) => sum + (c.width || 100), 0);
+
+  // height가 명시되면 자동 scrollable, 아니면 전달값 존중
+  const isScrollable = scrollableProp ?? (height != null);
+  const effectiveHeight = height ?? DEFAULT_HEIGHT;
 
   return (
     <DataTable
       columns={columns}
       data={data}
-      title={title}
-      totalCount={data.length}
       pageSize={pageSize}
       sortable={sortable}
-      scrollable
-      scrollMaxHeight={height}
-      style={{ height, paddingBottom: 0, overflow: 'hidden' }}
-      tableStyle={{ minWidth: totalWidth, tableLayout: 'fixed' }}
-      onRowClick={onRowClick}
-      selectedIndex={selectedIndex}
-      footerData={footerData}
+      scrollable={isScrollable || undefined}
+      scrollMaxHeight={isScrollable ? effectiveHeight : undefined}
+      style={{
+        ...(isScrollable ? { height: effectiveHeight, paddingBottom: 0, overflow: 'hidden' } : {}),
+        ...style,
+      }}
+      tableStyle={{ minWidth: totalWidth, tableLayout: 'fixed', ...tableStyle }}
+      {...rest}
     />
   );
 }

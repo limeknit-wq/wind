@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-import DataTable from '../../../../components/shared/DataTable';
+import BasicTable from '../../../../components/shared/BasicTable';
 import { SelectFilter, MonthFilter, DateRangeFilter } from '../../../../components/shared/FilterField';
 import { accountingApi } from '../../../../api/6_accounting';
 import { useBuOptions } from '../../../../store/storeStore';
@@ -146,7 +146,7 @@ export default function TaxInvoice() {
         <button className={`sub-tab ${activeTab === 'paper' ? 'active' : ''}`} onClick={() => handleTabChange('paper')}>종이계산서(파일첨부)</button>
       </div>
 
-      <DataTable
+      <BasicTable
         columns={activeTab === 'paper' ? paperColumns : invoiceColumns}
         data={data}
         footerData={footerData}

@@ -146,28 +146,45 @@ export const commissionApi = {
   /** MegaNet 이전자금명세서 직접 조회 (PayJungSanF_s SP 결과) */
   getTransferFundSummary: (params: {
     performanceMonth: string;
-    storeCode?: string;
+    headquartersCode?: string;
+    branchCode?: string;
+    subBranchCode?: string;
   }) => apiClient.get<any>('/v1/commission/transfer-fund/summary', { params }),
 
-  /** 수수료 명세표 — 보험사+분류별 집계 */
+  /** 수수료 명세표 — 보험사+분류별 집계 (전역 로딩바 제외 — 느린 쿼리) */
   getTransferFundSpecTable: (params: {
     performanceMonth: string;
-    storeCode?: string;
-  }) => apiClient.get<any>('/v1/commission/transfer-fund/spec-table', { params }),
+    headquartersCode?: string;
+    branchCode?: string;
+    subBranchCode?: string;
+  }) => apiClient.get<any>('/v1/commission/transfer-fund/spec-table', { params, skipLoading: true } as any),
 
   /** 보험사 급여 상세 — 선택 보험사의 수수료 구분별 초회/유지 집계 */
   getTransferFundInsurerDetail: (params: {
     performanceMonth: string;
-    storeCode?: string;
+    headquartersCode?: string;
+    branchCode?: string;
+    subBranchCode?: string;
     partnerCompany: string;
   }) => apiClient.get<any>('/v1/commission/transfer-fund/insurer-detail', { params }),
 
   /** 수수료 명세 상세 — 선택 보험사의 개별 계약 내역 */
   getTransferFundPolicyDetail: (params: {
     performanceMonth: string;
-    storeCode?: string;
+    headquartersCode?: string;
+    branchCode?: string;
+    subBranchCode?: string;
     partnerCompany: string;
   }) => apiClient.get<any>('/v1/commission/transfer-fund/policy-detail', { params }),
+
+  /** 예외처리 항목 상세 — 정산표 드릴다운 (②③⑥⑧⑩ 항목) */
+  getTransferFundExceptionDetail: (params: {
+    performanceMonth: string;
+    headquartersCode?: string;
+    branchCode?: string;
+    subBranchCode?: string;
+    itemName: string;
+  }) => apiClient.get<any>('/v1/commission/transfer-fund/exception-detail', { params }),
 
   // ── Reserve endpoints (/api/v1/commission/reserve) ──
 

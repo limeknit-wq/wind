@@ -1,7 +1,7 @@
 import { useState} from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
-import DataTable from '../../../../components/shared/DataTable';
+import BasicTable from '../../../../components/shared/BasicTable';
 import { OrgFilter, SelectFilter , getStoreCode } from '../../../../components/shared/FilterField';
 import { commissionApi } from '../../../../api/5_commission';
 import { generateYearMonthOptions, EMPLOYEE_STATUS_OPTIONS } from '../../../../constants/options';
@@ -64,7 +64,7 @@ export default function FcAllowanceDetail() {
           <SelectFilter label="재적구분" value={employeeStatus} onChange={setEmployeeStatus} options={EMPLOYEE_STATUS_OPTIONS} />
         </FilterRow>
       </FilterArea>
-      <DataTable columns={columns} data={data} title="FC수당내역" totalCount={totalCount} />
+      <BasicTable columns={columns} data={data} title="FC수당내역" totalCount={totalCount} />
     </div>
   );
 }

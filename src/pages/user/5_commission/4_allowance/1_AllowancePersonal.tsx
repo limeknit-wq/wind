@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
-import DataTable from '../../../../components/shared/DataTable';
+import BasicTable from '../../../../components/shared/BasicTable';
 import { MonthFilter } from '../../../../components/shared/FilterField';
 import { commissionApi } from '../../../../api/5_commission';
 import { exportToExcel, exportToCsv } from '../../../../utils/exportUtils';
@@ -75,7 +75,7 @@ export default function AllowancePersonal() {
           <button type="button" className="btn btn-sm" onClick={() => handleMonthQuick('전체')}>전체</button>
         </FilterRow>
       </FilterArea>
-      <DataTable columns={columns} data={data} title="수당명세서(본인)" totalCount={totalCount} />
+      <BasicTable columns={columns} data={data} title="수당명세서(본인)" totalCount={totalCount} />
     </div>
   );
 }

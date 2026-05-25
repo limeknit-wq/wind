@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
-import DataTable from '../../../../components/shared/DataTable';
+import BasicTable from '../../../../components/shared/BasicTable';
 import { MonthFilter } from '../../../../components/shared/FilterField';
 import { commissionApi } from '../../../../api/5_commission';
 import { exportToExcel, exportToCsv } from '../../../../utils/exportUtils';
@@ -86,8 +86,8 @@ export default function RiskDepositBalance() {
           <MonthFilter label="예치시작월" value={depositStartMonth} onChange={setDepositStartMonth} />
         </FilterRow>
       </FilterArea>
-      <DataTable columns={summaryColumns} data={summaryData} title="위험예치준비금대차(리치) 요약" totalCount={summaryTotalCount} onRowClick={handleRowClick} />
-      <DataTable columns={detailColumns} data={detailData} title="위험예치준비금대차(리치) 상세" totalCount={detailTotalCount} />
+      <BasicTable columns={summaryColumns} data={summaryData} title="위험예치준비금대차(리치) 요약" totalCount={summaryTotalCount} onRowClick={handleRowClick} />
+      <BasicTable columns={detailColumns} data={detailData} title="위험예치준비금대차(리치) 상세" totalCount={detailTotalCount} />
     </div>
   );
 }

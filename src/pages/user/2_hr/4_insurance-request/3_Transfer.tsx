@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
-import DataTable from '../../../../components/shared/DataTable';
+import BasicTable from '../../../../components/shared/BasicTable';
 import { OrgFilter, InsurerFilter, TextFilter, getStoreCode } from '../../../../components/shared/FilterField';
 import { SearchIcon } from '../../../../components/shared/icons';
 import { hrApi } from '../../../../api/2_hr';
@@ -202,7 +202,7 @@ export default function Transfer() {
         </FilterRow>
       </FilterArea>
 
-      <DataTable
+      <BasicTable
         columns={listColumns}
         data={listData}
         title="보험사 신청 리스트"
@@ -212,7 +212,7 @@ export default function Transfer() {
         scrollable
       />
 
-      <DataTable
+      <BasicTable
         columns={detailColumns}
         data={detailData}
         title="보험사 소속이동신청 리스트"

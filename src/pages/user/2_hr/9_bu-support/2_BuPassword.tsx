@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
-import DataTable from '../../../../components/shared/DataTable';
+import BasicTable from '../../../../components/shared/BasicTable';
 import { hrApi } from '../../../../api/2_hr';
 
 const columns = [
@@ -55,7 +55,7 @@ export default function BuPassword() {
   return (
     <div className="page-content">
       <FilterArea onSearch={handleSearch} showExcel />
-      <DataTable
+      <BasicTable
         columns={columns}
         data={data}
         title="사업단 비밀번호 관리"

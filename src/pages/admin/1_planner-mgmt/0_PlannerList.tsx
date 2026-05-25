@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
-import DataTable from '../../../components/shared/DataTable';
+import BasicTable from '../../../components/shared/BasicTable';
 import FormTable from '../../../components/shared/FormTable';
 import { FormInput } from '../../../components/shared/FormField';
 import { OrgFilter, SelectFilter, SearchInput } from '../../../components/shared/FilterField';
@@ -52,7 +52,7 @@ export default function PlannerList() {
           <SearchInput placeholder="설계사명" value={searchName} onChange={setSearchName} />
         </FilterRow>
       </FilterArea>
-      <DataTable
+      <BasicTable
         columns={columns}
         data={data}
         title="설계사 목록"

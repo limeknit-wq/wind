@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
-import DataTable from '../../../../components/shared/DataTable';
+import BasicTable from '../../../../components/shared/BasicTable';
 import FormTable from '../../../../components/shared/FormTable';
 import EmployeeSearchDialog, { type EmployeeSearchResult } from '../../../../components/shared/EmployeeSearchDialog';
 import ProductSearchDialog, { type ProductSearchResult } from '../../../../components/shared/ProductSearchDialog';
@@ -607,7 +607,7 @@ export default function ContractRegister() {
 
       {/* Top DataTable: contract list */}
       <div style={{ flex: 'none' }}>
-        <DataTable
+        <BasicTable
           columns={topColumns}
           data={data}
           totalCount={totalCount}
@@ -643,7 +643,7 @@ export default function ContractRegister() {
         <FormTable title="계약자 / 피보험자 정보" fields={detailContractorFields} />
         <FormTable title="계약 정보" fields={detailContractFields} />
 
-        <DataTable
+        <BasicTable
           columns={shareColumns}
           data={shareData}
           totalCount={shareData.length}
@@ -656,7 +656,7 @@ export default function ContractRegister() {
           onDeleteRows={() => handleDeleteShare()}
         />
 
-        <DataTable
+        <BasicTable
           columns={paymentHistoryColumns}
           data={paymentData}
           totalCount={paymentData.length}

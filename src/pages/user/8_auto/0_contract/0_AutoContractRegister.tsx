@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
-import DataTable from '../../../../components/shared/DataTable';
+import BasicTable from '../../../../components/shared/BasicTable';
 import FormTable from '../../../../components/shared/FormTable';
 import { OrgFilter, DateRangeFilter, InsurerFilter, SelectFilter, SearchInput, getStoreCode } from '../../../../components/shared/FilterField';
 import { FormInput, FormSearchField } from '../../../../components/shared/FormField';
@@ -257,7 +257,7 @@ export default function AutoContractRegister() {
 
       {/* 상단 그리드 (4행만 표시) */}
       <div className="auto-grid-compact" style={{ flex: 'none' }}>
-        <DataTable
+        <BasicTable
           columns={columns}
           data={data}
           title="계약등록"

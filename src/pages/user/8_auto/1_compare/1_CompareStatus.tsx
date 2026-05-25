@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
-import DataTable from '../../../../components/shared/DataTable';
+import BasicTable from '../../../../components/shared/BasicTable';
 import { OrgFilter, DateRangeFilter, SelectFilter, SearchInput, getStoreCode } from '../../../../components/shared/FilterField';
 import { autoApi } from '../../../../api/8_auto';
 
@@ -116,7 +116,7 @@ export default function CompareStatus() {
         </FilterRow>
       </FilterArea>
 
-      <DataTable columns={columns} data={data} title="비교견적 현황" totalCount={totalCount} />
+      <BasicTable columns={columns} data={data} title="비교견적 현황" totalCount={totalCount} />
     </div>
   );
 }

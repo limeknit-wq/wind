@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
-import DataTable from '../../../../components/shared/DataTable';
+import BasicTable from '../../../../components/shared/BasicTable';
 import { OrgFilter, DateRangeFilter, SelectFilter, SearchInput, TextFilter, CheckboxFilter, getStoreCode } from '../../../../components/shared/FilterField';
 import { hrApi } from '../../../../api/2_hr';
 
@@ -142,7 +142,7 @@ export default function CandidateRegister() {
         <button type="button" className="btn btn-primary btn-sm">후보자등록</button>
         <button type="button" className="btn btn-sm">위촉신청자 심사현황</button>
       </div>
-      <DataTable
+      <BasicTable
         columns={columns}
         data={data}
         title="후보자(지원자) 신청현황"

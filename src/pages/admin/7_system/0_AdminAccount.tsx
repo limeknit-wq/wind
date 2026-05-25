@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
-import DataTable from '../../../components/shared/DataTable';
+import BasicTable from '../../../components/shared/BasicTable';
 import FormTable from '../../../components/shared/FormTable';
 import { FormInput, FormSelect } from '../../../components/shared/FormField';
 import { SelectFilter, SearchInput } from '../../../components/shared/FilterField';
@@ -74,7 +74,7 @@ export default function AdminAccount() {
       <div className="page-actions">
         <button className="btn btn-primary" onClick={handleOpenModal}>등록</button>
       </div>
-      <DataTable
+      <BasicTable
         columns={columns}
         data={data}
         title="관리자 계정 관리"

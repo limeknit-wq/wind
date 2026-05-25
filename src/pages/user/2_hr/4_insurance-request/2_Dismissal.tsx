@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
-import DataTable from '../../../../components/shared/DataTable';
+import BasicTable from '../../../../components/shared/BasicTable';
 import { OrgFilter, InsurerFilter, DateRangeFilter, SelectFilter, getStoreCode } from '../../../../components/shared/FilterField';
 import { SearchIcon } from '../../../../components/shared/icons';
 import { hrApi } from '../../../../api/2_hr';
@@ -129,7 +129,7 @@ export default function Dismissal() {
           <SelectFilter label="등록구분" value={registrationCategory} onChange={setRegistrationCategory} options={REGISTRATION_OPTIONS} width={90} />
         </FilterRow>
       </FilterArea>
-      <DataTable
+      <BasicTable
         columns={columns}
         data={data}
         title="보험사해촉신청"

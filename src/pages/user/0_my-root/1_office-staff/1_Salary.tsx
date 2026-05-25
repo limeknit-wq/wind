@@ -2,7 +2,7 @@ import { useState } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import { DateRangeFilter } from '../../../../components/shared/FilterField';
-import DataTable from '../../../../components/shared/DataTable';
+import BasicTable from '../../../../components/shared/BasicTable';
 
 const columns = [
   { key: 'payMonth', label: '지급년월', width: 120 },
@@ -43,7 +43,7 @@ export default function Salary() {
         </FilterRow>
       </FilterArea>
 
-      <DataTable
+      <BasicTable
         columns={columns}
         data={[]}
         footerData={footerData}

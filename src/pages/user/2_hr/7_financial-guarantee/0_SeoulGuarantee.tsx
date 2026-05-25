@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
-import DataTable from '../../../../components/shared/DataTable';
+import BasicTable from '../../../../components/shared/BasicTable';
 import { OrgFilter, SelectFilter, TextFilter, DateRangeFilter, MonthFilter, SearchInput, CheckboxFilter, getStoreCode } from '../../../../components/shared/FilterField';
 import { hrApi } from '../../../../api/2_hr';
 
@@ -236,7 +236,7 @@ export default function SeoulGuarantee() {
       </div>
 
       <div className="mt-1">
-        <DataTable
+        <BasicTable
           columns={getTabColumns()}
           data={addRowNumbers(data)}
           title={getTabTitle()}

@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
-import DataTable from '../../../../components/shared/DataTable';
+import BasicTable from '../../../../components/shared/BasicTable';
 import { OrgFilter, DateRangeFilter, SelectFilter, getStoreCode } from '../../../../components/shared/FilterField';
 import { SearchIcon } from '../../../../components/shared/icons';
 import { hrApi } from '../../../../api/2_hr';
@@ -204,7 +204,7 @@ export default function ResignationMgmt() {
           <button type="button" className="btn btn-sm">..</button>
         </FilterRow>
       </FilterArea>
-      <DataTable
+      <BasicTable
         columns={mainColumns}
         data={data}
         title="퇴사자 신청 목록"
@@ -213,7 +213,7 @@ export default function ResignationMgmt() {
         onRowClick={handleRowClick}
       />
       <div style={{ marginTop: 8 }}>
-        <DataTable
+        <BasicTable
           columns={detailColumns}
           data={detailData}
           title="퇴사자 보험사별 계약 목록"

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import { OrgFilter, DateRangeFilter, SelectFilter } from '../../../../components/shared/FilterField';
-import DataTable from '../../../../components/shared/DataTable';
+import BasicTable from '../../../../components/shared/BasicTable';
 
 const columns = [
   { key: 'requestDate', label: '신청일자', width: 90 },
@@ -136,7 +136,7 @@ export default function Certificate() {
         </div>
       </div>
 
-      <DataTable
+      <BasicTable
         columns={columns}
         data={[]}
         totalCount={0}

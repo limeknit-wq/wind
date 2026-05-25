@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
-import DataTable from '../../../../components/shared/DataTable';
+import BasicTable from '../../../../components/shared/BasicTable';
 import { SelectFilter, TextFilter } from '../../../../components/shared/FilterField';
 import { systemApi } from '../../../../api/9_system';
 import { generateYearMonthOptions } from '../../../../constants/options';
@@ -44,7 +44,7 @@ export default function IncomeSettlementLedger() {
           <TextFilter label="회사코드" value={cdCompany} onChange={setCdCompany} />
         </FilterRow>
       </FilterArea>
-      <DataTable columns={columns} data={data} title="소득정산대장" totalCount={totalCount} />
+      <BasicTable columns={columns} data={data} title="소득정산대장" totalCount={totalCount} />
     </div>
   );
 }

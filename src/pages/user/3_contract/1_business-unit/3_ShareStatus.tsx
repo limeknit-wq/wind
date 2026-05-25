@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
-import DataTable from '../../../../components/shared/DataTable';
+import BasicTable from '../../../../components/shared/BasicTable';
 import { OrgFilter, SearchInput, getStoreCode } from '../../../../components/shared/FilterField';
 import { contractApi } from '../../../../api/3_contract';
 
@@ -69,7 +69,7 @@ export default function ShareStatus() {
         </FilterRow>
       </FilterArea>
 
-      <DataTable
+      <BasicTable
         columns={columns}
         data={data}
         footerData={footerData}

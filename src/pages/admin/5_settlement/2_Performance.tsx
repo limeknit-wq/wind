@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import FilterArea from '../../../components/shared/FilterArea';
 import FilterRow from '../../../components/shared/FilterRow';
-import DataTable from '../../../components/shared/DataTable';
+import BasicTable from '../../../components/shared/BasicTable';
 import { MonthFilter, OrgFilter } from '../../../components/shared/FilterField';
 
 const columns = [
@@ -48,7 +48,7 @@ export default function Performance() {
           <OrgFilter values={orgValues} onChange={setOrgValues} />
         </FilterRow>
       </FilterArea>
-      <DataTable
+      <BasicTable
         columns={columns}
         data={data}
         title="실적 조회"

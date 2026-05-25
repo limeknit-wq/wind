@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import DataTable from '../../../components/shared/DataTable';
+import BasicTable from '../../../components/shared/BasicTable';
 
 const columns = [
   { key: 'month', label: '월', width: 80 },
@@ -44,7 +44,7 @@ export default function Statistics() {
           <span className="stat-value">7</span>
         </div>
       </div>
-      <DataTable
+      <BasicTable
         columns={columns}
         data={data}
         title="정산 통계"

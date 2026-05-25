@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
-import DataTable from '../../../../components/shared/DataTable';
+import BasicTable from '../../../../components/shared/BasicTable';
 import { OrgFilter, DateRangeFilter, SelectFilter } from '../../../../components/shared/FilterField';
 import { RMS_GRADE_OPTIONS } from '../../../../constants/options';
 
@@ -27,7 +27,7 @@ export default function OrgResidualRisk() {
           <SelectFilter label="등급" options={RMS_GRADE_OPTIONS} />
         </FilterRow>
       </FilterArea>
-      <DataTable columns={columns} data={[]} title="조직별잔존리스크" totalCount={0} />
+      <BasicTable columns={columns} data={[]} title="조직별잔존리스크" totalCount={0} />
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
-import DataTable from '../../../../components/shared/DataTable';
+import BasicTable from '../../../../components/shared/BasicTable';
 import { OrgFilter, DateRangeFilter, getStoreCode } from '../../../../components/shared/FilterField';
 import { hrApi } from '../../../../api/2_hr';
 
@@ -96,10 +96,10 @@ export default function BranchLease() {
         ))}
       </div>
       {activeTab === '지점임차관리' && (
-        <DataTable columns={leaseColumns} data={leaseData} title="지점임차관리" totalCount={leaseData.length} pageSize={9999} scrollable />
+        <BasicTable columns={leaseColumns} data={leaseData} title="지점임차관리" totalCount={leaseData.length} pageSize={9999} scrollable />
       )}
       {activeTab === '임차보증통계' && (
-        <DataTable columns={statsColumns} data={statsData} title="임차보증통계" totalCount={statsData.length} pageSize={9999} />
+        <BasicTable columns={statsColumns} data={statsData} title="임차보증통계" totalCount={statsData.length} pageSize={9999} />
       )}
     </div>
   );

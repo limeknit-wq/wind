@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
-import DataTable from '../../../../components/shared/DataTable';
+import BasicTable from '../../../../components/shared/BasicTable';
 import {
   OrgFilter,
   InsurerFilter,
@@ -224,7 +224,7 @@ export default function DetailStd() {
           <span className="record-count">[총 {totalCount} 건]</span>
         </div>
       </div>
-      <DataTable
+      <BasicTable
         columns={columns}
         data={data}
         totalCount={totalCount}
@@ -250,7 +250,7 @@ export default function DetailStd() {
           />
         </div>
       </div>
-      <DataTable
+      <BasicTable
         columns={detailColumns}
         data={detailData}
         totalCount={detailTotalCount}

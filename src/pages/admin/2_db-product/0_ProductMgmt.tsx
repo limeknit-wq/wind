@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import DataTable from '../../../components/shared/DataTable';
+import BasicTable from '../../../components/shared/BasicTable';
 import FormTable from '../../../components/shared/FormTable';
 import { FormInput, FormSelect, FormDate, FormTextarea } from '../../../components/shared/FormField';
 import { PRODUCT_CATEGORY_OPTIONS, USE_YN_OPTIONS, ALL_INSURANCE_OPTIONS } from '../../../constants/options';
@@ -89,7 +89,7 @@ export default function ProductMgmt() {
         <button className="btn btn-primary" onClick={handleSave}>저장</button>
         <button className="btn btn-danger" onClick={handleDelete}>삭제</button>
       </div>
-      <DataTable
+      <BasicTable
         columns={columns}
         data={data}
         title="상품 목록"

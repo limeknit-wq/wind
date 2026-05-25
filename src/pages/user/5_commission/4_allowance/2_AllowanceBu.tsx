@@ -2,7 +2,7 @@
 import { useState, useMemo } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
-import DataTable from '../../../../components/shared/DataTable';
+import BasicTable from '../../../../components/shared/BasicTable';
 import { OrgFilter, MonthFilter, SearchInput, CheckboxFilter, getStoreCode } from '../../../../components/shared/FilterField';
 import { commissionApi } from '../../../../api/5_commission';
 import { exportToExcel, exportToCsv } from '../../../../utils/exportUtils';
@@ -107,7 +107,7 @@ export default function AllowanceBu() {
           <CheckboxFilter label="퇴직자 제외" checked={activeOnly} onChange={setActiveOnly} />
         </FilterRow>
       </FilterArea>
-      <DataTable columns={columns} data={data} title="수당명세서(사업단)" totalCount={totalCount} footerData={footerData} />
+      <BasicTable columns={columns} data={data} title="수당명세서(사업단)" totalCount={totalCount} footerData={footerData} />
 
       <EmployeeSearchDialog
         open={employeeDialogOpen}

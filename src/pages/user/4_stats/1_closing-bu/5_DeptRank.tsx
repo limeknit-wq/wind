@@ -3,7 +3,7 @@ import { useState, useMemo } from 'react';
 import { statsApi } from '../../../../api/4_stats';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
-import DataTable from '../../../../components/shared/DataTable';
+import BasicTable from '../../../../components/shared/BasicTable';
 import {
   OrgFilter, DateRangeFilter, SelectFilter, getStoreCode, InsurerFilter,
 } from '../../../../components/shared/FilterField';
@@ -310,7 +310,7 @@ export default function DeptRank() {
 
       <p className="warning-text">※ 통계관리 메뉴 "월납화보험료" 일시납 합산제외 적용</p>
 
-      <DataTable columns={columns} data={data} title="부문별업적순위" totalCount={data.length} scrollable sortable />
+      <BasicTable columns={columns} data={data} title="부문별업적순위" totalCount={data.length} scrollable sortable />
     </div>
   );
 }
