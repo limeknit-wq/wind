@@ -8,6 +8,7 @@ export interface ProductSearchResult {
   productName: string;
   partnerCompanyCode: string;
   productType?: string;
+  partnerProductCode?: string;
 }
 
 interface Props {
@@ -19,14 +20,17 @@ interface Props {
   defaultInsuranceCode?: string;
 }
 
+const SEARCH_TYPE_OPTIONS = [
+  { label: '상품명', value: 'productName' },
+  { label: '보험사상품코드', value: 'partnerProductCode' },
+];
+
 const COLUMNS = [
-  { key: 'insuranceCompanyName', label: '보험사', width: 100 },
-  { key: 'productCode', label: '상품코드', width: 100 },
+  { key: 'insuranceCompanyName', label: '보험사명', width: 100 },
+  { key: 'partnerProductCode', label: '보험사상품코드', width: 120 },
   { key: 'productName', label: '상품명', width: 260 },
-  { key: 'productType', label: '상품구분', width: 70 },
-  { key: 'productMajorCategory', label: '대분류', width: 70 },
-  { key: 'saleStartDate', label: '판매시작', width: 90 },
-  { key: 'saleEndDate', label: '판매종료', width: 90 },
+  { key: 'productMiddleCategory', label: '중분류', width: 80 },
+  { key: 'productType', label: '상품종류', width: 80 },
 ];
 
 export default function ProductSearchDialog({
@@ -37,7 +41,9 @@ export default function ProductSearchDialog({
   defaultInsuranceCode,
 }: Props) {
   const [insuranceCode, setInsuranceCode] = useState(defaultInsuranceCode ?? '');
-  const [productName, setProductName] = useState('');
+  const [searchType, setSearchType] = useState('productName');
+  const [searchTerm, setSearchTerm] = useState('');
+  const [recentOnly, setRecentOnly] = useState(false);
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
   const [loading, setLoading] = useState(false);
@@ -56,11 +62,21 @@ export default function ProductSearchDialog({
 
   const doSearch = useCallback(() => {
     setLoading(true);
+    const params: Record<string, string | undefined> = {
+      partnerCompanyCode: insuranceCode || undefined,
+    };
+    if (searchTerm) {
+      if (searchType === 'partnerProductCode') {
+        params.partnerProductCode = searchTerm;
+      } else {
+        params.productName = searchTerm;
+      }
+    }
+    if (recentOnly) {
+      params.recentOnly = 'true';
+    }
     commonApi
-      .getProducts({
-        partnerCompanyCode: insuranceCode || undefined,
-        productName: productName || undefined,
-      })
+      .getProducts(params as any)
       .then((res) => {
         const result = res.data as any;
         const items = (result.content ?? result) as any[];
@@ -75,7 +91,7 @@ export default function ProductSearchDialog({
         setTotalCount(0);
       })
       .finally(() => setLoading(false));
-  }, [insuranceCode, productName]);
+  }, [insuranceCode, searchType, searchTerm, recentOnly]);
 
   const handleSelect = (row: any) => {
     onSelect({
@@ -83,6 +99,7 @@ export default function ProductSearchDialog({
       productName: row.productName,
       partnerCompanyCode: row.partnerCompanyCode,
       productType: row.productType,
+      partnerProductCode: row.partnerProductCode,
     });
     onClose();
   };
@@ -104,28 +121,44 @@ export default function ProductSearchDialog({
         </div>
         <div className="modal-body">
           <div className="dialog-filters">
-            <div className="dialog-filter-row">
+            <div className="dialog-filter-row" style={{ display: 'flex', alignItems: 'center', flexWrap: 'nowrap', gap: 4 }}>
               <SelectFilter
-                label="보험사"
+                label="원수사"
                 value={insuranceCode}
                 onChange={setInsuranceCode}
                 options={[{ label: '전체', value: '' }, ...ALL_INSURANCE_OPTIONS]}
               />
-              <span className="filter-label">상품명</span>
+              <select
+                className="filter-select"
+                value={searchType}
+                onChange={(e) => setSearchType(e.target.value)}
+                style={{ width: 120 }}
+              >
+                {SEARCH_TYPE_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>{opt.label}</option>
+                ))}
+              </select>
               <input
                 type="text"
                 className="filter-input"
-                value={productName}
-                onChange={(e) => setProductName(e.target.value)}
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
                 onKeyDown={handleKeyDown}
-                placeholder="상품명 입력"
+                placeholder={searchType === 'productName' ? '상품명 입력' : '보험사상품코드 입력'}
                 style={{ width: 200 }}
               />
+              <label className="filter-checkbox" style={{ display: 'inline-flex', alignItems: 'center', whiteSpace: 'nowrap', gap: 3 }}>
+                <input
+                  type="checkbox"
+                  checked={recentOnly}
+                  onChange={(e) => setRecentOnly(e.target.checked)}
+                />
+                2년이내 상품검색
+              </label>
               <button
                 type="button"
                 className="btn btn-primary btn-sm"
                 onClick={doSearch}
-                style={{ marginLeft: 8 }}
               >
                 조회
               </button>

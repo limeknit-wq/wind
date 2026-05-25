@@ -19,5 +19,7 @@ export const commonApi = {
   getProducts: (params?: {
     partnerCompanyCode?: string;
     productName?: string;
+    partnerProductCode?: string;
+    recentOnly?: string;
   }) => apiClient.get<ProductCode[]>('/v1/common/products', { params }),
 };

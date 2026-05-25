@@ -175,6 +175,7 @@ export const commissionApi = {
     branchCode?: string;
     subBranchCode?: string;
     partnerCompany: string;
+    firstMaintType?: string;
   }) => apiClient.get<any>('/v1/commission/transfer-fund/policy-detail', { params }),
 
   /** 예외처리 항목 상세 — 정산표 드릴다운 (②③⑥⑧⑩ 항목) */

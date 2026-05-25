@@ -11,7 +11,7 @@ import {
 } from '../../../../components/shared/FilterField';
 import { contractApi } from '../../../../api/3_contract';
 import { ALL_INSURANCE_OPTIONS } from '../../../../constants/options';
-import { getStoreCode, getMonthRange } from '../../../../components/shared/FilterField';
+import { getStoreCode } from '../../../../components/shared/FilterField';
 
 import EmployeeSearchDialog from '../../../../components/shared/EmployeeSearchDialog';
 import type { EmployeeSearchResult } from '../../../../components/shared/EmployeeSearchDialog';
@@ -44,9 +44,9 @@ const columns = [
   { key: 'registerEmployeeName', label: '등록사원명', width: 90 },
 ];
 
-const footerData: Record<string, any> = {
+const makeFooterData = (count: number): Record<string, any> => ({
   documentNumber: '건수',
-  requestDate: '0',
+  requestDate: String(count),
   contractor: '',
   birthDate: '',
   businessNumber: '',
@@ -64,14 +64,14 @@ const footerData: Record<string, any> = {
   contractDate: '',
   registerEmployeeCode: '',
   registerEmployeeName: '',
-};
+});
 
 export default function ConfirmationPrint() {
   const [orgValues, setOrgValues] = useState<string[]>(['0000000010', '', '', '', '']);
   const [employeeDialogOpen, setEmployeeDialogOpen] = useState(false);
   const [activeSubTab, setActiveSubTab] = useState<string>(SUB_TABS[0]);
-  const [startDate, setStartDate] = useState(() => getMonthRange(0).start);
-  const [endDate, setEndDate] = useState(() => getMonthRange(0).end);
+  const [startDate, setStartDate] = useState('');
+  const [endDate, setEndDate] = useState('');
   const [employee, setEmployee] = useState('');
   const [insuranceCompany, setInsuranceCompany] = useState('');
   const [contractorName, setContractorName] = useState('');
@@ -168,9 +168,10 @@ export default function ConfirmationPrint() {
       </div>
 
       <BasicTable
+        key={activeSubTab}
         columns={columns}
         data={displayData}
-        footerData={footerData}
+        footerData={makeFooterData(displayCount)}
         totalCount={displayCount}
         title="확인서출력"
       />

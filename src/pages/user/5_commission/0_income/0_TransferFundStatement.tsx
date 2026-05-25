@@ -1,5 +1,5 @@
 
-import { useState, useRef } from 'react';
+import { useState, useRef, useMemo } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import BasicTable from '../../../../components/shared/BasicTable';
@@ -61,7 +61,7 @@ const policyDetailColumns = [
   { key: 'DGAP', label: 'DGAP', width: 70, align: 'right' as const },
   { key: 'lastPaymentDate', label: '최종납입일', width: 80 },
   { key: '고객설계', label: '고객설계', width: 80, align: 'right' as const },
-  { key: '장기제류가산', label: '장기제류가산', width: 90, align: 'right' as const },
+  { key: '장기제휴가산', label: '장기제휴가산', width: 90, align: 'right' as const },
   { key: '고객서비스', label: '고객서비스', width: 80, align: 'right' as const },
   { key: '고객서비스재지급', label: '고객서비스재지급', width: 100, align: 'right' as const },
   { key: '성과', label: '성과', width: 70, align: 'right' as const },
@@ -283,6 +283,7 @@ export default function TransferFundStatement() {
   const handleSpecRowClick = (row: any) => {
     const pc = row.partnerCompany;
     if (!pc) return;
+    const fmType = row.detailType as string | undefined; // 유지 or 초회
     setSelectedInsurer(pc);
     setSelectedInsurerName(INSURANCE_NAME_MAP[pc] ?? pc);
     setDetailLoading(true);
@@ -290,7 +291,7 @@ export default function TransferFundStatement() {
     const orgParams = buildOrgParams();
     Promise.all([
       commissionApi.getTransferFundInsurerDetail({ performanceMonth: apiMonth, ...orgParams, partnerCompany: pc }),
-      commissionApi.getTransferFundPolicyDetail({ performanceMonth: apiMonth, ...orgParams, partnerCompany: pc }),
+      commissionApi.getTransferFundPolicyDetail({ performanceMonth: apiMonth, ...orgParams, partnerCompany: pc, firstMaintType: fmType }),
     ]).then(([insurerRes, policyRes]) => {
       setInsurerDetail((insurerRes.data as any)?.content ?? []);
       setPolicyDetail((policyRes.data as any)?.content ?? []);
@@ -317,6 +318,52 @@ export default function TransferFundStatement() {
     if (selectedRowIdx === 13) return exceptionAfterTaxColumns;        // ⑩ 세후공제액
     return exceptionDetailColumns;                                      // 기본
   };
+
+  // ── 하단 합계 행 계산 ──
+  const specFooter = useMemo(() => {
+    if (!specData.length) return undefined;
+    return {
+      insurerType: '', insurerName: '합계', detailType: '',
+      count: specData.reduce((s, r) => s + (Number(r.count) || 0), 0),
+      premium: specData.reduce((s, r) => s + (Number(r.premium) || 0), 0),
+      convertedPremium: specData.reduce((s, r) => s + (Number(r.convertedPremium) || 0), 0),
+      commission: specData.reduce((s, r) => s + (Number(r.commission) || 0), 0),
+    };
+  }, [specData]);
+
+  const insurerFooter = useMemo(() => {
+    if (!insurerDetail.length) return undefined;
+    return {
+      commissionName: '합계',
+      firstCommission: insurerDetail.reduce((s, r) => s + (Number(r.firstCommission) || 0), 0),
+      maintenanceCommission: insurerDetail.reduce((s, r) => s + (Number(r.maintenanceCommission) || 0), 0),
+      total: insurerDetail.reduce((s, r) => s + (Number(r.total) || 0), 0),
+    };
+  }, [insurerDetail]);
+
+  const policyFooter = useMemo(() => {
+    if (!policyDetail.length) return undefined;
+    const numKeys = policyDetailColumns.filter(c => c.align === 'right').map(c => c.key);
+    // 납입회차(monthStartType)도 합산 대상
+    const sumKeys = [...numKeys, 'monthStartType', 'paymentInstallment'];
+    const footer: Record<string, any> = { employeeName: '합계' };
+    for (const key of new Set(sumKeys)) {
+      footer[key] = policyDetail.reduce((s, r) => s + (Number(r[key]) || 0), 0);
+    }
+    return footer;
+  }, [policyDetail]);
+
+  const exceptionFooter = useMemo(() => {
+    if (!exceptionDetail.length) return undefined;
+    const cols = getExceptionColumns();
+    const footer: Record<string, any> = { employeeName: '합계' };
+    for (const col of cols) {
+      if (col.align === 'right') {
+        footer[col.key] = exceptionDetail.reduce((s, r) => s + (Number(r[col.key]) || 0), 0);
+      }
+    }
+    return footer;
+  }, [exceptionDetail, selectedRowIdx]);
 
   // ① 클릭 상태인지
   const showSpecMode = selectedRowIdx === 0;
@@ -395,6 +442,7 @@ export default function TransferFundStatement() {
                 totalCount={specData.length}
                 height={300}
                 onRowClick={handleSpecRowClick}
+                footerData={specFooter}
               />
             )}
             {selectedInsurer && (
@@ -412,6 +460,7 @@ export default function TransferFundStatement() {
                   title={`보험사 급여 상세 [총 ${insurerDetail.length} 건]`}
                   totalCount={insurerDetail.length}
                   height={250}
+                  footerData={insurerFooter}
                 />
               )
             )}
@@ -435,6 +484,7 @@ export default function TransferFundStatement() {
                 title={`항목별 상세 [총 ${exceptionDetail.length} 건]`}
                 totalCount={exceptionDetail.length}
                 height={500}
+                footerData={exceptionFooter}
               />
             )}
           </div>
@@ -450,6 +500,7 @@ export default function TransferFundStatement() {
             title={`수수료 명세 상세 [총 ${policyDetail.length} 건]`}
             totalCount={policyDetail.length}
             height={350}
+            footerData={policyFooter}
           />
         </div>
       )}

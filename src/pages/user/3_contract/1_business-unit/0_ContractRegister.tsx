@@ -632,14 +632,14 @@ export default function ContractRegister() {
           data={data}
           totalCount={totalCount}
           title="계약목록"
-          pageSize={30}
+          pageSize={10}
           onRowClick={(_, index) => setSelectedRowIndex(index)}
           selectedIndex={selectedRowIndex}
           footerData={{
             contractDate: `${data.length}`,
             insuranceCompanyName: '건',
-            paidPremium: 0,
-            convertedPremium: 0,
+            paidPremium: data.reduce((sum, r) => sum + (Number(r.paidPremium) || 0), 0),
+            convertedPremium: data.reduce((sum, r) => sum + (Number(r.convertedPremium) || 0), 0),
             adjustedConvertedAmount: 0,
             adjustedConvertedAmount2: 0,
           }}

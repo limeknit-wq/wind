@@ -9,7 +9,11 @@ import {
   getMonthRange,
 } from '../../../../components/shared/FilterField';
 import { contractApi } from '../../../../api/3_contract';
-import { INSURANCE_NAME_MAP } from '../../../../constants/options';
+import { INSURANCE_NAME_MAP, CONTRACT_STATUS_OPTIONS } from '../../../../constants/options';
+
+const CONTRACT_STATUS_MAP: Record<string, string> = Object.fromEntries(
+  CONTRACT_STATUS_OPTIONS.filter((o) => o.value).map((o) => [o.value, o.label])
+);
 
 const columns = [
   {
@@ -56,7 +60,7 @@ const columns = [
     key: 'insurancePeriod',
     label: '보험기간',
     children: [
-      { key: 'DateValue', label: '시작일자', width: 100 },
+      { key: 'dateValue', label: '시작일자', width: 100 },
       { key: 'maturityDate', label: '종료일자', width: 100 },
     ],
   },
@@ -102,6 +106,7 @@ export default function SimpleContractRegister() {
       setData(Array.isArray(items) ? items.map((item: any) => ({
         ...item,
         insuranceCompanyName: INSURANCE_NAME_MAP[item.partnerCompany] || item.partnerCompany,
+        contractStatus: CONTRACT_STATUS_MAP[item.contractStatus] || item.contractStatus,
       })) : []);
       setTotalCount(result.totalElements ?? (Array.isArray(items) ? items.length : 0));
     }).catch((err) => {
@@ -127,7 +132,7 @@ export default function SimpleContractRegister() {
         productName: '',
         policyNumber: '',
         contractDate: '',
-        DateValue: '',
+        dateValue: '',
         maturityDate: '',
         paidPremium: '',
         convertedPremium: '',
