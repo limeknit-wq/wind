@@ -78,15 +78,30 @@ public class CommissionDetailEmployeeQdslRepository {
             String employeeCode, String partnerCompany, String insuranceTypeCode,
             String policyNumber, String commissionType, String contractType) {
 
+        // 증번 상세 조회(policyNumber 있고 performanceMonth 없음) → GROUP BY 없이 원본 행 전부
+        boolean isDetailMode = (policyNumber != null && !policyNumber.isEmpty())
+                && (performanceMonth == null || performanceMonth.isEmpty());
+
         StringBuilder sql = new StringBuilder();
-        sql.append("SELECT 업적년월,사원코드,제휴사,증권번호,납입방법,회차,수수료구분,수금사원코드,");
-        sql.append("MAX(지급구분),MAX(환산보험료),MAX(계약상태),");
-        sql.append("MAX(본부코드),MAX(지사코드),MAX(지점코드),MAX(센터코드),MAX(팀코드),");
-        sql.append("MAX(수수료명),MAX(상품종류),MAX(상품명),MAX(납입보험료),");
-        sql.append("MAX(지급율),SUM(지급액),MAX(기지급일),MAX(마감구분),");
-        sql.append("MAX(수수료구분명),MAX(계약자),MAX(계약일자),");
-        sql.append("MAX(수수료집계구분),MAX(기본지급율),MAX(비고),MAX(등록자),");
-        sql.append("MAX(상품보종),MAX(정산월초),MAX(적립구분)");
+        if (isDetailMode) {
+            sql.append("SELECT 업적년월,사원코드,제휴사,증권번호,납입방법,회차,수수료구분,수금사원코드,");
+            sql.append("지급구분,환산보험료,계약상태,");
+            sql.append("본부코드,지사코드,지점코드,센터코드,팀코드,");
+            sql.append("수수료명,상품종류,상품명,납입보험료,");
+            sql.append("지급율,지급액,기지급일,마감구분,");
+            sql.append("수수료구분명,계약자,계약일자,");
+            sql.append("수수료집계구분,기본지급율,비고,등록자,");
+            sql.append("상품보종,정산월초,적립구분");
+        } else {
+            sql.append("SELECT 업적년월,사원코드,제휴사,증권번호,납입방법,회차,수수료구분,수금사원코드,");
+            sql.append("MAX(지급구분),MAX(환산보험료),MAX(계약상태),");
+            sql.append("MAX(본부코드),MAX(지사코드),MAX(지점코드),MAX(센터코드),MAX(팀코드),");
+            sql.append("MAX(수수료명),MAX(상품종류),MAX(상품명),MAX(납입보험료),");
+            sql.append("MAX(지급율),SUM(지급액),MAX(기지급일),MAX(마감구분),");
+            sql.append("MAX(수수료구분명),MAX(계약자),MAX(계약일자),");
+            sql.append("MAX(수수료집계구분),MAX(기본지급율),MAX(비고),MAX(등록자),");
+            sql.append("MAX(상품보종),MAX(정산월초),MAX(적립구분)");
+        }
         sql.append(" FROM 수수료상세_사원 WITH(NOLOCK)");
         sql.append(" WHERE 사원코드<>'000000' AND 수수료구분 NOT IN('예외처리','시책')");
 
@@ -128,7 +143,9 @@ public class CommissionDetailEmployeeQdslRepository {
         else if ("비례".equals(contractType))
             sql.append(" AND 수수료명 NOT IN('초회수수료','모집수수료','선지급수수료')");
 
-        sql.append(" GROUP BY 업적년월,사원코드,제휴사,증권번호,납입방법,회차,수수료구분,수금사원코드");
+        if (!isDetailMode) {
+            sql.append(" GROUP BY 업적년월,사원코드,제휴사,증권번호,납입방법,회차,수수료구분,수금사원코드");
+        }
 
         long t0 = System.currentTimeMillis();
         List<Object[]> rows = em.createNativeQuery(sql.toString())

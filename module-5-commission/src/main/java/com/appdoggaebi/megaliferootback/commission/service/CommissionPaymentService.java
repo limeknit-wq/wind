@@ -236,9 +236,10 @@ public class CommissionPaymentService {
             log.info("[PERF-DETAIL-STD] DB조회: {}ms, {}건", t1 - t0, all.size());
 
             // 4) FC행 + 관리자OV 합치기 (MegaNet 방식)
-            // commissionType 지정 시 (detail grid): merge 건너뛰고 raw 행 반환
+            // 증번 상세 조회 또는 commissionType 지정 시: merge 건너뛰고 raw 행 반환
+            boolean isDetailMode = StringUtils.hasText(policyNumber) && !StringUtils.hasText(performanceMonth);
             List<Dto1_CommissionDetailEmployee> dtos;
-            if (StringUtils.hasText(commissionType)) {
+            if (isDetailMode || StringUtils.hasText(commissionType)) {
                 dtos = all.stream().map(Dto1_CommissionDetailEmployee::new).collect(Collectors.toList());
             } else {
                 dtos = mergeManagerOvIntoFcRows(all);
