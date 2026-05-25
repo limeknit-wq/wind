@@ -196,7 +196,7 @@ public class CommissionController {
             @RequestParam(required = false) String insuranceTypeCode,
             @RequestParam(required = false) String insuranceCompanyCode,
             @RequestParam(required = false) String commissionType,
-            @RequestParam(required = false, defaultValue = "Y") String excludeRetired,
+            @RequestParam(required = false, defaultValue = "N") String excludeRetired,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10000") int size) {
         return commissionPaymentService.findPaymentDetailResponse(
