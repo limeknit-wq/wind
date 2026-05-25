@@ -36,19 +36,31 @@ public class CommissionDetailEmployeeQdslRepository {
      * 3) 예외처리/시책 제외, 사원코드 <> '000000'
      * 4) 계약구분: 수수료명 기반 필터
      */
-    @SuppressWarnings("unchecked")
+    /** 기존 호출부 호환용 (조직=storeCode 단일) */
     public List<CommissionDetailEmployee> search(
-            String performanceMonth,
-            String performanceMonthTo,
-            String storeCode,
-            String employeeCode,
-            String partnerCompany,
-            String insuranceTypeCode,
-            String policyNumber,
-            String commissionType,
-            String contractType) {
+            String performanceMonth, String performanceMonthTo,
+            String storeCode, String employeeCode,
+            String partnerCompany, String insuranceTypeCode,
+            String policyNumber, String commissionType, String contractType) {
 
         return searchGrouped(performanceMonth, performanceMonthTo, storeCode, null,
+                null, null, null, null, null,
+                employeeCode, partnerCompany, insuranceTypeCode, policyNumber, commissionType, contractType);
+    }
+
+    /** SP 방식: 본부/지사/지점/센터/팀 각각 별도 파라미터 */
+    @SuppressWarnings("unchecked")
+    public List<CommissionDetailEmployee> search(
+            String performanceMonth, String performanceMonthTo,
+            String storeCode,
+            String headquartersCode, String branchCode, String subBranchCode,
+            String centerCode, String teamCode,
+            String employeeCode,
+            String partnerCompany, String insuranceTypeCode,
+            String policyNumber, String commissionType, String contractType) {
+
+        return searchGrouped(performanceMonth, performanceMonthTo, storeCode, null,
+                headquartersCode, branchCode, subBranchCode, centerCode, teamCode,
                 employeeCode, partnerCompany, insuranceTypeCode, policyNumber, commissionType, contractType);
     }
 
@@ -61,6 +73,8 @@ public class CommissionDetailEmployeeQdslRepository {
     private List<CommissionDetailEmployee> searchGrouped(
             String performanceMonth, String performanceMonthTo,
             String storeCode, Collection<String> orgStoreCodes,
+            String headquartersCode, String branchCode, String subBranchCode,
+            String centerCode, String teamCode,
             String employeeCode, String partnerCompany, String insuranceTypeCode,
             String policyNumber, String commissionType, String contractType) {
 
@@ -82,20 +96,19 @@ public class CommissionDetailEmployeeQdslRepository {
             else
                 sql.append(" AND 업적년월='").append(esc(performanceMonth)).append("'");
         }
-        // SP 방식: 본부코드/지사코드/지점코드/센터코드/팀코드 각각 별도 WHERE
-        // orgStoreCodes가 들어오면 BFS 결과 → 본부코드 IN 또는 개별 컬럼 매칭
-        if (orgStoreCodes != null && !orgStoreCodes.isEmpty()) {
-            // BFS 결과 전체 → 본부코드 IN (사업단 루트에서 호출 시)
-            sql.append(" AND 본부코드 IN(").append(inClause(orgStoreCodes)).append(")");
-        } else if (storeCode != null && !storeCode.isEmpty()) {
-            // 개별 점포코드 → 본부/지사/지점/센터/팀 어디든 매칭
-            String s = esc(storeCode);
-            sql.append(" AND (본부코드='").append(s).append("'")
-               .append(" OR 지사코드='").append(s).append("'")
-               .append(" OR 지점코드='").append(s).append("'")
-               .append(" OR 센터코드='").append(s).append("'")
-               .append(" OR 팀코드='").append(s).append("')");
-        }
+        // SP P_수수료상세검색_표준: 본부/지사/지점/센터/팀 각각 별도 WHERE (AND)
+        if (storeCode != null && !storeCode.isEmpty())
+            sql.append(" AND 본부코드='").append(esc(storeCode)).append("'");
+        if (headquartersCode != null && !headquartersCode.isEmpty())
+            sql.append(" AND 지사코드='").append(esc(headquartersCode)).append("'");
+        if (branchCode != null && !branchCode.isEmpty())
+            sql.append(" AND 지점코드='").append(esc(branchCode)).append("'");
+        if (subBranchCode != null && !subBranchCode.isEmpty())
+            sql.append(" AND 센터코드='").append(esc(subBranchCode)).append("'");
+        if (centerCode != null && !centerCode.isEmpty())
+            sql.append(" AND 팀코드='").append(esc(centerCode)).append("'");
+        if (teamCode != null && !teamCode.isEmpty())
+            sql.append(" AND 팀코드='").append(esc(teamCode)).append("'");
         if (employeeCode != null && !employeeCode.isEmpty())
             sql.append(" AND 사원코드='").append(esc(employeeCode)).append("'");
         if (policyNumber != null && !policyNumber.isEmpty())
@@ -198,6 +211,7 @@ public class CommissionDetailEmployeeQdslRepository {
             String policyNumber, String commissionType, String contractType) {
 
         return searchGrouped(performanceMonth, performanceMonthTo, null, orgStoreCodes,
+                null, null, null, null, null,
                 employeeCode, partnerCompany, insuranceTypeCode, policyNumber, commissionType, contractType);
     }
 

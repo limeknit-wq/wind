@@ -183,12 +183,17 @@ public class CommissionController {
     }
 
     // 지급상세내역(표준) → 1_payment/2_DetailStd
-    // SP P_수수료상세검색_표준: @퇴직자여부 Y=퇴직제외(기본), N=퇴직포함
+    // SP P_수수료상세검색_표준: 조직=본부/지사/지점/센터/팀 각각 별도 파라미터
     @GetMapping("/payment/detail")
     public ResponseCommissionDetailEmployeePage getPaymentDetail(
             @RequestParam(required = false) String performanceMonth,
             @RequestParam(required = false) String performanceMonthTo,
             @RequestParam(required = false) String storeCode,
+            @RequestParam(required = false) String headquartersCode,
+            @RequestParam(required = false) String branchCode,
+            @RequestParam(required = false) String subBranchCode,
+            @RequestParam(required = false) String centerCode,
+            @RequestParam(required = false) String teamCode,
             @RequestParam(required = false) String employeeCode,
             @RequestParam(required = false) String policyNumber,
             @RequestParam(required = false) String contractType,
@@ -199,7 +204,9 @@ public class CommissionController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10000") int size) {
         return commissionPaymentService.findPaymentDetailResponse(
-                performanceMonth, performanceMonthTo, storeCode, employeeCode, policyNumber,
+                performanceMonth, performanceMonthTo, storeCode,
+                headquartersCode, branchCode, subBranchCode, centerCode, teamCode,
+                employeeCode, policyNumber,
                 contractType, insuranceTypeCode, insuranceCompanyCode, commissionType,
                 excludeRetired, page, size);
     }

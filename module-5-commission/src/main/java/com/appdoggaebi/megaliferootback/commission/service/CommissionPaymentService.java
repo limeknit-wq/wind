@@ -194,7 +194,10 @@ public class CommissionPaymentService {
      */
     public ResponseCommissionDetailEmployeePage findPaymentDetailResponse(
             String performanceMonth, String performanceMonthTo,
-            String storeCode, String employeeCode,
+            String storeCode,
+            String headquartersCode, String branchCode, String subBranchCode,
+            String centerCode, String teamCode,
+            String employeeCode,
             String policyNumber, String contractType, String insuranceTypeCode,
             String insuranceCompanyCode, String commissionType,
             String excludeRetired,
@@ -219,35 +222,14 @@ public class CommissionPaymentService {
             String effPolicy = StringUtils.hasText(policyNumber) ? policyNumber : null;
             String effMonthTo = StringUtils.hasText(performanceMonthTo) ? performanceMonthTo : null;
 
-            // SP 방식: 수수료상세_사원의 본부코드/지사코드/지점코드/센터코드/팀코드 직접 매칭
-            // 사업단 루트 → BFS 하위 점포코드 → 본부코드 IN (orgStoreCodes)
-            // 본부 이하 → storeCode 직접 전달 → 5개 컬럼 OR 매칭
-            List<CommissionDetailEmployee> all;
-            if (StringUtils.hasText(storeCode) && !StringUtils.hasText(employeeCode)) {
-                // 사업단 루트 여부 판별: 직접 자식이 있으면 루트 → BFS
-                Set<String> orgStoreCodes = closingDataCacheService.getOrgStoreCodes(storeCode);
-                boolean isRoot = orgStoreCodes != null && orgStoreCodes.size() > 10;
-                if (isRoot) {
-                    all = commissionDetailEmployeeRepository.searchWithOrgFilter(
-                            performanceMonth, effMonthTo, orgStoreCodes,
-                            null, effInsCompany, effInsType, effPolicy,
-                            effCommType, effContractType);
-                } else {
-                    // 본부 이하: storeCode 직접 전달
-                    all = commissionDetailEmployeeRepository.search(
-                            performanceMonth, effMonthTo,
-                            storeCode,
-                            null, effInsCompany, effInsType, effPolicy,
-                            effCommType, effContractType);
-                }
-            } else {
-                all = commissionDetailEmployeeRepository.search(
-                        performanceMonth, effMonthTo,
-                        null,
-                        StringUtils.hasText(employeeCode) ? employeeCode : null,
-                        effInsCompany, effInsType, effPolicy,
-                        effCommType, effContractType);
-            }
+            // SP P_수수료상세검색_표준 방식: 본부/지사/지점/센터/팀 각각 별도 WHERE
+            List<CommissionDetailEmployee> all = commissionDetailEmployeeRepository.search(
+                    performanceMonth, effMonthTo,
+                    StringUtils.hasText(storeCode) ? storeCode : null,
+                    headquartersCode, branchCode, subBranchCode, centerCode, teamCode,
+                    StringUtils.hasText(employeeCode) ? employeeCode : null,
+                    effInsCompany, effInsType, effPolicy,
+                    effCommType, effContractType);
 
             long t1 = System.currentTimeMillis();
             log.info("[PERF-DETAIL-STD] DB조회: {}ms, {}건", t1 - t0, all.size());
