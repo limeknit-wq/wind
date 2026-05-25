@@ -42,7 +42,9 @@ public class ContractMasterGaQdslRepository {
             String recruitEmployeeCode, String collectionEmployeeCode,
             String contractType, String insuranceTypeCode, String productCategory,
             String paymentMethod, String managementMode,
-            Collection<String> orgStoreCodes, String latestMonth, boolean simpleRegistrationOnly) {
+            Collection<String> orgStoreCodes, String latestMonth, boolean simpleRegistrationOnly,
+            String productName, String productCode, String contractorPhone, String birthDate,
+            String recruitEmployeeName, String collectionEmployeeName) {
 
         long t0 = System.currentTimeMillis();
 
@@ -58,7 +60,27 @@ public class ContractMasterGaQdslRepository {
                 .and(checkContractType(contractType))
                 .and(checkInsuranceTypeCode(insuranceTypeCode))
                 .and(checkContractor(contractor))
-                .and(checkInsured(insured));
+                .and(checkInsured(insured))
+                .and(checkProductName(productName))
+                .and(checkProductCode(productCode))
+                .and(checkContractorPhone(contractorPhone))
+                .and(checkBirthDate(birthDate));
+
+        // 사원명 검색: SY_마감_사원마스터 서브쿼리로 사원코드 역조회
+        if (recruitEmployeeName != null && !recruitEmployeeName.isBlank()) {
+            base.and(contractMasterGa.recruitEmployeeCode.in(
+                    JPAExpressions.select(syClosingEmployeeMaster.employeeCode)
+                            .from(syClosingEmployeeMaster)
+                            .where(syClosingEmployeeMaster.performanceMonth.eq(latestMonth)
+                                    .and(syClosingEmployeeMaster.employeeName.contains(recruitEmployeeName)))));
+        }
+        if (collectionEmployeeName != null && !collectionEmployeeName.isBlank()) {
+            base.and(contractMasterGa.collectionEmployeeCode.in(
+                    JPAExpressions.select(syClosingEmployeeMaster.employeeCode)
+                            .from(syClosingEmployeeMaster)
+                            .where(syClosingEmployeeMaster.performanceMonth.eq(latestMonth)
+                                    .and(syClosingEmployeeMaster.employeeName.contains(collectionEmployeeName)))));
+        }
 
         if (simpleRegistrationOnly) {
             base.and(contractMasterGa.RegisterDate.isNotNull()
@@ -152,6 +174,23 @@ public class ContractMasterGaQdslRepository {
 
     private BooleanExpression checkPaymentMethod(String val) {
         return (val != null && !val.isBlank()) ? contractMasterGa.paymentMethod.eq(val) : null;
+    }
+
+    private BooleanExpression checkProductName(String val) {
+        return (val != null && !val.isBlank()) ? contractMasterGa.productName.contains(val) : null;
+    }
+
+    private BooleanExpression checkProductCode(String val) {
+        return (val != null && !val.isBlank()) ? contractMasterGa.productCode.eq(val) : null;
+    }
+
+    private BooleanExpression checkContractorPhone(String val) {
+        return (val != null && !val.isBlank()) ? contractMasterGa.contractorMobile.contains(val) : null;
+    }
+
+    private BooleanExpression checkBirthDate(String val) {
+        // 계약자주민번호 앞 6자리 = 생년월일 (YYMMDD)
+        return (val != null && !val.isBlank()) ? contractMasterGa.contractorResidentNumber.startsWith(val.replace("-", "")) : null;
     }
 
     private BooleanExpression checkContractDateRange(String from, String to) {

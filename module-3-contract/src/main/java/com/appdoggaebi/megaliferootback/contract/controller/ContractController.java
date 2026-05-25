@@ -81,6 +81,12 @@ public class ContractController {
             @RequestParam(required = false) String collectionStatus,
             @RequestParam(required = false, defaultValue = "false") boolean includeClosedDismissed,
             @RequestParam(required = false, defaultValue = "false") boolean simpleRegistrationOnly,
+            @RequestParam(required = false) String productName,
+            @RequestParam(required = false) String productCode,
+            @RequestParam(required = false) String contractorPhone,
+            @RequestParam(required = false) String birthDate,
+            @RequestParam(required = false) String recruitEmployeeName,
+            @RequestParam(required = false) String collectionEmployeeName,
             @PageableDefault(size = 20) Pageable pageable) {
 
         return contractService.searchContractsGaResponse(
@@ -90,7 +96,10 @@ public class ContractController {
                 recruitEmployeeCode, collectionEmployeeCode,
                 contractType, insuranceTypeCode, productCategory,
                 storeCode, paymentMethod, managementMode,
-                includeClosedDismissed, simpleRegistrationOnly, pageable);
+                includeClosedDismissed, simpleRegistrationOnly,
+                productName, productCode, contractorPhone, birthDate,
+                recruitEmployeeName, collectionEmployeeName,
+                pageable);
     }
 
     /**

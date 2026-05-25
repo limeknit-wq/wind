@@ -246,7 +246,8 @@ public class ContractService {
                                     contractStatus, contractorName, insuredName,
                                     recruitEmployeeCode, collectionEmployeeCode,
                                     contractType, insuranceTypeCode, productGroup,
-                                    null, managementMode, orgStoreCodes, latestMonth, false)),
+                                    null, managementMode, orgStoreCodes, latestMonth, false,
+                                    null, null, null, null, null, null)),
                     parallelQueryExecutor);
 
             List<ContractMaster> allResults = cmFuture.join();
@@ -317,6 +318,12 @@ public class ContractService {
             String managementMode,
             boolean includeClosedDismissed,
             boolean simpleRegistrationOnly,
+            String productName,
+            String productCode,
+            String contractorPhone,
+            String birthDate,
+            String recruitEmployeeName,
+            String collectionEmployeeName,
             Pageable pageable) {
 
         ResponseContractMasterGaPage response = new ResponseContractMasterGaPage();
@@ -337,7 +344,9 @@ public class ContractService {
                     contractStatus, contractor, insured,
                     recruitEmployeeCode, collectionEmployeeCode,
                     contractType, insuranceTypeCode, productCategory,
-                    paymentMethod, managementMode, orgStoreCodes, latestMonth, simpleRegistrationOnly);
+                    paymentMethod, managementMode, orgStoreCodes, latestMonth, simpleRegistrationOnly,
+                    productName, productCode, contractorPhone, birthDate,
+                    recruitEmployeeName, collectionEmployeeName);
 
             long t2 = System.currentTimeMillis();
             log.info("[PERF-GA-RESP] QueryDSL searchAll: {}ms, {}건", t2 - t1, allResults.size());

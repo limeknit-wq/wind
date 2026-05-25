@@ -221,7 +221,8 @@ public class StatsService {
                     recruitEmployeeCode, collectionEmployeeCode,
                     contractType, insuranceTypeCode, productGroup,
                     paymentMethod, resolvedMode,
-                    orgStoreCodes, latestMonth, false);
+                    orgStoreCodes, latestMonth, false,
+                    null, null, null, null, null, null);
 
             List<Dto0_ContractMaster> dtoList = gaResults.stream()
                     .map(Dto0_ContractMaster::new)
