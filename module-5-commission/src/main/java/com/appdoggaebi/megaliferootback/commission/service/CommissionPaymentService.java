@@ -299,65 +299,150 @@ public class CommissionPaymentService {
     }
 
     /**
-     * FC행에 관리자OV를 컬럼으로 합치기 (MegaNet 방식)
-     * - FC행 (수수료구분='FC'): 메인 행으로 유지
-     * - 관리자행 (수수료구분='관리자'): 같은 증권번호+업적년월의 FC행에 OV 컬럼으로 합침
-     * - 수수료명으로 관리자 종류 판별: 본부장수수료, 지점장수수료, 센터장수수료, 팀장수수료, 유치수수료
+     * SP P_수수료상세검색_표준 기준: FC행에 OV를 컬럼으로 합치기
+     * <p>
+     * SP 로직:
+     * 1) #수수료상세_사원: GROUP BY 후 모든 행 저장
+     * 2) #상세_사원: (수수료구분='FC') OR (수금사원코드='') 행만 추출 → 최종 결과행
+     * 3) #수수료상세_OVR: 수수료구분<>'FC' 행 → 증권번호+수금사원코드 매칭으로 FC행에 UPDATE
+     *    - 관리자/팀장 + 수수료명 IN (팀장수수료,팀장수수료_선지급,...) → 팀장OV
+     *    - 관리자 + 수수료명 IN (센터장수수료,...) → 센터장OV
+     *    - 관리자/지점장 + 수수료명 IN (지점장수수료,...) → 지점장OV
+     *    - 관리자/지사장 + 수수료명 IN (지사장수수료,...) → 지사장OV
+     *    - 관리자/본부장 + 수수료명 IN (본부장수수료,...) → 본부장OV
+     *    - 관리자 + 수수료명 IN (유치수수료,...) → 유치자OV
      */
     private List<Dto1_CommissionDetailEmployee> mergeManagerOvIntoFcRows(List<CommissionDetailEmployee> all) {
-        // FC행과 관리자행 분리
+        // SP 기준: FC행 + 수금사원코드 빈값 행만 최종 결과
         List<CommissionDetailEmployee> fcRows = new ArrayList<>();
-        // 관리자행: key = 제휴사|증권번호|업적년월
-        Map<String, List<CommissionDetailEmployee>> mgrMap = new HashMap<>();
+        // OV행: 수수료구분<>'FC' AND 수금사원코드<>'' → OV 컬럼으로 합침
+        // SP key: 증권번호|제휴사|수금사원코드|업적년월|회차|납입방법
+        Map<String, List<CommissionDetailEmployee>> ovrMap = new HashMap<>();
 
         for (CommissionDetailEmployee e : all) {
-            if ("관리자".equals(e.getCommissionType())) {
-                String key = e.getPartnerCompany() + "|" + e.getPolicyNumber() + "|" + e.getPerformanceMonth();
-                mgrMap.computeIfAbsent(key, k -> new ArrayList<>()).add(e);
-            } else {
+            String commType = e.getCommissionType();
+            String collEmp = e.getCollectionEmployeeCode();
+            boolean isFc = "FC".equals(commType);
+            boolean emptyCollEmp = (collEmp == null || collEmp.isEmpty());
+
+            if (isFc || emptyCollEmp) {
+                // SP: #상세_사원에 넣는 행 (최종 결과행)
                 fcRows.add(e);
+            } else {
+                // SP: #수수료상세_OVR에 넣는 행 (OV 컬럼으로 합쳐질 행)
+                // SP JOIN key: 증권번호+제휴사+수금사원코드+업적년월+회차+납입방법
+                String key = e.getPolicyNumber() + "|" + e.getPartnerCompany() + "|"
+                        + e.getCollectionEmployeeCode() + "|" + e.getPerformanceMonth()
+                        + "|" + e.getInstallment() + "|" + nvl(e.getPaymentMethod());
+                ovrMap.computeIfAbsent(key, k -> new ArrayList<>()).add(e);
             }
         }
 
-        // FC행을 DTO로 변환 후 관리자OV 합치기
+        // FC행을 DTO로 변환 후 OV 컬럼 합치기
+        // SP: INNER JOIN #수수료상세_OVR ON 증권번호+제휴사+사원코드=수금사원코드+업적년월+회차+납입방법
+        // FC행 key set: 매칭 확인용
+        Set<String> fcKeySet = new HashSet<>();
         List<Dto1_CommissionDetailEmployee> result = new ArrayList<>();
         for (CommissionDetailEmployee fc : fcRows) {
             Dto1_CommissionDetailEmployee dto = new Dto1_CommissionDetailEmployee(fc);
-            String key = fc.getPartnerCompany() + "|" + fc.getPolicyNumber() + "|" + fc.getPerformanceMonth();
-            List<CommissionDetailEmployee> mgrs = mgrMap.get(key);
-            if (mgrs != null) {
-                for (CommissionDetailEmployee mgr : mgrs) {
-                    String name = mgr.getCommissionName();
-                    if (name == null) continue;
-                    if (name.contains("본부장")) {
-                        dto.setHeadquartersLeaderCode(mgr.getEmployeeCode());
-                        dto.setHeadquartersLeaderOvAmount(mgr.getPaymentAmount());
-                        dto.setHeadquartersLeaderOvRate(mgr.getPaymentRate());
-                        dto.setHeadquartersLeaderBaseRate(mgr.getBasePaymentRate());
-                    } else if (name.contains("지점장")) {
-                        dto.setBranchLeaderCode(mgr.getEmployeeCode());
-                        dto.setBranchLeaderOvAmount(mgr.getPaymentAmount());
-                        dto.setBranchLeaderOvRate(mgr.getPaymentRate());
-                        dto.setBranchLeaderBaseRate(mgr.getBasePaymentRate());
-                    } else if (name.contains("센터장")) {
-                        dto.setCenterLeaderCode(mgr.getEmployeeCode());
-                        dto.setCenterLeaderOvAmount(mgr.getPaymentAmount());
-                        dto.setCenterLeaderBaseRate(mgr.getBasePaymentRate());
-                    } else if (name.contains("팀장")) {
-                        dto.setTeamLeaderCode(mgr.getEmployeeCode());
-                        dto.setTeamLeaderOvAmount(mgr.getPaymentAmount());
-                        dto.setTeamLeaderOvRate(mgr.getPaymentRate());
-                        dto.setTeamLeaderBaseRate(mgr.getBasePaymentRate());
-                    } else if (name.contains("유치")) {
-                        dto.setRecruiterCode(mgr.getEmployeeCode());
-                        dto.setRecruiterOvAmount(mgr.getPaymentAmount());
-                        dto.setRecruiterOvRate(mgr.getPaymentRate());
-                    }
+            String key = fc.getPolicyNumber() + "|" + fc.getPartnerCompany() + "|"
+                    + fc.getEmployeeCode() + "|" + fc.getPerformanceMonth()
+                    + "|" + fc.getInstallment() + "|" + nvl(fc.getPaymentMethod());
+            fcKeySet.add(key);
+            List<CommissionDetailEmployee> ovrs = ovrMap.get(key);
+            if (ovrs != null) {
+                for (CommissionDetailEmployee ovr : ovrs) {
+                    applyOvToDto(dto, ovr);
                 }
             }
             result.add(dto);
         }
+
+        // SP Step 3: FC가 없는 OV행에 대해 보충 FC행 생성
+        // SP: INSERT #상세_사원 ... FROM #수수료상세_OV A LEFT JOIN #상세_사원 B
+        //     ON A.증권번호=B.증권번호 AND ... WHERE B.증권번호 IS NULL
+        // → 수금사원코드를 사원코드로 하여 새 FC행 생성
+        for (Map.Entry<String, List<CommissionDetailEmployee>> entry : ovrMap.entrySet()) {
+            if (!fcKeySet.contains(entry.getKey())) {
+                // 이 OV 그룹에 매칭되는 FC행이 없음 → 보충 FC행 생성
+                // 첫 번째 OV행의 정보로 기본 FC행 구성 (SP: A.수금사원코드 AS 사원코드)
+                CommissionDetailEmployee firstOv = entry.getValue().get(0);
+                Dto1_CommissionDetailEmployee supplement = new Dto1_CommissionDetailEmployee(firstOv);
+                // SP: 사원코드 = 수금사원코드, 지급율=0, 기본지급율=0, FC지급액=0
+                supplement.setEmployeeCode(firstOv.getCollectionEmployeeCode());
+                supplement.setCommissionType("FC");
+                supplement.setPaymentRate(null);
+                supplement.setBasePaymentRate(null);
+                supplement.setPaymentAmount(0L);
+                // OV 합치기
+                for (CommissionDetailEmployee ovr : entry.getValue()) {
+                    applyOvToDto(supplement, ovr);
+                }
+                result.add(supplement);
+            }
+        }
         return result;
+    }
+
+    private static String nvl(String s) { return s != null ? s : ""; }
+
+    /**
+     * SP OV UPDATE 규칙에 따라 DTO에 OV 컬럼 설정
+     */
+    private void applyOvToDto(Dto1_CommissionDetailEmployee dto, CommissionDetailEmployee ovr) {
+        String commType = ovr.getCommissionType();
+        String name = ovr.getCommissionName();
+        if (name == null) return;
+
+        // SP: 팀장 — (수수료구분 IN ('관리자','팀장')) AND (수수료명 IN ('팀장수수료','팀장수수료_선지급','팀장환수수수료','팀장(A)OVR'))
+        if (("관리자".equals(commType) || "팀장".equals(commType))
+                && (name.equals("팀장수수료") || name.equals("팀장수수료_선지급")
+                    || name.equals("팀장환수수수료") || name.equals("팀장(A)OVR"))) {
+            dto.setTeamLeaderCode(ovr.getEmployeeCode());
+            dto.setTeamLeaderOvAmount(ovr.getPaymentAmount());
+            dto.setTeamLeaderOvRate(ovr.getPaymentRate());
+            dto.setTeamLeaderBaseRate(ovr.getBasePaymentRate());
+        }
+        // SP: 센터장 — (수수료구분='관리자') AND (수수료명 IN ('센터장수수료','센터장수수료_선지급','지점장A수수료'))
+        else if ("관리자".equals(commType)
+                && (name.equals("센터장수수료") || name.equals("센터장수수료_선지급") || name.equals("지점장A수수료"))) {
+            dto.setCenterLeaderCode(ovr.getEmployeeCode());
+            dto.setCenterLeaderOvAmount(ovr.getPaymentAmount());
+            dto.setCenterLeaderOvRate(ovr.getPaymentRate());
+            dto.setCenterLeaderBaseRate(ovr.getBasePaymentRate());
+        }
+        // SP: 지점장 — (수수료구분 IN ('관리자','지점장')) AND (수수료명 IN ('지점장수수료','지점장수수료_선지급','지점장환수수수료'))
+        else if (("관리자".equals(commType) || "지점장".equals(commType))
+                && (name.equals("지점장수수료") || name.equals("지점장수수료_선지급") || name.equals("지점장환수수수료"))) {
+            dto.setBranchLeaderCode(ovr.getEmployeeCode());
+            dto.setBranchLeaderOvAmount(ovr.getPaymentAmount());
+            dto.setBranchLeaderOvRate(ovr.getPaymentRate());
+            dto.setBranchLeaderBaseRate(ovr.getBasePaymentRate());
+        }
+        // SP: 지사장 — (수수료구분 IN ('관리자','지사장')) AND (수수료명 IN ('지사장수수료','지사장수수료_선지급','지사장환수수수료'))
+        else if (("관리자".equals(commType) || "지사장".equals(commType))
+                && (name.equals("지사장수수료") || name.equals("지사장수수료_선지급") || name.equals("지사장환수수수료"))) {
+            dto.setDivisionLeaderCode(ovr.getEmployeeCode());
+            dto.setDivisionLeaderOvAmount(ovr.getPaymentAmount());
+            dto.setDivisionLeaderOvRate(ovr.getPaymentRate());
+            dto.setDivisionLeaderBaseRate(ovr.getBasePaymentRate());
+        }
+        // SP: 본부장 — (수수료구분 IN ('관리자','본부장')) AND (수수료명 IN ('본부장수수료','본부장수수료_선지급','본부장환수수수료'))
+        else if (("관리자".equals(commType) || "본부장".equals(commType))
+                && (name.equals("본부장수수료") || name.equals("본부장수수료_선지급") || name.equals("본부장환수수수료"))) {
+            dto.setHeadquartersLeaderCode(ovr.getEmployeeCode());
+            dto.setHeadquartersLeaderOvAmount(ovr.getPaymentAmount());
+            dto.setHeadquartersLeaderOvRate(ovr.getPaymentRate());
+            dto.setHeadquartersLeaderBaseRate(ovr.getBasePaymentRate());
+        }
+        // SP: 유치자 — (수수료구분='관리자') AND (수수료명 IN ('유치수수료','유치수수료_선지급'))
+        else if ("관리자".equals(commType)
+                && (name.equals("유치수수료") || name.equals("유치수수료_선지급"))) {
+            dto.setRecruiterCode(ovr.getEmployeeCode());
+            dto.setRecruiterOvAmount(ovr.getPaymentAmount());
+            dto.setRecruiterOvRate(ovr.getPaymentRate());
+            dto.setRecruiterBaseRate(ovr.getBasePaymentRate());
+        }
     }
 
     private void enrichDetailEmployeeNames(List<Dto1_CommissionDetailEmployee> dtos) {
