@@ -115,8 +115,11 @@ public class ContractMasterGaQdslRepository {
 
     private BooleanExpression checkContractType(String val) {
         if (val == null || val.isBlank()) return null;
-        // MegaNet: contractType=장기 조회 시 NULL도 포함
-        return contractMasterGa.contractType.eq(val).or(contractMasterGa.contractType.isNull());
+        // SP P_통계_보험사별실적: 장기 조회 시 DELETE WHERE 계약구분 IN ('자동차','일반') → 빈값은 삭제 안 함
+        // 따라서 장기 = eq('장기') OR eq('') OR isNull
+        return contractMasterGa.contractType.eq(val)
+                .or(contractMasterGa.contractType.isNull())
+                .or(contractMasterGa.contractType.eq(""));
     }
 
     /** 생손보구분: "life"->'생%', "nonlife"->'손%' (보종코드 = 생CI, 생변저, 손연 등) */

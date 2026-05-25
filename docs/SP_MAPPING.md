@@ -7,8 +7,8 @@ SAZ 파일(`fiddler/`, `fiddler_미흡부분/`, `fiddler_필터변경/`)에서 �
 | 항목 | 수 |
 |------|-----|
 | 총 고유 SQL_ID | **162** |
-| SP 확인됨 | **90** |
-| 인라인 SQL (SP 없음) | **24** |
+| SP 확인됨 | **95** |
+| 인라인 SQL (SP 없음) | **19** |
 | SP 미확인 | **48** |
 
 > **인라인 SQL**: XPLATFORM XML 매퍼에 직접 쿼리가 내장된 항목. DB에 SP 없음.
@@ -140,9 +140,9 @@ SAZ 파일(`fiddler/`, `fiddler_미흡부분/`, `fiddler_필터변경/`)에서 �
 | `10.metlife/statics:Achievement_s` | `P_AchievementInDecrease_업적증감` | Statics__Achievement.md | 2_PerformanceSummary | .../2_업적총괄/통계관리_마감현황(본사DATA)_업적총괄_필터_조직메가라이프_조회기간 220101~220131_보험사생보교보생명.saz |
 | `10.metlife/statics:BusinessDay_bonsa_s3` | `P_통계_영업일보_총괄` | Statics__BusinessDay_bonsa_group.md | 1_DailyReport | .../통계관리_마감현황(본사DATA)_영업일보(인별,조직)_필터_조직메가라이프_계약일자 20220101~20220131_보험사생보교보생명.saz |
 | `10.metlife/statics:BusinessDay_saeobdan_s3` | `P_통계_영업일보_총괄` | Statics__BusinessDay_saeobdan.md | 1_DailyReport (사업단) | .../0_영업일보(인별,조직)/통계관리_마감현황(사업단DATA)_영업일보(인별,조직)_필터_조직메가라이프_계약일자 220101~220131_보험사생보교보생명.saz |
-| `10.metlife/statics:PartialAchievementRank_s` | `P_통계_업적순위` | Statics__Achievement.md | 통계 업적순위 | .../5_부문별업적순위/통계관리_마감현황(본사DATA)_부문별업적순위_필터_조직메가라이프_조회기간 220101~220131_보험사생보교보생명.saz |
-| `10.metlife/statics:SalesInsuSiljukF_s` | `P_MonthlyAchievementStatus_보험사월별매출` | Statics__SalesInsuSiljukF.md | 3_InsuranceStatus | .../3_보험사별현황/통계관리_마감현황(본사DATA)_보험사별현황_필터_조직메가라이프_조회기간 220101~220131_보험사생보교보생명.saz |
-| `statics:SalesmonthSiljukF_s` | ❌ 인라인 SQL | Statics__SalesmonthSiljukF.md |  | .../4_월별업적현황/통계관리_마감현황(본사DATA)_월별업적현황_필터_조직_메가라이프_20220101~20220630.saz |
+| `10.metlife/statics:PartialAchievementRank_s` | `P_통계_업적순위` | Statics__Achievement.md | 5_DeptRank | .../5_부문별업적순위/통계관리_마감현황(본사DATA)_부문별업적순위_필터_조직메가라이프_조회기간 220101~220131_보험사생보교보생명.saz |
+| `10.metlife/statics:SalesInsuSiljukF_s` | `P_통계_보험사별실적` | Statics__SalesInsuSiljukF.md | 3_InsuranceStatus | .../3_보험사별현황/통계관리_마감현황(본사DATA)_보험사별현황_필터_조직메가라이프_조회기간 220101~220131_보험사생보교보생명.saz |
+| `statics:SalesmonthSiljukF_s` | ❌ 인라인 SQL | Statics__SalesmonthSiljukF.md | 4_MonthlyPerformance | .../4_월별업적현황/통계관리_마감현황(본사DATA)_월별업적현황_필터_조직_메가라이프_20220101~20220630.saz |
 
 ### 통계관리 — 인라인 SQL 상세
 
@@ -155,10 +155,10 @@ SAZ 파일(`fiddler/`, `fiddler_미흡부분/`, `fiddler_필터변경/`)에서 �
 | `2.mega/pay:PayEtcDeductIncome_MegaNet_s` | ❌ 인라인 SQL | Pay__PayEtcDeductIncome.md |  | .../수수료_예외처리(기타지급,공제)_예외처리(수입_지급)_필터_조직메가라이프_업적년월 202201_보험사전체_구간조회년월 202604~202605.saz |
 | `pay:PayBasicCode_s` | ❓ 미확인 |  | 수수료 기본코드 | .../0_이전자금명세서/수수료_수입수수료_수입수수료등록_이전자금명세서_필터_조직메가라이프_업적년월 202201.saz |
 | `pay:PayDetailBnsF_STD_S` | ❌ 인라인 SQL | Pay__PayDetailBnsF_STD.md |  | .../2_지급상세내역(표준)/수수료_지급수수료_지급수수료정산_지급상세내역(표준)_필터_조직메가라이프_기간 202201~202201_보험사생보교보생명.saz |
-| `pay:PayGrpListF_s2` | ❌ 인라인 SQL | Pay__PayGrpListF.md |  | .../0_수당명세서(조직)/수수료_수당명세서_수당명세서(조직)_필터_조직메가라이프_업적년월 202201~202201_조직메가라이프.saz |
-| `pay:PayGrpListF_yymm_s` | ❌ 인라인 SQL | Pay__PayGrpListF.md |  | .../3_수당명세서(사업단)_시점별/수수료_수당명세서_수당명세서(사업단)시점별_필터_조직메가라이프_조회시점반영 202201.saz |
+| `pay:PayGrpListF_s2` | 화면별 다른 SP 호출 (Referer 기반 라우팅, 아래 상세 참조) | Pay__PayGrpListF.md |  | .../0_수당명세서(조직)/수수료_수당명세서_수당명세서(조직)_필터_조직메가라이프_업적년월 202201~202201_조직메가라이프.saz |
+| `pay:PayGrpListF_yymm_s` | `P_수수료리스트2_시점별` | Pay__PayGrpListF_saupdan_yymm.md |  | .../3_수당명세서(사업단)_시점별/수수료_수당명세서_수당명세서(사업단)시점별_필터_조직메가라이프_조회시점반영 202201.saz |
 | `pay:PayJungSanF_s` | ❌ 인라인 SQL | Pay__PayJungSanF.md |  | .../0_이전자금명세서/수수료_수입수수료_수입수수료 등록_이전자금명세서_필터_조직메가라이프_업년년월_201901.saz |
-| `pay:PayMasterF_s` | ❌ 인라인 SQL | Pay__PayMasterF.md |  | .../3_설계사별현황/수수료_지급수수료_지급수수료정산_설계사별현황_필터_조직메가라이프_기간 202201~202201.saz |
+| `pay:PayMasterF_s` | `P_수수료리스트2` (설계사별현황, @조회화면구분=''/'본인') | Pay__PayMasterF.md |  | .../3_설계사별현황/수수료_지급수수료_지급수수료정산_설계사별현황_필터_조직메가라이프_기간 202201~202201.saz |
 | `pay:PayRedemptionF_s` | ❌ 인라인 SQL | Pay__PayRedemptionF.md |  | .../1_미환수관리/수수료_지급수수료_적립금,미환수_미환수관리_필터_조직메가라이프_기준일자 20220101.saz |
 | `pay:PayRedemptionF_s2` | ❌ 인라인 SQL | Pay__PayRedemptionF.md |  | .../1_미환수관리/수수료_지급수수료_적립금,미환수_미환수관리_필터_조직메가라이프_기준일자 20220101.saz |
 | `pay:PaySavingF_s` | ❌ 인라인 SQL | Pay__PaySavingF.md |  | .../0_적립금관리/수수료_지급수수료_적립금,미환수_적립금관리_필터_조직메가라이프_기준일자 20220101.saz |
@@ -169,10 +169,13 @@ SAZ 파일(`fiddler/`, `fiddler_미흡부분/`, `fiddler_필터변경/`)에서 �
 
 - **`2.mega/pay:PayEtcDeductIncome_MegaNet_s`**: 인라인 SQL — 예외처리(기타지급,공제) 메가넷 데이터 조회
 - **`pay:PayDetailBnsF_STD_S`**: 인라인 SQL — 지급상세내역(표준)
-- **`pay:PayGrpListF_s2`**: 인라인 SQL — 수당명세서 그룹별 (조직/사업단)
-- **`pay:PayGrpListF_yymm_s`**: 인라인 SQL — 수당명세서(사업단) 시점별
+- **`pay:PayGrpListF_s2`**: 동일 SQL_ID를 3개 화면이 공유, XPLATFORM 서버가 Referer(xfdl 경로)로 다른 SP 라우팅:
+  - 수당명세서(조직) `PayGrpListF.xfdl` → **`P_급여명세서조회`** (파라미터: 시작지급년월, 종료지급년월, 점포코드, 사원코드, 권한, 구분, 재직여부, 작업자)
+  - 수당명세서(본인) `PayPersonListF.xfdl` → **`P_수수료리스트_본인`** (파라미터: 지급시작년월, 지급종료년월, 점포코드, 사원코드, 구분, 권한, 재직여부)
+  - 수당명세서(사업단) `PayGrpListF_saupdan.xfdl` → **`P_수수료리스트2`** (파라미터: 시작일자, 종료일자, 사업단코드, 본부코드, 지점코드, 센터코드, 팀코드, 사원코드, 재직구분, 조회사원, 조회화면구분)
+- **`pay:PayGrpListF_yymm_s`**: **`P_수수료리스트2_시점별`** — 수당명세서(사업단) 시점별 (파라미터: 시작일자, 종료일자, 사업단코드, 본부코드, 지점코드, 센터코드, 팀코드, 사원코드, 재직구분, 조회사원)
 - **`pay:PayJungSanF_s`**: 인라인 SQL — 이전자금명세서 정산 조회
-- **`pay:PayMasterF_s`**: 인라인 SQL — 수수료집계 사원별 현황 (수수료집계_사원_메가넷 테이블 조회)
+- **`pay:PayMasterF_s`**: **`P_수수료리스트2`** — 설계사별현황 (수수료집계_사원현재조직V_수정 VIEW 사용, 사업단별 분기: 메가라이프→수수료집계_사원현재조직V_수정, 메가리치→수수료집계_사원_메가리치현재조직v, 메가에프→수수료집계_사원_메가에프현재조직v)
 - **`pay:PayRedemptionF_s`**: 인라인 SQL — 미환수관리 조회
 - **`pay:PayRedemptionF_s2`**: 인라인 SQL — 미환수관리 상세
 - **`pay:PaySavingF_s`**: 인라인 SQL — 적립금관리 조회

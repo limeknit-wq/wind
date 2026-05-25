@@ -210,7 +210,9 @@ public class StatsService {
             Set<String> orgStoreCodes = getOrgStoreCodes(storeCode);
             String latestMonth = closingDataCacheService.getLatestMonth();
             String resolvedMode = (managementMode != null && !managementMode.isEmpty()) ? managementMode : "1";
-            String resolvedStatus = (contractStatus != null && !contractStatus.isEmpty()) ? contractStatus : "C01";
+            String resolvedStatus = (contractStatus != null && !contractStatus.isEmpty()) ? contractStatus : null; // SP: 빈값이면 전체
+            log.info("[DEBUG-GA] contractStatus입력={}, resolvedStatus={}, mode={}, latestMonth={}, 점포수={}, dateFrom={}, dateTo={}",
+                    contractStatus, resolvedStatus, resolvedMode, latestMonth, orgStoreCodes != null ? orgStoreCodes.size() : 0, contractDateFrom, contractDateTo);
 
             List<ContractMasterGa> gaResults = contractMasterGaQdslRepository.search(
                     insuranceCompanyCode, policyNumber,
@@ -224,6 +226,10 @@ public class StatsService {
             List<Dto0_ContractMaster> dtoList = gaResults.stream()
                     .map(Dto0_ContractMaster::new)
                     .collect(Collectors.toList());
+
+            log.info("[DEBUG-GA] GA조회결과: {}건", gaResults.size());
+            long lifeCount = dtoList.stream().filter(d -> d.getInsuranceCompanyCode() != null && d.getInsuranceCompanyCode().startsWith("ISR1")).count();
+            log.info("[DEBUG-GA] DTO변환 후 생보: {}건, 전체: {}건", lifeCount, dtoList.size());
 
             boolean useRecruitForOrg = "2".equals(resolvedMode);
             enrichDtoList(dtoList, contractDateFrom, useRecruitForOrg);

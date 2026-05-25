@@ -63,6 +63,30 @@ public class SystemGenericController {
     }
 
     /**
+     * 특정 월도 기준 마감 점포 목록 — 시점별 조직 드롭다운용
+     * GET /api/v1/system/generic/closing-stores?performanceMonth=202201
+     */
+    @GetMapping("/closing-stores")
+    public GenericPageResponse getClosingStoresByMonth(@RequestParam String performanceMonth) {
+        var stores = closingStoreMasterRepository.search(performanceMonth);
+        var result = stores.stream().map(s -> {
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("storeCode", s.getStoreCode());
+            m.put("storeName", s.getStoreName());
+            m.put("directStoreCode", s.getDirectStoreCode());
+            m.put("useYn", s.getUseYn());
+            m.put("storeLevel", s.getStore());
+            m.put("businessUnitCode", s.getBusinessUnitCode());
+            m.put("headquartersCode", s.getHeadquartersCode());
+            m.put("subBranchCode", s.getSubBranchCode());
+            m.put("teamCode", s.getTeamCode());
+            m.put("performanceMonth", s.getPerformanceMonth());
+            return m;
+        }).collect(Collectors.toList());
+        return GenericPageResponse.success(result, (long) result.size(), 1, result.size(), 0);
+    }
+
+    /**
      * 사원 자동완성 검색 — 캐시 기반, 최대 10건
      * GET /api/v1/system/generic/employees/suggest?term=김
      */

@@ -14,10 +14,6 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.*;
 
-/**
- * 수수료 모듈 통합 컨트롤러
- * 기존 10개 컨트롤러 → 1개로 통합
- */
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/v1/commission")
@@ -31,225 +27,15 @@ public class CommissionController {
     private final CommissionReserveService commissionReserveService;
     private final UnrecoveredService unrecoveredService;
     private final TransferFundStatementService transferFundStatementService;
-
     private final PayBusinessSDDeclarationService payBusinessSDDeclarationService;
     private final TransferFundSummaryQdslRepository transferFundSummaryRepository;
     private final PayExceptionProcessingPaymentQdslRepository paymentRepository;
     private final PayCommissionException2QdslRepository commissionException2Repository;
     private final ClosingDataCacheService closingDataCacheService;
 
-    private static long toLong(Object v) {
-        if (v == null) return 0L;
-        return ((Number) v).longValue();
-    }
+    // ── 0_income: 수입수수료 등록 ──
 
-    // ═══════════════════════════════════════════════════════════
-    // 설계사별현황 / 수당명세서 (/summary)
-    // ═══════════════════════════════════════════════════════════
-
-    @GetMapping("/summary")
-    public ResponseCommissionSummaryEmployeePage getCommissionSummary(
-            @RequestParam String performanceMonth,
-            @RequestParam(required = false) String performanceMonthTo,
-            @RequestParam(required = false) String storeCode,
-            @RequestParam(required = false) String headquartersCode,
-            @RequestParam(required = false) String branchCode,
-            @RequestParam(required = false) String subBranchCode,
-            @RequestParam(required = false) String centerCode,
-            @RequestParam(required = false) String teamCode,
-            @RequestParam(required = false) String employeeCode,
-            @RequestParam(required = false) String activeOnly,
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10000") int size) {
-
-        String effectiveHqCode = (storeCode != null && !storeCode.isBlank() && (headquartersCode == null || headquartersCode.isBlank()))
-                ? storeCode : headquartersCode;
-        return commissionSummaryService.findByPerformanceMonthResponse(
-                performanceMonth, performanceMonthTo, effectiveHqCode, branchCode, subBranchCode, centerCode, teamCode, employeeCode,
-                "Y".equals(activeOnly), page, size);
-    }
-
-    @GetMapping("/summary/personal")
-    public ResponseCommissionSummaryEmployeePage getPersonalCommissionHistory(
-            @RequestParam String employeeCode,
-            @RequestParam(required = false) String startMonth,
-            @RequestParam(required = false) String endMonth,
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int size) {
-        return commissionSummaryService.findPersonalHistoryResponse(employeeCode, startMonth, endMonth, page, size);
-    }
-
-    // ═══════════════════════════════════════════════════════════
-    // 지급수수료 (/payment)
-    // ═══════════════════════════════════════════════════════════
-
-    @GetMapping("/payment/by-agent")
-    public ResponsePayPaymentByItemPage getPaymentByAgent(
-            @RequestParam(required = false) String paymentMonth,
-            @RequestParam(required = false) String employeeCode,
-            @RequestParam(required = false) String commissionCode,
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int size) {
-        return commissionPaymentService.searchPaymentByAgentResponse(paymentMonth, employeeCode, commissionCode, page, size);
-    }
-
-    @GetMapping("/payment/by-policy")
-    public ResponsePayPaymentByPolicyPage getPaymentByPolicy(
-            @RequestParam(required = false) String paymentMonth,
-            @RequestParam(required = false) String employeeCode,
-            @RequestParam(required = false) String policyNumber,
-            @RequestParam(required = false) String commissionCode,
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int size) {
-        return commissionPaymentService.searchPaymentByPolicyResponse(paymentMonth, employeeCode, policyNumber, commissionCode, page, size);
-    }
-
-    @GetMapping("/payment/detail")
-    public ResponseCommissionDetailEmployeePage getPaymentDetail(
-            @RequestParam(required = false) String performanceMonth,
-            @RequestParam(required = false) String performanceMonthTo,
-            @RequestParam(required = false) String storeCode,
-            @RequestParam(required = false) String employeeCode,
-            @RequestParam(required = false) String policyNumber,
-            @RequestParam(required = false) String contractType,
-            @RequestParam(required = false) String insuranceTypeCode,
-            @RequestParam(required = false) String insuranceCompanyCode,
-            @RequestParam(required = false) String commissionType,
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10000") int size) {
-        return commissionPaymentService.findPaymentDetailResponse(
-                performanceMonth, performanceMonthTo, storeCode, employeeCode, policyNumber,
-                contractType, insuranceTypeCode, insuranceCompanyCode, commissionType, page, size);
-    }
-
-    // 수수료건별리스트
-    @GetMapping("/payment/list")
-    public Map<String, Object> getCommissionList(
-            @RequestParam String performanceMonth,
-            @RequestParam(required = false) String storeCode,
-            @RequestParam(required = false) String headquartersCode,
-            @RequestParam(required = false) String insuranceTypeCode,
-            @RequestParam(required = false) String insuranceCompanyCode,
-            @RequestParam(required = false) String policyNumber,
-            @RequestParam(required = false) String employeeCode,
-            @RequestParam(required = false) String commissionName,
-            @RequestParam(required = false) String managementMode) {
-
-        String effectiveHq = (storeCode != null && !storeCode.isBlank() && (headquartersCode == null || headquartersCode.isBlank()))
-                ? storeCode : headquartersCode;
-
-        return commissionPaymentService.searchCommissionList(
-                performanceMonth, effectiveHq, insuranceTypeCode, insuranceCompanyCode,
-                policyNumber, employeeCode, commissionName, managementMode);
-    }
-
-
-    // ═══════════════════════════════════════════════════════════
-    // FC수당내역 (/payment/branch-detail)
-    // ═══════════════════════════════════════════════════════════
-
-    @GetMapping("/payment/branch-detail")
-    public ResponseCommissionPaymentBranchDetailPage getBranchDetail(
-            @RequestParam(required = false) String performanceMonth,
-            @RequestParam(required = false) String headquartersCode,
-            @RequestParam(required = false) String branchCode,
-            @RequestParam(required = false) String subBranchCode,
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int size) {
-        return commissionPaymentBranchDetailService.findResponse(performanceMonth, headquartersCode, branchCode, subBranchCode, page, size);
-    }
-
-    // ═══════════════════════════════════════════════════════════
-    // 수수료지급현황 (/payment/branch-summary)
-    // ═══════════════════════════════════════════════════════════
-
-    @GetMapping("/payment/branch-summary")
-    public ResponseCommissionPaymentBranchSummaryPage getBranchSummary(
-            @RequestParam(required = false) String performanceMonth,
-            @RequestParam(required = false) String employeeCode,
-            @RequestParam(required = false) String category,
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int size) {
-        return commissionPaymentBranchSummaryService.findResponse(performanceMonth, employeeCode, category, page, size);
-    }
-
-    // ═══════════════════════════════════════════════════════════
-    // 적립금관리 (/reserve)
-    // ═══════════════════════════════════════════════════════════
-
-    @GetMapping("/reserve")
-    public ResponseCommissionAccumulationPage getReserveSummary(
-            @RequestParam(required = false) String accumulationDate,
-            @RequestParam(required = false) String storeCode,
-            @RequestParam(required = false) String employeeCode,
-            @RequestParam(required = false) String accumulationType,
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10000") int size) {
-        return commissionReserveService.searchSummaryResponse(accumulationDate, storeCode, employeeCode, accumulationType, page, size);
-    }
-
-    @GetMapping("/reserve/detail")
-    public ResponseCommissionAccumulationPage getReserveDetail(
-            @RequestParam(required = false) String employeeCode,
-            @RequestParam(required = false) String accumulationType,
-            @RequestParam(required = false) String storeCode,
-            @RequestParam(required = false) String startDate,
-            @RequestParam(required = false) String endDate,
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10000") int size) {
-        return commissionReserveService.searchDetailResponse(employeeCode, storeCode, accumulationType, startDate, endDate, page, size);
-    }
-
-    // ═══════════════════════════════════════════════════════════
-    // 미환수관리 (/unreturned)
-    // ═══════════════════════════════════════════════════════════
-
-    @GetMapping("/unreturned")
-    public ResponseUnrecoveredMasterPage getUnreturnedSummary(
-            @RequestParam(required = false) String paymentMonth,
-            @RequestParam(required = false) String unrecoveredDate,
-            @RequestParam(required = false) String storeCode,
-            @RequestParam(required = false) String employeeCode,
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10000") int size) {
-        String effectivePayment = paymentMonth != null ? paymentMonth : unrecoveredDate;
-        return unrecoveredService.searchSummaryResponse(effectivePayment, storeCode, employeeCode, page, size);
-    }
-
-    // ═══════════════════════════════════════════════════════════
-    // 이전자금명세서 (/transfer-fund)
-    // ═══════════════════════════════════════════════════════════
-
-    @GetMapping("/transfer-fund/batch")
-    public ResponseCommissionPaymentBranchDetailPage getBatchDetail(
-            @RequestParam String performanceMonth,
-            @RequestParam(required = false) String headquartersCode,
-            @RequestParam(required = false) String branchCode,
-            @RequestParam(required = false) String subBranchCode,
-            @RequestParam(required = false) String teamCode,
-            @RequestParam(required = false) Integer commissionGrade,
-            @RequestParam(required = false) String excludePayment,
-            @RequestParam(defaultValue = "individual") String displayType) {
-        return transferFundStatementService.findBatchDetail(performanceMonth, headquartersCode, branchCode, subBranchCode, teamCode, commissionGrade, excludePayment, displayType);
-    }
-
-    @GetMapping("/transfer-fund/monthly")
-    public ResponseCommissionSummaryEmployeePage getMonthlySettlement(
-            @RequestParam String performanceMonth,
-            @RequestParam(required = false) String storeCode,
-            @RequestParam(required = false) String headquartersCode,
-            @RequestParam(required = false) String branchCode,
-            @RequestParam(required = false) String subBranchCode,
-            @RequestParam(required = false) String centerCode,
-            @RequestParam(required = false) String teamCode,
-            @RequestParam(required = false) Integer commissionGrade,
-            @RequestParam(required = false) String excludePayment,
-            @RequestParam(defaultValue = "individual") String displayType) {
-        String effectiveHq = headquartersCode;
-        if (storeCode != null && !storeCode.isBlank() && (headquartersCode == null || headquartersCode.isBlank())) effectiveHq = storeCode;
-        return transferFundStatementService.findMonthlySettlement(performanceMonth, effectiveHq, branchCode, subBranchCode, centerCode, teamCode, commissionGrade, excludePayment, displayType);
-    }
-
+    // 이전자금명세서(요약 15행) → 0_income/0_TransferFundStatement
     @GetMapping("/transfer-fund/summary")
     public Map<String, Object> getTransferFundSummary(
             @RequestParam String performanceMonth,
@@ -262,6 +48,7 @@ public class CommissionController {
         return response;
     }
 
+    // 수수료 명세표(보험사별 집계) → 0_income/0_TransferFundStatement
     @GetMapping("/transfer-fund/spec-table")
     public Map<String, Object> getSpecTable(
             @RequestParam String performanceMonth,
@@ -275,6 +62,7 @@ public class CommissionController {
         return response;
     }
 
+    // 보험사 급여 상세(구분별 초회/유지) → 0_income/0_TransferFundStatement
     @GetMapping("/transfer-fund/insurer-detail")
     public Map<String, Object> getInsurerDetail(
             @RequestParam String performanceMonth,
@@ -292,6 +80,7 @@ public class CommissionController {
         return response;
     }
 
+    // 수수료 명세 상세(개별 계약) → 0_income/0_TransferFundStatement
     @GetMapping("/transfer-fund/policy-detail")
     public Map<String, Object> getPolicyDetail(
             @RequestParam String performanceMonth,
@@ -323,11 +112,136 @@ public class CommissionController {
         return response;
     }
 
-    // ═══════════════════════════════════════════════════════════
-    // ═══════════════════════════════════════════════════════════
-    // 예외처리 (/exception) — Pay_수수료_예외처리2 테이블 (SP 정합)
-    // ═══════════════════════════════════════════════════════════
+    // ── 1_payment: 지급수수료 정산 ──
 
+    // 지급수수료(증번별) → 1_payment/0_ByPolicy
+    @GetMapping("/payment/by-policy")
+    public ResponsePayPaymentByPolicyPage getPaymentByPolicy(
+            @RequestParam(required = false) String paymentMonth,
+            @RequestParam(required = false) String employeeCode,
+            @RequestParam(required = false) String policyNumber,
+            @RequestParam(required = false) String commissionCode,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        return commissionPaymentService.searchPaymentByPolicyResponse(paymentMonth, employeeCode, policyNumber, commissionCode, page, size);
+    }
+
+    // 지급수수료(설계사별) → 1_payment/1_ByAgent
+    @GetMapping("/payment/by-agent")
+    public ResponsePayPaymentByItemPage getPaymentByAgent(
+            @RequestParam(required = false) String paymentMonth,
+            @RequestParam(required = false) String employeeCode,
+            @RequestParam(required = false) String commissionCode,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        return commissionPaymentService.searchPaymentByAgentResponse(paymentMonth, employeeCode, commissionCode, page, size);
+    }
+
+    // 지급상세내역(표준) → 1_payment/2_DetailStd
+    @GetMapping("/payment/detail")
+    public ResponseCommissionDetailEmployeePage getPaymentDetail(
+            @RequestParam(required = false) String performanceMonth,
+            @RequestParam(required = false) String performanceMonthTo,
+            @RequestParam(required = false) String storeCode,
+            @RequestParam(required = false) String employeeCode,
+            @RequestParam(required = false) String policyNumber,
+            @RequestParam(required = false) String contractType,
+            @RequestParam(required = false) String insuranceTypeCode,
+            @RequestParam(required = false) String insuranceCompanyCode,
+            @RequestParam(required = false) String commissionType,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10000") int size) {
+        return commissionPaymentService.findPaymentDetailResponse(
+                performanceMonth, performanceMonthTo, storeCode, employeeCode, policyNumber,
+                contractType, insuranceTypeCode, insuranceCompanyCode, commissionType, page, size);
+    }
+
+    // 설계사별현황 → 1_payment/3_AgentStatus
+    @GetMapping("/summary")
+    public ResponseCommissionSummaryEmployeePage getCommissionSummary(
+            @RequestParam String performanceMonth,
+            @RequestParam(required = false) String performanceMonthTo,
+            @RequestParam(required = false) String storeCode,
+            @RequestParam(required = false) String headquartersCode,
+            @RequestParam(required = false) String branchCode,
+            @RequestParam(required = false) String subBranchCode,
+            @RequestParam(required = false) String centerCode,
+            @RequestParam(required = false) String teamCode,
+            @RequestParam(required = false) String employeeCode,
+            @RequestParam(required = false) String activeOnly,
+            @RequestParam(required = false) String pointInTime,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10000") int size) {
+        String effectiveHqCode = (storeCode != null && !storeCode.isBlank() && (headquartersCode == null || headquartersCode.isBlank()))
+                ? storeCode : headquartersCode;
+        return commissionSummaryService.findByPerformanceMonthResponse(
+                performanceMonth, performanceMonthTo, effectiveHqCode, branchCode, subBranchCode, centerCode, teamCode, employeeCode,
+                "Y".equals(activeOnly), "Y".equals(pointInTime), page, size);
+    }
+
+    // 수수료건별리스트(표준) → 1_payment/4_ListStd
+    // 수수료건별리스트(수금) → 1_payment/5_ListCollection
+    @GetMapping("/payment/list")
+    public Map<String, Object> getCommissionList(
+            @RequestParam String performanceMonth,
+            @RequestParam(required = false) String storeCode,
+            @RequestParam(required = false) String headquartersCode,
+            @RequestParam(required = false) String insuranceTypeCode,
+            @RequestParam(required = false) String insuranceCompanyCode,
+            @RequestParam(required = false) String policyNumber,
+            @RequestParam(required = false) String employeeCode,
+            @RequestParam(required = false) String commissionName,
+            @RequestParam(required = false) String managementMode) {
+        String effectiveHq = (storeCode != null && !storeCode.isBlank() && (headquartersCode == null || headquartersCode.isBlank()))
+                ? storeCode : headquartersCode;
+        return commissionPaymentService.searchCommissionList(
+                performanceMonth, effectiveHq, insuranceTypeCode, insuranceCompanyCode,
+                policyNumber, employeeCode, commissionName, managementMode);
+    }
+
+    // ── 2_reserve: 적립금 / 미환수 ──
+
+    // 적립금관리(요약) → 2_reserve/0_ReserveMgmt
+    @GetMapping("/reserve")
+    public ResponseCommissionAccumulationPage getReserveSummary(
+            @RequestParam(required = false) String accumulationDate,
+            @RequestParam(required = false) String storeCode,
+            @RequestParam(required = false) String employeeCode,
+            @RequestParam(required = false) String accumulationType,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10000") int size) {
+        return commissionReserveService.searchSummaryResponse(accumulationDate, storeCode, employeeCode, accumulationType, page, size);
+    }
+
+    // 적립금관리(상세) → 2_reserve/0_ReserveMgmt
+    @GetMapping("/reserve/detail")
+    public ResponseCommissionAccumulationPage getReserveDetail(
+            @RequestParam(required = false) String employeeCode,
+            @RequestParam(required = false) String accumulationType,
+            @RequestParam(required = false) String storeCode,
+            @RequestParam(required = false) String startDate,
+            @RequestParam(required = false) String endDate,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10000") int size) {
+        return commissionReserveService.searchDetailResponse(employeeCode, storeCode, accumulationType, startDate, endDate, page, size);
+    }
+
+    // 미환수관리 → 2_reserve/1_Unreturned
+    @GetMapping("/unreturned")
+    public ResponseUnrecoveredMasterPage getUnreturnedSummary(
+            @RequestParam(required = false) String paymentMonth,
+            @RequestParam(required = false) String unrecoveredDate,
+            @RequestParam(required = false) String storeCode,
+            @RequestParam(required = false) String employeeCode,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10000") int size) {
+        String effectivePayment = paymentMonth != null ? paymentMonth : unrecoveredDate;
+        return unrecoveredService.searchSummaryResponse(effectivePayment, storeCode, employeeCode, page, size);
+    }
+
+    // ── 3_exception: 예외처리(기타지급,공제) ──
+
+    // 예외처리(수입_지급) → 3_exception/0_IncomePayment
     @GetMapping("/exception")
     public GenericPageResponse getExceptionProcessing(
             @RequestParam(required = false) String performanceMonth,
@@ -341,13 +255,11 @@ public class CommissionController {
 
         String month = (performanceMonth != null && !performanceMonth.isEmpty()) ? performanceMonth : null;
         String monthTo = (performanceMonthTo != null && !performanceMonthTo.isEmpty()) ? performanceMonthTo : null;
-
         List<Map<String, Object>> results = new ArrayList<>();
 
         long t0 = System.currentTimeMillis();
         var payments = paymentRepository.search(month, monthTo, collectionEmployee, processingEmployee, storeCode);
         long t1 = System.currentTimeMillis();
-        log.info("[exception] 지급 쿼리: {}ms, {}건", t1 - t0, payments.size());
         for (var p : payments) {
             Map<String, Object> row = new LinkedHashMap<>();
             row.put("category", "지급"); row.put("serialNumber", p.getSerialNumber()); row.put("performanceMonth", p.getPerformanceMonth());
@@ -355,14 +267,12 @@ public class CommissionController {
             row.put("registrationCategory", p.getRegistrationCategory()); row.put("remarks", p.getRemarks()); results.add(row);
         }
 
-        // 수입: Pay_수수료_예외처리2 WHERE 예외처리구분='수입' (기존 Pay_예외처리_수입 테이블은 비어있음)
         String incomeExceptionType = (exceptionType != null && !exceptionType.isEmpty()) ? exceptionType : "수입";
         long t2 = System.currentTimeMillis();
         var incomes = commissionException2Repository.searchForExceptionTab(
                 month, monthTo, collectionEmployee, processingEmployee,
                 insuranceCompanyCode, paymentDeductionItem, incomeExceptionType, storeCode);
         long t3 = System.currentTimeMillis();
-        log.info("[exception] 수입 쿼리: {}ms, {}건", t3 - t2, incomes.size());
         var empMap = closingDataCacheService.getEmployeeMap();
         var storeNameMap = closingDataCacheService.getStoreNameMap();
         for (var i : incomes) {
@@ -391,18 +301,79 @@ public class CommissionController {
         }
 
         long t4 = System.currentTimeMillis();
-        log.info("[exception] 지급={}ms({}건), 수입={}ms({}건), 매핑={}ms, 총={}ms",
-                t1 - t0, payments.size(), t3 - t2, incomes.size(), t4 - t3, t4 - t0);
+        log.info("[exception] 지급={}ms({}건), 수입={}ms({}건), 총={}ms", t1-t0, payments.size(), t3-t2, incomes.size(), t4-t0);
         var resp = GenericPageResponse.success(results, (long) results.size(), 1, results.size(), 0);
-        resp.setMessage(String.format("지급=%dms(%d건), 수입=%dms(%d건), 매핑=%dms, 총=%dms",
-                t1 - t0, payments.size(), t3 - t2, incomes.size(), t4 - t3, t4 - t0));
+        resp.setMessage(String.format("지급=%dms(%d건), 수입=%dms(%d건), 총=%dms", t1-t0, payments.size(), t3-t2, incomes.size(), t4-t0));
         return resp;
     }
 
-    // ═══════════════════════════════════════════════════════════
-    // 사업소득 지급명세서 (/business-income/declaration)
-    // ═══════════════════════════════════════════════════════════
+    // ── 4_allowance: 수당명세서 ──
 
+    // 수당명세서(조직/사업단/)
+    @GetMapping("/summary/allowance")
+    public ResponseCommissionSummaryEmployeePage getAllowanceSummary(
+            @RequestParam String performanceMonth,
+            @RequestParam(required = false) String performanceMonthTo,
+            @RequestParam(required = false) String storeCode,
+            @RequestParam(required = false) String employeeCode,
+            @RequestParam(required = false) String activeOnly,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10000") int size) {
+        return commissionSummaryService.findAllowanceResponse(
+                performanceMonth, performanceMonthTo, storeCode, null, null, null, null, employeeCode,
+                "Y".equals(activeOnly), false, page, size);
+    }
+    // 수당명세서(사업단시점별)
+    @GetMapping("/summary/allowance/point-in-time")
+    public ResponseCommissionSummaryEmployeePage getAllowancePointInTime(
+            @RequestParam String performanceMonth,
+            @RequestParam(required = false) String storeCode,
+            @RequestParam(required = false) String employeeCode,
+            @RequestParam(required = false) String activeOnly,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10000") int size) {
+        return commissionSummaryService.findAllowancePointInTimeResponse(
+                performanceMonth, storeCode, employeeCode,
+                "Y".equals(activeOnly), page, size);
+    }
+
+    // 수당명세서(본인) → 4_allowance/1_AllowancePersonal
+    @GetMapping("/summary/personal")
+    public ResponseCommissionSummaryEmployeePage getPersonalCommissionHistory(
+            @RequestParam String employeeCode,
+            @RequestParam(required = false) String startMonth,
+            @RequestParam(required = false) String endMonth,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        return commissionSummaryService.findPersonalHistoryResponse(employeeCode, startMonth, endMonth, page, size);
+    }
+
+    // ── 경리회계에서 사용 ──
+
+    // FC수당내역 → 6_accounting/2_income-mgmt/0_FcAllowanceDetail
+    @GetMapping("/payment/branch-detail")
+    public ResponseCommissionPaymentBranchDetailPage getBranchDetail(
+            @RequestParam(required = false) String performanceMonth,
+            @RequestParam(required = false) String headquartersCode,
+            @RequestParam(required = false) String branchCode,
+            @RequestParam(required = false) String subBranchCode,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        return commissionPaymentBranchDetailService.findResponse(performanceMonth, headquartersCode, branchCode, subBranchCode, page, size);
+    }
+
+    // 수수료지급현황 → 6_accounting/4_commission-payment/0_CommissionPaymentStatus
+    @GetMapping("/payment/branch-summary")
+    public ResponseCommissionPaymentBranchSummaryPage getBranchSummary(
+            @RequestParam(required = false) String performanceMonth,
+            @RequestParam(required = false) String employeeCode,
+            @RequestParam(required = false) String category,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        return commissionPaymentBranchSummaryService.findResponse(performanceMonth, employeeCode, category, page, size);
+    }
+
+    // 사업소득 지급명세서 → 6_accounting/5_business-income/0_BusinessIncomeDeclaration
     @GetMapping("/business-income/declaration")
     public ResponsePayBusinessSDDeclarationPage getBusinessIncomeDeclaration(
             @RequestParam(required = false) String payment,

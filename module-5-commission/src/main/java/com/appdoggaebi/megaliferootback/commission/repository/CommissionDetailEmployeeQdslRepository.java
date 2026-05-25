@@ -13,14 +13,17 @@ import java.util.*;
 import static com.appdoggaebi.megaliferootback.commission.domain.entity.QCommissionDetailEmployee.commissionDetailEmployee;
 
 @Repository
+@org.springframework.transaction.annotation.Transactional(readOnly = true)
 public class CommissionDetailEmployeeQdslRepository {
 
     private static final int QUERY_TIMEOUT_SECONDS = 30;
 
     private final JPAQueryFactory queryFactory;
+    private final EntityManager em;
 
     public CommissionDetailEmployeeQdslRepository(EntityManager em) {
         this.queryFactory = new JPAQueryFactory(em);
+        this.em = em;
     }
 
     /**
@@ -78,20 +81,8 @@ public class CommissionDetailEmployeeQdslRepository {
     }
 
     /**
-     * 업적년월의 distinct 증권번호 목록
-     */
-    public List<String> findDistinctPolicyNumbersByPerformanceMonth(String month) {
-        BooleanBuilder conditions = new BooleanBuilder()
-                .and(checkPerformanceMonth(month));
-        return queryFactory.select(commissionDetailEmployee.policyNumber).distinct()
-                .from(commissionDetailEmployee)
-                .where(conditions)
-                .fetch();
-    }
-
-    /**
      * 조직 필터 기반 검색 — BFS 하위 점포코드를 headquartersCode IN 절로 처리
-     *
+     * <p>
      * 수수료상세_사원.본부코드는 수수료가 귀속된 조직코드 (사원의 현재 소속이 아님).
      * 따라서 SY_마감_사원마스터 서브쿼리가 아닌, 엔티티의 headquartersCode 직접 매칭이 올바름.
      * orgStoreCodes ~558건 < MSSQL 2100 제한이므로 청크 불필요.
@@ -135,111 +126,53 @@ public class CommissionDetailEmployeeQdslRepository {
     // ── 설계사별현황 enrichment: 사원별 수수료 집계 ──
 
     /**
-     * 모집고객관리수수료(모집고): 수수료구분='FC', 지급구분 IN('지급','환수'),
-     * 수수료명이 주요 수수료 패턴에 해당하고 시상/성과/장기근속/교육/DC/증원 제외,
-     * 지급액 <> 0 → GROUP BY 사원코드 SUM(지급액)
+     * 모집고 + OV + 기타수수료: native SQL CASE WHEN 1쿼리 (본부코드 인덱스 활용)
+     *
+     * @return [0]=recruitMap(모집고), [1]=ovMap(OV), [2]=otherMap(기타)
      */
-    public Map<String, Long> sumRecruitmentCommissionByEmployee(String performanceMonth) {
-        var q = commissionDetailEmployee;
-        BooleanBuilder builder = new BooleanBuilder()
-                .and(q.performanceMonth.eq(performanceMonth))
-                .and(q.commissionType.eq("FC"))
-                .and(q.paymentType.in("지급", "환수"))
-                .and(q.paymentAmount.ne(0L))
-                // 수수료명 포함 패턴
-                .and(q.commissionName.like("%초회수수료%")
-                        .or(q.commissionName.like("%유지수수료%"))
-                        .or(q.commissionName.like("%환수수수료%"))
-                        .or(q.commissionName.like("%선지급수수료%"))
-                        .or(q.commissionName.like("모집수수료%"))
-                        .or(q.commissionName.like("계약관리수수료%")))
-                // 수수료명 제외 패턴
-                .and(q.commissionName.notLike("%시상%"))
-                .and(q.commissionName.notLike("%성과%"))
-                .and(q.commissionName.notLike("%장기근속%"))
-                .and(q.commissionName.notLike("%교육%"))
-                .and(q.commissionName.notLike("%DC%"))
-                .and(q.commissionName.notLike("%증원%"));
+    @SuppressWarnings("unchecked")
+    public Map<String, Long>[] sumAllCommissionsByEmployee(String performanceMonth, String headquartersCode) {
+        String month = performanceMonth.replace("'", "''");
+        String hqFilter = (headquartersCode != null && !headquartersCode.isBlank())
+                ? " AND 본부코드 = '" + headquartersCode.replace("'", "''") + "'" : "";
 
-        List<Tuple> rows = queryFactory
-                .select(q.employeeCode, q.paymentAmount.sum())
-                .from(q)
-                .where(builder)
-                .groupBy(q.employeeCode)
-                .fetch();
-        return toEmployeeSumMap(rows);
-    }
+        String sql = "SELECT 사원코드,"
+                + " SUM(CASE WHEN 수수료구분='FC' AND 지급구분 IN ('지급','환수')"
+                + "   AND (수수료명 LIKE '%초회수수료%' OR 수수료명 LIKE '%유지수수료%' OR 수수료명 LIKE '%환수수수료%'"
+                + "        OR 수수료명 LIKE '%선지급수수료%' OR 수수료명 LIKE '모집수수료%' OR 수수료명 LIKE '계약관리수수료%')"
+                + "   AND 수수료명 NOT LIKE '%시상%' AND 수수료명 NOT LIKE '%성과%' AND 수수료명 NOT LIKE '%장기근속%'"
+                + "   AND 수수료명 NOT LIKE '%교육%' AND 수수료명 NOT LIKE '%DC%' AND 수수료명 NOT LIKE '%증원%'"
+                + "   THEN 지급액 ELSE 0 END),"
+                + " SUM(CASE WHEN 수수료구분 NOT IN ('FC','예외처리')"
+                + "   AND 지급구분 NOT IN ('세전공제','세전지급','세후공제','세후지급','과표','비과표')"
+                + "   AND 수수료명 NOT LIKE '%시상%' AND 수수료명 NOT LIKE '%성과%' AND 수수료명 NOT LIKE '%장기근속%'"
+                + "   AND 수수료명 NOT LIKE '%교육%' AND 수수료명 NOT LIKE '%DC%' AND 수수료명 NOT LIKE '%증원%'"
+                + "   THEN 지급액 ELSE 0 END),"
+                + " SUM(CASE WHEN 수수료구분='FC' AND 지급구분 IN ('지급','환수')"
+                + "   AND (수수료명 LIKE '%기타%' OR 수수료명 LIKE '%성과수수료%' OR 수수료명 LIKE '%장기근속수수료%'"
+                + "        OR 수수료명 LIKE '%교육수수료%' OR 수수료명 LIKE '%DC지원금%' OR 수수료명 LIKE '%증원수수료%')"
+                + "   THEN 지급액 ELSE 0 END)"
+                + " FROM 수수료상세_사원 WITH(NOLOCK)"
+                + " WHERE 업적년월 = '" + month + "' AND 지급액 <> 0" + hqFilter
+                + " GROUP BY 사원코드";
 
-    /**
-     * 오버라이드(OV): 수수료구분 NOT IN('FC','예외처리'),
-     * 지급구분 NOT IN('세전공제','세전지급','세후공제','세후지급','과표','비과표'),
-     * 수수료명 시상/성과/장기근속/교육/DC/증원 제외, 지급액 <> 0
-     * → GROUP BY 사원코드 SUM(지급액)
-     */
-    public Map<String, Long> sumOverrideCommissionByEmployee(String performanceMonth) {
-        var q = commissionDetailEmployee;
-        BooleanBuilder builder = new BooleanBuilder()
-                .and(q.performanceMonth.eq(performanceMonth))
-                .and(q.commissionType.notIn("FC", "예외처리"))
-                .and(q.paymentType.notIn("세전공제", "세전지급", "세후공제", "세후지급", "과표", "비과표"))
-                .and(q.paymentAmount.ne(0L))
-                // 수수료명 제외 패턴
-                .and(q.commissionName.notLike("%시상%"))
-                .and(q.commissionName.notLike("%성과%"))
-                .and(q.commissionName.notLike("%장기근속%"))
-                .and(q.commissionName.notLike("%교육%"))
-                .and(q.commissionName.notLike("%DC%"))
-                .and(q.commissionName.notLike("%증원%"));
-
-        List<Tuple> rows = queryFactory
-                .select(q.employeeCode, q.paymentAmount.sum())
-                .from(q)
-                .where(builder)
-                .groupBy(q.employeeCode)
-                .fetch();
-        return toEmployeeSumMap(rows);
-    }
-
-    /**
-     * 기타수수료: 수수료구분='FC', 지급구분 IN('지급','환수'),
-     * 수수료명이 기타/성과수수료/장기근속수수료/교육수수료/DC지원금/증원수수료 패턴,
-     * 지급액 <> 0 → GROUP BY 사원코드 SUM(지급액)
-     */
-    public Map<String, Long> sumOtherCommissionByEmployee(String performanceMonth) {
-        var q = commissionDetailEmployee;
-        BooleanBuilder builder = new BooleanBuilder()
-                .and(q.performanceMonth.eq(performanceMonth))
-                .and(q.commissionType.eq("FC"))
-                .and(q.paymentType.in("지급", "환수"))
-                .and(q.paymentAmount.ne(0L))
-                // 수수료명 포함 패턴 (기타 관련)
-                .and(q.commissionName.like("%기타%")
-                        .or(q.commissionName.like("%성과수수료%"))
-                        .or(q.commissionName.like("%장기근속수수료%"))
-                        .or(q.commissionName.like("%교육수수료%"))
-                        .or(q.commissionName.like("%DC지원금%"))
-                        .or(q.commissionName.like("%증원수수료%")));
-
-        List<Tuple> rows = queryFactory
-                .select(q.employeeCode, q.paymentAmount.sum())
-                .from(q)
-                .where(builder)
-                .groupBy(q.employeeCode)
-                .fetch();
-        return toEmployeeSumMap(rows);
-    }
-
-    private Map<String, Long> toEmployeeSumMap(List<Tuple> rows) {
-        Map<String, Long> result = new HashMap<>();
-        for (Tuple t : rows) {
-            String emp = t.get(0, String.class);
-            Long sum = t.get(1, Long.class);
-            if (emp != null && sum != null) {
-                result.put(emp, sum);
-            }
+        List<Object[]> rows = em.createNativeQuery(sql).getResultList();
+        Map<String, Long> recruitMap = new HashMap<>();
+        Map<String, Long> ovMap = new HashMap<>();
+        Map<String, Long> otherMap = new HashMap<>();
+        for (Object[] row : rows) {
+            String emp = (String) row[0];
+            if (emp == null) continue;
+            long r = ((Number) row[1]).longValue();
+            long o = ((Number) row[2]).longValue();
+            long e = ((Number) row[3]).longValue();
+            if (r != 0L) recruitMap.put(emp, r);
+            if (o != 0L) ovMap.put(emp, o);
+            if (e != 0L) otherMap.put(emp, e);
         }
-        return result;
+        return new Map[]{recruitMap, ovMap, otherMap};
     }
+
 
     // ── private null-safe checks ──
 

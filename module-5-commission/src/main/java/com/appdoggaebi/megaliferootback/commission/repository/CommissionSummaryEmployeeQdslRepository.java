@@ -8,19 +8,24 @@ import com.querydsl.jpa.impl.JPAQueryFactory;
 import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;
 
+import java.time.YearMonth;
 import java.util.Collection;
 import java.util.List;
 
 import static com.appdoggaebi.megaliferootback.commission.domain.entity.QCommissionSummaryEmployee.commissionSummaryEmployee;
+import static com.appdoggaebi.megaliferootback.common.domain.entity.QEmployeeStoreChangeHistory.employeeStoreChangeHistory;
 import static com.appdoggaebi.megaliferootback.system.domain.entity.QSyClosingEmployeeMaster.syClosingEmployeeMaster;
 
 @Repository
+@org.springframework.transaction.annotation.Transactional(readOnly = true)
 public class CommissionSummaryEmployeeQdslRepository {
 
     private final JPAQueryFactory queryFactory;
+    private final EntityManager em;
 
     public CommissionSummaryEmployeeQdslRepository(EntityManager em) {
         this.queryFactory = new JPAQueryFactory(em);
+        this.em = em;
     }
 
     /**
@@ -242,6 +247,52 @@ public class CommissionSummaryEmployeeQdslRepository {
 
         return queryFactory.selectFrom(commissionSummaryEmployee)
                 .where(builder).fetch();
+    }
+
+    /**
+     * 시점별 조회 — 사원점포변경이력 서브쿼리로 해당 월도 소속 사원만 필터
+     * SP P_수수료리스트2_시점별 대상자 로직 재현
+     */
+    public List<CommissionSummaryEmployee> searchPointInTime(
+            String performanceMonth,
+            Collection<String> orgStoreCodes,
+            String employeeCode,
+            String channelCode,
+            boolean activeOnly,
+            String activeOnlyLatestMonth) {
+
+        BooleanBuilder conditions = new BooleanBuilder()
+                .and(checkPerformanceMonth(performanceMonth))
+                .and(checkEmployeeCode(employeeCode));
+
+        applyOrgFilter(conditions, orgStoreCodes);
+
+        // 사원점포변경이력 서브쿼리: 해당 월도 말일이 시작~종료 범위에 포함 + 채널=사업단코드
+        String lastDay = calcLastDay(performanceMonth);
+        conditions.and(commissionSummaryEmployee.employeeCode.in(
+                JPAExpressions.select(employeeStoreChangeHistory.employeeCode)
+                        .from(employeeStoreChangeHistory)
+                        .where(employeeStoreChangeHistory.startMonth.loe(lastDay)
+                                .and(employeeStoreChangeHistory.endMonth.goe(lastDay))
+                                .and(employeeStoreChangeHistory.channel.eq(channelCode)))));
+
+        // 재직필터: SP는 사원마스터V(현재 시점) 기준 → 최신 월도 사용
+        if (activeOnly && activeOnlyLatestMonth != null) {
+            applyActiveOnlySubquery(conditions, activeOnlyLatestMonth);
+        }
+
+        return queryFactory.selectFrom(commissionSummaryEmployee)
+                .where(conditions).fetch();
+    }
+
+    private String calcLastDay(String yyyyMM) {
+        try {
+            int year = Integer.parseInt(yyyyMM.substring(0, 4));
+            int month = Integer.parseInt(yyyyMM.substring(4, 6));
+            return yyyyMM + String.format("%02d", YearMonth.of(year, month).lengthOfMonth());
+        } catch (Exception e) {
+            return yyyyMM + "28";
+        }
     }
 
     /**

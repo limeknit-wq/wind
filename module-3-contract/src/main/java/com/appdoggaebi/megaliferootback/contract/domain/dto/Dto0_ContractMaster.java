@@ -332,6 +332,18 @@ public class Dto0_ContractMaster {
         this.contractDetailStatus = ga.getContractDetailStatus();
         this.originalPremium = ga.getPaidPremium() != null ? ga.getPaidPremium().longValue() : null;
         this.firstPremium = this.originalPremium; // GA: 납입보험료 = 초회보험료 (보종별 집계용)
+        // GA에 월납P 컬럼 없음 → 월납이면 납입보험료 그대로, 아니면 납입보험료/납입주기
+        String pm = ga.getPaymentMethod();
+        if (this.originalPremium != null && pm != null) {
+            switch (pm) {
+                case "월납": this.monthlyPremium = this.originalPremium; break;
+                case "2월납": this.monthlyPremium = Math.round(this.originalPremium / 2.0); break;
+                case "3월납": this.monthlyPremium = Math.round(this.originalPremium / 3.0); break;
+                case "6월납": this.monthlyPremium = Math.round(this.originalPremium / 6.0); break;
+                case "연납": case "년납": this.monthlyPremium = Math.round(this.originalPremium / 12.0); break;
+                default: this.monthlyPremium = 0L; break;
+            }
+        }
         this.actualPremium = ga.getAmount();
         this.convertedP1stYear = ga.getConvertedPremium() != null ? ga.getConvertedPremium().longValue() : null;
         this.convertedP2ndYear = ga.getConvertedPremium2() != null ? ga.getConvertedPremium2().longValue() : null;
