@@ -167,13 +167,9 @@ export default function ContractRegister() {
   };
 
   const fetchData = () => {
-    let contractorName: string | undefined;
-    let insuredName: string | undefined;
-    let policyNumber: string | undefined;
-    if (searchKeyword) {
-      if (searchCondition === 'contractor') contractorName = searchKeyword;
-      else if (searchCondition === 'insured') insuredName = searchKeyword;
-      else if (searchCondition === 'policyNumber') policyNumber = searchKeyword;
+    const searchParams: Record<string, string | undefined> = {};
+    if (searchKeyword && searchCondition) {
+      searchParams[searchCondition] = searchKeyword;
     }
 
     contractApi.getContractsGa({
@@ -185,9 +181,17 @@ export default function ContractRegister() {
       contractStatus: contractStatus || undefined,
       contractType: contractType !== 'all' ? contractType : undefined,
       paymentMethod: paymentCycle || undefined,
-      contractor: contractorName,
-      insured: insuredName,
-      policyNumber,
+      contractor: searchParams.contractor,
+      insured: searchParams.insured,
+      policyNumber: searchParams.policyNumber,
+      collectionEmployeeCode: searchParams.collectionEmployeeCode,
+      recruitEmployeeCode: searchParams.recruitEmployeeCode,
+      contractorPhone: searchParams.contractorPhone,
+      birthDate: searchParams.birthDate,
+      productName: searchParams.productName,
+      productCode: searchParams.productCode,
+      recruitEmployeeName: searchParams.recruitEmployeeName,
+      collectionEmployeeName: searchParams.collectionEmployeeName,
     }).then((res) => {
       setData(res.data?.content ?? []);
       setTotalCount(res.data?.totalElements ?? 0);
@@ -322,6 +326,7 @@ export default function ContractRegister() {
     [
       {
         label: '모집사원',
+        required: true,
         value: (
           <FormSearchField
             codeValue={selectedRow?.recruitEmployeeCode ?? recruitEmployeeCode}
@@ -335,6 +340,7 @@ export default function ContractRegister() {
       },
       {
         label: '수금사원',
+        required: true,
         value: (
           <FormSearchField
             codeValue={selectedRow?.collectionEmployeeCode ?? collectionEmployeeCode}
@@ -350,6 +356,7 @@ export default function ContractRegister() {
     [
       {
         label: '계약자',
+        required: true,
         value: (
           <div className="flex-row">
             <FormSelect
@@ -367,6 +374,7 @@ export default function ContractRegister() {
       },
       {
         label: '피보험자',
+        required: true,
         value: (
           <div className="flex-row">
             <FormSelect
@@ -420,6 +428,7 @@ export default function ContractRegister() {
     [
       {
         label: '상품명',
+        required: true,
         value: (
           <div className="flex-row">
             <FormInput value={selectedRow?.insuranceTypeCode === '1' ? '생보' : selectedRow?.insuranceTypeCode === '2' ? '손보' : selectedRow?.insuranceTypeCode ?? ''} width={60} readOnly />
@@ -446,10 +455,11 @@ export default function ContractRegister() {
       { label: '상품코드', value: <FormInput value={selectedRow?.productCode ?? formProductCode} width={120} readOnly /> },
     ],
     [
-      { label: '증권번호', value: <FormInput value={selectedRow?.policyNumber ?? formPolicyNumber} onChange={setFormPolicyNumber} width={140} /> },
-      { label: '계약일자', value: <FormDate value={selectedRow?.contractDate ?? formContractDate} onChange={setFormContractDate} /> },
+      { label: '증권번호', required: true, value: <FormInput value={selectedRow?.policyNumber ?? formPolicyNumber} onChange={setFormPolicyNumber} width={140} /> },
+      { label: '계약일자', required: true, value: <FormDate value={selectedRow?.contractDate ?? formContractDate} onChange={setFormContractDate} /> },
       {
         label: '보험기간',
+        required: true,
         value: (
           <div className="flex-row">
             <FormInput value={selectedRow?.dateValue ?? ''} width={100} readOnly placeholder="시작일" />
@@ -460,7 +470,7 @@ export default function ContractRegister() {
       },
     ],
     [
-      { label: '보험료(원)', value: <FormInput value={selectedRow?.paidPremium ?? formMonthlyPremium} onChange={setFormMonthlyPremium} width={120} /> },
+      { label: '보험료(원)', required: true, value: <FormInput value={selectedRow?.paidPremium ?? formMonthlyPremium} onChange={setFormMonthlyPremium} width={120} /> },
       { label: '환산1차', value: <FormInput value={selectedRow?.convertedPremium ?? formConverted1st} onChange={setFormConverted1st} width={100} /> },
       { label: '환산2차', value: <FormInput value={selectedRow?.convertedPremium2 ?? formConverted2nd} onChange={setFormConverted2nd} width={100} /> },
       { label: '환산3차', value: <FormInput value={selectedRow?.convertedPremium3 ?? formConverted3rd} onChange={setFormConverted3rd} width={100} /> },
@@ -483,6 +493,7 @@ export default function ContractRegister() {
     [
       {
         label: '수금방법',
+        required: true,
         value: (
           <FormSelect
             value={selectedRow?.collectionMethod ?? formCollectionMethod}
@@ -492,7 +503,7 @@ export default function ContractRegister() {
           />
         ),
       },
-      { label: '납입기간', value: <FormInput value={selectedRow?.insurance ?? formPaymentPeriod} onChange={setFormPaymentPeriod} width={100} /> },
+      { label: '납입기간', required: true, value: <FormInput value={selectedRow?.insurance ?? formPaymentPeriod} onChange={setFormPaymentPeriod} width={100} /> },
       { label: '납입구분', value: <FormInput value={selectedRow?.paymentCategory ?? ''} width={80} readOnly /> },
       { label: '보험만기구분', value: <FormInput value={selectedRow?.insuranceCategory ?? ''} width={80} readOnly /> },
     ],
@@ -502,6 +513,7 @@ export default function ContractRegister() {
     [
       {
         label: '계약상태',
+        required: true,
         value: (
           <div className="flex-row">
             <FormSelect
@@ -590,10 +602,18 @@ export default function ContractRegister() {
             value={searchCondition}
             onChange={setSearchCondition}
             options={[
-              { label: '-선택-', value: '' },
-              { label: '계약자', value: 'contractor' },
-              { label: '피보험자', value: 'insured' },
+              { label: '전체', value: '' },
               { label: '증권번호', value: 'policyNumber' },
+              { label: '계약자명', value: 'contractor' },
+              { label: '수금사원코드', value: 'collectionEmployeeCode' },
+              { label: '수금사원명', value: 'collectionEmployeeName' },
+              { label: '모집사원코드', value: 'recruitEmployeeCode' },
+              { label: '모집사원명', value: 'recruitEmployeeName' },
+              { label: '피보험자명', value: 'insured' },
+              { label: '생년월일', value: 'birthDate' },
+              { label: '휴대폰', value: 'contractorPhone' },
+              { label: '상품명', value: 'productName' },
+              { label: '상품코드', value: 'productCode' },
             ]}
           />
           <TextFilter
@@ -612,6 +632,7 @@ export default function ContractRegister() {
           data={data}
           totalCount={totalCount}
           title="계약목록"
+          pageSize={30}
           onRowClick={(_, index) => setSelectedRowIndex(index)}
           selectedIndex={selectedRowIndex}
           footerData={{

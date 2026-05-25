@@ -60,6 +60,12 @@ export const contractApi = {
     collectionStatus?: string;
     includeClosedDismissed?: boolean;
     simpleRegistrationOnly?: boolean;
+    productName?: string;
+    productCode?: string;
+    contractorPhone?: string;
+    birthDate?: string;
+    recruitEmployeeName?: string;
+    collectionEmployeeName?: string;
     page?: number;
     size?: number;
   }) => apiClient.get<PageResponse<ContractMasterGa>>('/v1/contract/contracts/ga', { params }),
