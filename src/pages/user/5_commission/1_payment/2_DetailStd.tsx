@@ -151,8 +151,13 @@ export default function DetailStd() {
   };
 
   const fetchData = () => {
+    // SP 방식: 본부코드/지사코드/지점코드/센터코드/팀코드 각각 별도 파라미터
     const params: Record<string, any> = {
-      storeCode: getStoreCode(orgValues),
+      storeCode: orgValues[0] || undefined,           // 사업단 (본부코드)
+      headquartersCode: orgValues[1] || undefined,    // 본부 (지사코드)
+      branchCode: orgValues[2] || undefined,          // 지점 (지점코드)
+      subBranchCode: orgValues[3] || undefined,       // 센터 (센터코드)
+      centerCode: orgValues[4] || undefined,          // 팀 (팀코드)
       performanceMonth: startMonth?.replace(/-/g, '') || undefined,
       performanceMonthTo: endMonth?.replace(/-/g, '') || undefined,
       contractType: contractType || undefined,
