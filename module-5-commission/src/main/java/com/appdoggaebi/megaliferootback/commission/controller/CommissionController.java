@@ -88,6 +88,7 @@ public class CommissionController {
     }
 
     // 수수료 명세 상세(개별 계약) → 0_income/0_TransferFundStatement
+    // Pay_증권번호별수수료 JOIN Pay_{보험사명} — txt 기준 44컬럼
     @GetMapping("/transfer-fund/policy-detail")
     public Map<String, Object> getPolicyDetail(
             @RequestParam String performanceMonth,
@@ -97,29 +98,23 @@ public class CommissionController {
             @RequestParam String partnerCompany) {
         Map<String, Object> response = new LinkedHashMap<>();
         try {
-            List<PayPolicyNumberCommission> entities = transferFundSummaryRepository.search(
-                    performanceMonth, headquartersCode, branchCode, subBranchCode, partnerCompany, null, null, null, null, null);
-            List<Map<String, Object>> rows = new ArrayList<>();
-            for (var e : entities) {
-                Map<String, Object> m = new LinkedHashMap<>();
-                var emp = closingDataCacheService.getEmployee(e.getEmployeeCode());
-                m.put("employeeName", emp != null ? emp.getEmployeeName() : e.getEmployeeCode());
-                m.put("branchName", closingDataCacheService.getStoreName(e.getBranchCode()));
-                m.put("subBranchName", closingDataCacheService.getStoreName(e.getSubBranchCode()));
-                m.put("performanceMonth", e.getPerformanceMonth()); m.put("policyNumber", e.getPolicyNumber());
-                m.put("contractCode", e.getContractCode()); m.put("paymentInstallment", e.getPaymentInstallment());
-                m.put("status", e.getStatus()); m.put("monthStartType", e.getMonthStartType());
-                m.put("detailType", e.getDetailType()); m.put("recruitEmployee", e.getRecruitEmployee());
-                m.put("collectionEmployee", e.getCollectionEmployee()); m.put("contractDate", e.getContractDate());
-                m.put("contractorName", e.getContractorName()); m.put("paymentMethod", e.getPaymentMethod());
-                m.put("productType", e.getProductType()); m.put("productName", e.getProductName());
-                m.put("vehicleNumber", e.getVehicleNumber()); m.put("insuranceType", e.getInsuranceType());
-                m.put("premium", e.getPremium()); m.put("convertedPremium", e.getConvertedPremium());
-                m.put("firstCommission", e.getFirstCommission()); m.put("maintenanceCommission", e.getMaintenanceCommission());
-                m.put("category", e.getCategory()); rows.add(m);
+            List<Map<String, Object>> rows = transferFundSummaryRepository.findPolicyDetailWithCommissions(
+                    performanceMonth, headquartersCode, branchCode, subBranchCode, partnerCompany);
+            // enrich: employeeCode → employeeName, branchCode/subBranchCode → storeName
+            var empMap = closingDataCacheService.getEmployeeMap();
+            var storeNameMap = closingDataCacheService.getStoreNameMap();
+            for (Map<String, Object> m : rows) {
+                String empCode = (String) m.get("employeeCode");
+                var emp = empMap.get(empCode);
+                m.put("employeeName", emp != null ? emp.getEmployeeName() : empCode);
+                m.put("branchName", storeNameMap.getOrDefault(m.get("branchCode"), ""));
+                m.put("subBranchName", storeNameMap.getOrDefault(m.get("subBranchCode"), ""));
             }
             response.put("result", true); response.put("content", rows); response.put("totalElements", rows.size());
-        } catch (Exception e) { response.put("result", false); response.put("message", e.getMessage()); response.put("content", List.of()); }
+        } catch (Exception e) {
+            log.error("수수료 명세 상세 조회 실패", e);
+            response.put("result", false); response.put("message", e.getMessage()); response.put("content", List.of());
+        }
         return response;
     }
 

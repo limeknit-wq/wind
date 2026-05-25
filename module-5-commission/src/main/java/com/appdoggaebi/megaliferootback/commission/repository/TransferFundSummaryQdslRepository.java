@@ -426,14 +426,15 @@ public class TransferFundSummaryQdslRepository {
         log.info("[INSURER-DETAIL] {} → {} (table={})", partnerCompany, insurerName, payTableName);
 
         // 2) Pay_{보험사명} 테이블의 numeric 컬럼 조회 (SP와 동일한 필터)
+        // native SQL의 Korean literal은 JDBC driver가 varchar로 전환하므로
+        // 파라미터 바인딩 대신 SQL 리터럴 인라인 사용 (컬럼명은 DB에서 nvarchar로 반환되므로 OK)
         String colSql = "SELECT a.name FROM sys.columns a JOIN sysobjects b ON a.object_id = b.id "
-                + "WHERE a.user_type_id = 108 AND b.name = :tableName "
+                + "WHERE a.user_type_id = 108 AND b.name = '" + payTableName.replace("'", "''") + "' "
                 + "AND a.name NOT IN (N'보험료',N'환산보험료',N'일련번호',N'합계',N'효율성적',N'DGAP') "
                 + "AND a.name NOT LIKE N'지급용%' "
                 + "ORDER BY a.column_id";
-        List<String> numericCols = ((List<Object>) em.createNativeQuery(colSql)
-                .setParameter("tableName", payTableName)
-                .getResultList())
+        @SuppressWarnings("unchecked")
+        List<String> numericCols = ((List<Object>) em.createNativeQuery(colSql).getResultList())
                 .stream().map(Object::toString).toList();
 
         if (numericCols.isEmpty()) {
@@ -450,68 +451,256 @@ public class TransferFundSummaryQdslRepository {
         }
         log.info("[INSURER-DETAIL] numeric columns: {}", filteredCols);
 
-        // 3) 동적 UNION ALL SQL 구성
-        // org 필터 조건
+        // 3) 단일 패스 집계 — EXISTS 서브쿼리로 대상 증권번호 필터
         StringBuilder orgFilter = new StringBuilder();
         if (headquartersCode != null && !headquartersCode.isBlank()) {
-            orgFilter.append("AND 본부코드 LIKE '").append(headquartersCode).append("%' AND 본부코드 <> '' ");
+            orgFilter.append("AND t.본부코드 LIKE '").append(headquartersCode).append("%' AND t.본부코드 <> '' ");
         }
         if (branchCode != null && !branchCode.isBlank()) {
-            orgFilter.append("AND 지사코드 LIKE '").append(branchCode).append("%' ");
+            orgFilter.append("AND t.지사코드 LIKE '").append(branchCode).append("%' ");
         }
         if (subBranchCode != null && !subBranchCode.isBlank()) {
-            orgFilter.append("AND 지점코드 LIKE '").append(subBranchCode).append("%' ");
+            orgFilter.append("AND t.지점코드 LIKE '").append(subBranchCode).append("%' ");
         }
 
-        // CTE: 대상 증권번호
         StringBuilder sql = new StringBuilder();
-        sql.append(";WITH target AS (");
-        sql.append("SELECT DISTINCT 증권번호 FROM Pay_증권번호별수수료 WITH (NOLOCK) ");
-        sql.append("WHERE 업적년월 = '").append(performanceMonth).append("' ");
-        sql.append("AND 제휴사 = '").append(partnerCompany).append("' ");
-        sql.append("AND 구분 = N'정상' ");
-        sql.append(orgFilter);
-        sql.append(") ");
-
-        // 각 수수료 컬럼별 UNION ALL
+        sql.append("SELECT ");
         for (int i = 0; i < filteredCols.size(); i++) {
             String col = filteredCols.get(i);
-            if (i > 0) sql.append(" UNION ALL ");
-            sql.append("SELECT N'").append(col).append("' AS 수수료명, ");
+            if (i > 0) sql.append(", ");
             sql.append("SUM(CASE WHEN LEFT(REPLACE(REPLACE(b.계약일자,'/',''),'-',''),6) = '")
-               .append(performanceMonth).append("' THEN ISNULL(b.[").append(col).append("],0) ELSE 0 END) AS 초회지급액, ");
+               .append(performanceMonth).append("' THEN ISNULL(b.[").append(col).append("],0) ELSE 0 END), ");
             sql.append("SUM(CASE WHEN LEFT(REPLACE(REPLACE(b.계약일자,'/',''),'-',''),6) <> '")
-               .append(performanceMonth).append("' THEN ISNULL(b.[").append(col).append("],0) ELSE 0 END) AS 유지지급액 ");
-            sql.append("FROM target a JOIN [").append(payTableName).append("] b WITH (NOLOCK) ON a.증권번호 = b.증권번호 ");
-            sql.append("WHERE b.업적년월 = '").append(performanceMonth).append("'");
+               .append(performanceMonth).append("' THEN ISNULL(b.[").append(col).append("],0) ELSE 0 END)");
+        }
+        sql.append(" FROM [").append(payTableName).append("] b WITH (NOLOCK) ");
+        sql.append("WHERE b.업적년월 = '").append(performanceMonth).append("' ");
+        sql.append("AND EXISTS (SELECT 1 FROM Pay_증권번호별수수료 t WITH (NOLOCK) ");
+        sql.append("WHERE t.업적년월 = '").append(performanceMonth).append("' ");
+        sql.append("AND t.제휴사 = '").append(partnerCompany).append("' ");
+        sql.append("AND t.구분 = N'정상' AND t.증권번호 = b.증권번호 ");
+        sql.append(orgFilter).append(")");
+
+        // 단일 행 결과 → Java에서 UNPIVOT
+        @SuppressWarnings("unchecked")
+        List<Object[]> mainRows = em.createNativeQuery(sql.toString()).getResultList();
+        List<Map<String, Object>> result = new ArrayList<>();
+        if (!mainRows.isEmpty()) {
+            Object[] row = mainRows.get(0);
+            for (int i = 0; i < filteredCols.size(); i++) {
+                long first = row[i * 2] != null ? ((Number) row[i * 2]).longValue() : 0L;
+                long maint = row[i * 2 + 1] != null ? ((Number) row[i * 2 + 1]).longValue() : 0L;
+                Map<String, Object> m = new LinkedHashMap<>();
+                m.put("commissionName", filteredCols.get(i));
+                m.put("firstCommission", first);
+                m.put("maintenanceCommission", maint);
+                m.put("total", first + maint);
+                result.add(m);
+            }
         }
 
-        // 예외처리 UNION ALL (SP의 마지막 부분)
-        sql.append(" UNION ALL ");
-        sql.append("SELECT N'예외처리' AS 수수료명, ");
-        sql.append("ISNULL(SUM(지급액 - 공제액),0) AS 초회지급액, 0 AS 유지지급액 ");
-        sql.append("FROM Pay_수수료_예외처리2V WITH (NOLOCK) ");
-        sql.append("WHERE 업적년월 = '").append(performanceMonth).append("' ");
-        sql.append("AND 보험사명 = N'").append(insurerName).append("' ");
-        sql.append("AND 예외처리구분 = N'수입' ");
-        sql.append("AND 분담금반영여부 NOT IN ('Y') AND 과표여부 = 'Y' ");
-        sql.append("AND ISNULL(지급액,0) - ISNULL(공제액,0) <> 0 ");
-        sql.append(orgFilter.toString().replace("본부코드", "본부코드").replace("지사코드", "지사코드").replace("지점코드", "지점코드"));
+        // 예외처리 별도 쿼리 — orgFilter를 재구성 (접두사 없는 버전)
+        StringBuilder orgFilterExc = new StringBuilder();
+        if (headquartersCode != null && !headquartersCode.isBlank()) {
+            orgFilterExc.append("AND 본부코드 LIKE '").append(headquartersCode).append("%' AND 본부코드 <> '' ");
+        }
+        if (branchCode != null && !branchCode.isBlank()) {
+            orgFilterExc.append("AND 지사코드 LIKE '").append(branchCode).append("%' ");
+        }
+        if (subBranchCode != null && !subBranchCode.isBlank()) {
+            orgFilterExc.append("AND 지점코드 LIKE '").append(subBranchCode).append("%' ");
+        }
+        String excSql = "SELECT ISNULL(SUM(지급액 - 공제액),0) "
+                + "FROM Pay_수수료_예외처리2V WITH (NOLOCK) "
+                + "WHERE 업적년월 = '" + performanceMonth + "' "
+                + "AND 보험사명 = N'" + insurerName.replace("'", "''") + "' "
+                + "AND 예외처리구분 = N'수입' "
+                + "AND 분담금반영여부 NOT IN ('Y') AND 과표여부 = 'Y' "
+                + "AND ISNULL(지급액,0) - ISNULL(공제액,0) <> 0 "
+                + orgFilterExc;
+        Object excResult = em.createNativeQuery(excSql).getSingleResult();
+        long excAmount = excResult != null ? ((Number) excResult).longValue() : 0L;
+        if (excAmount != 0L) {
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("commissionName", "예외처리");
+            m.put("firstCommission", excAmount);
+            m.put("maintenanceCommission", 0L);
+            m.put("total", excAmount);
+            result.add(m);
+        }
+
+        return result;
+    }
+
+    // ═══════════════════════════════════════════════════
+    // Policy Detail with Insurer Columns (수수료 명세 상세)
+    // ═══════════════════════════════════════════════════
+
+    /**
+     * 수수료 명세 상세 — Pay_증권번호별수수료 LEFT JOIN Pay_{보험사명} per-row data.
+     * txt 기준 44컬럼: 기본 정보(25) + 보험사별 수수료 상세 컬럼(동적) + 원장테이블명.
+     * 보험사별 테이블의 numeric 컬럼을 모두 포함 (효율성적, DGAP, 합계 등 포함).
+     */
+    @SuppressWarnings("unchecked")
+    public List<Map<String, Object>> findPolicyDetailWithCommissions(
+            String performanceMonth, String headquartersCode, String branchCode, String subBranchCode,
+            String partnerCompany) {
+
+        // 1) 보험사코드 → 보험사명 조회
+        String insurerNameSql = "SELECT LTRIM(RTRIM(STR_RELATION5)) FROM SY_HRCODE WITH (NOLOCK) "
+                + "WHERE CL_CODE = 'IS01' AND CD_CODE = :code AND CD_CODE <> '*'";
+        Object nameResult;
+        try {
+            nameResult = em.createNativeQuery(insurerNameSql)
+                    .setParameter("code", partnerCompany)
+                    .getSingleResult();
+        } catch (Exception e) {
+            log.warn("[POLICY-DETAIL] 보험사코드 {} → SY_HRCODE 조회 실패", partnerCompany);
+            nameResult = null;
+        }
+        if (nameResult == null) {
+            log.warn("[POLICY-DETAIL] 보험사코드 {} → 보험사명 매핑 없음, 기본 컬럼만 반환", partnerCompany);
+            return findPolicyDetailBaseOnly(performanceMonth, headquartersCode, branchCode, subBranchCode, partnerCompany);
+        }
+        String insurerName = nameResult.toString();
+        String payTableName = "Pay_" + insurerName;
+
+        // 2) Pay_{보험사명} ALL numeric columns (효율성적/DGAP/합계/지급용 포함 — 수수료 명세 상세는 전부 표시)
+        String colSql = "SELECT a.name FROM sys.columns a JOIN sysobjects b ON a.object_id = b.id "
+                + "WHERE a.user_type_id = 108 AND b.name = '" + payTableName.replace("'", "''") + "' "
+                + "AND a.name NOT IN (N'보험료',N'환산보험료',N'일련번호') "
+                + "ORDER BY a.column_id";
+        List<String> numericCols;
+        try {
+            numericCols = ((List<Object>) em.createNativeQuery(colSql).getResultList())
+                    .stream().map(Object::toString).toList();
+        } catch (Exception e) {
+            log.warn("[POLICY-DETAIL] {} 테이블 컬럼 조회 실패: {}", payTableName, e.getMessage());
+            numericCols = List.of();
+        }
+        log.info("[POLICY-DETAIL] {} numeric columns: {}", payTableName, numericCols);
+
+        // 3) Org filter
+        StringBuilder orgFilter = new StringBuilder();
+        if (headquartersCode != null && !headquartersCode.isBlank()) {
+            orgFilter.append("AND t.본부코드 LIKE '").append(headquartersCode.replace("'", "''")).append("%' AND t.본부코드 <> '' ");
+        }
+        if (branchCode != null && !branchCode.isBlank()) {
+            orgFilter.append("AND t.지사코드 LIKE '").append(branchCode.replace("'", "''")).append("%' ");
+        }
+        if (subBranchCode != null && !subBranchCode.isBlank()) {
+            orgFilter.append("AND t.지점코드 LIKE '").append(subBranchCode.replace("'", "''")).append("%' ");
+        }
+
+        // 4) Build per-row SELECT: 기본 25컬럼 + 동적 수수료 컬럼
+        StringBuilder sql = new StringBuilder();
+        sql.append("SELECT t.사원코드, t.지사코드, t.지점코드, t.업적년월, t.증권번호, t.계약코드, ");
+        sql.append("t.납입회차, t.상태, t.월초구분, t.상세구분, t.조직명, t.모집사원, t.수금사원, ");
+        sql.append("t.계약일자, t.계약자명, t.납입방법, t.상품명, t.보종, t.보험료, t.환산보험료, ");
+        sql.append("t.최종납입일, t.구분, t.비고, t.등록자, t.시스템일자");
+        for (String col : numericCols) {
+            sql.append(", ISNULL(b.[").append(col).append("],0)");
+        }
+        sql.append(" FROM Pay_증권번호별수수료 t WITH (NOLOCK) ");
+        if (!numericCols.isEmpty()) {
+            sql.append("LEFT JOIN [").append(payTableName.replace("'", "''")).append("] b WITH (NOLOCK) ");
+            sql.append("ON t.증권번호 = b.증권번호 AND t.업적년월 = b.업적년월 AND t.납입회차 = b.일련번호 ");
+        }
+        sql.append("WHERE t.업적년월 = '").append(performanceMonth.replace("'", "''")).append("' ");
+        sql.append("AND t.제휴사 = '").append(partnerCompany.replace("'", "''")).append("' ");
+        sql.append(orgFilter);
+        sql.append("ORDER BY t.사원코드, t.증권번호");
 
         List<Object[]> rows = em.createNativeQuery(sql.toString()).getResultList();
-        List<Map<String, Object>> result = new ArrayList<>();
+        int baseCols = 25;
+        List<Map<String, Object>> result = new ArrayList<>(rows.size());
+
         for (Object[] row : rows) {
             Map<String, Object> m = new LinkedHashMap<>();
-            m.put("commissionName", row[0] != null ? row[0].toString() : "");
-            long first = row[1] != null ? ((Number) row[1]).longValue() : 0L;
-            long maint = row[2] != null ? ((Number) row[2]).longValue() : 0L;
-            m.put("firstCommission", first);
-            m.put("maintenanceCommission", maint);
-            m.put("total", first + maint);
+            m.put("employeeCode", str(row[0]));
+            m.put("branchCode", str(row[1]));
+            m.put("subBranchCode", str(row[2]));
+            m.put("performanceMonth", str(row[3]));
+            m.put("policyNumber", str(row[4]));
+            m.put("contractCode", str(row[5]));
+            m.put("paymentInstallment", row[6]);
+            m.put("status", str(row[7]));
+            m.put("monthStartType", str(row[8]));
+            m.put("detailType", str(row[9]));
+            m.put("organizationName", str(row[10]));
+            m.put("recruitEmployee", str(row[11]));
+            m.put("collectionEmployee", str(row[12]));
+            m.put("contractDate", str(row[13]));
+            m.put("contractorName", str(row[14]));
+            m.put("paymentMethod", str(row[15]));
+            m.put("productName", str(row[16]));
+            m.put("insuranceType", str(row[17]));
+            m.put("premium", numLong(row[18]));
+            m.put("convertedPremium", numLong(row[19]));
+            m.put("lastPaymentDate", str(row[20]));
+            m.put("category", str(row[21]));
+            m.put("remarks", str(row[22]));
+            m.put("registrar", str(row[23]));
+            m.put("systemDate", row[24] != null ? row[24].toString() : "");
+            // 동적 수수료 컬럼 (Korean key names from DB)
+            for (int i = 0; i < numericCols.size(); i++) {
+                m.put(numericCols.get(i), numLong(row[baseCols + i]));
+            }
+            m.put("detailCategory", str(row[9])); // 상세구분 = 초회구분과 동일 필드
+            m.put("ledgerTableName", payTableName);
+            result.add(m);
+        }
+        log.info("[POLICY-DETAIL] {} {} 건 조회", payTableName, result.size());
+        return result;
+    }
+
+    /** 보험사명 매핑 실패 시 Pay_증권번호별수수료 기본 컬럼만 반환 */
+    private List<Map<String, Object>> findPolicyDetailBaseOnly(
+            String performanceMonth, String headquartersCode, String branchCode, String subBranchCode,
+            String partnerCompany) {
+        StringBuilder orgFilter = new StringBuilder();
+        if (headquartersCode != null && !headquartersCode.isBlank())
+            orgFilter.append("AND 본부코드 LIKE '").append(headquartersCode.replace("'", "''")).append("%' AND 본부코드 <> '' ");
+        if (branchCode != null && !branchCode.isBlank())
+            orgFilter.append("AND 지사코드 LIKE '").append(branchCode.replace("'", "''")).append("%' ");
+        if (subBranchCode != null && !subBranchCode.isBlank())
+            orgFilter.append("AND 지점코드 LIKE '").append(subBranchCode.replace("'", "''")).append("%' ");
+
+        String sql = "SELECT 사원코드, 지사코드, 지점코드, 업적년월, 증권번호, 계약코드, "
+                + "납입회차, 상태, 월초구분, 상세구분, 조직명, 모집사원, 수금사원, "
+                + "계약일자, 계약자명, 납입방법, 상품명, 보종, 보험료, 환산보험료, "
+                + "최종납입일, 구분, 비고, 등록자, 시스템일자 "
+                + "FROM Pay_증권번호별수수료 WITH (NOLOCK) "
+                + "WHERE 업적년월 = '" + performanceMonth.replace("'", "''") + "' "
+                + "AND 제휴사 = '" + partnerCompany.replace("'", "''") + "' "
+                + orgFilter
+                + "ORDER BY 사원코드, 증권번호";
+        @SuppressWarnings("unchecked")
+        List<Object[]> rows = em.createNativeQuery(sql).getResultList();
+        List<Map<String, Object>> result = new ArrayList<>(rows.size());
+        for (Object[] row : rows) {
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("employeeCode", str(row[0])); m.put("branchCode", str(row[1]));
+            m.put("subBranchCode", str(row[2])); m.put("performanceMonth", str(row[3]));
+            m.put("policyNumber", str(row[4])); m.put("contractCode", str(row[5]));
+            m.put("paymentInstallment", row[6]); m.put("status", str(row[7]));
+            m.put("monthStartType", str(row[8])); m.put("detailType", str(row[9]));
+            m.put("organizationName", str(row[10])); m.put("recruitEmployee", str(row[11]));
+            m.put("collectionEmployee", str(row[12])); m.put("contractDate", str(row[13]));
+            m.put("contractorName", str(row[14])); m.put("paymentMethod", str(row[15]));
+            m.put("productName", str(row[16])); m.put("insuranceType", str(row[17]));
+            m.put("premium", numLong(row[18])); m.put("convertedPremium", numLong(row[19]));
+            m.put("lastPaymentDate", str(row[20])); m.put("category", str(row[21]));
+            m.put("remarks", str(row[22])); m.put("registrar", str(row[23]));
+            m.put("systemDate", row[24] != null ? row[24].toString() : "");
+            m.put("detailCategory", str(row[9])); m.put("ledgerTableName", "");
             result.add(m);
         }
         return result;
     }
+
+    private String str(Object o) { return o != null ? o.toString().trim() : ""; }
+    private long numLong(Object o) { return o != null ? ((Number) o).longValue() : 0L; }
 
     // ═══════════════════════════════════════════════════
     // Other tables — 3 public methods (unchanged)
