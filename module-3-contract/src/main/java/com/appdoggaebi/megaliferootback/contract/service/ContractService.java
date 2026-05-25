@@ -1063,9 +1063,19 @@ public class ContractService {
             for (Dto1_CommissionShareHolder dto : dtoList) {
                 dto.setEmployeeName(empNameMap.getOrDefault(dto.getEmployeeCode(), ""));
                 dto.setInsuranceCompanyName(getInsuranceCompanyName(insuranceNameMap, dto.getInsuranceCompanyCode()));
-                String directStore = empDirectStoreMap.get(dto.getEmployeeCode());
-                if (directStore != null) {
-                    dto.setBusinessUnitName(storeNameMap.getOrDefault(directStore, ""));
+                // 조직계층 (마감 사원마스터 캐시)
+                SyClosingEmployeeMaster ce = closingDataCacheService.getEmployee(dto.getEmployeeCode());
+                if (ce != null) {
+                    dto.setBusinessUnitName(ce.getBusinessUnitName());
+                    dto.setHeadquartersName(ce.getHeadquartersName());
+                    dto.setSubBranchName(ce.getSubBranchName());
+                    dto.setCenterName(ce.getName());
+                    dto.setTeamName(ce.getTeamName());
+                } else {
+                    String directStore = empDirectStoreMap.get(dto.getEmployeeCode());
+                    if (directStore != null) {
+                        dto.setBusinessUnitName(storeNameMap.getOrDefault(directStore, ""));
+                    }
                 }
             }
             long t5 = System.currentTimeMillis();

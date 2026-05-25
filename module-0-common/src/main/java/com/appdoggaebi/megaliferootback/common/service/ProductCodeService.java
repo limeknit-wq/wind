@@ -3,6 +3,7 @@ package com.appdoggaebi.megaliferootback.common.service;
 import com.appdoggaebi.megaliferootback.common.domain.dto.DtoProductCode;
 import com.appdoggaebi.megaliferootback.common.domain.entity.ProductCode;
 import com.appdoggaebi.megaliferootback.common.domain.response.ResponseProductCodePage;
+import com.appdoggaebi.megaliferootback.common.repository.ProductCodeQdslRepository;
 import com.appdoggaebi.megaliferootback.common.repository.ProductCodeRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -18,11 +19,14 @@ import java.util.List;
 public class ProductCodeService {
 
     private final ProductCodeRepository productCodeRepository;
+    private final ProductCodeQdslRepository productCodeQdslRepository;
 
-    public ResponseProductCodePage searchResponse(String partnerCompanyCode, String productName) {
+    public ResponseProductCodePage searchResponse(String partnerCompanyCode, String productName,
+                                                   String partnerProductCode, boolean recentOnly) {
         ResponseProductCodePage response = new ResponseProductCodePage();
         try {
-            List<DtoProductCode> dtos = search(partnerCompanyCode, productName)
+            List<DtoProductCode> dtos = productCodeQdslRepository
+                    .search(partnerCompanyCode, productName, partnerProductCode, recentOnly)
                     .stream().map(DtoProductCode::new).toList();
             response.setResult(true);
             response.setMessage("조회 성공");
@@ -39,24 +43,16 @@ public class ProductCodeService {
         return response;
     }
 
+    /** 하위 호환용 */
+    public ResponseProductCodePage searchResponse(String partnerCompanyCode, String productName) {
+        return searchResponse(partnerCompanyCode, productName, null, false);
+    }
+
     public List<ProductCode> findAll() {
         return productCodeRepository.findAll();
     }
 
     public List<ProductCode> findByPartnerCompanyCode(String partnerCompanyCode) {
         return productCodeRepository.findByPartnerCompanyCode(partnerCompanyCode);
-    }
-
-    public List<ProductCode> search(String partnerCompanyCode, String productName) {
-        if (partnerCompanyCode != null && productName != null) {
-            return productCodeRepository.findByPartnerCompanyCodeAndProductNameContaining(partnerCompanyCode, productName);
-        }
-        if (partnerCompanyCode != null) {
-            return productCodeRepository.findByPartnerCompanyCode(partnerCompanyCode);
-        }
-        if (productName != null) {
-            return productCodeRepository.findByProductNameContaining(productName);
-        }
-        return productCodeRepository.findAll();
     }
 }

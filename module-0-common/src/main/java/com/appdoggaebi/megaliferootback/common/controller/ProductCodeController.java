@@ -15,7 +15,9 @@ public class ProductCodeController {
     @GetMapping
     public ResponseProductCodePage getProducts(
             @RequestParam(required = false) String partnerCompanyCode,
-            @RequestParam(required = false) String productName) {
-        return productCodeService.searchResponse(partnerCompanyCode, productName);
+            @RequestParam(required = false) String productName,
+            @RequestParam(required = false) String partnerProductCode,
+            @RequestParam(required = false, defaultValue = "false") boolean recentOnly) {
+        return productCodeService.searchResponse(partnerCompanyCode, productName, partnerProductCode, recentOnly);
     }
 }

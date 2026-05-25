@@ -95,11 +95,12 @@ public class CommissionController {
             @RequestParam(required = false) String headquartersCode,
             @RequestParam(required = false) String branchCode,
             @RequestParam(required = false) String subBranchCode,
-            @RequestParam String partnerCompany) {
+            @RequestParam String partnerCompany,
+            @RequestParam(required = false) String firstMaintType) {
         Map<String, Object> response = new LinkedHashMap<>();
         try {
             List<Map<String, Object>> rows = transferFundSummaryRepository.findPolicyDetailWithCommissions(
-                    performanceMonth, headquartersCode, branchCode, subBranchCode, partnerCompany);
+                    performanceMonth, headquartersCode, branchCode, subBranchCode, partnerCompany, firstMaintType);
             // enrich: employeeCode → employeeName, branchCode/subBranchCode → storeName
             var empMap = closingDataCacheService.getEmployeeMap();
             var storeNameMap = closingDataCacheService.getStoreNameMap();

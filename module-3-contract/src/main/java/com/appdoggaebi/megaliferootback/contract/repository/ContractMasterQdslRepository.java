@@ -242,10 +242,13 @@ public class ContractMasterQdslRepository {
         return (val != null && !val.isBlank()) ? contractMaster.collectionEmployeeCode.eq(val) : null;
     }
 
-    /** 계약구분 eq + OR isNull (MegaNet 패턴: 장기 조회 시 NULL 포함) */
+    /** 계약구분: 장기 조회 시 NULL 포함, 일반 조회 시 정확히 '일반'만 */
     private BooleanExpression checkContractType(String val) {
         if (val == null || val.isBlank()) return null;
-        return contractMaster.contractType.eq(val).or(contractMaster.contractType.isNull());
+        if ("장기".equals(val)) {
+            return contractMaster.contractType.eq(val).or(contractMaster.contractType.isNull());
+        }
+        return contractMaster.contractType.eq(val);
     }
 
     /** 생손보구분: "life"->'생%', "nonlife"->'손%', else->eq */

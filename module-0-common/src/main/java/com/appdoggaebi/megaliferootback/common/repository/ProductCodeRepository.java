@@ -14,4 +14,8 @@ public interface ProductCodeRepository extends JpaRepository<ProductCode, Produc
     List<ProductCode> findByProductNameContaining(String productName);
 
     List<ProductCode> findByPartnerCompanyCodeAndProductNameContaining(String partnerCompanyCode, String productName);
+
+    List<ProductCode> findByPartnerProductCodeContaining(String partnerProductCode);
+
+    List<ProductCode> findByPartnerCompanyCodeAndPartnerProductCodeContaining(String partnerCompanyCode, String partnerProductCode);
 }

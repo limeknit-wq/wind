@@ -191,6 +191,7 @@ public class Dto0_ContractMasterGa {
         this.RegisterDate = entity.getRegisterDate();
 
         // 월납화보험료 계산: paidPremium / 납입주기계수
+        // MegaNet 기준: 일시납은 120(10년)으로 나눔 (월단위 환산)
         if (this.paidPremium != null && this.paidPremium > 0) {
             int divisor = 1; // 기본값: 월납
             if (this.paymentMethod != null) {
@@ -200,11 +201,11 @@ public class Dto0_ContractMasterGa {
                     case "3월납", "3개월납" -> 3;
                     case "6월납", "6개월납" -> 6;
                     case "연납", "년납" -> 12;
-                    case "일시납" -> 0;
+                    case "일시납" -> 120;
                     default -> 1; // 알 수 없는 납입방법은 월납으로 처리
                 };
             }
-            this.monthlyConvertedPremium = divisor > 0 ? (long) this.paidPremium / divisor : 0L;
+            this.monthlyConvertedPremium = (long) this.paidPremium / divisor;
         }
     }
 }

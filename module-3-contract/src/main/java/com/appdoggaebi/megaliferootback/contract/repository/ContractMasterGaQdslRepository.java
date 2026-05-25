@@ -137,11 +137,14 @@ public class ContractMasterGaQdslRepository {
 
     private BooleanExpression checkContractType(String val) {
         if (val == null || val.isBlank()) return null;
-        // SP P_통계_보험사별실적: 장기 조회 시 DELETE WHERE 계약구분 IN ('자동차','일반') → 빈값은 삭제 안 함
-        // 따라서 장기 = eq('장기') OR eq('') OR isNull
-        return contractMasterGa.contractType.eq(val)
-                .or(contractMasterGa.contractType.isNull())
-                .or(contractMasterGa.contractType.eq(""));
+        // SP: 장기 조회 시 계약구분=NULL/빈값도 장기로 포함 (DELETE WHERE 계약구분 IN ('자동차','일반'))
+        // 일반 조회 시에는 정확히 '일반'만 매칭
+        if ("장기".equals(val)) {
+            return contractMasterGa.contractType.eq(val)
+                    .or(contractMasterGa.contractType.isNull())
+                    .or(contractMasterGa.contractType.eq(""));
+        }
+        return contractMasterGa.contractType.eq(val);
     }
 
     /** 생손보구분: "life"->'생%', "nonlife"->'손%' (보종코드 = 생CI, 생변저, 손연 등) */
