@@ -14,6 +14,9 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 
+import com.querydsl.core.Tuple;
+
+import static com.appdoggaebi.megaliferootback.contract.domain.entity.QContractMaster.contractMaster;
 import static com.appdoggaebi.megaliferootback.contract.domain.entity.QContractSGMaster.contractSGMaster;
 import static com.appdoggaebi.megaliferootback.system.domain.entity.QSyClosingEmployeeMaster.syClosingEmployeeMaster;
 
@@ -34,13 +37,13 @@ public class ContractSGMasterQdslRepository {
     // ── Search Methods ──
 
     /**
-     * 수금마스터 전체 조회 (수금계약조회용) — null 파라미터는 조건에서 제외
-     * 조직필터: orgStoreCodes(BFS 하위 점포코드) + latestMonth → DB 서브쿼리 1회
+     * SP P_CollectionList_수금리스트 재현 — 수금마스터 INNER JOIN 계약마스터 (DB 1회)
+     * enrichment 불필요: 상품명, 피보험자명, 모집사원코드 등을 JOIN으로 직접 가져옴
      */
-    public List<ContractSGMaster> search(
+    public List<Tuple> search(
             String dateFrom, String dateTo,
             String insuranceCompanyCode, String policyNumber,
-            String contractStatus, String contractorName,
+            String contractStatus, String contractorName, String insuredName,
             String insuranceTypeCode,
             String recruitEmployeeCode, String collectionEmployeeCode,
             Collection<String> orgStoreCodes, String latestMonth,
@@ -59,13 +62,16 @@ public class ContractSGMasterQdslRepository {
                 .and(checkCollectionEmployeeCode(collectionEmployeeCode))
                 .and(checkLastPaymentMonth(lastPaymentMonth));
 
-        // 조직 필터: SP P_CollectionList_수금리스트 기준
-        // @관리구분='O'(모집사원) → 모집인사번(colUnnamed3) 기준
-        // 그 외(수금사원, 기본값) → 수금인사번(colUnnamed4) 기준
+        // 피보험자명 필터 — SP: G.주피보험자명 LIKE @피보험자명
+        if (insuredName != null && !insuredName.isBlank()) {
+            base.and(contractMaster.insuredName.contains(insuredName));
+        }
+
+        // 조직필터: SP의 F_ORG_TopDown → 수금/모집 직상점포 기준
         if (orgStoreCodes != null && !orgStoreCodes.isEmpty()) {
             var empCodePath = "O".equals(managementMode)
-                    ? contractSGMaster.colUnnamed3   // 모집인사번
-                    : contractSGMaster.colUnnamed4;  // 수금인사번 (기본)
+                    ? contractSGMaster.colUnnamed3
+                    : contractSGMaster.colUnnamed4;
             base.and(empCodePath.in(
                     JPAExpressions.select(syClosingEmployeeMaster.employeeCode)
                             .from(syClosingEmployeeMaster)
@@ -74,11 +80,48 @@ public class ContractSGMasterQdslRepository {
             ));
         }
 
-        List<ContractSGMaster> result = queryFactory
-                .selectFrom(contractSGMaster)
+        List<Tuple> result = queryFactory
+                .select(
+                        // 수금마스터 컬럼
+                        contractSGMaster.colUnnamed,           // 0: 최종월도
+                        contractSGMaster.paymentInstallment,   // 1: 납입회차
+                        contractSGMaster.insuranceCompanyCode, // 2: 보험사코드
+                        contractSGMaster.policyNumber,         // 3: 증권번호
+                        contractSGMaster.contractorName,       // 4: 계약자명(수금)
+                        contractSGMaster.premium,              // 5: 보험료
+                        contractSGMaster.depositPremium,       // 6: 입금보험료
+                        contractSGMaster.colUnnamed2,          // 7: 최종입금일
+                        contractSGMaster.contractDate,         // 8: 계약일자(수금)
+                        contractSGMaster.contractStatus,       // 9: 계약상태(수금)
+                        contractSGMaster.Status,               // 10: 수금상태
+                        contractSGMaster.collectionMethod,     // 11: 수금방법
+                        contractSGMaster.transferDate,         // 12: 이체일자
+                        contractSGMaster.colUnnamed4,          // 13: 수금인사번
+                        contractSGMaster.EmployeeName2,        // 14: 수금사원명(수금)
+                        contractSGMaster.Agent2,               // 15: 수금사용인코드
+                        contractSGMaster.colUnnamed3,          // 16: 모집인사번
+                        contractSGMaster.EmployeeName,         // 17: 모집사원명(수금)
+                        contractSGMaster.DateValue,            // 18: 수금반영일자
+                        contractSGMaster.modifyDate,           // 19: 수정일자
+                        // 계약마스터 JOIN 컬럼
+                        contractMaster.insuredName,            // 20: 피보험자명
+                        contractMaster.productName,            // 21: 상품명
+                        contractMaster.contractorName,         // 22: 계약자명(계약)
+                        contractMaster.contractDate,           // 23: 계약일자(계약)
+                        contractMaster.contractStatus,         // 24: 계약상태(계약)
+                        contractMaster.recruitEmployeeCode,    // 25: 모집사원코드(계약)
+                        contractMaster.collectionEmployeeCode, // 26: 수금사원코드(계약)
+                        contractMaster.paymentCycle,           // 27: 납입주기(계약)
+                        contractMaster.transferDate             // 28: 이체일(계약)
+                )
+                .from(contractSGMaster)
+                .innerJoin(contractMaster)
+                    .on(contractSGMaster.insuranceCompanyCode.eq(contractMaster.insuranceCompanyCode)
+                        .and(contractSGMaster.policyNumber.eq(contractMaster.policyNumber)))
                 .where(base)
                 .fetch();
-        log.info("[PERF-SG-QDsl] search(서브쿼리): {}ms, 점포{}개, {}건",
+
+        log.info("[PERF-SG-QDsl] searchWithJoin: {}ms, 점포{}개, {}건",
                 System.currentTimeMillis() - t0,
                 orgStoreCodes != null ? orgStoreCodes.size() : 0,
                 result.size());

@@ -101,20 +101,17 @@ public class CollectionService {
                 }
             }
 
-            // QueryDSL 기반 수금마스터 조회 (서브쿼리 방식)
-            // SP P_CollectionList_수금리스트: @관리구분='O'→모집조직, 그 외→수금조직 기준 필터
-            List<ContractSGMaster> sgResults = contractSGMasterQdslRepository.search(
+            // SP P_CollectionList_수금리스트: 수금마스터 INNER JOIN 계약마스터 (DB 1회)
+            List<com.querydsl.core.Tuple> joinResults = contractSGMasterQdslRepository.search(
                     dateFrom, dateTo,
                     insuranceCompanyCode, policyNumber,
-                    contractStatus, contractorName,
+                    contractStatus, contractorName, insuredName,
                     insuranceTypeCode,
                     recruitEmployeeCode, collectionEmployeeCode,
                     orgStoreCodes, latestMonth,
                     normalizedMonth, managementMode);
 
-            // MegaNet SP(P_CollectionList_수금리스트)는 수금마스터만 조회 (UNION 없음)
-            return buildCollectionResponse(response, sgResults, Collections.emptyList(),
-                    lastPaymentMonth, insuredName);
+            return buildCollectionResponseFromJoin(response, joinResults, lastPaymentMonth);
         } catch (Exception e) {
             log.error("수금계약조회 실패", e);
             response.setResult(false);
@@ -308,6 +305,87 @@ public class CollectionService {
         response.setCurrentPage(0);
         return response;
     }
+
+    /**
+     * JOIN 결과 기반 응답 생성 — enrichment 불필요 (DB에서 한 방 JOIN)
+     * Tuple 인덱스: 0~19=수금마스터, 20~28=계약마스터
+     */
+    private ResponseCollectionInfoPage buildCollectionResponseFromJoin(
+            ResponseCollectionInfoPage response,
+            List<com.querydsl.core.Tuple> rows,
+            String lastPaymentMonth) {
+
+        Map<String, String> insuranceNameMap = insuranceNameCache;
+
+        // 사원코드 수집 → 인메모리 캐시로 이름/조직 조회 (DB 0회)
+        Set<String> empCodes = new HashSet<>();
+        for (var row : rows) {
+            String coll = row.get(13, String.class);
+            String rec = row.get(16, String.class);
+            String cmRec = row.get(25, String.class);
+            if (coll != null) empCodes.add(coll.trim());
+            if (rec != null) empCodes.add(rec.trim());
+            if (cmRec != null) empCodes.add(cmRec.trim());
+        }
+
+        List<Map<String, Object>> dtoList = new ArrayList<>();
+        for (var row : rows) {
+            String insCode = str(row.get(2, String.class));
+            String polNum = str(row.get(3, String.class));
+
+            Map<String, Object> dto = new LinkedHashMap<>();
+            dto.put("lastPaymentMonth", formatMonth(row.get(0, String.class)));
+            dto.put("lastPaymentInstallment", row.get(1, Object.class));
+            dto.put("insuranceCompanyCode", insCode);
+            dto.put("insuranceCompanyName", insuranceNameMap.getOrDefault(insCode, ""));
+            dto.put("policyNumber", polNum);
+            dto.put("contractorName", firstNonEmpty(row.get(4, String.class), row.get(22, String.class)));
+            dto.put("insuredName", str(row.get(20, String.class)));
+            dto.put("productName", str(row.get(21, String.class)));
+            dto.put("premium", row.get(5, Object.class));
+            dto.put("depositPremium", row.get(6, Object.class));
+            dto.put("lastDepositDate", str(row.get(7, String.class)));
+            dto.put("contractDate", firstNonEmpty(row.get(8, String.class), row.get(23, String.class)));
+            dto.put("contractStatus", firstNonEmpty(row.get(9, String.class), row.get(24, String.class)));
+            dto.put("collectionStatus", str(row.get(10, String.class)));
+            dto.put("collectionMethod", firstNonEmpty(row.get(11, String.class), row.get(27, String.class)));
+            dto.put("transferDate", str(row.get(12, String.class)));
+
+            // 수금사원
+            String collEmpCode = str(row.get(13, String.class));
+            SyClosingEmployeeMaster collClosing = closingDataCacheService.getEmployee(collEmpCode);
+            dto.put("collectionEmployeeNumber", collEmpCode);
+            dto.put("collectionEmployeeName", firstNonEmpty(
+                    row.get(14, String.class), collClosing != null ? collClosing.getEmployeeName() : null));
+            dto.put("collectionBelonging", collClosing != null ? collClosing.getHeadquartersName() : "");
+            dto.put("collectionTeam", collClosing != null ? collClosing.getSubBranchName() : "");
+            dto.put("collectionFpCode", str(row.get(15, String.class)));
+
+            // 모집사원
+            String recEmpCode = firstNonEmpty(row.get(16, String.class), row.get(25, String.class));
+            SyClosingEmployeeMaster recClosing = closingDataCacheService.getEmployee(recEmpCode);
+            dto.put("recruitEmployeeNumber", recEmpCode);
+            dto.put("recruitEmployeeName", firstNonEmpty(
+                    row.get(17, String.class), recClosing != null ? recClosing.getEmployeeName() : null));
+            dto.put("recruitBelonging", recClosing != null ? recClosing.getHeadquartersName() : "");
+
+            Object modDate = row.get(19, Object.class);
+            dto.put("lastWorkDate", modDate != null ? modDate.toString().substring(0, Math.min(10, modDate.toString().length())) : "");
+
+            dtoList.add(dto);
+        }
+
+        response.setResult(true);
+        response.setMessage("조회 성공");
+        response.setContent(dtoList);
+        response.setTotalElements((long) dtoList.size());
+        response.setTotalPages(1);
+        response.setSize(dtoList.size());
+        response.setCurrentPage(0);
+        return response;
+    }
+
+    private static String str(String s) { return s != null ? s.trim() : ""; }
 
     private String firstNonEmpty(String... values) {
         for (String v : values) {
