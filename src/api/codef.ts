@@ -12,11 +12,12 @@ const HEALTH_START_PATH = '/v1/fc/codef/health/start';
 const HEALTH_RESUME_PATH = '/v1/fc/codef/health/resume';
 const CONTRACT_START_PATH = '/v1/fc/codef/contract/start';
 const CONTRACT_RESUME_PATH = '/v1/fc/codef/contract/resume';
+const NHIS_BUNDLE_PROCESS_PATH = '/v1/fc/codef/nhis-bundle/process';
 
-async function callBackend<T>(path: string, body: unknown): Promise<T> {
+async function callBackend<T>(path: string, body: unknown, config?: { timeout?: number }): Promise<T> {
   // axios 인터셉터가 {result, content} 를 언래핑해서 content 만 data 에 담음.
   // CODEF 원본 응답은 content == { result: {...}, data: {...} } 형태.
-  const res = await apiClient.post<T>(path, body);
+  const res = await apiClient.post<T>(path, body, config);
   return res.data;
 }
 
@@ -343,4 +344,53 @@ export function resumeContractInfo(
   verify: ContractVerifyValue,
 ): Promise<ContractInfoResponse> {
   return callBackend<ContractInfoResponse>(CONTRACT_RESUME_PATH, { input, twoWay, verify });
+}
+
+// ──────────────────────────────────────────────────────────────────────────
+// NHIS 다건요청 — 한 번의 PASS 인증으로 진료/투약 + 건강검진 동시 조회
+// 백엔드: module-100-fc/CodefNhisBundleService (CODEF 다건요청 패턴 sequential 처리)
+// 한 endpoint(/process) 호출로 두 API 의 1차/2차 모두 처리하여 결과 반환.
+// 사용자 PASS 인증 대기 포함 응답 시간 대략 30~120초.
+// ──────────────────────────────────────────────────────────────────────────
+
+/** NHIS 다건요청 입력 — 공통 본인정보 + 각 API 옵션. */
+export interface NhisBundleAuthInput {
+  userName: string;
+  /** YYYYMMDD */
+  birthDate: string;
+  phoneNo: string;
+  telecom: Telecom;
+  loginTypeLevel: SimpleAuthProvider;
+  /** 진료/투약 조회 시작일 yyyyMMdd. 미입력 시 1년 전 (백엔드 default) */
+  treatmentStartDate?: string;
+  /** 진료/투약 조회 종료일 yyyyMMdd. 미입력 시 당일 (백엔드 default) */
+  treatmentEndDate?: string;
+  /** 건강검진 조회 시작연도 YYYY. 미입력 시 최근 10년 (백엔드 default) */
+  healthSearchStartYear?: string;
+  /** 건강검진 조회 종료연도 YYYY */
+  healthSearchEndYear?: string;
+}
+
+/**
+ * 다건요청 결과 — 2개 API 의 2차 응답(데이터) 묶음.
+ * CODEF 원본 응답({result, data}) 그대로. 한쪽 실패해도 다른 쪽은 응답 가능.
+ * (treatment 응답 정밀 타입은 보고서 매핑 단계에서 정의 예정 — 일단 unknown)
+ */
+export interface NhisBundleResponse {
+  id: string;
+  treatment: CodefResponse | null;
+  healthCheckup: CodefResponse<HealthCheckupData> | null;
+  errors?: Record<string, string> | null;
+}
+
+/**
+ * 한 번 호출로 두 API 처리.
+ * 가이드 흐름: A 1차 송신 → 0.5초 → B 1차 송신 → 사용자 PASS 인증 → A 1차 응답 → A 2차 → B 1차 응답 → B 2차 → 결과.
+ * 사용자 PASS 인증 대기 시간 포함 응답 30~120초.
+ *
+ * timeout 옵션: client.ts 의 axios 기본(180초) 보다 길게 잡음.
+ * 가이드의 추가인증 timeout 270초 < axios timeout 300초.
+ */
+export function processNhisBundle(input: NhisBundleAuthInput): Promise<NhisBundleResponse> {
+  return callBackend<NhisBundleResponse>(NHIS_BUNDLE_PROCESS_PATH, input, { timeout: 300_000 });
 }

@@ -6,7 +6,9 @@ import {
   SearchIcon,
   WriteIcon,
 } from '../../components/shared/icons';
-import { PlannerTopBar } from '../../components/fc';
+import { PlannerTopBar, FcSelect } from '../../components/fc';
+
+const MONTH_OPTIONS = ['2023년 10월', '2023년 09월', '2023년 08월'] as const;
 
 /* ── Types ────────────────────────────────────────────────── */
 type FilterTab = '전체' | '지급대기' | '정산완료';
@@ -165,6 +167,7 @@ export default function PlannerReport() {
   const [activeTab, setActiveTab] = useState<FilterTab>('전체');
   const [page] = useState(1);
   const [showGoalModal, setShowGoalModal] = useState(false);
+  const [monthFilter, setMonthFilter] = useState<string>(MONTH_OPTIONS[0]);
 
   const filteredRows = REPORT_ROWS.filter((r) => {
     const matchesSearch =
@@ -302,11 +305,12 @@ export default function PlannerReport() {
             </div>
 
             <div className="fcr-filter-month">
-              <select className="fcr-filter-select" defaultValue="2023년 10월" aria-label="월 선택">
-                <option>2023년 10월</option>
-                <option>2023년 09월</option>
-                <option>2023년 08월</option>
-              </select>
+              <FcSelect
+                className="fcr-filter-select"
+                value={monthFilter}
+                onChange={setMonthFilter}
+                options={[...MONTH_OPTIONS]}
+              />
               <span className="material-symbols-rounded fcr-filter-month-icon">calendar_month</span>
             </div>
 

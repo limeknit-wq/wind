@@ -65,6 +65,13 @@ apiClient.interceptors.response.use((response) => {
         currentPage: data.currentPage ?? 0,
       };
       if (data.details) transformed.details = data.details;
+      // 페이지 표준 키 외 추가 메타(예: statusCounts) 자동 전달
+      const reserved = new Set([
+        'result', 'message', 'content', 'totalElements', 'totalPages', 'currentPage', 'details',
+      ]);
+      for (const k of Object.keys(data)) {
+        if (!reserved.has(k)) transformed[k] = (data as any)[k];
+      }
       response.data = transformed;
     } else {
       response.data = data.content ?? [];

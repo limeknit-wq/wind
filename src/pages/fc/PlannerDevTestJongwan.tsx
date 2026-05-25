@@ -21,7 +21,7 @@ import {
   type ContractVerifyValue,
 } from '../../api/codef';
 import { pdf } from '@react-pdf/renderer';
-import { PlannerTopBar } from '../../components/fc';
+import { PlannerTopBar, FcSelect } from '../../components/fc';
 import ReportPreviewPanel from '../../components/fc/insurance_report/PreviewPanel';
 import Report from '../../components/fc/insurance_report/Report';
 import { loadFixtureFor, hasFixtures, AVAILABLE_FIXTURES } from '../../components/fc/insurance_report/loadFixtures';
@@ -443,12 +443,16 @@ export default function PlannerDevTestJongwan() {
                 placeholder="19910507" disabled={formDisabled} />
             </Field>
             <Field label="성별">
-              <select style={inputStyle} value={gender}
-                onChange={(e) => setGender(e.target.value as Gender)} disabled={formDisabled}>
-                <option value="">선택</option>
-                <option value="남">남</option>
-                <option value="여">여</option>
-              </select>
+              <FcSelect
+                value={gender}
+                onChange={(v) => setGender(v as Gender)}
+                options={[
+                  { value: '남', label: '남' },
+                  { value: '여', label: '여' },
+                ]}
+                placeholder="선택"
+                disabled={formDisabled}
+              />
             </Field>
             <Field label="휴대폰">
               <input style={inputStyle} value={phoneNo}
@@ -456,12 +460,12 @@ export default function PlannerDevTestJongwan() {
                 placeholder="01012345678" disabled={formDisabled} />
             </Field>
             <Field label="통신사">
-              <select style={inputStyle} value={telecom}
-                onChange={(e) => setTelecom(e.target.value as ContractTelecom)} disabled={formDisabled}>
-                {TELECOM_OPTIONS.map((o) => (
-                  <option key={o.value} value={o.value}>{o.label}</option>
-                ))}
-              </select>
+              <FcSelect
+                value={telecom}
+                onChange={(v) => setTelecom(v as ContractTelecom)}
+                options={TELECOM_OPTIONS}
+                disabled={formDisabled}
+              />
             </Field>
           </div>
         </section>
@@ -471,12 +475,12 @@ export default function PlannerDevTestJongwan() {
           <h2 style={sectionTitleStyle}>① 건강검진 — 간편인증 제공처</h2>
           <div style={formGridStyle}>
             <Field label="제공처">
-              <select style={inputStyle} value={provider}
-                onChange={(e) => setProvider(e.target.value as SimpleAuthProvider)} disabled={formDisabled}>
-                {PROVIDER_OPTIONS.map((o) => (
-                  <option key={o.value} value={o.value}>{o.label}</option>
-                ))}
-              </select>
+              <FcSelect
+                value={provider}
+                onChange={(v) => setProvider(v as SimpleAuthProvider)}
+                options={PROVIDER_OPTIONS}
+                disabled={formDisabled}
+              />
             </Field>
           </div>
         </section>
@@ -497,12 +501,12 @@ export default function PlannerDevTestJongwan() {
                 onChange={(e) => setCreditPw(e.target.value)} placeholder="비밀번호 (9~20자)" disabled={formDisabled} />
             </Field>
             <Field label="본인인증 방식">
-              <select style={inputStyle} value={authMethod}
-                onChange={(e) => setAuthMethod(e.target.value as ContractAuthMethod)} disabled={formDisabled}>
-                {AUTH_METHOD_OPTIONS.map((o) => (
-                  <option key={o.value} value={o.value}>{o.label}</option>
-                ))}
-              </select>
+              <FcSelect
+                value={authMethod}
+                onChange={(v) => setAuthMethod(v as ContractAuthMethod)}
+                options={AUTH_METHOD_OPTIONS}
+                disabled={formDisabled}
+              />
             </Field>
           </div>
         </section>
