@@ -77,13 +77,22 @@ fc/
   - 보안: amount 변조 방지(prepare vs confirm 비교), orderId UNIQUE+비관적 락, Idempotency-Key=orderId
   - 라이브 전환: 운영은 SSM `/megalife/beta/toss/*` 값만 교체, 로컬은 `secrets-fc.yml` + `.env.local` 의 `VITE_TOSS_CLIENT_KEY` (코드 변경 0건)
   - 자세한 흐름/체크리스트: 메모리 `reference_fc_payment_pattern.md`
+- **고객관리** (`FcCustomer*`): CRUD + 접촉이력(multipart) + 즐겨찾기 + 엑셀(다운/업/양식) + AI 추천(Gemini batch)
+  - 격리키: 담당자코드 = JWT noEmp. 권한 없는 ID는 모두 404로 은닉
+  - 주소 등록 시 자동 geocode (위도/경도 + 지역 자동 추출). 엑셀 업로드 시 백엔드가 자체 호출, 실패 시 주소 자체 wipe
+  - AI 추천: 통합 엔드포인트 `POST /customers/ai-recommend` (force=false면 stale만, true면 강제). fail-cache로 무한 재호출 차단
+  - 엑셀 13컬럼 (상담예정일시 제외), DB유형 매칭 실패 → 기타db 폴백, 샘플 5건 자동 skip
+  - 자세한 컨벤션/엔드포인트/스키마: 메모리 `reference_fc_customer_domain.md`
 - **공통 인프라**:
   - `security/` — `@CurrentFcUser` 파라미터 어노테이션 + `FcUserContext`(noEmp, authority, isAdmin) + Resolver
-  - `common/FcApiResponse` — `{result, message, content, totalElements?, totalPages?, currentPage?}` 래퍼 (프론트 인터셉터가 언래핑)
-  - `common/FcS3CommonService` — keyPrefix로 도메인별 S3 분리(`notice/`, `inquiry/`)
+  - `common/FcApiResponse` — `{result, message, content, totalElements?, totalPages?, currentPage?, statusCounts?, ...}` 래퍼. 프론트 응답 인터셉터가 페이지 응답에서 표준 키 외 추가 메타(예: statusCounts)도 자동 전달
+  - `common/FcS3CommonService` — keyPrefix로 도메인별 S3 분리(`notice/`, `inquiry/`, `customer-contact/`, `customer-voice/`)
 - 엔드포인트 prefix: **`/api/v1/fc/*`** (당초 후보 `/api/v1/planner/*`는 채택 안 함)
 - multipart/S3/권한 함정 메모: `~/.claude/.../memory/reference_fc_multipart_s3.md` 필독
-- **운영 시크릿은 SSM Parameter Store(`/megalife/beta/*`)에 일원화** — CODEF/Gemini/Maps/Toss 모두 SSM. 로컬은 `secrets-fc.yml`(gitignored). 자세한 매핑: 메모리 `reference_ssm_secrets_management.md`
+- **운영 시크릿은 SSM Parameter Store(`/megalife/beta/*`)에 일원화** — CODEF/Gemini/Maps/Toss/Datasource 모두 SSM. 로컬은 `secrets-fc.yml`(gitignored)
+  - **JDBC URL 필수**: `sendStringParametersAsUnicode=false` (varchar 컬럼 인덱스·해시 매칭). 베타 SSM에도 적용 완료
+  - **JVM 옵션 필수** (베타 deploy.sh): `-Duser.timezone=Asia/Seoul` (EC2 OS는 UTC, JVM은 KST 강제)
+  - Gemini는 Tier 1 유료 키 사용 중 (Free tier 429 회피)
 
 ## 프론트 작업 시 (★ 백엔드 작업 중 프론트도 손대게 될 때 필독)
 - 프론트 프로젝트: `/Users/jongwan/Desktop/my_project/megalife-front`
