@@ -188,6 +188,7 @@ public class CommissionController {
     }
 
     // 지급상세내역(표준) → 1_payment/2_DetailStd
+    // SP P_수수료상세검색_표준: @퇴직자여부 Y=퇴직제외(기본), N=퇴직포함
     @GetMapping("/payment/detail")
     public ResponseCommissionDetailEmployeePage getPaymentDetail(
             @RequestParam(required = false) String performanceMonth,
@@ -199,11 +200,13 @@ public class CommissionController {
             @RequestParam(required = false) String insuranceTypeCode,
             @RequestParam(required = false) String insuranceCompanyCode,
             @RequestParam(required = false) String commissionType,
+            @RequestParam(required = false, defaultValue = "Y") String excludeRetired,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10000") int size) {
         return commissionPaymentService.findPaymentDetailResponse(
                 performanceMonth, performanceMonthTo, storeCode, employeeCode, policyNumber,
-                contractType, insuranceTypeCode, insuranceCompanyCode, commissionType, page, size);
+                contractType, insuranceTypeCode, insuranceCompanyCode, commissionType,
+                excludeRetired, page, size);
     }
 
     // 설계사별현황 → 1_payment/3_AgentStatus

@@ -2,16 +2,17 @@ package com.appdoggaebi.megaliferootback.commission.repository;
 
 import com.appdoggaebi.megaliferootback.commission.domain.entity.CommissionDetailEmployee;
 import com.querydsl.core.BooleanBuilder;
-import com.querydsl.core.Tuple;
 import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import jakarta.persistence.EntityManager;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
 
 import java.util.*;
 
 import static com.appdoggaebi.megaliferootback.commission.domain.entity.QCommissionDetailEmployee.commissionDetailEmployee;
 
+@Slf4j
 @Repository
 @org.springframework.transaction.annotation.Transactional(readOnly = true)
 public class CommissionDetailEmployeeQdslRepository {
@@ -27,8 +28,15 @@ public class CommissionDetailEmployeeQdslRepository {
     }
 
     /**
-     * 동적 필터 조합 조회 — 모든 조건을 DB 레벨에서 처리
+     * SP P_수수료상세검색_표준 기준 — GROUP BY 적용 native SQL
+     * <p>
+     * SP 핵심:
+     * 1) 수수료상세_사원에서 필터 적용 + GROUP BY(업적년월,사원코드,제휴사,증권번호,납입방법,회차,수수료구분,수금사원코드)
+     * 2) MAX(지급구분), MAX(환산보험료), SUM(지급액) 등으로 중복 합산
+     * 3) 예외처리/시책 제외, 사원코드 <> '000000'
+     * 4) 계약구분: 수수료명 기반 필터
      */
+    @SuppressWarnings("unchecked")
     public List<CommissionDetailEmployee> search(
             String performanceMonth,
             String performanceMonthTo,
@@ -40,29 +48,114 @@ public class CommissionDetailEmployeeQdslRepository {
             String commissionType,
             String contractType) {
 
-        BooleanBuilder builder = new BooleanBuilder()
-                .and(checkPerformanceMonthRange(performanceMonth, performanceMonthTo))
-                .and(checkStoreCode(storeCode))
-                .and(checkEmployeeCode(employeeCode))
-                .and(checkPolicyNumber(policyNumber))
-                .and(checkCommissionType(commissionType))
-                .and(checkContractType(contractType));
+        return searchGrouped(performanceMonth, performanceMonthTo, storeCode, null,
+                employeeCode, partnerCompany, insuranceTypeCode, policyNumber, commissionType, contractType);
+    }
 
-        // partnerCompany vs insuranceTypeCode (partnerCompany 우선)
-        if (partnerCompany != null && !partnerCompany.isEmpty()) {
-            builder.and(commissionDetailEmployee.partnerCompany.eq(partnerCompany));
-        } else if (insuranceTypeCode != null && !insuranceTypeCode.isEmpty()) {
-            if ("life".equals(insuranceTypeCode)) {
-                builder.and(commissionDetailEmployee.partnerCompany.startsWith("ISR1"));
-            } else if ("nonlife".equals(insuranceTypeCode)) {
-                builder.and(commissionDetailEmployee.partnerCompany.startsWith("ISR2"));
-            }
+    /**
+     * SP P_수수료상세검색_표준 — native SQL GROUP BY
+     * GROUP BY (업적년월,사원코드,제휴사,증권번호,납입방법,회차,수수료구분,수금사원코드)
+     * + MAX/SUM 집계 → Object[]로 받아 엔티티 builder 매핑
+     */
+    @SuppressWarnings("unchecked")
+    private List<CommissionDetailEmployee> searchGrouped(
+            String performanceMonth, String performanceMonthTo,
+            String storeCode, Collection<String> orgStoreCodes,
+            String employeeCode, String partnerCompany, String insuranceTypeCode,
+            String policyNumber, String commissionType, String contractType) {
+
+        StringBuilder sql = new StringBuilder();
+        sql.append("SELECT 업적년월,사원코드,제휴사,증권번호,납입방법,회차,수수료구분,수금사원코드,");
+        sql.append("MAX(지급구분),MAX(환산보험료),MAX(계약상태),");
+        sql.append("MAX(본부코드),MAX(지사코드),MAX(지점코드),MAX(센터코드),MAX(팀코드),");
+        sql.append("MAX(수수료명),MAX(상품종류),MAX(상품명),MAX(납입보험료),");
+        sql.append("MAX(지급율),SUM(지급액),MAX(기지급일),MAX(마감구분),");
+        sql.append("MAX(수수료구분명),MAX(계약자),MAX(계약일자),");
+        sql.append("MAX(수수료집계구분),MAX(기본지급율),MAX(비고),MAX(등록자),");
+        sql.append("MAX(상품보종),MAX(정산월초),MAX(적립구분)");
+        sql.append(" FROM 수수료상세_사원 WITH(NOLOCK)");
+        sql.append(" WHERE 사원코드<>'000000' AND 수수료구분 NOT IN('예외처리','시책')");
+
+        if (performanceMonth != null) {
+            if (performanceMonthTo != null && !performanceMonthTo.isEmpty())
+                sql.append(" AND 업적년월 BETWEEN '").append(esc(performanceMonth)).append("' AND '").append(esc(performanceMonthTo)).append("'");
+            else
+                sql.append(" AND 업적년월='").append(esc(performanceMonth)).append("'");
         }
+        if (orgStoreCodes != null && !orgStoreCodes.isEmpty())
+            sql.append(" AND 본부코드 IN(").append(inClause(orgStoreCodes)).append(")");
+        else if (storeCode != null && !storeCode.isEmpty())
+            sql.append(" AND 본부코드='").append(esc(storeCode)).append("'");
+        if (employeeCode != null && !employeeCode.isEmpty())
+            sql.append(" AND 사원코드='").append(esc(employeeCode)).append("'");
+        if (policyNumber != null && !policyNumber.isEmpty())
+            sql.append(" AND 증권번호='").append(esc(policyNumber)).append("'");
+        if (partnerCompany != null && !partnerCompany.isEmpty())
+            sql.append(" AND 제휴사='").append(esc(partnerCompany)).append("'");
+        else if (insuranceTypeCode != null && !insuranceTypeCode.isEmpty()) {
+            if ("life".equals(insuranceTypeCode) || "생보".equals(insuranceTypeCode))
+                sql.append(" AND 제휴사 LIKE 'ISR1%'");
+            else if ("nonlife".equals(insuranceTypeCode) || "손보".equals(insuranceTypeCode))
+                sql.append(" AND 제휴사 LIKE 'ISR2%'");
+        }
+        if (commissionType != null && !commissionType.isEmpty())
+            sql.append(" AND 수수료구분='").append(esc(commissionType)).append("'");
+        if ("신계약".equals(contractType))
+            sql.append(" AND 수수료명 IN('초회수수료','모집수수료','선지급수수료')");
+        else if ("비례".equals(contractType))
+            sql.append(" AND 수수료명 NOT IN('초회수수료','모집수수료','선지급수수료')");
 
-        return queryFactory.selectFrom(commissionDetailEmployee)
-                .where(builder)
+        sql.append(" GROUP BY 업적년월,사원코드,제휴사,증권번호,납입방법,회차,수수료구분,수금사원코드");
+
+        long t0 = System.currentTimeMillis();
+        List<Object[]> rows = em.createNativeQuery(sql.toString())
                 .setHint("jakarta.persistence.query.timeout", QUERY_TIMEOUT_SECONDS * 1000)
-                .fetch();
+                .getResultList();
+
+        List<CommissionDetailEmployee> result = new ArrayList<>(rows.size());
+        for (Object[] r : rows) {
+            result.add(CommissionDetailEmployee.builder()
+                    .performanceMonth(str(r[0])).employeeCode(str(r[1]))
+                    .partnerCompany(str(r[2])).policyNumber(str(r[3]))
+                    .paymentMethod(str(r[4])).installment(intVal(r[5]))
+                    .commissionType(str(r[6])).collectionEmployeeCode(str(r[7]))
+                    .paymentType(str(r[8])).convertedPremium(longVal(r[9]))
+                    .contractStatus(str(r[10]))
+                    .headquartersCode(str(r[11])).branchCode(str(r[12]))
+                    .subBranchCode(str(r[13])).centerCode(str(r[14])).teamCode(str(r[15]))
+                    .commissionName(str(r[16])).productCategory(str(r[17]))
+                    .productName(str(r[18])).paidPremium(longVal(r[19]))
+                    .paymentRate(bigDec(r[20])).paymentAmount(longVal(r[21]))
+                    .previousPaymentDate(str(r[22])).closingType(str(r[23]))
+                    .commissionTypeName(str(r[24])).contractor(str(r[25]))
+                    .contractDate(str(r[26]))
+                    .commissionAggregationType(str(r[27])).basePaymentRate(bigDec(r[28]))
+                    .remarks(str(r[29])).registrar(str(r[30]))
+                    .productInsuranceType(str(r[31]))
+                    .settlementMonthPremium(longVal(r[32]))
+                    .accumulationType(str(r[33]))
+                    .build());
+        }
+        log.info("[PERF-DETAIL-STD] searchGrouped(native): {}ms, {}건", System.currentTimeMillis() - t0, result.size());
+        return result;
+    }
+
+    private static String str(Object o) { return o != null ? o.toString() : null; }
+    private static Long longVal(Object o) { return o != null ? ((Number) o).longValue() : null; }
+    private static Integer intVal(Object o) { return o != null ? ((Number) o).intValue() : null; }
+    private static java.math.BigDecimal bigDec(Object o) {
+        if (o == null) return null;
+        if (o instanceof java.math.BigDecimal) return (java.math.BigDecimal) o;
+        return new java.math.BigDecimal(o.toString());
+    }
+    private static String esc(String s) { return s != null ? s.replace("'", "''") : ""; }
+    private static String inClause(Collection<String> values) {
+        StringBuilder sb = new StringBuilder();
+        for (String v : values) {
+            if (sb.length() > 0) sb.append(",");
+            sb.append("'").append(esc(v)).append("'");
+        }
+        return sb.toString();
     }
 
     /**
@@ -94,33 +187,8 @@ public class CommissionDetailEmployeeQdslRepository {
             String partnerCompany, String insuranceTypeCode,
             String policyNumber, String commissionType, String contractType) {
 
-        BooleanBuilder builder = new BooleanBuilder()
-                .and(checkPerformanceMonthRange(performanceMonth, performanceMonthTo))
-                .and(checkEmployeeCode(employeeCode))
-                .and(checkPolicyNumber(policyNumber))
-                .and(checkCommissionType(commissionType))
-                .and(checkContractType(contractType));
-
-        // partnerCompany vs insuranceTypeCode (partnerCompany 우선)
-        if (partnerCompany != null && !partnerCompany.isEmpty()) {
-            builder.and(commissionDetailEmployee.partnerCompany.eq(partnerCompany));
-        } else if (insuranceTypeCode != null && !insuranceTypeCode.isEmpty()) {
-            if ("life".equals(insuranceTypeCode)) {
-                builder.and(commissionDetailEmployee.partnerCompany.startsWith("ISR1"));
-            } else if ("nonlife".equals(insuranceTypeCode)) {
-                builder.and(commissionDetailEmployee.partnerCompany.startsWith("ISR2"));
-            }
-        }
-
-        // 조직 필터: headquartersCode IN (BFS 하위 점포코드)
-        if (orgStoreCodes != null && !orgStoreCodes.isEmpty()) {
-            builder.and(commissionDetailEmployee.headquartersCode.in(orgStoreCodes));
-        }
-
-        return queryFactory.selectFrom(commissionDetailEmployee)
-                .where(builder)
-                .setHint("jakarta.persistence.query.timeout", QUERY_TIMEOUT_SECONDS * 1000)
-                .fetch();
+        return searchGrouped(performanceMonth, performanceMonthTo, null, orgStoreCodes,
+                employeeCode, partnerCompany, insuranceTypeCode, policyNumber, commissionType, contractType);
     }
 
     // ── 설계사별현황 enrichment: 사원별 수수료 집계 ──

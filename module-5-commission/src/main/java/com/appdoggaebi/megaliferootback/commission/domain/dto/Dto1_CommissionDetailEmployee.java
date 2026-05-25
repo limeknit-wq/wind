@@ -59,19 +59,22 @@ public class Dto1_CommissionDetailEmployee {
     private Long branchLeaderOvAmount;       // 관리자행(수수료명 contains '지점장').paymentAmount (지급액)
     private BigDecimal branchLeaderOvRate;   // 관리자행(수수료명 contains '지점장').paymentRate (지급율)
     private BigDecimal branchLeaderBaseRate; // 관리자행(수수료명 contains '지점장').basePaymentRate (기본지급율)
-    private String divisionLeaderCode;       // (미사용)
-    private String divisionLeaderName;       // (미사용)
-    private Long divisionLeaderOvAmount;     // (미사용)
-    private BigDecimal divisionLeaderOvRate; // (미사용)
-    private String headquartersLeaderCode;   // 관리자행(수수료명 contains '본부장').employeeCode
-    private String headquartersLeaderName;   // (미사용)
-    private Long headquartersLeaderOvAmount; // 관리자행(수수료명 contains '본부장').paymentAmount (지급액)
-    private BigDecimal headquartersLeaderOvRate; // 관리자행(수수료명 contains '본부장').paymentRate (지급율)
-    private BigDecimal headquartersLeaderBaseRate; // 관리자행(수수료명 contains '본부장').basePaymentRate (기본지급율)
-    private String recruiterCode;            // 관리자행(수수료명 contains '유치').employeeCode
-    private String recruiterName;            // (미사용)
-    private Long recruiterOvAmount;          // 관리자행(수수료명 contains '유치').paymentAmount (지급액)
-    private BigDecimal recruiterOvRate;      // 관리자행(수수료명 contains '유치').paymentRate (지급율)
+    private String divisionLeaderCode;       // SP 지사장OV: 지사장코드
+    private String divisionLeaderName;       // SP 지사장OV: 지사장명
+    private Long divisionLeaderOvAmount;     // SP 지사장OV: 지사장지급액
+    private BigDecimal divisionLeaderOvRate; // SP 지사장OV: 지사장지급율
+    private BigDecimal divisionLeaderBaseRate; // SP 지사장OV: 지사장규정지급율
+    private String headquartersLeaderCode;   // SP 본부장OV: 본부장코드
+    private String headquartersLeaderName;   // SP 본부장OV: 본부장명
+    private Long headquartersLeaderOvAmount; // SP 본부장OV: 본부장지급액
+    private BigDecimal headquartersLeaderOvRate; // SP 본부장OV: 본부장지급율
+    private BigDecimal headquartersLeaderBaseRate; // SP 본부장OV: 본부장규정지급율
+    private String recruiterCode;            // SP 유치자OV: 유치자코드
+    private String recruiterName;            // SP 유치자OV: 유치자명
+    private Long recruiterOvAmount;          // SP 유치자OV: 유치자지급액
+    private BigDecimal recruiterOvRate;      // SP 유치자OV: 유치자지급율
+    private BigDecimal recruiterBaseRate;    // SP 유치자OV: 유치자규정지급율
+    private BigDecimal centerLeaderOvRate;   // SP 센터장OV: 센터장지급율
 
     // 모집사원 enrichment (SyClosingEmployeeMaster 기반)
     private String employeeName;             // 사원명 | SyClosingEmployeeMaster.employeeName
