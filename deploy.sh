@@ -11,12 +11,16 @@ SPRING_PROFILE="beta"
 # ──────────────────────────────────────────────────────────────────────
 
 PROJECT_ROOT="$(cd "$(dirname "$0")" && pwd)"
-if [ -d "/Users/kimkinam/Desktop/megalife/megalife-front" ]; then
+# 프론트 디렉토리 자동 탐지 — PROJECT_ROOT 형제(megalife-back/../megalife-front) 우선,
+# 없으면 알려진 절대 경로 후보들 시도
+if [ -d "${PROJECT_ROOT}/../megalife-front" ]; then
+  FRONT_ROOT="$(cd "${PROJECT_ROOT}/../megalife-front" && pwd)"
+elif [ -d "/Users/kimkinam/Desktop/megalife/megalife-front" ]; then
   FRONT_ROOT="/Users/kimkinam/Desktop/megalife/megalife-front"
 elif [ -d "/Users/kimkinam/Desktop/megalife/megalife_front" ]; then
   FRONT_ROOT="/Users/kimkinam/Desktop/megalife/megalife_front"
 else
-  echo "ERROR: 프론트 디렉토리를 찾을 수 없습니다 (megalife-front / megalife_front)"
+  echo "ERROR: 프론트 디렉토리를 찾을 수 없습니다"
   exit 1
 fi
 PEM_KEY="${PROJECT_ROOT}/beta-ec2-keypair.pem"
