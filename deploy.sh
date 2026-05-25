@@ -11,7 +11,14 @@ SPRING_PROFILE="beta"
 # ──────────────────────────────────────────────────────────────────────
 
 PROJECT_ROOT="$(cd "$(dirname "$0")" && pwd)"
-FRONT_ROOT="/Users/kimkinam/Desktop/megalife/megalife-front"
+if [ -d "/Users/kimkinam/Desktop/megalife/megalife-front" ]; then
+  FRONT_ROOT="/Users/kimkinam/Desktop/megalife/megalife-front"
+elif [ -d "/Users/kimkinam/Desktop/megalife/megalife_front" ]; then
+  FRONT_ROOT="/Users/kimkinam/Desktop/megalife/megalife_front"
+else
+  echo "ERROR: 프론트 디렉토리를 찾을 수 없습니다 (megalife-front / megalife_front)"
+  exit 1
+fi
 PEM_KEY="${PROJECT_ROOT}/beta-ec2-keypair.pem"
 JAR_PATH="${PROJECT_ROOT}/app/build/libs/${JAR_NAME}"
 
