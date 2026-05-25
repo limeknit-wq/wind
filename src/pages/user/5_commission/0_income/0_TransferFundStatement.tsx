@@ -26,15 +26,16 @@ const specTableColumns = [
   { key: 'commission', label: '수수료', width: 100, align: 'right' as const },
 ];
 
-// 보험사 급여 상세 컬럼 (스크린샷: 수수료명, 초회지급금액, 유지지급금액, 합계)
+// 보험사 급여 상세 컬럼 (txt: 수수료명, 초회지급액, 유지지급액, 합계)
 const insurerDetailColumns = [
   { key: 'commissionName', label: '수수료명', width: 150 },
-  { key: 'firstCommission', label: '초회지급금액', width: 120, align: 'right' as const },
-  { key: 'maintenanceCommission', label: '유지지급금액', width: 120, align: 'right' as const },
+  { key: 'firstCommission', label: '초회지급액', width: 120, align: 'right' as const },
+  { key: 'maintenanceCommission', label: '유지지급액', width: 120, align: 'right' as const },
   { key: 'total', label: '합계', width: 120, align: 'right' as const },
 ];
 
-// 수수료 명세 상세(증권별) 컬럼 (스크린샷 기준)
+// 수수료 명세 상세(증권별) 컬럼 — txt 기준 44컬럼
+// Pay_증권번호별수수료 기본 + Pay_{보험사명} 동적 수수료 컬럼
 const policyDetailColumns = [
   { key: 'employeeName', label: '사원명', width: 70 },
   { key: 'branchName', label: '지사명', width: 90 },
@@ -46,21 +47,44 @@ const policyDetailColumns = [
   { key: 'status', label: '상태', width: 50 },
   { key: 'monthStartType', label: '납입회차', width: 60 },
   { key: 'detailType', label: '초회구분', width: 60 },
-  { key: 'category', label: '조정명', width: 60 },
+  { key: 'organizationName', label: '조직명', width: 90 },
   { key: 'recruitEmployee', label: '모집사원', width: 80 },
   { key: 'collectionEmployee', label: '수금사원', width: 80 },
   { key: 'contractDate', label: '계약일자', width: 80 },
   { key: 'contractorName', label: '계약자명', width: 70 },
   { key: 'paymentMethod', label: '납입방법', width: 60 },
-  { key: 'productType', label: '상품종류', width: 70 },
-  { key: 'vehicleNumber', label: '차량번호', width: 80 },
+  { key: 'productName', label: '상품명', width: 100 },
+  { key: 'insuranceType', label: '보종', width: 50 },
   { key: 'premium', label: '보험료', width: 90, align: 'right' as const },
   { key: 'convertedPremium', label: '환산보험료', width: 90, align: 'right' as const },
-  { key: 'firstCommission', label: '초회수수료', width: 90, align: 'right' as const },
-  { key: 'maintenanceCommission', label: '유지수수료', width: 90, align: 'right' as const },
+  { key: '효율성적', label: '효율성적', width: 80, align: 'right' as const },
+  { key: 'DGAP', label: 'DGAP', width: 70, align: 'right' as const },
+  { key: 'lastPaymentDate', label: '최종납입일', width: 80 },
+  { key: '고객설계', label: '고객설계', width: 80, align: 'right' as const },
+  { key: '장기제류가산', label: '장기제류가산', width: 90, align: 'right' as const },
+  { key: '고객서비스', label: '고객서비스', width: 80, align: 'right' as const },
+  { key: '고객서비스재지급', label: '고객서비스재지급', width: 100, align: 'right' as const },
+  { key: '성과', label: '성과', width: 70, align: 'right' as const },
+  { key: '퀄리티', label: '퀄리티', width: 70, align: 'right' as const },
+  { key: '오버라이딩', label: '오버라이딩', width: 90, align: 'right' as const },
+  { key: '로얄오피스', label: '로얄오피스', width: 90, align: 'right' as const },
+  { key: 'OA', label: 'OA', width: 70, align: 'right' as const },
+  { key: '환수', label: '환수', width: 70, align: 'right' as const },
+  { key: '선지급수당환수', label: '선지급수당환수', width: 100, align: 'right' as const },
+  { key: '합계', label: '합계', width: 90, align: 'right' as const },
+  { key: '지급용_운영커미션', label: '지급용_운영커미션', width: 110, align: 'right' as const },
+  { key: '고성과우대', label: '고성과우대', width: 80, align: 'right' as const },
+  { key: '유지성과수수료', label: '유지성과수수료', width: 100, align: 'right' as const },
+  { key: '파트너GA수수료', label: '파트너GA수수료', width: 100, align: 'right' as const },
+  { key: 'category', label: '구분', width: 60 },
+  { key: 'detailCategory', label: '상세구분', width: 70 },
+  { key: 'ledgerTableName', label: '원장테이블명', width: 100 },
+  { key: 'remarks', label: '비고', width: 100 },
+  { key: 'registrar', label: '등록자', width: 80 },
+  { key: 'systemDate', label: '시스템일자', width: 100 },
 ];
 
-// 예외처리 항목 상세 컬럼
+// 예외처리 항목 상세 컬럼 — 기본 (② 분담금 반영/미반영, ⑦⑧⑨⑪ 세후지급액/기지급정산금/최종세후지급액/최종지급액)
 const exceptionDetailColumns = [
   { key: 'employeeName', label: '사원명', width: 80 },
   { key: 'paymentDeductionItem', label: '지급_공제항목', width: 150 },
@@ -68,6 +92,31 @@ const exceptionDetailColumns = [
   { key: 'deductionAmount', label: '공제액', width: 100, align: 'right' as const },
   { key: 'remarks', label: '비고', width: 150 },
   { key: 'policyNumber', label: '증권번호', width: 120 },
+  { key: 'insuranceCompanyName', label: '보험사명', width: 100 },
+  { key: 'branchName', label: '지사명', width: 80 },
+  { key: 'subBranchName', label: '지점명', width: 80 },
+];
+
+// ⑥ (기)공제 세액 항목 상세 컬럼 — txt: 지급액(과표), 세액 공제액
+const exceptionTaxDetailColumns = [
+  { key: 'employeeName', label: '사원명', width: 80 },
+  { key: 'paymentDeductionItem', label: '지급_공제항목', width: 150 },
+  { key: 'paymentAmount', label: '지급액(과표)', width: 100, align: 'right' as const },
+  { key: 'deductionAmount', label: '세액 공제액', width: 100, align: 'right' as const },
+  { key: 'remarks', label: '비고', width: 150 },
+  { key: 'policyNumber', label: '증권번호', width: 120 },
+  { key: 'insuranceCompanyName', label: '보험사명', width: 100 },
+  { key: 'branchName', label: '지사명', width: 80 },
+  { key: 'subBranchName', label: '지점명', width: 80 },
+];
+
+// ⑩ 세후공제액 항목 상세 컬럼 — txt: (빈컬럼), 세후공제액, no 증권번호
+const exceptionAfterTaxColumns = [
+  { key: 'employeeName', label: '사원명', width: 80 },
+  { key: 'paymentDeductionItem', label: '지급_공제항목', width: 150 },
+  { key: '_blank', label: '', width: 100 },
+  { key: 'deductionAmount', label: '세후공제액', width: 100, align: 'right' as const },
+  { key: 'remarks', label: '비고', width: 150 },
   { key: 'insuranceCompanyName', label: '보험사명', width: 100 },
   { key: 'branchName', label: '지사명', width: 80 },
   { key: 'subBranchName', label: '지점명', width: 80 },
@@ -262,6 +311,13 @@ export default function TransferFundStatement() {
 
   const isClickableRow = (idx: number) => idx === 0 || !!EXCEPTION_ITEM_MAP[idx];
 
+  // 예외처리 항목별 컬럼 선택 (⑥: 세액, ⑩: 세후공제액, 기본: 나머지)
+  const getExceptionColumns = () => {
+    if (selectedRowIdx === 9) return exceptionTaxDetailColumns;        // ⑥ (기)공제 세액
+    if (selectedRowIdx === 13) return exceptionAfterTaxColumns;        // ⑩ 세후공제액
+    return exceptionDetailColumns;                                      // 기본
+  };
+
   // ① 클릭 상태인지
   const showSpecMode = selectedRowIdx === 0;
   // 예외처리 클릭 상태인지
@@ -374,9 +430,9 @@ export default function TransferFundStatement() {
               </div>
             ) : (
               <BasicTable
-                columns={exceptionDetailColumns}
+                columns={getExceptionColumns()}
                 data={exceptionDetail}
-                title={`${selectedRowLabel} 상세 [총 ${exceptionDetail.length} 건]`}
+                title={`항목별 상세 [총 ${exceptionDetail.length} 건]`}
                 totalCount={exceptionDetail.length}
                 height={500}
               />
