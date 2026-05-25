@@ -443,9 +443,10 @@ interface RadioFilterProps {
   value?: string;
   onChange?: (value: string) => void;
   options: OptionInput[];
+  disabled?: boolean;
 }
 
-export function RadioFilter({ label, name, value = '', onChange, options }: RadioFilterProps) {
+export function RadioFilter({ label, name, value = '', onChange, options, disabled }: RadioFilterProps) {
   const normalized = normalizeOptions(options);
   const uniqueId = useId();
   const radioName = (name || label) + uniqueId;
@@ -453,13 +454,14 @@ export function RadioFilter({ label, name, value = '', onChange, options }: Radi
     <>
       <span className="filter-label">{label}</span>
       {normalized.map((opt) => (
-        <label key={opt.value} className="filter-radio">
+        <label key={opt.value} className="filter-radio" style={disabled ? { opacity: 0.5, pointerEvents: 'none' } : undefined}>
           <input
             type="radio"
             name={radioName}
             value={opt.value}
             checked={value === opt.value}
             onChange={(e) => onChange?.(e.target.value)}
+            disabled={disabled}
           />
           {opt.label}
         </label>

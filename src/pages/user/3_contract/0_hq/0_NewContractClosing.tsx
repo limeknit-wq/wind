@@ -207,6 +207,7 @@ export default function NewContractClosing() {
               { label: '모집사원', value: 'recruit' },
               { label: '수금사원', value: 'collection' },
             ]}
+            disabled
           />
           <span className="filter-label">모집사원</span>
           <SearchInput
@@ -245,6 +246,7 @@ export default function NewContractClosing() {
               { label: '장기', value: '장기' },
               { label: '일반', value: '일반' },
             ]}
+            disabled
           />
           <SelectFilter
             label="계약상태"
