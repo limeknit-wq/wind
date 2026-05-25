@@ -3,8 +3,6 @@ package com.appdoggaebi.megaliferootback.fc.controller;
 import com.appdoggaebi.megaliferootback.fc.security.CurrentEmployeeCode;
 import com.appdoggaebi.megaliferootback.fc.domain.dto.NhisBundleAuthInput;
 import com.appdoggaebi.megaliferootback.fc.domain.response.NhisBundleResponse;
-import com.appdoggaebi.megaliferootback.fc.domain.dto.NhisBundleResumeRequest;
-import com.appdoggaebi.megaliferootback.fc.domain.response.NhisBundleStartResponse;
 import com.appdoggaebi.megaliferootback.fc.service.CodefNhisBundleService;
 import com.appdoggaebi.megaliferootback.fc.common.FcApiResponse;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -15,7 +13,11 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.Map;
 
 /**
- * NHIS 묶음 호출 컨트롤러 — 진료/투약 + 건강검진 + 건강나이를 한 번 인증으로.
+ * NHIS 다건요청 — 한 번 PASS 인증으로 진료/투약 + 건강검진 동시 조회.
+ *
+ * CODEF 가이드에 따르면 같은 id 묶음의 두 요청은 서버에서 sequential 처리되므로
+ * 컨트롤러는 한 사이클 전체를 한 번에 처리하는 단일 endpoint 만 노출.
+ * (옛 start/resume 분리 endpoint 는 가이드와 맞지 않아 제거)
  */
 @RestController
 @RequestMapping("/api/v1/fc/codef/nhis-bundle")
@@ -27,19 +29,14 @@ public class CodefNhisBundleController {
         this.service = service;
     }
 
-    /** 1차 — 묶음 id 발급 + 진료/투약 1차 호출 (2-way 응답 기대). */
-    @PostMapping("/start")
-    public Map<String, Object> start(@CurrentEmployeeCode String employeeCode,
-                                     @RequestBody NhisBundleAuthInput input) {
-        NhisBundleStartResponse res = service.start(input);
-        return FcApiResponse.ok(res);
-    }
-
-    /** 2차 — 사용자 PASS 1번 인증 완료 후 호출. 3개 twoWay 컨텍스트로 일괄 2차 호출. */
-    @PostMapping("/resume")
-    public Map<String, Object> resume(@CurrentEmployeeCode String employeeCode,
-                                      @RequestBody NhisBundleResumeRequest req) {
-        NhisBundleResponse res = service.resume(req);
+    /**
+     * 한 번의 PASS 인증으로 두 API 결과 수신.
+     * 응답 대기 시간 = 사용자 PASS 인증 시간 + CODEF 처리 시간 (대략 30~120초).
+     */
+    @PostMapping("/process")
+    public Map<String, Object> process(@CurrentEmployeeCode String employeeCode,
+                                       @RequestBody NhisBundleAuthInput input) {
+        NhisBundleResponse res = service.process(employeeCode, input);
         return FcApiResponse.ok(res);
     }
 }

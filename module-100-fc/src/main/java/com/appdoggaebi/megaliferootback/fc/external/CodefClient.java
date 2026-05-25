@@ -47,6 +47,17 @@ public class CodefClient {
                 .build();
     }
 
+    /**
+     * 토큰 인메모리 캐시를 미리 채워 둠.
+     *
+     * 다건요청 등 두 호출을 거의 동시에 보내야 하는 경우에 호출.
+     * warm up 안 하면 두 호출 스레드가 각각 캐시 미스 → 동시 OAuth 인증 → 인증 끝나는 시점에
+     * 두 실제 API 송신이 같은 ms 에 발송되어 가이드의 0.5초 간격이 무력화됨.
+     */
+    public void ensureToken() {
+        getAccessToken();
+    }
+
     public Map<String, Object> post(String path, Map<String, Object> payload) {
         String token = getAccessToken();
         String body;

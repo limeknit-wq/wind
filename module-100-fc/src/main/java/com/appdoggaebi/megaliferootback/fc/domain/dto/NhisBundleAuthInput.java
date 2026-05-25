@@ -1,14 +1,14 @@
 package com.appdoggaebi.megaliferootback.fc.domain.dto;
 
 /**
- * NHIS 묶음(진료/투약 + 건강검진 + 건강나이) 통합 요청 입력.
+ * NHIS 묶음(진료/투약 + 건강검진) 통합 요청 입력.
  *
- * 같은 본인정보 + 같은 id 로 3개 API 를 순차 호출 → 사용자는 PASS 인증 1번.
+ * 같은 본인정보 + 같은 id 로 2개 API 를 순차 호출 → 사용자는 PASS 인증 1번.
  * 각 API 별 옵셔널 파라미터는 default 로 처리.
  */
 public class NhisBundleAuthInput {
 
-    // 공통 본인정보 (3개 API 모두 사용)
+    // 공통 본인정보 (2개 API 모두 사용)
     private String userName;
     /** YYYYMMDD */
     private String birthDate;
@@ -27,9 +27,6 @@ public class NhisBundleAuthInput {
     // 건강검진 옵션 (default: 최근 10년, 본인검진, 1+4 형식)
     private String healthSearchStartYear;
     private String healthSearchEndYear;
-
-    // 건강나이 옵션 (default: 신규사용자)
-    private String healthAgeDate;
 
     public String getUserName() { return userName; }
     public void setUserName(String userName) { this.userName = userName; }
@@ -57,7 +54,4 @@ public class NhisBundleAuthInput {
 
     public String getHealthSearchEndYear() { return healthSearchEndYear; }
     public void setHealthSearchEndYear(String healthSearchEndYear) { this.healthSearchEndYear = healthSearchEndYear; }
-
-    public String getHealthAgeDate() { return healthAgeDate; }
-    public void setHealthAgeDate(String healthAgeDate) { this.healthAgeDate = healthAgeDate; }
 }

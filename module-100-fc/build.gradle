@@ -25,6 +25,9 @@ dependencies {
     // AWS S3 (공지 첨부파일 업로드/사전서명 URL 다운로드)
     implementation 'software.amazon.awssdk:s3:2.25.16'
 
+    // Apache POI (고객 엑셀 업/다운로드)
+    implementation 'org.apache.poi:poi-ooxml:5.3.0'
+
     // QueryDSL
     implementation 'com.querydsl:querydsl-jpa:5.0.0:jakarta'
     annotationProcessor 'com.querydsl:querydsl-apt:5.0.0:jakarta'
