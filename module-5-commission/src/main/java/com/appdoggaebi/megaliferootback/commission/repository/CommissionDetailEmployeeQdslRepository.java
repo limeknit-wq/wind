@@ -82,10 +82,23 @@ public class CommissionDetailEmployeeQdslRepository {
             else
                 sql.append(" AND 업적년월='").append(esc(performanceMonth)).append("'");
         }
-        if (orgStoreCodes != null && !orgStoreCodes.isEmpty())
-            sql.append(" AND 본부코드 IN(").append(inClause(orgStoreCodes)).append(")");
-        else if (storeCode != null && !storeCode.isEmpty())
-            sql.append(" AND 본부코드='").append(esc(storeCode)).append("'");
+        // SP: 본부코드/지사코드/지점코드/센터코드/팀코드 각각 별도 필터
+        // storeCode → 해당 컬럼에 매칭 (OR로 5개 컬럼 검색)
+        if (orgStoreCodes != null && !orgStoreCodes.isEmpty()) {
+            String inSql = inClause(orgStoreCodes);
+            sql.append(" AND (본부코드 IN(").append(inSql).append(")")
+               .append(" OR 지사코드 IN(").append(inSql).append(")")
+               .append(" OR 지점코드 IN(").append(inSql).append(")")
+               .append(" OR 센터코드 IN(").append(inSql).append(")")
+               .append(" OR 팀코드 IN(").append(inSql).append("))");
+        } else if (storeCode != null && !storeCode.isEmpty()) {
+            String s = esc(storeCode);
+            sql.append(" AND (본부코드='").append(s).append("'")
+               .append(" OR 지사코드='").append(s).append("'")
+               .append(" OR 지점코드='").append(s).append("'")
+               .append(" OR 센터코드='").append(s).append("'")
+               .append(" OR 팀코드='").append(s).append("')");
+        }
         if (employeeCode != null && !employeeCode.isEmpty())
             sql.append(" AND 사원코드='").append(esc(employeeCode)).append("'");
         if (policyNumber != null && !policyNumber.isEmpty())
