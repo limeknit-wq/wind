@@ -180,10 +180,10 @@ export default function DetailStd() {
 
   const handleRowClick = (row: any) => {
     if (!row.policyNumber) return;
+    // SP fn_afterSearch2: 증번별 전체 이력 (업적년월 필터 없음, GROUP BY 없음)
     commissionApi.getPaymentDetail({
-      performanceMonth: startMonth?.replace(/-/g, '') || undefined,
       policyNumber: row.policyNumber,
-      commissionType: commissionFilter || undefined,
+      insuranceCompanyCode: row.partnerCompany || undefined,
       page: 0,
       size: 10000,
     } as any).then((res) => {
