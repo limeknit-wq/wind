@@ -1,6 +1,7 @@
 package com.appdoggaebi.megaliferootback.commission.controller;
 
 import com.appdoggaebi.megaliferootback.common.domain.response.GenericPageResponse;
+import com.appdoggaebi.megaliferootback.commission.domain.entity.PayCommissionException2;
 import com.appdoggaebi.megaliferootback.commission.domain.entity.PayPolicyNumberCommission;
 import com.appdoggaebi.megaliferootback.commission.domain.response.*;
 import com.appdoggaebi.megaliferootback.commission.repository.PayCommissionException2QdslRepository;
@@ -39,42 +40,48 @@ public class CommissionController {
     @GetMapping("/transfer-fund/summary")
     public Map<String, Object> getTransferFundSummary(
             @RequestParam String performanceMonth,
-            @RequestParam(required = false) String storeCode) {
+            @RequestParam(required = false) String headquartersCode,
+            @RequestParam(required = false) String branchCode,
+            @RequestParam(required = false) String subBranchCode) {
         Map<String, Object> response = new LinkedHashMap<>();
         try {
-            List<Map<String, String>> rows = transferFundStatementService.findTransferFundSummary(performanceMonth, storeCode);
+            List<Map<String, String>> rows = transferFundStatementService.findTransferFundSummary(
+                    performanceMonth, headquartersCode, branchCode, subBranchCode);
             response.put("result", true); response.put("message", "조회 성공"); response.put("content", rows); response.put("totalElements", rows.size());
         } catch (Exception e) { response.put("result", false); response.put("message", e.getMessage()); response.put("content", List.of()); }
         return response;
     }
 
-    // 수수료 명세표(보험사별 집계) → 0_income/0_TransferFundStatement
+    // 이전자금명세서 내 수수료 명세표(보험사별 집계) → 0_income/0_TransferFundStatement
     @GetMapping("/transfer-fund/spec-table")
     public Map<String, Object> getSpecTable(
             @RequestParam String performanceMonth,
-            @RequestParam(defaultValue = "0000000010") String storeCode) {
+            @RequestParam(required = false) String headquartersCode,
+            @RequestParam(required = false) String branchCode,
+            @RequestParam(required = false) String subBranchCode) {
         Map<String, Object> response = new LinkedHashMap<>();
         try {
-            List<Map<String, Object>> rows = transferFundSummaryRepository.findSpecTable(performanceMonth, storeCode);
+            List<Map<String, Object>> rows = transferFundSummaryRepository.findSpecTable(
+                    performanceMonth, headquartersCode, branchCode, subBranchCode);
             for (Map<String, Object> row : rows) { String pc = (String) row.get("partnerCompany"); row.put("insurerName", pc); }
             response.put("result", true); response.put("content", rows); response.put("totalElements", rows.size());
         } catch (Exception e) { response.put("result", false); response.put("message", e.getMessage()); response.put("content", List.of()); }
         return response;
     }
 
-    // 보험사 급여 상세(구분별 초회/유지) → 0_income/0_TransferFundStatement
+    // 보험사 급여 상세(수수료명별 초회/유지 집계) → 0_income/0_TransferFundStatement
+    // 수수료상세_사원 테이블에서 수수료명 GROUP BY, 수수료구분명 CASE WHEN으로 초회/유지 분리
     @GetMapping("/transfer-fund/insurer-detail")
     public Map<String, Object> getInsurerDetail(
             @RequestParam String performanceMonth,
-            @RequestParam(defaultValue = "0000000010") String storeCode,
+            @RequestParam(required = false) String headquartersCode,
+            @RequestParam(required = false) String branchCode,
+            @RequestParam(required = false) String subBranchCode,
             @RequestParam String partnerCompany) {
         Map<String, Object> response = new LinkedHashMap<>();
         try {
-            List<PayPolicyNumberCommission> entities = transferFundSummaryRepository.search(performanceMonth, storeCode, null, partnerCompany, null, null, null, null);
-            Map<String, long[]> grouped = new TreeMap<>();
-            for (var e : entities) { String cat = e.getCategory(); long[] sums = grouped.computeIfAbsent(cat != null ? cat : "", k -> new long[2]); sums[0] += e.getFirstCommission() != null ? e.getFirstCommission() : 0L; sums[1] += e.getMaintenanceCommission() != null ? e.getMaintenanceCommission() : 0L; }
-            List<Map<String, Object>> rows = new ArrayList<>();
-            for (var entry : grouped.entrySet()) { Map<String, Object> m = new LinkedHashMap<>(); m.put("commissionName", entry.getKey()); long first = entry.getValue()[0]; long maint = entry.getValue()[1]; m.put("firstCommission", first); m.put("maintenanceCommission", maint); m.put("total", first + maint); rows.add(m); }
+            List<Map<String, Object>> rows = transferFundSummaryRepository.findInsurerDetailByCommissionName(
+                    performanceMonth, headquartersCode, branchCode, subBranchCode, partnerCompany);
             response.put("result", true); response.put("content", rows); response.put("totalElements", rows.size());
         } catch (Exception e) { response.put("result", false); response.put("message", e.getMessage()); response.put("content", List.of()); }
         return response;
@@ -84,11 +91,14 @@ public class CommissionController {
     @GetMapping("/transfer-fund/policy-detail")
     public Map<String, Object> getPolicyDetail(
             @RequestParam String performanceMonth,
-            @RequestParam(defaultValue = "0000000010") String storeCode,
+            @RequestParam(required = false) String headquartersCode,
+            @RequestParam(required = false) String branchCode,
+            @RequestParam(required = false) String subBranchCode,
             @RequestParam String partnerCompany) {
         Map<String, Object> response = new LinkedHashMap<>();
         try {
-            List<PayPolicyNumberCommission> entities = transferFundSummaryRepository.search(performanceMonth, storeCode, null, partnerCompany, null, null, null, null);
+            List<PayPolicyNumberCommission> entities = transferFundSummaryRepository.search(
+                    performanceMonth, headquartersCode, branchCode, subBranchCode, partnerCompany, null, null, null, null, null);
             List<Map<String, Object>> rows = new ArrayList<>();
             for (var e : entities) {
                 Map<String, Object> m = new LinkedHashMap<>();
@@ -102,10 +112,50 @@ public class CommissionController {
                 m.put("detailType", e.getDetailType()); m.put("recruitEmployee", e.getRecruitEmployee());
                 m.put("collectionEmployee", e.getCollectionEmployee()); m.put("contractDate", e.getContractDate());
                 m.put("contractorName", e.getContractorName()); m.put("paymentMethod", e.getPaymentMethod());
-                m.put("productName", e.getProductName()); m.put("insuranceType", e.getInsuranceType());
+                m.put("productType", e.getProductType()); m.put("productName", e.getProductName());
+                m.put("vehicleNumber", e.getVehicleNumber()); m.put("insuranceType", e.getInsuranceType());
                 m.put("premium", e.getPremium()); m.put("convertedPremium", e.getConvertedPremium());
                 m.put("firstCommission", e.getFirstCommission()); m.put("maintenanceCommission", e.getMaintenanceCommission());
                 m.put("category", e.getCategory()); rows.add(m);
+            }
+            response.put("result", true); response.put("content", rows); response.put("totalElements", rows.size());
+        } catch (Exception e) { response.put("result", false); response.put("message", e.getMessage()); response.put("content", List.of()); }
+        return response;
+    }
+
+    // 예외처리 항목 상세(정산표 드릴다운) → 0_income/0_TransferFundStatement
+    @GetMapping("/transfer-fund/exception-detail")
+    public Map<String, Object> getExceptionDetail(
+            @RequestParam String performanceMonth,
+            @RequestParam(required = false) String headquartersCode,
+            @RequestParam(required = false) String branchCode,
+            @RequestParam(required = false) String subBranchCode,
+            @RequestParam String itemName) {
+        Map<String, Object> response = new LinkedHashMap<>();
+        try {
+            var entities = transferFundSummaryRepository.findExceptionDetailByItemName(
+                    performanceMonth, headquartersCode, branchCode, subBranchCode, itemName);
+            var empMap = closingDataCacheService.getEmployeeMap();
+            var storeNameMap = closingDataCacheService.getStoreNameMap();
+            List<Map<String, Object>> rows = new ArrayList<>();
+            for (var e : entities) {
+                Map<String, Object> m = new LinkedHashMap<>();
+                var emp = empMap.get(e.getCollectionEmployee());
+                m.put("employeeName", emp != null ? emp.getEmployeeName() : e.getCollectionEmployee());
+                m.put("paymentDeductionItem", e.getPaymentDeductionItem());
+                m.put("paymentAmount", e.getPaymentAmount());
+                m.put("deductionAmount", e.getDeductionAmount());
+                m.put("remarks", e.getRemarks());
+                m.put("policyNumber", e.getPolicyNumber());
+                m.put("insuranceCompanyName", e.getInsuranceCompanyName());
+                m.put("branchName", storeNameMap.get(e.getBranchCode()));
+                m.put("subBranchName", storeNameMap.get(e.getSubBranchCode()));
+                m.put("taxBaseYn", e.getTaxBaseYn());
+                m.put("previousPaymentDeductionYn", e.getPreviousPaymentDeductionYn());
+                m.put("withholdingTaxDeductionYn", e.getWithholdingTaxDeductionYn());
+                m.put("contributionReflectionYn", e.getContributionReflectionYn());
+                m.put("collectionEmployee", e.getCollectionEmployee());
+                rows.add(m);
             }
             response.put("result", true); response.put("content", rows); response.put("totalElements", rows.size());
         } catch (Exception e) { response.put("result", false); response.put("message", e.getMessage()); response.put("content", List.of()); }

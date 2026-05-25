@@ -211,14 +211,16 @@ public class TransferFundStatementService {
      * SP: P_시재표_당기순이익계산_이전자금 기준 정합
      * Pay_증권번호별수수료 (구분='정상') + Pay_수수료_예외처리2 에서 계산
      */
-    public List<Map<String, String>> findTransferFundSummary(String performanceMonth, String storeCode) {
-        String effectiveStore = (storeCode != null && !storeCode.isBlank()) ? storeCode : "0000000010";
+    public List<Map<String, String>> findTransferFundSummary(
+            String performanceMonth, String headquartersCode, String branchCode, String subBranchCode) {
 
         // ① 수입수수료 (Pay_증권번호별수수료 WHERE 구분='정상' — SP 정합)
-        long r1 = transferFundSummaryRepository.sumIncomeCommission(performanceMonth, effectiveStore);
+        long r1 = transferFundSummaryRepository.sumIncomeCommission(
+                performanceMonth, headquartersCode, branchCode, subBranchCode);
 
         // ②③⑥⑧⑩ Pay_수수료_예외처리2 통합 쿼리
-        long[] ex = transferFundSummaryRepository.sumAllExceptionAmounts(performanceMonth, effectiveStore);
+        long[] ex = transferFundSummaryRepository.sumAllExceptionAmounts(
+                performanceMonth, headquartersCode, branchCode, subBranchCode);
         // ex = {r2_pay, r2_ded, r3_pay, r3_ded, r6_sum, r8, r10_pay, r10_ded}
         long r2_pay = ex[0];
         long r2_ded = ex[1];

@@ -6,6 +6,7 @@ import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingStoreMaste
 import com.appdoggaebi.megaliferootback.system.repository.SyClosingEmployeeMasterQdslRepository;
 import com.appdoggaebi.megaliferootback.system.repository.SyClosingStoreMasterQdslRepository;
 import jakarta.annotation.PostConstruct;
+import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -37,7 +38,17 @@ public class ClosingDataCacheService implements ClosingDataProvider {
 
     // ── 캐시 데이터 ──
     private volatile String latestMonth;
+    /**
+     * -- GETTER --
+     * 점포 Map 전체 (배치 enrichment용)
+     */
+    @Getter
     private volatile Map<String, SyClosingStoreMaster> storeMap = Collections.emptyMap();           // 점포코드 → 점포정보
+    /**
+     * -- GETTER --
+     * 사원 Map 전체 (배치 enrichment용)
+     */
+    @Getter
     private volatile Map<String, SyClosingEmployeeMaster> employeeMap = Collections.emptyMap();     // 사원코드 → 사원정보
     private volatile Map<String, List<String>> parentToChildrenMap = Collections.emptyMap();        // 부모점포 → 자식점포 목록
     private volatile Map<String, Set<String>> storeToEmployeesMap = Collections.emptyMap();         // 점포코드 → 소속사원코드 Set
@@ -45,9 +56,24 @@ public class ClosingDataCacheService implements ClosingDataProvider {
     @PostConstruct
     public void init() {
         long t0 = System.currentTimeMillis();
-        refresh();
-        log.info("[ClosingDataCache] 초기화 완료: {}ms, 점포={}건, 사원={}건, 월도={}",
-                System.currentTimeMillis() - t0, storeMap.size(), employeeMap.size(), latestMonth);
+        int maxRetries = 3;
+        for (int attempt = 1; attempt <= maxRetries; attempt++) {
+            try {
+                refresh();
+                log.info("[ClosingDataCache] 초기화 완료: {}ms, 점포={}건, 사원={}건, 월도={} (attempt={})",
+                        System.currentTimeMillis() - t0, storeMap.size(), employeeMap.size(), latestMonth, attempt);
+                return;
+            } catch (Exception e) {
+                log.warn("[ClosingDataCache] 초기화 실패 (attempt {}/{}): {}", attempt, maxRetries, e.getMessage());
+                if (attempt == maxRetries) {
+                    log.error("[ClosingDataCache] 최대 재시도 횟수 초과 — 빈 캐시로 시작합니다", e);
+                    // 빈 캐시로 시작 — API 호출 시 lazy refresh 가능
+                    this.latestMonth = "202604";
+                } else {
+                    try { Thread.sleep(2000L * attempt); } catch (InterruptedException ie) { Thread.currentThread().interrupt(); }
+                }
+            }
+        }
     }
 
     /**
@@ -204,16 +230,6 @@ public class ClosingDataCacheService implements ClosingDataProvider {
     /** 하위 조직 소속 사원코드 (재직만) */
     public Set<String> getOrgEmployeeCodes(String storeCode) {
         return getOrgEmployeeCodes(storeCode, false);
-    }
-
-    /** 사원 Map 전체 (배치 enrichment용) */
-    public Map<String, SyClosingEmployeeMaster> getEmployeeMap() {
-        return employeeMap;
-    }
-
-    /** 점포 Map 전체 (배치 enrichment용) */
-    public Map<String, SyClosingStoreMaster> getStoreMap() {
-        return storeMap;
     }
 
     /** 점포코드 → 점포명 Map (enrichment용) */
