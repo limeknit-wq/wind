@@ -27,7 +27,14 @@ public class CommissionDetailEmployeeQdslRepository {
     }
 
     /**
-     * 동적 필터 조합 조회 — 모든 조건을 DB 레벨에서 처리
+     * 동적 필터 조합 조회 — SP P_수수료상세검색_표준 기준
+     * <p>
+     * SP 필수 조건:
+     * - 사원코드 <> '000000'
+     * - 수수료구분 NOT IN ('예외처리','시책')
+     * - 계약구분: 신계약→수수료명 IN (초회/모집/선지급), 비례→NOT IN
+     * - GROUP BY (업적년월,사원코드,제휴사,증권번호,납입방법,회차,수수료구분,수금사원코드) + MAX/SUM
+     *   → Java에서는 GROUP BY 대신 원본 조회 + OV merge로 처리 (SP 임시테이블 패턴 재현)
      */
     public List<CommissionDetailEmployee> search(
             String performanceMonth,
@@ -45,16 +52,34 @@ public class CommissionDetailEmployeeQdslRepository {
                 .and(checkStoreCode(storeCode))
                 .and(checkEmployeeCode(employeeCode))
                 .and(checkPolicyNumber(policyNumber))
-                .and(checkCommissionType(commissionType))
-                .and(checkContractType(contractType));
+                .and(checkCommissionType(commissionType));
+
+        // SP 필수: 사원코드 <> '000000'
+        builder.and(commissionDetailEmployee.employeeCode.ne("000000"));
+
+        // SP 필수: 수수료구분 NOT IN ('예외처리','시책')
+        builder.and(commissionDetailEmployee.commissionType.notIn("예외처리", "시책"));
+
+        // SP 계약구분 로직: 수수료명 기반 (productCategory가 아님)
+        // 신계약 = 수수료명 IN ('초회수수료','모집수수료','선지급수수료')
+        // 비례 = 수수료명 NOT IN ('초회수수료','모집수수료','선지급수수료')
+        if ("신계약".equals(contractType)) {
+            builder.and(commissionDetailEmployee.commissionName.in("초회수수료", "모집수수료", "선지급수수료"));
+        } else if ("비례".equals(contractType)) {
+            builder.and(commissionDetailEmployee.commissionName.notIn("초회수수료", "모집수수료", "선지급수수료"));
+        }
+        // contractType이 null/빈값/"전체" → 필터 없음
 
         // partnerCompany vs insuranceTypeCode (partnerCompany 우선)
+        // SP: @제휴사 <> '' → AND A.제휴사 = @제휴사
+        //     @제휴사구분 <> '' → AND A.보험사구분 = @제휴사구분
+        // 보험사구분은 VIEW 컬럼이므로 원본에서는 제휴사 접두사로 판별: ISR1xx=생보, ISR2xx=손보
         if (partnerCompany != null && !partnerCompany.isEmpty()) {
             builder.and(commissionDetailEmployee.partnerCompany.eq(partnerCompany));
         } else if (insuranceTypeCode != null && !insuranceTypeCode.isEmpty()) {
-            if ("life".equals(insuranceTypeCode)) {
+            if ("life".equals(insuranceTypeCode) || "생보".equals(insuranceTypeCode)) {
                 builder.and(commissionDetailEmployee.partnerCompany.startsWith("ISR1"));
-            } else if ("nonlife".equals(insuranceTypeCode)) {
+            } else if ("nonlife".equals(insuranceTypeCode) || "손보".equals(insuranceTypeCode)) {
                 builder.and(commissionDetailEmployee.partnerCompany.startsWith("ISR2"));
             }
         }
@@ -98,16 +123,28 @@ public class CommissionDetailEmployeeQdslRepository {
                 .and(checkPerformanceMonthRange(performanceMonth, performanceMonthTo))
                 .and(checkEmployeeCode(employeeCode))
                 .and(checkPolicyNumber(policyNumber))
-                .and(checkCommissionType(commissionType))
-                .and(checkContractType(contractType));
+                .and(checkCommissionType(commissionType));
 
-        // partnerCompany vs insuranceTypeCode (partnerCompany 우선)
+        // SP 필수: 사원코드 <> '000000'
+        builder.and(commissionDetailEmployee.employeeCode.ne("000000"));
+
+        // SP 필수: 수수료구분 NOT IN ('예외처리','시책')
+        builder.and(commissionDetailEmployee.commissionType.notIn("예외처리", "시책"));
+
+        // SP 계약구분 로직: 수수료명 기반
+        if ("신계약".equals(contractType)) {
+            builder.and(commissionDetailEmployee.commissionName.in("초회수수료", "모집수수료", "선지급수수료"));
+        } else if ("비례".equals(contractType)) {
+            builder.and(commissionDetailEmployee.commissionName.notIn("초회수수료", "모집수수료", "선지급수수료"));
+        }
+
+        // partnerCompany vs insuranceTypeCode
         if (partnerCompany != null && !partnerCompany.isEmpty()) {
             builder.and(commissionDetailEmployee.partnerCompany.eq(partnerCompany));
         } else if (insuranceTypeCode != null && !insuranceTypeCode.isEmpty()) {
-            if ("life".equals(insuranceTypeCode)) {
+            if ("life".equals(insuranceTypeCode) || "생보".equals(insuranceTypeCode)) {
                 builder.and(commissionDetailEmployee.partnerCompany.startsWith("ISR1"));
-            } else if ("nonlife".equals(insuranceTypeCode)) {
+            } else if ("nonlife".equals(insuranceTypeCode) || "손보".equals(insuranceTypeCode)) {
                 builder.and(commissionDetailEmployee.partnerCompany.startsWith("ISR2"));
             }
         }

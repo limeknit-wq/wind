@@ -197,6 +197,7 @@ public class CommissionPaymentService {
             String storeCode, String employeeCode,
             String policyNumber, String contractType, String insuranceTypeCode,
             String insuranceCompanyCode, String commissionType,
+            String excludeRetired,
             int page, int size) {
 
         ResponseCommissionDetailEmployeePage response = new ResponseCommissionDetailEmployeePage();
@@ -218,12 +219,23 @@ public class CommissionPaymentService {
             String effPolicy = StringUtils.hasText(policyNumber) ? policyNumber : null;
             String effMonthTo = StringUtils.hasText(performanceMonthTo) ? performanceMonthTo : null;
 
-            List<CommissionDetailEmployee> all = commissionDetailEmployeeRepository.search(
-                    performanceMonth, effMonthTo,
-                    StringUtils.hasText(storeCode) ? storeCode : null,
-                    StringUtils.hasText(employeeCode) ? employeeCode : null,
-                    effInsCompany, effInsType, effPolicy,
-                    effCommType, effContractType);
+            // SP: 조직필터 = 본부코드/지사코드/지점코드/센터코드/팀코드 각각 직접 비교
+            // Java: storeCode → BFS 하위 점포코드 → headquartersCode IN (orgStoreCodes)
+            List<CommissionDetailEmployee> all;
+            if (StringUtils.hasText(storeCode) && !StringUtils.hasText(employeeCode)) {
+                Set<String> orgStoreCodes = closingDataCacheService.getOrgStoreCodes(storeCode);
+                all = commissionDetailEmployeeRepository.searchWithOrgFilter(
+                        performanceMonth, effMonthTo, orgStoreCodes,
+                        null, effInsCompany, effInsType, effPolicy,
+                        effCommType, effContractType);
+            } else {
+                all = commissionDetailEmployeeRepository.search(
+                        performanceMonth, effMonthTo,
+                        null,  // storeCode는 org filter로 이미 처리
+                        StringUtils.hasText(employeeCode) ? employeeCode : null,
+                        effInsCompany, effInsType, effPolicy,
+                        effCommType, effContractType);
+            }
 
             long t1 = System.currentTimeMillis();
             log.info("[PERF-DETAIL-STD] DB조회: {}ms, {}건", t1 - t0, all.size());
@@ -249,8 +261,22 @@ public class CommissionPaymentService {
             enrichInsurerType(dtos);
             enrichShareRate(dtos);
 
+            // SP: 선지급수수료는 납입보험료/환산보험료 = 0으로 표시
+            // (초회수수료와 선지급수수료가 동시 발생 시 이중 합계 방지)
+            for (Dto1_CommissionDetailEmployee dto : dtos) {
+                if ("선지급수수료".equals(dto.getCommissionName())) {
+                    dto.setPaidPremium(0L);
+                    dto.setConvertedPremium(0L);
+                }
+            }
+
+            // SP: @퇴직자여부='Y' → 재직구분='퇴직' 제외 (SY_마감_사원마스터 기준)
+            if ("Y".equals(excludeRetired)) {
+                dtos.removeIf(dto -> "퇴직".equals(dto.getEmploymentStatus()));
+            }
+
             long t3 = System.currentTimeMillis();
-            log.info("[PERF-DETAIL-STD] enrichment후: {}ms", t3 - t2);
+            log.info("[PERF-DETAIL-STD] enrichment+필터후: {}ms", t3 - t2);
 
             int totalElements = dtos.size();
             int totalPages = (int) Math.ceil((double) totalElements / size);
