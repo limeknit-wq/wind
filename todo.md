@@ -7,12 +7,13 @@
 
 ## 다음 사이클 (고객관리 종료 후)
 
-### D. 일정관리 모듈
-- `FC_일정` 테이블 + CRUD API
-- `PlannerSchedule.tsx` mock 제거 → 캘린더 실데이터
-- 일정 생성 시 **고객 ID 연결** (어느 고객의 일정인지)
-- 고객 그리드 "오늘 연락" 컬럼에 오늘 일정 있으면 **`일정` 뱃지** 추가 (AI 추천과 함께 노출)
-- AI prompt에 "오늘 일정 있음" 컨텍스트 (선택)
+### D. 일정관리 모듈 ✅ 완료 (2026-05-27)
+- [x] FC_일정 DDL + Entity (@Nationalized 한글 컬럼)
+- [x] CRUD API 6개 (격리 + 고객 미팅 customerId 본인 소유 검증)
+- [x] 캘린더 월간/주간 fetched 데이터 연동, 사이드바 선택일 일정
+- [x] 일정 추가/수정/삭제 모달 (등록 모달 재사용)
+- [x] 고객 그리드 `todayContact='일정'` 자동 매핑 + AI 프롬프트 보강
+- [x] 사이드바 "일정 관리" 뱃지 = 오늘 일정 개수 (라이트 주황 / 다크 var(--accent))
 
 ### E. DB스토어 proxy 연동
 - `module-200-rc-proxy/dbstore/` 신규 — root-common-back의 dbstore 호출 클라이언트

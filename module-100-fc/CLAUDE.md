@@ -77,6 +77,11 @@ fc/
   - 보안: amount 변조 방지(prepare vs confirm 비교), orderId UNIQUE+비관적 락, Idempotency-Key=orderId
   - 라이브 전환: 운영은 SSM `/megalife/beta/toss/*` 값만 교체, 로컬은 `secrets-fc.yml` + `.env.local` 의 `VITE_TOSS_CLIENT_KEY` (코드 변경 0건)
   - 자세한 흐름/체크리스트: 메모리 `reference_fc_payment_pattern.md`
+- **일정관리** (`FcSchedule*`): 캘린더(월간/주간) + 사이드바 선택일 일정 + CRUD + 격리 + "고객 미팅" 시 본인 고객 검증
+  - 유형 5종(개인 일정/고객 미팅/교육/내부 일정/기타), 종일/시간 분리, 멀티데이·반복·알림 미지원
+  - 사이드바 "일정 관리" 메뉴 뱃지 = 오늘 일정 개수 (60s 폴링 + 페이지 이동 시 자동 refetch)
+  - 고객 그리드 `todayContact='일정'` 자동 매핑 + AI 추천 프롬프트에 "오늘 일정 예정됨" 컨텍스트 보강
+  - 엔드포인트: `GET /schedules?from=&to=` 범위, `GET /schedules/by-date`, `GET/POST/PUT/DELETE /schedules/{id}`
 - **고객관리** (`FcCustomer*`): CRUD + 접촉이력(multipart) + 즐겨찾기 + 엑셀(다운/업/양식) + AI 추천(Gemini batch) + 음성 분석(Gemini multimodal)
   - 격리키: 담당자코드 = JWT noEmp. 권한 없는 ID는 모두 404로 은닉
   - 주소 등록 시 자동 geocode (위도/경도 + 지역 자동 추출). 엑셀 업로드 시 백엔드가 자체 호출, 실패 시 주소 자체 wipe

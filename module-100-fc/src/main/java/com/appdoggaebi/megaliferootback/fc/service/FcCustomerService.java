@@ -8,6 +8,7 @@ import com.appdoggaebi.megaliferootback.fc.domain.response.FcCustomerListItem;
 import com.appdoggaebi.megaliferootback.fc.domain.response.AddressItem;
 import com.appdoggaebi.megaliferootback.fc.repository.FcCustomerContactQdslRepository;
 import com.appdoggaebi.megaliferootback.fc.repository.FcCustomerQdslRepository;
+import com.appdoggaebi.megaliferootback.fc.repository.FcScheduleQdslRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -64,6 +65,7 @@ public class FcCustomerService {
 
     private final FcCustomerQdslRepository customerRepository;
     private final FcCustomerContactQdslRepository contactRepository;
+    private final FcScheduleQdslRepository scheduleRepository;
     private final AddressService addressService;
 
     @Transactional(readOnly = true)
@@ -84,8 +86,11 @@ public class FcCustomerService {
         // 페이지에 표시될 고객들의 최근 접촉일시를 배치 조회 (N+1 회피)
         List<Long> ids = page.getContent().stream().map(FcCustomer::getId).toList();
         Map<Long, LocalDateTime> recentMap = contactRepository.findLastContactedAtByCustomerIds(ids);
+        // 오늘 일정 있는 고객 ID set — 그리드 "오늘 연락" 컬럼에 '일정' 뱃지 표시용
+        Set<Long> withTodaySchedule = new java.util.HashSet<>(
+                scheduleRepository.findCustomerIdsWithTodaySchedule(managerCode, LocalDate.now()));
 
-        return page.map(c -> toListItem(c, recentMap));
+        return page.map(c -> toListItem(c, recentMap, withTodaySchedule));
     }
 
     /** 즐겨찾기 토글. */
@@ -336,12 +341,14 @@ public class FcCustomerService {
         return phone.trim();
     }
 
-    private FcCustomerListItem toListItem(FcCustomer c, Map<Long, LocalDateTime> recentContactMap) {
+    private FcCustomerListItem toListItem(FcCustomer c, Map<Long, LocalDateTime> recentContactMap,
+                                          Set<Long> customersWithTodaySchedule) {
         LocalDateTime recent = recentContactMap == null ? null : recentContactMap.get(c.getId());
         return new FcCustomerListItem(
                 c.getId(),
                 c.getName(),
                 ageOf(c.getBirthDate()),
+                c.getBirthDate() == null ? null : c.getBirthDate().toString(),
                 genderDisplay(c.getGender()),
                 collectTags(c),
                 DATETIME_FMT.format(c.getRegisteredAt()),
@@ -350,7 +357,7 @@ public class FcCustomerService {
                 c.getDbTypeCode(),
                 DB_TYPE_LABELS.getOrDefault(c.getDbTypeCode(), c.getDbTypeCode()),
                 c.getProgressStatus(),
-                todayContactDisplay(c),
+                todayContactDisplay(c, customersWithTodaySchedule),
                 recent == null ? null : DATETIME_FMT.format(recent),
                 isTodayRecommendationStale(c),
                 c.isFavorite()
@@ -379,7 +386,7 @@ public class FcCustomerService {
                 c.getConsultAt() == null ? null : DATETIME_FMT.format(c.getConsultAt()),
                 collectTags(c),
                 c.getMemo(),
-                todayContactDisplay(c),
+                todayContactDisplay(c, null),
                 c.getTodayAction(),
                 isTodayRecommendationStale(c),
                 c.isFavorite(),
@@ -434,11 +441,17 @@ public class FcCustomerService {
         return sb.toString();
     }
 
-    /** AI 추천 + 일정(Phase 2). 지금은 AI 캐시 값만 반환, 없으면 '-'. */
-    private static String todayContactDisplay(FcCustomer c) {
+    /**
+     * "오늘 연락" 컬럼 표시값.
+     * 우선순위: 오늘 일정 있음 → '일정' / AI 추천 / 없으면 '-'.
+     * @param customersWithTodaySchedule 오늘 일정 있는 고객 ID set (list 호출 시만 전달; detail 등은 null)
+     */
+    private static String todayContactDisplay(FcCustomer c, Set<Long> customersWithTodaySchedule) {
+        if (customersWithTodaySchedule != null && customersWithTodaySchedule.contains(c.getId())) {
+            return "일정";
+        }
         String today = c.getTodayRecommendedContact();
         if (today == null || today.isBlank()) return "-";
-        // 계산일자가 오늘과 다르면 미반영(stale) — 그래도 일단 노출
         return today;
     }
 }
