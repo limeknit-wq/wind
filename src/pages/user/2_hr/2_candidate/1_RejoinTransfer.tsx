@@ -15,9 +15,9 @@ const TRANSFER_DIRECTION_OPTIONS = [
 
 const PROGRESS_OPTIONS = [
   { label: '전체', value: '' },
-  { label: '신청', value: '신청' },
-  { label: '사업단승인', value: '사업단승인' },
-  { label: '본사승인', value: '본사승인' },
+  { label: '신청', value: '01' },
+  { label: '사업단승인', value: '02' },
+  { label: '본사승인', value: '03' },
 ];
 
 // ── 탭1: 재입사(전출입)신청관리 ──
@@ -162,6 +162,10 @@ export default function RejoinTransfer() {
       setTotalPages(result.totalPages ?? 1);
       setCurrentPage(page);
       setSelectedRows([]);
+    }).catch(() => {
+      setData([]);
+      setTotalCount(0);
+      setTotalPages(0);
     });
   }, [orgValues, startDate, endDate, progressStatus, searchCode]);
 

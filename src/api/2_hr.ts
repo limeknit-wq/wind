@@ -384,6 +384,11 @@ export const hrApi = {
     endDate?: string;
   }) => apiClient.get('/v1/hr/generic/candidates/summary', { params }),
 
+  /** 후보자 위촉서류 파일 목록 */
+  getCandidateFiles: (params: {
+    employeeCode: string;
+  }) => apiClient.get('/v1/hr/generic/candidates/files', { params }),
+
   /** 의무교육관리 조회 */
   getMandatoryEducation: (params?: { storeCode?: string; page?: number; size?: number }) =>
     apiClient.get('/v1/hr/generic/mandatory-education', { params }),

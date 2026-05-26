@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { hrApi } from '../../../../api/2_hr';
 
 interface Props {
   open: boolean;
@@ -19,19 +20,37 @@ const DOC_LIST = [
   { no: 10, label: '가족관계증명서(3개월내)', required: false },
 ];
 
-export default function AppointDocModal({ open, onClose }: Props) {
+export default function AppointDocModal({ open, onClose, data }: Props) {
   const [selectedFiles, setSelectedFiles] = useState<number[]>([]);
   const [selectedDoc, setSelectedDoc] = useState<number | null>(null);
+  const [uploadedFiles, setUploadedFiles] = useState<{ no: number; fileName: string; size: string }[]>([]);
 
-  // 임시 업로드 파일 목록 (실제로는 API에서 조회)
-  const [uploadedFiles] = useState<{ no: number; fileName: string; size: string }[]>([]);
-
-  // 입사신청서류 체크 상태 (실제로는 API에서 조회)
   const [docChecks, setDocChecks] = useState<Record<number, boolean>>(() => {
     const init: Record<number, boolean> = {};
     DOC_LIST.forEach((d) => { init[d.no] = false; });
     return init;
   });
+
+  // 모달 열릴 때 파일 목록 조회
+  useEffect(() => {
+    if (open && data?.employeeCode) {
+      hrApi.getCandidateFiles({ employeeCode: data.employeeCode }).then((res) => {
+        const result = res.data as any;
+        const items = result.content ?? result;
+        if (Array.isArray(items)) {
+          setUploadedFiles(items.map((f: any) => ({
+            no: f.no ?? 0,
+            fileName: f.fileName ?? '',
+            size: f.size ?? '',
+          })));
+        }
+      }).catch(() => {
+        setUploadedFiles([]);
+      });
+    } else if (open) {
+      setUploadedFiles([]);
+    }
+  }, [open, data?.employeeCode]);
 
   if (!open) return null;
 
@@ -110,10 +129,7 @@ export default function AppointDocModal({ open, onClose }: Props) {
                       />
                     </td>
                     <td style={{ textAlign: 'center' }}>{file.no}</td>
-                    <td>
-                      <span style={{ marginRight: 4, fontSize: 11 }}>📄</span>
-                      {file.fileName}
-                    </td>
+                    <td>{file.fileName}</td>
                     <td style={{ textAlign: 'right' }}>{file.size}</td>
                   </tr>
                 ))

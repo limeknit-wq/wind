@@ -12,15 +12,15 @@ import AppointDocModal from './AppointDocModal';
 
 const BU_STATUS_OPTIONS = [
   { label: '전체', value: '' },
-  { label: '신청', value: '신청' },
-  { label: '사업단승인', value: '사업단승인' },
-  { label: '사업단반려', value: '사업단반려' },
+  { label: '신청', value: '01' },
+  { label: '사업단승인', value: '02' },
+  { label: '사업단반려', value: '03' },
 ];
 
 const HQ_STATUS_OPTIONS = [
   { label: '전체', value: '' },
-  { label: '본사승인', value: '본사승인' },
-  { label: '본사반려', value: '본사반려' },
+  { label: '본사승인', value: '02' },
+  { label: '본사반려', value: '03' },
 ];
 
 /** 직급코드 → 직급명 */
@@ -61,6 +61,7 @@ export default function CandidateRegister() {
     setAppointDocModalOpen(true);
   }, []);
 
+  /* ── 테이블 컬럼 정의 (MegaNet txt 파일 기준 36컬럼) ── */
   const columns = [
     { key: 'requestDate', label: '신청일자', width: 90 },
     { key: 'g_basic', label: '후보자 기본정보', children: [
@@ -77,25 +78,27 @@ export default function CandidateRegister() {
     { key: 'employmentType', label: '재직구분', width: 70 },
     { key: 'g_sign', label: '문자발송', children: [
       { key: 'electronicSignSend', label: '전자서명', width: 60,
-        render: (_v: any, row: any) => (
-          <button type="button" className="btn btn-sm" style={{ padding: '1px 6px', fontSize: 11 }}
+        render: (_v: any, _row: any) => (
+          <button type="button" className="btn btn-sm"
+            style={{ padding: '1px 6px', fontSize: 11 }}
             onClick={(e) => { e.stopPropagation(); alert('전자서명 발송 기능은 준비 중입니다.'); }}>
             발송
           </button>
         ),
       },
       { key: 'signSmsSent', label: '발송여부', width: 60 },
-      { key: 'signSmsSentDate', label: '발송일시', width: 130 },
+      { key: 'signSmsSentDate', label: '발송일시', width: 140 },
       { key: 'requiredAttachment', label: '필수첨부파일', width: 80 },
     ]},
     { key: 'electronicSignatureYn', label: '전자서명여부', width: 70 },
-    { key: 'electronicSignatureDatetime', label: '전자서명완료일시', width: 130 },
+    { key: 'electronicSignatureDatetime', label: '전자서명완료일시', width: 140 },
     { key: 'g_doc', label: '위촉서류', children: [
       { key: 'appointDocConfirm', label: '확인', width: 50,
         render: (_v: any, row: any) => (
-          <button type="button" className="btn btn-sm" style={{ padding: '1px 6px', fontSize: 11 }}
+          <button type="button" className="btn btn-sm"
+            style={{ padding: '1px 6px', fontSize: 11 }}
             onClick={(e) => { e.stopPropagation(); handleOpenAppointDoc(row); }}>
-            확인
+            Q
           </button>
         ),
       },
@@ -103,7 +106,8 @@ export default function CandidateRegister() {
     ]},
     { key: 'appointContractPrint', label: '위촉계약서발행', width: 80,
       render: () => (
-        <button type="button" className="btn btn-sm" style={{ padding: '1px 6px', fontSize: 11 }}
+        <button type="button" className="btn btn-sm"
+          style={{ padding: '1px 6px', fontSize: 11 }}
           onClick={(e) => { e.stopPropagation(); alert('위촉계약서 발행 기능은 준비 중입니다.'); }}>
           수기생성
         </button>
@@ -166,7 +170,7 @@ export default function CandidateRegister() {
     // 심사현황 카운트 조회
     hrApi.getCandidatesSummary({ storeCode: sc, startDate: sd, endDate: ed }).then((res) => {
       const result = res.data as any;
-      const counts = result.content?.[0] ?? result[0] ?? {};
+      const counts = result.content?.[0] ?? result ?? {};
       setStatusCounts({
         applied: counts.applied ?? 0,
         buApproved: counts.buApproved ?? 0,
@@ -192,7 +196,7 @@ export default function CandidateRegister() {
         <FilterRow>
           <SelectFilter label="승인상태" value={buStatus} onChange={setBuStatus} options={BU_STATUS_OPTIONS} width={110} />
           <SelectFilter label="" value={hqStatus} onChange={setHqStatus} options={HQ_STATUS_OPTIONS} width={100} />
-          <CheckboxFilter label="" checked={excludeHqApproval} onChange={setExcludeHqApproval} text="본사승인제외" />
+          <CheckboxFilter label="" checked={excludeHqApproval} onChange={setExcludeHqApproval} text="본사승인건 제외" />
           <span className="filter-label">사원</span>
           <SearchInput value={searchCode} onChange={setSearchCode} placeholder="사번/성명" onSearch={() => setEmployeeDialogOpen(true)} />
           <TextFilter label="" value={searchName} onChange={setSearchName} width={100} placeholder="사원명" />
