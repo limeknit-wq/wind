@@ -43,6 +43,28 @@ type SortOption = (typeof SORT_OPTIONS)[number];
 const PAGE_SIZE = 10;
 const CHUNK_SIZE = 10; // 페이지네이션 버튼 한 묶음 크기 (뉴스 패턴)
 
+/** 등록일 picker / 빠른 버튼 공통 스타일. */
+const dateInputStyle: React.CSSProperties = {
+  height: 36,
+  padding: '0 10px',
+  background: 'var(--bg-input)',
+  border: '1px solid var(--border-input)',
+  borderRadius: 8,
+  color: 'var(--text-primary)',
+  fontSize: 14,
+  outline: 'none',
+  fontFamily: 'inherit',
+};
+const quickBtnStyle: React.CSSProperties = {
+  padding: '6px 10px',
+  background: 'transparent',
+  border: '1px solid var(--border-input)',
+  borderRadius: 6,
+  color: 'var(--text-muted)',
+  fontSize: 12,
+  cursor: 'pointer',
+};
+
 /** << 모양 (chunk 점프) */
 function DoubleChevronLeftIcon() {
   return (
@@ -80,6 +102,40 @@ export default function PlannerCustomers() {
   /** AI 호출 중인 고객 ID set — 셀에 로딩 점 표시. */
   const [aiLoadingIds, setAiLoadingIds] = useState<Set<number>>(new Set());
 
+  // ── 고급 필터 ──
+  const [advancedOpen, setAdvancedOpen] = useState(false);
+  const [tagInput, setTagInput] = useState('');
+  const [tagFilters, setTagFilters] = useState<string[]>([]);
+  const [registeredFrom, setRegisteredFrom] = useState('');
+  const [registeredTo, setRegisteredTo] = useState('');
+
+  const addTagFilter = () => {
+    const v = tagInput.trim();
+    if (!v || tagFilters.includes(v)) {
+      setTagInput('');
+      return;
+    }
+    setTagFilters([...tagFilters, v]);
+    setTagInput('');
+  };
+  const removeTagFilter = (t: string) => setTagFilters(tagFilters.filter((x) => x !== t));
+  const resetAdvanced = () => {
+    setTagFilters([]);
+    setRegisteredFrom('');
+    setRegisteredTo('');
+    setTagInput('');
+  };
+  const quickDays = (days: number) => {
+    const to = new Date();
+    const from = new Date();
+    from.setDate(from.getDate() - days + 1);
+    const fmt = (d: Date) =>
+      `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    setRegisteredFrom(fmt(from));
+    setRegisteredTo(fmt(to));
+  };
+  const advancedActive = tagFilters.length > 0 || registeredFrom !== '' || registeredTo !== '';
+
   // 검색어 디바운스 (300ms)
   useEffect(() => {
     const t = setTimeout(() => setSearchKeyword(searchValue.trim()), 300);
@@ -89,7 +145,7 @@ export default function PlannerCustomers() {
   // 탭/필터/검색 변경 시 첫 페이지로
   useEffect(() => {
     setPage(0);
-  }, [activeStatusTab, dbTypeFilter, sortOption, searchKeyword]);
+  }, [activeStatusTab, dbTypeFilter, sortOption, searchKeyword, tagFilters, registeredFrom, registeredTo]);
 
   const fetchData = useCallback(async () => {
     setLoading(true);
@@ -109,6 +165,9 @@ export default function PlannerCustomers() {
         keyword: searchKeyword || undefined,
         sort: sortOption,
         favoriteOnly,
+        tags: tagFilters.length > 0 ? tagFilters : undefined,
+        registeredFrom: registeredFrom || undefined,
+        registeredTo: registeredTo || undefined,
         page,
         size: PAGE_SIZE,
       });
@@ -127,7 +186,7 @@ export default function PlannerCustomers() {
     } finally {
       setLoading(false);
     }
-  }, [activeStatusTab, dbTypeFilter, sortOption, searchKeyword, page]);
+  }, [activeStatusTab, dbTypeFilter, sortOption, searchKeyword, tagFilters, registeredFrom, registeredTo, page]);
 
   /** AI batch 호출 — 백그라운드. 로딩 셀 표시 + 응답 후 부분 갱신. */
   const triggerAiBatch = (ids: number[], force: boolean) => {
@@ -548,7 +607,217 @@ export default function PlannerCustomers() {
             onChange={(v) => setSortOption(v as SortOption)}
             options={[...SORT_OPTIONS]}
           />
+          <button
+            type="button"
+            onClick={() => setAdvancedOpen((v) => !v)}
+            style={{
+              padding: '0 14px',
+              height: 42,
+              borderRadius: 10,
+              border: '1px solid var(--border-input)',
+              background: advancedActive ? 'var(--accent-light, rgba(105,89,244,0.10))' : 'transparent',
+              color: advancedActive ? 'var(--accent)' : 'var(--text-primary)',
+              fontSize: 14,
+              fontWeight: 500,
+              cursor: 'pointer',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 6,
+              whiteSpace: 'nowrap',
+            }}
+          >
+            <span>고급 필터</span>
+            {advancedActive && (
+              <span
+                style={{
+                  background: 'var(--accent)',
+                  color: '#fff',
+                  borderRadius: 10,
+                  fontSize: 11,
+                  fontWeight: 700,
+                  padding: '0 6px',
+                  minWidth: 18,
+                  height: 18,
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                {tagFilters.length + (registeredFrom || registeredTo ? 1 : 0)}
+              </span>
+            )}
+            <span
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                transform: advancedOpen ? 'rotate(180deg)' : 'none',
+                transition: 'transform 0.15s',
+              }}
+            >
+              <ChevronDownIcon size={14} />
+            </span>
+          </button>
         </div>
+
+        {/* ── 고급 필터 expand ── */}
+        {advancedOpen && (
+          <div
+            style={{
+              marginTop: 8,
+              marginBottom: 20,
+              padding: 16,
+              background: 'var(--bg-elev-1, var(--bg-input))',
+              border: '1px solid var(--border-input)',
+              borderRadius: 10,
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 14,
+            }}
+          >
+            {/* 다중 태그 */}
+            <div>
+              <label style={{ display: 'block', fontSize: 13, fontWeight: 600, marginBottom: 8 }}>
+                태그 (여러 개 추가 가능 — OR 검색)
+              </label>
+              <div style={{ display: 'flex', gap: 6 }}>
+                <input
+                  type="text"
+                  value={tagInput}
+                  onChange={(e) => setTagInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
+                      e.preventDefault();
+                      addTagFilter();
+                    }
+                  }}
+                  placeholder="태그 입력 후 Enter 또는 추가"
+                  style={{
+                    flex: 1,
+                    height: 36,
+                    padding: '0 12px',
+                    background: 'var(--bg-input)',
+                    border: '1px solid var(--border-input)',
+                    borderRadius: 8,
+                    color: 'var(--text-primary)',
+                    fontSize: 14,
+                    outline: 'none',
+                  }}
+                />
+                <button
+                  type="button"
+                  onClick={addTagFilter}
+                  style={{
+                    padding: '0 16px',
+                    height: 36,
+                    background: 'var(--accent)',
+                    color: '#fff',
+                    border: 'none',
+                    borderRadius: 8,
+                    fontSize: 13,
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                  }}
+                >
+                  추가
+                </button>
+              </div>
+              {tagFilters.length > 0 && (
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
+                  {tagFilters.map((t) => (
+                    <span
+                      key={t}
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: 4,
+                        padding: '4px 10px',
+                        background: 'var(--accent-light, rgba(105,89,244,0.12))',
+                        color: 'var(--accent)',
+                        borderRadius: 12,
+                        fontSize: 12,
+                        fontWeight: 600,
+                      }}
+                    >
+                      #{t}
+                      <button
+                        type="button"
+                        onClick={() => removeTagFilter(t)}
+                        aria-label={`${t} 제거`}
+                        style={{
+                          background: 'transparent',
+                          border: 'none',
+                          cursor: 'pointer',
+                          color: 'inherit',
+                          padding: 0,
+                          fontSize: 14,
+                          lineHeight: 1,
+                        }}
+                      >
+                        ×
+                      </button>
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* 등록일 범위 */}
+            <div>
+              <label style={{ display: 'block', fontSize: 13, fontWeight: 600, marginBottom: 8 }}>
+                등록일 범위
+              </label>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                <input
+                  type="date"
+                  value={registeredFrom}
+                  onChange={(e) => setRegisteredFrom(e.target.value)}
+                  style={dateInputStyle}
+                />
+                <span style={{ color: 'var(--text-muted)' }}>~</span>
+                <input
+                  type="date"
+                  value={registeredTo}
+                  onChange={(e) => setRegisteredTo(e.target.value)}
+                  style={dateInputStyle}
+                />
+                <div style={{ display: 'flex', gap: 6, marginLeft: 8 }}>
+                  {([['오늘', 1], ['7일', 7], ['30일', 30], ['90일', 90]] as const).map(([label, d]) => (
+                    <button
+                      key={label}
+                      type="button"
+                      onClick={() => quickDays(d)}
+                      style={quickBtnStyle}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* 초기화 */}
+            {advancedActive && (
+              <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                <button
+                  type="button"
+                  onClick={resetAdvanced}
+                  style={{
+                    padding: '6px 14px',
+                    background: 'transparent',
+                    border: '1px solid var(--border-input)',
+                    borderRadius: 6,
+                    color: 'var(--text-muted)',
+                    fontSize: 12,
+                    cursor: 'pointer',
+                  }}
+                >
+                  필터 초기화
+                </button>
+              </div>
+            )}
+          </div>
+        )}
 
         {/* ── Table ── */}
         <div className="fcc-table-wrap">

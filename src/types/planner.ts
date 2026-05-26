@@ -391,3 +391,14 @@ export interface PlannerCustomerExcelUploadResult {
   failedCount: number;
   errors: PlannerCustomerExcelRowError[];
 }
+
+// ── 고객 음성 (Phase F) ──
+export interface PlannerCustomerVoiceItem {
+  id: number;
+  fileName: string;
+  fileSize: number | null;
+  durationSeconds: number | null;
+  aiAnalysisResult: string | null;
+  analyzedAt: string | null;         // yyyy-MM-dd HH:mm or null
+  registeredAt: string;              // yyyy-MM-dd HH:mm
+}

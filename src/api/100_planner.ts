@@ -32,6 +32,7 @@ import type {
   PlannerCustomerExcelUploadResult,
   PlannerCustomerAiRecommendation,
   PlannerCustomerStatusCounts,
+  PlannerCustomerVoiceItem,
 } from '../types';
 
 /** metadata(JSON) + files(File[])를 multipart FormData로 묶음. */
@@ -220,13 +221,23 @@ export const plannerApi = {
       dbTypeCode?: string;
       keyword?: string;
       tag?: string;
+      /** 다중 태그 OR — CSV 또는 배열. 예: ["가망","VIP"] → "가망,VIP" */
+      tags?: string | string[];
+      /** 등록일 범위 yyyy-MM-dd (해당일 포함). */
+      registeredFrom?: string;
+      registeredTo?: string;
       sort?: '등록일순' | '이름순' | '최근 접촉일순';
       favoriteOnly?: boolean;
       page?: number;
       size?: number;
-    }) => apiClient.get<PageResponse<PlannerCustomerListItem> & { statusCounts: PlannerCustomerStatusCounts }>(
-      '/v1/fc/customers', { params }
-    ),
+    }) => {
+      // 배열로 들어오면 CSV로 변환 (axios가 배열을 ?tags=a&tags=b 로 보낼 수 있어 단일 string 강제)
+      const p = { ...params } as Record<string, unknown>;
+      if (Array.isArray(params?.tags)) p.tags = (params!.tags as string[]).join(',');
+      return apiClient.get<PageResponse<PlannerCustomerListItem> & { statusCounts: PlannerCustomerStatusCounts }>(
+        '/v1/fc/customers', { params: p }
+      );
+    },
 
     /** AI 추천 batch. force=false 기본 (stale만). */
     recommendAi: (customerIds: number[], force = false) =>
@@ -285,6 +296,16 @@ export const plannerApi = {
       /** 첨부파일 다운로드 URL 발급. */
       fileDownload: (customerId: number, contactId: number) =>
         apiClient.get<{ url: string }>(`/v1/fc/customers/${customerId}/contacts/${contactId}/file/download`),
+
+      /** 음성 1회성 분석 → 통화 요약을 접촉이력에 자동 1줄 추가. 음성 파일 자체는 보관 X. */
+      voiceTranscribe: (customerId: number, file: File) => {
+        const fd = new FormData();
+        fd.append('file', file);
+        return apiClient.post<PlannerCustomerContactItem>(
+          `/v1/fc/customers/${customerId}/contacts/voice-transcribe`,
+          fd,
+        );
+      },
     },
 
     // ── 엑셀 (다운로드 / 양식 / 업로드) ──
@@ -308,6 +329,33 @@ export const plannerApi = {
         fd.append('file', file);
         return apiClient.post<PlannerCustomerExcelUploadResult>('/v1/fc/customers/excel', fd);
       },
+    },
+
+    // ── 음성 + AI 분석 (Phase F) ──
+    voice: {
+      /** 고객의 음성 파일 목록 (최신순). */
+      getList: (customerId: number) =>
+        apiClient.get<PlannerCustomerVoiceItem[]>(`/v1/fc/customers/${customerId}/voices`),
+
+      /** 음성 업로드 (multipart 'file'). durationSeconds는 HTML5 audio metadata에서 추출 권장. */
+      upload: (customerId: number, file: File, durationSeconds?: number | null) => {
+        const fd = new FormData();
+        fd.append('file', file);
+        if (durationSeconds != null && Number.isFinite(durationSeconds)) {
+          fd.append('durationSeconds', String(Math.round(durationSeconds)));
+        }
+        return apiClient.post<{ id: number }>(`/v1/fc/customers/${customerId}/voices`, fd);
+      },
+
+      /** AI 분석 (Gemini multimodal). 재호출 시 결과 덮어씀. */
+      analyze: (customerId: number, voiceId: number) =>
+        apiClient.post<PlannerCustomerVoiceItem>(
+          `/v1/fc/customers/${customerId}/voices/${voiceId}/analyze`
+        ),
+
+      /** 음성 삭제 (S3 + DB soft delete). */
+      remove: (customerId: number, voiceId: number) =>
+        apiClient.delete<null>(`/v1/fc/customers/${customerId}/voices/${voiceId}`),
     },
   },
 };
