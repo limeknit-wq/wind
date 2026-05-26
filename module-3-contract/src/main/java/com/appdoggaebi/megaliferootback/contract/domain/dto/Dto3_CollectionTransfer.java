@@ -47,6 +47,8 @@ public class Dto3_CollectionTransfer {
     private String previousBusinessUnitName;
     private String previousHeadquartersName;
 
+    public Dto3_CollectionTransfer() {}
+
     public Dto3_CollectionTransfer(ContractMasterCollectionTransferHistory entity) {
         this.insuranceCompanyCode = entity.getInsuranceCompanyCode();
         this.policyNumber = entity.getPolicyNumber();

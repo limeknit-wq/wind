@@ -1,9 +1,7 @@
 package com.appdoggaebi.megaliferootback.stats.controller;
 
 import com.appdoggaebi.megaliferootback.contract.domain.dto.Dto0_ContractMaster;
-import com.appdoggaebi.megaliferootback.contract.domain.entity.NewContractMaster;
 import com.appdoggaebi.megaliferootback.contract.domain.response.ResponseContractMasterPage;
-import com.appdoggaebi.megaliferootback.contract.repository.NewContractMasterQdslRepository;
 import com.appdoggaebi.megaliferootback.stats.service.StatsService;
 import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingEmployeeMaster;
 import com.appdoggaebi.megaliferootback.system.service.ClosingDataCacheService;
@@ -25,7 +23,6 @@ public class StatsController {
 
     private final StatsService statsService;
     private final ClosingDataCacheService closingDataCacheService;
-    private final NewContractMasterQdslRepository newContractMasterRepository;
 
     // ── 0: 영업일보(인별,조직) → 0_closing-hq/0_DailyReport, 1_closing-bu/0_DailyReport ──
 

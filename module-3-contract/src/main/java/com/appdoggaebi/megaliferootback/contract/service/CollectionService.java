@@ -4,7 +4,6 @@ import com.appdoggaebi.megaliferootback.system.service.ClosingDataCacheService;
 import com.appdoggaebi.megaliferootback.contract.domain.dto.Dto0_CollectionNumberManagement;
 import com.appdoggaebi.megaliferootback.contract.domain.dto.Dto0_ContractSGMaster;
 import com.appdoggaebi.megaliferootback.contract.domain.entity.CollectionNumberManagement;
-import com.appdoggaebi.megaliferootback.contract.domain.entity.ContractMaster;
 import com.appdoggaebi.megaliferootback.contract.domain.entity.ContractSGMaster;
 import com.appdoggaebi.megaliferootback.contract.domain.response.ResponseCollectionInfoPage;
 import com.appdoggaebi.megaliferootback.contract.domain.response.ResponseCollectionNumberManagementPage;
@@ -14,10 +13,7 @@ import com.appdoggaebi.megaliferootback.contract.repository.ContractMasterQdslRe
 import com.appdoggaebi.megaliferootback.contract.repository.ContractSGMasterQdslRepository;
 import com.appdoggaebi.megaliferootback.common.constants.InsuranceConstants;
 import com.appdoggaebi.megaliferootback.commission.repository.RichInsuranceCompanyByPaymentStandardQdslRepository;
-import com.appdoggaebi.megaliferootback.hr.domain.entity.Employee;
-import com.appdoggaebi.megaliferootback.hr.repository.EmployeeQdslRepository;
 import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingEmployeeMaster;
-import com.appdoggaebi.megaliferootback.system.repository.SyClosingEmployeeMasterQdslRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -38,8 +34,6 @@ public class CollectionService {
     private final CollectionNumberManagementQdslRepository collectionNumberManagementQdslRepository;
     private final ContractSGMasterQdslRepository contractSGMasterQdslRepository;
     private final ContractMasterQdslRepository contractMasterQdslRepository;
-    private final EmployeeQdslRepository employeeRepository;
-    private final SyClosingEmployeeMasterQdslRepository syClosingEmployeeMasterRepository;
     private final ClosingDataCacheService closingDataCacheService;
     private final RichInsuranceCompanyByPaymentStandardQdslRepository richInsuranceCompanyRepository;
 
@@ -117,192 +111,6 @@ public class CollectionService {
             response.setResult(false);
             response.setMessage("조회 실패: " + e.getMessage());
         }
-        return response;
-    }
-
-    private ResponseCollectionInfoPage buildCollectionResponse(
-            ResponseCollectionInfoPage response,
-            List<ContractSGMaster> results,
-            List<ContractMaster> supplementaryCm,
-            String lastPaymentMonth,
-            String insuredName) {
-
-        // ContractMaster에서 상품명, 피보험자명 enrichment
-        Set<String> contractKeys = new HashSet<>();
-        for (ContractSGMaster sg : results) {
-            if (sg.getInsuranceCompanyCode() != null && sg.getPolicyNumber() != null) {
-                contractKeys.add(sg.getInsuranceCompanyCode().trim() + "|" + sg.getPolicyNumber().trim());
-            }
-        }
-        Map<String, ContractMaster> contractMap = new HashMap<>();
-        if (!contractKeys.isEmpty()) {
-            List<ContractMaster> cmList = contractMasterQdslRepository.findByCompositeKeys(contractKeys);
-            for (ContractMaster cm : cmList) {
-                String key = (cm.getInsuranceCompanyCode() != null ? cm.getInsuranceCompanyCode().trim() : "")
-                        + "|" + (cm.getPolicyNumber() != null ? cm.getPolicyNumber().trim() : "");
-                contractMap.put(key, cm);
-            }
-        }
-
-        // 보험사명 매핑 (캐시)
-        Map<String, String> insuranceNameMap = insuranceNameCache;
-
-        // 사원코드 수집 (수금마스터 + 계약마스터 + 보충 계약마스터)
-        Set<String> empCodes = new HashSet<>();
-        for (ContractSGMaster sg : results) {
-            if (sg.getColUnnamed4() != null) empCodes.add(sg.getColUnnamed4().trim());
-            if (sg.getColUnnamed3() != null) empCodes.add(sg.getColUnnamed3().trim());
-        }
-        for (ContractMaster cm : contractMap.values()) {
-            if (cm.getCollectionEmployeeCode() != null) empCodes.add(cm.getCollectionEmployeeCode().trim());
-            if (cm.getRecruitEmployeeCode() != null) empCodes.add(cm.getRecruitEmployeeCode().trim());
-        }
-        for (ContractMaster cm : supplementaryCm) {
-            if (cm.getCollectionEmployeeCode() != null) empCodes.add(cm.getCollectionEmployeeCode().trim());
-            if (cm.getRecruitEmployeeCode() != null) empCodes.add(cm.getRecruitEmployeeCode().trim());
-        }
-
-        // Employee 테이블에서 사원명 조회
-        Map<String, Employee> empMap = new HashMap<>();
-        if (!empCodes.isEmpty()) {
-            List<String> codeList = new ArrayList<>(empCodes);
-            for (int i = 0; i < codeList.size(); i += 2000) {
-                List<String> chunk = codeList.subList(i, Math.min(i + 2000, codeList.size()));
-                employeeRepository.findByEmployeeCodeIn(new HashSet<>(chunk)).forEach(e ->
-                        empMap.put(e.getEmployeeCode().trim(), e));
-            }
-        }
-
-        // 마감사원마스터에서 조직계층 enrichment
-        Map<String, SyClosingEmployeeMaster> closingEmpMap = new HashMap<>();
-        if (StringUtils.hasText(lastPaymentMonth) && !empCodes.isEmpty()) {
-            String perfMonth = lastPaymentMonth.replace("-", "");
-            if (perfMonth.length() >= 6) perfMonth = perfMonth.substring(0, 6);
-            List<String> codeList = new ArrayList<>(empCodes);
-            for (int i = 0; i < codeList.size(); i += 2000) {
-                List<String> chunk = codeList.subList(i, Math.min(i + 2000, codeList.size()));
-                syClosingEmployeeMasterRepository.search(perfMonth, null, chunk, null)
-                        .forEach(ce -> closingEmpMap.putIfAbsent(ce.getEmployeeCode().trim(), ce));
-            }
-        }
-
-        List<Map<String, Object>> dtoList = new ArrayList<>();
-
-        // 1. ContractSGMaster 레코드 → DTO
-        for (ContractSGMaster sg : results) {
-            String insCompCode = sg.getInsuranceCompanyCode() != null ? sg.getInsuranceCompanyCode().trim() : "";
-            String polNum = sg.getPolicyNumber() != null ? sg.getPolicyNumber().trim() : "";
-            ContractMaster cm = contractMap.get(insCompCode + "|" + polNum);
-
-            if (StringUtils.hasText(insuredName)) {
-                String insuredFromCm = cm != null ? cm.getInsuredName() : null;
-                if (insuredFromCm == null || !insuredFromCm.contains(insuredName)) {
-                    continue;
-                }
-            }
-
-            Map<String, Object> dto = new LinkedHashMap<>();
-            dto.put("lastPaymentMonth", formatMonth(sg.getColUnnamed()));
-            dto.put("lastPaymentInstallment", sg.getPaymentInstallment());
-            dto.put("insuranceCompanyCode", insCompCode);
-            dto.put("insuranceCompanyName", insuranceNameMap.getOrDefault(insCompCode, ""));
-            dto.put("policyNumber", polNum);
-            dto.put("contractorName", firstNonEmpty(sg.getContractorName(), cm != null ? cm.getContractorName() : null));
-            dto.put("insuredName", cm != null ? cm.getInsuredName() : "");
-            dto.put("productName", cm != null ? cm.getProductName() : "");
-            dto.put("premium", sg.getPremium());
-            dto.put("depositPremium", sg.getDepositPremium());
-            dto.put("lastDepositDate", sg.getColUnnamed2());
-            dto.put("contractDate", firstNonEmpty(sg.getContractDate(), cm != null ? cm.getContractDate() : null));
-            dto.put("contractStatus", firstNonEmpty(sg.getContractStatus(), cm != null ? cm.getContractStatus() : null));
-            dto.put("collectionStatus", sg.getStatus() != null ? sg.getStatus() : "");
-            dto.put("collectionMethod", firstNonEmpty(sg.getCollectionMethod(), cm != null ? cm.getPaymentCycle() : null));
-            dto.put("transferDate", sg.getTransferDate() != null ? sg.getTransferDate() : "");
-
-            String collEmpCode = sg.getColUnnamed4() != null ? sg.getColUnnamed4().trim() : "";
-            Employee collEmp = empMap.get(collEmpCode);
-            SyClosingEmployeeMaster collClosing = closingEmpMap.get(collEmpCode);
-            dto.put("collectionEmployeeNumber", collEmpCode);
-            dto.put("collectionEmployeeName", firstNonEmpty(
-                    sg.getEmployeeName2(), collEmp != null ? collEmp.getEmployeeName() : null));
-            dto.put("collectionBelonging", collClosing != null ? collClosing.getHeadquartersName() : "");
-            dto.put("collectionTeam", collClosing != null ? collClosing.getSubBranchName() : "");
-            dto.put("collectionFpCode", sg.getAgent2() != null ? sg.getAgent2() : "");
-
-            String recEmpCode = firstNonEmpty(sg.getColUnnamed3(),
-                    cm != null ? cm.getRecruitEmployeeCode() : null);
-            recEmpCode = recEmpCode != null ? recEmpCode.trim() : "";
-            Employee recEmp = empMap.get(recEmpCode);
-            SyClosingEmployeeMaster recClosing = closingEmpMap.get(recEmpCode);
-            dto.put("recruitEmployeeNumber", recEmpCode);
-            dto.put("recruitEmployeeName", firstNonEmpty(
-                    sg.getEmployeeName(), recEmp != null ? recEmp.getEmployeeName() : null));
-            dto.put("recruitBelonging", recClosing != null ? recClosing.getHeadquartersName() : "");
-
-            dto.put("lastWorkDate", sg.getModifyDate() != null
-                    ? sg.getModifyDate().toString().substring(0, Math.min(10, sg.getModifyDate().toString().length()))
-                    : "");
-
-            dtoList.add(dto);
-        }
-
-        // 2. 보충 ContractMaster 레코드 → DTO (수금마스터에 없는 건)
-        for (ContractMaster cm : supplementaryCm) {
-            String insCompCode = cm.getInsuranceCompanyCode() != null ? cm.getInsuranceCompanyCode().trim() : "";
-            String polNum = cm.getPolicyNumber() != null ? cm.getPolicyNumber().trim() : "";
-
-            if (StringUtils.hasText(insuredName)) {
-                if (cm.getInsuredName() == null || !cm.getInsuredName().contains(insuredName)) {
-                    continue;
-                }
-            }
-
-            Map<String, Object> dto = new LinkedHashMap<>();
-            dto.put("lastPaymentMonth", formatMonth(cm.getLastPaymentMonth()));
-            dto.put("lastPaymentInstallment", cm.getLastPaymentInstallment());
-            dto.put("insuranceCompanyCode", insCompCode);
-            dto.put("insuranceCompanyName", insuranceNameMap.getOrDefault(insCompCode, ""));
-            dto.put("policyNumber", polNum);
-            dto.put("contractorName", cm.getContractorName() != null ? cm.getContractorName() : "");
-            dto.put("insuredName", cm.getInsuredName() != null ? cm.getInsuredName() : "");
-            dto.put("productName", cm.getProductName() != null ? cm.getProductName() : "");
-            dto.put("premium", cm.getFirstPremium());
-            dto.put("depositPremium", null);
-            dto.put("lastDepositDate", "");
-            dto.put("contractDate", cm.getContractDate() != null ? cm.getContractDate() : "");
-            dto.put("contractStatus", cm.getContractStatus() != null ? cm.getContractStatus() : "");
-            dto.put("collectionStatus", "");
-            dto.put("collectionMethod", cm.getPaymentCycle() != null ? cm.getPaymentCycle() : "");
-            dto.put("transferDate", "");
-
-            String collEmpCode = cm.getCollectionEmployeeCode() != null ? cm.getCollectionEmployeeCode().trim() : "";
-            Employee collEmp = empMap.get(collEmpCode);
-            SyClosingEmployeeMaster collClosing = closingEmpMap.get(collEmpCode);
-            dto.put("collectionEmployeeNumber", collEmpCode);
-            dto.put("collectionEmployeeName", collEmp != null ? collEmp.getEmployeeName() : "");
-            dto.put("collectionBelonging", collClosing != null ? collClosing.getHeadquartersName() : "");
-            dto.put("collectionTeam", collClosing != null ? collClosing.getSubBranchName() : "");
-            dto.put("collectionFpCode", "");
-
-            String recEmpCode = cm.getRecruitEmployeeCode() != null ? cm.getRecruitEmployeeCode().trim() : "";
-            Employee recEmp = empMap.get(recEmpCode);
-            SyClosingEmployeeMaster recClosing = closingEmpMap.get(recEmpCode);
-            dto.put("recruitEmployeeNumber", recEmpCode);
-            dto.put("recruitEmployeeName", recEmp != null ? recEmp.getEmployeeName() : "");
-            dto.put("recruitBelonging", recClosing != null ? recClosing.getHeadquartersName() : "");
-
-            dto.put("lastWorkDate", "");
-
-            dtoList.add(dto);
-        }
-
-        response.setResult(true);
-        response.setMessage("조회 성공");
-        response.setContent(dtoList);
-        response.setTotalElements((long) dtoList.size());
-        response.setTotalPages(1);
-        response.setSize(dtoList.size());
-        response.setCurrentPage(0);
         return response;
     }
 

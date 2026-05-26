@@ -12,7 +12,7 @@ import com.appdoggaebi.megaliferootback.contract.repository.NewContractMasterQds
 import com.appdoggaebi.megaliferootback.contract.domain.entity.NewContractMaster;
 import com.appdoggaebi.megaliferootback.common.constants.InsuranceConstants;
 import com.appdoggaebi.megaliferootback.commission.repository.RichInsuranceCompanyByPaymentStandardQdslRepository;
-import com.appdoggaebi.megaliferootback.hr.repository.EmployeeQdslRepository;
+
 import com.appdoggaebi.megaliferootback.system.service.ClosingDataCacheService;
 
 import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingEmployeeMaster;
@@ -38,7 +38,6 @@ public class ContractClosingService {
     private final ContractMasterQdslRepository contractMasterQdslRepository;
     private final ContractDOTUploadStatus2QdslRepository contractDOTUploadStatus2QdslRepository;
     private final RichInsuranceCompanyByPaymentStandardQdslRepository richInsuranceCompanyRepository;
-    private final EmployeeQdslRepository employeeRepository;
     /**
      * 조직 필터 공통 서비스 — ClosingDataCacheService (마감 스냅샷 캐시 기반)
      */
@@ -248,37 +247,15 @@ public class ContractClosingService {
         if (dtoList == null || dtoList.isEmpty()) return;
         long e0 = System.currentTimeMillis();
 
-        // 사원코드 수집
-        Set<String> employeeCodes = new HashSet<>();
-        for (Dto0_ContractMaster dto : dtoList) {
-            if (dto.getRecruitEmployeeCode() != null) employeeCodes.add(dto.getRecruitEmployeeCode());
-            if (dto.getCollectionEmployeeCode() != null) employeeCodes.add(dto.getCollectionEmployeeCode());
-        }
-
-        // 사원명 일괄 조회 (2100 IN절 제한 대응 - 청크 분할)
-        Map<String, String> employeeNameMap = new HashMap<>();
-        if (!employeeCodes.isEmpty()) {
-            List<String> empCodeList = new ArrayList<>(employeeCodes);
-            int empChunkSize = 2000;
-            for (int i = 0; i < empCodeList.size(); i += empChunkSize) {
-                List<String> chunk = empCodeList.subList(i, Math.min(i + empChunkSize, empCodeList.size()));
-                employeeRepository.findByEmployeeCodeIn(new HashSet<>(chunk))
-                        .forEach(e -> employeeNameMap.put(e.getEmployeeCode(), e.getEmployeeName()));
-            }
-        }
-
-        long e1 = System.currentTimeMillis();
-        log.info("[PERF] enrichDtoList - employeeName: {}ms, {}명", e1 - e0, employeeCodes.size());
-
         // 보험사명 (캐시 사용)
         Map<String, String> insuranceNameMap = insuranceNameCache;
 
-        long e2 = System.currentTimeMillis();
-
-        // DTO enrichment
+        // DTO enrichment — 사원명/조직계층 모두 인메모리 캐시 사용 (DB 조회 0회)
         for (Dto0_ContractMaster dto : dtoList) {
-            dto.setRecruitEmployeeName(employeeNameMap.getOrDefault(dto.getRecruitEmployeeCode(), ""));
-            dto.setCollectionEmployeeName(employeeNameMap.getOrDefault(dto.getCollectionEmployeeCode(), ""));
+            String recruitName = closingDataCacheService.getEmployeeName(dto.getRecruitEmployeeCode());
+            String collectionName = closingDataCacheService.getEmployeeName(dto.getCollectionEmployeeCode());
+            dto.setRecruitEmployeeName(recruitName != null ? recruitName : "");
+            dto.setCollectionEmployeeName(collectionName != null ? collectionName : "");
 
             String iccCode = dto.getInsuranceCompanyCode();
             String companyName = insuranceNameMap.get(iccCode);
@@ -302,5 +279,6 @@ public class ContractClosingService {
                 dto.setTeamName(ce.getTeamName());
             }
         }
+        log.info("[PERF] enrichDtoList(캐시): {}ms, {}건", System.currentTimeMillis() - e0, dtoList.size());
     }
 }
