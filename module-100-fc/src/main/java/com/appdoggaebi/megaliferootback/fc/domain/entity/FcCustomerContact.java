@@ -9,6 +9,7 @@ import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.Nationalized;
 
 import java.time.LocalDateTime;
 
@@ -33,15 +34,18 @@ public class FcCustomerContact {
     private Long customerId;
 
     /** '전화'/'문자'/'방문'/'일정'/'기타' */
+    @Nationalized
     @Column(name = "접촉유형", length = 10)
     private String contactType;
 
+    @Nationalized
     @Column(name = "내용", nullable = false)
     private String content;
 
     @Column(name = "접촉일시", nullable = false)
     private LocalDateTime contactedAt;
 
+    @Nationalized
     @Column(name = "첨부파일명", length = 500)
     private String fileName;
 
