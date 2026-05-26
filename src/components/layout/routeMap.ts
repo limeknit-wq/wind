@@ -155,6 +155,11 @@ import DeptRankBu from '../../pages/user/4_stats/1_closing-bu/5_DeptRank';
 import EmployeePayRate from '../../pages/user/5_commission/5_rule/0_EmployeePayRate';
 import CommissionContractUpload from '../../pages/user/5_commission/5_rule/1_CommissionContractUpload';
 import CommissionRuleMCB from '../../pages/user/5_commission/5_rule/2_CommissionRuleMCB';
+import CommissionRuleIncome from '../../pages/user/5_commission/5_rule/3_CommissionRuleIncome';
+import CommissionRuleStandard from '../../pages/user/5_commission/5_rule/4_CommissionRuleStandard';
+import EmployeePayRateStandard from '../../pages/user/5_commission/5_rule/5_EmployeePayRateStandard';
+import CommissionOVOrg from '../../pages/user/5_commission/5_rule/6_CommissionOVOrg';
+import RefundRuleRegistration from '../../pages/user/5_commission/5_rule/7_RefundRuleRegistration';
 // 수입수수료 등록
 import TransferFundStatement from '../../pages/user/5_commission/0_income/0_TransferFundStatement';
 // 지급수수료정산
@@ -428,8 +433,14 @@ export const routeMap: Record<string, ComponentType> = {
 
   // ── 5. 수수료 ──
   '/commission/rule/employee-pay-rate': EmployeePayRate,
+  '/commission/rule/commission-rule-income': CommissionRuleIncome,
   '/commission/rule/contract-upload': CommissionContractUpload,
   '/commission/rule/mcb': CommissionRuleMCB,
+  '/commission/rule/commission-rule-standard': CommissionRuleStandard,
+  '/commission/rule/employee-pay-rate-std': EmployeePayRateStandard,
+  '/commission/rule/contract-upload-std': CommissionRuleStandard, // 수수료계약업로드(표준) — 임시
+  '/commission/rule/ov-org': CommissionOVOrg,
+  '/commission/rule/refund-std': RefundRuleRegistration,
   '/commission/income/transfer-fund-statement': TransferFundStatement,
   '/commission/payment/by-policy': PaymentByPolicy,
   '/commission/payment/by-agent': PaymentByAgent,

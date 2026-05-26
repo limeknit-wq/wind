@@ -381,8 +381,13 @@ export const sideMenuData: Record<string, MenuItem[]> = {
       label: '규정관리',
       children: [
         { id: 'employee-pay-rate', label: '사원지급율등록(A)', path: '/commission/rule/employee-pay-rate' },
+        { id: 'commission-rule-income', label: '수수료규정(수입기준)', path: '/commission/rule/commission-rule-income' },
         { id: 'commission-contract-upload', label: '수수료계약업로드_수입', path: '/commission/rule/contract-upload' },
         { id: 'commission-rule-mcb', label: '수수료규정등록(MCB)', path: '/commission/rule/mcb' },
+        { id: 'commission-rule-standard', label: '수수료규정(표준)', path: '/commission/rule/commission-rule-standard' },
+        { id: 'employee-pay-rate-std', label: '사원지급율등록(표준)', path: '/commission/rule/employee-pay-rate-std' },
+        { id: 'ov-org', label: '수수료OV조직등록(표준)', path: '/commission/rule/ov-org' },
+        { id: 'refund-std', label: '환수규정등록(표준)', path: '/commission/rule/refund-std' },
       ],
     },
     {

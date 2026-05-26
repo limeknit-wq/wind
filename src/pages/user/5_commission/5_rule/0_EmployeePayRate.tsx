@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
+import { commissionApi } from '../../../../api/5_commission';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import BasicTable from '../../../../components/shared/BasicTable';
@@ -48,9 +49,51 @@ export default function EmployeePayRate() {
   const [resignedStatus, setResignedStatus] = useState('재직');
   const [employeeDialogOpen, setEmployeeDialogOpen] = useState(false);
 
-  const fetchData = () => {
-    // TODO: 백엔드 API 연결
-  };
+  const fetchData = useCallback(async () => {
+    try {
+      const res = await commissionApi.getEmployeePayRate({
+        storeCode: getStoreCode(orgValues),
+        employeeCode: employeeCode || undefined,
+      });
+      const d = res.data;
+      if (d.result && d.content) {
+        const mapped = d.content.map((r: any) => ({
+          employeeName: r['사원명'] || '',
+          employeeCode: r['사원코드'] || '',
+          positionName: r['직급'] || '',
+          resignedStatus: '',
+          lifeFirstGrade: '',
+          lifeFirstRate: r['초회수수료'],
+          commissionPayStandard: '',
+          lifeRetentionGrade: '',
+          lifeRetentionRate: r['유지수수료'],
+          retentionPayStandard: '',
+          nonlifeFirstGrade: '',
+          nonlifeFirstRate: '',
+          nonlifePayStandard: '',
+          nonlifeRetentionRate: '',
+          nonlifeRetentionStandard: '',
+          generalGrade: '',
+          generalRate: r['일반수수료'],
+          generalStandard: '',
+          autoGrade: '',
+          autoRate: r['자동차수수료'],
+          autoStandard: '',
+          reserveGrade: '',
+          reserveRate: r['수금수수료'],
+          reserveStandard: '',
+          insuranceCompanyType: r['보험사구분'] || '',
+          insuranceCompanyName: r['보험사명'] || '',
+          startDate: r['시작일자'] || '',
+          endDate: r['종료일자'] || '',
+          productType: r['상품보종'] || '',
+          advancePayMonths: r['선지급개월'] || 0,
+        }));
+        setData(mapped);
+        setTotalCount(d.totalElements || mapped.length);
+      }
+    } catch (e) { console.error('사원지급율 조회 실패', e); }
+  }, [orgValues, employeeCode]);
 
   return (
     <div className="page-content">

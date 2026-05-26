@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
+import { commissionApi } from '../../../../api/5_commission';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import BasicTable from '../../../../components/shared/BasicTable';
@@ -69,13 +70,62 @@ export default function CommissionRuleMCB() {
   const [searchInsurerType, setSearchInsurerType] = useState('생보');
   const [searchPosition, setSearchPosition] = useState('FC');
 
-  const fetchRegData = () => {
-    // TODO: 백엔드 API 연결
-  };
+  const fetchRegData = useCallback(async () => {
+    try {
+      const res = await commissionApi.getRegulationMcb({
+        storeCode: getStoreCode(regOrgValues),
+        includeEnded: regSearchType === '전체규정',
+      });
+      const d = res.data;
+      if (d.result && d.content) {
+        const mapped = d.content.map((r: any) => {
+          const row: any = {
+            ruleDelete: '', paymentLimitDate: '', inputDate: '',
+            buName: r.headquartersName, hqName: r.branchName, branchName: r.subBranchName,
+            centerName: '', teamName: '',
+            employeeCode: '', employeeName: '', rank: r.commissionPosition, resignedStatus: '',
+            insurerType: r.insuranceCompanyType, insurerName: r.insuranceCompanyName,
+            advancePayMonth: r.advancePaymentMonth, totalInstallment: r.totalInstallments,
+            productInsuranceType: r.productType,
+            startDate: r.startDate, endDate: r.endDate,
+          };
+          for (let i = 1; i <= 36; i++) {
+            const k = `payRate${String(i).padStart(2, '0')}`;
+            row[`installment${i}`] = r[k];
+          }
+          return row;
+        });
+        setRegData(mapped);
+        setRegTotalCount(d.totalElements || mapped.length);
+      }
+    } catch (e) { console.error('MCB 규정 조회 실패', e); }
+  }, [regOrgValues, regSearchType]);
 
-  const fetchSearchData = () => {
-    // TODO: 백엔드 API 연결
-  };
+  const fetchSearchData = useCallback(async () => {
+    try {
+      const res = await commissionApi.getRegulationMcb({
+        storeCode: getStoreCode(searchOrgValues),
+        commissionPosition: searchPosition,
+      });
+      const d = res.data;
+      if (d.result && d.content) {
+        const mapped = d.content.map((r: any) => {
+          const row: any = {
+            productInsuranceType: r.productType,
+            startDate: r.startDate, endDate: r.endDate,
+            advancePayMonth: r.advancePaymentMonth, totalInstallment: r.totalInstallments,
+          };
+          for (let i = 1; i <= 36; i++) {
+            const k = `payRate${String(i).padStart(2, '0')}`;
+            row[`installment${i}`] = r[k];
+          }
+          return row;
+        });
+        setSearchData(mapped);
+        setSearchTotalCount(d.totalElements || mapped.length);
+      }
+    } catch (e) { console.error('MCB 규정조회 실패', e); }
+  }, [searchOrgValues, searchPosition]);
 
   return (
     <div className="page-content">

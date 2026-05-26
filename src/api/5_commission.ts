@@ -274,4 +274,58 @@ export const commissionApi = {
     paymentDeductionItem?: string;
     exceptionType?: string;
   }) => apiClient.get('/v1/commission/exception', { params }),
+
+  // ── 5_rule: 규정관리 ──
+
+  /** 사원지급율등록(A) */
+  getEmployeePayRate: (params?: {
+    storeCode?: string; employeeCode?: string; viewAll?: boolean;
+  }) => apiClient.get('/v1/commission/regulation/employee-pay-rate', { params }),
+
+  /** 수수료계약업로드_수입 조회 */
+  getContractUpload: (params?: {
+    applyMonth?: string; storeCode?: string; employeeCode?: string;
+    insuranceCompanyCode?: string; policyNumber?: string; insuranceType?: string;
+  }) => apiClient.get('/v1/commission/regulation/contract-upload', { params }),
+
+  /** 수수료규정등록(MCB) 지급규정 */
+  getRegulationMcb: (params?: {
+    storeCode?: string; insuranceCompanyCode?: string; commissionPosition?: string; includeEnded?: boolean;
+  }) => apiClient.get('/v1/commission/regulation/mcb', { params }),
+
+  /** 수수료규정(수입기준) 환산 */
+  getRegulationConversion: (params?: {
+    storeCode?: string; branchCode?: string; subBranchCode?: string; insuranceCompanyCode?: string;
+  }) => apiClient.get('/v1/commission/regulation/income/conversion', { params }),
+
+  /** 수수료규정(수입기준) 환수 */
+  getRegulationRefund: (params?: {
+    storeCode?: string; branchCode?: string; subBranchCode?: string; insuranceCompanyCode?: string;
+  }) => apiClient.get('/v1/commission/regulation/income/refund', { params }),
+
+  /** 수수료규정(수입기준) 성과 */
+  getRegulationPerformance: (params?: {
+    storeCode?: string; branchCode?: string; subBranchCode?: string;
+  }) => apiClient.get('/v1/commission/regulation/income/performance', { params }),
+
+  /** 수수료규정(표준) */
+  getRegulationStandard: (params?: {
+    storeCode?: string; branchCode?: string; subBranchCode?: string;
+    insuranceCompanyCode?: string; commissionPosition?: string;
+  }) => apiClient.get('/v1/commission/regulation/standard', { params }),
+
+  /** 사원지급율등록(표준) */
+  getEmployeePayRateStd: (params?: {
+    storeCode?: string; branchCode?: string; subBranchCode?: string; teamCode?: string;
+    employeeCode?: string; insuranceCompanyType?: string; productType?: string;
+  }) => apiClient.get('/v1/commission/regulation/employee-pay-rate-std', { params }),
+
+  /** OV조직등록(표준) */
+  getOvOrg: (params?: { storeCode?: string }) =>
+    apiClient.get('/v1/commission/regulation/ov-org', { params }),
+
+  /** 환수규정등록(표준) */
+  getRefundStd: (params?: {
+    storeCode?: string; branchCode?: string; subBranchCode?: string; insuranceCompanyCode?: string;
+  }) => apiClient.get('/v1/commission/regulation/refund-std', { params }),
 };

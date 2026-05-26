@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
+import { commissionApi } from '../../../../api/5_commission';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import BasicTable from '../../../../components/shared/BasicTable';
@@ -73,9 +74,46 @@ export default function CommissionContractUpload() {
     else if (type === '전전월') { d.setMonth(d.getMonth() - 2); setter(fmt(d)); }
   };
 
-  const fetchSearch = () => {
-    // TODO: 백엔드 API 연결
-  };
+  const fetchSearch = useCallback(async () => {
+    try {
+      const month = searchMonth ? searchMonth.replace('-', '') : undefined;
+      const res = await commissionApi.getContractUpload({
+        applyMonth: month,
+        employeeCode: employeeCode || undefined,
+        policyNumber: policyNumber || undefined,
+        insuranceType: insurerType || undefined,
+      });
+      const d = res.data;
+      if (d.result && d.content) {
+        const mapped = d.content.map((r: any) => ({
+          applyMonth: r.applyMonth,
+          employeeCode: r.employeeCode,
+          employeeName: r.employeeName,
+          commissionRank: r.commissionPosition,
+          contractDate: r.contractDate,
+          insuranceCompany: r.insuranceCompanyName || r.insuranceCompanyCode,
+          policyNumber: r.policyNumber,
+          productType: r.productType,
+          premium: r.premium,
+          convertedPremium: r.convertedPremium,
+          converted2nd: r.convertedPremium2,
+          converted3rd: r.convertedPremium3,
+          efficiencyResult: r.efficiency,
+          productName: r.productName,
+          paymentMethod: r.paymentMethod,
+          paymentPeriod: r.paymentDuration,
+          contractStatus: r.contractStatus,
+          statusChangeDate: r.statusChangeDate,
+          lastInstallment: r.lastInstallment,
+          paymentCategory: r.paymentType,
+          installmentCount: r.installment2,
+          incomeCommission: r.refundCommission,
+        }));
+        setSearchData(mapped);
+        setSearchTotalCount(d.totalElements || mapped.length);
+      }
+    } catch (e) { console.error('수수료계약업로드 조회 실패', e); }
+  }, [searchMonth, employeeCode, policyNumber, insurerType]);
 
   return (
     <div className="page-content">
