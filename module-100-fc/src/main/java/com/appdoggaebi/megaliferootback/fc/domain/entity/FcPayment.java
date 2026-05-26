@@ -11,6 +11,7 @@ import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.Nationalized;
 
 import java.time.LocalDateTime;
 
@@ -58,6 +59,7 @@ public class FcPayment {
     @Column(name = "결제방식", length = 30)
     private FcPaymentMethod method;
 
+    @Nationalized
     @Column(name = "주문명", nullable = false, length = 100)
     private String orderName;
 
@@ -87,6 +89,7 @@ public class FcPayment {
     @Column(name = "가상계좌_계좌번호", length = 30)
     private String virtualAccountNumber;
 
+    @Nationalized
     @Column(name = "가상계좌_입금자명", length = 100)
     private String virtualDepositorName;
 
@@ -96,6 +99,7 @@ public class FcPayment {
     @Column(name = "실패코드", length = 50)
     private String failureCode;
 
+    @Nationalized
     @Column(name = "실패메시지", length = 500)
     private String failureMessage;
 
@@ -106,6 +110,7 @@ public class FcPayment {
     private LocalDateTime approvedAt;
 
     /** 토스 confirm 전체 응답 JSON (감사용). */
+    @Nationalized
     @Column(name = "응답원본", columnDefinition = "NVARCHAR(MAX)")
     private String rawResponse;
 

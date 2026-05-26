@@ -9,6 +9,7 @@ import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.Nationalized;
 
 import java.time.LocalDateTime;
 
@@ -36,12 +37,15 @@ public class FcInquiry {
     private Long id;
 
     /** 유형: '서비스' / '계정 관리' / 'DB' / '주문/결제' / '기타' */
+    @Nationalized
     @Column(name = "유형", nullable = false, length = 20)
     private String category;
 
+    @Nationalized
     @Column(name = "제목", nullable = false, length = 300)
     private String title;
 
+    @Nationalized
     @Column(name = "내용", nullable = false)
     private String content;
 

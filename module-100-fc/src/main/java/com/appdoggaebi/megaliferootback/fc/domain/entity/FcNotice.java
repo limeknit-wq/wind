@@ -9,6 +9,7 @@ import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.Nationalized;
 
 import java.time.LocalDateTime;
 
@@ -30,16 +31,20 @@ public class FcNotice {
     private Long id;
 
     /** 분류: '공지사항' / '보도자료' / '영업자료' / '이벤트' */
+    @Nationalized
     @Column(name = "분류", nullable = false, length = 20)
     private String category;
 
     /** 중요도: '중요' / '점검' / null(일반) */
+    @Nationalized
     @Column(name = "중요도", length = 10)
     private String importance;
 
+    @Nationalized
     @Column(name = "제목", nullable = false, length = 300)
     private String title;
 
+    @Nationalized
     @Column(name = "내용", nullable = false)
     private String content;
 
@@ -48,6 +53,7 @@ public class FcNotice {
     private String authorEmployeeCode;
 
     /** 표시용 부서명 (예: 영업지원팀) */
+    @Nationalized
     @Column(name = "작성자부서", length = 100)
     private String authorDepartment;
 

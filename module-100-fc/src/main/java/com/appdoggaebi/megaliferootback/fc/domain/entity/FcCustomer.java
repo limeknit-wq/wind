@@ -9,6 +9,7 @@ import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.Nationalized;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -45,6 +46,7 @@ public class FcCustomer {
     private String managerEmployeeCode;
 
     /** '수동' / 'DB스토어' */
+    @Nationalized
     @Column(name = "출처구분", nullable = false, length = 10)
     private String sourceType;
 
@@ -52,9 +54,11 @@ public class FcCustomer {
     @Column(name = "DB상품일련번호")
     private Long dbStoreItemId;
 
+    @Nationalized
     @Column(name = "캠페인명", length = 200)
     private String campaignName;
 
+    @Nationalized
     @Column(name = "이름", nullable = false, length = 50)
     private String name;
 
@@ -66,9 +70,11 @@ public class FcCustomer {
     private LocalDate birthDate;
 
     /** '남성'/'여성'/null(모름) */
+    @Nationalized
     @Column(name = "성별", length = 4)
     private String gender;
 
+    @Nationalized
     @Column(name = "직업", length = 50)
     private String occupation;
 
@@ -76,35 +82,44 @@ public class FcCustomer {
     private String email;
 
     /** '서울', '전라북도 익산' 등 (검색용) */
+    @Nationalized
     @Column(name = "지역", length = 100)
     private String region;
 
+    @Nationalized
     @Column(name = "기본주소", length = 300)
     private String addressMain;
 
+    @Nationalized
     @Column(name = "상세주소", length = 200)
     private String addressDetail;
 
     /** root-common-back db유형.코드 (lowercase: 환급금db 등) */
+    @Nationalized
     @Column(name = "DB유형코드", nullable = false, length = 50)
     private String dbTypeCode;
 
     /** '대기'/'진행'/'계약'/'취소' */
+    @Nationalized
     @Column(name = "진행상태", nullable = false, length = 10)
     private String progressStatus;
 
     @Column(name = "상담예정일시")
     private LocalDateTime consultAt;
 
+    @Nationalized
     @Column(name = "태그1", length = 50)
     private String tag1;
 
+    @Nationalized
     @Column(name = "태그2", length = 50)
     private String tag2;
 
+    @Nationalized
     @Column(name = "태그3", length = 50)
     private String tag3;
 
+    @Nationalized
     @Column(name = "메모")
     private String memo;
 
@@ -117,6 +132,7 @@ public class FcCustomer {
     private java.math.BigDecimal longitude;
 
     /** AI 추천 캐시: '전화'/'문자'/'방문'/'-' */
+    @Nationalized
     @Column(name = "오늘추천연락", length = 10)
     private String todayRecommendedContact;
 
@@ -124,6 +140,7 @@ public class FcCustomer {
     private LocalDate todayRecommendedComputedDate;
 
     /** AI 추천: 오늘 무엇을 어떻게 할지 구체적 행동 가이드 (1~3문장). */
+    @Nationalized
     @Column(name = "오늘의액션")
     private String todayAction;
 
