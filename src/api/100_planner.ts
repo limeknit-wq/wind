@@ -33,6 +33,8 @@ import type {
   PlannerCustomerAiRecommendation,
   PlannerCustomerStatusCounts,
   PlannerCustomerVoiceItem,
+  PlannerScheduleItem,
+  PlannerScheduleWriteRequest,
 } from '../types';
 
 /** metadata(JSON) + files(File[])를 multipart FormData로 묶음. */
@@ -357,5 +359,32 @@ export const plannerApi = {
       remove: (customerId: number, voiceId: number) =>
         apiClient.delete<null>(`/v1/fc/customers/${customerId}/voices/${voiceId}`),
     },
+  },
+
+  // ── 일정 (Phase D) ──
+  schedule: {
+    /** 캘린더 범위 조회 (yyyy-MM-dd inclusive). 월간/주간 캘린더 그리기용. */
+    getRange: (params: { from: string; to: string }) =>
+      apiClient.get<PlannerScheduleItem[]>('/v1/fc/schedules', { params }),
+
+    /** 특정 날짜 일정. date 미지정 시 서버가 오늘 사용. 사이드바 "오늘의 일정"용. */
+    getByDate: (date?: string) =>
+      apiClient.get<PlannerScheduleItem[]>('/v1/fc/schedules/by-date', { params: date ? { date } : undefined }),
+
+    /** 일정 상세 (수정 모달 prefill). */
+    getDetail: (id: number) =>
+      apiClient.get<PlannerScheduleItem>(`/v1/fc/schedules/${id}`),
+
+    /** 신규 등록. */
+    create: (body: PlannerScheduleWriteRequest) =>
+      apiClient.post<{ id: number }>('/v1/fc/schedules', body),
+
+    /** 일정 수정. */
+    update: (id: number, body: PlannerScheduleWriteRequest) =>
+      apiClient.put<null>(`/v1/fc/schedules/${id}`, body),
+
+    /** 일정 삭제 (소프트). */
+    remove: (id: number) =>
+      apiClient.delete<null>(`/v1/fc/schedules/${id}`),
   },
 };

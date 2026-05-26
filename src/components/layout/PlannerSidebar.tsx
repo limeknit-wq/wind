@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { useThemeContext } from '../../contexts/ThemeContext';
+import { plannerApi } from '../../api/100_planner';
 
 interface SubItem {
   label: string;
@@ -31,7 +32,7 @@ const menuItems: MenuItem[] = [
   },
   { icon: '/sidebar/customer.svg', label: '고객 관리', path: '/planner/customers' },
   { icon: '/sidebar/db.svg', label: 'DB 스토어', path: '/planner/db-store' },
-  { icon: '/sidebar/calendar.svg', label: '일정 관리', path: '/planner/schedule', badge: 3 },
+  { icon: '/sidebar/calendar.svg', label: '일정 관리', path: '/planner/schedule' },
   {
     icon: '/sidebar/edu.svg',
     label: '교육/특강',
@@ -79,6 +80,25 @@ export default function PlannerSidebar() {
   const { theme } = useThemeContext();
 
   const [openMenus, setOpenMenus] = useState<Record<string, boolean>>({});
+
+  // 사이드바 "일정 관리" 옆 뱃지 — 오늘 일정 개수. 0이면 표시 안 함.
+  const [todayScheduleCount, setTodayScheduleCount] = useState(0);
+  useEffect(() => {
+    let aborted = false;
+    const load = async () => {
+      try {
+        const res = await plannerApi.schedule.getByDate();
+        const items = res.data as unknown as Array<unknown>;
+        if (!aborted) setTodayScheduleCount(Array.isArray(items) ? items.length : 0);
+      } catch {
+        if (!aborted) setTodayScheduleCount(0);
+      }
+    };
+    void load();
+    // 1분 주기 폴링 + 페이지 이동 시 자동 refetch (location.pathname 의존성)
+    const timer = setInterval(load, 60_000);
+    return () => { aborted = true; clearInterval(timer); };
+  }, [location.pathname]);
 
   useEffect(() => {
     const next: Record<string, boolean> = {};
@@ -212,7 +232,14 @@ export default function PlannerSidebar() {
                   style={{ WebkitMaskImage: `url(${item.icon})`, maskImage: `url(${item.icon})` }}
                 />
                 <span className="ps-item-label">{item.label}</span>
-                {item.badge != null && <span className="ps-badge">{item.badge}</span>}
+                {(() => {
+                  // 일정 관리는 오늘 일정 개수 동적, 0이면 미표시. 그 외는 정적 badge.
+                  const dynamicCount = item.path === '/planner/schedule' ? todayScheduleCount : null;
+                  const value = dynamicCount != null ? dynamicCount : item.badge;
+                  return value != null && value > 0 ? (
+                    <span className="ps-badge">{value}</span>
+                  ) : null;
+                })()}
                 {hasSub && (
                   <span className={`material-symbols-rounded ps-item-caret${isOpen ? ' open' : ''}`}>
                     keyboard_arrow_down

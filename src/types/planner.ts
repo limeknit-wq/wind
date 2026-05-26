@@ -269,6 +269,7 @@ export interface PlannerCustomerListItem {
   id: number;
   name: string;
   age: number | null;
+  birthDate: string | null;        // yyyy-MM-dd
   gender: PlannerCustomerGenderDisplay;
   tags: string[];
   registeredAt: string;            // yyyy-MM-dd HH:mm
@@ -390,6 +391,35 @@ export interface PlannerCustomerExcelUploadResult {
   successCount: number;
   failedCount: number;
   errors: PlannerCustomerExcelRowError[];
+}
+
+// ── 일정 (Phase D) ──
+export type PlannerScheduleType = '개인 일정' | '고객 미팅' | '교육' | '내부 일정' | '기타';
+
+export interface PlannerScheduleItem {
+  id: number;
+  title: string;
+  scheduleType: PlannerScheduleType;
+  customerId: number | null;
+  customerName: string | null;
+  scheduleDate: string;           // yyyy-MM-dd
+  startTime: string | null;       // HH:mm (종일이면 null)
+  endTime: string | null;
+  allDay: boolean;
+  memo: string | null;
+  registeredAt: string;
+  modifiedAt: string;
+}
+
+export interface PlannerScheduleWriteRequest {
+  title: string;
+  scheduleType: PlannerScheduleType;
+  customerId?: number | null;
+  scheduleDate: string;           // yyyy-MM-dd
+  startTime?: string | null;      // HH:mm
+  endTime?: string | null;
+  allDay: boolean;
+  memo?: string | null;
 }
 
 // ── 고객 음성 (Phase F) ──
